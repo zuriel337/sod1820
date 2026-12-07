@@ -1,9 +1,12 @@
 import React, { useEffect, useRef } from "react";
+import { POST_ICON_PATH_2029 } from "./postIconPath2029.js";
 import { iconPress2029 } from "./iconPress2029.js";
 import "./navigationIcons2029.css";
 import { ALEF_ICON_PATH, ALEF_ICON_TRANSFORM } from "./hebrewIconPaths.js";
 
-const GLYPH_NAMES = { "⌂":"home", "◌":"world", "◇":"tools", "↟":"posts", "↝":"journey", "◎":"community", "123":"number", "▤":"books", "✦":"els" };
+// Text glyphs are a compatibility input only: global navigation names its symbol explicitly (see navigationItems2029.js), because
+// a glyph can be shared by two destinations ("123", "▤") or missing here ("◉", "✉") and then silently falls back to the tools grid.
+const GLYPH_NAMES = { "⌂":"home", "◌":"world", "◇":"tools", "↟":"posts", "↝":"journey", "◎":"community", "◉":"community", "✉":"mail", "123":"number", "▤":"books", "✦":"els" };
 const SHAPES = {
   letters: <path d={ALEF_ICON_PATH} transform={ALEF_ICON_TRANSFORM} stroke="none" fill="currentColor"/>,
   milui: <><path d="M4 4v5m0 6v5M20 4v5m0 6v5M2 12h5m10 0h5m-8-9-2 2-2-2m0 18 2-2 2 2"/><g transform="translate(5.4 5.4) scale(.55)"><path d={ALEF_ICON_PATH} transform={ALEF_ICON_TRANSFORM} stroke="none" fill="currentColor"/></g></>,
@@ -17,6 +20,8 @@ const SHAPES = {
   kingdom: <><path d="M5 21V10c0-4 3-6 7-8 4 2 7 4 7 8v11M9 21V11c0-2 1-3 3-4 2 1 3 2 3 4v10M2 21h7m6 0h7M3 10h2m14 0h2M3 15h2m14 0h2"/></>,
   discovery: <><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5ZM3 3l2 2m14 14 2 2m0-18-2 2M5 19l-2 2"/></>,
   upgrade: <><path d="m6 9 6-6 6 6M12 3v12M3 15v5h18v-5M6 20v-3m12 3v-3"/></>,
+  // Install the app to the home screen: a phone with an arrow into it (same 24×24 grid, round 1.8px strokes).
+  install: <><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7m-3-3 3 3 3-3M10 18.5h4"/></>,
   journal: <><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM7 3v18M12 3v7l2-1.5 2 1.5V3M11 15h5"/></>,
   focus: <><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M12 8v8m-4-4h8"/></>,
   edit: <><path d="m4 16 12-12 4 4L8 20l-5 1ZM13 7l4 4M3 21h9"/></>,
@@ -28,9 +33,16 @@ const SHAPES = {
   home: <><path d="m3 10 9-7 9 7v11h-6v-7H9v7H3Z" /></>,
   world: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></>,
   heichal: <><path d="M3 4h18v3H3ZM5 7v13m4-13v13m6-13v13m4-13v13M3 21h8m2 0h8"/></>,
-  posts: <><path d="M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8M8 16h8"/></>,
+  posts: <><path d={POST_ICON_PATH_2029}/></>,
   number: <text x="12" y="16" textAnchor="middle" stroke="none" fill="currentColor" fontSize="12" fontWeight="750" fontFamily="Arial, sans-serif">123</text>,
   books: <><path d="M12 5v16M3 4c4-1 6 0 9 1 3-1 5-2 9-1v16c-4-1-6 0-9 1-3-1-5-2-9-1Z"/></>,
+  // Destinations that used to share a picture with another one (calculator = number, Beit Midrash = books, site map = world,
+  // updates/privacy = the tools fallback). Same 24×24 grid, round 1.8px strokes, currentColor only.
+  calculator: <><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="6" width="8" height="3.5" rx="1"/><path d="M8.5 13.5h.01M12 13.5h.01M15.5 13.5h.01M8.5 17.5h.01M12 17.5h.01M15.5 17.5h.01"/></>,
+  study: <><path d="M5 5.5v13M19 5.5v13M8.5 8h7M8.5 12h7M8.5 16h4"/><circle cx="5" cy="3.6" r="1.4"/><circle cx="5" cy="20.4" r="1.4"/><circle cx="19" cy="3.6" r="1.4"/><circle cx="19" cy="20.4" r="1.4"/></>,
+  map: <><path d="m3 6.5 6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5Z"/><path d="M9 4v13.5M15 6.5V20"/></>,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7.5 8.5 6.5 8.5-6.5"/></>,
+  privacy: <><rect x="5" y="10.5" width="14" height="10.5" rx="2.5"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5M12 15v2"/></>,
   journey: <><circle cx="5" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><path d="M7 5h7a4 4 0 0 1 0 8h-4a3 3 0 0 0 0 6h7"/></>,
   community: <><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3ZM17 4a3 3 0 0 1 0 6m1 4a5 5 0 0 1 3 4v3h-3"/></>,
   search: <><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></>,
@@ -41,7 +53,6 @@ const SHAPES = {
   back: <><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12"/></>,
   issue: <><circle cx="12" cy="12" r="9"/><path d="M12 6v7m0 4h.01"/></>,
 
-  follow: <><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/></>,
   share: <><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/></>,
   save: <path d="M6 3h12v18l-6-4-6 4Z"/>,
   copy: <><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 8V3H3v13h5"/></>,
@@ -72,6 +83,11 @@ export const ICON_CATALOG = Object.freeze([
   ["posts","פוסטים","ניווט","תוכן ופרסומים"],
   ["number","דף המספר","ניווט","ערכים ושיטות חישוב"],
   ["books","ספרים","ניווט","ספרים ומקורות"],
+  ["calculator","מחשבון","ניווט","חישוב גימטריה והשוואת ביטויים"],
+  ["study","בית המדרש","ניווט","לימוד שיטות ומקורות"],
+  ["map","מפת האתר","ניווט","כל הדפים במקום אחד"],
+  ["mail","דואר","ניווט","עדכונים במייל"],
+  ["privacy","פרטיות","ניווט","מדיניות ושליטה במידע"],
   ["journey","מסע","ניווט","דרך והמשכיות בין תחנות"],
   ["community","קהילה","ניווט","אנשים ומחקר משותף"],
   ["search","חיפוש","ניווט","איתור תוכן"],
@@ -102,7 +118,6 @@ export const ICON_CATALOG = Object.freeze([
   ["discovery","גילוי","ממלכה","גילוי חדש במשחק; אינו חותמת אימות"],
   ["upgrade","שדרוג","ממלכה","התקדמות ופתיחת יכולת"],
   ["journal","מחברת","ממלכה","תיעוד המסע והגילויים"],
-  ["follow","מעקב","פעולות","הפעלת מעקב אחר נושא"],
   ["save","שמירה","פעולות","שמירת העבודה"],
   ["edit","עריכה","פעולות","עריכת תוכן"],
   ["filter","סינון","פעולות","צמצום התוצאות"],
@@ -115,6 +130,17 @@ export const ICON_CATALOG = Object.freeze([
 
 export const NAVIGATION_ICON_NAMES = Object.freeze([...Object.keys(SHAPES), "els"]);
 const ALIASES = { time: "now", source: "posts", globe: "world", book: "books", gematria: "number" };
+
+/** The single picture-resolution rule: an explicit name, else the Heichal label, else a compatibility glyph, else the tools grid.
+ *  Asking for the tools grid is not a fallback; getting it because nothing matched (an unknown name, an unmapped glyph, no input)
+ *  is, and it is marked as one (data-icon-fallback). Before this, an unmapped glyph resolved straight to "tools" and was never marked,
+ *  so the community, updates and privacy rows showed the tools grid with nothing in the DOM to say so. */
+export function resolveNavigationIcon2029({ name, glyph, label } = {}) {
+  const requested = name || (label === "היכל" ? "heichal" : GLYPH_NAMES[glyph]);
+  const resolved = requested || "tools";
+  const canonical = ALIASES[resolved] || (NAVIGATION_ICON_NAMES.includes(resolved) ? resolved : "tools");
+  return { resolved, canonical, fallback: canonical === "tools" && requested !== "tools" };
+}
 
 /** Decorative SVG: the enclosing control owns its live accessible name. */
 export default function NavigationIcon2029({ name, glyph, label, size = 24, className = "" }) {
@@ -136,9 +162,8 @@ export default function NavigationIcon2029({ name, glyph, label, size = 24, clas
       control.removeEventListener("keydown", key);
     };
   }, []);
-  const resolved = name || (label === "היכל" ? "heichal" : GLYPH_NAMES[glyph]) || "tools";
-  const canonical = ALIASES[resolved] || (NAVIGATION_ICON_NAMES.includes(resolved) ? resolved : "tools");
-  return <svg ref={iconRef} className={`sod29-ui-icon sod29-ui-icon--${canonical} ${className}`} data-icon-shape={canonical} data-icon-name={canonical} data-icon-fallback={canonical === "tools" && resolved !== "tools" ? "true" : undefined} style={{ width: size, height: size }} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+  const { canonical, fallback } = resolveNavigationIcon2029({ name, glyph, label });
+  return <svg ref={iconRef} className={`sod29-ui-icon sod29-ui-icon--${canonical} ${className}`} data-icon-shape={canonical} data-icon-name={canonical} data-icon-fallback={fallback ? "true" : undefined} style={{ width: size, height: size }} width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     {canonical === "els" ? Array.from({length:9},(_,i)=><rect key={i} className={i%4===0?`sod29-icon-diagonal is-${i/4}`:undefined} x={3+(i%3)*7} y={3+Math.floor(i/3)*7} width="4" height="4" rx=".8" fill={i%4===0?"currentColor":"none"}/>) : SHAPES[canonical]}
   </svg>;
 }

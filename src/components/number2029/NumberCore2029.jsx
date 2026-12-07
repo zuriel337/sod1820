@@ -1,16 +1,15 @@
 import MethodTraceExplanation2029 from "../gematria2029/MethodTraceExplanation2029.jsx";
 import SignatureResearchIcon from "../SignatureResearchIcon.jsx";
-import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import React, { useEffect, useId, useMemo, useState } from "react";
 import { canonicalMethodPublicLabel, canonicalResearchPublicLabel } from "../../lib/presentation/canonicalPresentation.js";
 import { worldColor } from "../../lib/worlds.js";
-import ShareActions from "../ShareActions.jsx";
 import CurationMark2029 from "../experience2029/CurationMark2029.jsx";
 import MethodLens2029 from "../gematria2029/MethodLens2029.jsx";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
-import NumberAiAnalysis2029 from "./NumberAiAnalysis2029.jsx";
-import MethodRing2029 from "./MethodRing2029.jsx";
-import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
+import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
 import "./numberCore2029.css";
+
+const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
 
 // The embedded Number window inherits the same semantic palette as its Frame.
 const TABS = Object.freeze([
@@ -43,14 +42,12 @@ function MethodInspector({
   tab,
   setTab,
   traceState,
-  traceOpen,
-  traceSteps,
   traceDetail,
-  onToggleTrace,
   onRazielAction,
   onExpandRaziel,
   onOpenHeichal,
   onMethodLensExpression,
+  onOpenMethodLesson,
   onClose,
 }) {
   const inspectorId = useId();
@@ -104,17 +101,13 @@ function MethodInspector({
         <b>{publicMethodLabel(method)}</b>
         <strong>{method.computedValue ?? "—"}</strong>
       </div>
-      <p>בחרו אות או צעד בהמחשה, או פתחו את הפירוט המלא. בלשונית למד תמצאו הסבר ודוגמה עם הביטוי שלכם.</p>
+      <p>בחרו אות או צעד בהמחשה. בלשונית למד תמצאו הסבר ודוגמה עם הביטוי שלכם.</p>
       <div className="sod29-number-method-inspector-actions">
-        <button type="button" disabled={!traceState?.finding && !traceState?.error} onClick={onToggleTrace}>{traceOpen ? "סגור פירוט" : "איך מחשבים?"}</button>
         {method.computedValue == null ? <span className="sod29-number-method-result-note">נדרש הקשר לחישוב</span> : Number(method.computedValue) !== Number(projection.root)
           ? <span className="sod29-number-method-result-note">תוצאת השיטה שונה ממספר הדף</span>
           : <span className="sod29-number-method-result-note">תוצאת השיטה זהה למספר הדף</span>}
       </div>
       {traceState?.error ? <div className="sod29-number-core2029-note">פירוט החישוב אינו זמין כרגע.</div> : null}
-      {traceOpen && traceState?.finding ? <div className="sod29-number-core2029-trace-steps">
-        {traceSteps.length ? traceSteps.map((step, index) => <span key={`${step}:${index}`}>{step}</span>) : <span>אין צעדי חישוב זמינים להצגה.</span>}
-      </div> : null}
       <SpatialMethodStage2029
         expression={projection.expression}
         methodKey={method.methodKey}
@@ -131,6 +124,9 @@ function MethodInspector({
 
     {tab === "learn" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-learn`} className="sod29-number-method-inspector-pane sod29-number-method-learn">
       <MethodTraceExplanation2029 method={method} methods={projection.methods} expression={projection.expression} trace={traceDetail} loading={traceState?.loading} />
+      {onOpenMethodLesson ? <div className="sod29-number-method-inspector-actions">
+        <button type="button" onClick={() => onOpenMethodLesson(method)}>למדו את השיטה בבית המדרש</button>
+      </div> : null}
     </div> : null}
 
     {tab === "raziel" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-raziel`} className="sod29-number-method-inspector-pane sod29-number-method-raziel">
@@ -165,39 +161,39 @@ function MethodInspector({
   </div>;
 }
 
+// Typography V2: the expression is the focal identity of the page. Its size follows its length (visible letters, not niqqud)
+// so a long verse wraps as readable text instead of shrinking or overflowing. Display only; no data or structure changes.
+function expressionSizeTier(value) {
+  const length = [...String(value ?? "").replace(/[\u0591-\u05C7]/g, "").replace(/\s+/g, " ").trim()].length;
+  if (length <= 14) return "short";
+  if (length <= 32) return "medium";
+  if (length <= 64) return "long";
+  return "xl";
+}
+
 export default function NumberCore2029({
   projection,
   curation = null,
   curationCatalog = null,
   stageProjection = null,
   stageLoading = false,
-  contentPending = false,
-  contentError = false,
+  materialStatus = "ready",
   methodsLoading = false,
+  methodsError = false,
+  onRetryMethods,
   languageBridges = [],
   regularExpressions = [],
   regularExpressionsLoading = false,
-  smartRail = false,
-  railSignals = {},
-  compareModel = null,
-  pinnedExpression = null,
-  onPinCompare,
-  onClearCompare,
   hiddenCrossings = [],
   hiddenCrossingsLoading = false,
+  hiddenCrossingsError = null,
   systemMethods = [],
   systemMethodsLoading = false,
   mode = "page",
   traceState = null,
-  traceOpen = false,
-  traceSteps = [],
   traceDetail = null,
   onMethodSelect,
-  onToggleTrace,
   onOpenCrossing,
-  onClearCrossing,
-  onCrossingFocusChange,
-  activeCrossingPartner = null,
   onOpenZero,
   onOpenPage,
   onOpenWorld,
@@ -205,13 +201,13 @@ export default function NumberCore2029({
   onOpenLife,
   onOpenHeichal,
   onOpenResult,
+  rootOpeningState = "ready",
   onResolveQuery,
   onExpressionSelect,
   journeyLabel = null,
-  shareUrl = null,
-  shareTitle = "",
   onRazielAction,
   onExpandRaziel,
+  onOpenMethodLesson,
 } = {}) {
   const [inspectorMethodKey, setInspectorMethodKey] = useState(null);
   const [inspectorTab, setInspectorTab] = useState("calc");
@@ -221,41 +217,13 @@ export default function NumberCore2029({
   const [showMoreMethods, setShowMoreMethods] = useState(false);
   const [focusedCrossingPartner, setFocusedCrossingPartner] = useState(null);
   const [query, setQuery] = useState("");
-  // Smart rail: arrow keys step through same-value expressions; the stage commits once stepping settles.
-  const [railPreview, setRailPreview] = useState(null);
-  const railSettleTimer = useRef(null);
-  useEffect(() => () => { if (railSettleTimer.current) window.clearTimeout(railSettleTimer.current); }, []);
-  const stepRail = (event) => {
-    if (!smartRail || compact) return;
-    const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
-    if (!keys.includes(event.key)) return;
-    const buttons = [...event.currentTarget.querySelectorAll("button.sod29-number-v11-regular-select")];
-    const at = buttons.indexOf(document.activeElement);
-    if (at < 0 || !buttons.length) return;
-    // The rail is right-to-left: ArrowLeft moves to the next item, ArrowRight to the previous one.
-    const target = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1
-      : Math.max(0, Math.min(buttons.length - 1, at + (event.key === "ArrowLeft" ? 1 : -1)));
-    event.preventDefault();
-    const next = buttons[target];
-    if (!next || target === at) return;
-    next.focus();
-    next.scrollIntoView?.({ block: "nearest", inline: "center", behavior: "auto" });
-    const phrase = next.getAttribute("data-phrase");
-    setRailPreview(phrase);
-    if (railSettleTimer.current) window.clearTimeout(railSettleTimer.current);
-    railSettleTimer.current = window.setTimeout(() => {
-      railSettleTimer.current = null;
-      if (phrase) onExpressionSelect?.(phrase);
-      setRailPreview(null);
-    }, 170);
-  };
 
   if (!projection) return null;
   const compact = mode === "drawer";
   const root = projection.root;
   const active = projection.selectedMethod;
   const needsMethodContext = active?.executionKind === "context_activated";
-  const methods = Array.isArray(projection.methods) ? projection.methods : [];
+  const methods = !methodsError && Array.isArray(projection.methods) ? projection.methods : [];
   const stage = stageProjection || projection;
   const stageRoot = Number.isSafeInteger(Number(stage?.root)) ? Number(stage.root) : root;
   const stageWorlds = Array.isArray(stage?.worlds) ? stage.worlds : [];
@@ -283,10 +251,8 @@ export default function NumberCore2029({
   const activeExpressionText = String(projection.expression || "").trim();
   const hasActivePhrase = Boolean(activeExpressionText) && !/^\d+$/.test(activeExpressionText);
   const defaultStageCrossing = stageCrossings[0] || null;
-  // A full-page URL focus is authoritative after reload; drawer-only focus remains local.
-  const currentCrossingPartner = String(activeCrossingPartner || focusedCrossingPartner || "").trim();
-  const focusedCrossing = currentCrossingPartner
-    ? stageCrossings.find((item) => String(item?.partner || "") === currentCrossingPartner) || null
+  const focusedCrossing = focusedCrossingPartner
+    ? stageCrossings.find((item) => String(item?.partner || "") === String(focusedCrossingPartner)) || null
     : null;
   const stageCrossing = focusedCrossing || defaultStageCrossing;
   const crossingFocusActive = Boolean(focusedCrossing);
@@ -327,20 +293,6 @@ export default function NumberCore2029({
     setShowMoreMethods(false);
   }, [root, projection.expression]);
 
-  const chooseCrossing = (crossing) => {
-    const partner = String(crossing?.partner || "").trim();
-    if (!partner) return;
-    setFocusedCrossingPartner(partner);
-    // Only the full page serializes selection to the existing exact-state URL.
-    if (!compact) onOpenCrossing?.(crossing);
-    else onCrossingFocusChange?.(crossing);
-  };
-  const clearCrossing = () => {
-    setFocusedCrossingPartner(null);
-    if (!compact) onClearCrossing?.();
-    else onCrossingFocusChange?.(null);
-  };
-
   const selectMethod = (method) => {
     setInspectorMethodKey(method.methodKey);
     onMethodSelect?.(method.methodKey);
@@ -367,19 +319,17 @@ export default function NumberCore2029({
     { key: "worlds", label: "עולמות", count: Number(rootPulse.worldCount) || 0 },
     { key: "activity", label: "פעילות", count: Number(rootPulse.activityCount) || 0 },
   ];
-  const lifeMaxCount = Math.max(1, ...lifeChannels.map((item) => item.count));
   const liveChannelCount = lifeChannels.filter((item) => item.count > 0).length;
-  const lifeAria = contentPending
-    ? (contentError ? "חומר העומק לא זמין כרגע" : "טוען את חומר העומק")
-    : `חיי המספר ${root}: ${Number(rootCoverage.present) || 0} שכבות פעילות, ${lifeChannels.map((item) => `${item.count} ${item.label}`).join(", ")}. זהו כיסוי חומר, לא ציון אמת.`;
+  const lifeCoverageValue = Math.max(0, Math.min(100, Number(rootCoverage.percent) || 0));
+  const lifeAria = materialStatus !== "ready" ? (materialStatus === "failed" ? "קריאת החיבורים נכשלה" : "חיבורי המספר עדיין נטענים") : `חיי המספר ${root}: ${Number(rootCoverage.present) || 0} שכבות פעילות, ${lifeChannels.map((item) => `${item.count} ${item.label}`).join(", ")}. זהו כיסוי חומר, לא ציון אמת.`;
 
-  return <section className={`sod29-number-core2029 sod29-number-v10 ${compact ? "is-drawer" : "is-page"}`} data-number-core-root={root}>
-    <div className="sod29-number-v10-anchor">
+  return <section className={`sod29-number-core2029 sod29-number-v10 ${compact ? "is-drawer" : "is-page"}`} data-number-core-root={root} style={{ "--sod29-number-digits": Math.max(4, String(root).length) }}>
     <header className="sod29-number-v10-identity">
       <div className="sod29-number-v10-expression">
         <span>ביטוי / מספר</span>
-        <div className="sod29-number-v10-expression-line">
-          <strong>{projection.expression || root}</strong>
+        <div className="sod29-number-v10-expression-line" data-expression-size={expressionSizeTier(projection.expression || root)}>
+          {/* The one semantic H1 of the page: the expression or number itself is the focal identity. The compact drawer keeps a strong. */}
+          {compact ? <strong>{projection.expression || root}</strong> : <h1 className="sod29-number-v10-h1">{projection.expression || root}</h1>}
           {activeExpressionCuration?.type === "entity" ? <CurationMark2029
             item={activeExpressionCuration}
             related={curation?.anchor ? [curation.anchor] : []}
@@ -393,7 +343,10 @@ export default function NumberCore2029({
       <div className="sod29-number-v10-root sod29-number-core2029-root">
         <small>המספר</small>
         <div className="sod29-number-v10-root-line">
-          <b className="sod29-number-value">{root}</b>
+          {!compact && onOpenResult ? <button type="button" className="sod29-number-root-open" onClick={() => onOpenResult(root)} aria-label={`פתח דף מספר ${root}`}
+            disabled={rootOpeningState !== "ready"} aria-busy={rootOpeningState === "pending" || undefined}
+            title={rootOpeningState === "pending" ? "ממתין לתוצאת השיטה; הביטוי נשמר" : rootOpeningState === "failed" ? "תוצאת השיטה אינה זמינה; הביטוי נשמר" : undefined}>
+            <b className="sod29-number-value">{root}</b></button> : <b className="sod29-number-value">{root}</b>}
           {curation?.anchor ? <CurationMark2029
             item={curation.anchor}
             related={curation?.cores || []}
@@ -402,36 +355,27 @@ export default function NumberCore2029({
             compact
           /> : null}
         </div>
-        {shareUrl ? <div className="sod29-number-v10-share" data-share-owner="ShareActions">
-          <ShareActions type="number" entityId={String(root)} sourceSurface={compact ? "number_drawer" : "number_page"} title={shareTitle || `SOD1820 · ${root}`} url={shareUrl} channels={["native", "copy"]} compact force />
-        </div> : null}
       </div>
       {compact ? <button type="button" className="sod29-number-v10-raziel-orb" onClick={() => onExpandRaziel?.()} aria-label="פתח את רזיאל">
         <i aria-hidden="true" />
         <span>רזיאל</span>
       </button> : <button
         type="button"
-        className={`sod29-number-v10-life-seal sod29-number-v10-life-orbit${liveChannelCount ? " is-live" : " is-quiet"}${contentPending ? " is-pending" : ""}`}
+        className={`sod29-number-v10-life-seal${liveChannelCount ? " is-live" : " is-quiet"}`}
         data-experience-action="number-life-seal"
         onClick={() => onOpenLife?.()}
         aria-label={lifeAria}
         title={lifeAria}
+        style={{ "--life-coverage": `${lifeCoverageValue * 3.6}deg` }}
       >
-        <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-          <circle className="orbit-halo" cx="50" cy="50" r="30" />
-          {lifeChannels.map((item, index) => {
-            const weight = item.count > 0 ? Math.sqrt(item.count / lifeMaxCount) : 0;
-            const lit = item.count > 0 ? 6 + 15.5 * weight : 0;
-            const rotate = -90 + index * 90 + 5;
-            return <g key={item.key} transform={`rotate(${rotate} 50 50)`}>
-              <circle className="orbit-track" cx="50" cy="50" r="40" pathLength="100" strokeDasharray="21.5 78.5" />
-              {lit ? <circle className={`orbit-arc orbit-${item.key}`} cx="50" cy="50" r="40" pathLength="100" strokeDasharray={`${lit} ${100 - lit}`} /> : null}
-            </g>;
-          })}
-          <g className="orbit-spark"><circle cx="50" cy="10" r="2.4" /></g>
-        </svg>
-        <strong>{contentPending ? "…" : Number(rootCoverage.present) || 0}</strong>
-        <small>{contentPending ? (contentError ? "לא זמין" : "טוען…") : "שכבות"}</small>
+        <span className="sod29-number-v10-life-ring" aria-hidden="true">
+          <i className="sod29-number-v10-life-core" />
+          <span className="sod29-number-v10-life-dots">
+            {lifeChannels.map((item) => <i key={item.key} className={item.count > 0 ? "is-on" : ""} />)}
+          </span>
+        </span>
+        <span>חיים</span>
+        <small>{materialStatus === "loading" ? "טוען שכבות…" : materialStatus === "failed" ? "לא זמין" : `${Number(rootCoverage.present) || 0} שכבות`}</small>
       </button>}
     </header>
 
@@ -444,16 +388,6 @@ export default function NumberCore2029({
       />
       <button type="submit">חפש ✦</button>
     </form> : null}
-    {smartRail && !compact ? <MethodRing2029
-      methods={primaryMethods}
-      activeKey={active?.methodKey || null}
-      loading={methodsLoading}
-      result={result}
-      activeLabel={active ? publicMethodLabel(active) : ""}
-      labelOf={publicMethodLabel}
-      onSelect={selectMethod}
-    /> : null}
-    </div>
 
     {regularExpressions.length ? <section className={`sod29-number-v11-regular-rail${regularExpressions.length > 1 ? " has-overflow-hint" : ""}`} aria-label={`ביטויים רגילים על ${root}`}>
       <div className="sod29-number-v11-regular-head">
@@ -462,14 +396,8 @@ export default function NumberCore2029({
           <strong>ביטויים רגילים על אותו מספר</strong>
         </div>
         <small>{regularExpressions.length} ביטויים · ↔ גרור ימינה / שמאלה</small>
-        {smartRail && !compact ? <button
-          type="button"
-          className="sod29-number-v12-pin"
-          aria-pressed={Boolean(pinnedExpression)}
-          onClick={() => (pinnedExpression ? onClearCompare?.() : onPinCompare?.(projection.expression))}
-        >{pinnedExpression ? "בטל השוואה" : "הצמד להשוואה"}</button> : null}
       </div>
-      <div className="sod29-number-v11-regular-track" data-experience-capability="number-regular-expressions" role="list" key={`regular-rail:${root}`} onKeyDown={stepRail}>
+      <div className="sod29-number-v11-regular-track" data-experience-capability="number-regular-expressions" role="list" key={`regular-rail:${root}`}>
         {regularExpressions.map((item) => {
           const phrase = String(item?.phrase || item || "").trim();
           const selected = phrase === String(projection.expression || "").trim();
@@ -477,17 +405,16 @@ export default function NumberCore2029({
           return <div
             role="listitem"
             key={phrase}
-            className={`sod29-number-v11-regular-item${curatedPhrase?.type === "entity" ? " has-curation" : ""}${selected ? " is-active" : ""}${railPreview === phrase && !selected ? " is-preview" : ""}`}
+            className={`sod29-number-v11-regular-item${selected ? " is-active" : ""}`}
           >
             <button
               type="button"
               className="sod29-number-v11-regular-select"
               aria-pressed={selected}
-              data-phrase={phrase}
               onClick={() => onExpressionSelect?.(phrase)}
             >
               <strong>{phrase}</strong>
-              <small>= {root} · רגיל{smartRail && Number.isInteger(railSignals?.[phrase]) && railSignals[phrase] > 0 ? <em className="sod29-number-v11-regular-signal" title="הצלבות שנמצאו לביטוי"> · ◇ {railSignals[phrase] >= 13 ? "13+" : railSignals[phrase]}</em> : null}</small>
+              <small>= {root} · רגיל</small>
             </button>
             {curatedPhrase?.type === "entity" ? <CurationMark2029
               item={curatedPhrase}
@@ -499,20 +426,6 @@ export default function NumberCore2029({
           </div>;
         })}
       </div>
-      {smartRail && compareModel && !compact ? <div className="sod29-number-v12-compare" data-compare-state={compareModel.state} role="status" aria-live="polite">
-        {compareModel.state === "same" ? <p>הוצמד: <strong>{compareModel.a}</strong>. בחר ביטוי אחר בפס כדי להשוות.</p>
-          : compareModel.state === "loading" ? <p>משווה את <strong>{compareModel.a}</strong> עם <strong>{compareModel.b}</strong>…</p>
-          : <>
-            <p><strong>{compareModel.a}</strong> <em>↔</em> <strong>{compareModel.b}</strong></p>
-            {compareModel.crossing ? <>
-              <p className="is-yes">הצלבה נסתרת ב־{compareModel.crossing.methodCount} שיטות ייחודיות:</p>
-              <div className="sod29-number-v12-compare-methods">
-                {compareModel.crossing.methods.map((method) => <span key={method.methodKey}>{method.methodLabel} = {method.value}</span>)}
-              </div>
-            </> : <p className="is-no">אין הצלבה נסתרת לפי הכללים הקיימים (אותיות זהות, או פחות משתי שיטות ייחודיות).</p>}
-            <small>{compareModel.equal} מתוך {compareModel.compared} שיטות מושוות נותנות ערך זהה. ההשוואה היא באותה שיטה בלבד.</small>
-          </>}
-      </div> : null}
     </section> : regularExpressionsLoading && !compact ? <section
       className="sod29-number-v11-regular-rail is-loading"
       data-experience-state="regular-expressions-loading"
@@ -532,11 +445,13 @@ export default function NumberCore2029({
 
     <section className="sod29-number-v10-method-switcher" aria-label="כל שיטות הגימטריה הזמינות">
       <div className="sod29-number-v10-method-head">
-        <div><span>{compact ? "שש שיטות מהירות" : "שש שיטות ראשיות · כל השאר בעומק"}</span><strong>{methodsLoading ? "מחשב את השיטות של הביטוי החדש…" : compact ? "נגיעה מחליפה את כל המחקר שמתחת" : `${methods.length} שיטות זמינות · 6 גלויות מיד`}</strong></div>
+        <div><span>{compact ? "שש שיטות מהירות" : "שש שיטות ראשיות · כל השאר בעומק"}</span><strong>{methodsError ? "השיטות אינן זמינות כרגע; הביטוי נשמר" : methodsLoading ? "מחשב את השיטות של הביטוי החדש…" : compact ? "נגיעה מחליפה את כל המחקר שמתחת" : `${methods.length} שיטות זמינות · 6 גלויות מיד`}</strong></div>
         {methodsLoading ? <small className="is-loading">מתעדכן…</small>
           : methods.length > primaryMethods.length ? <small>6 מול העין · {methods.length - primaryMethods.length} בעומק</small>
           : null}
       </div>
+      {methodsError ? <p role="alert">לא הצלחנו לקרוא את תוצאות השיטות. {onRetryMethods
+        ? <button type="button" className="sod29-action" onClick={onRetryMethods}>נסה שוב את השיטות</button> : null}</p> : null}
       <div className="sod29-number-v10-method-grid" data-experience-capability="number-method-glance">
         {primaryMethods.map((method) => {
           const selected = method.methodKey === active?.methodKey;
@@ -579,7 +494,9 @@ export default function NumberCore2029({
       </> : <div className="sod29-number-v10-more-methods" aria-hidden="true" />}
     </section>
 
-    <section className="sod29-number-v10-stage" data-stage-root={stageRoot} aria-live="polite">
+    {materialStatus !== "ready" ? <section className="sod29-number-v10-stage sod29-number-material-pending" aria-busy={materialStatus === "loading"}>
+      <p role={materialStatus === "failed" ? "alert" : "status"}>{materialStatus === "failed" ? "לא הצלחנו לקרוא את החיבורים. החישוב והביטוי נשמרו; אפשר לנסות שוב בהמשך הדף." : "החישוב זמין. המקורות והחיבורים עדיין נטענים…"}</p>
+    </section> : <section className="sod29-number-v10-stage" data-stage-root={stageRoot} aria-live="polite">
       {needsMethodContext ? <div className="sod29-number-core2029-note" role="status">
         <strong>{publicMethodLabel(active)}</strong>
         <p>השיטה דורשת סימון מפורש של אות רבתי במקור. אין תוצאה לחישוב בביטוי בלבד.</p>
@@ -595,21 +512,23 @@ export default function NumberCore2029({
               </b>)}
             </div>
             <small>Root {stageRoot} נשאר העוגן · הפוקוס בלבד השתנה</small>
-            <button type="button" className="sod29-number-v10-focus-reset" data-experience-action="crossing-focus-reset" onClick={clearCrossing}>חזור ל־{stageRoot}</button>
+            <button type="button" className="sod29-number-v10-focus-reset" data-experience-action="crossing-focus-reset" onClick={() => setFocusedCrossingPartner(null)}>חזור ל־{stageRoot}</button>
           </> : <>
             <span>{publicMethodLabel(active)} · התוצאה הפעילה</span>
-            <strong>{projection.expression || root} <em>→</em> {compact && onOpenResult ? <button
+            <strong>{projection.expression || root} <em>→</em> {onOpenResult ? <button
               type="button"
               className="sod29-number-v10-stage-result-open"
-              data-experience-action="number-result-preview"
+              data-experience-action={compact ? "number-result-preview" : "number-result-page"}
               onClick={() => onOpenResult(stageRoot)}
-              aria-label={`פתח תצוגת מספר ${stageRoot}`}
+              disabled={!compact && stageRoot === root && rootOpeningState !== "ready"}
+              aria-busy={!compact && stageRoot === root && rootOpeningState === "pending" || undefined}
+              aria-label={compact ? `פתח תצוגת מספר ${stageRoot}` : `פתח דף מספר ${stageRoot}`}
             >{stageRoot}</button> : stageRoot}</strong>
             <small>{stageLoading ? "מחבר את המחקר של התוצאה…" : "החלל שמתחת שייך עכשיו לתוצאה הזאת בלבד"}</small>
           </>}
         </div>
-        <div className="sod29-number-v10-stage-meta" data-experience-capability="number-result-summary" aria-label={stageLoading || contentPending ? lifeAria : `${stageCoverage.present || 0} שכבות חומר זמינות לתוצאה ${stageRoot}`}>
-          <strong>{stageLoading || contentPending ? "—" : stageCoverage.present || 0}</strong>
+        <div className="sod29-number-v10-stage-meta" data-experience-capability="number-result-summary" aria-label={`${stageCoverage.present || 0} שכבות חומר זמינות לתוצאה ${stageRoot}`}>
+          <strong>{stageCoverage.present || 0}</strong>
           <span>שכבות</span>
           <small>בתוצאה {stageRoot}</small>
         </div>
@@ -620,7 +539,7 @@ export default function NumberCore2029({
       </div> : null}
 
       <div className={`sod29-number-v10-loading is-inline${stageLoading ? " is-loading" : " is-ready"}`} role="status">
-        {contentError ? <>החיבורים אינם זמינים כרגע</> : stageLoading ? <><i /> מעדכן את החיבורים של {stageRoot} ברקע…</> : <><span aria-hidden="true">✓</span> החיבורים של {stageRoot} מעודכנים</>}
+        {stageLoading ? <><i /> מעדכן את החיבורים של {stageRoot} ברקע…</> : <><span aria-hidden="true">✓</span> החיבורים של {stageRoot} מעודכנים</>}
       </div>
         <div className="sod29-number-v10-research-grid">
           <section className="sod29-number-v10-convergence">
@@ -635,23 +554,27 @@ export default function NumberCore2029({
                 type="button"
                 key={`${item.label}:${index}`}
                 className={item.world ? "has-world" : "no-world"}
+                id={!compact ? numberConnectionLocator(item.label, item.methodKey) : undefined}
+                data-experience-action={compact ? "number-connection-explain" : "number-connection-page"}
+                data-number-method={item.methodKey || undefined}
+                disabled={!compact && (!item.methodKey || !onExpressionSelect)}
                 style={item.world ? { "--world-color": worldColor(item.world) } : undefined}
-                onClick={() => (item.kind === "expression" || item.kind === "composite_method_expression") && onExpressionSelect
-                  ? onExpressionSelect(item.label, item.methodKey || null)
-                  : onRazielAction?.("explain_connection", { kind: item.kind, label: item.label, note: item.note, resultValue: stageRoot })}
+                onClick={() => compact
+                  ? onRazielAction?.("explain_connection", { kind: item.kind, label: item.label, note: item.note, resultValue: stageRoot })
+                  : onExpressionSelect?.(item.label, item.methodKey, { returnLocator: `#${numberConnectionLocator(item.label, item.methodKey)}` })}
               >
                 <strong>{item.label}</strong>
                 {item.world ? <em className="sod29-number-v10-world-tag">{item.world}</em> : <small>{item.note}</small>}
                 {item.world ? <small className="sod29-number-v10-method-note">{item.note}</small> : null}
               </button>)}
-            </div> : <div className="sod29-number-core2029-note">{contentError ? "ההתכנסויות אינן זמינות כרגע." : stageLoading ? `מעדכן התכנסויות של ${stageRoot}…` : "אין כרגע התכנסות נוספת להצגה בשיטה הזאת."}</div>}
+            </div> : <div className="sod29-number-core2029-note">{stageLoading ? `מעדכן התכנסויות של ${stageRoot}…` : "אין כרגע התכנסות נוספת להצגה בשיטה הזאת."}</div>}
           </section>
 
           {hasActivePhrase ? <section className="sod29-number-v10-crossing" data-experience-capability="number-hidden-crossing">
               <div className="sod29-number-v10-panel-head">
                 <div>
                   <span>הצלבה נסתרת</span>
-                  <div className="sod29-number-v10-title-count"><strong>{stageCrossing ? `${projection.expression || root} ↔ ${stageCrossing.partner}` : hiddenCrossingsLoading ? "בודק הצלבות…" : "אין כרגע הצלבה עצמאית"}</strong><small>{hiddenCrossingsLoading ? "—" : stageCrossings.length || 0}</small></div>
+                  <div className="sod29-number-v10-title-count"><strong>{stageCrossing ? `${projection.expression || root} ↔ ${stageCrossing.partner}` : hiddenCrossingsError ? "ההצלבות אינן זמינות כרגע" : hiddenCrossingsLoading || stageLoading ? "בודק הצלבות במאגר…" : "אין כרגע הצלבה עצמאית"}</strong><small>{hiddenCrossingsLoading && !stageCrossings.length ? "…" : stageCrossings.length || 0}</small></div>
                 </div>
               </div>
               {stageCrossing ? <>
@@ -660,9 +583,9 @@ export default function NumberCore2029({
                   className={`sod29-number-v10-crossing-lead${crossingFocusActive ? " is-active" : ""}`}
                   data-experience-action="crossing-focus"
                   aria-pressed={crossingFocusActive}
-                  onClick={() => chooseCrossing(stageCrossing)}
+                  onClick={() => compact ? setFocusedCrossingPartner(stageCrossing.partner) : onExpressionSelect?.(stageCrossing.partner, stageCrossing.methods.find(method => method.methodKey === active?.methodKey)?.methodKey || stageCrossing.methods[0]?.methodKey)}
                 >
-                  <span>ההצלבה המובילה</span>
+                  <span>ההצלבה הנסתרת</span>
                   <strong>{activeExpressionText || root} <b>=</b> {stageCrossing.partner}</strong>
                   <div className="sod29-number-v10-crossing-methods">
                     {stageCrossing.methods.slice(0, 6).map((method) => <span key={method.methodKey}>
@@ -677,8 +600,8 @@ export default function NumberCore2029({
                     type="button"
                     key={`${item.partner}:${index}`}
                     data-experience-action="crossing-focus-secondary"
-                    aria-pressed={String(item.partner) === currentCrossingPartner}
-                    onClick={() => chooseCrossing(item)}
+                    aria-pressed={String(item.partner) === String(focusedCrossingPartner || "")}
+                    onClick={() => compact ? setFocusedCrossingPartner(item.partner) : onExpressionSelect?.(item.partner, item.methods.find(method => method.methodKey === active?.methodKey)?.methodKey || item.methods[0]?.methodKey)}
                   >
                     <strong>{item.partner}</strong>
                     <small>{item.methods.map((method) => publicMethodLabel(method)).join(" · ")}</small>
@@ -686,10 +609,10 @@ export default function NumberCore2029({
                 </div> : null}
                 <div className="sod29-number-v10-inline-actions">
                   {secondaryCrossings.length > 4 ? <button type="button" onClick={() => setShowAllCrossings((value) => !value)}>{showAllCrossings ? "צמצם הצלבות" : `עוד ${secondaryCrossings.length - 4} הצלבות`}</button> : null}
-                  {crossingFocusActive ? <button type="button" onClick={clearCrossing}>חזור למספר</button> : null}
+                  {crossingFocusActive ? <button type="button" onClick={() => setFocusedCrossingPartner(null)}>חזור למספר</button> : null}
                   <button type="button" onClick={() => onRazielAction?.("explain_crossing", { kind: "crossing", partner: stageCrossing.partner, methods: stageCrossing.methods, resultValue: stageRoot })}>✦ רזיאל</button>
                 </div>
-              </> : <p>{hiddenCrossingsLoading || stageLoading ? "סורק עכשיו את הביטוי מול המאגר המאומת…" : "לא נמצאה כרגע הצלבה נסתרת אמיתית לביטוי הזה."}</p>}
+              </> : <p role={hiddenCrossingsError ? "alert" : "status"}>{hiddenCrossingsError ? "לא ניתן לקרוא כעת את ההצלבות מהמאגר. זו אינה תוצאה ריקה." : hiddenCrossingsLoading || stageLoading ? "סורק עכשיו את הביטוי מול המאגר המאומת…" : "לא נמצאה כרגע הצלבה נסתרת אמיתית לביטוי הזה."}</p>}
             </section> : null}
 
           {crossMethodMeetings.length ? <section className="sod29-number-v10-crossing sod29-number-v10-method-meeting" data-experience-capability="number-cross-method-intersection">
@@ -779,18 +702,18 @@ export default function NumberCore2029({
           tab={inspectorTab}
           setTab={setInspectorTab}
           traceState={traceState}
-          traceOpen={traceOpen}
-          traceSteps={traceSteps}
           traceDetail={traceDetail}
-          onToggleTrace={onToggleTrace}
           onRazielAction={onRazielAction}
           onExpandRaziel={onExpandRaziel}
           onOpenHeichal={onOpenHeichal}
-          onMethodLensExpression={(item) => onExpressionSelect?.(item?.phrase)}
+          onMethodLensExpression={(item) => onExpressionSelect?.(item?.phrase, inspectorMethod?.methodKey)}
+          onOpenMethodLesson={onOpenMethodLesson}
           onClose={() => setShowCalculation(false)}
         /> : null}
 
-        {showAiAnalysis ? <NumberAiAnalysis2029 projection={projection} /> : null}
+        {showAiAnalysis ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
+          <NumberAiAnalysis2029 projection={projection} />
+        </React.Suspense> : null}
 
         <footer className="sod29-number-v10-stage-actions">
           <button type="button" onClick={() => onRazielAction?.("next_research_step", {
@@ -811,16 +734,14 @@ export default function NumberCore2029({
             crossingPartner: crossingFocusActive ? stageCrossing?.partner || null : null,
             crossingMethods: crossingFocusActive ? stageCrossing?.methods || [] : [],
           })}>◇ חקור בהיכל</button> : null}
-          {onOpenWorld ? <button type="button" className="sod29-number-v10-open-world" data-experience-action="number-open-world" onClick={() => onOpenWorld()}>
-            <NavigationIcon2029 name="world" size={18} /> פתח עולם
-          </button> : null}
         </footer>
 
 
-    </section>
+    </section>}
 
     {compact ? <footer className="sod29-number-core2029-foot sod29-number-dashboard-actions">
-      {onOpenJourney ? <button type="button" onClick={onOpenJourney}>🗺 {journeyLabel || "צא למסע"}</button> : null}
+      {onOpenJourney ? <button type="button" onClick={onOpenJourney}>🗺 {journeyLabel || "צא למסע"}</button>
+        : onOpenWorld ? <button type="button" onClick={onOpenWorld}>🗺 עולם</button> : null}
       <button type="button" onClick={() => onRazielAction?.("compare_methods")}>⚖ השווה</button>
       <button type="button" onClick={() => onExpandRaziel?.()}>✨ רזיאל</button>
       {compact && onOpenPage ? <button type="button" className="primary" onClick={onOpenPage}>פתח דף מלא ↗</button> : null}

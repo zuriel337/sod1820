@@ -35,9 +35,9 @@ class Server {
     return {ok:true,batch_id:batchId,applied_revision:next.revision,snapshot:this.snapshot(uid)};
   };
 }
-function setup({uid='A',server=new Server(),storage=new Storage(),session=new Storage(),readCloud=server.read,disabled=false}={}) {
+function setup({uid='A',server=new Server(),storage=new Storage(),session=new Storage(),readCloud=server.read,disabled=false,...options}={}) {
   const contexts=[];
-  const runtime=createResearchSyncRuntime({userId:uid,storage,session,readCloud,writeCloud:server.write,delay:60000,disabled,onContext:x=>contexts.push(copy(x))});
+  const runtime=createResearchSyncRuntime({userId:uid,storage,session,readCloud,writeCloud:server.write,delay:60000,disabled,onContext:x=>contexts.push(copy(x)),...options});
   runtime.start();
   return {runtime,server,storage,session,contexts};
 }
@@ -85,6 +85,12 @@ test('cloud hydration never overwrites active Context or return_exact',async()=>
   const d=deferred(),f=setup({readCloud:()=>d.promise});const context={subject:{id:'878',type:'number'},returnTo:{href:'/books?locator=12'},dimensions:{filter:'source'}};
   f.runtime.commit([op('context_set',{context})]);d.resolve({...emptyResearchState(),revision:0,context:{old:'cloud'}});await tick();
   assert.deepEqual(f.runtime.getSnapshot().context,context);f.runtime.stop();
+});
+test('a fresh browser origin resumes the same principal cloud Context',async()=>{
+  const context={subject:{id:'person:A:self',type:'person'},lens:'person',dimensions:{lifeJourneyView:'person'}};
+  const f=await ready(setup({readCloud:async()=>({...emptyResearchState(),revision:3,context})}));
+  assert.equal(f.runtime.getSnapshot().context.subject.id,'person:A:self');
+  assert.equal(f.runtime.getSnapshot().context.dimensions.lifeJourneyView,'person');f.runtime.stop();
 });
 test('clear context during hydration stays null after read finishes',async()=>{
   const d=deferred(),f=setup({readCloud:()=>d.promise});f.runtime.commit([op('context_set',{context:{subject:'x'}})]);f.runtime.commit([op('context_set',{context:null})]);
@@ -239,41 +245,64 @@ test('an existing guest principal context key always wins over the legacy key',(
   f.runtime.stop();
 });
 
-const ctxOp=id=>op('context_set',{context:{subject:{id:'p',type:'post'},selection:{entityId:id}}});
-test('passive context updates coalesce into one unsent batch and keep the saved state intact',async()=>{
-  const f=await ready(setup());add(f.runtime,'kept');
-  for(let i=0;i<5;i++)assert.equal(f.runtime.commit([ctxOp(`r${i}`)]),true);
-  const pending=f.runtime.exportPending();
-  assert.equal(pending.queue.length,2);                         // item batch + ONE context batch
-  assert.equal(pending.queue[1].ops[0].context.selection.entityId,'r4');
-  assert.equal(f.runtime.getSnapshot().saved[0].id,'kept');
-  assert.equal(f.session.getItem(principalContextKey(f.runtime.principal)).includes('r4'),true);
-  // a crashed tab recovers the same saved items and the latest context from the journal
+
+test('reading admin login retains pending intent without automatically replaying it', async () => {
+  const before = await ready(setup()); add(before.runtime, 'prior-explicit-save');
+  const pending = before.runtime.exportPending(); before.runtime.stop();
+  const f = await ready(setup({ storage: before.storage, session: before.session, server: before.server, resumePendingOnStart: false }));
+  assert.deepEqual(f.runtime.exportPending().queue, pending.queue);
+  assert.equal(f.runtime.getSnapshot().syncAwaitingAction, true);
+  await f.runtime.flush(); assert.equal(f.server.calls.length, 0);
+  f.runtime.commit([op('context_set', { context: { subject: { id: '1820', type: 'number' }, returnTo: { href: '/old-post?p=1#part' } } })]);
+  f.runtime.commit([op('history_add', { entity: item('visited') })]);
+  await f.runtime.flush(); assert.equal(f.server.calls.length, 0, 'navigation/history does not authorize a write');
+  add(f.runtime, 'new-explicit-save');
+  assert.equal(f.runtime.getSnapshot().syncAwaitingAction, false);
+  while (f.runtime.getSnapshot().syncPending) await f.runtime.flush();
+  assert.deepEqual(f.server.snapshot('A').saved.map(x => x.id), ['new-explicit-save', 'prior-explicit-save']);
+  assert.equal(f.runtime.getSnapshot().context.returnTo.href, '/old-post?p=1#part');
   f.runtime.stop();
-  const again=setup({uid:'A',storage:f.storage,session:f.session,server:f.server});
-  assert.equal(again.runtime.exportPending().queue.length,2);again.runtime.stop();
 });
-test('a context batch already in flight is never rewritten; later context starts a new batch',async()=>{
-  const f=await ready(setup());f.server.gate=deferred();
-  f.runtime.commit([ctxOp('first')]);const sending=f.runtime.flush();await tick();
-  assert.equal(f.runtime.exportPending().inflight.ops[0].context.selection.entityId,'first');
-  f.runtime.commit([ctxOp('second')]);f.runtime.commit([ctxOp('third')]);
-  const p=f.runtime.exportPending();
-  assert.equal(p.queue.length,2);assert.equal(p.queue[0].ops[0].context.selection.entityId,'first');
-  assert.equal(p.queue[1].ops[0].context.selection.entityId,'third');
-  f.server.gate.resolve();await sending;f.runtime.stop();
+
+test('explicit retry admits an existing journal without changing its request identity', async () => {
+  const f = await ready(setup()); f.server.loseAck = true; add(f.runtime, 'uncertain'); await f.runtime.flush();
+  const first = f.server.calls[0]; f.runtime.stop();
+  const next = await ready(setup({ storage: f.storage, session: f.session, server: f.server, resumePendingOnStart: false }));
+  await next.runtime.flush(); assert.equal(f.server.calls.length, 1);
+  await next.runtime.retry(); assert.deepEqual(f.server.calls[1], first);
+  assert.equal(f.server.snapshot('A').revision, 1); next.runtime.stop();
 });
-test('a non-context operation after a context batch is never merged into it',async()=>{
-  const f=await ready(setup());
-  f.runtime.commit([ctxOp('a')]);add(f.runtime,'x');f.runtime.commit([ctxOp('b')]);
-  const q=f.runtime.exportPending().queue;
-  assert.deepEqual(q.map(b=>b.ops[0].kind),['context_set','item_upsert','context_set']);f.runtime.stop();
+
+test('cloud permission is revocable without remounting or losing exact return', async () => {
+  const f = setup({ cloudEnabled: false, resumePendingOnStart: false });
+  f.runtime.commit([op('context_set', { context: { subject: { id: '314', type: 'number' }, returnTo: { href: '/world?author=zvi#source' } } })]);
+  await tick(); assert.equal(f.server.reads.length, 0); assert.equal(await f.runtime.retry(), false);
+  f.runtime.setCloudAccess(true); await tick(); assert.equal(f.server.reads.length, 1);
+  add(f.runtime, 'saved'); f.runtime.setCloudAccess(false); await f.runtime.flush();
+  assert.equal(f.server.calls.length, 0); assert.equal(f.runtime.getSnapshot().syncPending, 1);
+  f.runtime.setCloudAccess(true); await tick(); await f.runtime.flush();
+  assert.equal(f.server.calls.length, 0, 'reverification never starts replay');
+  assert.equal(f.runtime.getSnapshot().context.returnTo.href, '/world?author=zvi#source');
+  await f.runtime.retry(); assert.equal(f.server.snapshot('A').saved[0].id, 'saved'); f.runtime.stop();
 });
-test('context-only commits do not rewrite the state blob; state commits still do',async()=>{
-  const f=await ready(setup());const key=principalStateKey(f.runtime.principal);add(f.runtime,'one');
-  const blob=f.storage.getItem(key);let writes=0;const set=f.storage.setItem.bind(f.storage);
-  f.storage.setItem=(k,v)=>{if(k===key)writes++;set(k,v);};
-  f.runtime.commit([ctxOp('r1')]);f.runtime.commit([ctxOp('r2')]);
-  assert.equal(writes,0);assert.equal(f.storage.getItem(key),blob);
-  add(f.runtime,'two');assert.equal(writes,1);assert.equal(JSON.parse(f.storage.getItem(key)).state.saved.length,2);f.runtime.stop();
+
+test('permission loss ignores a late read and requires a fresh read on regain', async () => {
+  const d = deferred(); let reads = 0;
+  const f = setup({ resumePendingOnStart: false, readCloud: async () => ++reads === 1 ? d.promise : { ...emptyResearchState(), revision: 2, saved: [item('current')] } });
+  f.runtime.setCloudAccess(false);
+  d.resolve({ ...emptyResearchState(), revision: 1, saved: [item('stale')] }); await tick();
+  assert.equal(f.runtime.getSnapshot().saved.length, 0);
+  f.runtime.setCloudAccess(true); await tick();
+  assert.deepEqual(f.runtime.getSnapshot().saved.map(x => x.id), ['current']); f.runtime.stop();
+});
+
+test('late write acknowledgement after permission loss remains recoverable and is not replayed on regain', async () => {
+  const f = await ready(setup({ resumePendingOnStart: false }));
+  f.server.gate = deferred(); add(f.runtime, 'explicit'); const request = f.runtime.flush();
+  await tick(); const first = f.server.calls[0]; f.runtime.setCloudAccess(false);
+  f.server.gate.resolve(); await request;
+  assert.equal(f.runtime.getSnapshot().syncPending, 1); assert.deepEqual(f.runtime.exportPending().inflight.ops, first.ops);
+  f.server.gate = null; f.runtime.setCloudAccess(true); await tick(); await f.runtime.flush();
+  assert.equal(f.server.calls.length, 1);
+  await f.runtime.retry(); assert.deepEqual(f.server.calls[1], first); assert.equal(f.server.snapshot('A').revision, 1); f.runtime.stop();
 });

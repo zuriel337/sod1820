@@ -21,7 +21,15 @@ async function sha256(value: string) {
   return [...new Uint8Array(digest)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function serviceRpc(name: string, args: Record<string, unknown>) {
+class ElsRpcError extends Error {
+  readonly timedOut: boolean;
+  constructor(timedOut: boolean) {
+    super(timedOut ? "backend_timeout" : "backend_error");
+    this.timedOut = timedOut;
+  }
+}
+
+async function serviceRpc(name: string, args: Record<string, unknown>, signal?: AbortSignal) {
   if (!SUPABASE_URL || !SERVICE_KEY) throw new Error("server_config");
   const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
     method: "POST",
@@ -31,20 +39,48 @@ async function serviceRpc(name: string, args: Record<string, unknown>) {
       "content-type": "application/json",
     },
     body: JSON.stringify(args),
+    signal,
   });
-  if (!r.ok) throw new Error(`rpc_${name}_${r.status}`);
+  if (!r.ok) {
+    const failure = await r.json().catch(() => null);
+    throw new ElsRpcError(failure?.code === "57014");
+  }
   return await r.json();
 }
 
-async function resolveUser(req: Request): Promise<string | null> {
+// Routing decision only: can this bearer possibly identify a user? The payload is decoded WITHOUT
+// verifying the signature; /auth/v1/user stays the sole verifier for every token that is sent upstream.
+// A guest's bearer is the project anon key (role=anon, no sub claim), which GoTrue answers on every
+// request with 403 bad_jwt "missing sub claim" (~213/day in Auth logs); a non-JWT bearer is rejected the
+// same way. Neither can resolve to a user, so asking Auth adds noise and latency, never information.
+// Real user sessions are untouched: role=authenticated with a sub, including Supabase anonymous-auth
+// sessions (is_anonymous=true still carries a sub and is a real user id for rate limit/gate).
+function bearerMayIdentifyUser(token: string): boolean {
+  const parts = token.split(".");
+  if (parts.length !== 3 || !parts[1]) return false;
+  try {
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const bytes = Uint8Array.from(atob(b64.padEnd(Math.ceil(b64.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+    const claims = JSON.parse(new TextDecoder().decode(bytes));
+    if (!claims || typeof claims !== "object" || Array.isArray(claims)) return false;
+    if (claims.role === "anon") return false;
+    return typeof claims.sub === "string" && claims.sub.length > 0;
+  } catch {
+    return false;
+  }
+}
+
+async function resolveUser(req: Request, registeredOnly = false): Promise<string | null> {
   const authorization = req.headers.get("authorization") || "";
   if (!authorization.startsWith("Bearer ") || !SUPABASE_URL || !SERVICE_KEY) return null;
+  if (!bearerMayIdentifyUser(authorization.slice("Bearer ".length).trim())) return null;
   try {
     const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
       headers: { apikey: SERVICE_KEY, authorization },
     });
     if (!r.ok) return null;
     const data = await r.json();
+    if (registeredOnly && data?.is_anonymous !== false) return null;
     return typeof data?.id === "string" ? data.id : null;
   } catch {
     return null;
@@ -209,11 +245,24 @@ Deno.serve(async (req: Request) => {
   const scope = body?.scope === "tanakh" ? "tanakh" : "torah";
   if (!op || term.length < 2) return json({ error: "invalid_request" }, 400);
 
-  const userId = await resolveUser(req);
+  // Existing resolveUser contract keeps its string/null result for Classic and all other callers.
+  const registeredRange = body?.access_mode === "registered_range_v1";
+  const userId = await resolveUser(req, registeredRange);
+  if (body?.access_mode !== undefined && !registeredRange) return json({ error: "invalid_access_mode" }, 400);
+  if (registeredRange) {
+    if (!userId) return json({ error: "registered_account_required" }, 403);
+    const registeredSkipMin = intOrNull(body?.skip_min), registeredSkipMax = intOrNull(body?.skip_max), registeredPageSize = intOrNull(body?.page_size);
+    if (op !== "page" || term.length > 80 || registeredSkipMin == null || registeredSkipMin < 2 || registeredSkipMax == null || registeredSkipMax < registeredSkipMin || registeredSkipMax > 500
+      || registeredPageSize == null || registeredPageSize < 1 || registeredPageSize > 20) return json({ error: "advanced_budget_exceeded" }, 400);
+  }
+  const interactionId = safeInteractionId(body?.interaction_id);
+  const traceEarlyFailure = (reason: string) => {
+    if (interactionId) console.warn(JSON.stringify({ event: "els_bridge_rejected", interaction_id: interactionId, op, reason }));
+  };
   let rate;
   try { rate = await rateLimit(req, userId, op); }
-  catch { return json({ error: "rate_limit_backend" }, 503); }
-  if (rate?.allowed !== true) return json({ error: "rate_limited", rate }, 429);
+  catch { traceEarlyFailure("rate_limit_backend"); return json({ error: "rate_limit_backend" }, 503); }
+  if (rate?.allowed !== true) { traceEarlyFailure("rate_limited"); return json({ error: "rate_limited", rate }, 429); }
 
   // verify_batch: validate shape/caps before spending a trace; the trace input hash binds the FULL
   // normalized term/scope/corpus_id/candidate list/strategy (not just a count).
@@ -239,7 +288,7 @@ Deno.serve(async (req: Request) => {
     candidates: batchCandidates.map(c => [c.skip, c.dir, c.start]),
     strategy: batchStrategy,
   } : {
-    op, term, scope,
+    op, term, scope, access_mode: registeredRange ? "registered_range_v1" : null,
     skip_min: body?.skip_min ?? null,
     skip_max: body?.skip_max ?? null,
     page_size: body?.page_size ?? null,
@@ -247,9 +296,9 @@ Deno.serve(async (req: Request) => {
     after_start: body?.after_start ?? null,
     after_dir: body?.after_dir ?? null,
   }));
-  const trace = await traceBegin(userId ? "user" : "anon", op, inputHash, safeInteractionId(body?.interaction_id));
+  const trace = await traceBegin(userId ? "user" : "anon", op, inputHash, interactionId);
   // Fail closed: the gate decision must be witnessed by a server-issued trace root.
-  if (!trace) return json({ error: "trace_unavailable" }, 503);
+  if (!trace) { traceEarlyFailure("trace_unavailable"); return json({ error: "trace_unavailable" }, 503); }
 
   try {
     // ── Server capability gate: MUST run before any canonical ELS engine RPC ─────────────────
@@ -298,7 +347,7 @@ Deno.serve(async (req: Request) => {
       const result = await serviceRpc("els_verify_batch_v1", {
         p_term: term, p_scope: scope, p_corpus_id: batchCorpusId,
         p_candidates: batchCandidates, p_strategy: batchStrategy,
-      });
+      }, req.signal);
       const endedAt = new Date().toISOString();
       await traceSpan(trace, "els_verify_batch_v1", startedAt, endedAt, "success", {
         capability: "els:verify_batch",
@@ -386,7 +435,8 @@ Deno.serve(async (req: Request) => {
     await traceFinish(trace, "success");
     return json({ result, trace_id: trace?.traceId || null, rate });
   } catch (error) {
-    await traceFinish(trace, "failed_with_reason", "backend_error");
-    return json({ error: "backend_error", detail: String(error).slice(0, 120), trace_id: trace?.traceId || null }, 503);
+    const reason = req.signal.aborted ? "cancelled" : error instanceof ElsRpcError && error.timedOut ? "backend_timeout" : "backend_error";
+    await traceFinish(trace, "failed_with_reason", reason);
+    return json({ error: reason, trace_id: trace.traceId }, 503);
   }
 });

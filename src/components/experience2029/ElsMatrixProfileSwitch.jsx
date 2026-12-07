@@ -6,6 +6,11 @@ import {
 
 const OPTIONS = Object.freeze([
   Object.freeze({
+    key: ELS_MATRIX_PROFILE.GUIDED,
+    label: "גילוי מודרך",
+    title: "כותבים סיפור אחד והמערכת בונה סביבו חיפוש מקומי ומוגבל",
+  }),
+  Object.freeze({
     key: ELS_MATRIX_PROFILE.RESEARCH,
     label: "מחקר",
     title: "אותה מטריצה עם שכבות מחקר מתקדמות לפי הצורך",
@@ -18,10 +23,13 @@ const OPTIONS = Object.freeze([
 ]);
 
 export default function ElsMatrixProfileSwitch({
-  profile = ELS_MATRIX_PROFILE.RESEARCH,
+  profile = ELS_MATRIX_PROFILE.GUIDED,
   onChange,
   disabled = false,
   ariaLabel = "מצב מטריצה",
+  compact = false,
+  // Public visitors get Research and Classic; Guided discovery stays with the administrator.
+  allowed = null,
 }) {
   const active = normalizeElsMatrixProfile(profile);
 
@@ -31,10 +39,9 @@ export default function ElsMatrixProfileSwitch({
       aria-label={ariaLabel}
       data-els-matrix-profile-switch="v1"
       data-profile={active.toLowerCase()}
-      className="sod29-actions"
-      style={{ flexWrap: "wrap", gap: 8 }}
+      className="els29-profile-switch"
     >
-      {OPTIONS.map((option) => {
+      {(compact ? [...OPTIONS].reverse() : OPTIONS).filter((option) => !allowed || allowed.includes(option.key)).map((option) => {
         const selected = active === option.key;
         return (
           <button
@@ -42,6 +49,7 @@ export default function ElsMatrixProfileSwitch({
             type="button"
             className={selected ? "sod29-action primary" : "sod29-action"}
             aria-pressed={selected}
+            aria-description={option.key === ELS_MATRIX_PROFILE.CLASSIC ? "מצב חופשי" : undefined}
             data-els-matrix-profile={option.key.toLowerCase()}
             disabled={disabled}
             title={option.title}
@@ -50,7 +58,8 @@ export default function ElsMatrixProfileSwitch({
               onChange?.(option.key);
             }}
           >
-            {option.label}
+            <span>{compact && option.key === ELS_MATRIX_PROFILE.CLASSIC ? "רגיל" : option.label}</span>
+            {!compact && option.key === ELS_MATRIX_PROFILE.CLASSIC ? <span className="els29-profile-free" lang="en" dir="ltr" aria-hidden="true">FREE</span> : null}
           </button>
         );
       })}

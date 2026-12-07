@@ -56,31 +56,6 @@ function assertLocs(result, present, absent) {
   for (const path of absent) assert.ok(!result.body.includes(`<loc>${SITE}${encodeURI(path)}</loc>`), `closed URL leaked ${path}`);
 }
 
-test('public Posts and former codename addresses expose indexable canonical metadata', async () => {
-  for (const path of ['/posts', '/2029/posts']) {
-    const result = await invoke(ogHandler, async () => { throw new Error('Static list should need no database'); }, { path, crawler: 'search' });
-    assert.equal(result.headers.get('x-robots-tag'), 'index, follow');
-    assert.match(result.body, /rel="canonical" href="https:\/\/sod1820.co.il\/posts"/);
-    assert.doesNotMatch(result.body, /SOD1820 2029|\/2029/);
-    assert.equal(result.calls.length, 0);
-  }
-});
-
-test('legacy and native post addresses agree on the stored post canonical identity', async () => {
-  for (const path of ['/canonical-fixture', '/post/canonical-fixture']) {
-    const result = await invoke(ogHandler, async () => flagResponse([{ slug: 'canonical-fixture', title: 'פוסט ציבורי', content: '<p>תוכן</p>', tags: [], categories: [] }]), { path, crawler: 'search' });
-    assert.match(result.body, /rel="canonical" href="https:\/\/sod1820.co.il\/post\/canonical-fixture"/);
-    assert.match(result.body, /property="og:url" content="https:\/\/sod1820.co.il\/post\/canonical-fixture"/);
-  }
-});
-
-test('the native Number address remains noindex when explicitly open for verification', async () => {
-  const result = await invoke(ogHandler, async () => flagResponse([{ key: 'lock_number', enabled: false, mode: 'all' }]), { path: '/number/1237', crawler: 'search' });
-  assert.equal(result.headers.get('x-robots-tag'), 'noindex, nofollow');
-  assert.match(result.body, /1237/);
-  assert.doesNotMatch(result.body, /דף המספר 2029/);
-});
-
 test('sitemap preserves default-open World when flags are missing while unfinished launch gates stay closed', async () => {
   const result = await invoke(sitemapHandler, sitemapFetch(async () => flagResponse([])));
   assertLocs(result, [...publicPaths, ...existingWorldPaths], [...strictPaths, ...retiredPaths]);
@@ -254,10 +229,11 @@ test('explicitly open static gates retain their public titles, including encoded
   }
 });
 
-test('explicitly open book flags preserve their existing identity reads', async () => {
+test('explicitly open book and legacy number flags preserve their existing identity reads', async () => {
   for (const [path, key, source, rows, title] of [
     ['/book/public', 'lock_books', '/nodes?', [{ label: 'ספר ציבורי', description: 'מקור', metadata: {} }], 'ספר ציבורי'],
     ['/books/public', 'lock_books', '/nodes?', [{ label: 'ספר ציבורי', description: 'מקור', metadata: {} }], 'ספר ציבורי'],
+    ['/number/1237', 'lock_number', '/number_anchors?', [{ fact: 'עוגן ציבורי', hint: 'רמז' }], 'עוגן ציבורי'],
   ]) {
     const result = await invoke(ogHandler, async url => {
       if (url.includes('/site_flags?')) return flagResponse([{ key, enabled: false, mode: 'all' }]);
@@ -270,8 +246,8 @@ test('explicitly open book flags preserve their existing identity reads', async 
   }
 });
 
-test('forum and transitional chat are noindex with a canonical chat link and no database lookup', async () => {
-  for (const path of ['/forum', '/forum/thread', '/forum/דיון', '/community/chat']) {
+test('retired forum paths are noindex with a canonical chat link and no database lookup', async () => {
+  for (const path of ['/forum', '/forum/thread', '/forum/דיון']) {
     const result = await invoke(ogHandler, async () => { throw new Error('retired forum/chat must not read old discussions'); }, { path: encodeURI(path), crawler: 'search' });
     assert.equal(result.headers.get('x-robots-tag'), 'noindex, follow');
     assert.match(result.body, /canonical" href="https:\/\/sod1820\.co\.il\/community\/chat"/);
@@ -281,10 +257,33 @@ test('forum and transitional chat are noindex with a canonical chat link and no 
   }
 });
 
+// ZURIEL: the chat page is popular and brings search traffic (about half of its visits came from Google), so the bare page
+// stays indexable as it was before the 2029 move; any query string is a variant of it and stays out of the index.
+test('the bare chat page stays indexable; its query variants do not', async () => {
+  const fail = async () => { throw new Error('chat metadata must not read old discussions'); };
+  const bare = await invoke(ogHandler, fail, { path: '/community/chat', crawler: 'search' });
+  assert.equal(bare.headers.get('x-robots-tag'), 'index, follow');
+  assert.match(bare.body, /canonical" href="https:\/\/sod1820\.co\.il\/community\/chat"/);
+  assert.equal(bare.calls.length, 0);
+  for (const path of ['/community/chat?member=someone', '/community/chat?q=1820', '/community/chat?sort=liked']) {
+    const variant = await invoke(ogHandler, fail, { path, crawler: 'search' });
+    assert.equal(variant.headers.get('x-robots-tag'), 'noindex, follow', path);
+  }
+});
+
+test('the chat is in the production sitemap and /community consolidates onto it', async () => {
+  const { readFileSync } = await import('node:fs');
+  const sitemap = readFileSync(new URL('../api/sitemap.js', import.meta.url), 'utf8');
+  assert.match(sitemap, /if \(productionReading\) urls\.push\(\{ loc: '\/community\/chat'/);
+  assert.match(sitemap, /if \(productionReading\) urls\.push\(\{ loc: '\/community\/calculator'/);
+  const og = readFileSync(new URL('../api/og.js', import.meta.url), 'utf8');
+  assert.match(og, /if \(decodedKey === '\/community'\) canonical = SITE \+ '\/community\/chat'/);
+});
+
 test('public Post metadata remains independent of launch gates and retains Article structured data', async () => {
   const result = await invoke(ogHandler, async url => {
     assert.ok(url.includes('/posts?slug=eq.public-post'), `post made unrelated request: ${url}`);
-    return flagResponse([{ title: 'פוסט ציבורי', excerpt: 'תיאור', content: '<p>תוכן</p>', author: 'SOD1820', date: '2026-10-13T08:00:00Z' }]);
+    return flagResponse([{ id: 900002, slug: 'public-post', source: 'ai', title: 'פוסט ציבורי', excerpt: 'תיאור', content: '<p>תוכן</p>', author: 'SOD1820', date: '2026-10-13T08:00:00Z' }]);
   }, { path: '/post/public-post', crawler: 'search' });
   assert.equal(result.headers.get('x-robots-tag'), 'index, follow');
   assert.match(result.body, /"@type":"Article"/);

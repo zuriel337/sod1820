@@ -7,9 +7,9 @@ Scope: product/architecture contract. No DB/schema migration, no production depl
 This contract does not stand alone. It is written to compose with, never compete with or re-decide, the following already-CLOSED decisions:
 
 - **Research DNA v1 Foundation Contract** (`audits/research_dna_v1_foundation_contract/RESEARCH_DNA_V1_FOUNDATION_CONTRACT.md`, PR #166, `CONTRACT: CLOSED`): §1 (Claim/Calculation/Verification Contract — `verification_state` vocabulary), §4 (World/Method/Premium Access Law), §11 (Method Profile Contract), §27–§28 (Number Coverage, FINAL access-tier decisions).
-- **`SOD1820_MASTER_STATE.md` §20 — Gate #18, Unified Judgment & Human-Gate Contract**, CLOSED 2026-08-23: Option C, "Contract-over-Consolidation" — no physical pipeline consolidation, no new Judgment system, `decision_ledger` is an append-only audit trail only, never a source of truth.
-- **`convergence_one_per_value`** (locked `nodes type='rule'`): exactly one canonical convergence per value, checked across `topic_cards`, `nodes type='convergence'`, and `convergences`, before any new one is created.
-- **`research_workspace_law` / `workspace_layout_standard`** (locked `nodes type='rule'`): the global research environment (3-column standard, `ResearchProvider.jsx` + `ResearchCenter.jsx`) already exists.
+- **`SOD1820_MASTER_STATE.md` §20 — Gate #18, Unified Judgment & Human-Gate Contract** *(reference note 11.11.2026: §20 is no longer present in the compacted current Master State; the decision remains in git history)*, CLOSED 2026-08-23: Option C, "Contract-over-Consolidation" — no physical pipeline consolidation, no new Judgment system, `decision_ledger` is an append-only audit trail only, never a source of truth.
+- **`convergence_one_per_value`** (was a locked `nodes type='rule'`; now inactive, history kept in `nodes`): exactly one canonical convergence per value, checked across `topic_cards`, `nodes type='convergence'`, and `convergences`, before any new one is created.
+- **`research_workspace_law` / `workspace_layout_standard`** (locked `nodes type='rule'`): the global research environment (3-column standard; `ResearchProvider.jsx` now lives in `src/lib/research/`, and `ResearchCenter.jsx` was removed on 5.11.2026) already exists.
 - **`OD-F10a` — Person-Identity Contract** (commit `687dfdc7`, approved-as-contract-only, not yet merged): `person-ref` = `person:<owner_person_id>:{self|p:<ref>}`, one logical identity shared across every lens.
 
 Where this contract's earlier draft used different vocabulary than these closed decisions (e.g. `stage`/`status` instead of `verification_state`, "Judgment surface" without citing Gate #18, "NumberHub" as a new page, "Global Research Workspace" as if newly built), this reconciliation pass corrects the wording. **No architecture changes as a result — only accurate citation of what was already decided.**
@@ -193,3 +193,14 @@ Do not expand ELS into a parallel general Research Workspace. New shared capabil
 At approval time, `SOD1820_MASTER_ROADMAP.md` v5.1 has `LAST_RECONCILED=2026-08-22` while verified main/work_log activity is newer (#185/#186/#188). Per its own freshness law it is STALE for this workstream — a `v5.2` candidate section already exists on this branch, updated by this reconciliation pass to match §0–§12 above.
 
 This branch records the approved, reconciled contract; `SOD1820_MASTER_STATE.md`/`SOD1820_MASTER_ROADMAP.md` should be kept in sync with it before the architecture is treated as fully reflected by canonical docs. No existing historical work is deleted; prior plans remain provenance and are marked superseded/absorbed only where a direct approved replacement exists.
+
+### טעינה לפי כוונת הגולש · Human Gate ZURIEL · 22.11.2026
+
+| רמה | טריגר | תוכן ופעולות |
+| --- | --- | --- |
+| L0 — קריאה | כניסה לכתובת ציבורית | כותרת, תוכן מרכזי, מקורות וקישורים |
+| L1 — גילוי | התקרבות לרכיב או גלילה | קשרים שפורסמו, תוכן קשור והרחבות קלות |
+| L2 — מחקר | בחירה מפורשת בכלי או קישור ישיר לכלי | חישוב, הצלבה וסריקה בגבולות ההרשאה |
+| L3 — עומק | בקשת עומק והרשאה מתאימה | רזיאל, מודלים, גרפים עמוקים ותלת־ממד |
+
+כל הרמות נשענות על אותם מקורות ועל אותו Research Context. כניסה ישירה לכלי משחזרת את ההקשר שעמו נפתח הקישור. קריאת פריט אינה מפעילה סריקה. אמת מחקרית, זכאות, פרטיות וסמכות הפרסום נקבעות בידי בעליהן הקיימים.

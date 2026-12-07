@@ -25,7 +25,7 @@ export function makeCalculatorShareId() {
 export function buildCalculatorShareUrl(selection, {
   discovery = null,
   shareId = null,
-  baseUrl = "https://sod1820.co.il/gematria/viral",
+  baseUrl = "https://sod1820.co.il/2029/gematria",
 } = {}) {
   if (!selection?.expression || !selection?.methodKey || !isReportableValue(selection?.resultValue)) return null;
   const url = new URL(baseUrl, "https://sod1820.co.il");
@@ -38,6 +38,15 @@ export function buildCalculatorShareUrl(selection, {
   }
   if (shareId) url.searchParams.set(CALCULATOR_VIRAL_PARAM.SHARE_ID, clean(shareId));
   return url.toString();
+}
+
+export function calculatorEntryParams(search = "") {
+  const params = new URLSearchParams(String(search || "").replace(/^\?/, ""));
+  if (!params.get("q")) {
+    const expression = params.get("w") || params.get("calc");
+    if (expression) params.set("q", expression);
+  }
+  return params;
 }
 
 export function parseCalculatorShareState(search = "") {

@@ -2,6 +2,7 @@ name: System Self Maintenance V1 Contract Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - "supabase/migrations/*system_self_maintenance*.sql"
       - "test/system-self-maintenance-v1-contract.test.mjs"
@@ -11,8 +12,14 @@ on:
 permissions:
   contents: read
 
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   contract:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:

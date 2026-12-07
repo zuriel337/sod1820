@@ -1,36 +1,8 @@
-# SOD1820 — 2029 SECURITY HARDENING GATE PLAN v1
+# שערי האבטחה — מפת עבודה וקבלה
 
-**Date:** 2026-10-06  
-**Status:** PROGRAM / SECURITY TIMING MAP · HUMAN-GATE CONTROLLED  
-**Scope:** security sequencing for G4 → Public Cutover → G5 → G6. This document is navigation/execution guidance; active domain owners and Human-Gate rules remain authoritative.
+S0 ו־S1 מטפלים בחשיפה קריטית ובראיות המסע. S2 הוא שער המעבר הציבורי, S3 מסכם G4, S4 מקדים כסף ו־S5 מקדים חשיפה גלובלית. S6 מגדיר את הביקורת החוזרת.
 
-## Purpose
-
-Avoid both failure modes:
-
-1. hardening too early, before the real 2029 journeys reveal which public/authenticated/server paths are actually required; and
-2. hardening too late, after broad Public Cutover or paid entitlements make permission changes risky.
-
-Security is therefore a staged lane, not a single cleanup at the end.
-
-## Current read-only baseline · 2026-10-06
-
-The current system already has meaningful layered protection: Edge bot classification, Smart Quarantine / Adaptive Strict for CN/SG, SG targeted post-proof rate limiting, honeypot routes, transport/browser security headers, protected Vercel previews, secret-scoped production environment variables, multiple release/compatibility gates, post-deploy canary and repository snapshots.
-
-The current hardening debt is concentrated in authorization surface area rather than absence of perimeter protection.
-
-Read-only Supabase Advisor / catalog triage at this checkpoint shows:
-
-- 284 public-schema `SECURITY DEFINER` functions executable by `anon`;
-- 124 contain an obvious inline auth/admin/JWT guard by static inspection;
-- 160 do not contain an obvious inline guard by that simple inspection;
-- of those 160, 54 contain DML/dynamic-execution keywords and therefore require explicit classification before broad exposure;
-- this does **not** mean 160 or 54 confirmed vulnerabilities: some are intentionally public read/write contracts, some use secret parameters or delegated guards, and some are read-only. They are a triage set, not a breach count;
-- 2 externally visible Security Definer views need explicit review;
-- mutable `search_path` warnings exist across a broad legacy function surface and should be prioritized for externally reachable privileged functions;
-- release workflows are numerous, but branch-level required-status enforcement must be verified as part of the cutover gate rather than assumed from workflow existence.
-
-This baseline is evidence for prioritization only. It is not a permanent score or a new security truth store.
+סדר ההתקדמות ב[מפת הדרכים](../SOD1820_MASTER_ROADMAP.md#program-order). היקף הפעלה בפועל נבדק ב[מסמך המצב](../SOD1820_MASTER_STATE.md) ובמסירת הבעלים.
 
 ## Stage S0 — NOW / during G4: critical-only remediation + inventory
 
@@ -195,27 +167,6 @@ At G7/G8 and after material new capability classes:
 
 Do not create a permanent parallel security truth system. Findings route to existing owners, work_log/audits and release evidence.
 
-## Decision table
-
-| Moment | What we do | What we deliberately do not do |
-|---|---|---|
-| NOW / G4 | inventory, negative tests, critical fixes only | broad blind revocation / country blocking |
-| Before Public Cutover | main authorization + Edge + release + recovery hardening gate | defer active high-impact gaps |
-| G4 closure | reconcile final Golden dependency graph | reopen all G3/G4 architecture |
-| Before first live G5 money/credits | payment/entitlement-specific hardening | launch billing and “secure later” |
-| Before broad G6 international rollout | global abuse/crawler/locale security gate | assume foreign traffic = bad traffic |
-| G7/G8 / major additions | incremental re-audit | rebuild a second security platform |
-
-## Target posture
-
-Heuristic target only:
-
-- before Public Cutover: move the current overall posture toward **90–93/100** by reducing unintended privilege and proving release/recovery boundaries;
-- before/through G5 paid activation: target **94–96/100** by proving financial/entitlement integrity;
-- G6 should preserve or improve that posture under broader exposure.
-
-There is no meaningful permanent 100/100. The durable target is: least privilege, observable side effects, tested negative paths, bounded blast radius, recoverability and no silent security weakening.
-
 ## Change authority
 
 This plan itself authorizes no DB, grant, RLS, Edge policy, firewall, rate-limit, Turnstile, ASN, payment or production-security mutation.
@@ -225,3 +176,19 @@ This plan itself authorizes no DB, grant, RLS, Edge policy, firewall, rate-limit
 - DB/policy/grant/security-control changes require the applicable Human Gate;
 - weakening security always requires explicit Human Gate;
 - destructive/irreversible cleanup requires replacement + consumer + recovery evidence.
+
+## מפרטים ותלויות לפי נושא
+
+| נושא | מפרט מפורט |
+|---|---|
+| Purpose | [סעיף המקור](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/docs/2029-security-hardening-gate-plan-v1.md#L7-L15) |
+| Target posture | [סעיף המקור](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/docs/2029-security-hardening-gate-plan-v1.md#L209-L218) |
+
+## מפקדים, הצעות סדר והכרעות מתוארכות
+
+| נושא | מפרט מפורט |
+|---|---|
+| Current read-only baseline · 2026-10-06 | [סעיף המקור](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/docs/2029-security-hardening-gate-plan-v1.md#L16-L34) |
+| Decision table | [סעיף המקור](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/docs/2029-security-hardening-gate-plan-v1.md#L198-L208) |
+
+[הנוסח המלא, סמכויות המקור והראיות המתוארכות](https://github.com/zuriel337/sod1820/blob/19625bed2a2cac1b8c578d088d163730d2af272c/docs/2029-security-hardening-gate-plan-v1.md#L1-L227)

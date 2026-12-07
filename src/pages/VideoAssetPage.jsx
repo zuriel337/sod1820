@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Navigate, Link, useParams } from "react-router-dom";
 import { supabase } from "../lib/supabase.js";
 import { applySeo, clearUnifiedVideoJsonLd, setUnifiedVideoJsonLd } from "../lib/seo.js";
-import { usePalette } from "../lib/palette.js";
-import { F } from "../theme.js";
+import { use2029Palette } from "../lib/palette2029.js";
+import { TYPEFACE } from "../lib/designTokens.js";
 
 const SERIES_LABELS = {
   "or-geula": "אור הגאולה",
@@ -31,7 +31,7 @@ function internalPath(url) {
   return null;
 }
 
-function Player({ asset, poster }) {
+export function Player({ asset, poster }) {
   const [play, setPlay] = useState(false);
   const yt = asset.youtube_id || (asset.video_kind === "youtube"
     ? String(asset.media_url || "").match(/[?&]v=([A-Za-z0-9_-]{11})/)?.[1]
@@ -72,9 +72,8 @@ function Player({ asset, poster }) {
 
 export default function VideoAssetPage() {
   const { assetId } = useParams();
-  const P = usePalette();
+  const P = use2029Palette();
   const [state, setState] = useState({ loading: true, asset: null, error: null });
-  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
     let alive = true;
@@ -82,19 +81,16 @@ export default function VideoAssetPage() {
       setState({ loading: false, asset: null, error: null });
       return () => { alive = false; };
     }
-    setState({ loading: true, asset: null, error: null });
-    const controller = new AbortController();
     supabase.from("video_media_assets_v1")
       .select("public_id,video_kind,media_url,youtube_id,title,poster_url,thumb_url,primary_page_url,uses_generic_page,google_indexable,placement_count,source_types,series_keys,cipher_slugs,topics,placements,first_seen_at,last_seen_at")
       .eq("public_id", assetId)
-      .abortSignal(controller.signal)
       .maybeSingle()
       .then(({ data, error }) => {
         if (!alive) return;
         setState({ loading: false, asset: data || null, error: error || null });
       });
-    return () => { alive = false; controller.abort(); };
-  }, [assetId, retry]);
+    return () => { alive = false; };
+  }, [assetId]);
 
   const asset = state.asset;
   const title = decodeHtml(asset?.title || "סרטון");
@@ -104,13 +100,13 @@ export default function VideoAssetPage() {
   useEffect(() => {
     if (state.loading || asset) return;
     applySeo({
-      title: state.error ? "טעינת הסרטון לא הושלמה" : "הסרטון לא נמצא",
+      title: "הסרטון לא נמצא",
       description: "נכס הווידאו המבוקש אינו זמין ב-SOD1820.",
       path: `/video/${assetId || ""}`,
       noindex: true,
     });
     clearUnifiedVideoJsonLd();
-  }, [state.loading, state.error, asset, assetId]);
+  }, [state.loading, asset, assetId]);
 
   useEffect(() => {
     if (!asset || !asset.uses_generic_page) return;
@@ -121,7 +117,6 @@ export default function VideoAssetPage() {
       description: topics.length ? `${title} — ${topics.slice(0, 5).join(" · ")}` : `${title} — וידאו ב-SOD1820`,
       path,
       image: poster,
-      noindex: asset.google_indexable !== true,
     });
     setUnifiedVideoJsonLd({ ...asset, title }, path);
     return () => clearUnifiedVideoJsonLd();
@@ -140,12 +135,7 @@ export default function VideoAssetPage() {
   if (target) return <Navigate replace to={target} />;
 
   if (state.loading) return <div style={{ minHeight: "60vh", display: "grid", placeItems: "center", color: P.inkSoft }}>טוען סרטון…</div>;
-  if (state.error) return <div role="alert" style={{ direction: "rtl", maxWidth: 780, margin: "60px auto", padding: 24, color: P.ink }}>
-    <h1>טעינת הסרטון לא הושלמה</h1>
-    <p style={{ color: P.inkSoft }}>אפשר לנסות שוב בעוד רגע.</p>
-    <button type="button" className="sod29-action" onClick={() => setRetry(value => value + 1)}>נסה שוב</button>
-  </div>;
-  if (!asset) return <div style={{ direction: "rtl", maxWidth: 780, margin: "60px auto", padding: 24, color: P.ink }}>
+  if (state.error || !asset) return <div style={{ direction: "rtl", maxWidth: 780, margin: "60px auto", padding: 24, color: P.ink }}>
     <h1>הסרטון לא נמצא</h1><p style={{ color: P.inkSoft }}>הקישור אינו קיים או שהמדיה אינה ציבורית.</p>
     <Link to="/world">חזרה לעולם</Link>
   </div>;
@@ -156,8 +146,8 @@ export default function VideoAssetPage() {
 
   return <main style={{ direction: "rtl", minHeight: "100vh", background: P.pageBg, color: P.ink }}>
     <div style={{ maxWidth: 980, margin: "0 auto", padding: "42px 16px 90px" }}>
-      <div style={{ color: P.accentDim, fontFamily: F.heading, fontSize: 12, fontWeight: 800, letterSpacing: ".08em" }}>VIDEO · SOD1820</div>
-      <h1 style={{ fontFamily: F.regal, fontSize: "clamp(28px,5vw,46px)", margin: "8px 0 20px", lineHeight: 1.18 }}>{title}</h1>
+      <div style={{ color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 12, fontWeight: 800, letterSpacing: ".08em" }}>VIDEO · SOD1820</div>
+      <h1 style={{ fontFamily: TYPEFACE.display, fontSize: "clamp(28px,5vw,46px)", margin: "8px 0 20px", lineHeight: 1.18 }}>{title}</h1>
 
       <Player asset={{ ...asset, title }} poster={poster} />
 
@@ -168,7 +158,7 @@ export default function VideoAssetPage() {
       </section> : null}
 
       {linkedPlacements.length ? <section style={{ marginTop: 30, borderTop: `1px solid ${P.border}`, paddingTop: 20 }}>
-        <h2 style={{ fontFamily: F.heading, fontSize: 18 }}>מופיע גם בתוך</h2>
+        <h2 style={{ fontFamily: TYPEFACE.ui, fontSize: 18 }}>מופיע גם בתוך</h2>
         <div style={{ display: "grid", gap: 8 }}>
           {linkedPlacements.map((p, i) => {
             const path = internalPath(p.page_url);

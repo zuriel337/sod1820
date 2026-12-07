@@ -1,61 +1,94 @@
-// Lab load measurement for the 2029 document: cold entry (world/home/post) and world->home->post->back->world navigation,
-// mobile (CPU x4, 150ms/1.6Mbps) and desktop (CPU x1, 40ms/10Mbps), REPS fresh contexts each, writes/analytics blocked.
-// Usage: BEFORE=<dist dir> AFTER=<dist dir> REPS=10 OUT=out.jsonl PLAYWRIGHT=<path> node scripts/measure-2029-load.mjs
-// Laboratory numbers on a local static server with real Supabase reads; not field data.
-import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-const { chromium } = await import(process.env.PLAYWRIGHT||'playwright');
-const SC=process.cwd(); const OUT=process.env.OUT||'m10.jsonl'; const REPS=Number(process.env.REPS||10);
-const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.ttf':'font/ttf','.webp':'image/webp'};
-const serve=(dir,port)=>new Promise(r=>{const s=http.createServer((q,rs)=>{let p=decodeURIComponent(new URL(q.url,'http://x').pathname);let f=path.join(dir,p);if(!fs.existsSync(f)||fs.statSync(f).isDirectory())f=path.join(dir,'2029.html');rs.writeHead(200,{'content-type':types[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(rs)}).listen(port,'127.0.0.1',()=>r(s))});
-const builds={before:[process.env.BEFORE||`${SC}/mainb/dist`,4701],after:[process.env.AFTER||`${SC}/afterw/dist`,4702]};
-const profiles={mobile:{vp:{width:390,height:844},mobile:true,cpu:4,lat:150,down:1.6e6/8,up:750e3/8},desktop:{vp:{width:1366,height:768},mobile:false,cpu:1,lat:40,down:10e6/8,up:5e6/8}};
-const POST='/post/flydubai-fz1073-363-14000-remzei-geula';
-const cold={world:'/world',home:'/2029',post:POST};
-const sv=await Promise.all(Object.values(builds).map(([d,p])=>serve(d,p)));
-const br=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
-const emit=o=>fs.appendFileSync(OUT,JSON.stringify(o)+'\n');
-async function newPage(prof,port){
-  const P=profiles[prof]; const ctx=await br.newContext({viewport:P.vp,isMobile:P.mobile,hasTouch:P.mobile});
-  const page=await ctx.newPage(); const st={jsGz:0,total:0,reqs:0,supa:0};
-  await page.route('**/*',r=>{const rq=r.request();const u=rq.url();if(!u.startsWith(`http://127.0.0.1:${port}`)&&!['GET','OPTIONS','HEAD'].includes(rq.method()))return r.abort();if(/google|facebook|clarity|openweb|spot\.im|doubleclick|analytics/.test(u))return r.abort();r.continue()});
-  page.on('response',async resp=>{try{const u=resp.url();const b=await resp.body();st.total+=b.length;st.reqs++;if(u.startsWith(`http://127.0.0.1:${port}`)){if(u.endsWith('.js'))st.jsGz+=zlib.gzipSync(b,{level:9}).length}else if(u.includes('supabase.co/'))st.supa++}catch{}});
-  const cdp=await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate',{rate:P.cpu});
-  await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions',{offline:false,latency:P.lat,downloadThroughput:P.down,uploadThroughput:P.up});
-  await page.addInitScript(()=>{window.__m={lcp:0,fcp:0,lt:0,ltn:0};
-    new PerformanceObserver(l=>{for(const e of l.getEntries())window.__m.lcp=e.startTime}).observe({type:'largest-contentful-paint',buffered:true});
-    new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.name==='first-contentful-paint')window.__m.fcp=e.startTime}).observe({type:'paint',buffered:true});
-    new PerformanceObserver(l=>{for(const e of l.getEntries()){window.__m.lt+=Math.max(0,e.duration-50);window.__m.ltn++}}).observe({type:'longtask',buffered:true});
-    window.__usable=(match,t0,limit,prev)=>new Promise(res=>{const chk=()=>{const h=document.querySelector('h1');const ok=match.test(location.pathname+location.search)&&h&&h.innerText.trim().length>3&&(prev==null||h.innerText.trim()!==prev)&&document.body.innerText.length>600;if(ok)return res(Math.round(performance.now()-t0));if(performance.now()-t0>limit)return res(-1);requestAnimationFrame(chk)};chk()});});
-  return {ctx,page,st};
+// Reproducible before/after load measurement for the 2029 build (no live network: only localhost is reachable).
+//   node scripts/measure-2029-load.mjs --label before [--runs 3] [--route /2029]
+// Static: build time, eager chunks/gzip/modules. Runtime (Chromium, CPU x4, 390x844): TTFB, FCP, LCP, long tasks,
+// request count and transferred bytes for a first visit (cold HTTP cache) and a repeat visit (warm cache).
+// Limits: Supabase/fonts are blocked, so this isolates client JS cost; it does not measure real backend/CDN latency. INP needs a real interaction and is not measured.
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import http from "node:http";
+import zlib from "node:zlib";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i >= 0 ? process.argv[i + 1] : d; };
+const label = arg("label", "run"); const runs = Number(arg("runs", 3)); const route = arg("route", "/2029");
+const root = process.cwd();
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "m2029-"));
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : null; };
+
+// 1. Build time (2029 target only, no sourcemaps) and static graph numbers.
+const t0 = Date.now();
+execFileSync("npx", ["vite", "build", "--outDir", path.join(tmp, "dist")], { cwd: root, env: { ...process.env, SOD_BUILD_TARGET: "2029" }, stdio: "ignore" });
+const buildMs = Date.now() - t0;
+execFileSync("npx", ["vite", "build", "--sourcemap", "--outDir", path.join(tmp, "dist-map")], { cwd: root, env: { ...process.env, SOD_BUILD_TARGET: "2029" }, stdio: "ignore" });
+const dist = path.join(tmp, "dist");
+const manifest = JSON.parse(fs.readFileSync(path.join(dist, ".vite/manifest.json"), "utf8"));
+const walk = (follow) => { const seen = new Set(); const v = (k) => { if (seen.has(k)) return; seen.add(k); for (const d of follow(manifest[k])) v(d); }; v("2029.html"); return seen; };
+const eager = walk((r) => r.imports || []);
+const reach = walk((r) => [...(r.imports || []), ...(r.dynamicImports || [])]);
+const jsOf = (set) => [...set].map((k) => manifest[k].file).filter((f) => f.endsWith(".js"));
+const gz = (f) => zlib.gzipSync(fs.readFileSync(path.join(dist, f))).length;
+const eagerFiles = jsOf(eager);
+const modules = new Set();
+for (const f of eagerFiles) {
+  const mp = path.join(tmp, "dist-map", f + ".map");
+  if (fs.existsSync(mp)) for (const s of JSON.parse(fs.readFileSync(mp, "utf8")).sources) modules.add(s);
 }
-const stamp=()=>new Date().toISOString();
-for(let rep=0;rep<REPS;rep++) for(const prof of Object.keys(profiles)){
-  for(const [name,route] of Object.entries(cold)) for(const [bn,[dir,port]] of Object.entries(builds)){
-    const {ctx,page,st}=await newPage(prof,port);
-    const match=name==='world'?/^\/world/:name==='home'?/^\/2029/:/^\/post\//;
-    await page.addInitScript(({m})=>{},{m:0});
-    await page.goto(`http://127.0.0.1:${port}${route}`,{waitUntil:'commit',timeout:120000}).catch(()=>{});
-    const usable=await page.evaluate(({src,limit})=>window.__usable(new RegExp(src),0,limit),{src:match.source,limit:60000}).catch(()=>-1);
-    await page.waitForTimeout(2500);
-    const m=await page.evaluate(()=>window.__m).catch(()=>({}));
-    emit({t:stamp(),kind:'cold',rep,prof,scenario:name,build:bn,usable,fcp:Math.round(m.fcp||0),lcp:Math.round(m.lcp||0),tbt:Math.round(m.lt||0),longtasks:m.ltn||0,jsGzKB:Math.round(st.jsGz/1024),totalKB:Math.round(st.total/1024),reqs:st.reqs,supa:st.supa});
-    await ctx.close();
+const stat = {
+  buildMs,
+  eagerChunks: eagerFiles.length, eagerGzipKB: +(eagerFiles.reduce((a, f) => a + gz(f), 0) / 1024).toFixed(1),
+  eagerModules: modules.size, eagerAppModules: [...modules].filter((m) => !m.includes("node_modules")).length,
+  reachableChunks: jsOf(reach).length, reachableGzipKB: +(jsOf(reach).reduce((a, f) => a + gz(f), 0) / 1024).toFixed(1),
+};
+
+// 2. Runtime.
+const mime = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ttf": "font/ttf", ".webp": "image/webp" };
+const server = http.createServer((req, res) => {
+  const u = new URL(req.url, "http://x");
+  let f = path.join(dist, decodeURIComponent(u.pathname));
+  if (!f.startsWith(dist) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(dist, "2029.html");
+  const body = fs.readFileSync(f); const etag = `"${body.length}-${fs.statSync(f).mtimeMs}"`;
+  if (req.headers["if-none-match"] === etag) { res.writeHead(304); return res.end(); }
+  const hashed = /\/assets\//.test(u.pathname);
+  res.writeHead(200, { "content-type": mime[path.extname(f)] || "application/octet-stream", etag, "cache-control": hashed ? "public, max-age=31536000, immutable" : "no-cache" });
+  res.end(body);
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const base = `http://127.0.0.1:${server.address().port}`;
+// No request interception (it disables the HTTP cache): external hosts are made unresolvable at the browser level instead.
+const browser = await chromium.launch({ args: ["--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"], ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) });
+const samples = { first: [], repeat: [] };
+for (let i = 0; i < runs; i++) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+  await context.addInitScript(() => {
+    window.__m = { lcp: 0, long: [], fcp: 0 };
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__m.lcp = e.startTime; }).observe({ type: "largest-contentful-paint", buffered: true });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__m.long.push(e.duration); }).observe({ type: "longtask", buffered: true });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.name === "first-contentful-paint") window.__m.fcp = e.startTime; }).observe({ type: "paint", buffered: true });
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  for (const kind of ["first", "repeat"]) {
+    await page.goto(base + route, { waitUntil: "load" });
+    await page.waitForTimeout(3500);
+    const m = await page.evaluate(() => {
+      const nav = performance.getEntriesByType("navigation")[0];
+      const res = performance.getEntriesByType("resource");
+      return {
+        ttfb: nav.responseStart, dcl: nav.domContentLoadedEventEnd, fcp: window.__m.fcp, lcp: window.__m.lcp,
+        longTasks: window.__m.long.length, longMs: window.__m.long.reduce((a, b) => a + b, 0), longMax: Math.max(0, ...window.__m.long),
+        requests: res.length, jsRequests: res.filter((r) => r.name.endsWith(".js")).length, transferKB: res.reduce((a, r) => a + (r.transferSize || 0), 0) / 1024,
+      };
+    });
+    samples[kind].push(m);
   }
-  for(const [bn,[dir,port]] of Object.entries(builds)){
-    const {ctx,page,st}=await newPage(prof,port); const steps=[];
-    await page.goto(`http://127.0.0.1:${port}/world`,{waitUntil:'commit',timeout:120000}).catch(()=>{});
-    const first=await page.evaluate(()=>window.__usable(/^\/world/,0,60000)).catch(()=>-1); steps.push(['world-cold',first]);
-    const step=async(label,sel,re,act)=>{ const r0=st.reqs,j0=st.jsGz; await page.evaluate(()=>{window.__m.lt=0;window.__m.ltn=0;window.__prev=(document.querySelector('h1')?.innerText||'').trim()}).catch(()=>{}); 
-      const t0=Date.now(); if(act==='back'){await page.evaluate(()=>{window.__t0=performance.now();history.back()})} else {await page.evaluate(([s])=>{window.__t0=performance.now();document.querySelector(s)?.click()},[sel])}
-      const u=await page.evaluate(([src])=>window.__usable(new RegExp(src),window.__t0,60000,window.__prev),[re]).catch(()=>-1);
-      const mm=await page.evaluate(()=>({lt:window.__m.lt,ltn:window.__m.ltn})).catch(()=>({lt:0,ltn:0}));
-      steps.push([label,u,{reqs:st.reqs-r0,jsGzKB:Math.round((st.jsGz-j0)/1024),tbt:Math.round(mm.lt),longtasks:mm.ltn}]); await page.waitForTimeout(1500); };
-    await step('world->home','a[href="/2029"]','^\\/2029$');
-    await step('home->post',`a[href="${POST}"]`,'^\\/post\\/');
-    await step('post->back(home)',null,'^\\/2029$','back');
-    await step('home->world','a[href="/world"]','^\\/world');
-    emit({t:stamp(),kind:'nav',rep,prof,build:bn,steps});
-    await ctx.close();
-  }
+  await context.close();
 }
-emit({kind:'done'}); await br.close(); sv.forEach(s=>s.close());
+await browser.close(); server.close();
+const agg = (arr) => Object.fromEntries(Object.keys(arr[0]).map((k) => [k, +median(arr.map((x) => x[k])).toFixed(1)]));
+console.log(JSON.stringify({ label, route, runs, cpuThrottle: 4, static: stat, firstVisit: agg(samples.first), repeatVisit: agg(samples.repeat) }, null, 1));
+fs.rmSync(tmp, { recursive: true, force: true });

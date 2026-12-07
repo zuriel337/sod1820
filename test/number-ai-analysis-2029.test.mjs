@@ -49,7 +49,9 @@ test("no duplicated prompt / no new provider router or store; single entry point
 
 test("one instance, directly discoverable from the Number stage footer, not in MethodInspector", () => {
   assert.equal([...core.matchAll(/<NumberAiAnalysis2029 /g)].length, 1);
-  assert.match(core, /\{showAiAnalysis \? <NumberAiAnalysis2029 projection=\{projection\} \/> : null\}/);
+  // World/Tzvi release (337, 1.12.2026): the same single instance, now loaded on demand behind a live status (Speed Law).
+  assert.match(core, /const NumberAiAnalysis2029 = React\.lazy\(\(\) => import\("\.\/NumberAiAnalysis2029\.jsx"\)\);/);
+  assert.match(core, /\{showAiAnalysis \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null\}/);
   const footer = core.slice(core.indexOf('className="sod29-number-v10-stage-actions"'));
   assert.ok(footer.indexOf("◈ ניתוח AI") > 0 && footer.indexOf("◈ ניתוח AI") < footer.indexOf("</footer>"));
   assert.ok(core.indexOf("<NumberAiAnalysis2029 ") > core.indexOf("onClose={() => setShowCalculation(false)}"), "not inside MethodInspector");

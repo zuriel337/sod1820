@@ -1,8 +1,15 @@
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
+import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
+import CalculatorEqualsPreview2029 from "../components/gematria2029/CalculatorEqualsPreview2029.jsx";
+import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
 import CalculatorOpening2029 from "../components/gematria2029/CalculatorOpening2029.jsx";
 import CalculatorDuo2029 from "../components/gematria2029/CalculatorDuo2029.jsx";
 import CalculatorLedgerCard2029 from "../components/gematria2029/CalculatorLedgerCard2029.jsx";
@@ -16,16 +23,32 @@ import { CALCULATOR_INPUT_KIND, isEnglishMethodKey, isReportableValue } from "..
 import {
   buildCalculationSelection,
   buildCalculatorResearchContext,
+  buildCalculatorNumberNavigation,
   calculationAvailabilityLabel,
 } from "../lib/research/calculator2029Model.js";
-import { buildCalculatorShareUrl, makeCalculatorShareId } from "../lib/research/calculator2029Viral.js";
+import { buildCalculatorShareUrl, makeCalculatorShareId, calculatorEntryParams } from "../lib/research/calculator2029Viral.js";
+import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
+import { GADOL_BASE, hasSofiot } from "../lib/research/gematriaCalculationContract.js";
+import { buildCalculator2029FastPreview } from "../lib/research/calculator2029FastPreview.js";
 import { applySeo } from "../lib/seo.js";
+import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
+import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
+// Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
+const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "—";
 const EXAMPLES = Object.freeze(["אהבה", "משיח", "David"]);
 const CORE_FAMILY_KEY = "base";
+// Methods this calculator does not show (ZURIEL 21.11.2026: "סידורי"). The engine and the registry keep them; a link that names one opens on
+// the default method instead (the existing fallback when a method is not among the rows).
+const HIDDEN_METHOD_KEYS = new Set(["סידורי"]);
+// Reuse the existing idle preview. These zeros are display placeholders, never
+// a canonical selection, an empty-expression calculation or a Number0 link.
+const EMPTY_METHOD_ROWS = Object.freeze(buildCalculator2029FastPreview("").methods.map(method => ({
+  ...method, label: method.displayLabel, category: "base",
+})));
 const EXCEPTIONAL_STATE_HE = Object.freeze({
   composite: "מורכב",
   derived: "נגזר",
@@ -37,25 +60,47 @@ const EXCEPTIONAL_STATE_HE = Object.freeze({
   unavailable: "לא זמין",
 });
 
-const MethodTile = React.memo(function MethodTile({ method, active, sameCount, onChoose }) {
+// Presentation copy only: the calculator reuses the "number" entry surface for dock/feature/telemetry
+// behaviour, but must not tell the visitor they are looking at a Number page.
+const CALCULATOR_ORIENTATION_COPY = Object.freeze({
+  label: "מה אני רואה במחשבון?",
+  body: "הקלידו שם, מילה או ביטוי: כל שיטה מציגה ערך משלה. בחרו שיטה כדי לראות את הצעדים שלה; בלשונית למד תמצאו הדרכה עם הביטוי שהקלדתם.",
+});
+
+const MethodTile = React.memo(function MethodTile({ method, active, sameCount, onChoose, equivalentTo = null, href = null, onOpen = null, idle = false }) {
   const unavailable = calculationAvailabilityLabel(method);
-  const note = method.previewOnly
+  const note = idle ? null : equivalentTo ? `≡ זהה ל${equivalentTo}` : method.previewOnly
     ? (method.pendingNote || "מיידי")
-    : (EXCEPTIONAL_STATE_HE[method.exceptionalState] || unavailable
-      || (sameCount > 0 ? `שווה ל־${sameCount} נוספות` : null));
-  return (
-    <button
-      type="button"
-      className={`sod29-calcpro-tile${active ? " is-active" : ""}${sameCount > 0 ? " is-same" : ""}${method.previewOnly ? " is-preview" : ""}`}
-      onClick={() => onChoose(method)}
-      aria-pressed={active}
-      disabled={method.previewOnly && method.language !== "en"}
-      data-method={method.methodKey}
-      data-preview-state={method.previewOnly ? "preview" : "verified"}
-    >
+    : (EXCEPTIONAL_STATE_HE[method.exceptionalState] || unavailable || null);
+  // The tile's third line is reserved for material states only (derived / equivalent / composite / contextual /
+  // unavailable …) and the locked "≡ identical to base" note. "Same value in other methods" is no longer
+  // spelled out per tile (it carried no information a reader could act on).
+  const tileClass = `sod29-calcpro-tile${active ? " is-active" : ""}${sameCount > 0 ? " is-same" : ""}${method.previewOnly ? " is-preview" : ""}${equivalentTo ? " is-equivalent" : ""}${idle ? " is-idle" : ""}`;
+  const inner = (
+    <>
       <span>{method.publicLabel || method.label}</span>
       <strong>{method.computedValue == null ? "—" : fmt(method.computedValue)}</strong>
       <small>{note || " "}</small>
+    </>
+  );
+  if (href && !idle) {
+    return (
+      <Link to={href} className={tileClass} state={{ sodResearchIntent: "continue" }} aria-current={active ? "true" : undefined} data-method={method.methodKey} data-preview-state="verified" onClick={(event) => onOpen?.(method, event)}>
+        {inner}
+      </Link>
+    );
+  }
+  return (
+    <button
+      type="button"
+      className={tileClass}
+      onClick={() => onChoose(method)}
+      aria-pressed={active}
+      disabled={idle || method.previewOnly && method.language !== "en"}
+      data-method={method.methodKey}
+      data-preview-state={idle ? "empty" : method.previewOnly ? "preview" : "verified"}
+    >
+      {inner}
     </button>
   );
 });
@@ -163,24 +208,31 @@ function useIsDesktop(minWidth = 1100) {
 }
 
 function ProExperience() {
+  const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
   const navigate = useNavigate();
-  const location = useLocation();
   const research = useResearch();
   const shell = use2029Shell();
   const [params] = useSearchParams();
-  const seedExpression = clean(params.get("q"));
+  const location = useLocation();
+  const seedExpression = clean(calculatorEntryParams(params.toString()).get("q"));
   const seedMethod = clean(params.get("m"));
   const inputRef = useRef(null);
   const row = useCalculatorRow(seedExpression);
   const { info } = row;
+  const emptyInput = !info.expression;
+  const displayHebrewRows = useMemo(() => (emptyInput ? EMPTY_METHOD_ROWS : row.hebrewRows).filter((method) => !HIDDEN_METHOD_KEYS.has(method.methodKey)), [emptyInput, row.hebrewRows]);
 
   const [selectedKey, setSelectedKey] = useState(seedMethod || null);
-  const [view, setView] = useState(params.get("tab") === "ledger" ? "ledger" : "tiles");
+  // Default view is "classic" (Human-Gate decision): every method in one flat grid right after the input.
+  // "tiles" = grouped by family (previous default, D4); "ledger" = letter ledger. Old ?tab=ledger links keep working.
+  const [view, setView] = useState(() => {
+    const tab = params.get("tab");
+    return tab === "ledger" ? "ledger" : tab === "tiles" ? "tiles" : "classic";
+  });
   const [showAllFamilies, setShowAllFamilies] = useState(false);
-  const [advanced, setAdvanced] = useState(params.get("mode") === "adv");
   const desktop = useIsDesktop();
   const [wideRequested, setWide] = useState(params.get("view") === "wide");
-  const wide = wideRequested && desktop;
+  const wide = wideRequested && desktop && !emptyInput;
   const [showOpening, setShowOpening] = useState(false);
   const [shareId, setShareId] = useState(() => makeCalculatorShareId());
   const [shareDiscovery, setShareDiscovery] = useState(null);
@@ -189,7 +241,7 @@ function ProExperience() {
     emit("calculator_2029", "calculator_view", { props: { surface: "professional", entry: seedExpression ? "handoff" : "direct" } });
   }, []);
 
-  const allMethods = useMemo(() => [...row.hebrewRows, ...row.englishRows], [row.hebrewRows, row.englishRows]);
+  const allMethods = useMemo(() => [...displayHebrewRows, ...row.englishRows], [displayHebrewRows, row.englishRows]);
   const methodByKey = useMemo(() => new Map(allMethods.map((method) => [method.methodKey, method])), [allMethods]);
   const reportableRows = useMemo(
     () => allMethods.filter((method) => !method.previewOnly && isReportableValue(method.computedValue)),
@@ -204,7 +256,7 @@ function ProExperience() {
     setSelectedKey(fallback ? fallback.methodKey : null);
   }, [row.canonicalSettled, row.englishRows, methodByKey, reportableRows, selectedKey]);
 
-  const selectedMethod = selectedKey ? methodByKey.get(selectedKey) || null : null;
+  const selectedMethod = !emptyInput && selectedKey ? methodByKey.get(selectedKey) || null : null;
   const canonicalSelection = selectedMethod && !selectedMethod.previewOnly && row.canonicalSettled
     ? buildCalculationSelection(row.profile.expression, selectedMethod)
     : null;
@@ -212,9 +264,9 @@ function ProExperience() {
 
   const presentation = useMemo(() => buildGematriaPresentationModel({
     expression: info.expression,
-    methodProfile: row.hebrewRows,
+    methodProfile: displayHebrewRows,
     activeMethodKey: selectedMethod && !isEnglishMethodKey(selectedMethod.methodKey) ? selectedMethod.methodKey : null,
-  }), [info.expression, row.hebrewRows, selectedMethod]);
+  }), [info.expression, displayHebrewRows, selectedMethod]);
 
   const activeValue = selectedMethod?.computedValue ?? null;
   const activeNumber = Number(activeValue);
@@ -273,20 +325,16 @@ function ProExperience() {
   // Only the settled expression is written, so typing never churns the router.
   const urlExpression = clean(row.profile.expression) || (info.expression === seedExpression ? seedExpression : "");
   useEffect(() => {
-    const next = new URLSearchParams(params);
-    // Update calculator-owned state while keeping incoming attribution and anchors.
-    for (const key of ["q", "m", "tab", "mode", "view", "w", "calc"]) next.delete(key);
+    const next = calculatorEntryParams(params.toString());
+    for (const key of ["q", "m", "tab", "mode", "view", "w", "calc", "n"]) next.delete(key);
     if (urlExpression) next.set("q", urlExpression);
     if (canonicalSelection?.methodKey) next.set("m", canonicalSelection.methodKey);
     else if (selectedKey && isEnglishMethodKey(selectedKey)) next.set("m", selectedKey);
-    if (view === "ledger") next.set("tab", "ledger");
-    if (advanced) next.set("mode", "adv");
+    if (view !== "classic") next.set("tab", view);
     if (wideRequested) next.set("view", "wide");
-    if (next.toString() !== params.toString()) {
-      navigate({ pathname: location.pathname, search: next.toString(), hash: location.hash }, { replace: true, state: location.state });
-    }
+    if (next.toString() !== params.toString()) navigate({ pathname: location.pathname, search: next.toString() ? `?${next}` : "", hash: location.hash }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlExpression, canonicalSelection?.methodKey, selectedKey, view, advanced, wideRequested]);
+  }, [urlExpression, canonicalSelection?.methodKey, selectedKey, view, wideRequested]);
 
   const chooseMethod = useCallback((method) => setSelectedKey(method.methodKey), []);
   const fillExample = (text) => {
@@ -297,19 +345,18 @@ function ProExperience() {
   const shareUrl = useMemo(() => {
     if (!canonicalSelection) return null;
     const origin = typeof window !== "undefined" ? window.location.origin : "https://sod1820.co.il";
-    return buildCalculatorShareUrl(canonicalSelection, { discovery: shareDiscovery, shareId, baseUrl: origin + "/gematria/viral" });
+    return buildCalculatorShareUrl(canonicalSelection, { discovery: shareDiscovery, shareId, baseUrl: origin + (import.meta.env?.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" ? "/gematria" : "/2029/gematria/viral") });
   }, [canonicalSelection, shareDiscovery, shareId]);
 
-  const openNumber = () => {
-    if (!canonicalSelection || canonicalSelection.resultValue == null) return;
-    const href = numberExpressionFocusHref(canonicalSelection.resultValue, {
-      expression: canonicalSelection.expression,
-      method: canonicalSelection.methodKey,
-    });
-    if (href) navigate(href);
+  const openNumber = (expression = canonicalSelection?.expression) => {
+    const destination = buildCalculatorNumberNavigation({ ...canonicalSelection, expression }, location, research.context);
+    if (!destination) return;
+    research.setResearchContext?.(destination.context);
+    navigate(destination.href, { state: { sodResearchIntent: "continue" } });
   };
 
   const openHeichal = () => {
+    if (PUBLIC_READING_RELEASE) return;
     if (!canonicalSelection) return;
     research.updateResearchContext?.(buildCalculatorResearchContext(canonicalSelection, { focusOrigin: "calculator-pro-2029" }));
     research.updateResearchContext?.({ lens: "heichal" });
@@ -331,6 +378,10 @@ function ProExperience() {
     shell.openRaziel?.({ numberCoreFocus, razielMicroIntent: "explain_method" });
   };
 
+  const openExpression = (item) => {
+    if (item?.phrase) openNumber(item.phrase);
+  };
+
   const handleLensProjection = useCallback((data) => {
     if (!canonicalSelection) return;
     const items = Array.isArray(data?.items) ? data.items : [];
@@ -345,7 +396,7 @@ function ProExperience() {
 
   const englishPending = row.englishRows.some((method) => method.previewOnly);
   const englishOnlyPending = englishPending && !info.hebrewApplicable;
-  const status = row.profile.error
+  const status = emptyInput ? "instant" : row.profile.error
     ? "error"
     : row.profile.loading ? "verifying" : row.canonicalSettled && !englishOnlyPending ? "verified" : "instant";
   const statusText = status === "error"
@@ -353,10 +404,11 @@ function ProExperience() {
     : status === "verifying" ? "מאמת מול המנוע הקנוני…"
       : status === "verified" ? "מאומת"
         : englishOnlyPending ? "מיידי · האנגלית ממתינה להפעלה קנונית במנוע"
-          : info.expression ? "מיידי" : "";
+          : info.expression ? "מיידי" : "הקלידו מילה או ביטוי כדי להתחיל";
 
-  const effectiveView = info.hebrewApplicable ? view : "tiles";
-  const visibleFamilies = showAllFamilies || advanced || wide
+  // With no input yet the chosen view stays highlighted; only a non-Hebrew expression falls back to families.
+  const effectiveView = !info.expression || info.hebrewApplicable ? view : "tiles";
+  const visibleFamilies = showAllFamilies || wide
     ? familyGroups
     : familyGroups.filter((group) => group.key === CORE_FAMILY_KEY);
   const hiddenMethodCount = familyGroups
@@ -364,8 +416,23 @@ function ProExperience() {
     .reduce((sum, group) => sum + group.methods.length, 0);
   const isNumeric = info.kind === CALCULATOR_INPUT_KIND.NUMERIC;
   const hasAnyResults = allMethods.length > 0;
-  const showDuo = Boolean(canonicalSelection) && (advanced || wide);
+  const showDuo = Boolean(canonicalSelection) && wide;
   const isEnglishSelected = selectedMethod?.language === "en";
+
+  // D3: a count of matching methods is NOT a count of independent evidence axes. This page does not
+  // receive governed equivalence/evidence classification, so "independent" is never claimed here;
+  // only roles the Registry itself marks (derived / composite / equivalent) are called out, and the
+  // sentence always says it is a method count.
+  const sameValueReadout = useMemo(() => {
+    if (!selectedMethod || !sameValueMethods.length) return null;
+    const roleByKey = new Map((presentation.methods || []).map((method) => [method.methodKey, method.primaryRole]));
+    const keys = [selectedMethod.methodKey, ...sameValueMethods.map((method) => method.methodKey)];
+    const flagged = keys.filter((key) => ["derived", "composite", "equivalent"].includes(roleByKey.get(key))).length;
+    const parts = [`אותו ערך מופיע ב־${keys.length} שיטות`];
+    if (flagged > 0) parts.push(flagged === 1 ? "אחת מהן נגזרת, שקולה או מורכבת" : `${flagged} מהן נגזרות, שקולות או מורכבות`);
+    parts.push("ספירת שיטות, לא ראיות עצמאיות");
+    return parts.join(" · ");
+  }, [selectedMethod, sameValueMethods, presentation]);
 
   const hero = selectedMethod && activeValue != null ? (
     <section className="sod29-calcpro-hero" aria-label="התוצאה הפעילה">
@@ -373,6 +440,7 @@ function ProExperience() {
       <div>
         <b>{selectedMethod.publicLabel || selectedMethod.label}</b>
         <span>{info.expression}</span>
+        {sameValueReadout ? <small className="sod29-calcpro-readout">{sameValueReadout}</small> : null}
         {sameValueMethods.length ? (
           <p>
             {sameValueMethods.slice(0, 3).map((method) => (
@@ -384,6 +452,38 @@ function ProExperience() {
         {selectedMethod.previewOnly && isEnglishSelected ? (
           <small>תצוגה מיידית · {selectedMethod.pendingNote}. לא ניתנת לשיתוף עד אישור.</small>
         ) : null}
+      </div>
+    </section>
+  ) : null;
+
+  // Classic: flat, registry-ordered grid of ALL methods directly under the input (legacy-style).
+  // Clicking a number opens that number's page (focus = the typed expression, method = the tile's method),
+  // exactly like the legacy calculator; tiles without a reportable value stay local buttons.
+  // Gadol-family methods with no final letters are shown as "≡ identical to base" (locked law), not as a separate finding.
+  const classicMethods = useMemo(() => familyGroups.flatMap((group) => group.methods), [familyGroups]);
+  const classicView = hasAnyResults ? (
+    <section className="sod29-calcpro-classic" aria-label="כל השיטות">
+      <div className={`sod29-calcpro-grid is-classic${emptyInput ? " is-idle-grid" : ""}`}>
+        {classicMethods.map((method) => (
+          <MethodTile
+            key={method.methodKey}
+            method={method}
+            active={!emptyInput && method.methodKey === selectedKey}
+            idle={emptyInput}
+            sameCount={method.previewOnly ? 0 : Math.max(0, (valueCounts.get(Number(method.computedValue)) || 1) - 1)}
+            equivalentTo={info.hebrewApplicable && GADOL_BASE[method.methodKey] && !hasSofiot(info.expression) ? GADOL_BASE[method.methodKey] : null}
+            href={method.previewOnly || !isReportableValue(method.computedValue)
+              ? null
+              : numberExpressionFocusHref(method.computedValue, { expression: info.expression, method: method.methodKey })}
+            onOpen={(opened, event) => {
+              if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              const destination = buildCalculatorNumberNavigation(buildCalculationSelection(info.expression, opened), location, research.context);
+              if (destination) research.setResearchContext?.(destination.context);
+              emit("calculator_2029", "classic_tile_opened", { props: { surface: "professional", method: opened.methodKey } });
+            }}
+            onChoose={chooseMethod}
+          />
+        ))}
       </div>
     </section>
   ) : null;
@@ -408,7 +508,7 @@ function ProExperience() {
             </div>
           </div>
         ))}
-        {!advanced && !wide && hiddenMethodCount > 0 ? (
+        {!wide && hiddenMethodCount > 0 ? (
           <button type="button" className="sod29-calcpro-more" onClick={() => setShowAllFamilies((value) => !value)} aria-expanded={showAllFamilies}>
             {showAllFamilies ? "צמצם" : `שיטות עומק ומורכבות · עוד ${hiddenMethodCount}`}
           </button>
@@ -452,8 +552,15 @@ function ProExperience() {
   ) : null;
 
   return (
-    <section className={`sod29-calcpro${wide ? " is-wide" : ""}`} data-experience-surface="calculator-pro-2029">
-      <h1 className="sod29-calcpro-sr">מחשבון גימטריה מקצועי</h1>
+    <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
+      <CalculatorWordsBar2029
+        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
+        currentExpression={info.expression}
+        onPick={(word, kind) => {
+          emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
+          fillExample(word);
+        }}
+      />
       <form className="sod29-calcpro-command" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="calculator-pro-input" className="sod29-calcpro-sr">שם, מילה או ביטוי</label>
         <input
@@ -461,8 +568,8 @@ function ProExperience() {
           id="calculator-pro-input"
           value={row.draft}
           onChange={(event) => row.setDraft(event.target.value)}
-          placeholder="שם, מילה או ביטוי · עברית או English"
-          dir="auto"
+          placeholder={"שם, מילה או ביטוי · עברית או \u2066English\u2069"}
+          dir={row.draft ? "auto" : "rtl"}
           autoComplete="off"
           spellCheck="false"
           aria-describedby="calculator-pro-status"
@@ -474,14 +581,10 @@ function ProExperience() {
           <div className="sod29-calcpro-modes">
             {!wide ? (
               <div className="sod29-calcpro-tabs" role="tablist" aria-label="תצוגה">
-                <button type="button" role="tab" aria-selected={effectiveView === "tiles"} onClick={() => setView("tiles")}>אריחים</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "classic"} onClick={() => setView("classic")} disabled={!info.hebrewApplicable}>קלאסי</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "tiles"} onClick={() => setView("tiles")}>משפחות</button>
                 <button type="button" role="tab" aria-selected={effectiveView === "ledger"} onClick={() => setView("ledger")} disabled={!info.hebrewApplicable}>פנקס</button>
               </div>
-            ) : null}
-            {!wide ? (
-              <button type="button" aria-pressed={advanced} onClick={() => setAdvanced((value) => !value)}>
-                {advanced ? "סגור מתקדם" : "מתקדם"}
-              </button>
             ) : null}
             {desktop ? (
               <button type="button" aria-pressed={wide} onClick={() => setWide((value) => !value)}>
@@ -502,7 +605,7 @@ function ProExperience() {
 
       {isNumeric ? (
         <div className="sod29-calcpro-empty">
-          <Link to={`/number/${encodeURIComponent(info.expression.replace(/\D/g, ""))}`}>פתח את המספר {info.expression}</Link>
+          <Link to={numberExpressionFocusHref(info.expression.replace(/\D/g, ""))}>פתח את המספר {info.expression}</Link>
         </div>
       ) : null}
 
@@ -518,8 +621,23 @@ function ProExperience() {
         ) : null}
 
         <div className="sod29-calcpro-main">
+          {!wide && (emptyInput || effectiveView === "classic") ? classicView : null}
           {hero}
-          {wide ? null : (effectiveView === "ledger" ? ledgerView : tilesView)}
+          {canonicalSelection ? (
+            <CalculatorEqualsPreview2029
+              selection={canonicalSelection}
+              onOpenExpression={(item) => {
+                emit("calculator_2029", "equals_preview_phrase_opened", { props: { surface: "professional", method: canonicalSelection.methodKey } });
+                openExpression(item);
+              }}
+              onOpenAll={() => {
+                import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("all_opened", { method: canonicalSelection.methodKey }), () => {});
+                openNumber();
+              }}
+              onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
+            />
+          ) : null}
+          {!emptyInput && (wide || effectiveView === "classic" ? null : (effectiveView === "ledger" ? ledgerView : tilesView))}
           {!wide ? englishBlock : null}
           {showDuo ? (
             <CalculatorDuo2029
@@ -537,24 +655,30 @@ function ProExperience() {
             <section className="sod29-calcpro-inspector" data-calculation-selection={canonicalSelection.methodKey}>
               <h4>הבחירה שלך · {canonicalSelection.expression} · {canonicalSelection.methodLabel}</h4>
               <div className="sod29-calcpro-actions">
-                <button type="button" className="is-primary" onClick={openNumber}>גלה הכל על {fmt(canonicalSelection.resultValue)} ←</button>
+                <button type="button" className="is-primary" onClick={() => openNumber()}>גלה הכל על {fmt(canonicalSelection.resultValue)} ←</button>
                 <button type="button" onClick={() => setShowOpening((value) => !value)} aria-expanded={showOpening}>
                   {showOpening ? "סגור פתיחה" : "ראה פתיחה"}
                 </button>
                 <Link to={"/beit-midrash/" + encodeURIComponent(canonicalSelection.methodKey)}>למד את השיטה</Link>
-                <button type="button" onClick={openHeichal}>חקור בהיכל</button>
-                <button type="button" className="is-raziel" onClick={openRaziel}>✦ שאל את רזיאל</button>
+                <button type="button" onClick={openHeichal} disabled={actionsLocked || PUBLIC_READING_RELEASE}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
+                <button type="button" className="is-raziel" onClick={openRaziel} disabled={actionsLocked}>✦ שאל את רזיאל</button>
               </div>
               <CalculatorOpening2029 selection={canonicalSelection} open={showOpening} onClose={() => setShowOpening(false)} />
             </section>
           ) : null}
 
-          {canonicalSelection ? (
+          {canonicalSelection && !actionsLocked ? (
             <CalculatorAiAnalysis2029
               selection={canonicalSelection}
               ledger={ledgerState?.ledger || null}
               sameValueLabels={sameValueMethods.map((method) => `${method.publicLabel || method.label}=${method.computedValue}`)}
             />
+          ) : null}
+
+          {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
+            <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
+              <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
+            </React.Suspense>
           ) : null}
 
           {canonicalSelection ? (
@@ -563,11 +687,7 @@ function ProExperience() {
               compact
               onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
               onProjection={handleLensProjection}
-              onOpenExpression={(item) => {
-                if (!item?.phrase || canonicalSelection.resultValue == null) return;
-                const href = numberExpressionFocusHref(canonicalSelection.resultValue, { expression: item.phrase, method: canonicalSelection.methodKey });
-                if (href) navigate(href);
-              }}
+              onOpenExpression={openExpression}
             />
           ) : null}
 
@@ -581,40 +701,54 @@ function ProExperience() {
               <ShareActions
                 type="gematria_result"
                 url={shareUrl}
-                title={`${canonicalSelection.expression} = ${canonicalSelection.resultValue} · ${canonicalSelection.methodLabel} · מה מסתתר בשם שלך?`}
+                title={findingShareMessage({ kind: "calc", expression: canonicalSelection.expression, value: canonicalSelection.resultValue, method: canonicalSelection.methodLabel })}
+                image={findingCardUrl({ kind: "calc", expression: canonicalSelection.expression, value: canonicalSelection.resultValue, method: canonicalSelection.methodLabel })}
                 channels={["native", "whatsapp", "telegram", "copy"]}
                 force
                 onShare={(channel) => emit("calculator_2029", "share_created", {
                   props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey, share_id: shareId, channel },
                 })}
               />
+              {/* What goes out (ZURIEL 18.11.2026): exactly the expression, the method and the result shown here, with a link that opens them. */}
+              <p className="sod29-calc-share-sent" data-share-disclosure="calculator">יישלח: הביטוי, השיטה והתוצאה שמוצגים כאן, וקישור שפותח אותם. {FINDING_NOT_SENT}</p>
             </section>
           ) : null}
         </aside>
       </div>
+      <Link className="sod29-action" to="/community/calculator">מחשבון הקהילה לשמות ולהשוואה</Link>
     </section>
   );
 }
 
+// An ELS finding link saved before it opened the cipher (/research?finding=uf1:els:…) opens there now, in Research, by the same id.
 export default function CalculatorPro2029Page() {
+  const { search } = useLocation();
+  const finding = new URLSearchParams(search).get("finding") || "";
+  if (finding.startsWith("uf1:els:")) return <Navigate replace to={`/code?mode=research&finding=${encodeURIComponent(finding)}`} />;
+  return <CalculatorPro2029Content />;
+}
+
+function CalculatorPro2029Content() {
+  const location = useLocation();
   useEffect(() => {
     applySeo({
-      title: "מחשבון גימטריה מקצועי · SOD1820",
-      description: "כל שיטות הגימטריה במבט אחד, עם פנקס פירוק אותיות מהמנוע הקנוני, מצב מתקדם להשוואה ומצב מורחב.",
-      path: window.location.pathname,
-      noindex: true,
+      // applySeo appends the site name itself; one wording with the server (src/lib/research/calculatorProSeo2029.js).
+      title: CALCULATOR_PRO_SEO.title,
+      description: CALCULATOR_PRO_SEO.description,
+      path: import.meta.env?.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" ? "/gematria" : location.pathname,
+      noindex: import.meta.env?.VITE_PUBLIC_READING_RELEASE !== "public-reading-20261101" || Boolean(location.search),
     });
-  }, []);
+  }, [location.pathname, location.search]);
 
   return (
     <Sod2029Shell
       wide
       surface="number"
-      introVariant="none"
-      symbol="∑"
-      eyebrow="מחשבון מקצועי"
-      title="מחשבון גימטריה"
-      description="כל השיטות במבט אחד, פירוק אותיות מהמנוע ומצב מתקדם להשוואה."
+      orientationCopy={CALCULATOR_ORIENTATION_COPY}
+      calmBottomChrome
+      introVariant="compact"
+      symbol={<NavigationIcon2029 name="calculator" />}
+      title={CALCULATOR_PRO_SEO.heading}
     >
       <ProExperience />
     </Sod2029Shell>

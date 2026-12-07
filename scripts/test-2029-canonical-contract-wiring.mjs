@@ -5,13 +5,16 @@ import path from "node:path";
 const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
-const frame = read("src/components/experience2029/SystemFrame2029.jsx");
+const frameSource = read("src/components/experience2029/SystemFrame2029.jsx");
+assert.match(frameSource, /React\.lazy\(\(\) => import\("\.\/InspectProjection2029\.jsx"\)\)/);
+const frame = frameSource + "\n" + read("src/components/experience2029/InspectProjection2029.jsx");
 const els = read("src/pages/Els2029Page.jsx");
 const og = read("api/og.js");
 const app2029 = read("src/App2029.jsx");
 
 // Share: one canonical component, no local share bypass.
-assert.match(frame, /import ShareActions from "\.\.\/ShareActions\.jsx"/);
+// The same canonical module, loaded with the inspect panel that shows it (shell weight 3/8, 18.11.2026): a static or an on-demand import.
+assert.match(frame, /(?:import ShareActions from |const ShareActions = React\.lazy\(\(\) => import\()"\.\.\/ShareActions\.jsx"/);
 assert.match(frame, /<ShareActions/);
 assert.equal(frame.includes("shareOrCopy"), false);
 
@@ -30,7 +33,7 @@ assert.equal(app2029.includes("@vercel/analytics"), false);
 assert.equal(app2029.includes("@vercel/speed-insights"), false);
 
 // OG: every currently public isolated 2029 route family gets an explicit existing-owner projection.
-for (const route of ["/", "/world", "/books", "/els", "/heichal", "/היכל"]) {
+for (const route of ["/2029", "/world", "/books", "/els", "/heichal", "/היכל"]) {
   assert.ok(og.includes(`'${route}':`), `missing canonical OG projection for ${route}`);
 }
 assert.match(og, /key\.startsWith\('\/book\/'\) \|\| key\.startsWith\('\/books\/'\)/);

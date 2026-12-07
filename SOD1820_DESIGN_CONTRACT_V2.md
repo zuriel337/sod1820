@@ -1,7 +1,7 @@
 # SOD1820 DESIGN CONTRACT V2
 
-**Human Gate:** ZURIEL · 4.10.2026; selected color/density refinement approved 11.10.2026; Night Number research-blue scope approved 13.10.2026
-**Owner:** experience_governance_foundation_v1_law v9 → canonical_colors_law / canonical_ui_components_law / Brand Core
+**Human Gate:** ZURIEL · 4.10.2026; selected color/density refinement approved 11.10.2026; Night Number research-blue scope approved 13.10.2026; desktop readability and mixed Hebrew/numeric typography approved 23.10.2026; shared icon color resolution and state precedence approved 25.10.2026; balanced RTL composition approved 26.10.2026; content visible before entry and public research findings labelled «טרם אומת» approved 12.11.2026; the Personal Area as the shared visual reference, royal blue for primary actions and share, consistent centering, one button family and the one upward-expanding bar approved 19.11.2026 (§14)
+**Owner:** experience_governance_foundation_v1_law (active version; v9 when written) → canonical_colors_law / canonical_ui_components_law / Brand Core
 **Verdict:** SUPERSEDE_EXISTING for the 2029 web product visual foundation. V1 remains historical/Legacy provenance.
 
 ## 1. Product goal
@@ -19,13 +19,13 @@ User presets:
 
 These are three projections of the same semantic roles, not three design systems.
 
-Legacy binary consumers may continue to read light/dark. Parchment projects as light to Legacy compatibility. New 2029 UI reads the full preset.
+2029 UI reads the full preset. (Historical: until the Legacy removal of 5.11.2026, Legacy binary consumers read light/dark and Parchment projected as light for Legacy compatibility; those consumers no longer exist.)
 
 ## 3. 2029 color identity
 Primary identity colors:
-- **Royal blue** — structure, primary action, active state (ZURIEL-approved refinement · 10.10.2026).
+- **Royal blue** — structure, primary action, active state (ZURIEL-approved refinement · 10.10.2026), and **share** (ZURIEL 19.11.2026, §14).
 - **Violet** — depth, secondary focus, spatial glow.
-- **Cyan** — discovery, focus, live research affordance.
+- **Cyan** — discovery, focus, live research affordance. *(Share left cyan on 19.11.2026; see §14.)*
 
 ZURIEL's 11.10.2026 selection supersedes the navy Night canvas and the earlier restriction of warm brown to Parchment: Night uses the approved “שחור · אור הכתר” atmosphere, including its warm brown surfaces. Royal blue/Violet/Cyan retain their interaction roles. Gold frames, identity accents and warmth do not encode quality, verification or Truth.
 
@@ -49,7 +49,7 @@ Modern Day follows the light color treatment of review option 7, with cool white
 
 Across Home, World, Post, Calculator, ELS, Heichal and personal panels: thin polished borders, restrained translucency, readable cream/white text in Night, and short transform/opacity feedback respecting reduced motion. The original full Crown lockup and sapphire/gold artwork remain unchanged. Purple supplies depth and Raziel presence; cyan supplies discovery/focus. Status colors remain owned semantic roles.
 
-This refinement extends this existing contract and `palette.js`, without a new theme store, page palette or primary plan. Legacy palettes remain intact. Branch/Preview acceptance does not imply a production cutover.
+This refinement extends this existing contract and the canonical 2029 palette (`src/lib/paletteTokens2029.js` + `src/lib/palette2029.js`; the former `palette.js` and the Legacy palettes were removed on 5.11.2026), without a new theme store, page palette or primary plan. Branch/Preview acceptance does not imply a Production release; every merge and deployment needs ZURIEL's explicit approval.
 
 Exact component mixtures come from the palette owner; page-local copies are forbidden.
 
@@ -75,6 +75,42 @@ Readability floor for redesigned 2029:
 
 User-meaningful text below 14px is forbidden in redesigned shared 2029 chrome. Exceptions require an explicit non-text/decorative role.
 
+### 5.1 Desktop readability is not desktop compression · Human Gate ZURIEL · 23.10.2026
+
+Desktop width is available to improve reading, hierarchy and scanning; it is not permission to reproduce the Legacy small-type density. At viewports of **1024px and wider**:
+
+- visible supporting copy, card descriptions, table/list metadata, audit notes and explanatory status text default to **15px minimum**;
+- the **14px** micro token is reserved for short tertiary labels such as an eyebrow, compact index or isolated timestamp — never a sentence, control label, finding summary or publication/status explanation;
+- interactive labels and ordinary interface text remain **16px minimum**, and reading/body copy remains **18px minimum**;
+- when content does not fit, components reflow, wrap, widen, paginate or disclose progressively. They do not solve density by shrinking meaningful text below its semantic token.
+
+The canonical 2029 type variables are `--s29-type-micro`, `--s29-type-ui`, `--s29-type-small`, `--s29-type-body`, `--s29-type-lead`, `--s29-type-title` and `--s29-type-display`. New and redesigned surfaces consume these variables directly or through aliases that preserve or increase their values. Page-local literal sizes must not create a smaller parallel scale.
+
+This rule governs 2029 infrastructure and its consumers only. It does not restyle, rewrite or inherit from Legacy.
+
+### 5.2 Mixed Hebrew and numeric typography
+
+The numeric face is scoped to the numeric/calculation/code-like run itself. A parent containing Hebrew text must not receive `--s29-font-numeric` merely because it also contains a number.
+
+Mixed values must expose separate semantic runs. For example, in `0 ציבוריים`, `0` may use IBM Plex Mono while `ציבוריים` uses Rubik as an interface label (or Noto Sans Hebrew when it is body prose). Hebrew letters, words and inflections never render in the numeric face. The same separation applies to counts, percentages, page locators, stages and verification states.
+
+### 5.3 Typography acceptance
+
+Browser acceptance must inspect computed styles, not only source declarations:
+
+- at desktop width (reference: **1440px**), meaningful supporting sentences are at least 15px, UI/control labels are at least 16px and body copy is at least 18px;
+- at **320px and 390px**, no meaningful text falls below the 14px global floor and controls retain at least 44×44px targets;
+- representative mixed Hebrew/numeric values prove that Hebrew resolves to the UI/body family and only the numeric run resolves to the numeric family;
+- density changes introduce no horizontal page overflow and do not alter truth, publication, privacy or navigation behavior.
+
+### 5.4 Hebrew display weight and optical density · Preview proposal 23.10.2026
+
+Large type is not permission to make Hebrew visually heavy. For multi-line Hebrew display and section headings, the default working range is **650–760** in Rubik; **780 is the ordinary ceiling**. Weights of 800–900 are reserved for short numeric values, very short one-line marks or an explicitly reviewed identity moment — not for a multi-line book title or explanatory heading.
+
+Multi-line Hebrew display keeps a line-height of at least **1.04** and letter spacing no tighter than **-0.035em**. At 390px and below, prefer reducing weight and tightening the size range before reducing breathing room or forcing a word into an optically dense block. Body and long-form Hebrew remain in Noto Sans Hebrew at ordinary reading weight; emphasis is created through hierarchy, spacing and semantic color, not blanket boldness.
+
+Acceptance inspects the computed family and weight in the browser. A heading that technically uses the approved Rubik family but resolves to an unreviewed 800–900 weight fails this rule when it dominates reading or closes the counters of Hebrew letters. This proposal is branch/Preview-only until the normal contract review and merge gate accept it; it does not restyle Legacy.
+
 ## 6. Environment is not theme
 Research Lab, Journey, Heichal and future spatial contexts are environment projections over the selected preset.
 
@@ -90,7 +126,7 @@ An environment must never force a fourth theme or silently override the user pre
 - **Night / default product:** Global Chrome, Home, World, Posts, Calculator, Community, Journey and ordinary content surfaces retain the selected deep black + warm black-brown + restrained Crown-gold atmosphere. The shared precision finish is thin polished borders, controlled radius and compact readable content (§4, §8). Do not restyle these surfaces blue just because Number uses blue.
 - **Night / Number identity:** The canonical `/2029/number/:value` content surface intentionally uses a *deep sapphire/navy research-blue* atmosphere (canvas, bounded cards, subtle focus and spatial depth) instead of the default black-brown content canvas. The numeric expression/value, verified calculation methods, relations and existing layer-depth visualization are the hero; keep these data live. The user-reviewed Number 1820 capture on 13.10.2026 guides the atmospheric direction, **not** a mandate to copy Legacy layout, large radii or heavy frames. Exact accessible values are calibrated in Preview by the single palette owner.
 - **Contextual Number:** Opening the existing Number window/inspector from a Post, Calculator, World or another host projects the same *scoped Number research-blue* **inside the Number content area only**. The host page and Global Chrome keep their selected preset and ambient identity. Reuse the existing contextual Number owner; preserve expression, method, Research Context and exact return. Never add a competing drawer, palette provider or navigation system.
-- **Shared Research Lab guard:** `RESEARCH_LAB` is also used by Books, Heichal and ELS. Do **not** turn every `research_lab` environment blue. Resolve the Night Number-focused variant using a semantic **Number surface/Number-inspector scope** through the existing `src/lib/palette.js`, `themeMode.js` and System Frame consumers. Pages consume shared palette roles / frame CSS variables rather than redefining hex values locally; coordinate the palette-token owner once across concurrent work.
+- **Shared Research Lab guard:** `RESEARCH_LAB` is also used by Books, Heichal and ELS. Do **not** turn every `research_lab` environment blue. Resolve the Night Number-focused variant using a semantic **Number surface/Number-inspector scope** through the existing 2029 palette (`src/lib/paletteTokens2029.js` / `palette2029.js`), the theme preset store (`src/lib/themePreset2029.js`) and System Frame consumers (`palette.js` and `themeMode.js` were removed on 5.11.2026). Pages consume shared palette roles / frame CSS variables rather than redefining hex values locally; coordinate the palette-token owner once across concurrent work.
 - **Day and Parchment:** Retain the approved Modern Day and Parchment identities and the user's selected three-mode control `יום | קלף | לילה`. Number remains a research experience in both modes, but the Night blue override must not replace their backgrounds or user preference.
 - **Semantic and accessibility safeguards:** Royal-blue actions, violet/Raziel depth, cyan discovery, Crown sapphire/gold identity and true status/research-strength indicators keep their existing separate meanings. A blue Number backdrop, light/glow and gold decoration are **not** proof, verification or quality rankings. Preserve sufficient contrast, touch targets ≥44×44px, text minima from §5, keyboard focus, RTL and reduced-motion behavior.
 
@@ -117,7 +153,7 @@ The full approved lockup is the visual reference, resolved only through
 The raster contains highlights, shadows and gradients, not a single flat brand
 color. Representative opaque source pixels selected for this projection are
 gold `#F9BA3F` and sapphire `#1957D9`; these are design reference samples, not a
-replacement Brand artwork specification. `palette.js` owns all runtime values:
+replacement Brand artwork specification. `paletteTokens2029.js` (formerly `palette.js`) owns all runtime values:
 Night gold `#F9BA3F`, Day gold `#875E13`, Parchment gold `#80570E`; sapphire
 `#1957D9` supplies atmosphere/depth in all presets. Day/Parchment gold is a
 contrast-adapted derivative rather than a claim of exact pixel matching.
@@ -147,16 +183,51 @@ Global Chrome placement and mobile projection are locked in §11. Desktop Adapti
 - Keep the author's original material in its natural reading order. The presentation may distinguish meaningful **living sections** (e.g. Elections → Netanyahu 77, Sharshar and source video, Bennett 631; FZ1073 → Oct 7), using genuine source-native locators and separately governed links; do not auto-create entities, Topics, claims, publication status or research scores from typography.
 - At the start of a source, prefer **option A, one slim actionable anchored update strip**: newest real, authorized section revision in one line, with a bounded "+N" disclosure for other updates and a full historical list downstream under existing source/connections depth. On activation, focus/jump to exactly the changed section, briefly outline it without flashing and preserve Research Context / Exact Return after reload. Option B (updates hidden behind a single "what changed" button) is not the selected default.
 - The source section itself is compact authored prose and media, **not a stack of oversized standalone cards**. Depth is progressive and context-aware: source/claim, proven calculation and method, Finding, Topic link, video/image and provenance remain visibly distinct. Gold/Diamond, quality, strength and contextual relevance are separate axes. Show directly relevant source connections even when their strength score is lower; never label unmeasured zero as measured weak or a candidate as verified.
-- An update is visible as "new" only when the canonical source/segment identity, meaningful change and allowed revision/version are supported by the proper owner and access rules. posts.modified alone, a cover derivative or a heading ID alone never certifies **which** unit changed. Seen state must distinguish later revisions of the same section. Missing history → honest fallback, not fabricated news. A second projection on Home, World, Topic or Number links to the **same** authorized source fragment, not a duplicate research object; never expose restricted/candidate research through a public preview.
+- An update is visible as "new" only when the canonical source/segment identity, meaningful change and allowed revision/version are supported by the proper owner and access rules. posts.modified alone, a cover derivative or a heading ID alone never certifies **which** unit changed. Seen state must distinguish later revisions of the same section. Missing history → honest fallback, not fabricated news. A second projection on Home, World, Topic or Number links to the **same** authorized source fragment, not a duplicate research object; never expose restricted/candidate research through a public preview. *(Superseded in part 12.11.2026 by §8.3: a candidate whose `privacy_scope` is `public` is shown, labelled «טרם אומת»; restricted research — private, `public_candidate` outside its dossier policy, `person_only` — stays hidden.)*
 - On mobile and desktop use concise semantic headings, thin borders, readable text and controls ≥44×44px. A subtle ≤2s focus outline after an explicit jump may be used; reduced-motion removes nonessential movement. Do not append updated units mechanically to the bottom of the source and do not displace the reader's active position.
 
 **Owner routing:** project_codex.publishing_conventions for authored Post/source, Research Intake + research_object_identity_invariant_law for occurrence/fragment provenance, reality_graph_law for relations, and Experience/System Frame for these **presentation projections**. Tests/rollout under the existing G4 Posts-first + cross-surface Golden, not a new Golden or independent editor.
 
+### 8.2 Balanced RTL composition · Human Gate ZURIEL · 26.10.2026
+
+RTL controls reading direction, logical order and the start edge of Hebrew copy. It does **not** authorize pinning the whole page, its primary content plane, cards or module navigation to the physical right side of the viewport.
+
+- Every ordinary 2029 content surface uses the existing centered, bounded content plane with balanced logical gutters. Implementations consume the shared System Frame/layout owner and logical CSS properties; they do not create a page-local shell merely to obtain centering.
+- Hebrew prose, labels and scan-heavy lists remain `text-align:start` inside that plane. The outer wrapper, card grid and module composition remain visually centered and width-balanced. Applying `text-align:start`, `justify-items:start` or `direction:rtl` to an outer layout in a way that leaves an unexplained dead field on the opposite side is a contract violation.
+- Surface identity headings, module switchers and primary action groups may be centered or symmetrically distributed when they orient the whole view. Long prose and ordinary link lists are not centered for decoration.
+- Personal Area, My Page, profile/settings, Messages, My Research, saved Raziel conversations and progress surfaces are one explicit acceptance family for this rule. Message/thread rows may align by sender semantics, but their containing reading plane remains centered and usable.
+- At 320px and 390px the composition becomes a near-full-width stack with balanced inline padding. It must not collapse into a narrow right-hand column, require horizontal panning or hide controls behind the logical start edge.
+- Intentional asymmetric product chrome is exempt only where this contract defines it explicitly (for example the global navigation rail and contextual Companion). Such chrome must not displace the primary content plane into an accidental right-pinned layout.
+
+This is a composition rule, not a command to center every Hebrew sentence. Page centering and text alignment are separate decisions and must be tested separately.
+
+*(19.11.2026: §14.3 extends this rule with explicit centering of cards and action groups and an alignment table; where they differ, §14.3 governs.)*
+*(3.12.2026, branch-only: §14.14 extends the Posts alignment below with alignment by rendered width and live content units.)*
+
+**Posts alignment · Human Gate ZURIEL · 31.10.2026:** approved for the existing Post surface: the primary Post title is centered; article subsection headings and ordinary explanatory paragraphs align to logical start (right in Hebrew). Short gematria-box headings and separated equations are centered. A short standalone quotation or emphasis may center deliberately; a poem or intentionally short-line composition may retain its authored alignment. The bounded reading plane and its section navigation stay centered with balanced gutters. This presentation rule does not rewrite authored wording, source locators or calculation semantics, and does not authorize changes to shared chrome or other surfaces. Apply it through the existing Post styles after checking explicit semantic exceptions, rather than rewriting stored article HTML.
+
+### 8.3 תוכן גלוי לפני כניסה · Human Gate ZURIEL · 12.11.2026
+
+**כלל ברזל.** כל מחקר, תמונה, מוצר, פוסט, סרטון או פריט תוכן ציבורי ניתן לצפייה ישירות במקום שבו הוא מופיע, עוד לפני הכניסה לדף הפריט. לחיצה מרחיבה, מגדילה או פותחת לעומק — היא אינה תנאי בסיסי לצפייה בתוכן. הכלל חל על העולם, «עכשיו», פוסטים, גלריות, מחקרים, מוצרים, דף המספר וכל תצוגה ציבורית רלוונטית, במחשב ובנייד.
+
+- **תמונה:** תצוגה מקדימה אמיתית של התמונה עצמה (הקובץ או נגזרת שלו), לא אייקון, שם קובץ או כותרת בלבד. תמונה שאינה נטענת מוסתרת או מוחלפת במצב כן; היא אינה נשארת ריבוע שבור.
+- **מחקר / ממצא:** הכרטיס או התצוגה המקדימה מציגים תוכן משמעותי — נוסח הממצא או תקציר אמיתי שלו, המקור והמדיה הזמינה — בלי שהקורא נדרש ללחוץ «הצג» כדי לראות שיש בכלל תוכן. רשימת ממצאים נטענת מעצמה כשהיא נראית.
+- **מוצר / ספר:** תמונה, שם ומידע מרכזי (מה הוא, מי, מצב זמינות) לפני הכניסה.
+- **סרטון:** תמונה ממוזערת אמיתית ותצוגה מקדימה זמינה (נגן שנפתח במקום, או poster של הקובץ). מסגרת ריקה או קישור טקסט בלבד אינם תצוגה מקדימה.
+- **כל פריט:** פריט שמופיע ברשימה חייב להיפתח — אין קישור מת, יעד שמחזיר «לא נמצא», כרטיס ריק או תמונה שבורה. פריט שאינו זמין לציבור אינו מופיע ברשימה הציבורית מלכתחילה.
+- **הדרגתיות** (§8) חלה על **העומק** — מקורות נוספים, חישובים, היסטוריה — לא על המבט הראשון בתוכן עצמו.
+
+**ממצאי מחקר ציבוריים · «טרם אומת».** כל ממצא ש־`privacy_scope` שלו `public` פתוח לצפייה בעולם בלי אישור פרטני. הוא נשאר במעמדו המחקרי המקורי: ממצא שלא עבר את השער האנושי (מעמד `candidate`) מוצג עם התווית «טרם אומת»; ממצא מאושר או קנוני שומר על תוויתו. התצוגה אינה מקדמת מעמד ואינה כותבת אותו; משמעות צירי האמת (סוג, אימות מנוע, ממשל, פרסום/גישה) נשארת בבעלות `truth_axes_foundation_law` ואינה מועתקת לכאן. סדר: ממצאים מאומתים קודמים, וממצאים «טרם אומת» באים אחריהם לפי אותו סדר קיים — ריבוי מועמדים אינו דוחק ממצא מאומת. מסכים שהם בחירה מאושרת במכוון (Golden/קנוני, חותם «אומת», `humanApproved` בעדשת ההתכנסות, דוגמאות הלימוד של בית המדרש, מפת הקשרים) שומרים על השער שלהם. כרטיס שיתוף של ממצא «טרם אומת» נושא את התווית ואינו נכנס לאינדקס.
+
+**פרטיות.** הכלל אינו חושף מידע אישי: `private` ו־`person_only` נשארים מוסתרים, `public_candidate` נשאר בכפוף למדיניות התיק הקיימת, ואין מזהים או פרטי קשר של תורמים בפלט הציבורי.
+
+**בעלות ויישום.** הכלל נאכף ב־primitives הקיימים (כרטיסי העדכונים בעולם, כרטיסי הממצאים המשותפים, כרטיס הסרטון המשותף, כרטיסי הגלריה והפוסטים) ובעוזר התווית הקיים `researchPublicStatusPresentation` (`src/lib/research/researchObjectPresentation.js`). אין חוזה תצוגה נוסף, מאגר או פיד חדש. בדיקת הקבלה: `scripts/test-content-visible-before-entry-e2e.mjs`.
+
 ## 9. Migration
 - 2029 migrates through shared tokens/components first.
-- Legacy remains Legacy until its own redesign pass.
-- `theme.js` is compatibility/Legacy; new 2029 visual semantics come from palette.js + designTokens.js.
-- `chromeTheme.js` remains Legacy/global chrome owner until the future chrome architecture pass; do not create a second chrome palette.
+- [Historical] Legacy was retired on 5.11.2026; there is no Legacy redesign pass.
+- `src/theme.js` is a documented removal residue awaiting ZURIEL's decision (REMOVAL.md); new 2029 visual semantics come from paletteTokens2029.js + designTokens.js.
+- `chromeTheme.js` was removed on 5.11.2026; do not create a second chrome palette.
 - The existing theme store is extended, never forked.
 - Research truth/calculation owners are untouched by visual migration.
 
@@ -299,6 +370,10 @@ Because the live route is `/2029/number/:value`, selecting `דף המספר` wit
 
 Desktop Brand hierarchy is singular: the Topbar owns the persistent full approved Brand lockup. The expanded Right Global Rail must not repeat it; its top is a quieter functional navigation header with restrained Brand Atmosphere. The collapsed rail uses a neutral Home/navigation affordance and must never create a crown-only logo.
 
+> CHANGE-RECORD: 27.11.2026 · Human Gate ZURIEL (anchor the gematria display unification in the existing contracts) · pointer to `docs/g3-gematria-presentation-contract-v1.md` § 12; no other rule of this contract changes.
+
+A gematria calculation (the steps, the triangle, the ledger, the composition of a method) is drawn only by the canonical stage defined in `docs/g3-gematria-presentation-contract-v1.md` § 12 (ZURIEL 27.11.2026): one stage for every consumer, the engine's numbers only, Royal buttons (`.r29-btn`), no horizontal overflow at 390px. A surface never adds its own renderer for a trace.
+
 Global rail expansion preference may persist locally as a presentation preference. This does not create a new navigation store or product-truth state.
 
 ### 11.8 One Companion, contextual Projector, one bottom Command Island · Human Gate ZURIEL · 12.10.2026
@@ -306,7 +381,7 @@ Global rail expansion preference may persist locally as a presentation preferenc
 - **Right side (RTL):** one existing global navigation rail. **Left side (desktop):** the existing CompanionPanel2029 is one capsule with **עדכונים | הקשר** (Updates | Context), compact/peek/pinned; Home favors Updates and a focused source favors Context, without forcing away a manually chosen tab.
 - The **Golden Projector** is contextual depth **inside** the existing SurfaceContextRail2029/Contextual Inspector, not another rail, map, store or independently owned source reader. Public viewers see only authorized public projections. The current experimental "מנהל / ציבור" compare layer is admin-only and scoped to its governed pilot (Posts 5112/92); approving this composition does **not** authorize expanding its reader or public access.
 - The existing authorized World/source-arrival projection is shared across the desktop Updates tab and the mobile Now/Attention sheet; one frame-level reader and one seen/arrival identity, not two differently sorted "what's new" feeds. New authorized source events are not proof/quality/strength; editorial Gold/Diamond and research candidates remain distinguishable and private/candidate material never enters public feed or persistent shared Research Context.
-- **Bottom:** keep exactly one SystemFrame2029 Command Island for Path, context/actions, Now and Raziel (center). Where actual Post/Topic sections and the active section are available, an optional slender progress cue belongs **within its existing context trail**, opening the existing Page Map/Context sheet; never add a competing fixed floating bar. With no real sections, omit semantic progress/markers rather than guess. Do not replace global navigation with the bottom trail.
+- **Bottom:** keep exactly one SystemFrame2029 Command Island for Path, context/actions, Now and Raziel (center). *(19.11.2026: the island is one bar that expands upward with entries כאן · שיתוף · רזיאל · עכשיו · עוד — §14.5 and System Frame addendum §10.12.)* Where actual Post/Topic sections and the active section are available, an optional slender progress cue belongs **within its existing context trail**, opening the existing Page Map/Context sheet; never add a competing fixed floating bar. With no real sections, omit semantic progress/markers rather than guess. Do not replace global navigation with the bottom trail.
 - Mobile already has Now/Attention and Context sheets; avoid feed-chip / context-cue / two-row dock overlap at 320/390px, respect safe-area and keyboard. Desktop pinned rail must not squeeze content; slim/peek recovery remains. All controls ≥44×44px, 3 presets **יום | קלף | לילה**, RTL/LTR, accessible names/focus, reduced-motion, source RLS and exact return must pass real browser acceptance.
 
 **Current delivery boundary (not a release assertion):** shared-rail implementation lives in PR #1044; compact Post work in PR #1039; source-native fragment update fanout is an outstanding G4 owner-adapter. Human approval here selects the design **only**. The Roadmap/Owner Index point to these existing owners, not to a new Component/Rule engine.
@@ -318,14 +393,65 @@ A 2029 visual-foundation change must prove:
 3. readable Hebrew and focus states;
 4. reduced-motion compatibility;
 5. no truth/status meaning encoded only by decoration;
-6. Legacy routes are not mass-restyled accidentally;
+6. historical (WordPress-era) posts are not mass-restyled accidentally (former wording: «Legacy routes are not mass-restyled accidentally» — no Legacy routes remain since 5.11.2026);
 7. no new palette/theme store or page-local color owner.
+8. the primary content plane is centered with balanced inline gutters; RTL text alignment has not pinned the whole composition to the right;
+9. Personal Area, My Page, Messages and My Research are checked as a shared visual family at 320px, 390px, 768px and 1440px, with screenshots or browser geometry proving no unexplained opposite-side dead field or narrow right-hand column.
+10. content is visible before entry (§8.3): on every public surface it touches, at desktop and phone width, an image shows its real loaded preview, a video shows a thumbnail/poster, a research card shows its text and source without a click, every listed item opens, and a public research finding that has not passed the Human Gate shows «טרם אומת» — proven by `scripts/test-content-visible-before-entry-e2e.mjs` (and its unit companions), never by inspection alone.
+
+<a id="visual-quality-floor"></a>
+
+### 12.1 רצפת איכות חזותית ומניעת נסיגה · החלטת ZURIEL · 1.12.2026
+
+הדרישה חלה על כל משטחי 2029, על תוכן שמשנה תצוגה ועל כל מי שמכין שינוי. מסירת הקבלה הקיימת משווה את המועמד לייחוס המאושר של משפחת המסכים באותה ערכה, באותו רוחב ובאותו מצב פעולה. מתעדים מקור, גרסה, מסלול, מצב וצילומים. כשאין ייחוס מקובל למשפחה, מביאים לבעל התחום מועמד לכיול ושומרים אותו במעמד מועמד עד להכרעה.
+
+המועמד שומר על ההיררכיה, ההמחשות, העיטור, הסימטריה והקומפקטיות שמקלים על גילוי וקריאה. החלטות על קומפוזיציה, קיבוץ, קצב והצגת הסיפור נתונות לעורכים בהתאם לתוכן. רכיבים, צבעי תפקיד, טיפוגרפיה, סרגלים ופעולות באים משפת Royal הקנונית. הצבע שומר על משמעות האימות והנגישות.
+
+שער הקבלה בודק תפקוד, חפיפות, מרווחי עיטור, ניגודיות, סדר המחשות ותקינות מדיה. בהשוואת הצילומים מקבלים גם את ההיררכיה, העושר, המעבר לעומק והקריאות. בדיקות המהירות, הפוקוס ודרישות משטח נוספות ממשיכות בשעריהן. צילומי ייחוס שקיבלו אישור נשמרים דרך [מסירת הצילום הקיימת](docs/site-check-2029.md#visual-handoff) ומקושרים ביומן.
+
+הקבלה נסגרת כשההשוואה קובעת שהאיכות נשמרה או השתפרה ומציינת את הראיה ששימשה להחלטה. בשינוי לפריט קיים נבחנים גם היחידות וההמחשות שהפריט כבר מציג. בפריט חדש הייחוס המשפחתי קובע את איכות הקריאה; סוגי ההמחשות, אופן הסידור ומספר היחידות באים מן התוכן. קבלת פוסט משייכת את ההשוואה לגוף ולשער שנבדקו בפועל.
+
+האזור האישי הוא הייחוס לשפת Royal לפי §14.1. ״שינה, שפה וסימטריה״ (5151) הוא מקרה הכיול לעושר המחקרי בפוסטים. חפיפות וניגודיות לא תקינים מסומנים בתצלום הייחוס כליקויים לתיקון. בבית, בעולם, בצפנים ובמספרים בוחרים את הייחוס דרך קבלת משפחת המסכים הקיימת.
+
+## 13. Action adjacency — a control and the text beside it · Human Gate ZURIEL · 5.11.2026
+
+Defect class: a button followed directly by a link or text ("הרשמה לעדכוני האתר" then "פרטיות") rendered with no
+gap, because the two were bare siblings separated only by whitespace. This is fixed once, in the contract, so it cannot
+return when another button is added.
+
+1. **One primitive owns the gap.** Any control (`button`, `.sod29-action`, `[role=button]`, or a link styled as one)
+   that has a link, label or note next to it is placed with that neighbour inside one `.sod29-action-row`
+   (`display:flex; flex-wrap:wrap; gap: var(--s29-action-gap)`, default 12px; 8px between wrapped lines).
+   The gap is a token, never a one-off margin, `&nbsp;` or whitespace.
+2. **Targets.** Direct children of the row keep a 44px minimum height; wrapping to a second line is allowed, overflow is not.
+3. **Legacy safety net.** The shared stylesheet also gives `button.sod29-action` / `a.sod29-action` followed by a bare
+   link/button the same inline gap, so old markup is not left glued together while it is migrated. New code uses the row.
+4. **Automated check.** `test/action-adjacency-2029.test.mjs` fails the build when (a) the primitive or its token is
+   missing/under 8px, (b) a `.sod29-action` button is directly followed by a link/button in JSX without the row wrapper,
+   or (c) the shared newsletter and footer render bare control+link siblings. A new button next to text therefore fails
+   before review, not after ZURIEL notices it on the page.
+5. A change that adds a control beside text cites this section in its handoff; it is not a visual-owner change and does
+   not alter thresholds, gates or presets.
+
+## Top bar — crown at the centre, dark glass, rounded arc · 5.11.2026
+
+ZURIEL asked for this bar and approved its look from a standalone preview; it was integrated into the single System Frame as one final design (no draft switch, one stylesheet: `systemFrame2029-topbar-crown.css`; contract: `test/topbar-crown-2029.test.mjs`). Presentation only: no threshold, budget or baseline changes; CLS stays ≤ 0.1.
+
+- **Bar.** 64px flat bar in every theme. Its glass is a separate `::before` layer with `blur(18px) saturate(1.3)`: dark = `panel` at 72%; light and parchment = `rgb(16 11 28 / .90)`, and on those themes the bar and its ☰ button take the dark palette (ink `#f5f5f0`, muted `#c6c6c1`, panel `#17120e`, gold `#f9ba3f`, line-strong `rgba(212,175,55,.38)`, accent text `#a8c7ff`, focus ring `#69ded7`). A `backdrop-filter` on the header itself is forbidden (it hides the page from the children).
+- **Crown.** The approved lockup, whole (`BRAND_LOCKUP_NAV_2029`), never cropped or recoloured, centred with `left: 50%` (never `inset-inline-start: 50%` in RTL), 100px desktop / 84px to 980 / 72px to 340. No bright glow behind it, only a dark halo (`drop-shadow(0 0 9px rgb(0 0 0 / .6)) drop-shadow(0 3px 6px rgb(0 0 0 / .45))`). The crown link is the home link; the menu entrance is a plain ☰ on the start side.
+- **Arc and line.** A rounded arc under the verse, 320x62 (250x54 to 980, 220x48 to 340), the same glass as the bar (an SVG line plus a masked glass layer). One 2px line for bar and arc, no fading ends, 3px overlap at each joint; the gap under the arc is a mask (not a gradient) so the fill continues beneath it, and `@property --s29-gap` makes the gap animate smoothly.
+- **Scroll.** Over 48px (back under 10px) the arc folds away, the line goes straight and the crown settles inside the bar (scale .62 desktop / .7 phone). Reading progress: `--s29-read` on `<html>`; the line fills from the start side in `#7fe7ff` and the arc turns the same colour past 50%. One passive capture-phase listener (it also hears a page that scrolls inside its own region), one `requestAnimationFrame` per frame.
+- **Layout.** Three equal zones, so the crown is the page centre (collapsed rail: the bar runs over the 72px rail column, `margin-inline: -72px 0; padding-inline: 78px`). On desktop the theme choice is one 44px control; under 620px it lives only in the drawer *(superseded by §14.8, Human Gate ZURIEL · 19.11.2026: on phones the bar shows the theme choice named in Hebrew where search was)*; under 340px the "where am I" line is hidden. Targets are at least 44px. `prefers-reduced-motion` and `prefers-reduced-transparency` (solid fallback) are honoured.
+- **What the bar costs below it.** The header reserves `--s29-bar-reserve` (the arc's depth + 6px, 68px on desktop) so nothing is covered and nothing shifts. A sticky post or topic context rail that has not pinned yet therefore rests 184px below the top (64 bar + 68 reserve + 52 stage padding; it was 130px under the previous 56px bar), and its height budget follows the bar through `--s29-rail-natural-offset` (bar + reserve + 72px = bar and reserve plus the stage padding and a 20px margin), so it ends above the floating bottom bar from any resting position, pinned or not (Release Visual Gate: Bennett, desktop). A new height budget that assumed the old bar must read the same token.
+- **Verified in a real browser** at 1440, 1024, 768, 390, 360 and 320 in dark, light and parchment, at the top and scrolled (36 cases): crown centre = bar centre (0px), no horizontal scroll, line rows exactly 2px on both sides of every joint, every control at least 44px, ESC closes the drawer and returns focus to ☰, the theme choice survives a reload. The cleaned stylesheet renders byte-identically to the reviewed draft in all 36 header captures.
 
 ## Navigation icon family — approved 8.10.2026
 
 Global navigation and the research action island consume `NavigationIcon2029` as their shared decorative SVG projection. Controls retain their existing accessible names, labels, routes and owners. Icons use a 24×24 viewBox, 1.8px rounded strokes and semantic currentColor; minimum touch targets remain 44×44px. Home, globe, simplified gateway, document, 123, open book, journey, people, search, clock, tools, action and return share consistent geometry. ELS uses a 3×3 matrix with the three diagonal cells highlighted; no microscopic letter text. User avatars and Raziel keep their canonical identity components.
 
 Ordinary icons use theme text; selected controls consume the canonical accent. Sapphire/gold remain Brand atmosphere. Motion is bounded interaction feedback (180ms press/hover; a finite 320ms pointer pulse that also works on touch; ELS diagonal response up to 480ms), with no permanent loop. Both operating-system and frame reduced-motion preferences disable decorative motion. Mobile navigation retains visible live labels; collapsed desktop retains accessible names/tooltips.
+
+**Addendum — 5.11.2026: one symbol per destination (proposed in the contracts pull request; pending ZURIEL's visual approval).** Every global navigation destination names its own symbol (`symbol` on the item in `SystemFrame2029.jsx`), and no two destinations of the same rail share one. A live scan of the rail found the calculator and the Number page both drawn as "123", Books and Beit Midrash both as the open book, the World and the site map both as the globe, and Community, "Updates by mail" and "Privacy" all as the generic tools grid: their text glyphs were shared or missing from the glyph table, and the component fell back to the tools grid without marking it. The family gained five navigation shapes in the same 24×24 / 1.8px / `currentColor` language — `calculator`, `study` (Beit Midrash: a Torah scroll), `map`, `mail`, `privacy` — for 49 catalogued shapes; existing silhouettes are unchanged. A text glyph is a compatibility input only: an unmapped glyph, an unknown name or no input renders the tools grid and now carries `data-icon-fallback`, which it did not before for glyphs. `test/navigation-symbols-distinct-2029.test.mjs` reads the four navigation lists from the frame, renders every item through the real component and fails on a missing, uncatalogued, aliased, shared or fallback symbol; it runs in `release-contracts-2029` (`.github/workflows/live-contracts-2029.yml`).
 
 ### Compact research introduction implementation
 World, Heichal, Topic, Books, ELS and Calculator use the shared compact System Frame intro (explicit none remains none). Existing copy stays live and unchanged. A 44px identity tile consumes the navigation SVG family beside a 24–30px heading; no orbit/rings, fixed height, truncation or large decorative media. Content follows directly. Day/Parchment/Night consume semantic panel/text/accent roles. One-shot entry (280ms copy, 420ms icon, 620ms fading edge light) honors both reduced-motion preferences. Home, story media and Journey retain their separate approved Hero behavior. The topbar preserves orientation when the intro scrolls away.
@@ -350,11 +476,11 @@ become less chromatic; primary numeric identity remains indigo, discovery uses
 its existing cyan (warm discovery in Parchment), and spatial Signature icons use
 secondary violet. Shared content actions use the same NavigationIcon2029 geometry:
 share, copy, save, check and add. Social channel marks retain CHANNELS brand identity.
-V2 successText/dangerText live in palette.js; success color requires a successful
+V2 successText/dangerText live in paletteTokens2029.js (formerly palette.js); success color requires a successful
 copy or save outcome, with text and accessible status retained. Save state denotes
 an item in the existing research library, not publication or cloud-sync completion.
-The original ShareActions and ResearchProvider remain behavior owners. Legacy
-QuickActions/DocActions are not silently replaced by this bounded 2029 projection.
+The original ShareActions and ResearchProvider remain behavior owners. The former Legacy
+QuickActions/DocActions were removed on 5.11.2026; this bounded 2029 projection is the active one.
 
 
 ## Royal color and shared press refinement · 10.10.2026
@@ -364,10 +490,11 @@ EXTEND_EXISTING: this updates V2 references, not Brand artwork or a second palet
 Primary fills use royal blue with onAccent white; action text uses the separate
 accentText role for contrast. Default button gradients stay within blue, never
 ending in violet. Violet is reserved for spatial depth/secondary focus. Discovery
-and share use cyan/teal in all three presets, including Parchment. Gold/champagne
+and share use cyan/teal in all three presets, including Parchment. **[Superseded for share by §14,
+ZURIEL 19.11.2026: share uses royal blue; discovery keeps cyan/teal.]** Gold/champagne
 remains restrained identity ornament (including a thin content-intro impression),
 never a verification signal or the default control color. Lab alters surfaces
-while preserving these control meanings. Legacy palette values remain unchanged.
+while preserving these control meanings. (The Legacy palettes were removed on 5.11.2026.)
 
 Shared SVG-bearing controls respond to pointer pressure and keyboard focus.
 Feedback is finite, transform/opacity based, does not intercept navigation or
@@ -377,18 +504,351 @@ listener, navigation store, or animation engine. Whole-frame layout, palette
 context propagation and command-island typography remain with the existing
 SystemFrame owner; this refinement does not claim those gaps closed.
 
+## Shared icon and surface color resolution · Human Gate ZURIEL · 25.10.2026
 
-## Home 2029 discovery/category and zero-repeat law · ZURIEL 13.10.2026
+**Status: APPROVED DIRECTION — ZURIEL, 25.10.2026.** ZURIEL explicitly adopted the clarification
+reviewed in PR #1158 in the active user conversation. This governs shared 2029 implementation;
+repository integration, runtime implementation and visual acceptance remain separate. Existing
+role meanings and preset values are preserved; no new universal subject-kind color mapping is
+approved. Owner action: **EXTEND_EXISTING** Design V2, semantic palette and canonical UI components;
+no new palette, icon registry, theme store or domain owner.
 
-**User direction:** A Post may occur at most once as an editorial content tile in the same Home composition. The Home owns only placement; it must not create another content or notification identity.
+1. **Geometry and meaning are separate.** `NavigationIcon2029` owns SVG geometry and
+   `currentColor`. A glyph name such as `personal`, `layers` or `signal` does not determine a
+   subject's color, availability, authority or status. Replacing a glyph for the same semantic
+   role must not silently change its color policy.
+2. **Resolve color through the existing shared owner.** The caller supplies the authorized
+   semantic purpose and state; the existing palette/shared component resolves the preset's
+   foreground, surface, border and focus roles. Reuse or extend the existing tone seams where
+   appropriate. Pages consume that result rather than establishing their own glyph-to-color map.
+3. **Keep the approved role meanings.** Ordinary icons use theme text; primary actions and
+   selection use their accent roles, including the separate accessible action-text role;
+   discovery/share use cyan/teal **[share superseded by §14, 19.11.2026: share uses royal blue; discovery keeps
+   cyan/teal]**; secondary/spatial depth uses violet. Existing numeric identity
+   retains its approved treatment. Crown gold/sapphire remain bounded identity ornament and
+   never imply research standing, verification, delivery success or account authority.
+4. **A subject-kind palette requires an explicit shared decision.** Fixed rules such as
+   “every writer is gold” or “every category is violet” are not established by a page stylesheet
+   or by the SVG selected for that subject. If such a mapping is desired, define it once in
+   this existing contract and implement it through the existing shared owner after acceptance.
+   Compatible local tokens alone do not establish a universal subject taxonomy.
+5. **Availability/status have explicit precedence.** An unavailable or disabled channel/control
+   consumes the owned unavailable/disabled treatment, even when its glyph is also used by an
+   active discovery feature. Unknown, loading, unread, confirmed Follow and delivery remain
+   distinct states with visible text. Color alone never establishes availability or success.
+6. **Own reusable treatments once.** Repeated icon/tile/card tints, selected fills and state
+   mixtures belong to the existing palette/shared component owner. Surface CSS supplies layout
+   and requests approved roles; it does not copy a second subject-color table or mixture scale.
+   Apply adopted treatments to bounded 2029 consumers; do not mass-restyle Legacy.
+7. **Preview the actual canonical controls.** Follow uses `WatchButton`; sharing uses
+   `ShareActions`. Representative previews render these existing controls with safe fixtures or
+   authorized read-only data. A static specimen must not be the acceptance oracle for a different
+   component that will replace it during wiring. Previewing a control never grants consent or
+   permission to contact readers.
+8. **Verify semantics as well as contrast.** Tests assert the expected owner-resolved role and
+   state, rather than requiring an arbitrary number of distinct hues. Include the same glyph in
+   active and unavailable contexts, glyph replacement without semantic change, and representative
+   shared consumers across Day/Parchment/Night at 320/390/1440. Preserve text/icon contrast,
+   44px targets, keyboard focus, reduced motion and non-color status labels. Do not introduce a
+   runtime alternate-color system merely to test this policy.
 
-- **Categorization:** Published **Post categories** alone determine membership of each automatically populated Home editorial gateway. Tags, title keywords, shares, translated terms, and media properties are not substitutes for category membership. A Post lacking that category must not be auto-placed in the gateway, even when it belongs to an editorial series; preserve access to it through its original Post and category until a separately approved classification correction. Eligibility/privacy gates still apply.
-- **Placement priority:** One canonical Post identity is reserved across Home Hero → one dedicated story → latest updates → source arrivals → discovery gateways. Dedupe on `posts.id` / `posts:<id>` and canonical slug, not title similarity or arrival timestamp. Do not delete data or modify the World/Archive/full reading views. If a promoted Post is absent from Recent, show the next distinct eligible Post instead. Category overlap grants contextual links, not a second Home tile.
-- **Separate domains:** `הצופן בסרטים` = cinema research (Matrix, Squid Game); `מימד חמש` = authored visual series (not a writer), even when one Post belongs to both categories; `צפונות בתורה` = cipher posts / videos; `ELS` is the existing `els_records` research engine and library; `שבילי שפה` = language research. No inferred membership from a film title containing “מטריקס”.
-- **Follow:** Reuse the existing `WatchButton`/`notification_prefs`/`watchToggle` system via explicit `cat:<category>` for Post categories, and `codes:new` for ELS. Guest Follow is not permission for email, Push or WhatsApp delivery; channel opt-in remains separately governed. Never create a second Follow implementation for a Home gateway.
-- **Gate layout correction, 13.10.2026:** Home presents three research gates: `שבילי שפה`, `הצופן בקולנוע`, and `הצופן התנ״כי`. Biblical video posts in `צפונות בתורה` and public ELS matrices share ONE biblical gate, with links to both existing destinations. There is no distinct `הצפנים בסרטונים` gate. `מימד חמש` gets a separate, full-width category-driven visual row below the three gates; Home deduplicates a Post across cinema and the wide row. Dimension Five's existing tag-driven Series player is unchanged, as required by `SOD1820_CONTENT_FOUNDATION_CONTRACT.md`.
-- **Tag-based editorial reconciliation, not runtime taxonomy:** Tags identify candidate items missing the correct public category. Only an item-level reviewed additive update of `posts.categories` may admit one to a gateway; never reinterpret a tag as a category in the Home reader. Preserve original tags, other categories, drafts, privacy, author credit and content identity. Do not mass-categorize the unrelated `סרטי סוד תורה` tag as biblical ELS without checking individual content. On mobile, all three gates must be visible in a one-column stack, not clipped by a swipe-only carousel.
-- **Language gate source preview, 13.10.2026:** Inside the already category-admitted `שבילי שפה` gateway, one Post-5018 content tile is represented by a compact, clickable numeric preview from the original `מפתח לגן` Post. Its four candidate highlights (`God/יהוה=26`; `Bereshit/אלהים=86`; `מפתח לגן/תורה=611`; `70×26=1820`) appear only if matching values remain in that Post's public content/excerpt. Treat the arithmetic as source-reported calculations, with any deeper cultural common-origin interpretation remaining an attributed hint, not a proven result. If another Home surface already claims Post 5018, do not render a second tile. No new Post, taxonomy source, WordPress reader, fact store, or premium/content permission is created.
-- **Compact content actions · 13.10.2026:** Reuse the existing action owners (`WatchButton` for Follow, `ShareActions` for Share, canonical Save/Research and `NavigationIcon2029` icon family) across 2029. In compact cards/gateway headings, prefer an in-context `variant="icon"` Follow bell with a **20px visual glyph but 44×44px actionable hit area**, live `aria-label` and `aria-pressed` state. Neutral idle, restrained semantic Royal-blue accent when following; no Legacy gold CTA and no unconditional footer row. If several topics must remain distinct (category vs `codes:new`), anchor the second action beside its corresponding ELS link, **not** a new follow subscription/checkbox engine. Guest identity verification remains available on demand from the existing canonical WatchButton; never auto-enroll messaging channels. Display/spacing should be 2029 semantic CSS under the shared action projection, not per-page inline colors or a hard-coded duplicated renderer. Share, Copy and Save use their existing canonical components and intent/status semantics. This governs future 2029 compact usages without altering Legacy controls.
-- **Home typography/layout audit pending visual acceptance · 13.10.2026:** Before Home G4 sign-off, compare `HomeComposition2029` and HomeBuildSignup with V2 minimum meaningful metadata (14px), standard controls (16px where appropriate), untruncated authored titles, compact section rhythm, focus/RTL and mobile 320/390 widths, and 3 presets. Known code-level discrepancies include `homeComposition2029.css` using 12–13px metadata and 3-line card title clamping; this audit does not itself certify that every Home/World/Post surface is corrected. Avoid global CSS overrides or a mass typography rewrite before a real preview/browser acceptance.
-- **Evidence and scope:** Category placement and Follow choices are user-approved directions. PR/preview verification, existing owner review, live subscription delivery and Production merge are separate release gates. Public Home statistics remain grounded in public readers. Tests must cover hero+recent+story+arrival+gateway collisions, categories versus tags and the existing Follow aliases.
+
+## 14. The Personal Area as the shared visual language · Human Gate ZURIEL · 19.11.2026
+
+**Status.** The decisions in §14.1–§14.5 are **APPROVED by ZURIEL on 19.11.2026** in the active user
+conversation. The items in §14.7 are **PENDING PREVIEW**: they are proposed values that ZURIEL accepts
+or changes after seeing the combined preview. This section approves no merge, deployment, database
+write, flag change or Production change.
+
+**Owner action: EXTEND_EXISTING.** This section extends this contract and the existing owners: the
+palette (`src/lib/paletteTokens2029.js` + `src/lib/palette2029.js`), the shared Royal 2029 layer
+(`src/components/experience2029/royal2029.css`), the System Frame and `canonical_ui_components_law`.
+It creates no parallel contract, palette, component set or per-screen colours.
+
+### 14.1 The reference
+
+The **Personal Area 2029** chosen by ZURIEL is the reference for the shared visual language of the
+whole site:
+
+| Item | Exact reference |
+|---|---|
+| Version | PR #1314, squash commit `42a509edc` on `main` (12.11.2026); reviewed branch head `18ea65e6b` (`claude/personal-area-2029-royal-20261111`) |
+| Shared layer | `royal2029.css` (“ROYAL 2029”, PR #1312, `d5fa184f8`, 11.11.2026) |
+| Surface | `PersonalHome2029.jsx` + `personalArea2029.css` (`.pa29-*`), inside `WorkspaceProjection2029` |
+| Record | `docs/reviews/personal-area-2029-20261111/README.md` and its screenshots (`signed-in-{mobile,desktop}-{night,day,parchment}.jpg`) |
+
+Components of the reference, all from the shared layer:
+
+- `.r29-hall` — the royal surface: layered light, a double hairline frame and a gold top sheen;
+- `.r29-medal` — a gold-ringed medallion holding a `NavigationIcon2029` glyph, logo or avatar;
+- `.r29-card` — a compact row: medallion, title and hint, chevron, a lit edge in the row's hue;
+- `.r29-btn` — the pill button (`is-primary`, `is-quiet`), 44px minimum height;
+- `.r29-coin` — a number struck in gold; `.r29-badge` — new / updated / pinned / state;
+- `.r29-chip` — a choice with a medallion; `.r29-rule` — the gold diamond divider;
+- `ProviderMark2029` — the real platform marks inside buttons (Google, Facebook).
+
+The Royal layer stays the one implementation. Surfaces adopt it on purpose (`.r29` scope),
+surface by surface; they do not copy its rules into a page stylesheet.
+
+### 14.2 Royal blue for primary actions and share
+
+- Primary actions and **share** use **royal blue**: the palette's `accentPrimary` fill with
+  `onAccent` text, and `accentText` for royal-blue text on a surface. This includes the bar's
+  “שיתוף” entry, the main share button and the selected state of a share option.
+- **Superseded:** the instruction that share uses cyan/teal (“Royal color and shared press
+  refinement”, 10.10.2026, and “Shared icon and surface color resolution”, item 3, 25.10.2026).
+  Both places carry an inline marker. Discovery keeps cyan/teal.
+- **Superseded in the reference itself:** the Personal Area's gold main action (`.pa29-primary`) and
+  the violet/purple fill of `.r29-btn.is-primary` become royal blue when they adopt this section.
+- Brand ornament stays in a measured dose: gold rings on medallions, the hall's gold hairline and
+  sheen, the `.r29-rule` diamond under a section heading, and gold coins for numbers. Gold is never
+  the default fill of a control and never signals verification, quality or success.
+- Platform marks keep their own recognisable colours inside the shared button (WhatsApp, Telegram,
+  Facebook, Google). Only the mark carries the platform colour; the button around it is the shared one.
+- **Presets (ZURIEL, second round, 19.11.2026):** Day and Parchment keep the look shown in the preview
+  and its current amount of gold. Night keeps the blue cards, the royal-blue actions and the crown; only
+  the shell surfaces (page, panel, raised surface and the gold wash inside the shell) are open, between
+  the current warm black-brown and a darker warm charcoal with less brown (§14.7). Gold stays for brand
+  ornament (rings and thin lines). Success, error and warning keep their status meanings.
+
+### 14.3 Consistent centering
+
+Extends §8.2 (where they differ, this section governs):
+
+| Element | Alignment |
+|---|---|
+| Page structure, content plane, card groups, action groups, button rows | centered, with balanced gutters |
+| Surface and section titles; short (one or two line) helper text under them | centered |
+| A card's inner content (medallion, title, hint) | logical start inside a centered card |
+| Long prose, ordinary lists, form fields and their labels | logical start (right in Hebrew) |
+| Numbers and equations standing alone | centered |
+
+An action group is centered as a group; its buttons have equal widths when they share a row.
+The Posts alignment of 31.10.2026 (§8.2) stays as approved. *(3.12.2026, branch-only: for a Post reading plane §14.14 governs where it differs.)*
+
+### 14.4 One button family
+
+Every 2029 button follows the reference: the `.r29-btn` pill — one shape, one height scale, one
+UI type style, `NavigationIcon2029` glyphs at one size, and one set of states (hover, pressed,
+focus ring, disabled, busy). Primary = royal blue fill; secondary = quiet (surface fill, hairline
+border); destructive and status use their owned status roles. Text links stay links.
+`ShareActions` stays the one share component; its options render with this button family through
+a variant prop (one component, props select the presentation), with the platform marks of §14.2.
+`WatchButton`, the account entry and tiles consume the same family when they adopt it.
+
+- Text keeps its readable size and every target is at least 44×44px; content is never fitted by
+  shrinking text.
+- The main share button follows the browser's actual support for system sharing (`navigator.share`),
+  not the device type: with support it opens the system share; without it, it copies the link. Copying
+  the link stays available in both cases.
+- Share options sit in a centered grid of equal buttons; an odd last option is centered on its own row.
+
+**Amendment · 25.11.2026 · Human Gate ZURIEL: one family for the whole site, enforced.** The family is `royal2029.css` and nothing else: `.r29-btn` (`is-primary` royal blue; `is-quiet` gold hairline), `.r29-btn-group` (a centered group, equal widths in a row), `.r29-btn.is-icon` (one 44px square) and, for a multiple choice, `.r29-check` rows inside `.r29-check-group` (a checkbox, never a large button; `WatchButton` renders it through `variant="check2029"`). Height at least 44px, type 14–16px, no repeated headings or texts, no local colour, size or shadow. A page stylesheet or an inline `style` that draws its own button is a deviation: `test/button-family-guard-2029.test.mjs` fails a new one and lets the existing ones (`scripts/button-family-baseline-2029.json`, 319 rules in 101 files on 25.11.2026) only go down; a gradual migration plan is in `docs/reviews/button-family-20261125/README.md`. The approved dedicated designs of §14.12 C (Raziel, Heichal, research areas) are not changed by this amendment. First adopter: the Post's follow panel.
+
+### 14.5 One bar that expands upward
+
+The bottom Command Island is one bar with the entries **כאן · שיתוף · רזיאל · עכשיו · עוד**.
+“עוד”, “שיתוף” and “כאן” open an expansion that rests on the bar, in the same visual language
+(hall surface, centered heading with the diamond rule, cards and buttons of §14.1/§14.4). One
+expansion is open at a time; the bar's row stays reachable; switching keeps the research state.
+Active operations show a compact, visible indicator attached to the bar (operation, context, real
+phase, elapsed time). Frame behaviour is owned by System Frame addendum §10.12.
+
+Approved in the second round (19.11.2026): the bar itself joins the royal surface family in a compact
+form for each preset (gold hairline frame and top sheen, sapphire floor); the bar and its expansions
+share one width, the expansion is visually joined to the bar, and all three behave the same; panel
+titles are centered exactly (the icon and close button sit at the two ends). Raziel stays centered,
+the row stays reachable, the active-work indicator stays visible while expansions are closed, and
+existing availability and permissions are unchanged.
+
+### 14.6 Owners to align
+
+- **`canonical_ui_components_law` (database, active v12):** v8 §1 forbids “a new bottom island
+  action” and “a duplicate persistent share button”; v5 names `GoldButton` among the shared controls.
+  The exact text of v13 (an additive block; v12 is kept unchanged) is drafted in
+  `docs/reviews/design-language-20261119/canonical_ui_components_law-v13-DRAFT.md`: it permits the
+  bar's canonical share entry, keeps “שתפו בקהילה” as an option inside the one share mechanism, and
+  names `.r29-btn` as the shared button family. **Not written**: a database write needs ZURIEL's
+  explicit approval of the exact text. Until then, nothing that depends on it merges.
+- **`canonical_colors_law` (database, active v2):** unchanged; this section uses its roles
+  (primary/secondary/ghost/disabled/focus). No new role is required for the preview.
+- **System Frame:** `docs/sod1820-system-frame-contract-v2-addendum.md` §10.12 (19.11.2026).
+
+### 14.8 Phone top bar: the theme named in Hebrew · Human Gate ZURIEL · 19.11.2026
+
+On phones (up to 620px) the top bar shows the existing theme control where search was: the current
+theme's sign and its Hebrew name (☀ יום · ▤ קלף · ☾ לילה); a tap opens the three choices, Escape closes and
+returns focus. Search moves out of the phone's top bar and stays one tap away in “עוד” (and in the
+drawer); on desktop the top bar keeps both search (with its keyboard shortcut) and the theme control.
+The crown stays at the exact centre of the bar; targets stay at least 44px.
+
+*Human Gate ZURIEL · 19.11.2026 (later the same day):* the theme control is the same at every width: the
+sign and its Hebrew name (☀ יום · ▤ קלף · ☾ לילה) also on desktop and tablet, replacing the icon-only 44px
+desktop control of §5. Search stays in the desktop top bar; only phones move it to “עוד”.
+
+### 14.7 Pending (not yet approved)
+
+Nothing in §14 is pending any more: the Night shell was decided on 19.11.2026 (§14.9). Exact pixel values
+follow the preview and are re-checked at acceptance.
+
+### 14.9 Night: a blue-charcoal frame around warm pages · Human Gate ZURIEL · 19.11.2026
+
+ZURIEL chose option 5 of the Night comparison (the current warm Night, a warm charcoal, a full blue
+charcoal, the full blue charcoal also inside posts, and a blue frame around warm content).
+
+- **Night only.** Day and Parchment do not change.
+- **The frame** — the top bar, the right navigation rail, the left context rail, the bottom bar, the
+  panels that open from the bar (“עוד”, “שיתוף”, “כאן” and the other frame panels) and the mobile
+  drawer — uses a deep, quiet blue charcoal from the palette owner: `frame #10141D`, `frameSoft #171C28`
+  (`src/lib/paletteTokens2029.js`, Night), exposed by the System Frame as `--s29-frame` and
+  `--s29-frame-soft`. Day and Parchment have no frame tone; their frame uses their card surfaces.
+- **Pages and posts keep their warmth.** The page background, post halls and content surfaces keep the
+  current warm Night (`pageBg #0B0907`, `card #17120E`, `cardSoft #211A13`) and their character.
+- **Primary actions** use a stronger royal blue at Night: `accentBtn` `#3A6BEE → #2858DE` with
+  `onAccent` text (formerly `#315DD5 → #2454B8`). White text reads at 4.65:1 and 5.93:1 on the two stops.
+  The first preview used `#3D6EF2` (4.46:1, below 4.5:1), and it was darkened by two steps so the text stays readable.
+- **Gold stays restrained:** thin hairlines, rings and the diamond rule; the gold wash inside the “עוד”
+  panel is lowered at Night. Status colours keep their meanings.
+- **The bottom bar and its panels share the frame tone**, so an expansion reads as part of the bar.
+- **Side rails match the top bar:** no outer glow; the thin gold top line stays (the 17.11.2026
+  “Royal, subtle” rail shadow loses its outer sapphire glow in every preset).
+- Superseded: the 11.10.2026 selection's Night surfaces apply to the frame no longer; they remain for
+  pages and posts.
+
+### 14.10 Post colour, series colour, video first and the end of a Post · Human Gate ZURIEL · 20.11.2026
+
+ZURIEL: «לא מתאים לי שאין שום צבע ... זה על כל הקטגוריות», «לא מתאים לי שבכל פוסט רואים תמונה קטנה כזאת ואז וידאו», and on the
+end of a Post: comments only when they exist, no "previous site" wording, and a way for a reader to add something that reaches the
+community. Approved for every Post, present and future, with no per-Post list: each rule is derived from facts the Post already
+carries. Presentation only — no stored source, wording, claim, calculation or image_url changes.
+
+- **Reading colour (every Post, every category).** Night: warm cream text `#ede4d3`, title `#f6e27a` with a soft gold glow, subheadings
+  `#e8c840` — the Legacy reading ink. Day and Parchment: title `#7a4a00`, subheadings `#8a5a0a`; Parchment text `#3a2a18`; Day text
+  keeps `--s29-ink`. Every pair ≥4.5:1 on the theme's reading surface. Authored colours (`[data-legacy-color]`), text inside authored
+  panels (`[data-legacy-panel]`) and the Matrix character keep their own palette. Gold is decoration, never a rating.
+- **Series colour.** One colour per mapped series for the series chip (white text on a darker gradient, ≥4.5:1), the heading rule,
+  quotes, links, list markers and the video frame: Dimension Five violet (Legacy `#8458ff → #3a1d8a`; `#6a43e6` / Night `#a991ff`),
+  Sod HaHashmal electric blue (`#1f5fb8` / `#6cb8ff`), Mah Kore HaBora olive (`#556b12` / `#b5c96a`); a Post outside a mapped series
+  keeps the gold. The series is read only from the marker the page and the first-document article both carry
+  (`data-post-background`, from `contentSeries2029Identity` through `postBackground2029`), never from a slug or title. A new series
+  gets its colour here first, then in the stylesheet.
+- **Dimension Five centring — exception to §8.2 "Posts alignment" (31.10.2026) for this series only.** The column, media, subheadings,
+  the lead line and quotes are centred, as on the Legacy series page; paragraphs and lists stay at logical start. Every other Post
+  keeps §8.2 unchanged.
+- **Video first.** A Post whose body carries its own `<video>` shows the post details and then the video: no separate cover image
+  above it, and the body's copy of the cover stays hidden. One rule for the page and the first-document article
+  (`postReadingCoverYieldsToVideo2029`).
+- **End of a Post.** Existing comments for the Post are shown only when there are some; when there are none nothing about them is
+  shown — no empty archive line and no "previous site" wording. «רוצים להוסיף משהו? · להוסיף בקהילה» uses the existing community
+  share draft (the reader's own words are required; nothing is sent from the Post).
+- **Implementation:** `src/pages/post2029-legacy-grade.css` (colour, series, centring), `src/lib/research/postArticleCore2029.js` +
+  `postArticleDocument2029.js` + `Post2029Page.jsx` (video first), `PostComments2029.jsx` (end of a Post). Acceptance:
+  `test/post-reading-colour-2029.test.mjs`, `test/post-comments-2029.test.mjs`, `test/article-first-browser-2029.browser.mjs`.
+  Speed law: CSS and a pure function only; the article-first list is unchanged.
+
+### 14.12 One Royal language for the whole site: front, interior, rails · Human Gate ZURIEL · 25.11.2026
+
+**Status.** ZURIEL's clarification to the design contract, given in the active user conversation on 25.11.2026, is **recorded here as a binding cross-cutting design decision**; points A–C were decided in the same conversation (below) and point D is a recipe presented for approval. Implementation: the Home "עדכונים אחרונים" and the "עכשיו" panel are built on the existing Royal components **on a branch only** (not merged, not deployed, not verified in Production); nothing else is implemented. This section approves no merge, deployment, database write, flag change or Production change, and no visual change to any surface by itself. **Owner action: EXTEND_EXISTING** — it extends §14.1–§14.2 and §14.9 and the existing owners named in §14 (palette: `src/lib/paletteTokens2029.js` + `palette2029.js`; shared layer: `src/components/experience2029/royal2029.css`; the System Frame; `canonical_ui_components_law`). It creates no new contract, palette, theme store, component set or per-screen colours.
+
+**The decision (ZURIEL's words, kept):** «האזור האישי הקיים והמאושר הוא תקן הייחוס החזותי לכל אתר 2029. אני רוצה שכל האתר ייראה מלכותי, יפה, עשיר, מעודן וקומפקטי, באותה שפה עיצובית של האזור האישי. חזית האתר — רויאל כחול וזהב. פנים האתר — רויאל חום וזהב. הסרגלים — שומרים על זהותם האחידה. השתמש ברכיבי Royal 2029 הקיימים, בעיטורים, במסגרות, בכותרות ובכפתורים של האזור האישי. אין להמציא שפה עיצובית נוספת. עושר חזותי ללא עומס, תוך שמירה על מהירות מקסימלית.»
+
+1. **Reference standard.** The Personal Area 2029 (§14.1: PR #1314, `PersonalHome2029.jsx` + `personalArea2029.css`, over the shared Royal layer `royal2029.css`) is the visual reference for **every** 2029 surface. The reference is the **language**: its medallions, ornaments and hairline frames, headings, rows and buttons (`.r29-hall`, `.r29-card`, `.r29-medal`, `.r29-coin`, `.r29-badge`, `.r29-chip`, `.r29-btn`, `.r29-rule`, and the `.pa29-*` row parts where a surface needs them). A surface adopts these on purpose (`.r29` scope) and does not copy their rules into a page stylesheet (§14.1).
+2. **Character.** Royal, beautiful, rich, refined and **compact**. Richness comes from the shared stack of layers (light, double hairline frame, gold sheen, medallion rings, the diamond rule), never from extra decoration, extra blur/3D/animation or gold floods. Compactness follows §8 and the Dense Row Law.
+3. **Surface roles under one language.**
+   - **Front of the site — Royal brown and gold with royal-blue actions** *(amended 25.11.2026, see point A below; the first wording was "Royal blue and gold")*. The Home as it is today: warm surfaces, gold as measured ornament, royal blue for the primary actions (§14.2).
+   - **Interior of the site — Royal brown and gold.** The warm surfaces of pages and posts (§14.9: `pageBg`, `card`, `cardSoft`) carrying the same Royal components, with gold as the dominant ornament.
+   - **Rails and bars — keep their unified identity.** The top bar, the side rails, the bottom bar, the panels that open from the bar and the drawer keep the frame identity of §14.9, §11 and §14.5 unchanged. This decision does not restyle them.
+4. **No second language.** No new hex colour, gradient recipe, border/shadow scale, button or icon family and no per-route theme. A difference between front and interior is expressed as a **semantic role resolved by the shared owner** (a data attribute or token on the existing Royal layer), never as a copied page stylesheet. If a role cannot be expressed with the approved tokens, the **smallest additive role** is proposed to the palette/Royal owner after a preview, with three-preset contrast tests (as §14.11.3 item 3 of the draft in PR #1475 already requires).
+5. **Speed is part of the decision.** "Maximum speed" is binding together with the Speed Law (`CLAUDE.md`): the Royal layer loads **with the surface that uses it** (each surface imports `royal2029.css` itself, as `PersonalHome2029`, `NowRoyalCenter2029` and the post reading do today), never through the System Frame; the frame CSS and the always-loaded entry do not grow (`scripts/test-2029-shell-budget.mjs`, measured 25.11.2026 on `97fc9de`: `frameCssGzip` 34,355 of a 34,362 limit, i.e. **7 bytes** of headroom, so no Royal rule may be added to the frame); no new webfont, image, preload or heavy layer to create richness; CLS stays ≤ 0.1; no threshold is raised to pass.
+
+**Relation to existing text.** This section **extends** §14.1, §14.2, §14.9 and §14.10 (series colour stays a small identity accent, never a second palette) and **settles, in direction only**, the front/interior part of the *proposal* "§14.11 One Royal Design Family" carried by draft PR #1475 (**not on `main`**; it is not edited here). Where #1475's proposed matrix (Editorial warm / Research blue / Frame) differs from the front-blue and interior-brown roles above, **this section governs** the roles; the rest of that proposal stays a proposal. When #1475 is reconciled, its numbering and text must be aligned with this section.
+
+**Decided by ZURIEL, 25.11.2026 (second message) — points A–C; point D is a recipe PRESENTED FOR APPROVAL:**
+- **A. Scope.** **The Home and the entrance pages are the front.** **The inner content pages are the interior.** **The bars and the panels that open from them keep the frame identity** (§14.9, §11, §14.5). *Amended by ZURIEL, 25.11.2026 (third message), after seeing the real Home on a branch:* the front is **Royal brown and gold with royal-blue actions**, as the Home is today — the blue-and-gold hall of the earlier wording is **not** applied to the Home (a blue hall on the warm cathedral atmosphere added a third colour). The front and the interior are therefore the same warm-and-gold language; they differ only in the weight of the light (D below). Royal blue stays where §14.2 puts it: the primary actions and share. On the Home every row's edge is the one gold hue (the source's own hue stays in "עכשיו" and other surfaces), so the list is not multi-coloured.
+- **B. Presets.** **Royal is the design language in all three theme presets.** The existing differences between Day, Parchment and Night are kept (Night's blue-charcoal frame around warm pages, §14.9; Day and Parchment's own card surfaces and contrast-adapted gold).
+- **C. Reference and exceptions.** The Personal Area stays the reference standard. **Raziel, the Heichal and the research areas that have an approved dedicated design (§6.1 Night Number research-blue, Beit Midrash, ELS matrix colours) are not changed now.**
+- **D. The exact visual recipe — PRESENTED FOR APPROVAL, not approved, not implemented as a rule.** Royal, refined, compact and not over-coloured, from the existing components only (`royal2029.css`, `personalArea2029.css`). One language, two weights of the same layer (front and interior are both brown and gold; the front carries the layer at its full light, the interior at a quieter one):
+
+| | Front (Home, entrance pages) — brown and gold, blue actions | Interior (inner content pages) — brown and gold, blue actions |
+|---|---|---|
+| Surface | `.r29-hall` as it is today (its default gold hue) over the warm `--s29-panel` | `.r29-hall` with the gold hue (`data-tone="gold"`) over the page's warm `--s29-panel` |
+| Light and wash | the layer as it is (`--r29-wash` 10% Night / 6% Day, Parchment; `--r29-glow` 34% / 16%) | the same layer, **quieter**: `--r29-wash` 8%, `--r29-glow` 22% at Night (16% → 12% Day, Parchment): the violet and sapphire corner lights recede, the gold top sheen stays |
+| Frame | double hairline, hue 46% (the layer as it is) | the same double hairline in gold |
+| Rows | `.r29-card` / `.pa29-card`; **the edge is the one gold hue** | the same rows; the edge is gold unless the row carries a semantic hue |
+| Ornament | gold medallion rings, the gold diamond `.r29-rule`, section labels in `--s29-brand-gold` | the same; gold is the dominant ornament |
+| Actions | `.r29-btn.is-primary` royal blue (§14.2), `.is-gold` / `.is-quiet` secondary | **the same royal-blue primary** (§14.2 holds everywhere); `.is-quiet` secondary |
+| Density | rows ≤ 76px, thumbnails 56–64px (Dense Row Law) | the same |
+| Not allowed | a new colour, gradient, shadow scale, extra glow layer, extra blur, a webfont, an image | the same |
+
+  **Implementation of D, if approved:** the smallest additive role on the existing layer — one data attribute (for example `data-r29-surface="interior"`) that sets only `--r29-wash` and `--r29-glow` for the hall and leaves the hue to `data-tone`; no new component, no new token outside `royal2029.css`, loaded with the surface (not through the frame). The static preview of both weights, in the three presets, is `docs/reviews/home-now-unified-20261125/preview-recipe.html`.
+
+**Overlap with draft PR #1475 (settled here, #1475 itself not edited).** #1475 carries a *proposal* "§14.11 One Royal Design Family" (Editorial warm / Research blue / Frame) and §§10.6–10.8 (Hero and single primary media). **§14.12 governs the front and interior roles**: #1475's matrix says "Home, posts, categories … Royal Editorial / warm", and after ZURIEL's amendment of 25.11.2026 this section agrees: **the Home and entrance pages (front) and the inner content pages (interior) are both brown and gold**, with royal-blue actions, and differ only in the weight of the light. #1475's "Royal Research / blue" zones are the areas §14.12 point C leaves unchanged; its frame row equals §14.9. The two texts do not otherwise conflict (§10.6–10.8 are media and Hero rules, outside §14.12). **When #1475 is reconciled it must cite §14.12 in place of its own front/interior wording, and its §14.11 numbering must not collide with this section.** Reconciling it needs ZURIEL's decision on #1475; the branch of #1475 is not touched from here.
+
+**Acceptance for any surface that adopts it** (extends §12): the three presets (Day / Parchment / Night) at 320 / 390 / 1440, RTL, text ≥ 4.5:1, touch targets ≥ 44px, `prefers-reduced-motion`, forced-colors fallback (already in `royal2029.css`), no new hard-coded colour outside the palette, unchanged import cost and shell budget, LCP/CLS measured before and after between identical builds. Status colours keep their meanings; gold never signals verification, quality or success (§14.2).
+
+**First adopter (on a branch):** the Home "עדכונים אחרונים" area and the "עכשיו" panel (`docs/reviews/home-now-unified-20261125/`), built on the existing Royal components only, without the interior recipe (D), which awaits approval.
+
+**#337 compact Knowledge Palace · Human Gate ZURIEL · 1.12.2026.** The Home uses the existing Royal hall and medallion for its compact opening, followed immediately by the shared recent-publications list. Its warm surfaces use the gold ornament and its primary search action uses royal blue, as in A. The site pulse and statistics use a compact Royal hall near the bottom. The shared update rows keep the 76 px density with the complete Hebrew date, Gregorian date and relative age visible. Day, Parchment and Night use the existing palette, typography, frame, controls and focus treatments. The existing Design V2 acceptance in this section applies to the implemented Home.
+
+**Front direction · Human Gate ZURIEL · 2.12.2026 (the Home stays royal BROWN; supersedes the earlier wording of this paragraph in the same branch).** ZURIEL first asked for royal blue («תן לי כחול רויאל»), saw the preview `docs/reviews/home-royal-blue-337-20261202/preview-blue-front.html`, then decided «תשאיר חום ... רויאל חום»: the Home keeps the warm brown-and-gold Royal hall of point A. The blue-glass front survives only as ONE additive, opt-in role of the existing layer in `royal2029.css`: an ancestor (or the hall) carrying `data-r29-surface="front"` re-weights the hall's corner lights and wash from the same tokens; **no surface carries the attribute today** and the Home does not. No new colour, component, blur, image or webfont. The interior, the bars and panels and the areas of §14.12 C are unchanged.
+
+> CHANGE-RECORD: 01.12.2026 · #337 · The approved compact Knowledge Palace from `8354fb9e` is incorporated into the cipher release candidate. The existing Home cipher section reads the canonical saved-cipher shelf.
+
+### 14.13 Forms, dialogs and action feedback in the one Royal layer · Human Gate ZURIEL · 25.11.2026
+
+**Status.** Extends §14.4 (one button family) to the three families the gap map found without an owner (`docs/reviews/design-language-gap-map-20261125/README.md`, families 5, 9 and 10). No new contract, no parallel library: the components are added to the existing `royal2029.css` and a surface adopts them by class. Branch only; not merged, not deployed. Counts in the gap map are **candidates for review**, not proof that every deviation is a defect; approved dedicated designs (§14.12 C) are not touched.
+
+| Family | Component (royal2029.css) | The rule |
+|---|---|---|
+| Form field | `.r29-field` (label + control + hint), `.r29-input` (input / textarea / select), `.r29-hint` | Label 14px/600, control 16px (no zoom on phones), min height 44px, hairline gold border, logical-start text (§14.3: fields and labels are not centered); invalid = `aria-invalid="true"` (status colour), the message in `.r29-status` below; a typed value is never lost on an error. |
+| Dialog | `.r29-sheet-backdrop` > `.r29-sheet` (`h2` title, helper text, content, one `.r29-btn-group`) | `role="dialog"`, `aria-modal`, `aria-labelledby` the one title; compact (max 400px, 80vh), centered title and group; **closes** on Escape, backdrop press and its one close/primary button; focus moves in and returns to the opener; no second heading repeating the opener's text. |
+| Action feedback | `.r29-status[data-state="loading" \| "success" \| "error"]`, with `aria-busy` on the busy control | Loading: `role="status"` and `aria-busy`, the action disabled meanwhile; success: `role="status"`, short and factual; error: `role="alert"`, says what happened and offers a retry, keeps the user's input. Never an invented percentage (Operation Visibility Law). |
+
+**One action, one look: page help · Human Gate ZURIEL · 26.11.2026 (extends this §14.13; no new component).** The action "what is this page" is `? מה זה?` everywhere (`PAGE_HELP_LABEL`; Hall intro `RoyalIntro2029` and `LearnMark2029` surface scope): a quiet text button (no border, no fill), 44px high, 14px, at the inline-end corner of the page's opening (14px from the top and 16px from the side; 13/15px inside the Post's 1px border), opening one disclosure box with the gold line over the page (no layout push), closed by Escape (wherever the focus is) or "סגירת ההסבר" with focus returned to the button, on every surface. It explains the **page** only. "Why is this finding shown" is another action, drawn beside the finding (inline "למה?" / ⓘ, 44px hit area) and never uses the page-help label. Public connections of a Post use the rail's "חיבורים נוספים" in the Post's own chip language (`k29-cat`), only when real, lazy, each with its own address so an exact return lands on it. They come from the canonical Reality Graph for any Post (one reader, one admission resolver; a graph edge is structure, never "verified"), show four chips and "עוד N", every target is 44px and targets do not overlap, and the public block never shares an id with the admin tool (`#post-public-connections` vs `#post-connections`). Guard: `test/post-connections-page-help-2029.test.mjs`.
+
+Type, spacing and centering inside these components follow §5 (UI type 14–16px, text never shrunk to fit), §8 and §14.3 (action groups centered, equal widths in a row). A new component **adopts these classes instead of drawing its own**; the warning scan `scripts/report-design-families-2029.mjs` lists candidates (warning only, never fails), and only the button family is a ratchet (`test/button-family-guard-2029.test.mjs`). The static preview of the canonical components in the three presets is `docs/reviews/design-language-gap-map-20261125/canonical-components-preview.html`. **Not decided here:** applying `.r29` to the whole site shell (impact and speed analysis first: `docs/reviews/design-language-gap-map-20261125/README.md`, "r29 ברמת המעטפת"); adopting these classes across the existing surfaces (gradual, each stage approved).
+
+### 14.14 Posts: live content units, colour by content and alignment by rendered width · Human Gate ZURIEL · 3.12.2026
+
+> **BRANCH-ONLY.** Prepared on `claude/design-live-units-proposal-337-20261203`; ZURIEL approved the text and its writing to publishing conventions on 3.12.2026 (head `d6af1cf25a`, with the scope above). It takes force in this contract only when this branch is merged with ZURIEL's explicit approval (§0.4 of CLAUDE.md). Nothing in code, the database, flags or any live document was changed. Evidence: `docs/reviews/design-live-units-20261203/README.md`.
+
+**Scope (ZURIEL, 3.12.2026).** At this stage the implementation of this language applies **only to Posts of the reality-map series** (the exact tag), existing and future. The standard and the mechanism are shared and may be extended on demand later, without duplicating infrastructure. The Home, the left rail, the Heichal, the Number page and the admin area are not redesigned now.
+
+**Status.** Extends §8.2 (Posts alignment, 31.10.2026), §14.3 (the alignment table), §14.10 (Post colour) and §14.12 (one Royal language). It is not a new contract, mechanism or owner. It is a presentation rule for the existing Post surface: it changes no stored wording, source locator, calculation, claim, image, access rule or capability. Where this section differs from §14.3 or §14.10 for a Post reading plane, this section governs.
+
+1. **A unit is alive, not a card.** Each unit of a Post (`section[data-sod-unit]`) shows its central hint at its front, in a way that comes from its own material: a large number, an equation, a timeline, a visual comparison, a source image, coloured letters, a verse, an interactive calculation. There is no fixed visual template for units and no mandatory frame, box or card. An open composition is the default; a frame needs a reason (grouping unlike items, one source object, an action). Kept without change: the centred page structure, "הסיפור המלא והמקורות" depth, expansions, sources and credits, media, calculations, links and the exact return.
+2. **Colour comes from the content, and colour is a language of relations.** Deep royal sapphire with living yellow/gold and turquoise accents is the **design direction of the reality map** (the reference preview), **not a mandatory background for every Post on the site**; a Post outside the reality map keeps the Post colour of §14.10 unless its owner chooses otherwise. Further hues are chosen by editorial judgement from the Royal palette owner's tokens. Headings are not required to be white, and the size and intensity of emphasis are an editorial decision, not a blanket rule. Emphasis may colour the digit, the phrase, the whole calculation or its key words. **Colouring the phrase itself is an editorial judgement by the importance of the hint:** a key phrase (for example the first phrase of a result, or one named in the unit's headline) may take the full family colour, while the rest may stay calmer, with the number alone carrying the family colour; the shared colour still expresses the relation inside the Post. **Source colours stay stored as they are in the database;** visual adaptation to the Royal tokens happens only in the existing display layer, never by rewriting stored content. **Numbers of one family that carry the same hint keep one shared colour family through the whole Post** (for example 14, 140, 1,400 and 14,000 in yellow) so that the eye sees the relation at once, and words and phrases tied to the same gematria may take that same colour. The colour is chosen per Post by editorial judgement; **it is not fixed for a family or a number across the site.** A unit may have its own atmosphere (background light, heading gradient) without recolouring the families inside it. Hierarchy is made with colour, size, light, weight and spacing: not every number is large and not every unit glows. Gold stays decoration, never a rating (§14.10). Per-unit atmosphere inside a Post is an interpretation of the tokens, not a per-route theme (§14.12 (4)); a colour outside the tokens, or an ambient background token, goes to the palette owner first.
+3. **Significant numbers and gematria phrases are links.** A number the Post declares (`data-gem`, `data-result`, a `/number/N` link) or that belongs to a declared zero-scale family is coloured and links to its Number page wherever it stands, including inside sentences, headings and gematria lines. Where a phrase belongs to a gematria, **both the phrase and the number link** to the canonical destination `/number/<N>?focus=<phrase>&method=<method>`, so that the phrase context travels. Touch targets are at least 44px, focus is visible, and a decorative duplicate (for example a large number) is `aria-hidden` while the original link stays reachable.
+3a. **Equal gematria is shown one expression per line.** When several expressions share one value, each expression and its result stand on their own line, never as a chain of equalities. The group stays centred, shares one colour family, and the phrase and the number are two independent links to the same canonical destination with the phrase context. The way the group is composed is open to creative judgement.
+3b. **The method name shows only when it is not regular gematria.** In regular gematria (`רגיל`) no method name is shown. In any other method its **exact registry name** (`gematria_methods.display_label`, for example `מילוי`) appears in small, quiet type **below** the calculation line, centred under it, and travels in the link as `method=<method>`. The value shown for each expression is the value of the existing canonical engine for that method (for example `fn_miluy('עופר וינטר') = 1820`); a displayed value that the engine does not return is a defect to report, not to adjust, and no figure is computed by the display layer.
+3c. **No duplicate gematria groups in the display.** The same expression with the same value and the same method is shown once per unit. Where one phrase is declared in several forms (a research calculation row, an equation line, a line of links), the research calculation row, which carries the method, is the primary record, and the others are not repeated. Nothing is lost: the remaining row keeps the links and the sources, and the surrounding text stays as written.
+4. **Alignment follows the rendered width (§14.3, Posts).** Headings, numbers, gematria and equations: centred. Short sentences and text of up to two actually rendered lines: centred. Continuous text above two lines: logical start (right in Hebrew, left in English). Verses, quotations and key sentences: creative judgement. The page structure stays centred. The decision is by the width that is actually rendered, never by a fixed word count; it applies site-wide, to existing and future Posts, through the shared display mechanism, without rewriting content and without a parallel mechanism. **Speed Law:** in production this must not be a layout-shifting measurement (CLS stays 0 and the article document stays identical to the page); the JavaScript measurement used in the reference preview is for illustration only, and the technique is chosen at implementation by the owner of the Post reading styles and proved by the article-first proofs.
+5. **Unchanged limits.** Text and touch sizes, contrast ≥4.5:1 (≥3:1 for large text) in every theme, `forced-colors`, reduced motion (counting, swaying and reveal movement are off), CLS ≤0.1, the shell budget, no new font or preload, Post images through the rendition set, the Dense Row Law, §8.3 (content visible before entry) and the Open Index Law. No flag, Production, database or live-contract change follows from this section.
+6. **Acceptance.** Posts-first, under the existing G4 gate: calibrated on Post 5151 (Shimon) and Post 5157 (Bennett), accepted by comparison and an interactive preview, then on the live site in the browser, phone and desktop, in both privacy modes (§0.6 of CLAUDE.md). A passing fixture check is not proof of use.
+7. **Owners.** Post presentation: the existing Post reading styles and `postArticleDocument2029.js` graph. Number-family colours: the palette owner (`number-royal-sapphire-palette-337`). The Number front is coordinated with `number-expression-design-337`. The publishing conventions addendum is prepared in `docs/reviews/design-live-units-20261203/` and is written into `project_codex.publishing_conventions` only on ZURIEL's approval.
+
+> **APPROVED by ZURIEL (round 9, 3.12.2026) as the design direction, including front-of-unit centring, the Post Hero, dash-free editorial titles and creative freedom (items 8–10).** Branch-only: it becomes the live contract text only when this branch is merged on ZURIEL's exact approval. Extends §14.14 and §10; creates no new contract, mechanism or palette. Scope as above: reality-map Posts only; branch-only.
+
+8. **Night base and the three presets.** One canonical palette and three presets only: Day, Parchment, Night. The Night **base** of a reality-map Post is one deep blue; brown, gold, violet, turquoise and further hues stay available **as atmosphere** chosen by the content. Day and Parchment are as creative and as colourful as Night. No fixed colour per number anywhere on the site; six colours in one Post are acceptable when they serve content and hierarchy. Frames are neither required nor forbidden; avoid frames inside frames and backgrounds that compete. Implementation: a scoped, series-only override derived from the existing sapphire role (`post2029-reality-map-units.css`); the palette owner (`paletteTokens2029.js`, branch `claude/number-royal-sapphire-palette-20261203`) later replaces it with a named base role; a site-wide Night base is a separate decision and approval (it would amend §14.9, which today keeps warm pages inside a blue-charcoal frame). **Round 7:** ZURIEL approved deep blue as the canonical future base of the Night preset across the whole site, under §14.9 and in coordination with the palette owner, rolled out gradually by work area; for now the implementation stays in the reality-map series only (the reality map). Families of numbers keep a colour identity inside their context; no colour is fixed to a number site-wide.
+9. **Post Hero (V2 §10 projection) — final decision of ZURIEL, 3.12.2026.** The Post's own existing cover image is its central Hero and is shown once (never also as a medallion). On the Home the general site Hero stays; on entering a Post the Post's own Hero **replaces** the general one and is not added to it; the logo, navigation and system actions stay in the compact, uniform shell. A video Post: the video or its cover takes the stage (the opening is a compact title above it). A Post with no image: a creative typographic opening, led by the story's number only when the Post itself declares one the title does not already show. The title, numbers, dates and credit are integrated into the Hero with creative freedom as live text (a large numeral is decorative CSS, never a second copy of a number the title shows). The top medallion is not required and is used only when it adds value. The choice follows the story and the content, never an automatic number-in-title detection, and no Post is turned into a number page; variety is expected. It is a projection of the existing header (the one mechanism of §10: `realityMapHero2029.js`): no new media owner, no flag, no change to speed. Every existing capability stays (series, categories, source, details, actions).
+10. **Centring and operational uniformity.** The page structure and content units are centred; titles, rules and ornaments are centred together (the ornament never stays at the start edge when the title is centred); text up to two rendered lines is centred; long running text is at the start edge (right in Hebrew, left in English); verses and quotations by editorial judgement. Hierarchy of size, colour, weight and spacing is kept. **Artistic freedom does not apply to system actions:** share, save, follow and navigation use the existing canonical components (`PostActionBar2029`, the one `.r29-btn` family, §14.4), compact, uniform, centred on one row when the width allows, with an accessible target; no new button family. **Round 7 clarification:** the *front* of a content unit is centred in its entirety (titles, rules and ornaments together); the writer's signature (e.g. "מאת יניב לוי") is a byline aligned to the start edge (right in Hebrew); long running text in an expansion (depth) is start-aligned (right in Hebrew, left in English); update dates are small coloured text and never look like an action button. The canonical button family and the uniformity of share, save, follow and navigation are unchanged. **Round 8–9 clarification:** editorial titles in a reality-map Post never use a dash as a separator (hierarchy is made by size, colour, line and spacing; original spelling, quotations and identifiers keep their own hyphens); method names written in a gematria line stay readable text after the number (never only in a data attribute), shown once by the display layer.
+
+
+## Naming / product language law — carried from V1 · 11.11.2026
+
+Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) so that public naming is owned by the active 2029 contract (Owner Index: «visual language / typography / public naming» → V2). V1 keeps its copy as history; where they differ, this section governs. The bullets are V1's wording; one factual correction is marked inline.
+
+- Public name: `היכל`, not `היכל הגילוי`.
+- `דף המספר` remains the public Number/Phrase product name and `/number` remains its entry family.
+- `עולם המספרים` and `עולם המספרים והגימטריה` are **not** formal future product/navigation names. They may appear only as ordinary descriptive prose when they are clearly not styled or routed as a named product/surface.
+- Active navigation/build-map labels for the numeric family should use neutral descriptive wording such as `מספרים` / `מספרים וגימטריה` unless Human Gate explicitly renames the product later.
+- Historical/archived references are preserved as provenance; they never override the current public product vocabulary. Before adding or restoring a public label, search the current Roadmap + this section for superseded names instead of copying text from older maps/contracts.
+- The site-wide construction message describes the whole site, not only the Heichal.
+- Never hard-code a lens label. The canonical labels are kingdom = `כי לה׳ המלוכה`, reality = `קוד המציאות`. *(Correction 11.11.2026: V1 said «Read it from `STREAMS`»; that constant no longer exists in the 2029 code, and several 2029 components currently repeat the literal labels — one shared source is an open follow-up for the Design/Experience owner.)*
+- Before broad UI/copy changes, read `SOD1820_MASTER_ROADMAP.md` and current canonical sources.
+
+### נוכחות תוכן שאושר · Human Gate ZURIEL · 22.11.2026
+
+הטקסט, קישורי ההמשך ורכיבי הנתונים שאושרו חייבים להיות נגישים גם בנייד וגם במחשב. שיפור ביצועים נעשה בטעינה מדורגת, בייבוא לפי דרישה ובמטמון מתאים. שינוי עיצובי שמסיר רכיב מאושר מחייב הצגה מפורשת של ההסרה והחלטת בעלים. הקבלה כוללת בדיקות נוכחות לצד בדיקות נגישות ותקציבי JS,‏ LCP,‏ INP ו־CLS.
+
+> CHANGE-RECORD: 02.12.2026 · #337 · the Home stays royal brown (the opt-in `data-r29-surface="front"` blue role exists and is unused); the Home opening has no tagline line and its search chooses where to look ("פוסטים" · "מספר או גימטריה"). Branch `claude/wonderful-gauss-v0276m`.

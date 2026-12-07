@@ -1,13 +1,10 @@
-import React from "react";
+import React, { useState } from "react";
+import { thumb } from "../../lib/img.js";
 import "./canonicalMediaImage2029.css";
-import { SUPABASE_URL } from "../../lib/supabasePublicConfig.js";
-import { MOBILE_READING_MEDIA, mobileReadingRenditionUrl } from "./mobileReadingImage2029.js";
 
 /**
  * Canonical 2029 content-media image.
  * Default policy is preserve-the-whole-image. Cropping must be an explicit future opt-in.
- * Delivery: a primary image is eager + fetchPriority high by default (it is the LCP candidate);
- * non-primary stays lazy. Explicit `loading` / `fetchPriority` props always win.
  */
 export default function CanonicalMediaImage2029({
   item = null,
@@ -15,29 +12,36 @@ export default function CanonicalMediaImage2029({
   alt = "",
   primary = false,
   thumbnail = false,
-  loading = null,
-  fetchPriority = null,
+  loading = "lazy",
+  decoding = undefined,
+  fetchPriority = undefined,
+  srcSet = undefined,
+  sizes = undefined,
   className = "",
 }) {
+  // Image law (ZURIEL 2.12.2026): a card image is small, so it is a PREPARED small image: the item's ready thumbnail when it has one, otherwise a bounded rendition of its
+  // image. It never falls back to the original (a 1,536 px original in a 209 px card cost 143 KB). The original stays whole for the primary image and the reading view.
   const resolvedSrc = src || (
     primary
       ? (item?.imageUrl || item?.thumbUrl || null)
-      : (item?.thumbUrl || item?.imageUrl || null)
+      : (item?.thumbUrl || (item?.imageUrl ? thumb(item.imageUrl, thumbnail ? 160 : 480, 62) : null))
   );
-  const rendition = resolvedSrc
-    ? mobileReadingRenditionUrl(resolvedSrc, { supabaseUrl: SUPABASE_URL, primary, thumbnail })
-    : null;
-  // Bounded fallback: one failed rendition drops the <source> for this src; no retry.
-  const [failedFor, setFailedFor] = React.useState(null);
-  if (!resolvedSrc) return null;
+  // Design Contract V2 §8.3: a listed image never stays a broken square. A failed load removes the
+  // image (the card keeps its title/text) instead of showing the browser's broken-image glyph.
+  const [failedSrc, setFailedSrc] = useState(null);
+  if (!resolvedSrc || failedSrc === resolvedSrc) return null;
+  // Lazy (below-the-fold) media decodes off the critical path; an eager/priority image keeps the browser default.
+  const resolvedDecoding = decoding ?? (loading === "lazy" ? "async" : undefined);
   const resolvedAlt = alt || item?.label || "תמונה";
-  const useRendition = rendition && failedFor !== resolvedSrc;
 
-  const img = <img
+  return <img
     src={resolvedSrc}
     alt={resolvedAlt}
-    loading={loading || (primary ? "eager" : "lazy")}
-    fetchPriority={fetchPriority || (primary ? "high" : undefined)}
+    loading={loading}
+    decoding={resolvedDecoding}
+    fetchPriority={fetchPriority}
+    srcSet={srcSet}
+    sizes={srcSet ? sizes : undefined}
     className={[
       "sod29-canonical-media-image",
       primary ? "is-primary" : "",
@@ -45,11 +49,6 @@ export default function CanonicalMediaImage2029({
       className,
     ].filter(Boolean).join(" ")}
     data-media-fit="preserve-whole-image"
-    onError={useRendition ? () => setFailedFor(resolvedSrc) : undefined}
+    onError={() => setFailedSrc(resolvedSrc)}
   />;
-  if (!useRendition) return img;
-  return <picture style={{ display: "contents" }}>
-    <source media={MOBILE_READING_MEDIA} srcSet={rendition} type="image/jpeg" />
-    {img}
-  </picture>;
 }

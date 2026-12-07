@@ -1,9 +1,13 @@
-const { test, expect } = require('./ci-isolated-test.cjs');
+const { test, expect } = require('@playwright/test');
+const { installPublicTopicFixture, installSyntheticWorldCatalogFixture } = require('./fixtures/public-topic-888.cjs');
 const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
+const { installPublicReadOnlyEgress, disposePublicReadOnlyEgress, installSyntheticPublicLanguageFixture } = require('./fixtures/public-readonly-egress.cjs');
+const { installSyntheticAdmin } = require('./fixtures/synthetic-admin-session.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 const WORLD = '/world';
 const PRE_CUTOVER_FIXTURE = process.env.SOD_WORLD_PRE_CUTOVER_FIXTURE === '1';
+const FUNCTIONAL_PREVIEW_FIXTURE = process.env.SOD_FUNCTIONAL_PREVIEW_FIXTURE === '1';
 const POSITIVE_ACCEPTANCE_FLAGS = ['lock_world', 'lock_number'];
 const CONTEXT_KEY = 'sod_research_context_session_v1';
 const MOBILE_WIDTHS = [320, 360, 390];
@@ -18,7 +22,7 @@ const CLS_ROUTES = [
   // unopened Heichal entrypoint acceptance) and the isolated preview server, unlike production
   // Vercel routing, serves the legacy dist/heichal.html static artifact for this path instead of
   // the 2029 SPA shell — a preview-harness artifact unrelated to Web Vitals, so it is excluded here.
-  '/number/1237',
+  '/2029/number/1237',
 ];
 
 async function installClsObserver(page) {
@@ -89,13 +93,21 @@ test.setTimeout(60_000);
 // Each test receives a fresh page/context. Report every independent regression
 // even when an earlier route fails, while retaining the runner's worker limit.
 test.describe.configure({ mode: 'default' });
-test.beforeEach(async ({ context }) => {
-  await installStorageEgressGuard(context);
-  // Preserve complete engine/data fixtures while keeping browser acceptance
+test.beforeEach(async ({ context, page }) => {
+  await installPublicTopicFixture(page,{onlyMatchingRequests:true});
+  // Preserve real read-only engine/data requests while keeping browser acceptance
   // visits, metrics and identity events out of the canonical product database.
   await context.route(/https:\/\/linswmnnkjxvweumprav\.supabase\.co\/rest\/v1\/(?:rpc\/(?:track_visit|ingest_event|link_identity)|visitor_events|page_views|user_activity)(?:\?.*)?$/, async (route) => {
     if (['GET', 'HEAD'].includes(route.request().method())) return route.fallback();
     return route.fulfill({ status: 204, body: '' });
+  });
+  await installPublicReadOnlyEgress(context, { baseUrl: BASE });
+  await installStorageEgressGuard(context);
+  // The guest newsletter invite opens after 22 s or a scroll past 450 px and covered the page in unrelated scenarios, so clicks timed out.
+  // Only its dismissal hints are set (same as the release-visual gate); no consent or subscription is simulated.
+  await page.addInitScript(() => {
+    try { sessionStorage.setItem('sod_guest_signup_popup_dismissed', '1'); } catch {}
+    try { localStorage.setItem('sod_legacy_newsletter_invite_until', String(Date.now() + 86400000)); } catch {}
   });
   if (!PRE_CUTOVER_FIXTURE) return;
 
@@ -120,9 +132,17 @@ test.beforeEach(async ({ context }) => {
       contributor_name: 'צבי',
       group_proof: true,
       proof_basis: 'verified_phone_unique',
-      occurrences: [{ id: '00000000-0000-4000-8000-000000000001', created_at: '2026-10-12T12:00:00Z' }],
     }]),
   }));
+});
+test.afterEach(async ({ context }) => {
+  // Close guarded pages before disposing their read-only proxy. A late read
+  // must not outlive the context that owns it or bypass the egress guard.
+  try {
+    await context.close();
+  } finally {
+    await disposePublicReadOnlyEgress(context);
+  }
 });
 
 async function openLaunchFlagForAcceptance(page, key) {
@@ -142,6 +162,46 @@ for (const route of CLS_ROUTES) {
     await page.goto(`${BASE}${route}`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('.sod29-root')).toBeVisible({ timeout: 30_000 });
     await assertClsGood(page, route);
+    await assertNoHorizontalOverflow(page);
+  });
+}
+
+// A real, long-lived public post (the Flydubai FZ1073 master). Real readers receive a post only after the shell is on screen (field TTFB p75 ~1 s),
+// so its reads are delayed: a footer or panel that is not reserved then shows up as a shift. This is how the field's worst offender reproduces in the lab
+// (post pages measured 0.21-0.37 CLS before the footer reservation and ~0.001-0.009 after). If the post stops being public the test fails loudly on purpose.
+const CLS_POST_ROUTE = '/post/flydubai-fz1073-363-14000-remzei-geula';
+for (const width of [390, 1440]) {
+  test(`Core Web Vitals CLS budget holds on a real post whose data arrives late at ${width}px`, async ({ page }) => {
+    await page.route('**/rest/v1/posts?*', async (postRoute) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await postRoute.fallback();
+    });
+    await installClsObserver(page);
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    await page.goto(`${BASE}${CLS_POST_ROUTE}`, { waitUntil: 'domcontentloaded' });
+    await expect(
+      page.locator('[data-experience-surface="post-reading"]'),
+      `${CLS_POST_ROUTE} must render as a post; if it is no longer public, pick another long-lived public post for CLS_POST_ROUTE`,
+    ).toBeVisible({ timeout: 30_000 });
+    await assertClsGood(page, CLS_POST_ROUTE);
+    await assertNoHorizontalOverflow(page);
+  });
+}
+
+// Live finding after the 5.11 publish: /beit-midrash scrolled itself about 2300 px down a moment after opening (a strip called scrollIntoView on mount)
+// and the methods list, loading above the strip, then shifted the sections in view: CLS 0.66 at 390, 0.07 at 1440, on a first visit only.
+// The page must stay where the visitor opened it and a first visit must keep the same fixed CLS budget as every other route.
+for (const width of [390, 1440]) {
+  test(`Beit Midrash opens at the top and holds the CLS budget on a first visit at ${width}px`, async ({ page }) => {
+    await installClsObserver(page);
+    await page.setViewportSize({ width, height: width < 600 ? 844 : 900 });
+    await page.goto(`${BASE}/beit-midrash`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('[data-experience-surface="beit-midrash"]')).toBeVisible({ timeout: 30_000 });
+    // The methods registry arrives after the first paint and lengthens the page below the fold: wait for it, then check nothing moved by itself.
+    await expect(page.locator('#methods .bm-method-nav a').first()).toBeVisible({ timeout: 30_000 });
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => Math.round(window.scrollY)), '/beit-midrash must not scroll itself').toBe(0);
+    await assertClsGood(page, '/beit-midrash');
     await assertNoHorizontalOverflow(page);
   });
 }
@@ -169,7 +229,7 @@ async function seedWorldAnchor(page, value) {
 async function openWorldAnchor(page, value, width = 390) {
   await page.setViewportSize({ width, height: width < 600 ? 844 : 1000 });
   await seedWorldAnchor(page, value);
-  await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}${WORLD}?focus=context`, { waitUntil: 'domcontentloaded' });
   const projection = page.locator('.sod29-world-native-projection');
   await expect(projection).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('.sod29-world-anchor-intro h2')).toContainText(String(value));
@@ -195,25 +255,64 @@ async function assertNoHorizontalOverflow(page) {
   const metrics = await layoutMetrics(page);
   expect(metrics.bodyText).toBeGreaterThan(100);
   expect(metrics.direction).toBe('rtl');
-  expect(metrics.scrollWidth).toBe(metrics.clientWidth);
+  // Stable scrollbar space may remain unused; no horizontal overflow is allowed.
+  expect(metrics.scrollWidth).toBeGreaterThan(0);
+  expect(metrics.scrollWidth).toBeLessThanOrEqual(metrics.clientWidth);
 }
 
 async function openNumberCapabilityFromIsland(page) {
-  const action = page.locator('.sod29-command-island').getByRole('button', { name: 'פעולה', exact: true });
-  await expect(action).toBeVisible();
-  await action.click();
-  const actionDialog = page.getByRole('dialog', { name: /פעולה ·/ });
-  await expect(actionDialog).toBeVisible();
-  const number = actionDialog.getByRole('button', { name: '123 מספר / גימטריה' });
+  // ZURIEL 19.11.2026 (one expanding bar): gimatria is a direct tile in "עוד" (its bar slot became "שיתוף").
+  await page.locator('.sod29-command-island').getByRole('button', { name: 'עוד · פעולות, כלים, חיפוש ואזור אישי', exact: true }).click();
+  const number = page.getByRole('dialog', { name: 'עוד', exact: true }).getByRole('button', { name: /^גימטריה/ });
   await expect(number).toBeVisible();
   await number.click();
 }
 
 async function selectWorldLane(page, label) {
-  const lane = page.locator('.sod29-world-lane').filter({ hasText: label }).first();
+  const lane = page.locator('#world-anchor-orbit').getByRole('button', { name: new RegExp(`^${label}(?:\\s|$)`) });
   await expect(lane).toBeVisible();
   await lane.click();
   await expect(lane).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#world-anchor-lane-content')).toBeFocused();
+}
+
+// World/Tzvi release (337, 1.12.2026): the approved World offers its views as orbit choices in "עיון בעולם"; the
+// journeys stay one step further, under the orbit menu's "עוד דרכי עיון". The views and their addresses are unchanged.
+async function selectWorldLandingView(page, label) {
+  const orbit = page.getByRole('navigation', { name: 'עיון בעולם' });
+  await expect(orbit).toBeVisible({ timeout: 30_000 });
+  const direct = orbit.locator('.sod29-research-orbit li button').filter({ hasText: new RegExp(`^${label}`) });
+  if (await direct.count()) {
+    await expect(direct.first()).toBeVisible();
+    await direct.first().click();
+    return;
+  }
+  const home = orbit.getByRole('button', { name: 'חיפוש ואינדקס בעולם' });
+  if ((await home.getAttribute('aria-expanded')) !== 'true') await home.click();
+  const more = page.locator('#world-orbit-menu details').filter({ has: page.locator('summary', { hasText: 'עוד דרכי עיון' }) });
+  if (await more.getAttribute('open') === null) await more.locator('summary').click();
+  const entry = more.getByRole('button', { name: new RegExp(`^${label}`) }).first();
+  await expect(entry).toBeVisible();
+  await entry.click();
+}
+
+// The updates section loads on approach; bring it into view before reading it.
+async function openWorldUpdates(page) {
+  await page.locator('#world-public-updates').scrollIntoViewIfNeeded({ timeout: 30_000 });
+  const updates = page.getByRole('region', { name: 'עדכונים ציבוריים אחרונים' });
+  await expect(updates).toBeVisible({ timeout: 30_000 });
+  return updates;
+}
+
+async function openWorldViewFilters(page) {
+  const filters = page.locator('#world-reading details').filter({
+    has: page.locator('summary', { hasText: 'מסננים בתצוגה זו' }),
+  });
+  const summary = filters.locator('summary');
+  await expect(summary).toBeVisible();
+  if (await filters.getAttribute('open') === null) await summary.click();
+  await expect(filters).toHaveAttribute('open', '');
+  return filters;
 }
 
 test('direct /world opens public composed World with aircraft story, real arrivals and source navigation', async ({ page }) => {
@@ -221,39 +320,64 @@ test('direct /world opens public composed World with aircraft story, real arriva
   await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByRole('main')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'העולם', exact: true })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'סיפור חדש. עומק של שנים.' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('navigation', { name: 'עיון בעולם' })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole('heading', { name: 'סיפור המטוס', exact: true })).toBeVisible();
+  const updates=await openWorldUpdates(page);
+  await expect(updates.getByRole('heading',{name:'חדש בעולם'})).toBeVisible({timeout:30000});
+  const sourceFilter=updates.getByRole('group',{name:'סינון העדכונים הציבוריים'}).getByRole('button',{name:'מקורות',exact:true});
+  await sourceFilter.click();
+  await expect(sourceFilter).toHaveAttribute('aria-pressed','true');
+  await expect(updates.locator('article').first()).toBeVisible({timeout:30000});
+
+  await selectWorldLandingView(page, 'נושאים וחיבורים');
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=connections(?:#world-reading)?$`));
+  await expect(page.locator('#world-all-convergences')).toBeVisible({ timeout: 30_000 });
+  // The approved landing keeps the complete story in its own reading section.
+  await page.getByRole('link', { name: 'סיפור המטוס', exact: true }).click();
+  await expect(page).toHaveURL(`${BASE}/world#world-plane-story`);
   await expect(page.getByRole('heading', { name: 'לאן סיפור המטוס מוביל?' })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator('[data-source-interpretation="zuriel-787"]')).toContainText('787');
-  await expect(page.getByRole('heading', { name: 'מה מגיע עכשיו' })).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByRole('heading', { name: 'קולות ומקורות בעולם' })).toBeVisible({ timeout: 30_000 });
-  await expect(page.locator('#world-all-convergences')).toBeVisible({ timeout: 30_000 });
+
+  await selectWorldLandingView(page, 'חוקרים ומקורות');
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=sources(?:#world-reading)?$`));
+  await expect(page.getByRole('region', { name: 'כל האנשים הציבוריים בעולם' })).toBeVisible({ timeout: 30_000 });
+
+  await selectWorldLandingView(page, 'מסעות');
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=journey(?:#world-reading)?$`));
   await expect(page.locator('#world-journey-entry')).toBeVisible({ timeout: 30_000 });
-  const postsFilter = page.getByRole('button', { name: 'פוסטים אחרונים' });
-  await postsFilter.click();
-  await expect(page.locator('.sod29-source-arrivals [data-source-arrival^="posts:"]').first()).toBeVisible({ timeout: 30_000 });
   await assertNoHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/release-visual/world-landing-390.png', fullPage: true });
 });
 
 test('public World catalog remains searchable and paginated inside the new composed presentation', async ({ page }) => {
+  await installSyntheticWorldCatalogFixture(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+  await selectWorldLandingView(page, 'נושאים וחיבורים');
+  await expect(page).toHaveURL(new RegExp(`^${BASE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/world\\?view=connections(?:#world-reading)?$`));
   const catalog = page.locator('#world-all-convergences');
   await expect(catalog).toBeVisible({ timeout: 30_000 });
-  await expect(catalog.getByRole('heading', { name: 'כל חיבור פותח עוד עולם.' })).toBeVisible();
+  await expect(catalog.getByRole('heading', { name: 'נושאים וחיבורים', exact: true })).toBeVisible();
+  await expect(catalog.getByText(/כרטיסים ציבוריים/)).toBeVisible({ timeout: 30_000 });
   const cards = catalog.locator('.sod29-world-catalog-card');
-  await expect(cards).toHaveCount(2, { timeout: 30_000 });
-  await expect(catalog.getByText(/התכנסויות ציבוריות/)).toHaveCount(0);
-  const expand = catalog.getByRole('button', { name: 'עוד נושאים בעולם' });
-  await expect(expand).toBeVisible();
-  await expand.click();
-  await expect(catalog.getByRole('button', { name: 'הצג פחות נושאים' })).toHaveAttribute('aria-expanded', 'true');
-  await expect(cards).toHaveCount(24, { timeout: 30_000 });
-  await expect(catalog.getByText(/התכנסויות ציבוריות/)).toBeVisible({ timeout: 30_000 });
-  const search = catalog.getByRole('textbox', { name: 'חיפוש בכל ההתכנסויות' });
+  expect(await cards.count()).toBeGreaterThan(0);
+  const filters = await openWorldViewFilters(page);
+  const search = filters.getByRole('textbox', { name: 'חיפוש בנושאים ובחיבורים' });
   await search.fill('888');
   await expect(catalog.locator('a[href="/topic/888-yeshua"]')).toBeVisible({ timeout: 30_000 });
   await search.fill('');
+  await expect.poll(()=>cards.count()).toBe(8);
+  const expand = catalog.getByRole('button', { name: 'עוד נושאים וחיבורים' });
+  await expect(expand).toBeVisible();
+  await expand.click();
+  await expect(catalog.getByRole('button',{name:'הצג פחות',exact:true})).toHaveAttribute('aria-expanded', 'true');
+  // The accepted composed catalog fetches 24 per page (8 while collapsed).
+  await expect.poll(()=>cards.count()).toBe(24);
+  const more=catalog.getByRole('button',{name:'טען עוד',exact:true});
+  await expect(more).toBeVisible();
+  await more.click();
+  await expect.poll(()=>cards.count()).toBe(45);
+  await expect(catalog.getByRole('button',{name:'טען עוד',exact:true})).toHaveCount(0);
   await assertNoHorizontalOverflow(page);
 });
 
@@ -263,12 +387,14 @@ test('native canonical Topic 2029 renders 888 with semantic links and SEO identi
 
   const article = page.locator('article[data-entity-type="convergence"]');
   await expect(article).toBeVisible({ timeout: 30_000 });
-  const heroNumber = article.locator('a[href="/number/888"]').first();
+  const heroNumber = article.locator('a[href="/2029/number/888"]').first();
   await expect(heroNumber).toBeVisible({ timeout: 20_000 });
   await expect(heroNumber).toHaveText('888');
-  await expect(article.locator('h1')).toContainText('אלהים משיח מקדש');
+  await expect(article.locator('h1')).toHaveText('ציר בדיקה');
   await expect(article).toContainText('מה מחבר את הציר הזה?');
-  await expect(article).toContainText('בין שוויון מספרי לבין הרמז');
+  await expect(article).toHaveAttribute('data-topic-density','sparse');
+  await expect(article).toContainText('יש כאן כרגע מעט חומר ישיר');
+  await expect(article.getByText('בין שוויון מספרי לבין הרמז')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://sod1820.co.il/topic/888-yeshua');
   await expect(page.locator('script#sod-convergence-ld[type="application/ld+json"]')).toHaveCount(1);
   await assertNoHorizontalOverflow(page);
@@ -282,11 +408,21 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
 
   const topic = page.locator('article[data-entity-type="convergence"]');
   await expect(topic).toBeVisible({ timeout: 30_000 });
+  await expect(topic).toContainText('בין שוויון מספרי לבין הרמז');
   const chinam = topic.getByRole('button', { name: /חנם/ }).first();
   await expect(chinam).toBeVisible({ timeout: 20_000 });
   await chinam.click();
 
-  await expect(page).toHaveURL(/\/number\/98\?focus=.*method=/, { timeout: 30_000 });
+  // Approved behavior opens the contextual Number tool in place. Full-page
+  // navigation is a separate deliberate action, with the same expression/method.
+  await expect(page).toHaveURL(`${BASE}/topic/98-ikuv-geula`);
+  const drawer=page.locator('[data-contextual-number-surface="v1"]');
+  await expect(drawer).toBeVisible({timeout:30000});
+  await expect(drawer.getByRole('group',{name:'מיקוד הביטוי הנבחר',exact:true})).toContainText('חנם');
+  await expect(drawer.getByRole('group',{name:'מיקוד הביטוי הנבחר',exact:true})).toContainText('98');
+  await expect(page.locator('[data-contextual-number-surface="v1"]')).toHaveCount(1);
+  await drawer.getByRole('button',{name:/פתח דף מלא/}).click();
+  await expect(page).toHaveURL(/\/2029\/number\/98\?focus=.*method=/, { timeout: 30_000 });
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
   const focusRibbon = numberPage.locator('[data-expression-focus="true"]');
@@ -297,20 +433,22 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
   const worldButton = numberPage.getByRole('button', { name: /עולם/ }).first();
   await expect(worldButton).toBeVisible();
   await worldButton.click();
-  await expect(page).toHaveURL(`${BASE}/world`, { timeout: 20_000 });
+  await expect(page).toHaveURL(`${BASE}/world?focus=context`, { timeout: 20_000 });
   const worldFocus = page.locator('.sod29-world-focus-ribbon');
   await expect(worldFocus).toBeVisible({ timeout: 30_000 });
   await expect(worldFocus).toContainText('חנם');
   await expect(worldFocus).toContainText('98');
 
-  await worldFocus.getByRole('button', { name: 'חזור לחישוב' }).click();
-  await expect(page).toHaveURL(/\/number\/98\?focus=.*method=/, { timeout: 20_000 });
+  await worldFocus.getByRole('button', { name: 'חזרה לחישוב' }).click();
+  await expect(page).toHaveURL(/\/2029\/number\/98\?focus=.*method=/, { timeout: 20_000 });
   await expect(page.locator('[data-expression-focus="true"]')).toContainText('חנם');
 
   const heichalAction = numberPage.locator('[data-number-core-root="98"] [data-stage-root="98"]').getByRole('button', { name: /חקור בהיכל/ });
   await expect(heichalAction).toBeVisible();
   await expect(heichalAction).toBeEnabled();
-  await expect(page.locator('a[href="/heichal"], a[href="/היכל"]')).toHaveCount(1);
+  const heichalLinks = 'a[href="/heichal"], a[href="/היכל"]';
+  await expect(page.locator('footer').locator(heichalLinks)).toHaveCount(0);
+  await expect(page.locator(heichalLinks)).toHaveCount(1);
   await assertNoHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/release-visual/expression-focus-chinam-98-390.png', fullPage: true });
   await heichalAction.click();
@@ -319,7 +457,7 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
 
 test('Number 2029 preview opens 1237 with all available methods visible in one wrapped research stage', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/number/1237`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/1237`, { waitUntil: 'domcontentloaded' });
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
@@ -331,6 +469,9 @@ test('Number 2029 preview opens 1237 with all available methods visible in one w
   await expect(core.locator('.sod29-number-v10-method-switcher')).toBeVisible();
   await expect(core.locator('.sod29-number-v10-stage')).toBeVisible();
   await expect(core.locator('[data-experience-action="number-life-seal"]')).toBeVisible();
+  // Canonical primary content is usable before the existing material reader.
+  // Keep every material assertion, but wait for its explicit ready boundary.
+  await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
   await expect(core.locator('[data-experience-capability="number-result-summary"]')).toBeVisible();
   await expect(core.locator('[data-experience-capability="number-result-summary"]')).toContainText('שכבות');
 
@@ -372,7 +513,7 @@ test('Number 2029 preview opens 1237 with all available methods visible in one w
 
 test('Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as a live hidden crossing', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/number/596`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/596`, { waitUntil: 'domcontentloaded' });
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
@@ -392,18 +533,61 @@ test('Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as
   const crossing = core.locator('[data-experience-capability="number-hidden-crossing"]');
   await expect(crossing).toContainText('שומרים', { timeout: 20_000 });
   await expect(crossing).toContainText('הצלבה נסתרת');
+  const jerusalemHref = page.url();
 
   const shomrimFocus = crossing.locator('[data-experience-action="crossing-focus"], [data-experience-action="crossing-focus-secondary"]').filter({ hasText: 'שומרים' }).first();
   await expect(shomrimFocus).toBeVisible();
   await shomrimFocus.click();
-  const focusedStage = core.locator('[data-experience-state="crossing-focus"]');
+  // Full Page opens a replayable expression address. Only compact Drawer keeps
+  // internal crossing-focus state; do not require Drawer behavior on the Page.
+  await expect.poll(() => {
+    const url = new URL(page.url());
+    return [url.pathname, url.searchParams.get('focus'), url.searchParams.get('method')];
+  }, { timeout: 20_000 }).toEqual(['/2029/number/596', 'שומרים', 'רגיל']);
+  await expect(numberPage).toHaveAttribute('data-number-root', '596');
+  await expect(core.locator('.sod29-number-v10-expression > div > :is(h1,strong)')).toHaveText('שומרים');
+  await expect(numberPage.getByRole('region', { name: 'מיקוד ביטוי פעיל' })).toContainText('שומרים');
+  await expect(numberPage.getByRole('button', { name: '↩ ירושלים · 596', exact: true })).toBeVisible();
+  const typedReturn = await page.evaluate(() => JSON.parse(sessionStorage.getItem('sod_research_context_v2:guest') || 'null')?.returnTo);
+  const previous = new URL(jerusalemHref);
+  expect(typedReturn?.href).toBe(previous.pathname + previous.search + previous.hash);
+  expect(typedReturn?.selection?.expression).toBe('ירושלים');
+  expect(typedReturn?.selection?.method).toBe('רגיל');
+  expect(Number(typedReturn?.selection?.resultValue)).toBe(596);
+  await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
+  const reverseCrossing = core.locator('[data-experience-capability="number-hidden-crossing"]');
+  await expect(reverseCrossing).toContainText('ירושלים');
+  for (const value of ['596', '2650', '1156', '3210']) await expect(reverseCrossing).toContainText(value);
+  await page.goBack();
+  await expect(page).toHaveURL(jerusalemHref);
+  await expect(core.locator('.sod29-number-v10-expression > div > :is(h1,strong)')).toHaveText('ירושלים');
+  await expect(core.locator('.sod29-number-v10-method-card').filter({ hasText: 'רגיל' }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(numberPage).toHaveAttribute('data-number-root', '596');
+  await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
+  await expect(core.locator('[data-experience-state="number-result"]')).toBeVisible();
+  await expect(crossing).toContainText('רגיל = 596');
+  await expect(crossing).toContainText('ריבוע = 2650');
+
+  // Preserve the original internal-focus/reset contract on its actual owner:
+  // the compact Number Drawer. Page navigation above must remain unchanged.
+  await openNumberCapabilityFromIsland(page);
+  const drawer = page.locator('.sod29-number-drawer2029');
+  await expect(drawer).toBeVisible({ timeout: 30_000 });
+  await drawer.getByLabel('חפש מילה ביטוי או מספר').fill('ירושלים');
+  await drawer.getByRole('button', { name: 'חפש ✦' }).click();
+  await expect(drawer.locator('.sod29-number-v10-expression > div > :is(h1,strong)')).toHaveText('ירושלים', { timeout: 20_000 });
+  const drawerCrossing = drawer.locator('[data-experience-capability="number-hidden-crossing"]');
+  await expect(drawerCrossing).toContainText('שומרים', { timeout: 20_000 });
+  await drawerCrossing.locator('[data-experience-action="crossing-focus"], [data-experience-action="crossing-focus-secondary"]').filter({ hasText: 'שומרים' }).first().click();
+  const focusedStage = drawer.locator('[data-experience-state="crossing-focus"]');
   await expect(focusedStage).toContainText('ירושלים');
   await expect(focusedStage).toContainText('שומרים');
   await expect(focusedStage).toContainText('Root 596 נשאר העוגן');
   await focusedStage.locator('[data-experience-action="crossing-focus-reset"]').click();
-  await expect(core.locator('[data-experience-state="number-result"]')).toBeVisible();
-  await expect(crossing).toContainText('רגיל = 596');
-  await expect(crossing).toContainText('ריבוע = 2650');
+  await expect(drawer.locator('[data-experience-state="number-result"]')).toBeVisible();
+  expect(page.url()).toBe(jerusalemHref);
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
 
   // 596 has no whole-verse gematria hits in the canonical verse-value engine.
   await expect(numberPage.locator('[data-experience-capability="number-verses"]')).toHaveCount(0);
@@ -413,7 +597,7 @@ test('Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as
 
 test('Number 2029 1118 uses canonical Hebrew verse refs and appends the gematria value after the verse', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/number/1118`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/1118`, { waitUntil: 'domcontentloaded' });
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
@@ -429,9 +613,11 @@ test('Number 2029 1118 uses canonical Hebrew verse refs and appends the gematria
 });
 
 test('Number 2029 global drawer reuses the same method-first Core and carries Raziel context', async ({ page }) => {
+  // Raziel is an admin-only capability until Zuriel opens it to the public (the dock keeps it locked for visitors), so this scenario needs an admin viewer.
+  await installSyntheticAdmin(page);
   await openLaunchFlagForAcceptance(page, 'lock_raziel_site');
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/number/1237`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/1237`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-experience-surface="number"]')).toBeVisible({ timeout: 30_000 });
 
   await openNumberCapabilityFromIsland(page);
@@ -492,7 +678,7 @@ test('Number 2029 global drawer reuses the same method-first Core and carries Ra
 
 test('Contextual Number Surface stays one desktop sidecar through focus → preview → back', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
-  await page.goto(`${BASE}/number/1237`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/1237`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-experience-surface="number"]')).toBeVisible({ timeout: 30_000 });
 
   await openNumberCapabilityFromIsland(page);
@@ -522,8 +708,11 @@ test('Contextual Number Surface stays one desktop sidecar through focus → prev
 
 
 test('Number 2029 Miluy switches the whole stage to 878 with language bridges and in-place explain', async ({ page }) => {
+  // Language rendering is fixture evidence; the live volatile/visitor RPC is
+  // denied by the independent guard, never forwarded with rewritten arguments.
+  const languageFixture = await installSyntheticPublicLanguageFixture(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/number/358`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/358`, { waitUntil: 'domcontentloaded' });
 
   const core = page.locator('.sod29-number-core2029');
   await expect(core).toBeVisible({ timeout: 30_000 });
@@ -540,8 +729,21 @@ test('Number 2029 Miluy switches the whole stage to 878 with language bridges an
   await expect(miluy).toBeEnabled();
   await miluy.click();
 
+  const numberPage = page.locator('[data-experience-surface="number"]');
+  await expect.poll(() => page.evaluate(() => {
+    const number = document.querySelector('[data-experience-surface="number"]');
+    const selected = number?.querySelector('.sod29-number-v10-method-card[aria-pressed="true"]');
+    const url = new URL(location.href);
+    return { root: number?.getAttribute('data-number-root'),
+      expression: number?.querySelector('.sod29-number-v10-expression > div > :is(h1,strong)')?.textContent?.trim(),
+      method: url.searchParams.get('method'), focus: url.searchParams.get('focus'), pathname: url.pathname,
+      selected: selected?.querySelector('span')?.textContent?.trim(), value: number?.querySelector('.sod29-number-value')?.textContent?.trim(),
+      drawers: document.querySelectorAll('.sod29-number-drawer2029').length };
+  }), { timeout: 1_500 }).toEqual({ root: '878', expression: 'משיח', method: 'מילוי', focus: 'משיח',
+    pathname: '/2029/number/878', selected: 'מילוי', value: '878', drawers: 0 });
+  await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
   const stage = core.locator('.sod29-number-v10-stage');
-  await expect(stage).toHaveAttribute('data-stage-root', '878', { timeout: 1_500 });
+  await expect(stage).toHaveAttribute('data-stage-root', '878');
   await expect(stage).toContainText('משיח');
   await expect(stage.locator('.sod29-number-v10-calculation-card')).toContainText('878');
   await expect(stage.locator('[data-experience-capability="number-result-summary"]')).toBeVisible();
@@ -550,6 +752,7 @@ test('Number 2029 Miluy switches the whole stage to 878 with language bridges an
   await expect(language).toBeVisible({ timeout: 15_000 });
   await expect(language).toContainText('Messiah');
   await expect(language).toContainText('мессия');
+  expect(languageFixture.served, 'language content is explicitly synthetic public-only fixture evidence').toBeGreaterThan(0);
 
   await stage.getByRole('button', { name: /איך חישבנו/ }).click();
   const explain = stage.locator('[data-experience-capability="spatial-method-stage"][data-method-key="מילוי"]');
@@ -564,22 +767,32 @@ test('Number 2029 Miluy switches the whole stage to 878 with language bridges an
   await page.screenshot({ path: 'test-results/release-visual/number-2029-v10-miluy-358-390.png', fullPage: true });
 });
 
-test('Number 2029 878 keeps its general research path but no longer opens the locked Golden Journey', async ({ page }) => {
+test('Number 2029 878 follows the approved release profile and preserves its journey identity', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`${BASE}/number/878`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}/2029/number/878`, { waitUntil: 'domcontentloaded' });
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
   await expect(numberPage.locator('.sod29-number-value')).toHaveText('878');
+  await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
   const journeyGate = numberPage.locator('[data-experience-capability="number-journey-gate"]');
   await expect(journeyGate).toBeVisible();
   await expect(journeyGate).toContainText('878');
+  if (FUNCTIONAL_PREVIEW_FIXTURE) {
+    await expect(journeyGate.getByRole('button', { name: /צא למסע בעולם של 878/ })).toBeEnabled();
+    await journeyGate.getByRole('button', { name: /צא למסע בעולם של 878/ }).click();
+    await expect(page).toHaveURL(`${BASE}/world?focus=context`, {timeout:30_000});
+    await expect(page.locator('.sod29-world-journey-rail')).toBeVisible({timeout:30_000});
+    await expect.poll(()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('sod_research_context_v2:guest')||'null')?.dimensions?.journeySemanticId)).toBe('golden:878:v1');
+    await assertNoHorizontalOverflow(page);
+    return;
+  }
   const generalPath = journeyGate.getByRole('button', { name: /צא למסע בעולם של 878/ });
   await expect(generalPath).toBeVisible();
   await expect(page.getByRole('button', { name: /צא למסע 878/ })).toHaveCount(0);
   await generalPath.click();
   await page.waitForTimeout(1_000);
-  expect(new URL(page.url()).pathname).toBe('/number/878');
+  expect(new URL(page.url()).pathname).toBe('/2029/number/878');
   const journeyDimensions = await page.evaluate(() => {
     const raw = sessionStorage.getItem('sod_research_context_v2:guest');
     return raw ? JSON.parse(raw)?.dimensions || {} : {};
@@ -591,7 +804,7 @@ test('Number 2029 878 keeps its general research path but no longer opens the lo
 test('Number 2029 golden visual calibration covers 878, 358 and the 1326 visual target in Page and Drawer', async ({ page }) => {
   for (const root of [878, 358, 1326]) {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto(`${BASE}/number/${root}`, { waitUntil: 'domcontentloaded' });
+    await page.goto(`${BASE}/2029/number/${root}`, { waitUntil: 'domcontentloaded' });
 
     const numberPage = page.locator('[data-experience-surface="number"]');
     await expect(numberPage).toBeVisible({ timeout: 30_000 });
@@ -615,21 +828,29 @@ test('Number 2029 golden visual calibration covers 878, 358 and the 1326 visual 
   }
 });
 
-test('Golden World 878 journey stays closed while the public Number 878 and full images remain readable', async ({ page }) => {
+test('Golden World 878 release profile preserves public Number, whole images and explicit journey entry', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+  await selectWorldLandingView(page, 'מסעות');
   const locked = page.locator('[data-world-journey-locked="878"]');
+  if (FUNCTIONAL_PREVIEW_FIXTURE) {
+    await expect(locked).toHaveCount(0);
+    await page.getByRole('button',{name:'פתח 878 והתחל מסע',exact:true}).click({timeout:30_000});
+    await expect(page).toHaveURL(`${BASE}/world?focus=context`,{timeout:30_000});
+    await expect(page.locator('.sod29-world-journey-rail')).toBeVisible({timeout:30_000});
+  } else {
   await expect(locked).toBeVisible({ timeout: 30_000 });
   await expect(locked).toContainText('מסע 878 · נעול');
   await expect(page.getByRole('button', { name: 'פתח 878 והתחל מסע' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'המשך את מסע 878' })).toHaveCount(0);
   await expect(page.locator('.sod29-world-journey-path-preview')).toHaveCount(0);
+  }
 
   // The landing visit already wrote this tab's scoped research context; start the anchored
   // read from a clean tab session so the seeded 878 subject is the one that is restored.
   await page.evaluate(() => sessionStorage.clear());
   await openWorldAnchor(page, 878, 390);
-  await expect(page.locator('.sod29-world-journey-rail')).toHaveCount(0);
+  await expect(page.locator('.sod29-world-journey-rail')).toHaveCount(FUNCTIONAL_PREVIEW_FIXTURE ? 1 : 0);
   await expect(page.getByRole('heading', { name: 'העיקר סביב 878' })).toBeVisible();
   const attached = page.locator('.sod29-world-primary-item.has-media .sod29-world-primary-media').first();
   await expect(attached).toBeVisible({ timeout: 30_000 });
@@ -653,9 +874,10 @@ for (const width of MOBILE_WIDTHS) {
   test(`Public World story and source entry remain usable and overflow-free at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('.sod29-world-overview')).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole('heading', { name: 'סיפור חדש. עומק של שנים.' })).toBeVisible();
-    await expect(page.locator('#world-sources')).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('navigation', { name: 'עיון בעולם' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('heading', { name: 'סיפור המטוס', exact: true })).toBeVisible();
+    await openWorldUpdates(page);
+    await selectWorldLandingView(page, 'נושאים וחיבורים');
     await expect(page.locator('#world-all-convergences')).toBeVisible();
     await assertNoHorizontalOverflow(page);
     await page.screenshot({ path: `test-results/release-visual/world-core-${width}.png`, fullPage: true });
@@ -666,7 +888,7 @@ for (const width of [...MOBILE_WIDTHS, 1440]) {
   test(`RICH live World 1820 is truthful and overflow-free at ${width}px`, async ({ page }) => {
     const projection = await openWorldAnchor(page, 1820, width);
     await expect(projection).toHaveAttribute('data-world-density', 'rich');
-    await expect(page.getByRole('heading', { name: 'מה אתה רוצה לראות עכשיו?' })).toBeVisible();
+    await expect(page.getByRole('region', { name: 'עיון סביב 1820', exact: true })).toBeVisible();
     await selectWorldLane(page, 'מקורות');
     await expect(page.getByText('מאיפה החומר מגיע')).toBeVisible();
     await assertNoHorizontalOverflow(page);
@@ -674,11 +896,11 @@ for (const width of [...MOBILE_WIDTHS, 1440]) {
   });
 }
 
-test('RICH 1820 presents one anchor header before profile and exploration lanes', async ({ page }) => {
+test('RICH 1820 presents one anchor header before the approved orbit and profile', async ({ page }) => {
   await openWorldAnchor(page, 1820, 390);
 
   await expect(page.locator('.sod29-world-anchor-intro h2')).toHaveText('1820');
-  await expect(page.locator('.sod29-world-anchor-intro')).toContainText('מתחילים במהות');
+  await expect(page.locator('.sod29-world-anchor-intro')).toContainText('החומר סביב העוגן מסודר לפי שכבות');
   await expect(page.getByText('מרכז העולם', { exact: true })).toHaveCount(0);
   await expect(page.locator('.sod29-world-stage')).toHaveCount(0);
   await expect(page.locator('.sod29-anchor-core')).toHaveCount(0);
@@ -690,7 +912,7 @@ test('RICH 1820 presents one anchor header before profile and exploration lanes'
       if (node.classList.contains('sod29-world-anchor-profile')) return 'profile';
       return 'orientation';
     }));
-  expect(hierarchy).toEqual(['anchor', 'profile', 'orientation']);
+  expect(hierarchy).toEqual(['anchor', 'orientation', 'profile']);
   await assertNoHorizontalOverflow(page);
 });
 
@@ -807,17 +1029,20 @@ test('SPARSE live World 122 stays honestly sparse with no fabricated research', 
 test('World uses the shared Command, Inspect, Share and exact-return seams', async ({ page }) => {
   await openWorldAnchor(page, 1820, 390);
 
-  const command = page.locator('.sod29-command-island button').filter({ hasText: 'חיפוש' });
+  // ZURIEL 19.11.2026 (Design V2 §14.8): at phone width search lives in "עוד"; the top bar shows the theme in Hebrew.
+  await expect(page.locator('.sod29-header').getByRole('button', { name: 'חיפוש באתר', exact: true })).toBeHidden();
+  await page.locator('.sod29-command-island').getByRole('button', { name: /^עוד/ }).click();
+  const command = page.getByRole('dialog', { name: 'עוד', exact: true }).getByRole('button', { name: /^חיפוש/ });
   await expect(command).toBeVisible();
   await command.click();
   await expect(page.getByRole('dialog', { name: 'חיפוש' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog', { name: 'חיפוש' })).toHaveCount(0);
 
-  // Inspect/share acceptance must use an entity projection that remains owned by
-  // generic Inspect. Number/phrase targets now have their own native Number drawer.
-  await selectWorldLane(page, 'מקורות');
-  const inspect = page.locator('.sod29-world-source-row button').filter({ hasText: 'בדוק' }).first();
+  // Source rows now open the precise reader directly. Published media still
+  // enters the shared generic Inspect; number/phrase targets have their own drawer.
+  await selectWorldLane(page, 'תמונות');
+  const inspect = page.locator('.sod29-world-media-card').getByRole('button', { name: 'בדוק', exact: true }).first();
   await expect(inspect).toBeVisible();
   await inspect.focus();
   await page.keyboard.press('Enter');
@@ -852,6 +1077,7 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
   await expect(exactReturn).toBeEnabled({ timeout: 30_000 });
   await exactReturn.click();
+  await expect(page).toHaveURL(`${BASE}/world?focus=context`);
   await expect(page.locator('.sod29-world-anchor-intro h2')).toHaveText('1820', { timeout: 30_000 });
 });
 
@@ -865,9 +1091,9 @@ test('loading and error states are honest and native', async ({ page }) => {
       delayed = true;
       await new Promise((resolve) => setTimeout(resolve, 1200));
     }
-    await route.fallback();
+    await route.continue();
   });
-  await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}${WORLD}?focus=context`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('אוסף את מה שמתחבר לכאן')).toBeVisible({ timeout: 1000 });
   await page.screenshot({ path: 'test-results/release-visual/world-loading-390.png', fullPage: true });
   await expect(page.locator('.sod29-world-native-projection')).toBeVisible({ timeout: 30_000 });
@@ -882,9 +1108,10 @@ test('loading and error states are honest and native', async ({ page }) => {
 test('unavailable identity is not silently replaced by another anchor', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedWorldAnchor(page, 999999999);
-  await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}${WORLD}?focus=context`, { waitUntil: 'domcontentloaded' });
   await expect(page.getByText('אין חומר זמין לנקודה הזאת')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('heading', { name: '999999999', exact: true })).toBeVisible();
+  await expect(page.locator('.sod29-world-native-projection')).toHaveCount(0);
   await page.screenshot({ path: 'test-results/release-visual/world-unavailable-390.png', fullPage: true });
 });
 
@@ -893,7 +1120,7 @@ test('reduced motion preserves the same World meaning and controls', async ({ pa
   const projection = await openWorldAnchor(page, 1820, 390);
   expect(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
   await expect(projection).toHaveAttribute('data-experience-question', 'מה מתחבר?');
-  await page.getByRole('button', { name: /קשרים/ }).first().click();
+  await selectWorldLane(page, 'קשרים');
   await expect(page.getByText('מה מחובר לכאן')).toBeVisible();
   await expect(page.locator('.sod29-world-native-projection button').filter({ hasText: 'העמק' }).first()).toBeVisible();
   await assertNoHorizontalOverflow(page);
@@ -927,9 +1154,11 @@ for (const preset of ['light', 'parchment', 'dark']) {
   for (const width of [390, 1440]) {
     test(`source projector ${preset} ${width}: source-first writer and full Hashmal reading`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.addInitScript((value) => localStorage.setItem('sod-theme', value), preset);
+      await page.addInitScript((value) => localStorage.setItem('sod2029:theme-preset', value), preset);
       const groupResponse = page.waitForResponse((response) => response.url().includes('/rpc/world_group_source_arrivals_v2'), { timeout: 30_000 });
       await page.goto(`${BASE}${WORLD}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('html')).toHaveAttribute('data-theme-2029', preset);
+      await openWorldUpdates(page);
       const response = await groupResponse;
       expect(response.ok(), 'sanitized group reader is reachable').toBe(true);
       expect(response.headers()['x-sod-acceptance-fixture'] || null).toBe(PRE_CUTOVER_FIXTURE ? 'pre-cutover' : null);
@@ -938,34 +1167,55 @@ for (const preset of ['light', 'parchment', 'dark']) {
       for (const row of groupRows) {
         expect(row.group_proof).toBe(true);
         expect(row.proof_basis).toBe('verified_phone_unique');
-        expect(Object.keys(row).sort()).toEqual(['body', 'contributor_name', 'contributor_slug', 'created_at', 'group_proof', 'id', 'occurrences', 'proof_basis']);
-        expect(Array.isArray(row.occurrences)).toBe(true);
-        expect(row.occurrences.length).toBeGreaterThan(0);
-        expect(row.occurrences.some((event) => event.id === row.id)).toBe(true);
-        for (const event of row.occurrences) {
-          expect(Object.keys(event).sort()).toEqual(['created_at', 'id']);
-          expect(Number.isFinite(Date.parse(event.created_at))).toBe(true);
-        }
+        expect(Object.keys(row).sort()).toEqual(['body', 'contributor_name', 'contributor_slug', 'created_at', 'group_proof', 'id', 'proof_basis']);
       }
-      const writer = page.locator('#world-source-homes button').filter({ hasText: 'יניב לוי' }).first();
+      await selectWorldLandingView(page, 'חוקרים ומקורות');
+      const people = page.getByRole('region', { name: 'כל האנשים הציבוריים בעולם' });
+      await expect(people).toBeVisible({ timeout: 30_000 });
+      // The approved unified search owns q for both content and the existing
+      // people/source index. The former second local textbox is not a renderer.
+      const filters = await openWorldViewFilters(page);
+      const unifiedSearch = filters.getByRole('searchbox', { name: 'חיפוש לפי נושא, מקור או מספר', exact: true });
+      await expect(unifiedSearch).toBeVisible();
+      await unifiedSearch.fill('יניב לוי');
+      await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('יניב לוי');
+      const writerArticle = people.locator('article').filter({ hasText: 'יניב לוי' });
+      const writer = writerArticle.getByRole('button', { name: 'החומר בעולם' });
       await expect(writer).toBeVisible({ timeout: 30_000 });
+      const writerHref = await writerArticle.getByRole('link').getAttribute('href');
+      expect(writerHref).toMatch(/^\/community\/researcher\//);
       await writer.click();
-      const lens = page.locator('[data-experience-surface="contributor-findings-lens"]');
-      await expect(lens.getByRole('heading', { name: /המקורות של/ })).toBeVisible({ timeout: 20_000 });
-      await expect(lens.locator('[data-experience-capability="contributor-source-finding-group"]')).toHaveCount(1);
-      await expect(lens).not.toContainText('CONTRIBUTOR FINDINGS');
-      await expect(lens.locator('details[open]')).toHaveCount(0);
+      await expect.poll(() => {
+        const url = new URL(page.url());
+        return { view: url.searchParams.get('view'), query: url.searchParams.get('q'), source: !!url.searchParams.get('source'), hash: url.hash };
+      }).toEqual({ view: 'sources', query: 'יניב לוי', source: true, hash: '#world-source-selection' });
+      await expect(writer).toHaveAttribute('aria-pressed', 'true');
+      const lens = page.getByRole('region', { name: 'החומר הציבורי של יניב לוי' });
+      await expect(lens.getByRole('heading', { name: 'יניב לוי' })).toBeVisible({ timeout: 20_000 });
+      await expect(lens).not.toContainText(/private|candidate|CONTRIBUTOR FINDINGS/i);
       await assertNoHorizontalOverflow(page);
       await lens.screenshot({ path: `test-results/release-visual/writer-projector-${preset}-${width}.png` });
-      await page.locator('#world-source-homes button').filter({ hasText: 'סוד החשמל' }).first().click();
+      // A whole-library read must not inherit the previous writer query.
+      await unifiedSearch.fill('');
+      await expect.poll(() => new URL(page.url()).searchParams.has('q')).toBe(false);
+      await page.getByRole('region', { name: 'ספריות ומקורות בולטים' }).getByRole('button', { name: /סוד החשמל/ }).click();
+      await expect.poll(() => new URL(page.url()).searchParams.get('source')).toBe('sod-hashmal');
       const corpus = page.locator('[data-experience-capability="world-source-corpus"]');
       await expect(corpus.getByRole('combobox')).toBeVisible();
       await expect(corpus.locator('[data-experience-capability="corpus-full-source"]')).toBeVisible({ timeout: 20_000 });
       await expect(corpus.locator('[data-experience-capability="corpus-full-source"]')).not.toBeEmpty();
       await assertNoHorizontalOverflow(page);
       await corpus.screenshot({ path: `test-results/release-visual/hashmal-projector-${preset}-${width}.png` });
-      await page.getByRole('button', { name: 'הודעות מקור' }).click();
-      if (groupRows.length) await expect(page.locator('#world-sources details.sod29-world-group-source').first()).toBeVisible({ timeout: 20_000 });
+      await selectWorldLandingView(page, 'חדש בעולם');
+      const updates=page.getByRole('region',{name:'עדכונים ציבוריים אחרונים'});
+      const sourceFilter=updates.getByRole('group',{name:'סינון העדכונים הציבוריים'}).getByRole('button',{name:'מקורות',exact:true});
+      await sourceFilter.click();
+      await expect(sourceFilter).toHaveAttribute('aria-pressed','true');
+      // Group-source proof above remains verified at its boundary. The approved
+      // UI combines it with the existing public activity feed, not another feed.
+      await expect(updates).not.toContainText(/private|candidate|verified_phone_unique/i);
+      await expect(updates.getByText('העדכונים הציבוריים נטענים')).toHaveCount(0,{timeout:20000});
+      if(groupRows.length) await expect(updates.locator('article').first()).toBeVisible({timeout:20000});
       await expect(page.getByText(/עדכוני תורת הרמז והגילוי היומי טרם חוברו/)).toHaveCount(0);
     });
   }

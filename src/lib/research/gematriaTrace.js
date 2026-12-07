@@ -103,12 +103,12 @@ export function gematriaTraceToFinding(trace, { inputText = null, createdAt = nu
   });
 }
 
-export async function fetchGematriaMethodTrace(methodKey, text) {
+export async function fetchGematriaMethodTrace(methodKey, text, { client = supabase } = {}) {
   const inputText = String(text || "").trim();
   const key = String(methodKey || "").trim();
   if (!inputText || !key) return null;
 
-  const { data, error } = await supabase.rpc("gematria_method_trace", { p_method_key: key, p_phrase: inputText });
+  const { data, error } = await client.rpc("gematria_method_trace", { p_method_key: key, p_phrase: inputText });
   if (error) throw error;
   return gematriaTraceToFinding(data, { inputText });
 }

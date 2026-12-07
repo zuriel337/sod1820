@@ -1,17 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029.jsx';
-import SpatialMethodStage2029 from '../gematria2029/SpatialMethodStage2029.jsx';
 import { WORLD_DISCOVERY_READINGS, REVIEWED_SOURCE_WITNESSES, DISCOVERY_TOPIC_SLUGS,
   discoveryLocation, discoveryHref, discoveryDocumentedTimeline, fetchWorldDiscovery, worldWitnessContext } from '../../lib/research/worldSourceConnections.js';
 import '../../pages/topic2029.css';
+
+const SpatialMethodStage2029 = React.lazy(() => import('../gematria2029/SpatialMethodStage2029.jsx'));
 
 const kinds = { documented_source_mention: 'מפורש במקור', author_interpretation: 'פרשנות המחבר',
   author_comparison: 'חיבור שכתב המחבר', proposed_source_connection: 'חיבור מוצע לעיון',
   proposed_method_connection: 'חיבור מוצע בין שיטות', proposed_rule_connection: 'חיבור מוצע לפי חוק' };
 const label = (method) => method === 'קדמי' ? 'משולש (קדמי)' : method;
 
-function SourceHistory({ item, remember }) {
+function SourceHistory({ item, remember, openGallery }) {
   return <details className="sod29-discovery-history">
     <summary>הכיתובים, הקרדיטים והמיקומים המקוריים</summary>
     {item.occurrences.map((occurrence) => {
@@ -33,28 +34,31 @@ function SourceHistory({ item, remember }) {
         <p>{p.originalName}</p>
         <blockquote data-historical-caption>{p.originalCaption || 'לא נשמר כיתוב במקור.'}</blockquote>
         <p>{Object.values(p.originalCredit || {}).filter(Boolean).join(' · ')}</p>
-        <a className="sod29-action" href={route?.href} target="_blank" rel="noreferrer" onClick={remember}>לגלריה המקורית — בסדר השמור</a>
-        <p className="sod29-discovery-note">הארכיון פותח את הגלריה בשלמותה. המיקום המדויק נשמר כאן; תאריכי העלאה ותיקייה אינם תאריכי אירוע ודאיים.</p>
+        {route?.href ? <Link className="sod29-action" to={route.href} onClick={(event) => openGallery(event, route.href, p)}>לתמונה המדויקת בגלריה ב־2029</Link>
+          : <p className="sod29-discovery-note">לא נשמר מיקום גלריה תקין לפתיחה.</p>}
+        <p className="sod29-discovery-note">הסדר, הכיתוב והקרדיט המקוריים נשמרים. תאריכי העלאה ותיקייה אינם תאריכי אירוע ודאיים.</p>
       </section>;
     })}
   </details>;
 }
 
 function CalculationDepth({ witness, openNumber }) {
+  const [open, setOpen] = useState(false);
   const verified = witness.calculations.filter((c) => c.verified);
-  return <details className="sod29-discovery-depth">
+  return <details className="sod29-discovery-depth" onToggle={(event) => setOpen(event.currentTarget.open)}>
     <summary>לפתוח את החישובים והשיטות <span>{verified.length}/{witness.calculations.length}</span></summary>
     {witness.calculations.map((entry) => <section key={`${entry.expression}:${entry.method}`} data-discovery-method={entry.method}>
-      <h4>{entry.expression} <span>· {label(entry.method)}</span></h4>
+      <h4>{entry.verified ? <button className="sod29-action" type="button" data-world-reader-term={entry.expression}
+        data-world-reader-expression={entry.expression} data-world-reader-method={entry.method}
+        data-world-reader-value={entry.verified.value} aria-haspopup="dialog">{entry.expression}</button> : entry.expression}
+        <span> · {label(entry.method)}</span></h4>
       {entry.verified ? <>
         <p>תוצאה <b>{entry.verified.value}</b> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
-        <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method} trace={entry.verified.trace}
-          expectedValue={entry.verified.value} depth="S2" onOpenHeichal={() => openNumber(entry.verified)} />
-        {entry.verified.trace.trace_kind === 'COMPOSITE' ? <p data-discovery-composite>
-          רכיבי המנוע: {(entry.verified.trace.steps?.components || []).map((c) => `${c.component_method}: ${c.component_value}`).join(' · ')}
-          {' · '}פעולה: {entry.verified.trace.steps?.operator} · תוצאה: {entry.verified.value}
-        </p> : null}
-        <button className="sod29-action" onClick={() => openNumber(entry.verified)}>להמשך בהיכל · {entry.verified.value}</button>
+        {open ? <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}>
+          <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method} trace={entry.verified.trace}
+            expectedValue={entry.verified.value} depth="S2" />
+        </React.Suspense> : null}
+        <button className="sod29-action" onClick={() => openNumber(entry.verified)}>לדף המספר {entry.verified.value}</button>
         <details><summary>פרטי האימות</summary><pre>{JSON.stringify(entry.verified.trace, null, 2)}</pre></details>
       </> : <p role="status">החישוב אינו זמין לאימות כעת. אין החלפה בשיטה אחרת.</p>}
     </section>)}
@@ -154,7 +158,12 @@ export default function WorldSourceStory({ research, shell, topicSlug = null }) 
         <div className="sod29-discovery-media">
           <CanonicalMediaFigure2029 item={witness.source.item} alt={`פתח מקור מלא: ${witness.title}`} primary onOpen={remember} contextNote={witness.reason} />
           <p className="sod29-discovery-source-label">מקור אחד · {groupCount} {witness.source.item.postPlacement ? 'הופעה בפוסט' : 'הופעות בגלריות'} · לחיצה פותחת את התמונה בשלמותה</p>
-          <SourceHistory item={witness.source.item} remember={remember} />
+          <SourceHistory item={witness.source.item} remember={remember} openGallery={(event, target, placement) => {
+            if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            remember();
+            leave(target, { id: placement.galleryImageId, type: 'image', label: placement.originalName || witness.title, href: target });
+          }} />
         </div>
         <div className="sod29-discovery-copy">
           <span className="sod29-discovery-eyebrow">{witness.eventLabel || 'מקור היסטורי · רמזי גאולה'}</span>

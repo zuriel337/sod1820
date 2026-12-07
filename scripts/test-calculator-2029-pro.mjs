@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import { englishAll } from "../src/lib/englishGematria.js";
 import {
   CALCULATOR_INPUT_KIND as KIND,
@@ -12,6 +13,7 @@ import { ledgerFromFinding } from "../src/lib/research/calculator2029Ledger.js";
 import { buildCalculationSelection, normalizeCalculatorMethods } from "../src/lib/research/calculator2029Model.js";
 import { buildCalculatorShareUrl, parseCalculatorShareState } from "../src/lib/research/calculator2029Viral.js";
 import { buildCalculator2029FastPreview } from "../src/lib/research/calculator2029FastPreview.js";
+const { CALCULATOR_PRO_SEO } = await import("../src/lib/research/calculatorProSeo2029.js");
 
 // ── input classification ──
 const kind = (text) => classifyCalculatorInput(text).kind;
@@ -112,8 +114,19 @@ assert.equal(ledgerFromFinding({ projection: { dimensions: { trace: { steps: ["�
 const pro = fs.readFileSync("src/pages/CalculatorPro2029Page.jsx", "utf8");
 assert.match(pro, /data-experience-surface="calculator-pro-2029"/);
 assert.match(pro, /<Sod2029Shell[\s\S]*?surface="number"/);
-assert.match(pro, /path:\s*window.location.pathname/);
-assert.match(pro, /noindex:\s*true/);
+// Execute the actual SEO object under both existing compiler profiles. A fixed
+// old pathname is not the public cutover contract; ordinary search stays noindex.
+const seoObject = pro.match(/applySeo\(\{([\s\S]*?)\}\);/)?.[1];
+assert.ok(seoObject, "the professional page retains an explicit SEO declaration");
+for (const publicRelease of [false, true]) for (const search of ["", "?q=fixture"]) {
+  const seo = vm.runInNewContext(`({${seoObject.replaceAll("import.meta.env", "buildEnv")}})`, {
+    buildEnv: { VITE_PUBLIC_READING_RELEASE: publicRelease ? "public-reading-20261101" : "false" },
+    CALCULATOR_PRO_SEO, // the page reads its title/description from the one calculator wording source (21.11.2026)
+    location: { pathname: "/2029/calculator", search },
+  }, { timeout: 100 });
+  assert.equal(seo.path, publicRelease ? "/gematria" : "/2029/calculator");
+  assert.equal(seo.noindex, !publicRelease || Boolean(search));
+}
 assert.match(pro, /useCalculatorRow/);
 assert.match(pro, /useMethodLedger/);
 assert.match(pro, /buildGematriaPresentationModel/);
@@ -121,7 +134,8 @@ assert.match(pro, /CalculatorDuo2029/);
 assert.match(pro, /CalculatorLedgerCard2029/);
 assert.match(pro, /CalculatorOpening2029/);
 assert.match(pro, /role="tablist"/);
-assert.match(pro, /introVariant="none"/);
+assert.match(pro, /introVariant="compact"\s+symbol=\{<NavigationIcon2029 name="calculator" \/>\}\s+title=\{CALCULATOR_PRO_SEO\.heading\}/);
+assert.doesNotMatch(pro, /<h1 className="sod29-kicker">/);
 // no Hebrew-numeral (של״ז) display on the professional page
 assert.doesNotMatch(pro, /hebrewReferenceNumber|hebrewNumeral/);
 const hook = fs.readFileSync("src/lib/research/useCalculatorRow.js", "utf8");
@@ -139,10 +153,10 @@ assert.doesNotMatch(pro, /getAiAnalysis|ai-analyze|functions\.invoke/);
 assert.match(pro, /selectedMethod && !selectedMethod\.previewOnly && row\.canonicalSettled/);
 assert.match(pro, /useIsDesktop/);
 const app = fs.readFileSync("src/App2029.jsx", "utf8");
-assert.match(app, /path="\/calculator" element=\{<CalculatorPro2029Page \/>\}/);
+assert.match(app, /path="\/2029\/calculator" element=\{<CalculatorPro2029Page \/>\}/);
 const vercel = fs.readFileSync("vercel.json", "utf8");
-assert.match(vercel, /"source": "\/calculator",\s*"destination": "\/2029\.html"/);
-assert.match(vercel, /"source": "\/calculator",\s*"headers"/);
+assert.match(vercel, /"source": "\/2029\/calculator",\s*"destination": "\/2029\.html"/);
+assert.match(vercel, /"source": "\/2029\/calculator",\s*"headers"/);
 
 // ── AI analysis card: explicit click, same Raziel transport, engine facts only ──
 const ai = fs.readFileSync("src/components/gematria2029/CalculatorAiAnalysis2029.jsx", "utf8");
@@ -159,7 +173,7 @@ assert.match(pro, /CalculatorAiAnalysis2029/);
 const community = fs.readFileSync("src/pages/Calculator2029Page.jsx", "utf8");
 assert.match(community, /classifyCalculatorInput/);
 assert.match(community, /filterProfileRowsForInput/);
-assert.match(community, /\/calculator\?q=/);
+assert.match(community, /\/2029\/calculator\?q=/);
 assert.match(community, /המשך במחשבון המקצועי/);
 
 console.log("calculator 2029 professional + input/English lane contract: PASS");

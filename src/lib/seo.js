@@ -5,6 +5,13 @@ import { resolveThumb, isVideoUrl } from "./thumbResolve.js"; // Thumbnail Valid
 // כתובת האתר הקנונית (דומיין המותג). לשנות כאן אם הדומיין משתנה.
 export const SITE_URL = "https://sod1820.co.il";
 export const SITE_NAME = "SOD1820";
+// Approved homepage identity, projected by the existing client and OG owners. Wording: ZURIEL 21.11.2026 (#1470), verbatim
+// (geresh ׳ and gershayim ״ as in the issue). The home document's readable words are in homePublicWords2029.js (server only).
+export const PUBLIC_HOME_SEO = Object.freeze({
+  fullTitle: "כי לה׳ המלוכה | רמזי הגאולה, גימטריה וצפנים בתורה",
+  description: "סוד 1820 — תיעוד אירועים ורמזי הגאולה דרך מספרים, מילים ופסוקים. גלו את מפת המציאות, חקרו במחשבון הגימטריה ובצופן התנ״כי, ועיינו במקורות ובמחקרים.",
+  path: "/",
+});
 export const DEFAULT_DESC =
   "אתר כי לה' המלוכה – רמזי הגאולה הגדול בעולם. 14 שנות מחקר, תוכנת דילוגי אותיות, מחשבון גימטריה, עץ המספרים, מאגר חי של צפנים, גילויים ותובנות וכלים לקריאת המציאות בשפת המספרים.";
 // תמונת ברירת מחדל לשיתוף — PNG (לא SVG: רשתות חברתיות וגוגל לא מציגות SVG).
@@ -58,24 +65,44 @@ function upsertLink(rel, href) {
  * @param {string} [o.image]       תמונת שיתוף (URL מלא)
  * @param {string} [o.type]        og:type ("website" / "article")
  * @param {boolean} [o.noindex]    האם לחסום אינדוקס (דפי ניהול)
+ * @param {boolean} [o.follow]     עם noindex: דף ציבורי שאינו מאושר לאינדוקס אך הקישורים בו נשארים נסרקים ("noindex, follow", כמו התגית
+ *                                 מהשרת). בלי follow, noindex נשאר "noindex, nofollow" (דפים פרטיים, סגורים וניהול).
  * @param {string} [o.publishedTime] תאריך פרסום (ISO) — למאמרים
  * @param {string} [o.modifiedTime]  תאריך עדכון (ISO) — למאמרים
  * @param {string} [o.author]        שם הכותב — למאמרים
  * @param {string[]} [o.tags]        תגיות — למאמרים (article:tag)
  * @param {string} [o.section]       קטגוריה ראשית — למאמרים (article:section)
  */
+// The site name is added once, here, for every page: a caller that already ends its title with it ("העולם · SOD1820", "ספר · SOD1820") must not get it twice.
+export function composeSeoTitle(title) {
+  const text = String(title ?? "").trim();
+  if (!text) return SITE_NAME;
+  return text === SITE_NAME || text.endsWith(` · ${SITE_NAME}`) ? text : `${text} · ${SITE_NAME}`;
+}
 export function applySeo(o = {}) {
   if (typeof document === "undefined") return;
   const description = o.description || DEFAULT_DESC;
-  const title = o.fullTitle ? o.fullTitle : (o.title ? `${o.title} · ${SITE_NAME}` : `${SITE_NAME}`);
+  const title = o.fullTitle ? o.fullTitle : composeSeoTitle(o.title);
   const path = o.path != null ? o.path : window.location.pathname;
   const canonical = SITE_URL + (path === "/" ? "" : path);
   const image = o.image || DEFAULT_IMAGE;
   const type = o.type || "website";
 
   document.title = title;
+  // Measurement consumes this existing SEO projection after it belongs to the
+  // current route. An old SPA title must never label the next page's view.
+  const titleElement = document.head.querySelector("title");
+  if (titleElement) {
+    titleElement.dataset.analyticsRoute = window.location.pathname;
+    titleElement.dataset.analyticsPath = path;
+    titleElement.dataset.analyticsPublic = String(!o.noindex || o.follow === true);
+  }
   upsertMeta("name", "description", description);
-  upsertMeta("name", "robots", o.noindex ? "noindex, nofollow" : "index, follow");
+  const protectedPreview = import.meta.env?.VITE_INTEGRATED_PREVIEW === "true";
+  // The browser tag and the server tag (api/og.js) are one decision: a public page that is not admitted for indexing is
+  // "noindex, follow"; private, closed and protected-review pages stay "noindex, nofollow".
+  upsertMeta("name", "robots", protectedPreview ? "noindex, nofollow"
+    : o.noindex ? (o.follow === true ? "noindex, follow" : "noindex, nofollow") : "index, follow");
   upsertLink("canonical", canonical);
 
   upsertMeta("property", "og:site_name", SITE_NAME);
@@ -165,7 +192,7 @@ export function setEntityJsonLd({ term, value, isNumber, path, description, imag
       "@id": canonical + "#breadcrumb",
       itemListElement: [
         { "@type": "ListItem", position: 1, name: "בית", item: SITE_URL },
-        { "@type": "ListItem", position: 2, name: "מספרים", item: SITE_URL + "/numbers" },
+        { "@type": "ListItem", position: 2, name: "מספרים", item: SITE_URL + "/number" },
         { "@type": "ListItem", position: 3, name, item: canonical },
       ],
     },
@@ -529,7 +556,7 @@ function removeMeta(attr, key) {
   if (typeof document === "undefined") return;
   document.head.querySelectorAll(`meta[${attr}="${key}"]`).forEach(el => el.remove());
 }
-function setJsonLd(id, obj) {
+export function setJsonLd(id, obj) {
   if (typeof document === "undefined") return;
   const clean = JSON.parse(JSON.stringify(obj)); // מסיר undefined
   let el = document.getElementById(id);
@@ -541,7 +568,7 @@ function setJsonLd(id, obj) {
   }
   el.textContent = JSON.stringify(clean);
 }
-function removeJsonLd(id) {
+export function removeJsonLd(id) {
   if (typeof document === "undefined") return;
   document.getElementById(id)?.remove();
 }

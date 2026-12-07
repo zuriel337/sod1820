@@ -100,6 +100,31 @@ blocked(intentOf(), factsOf({ existing_slugs: new Set(["voice-from-nations"]) })
 blocked(intentOf({ slug: "" }), factsOf(), "SLUG_REQUIRED");
 blocked(intentOf(), factsOf({ transcripts: [{ lang: "", is_original: true }] }), "SOURCE_LANGUAGE_UNKNOWN");
 
+// A canonical Ogg original and its native playback window use the same verified storage identity.
+{
+  const original = PUB + "sod1820/2029/audio/2026/11/11111111-2222-5333-8444-555555555555/original.ogg";
+  const audioPost = (src, tag = "audio") => intentOf({
+    kind: "text",
+    language_policy: {},
+    content: `<${tag} src="${src}"></${tag}><p>${fx.intent.source_attribution.credit_text}</p>`,
+  });
+  const textFacts = factsOf({ media: null, transcripts: [] });
+  for (const src of [original, original + "#t=18.5,97.6665"]) {
+    const r = run(audioPost(src), textFacts);
+    assert.equal(r.state, "READY", JSON.stringify(r.blockers));
+    assert.equal(r.bundle.args.p_content, audioPost(src).content);
+  }
+  for (const src of [
+    original + "#t=5,1",
+    original + "#t=1,5#other",
+    original + "?token=secret#t=1,5",
+    original.replace("/public/media/", "/sign/media/") + "#t=1,5",
+    "https://other.example/original.ogg#t=1,5",
+    original.replace("original.ogg", "other.ogg") + "#t=1,5",
+  ]) blocked(audioPost(src), textFacts, "RAW_EXTERNAL_MEDIA_IDENTITY");
+  blocked(audioPost(original + "#t=1,5", "iframe"), textFacts, "RAW_EXTERNAL_MEDIA_IDENTITY");
+}
+
 // 3b. Canonical 2029 path + exact poster path; transition CONTINUATION -> READY once the poster fact appears.
 {
   assert.match(sv.planned_storage_path, /^sod1820\/2029\/video\/\d{4}\/\d{2}\/[0-9a-f-]{36}\/original\.mp4$/);

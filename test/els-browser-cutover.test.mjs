@@ -68,7 +68,13 @@ async function withHarness(fn, { mode = 'ok', onboarded = true, hiddenBridge = f
     if (req.url === '/oracle' && req.method === 'POST') {
       let b = ''; req.on('data', (c) => (b += c)); req.on('end', () => {
         const m = JSON.parse(b); calls.push(m);
-        const out = m.mode === 'down' ? { ok: false, error: 'bridge_error' } : m.op === 'verify_batch' ? oracleVerify(m.payload, m.reject) : { ok: false, error: 'unsupported' };
+        const { scope, term } = m.payload;
+        const corpus_id = scope === 'tanakh' ? '0b022e8eef6f9c16a20c3836c11e652e5cac45469016766f7f4fc670c9f84e1b' : '0b022e8eef6f9c16';
+        const orderedEmpty = { ok: true, result: { status: 'EXECUTED_EMPTY', contract: 'els_search_page_v1',
+          scope, corpus_id, input: { normalized: term }, completion: { executed: true }, hits: [] } };
+        const out = m.mode === 'down' ? { ok: false, error: 'bridge_error' }
+          : m.op === 'verify_batch' ? oracleVerify(m.payload, m.reject)
+          : m.op === 'page' ? orderedEmpty : { ok: false, error: 'unsupported' };
         res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(out));
       }); return;
     }
@@ -501,10 +507,10 @@ test('browser: native search operations correlate progress, canonical completion
     await nativeSend(page, { type: 'native-search', requestId: 302, request: { kind: 'regular', term: 'אליהו', scope: 'torah' } });
     await waitOperation(page, 'search', 302, 'error');
     current = await latestState(page);
-    assert.equal(current.term, 'אליהו');
-    assert.equal(current.status, 'candidate');
-    assert.equal(current.verification.negative_authority, false);
-    assert.ok(!current.axis && !current.matrix, 'a verifier failure exposes no governed coordinates');
+    assert.equal(current.term, 'משיח');
+    assert.equal(current.verification.state, 'MATCH');
+    assert.ok(current.axis && current.matrix, 'the prior verified matrix survives a failed replacement');
+    assert.equal((await states(page)).some(state => state.term === 'אליהו' && state.axis), false, 'the failed operation exposes no new governed coordinates');
     await page.evaluate(() => { window.__mode = 'ok'; });
     await nativeSend(page, { type: 'native-search', request: { kind: 'regular', term: 'זזזזז', scope: 'torah', seq: 303 } });
     await waitOperation(page, 'search', 303, 'empty');
@@ -580,8 +586,18 @@ test('browser: findings operation completion follows canonical verification and 
     assert.equal(await page.evaluate(index => window.__log.slice(index).some(message => message.type === 'operation' && message.kind === 'findings' && message.requestId === 402), completedEvents), false, 'later candidate verification cannot reopen the completed operation');
     assert.equal((await operations(page)).filter(operation => operation.kind === 'findings' && operation.requestId === 402).at(-1).status, 'done');
     await page.evaluate(() => { window.__mode = 'down'; });
+    // ZURIEL 18.11.2026: an occurrence the canonical verifier already answered keeps that verdict on a redraw (same word, corpus and cells),
+    // so an edit that keeps "אל" needs no new call, completes, and its verified marks stay while the verifier is down.
+    const callsBeforeKeep = calls.length;
     await nativeSend(page, { type: 'update-findings', requestId: 403, findings: [{ t: 'אל', color: '#123456' }] });
-    await waitOperation(page, 'findings', 403, 'error');
+    await waitOperation(page, 'findings', 403, 'done');
+    const kept = await latestState(page);
+    assert.ok(kept.findings[0].hits.some(hit => hit.selected && hit.shown && hit.verified), 'already verified occurrences keep their canonical verdict');
+    assert.ok(kept.matrix.marks.some(mark => mark.color === '#123456'), 'and stay on the matrix');
+    assert.equal(calls.length, callsBeforeKeep, 'no verification call for occurrences already answered');
+    // A word never verified in this session still needs the verifier: when it is down, its occurrences stay opaque candidates.
+    await nativeSend(page, { type: 'update-findings', requestId: 404, findings: [{ t: 'לא', color: '#123456' }] });
+    await waitOperation(page, 'findings', 404, 'error');
     const failed = await latestState(page);
     assert.ok(failed.findings[0].hits.some(hit => hit.selected && !hit.verified), 'failed selected occurrences remain opaque candidates');
     assert.ok(failed.findings[0].hits.every(hit => !hit.verified && hit.hitId === null && hit.axisDistance === null));
@@ -1145,7 +1161,19 @@ test('browser: native finding can show three verified occurrences then hide exac
     const shown=current.findings[0].shown;
     assert.equal(shown.length,3);
     await nativeSend(page,{type:'native-finding-control',term:'אל',action:'toggle-hit',hitId:shown[1]});
-    await page.waitForFunction(()=>window.__log.filter(m=>m.type==='state').at(-1)?.findings?.[0]?.shown?.length===2);
+    try {
+      await page.waitForFunction(()=>window.__log.filter(m=>m.type==='state').at(-1)?.findings?.[0]?.shown?.length===2);
+    } catch (error) {
+      const snapshot = await page.evaluate(expected => ({ expected, oraclePending: window.__oraclePending,
+        states: window.__log.filter(m => m.type === 'state').slice(-4).map(m => ({status:m.status,axis:m.axis,
+          findings:m.findings?.map(w => ({t:w.t,shown:w.shown,revision:w.revision,
+            hits:w.hits?.filter(h => h.shown || expected.includes(h.hitId))}))})),
+        operations: window.__log.filter(m => m.type === 'operation').slice(-4),
+      }), shown);
+      console.error('Hide-occurrence failure state:', JSON.stringify(snapshot));
+      error.message += '\nHide-occurrence failure state: ' + JSON.stringify(snapshot);
+      throw error;
+    }
     const hidden=await latestState(page);
     assert.deepEqual(hidden.findings[0].shown,[shown[0],shown[2]],'only selected occurrence hidden');
     for (const count of [1, 4, 2]) {

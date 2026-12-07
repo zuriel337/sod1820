@@ -1,48 +1,37 @@
-import { gematriaTraceLines, traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
+import { traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import WatchButton from "../WatchButton.jsx";
-import { SHARE_SITE } from "../../lib/share.js";
-import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import NumberCore2029 from "./NumberCore2029.jsx";
+import EnglishGematriaLane2029 from "../gematria2029/EnglishGematriaLane2029.jsx";
+import { CALCULATOR_INPUT_KIND, classifyCalculatorInput, filterProfileRowsForInput } from "../../lib/research/calculator2029Input.js";
 import { fetchEntityHubProjection } from "../../lib/research/entityHubProjection.js";
 import { fetchGematriaMethodTrace } from "../../lib/research/gematriaTrace.js";
 import {
   buildNumberCoreProjection,
+  documentedNumberAnchorExpression,
   fetchNumberMethodProfile,
   fetchNumberHiddenCrossings,
   methodProfileEntry,
   methodKey as familyMethodKey,
   phraseOf,
 } from "../../lib/research/numberCoreProjection.js";
-import { getAllValuePhrases, langLinksList } from "../../lib/supabase.js";
-import { buildNumberExpressionHandoff, numberWindowSourceReturn } from "../../lib/research/numberExpressionFocus.js";
-import { PaletteProvider, useNumber2029Scope } from "../../lib/palette.js";
+import { getAllValuePhrases, langLinksList } from "../../lib/supabaseApi2029.js";
+import { numberExpressionFocusHref, numberReadingReturnHref, parseNumberExpressionFocus } from "../../lib/research/numberExpressionFocus.js";
+import { defaultNumberReadingExpression } from "../../lib/research/numberReadingOrder.js";
 import "./numberDrawer2029.css";
+import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 
 const NUMBER_METHOD_RESULT_CACHE = new Map();
+const EMPTY_METHOD_PROFILE = Object.freeze([]);
 const clean = (value) => value == null ? "" : String(value).trim();
 const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_/]/g, "");
 const isRegularMethodIdentity = (value) => normalizedMethodName(value) === "רגיל";
 const numberContextSignature = (root, expression, methodKey) => `${root ?? ""}|${clean(expression)}|${clean(methodKey)}`;
 
-function anchorExpression(fact, root) {
-  const text = clean(fact);
-  if (!text || !text.includes("=")) return "";
-  return clean(text.split("=").slice(1).join("="))
-    .replace(new RegExp(`^${root}\\s*`), "")
-    .replace(/\([^)]*\)\s*$/, "")
-    .trim();
-}
-
-
-
-function defaultExpression(data, root, contextExpression) {
-  const fromContext = clean(contextExpression);
-  if (fromContext) return fromContext;
-  const anchor = anchorExpression(data?.anchorProfile?.row?.fact, root);
-  if (anchor) return anchor;
+function fallbackExpression(data, root) {
   const families = Array.isArray(data?.gematria?.families) ? data.gematria.families : [];
+  const anchor = documentedNumberAnchorExpression(data?.anchorProfile?.row?.fact, root, families);
+  if (anchor) return anchor;
   for (const group of families) {
     const phrase = phraseOf(group?.phrases?.[0]);
     if (phrase) return phrase;
@@ -56,24 +45,21 @@ export default function NumberDrawer2029({
   research,
   go,
   openRaziel,
-  sourceReturn: sourceReturnFromShell = null,
 } = {}) {
-  const numberScope = useNumber2029Scope();
   const location = useLocation();
-  const sourceReturn = useMemo(() => sourceReturnFromShell || numberWindowSourceReturn(context, {
-    href: `${location.pathname}${location.search}${location.hash}`,
-    locator: target?.locator || context?.selection?.locator,
-  // The window may change Research Context; its underlying source stays fixed.
-  }), [sourceReturnFromShell, location.pathname, location.search, location.hash, target?.type, target?.id, target?.locator]); // eslint-disable-line react-hooks/exhaustive-deps
   const targetNumber = target?.type === "number" ? traceNumber(target?.id) : null;
+  const sameNumberPage = targetNumber != null && isNumberPagePath(location.pathname)
+    && traceNumber(location.pathname.replace(/\/$/, "").split("/").at(-1)) === targetNumber;
+  const pageFocus = sameNumberPage ? parseNumberExpressionFocus(location.search) : null;
   // A contextual Learn/Inspect handoff may carry an already-selected phrase + method + result.
   // These values seed selection/navigation only; NumberDrawer still fetches the canonical
   // method profile and trace before rendering calculation truth.
   const targetResultRoot = traceNumber(target?.resultValue ?? target?.number);
-  const targetMethodKey = clean(target?.method || target?.methodKey);
+  const targetMethodKey = clean(target?.method || target?.methodKey || pageFocus?.method);
   const contextRoot = context?.subject?.type === "number" ? traceNumber(context.subject.id) : null;
   const contextExpression = clean(context?.selection?.expression);
-  const initialExpression = target?.type === "phrase" ? clean(target.expression || target.label || target.id) : (targetNumber != null ? "" : contextExpression);
+  const requestedExpression = clean(target?.expression) || (target?.type === "phrase" ? clean(target.label || target.id) : clean(pageFocus?.expression));
+  const initialExpression = requestedExpression || (targetNumber == null ? contextExpression : "");
   const initialMethodKey = targetMethodKey || clean(context?.selection?.method);
   const initialRoot = targetNumber ?? targetResultRoot ?? contextRoot;
 
@@ -87,16 +73,19 @@ export default function NumberDrawer2029({
     root: traceNumber(initialRoot),
   } : null);
   const [dataState, setDataState] = useState({ loading: false, data: null, error: null, key: null });
-  const [profileState, setProfileState] = useState({ loading: false, rows: [], error: null, expression: null });
+  const [profileState, setProfileState] = useState({ loading: false, rows: [], error: null, expression: "" });
+  const inputInfo = useMemo(() => classifyCalculatorInput(expression), [expression]);
+  const profileRows = profileState.expression === clean(expression) ? profileState.rows : EMPTY_METHOD_PROFILE;
   const [selectedMethodKey, setSelectedMethodKey] = useState(initialMethodKey);
+  // The profile fetch resolves later than the render that started it; read the latest requested method
+  // from a ref so a method selected meanwhile (e.g. a Golden "מסתתר" entry) is never replaced by profile[0].
+  const selectedMethodKeyRef = useRef(initialMethodKey);
+  selectedMethodKeyRef.current = selectedMethodKey;
   const [traceState, setTraceState] = useState({ loading: false, finding: null, error: null });
   const [methodResultState, setMethodResultState] = useState({ loading: false, data: null, error: null, key: null });
   const [languageBridgeState, setLanguageBridgeState] = useState({ loading: false, rows: [] });
-  const [regularPhraseState, setRegularPhraseState] = useState({ loading: false, rows: [] });
-  const [traceOpen, setTraceOpen] = useState(false);
-  const [hiddenCrossState, setHiddenCrossState] = useState({ loading: false, rows: [], expression: null });
-  const [crossingFocus, setCrossingFocus] = useState(null);
-  useEffect(() => { setCrossingFocus(null); }, [root, expression, selectedMethodKey]);
+  const [regularPhraseState, setRegularPhraseState] = useState({ root: null, loading: false, rows: [] });
+  const [hiddenCrossState, setHiddenCrossState] = useState({ loading: false, rows: [] });
   const internalContextSignatureRef = useRef(null);
   const modeRef = useRef(null);
   const previousSurfaceModeRef = useRef(surfaceMode);
@@ -109,7 +98,7 @@ export default function NumberDrawer2029({
     }
     const nextRoot = targetNumber ?? targetResultRoot ?? contextRoot;
     setRoot(nextRoot);
-    const nextExpression = target?.type === "phrase" ? clean(target.expression || target.label || target.id) : (targetNumber != null ? "" : clean(context?.selection?.expression));
+    const nextExpression = requestedExpression || (targetNumber == null ? contextExpression : "");
     const nextMethodKey = targetMethodKey || clean(context?.selection?.method);
     setExpression(nextExpression);
     setInput(nextExpression || (nextRoot != null ? String(nextRoot) : ""));
@@ -120,8 +109,6 @@ export default function NumberDrawer2029({
       methodKey: nextMethodKey || null,
       root: traceNumber(nextRoot),
     } : null);
-    setTraceOpen(false);
-    setCrossingFocus(null);
   }, [
     target?.type,
     target?.id,
@@ -134,18 +121,19 @@ export default function NumberDrawer2029({
     targetNumber,
     targetResultRoot,
     targetMethodKey,
+    requestedExpression,
     contextRoot,
-    context?.selection?.expression,
+    contextExpression,
     context?.selection?.method,
   ]);
 
   useEffect(() => {
     if (!Number.isSafeInteger(root)) {
-      setDataState({ loading: false, data: null, error: null });
+      setDataState({ key: null, loading: false, data: null, error: null });
       return undefined;
     }
     let alive = true;
-    setDataState({ loading: true, data: null, error: null });
+    setDataState({ key: root, loading: true, data: null, error: null });
     fetchEntityHubProjection({
       type: "number",
       key: String(root),
@@ -154,36 +142,44 @@ export default function NumberDrawer2029({
       topicLimit: 12,
     }).then((data) => {
       if (!alive) return;
-      setDataState({ loading: false, data, error: null });
-      if (!expression) {
-        const nextExpression = defaultExpression(data, root, contextExpression);
-        if (nextExpression) {
-          setExpression(nextExpression);
-          setInput(nextExpression);
-        }
-      }
+      setDataState({ key: root, loading: false, data, error: null });
     }).catch((error) => {
-      if (alive) setDataState({ loading: false, data: null, error });
+      if (alive) setDataState({ key: root, loading: false, data: null, error });
     });
-    return () => { alive = false; };
-  }, [root]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => {
-    if (!Number.isSafeInteger(root) || root < 1) {
-      setRegularPhraseState({ loading: false, rows: [] });
-      return undefined;
-    }
-    let alive = true;
-    setRegularPhraseState({ loading: true, rows: [] });
-    getAllValuePhrases(root, 500)
-      .then((rows) => { if (alive) setRegularPhraseState({ loading: false, rows: Array.isArray(rows) ? rows : [] }); })
-      .catch(() => { if (alive) setRegularPhraseState({ loading: false, rows: [] }); });
     return () => { alive = false; };
   }, [root]);
 
   useEffect(() => {
+    if (!Number.isSafeInteger(root) || root < 1) {
+      setRegularPhraseState({ root, loading: false, rows: [] });
+      return undefined;
+    }
+    let alive = true;
+    setRegularPhraseState({ root, loading: true, rows: [] });
+    getAllValuePhrases(root, 500)
+      .then((rows) => { if (alive) setRegularPhraseState({ root, loading: false, rows: Array.isArray(rows) ? rows : [] }); })
+      .catch(() => { if (alive) setRegularPhraseState({ root, loading: false, rows: [] }); });
+    return () => { alive = false; };
+  }, [root]);
+
+  useEffect(() => {
+    if (expression || !Number.isSafeInteger(root) || regularPhraseState.root !== root) return;
+    // Exact, public expressions can arrive before the deeper graph projection.
+    // Opening the core methods must not depend on that projection succeeding.
+    const next = (contextRoot === root && contextExpression) || defaultNumberReadingExpression({
+      rows: regularPhraseState.rows,
+      loading: regularPhraseState.loading,
+      fallback: dataState.key === root ? fallbackExpression(dataState.data, root) : "",
+    });
+    if (next) {
+      setExpression(next);
+      setInput((draft) => !draft || draft === String(root) ? next : draft);
+    }
+  }, [root, expression, contextRoot, contextExpression, regularPhraseState, dataState.key, dataState.data]);
+
+  useEffect(() => {
     const expr = clean(expression);
-    if (!expr || /^\d+$/.test(expr)) {
+    if (!expr || /^\d+$/.test(expr) || (!inputInfo.hebrewApplicable && !inputInfo.englishApplicable)) {
       setProfileState({ loading: false, rows: [], error: null, expression: expr });
       return undefined;
     }
@@ -192,9 +188,10 @@ export default function NumberDrawer2029({
     fetchNumberMethodProfile(expr)
       .then((rows) => {
         if (!alive) return;
-        setProfileState({ loading: false, rows, error: null, expression: expr });
-        const requested = clean(selectedMethodKey);
-        const selected = rows.find((row) => row.methodKey === requested) || rows[0] || null;
+        const applicable = filterProfileRowsForInput(rows, classifyCalculatorInput(expr));
+        setProfileState({ loading: false, rows: applicable, error: null, expression: expr });
+        const requested = clean(selectedMethodKeyRef.current);
+        const selected = applicable.find((row) => row.methodKey === requested) || applicable[0] || null;
         if (selected && selected.methodKey !== requested) setSelectedMethodKey(selected.methodKey);
         if (!Number.isSafeInteger(root) && selected?.computedValue != null) setRoot(Number(selected.computedValue));
       })
@@ -206,17 +203,17 @@ export default function NumberDrawer2029({
 
   useEffect(() => {
     const expr = clean(expression);
-    if (!expr || /^\d+$/.test(expr) || profileState.expression !== expr || !profileState.rows.length) {
-      setHiddenCrossState({ loading: false, rows: [], expression: expr });
+    if (!expr || /^\d+$/.test(expr) || !profileRows.length) {
+      setHiddenCrossState({ loading: false, rows: [] });
       return undefined;
     }
     let alive = true;
-    setHiddenCrossState({ loading: true, rows: [], expression: expr });
-    fetchNumberHiddenCrossings(expr, profileState.rows, { limit: 13 })
-      .then((rows) => { if (alive) setHiddenCrossState({ loading: false, rows: Array.isArray(rows) ? rows : [], expression: expr }); })
-      .catch(() => { if (alive) setHiddenCrossState({ loading: false, rows: [], expression: expr }); });
+    setHiddenCrossState({ loading: true, rows: [] });
+    fetchNumberHiddenCrossings(expr, profileRows, { limit: 13 })
+      .then((rows) => { if (alive) setHiddenCrossState({ loading: false, rows: Array.isArray(rows) ? rows : [] }); })
+      .catch(() => { if (alive) setHiddenCrossState({ loading: false, rows: [] }); });
     return () => { alive = false; };
-  }, [expression, profileState.rows, profileState.expression]);
+  }, [expression, profileRows]);
 
   useEffect(() => {
     const expr = clean(expression);
@@ -241,8 +238,8 @@ export default function NumberDrawer2029({
   }, [expression]);
 
   const selectedProfile = useMemo(
-    () => methodProfileEntry(profileState.expression === clean(expression) ? profileState.rows : [], selectedMethodKey),
-    [profileState.rows, profileState.expression, expression, selectedMethodKey],
+    () => methodProfileEntry(profileRows, selectedMethodKey),
+    [profileRows, selectedMethodKey],
   );
 
   useEffect(() => {
@@ -254,9 +251,8 @@ export default function NumberDrawer2029({
       expression: expr,
       methodKey: selectedProfile?.methodKey || clean(selectedMethodKey) || null,
       root: focusRoot,
-      traceOpen,
     });
-  }, [surfaceMode, expression, selectedProfile?.methodKey, selectedProfile?.computedValue, selectedMethodKey, root, traceOpen]);
+  }, [surfaceMode, expression, selectedProfile?.methodKey, selectedProfile?.computedValue, selectedMethodKey, root]);
 
   useEffect(() => {
     if (previousSurfaceModeRef.current === surfaceMode) return;
@@ -264,16 +260,16 @@ export default function NumberDrawer2029({
     requestAnimationFrame(() => modeRef.current?.focus?.());
   }, [surfaceMode]);
   const regularProfile = useMemo(
-    () => profileState.rows.find((row) => (
+    () => profileRows.find((row) => (
       isRegularMethodIdentity(row?.methodKey) || isRegularMethodIdentity(row?.displayLabel)
     )) || null,
-    [profileState.rows],
+    [profileRows],
   );
 
   useEffect(() => {
     const expr = clean(expression);
     const key = selectedProfile?.methodKey || clean(selectedMethodKey);
-    if (!expr || !key) {
+    if (!expr || !key || inputInfo.englishApplicable && !inputInfo.hebrewApplicable && !selectedProfile) {
       setTraceState({ loading: false, finding: null, error: null });
       return undefined;
     }
@@ -348,7 +344,7 @@ export default function NumberDrawer2029({
       root,
       expression,
       selectedMethodKey,
-      methodProfile: profileState.rows,
+      methodProfile: profileRows,
       families,
       topics,
       relations,
@@ -363,18 +359,11 @@ export default function NumberDrawer2029({
       journeyAvailable: Number(root) === 878,
       heroMedia: media[0] || null,
     });
-  }, [root, expression, selectedMethodKey, profileState.rows, families, topics, relations, sources, worlds, findings, timeline, media, surface, zeroScale, activityCount]);
+  }, [root, expression, selectedMethodKey, profileRows, families, topics, relations, sources, worlds, findings, timeline, media, surface, zeroScale, activityCount]);
 
   const rawTrace = traceState.finding?.projection?.dimensions?.trace || null;
   const trace = isVerifiedMethodTrace(rawTrace, { expression: expression, methodKey: selectedProfile?.methodKey || selectedMethodKey }) ? rawTrace : null;
-  const traceSteps = gematriaTraceLines(trace, { expression: expression, methodKey: selectedMethodKey });
   const activeResult = traceNumber(trace?.result ?? selectedProfile?.computedValue);
-  const crossingFocusKey = numberContextSignature(root, expression, selectedProfile?.methodKey || selectedMethodKey);
-  const verifiedCrossings = hiddenCrossState.expression === clean(expression) && !hiddenCrossState.loading
-    ? hiddenCrossState.rows : [];
-  const verifiedCrossingPartner = crossingFocus?.key === crossingFocusKey
-    && verifiedCrossings.some((item) => item.kind === "hidden_crossing" && item.partner === crossingFocus.partner)
-    ? crossingFocus.partner : null;
 
   useEffect(() => {
     const next = traceNumber(activeResult);
@@ -438,7 +427,7 @@ export default function NumberDrawer2029({
     root: stageRoot,
     expression,
     selectedMethodKey,
-    methodProfile: profileState.rows,
+    methodProfile: profileRows,
     families: stageFamilies,
     topics: stageTopics,
     relations: stageRelations,
@@ -452,10 +441,10 @@ export default function NumberDrawer2029({
     activityCount: stageActivityCount,
     journeyAvailable: stageRoot === 878,
     heroMedia: stageMedia[0] || null,
-  }), [stageRoot, expression, selectedMethodKey, profileState.rows, stageFamilies, stageTopics, stageRelations, stageSources, stageWorlds, stageFindings, stageTimeline, stageMedia, stageSurface, stageZeroScale, stageActivityCount]);
+  }), [stageRoot, expression, selectedMethodKey, profileRows, stageFamilies, stageTopics, stageRelations, stageSources, stageWorlds, stageFindings, stageTimeline, stageMedia, stageSurface, stageZeroScale, stageActivityCount]);
 
   const updateContext = (patch = {}, selectionOverride = null) => {
-    if (!Number.isSafeInteger(root) || root < 0) return;
+    if (!Number.isSafeInteger(root)) return;
     const hasOverride = selectionOverride && typeof selectionOverride === "object";
     const activeExpression = hasOverride && Object.prototype.hasOwnProperty.call(selectionOverride, "expression")
       ? clean(selectionOverride.expression) || null
@@ -473,15 +462,13 @@ export default function NumberDrawer2029({
       method: activeMethodKey,
       resultValue: activeResultValue,
     };
+    const subject = { id: String(root), type: "number", label: String(root), href: `${NUMBER_PAGE_BASE}/${root}` };
     internalContextSignatureRef.current = numberContextSignature(root, selection.expression, activeMethodKey);
-    research?.updateResearchContext?.((current) => {
-      const handoff = buildNumberExpressionHandoff({
-        context: current, root, expression: activeExpression, method: activeMethodKey,
-        resultValue: activeResultValue, sourceReturn,
-      });
-      return { ...handoff.context, ...patch,
-        dimensions: { ...handoff.context.dimensions, ...patch.dimensions } };
-    });
+    if (context?.subject?.type === "number" && String(context.subject.id) === String(root)) {
+      research?.updateResearchContext?.({ selection, lens: "number", ...patch });
+    } else {
+      research?.setResearchContext?.({ subject, selection, lens: "number", locale: context?.locale || "he", ...patch });
+    }
   };
 
   const resolveInputValue = async (rawValue) => {
@@ -493,14 +480,19 @@ export default function NumberDrawer2029({
       setExpression("");
       setSelectedMethodKey("");
       setSurfaceMode("number");
-      setTraceOpen(false);
       return;
     }
     setExpression(raw);
     setSurfaceMode("focus");
-    setTraceOpen(false);
+    setSelectedMethodKey("");
+    const language = classifyCalculatorInput(raw);
+    if (!language.hebrewApplicable) {
+      setRoot(null);
+      setOriginFocus({ expression: raw, methodKey: null, root: null });
+      return; // The existing profile effect owns the single canonical request.
+    }
     try {
-      const rows = await fetchNumberMethodProfile(raw);
+      const rows = filterProfileRowsForInput(await fetchNumberMethodProfile(raw), language);
       const regular = rows.find((row) => {
         const label = clean(row?.displayLabel || row?.methodKey).replace(/[\s"'״׳’‘\-_/]/g, "");
         return label === "רגיל" || clean(row?.methodKey) === "רגיל";
@@ -525,10 +517,9 @@ export default function NumberDrawer2029({
   };
 
   const selectMethod = (key) => {
-    const nextProfile = methodProfileEntry(profileState.rows, key);
+    const nextProfile = methodProfileEntry(profileRows, key);
     setSelectedMethodKey(key);
     setSurfaceMode("focus");
-    setTraceOpen(false);
     updateContext({}, {
       expression: clean(expression) || null,
       methodKey: nextProfile?.methodKey || clean(key) || null,
@@ -544,7 +535,6 @@ export default function NumberDrawer2029({
         expression: clean(expression),
         methodKey: selectedProfile?.methodKey || clean(selectedMethodKey) || null,
         root: traceNumber(root),
-        traceOpen,
       });
     }
     const sameRoot = root === next;
@@ -555,7 +545,6 @@ export default function NumberDrawer2029({
       setSelectedMethodKey("");
     }
     setSurfaceMode("number");
-    setTraceOpen(false);
   };
 
   const restoreOriginFocus = () => {
@@ -566,7 +555,6 @@ export default function NumberDrawer2029({
     setSelectedMethodKey(originFocus.methodKey || "");
     const restoredRoot = traceNumber(originFocus.root);
     if (restoredRoot != null) setRoot(restoredRoot);
-    setTraceOpen(originFocus.traceOpen === true);
   };
 
   const razielIntent = (intent, focus = {}) => {
@@ -589,37 +577,63 @@ export default function NumberDrawer2029({
     openRaziel?.({ razielMicroIntent: intent, numberCoreFocus });
   };
 
-  const leaveWindow = (lens) => {
-    const focus = {
-      root, expression: surfaceMode === "focus" ? expression : null,
-      method: selectedProfile?.methodKey || selectedMethodKey,
-      resultValue: activeResult,
-      methodVersion: trace?.method_version || selectedProfile?.definitionVersion || null,
-      findingId: trace ? traceState.finding?.id : null,
-      crossingPartner: verifiedCrossingPartner, verifiedCrossings, sourceReturn, lens,
-    };
-    const handoff = buildNumberExpressionHandoff({ ...focus, context });
-    if (!handoff) return;
-    research?.updateResearchContext?.((current) => buildNumberExpressionHandoff({ ...focus, context: current }).context);
-    // The source was captured before Number changed focus. Shell's default
-    // preserve would replace it with the window's already-updated context.
-    go?.(lens === "world" ? "/world" : handoff.href, { preserve: false });
+  const openPage = () => {
+    if (!Number.isSafeInteger(root)) return;
+    updateContext();
+    const href = numberExpressionFocusHref(root, surfaceMode === "focus"
+      ? {expression,method:selectedProfile?.methodKey || selectedMethodKey} : {});
+    go?.(href);
   };
-  const openPage = () => leaveWindow("number");
-  const openWorld = () => leaveWindow("world");
 
-  if (!target && !context?.subject) {
-    return <PaletteProvider value={numberScope.palette}><div className="sod29-number-drawer2029 sod29-number-drawer-empty" style={numberScope.style} data-number-scope={numberScope.scopeAttr}>
+  const openWorld = () => {
+    const focused = surfaceMode === "focus" && Boolean(clean(expression));
+    const value = (focused ? traceNumber(selectedProfile?.computedValue) : null) ?? traceNumber(root);
+    if (value == null) return;
+    const current = research?.context || context || {};
+    const method = focused ? selectedProfile?.methodKey || clean(selectedMethodKey) || null : null;
+    const selection = {
+      entityId: String(value),
+      entityType: "number",
+      expression: focused ? clean(expression) : null,
+      method,
+      resultValue: focused ? traceNumber(selectedProfile?.computedValue) : null,
+    };
+    if (selection.expression && selection.expression === current.selection?.expression) {
+      selection.locator = current.selection.locator;
+      selection.sourceRef = current.selection.sourceRef;
+    }
+    const subjectHref = numberExpressionFocusHref(value, selection);
+    research?.setResearchContext?.({
+      subject: { id: String(value), type: "number", label: String(value), href: subjectHref },
+      selection,
+      lens: "world",
+      journey: current.journey || null,
+      dimensions: { ...(current.dimensions || {}), numberHome: subjectHref, expressionFocusExplicit: focused },
+      returnTo: {
+        href: numberReadingReturnHref(location) || current.subject?.href || subjectHref,
+        label: "חזרה למקום הקריאה",
+        subject: current?.subject || null,
+        selection: current?.selection || null,
+        lens: current?.lens || null,
+        dimensions: current?.dimensions || {},
+        journey: current?.journey || null,
+      },
+    });
+    go?.("/world?focus=context", { preserve: false, state: { sodResearchIntent: "continue" } });
+  };
+
+  // A plain page has no selected subject. Its deliberate local calculation is
+  // still usable without first turning the page into saved research context.
+  if (!target && !context?.subject && root == null && !clean(expression)) {
+    return <div className="sod29-number-drawer-empty">
       <strong>מספר / ביטוי</strong>
       <p>בחר מספר או ביטוי בעמוד, או הקלד כאן.</p>
       <form onSubmit={commitInput}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="התגלות · 1237" /><button type="submit">פתח</button></form>
-    </div></PaletteProvider>;
+    </div>;
   }
 
-  return <PaletteProvider value={numberScope.palette}><div
+  return <div
     className="sod29-number-drawer2029"
-    style={numberScope.style}
-    data-number-scope={numberScope.scopeAttr}
     data-contextual-number-surface="v1"
     data-contextual-number-mode={surfaceMode}
   >
@@ -640,7 +654,7 @@ export default function NumberDrawer2029({
     </div>
 
     <form className="sod29-number-drawer-search" onSubmit={commitInput}>
-      <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" />
+      <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" dir="auto" />
       <button type="submit">פתח</button>
     </form>
 
@@ -648,40 +662,31 @@ export default function NumberDrawer2029({
     {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
     {profileState.error ? <div className="sod29-number-drawer-status error">השיטות לא נטענו כרגע מהמנוע הקנוני.</div> : null}
 
-    {surfaceMode === "focus" && clean(expression) && (traceNumber(activeResult) != null) ? <div className="sod29-surface-context-expression sod29-number-drawer-identity"><span>{clean(expression)}</span><small>{selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey)}</small><b>{Number(activeResult)}</b></div> : null}
+    {surfaceMode === "focus" && clean(expression) && (traceNumber(activeResult) != null) ? <div role="group" aria-label="מיקוד הביטוי הנבחר" className="sod29-surface-context-expression sod29-number-drawer-identity"><span>{clean(expression)}</span><small>{selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey)}</small><b>{Number(activeResult)}</b></div> : null}
 
-    {projection ? <NumberCore2029
+    <EnglishGematriaLane2029 expression={expression} canonicalRows={profileRows} />
+    {[CALCULATOR_INPUT_KIND.MIXED, CALCULATOR_INPUT_KIND.UNSUPPORTED].includes(inputInfo.kind) ? <p className="sod29-number-drawer-status">{inputInfo.notice}</p> : null}
+    {projection && (inputInfo.hebrewApplicable || !inputInfo.englishApplicable || profileRows.length > 0) ? <NumberCore2029
       projection={projection}
       stageProjection={stageProjection}
       stageLoading={methodResultState.loading}
       methodsLoading={profileState.loading}
       languageBridges={languageBridgeState.rows}
       regularExpressions={regularExpressions}
-      hiddenCrossings={verifiedCrossings}
+      hiddenCrossings={hiddenCrossState.rows}
       hiddenCrossingsLoading={hiddenCrossState.loading}
       mode="drawer"
-      shareUrl={`${SHARE_SITE}${numberExpressionFocusHref(root, surfaceMode === "focus" && clean(expression) ? { expression: clean(expression), method: selectedProfile?.methodKey || clean(selectedMethodKey) || null } : {}) || `/number/${root}`}`}
-      shareTitle={`SOD1820 · ${surfaceMode === "focus" && clean(expression) ? clean(expression) : root}`}
       traceState={traceState}
-      traceOpen={traceOpen}
-      traceSteps={traceSteps}
       traceDetail={trace}
-      onExpressionSelect={(phrase, preferredMethod = null) => {
+      onExpressionSelect={(phrase) => {
         setExpression(phrase);
         setInput(phrase);
         setSurfaceMode("focus");
-        const nextMethod = clean(preferredMethod) || regularProfile?.methodKey;
-        if (nextMethod) setSelectedMethodKey(nextMethod);
-        setTraceOpen(false);
+        if (regularProfile?.methodKey) setSelectedMethodKey(regularProfile.methodKey);
       }}
       onResolveQuery={resolveInputValue}
       onMethodSelect={selectMethod}
-      onToggleTrace={() => setTraceOpen((value) => !value)}
-      activeCrossingPartner={verifiedCrossingPartner}
-      onCrossingFocusChange={(crossing) => {
-        setCrossingFocus(crossing ? { key: crossingFocusKey, partner: crossing.partner } : null);
-        if (crossing) setSurfaceMode("focus");
-      }}
+      onOpenCrossing={(crossing) => razielIntent("explain_crossing", { kind: "crossing", partner: crossing?.partner || null, methods: crossing?.methods || [] })}
       onOpenZero={openExplicitRoot}
       onOpenResult={openExplicitRoot}
       onOpenPage={openPage}
@@ -689,8 +694,5 @@ export default function NumberDrawer2029({
       onRazielAction={razielIntent}
       onExpandRaziel={() => razielIntent("expand_panel")}
     /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לפתוח את ה־Root.</div> : null}
-    {projection && Number.isSafeInteger(Number(root)) ? <div className="sod29-number-follow-gate" data-follow-owner="WatchButton" data-follow-placement="after-core">
-      <WatchButton topic={`number:${root}`} source="number_drawer" gate ui2029 heading={`לעקוב אחרי ${root}?`} explainer="נשמור את המספר במעקב שלך באתר. עדכונים יופיעו כאן בתוך האתר; מייל או התראות נבחרים בנפרד ורק בהסכמה." label="עקוב אחרי המספר" followLabel="עוקב" />
-    </div> : null}
-  </div></PaletteProvider>;
+  </div>;
 }

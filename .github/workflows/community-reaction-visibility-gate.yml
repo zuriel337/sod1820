@@ -1,6 +1,7 @@
 name: Community Reaction Visibility
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'supabase/migrations/20260808_forum_admin_reaction_boosts.sql'
       - 'supabase/migrations/20261013062404_community_reaction_public_visibility_gate_v1.sql'
@@ -10,8 +11,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   approved-visibility:
+    if: ${{ github.event.pull_request.draft != true }}
     runs-on: ubuntu-latest
     services:
       postgres:

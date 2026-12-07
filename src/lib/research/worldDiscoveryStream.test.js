@@ -114,9 +114,21 @@ test("2029 World and bottom share the same source reader; legacy WhatsApp/privat
   assert.match(hook, /limit:\s*40, includeResearch:\s*false/);
   assert.doesNotMatch(frame, /watchWorldDiscoveryStream\(\{/);
   assert.match(frame, /<AttentionProjection[\s\S]{0,240}?feed=\{feed\}/);
-  assert.match(frame, /title="מה חדש בעולם"/);
-  assert.match(frame, /className="sod29-feed-chip" onClick=\{openAttention\}/);
-  assert.match(frame, /feed\.newCount > 0 && !transientKind/);
+  // The approved single command bar moved the same Attention/feed into Now.
+  // Keep its unread signal and shared reader, without reviving a floating chip.
+  assert.match(frame, /onClick=\{research\.elsResearchOperation\?\.task \? openWorkspace : openAttention\}/);
+  assert.match(frame, /aria-expanded=\{transientKind === \(research\.elsResearchOperation\?\.task \? TRANSIENT\.WORKSPACE : TRANSIENT\.ATTENTION\)\}/);
+  assert.match(frame, /feed\.newCount > 0 \? <span className="sod29-dock-unread"/);
+  assert.doesNotMatch(frame, /className="sod29-feed-chip"/);
+  assert.match(frame, /<GlobalLivingRibbon2029 \/>/);
+  assert.doesNotMatch(frame, /<GlobalLivingRibbon2029[^>]*feed=\{/);
+  assert.match(frame, /<NowPublications2029 feed=\{feed\}/);
+  // ZURIEL temporarily hid the source Companion site-wide. The same public
+  // reader still serves Now; the approved static renewal notice has no feed
+  // dependency. Context is independently mounted.
+  assert.doesNotMatch(frame, /<CompanionPanel2029/);
+  assert.match(frame, /<SurfaceContextRail2029/);
+  assert.equal((frame.match(/useSystemFeed2029\(/g) || []).length, 1);
   assert.match(frame, /const openAttention = useCallback\(\(\) => openTransient\(TRANSIENT\.ATTENTION\)/);
 });
 
@@ -166,11 +178,20 @@ test("new public World uses the composed story and sources without a feature tog
   const world = readFileSync(new URL("../../pages/World2029Page.jsx", import.meta.url), "utf8");
   const reader = readFileSync(new URL("./worldDiscoveryStream.js", import.meta.url), "utf8");
   const flight = readFileSync(new URL("../../components/research/WorldFlightStory2029.jsx", import.meta.url), "utf8");
-  assert.match(world, /if \(!controlMode\) return <>/);
+  assert.match(world, /activeView === WORLD_LANDING_VIEW\.START/);
+  assert.match(world, /activeView === WORLD_LANDING_VIEW\.CONNECTIONS/);
+  assert.doesNotMatch(world, /if \(!controlMode\)/);
   assert.doesNotMatch(world, /VITE_WORLD_2029_ENABLED/);
   assert.doesNotMatch(world, /import\.meta\.env\.VITE_INTEGRATED_PREVIEW\s*===\s*["']true["']\)\s*&&\s*!controlMode/);
   assert.match(world, /<WorldFlightStory2029 research=\{research\} shell=\{shell\}/);
-  assert.match(world, /<SourceArrivalList2029 loading=\{landing\.loading\}/);
+  assert.match(world, /<WorldPublicUpdates2029 loading=\{landing\.discoveryLoading\}/);
+  assert.doesNotMatch(world, /<SourceArrivalList2029/);
+  // World/Tzvi release (337, 1.12.2026): the stream loads only where it renders, now on approach: the "חדש בעולם" view, or the
+  // start view once the reader reaches its updates section (or its anchor). The live watch follows the same condition.
+  assert.match(world, /const wantsUpdates = activeView === WORLD_LANDING_VIEW\.LIVE \|\| \(onStart && \(updatesEntered \|\| location\.hash === "#world-public-updates"\)\);/,
+    "the discovery stream must load only in the two views that render it");
+  assert.match(world, /if \(!wantsUpdates\) return;\s*let alive = true;\s*setLanding\(\(prev\) => prev\.discovery \|\| prev\.discoveryLoading/);
+  assert.match(world, /if \(landing\.discoveryLoading \|\| !landing\.discovery \|\| !wantsUpdates\) return;\s*return watchWorldDiscoveryStream\(/);
   assert.match(reader, /\.order\("modified", \{ ascending: false, nullsFirst: false \}\)/);
   assert.match(flight, /data-source-interpretation="zuriel-787"/);
 });
@@ -193,9 +214,9 @@ test("exact reviewed public section update projects once from a source, retainin
   assert.equal(item.sourceUpdate.kind, "source_fragment_revision");
   assert.equal(item.sourceUpdate.targetId, "netanyahu-77-mazal");
   assert.equal(item.sourceUpdate.revision, 184);
-  assert.equal(item.href, "/post/sharshar-elections-redemption-hints-draft#netanyahu-77-mazal", "a certified update enters the exact source unit");
+  assert.equal(item.href, "/post/sharshar-elections-redemption-hints-draft?unit=netanyahu-77-mazal#netanyahu-77-mazal", "a certified update enters the exact source unit");
   assert.equal(item.sourceUpdate.targetHref,
-    "/post/sharshar-elections-redemption-hints-draft#netanyahu-77-mazal");
+    "/post/sharshar-elections-redemption-hints-draft?unit=netanyahu-77-mazal#netanyahu-77-mazal");
 
   const feed = buildWorldDiscoveryStream({
     posts: [elections, makePost({ id: 5116, slug: "ordinary", date: "2026-10-05T00:00:00Z", modified: "2026-10-05T00:00:00Z" })]

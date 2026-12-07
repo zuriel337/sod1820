@@ -1,0 +1,730 @@
+name: 2029 Live Contracts
+
+# Static, dependency-free contracts that must survive the retirement of the Legacy runtime.
+# The assertions were salvaged from Legacy-era tests (see the header of each script); nothing here is new behaviour, a threshold or a budget.
+# It runs on every pull request to main and can be dispatched by hand. No network, no browser, no secrets.
+# The second job, perf-contracts-2029, builds the app and runs speed contracts that existed but ran nowhere (today: the Realtime/Phoenix chunk stays out of the 2029 entry).
+# The third job, release-contracts-2029, runs release-path contracts that also ran nowhere: the server document metadata for public routes, the Beit Midrash strips, the production service worker, and the Number page (projection reads and the phone first screen).
+# Its later steps (5.11.2026) add the contract suites of five surfaces that were green on main but ran in no workflow, plus one new contract:
+# the Number page, Beit Midrash, the calculator, the Bible code opened to the public in its Classic form (release policy, URL continuity and the production worker transport),
+# and the navigation symbols (every destination has its own catalogued picture; none is shared or silently falls back).
+# The top bar contract (the crown at the centre, dark glass, the rounded arc) lives here too.
+# The mounted calculator tests need react-test-renderer; it is installed for that one step only, pinned and without touching package.json or the lockfile, exactly as research-sync-gate.yml does.
+# No threshold, budget or baseline is added or changed here; every file below passed on a clean `npm ci` checkout before it was wired.
+# 11.11.2026: the first job also runs the G1 agent-routing smoke. It is the one step here that fetches anything: the single main commit that
+# G1 captured on 9.10.2026, by SHA, depth 1, from this public repository (no tags, no credentials). The release job also runs the content series contracts.
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  live-contracts-2029:
+    name: live-contracts-2029
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Canonical presentation contract (pure presentation functions, Home 2029, fast preview, public OG, number message)
+        run: node scripts/test-2029-canonical-presentation.mjs
+      - name: Live static contracts (sitemap, Heichal entry, ELS 2029 page, early access, WhatsApp edge functions, research viewer Human Gate)
+        run: node scripts/test-2029-live-contracts.mjs
+      - name: Avatar rendition contract (public storage avatars are served as small renditions; animation is kept)
+        run: node --test src/lib/avatar.test.js
+      # G1 reads three adapter files of its captured main commit with `git show <sha>:<path>`; a depth-1 checkout does not contain that commit,
+      # so it is fetched first. The SHA is read from G1's own captured baseline, so the fixture stays the single source.
+      - name: G1 captured main commit (the one commit the G1 smoke reads with git show; depth 1, no tags)
+        run: git fetch --no-tags --depth=1 origin "$(node -p "require('./audits/g1-agent-entry/G1_ROUTING_LIVE_BASELINE_20261009.json').main_sha")"
+      # 12.11.2026: the G1 base-vs-head checks compare the PR head with its REAL base (dated records, contract changes, laws snapshots).
+      # The base is the PR base commit; on a manual dispatch it is the tip of main. Depth 1, no tags. Without it the test FAILS in CI.
+      - name: G1 base commit (the PR base, or main on a manual dispatch; depth 1, no tags)
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          BASE="${PR_BASE_SHA:-$(git ls-remote origin refs/heads/main | cut -f1)}"
+          git fetch --no-tags --depth=1 origin "$BASE"
+          echo "G1_BASE_SHA=$BASE" >> "$GITHUB_ENV"
+      - name: G1 agent-routing smoke (the owner index and the adapters route to live owners, keep their safety literals, and the captured adapter blobs stay exact)
+        run: node --test scripts/test-g1-agent-routing-smoke.mjs
+      # The G1 enforcement code changed: its end-to-end proof runs on that exact head. Each scenario is the real G1 smoke on a real base and head
+      # in a temporary worktree (local commits only, nothing is pushed); each has an expected outcome and a refusal must be for its reason.
+      # Any unexpected outcome, or a scenario that did not run, fails. Needs bash, git (worktree), python3, node: all on ubuntu-latest.
+      - name: G1 enforcement scenarios (only when the enforcement code changes; 53 scenarios on this exact head, each must refuse or allow as recorded)
+        run: |
+          if git diff --name-only "$G1_BASE_SHA" HEAD -- scripts/lib/g1LawsSnapshotRules.mjs scripts/test-g1-agent-routing-smoke.mjs docs/reviews/contracts-enforcement-20261113/enforcement-proof/run-ci-scenarios.sh | grep -q .; then
+            bash docs/reviews/contracts-enforcement-20261113/enforcement-proof/run-ci-scenarios.sh
+          else
+            echo "The G1 enforcement code is unchanged against $G1_BASE_SHA: the scenarios are not needed for this change."
+          fi
+      - name: Contracts and enforcement package pins (package scope and counts, CL-16 independence, required-checks definition)
+        run: node --test test/contracts-enforcement-package-2029.test.mjs test/required-checks-definition-2029.test.mjs
+      - name: Group quoted-parent source proof and community admission planner, gilui-yomi and torat-haremez (#1514; no network, no DB writes)
+        run: node --test test/gilui-yomi-quoted-parent-contract.test.mjs test/gilui-community-admission-plan.test.mjs test/writer-material-home-v7-proposal.test.mjs
+
+  perf-contracts-2029:
+    name: perf-contracts-2029
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Production build
+        run: npm run build
+      - name: Realtime entry split (the deferred Realtime/Phoenix chunk is not in the 2029 entry; browser use of the SDK stays inside the checked subset)
+        run: node --test test/realtime-entry-split-2029.test.mjs
+      - name: Storage boundary (the real Storage client is not in the 2029 entry and loads on the first upload; getPublicUrl gives the real client's address; the app stays inside the checked subset)
+        run: node --test test/storage-lazy-2029.test.mjs
+      - name: First-load graph guard (shell and always-loaded chunks must not statically import the heavy modules moved to their own lazy chunks; reads the production build above)
+        run: node scripts/test-2029-first-load-graph.mjs
+      - name: Shell budget ratchet (the entry, the System Frame and its CSS may not grow and their always-loaded files may not gain a static import; a raise is a recorded ZURIEL decision; reads the production build above)
+        run: node --test test/shell-budget-2029.test.mjs && SHELL_BUDGET_ENFORCE=1 node scripts/test-2029-shell-budget.mjs
+
+  release-contracts-2029:
+    name: release-contracts-2029
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: G1 capability sources, generated actions and existing surface regressions
+        run: |
+          node --test test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+      - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
+        run: node scripts/test-2029-server-seo-ai-parity.mjs
+      - name: Beit Midrash strips move only themselves, never the page
+        run: node --test test/beit-midrash-rail-no-page-scroll-2029.test.mjs
+      - name: Design language, one Royal family (the button family is a ratchet; the other families are a warning scan that reports candidates and never fails on counts) and the Post follow panel
+        run: node --test test/button-family-guard-2029.test.mjs test/design-family-warn-2029.test.mjs test/post-follow-panel-2029.test.mjs test/royal-sheet-2029.test.mjs test/post-connections-page-help-2029.test.mjs test/post-graph-connections-2029.test.mjs test/design-contract-v2-typography.test.mjs test/research-save-storage-faults-2029.test.mjs test/personal-attention-badge-2029.test.mjs
+      - name: Production service worker contract (native public images and renditions; private reads and writes stay wrapped) and personal continuity with the installed-app metadata of the same artifact
+        run: |
+          node scripts/build-public-reading-production.mjs
+          node --test test/public-calculator-canonical-compatibility.test.mjs
+          node --test test/public-reading-production-artifact.test.mjs test/personal-continuity-2029.test.mjs test/post-document-status-edge-2029.test.mjs test/post-document-units-2029.test.mjs test/article-first-document-2029.test.mjs test/article-first-proof-fresh.test.mjs test/post-legacy-color-2029.test.mjs test/post-article-images-2029.test.mjs test/article-first-critical-css-2029.test.mjs test/fonts-2029-faces.test.mjs test/post-reading-colour-2029.test.mjs
+          node --test test/content-first-2029.test.mjs test/royal-document-2029.test.mjs test/royal-connected-assets-2029.test.mjs test/auth-lazy-2029.test.mjs test/research-reading-admission-2029.test.mjs test/personal-area-2029.test.mjs
+      - name: Authentication contract (permanent gate - the emitted production worker, the real Supabase client and the real auth module together - code requests and links, existing and new accounts, 6-10 digit codes, single-use codes, password, refresh, persistence, stale-worker recovery, no cross-user session, diagnostics without secrets)
+        run: node --test test/auth-contract-2029.test.mjs test/auth-storage-resilience-2029.test.mjs test/auth-storage-compat-2029.test.mjs src/lib/authVerifyOtp.test.js test/public-reading-full-account-transport.test.mjs
+      - name: Bible code open to the public, Classic (release policy, URL continuity, and the production worker transport; reads the protected review build generated by the step above)
+        run: node --test test/public-reading-release-2029.test.mjs test/public-url-continuity-2029.test.mjs test/public-reading-full-account-transport.test.mjs
+      - name: Public release feature state (what the release opens to everyone is open to the administrator too, and nothing waits for sign-in; what it keeps closed stays closed)
+        run: node --test test/public-release-feature-state-2029.test.mjs
+      - name: Number page contracts (value reads start with the node lookup and share one fn_number_lookup; the phone first screen keeps the number high)
+        run: node --test test/entity-graph-anchor-reuse-2029.test.mjs test/number-projection-shared-reads-2029.test.mjs test/number-mobile-first-screen-2029.test.mjs
+      # test/number-fullpage-preview-guards-2029.test.mjs is deliberately not here: its first test runs `git show dbbe91de…` on a commit of a retired
+      # preview branch, which exists only in a full clone; the checkout of this job is shallow, so it cannot run here (it failed on the first real run).
+      - name: Number page contracts, the rest of the suite (reading order, provenance, parallel projection, method experience, identity overlap, calculator return, public research)
+        run: >
+          node --test
+          test/number-ai-analysis-2029.test.mjs
+          test/number-anchor-universal-finding.test.mjs
+          test/number-calculator-return-2029.test.mjs
+          test/number-fullpage-provenance-2029.test.mjs
+          test/number-identity-overlap-2029.test.mjs
+          test/number-method-experience.test.mjs
+          test/number-method-profile-reuse-2029.test.mjs
+          test/number-parallel-projection-2029.test.mjs
+          test/number-projection-reading-2029.test.mjs
+          test/number-reading-order-2029.test.mjs
+          test/number-zvi-public-research-2029.test.mjs
+          src/lib/research/numberCrossingSemantics.test.js
+          src/lib/research/numberMathFingerprint.test.js
+          src/lib/research/numberMathProfile.test.js
+          src/lib/research/numberMathProfileFinding.test.js
+          src/lib/research/numberPhrasePresentationOrder.test.js
+          src/lib/research/number2029LiveGlass.test.js
+      - name: Gematria method display (one canonical stage for every consumer; the engine's numbers only; all 32 active methods on a committed live-engine fixture; no duplicate renderers)
+        run: node --test test/method-structure-2029.test.mjs
+      - name: Number page, Typography V2 and public addresses (the 14px floor and the type roles, one H1, the canonical /number address and its one-hop 308, legacy focus=dna, the browser robots tag follows the server)
+        run: |
+          node --test test/number-typography-v2-2029.test.mjs test/number-address-canonical-2029.test.mjs test/seo-robots-follow-2029.test.mjs test/gematria-focus-foundation-2029.test.mjs test/public-canonical-parity-repair.test.mjs
+          node scripts/test-2029-number-links-public-flag.mjs
+      # P0-A/B/C consumer contracts (PG2): source identity, occurrence and independence across Post, Topic, World and Number.
+      # All seven were green on main but ran in no workflow; they read only repository files (no network, no browser, no git history). About 5 s together.
+      # Proven on Node 24 on ci-verify/pg2-workflow-20261107 (71/71). world-corpus-continuation-2029 is bound to a committed snapshot (checksum): remove it from
+      # this list if the owner retires that audit. Wiring tests is contract coverage, not consumer acceptance.
+      - name: Source-identity consumer contracts (one witness identity, exact occurrences, no false independence, private evidence withheld, owner review API)
+        run: >
+          node --test
+          test/connection-depth-fidelity.test.mjs
+          test/one-tree-branch-contract-2029.test.mjs
+          test/world-people-sources-2029.test.mjs
+          test/world-gallery-triage-projection-2029.test.mjs
+          test/post-content-interest-2029.test.mjs
+          test/world-finding-review-api-2029.test.mjs
+          test/world-corpus-continuation-2029.test.mjs
+      # Analytics measurement contracts. All three ran in no workflow. They read only repository files and evaluate the emitted worker and the route effects in a VM
+      # (no network, no browser). public-reading-observability had silently stopped running: its end marker had been deleted from src/App2029.jsx, the slice
+      # then included `export default` and the route-effects proof failed with "module is not defined". Repaired in the same change.
+      - name: Analytics measurement contracts (public GA4 transport and labels, anonymous RUM family, the route effects that start them, one-tree analytics contract)
+        run: >
+          node --test
+          test/analytics-2029-one-tree-contract.test.mjs
+          test/ga-sync-preview-20261115.test.mjs
+          test/public-reading-real-gtag-shape.test.mjs
+          test/public-reading-observability.test.mjs
+          test/public-page-analytics-20261115.test.mjs
+          test/post-background-preload-20261115.test.mjs
+          test/post-projection-parallel-20261115.test.mjs
+          test/public-reading-analytics-worker.test.mjs
+          test/public-reading-action-measurement.test.mjs
+          test/site-coverage-2029.test.mjs
+          test/measurement-page-view-once-2029.test.mjs
+          test/measurement-identity-20261115.test.mjs
+          test/measurement-hebrew-path-20261118.test.mjs
+          test/story-2029-measurement.test.mjs
+          test/video-2029-measurement.test.mjs
+          test/community-on-demand-load-2029.test.mjs
+          test/analytics-google-seo-closure-20261118.test.mjs
+          test/gsc-sync-behaviour-20261118.test.mjs
+          test/analytics-followups-20261118.test.mjs
+          test/post-unit-actions-2029.test.mjs
+          test/egress-watch-contract-20261118.test.mjs
+          test/measurement-transport-hardening-2029.test.mjs
+          test/measurement-package-scope-20261113.test.mjs
+      - name: Navigation symbols (every destination has its own catalogued picture; none is shared and none falls back to the tools grid) and icon treatment
+        run: node --test test/navigation-symbols-distinct-2029.test.mjs test/icon-treatment-2029.test.mjs
+      # Public content (Design Contract V2 8.3, ZURIEL 12.11.2026): content visible before entry; a public research finding that has
+      # not passed the Human Gate is shown as «טרם אומת», keeps its stored status, and publishes no personal information.
+      # The old-client proofs in test/m0d-contributor-view-v2.test.mjs read earlier commits with git, so those commits are fetched first
+      # (depth 1, by SHA, no tags). Without them four of its tests report SKIPPED, never passed.
+      - name: Fetch the commits the old-client proofs read (the three earlier Production commits and the base of the public content package)
+        run: git fetch --no-tags --depth=1 origin 146f2f0e7e5e6dcd17f49af33e70808e7549ea1f ed30dc05bab6f079b771669de6206a99413dd5de aa0f6bc82b8c94286374b1f51208037502994eab 9be0c29fc52337069192b057ef1a9882c7026009
+      - name: Public content contracts (unverified public findings are labelled and never promoted; private, person-only and dossier rows stay hidden; no contact detail or contributor id is output; the contributor reader asks view v2 and falls back to v1 only while v2 is missing; old clients read v1 only; the documented scope and the reviewed SQL bytes)
+        run: >
+          node --test
+          test/public-research-candidates-visible-2029.test.mjs
+          test/public-content-privacy-2029.test.mjs
+          test/public-content-display-policy-20261113.test.mjs
+          test/m0d-contributor-view-v2.test.mjs
+          test/public-content-package-scope-20261113.test.mjs
+          test/public-content-browser-gate-20261114.test.mjs
+          test/world-all-source-findings-2029.test.mjs
+          test/world-finding-share-og-2029.test.mjs
+          test/world-public-finding-reader-2029.test.mjs
+          test/world-public-reader-contract-2029.test.mjs
+          src/lib/research/contributorFindingsProjection.test.js
+          src/components/contributor2029/publicContributor2029.test.js
+          src/components/contributor2029/publicSourceCatalog2029.test.js
+      # Content series and post classification (11.11.2026). All five were green on main but ran in no workflow. They read repository files and
+      # in-memory fixtures only (no network, no browser); they need the installed dependencies because the series modules import the Supabase client.
+      # Series admission is declared per series (by category, or by a declared author) and the same filter feeds the reader query and the row check.
+      - name: Content series and post classification contracts (series admission and catalog projection, post classification, follow targets and the follow-category alignment migration, post background artwork)
+        run: >
+          node --test
+          test/content-series-2029-projection.test.mjs
+          test/follow-category-series-alignment.test.mjs
+          test/post-backgrounds-2029.test.mjs
+          test/post-classification-2029.test.mjs
+          test/posts-follow-targets-2029.test.mjs
+      # DB foundations (package P1, 13.11.2026): the code-side contracts of the proposed SQL. Repository files only (no database, no network):
+      # the package scope and hashes, no shipped caller depends on what M0-A closes, the gallery routes and the 120 MiB ceiling stay marked.
+      - name: DB foundations contracts (package scope and hashes, M0-A closed surfaces have no shipped caller, gallery upload routes, DEF-005 exact signatures)
+        run: >
+          node --test
+          test/p1-db-foundations-package.test.mjs
+          test/m0a-db-permissions-contract.test.mjs
+          test/m0c-gallery-upload-contract.test.mjs
+      - name: Top bar (the crown at the centre, dark glass, the rounded arc; one final design, one stylesheet, and the traps it hit stay handled)
+        run: node --test test/topbar-crown-2029.test.mjs
+      - name: Bottom command bar is one row (nothing lifts the Raziel orb off the centre line of the other four controls)
+        run: node --test test/command-island-one-row-2029.test.mjs
+      - name: Beit Midrash contracts (World lenses over the governed tree attachment, methods study, learning projection, study UI, source reading, route and method definitions; the Legacy-page method-registry script was removed with the Legacy runtime in 623b8d38a)
+        run: >
+          node --test
+          test/beit-midrash-world-sections-2029.test.mjs
+          test/beit-midrash-methods-study-2029.test.mjs
+          test/beit-midrash-learning-projection-2029.test.mjs
+          test/beit-midrash-world-study-ui-2029.test.mjs
+          test/beit-midrash-source-reading-lesson-2029.test.mjs
+          test/kingdom-beit-midrash-learning-route-2029.test.mjs
+          scripts/test-beit-midrash-all-method-definitions.mjs
+      - name: Calculator contracts, static (opening, compare, classic view, equals preview, pro, semantic surface, viral, English posts)
+        run: >
+          node --test
+          scripts/test-calculator-2029-opening.mjs
+          scripts/test-calculator-2029-compare.mjs
+          scripts/test-calculator-2029-classic-view.mjs
+          scripts/test-calculator-2029-equals-preview.mjs
+          scripts/test-calculator-2029-pro.mjs
+          scripts/test-calculator-2029-semantic-surface.mjs
+          scripts/test-calculator-2029-viral.mjs
+          test/post-english-calculator-2029.test.mjs
+      - name: Calculator contracts, public canonical compatibility (reads the protected review build generated by the production step above)
+        run: node --test test/public-calculator-canonical-compatibility.test.mjs
+      - name: Calculator contracts, mounted (equals-preview lifecycle, community calculator runtime and continuity; react-test-renderer is a test-only helper, pinned, with no package or lockfile change)
+        run: |
+          npm install --no-save --package-lock=false react-test-renderer@19.3.0
+          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs
+      # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
+      - name: Previously unwired ELS contracts and mounted save privacy (every PR)
+        run: >-
+          node --test test/els-2029-research-bar.test.mjs test/els-dock-opens-panel-in-view.test.mjs
+          test/els-explicit-lexicon.test.mjs test/els-fullscreen-matrix.test.mjs
+          test/els-home-card-2029.test.mjs test/els-saved-cipher-owner-actions.test.mjs
+          test/els-save-panel-lifecycle.test.mjs
+      - name: Community calculator as Google sees it (title, description, canonical, robots from the real document handler; shared wording, structured data, Royal layer scoped and opt-in)
+        run: node --test test/community-calculator-google-20261116.test.mjs
+      - name: Static file lifetimes in the DEPLOYED config (fonts, brand images, twelve versioned Post backgrounds; documents stay no-store)
+        run: node --test test/public-static-asset-cache-20261115.test.mjs
+      - name: Historical URL release (Post canonical, researcher identity, taxonomy hydration and one-hop redirects; uses the pinned renderer from the calculator step)
+        run: node --test test/public-wp-post-canonical-20261115.test.mjs test/public-sitemap-researcher-identity-20261115.test.mjs test/public-taxonomy-canonical-20261115.test.mjs test/public-redirect-single-hop-20261115.test.mjs test/public-url-followups-20261118.test.mjs test/posts-taxonomy-ui-2029.test.mjs
+      - name: Post document speed (the spellings of one post address are requested together; first-spelling preference, failure fall-through, 503/404 answers and single-request cases unchanged)
+        run: node --test test/post-document-slug-variants-20261115.test.mjs
+      - name: Reading-mode research and continuity contracts (verified-principal research provider, exact historical pages, root vercel.json content pin; previously unwired, drifted from approved changes and repaired; the research provider test mounts the real provider and needs react-test-renderer from the step above)
+        run: node --test test/doc37-research-reading-access.test.mjs test/public-continuity-closure-2029.test.mjs test/doc37-mixed-page-readiness.test.mjs
+      - name: Post at its original address starts its source read with the page code (the real entry function against stubbed hooks; the build without the public release keeps the plain page)
+        run: node --test test/post-root-address-entry-20261115.test.mjs
+      - name: Preview worker admission policy (Preview-only write allow-list, 28 cases; repaired fixture, no product change)
+        run: node --test scripts/test-integrated-preview-auth-guard.mjs
+      # test/public-frame-access-2029.test.mjs is deliberately not here: one of its tests runs `git show 4987d7a1…` on a commit of a retired preview branch,
+      # which exists only in a full clone; the checkout of this job is shallow. Its Preview-ceiling tests were repaired and pass in a full clone.
+      - name: Frame contracts that had drifted from approved changes (opened destinations, release-aware feature state boundary, the one more panel, pinned rail budget, framed journey gate, personal layout, post-title bounds)
+        run: >
+          node --test
+          test/admin-open-destinations-2029.test.mjs
+          test/footer-2029.test.mjs
+          test/profile-notifications-hash-2029.test.mjs
+          test/unlocked-2029-preview-boundary.test.mjs
+          test/life-journey-2029-chain.test.mjs
+          test/post-topic-pinned-context-rail-2029.test.mjs
+          test/personal-area-balanced-rtl-2029.test.mjs
+          test/content-title-presentation.test.mjs
+          test/dock-more-2029.test.mjs
+          test/lock-actions-tools-2029.test.mjs
+          src/components/experience2029/frameRenewalShare2029.test.js
+      # These ran in no workflow before (they were only run by hand with npm run test:cn-sg-security), so nothing stood between a change to the edge
+      # middleware and Production. The production entry re-exports the root middleware.js, so a change to either is covered by the same run.
+      - name: Edge middleware contracts (CN and SG quarantine policy and order, the SG rate limiter and its OIDC token resolver, good bots and AI crawlers pass, bad bots are refused, bot reads have no side effect, the production entry binds the audited middleware, a warm instance never waits for the country policy read)
+        run: |
+          npm run test:cn-sg-security
+          node --test middleware.test.js test/public-reading-middleware-entry.test.mjs test/bot-read-no-side-effect.test.mjs test/bot-read-sink-guard.test.mjs test/edge-country-policy-cache.test.mjs test/edge-big-number-eligibility.test.mjs test/old-journey-410-2029.test.mjs
+      # Decision 337 (26.11.2026): the edge security probe layer and its authenticated reporting path. Offline: no network, no database, no secret.
+      - name: Edge security probe layer (403 for scanner paths, OIDC-authenticated report, signed canary, matcher coverage, login and permission paths untouched, SEO, privacy, speed)
+        run: node --test test/edge-security-probe-20261126.test.mjs test/security-probe-log-20261126.test.mjs
+      # The SQL proposals of the security package (log_security lockdown and ceiling, security monitor silence) and the community network-block proposal, applied and rolled back
+      # on an isolated real PostgreSQL of the live major version; and the staff API client. Nothing touches a shared database.
+      - name: Real PostgreSQL 17 apply/rollback of the security SQL proposals and of the community network-block proposal (isolated) and its API client
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-17 >/dev/null
+          # The runner image may also ship a newer major (18); the live database is 17.6, so pin 17 explicitly.
+          PG_BIN=/usr/lib/postgresql/17/bin
+          "$PG_BIN/postgres" --version | grep -q ' 17\.' || { echo "expected PostgreSQL 17, got $("$PG_BIN/postgres" --version)"; exit 1; }
+          PG_BIN="$PG_BIN" bash test/security-edge-realpg-20261126.sh
+          PG_BIN="$PG_BIN" bash test/community-net-blocks-20261126-realpg.sh
+          node --test src/lib/community/communityNetBlocksApi.test.js src/lib/community/communityGuestApi.test.js test/community-net-blocks-panel-2029.test.mjs
+      # Audit remediation 2026-11-06 (DEF-001, DEF-001b, DEF-002, DEF-007): offline source contracts for the e-mail exposure fix,
+      # the slash-free sitemap addresses and the rule that no workflow names a test file that does not exist.
+      - name: Audit remediation contracts (no client e-mail resolver, push RPC shape, slash-free sitemap addresses, workflow path references exist)
+        run: node --test test/def001-email-exposure-contract.test.mjs test/sitemap-no-redirecting-locs-2029.test.mjs test/sitemap-source-reuse-2029.test.mjs test/sitemap-partitions-2029.test.mjs test/start-sitemap-2029.test.mjs test/public-sitemap-reader-admission-2029.test.mjs test/public-sitemap-cache-2029.test.mjs test/ci-workflow-references-exist.test.mjs test/public-foundation-seo.test.mjs test/public-video-asset-reader-2029.test.mjs test/public-video-source-2029.test.mjs test/def005-rpc-grants-contract.test.mjs test/def012-page-views-public-build.test.mjs test/api-card-bounded-cacheable-2029.test.mjs test/gallery-river-reserved-height-2029.test.mjs test/release-visual-egress-contract.test.mjs
+
+      - name: Contracts repaired to the approved state (Raziel, World, Posts, Community, Contributors, Research Viewer, WhatsApp, Companion, golden and Preview-integration pins; previously unwired, they had drifted from merged owner-approved changes and were repaired without weakening any assertion)
+        run: >
+          node --test
+          src/components/community2029/communityPublicReading2029.test.js
+          src/components/contributor2029/publicContributor2029.test.js
+          src/components/contributor2029/publicContributorPerson2029.test.js
+          src/components/contributor2029/publicSourceCatalog2029.test.js
+          src/lib/publicContinuityReaders2029.test.js
+          src/lib/community/messageLinks.test.js
+          src/lib/community/messageNumbers.test.js
+          src/lib/community/writerCommunityReuse.test.js
+          src/lib/reactionMutation.test.js
+          src/lib/research/eventObservationCompiler.test.js
+          src/lib/research/eventSystemMethodRuntime.test.js
+          src/lib/research/goldenProjectorModes.test.js
+          src/lib/research/nasrallahPost92Golden.test.js
+          src/lib/research/razielOneShot2029.test.js
+          test/post-left-tree-rail-2029.test.mjs
+          test/guest-newsletter-dwell-2029.test.mjs
+          test/posts-video-library-2029.test.mjs
+          src/lib/research/postsVideoLibrary2029.test.js
+          test/global-living-ribbon-state.test.mjs
+          test/header-pinned-2029.test.mjs
+          test/nav-open-under-construction-2029.test.mjs
+          test/rails-one-design-2029.test.mjs
+          test/personal-self-preview-route.test.mjs
+          test/post-hierarchy-raziel-2029.test.mjs
+          test/posts-raziel-final-2029.test.mjs
+          test/raziel-center-workspace-2029.test.mjs
+          test/raziel-personal-area-companion-seam.test.mjs
+          test/raziel-safe-actions-preview.test.mjs
+          test/raziel-site-links.test.mjs
+          test/research-viewer-entity-graph-lens.test.mjs
+          test/research-viewer-graph-readpath.test.mjs
+          test/card-brand-delivery-2029.test.mjs
+          test/now-publications-2029.test.mjs
+          test/group-sources-now-2029.test.mjs
+          test/or-geula-video-share-2029.test.mjs
+          test/share-contract-2029.test.mjs
+          test/share-bar-community-2029.test.mjs
+          test/finding-share-preview-2029.test.mjs
+          test/share-link-privacy-2029.test.mjs
+          test/install-suggestion-2029.test.mjs
+          test/wa-channel-world-2029-contract.test.mjs
+          test/wa-trusted-author-tree-routing.test.mjs
+          test/world-topic-gallery-state-map-2029.test.mjs
+          test/world-gallery-entry-follow-chain-2029.test.mjs
+          test/world-one-tree-preview-2029.test.mjs
+      - name: Shared Now and Home feeds, the Compact Royal Home, and speed centre contracts
+        run: >
+          node --test
+          test/now-publications-2029.test.mjs
+          test/now-writer-pins-2029.test.mjs
+          test/gilui-yomi-now-discussion-2029.test.mjs
+          test/system-feed-public-sources-2029.test.mjs
+          test/doc37-runtime-admission.test.mjs
+          test/now-pulse-line-2029.test.mjs
+          src/lib/community/communityArchive.test.js
+          test/now-media-centred-2029.test.mjs
+          test/home-live-updates-2029.test.mjs
+          test/reading-flow-restore-2029.test.mjs
+          test/home-route-preload-2029.test.mjs
+          test/stats-no-jump-2029.test.mjs
+          test/stats-recent-meter-2029.test.mjs
+          test/home-pinned-lead-early-2029.test.mjs
+          src/lib/research/publicLibraryContinuity2029.test.js
+          test/home-featured-post-2029.test.mjs
+          test/speed-centre-2029.test.mjs
+          test/operational-metrics-2029.test.mjs
+          test/final-preparation-control-plane.test.mjs
+          test/group-youtube-card-2029.test.mjs
+          test/group-message-numbers-2029.test.mjs
+          test/community-staff-chip-2029.test.mjs
+      - name: Group images and videos on the Zvi path (proposal; the ingest routes only plain images/videos of public groups, the public copy is written only after the server's publishable answer, Edge and SQL derive the same path, the client shows a media row with the existing projection)
+        run: node --test test/group-source-media-2029.test.mjs
+      - name: Connected golden theme contract (script runner)
+        run: node scripts/test-connected-golden-2029.mjs
+      - name: Robustness and rollout-order contracts (stale-chunk recovery and error boundary, /api/card deadline and glyphs, guest/member preferences split, push and RPC deploy-order manifests, ELS bridge anonymous bearer, missing-asset 404, client read de-duplication, bot-observability migrations; the asset-miss test reads the production build generated earlier in this job)
+        run: >
+          node --test
+          test/app-recovery-2029.test.mjs
+          test/api-card-deadline-glyphs-2029.test.mjs test/api-card-request-policy-2029.test.mjs
+          test/notification-prefs-guest-member-split.test.mjs
+          test/push-subscription-rollout-order.test.mjs
+          test/rpc-deploy-order-contract.test.mjs
+          test/els-search-bridge-resolve-user.test.mjs
+          test/supabase-client-read-dedupe.test.mjs
+          src/lib/readDedupe.test.js
+          test/bot-observability-migrations.test.mjs
+          test/public-reading-asset-miss.test.mjs
+      # POST_DOCUMENT_CDN_CACHE (ZURIEL 17.11.2026, experiment): only an admitted public Post document may be kept by the platform CDN, for a
+      # bounded time and tagged by Post; browsers keep no-store; nothing a reader sends changes the kept bytes.
+      - name: Post documents may be kept by the CDN, exactly and only when public and the same for every reader; the edge gate builds a recently changed Post (and every Post while its list is unknown) fresh, never from a kept copy
+        run: node --test test/post-document-cdn-cache.test.mjs test/post-document-freshness.test.mjs
+
+      # S-62 (stage 1) and S-63 (ZURIEL 26.11.2026): the admitted-number decision and the sitemap read the SAME complete set (pages with an exact total, never a
+      # partial set, fail closed); a number document reads number_anchors once; the stage 2 CDN class for number and phrase documents stays OFF; the document
+      # is the same bytes for every reader; freshness, hidden content, a set that changes between pages and a failing read are covered.
+      - name: Number and phrase documents and the number sitemap (complete admitted set with an exact total, priority and lastmod kept, one anchor read, stage 2 CDN class off, fresh and hidden content, set changing between pages, failing read fails closed)
+        run: node --test test/admitted-numbers-2029.test.mjs test/number-phrase-document-reads-2029.test.mjs test/sitemap-numbers-complete-2029.test.mjs
+
+      - name: Performance contracts (explicit column lists and one union count instead of repeated reads, batched topic findings, gallery paging, post cover priority, footer hidden while only the loading placeholder is shown so it cannot shift, Supabase preconnect; the public-candidate test reads the production build generated earlier in this job)
+        run: >
+          node --test
+          src/lib/postReaderColumns.test.js
+          src/lib/research/home2029Pulse.test.js
+          src/lib/research/topicConvergenceBatch.test.js
+          src/lib/research/worldProminenceInputs.test.js
+          test/footer-loading-cls-2029.test.mjs
+          test/home-below-fold-cls-2029.test.mjs
+          test/image-law-home-337-2029.test.mjs
+          test/home-video-window-337-2029.test.mjs
+          test/gallery-overview-paging-2029.test.mjs
+          test/home-doc37-launch-projection.test.mjs
+          test/post2029-reading-cover.test.mjs
+          test/public-reading-public-candidate.test.mjs
+          test/shell-supabase-preconnect-2029.test.mjs
+      # Derived files (ZURIEL 1.12.2026): on failure only, regenerate the offline derived files on this merge tree and keep them as
+      # evidence with the one fix command. Nothing is committed or pushed; the job keeps contents: read. A green run skips both steps.
+      - name: Derived files on this merge tree (on failure only; evidence, nothing committed)
+        if: failure()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          out="$RUNNER_TEMP/derived-refresh"; mkdir -p "$out"
+          npm run --silent refresh:derived
+          files="route-legitimacy.js docs/els-capability-register.md docs/site-action-map-2029.json"
+          git diff --binary -- $files > "$out/derived-refresh.patch"
+          for f in $(git diff --name-only -- $files); do mkdir -p "$out/files/$(dirname "$f")"; cp "$f" "$out/files/$f"; done
+          [ -s "$out/derived-refresh.patch" ] || rm -f "$out/derived-refresh.patch"
+          node --test test/article-first-proof-fresh.test.mjs >/dev/null 2>&1; proof=$?
+          {
+            echo '### Derived files'
+            if [ -e "$out/derived-refresh.patch" ]; then
+              echo "Stale on merge tree $(git rev-parse HEAD) (PR head ${PR_HEAD_SHA:-n/a}): $(git diff --name-only -- $files | tr '\n' ' ')"
+              echo 'Fix, one command on the PR branch: `git fetch origin && git merge origin/main && npm run refresh:derived`, then commit (a new commit needs a new approval).'
+              echo "Expected bytes: gh run download $GITHUB_RUN_ID -n derived-refresh"
+            else
+              echo 'No offline derived file differs on this merge tree; the failure is elsewhere.'
+            fi
+            [ "$proof" = 0 ] || echo 'article-first proof is stale (network and pinned Chromium, never on CI): `node scripts/build-article-first-proofs.mjs`'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the derived-file evidence (on failure only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derived-refresh
+          path: ${{ runner.temp }}/derived-refresh
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The SQL behaviour of the security migrations runs on a throwaway PostgreSQL container (never a live database).
+  security-sql-contracts:
+    name: security-sql-contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: DEF-001, DEF-001b, DEF-004 and DEF-005 SQL regression (anon and authenticated cannot read e-mail addresses or visitor ids; proposed Storage policies and RPC grants behave as specified)
+        run: bash scripts/run-def001-sql-test.sh
+      - name: Public repeatable Community dislikes (exact SQL, guards, rollback and concurrent increments; isolated DB)
+        run: bash scripts/run-community-dislike-sql-test.sh
+      - name: Group reply private from its first write (#1514 option 2; v2 reply proof proposal and rollback, the public reader's exact filter checked after every step; isolated DB)
+        run: bash scripts/run-group-reply-private-sql-test.sh
+      - name: Measurement identity (server account attribution, shared-browser boundaries, report and exact rollback; isolated DB)
+        run: bash scripts/run-measurement-identity-sql-test.sh
+      - name: Provider freshness watch proposal (Search Console and GA4 stopped or stale is reported as missing, never as zero; one high recommendation and one admin notice per state; the high notice reads impact and writes the required e-mail; gsc-daily-sync waits 120 s; drift refuses; second apply no-op; exact rollback; isolated DB)
+        run: bash scripts/run-provider-freshness-sql-test.sh
+      - name: Analytics follow-ups proposal (ELS searches admitted as one closed family without the term or an account id; the raziel notice writes the required e-mail; GA 11-15.11 duplicate-view note without changing values; drift refuses; second apply no-op; exact rollback; isolated DB)
+        run: bash scripts/run-analytics-followups-sql-test.sh
+      - name: ELS action telemetry proposal (closed fields, exact live definition, permissions, drift and rollback; disposable local PostgreSQL only)
+        run: node --test test/els-action-telemetry-sql.test.mjs
+      - name: M0-A permissions regression (12 system functions server-only by exact signature, admin guards, account data, Legacy writes closed, dormant policies, cron; idempotent, drift stop, exact rollback)
+        run: bash scripts/run-m0a-db-permissions-sql-test.sh
+      - name: DEF-004 negative modes (an existing gallery object above 120 MiB stops the proposal; without the proposal the after-assertions fail)
+        run: bash scripts/run-def004-gallery-sql-test.sh
+      - name: «הגילוי היומי» = «תורת הרמז» intake proposal (only admin_only changes; a second run and every changed live state refuse; the rollback restores the exact row)
+        run: bash scripts/run-gilui-yomi-zvi-parity-sql-test.sh
+      - name: M0-D contributor research view admits public candidates (one token, status kept, private and person-only excluded, idempotent re-run, drift and foreign-v2 stops, exact rollback; v1 byte for byte)
+        run: bash scripts/run-m0d-contributor-view-sql-test.sh
+      - name: Kandro in «הגילוי היומי» (the number binding refuses unless one admin sender signed קנדרו and the number is no one else's; old proofs stand; the source rows of the group stay without the 24-hour expiry; both roll back exactly; live functions byte for byte)
+        run: bash scripts/run-gilui-yomi-kandro-sql-test.sh
+      - name: Group images and videos (proposal; text arrivals byte-identical; only a verified, approved, unheld writer's image or video with a recorded public copy at the exact path and of the same type and size; every gate refuses; hold and takedown; grants; the 10.11 backfill; both roll back exactly; live functions byte for byte)
+        run: bash scripts/run-group-source-media-sql-test.sh
+      - name: G1 rule guard (CL-16) proposal lifecycle (25 cases; a missing function, drift, a MISSING or DISABLED trigger stop both files; exact apply, no-op re-apply, exact rollback; the apply plan sha256 values are the files; no other SQL file touches the rule tree unreviewed) and 9 concurrency cases (a trigger change committed by another session is never overwritten, by the apply or by the rollback; clean runs after waiting; atomic lock timeouts)
+        run: bash scripts/run-g1-rule-guard-sql-test.sh
+      - name: G1 rule guard (CL-16) case matrix, live vs applied (72 cases x 2 variants, each with an expected outcome and refusal reason)
+        run: bash docs/reviews/contracts-enforcement-20261113/enforcement-proof/run-db-scenarios.sh
+      - name: G1 successor of a retired rule, end to end (database row, guard, snapshot reader, G1; 18 checks with expected outcomes)
+        run: bash scripts/run-g1-laws-snapshot-reader-test.sh
+      - name: CL-16 order evidence (the guard against the law v7 supersession and its rollback; 4 cases)
+        run: bash docs/reviews/contracts-enforcement-20261113/cl16-order-evidence/run.sh
+      - name: Traffic Intelligence v11 -> v12 story_2029 (#1545; exact live copies of the rule guard, law v11 and ingest_event; unmodified migration and rollback with their fingerprint guards; existing measurement byte for byte, one row per story event, session readers unchanged, forward rollback to v13, every re-run refused; isolated DB)
+        run: bash scripts/run-traffic-v12-story-sql-test.sh
+      - name: contribution_links read policy proposal (a link is readable exactly when its message is; guest, owner, other user, administrator, the live import function; drift and every later change refuse; exact rollback; 5 two-session concurrency cases)
+        run: bash scripts/run-contribution-links-visible-read-sql-test.sh
+
+  # Permanent browser gate for sign-in: a real Chromium, the built public-reading artifact with its real service worker and the real
+  # Supabase client on the production URL (mapped to a local fixture; Auth is an in-memory model, nothing leaves the runner).
+  # Existing account, new account, password, e-mail link, session persistence, desktop / mobile / installed-app presentation and a stale worker.
+  # Meta Pixel and AdSense on the 2029 public site (ZURIEL, 11.11.2026): the artifact is built WITH test marketing ids (the production ids come
+  # from the Vercel environment at deploy time) and run in a real Chromium with the real worker and the deployment's real CSP.
+  marketing-browser-2029:
+    name: marketing-browser-2029
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build the public-reading artifact with test marketing ids
+        run: node scripts/build-public-reading-production.mjs
+        env:
+          VITE_META_PIXEL_ID: "1234567890123456"
+          VITE_ADSENSE_CLIENT: ca-pub-0000000000000000
+          VITE_ADSENSE_SLOT_POST: "0000000001"
+          VITE_ADSENSE_SLOT_LIST: "0000000002"
+      - name: Install the pinned browser
+        # Without --no-package-lock: the lockfile keeps every installed dependency at its locked version. With it, npm re-resolved ~40
+        # packages (vite 8.3.0 -> 8.3.8) and the rebuild below was no longer the artifact that ships (the release shell budget caught it).
+        run: |
+          npm install --no-save --no-audit --no-fund @playwright/test@1.55.0
+          # Refresh the apt index first: a stale runner image index 404s on superseded security packages (libasound2t64) during --with-deps.
+          # Same browser version, same tests; only the package list is refreshed.
+          sudo apt-get update
+          npx playwright install --with-deps chromium
+      - name: Gematria method structure fits the card at 320-430px (no clipped equation, scrollable past the bar)
+        run: node --test test/method-structure-fit-2029.browser.mjs
+      - name: Meta Pixel and AdSense (real CSP header + real worker), bots excluded
+        run: node --test test/marketing-browser-2029.browser.mjs
+      # Measurement (ZURIEL 12.11.2026, "fix measurement"): one first-party visit per real page view, in-app navigation counted, no duplicates from
+      # refresh / StrictMode / tab lifecycle. Same job as the marketing proof because it needs only a browser and the built artifact, takes about
+      # three minutes, and adding a job would change the set of pull-request checks. The artifact is rebuilt WITHOUT the test marketing ids so the
+      # proof runs on the artifact that ships. The test SKIPS (never passes) when the build or the browser is missing.
+      - name: Rebuild the public-reading artifact without the test marketing ids
+        run: node scripts/build-public-reading-production.mjs
+      - name: One first-party visit per real page view (real Chromium, the built artifact and its real worker; guest and member, desktop and phone)
+        run: node --test test/measurement-visit-once-2029.browser.mjs
+      # /stats on a phone (28.11.2026): a late block that changes height above the reader must not move the row they are looking at (real Chromium, no network).
+      - name: A late block above the reader keeps their row in place (the statistics discovery slot)
+        run: node --test test/keep-reading-place-2029.browser.mjs
+
+  auth-browser-acceptance-2029:
+    name: auth-browser-acceptance-2029
+    # Pinned: Playwright 1.55 (pinned below) has no browser build for ubuntu-latest (26.04); the other browser gates use 24.04 too.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build the public-reading artifact
+        run: node scripts/build-public-reading-production.mjs
+        env:
+          # Local browser fixtures only; no Google request leaves the fixture.
+          VITE_GA_ID: G-TEST
+      - name: Install the pinned browser
+        run: |
+          npm install --no-save --no-package-lock @playwright/test@1.55.0
+          # The runner image already has Chromium's system libraries. --with-deps also pulls font packages from the Ubuntu archive, which
+          # served them at ~65 kB/s on 18.11.2026 (8 min) and ran this job out of time before any test. The packages are installed only
+          # when the browser cannot start without them; the tests and the time limit are unchanged.
+          npx playwright install chromium
+          node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
+      - name: Sign-in acceptance in a real browser
+        run: node --test test/auth-browser-acceptance-2029.browser.mjs test/auth-storage-browser-2029.browser.mjs test/auth-lazy-2029.browser.mjs test/research-reading-admission-2029.browser.mjs
+        env:
+          AUTH_EVIDENCE_DIR: ${{ runner.temp }}/auth-evidence
+      - name: Built artifact admits only its own worker; the preloaded entry is requested once and consumed by the bootstrap (real Chromium)
+        # The artifact test falls back to /usr/bin/chromium when CHROMIUM_PATH is unset; point both at the pinned browser installed above.
+        run: |
+          CHROMIUM_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") \
+            node --test test/public-reading-production-artifact.browser.mjs test/public-reading-entry-preload.browser.mjs
+      - name: Mobile keyboard clearance preserves manual scrolling and restores the bottom bar
+        run: node --test --test-name-pattern='keyboard clearance preserves' test/personal-area-browser-2029.browser.mjs
+      - name: Google Analytics 4 is not blocked (real CSP header + real worker)
+        run: node --test test/ga-measurement-browser-2029.browser.mjs
+      - name: Public Post background starts during calculation; GA uses the current public page identity
+        run: node --test test/post-speed-page-analytics.browser.mjs
+      - name: Readable content first — the Google tag, the visit and the frame's stream start after the article and the load (bounded; ads paused)
+        run: node --test test/content-first-2029.browser.mjs test/home-first-words-2029.browser.mjs
+      - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
+        run: node --test test/community-behavior-continuity-2029.browser.mjs
+      - name: Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
+        run: node --test test/pending-release-20261119.browser.mjs
+      - name: Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
+        run: node --test test/community-single-emblem-2029.browser.mjs
+      - name: Public Post at its original address reads its source while the page code downloads (real worker, request order)
+        run: node --test test/post-root-address-early-read-20261115.browser.mjs
+      - name: Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
+        run: node --test test/community-dislike-20261115.browser.mjs
+      - name: Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
+        run: node --test test/community-calculator-google-royal-20261116.browser.mjs
+      - name: Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
+        run: node --test test/guest-newsletter-restoration-20261115.browser.mjs
+      # Shell budget 16.11.2026: the personal panel and the Storage client load on demand. Both prove the first opening / first upload, a failed
+      # download (one automatic reload of the same address by the existing chunk recovery, nothing sent during the failure) and a second failure
+      # in the same build (no reload loop, a visible state, the person's reload recovers).
+      - name: Personal panel loads when it opens (live loading state; a failed download recovers; never a blank page; real artifact and worker)
+        run: node --test --test-concurrency=1 test/personal-panel-lazy-recovery-2029.browser.mjs
+      - name: First upload loads the Storage client (Community attachment with the member's own session; a failed download sends nothing and recovers with the draft; real artifact and worker)
+        run: node --test --test-concurrency=1 test/community-first-upload-lazy-storage-2029.browser.mjs
+      # OLD_POST_ARTICLE_FIRST (ZURIEL 16.11.2026): an imported Post on the proven list carries its article in the first document (the real server
+      # function and jsdom); the page adopts the same nodes; the reader's paragraph and a named anchor stay; a changed article is replaced once;
+      # leaving before adoption removes it; back shows one article.
+      - name: Old Posts, article first (readable before the app, adopted not re-rendered, the reader stays, anchors kept, never two articles; real artifact and worker)
+        run: node --test --test-concurrency=1 test/article-first-browser-2029.browser.mjs
+      # NEW_POST_ARTICLE_FIRST (ZURIEL 16.11.2026): a Post written on the site after the proof list was made carries its article at its /post/
+      # address when it names nothing a left-out first-paint rule depends on (the build's guard); adopted, the reader stays, nothing shifts;
+      # a guarded Post keeps today's document.
+      - name: New Posts, article first (not on the list; the build's guard; adopted, no layout shift; real artifact and worker)
+        run: node --test --test-concurrency=1 test/article-first-new-post-2029.browser.mjs
+      # SPEED_CENTRE_CONTROL_20261117: the real Control Plane page with a synthetic administrator and stub readers — measurements, a failed
+      # source, missing data, the page's refresh reaching the open centre, a failed and a slow refresh, and an account switch; phone and desktop.
+      - name: Speed centre in /2029/control (states, real refresh, account boundary; phone and desktop; isolated, no external traffic)
+        run: node test/speed-centre-2029.browser.mjs
+        env:
+          SPEED_CENTRE_BROWSER_OUT: ${{ runner.temp }}/speed-centre
+      # Same built artifact, real worker and fixture: public storage video/audio play and seek (Range/206), images load, with and
+      # without a version key or a media start fragment, first load and reload; a signed object never becomes a native load.
+      - name: Public storage media through the real worker (play, seek, reload)
+        # Playwright's Chromium build may not decode H.264; the runner's Google Chrome does, and then real playback is required.
+        run: |
+          if command -v google-chrome >/dev/null 2>&1; then export CHROMIUM_PATH="$(command -v google-chrome)" PUBLIC_MEDIA_REQUIRE_VIDEO_DECODE=1; fi
+          node --test test/public-media-transport-2029.browser.mjs
+      # Public content, old tab against the new database view and the new site against an unverified finding: two builds, one real Chromium.
+      # THE OLD SIDE IS A FIXED HISTORICAL COMMIT, NOT THE PR BASE (ZURIEL 14.11.2026). It stands for the site as it was before #1333 and #1335
+      # (the code a tab left open runs after the change is deployed). The PR base of every pull request opened after #1335 was merged already
+      # contains the change, so building the old side from it made both sides equal and failed both proofs in every such pull request.
+      # DO NOT move this pin after a deployment or a merge: replacing it with a newer commit brings back exactly that failure. The G1 base
+      # commit (PR_BASE_SHA in the G1 step above) is a different thing and is not touched. The NEW side is the checked-out tested commit.
+      # Both proofs must RUN and PASS here: a missing historical build or browser fails the step (PUBLIC_CONTENT_PROOF_REQUIRED), and the
+      # TAP summary must be exactly 2 tests, 2 pass, 0 fail, 0 skipped, 0 todo, 0 cancelled.
+      - name: Build the tested site and the pinned historical site for the old-client comparison
+        env:
+          HISTORICAL_SITE_SHA: 9c4cad1372200759e9afe6e9c38709209d4ee02a
+        run: |
+          set -euo pipefail
+          TESTED="$(git rev-parse HEAD)"
+          echo "tested commit:   $TESTED"
+          echo "historical site: $HISTORICAL_SITE_SHA"
+          if [ "$TESTED" = "$HISTORICAL_SITE_SHA" ]; then echo "::error::the tested commit is the historical commit: the comparison would prove nothing"; exit 1; fi
+          SOD_BUILD_TARGET=2029 npx vite build
+          git fetch --no-tags --depth=1 origin "$HISTORICAL_SITE_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$HISTORICAL_SITE_SHA"
+          mkdir -p "$RUNNER_TEMP/old-site"
+          git archive "$HISTORICAL_SITE_SHA" | tar -x -C "$RUNNER_TEMP/old-site"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/old-site/node_modules"
+          (cd "$RUNNER_TEMP/old-site" && SOD_BUILD_TARGET=2029 npx vite build)
+          test -s "$PWD/dist/2029.html"
+          test -s "$RUNNER_TEMP/old-site/dist/2029.html"
+          mkdir -p "$RUNNER_TEMP/auth-evidence"
+          printf 'tested=%s\nhistorical=%s\n' "$TESTED" "$HISTORICAL_SITE_SHA" > "$RUNNER_TEMP/auth-evidence/public-content-proof-commits.txt"
+      - name: Public content in a real browser (old tab against the new database view keeps working; the new site shows «טרם אומת» and nothing private; v2 missing falls back to v1)
+        env:
+          OLD_DIST: ${{ runner.temp }}/old-site/dist
+          NEW_DIST: ${{ github.workspace }}/dist
+          PUBLIC_CONTENT_PROOF_REQUIRED: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/auth-evidence"
+          node --test --test-reporter=tap test/m0d-contributor-stale-client.browser.mjs test/m0d-world-candidate-visible.browser.mjs | tee "$RUNNER_TEMP/auth-evidence/public-content-proof.tap"
+          node scripts/assert-tap-summary.mjs --tests 2 --pass 2 --fail 0 --skipped 0 --todo 0 --cancelled 0 < "$RUNNER_TEMP/auth-evidence/public-content-proof.tap"
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: auth-browser-evidence
+          path: ${{ runner.temp }}/auth-evidence
+          if-no-files-found: ignore

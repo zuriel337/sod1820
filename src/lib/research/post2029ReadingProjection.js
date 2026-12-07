@@ -1,25 +1,25 @@
+import { publicPostHref, postAddressSlug, decodePostSlug } from "../publicPostUrls.js";
 import { getPostBySlug, supabase } from "../supabase.js";
-import { buildGoldenPostContextPack, goldenContextPackClaims } from "./goldenPostContextPacks.js";
+import { goldenContextPackClaims } from "./goldenPostPackClaims.js";
 import { formatBilingualDate } from "./timeline2029.js";
 import { buildPost2029ArchitectureWireframe, projectPost2029Experience } from "./post2029ExperienceProjection.js";
 import { isDocumentedIndiaCaptainPost } from "./topicSourceContext.js";
+import { hasSuppressedPublicPostTag } from "./publicPostBoundary.js";
+import { projectTopicCardContent } from "./topicConvergence.js";
+import { decodePublicEntities } from "../presentation/contentTitle.js";
+import { classifyCalculatorInput, CALCULATOR_INPUT_KIND } from "./calculator2029Input.js";
+import { NUMBER_PAGE_BASE } from "./numberPageAddress.js";
 
-const clean = (value) => value == null ? "" : String(value).trim();
-
-// Some WordPress Posts authored equalities as plain text with a colored value,
-// before data-gem existed. Decorate only complete, explicit equality lines.
-// Preserve their wording, colors and media; no association is engine-verified
-// here. Each operand opens its own canonical Number calculation.
-function markLegacyEqualityLines(content = "") {
-  const operand = (text, numeric = false) => `<button type="button" class="${numeric ? "sod29-gematria-value" : "sod29-gematria-expression"}" data-gem="${text.trim().replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${text.trim()}</button>`;
-  const hebrew = '[א-ת][א-ת\\u0591-\\u05C7 ״׳"\\x27-]{0,70}';
-  const forward = new RegExp('(^|>|\\n)(' + hebrew + ')\\s*=\\s*(<span\\b[^>]*>)?(\\d{1,9})(<\\/span>)?(?:\\s*=\\s*(' + hebrew + '))?(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
-  const reverse = new RegExp('(^|>|\\n)(\\d{1,9})\\s*=\\s*(' + hebrew + ')(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
-  return String(content).split(/(<(?:a|button|script|style|pre|code)\b[^>]*>[\s\S]*?<\/(?:a|button|script|style|pre|code)>)/gi).map((part, index) => index % 2 ? part : part
-    .replace(forward, (match, start, phrase, span, number, endSpan, other) => `${start}${operand(phrase)} = ${span || ""}${operand(number, true)}${endSpan || ""}${other ? ` = ${operand(other)}` : ""}`)
-    .replace(reverse, (match, start, number, phrase) => `${start}${operand(number, true)} = ${operand(phrase)}`)).join("");
+export function isPostEnglishExpression(expression) {
+  const info = classifyCalculatorInput(expression);
+  return info.kind === CALCULATOR_INPUT_KIND.LATIN && !info.hasDigits && !info.otherLetters
+    && /^[A-Za-z\s'’.-]+$/.test(String(expression || ""));
 }
-const GOLDEN_SLUG = "remzei-geula-ai-sod-hashir";
+
+import { clean, postCssSelectors, postReadingHtml2029, markLegacyEqualityLines, postPlainText2029 as stripTags } from "./postArticleCore2029.js";
+import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG, REVIEWED_POST_PASSAGES } from "./postSpecialReadings2029.js";
+export { postReadingHtml2029 };
+
 const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
   expression: "נפתלי בנט",
   methodKey: "רגיל",
@@ -27,9 +27,7 @@ const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
   regionId: "bennett-631",
 });
 
-const FZ1073_SLUG = "flydubai-fz1073-363-14000-remzei-geula";
 const FZ1073_TOPIC_363_SLUG = "gapfill-363";
-const BENNETT_SALT_SLUG = "bennett-melach-631-78";
 
 // Golden calibration only. This is contextual presentation over the existing Post identity,
 // not a second source/knowledge store. Future intake may project equivalent reading-focus
@@ -91,9 +89,7 @@ const FZ1073_REGIONS = Object.freeze([
     worldLabel: "פתח את 363",
   },
   {
-    id: "flight-1073",
-    heading: "FZ 1073",
-    label: "מספר הטיסה · 1073",
+    ...FZ1073_FLIGHT_REGION,
     primary: "אשר בשמים ממעל = 1073",
     signals: ["מספר הטיסה", "10 | 7 | 3"],
     number: 1073,
@@ -204,10 +200,13 @@ export function resolvePostReadingRegion(projection, context, hash = "") {
   const byLocator = (locator) => regions.find((region) => locator === `#source-region-${region.id}`)?.id || null;
   const fromHash = byLocator(hash);
   if (fromHash) return fromHash;
+  // The exact source locator resolves after the saved reading body is mapped.
+  // A remembered region must not compete for focus while that happens.
+  if (/^#post-(?:legacy|passage)-[a-f0-9]{64}-/.test(hash)) return null;
   const post = projection?.post;
   const samePost = post && context?.subject?.type === "post"
     && String(context.subject.id) === String(post.id)
-    && (!context.subject.href || context.subject.href.split("#")[0] === `/post/${post.slug}`);
+    && (!context.subject.href || postAddressSlug(context.subject.href.split(/[?#]/)[0]) === decodePostSlug(post.slug));
   if (!samePost) return null;
   return byLocator(context.selection?.locator);
 }
@@ -239,10 +238,10 @@ function buildFz1073Experience(post, topic363 = null) {
       label: "363",
       kind: "מספר",
       value: "363",
-      href: "/number/363",
+      href: `${NUMBER_PAGE_BASE}/363`,
       reason: "הרמז החזותי הראשי בפוסט.",
     },
-    { id: "number-1073", label: "מספר הטיסה", kind: "מספר", value: "1073", href: "/number/1073", reason: "מספר הטיסה והחיבור ל׳אשר בשמים ממעל׳." },
+    { id: "number-1073", label: "מספר הטיסה", kind: "מספר", value: "1073", href: `${NUMBER_PAGE_BASE}/1073`, reason: "מספר הטיסה והחיבור ל׳אשר בשמים ממעל׳." },
     { id: "topic-718", label: "718 — שביעי באוקטובר", kind: "טופיק", value: "718", href: "/topic/gapfill-718", reason: "הבית הקבוע של שביעי באוקטובר = חדשות = התשובה = 718.", provenanceLabel: "topic_cards_public" },
     { id: "topic-386", label: "386 — סנכרון · דוד בן ישי", kind: "טופיק", value: "386", href: "/topic/386-david-ben-yishai-tzipor", reason: "הבית הקבוע של סנכרון = דוד בן ישי = 386; כולל החיבור הנפרד לנתניהו = 683.", provenanceLabel: "topic_cards_public" },
     { id: "oct-710-post", label: "7.10 — דינים מתוקים", kind: "פוסט ישן", value: "710", href: oct710, reason: "פוסט קיים שמוקדש לרמז 7.10." },
@@ -294,32 +293,22 @@ function buildFz1073Experience(post, topic363 = null) {
   };
 }
 
-async function fetchFz1073Topic363() {
-  const { data, error } = await supabase
+async function fetchFz1073Topic363(signal = null) {
+  let query = supabase
     .from("topic_cards_public")
     .select("slug,title")
     .eq("slug", FZ1073_TOPIC_363_SLUG)
     .limit(1)
     .maybeSingle();
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query;
   if (error) return null;
   return data || null;
 }
 
 // Reopen declared connections in the existing 2029 readers. A historical path is
 // not a new Post identity: resolve it through the current access-controlled reader.
-// A connection only needs to know that the Post exists and its canonical slug. Same slug candidates as
-// getPostBySlug, but selects id+slug instead of the whole row (title, content, tags...) per connection.
-export async function readPostIdentityBySlug(slug) {
-  if (!supabase) return null;
-  const decoded = decodeURIComponent(slug);
-  const encoded = encodeURIComponent(decoded).toLowerCase();
-  const slugs = [...new Set([slug, decoded, encoded])];
-  const { data, error } = await supabase.from("posts").select("id,slug").in("slug", slugs).limit(1);
-  if (error || !data?.length) return null;
-  return data[0];
-}
-
-export async function resolvePostExperienceConnections(experience, { readPost = readPostIdentityBySlug, readTopic = async (slug) => {
+export async function resolvePostExperienceConnections(experience, { readPost = getPostBySlug, readTopic = async (slug) => {
   const { data, error } = await supabase.from("topic_cards_public").select("slug,title").eq("slug", slug).maybeSingle();
   return error ? null : data;
 } } = {}) {
@@ -343,8 +332,8 @@ export async function resolvePostExperienceConnections(experience, { readPost = 
       if (!slug) return unavailable();
       decodeURIComponent(slug); // Validate before invoking the existing reader.
       const post = await readPost(slug);
-      return post?.id && post?.slug
-        ? { ...connection, href: `/post/${encodeURIComponent(post.slug)}` }
+      return isPublicPostReadingSource(post)
+        ? { ...connection, href: publicPostHref(post) }
         : unavailable();
     } catch { return unavailable(); }
   }));
@@ -502,10 +491,10 @@ function buildBennettSaltExperience(post) {
     },
     connections: [
       { id: "bennett-631", label: "פוסט הבחירות · ציר 631", kind: "POST", value: "631", href: "/post/sharshar-elections-redemption-hints-draft", reason: "כאן נפתח ציר 631; פוסט בנט הוא המשך שלו. פתחו את הפוסט כדי לקרוא את החישובים ואת החיבורים המקוריים.", provenanceLabel: "post:5107" },
-      { id: "salt-78", label: "מלח", kind: "CONCEPT", value: "78", href: "/number/78", reason: "המלח מופיע בתוך האירוע עצמו; 78 מאומת במנוע.", provenanceLabel: "מנוע גימטריה" },
+      { id: "salt-78", label: "מלח", kind: "CONCEPT", value: "78", href: `${NUMBER_PAGE_BASE}/78`, reason: "המלח מופיע בתוך האירוע עצמו; 78 מאומת במנוע.", provenanceLabel: "מנוע גימטריה" },
       { id: "dead-sea-133", label: "ים המלח", kind: "POST", value: "133", href: "/post/yam-hamelach-tiferet-geula", reason: "פוסט עצמאי קיים בעץ, מוצג כאן כחיבור עומק.", provenanceLabel: "post:5109" },
-      { id: "brit-melach-690", label: "ברית מלח", kind: "SOURCE / NUMBER", value: "690", href: "/number/690", reason: "מונח מקראי וחישוב מאומת; ההקשר לאירוע נשאר פרשני." },
-      { id: "brit-melach-olam-836", label: "ברית מלח עולם", kind: "SOURCE / NUMBER", value: "836", href: "/number/836", reason: "עומק מקראי נוסף סביב מושג המלח." },
+      { id: "brit-melach-690", label: "ברית מלח", kind: "SOURCE / NUMBER", value: "690", href: `${NUMBER_PAGE_BASE}/690`, reason: "מונח מקראי וחישוב מאומת; ההקשר לאירוע נשאר פרשני." },
+      { id: "brit-melach-olam-836", label: "ברית מלח עולם", kind: "SOURCE / NUMBER", value: "836", href: `${NUMBER_PAGE_BASE}/836`, reason: "עומק מקראי נוסף סביב מושג המלח." },
     ],
     timeline: [
       { id: "dead-sea-post", label: "פורסם פוסט ים המלח", date: "2026-09-22", temporalRole: "published", href: "/post/yam-hamelach-tiferet-geula", sourceLabel: null, note: "פוסט קיים ונפרד באתר." },
@@ -515,7 +504,7 @@ function buildBennettSaltExperience(post) {
     // CHAIN_AUTOMATION = FIXTURE/HARDCODED: trail is declared here, not derived from relation data.
     trail: [
       { id: "elections-post", label: "פוסט הבחירות", href: "/post/sharshar-elections-redemption-hints-draft", kind: "post", active: false },
-      { id: "bennett-631", label: "631", href: "/number/631", kind: "number", active: false },
+      { id: "bennett-631", label: "631", href: `${NUMBER_PAGE_BASE}/631`, kind: "number", active: false },
       { id: "bennett-post", label: "בנט", href, kind: "post", active: true },
     ],
   };
@@ -525,7 +514,6 @@ function buildBennettSaltExperience(post) {
 // Presentation over the existing Post identity. The source HTML is preserved; we only
 // (a) tag the big-number paragraphs as reading regions, (b) turn engine-verified equalities
 // into Contextual Sidecar triggers, (c) add a link card exposing the 631 -> Bennett relation.
-const ELECTIONS_SLUG = "sharshar-elections-redemption-hints-draft";
 const ELECTIONS_EQUALITIES = Object.freeze([
   { phrase: "הבחירות", value: 631, regionId: "elections-631" },
   { phrase: "מלך ישראל", value: 631, regionId: "elections-631" },
@@ -579,6 +567,10 @@ function markElectionsChain(content = "", verification = null) {
       return `${open.replace(/>$/, ' class="sod29-post-equality">')}${phrase} = ${value}${close}`;
     });
   }
+  // The registered updates (stations) written after the original post keep their own "phrase = number" lines; the same shared marking as every
+  // other Post decorates them (phrase and number linked), but ONLY inside those station regions, so the authored chain above is untouched.
+  const stationsAt = html.search(/<section\b[^>]*\bid="yamin-smol-/);
+  if (stationsAt >= 0) html = html.slice(0, stationsAt) + markLegacyEqualityLines(html.slice(stationsAt));
   // Parent relation: the 631 axis opened here continues in the Bennett post (link only, no copy).
   const card = `
 <a class="sod29-post-part-card sod29-elections-continuation" data-elections-continuation="true" href="/post/${BENNETT_SALT_SLUG}">
@@ -596,11 +588,11 @@ function buildElectionsExperience(post) {
   return {
     connections: [
       { id: "continuation-bennett", label: "בנט בתוך ציר 631", kind: "POST · המשך", value: "631", href: bennettHref, reason: "פוסט ההמשך של ציר 631: אירוע חדש מתחבר לציר שנפתח כאן.", provenanceLabel: "post:" + BENNETT_SALT_SLUG },
-      { id: "number-631", label: "631", kind: "NUMBER", value: "631", href: "/number/631", reason: "הציר המרכזי: הבחירות = מלך ישראל = נפתלי בנט." },
-      { id: "number-271", label: "271 · 2701", kind: "NUMBER", value: "271", href: "/number/271", reason: "27.10 → 2710 → 271; בראשית א׳, א׳ = 2701." },
-      { id: "number-1820", label: "1820", kind: "NUMBER", value: "1820", href: "/number/1820", reason: "המספר שמלווה את האתר; מילוי עופר וינטר." },
-      { id: "number-26", label: "26", kind: "NUMBER", value: "26", href: "/number/26", reason: "יהוה = 26 · הכנסת ה־26." },
-      { id: "number-66", label: "66", kind: "NUMBER", value: "66", href: "/number/66", reason: "בן דוד = 66." },
+      { id: "number-631", label: "631", kind: "NUMBER", value: "631", href: `${NUMBER_PAGE_BASE}/631`, reason: "הציר המרכזי: הבחירות = מלך ישראל = נפתלי בנט." },
+      { id: "number-271", label: "271 · 2701", kind: "NUMBER", value: "271", href: `${NUMBER_PAGE_BASE}/271`, reason: "27.10 → 2710 → 271; בראשית א׳, א׳ = 2701." },
+      { id: "number-1820", label: "1820", kind: "NUMBER", value: "1820", href: `${NUMBER_PAGE_BASE}/1820`, reason: "המספר שמלווה את האתר; מילוי עופר וינטר." },
+      { id: "number-26", label: "26", kind: "NUMBER", value: "26", href: `${NUMBER_PAGE_BASE}/26`, reason: "יהוה = 26 · הכנסת ה־26." },
+      { id: "number-66", label: "66", kind: "NUMBER", value: "66", href: `${NUMBER_PAGE_BASE}/66`, reason: "בן דוד = 66." },
       // Existing source handoff bdb7caba + verified public Posts, oldest publication first.
       {"id":"elections-history-1222","label":"הבחירות בארה״ב · 1237","kind":"מהארכיון · פורסם 29.06.2016","href":"/post/9495-2","reason":"הפוסט הישן מחבר את טראמפ לציר 1237. כאן 1237 הוא סף צירי המפלגה למינוי המועמד, ולא מספר אלקטורים.","provenanceLabel":"post:1222"},
       {"id":"elections-history-1182","label":"טראמפ בכותל · 424","kind":"מהארכיון · פורסם 23.05.2017","href":"/post/רמזים-מדהימים-על-ביקור-טראמפ-בישראל","reason":"תיעוד הביקור בישראל והחיבור ל־424. זהו אירוע מ־2017, שאליו חוזרים גם בפרסומים מאוחרים.","provenanceLabel":"post:1182"},
@@ -616,7 +608,7 @@ function buildElectionsExperience(post) {
     ],
     trail: [
       { id: "elections-post", label: "פוסט הבחירות", href, kind: "post", active: true },
-      { id: "elections-631", label: "631", href: "/number/631", kind: "number", active: false },
+      { id: "elections-631", label: "631", href: `${NUMBER_PAGE_BASE}/631`, kind: "number", active: false },
       { id: "elections-bennett", label: "בנט", href: bennettHref, kind: "post", active: false },
     ],
   };
@@ -628,19 +620,6 @@ async function verifyElectionsEqualities() {
     return { phrase, value, verified: !error && Number(data) === value };
   }));
   return { verified: rows.every((row) => row.verified), method: "רגיל", rows };
-}
-
-function stripTags(html = "") {
-  return String(html)
-    .replace(/<style[\s\S]*?<\/style>/gi, " ")
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/gi, " ")
-    .replace(/&quot;/gi, '"')
-    .replace(/&#39;|&#x27;/gi, "'")
-    .replace(/&amp;/gi, "&")
-    .replace(/\s+/g, " ")
-    .trim();
 }
 
 async function verifyTashpaz() {
@@ -754,9 +733,14 @@ async function fetchGoldenPackTraces(postId) {
 // Governed owners are injected with live dependencies; the pack adapter itself never touches the DB.
 export async function fetchGoldenContextPack(post) {
   if (!goldenContextPackClaims(post?.id).length) return null;
-  const [{ createCanonicalNumberW2Executors }, { fetchLiveNumericRuleVersions }, traces] = await Promise.all([
+  // Plain Posts and bounded source invitations do not execute System Methods.
+  // Load their existing engine adapters only for a real governed Golden pack;
+  // overlap that code download with the same mandatory canonical trace reads.
+  // The governed pack owner chain (event compiler, System Method runtime, Nasrallah golden) loads here too.
+  const [{ createCanonicalNumberW2Executors }, { fetchLiveNumericRuleVersions }, { buildGoldenPostContextPack }, traces] = await Promise.all([
     import("./researchW2Executors.js"),
     import("./numberSystemMethods.js"),
+    import("./goldenPostContextPacks.js"),
     fetchGoldenPackTraces(post.id),
   ]);
   return buildGoldenPostContextPack({
@@ -774,38 +758,39 @@ export async function fetchGoldenContextPackBySlug(slug) {
   return post ? fetchGoldenContextPack(post) : null;
 }
 
-export async function fetchPost2029ReadingProjection(slug, { onPrimary } = {}) {
-  const publicPost = await getPostBySlug(slug);
+export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = false, signal = null, readPost = getPostBySlug } = {}) {
+  const publicPost = await readPost(slug, { throwOnError: true, signal });
+  if (sourceInvitation && !publicPost) return null;
+  if (publicPost && !isPublicPostReadingSource(publicPost)) return null;
+  if (signal?.aborted) throw new DOMException("Source read cancelled", "AbortError");
   const privateStage = publicPost ? null : await fetchPrivateGoldenStage(slug);
+  // The historical preview witness is needed only for this explicit fallback.
+  // Ordinary public Posts must not download its75KB authored document before
+  // they can render their own, already-read source. Keep the same fallback and
+  // never substitute it for a missing ordinary/public invitation source.
   const previewSnapshot = !publicPost && !privateStage && slug === GOLDEN_SLUG
     ? (await import("./post2029PreviewSnapshot.js")).POST2029_PREVIEW_SNAPSHOT : null;
   const post = publicPost || privateStage || previewSnapshot;
   if (!post) return null;
 
-  // Source-first delivery is opt-in. Only the real public reader can produce it;
-  // private stages and preview snapshots never become an early public source.
-  // No verification/context-pack result is fabricated while enrichment runs.
-  if (publicPost && typeof onPrimary === 'function') {
-    try {
-      onPrimary({
-        post: publicPost,
-        identity: { type: 'post', id: String(publicPost.id), slug: publicPost.slug, href: `/post/${publicPost.slug}` },
-        experience: { media: projectPost2029Experience(publicPost).media, timeline: [] },
-        draft: Array.isArray(publicPost.tags) && publicPost.tags.includes('טיוטה'),
-        privateStage: false, previewSnapshot: false, extensionsPending: true,
-      });
-    } catch { /* An optional early consumer cannot prevent the normal full reader. */ }
-  }
-
   const isGolden = post.slug === GOLDEN_SLUG;
   const isFz1073Pilot = post.slug === FZ1073_SLUG;
   const isBennettSaltPilot = post.slug === BENNETT_SALT_SLUG;
   const isElectionsChain = post.slug === ELECTIONS_SLUG;
-  const electionsVerification = isElectionsChain ? await verifyElectionsEqualities() : null;
-  const yearVerification = isGolden ? await verifyTashpaz() : null;
-  const bennettSaltVerification = isBennettSaltPilot ? await verifyBennettSaltFocus() : null;
-  const bennettStoryClaims = isBennettSaltPilot ? await verifyBennettStoryClaims(post.content) : new Set();
-  const topic363 = isFz1073Pilot ? await fetchFz1073Topic363() : null;
+  // The governed pack depends on the admitted source, not its presentation
+  // annotations. Observe an early rejection now, then propagate it at the join;
+  // another failed/cancelled read must not leave an unhandled pack promise.
+  const contextPackResult = Promise.allSettled([
+    sourceInvitation ? null : fetchGoldenContextPack(post),
+  ]);
+  const [electionsVerification, yearVerification, bennettSaltVerification, bennettStoryClaims, topic363] = await Promise.all([
+    isElectionsChain ? verifyElectionsEqualities() : null,
+    isGolden ? verifyTashpaz() : null,
+    isBennettSaltPilot ? verifyBennettSaltFocus() : null,
+    isBennettSaltPilot ? verifyBennettStoryClaims(post.content) : new Set(),
+    isFz1073Pilot ? fetchFz1073Topic363(signal) : null,
+  ]);
+  if (signal?.aborted) throw new DOMException("Source read cancelled", "AbortError");
   const presentationPost = isFz1073Pilot
     ? {
         ...post,
@@ -855,10 +840,16 @@ export async function fetchPost2029ReadingProjection(slug, { onPrimary } = {}) {
     && projectedExperience.trail.length === 0
       ? buildPost2029ArchitectureWireframe()
       : projectedExperience;
-  const [experience, contextPack] = await Promise.all([
-    resolvePostExperienceConnections(baseExperience),
-    fetchGoldenContextPack(post),
+  const [experience, [packResult]] = await Promise.all([
+    // Home/World's source invitation renders the source, media and fixed
+    // directions only. Its unused full Post context must not run six traces
+    // and reopen every related Post/Topic while the user opens another page.
+    // Full Post readers keep their complete, access-revalidated enrichment.
+    sourceInvitation ? Promise.resolve({ ...baseExperience, connections: [] }) : resolvePostExperienceConnections(baseExperience),
+    contextPackResult,
   ]);
+  if (packResult.status === "rejected") throw packResult.reason;
+  const contextPack = packResult.value;
   const sourceRegions = regions.length ? regions : [{ id: "post-story", heading: post.title, label: "הסיפור", primary: post.title, signals: [] }];
   const readingRegions = experience.connections.some((connection) => connection.href)
     ? [...sourceRegions, { id: "post-connections", heading: "הסיפור ממשיך מכאן", label: "חיבורים מתוך הפוסט", primary: "הסיפור ממשיך מכאן", signals: [] }]
@@ -867,11 +858,14 @@ export async function fetchPost2029ReadingProjection(slug, { onPrimary } = {}) {
   return {
     version: "post-2029-reading-v1",
     post: presentationPost,
+    // The unmodified, access-controlled source used for version revalidation.
+    // Render annotations never become historical source assertions.
+    sourcePost: post,
     identity: {
       type: "post",
       id: String(post.id),
       slug: post.slug,
-      href: `/post/${post.slug}`,
+      href: publicPostHref(post),
     },
     sourceLine: isGolden
       ? "סוד החשמל · גליון חג הסוכות · „תשית לראשו עטרת פז”"
@@ -904,8 +898,579 @@ export async function fetchPost2029ReadingProjection(slug, { onPrimary } = {}) {
   };
 }
 
+// Post measures compose the existing public Post, Topic and canonical method
+// readers. No cache, graph edge, score or publication decision is created here.
+export function isPublicPostReadingSource(post) {
+  // Home placement is distinct from publication/access. The existing public
+  // catalogue and XML include home-hidden posts; RLS and publication gates apply.
+  return Boolean(post?.id != null && clean(post.slug)
+    && !post._privateStage && !post._previewSnapshot && !hasSuppressedPublicPostTag(post)
+    && !["gpt-draft", "web"].includes(clean(post.source).toLowerCase()));
+}
+
+export function isPublicPostMeasureSource(post) {
+  return isPublicPostReadingSource(post) && post.home_hidden !== true;
+}
+
+export async function revalidatePostMeasureSource(sourcePost, { client = supabase } = {}) {
+  if (!isPublicPostMeasureSource(sourcePost)) return { status: "source_unavailable" };
+  try {
+    const { data, error } = await client.from("posts")
+      .select("id,slug,content,tags,source,home_hidden,modified,date")
+      .eq("id", sourcePost.id).eq("slug", sourcePost.slug).limit(1);
+    if (error) return { status: "source_failed" };
+    const row = data?.[0];
+    if (!isPublicPostMeasureSource(row) || String(row.id) !== String(sourcePost.id)
+      || row.slug !== sourcePost.slug) return { status: "source_unavailable" };
+    if (clean(row.modified) !== clean(sourcePost.modified) || row.content !== sourcePost.content) {
+      return { status: "source_changed" };
+    }
+    return { status: "ready", source: row };
+  } catch { return { status: "source_failed" }; }
+}
+
+const exactPostValue = value => {
+  if (!["string", "number"].includes(typeof value) || !/^\d+$/.test(String(value).trim())) return null;
+  const n = Number(value);
+  return Number.isSafeInteger(n) ? n : null;
+};
+
+// Compatibility reading of an explicitly authored legacy marking. This reads
+// bounded equality syntax, not narrative meanings, tags, OCR or engine matches.
+// Method names stay verbatim; only the canonical profile resolves their identity.
+const sourceMethodLabel = value => {
+  const label = clean(value);
+  // A comparison, player number or formula in parentheses is not a method name.
+  return label && !/[=<>]/.test(label) && !/^\d[\d\s.,]*$/.test(label) ? label : null;
+};
+
+function authoredRegularCaption(box) {
+  const note = box?.querySelector(":scope > .gb-note");
+  if (!note) return null;
+  const sentence = clean(note.textContent).split(/[.!?]/)[0];
+  const match = sentence.match(/(?:גימטרי(?:ה|ת)|מניין|מנין|חישוב|שיטת)\s+ה?רגיל(?:ה)?/);
+  if (!match || /(?:לא|אינ[וה])\s+(?:ב|ה)?(?:גימטריה|מניין|מנין|חישוב|שיטת)/.test(sentence)
+    || /שיטות|מילוי|מסתתר|מצומצם|משולש|fn_|miluy/i.test(sentence)) return null;
+  // Grammatical source wording is retained separately from the canonical request.
+  // No method is chosen from the numeric result. The profile must still resolve it.
+  return { method: "רגיל", sourceMethodLabel: match[0], methodSourceText: sentence };
+}
+
+function legacyCalculationTuple(node) {
+  const line = node.closest("p,div,li,td,h2,h3,h4,h5,h6");
+  if (!line) return { method: null, value: null };
+  const copy = line.cloneNode(true);
+  const markings = [...line.querySelectorAll("[data-gem]")];
+  const selected = markings.indexOf(node);
+  if (selected < 0) return { method: null, value: null };
+  [...copy.querySelectorAll("[data-gem]")].forEach((item, index) => item.replaceWith(`\uFFF0${index}\uFFF1`));
+  const marker = `\uFFF0${selected}\uFFF1`;
+  const text = copy.textContent;
+  let suffix = text.slice(text.indexOf(marker) + marker.length);
+  const leadingMethod = suffix.match(/^\s*\(([^)]+)\)\s*(?==)/);
+  const leadingRegular = !leadingMethod && suffix.match(/^\s*(ברגיל)\s*(?==)/);
+  if (leadingMethod) suffix = suffix.slice(leadingMethod[0].length);
+  if (leadingRegular) suffix = suffix.slice(leadingRegular[0].length);
+  // A chain may share one value/method; a middle dot starts a separate claim.
+  const equality = suffix.match(/^\s*(?:=\s*\uFFF0\d+\uFFF1\s*)*=\s*(\d+)\s*(?:\(([^)]+)\))?(?=\s*(?:$|[·,.;]))/);
+  const explicit = sourceMethodLabel(leadingMethod?.[1] || equality?.[2]);
+  if (explicit && equality) return { method: explicit, value: exactPostValue(equality[1]) };
+  if (leadingRegular && equality) return { method: "רגיל", sourceMethodLabel: leadingRegular[1], value: exactPostValue(equality[1]) };
+  const header = element => {
+    if (!element || element.contains(node) || element.querySelector("[data-gem],p,div,li,table")) return null;
+    const label = clean(element.textContent);
+    // A documented group label may give both method and value.
+    const group = label.match(/^([^=()]+?)(?:\s*\([^)]*\))?\s*=\s*(\d+)$/);
+    if (group && sourceMethodLabel(group[1])) return { method: sourceMethodLabel(group[1]), value: exactPostValue(group[2]) };
+    // Explicit alias declarations such as «משולש» (קדמי): ... .
+    const alias = label.match(/^«[^»]+»\s*\(([^)]+)\)\s*:/);
+    if (alias && sourceMethodLabel(alias[1])) return { method: sourceMethodLabel(alias[1]), value: null };
+    const caption = label.match(/\(([^)]+)\)\s*$/);
+    return caption && sourceMethodLabel(caption[1]) ? { method: sourceMethodLabel(caption[1]), value: null } : null;
+  };
+  const local = header(line.previousElementSibling) || header(line.parentElement?.firstElementChild);
+  // Group lists must consist only of authored markings and separators. A nearby
+  // group heading does not assign a method/value to prose inside that group.
+  const isList = /^\s*\uFFF0\d+\uFFF1(?:\s*·\s*\uFFF0\d+\uFFF1)*\s*$/.test(text);
+  if (local && (equality || isList)) return { method: local.method, value: equality ? exactPostValue(equality[1]) : local.value };
+  const boxCaption = equality && authoredRegularCaption(node.closest(".sod-gematria-box"));
+  if (boxCaption) return { ...boxCaption, value: exactPostValue(equality[1]) };
+  return { method: null, value: equality ? exactPostValue(equality[1]) : null };
+}
+
+function normalizePostDuplicateSourceIds(source, root, digest) {
+  for (const node of root.querySelectorAll("[id]")) {
+    if (!node.id.trim()) { node.removeAttribute("id"); node.dataset.postEmptyNativeId = "true"; }
+  }
+  const saved = [...source.querySelectorAll("[id]")];
+  const byId = new Map(), renderedById = new Map(), used = new Set();
+  saved.forEach((node, index) => { if (!byId.has(node.id)) byId.set(node.id, []); byId.get(node.id).push({ node, index }); });
+  for (const node of root.querySelectorAll("[id]")) {
+    const original = node.dataset.postSourceNativeId || node.id;
+    if (!renderedById.has(original)) renderedById.set(original, []);
+    renderedById.get(original).push(node); used.add(node.id);
+  }
+  for (const [id, originals] of byId) {
+    if (!id) continue;
+    if (originals.length < 2) continue;
+    const rendered = renderedById.get(id) || [];
+    const readableText = node => { const copy = node.cloneNode(true); for (const resource of copy.querySelectorAll("style,script,link")) resource.remove(); return copy.textContent; };
+    if (rendered.length !== originals.length || originals.some(({ node }, index) =>
+      node.tagName !== rendered[index].tagName || readableText(node) !== readableText(rendered[index]))) continue;
+    rendered.forEach((target, index) => {
+      target.dataset.postSourceNativeId = id;
+      target.dataset.postDuplicateNativeId = "true";
+      // Preserve the first historical hash destination. Later identical IDs get
+      // snapshot-bound presentation IDs, never new source-native identities.
+      if (!index) return;
+      const anchor = `post-source-${digest}-${originals[index].index}`;
+      if (used.has(anchor) && target.id !== anchor) return;
+      target.id = anchor; target.dataset.postPresentationAnchor = "true"; used.add(anchor);
+    });
+  }
+}
+
+function preparePostReadingDom(root) {
+  for (const node of root.querySelectorAll("[style],font[size],small")) {
+    const size = node.style?.fontSize || "";
+    const number = parseFloat(size);
+    const pixels = /px$/i.test(size) ? number : /pt$/i.test(size) ? number * 4 / 3 : null;
+    if ((pixels != null && pixels < 14) || node.matches('font[size="1"],font[size="2"],small')) {
+      if (clean(node.textContent)) node.dataset.postTextFloor = node.matches("p,div,li") || clean(node.textContent).length > 80 ? "supporting" : "micro";
+    }
+  }
+  for (const number of root.querySelectorAll(".gb-rows :is(b,strong)")) {
+    if (/^\d+$/.test(clean(number.textContent))) number.dataset.postNumeric = "true";
+  }
+  for (const image of root.querySelectorAll("img[src]")) {
+    if (!clean(image.getAttribute("alt"))) {
+      const caption = image.closest("figure,.wp-caption")?.querySelector("figcaption,.wp-caption-text");
+      image.alt = clean(caption?.textContent) || "תמונה מתוך הפוסט; תיאור תוכן לא סופק במקור";
+      image.dataset.postAltFallback = caption ? "source_caption" : "description_missing";
+    }
+    if (!image.hasAttribute("loading")) image.loading = "lazy";
+    if (!image.hasAttribute("decoding")) image.decoding = "async";
+  }
+}
+
+const annotationWitnessKey = node => JSON.stringify(["data-expression", "data-method", "data-result", "data-method-version", "data-region-id"]
+  .map(key => node.getAttribute(key)));
+
+function locateSavedPostAnnotations(source, root, digest) {
+  const saved = [...source.querySelectorAll("[data-expression]")];
+  const rendered = [...root.querySelectorAll("[data-expression]")];
+  if (saved.length !== rendered.length || saved.some((node, index) => annotationWitnessKey(node) !== annotationWitnessKey(rendered[index]))) return;
+  saved.forEach((node, index) => {
+    const target = rendered[index], nativeId = node.id || node.closest("[id]")?.id;
+    target.dataset.postAnnotationIndex = String(index);
+    if (nativeId && [...source.querySelectorAll("[id]")].filter(other => other.id === nativeId).length === 1) return;
+    const anchor = target.id || `post-annotation-${digest}-${index}`;
+    if ([...root.querySelectorAll("[id]")].some(other => other !== target && other.id === anchor)) return;
+    target.id = anchor; target.dataset.postAnnotationLocator = anchor;
+    target.dataset.postPresentationAnchor = "true";
+  });
+}
+
+function locateReviewedPostPassages(sourcePost, source, root, digest) {
+  for (const { key, selector, witness, exact } of REVIEWED_POST_PASSAGES[sourcePost.id] || []) {
+    const find = tree => [...tree.querySelectorAll(selector)].filter(node => {
+      const text = node.textContent.replace(/\s+/gu, " ").trim();
+      return !node.closest("[hidden],[aria-hidden='true']") && (exact ? text === witness : text.startsWith(witness));
+    });
+    const saved = find(source), rendered = find(root);
+    if (saved.length !== 1 || rendered.length !== 1
+      || saved[0].textContent.replace(/\s+/gu, " ").trim() !== rendered[0].textContent.replace(/\s+/gu, " ").trim()) continue;
+    const target = rendered[0];
+    if (!target.id) {
+      const id = `post-passage-${digest}-${key}`;
+      if (root.querySelector(`[id="${id}"]`)) continue;
+      target.id = id;
+      target.dataset.postPresentationAnchor = "true";
+    }
+    if ([...root.querySelectorAll("[id]")].filter(node => node.id === target.id).length === 1) target.dataset.postReviewedPassage = key;
+  }
+}
+
+function boxOperandTarget(row, expression, ordinal, anchor) {
+  const existing = [...row.querySelectorAll("[data-post-box-operand],[data-post-equality-operand]")]
+    .find(node => node.textContent === expression && (node.dataset.postBoxOperand === String(ordinal) || !node.hasAttribute("data-post-box-operand")));
+  if (existing) { existing.id = anchor; existing.dataset.postBoxOperand = String(ordinal); return existing; }
+  const walker = row.ownerDocument.createTreeWalker(row, 4); const texts = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) texts.push(node);
+  const full = texts.map(node => node.textContent).join("");
+  const pieces = [...full.matchAll(/[^=]+/g)]; const piece = pieces[ordinal];
+  if (!piece || piece[0].trim() !== expression) return null;
+  const start = piece.index + piece[0].indexOf(expression), end = start + expression.length;
+  let offset = 0, begin = null, finish = null;
+  for (const node of texts) {
+    const next = offset + node.textContent.length;
+    if (!begin && start >= offset && start < next) begin = [node, start - offset];
+    if (end > offset && end <= next) { finish = [node, end - offset]; break; }
+    offset = next;
+  }
+  if (!begin || !finish || begin[0].parentElement.closest("a,button") || finish[0].parentElement.closest("a,button")) return null;
+  const range = row.ownerDocument.createRange(); range.setStart(...begin); range.setEnd(...finish);
+  const button = row.ownerDocument.createElement("button"); button.type = "button";
+  button.className = "sod29-gematria-expression"; button.id = anchor;
+  button.dataset.gem = expression; button.dataset.postBoxOperand = String(ordinal); button.dataset.postPresentationAnchor = "true";
+  button.append(range.extractContents()); range.insertNode(button); return button;
+}
+
+function collectAuthoredBoxOccurrences(sourcePost, source, root, digest) {
+  const savedBoxes = [...source.querySelectorAll(".sod-gematria-box")];
+  const renderedBoxes = [...root.querySelectorAll(".sod-gematria-box")];
+  if (savedBoxes.length !== renderedBoxes.length) return [];
+  return savedBoxes.flatMap((box, boxIndex) => {
+    const caption = authoredRegularCaption(box);
+    const rows = [...box.querySelectorAll(":scope > .gb-rows > div")];
+    const targets = [...renderedBoxes[boxIndex].querySelectorAll(":scope > .gb-rows > div")];
+    if (rows.length !== targets.length || rows.some((row, i) => row.textContent !== targets[i].textContent)) return [];
+    return rows.flatMap((row, rowIndex) => {
+      if (row.querySelector("a,button,[data-gem],[data-expression]")) return [];
+      const parts = row.textContent.split("=").map(part => part.trim());
+      const numeric = part => part.match(/^(\d+)(?:\s*(?:·\s*([^()]+)|\(([^)]+)\)))?\s*$/);
+      const values = parts.map(numeric);
+      if (parts.length < 2 || values.filter(Boolean).length !== 1
+        || parts.some((part, index) => !values[index] && !/^[א-ת\u0591-\u05c7\u05f3\u05f4'"’‘\s-]+$/.test(part))) return [];
+      const number = values.find(Boolean), value = exactPostValue(number[1]); if (value == null) return [];
+      const explicit = sourceMethodLabel(number[2] || number[3]);
+      const method = explicit ? { method: explicit, sourceMethodLabel: explicit } : caption || { method: null };
+      return parts.flatMap((expression, partIndex) => {
+        if (values[partIndex]) return [];
+        const anchor = `post-box-${digest}-${boxIndex}-${rowIndex}-${partIndex}`;
+        if ([...root.querySelectorAll("[id]")].some(node => node.id === anchor && node.dataset.postBoxOperand !== String(partIndex))) return [];
+        const target = boxOperandTarget(targets[rowIndex], expression, partIndex, anchor); if (!target) return [];
+        return [{ id: `posts:${sourcePost.id}:${anchor}`, expression, ...method, value, methodVersion: null,
+          sourceRef: `posts:${sourcePost.id}`, sourceVersion: clean(sourcePost.modified) || null,
+          locator: `#${anchor}`, locatorPrecision: "snapshot_bound_occurrence", sourceOrdinal: `${boxIndex}:${rowIndex}:${partIndex}`,
+          sourceDigest: digest, binding: "authored_gematria_box", lang: sourcePost.lang || null }];
+      });
+    });
+  });
+}
+
+function collectAuthoredEqualityOccurrences(sourcePost, root, digest) {
+  const template = root.ownerDocument.createElement("template");
+  template.innerHTML = markLegacyEqualityLines(sourcePost.content);
+  const selector = "[data-post-equality-operand]";
+  const saved = [...template.content.querySelectorAll(selector)].filter(node => !node.closest(".sod-gematria-box"));
+  const live = [...root.querySelectorAll(selector)].filter(node => !node.closest(".sod-gematria-box"));
+  // A presentation adapter may move, merge or drop units: a saved operand is bound only to a rendered one with the same expression and text, and one
+  // that is not found there stays unbound (never guessed). The row that carries the value is always read from the saved snapshot.
+  const taken = new Set(), rendered = []; let from = 0;
+  const same = (node, other) => node.dataset.gem === other.dataset.gem && node.textContent === other.textContent;
+  for (const node of saved) {
+    let at = live.findIndex((other, index) => index >= from && !taken.has(index) && same(node, other));
+    if (at < 0) at = live.findIndex((other, index) => !taken.has(index) && same(node, other));
+    if (at >= 0) { taken.add(at); from = at + 1; }
+    rendered.push(at >= 0 ? live[at] : null);
+  }
+  const ids = new Set([...root.querySelectorAll("[id]")].map(node => node.id));
+  return saved.flatMap((node, index) => {
+    const expression = node.dataset.gem;
+    if (!expression || /^\d+$/.test(expression) || node.closest("script,style,template,pre,code,[hidden],[aria-hidden='true']")) return [];
+    const row = node.closest("p,div,li,td,h1,h2,h3,h4,h5,h6"); if (!row) return [];
+    const clone = row.cloneNode(true), controls = [...row.querySelectorAll(selector)];
+    const selected = controls.indexOf(node); if (selected < 0) return [];
+    for (const br of clone.querySelectorAll("br")) br.replaceWith("\n");
+    for (const [ordinal, control] of [...clone.querySelectorAll(selector)].entries()) {
+      control.replaceWith(/^\d+$/.test(control.dataset.gem) ? control.dataset.gem : `\uFFF0${ordinal}\uFFF1`);
+    }
+    const marker = `\uFFF0${selected}\uFFF1`, all = clone.textContent, at = all.indexOf(marker);
+    if (at < 0) return [];
+    const end = all.indexOf("\n", at), line = all.slice(all.lastIndexOf("\n", at) + 1, end < 0 ? undefined : end);
+    const parts = line.split("=").map(part => part.trim());
+    let stated = null;
+    if (parts.length >= 2 && parts.includes(marker) && parts.filter(part => /^\d+$/.test(part)).length === 1
+      && parts.every(part => /^\d+$/.test(part) || /^\uFFF0\d+\uFFF1$/.test(part))) stated = parts.find(part => /^\d+$/.test(part));
+    else {
+      // An equality inside running text (marked by the same markLegacyEqualityLines): the number written right beside this expression, on either side of its "=".
+      const after = /^\s*=\s*(\d{1,9})(?![\d,]|\.\d)/.exec(all.slice(at + marker.length)), before = /(?:^|[^\d,.])(\d{1,9})\s*=\s*$/.exec(all.slice(0, at));
+      stated = after?.[1] ?? before?.[1] ?? null;
+    }
+    const value = stated == null ? null : exactPostValue(stated); if (value == null) return [];
+    const target = rendered[index]; if (!target) return [];
+    const anchor = `post-equality-${digest}-${index}`;
+    if (ids.has(anchor) && target.id !== anchor) return [];
+    target.id = anchor; ids.add(anchor); target.dataset.postPresentationAnchor = "true";
+    const renderedRow = target.closest("p,h1,h2,h3,h4,h5,h6");
+    if (renderedRow) renderedRow.dataset.postEquationLine = "true";
+    return [{ id: `posts:${sourcePost.id}:${anchor}`, expression, method: null, value, methodVersion: null,
+      sourceRef: `posts:${sourcePost.id}`, sourceVersion: clean(sourcePost.modified) || null,
+      locator: `#${anchor}`, locatorPrecision: "snapshot_bound_occurrence", sourceOrdinal: index, sourceDigest: digest,
+      binding: "authored_equality_line", sourceState: "expression_without_documented_method", lang: sourcePost.lang || null }];
+  });
+}
+
+export async function collectPostLegacyOccurrences2029(sourcePost, root) {
+  if (!isPublicPostMeasureSource(sourcePost) || !root?.ownerDocument) return [];
+  const template = root.ownerDocument.createElement("template");
+  template.innerHTML = String(sourcePost.content || "");
+  const savedMarkings = "[data-gem]:not([data-post-equality-operand]):not([data-post-number-link]):not([data-post-box-operand])";
+  const saved = [...template.content.querySelectorAll(savedMarkings)];
+  // Markings a presentation adapter added (a numeric link, a chain heading) are never bound to a saved position, and a unit the adapter moved is found by
+  // its expression and text: every saved marking must still be found exactly once, otherwise nothing is bound.
+  const rendered = []; {
+    const live = [...root.querySelectorAll(savedMarkings)], taken = new Set(), same = (node, other) =>
+      other.getAttribute("data-gem") === node.getAttribute("data-gem") && other.textContent === node.textContent;
+    let from = 0;
+    for (const node of saved) {
+      let at = live.findIndex((other, index) => index >= from && !taken.has(index) && same(node, other));
+      if (at < 0) at = live.findIndex((other, index) => !taken.has(index) && same(node, other));
+      if (at < 0) return [];
+      taken.add(at); rendered.push(live[at]); from = at + 1;
+    }
+  }
+  const bytes = new TextEncoder().encode(String(sourcePost.content || ""));
+  const digest = [...new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes))]
+    .map(byte => byte.toString(16).padStart(2, "0")).join("");
+  normalizePostDuplicateSourceIds(template.content, root, digest);
+  preparePostReadingDom(root);
+  locateSavedPostAnnotations(template.content, root, digest);
+  locateReviewedPostPassages(sourcePost, template.content, root, digest);
+  root.dataset.postSourceDigest = digest;
+  const legacy = saved.flatMap((node, index) => {
+    const expression = node.getAttribute("data-gem");
+    const englishExpression = isPostEnglishExpression(expression) && node.textContent.includes(expression);
+    if (!expression?.trim() || (node.textContent !== expression && !englishExpression) || /^\d[\d,]*$/.test(expression.trim())
+      || node.closest("script,style,template,pre,code,[hidden],[aria-hidden='true']")) return [];
+    const target = rendered[index];
+    // This is a presentation locator bound to the exact source snapshot, not a
+    // claimed source-native section or a persisted research-object identity.
+    const anchor = target.id || `post-legacy-${digest}-${index}`;
+    if ([...root.querySelectorAll("[id]")].some(other => other !== target && other.id === anchor)) return [];
+    if (!target.id) { target.id = anchor; target.dataset.postPresentationAnchor = "true"; }
+    const tuple = englishExpression ? { method: null, value: null } : legacyCalculationTuple(node);
+    return [{ id: `posts:${sourcePost.id}:${anchor}`, expression, ...tuple, methodVersion: null,
+      sourceRef: `posts:${sourcePost.id}`, sourceVersion: clean(sourcePost.modified) || null,
+      locator: `#${anchor}`, locatorPrecision: node.id && !target.dataset.postDuplicateNativeId ? "occurrence" : "snapshot_bound_occurrence",
+      sourceOrdinal: index, sourceDigest: digest, binding: "saved_legacy_marking", lang: englishExpression ? "en" : sourcePost.lang || null }];
+  });
+  return [...legacy, ...collectAuthoredBoxOccurrences(sourcePost, template.content, root, digest),
+    ...collectAuthoredEqualityOccurrences(sourcePost, root, digest)];
+}
+
+async function sourceContainsLegacyCalculation(sourcePost, claim, sourceDocument) {
+  if (!sourceDocument?.createElement) return false;
+  try {
+    const inert = sourceDocument.implementation?.createHTMLDocument?.("") || sourceDocument;
+    const root = inert.createElement("div");
+    root.innerHTML = claim.binding === "authored_equality_line" ? markLegacyEqualityLines(sourcePost.content) : String(sourcePost.content || "");
+    const occurrences = await collectPostLegacyOccurrences2029(sourcePost, root);
+    return occurrences.some(row => ["expression", "method", "value", "locator", "sourceOrdinal", "sourceDigest", "binding", "sourceMethodLabel", "methodSourceText"]
+      .every(key => row[key] === claim[key]) && claim.methodVersion === null);
+  } catch { return false; }
+}
+
+async function sourceContainsPostCalculation(sourcePost, claim, sourceDocument) {
+  if (!claim) return false;
+  if (claim.sourceDigest) {
+    if (!sourceDocument?.createElement) return false;
+    const inert = sourceDocument.implementation?.createHTMLDocument?.("") || sourceDocument;
+    const root = inert.createElement("div"); root.innerHTML = String(sourcePost.content || "");
+    await collectPostLegacyOccurrences2029(sourcePost, root);
+    return collectPostCalculationOccurrences2029(sourcePost, root).some(row =>
+      ["expression", "method", "value", "locator", "sourceOrdinal", "sourceDigest", "methodVersion", "binding"]
+        .every(key => row[key] === claim[key]));
+  }
+  // Attribute-level witness only, not semantic extraction from prose or OCR.
+  const html = String(sourcePost.content || "").replace(/<(script|style|pre|code|template)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  for (const tag of html.matchAll(/<[a-z][^>]*\bdata-expression\s*=[^>]*>/gi)) {
+    const attrs = Object.fromEntries([...tag[0].matchAll(/\b(data-expression|data-method|data-result|data-method-version)\s*=\s*(["'])([\s\S]*?)\2/gi)]
+      .map(m => [m[1].toLowerCase(), decodePublicEntities(m[3], 1)]));
+    if (attrs["data-expression"] === claim.expression && clean(attrs["data-method"]) === claim.method
+      && exactPostValue(attrs["data-result"]) === claim.value
+      && (clean(attrs["data-method-version"]) || null) === claim.methodVersion) return true;
+  }
+  return false;
+}
+
+// This is an occurrence reader for explicit saved annotations, not an extractor
+// of number/phrase pairs from OCR, tags, typography or positional guesses.
+export function collectPostCalculationOccurrences2029(sourcePost, root, { sourceProjection = null } = {}) {
+  if (!isPublicPostMeasureSource(sourcePost) || !root?.ownerDocument) return [];
+  const template = root.ownerDocument.createElement("template");
+  template.innerHTML = String(sourcePost.content || "");
+  const authored = [...template.content.querySelectorAll("[data-expression]")]
+    .map((node, sourceOrdinal) => ({ node, sourceOrdinal, binding: "saved_text_annotation" }));
+  const annotationKey = node => JSON.stringify(["data-expression", "data-method", "data-result", "data-method-version", "id", "data-region-id"]
+    .map(key => node.getAttribute(key)));
+  const savedAnnotations = new Set(authored.map(({ node }) => annotationKey(node)));
+  if (sourceProjection?.sourcePost === sourcePost && sourceProjection.golden === true) {
+    const projected = root.ownerDocument.createElement("template");
+    projected.innerHTML = String(sourceProjection.post.content || "");
+    authored.push(...[...projected.content.querySelectorAll("[data-contextual-number-focus='true'][data-expression]")]
+      .filter(node => !savedAnnotations.has(annotationKey(node)))
+      .map(node => ({ node, binding: "existing_reviewed_post_projection" })));
+  }
+  const locate = (node, sourceOrdinal) => {
+    const nativeId = node.id || node.closest("[id]")?.id;
+    if (nativeId && [...template.content.querySelectorAll("[id]")].filter(el => el.id === nativeId).length === 1
+      && [...root.querySelectorAll("[id]")].filter(el => el.id === nativeId).length === 1) {
+      return { locator: `#${nativeId}`, precision: node.id ? "occurrence" : "section" };
+    }
+    const target = sourceOrdinal != null && [...root.querySelectorAll("[data-post-annotation-index]")]
+      .find(el => el.dataset.postAnnotationIndex === String(sourceOrdinal) && annotationWitnessKey(el) === annotationWitnessKey(node));
+    if (target?.dataset?.postAnnotationLocator && root.dataset.postSourceDigest) {
+      return { locator: `#${target.dataset.postAnnotationLocator}`, precision: "snapshot_bound_occurrence" };
+    }
+    const regionId = node.getAttribute("data-region-id");
+    const region = regionId && [...root.querySelectorAll("[id]")].find(el => el.id === `source-region-${regionId}`);
+    return region ? { locator: `#${region.id}`, precision: "section" } : { locator: null, precision: "unlocated" };
+  };
+  const occurrences = new Map();
+  for (const { node, binding, sourceOrdinal } of authored) {
+    if (node.closest("script,style,template,code,pre,[hidden],[aria-hidden='true']")) continue;
+    const expression = node.getAttribute("data-expression"); // preserve exact spelling/spacing
+    const method = clean(node.getAttribute("data-method")) || null;
+    const value = exactPostValue(node.getAttribute("data-result"));
+    const methodVersion = clean(node.getAttribute("data-method-version")) || null;
+    if (!expression?.trim()) continue;
+    const { locator, precision } = locate(node, sourceOrdinal);
+    const sourceRef = `posts:${sourcePost.id}`;
+    const key = JSON.stringify([sourceRef, locator, expression, method, methodVersion, value]);
+    if (!occurrences.has(key)) occurrences.set(key, {
+      id: key, expression, lang: node.getAttribute("lang") || sourcePost.lang || null,
+      method, methodVersion, value, sourceRef, locator, locatorPrecision: precision,
+      sourceVersion: clean(sourcePost.modified) || null,
+      ...(binding === "saved_text_annotation" && root.dataset.postSourceDigest
+        ? { sourceDigest: root.dataset.postSourceDigest, sourceOrdinal } : {}),
+      binding, sourceState: "source_claim_not_verified",
+      appearanceCount: 0,
+    });
+    occurrences.get(key).appearanceCount += 1;
+  }
+  return [...occurrences.values()];
+}
+
+export function collectPostSourcePlacements2029(sourcePost, root) {
+  if (!isPublicPostMeasureSource(sourcePost) || !root) return [];
+  const ref = `posts:${sourcePost.id}`;
+  const sources = [{ kind: "post_body", ref }, { kind: "tag", ref }];
+  for (const image of root.querySelectorAll("img[src]")) {
+    if (image.closest("[hidden],[aria-hidden='true']")) continue;
+    // Exact stored artifact ref/URL only. Similar-looking images are not merged.
+    const artifactRef = image.getAttribute("data-source-ref") || image.getAttribute("data-media-id") || image.getAttribute("src");
+    const locator = image.id || image.closest("[id]")?.id || null;
+    sources.push({ kind: "image", ref: artifactRef, artifactRef,
+      occurrence: { sourceRef: ref, locator: locator ? `#${locator}` : null } });
+  }
+  return sources;
+}
+
+const publicMeasureCard = (row, numbers) => {
+  if (row?.status !== "approved" || !clean(row.slug) || row.id == null
+    || projectTopicCardContent(row.findings).flags.doNotPublish) return null;
+  const shared = [...new Set((Array.isArray(row.numbers) ? row.numbers : [])
+    .map(exactPostValue).filter(n => n != null && numbers.includes(n)))];
+  if (!shared.length) return null;
+  return { id: String(row.id), slug: row.slug, label: stripTags(row.title || ""),
+    shared, quality: row.quality ?? null, meterScore: row.meter_score ?? null,
+    sourceRef: `topic_cards:${row.id}`, basis: "shared_number_indirect",
+    href: `/topic/${encodeURIComponent(row.slug)}`,
+  };
+};
+const POST_MEASURE_CARD_FIELDS = "id,slug,title,numbers,status,quality,meter_score,findings";
+export function postMeasureNumbers(sourcePost) {
+  return [...new Set((Array.isArray(sourcePost?.tags) ? sourcePost.tags : [])
+    .map(exactPostValue).filter(n => n != null))];
+}
+
+export async function readPostConvergencePage2029(sourcePost, {
+  client = supabase, offset = 0, pageSize = 8, selectedId = null,
+} = {}) {
+  const access = await revalidatePostMeasureSource(sourcePost, { client });
+  if (access.status !== "ready") return access;
+  const numbers = postMeasureNumbers(access.source);
+  if (!numbers.length) return { status: "not_tested", cards: [], hasMore: false, scope: "אין תגיות מספריות לאיתור במסלול הזה." };
+  const start = Math.max(0, Number.isSafeInteger(offset) ? offset : 0);
+  const size = Math.min(16, Math.max(1, Number.isSafeInteger(pageSize) ? pageSize : 8));
+  try {
+    let query = client.from("topic_cards_public").select(POST_MEASURE_CARD_FIELDS)
+      .overlaps("numbers", numbers).eq("status", "approved");
+    // Stable source ordering, never a maximum-score or popularity selection.
+    query = selectedId == null ? query.order("id", { ascending: true }).range(start, start + size)
+      : query.eq("id", selectedId).limit(1);
+    const { data, error } = await query;
+    if (error) return { status: "failed" };
+    const cards = (Array.isArray(data) ? data : []).map(row => publicMeasureCard(row, numbers)).filter(Boolean);
+    const after = await revalidatePostMeasureSource(sourcePost, { client });
+    if (after.status !== "ready") return after;
+    return { status: "ready", cards: cards.slice(0, size), hasMore: selectedId == null && cards.length > size,
+      nextOffset: start + size, numbers,
+      scope: `${selectedId == null ? `חלון של עד ${size} כרטיסים ציבוריים, החל מפריט ${start + 1}` : "הכרטיס שנבחר נבדק מחדש"}, דרך תגיות מספריות. אין כאן בדיקת קשר ישיר, עצמאות מקורות או כלל המאגר.` };
+  } catch { return { status: "failed" }; }
+}
+
+export async function checkPostCalculation2029(sourcePost, claim, {
+  client = supabase, profileReader = null, traceReader = null, checkSteps = false, sourceProjection = null, sourceDocument = globalThis.document || null,
+} = {}) {
+  const access = await revalidatePostMeasureSource(sourcePost, { client });
+  if (access.status !== "ready") return access;
+  if (claim?.sourceRef !== `posts:${sourcePost.id}` || !claim.locator || !claim.expression?.trim()
+    || !claim.method || claim.value == null || exactPostValue(claim.value) == null
+    || claim.sourceVersion !== (clean(sourcePost.modified) || null)) {
+    return { status: "incomplete_claim", resultMatch: "not_tested", steps: "not_tested" };
+  }
+  const savedWitness = claim?.binding === "saved_text_annotation" && await sourceContainsPostCalculation(access.source, claim, sourceDocument);
+  const legacyWitness = ["saved_legacy_marking", "authored_gematria_box", "authored_equality_line"].includes(claim?.binding)
+    && await sourceContainsLegacyCalculation(access.source, claim, sourceDocument);
+  // The pre-existing Golden adapters already locate/verify explicit authored
+  // equalities. Keep that route, with distinct provenance; it is not OCR or a tag.
+  const projectedWitness = claim?.binding === "existing_reviewed_post_projection"
+    && sourceProjection?.sourcePost === sourcePost && sourceProjection.golden === true
+    && sourceProjection.post.id === sourcePost.id
+    && await sourceContainsPostCalculation(sourceProjection.post, claim, sourceDocument);
+  if (!savedWitness && !projectedWitness && !legacyWitness) {
+    return { status: "incomplete_claim", resultMatch: "not_tested", steps: "not_tested" };
+  }
+  try {
+    const { resolveExpressionFocus } = await import("./numberExpressionFocus.js");
+    const { fetchNumberMethodProfile } = await import("./numberCoreProjection.js");
+    const focus = await resolveExpressionFocus(claim.expression, {
+      preferredMethod: claim.method, expectedValue: claim.value,
+      profileReader: profileReader || (expression => fetchNumberMethodProfile(expression, { client })),
+    });
+    const profileAccess = await revalidatePostMeasureSource(sourcePost, { client });
+    if (profileAccess.status !== "ready") return profileAccess;
+    const selected = focus?.rows?.find(row => row.methodKey === focus.method);
+    if (!focus || selected?.lifecycleActive === false) return { status: "mismatch", resultMatch: "mismatch", steps: "not_tested" };
+    const version = selected?.definitionVersion ?? null;
+    if (version == null || (claim.methodVersion != null && String(claim.methodVersion) !== String(version))) {
+      return { status: "method_version_unavailable_or_changed", resultMatch: "not_tested", steps: "not_tested" };
+    }
+    let steps = "not_tested";
+    if (checkSteps) {
+      try {
+        const readTrace = traceReader || (async (method, expression) => {
+          const { data, error } = await client.rpc("gematria_method_trace", { p_method_key: method, p_phrase: expression });
+          if (error) throw error;
+          return data;
+        });
+        const trace = await readTrace(focus.method, claim.expression);
+        const { projectGematriaTrace } = await import("./gematriaTracePresentation.js");
+        const traceVersion = trace?.method_version ?? trace?.provenance?.method_version;
+        steps = !trace ? "unavailable" : String(traceVersion ?? "") !== String(version) ? "version_mismatch"
+          : projectGematriaTrace(trace, { expression: claim.expression, methodKey: focus.method, expectedValue: claim.value }).state === "ready"
+            ? "matched" : "unavailable_or_mismatch";
+      } catch { steps = "failed"; }
+    }
+    const after = await revalidatePostMeasureSource(sourcePost, { client });
+    if (after.status !== "ready") return after;
+    return { status: "ready", resultMatch: "matched", steps,
+      // The profile resolves identity, not the historical spelling or method version.
+      focus: { ...focus, expression: claim.expression }, methodVersion: String(version),
+      sourceMethodVersion: claim.methodVersion, claim,
+    };
+  } catch {
+    const after = await revalidatePostMeasureSource(sourcePost, { client });
+    return after.status !== "ready" ? after : { status: "failed", resultMatch: "failed", steps: "not_tested" };
+  }
+}
+
 export const post2029ReadingInternals = {
   markLegacyEqualityLines,
+  markElectionsChain,
   stripTags,
   defaultRegionsFromSource,
   BENNETT_CONTEXTUAL_NUMBER_FOCUS,

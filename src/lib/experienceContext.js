@@ -3,8 +3,14 @@
 // voice system or truth layer. It consumes existing canonical owners/tokens and
 // returns one projection context for web, spatial, audio, AI, share and video renderers.
 
-import { F } from "../theme.js";
-import { STREAMS, isStream } from "./stream.js";
+import { TYPEFACE } from "./designTokens.js";
+// Experience lens metadata (output contract of resolveContext). Moved here from the retired Legacy visitor-stream store;
+// only the descriptive metadata is kept - there is no stored visitor stream or <html data-stream> in 2029.
+const LENS_META = Object.freeze({
+  kingdom: Object.freeze({ label: "כי לה' המלוכה", tagline: "גאולה · מלכות שמים · שם ה׳ 1820", home: "/" }),
+  reality: Object.freeze({ label: "קוד המציאות", tagline: "המספרים שמאחורי המציאות", home: "/reality" }),
+});
+const isLens = (value) => value === "kingdom" || value === "reality";
 import { ENVIRONMENT, MOTION, motionForPreference } from "./designTokens.js";
 
 export const EXPERIENCE_SURFACE = Object.freeze({
@@ -13,12 +19,12 @@ export const EXPERIENCE_SURFACE = Object.freeze({
   NUMBER: "number",
   TOPIC: "topic",
   BOOKS: "books",
+  BEIT_MIDRASH: "beit-midrash",
   HEICHAL: "heichal",
   JOURNEY: "journey",
   RAZIEL: "raziel",
   ELS: "els",
   POST: "post",
-  VIDEO: "video",
   COMMUNITY: "community",
   SHARE: "share",
   REMOTION: "remotion",
@@ -134,6 +140,20 @@ const SURFACE_PROFILES = Object.freeze({
     aiVisualFreedom: "low_evidence_safe",
     brandLockup: "identity_editorial",
   }),
+  [EXPERIENCE_SURFACE.BEIT_MIDRASH]: Object.freeze({
+    question: "איך לומדים ומבינים את השיטה?",
+    environment: ENVIRONMENT.LIGHT_CELESTIAL,
+    motionIntensity: "low_editorial",
+    motionPatterns: Object.freeze([P.reveal, P.focus, P.settle]),
+    spatialDefault: SPATIAL_LEVEL.S0,
+    spatialMax: SPATIAL_LEVEL.S2,
+    voiceMode: VOICE_MODE.ON_DEMAND,
+    captionMode: CAPTION_MODE.WHEN_VOICE,
+    ambience: "off_by_default",
+    spatialAudio: false,
+    aiVisualFreedom: "low_evidence_safe",
+    brandLockup: "identity_editorial",
+  }),
   [EXPERIENCE_SURFACE.HEICHAL]: Object.freeze({
     question: "איך בודקים?",
     environment: ENVIRONMENT.RESEARCH_LAB,
@@ -198,20 +218,6 @@ const SURFACE_PROFILES = Object.freeze({
     spatialDefault: SPATIAL_LEVEL.S0,
     spatialMax: SPATIAL_LEVEL.S2,
     voiceMode: VOICE_MODE.ON_DEMAND,
-    captionMode: CAPTION_MODE.WHEN_VOICE,
-    ambience: "off_by_default",
-    spatialAudio: false,
-    aiVisualFreedom: "medium_editorial_scene_only",
-    brandLockup: "identity_editorial",
-  }),
-  [EXPERIENCE_SURFACE.VIDEO]: Object.freeze({
-    question: "מה רואים ומה המקור?",
-    environment: ENVIRONMENT.DARK_OBSERVATORY,
-    motionIntensity: "low_editorial",
-    motionPatterns: Object.freeze([P.reveal, P.presence, P.settle]),
-    spatialDefault: SPATIAL_LEVEL.S0,
-    spatialMax: SPATIAL_LEVEL.S2,
-    voiceMode: VOICE_MODE.NONE,
     captionMode: CAPTION_MODE.WHEN_VOICE,
     ambience: "off_by_default",
     spatialAudio: false,
@@ -338,8 +344,8 @@ function canonicalIdentity(locale) {
 }
 
 function resolveLens(lens) {
-  const key = isStream(lens) ? lens : "kingdom";
-  const meta = STREAMS[key];
+  const key = isLens(lens) ? lens : "kingdom";
+  const meta = LENS_META[key];
   return Object.freeze({
     key,
     label: meta.label,
@@ -390,10 +396,10 @@ export function resolveExperienceContext({
     }),
 
     typography: Object.freeze({
-      ui: F.ui,
-      body: F.body,
-      display: F.display,
-      numeric: F.numeric,
+      ui: TYPEFACE.ui,
+      body: TYPEFACE.body,
+      display: TYPEFACE.display,
+      numeric: TYPEFACE.numeric,
       protectedHebrewWordmarkIsArtwork: true,
     }),
 

@@ -1307,14 +1307,27 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   const AD_POLICY="ADAPTIVE_CAPPED_V1",AD_BANDS=8,AD_PROBE_PAIRS=500000,AD_PROBE_PAIRS_EXT=2000000;
   const _engPending=new Map();let _engSeq=0;
   function engineCall(op,payload,timeoutMs,operation){
-    return new Promise(res=>{
+    const verifyRequests=op==="verify_batch"&&operation?(operation.verifyRequests??=new Map()):null;
+    const key=verifyRequests?JSON.stringify(payload):null;
+    if(verifyRequests?.has(key))return verifyRequests.get(key);
+    const request=new Promise(res=>{
       if(!EMBED||!window.parent||window.parent===window){res({ok:false,error:"no_host"});return;}
       const requestId="e"+(++_engSeq)+"_"+Math.random().toString(36).slice(2,8);
-      const to=setTimeout(()=>{_engPending.delete(requestId);res({ok:false,error:"timeout"});},timeoutMs||15000);
+      const to=setTimeout(()=>{
+        _engPending.delete(requestId);
+        postHost({type:"engine-cancel",requestIds:[requestId]});
+        res({ok:false,error:"timeout"});
+      },timeoutMs||15000);
       const finish=r=>{clearTimeout(to);res(r);};finish.operation=operation;
       _engPending.set(requestId,finish);
-      postHost({type:"engine-request",requestId,op,payload});
+      postHost({type:"engine-request",requestId,op,payload,interactionId:operation?.interactionId});
     });
+    if(verifyRequests){
+      if(verifyRequests.size>=8)verifyRequests.delete(verifyRequests.keys().next().value);
+      verifyRequests.set(key,request);
+      void request.then(result=>{if((!result.ok||result.result?.status!=="OK")&&verifyRequests.get(key)===request)verifyRequests.delete(key);});
+    }
+    return request;
   }
   function cancelEngineCalls(operation){
     const requestIds=[];
@@ -1414,7 +1427,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }else{                                   // ANCHOR_FAST_V1: sparse / no-signal — exact anchor scan (legacy discovery kernel)
       const base=st.scope==="tanakh"?await findAllAdaptive(raw,cap):findAll(raw,cap);hits=base.hits;capped=base.capped;
     }
-    return {hits,capped,t,strategy:{policy:AD_POLICY,strategy:ch.strategy,version:"1",probe_pairs:ps.pairs,probe_hits:ps.sig,extended:ch.extended}};
+    // Execution coverage, NOT canonical negative authority: both collectors exhaust
+    // their lanes/anchors unless capped. Preserve this independently of ordered pages.
+    return {hits,capped,t,discoveryComplete:!capped,strategy:{policy:AD_POLICY,strategy:ch.strategy,version:"1",probe_pairs:ps.pairs,probe_hits:ps.sig,extended:ch.extended}};
   }
   // ── canonical batch verification (server) ──
   async function verifyBatch(t,hits,strategy,operation,searchScope=st.scope){
@@ -1428,8 +1443,13 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const chunk=uniq.slice(i,i+per);
       const r=await engineCall("verify_batch",{term:t,scope,corpus_id:cid,strategy:strategy||null,
         candidates:chunk.map(h=>({skip:Math.abs(h.skip),dir:h.dir,start:h.start}))},undefined,operation);
-      if(!r||!r.ok||!r.result||r.result.status!=="OK"||r.result.corpus_id!==cid)return {ok:false,error:(r&&r.error)||(r&&r.result&&r.result.status)||"verify_failed"};
+      if(!r||!r.ok||!r.result||r.result.status!=="OK"||r.result.corpus_id!==cid){
+        const error=r?.error||r?.result?.status||"verify_failed";
+        if(operation)operation.failureReason=error;
+        return {ok:false,error};
+      }
       for(const o of r.result.verified||[])verified.add(o.skip+"_"+o.dir+"_"+o.start);
+      if(operation?.foundKeys){for(const k of verified)operation.foundKeys.add(k);operationFound(operation,operation.foundKeys.size);}
       if(r.trace_id)traces.push(r.trace_id);
     }
     return {ok:true,verified,traces,corpus_id:cid};
@@ -1447,7 +1467,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       ...(after?{after_skip:after.skip,after_start:after.start,after_dir:after.dir}:{}),selection_protocol:"POST_HOC_EXPLORATORY"},30000,operation);
     const r=reply?.result;
     if(!reply?.ok||!r||!["OK","EXECUTED_EMPTY"].includes(r.status)||r.contract!=="els_search_page_v1"||r.scope!==scope||r.corpus_id!==CORPUS_ID[scope]||r.input?.normalized!==norm(term)||!r.completion?.executed||!Array.isArray(r.hits)){
-      return {hits:[],state:{...state,hasMore:!!previous?.hasMore,after:previous?.after||null,error:"ordered-search-unavailable"}};
+      return {hits:[],state:{...state,hasMore:!!previous?.hasMore,after:previous?.after||null,error:"ordered-search-unavailable",reason:reply?.error}};
     }
     const limit=scope==="torah"?TORAH_N:T.length;
     const hits=r.hits.filter(h=>Number.isInteger(h.skip)&&h.skip>=min&&h.skip<=max&&[1,-1].includes(h.dir)&&Number.isInteger(h.start)&&Array.isArray(h.positions)&&h.positions.length===norm(term).length&&h.positions.every((p,k)=>Number.isInteger(p)&&p>=0&&p<limit&&p===h.start+k*h.skip*h.dir))
@@ -1472,6 +1492,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   async function continueNativeSearch(req,operation){
     const result=st.res,epoch=_matrixRequestSeq,view=nativeOccurrenceResults();
     if(!hasGov(result)||st.crossMeetings||req.setId!==view?.id){operationStatus(operation,"error","התוצאות השתנו. פתחו שוב את הרשימה.");return;}
+    if(!view.continuation){operationStatus(operation,"done","אין המשך סריקה זמין לחיפוש הזה.");return;}
     const key=hitKey(occ());
     const page=await orderedSearchPage(result.t,result.scope||st.scope,result.ordered,operation);
     if(epoch!==_matrixRequestSeq||operation?.status==="cancelled")return;
@@ -1483,7 +1504,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   // candidate result -> governed result. Fail closed: bridge unavailable => labeled CANDIDATE (never promoted).
   async function promoteVerified(cand,scope,operation){
     const t=cand.t,sc=scope||st.scope;
-    const out={hits:cand.hits,capped:cand.capped,t,scope:sc,strategy:cand.strategy||null,vstate:"CANDIDATE",vtrace:[]};
+    const out={hits:cand.hits,capped:cand.capped,t,scope:sc,strategy:cand.strategy||null,discoveryComplete:cand.discoveryComplete===true,vstate:"CANDIDATE",vtrace:[]};
     if(!cand.hits.length){out.vstate="LOCAL_NO_HIT";return out;}   // local/sampled no-hit: NOT a canonical negative
     const elig=cand.hits.filter(h=>Math.abs(h.skip)>=2);
     cand.hits.forEach(h=>{if(Math.abs(h.skip)<2)h.v="PLAIN_TEXT";else if(h.v!=="MATCH")h.v="CANDIDATE";});
@@ -1495,21 +1516,28 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     out.vmismatch=mismatch;out.vtrace=vr.traces;out.vstate="VERIFIED";out.corpus_id=vr.corpus_id||CORPUS_ID[sc];
     return out;
   }
-  async function discoverVerified(raw,cap,operation,exactAnchor=null){
+  async function discoverVerified(raw,cap,operation,exactAnchor=null,background=false,reuseExact=false){
     const scope=st.scope,epoch=_matrixRequestSeq;
     const cancelled=()=>({hits:[],capped:0,t:norm(raw),vstate:"CANCELLED"});
     let candidates;
     try{
-      const pool=operation&&EXPR2029?await ensureXfInit():null;
+      const pool=(operation||background)&&EXPR2029?await ensureXfInit():null;
       if(epoch!==_matrixRequestSeq||operation?.status==="cancelled")return cancelled();
       candidates=pool?(await xfCall(pool,{type:"routed-discover",reqId:++_xfReqId,raw,cap,scope})).result:await routedDiscover(raw,cap);
     }catch(e){if(e?.name==="AbortError"||epoch!==_matrixRequestSeq)return cancelled();throw e;}
     if(epoch!==_matrixRequestSeq||operation?.status==="cancelled")return cancelled();
     // Mandatory replay anchor joins the canonical verifier batch even when the
     // bounded discovery sample omitted it. Other occurrences remain navigable.
-    if(exactAnchor&&!candidates.hits.some(h=>hitKey(h)===hitKey(exactAnchor)))candidates.hits.push(exactAnchor);
+    const reuse=reuseExact&&isGov(exactAnchor);
+    if(reuse)candidates.hits=candidates.hits.filter(h=>hitKey(h)!==hitKey(exactAnchor));
+    else if(exactAnchor&&!candidates.hits.some(h=>hitKey(h)===hitKey(exactAnchor)))candidates.hits.push(exactAnchor);
     if(candidates.hits.some(h=>Math.abs(h.skip)>=2))operationStatus(operation,"verifying");
-    return promoteVerified(candidates,scope,operation);
+    const result=await promoteVerified(candidates,scope,operation);
+    if(reuse){
+      result.hits.push(exactAnchor);
+      result.hits.sort((a,b)=>Math.abs(a.skip)-Math.abs(b.skip)||a.start-b.start||b.dir-a.dir);
+    }
+    return result;
   }
   const isGov=h=>!!h&&h.v==="MATCH";
   // Literal source text is inspectable corpus context, never a verified ELS occurrence.
@@ -1543,16 +1571,25 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
 
   const PALETTE=["#2f9e5a","#3b82d6","#8b5cf6","#e0851b","#d6336c","#0d9488","#b45309","#4f7a12","#c026d3","#0891b2","#dc2626","#65a30d"];
+  // Words on one matrix (ZURIEL 18.11.2026: 24, was 12). Colours repeat after the twelve of the palette.
+  const MAX_FINDING_WORDS=24;
   // ★ ממצאי-מערכת מובנים — מטריצות מוכנות של הפרויקט (לא ניתנות למחיקה), נפתחות עם ההצטלבויות שלהן
   const SYSTEM_MATRICES=[
     {name:"תורה קדשה", term:"תורה קדשה", skip:10065, words:["התורה","אמיתית"], sys:true},
   ];
   // 🤖 מאגר-מונחים ל«הצע אשכול» (בכלי העצמאי — באתר יוזרם מ-ai-analyze דינמית)
   const DICT=["משיח","גאולה","גואל","בן דוד","דוד","מלך","ציון","ירושלים","מקדש","בית המקדש","הר הבית","תורה","משה","אהרן","אליהו","קץ","נחמה","ישועה","אמת","אמונה","תשובה","קדוש","שכינה","אברהם","יצחק","יעקב","יוסף","שרה","רבקה","רחל","לאה","נצח","הוד","חסד","גבורה","תפארת","מלכות","כתר","חכמה","בינה","יסוד","אור","נשמה","שלום","ברית","עולם הבא","תחית המתים","אחרית הימים","גלות","עמלק","המן","פרעה","נחש","ישראל","יהודה","לוי","כהן","נביא","צדיק","בלעם","טבת","ניסן","תשרי","אלול","שבת","פסח","סוכות","שבועות","חנוכה","פורים","קרבן","עבודה","חיים","דעת","יראה","אהבה","רחמים","צדק","משפט","ברכה","עדות","סוד","רמז","מזל","גורל"];
+  const TORAH_LANGUAGE_PROFILE=JSON.parse(atob("eyJjb250cmFjdCI6InRvcmFoX2xhbmd1YWdlX2JvdW5kYXJ5X3Byb2ZpbGVfdjEiLCJzb3VyY2UiOiJjYW5vbmljYWxfdG9yYWhfd29yZF9ib3VuZGFyaWVzIiwiYWxwaGFiZXQiOiJcdTA1ZDBcdTA1ZDFcdTA1ZDJcdTA1ZDNcdTA1ZDRcdTA1ZDVcdTA1ZDZcdTA1ZDdcdTA1ZDhcdTA1ZDlcdTA1ZGJcdTA1ZGNcdTA1ZGVcdTA1ZTBcdTA1ZTFcdTA1ZTJcdTA1ZTRcdTA1ZTZcdTA1ZTdcdTA1ZThcdTA1ZTlcdTA1ZWEiLCJib3VuZGFyeVNjb3JlcyI6WzY3MSwtNzEsMTEwLC0yNDIsLTI2LC01OCwtMTA1LC0xOTIsMjQyLDQ1LC05NSwtMTcxLC0xMTQsLTgwLC03NiwxOTYsLTI3LDU1LDE0NiwtMjc5LC0xODUsLTEzMywtMjIsNjYsLTE1MiwtMzM4LC01OSw4LC0yNywtMjg3LC01LC0yMjcsLTE0OSw4LC0yNCwtMzQ4LC04MiwtMTAwLDI0LC0yOTAsLTI1OSwtMzc3LC0yMTEsLTIwNiwtMjAsLTI4NywtNjEsLTQ4NSwzNSwtMjI5LC0xOTksLTEzOSwxMTAsLTQ3LDkxLC0xNjgsLTE5OCwtMTk5LDExMCwtMjgwLC0yNjQsMTEwLDE3OSwtMzc4LC0xMDUsLTEzNSw0NDYsLTM2LDI5LC0zOSwzNCw1MywzNTgsMjY0LDI0OCwtOTAsNDIsMTUyLC0xMCwtMTUzLDMyOSw0Nyw0MCwzNDksLTE3LC0xNjgsLTkyLC0xMDQsMTU4LDEzMiwtNiwtNDYsMjIyLDU1LC0xMSwtMTksLTE3LC01OSw4OSwxOTAsLTI2LC02MCwxNjAsNTgsMTAwLC02NiwtMjUsLTEwOSwxMSw5OSwxOSw3NSwyNywtMTEyLC0xMDUsNDYyLDM5LC0yOSwtODcsLTE2NiwzNCw0MywzLC0xMzUsLTIzLDIwLDE2LC0xOTcsMTAsLTE3NSwtMTksLTE3MCwtMTkzLC0yMTIsMTEwLDI1LC0zMTIsLTMzLC05OCw4MSwxMTAsLTExMCwtMjQzLC04MCwtMzMsLTIwNCwxMTAsLTIwLDY5LDI0OCwtMzAyLC00ODMsMjE5LC03MCw2NzIsNzEsLTEyMywtMzIxLDczLC0xNywtMjE4LDIzLC0zNDksLTEyMCwzMSwtMTksLTgxLC05Niw2Miw0MjMsLTI1LC0yNzQsLTE2NywtMzY1LC03MSwtMjU4LC0xOCwtMTMwLDIxOSwwLC0xNDEsLTU5LDE3OSwtMTc5LDQwLC0xODYsMTEwLDEwNCwtODQsLTExMiwxNzksNTcsLTE5MCwyMTksMjQ4LC0yNDIsMTUwLDUwLDg1LDY3LDQ3LC0yMDMsLTUwLC0zNywxMjMsLTExLC0xMCwyNjMsLTYxLDc5LC0xMjMsLTkzLC04NiwxNSwyOSwtMTI0LC02NCwtMTM1LC05MSwtOTAsMTgxLDcwLDE1OSwtNTEsMjMsMTg2LDEwMCwyMiwxMTAsLTkzLDk1LC04OCwtODAsLTgwLC00OSwyOTEsLTY5LDczLDE3OSwtMTkzLDEzMSwtNDQsNyw3MywyMywtNDIsNTEsLTgsOTQsLTUxLC0xMiwtNjQsLTQ3LDEzMiw5Miw1MCwxNTksNDIsMTYsODcsLTUyLDgxLDE5LC0xNSwxNzksMjU2LDEwNywtMTExLDExNywxNzMsLTQ0LDksLTEyOSwtMTEsODcsMTYyLDE1MiwtOTMsNzIsNTEsMTIyLC0xNzcsLTQ2LC0xODMsLTQzLDE1LDIwMSwxODYsLTUyLC01MCwzNiwyOCwxMywtOTQsLTcxLC0xNDksLTIxLDM3OSwxOTMsMjAsLTE1LDExOSwtNzUsNjQsMjksNjAsMSwtNDYsMjM1LDIsLTI1MSwtMjA4LC0xMTksLTQ0LDExMCwtMjQzLDIxOSwtMzE4LC0xNjEsLTE0MywtMTU2LC0xOTAsMCwtMTI5LC0yOTksMTEwLC0zNywtMjc5LDM1OCwtMTcwLDI3MywtNDMsLTkyLC0zNDYsLTY2LC04MiwtMTk4LDI4OSwtMjQsLTE0NCwzNiwtMjMzLC0xNDYsLTI3NCw4MSw0NjgsNjcsLTEyNCwtMjU4LC0zMjYsLTIxOSwtMjkzLDIxMiw1MTAsLTE2LC0xMjMsMjksMTI0LDAsLTE3NywtMjE2LC03NywtNTcsMTQsMTU0LC00MTgsLTczLDgzLDI2NCwtNzQsLTIxNywtMzA2LC05OCwtMTk3LDIsLTI1LDE4NywtMTI3LDkzLC00MiwzOTksLTE1NywyMTksLTE0OSwxNTMsMTA1LDE5NiwtMTMsMzE4LDQsLTExMywwLC05NCwtMzE4LDM4MCw1LDQxMiwtODEsMTEwLC01MjksLTIxLC0zMiwxNzksLTMxMywtMjQ5LC05MSwxNTAsLTQxLC0xMywtMjk4LDAsODUsMTgsLTI0OCw4MSwtNDQ1LC0xMDMsLTE3Nyw2OCw1MiwtOTcsMTksMTIyLDYyLDExNSwtMzQsNDUsMjYsLTE4LDM5MSwxMTYsMiwxNTgsNTcsODIsLTY3LC0yNiwxMTMsNjYsLTE1LDEyNSwtMTMxLC0xOCwtMjI0LC03OSwtMjQsNTcsLTcwLC0xOTUsLTE0MywtNjUsLTYyLC0xMTIsLTI3MywxMDAsLTcsLTIwNiwyODksLTg5LC00NDIsMTYsLTIwMywyNjUsMjIxLDgzLDEwNiwxNzgsMjgsMjA5LDQsMTAxLDEyLDExMCwyMDYsMjIsLTU4LDE3MiwxNjQsMTU5LDE0Niw2NSwxNiwxNDEsMjFdLCJ0cmFpbmluZ1ZlcnNlcyI6NTg0NiwidHJhaW5pbmdXb3JkcyI6ODA4NDksInZvY2FidWxhcnlSZXRhaW5lZCI6ZmFsc2V9"));
+  const GUIDED_DYNAMIC_LEXICON_ASSET="els-dynamic-lexicon-v1.gz64.txt",GUIDED_DYNAMIC_LEXICON_ASSET_SHA256="787f039e2977952356764b07d94ce2ed257902ac535a6833a06cb6a258fc0925",GUIDED_DYNAMIC_LEXICON_ASSET_BYTES=347380;
   const st={raw:"",res:null,occ:0,ctxR:3,words:[],swOpen:-1,showN:2,zoom:1,occOpen:false,occNotable:true,occMin:"",occMax:"",niqqud:false,theme:"royal",focus:null,expand:-1,selMode:false,selCells:[],suggest:null,qualityOpen:false,lineFor:-1,crossMeetings:null,crossIdx:0,crossB:"",crossTerms:[],crossPure:8,crossTotal:0,crossMode:"simple",crossSimple:false,crossFree:false,crossBridge:false,crossPairA:"",crossPairB:"",crossResCache:null,sidesTerms:[],crossFilter:null,crossScanned:false,crossCollapsed:false,crossMcRun:false,zoneStars:null,zoneSig:"",lensActive:new Set(),lensRadius:12,lensPat:"",admin:false,lineMain:false,expandMain:false,hideMain:false,heat:false,mc:null,fit:true,nameMode:false,filmSpeed:1,postUrl:"",postTitle:"",desc:"",cipherSlug:"",cipherTerm:"",scope:"torah",tier:"unlimited"};
   // 📖 קריאת-פסוק: מצב שבו לחיצה על אות מדליקה את כל הפסוק שלה, מילה-מילה בגוונים מתחלפים.
   st.verseRead=false;st.verseHL=-1;
   const hitKey=h=>h.skip+"_"+h.dir+"_"+h.start;
+  // 🆔 occurrence_id של הליבה הקנונית ('els:'||corpus_id||':'||term||':'||skip||':'||dir||':'||start): זהות מופע מדויק עם הקורפוס.
+  //    רק למופע מאומת; מופע מהשרת נושא אותו כבר, ואחרת הוא נגזר באותה נוסחה בדיוק. hitKey נשאר המפתח בתוך מטריצה אחת.
+  const occurrenceIdOf=(h,t,scope=st.scope)=>{if(!h||!isGov(h)||!CORPUS_ID[scope])return null;
+    const id="els:"+CORPUS_ID[scope]+":"+norm(t)+":"+Math.abs(h.skip)+":"+h.dir+":"+h.start;
+    return typeof h.occurrence_id==="string"&&h.occurrence_id!==id?null:id;};
   st.findingRadius=null;
   st.windowColumns=80;st.windowSize="legacy";st.windowRequested="legacy";
   const NATIVE_WINDOWS={small:{ctxR:1,windowColumns:40},medium:{ctxR:3,windowColumns:60},large:{ctxR:8,windowColumns:80}};
@@ -1645,8 +1682,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     document.body.appendChild(ov);
     const ta=ov.querySelector(".sh-desc"),nm=ov.querySelector(".sh-name"),btn=ov.querySelector(".sh-save"),hint=ov.querySelector(".sh-deschint");
     ta.value=st.desc||"";nm.value=st.author||"";
-    const MIN=12;
-    const upd=()=>{const n=ta.value.trim().length;btn.disabled=n<MIN;hint.textContent=n<MIN?("✍️ עוד "+heb(MIN-n)+" תווים לפחות כדי לשמור"):"✓ אפשר לשמור";};
+    const MIN=1;
+    const upd=()=>{const n=ta.value.trim().length;btn.disabled=n<MIN;hint.textContent=n<MIN?"✍️ כתבו הסבר כדי לשמור":"✓ אפשר לשמור";};
     ta.addEventListener("input",upd);upd();setTimeout(()=>{try{ta.focus();}catch(e){}},40);
     const close=()=>ov.remove();
     ov.querySelector(".sh-close").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
@@ -1948,7 +1985,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(!isGov(h))return {index,available:false};
       return {index,available:true,axis:z.axis||st.raw,hitId:hitKey(h),skip:Math.abs(h.skip),book:z.book,
         stars:z.stars,score:z.score,terms:z.detail.map(d=>d.t),distance:Math.min(...z.detail.map(d=>d.cost)),
-        sourceSequence:z.detail.some(d=>Math.abs(d.skip)<2)};
+        sourceSequence:z.detail.some(d=>Math.abs(d.skip)<2),optionalThird:z.optionalThird||null};
     })};
   }
   function selectNativeMeeting(value){
@@ -1959,13 +1996,22 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
   // Bounded presentation of the SAME admitted primary hits; never publish candidate coordinates.
   const nativeOccurrenceSets=new WeakMap();let nativeOccurrenceSetSeq=0;
+  function nativeSearchContinuation(result){
+    if(!result||result.discoveryComplete===true)return null;
+    const ordered=result.ordered;
+    if(ordered?.error)return {kind:"retry",min:ordered.min,max:ordered.max};
+    if(ordered?.hasMore)return {kind:"page",min:ordered.min,max:ordered.max};
+    // Unknown/exact-only coverage is not permission to invent a continuation.
+    if(!result.capped||(ordered?.max||0)>=500)return null;
+    return {kind:"range",min:ordered?ordered.max+1:2,max:Math.min(500,(ordered?.max||0)+50)};
+  }
   function nativeOccurrenceResults(){
     const r=st.res;if(!hasGov(r)||st.crossMeetings)return null;
     let view=nativeOccurrenceSets.get(r);
     if(!view){view={id:"occ-"+(++nativeOccurrenceSetSeq),page:0};nativeOccurrenceSets.set(r,view);}
     const admitted=r.hits.map((h,index)=>({h,index})).filter(x=>isGov(x.h)),pageSize=80;
     const page=Math.max(0,Math.min(view.page,Math.ceil(admitted.length/pageSize)-1));view.page=page;
-    return {kind:"regular",id:view.id,page,pageSize,total:admitted.length,selectedOrdinal:admitted.findIndex(x=>x.index===st.occ)+1,capped:!!r.capped,ordered:r.ordered||null,
+    return {kind:"regular",id:view.id,page,pageSize,total:admitted.length,selectedOrdinal:admitted.findIndex(x=>x.index===st.occ)+1,capped:!!r.capped,ordered:r.ordered||null,discoveryComplete:r.discoveryComplete===true,continuation:nativeSearchContinuation(r),
       items:admitted.slice(page*pageSize,(page+1)*pageSize).map(({h,index},offset)=>({index,ordinal:page*pageSize+offset+1,
         available:true,hitId:hitKey(h),skip:Math.abs(h.skip),direction:h.dir===1?"fwd":"back",book:bookOf(h.start),ref:refStr(verseAt(h.start))}))};
   }
@@ -1987,13 +2033,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     // Selected occurrences remain available to the inspector even while another list page is open.
     for(const h of selected)if(!entries.some(x=>x.h===h))entries.push({h,index:w.hits.indexOf(h),selectedOnly:true});
     const common=(h,x)=>({hitId:isGov(h)||isSourceHit(h,w.t)?hitKey(h):null,candidateIndex:x.index,revision:w.nativeRevision||0,
-      selectedOnly:!!x.selectedOnly,ordinal:available.findIndex(v=>v.h===h)+1,selected:selected.has(h),shown:shown.has(h),withinRadius:withinFindingRadius(h)});
+      selectedOnly:!!x.selectedOnly,ordinal:available.findIndex(v=>v.h===h)+1,selected:selected.has(h),shown:shown.has(h),withinRadius:withinFindingRadius(h),
+      outsideWindow:h.outsideWindow===true});
     return {t:w.t,color:w.color,revision:w.nativeRevision||0,total:w.total||0,inWindow:w.inwin||0,
       page,pageSize,pageTotal:Math.ceil(available.length/pageSize),available:available.length,
       plainTextCount:w.hits.filter(h=>isSourceHit(h,w.t)).length,
       sourceHits:entries.filter(({h})=>isSourceHit(h,w.t)).map(x=>({...common(x.h,x),kind:"source-sequence",skip:1,direction:x.h.dir===1?"fwd":"back",axisDistance:x.h.axisDistance})),
       shown:[...shown].filter(isGov).map(hitKey),candidateShown:[...shown].filter(h=>!isGov(h)&&!isSourceHit(h,w.t)).length,
-      hits:entries.filter(({h})=>Math.abs(h.skip)>=2).map(x=>({...common(x.h,x),verified:isGov(x.h),
+      hits:entries.filter(({h})=>Math.abs(h.skip)>=2).map(x=>({...common(x.h,x),verified:isGov(x.h),occurrence_id:occurrenceIdOf(x.h,w.t),
         skip:isGov(x.h)?Math.abs(x.h.skip):null,direction:isGov(x.h)?(x.h.dir===1?"fwd":"back"):null,
         axisDistance:isGov(x.h)?x.h.axisDistance:null,clusterDistance:isGov(x.h)?x.h.cost:null})),
       hitsTruncated:available.length>pageSize};
@@ -2024,12 +2071,13 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       status:"ok",length:L,
       verification:{state:"MATCH",policy:AD_POLICY,strategy:(r.strategy&&r.strategy.strategy)||null,corpus_id:CORPUS_ID[st.scope]||null,
         verified_hits:r.hits.filter(isGov).length,trace_ids:(r.vtrace||[]).slice(0,4)},
-      axis:{skip:Math.abs(h.skip),direction:h.dir===1?"fwd":"back",start:h.start,hitId:hitKey(h),length:L},
+      axis:{skip:Math.abs(h.skip),direction:h.dir===1?"fwd":"back",start:h.start,hitId:hitKey(h),occurrence_id:occurrenceIdOf(h,r.t),length:L},
       occurrence:{index:st.occ,count:r.hits.length,capped:!!r.capped},
+      searchWindow:searchWindowSnapshot(),
       geometry:{S:b.S,mainCol:b.mainCol,c0:b.c0,cw:b.cw,r0:b.r0,r1:b.r1},
       matrix:matrixSnapshot(b),
       findings:st.words.map(nativeFindingResults),
-      ui:{expand:st.expand,swOpen:st.swOpen,lineFor:st.lineFor,selCells:(st.selCells||[]).slice(0,64),windowSize:st.windowSize,windowRequested:st.windowRequested,
+      ui:{expand:st.expand,swOpen:st.swOpen,lineFor:st.lineFor,selCells:(st.selCells||[]).slice(0,64),selText:(st.selCells||[]).slice(0,64).map(i=>T[i]).join(""),windowSize:st.windowSize,windowRequested:st.windowRequested,
         showN:st.showN,findingRadius:st.findingRadius,ctxR:st.ctxR,hideMain:!!st.hideMain,zoom:st.zoom,fit:!!st.fit,
         heat:!!st.heat,niqqud:!!st.niqqud,selMode:!!st.selMode,verseRead:!!st.verseRead},
       search:{mode:st.crossSimple?"cross-simple":st.crossBridge?"bridge":st.crossFree?"cross-free":(st.crossMeetings?"cross":"regular"),
@@ -2039,18 +2087,19 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         zones:st.crossMeetings?st.crossMeetings.length:0,zoneIndex:st.crossIdx,results:nativeCrossResults(),occurrences:nativeOccurrenceResults()},
       provenance:{editId:st.editId||null,cipherSlug:st.cipherSlug||"",cipherTerm:st.cipherTerm||"",
         postUrl:st.postUrl||"",postTitle:st.postTitle||"",desc:st.desc||"",author:st.author||"",
-        quality:st.lastQuality||null}
+        quality:st.lastQuality||null},
+      qualityDetail:st.lastQualityDetail||null
     });
   }
   // חתימה למניעת-שידור-כפול: render() נקרא הרבה; משדרים רק כשהמצב באמת השתנה.
   // (משתנה-עזר לסריאליזציה — אינו state של המנוע ואינו משפיע על שום חישוב.)
   let _stateSig="";
-  function emitState(){try{const s=elsState(),sig=JSON.stringify(s);if(sig!==_stateSig){_stateSig=sig;postHost(s);}}catch(e){}
+  function emitState(verify=true){try{const s=elsState(),sig=JSON.stringify(s);if(sig!==_stateSig){_stateSig=sig;postHost(s);}}catch(e){}
     // Always drain newly selected candidates after an in-flight verification, even when the snapshot is unchanged.
-    try{healGoverned();}catch(e){}}
+    if(verify)try{healGoverned();}catch(e){}}
   // 🧬 G3: כל מופע שהגיע ל-st.res/st.words בלי אימות-שרת (מסלול פנימי שלא עבר promoteVerified) מאומת כאן, ואז
   //    מוצא-שוב את ה-state. h.v נקבע *רק* לפי תשובת ה-verifier הקנוני (MATCH/MISMATCH); כשל-גשר → CANDIDATE (fail closed).
-  let _healBusy=false,_healP=null;
+  let _healBusy=false,_healP=null,_progressiveSavedFindings=null;
   function healGoverned(){if(_healBusy)return _healP;_healP=healRun();return _healP;}
   async function healRun(){
     if(searchUncommitted()||st.res?.scope&&st.res.scope!==st.scope)return;
@@ -2070,6 +2119,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         const vr=await verifyBatch(j.t,j.hits,j.strategy,operation,scope);
         if(epoch!==_matrixRequestSeq||findingsEpoch!==_nativeFindingsSeq||operation?.status==="cancelled")return;
         j.hits.forEach(h=>{h.v=vr.ok?(vr.verified.has(hitKey(h))?"MATCH":"MISMATCH"):"CANDIDATE";});
+        if(epoch===_progressiveSavedFindings)emitState(false);
       }
     }finally{_healBusy=false;}
     if(st.findingRadius!==null){recolorOnly();if(st._renderNativeList)st._renderNativeList();}
@@ -2111,9 +2161,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const vs=verseSpan(hit.positions);
       if(!vs){postHost({type:"lens",lens:"verse-context",ok:false,target:t});return;}
       await ensureVerseText();
-      const total=vs.to-vs.from+1,truncated=total>VERSE_LENS_CAP,hi=truncated?vs.from+VERSE_LENS_CAP-1:vs.to;
-      const verses=[];
-      for(let vi=vs.from;vi<=hi;vi++)verses.push({verseIndex:vi,ref:refStr(vi),text:(VTEXT&&VTEXT[vi])||"",from:VCUM[vi],to:VCUM[vi+1]-1});
+      const indices=t.positionsOnly===true
+        ? [...new Set(hit.positions.map(verseAt).filter(vi=>vi>=0))].sort((a,b)=>a-b)
+        : Array.from({length:Math.min(vs.count,VERSE_LENS_CAP)},(_,i)=>vs.from+i);
+      const truncated=(t.positionsOnly===true?indices.length:vs.count)>VERSE_LENS_CAP;
+      const verses=indices.slice(0,VERSE_LENS_CAP).map(vi=>({verseIndex:vi,ref:refStr(vi),text:(VTEXT&&VTEXT[vi])||"",from:VCUM[vi],to:VCUM[vi+1]-1}));
       postHost({type:"lens",lens:"verse-context",ok:true,target:t,hitId:hitKey(hit),
         span:{from:vs.from,to:vs.to,fromRef:vs.fromRef,toRef:vs.toRef,count:vs.count},verses,truncated});
     }catch(e){postHost({type:"lens",lens:"verse-context",ok:false,target:t});}
@@ -2125,13 +2177,18 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   async function letterContextLens(target){
     const t=target||{},i=Number(t.i);
     try{
+      const axis=hasGov(st.res)?hitKey(occ()):null,scope=st.scope;
+      if(!axis)return;
       if(!Number.isInteger(i)||i<0||i>=scopeN()){postHost({type:"lens",lens:"letter-context",ok:false,target:t});return;}
       const b=blockOf(),r=Math.floor(i/b.S),c=((i%b.S)+b.S)%b.S;
       if(r<b.r0||r>b.r1||c<b.c0||c>=b.c0+b.cw){postHost({type:"lens",lens:"letter-context",ok:false,target:t});return;}
       await ensureVerseText();
+      if(searchUncommitted()||!hasGov(st.res)||hitKey(occ())!==axis||st.scope!==scope)return;
       const loc=locateLetter(i);
       if(!loc){postHost({type:"lens",lens:"letter-context",ok:false,target:t});return;}
       postHost({type:"lens",lens:"letter-context",ok:true,target:t,index:i,letter:T[i],
+        occurrences:[...(occ().positions.includes(i)?[{term:st.raw,hitId:axis,primary:true}]:[]),
+          ...st.words.flatMap(w=>shownHitsOf(w).filter(h=>isGov(h)&&h.positions.includes(i)).map(h=>({term:w.t,hitId:hitKey(h),primary:false})))],
         location:{book:loc.book,chapter:loc.chapter,verse:loc.verse,offset:loc.offset,ref:loc.ref,verseIndex:loc.verseIndex},
         verse:{ref:loc.ref,text:loc.text||"",from:VCUM[loc.verseIndex],to:VCUM[loc.verseIndex+1]-1}});
     }catch(e){postHost({type:"lens",lens:"letter-context",ok:false,target:t});}
@@ -2140,9 +2197,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   // Native list edits are identity-preserving. Color/reorder never re-search or re-verify.
   function updateNativeFindings(rawFindings){
     if(!hasGov(st.res))return;
-    const previous=new Map(st.words.map(w=>[w.t,w])),seen=new Set(),next=[];
+    const previous=new Map(st.words.map(w=>[w.t,w])),seen=new Set(),next=[];let occurrencesAdded=false;
     for(const raw of rawFindings){
-      if(next.length>=12)break;
+      if(next.length>=MAX_FINDING_WORDS)break;
       const t=norm(typeof raw==="string"?raw:(raw&&raw.t)||"");
       if(!t||seen.has(t))continue;
       seen.add(t);
@@ -2151,8 +2208,16 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         (old&&old.color)||PALETTE.find(c=>!next.some(w=>w.color===c))||PALETTE[next.length%PALETTE.length];
       const word=old||{t,color,hits:[],total:0,inwin:0};
       word.color=color;next.push(word);
+      // An addition from the research tools names the exact occurrences to show (ZURIEL 18.11.2026). It joins what is already on the
+      // matrix: the axis, the crossed partner and every earlier word stay as they are. Before, such an addition reloaded the whole matrix.
+      const shown=raw&&typeof raw==="object"&&Array.isArray(raw.addShown)?raw.addShown.filter(k=>typeof k==="string"&&/^\d+_-?1_\d+$/.test(k)).slice(0,64):[];
+      if(shown.length){
+        if(old){old.off=old.off||new Set();old.extra=old.extra||new Set();for(const k of shown){old.off.delete(k);old.extra.add(k);}}
+        else word._savedShown=shown;
+        occurrencesAdded=true;
+      }
     }
-    const membershipChanged=next.length!==st.words.length||next.some(w=>!previous.has(w.t));
+    const membershipChanged=occurrencesAdded||next.length!==st.words.length||next.some(w=>!previous.has(w.t));
     const expanded=st.words[st.expand],line=st.words[st.lineFor];
     st.words=next;st.swOpen=-1;
     st.expand=expanded?next.indexOf(expanded):-1;st.lineFor=line?next.indexOf(line):-1;
@@ -2160,23 +2225,52 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     recolorOnly();if(st._renderNativeList)st._renderNativeList();emitState();
   }
   let _nativeFindingsOperation=null,_nativeSearchOperation=null,_nativeFindingsSeq=0;
+  let _nativeTripleScan=null,_nativeTripleScanSeq=0;
   function searchUncommitted(){return !!(_nativeSearchOperation&&!_nativeSearchOperation.terminal&&!_nativeSearchOperation.committed);}
+  function operationFailureMessage(reason){
+    if(reason==="rate_limited")return "הגעתם למגבלת הבקשות. המתינו מעט לפני ניסיון נוסף.";
+    if(reason==="timeout"||reason==="backend_timeout")return "האימות לא הסתיים בזמן. אפשר לנסות שוב.";
+    if(reason==="network_error")return "הקשר לשירות האימות נקטע. בדקו את החיבור ונסו שוב.";
+    return null;
+  }
   function operationStatus(operation,status,message,progress){
     if(!operation||(operation.kind==="findings"?operation!==_nativeFindingsOperation:operation!==_nativeSearchOperation))return;
     if(operation.terminal)return;
     if(operation.status===status&&!progress)return;operation.status=status;
-    if(status==="done"||status==="empty"||status==="error"||status==="cancelled")operation.terminal=true;
+    if(status==="done"||status==="empty"||status==="error"||status==="cancelled"){
+      operation.terminal=true;clearTimeout(operation.deadline);operation.verifyRequests?.clear();
+    }
+    const reason=status==="error"?operation.failureReason||"operation_failed":status==="cancelled"?"cancelled":operation.degradedReason;
+    if(status==="error")message=operationFailureMessage(reason)||message;
     if(operation.kind==="search"&&operation.terminal&&!operation.committed&&operation.previousScope){
       st.scope=operation.previousScope;updateScopeUI();emitState();
     }
+    if(progress)operation.lastProgress=progress;
     postHost({type:"operation",kind:operation.kind,requestId:operation.requestId,status,...(message?{message}:{} ),
-      elapsedMs:Math.max(0,Date.now()-operation.startedAt),progress:progress||null});
+      elapsedMs:Math.max(0,Date.now()-operation.startedAt),progress:progress||null,...(reason?{reason}:{}),
+      ...(Number.isInteger(operation.found)?{found:operation.found}:{}),...((operation.partialStop||operation.degradedReason)?{partial:true}:{})});
   }
-  function beginOperation(kind,requestId){
+  // Found so far (ZURIEL 18.11.2026, Operation Visibility): verified occurrences of a regular search, meetings of a crossed one.
+  // A real count of what the engine already holds, sent as it grows; never an estimate.
+  function operationFound(operation,count){
+    if(!operation||operation.terminal||!Number.isInteger(count)||count===operation.found)return;
+    if(operation.kind==="findings"?operation!==_nativeFindingsOperation:operation!==_nativeSearchOperation)return;
+    operation.found=count;
+    postHost({type:"operation",kind:operation.kind,requestId:operation.requestId,status:operation.status||"searching",
+      elapsedMs:Math.max(0,Date.now()-operation.startedAt),progress:operation.lastProgress||null,found:count});
+  }
+  function beginOperation(kind,requestId,interactionId){
     const valid=Number.isSafeInteger(requestId)&&requestId>=0;
-    const operation=valid?{kind,requestId,startedAt:Date.now()}:null;
+    const operation=valid?{kind,requestId,interactionId,startedAt:Date.now()}:null;
     if(kind==="search"){++_matrixRequestSeq;invalidateSearchOperation();invalidateFindingsOperation();if(operation){operation.previousScope=st.scope;operation.previousState=elsState();}_nativeSearchOperation=operation;}
     else{invalidateFindingsOperation();_nativeFindingsOperation=operation;}
+    if(operation)operation.deadline=setTimeout(()=>{
+      if(operation.terminal)return;
+      operation.failureReason="timeout";
+      cancelEngineCalls(operation);
+      operationStatus(operation,"error","הפעולה לא הסתיימה בזמן. אפשר לנסות שוב.");
+      cancelNativeOperation(kind,requestId,false);
+    },180000);
     operationStatus(operation,"searching");return operation;
   }
   function invalidateSearchOperation(){
@@ -2189,9 +2283,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(_nativeFindingsOperation&&!_nativeFindingsOperation.terminal)cancelEngineCalls(_nativeFindingsOperation);
     operationStatus(_nativeFindingsOperation,"cancelled");++_nativeFindingsSeq;_nativeFindingsOperation=null;
   }
-  function cancelNativeOperation(kind,requestId){
+  function cancelNativeOperation(kind,requestId,keepPartial){
     const operation=kind==="search"?_nativeSearchOperation:kind==="findings"?_nativeFindingsOperation:null;
-    if(!operation||operation.requestId!==requestId||operation.terminal)return;
+    if(!operation||operation.requestId!==requestId||(operation.terminal&&operation.failureReason!=="timeout"))return;
+    // "Stop and keep what was found": a flow that can keep its partial result registered softStop and finishes with it.
+    if(kind==="search"&&keepPartial&&typeof operation.softStop==="function"&&!operation.stopRequested){operation.stopRequested=true;operation.softStop();return;}
     if(kind==="search"){++_matrixRequestSeq;invalidateSearchOperation();}
     else{
       const previous=operation.previousWords;invalidateFindingsOperation();
@@ -2200,14 +2296,25 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
   function supersedeNativeOperations(){++_matrixRequestSeq;invalidateSearchOperation();invalidateFindingsOperation();}
   const paintOperation=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
-  async function updateNativeFindingsOperation(findings,requestId){
+  async function updateNativeFindingsOperation(findings,requestId,foldSearch,interactionId){
     if(searchUncommitted()){postHost({type:"operation",kind:"findings",requestId,status:"error",message:"המתינו לסיום החיפוש הראשי."});return;}
-    const operation=beginOperation("findings",requestId),seq=_nativeFindingsSeq,axis=hasGov(st.res)?hitKey(occ()):null;
+    const operation=beginOperation("findings",requestId,interactionId),seq=_nativeFindingsSeq,axis=hasGov(st.res)?hitKey(occ()):null;
     if(operation)operation.previousWords=st.words.map(w=>({...w,hits:(w.hits||[]).slice(),off:new Set(w.off||[]),extra:new Set(w.extra||[])}));
     if(!axis){operationStatus(operation,"error","נדרש ציר מאומת כדי לחפש ממצאים.");return;}
     try{
       await paintOperation();
       if(seq!==_nativeFindingsSeq||!hasGov(st.res)||hitKey(occ())!==axis)return;
+      if(foldSearch){
+        const region=_foldedLexiconWindow,term=norm(foldSearch.term||"");
+        if(!region||region.id!==foldSearch.windowId||region.scope!==st.scope||region.source!==st.res||region.axis!==occ()){
+          operationStatus(operation,"error","חלון המטריצה השתנה. חפשו שוב בחלון הנוכחי.");return;
+        }
+        const b={...region.box,cw:region.box.c1-region.box.c0+1},excluded=new Set(region.axis.positions);
+        const {hits}=windowFindingCandidates(term,b,excluded);
+        hits.sort((a,c)=>guidedMatrixDistance(a.positions,region.axis,b)-guidedMatrixDistance(c.positions,region.axis,b)
+          ||a.skip-c.skip||a.start-c.start);
+        findings=findings.map(word=>norm(word.t||"")===term?{...word,addShown:hits.slice(0,st.showN).map(hitKey)}:word);
+      }
       updateNativeFindings(findings);
       do{
         await healGoverned();
@@ -2238,6 +2345,601 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       updateNativeFindings(next);return;
     }else return;
     if(st._renderNativeList)st._renderNativeList();emitState();
+  }
+
+  // Guided discovery is a bounded lens over the same verified result set. It never changes st.res,
+  // st.occ or st.words. Its broad language index is lazy and lookup-only: it is opened after a
+  // verified axis, never scanned term-by-term, and can never promote a reading into a Finding.
+  const GUIDED_MATRIX_DISCOVERY_CONTRACT="els_matrix_discovery_v1",GUIDED_MATRIX_BUDGET_CONTRACT="els_matrix_discovery_budget_v1",GUIDED_MATRIX_LANGUAGE_CONTRACT="els_matrix_language_inspection_v1",GUIDED_LANGUAGE_READING_CONTRACT="els_torah_language_reading_v1",GUIDED_LANGUAGE_RELATION_CONTRACT="els_torah_language_relation_v1",GUIDED_LANGUAGE_REPLAY_CONTRACT="els_language_relation_replay_v1",GUIDED_LANGUAGE_BOUNDARY_CONTRACT="els_torah_language_boundary_v1",GUIDED_DYNAMIC_LEXICON_CONTRACT="els_dynamic_lexicon_profile_v1";
+  let _guidedMatrixLensSeq=0,_researchInspectionRun=null;
+  let _guidedDynamicLexiconPromise=null;
+  function guidedDynamicLexiconSkeleton(term){const value=norm(term);return value.length<3?value:value[0]+value.slice(1,-1).replace(/[וי]/g,"")+value.at(-1);}
+  async function guidedDynamicLexiconAsset(){
+    const started=performance.now(),url=new URL(`${GUIDED_DYNAMIC_LEXICON_ASSET}?v=${GUIDED_DYNAMIC_LEXICON_ASSET_SHA256.slice(0,16)}`,location.href);let response,text,digest;
+    try{response=await fetch(url,{cache:"force-cache",credentials:"same-origin"});if(!response.ok)return null;text=(await response.text()).trim();}catch(_){return null;}
+    const downloaded=performance.now();if(text.length!==GUIDED_DYNAMIC_LEXICON_ASSET_BYTES||!globalThis.crypto?.subtle)return null;
+    try{const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(text));digest=[...new Uint8Array(hash)].map(value=>value.toString(16).padStart(2,"0")).join("");}catch(_){return null;}
+    if(digest!==GUIDED_DYNAMIC_LEXICON_ASSET_SHA256)return null;
+    return {payload:text,asset:{path:GUIDED_DYNAMIC_LEXICON_ASSET,encodedBytes:text.length,sha256:digest,loadTrigger:"VERIFIED_MATRIX_DISCOVERY",cachePolicy:"force-cache",requestCount:1,downloadMs:Math.max(0,Math.round((downloaded-started)*10)/10)}};
+  }
+  async function guidedLoadDynamicLexicon(){
+    if(!_guidedDynamicLexiconPromise)_guidedDynamicLexiconPromise=(async()=>{const started=performance.now(),loaded=await guidedDynamicLexiconAsset();let profile=null;try{profile=JSON.parse(await inflate(loaded?.payload||""));}catch(_){profile=null;}
+      if(!profile||profile.contract!==GUIDED_DYNAMIC_LEXICON_CONTRACT||profile.matchingAlgorithm!=="bounded_window_lookup_v1"||!Array.isArray(profile.entries)||profile.entries.length>50000)return null;
+      const words=new Map(),skeletons=new Map();for(const row of profile.entries){const term=norm(row?.[0]),label=String(row?.[1]||""),mask=Number(row?.[2]),frequency=Number(row?.[3]);if(term!==row?.[0]||term.length<2||term.length>10||![1,2,3].includes(mask)||!Number.isSafeInteger(frequency)||frequency<0)continue;
+        const source=mask===3?"tanakh-core-lexicon":mask===2?"maftech-core":"tanakh-lexicon",lexiconSources=[...(mask&1?["canonical_tanakh_words"]:[]),...(mask&2?["maftech_core_snapshot"]:[])],sourceConfidence=(mask===3?88:mask===2?82:76)+Math.min(8,term.length);
+        const hint={term,label:label||guidedMatrixDisplayTerm(term),source,lexiconSources,lexiconFrequency:frequency,sourceConfidence,selectionProtocol:"DYNAMIC_LEXICON_LOOKUP_V1"};words.set(term,hint);
+        const skeleton=guidedDynamicLexiconSkeleton(term);if(mask&2&&term.length>=4&&skeleton.length>=3&&skeleton!==term){if(!skeletons.has(skeleton))skeletons.set(skeleton,[]);skeletons.get(skeleton).push(hint);}}
+      for(const [key,rows] of skeletons)skeletons.set(key,rows.sort((a,b)=>b.sourceConfidence-a.sourceConfidence||b.term.length-a.term.length||a.term.localeCompare(b.term,"he")).slice(0,4));
+      if(words.size!==Number(profile.entryCount)||Number(profile.tanakhEntryCount)<1||Number(profile.coreEntryCount)<1)return null;
+      return {profile:{contract:GUIDED_DYNAMIC_LEXICON_CONTRACT,sources:[...profile.sources],matchingAlgorithm:profile.matchingAlgorithm,entryCount:words.size,tanakhEntryCount:Number(profile.tanakhEntryCount),coreEntryCount:Number(profile.coreEntryCount),coreFingerprint:String(profile.coreFingerprint||""),asset:{...loaded.asset,totalLoadMs:Math.max(0,Math.round((performance.now()-started)*10)/10)}},words,skeletons};})();
+    return _guidedDynamicLexiconPromise;
+  }
+  function guidedMatrixBox(axis){
+    const S=Math.abs(Number(axis?.skip)||0),positions=axis?.positions||[];if(S<2||!positions.length)return null;
+    const rows=positions.map(position=>Math.floor(position/S)),mainCol=((positions[0]%S)+S)%S,rowPad=20,colRadius=20;
+    const c0=Math.max(0,mainCol-colRadius),c1=Math.min(S-1,mainCol+colRadius),r0=Math.max(0,Math.min(...rows)-rowPad),r1=Math.min(Math.ceil(scopeN()/S)-1,Math.max(...rows)+rowPad);
+    return {S,c0,c1,r0,r1,rowPad,colRadius,cells:(c1-c0+1)*(r1-r0+1),maxGapScale:3,maxVocabularyTerms:100,defaultLexiconLoaded:false};
+  }
+  function guidedMatrixPlausible(term){return term.length>=3&&new Set(term).size>=3;}
+  function guidedMatrixDisplayTerm(term){const value=norm(term),final={"כ":"ך","מ":"ם","נ":"ן","פ":"ף","צ":"ץ"};return value.slice(0,-1)+(final[value.at(-1)]||value.at(-1)||"");}
+  function guidedMatrixStage(hit,axis){
+    const S=Math.abs(Number(axis?.skip)||0),skip=Math.abs(Number(hit?.skip)||0),step=gridStep(skip,S);
+    return {stage:step===1?"A":"B",gridStep:step,compact:step===1};
+  }
+  function guidedMatrixDistance(positions,axis,box){
+    const anchors=(axis.positions||[]).map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]);
+    return distanceToAnchors(positions,anchors,box.S);
+  }
+  function guidedLanguageReadings(surface,hints,dynamicLexicon=null,lookupBudget=null){
+    const prefixes=["","וב","וה","ול","ומ","וש","ו","ה","ב","כ","ל","מ","ש"].map(norm),suffixes=["","יכם","יהם","ינו","כם","כן","ים","ות","נו","יו","יה","ך","ו","ה","י","ם","ן","ת"].map(norm),matches=[],seen=new Set(),lookup=(map,key)=>{if(!map)return null;if(lookupBudget){if(lookupBudget.count>=lookupBudget.max){lookupBudget.exhausted=true;return null;}lookupBudget.count++;}return map.get(key)||null;};
+    // A short context proposal may influence a split only when the existing lexical index confirms
+    // that exact two-letter form. This is a candidate signal, never verification of meaning.
+    const add=(hint,base,relation,prefix=null,suffix=null,penalty=0)=>{if(!hint)return;const dynamic=hint.selectionProtocol==="DYNAMIC_LEXICON_LOOKUP_V1",derived=relation!=="exact-lexicon-match"&&relation!=="defective-spelling",shortStory=base.length===2&&hint.source==="story"&&!derived&&!!lookup(dynamicLexicon?.words,base);if(base.length<2||base.length<3&&!dynamic&&!shortStory||base.length===2&&derived&&surface.length<3)return;const key=`${base}:${relation}:${prefix||""}:${suffix||""}:${hint.source}`;if(seen.has(key))return;seen.add(key);
+      const lexiconSources=Array.isArray(hint.lexiconSources)?hint.lexiconSources:[hint.source||"bounded-dictionary"],lexiconFrequency=Math.max(0,Number(hint.lexiconFrequency)||0),lexicalConfidence=Math.max(0,Math.min(100,Number(hint.sourceConfidence||(hint.source==="story"?100:96))-penalty-(base.length===2?15:0))),core=lexiconSources.includes("maftech_core_snapshot"),tanakh=lexiconSources.includes("canonical_tanakh_words"),sourceBonus=core&&!tanakh?20:core?10:0,relationBonus=relation==="construct-form"?28:relation==="exact-lexicon-match"?16:relation==="mater-omission"?8:3,frequencyBonus=lexiconFrequency===0?12:Math.max(0,12-Math.floor(Math.log2(lexiconFrequency+1)*2)),lexicalPriority=Math.min(120,surface.length*6+sourceBonus+relationBonus+frequencyBonus);
+      matches.push({baseTerm:base,label:hint.readingLabel||hint.label||guidedMatrixDisplayTerm(base),relation,prefix,suffix,source:hint.source||"bounded-dictionary",selectionProtocol:hint.selectionProtocol||(hint.source==="story"?"CONTEXT_PRE_REGISTERED":"GOVERNED_CORE"),lexiconSources,lexiconFrequency,lexicalConfidence,lexicalPriority,shortToken:base.length===2});};
+    for(const prefix of prefixes){if(prefix&&!surface.startsWith(prefix))continue;for(const suffix of suffixes){if(suffix&&!surface.endsWith(suffix))continue;const end=surface.length-suffix.length;if(end<=prefix.length)continue;const base=surface.slice(prefix.length,end),derived=!!prefix||!!suffix;if(derived&&surface.length<3)continue;
+      for(const [map,isDynamic] of [[hints,false],[dynamicLexicon?.words,true]]){const hint=lookup(map,base);if(!hint||isDynamic&&derived&&!hint.lexiconSources?.includes("maftech_core_snapshot"))continue;const relation=hint.readingRelation||(prefix&&suffix?"prefixed-suffixed-form":prefix?"prefixed-form":suffix?"suffixed-form":"exact-lexicon-match");add(hint,base,relation,prefix||null,suffix||null,isDynamic&&derived?8:0);}}}
+    if(dynamicLexicon&&surface.endsWith("ת")&&surface.length>=4){const base=surface.slice(0,-1)+"ה",hint=lookup(dynamicLexicon.words,base);if(hint?.lexiconSources?.includes("maftech_core_snapshot"))add(hint,base,"construct-form",null,"ת",10);}
+    if(dynamicLexicon&&surface.length>=3){const skeleton=guidedDynamicLexiconSkeleton(surface),rows=lookup(dynamicLexicon.skeletons,skeleton)||[];for(const hint of rows)if(hint.term!==surface&&hint.term.length<=surface.length+2)add(hint,hint.term,"mater-omission",null,null,18);}
+    const sourcePriority=source=>source==="story"?2:source==="bounded-dictionary"?1:0;return matches.sort((a,b)=>sourcePriority(b.source)-sourcePriority(a.source)||b.lexicalPriority-a.lexicalPriority||b.lexicalConfidence-a.lexicalConfidence||Number(a.relation!=="exact-lexicon-match")-Number(b.relation!=="exact-lexicon-match")||b.baseTerm.length-a.baseTerm.length||a.label.localeCompare(b.label,"he")).slice(0,3);
+  }
+  function guidedLanguageReading(surface,hints,dynamicLexicon=null,lookupBudget=null){return guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget)[0]||null;}
+  function guidedLanguageRelations(readings,rays){
+    const rayById=new Map(rays.map(ray=>[ray.id,ray])),rows=[];for(let firstIndex=0;firstIndex<readings.length;firstIndex++)for(let secondIndex=firstIndex+1;secondIndex<readings.length;secondIndex++){
+      let first=readings[firstIndex],second=readings[secondIndex];if(first.baseTerm===second.baseTerm||first.rayId!==second.rayId||first.readingDirection!==second.readingDirection||first.step!==second.step)continue;if(second.offset<first.offset)[first,second]=[second,first];
+      const gap=second.offset-(first.offset+first.length);if(gap<0||gap>8)continue;const ray=rayById.get(first.rayId);if(!ray)continue;
+      const contextMatches=Number(first.source==="story")+Number(second.source==="story"),exactMatches=Number(first.relation==="exact-lexicon-match")+Number(second.relation==="exact-lexicon-match"),coreMatches=Number(first.lexiconSources?.includes("maftech_core_snapshot"))+Number(second.lexiconSources?.includes("maftech_core_snapshot")),lexicalConfidence=Number(first.lexicalConfidence||0)+Number(second.lexicalConfidence||0),lexicalPriority=Number(first.lexicalPriority||0)+Number(second.lexicalPriority||0),focusDistance=Number(first.focusDistance||0)+Number(second.focusDistance||0),coveredLength=first.length+second.length,boundaryScore=guidedLanguageBoundaryScore(first.canonicalLetters+second.canonicalLetters,first.length)||0,strongLexical=gap===0&&coveredLength>=5&&lexicalConfidence>=120&&(coreMatches===2||Math.max(first.length,second.length)>=5||coveredLength>=8);if(!contextMatches&&!strongLexical)continue;
+      const geometry=ray.orientation==="vertical"?"PARALLEL_AXIS_RAY":ray.intersectsAxis?"AXIS_INTERSECTING_RAY":"LOCAL_SAME_RAY",candidateScore=contextMatches*100+exactMatches*40+coreMatches*16+Math.round(lexicalConfidence/4)+Math.round(lexicalPriority/3)+Math.round(boundaryScore/20)+Math.max(0,24-gap*3)+Math.max(0,16-focusDistance*2)+Math.max(0,12-ray.distance);
+      rows.push({contract:GUIDED_LANGUAGE_RELATION_CONTRACT,status:"UNVERIFIED_RELATION",geometry,rayId:ray.id,orientation:ray.orientation,readingDirection:first.readingDirection,gap,distance:ray.distance,focusDistance,boundaryScore,contextMatches,exactMatches,coreMatches,lexicalConfidence,lexicalPriority,candidateScore,tokens:[first,second].map(reading=>({exactLetters:reading.exactLetters,canonicalLetters:reading.canonicalLetters,baseTerm:reading.baseTerm,label:reading.label,relation:reading.relation,source:reading.source,selectionProtocol:reading.selectionProtocol,lexiconSources:reading.lexiconSources,lexiconFrequency:reading.lexiconFrequency,lexicalConfidence:reading.lexicalConfidence,lexicalPriority:reading.lexicalPriority,focusDistance:reading.focusDistance,start:reading.start,step:reading.step,length:reading.length,offset:reading.offset})),canonicalReplayRequired:true,truthPromotion:false});
+    }
+    rows.sort((a,b)=>b.contextMatches-a.contextMatches||b.candidateScore-a.candidateScore||b.lexicalPriority-a.lexicalPriority||b.exactMatches-a.exactMatches||b.lexicalConfidence-a.lexicalConfidence||a.distance-b.distance||a.gap-b.gap||a.tokens[0].start-b.tokens[0].start);const selected=[],seen=new Set();for(const row of rows){const key=`${row.rayId}:${row.tokens.map(token=>`${token.start}:${token.step}:${token.length}:${token.baseTerm}`).join("|")}`;if(seen.has(key))continue;seen.add(key);selected.push({...row,rank:selected.length+1});if(selected.length>=3)break;}return selected;
+  }
+  function guidedLanguageBoundaryScore(text,offset){
+    const profile=TORAH_LANGUAGE_PROFILE,alphabet=profile?.alphabet||"",size=alphabet.length,left=alphabet.indexOf(text[offset-1]),right=alphabet.indexOf(text[offset]);
+    return left<0||right<0||!Array.isArray(profile?.boundaryScores)?null:Number(profile.boundaryScores[left*size+right]);
+  }
+  // A compact word-boundary profile learned at build time from canonical Torah spacing. It keeps
+  // no word list and makes no word/meaning claim: every row is only a bounded division hypothesis
+  // over exact matrix letters, retained under Advanced for a later human or Raziel interpretation.
+  function guidedLanguageBoundaryHypotheses(rays){
+    const boundaryCap=480,perTraversalCap=10,focusRadius=8,contextLetters=6,rows=[];
+    for(const ray of rays)for(const traversal of [{text:ray.text,start:ray.start,step:ray.step,direction:"forward",focusOffset:ray.focusOffset},{text:ray.reverseText,start:ray.start+(ray.length-1)*ray.step,step:-ray.step,direction:"reverse",focusOffset:ray.length-1-ray.focusOffset}]){
+      const focus=Math.max(0,Math.min(traversal.text.length-1,Number(traversal.focusOffset)||0)),offsets=new Set(),add=offset=>{if(Number.isInteger(offset)&&offset>0&&offset<traversal.text.length&&Math.abs(offset-focus)<=focusRadius)offsets.add(offset);};
+      for(const delta of [1,-1,2,-2,4,-4,8,-8])add(focus+delta);
+      const ranked=[];for(let offset=Math.max(1,focus-focusRadius);offset<=Math.min(traversal.text.length-1,focus+focusRadius);offset++){const score=guidedLanguageBoundaryScore(traversal.text,offset);if(score!=null)ranked.push({offset,score});}
+      ranked.sort((a,b)=>b.score-a.score||Math.abs(a.offset-focus)-Math.abs(b.offset-focus)||a.offset-b.offset);for(const row of ranked.slice(0,2))add(row.offset);
+      const selected=[...offsets].map(offset=>({offset,score:guidedLanguageBoundaryScore(traversal.text,offset)})).filter(row=>row.score!=null).sort((a,b)=>Math.abs(a.offset-focus)-Math.abs(b.offset-focus)||b.score-a.score||a.offset-b.offset).slice(0,perTraversalCap);
+      for(const row of selected){const offset=row.offset,leftContext=traversal.text.slice(Math.max(0,offset-contextLetters),offset),rightContext=traversal.text.slice(offset,offset+contextLetters);
+        rows.push({contract:GUIDED_LANGUAGE_BOUNDARY_CONTRACT,status:"UNVERIFIED_BOUNDARY",selectionProtocol:"TORAH_BOUNDARY_PROFILE_V1",rayId:ray.id,orientation:ray.orientation,readingDirection:traversal.direction,boundaryOffset:offset,leftContext,rightContext,leftEnd:traversal.start+(offset-1)*traversal.step,rightStart:traversal.start+offset*traversal.step,step:traversal.step,focusDistance:Math.abs(offset-focus),profileScore:row.score,interpretationRequired:true,truthPromotion:false});}
+    }
+    rows.sort((a,b)=>a.focusDistance-b.focusDistance||b.profileScore-a.profileScore||a.rayId.localeCompare(b.rayId)||a.readingDirection.localeCompare(b.readingDirection)||a.boundaryOffset-b.boundaryOffset);
+    return rows.slice(0,boundaryCap);
+  }
+  // A bounded S2/S3 language map over canonical letters already present in the approved S1 box. It
+  // does not expand geometry or call AI. A broad lexicon is used as a lazy direct index, never as a
+  // term scan. Word divisions remain candidates; exact coordinates stay authoritative.
+  function guidedMatrixRays(axis,box,maxLetters,strideTwo=false){
+    const anchors=axis.positions.map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]),rays=[],directions=[
+      {name:"horizontal",dr:0,dc:1},{name:"vertical",dr:1,dc:0},{name:"diagonal-right",dr:1,dc:1},{name:"diagonal-left",dr:1,dc:-1}];
+    const scanDirections=strideTwo?[{name:"horizontal-stride-2",dr:0,dc:2}]:directions;
+    for(const direction of scanDirections)for(let row=box.r0;row<=box.r1;row++)for(let col=box.c0;col<=box.c1;col++){
+      const priorRow=row-direction.dr,priorCol=col-direction.dc;if(priorRow>=box.r0&&priorRow<=box.r1&&priorCol>=box.c0&&priorCol<=box.c1)continue;
+      const full=[];for(let offset=0;;offset++){const nextRow=row+direction.dr*offset,nextCol=col+direction.dc*offset;if(nextRow<box.r0||nextRow>box.r1||nextCol<box.c0||nextCol>box.c1)break;const position=nextRow*box.S+nextCol;if(position<0||position>=scopeN())break;full.push({position,row:nextRow,col:nextCol});}
+      if(full.length<4)continue;let distance=Number.MAX_SAFE_INTEGER,focus=0,anchorIndex=0;for(let index=0;index<full.length;index++)for(let currentAnchor=0;currentAnchor<anchors.length;currentAnchor++){const anchor=anchors[currentAnchor],current=Math.abs(full[index].row-anchor[0])+Math.abs(full[index].col-anchor[1]);if(current<distance){distance=current;focus=index;anchorIndex=currentAnchor;}}
+      const sliceStart=Math.max(0,Math.min(Math.max(0,full.length-maxLetters),focus-Math.floor(maxLetters/2))),cells=full.slice(sliceStart,sliceStart+maxLetters),text=cells.map(cell=>T[cell.position]).join("");if(text.length<4)continue;
+      const step=direction.dr*box.S+direction.dc,start=cells[0].position,focusOffset=Math.max(0,Math.min(text.length-1,focus-sliceStart));rays.push({id:`${direction.name}:${start}:${step}:${text.length}`,orientation:direction.name,text,reverseText:[...text].reverse().join(""),start,step,length:text.length,distance,intersectsAxis:distance===0,anchorIndex,focusOffset});
+    }
+    return rays;
+  }
+  function guidedMatrixLanguageInspection(axis,box,hints,dynamicLexicon=null,slice=null){
+    if(!box||!Array.isArray(axis?.positions)||!axis.positions.length||!(hints instanceof Map))return null;
+    const rayCap=24,maxLetters=24,maxCandidateWindows=9216,maxHintComparisons=8192,maxLexiconLookups=196608,readingCap=24,segmentationCap=24,relationReadingCap=384,perTraversalReadingCap=16,anchors=axis.positions.map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]),rays=slice?[slice.ray]:guidedMatrixRays(axis,box,maxLetters),priorities={vertical:0,"diagonal-left":1,"diagonal-right":2,horizontal:3},directions=[{name:"horizontal"},{name:"vertical"},{name:"diagonal-right"},{name:"diagonal-left"}];
+    // The matrix axis is vertical, so all bounded parallel rays are checked first for exact governed
+    // hints. This makes a compact parallel pair stronger than a memorable skip without privileging
+    // any word, cipher or number. The visible raw sample then remains balanced across all directions.
+    let hintComparisons=0;const hintedRays=[];for(const ray of [...rays].sort((a,b)=>Number(a.orientation!=="vertical")-Number(b.orientation!=="vertical")||a.distance-b.distance||a.start-b.start)){
+      const matched=new Set();let storyMatches=0,longMatches=0;for(const [term,hint] of hints){if(hintComparisons>=maxHintComparisons)break;hintComparisons++;if(term.length<3||term.length>10||!ray.text.includes(term)&&!ray.reverseText.includes(term))continue;matched.add(term);if(hint?.source==="story")storyMatches++;if(term.length>=5)longMatches++;}
+      if(matched.size>=2||storyMatches>=1||longMatches>=1)hintedRays.push({ray,matchCount:matched.size,storyMatches,longMatches});if(hintComparisons>=maxHintComparisons)break;
+    }
+    hintedRays.sort((a,b)=>b.matchCount-a.matchCount||b.storyMatches-a.storyMatches||b.longMatches-a.longMatches||a.ray.distance-b.ray.distance||(priorities[a.ray.orientation]??9)-(priorities[b.ray.orientation]??9)||a.ray.start-b.ray.start);
+    const selected=slice?[slice.ray]:[],selectedIds=new Set(selected.map(ray=>ray.id)),addRay=ray=>{if(!ray||selected.length>=rayCap||selectedIds.has(ray.id))return;selectedIds.add(ray.id);selected.push(ray);};for(const row of hintedRays.slice(0,8))addRay(row.ray);
+    const middle=(anchors.length-1)/2,pools=directions.map(direction=>{const rows=rays.filter(ray=>ray.orientation===direction.name),intersecting=rows.filter(ray=>ray.distance===0).sort((a,b)=>Math.abs(a.anchorIndex-middle)-Math.abs(b.anchorIndex-middle)||a.start-b.start),nearby=rows.filter(ray=>ray.distance>0).sort((a,b)=>a.distance-b.distance||Math.min(a.anchorIndex,anchors.length-1-a.anchorIndex)-Math.min(b.anchorIndex,anchors.length-1-b.anchorIndex)||a.anchorIndex-b.anchorIndex||a.start-b.start);return [...intersecting.slice(0,4),...nearby,...intersecting.slice(4)];});
+    for(let round=0;!slice&&selected.length<rayCap&&pools.some(pool=>round<pool.length);round++)for(const pool of pools)addRay(pool[round]);
+    const readingRows=[],lookupBudget={count:0,max:maxLexiconLookups,exhausted:false};let candidatesExamined=0;
+    scanReadings:for(const ray of selected)for(const traversal of [{text:ray.text,start:ray.start,step:ray.step,direction:"forward",focusOffset:ray.focusOffset},{text:ray.reverseText,start:ray.start+(ray.length-1)*ray.step,step:-ray.step,direction:"reverse",focusOffset:ray.length-1-ray.focusOffset}])for(let offset=0;offset<traversal.text.length;offset++)for(let length=2;length<=10&&offset+length<=traversal.text.length;length++){
+      if(candidatesExamined>=maxCandidateWindows||lookupBudget.exhausted)break scanReadings;
+      const surface=traversal.text.slice(offset,offset+length),key=slice?`${traversal.start+offset*traversal.step}:${traversal.step}:${length}`:null;
+      let readings=key?slice.memo.get(key):undefined;
+      if(readings===undefined){
+        candidatesExamined++;
+        readings=guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget);
+        if(key)slice.memo.set(key,readings);
+      }
+      if(!readings.length)continue;
+      const focusDistance=traversal.focusOffset<offset?offset-traversal.focusOffset:traversal.focusOffset>=offset+length?traversal.focusOffset-(offset+length-1):0;for(const reading of readings)readingRows.push({...reading,contract:GUIDED_LANGUAGE_READING_CONTRACT,status:"UNVERIFIED_READING",exactLetters:guidedMatrixDisplayTerm(surface),canonicalLetters:surface,rayId:ray.id,orientation:ray.orientation,readingDirection:traversal.direction,offset,start:traversal.start+offset*traversal.step,step:traversal.step,length,distance:ray.distance,focusDistance,canonicalReplayRequired:true,truthPromotion:false});
+    }
+    const relationPriority={"exact-lexicon-match":0,"defective-spelling":1,"construct-form":2,"prefixed-form":3,"suffixed-form":4,"prefixed-suffixed-form":5,"mater-omission":6},dedupedReadings=[];const seen=new Set();
+    const sourcePriority=source=>source==="story"?2:source==="bounded-dictionary"?1:0;readingRows.sort((a,b)=>sourcePriority(b.source)-sourcePriority(a.source)||b.lexicalPriority-a.lexicalPriority||(relationPriority[a.relation]??9)-(relationPriority[b.relation]??9)||a.focusDistance-b.focusDistance||b.length-a.length||b.lexicalConfidence-a.lexicalConfidence||a.distance-b.distance||a.start-b.start||a.step-b.step);
+    for(const reading of readingRows){const key=`${reading.start}:${reading.step}:${reading.length}:${reading.baseTerm}:${reading.relation}`;if(seen.has(key))continue;seen.add(key);dedupedReadings.push(reading);}
+    const byTraversalOffset=new Map();for(const reading of dedupedReadings){const key=`${reading.rayId}:${reading.readingDirection}:${reading.offset}`;if(!byTraversalOffset.has(key))byTraversalOffset.set(key,[]);byTraversalOffset.get(key).push(reading);}
+    const segmentations=[];for(const first of dedupedReadings){const adjacent=byTraversalOffset.get(`${first.rayId}:${first.readingDirection}:${first.offset+first.length}`)||[];for(const second of adjacent){if(first.baseTerm===second.baseTerm)continue;const length=first.length+second.length,exactCount=Number(first.relation==="exact-lexicon-match")+Number(second.relation==="exact-lexicon-match"),coreCount=Number(first.lexiconSources?.includes("maftech_core_snapshot"))+Number(second.lexiconSources?.includes("maftech_core_snapshot")),contextCount=Number(first.source==="story")+Number(second.source==="story"),shortCount=Number(first.shortToken)+Number(second.shortToken),confidence=Number(first.lexicalConfidence||0)+Number(second.lexicalConfidence||0),hasLexicon=[first,second].some(reading=>reading.source.includes("lexicon")||reading.source.includes("core"));if(length<5||length>16||!hasLexicon&&contextCount===0||shortCount>0&&(shortCount>1||exactCount<2||Math.max(first.length,second.length)<3)||exactCount<2&&coreCount<2&&Math.max(first.length,second.length)<5||confidence<110)continue;
+      const boundaryScore=guidedLanguageBoundaryScore(first.canonicalLetters+second.canonicalLetters,first.length)||0,lexicalPriority=Number(first.lexicalPriority||0)+Number(second.lexicalPriority||0),derivedCount=Number(first.relation!=="exact-lexicon-match")+Number(second.relation!=="exact-lexicon-match"),candidateScore=contextCount*180+exactCount*70+coreCount*24+length*8+Math.round(lexicalPriority/2)+Math.round(boundaryScore/12)-derivedCount*12-Math.min(24,first.focusDistance+second.focusDistance);
+      segmentations.push({contract:GUIDED_LANGUAGE_READING_CONTRACT,status:"UNVERIFIED_READING",relation:"bounded-word-split",exactLetters:first.exactLetters+second.exactLetters,canonicalLetters:first.canonicalLetters+second.canonicalLetters,tokens:[first,second].map(reading=>({exactLetters:reading.exactLetters,label:reading.label,baseTerm:reading.baseTerm,relation:reading.relation,source:reading.source,selectionProtocol:reading.selectionProtocol,lexiconSources:reading.lexiconSources,lexiconFrequency:reading.lexiconFrequency,lexicalConfidence:reading.lexicalConfidence,lexicalPriority:reading.lexicalPriority})),sources:[...new Set([first.source,second.source])],selectionProtocols:[...new Set([first.selectionProtocol,second.selectionProtocol])],exactCount,coreCount,contextCount,lexicalConfidence:confidence,lexicalPriority,boundaryScore,candidateScore,focusDistance:first.focusDistance+second.focusDistance,rayId:first.rayId,orientation:first.orientation,readingDirection:first.readingDirection,start:first.start,step:first.step,length,distance:Math.min(first.distance,second.distance),canonicalReplayRequired:true,truthPromotion:false});}}
+    segmentations.sort((a,b)=>b.contextCount-a.contextCount||b.candidateScore-a.candidateScore||b.exactCount-a.exactCount||b.coreCount-a.coreCount||b.lexicalPriority-a.lexicalPriority||b.boundaryScore-a.boundaryScore||a.focusDistance-b.focusDistance||b.length-a.length||a.distance-b.distance||a.start-b.start||a.step-b.step);const uniqueSegmentations=[];const segmentationKeys=new Set();for(const row of segmentations){const key=`${row.start}:${row.step}:${row.length}:${row.tokens.map(token=>token.baseTerm).join("|")}`;if(segmentationKeys.has(key))continue;segmentationKeys.add(key);uniqueSegmentations.push(row);if(uniqueSegmentations.length>=segmentationCap)break;}
+    const relationReadings=dedupedReadings.slice(0,relationReadingCap),relations=guidedLanguageRelations(relationReadings,selected),requiredReadingKeys=new Set(relations.flatMap(relation=>relation.tokens.map(token=>`${token.start}:${token.step}:${token.length}:${token.baseTerm}:${token.relation}`))),requiredLexemes=new Set(uniqueSegmentations.flatMap(segmentation=>segmentation.tokens.map(token=>`${token.baseTerm}:${token.relation}`))),returnedReadings=[],returnedLexemes=new Set();const appendReading=reading=>{const lexemeKey=`${reading.baseTerm}:${reading.relation}`;if(returnedReadings.length>=readingCap||returnedLexemes.has(lexemeKey))return;returnedLexemes.add(lexemeKey);returnedReadings.push(reading);};
+    for(const reading of dedupedReadings)if(reading.source==="story"||reading.source==="bounded-dictionary")appendReading(reading);
+    for(const reading of dedupedReadings)if(requiredReadingKeys.has(`${reading.start}:${reading.step}:${reading.length}:${reading.baseTerm}:${reading.relation}`))appendReading(reading);
+    for(const reading of dedupedReadings)if(reading.relation==="construct-form"&&reading.length>=5)appendReading(reading);
+    for(const reading of dedupedReadings)if(requiredLexemes.has(`${reading.baseTerm}:${reading.relation}`))appendReading(reading);
+    for(const reading of dedupedReadings)if(reading.relation==="exact-lexicon-match"&&reading.length>=6)appendReading(reading);
+    for(const reading of dedupedReadings)if(reading.length>=5)appendReading(reading);
+    const boundaries=guidedLanguageBoundaryHypotheses(selected),lexiconProfile=dynamicLexicon?.profile||null;
+    return {contract:GUIDED_MATRIX_LANGUAGE_CONTRACT,status:"CANDIDATE_INPUT",source:"canonical_matrix_letters",stage:"S3_OPEN_SEQUENCE_SEGMENTATION",axis:{term:norm(st.raw),scope:st.scope,skip:Math.abs(Number(axis.skip)),dir:Number(axis.dir)===-1?-1:1,start:Number(axis.start),hitId:hitKey(axis)},authority:{letters:"CANONICAL",segmentation:uniqueSegmentations.length?"DETERMINISTIC_CANDIDATE":"UNRESOLVED",boundarySegmentation:boundaries.length?"DETERMINISTIC_CANDIDATE":"UNRESOLVED",lexicalRecognition:returnedReadings.some(reading=>reading.selectionProtocol==="DYNAMIC_LEXICON_LOOKUP_V1")?"DETERMINISTIC_CANDIDATE":"UNRESOLVED",meaning:"UNVERIFIED",canonicalReplayRequired:true},coverage:{rayCap,maxLetters,maxCandidateWindows,maxHintComparisons,maxLexiconLookups,perTraversalReadingCap,totalRays:rays.length,returnedRays:selected.length,hintComparisons,lexiconLookups:lookupBudget.count,candidatesExamined,returnedReadings:returnedReadings.length,returnedSegmentations:uniqueSegmentations.length,returnedRelations:relations.length,boundaryCap:480,boundaryPerTraversalCap:10,boundaryFocusRadius:8,boundaryProfileComparisons:selected.length*2*17,returnedBoundaries:boundaries.length,truncated:rays.length>selected.length||dedupedReadings.length>readingCap||lookupBudget.exhausted,rowPad:box.rowPad,colRadius:box.colRadius},boundaryProfile:{contract:TORAH_LANGUAGE_PROFILE.contract,source:TORAH_LANGUAGE_PROFILE.source,vocabularyRetained:false,modelCallsTriggered:0},dynamicLexicon:lexiconProfile?{...lexiconProfile,lazyLoaded:true,vocabularyScanned:false,modelCallsTriggered:0}:null,lexiconSources:[...new Set([...hints.values()].map(hint=>hint.source||"bounded-dictionary").concat(lexiconProfile?.sources||[]))],modelCallsTriggered:0,findingMutation:false,truthPromotion:false,rays:selected,readings:returnedReadings,segmentations:uniqueSegmentations,relations,boundaries};
+  }
+  async function guidedVerifyLanguageRelations(inspection,isCancelled){
+    if(!inspection||inspection.contract!==GUIDED_MATRIX_LANGUAGE_CONTRACT||!Array.isArray(inspection.relations)||!inspection.relations.length)return inspection;
+    const relationReplayCap=2,relations=inspection.relations.map(relation=>({...relation,tokens:relation.tokens.map(token=>({...token}))}));let relationReplayCalls=0;
+    for(let relationIndex=0;relationIndex<relations.length;relationIndex++){
+      const relation=relations[relationIndex];if(relationIndex>0){relation.verification={contract:GUIDED_LANGUAGE_REPLAY_CONTRACT,status:"NOT_RUN",callsTriggered:0,receipts:[],truthPromotion:false};continue;}
+      const receipts=[];for(const token of relation.tokens){const step=Number(token.step),skip=Math.abs(step),dir=step<0?-1:1;
+        if(!Number.isInteger(skip)||skip<2){receipts.push({status:"SOURCE_SEQUENCE",term:token.canonicalLetters,start:token.start,step,skip,dir,traceIds:[]});continue;}
+        if(relationReplayCalls>=relationReplayCap){receipts.push({status:"BUDGET_STOP",term:token.canonicalLetters,start:token.start,step,skip,dir,traceIds:[]});continue;}relationReplayCalls++;
+        const hit={skip,dir,start:token.start,positions:Array.from({length:token.length},(_,index)=>token.start+step*index)},key=hitKey(hit);
+        let replay=null;try{replay=await verifyBatch(token.canonicalLetters,[hit],{policy:"GUIDED_LANGUAGE_RELATION_REPLAY_V1"},null,st.scope);}catch(_){replay=null;}if(isCancelled())return null;
+        const matched=!!replay?.ok&&replay.verified instanceof Set&&replay.verified.has(key);receipts.push({status:matched?"MATCH":replay?.ok?"MISMATCH":"UNAVAILABLE",term:token.canonicalLetters,start:token.start,step,skip,dir,corpusId:replay?.corpus_id||null,traceIds:Array.isArray(replay?.traces)?replay.traces.slice(0,2):[]});
+      }
+      const verified=receipts.length===2&&receipts.every(receipt=>receipt.status==="MATCH");relation.status=verified?"VERIFIED_RELATION":"UNVERIFIED_RELATION";relation.canonicalReplayRequired=!verified;relation.verification={contract:GUIDED_LANGUAGE_REPLAY_CONTRACT,status:verified?"MATCH":receipts.some(receipt=>receipt.status==="UNAVAILABLE")?"UNAVAILABLE":receipts.some(receipt=>receipt.status==="MISMATCH")?"MISMATCH":receipts.some(receipt=>receipt.status==="SOURCE_SEQUENCE")?"SOURCE_SEQUENCE":"INCOMPLETE",callsTriggered:receipts.filter(receipt=>["MATCH","MISMATCH","UNAVAILABLE"].includes(receipt.status)).length,receipts,truthPromotion:false};
+    }
+    return {...inspection,coverage:{...inspection.coverage,relationReplayCap,relationReplayCalls},relations,canonicalReplayCalls:relationReplayCalls,modelCallsTriggered:0,findingMutation:false,truthPromotion:false};
+  }
+  async function guidedMatrixCandidates(axis,target,isCancelled){
+    const box=guidedMatrixBox(axis);if(!box)return null;
+    const context=new Map(),hints=new Map(),addHint=(raw,source)=>{const term=norm(raw),label=String(raw||term).trim()||term;if(term.length<(source==="story"?2:3)||term.length>10)return;if(!hints.has(term)&&hints.size<100)hints.set(term,{term,label,source});
+      // General defective/plene spelling relation: remove one internal mater lectionis. The exact
+      // matrix letters remain the finding; the fuller spelling is annotation only.
+      for(let index=1;index<term.length-1&&hints.size<100;index++)if("וי".includes(term[index])){const variant=term.slice(0,index)+term.slice(index+1);if(variant.length>=3&&!hints.has(variant))hints.set(variant,{term:variant,label:guidedMatrixDisplayTerm(variant),source,readingLabel:label,readingRelation:"defective-spelling"});}};
+    for(const row of (Array.isArray(target.contextTerms)?target.contextTerms:[]).slice(0,12)){const term=norm(row?.term||row);if(term.length>=3&&!context.has(term))context.set(term,{term,label:String(row?.term||row).trim()||term});addHint(row?.term||row,"story");}
+    for(const term of DICT)addHint(term,"bounded-dictionary");
+    const directions=[];for(let scale=1;scale<=box.maxGapScale;scale++)for(const base of [{dr:0,dc:1,name:"horizontal"},{dr:1,dc:0,name:"vertical"},{dr:1,dc:1,name:"diagonal-right"},{dr:1,dc:-1,name:"diagonal-left"}])directions.push({...base,dr:base.dr*scale,dc:base.dc*scale,scale});
+    const found=new Map(),axisTerm=norm(st.raw),remember=(word,positions,direction)=>{const term=norm(word);if(term===axisTerm||!guidedMatrixPlausible(term))return;let row=found.get(term);if(!row){row={term,occurrences:[],keys:new Set(),total:0};found.set(term,row);}const key=positions.join("_");if(row.keys.has(key))return;row.keys.add(key);row.total++;if(row.occurrences.length<8){const step=positions.length>1?positions[1]-positions[0]:1;row.occurrences.push({skip:Math.abs(step),dir:Math.sign(step)||1,start:positions[0],positions:[...positions],distance:guidedMatrixDistance(positions,axis,box),matrixDirection:direction.name,matrixScale:direction.scale});}};
+    let pathsChecked=0;
+    for(let r=box.r0;r<=box.r1;r++){
+      for(let c=box.c0;c<=box.c1;c++)for(const direction of directions){pathsChecked++;const chars=[],positions=[];
+        for(let length=1;length<=10;length++){const rr=r+direction.dr*(length-1),cc=c+direction.dc*(length-1);if(rr<box.r0||rr>box.r1||cc<box.c0||cc>box.c1)break;const position=rr*box.S+cc;if(position<0||position>=scopeN())break;chars.push(T[position]);positions.push(position);if(length<3)continue;
+          const word=chars.join("");remember(word,positions,direction);const reversed=[...word].reverse().join("");if(reversed!==word)remember(reversed,[...positions].reverse(),{...direction,name:direction.name+"-reverse"});}
+      }
+      if((r-box.r0+1)%4===0||r===box.r1){if(isCancelled())return null;await paintOperation();}
+    }
+    const project=row=>{row.occurrences.sort((a,b)=>Number(guidedMatrixStage(a,axis).stage==="B")-Number(guidedMatrixStage(b,axis).stage==="B")||a.distance-b.distance||a.skip-b.skip||a.start-b.start);const best=row.occurrences[0],meta=guidedMatrixStage(best,axis),hint=hints.get(row.term);return {...best,term:row.term,label:hint?.label||guidedMatrixDisplayTerm(row.term),readingLabel:hint?.readingLabel||null,readingRelation:hint?.readingRelation||null,occurrenceCount:row.total,occurrences:row.occurrences,matrixStage:meta.stage,gapScale:best.matrixScale,source:hint?.source||"raw-pattern"};};
+    const recognized=[...found.values()].filter(row=>hints.has(row.term)&&row.occurrences.length&&(row.term.length>=4||hints.get(row.term)?.source==="story")&&!axisTerm.includes(row.term)&&!row.term.includes(axisTerm)).map(project).sort((a,b)=>Number(b.source==="story")-Number(a.source==="story")||Number(b.matrixStage==="A")-Number(a.matrixStage==="A")||a.distance-b.distance||b.term.length-a.term.length||b.occurrenceCount-a.occurrenceCount||a.term.localeCompare(b.term,"he")).slice(0,24);
+    const raw=[...found.values()].filter(row=>row.term.length>=4&&!hints.has(row.term)&&row.total>=2&&row.occurrences.length>=2).map(project).sort((a,b)=>Number(b.matrixStage==="A")-Number(a.matrixStage==="A")||b.occurrenceCount-a.occurrenceCount||b.term.length-a.term.length||a.distance-b.distance||a.term.localeCompare(b.term,"he")).slice(0,24);
+    return {box,pathsChecked,recognized,raw,context,hints,hintCount:hints.size};
+  }
+  function guidedPairRelation(first,second,axis){
+    const firstCells=new Set(first.positions||[]),secondPositions=second.positions||[],S=Math.max(1,Math.abs(Number(axis?.skip)||1));
+    if(secondPositions.some(position=>firstCells.has(position)))return {code:"EXACT_INTERSECTION",label:"שני הממצאים נחתכים באות משותפת",priority:600,stage:"A"};
+    let adjacent=false;for(const a of first.positions||[]){const ar=Math.floor(a/S),ac=((a%S)+S)%S;for(const b of secondPositions){const br=Math.floor(b/S),bc=((b%S)+S)%S;if(Math.max(Math.abs(ar-br),Math.abs(ac-bc))<=1){adjacent=true;break;}}if(adjacent)break;}
+    if(adjacent)return {code:"TOUCH_OR_ADJACENCY",label:"שני הממצאים נוגעים או צמודים במטריצה",priority:500,stage:"A"};
+    if(first.matrixStage==="A"&&second.matrixStage==="A")return {code:"COMPACT_PAIR",label:"שני הממצאים בנויים ללא פער באזור הציר",priority:480,stage:"A"};
+    if(Math.abs(Math.abs(Number(first.skip)||0)-Math.abs(Number(second.skip)||0))<=2)return {code:"SAME_OR_NEAR_SKIP",label:"שני הממצאים חולקים דילוג זהה או סמוך",priority:380,stage:"B"};
+    return {code:"BOUNDED_LOCAL_GAP",label:"שני הממצאים נמצאו באותו אזור תחום",priority:100,stage:"B"};
+  }
+  function guidedPairCandidates(candidates,axis,context){
+    const pairs=[];for(let i=0;i<candidates.length;i++)for(let j=i+1;j<candidates.length;j++){const first=candidates[i],second=candidates[j],relation=guidedPairRelation(first,second,axis),storyMatches=Number(context.has(first.term))+Number(context.has(second.term)),recurrence=first.occurrenceCount+second.occurrenceCount,distance=first.distance+second.distance;
+      const independentSupport=storyMatches>0||Math.min(first.occurrenceCount,second.occurrenceCount)>=2&&Math.max(first.term.length,second.term.length)>=5&&first.term.length+second.term.length>=9,
+        band=!independentSupport?9:storyMatches===2&&relation.stage==="A"?0:storyMatches>=1&&relation.stage==="A"?1:storyMatches===2?2:relation.stage==="A"?3:storyMatches===1?4:5;
+      pairs.push({supports:[first,second],relation,storyMatches,independentSupport,reasons:[storyMatches===2?"שני הממצאים נלקחו מן ההקשר שנכתב":storyMatches===1?"ממצא אחד נלקח מן ההקשר שנכתב":"שני הממצאים חזרו באופן עצמאי בחלון המקומי",relation.label],order:[band,-relation.priority,-recurrence,distance,first.term+"|"+second.term]});}
+    return pairs.sort((a,b)=>{for(let i=0;i<a.order.length;i++){if(a.order[i]===b.order[i])continue;return typeof a.order[i]==="number"?a.order[i]-b.order[i]:String(a.order[i]).localeCompare(String(b.order[i]),"he");}return 0;}).slice(0,24);
+  }
+  async function guidedVerifyBundle(scan,axis,isCancelled){
+    const ranked=guidedPairCandidates(scan.recognized,axis,scan.context),cache=new Map(),verifiedPairs=[],verifiedFindings=[];let attempts=0,failed=0,processed=0;
+    const verify=async candidate=>{for(const occurrence of candidate.occurrences){const key=candidate.term+":"+hitKey(occurrence);if(cache.has(key)){const cached=cache.get(key);if(cached)return cached;continue;}if(attempts>=12)return null;attempts++;
+        let admitted=null;try{const result=await promoteVerified({t:candidate.term,hits:[{skip:occurrence.skip,dir:occurrence.dir,start:occurrence.start,positions:[...occurrence.positions]}],capped:false,strategy:{policy:"GUIDED_MATRIX_DISCOVERY_V1"}},st.scope,null);admitted=result.hits.find(isGov)||null;}catch(_){admitted=null;}if(isCancelled())return null;
+        const support=admitted?{term:candidate.term,label:candidate.label,readingLabel:candidate.readingLabel,readingRelation:candidate.readingRelation,status:"VERIFIED",skip:Math.abs(admitted.skip),direction:admitted.dir===1?"fwd":"back",occurrenceCount:candidate.occurrenceCount,matrixStage:candidate.matrixStage,distance:candidate.distance,source:candidate.source,ref:refStr(verseAt(admitted.start)),book:bookOf(admitted.start)}:null;cache.set(key,support);if(support)return support;failed++;}return null;};
+    const localCandidates=[...scan.recognized].filter(candidate=>candidate.occurrenceCount>=2).sort((a,b)=>Number(b.source==="story")-Number(a.source==="story")||b.term.length-a.term.length||b.occurrenceCount-a.occurrenceCount||Number(b.matrixStage==="A")-Number(a.matrixStage==="A")||a.distance-b.distance||a.term.localeCompare(b.term,"he")).slice(0,4);
+    for(const candidate of localCandidates){if(isCancelled()||attempts>=12)break;const support=await verify(candidate);if(isCancelled())return null;if(support)verifiedFindings.push(support);}
+    for(const pair of ranked){if(isCancelled()||verifiedPairs.length>=3||attempts>=12)break;processed++;if(!pair.independentSupport)continue;const supports=[];for(const candidate of pair.supports){const support=await verify(candidate);if(isCancelled())return null;if(!support)break;supports.push(support);}if(supports.length===2)verifiedPairs.push({rank:verifiedPairs.length+1,supports,relation:pair.relation,storyMatches:pair.storyMatches,independentSupport:true,reasons:[...pair.reasons,"שני הממצאים עברו אימות קנוני"]});}
+    const rawCount=scan.raw.length,recognizedCount=scan.recognized.length;let failureCause=null;if(!verifiedPairs.length&&!verifiedFindings.length)failureCause=recognizedCount<2?(rawCount?"VOCABULARY_MISS":"MATRIX_BOUNDS"):(ranked.length?"RECOGNITION_NORMALIZATION":"GEOMETRY");
+    return {contract:"els_cipher_discovery_plan_v1",projection:"verified-pair",status:verifiedPairs.length?"VERIFIED_PAIR":verifiedFindings.length?"VERIFIED_LOCAL":ranked.length?"NO_VERIFIED_PAIR":"NO_CANDIDATE_PAIR",failureCause,selected:verifiedPairs[0]||null,alternatives:verifiedPairs.slice(1,3),verifiedFindings,consideredPairs:ranked.length,verification:{attempted:attempts,failed,maxAttempts:12,complete:verifiedPairs.length>=3||attempts>=12||processed>=ranked.length},selectionLaw:{order:["canonical-verification","strong-geometry","story-relevance","recurrence-and-source","distance","stable-label"],numericSkipPromoted:false},findingMutation:false};
+  }
+  async function guidedMatrixDiscoveryLens(target){
+    // Explicit Research inspection shares this lens; cancellation must not start a scan.
+    if(target?.researchOccurrenceInspection===true&&target.cancel===true){if(target.inspectionRun===_researchInspectionRun){++_guidedMatrixLensSeq;_researchInspectionRun=null;}return;}
+    _researchInspectionRun=target?.researchOccurrenceInspection===true?target.inspectionRun:null;
+    const seq=++_guidedMatrixLensSeq,sourceResult=st.res,occurrences=nativeOccurrenceResults(),item=occurrences&&target.setId===occurrences.id&&Number(target.page)===Number(occurrences.page)?occurrences.items.find(row=>row.hitId===target.hitId):null,axis=item&&isGov(sourceResult?.hits?.[item.index])?sourceResult.hits[item.index]:null;
+    if(!axis){postHost({type:"lens",lens:"matrix-discovery",ok:false,target,reason:"results-changed"});return;}
+    const cancelled=()=>seq!==_guidedMatrixLensSeq||st.res!==sourceResult||!isGov(axis)||!nativeOccurrenceResults()?.items.some(row=>row.hitId===target.hitId&&row.index===item.index);
+    try{const scan=await guidedMatrixCandidates(axis,target,cancelled);if(!scan||cancelled())return;const discoveryBundle=await guidedVerifyBundle(scan,axis,cancelled);if(!discoveryBundle||cancelled())return;const dynamicLexicon=await guidedLoadDynamicLexicon();if(cancelled())return;const languageInspection=await guidedVerifyLanguageRelations(guidedMatrixLanguageInspection(axis,scan.box,scan.hints,dynamicLexicon),cancelled);if(!languageInspection||cancelled())return;
+      const rawPatterns=scan.raw.map(row=>({kind:"raw-pattern",term:guidedMatrixDisplayTerm(row.term),length:row.term.length,occurrenceCount:row.occurrenceCount,matrixStage:row.matrixStage,gapScale:row.gapScale,distance:row.distance,status:"UNVERIFIED_PATTERN"}));
+      postHost({type:"lens",lens:"matrix-discovery",ok:true,target,contract:GUIDED_MATRIX_DISCOVERY_CONTRACT,status:discoveryBundle.status,scope:st.scope,strategy:"matrix-first",searchRule:"lazy-bounded-dynamic-lexicon",defaultLexiconLoaded:false,dynamicLexiconLoaded:!!dynamicLexicon,vocabularyTermsChecked:scan.hintCount,budget:{contract:GUIDED_MATRIX_BUDGET_CONTRACT,cells:scan.box.cells,matrixPathsChecked:scan.pathsChecked,maxVocabularyTerms:scan.box.maxVocabularyTerms,maxGapScale:scan.box.maxGapScale,rowPad:scan.box.rowPad,colRadius:scan.box.colRadius},axis:{term:norm(st.raw),skip:Math.abs(axis.skip),direction:axis.dir===1?"fwd":"back",hitId:hitKey(axis)},items:scan.recognized.map(row=>({term:row.term,label:row.label,readingLabel:row.readingLabel,readingRelation:row.readingRelation,occurrenceCount:row.occurrenceCount,matrixStage:row.matrixStage,status:"CANDIDATE"})),rawPatterns,languageInspection,discoveryBundle,truthPromotion:false});
+    }catch(_){if(!cancelled())postHost({type:"lens",lens:"matrix-discovery",ok:false,target,reason:"scan-failed"});}
+  }
+
+  // Explicit Research S2: reuse the canonical ray builder and lazy lookup index. No term-by-corpus
+  // sweep, morphology, model or Finding mutation. Admission remains the existing verified load.
+  let _lexiconScanSeq=0,_lexiconScanRequest=null,_foldedLexiconWindow=null;
+  let _lexiconContinuation=null,_matrixLanguageContinuation=null;
+  let _lexiconPauseRequest=null;
+  // Projection of the EXISTING bounded language reader, not a second scanner.
+  // Labels contain only exact canonical letters plus proposed spaces. A derived
+  // dictionary headword never replaces the letters admitted by canonical replay.
+  function languagePositionInBox(p,box){
+    return p>=0&&p<scopeN()&&Math.floor(p/box.S)>=box.r0&&Math.floor(p/box.S)<=box.r1&&p%box.S>=box.c0&&p%box.S<=box.c1;
+  }
+  function languageAdjacent(p,previous,box,strideTwo){
+    const rows=Math.abs(Math.floor(p/box.S)-Math.floor(previous/box.S)),columns=Math.abs(p%box.S-previous%box.S);
+    return strideTwo?rows===0&&columns===2:rows<=1&&columns<=1;
+  }
+  function projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started){
+    if(!inspection)return null;
+    const items=[],seen=new Set(),axisCells=new Set(axis.positions);let axisFragments=0,outsidePlan=0,invalid=0;
+    for(const row of [...inspection.segmentations,...inspection.readings]){
+      const term=row.canonicalLetters,parts=row.tokens||[{exactLetters:row.exactLetters,baseTerm:row.baseTerm,relation:row.relation,lexiconSources:row.lexiconSources}];
+      const tokens=parts.map(token=>({letters:norm(token.exactLetters),baseTerm:token.baseTerm,relation:token.relation}));
+      if(!/^[א-ת]{5,16}$/.test(term)||tokens.map(token=>token.letters).join("")!==term||!Number.isSafeInteger(row.start)||!Number.isSafeInteger(row.step)||!row.step){invalid++;continue;}
+      const positions=Array.from(term,(_,i)=>row.start+i*row.step);
+      const strideTwo=row.orientation==="horizontal-stride-2";
+      if(positions.some((p,i)=>!languagePositionInBox(p,box)||T[p]!==term[i]
+        ||i>0&&!languageAdjacent(p,positions[i-1],box,strideTwo))){invalid++;continue;}
+      const skip=Math.abs(row.step),dir=Math.sign(row.step),hitId=`${skip}_${dir}_${row.start}`,key=`${term}:${hitId}`;
+      if(seen.has(key))continue;seen.add(key);
+      if(positions.every(p=>axisCells.has(p))){axisFragments++;continue;}
+      const distance=guidedMatrixDistance(positions,axis,box);
+      if(distance>plan.maxDistance){outsidePlan++;continue;}
+      items.push({term,label:tokens.map(token=>guidedMatrixDisplayTerm(token.letters)).join(" "),hitId,start:row.start,skip,dir,positions,
+        kind:skip===1?"source":"els",status:"CANDIDATE",distance,orientation:row.orientation,
+        lexiconSources:[...new Set(parts.flatMap(token=>token.lexiconSources||[]))],
+        language:{exactLetters:term,relation:row.relation,tokens,segmentationVerified:false}});
+    }
+    items.sort((a,b)=>a.distance-b.distance||b.term.length-a.term.length||a.term.localeCompare(b.term,"he")||a.start-b.start);
+    const c=inspection.coverage;
+    return {items,plan,languageInspection:inspection,coverage:{stop:"BOUNDED_LANGUAGE_SAMPLE",complete:false,
+      completedRays:c.returnedRays,totalRays:c.totalRays,windows:c.candidatesExamined,axisFragments,outsidePlan,invalid,
+      maxWindows:c.maxCandidateWindows,maxResults:48,minLength:5,maxLength:16,directions:8,elapsedMs:Math.round(performance.now()-started)},
+      box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
+  }
+  // Partition the canonical computation box independently of zoom, fit and scrolling.
+  // Fifteen letters of context preserve a possible 16-letter phrase at a cut.
+  function matrixLanguageSchedule(axis,box,plan){
+    const maxSpan=Math.max(box.r1-box.r0+1,box.c1-box.c0+1),nearDistance=Math.min(8,plan.maxDistance);
+    const order=(a,b)=>a.distance-b.distance||Number(b.orientation==="vertical")-Number(a.orientation==="vertical")
+      ||Math.abs(a.anchorIndex-(axis.positions.length-1)/2)-Math.abs(b.anchorIndex-(axis.positions.length-1)/2)
+      ||a.start-b.start||a.step-b.step;
+    const standard=guidedMatrixRays(axis,box,maxSpan).filter(ray=>ray.distance<=plan.maxDistance).sort(order);
+    const extra=guidedMatrixRays(axis,box,maxSpan,true).filter(ray=>ray.distance<=nearDistance).sort(order);
+    const partition=ray=>{
+      const pieces=[];
+      for(let offset=0;offset<ray.length;offset+=9){
+        const text=ray.text.slice(offset,offset+24),start=ray.start+offset*ray.step;
+        const focusOffset=Math.max(0,Math.min(text.length-1,ray.focusOffset-offset));
+        pieces.push({...ray,id:`${ray.id}:${offset}`,line:ray.id,start,text,reverseText:[...text].reverse().join(""),length:text.length,focusOffset,
+          focusDistance:Math.max(0,offset-ray.focusOffset,ray.focusOffset-(offset+text.length-1))});
+        if(offset+24>=ray.length)break;
+      }
+      pieces.sort((a,b)=>a.focusDistance-b.focusDistance||a.start-b.start);
+      pieces.at(-1).endOfLine=true;
+      return pieces;
+    };
+    const normal=standard.flatMap(partition),strides=extra.flatMap(partition);
+    const nearCount=Math.min(24,normal.length);
+    return {parts:[...normal.slice(0,nearCount),...strides,...normal.slice(nearCount)],lineCount:standard.length+extra.length,nearCount,strideCount:strides.length};
+  }
+  function compareMatrixLanguageItems(a,b){
+    const strength=item=>item.language.tokens.filter(token=>token.relation==="exact-lexicon-match").length;
+    return Number(a.kind==="source")-Number(b.kind==="source")||Number(b.distance===0)-Number(a.distance===0)
+      ||Number(b.term.length>=6)-Number(a.term.length>=6)||strength(b)-strength(a)||b.term.length-a.term.length
+      ||a.distance-b.distance||a.term.localeCompare(b.term,"he")||a.start-b.start||a.skip-b.skip||a.dir-b.dir;
+  }
+  function matrixLanguageExtensions(axis,box,lexicon,plan,checkpoint){
+    const marked=st.words.flatMap(word=>selectedHitsOf(word).filter(isGov).map(hit=>({term:norm(word.t),hit,
+      distance:guidedMatrixDistance(hit.positions||[],axis,box)})))
+      .filter(seed=>seed.term.length>=6&&seed.term.length<=13&&seed.distance<=8)
+      .sort((a,b)=>a.distance-b.distance||b.term.length-a.term.length||a.hit.start-b.hit.start);
+    const extensions=[];
+    let tested=0;
+    for(const {term,hit} of marked){
+      const seedKey=`${term}:${hitKey(hit)}`;
+      if(checkpoint.seeds.has(seedKey))continue;
+      if(checkpoint.seeds.size>=12||tested>=3)break;
+      checkpoint.seeds.add(seedKey);tested++;
+      const step=hit.skip*hit.dir;
+      for(const leading of [true,false]){
+        for(let length=Math.min(6,16-term.length);length>=3;length--){
+          const start=leading?hit.start-length*step:hit.start+term.length*step;
+          const cells=Array.from({length},(_,i)=>start+i*step);
+          if(!cells.every(p=>languagePositionInBox(p,box)))continue;
+          const fragment=cells.map(p=>T[p]).join(""),entry=lexicon.words.get(fragment);
+          if(!entry)continue;
+          const exactLetters=leading?fragment+term:term+fragment,onset=leading?start:hit.start;
+          const strideTwo=hit.skip===2&&Array.from(exactLetters,(_,i)=>onset+i*step).every(p=>Math.floor(p/box.S)===Math.floor(onset/box.S));
+          const token=(text,sources)=>({exactLetters:text,baseTerm:text,relation:"exact-lexicon-match",lexiconSources:sources});
+          const base=token(term,[]),extension=token(fragment,entry.lexiconSources);
+          const row={canonicalLetters:exactLetters,start:onset,step,orientation:strideTwo?"horizontal-stride-2":"seed-continuation",
+            relation:"verified-seed-continuation",tokens:leading?[extension,base]:[base,extension]};
+          const candidates=projectMatrixLanguageInspection({segmentations:[row],readings:[],coverage:{}},axis,box,lexicon,plan,performance.now()).items;
+          const candidate=candidates[0];
+          if(candidate&&!checkpoint.seen.has(`${candidate.term}:${candidate.hitId}`)){extensions.push(candidate);break;}
+        }
+      }
+    }
+    return extensions;
+  }
+  function yieldMatrixLanguageSlice(){
+    if(globalThis.scheduler?.yield)return globalThis.scheduler.yield();
+    return new Promise(resolve=>{
+      const channel=new MessageChannel();
+      channel.port1.onmessage=()=>{channel.port1.close();channel.port2.close();resolve();};
+      channel.port2.postMessage(null);
+    });
+  }
+  async function scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused){
+    const started=performance.now(),maxRetained=384,maxSeen=16000;
+    const state=checkpoint?{...checkpoint,seen:new Set(checkpoint.seen),seeds:new Set(checkpoint.seeds),
+      memos:new Map([...checkpoint.memos].map(([line,memo])=>[line,new Map(memo)]))}
+      :{plan,schedule:matrixLanguageSchedule(axis,box,plan),cursor:0,lines:0,windows:0,axisFragments:0,
+        outsidePlan:0,invalid:0,elapsedMs:0,items:[],seen:new Set(),seeds:new Set(),memos:new Map(),sample:null,capped:false};
+    const {parts,lineCount,nearCount,strideCount}=state.schedule;
+    const finishAt=!checkpoint?nearCount:Math.min(parts.length,state.cursor+24);
+    let stop="WAVE_LIMIT";
+    const additions=[];
+    const accept=items=>{
+      for(const item of items){
+        const identity=`${item.term}:${item.hitId}`;
+        if(state.seen.has(identity))continue;
+        if(state.seen.size>=maxSeen){state.capped=true;continue;}
+        state.seen.add(identity);additions.push(item);
+      }
+    };
+    const coverage=()=>({stop,complete:state.cursor===parts.length,completedRays:state.lines,totalRays:lineCount,remainingRays:lineCount-state.lines,
+      completedSegments:state.cursor,totalSegments:parts.length,nearSegments:nearCount,strideSegments:strideCount,
+      wave:state.cursor<nearCount?"near":state.cursor<nearCount+strideCount?"stride":"remaining",
+      windows:state.windows,axisFragments:state.axisFragments,outsidePlan:state.outsidePlan,invalid:state.invalid,maxResults:maxRetained,
+      minLength:5,maxLength:16,els:state.items.filter(item=>item.kind==="els").length,source:state.items.filter(item=>item.kind==="source").length,
+      uniqueCandidates:state.seen.size,retainedCandidates:state.items.length,capped:state.capped||state.seen.size>state.items.length,
+      elapsedMs:state.elapsedMs+Math.round(performance.now()-started),cumulative:true});
+    if(cancelled())return null;
+    progress(coverage());
+    for(;state.cursor<finishAt;){
+      await yieldMatrixLanguageSlice();
+      if(cancelled())return null;
+      if(paused()){stop="PAUSED";break;}
+      if(performance.now()-started>=800){stop="TIME_LIMIT";break;}
+      const ray=parts[state.cursor],memo=state.memos.get(ray.line)||new Map();
+      state.memos.set(ray.line,memo);
+      const inspection=guidedMatrixLanguageInspection(axis,box,new Map(),lexicon,{ray,memo});
+      const projected=projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started);
+      if(!state.sample)state.sample=inspection;
+      accept(projected.items);
+      state.windows+=inspection.coverage.candidatesExamined;
+      state.axisFragments+=projected.coverage.axisFragments;
+      state.outsidePlan+=projected.coverage.outsidePlan;
+      state.invalid+=projected.coverage.invalid;
+      if(ray.endOfLine){state.lines++;state.memos.delete(ray.line);}
+      state.cursor++;
+      if(state.cursor%4===0)progress(coverage());
+    }
+    if(cancelled())return null;
+    if(stop!=="PAUSED")accept(matrixLanguageExtensions(axis,box,lexicon,plan,state));
+    state.items=[...state.items,...additions].sort(compareMatrixLanguageItems).slice(0,maxRetained);
+    if(state.cursor===parts.length)stop="COMPLETE";
+    const report=coverage();
+    state.elapsedMs=report.elapsedMs;
+    return {items:state.items,plan,languageInspection:state.sample,coverage:report,checkpoint:report.complete?null:state,
+      box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
+  }
+
+  async function scanMatrixLexicon(axis,box,lexicon,cancelled,progress,requestedPlan,checkpoint=null,paused=()=>false){
+    requestedPlan=requestedPlan||{};
+    const started=performance.now(),maxWindows=100000,maxResults=300,maxWallMs=10000;
+    // Explicit settings over this scanner, never another word-by-corpus search.
+    // The current fingerprinted lexicon contains words up to ten letters.
+    const bounded=(value,fallback,min,max)=>Number.isSafeInteger(value)?Math.max(min,Math.min(max,value)):fallback;
+    if(requestedPlan.mode==="language"){
+      const plan=checkpoint?.plan||{mode:"language",minLength:5,maxLength:16,
+        maxDistance:bounded(requestedPlan.maxDistance,120,0,120),minMembers:bounded(requestedPlan.minMembers,2,2,6)};
+      return scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused);
+    }
+    const minimum=bounded(requestedPlan.minLength,5,3,10);
+    const plan=checkpoint?.plan||{minLength:minimum,maxLength:bounded(requestedPlan.maxLength,10,minimum,10),
+      maxDistance:bounded(requestedPlan.maxDistance,120,0,120),minMembers:bounded(requestedPlan.minMembers,2,2,6),
+      shortTokenRadius:12,shortTokenEligible:(axis.positions||[]).length>=5};
+    const {minLength,maxLength,maxDistance}=plan;
+    // Scan ELS lines first so the source-text quota cannot interrupt ELS coverage.
+    const rays=checkpoint?.rays||guidedMatrixRays(axis,box,Math.max(box.r1-box.r0+1,box.c1-box.c0+1))
+      .sort((a,b)=>Number(Math.abs(a.step)===1)-Number(Math.abs(b.step)===1)||a.distance-b.distance||a.id.localeCompare(b.id));
+    const from=checkpoint?.cursor||{ray:0,direction:0,offset:0,length:minLength},previous=checkpoint?.coverage;
+    const axisCells=new Set(axis.positions),seen=new Set(checkpoint?.seen),items=[];
+    const limits={els:maxResults,source:maxResults},batch={els:0,source:0};
+    let windows=previous?.windows||0,completedRays=from.ray,axisFragments=previous?.axisFragments||0;
+    let outsidePlan=previous?.outsidePlan||0,shortTokenExcluded=previous?.shortTokenExcluded||0,stop="COMPLETE",cursor=null;
+    let lastReport=started;
+    const coverage=()=>({stop,complete:stop==="COMPLETE"&&completedRays===rays.length,completedRays,totalRays:rays.length,
+      remainingRays:rays.length-completedRays,windows,axisFragments,outsidePlan,shortTokenExcluded,
+      els:(previous?.els||0)+batch.els,source:(previous?.source||0)+batch.source,
+      maxWindows,maxResults,resultLimits:limits,maxWallMs,minLength,maxLength,directions:8,
+      elapsedMs:(previous?.elapsedMs||0)+Math.round(performance.now()-started)});
+    progress(coverage());
+    // The cursor points to the first untested sequence, including stops in the middle of a line.
+    scan:for(let r=from.ray;r<rays.length;r++){
+      if(cancelled())return null;
+      const ray=rays[r],directions=[{text:ray.text,start:ray.start,step:ray.step},{text:ray.reverseText,start:ray.start+(ray.length-1)*ray.step,step:-ray.step}];
+      for(let d=r===from.ray?from.direction:0;d<directions.length;d++){
+        const traversal=directions[d],resuming=r===from.ray&&d===from.direction;
+        const skip=Math.abs(traversal.step),dir=Math.sign(traversal.step),kind=skip===1?"source":"els";
+        for(let offset=resuming?from.offset:0;offset+minLength<=traversal.text.length;offset++){
+          const firstLength=resuming&&offset===from.offset?from.length:minLength;
+          for(let length=firstLength;length<=maxLength&&offset+length<=traversal.text.length;length++){
+            if(paused())stop="PAUSED";
+            else if(windows-(previous?.windows||0)>=maxWindows)stop="WINDOW_LIMIT";
+            else if(performance.now()-started>=maxWallMs)stop="TIME_LIMIT";
+            else if(batch[kind]>=limits[kind])stop="RESULT_LIMIT";
+            if(stop!=="COMPLETE"){cursor={ray:r,direction:d,offset,length};break scan;}
+            windows++;const term=traversal.text.slice(offset,offset+length),hint=lexicon.words.get(term);if(!hint)continue;
+            const start=traversal.start+offset*traversal.step,hitId=`${skip}_${dir}_${start}`,key=`${term}:${hitId}`;
+            if(seen.has(key))continue;seen.add(key);
+            const positions=Array.from({length},(_,i)=>start+i*traversal.step);
+            if(positions.every(p=>axisCells.has(p))){axisFragments++;continue;}
+            const distance=guidedMatrixDistance(positions,axis,box);
+            if(distance>maxDistance){outsidePlan++;continue;}
+            if(length<5&&(!plan.shortTokenEligible||distance>plan.shortTokenRadius)){shortTokenExcluded++;continue;}
+            batch[kind]++;
+            items.push({term,label:guidedMatrixDisplayTerm(term),hitId,start,skip,dir,positions,
+              kind,status:"CANDIDATE",lexiconSources:[...hint.lexiconSources],
+              distance,orientation:ray.orientation});
+          }
+        }
+      }
+      completedRays++;
+      // The host needs the current count, not a render for every few lines.
+      const now=performance.now();
+      if(completedRays===rays.length||now-lastReport>=100){progress(coverage());lastReport=now;}
+      // Yield between lines, so cancel/selection/navigation can invalidate this same operation.
+      if(completedRays%4===0)await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    if(cancelled())return null;
+    items.sort((a,b)=>a.distance-b.distance||b.term.length-a.term.length||a.term.localeCompare(b.term,"he")||a.start-b.start);
+    const summary=coverage();
+    return {items,plan,coverage:summary,checkpoint:cursor?{cursor,rays,seen,plan,coverage:summary}:null,
+      box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
+  }
+  async function matrixLexiconLens(target){
+    if(!target?.scanId||typeof target.scanId!=="string"||target.scanId.length>100)return;
+    if(target.cancel===true){if(_lexiconScanRequest===target.scanId)_lexiconScanSeq++;return;}
+    if(target.pause===true){if(_lexiconScanRequest===target.scanId)_lexiconPauseRequest=target.scanId;return;}
+    if(_lexiconScanRequest===target.scanId)return;
+    const seq=++_lexiconScanSeq,epoch=_matrixRequestSeq,source=st.res,axis=source?.hits?.[st.occ],scope=st.scope;
+    const send=payload=>postHost({type:"lens",lens:"matrix-lexicon",target,...payload});
+    if(!hasGov(source)||!isGov(axis)||target.hitId!==hitKey(axis)||target.scope!==scope||searchUncommitted()){
+      send({ok:false,reason:"results-changed"});return;
+    }
+    const folded=target.foldWindowId==null?null:_foldedLexiconWindow;
+    if(target.foldWindowId!=null&&(!folded||target.foldWindowId!==folded.id||source!==folded.source||axis!==folded.axis||scope!==folded.scope)){
+      send({ok:false,reason:"results-changed"});return;
+    }
+    const b=folded?null:blockOf(),box=folded?.box||{S:b.S,r0:b.r0,r1:b.r1,c0:b.c0,c1:b.c0+b.cw-1},
+      cells=(box.r1-box.r0+1)*(box.c1-box.c0+1);
+    if(!Object.values(box).every(Number.isSafeInteger)||box.S<2||box.r0<0||box.r1<box.r0||box.c0<0||box.c1<box.c0||box.c1>=box.S||cells>8192||box.r1-box.r0+1>256||box.c1-box.c0+1>129){
+      send({ok:false,reason:"window-too-large"});return;
+    }
+    const boxKey=JSON.stringify(box);
+    const language=target.plan?.mode==="language";
+    const saved=target.resumeId==null?null:language?_matrixLanguageContinuation:_lexiconContinuation;
+    if(target.resumeId!=null&&(!saved||saved.id!==target.resumeId||saved.source!==source||saved.axis!==axis||saved.scope!==scope||saved.boxKey!==boxKey)){
+      send({ok:false,reason:"continuation-unavailable"});return;
+    }
+    _lexiconScanRequest=target.scanId;_lexiconPauseRequest=null;
+    const cancelled=()=>seq!==_lexiconScanSeq||epoch!==_matrixRequestSeq||st.res!==source||st.scope!==scope||!isGov(axis)||occ()!==axis||searchUncommitted()
+      ||(folded?_foldedLexiconWindow!==folded:JSON.stringify(blockOf())!==JSON.stringify(b));
+    try{
+      send({ok:true,pending:true,phase:"lexicon",box});
+      const lexicon=await guidedLoadDynamicLexicon();if(cancelled())return;
+      if(!lexicon){send({ok:false,reason:"lexicon-unavailable"});return;}
+      const plan=saved?.checkpoint.plan||target.plan||{};
+      const result=await scanMatrixLexicon(axis,box,lexicon,cancelled,coverage=>send({ok:true,pending:true,phase:"scan",coverage}),
+        plan,saved?.checkpoint,()=>_lexiconPauseRequest===target.scanId);
+      if(!result||cancelled())return;
+      const {checkpoint,...payload}=result;
+      const continuation=checkpoint?target.scanId:null;
+      const next=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
+      if(language)_matrixLanguageContinuation=next;
+      else _lexiconContinuation=next;
+      send({ok:true,pending:false,...payload,continuation,origin:{term:norm(st.raw),corpus:scope,corpusId:CORPUS_ID[scope],skip:axis.skip,dir:axis.dir,start:axis.start}});
+    }catch(_){if(!cancelled())send({ok:false,reason:"scan-failed"});}
+  }
+
+  // 🪟 matrix-window — read-only projection of the SAME axis matrix (row width = axis skip) as narrow column bands over one shared
+  // row window, so parallel occurrences that sit far apart in columns can be read side by side (research mode only, host-gated).
+  // No search, no ranking, no new Finding: letters and marks are taken from st.res/st.words occurrences already verified by the server.
+  const MATRIX_WINDOW_MAX_ROWS=61,MATRIX_WINDOW_MAX_COLS=21,MATRIX_WINDOW_MAX_FOLD_COLS=121,MATRIX_WINDOW_MAX_BANDS=3,MATRIX_WINDOW_MAX_HITS=200;
+  function matrixWindowLens(target){
+    const t=target||{},reply=payload=>postHost({type:"lens",lens:"matrix-window",target:t,...payload});
+    try{
+      const source=st.res,axis=source?.hits?.[st.occ],scope=st.scope;
+      if(!hasGov(source)||!isGov(axis)||searchUncommitted()||t.axisHitId!==hitKey(axis)||t.scope!==scope){reply({ok:false,reason:"results-changed"});return;}
+      const S=Math.abs(axis.skip),total=scopeN();
+      if(!Number.isSafeInteger(S)||S<2){reply({ok:false,reason:"window-unavailable"});return;}
+      const clampInt=(v,lo,hi,d)=>{const n=Number(v);return Number.isFinite(n)?Math.max(lo,Math.min(hi,Math.round(n))):d;};
+      // Row width of this projection. The default is the axis skip. Another width ("folding": a divisor of the skip, or a small multiple
+      // of it) only re-flows the SAME text into shorter or longer rows; it never changes the letters, the positions or the verification
+      // of any occurrence. A fold request (foldSeq) may ask for a wider column window than the split view.
+      const isFold=t.foldSeq!=null,W=clampInt(t.width,2,Math.min(total,Math.max(S,Math.min(S*8,8192))),S),totalRows=Math.ceil(total/W);
+      if(!(totalRows>0)){reply({ok:false,reason:"window-unavailable"});return;}
+      const rowCount=Math.min(totalRows,clampInt(t.rowCount,5,MATRIX_WINDOW_MAX_ROWS,15)),colCount=Math.min(W,clampInt(t.colCount,3,isFold?MATRIX_WINDOW_MAX_FOLD_COLS:MATRIX_WINDOW_MAX_COLS,5));
+      const focus=Array.isArray(t.structureMembers)&&t.structureMembers.length>=2&&t.structureMembers.length<=MATRIX_WINDOW_MAX_BANDS
+        ? new Map(t.structureMembers.map(member=>[member?.hitId,norm(member?.term||"")])) : null;
+      if(t.structureMembers!=null&&(!focus||focus.size!==t.structureMembers.length||W!==t.width)){reply({ok:false,reason:"window-unavailable"});return;}
+      const registry=new Map(),shown=new Set();
+      const describe=(hit,term,color,isAxis)=>{
+        const key=hitKey(hit);if(registry.has(key)||registry.size>=MATRIX_WINDOW_MAX_HITS)return;
+        if(focus&&focus.get(key)!==term)return;
+        let rMin=Infinity,rMax=-Infinity,cMin=Infinity,cMax=-Infinity;
+        for(const p of hit.positions){const r=Math.floor(p/W),c=((p%W)+W)%W;if(r<rMin)rMin=r;if(r>rMax)rMax=r;if(c<cMin)cMin=c;if(c>cMax)cMax=c;}
+        registry.set(key,{hit,info:{hitId:key,term,color:color||null,axis:isAxis,skip:Math.abs(hit.skip),direction:hit.dir===1?"fwd":"back",start:hit.start,
+          rowMin:rMin,rowMax:rMax,colMin:cMin,colMax:cMax,length:hit.positions.length}});
+      };
+      describe(axis,norm(st.raw)||(source.t||""),null,true);if(focus||!st.hideMain)shown.add(hitKey(axis));
+      for(const w of st.words){
+        const eligible=h=>isGov(h)&&!isSourceHit(h,w.t)||(isFold||focus)&&h.v==="PLAIN_TEXT"&&isSourceHit(h,w.t);
+        const selected=isFold?selectedHitsOf(w).filter(h=>st.findingRadius===null||guidedMatrixDistance(h.positions,axis,{S:W})<=st.findingRadius):shownHitsOf(w);
+        const shownSet=new Set(selected.filter(eligible));
+        for(const h of w.hits)if(eligible(h)){describe(h,w.t,w.color,false);if(focus||shownSet.has(h))shown.add(hitKey(h));}
+      }
+      const requested=(Array.isArray(t.bands)?t.bands:[]).slice(0,MATRIX_WINDOW_MAX_BANDS).filter(b=>b&&registry.has(String(b.hitId)));
+      if(focus&&(registry.size!==focus.size||!requested.length)){reply({ok:false,reason:"results-changed"});return;}
+      if(!requested.length)requested.push({hitId:hitKey(axis)});
+      const lead=registry.get(String(requested[0].hitId)).info;
+      const mid=Math.round((lead.rowMin+lead.rowMax)/2);
+      const r0=Number.isFinite(Number(t.r0))?clampInt(t.r0,0,Math.max(0,totalRows-rowCount),0):Math.max(0,Math.min(totalRows-rowCount,mid-Math.floor(rowCount/2)));
+      const r1=r0+rowCount-1;
+      const bands=requested.map(b=>{
+        const entry=registry.get(String(b.hitId)),info=entry.info;
+        const c0=Number.isFinite(Number(b.c0))?clampInt(b.c0,0,Math.max(0,W-colCount),0):Math.max(0,Math.min(W-colCount,Math.round((info.colMin+info.colMax)/2)-Math.floor(colCount/2)));
+        const c1=c0+colCount-1,rows=[];
+        for(let r=r0;r<=r1;r++){let line="";for(let c=c0;c<=c1;c++){const i=r*W+c;line+=(i<0||i>=total)?" ":T[i];}rows.push(line);}
+        const marks=[];
+        registry.forEach((other,key)=>{
+          if(key!==info.hitId&&!shown.has(key))return;
+          const cells=[];let start=null;
+          for(const p of other.hit.positions){
+            const r=Math.floor(p/W),c=((p%W)+W)%W;
+            if(r<r0||r>r1||c<c0||c>c1)continue;
+            cells.push([r-r0,c-c0]);if(p===other.hit.start)start=[r-r0,c-c0];
+          }
+          if(cells.length)marks.push({hitId:key,term:other.info.term,color:other.info.color,axis:other.info.axis,cells,start});
+        });
+        return {hitId:info.hitId,term:info.term,color:info.color,axis:info.axis,c0,c1,rows,marks,
+          rowMin:info.rowMin,rowMax:info.rowMax,colMin:info.colMin,colMax:info.colMax};
+      });
+      if(isFold&&typeof t.foldWindowId==="string"&&t.foldWindowId.length>0&&t.foldWindowId.length<=100){
+        const box={S:W,r0,r1,c0:bands[0].c0,c1:bands[0].c1},previous=_foldedLexiconWindow;
+        if(previous?.id!==t.foldWindowId||previous.source!==source||previous.axis!==axis||previous.scope!==scope
+          ||Object.keys(box).some(key=>box[key]!==previous.box[key])){
+          _foldedLexiconWindow={id:t.foldWindowId,source,axis,scope,box};
+        }
+      }
+      reply({ok:true,S,width:W,totalRows,r0,r1,rowCount,colCount,bands,hits:[...registry.values()].map(e=>e.info),
+        origin:{corpus:st.scope,corpusId:CORPUS_ID[st.scope],axis:hitKey(axis)},modelCalls:0,findingMutation:false,truthPromotion:false});
+    }catch(_){reply({ok:false,reason:"window-failed"});}
   }
 
   const isAnon=()=>st.tier==="anon"&&!st.admin;   // מנהל (מקומי או מהאתר) לעולם לא נחשב אנונימי → אין שער
@@ -2306,18 +3008,18 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(d.type==="load-matrix"&&d.item&&d.item.term){   // 🔗 עמוד-צופן קנוני: טען צופן ספציפי
       // ✏️ קשר-עריכה: צופן קיים נטען → שמירה תעדכן אותו במקום (לא עותק). נמחק בחיפוש-מונח חדש.
       if(!d.item.researchNonce){st.editId=d.item.id||null; st.editTerm=norm(d.item.term||"");}
-      try{loadMatrix(d.item,0);}catch(e){}
+      loadMatrix(d.item,0,d.loadKey,d.progressiveOpen===true,d.interactionId);
     }
     if(d.type==="request-lens"&&searchUncommitted()){
       postHost({type:"lens",lens:d.lens,ok:false,target:d.target||{},reason:"search-pending"});return;
     }
     if(d.type==="update-findings"&&Array.isArray(d.findings)){   // 🎯 Native/admin edit → אותו st.words קנוני, בלי store נוסף
-      updateNativeFindingsOperation(d.findings,d.requestId);
+      updateNativeFindingsOperation(d.findings,d.requestId,d.foldSearch,d.interactionId);
     }
     if(d.type==="native-finding-control")nativeFindingControl(d);
-    if(d.type==="native-cancel")cancelNativeOperation(d.kind,d.requestId);
+    if(d.type==="native-cancel")cancelNativeOperation(d.kind,d.requestId,d.keepPartial===true);
     if(d.type==="native-save"){
-      if(searchUncommitted()||!EXPR2029||!hasGov(st.res)||hitKey(occ())!==d.axisHitId||String(d.desc||"").trim().length<12){
+      if(searchUncommitted()||!EXPR2029||!hasGov(st.res)||hitKey(occ())!==d.axisHitId||String(d.desc||"").trim().length<1){
         postHost({type:"native-save-result",requestId:d.requestId,ok:false,error:"selection_changed"});
       }else{
         st.desc=String(d.desc).trim();st.author=String(d.author||"").trim();
@@ -2338,6 +3040,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }
       else postHost({type:"lens",lens:"line-context",ok:false,target});
     }
+    if(d.type==="request-lens"&&d.lens==="matrix-discovery")guidedMatrixDiscoveryLens(d.target||{});
+    if(d.type==="request-lens"&&d.lens==="matrix-lexicon")matrixLexiconLens(d.target||{});
+    if(d.type==="request-lens"&&d.lens==="matrix-window")matrixWindowLens(d.target||{});
+    if(d.type==="request-lens"&&d.lens==="cross-third-axis")crossThirdAxisLens(d.target||{});
     if(d.type==="request-lens"&&d.lens==="letter-context"){letterContextLens(d.target||{});}   // 📍 תא-מטריצה → מקור/פסוק; קריאה בלבד
     if(d.type==="native-control"&&typeof d.action==="string"){
       if(searchUncommitted())return;   // 🎛️ 2029 Native Classic — allowlist presentation בלבד
@@ -2348,10 +3054,28 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       else if(d.action==="occurrence-select"||d.action==="occurrence-page")controlNativeOccurrence(d.action,d.value);
       else if(d.action==="zoom-out")adjustZoom(-0.2);
       else if(d.action==="zoom-in")adjustZoom(0.2);
+      else if(d.action==="zoom-set"&&Number.isFinite(d.value)){st.fit=false;setZoom(d.value);}
+      else if(d.action==="zoom-pinch"&&Number.isFinite(d.value))setZoom(d.value);   // צביטה: כמו הקלאסי, ההתאמה למסך נשארת
       else if(d.action==="fit-toggle")toggleFit();
+      else if(d.action==="quality-mc-run"){if(st._runQualityMC)st._runQualityMC();}
       else if(d.action==="axis-visibility"){st.hideMain=!st.hideMain;recolorOnly();emitState();}
       else if(d.action==="heat-toggle"){st.heat=!st.heat;recolorOnly();emitState();}
       else if(d.action==="niqqud-toggle")toggleNiqqud();
+      else if(EXPR2029&&["selection-mode","selection-toggle","selection-clear"].includes(d.action)){
+        // Same manual selection as the classic tool. Indices are presentation, never findings.
+        const v=d.value||{};
+        if(v.axisHitId!==hitKey(occ())||v.scope!==st.scope)return;
+        if(d.action==="selection-mode")st.selMode=!st.selMode;
+        else if(d.action==="selection-clear")st.selCells=[];
+        else{
+          if(!st.selMode||!Number.isInteger(v.index)||v.index<0||v.index>=scopeN())return;
+          const b=blockOf(),r=Math.floor(v.index/b.S),c=v.index%b.S;
+          if(r<b.r0||r>b.r1||c<b.c0||c>=b.c0+b.cw)return;
+          const at=st.selCells.indexOf(v.index);
+          if(at>=0)st.selCells.splice(at,1);else if(st.selCells.length<64)st.selCells.push(v.index);
+        }
+        recolorOnly();updateSelBar();emitState();
+      }
       else if(d.action==="finding-radius"&&(d.value===null||(Number.isInteger(d.value)&&d.value>=0&&d.value<=100))){
         st.findingRadius=d.value;recolorOnly();if(st._renderNativeList)st._renderNativeList();emitState();
       }
@@ -2363,13 +3087,34 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       setCtxR(st.ctxR+d.delta);
     }
     if(d.type==="native-search"&&d.request&&typeof d.request==="object"){   // 🔎 Search bridge: המנוע נשאר המבצע היחיד
-      const operation=beginOperation("search",d.requestId===undefined?d.request.seq:d.requestId);
+      const operation=beginOperation("search",d.requestId===undefined?d.request.seq:d.requestId,d.request.interactionId);
       if(!ensureOnboarded()){postHost({type:"onboarding-required"});operationStatus(operation,"error","קראו את ההדרכה לפני החיפוש הראשון.");return;}   // 🎓 אותו helper: bridge=hidden אינו שומר אישור ואינו משנה הרשאות
       const req=d.request,kind=req.kind,term=typeof req.term==="string"?req.term.trim():"";
+      if(kind!=="cross-three-continue")_nativeTripleScan=null;
       if(operation&&EXPR2029)operation.windowSize=NATIVE_WINDOWS[req.windowSize]?req.windowSize:"small";
       const scope=req.scope==="tanakh"?"tanakh":"torah";
+      if(kind==="cross"||kind==="cross-three"){
+        const gap=req.maxLetterGap===undefined?0:req.maxLetterGap;
+        if(!Number.isInteger(gap)||gap<0||gap>20){operationStatus(operation,"error","בחרו מרווח בין אותיות מ־0 עד 20 תאים.");return;}
+        if(operation)operation.maxLetterGap=gap;
+      }
       if(kind==="continue"){continueNativeSearch(req,operation);return;}
       if(kind==="cross-continue"){continueNativeCross(req,operation);return;}
+      if(kind==="cross-three-continue"){
+        const prior=_nativeTripleScan;
+        if(!prior||req.token!==prior.token||!prior.canContinue||scope!==prior.scope){operationStatus(operation,"error","גלי ההצלבה השתנו. התחילו חיפוש חדש.");return;}
+        if(!selectSearchScope(scope,false)){operationStatus(operation,"error","החיפוש לא זמין בחשבון הנוכחי.");return;}
+        runCrossThree(prior.terms,prior.pure,operation,prior);return;
+      }
+      if(kind==="cross-three"){
+        const terms=Array.isArray(req.terms)?req.terms.map(t=>typeof t==="string"?t.trim():""):[];
+        const keys=terms.map(norm),radius=req.radius===undefined?18:req.radius;
+        if(terms.length!==3||keys.some(t=>t.length<2||t.length>12)||new Set(keys).size!==3||!Number.isInteger(radius)||radius<2||radius>20){operationStatus(operation,"error","נדרשות שלוש מילים שונות ומרחק תקין.");return;}
+        if(req.thirdRequired!==undefined&&typeof req.thirdRequired!=="boolean"){operationStatus(operation,"error","בחרו אם המונח השלישי הוא חובה.");return;}
+        if(!canCross()||!selectSearchScope(scope,false)){operationStatus(operation,"error","החיפוש לא זמין בחשבון הנוכחי.");return;}
+        if(operation)operation.thirdRequired=req.thirdRequired!==false;
+        runCrossThree(terms,radius,operation);return;
+      }
       if(kind==="regular"){
         if(norm(term).length<2){toast("רשום לפחות 2 אותיות");operationStatus(operation,"error","כתבו לפחות שתי אותיות.");return;}
         if(!selectSearchScope(scope,false)){operationStatus(operation,"error","החיפוש לא זמין בחשבון הנוכחי.");return;}
@@ -2455,10 +3200,31 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const _slow=st.scope==="tanakh";if(_slow)showSearchLoad();   // ⏳ מד-חיווי רק לתנ״ך (התורה מיידית)
     setTimeout(async ()=>{
       try{
-      const [sample,page]=await Promise.all([discoverVerified(w,4000,operation),
-        EXPR2029&&operation?orderedSearchPage(t,st.scope,null,operation):Promise.resolve(null)]);
+      if(operation&&EXPR2029){operation.foundKeys=new Set();operation.softStop=()=>{cancelEngineCalls(operation);stopXfWorkers();};}
+      let [sample,page]=await Promise.all([discoverVerified(w,4000,operation),
+        EXPR2029&&operation?orderedSearchPage(t,st.scope,null,operation).then(p=>{
+          if(p&&operation.foundKeys&&requestSeq===_matrixRequestSeq){for(const h of p.hits)operation.foundKeys.add(hitKey(h));operationFound(operation,operation.foundKeys.size);}
+          return p;}):Promise.resolve(null)]);
       if(requestSeq!==_matrixRequestSeq)return;
+      if(operation?.stopRequested){
+        // Stopped by the person: whatever is already verified becomes the result; the rest of the scan was not done.
+        operation.softStop=null;
+        if(sample.vstate==="CANCELLED"||sample.verr)sample={hits:(sample.hits||[]).filter(isGov),capped:0,t:norm(w),scope:st.scope,strategy:null,discoveryComplete:false,vstate:"VERIFIED",vtrace:[]};
+        if(!hasGov(mergeOrderedHits(sample,page))){++_matrixRequestSeq;invalidateSearchOperation();return;}
+        operation.partialStop=true;
+      }
       const discovered=mergeOrderedHits(sample,page);
+      const searchError=sample.verr||page?.state?.reason||page?.state?.error;
+      if(searchError&&!operation?.stopRequested){
+        if(operation)operation.failureReason=searchError;
+        if(!hasGov(discovered)&&hasGov(st.res)){
+          go.disabled=false;go.textContent=goLabel();if(_slow)doneSearchLoad(0);
+          operationStatus(operation,"error","האימות לא הושלם. המטריצה האחרונה נשארה פתוחה.");
+          if(!operation)toast(operationFailureMessage(searchError)||"האימות לא הושלם. אפשר לנסות שוב.");
+          return;
+        }
+        if(operation&&hasGov(discovered))operation.degradedReason=searchError;
+      }
       // A committed new result ends editing; cancelled requests retain the current matrix identity.
       if(operation)operation.committed=true;
       if(operation&&operation.windowSize)Object.assign(st,nativeWindow(operation.windowSize,0,[w]));
@@ -2480,11 +3246,25 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       // 📊 מדדים + 🎬 «המטריצה מציירת את עצמה»: תוצאת-חיפוש נבנית כסרט כשהיא מול המשתמש (כמו פתיחת-צופן).
       if(hasGov(st.res)){showSearchStat(st.res,_now()-_t0);try{armReveal(1);}catch(e){}}
       else hideSearchStat();
-      operationStatus(operation,st.res.verr?"error":hasGov(st.res)?"done":"empty",st.res.verr?"האימות לא הושלם. לא הוצג מופע מאומת.":null);
+      if(operation)operation.softStop=null;
+      operationStatus(operation,hasGov(st.res)?"done":searchError?"error":"empty",operation?.degradedReason?(operationFailureMessage(operation.degradedReason)||"מוצגים המופעים שאומתו. חלק מהחיפוש לא הושלם."):operation?.partialStop?"החיפוש נעצר. מוצגים המופעים שאומתו עד העצירה; שאר הסריקה לא בוצעה.":null);
       }catch(e){if(requestSeq!==_matrixRequestSeq)return;go.disabled=false;go.textContent=goLabel();if(_slow)doneSearchLoad(0);operationStatus(operation,"error","החיפוש לא הושלם. אפשר לנסות שוב.");}
     },10);
   }
   function savedWordsInit(){return [];}
+  // A crossed search that ran to its end and found no meeting is still the current search (ZURIEL 18.11.2026): the earlier matrix closes
+  // and the state is the new terms with no occurrence. Before, nothing was committed, so the earlier pair stayed on screen and looked stuck.
+  // A request that failed or was cancelled still keeps the earlier matrix.
+  function commitEmptyCross(operation,axis,partner,terms){
+    if(operation)operation.committed=true;
+    st.editId=null;st.editTerm=null;
+    st.raw=axis;st.res={hits:[],capped:0,t:norm(axis),scope:st.scope,strategy:null,discoveryComplete:false,vstate:"LOCAL_NO_HIT",vtrace:[]};st.occ=0;
+    st.expand=-1;st.selCells=[];st.suggest=null;st.lineFor=-1;st.crossMeetings=null;st.crossB="";
+    st.crossSimple=false;st.crossFree=false;st.crossBridge=false;st.crossPairA=axis;st.crossPairB=partner||"";st.crossTerms=(terms||[]).slice();
+    st.lineMain=false;st.expandMain=false;st.hideMain=false;st.zoneStars=null;st.zoneSig="";
+    st.postUrl="";st.postTitle="";st.desc="";st.words=savedWordsInit();
+    q.value=axis;updGem();render();hideSearchStat();
+  }
   // 🔎 חפש את השם שלך — כניסה אישית: מרוקן, ממקד, ואחרי החיפוש מציע אשכול סביב השם
   function startNameSearch(){st.nameMode=true;q.value="";q.placeholder="כתוב את שמך…";q.focus();
     if(simpleOpen())crosstoggle.click();toast("🔎 כתוב את שמך (או כל שם) ולחץ «חפש בתורה»");}
@@ -2568,7 +3348,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     for(const t of T2){const L=t.length,starts=byChar.get(t[0]);if(!starts)continue;let bc=1e9,bsk=0,bdir=1,bs0=-1;const skips=searchSpace(_geo,L);
       for(const s0 of starts)for(const sk of skips)for(const d of[1,-1]){const end=s0+d*sk*(L-1);if(end<0||end>=SN)continue;let ok=1;const pos=[s0];
         for(let k=1;k<L;k++){const p=s0+d*sk*k;if(T[p]!==t[k]||!inWin(p)){ok=0;break;}pos.push(p);}
-        if(!ok)continue;const cc=distanceToAnchors(pos,anchorCells,S);
+        if(!ok)continue;
+        const maxStep=Number.isInteger(window.maxLetterGap)?window.maxLetterGap+1:window.connectedOnly===true?1:null;
+        if(maxStep!==null&&pos.some((p,k)=>k>0&&(Math.abs(Math.floor(p/S)-Math.floor(pos[k-1]/S))>maxStep||Math.abs((p%S)-(pos[k-1]%S))>maxStep)))continue;
+        const cc=distanceToAnchors(pos,anchorCells,S);
         if(cc<bc){bc=cc;bsk=sk;bdir=d;bs0=s0;}}
       if(bc<=pure){const step=gridStep(bsk,S),gf=gapF(step),pf=proxF(bc),rf=rarF(rar.get(t));
         detail.push({t,skip:bsk,dir:bdir,cost:bc,gem:gem(t),rar:rar.get(t),step,p0:bs0,p1:bs0+bdir*bsk*(L-1)});   // p0/p1 = תאי-קצה (לשרשרת-צופן)
@@ -2608,18 +3391,25 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const eligible=resA.hits.map((h,i)=>({h,i})).filter(({h})=>Math.abs(h.skip)>=2),hits=eligible.slice(previous?.scanned||0,(previous?.scanned||0)+150),meetings=[...(previous?.meetings||[])];
     const pool=await ensureXfInit();
     const wave=pool?pool.workers.length*8:8;
+    let processed=0;
     for(let offset=0;offset<hits.length;offset+=wave){
       if(epoch!==_matrixRequestSeq)throw new DOMException("Search replaced","AbortError");
+      if(operation?.stopRequested)break;   // stopped by the person: the axis positions already scanned keep their meetings
       const chunk=hits.slice(offset,offset+wave);
       if(pool){
         const chunks=[];for(let i=0;i<chunk.length;i+=8)chunks.push(chunk.slice(i,i+8));
-        const replies=await Promise.all(chunks.map(async items=>{
+        let replies;
+        try{replies=await Promise.all(chunks.map(async items=>{
           const reply=await xfCall(pool,{type:"hitchunk",reqId:++_xfReqId,hits:items.map(x=>x.h),indices:items.map(x=>x.i),offset:0,T2,pure,rar,axisBase,geometry:window});
           if(epoch!==_matrixRequestSeq)throw new DOMException("Search replaced","AbortError");
           progress.completed+=items.length;
           operationStatus(operation,"searching",null,{phase:"cross",completed:progress.completed,total:progress.total,phaseElapsedMs:Date.now()-progress.startedAt});
           return reply.meetings;
-        }));
+        }));}catch(e){
+          // A stop ends the wave in flight at once (its workers are terminated); the waves already finished keep their meetings.
+          if(operation?.stopRequested&&epoch===_matrixRequestSeq)break;
+          throw e;
+        }
         meetings.push(...replies.flat());
       }else{
         for(const {h,i} of chunk){const m=crossFindMultiHit(h,i,T2,pure,rar,axisBase,window);if(m)meetings.push(m);}
@@ -2627,10 +3417,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         operationStatus(operation,"searching",null,{phase:"cross",completed:progress.completed,total:progress.total,phaseElapsedMs:Date.now()-progress.startedAt});
       }
       if(epoch!==_matrixRequestSeq)throw new DOMException("Search replaced","AbortError");
+      processed+=chunk.length;
+      if(operation?.countMeetings)operationFound(operation,Math.max(operation.foundFloor||0,meetings.length));
       await paintOperation();
     }
     meetings.sort((x,y)=>y.stars-x.stars||y.tq-x.tq||y.score-x.score||x.skip-y.skip);
-    return {resA,meetings,total:T2.length,scanned:(previous?.scanned||0)+hits.length,available:eligible.length,capped:!!resA.capped};
+    return {resA,meetings,total:T2.length,scanned:(previous?.scanned||0)+processed,available:eligible.length,capped:!!resA.capped};
   }
   function mergeCrossMeetings(A,B,r1,r2){
     const all=[...r1.meetings.map(z=>({...z,axis:A})),...r2.meetings.map(z=>({...z,axis:B}))];
@@ -2643,6 +3435,119 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
      }),coverage:{scanned:r1.scanned+r2.scanned,available:r1.available+r2.available,
       canContinue:r1.scanned<r1.available||r2.scanned<r2.available,
       truncated:r1.capped||r2.capped||r1.scanned<r1.available||r2.scanned<r2.available}};
+  }
+  // Explicit Guided-only three-term request. Every displayed meeting is replayed through
+  // the canonical verifier; bounded omissions are never a corpus-wide negative.
+  // Previous Research tool: search the already admitted meetings, never the full corpus.
+  function crossThirdAxisCandidates(zone,requested,radius,window=st,limit=4){
+    const term=norm(requested),result=zone?.axis&&st.crossResCache?st.crossResCache[zone.axis]:st.res,axisHit=result?.hits?.[zone?.occ];
+    if(!isGov(axisHit)||term.length<2||term===norm(zone.axis||st.raw)||(zone.detail||[]).some(detail=>norm(detail.t)===term))return[];
+    const S=Math.abs(Number(axisHit.skip));if(S<2)return[];
+    const mainCol=((axisHit.positions[0]%S)+S)%S,axisRows=axisHit.positions.map(position=>Math.floor(position/S)),middleRow=Math.round((Math.min(...axisRows)+Math.max(...axisRows))/2),
+      geometry=researchGeometry(S,mainCol,middleRow,{...window,scopeLength:window?.scopeLength||scopeN()}),c1=geometry.c0+geometry.cw,
+      inWindow=position=>{const row=Math.floor(position/S),column=((position%S)+S)%S;return row>=geometry.r0&&row<=geometry.r1&&column>=geometry.c0&&column<c1;},
+      rc=position=>[Math.floor(position/S),((position%S)+S)%S],axisAnchors=axisHit.positions.map(rc),companionAnchors=[];
+    for(const detail of zone.detail||[]){
+      const companion=norm(detail.t),skip=Math.abs(Number(detail.skip)),direction=Number(detail.dir),start=Number(detail.p0);
+      if(companion.length<2||skip<1||![1,-1].includes(direction)||!Number.isInteger(start))continue;
+      const positions=Array.from(companion,(_,index)=>start+direction*skip*index);
+      if(positions.every(position=>position>=0&&position<scopeN()))companionAnchors.push({term:companion,anchors:positions.map(rc)});
+    }
+    if(!companionAnchors.length)return[];
+    const byChar=new Map();for(let row=geometry.r0;row<=geometry.r1;row++)for(let column=geometry.c0;column<c1;column++){
+      const index=row*S+column;if(index<0||index>=scopeN())continue;const letter=T[index],list=byChar.get(letter)||[];list.push(index);byChar.set(letter,list);
+    }
+    const starts=byChar.get(term[0])||[],ends=byChar.get(term.at(-1))||[],found=new Map(),span=term.length-1,bound=Math.max(1,Math.min(80,Number(radius)||18));
+    for(const start of starts)for(const end of ends){
+      const delta=end-start;if(!delta||delta%span)continue;const step=delta/span,skip=Math.abs(step),direction=Math.sign(step);if(skip<1||![1,-1].includes(direction))continue;
+      const positions=Array.from(term,(_,index)=>start+step*index);if(!positions.every((position,index)=>position>=0&&position<scopeN()&&inWindow(position)&&T[position]===term[index]))continue;
+      if(positions.some((p,k)=>k>0&&(Math.abs(Math.floor(p/S)-Math.floor(positions[k-1]/S))>1||Math.abs((p%S)-(positions[k-1]%S))>1)))continue;
+      const axisDistance=distanceToAnchors(positions,axisAnchors,S),companionDistances=companionAnchors.map(companion=>({term:companion.term,distance:distanceToAnchors(positions,companion.anchors,S)}));
+      if(axisDistance>bound||companionDistances.some(companion=>companion.distance>bound))continue;
+      const meetingDistance=Math.max(...companionDistances.map(companion=>companion.distance)),candidate={term:requested,skip,dir:direction,start,positions,distance:axisDistance,axisDistance,meetingDistance,companionDistances};
+      const key=hitKey(candidate),prior=found.get(key);if(!prior||Math.max(axisDistance,meetingDistance)<Math.max(prior.axisDistance,prior.meetingDistance))found.set(key,candidate);
+    }
+    return [...found.values()].sort((a,b)=>Math.max(a.axisDistance,a.meetingDistance)-Math.max(b.axisDistance,b.meetingDistance)||Number(Math.abs(a.skip)!==1)-Number(Math.abs(b.skip)!==1)||a.skip-b.skip||a.start-b.start).slice(0,Math.max(1,Math.min(8,Number(limit)||4)));
+  }
+  let _crossThirdLensSeq=0;
+  async function crossThirdAxisLens(target){
+    const seq=++_crossThirdLensSeq,epoch=_matrixRequestSeq,results=nativeCrossResults(),term=norm(target.term),meetingScope=target.meetingScope==="all"?"all":"selected",maxDistance=Math.max(3,Math.min(80,Number(target.maxDistance)||18));
+    const fail=reason=>postHost({type:"lens",lens:"cross-third-axis",ok:false,target,reason});
+    if(!results||target.setId!==results.id)return fail("results-changed");
+    if(term.length<2||term.length>24)return fail("invalid-term");
+    const index=Number.isInteger(Number(target.meetingIndex))?Number(target.meetingIndex):st.crossIdx,indexes=results.items.filter(item=>item.available&&(meetingScope==="all"||item.index===index)).map(item=>item.index);
+    if(!indexes.length)return fail("meeting-changed");
+    const stale=()=>seq!==_crossThirdLensSeq||epoch!==_matrixRequestSeq||nativeCrossResults()?.id!==results.id;
+    try{
+      const raw=[],window=st.crossScan?.window||st;
+      for(const meetingIndex of indexes){if(stale())return;const zone=st.crossMeetings?.[meetingIndex];for(const candidate of crossThirdAxisCandidates(zone,target.term,maxDistance,window,2))raw.push({meetingIndex,zone,candidate});await paintOperation();}
+      if(stale())return;
+      const candidates=[...new Map(raw.filter(row=>Math.abs(row.candidate.skip)>=2).map(row=>[hitKey(row.candidate),row.candidate])).values()];
+      const verified=candidates.length?await promoteVerified({t:term,hits:candidates,capped:false,strategy:{policy:"CROSS_THIRD_AXIS_V1"}},st.scope,null):{hits:[]};
+      if(stale())return;if(verified.verr)return fail("verification-unavailable");const keys=new Set((verified.hits||[]).filter(isGov).map(hitKey)),seen=new Set(),items=[];
+      for(const {meetingIndex,zone,candidate} of raw){const sourceExact=Math.abs(candidate.skip)===1&&isSourceHit(candidate,term),key=`${meetingIndex}:${hitKey(candidate)}`;if(seen.has(key)||!sourceExact&&!keys.has(hitKey(candidate)))continue;seen.add(key);
+        items.push({key,meetingIndex,axis:zone.axis||st.raw,terms:(zone.detail||[]).map(detail=>detail.t),thirdTerm:term,label:String(target.term||term).trim()||term,status:sourceExact?"SOURCE_EXACT":"VERIFIED",skip:Math.abs(candidate.skip),direction:candidate.dir===1?"fwd":"back",maxDistance:Math.max(candidate.axisDistance,candidate.meetingDistance),ref:refStr(verseAt(candidate.start)),hitId:hitKey(candidate)});}
+      items.sort((a,b)=>a.maxDistance-b.maxDistance||Number(a.status!=="SOURCE_EXACT")-Number(b.status!=="SOURCE_EXACT")||a.skip-b.skip||a.meetingIndex-b.meetingIndex);
+      postHost({type:"lens",lens:"cross-third-axis",ok:true,target,status:items.length?"VERIFIED":"EMPTY",contract:"els_cross_third_axis_v1",scope:st.scope,meetingScope,maxDistance,searchedMeetings:indexes.length,items,total:items.length});
+    }catch(_){if(!stale())fail("scan-failed");}
+  }
+  async function runCrossThree(terms,pure,operation,previous=null){
+    const epoch=_matrixRequestSeq;
+    try{
+      // Existing Guided callers require all three. Research explicitly opts into
+      // a pair plus a locally checked optional term; never scan that term as an axis.
+      const thirdRequired=previous?.thirdRequired??(operation?.thirdRequired!==false),axes=thirdRequired?terms:terms.slice(0,2);
+      if(!previous)await prefetchVerified(axes,operation);if(epoch!==_matrixRequestSeq)return;
+      if(axes.some(term=>faMemo(term).verr)){operationStatus(operation,"error","אימות הצירים לא הושלם.");return;}
+      const window=previous?.window||{...nativeWindow(operation?.windowSize||"small",pure,axes),scopeLength:scopeN(),maxLetterGap:operation?.maxLetterGap??0};
+      const progress={completed:0,total:axes.reduce((n,t,i)=>n+Math.min(150,Math.max(0,faMemo(t).hits.filter(h=>Math.abs(h.skip)>=2).length-(previous?.runs[i]?.scanned||0))),0),startedAt:Date.now()};
+      const runs=[];for(let i=0;i<axes.length;i++){const axis=axes[i],others=axes.filter(t=>norm(t)!==norm(axis));runs.push(await crossFindBounded(axis,others,pure,window,operation,progress,epoch,previous?.runs[i]));}
+      if(epoch!==_matrixRequestSeq)return;
+      const candidates=runs.flatMap((run,index)=>run.meetings.filter(z=>z.detail.length===(thirdRequired?2:1)).map(z=>({...z,axis:axes[index]})));
+      candidates.sort((a,b)=>b.score-a.score||a.skip-b.skip||a.occ-b.occ);
+      const cache=Object.fromEntries(axes.map((term,index)=>[term,runs[index].resA])),admitted=[...(previous?.admitted||[])],processed=new Set(previous?.processed||[]);
+      const candidateKey=z=>[norm(z.axis),z.occ,...z.detail.map(d=>[d.t,d.skip,d.dir,d.p0].join(":"))].join("|");
+      for(const candidate of candidates.filter(z=>!processed.has(candidateKey(z))).slice(0,24)){
+        const z={...candidate,detail:candidate.detail.slice()};
+        const key=candidateKey(z),h=cache[z.axis]?.hits[z.occ];if(!isGov(h)){processed.add(key);continue;}
+        let valid=true;for(const d of z.detail){
+          const skip=Math.abs(d.skip),dir=d.dir,start=d.p0;
+          const hit={skip,dir,start,positions:Array.from({length:d.t.length},(_,i)=>start+dir*skip*i)};
+          if(skip<2){if(!thirdRequired&&isSourceHit(hit,d.t))continue;valid=false;break;}
+          const replay=await verifyBatch(d.t,[hit],{policy:"GUIDED_THREE_TERM_REPLAY_V1"},operation,st.scope);
+          if(epoch!==_matrixRequestSeq)return;
+          if(!replay?.ok){operationStatus(operation,"error","אימות מונחי ההצלבה לא הושלם.");return;}
+          if(!replay.verified?.has(hitKey(hit))){valid=false;break;}
+        }
+        if(valid&&!thirdRequired){
+          const term=norm(terms[2]);
+          // Unknown global frequency is deliberately neutral for this local-only
+          // check. It never triggers faMemo/full-corpus discovery for the third term.
+          const extra=crossFindMultiHit(h,z.occ,[term],pure,new Map([[term,9999]]),0,window)?.detail?.[0];
+          z.optionalThird={term,status:extra?"UNVERIFIED":"NOT_FOUND_IN_WINDOW"};
+          if(extra){
+            const skip=Math.abs(extra.skip),hit={skip,dir:extra.dir,start:extra.p0,positions:Array.from(term,(_,i)=>extra.p0+extra.dir*skip*i)};
+            let replay;try{if(skip>=2)replay=await verifyBatch(term,[hit],{policy:"GUIDED_THREE_TERM_REPLAY_V1"},operation,st.scope);}catch(e){if(e?.name==="AbortError")throw e;}
+            if(epoch!==_matrixRequestSeq)return;
+            const sourceExact=isSourceHit(hit,term);
+            if(sourceExact||replay?.ok&&replay.verified?.has(hitKey(hit))){z.detail=[...z.detail,{...extra,rar:null}];z.nFound=z.detail.length;z.optionalThird.status=sourceExact?"SOURCE_EXACT":"VERIFIED";}
+          }
+        }
+        processed.add(key);if(valid)admitted.push(z);
+      }
+      if(epoch!==_matrixRequestSeq)return;
+      const pendingCandidates=candidates.filter(z=>!processed.has(candidateKey(z))).length;
+      const coverage={phase:"cross-three-wave",thirdRequired,token:previous?.token||++_nativeTripleScanSeq,scanned:runs.reduce((n,r)=>n+r.scanned,0),available:runs.reduce((n,r)=>n+r.available,0),pendingCandidates,canContinue:runs.some(r=>r.scanned<r.available)||pendingCandidates>0,partial:runs.some(r=>r.capped||r.scanned<r.available)||pendingCandidates>0};
+      _nativeTripleScan={token:coverage.token,terms:terms.slice(),thirdRequired,pure,window,runs,admitted,processed:[...processed],scope:st.scope,canContinue:coverage.canContinue};
+      if(!admitted.length){if(!previous&&EXPR2029)commitEmptyCross(operation,terms[0],terms[1],terms.slice(1));
+        operationStatus(operation,"empty","לא נמצא מפגש מאומת בגל המקומי שנבדק; ייתכן שקיימים מופעים נוספים.",coverage);return;}
+      const selected=previous&&st.crossFree&&hasGov(st.res)?{axis:norm(st.raw),hit:hitKey(occ())}:null;
+      operation.committed=true;Object.assign(st,{ctxR:window.ctxR,windowColumns:window.windowColumns,windowSize:window.windowSize,windowRequested:window.windowRequested});
+      st.crossResCache=cache;st.crossMeetings=admitted;st.crossIdx=Math.max(0,selected?admitted.findIndex(z=>norm(z.axis)===selected.axis&&hitKey(cache[z.axis].hits[z.occ])===selected.hit):-1);st.crossTerms=terms.slice(1);st.crossTotal=2;
+      st.crossSimple=false;st.crossFree=true;st.crossBridge=false;st.crossCoverage={scanned:coverage.scanned,available:coverage.available,canContinue:coverage.canContinue,truncated:coverage.partial};
+      st.crossScan=null;openZone(st.crossIdx,operation);await healGoverned();if(epoch!==_matrixRequestSeq)return;
+      operationStatus(operation,hasGov(st.res)?"done":"error",hasGov(st.res)?null:"אימות המפגש לא הושלם.",coverage);
+    }catch(e){if(epoch===_matrixRequestSeq&&e?.name!=="AbortError")operationStatus(operation,"error","הצלבת שלוש המילים לא הושלמה.");}
   }
   async function continueNativeCross(req,operation){
     const prior=st.crossScan,view=nativeCrossResults(),epoch=_matrixRequestSeq;
@@ -2695,14 +3600,24 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       try{
       await prefetchVerified([A,B],operation);   // 🧬 G3: שני הצירים מאומתים בשרת לפני הדירוג/גאומטריה (faMemo קורא מהמטמון המאומת)
       if(requestSeq!==_matrixRequestSeq)return;
-      const window={...(operation?.windowSize?nativeWindow(operation.windowSize,pure,[A,B]):searchWindowSnapshot()),scopeLength:scopeN()};
+      const window={...(operation?.windowSize?nativeWindow(operation.windowSize,pure,[A,B]):searchWindowSnapshot()),scopeLength:scopeN(),...(operation&&EXPR2029?{maxLetterGap:operation.maxLetterGap??0}:{})};
       const progress={completed:0,total:[A,B].reduce((n,t)=>n+Math.min(150,faMemo(t).hits.filter(h=>Math.abs(h.skip)>=2).length),0),startedAt:Date.now()};
+      // The meetings of the richer axis become the result, so the count shown while scanning is the larger of the two.
+      if(operation&&EXPR2029){operation.countMeetings=true;operation.softStop=()=>stopXfWorkers();}
       const r1=await crossFindBounded(A,[B],pure,window,operation,progress,requestSeq);
+      if(operation)operation.foundFloor=r1.meetings.length;
       const r2=await crossFindBounded(B,[A],pure,window,operation,progress,requestSeq);
       if(requestSeq!==_matrixRequestSeq)return;
+      if(operation)operation.softStop=null;
       go.disabled=false;go.textContent="חפש בתורה ◆";
       const m1=r1.meetings,m2=r2.meetings;
-      if(!m1.length&&!m2.length){const failed=[A,B].some(w=>faMemo(w).verr);toast("«"+A+"» ו«"+B+"» לא נמצאו נפגשים קרוב. נסה מונחים אחרים.");operationStatus(operation,failed?"error":"empty",failed?"האימות לא הושלם.":"לא נמצא מפגש בחיפוש המקומי הזה.");return;}
+      if(operation?.stopRequested){
+        if(!m1.length&&!m2.length){++_matrixRequestSeq;invalidateSearchOperation();return;}
+        operation.partialStop=true;
+      }
+      if(!m1.length&&!m2.length){const failed=[A,B].some(w=>faMemo(w).verr);toast("«"+A+"» ו«"+B+"» לא נמצאו נפגשים קרוב. נסה מונחים אחרים.");
+        if(!failed&&operation&&EXPR2029)commitEmptyCross(operation,A,B,[]);
+        operationStatus(operation,failed?"error":"empty",failed?"האימות לא הושלם.":"לא נמצא מפגש בחיפוש המקומי הזה.");return;}
       // בחירה סימטרית: יותר מפגשים (בו השני נכנס) → ציון → מילה ארוכה → א״ב
       const merged=mergeCrossMeetings(A,B,r1,r2),axis=merged.zones[0]?.axis;
       if(!axis){operationStatus(operation,"error","הצירים שנמצאו טרם עברו אימות.");return;}
@@ -2722,7 +3637,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const sw=norm(axis)!==norm(A);
       toast("🔀 "+heb(merged.zones.length)+" מפגשים של «"+A+"»+«"+B+"»"+(sw?" · סובב סביב «"+axis+"» (הדילוג הגדול — ששניהם נכנסים)":""));
       await healGoverned();if(requestSeq!==_matrixRequestSeq)return;
-      operationStatus(operation,hasGov(st.res)?"done":"error");
+      operationStatus(operation,hasGov(st.res)?"done":"error",hasGov(st.res)&&operation?.partialStop?"ההצלבה נעצרה. מוצגים המפגשים שנמצאו עד העצירה; אפשר להמשיך את הסריקה מרשימת התוצאות.":null);
       }catch(e){if(requestSeq!==_matrixRequestSeq)return;go.disabled=false;go.textContent=goLabel();operationStatus(operation,"error","ההצלבה לא הושלמה. אפשר לנסות שוב.");}
     },10);
   }
@@ -3261,7 +4176,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return best;
   }
   // הוספת מילה שעדשה מצאה — כממצא צבוע במטריצה
-  function addLensWord(w){const t=norm(w);if(st.words.some(x=>x.t===t)||st.words.length>=12)return;
+  function addLensWord(w){const t=norm(w);if(st.words.some(x=>x.t===t)||st.words.length>=MAX_FINDING_WORDS)return;
     const used=st.words.map(x=>x.color);st.words.push({t,color:PALETTE.find(c=>!used.includes(c))||PALETTE[st.words.length%PALETTE.length],hits:[],total:0});render();}
 
   // 🔬 מערכת עדשות-מחקר — רישום מודולרי. כל עדשה = תוסף שמצייר על התוצאה הנוכחית. לא כפתור קבוע במסך.
@@ -3719,14 +4634,62 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
 
   // טעינת מטריצה שמורה (מערכת או משתמש): קובע מילה, קופץ לדילוג השמור, וטוען ההצטלבויות
-  async function loadMatrix(item,filmTimes){
+  async function loadMatrix(item,filmTimes,loadKey=null,progressiveOpen=false,interactionId=null){
     const requestSeq=++_matrixRequestSeq;
+    const operation={interactionId};
+    const report=status=>{if(loadKey&&requestSeq===_matrixRequestSeq)postHost({type:"operation",kind:"load",requestId:loadKey,status,interactionId,reason:status==="error"?operation.failureReason:undefined});};
+    const error=reason=>postHost({type:"load-error",term:item.term,reason,requestId:loadKey});
+    report("opening");
+    try{
+      if(loadKey)await paintOperation();
+      if(requestSeq!==_matrixRequestSeq)return;
+      report("verifying");
+      const loaded=await restoreMatrix(item,filmTimes,requestSeq,error,progressiveOpen,operation);
+      if(requestSeq!==_matrixRequestSeq)return;
+      if(loaded&&progressiveOpen){
+        report("axis-ready");
+        if(typeof loaded==="function"){
+          await paintOperation();
+          if(requestSeq!==_matrixRequestSeq)return;
+          _progressiveSavedFindings=requestSeq;
+          loaded();
+        }
+      }
+      if(loaded&&loadKey&&st.words.length){
+        report("restoring-findings");
+        do{await healGoverned();}while(requestSeq===_matrixRequestSeq&&(_healBusy||st.words.some(w=>selectedHitsOf(w).some(h=>h.skip>=2&&h.v===undefined))));
+      }
+      report(loaded?"done":"error");
+      if(progressiveOpen&&typeof loaded==="function"){
+        // Preserve occurrence navigation after showing the requested axis. The same search
+        // fills the surrounding list without replacing the selected hit or its findings.
+        const result=st.res,selected=occ();
+        await paintOperation();
+        if(requestSeq!==_matrixRequestSeq||st.res!==result)return;
+        const extra=await discoverVerified(item.term,4000,operation,selected,true,true).catch(()=>null);
+        if(!extra||requestSeq!==_matrixRequestSeq||st.res!==result||occ()!==selected||extra.vstate!=="VERIFIED")return;
+        const key=hitKey(selected);
+        const hits=extra.hits.map(hit=>hitKey(hit)===key?selected:hit);
+        if(!hits.includes(selected))return;
+        st.res={...extra,hits};
+        st.occ=hits.indexOf(selected);
+        render();
+      }
+    }catch(_){
+      if(requestSeq!==_matrixRequestSeq)return;
+      error("load-failed");report("error");
+    }finally{
+      if(_progressiveSavedFindings===requestSeq)_progressiveSavedFindings=null;
+    }
+  }
+  async function restoreMatrix(item,filmTimes,requestSeq,loadError,progressiveOpen,operation){
+    _nativeTripleScan=null;
     const prior=item.researchNonce?{zoom:st.zoom,fit:st.fit,verseHL:st.verseHL,scope:st.scope,
       postUrl:st.postUrl,postTitle:st.postTitle,desc:st.desc,author:st.author,
       cipherSlug:st.cipherSlug,cipherTerm:st.cipherTerm,raw:st.raw,query:q.value,editId:st.editId,editTerm:st.editTerm}:null;
     const failResearch=reason=>{if(!prior)return false;
       const {query,...previous}=prior;Object.assign(st,previous);q.value=query;updateScopeUI();
-      postHost({type:"load-error",term:item.term,reason});render();return true;};
+      loadError(reason);render();return true;};
     invalidateSearchOperation();invalidateFindingsOperation();
     st.zoom=1;st.fit=true;   // כל טעינה מתחילה מותאמת-למסך
     st.verseHL=-1;   // 📖 מטריצה חדשה = מנקים הדגשת-פסוק קודמת (המצב עצמו נשאר כפי שהוא)
@@ -3740,13 +4703,27 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     // 🌍 Performance completion (Pass 2, GAP-6): תנ״ך עובר דרך findAllAdaptive (probe→parallel-רק-
     //    אם-צריך) בדיוק כמו run() — לא עוד sync-Tanakh נקודתי שעוקף את ה-Worker pool. תורה נשארת
     //    סינכרונית (מהירה ממילא). אותו findAll קנוני, אותו D4/Pass-1, אין מנוע שני.
+    // 🆔 קישור/רשומה עם occurrence_id: הקורפוס, האותיות, הדילוג, הכיוון וההתחלה נקבעים ממנו. סתירה לשדות הישנים = לא אותו מופע.
+    let refused=null;   // 🆔 corpus-mismatch / occurrence-mismatch: נסגר בשורת-הסירוב הקיימת למטה (אין השמה חדשה ל-st.res)
+    if(item.occurrenceId!=null){
+      const m=/^els:([\w.-]{1,100}):([א-ת]{2,}):(\d+):(-?1):(\d+)$/u.exec(String(item.occurrenceId));
+      const o=m&&{corpusId:m[1],t:m[2],skip:+m[3],dir:+m[4],start:+m[5]};
+      if(o&&(o.corpusId!==CORPUS_ID[st.scope]||(item.corpusId&&item.corpusId!==o.corpusId)))refused="corpus-mismatch";
+      else if(!o||o.t!==norm(item.term)||o.skip<2||(item.hitId&&item.hitId!==o.skip+"_"+o.dir+"_"+o.start)
+        ||(item.start!=null&&item.start!==o.start)||(item.dir!=null&&item.dir!==o.dir)||(item.skip&&Math.abs(item.skip)!==o.skip))refused="occurrence-mismatch";
+      else item={...item,corpusId:o.corpusId,skip:o.skip,dir:o.dir,start:o.start,hitId:o.skip+"_"+o.dir+"_"+o.start};
+    }
     const exact=Number.isInteger(item.start)&&item.start>=0&&[1,-1].includes(item.dir)&&Number.isInteger(item.skip)&&item.skip>=2;
     // Exact saved occurrences use the SAME canonical verifier. A capped
     // discovery list must never substitute a different occurrence of the word.
-    if(item.corpusId&&item.corpusId!==CORPUS_ID[st.scope]){if(failResearch("corpus-mismatch"))return;st.res=null;postHost({type:"load-error",term:item.term,reason:"corpus-mismatch"});render();return;}
+    if(item.corpusId&&item.corpusId!==CORPUS_ID[st.scope])refused="corpus-mismatch";
+    if(refused){if(failResearch(refused))return;st.res=null;loadError(refused);render();return;}
     const t=norm(item.term);
     const anchor=exact?{skip:item.skip,dir:item.dir,start:item.start,positions:Array.from(t,(_,k)=>item.start+k*item.skip*item.dir)}:null;
-    const discovered=await discoverVerified(item.term,4000,null,anchor);
+    const fastOpen=progressiveOpen&&anchor;
+    const discovered=fastOpen
+      ? await promoteVerified({t,hits:[anchor],capped:0,strategy:{policy:"SAVED_SKIP_REPLAY_V1"}},st.scope,operation)
+      : await discoverVerified(item.term,4000,operation,anchor,true);
     if(requestSeq!==_matrixRequestSeq)return;
     if(prior&&!discovered.hits.some(h=>isGov(h)&&h.skip===item.skip&&h.dir===item.dir&&h.start===item.start)){
       failResearch("anchor-not-found");return;
@@ -3754,10 +4731,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(prior){st.editId=null;st.editTerm="";}
     if(!exact&&Number.isInteger(item.skip)&&item.skip>=2&&!discovered.hits.some(h=>isGov(h)&&Math.abs(h.skip)===item.skip)){
       const candidates=fixedSkipCandidates(item.term,item.skip);
-      const targeted=await promoteVerified({t,hits:candidates,capped:false,strategy:{policy:"SAVED_SKIP_REPLAY_V1"}},st.scope,null);
+      const targeted=await promoteVerified({t,hits:candidates,capped:false,strategy:{policy:"SAVED_SKIP_REPLAY_V1"}},st.scope,operation);
       if(requestSeq!==_matrixRequestSeq)return;
       const found=targeted.hits.filter(isGov);
-      if(!found.length){st.res=null;postHost({type:"load-error",term:item.term,reason:"saved-skip-not-found"});render();return;}
+      if(!found.length){st.res=null;loadError("saved-skip-not-found");render();return;}
       discovered.hits.push(...found);discovered.hits.sort((a,b)=>Math.abs(a.skip)-Math.abs(b.skip));
     }
     if(requestSeq!==_matrixRequestSeq)return;
@@ -3767,7 +4744,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       : {ctxR:3,windowColumns:80,windowSize:"legacy",windowRequested:"legacy"});
     st.crossMeetings=null;st.crossSimple=false;st.crossFree=false;st.crossBridge=false;st.crossPairA="";st.crossPairB="";st.crossB="";st.zoneStars=null;st.zoneSig="";
     st.res=discovered;   // 🧬 G3: שחזור צופן שמור = אותו גילוי + אימות canonical (replay parity)
-    if(!hasGov(st.res)){st.res=null;postHost({type:"load-error",term:item.term,reason:exact?"anchor-not-found":"not-found"});updGem();render();return;}
+    if(!hasGov(st.res)){st.res=null;loadError(exact?"anchor-not-found":"not-found");updGem();render();return;}
     // 🧭 Research Journey (Pass 2, elsJourney.js buildJourneyRestore/buildJourneyPromotion, מותאם):
     //    item.hitId (או item.start+item.dir) מזהה מופע *מדויק*, לא רק דילוג — hitKey() הוא הפורמט
     //    הקנוני הקיים (כבר בשימוש ב-Verse-Lens). נופל לגיבוי הישן (skip בלבד) לצפנים-שמורים ותיקים
@@ -3777,9 +4754,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(item.hitId)idx=st.res.hits.findIndex(h=>hitKey(h)===item.hitId);
     if(idx<0&&item.start!=null&&item.dir!=null)idx=st.res.hits.findIndex(h=>h.start===item.start&&h.dir===item.dir&&(!exact||h.skip===item.skip));
     if(idx<0&&!exact&&!item.hitId&&item.skip)idx=st.res.hits.findIndex(h=>Math.abs(h.skip)===item.skip);
-    if(idx<0&&(exact||item.hitId)){st.res=null;postHost({type:"load-error",term:item.term,reason:"anchor-not-found"});updGem();render();return;}
+    if(idx<0&&(exact||item.hitId)){st.res=null;loadError("anchor-not-found");updGem();render();return;}
     if(idx<0){
-      if(item.hitId||item.start!=null)postHost({type:"load-error",term:item.term,reason:"anchor-not-found"});
+      if(item.hitId||item.start!=null)loadError("anchor-not-found");
       const g2=st.res.hits.findIndex(h=>Math.abs(h.skip)>=2);idx=g2>=0?g2:0;
     }
     st.occ=idx;st.expand=-1;st.selCells=[];st.suggest=null;st.lineFor=-1;st.lineMain=false;st.expandMain=false;
@@ -3789,7 +4766,13 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     st.findingRadius=Number.isFinite(view.findingRadius)&&view.findingRadius>=0?view.findingRadius:null;
     st.zoom=Number.isFinite(view.zoom)?Math.max(.35,Math.min(3,view.zoom)):1;st.fit=view.fit!==false;
     st.heat=view.heat===true;st.niqqud=view.niqqud===true;
-    st.words=(item.words||[]).map((w,i)=>{const t=norm(typeof w==="string"?w:w.t);return{t,color:(typeof w==="object"&&w.color)||PALETTE[i%PALETTE.length],hits:[],total:0,inwin:0,_savedShown:(w&&typeof w==="object"&&Array.isArray(w.sh))?[...w.sh,...(Array.isArray(w.sourceShown)?w.sourceShown:[])]:null};});
+    const restoreWords=()=>{st.words=(item.words||[]).map((w,i)=>{
+      const t=norm(typeof w==="string"?w:w.t);
+      return {t,color:(typeof w==="object"&&w.color)||PALETTE[i%PALETTE.length],hits:[],total:0,inwin:0,
+        _savedShown:w&&typeof w==="object"&&Array.isArray(w.sh)?[...w.sh,...(Array.isArray(w.sourceShown)?w.sourceShown:[])]:null};
+    });};
+    if(fastOpen)st.words=[];
+    else restoreWords();
     updGem();render();
     try{window.scrollTo({top:0,behavior:"smooth"});}catch{}
     // 🎬 כל צופן שנפתח מתנגן כסרט (ברירת-מחדל פעם אחת; ביקור-ראשון = פעמיים). ביטול: filmTimes=0.
@@ -3797,6 +4780,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const n=(filmTimes==null?1:filmTimes);
     if(n>0){try{armReveal(n);}catch(e){}}
     try{showSearchStat(st.res,null);}catch(e){}   // 📊 מדדי-הצופן הפתוח (מופעים · דילוג)
+    return fastOpen?()=>{restoreWords();render();}:true;
   }
 
   // ── 🔗 שיתוף · 🖼️ תמונה · 🎬 סרט ──────────────────────────────────────────
@@ -4189,30 +5173,74 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
 
   // חיפוש ממצאים בתוך הבלוק הנראה — סורק כל תא בחלון ובודק כל כיוון:
   // שורה (דילוג 1..8) · עמודה (דילוג S) · אלכסונים (דילוג S±1, S±2) — בשני הכיוונים.
+  // render() runs on every zoom, pinch step, theme and panel change. Recomputing then rebuilt every finding's occurrence list, which
+  // re-ranked them (the shown occurrence of a word could change) and dropped their canonical verdicts until the server answered again,
+  // so findings vanished while zooming (ZURIEL 18.11.2026). The lists are rebuilt only when what they are computed from changes.
+  let _recomputeSig="",_recomputeBase="";
+  function parallelFindingCandidates(t,b){
+    if(t.length<2||b.cw>=b.S)return [];
+    const hits=[],steps=t.length-1,N=scopeN();
+    for(const dir of [1,-1]){
+      // All the letters must fit in the research rows and share at least one row with the axis.
+      // At the axis skip the column is constant, so the search needs only one pass over possible starts.
+      const first=Math.max(b.r0+(dir<0?steps:0),b.rMin-(dir>0?steps:0));
+      const last=Math.min(b.r1-(dir>0?steps:0),b.rMax+(dir<0?steps:0));
+      const cap=hits.length+16;
+      for(let r=first;r<=last&&hits.length<cap;r++){
+        for(let c=0;c<b.S&&hits.length<cap;c++){
+          if(c>=b.c0&&c<b.c0+b.cw){c=b.c0+b.cw-1;continue;}
+          const start=r*b.S+c,end=start+dir*b.S*steps;
+          if(start>=N||end>=N||T[start]!==t[0]||T[end]!==t[steps])continue;
+          let k=1;while(k<steps&&T[start+k*dir*b.S]===t[k])k++;
+          if(k===steps)hits.push({skip:b.S,dir,start,positions:Array.from(t,(_,i)=>start+i*dir*b.S),outsideWindow:true});
+        }
+      }
+    }
+    return hits;
+  }
+  function windowFindingCandidates(t,b,mainSet){
+    const L=t.length,S=b.S,c1=b.c0+b.cw,hits=[],seen=new Set(),skips=searchSpace(b,L);
+    const inWin=p=>{const r=Math.floor(p/S),c=p%S;return r>=b.r0&&r<=b.r1&&c>=b.c0&&c<c1;};
+    // סורקים רק את החלון הנראה — מילים «רחוקות» (72 עמודות…) לא רלוונטיות
+    for(let r=b.r0;r<=b.r1;r++)for(let c=b.c0;c<c1;c++){
+      const s0=r*S+c;if(s0<0||s0>=scopeN()||T[s0]!==t[0])continue;
+      if(L===1){if(!mainSet.has(s0))hits.push({skip:0,dir:1,start:s0,positions:[s0]});continue;}
+      for(const sk of skips)for(const d of[1,-1]){
+        const end=s0+d*sk*(L-1);if(end<0||end>=scopeN())continue;
+        let ok=1;const pos=[s0];
+        for(let k=1;k<L;k++){const p=s0+d*sk*k;if(T[p]!==t[k]||!inWin(p)){ok=0;break;}pos.push(p);}
+        if(ok&&!pos.every(p=>mainSet.has(p))){const key=Math.min(pos[0],pos[L-1])+"_"+Math.max(pos[0],pos[L-1]);if(!seen.has(key)){seen.add(key);hits.push({skip:sk,dir:d,start:s0,positions:pos,...(sk===1?{v:"PLAIN_TEXT"}:{})});}}
+      }
+    }
+    return {hits,seen,inWin};
+  }
   function recomputeWords(){
     if(!hasGov(st.res))return;
-    const b=blockOf(),S=b.S,c1=b.c0+b.cw;
+    const b=blockOf(),S=b.S;
     const mh=occ();
+    const sig=JSON.stringify([st.scope,st.res.t,hitKey(mh),b.S,b.r0,b.r1,b.c0,b.cw,st.showN,st.words.map(w=>[w.t,w.extra?.size||0,w.off?.size||0,!!w._savedShown,!!w.hits])]);
+    // An identical redraw (zoom, pinch) keeps the lists; a word object that was not computed for this exact view (a new word, a
+    // reopened meeting or a loaded record) is always computed.
+    if(sig===_recomputeSig&&st.words.every(w=>w._recomputedFor===sig&&!w._savedShown))return;
+    _recomputeSig=sig;
+    // Same axis, window and count: only the words or the choices changed. A word already on the matrix keeps the occurrences it shows
+    // by default, in the same order; before, adding a word re-ranked the others and an earlier word's occurrence could jump to another
+    // (still unverified) one and vanish until verified. A new axis, window or count ranks as before.
+    const base=JSON.stringify([st.scope,st.res.t,hitKey(mh),b.S,b.r0,b.r1,b.c0,b.cw,st.showN]),keepSelection=base===_recomputeBase;_recomputeBase=base;
     // דילוגי-אלכסון: סביב כל כפולה של רוחב-המטריצה (kS±2, k=1..4) → תופס אלכסונים מקבילים בכל שיפוע
     // (כולל «התורה» ב-2S+2, מקביל דליל ל«אמיתית»), וגם שורות/אלכסונים קצרים (1..8).
     const rc=p=>[Math.floor(p/S),((p%S)+S)%S];
-    const inWin=p=>{const r=Math.floor(p/S),c=((p%S)+S)%S;return r>=b.r0&&r<=b.r1&&c>=b.c0&&c<c1;};
     // ⭐ קרבה נמדדת לאשכול שעל הדף: המילה הראשית + המילים שכבר מוצגות (לא רק לעוגן).
     const baseA=mh.positions.map(rc);
     const mainSet=new Set(mh.positions);   // לפסילת מופע חופף-לעוגן (תת-מחרוזת של המילה הראשית = טריוויאלי)
     st.words.forEach((w,wi)=>{
-      const t=norm(w.t),L=t.length,hits=[],seen=new Set();const skips=searchSpace(b,L);
-      // סורקים רק את החלון הנראה — מילים «רחוקות» (72 עמודות…) לא רלוונטיות
-      for(let r=b.r0;r<=b.r1;r++)for(let c=b.c0;c<c1;c++){
-        const s0=r*S+c;if(s0<0||s0>=scopeN()||T[s0]!==t[0])continue;
-        if(L===1){if(!mainSet.has(s0))hits.push({skip:0,dir:1,start:s0,positions:[s0]});continue;}
-        for(const sk of skips)for(const d of[1,-1]){
-          const end=s0+d*sk*(L-1);if(end<0||end>=scopeN())continue;
-          let ok=1;const pos=[s0];
-          for(let k=1;k<L;k++){const p=s0+d*sk*k;if(T[p]!==t[k]||!inWin(p)){ok=0;break;}pos.push(p);}
-          if(ok&&!pos.every(p=>mainSet.has(p))){const key=Math.min(pos[0],pos[L-1])+"_"+Math.max(pos[0],pos[L-1]);if(!seen.has(key)){seen.add(key);hits.push({skip:sk,dir:d,start:s0,positions:pos,...(sk===1?{v:"PLAIN_TEXT"}:{})});}}
-        }
-      }
+      const t=norm(w.t),L=t.length,{hits,seen,inWin}=windowFindingCandidates(t,b,mainSet);
+      // The canonical verdict of an occurrence that is still here (same word, corpus, skip, direction and cells) stays with it
+      // (ZURIEL 18.11.2026). Every render rebuilds these lists, so before, a zoom or a pinch, or adding another word, dropped every
+      // verdict and the findings vanished from the matrix until the server had verified them all again. Only MATCH and MISMATCH
+      // replies of the verifier carry over; a failed check (CANDIDATE) and any new occurrence are verified as before.
+      const priorVerdicts=new Map();if(w.verdictScope===st.scope)for(const h of (w.hits||[]))if(h.v==="MATCH"||h.v==="MISMATCH")priorVerdicts.set(hitKey(h)+"|"+h.positions.join(","),h.v);
+      const priorDefault=keepSelection&&w.nativeRevision&&Array.isArray(w.hits)?w.hits.slice(0,st.showN).map(hitKey):[];
       // Preserve an explicitly saved reverse reading of a palindrome while counting the cell set once.
       if(t===t.split("").reverse().join("")){
         const keep=new Set([...(w._savedShown||[]),...(w.extra||[])]);
@@ -4232,26 +5260,44 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       //    זהו סדר-תצוגה בלבד (Rank, Don't Hide).
       const _rank=x=>gapF(gridStep(Math.abs(x.skip),S))*proxF(x.cost);
       hits.sort((a,b2)=>_rank(b2)-_rank(a)||a.cost-b2.cost);
+      const inWindow=hits.length;
+      for(const h of parallelFindingCandidates(t,b)){
+        const end=h.positions[L-1],key=Math.min(h.start,end)+"_"+Math.max(h.start,end);
+        if(seen.has(key))continue;
+        seen.add(key);h.cost=cost(h);hits.push(h);
+      }
+      if(priorDefault.length){const at=new Map(priorDefault.map((k,i)=>[k,i]));const front=hits.filter(h=>at.has(hitKey(h)));
+        if(front.length===priorDefault.length){front.sort((a,b2)=>at.get(hitKey(a))-at.get(hitKey(b2)));const rest=hits.filter(h=>!at.has(hitKey(h)));hits.length=0;hits.push(...front,...rest);}}
+      // Selected/saved occurrences may be outside the usual window, for example from a narrower row layout.
+      // Check their exact corpus coordinates only. New ELS candidates still go through the canonical verifier.
+      if(L>=2){
+        const keep=new Set([...(w._savedShown||[]),...(w.extra||[])]),available=new Set(hits.map(hitKey));
+        for(const key of keep){
+          if(available.has(key)||!/^\d+_-?1_\d+$/.test(key))continue;
+          const [skip,dir,start]=key.split("_").map(Number),end=start+dir*skip*(L-1);
+          if(![skip,start,end].every(Number.isSafeInteger)||skip<1||start<0||start>=scopeN()||end<0||end>=scopeN())continue;
+          const positions=Array.from({length:L},(_,i)=>start+dir*skip*i);
+          if(positions.every(p=>mainSet.has(p))||positions.some((p,i)=>T[p]!==t[i]))continue;
+          hits.push({skip,dir,start,positions,cost:cost({positions}),outsideWindow:positions.some(p=>!inWin(p)),...(skip===1?{v:"PLAIN_TEXT"}:{})});
+        }
+      }
+      for(const h of hits){const verdict=priorVerdicts.get(hitKey(h)+"|"+h.positions.join(","));if(verdict&&h.v===undefined)h.v=verdict;}
+      w.verdictScope=st.scope;
       w.nativeRevision=(w.nativeRevision||0)+1;
-      w.total=hits.length;w.inwin=hits.length;w.hits=hits;w.nativePage=0;
-      // 🛡️ תאימות-לאחור: מופע שנשמר במפורש במטריצה קיימת (_savedShown) או שהמשתמש הדליק ידנית
-      //    (extra) חייב להישאר זמין גם אם הרחבת מרחב-החיפוש דחקה אותו מעבר ל-30 הראשונים.
-      //    שימור בלבד — מתווסף בסוף, בלי לשנות סדר/דירוג ובלי לגעת בברירת-המחדל (showN).
-      {const keep=new Set([...(w._savedShown||[]),...(w.extra||[])]);
-       if(keep.size){const inTop=new Set(w.hits.map(hitKey));
-         const pin=hits.filter(h=>{const k=hitKey(h);return keep.has(k)&&!inTop.has(k);});
-         if(pin.length)w.hits=w.hits.concat(pin);}}
+      w.total=hits.length;w.inwin=inWindow;w.hits=hits;w.nativePage=0;
       // Main-axis distance is separate from the unchanged cluster ranking cost.
       w.hits.forEach(h=>{h.axisDistance=distanceToAnchors(h.positions,baseA,S);});
-      // 🔁 שחזור בחירת-הנראות שנשמרה (פעם אחת אחרי טעינה): מתרגם את רשימת ההופעות-שהוצגו
-      //    ל-off/extra מול ברירת-המחדל, כך שהופעה רחוקה שהמשתמש הסתיר לא תחזור בפתיחת הצופן.
+      // Saved/admitted occurrences are explicit choices, even when they currently lead the default list.
+      // Keeping only non-default keys loses a folded-window finding on the next recompute: that occurrence
+      // may not be discoverable in the native-width window. Preserve its exact key through the existing extra set.
       if(w._savedShown){
         const defKeys=new Set(w.hits.slice(0,st.showN).map(hitKey));
         const shownSet=new Set(w._savedShown);
         w.off=new Set([...defKeys].filter(k=>!shownSet.has(k)));
-        w.extra=new Set([...shownSet].filter(k=>!defKeys.has(k)));
+        w.extra=new Set(shownSet);
         w._savedShown=null;
       }
+      w._recomputedFor=sig;
     });
   }
 
@@ -4259,12 +5305,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   function suggestCluster(){
     if(!hasGov(st.res))return [];
     const b=blockOf(),S=b.S,c1=b.c0+b.cw;
+    const inWin=p=>{const r=Math.floor(p/S),c=((p%S)+S)%S;return r>=b.r0&&r<=b.r1&&c>=b.c0&&c<c1;};
     const rc=p=>[Math.floor(p/S),((p%S)+S)%S];
     const anchors=occ().positions.map(rc);
     st.words.forEach(w=>shownHitsOf(w).forEach(h=>h.positions.forEach(p=>anchors.push(rc(p)))));
     const byChar=new Map();
     for(let r=b.r0;r<=b.r1;r++)for(let c=b.c0;c<c1;c++){const idx=r*S+c;if(idx<0||idx>=scopeN())continue;const ch=T[idx];let a=byChar.get(ch);if(!a){a=[];byChar.set(ch,a);}a.push(idx);}
-    const inWin=p=>{const r=Math.floor(p/S),c=((p%S)+S)%S;return r>=b.r0&&r<=b.r1&&c>=b.c0&&c<c1;};
     const cellCost=(r,c)=>{let m=1e9;for(const a of anchors){const dc=Math.min(Math.abs(c-a[1]),S-Math.abs(c-a[1]));const d=Math.abs(r-a[0])+dc;if(d<m){m=d;if(m===0)return 0;}}return m;};
     const existing=new Set(st.words.map(w=>w.t)),out=[];
     for(const raw of DICT){const t=norm(raw),L=t.length;if(L<2||existing.has(t))continue;
@@ -4782,7 +5828,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     s+="הצמוד ביותר: <b>"+tight.t+"</b> ("+(tight.step<=1?"אות-ליד-אות":"פער "+heb(tight.step))+", מרחק-מהציר "+heb(Math.round(tight.cost))+"). ";
     const adj=z.detail.filter(d=>d.step<=1);
     if(adj.length)s+="מונחים <b>אות-ליד-אות</b> (בלי פערים): "+adj.map(d=>"«"+d.t+"»").join(", ")+" — אלה הכי חזקים. ";
-    const rare=z.detail.filter(d=>d.rar<=5);
+    const rare=z.detail.filter(d=>d.rar!=null&&d.rar<=5);
     if(rare.length)s+="מונחים נדירים בתורה שנפגשו כאן: "+rare.map(d=>"«"+d.t+"»").join(", ")+" — מחזק את הטוהר. ";
     if(gm.length)s+="<span class='xz-ai-gem'>🔢 צירופי-גימטריה שווים: "+gm.map(g=>g.terms.join(" = ")+" = "+heb(g.val)).join(" · ")+".</span> ";
     else s+="לא נמצאו שוויונות-גימטריה בין המונחים באזור זה. ";
@@ -4911,7 +5957,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const rows=z.detail.map(d=>'<div class="xz-term"><b>'+d.t+'</b>'+
         (d.side?'<span class="xz-side">🔄 '+d.side+' של השם</span>':"")+
         '<span class="xz-tag '+(d.step<=1?"t-tight":d.step<=3?"t-mid":"t-far")+'">'+(d.step<=1?"✦ אות-ליד-אות":"פער "+heb(d.step))+'</span>'+
-        '<span class="xz-meta">דילוג '+heb(Math.abs(d.skip))+' '+(d.dir===1?"↓":"↑")+' · מרחק-מהציר '+heb(Math.round(d.cost))+' · גימ׳ '+heb(d.gem)+' · '+(d.rar>=9999?"נפוץ":d.rar===1?"יחיד בתורה":heb(d.rar)+" בתורה")+'</span></div>').join("");
+        '<span class="xz-meta">דילוג '+heb(Math.abs(d.skip))+' '+(d.dir===1?"↓":"↑")+' · מרחק-מהציר '+heb(Math.round(d.cost))+' · גימ׳ '+heb(d.gem)+' · '+(d.rar==null?"שכיחות לא נבדקה":d.rar>=9999?"נפוץ":d.rar===1?"יחיד בתורה":heb(d.rar)+" בתורה")+'</span></div>').join("");
       card.innerHTML='<div class="xz-head"><span class="xz-stars">'+"★".repeat(z.stars)+'<span class="xz-starsoff">'+"☆".repeat(5-z.stars)+'</span></span>'+
         '<span class="xz-title">'+(z.bridge?'🌉 גשר '+heb(i+1)+' · <b style="color:#cbb3ff">'+z.axis+'</b> מחבר את שניהם':('אזור '+heb(i+1)+' · '+parts+'/'+heb(st.crossTotal)+(z.axis?' · 🧭 ציר: '+z.axis:'')+(z.side&&z.side!=="מקורי"?' · <span style="color:#9fc0ff">🔄 '+z.side+'</span>':'')))+'</span>'+
         '<span class="xz-loc">דילוג-ציר '+heb(z.skip)+' · '+z.book+'</span></div>'+
@@ -5013,7 +6059,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const inp=card.querySelector("input"),addb=card.querySelector(".add"),list=card.querySelector(".wlist");
     const add=()=>{const t=norm(inp.value);if(t.length<1)return;
       if(st.words.some(w=>w.t===t)){toast("«"+t+"» כבר מסומן במטריצה");inp.value="";return;}
-      if(st.words.length>=12){toast("עד 12 ממצאים בבת אחת");return;}
+      if(st.words.length>=MAX_FINDING_WORDS){toast("עד "+MAX_FINDING_WORDS+" ממצאים בבת אחת");return;}
       const used=st.words.map(w=>w.color);
       const color=PALETTE.find(c=>!used.includes(c))||PALETTE[st.words.length%PALETTE.length];
       st.words.push({t,color,hits:[],total:0});inp.value="";render();
@@ -5029,13 +6075,13 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(!st.suggest.length){sbox.innerHTML='<div class="wempty">לא נמצאו מונחים מהמאגר קרובים לאשכול הזה. נסה מטריצה/מופע אחר.</div>';return;}
       const hdr=document.createElement("div");hdr.className="sugg-hdr";
       hdr.innerHTML='<span>💡 מונחים קרובים לאשכול</span><button class="sugg-all">➕ הוסף 5 הטובים</button>';
-      hdr.querySelector(".sugg-all").onclick=()=>{st.suggest.slice(0,5).forEach(s=>{if(st.words.length<12&&!st.words.some(w=>w.t===norm(s.term)))st.words.push(mkWord(s.term));});st.suggest=null;render();};
+      hdr.querySelector(".sugg-all").onclick=()=>{st.suggest.slice(0,5).forEach(s=>{if(st.words.length<MAX_FINDING_WORDS&&!st.words.some(w=>w.t===norm(s.term)))st.words.push(mkWord(s.term));});st.suggest=null;render();};
       sbox.appendChild(hdr);
       st.suggest.forEach(s=>{const chip=document.createElement("button");chip.className="sugg-chip";
         chip.innerHTML='<span class="sc-plus">＋</span><span class="sc-t">'+s.term+'</span>'+
           '<span class="sc-stars" title="איכות ההצעה">'+"★".repeat(s.stars)+'</span>'+
           '<span class="sc-d">'+(s.parallel?"מקביל · ":"")+'מרחק '+heb(s.cost)+'</span>';
-        chip.onclick=()=>{if(st.words.length>=12){toast("עד 12");return;}if(!st.words.some(w=>w.t===norm(s.term)))st.words.push(mkWord(s.term));recomputeWords();st.suggest=suggestCluster();render();};
+        chip.onclick=()=>{if(st.words.length>=MAX_FINDING_WORDS){toast("עד "+MAX_FINDING_WORDS);return;}if(!st.words.some(w=>w.t===norm(s.term)))st.words.push(mkWord(s.term));recomputeWords();st.suggest=suggestCluster();render();};
         sbox.appendChild(chip);});
     }
     sbtn.onclick=()=>{sbtn.textContent="🤖 סורק…";sbtn.disabled=true;setTimeout(()=>{st.suggest=suggestCluster();sbtn.textContent="🤖 הצע אשכול — מצא מילים קרובות";sbtn.disabled=false;renderSuggests();},10);};
@@ -5055,7 +6101,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const lenB=Math.min(20,Math.max(0,(Lm-2)*3));
       const mainScore=rarity+lenB;
       // אשכול: לכל מילה מוצגת — בסיס(אורך) × מקדם-מקביליות × מקדם-קרבה
-      let words=0,parallels=0,diag=0,tight=0,cluster=0;
+      let words=0,parallels=0,diag=0,tight=0,cluster=0;const angles=[];   // 2029 native surface: the class each shown hit already receives below (read-only, no second computation)
       // ⭐ tq — מודל-הכוכבים האחיד (זהה לאזורי-ההתכנסות): ציר(נדירות×אורך) + לכל מונח אות-ליד-אות×קרבה×נדירות
       let tq=rarF(mh)*lenF(Lm)*0.9;
       st.words.forEach(w=>{const sh=shownHitsOf(w);if(!sh.length)return;words++;
@@ -5063,10 +6109,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         tq+=gapF(bstep)*proxF(best.cost)*lenF(norm(w.t))*rarF(rarityOf(w.t));
         sh.forEach(h=>{const L=norm(w.t).length,base=Math.min(18,(L-1)*2.2);
           const mod=((Math.abs(h.skip))%S+S)%S;let mult;
-          if(mod===0){mult=1.5;parallels++;}                         // אנכי / אותו-דילוג
-          else if(mod<=2||mod>=S-2){mult=2;parallels++;diag++;}       // אלכסון מקביל (הכי נדיר)
-          else if(Math.abs(h.skip)===1){mult=1.2;}                    // שורה חוצה
+          let kind="other";
+          if(mod===0){mult=1.5;parallels++;kind="vertical";}          // אנכי / אותו-דילוג
+          else if(mod<=2||mod>=S-2){mult=2;parallels++;diag++;kind="diagonal";}   // אלכסון מקביל (הכי נדיר)
+          else if(Math.abs(h.skip)===1){mult=1.2;kind="row";}         // שורה חוצה
           else mult=1;
+          if(angles.length<60){const sk=Math.abs(h.skip),nk=notable(sk);angles.push({term:w.t,skip:sk,direction:h.dir===1?"fwd":"back",kind,notable:nk?{tag:nk.tag,rank:nk.rank}:null});}
           const cm=h.cost<=3?3:h.cost<=12?1.6:1;if(h.cost<=3)tight++;
           cluster+=base*mult*cm*0.5;});
       });
@@ -5074,7 +6122,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const nt=notable(S),special=nt?(nt.rank<=1?18:nt.rank<=2?12:6):0;
       const total=Math.round(mainScore+cluster+family+special);
       const stars=starsFromTq(tq);   // כוכבים אחידים עם אזורי-ההתכנסות (עד הרצת Monte-Carlo)
-      return{total,stars,tq:Math.round(tq*100)/100,rarity,lenB,mainScore,words,parallels,diag,tight,family,special,nt,mh,Lm};
+      return{total,stars,tq:Math.round(tq*100)/100,rarity,lenB,mainScore,words,parallels,diag,tight,family,special,nt,mh,Lm,S,angles};
     }
     // ציון-מאומת = נדירות-הציר (חינם, כבר מחושב) + המובהקות המדודה של האשכול + דילוג-מיוחד. בלי חישוב נוסף.
     function mcPoints(m){const r=m.capped?9999:m.rar;return r>=150?70:r>=50?55:r>=15?42:r>=5?26:r>=2?13:4;}
@@ -5094,6 +6142,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         rarity: mc?(mc.capped?null:mc.rar):null, rarityCapped: mc?!!mc.capped:false,
         percentile: mc?mc.perc:null, trials: mc?mc.TR:null,
         axisOcc: Q.mh, axisLen: Q.Lm, words: st.words.length };
+      // Read-only detail for the 2029 native surface (state.qualityDetail). Every number below was computed by qualityCalc/mc above; nothing is recomputed and nothing here is saved.
+      st.lastQualityDetail={estimate:{score:Q.total,stars:Q.stars,tq:Q.tq,mainScore:Q.mainScore,special:Q.special,family:Q.family,words:Q.words,parallels:Q.parallels,diagonals:Q.diag,tight:Q.tight,axisOccurrences:Q.mh,axisLength:Q.Lm,matrixWidth:Q.S},
+        notable:Q.nt?{tag:Q.nt.tag,rank:Q.nt.rank,skip:Math.abs(occ().skip)}:null,angles:Q.angles,
+        mc:st.mc&&st.mc.running?{state:"running"}:mc?{state:"done",rarity:mc.capped?null:mc.rar,capped:!!mc.capped,percentile:mc.perc,trials:mc.TR,observed:mc.sObs,mean:mc.mean}:st.mc&&st.mc.done&&st.mc.err&&st.mc.sig===mcSig()?{state:"error",message:String(st.mc.err)}:{state:"none"}};
       const badge=verified?'<span class="ql-verified" title="הכוכבים נגזרים מהמובהקות הסטטיסטית שמדדת">🔵 מאומת</span>':'<span class="ql-est" title="הערכה מהירה — לחץ 📊 בדוק מובהקות לאימות סטטיסטי">הערכה</span>';
       const starsHtml='<b class="stars">'+"★".repeat(stars)+'<span>'+"☆".repeat(5-stars)+'</span></b>'+badge;
       if(!st.qualityOpen){
@@ -5130,12 +6182,18 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
               '<button class="mc-run">↻ הרץ שוב</button>'+
               '<div class="mc-note">מודל: אותו טקסט, אותה גאומטריה (רוחב-דילוג + גובה-חלון), עמודת-ציר במיקום מוסט אקראית. מודד כמה נדיר שהמילים האלה ייפלו צמוד-לציר במקרה. <b>עדות סטטיסטית — לא הוכחה ולא ניבוי.</b></div></div>';}
         } else {mcArea.innerHTML='<button class="mc-run">📊 בדוק מובהקות (Monte-Carlo)</button><div class="mc-hint">משווה את צפיפות-האשכול סביב הציר ל־400 מקומות אקראיים באותו טקסט — ונותן מספר: כמה זה נדיר.</div>';}
-        const rb=mcArea.querySelector(".mc-run");if(rb)rb.onclick=()=>{st.mc={running:true};renderMC();
-          setTimeout(()=>{const res=runMonteCarlo();st.mc={...res,sig:mcSig(),done:true};updateQuality();
-            try{postHost({type:"quality",quality:st.lastQuality});}catch(e){}},20);};  // updateQuality → הכוכבים ננעלים; + צריבה חזרה לרשומה שמורה (host)
+        const rb=mcArea.querySelector(".mc-run");if(rb)rb.onclick=()=>{runQualityMC();};  // updateQuality → הכוכבים ננעלים; + צריבה חזרה לרשומה שמורה (host)
       }
       renderMC();
     }
+    // The only Monte-Carlo trigger: the Classic button and the native control "quality-mc-run" both call it (no second implementation).
+    function runQualityMC(){
+      if(st.mc&&st.mc.running)return;if(!hasGov(st.res)||!st.res.hits.length)return;
+      st.mc={running:true};updateQuality();try{emitState();}catch(e){}
+      setTimeout(()=>{const res=runMonteCarlo();st.mc={...res,sig:mcSig(),done:true};updateQuality();
+        try{postHost({type:"quality",quality:st.lastQuality});}catch(e){}try{emitState();}catch(e){}},20);
+    }
+    st._runQualityMC=runQualityMC;
     st._refreshQuality=updateQuality;   // חשיפה: מאפשר לרענן ולצרוב את st.lastQuality בזמן שמירה (מחוץ לסגור)
     st._renderNativeList=renderList;
     function renderList(){

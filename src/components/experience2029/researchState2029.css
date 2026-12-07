@@ -1,0 +1,12 @@
+/* Research state (saves) on phones: loaded with WorkspaceProjection2029 only, never with the frame (speed law). */
+/* a long unbroken token (a finding title, an id) must never widen the page: every grid track may shrink and every label may wrap */
+.sod29-workspace-research-state,.sod29-workspace-research-bucket{grid-template-columns:minmax(0,1fr)}
+.sod29-workspace-follow-row{min-width:0}
+.sod29-workspace-list button,.sod29-workspace-list strong,.sod29-workspace-list small{min-width:0;overflow-wrap:anywhere}
+.sod29-workspace-follow-row .sod29-workspace-follow-open{min-width:0}
+.sod29-workspace-research-bucket .sod29-raziel-center-reading>summary{display:list-item;min-block-size:44px;box-sizing:border-box;padding-block:10px;cursor:pointer}
+/* small figures and notes of the research state must read at 4.5:1 on every preset: ink, not the muted/accent tones that fall to 2.2-4.1 on light, parchment and the dark section head */
+.sod29-workspace-pulse-stats b,.sod29-workspace-pulse-stats small,.sod29-workspace-sync-note,.sod29-workspace-section-head small{color:var(--s29-ink)}
+.sod29-workspace-list small,.sod29-workspace-section-head small,.sod29-workspace-section-head strong{color:var(--s29-ink)}
+/* the section count sits on a solid pill, so its contrast never depends on the wash behind it */
+.sod29-workspace-section-head small{background:var(--s29-panel);color:var(--s29-ink);border-radius:999px;padding:0 8px;min-inline-size:1.6em;text-align:center}

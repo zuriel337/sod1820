@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { resolve2029Palette } from "../../lib/palette.js";
-import { setThemePreset, useThemePreset } from "../../lib/themeMode.js";
+import { resolve2029Palette } from "../../lib/palette2029.js";
+import { setThemePreset, useThemePreset } from "../../lib/themePreset2029.js";
 import "./previewVisualCalibration2029.css";
 
 // Review controls only. All variants use the existing presets and App2029.
@@ -16,9 +16,9 @@ export const VISUAL_REVIEW_OPTIONS = Object.freeze([
   { id: "8", name: "שחור · אור הכתר", preset: "dark", detail: "שחור עמוק, כתב מואר; זהב, ספיר וטורקיז בתפקידים נפרדים." },
 ]);
 const reviewPages = [
-  { label: "פוסטים", href: "/posts" },
+  { label: "פוסטים", href: "/2029/posts" },
   { label: "דילוגים", href: "/els" },
-  { label: "מחשבון", href: "/gematria" },
+  { label: "מחשבון", href: "/2029/gematria" },
   { label: "פוסט", href: "/post/mah-kore-nza-hasoara" },
 ];
 const fromUrl = () => new URLSearchParams(location.search).get("visual");
