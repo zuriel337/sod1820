@@ -187,3 +187,28 @@
 /* "העת הזאת": the discovery's section keeps its place while its lazy chunk loads (ticker + card + axis), so nothing below it moves. */
 .hl29-now { min-block-size: 900px; }
 @media (max-width: 520px) { .hl29-now { min-block-size: 930px; } }
+
+/* Desktop density (ZURIEL, 7.12.2026: "no empty places on the Home at desktop"; Dense Row Law). Short sections sit side by side instead of each
+   taking a whole row for a chip row, a field or a short list; the discovery section shows its card and its ticker next to each other; the
+   opening is centred as one tight pair. Phone and tablet are unchanged. Reserved heights stay (CLS 0): they are set per row below. */
+@media (min-width: 1100px) {
+  .hl29-open { grid-template-columns: minmax(0, 640px) 300px; justify-content: center; column-gap: 56px; }
+  .hl29-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; min-block-size: 645px; }
+  .hl29-now > .hl29-head { grid-column: 1 / -1; }
+  .hl29-now { row-gap: 14px; }
+  .hl29-now .da29 { display: contents; }
+  .hl29-now .da29-card { grid-column: 1; grid-row: 2; margin: 0; }
+  .hl29-now .da29-line { grid-column: 1 / -1; grid-row: 3; }
+  .hl29-now .sod29-timeline[data-timeline-surface="number"] ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 18px; padding: 0; border-inline-start: 0; }
+  .hl29-now .sod29-timeline[data-timeline-surface="number"] li { padding-inline: 0; border-block-start: 1px solid var(--s29-line-strong); }
+  .hl29-now .sod29-timeline[data-timeline-surface="number"] .sod29-post-timeline-dot { inset-inline-start: 0; top: -4px; }
+  .hl29-now .dt29 { grid-column: 2; grid-row: 2; align-self: stretch; align-content: center; min-block-size: 232px; max-inline-size: none; margin-inline: 0; }
+  .hl29-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; }
+  .hl29-trio > .hl29-sc { min-block-size: 0; padding-inline: 18px; }
+  .hl29-trio > .hl29-sc + .hl29-sc { border-inline-start: 1px solid var(--hl-hair); }
+  .hl29-trio .hl29-calc { align-content: start; }
+  .hl29-trio .hl29-big { font-size: clamp(48px, 5vw, 72px); }
+  .hl29-trio .hl29-hrow h2 { font-size: clamp(22px, 2.4vw, 28px); }
+  .hl29-trio .hl29-mt, .hl29-trio .hl29-pn { max-inline-size: 100%; }
+  .hl29-trio .hl29-orbs a { inline-size: calc(46px + var(--i) * 28px); block-size: calc(46px + var(--i) * 28px); }
+}

@@ -481,7 +481,7 @@ function useHeightMemory(rootRef) {
       if (remembered >= 120 && remembered <= 6000) element.style.minBlockSize = `${remembered}px`;
       observer.observe(element);
     };
-    const scan = () => root.querySelectorAll(":scope > [data-home-living]").forEach(adopt);
+    const scan = () => root.querySelectorAll(":scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
     const children = new MutationObserver(scan);
     scan();
     children.observe(root, { childList: true });
@@ -510,9 +510,11 @@ export default function HomeLiving2029({
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
     <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
-    <Thread />
-    <Calculator />
-    <Pulse systemPulse={systemPulse} />
+    <div className="hl29-trio">
+      <Thread />
+      <Calculator />
+      <Pulse systemPulse={systemPulse} />
+    </div>
     {orGeulaOpen ? <OrGeula /> : null}
     <Revelation />
     <World notable={notable} notableLoading={notableLoading} people={people} worldOpen={worldOpen} corePublic={corePublic} onNear={onWorldNear} />
