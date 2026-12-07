@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>המסלול המלא · רשת ההתגלות החיה</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.b{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
+.b:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:10px}
+@keyframes breathe{0%,100%{opacity:.7}50%{opacity:1}}
+@keyframes halo{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 55%,transparent)}50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--gold) 0%,transparent)}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pulse{animation:breathe 4.5s ease-in-out infinite}
+.hot{animation:halo 3.2s ease-out infinite}
+.rise{animation:rise .5s ease both}
+.sc::-webkit-scrollbar{width:0;height:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+
+<div dir="rtl" lang="he" style="position:relative;width:390px;height:844px;overflow:hidden;font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:radial-gradient(120% 46% at 50% 8%,color-mix(in srgb,var(--soft) 80%,transparent),var(--page) 68%);{{ themeVars }}">
+
+<header style="position:absolute;top:0;left:0;right:0;z-index:5;padding:10px 14px 8px;background:linear-gradient(180deg,var(--page) 80%,transparent)">
+  <div style="display:flex;align-items:center;gap:8px">
+    <sc-for list="{{ cases }}" as="c" hint-placeholder-count="2">
+      <button class="b" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="{{ c.style }}">{{ c.label }}</button>
+    </sc-for>
+    <span style="margin-inline-start:auto;font-size:11px;letter-spacing:.08em;color:var(--muted)">פריוויו · לא פורסם</span>
+  </div>
+  <nav aria-label="שלבי המסלול" style="margin-top:8px;display:flex;gap:4px">
+    <sc-for list="{{ steps }}" as="s" hint-placeholder-count="7">
+      <button class="b" onClick="{{ s.pick }}" aria-label="{{ s.aria }}" aria-current="{{ s.cur }}" style="flex:1;min-height:44px;display:flex;flex-direction:column;justify-content:center;gap:5px">
+        <span style="{{ s.bar }}"></span>
+        <span style="{{ s.num }}">{{ s.n }}</span>
+      </button>
+    </sc-for>
+  </nav>
+</header>
+
+<div role="status" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap">{{ announce }}</div>
+
+<main class="sc" style="position:absolute;top:112px;bottom:78px;left:0;right:0;overflow-y:auto;padding:6px 18px 20px">
+
+<!-- STEP 1 · MAP -->
+<sc-if value="{{ s0 }}" hint-placeholder-val="{{ true }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">1 · מפת המציאות</div>
+    <p style="margin:8px 0 14px;font-size:14px;line-height:1.65;color:var(--muted)">{{ Q.mapIntro }}</p>
+    <ol style="list-style:none;margin:0;padding:0">
+      <sc-for list="{{ map }}" as="m" hint-placeholder-count="4">
+        <li style="{{ m.style }}">
+          <span style="{{ m.dot }}"></span>
+          <span style="flex:1;min-width:0"><span style="display:block;font-size:15px;font-weight:700;line-height:1.35">{{ m.t }}</span><span style="display:block;font-size:12px;color:var(--muted);margin-top:2px">{{ m.s }}</span></span>
+          <span style="{{ m.badge }}">{{ m.b }}</span>
+        </li>
+      </sc-for>
+    </ol>
+    <div style="margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:13px;line-height:1.65">{{ Q.mapNote }}</div>
+  </div>
+</sc-if>
+
+<!-- STEP 2 · AWAKENING HEADLINE -->
+<sc-if value="{{ s1 }}" hint-placeholder-val="{{ false }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">2 · כותרת שמתעוררת</div>
+    <div style="margin-top:12px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 35%,transparent)">
+      <div style="display:flex;align-items:center;gap:10px"><span class="pulse" aria-hidden="true" style="width:10px;height:10px;border-radius:50%;background:var(--gold);box-shadow:0 0 14px var(--gold)"></span><span style="font-size:11.5px;font-weight:700;color:var(--teal)">טיקר · שורה אחת</span></div>
+      <div style="margin-top:8px;font-size:17px;font-weight:800;line-height:1.4">{{ Q.ticker }}</div>
+      <div style="margin-top:6px;font-size:12.5px;color:var(--muted);line-height:1.55">{{ Q.tickerNote }}</div>
+    </div>
+    <p style="margin:16px 0 8px;font-size:13.5px;line-height:1.65;color:var(--muted)">{{ K.waveIntro }}</p>
+    <sc-for list="{{ wave }}" as="w" hint-placeholder-count="4">
+      <div style="margin-bottom:8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--panel) 82%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 26%,transparent)">
+        <span style="display:block;font-size:15px;font-weight:700;line-height:1.4">{{ w.t }}</span>
+        <span style="display:block;margin-top:3px;font-size:12.5px;color:var(--muted)">{{ w.why }}</span>
+        <span style="display:block;margin-top:5px;font-size:11px;color:var(--teal);direction:ltr;text-align:right">→ {{ w.ref }}</span>
+      </div>
+    </sc-for>
+    <div style="margin-top:6px;font-size:12.5px;line-height:1.6;color:var(--muted)">{{ K.waveNote }}</div>
+  </div>
+</sc-if>
+
+<!-- STEP 3 · DISCOVERY POINT INSIDE THE UNIT -->
+<sc-if value="{{ s2 }}" hint-placeholder-val="{{ false }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">3 · נקודת הגילוי בתוך היחידה</div>
+    <div style="margin-top:6px;font-size:12px;color:var(--muted)">{{ K.post }}</div>
+    <section style="margin-top:8px;padding:12px 4px 10px">
+      <span style="font-size:11px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 15%,transparent);padding:3px 10px;border-radius:999px">{{ K.unitChip }}</span>
+      <h2 style="margin:10px 0 4px;font-size:23px;line-height:1.25;font-weight:800">{{ K.unitTitle }}</h2>
+      <div style="font-size:13.5px;color:var(--muted);line-height:1.6">{{ K.unitLine }}</div>
+    </section>
+    <div style="position:relative;padding-inline-start:22px">
+      <div aria-hidden="true" style="position:absolute;right:7px;top:-4px;bottom:14px;width:2px;background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 15%,transparent),var(--gold))"></div>
+      <div class="hot" aria-hidden="true" style="position:absolute;right:0;top:14px;width:16px;height:16px;border-radius:50%;background:var(--gold)"></div>
+      <section style="padding:8px 0 4px">
+        <span style="font-size:12px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,#ffd57a,var(--gold) 60%,#c98410);padding:3px 11px;border-radius:999px">{{ K.stChip }}</span>
+        <h3 style="margin:10px 0 6px;font-size:20px;line-height:1.3;font-weight:800">{{ K.stTitle }}</h3>
+        <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+          <div style="display:flex;align-items:baseline;gap:12px;padding:8px 0;border-bottom:1px solid color-mix(in srgb,var(--blue) 18%,transparent)">
+            <span style="flex:none;min-width:58px;font-size:24px;line-height:1;font-weight:800;color:var(--gold)">{{ r.n }}</span>
+            <span style="flex:1;font-size:15px;font-weight:500;line-height:1.4">{{ r.ph }}</span>
+            <span style="flex:none;font-size:11.5px;font-weight:700;color:var(--teal)">{{ r.m }} ✓</span>
+          </div>
+        </sc-for>
+        <button class="b" onClick="{{ toggleOpen }}" aria-expanded="{{ open }}" style="margin-top:10px;min-height:44px;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-radius:14px;background:color-mix(in srgb,var(--blue) 12%,transparent);font-size:14px;font-weight:700"><span>{{ openLabel }}</span><span aria-hidden="true" style="color:var(--gold)">{{ openMark }}</span></button>
+        <sc-if value="{{ open }}" hint-placeholder-val="{{ true }}">
+          <div style="margin-top:12px">
+            <div style="font-size:12px;font-weight:700;color:var(--gold)">{{ K.srcHead }}</div>
+            <sc-for list="{{ quotes }}" as="q" hint-placeholder-count="2">
+              <blockquote style="margin:8px 0;padding:10px 14px;border-inline-start:3px solid var(--gold);background:color-mix(in srgb,var(--gold) 8%,transparent);border-radius:10px;font-size:15.5px;line-height:1.7">{{ q.t }} <span style="font-size:12px;color:var(--muted)">{{ q.ref }}</span></blockquote>
+            </sc-for>
+            <p style="margin:8px 0 0;font-size:13.5px;line-height:1.7;color:var(--muted)">{{ K.bridge }}</p>
+            <p style="margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)">{{ K.disclaimer }}</p>
+          </div>
+        </sc-if>
+      </section>
+    </div>
+    <ul style="list-style:none;margin:14px 0 0;padding:0;font-size:12.5px;line-height:1.6">
+      <sc-for list="{{ proofs }}" as="p" hint-placeholder-count="4"><li style="display:flex;gap:8px;padding:3px 0"><span aria-hidden="true" style="color:var(--teal);font-weight:800">✓</span><span>{{ p.t }}</span></li></sc-for>
+    </ul>
+  </div>
+</sc-if>
+
+<!-- STEP 4 · MEANING -->
+<sc-if value="{{ s3 }}" hint-placeholder-val="{{ false }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">4 · משמעות הגילוי</div>
+    <div style="margin-top:12px;padding:20px 18px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--soft) 70%,transparent),color-mix(in srgb,var(--panel) 80%,transparent));box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 38%,transparent)">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span style="font-size:14px;font-weight:800;color:var(--gold)">משמעות הגילוי — המערכת</span>
+        <span style="margin-inline-start:auto;font-size:11px;font-weight:700;color:var(--blue);background:color-mix(in srgb,var(--blue) 15%,transparent);padding:2px 9px;border-radius:999px">{{ Q.mBadge }}</span>
+      </div>
+      <sc-for list="{{ mItems }}" as="m" hint-placeholder-count="1">
+        <div style="margin-top:12px"><div style="font-size:11.5px;font-weight:700;color:var(--teal)">{{ m.h }}</div><div style="font-size:17.5px;line-height:1.75;margin-top:2px;font-weight:500">{{ m.t }}</div></div>
+      </sc-for>
+    </div>
+    <p style="margin:10px 2px 0;font-size:12.5px;line-height:1.65;color:var(--muted)">{{ Q.mNote }}</p>
+    <div style="margin-top:14px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--panel) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 28%,transparent)">
+      <div style="font-size:12px;font-weight:800;color:var(--teal)">שיטות החישוב — בנפרד מהמשמעות</div>
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+        <div style="display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--blue) 16%,transparent)"><span style="flex:none;min-width:48px;font-size:18px;font-weight:800;color:var(--gold)">{{ r.n }}</span><span style="flex:1;font-size:14px;line-height:1.4">{{ r.ph }}</span><span style="flex:none;font-size:11.5px;font-weight:700;color:var(--teal)">{{ r.m }} ✓</span></div>
+      </sc-for>
+      <div style="margin-top:12px;font-size:12px;font-weight:800;color:var(--teal)">מקורות</div>
+      <sc-for list="{{ sources }}" as="s" hint-placeholder-count="4">
+        <div style="padding:4px 0;font-size:13px;line-height:1.55">{{ s.t }}</div>
+      </sc-for>
+    </div>
+  </div>
+</sc-if>
+
+<!-- STEP 5 · REVELATION AXIS -->
+<sc-if value="{{ s4 }}" hint-placeholder-val="{{ false }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">5 · ציר ההתגלות</div>
+    <div class="sc" style="margin-top:12px;display:flex;overflow-x:auto;padding:6px 0 10px">
+      <sc-for list="{{ stations }}" as="t" hint-placeholder-count="5">
+        <button class="b" onClick="{{ t.pick }}" aria-label="{{ t.aria }}" aria-pressed="{{ t.on }}" style="flex:none;width:64px;min-height:64px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="{{ t.dot }}"></span><span style="font-size:11.5px;font-weight:700;color:{{ t.col }}">{{ t.date }}</span></button>
+      </sc-for>
+    </div>
+    <div style="padding:16px;border-radius:18px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 30%,transparent)">
+      <div style="font-size:12px;font-weight:700;color:var(--teal)">{{ cur.evidence }}</div>
+      <div style="margin-top:6px;font-size:18px;font-weight:800;line-height:1.35">{{ cur.title }}</div>
+      <div style="margin-top:6px;font-size:14px;line-height:1.65;color:var(--muted)">{{ cur.meaning }}</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)">{{ cur.prom }}</span><span style="font-size:11.5px;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--blue) 14%,transparent)">{{ cur.count }}</span></div>
+    </div>
+    <p style="margin:12px 2px 0;font-size:12.5px;line-height:1.65;color:var(--muted)">{{ K.timeNote }}</p>
+  </div>
+</sc-if>
+
+<!-- STEP 6 · NOW -->
+<sc-if value="{{ s5 }}" hint-placeholder-val="{{ false }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">6 · העת הזאת</div>
+    <div style="margin-top:12px;padding:20px 18px;border-radius:22px;background:radial-gradient(90% 120% at 80% 0%,color-mix(in srgb,var(--gold) 22%,transparent),transparent 60%),color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 34%,transparent)">
+      <div style="font-size:13px;font-weight:700;color:var(--gold)">{{ now.year }}</div>
+      <div style="margin-top:6px;font-size:21px;line-height:1.35;font-weight:800">{{ now.head }}</div>
+      <div style="margin-top:8px;font-size:14.5px;line-height:1.7;color:var(--muted)">{{ now.body }}</div>
+    </div>
+    <p style="margin:12px 2px 0;font-size:13px;line-height:1.7;color:var(--muted)">{{ now.rule }}</p>
+    <sc-for list="{{ nowLinks }}" as="n" hint-placeholder-count="3">
+      <div style="margin-top:8px;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 14px;border-radius:12px;background:color-mix(in srgb,var(--blue) 11%,transparent);font-size:14px"><span style="color:var(--gold);font-weight:800">{{ n.k }}</span><span>{{ n.t }}</span></div>
+    </sc-for>
+  </div>
+</sc-if>
+
+<!-- STEP 7 · TREE CONNECTIONS -->
+<sc-if value="{{ s6 }}" hint-placeholder-val="{{ false }}">
+  <div class="rise">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">7 · חיבורים לעץ</div>
+    <p style="margin:8px 0 12px;font-size:13.5px;line-height:1.65;color:var(--muted)">{{ Q.treeIntro }}</p>
+    <sc-for list="{{ edges }}" as="e" hint-placeholder-count="4">
+      <div style="margin-bottom:8px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--panel) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 28%,transparent)">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:11.5px;font-weight:800;color:var(--teal);direction:ltr">{{ e.rel }}</span><span style="margin-inline-start:auto;font-size:11px;font-weight:700;color:var(--gold)">{{ e.st }}</span></div>
+        <div style="margin-top:4px;font-size:15px;font-weight:700;line-height:1.4">{{ e.to }}</div>
+        <div style="margin-top:3px;font-size:11px;color:var(--muted);direction:ltr;text-align:right">{{ e.id }}</div>
+      </div>
+    </sc-for>
+    <div style="margin-top:6px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--soft) 50%,transparent);display:flex;gap:12px;align-items:center"><span aria-hidden="true" style="font-size:20px">🔒</span><span style="font-size:13px;line-height:1.6">{{ Q.treeNote }}</span></div>
+  </div>
+</sc-if>
+
+</main>
+
+<footer style="position:absolute;left:0;right:0;bottom:0;height:78px;z-index:6;display:flex;gap:10px;align-items:center;padding:0 14px;background:linear-gradient(0deg,var(--page) 78%,transparent)">
+  <button class="b" onClick="{{ prev }}" aria-label="{{ prevAria }}" aria-disabled="{{ prevOff }}" style="{{ prevStyle }}">‹ הקודם</button>
+  <button class="b" onClick="{{ next }}" aria-label="{{ nextAria }}" aria-disabled="{{ nextOff }}" style="{{ nextStyle }}">{{ nextLabel }} ›</button>
+</footer>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["night","day","parchment"],"default":"night","section":"ערכת צבע"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { c: 0, step: 0, open: true, scrub: 99 };
+  }
+  data() {
+    return [
+      {
+        label: '5107 · 776 · 1335', short: '6.12',
+        K: {
+          post: 'פוסט 5107 · הבחירות לכנסת ה־26',
+          unitChip: 'היחידה המקורית · נוספה 16.11.2026', unitCredit: 'מאת יניב לוי',
+          unitTitle: 'ימין ושמאול תפרצי', unitLine: 'ימין ושמאול תפרצי = 2026 (מילוי) · תפרצי בתשפז = 5787 (ריבוע). התאריך של היחידה לא משתנה.',
+          stChip: 'תחנה · 6.12.2026', stSub: 'התקבלה 1.12 · נוספה למאגר 6.12',
+          stTitle: 'הימין נגד השמאל — תחנה נוספת',
+          srcHead: 'דניאל י״ב — מתוך קורפוס התנ״ך של האתר',
+          bridge: 'הפסוק הראשון מציין את 1335 במילים. הפסוק השני נחתם במילה ״הימין״ — המילה שפותחת את הביטוי של יניב. ובביטוי מופיעה גם השנה תשפ״ז, כמו בחיבור השני של היחידה.',
+          disclaimer: 'רמז להתבוננות ולא תחזית: אין כאן חישוב תאריך. הפסוק עצמו שווה 3045, והמספר 1335 הוא של הביטוי.',
+          stId: 'yamin-smol-yaniv-776-1335-20261206', parentId: 'yamin-smol-2026-5787-1237-1158',
+          stShort: 'הימין נגד השמאל',
+          waveIntro: 'כותרות שמתעוררות בעקבות גילוי משמעותי. כל אחת עם הפניה מדויקת, ורק מקשרים מאושרים. אלה מועמדים לאוצרות, לא פרסום.',
+          pointRef: 'posts:5107#yamin-smol-yaniv-776-1335-20261206',
+          pointDate: 'updatedAt: רגע הכתיבה · parent: 16.11 ללא שינוי',
+          timeNote: 'תחנות לפי ראיות מתועדות בלבד. תחנה שהתאריך שלה טווח ולא נקודה מסומנת ככזו. דעיכה של בולטות אינה מוחקת תחנה.'
+        },
+        rows: [ { n: '776', ph: 'הימין נגד השמאל', m: 'מסתתר' }, { n: '776', ph: 'ביאת המשיח', m: 'רגיל' }, { n: '1335', ph: 'הימין נגד השמאל תשפז', m: 'רגיל' } ],
+        quotes: [ { t: 'אשרי המחכה ויגיע לימים אלף שלש מאות שלשים וחמשה', ref: '(דניאל יב, יב)' }, { t: 'ואתה לך לקץ ותנוח ותעמד לגרלך לקץ הימין', ref: '(דניאל יב, יג)' } ],
+        meaning: [
+          { h: 'מה נמצא', t: 'שלושה חיבורים שנבדקו במנוע, ומספר שהפסוק בדניאל מזכיר במילים. בשני הערכים 776 השיטות שונות.' },
+          { h: 'מבוסס על מסר בעל האתר (מתוך הפוסט)', t: '״מאחורי שני הגושים עומד כוח אחד: הבורא.״' },
+          { h: 'מה לא נטען', t: 'אין תחזית ואין תאריך. כל אחד מוזמן להתבונן ולשפוט בעצמו.' }
+        ],
+        wave: [
+          { t: 'ימי כהונת הלפידים — 1335 יום כמניין קץ דניאל', why: 'קשר: המספר 1335 · ארכיון 2015', ref: 'posts:1383' },
+          { t: 'הקץ בדניאל — שבועות תשע״ח', why: 'קשר: 1335 · ארכיון 2018', ref: 'posts:1578' },
+          { t: 'ביאור נבואת דניאל', why: 'קשר: קץ דניאל · ארכיון', ref: 'posts:1338' },
+          { t: 'דף המספר 776', why: 'קשר: ביאת המשיח = 776', ref: '/number/776' }
+        ],
+        waveNote: 'שלושת פוסטי הארכיון הם קריאות ישנות שלא נבדקו במנוע, וקישורי הסלאג שלהם עדיין לא אומתו. לכן הם מוצגים כמועמדים בלבד.',
+        surfaces: [
+          { label: 'בית', where: 'דף הבית · פס העדכונים', head: 'הימין נגד השמאל — תחנה נוספת', body: 'מתחת ל״ימין ושמאול תפרצי״: 776 · 776 · 1335.' },
+          { label: 'מפת המציאות', where: 'מפת המציאות · היחידה בהקשר', head: 'ימין ושמאול תפרצי ← תחנה', body: 'התחנה יושבת בתוך היחידה, באותו מיקום במפה.' },
+          { label: 'עולם', where: 'העולם · ממצא', head: 'הימין נגד השמאל = 776', body: 'כרטיס ממצא עם קרדיט ליניב לוי.' },
+          { label: 'נושא', where: 'הנושא: בחירות', head: 'תחנה חדשה בסיפור הבחירות', body: 'מופיעה בציר הנושא, בלי עותק של התוכן.' },
+          { label: 'מספרים', where: 'דפי המספרים 776 ו־1335', head: 'נוסף בעץ: 776 · 1335', body: 'כל דף מספר מפנה לאותה תחנה.' },
+          { label: 'חלונית', where: 'חלונית הגילוי', head: '1335 · דניאל י״ב', body: 'שני הפסוקים והביטוי, פתיחה בלחיצה.' },
+          { label: 'טיקר', where: 'הטיקר', head: 'התקבל גילוי חדש מיניב לוי', body: 'שורה אחת. מפנה לתחנה ולא יוצר עדכון נוסף.' }
+        ],
+        now: { year: 'תשפ״ז · שנת הבחירות לכנסת ה־26', head: 'הימין נגד השמאל תשפז = 1335', body: 'הביטוי נושא את שנת הבחירות עצמה, ממש כמו החיבור השני של היחידה (״תפרצי בתשפז״ = 5787). הקשר לשנה ולאירוע, לא רק טריות.', rule: 'מוצג לפי הקשר שנה ואירוע, ולא רק לפי זמן הפרסום.' },
+        nowLinks: [ { k: '5787', t: 'תפרצי בתשפז — החיבור השני ביחידה' }, { k: '1237', t: 'שחר קנדרו — מסתתר' }, { k: '26', t: 'הכנסת ה־26 — נושא הבחירות' } ],
+        stations: [
+          { date: '10.10', title: 'נתניהו בן 77 — מזל', ev: 'מוכח · זוג revisions 183→184', meaning: 'מזל = 77, שבוע פרשת בראשית.' },
+          { date: '12.10', title: 'שרשר — נעליים · בן דוד = 66', ev: 'מוכח · זוג revisions 205→206', meaning: 'שלושה קטעים נוספו באותו רגע.' },
+          { date: '10.11', title: 'ציר השבע · השבעת הכנסת', ev: 'טווח · snapshot_interval', meaning: '77.7% · ממשלת משיח בן דוד = 1234.' },
+          { date: '16.11', title: 'ימין ושמאול תפרצי', ev: 'מוכח · כתיבה עם גיבוי (revision 270)', meaning: '2026 מילוי · 5787 ריבוע.' },
+          { date: '6.12', title: 'תחנה: הימין נגד השמאל', ev: 'מוצע · ממתין לאישור כתיבה', meaning: '776 · 776 · 1335 · דניאל י״ב.' }
+        ],
+        raz: [
+          { k: 'יחידה', v: 'ימין ושמאול תפרצי · yamin-smol-2026-5787-1237-1158' },
+          { k: 'תחנה', v: 'הימין נגד השמאל · 6.12.2026 · תחנה של היחידה' },
+          { k: 'משמעות', v: 'נוסח בעל האתר — ממתין לאישור. עד אז: לא מועבר.' },
+          { k: 'מקורות', v: 'פוסט 5107 · קורפוס התנ״ך (דניאל יב, יב–יג) · חישובי מנוע' },
+          { k: 'מה התחדש', v: 'מ־16.11 ל־6.12: שלושה חיבורים, שני פסוקים, קרדיט יניב לוי' },
+          { k: 'הפרדות', v: 'קבלה 1.12 · מאגר 6.12 · תחנה בפוסט: לפי רגע הכתיבה' }
+        ]
+      },
+      {
+        label: '5112 · 787', short: '787',
+        K: {
+          post: 'פוסט 5112 · טיסה 1073 — רמזים חזקים',
+          unitChip: 'היחידה: רמזי תשפ״ז · שמחה והודיה · תאריך הוספה לא הוכח', unitCredit: 'מתוך גוף הפוסט',
+          unitTitle: 'רמזי תשפ״ז — שמחה והודיה', unitLine: 'ביום של טיסה, החיבור הזה מקבל את השפה שלו: לטוס מתוך שמחה. לחזור מתוך הודיה.',
+          stChip: 'תחנה מוצעת · ללא תאריך מוכח', stSub: 'אימות במנוע ≠ פרסום',
+          stTitle: '787 — תשפ״ז, ושמחת בחגך, ונוסח מענה הגומל',
+          srcHead: 'שני המקורות של השוויון',
+          bridge: 'שלושת הביטויים שווים 787 ברגיל. תשפ״ז היא השנה, ״ושמחת בחגך״ מדברים על שמחה, והמענה לברכת הגומל מדבר על גמילת טוב.',
+          disclaimer: 'האימות הוא של החישוב במנוע בלבד. הפרסום והתאריך נבדקים בנפרד: הרמז כבר מופיע בפוסט, אבל רגע ההוספה שלו טרם הוכח.',
+          stId: 'ללא מזהה עד הוכחת זוג revisions', parentId: 'רמזי תשפ״ז · שמחה והודיה (בתוך הפוסט 5112)',
+          stShort: '787',
+          waveIntro: 'כאן יש מעט מאוד קשרים מאושרים, ולכן הגל קטן. אין ממלאים אותו בכוח.',
+          pointRef: 'posts:5112#(מזהה יוגדר בעת רישום)',
+          pointDate: 'updatedAt: לא הוכח · לא נרשם בקוד עדיין',
+          timeNote: 'בפוסט 5112 מופיע ״ושמחת בחגך״ כבר בעותק הראשון שנבדק (revision 171, 2.10.2026). זה טווח, לא נקודת הוספה.'
+        },
+        rows: [ { n: '787', ph: 'תשפ״ז', m: 'רגיל' }, { n: '787', ph: 'ושמחת בחגך', m: 'רגיל' }, { n: '787', ph: 'מי שגמלך כל טוב הוא יגמלך כל טוב סלה', m: 'רגיל' } ],
+        quotes: [ { t: 'ושמחת בחגך', ref: '(דברים טז, יד)' }, { t: 'מי שגמלך כל טוב הוא יגמלך כל טוב סלה', ref: '(נוסח המענה לברכת הגומל)' } ],
+        meaning: [
+          { h: 'מה נמצא', t: 'שלושה ביטויים ששווים 787 ברגיל, אחד מהם השנה עצמה.' },
+          { h: 'מבוסס על דברי הפוסט', t: '״לטוס מתוך שמחה. לחזור מתוך הודיה.״' },
+          { h: 'מה לא נטען', t: 'אין כאן תחזית. המשמעות נשארת התבוננות.' }
+        ],
+        wave: [
+          { t: 'דף המספר 787', why: 'קשר: תשפ״ז = 787', ref: '/number/787' },
+          { t: 'טיסה 1073 — 14,000 רגל, 363', why: 'הפוסט עצמו', ref: 'posts:5112' }
+        ],
+        waveNote: 'שני מועמדים בלבד, שניהם קיימים. לא נוספו כותרות נוספות.',
+        surfaces: [
+          { label: 'בית', where: 'דף הבית · פס העדכונים', head: '787 — שמחה והודיה', body: 'מוצג רק אחרי שתאריך הרישום יוכח.' },
+          { label: 'מפת המציאות', where: 'מפת המציאות', head: 'טיסה 1073 ← רמזי תשפ״ז', body: 'היחידה כבר שייכת לפוסט.' },
+          { label: 'עולם', where: 'העולם · ממצא', head: 'תשפ״ז = 787', body: 'כרטיס ממצא מאומת במנוע.' },
+          { label: 'נושא', where: 'נושא: תשפ״ז', head: 'רמז לשנה', body: 'בלי עותק של התוכן.' },
+          { label: 'מספרים', where: 'דף המספר 787', head: 'שלושה ביטויים · 787', body: 'מפנה ליחידה בפוסט.' },
+          { label: 'חלונית', where: 'חלונית הגילוי', head: '787 · שמחה', body: 'שני המקורות והביטוי.' },
+          { label: 'טיקר', where: 'הטיקר', head: '787 — תשפ״ז ושמחת בחגך', body: 'לא יוצג כחדש: אין תאריך הוספה מוכח.' }
+        ],
+        now: { year: 'תשפ״ז · השנה הנוכחית', head: 'תשפ״ז = ושמחת בחגך = 787', body: 'השנה עצמה היא אחד הביטויים. הקשר לשנה, ולא רק לפרסום.', rule: 'מוצג לפי הקשר שנה ואירוע, ולא רק לפי זמן הפרסום.' },
+        nowLinks: [ { k: '787', t: 'דף המספר' }, { k: '87', t: 'פ״ז — מניין השנה תשפ״ז' } ],
+        stations: [
+          { date: '2.10', title: 'העותק הראשון שנבדק (rev 171)', ev: 'טווח · לא נקודת הוספה', meaning: '״ושמחת בחגך״ כבר מופיע בפוסט.' },
+          { date: '4.10', title: 'הוספת רמז FZ ← פ״ז ← תשפ״ז', ev: 'מתועד · גיבוי revisions 178→179', meaning: 'הרמז לתשפ״ז נוסף לפוסט.' },
+          { date: '787', title: 'תחנת 787 — מוצעת', ev: 'ממתין · נדרש זוג revisions', meaning: 'נרשמת רק אחרי הוכחת רגע ההוספה.' }
+        ],
+        raz: [
+          { k: 'יחידה', v: 'רמזי תשפ״ז · שמחה והודיה (פוסט 5112)' },
+          { k: 'תחנה', v: 'ללא תאריך מוכח עד הוכחת זוג revisions' },
+          { k: 'משמעות', v: 'מבוססת על דברי הפוסט. ממתינה לאישור.' },
+          { k: 'מקורות', v: 'דברים טז, יד · נוסח המענה לברכת הגומל · חישובי מנוע' },
+          { k: 'אימות', v: 'חישוב מאומת במנוע ✓ (בנפרד מפרסום)' },
+          { k: 'פרסום', v: 'קיים בפוסט. תאריך הוספה: לא הוכח' }
+        ]
+      }
+    ];
+  }
+  seq() {
+    return [
+      {
+        mapIntro: 'כך נראה גילוי משמעותי במפת המציאות: היחידה נשארת במקומה ובתאריכה, ועליה נדלקת הילה של תחנה חדשה. דוגמת תצוגה, לא המפה החיה.',
+        map: [
+          { t: 'ציר השבע · השבעת הכנסת', s: 'יחידה · נוספה 10.11.2026' },
+          { t: 'ימין ושמאול תפרצי', s: 'יחידה · נוספה 16.11.2026 · מיקום ותאריך ללא שינוי', hot: true, b: 'תחנה חדשה · 6.12' },
+          { t: 'נתניהו בן 77 — מזל', s: 'יחידה · נוספה 10.10.2026' }
+        ],
+        mapNote: 'המפה ממיינת לפי תאריך ההוספה של היחידה. התחנה לא יוצרת שורה נפרדת ולא מזיזה את היחידה; היא מופיעה כסימון עליה, ופתיחה שלה מובילה אל התחנה בתוך היחידה.',
+        ticker: 'התקבל גילוי חדש מיניב לוי · הימין נגד השמאל',
+        tickerNote: 'שורה אחת שמפנה לתחנה, בכתובת היחידה עם עוגן התחנה. לא נוצר עדכון נוסף: הבית הקבוע נשאר בעץ ובסיפור המצטבר.',
+        proofs: [
+          'התחנה בתוך קטע היחידה ב־HTML ולא מחוצה לו (מקונן)',
+          'תאריך היחידה: 16.11.2026, ללא שינוי (נבדק בקוד מול רישום־דוגמה)',
+          'אירוע אחד לתחנה, עם מפתח משלו; ליחידה נשאר המפתח שלה',
+          'תחנה שהיחידה שלה חסרה מהרישום או מהגוף: לא מוצגת בכלל'
+        ],
+        treeIntro: 'החיבורים נשענים על הצמתים הקיימים בעץ ואינם יוצרים צמתים או זהויות חדשות.',
+        edges: [
+          { rel: 'post 5107 → documents', to: 'המספר 776', id: 'node 9e59d335…', st: 'להצעה' },
+          { rel: 'post 5107 → documents', to: 'המספר 1335', id: 'node 90d7c092…', st: 'להצעה' },
+          { rel: 'post 5107 → mentions', to: 'ישות הבחירות', id: 'entity 2bb53dbf…', st: 'להצעה' }
+        ],
+        treeNote: 'שלושה חיבורים (edges) בלבד, ללא שינוי סכימה. post_gematria_links לא בשימוש: ב־wp_id של 5107 יש NULL ולא ממציאים מזהה.',
+        mBadge: 'נוסח אושר עקרונית · צוריאל 6.12',
+        mItems: [ { h: '', t: '״מאחורי שני הגושים עומד כוח אחד — הבורא. דווקא בתוך המאבק וההסתרה שבין הימין לשמאל, מתגלים לנו רמזים לביאת המשיח ולאחדות שמאחורי המציאות.״' } ],
+        mNote: 'זה נוסח בעל האתר, כפי שנמסר. המערכת לא ניסחה אותו ולא הוסיפה לו דבר. שיטות החישוב והמקורות מוצגים בנפרד, בכרטיס הבא.',
+        sources: [ 'דניאל יב, יב–יג · קורפוס התנ״ך של האתר', 'פוסט 5107 · היחידה ״ימין ושמאול תפרצי״ · נוספה 16.11.2026', 'יניב לוי · התקבל 1.12.2026 · נוסף למאגר 6.12.2026', 'חישובי מנוע: fn_method_profile · מספרי מנוע בלבד' ]
+      },
+      {
+        mapIntro: 'בפוסט 5112 היחידה כבר קיימת במפה. תחנה רשומה עדיין אין, ולכן אין הילה.',
+        map: [
+          { t: 'טיסה 1073 — רמזים חזקים', s: 'פוסט 5112' },
+          { t: 'רמזי תשפ״ז — שמחה והודיה', s: 'יחידה · תאריך הוספה לא הוכח', hot: true, b: 'ללא תחנה רשומה' }
+        ],
+        mapNote: 'בלי הוכחת רגע הוספה אין תאריך תחנה, ולכן אין סימון חדש במפה ואין עדכון בטיקר. הרמז נשאר ביחידה כפי שהוא.',
+        ticker: '787 — תשפ״ז, ושמחת בחגך',
+        tickerNote: 'לא יוצג כחדש: אין תאריך הוספה מוכח. השורה מדגימה את הניסוח רק כשהתחנה תירשם.',
+        proofs: [
+          'האימות הוא של החישוב במנוע בלבד (787 ברגיל, שלושה ביטויים)',
+          'פרסום ותאריך נבדקים בנפרד: הרמז כבר מופיע בפוסט',
+          'התחנה תירשם רק אחרי הוכחת זוג revisions',
+          'עד אז: כל משטח מציג את היחידה כפי שהיא'
+        ],
+        treeIntro: 'כאן אין חיבורים חדשים לכתיבה עד שהתחנה תירשם.',
+        edges: [
+          { rel: 'post 5112 → documents', to: 'המספר 787', id: 'צומת קיים · דורש אימות', st: 'ממתין' }
+        ],
+        treeNote: 'אין כתיבה מוצעת במקרה זה. המקרה משמש להדגמת כלל ״אין תאריך מוכח — אין תחנה״.',
+        mBadge: 'טיוטה · ממתינה לאישור צוריאל',
+        mItems: [ { h: 'מה נמצא', t: 'שלושה ביטויים ששווים 787 ברגיל, אחד מהם השנה עצמה.' }, { h: 'מבוסס על דברי הפוסט', t: '״לטוס מתוך שמחה. לחזור מתוך הודיה.״' }, { h: 'מה לא נטען', t: 'אין כאן תחזית. המשמעות נשארת התבוננות.' } ],
+        mNote: 'הנוסח כאן טיוטה בלבד, על בסיס דברי הפוסט. עד אישור התיבה אינה מוצגת בציבור.',
+        sources: [ 'דברים טז, יד · נוסח המענה לברכת הגומל', 'פוסט 5112 · טיסה 1073 · יחידת רמזי תשפ״ז', 'חישובי מנוע: fn_method_profile · 787 ברגיל · מספרי מנוע בלבד' ]
+      }
+    ];
+  }
+  renderVals() {
+    var S = this.state, self = this;
+    var TH = {
+      night: { page: '#060d22', panel: '#0c1a40', soft: '#14307a', ink: '#f5f5f0', muted: '#b4c0de', gold: '#f9ba3f', blue: '#a8c7ff', teal: '#69ded7' },
+      day: { page: '#f2f5fc', panel: '#e4eaf8', soft: '#c9d6f3', ink: '#0c1838', muted: '#41507a', gold: '#865600', blue: '#1c3f9c', teal: '#0a6a66' },
+      parchment: { page: '#f3ead4', panel: '#eadfc0', soft: '#dccb9b', ink: '#271c08', muted: '#584623', gold: '#7f4c00', blue: '#1c3a72', teal: '#0a5a55' }
+    };
+    var t = TH[this.props.theme] || TH.night;
+    var themeVars = '--page:' + t.page + ';--panel:' + t.panel + ';--soft:' + t.soft + ';--ink:' + t.ink + ';--muted:' + t.muted + ';--gold:' + t.gold + ';--blue:' + t.blue + ';--teal:' + t.teal + ';';
+    var D = this.data(), C = D[S.c], Q = this.seq()[S.c];
+    var NAMES = ['מפת המציאות', 'כותרת שמתעוררת', 'נקודת הגילוי ביחידה', 'משמעות הגילוי', 'ציר ההתגלות', 'העת הזאת', 'חיבורים לעץ'];
+    var last = NAMES.length - 1;
+    var pill = function (on) { return 'min-height:44px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;font-size:13.5px;font-weight:700;white-space:nowrap;background:' + (on ? 'linear-gradient(135deg,#ffd57a,var(--gold) 60%,#c98410)' : 'color-mix(in srgb,var(--blue) 13%,transparent)') + ';color:' + (on ? '#1b1400' : 'var(--ink)'); };
+    var go = function (n) { self.setState({ step: Math.max(0, Math.min(last, n)) }); };
+    var cases = D.map(function (d, i) { return { label: d.label, on: S.c === i, style: pill(S.c === i), pick: function () { self.setState({ c: i, scrub: 99 }); } }; });
+    var steps = NAMES.map(function (nm, i) {
+      var on = S.step === i, done = i < S.step;
+      return { n: String(i + 1), aria: 'שלב ' + (i + 1) + ' מתוך 7: ' + nm, cur: on ? 'step' : 'false', pick: function () { go(i); },
+        bar: 'display:block;height:' + (on ? 5 : 3) + 'px;border-radius:3px;background:' + (on || done ? 'var(--gold)' : 'color-mix(in srgb,var(--blue) 30%,transparent)') + ';box-shadow:' + (on ? '0 0 10px var(--gold)' : 'none') + ';transition:all .3s',
+        num: 'text-align:center;font-size:11.5px;font-weight:' + (on ? 800 : 500) + ';color:' + (on ? 'var(--gold)' : 'var(--muted)') };
+    });
+    var map = Q.map.map(function (m) {
+      return { t: m.t, s: m.s, b: m.b || '',
+        style: 'display:flex;align-items:center;gap:12px;padding:14px 12px;margin-bottom:8px;border-radius:16px;background:' + (m.hot ? 'color-mix(in srgb,var(--gold) 12%,transparent)' : 'color-mix(in srgb,var(--panel) 80%,transparent)') + ';box-shadow:0 0 0 ' + (m.hot ? 2 : 1) + 'px ' + (m.hot ? 'var(--gold)' : 'color-mix(in srgb,var(--blue) 24%,transparent)'),
+        dot: 'flex:none;width:14px;height:14px;border-radius:50%;background:' + (m.hot ? 'var(--gold)' : 'var(--page)') + ';border:2px solid ' + (m.hot ? 'var(--gold)' : 'var(--blue)') + ';' + (m.hot ? 'animation:halo 3.2s ease-out infinite' : ''),
+        badge: m.b ? 'flex:none;font-size:11px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,#ffd57a,var(--gold));padding:3px 10px;border-radius:999px' : 'display:none' };
+    });
+    var wave = C.wave.map(function (w) { return { t: w.t, why: w.why, ref: w.ref }; });
+    var stations = C.stations.map(function (x, i) {
+      var cur = Math.min(S.scrub, C.stations.length - 1) === i, lastSt = i === C.stations.length - 1;
+      return { date: x.date, aria: x.date + ' · ' + x.title, on: cur, pick: function () { self.setState({ scrub: i }); }, col: cur ? 'var(--gold)' : 'var(--muted)',
+        dot: 'position:relative;z-index:2;width:' + (cur ? 20 : 14) + 'px;height:' + (cur ? 20 : 14) + 'px;border-radius:50%;background:' + (cur ? 'var(--gold)' : 'var(--page)') + ';border:2px solid ' + (lastSt && !cur ? 'var(--teal)' : 'var(--gold)') + ';box-shadow:' + (cur ? '0 0 18px var(--gold)' : 'none') + ';transition:all .3s' };
+    });
+    var si = Math.min(S.scrub, C.stations.length - 1), cs = C.stations[si], isLast = si === C.stations.length - 1;
+    var cur = { evidence: cs.ev, title: cs.title, meaning: cs.meaning, prom: isLast ? 'מוארת עכשיו' : 'נשמרת · בולטות פחתה', count: (si + 1) + ' מתוך ' + C.stations.length + ' תחנות' };
+    var atStart = S.step === 0, atEnd = S.step === last;
+    var navBase = 'min-height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;';
+    return {
+      themeVars: themeVars, cases: cases, steps: steps, K: C.K, Q: Q, rows: C.rows, quotes: C.quotes, meaning: C.meaning,
+      wave: wave, stations: stations, cur: cur, now: C.now, nowLinks: C.nowLinks,
+      s0: S.step === 0, s1: S.step === 1, s2: S.step === 2, s3: S.step === 3, s4: S.step === 4, s5: S.step === 5, s6: S.step === 6,
+      mItems: Q.mItems, sources: Q.sources.map(function (x) { return { t: x }; }), map: map, proofs: Q.proofs.map(function (p) { return { t: p }; }), edges: Q.edges,
+      announce: 'שלב ' + (S.step + 1) + ' מתוך 7: ' + NAMES[S.step],
+      open: S.open, openLabel: S.open ? 'סגור את התחנה' : 'פתח את התחנה: פסוקים', openMark: S.open ? '▲' : '▼',
+      toggleOpen: function () { self.setState({ open: !S.open }); },
+      prev: function () { go(S.step - 1); }, next: function () { go(S.step + 1); },
+      prevOff: atStart, nextOff: atEnd,
+      prevAria: atStart ? 'הקודם, אין שלב קודם' : 'לשלב הקודם: ' + NAMES[S.step - 1],
+      nextAria: atEnd ? 'הבא, זה השלב האחרון' : 'לשלב הבא: ' + NAMES[S.step + 1],
+      nextLabel: atEnd ? 'סוף המסלול' : NAMES[S.step + 1],
+      prevStyle: navBase + 'flex:none;width:104px;background:color-mix(in srgb,var(--blue) 13%,transparent);color:var(--ink);opacity:' + (atStart ? .45 : 1),
+      nextStyle: navBase + 'flex:1;background:linear-gradient(135deg,#ffd57a,var(--gold) 60%,#c98410);color:#1b1400;opacity:' + (atEnd ? .5 : 1)
+    };
+  }
+}
+</script>
+</body>
+</html>

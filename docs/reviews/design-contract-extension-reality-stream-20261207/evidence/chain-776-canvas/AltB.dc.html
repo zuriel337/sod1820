@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>חלופה ב׳ · השרשרת · 776</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.b{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
+.b:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:10px}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes rise{from{transform:translateY(70px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes inA{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes inB{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes barA{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes barB{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes beam{0%,100%{opacity:.55}50%{opacity:.95}}
+@keyframes glow{0%,100%{box-shadow:0 0 8px var(--gold)}50%{box-shadow:0 0 22px var(--gold)}}
+.thread{transform-origin:top;animation:grow 1.8s cubic-bezier(.3,.7,.2,1) both}
+.beam{animation:beam 6s ease-in-out infinite}
+.node{animation:glow 4s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+
+<div dir="rtl" lang="he" style="position:relative;width:390px;height:844px;overflow:hidden;font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:linear-gradient(90deg,transparent 0,color-mix(in srgb,var(--soft) 55%,transparent) 88%,transparent 100%),radial-gradient(100% 45% at 85% 0%,color-mix(in srgb,var(--soft) 75%,transparent),transparent 70%),var(--page);{{ themeVars }}">
+
+<!-- ===== HOME: the thread ===== -->
+<sc-if value="{{ showHome }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute;inset:0;overflow-y:auto;padding:64px 0 64px;transition:filter .4s,transform .4s;{{ homeDim }}">
+  <div style="position:relative;padding:8px 26px 10px 26px">
+    <div style="font-size:11.5px;letter-spacing:.18em;color:var(--gold);font-weight:700">שרשרת הגילויים</div>
+    <div style="display:flex;align-items:flex-end;gap:14px;margin-top:2px">
+      <h1 style="margin:0;font-size:92px;line-height:.95;font-weight:800;color:var(--gold);text-shadow:0 0 34px color-mix(in srgb,var(--gold) 50%,transparent)">776</h1>
+      <div style="padding-bottom:10px;font-size:22px;font-weight:700;line-height:1.2">ביאת<br>המשיח</div>
+    </div>
+    <p style="margin:12px 0 0;font-size:14.5px;line-height:1.6;color:var(--muted);max-width:310px">אותו מספר, מגיע מכמה כיוונים. כל חוליה בשרשרת נפתחת לקריאה, שיטה אחר שיטה.</p>
+  </div>
+
+  <div style="position:relative;margin-top:14px;padding:0 0 10px">
+    <div class="thread" style="position:absolute;right:36px;top:0;bottom:60px;width:2px;background:linear-gradient(180deg,var(--gold),color-mix(in srgb,var(--gold) 30%,transparent) 80%,transparent)"></div>
+    <div class="beam" style="position:absolute;right:20px;top:0;bottom:60px;width:34px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 16%,transparent),transparent)"></div>
+    <sc-for list="{{ links }}" as="l" hint-placeholder-count="5">
+      <button class="b" onClick="{{ l.pick }}" style="{{ l.box }}">
+        <span class="node" style="{{ l.dot }}"></span>
+        <span style="display:block">
+          <span style="display:block;font-size:11.5px;font-weight:700;color:{{ l.tagColor }}">{{ l.tag }}</span>
+          <span style="display:block;font-size:20px;font-weight:700;line-height:1.3;margin-top:1px">{{ l.ph }}</span>
+          <span style="display:block;font-size:14px;color:var(--muted);margin-top:2px">{{ l.line }}</span>
+        </span>
+      </button>
+    </sc-for>
+    <div style="padding:18px 80px 0 26px;font-size:12px;line-height:1.6;color:var(--muted);opacity:.85">עוד חוליה בדרך. החוט ממשיך כל עוד יש גילוי מאומת שמצטרף אליו.</div>
+  </div>
+  <p style="margin:8px 26px 0;font-size:11.5px;line-height:1.6;color:var(--muted)">פריוויו עיצובי בלבד. תוכן לפי יומן ca3bb4bf ואימות קריאה במנוע; לא נכתב דבר למסד ולא פורסם.</p>
+</div>
+</sc-if>
+
+<!-- ===== SHEET: stepwise reading ===== -->
+<sc-if value="{{ showSheet }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;right:0;bottom:56px;top:104px;z-index:20;border-radius:30px 30px 0 0;display:flex;flex-direction:column;background:linear-gradient(180deg,color-mix(in srgb,var(--soft) 60%,var(--page)),var(--page) 70%);box-shadow:0 -24px 60px color-mix(in srgb,var(--page) 80%,transparent),0 -1px 0 color-mix(in srgb,var(--gold) 34%,transparent);animation:rise .55s cubic-bezier(.2,.8,.2,1) both">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 22px 0 14px">
+    <div style="font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700">חלונית הגילוי · {{ stepName }}</div>
+    <button class="b" onClick="{{ goHome }}" aria-label="סגור את החלונית" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:6px 28px 8px;{{ stepAnim }}">
+
+    <sc-if value="{{ step0 }}" hint-placeholder-val="{{ true }}">
+    <div style="position:relative;padding-top:10px">
+      <div style="position:absolute;right:5px;top:44px;bottom:44px;width:2px;background:linear-gradient(180deg,var(--gold),var(--blue))"></div>
+      <div style="padding-right:30px;position:relative">
+        <span style="position:absolute;right:0;top:12px;width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 16px var(--gold)"></span>
+        <div style="font-size:12.5px;color:var(--muted)">כתיב המקור</div>
+        <div style="font-size:31px;font-weight:800;line-height:1.2">{{ d.ph }}</div>
+        <div style="font-size:19px;font-weight:700;color:var(--gold);margin-top:2px">= 776 · {{ d.mA }}</div>
+      </div>
+      <div style="padding:18px 30px 18px 0;margin-right:30px;font-size:13px;color:var(--blue);font-weight:500">אותו מספר, שיטה אחרת</div>
+      <div style="padding-right:30px;position:relative">
+        <span style="position:absolute;right:0;top:12px;width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 16px var(--blue)"></span>
+        <div style="font-size:12.5px;color:var(--muted)">עוגן הזהב</div>
+        <div style="font-size:31px;font-weight:800;line-height:1.2">ביאת המשיח</div>
+        <div style="font-size:19px;font-weight:700;color:var(--blue);margin-top:2px">= 776 · רגיל</div>
+      </div>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ step1 }}" hint-placeholder-val="{{ false }}">
+    <div style="padding-top:12px">
+      <div style="font-size:13px;color:var(--muted)">שתי שיטות, שני חישובים, מספר אחד</div>
+      <div style="display:flex;gap:26px;margin-top:14px;align-items:flex-end">
+        <div><div style="font-size:64px;font-weight:800;line-height:1;color:var(--gold)">776</div><div style="font-size:15px;font-weight:700;margin-top:4px">{{ d.ph }}</div><div style="font-size:12.5px;color:var(--teal);font-weight:700">{{ d.mA }}</div></div>
+        <div style="padding-bottom:30px;font-size:30px;color:var(--muted)">=</div>
+        <div><div style="font-size:64px;font-weight:800;line-height:1;color:var(--blue)">776</div><div style="font-size:15px;font-weight:700;margin-top:4px">ביאת המשיח</div><div style="font-size:12.5px;color:var(--teal);font-weight:700">רגיל</div></div>
+      </div>
+      <p style="margin:18px 0 0;font-size:14px;line-height:1.65">{{ d.x1 }}</p>
+      <p style="margin:10px 0 0;font-size:13px;line-height:1.65;color:var(--muted)">שוויון חשבוני בין שיטות שונות הוא נקודת התחלה לבדיקה. הוא אינו הוכחה ואינו קובע סיבתיות או פרשנות.</p>
+    </div>
+    </sc-if>
+
+    <sc-if value="{{ step2 }}" hint-placeholder-val="{{ false }}">
+    <div style="padding-top:8px">
+      <sc-for list="{{ defs }}" as="f" hint-placeholder-count="4">
+        <div style="padding:13px 0 12px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 26%,transparent),transparent) bottom/100% 1px no-repeat">
+          <div style="font-size:11.5px;letter-spacing:.12em;color:var(--gold);font-weight:700">{{ f.k }}</div>
+          <div style="font-size:14.5px;line-height:1.55;margin-top:2px;color:{{ f.color }}">{{ f.v }}</div>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:8px;padding:6px 18px 14px 18px">
+    <button class="b" onClick="{{ prev }}" style="min-height:46px;min-width:70px;padding:0 10px;font-size:14px;color:var(--blue);opacity:{{ prevOp }}">הקודם</button>
+    <div aria-hidden="true" style="flex:1;display:flex;justify-content:center;gap:8px">
+      <sc-for list="{{ stepDots }}" as="p" hint-placeholder-count="3"><span style="{{ p.style }}"></span></sc-for>
+    </div>
+    <sc-if value="{{ notLast }}" hint-placeholder-val="{{ true }}">
+      <button class="b" onClick="{{ next }}" style="min-height:46px;padding:0 24px;border-radius:999px;display:inline-flex;align-items:center;font-weight:700;font-size:14.5px;color:#1b1400;background:linear-gradient(135deg,#ffd57a,var(--gold) 55%,#c98410)">הבא</button>
+    </sc-if>
+    <sc-if value="{{ isLast }}" hint-placeholder-val="{{ false }}">
+      <button class="b" onClick="{{ goNumber }}" style="min-height:46px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;font-weight:700;font-size:14.5px;color:#1b1400;background:linear-gradient(135deg,#ffd57a,var(--gold) 55%,#c98410)">העמק במספרים</button>
+    </sc-if>
+  </div>
+</div>
+</sc-if>
+
+<!-- ===== NUMBER: convergence ruler ===== -->
+<sc-if value="{{ showNumber }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;padding:64px 24px 76px;z-index:10;background:radial-gradient(110% 40% at 80% 0%,color-mix(in srgb,var(--soft) 70%,transparent),transparent 75%),var(--page);animation:fade .5s both">
+  <button class="b" onClick="{{ backSheet }}" style="min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--blue)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>חזרה לקריאה</button>
+  <div style="font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-top:4px">סרגל ההתכנסות</div>
+  <div style="display:flex;align-items:baseline;gap:12px"><h2 style="margin:0;font-size:64px;line-height:1.05;font-weight:800;color:var(--gold)">776</h2><span style="font-size:14.5px;color:var(--muted)">= 2³ × 97</span></div>
+  <p style="margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--muted)">כל שורה היא ביטוי אחד, כל נקודה היא שיטה. הקו הזהב הוא 776. הקש על שורה כדי לראות את הערכים.</p>
+  <div style="display:flex;gap:16px;margin-top:12px;font-size:12px;align-items:center;flex-wrap:wrap">
+    <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:var(--gold)"></span>מסתתר</span>
+    <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:var(--blue)"></span>רגיל · גדול</span>
+    <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:50%;background:var(--teal)"></span>מילוי</span>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:12px">
+    <button class="b" onClick="{{ zoomOut }}" aria-pressed="{{ zoomOutOn }}" style="{{ chipA }}">0–2000</button>
+    <button class="b" onClick="{{ zoomIn }}" aria-pressed="{{ zoomInOn }}" style="{{ chipB }}">הגדלה סביב 776</button>
+  </div>
+  <div style="position:relative;margin-top:10px">
+    <div style="{{ goldLine }}"></div>
+    <sc-for list="{{ ruler }}" as="r" hint-placeholder-count="5">
+      <button class="b" onClick="{{ r.pick }}" aria-pressed="{{ r.on }}" style="display:block;width:100%;position:relative;height:64px;padding:0">
+        <span style="{{ r.label }}">{{ r.ph }}</span>
+        <span style="position:absolute;left:0;right:0;top:44px;height:1px;background:color-mix(in srgb,var(--muted) 40%,transparent)"></span>
+        <sc-for list="{{ r.dots }}" as="p" hint-placeholder-count="4"><span style="{{ p.style }}"></span></sc-for>
+      </button>
+    </sc-for>
+  </div>
+  <div style="margin-top:6px;min-height:64px;animation:fade .3s both"><div style="font-size:15px;font-weight:700">{{ cap.ph }}</div><div style="font-size:13px;line-height:1.7;color:var(--muted)">{{ cap.vals }}</div><div style="font-size:12.5px;line-height:1.55;color:var(--gold)">{{ cap.note }}</div></div>
+  <div style="padding-top:14px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 26%,transparent),transparent) top/100% 1px no-repeat">
+    <div style="font-size:11px;letter-spacing:.14em;color:var(--blue);font-weight:700">נוסח עם שנה · קבוצה נפרדת</div>
+    <div style="font-size:14.5px;margin-top:4px">הימין נגד השמאל תשפ״ז · 1335 ברגיל</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:2px">לפי היומן; לא חושב מחדש כאן.</div>
+    <p style="margin:12px 0 0;font-size:12.5px;line-height:1.6;color:var(--muted)"><span style="color:var(--gold);font-weight:700">פרשנות · מיוחסת ליניב, מחוץ לממצא:</span> [טקסט הפרשנות יוזן על ידי הבעלים]. אינה נבואה ואינה עובדה של המערכת.</p>
+  </div>
+  <button class="b" onClick="{{ goWorld }}" style="margin-top:14px;min-height:50px;width:100%;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:15.5px;color:#1b1400;background:linear-gradient(135deg,#ffd57a,var(--gold) 55%,#c98410);box-shadow:0 8px 30px color-mix(in srgb,var(--gold) 34%,transparent)">החוט ממשיך אל העולם<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1b1400" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+</div>
+</sc-if>
+
+<!-- ===== WORLD: discovery timeline ===== -->
+<sc-if value="{{ showWorld }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;overflow-y:auto;padding:64px 26px 76px;z-index:10;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--soft) 50%,transparent) 88%,transparent),radial-gradient(120% 45% at 85% 6%,color-mix(in srgb,var(--soft) 80%,transparent),transparent 72%),var(--page)">
+  <button class="b" onClick="{{ goNumber }}" style="min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--blue)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>חזרה לסרגל</button>
+  <div style="font-size:11px;letter-spacing:.16em;color:var(--gold);font-weight:700;margin-top:4px">עולם · 776 · ציר הגילוי</div>
+  <h2 style="margin:0;font-size:30px;font-weight:700">ביאת המשיח</h2>
+  <div style="position:relative;margin-top:14px">
+    <div class="thread" style="position:absolute;right:5px;top:8px;bottom:8px;width:2px;background:linear-gradient(180deg,var(--gold),color-mix(in srgb,var(--gold) 20%,transparent))"></div>
+    <sc-for list="{{ tl }}" as="e" hint-placeholder-count="4">
+      <div style="position:relative;padding:0 32px 22px 0;animation:inA .7s both;animation-delay:{{ e.delay }}">
+        <span style="{{ e.dot }}"></span>
+        <div style="font-size:12px;font-weight:700;color:{{ e.kc }}">{{ e.date }} · {{ e.kind }}</div>
+        <div style="font-size:16px;font-weight:700;line-height:1.4;margin-top:2px">{{ e.t }}</div>
+        <div style="font-size:12.5px;line-height:1.5;color:var(--muted)">{{ e.s }}</div>
+      </div>
+    </sc-for>
+  </div>
+  <div style="font-size:11px;letter-spacing:.14em;color:var(--blue);font-weight:700;margin-top:4px">חמש תצוגות · אותו עץ</div>
+  <div style="display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:4px">
+    <sc-for list="{{ views }}" as="v" hint-placeholder-count="5">
+      <button class="b" onClick="{{ v.pick }}" aria-pressed="{{ v.on }}" style="{{ v.style }}">{{ v.label }}</button>
+    </sc-for>
+  </div>
+  <p style="margin:6px 0 0;font-size:13px;line-height:1.55;color:var(--muted)">{{ viewNote }}</p>
+  <p style="margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--muted)">בעץ: 14 קשרי פוסט · 3 צפנים ציבוריים · 195 פריטי תמונה · 208 ביטויים בסריקה. ספירות חומר, לא ראיות עצמאיות. קישורים קנוניים (<span dir="ltr">a href</span>) נשמרים; ללא דפי כפילות וללא נושא חדש אוטומטי.</p>
+</div>
+</sc-if>
+
+<!-- ===== TICKER ===== -->
+<div style="position:absolute;top:0;left:0;right:0;height:60px;z-index:40;display:flex;align-items:center;padding:0 8px 0 10px;background:linear-gradient(180deg,color-mix(in srgb,var(--page) 96%,transparent),color-mix(in srgb,var(--page) 76%,transparent) 70%,transparent)">
+  <button class="b" onClick="{{ toggleTick }}" aria-label="פתח את ההקשר המדויק של הגילוי" aria-expanded="{{ tickOpen }}" style="flex:1;min-width:0;min-height:48px;display:flex;flex-direction:column;justify-content:center;overflow:hidden">
+    <span style="display:block;{{ rib.anim }}">
+      <span style="display:block;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><span style="color:var(--gold)">776 ·</span> {{ rib.text }}</span>
+      <span style="display:block;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ rib.meta }}</span>
+    </span>
+  </button>
+  <button class="b" onClick="{{ togglePause }}" aria-label="{{ pauseLabel }}" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ pauseD }}"/></svg></button>
+  <span aria-hidden="true" style="position:absolute;right:10px;left:10px;bottom:3px;height:1.5px;background:color-mix(in srgb,var(--gold) 14%,transparent)"></span>
+  <span aria-hidden="true" style="position:absolute;right:10px;left:10px;bottom:3px;height:1.5px;background:var(--gold);transform-origin:right;{{ rib.bar }}"></span>
+</div>
+
+<sc-if value="{{ tickOpen }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;top:58px;left:12px;right:12px;z-index:39;padding:18px 22px 16px;border-radius:0 0 26px 26px;background:linear-gradient(180deg,color-mix(in srgb,var(--soft) 80%,var(--page)),color-mix(in srgb,var(--panel) 94%,var(--page)));box-shadow:0 22px 50px color-mix(in srgb,var(--page) 85%,transparent);animation:inA .35s both">
+  <div style="font-size:11px;letter-spacing:.14em;color:var(--gold);font-weight:700">ההקשר המדויק</div>
+  <div style="font-size:20px;font-weight:700;line-height:1.35;margin-top:4px">{{ rib.text }}</div>
+  <div style="font-size:13px;color:var(--teal);font-weight:700;margin-top:6px">שיטה: {{ rib.method }}</div>
+  <div style="font-size:12.5px;color:var(--muted);margin-top:2px">{{ rib.meta }}</div>
+  <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+    <button class="b" onClick="{{ rib.open }}" style="min-height:44px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;font-weight:700;font-size:14px;color:#1b1400;background:linear-gradient(135deg,#ffd57a,var(--gold) 55%,#c98410)">פתח את החוליה</button>
+    <button class="b" onClick="{{ toggleTick }}" style="min-height:44px;padding:0 10px;font-size:13.5px;color:var(--blue)">סגור</button>
+  </div>
+  <p style="margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.5">מתחלף כל כ־5 שניות, עם קו התקדמות דק. עוצר ב־⏸ ובהעדפת הפחתת תנועה. לא מוביל לדף מספר כללי.</p>
+</div>
+</sc-if>
+
+<nav aria-label="בקרת פריוויו" style="position:absolute;left:0;right:0;bottom:0;height:56px;z-index:50;display:flex;background:linear-gradient(0deg,var(--page) 55%,transparent)">
+  <sc-for list="{{ dock }}" as="k" hint-placeholder-count="5">
+    <button class="b" onClick="{{ k.pick }}" aria-current="{{ k.on }}" style="{{ k.style }}">{{ k.label }}</button>
+  </sc-for>
+</nav>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["night","day","parchment"],"default":"night","section":"ערכת צבע"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { screen: 'home', tick: 0, paused: false, tickOpen: false, sel: 1, step: 0, zoom: false, row: 1, wv: 0 };
+  }
+  componentDidMount() {
+    var rm = false;
+    try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (rm) { this.setState({ paused: true }); return; }
+    this._t = setInterval(() => {
+      if (!this.state.paused && !this.state.tickOpen) this.setState({ tick: (this.state.tick + 1) % 3 });
+    }, 5200);
+  }
+  componentWillUnmount() { clearInterval(this._t); }
+  renderVals() {
+    var S = this.state, set = (o) => () => this.setState(o);
+    var TH = {
+      night: { page: '#060d22', panel: '#0c1a40', soft: '#14307a', ink: '#f5f5f0', muted: '#b4c0de', gold: '#f9ba3f', blue: '#a8c7ff', teal: '#69ded7' },
+      day: { page: '#f2f5fc', panel: '#e4eaf8', soft: '#c9d6f3', ink: '#0c1838', muted: '#41507a', gold: '#865600', blue: '#1c3f9c', teal: '#0a6a66' },
+      parchment: { page: '#f3ead4', panel: '#eadfc0', soft: '#dccb9b', ink: '#271c08', muted: '#584623', gold: '#7f4c00', blue: '#1c3a72', teal: '#0a5a55' }
+    };
+    var t = TH[this.props.theme] || TH.night;
+    var themeVars = '--page:' + t.page + ';--panel:' + t.panel + ';--soft:' + t.soft + ';--ink:' + t.ink + ';--muted:' + t.muted + ';--gold:' + t.gold + ';--blue:' + t.blue + ';--teal:' + t.teal + ';';
+    var sc = S.screen;
+
+    var L = [
+      { ph: 'ביאת המשיח', mA: 'רגיל', tag: 'עוגן · 776 ברגיל', line: 'ישות הליבה. מכאן יוצאת השרשרת.', ok: true },
+      { ph: 'הימין נגד השמאל', mA: 'מסתתר', tag: 'חוליה חדשה · ממתינה', line: '776 במסתתר · 1426 במסתתר גדול', ok: false,
+        st: 'ממתין בתור הסקירה · לא קודם לעץ ולא פורסם', cr: 'יניב לוי', ctx: 'ימין מול שמאל. ברגיל: 548.', hist: '6.12.2026 · נקלט כמועמד בתור הסקירה', x1: 'במסתתר גדול הביטוי נותן 1426. הנתון הזה מוצג כאן כמידע, לא כקידום.' },
+      { ph: 'חשך ואור', mA: 'מסתתר', tag: 'חוליה · מאומתת בכתיב', line: '776 במסתתר · חושך ואור = 780', ok: true,
+        st: 'מאומת במנוע הרשום · אימות כתיב חי', cr: 'אימות כתיב חי, 6.12.2026', ctx: 'כתיב חסר. בכתיב מלא ״חושך ואור״ התוצאה במסתתר היא 780.', hist: '6.12.2026 · נבדק במנוע הרשום', x1: 'בכתיב ״חושך ואור״ התוצאה 780. שני הכתיבים מוצגים בנפרד ולא מאוחדים.' },
+      { ph: 'יעקב ועשו', mA: 'מסתתר', tag: 'חוליה · מאומתת', line: '776 במסתתר ובמסתתר גדול', ok: true,
+        st: 'מאומת במנוע הרשום · אימות כתיב חי', cr: 'אימות כתיב חי, 6.12.2026', ctx: 'גם במסתתר גדול: 776. בכתיב ״יעקב ועשיו״ — 776 לפי היומן, לא נבדק כאן.', hist: '6.12.2026 · נבדק במנוע הרשום', x1: 'המסתתר והמסתתר הגדול מתלכדים כאן על אותו מספר.' },
+      { ph: 'פוסט 1348', mA: '', tag: 'פוסט · 11.5.2015', line: 'המקום שבו הכול התחיל · עובר לעולם', ok: true }
+    ];
+    var links = L.map((l, i) => ({
+      ph: l.ph, tag: l.tag, line: l.line, tagColor: l.ok ? 'var(--gold)' : 'var(--blue)',
+      box: 'display:flex;gap:18px;width:100%;box-sizing:border-box;min-height:92px;padding:14px 20px 14px 22px;align-items:flex-start;animation:inA .8s both;animation-delay:' + (0.3 + i * 0.35) + 's',
+      dot: 'flex:none;margin-top:6px;margin-right:6px;width:' + (i === 0 ? 16 : 12) + 'px;height:' + (i === 0 ? 16 : 12) + 'px;border-radius:50%;background:' + (l.ok ? 'var(--gold)' : 'var(--page)') + ';border:2px solid var(--gold);position:relative;z-index:2;',
+      pick: i === 4 ? set({ screen: 'world' }) : set({ screen: 'sheet', sel: i === 0 ? 1 : i, step: 0, tickOpen: false })
+    }));
+
+    var cur = L[S.sel];
+    var d = { ph: cur.ph, mA: cur.mA, x1: cur.x1 };
+    var defs = [
+      { k: 'סטטוס', v: cur.st, color: cur.ok ? 'var(--teal)' : 'var(--gold)' },
+      { k: 'קרדיט', v: cur.cr, color: 'var(--ink)' },
+      { k: 'הקשר', v: cur.ctx, color: 'var(--ink)' },
+      { k: 'היסטוריה', v: cur.hist, color: 'var(--ink)' }
+    ];
+    var SN = ['המשפט', 'השיטות', 'המקור'];
+    var stepDots = [0, 1, 2].map((i) => ({ style: 'display:block;height:4px;border-radius:2px;width:' + (i === S.step ? 26 : 8) + 'px;background:' + (i === S.step ? 'var(--gold)' : 'var(--muted)') + ';opacity:' + (i === S.step ? 1 : .45) + ';transition:width .3s' }));
+
+    var RIB = [
+      { text: 'הימין נגד השמאל = 776 · ביאת המשיח = 776', meta: 'מסתתר · רגיל — יניב לוי, ממתין לאישור', method: 'מסתתר מול רגיל', sel: 1 },
+      { text: 'חשך ואור = 776 · חושך ואור = 780', meta: 'מסתתר — אימות כתיב חי', method: 'מסתתר', sel: 2 },
+      { text: 'יעקב ועשו = 776 · מסתתר וגם מסתתר גדול', meta: 'מנוע רשום — אימות כתיב חי', method: 'מסתתר, מסתתר גדול', sel: 3 }
+    ];
+    var rc = RIB[S.tick % 3], par = S.tick % 2;
+    var rib = {
+      text: rc.text.replace(' = 776 ·', ' = 776 ·'), meta: rc.meta, method: rc.method,
+      anim: par ? 'animation:inA .6s both' : 'animation:inB .6s both',
+      bar: 'animation:' + (par ? 'barA' : 'barB') + ' 5.2s linear both;' + (S.paused || S.tickOpen ? 'animation-play-state:paused;' : ''),
+      open: set({ screen: 'sheet', sel: rc.sel, step: 0, tickOpen: false })
+    };
+
+    var E = [
+      { ph: 'ביאת המשיח', pts: [['רגיל', 776], ['גדול', 776], ['מסתתר', 1003], ['מילוי', 1852]] },
+      { ph: 'הימין נגד השמאל', pts: [['רגיל', 548], ['מסתתר', 776], ['מסתתר גדול', 1426], ['מילוי', 1504]], note: 'ממתין בתור הסקירה; לא קודם.' },
+      { ph: 'חשך ואור', pts: [['רגיל', 541], ['מסתתר', 776], ['מילוי', 1543]] },
+      { ph: 'חושך ואור', pts: [['רגיל', 547], ['מסתתר', 780], ['מילוי', 1565]], note: '780 קרוב ל־776 אך אינו שווה. בהגדלה רואים את הפער.' },
+      { ph: 'יעקב ועשו', pts: [['רגיל', 564], ['מסתתר', 776], ['מסתתר גדול', 776], ['מילוי', 1282]] }
+    ];
+    var lo = S.zoom ? 740 : 0, hi = S.zoom ? 820 : 2000, W = 300, X0 = 21;
+    var xOf = (v) => X0 + (v - lo) / (hi - lo) * W;
+    var colOf = (m) => (m.indexOf('מסתתר') === 0 ? 'var(--gold)' : (m === 'מילוי' ? 'var(--teal)' : 'var(--blue)'));
+    var ruler = E.map((r, i) => {
+      var on = S.row === i;
+      return {
+        ph: r.ph, on: on, pick: set({ row: i }),
+        label: 'position:absolute;right:0;top:6px;font-size:15px;font-weight:' + (on ? 800 : 500) + ';color:' + (on ? 'var(--ink)' : 'var(--muted)'),
+        dots: r.pts.map((p) => {
+          var inR = p[1] >= lo && p[1] <= hi, hit = p[1] === 776;
+          return { style: 'position:absolute;top:' + (hit ? 38 : 39) + 'px;width:' + (hit ? 14 : 10) + 'px;height:' + (hit ? 14 : 10) + 'px;border-radius:50%;background:' + colOf(p[0]) + ';left:' + (inR ? xOf(p[1]) - (hit ? 7 : 5) : -40) + 'px;opacity:' + (inR ? (on || hit ? 1 : .6) : 0) + ';' + (hit ? 'box-shadow:0 0 14px ' + colOf(p[0]) + ';' : '') };
+        })
+      };
+    });
+    var cr = E[S.row];
+    var cap = { ph: cr.ph, vals: cr.pts.map((p) => p[0] + ' ' + p[1]).join(' · '), note: cr.note || '' };
+    var goldLine = 'position:absolute;top:0;bottom:0;width:2px;left:' + (xOf(776) - 1) + 'px;background:linear-gradient(180deg,transparent,var(--gold) 12%,var(--gold) 88%,transparent);box-shadow:0 0 16px var(--gold);opacity:.8;pointer-events:none';
+    var chipOn = 'min-height:40px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:700;color:#1b1400;background:var(--gold);';
+    var chipOff = 'min-height:40px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:500;color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent);';
+
+    var tl = [
+      { date: '11.5.2015', kind: 'פרסום', t: 'פוסט 1348', s: 'ביאת המשיח כעוגן · תאריך פרסום, לא תאריך אירוע', kc: 'var(--blue)', delay: '.2s' },
+      { date: '6.12.2026', kind: 'גילוי', t: 'הימין נגד השמאל = 776 במסתתר', s: 'החיבור של יניב לוי · ממתין בתור, לא קודם ולא פורסם', kc: 'var(--gold)', delay: '.6s' },
+      { date: '6.12.2026', kind: 'אימות', t: 'חשך ואור · יעקב ועשו = 776 במסתתר', s: 'אימות כתיב חי במנוע הרשום', kc: 'var(--teal)', delay: '1s' },
+      { date: 'בדרך', kind: 'הגילוי הבא', t: 'עוד חוליה', s: 'תתווסף רק אחרי אימות', kc: 'var(--muted)', delay: '1.4s' }
+    ].map((e) => Object.assign({}, e, { dot: 'position:absolute;right:0;top:4px;width:12px;height:12px;border-radius:50%;background:' + e.kc + ';box-shadow:0 0 14px ' + e.kc + ';z-index:2;' }));
+
+    var VN = ['תצוגת עולם: כל החומר סביב 776 מאותו עץ מחקר.', 'תצוגת נושא: לפי עץ הנושאים הקיים. אין נושא חדש שנוצר אוטומטית.', 'תצוגת פוסט: פוסט 1348, פורסם 11.5.2015.', 'תצוגת יחידה: יחידות התוכן בתוך הפוסטים הקיימים.', 'תצוגת כותב: מי גילה ומי כתב. החיבור של יניב לוי ממתין לאישור.'];
+    var views = ['עולם', 'נושא', 'פוסט', 'יחידה', 'כותב'].map((l, i) => ({ label: l, on: S.wv === i, pick: set({ wv: i }), style: 'min-height:44px;font-size:14px;font-weight:' + (S.wv === i ? 700 : 500) + ';color:' + (S.wv === i ? 'var(--gold)' : 'var(--muted)') + ';border-bottom:2px solid ' + (S.wv === i ? 'var(--gold)' : 'transparent') + ';' }));
+
+    var dockDef = [
+      ['טיקר', 'ticker', () => this.setState({ screen: 'home', tickOpen: true })],
+      ['בית', 'home', () => this.setState({ screen: 'home', tickOpen: false })],
+      ['חלונית', 'sheet', () => this.setState({ screen: 'sheet', tickOpen: false, step: 0 })],
+      ['מספר', 'number', () => this.setState({ screen: 'number', tickOpen: false })],
+      ['עולם', 'world', () => this.setState({ screen: 'world', tickOpen: false })]
+    ];
+    var dock = dockDef.map((k) => {
+      var on = (k[1] === 'ticker') ? S.tickOpen : (!S.tickOpen && sc === k[1]);
+      return { label: k[0], pick: k[2], on: on, style: 'flex:1;min-height:44px;font-size:12.5px;font-weight:' + (on ? 700 : 500) + ';color:' + (on ? 'var(--gold)' : 'var(--muted)') + ';text-align:center;' + (on ? 'box-shadow:inset 0 -2px 0 var(--gold);' : '') };
+    });
+
+    return {
+      themeVars: themeVars,
+      showHome: sc === 'home' || sc === 'sheet', showSheet: sc === 'sheet', showNumber: sc === 'number', showWorld: sc === 'world',
+      homeDim: sc === 'sheet' ? 'filter:blur(2px) brightness(.5);transform:scale(.97);pointer-events:none;' : '',
+      links: links, d: d, defs: defs, stepName: SN[S.step], stepDots: stepDots,
+      stepAnim: S.step % 2 ? 'animation:inA .45s both' : 'animation:inB .45s both',
+      step0: S.step === 0, step1: S.step === 1, step2: S.step === 2, notLast: S.step < 2, isLast: S.step === 2,
+      prev: () => this.setState({ step: Math.max(0, S.step - 1) }), prevOp: S.step === 0 ? 0.35 : 1,
+      next: () => this.setState({ step: Math.min(2, S.step + 1) }),
+      rib: rib, tickOpen: S.tickOpen,
+      toggleTick: () => this.setState({ tickOpen: !S.tickOpen }),
+      togglePause: () => this.setState({ paused: !S.paused }),
+      pauseLabel: S.paused ? 'המשך החלפה אוטומטית' : 'השהה את הטיקר',
+      pauseD: S.paused ? 'M8 5l11 7-11 7z' : 'M8 6v12M16 6v12',
+      ruler: ruler, cap: cap, goldLine: goldLine,
+      zoomOut: set({ zoom: false }), zoomIn: set({ zoom: true }), zoomOutOn: !S.zoom, zoomInOn: S.zoom,
+      chipA: S.zoom ? chipOff : chipOn, chipB: S.zoom ? chipOn : chipOff,
+      tl: tl, views: views, viewNote: VN[S.wv], dock: dock,
+      goHome: set({ screen: 'home' }), goNumber: set({ screen: 'number' }), goWorld: set({ screen: 'world' }), backSheet: set({ screen: 'sheet', step: 1 })
+    };
+  }
+}
+</script>
+</body>
+</html>

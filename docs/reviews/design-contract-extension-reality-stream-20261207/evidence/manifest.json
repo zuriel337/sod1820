@@ -1,0 +1,111 @@
+{
+ "generated": "2026-12-07",
+ "note": "sha256 of the files as saved in the repository. See README for which files are byte-identical to the published artifact versions.",
+ "files": [
+  {
+   "path": "chain-776-canvas/AltB.dc.html",
+   "bytes": 34234,
+   "sha256": "cb1c3cd16e8d9d9cafefc6867aeabf481d8e0fbfae2e659b60280f60f783da4a"
+  },
+  {
+   "path": "chain-776-canvas/Awe.dc.html",
+   "bytes": 29968,
+   "sha256": "ab1e31addcc9439af050d6e9a3360230ec98c48347ebce9ddbb5aefcc6e01212"
+  },
+  {
+   "path": "chain-776-canvas/Compare.dc.html",
+   "bytes": 12050,
+   "sha256": "543c7e867f4810962226e0d49fd0ee34080ccccec1427451732e4814705132ae"
+  },
+  {
+   "path": "chain-776-canvas/Front.dc.html",
+   "bytes": 16166,
+   "sha256": "135e18af430620a9174ab0ace071e4915a75e10a96ea75eb4bfd99def168637c"
+  },
+  {
+   "path": "chain-776-canvas/Letters.dc.html",
+   "bytes": 16221,
+   "sha256": "086b3bd5d873ee42fc6e0dc28bfced2200b8f48d2a84f75d7f4e2028c66d233a"
+  },
+  {
+   "path": "chain-776-canvas/Main.local-working-copy.dc.html",
+   "bytes": 31679,
+   "sha256": "8bf79280eff61155b83e51469c340316b584aa92b3e102528de8df0be13e9120"
+  },
+  {
+   "path": "chain-776-canvas/Mistater.dc.html",
+   "bytes": 17457,
+   "sha256": "46400a240374676712982773acd845535052986542c5203a40ff1830fbe99fe9"
+  },
+  {
+   "path": "chain-776-canvas/Motion.dc.html",
+   "bytes": 13950,
+   "sha256": "7b7d377e63938341fbd0ad58a6eb506bd7caa2b4b17ce4bad4a6369e2c45a003"
+  },
+  {
+   "path": "chain-776-canvas/Sequence.dc.html",
+   "bytes": 42962,
+   "sha256": "354a1485b07e73f74292b3a1fb5ca61f1f7e728cb40f4752c02b90bac6218211"
+  },
+  {
+   "path": "chain-776-canvas/Station.dc.html",
+   "bytes": 34329,
+   "sha256": "88b630560c21d8900fff498bfcace94f10cc5ae7babdc1ffd027b210d1dbfc85"
+  },
+  {
+   "path": "chain-776-canvas/canvas.json",
+   "bytes": 4204,
+   "sha256": "0c97b5943c3fc2ad3b8d542d932219f71dde2f1ab67236d04fd86c590e172fc1"
+  },
+  {
+   "path": "events-preview/index.html",
+   "bytes": 95132,
+   "sha256": "d221035ee41c63fbeaed6825ea7add648d7e9f36d78429b6de154fc452eef962"
+  },
+  {
+   "path": "events-preview/index.v10.html",
+   "bytes": 94856,
+   "sha256": "f8514d943d89f61ca8a3dec14a7c477ac9e13efbc51efe9151ee9322035b5cd4"
+  },
+  {
+   "path": "events-preview/index.v11.html",
+   "bytes": 94999,
+   "sha256": "cfe8dd427a3b40e2f23adea67d642fad23560adbc2b6a0f9fd3cb2c28e26ba0c"
+  },
+  {
+   "path": "events-preview/index.v9.html",
+   "bytes": 94667,
+   "sha256": "9af7beb25a125c9860ee158f67f97c368a73579865f2fd7f1e2273316deab73c"
+  },
+  {
+   "path": "screenshots/events-desktop-1440-1-front-ticker.png",
+   "bytes": 1321616,
+   "sha256": "be3a073da14182dfae3b62d85f50bbd8477afa8727d0a35285490b17017bf20d"
+  },
+  {
+   "path": "screenshots/events-desktop-1440-2-now-timeline.png",
+   "bytes": 413462,
+   "sha256": "ce680f1baadfd6c55f60748b12ebcf85e3ee06e81879b3df93bc8d9d2fafa672"
+  },
+  {
+   "path": "screenshots/events-desktop-1440-3-latest-list.png",
+   "bytes": 367364,
+   "sha256": "6a1b457bafd670507c3f98470d2bf9cfe657730b1edcd73de021e8e50c5dacc3"
+  },
+  {
+   "path": "screenshots/events-phone-390-1-front-ticker.png",
+   "bytes": 380544,
+   "sha256": "6283f55a3f11885aef66b0965d2a40797f3b16ebef2e8f40b086e85ffee086ca"
+  },
+  {
+   "path": "screenshots/events-phone-390-2-now-timeline.png",
+   "bytes": 229177,
+   "sha256": "fb768c2fa158f274b8837252fd2aa51d7bfc14ae6a8fa704986622f5aed691eb"
+  },
+  {
+   "path": "screenshots/events-phone-390-3-latest-list.png",
+   "bytes": 216820,
+   "sha256": "a81810a835cbb1ab8dffb6424f7013fd541e06b34779ca736a25335798604b24"
+  }
+ ]
+}

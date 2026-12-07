@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>איך נבנה מסתתר · מתוך האותיות</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;display=swap">
+<style>
+body{margin:0}
+.b{background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer;text-align:inherit}
+.b:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:10px}
+@keyframes shim{from{background-position:0 0}to{background-position:-200% 0}}
+@keyframes breathe{0%,100%{opacity:.8}50%{opacity:1}}
+@keyframes twinkle{0%,100%{opacity:.25}50%{opacity:.9}}
+.shim{background-size:200% 100%;animation:shim 3.2s linear infinite}
+.pulse{animation:breathe 4.5s ease-in-out infinite}
+.tw{animation:twinkle 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+
+<div dir="rtl" lang="he" style="position:relative;width:390px;height:844px;overflow:hidden;font-family:Rubik,system-ui,sans-serif;color:var(--ink);background:radial-gradient(110% 46% at 50% 10%,color-mix(in srgb,var(--soft) 82%,transparent),transparent 72%),radial-gradient(90% 40% at 100% 70%,color-mix(in srgb,var(--soft) 42%,transparent),transparent 70%),var(--page);{{ themeVars }}">
+
+<!-- background flourish -->
+<div aria-hidden="true" style="position:absolute;top:120px;left:0;right:0;text-align:center;font-size:150px;font-weight:800;line-height:1;color:var(--gold);opacity:.045;pointer-events:none;user-select:none">מסתתר</div>
+<span class="tw" aria-hidden="true" style="position:absolute;top:40px;right:60px;width:3px;height:3px;border-radius:50%;background:var(--blue)"></span>
+<span class="tw" aria-hidden="true" style="position:absolute;top:96px;left:44px;width:2px;height:2px;border-radius:50%;background:var(--gold);animation-delay:1.5s"></span>
+<span class="tw" aria-hidden="true" style="position:absolute;top:330px;left:20px;width:2px;height:2px;border-radius:50%;background:var(--blue);animation-delay:2.6s"></span>
+<span class="tw" aria-hidden="true" style="position:absolute;top:520px;right:18px;width:3px;height:3px;border-radius:50%;background:var(--gold);animation-delay:3.4s"></span>
+
+<!-- header -->
+<div style="position:absolute;top:0;left:0;right:0;z-index:5;padding:14px 20px 8px;background:linear-gradient(180deg,var(--page) 62%,transparent)">
+  <div style="font-size:11px;letter-spacing:.17em;color:var(--gold);font-weight:700">מסתתר · מה שמתגלה בין האותיות</div>
+  <div style="display:flex;gap:4px 14px;flex-wrap:wrap;margin-top:4px">
+    <sc-for list="{{ phrases }}" as="p" hint-placeholder-count="4">
+      <button class="b" onClick="{{ p.pick }}" aria-pressed="{{ p.on }}" style="{{ p.style }}">{{ p.label }}</button>
+    </sc-for>
+  </div>
+  <div style="min-height:44px;margin-top:2px;font-size:15.5px;font-weight:500;line-height:1.45;{{ capAnim }}">{{ caption }}</div>
+</div>
+
+<!-- scroll area: words -->
+<div style="position:absolute;top:150px;left:0;right:0;bottom:166px;overflow-y:auto;padding:4px 24px 12px">
+  <sc-for list="{{ words }}" as="w" hint-placeholder-count="3">
+    <div style="padding:6px 0 4px">
+      <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:40px">
+        <span style="font-size:19px;font-weight:700">{{ w.label }}</span>
+        <span style="{{ w.subStyle }}">= {{ w.sub }}</span>
+      </div>
+      <div style="display:flex;align-items:flex-start;padding-top:24px">
+        <sc-for list="{{ w.items }}" as="it" hint-placeholder-count="9">
+          <sc-if value="{{ it.isOrb }}" hint-placeholder-val="{{ true }}">
+            <div style="flex:none;width:46px;text-align:center">
+              <div style="{{ it.orb }}">{{ it.ch }}</div>
+              <div style="{{ it.val }}">{{ it.v }}</div>
+            </div>
+          </sc-if>
+          <sc-if value="{{ it.isLink }}" hint-placeholder-val="{{ false }}">
+            <button class="b" onClick="{{ it.pick }}" aria-label="{{ it.aria }}" style="position:relative;flex:1;min-width:22px;height:46px;display:block">
+              <span class="shim" style="{{ it.bar }}"></span>
+              <span style="{{ it.lbl }}">{{ it.d }}</span>
+            </button>
+          </sc-if>
+        </sc-for>
+      </div>
+      <div style="{{ w.eqStyle }}">{{ w.eq }}</div>
+      <div style="{{ w.sepStyle }}">אין גשר בין מילים · הספירה מתחילה מחדש</div>
+    </div>
+  </sc-for>
+  <p style="margin:10px 0 0;font-size:11px;line-height:1.6;color:var(--muted)">ך ן ם ף ץ נספרות בערך האות הרגילה. העקבות נקראו מהמנוע הרשום (<span dir="ltr">gematria_method_trace</span>) ב־6.12.2026, ובכולן הזהות מאומתת. במימוש: הרחבת <span dir="ltr">SpatialMethodStage2029</span> הקיים (כולל סצנת התלת־ממד הקיימת), לא שלב מקביל.</p>
+</div>
+
+<!-- total tray -->
+<div style="position:absolute;left:0;right:0;bottom:66px;height:100px;z-index:6;display:flex;align-items:center;gap:16px;padding:0 24px;background:linear-gradient(0deg,var(--page) 70%,transparent),radial-gradient(60% 100% at 18% 70%,{{ trayGlow }},transparent 70%)">
+  <div style="flex:1;min-width:0">
+    <div style="font-size:11px;letter-spacing:.15em;color:var(--muted);font-weight:700">סכום המילים</div>
+    <div style="{{ trayEq }}">{{ trayEqText }}</div>
+    <div style="{{ trayNote }}">{{ trayNoteText }}</div>
+  </div>
+  <div class="pulse" style="{{ trayNum }}">{{ trayNumText }}</div>
+</div>
+
+<!-- controls -->
+<nav aria-label="שלבי הבנייה" style="position:absolute;left:0;right:0;bottom:0;height:66px;z-index:7;display:flex;align-items:center;gap:2px;padding:0 10px;background:linear-gradient(0deg,var(--page) 62%,transparent)">
+  <button class="b" onClick="{{ togglePlay }}" aria-label="{{ playLabel }}" style="flex:none;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffd57a,var(--gold) 55%,#c98410);box-shadow:0 6px 22px color-mix(in srgb,var(--gold) 38%,transparent)"><svg width="20" height="20" viewBox="0 0 24 24" fill="#1b1400" stroke="#1b1400" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ playD }}"/></svg></button>
+  <sc-for list="{{ stages }}" as="s" hint-placeholder-count="5">
+    <button class="b" onClick="{{ s.pick }}" aria-current="{{ s.on }}" style="{{ s.style }}"><span style="{{ s.bar }}"></span>{{ s.label }}</button>
+  </sc-for>
+</nav>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["night","day","parchment"],"default":"night","section":"ערכת צבע"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { ph: 'הימין נגד השמאל', st: 0, count: 0, playing: true, fwd: true, snap: false, pk: '' };
+    this._ts = [];
+  }
+  componentDidMount() {
+    var rm = false;
+    try { rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (rm) { this.setState({ st: 5, count: 776, playing: false }); return; }
+    this.at(500, () => this.go(1, true));
+  }
+  componentWillUnmount() { this.clear(); }
+  clear() { this._ts.forEach(clearTimeout); this._ts = []; clearInterval(this._c); }
+  at(ms, fn) { this._ts.push(setTimeout(fn, ms)); }
+  data() {
+    return {
+      'הימין נגד השמאל': { total: 776, words: [
+        { w: 'הימין', v: [5, 10, 40, 10, 50], d: [5, 30, 30, 40], sub: 105 },
+        { w: 'נגד', v: [50, 3, 4], d: [47, 1], sub: 48 },
+        { w: 'השמאל', v: [5, 300, 40, 1, 30], d: [295, 260, 39, 29], sub: 623 } ] },
+      'חשך ואור': { total: 776, words: [
+        { w: 'חשך', v: [8, 300, 20], d: [292, 280], sub: 572 },
+        { w: 'ואור', v: [6, 1, 6, 200], d: [5, 5, 194], sub: 204 } ] },
+      'יעקב ועשו': { total: 776, words: [
+        { w: 'יעקב', v: [10, 70, 100, 2], d: [60, 30, 98], sub: 188 },
+        { w: 'ועשו', v: [6, 70, 300, 6], d: [64, 230, 294], sub: 588 } ] },
+      'חושך ואור': { total: 780, words: [
+        { w: 'חושך', v: [8, 6, 300, 20], d: [2, 294, 280], sub: 576 },
+        { w: 'ואור', v: [6, 1, 6, 200], d: [5, 5, 194], sub: 204 } ] }
+    };
+  }
+  go(n, fwd) {
+    this.clear();
+    this.setState({ st: n, count: 0, fwd: fwd, snap: false, pk: '' });
+    if (n === 5) this.startCount();
+    if (this.state.playing && n < 5) this.sched(n);
+  }
+  sched(n) {
+    var D = [600, 1500, 1600, 3300, 2200];
+    this.at(D[n], () => this.go(n + 1, true));
+  }
+  startCount() {
+    var total = this.data()[this.state.ph].total, i = 0;
+    clearInterval(this._c);
+    this._c = setInterval(() => {
+      i++;
+      var p = Math.min(1, i / 42), e = 1 - Math.pow(1 - p, 3);
+      this.setState({ count: Math.round(total * e) });
+      if (p >= 1) clearInterval(this._c);
+    }, 34);
+  }
+  choose(ph) {
+    this.clear();
+    this.setState({ ph: ph, st: 0, count: 0, snap: true, pk: '', fwd: true });
+    this.at(80, () => { this.setState({ snap: false }); if (this.state.playing) this.go(1, true); });
+  }
+  renderVals() {
+    var S = this.state;
+    var TH = {
+      night: { page: '#060d22', panel: '#0c1a40', soft: '#14307a', ink: '#f5f5f0', muted: '#b4c0de', gold: '#f9ba3f', blue: '#a8c7ff', teal: '#69ded7' },
+      day: { page: '#f2f5fc', panel: '#e4eaf8', soft: '#c9d6f3', ink: '#0c1838', muted: '#41507a', gold: '#865600', blue: '#1c3f9c', teal: '#0a6a66' },
+      parchment: { page: '#f3ead4', panel: '#eadfc0', soft: '#dccb9b', ink: '#271c08', muted: '#584623', gold: '#7f4c00', blue: '#1c3a72', teal: '#0a5a55' }
+    };
+    var t = TH[this.props.theme] || TH.night;
+    var themeVars = '--page:' + t.page + ';--panel:' + t.panel + ';--soft:' + t.soft + ';--ink:' + t.ink + ';--muted:' + t.muted + ';--gold:' + t.gold + ';--blue:' + t.blue + ';--teal:' + t.teal + ';';
+
+    var st = S.st, DATA = this.data(), P = DATA[S.ph];
+    var easeT = (ms, dl) => (S.snap ? 'none' : ms + 'ms cubic-bezier(.3,.8,.2,1) ' + (S.fwd ? dl : 0) + 'ms');
+    var oi = 0, bi = 0;
+    var words = P.words.map((w, wi) => {
+      var chars = [...w.w], items = [];
+      chars.forEach((ch, i) => {
+        var d1 = oi * 70; oi++;
+        items.push({
+          isOrb: true, isLink: false, ch: ch, v: String(w.v[i]),
+          orb: 'width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:var(--ink);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--gold) 52%,var(--soft)),color-mix(in srgb,var(--soft) 88%,var(--page)) 62%,var(--page));box-shadow:0 0 ' + (st >= 3 ? 26 : 14) + 'px color-mix(in srgb,var(--gold) ' + (st >= 3 ? 38 : 22) + '%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--gold) 38%,transparent);transition:opacity ' + easeT(600, d1) + ',transform ' + easeT(600, d1) + ',box-shadow .8s;opacity:' + (st >= 1 ? 1 : 0) + ';transform:' + (st >= 1 ? 'none' : 'translateY(16px) scale(.7)'),
+          val: 'margin-top:4px;font-size:13px;font-weight:700;color:var(--blue);transition:opacity ' + easeT(500, d1 + 120) + ';opacity:' + (st >= 2 ? 1 : 0)
+        });
+        if (i < chars.length - 1) {
+          var d = w.d[i], k = Math.sqrt(d / 300), h = 3 + 15 * k, pct = Math.min(100, Math.round(100 * k)), dl = bi * 110; bi++;
+          var base = 'color-mix(in srgb,var(--gold) ' + pct + '%,var(--blue))';
+          var hi = 'color-mix(in srgb,#ffffff 38%,' + base + ')';
+          var key = wi + ':' + i;
+          items.push({
+            isOrb: false, isLink: true, d: String(d), aria: chars[i] + ' (' + w.v[i] + ') ל־' + chars[i + 1] + ' (' + w.v[i + 1] + '): הפרש ' + d,
+            bar: 'position:absolute;left:1px;right:1px;top:' + (23 - h / 2) + 'px;height:' + h + 'px;border-radius:' + h + 'px;background-image:linear-gradient(90deg,' + base + ',' + hi + ',' + base + ');box-shadow:0 0 ' + (5 + d / 11) + 'px ' + base + ';transform-origin:right;transform:scaleX(' + (st >= 3 ? 1 : 0) + ');transition:transform ' + easeT(750, dl),
+            lbl: 'position:absolute;left:50%;top:' + (23 - h / 2 - 20) + 'px;transform:translateX(-50%);font-size:12.5px;font-weight:800;white-space:nowrap;color:' + base + ';transition:opacity ' + easeT(500, dl + 380) + ';opacity:' + (st >= 3 ? 1 : 0),
+            pick: () => this.setState({ pk: key, st: Math.max(S.st, 3), fwd: false })
+          });
+        }
+      });
+      return {
+        label: w.w,
+        sub: String(w.sub),
+        subStyle: 'font-size:30px;font-weight:800;line-height:1;color:var(--gold);text-shadow:0 0 20px color-mix(in srgb,var(--gold) 55%,transparent);transition:opacity ' + easeT(700, 200) + ',transform ' + easeT(700, 200) + ';opacity:' + (st >= 4 ? 1 : 0) + ';transform:' + (st >= 4 ? 'none' : 'translateY(10px)'),
+        eq: w.d.join(' + '),
+        eqStyle: 'margin-top:8px;padding-bottom:12px;font-size:13px;color:var(--muted);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 36%,transparent),transparent) bottom/100% 1px no-repeat;transition:opacity ' + easeT(600, 300) + ';opacity:' + (st >= 4 ? 1 : 0),
+        sepStyle: wi < P.words.length - 1 ? 'padding:10px 0 2px;text-align:center;font-size:11px;color:var(--muted);transition:opacity ' + easeT(600, 500) + ';opacity:' + (st >= 3 ? .85 : 0) : 'display:none',
+        items: items
+      };
+    });
+
+    var CAP = [
+      'מסתתר נבנה מהאותיות עצמן. לחץ ▶ ונראה איך.',
+      'כל מילה עומדת לעצמה. קודם האותיות.',
+      'לכל אות יש ערך.',
+      'בין כל שתי אותיות סמוכות נפתח גשר. ההפרש בין הערכים הוא עוביו.',
+      'ההפרשים של כל מילה מצטברים לסכום המילה.',
+      'סכומי המילים מתחברים לתוצאה.'
+    ];
+    var caption = CAP[st];
+    if (S.pk && st >= 3) {
+      var a = S.pk.split(':'), w = P.words[+a[0]], i = +a[1], ch = [...w.w];
+      caption = ch[i] + ' (' + w.v[i] + ') ← → ' + ch[i + 1] + ' (' + w.v[i + 1] + ') · הפרש ' + w.d[i];
+    }
+    var hit = P.total === 776;
+    var sums = P.words.map((w) => w.sub);
+    var tray = {
+      eq: sums.join(' + ') + (st >= 5 ? ' = ' + P.total : ''),
+      glow: st >= 5 ? (hit ? 'color-mix(in srgb,var(--gold) 34%,transparent)' : 'color-mix(in srgb,var(--blue) 30%,transparent)') : 'transparent'
+    };
+    var phrases = Object.keys(DATA).map((k) => ({
+      label: k, on: S.ph === k, pick: () => this.choose(k),
+      style: 'min-height:44px;font-size:14px;font-weight:' + (S.ph === k ? 800 : 500) + ';color:' + (S.ph === k ? 'var(--gold)' : 'var(--muted)') + ';border-bottom:2px solid ' + (S.ph === k ? 'var(--gold)' : 'transparent') + ';transition:color .3s'
+    }));
+    var SN = ['אותיות', 'ערכים', 'הפרשים', 'מילים', 'סכום'];
+    var stages = SN.map((l, i) => {
+      var on = st === i + 1, done = st > i + 1;
+      return {
+        label: l, on: on, pick: () => this.go(i + 1, i + 1 > st),
+        style: 'position:relative;flex:1;min-height:48px;padding-top:6px;font-size:12px;font-weight:' + (on ? 800 : 500) + ';color:' + (on ? 'var(--gold)' : (done ? 'var(--ink)' : 'var(--muted)')) + ';text-align:center',
+        bar: 'position:absolute;top:0;right:12%;left:12%;height:3px;border-radius:3px;background:' + (on || done ? 'var(--gold)' : 'color-mix(in srgb,var(--muted) 35%,transparent)') + ';box-shadow:' + (on ? '0 0 10px var(--gold)' : 'none')
+      };
+    });
+
+    return {
+      themeVars: themeVars, words: words, caption: caption, capAnim: 'transition:opacity .4s',
+      phrases: phrases, stages: stages,
+      trayGlow: tray.glow,
+      trayEqText: st >= 4 ? tray.eq : '—',
+      trayEq: 'margin-top:4px;font-size:19px;font-weight:700;line-height:1.3;color:var(--ink)',
+      trayNoteText: st >= 5 ? (hit ? 'שווה ל־ביאת המשיח ברגיל (776) · אומת במנוע ✓' : 'קרוב ל־776, אך אינו שווה: כתיב אחר, תוצאה אחרת · אומת במנוע ✓') : ' ',
+      trayNote: 'margin-top:3px;font-size:12px;line-height:1.45;font-weight:700;color:' + (hit ? 'var(--teal)' : 'var(--blue)'),
+      trayNumText: st >= 5 ? String(S.count) : '···',
+      trayNum: 'flex:none;min-width:118px;text-align:left;font-size:64px;line-height:1;font-weight:800;color:' + (st >= 5 ? (hit ? 'var(--gold)' : 'var(--blue)') : 'var(--muted)') + ';text-shadow:' + (st >= 5 ? '0 0 34px color-mix(in srgb,' + (hit ? 'var(--gold)' : 'var(--blue)') + ' 60%,transparent)' : 'none'),
+      playLabel: S.playing ? 'השהה את ההנפשה' : 'נגן את ההנפשה',
+      playD: S.playing ? 'M7 5v14M17 5v14' : 'M7 4.5l13 7.5-13 7.5z',
+      togglePlay: () => {
+        if (S.playing) { this.clear(); this.setState({ playing: false }); }
+        else {
+          this.setState({ playing: true });
+          if (S.st >= 5) { this.clear(); this.setState({ st: 0, count: 0, snap: true, pk: '', fwd: true, playing: true }); this.at(80, () => { this.setState({ snap: false }); this.go(1, true); }); }
+          else { this.clear(); this._ts.push(setTimeout(() => { this.sched(S.st); }, 0)); }
+        }
+      }
+    };
+  }
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>תיעוד אירועים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&amp;display=swap">
+<style>
+:root{--page:#060d22;--panel:#0c1a40;--soft:#14307a;--ink:#f5f5f0;--muted:#b4c0de;--gold:#f9ba3f;--gold2:#ffd57a;--blue:#a8c7ff;--teal:#69ded7;--line:color-mix(in srgb,var(--gold) 30%,transparent)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--page);color:var(--ink);font-family:Rubik,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(120% 40% at 50% 0%,color-mix(in srgb,var(--soft) 70%,transparent),var(--page) 72%)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:inherit}
+button:focus-visible,a:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:12px}
+.wrap{max-width:460px;margin:0 auto;padding:18px 16px calc(28px + env(safe-area-inset-bottom))}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.kick{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.kick i{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+h1{margin:2px 0 0;font-size:36px;line-height:1.08;font-weight:800;color:var(--gold);text-shadow:0 0 28px color-mix(in srgb,var(--gold) 45%,transparent)}
+.series{display:inline-block;margin-top:8px;font-size:11.5px;padding:2px 11px;border-radius:999px;color:var(--muted);background:color-mix(in srgb,var(--blue) 12%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 26%,transparent)}
+.card{margin-top:14px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 96%,transparent),color-mix(in srgb,var(--soft) 38%,transparent));box-shadow:0 0 0 1px var(--line),0 18px 40px rgba(0,0,0,.28);overflow:hidden}
+/* ticker */
+.tk-top{display:flex;align-items:center;gap:6px;padding:6px 10px 0 12px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:pulse 2.4s ease-out infinite}
+.tk-top .lbl{font-size:12px;font-weight:800;color:var(--gold)}
+.tk-top .cnt{font-size:12px;color:var(--muted)}
+.ctl{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;border-radius:50%}
+.ctl:first-of-type{margin-inline-start:auto}
+#rail{position:relative;height:84px;margin:0 8px}
+#rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rail .chips{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between}
+.rc{width:48px;min-height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;font-size:14px;font-weight:800;color:var(--muted);background:color-mix(in srgb,var(--blue) 9%,transparent);transition:all .5s}
+.rc small{font-size:9.5px;font-weight:500;opacity:.8}
+.rc.seen{color:var(--ink);background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.rc.cur{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);box-shadow:0 0 22px color-mix(in srgb,var(--gold) 60%,transparent);transform:translateY(-3px)}
+.arc{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:var(--len,300);stroke-dashoffset:var(--len,300);transition:stroke-dashoffset 1.1s ease,opacity .5s;opacity:0}
+.arc.on{stroke-dashoffset:0;opacity:.55}
+.arc.hot{opacity:1;stroke-width:2.4;filter:drop-shadow(0 0 5px var(--gold))}
+.arc.eq{stroke:var(--gold)}.arc.sp{stroke:var(--teal);stroke-dasharray:4 5;stroke-dashoffset:0}.arc.sp:not(.on){opacity:0}.arc.ex{stroke:var(--blue)}
+.head{padding:4px 16px 0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:50px}
+.head h2{margin:0;font-size:22px;line-height:1.25;font-weight:800}
+.pill{font-size:11.5px;font-weight:800;padding:3px 12px;border-radius:999px;white-space:nowrap}
+.pill.hid{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.pill.reg{color:var(--teal);background:color-mix(in srgb,var(--teal) 16%,transparent)}
+#stage{position:relative;height:262px;margin:4px 16px 0;display:flex;flex-direction:column;justify-content:center;transition:opacity .28s,transform .28s}
+#stage.tall{height:auto;min-height:262px;justify-content:flex-start}
+#stage.out{opacity:0;transform:translateY(8px)}
+.row{display:flex;align-items:flex-start;height:62px;margin-top:2px}
+.o{flex:none;width:32px;text-align:center}
+.o b{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:var(--muted);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--gold) 8%,var(--soft)),color-mix(in srgb,var(--soft) 88%,var(--page)) 62%,var(--page));opacity:.35;transform:scale(.74);transition:all .45s cubic-bezier(.3,.8,.2,1)}
+.o.on b{color:var(--ink);opacity:1;transform:scale(1);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--gold) 52%,var(--soft)),color-mix(in srgb,var(--soft) 88%,var(--page)) 62%,var(--page));box-shadow:0 0 16px color-mix(in srgb,var(--gold) 60%,transparent)}
+.o em{display:block;margin-top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:var(--blue);opacity:0;transition:opacity .35s}
+.o.v em{opacity:1}
+.g{flex:none;width:30px;display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:2px;opacity:0;transition:opacity .35s}
+.g.on{opacity:1}
+.g i{font-style:normal;font-size:11px;font-weight:800;color:var(--gold);min-height:13px}
+.g s{display:block;width:100%;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);transform:scaleX(0);transform-origin:right;transition:transform .4s}
+.g.on s{transform:scaleX(1)}
+.g.plain{width:6px}.g.plain s{display:none}
+.sub{margin-inline-start:auto;align-self:center;font-size:16px;font-weight:800;color:var(--gold);opacity:0;transition:opacity .4s}
+.sub.on{opacity:1}
+.foot{display:flex;align-items:center;gap:12px;padding:6px 16px 4px}
+.foot .eq{flex:1;min-width:0;font-size:12.5px;line-height:1.55;color:var(--muted);min-height:40px}
+#total{min-width:92px;min-height:54px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--gold);background:color-mix(in srgb,var(--blue) 12%,transparent);cursor:default;transition:all .4s}
+#total:empty{background:transparent;box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 40%,transparent);font-size:12px;font-weight:600;color:var(--muted)}
+#total:empty::before{content:'הסכום'}
+#total.lock{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);box-shadow:0 6px 24px color-mix(in srgb,var(--gold) 50%,transparent);cursor:pointer;animation:pulse 2.4s ease-out infinite}
+.story{margin:2px 16px 0;padding:10px 0 14px;font-size:15px;line-height:1.65;min-height:76px;transition:opacity .35s,transform .35s}
+.nolead{margin:14px 18px 6px;padding:14px 16px;border-radius:14px;background:color-mix(in srgb,var(--panel) 85%,transparent);box-shadow:0 0 0 1px var(--line);font-size:15px;line-height:1.7;color:var(--muted);text-align:center}
+.nolead b{color:var(--gold);font-size:20px}
+.dq{margin:0 16px 4px;padding:12px 14px 12px;border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 38%,transparent),0 0 26px color-mix(in srgb,var(--gold) 14%,transparent);border-inline-start:3px solid var(--gold);opacity:0;transform:translateY(10px);transition:opacity .7s,transform .7s}
+.dq.on{opacity:1;transform:none}
+.dq .dh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.dq .dh b{color:var(--gold);font-size:13px;font-weight:800}
+.dq .v{margin:0;font-size:16.5px;line-height:1.7;font-weight:600}
+.dq .v em{font-style:normal;color:var(--gold);font-weight:800}
+.dq .v2{margin:6px 0 0;font-size:13.5px;line-height:1.6;color:var(--muted)}
+.dq .v2 em{font-style:normal;color:var(--teal);font-weight:700}
+.story.out{opacity:0;transform:translateY(6px)}
+.story b{color:var(--gold)}
+.lnk{display:inline-flex;align-items:center;min-height:44px;padding:0 6px;border:0;background:transparent;font:inherit;font-size:13px;font-weight:800;color:var(--teal);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.replay{display:none;margin:0 16px 14px;min-height:44px;padding:0 18px;border-radius:999px;font-size:13.5px;font-weight:800;color:var(--teal);box-shadow:0 0 0 1px color-mix(in srgb,var(--teal) 45%,transparent)}
+.replay.on{display:inline-flex;align-items:center}
+/* updates */
+h3{margin:22px 2px 0;font-size:18px;font-weight:800}
+.up{padding:14px 14px 12px}
+.up .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.new{min-height:44px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);animation:pulse 2.4s ease-out infinite}
+.new.seen{animation:none;color:var(--muted);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.up .orig{margin-inline-start:auto}
+.ttl{display:block;width:100%;min-height:44px;margin-top:4px;font-size:20px;line-height:1.35;font-weight:800}
+.ttl span{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+.ttl u{text-decoration:none;color:var(--gold)}
+.up p{margin:2px 0 0;font-size:14px;line-height:1.7;color:var(--muted)}
+.nums{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+.nb{min-height:44px;padding:0 16px;border-radius:999px;font-size:17px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);box-shadow:0 4px 16px color-mix(in srgb,var(--gold) 38%,transparent)}
+.nums small{font-size:12px;color:var(--muted)}
+.unit{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--teal)}
+/* overlays */
+.scrim{position:fixed;inset:0;background:rgba(2,5,16,.62);opacity:0;pointer-events:none;transition:opacity .35s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;max-width:460px;margin:0 auto;height:min(86vh,720px);border-radius:28px 28px 0 0;background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 97%,transparent),var(--page));box-shadow:0 -18px 50px rgba(0,0,0,.5),0 0 0 1px var(--line);transform:translateY(105%);transition:transform .5s cubic-bezier(.3,.8,.2,1),height .5s cubic-bezier(.3,.8,.2,1),border-radius .5s;display:flex;flex-direction:column;visibility:hidden}
+#sheet.on{transform:none;visibility:visible}
+#sheet.full{height:100vh;border-radius:0}
+.sh-top{flex:none;display:flex;align-items:center;gap:6px;padding:8px 8px 0 12px}
+.grab{position:absolute;top:6px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:color-mix(in srgb,var(--muted) 55%,transparent)}
+.back{min-height:44px;display:flex;align-items:center;gap:6px;padding:0 6px;font-size:13px;font-weight:700;color:var(--teal)}
+.x{margin-inline-start:auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--muted)}
+.sh-body{flex:1;min-height:0;overflow-y:auto;padding:0 18px 14px;overscroll-behavior:contain}
+.seal{position:relative;height:150px;margin:0 auto;width:150px}
+.seal svg{position:absolute;inset:0}
+.seal .ticks{transform-origin:75px 75px;animation:spin 80s linear infinite}
+.seal .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:var(--gold);text-shadow:0 0 28px color-mix(in srgb,var(--gold) 65%,transparent)}
+.cap{text-align:center;font-size:12.5px;color:var(--muted);margin-top:-2px}
+.list{position:relative;list-style:none;margin:12px 0 0;padding:0 38px 0 0}
+.list:before{content:"";position:absolute;right:15px;top:20px;bottom:22px;width:2px;background:linear-gradient(180deg,var(--gold),color-mix(in srgb,var(--blue) 40%,transparent));opacity:.45;border-radius:1px}
+.list li{position:relative;min-height:46px;padding:10px 0;font-size:17px;line-height:1.35;font-weight:700;opacity:0;transform:translateY(8px);animation:rise .5s cubic-bezier(.3,.8,.2,1) forwards}
+.list li i{position:absolute;right:-38px;top:8px;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:14px;font-weight:800;color:var(--gold);background:var(--panel);box-shadow:0 0 0 1.5px var(--gold),0 0 12px color-mix(in srgb,var(--gold) 35%,transparent)}
+.list li.ld:first-child i{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.list li.more{animation-delay:0s}
+.sh-foot{flex:none;padding:6px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--page) 72%,transparent)}
+.sh-foot:empty{display:none}
+.exp{width:100%;min-height:48px;margin-top:8px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;border-radius:14px;font-size:14px;font-weight:700;background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.rest{margin:8px 2px 0;font-size:12.5px;color:var(--muted);line-height:1.6}
+.arr{margin-top:14px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--blue) 14%,transparent),transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 40%,transparent)}
+.arr .h{display:flex;align-items:center;gap:8px}
+.arr .h span:first-child{font-size:12px;font-weight:800;color:var(--blue)}
+.arr .h .pill{margin-inline-start:auto}
+.arr .p{margin-top:6px;font-size:19px;font-weight:800;line-height:1.35}
+.arr .p b{color:var(--gold)}
+.arr .c{margin-top:6px;font-size:13px;color:var(--muted)}
+.cta{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px;font-size:16px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410)}
+/* post / station */
+#post{position:fixed;inset:0;z-index:30;background:var(--page);transform:translateX(-100%);transition:transform .5s cubic-bezier(.3,.8,.2,1);overflow-y:auto;visibility:hidden}
+#post.on{transform:none;visibility:visible}
+.pbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;padding:6px 12px;background:color-mix(in srgb,var(--page) 92%,transparent);backdrop-filter:blur(8px);box-shadow:0 1px 0 var(--line)}
+.pbar .t{font-size:13px;color:var(--muted)}
+.pw{max-width:460px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.pw h4{margin:0;font-size:24px;font-weight:800;line-height:1.3}
+.pd{margin-top:4px;font-size:12.5px;color:var(--muted)}
+.dim{margin-top:14px;font-size:15px;line-height:1.8;color:color-mix(in srgb,var(--ink) 70%,transparent)}
+.st{position:relative;margin-top:16px;padding:16px 16px 14px;border-radius:22px;background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 98%,transparent),color-mix(in srgb,var(--soft) 40%,transparent));box-shadow:0 0 0 2px var(--gold),0 0 32px color-mix(in srgb,var(--gold) 35%,transparent);animation:land 1.4s ease-out}
+.st .lab{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.st .lab b{font-weight:800;color:var(--gold)}
+.st h5{margin:6px 0 0;font-size:21px;font-weight:800;line-height:1.35}
+.ln{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-top:10px;font-size:16px;font-weight:700;line-height:1.5}
+.ln>span:first-child{flex:1;min-width:0}.ln .pill{font-size:11px;flex:none}.ln .nb{flex:none;min-width:76px;padding:0 14px;font-size:16px}
+.src{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:12.5px;line-height:1.8;color:var(--muted);background:color-mix(in srgb,var(--panel) 80%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 22%,transparent)}
+.src b{color:var(--ink)}
+
+/* sky + tone */
+@property --ang{syntax:"<angle>";initial-value:0deg;inherits:false}
+.sky{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.sky .au{position:absolute;inset:-20%;opacity:0;transition:opacity 1.6s ease;filter:blur(30px)}
+.sky .au.g{background:radial-gradient(40% 30% at 70% 12%,color-mix(in srgb,var(--gold) 26%,transparent),transparent 70%),radial-gradient(30% 24% at 20% 30%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 70%)}
+.sky .au.t{background:radial-gradient(42% 30% at 25% 14%,color-mix(in srgb,var(--teal) 24%,transparent),transparent 70%),radial-gradient(34% 26% at 80% 34%,color-mix(in srgb,var(--blue) 18%,transparent),transparent 70%)}
+.sky .au.v{background:radial-gradient(46% 32% at 50% 10%,rgba(150,120,255,.26),transparent 70%),radial-gradient(30% 24% at 15% 40%,color-mix(in srgb,var(--gold) 14%,transparent),transparent 70%)}
+body[data-tone="hid"] .au.g,body[data-tone="reg"] .au.t,body[data-tone="now"] .au.v{opacity:1}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky circle{fill:#fff;animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:.9}}
+/* chapter card */
+.chap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none;opacity:0;transition:opacity .6s}
+.chap.show{opacity:1}
+.chap i{font-style:normal;font-size:96px;line-height:1;font-weight:800;color:var(--gold);opacity:.16}
+.chap b{font-size:26px;font-weight:800;letter-spacing:.04em;text-shadow:0 0 30px color-mix(in srgb,var(--gold) 60%,transparent)}
+/* ignite */
+.foot{position:relative}
+.burst{position:absolute;left:62px;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;opacity:0;box-shadow:0 0 0 2px var(--gold)}
+.burst.go{animation:burst 1.2s ease-out}
+@keyframes burst{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(11)}}
+.o.on b{animation:pop .5s cubic-bezier(.3,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+.g.on s{background-size:200% 100%;animation:shim 3s linear infinite}
+@keyframes shim{from{background-position:0 0}to{background-position:-200% 0}}
+/* now cards */
+.nc{display:flex;gap:12px;align-items:flex-start;margin:0 0 10px;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--panel) 88%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 28%,transparent);opacity:0;transform:translateY(14px) scale(.98);transition:all .7s cubic-bezier(.3,.8,.2,1)}
+.nc.on{opacity:1;transform:none;box-shadow:0 0 0 1px var(--line),0 0 26px color-mix(in srgb,var(--gold) 16%,transparent)}
+.nc .nn{flex:none;min-width:70px;min-height:44px;padding:0 12px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:var(--gold);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+button.nn{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410)}
+.nc h6{margin:0;font-size:15.5px;font-weight:800;line-height:1.4}
+.nc p{margin:3px 0 0;font-size:13px;line-height:1.55;color:var(--muted)}
+.pill.now{color:#e9e1ff;background:rgba(150,120,255,.22)}
+.nowbadge{min-width:110px;min-height:54px;padding:0 16px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#e9e1ff;background:rgba(150,120,255,.2);box-shadow:0 0 0 1px rgba(150,120,255,.45)}
+/* update card art */
+.up.fresh{position:relative;box-shadow:0 0 0 1px transparent;background:linear-gradient(160deg,color-mix(in srgb,var(--panel) 96%,transparent),color-mix(in srgb,var(--soft) 38%,transparent))}
+.up.fresh:before{content:"";position:absolute;inset:0;border-radius:22px;padding:1.5px;background:conic-gradient(from var(--ang),var(--gold),transparent 30%,var(--teal) 55%,transparent 80%,var(--gold));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:rot 6s linear infinite;pointer-events:none}
+@keyframes rot{to{--ang:360deg}}
+.kk{font-size:22px;font-weight:800;color:var(--gold);text-shadow:0 0 18px color-mix(in srgb,var(--gold) 45%,transparent);line-height:1.1}
+.kr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.kr .series{margin:0;font-size:11px}
+/* meaning box + admin */
+.mean{margin-top:14px;padding:14px 16px 12px;border-radius:16px;font-size:16px;line-height:1.85;font-weight:500;background:color-mix(in srgb,var(--gold) 9%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--gold) 38%,transparent)}
+.mean .mh{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.mean .mh b{display:block;font-size:12.5px;letter-spacing:.06em;color:var(--gold);margin:0}
+.mean p,.mean .mt{margin:0;white-space:pre-wrap}
+.ed{margin-inline-start:auto;min-height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:800;color:var(--teal);box-shadow:0 0 0 1px color-mix(in srgb,var(--teal) 45%,transparent)}
+.ed[hidden]{display:none}
+.mean textarea{display:block;width:100%;min-height:140px;margin-top:8px;padding:12px;border-radius:12px;border:0;font:inherit;font-size:16px;line-height:1.8;color:var(--ink);background:color-mix(in srgb,var(--page) 70%,transparent);box-shadow:0 0 0 1.5px var(--teal);resize:vertical}
+.eb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.eb button{min-height:46px;padding:0 20px;border-radius:999px;font-size:14px;font-weight:800}
+.eb .sv{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410)}
+.eb .cn{color:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--muted) 45%,transparent)}
+.mean small{display:block;margin-top:8px;font-size:12px;line-height:1.7;color:var(--muted);font-weight:400}
+.mean .ok{color:var(--teal);font-weight:700}
+.adm{display:none;margin-inline-start:auto;font-size:11px;font-weight:800;color:#1b1400;background:var(--teal);padding:2px 10px;border-radius:999px}
+body.admin .adm{display:inline-block}
+.ev{margin-top:12px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--panel) 80%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 22%,transparent)}
+.ev h6{margin:0 0 4px;font-size:12px;letter-spacing:.08em;color:var(--blue);font-weight:800}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--gold) 55%,transparent)}50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--gold) 0%,transparent)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes land{0%{box-shadow:0 0 0 2px var(--gold),0 0 80px var(--gold)}100%{box-shadow:0 0 0 2px var(--gold),0 0 32px color-mix(in srgb,var(--gold) 35%,transparent)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.list li{opacity:1;transform:none}.arc{stroke-dashoffset:0!important}}
+
+/* ===== העת הזאת — מסע ===== */
+.now{position:relative;margin:24px 0 10px;padding:26px 0 30px;border-radius:28px;background:radial-gradient(120% 55% at 85% 0,rgba(130,100,255,.26),transparent 62%),radial-gradient(90% 45% at 8% 38%,rgba(255,190,80,.11),transparent 60%),radial-gradient(80% 40% at 70% 85%,rgba(60,200,190,.10),transparent 60%),linear-gradient(180deg,#0d1133,#070a1e);box-shadow:0 0 0 1px rgba(150,120,255,.3),0 24px 70px rgba(60,40,160,.28);overflow:clip}
+.now::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.4px 1.4px at 12% 8%,#fff8,transparent),radial-gradient(1.2px 1.2px at 78% 14%,#fff7,transparent),radial-gradient(1.6px 1.6px at 40% 30%,#ffd57a99,transparent),radial-gradient(1.2px 1.2px at 90% 44%,#fff6,transparent),radial-gradient(1.4px 1.4px at 22% 58%,#fff7,transparent),radial-gradient(1.2px 1.2px at 65% 72%,#ffd57a88,transparent),radial-gradient(1.4px 1.4px at 35% 90%,#fff6,transparent),radial-gradient(1.2px 1.2px at 85% 94%,#fff7,transparent);opacity:.9}
+.now-h{position:relative;padding:0 20px}
+.now-k{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--teal)}
+.now-h h3{margin:2px 0 6px;font-size:36px;line-height:1.1;font-weight:800;background:linear-gradient(100deg,#fff 10%,#ffd57a 55%,#b9a2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(160,130,255,.45))}
+.now-h p{margin:0;font-size:15px;line-height:1.65;color:#c9cbe8;max-width:34em}
+.gl{flex-direction:column;justify-content:center;text-align:center;gap:2px}
+.gl .ln1{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%}
+.gl .rt{display:inline-flex;align-items:center;gap:10px}
+.gl{padding:10px 0}
+.gl .ph{text-align:center;max-width:100%;line-height:1.45}
+.gl .tg{display:block;font-size:11.5px;font-weight:500;color:#9fa2c8;text-align:center}
+.gl .tg .m{color:var(--gold);font-weight:800}
+.gl.cnt .gn{background:linear-gradient(135deg,#9bf0e4,var(--teal));color:#05221f;box-shadow:0 5px 18px rgba(60,200,190,.3)}
+.why{margin:8px 0 2px;padding:9px 12px;border-radius:12px;background:rgba(130,110,255,.12);font-size:13.5px;line-height:1.65;color:#d6d8f2;text-align:center}
+.dp{margin-top:10px;border-radius:14px;background:rgba(255,255,255,.04)}
+.dp summary{min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;font-size:13.5px;font-weight:700;color:#cbb8ff;list-style:none}
+.dp summary::-webkit-details-marker{display:none}
+.dp summary::after{content:"▾";color:var(--gold)}
+.dp[open] summary::after{content:"▴"}
+.threads{display:flex;flex-direction:column;gap:10px;margin:8px 0}
+.thr{display:flex;align-items:center;gap:12px}
+.thr .gn{flex:none;min-width:84px}
+.thr b{display:block;font-size:15px;color:#fff}
+.thr span{display:block;font-size:12.5px;line-height:1.55;color:#b8bad8}
+.calc{margin:12px 0 2px;font-size:12.5px;color:#9fa2c8;text-align:center}
+.mini{min-height:36px;min-width:46px;padding:0 10px;border:0;border-radius:999px;font:inherit;font-weight:800;font-size:14px;color:var(--gold);background:rgba(249,186,63,.14);cursor:pointer}
+.hubs{position:sticky;top:6px;z-index:6;display:flex;gap:8px;margin:16px 14px 8px;padding:8px;border-radius:18px;background:rgba(9,11,32,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 0 0 1px rgba(150,120,255,.3)}
+.hub{flex:1;min-height:52px;border:0;border-radius:13px;background:rgba(255,255,255,.05);color:#e9e1ff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;transition:background .25s,box-shadow .25s,transform .2s}
+.hub b{font-size:19px;font-weight:800;color:var(--gold);line-height:1.1}
+.hub small{font-size:10.5px;color:#aeb0d4}
+.hub[aria-pressed="true"]{background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);box-shadow:0 6px 22px rgba(249,186,63,.4)}
+.hub[aria-pressed="true"] b,.hub[aria-pressed="true"] small{color:#1b1400}
+.hub.all b{color:#e9e1ff;font-size:15px}
+.tl{position:relative;padding:12px 14px 0}
+.axis{position:absolute;left:30px;top:4px;bottom:0;width:3px;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.14) 8%,rgba(255,255,255,.14) 92%,rgba(255,255,255,.04))}
+.axis-fill{position:absolute;left:0;top:0;width:100%;height:0;border-radius:3px;background:linear-gradient(180deg,var(--teal),var(--gold) 70%,#fff);box-shadow:0 0 16px var(--gold),0 0 4px #fff}
+.axis-fill::after{content:"";position:absolute;left:50%;bottom:-6px;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#fff;box-shadow:0 0 18px 6px rgba(255,213,122,.8)}
+.st{position:relative;margin:0 0 20px 46px;scroll-margin-top:84px;outline:none}
+.sdot{position:absolute;left:-38px;top:20px;width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:#0b0e2a;padding:0;cursor:pointer;transition:all .35s;z-index:2}
+.sdot::after{content:"";position:absolute;inset:-14px}
+.st.has .sdot{background:var(--gold);border-color:var(--gold2);box-shadow:0 0 0 4px rgba(249,186,63,.16)}
+.st.act .sdot{transform:scale(1.35);box-shadow:0 0 0 6px rgba(249,186,63,.22),0 0 22px 4px rgba(249,186,63,.65)}
+.st.hit .sdot{background:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.2),0 0 24px 6px rgba(255,255,255,.7)}
+.sc{position:relative;padding:14px 12px 12px;border-radius:20px;background:linear-gradient(155deg,rgba(32,38,92,.78),rgba(14,18,52,.86));box-shadow:0 0 0 1px rgba(160,140,255,.25),0 10px 34px rgba(0,0,10,.35);opacity:.0;transform:translateY(22px);transition:opacity .7s,transform .7s,box-shadow .4s}
+.st.in .sc{opacity:1;transform:none}
+.st.act .sc{box-shadow:0 0 0 1px rgba(249,186,63,.5),0 0 34px rgba(249,186,63,.14),0 10px 34px rgba(0,0,10,.35)}
+.sc-t{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sc-d{font-size:13px;font-weight:800;color:var(--teal)}
+.sc-w{font-size:11.5px;color:#aeb0d4}
+.sc h4{margin:6px 0 4px;font-size:21px;line-height:1.3;font-weight:800;color:#fff}
+.sc .sp{margin:0 0 8px;font-size:14.5px;line-height:1.7;color:#cfd1ee}
+.qt{margin:8px 0 10px;padding:10px 12px;border-radius:14px;border-inline-start:3px solid var(--gold);background:rgba(249,186,63,.07)}
+.qt .v{margin:0;font-size:16.5px;line-height:1.7;font-weight:600}
+.qt .v em{font-style:normal;color:var(--gold);font-weight:800}
+.qt .v2{margin:5px 0 0;font-size:13px;line-height:1.6;color:#b8bad8}
+.qt .v2 em{font-style:normal;color:var(--teal);font-weight:700}
+.gls{margin-top:6px}
+.gl{display:flex;align-items:center;gap:10px;min-height:54px;padding:6px 0;border-top:1px solid rgba(255,255,255,.09);opacity:0;transform:translateX(14px);transition:opacity .55s var(--d,0ms),transform .55s var(--d,0ms),background .3s}
+.st.in .gl{opacity:1;transform:none}
+.gl .ph{flex:1;min-width:0;font-size:16px;font-weight:700;line-height:1.4}
+.gl .ph small{display:block;font-size:11.5px;font-weight:500;color:#9fa2c8;margin-top:1px}
+.gl .ph small .m{color:var(--gold);font-weight:800}
+.gl .eqs{font-size:20px;font-weight:800;color:var(--gold);opacity:.9}
+.gn{flex:none;min-width:78px;min-height:46px;padding:0 14px;border:0;border-radius:999px;font:inherit;font-size:19px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);box-shadow:0 5px 18px rgba(249,186,63,.32);cursor:pointer;transition:transform .2s,box-shadow .2s}
+.gn:active{transform:scale(.96)}
+.now.hl .gl{opacity:.3!important}
+.now.hl .gl.hit{opacity:1!important;background:linear-gradient(90deg,transparent,rgba(255,213,122,.12),transparent)}
+.now.hl .gl.hit .gn{box-shadow:0 0 0 3px rgba(255,255,255,.55),0 0 26px rgba(255,213,122,.8)}
+.now.hl .st:not(.hit) .sc{opacity:.55}
+.ties{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tie{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border:0;border-radius:999px;font:inherit;font-size:13px;color:#e9e1ff;background:rgba(130,110,255,.18);box-shadow:0 0 0 1px rgba(150,130,255,.45);cursor:pointer;max-width:100%}
+.tie b{color:var(--gold);font-size:15px}
+.tie i{font-style:normal;color:var(--teal)}
+.st.pulse .sc{animation:spulse 1.4s ease-out}
+@keyframes spulse{0%{box-shadow:0 0 0 0 rgba(255,213,122,.8)}100%{box-shadow:0 0 0 22px rgba(255,213,122,0)}}
+.sumrow{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:5px;margin:10px 0 4px;font-size:22px;font-weight:800;color:var(--gold)}
+.sumrow .gn{flex:1;min-width:0;padding:0 4px;font-size:17px}
+.sumrow span{font-size:18px}
+.sumcap{display:flex;justify-content:space-around;gap:6px;font-size:11.5px;color:#9fa2c8;text-align:center;margin-bottom:6px}
+@media (prefers-reduced-motion:reduce){.sc,.gl{transition:none;opacity:1;transform:none}.st.pulse .sc{animation:none}}
+
+/* ===== עלה בידי — סוד ההיפוך ===== */
+.orb{position:relative;width:240px;height:190px;margin:4px auto 0;direction:ltr}
+.orb:before{content:"";position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;border-radius:50%;border:1.5px dashed rgba(185,162,255,.5)}
+.orb .ring{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a,0deg));transition:transform 2s cubic-bezier(.65,0,.25,1)}
+.orb .ring .flt{position:absolute;top:-33px;width:54px;height:66px;font-size:38px;border-radius:14px;transform:rotate(calc(-1*var(--a,0deg)));transition:transform 2s cubic-bezier(.65,0,.25,1);background:linear-gradient(160deg,#6a4fd6,#2c1f7a)}
+.orb .ring .a{left:-93px}.orb .ring .c{left:39px}
+.orb .ax{position:absolute;left:50%;top:50%;margin:-38px 0 0 -31px}
+.flnum .nb{opacity:.55;transition:opacity .5s,box-shadow .5s}
+.flnum .nb.cur{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 24px rgba(255,213,122,.8)}
+.yrl{margin:12px 0 2px;font-size:17px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;flex-wrap:nowrap;white-space:nowrap}
+.yrl b{color:var(--gold);font-size:21px}
+.yrl .gn{min-width:62px;min-height:44px;font-size:17px}
+.yrs{display:block;margin-top:2px;font-size:11.5px;color:#9fa2c8;text-align:center}
+@media (prefers-reduced-motion:reduce){.orb .ring,.orb .ring .flt{transition:none}}
+#method.now{white-space:nowrap;min-width:0;min-height:0;padding:3px 12px;font-size:11.5px;line-height:1.6}
+.evf{margin:6px 0 10px;padding:10px 12px;border-radius:14px;border-inline-start:3px solid var(--teal);background:rgba(105,222,215,.08)}
+.evf b{display:block;font-size:11.5px;letter-spacing:.06em;color:var(--teal);font-weight:800;margin-bottom:2px}
+.evf p{margin:0;font-size:15px;line-height:1.65;color:#eef0ff}
+.evf small{display:block;margin-top:3px;font-size:11.5px;color:#9fa2c8}
+.hintb{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 12px;border-radius:999px;font-size:11.5px;font-weight:800;color:#e9e1ff;background:rgba(150,120,255,.22);box-shadow:0 0 0 1px rgba(150,120,255,.5)}
+.flipw{margin:8px 0 6px;padding:14px 8px 10px;border-radius:18px;text-align:center;background:radial-gradient(70% 90% at 50% 0,rgba(150,120,255,.22),transparent 70%),rgba(8,10,30,.55);box-shadow:0 0 0 1px rgba(150,130,255,.28)}
+.flcap{font-size:12px;color:#b9bbe0;margin:0 0 8px}
+.flrow{position:relative;display:flex;direction:ltr;justify-content:center;gap:10px;margin:0 auto;width:max-content;max-width:100%}
+.flt{width:62px;height:76px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:#fff;background:linear-gradient(160deg,#2a3a8f,#141c55);box-shadow:0 0 0 1.5px rgba(160,140,255,.5),0 8px 22px rgba(0,0,20,.45);transition:transform 1.1s cubic-bezier(.65,0,.25,1),background .6s,color .6s}
+.flt.ax{color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);box-shadow:0 0 0 2px var(--gold2),0 0 28px rgba(249,186,63,.7)}
+.flrow.sw .flt.a{transform:translateX(144px)}
+.flrow.sw .flt.c{transform:translateX(-144px)}
+.flrow.sw .flt:not(.ax){background:linear-gradient(160deg,#6a4fd6,#2c1f7a)}
+.flnum{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:10px;font-size:22px;font-weight:800;color:var(--gold)}
+.flnum .nb{min-width:84px}
+.flnum i{font-style:normal;color:#e9e1ff;font-size:22px}
+.flx{display:inline-flex;margin-top:8px;min-height:44px;align-items:center;gap:6px;padding:0 16px;border:0;border-radius:999px;font:inherit;font-size:13px;font-weight:800;color:var(--teal);background:transparent;box-shadow:0 0 0 1px rgba(105,222,215,.45);cursor:pointer}
+.bhy{margin:10px 0 6px;padding:12px 14px;border-radius:16px;background:rgba(249,186,63,.07);box-shadow:0 0 0 1px rgba(249,186,63,.3)}
+.bhy h5{margin:0 0 6px;font-size:13px;color:var(--gold);font-weight:800;letter-spacing:.04em}
+.bhy .bar{display:flex;gap:4px;margin:2px 0 8px}
+.bhy .bar span{flex:1;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold))}
+.bhy .bar span.mid{background:linear-gradient(135deg,#b9a2ff,#7a5cff);color:#fff}
+.bhy p{margin:0;font-size:14px;line-height:1.7;color:#e3e5f8}
+.bhy .bqv{font-size:19px;line-height:1.6;font-weight:700;color:#fff}
+.bhy small{display:block;margin-top:6px;font-size:11.5px;color:#9fa2c8;line-height:1.6}
+.mp{margin:10px 0 2px;padding:10px 12px;border-radius:14px;background:rgba(130,110,255,.12);box-shadow:0 0 0 1px rgba(150,130,255,.4)}
+.mp b{display:block;font-size:11.5px;letter-spacing:.06em;color:#cbb8ff;font-weight:800;margin-bottom:2px}
+.mp p{margin:0;font-size:14px;line-height:1.7;color:#e3e5f8}
+.dpn{margin:8px 12px 2px;font-size:12.5px;line-height:1.7;color:#b8bad8;text-align:center}
+.rc.fresh:after{content:"חדש";position:absolute;top:-9px;inset-inline-start:-4px;padding:0 6px;border-radius:999px;font-size:9.5px;line-height:15px;font-weight:800;color:#1b1400;background:var(--teal)}
+.rc{position:relative}
+.fx{opacity:0;transform:translateY(12px);transition:opacity .7s,transform .7s}
+.fx.on{opacity:1;transform:none}
+.fxr{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;font-size:17px;font-weight:700}
+.fxr .nb{min-width:72px;min-height:44px;font-size:17px}
+.fxr i{font-style:normal;color:var(--gold);font-weight:800}
+.fxs{font-size:12px;color:#b9bbe0;text-align:center;margin:2px 0 4px}
+@media (prefers-reduced-motion:reduce){.flt{transition:none}.fx{opacity:1;transform:none}}
+@media (max-width:360px){.flt{width:54px;height:68px;font-size:38px}.flrow.sw .flt.a{transform:translateX(128px)}.flrow.sw .flt.c{transform:translateX(-128px)}}
+
+/* ===== מקור אחד לכל התצוגות: חזית, עכשיו, עדכונים אחרונים ===== */
+.hero{position:relative;margin-top:14px;padding:16px 16px 14px;border-radius:26px;overflow:hidden;background:radial-gradient(90% 60% at 80% 0,rgba(150,120,255,.34),transparent 65%),radial-gradient(70% 50% at 10% 100%,rgba(249,186,63,.18),transparent 65%),linear-gradient(165deg,#12194f,#080c26);box-shadow:0 0 0 1.5px rgba(249,186,63,.6),0 18px 56px rgba(40,30,120,.55)}
+.hk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#c9cbe8}
+.hk b{color:var(--gold);font-weight:800;font-size:12.5px;letter-spacing:.04em}
+.hk i{width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal)}
+.hero h2{margin:6px 0 2px;font-size:31px;line-height:1.15;font-weight:800;background:linear-gradient(100deg,#fff 15%,#ffd57a 60%,#b9a2ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px rgba(160,130,255,.4))}
+.hd{margin:0;font-size:13px;color:#b9bbe0}
+.hero .orb{zoom:.86;margin-top:2px}
+.hnum{display:flex;justify-content:center;gap:12px;align-items:center;margin-top:-4px}
+.hnum .nb{min-width:84px;opacity:.55;transition:opacity .5s,box-shadow .5s}
+.hnum .nb.cur{opacity:1;box-shadow:0 0 0 3px rgba(255,255,255,.5),0 0 24px rgba(255,213,122,.8)}
+.hnum i{font-style:normal;color:#e9e1ff;font-size:20px}
+.ht{margin:10px 0 0;font-size:15.5px;line-height:1.7;color:#eef0ff;text-align:center}
+.hcta{display:flex;width:100%;min-height:52px;margin-top:12px;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;font:inherit;font-size:16px;font-weight:800;color:#1b1400;background:linear-gradient(135deg,var(--gold2),var(--gold) 60%,#c98410);cursor:pointer;box-shadow:0 8px 26px rgba(249,186,63,.4)}
+.hctx{display:block;margin-top:8px;font-size:11.5px;line-height:1.6;color:#9fa2c8;text-align:center}
+.blk{margin-top:18px}
+.blk h3{margin:0 0 8px;font-size:19px;font-weight:800}
+.nlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.nr{display:block;width:100%;text-align:start;padding:12px 14px;border:0;border-radius:16px;font:inherit;color:var(--ink);background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 24%,transparent)}
+button.nr{cursor:pointer;min-height:64px}
+.nr.lead{box-shadow:0 0 0 1.5px var(--gold),0 0 22px rgba(249,186,63,.2)}
+.nr .t{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16.5px;font-weight:800;line-height:1.4}
+.nr .bd{font-size:10.5px;font-weight:800;padding:1px 9px;border-radius:999px;color:#1b1400;background:var(--teal)}
+.nr .bd.up2{background:var(--gold)}
+.nr .c{display:block;margin-top:3px;font-size:12.5px;line-height:1.55;color:#b9bbe0}
+.nr .d{display:block;margin-top:2px;font-size:11.5px;color:#8f93bd}
+.demoCap{margin:0 0 6px;font-size:12px;color:#9fa2c8;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);text-align:center}
+@media (prefers-reduced-motion:reduce){.hnum .nb{transition:none}}
+html,body{overflow-x:clip}
+</style>
+</head>
+<body data-tone="hid">
+<div class="sky" aria-hidden="true"><div class="au g"></div><div class="au t"></div><div class="au v"></div><svg id="stars"></svg></div>
+<main class="wrap" id="main">
+  <div class="kick"><i aria-hidden="true"></i><span>עכשיו באתר</span></div>
+  <h1>תיעוד אירועים</h1>
+  <span class="series">סדרת מפת המציאות</span>
+
+  <section class="hero" id="hero" aria-labelledby="heroT"></section>
+
+  <section class="card" id="ticker" aria-label="סיפור הגילויים החי">
+    <div class="tk-top">
+      <span class="dot" aria-hidden="true"></span><span class="lbl">חי</span><span class="cnt" id="cnt"></span>
+      <button class="ctl" id="prev" aria-label="הגילוי הקודם"><span aria-hidden="true">›</span></button>
+      <button class="ctl" id="play" aria-label="השהה"><span aria-hidden="true">❚❚</span></button>
+      <button class="ctl" id="next" aria-label="הגילוי הבא"><span aria-hidden="true">‹</span></button>
+    </div>
+    <div id="rail"><svg id="arcs" aria-hidden="true"></svg><div class="chips" id="chips"></div></div>
+    <div class="head"><h2 id="phrase"></h2><span class="pill" id="method"></span></div>
+    <div style="position:relative"><div id="stage" aria-hidden="true"></div><div class="chap" id="chap" aria-hidden="true"><i id="chi"></i><b id="cht"></b></div></div>
+    <div class="foot"><div class="eq" id="eq"></div><span class="burst" id="burst"></span><button id="total" aria-live="off"></button><span class="nowbadge" id="nowb" hidden>עכשיו · 6.12.2026</span></div>
+    <p class="story" id="story"></p>
+    <blockquote class="dq" id="dq" hidden><div class="dh"><b>נבואת דניאל</b><span>דניאל יב, יב–יג</span></div><p class="v">אשרי המחכה ויגיע לימים <em>אלף שלש מאות שלשים וחמשה</em></p><p class="v2">אותו מספר, כתוב במילים. הפסוק מברך את מי שיחכה ויגיע לימים האלה, ולכן זה המספר המרכזי בנבואה. והפסוק שאחריו נחתם במילה <em>״הימין״</em>.</p></blockquote>
+    <button class="replay" id="replay">שחזור הסיפור מההתחלה</button>
+    <div class="sr" id="sr" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="now" id="now" aria-labelledby="nowT">
+    <div class="now-h"><div class="now-k">תיעוד אירועים · סדרת מפת המציאות</div><h3 id="nowT">העת הזאת</h3><p>מכל העץ: הרמזים שמתחברים לתקופה שאנחנו בה. גוללים מהנבואה אל היום, ורואים איך המספרים חוזרים ופוגשים זה את זה.</p></div>
+    <div class="hubs" id="hubs" role="group" aria-label="הדגשת מספר חוזר"></div>
+    <div class="tl" id="tl"><div class="axis" aria-hidden="true"><i class="axis-fill" id="axisFill"></i></div><div id="stas"></div></div>
+  </section>
+
+  <section class="blk" id="nowsec" aria-labelledby="nowH"><h3 id="nowH">עכשיו</h3><ul class="nlist" id="nowlist"></ul></section>
+
+  <section class="blk" id="demo" aria-labelledby="demoH"><p class="demoCap">כך זה נראה בתחתית פוסט אחר: ״בנט — לשון המאזניים? 14, 1,400 ו־14,000״</p><h3 id="demoH">עדכונים אחרונים</h3><ul class="nlist" id="latestlist"></ul></section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<section id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+  <div class="grab" aria-hidden="true"></div>
+  <div class="sh-top"><button class="back" id="shBack"><span aria-hidden="true">›</span><span id="shBackT">חזרה לסיפור</span></button><button class="x" id="shX" aria-label="סגירה"><span aria-hidden="true">✕</span></button></div>
+  <div class="sh-body" id="shBody"></div>
+  <div class="sh-foot" id="shFoot"></div>
+</section>
+
+<section id="post" aria-label="הפוסט">
+  <div class="pbar"><button class="back" id="pBack"><span aria-hidden="true">›</span><span>חזרה לעדכונים</span></button><span class="t">הפוסט · ימין ושמאול תפרצי</span></div>
+  <div class="pw">
+    <h4>ימין ושמאול תפרצי</h4>
+    <div class="pd">נכתב ב־16.11.2026</div>
+    <p class="dim">היחידה המקורית נשארת כפי שנכתבה, ותאריכה לא משתנה. מתחתיה נוספות תחנות, וכל תחנה נושאת תאריך משלה.</p>
+    <div class="st" id="station">
+      <div class="lab"><b>תחנה חדשה</b><span>6.12.2026</span><span class="adm">מצב מנהל</span></div>
+      <h5>הימין נגד השמאל = 776</h5>
+      <div class="ev">
+        <h6>ראיות החישוב</h6>
+        <div class="ln"><span>הימין נגד השמאל</span><span class="pill hid">מסתתר</span><button class="nb" data-n="776" data-ctx="a">776</button></div>
+        <div class="ln"><span>ביאת המשיח</span><span class="pill reg">רגיל</span><button class="nb" data-n="776" data-ctx="b">776</button></div>
+        <div class="ln"><span>הימין נגד השמאל תשפז</span><span class="pill reg">רגיל</span><button class="nb" data-n="1335" data-ctx="c">1335</button></div>
+        <div class="src" style="margin-top:10px"><b>הגילוי:</b> יניב לוי<br><b>שיטות:</b> מסתתר · רגיל<br><b>מקורות:</b> דניאל יב, יב–יג</div>
+      </div>
+      <div class="mean" data-edit="s1"><div class="mh"><b>משמעות הגילוי — המערכת</b></div><p class="mt">מאחורי שני הגושים עומד כוח אחד — הבורא. דווקא בתוך המאבק וההסתרה שבין הימין לשמאל, מתגלים לנו רמזים לביאת המשיח ולאחדות שמאחורי המציאות.</p>
+      </div>
+    </div>
+    <div class="st" id="station2" style="margin-top:14px">
+      <div class="lab"><b>תחנה חדשה</b><span>6.12.2026 · כ״ז בכסלו תשפ״ז</span><span class="adm">מצב מנהל</span></div>
+      <h5>עלה בידי — סוד ההיפוך</h5>
+      <div class="ev">
+        <h6>מה קרה</h6>
+        <p style="margin:2px 0 0;font-size:15px;line-height:1.7">ביום ראשון, 6.12.2026, כ״ז בכסלו תשפ״ז, הודיע גדי איזנקוט לנשיא המדינה יצחק הרצוג כי עלה בידו להרכיב ממשלה. לפי כלכליסט, מאקו וחדשות 13.</p>
+      </div>
+      <div class="ev" style="margin-top:10px">
+        <h6>ראיות החישוב</h6>
+        <div class="ln"><span>גבורה</span><span class="pill reg">רגיל</span><button class="nb" data-n="216" data-ctx="fg">216</button></div>
+        <div class="ln"><span>יראה</span><span class="pill reg">רגיל</span><button class="nb" data-n="216" data-ctx="fy">216</button></div>
+        <div class="ln"><span>ראיה</span><span class="pill reg">רגיל</span><button class="nb" data-n="216" data-ctx="fr">216</button></div>
+        <div class="ln"><span>ברית</span><span class="pill reg">רגיל</span><button class="nb" data-n="612" data-ctx="f612">612</button></div>
+        <div class="ln"><span>שנת הוי״ה</span><span class="pill reg">רגיל</span><button class="nb" data-n="776" data-ctx="f776">776</button></div>
+        <div class="src" style="margin-top:10px"><b>מקורות:</b> רבנו בחיי שמות יד, כא: ״שהן למדת הגבורה הן הולכות למפרע ולצד שמאל״ · ישעיהו נד, ג ונד, י</div>
+      </div>
+      <div class="mean" data-edit="flip" style="margin-top:12px"><div class="mh"><b>משמעות הגילוי — המערכת</b></div><p class="mt" id="fm"></p><button class="lnk" id="seeflip">לתחנה המלאה במסע ↓</button></div>
+    </div>
+  </div>
+</section>
+
+<script>
+const SC=[
+ {id:'a',ch:'א׳',ct:'הנסתר',tone:'hid',phrase:'הימין נגד השמאל',method:'hid',total:776,credit:'יניב לוי',
+  words:[{w:'הימין',v:[5,10,40,10,50]},{w:'נגד',v:[50,3,4]},{w:'השמאל',v:[5,300,40,1,30]}],
+  story:'<b>הימין נגד השמאל</b>. בשיטת מסתתר, כל מה שנמצא <i>בין</i> האותיות מצטבר ל־<b>776</b>.'},
+ {id:'b',ch:'ב׳',ct:'הגלוי',tone:'reg',phrase:'ביאת המשיח',method:'reg',total:776,credit:'',
+  words:[{w:'ביאת',v:[2,10,1,400]},{w:'המשיח',v:[5,40,300,10,8]}],
+  story:'ובגלוי, בגימטריה רגילה, <b>ביאת המשיח</b> עומדת על אותו <b>776</b>. שתי דרכים, מספר אחד.'},
+ {id:'c',ch:'ג׳',ct:'השנה',tone:'reg',phrase:'הימין נגד השמאל תשפז',method:'reg',total:1335,credit:'יניב לוי',dan:1,
+  words:[{w:'הימין',v:[5,10,40,10,50],fast:1},{w:'נגד',v:[50,3,4],fast:1},{w:'השמאל',v:[5,300,40,1,30],fast:1},{w:'תשפז',v:[400,300,80,7]}],
+  story:'הצמד שממנו יצאנו עומד ברגיל על <b>548</b>. כשנוספת השנה <b>תשפ״ז</b>, הוא קופץ ל־<b>1335</b>.'},
+ {id:'d',ch:'ד׳',ct:'החושך והאור',tone:'hid',phrase:'חשך ואור',method:'hid',total:776,credit:'',
+  words:[{w:'חשך',v:[8,300,20]},{w:'ואור',v:[6,1,6,200]}],
+  story:'גם החושך והאור פוגשים אותו שם: <b>חשך ואור</b>, במסתתר, הם <b>776</b>. שלושה שערים, מספר אחד.'},
+ {id:'e',ch:'ה׳',ct:'ההיפוך',tone:'reg',kind:'flip',fresh:1,phrase:'עלה בידי — סוד ההיפוך',method:'hint',total:216,credit:'',words:[],
+  story:'<b>6.12.2026:</b> גדי איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. <b>הרמז שלנו:</b> התאריך 6.12 נקרא 612, וכשהספרות מסתובבות סביב ה־1 מגיעים ל־216, מניין גבורה. <button class="lnk" data-jump="flip">לתחנה המלאה במסע ↓</button>'},
+ {id:'f',ch:'ו׳',ct:'החוט',tone:'reg',phrase:'שנת הוי״ה',method:'reg',total:776,credit:'',
+  words:[{w:'שנת',v:[300,50,400]},{w:'הויה',v:[5,6,10,5]}],
+  story:'<b>שנת הוי״ה</b>: שנת היא 750, והוי״ה היא 26 (פירוק חשבוני). יחד <b>776</b>, כמו <b>ביאת המשיח</b> וכמו <b>הימין נגד השמאל</b> במסתתר. זה החוט שמחבר את שנת 2026 אל הגילוי של יניב ואל סוד ההיפוך. <button class="lnk" data-jump="hv">לחוט במסע ↓</button>'}
+];
+/* הטיקר פותח באירוע האחרון, ואחריו החוט שמחבר אליו ואל הגילויים הקודמים */
+/* הטיקר: רק 776 (הנסתר, הגלוי, החושך והאור, שנת הוי״ה) ו־1335, כמו בהתחלה. ההיפוך 612↔216 מוצג בחזית ובתחנה, לא בטיקר */
+{const [a,b,c,d,e,f]=SC;SC.length=0;SC.push(a,b,c,d,f);SC.forEach((x,i)=>x.ch=['א׳','ב׳','ג׳','ד׳','ה׳'][i]);}
+const LINKS=[[0,1,'eq'],[1,3,'eq'],[0,3,'eq'],[0,2,'ex'],[4,1,'eq'],[4,0,'eq']];
+const NUM={
+ 776:{cnt:117,lead:true,rows:['ביאת המשיח','מחשבת יהוה','ישראל לא חטא מעולם','שובו בנים שובבים','שובו אלי ואשובה אליכם','הכל מתחבר כאן','צירוף מקרים','נקודה אמצעית','שלמות','תיקון עצמי','פריעת חוב','תשלום','גאולת פורים','הישועה השלמה','מחשבי הגאלה בימינו צדיקים']},
+ 1335:{cnt:15,lead:false,rows:['הגירה לאירופה התשעה','סלין לאה מלכת ישראל בימינו','המשיח שש שבע','אליהו התשבי יתגלה בימינו','עשר שמיטות','פשון חדקל גיחון פרת','השנה גאלת ישראל','דברה תורה כלשון בני אדם','אתה מצמיח קרן ישועה','דעת אמיתית','בישועות ישראל']},
+ 787:{cnt:4,lead:false,rows:['מספר סימן רמז','אשם גזלות','אשם תלוי']},
+ 1073:{cnt:8,lead:false,rows:['ולמות לא נתנני','מלך המשיח ישיש','ישראל סבא ותבונה','שנה מעוברת','גדול יהוה ומהלל מאד ולגדלתו אין חקר','עוד אודנו ישועת פני','המשיח מתחבא בארון','ברוך פודה ומציל ברוך שמו']},
+ 363:{cnt:17,lead:false,rows:['מירב מיכאלי','סוד העיבור','כטל חרמון','אובאמה ירצח','אנכי צמח דויד אליהו הנביא','יודע רמז יהוה','השיחם','גריניץ']},
+ 335:{cnt:14,lead:false,rows:['הקטן יהיה לאלף','מהסח אל הפועל','כבוד הצבור','כבולעו כן פולטו','רחל אמנו','סערה','פוגרום','מלך מלכי המלכים']},
+ 548:{cnt:6,lead:false,rows:[]},
+ 1569:{cnt:0,lead:false,rows:[]},
+ 5787:{cnt:0,lead:false,rows:[]},
+ 216:{cnt:37,lead:false,rows:[]},
+ 612:{cnt:9,lead:false,rows:[]},
+ 26:{cnt:9,lead:false,rows:[]}
+};
+const $=s=>document.querySelector(s);
+/* מקור אחד: חזית הבית, עכשיו, עדכונים אחרונים, הטיקר וההעת הזאת נבנים מהרשימה הזאת. גילוי חדש נכנס לראש הרשימה ומחליף את החזית; הקודמים נשארים בציר ובהיסטוריה. */
+const POST5107='הבחירות לכנסת ה־26 — כשהמספרים מתחילים להתחבר - תחילת הרמזים';
+const DISCOVERIES=[
+ {key:'flip',kind:'station',post:5107,postTitle:POST5107,unit:'ימין ושמאול תפרצי',title:'עלה בידי — סוד ההיפוך',teaser:'התאריך 6.12 נקרא 612. מסובבים את הספרות סביב ה־1, ומגיעים ל־216: גבורה, יראה וראיה.',date:'6.12.2026',heb:'כ״ז בכסלו תשפ״ז',at:'2026-12-06T21:30:00+02:00',open:'station2'},
+ {key:'yaniv',kind:'station',post:5107,postTitle:POST5107,unit:'ימין ושמאול תפרצי',title:'הימין נגד השמאל = 776',teaser:'ימין ושמאל נראים הפוכים, ושניהם מגיעים לאותו מספר של ביאת המשיח.',date:'6.12.2026',heb:'כ״ו בכסלו תשפ״ז',at:'2026-12-06T09:00:00+02:00',open:'station'},
+ {key:'bennett5157',kind:'post',post:5157,title:'בנט — לשון המאזניים? 14, 1,400 ו־14,000',date:'3.12.2026',heb:'י״ג בכסלו תשפ״ז',at:'2026-12-03T05:54:00+02:00'}
+].sort((a,b)=>Date.parse(b.at)-Date.parse(a.at));
+const LATEST=DISCOVERIES.find(d=>d.kind==='station');
+/* שורה אחת לכל פוסט: הגילוי האחרון שלו (הרשימה כבר ממוינת מהחדש לישן); הקודמים נשארים בציר ובעת הזאת */
+const uniqueByKey=list=>{const seen=new Set();return list.filter(d=>{const k='p'+d.post;if(seen.has(k))return false;seen.add(k);return true;});};
+const rowFor=(d,first)=>{const station=d.kind==='station';const inner=`<span class="t"><span>${d.title}</span>${first&&station?'<span class="bd">חדש</span>':''}${station&&!first?'<span class="bd up2">עודכן</span>':''}</span>`+(station?`<span class="c">בפוסט: ${d.postTitle} · ביחידה: ${d.unit}</span>`:'<span class="c">פוסט</span>')+`<span class="d">${d.date} · ${d.heb}</span>`;
+  return `<li>${station?`<button class="nr${first?' lead':''}" data-open="${d.open}">${inner}</button>`:`<div class="nr">${inner}</div>`}</li>`;};
+
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ADMIN=/admin/.test(location.hash);
+if(ADMIN)document.body.classList.add('admin');
+let cur=0,n=0,paused=RM,tl=null,sheetOpen=false,visited=new Set(),finished=false,lastFocus=null,igniteDone=false;
+const gaps=w=>w.v.slice(1).map((x,i)=>Math.abs(x-w.v[i]));
+const sub=(sc,w)=>sc.method==='hid'?gaps(w).reduce((a,b)=>a+b,0):w.v.reduce((a,b)=>a+b,0);
+/* sky */
+(function(){let r=7,x=()=>(r=(r*9301+49297)%233280)/233280,t='';for(let i=0;i<70;i++)t+=`<circle cx="${(x()*100).toFixed(1)}%" cy="${(x()*100).toFixed(1)}%" r="${(.5+x()*1.1).toFixed(2)}" style="animation-delay:${(x()*4).toFixed(1)}s;animation-duration:${(3+x()*3).toFixed(1)}s"/>`;$('#stars').innerHTML=t})();
+function timeline(sc){
+  if(sc.kind==='now')return {letters:[],ends:[],lock:9999,end:98,cards:[12,34,56]};
+  if(sc.kind==='flip')return {letters:[],ends:[],lock:9999,end:120,cards:[10,34,64]};
+  let t=14,letters=[],ends=[];
+  sc.words.forEach((w,wi)=>{const st=w.fast?1:3;w.v.forEach((v,i)=>{letters.push({wi,i,at:t});t+=st});ends.push(t+2)});
+  return {letters,ends,lock:t+5,end:t+5+26};
+}
+/* rail */
+const XS=i=>(i+.5)*(100/SC.length);
+function buildRail(){
+  $('#chips').innerHTML=SC.map((s,i)=>`<button class="rc${s.fresh?' fresh':''}" data-i="${i}" aria-label="${s.kind==='now'?'פרק '+(i+1)+': העת הזאת':s.kind==='flip'?'רמז '+(i+1)+': '+s.phrase:'גילוי '+(i+1)+': '+s.phrase+', '+s.total}"><span>${s.kind==='now'?'עכשיו':s.total}</span><small>${i+1}</small></button>`).join('');
+  const W=Math.max(300,$('#rail').clientWidth||340);
+  $('#arcs').setAttribute('viewBox',`0 0 ${W} 84`);
+  $('#arcs').innerHTML=LINKS.map(([a,b,k])=>{
+    const x1=W-W*XS(a)/100,x2=W-W*XS(b)/100,h=Math.min(46,10+Math.abs(x2-x1)*.22+(k==='ex'?6:0)+(a===0&&b===3?10:0));
+    const y0=36,d=`M${x1} ${y0} C${x1} ${y0-h} ${x2} ${y0-h} ${x2} ${y0}`;
+    return `<path class="arc ${k}" data-a="${a}" data-b="${b}" d="${d}" style="--len:${Math.round(Math.abs(x2-x1)*1.3+h*2)}"/>`;
+  }).join('');
+  document.querySelectorAll('.rc').forEach(b=>b.addEventListener('click',()=>go(+b.dataset.i,true)));
+}
+function paintRail(){
+  document.querySelectorAll('.rc').forEach((b,i)=>{b.classList.toggle('cur',i===cur);b.classList.toggle('seen',visited.has(i)&&i!==cur)});
+  const svg=$('#arcs');svg.querySelectorAll('.spark').forEach(x=>x.remove());
+  document.querySelectorAll('.arc').forEach(p=>{
+    const a=+p.dataset.a,b=+p.dataset.b,on=visited.has(a)&&visited.has(b),hot=on&&(a===cur||b===cur);
+    p.classList.toggle('on',on);p.classList.toggle('hot',hot);
+    if(hot&&!RM&&p.classList.contains('eq'))svg.insertAdjacentHTML('beforeend',`<circle class="spark" r="3.4" fill="#ffd57a"><animateMotion dur="1.8s" repeatCount="indefinite" path="${p.getAttribute('d')}"/></circle>`);
+  });
+}
+/* stage */
+function build(i){
+  cur=i;n=0;finished=false;igniteDone=false;visited.add(i);
+  const sc=SC[i];tl=timeline(sc);
+  document.body.dataset.tone=sc.tone;
+  $('#cnt').textContent=(i+1)+' מתוך '+SC.length;
+  $('#phrase').textContent=sc.phrase;
+  const m=$('#method');
+  if(sc.kind==='now'){m.textContent='עכשיו';m.className='pill now';}
+  else if(sc.kind==='flip'){m.textContent='רמז';m.className='pill now';}
+  else{m.textContent=sc.method==='hid'?'מסתתר':'רגיל';m.className='pill '+sc.method;}
+  $('#chi').textContent=sc.ch;$('#cht').textContent=sc.ct;
+  $('#total').hidden=sc.kind==='now'||sc.kind==='flip';$('#nowb').hidden=!(sc.kind==='now'||sc.kind==='flip');
+  $('#nowb').textContent=sc.kind==='flip'?'6.12.2026 · כ״ז בכסלו':'עכשיו · 6.12.2026';
+  $('#stage').classList.toggle('tall',sc.kind==='now'||sc.kind==='flip');
+  if(sc.kind==='now'){
+    $('#stage').innerHTML='<div style="padding-top:4px">'+sc.cards.map((c,k)=>`<div class="nc" data-c="${k}">${c.open?`<button class="nn nb" data-n="${c.num}" data-ctx="${c.ctx}" aria-label="פתח את המספר ${c.num}">${c.num}</button>`:`<span class="nn" aria-label="${c.num}, ${c.method}">${c.num}</span>`}<div><h6>${c.head}${c.method?` <span class="pill reg" style="font-size:10.5px;padding:1px 8px">${c.method}</span>`:''}</h6><p><b style="color:var(--teal)">מדוע עכשיו:</b> ${c.why}</p></div></div>`).join('')+'</div>';
+  }else if(sc.kind==='flip'){
+    $('#stage').innerHTML=`<div class="fx" data-c="0"><p class="fxs" style="margin:0">התאריך 6.12, כספרות רצופות</p><div class="orb" id="tkflip" style="zoom:.78"><div class="ring"><div class="flt a">6</div><div class="flt c">2</div></div><div class="flt ax">1</div></div></div>`+
+      `<div class="fx" data-c="1"><p class="fxs" style="margin:6px 0 0">הספרות מסתובבות סביב ה־1: <b style="color:var(--gold)">612 ↔ 216</b></p></div>`+
+      `<div class="fx" data-c="2">${[['גבורה','fg'],['יראה','fy'],['ראיה','fr']].map(([p,id])=>`<div class="fxr"><span>${p}</span><i aria-hidden="true">=</i><button class="nb" data-n="216" data-ctx="${id}" aria-label="פתח את המספר 216: ${p}">216</button></div>`).join('')}</div>`;
+  }else{
+    let k=0;
+    $('#stage').innerHTML=sc.words.map((w,wi)=>{
+      const g=gaps(w);
+      const cells=w.v.map((v,j)=>{
+        const idx=k++;
+        const gap=j>0?`<div class="g ${sc.method==='hid'?'':'plain'}" data-k="${idx}"><i>${sc.method==='hid'?g[j-1]:''}</i><s></s></div>`:'';
+        return gap+`<div class="o" data-k="${idx}"><b>${[...w.w][j]}</b><em>${v}</em></div>`;
+      }).join('');
+      return `<div class="row" data-w="${wi}">${cells}<span class="sub" data-w="${wi}">= ${sub(sc,w)}</span></div>`;
+    }).join('');
+  }
+  $('#story').innerHTML=sc.story;
+  {const q=$('#dq');q.classList.remove('on');q.hidden=!sc.dan;}
+  $('#sr').textContent='';
+  $('#replay').classList.remove('on');
+  paintRail();paint();
+}
+function countUp(el,to){
+  if(RM){el.textContent=to;return}
+  const t0=performance.now(),d=800;
+  (function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1&&cur!==-1&&el.dataset.cu===String(to))requestAnimationFrame(f);else el.textContent=to})(t0);
+}
+function paint(){
+  const sc=SC[cur];
+  const chap=$('#chap');chap.classList.toggle('show',n<(RM?0:13)&&!RM);
+  $('#stage').style.opacity=(n<8&&!RM)?'.18':'';
+  if(sc.kind==='now'){
+    tl.cards.forEach((at,k)=>{const el=$(`.nc[data-c="${k}"]`);if(el)el.classList.toggle('on',n>=at)});
+    $('#eq').textContent=n>=tl.cards[2]?'ושלושתם מתחברים לעץ הגילויים':'';
+    if(n>=tl.cards[2]&&!$('#sr').textContent)$('#sr').textContent='העת הזאת: '+sc.cards.map(c=>c.num+' '+c.head).join(', ');
+    return;
+  }
+  if(sc.kind==='flip'){
+    tl.cards.forEach((at,k)=>{const el=$(`.fx[data-c="${k}"]`);if(el)el.classList.toggle('on',n>=at)});
+    const fr=$('#tkflip');if(fr)fr.style.setProperty('--a',n>=tl.cards[1]?'180deg':'0deg');
+    $('#eq').textContent=n>=tl.cards[2]?'אותו ערך':'';
+    if(n>=tl.cards[2]&&!$('#sr').textContent)$('#sr').textContent='רמז: התאריך 612 מסתובב סביב ה־1 ל־216. גבורה, יראה, ראיה: 216';
+    return;
+  }
+  let run=0,done=[];
+  tl.letters.forEach((L,k)=>{
+    const on=n>=L.at;
+    const o=$(`.o[data-k="${k}"]`),g=$(`.g[data-k="${k}"]`);
+    if(o){o.classList.toggle('on',on);o.classList.toggle('v',n>=L.at+2)}
+    if(g)g.classList.toggle('on',on);
+  });
+  sc.words.forEach((w,wi)=>{const dn=n>=tl.ends[wi];$(`.sub[data-w="${wi}"]`).classList.toggle('on',dn);if(dn)done.push(sub(sc,w))});
+  run=done.reduce((a,b)=>a+b,0);
+  const locked=n>=tl.lock,t=$('#total');
+  if(locked){
+    if(!igniteDone){igniteDone=true;t.dataset.cu=String(sc.total);countUp(t,sc.total);const b=$('#burst');b.classList.remove('go');void b.offsetWidth;if(!RM)b.classList.add('go');}
+    else if(RM||n>tl.lock+25)t.textContent=sc.total;
+  }else{t.dataset.cu='';t.textContent=run||'';}
+  if(SC[cur].dan)$('#dq').classList.toggle('on',locked);
+  t.classList.toggle('lock',locked);t.disabled=!locked;
+  t.setAttribute('aria-label',locked?'פתח את המספר '+sc.total+' בלי לעזוב את המסך':'הסכום נבנה');
+  let eq='';
+  if(sc.words.some(w=>w.fast)){
+    const fast=sc.words.filter(w=>w.fast),slow=sc.words.filter(w=>!w.fast);
+    const fd=fast.every((w,wi)=>n>=tl.ends[wi]),fs=fast.map(w=>sub(sc,w));
+    if(done.length)eq=fs.slice(0,done.length).join(' + ');
+    if(fd){eq=fs.join(' + ')+' = '+fs.reduce((a,b)=>a+b,0);if(n>=tl.ends[sc.words.length-1])eq=fs.reduce((a,b)=>a+b,0)+' + '+sub(sc,slow[0])+' = '+sc.total;}
+  }else if(done.length){eq=done.join(' + ')+(done.length===sc.words.length?' = '+sc.total:'');}
+  $('#eq').textContent=eq;
+  if(locked&&!$('#sr').textContent)$('#sr').textContent=sc.phrase+', '+(sc.method==='hid'?'מסתתר':'רגיל')+', '+sc.total;
+}
+function tick(){
+  if(paused||sheetOpen||postOpen||document.hidden)return;
+  n++;paint();
+  if(n>tl.end){if(cur<SC.length-1)go(cur+1,false);else{finished=true;paused=true;setPlay();$('#replay').classList.add('on');paintRail();}}
+}
+function go(i,manual){
+  i=(i+SC.length)%SC.length;
+  const st=$('#stage'),sy=$('#story');
+  if(manual&&!RM){paused=false;setPlay();}
+  if(RM){build(i);n=9999;paint();return;}
+  st.classList.add('out');sy.classList.add('out');
+  setTimeout(()=>{build(i);st.classList.remove('out');sy.classList.remove('out');},280);
+}
+function setPlay(){const b=$('#play');b.querySelector('span').textContent=paused?'▶':'❚❚';b.setAttribute('aria-label',paused?'המשך':'השהה')}
+$('#play').addEventListener('click',()=>{if(finished)return;paused=!paused;setPlay();});
+$('#prev').addEventListener('click',()=>go(cur-1,true));
+$('#next').addEventListener('click',()=>go(cur+1,true));
+$('#replay').addEventListener('click',()=>{visited=new Set();finished=false;paused=false;setPlay();go(0,false);});
+$('#total').addEventListener('click',e=>{if(n>=tl.lock)openSheet(SC[cur].total,SC[cur],e.currentTarget);});
+/* sheet */
+function seal(num){
+  let t='';for(let i=0;i<36;i++)t+=`<line x1="75" y1="4" x2="75" y2="${i%3?9:13}" transform="rotate(${i*10} 75 75)"/>`;
+  return `<div class="seal"><svg viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="sg"><stop offset="0" stop-color="#f9ba3f" stop-opacity=".28"/><stop offset="1" stop-color="#f9ba3f" stop-opacity="0"/></radialGradient></defs><circle cx="75" cy="75" r="74" fill="url(#sg)"/><g class="ticks" stroke="#f9ba3f" stroke-opacity=".5">${t}</g><circle cx="75" cy="75" r="56" fill="none" stroke="#f9ba3f" stroke-opacity=".6" stroke-width="1.5"/><circle cx="75" cy="75" r="46" fill="none" stroke="#f9ba3f" stroke-opacity=".25" stroke-dasharray="1 5"/></svg><div class="n" style="font-size:${String(num).length>3?34:44}px">${num}</div></div>`;
+}
+let shState={};
+function renderSheet(){
+  const {num,sc,expanded,full}=shState,D=NUM[num]||{cnt:0,lead:false,rows:[]};
+  const unranked=!D.lead&&!full;
+  const vis=unranked?[]:(full||expanded?D.rows:D.rows.slice(0,6));
+  const rest=D.cnt-vis.length;
+  const li=vis.map((r,i)=>`<li class="${D.lead?'ld':''}${i>=6?' more':''}" style="animation-delay:${i<6?i*70:0}ms"><i aria-hidden="true">${D.lead?i+1:'✦'}</i>${r}</li>`).join('');
+  const more=unranked?0:D.rows.length-6;
+  $('#shBody').innerHTML=
+    `<h2 id="shT" class="sr">המספר ${num}</h2>`+seal(num)+`<div class="cap">${full?'דף המספר':(sc&&sc.method==='sq'?'בשיטת ריבוע':'ביטויים ברגיל')}</div>`+
+    (unranked?(D.cnt===0?`<p class="nolead">עוד ביטויים במספר הזה עדיין לא נרשמו.</p>`:`<p class="nolead">עוד <b>${D.cnt}</b> ביטויים נושאים את המספר הזה ברגיל. כולם מחכים בדף המספר המלא.</p>`):`<ol class="list">${li}</ol>`)+
+    (full?`<div class="rest">ועוד ${rest} ביטויים במספר.</div>`:
+      (more>0?`<button class="exp" id="exp" aria-expanded="${expanded?'true':'false'}"><span>${expanded?'הצג פחות':'הרחבה · עוד '+(D.cnt-6)+' ביטויים'}</span><span aria-hidden="true" style="color:var(--gold)">${expanded?'▲':'▼'}</span></button>`:'')+
+      (expanded&&rest>0?`<div class="rest">ועוד ${rest} בדף המספר המלא.</div>`:''))+
+    (sc&&sc.phrase?`<div class="arr"><div class="h"><span>החיבור שממנו הגעת</span><span class="pill ${sc.method==='sq'?'reg':sc.method||'reg'}">${sc.kind==='count'?'מניין':sc.method==='hid'?'מסתתר':sc.method==='sq'?'ריבוע':'רגיל'}</span></div><div class="p">${sc.phrase} ${sc.kind==='count'?':':'='} <b>${sc.total}</b></div><div class="c">${sc.credit?'גילוי: '+sc.credit:'&nbsp;'}</div></div>`:'');
+  $('#shFoot').innerHTML=full?'':`<button class="cta" id="fullb"><span>כניסה לדף המספר המלא</span><span aria-hidden="true">‹</span></button>`;
+  const e=$('#exp');if(e)e.addEventListener('click',()=>{shState.expanded=!shState.expanded;const y=$('#shBody').scrollTop;renderSheet();$('#shBody').scrollTop=y;});
+  const f=$('#fullb');if(f)f.addEventListener('click',()=>{shState.full=true;$('#sheet').classList.add('full');$('#shBackT').textContent='חזרה';renderSheet();$('#shBody').scrollTop=0;});
+}
+const CTX={fg:{phrase:'גבורה',method:'reg',total:216,credit:''},fy:{phrase:'יראה',method:'reg',total:216,credit:''},fr:{phrase:'ראיה',method:'reg',total:216,credit:''}};
+const ctxScene=c=>CTX[c]||SC.find(s=>s.id===c);
+function openSheet(num,sc,trigger){
+  lastFocus=trigger||document.activeElement;
+  shState={num,sc,expanded:false,full:false};
+  $('#sheet').classList.remove('full');$('#shBackT').textContent='חזרה לסיפור';
+  renderSheet();sheetOpen=true;
+  $('#scrim').classList.add('on');$('#sheet').classList.add('on');document.body.style.overflow='hidden';
+  setTimeout(()=>$('#shX').focus({preventScroll:true}),50);
+}
+function closeSheet(){
+  if(!sheetOpen)return;
+  if(shState.full){shState.full=false;$('#sheet').classList.remove('full');$('#shBackT').textContent='חזרה לסיפור';renderSheet();$('#shBody').scrollTop=0;return;}
+  sheetOpen=false;$('#scrim').classList.remove('on');$('#sheet').classList.remove('on');document.body.style.overflow=postOpen?'hidden':'';
+  if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true});
+}
+function hardClose(){shState.full=false;closeSheet();}
+$('#shX').addEventListener('click',hardClose);$('#shBack').addEventListener('click',closeSheet);$('#scrim').addEventListener('click',hardClose);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(sheetOpen)hardClose();else if(postOpen)closePost();}});
+/* ===== העת הזאת — מסע ===== */
+const FLIPMEAN='רבנו בחיי מלמד שהגבורה נקראת למפרע ולצד שמאל. ביום שבו הודיע איזנקוט כי עלה בידו להרכיב ממשלה, התאריך 6.12 נקרא 612, וכשהספרות מסתובבות סביב ה־1 הוא נהפך ל־216, מניין גבורה. מן ההיפוך עולה הרמז: מן הגבורה אל הברית, 612, שבפרק של ״ימין ושמאול תפרצי״ נאמר עליה ״וברית שלומי לא תמוט״. ושנת 2026, ששתי ספרותיה האחרונות, 26, הן מניין יהוה, היא ״שנת הוי״ה״: 776, כמו ביאת המשיח וכמו הימין נגד השמאל במסתתר. זה החוט שמחבר את השנה אל הגילוי של יניב. זה רמז, ולא חיזוי.';
+const NSTA=[
+ {k:'dan',when:'נכתב מראש',src:'דניאל יב, יב–יג',title:'הנבואה והמספר',quote:1,
+  why:'הפסוק מברך את מי שיחכה ויגיע לימים האלה. לכן 1335 הוא המספר המרכזי בנבואה, והוא חוזר בביטוי של השנה.',
+  rows:[{p:'מניין הימים בדניאל יב, יב',n:1335,kind:'count'},{p:'הימין נגד השמאל תשפז',n:1335}],
+  depth:[{p:'לקץ הימין',n:335,note:'סוף הפסוק הבא'}],
+  ties:[{to:'yaniv',n:'1335',t:'אותו מספר בביטוי של השנה'}]},
+ {k:'year',when:'המסגרת',src:'תשפ״ז',title:'השנה כתובה בתוך הביטוי',
+  story:'תשפ״ז היא המסגרת של כל מה שקורה כאן. ובביטוי ״תפרצי בתשפז״ היא נכתבת פעמיים: באותיות, ובמספר.',
+  rows:[{p:'תפרצי בתשפז',n:5787,m:'sq'}],
+  why:'5787 הוא מספר השנה העברית תשפ״ז. בריבוע, הביטוי נהפך למספר השנה עצמה.',
+  depth:[{p:'תפרצי בתשפז',n:1569}],
+  ties:[{to:'flight',n:'787',t:'תשפז, אותו מספר כמו ושמחת בחגך'},{to:'yaniv',n:'1335',t:'תשפז בתוך 1335: 548 + 787'}]},
+ {k:'open',when:'30.9.2026 · בוקר',src:'פוסט 5107',title:'כשהמספרים מתחילים להתחבר',
+  story:'כאן נפתחת שרשרת הרמזים של התקופה: הפוסט על הבחירות לכנסת ה־26 מתחיל לתעד איך המספרים סביב האירועים מתחברים זה לזה.',rows:[]},
+ {k:'flight',when:'פורסם 30.9.2026',src:'פוסט 5112 · טיסה FZ1073',title:'14,000 רגל, ונחיתה בטבוק',
+  story:'לפי הפוסט: טיסה מדובאי לישראל ירדה בתוך פחות מ־30 שניות ביותר מ־14,000 רגל, והוסטה לנחיתה בטוחה בטבוק שבסעודיה. כל הנוסעים ואנשי הצוות נספרו כבטוחים.',
+  rows:[{p:'תשפז',n:787},{p:'ושמחת בחגך',n:787},{p:'מי שגמלך כל טוב הוא יגמלך כל טוב סלה',n:787,note:'מענה ברכת הגומל'}],
+  why:'שלושה ביטויים, אותו ערך: השנה, חג השמחה, והמענה שנאמר למי שנצל. בפוסט זו שמחה והודיה: לטוס מתוך שמחה, לחזור מתוך הודיה.',
+  depth:[{p:'אשר בשמים ממעל',n:1073,note:'מספר הטיסה, FZ1073'},{p:'המשיח',n:363,note:'המספר שבצילום, ליד המטוס'},{p:'שבעים וחמש',n:776,note:'מהקוד 75 שבפוסט'}],
+  ties:[{to:'year',n:'787',t:'אותו מספר כמו השנה'},{to:'yaniv',n:'776',t:'אותו מספר כמו ביאת המשיח'}]},
+ {k:'voice',when:'5.10.2026',src:'פוסט 5115',title:'קול מאומות העולם',
+  story:'בסרטון שהתקבל, דוברת מתבוננת בסיפור הישראלים במטוס ומסכמת: ״זה אלוהי אברהם, יצחק ויעקב״.',rows:[],
+  ties:[{to:'flight',n:'',t:'ההמשך של אירוע המטוס'}]},
+ {k:'unit',when:'16.11.2026',src:'פוסט 5107',title:'ימין ושמאול תפרצי',
+  story:'בפוסט נוספה היחידה ״ימין ושמאול תפרצי״: הנקודה שאליה יתחבר, שבועות אחר כך, הגילוי החדש.',rows:[]},
+ {k:'yaniv',when:'6.12.2026',src:'הגילוי של יניב לוי',title:'שתי דרכים לאותו מספר',
+  story:'ימין ושמאל נראים הפוכים, ובכל זאת, כשפותחים את האותיות, שניהם מגיעים אל 776, אל ביאת המשיח. ובשנת הבחירות הביטוי קופץ ל־1335, המספר שבדניאל.',
+  rows:[{p:'הימין נגד השמאל',n:776,m:'hid'},{p:'ביאת המשיח',n:776}],credit:'יניב לוי',
+  depth:[{p:'חשך ואור',n:776,m:'hid'}],
+  ties:[{to:'dan',n:'1335',t:'נבואת דניאל'},{to:'flight',n:'776',t:'שבעים וחמש בפוסט הטיסה'},{to:'year',n:'787',t:'תשפז בתוך 1335'}]},
+ {k:'flip',when:'6.12.2026 · כ״ז בכסלו תשפ״ז',src:'תחנה אקטואלית ביחידה ״ימין ושמאול תפרצי״',title:'עלה בידי — סוד ההיפוך',flip:1,
+  story:'ברגע שנאמר ״עלה בידי״ מסתתר בתאריך סוד קטן. 6.12 כתוב בספרות, ואם קוראים אותן יחד מתקבל 612. מסובבים את הספרות סביב ה־1 שבאמצע, ומגיעים ל־216: גבורה, יראה וראיה. שלוש מילים שונות, אותו מספר, והן קשורות זו לזו: כוח, פחד מכבד, ומה שרואים בעיניים.',
+  rows:[{p:'גבורה',n:216},{p:'יראה',n:216},{p:'ראיה',n:216}],
+  bq:1,
+  verse:1,
+  rows2:[{p:'ברית',n:612,note:'בפסוק: ״וברית״'}],
+  mean:FLIPMEAN,
+  depth:[{p:'אריה',n:216,note:'אותן אותיות כמו יראה וראיה'}],
+  dx:1,
+  dnote:['יראה וראיה הן אותן אותיות בסדר אחר, ולכן הן שורות נפרדות אך לא ראיות עצמאיות.','ברית ללא ו״ו = 612. המילה בפסוק, וברית, כוללת ו״ו.','216 = 3 × 72 = 6³ · 612 = 6 × 102 · חישוב, לא רמז נפרד.'],
+  ties:[{to:'hv',n:'776',t:'שנת הוי״ה: החוט המקשר'},{to:'yaniv',n:'',t:'ימין ושמאל: הגילוי של יניב לוי'}]},
+ {k:'hv',when:'2026 · השנה',src:'החוט המקשר',title:'שנת הוי״ה',
+  story:'אנו בשנת 2026, ושתי ספרותיה האחרונות, 26, הן מניין יהוה. כשכותבים ״שנת הוי״ה״, השנה והשם יחד עומדים על 776: אותו מספר של ביאת המשיח, ואותו מספר של הימין נגד השמאל במסתתר.',
+  rows:[{p:'שנת הוי״ה',n:776,note:'במאגר: ״שנת יהוה״ · 750 + 26 הוא פירוק חשבוני'},{p:'ביאת המשיח',n:776},{p:'הימין נגד השמאל',n:776,m:'hid',cr:'יניב לוי'}],
+  why:'שלושה ביטויים שונים, מספר אחד: השנה שלנו, הגאולה והגילוי של יניב. זה החוט שמחבר ביניהם.',
+  ties:[{to:'yaniv',n:'776',t:'הגילוי של יניב לוי'},{to:'flip',n:'',t:'סוד ההיפוך'}]},
+ {k:'conv',when:'עכשיו',src:'6.12.2026',title:'חוט אחד',conv:1,
+  story:'שלושה מספרים חוזרים לאורך התחנות, וכל אחד מהם נושא סיפור אחר:',rows:[]}
+];
+(()=>{
+  const MLAB={hid:'מסתתר',sq:'ריבוע'};
+  const stas=$('#stas');let ri=0;
+  const rowHtml=(r,st,i)=>{const id='r'+(ri++);CTX[id]={phrase:r.p,method:r.m||'reg',total:r.n,credit:r.cr!==undefined?r.cr:(st.credit||''),kind:r.kind};
+    const sep=r.kind==='count'?':':'=';
+    return `<div class="gl${r.kind==='count'?' cnt':''}" data-n="${r.n}" style="--d:${i*110+180}ms"><div class="ln1"><span class="ph">${r.p}</span><span class="rt"><span class="eqs" aria-hidden="true">${sep}</span><button class="gn nb" data-n="${r.n}" data-ctx="${id}" data-v="${r.n}" aria-label="פתח את המספר ${r.n}: ${r.p}">${r.n}</button></span></div>${(r.m||r.note)?`<small class="tg">${r.m?`<span class="m">${MLAB[r.m]}</span>`:''}${r.m&&r.note?' · ':''}${r.note||''}</small>`:''}</div>`;};
+  stas.innerHTML=NSTA.map(st=>{
+    const eq=st.conv?`<div class="threads">${[[776,'שנת הוי״ה, ביאת המשיח והימין נגד השמאל','שלושה ביטויים שונים, אותו מספר: השנה, הגאולה והגילוי של יניב. בפוסט הטיסה הוא חוזר גם בקוד 75.'],[787,'השנה וההודיה','תשפז, ושמחת בחגך, ומענה ברכת הגומל: שלושה ביטויים באותו ערך.'],[1335,'המספר שבנבואה','מניין הימים בדניאל יב, יב, והביטוי של השנה.']].map(([n,h,t])=>{const id='t'+n;CTX[id]={phrase:n===776?'הימין נגד השמאל':n===787?'תשפז':'הימין נגד השמאל תשפז',method:n===776?'hid':'reg',total:n,credit:n===776||n===1335?'יניב לוי':''};return `<div class="thr"><button class="gn nb" data-n="${n}" data-ctx="${id}" data-v="${n}" aria-label="פתח את המספר ${n}">${n}</button><div><b>${h}</b><span>${t}</span></div></div>`}).join('')}</div><p class="calc">פירוק חשבוני, לא רמז נפרד</p><div class="sumrow"><button class="gn nb" data-n="548" data-ctx="q548" data-v="548">548</button><span>+</span><button class="gn nb" data-n="787" data-ctx="q787" data-v="787">787</button><span>=</span><button class="gn nb" data-n="1335" data-ctx="q1335" data-v="1335">1335</button></div><div class="sumcap"><span>הימין נגד השמאל</span><span>תשפז</span><span>הביטוי של השנה</span></div>`:'';
+    const quote=st.quote?`<div class="qt"><p class="v">אשרי המחכה ויגיע לימים <em>אלף שלש מאות שלשים וחמשה</em></p><p class="v2">ובפסוק שאחריו: ״ואתה לך לקץ ותנוח ותעמד לגרלך <em>לקץ הימין</em>״</p></div>`:'';
+    const flipx=st.flip?`<div class="evf"><b>מה קרה</b><p>ביום ראשון, 6.12.2026, כ״ז בכסלו תשפ״ז, הודיע גדי איזנקוט לנשיא המדינה יצחק הרצוג כי עלה בידו להרכיב ממשלה.</p><small>לפי כלכליסט, מאקו וחדשות 13</small></div><div class="flipw"><span class="hintb">✦ הרמז שלנו · סוד ההיפוך</span><p class="flcap" style="margin-top:8px">את התאריך 6.12 קוראים כספרות רצופות, 612. ה־1 שבאמצע הוא הציר, והספרות סביבו מסתובבות ומחליפות מקום: 216.</p><div class="orb" id="orb"><div class="ring"><div class="flt a">6</div><div class="flt c">2</div></div><div class="flt ax">1</div></div><div class="flnum"><button class="gn nb cur" id="n612" data-n="612" data-ctx="f612" aria-label="פתח את המספר 612">612</button><i aria-hidden="true">↔</i><button class="gn nb" id="n216" data-n="216" data-ctx="f216" aria-label="פתח את המספר 216">216</button></div><button class="flx" id="flipbtn" aria-label="סובב שוב את הספרות סביב ה־1">↻ סובב סביב ה־1</button><div class="yrl"><span>אנו בשנת 2026,</span><button class="gn nb" data-n="26" data-ctx="f26" aria-label="פתח את המספר 26">26</button><span>=</span><b>יהוה</b></div><small class="yrs">שתי הספרות האחרונות של 2026 הן מניין יהוה (רגיל)</small></div>`:'';
+    const bq=st.bq?`<div class="bhy"><h5>רבנו בחיי · שמות יד, כא</h5><p class="bqv">״שהן למדת הגבורה הן הולכות למפרע ולצד שמאל״</p><small>דברי המקור. הרמז על היפוך התאריך הוא שלנו.</small></div>`:'';
+    const bhyFull=st.dx?`<div class="bhy" style="margin:10px 12px"><h5>שלושת פסוקי הים</h5><div class="bar" aria-hidden="true"><span>ויסע · 72</span><span class="mid">ויבא · 72</span><span>ויט · 72</span></div><p>שלושה פסוקים רצופים בקריעת ים סוף, ״ויסע״, ״ויבא״ ו״ויט״, וכל אחד מהם כולל 72 אותיות: 216 יחד, מניין <b>גבורה</b>. לפי רבנו בחיי, ״ויסע״ הוא החסד, ״ויבא״ הוא הגבורה, ו״ויט״ הוא התפארת. החסד והתפארת נקראים כסדרם, והגבורה, הפסוק האמצעי, נקראת <b>למפרע ולצד שמאל</b>.</p><small>מקור: רבנו בחיי על שמות יד, כא. ספירת האותיות נבדקה במאגר התנ״ך. הרמז על היפוך התאריך אינו מדברי רבנו בחיי.</small></div>`:'';
+    const verse=st.verse?`<div class="qt"><p class="v">וברית שלומי <em>לא תמוט</em></p><p class="v2">ישעיהו נד, י · באותו פרק: ״כי ימין ושמאול <em>תפרצי</em>״ (נד, ג)</p></div>`:'';
+    const rows2=(st.rows2||[]).length?`<div class="gls">${st.rows2.map((r,i)=>rowHtml(r,st,i+3)).join('')}</div><p class="why">612 הוא ההיפוך של 216, והוא ברית: הברית שהפסוק מבטיח באותו פרק שבו נפרצים הימין והשמאל.</p>`:'';
+    const mean=st.mean?`<div class="mp"><b>משמעות הגילוי — המערכת</b><p>${st.mean}</p></div>`:'';
+    const dnote=(st.dnote||[]).length?`<p class="dpn">${st.dnote.join('<br>')}</p>`:'';
+    const ties=(st.ties||[]).length?`<div class="ties">${st.ties.map(t=>`<button class="tie" data-to="${t.to}">${t.n?`<b>${t.n}</b>`:''}<span>${t.t}</span><i aria-hidden="true">↗</i></button>`).join('')}</div>`:'';
+    const depth=(st.depth||[]).length?`<details class="dp"><summary>עוד מהחומר <span>(${st.depth.length})</span></summary><div class="gls">${st.depth.map((r,i)=>rowHtml(r,st,i)).join('')}</div></details>`:'';
+    return `<article class="st${st.rows.length||st.conv?' has':''}" id="st-${st.k}" data-k="${st.k}" tabindex="-1" aria-labelledby="stt-${st.k}"><button class="sdot" data-go="${st.k}" aria-label="עבור אל: ${st.title}"></button><div class="sc"><div class="sc-t"><span class="sc-d">${st.when}</span><span class="sc-w">${st.src}${st.credit?' · גילוי: '+st.credit:''}</span></div><h4 id="stt-${st.k}">${st.title}</h4>${st.story?`<p class="sp">${st.story}</p>`:''}${quote}${flipx}<div class="gls">${st.rows.map((r,i)=>rowHtml(r,st,i)).join('')}</div>${st.why?`<p class="why">${st.why}</p>`:''}${bq}${verse}${rows2}${mean}${eq}${depth.replace('</details>',bhyFull+dnote+'</details>')}${ties}</div></article>`;
+  }).join('');
+  CTX.f612={phrase:'ברית',method:'reg',total:612,credit:''};
+  CTX.f776={phrase:'שנת הוי״ה',method:'reg',total:776,credit:''};
+  CTX.f26={phrase:'יהוה',method:'reg',total:26,credit:''};
+  CTX.f216={phrase:'גבורה',method:'reg',total:216,credit:''};
+  CTX.q548={phrase:'הימין נגד השמאל',method:'reg',total:548,credit:''};
+  CTX.q787={phrase:'תשפז',method:'reg',total:787,credit:''};
+  CTX.q1335={phrase:'הימין נגד השמאל תשפז',method:'reg',total:1335,credit:'יניב לוי'};
+  /* hubs */
+  const HUBS=[776,787,1335];
+  const allRows=st=>[...(st.rows||[]),...(st.depth||[])];
+  const stOf=n=>NSTA.filter(s=>!s.conv&&allRows(s).some(r=>r.n===n)).length;
+  $('#hubs').innerHTML=`<button class="hub all" data-h="0" aria-pressed="true"><b>הכול</b><small>כל התחנות</small></button>`+HUBS.map(n=>`<button class="hub" data-h="${n}" aria-pressed="false"><b>${n}</b><small>${stOf(n)===1?'תחנה אחת':stOf(n)+' תחנות'}</small></button>`).join('');
+  const now=$('#now');let cur=0;
+  const stEls=[...stas.querySelectorAll('.st')];
+  function setHub(n){
+    cur=n;now.classList.toggle('hl',!!n);
+    document.querySelectorAll('.hub').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.h===n)));
+    stEls.forEach(el=>{const st=NSTA.find(s=>s.k===el.dataset.k);const hit=!!n&&(allRows(st).some(r=>r.n===n));el.classList.toggle('hit',hit);const d=el.querySelector('.dp');if(d&&n&&(st.depth||[]).some(r=>r.n===n))d.open=true;});
+    document.querySelectorAll('.gl').forEach(g=>g.classList.toggle('hit',!!n&&+g.dataset.n===n));
+    if(n){const f=stEls.find(el=>el.classList.contains('hit'));if(f)f.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});}
+  }
+  $('#hubs').addEventListener('click',e=>{const b=e.target.closest('.hub');if(!b)return;const n=+b.dataset.h;setHub(cur===n?0:n);});
+  /* navigation */
+  function goTo(k){const el=$('#st-'+k);if(!el)return;el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');el.focus({preventScroll:true});}
+  stas.addEventListener('click',e=>{const d=e.target.closest('[data-go]');if(d){goTo(d.dataset.go);return;}const t=e.target.closest('.tie');if(t)goTo(t.dataset.to);});
+  /* reveal + count-up */
+  const countPill=el=>{if(RM)return;const to=+el.dataset.v,t0=performance.now(),D=900;const f=t=>{const p=Math.min(1,(t-t0)/D);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f);else el.textContent=to;};requestAnimationFrame(f);};
+  const io='IntersectionObserver' in window?new IntersectionObserver(en=>en.forEach(x=>{if(x.isIntersecting&&!x.target.classList.contains('in')){x.target.classList.add('in');if(x.target.dataset.k==='flip')setTimeout(()=>spin(1),1100);x.target.querySelectorAll('.gn[data-v]').forEach((b,i)=>setTimeout(()=>countPill(b),i*110+200));}}),{threshold:.18}):null;
+  stEls.forEach(el=>{if(io)io.observe(el);else el.classList.add('in');});
+  let ang=0;
+  function spin(k){const o=$('#orb');if(!o)return;if(k===1&&ang>0)return;ang+=180;o.style.setProperty('--a',ang+'deg');const on=(ang/180)%2===1;$('#n216').classList.toggle('cur',on);$('#n612').classList.toggle('cur',!on);}
+  if(RM||!io)spin(1);
+  const fb=$('#flipbtn');if(fb)fb.addEventListener('click',()=>spin());
+  /* axis progress + active station */
+  const tl=$('#tl'),fill=$('#axisFill');let raf=0;
+  function prog(){raf=0;const r=tl.getBoundingClientRect(),y=innerHeight*.55;const p=Math.min(1,Math.max(0,(y-r.top)/r.height));fill.style.height=(p*100)+'%';
+    let a=null;stEls.forEach(el=>{const b=el.getBoundingClientRect();if(b.top<y)a=el;});stEls.forEach(el=>el.classList.toggle('act',el===a));}
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(prog);},{passive:true});addEventListener('resize',prog);prog();
+})();
+
+document.addEventListener('click',e=>{const j=e.target.closest('[data-jump]');if(j){const el=document.getElementById('st-'+j.dataset.jump);if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});return;}const b=e.target.closest('.nb');if(!b)return;openSheet(+b.dataset.n,ctxScene(b.dataset.ctx),b);});
+/* update + station */
+let postOpen=false,savedY=0;
+let lastOpener=null;
+function openPost(anchor,opener){
+  lastOpener=opener||document.activeElement;savedY=scrollY;postOpen=true;
+  $('#post').classList.add('on');$('#post').scrollTop=0;document.body.style.overflow='hidden';
+  setTimeout(()=>{const el=document.getElementById(anchor)||$('#station');el.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');$('#pBack').focus({preventScroll:true});},350);
+}
+function closePost(){postOpen=false;$('#post').classList.remove('on');document.body.style.overflow='';scrollTo(0,savedY);if(lastOpener&&lastOpener.focus)lastOpener.focus({preventScroll:true});}
+/* חזית הבית: האירוע האחרון, מאותו מקור */
+$('#hero').innerHTML=`<div class="hk"><i aria-hidden="true"></i><b>האירוע האחרון</b><span>סדרת מפת המציאות</span></div><h2 id="heroT">${LATEST.title}</h2><p class="hd">ביום ראשון, ${LATEST.date}, ${LATEST.heb}</p><div class="orb" id="heroorb" aria-hidden="true"><div class="ring"><div class="flt a">6</div><div class="flt c">2</div></div><div class="flt ax">1</div></div><div class="hnum"><button class="gn nb cur" id="h612" data-n="612" data-ctx="f612" aria-label="פתח את המספר 612">612</button><i aria-hidden="true">↔</i><button class="gn nb" id="h216" data-n="216" data-ctx="f216" aria-label="פתח את המספר 216">216</button></div><p class="ht">${LATEST.teaser}</p><button class="hcta" data-open="${LATEST.open}"><span>לגילוי המלא ביחידה</span><span aria-hidden="true">←</span></button><small class="hctx">בפוסט: ${LATEST.postTitle} · ביחידה: ${LATEST.unit}</small>`;
+{let ang=0;const o=$('#heroorb');const sp=()=>{ang+=180;o.style.setProperty('--a',ang+'deg');const on=(ang/180)%2===1;$('#h216').classList.toggle('cur',on);$('#h612').classList.toggle('cur',!on);};
+ if(RM)sp();else setTimeout(sp,1200);o.addEventListener('click',sp);o.setAttribute('role','img');}
+/* עכשיו ועדכונים אחרונים: אותה רשימה, אותו סדר, בלי כפילות; הפוסט הנקרא נשאר מחוץ לרשימת התחתית שלו */
+$('#nowlist').innerHTML=uniqueByKey(DISCOVERIES).map((d,i)=>rowFor(d,i===0)).join('');
+$('#latestlist').innerHTML=uniqueByKey(DISCOVERIES.filter(d=>d.post!==5157)).map((d,i)=>rowFor(d,i===0)).join('');
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o)openPost(o.dataset.open,o);});
+$('#pBack').addEventListener('click',closePost);
+$('#seeflip').addEventListener('click',()=>{closePost();setTimeout(()=>{const el=$('#st-flip');if(el)el.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});},120);});
+/* meaning box: admin edit (kept apart from the writer's words and the calculation evidence) */
+/* משמעות הגילוי: עריכה ושמירה ידנית למנהל, בתוך הפוסט. בפריוויו נשמר בדפדפן; בייצור ישמר כפרשנות נפרדת (edit_contribution) */
+const MEANKEY=k=>'sod:mean:'+k;
+const meanLoad=k=>{try{return localStorage.getItem(MEANKEY(k))}catch(e){return null}};
+const meanSave=(k,v)=>{try{localStorage.setItem(MEANKEY(k),v)}catch(e){}};
+$('#fm').textContent=FLIPMEAN;
+document.querySelectorAll('.mean[data-edit]').forEach(box=>{
+  const key=box.dataset.edit,tx=box.querySelector('.mt'),mh=box.querySelector('.mh');
+  const saved=meanLoad(key);if(saved){tx.textContent=saved;if(key==='flip'){const jp=document.querySelector('.mp p');if(jp)jp.textContent=saved;}}
+  if(!ADMIN)return;
+  const eb=document.createElement('button');eb.className='ed';eb.textContent='✎ עריכה';eb.setAttribute('aria-label','עריכת משמעות הגילוי');mh.appendChild(eb);
+  const ed=document.createElement('div');ed.hidden=true;
+  ed.innerHTML='<textarea dir="rtl" aria-label="נוסח המשמעות"></textarea><div class="eb"><button class="sv">שמירה</button><button class="cn">ביטול</button></div><small>עריכה שקטה: נשמרת כפרשנות נפרדת. לא נוצר אירוע גילוי חדש, ודברי הכותב וראיות החישוב אינם משתנים.</small>';
+  const note=document.createElement('small');note.hidden=true;
+  box.appendChild(ed);box.appendChild(note);
+  const ta=ed.querySelector('textarea');
+  eb.addEventListener('click',()=>{ta.value=tx.textContent;ed.hidden=false;tx.hidden=true;eb.hidden=true;note.hidden=true;ta.focus();});
+  ed.querySelector('.cn').addEventListener('click',()=>{ed.hidden=true;tx.hidden=false;eb.hidden=false;eb.focus();});
+  ed.querySelector('.sv').addEventListener('click',()=>{
+    const v=ta.value.trim();if(!v){ta.focus();return}
+    tx.textContent=v;meanSave(key,v);if(key==='flip'){const jp=document.querySelector('.mp p');if(jp)jp.textContent=v;}
+    ed.hidden=true;tx.hidden=false;eb.hidden=false;
+    const d=new Date(),p=x=>String(x).padStart(2,'0');
+    note.hidden=false;note.innerHTML='<span class="ok">נשמרה פרשנות · '+p(d.getDate())+'.'+p(d.getMonth()+1)+'.'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+'</span> · עריכה שקטה: לא נוצר אירוע גילוי חדש, והטיקר והעדכונים האחרונים לא השתנו.';
+    eb.focus();
+  });
+});
+buildRail();build(0);setPlay();
+if(RM){n=9999;paint();}
+setInterval(tick,100);
+addEventListener('resize',()=>{buildRail();paintRail()});
+</script>
+</body>
+</html>
