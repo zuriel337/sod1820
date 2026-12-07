@@ -4,13 +4,24 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 proposal="$root/supabase/proposed/20261204150000_community_named_likes_PROPOSAL.sql"
 previous="$root/supabase/proposed/20261203190000_community_registered_replies_and_reactions_PROPOSAL.sql"
-db="$(docker run --pull=never --rm -d --tmpfs /var/lib/postgresql/data:size=192m -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)"
-trap 'docker stop "$db" >/dev/null' EXIT
-for ((try=0; try<30; try++)); do
-  if docker exec "$db" pg_isready -q -U postgres -h 127.0.0.1 2>/dev/null; then break; fi
-  sleep 1
-done
-sql() { docker exec -i "$db" psql -X -U postgres -h 127.0.0.1 -qAt -v ON_ERROR_STOP=1 "$@"; }
+if [ -n "${PG_BIN:-}" ]; then
+  # Same isolated real PostgreSQL as the other *-realpg gates (CI installs PG17 via PGDG): throwaway cluster on a unix socket only.
+  TMP=$(mktemp -d); chmod 755 "$TMP"
+  RUN=(); if [ "$(id -u)" = 0 ]; then RUN=(su "${PG_USER:-postgres}" -s /bin/bash -c); chown "${PG_USER:-postgres}" "$TMP"; fi
+  as() { if [ ${#RUN[@]} -gt 0 ]; then "${RUN[@]}" "$1"; else bash -c "$1"; fi; }
+  as "$PG_BIN/initdb -D $TMP/data -A trust -U postgres >/dev/null"
+  as "$PG_BIN/pg_ctl -D $TMP/data -o '-k $TMP -p 54397 -c listen_addresses=' -l $TMP/log -w start >/dev/null"
+  trap 'as "$PG_BIN/pg_ctl -D $TMP/data -m immediate stop >/dev/null" || true; rm -rf "$TMP"' EXIT
+  sql() { "$PG_BIN/psql" -X -U postgres -h "$TMP" -p 54397 -qAt -v ON_ERROR_STOP=1 "$@"; }
+else
+  db="$(docker run --pull=never --rm -d --tmpfs /var/lib/postgresql/data:size=192m -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17-alpine)"
+  trap 'docker stop "$db" >/dev/null' EXIT
+  for ((try=0; try<30; try++)); do
+    if docker exec "$db" pg_isready -q -U postgres -h 127.0.0.1 2>/dev/null; then break; fi
+    sleep 1
+  done
+  sql() { docker exec -i "$db" psql -X -U postgres -h 127.0.0.1 -qAt -v ON_ERROR_STOP=1 "$@"; }
+fi
 sql <<'SQL'
 create role anon;
 create role authenticated;

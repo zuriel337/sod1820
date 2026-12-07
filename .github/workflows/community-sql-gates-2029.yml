@@ -1,0 +1,44 @@
+name: Community SQL gates 2029
+# Real isolated PostgreSQL 17 (same major as live) for the two community SQL payloads (ZURIEL, 7.12.2026):
+#  - supabase/proposed/community-account-trust-20261206 (account trust: apply, tests, md5 equality, rollbacks)
+#  - supabase/proposed/20261204150000_community_named_likes_PROPOSAL.sql (named likes, guest/historic counters, privacy)
+# Throwaway clusters only; nothing here touches Supabase or production.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - 'supabase/proposed/community-account-trust-20261206/**'
+      - 'supabase/proposed/20261204150000_community_named_likes_PROPOSAL.sql'
+      - 'supabase/proposed/20261203190000_community_registered_replies_and_reactions_PROPOSAL.sql'
+      - 'test/community-named-likes-realpg.sh'
+      - 'docs/reviews/community-one-release-20261207/**'
+      - '.github/workflows/community-sql-gates-2029.yml'
+permissions:
+  contents: read
+concurrency:
+  group: community-sql-gates-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  community-sql-realpg:
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install PostgreSQL 17 (PGDG) and start a cluster owned by postgres
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          sudo apt-get install -y -qq postgresql-17 >/dev/null
+          sudo pg_ctlcluster 17 main start || true
+          sudo -u postgres psql -Atc 'select version()' | grep -q 'PostgreSQL 17'
+      - name: Named likes (real PostgreSQL)
+        run: PG_BIN=/usr/lib/postgresql/17/bin bash test/community-named-likes-realpg.sh
+      - name: Account trust (apply, tests, md5 equality, rollbacks)
+        run: |
+          chmod -R a+rX "$GITHUB_WORKSPACE"; chmod a+x "$HOME" || true
+          sudo bash supabase/proposed/community-account-trust-20261206/ACCEPTANCE.sh 2>&1 | tee "$RUNNER_TEMP/trust.log"
+          grep -q '^ACCEPTANCE OK' "$RUNNER_TEMP/trust.log"
+          grep -q 'failures=0' "$RUNNER_TEMP/trust.log"
