@@ -281,7 +281,7 @@ jobs:
       - name: Calculator contracts, mounted (equals-preview lifecycle, community calculator runtime and continuity; react-test-renderer is a test-only helper, pinned, with no package or lockfile change)
         run: |
           npm install --no-save --package-lock=false react-test-renderer@19.3.0
-          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs
+          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs
       # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
       - name: Previously unwired ELS contracts and mounted save privacy (every PR)
         run: >-
