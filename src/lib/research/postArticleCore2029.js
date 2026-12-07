@@ -4,6 +4,7 @@
 
 import { annotateLegacyColors2029, legacyColorRules2029 } from "./postLegacyColor2029.js";
 import { thumb } from "../img.js";
+import { calcGem } from "../gematriaCore.js";
 
 export const clean = (value) => value == null ? "" : String(value).trim();
 
@@ -208,9 +209,56 @@ export function markLegacyEqualityLines(content = "") {
   const hebrew = '[א-ת][א-ת\\u0591-\\u05C7 ״׳"\\x27-]{0,70}';
   const forward = new RegExp('(^|>|\\n)(' + hebrew + ')\\s*=\\s*(<span\\b[^>]*>)?(\\d{1,9})(<\\/span>)?(?:\\s*=\\s*(' + hebrew + '))?(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
   const reverse = new RegExp('(^|>|\\n)(\\d{1,9})\\s*=\\s*(' + hebrew + ')(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
-  return String(content).split(/(<(?:a|button|script|style|pre|code)\b[^>]*>[\s\S]*?<\/(?:a|button|script|style|pre|code)>)/gi).map((part, index) => index % 2 ? part : part
+  return String(content).split(/(<(?:a|button|script|style|pre|code)\b[^>]*>[\s\S]*?<\/(?:a|button|script|style|pre|code)>)/gi).map((part, index) => index % 2 ? part : markInlineEqualities(part
     .replace(forward, (match, start, phrase, span, number, endSpan, other) => `${start}${operand(phrase)} = ${span || ""}${operand(number, true)}${endSpan || ""}${other ? ` = ${operand(other)}` : ""}`)
-    .replace(reverse, (match, start, number, phrase) => `${start}${operand(number, true)} = ${operand(phrase)}`)).join("");
+    .replace(reverse, (match, start, number, phrase) => `${start}${operand(number, true)} = ${operand(phrase)}`), operand)).join("");
+}
+
+// The same marking for an equality INSIDE running text or a title or a bold phrase ("אריה = 216", "ואנו בשנת 2026: 26 = יהוה", "<strong>בן דוד = 66</strong>"; ZURIEL 7.12.2026:
+// "גם הביטוי וגם המספר" open the Number window). The expression is never guessed from prose: it is the shortest run of words before "=" whose regular value IS the stated
+// number (the sentence around it stays text); with no such run it is marked only when it is the whole short segment that opens its block (a title or a line, at most three
+// words), which is the whole-line rule above. A claim whose words do not carry the number (another method, a sentence) is left as it was; its number is still the Post's own
+// marking when it has one. Same operand buttons, same colours, no wording changed; markup, attributes and already-marked operands are never touched (only text between tags).
+const HEB_WORD = '[א-ת][א-ת\\u0591-\\u05C7״׳"\\x27-]*';
+const INLINE_FORWARD = new RegExp('(^|[\\s·—–:;,.(])((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})\\s*=\\s*(\\d{1,9})(?![\\d,]|\\.\\d)(?=$|[\\s·—–:;,.!?)(])', 'g');
+const INLINE_REVERSE = new RegExp('(^|[\\s·—–:;,.(])(\\d{1,9})\\s*=\\s*((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,2})(?=$|[\\s·—–:;,.!?)(])', 'g');
+const gemOf = words => calcGem(String(words).replace(/[^א-ת]/g, ""));
+function markInlineEqualities(part, operand) {
+  if (!part.includes("=")) return part;
+  const pieces = part.split(/(<[^>]*>)/);
+  for (let i = 0; i < pieces.length; i += 2) {
+    const text = pieces[i];
+    if (!text || !text.includes("=")) continue;
+    const nextTag = pieces[i + 1] || "";
+    const spanNumber = /^<span\b[^>]*\bdata-gem="(\d{1,9})"/.exec(nextTag);
+    pieces[i] = text
+      .replace(INLINE_FORWARD, (match, start, phrase, number, at) => {
+        const words = phrase.trim().split(/\s+/);
+        let from = -1;
+        for (let k = words.length - 1; k >= 0 && from < 0; k--) if (gemOf(words.slice(k).join(" ")) === Number(number)) from = k;
+        if (from < 0) { if (!(at === 0 && start === "" && words.length <= 3)) return match; from = 0; }
+        const keep = words.slice(0, from).join(" ");
+        return `${start}${keep ? `${keep} ` : ""}${operand(words.slice(from).join(" "))} = ${operand(number, true)}`;
+      })
+      .replace(INLINE_REVERSE, (match, start, number, phrase) => {
+        const words = phrase.trim().split(/\s+/);
+        let upto = 0;
+        for (let k = 1; k <= words.length && !upto; k++) if (gemOf(words.slice(0, k).join(" ")) === Number(number)) upto = k;
+        if (!upto) return match;
+        return `${start}${operand(number, true)} = ${operand(words.slice(0, upto).join(" "))}`;
+      });
+    if (spanNumber && /[א-ת]\s*=\s*$/.test(pieces[i])) {
+      pieces[i] = pieces[i].replace(new RegExp('(^|[\\s·—–:;,.(])((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})(\\s*=\\s*)$'), (match, start, phrase, equals, at) => {
+        const words = phrase.trim().split(/\s+/);
+        let from = -1;
+        for (let k = words.length - 1; k >= 0 && from < 0; k--) if (gemOf(words.slice(k).join(" ")) === Number(spanNumber[1])) from = k;
+        if (from < 0) { if (!(at === 0 && start === "" && words.length <= 3)) return match; from = 0; }
+        const keep = words.slice(0, from).join(" ");
+        return `${start}${keep ? `${keep} ` : ""}${operand(words.slice(from).join(" "))}${equals}`;
+      });
+    }
+  }
+  return pieces.join("");
 }
 
 // Smaller images for the article (ZURIEL 16.11.2026: "גרסאות קטנות ורספונסיביות, עם מקור שמור וטקסט ותרשימים שנשארים ברורים"). The stored

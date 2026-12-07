@@ -895,7 +895,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       });
     }).catch(() => { /* Unsupported mapping fails closed; no inferred source claim. */ });
     return () => { live = false; };
-  }, [state.projection]);
+    // The source document is re-set when its late facts arrive (image facts, video posters): the locators are bound again to the document that is shown.
+  }, [state.projection, passiveSourceHtml]);
 
   useEffect(() => {
     setCalculationFeedbackHost(null);
@@ -1420,7 +1421,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
           openHeroNumber(numericValue);
         } else {
           const occurrence = measureSource.legacyOccurrences?.find(row => row.locator === `#${legacyNumber.id}`);
-          if (occurrence && isPostEnglishExpression(term) && occurrence.expression.trim() === term) {
+          // An authored equality "expression = number" without a documented method opens the same engine exploration the English expressions use (the Number window with the expression in focus); no method is chosen for it.
+          if (occurrence && occurrence.expression.trim() === term && (isPostEnglishExpression(term) || (occurrence.binding === "authored_equality_line" && !occurrence.method))) {
             void openPostEngineExploration(occurrence); return;
           }
           // Reuse the existing status feedback, next to the selected source line

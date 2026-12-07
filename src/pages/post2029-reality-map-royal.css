@@ -397,6 +397,7 @@
 .sod29-ugx-by{font:700 .8rem/1.4 var(--s29-font-ui,inherit);color:var(--s29-brand-gold)}
 .sod29-ugx-note{font-size:.85rem;color:var(--s29-muted)}
 .sod29-ugx-compact{margin:0;font:600 1.05rem/1.7 var(--s29-font-ui,inherit);text-align:center}
+.sod29-ugx [data-ugx-phrase]{cursor:pointer}
 .sod29-ugx-compact [data-gem]{font-weight:900;color:var(--s29-accent-text,var(--s29-brand-gold))}
 .sod29-ugx-peak{display:grid;gap:.25rem;justify-items:center;text-align:center}
 .sod29-ugx-peak small{color:var(--s29-muted)}
