@@ -24,7 +24,9 @@ async function structure() {
   const out = await build({
     entryPoints: [path.join(ROOT, "src/components/gematria2029/MethodStructure2029.jsx")], bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic",
     external: ["react", "react/jsx-runtime", "react-dom"], loader: { ".css": "empty" },
-    plugins: [{ name: "glyph-stub", setup(b) { b.onLoad({ filter: /HebrewGlyph2029\.jsx$/ }, () => ({ contents: "export default function G({ text }) { return <span>{text}</span>; }", loader: "jsx" })); } }],
+    // the shared gematria control (ZURIEL 7.12.2026) reads the shell's one openNumber: stubbed, this test measures the layout of the printed structure, not the window
+    plugins: [{ name: "shell-stub", setup(b) { b.onResolve({ filter: /Sod2029Shell\.jsx$/ }, () => ({ path: "shell-stub", namespace: "stub" })); b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const use2029Shell = () => ({ openNumber() {} });", loader: "js" })); } },
+      { name: "glyph-stub", setup(b) { b.onLoad({ filter: /HebrewGlyph2029\.jsx$/ }, () => ({ contents: "export default function G({ text }) { return <span>{text}</span>; }", loader: "jsx" })); } }],
   });
   const file = path.join(ROOT, "node_modules/.cache-method-structure-fit-2029.mjs");
   fs.writeFileSync(file, out.outputFiles[0].text);
