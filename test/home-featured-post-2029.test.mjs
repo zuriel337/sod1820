@@ -135,14 +135,16 @@ test("a later edit of the featured elections Post is ranked in Now by edit time,
   const { postRowToWorldUpdate } = await import("../src/lib/research/worldDiscoveryStream.js");
   const { nowModels } = await import("../src/lib/nowPublications2029.js");
   const { feedRows } = await import("../src/lib/systemFeed2029.js");
-  const now = Date.parse("2026-11-24T08:00:00Z");
+  // The edit must be LATER than the newest registered unit/station of the Post (7.12.2026 03:59Z, the two 5107 stations), otherwise the newest registered
+  // update correctly leads (seriesLatestFace2029); this keeps the test's premise, a Post edit newer than every unit addition, true.
+  const now = Date.parse("2026-12-09T08:00:00Z");
   const edited = featuredFeedItem(row({ date: "2026-09-30T08:55:06Z",
-    modified: "2026-11-23T10:00:00Z", tags: ["מפת המציאות"] }),
+    modified: "2026-12-08T10:00:00Z", tags: ["מפת המציאות"] }),
     postRowToWorldUpdate, HOME_FEATURED_POST_2029, now);
   const [model] = nowModels(feedRows([edited], { now, limit: 10 }), now);
   assert.equal(model.id, "post:5107");
   assert.equal(model.title, row().title, "the current Post title replaces the fixed featured headline after a later edit");
-  assert.equal(model.at, "2026-11-23T10:00:00.000Z");
+  assert.equal(model.at, "2026-12-08T10:00:00.000Z");
   const { publicPostHref } = await import("../src/lib/publicPostUrls.js");
   assert.equal(model.href, publicPostHref(row()), "the Post's own canonical address");
   assert.equal(model.href, "/sharshar-elections-redemption-hints-draft");

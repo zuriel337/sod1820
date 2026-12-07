@@ -1,0 +1,33 @@
+/* "העת הזאת" — ticker, front card and axis of the 6.12 discovery. Palette tokens only (--s29-*); logical properties; fixed reserved sizes keep CLS at 0; Dense Row Law: inline-sized items. */
+.dt29 { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: 6px 8px; min-block-size: 150px; max-inline-size: 760px; margin-inline: auto; padding: 12px; border: 1px solid var(--s29-line); border-radius: 14px; background: color-mix(in srgb, var(--s29-panel) 70%, transparent); }
+.dt29-nav { inline-size: 44px; block-size: 44px; border: 1px solid var(--s29-line); border-radius: 999px; background: transparent; color: var(--s29-ink); font-size: 22px; cursor: pointer; }
+.dt29-nav:hover { border-color: var(--s29-brand-gold); }
+.dt29-scene { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; min-inline-size: 0; }
+.dt29-value { font-family: var(--s29-font-numeric, var(--s29-font-display, inherit)); font-weight: 800; font-size: clamp(40px, 9vw, 64px); line-height: 1; color: var(--s29-brand-gold); }
+.dt29-body { display: grid; gap: 4px; min-inline-size: 0; }
+.dt29-word { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; font-size: 17px; }
+.dt29-word b { font-size: 19px; }
+.dt29-word i { font-style: normal; font-size: 12.5px; color: var(--s29-muted); border: 1px solid var(--s29-line); border-radius: 999px; padding: 0 8px; }
+.dt29-join { display: grid; gap: 2px; padding-block-start: 4px; border-block-start: 1px dashed var(--s29-line); color: var(--s29-muted); font-size: 13.5px; }
+.dt29-join .dt29-word { color: var(--s29-ink); font-size: 15px; }
+.dt29-hint { margin: 0; color: var(--s29-muted); font-size: 13.5px; line-height: 1.5; }
+.dt29-meta { margin: 0; color: var(--s29-muted); font-size: 12.5px; }
+.dt29-meta a { color: var(--s29-brand-gold); font-weight: 700; border-block-end: 1px solid color-mix(in srgb, var(--s29-brand-gold) 50%, transparent); }
+.dt29-count { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--s29-muted); font-size: 12px; }
+@media (max-width: 520px) { .dt29 { min-block-size: 262px; } }
+
+.da29 { display: grid; gap: 14px; max-inline-size: 760px; margin: 0 auto 14px; }
+.da29-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; padding: 14px 16px; border: 1px solid var(--s29-line); border-radius: 14px; background: color-mix(in srgb, var(--s29-panel) 70%, transparent); color: var(--s29-ink); text-decoration: none; min-block-size: 132px; }
+.da29-orbit { position: relative; inline-size: 132px; block-size: 92px; flex: none; }
+.da29-orbit b { position: absolute; top: 50%; font-family: var(--s29-font-numeric, var(--s29-font-display, inherit)); font-size: 26px; line-height: 1; transform: translateY(-50%); }
+.da29-a { inset-inline-start: 0; color: var(--s29-brand-sapphire); }
+.da29-b { inset-inline-end: 0; color: var(--s29-brand-gold); }
+.da29-ring { position: absolute; inset-inline: 38px; inset-block: 14px; border: 1px dashed var(--s29-brand-gold); border-radius: 50%; animation: da29-turn 14s linear infinite; }
+.da29-ring::after { content: ""; position: absolute; inset-block-start: -4px; inset-inline-start: calc(50% - 4px); inline-size: 8px; block-size: 8px; border-radius: 50%; background: var(--s29-brand-gold); }
+@keyframes da29-turn { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .da29-ring { animation: none; } }
+.da29-text { display: grid; gap: 3px; max-inline-size: 46ch; min-inline-size: 0; }
+.da29-text em { font-style: normal; color: var(--s29-brand-gold); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; }
+.da29-text strong { font-size: 20px; }
+.da29-text small { color: var(--s29-muted); font-size: 13.5px; line-height: 1.55; }
+.da29-line { margin: 0; }
