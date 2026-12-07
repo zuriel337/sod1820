@@ -1,0 +1,20 @@
+-- PROPOSAL ONLY · NOT RUN · requires ZURIEL's explicit approval of this exact file (sha256 recorded in the PR / journal).
+-- Anchors the binding rule "every displayed gematria is clickable: expression and number separately" (Design V2 §14.15 item 11) in project_codex 4 (publishing_conventions) and 37 (reality stream master).
+-- Idempotent: each UPDATE applies only when the marker is absent and the row exists exactly once; it only APPENDS. Works before or after the 7.12 design-anchor SQL (no md5 pin on purpose).
+DO $$
+DECLARE n int;
+BEGIN
+  UPDATE project_codex SET
+    body = body || E'\n\n—— GEMATRIA CLICKABLE EVERYWHERE · 07.12.2026 · החלטת בעלים (ZURIEL) · EXTEND_EXISTING ——\nכלל מחייב לכל האתר: בכל מקום שבו מוצגת גימטריה — בית, פוסטים ישנים וחדשים, יחידות ותחנות, טיקר, "העת הזאת", זרם המציאות, העולם, דפי מספר וביטוי, נושאים וגלריות, תצוגות חישוב מורחבות, המחשבון — הביטוי והמספר הם שני בקרים נפרדים, נגישים במקלדת, ללא תלות בעיצוב, בכותב, בתאריך או בשיטה. מנגנון אחד: GemOperand2029 → shell.openNumber (בפוסט: אותם כפתורי operand ב־markLegacyEqualityLines). השיטה מועברת רק כשהיא ידועה; כשאינה ידועה — בדיקה במנוע כצעד מפורש, בלי להציג אימות שלא בוצע. תאריך, שנה וכמות שאינם מוצהרים כגימטריה אינם הופכים לגימטריה. אכיפה: test/gematria-clickable-everywhere-2029.test.mjs. מקור: Design V2 §14.15 סעיף 11. המרשם המפורט: docs/reviews/gematria-clickable-20261207/README.md.\n—— END GEMATRIA CLICKABLE EVERYWHERE ——\n',
+    updated_at = now()
+  WHERE id = 4 AND position('GEMATRIA CLICKABLE EVERYWHERE · 07.12.2026' in body) = 0;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 4: guard failed (rows=%)', n; END IF;
+
+  UPDATE project_codex SET
+    body = body || E'\n\n#### DEC-337-GEMATRIA-CLICKABLE-EVERYWHERE-20261207 — כל גימטריה מוצגת היא לחיצה · החלטת ZURIEL 7.12.2026 / APPROVED RULE — BINDING ON THE WHOLE SITE (implementation: BRANCH-ONLY until merged and released)\n- בכל משטח שמוצגת בו גימטריה הביטוי והמספר לחיצים בנפרד (נגישים במקלדת), בלי תלות בעיצוב, בכותב, בתאריך הפרסום או בשיטת החישוב; פוסטים ישנים וחדשים כאחד.\n- מנגנון אחד קיים (GemOperand2029 → shell.openNumber; בפוסט markLegacyEqualityLines). אין מנגנון מקביל ואין עיצוב חדש. שיטה רק כשהיא ידועה; כשאינה ידועה בדיקה במנוע כצעד מפורש. אין הפיכת תאריכים ומספרים שאינם גימטריות לחישובי גימטריה.\n- חריגים רשומים עם סיבה בלבד בבדיקת האכיפה; חריג חדש הוא החלטת ZURIEL. קבלה: UNVERIFIED עד בדיקה חיה בנייד ובמחשב.\n- מקור: Design V2 §14.15 סעיף 11; docs/reviews/gematria-clickable-20261207/README.md.\n',
+    updated_at = now()
+  WHERE id = 37 AND position('DEC-337-GEMATRIA-CLICKABLE-EVERYWHERE-20261207' in body) = 0;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 37: guard failed (rows=%)', n; END IF;
+END $$;

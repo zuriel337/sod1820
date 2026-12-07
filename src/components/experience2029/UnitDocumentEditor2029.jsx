@@ -5,6 +5,7 @@
 // Raziel session — it only ever returns a proposal; nothing is applied until the person approves it, and one apply is one undo checkpoint.
 // Saving is truthful: a browser-local draft (this device only). The canonical write path is prepared in unitFragmentSavePlan2029.js and is not active.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
 import { createRoot } from "react-dom/client";
 import { baseBodyBlocks, resolveBodyBlocks, entriesFromBlocks, diffBody, readBodyDraft, writeBodyDraft, clearBodyDraft, readBodyDraftMeta, writeBodyDraftMeta, textFingerprint, cleanGematriaItem, TEXT_KINDS, ALIGN_LABEL, GX_DISPLAYS, GX_IDENTITIES } from "../../lib/research/postUnitBody2029.js";
 import { itemsToBlocks, validateBlocks, restoreMissingSources, clearEditable, blocksToDoc, replaceFromText, findRepeats, wordDiff, DOC_KIND_LABEL } from "../../lib/research/unitDocument2029.js";
@@ -430,7 +431,7 @@ export default function UnitDocumentEditor2029({ unit, unitDef, postId, onPickMe
       <p>{repeats.length ? `${repeats.length} חזרות אפשריות: ` : "לא נמצאו חזרות מילה במילה."}{repeats.map((g) => (g.kind === "same_paragraph" ? `אותה פסקה (${g.ids.join(", ")})` : `חוזר על מקור (${g.ids.join(" ← ")})`)).join(" · ")}</p>
       <div className="sod29-ude-actions"><button type="button" data-ude-engine disabled={engine?.running} onClick={runEngine}>בדוק את החישובים במנוע הקנוני</button></div>
       {engine ? <ul className="sod29-ude-engine" data-ude-engine-result>{engine.rows.map(({ claim, result }) => <li key={claim.id} data-engine-state={result?.state || "unchecked"}>
-        <span dir="rtl">{claim.phrase}</span> = {claim.number} — {result?.state === HINT_STATES.verified ? "✓ המנוע מאשר" : result?.state === HINT_STATES.mismatch ? "≠ אי־התאמה" : "לא נבדק"}</li>)}{engine.running ? <li>בודק…</li> : null}</ul> : null}
+        <span dir="rtl"><GemExpression2029 phrase={claim.phrase} value={claim.number} /></span> = <GemValue2029 value={claim.number} phrase={claim.phrase} /> — {result?.state === HINT_STATES.verified ? "✓ המנוע מאשר" : result?.state === HINT_STATES.mismatch ? "≠ אי־התאמה" : "לא נבדק"}</li>)}{engine.running ? <li>בודק…</li> : null}</ul> : null}
       <p className="sod29-ude-hint">חיבורים ליחידות, פוסטים, מספרים ונושאים קיימים — בלשונית ״חיבורים״ (קוראים קנוניים, בלי שכפול תוכן).</p>
     </section> : null}
 

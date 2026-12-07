@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getRelationCandidate } from "../../lib/supabaseApi2029.js";
 import { useCalculatorRow, useMethodLedger } from "../../lib/research/useCalculatorRow.js";
 import { buildCalculationSelection } from "../../lib/research/calculator2029Model.js";
@@ -152,7 +153,7 @@ export default function CalculatorDuo2029({ expressionA = "", selectionA = null,
             <small>פעולה נגזרת · לא שיטה חדשה ולא ראיה עצמאית</small>
             <strong><span>{fmt(aValue)}</span> + <span>{fmt(bValue)}</span> = {fmt(sum)}</strong>
           </div>
-          {composite ? <div className="sod29-calcpro-derived-match">זהה לשיטה המורכבת <b>{composite.label} = {fmt(composite.computedValue)}</b> מהמנוע</div> : null}
+          {composite ? <div className="sod29-calcpro-derived-match">זהה לשיטה המורכבת <b>{composite.label} = <GemValue2029 value={composite.computedValue} phrase={expressionA} method={composite.methodKey ?? null}>{fmt(composite.computedValue)}</GemValue2029></b> מהמנוע</div> : null}
         </div>
       ) : null}
     </section>

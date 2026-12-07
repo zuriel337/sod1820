@@ -210,7 +210,7 @@ export function markLegacyEqualityLines(content = "") {
   const forward = new RegExp('(^|>|\\n)(' + hebrew + ')\\s*=\\s*(<span\\b[^>]*>)?(\\d{1,9})(<\\/span>)?(?:\\s*=\\s*(' + hebrew + '))?(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
   const reverse = new RegExp('(^|>|\\n)(\\d{1,9})\\s*=\\s*(' + hebrew + ')(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
   return String(content).split(/(<(?:a|button|script|style|pre|code)\b[^>]*>[\s\S]*?<\/(?:a|button|script|style|pre|code)>)/gi).map((part, index) => index % 2 ? part : markInlineEqualities(part
-    .replace(forward, (match, start, phrase, span, number, endSpan, other) => `${start}${operand(phrase)} = ${span || ""}${operand(number, true)}${endSpan || ""}${other ? ` = ${operand(other)}` : ""}`)
+    .replace(forward, (match, start, phrase, span, number, endSpan, other) => /בגימטריה/.test(phrase) ? match : `${start}${operand(phrase)} = ${span || ""}${operand(number, true)}${endSpan || ""}${other ? ` = ${operand(other)}` : ""}`)
     .replace(reverse, (match, start, number, phrase) => `${start}${operand(number, true)} = ${operand(phrase)}`), operand)).join("");
 }
 
@@ -223,12 +223,45 @@ const HEB_WORD = '[א-ת][א-ת\\u0591-\\u05C7״׳"\\x27-]*';
 const INLINE_FORWARD = new RegExp('(^|[\\s·—–:;,.(])((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})\\s*=\\s*(\\d{1,9})(?![\\d,]|\\.\\d)(?=$|[\\s·—–:;,.!?)(])', 'g');
 const INLINE_REVERSE = new RegExp('(^|[\\s·—–:;,.(])(\\d{1,9})\\s*=\\s*((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,2})(?=$|[\\s·—–:;,.!?)(])', 'g');
 const gemOf = words => calcGem(String(words).replace(/[^א-ת]/g, ""));
+// ZURIEL 7.12.2026 (binding, whole site): a gematria stated in WORDS ("X בגימטריה 776", "בגימטריה רגילה = 676", "בגימטריה 1237 כמניין "התגלות"") is clickable too, in the same operand
+// buttons. The number after the word "בגימטריה" IS a stated gematria, so it is always marked (it opens the Number window; a date or a quantity elsewhere in the text is never touched: only a
+// number the text itself calls a gematria). The expression is marked only when it is not guessed: the shortest run of words next to it whose REGULAR value is that number (no other method is
+// computed here, and a stated non-regular method is never verified by this function), so the Number window's engine check stays an explicit step. No wording or markup is changed.
+const BGIM_METHOD = '(?:\\s+(?:ה)?(?:רגילה|גדולה|קטנה|מדויקת|מדוייקת|סידורית|במילוי|מילוי))?';
+const BGIM_NUMBER = '(?:\\s*=\\s*|\\s+של\\s+|\\s+היא\\s+|\\s+הוא\\s+|\\s+)(\\d{1,9})(?!\\d|,\\d|\\.\\d)';
+const BGIM_BEFORE = new RegExp('(^|[\\s·—–:;,.(*]|&quot;|&#8211;)((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})(\\s+בגימטריה' + BGIM_METHOD + ')' + BGIM_NUMBER, 'g');
+const BGIM_BARE = new RegExp('(^|[\\s·—–:;,.(*]|&quot;|&#8211;)(בגימטריה' + BGIM_METHOD + ')' + BGIM_NUMBER, 'g');
+const BGIM_AS = new RegExp('(בגימטריה' + BGIM_METHOD + '(?:\\s+של)?\\s*)(\\d{1,9})(?!\\d|,\\d|\\.\\d)(\\s+(?:כמניין|כמו|שווה\\s+ל|כשם)\\s*(?:&quot;|["״“])?)((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,2})', 'g');
+const stripEntityQuote = text => text.replace(/^(?:&quot;|["״“])+/, "");
+export function markStatedGematria(text, operand) {
+  if (!text.includes("בגימטריה")) return text;
+  const verifiedRun = (words, number) => { for (let k = words.length - 1; k >= 0; k--) if (gemOf(words.slice(k).join(" ")) === Number(number)) return k; return -1; };
+  return text
+    .replace(BGIM_AS, (match, lead, number, joiner, phrase) => {
+      const words = phrase.trim().split(/\s+/);
+      let upto = 0;
+      for (let k = 1; k <= words.length && !upto; k++) if (gemOf(words.slice(0, k).join(" ")) === Number(number)) upto = k;
+      const rest = words.slice(upto).join(" ");
+      return `${lead}${operand(number, true)}${joiner}${upto ? operand(words.slice(0, upto).join(" ")) : words.join(" ")}${upto && rest ? ` ${rest}` : ""}`;
+    })
+    .replace(BGIM_BEFORE, (match, start, phrase, bgim, number) => {
+      const words = stripEntityQuote(phrase.trim()).split(/\s+/);
+      const from = verifiedRun(words, number);
+      const equals = match.slice(match.indexOf(bgim) + bgim.length, match.lastIndexOf(number));
+      const head = from < 0 ? phrase : `${words.slice(0, from).join(" ")}${from ? " " : ""}${operand(words.slice(from).join(" "))}`;
+      return `${start}${from < 0 ? phrase : head}${bgim}${equals}${operand(number, true)}`;
+    })
+    .replace(BGIM_BARE, (match, start, bgim, number) => {
+      const equals = match.slice(match.indexOf(bgim) + bgim.length, match.lastIndexOf(number));
+      return `${start}${bgim}${equals}${operand(number, true)}`;
+    });
+}
 function markInlineEqualities(part, operand) {
-  if (!part.includes("=")) return part;
+  if (!part.includes("=") && !part.includes("בגימטריה")) return part;
   const pieces = part.split(/(<[^>]*>)/);
   for (let i = 0; i < pieces.length; i += 2) {
-    const text = pieces[i];
-    if (!text || !text.includes("=")) continue;
+    if (!pieces[i] || !(pieces[i].includes("=") || pieces[i].includes("בגימטריה"))) continue;
+    const text = markStatedGematria(pieces[i], operand);
     const nextTag = pieces[i + 1] || "";
     const spanNumber = /^<span\b[^>]*\bdata-gem="(\d{1,9})"/.exec(nextTag);
     pieces[i] = text

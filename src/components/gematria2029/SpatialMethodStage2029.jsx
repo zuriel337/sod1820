@@ -2,8 +2,9 @@ import { isVerifiedMethodTrace, projectGematriaTrace, traceNumber } from "../../
 import { TraceFamilyStage2029 } from "./MethodTraceExplanation2029.jsx";
 import { EquationLine } from "./MethodStructure2029.jsx";
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
+import { StageOperandContext } from "../experience2029/GemOperand2029.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buildWordLetterAnatomySpecs, HEBREW_LETTER_NAMES_ENGINE_DEFAULT } from "../../lib/spatial/hebrewLetterAnatomy.js";
 import { compileMistaterSceneV1, resolveSceneSocketWorld, resolveSceneWorldPosition, resolveSceneTraceValue } from "../../lib/spatial/semanticSceneCompiler.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
@@ -120,17 +121,24 @@ function buildMistaterScene(expression, trace) {
   }
 }
 
+// The binding rule (ZURIEL 7.12.2026): a gematria shown anywhere has its expression and its number as separate controls. A host that owns the Number window
+// (UnitGematria2029) provides the controls through this context; the stage owns no click, no calculation and no look of its own. No host: plain text, as before.
+function StageOperand({ kind, value = null, methodKey = null, children }) {
+  const operand = useContext(StageOperandContext);
+  return operand ? operand(kind, children, { value, methodKey }) : children;
+}
+
 function MethodStageHead({ methodKey, expression, result, subtitle }) {
   return <>
     <div className="sod29-spatial-method-stage__head">
       <div>
         <span>{methodKey} · {subtitle}</span>
-        <strong>{expression}</strong>
+        <strong><StageOperand kind="expression" value={result} methodKey={methodKey}>{expression}</StageOperand></strong>
         <small>בחרו צעד כדי לעקוב אחרי החישוב בביטוי שלכם.</small>
       </div>
       <div className="sod29-spatial-method-stage__result">
         <small>תוצאה</small>
-        <b>{result}</b>
+        <b><StageOperand kind="value" value={result} methodKey={methodKey}>{result}</StageOperand></b>
       </div>
     </div>
   </>;
@@ -197,13 +205,13 @@ function MiluiStage({
       </div>
       <div className="sod29-spatial-method-stage__result">
         <small>תוצאה</small>
-        <b>{result}</b>
+        <b><StageOperand kind="value" value={result} methodKey={methodKey}>{result}</StageOperand></b>
       </div>
     </div>
 
     <div className="sod29-spatial-method-stage__expression">
       <span>הביטוי הפעיל</span>
-      <strong>{expression}</strong>
+      <strong><StageOperand kind="expression" value={result} methodKey={methodKey}>{expression}</StageOperand></strong>
       <i aria-hidden="true" />
     </div>
 

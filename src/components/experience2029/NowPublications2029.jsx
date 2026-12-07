@@ -1,4 +1,5 @@
 import { emit } from "../../lib/events.js";
+import { GemValue2029 } from "./GemOperand2029.jsx";
 import { registerNavSpec2029 } from "../../lib/publicReadingNavSpec2029.js";
 import LatestUpdates from "./PostLatestUpdates2029.jsx";
 import { useSiteActivityView2029 } from "../../lib/useSiteActivityView2029.js";
@@ -235,7 +236,7 @@ function TodayBand({ band, onOpen }) {
           : <b className="sod29-nowpub-today-num">{group.value}</b>}
         <ul className="sod29-nowpub-today-rows">{group.phrases.map(phrase => {
           const href = group.numberOnly.includes(phrase) ? null : numberExpressionFocusHref(group.value, { expression: phrase, method: "רגיל" });
-          return <li key={phrase}><span>{href ? <button type="button" className="sod29-nowpub-link" onClick={() => onOpen?.(href)}>{phrase}</button> : phrase}</span><b>= {group.value}</b></li>;
+          return <li key={phrase}><span>{href ? <button type="button" className="sod29-nowpub-link" onClick={() => onOpen?.(href)}>{phrase}</button> : phrase}</span><b>= <GemValue2029 value={group.value} phrase={group.numberOnly.includes(phrase) ? null : phrase} method="רגיל" /></b></li>;
         })}</ul>
       </div>;
     })}

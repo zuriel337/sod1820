@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { analyze } from "../../lib/aiAnalysis.js";
 import { NAME_AI_DISCLOSURE, NAME_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
 import { emit } from "../../lib/events.js";
@@ -62,7 +63,7 @@ function EngineFacts({ evidence }) {
   const phrases = equals?.phrases || [];
   return <div className="sod29-name-ai-facts" role="group" aria-label="עובדות מהמנוע">
     <b>עובדות מהמנוע</b>
-    <p>{method.label} = {method.value}{phrases.length ? ` · ${equals.total > phrases.length ? `${phrases.length} מתוך ${equals.total}` : phrases.length} ביטויים בעלי אותו ערך: ${phrases.join(", ")}` : ""}</p>
+    <p>{method.label} = <GemValue2029 value={method.value} />{phrases.length ? ` · ${equals.total > phrases.length ? `${phrases.length} מתוך ${equals.total}` : phrases.length} ביטויים בעלי אותו ערך: ${phrases.join(", ")}` : ""}</p>
     {words.map((entry) => {
       const own = (entry.equals?.phrases || []);
       return <p key={entry.word}><span>{entry.word}</span> {(entry.values || []).map((v) => `${v.label}=${v.value}`).join(" · ")}{own.length ? ` · ${own.join(", ")}` : ""}</p>;

@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { GemExpression2029 } from "./GemOperand2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { nowPinUntilLabel } from "../../lib/nowPublications2029.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
@@ -43,7 +44,7 @@ export function NowPinnedMessage2029({ pinned, onOpen }) {
             {numberHref ? <a className="rc29-num r29-coin" href={numberHref} onClick={go(numberHref)} aria-label={`פתח את המספר ${group.value}`}><b>{group.value}</b></a> : <b className="rc29-num r29-coin"><b>{group.value}</b></b>}
             {group.phrases.map(phrase => {
               const phraseHref = (group.numberOnly || []).includes(phrase) ? numberHref : numberLink(group.value, phrase);
-              return <div className="rc29-line" key={phrase}><span>{phrase}</span>{phraseHref ? <a href={phraseHref} onClick={go(phraseHref)}>= {group.value}</a> : <b>= {group.value}</b>}</div>;
+              return <div className="rc29-line" key={phrase}><span>{(group.numberOnly || []).includes(phrase) ? phrase : <GemExpression2029 phrase={phrase} value={group.value}>{phrase}</GemExpression2029>}</span>{phraseHref ? <a href={phraseHref} onClick={go(phraseHref)}>= {group.value}</a> : <b>= {group.value}</b>}</div>;
             })}
           </div>;
         })}

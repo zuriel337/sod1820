@@ -5,6 +5,7 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import { GemExpression2029 } from "./GemOperand2029.jsx";
 import {
   readDiscoveryFeed, readDiscoveryStats, discoveryModel, discoveryTotals, writerHref, numberHref, writerActivityLine,
   setFeaturedDiscovery, forgetDiscoveryReads, CONTENT_SOURCES_2029, DISCOVERY_FEED_TTL_MS, WORLD_ACTIVITY_PERIODS,
@@ -132,7 +133,7 @@ function FeaturedCard({ item, primary, mode }) {
   const href = numberHref(item.value), writer = writerHref(item.creditSlug);
   return <article className={`dc29-featured${primary ? " is-primary" : ""}`} aria-label={primary ? "הגילוי הנבחר" : "גילוי נוסף לצד הנבחר"}>
     <span className="dc29-tag">{primary ? "גילוי נבחר" : "ולצדו"}</span>
-    <p className="dc29-eq">{item.phrase} = {href ? <Link to={href} aria-label={`פתיחת דף המספר ${fmt(item.value)}`}><em>{fmt(item.value)}</em></Link> : <em>{fmt(item.value)}</em>}</p>
+    <p className="dc29-eq"><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method ?? null} /> = {href ? <Link to={href} aria-label={`פתיחת דף המספר ${fmt(item.value)}`}><em>{fmt(item.value)}</em></Link> : <em>{fmt(item.value)}</em>}</p>
     <p className="dc29-method">שיטת {item.methodLabel}</p>
     <p className="dc29-credit">{item.creditName ? <Credit name={item.creditName} slug={item.creditSlug} /> : null}{item.creditName && item.createdAt ? " · " : ""}{dateOf(item.createdAt, mode)}</p>
     <Suspense fallback={<p className="dc29-credit" role="status">פותח את פירוט החישוב…</p>}>

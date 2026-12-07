@@ -1,4 +1,5 @@
 import React from "react";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { Link } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
@@ -22,7 +23,7 @@ export default function WriterDiscoveryFocus2029({ discoveries, name }) {
             {bilingualDateLabel(group.latestAt) ? <time dateTime={group.latestAt}>{bilingualDateLabel(group.latestAt)}</time> : null}
           </summary>
           <ul className="pc-discovery-members">
-            {group.members.map((row) => <li key={row.id}><bdi>{row.phrase}</bdi> = <bdi>{row.value}</bdi>{row.method !== "רגיל" ? <span className="pc-discovery-method"> ({row.method})</span> : null}</li>)}
+            {group.members.map((row) => <li key={row.id}><bdi><GemExpression2029 phrase={row.phrase} value={row.value} method={row.method} /></bdi> = <bdi><GemValue2029 value={row.value} phrase={row.phrase} method={row.method} /></bdi>{row.method !== "רגיל" ? <span className="pc-discovery-method"> ({row.method})</span> : null}</li>)}
           </ul>
         </details>
       </li>)}
@@ -32,7 +33,7 @@ export default function WriterDiscoveryFocus2029({ discoveries, name }) {
       <ol>
         {history.map((row) => <li key={row.id}>
           {bilingualDateLabel(row.createdAt) ? <time dateTime={row.createdAt}>{bilingualDateLabel(row.createdAt)}</time> : null}
-          <span><bdi>{row.phrase}</bdi> = <Link to={`${NUMBER_PAGE_BASE}/${row.value}`}><bdi>{row.value}</bdi></Link>{row.method !== "רגיל" ? ` (${row.method})` : ""}</span>
+          <span><bdi><GemExpression2029 phrase={row.phrase} value={row.value} method={row.method} /></bdi> = <Link to={`${NUMBER_PAGE_BASE}/${row.value}`}><bdi>{row.value}</bdi></Link>{row.method !== "רגיל" ? ` (${row.method})` : ""}</span>
         </li>)}
       </ol>
     </details> : null}

@@ -8,6 +8,7 @@
 // Saving: there is NO authorized persistence path for any of this today (no column, no table, no approved store), so "שמירה" keeps it in
 // THIS browser only and says so. A main message is part of the one canonical unit record (never a second copy for "עכשיו").
 import { previewUnitDefinition } from "../../lib/research/postPreviewUnits2029.js";
+import { GemEquation2029 } from "./GemOperand2029.jsx";
 import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { use2029Shell } from "./Sod2029Shell.jsx";
@@ -124,7 +125,7 @@ function MessageTab({ draft, set, unitTitle, postId, shell, goConnections }) {
     {detected ? <ul className="sod29-unit-suggestions" aria-label="מספרים וביטויים שזוהו">
       {detected.length === 0 ? <li>לא זוהו מספרים או ביטויים.</li> : null}
       {detected.map((d, i) => d.kind === "claim" ? <li key={i}>
-        <b>{d.phrase} = {d.number}</b>{d.methodText ? <span>שיטה: {d.methodText}</span> : null}
+        <b><GemEquation2029 phrase={d.phrase} value={d.number} /></b>{d.methodText ? <span>שיטה: {d.methodText}</span> : null}
         {(() => { const e = engine[`${d.phrase}|${d.number}`]; return <em>{e ? `${symbolFor(e.state)} ${SEMANTIC_LEGEND.find((x) => x.key === e.state)?.label}${e.state === HINT_STATES.mismatch ? ` (המנוע, שיטה ${e.method?.label || "רגילה"}: ${e.value}${e.otherMethods?.length ? `; יוצא בשיטות: ${e.otherMethods.join(", ")}` : ""})` : ""}` : `${symbolFor("unchecked")} נבדק…`}</em>; })()}
         <button type="button" onClick={() => goConnections(String(d.number))}>חפש חיבורים</button>
       </li> : <li key={i}><b>{d.value}</b><span>מספר שזוהה בטקסט</span><button type="button" onClick={() => goConnections(String(d.value))}>חפש חיבורים</button></li>)}

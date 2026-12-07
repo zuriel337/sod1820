@@ -1,4 +1,5 @@
 import { useAuth } from "../lib/AuthContext.jsx";
+import { GemEquation2029, GemExpression2029, GemValue2029, StageOperandContext, stageOperandFor2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { startSiteActivity, recordSiteActivity } from "../lib/siteActivity2029.js";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -514,9 +515,9 @@ function CalculatorExperience() {
       {sharedRestored && selection ? (
         <section className="sod29-calc2029-shared" aria-label="תוצאה משותפת">
           <span>מישהו שיתף איתך גילוי</span>
-          <strong>{selection.expression} = {selection.resultValue}</strong>
+          <strong><GemEquation2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /></strong>
           <small>{selection.methodLabel}</small>
-          {shareDiscovery ? <p>{shareDiscovery.phrase} = {shareDiscovery.value} · קשר מספרי מאומת, לא הוכחה למשמעות.</p> : null}
+          {shareDiscovery ? <p><GemEquation2029 phrase={shareDiscovery.phrase} value={shareDiscovery.value} /> · קשר מספרי מאומת, לא הוכחה למשמעות.</p> : null}
           <button type="button" onClick={startOwnCompute}>מה מסתתר בשם שלך?</button>
         </section>
       ) : null}
@@ -580,10 +581,10 @@ function CalculatorExperience() {
             <div className="sod29-calc2029-trace">
               <div>
                 <span>חישוב קנוני · {selection.methodLabel}</span>
-                <strong>{selection.expression} → {selection.resultValue}</strong>
+                <strong><GemExpression2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /> → <GemValue2029 value={selection.resultValue} phrase={selection.expression} method={selection.methodKey ?? null} /></strong>
               </div>
-              <Suspense fallback={null}><SpatialMethodStage2029 expression={selection.expression} methodKey={selection.methodKey}
-                trace={trace.finding?.projection?.dimensions?.trace || null} expectedValue={selection.resultValue ?? null} depth="S2" loading={trace.loading === true} /></Suspense>
+              <StageOperandContext.Provider value={stageOperandFor2029(selection.expression)}><Suspense fallback={null}><SpatialMethodStage2029 expression={selection.expression} methodKey={selection.methodKey}
+                trace={trace.finding?.projection?.dimensions?.trace || null} expectedValue={selection.resultValue ?? null} depth="S2" loading={trace.loading === true} /></Suspense></StageOperandContext.Provider>
             </div>
           ) : null}
 
@@ -607,7 +608,7 @@ function CalculatorExperience() {
             <section className="sod29-calc2029-share" aria-label="שיתוף התוצאה" data-share-url={shareUrl}>
               <div>
                 <span>שתף את הגילוי</span>
-                <strong>{selection.expression} = {selection.resultValue}</strong>
+                <strong><GemEquation2029 phrase={selection.expression} value={selection.resultValue} method={selection.methodKey ?? null} /></strong>
                 <small>{selection.methodLabel}{shareDiscovery ? " · " + shareDiscovery.phrase + " = " + shareDiscovery.value : ""}</small>
               </div>
               <ShareActions

@@ -1,4 +1,5 @@
 import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../components/research/StoryTreeSequence2029.jsx';
+import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
@@ -2341,8 +2342,8 @@ function AnchoredWorld({ research, shell, subject, context }) {
         {!visibleGematriaRows.length ? <FrameState kind="empty" title="אין גימטריות במסנן הזה">שנה שיטה, סוג או חיפוש. הרשימה המקורית לא משתנה.</FrameState> : null}
         <div className="sod29-world-gematria-list">
           {visibleGematriaRows.map((row) => <div className="sod29-world-gematria-row" key={row.id}>
-            <div className="sod29-world-gematria-expression"><strong>{row.phrase}</strong><small>{row.method}{row.atomicOrComposite ? ` · ${row.atomicOrComposite === "composite" ? "מורכב" : "אטומי"}` : ""}{row.methodGoverned === false ? " · שיטה היסטורית" : ""}</small></div>
-            <div className="sod29-world-gematria-value" aria-label={`${row.phrase} בשיטת ${row.method} שווה ${row.value}`}><span>=</span><b>{row.value}</b></div>
+            <div className="sod29-world-gematria-expression"><strong><GemExpression2029 phrase={row.phrase} value={row.value} method={row.methodKey ?? null} /></strong><small>{row.method}{row.atomicOrComposite ? ` · ${row.atomicOrComposite === "composite" ? "מורכב" : "אטומי"}` : ""}{row.methodGoverned === false ? " · שיטה היסטורית" : ""}</small></div>
+            <div className="sod29-world-gematria-value" aria-label={`${row.phrase} בשיטת ${row.method} שווה ${row.value}`}><span>=</span><b><GemValue2029 value={row.value} phrase={row.phrase} method={row.methodKey ?? null} /></b></div>
             <span className="sod29-world-verification">{row.verificationState === "not_tested" ? "חישוב מנוע · אין טענה נפרדת לבדיקה" : (VERIFICATION_LABELS[row.verificationState] || "מצב אימות לא צוין")}</span>
           </div>)}
         </div>

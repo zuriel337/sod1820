@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { GemExpression2029, GemValue2029, GemEquation2029 } from "../experience2029/GemOperand2029.jsx";
 import { fetchNumberMethodProfile } from "../../lib/research/numberCoreProjection.js";
 import { getRelationCandidate } from "../../lib/supabaseApi2029.js";
 import {
@@ -120,8 +121,8 @@ export default function CalculatorCompare2029({ selectionA, onClose = null } = {
       <div className="sod29-calc-compare-grid">
         <article className="is-a">
           <span>A · הבחירה הפעילה</span>
-          <strong>{selectionA.expression}</strong>
-          <small>{selectionA.methodLabel} = {selectionA.resultValue ?? "—"}</small>
+          <strong><GemExpression2029 phrase={selectionA.expression} value={selectionA.resultValue} method={selectionA.methodKey ?? null} /></strong>
+          <small>{selectionA.methodLabel} = <GemValue2029 value={selectionA.resultValue} phrase={selectionA.expression} method={selectionA.methodKey ?? null}>{selectionA.resultValue ?? "—"}</GemValue2029></small>
         </article>
 
         <article className="is-b">
@@ -146,7 +147,7 @@ export default function CalculatorCompare2029({ selectionA, onClose = null } = {
               ))}
             </select>
           ) : null}
-          {selectionB ? <strong className="sod29-calc-compare-b-result">{selectionB.methodLabel} = {selectionB.resultValue ?? "—"}</strong> : null}
+          {selectionB ? <strong className="sod29-calc-compare-b-result">{selectionB.methodLabel} = <GemValue2029 value={selectionB.resultValue} phrase={selectionB.expression} method={selectionB.methodKey ?? null}>{selectionB.resultValue ?? "—"}</GemValue2029></strong> : null}
         </article>
       </div>
 
@@ -155,7 +156,7 @@ export default function CalculatorCompare2029({ selectionA, onClose = null } = {
           {crossingEligible ? (
             <>
               <span>CROSSING</span>
-              <strong>{selectionA.expression} = {selectionB.expression} = {aValue}</strong>
+              <strong><GemExpression2029 phrase={selectionA.expression} value={aValue} method={selectionA.methodKey ?? null} /> = <GemExpression2029 phrase={selectionB.expression} value={aValue} method={selectionB.methodKey ?? null} /> = <GemValue2029 value={aValue} phrase={selectionA.expression} method={selectionA.methodKey ?? null} /></strong>
               <small>{selectionA.methodLabel} ↔ {selectionB.methodLabel}</small>
               <button type="button" onClick={checkCrossing} disabled={relationState.loading}>
                 {relationState.loading ? "מנרמל תלות…" : "בדוק הצלבה במנוע"}
@@ -164,7 +165,7 @@ export default function CalculatorCompare2029({ selectionA, onClose = null } = {
           ) : equal ? (
             <>
               <span>SAME EXPRESSION</span>
-              <strong>{selectionA.expression} = {aValue}</strong>
+              <strong><GemEquation2029 phrase={selectionA.expression} value={aValue} method={selectionA.methodKey ?? null} /></strong>
               <small>אותו ביטוי אינו נספר כהצלבה עם עצמו.</small>
             </>
           ) : (

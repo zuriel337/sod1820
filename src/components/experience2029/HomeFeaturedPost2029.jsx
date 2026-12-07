@@ -2,6 +2,7 @@
 // the numbers and connections are NOT on Home, they live inside the Post. The language follows public_language_revelation_geula_law (discovery/hint voice;
 // arithmetic stays arithmetic, interpretation is labelled). A reserved-height skeleton while it loads; nothing at all when there is no Post.
 import React, { useEffect, useState } from "react";
+import { GemValue2029 } from "./GemOperand2029.jsx";
 import { Link } from "react-router-dom";
 import { useApproach2029 } from "./useApproach2029.js";
 import { getHomeFeaturedPost2029 } from "../../lib/research/homeFeaturedPost2029.js";
@@ -53,7 +54,7 @@ export default function HomeFeaturedPost2029({ state, hideHighlights = false, me
           : <b className="h29-featured-spot-value">{group.value}</b>}
         <ul className="h29-featured-rows">{group.phrases.map(phrase => {
           const href = (group.numberOnly || []).includes(phrase) ? null : numberExpressionFocusHref(group.value, { expression: (group.expressions && group.expressions[phrase]) || phrase, method });
-          return <li key={phrase}><span className="h29-featured-row-text">{href ? <Link to={href} data-home-featured-spot-link="phrase">{phrase}</Link> : phrase}</span><b className="h29-featured-row-eq">= {group.value}</b></li>;
+          return <li key={phrase}><span className="h29-featured-row-text">{href ? <Link to={href} data-home-featured-spot-link="phrase">{phrase}</Link> : phrase}</span><b className="h29-featured-row-eq">= <GemValue2029 value={group.value} phrase={(group.numberOnly || []).includes(phrase) ? null : ((group.expressions && group.expressions[phrase]) || phrase)} method={method} /></b></li>;
         })}</ul>
       </div>;
     })}

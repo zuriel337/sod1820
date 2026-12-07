@@ -3,6 +3,7 @@
 // center, typed "Now". Rail placement is NOT accepted product layout; it exists to be judged in use.
 // Reads only through existing public readers; no writes, no new owner, no change to Home2029Page.
 import React, { useEffect, useMemo, useState } from "react";
+import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { Link } from "react-router-dom";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
@@ -310,7 +311,7 @@ export default function HomePreview2029Page() {
         <Section title="אוצרות הגילוי" link={<Link to="/world">לכל האוצרות בעולם ←</Link>}>
           {now?.treasures?.length ? <div className="hp29-treasures">
             {now.treasures.map((treasure) => <div className="hp29-treasure" key={treasure.id}>
-              <div className="hp29-treasure-v">{treasure.expression} <em>{treasure.value}</em></div>
+              <div className="hp29-treasure-v"><GemExpression2029 phrase={treasure.expression} value={treasure.value} method={treasure.methodKey ?? null} /> <em><GemValue2029 value={treasure.value} phrase={treasure.expression} method={treasure.methodKey ?? null} /></em></div>
               <div className="hp29-why"><b>למה כאן:</b> {treasure.whyHere}</div>
             </div>)}
           </div> : <p className="hp29-empty">{data.loading ? "טוען אוצרות…" : "האוצרות מופיעים רק כשיש להם עוגן מאומת. כרגע אין אוצר שמתאים לעת הזאת."}</p>}

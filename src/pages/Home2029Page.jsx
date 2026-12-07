@@ -3,6 +3,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { recordTimeLabel } from "../lib/relativeTime2029.js";
 import { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+import { GemEquation2029, GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import HomeFrame2029 from "../components/experience2029/HomeFrame2029.jsx";
 import CurationMark2029 from "../components/experience2029/CurationMark2029.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
@@ -40,7 +41,7 @@ function TemporalTreasures({ item }) {
     <div className="sod29-home-now-treasure-list">
       {treasures.map((treasure) => <div className="sod29-home-now-treasure" key={treasure.id}>
         <div>
-          <strong>{treasure.expression}{treasure.methodLabel ? " = " + treasure.value : ""}</strong>
+          <strong><GemExpression2029 phrase={treasure.expression} value={treasure.value} method={treasure.methodKey ?? null} />{treasure.methodLabel ? <> = <GemValue2029 value={treasure.value} phrase={treasure.expression} method={treasure.methodKey ?? null} /></> : null}</strong>
           <small>
             {treasure.methodLabel
               ? treasure.methodLabel + " · " + (treasure.curation?.label || treasure.value)
@@ -76,7 +77,7 @@ function TemporalNowCard({ item, onOpen }) {
 
     <div className="sod29-home-now-findings">
       {item.findings.slice(0, 3).map((finding) => <div className="sod29-home-now-finding" key={finding.id}>
-        <strong>{finding.expression} = {finding.value}</strong>
+        <strong><GemEquation2029 phrase={finding.expression} value={finding.value} method={finding.methodKey ?? finding.method ?? null} /></strong>
         <small>{finding.attribution}{finding.sourceType === "post_update" ? " · מתוך פוסט חי" : " · תרומה"}</small>
       </div>)}
     </div>
@@ -173,7 +174,7 @@ function HomeSystemPulse({ pulse, loading }) {
         <strong>מה זז עכשיו</strong>
       </div>
       {latestWord ? <small>
-        האחרון שנוסף · <b>{latestWord.phrase} = {latestWord.value}</b>
+        האחרון שנוסף · <b><GemEquation2029 phrase={latestWord.phrase} value={latestWord.value} method={latestWord.methodKey ?? latestWord.method ?? null} /></b>
       </small> : null}
     </div>
     <div className="sod29-home-system-pulse-grid">
