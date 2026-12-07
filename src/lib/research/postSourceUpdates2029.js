@@ -20,6 +20,29 @@ import { publicPostHref, publicPostUnitHref } from "../publicPostUrls.js";
 //   parent's HTML, it is listed under the parent in every tree, and it never moves or re-dates the parent (the parent entry is not edited). A station whose
 //   parent is missing from the registry or from a loaded source is not shown at all, so a station can never detach from its unit.
 //   A station is the single update point of its discovery: Home, ticker, tree and the post strip all read this one entry.
+// WRITE WITNESS (ZURIEL 7.12.2026): the proof of an addition written with a backup snapshot BEFORE any later snapshot holds it. All values are facts read from the
+// database (read-only SQL): `backupRevision` = post_revisions.id of the pre-write snapshot; `beforeContentSha256` = its content; `contentSha256` = the content stored
+// after the write; `insertedSha256`/`insertedChars` = the pure insertion (before-content with the inserted text at `insertedAt` equals the stored content). It
+// proves WHAT was added and from WHICH backup; it never stands in for a revision: an entry with a witness has no `afterRevision` (a forged one is rejected).
+const STATIONS_WRITE_WITNESS_20261207 = Object.freeze({
+  backupRevision: 544,
+  beforeContentSha256: "7b894861e166ba3f3da37609d1325563889ebf470666565a2d7dbc47ba444677",
+  contentSha256: "1d775718e79241b1aebaeeae0872aab518176e987690a376cf464230fee7a794",
+  insertedSha256: "abbc39dded10df9683fc0636e1f93009a4bce75ba21e60d55d8b3855986aa899",
+  insertedChars: 5091,
+  insertedAt: 421,
+});
+const SHA256 = /^[0-9a-f]{64}$/;
+// true only for a complete witness of a write-with-backup entry that does NOT also claim an afterRevision
+export function hasWriteWitness(entry) {
+  const w = entry?.witness;
+  return Boolean(w) && entry.timeBasis === "write_with_backup_snapshot" && Number.isSafeInteger(entry.beforeRevision) &&
+    w.backupRevision === entry.beforeRevision && SHA256.test(w.beforeContentSha256 || "") && SHA256.test(w.contentSha256 || "") &&
+    SHA256.test(w.insertedSha256 || "") && w.beforeContentSha256 !== w.contentSha256 &&
+    Number.isSafeInteger(w.insertedChars) && w.insertedChars > 0 && Number.isSafeInteger(w.insertedAt) && w.insertedAt >= 0 &&
+    entry.afterRevision === undefined;
+}
+
 export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
   5113: Object.freeze([
     // Revision 273 is the pre-write snapshot. Its creation time matches the saved post's modified time.
@@ -75,8 +98,9 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
     // 7.12.2026 — two development STATIONS of the unit above, written by ZURIEL's explicit approval in ONE atomic statement (APPLY sha256 73348e72…0893,
     // content md5 92e58f55… -> 89e1821a…, length 27600 -> 32691). post_revisions row 544 is the pre-write snapshot taken in that statement (created_at below = the
     // instant of the write); posts.modified was left unchanged. Snapshots are PRE-write, so the revision that holds the stations does not exist until the next
-    // substantive edit of the post: until then `afterRevision` is deliberately absent, the stations show inside their unit (tree, strip, placement) and emit
-    // NO Now event. When that snapshot exists, add `afterRevision: <its id>` to both entries — nothing else changes. Never invent it.
+    // substantive edit of the post. Until then `afterRevision` is deliberately ABSENT (never invented) and the entry is proven by a WRITE WITNESS instead (ZURIEL
+    // 7.12.2026): backup 544 + the stored content's sha256 + the inserted text's sha256, verified in SQL (544 minus the insertion = the content now stored). The
+    // stations therefore emit their Now event now, with a stable key tied to the backup; when the real snapshot exists, REPLACE the witness by its `afterRevision` (an entry never carries both; the registry check fails otherwise).
     Object.freeze({
       id: "yamin-smol-flip-612-216-20261206",
       sourceSlug: "sharshar-elections-redemption-hints-draft",
@@ -90,6 +114,7 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
       date: "2026-12-07",
       eventDate: "2026-12-06",
       beforeRevision: 544,
+      witness: STATIONS_WRITE_WITNESS_20261207,
       attribution: "תוספת לפוסט",
       parentUnitId: "yamin-smol-2026-5787-1237-1158",
     }),
@@ -105,6 +130,7 @@ export const PROVEN_POST_SOURCE_UPDATES = Object.freeze({
       summary: "הימין נגד השמאל במסתתר, ביאת המשיח ושנת הוי״ה: אותו מספר, 776. הביטוי של השנה: 1335. ו״חשך ואור״ במסתתר 776, וברגיל 541, כמו ישראל.",
       date: "2026-12-07",
       beforeRevision: 544,
+      witness: STATIONS_WRITE_WITNESS_20261207,
       attribution: "תוספת לפוסט",
       parentUnitId: "yamin-smol-2026-5787-1237-1158",
     }),
@@ -267,8 +293,11 @@ export function publicProvenPostSourceUpdates(row, registry = PROVEN_POST_SOURCE
     // Older units need a live body witness. Metadata-only readers certify only
     // the matching revision, never guess that historical content still exists.
     if (Date.parse(entry.sourceModifiedAt) !== modifiedAt && typeof row.content !== "string") continue;
-    if (!Number.isSafeInteger(entry.afterRevision) || !Number.isSafeInteger(entry.beforeRevision)) continue;
-    if (entry.afterRevision <= entry.beforeRevision || !/^[-a-z0-9]+$/.test(entry.targetId || "")) continue;
+    if (!Number.isSafeInteger(entry.beforeRevision) || !/^[-a-z0-9]+$/.test(entry.targetId || "")) continue;
+    // Proven by a real revision pair, OR by a complete write witness (no afterRevision then). Anything else, including a witness next to an afterRevision, is not an event.
+    const witnessed = hasWriteWitness(entry);
+    if (entry.witness && !witnessed) continue; // a witness that is incomplete or sits next to an afterRevision proves nothing, and the afterRevision cannot be trusted beside it
+    if (!witnessed && (!Number.isSafeInteger(entry.afterRevision) || entry.afterRevision <= entry.beforeRevision)) continue;
     // A station never stands without its parent unit: unregistered parent, or (when the body is loaded) a missing parent fragment, hides the station.
     if (entry.parentUnitId && !stationParentRegistered(entries, entry)) continue;
     if (entry.parentUnitId && typeof row.content === "string" &&
@@ -281,13 +310,14 @@ export function publicProvenPostSourceUpdates(row, registry = PROVEN_POST_SOURCE
         !row.content.includes(`id='${entry.targetId}'`)) continue;
     const sourceRef = `posts:${id}`;
     const fragmentRef = `${sourceRef}#${entry.targetId}`;
-    const eventKey = `${fragmentRef}@revision:${entry.afterRevision}`;
+    const eventKey = witnessed ? `${fragmentRef}@backup:${entry.witness.backupRevision}` : `${fragmentRef}@revision:${entry.afterRevision}`;
     events.push({
       kind: "source_fragment_revision",
       sourceRef,
       fragmentRef,
       eventKey,
-      revision: entry.afterRevision,
+      revision: witnessed ? entry.witness.backupRevision : entry.afterRevision,
+      ...(witnessed ? { proof: "write_witness" } : {}),
       label: entry.label,
       at: new Date(Date.parse(entry.updatedAt)).toISOString(),
       targetId: entry.targetId,
@@ -387,6 +417,9 @@ export function stationRegistryIssues(registry = PROVEN_POST_SOURCE_UPDATES) {
       else if (parent.parentUnitId) issues.push(`${postId}:${entry.targetId} parent is itself a station (one level only)`);
       else if (Date.parse(entry.updatedAt) < Date.parse(parent.updatedAt)) issues.push(`${postId}:${entry.targetId} predates its parent`);
       if (entry.amendments?.length) issues.push(`${postId}:${entry.targetId} a station carries no amendments`);
+    }
+    for (const entry of entries) {
+      if (entry.witness && !hasWriteWitness(entry)) issues.push(`${postId}:${entry.targetId} write witness is incomplete, mismatched with its backup, or sits next to an afterRevision`);
     }
   }
   return issues;

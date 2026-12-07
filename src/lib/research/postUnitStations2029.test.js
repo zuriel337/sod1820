@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   PROVEN_POST_SOURCE_UPDATES, publicProvenPostSourceUpdates, provenSourceUpdatesFor, unitStationsFor, unitActivityAt,
-  stationRegistryIssues, topLevelUpdates, addedDateLabel, orderedUnitsByActivity,
+  stationRegistryIssues, topLevelUpdates, addedDateLabel, orderedUnitsByActivity, hasWriteWitness,
 } from "./postSourceUpdates2029.js";
 import { buildPostTree } from "./postLineage2029.js";
 
@@ -218,4 +218,44 @@ test("order: placement puts the promoted parent first in the stack and keeps its
   const root = await placed(page, registry);
   assert.deepEqual([...root.querySelectorAll("[data-update-unit]")].map((h) => h.getAttribute("data-update-unit")).slice(0, 2), [PARENT, OTHER2]);
   assert.equal(root.querySelector(`[id="${FLIP}"]`).closest(`[id="${PARENT}"]`), root.querySelector(`[id="${PARENT}"]`));
+});
+
+// ZURIEL 7.12.2026: a discovery that is already written to the post must not wait for another edit to appear in Now/ticker/Home. It is proven by a WRITE WITNESS
+// (backup 544 + stored-content sha256 + inserted-text sha256), never by an invented afterRevision.
+const liveRow = (extra = "") => ({
+  id: 5107, slug: SLUG, source: "ai", modified: MODIFIED, tags: [],
+  content: `<section id="${PARENT}"><h2>ימין ושמאול תפרצי</h2>${extra}</section>`,
+});
+const liveStations = `<section id="yamin-smol-flip-612-216-20261206"></section><section id="yamin-smol-yaniv-776-1335-20261206"></section>`;
+
+test("the two live stations emit their Now event from the write witness, with a stable key tied to backup 544 and no afterRevision", () => {
+  const events = publicProvenPostSourceUpdates(liveRow(liveStations)).filter((e) => e.parentUnitId);
+  assert.deepEqual(events.map((e) => e.targetId).sort(), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206"]);
+  for (const e of events) {
+    assert.equal(e.eventKey, `posts:5107#${e.targetId}@backup:544`);
+    assert.equal(e.proof, "write_witness");
+    assert.equal(e.revision, 544);
+    assert.equal(e.at, "2026-12-07T03:59:33.379Z");
+    assert.equal(e.parentUnitId, PARENT);
+    assert.match(e.targetHref, new RegExp(`#${e.targetId}$`));
+  }
+  // the fragment must really be in the body when the body is loaded; metadata-only readers rely on the owner-certified modified tuple
+  assert.equal(publicProvenPostSourceUpdates(liveRow("")).some((e) => e.parentUnitId), false);
+  assert.equal(publicProvenPostSourceUpdates({ ...liveRow(liveStations), modified: "2026-12-01T00:00:00Z" }).length, 0, "a different source version certifies nothing");
+});
+
+test("the write witness is complete or it proves nothing: forged afterRevision, mismatched backup, bad hash and missing fields are rejected", () => {
+  const live = Object.values(PROVEN_POST_SOURCE_UPDATES).flat().find((e) => e.targetId === "yamin-smol-flip-612-216-20261206");
+  assert.equal(hasWriteWitness(live), true);
+  assert.equal(hasWriteWitness({ ...live, afterRevision: 545 }), false, "a witness never sits next to an invented revision");
+  assert.equal(hasWriteWitness({ ...live, beforeRevision: 543 }), false, "the witness must name the entry's own backup");
+  assert.equal(hasWriteWitness({ ...live, witness: { ...live.witness, contentSha256: "xyz" } }), false);
+  assert.equal(hasWriteWitness({ ...live, witness: { ...live.witness, contentSha256: live.witness.beforeContentSha256 } }), false, "before and after content must differ");
+  assert.equal(hasWriteWitness({ ...live, witness: { ...live.witness, insertedChars: 0 } }), false);
+  assert.equal(hasWriteWitness({ ...live, timeBasis: "exact_pair" }), false);
+  const forged = { 5107: Object.freeze([parentEntry, Object.freeze({ ...live, afterRevision: 545 })]) };
+  assert.equal(publicProvenPostSourceUpdates(row(body(`<section id="${live.targetId}"></section>`)), forged).some((e) => e.targetId === live.targetId), false);
+  assert.match(stationRegistryIssues({ 5107: [parentEntry, { ...live, afterRevision: 545 }] })[0], /write witness/);
+  const noPair = { ...live }; delete noPair.witness;
+  assert.equal(publicProvenPostSourceUpdates(row(body(`<section id="${live.targetId}"></section>`)), { 5107: [parentEntry, Object.freeze(noPair)] }).some((e) => e.targetId === live.targetId), false, "no pair and no witness: no event");
 });

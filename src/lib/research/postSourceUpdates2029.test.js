@@ -149,12 +149,13 @@ test("10.11 units: proven by snapshot intervals inside one Jerusalem day, anchor
 test("the current certified source (posts.modified 2026-11-10T16:56:00.412935Z) keeps every unit with its own original time", () => {
   const content = PROVEN_POST_SOURCE_UPDATES[5107].map((e) => `<section id="${e.targetId}"></section>`).join("");
   const events = publicProvenPostSourceUpdates(reviewedPost({ modified: "2026-11-10T16:56:00.412935Z", content }));
-  assert.equal(events.length, 6);
-  assert.deepEqual(events.map((event) => event.targetId), ["knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
-  assert.equal(new Set(events.map((e) => e.eventKey)).size, 6);
+  // 7.12.2026: the two stations of the 5107 unit (proven by their write witness) lead, newest first; the six older units keep their own times
+  assert.equal(events.length, 8);
+  assert.deepEqual(events.map((event) => event.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
+  assert.equal(new Set(events.map((e) => e.eventKey)).size, 8);
   // a metadata-only reader (no body) certifies only the matching revision's units
   const light = publicProvenPostSourceUpdates(reviewedPost({ modified: "2026-11-10T16:56:00.412935Z" }));
-  assert.deepEqual(light.map((event) => event.targetId), ["knesset-sworn-1234-1011", "election-turnout-777-news-signal"]);
+  assert.deepEqual(light.map((event) => event.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal"]);
   // the 11.11 08:46 revision (1437 block) has no source id, so it is NOT an update and never an event
   assert.equal(PROVEN_POST_SOURCE_UPDATES[5107].some((entry) => entry.afterRevision === 266), false);
 });
