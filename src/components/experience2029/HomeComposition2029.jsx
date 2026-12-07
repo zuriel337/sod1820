@@ -50,7 +50,7 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST, HomeLatestFront2029 } from "./PostLatestUpdates2029.jsx";
+import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST, HOME_LATEST_LIVING, HomeLatestFront2029 } from "./PostLatestUpdates2029.jsx";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
@@ -542,6 +542,11 @@ export default function HomeComposition2029({
   const postsOnly = corePublic && !worldOpen;
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
   // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
+  // The Posts the living Home's content-front list shows (the same models, the same seven): the map below leaves them out.
+  const livingFrontKeys = useMemo(() => living ? postLatestModels2029(feed, null, { postsOnly: true, galleryInHome: true }).slice(0, HOME_LATEST_LIVING).flatMap(model => {
+    const href = model.item?.postHref || model.href;
+    return [model.id, typeof href === "string" && href.startsWith("/") ? postAddressSlug(href.split("#")[0].split("?")[0]) : null].filter(Boolean);
+  }) : [], [living, feed]);
   const livingOwn = useMemo(() => living ? postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }) : latest, [living, feed, postsOnly, latest]);
   // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
   const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
@@ -590,7 +595,7 @@ export default function HomeComposition2029({
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
-        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} />}
+        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} />} shownAbove={livingFrontKeys}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
     </Suspense> : null}
     {living ? null : <>

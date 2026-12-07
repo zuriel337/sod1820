@@ -30,3 +30,12 @@ test("the classic band and the composition tail are untouched", () => {
   assert.match(home, /<PostLatestUpdates2029 home firstCount=\{HOME_LATEST_FIRST\} postsOnly=\{postsOnly\} media=\{homeUpdateMedia\} onOpenNow=\{onOpenNow\}>/);
   assert.match(home, /<HomeStandalonePosts exclude=\{standaloneExclude\}/);
 });
+
+test("the map leaves out the Posts the list above already shows, by Post id and address slug; the opening keeps its lead", () => {
+  assert.match(home, /shownAbove=\{livingFrontKeys\}/);
+  assert.match(home, /postLatestModels2029\(feed, null, \{ postsOnly: true, galleryInHome: true \}\)\.slice\(0, HOME_LATEST_LIVING\)/, "the same seven models the list shows");
+  assert.match(living, /const fresh = shownAbove\.length \? items\.filter\(item => !postKeys\(item\)\.some\(key => taken\.has\(key\)\)\) : items;/);
+  assert.match(living, /<RealityMap items=\{mapItems\} spec=\{primarySpec\} families=\{families\} shownAbove=\{shownAbove\} \/>/);
+  assert.match(living, /<Opening lead=\{mapItems\[0\] \|\| null\}/, "the opening still takes the map's first item, unfiltered");
+  assert.match(living, /const few = shownAbove\.length > 0 && six\.length < 4;/, "fewer than four left: compact rows, no tall card with empty columns");
+});

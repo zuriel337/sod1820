@@ -7,7 +7,7 @@ export const HOME_LIVING_COPY_HE = Object.freeze({
   openSub: "מספרים שמדברים, צפנים שמסתתרים, וגאולה שמתקרבת.",
   entrances: "כניסות", entryMidrash: "בית המדרש", entryJourney: "מסע החיים", entryWorld: "העולם", entryCodes: "הצפנים", entryCommunity: "קהילה",
   latestWindow: "הכי חדש במפת המציאות",
-  mapEyebrow: "מפת המציאות · מה נחשף לאחרונה", mapTitle: "רמזים חדשים על המפה", mapNew: "חדש", mapMore: "כל מפת המציאות ←", mapNote: "ששת העדכונים האחרונים בסדרה", mapFamilies: "משפחות המפה",
+  mapEyebrow: "מפת המציאות · מה נחשף לאחרונה", mapTitle: "רמזים חדשים על המפה", mapNew: "חדש", mapMore: "כל מפת המציאות ←", mapNote: "ששת העדכונים האחרונים בסדרה", mapNoteRest: "עוד מהמפה — מה שלא הופיע בעדכונים למעלה", mapFamilies: "משפחות המפה",
   videosEyebrow: "סרטוני הרמזים", videosTitle: "הסרטים שלנו", videosMore: "לכל הסרטים ←", videosPlay: "לצפייה",
   treasureEyebrow: "אוצר המלוכה", treasureHeadline: "אוצרות שסומנו ביד, מספר אחד חוזר", treasureLead: "מוצגים רק המספרים שסומנו בהערות האוצרות, עם הנוסח כפי שנכתב.",
   treasureNote: "מהערת האוצר", treasureVerified: "אומת במנוע", treasureUnverified: "לא אומת", treasureProduct: "מכפלה", treasureHow: "איך זה חושב", treasureProductWhy: "ערכי הגורמים חושבו במנוע הקיים בגימטריה רגילה. זו מכפלה, לא גימטריה ישירה של הביטוי השלם, ולכן היא אינה מסומנת ״אומת במנוע״.", treasureToNumber: "לדף המספר", treasureAll: "לכל האוצר ←",
