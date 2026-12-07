@@ -1,0 +1,161 @@
+{
+ "treeCommit": "ddf34079027ac0f80c807b94d5d78ac7294dd4df",
+ "source": "local isolated vite dev run, guest, reads the public Supabase; NOT CI, NOT Preview, NOT live production",
+ "capturedAt": "2026-12-07T15:13:20.987Z",
+ "files": [
+  {
+   "file": "home-desktop-dark.png",
+   "sha256": "e0cff8cb0b807f29251f19604ec8541e14f298d43ff791bb4508930324ea884c",
+   "bytes": 1309876,
+   "action": "Home opening, living Home content front",
+   "route": "/2029",
+   "width": 1440,
+   "height": 1000,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "home-desktop-light.png",
+   "sha256": "e0cff8cb0b807f29251f19604ec8541e14f298d43ff791bb4508930324ea884c",
+   "bytes": 1309876,
+   "action": "Home opening, living Home content front",
+   "route": "/2029",
+   "width": 1440,
+   "height": 1000,
+   "scheme": "light",
+   "role": "candidate"
+  },
+  {
+   "file": "post5107-desktop-before-click.png",
+   "sha256": "a50c7c27c5ed2ab75d9ca5cd0615aaa5ec1671c2d8d2285a8acc9df3afa2abdb",
+   "bytes": 915628,
+   "action": "Post 5107, expression 'דין' = 64 before click",
+   "route": "/post/sharshar-elections-redemption-hints-draft",
+   "width": 1440,
+   "height": 1000,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "post5107-desktop-expression-notice.png",
+   "sha256": "8996adb1940c0539cff9f53ed2cb74b10696d7b3ec09ad2c2b607736386de753",
+   "bytes": 874915,
+   "action": "click on expression without documented method: notice and explicit re-check",
+   "route": "(same)",
+   "width": 1440,
+   "height": 1000,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "post5107-desktop-number-window.png",
+   "sha256": "215402fe6cafa1d41204eb7e2908024ffe58cd236f88f3b745bafc7eb2397ed3",
+   "bytes": 432104,
+   "action": "explicit engine re-check opens the existing Number window with the expression in focus",
+   "route": "(same)",
+   "width": 1440,
+   "height": 1000,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "home-phone-dark.png",
+   "sha256": "2bf5b8c0520d5cc719c982a06914e0a3d387b1664bf3830ff21d53eb9cb22dd0",
+   "bytes": 357286,
+   "action": "Home opening, living Home content front",
+   "route": "/2029",
+   "width": 390,
+   "height": 844,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "home-phone-light.png",
+   "sha256": "d6de16b922ebc77449de146512406c354e2c90de22be1a460de6679ce5b83eeb",
+   "bytes": 357195,
+   "action": "Home opening, living Home content front",
+   "route": "/2029",
+   "width": 390,
+   "height": 844,
+   "scheme": "light",
+   "role": "candidate"
+  },
+  {
+   "file": "post5107-phone-before-click.png",
+   "sha256": "fae5f45ad4571cad778a6c633f5fe2704340f8ccc34481234bd2cdbdb5af1708",
+   "bytes": 301203,
+   "action": "Post 5107, expression 'דין' = 64 before click",
+   "route": "/post/sharshar-elections-redemption-hints-draft",
+   "width": 390,
+   "height": 844,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "post5107-phone-expression-notice.png",
+   "sha256": "f0191c6bd39842f6d8037d426ddf3e5aa8de0da1bb1378cc929f49ce9114e2d3",
+   "bytes": 273875,
+   "action": "click on expression without documented method: notice and explicit re-check",
+   "route": "(same)",
+   "width": 390,
+   "height": 844,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "post5107-phone-number-window.png",
+   "sha256": "f740aa1c6f419e842c01037ef5c082a537d3f18b1179bd43bdd4c008eba3ad40",
+   "bytes": 129575,
+   "action": "explicit engine re-check opens the existing Number window with the expression in focus",
+   "route": "(same)",
+   "width": 390,
+   "height": 844,
+   "scheme": "dark",
+   "role": "candidate"
+  },
+  {
+   "file": "home-desktop-latest-list.png",
+   "sha256": "8cbe0ca944414151fc69cff669a14b0decb80cb75bc5ee49ec005a0485b73d4b",
+   "bytes": 1310932,
+   "action": "Home latest updates list (seven Posts)",
+   "route": "/2029",
+   "width": 1440,
+   "height": 1000,
+   "scheme": "dark (default)",
+   "role": "candidate",
+   "order": [
+    "sharshar-elections-redemption-hints-draft?unit=yamin-smol-flip-612-216-20261206#yamin-smol-flip-612-216-20261206",
+    "bennett-balance-14-1400-14000-20261203",
+    "shimon-5787-letters-house-of-judah",
+    "shimon-din-teshuvah-yagen",
+    "shimon-sleep-pills-please",
+    "mah-kore-wild-animals-hyena-jackals-boar",
+    "gta6-50-hours-nun-756-shaar-hachamishim-20261125",
+    "bennett-melach-631-78",
+    "squid-game-456"
+   ]
+  },
+  {
+   "file": "home-phone-latest-list.png",
+   "sha256": "b0d712b6b5c54c29ba2b1cef5bb6fa91557eb459387151816f861c041fbb840a",
+   "bytes": 466213,
+   "action": "Home latest updates list (seven Posts)",
+   "route": "/2029",
+   "width": 390,
+   "height": 844,
+   "scheme": "dark (default)",
+   "role": "candidate",
+   "order": [
+    "sharshar-elections-redemption-hints-draft?unit=yamin-smol-flip-612-216-20261206#yamin-smol-flip-612-216-20261206",
+    "bennett-balance-14-1400-14000-20261203",
+    "shimon-5787-letters-house-of-judah",
+    "shimon-din-teshuvah-yagen",
+    "shimon-sleep-pills-please",
+    "mah-kore-wild-animals-hyena-jackals-boar",
+    "gta6-50-hours-nun-756-shaar-hachamishim-20261125",
+    "bennett-melach-631-78",
+    "squid-game-456"
+   ]
+  }
+ ]
+}
