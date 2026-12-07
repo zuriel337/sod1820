@@ -65,7 +65,8 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     setLikersFailed(false);
     supabase.rpc("community_like_accounts_v1", { p_id: id, p_page: likerPage }).then(({ data, error: readError }) => {
       if (!current) return;
-      const valid = !readError && Array.isArray(data?.names) && data.names.every(name => typeof name === "string")
+      // Deploy order: the client ships first. PGRST202 = the list reader is not applied yet; likes (guest and member) keep their own write path.
+      const valid = readError?.code !== "PGRST202" && !readError && Array.isArray(data?.names) && data.names.every(name => typeof name === "string")
         && Number.isSafeInteger(data.total) && data.total >= 0 && typeof data.liked_by_me === "boolean";
       setLikers(valid ? data : null);
       setLikersFailed(!valid);
@@ -215,7 +216,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
             {registered ? <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
               aria-pressed={mine("👍")} onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>
               {mine("👍") ? "בטל את הלייק שלי" : "סמן לייק"}
-            </button> : <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
+            </button> : <button type="button" className="sod29-community-like" disabled={busy}
               onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>סמן לייק כאורח</button>}
             {likersLoading ? <span role="status">טוען שמות…</span> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>

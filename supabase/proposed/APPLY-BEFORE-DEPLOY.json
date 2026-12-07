@@ -193,6 +193,17 @@
       "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/community-verified-badge-2029.test.mjs"
+    },
+    {
+      "rpc": "community_like_accounts_v1",
+      "sql": "supabase/proposed/20261204150000_community_named_likes_PROPOSAL.sql",
+      "rollback_sql": "docs/reviews/community-one-release-20261207/likes-ROLLBACK.NOT-RUN.sql",
+      "callers": [
+        "src/components/ReactionBar.jsx"
+      ],
+      "introduced_by": "337 · community named likes (guest likes stay open and are listed as a guest, ZURIEL 7.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
     }
   ],
   "known_missing_dormant": [
