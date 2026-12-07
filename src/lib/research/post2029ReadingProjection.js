@@ -567,6 +567,10 @@ function markElectionsChain(content = "", verification = null) {
       return `${open.replace(/>$/, ' class="sod29-post-equality">')}${phrase} = ${value}${close}`;
     });
   }
+  // The registered updates (stations) written after the original post keep their own "phrase = number" lines; the same shared marking as every
+  // other Post decorates them (phrase and number linked), but ONLY inside those station regions, so the authored chain above is untouched.
+  const stationsAt = html.search(/<section\b[^>]*\bid="yamin-smol-/);
+  if (stationsAt >= 0) html = html.slice(0, stationsAt) + markLegacyEqualityLines(html.slice(stationsAt));
   // Parent relation: the 631 axis opened here continues in the Bennett post (link only, no copy).
   const card = `
 <a class="sod29-post-part-card sod29-elections-continuation" data-elections-continuation="true" href="/post/${BENNETT_SALT_SLUG}">
@@ -1443,6 +1447,7 @@ export async function checkPostCalculation2029(sourcePost, claim, {
 
 export const post2029ReadingInternals = {
   markLegacyEqualityLines,
+  markElectionsChain,
   stripTags,
   defaultRegionsFromSource,
   BENNETT_CONTEXTUAL_NUMBER_FOCUS,

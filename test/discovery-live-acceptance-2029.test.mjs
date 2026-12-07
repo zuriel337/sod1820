@@ -80,3 +80,13 @@ test("feed: a Post with a registered update is listed by that update's time (abo
   assert.equal(result.arrivals[0].sourcePublishedAt, "2026-09-30T08:55:06.593Z");
   assert.equal(result.items[0].id, "post:5107");
 });
+
+test("elections chain: the registered stations get the shared equation marking (phrase linked, in the relation colour family) and the authored chain above them is untouched", async () => {
+  const { post2029ReadingInternals } = await import("../src/lib/research/post2029ReadingProjection.js");
+  const authored = '<p>גבורה = 216</p><section><p>x</p></section>';
+  const stations = '<section id="yamin-smol-flip-612-216-20261206"><p data-sod-gem-letters="true">גבורה = <span data-gem="216">216</span></p><p data-sod-gem-letters="true">ברית = <span data-gem="612">612</span><br><small data-sod-note="true">בפסוק: ״וברית״</small></p></section>';
+  const html = post2029ReadingInternals.markElectionsChain(authored + stations);
+  assert.equal((html.match(/class="sod29-gematria-expression"/g) || []).length, 2, "both station lines are marked");
+  assert.ok(html.startsWith("<p>גבורה = 216</p>"), "the authored line above the stations is not re-marked here");
+  assert.ok(html.includes('data-sod-note="true">בפסוק'), "the note under the row stays");
+});
