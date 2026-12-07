@@ -4,7 +4,7 @@ import { canonicalResearchPublicLabel } from "../presentation/canonicalPresentat
 import { stripHtml } from "../format.js";
 import { researchSourceOccurrenceKey } from "./sourceBundleProjection.js";
 import { fetchGroupSourceArrivals, GROUP_ARRIVALS_CONNECTED } from "./worldGroupSource.js";
-import { publicProvenPostSourceUpdate } from "./postSourceUpdates2029.js";
+import { publicProvenPostSourceUpdate, PROVEN_POST_SOURCE_UPDATES } from "./postSourceUpdates2029.js";
 import { RESEARCH_VERIFIED_PUBLIC_STATUSES, researchPublicStatusPresentation } from "./researchObjectPresentation.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
@@ -238,7 +238,7 @@ export function buildWorldDiscoveryStream(input = [], { creator = "all", limit =
     arrivals: sourceItems.filter(item => safeCreator === "all" || item.creator === safeCreator)
       .sort((a, b) => {
         const recent = (item) => item.sourceKind === "post"
-          ? Math.max(Date.parse(item.sourceUpdatedAt || "") || 0, Date.parse(item.sourcePublishedAt || "") || 0)
+          ? Math.max(Date.parse(item.sourceUpdatedAt || "") || 0, Date.parse(item.sourcePublishedAt || "") || 0, Date.parse(item.sourceUpdate?.at || "") || 0)
           : Date.parse(item.arrivalAt || item.at || "") || 0;
         return recent(b) - recent(a) || a.id.localeCompare(b.id);
       }).slice(0, 40),
@@ -316,7 +316,26 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
       .order("modified", { ascending: false, nullsFirst: false })
       .limit(Math.min(80, Math.max(requested * 2, 32)));
     if (error) throw error;
-    return Array.isArray(data) ? data : [];
+    const rows = Array.isArray(data) ? data : [];
+    // ZURIEL 7.12.2026 (live acceptance): a Post with a REGISTERED, proven update can be older by `modified` than the newest edits read above (a discovery added to an older Post
+    // keeps its stored `modified`), so it never reached the feed and its new update was missing everywhere. The registered Posts not already read are read by id (one bounded
+    // request, same filters and boundary; none registered or all present: no request). A failure here never hides the rows already read.
+    const have = new Set(rows.map((row) => Number(row?.id)));
+    const missing = Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number).filter((id) => Number.isSafeInteger(id) && !have.has(id)).slice(0, 24);
+    if (!missing.length) return rows;
+    try {
+      const extra = await supabase
+        .from("posts")
+        .select("id,slug,title,excerpt,author,source,link,wp_id,categories,tags,image_url,thumb_url,home_hidden,date,modified,created_at")
+        .eq("home_hidden", false)
+        .not("tags", "cs", "{טיוטה}")
+        .not("tags", "cs", "{פורום}")
+        .in("source", ["wordpress", "SOD1820", "sod1820", "source_document", "ai", "uploaded_file"])
+        .in("id", missing);
+      return extra.error || !Array.isArray(extra.data) ? rows : [...rows, ...extra.data];
+    } catch {
+      return rows;
+    }
   });
 
   // Failed/restricted research access must not erase otherwise-readable source posts.

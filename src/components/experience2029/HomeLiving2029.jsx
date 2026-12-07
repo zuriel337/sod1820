@@ -481,7 +481,7 @@ function useHeightMemory(rootRef) {
       if (remembered >= 120 && remembered <= 6000) element.style.minBlockSize = `${remembered}px`;
       observer.observe(element);
     };
-    const scan = () => root.querySelectorAll(":scope > [data-home-living]").forEach(adopt);
+    const scan = () => root.querySelectorAll(":scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
     const children = new MutationObserver(scan);
     scan();
     children.observe(root, { childList: true });
@@ -495,13 +495,14 @@ function useHeightMemory(rootRef) {
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
-  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null,
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
+    {latestUpdates}
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
     <ThisTime />
@@ -509,9 +510,11 @@ export default function HomeLiving2029({
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
     <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
-    <Thread />
-    <Calculator />
-    <Pulse systemPulse={systemPulse} />
+    <div className="hl29-trio">
+      <Thread />
+      <Calculator />
+      <Pulse systemPulse={systemPulse} />
+    </div>
     {orGeulaOpen ? <OrGeula /> : null}
     <Revelation />
     <World notable={notable} notableLoading={notableLoading} people={people} worldOpen={worldOpen} corePublic={corePublic} onNear={onWorldNear} />
