@@ -1,4 +1,4 @@
-import { GEM } from "../theme.js";
+import { GEM } from "./gematriaCore.js";
 
 // ===== ליבת החישוב בצד-הלקוח — definitions קיימים; method identity/lifecycle נקראים מה-Registry הקנוני =====
 // "התגלות": רגיל 844 · מילוי 1026 · מסתתר 1237 · קדמי 3137 · גדול 844 · סידורי 70 · אתבש 392 · אלבם 241.
@@ -116,8 +116,9 @@ export function crossMethodPairs(word) {
     .filter(p => p.value >= 10);
 }
 
-// שם-תצוגה חיצוני בלבד (לא המפתח הפנימי): קדמי מוצג כ"משולש" (בקשת צוריאל). המפתח "קדמי" נשאר ללוגיקה/DB.
-export const methodLabel = (key) => (key === "קדמי" ? "קדמי · משולש" : key);
+// שם-תצוגה חיצוני בלבד (לא המפתח הפנימי): method_key="קדמי" נשאר ללוגיקה/DB,
+// אך המשתמש רואה "משולש" בכל projection ציבורי. identity/provenance של alias נשמרים ב-Registry/Trace.
+export const methodLabel = (key) => (key === "קדמי" ? "משולש" : key);
 
 // מסתתר גדול (mistater_gadol_def): הפרשים מילה-מילה על ערכי גדול (סופיות 500-900). מלך=480
 const gv = c => FINAL[c] || GEM[c] || 0;

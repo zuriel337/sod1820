@@ -8,6 +8,11 @@
 //   VITE_GOOGLE_ADS_ID   = מזהה Google Ads (בפורמט AW-XXXXXXXXXX)
 //
 // כל ההמרות עוברות דרך trackConversion אחד שמשדר ל-GA4 + מטא + Google Ads בבת אחת.
+//
+// 2029 (החלטת ZURIEL, 11.11.2026): הפיקסל פעיל גם במהדורת הקריאה הציבורית (בעבר היה no-op שם). הוא נקרא רק מהמסלולים
+// שיש להם תווית מדידה (readingTelemetryPath) — לא מדפי חשבון/אימות/ניהול — וצפיות-בוט לא נשלחות (sideEffectAllowed).
+
+import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1
 
 const META_PIXEL_ID = import.meta.env.VITE_META_PIXEL_ID;
 const GOOGLE_ADS_ID = import.meta.env.VITE_GOOGLE_ADS_ID;
@@ -24,6 +29,8 @@ let adsInited = false;
 
 // ── אתחול (פעם אחת, בעליית האפליקציה) ──
 export function initMarketing() {
+  // בוטים (ו־crawlers) לא טוענים סקריפט פרסום/פיקסל בכלל: אין חשיפה, אין משקל, אין קהל. (BOT_READ_NO_SIDE_EFFECT_V1)
+  if (typeof window !== "undefined" && !sideEffectAllowed("meta_pixel_init")) return;
   initMetaPixel();
   initGoogleAds();
 }
@@ -63,6 +70,11 @@ function initGoogleAds() {
 // בונה את קהלי הרימרקטינג והקהלים-הדומים (lookalike) — הלב של "עוד תנועה".
 export function trackMarketingPageview() {
   if (typeof window === "undefined") return;
+  // 🤖 BOT_READ_NO_SIDE_EFFECT_V1 — צפיית-בוט לא בונה קהלי-רימרקטינג. הפונקציה הזו שולחת
+  // PageView לפיקסל ול-CAPI בצד-שרת, וזו attribution חיצונית שנבנית מ«עצם הקריאה».
+  // ⛔ GA4 לא מושפע: לפי ההערה למטה, GA4 page_view נשלח ב-analytics.js וגוגל-אדס נספר דרך
+  //    ה-config — כאן יש רק מטא. GA4 נשאר בבעלות שכבת-האנליטיקה, עם סינון-הבוטים שלה.
+  if (!sideEffectAllowed("meta_capi_pageview")) return;
   const eventId = genEventId();
   if (META_PIXEL_ID && window.fbq) window.fbq("track", "PageView", {}, { eventID: eventId });
   sendCAPI("PageView", eventId, {});
@@ -102,7 +114,8 @@ function sendCAPI(eventName, eventId, params = {}) {
       body: JSON.stringify({
         event_name: eventName,
         event_id: eventId,
-        event_source_url: typeof location !== "undefined" ? location.href : undefined,
+        // Origin and path only: queries and fragments (searches, expressions, share state) never leave the browser (privacy projection).
+        event_source_url: typeof location !== "undefined" ? location.origin + location.pathname : undefined,
         fbp: getCookie("_fbp"),
         fbc: getCookie("_fbc"),
         custom_data: params,

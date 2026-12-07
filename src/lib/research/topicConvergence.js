@@ -1,5 +1,6 @@
 import { supabase } from "../supabase.js";
 import { makeUniversalFinding } from "./universalFinding.js";
+import { canonicalTopicSlug, topicSourceSlugCandidates } from "./topicCanonicalSlugAliases.js";
 
 // Canonical Topic/Convergence/Reality-Graph -> Universal Finding adapter.
 //
@@ -408,12 +409,15 @@ export function topicConvergenceToUniversalFinding(
           editorial_status: card?.status ?? null,
           quality: card?.quality ?? null,
           meter_score: card?.meter_score ?? null,
+          subtitle: card?.subtitle ?? null,
+          created_at: card?.created_at ?? null,
           approved_at: card?.approved_at ?? null,
           // Attribution only (research_intake_foundation_contract §6.1/§6.7): who authored the card,
           // never the subject of its findings and never an auto-created entity.
           created_by: card?.created_by ?? null,
           occurred_at: card?.occurred_at ?? null,
           image_ids: Array.isArray(card?.image_ids) ? card.image_ids.map(String) : [],
+          highlight_numbers: Array.isArray(card?.highlight_numbers) ? card.highlight_numbers.filter(Number.isFinite) : [],
           search_terms: Array.isArray(card?.search_terms) ? card.search_terms.map(String) : [],
         }] : []),
         ...(nodeId ? [{
@@ -463,19 +467,25 @@ export function topicConvergenceToUniversalFinding(
 // Read-only canonical fetch path. Approved topic_cards are the edited source; the linked
 // convergence node/edges are the graph projection. No writes occur in this function.
 export async function fetchCanonicalTopicConvergenceFinding(slug) {
-  const cleanSlug = nonEmpty(slug);
-  if (!cleanSlug) return null;
+  const requestedSlug = nonEmpty(slug);
+  if (!requestedSlug) return null;
+  const canonicalSlug = canonicalTopicSlug(requestedSlug);
+  const candidates = topicSourceSlugCandidates(requestedSlug);
 
-  // Public read model (view topic_cards_public: approved & not _do_not_publish, internal keys
-  // stripped server-side — TOPIC_CARDS_PUBLIC_READ_MODEL_PRIVACY_FIX_V1, work_log bf236317).
-  // The projection semantics below are unchanged; only the source surface moved.
-  const { data: card, error: cardError } = await supabase
+  // URL migration safety: during the two-phase canonical slug migration, a semantic new slug can
+  // resolve the still-live legacy source row, and an old inbound slug can resolve the migrated row.
+  // The projected card is normalized to the canonical slug so SEO/Research Context never creates
+  // a second Topic identity. This bridge is representation-only and can remain as alias support.
+  const { data: cardRows, error: cardError } = await supabase
     .from("topic_cards_public")
     .select(TOPIC_CARD_SELECT_FIELDS)
-    .eq("slug", cleanSlug)
-    .maybeSingle();
+    .in("slug", candidates)
+    .limit(candidates.length);
   if (cardError) throw cardError;
-  if (!card) return null;
+  const sourceCard = (Array.isArray(cardRows) ? cardRows : []).find((row) => row?.slug === canonicalSlug)
+    || (Array.isArray(cardRows) ? cardRows[0] : null);
+  if (!sourceCard) return null;
+  const card = sourceCard.slug === canonicalSlug ? sourceCard : { ...sourceCard, slug: canonicalSlug };
 
   let node = null;
   let edges = [];
@@ -514,6 +524,110 @@ export async function fetchCanonicalTopicConvergenceFinding(slug) {
   return topicConvergenceToUniversalFinding({ card, node, edges, targets });
 }
 
+// Batched form of fetchCanonicalTopicConvergenceFinding for a LIST of slugs (entity hubs: Number / World / Topic pages).
+// The per-slug function costs a card read plus, for every card with a node (all 204 live cards have one), three more
+// sequential reads (convergence node, its edges, the edge targets): 4 requests per card, so number 1820 (7 topic cards)
+// fired 28 requests and a 24-card hub up to 96. This resolves the same findings with one read per stage for the whole
+// list (4 requests, plus one more per 25-40 ids), applying exactly the per-slug rules above: candidate slugs, canonical
+// slug normalisation, "canonical row wins, else the first candidate row", node type = convergence, all edges of the node.
+// If any stage could have been truncated by the PostgREST row cap, the per-slug path is used instead, so the result never
+// differs from calling the single-slug function for each entry (null where it would return null).
+const BATCH_NODE_CHUNK = 40;     // 40 nodes x the largest live fan-out (24 edges) stays below the 1,000-row cap
+const BATCH_TARGET_CHUNK = 100;
+const BATCH_SLUG_CHUNK = 40;
+const BATCH_ROW_CAP = 1000;
+
+const chunked = (list, size) => {
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+};
+
+export async function fetchCanonicalTopicConvergenceFindings(slugs) {
+  const list = Array.isArray(slugs) ? slugs : [];
+  const plans = list.map((slug) => {
+    const requestedSlug = nonEmpty(slug);
+    if (!requestedSlug) return null;
+    return { canonicalSlug: canonicalTopicSlug(requestedSlug), candidates: topicSourceSlugCandidates(requestedSlug) };
+  });
+  const candidateSlugs = [...new Set(plans.flatMap((plan) => plan?.candidates || []))];
+  if (!candidateSlugs.length) return plans.map(() => null);
+  const perSlug = () => Promise.all(list.map((slug) => fetchCanonicalTopicConvergenceFinding(slug)));
+
+  const cardPages = await Promise.all(chunked(candidateSlugs, BATCH_SLUG_CHUNK).map(async (chunk) => {
+    const { data, error } = await supabase
+      .from("topic_cards_public")
+      .select(TOPIC_CARD_SELECT_FIELDS)
+      .in("slug", chunk)
+      .limit(chunk.length);
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  }));
+  const cardRows = cardPages.flat();
+
+  const cards = plans.map((plan) => {
+    if (!plan) return null;
+    const rows = cardRows.filter((row) => plan.candidates.includes(row?.slug));
+    const sourceCard = rows.find((row) => row?.slug === plan.canonicalSlug) || rows[0];
+    if (!sourceCard) return null;
+    return sourceCard.slug === plan.canonicalSlug ? sourceCard : { ...sourceCard, slug: plan.canonicalSlug };
+  });
+
+  const nodeIds = [...new Set(cards.map((card) => card?.node_id).filter(Boolean))];
+  const nodeById = new Map();
+  if (nodeIds.length) {
+    const pages = await Promise.all(chunked(nodeIds, BATCH_NODE_CHUNK).map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("nodes")
+        .select("id,type,label,description,metadata,is_active,weight,created_at")
+        .in("id", chunk)
+        .eq("type", "convergence");
+      if (error) throw error;
+      return Array.isArray(data) ? data : [];
+    }));
+    for (const node of pages.flat()) if (node?.id != null) nodeById.set(node.id, node);
+  }
+
+  const foundNodeIds = [...nodeById.keys()];
+  let allEdges = [];
+  if (foundNodeIds.length) {
+    const pages = await Promise.all(chunked(foundNodeIds, BATCH_NODE_CHUNK).map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("edges")
+        .select("id,from_node,to_node,relation_type,metadata,created_at")
+        .in("from_node", chunk);
+      if (error) throw error;
+      return Array.isArray(data) ? data : [];
+    }));
+    if (pages.some((page) => page.length >= BATCH_ROW_CAP)) return perSlug();
+    allEdges = pages.flat();
+  }
+
+  const targetIds = [...new Set(allEdges.map((edge) => edge.to_node).filter(Boolean))];
+  let allTargets = [];
+  if (targetIds.length) {
+    const pages = await Promise.all(chunked(targetIds, BATCH_TARGET_CHUNK).map(async (chunk) => {
+      const { data, error } = await supabase
+        .from("nodes")
+        .select("id,type,label,metadata,is_active")
+        .in("id", chunk);
+      if (error) throw error;
+      return Array.isArray(data) ? data : [];
+    }));
+    if (pages.some((page) => page.length >= BATCH_ROW_CAP)) return perSlug();
+    allTargets = pages.flat();
+  }
+
+  return cards.map((card) => {
+    if (!card) return null;
+    const node = card.node_id ? nodeById.get(card.node_id) || null : null;
+    const edges = node ? allEdges.filter((edge) => edge.from_node === node.id) : [];
+    const ownTargets = new Set(edges.map((edge) => edge.to_node).filter(Boolean));
+    const targets = node ? allTargets.filter((target) => ownTargets.has(target.id)) : [];
+    return topicConvergenceToUniversalFinding({ card, node, edges, targets });
+  });
+}
+
 // ── UNIVERSAL_EXPLORER_V1_SLICE1_GENERIC_LIST_MODE (work_log dispatch e3097bb5) ──
 // Bounded, paginated, deterministically-ordered list of approved Topic/Convergence cards for a
 // facet list view. Deliberately narrower than TOPIC_CARD_SELECT_FIELDS: no `findings` body, no
@@ -521,7 +635,7 @@ export async function fetchCanonicalTopicConvergenceFinding(slug) {
 // authored-content + graph composition (topicConvergenceToUniversalFinding) stays a per-item,
 // on-open concern for a later slice, so this never does the N+1 a naive "Finding per row" list
 // would cause. topic_cards_public already filters to approved & not-_do_not_publish server-side.
-const TOPIC_LIST_FIELDS = "id,slug,title,subtitle,numbers,highlight_numbers,quality,meter_score,approved_at,occurred_at";
+const TOPIC_LIST_FIELDS = "id,slug,title,subtitle,numbers,highlight_numbers,quality,meter_score,created_by,created_at,approved_at,occurred_at";
 const TOPIC_LIST_DEFAULT_LIMIT = 24;
 const TOPIC_LIST_MAX_LIMIT = 100;
 
@@ -619,8 +733,13 @@ function normalizeDateRangeFilter(fromRaw, toRaw) {
  * short-circuits to an empty result WITHOUT ever reaching the network — fail-closed, not
  * fail-open (a broken filter must never silently degrade into "no filter, show everything").
  */
+function normalizeCreatorFilter(value) {
+  const raw = nonEmpty(value).trim();
+  return raw ? raw.slice(0, 160) : null;
+}
+
 export function buildTopicListQuery({
-  limit = TOPIC_LIST_DEFAULT_LIMIT, offset = 0, rankByMeterScore = false, q = null, number = null, from = null, to = null,
+  limit = TOPIC_LIST_DEFAULT_LIMIT, offset = 0, rankByMeterScore = false, q = null, number = null, from = null, to = null, creator = null,
 } = {}) {
   const cap = normalizeLimit(limit, TOPIC_LIST_DEFAULT_LIMIT, TOPIC_LIST_MAX_LIMIT);
   const safeOffset = normalizeNonNegativeInt(offset, 0);
@@ -634,6 +753,7 @@ export function buildTopicListQuery({
     // (meter_score DESC prepended when rankByMeterScore is requested).
     order,
     search: normalizeSearchTerm(q),
+    creator: normalizeCreatorFilter(creator),
     number: numberFilter?.value ?? null,
     dateFrom: dateFilter?.from ?? null,
     dateTo: dateFilter?.to ?? null,
@@ -663,15 +783,49 @@ export function buildTopicListQuery({
  */
 export async function fetchTopicCardList(params = {}) {
   const q = buildTopicListQuery(params);
-  if (q.invalid) return { rows: [], hasMore: false };
-  let query = supabase.from("topic_cards_public").select(TOPIC_LIST_FIELDS);
-  if (q.search) query = query.or(`title.ilike.%${q.search}%,subtitle.ilike.%${q.search}%`);
+  const client = params.client || supabase;
+  const signal = params.signal;
+  if (signal?.aborted) throw new DOMException("Topic reading canceled", "AbortError");
+  const includeTotal = Boolean(params?.includeTotal);
+  // Search terms are only requested by the bounded public World index.  The
+  // default list and its server-side search contract remain unchanged.
+  const fields = params?.includeSearchTerms === true
+    ? `${TOPIC_LIST_FIELDS},search_terms`
+    : TOPIC_LIST_FIELDS;
+  if (q.invalid) return includeTotal ? { rows: [], hasMore: false, total: 0 } : { rows: [], hasMore: false };
+  let query = includeTotal
+    ? client.from("topic_cards_public").select(fields, { count: "exact" })
+    : client.from("topic_cards_public").select(fields);
+  if (params.literalTitleSearch === true) {
+    const literal = nonEmpty(params.q).replace(/[\\%_*]/g, "\\$&");
+    if (literal) query = query.ilike("title", `%${literal}%`);
+  } else if (q.search) query = query.or(`title.ilike.%${q.search}%,subtitle.ilike.%${q.search}%`);
+  if (q.creator) query = query.eq("created_by", q.creator);
   if (q.number != null) query = query.contains("numbers", [q.number]);
   if (q.dateFrom) query = query.gte("occurred_at", q.dateFrom);
   if (q.dateTo) query = query.lte("occurred_at", q.dateTo);
   for (const [col, ascending] of q.order) query = query.order(col, { ascending, nullsFirst: false });
-  const { data, error } = await query.range(q.rangeStart, q.rangeEnd);
+  query = query.range(q.rangeStart, q.rangeEnd);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error, count } = await query;
+  if (signal?.aborted) throw new DOMException("Topic reading canceled", "AbortError");
   if (error) throw error;
   const rows = Array.isArray(data) ? data : [];
-  return { rows: rows.slice(0, q.limit), hasMore: rows.length > q.limit };
+  const result = { rows: rows.slice(0, q.limit), hasMore: rows.length > q.limit };
+  if (includeTotal) result.total = count != null && Number.isFinite(Number(count)) ? Number(count) : null;
+  return result;
+}
+
+export async function fetchTopicCreatorOptions({ limit = 500 } = {}) {
+  const cap = normalizeLimit(limit, 500, 1000);
+  const { data, error } = await supabase
+    .from("topic_cards_public")
+    .select("created_by")
+    .not("created_by", "is", null)
+    .range(0, cap - 1);
+  if (error) throw error;
+  return [...new Set((Array.isArray(data) ? data : [])
+    .map((row) => nonEmpty(row?.created_by).trim())
+    .filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, "he"));
 }

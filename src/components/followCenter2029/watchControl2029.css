@@ -1,0 +1,18 @@
+/* WatchButton variant 2029: LAYOUT AND TEXT ONLY (Design V2 §14.4, 1470, ZURIEL 2.12.2026). Every button here is the Royal family (.r29-btn, royal2029.css):
+   its look, 44px target, states and focus ring come from there; this file draws no button, colour, size or shadow of its own. */
+.sod29-watch{display:grid;gap:8px;justify-items:start;font-family:var(--s29-font-ui,'Rubik','Noto Sans Hebrew',Arial,sans-serif);color:var(--s29-ink);min-width:0;max-width:100%}
+.sod29-watch *{box-sizing:border-box}
+.sod29-watch p{margin:0}
+.sod29-watch-note{color:var(--s29-muted);font-size:var(--s29-type-small,16px);line-height:1.5;max-width:56ch}
+.sod29-watch-slot{display:grid}.sod29-watch-slot>span{grid-area:1/1}.sod29-watch-slot>[data-hidden]{visibility:hidden}
+.sod29-watch-alert{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;color:var(--s29-ink);font-size:var(--s29-type-small,16px);line-height:1.5;border:1px solid var(--s29-line-strong);border-radius:12px;background:var(--s29-panel-soft);padding:8px 12px}
+.sod29-watch-card{display:grid;gap:8px;justify-items:start;border:1px dashed var(--s29-line-strong);border-radius:16px;background:var(--s29-panel-soft);padding:12px 14px;max-width:100%}
+.sod29-watch-card-head{display:flex;align-items:center;gap:10px}
+.sod29-watch-card-head strong{font-size:var(--s29-type-ui,16px)}
+.sod29-watch-card p{color:var(--s29-muted);font-size:var(--s29-type-small,16px);line-height:1.5}
+@media(prefers-reduced-motion:reduce){.sod29-watch *{transition:none!important;animation:none!important}}
+/* The identity slot is the shared EmailVerify variant 2029 (experience2029/emailVerify2029.css); only its width is set here. */
+.sod29-watch-card .sod29-email-verify{width:100%}
+/* Inside a Royal sheet the action group is centered (Design V2 §14.3), like the sheet's own title, text and close button. */
+.r29-sheet .sod29-watch{justify-items:center;text-align:center}
+.r29-sheet .sod29-watch-card{justify-items:center}

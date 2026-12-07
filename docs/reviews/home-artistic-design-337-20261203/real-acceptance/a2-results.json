@@ -1,0 +1,1460 @@
+[
+ {
+  "role": "guest",
+  "th": "light",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "light",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "light",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "parchment",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "parchment",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "parchment",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "dark",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "dark",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "guest",
+  "th": "dark",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 4
+ },
+ {
+  "role": "user",
+  "th": "light",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "light",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "light",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "parchment",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "parchment",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "parchment",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "dark",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "dark",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "user",
+  "th": "dark",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": true,
+   "hereTitle": "כאן בבנייה · למנהל בלבד",
+   "badge": true,
+   "progress": null,
+   "read": 0,
+   "rail": false,
+   "railBox": null,
+   "bar": true,
+   "raziel": {
+    "locked": true
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "light",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 5756
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "light",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 5709
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "light",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 4084
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "parchment",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 5756
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "parchment",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 5709
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "parchment",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 4084
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "dark",
+  "size": "390",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 5756
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "dark",
+  "size": "iphone13",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 5709
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ },
+ {
+  "role": "admin",
+  "th": "dark",
+  "size": "1440",
+  "top": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "1/24",
+   "read": 1,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "mid": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "13/24",
+   "read": 13,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "sectionsOnPage": 23,
+  "stations": 24,
+  "stationLabels": [
+   "כי לה׳ המלוכה",
+   "מפת המציאות",
+   "סרטוני הרמזים",
+   "אוצר המלוכה",
+   "הזרם החי",
+   "חוט המספרים",
+   "מחשבון גימטריה",
+   "דופק האתר",
+   "אור הגאולה",
+   "1237",
+   "העולם חי",
+   "ההמשך שלך",
+   "הצופן התנ״כי",
+   "בבנייה · שווה לחכות"
+  ],
+  "clicked": "הזרם החי",
+  "afterClick": {
+   "found": true,
+   "top": 0,
+   "scrollY": 4084
+  },
+  "afterClickState": {
+   "hereExists": true,
+   "hereDisabled": false,
+   "hereTitle": "כאן · מפת הבית",
+   "badge": false,
+   "progress": "5/24",
+   "read": 5,
+   "rail": true,
+   "railBox": [
+    33,
+    82,
+    286,
+    798
+   ],
+   "bar": true,
+   "raziel": {
+    "locked": false
+   },
+   "overflowX": false
+  },
+  "blockedWrites": 7
+ }
+]

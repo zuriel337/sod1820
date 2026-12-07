@@ -1,0 +1,18 @@
+{
+ "beforeSha256": "c258cff11f38e7318094aa56c098d1d8ca1f218a087a5b06ea15c56c11fdf7ea",
+ "afterSha256": "3fa95ac74b4b5b51bec810fc08234575479e2e49706f4d1d4dbec66b93a66261",
+ "beforeChars": 7553,
+ "afterChars": 8695,
+ "changes": [
+  {
+   "note": "Unit בחירות 2019: the image and its caption (the old one showed the 2021 election; the caption described that file). New: uploads/2021/06/1400-kvlvt-bnt.jpg (report of 11.4.2019, \"כ־1,400 קולות\")",
+   "before": "<img src=\"https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/03/mkvnyt-4.5.jpg\" alt=\"צילום ארכיון בחירות 2021 וביאור רטרוספקטיבי על 2019\" loading=\"lazy\" decoding=\"async\" style=\"max-width:100%;height:auto;border-radius:12px\"><figcaption>תיעוד רטרוספקטיבי של עמיחי שנשמר בגלריה במרץ 2021.</figcaption>",
+   "after": "<img src=\"https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/06/1400-kvlvt-bnt.jpg\" alt=\"צילום כתבה מ־11.4.2019: בנט ושקד נדרשים כ־1,400 קולות כדי לעבור את אחוז החסימה\" loading=\"lazy\" decoding=\"async\" style=\"max-width:100%;height:auto;border-radius:12px\"><figcaption>צילום הכתבה מ־11.4.2019, מגלריית האתר.</figcaption>"
+  },
+  {
+   "note": "Rotating opening of three images (1,400 / 14 / 14,000), built only from images the Post already carries, placed after the first paragraph",
+   "before": "<section id=\"bennett-coalition-202612\"",
+   "after": "<figure data-sod-rotator=\"3\" aria-label=\"שלוש התחנות: 1,400 קולות, הקומה ה־14 ו־14,000 קולות\"><div data-sod-rotator-slide><a href=\"#bennett-election-2019\"><img src=\"https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/06/1400-kvlvt-bnt.jpg\" alt=\"כתבה מ־11.4.2019: בנט ושקד נדרשים כ־1,400 קולות\" width=\"725\" height=\"447\" decoding=\"async\"></a><figcaption><b>1,400</b> קולות · 11.4.2019</figcaption></div><div data-sod-rotator-slide><a href=\"#bennett-floor-14-2020\"><img src=\"https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/07/bnt-14.png\" alt=\"הקומה ה־14 במגדל בקריה, מתוך שיחה שנשמרה בגלריה\" width=\"560\" height=\"432\" decoding=\"async\"></a><figcaption><b>14</b> הקומה ה־14 · 18.1.2020</figcaption></div><div data-sod-rotator-slide><a href=\"#bennett-election-2021\"><img src=\"https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/uploads/2021/03/14000-bnt.jpg\" alt=\"דיווח מ־24.3.2021: בנט צריך לעבור ב־14,000 קולות את סער\" width=\"1774\" height=\"511\" decoding=\"async\"></a><figcaption><b>14,000</b> קולות · 24.3.2021</figcaption></div></figure>\n<section id=\"bennett-coalition-202612\""
+  }
+ ]
+}

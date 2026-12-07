@@ -1,92 +1,152 @@
-# SOD1820 — MASTER CANONICAL OWNER INDEX v1
+# SOD1820 — מפת הבעלים
 
-> **STATUS:** MERGED TO `main` via PR #345 (`d9401650ccaf32b2fd244223e67987963e846e8b`) · docs-only · no product deploy required · not a new SSOT.
-> **Purpose:** routing/index only. This file does not duplicate contract bodies, create a registry, or redefine authority. It is the finite owner map intended to be pointed to from `SOD1820_MASTER_STATE.md` under the already-approved Canonical-Owner Pointer Clarification.
-> **Authority remains:** live canonical DB + `origin/main` + Master State > Roadmap > conversation/memory/search.
+## איך מוצאים את בעל ההחלטה
 
-## Agent bootstrap — read the minimum necessary
+מזהים את הפעולה המבוקשת, בוחרים משפחה בטבלה וקוראים את הבעלים הישיר, התלויות ההכרחיות ומסירת `work_log_current` לאותו היקף. Default read budget: **L1**. מרחיבים קריאה לפי הצורך בעבודה בין תחומים, כתיבה, אבטחה, אדריכלות או שחרור. הוראות הכניסה והבעלות על הכתיבה נמצאות ב־[AGENTS.md](AGENTS.md) וב־[CLAUDE.md](CLAUDE.md). לקבלת ממשק משתמשים ב־[check-site](docs/site-check-2029.md).
 
-1. Identify the domain/workstream.
-2. Resolve its canonical owner from the table below.
-3. If the owner is a versioned rule, read **only** `nodes.type='rule' AND rule_id=<owner> AND is_active=true` by default.
-4. If the owner is a long-form contract, open only its current canonical `main` / `project_codex` body.
-5. Verify current implementation/release state against canonical Supabase and `origin/main` before claiming EXISTING / IMPLEMENTED / MERGED / DEPLOYED / LIVE / VERIFIED.
-6. Use `work_log` for coordination/provenance, not as product SSOT.
-7. Open historical/inactive/superseded versions only when resolving DRIFT, provenance, supersession, migration, or a decision conflict.
-8. Roadmap owns navigation/priority; it does not own or duplicate law bodies.
+בוחרים לפי `nodes.type='rule' AND nodes.is_active=true` והגרסה הפעילה העדכנית במשפחה. `rules_active` selects the latest version without filtering `is_active`. לפני כתיבה למסד נדרשים אימות הסכימה החיה, הבעלות וההרשאה המתאימה.
 
-## Owner creation gate
+הכרעת הבעלות מתחילה ב־`EXTEND_EXISTING`. החלפה ב־`SUPERSEDE_EXISTING` מחייבת שושלת שמורה. `GENUINELY_NEW_DOMAIN` מחייב הוכחה שהבעלים הקיימים אינם יכולים לשאת באחריות בלי סתירה. כללי התיאום והאישור מופיעים ב־`inter_agent_coordination_law` וב־`deploy_on_request`.
 
-Before creating any new Contract / Law / System / Store / Engine / Registry / global UI owner, obey active `inter_agent_coordination_law` and return an explicit OWNER CHECK:
+## משפחות וסמכויות
 
-- `EXTEND_EXISTING` — default when an existing owner can absorb the change.
-- `SUPERSEDE_EXISTING` — only with explicit supersession and preserved history.
-- `GENUINELY_NEW_DOMAIN` — burden of proof: explain why no current owner can own the responsibility.
+### A. FOUNDATION / GOVERNANCE / RELEASE
 
-A filename, search match, old conversation, branch, roadmap line, or inactive rule is never sufficient proof of canonical ownership.
+| Responsibility | Canonical owner |
+|---|---|
+| Foundation gate sequence / bottom-up closure / maintenance acceptance / compaction | `foundation_closure_protocol_law` |
+| Live-state sync | `live_state_sync_law` |
+| Live-state conflict resolution | `live_state_resolution_law` under Live State |
+| Release authorization | `deploy_on_request` |
+| Work-log current/history semantics | `work_log_authority_law` |
+| Capability availability | `site_flags_lock_law` |
 
-## Canonical owner map — live-verified 2026-09-07
+### B. AGENT COORDINATION
 
-| Domain / responsibility | Canonical owner | Owner type | Active/current state at verification | Canonical body / implementation pointer |
-|---|---|---|---|---|
-| One Reality Graph / One Tree identity + relations | `reality_graph_law` | versioned rule + codex | **v4 ACTIVE** | `nodes/edges`; `project_codex.reality_graph_law`; current `origin/main` consumers |
-| Research OS / Research Context / Journey composition | `docs/research-studio-v1-contract.md` | long-form contract on main | **APPROVED / MERGED** | `ResearchProvider` + existing Research OS readers/stores; no parallel Context store |
-| AI context assembly / Research Context Builder | `docs/research-studio-v1-contract.md` | existing Research Context owner; technical adapter is not a second owner | **CURRENT MAIN OWNER** | `metatron_context()` is the current technical context-builder adapter consumed by AI surfaces; its historical function name does not create a second Metatron identity or a parallel truth/context store |
-| Research Intake / source research orchestration | `research_intake_foundation_contract_law` | versioned rule + codex | **v8 ACTIVE** | `project_codex.research_intake_foundation_contract` |
-| Truth semantics: epistemic / verification / governance / publication-access | `truth_axes_foundation_law` | versioned rule + codex | **v1 ACTIVE** | `project_codex.truth_axes_foundation_v1` |
-| Agent coordination / owner creation / parallel write safety | `inter_agent_coordination_law` | versioned rule | **v5 ACTIVE** | `nodes(type='rule')`; `work_log` is coordination channel |
-| Work-log CURRENT/SUPERSEDED/ARCHIVED semantics | `work_log_authority_law` | versioned rule | **v2 ACTIVE** | `work_log` / current-view governance |
-| Live-state verification discipline | `live_state_sync_law` | versioned rule | **v1 ACTIVE** | canonical Supabase + `origin/main` verification |
-| Traffic / analytics measurement truth + arrival attribution semantics | `traffic_intelligence_law` | versioned rule + codex | **v5 ACTIVE** | canonical `fn_ti_*` / traffic read paths; forward-only attribution vocabulary (`tagged_attributable`, `referrer_attributable`, `true_direct_candidate`, `unknown_origin`); Clean classifier unchanged |
-| System / Command intelligence (Metatron) | `system_suggestions_law` | versioned rule; `system_evolution_review_law` is reporting/review extension | **v1 ACTIVE** | Command Room / `WarRoomTab`; live `fn_metatron_status/gaps/recommend/weekly/scan/...` family. Metatron is one system-intelligence identity for ZURIEL; it is not the Research Context Builder and not a truth store |
-| Experience governance ownership/lifecycle | `experience_governance_foundation_v1_law` | versioned rule + codex/audit | **v1 ACTIVE** | `project_codex.experience_governance_foundation_v1`; `audits/experience_governance_foundation_v1/...` |
-| Product visual language / typography / public product naming for redesigned surfaces | `SOD1820_DESIGN_CONTRACT_V1.md` | long-form contract on main | **CURRENT MAIN OWNER** | design contract + theme/palette owners it references |
-| Global navigation / context rail / bottom-control responsibilities | `docs/sod1820-system-frame-contract-v1.md` | long-form contract on main | **CURRENT MAIN OWNER** | global frame/nav/context/control composition; implementation verified separately in code |
-| Raziel companion / persona / cross-surface continuity | `raziel_companion_layer_law` | versioned rule; response/voice/routing laws are scoped extensions | **v1 ACTIVE** | `raziel_response_contract`, `raziel_voice_law`, `raziel_routing_law`; System Frame owns placement/invocation surfaces. Raziel is companion/persona/interface over the Research OS, not a truth store or second brain |
-| Canonical reusable UI primitives / Share family | `canonical_ui_components_law` | versioned rule | **v3 ACTIVE** | canonical components named by the rule; Share family includes `share` + `share_story` as distinct subtypes |
-| Method identity / registry | `canonical_methods_registry_law` | versioned rule | **v3 ACTIVE** | `gematria_methods` canonical Registry |
-| Method research lifecycle | `method_lifecycle` | versioned rule | **v2 ACTIVE** | SOURCE_ATTESTED → REGISTERED_UNRESOLVED → RECONSTRUCTED → VERIFIED; operational gates remain separate |
-| Method execution/scanning governance | `engine_governance_registry_authority_law` | versioned rule | **v1 ACTIVE** | `gematria_methods`, `v_method_states`, canonical execution/verification/scanning functions |
-| Corpus admission | `corpus_admission_foundation_v1` | versioned rule + codex | **v1 ACTIVE** | `project_codex.corpus_admission_foundation_v1` |
-| Person foundation / identity+roles+personal-data processing | `person_foundation_contract_law` | versioned rule + codex | **v2 ACTIVE** | `project_codex.person_foundation_contract` |
-| Foundation closure protocol | `foundation_closure_protocol_law` | versioned rule + codex | **v1 ACTIVE** | `project_codex.foundation_closure_protocol_v1` |
-| Content translation / language representation rules | `content_translation_law` | versioned rule | **v1 ACTIVE** | identity remains language-independent; projection/localization extends existing owner |
-| Follow / notifications / subscription funnel / newsletter delivery | `subscription_funnel_law` | versioned rule | **v17 ACTIVE** | `WatchButton` + canonical notification/follow infrastructure + existing `newsletter_campaigns`/`newsletter_sends`/`email_events`/`subscribers`; legacy MailPoet re-engagement uses the same pipeline |
+| Responsibility | Canonical owner |
+|---|---|
+| task routing / owner creation / one-writer / handoff / fresh-agent entry / event-driven dispatch / visual-lane vs domain-lane writers | `inter_agent_coordination_law` |
 
-## Explicitly not an owner map entry yet
+### C. RESEARCH OS / CONTEXT / JOURNEY
 
-Active legacy rows with **no `rule_id`** are not eligible to become canonical owners merely because `is_active=true`. They require the parallel reconciliation pass to classify them as:
+| Responsibility | Canonical owner |
+|---|---|
+| Research OS / Research Context / Journey substrate | `docs/research-studio-v1-contract.md` baseline lineage |
+| Workspace / one Research OS / projection consolidation | `research_workspace_law` |
+| adaptive semantic zones/layout | `workspace_layout_standard` |
+| Research Strategy / Plan / Capability Fabric / bounded Context Compiler / temporal evidence reasoning | `research_strategy_layer_law` |
+| source-native research-object identity invariant | `research_object_identity_invariant_law` |
 
-- `EXTEND_EXISTING`,
-- `SUPERSEDED/HISTORICAL`, or
-- `GENUINELY_SEPARATE`.
+### D. RESEARCH INTAKE / SOURCE / REPRESENTATION
 
-Until that reconciliation lands, agents must not choose such a shadow row over an identified modern owner without live conflict analysis and Human Gate where semantics differ.
+| Responsibility | Canonical owner |
+|---|---|
+| universal research intake / source orchestration / Contextual Source Gap | `research_intake_foundation_contract_law` |
+| corpus admission | `corpus_admission_foundation_v1` |
+| exact expression/source extraction | `shared_expression_extraction_contract_v1` under Intake |
+| writer/contributor material source flow | `writer_material_home_law` under Intake |
 
-Known examples under separate reconciliation scope include legacy tracking rules, old palace-design language, WordPress/Huge-IT migration rules, and old frequency/`תדר` wording. This index does **not** change or archive them.
+### E. TRUTH / HUMAN GATE
 
-## Release-state law for agents
+| Responsibility | Canonical owner |
+|---|---|
+| epistemic / verification / governance / publication-access axes | `truth_axes_foundation_law` |
+| Human curation Gold/Signature/Anchor family | `golden_entity_law` under Truth Axes |
+| signal vs curation boundary | `signal_vs_curation` under Truth Axes |
+| manual verification seal | `verify_seal_manual_only` under Truth Axes |
+| display of record times in Home, Community and World | `relative_time_display_law` + הכרעת צוריאל לקהילה. אזור זמן לפי `israel_time_law` |
 
-Never collapse these words:
+### F. REALITY / WORLD / TEMPORAL / RANKING
 
-`DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ PR/BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`
+| Responsibility | Canonical owner |
+|---|---|
+| One Reality Graph / One Tree / relations | `reality_graph_law` |
+| Cross / Method Convergence | `cross_vs_convergence_criteria` |
+| World ranking / contextual prominence | `research_gold_hints_law` |
+| Reality Stream semantic projection | `reality_stream_law` under Reality |
 
-A branch artifact remains preserved work/provenance but is not `origin/main`. A merged artifact is not automatically deployed. A deployed artifact is not automatically semantically verified.
+### G. GEMATRIA / NUMERIC / METHODS
 
-## Preservation law
+| Responsibility | Canonical owner |
+|---|---|
+| deterministic Gematria execution/verification routing | `project_codex.gematria_engine` + active `gematria_engine_law` |
+| Method identity / registry / aliases / conditional equivalence | `canonical_methods_registry_law` |
+| Method lifecycle | `method_lifecycle` |
+| execution/scanning authority | `engine_governance_registry_authority_law` |
+| numeric/system rule-family routing | `project_codex.numeric_rule_family_index` |
 
-Governance cleanup is **routing + supersession**, not deletion of history.
+Never use general-model arithmetic as canonical SOD1820 engine truth. המספר והשיטות המאושרות נקבעים במרשם הפעיל.
 
-- Preserve prior rule/contract bodies as provenance.
-- Preserve unique semantics before supersession.
-- Historical owners lose **active-owner authority**, not their historical record.
-- Master State points; it does not duplicate full bodies.
-- `project_codex._index` is the agent entry/router; this Owner Index is the domain→owner map; neither creates a new truth store.
+### H. ELS / TEXT CIPHER
 
-## Intended Master State pointer
+Heichal finding → ELS matrix → Raziel → return עובר דרך בעלי ELS ורזיאל בסעיף I. היקף הקבלה מופיע במסירת `work_log_current`.
 
-The additive Master State pointer should state only:
+| Responsibility | Canonical owner |
+|---|---|
+| ELS research semantics/capability | `els_research_layer_law` |
+| ONE canonical ELS engine invariant | `els_single_engine_law` under ELS owner |
+| bounded seed continuation | `els_seed_expansion_law` under ELS owner |
+| testimony / non-prophecy safety | `testimony_not_prophecy` under ELS owner |
 
-> `CANONICAL OWNER INDEX v1` — routing-only index for domain → canonical owner → active/current version/status → implementation pointer. Read current owner first; history only on drift/provenance. Legacy active rows without `rule_id` are excluded from ownership until reconciled. Canonical body: `SOD1820_MASTER_OWNER_INDEX.md` on `main` (PR #345). No authority-order change; no new registry/store/system.
+### I. RAZIEL / RESEARCH INTELLIGENCE
 
-No Roadmap priority change is implied by this index.
+| Responsibility | Canonical owner |
+|---|---|
+| Raziel companion / 2029 Continuous Research Presence / cross-surface continuity | `raziel_companion_layer_law` |
+| capability × intelligence × permission routing | `raziel_routing_law` |
+| response envelope | `raziel_response_contract` |
+| full answer / completion | `raziel_full_answer_and_route_law` |
+| voice | `raziel_voice_law` |
+| group/private channel boundary | `raziel_group_privacy_law` |
+| System Operations / Metatron recommendations | `system_suggestions_law` |
+
+### J. PERSON / PERSONAL / PRIVACY / ATTENTION
+
+| Responsibility | Canonical owner |
+|---|---|
+| Person / group / personal-data processing / Personal Reality projection | `person_foundation_contract_law` |
+| Follow / notification / subscription funnel | `subscription_funnel_law` |
+| entitlement/access product seam | `platform_tiers_law` |
+| one credit currency | `unified_credit_system` under Access |
+
+### K. PUBLICATION / CONTENT / MEDIA / LOCALIZATION
+
+| Responsibility | Canonical owner |
+|---|---|
+| publishing conventions / Post identity | `project_codex.publishing_conventions` |
+| living authored source section / meaningful update revision, occurrence + provenance | `project_codex.publishing_conventions` (authored representation) + `research_intake_foundation_contract_law` / `research_object_identity_invariant_law` (source-native locus) + `reality_graph_law` (typed relations); Experience owns presentation only |
+| post voice (plural system voice "אנחנו", no first person); applies to authored post text, not to interface strings | `post_system_voice_law` under publishing conventions |
+| legacy WordPress/gallery maintenance adapter | active `legacy_content_protocol` **on demand only** |
+| translation / source-language integrity | `content_translation_law` |
+| video transcript identity / source transcript / video-specific transcript representation | `video_transcription_law`, child of `content_translation_law`; publishing conventions retains post/video identity and publication/release |
+| contributor/source material | Research Intake + Research OS owners |
+| share UI primitive family | `canonical_ui_components_law` under Experience |
+
+### L. EXPERIENCE / SYSTEM FRAME / DESIGN
+
+| Responsibility | Canonical owner |
+|---|---|
+| Experience lifecycle / projection / zero legacy-UI inheritance | `experience_governance_foundation_v1_law` |
+| global frame/navigation/orientation | `docs/sod1820-system-frame-contract-v1.md` + current addendum lineage |
+| desktop left Companion Updates/Context + nested contextual Golden Projector + mobile Now + bottom Command Island/page-progress | System Frame V2 addendum §3.5.3 + `SOD1820_DESIGN_CONTRACT_V2.md` §§8.1 / 11.8. להכרעה על ההצגה הנוכחית ראה מפת הדרכים |
+| visual language / typography / public naming | `SOD1820_DESIGN_CONTRACT_V2.md` — **2029 ACTIVE** |
+| protected brand identity, spelling and artwork | `sod1820_canonical_identity_law`, with `brand_spelling_law` or `logo_integrity_law` for the specific decision |
+| world classification colors | `worlds_color_law` (mapping in `src/lib/worlds.js`); web controls and status use Design V2 semantic palette roles |
+| canonical reusable UI primitives | `canonical_ui_components_law` |
+| mobile acceptance | `mobile_acceptance_law` |
+| semantic colors | `canonical_colors_law` under Design |
+
+### M. TRAFFIC / SYSTEM OPERATIONS
+
+| Responsibility | Canonical owner |
+|---|---|
+| traffic / analytics measurement truth | `traffic_intelligence_law` |
+| sitewide activity (public research pulse, `/2029/control` site activity, Raziel demand) | היטל לפי `traffic_intelligence_law` מעל `events` |
+| system diagnostics / recommendations / Incident Intelligence | `system_suggestions_law` |
+| AI/tool completion/cost execution contract | `ai_analyze_contract` under System/Raziel routing |
+
+## מתי חוזרים להיסטוריה
+
+**One Decision → One Canonical Body.** חוק התחום מחזיק את ההחלטה, [מסמך המצב](SOD1820_MASTER_STATE.md) מחזיק את מצב הקבלה, ו[מפת הדרכים](SOD1820_MASTER_ROADMAP.md) קובעת את סדר העבודה. ממצאים וחישובים שמורים במערכת המחקר. החלטות, מסירות ושחרורים נעקבים ביומן. הארכיון משמש לבירור סטייה, מקור, החלפה, מיגרציה, התאוששות או בקשת תחזוקה היסטורית.
+
+הערת המקור על עדכון הגרסאות של ממשל החוויה ורכיבי הממשק היא “version-pointer correction, not a new owner”. שמות הגרסאות והיקפי החלטות העיצוב והכתיבה מאותו מועד שמורים ב[מפה המתוארכת](docs/reviews/audit-remediation-20261106/branch-cleanup/README.md#master-history-337). בחירת בעלים היום נעשית לפי מזהי החוקים בטבלאות.

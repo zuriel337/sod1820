@@ -1,17 +1,17 @@
 // 🧭 מרכז הפיקוד — עדשות-לקוח לשלב 1+2 (personal_command_center_law).
-// «עץ אחד»: נבנה על נתונים קיימים (visitor_events / research_items / getForumFeed / profiles),
+// «עץ אחד»: נבנה על נתונים קיימים (research_items / getForumFeed / profiles),
 // בלי טבלאות/מערכות מקבילות. הכל beta — הקרדיטים בהרצה.
 import { supabase } from "./supabase.js";
-import { getVisitorId } from "./tracking.js";
+import { plainMessageText } from "./community/messageFormatting.js";
 
 // 💬 הודעות פרטיות (DM) — עדשות-לקוח על direct_messages דרך RPCs (owner-gateway).
-export async function dmInbox() {
+export async function dmInbox({ strict = false } = {}) {
   if (!supabase) return [];
-  try { const { data } = await supabase.rpc("dm_inbox"); return Array.isArray(data) ? data : []; } catch { return []; }
+  try { const { data, error } = await supabase.rpc("dm_inbox"); if (error) throw error; return Array.isArray(data) ? data : []; } catch (error) { if (strict) throw error; return []; }
 }
-export async function dmThread(withUser, limit = 60) {
+export async function dmThread(withUser, limit = 60, { strict = false } = {}) {
   if (!supabase || !withUser) return [];
-  try { const { data } = await supabase.rpc("dm_thread", { p_with: withUser, p_limit: limit }); return Array.isArray(data) ? data : []; } catch { return []; }
+  try { const { data, error } = await supabase.rpc("dm_thread", { p_with: withUser, p_limit: limit }); if (error) throw error; return Array.isArray(data) ? data : []; } catch (error) { if (strict) throw error; return []; }
 }
 export async function dmSend(toUser, body) {
   if (!supabase) return { ok: false, error: "no_supabase" };
@@ -24,9 +24,9 @@ export async function dmUnreadCount() {
 // 🗣 תגובות אליי — תגובות על התרומות שלי (RPC · owner בלבד).
 // before (ISO string / Date, אופציונלי) = cursor ל-"טען עוד" (§4, COMMAND_CENTER_ATTENTION_CLOSURE
 // Pass 1) — בלי זה, ה-LIMIT הקבוע היה חוסם תגובות ותיקות מהתצוגה בלי דרך לראות אותן.
-export async function repliesToMe(limit = 40, before = null) {
+export async function repliesToMe(limit = 40, before = null, { strict = false } = {}) {
   if (!supabase) return [];
-  try { const { data } = await supabase.rpc("replies_to_me", { p_limit: limit, p_before: before || null }); return Array.isArray(data) ? data : []; } catch { return []; }
+  try { const { data, error } = await supabase.rpc("replies_to_me", { p_limit: limit, p_before: before || null }); if (error) throw error; if (!Array.isArray(data)) { if (strict) throw new Error("Replies unavailable"); return []; } return data.map(row => ({ ...row, body: plainMessageText(row.body || "") })); } catch (error) { if (strict) throw error; return []; }
 }
 
 // 🗨️ הפעילות שלי — התרומות והתגובות שאני-עצמי כתבתי (RPC · owner בלבד, כולל הקשר-אב).
@@ -43,12 +43,27 @@ export async function watchToggle(topic, source, on, visitorId = null) {
 }
 
 // 💰 הפרופיל+יתרת-הקרדיטים של המשתמש (RLS: כל אחד רואה רק את שלו). null אם אין עדיין רשומה.
-export async function getMyProfile() {
-  if (!supabase) return null;
+export async function getMyProfile({ strict = false, userId = null } = {}) {
+  if (!supabase) { if (strict) throw new Error("Profile reader unavailable"); return null; }
   try {
-    const { data } = await supabase.from("profiles").select("credits,xp,level,tier,streak").maybeSingle();
+    const checkAccount = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      if (error || !userId || data?.session?.user?.id !== userId) throw new Error("Profile account changed");
+    };
+    if (strict) await checkAccount();
+    let query = supabase.from("profiles").select(strict ? "credits,xp,level,streak" : "credits,xp,level,tier,streak");
+    if (strict) query = query.eq("user_id", userId);
+    const { data, error } = await query.maybeSingle();
+    if (strict) {
+      if (error) throw error;
+      if (data !== null && (typeof data !== "object" || Array.isArray(data)
+        || ["credits", "xp", "level", "streak"].some(key => data[key] != null && !Number.isSafeInteger(data[key])))) {
+        throw new Error("Profile data unavailable");
+      }
+      await checkAccount();
+    }
     return data || null;
-  } catch { return null; }
+  } catch (error) { if (strict) throw error; return null; }
 }
 
 // 🎁 תביעת מענקי-מייסד ממתינים לפי המייל המאומת (idempotent). מחזיר את הסכום שנוסף (0 אם אין).
@@ -108,40 +123,6 @@ export async function getProfileNudges({ profile } = {}) {
   return out;
 }
 
-export async function getNextActions({ center, profile } = {}) {
-  const out = [];
-  const vid = (() => { try { return getVisitorId(); } catch { return null; } })();
-
-  // 1) המשך מהמקום שעצרת — הישות האחרונה שנחקרה (visitor_events לפי visitor_id)
-  if (supabase && vid) {
-    try {
-      const { data } = await supabase.from("visitor_events")
-        .select("section,slug,created_at")
-        .eq("visitor_id", vid).in("section", ["number", "beit-midrash", "research"])
-        .not("slug", "is", null).order("created_at", { ascending: false }).limit(1);
-      const e = data && data[0];
-      if (e && e.slug) {
-        const link = e.section === "number" ? `/number/${encodeURIComponent(e.slug)}`
-          : e.section === "beit-midrash" ? "/beit-midrash" : "/research";
-        out.push({ icon: "↩️", text: `המשך מהמקום שעצרת — «${e.slug}»`, cta: "פתח", link });
-      }
-    } catch { /* noop */ }
-  }
-
-  // 1.4) בחר שם-תצוגה (אם חסר) — כדי שיראו אותך בשם ולא בשם-משתמש.
-  if (profile && !((profile.display_name || "").trim())) {
-    out.push({ icon: "✍️", text: "בחר שם-תצוגה — כך יראו אותך בקהילה", cta: "בחר שם", module: "settings" });
-  }
-
-  // 🚫 נדנוד «חבר וואטסאפ» הוסר (בקשת צוריאל) — לא מציעים חיבור-וואטסאפ פרואקטיבית.
-
-  // 2) מחקר פעיל (מ-my_center שכבר נטען)
-  if ((center?.research_items ?? 0) > 0) {
-    out.push({ icon: "🔬", text: `יש לך ${center.research_items} פריטים במחקר הפעיל`, cta: "למחקר שלי", module: "research" });
-  }
-
-  return out.slice(0, 3);
-}
 
 // 🤖 רוסטר-הצוות מ-agent_identity (public read · agents_team_law v2). מטטרון(orchestrator) ראשון.
 export async function getAgentRoster() {
@@ -191,14 +172,22 @@ export async function getMyLinkedPhones() {
   } catch { return []; }
 }
 
-// 🔐 בקשת קוד-אימות בוואטסאפ למספר שהמשתמש הזין (השרת שולח דרך wa_send).
-// מחזיר {ok, sent?, already_linked?, masked?, error?}.
+// 🔐 בקשת קוד-אימות בוואטסאפ למספר שהמשתמש הזין. השרת מכניס שורה ל-bot_outbox (בלי HTTP ובלי הקוד בתשובה);
+// מיד אחר כך מפעילים את wa-system-outbox עם delivery_ref בלבד. sent=true רק אם Edge אישר שאותה שורה נשלחה.
+// מחזיר {ok, queued, sent, delivery_receipt_confirmed:false, already_linked?, masked?, error?}.
 export async function requestWaLinkCode(phone) {
   if (!supabase) return { ok: false, error: "no_client" };
   try {
     const { data, error } = await supabase.rpc("request_wa_link_code", { p_phone: phone });
     if (error) return { ok: false, error: error.message };
-    return data || { ok: false, error: "empty" };
+    if (!data) return { ok: false, error: "empty" };
+    if (data.ok && data.queued && data.delivery_ref) {
+      try {
+        const { data: drain } = await supabase.functions.invoke("wa-system-outbox", { body: { ref: data.delivery_ref } });
+        if (drain && drain.ref_status === "sent") return { ...data, queued: false, sent: true };
+      } catch { /* stays queued; the 2-minute drain will retry */ }
+    }
+    return data;
   } catch (e) { return { ok: false, error: String(e?.message || e) }; }
 }
 

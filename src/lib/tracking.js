@@ -1,11 +1,14 @@
+import { PUBLIC_READING_RELEASE } from "./publicReadingRelease2029.js";
 import { supabase } from "./supabase.js";
 import { trackConversion } from "./marketing.js";
-import { emit } from "./events.js"; // שלב 1: dual-write ל-pipeline החדש (events)
+import { emit } from "./events.js"; // One event pipeline, including non-public 2029 builds.
 import { getVisitorId } from "./visitorId.js"; // ONE TREE: בעלים יחיד ל-sod_vid (לא יוצרים כאן)
+import { sideEffectAllowed } from "./botVerdict.js"; // 🤖 BOT_READ_NO_SIDE_EFFECT_V1
+import { installRuntimeErrorCapture, getSharedCapture, buildIncidentMeta, sanitizeRoute } from "./runtimeErrorCapture.js"; // G3_RELIABILITY_PRECLOSE
 
 // ===== אנליטיקה פנימית — מעקב מדורים ופעולות =====
 // כל גולש = visitor_id אנונימי ב-localStorage (לא PII).
-// שולח ל-visitor_events ב-Supabase. debounce על view כדי לא לספור scroll.
+// events / ingest_event owns measurement. visitor_events is retained history only.
 
 // getVisitorId מיוצא-מחדש מהפרימיטיב הקנוני (src/lib/visitorId.js) — צריכה, לא בעלות.
 // כל הקוראים הקיימים (import { getVisitorId } from "./tracking.js") ממשיכים לעבוד ללא שינוי.
@@ -14,24 +17,41 @@ export { getVisitorId };
 const pending = new Map(); // debounce per section key
 
 export function track(section, slug = null, eventType = "view", meta = null) {
+  if (PUBLIC_READING_RELEASE) {
+    // Preserve the existing bounded/deduplicated incident observer locally.
+    // Neither a normal read nor an error should attempt a denied telemetry write.
+    if (section === "runtime_error") {
+      try { console.warn("SOD1820 runtime incident", sanitizeRoute(slug), eventType,
+        buildIncidentMeta(meta?.message, meta || {})); } catch { /* optional console */ }
+      return;
+    }
+    return trackPublicReading(section, eventType, meta);
+  }
   if (!supabase) return;
+  // Preserve BOT_READ_NO_SIDE_EFFECT_V1's suppression semantics and diagnostic
+  // bucket name while retiring its duplicate table sink. trackVisit's separate
+  // classified operational meter is unchanged and never summed with TI.
+  if (!sideEffectAllowed("visitor_events")) return;
   const key = `${section}:${slug ?? ""}:${eventType}`;
   if (eventType === "view") {
     if (pending.has(key)) return; // כבר בדרך
     pending.set(key, setTimeout(() => { pending.delete(key); }, 2000));
   }
-  const visitor_id = getVisitorId();
-  supabase.from("visitor_events").insert({
-    visitor_id, section, slug, event_type: eventType,
-    meta: meta ?? undefined,
-  }).then(() => {}).catch(() => {});
-  // dual-write: אותו אירוע נרשם גם ב-pipeline החדש (events) לרמת-אדם. לא נוגע בישן.
+  // Retire only the duplicate sink. Preserve the existing bot gate, debounce,
+  // event semantics and canonical emitter; no history is rewritten.
   try { emit(section, eventType, { props: (slug || meta) ? { slug: slug ?? null, ...(meta || {}) } : null }); } catch { /* ignore */ }
+}
+
+// Public 2029 build (ZURIEL 12.11.2026 "fix measurement"): the same action is measured through the bounded public family
+// (events.js emit -> readingActionSpec). visitor_events stays closed in this build; the slug and free fields stay local.
+function trackPublicReading(section, eventType, meta) {
+  try { emit(section, eventType, { props: meta || null }); } catch { /* ignore */ }
 }
 
 // שיתוף — מתעד פנימית (visitor_events) עם פילוח מלא: פלטפורמה + מכשיר/OS + מקור,
 // וגם שולח המרת share ל-Meta (Pixel/CAPI). כל כפתור שיתוף באתר קורא לזה.
 export const trackShare = (platform, slug, extraMeta = null) => {
+  if (PUBLIC_READING_RELEASE) return track("share", null, "share", { platform });
   const m = (() => { try { return appMeta(); } catch { return {}; } })();
   // extraMeta מאפשר לתעד *מה בדיוק* שותף (למשל image_url + הדף שממנו שותף) — כדי ששיתוף
   // תמונה יזוהה גם כשאין לה מזהה-מספרי (תיקון «gallery-» ריק).
@@ -83,15 +103,12 @@ export const trackJourneyStep = (from, to, { via = null, surface = null } = {}) 
 // 🧠 שימוש באזור-המשתמש (עולם המשתמש / המחקר) — תופס גם אנונימיים (visitor_id). מפולח לפי action:
 //   open  — נפתח «עולם המשתמש» (סרגל/גיליון/פרופיל)
 //   save  — 🔖/⭐ שמירת ישות · add — ➕ הוסף למחקר · journey — מסע נשמר
-// דשבורד: «כמה נכנסו/שמרו באזור המשתמש» (כולל לא-רשומים).
-export const trackResearch = (action, meta = null) =>
-  track("research", null, action, meta || undefined);
-
 export const trackWhatsapp = slug => trackShare("whatsapp", slug);
 
 // 🟢 לחיצה על CTA «הצטרפו לקבוצת וואטסאפ» — handler משותף אחד לכל ה-surfaces (Footer/Join/
 // UpdatesBox/פוסט). קליק=Conversion (event_type='click'), נפרד מ-view ומ-share. surface=מהיכן נלחץ.
 export const trackWhatsappJoin = (surface = null) => {
+  if (PUBLIC_READING_RELEASE) return track("join", null, "click", { surface: surface || null });
   track("join", "whatsapp-group", "click", { surface: surface || null });
   try { trackConversion("whatsapp_join_click", { surface: surface || null }); } catch { /* noop */ }
 };
@@ -191,6 +208,7 @@ export function appMeta() {
 //   meta.tagged  — true אם הגיע מתיוג מפורש (אמין), false אם נוחש מ-referrer
 //   meta.landing — דף הנחיתה
 export function captureArrivalSource() {
+  if (PUBLIC_READING_RELEASE) return;
   if (typeof window === "undefined" || !supabase) return;
   try {
     if (sessionStorage.getItem("sod_src")) return; // כבר נרשם ל-session הזה
@@ -250,6 +268,7 @@ try { _firstEverVisit = (typeof localStorage !== "undefined") && !localStorage.g
 
 // נקרא בעליית האפליקציה (App). שומר first פעם-אחת, ומעדכן last בכל הגעה-אמיתית.
 export function captureAcquisition() {
+  if (PUBLIC_READING_RELEASE) return;
   if (typeof window === "undefined") return;
   try {
     const t = currentTouch();
@@ -305,6 +324,7 @@ let appInstallInited = false;
 
 // אתחול פעם אחת (בעליית האפליקציה). תופס את כל שלבי משפך ההתקנה.
 export function initAppInstallTracking() {
+  if (PUBLIC_READING_RELEASE) return;
   if (appInstallInited || typeof window === "undefined") return;
   appInstallInited = true;
 
@@ -343,3 +363,8 @@ function markInstalledOnce(kind, meta) {
   track("app", null, "install", m);
   trackConversion("app_install", m);
 }
+
+// G3_RELIABILITY_PRECLOSE — עץ-תקריות אחד: window.error + unhandledrejection + ErrorBoundary עוברים דרך
+// אותו capture (dedupe/תקרה/פרטיות) ואותו track("runtime_error") הקיים → events. gate הבוטים חל כרגיל.
+export const initRuntimeErrorCapture = () => installRuntimeErrorCapture(track);
+export const reportRuntimeIncident = (kind, message, meta = {}) => getSharedCapture(track)(kind, message, meta);

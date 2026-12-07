@@ -1,0 +1,46 @@
+name: Route navigation 2029
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main]
+    paths:
+      - src/App2029.jsx
+      - src/components/experience2029/RouteScrollReset2029.jsx
+      - test/route-scroll-reset-2029.browser.test.mjs
+      - test/world-finding-return-place-2029.browser.test.mjs
+      - src/lib/returnPlace2029.js
+      - src/lib/historyEntryMemory2029.js
+      - src/pages/World2029Page.jsx
+      - src/components/research/WorldChannelOccurrence2029.jsx
+      - src/components/research/WorldExactReturn2029.jsx
+      - src/components/research/WorldExactSources2029.jsx
+      - src/components/research/WorldPeopleSources2029.jsx
+      - src/components/research/WorldPublicUpdates2029.jsx
+      - src/components/research/WorldZviSourceFindings2029.jsx
+      - src/components/research/ZviFindingCards2029.jsx
+      - .github/workflows/route-navigation-2029.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  route-navigation-2029:
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save --package-lock=false playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node --test test/route-scroll-reset-2029.browser.test.mjs test/world-finding-return-place-2029.browser.test.mjs

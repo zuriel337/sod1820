@@ -3,7 +3,98 @@
 // שרשרת: EXTRACT_DATES → NORMALIZE (עברי↔לועזי, בלי כפילות) → CLASSIFY (role) → LINK_DATE_TO_EVENT → DETECT_SEQUENCES.
 // כל תוצאה נושאת role + why. ⛔ לא יוצר Event, לא מקרין לציר — הקרנה = Human-Gate.
 import { HDate } from "@hebcal/core";
-import { calcGem } from "../theme.js";
+import { calcGem } from "./gematriaCore.js";
+import { getDayContext, ISRAEL_TIME_ZONE } from "./dayContext.js";
+
+export const TEMPORAL_CONTEXT_VERSION = "temporal-context-v1";
+export const GREGORIAN_HEBREW_REPRESENTATION_VERSION = "gregorian-hebrew-representation-v1";
+
+export function gregorianDateToHebrewRepresentation(isoDate) {
+  const raw = String(isoDate || "").trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return null;
+  const [year, month, day] = raw.split("-").map(Number);
+  if (!Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(day)) return null;
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > 31) return null;
+  try {
+    const greg = new Date(year, month - 1, day);
+    if (greg.getFullYear() !== year || greg.getMonth() + 1 !== month || greg.getDate() !== day) return null;
+    const hd = new HDate(greg);
+    const rendered = hd.renderGematriya();
+    const pretty = rendered.replace(/[֑-ׇ]/g, "").replace(/\s+/g, " ").trim();
+    const clean = pretty.replace(/[^א-ת]/g, "");
+    if (!clean) return null;
+    return Object.freeze({
+      version: GREGORIAN_HEBREW_REPRESENTATION_VERSION,
+      source_calendar: "gregorian",
+      target_calendar: "hebrew",
+      input_iso: raw,
+      input: Object.freeze({ year, month, day }),
+      hebrew: Object.freeze({
+        year: hd.getFullYear(),
+        month: hd.getMonth(),
+        day: hd.getDate(),
+        pretty,
+        clean,
+      }),
+      transform: Object.freeze({
+        engine: "@hebcal/core",
+        operation: "gregorian_date_to_hebrew_date",
+        deterministic: true,
+      }),
+    });
+  } catch {
+    return null;
+  }
+}
+
+function hebrewYearToken(hdate) {
+  const rendered = hdate.renderGematriya().replace(/[֑-ׇ]/g, "").trim();
+  const tokens = rendered.split(/\s+/).filter(Boolean);
+  const label = tokens.at(-1) || "";
+  const expression = label.replace(/[^א-ת]/g, "");
+  return { rendered, label, expression, value: gemOnly(expression) || null };
+}
+
+export function getCurrentTemporalContext(input = new Date()) {
+  const dayContext = getDayContext(input);
+  if (!dayContext?.day) return null;
+  const [year, month, day] = dayContext.day.split("-").map(Number);
+  if (!year || !month || !day) return null;
+
+  const greg = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+  const hdate = new HDate(greg);
+  const hebrewYear = hebrewYearToken(hdate);
+
+  return {
+    version: TEMPORAL_CONTEXT_VERSION,
+    time_zone: ISRAEL_TIME_ZONE,
+    basis: "israel_civil_day",
+    public_label: "העת עכשיו",
+    axis_state: "current",
+    day: dayContext.day,
+    gregorian: { year, label: String(year) },
+    hebrew: {
+      year: hdate.getFullYear(),
+      date_label: hebrewYear.rendered,
+      year_label: hebrewYear.label,
+      year_expression: hebrewYear.expression,
+      year_value: hebrewYear.value,
+    },
+  };
+}
+
+export function classifyTemporalYearValue(value, context = getCurrentTemporalContext()) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric) || !context?.hebrew?.year_value) return null;
+  const current = numeric === Number(context.hebrew.year_value);
+  return {
+    value: numeric,
+    state: current ? "active" : "axis",
+    label: current ? "רמז זמן פעיל" : "רמז זמן בציר",
+    current_hebrew_year: context.hebrew.year_label,
+    current_hebrew_value: context.hebrew.year_value,
+  };
+}
 
 const HEB = /[א-ת]/;
 const stripNikud = (s) => String(s || "").replace(/[֑-ׇ]/g, "");

@@ -1,0 +1,77 @@
+name: Research Sync Acceptance
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/lib/auth.js'
+      - 'src/lib/research/ResearchProvider.jsx'
+      - 'src/lib/research/researchSync*'
+      - 'src/lib/research/researchJournal*'
+      - 'src/lib/research/researchQueue*'
+      - 'test/research-journal-browser-2029.browser.mjs'
+      - 'test/helpers/researchJournalHarness.entry.mjs'
+      - 'supabase/migrations/20260916141000_g3_personal_research_sync_hardening_v1.sql'
+      - 'scripts/test-research-sync*'
+      - 'test/research-sync-hardening.test.mjs'
+      - 'test/research-saved-integration-2029.test.mjs'
+      - '.github/workflows/research-sync-gate.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  personal-sync:
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      # Match the existing ELS gate's disposable runner-local PostgreSQL setup.
+      # ECR's anonymous data quota failed before checkout; no registry is needed.
+      - name: Start disposable PostgreSQL fixture without a registry pull
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y postgresql postgresql-client
+          sudo service postgresql start
+          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "ALTER ROLE postgres WITH PASSWORD 'fixture_only'"
+          sudo -u postgres createdb research_sync_fixture
+          PGPASSWORD=fixture_only psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -Atqc 'select current_database()'
+      - run: node --test src/lib/research/researchSyncRuntime.test.js src/lib/research/researchSyncRecovery.test.js test/research-sync-hardening.test.mjs test/research-saved-integration-2029.test.mjs
+      - name: Journal lifecycle, lossless queue bound and real-runtime properties
+        run: node --test src/lib/research/researchJournalLifecycle.test.js src/lib/research/researchJournalRuntime.test.js src/lib/research/researchQueueCompaction.test.js
+      - name: Execute actual migration and adversarial SQL in disposable PostgreSQL
+        env:
+          PGPASSWORD: fixture_only
+        run: psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -f scripts/test-research-sync.sql
+      - run: npm ci
+      - name: Install isolated mounted-provider test helper (no package/lockfile change)
+        run: npm install --no-save --package-lock=false esbuild@0.28.2 react-test-renderer@19.3.0
+      - name: Mounted React provider / principal boundary
+        run: node --test scripts/test-research-sync-provider.mjs
+
+  # Real Chromium, real timers / pagehide / crash / duplicated tabs against the real runtime and an idempotent compare-and-set fixture server.
+  journal-browser:
+    if: ${{ github.event.pull_request.draft != true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - name: Install the pinned browser
+        run: |
+          npm install --no-save --no-package-lock @playwright/test@1.55.0
+          npx playwright install --with-deps chromium
+      - name: Journal lifecycle in a real browser
+        run: node --test test/research-journal-browser-2029.browser.mjs

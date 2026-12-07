@@ -1,0 +1,1857 @@
+.sod29-reading-post{
+  width:min(1240px,calc(100% - 34px));
+  margin:0 auto;
+  padding:34px 0 150px;
+  direction:rtl;
+}
+.sod29-reading-hero{
+  width:min(860px,100%);
+  margin:0 auto 42px;
+  text-align:start;
+  position:relative;
+}
+.sod29-reading-hero:before{
+  content:"";
+  position:absolute;
+  inset-inline-start:-28px;
+  inset-block:8px auto;
+  width:1px;
+  height:82px;
+  background:linear-gradient(to bottom,transparent,var(--s29-accent),transparent);
+  opacity:.7;
+}
+.sod29-reading-source-badge{
+  display:inline-flex;
+  align-items:center;
+  min-height:32px;
+  padding:0 11px;
+  border:1px solid var(--s29-line);
+  border-radius:999px;
+  background:color-mix(in srgb,var(--s29-panel) 72%,transparent);
+  color:var(--s29-accent-text);
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:.04em;
+}
+.sod29-reading-hero h1{
+  margin:14px 0 12px;
+  max-width:940px;
+  font-size:clamp(30px,3.5vw,48px);
+  line-height:1.18;
+  letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.sod29-reading-source-line{
+  margin:0;
+  color:var(--s29-accent-text);
+  font-weight:760;
+  font-size:clamp(15px,1.8vw,19px);
+  line-height:1.65;
+}
+.sod29-reading-deck{
+  margin:18px 0 0;
+  max-width:760px;
+  color:var(--s29-muted);
+  font-size:17px;
+  line-height:1.85;
+}
+.sod29-reading-integrity{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:18px;
+}
+.sod29-reading-integrity span{
+  min-height:30px;
+  display:inline-flex;
+  align-items:center;
+  padding:0 10px;
+  border:1px solid var(--s29-line);
+  border-radius:999px;
+  color:var(--s29-muted);
+  background:color-mix(in srgb,var(--s29-panel-soft) 72%,transparent);
+  font-size:10px;
+  font-weight:760;
+}
+
+.sod29-reading-layout{
+  width:min(1180px,100%);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:270px minmax(0,790px);
+  grid-template-areas:"rail source";
+  gap:18px;
+  align-items:start;
+  direction:ltr;
+}
+/* The credit and date of an imported Post, under its title, the same line in the first document and in the page (OLD_POST_ARTICLE_FIRST). */
+.sod29-reading-byline{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;line-height:1.5;color:var(--s29-ink-soft,var(--s29-muted,#c9bfae))}
+.sod29-reading-source{
+  grid-area:source;
+  direction:rtl;
+  min-width:0;
+  padding:38px clamp(24px,4.6vw,58px) 54px;
+  border:1px solid var(--s29-line);
+  border-radius:30px;
+  background:
+    radial-gradient(circle at 88% 4%,color-mix(in srgb,var(--s29-accent) 5%,transparent),transparent 34%),
+    color-mix(in srgb,var(--s29-panel) 94%,transparent);
+  box-shadow:0 28px 100px color-mix(in srgb,var(--s29-page) 34%,transparent);
+}
+.sod29-reading-source p{
+  margin:0 0 1.22em;
+  color:var(--s29-ink);
+  font-size:clamp(17px,1.55vw,20px);
+  line-height:2.02;
+  text-wrap:pretty;
+}
+.sod29-reading-source h2[data-source-heading="true"]{
+  scroll-margin-top:23vh;
+  margin:2.35em 0 .78em;
+  color:var(--s29-ink);
+  font-size:clamp(25px,2.8vw,37px);
+  line-height:1.28;
+  font-weight:820;
+  letter-spacing:-.018em;
+}
+.sod29-reading-source h2[data-source-heading="true"]:first-child{margin-top:0}
+.sod29-reading-source h2[data-reading-region]{
+  position:relative;
+}
+.sod29-reading-source h2[data-reading-region]:before{
+  content:"";
+  position:absolute;
+  inset-inline-start:calc(100% + 20px);
+  top:.6em;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:var(--s29-accent);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--s29-accent) 8%,transparent),0 0 22px var(--s29-glow);
+}
+
+.sod29-reading-spine{
+  grid-area:spine;
+  direction:rtl;
+  position:sticky;
+  top:116px;
+  height:min(62vh,570px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-around;
+  padding:34px 0;
+}
+.sod29-reading-spine-line{
+  position:absolute;
+  inset-block:20px;
+  width:1px;
+  background:linear-gradient(to bottom,transparent,var(--s29-line-strong) 14%,var(--s29-line-strong) 86%,transparent);
+}
+.sod29-reading-spine button{
+  position:relative;
+  z-index:1;
+  width:28px;
+  height:28px;
+  border:0;
+  border-radius:50%;
+  background:transparent;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.sod29-reading-spine button>span{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--s29-line-strong);
+  box-shadow:0 0 0 5px color-mix(in srgb,var(--s29-panel) 94%,transparent);
+  transition:transform var(--s29-motion),background var(--s29-motion),box-shadow var(--s29-motion);
+}
+.sod29-reading-spine button:hover>span,
+.sod29-reading-spine button.is-active>span{
+  transform:scale(1.25);
+  background:var(--s29-accent);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--s29-accent) 9%,transparent),0 0 24px var(--s29-glow);
+}
+
+.sod29-reading-rail{
+  grid-area:rail;
+  direction:rtl;
+  position:sticky;
+  top:96px;
+  display:grid;
+  gap:14px;
+  padding:18px;
+  border:1px solid var(--s29-line-strong);
+  border-radius:24px;
+  background:
+    radial-gradient(circle at 12% 8%,color-mix(in srgb,var(--s29-accent) 9%,transparent),transparent 38%),
+    color-mix(in srgb,var(--s29-panel) 93%,transparent);
+  backdrop-filter:blur(22px) saturate(120%);
+  box-shadow:0 24px 90px color-mix(in srgb,var(--s29-page) 36%,transparent);
+}
+.sod29-reading-rail-kicker,
+.sod29-reading-rail .sod29-context-inspector-kicker{
+  color:var(--s29-accent-text);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.04em;
+}
+.sod29-reading-rail-primary,
+.sod29-reading-rail .sod29-context-inspector-title{
+  display:block;
+  font-size:clamp(21px,2vw,28px);
+  line-height:1.18;
+  letter-spacing:-.02em;
+}
+.sod29-reading-rail-label,
+.sod29-reading-rail .sod29-context-inspector-subtitle{
+  color:var(--s29-muted);
+  font-size:12px;
+  line-height:1.55;
+}
+.sod29-reading-rail-signals{
+  display:grid;
+  gap:7px;
+  padding:11px 0;
+  border-block:1px solid var(--s29-line);
+}
+.sod29-reading-rail-signals span{
+  min-height:28px;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--s29-muted);
+  font-size:11px;
+  line-height:1.35;
+}
+.sod29-reading-rail-signals b{color:var(--s29-accent-text)}
+.sod29-reading-rail-actions{
+  display:grid;
+  gap:7px;
+}
+.sod29-reading-rail-actions button,
+.sod29-reading-rail-deepen{
+  min-height:42px;
+  border:1px solid var(--s29-line);
+  border-radius:13px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 82%,transparent);
+  color:var(--s29-ink);
+  padding:8px 11px;
+  text-align:start;
+  font:inherit;
+  font-size:11px;
+  font-weight:780;
+  cursor:pointer;
+  transition:transform var(--s29-motion),border-color var(--s29-motion),background var(--s29-motion);
+}
+.sod29-reading-rail-actions button:hover,
+.sod29-reading-rail-deepen:hover{
+  transform:translateY(-1px);
+  border-color:var(--s29-line-strong);
+  background:color-mix(in srgb,var(--s29-accent) 8%,var(--s29-panel-soft));
+}
+.sod29-reading-rail-actions button.is-raziel{
+  border-color:color-mix(in srgb,var(--s29-raziel-indigo) 32%,var(--s29-line));
+  background:color-mix(in srgb,var(--s29-raziel-indigo) 7%,var(--s29-panel-soft));
+}
+.sod29-reading-rail-deepen{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  color:var(--s29-accent-text);
+}
+.sod29-reading-mobile-cue{display:none}
+
+.sod29-reading-footnote{
+  width:min(790px,100%);
+  margin:40px 0 0 auto;
+  padding:20px 4px 0;
+  border-top:1px solid var(--s29-line);
+}
+.sod29-reading-footnote>span{
+  display:block;
+  color:var(--s29-accent-text);
+  font-size:10px;
+  font-weight:850;
+}
+.sod29-reading-footnote strong{
+  display:block;
+  margin-top:6px;
+  font-size:14px;
+}
+.sod29-reading-footnote p{
+  margin:7px 0 0;
+  color:var(--s29-muted);
+  font-size:11px;
+  line-height:1.6;
+}
+
+@media(max-width:1120px){
+  .sod29-reading-layout{
+    grid-template-columns:230px minmax(0,760px);
+    gap:12px;
+  }
+  .sod29-reading-rail{padding:15px;border-radius:20px}
+}
+
+@media(max-width:980px){
+  .sod29-reading-post{width:min(100% - 20px,860px);padding-top:22px}
+  .sod29-reading-hero{margin-bottom:26px}
+  .sod29-reading-layout{
+    display:block;
+    direction:rtl;
+  }
+  .sod29-reading-source{
+    padding:28px clamp(18px,5vw,38px) 42px;
+    border-radius:24px;
+  }
+  .sod29-reading-source h2[data-reading-region]:before{display:none}
+  .sod29-reading-spine,.sod29-reading-rail{display:none}
+  .sod29-reading-mobile-cue{
+    position:fixed;
+    z-index:62;
+    inset-inline-start:12px;
+    inset-block-end:calc(var(--s29-island-clearance,96px) + env(safe-area-inset-bottom,0px));
+    min-height:39px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    padding:7px 11px;
+    border:1px solid var(--s29-line-strong);
+    border-radius:999px;
+    background:color-mix(in srgb,var(--s29-panel) 94%,transparent);
+    color:var(--s29-ink);
+    backdrop-filter:blur(18px);
+    box-shadow:0 12px 42px color-mix(in srgb,var(--s29-page) 35%,transparent);
+    font:inherit;
+    font-size:10px;
+    cursor:pointer;
+  }
+  .sod29-reading-mobile-cue span{color:var(--s29-accent-text)}
+  .sod29-reading-footnote{margin-inline:auto}
+}
+
+@media(max-width:390px){
+  .sod29-reading-post{width:calc(100% - 12px)}
+  .sod29-reading-hero h1{font-size:30px}
+  .sod29-reading-deck{font-size:15px}
+  .sod29-reading-source{padding:24px 17px 36px;border-radius:20px}
+  .sod29-reading-source p{font-size:16px;line-height:1.95}
+  .sod29-reading-source h2[data-source-heading="true"]{font-size:25px}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .sod29-reading-spine button>span,
+  .sod29-reading-rail-actions button,
+  .sod29-reading-rail-deepen{transition:none!important}
+  .sod29-reading-rail-actions button:hover,
+  .sod29-reading-rail-deepen:hover{transform:none}
+}
+
+/* Living Post infrastructure — presentation only; truth stays upstream. */
+.sod29-post-evidence-media{
+  width:min(790px,100%);
+  margin:0 0 28px auto;
+  display:grid;
+  gap:12px;
+}
+.sod29-post-evidence-highlight{
+  border:1px solid var(--s29-line-strong);
+  border-radius:22px;
+  padding:14px;
+  background:color-mix(in srgb,var(--s29-panel) 94%,transparent);
+  box-shadow:0 18px 70px color-mix(in srgb,var(--s29-page) 28%,transparent);
+}
+.sod29-post-evidence-kicker{
+  margin-bottom:9px;
+  color:var(--s29-accent-text);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.05em;
+}
+.sod29-post-evidence-highlight video{
+  display:block;
+  width:100%;
+  max-height:440px;
+  /* The box is reserved before the poster loads, so the late poster never pushes the text down (CLS). */
+  aspect-ratio:16/9;
+  object-fit:contain;
+  border-radius:16px;
+  background:#000;
+}
+.sod29-post-evidence-highlight small{
+  display:block;
+  margin-top:8px;
+  color:var(--s29-muted);
+  font-size:11px;
+}
+.sod29-post-full-source{
+  min-height:52px;
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  align-items:center;
+  gap:10px;
+  padding:10px 14px;
+  border:1px solid var(--s29-line);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 84%,transparent);
+  color:var(--s29-ink);
+  text-decoration:none;
+}
+.sod29-post-full-source span{color:var(--s29-muted);font-size:10px}
+.sod29-post-full-source strong{font-size:12px}
+.sod29-post-full-source b{color:var(--s29-accent-text)}
+
+.sod29-reading-rail-connections{
+  display:grid;
+  gap:7px;
+}
+.sod29-reading-rail-connections>a,
+.sod29-reading-rail-connections>div{
+  min-height:46px;
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:2px 8px;
+  align-items:center;
+  padding:8px 10px;
+  border:1px solid var(--s29-line);
+  border-radius:12px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 78%,transparent);
+  color:var(--s29-ink);
+  text-decoration:none;
+}
+.sod29-reading-rail-connections span{
+  grid-column:1/-1;
+  color:var(--s29-muted);
+  font-size:9px;
+}
+.sod29-reading-rail-connections strong{font-size:11px;line-height:1.3}
+.sod29-reading-rail-connections b{color:var(--s29-accent-text);font-size:11px}
+
+.sod29-post-timeline{
+  width:min(790px,100%);
+  margin:42px 0 0 auto;
+  padding:22px 0 0;
+  border-top:1px solid var(--s29-line);
+}
+.sod29-post-timeline header{
+  display:grid;
+  gap:3px;
+  margin-bottom:18px;
+}
+.sod29-post-timeline header h2{margin:0;color:var(--s29-ink);font-size:22px;line-height:1.2}
+.sod29-post-timeline header p{margin:0;color:var(--s29-muted);font-size:12px}
+.sod29-post-timeline ol{
+  list-style:none;
+  margin:0;
+  padding:0 16px 0 0;
+  border-inline-start:1px solid var(--s29-line-strong);
+}
+.sod29-post-timeline li{
+  position:relative;
+  padding:0 18px 24px 0;
+}
+.sod29-post-timeline-dot{
+  position:absolute;
+  inset-inline-start:-20px;
+  top:7px;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--s29-accent);
+  box-shadow:0 0 0 6px color-mix(in srgb,var(--s29-accent) 8%,transparent);
+}
+.sod29-timeline-body{display:grid;gap:4px;justify-items:start}
+.sod29-timeline-dates{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.sod29-post-timeline time{color:var(--s29-accent-text);font-weight:800;font-size:13px}
+.sod29-timeline-gregorian{display:inline-block;unicode-bidi:isolate;direction:ltr}
+.sod29-post-timeline-role{color:var(--s29-muted);font-size:11px}
+.sod29-timeline-nodate{color:var(--s29-muted);font-size:12px}
+.sod29-post-timeline .sod29-timeline-title{display:block;margin:0;padding:0;border:0;background:none;color:var(--s29-ink);font:inherit;font-size:16px;font-weight:750;line-height:1.4;text-align:start;text-decoration:none;cursor:pointer}
+.sod29-post-timeline a.sod29-timeline-title:hover,.sod29-post-timeline button.sod29-timeline-title:hover{text-decoration:underline}
+.sod29-post-timeline li.is-current{margin-inline-start:-10px;padding-inline-start:10px;border-inline-start:3px solid var(--s29-accent);background:color-mix(in srgb,var(--s29-accent) 8%,transparent);border-radius:10px;padding-block:10px;margin-bottom:14px}
+.sod29-post-timeline li.is-current .sod29-post-timeline-dot{width:11px;height:11px;top:15px;box-shadow:0 0 0 7px color-mix(in srgb,var(--s29-accent) 18%,transparent)}
+.sod29-timeline-here{display:inline-block;padding:2px 10px;border-radius:999px;background:var(--s29-accent);color:var(--s29-bg,#fff);font-size:11px;font-weight:850}
+.sod29-bilingual-date bdo{unicode-bidi:isolate;direction:ltr}
+.sod29-post-timeline small{display:block;margin-top:4px;color:var(--s29-muted);font-size:10px}
+.sod29-post-timeline p{margin:5px 0 0;color:var(--s29-muted);font-size:11px;line-height:1.55}
+
+.sod29-post-context-trail{
+  position:sticky;
+  z-index:54;
+  inset-block-end:14px;
+  width:min(790px,calc(100% - 16px));
+  margin:28px 0 0 auto;
+  min-height:52px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:8px 12px;
+  border:1px solid var(--s29-line-strong);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--s29-panel) 94%,transparent);
+  backdrop-filter:blur(18px) saturate(120%);
+  box-shadow:0 14px 48px color-mix(in srgb,var(--s29-page) 34%,transparent);
+}
+.sod29-post-context-trail-mark{color:var(--s29-accent-text)}
+.sod29-post-context-trail>div{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:7px;
+  overflow:auto;
+  scrollbar-width:none;
+}
+.sod29-post-context-trail a,
+.sod29-post-context-trail>div>span:not(.sod29-post-context-separator){
+  flex:0 0 auto;
+  min-height:34px;
+  display:inline-flex;
+  align-items:center;
+  padding:0 9px;
+  border-radius:10px;
+  color:var(--s29-muted);
+  text-decoration:none;
+  font-size:10px;
+  font-weight:760;
+}
+.sod29-post-context-trail [aria-current="page"]{
+  background:color-mix(in srgb,var(--s29-accent) 9%,transparent);
+  color:var(--s29-accent-text)!important;
+}
+.sod29-post-context-separator{color:var(--s29-line-strong)}
+
+@media(max-width:980px){
+  .sod29-post-evidence-media,
+  .sod29-post-timeline{margin-inline:auto}
+  .sod29-post-context-trail{
+    position:fixed;
+    z-index:61;
+    inset-inline:10px;
+    inset-block-end:calc(10px + env(safe-area-inset-bottom,0px));
+    width:auto;
+    margin:0;
+    border-radius:999px;
+  }
+  .sod29-reading-mobile-cue{
+    inset-block-end:calc(72px + env(safe-area-inset-bottom,0px));
+  }
+}
+
+
+/* Architecture wireframe mode — intentionally neutral and structural.
+   This is not the visual-design target. */
+.sod29-architecture-wireframe-note{
+  width:min(1180px,100%);
+  margin:0 auto 20px;
+  padding:12px 14px;
+  display:grid;
+  gap:4px;
+  border:1px dashed var(--s29-line-strong);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 65%,transparent);
+  color:var(--s29-muted);
+  font-size:12px;
+  line-height:1.5;
+}
+.sod29-architecture-wireframe-note b{color:var(--s29-ink);font-size:11px;letter-spacing:.06em}
+.sod29-reading-post.is-architecture-wireframe .sod29-reading-source,
+.sod29-reading-post.is-architecture-wireframe .sod29-reading-rail,
+.sod29-reading-post.is-architecture-wireframe .sod29-post-timeline,
+.sod29-reading-post.is-architecture-wireframe .sod29-post-context-trail,
+.sod29-reading-post.is-architecture-wireframe .sod29-post-evidence-media{
+  box-shadow:none;
+}
+.sod29-reading-post.is-architecture-wireframe .sod29-reading-source{
+  position:relative;
+  border-style:dashed;
+  background:color-mix(in srgb,var(--s29-panel) 88%,transparent);
+}
+.sod29-reading-post.is-architecture-wireframe .sod29-reading-source:before{
+  content:"CONTENT · המרכז";
+  display:block;
+  margin-bottom:18px;
+  color:var(--s29-muted);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:.08em;
+}
+.sod29-reading-post.is-architecture-wireframe .sod29-reading-rail{
+  border-style:dashed;
+  background:color-mix(in srgb,var(--s29-panel) 88%,transparent);
+}
+.sod29-reading-post.is-architecture-wireframe .sod29-reading-rail:before{
+  content:"CONTEXT INSPECTOR · צד שמאל";
+  display:block;
+  color:var(--s29-muted);
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.07em;
+}
+.sod29-post-evidence-media.is-wireframe{
+  grid-template-columns:2fr 1fr;
+  gap:10px;
+}
+.sod29-wireframe-block{
+  min-height:110px;
+  display:grid;
+  align-content:center;
+  gap:5px;
+  padding:16px;
+  border:1px dashed var(--s29-line-strong);
+  border-radius:10px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 60%,transparent);
+}
+.sod29-wireframe-block b{font-size:10px;letter-spacing:.08em;color:var(--s29-ink)}
+.sod29-wireframe-block span{font-size:11px;line-height:1.5;color:var(--s29-muted)}
+.sod29-reading-post.is-architecture-wireframe .sod29-post-timeline{border-top-style:dashed}
+.sod29-reading-post.is-architecture-wireframe .sod29-post-context-trail{
+  border-style:dashed;
+  background:color-mix(in srgb,var(--s29-panel) 92%,transparent);
+}
+.sod29-reading-post.is-architecture-wireframe .sod29-post-context-trail:before{
+  content:"RESEARCH PATH";
+  flex:0 0 auto;
+  color:var(--s29-muted);
+  font-size:8px;
+  font-weight:850;
+  letter-spacing:.08em;
+}
+@media(max-width:980px){
+  .sod29-post-evidence-media.is-wireframe{grid-template-columns:1fr}
+  .sod29-reading-post.is-architecture-wireframe .sod29-reading-source:before{content:"CONTENT · המרכז"}
+}
+
+
+/* Post Master high-fidelity hero — structure only; colors stay owned by --s29-* tokens. */
+.sod29-reading-hero{
+  width:min(1180px,100%);
+  margin-bottom:38px;
+  padding:clamp(24px,4vw,46px);
+  overflow:hidden;
+  border:1px solid var(--s29-line-strong);
+  border-radius:32px;
+  background:
+    radial-gradient(circle at 12% 14%,color-mix(in srgb,var(--s29-accent) 13%,transparent),transparent 32%),
+    radial-gradient(circle at 90% 12%,color-mix(in srgb,var(--s29-raziel-indigo) 7%,transparent),transparent 26%),
+    color-mix(in srgb,var(--s29-panel) 94%,transparent);
+  box-shadow:0 30px 110px color-mix(in srgb,var(--s29-page) 32%,transparent);
+}
+.sod29-reading-hero:before{display:none}
+.sod29-reading-hero-grid{
+  display:grid;
+  grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);
+  gap:clamp(28px,5vw,76px);
+  align-items:end;
+}
+.sod29-reading-hero-copy{min-width:0}
+.sod29-reading-meta-line{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  margin-top:18px;
+}
+.sod29-reading-meta-line span{
+  min-height:27px;
+  display:inline-flex;
+  align-items:center;
+  padding:0 9px;
+  border:1px solid var(--s29-line);
+  border-radius:999px;
+  color:var(--s29-muted);
+  background:color-mix(in srgb,var(--s29-panel-soft) 76%,transparent);
+  font-size:9px;
+  font-weight:760;
+}
+.sod29-reading-number-stage{
+  scroll-margin-top:max(130px,18vh);
+  position:relative;
+  min-height:330px;
+  display:grid;
+  align-content:center;
+  gap:14px;
+  padding:24px;
+  border:1px solid var(--s29-line);
+  border-radius:50% 50% 32% 32%;
+  background:
+    radial-gradient(circle at center,color-mix(in srgb,var(--s29-accent) 10%,var(--s29-panel-soft)),transparent 68%);
+}
+.sod29-reading-number-stage:before,
+.sod29-reading-number-stage:after{
+  content:"";
+  position:absolute;
+  inset:13%;
+  border:1px solid var(--s29-line);
+  border-radius:50%;
+  pointer-events:none;
+  opacity:.62;
+}
+.sod29-reading-number-stage:after{
+  inset:26%;
+  border-style:dashed;
+  opacity:.42;
+}
+.sod29-reading-number-stage-kicker{
+  position:relative;
+  z-index:2;
+  justify-self:center;
+  color:var(--s29-accent-text);
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:.1em;
+}
+.sod29-reading-number-constellation{
+  position:relative;
+  z-index:2;
+  min-height:190px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:9px;
+  direction:ltr;
+}
+.sod29-reading-number-signal{
+  appearance:none;
+  font:inherit;
+  cursor:pointer;
+  min-width:82px;
+  min-height:82px;
+  display:grid;
+  place-content:center;
+  justify-items:center;
+  gap:3px;
+  padding:10px;
+  border:1px solid var(--s29-line-strong);
+  border-radius:50%;
+  background:color-mix(in srgb,var(--s29-panel) 86%,transparent);
+  color:var(--s29-accent-text);
+  text-decoration:none;
+  box-shadow:0 12px 34px color-mix(in srgb,var(--s29-page) 25%,transparent);
+  transition:transform var(--s29-motion),background var(--s29-motion),border-color var(--s29-motion);
+}
+.sod29-reading-number-signal:nth-child(2n){transform:translateY(-13px)}
+.sod29-reading-number-signal:nth-child(3n){transform:translateY(12px)}
+.sod29-reading-number-signal:hover{
+  transform:translateY(-3px) scale(1.04);
+  background:color-mix(in srgb,var(--s29-accent) 9%,var(--s29-panel));
+}
+.sod29-reading-number-signal strong{
+  font-size:clamp(27px,3.2vw,42px);
+  line-height:.92;
+  letter-spacing:-.05em;
+}
+.sod29-reading-number-signal small{color:var(--s29-muted);font-size:8px;font-weight:760}
+.sod29-reading-number-stage>p{
+  position:relative;
+  z-index:2;
+  max-width:250px;
+  margin:0 auto;
+  color:var(--s29-muted);
+  text-align:center;
+  font-size:9px;
+  line-height:1.55;
+}
+.sod29-reading-post[data-golden="true"] .sod29-reading-source{
+  box-shadow:
+    0 28px 100px color-mix(in srgb,var(--s29-page) 34%,transparent),
+    inset 0 1px 0 color-mix(in srgb,var(--s29-accent) 9%,transparent);
+}
+.sod29-reading-post[data-golden="true"] .sod29-reading-source h2[data-reading-region]{
+  text-wrap:balance;
+}
+@media(max-width:980px){
+  .sod29-reading-hero{padding:28px 22px;border-radius:24px}
+  .sod29-reading-hero-grid{grid-template-columns:1fr}
+  .sod29-reading-number-stage{min-height:230px;border-radius:28px}
+  .sod29-reading-number-constellation{min-height:120px}
+}
+@media(max-width:620px){
+  .sod29-reading-number-stage{padding:18px 12px}
+  .sod29-reading-number-signal{min-width:68px;min-height:68px}
+  .sod29-reading-number-signal:nth-child(2n),
+  .sod29-reading-number-signal:nth-child(3n){transform:none}
+  .sod29-reading-number-signal strong{font-size:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  .sod29-reading-number-signal{transition:none}
+  .sod29-reading-number-signal:nth-child(2n),
+  .sod29-reading-number-signal:nth-child(3n),
+  .sod29-reading-number-signal:hover{transform:none}
+}
+
+
+/* Post → canonical Contextual Number Sidecar entry. Presentation-only; calculation/trace remain owned by NumberDrawer2029. */
+.sod29-post-contextual-number-focus {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  flex-wrap: wrap;
+  margin: .55rem 0 1.15rem;
+  padding: .42rem;
+  border: 1px solid color-mix(in srgb, var(--s29-accent) 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--s29-panel) 88%, transparent);
+}
+.sod29-post-contextual-number-focus button {
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: .55rem .82rem;
+  font: inherit;
+  font-weight: 800;
+  color: inherit;
+  background: color-mix(in srgb, var(--s29-accent) 10%, transparent);
+  cursor: pointer;
+}
+.sod29-post-contextual-number-focus button[data-focus-part="result"] {
+  font-size: 1.08em;
+}
+.sod29-post-contextual-number-focus button:hover,
+.sod29-post-contextual-number-focus button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--s29-accent) 58%, transparent);
+  outline-offset: 2px;
+}
+@media (max-width: 520px) {
+  .sod29-post-contextual-number-focus {
+    width: 100%;
+    justify-content: center;
+  }
+  .sod29-post-contextual-number-focus button {
+    flex: 1 1 auto;
+  }
+}
+
+
+/* Bennett Post Master hierarchy v2 — story first; only gematria values carry accent. */
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"]{
+  padding-bottom:calc(var(--s29-island-clearance,96px) + 92px);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source{
+  color:var(--s29-ink);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source :where(h2,h3,p,blockquote,strong,a,span){
+  color:inherit;
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-source a{
+  color:var(--s29-ink);
+  text-decoration-color:color-mix(in srgb,var(--s29-accent) 54%,transparent);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-stage{
+  min-height:auto;
+  border-radius:24px;
+  padding:20px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 76%,transparent);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-stage:before,
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-stage:after{display:none}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-constellation{
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-signal,
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-signal:nth-child(n){
+  min-width:0;
+  min-height:108px;
+  border-radius:18px;
+  transform:none;
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-signal strong{
+  color:var(--s29-accent-text);
+  font-size:clamp(36px,5vw,62px);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-post-evidence-media{margin-bottom:14px}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-post-full-source{
+  min-height:132px;
+  border-color:var(--s29-line-strong);
+  background:
+    radial-gradient(circle at 12% 18%,color-mix(in srgb,var(--s29-accent) 12%,transparent),transparent 42%),
+    color-mix(in srgb,var(--s29-panel) 96%,transparent);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-post-full-source>span:before{content:"▶ "}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-post-timeline{
+  margin-top:0;
+  margin-bottom:28px;
+}
+.sod29-bennet-section{margin:0 auto 56px;text-align:start}
+.sod29-bennet-section.is-centered{text-align:center}
+.sod29-bennet-section>h2{color:var(--s29-ink)!important;margin-bottom:16px}
+.sod29-gematria-equations{display:grid;gap:10px;max-width:720px;margin:18px auto}
+.sod29-gematria-line{
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:.38em;
+  flex-wrap:wrap;
+  color:var(--s29-ink)!important;
+  font-size:clamp(1.12rem,4vw,1.65rem);
+  font-weight:800;
+}
+.sod29-gematria-line.is-primary{font-size:clamp(1.45rem,5vw,2.15rem)}
+.sod29-gematria-value{
+  appearance:none;
+  border:0;
+  padding:.08em .12em;
+  background:transparent;
+  color:var(--s29-accent-text)!important;
+  font:inherit;
+  font-weight:950;
+  cursor:pointer;
+  text-decoration:none;
+  border-radius:10px;
+}
+.sod29-gematria-value:hover,
+.sod29-gematria-value:focus-visible{
+  background:color-mix(in srgb,var(--s29-accent) 10%,transparent);
+  outline:2px solid color-mix(in srgb,var(--s29-accent) 48%,transparent);
+  outline-offset:2px;
+}
+.sod29-gematria-hero{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-width:128px;
+  min-height:92px;
+  margin:10px auto 14px;
+  font-size:clamp(4.6rem,17vw,8.2rem);
+  line-height:.9;
+  letter-spacing:-.05em;
+}
+.sod29-gematria-support{display:grid;gap:8px;max-width:720px;margin:18px auto}
+.sod29-gematria-support .sod29-gematria-line{
+  justify-content:start;
+  font-size:clamp(1rem,3.5vw,1.35rem);
+}
+.sod29-post-part-card{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  gap:12px;
+  align-items:center;
+  max-width:760px;
+  margin:24px auto;
+  padding:18px;
+  border:1px solid var(--s29-line);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 74%,transparent);
+  color:var(--s29-ink)!important;
+  text-decoration:none;
+}
+.sod29-post-part-card small{color:var(--s29-muted)!important}
+.sod29-post-part-card b{color:var(--s29-accent-text)!important}
+.sod29-source-quote{
+  max-width:780px;
+  margin:22px auto;
+  padding-inline-start:18px;
+  border-inline-start:2px solid var(--s29-line-strong);
+  color:var(--s29-ink)!important;
+  text-align:start;
+}
+@media(max-width:620px){
+  .sod29-reading-post[data-post-slug="bennett-melach-631-78"]{
+    padding-bottom:calc(var(--s29-island-clearance,96px) + 118px);
+  }
+  .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-constellation{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-signal,
+  .sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-signal:nth-child(n){
+    min-height:86px;
+  }
+  .sod29-gematria-support .sod29-gematria-line{justify-content:center}
+  .sod29-post-part-card{grid-template-columns:1fr}
+}
+
+
+/* FZ1073 Post Master fat fixture — source/video first, three hero gates, supporting depth demoted. */
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"]{
+  padding-bottom:calc(var(--s29-island-clearance,96px) + 104px);
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source{
+  color:var(--s29-ink);
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source > section > p:first-child{
+  display:none;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source :where(h1,h2,h3,p,blockquote,figcaption,strong,b,a,span){
+  color:inherit;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source .sod-gemlink{
+  color:var(--s29-ink)!important;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source .sod-numlink{
+  color:var(--s29-accent-text)!important;
+  cursor:pointer;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source :where(p,div).sod-numlink{
+  font-size:clamp(1.05rem,3.8vw,1.45rem)!important;
+  line-height:1.15!important;
+  margin:8px 0!important;
+  font-weight:900!important;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source :where(p,div).sod-numlink[data-gem="363"],
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source :where(p,div).sod-numlink[data-gem="1073"],
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source :where(p,div).sod-numlink[data-gem="718"]{
+  display:block;
+  width:max-content;
+  max-width:100%;
+  margin:18px auto 12px!important;
+  font-size:clamp(4.1rem,16vw,8rem)!important;
+  line-height:.92!important;
+  letter-spacing:-.045em;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] [data-full-verse-1073] span{
+  color:inherit!important;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] [data-golden-video-link]{
+  display:none;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] [data-golden-session-preservation]{
+  border:1px solid var(--s29-line)!important;
+  background:color-mix(in srgb,var(--s29-panel-soft) 70%,transparent)!important;
+  border-radius:20px!important;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] [data-golden-session-preservation] > h2,
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] [data-golden-session-preservation] > p:first-of-type{
+  display:none;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] [data-golden-session-preservation]:before{
+  content:"רמזים נוספים";
+  display:block;
+  margin-bottom:14px;
+  color:var(--s29-ink);
+  font-size:clamp(1.5rem,4.8vw,2.2rem);
+  font-weight:900;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-stage{
+  min-height:auto;
+  border-radius:24px;
+  padding:20px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 76%,transparent);
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-stage:before,
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-stage:after{
+  display:none;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-constellation{
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-signal,
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-signal:nth-child(n){
+  min-width:0;
+  min-height:102px;
+  border-radius:18px;
+  transform:none;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-signal strong{
+  color:var(--s29-accent-text);
+  font-size:clamp(34px,4.8vw,58px);
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-post-evidence-media{
+  margin-bottom:14px;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-post-evidence-highlight{
+  border-color:var(--s29-line-strong);
+  background:color-mix(in srgb,var(--s29-panel) 96%,transparent);
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-post-evidence-highlight video{
+  width:min(100%,720px);
+  max-height:72vh;
+  margin-inline:auto;
+  border-radius:20px;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-post-timeline{
+  margin-top:0;
+  margin-bottom:28px;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source details{
+  margin-top:22px;
+  border:1px solid var(--s29-line);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 68%,transparent);
+  padding:14px 16px;
+}
+.sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-source details summary{
+  cursor:pointer;
+  color:var(--s29-ink);
+  font-weight:850;
+}
+@media(max-width:620px){
+  .sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"]{
+    padding-bottom:calc(var(--s29-island-clearance,96px) + 126px);
+  }
+  .sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-constellation{
+    grid-template-columns:1fr 1fr;
+  }
+  .sod29-reading-post[data-post-slug="flydubai-fz1073-363-14000-remzei-geula"] .sod29-reading-number-signal:last-child{
+    grid-column:1 / -1;
+  }
+}
+
+
+/* Unified Experience V1: persistent contextual rail is owned by SystemFrame, not duplicated inside Post. */
+.sod29-reading-layout{
+  /* The old reading spine is gone. Its empty grid track displaced the source. */
+  display:block;
+  width:min(790px,100%);
+  direction:rtl;
+}
+
+
+/* BENNETT_GOLDEN_CHAIN_V1 — concise post, deep research remains contextual. */
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-stage{
+  max-width:760px;
+  margin-inline:auto;
+  background:color-mix(in srgb,var(--s29-panel-soft) 72%,transparent);
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-constellation{
+  grid-template-columns:minmax(0,1fr);
+  max-width:280px;
+  margin-inline:auto;
+}
+.sod29-bennett-golden-body{max-width:820px;margin:0 auto;display:grid;gap:22px}
+.sod29-bennett-golden-section{
+  padding:clamp(20px,3.2vw,34px);
+  border:1px solid var(--s29-line);
+  border-radius:24px;
+  background:color-mix(in srgb,var(--s29-panel) 78%,transparent);
+}
+.sod29-bennett-golden-section.is-core{
+  text-align:center;
+  border-color:var(--s29-line-strong);
+  background:
+    radial-gradient(circle at 50% 12%,color-mix(in srgb,var(--s29-accent) 10%,transparent),transparent 34%),
+    color-mix(in srgb,var(--s29-panel) 86%,transparent);
+}
+.sod29-post-story-kicker{color:var(--s29-muted);font-size:14px;font-weight:850;margin-bottom:7px}
+.sod29-bennett-golden-section h2{margin:0 0 14px;color:var(--s29-ink);font-size:clamp(26px,4vw,42px);line-height:1.15}
+.sod29-bennett-golden-section p{color:var(--s29-ink);font-size:clamp(17px,2vw,20px);line-height:1.8}
+.sod29-bennett-golden-section .sod29-gematria-hero{
+  display:block;
+  margin:12px auto 18px;
+  border:0;
+  background:transparent;
+  color:var(--s29-hero);
+  font-size:clamp(5.2rem,14vw,9rem);
+  line-height:.9;
+  font-weight:950;
+  cursor:pointer;
+}
+.sod29-bennett-equalities{display:grid;gap:8px;max-width:620px;margin:0 auto 18px}
+.sod29-bennett-equalities p{
+  margin:0;
+  display:flex;
+  align-items:baseline;
+  justify-content:center;
+  gap:8px;
+  font-size:clamp(1.45rem,4vw,2.25rem);
+  font-weight:850;
+}
+.sod29-bennett-equalities button{
+  appearance:none;border:0;background:transparent;color:var(--s29-accent-text);
+  font:inherit;font-weight:950;cursor:pointer;padding:0;
+}
+.sod29-bennett-time-bridge{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  gap:14px;
+  align-items:center;
+  margin:18px 0;
+}
+.sod29-bennett-time-bridge article{
+  min-height:136px;
+  display:grid;
+  align-content:center;
+  gap:5px;
+  padding:18px;
+  border:1px solid var(--s29-line);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 76%,transparent);
+}
+.sod29-bennett-time-bridge time{color:var(--s29-accent-text);font-weight:900;font-size:18px}
+.sod29-bennett-time-bridge strong{font-size:18px;line-height:1.45}
+.sod29-bennett-time-bridge a,.sod29-bennett-time-bridge small{color:var(--s29-muted);font-size:14px}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-post-timeline{
+  margin-top:36px;
+}
+@media(max-width:720px){
+  .sod29-bennett-time-bridge{grid-template-columns:1fr}
+  .sod29-bennett-time-bridge>span{transform:rotate(90deg);justify-self:center}
+  .sod29-bennett-golden-section{padding:18px 15px}
+}
+
+/* Golden #3 · elections chain — story first, equal-gematria groups prominent, 631 -> Bennett continuation. */
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-number-stage{
+  max-width:820px;
+  margin-inline:auto;
+}
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-number-constellation{
+  min-height:0;
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-number-signal,
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-number-signal:nth-child(n){
+  min-width:0;
+  min-height:96px;
+  border-radius:18px;
+  transform:none;
+}
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-number-signal:first-child{
+  grid-column:1/-1;
+  min-height:120px;
+}
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-source .sod29-gematria-value{
+  appearance:none;border:0;background:transparent;color:var(--s29-accent-text);
+  font:inherit;font-weight:950;cursor:pointer;padding:0;
+}
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-elections-continuation{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  max-width:620px;
+  margin:22px auto 8px;
+  padding:16px 20px;
+  text-align:start;
+  border:1px solid var(--s29-line-strong);
+  border-radius:18px;
+  background:color-mix(in srgb,var(--s29-panel) 86%,transparent);
+  color:var(--s29-ink);
+  text-decoration:none;
+}
+.sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-post-timeline{margin-top:36px}
+@media(max-width:720px){
+  .sod29-reading-post[data-post-slug="sharshar-elections-redemption-hints-draft"] .sod29-reading-number-constellation{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* Bennett public Golden: source card, chain trail, body alignment */
+.sod29-bennett-golden-section.is-core h2{text-align:center}
+.sod29-bennett-golden-section p{text-align:start;max-width:62ch;margin-inline:auto}
+.sod29-post-evidence-media.is-source-card{width:min(820px,100%);margin-inline:auto}
+.sod29-source-video-card{
+  display:grid;grid-template-columns:minmax(150px,38%) 1fr;gap:0;overflow:hidden;
+  border:1px solid var(--s29-line-strong);border-radius:22px;text-decoration:none;color:var(--s29-ink);
+  background:color-mix(in srgb,var(--s29-panel) 86%,transparent);
+}
+.sod29-source-video-poster{
+  display:grid;place-items:center;min-height:150px;
+  background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--s29-accent) 22%,transparent),color-mix(in srgb,var(--s29-ink) 12%,transparent));
+}
+.sod29-source-video-poster i{
+  display:grid;place-items:center;width:64px;height:64px;border-radius:50%;font-style:normal;font-size:26px;
+  background:var(--s29-accent);color:var(--s29-bg,#fff);
+}
+.sod29-source-video-copy{display:grid;gap:6px;align-content:center;padding:18px 20px}
+.sod29-source-video-copy small{color:var(--s29-muted);font-weight:800}
+.sod29-source-video-copy strong{font-size:clamp(19px,2.6vw,26px);line-height:1.3}
+.sod29-source-video-copy em{font-style:normal;color:var(--s29-muted);font-size:14px}
+.sod29-chain-trail{
+  width:min(820px,100%);margin:0 auto 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+}
+.sod29-chain-trail-step{padding:7px 14px;border:1px solid var(--s29-line);border-radius:999px;color:var(--s29-ink);text-decoration:none;font-weight:800}
+.sod29-chain-trail-step.is-here{border-color:var(--s29-accent);background:color-mix(in srgb,var(--s29-accent) 14%,transparent)}
+.sod29-chain-trail-step small{color:var(--s29-muted);font-weight:700}
+.sod29-chain-trail-sep{color:var(--s29-muted)}
+@media (max-width:640px){.sod29-source-video-card{grid-template-columns:1fr}}
+
+
+/* VIDEO_SEMANTIC_TREE_PROJECTOR_V1 — one shared contextual-video projection in the canonical rail. */
+.sod29-context-videos{
+  display:grid;
+  gap:10px;
+  margin-block:12px 18px;
+}
+.sod29-context-video{
+  display:grid;
+  gap:8px;
+  padding:10px;
+  border:1px solid var(--s29-line);
+  border-radius:16px;
+  background:color-mix(in srgb,var(--s29-panel-soft) 84%,transparent);
+}
+.sod29-context-video-head{
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.sod29-context-video-head b{color:var(--s29-accent-text);font-size:13px}
+.sod29-context-video-head span,
+.sod29-context-video small{color:var(--s29-muted);font-size:12px;line-height:1.55}
+.sod29-context-video video{
+  display:block;
+  width:100%;
+  max-height:330px;
+  object-fit:contain;
+  border-radius:12px;
+  background:#050505;
+}
+
+/* The signal must fit its own button, including a four-digit number in a narrow rail. */
+.sod29-reading-post[data-post-slug] .sod29-reading-number-signal:nth-child(n){
+  container-type:inline-size;
+  min-inline-size:72px;
+}
+.sod29-reading-post[data-post-slug] .sod29-reading-number-signal strong{
+  font-size:clamp(20px,25cqw,38px);
+  letter-spacing:0;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.sod29-reading-source [data-reading-region],
+.sod29-post-continuations [data-reading-region]{
+  scroll-margin-top:max(130px,18vh);
+}
+.sod29-reading-post[data-post-slug] .sod29-reading-number-constellation{
+  width:100%;
+}
+.sod29-reading-post[data-post-slug="bennett-melach-631-78"] .sod29-reading-number-constellation{
+  display:grid;
+}
+
+/* Declared connections remain separate from the historical source body. */
+.sod29-post-continuations{
+  width:min(900px,100%);margin:48px auto;scroll-margin-top:120px;
+}
+.sod29-post-continuations h2{font-size:28px;line-height:1.3;margin:0 0 12px;color:var(--s29-ink)}
+.sod29-post-continuations header>p{font-size:18px;line-height:1.7;color:var(--s29-muted);margin:0 0 24px}
+.sod29-post-continuation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.sod29-post-continuation{
+  display:flex;flex-direction:column;gap:12px;min-width:0;padding:24px;border:1px solid var(--s29-line);
+  border-radius:22px;background:var(--s29-panel);color:var(--s29-ink);text-decoration:none;
+}
+.sod29-post-continuation:hover{border-color:var(--s29-accent)}
+.sod29-post-continuation:focus-visible,.sod29-post-next a:focus-visible{outline:2px solid var(--s29-accent);outline-offset:4px}
+.sod29-post-continuation-type{font-size:14px;color:var(--s29-accent-text)}
+.sod29-post-continuation h3{font-size:22px;line-height:1.4;margin:0}
+.sod29-post-continuation p{font-size:18px;line-height:1.7;margin:0;color:var(--s29-muted)}
+.sod29-post-continuation-open{display:flex;justify-content:space-between;gap:12px;font-size:16px;color:var(--s29-accent-text);margin-top:auto;padding-top:12px}
+.sod29-post-next{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;scroll-margin-top:120px}
+.sod29-post-next a{display:inline-flex;align-items:center;min-height:44px;padding:12px 18px;border:1px solid var(--s29-line);border-radius:14px;color:var(--s29-accent-text);font-size:16px;text-decoration:none}
+.sod29-reading-post>.sod29-surface-tabs{width:min(790px,100%);margin:0 auto 28px;flex-wrap:wrap;justify-content:center}
+.sod29-reading-post>.sod29-surface-tabs>button{flex:1 1 auto;min-inline-size:44px;min-block-size:44px;padding-inline:8px;font-size:var(--s29-type-ui,16px);font-weight:600}
+@media(max-width:360px){
+  .sod29-reading-post>.sod29-surface-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sod29-reading-post>.sod29-surface-tabs>button:last-child:nth-child(odd){grid-column:1 / -1}
+}
+/* Reading alignment is independent of the centered content plane. Authored
+   words/colors stay intact; explicit quote/equation roles keep their treatment. */
+.sod29-reading-source p{text-align:start!important}
+.sod29-reading-source :is(blockquote,.sod-verse) p{text-align:inherit!important}
+.sod29-reading-source p:is(.sod-verse,.sod29-gematria-line){text-align:center!important}
+.sod29-reading-source :is(h1,h2,h3,h4,h5,h6){text-align:start!important}
+.sod29-reading-source :is(blockquote,.sod-verse,.sod29-gematria-line,.sod-poem,[data-content-role="poem"]) :is(h1,h2,h3,h4,h5,h6,p){text-align:inherit!important}
+.sod29-reading-source :is(h1,h2,h3,h4,h5,h6).sod29-gematria-line{text-align:center!important}
+.sod29-reading-source [data-post-equation-line="true"]{text-align:center!important}
+.sod29-reading-source [data-post-text-floor="micro"]{font-size:var(--s29-type-micro,14px)!important;line-height:1.5!important}
+.sod29-reading-source [data-post-text-floor="supporting"]{font-size:max(15px,var(--s29-type-micro,14px))!important;line-height:1.7!important}
+.sod29-reading-source :is(img,video,iframe){max-inline-size:100%!important;box-sizing:border-box}
+.sod29-reading-source table{max-inline-size:100%;display:block;overflow-x:auto}
+.sod29-reading-source :is([data-gem],[data-expression]):is(button,a,[role="button"]){display:inline-flex;align-items:center;min-block-size:44px;min-inline-size:44px;max-inline-size:100%;box-sizing:border-box;white-space:normal;vertical-align:baseline}
+.sod29-post-engine-exploration{padding:12px;border:1px solid var(--s29-line);border-radius:12px;margin-block:8px 16px}
+.sod29-post-engine-exploration p{font-size:15px!important;line-height:1.7!important;color:var(--s29-muted)}
+.sod29-post-engine-exploration button{font:inherit;font-size:var(--s29-type-ui,16px);min-block-size:44px;padding:8px 14px;color:var(--s29-accent-text);background:var(--s29-panel);border:1px solid var(--s29-line);border-radius:10px}
+#post-sources{scroll-margin-top:120px}
+@media(max-width:620px){.sod29-post-continuation-grid{grid-template-columns:1fr}.sod29-post-continuation{padding:20px}}
+
+/* G4 compact reading — cover, single page title, thinner hero. Tokens only. */
+.sod29-reading-hero{margin-bottom:20px;padding:clamp(14px,2.4vw,24px);border-radius:18px;box-shadow:none}
+.sod29-reading-hero-grid{gap:clamp(14px,2.4vw,28px)}
+.sod29-reading-hero h1{margin:6px 0 8px;font-size:clamp(24px,2.6vw,34px);line-height:1.22}
+/* Authored h1 inside the source: never a second giant page title. */
+.sod29-reading-source h1{margin:22px 0 10px;font-size:clamp(21px,2.2vw,27px);line-height:1.28;letter-spacing:-.02em}
+.sod29-reading-source h1[data-source-title="duplicate"]{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;
+}
+@media (max-width:620px){
+  .sod29-reading-hero{padding:14px;border-radius:14px;margin-bottom:14px}
+  .sod29-reading-hero h1{font-size:23px}
+}
+
+/* Source update strip: one compact row, only for proven source fragments. */
+.sod29-update-strip{display:flex;align-items:center;gap:.6rem;margin:.5rem 0;padding:.35rem .7rem;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:999px;min-height:44px;font-size:.88rem}
+.sod29-update-strip-kicker{font-weight:700;opacity:.75;white-space:nowrap}
+.sod29-update-strip-link{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:.1rem;min-height:44px;justify-content:center;cursor:pointer;min-width:0}
+.sod29-update-strip-link:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:8px}
+.sod29-update-strip-link strong{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sod29-update-strip-link small{opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sod29-update-target{outline:2px solid currentColor;outline-offset:6px;border-radius:6px;transition:outline-color .4s}
+@media(max-width:480px){.sod29-update-strip{border-radius:16px;padding:.3rem .6rem}}
+
+/* G4 visual composition fix: single-column hero that wraps title/meta (no blank 2-col height); the duplicate
+   reading spine is gone (page map / context rail own navigation); oversized authored inline type is clamped.
+   Presentation only: the source DOM and text are untouched. */
+.sod29-reading-hero-grid{display:flex;flex-direction:column;align-items:stretch;gap:clamp(8px,1.4vw,14px)}
+.sod29-reading-hero{padding:clamp(10px,1.6vw,16px) clamp(12px,2vw,20px)}
+.sod29-reading-hero-copy h1{margin:2px 0 6px}
+.sod29-reading-source{padding:clamp(18px,3vw,32px) clamp(16px,3.4vw,44px) clamp(24px,3.4vw,40px);border-radius:18px;box-shadow:none}
+.sod29-reading-source :is(p,li,div,span,blockquote,font)[style*="font-size"]{font-size:clamp(16px,1.2vw + 11px,19px)!important;line-height:1.9!important}
+.sod29-reading-source :is(h1,h2,h3,h4)[style*="font-size"],
+.sod29-reading-source :is(h1,h2,h3,h4)[style*="font-size"] :is(span,strong,b,font){font-size:clamp(20px,1.6vw + 12px,26px)!important;line-height:1.3!important}
+.sod29-reading-source :is(h1,h2,h3,h4) :is(span,strong,b,font)[style*="font-size"]{font-size:inherit!important}
+.sod29-reading-source img,.sod29-reading-source video,.sod29-reading-source iframe{max-width:100%;height:auto}
+/* Post video on a phone (ZURIEL 29.11.2026, S-64): a player keeps its own picture ratio and the width of the column. An embedded frame's ratio is
+   written by postReadingHtml2029 (aspect-ratio from its width/height), so height:auto follows the width instead of a frame's 150px default.
+   A WordPress video wrapper with a fixed inline width (<div class="wp-video" style="width:576px">) never runs past the column, which had cut the
+   player's left side and its controls. A stored video is never taller than most of the screen, so its controls are on screen with its picture;
+   its width follows its ratio (the width/height attributes). */
+.sod29-reading-source .wp-video{inline-size:auto!important;max-inline-size:100%!important}
+.sod29-reading-source video{max-block-size:80svh;object-fit:contain}
+/* Centred media rows (postArticleCore2029.js markPostMediaRows2029, ZURIEL 25.11.2026); a WordPress caption box is centred with them. */
+.sod29-reading-source [data-post-media-row="true"]{text-align:center!important}
+.sod29-reading-source [data-post-media-row="true"]>:is(img,video,iframe):only-child{display:block;margin-inline:auto}
+.sod29-reading-source :is(img,video,iframe)[data-post-media-row="true"]:not([data-duplicate-cover="true"]){display:block;margin-inline:auto}
+.sod29-reading-source a[data-post-media-row="true"]{display:block}
+.sod29-reading-source .wp-caption:not(.alignleft):not(.alignright){margin-inline:auto;max-inline-size:100%}
+.sod29-reading-post>.k29-pcm{width:min(1180px,100%);margin:18px auto;padding:10px 14px;border-radius:12px;gap:6px}
+.sod29-reading-post>.k29-pcm>ul>li{padding:8px 10px;border-radius:10px}
+.sod29-reading-post>.k29-pcm h2{font-size:15px}
+.sod29-reading-post{padding-top:10px}
+/* Post summary row (all posts): badge, category chips and the details label are separate items with real gaps,
+   wrap on narrow screens and keep a 44px target; no item may touch the next one. */
+.sod29-post-details>summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-height:44px;cursor:pointer;list-style:none}
+.sod29-post-details>summary::-webkit-details-marker{display:none}
+.sod29-post-details>summary>.k29-cats{gap:8px;flex:0 1 auto}
+.sod29-post-details>summary>.sod29-post-details-label{margin-inline-start:auto;padding-inline-start:12px;white-space:nowrap;color:var(--s29-accent-text);font-size:14px}
+@media(max-width:480px){.sod29-post-details>summary>.sod29-post-details-label{margin-inline-start:0;padding-inline-start:0}}
+
+/* Source update strip: newest in one slim row, the rest behind one disclosure (bounded). */
+.sod29-update-strip{flex-wrap:wrap;border-radius:14px;width:min(1180px,100%);margin-inline:auto}
+.sod29-update-strip-more{margin-inline-start:auto;min-width:0}
+.sod29-update-strip-more>summary{display:inline-flex;align-items:center;min-height:44px;padding-inline:10px;cursor:pointer;font-size:.82rem;opacity:.85}
+.sod29-update-strip-more ul{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.sod29-update-strip-more button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;width:100%;cursor:pointer;font-size:.84rem}
+.sod29-update-strip-more button:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:6px}
+.sod29-update-strip-more small{opacity:.7;white-space:nowrap}
+.sod29-reading-source [id]{scroll-margin-top:96px}
+
+/* Shared Post reading presentation: relation colors mark only proven connections;
+   other numerals use reading ink and the canonical type roles. */
+.sod29-reading-source{font-family:var(--s29-font-body,inherit)}
+/* Colour marks a RELATION, not every number: items that belong to the same relation (e.g. 27.10 -> 2710 -> 271 and the words equal to 271)
+   share one colour (group a / b); everything else stays in the reading ink. Day/parchment use deeper tones for contrast. */
+.sod29-reading-post{--post-link-a:#A56F00;--post-link-b:#B3172F}
+html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-link-b:#FF6B6B}
+.sod29-reading-source :is(.sod29-gematria-value,.sod-numlink,.sod29-gematria-hero,.sod29-gematria-expression,[data-gem]:not(a):not(button)){color:var(--s29-ink)!important}
+.sod29-reading-source [data-link-group="a"]{color:var(--post-link-a)!important;font-weight:850}
+.sod29-reading-source [data-link-group="b"]{color:var(--post-link-b)!important;font-weight:850}
+.sod29-reading-source :is(p[style*="--gold"],p[data-gem]){color:var(--s29-ink)!important;font-family:var(--s29-font-numeric,inherit)}
+.sod29-reading-source .sod29-gematria-hero{min-width:0;min-height:44px;font-size:clamp(2.6rem,5vw,3.8rem)!important;margin:6px auto 8px}
+.sod29-reading-source :is(blockquote,.sod29-source-quote){
+  margin:18px auto;padding:2px 16px;border:0;
+  border-inline-start:2px solid color-mix(in srgb,var(--s29-brand-gold,var(--s29-line-strong)) 55%,transparent);
+  color:var(--s29-ink)!important;font-weight:650;text-align:start;
+}
+.sod29-reading-source small{font-size:14px}
+.sod29-reading-source :is(a,button,summary){min-height:0}
+.sod29-reading-source .sod29-bennet-section{margin-bottom:28px}
+/* Section tabs duplicate the pinned left context (sections) on wide screens; they stay as the compact selector elsewhere. */
+@media(min-width:1280px){.sod29-main-stage.has-context-rail .sod29-reading-post>.sod29-surface-tabs{display:none}}
+/* Post reading cover: one compact whole image (shared media kit does the contain/lightbox work). */
+.sod29-reading-cover{margin:0 auto 20px;width:min(100%,560px);aspect-ratio:1586/992;max-height:min(46vh,360px)}
+/* Space is reserved (reading derivative is 1586x992) so the late-loading image can never shift the page; whole image stays visible. */
+.sod29-reading-cover .sod29-canonical-media-figure{height:100%}
+.sod29-reading-cover .sod29-canonical-media-image.is-primary{height:100%!important;max-height:none;object-fit:contain!important}
+
+
+/* One metadata row, with help depth below it. Flatten only the existing portal
+   wrappers so opening an explanation cannot move its trigger or hide metadata. */
+.sod29-reading-hero-copy{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);align-items:center;gap:4px 12px}
+.sod29-reading-hero-copy>h1{grid-column:1 / -1;grid-row:1;min-width:0;inline-size:100%;justify-self:center;text-align:center;margin-inline:auto}
+.sod29-reading-hero-copy>.sod29-post-details{grid-column:1;grid-row:2;min-width:0}
+.sod29-reading-hero-copy>.sod29-orientation-host,
+.sod29-reading-hero-copy>.sod29-orientation-host>.sod29-entry-orientation-slot.is-in-header,
+.sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark{display:contents}
+.sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-trigger{grid-column:2;grid-row:2}
+.sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{grid-column:1 / -1;grid-row:3;min-width:0;width:100%;max-width:520px;justify-self:end}
+.sod29-reading-hero-copy>.sod29-orientation-host:empty+.sod29-post-details{grid-column:1 / -1}
+.sod29-reading-hero-copy>.sod29-orientation-host:empty{display:none}
+@media(max-width:360px){
+  .sod29-reading-hero-copy{grid-template-columns:minmax(0,1fr)}
+  .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-trigger{grid-column:1;grid-row:3;justify-self:start}
+  .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{grid-row:4}
+}
+/* Number controls inside the story keep clear of the fixed header and command island when scrolled into view. */
+.sod29-reading-source :is([data-contextual-number-focus],[data-gem],.sod-numlink){scroll-margin-block:132px}
+
+/* Inline expressions (פלוני = 123): no box, background or border; real button semantics, 44px target, keyboard focus ring kept. */
+.sod29-reading-source :is(button.sod29-gematria-expression,button.sod29-gematria-value:not(.sod29-gematria-hero),button[data-gem]:not(.sod29-gematria-hero),span[data-gem][role="button"]){
+  appearance:none;-webkit-appearance:none;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:6px;
+  padding:0 .12em;margin:0;font:inherit;font-weight:inherit;cursor:pointer;
+  text-decoration:underline dotted currentColor;text-underline-offset:.28em;
+  display:inline-flex;align-items:center;min-height:44px;min-inline-size:44px;max-inline-size:100%;line-height:inherit;
+}
+.sod29-reading-source :is(button.sod29-gematria-expression,button.sod29-gematria-value:not(.sod29-gematria-hero),button[data-gem]:not(.sod29-gematria-hero),span[data-gem][role="button"]):hover{background:color-mix(in srgb,var(--s29-accent) 8%,transparent)!important}
+.sod29-reading-source :is(button.sod29-gematria-expression,button.sod29-gematria-value:not(.sod29-gematria-hero),button[data-gem]:not(.sod29-gematria-hero),span[data-gem][role="button"]):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+/* Equality lines read as one sentence-weight line, not as rows of controls. */
+.sod29-reading-source .sod29-post-equality{font-weight:800}
+/* Development stations (ZURIEL 7.12.2026): the LETTERS of an equation row are in the relation-yellow family (bright at night, deeper amber on light and parchment, through
+   --post-link-a), never a colour fixed to a number; a method other than the regular one is named in one quiet line under the row (no "regular" label). */
+.sod29-reading-source [data-sod-gem-letters] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--post-link-a)!important;font-weight:850}
+.sod29-reading-source :is([data-sod-method],[data-sod-note]){display:block;margin:-2px 0 6px;color:var(--s29-muted)!important;font-size:13px;font-weight:500;line-height:1.5}
+
+/* Authored Jetpack tiles keep their media/order; obsolete fixed row heights
+   cannot let them overlap the rest of the Post or cover its controls. */
+.sod29-reading-source .tiled-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:12px;max-inline-size:100%;clear:both}
+.sod29-reading-source .tiled-gallery :is(.gallery-row,.gallery-group){display:contents!important}
+.sod29-reading-source .tiled-gallery .tiled-gallery-item{display:block!important;float:none!important;position:relative!important;inline-size:auto!important;block-size:auto!important;min-inline-size:0}
+.sod29-reading-source .tiled-gallery .tiled-gallery-item>a{display:block;inline-size:100%;block-size:auto}
+.sod29-reading-source .tiled-gallery img{display:block;inline-size:100%!important;block-size:auto!important;max-inline-size:100%!important;height:auto!important;width:100%!important}
+/* Elections numerals share Bennett's compact numeric typography. */
+.sod29-reading-source p[style*="--gold"]{font-size:clamp(2.6rem,5vw,3.8rem)!important;line-height:1.05!important;margin-block:.4em .15em!important}
+
+/* Relation colours win over the neutral reading ink above. */
+.sod29-reading-post .sod29-reading-source [data-link-group="a"]{color:var(--post-link-a)!important;font-weight:850}
+.sod29-reading-post .sod29-reading-source [data-link-group="b"]{color:var(--post-link-b)!important;font-weight:850}
+
+/* Historical colours of imported Posts (ZURIEL 16.11.2026: yellow and white from the old site keep their meaning and read in light and dark,
+   including passages with their own black background). postLegacyColor2029.js marks only colours that measure below 4.5:1 on the reading
+   surface of a theme (data-legacy-low) and names their family (data-legacy-tone); each family has a tone per theme with measured contrast
+   (test/post-legacy-color-2029.test.mjs). Authored colours that read stay exactly as authored; the source keeps every colour. */
+.sod29-reading-post{
+  --sod-legacy-red:#B3261E;--sod-legacy-orange:#A84300;--sod-legacy-yellow:#6E5300;--sod-legacy-yellow-mark:rgb(255 214 0 / .42);--sod-legacy-green:#1E6B2E;
+  --sod-legacy-cyan:#00616D;--sod-legacy-blue:#1F4FBF;--sod-legacy-purple:#6A2CA0;--sod-legacy-magenta:#9C1C74;--sod-legacy-white:var(--s29-ink);
+  --sod-legacy-grey:#4A4A4A;--sod-legacy-black:var(--s29-ink);
+}
+html:not([data-theme-2029="light"]):not([data-theme-2029="parchment"]) .sod29-reading-post{
+  --sod-legacy-red:#FF6B6B;--sod-legacy-orange:#FFA04D;--sod-legacy-yellow:#FFE14D;--sod-legacy-green:#5FD47A;--sod-legacy-cyan:#4FD8E6;
+  --sod-legacy-blue:#8AB0FF;--sod-legacy-purple:#C49BFF;--sod-legacy-magenta:#FF7AD9;--sod-legacy-white:var(--s29-ink);--sod-legacy-grey:#B8B8B8;
+  --sod-legacy-black:var(--s29-ink);
+}
+.sod29-reading-source [data-legacy-tone="red"]{--sod-legacy-tone:var(--sod-legacy-red)}
+.sod29-reading-source [data-legacy-tone="orange"]{--sod-legacy-tone:var(--sod-legacy-orange)}
+.sod29-reading-source [data-legacy-tone="yellow"]{--sod-legacy-tone:var(--sod-legacy-yellow)}
+.sod29-reading-source [data-legacy-tone="green"]{--sod-legacy-tone:var(--sod-legacy-green)}
+.sod29-reading-source [data-legacy-tone="cyan"]{--sod-legacy-tone:var(--sod-legacy-cyan)}
+.sod29-reading-source [data-legacy-tone="blue"]{--sod-legacy-tone:var(--sod-legacy-blue)}
+.sod29-reading-source [data-legacy-tone="purple"]{--sod-legacy-tone:var(--sod-legacy-purple)}
+.sod29-reading-source [data-legacy-tone="magenta"]{--sod-legacy-tone:var(--sod-legacy-magenta)}
+.sod29-reading-source [data-legacy-tone="white"]{--sod-legacy-tone:var(--sod-legacy-white)}
+.sod29-reading-source [data-legacy-tone="grey"]{--sod-legacy-tone:var(--sod-legacy-grey)}
+.sod29-reading-source [data-legacy-tone="black"]{--sod-legacy-tone:var(--sod-legacy-black)}
+html[data-theme-2029="light"] .sod29-reading-source [data-legacy-low~="light"],
+html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parchment"],
+html:not([data-theme-2029="light"]):not([data-theme-2029="parchment"]) .sod29-reading-source [data-legacy-low~="dark"]{color:var(--sod-legacy-tone)!important}
+/* yellow keeps its highlighter meaning where its colour must change: a yellow marker under the darker amber */
+html[data-theme-2029="light"] .sod29-reading-source [data-legacy-low~="light"][data-legacy-tone="yellow"],
+html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parchment"][data-legacy-tone="yellow"]{
+  background-image:linear-gradient(transparent 56%,var(--sod-legacy-yellow-mark) 56%);-webkit-box-decoration-break:clone;box-decoration-break:clone;
+}
+/* a passage with its own background keeps its authored colours; text without its own colour reads on it in every theme */
+.sod29-reading-source [data-legacy-panel] :not([data-legacy-color]):not([data-legacy-panel]):not(a){color:inherit}
+.sod29-reading-source [data-legacy-panel="dark"]:not([data-legacy-color]){color:#F5F5F0}
+.sod29-reading-source [data-legacy-panel="light"]:not([data-legacy-color]){color:#172B46}
+.sod29-reading-source [data-legacy-panel="dark"] a:not([data-legacy-color]){color:#FFD27A}
+.sod29-reading-source [data-legacy-panel="light"] a:not([data-legacy-color]){color:#1F4FBF}
+
+/* Keep anchored content and focusable controls above the fixed mobile toolbar. */
+@media (max-width: 768px) {
+  .sod29-reading-post :is([data-sod-unit], [data-map-depth], #post-comments, #post-comments :is(textarea, button), .post-reading-actions, .post-reading-actions button) {
+    scroll-margin-block-end: calc(var(--s29-island-clearance, 104px) + env(safe-area-inset-bottom, 0px) + 12px);
+  }
+}
+
+/* Private post design preview. Use the frame's palette and keep changes inside the article. */
+.sod29-reading-post[data-post-design-preview] .sod29-reading-hero-copy {
+  display: block;
+}
+[data-post-design-preview] .post-design-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+  align-items: start;
+}
+[data-post-design-preview] .post-design-title h1 {
+  margin-block: .25rem;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+[data-post-design-preview] .post-design-series {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .75rem;
+  font-size: .875rem;
+}
+[data-post-design-preview] :is(.post-design-series a, .post-design-title time) {
+  color: var(--s29-accent-text);
+}
+[data-post-design-preview] .post-design-title time {
+  display: block;
+  font-size: .8rem;
+}
+[data-post-design-preview] .post-design-title .sod29-reading-cover {
+  inline-size: 128px;
+  block-size: 80px;
+  margin: 0;
+}
+[data-post-design-preview] .post-design-title .sod29-canonical-media-figure {
+  padding: 0;
+  inline-size: 100%;
+}
+[data-post-design-preview] .post-design-title .sod29-canonical-media-image.is-primary {
+  object-fit: cover !important;
+}
+[data-post-design-preview] .post-design-opening {
+  max-inline-size: 68ch;
+  margin-block: .65rem .25rem;
+  color: var(--s29-ink);
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.6;
+}
+[data-post-design-preview] .sod29-post-details > summary > .sod29-post-details-label {
+  margin-inline-start: 0;
+  padding-inline-start: 0;
+}
+[data-post-design-preview] .post-design-categories {
+  display: grid;
+  justify-items: start;
+  gap: .4rem;
+}
+[data-post-design-preview] .sod29-post-research {
+  margin-block: .25rem .85rem;
+}
+[data-post-design-preview] .sod29-post-research:not([open]) {
+  box-shadow: none;
+}
+[data-post-design-preview] .post-design-links a {
+  overflow-wrap: anywhere;
+}
+.map29-post-context :is(h2, p, ul) {
+  margin: 0;
+}
+.map29-post-context h2 {
+  font-size: 1rem;
+  color: var(--s29-accent-text, var(--s29-ink));
+}
+.map29-post-context ul {
+  list-style: none;
+  padding-inline: 0;
+}
+.map29-post-context ul ul {
+  border-inline-start: 1px solid var(--s29-line);
+  margin-inline-start: .5rem;
+  padding-inline-start: .6rem;
+}
+.map29-post-context :is(a, summary) {
+  display: block;
+  min-block-size: 2rem;
+  padding-block: .5rem;
+  overflow-wrap: anywhere;
+  color: var(--s29-ink);
+}
+.map29-post-context summary {
+  display: list-item;
+  cursor: pointer;
+}
+.map29-post-context a[aria-current="location"] {
+  color: var(--s29-accent-text);
+  font-weight: 700;
+}
+.map29-post-context section {
+  border-block-start: 1px solid var(--s29-line);
+  margin-block-start: .8rem;
+  padding-block-start: .8rem;
+}
+.map29-post-context section li + li {
+  border-block-start: 1px solid var(--s29-line);
+  margin-block-start: .35rem;
+}
+.map29-post-context :is(small, p) {
+  color: var(--s29-muted);
+  font-size: .875rem;
+  line-height: 1.55;
+}
+.map29-post-context-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 72dvh;
+  margin: 0;
+  padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--s29-line);
+  border-radius: 1.25rem 1.25rem 0 0;
+  background: var(--s29-panel);
+  color: var(--s29-ink);
+  overscroll-behavior: contain;
+}
+.map29-post-context-sheet::backdrop { background: rgb(0 0 0 / .55); }
+.map29-post-context-sheet :is(a, summary, button) { min-block-size: 44px; }
+@media (max-width: 760px) {
+  [data-post-design-preview] .post-design-title {
+    align-items: center;
+    gap: .2rem .65rem;
+  }
+  [data-post-design-preview] .post-design-title > div:first-child {
+    display: contents;
+  }
+  [data-post-design-preview] .post-design-title :is(h1, .post-design-series) {
+    grid-column: 1 / -1;
+  }
+  [data-post-design-preview] .post-design-title h1 {
+    font-size: clamp(1.3rem, 5.7vw, 1.65rem);
+  }
+  [data-post-design-preview] .post-design-title .sod29-reading-cover {
+    grid-column: 2;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+  [data-post-design-preview] .post-design-title .sod29-canonical-media-image.is-primary {
+    box-sizing: border-box;
+    padding: 2px;
+  }
+}
+
+/* ONE opening for every Post (ZURIEL 25.11.2026): the Post's own image is a round medallion with a fine gold line above the title; without an image
+   the same gold ring carries a document mark. Document and page draw the same box (no jump). The image stays the only media: it is not repeated below. */
+.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
+.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
+  box-sizing:border-box;inline-size:88px;block-size:88px;width:88px;height:88px;max-height:none;aspect-ratio:1;margin:0 auto 4px;border-radius:50%;overflow:hidden;
+  border:1.5px solid color-mix(in srgb,var(--s29-brand-gold,#b8923a) 80%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--s29-brand-gold,#b8923a) 14%,transparent);
+  flex:none;align-self:center}
+.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
+  content:"";background:color-mix(in srgb,var(--s29-brand-gold,#b8923a) 8%,transparent) center/34px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8923a' stroke-width='1.6'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M9.5 12h5M9.5 16h5'/%3E%3C/svg%3E")}
+.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-figure{height:100%;width:100%;border-radius:50%}
+.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-image.is-primary{height:100%!important;width:100%!important;object-fit:cover!important;border-radius:50%}
+@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
+.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{inline-size:76px;block-size:76px;width:76px;height:76px}}
+/* A compact source opening leads directly into the authored timeline on mobile. */
+@media(max-width:760px){
+  .sod29-reading-post:has(.sod29-reading-source > .research-post-intro + [data-reading-timeline]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{display:none}
+}
+/* The frame's own ring above a Post is replaced by the medallion inside the opening (one medallion, not two). */
+.sod29-root.surface-post .sod29-page-intro .sod29-hero-visual{display:none}
+/* Clean Post (ZURIEL 25.11.2026): no side context column and no "how it works" slot around a Post (the Hall's calm). Elections and Bennett too (ZURIEL 25.11.2026). */
+.sod29-main-stage.has-context-rail:has(.sod29-reading-post){display:contents}
+.sod29-main-stage.has-context-rail:has(.sod29-reading-post)>.sod29-content{width:auto}
+.sod29-main-stage.has-context-rail:has(.sod29-reading-post)>:not(.sod29-content){display:none}
+.sod29-root.surface-post .sod29-entry-orientation-slot:not(.is-in-header){display:none}
+.sod29-reading-post .sod29-reading-hero{width:min(790px,100%);margin-inline:auto}
+.sod29-post-admin-row{width:min(790px,100%);margin:14px auto;border:1px dashed color-mix(in srgb,var(--s29-brand-gold,#b8923a) 55%,transparent);border-radius:12px;padding:0 12px}
+.sod29-post-admin-row>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--s29-muted);font:600 14px/1.4 var(--s29-font-ui)}
+
+/* The Hall's calm for every Post (ZURIEL 25.11.2026): one hero for all (medallion, title, date, chips, details, one action row); the "how it works" mark in the Hall's quiet style. */
+.sod29-reading-post .sod29-post-actions-slot{min-block-size:44px;grid-column:1 / -1;margin-block-start:6px}
+.sod29-reading-post .sod29-post-actions-slot .post-reading-actions{margin:0;inline-size:100%;min-inline-size:0}
+.sod29-reading-post .sod29-post-actions-slot .r29-btn{background:none;border:0;box-shadow:none;font-size:var(--s29-type-micro,14px)}
+.sod29-post-tags{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0}
+.sod29-post-tags a{font-size:13px;color:var(--s29-accent-text,var(--s29-accent));text-decoration:none}
+.post-follow-panel{margin-block-start:8px;padding:10px 12px;border:1px solid var(--s29-line);border-radius:12px;background:var(--s29-panel-soft,var(--s29-panel))}
+.post-follow-panel .sod29-post-follow{margin:0;padding:0;border:0;background:none}
+.post-follow-panel .sod29-post-follow>h2{font-size:15px;margin:0 0 4px}
+.post-follow-panel .sod29-post-follow>p{margin:0 0 8px;font-size:13.5px}
+.post-follow-panel .sod29-post-follow-target h3{font-size:14.5px;margin:6px 0}
+/* the how-it-works mark: the Hall's quiet text button (no pill, no fill) */
+.sod29-reading-post .sod29-learn-mark-trigger{background:none!important;border:0!important;box-shadow:none!important;min-height:44px;padding:0 6px;font-size:var(--s29-type-micro,14px)}
+/* Natural sizes (ZURIEL 25.11.2026): a calm title, small chips in one wrapping row, one compact meta row, one slim action row. */
+.sod29-reading-post .sod29-reading-hero-copy>h1{font-size:clamp(21px,2.6vw,28px);line-height:1.32;margin-block:2px 0}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;grid-column:1 / -1}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{min-height:32px;padding:2px 10px;font-size:13px;gap:5px;inline-size:auto}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat svg{inline-size:14px;block-size:14px}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details{grid-column:1 / -1;justify-self:center}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;min-height:44px}
+.sod29-reading-post .sod29-post-actions-slot{margin-block-start:0;display:flex;justify-content:center}
+.sod29-reading-post .sod29-post-actions-slot .post-reading-action-row{justify-content:center;gap:2px}
+.sod29-reading-post .sod29-post-actions-slot .post-reading-action-row .r29-btn{padding-inline:10px}
+.sod29-reading-post .sod29-reading-hero{padding-block:clamp(12px,2vw,18px)}
+@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{font-size:12.5px;padding-inline:8px}}
+.sod29-reading-post .sod29-reading-hero-copy{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{display:flex;justify-content:center;order:5}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host:empty{display:none}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark,.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-entry-orientation-slot{display:block}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-trigger{grid-column:auto;grid-row:auto;justify-self:auto}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details{order:4}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-post-actions-slot{order:6;inline-size:100%}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-learn-mark-disclosure,.sod29-reading-post .sod29-learn-mark-disclosure{grid-column:auto;max-width:520px;text-align:start}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-reading-byline{justify-content:center;text-align:center;margin:0}
+.sod29-reading-post .sod29-reading-byline{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 12px}
+.sod29-reading-post .sod29-reading-modified{color:var(--s29-muted)}
+/* Post details, compact (ZURIEL 25.11.2026): small lines and small tags; nothing the hero already says. */
+.sod29-reading-post .sod29-post-details-body{display:grid;gap:4px;padding-block:6px;font-size:14px;line-height:1.6;text-align:center;justify-items:center}
+.sod29-reading-post .sod29-post-details-body p{margin:0}
+.sod29-reading-post .sod29-post-tags{justify-content:center}
+.sod29-reading-post .sod29-reading-source-line{font-weight:400;font-size:13px;color:var(--s29-muted)}
+@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-copy>.k29-cats{gap:4px}.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{min-height:28px;font-size:12px;padding:1px 8px}}
+/* Touch targets 44×44 with compact looks (ZURIEL 25.11.2026): a small chip or tag keeps its small look and gets a full 44px press area; rows are spaced so the areas do not overlap. */
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats{row-gap:16px}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat{position:relative}
+.sod29-reading-post .sod29-reading-hero-copy>.k29-cats .k29-cat::after{content:"";position:absolute;inset-block:-8px;inset-inline:-4px}
+.sod29-post-tags{gap:0 4px}
+.sod29-post-tags a{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:6px}
+.sod29-post-tags a{min-inline-size:44px;justify-content:center}
+.sod29-post-details{max-inline-size:100%}
+.sod29-post-details-body .post-connections{
+  inline-size:min(100%,38rem);display:grid;justify-items:center;gap:.5rem;margin:0
+}
+.sod29-post-details-body .post-connections-group{min-inline-size:0;display:grid;justify-items:center;gap:.15rem}
+.sod29-post-details-body .post-connections .k29-cats{justify-content:center}
+.sod29-post-details-body .post-connections .k29-cat{
+  white-space:normal;line-height:1.4;max-inline-size:100%;min-inline-size:44px
+}
+.sod29-post-details-body .post-connection-finding{
+  box-sizing:border-box;display:flex;align-items:center;min-block-size:44px;inline-size:100%;
+  margin-block:3px;padding:.55rem .8rem;text-align:start;text-decoration:none;overflow-wrap:anywhere
+}
+.sod29-post-comments>details>summary{display:flex;align-items:center;min-block-size:44px}
+
+/* Page help sits where the Hall puts it (ZURIEL 26.11.2026): the inline-end corner of the opening, 14px from the top and 16px from the side, the same quiet "? מה זה?". */
+.sod29-reading-post .sod29-reading-hero{position:relative}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{position:absolute;inset-block-start:13px;inset-inline-end:15px;z-index:5;display:block;order:0;width:auto}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-entry-orientation-slot,
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark{display:block;position:static}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark.scope-surface{position:relative}
+.sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{width:min(520px,calc(100vw - 32px));max-width:none;justify-self:auto;grid-column:auto;grid-row:auto}
+@media(max-width:760px){
+  .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{
+    position:static;order:3;inline-size:100%;min-inline-size:0;text-align:center
+  }
+  .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{
+    position:static;inline-size:min(100%,520px);box-sizing:border-box;margin-inline:auto
+  }
+  /* The authored timeline can start sooner when its closed disclosures share one row. */
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure)){
+    display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;column-gap:10px
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>*{
+    grid-column:1 / -1;order:0
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-post-details{
+    grid-column:1;grid-row:4
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-orientation-host{
+    grid-column:2;grid-row:4
+  }
+}
+@media(max-width:360px){
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-grid>.sod29-reading-cover{
+    inline-size:60px;block-size:60px;width:60px;height:60px
+  }
+}
+
+/* Public connections: one compact row before the continue-reading line, in the Post's own chip language. Every chip is a 44px target and the rows touch without overlapping:
+   the pill is drawn 32px high inside it. */
+.post-connections{width:min(790px,100%);margin:14px auto 4px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.post-connections-kicker{color:var(--s29-muted);font-size:var(--s29-type-micro,14px);font-weight:600}
+.post-connections .k29-cats{display:flex;flex-wrap:wrap;gap:0 6px;min-width:0}
+.post-connections .k29-cat{min-height:44px;padding:0 14px;border:0;background:none;font-size:13px;gap:6px;inline-size:auto;position:relative;isolation:isolate}
+.post-connections .k29-cat::before{content:"";position:absolute;inset:6px 0;z-index:-1;border:1px solid var(--s29-line);border-radius:999px;background:var(--s29-panel-soft)}
+.post-connections .k29-cat:hover::before{border-color:var(--s29-brand-gold)}
+.post-connections .k29-cat b{font-weight:700;color:var(--s29-accent-text)}
+@media(max-width:760px){
+  .post-connections{flex-wrap:nowrap}
+  .post-connections-kicker{flex:none}
+  .post-connections:not(.is-open) .k29-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .post-connections .k29-cat{flex:none;white-space:nowrap}
+}

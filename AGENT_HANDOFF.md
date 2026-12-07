@@ -1,82 +1,134 @@
 # SOD1820 — AGENT HANDOFF
 
-Status: canonical bootstrap pointer. It does not replace live verification.
-Last updated: 2026-09-04.
+Work, ChatGPT, Codex and Claude use the [site-check procedure](docs/site-check-2029.md) when asked to test the site or accept a visual change. It routes to the existing GitHub guest and isolated QA runs and the relevant Design V2 checks.
 
-## Mandatory bootstrap
 
-Before substantial work, every agent must reconcile:
-1. origin/main
-2. live Supabase project linswmnnkjxvweumprav
-3. recent project work logs
-4. relevant decision records
-5. active rules and project codex
-6. SOD1820_MASTER_STATE.md
-7. SOD1820_MASTER_ROADMAP.md
-8. domain-specific contracts
+## הוראה מחייבת — מדווחים לצוריאל בלבד (v17, 14.10.2026)
 
-Do not conclude that something is missing, duplicated, stale, abandoned, or unknown until these sources are reconciled.
+**אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
+החוק הפעיל `inter_agent_coordination_law v18` (נושא את כלל הדיווח של v17 ללא שינוי) מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
+All agents report to ZURIEL in their active user conversation and write passive work_log records with to_actor=ZURIEL and dispatch_kind/state=NULL. No GPT-directed assignments, RESULT_WAKE, ACK waits or delivery retries. Do not automatically activate another agent to satisfy a reporting requirement; new activation requires explicit user instruction.
+**ONE FILE / SCOPE — ONE ACTIVE WRITER remains mandatory.** Read relevant current ownership before editing; use isolated branches/worktrees. Do not overwrite overlapping work or treat branch isolation as ownership transfer. A real conflict is reported to ZURIEL; independent work continues. Record scope, exact base/head, files, outcome and tests in one bounded BEFORE/AFTER batch. No per-step message chatter.
+Historical records are retained. No product semantics, visual ownership or release permission is changed. The live database guard blocks GPT delivery; repository changes do not authorize a site deployment.
 
-## Current frame
 
-- Roadmap: SOD1820_MASTER_ROADMAP.md — v5.3
-- Master State: SOD1820_MASTER_STATE.md
-- Research OS: docs/research-os-canonical-lock-v1.md
-- Principle: One Tree · One Research OS · Many Lenses
-- Tools remain independent domains. The Hall and Research OS connect the research journey; they do not replace tool engines.
-- Human Gate controls canonical promotion.
-- research_items = personal workspace membership
-- research_objects = durable research assertions/candidates
-- nodes + edges = canonical knowledge graph
+Status: coordination / provenance pointer only. It does not replace live verification, the Owner Index, or the active `inter_agent_coordination_law`.
 
-## Reconciliation note — 2026-09-04
+## When to read this file
 
-An independent audit initially interpreted recent GPT+Zuriel work around Research Objects, Human Gate, Truth Axes and PR flow as a parallel operating system.
+Read this file when:
+- an active assignment/handoff points here;
+- reconciling branch provenance, stale documentation, or agent-to-agent transfer;
+- investigating whether work is missing, duplicated, superseded, or already landed elsewhere.
 
-After reviewing the actual GPT work trail, that interpretation was corrected:
-- it is not a parallel OS;
-- it is operational use/evolution of the already-contracted Research OS;
-- research_objects and decision_ledger predate the recent GPT work;
-- Human Gate is an established project concept;
-- the growth of research_objects from 124 to 680 was explained by documented research operations;
-- no automatic promotion of those research candidates to canonical graph truth was identified.
+Do **not** treat this file as a mandatory startup read for every task.
 
-Do not reopen this as an unknown parallel GPT system unless new live evidence contradicts the reconciliation.
+## Default task start
 
-## Branch archaeology rule
+The active entry contract is the current `inter_agent_coordination_law`.
 
-An unmerged branch after the 2026-09-01 history rewrite does not prove missing production work.
+Default sequence:
+1. natural-language task → intent / capability / domain;
+2. resolve the current canonical owner from `SOD1820_MASTER_OWNER_INDEX.md` + live owner infrastructure;
+3. load the owner + minimum direct dependencies under the active Read Budget;
+4. inspect recent relevant `work_log` / assignments;
+5. verify the live source appropriate to the task;
+6. execute → verify → handoff.
 
-Required order:
+Full Master State, full Roadmap, all rules, all `project_codex`, this file, and broad branch archaeology are loaded only when the task actually requires them.
+
+## Authority boundaries
+
+- live DB + `origin/main` + relevant Production = live reality/evidence;
+- current domain owner = domain semantics;
+- Master State = documented state;
+- Roadmap = navigation/priority;
+- work_log = coordination/provenance;
+- Owner Index = routing map;
+- adapters, codex pointers, prompts, memory and conversation = context/pointers only.
+
+Documentation lag is not parallel architecture. If an active adapter conflicts with a current owner/live state, mark DRIFT and follow the live owner/state.
+
+## Assignment / claim protocol
+
+A claimable handoff should identify:
+
+`actor · FROM/TO · task_key · primary_owner · priority · mode=WRITE|READ_ONLY · scope · dependencies · do_not_touch · verification · stop_condition · expected_output · release_authorization_state · handoff_to`
+
+Before `CLAIMED_WRITE`, reverify current main/DB/owner and scan for overlapping active writers.
+
+**ONE TASK KEY / ONE SCOPE — ONE PRIMARY WRITER.** A second agent may challenge READ_ONLY unless ownership is explicitly transferred in `work_log`.
+
+## Provenance before recovery
+
+An unmerged branch never proves lost work.
+
+Required order when recovery is actually relevant:
 1. inspect branch provenance;
-2. compare payload to current main;
+2. compare payload with current main;
 3. check whether equivalent work landed elsewhere;
-4. classify ARCHIVE, INSPECT, RECOVER, or SUPERSEDED;
-5. never merge an old branch wholesale merely because it is unmerged.
+4. classify `ARCHIVE | INSPECT | RECOVER | SUPERSEDED`;
+5. never merge an old branch wholesale merely because it exists.
 
-Known example:
-claude/gematria-lists-organization-u39nlj is a preservation/research snapshot. Its v1/v2 master classifications are superseded; v3 is research metadata/candidate material, not a second production corpus.
+Historical examples and old audit notes are evidence only; they are not startup authority.
 
-## Before implementation
+## Before declaring missing / duplicate
 
-Verify current implementation on main, live DB state for DB-dependent claims, recent work in the same domain, existing Human Gates, and whether the capability already exists under another route/name/branch.
+Use only the smallest relevant evidence set:
+- current-main implementation evidence;
+- live DB evidence when the claim depends on DB state;
+- recent work provenance for the active scope;
+- the current canonical owner/contract.
 
-## Before declaring missing or duplicate
-
-Require current-main evidence, live-DB evidence where relevant, recent-work provenance, and the relevant contract/roadmap statement. If evidence is incomplete, use UNKNOWN / NEEDS RECONCILIATION.
+If evidence is incomplete, use `UNKNOWN / NEEDS RECONCILIATION` rather than inventing a new system.
 
 ## Closing protocol
 
 After meaningful work:
-1. record work provenance;
-2. record a decision only when a real decision occurred;
-3. update canonical docs only when canonical state changed;
-4. keep superseded history additive;
-5. record PR/commit/deploy state;
-6. reconcile again against current main and live DB.
+1. record exact implementation/release states separately;
+2. preserve branch/PR/commit/query evidence;
+3. record real blockers/open threads;
+4. include `השפעה על התיעוד הקנוני` in the passive AFTER. Record `אין שינוי נדרש` when the documented state still matches. Otherwise give the document and section, what changed, `תוקן` or `ממתין`, and who owns the follow-up. Update the affected canonical section when its documented state changes;
+5. preserve superseded history additively;
+6. rescan main/DB/work_log before declaring DONE/LIVE/CLOSED;
+7. leave `handoff_to` for any dependent actor.
+8. close the loop (law v19 §95): before writing, `node scripts/closure-gate-2029.mjs --scope <paths> --task <key> --actor <actor> --worklog <export>`; the AFTER carries the closure block and passes `--after`:
+   ```
+   ענף: <name>@<sha> · מאחורי main <n>
+   PR: #<n> · טיוטה|פתוח|סגור · <class> · <deploy_on_request state>
+   בעלות: <actor> · <task_key>
+   היסטוריה: מחליף / המשך של / הוחלף ב <PR|commit|work_log id>
+   מצב: PLANNED | IMPLEMENTED | MERGED | DEPLOYED | VERIFIED (only what the evidence shows)
+   פעולת סגירה: <exact action> · <who approves>
+   חוזה: <id> v<n> §<section> · IMPLEMENTED(<existing repo path>) | DECIDED(<ZURIEL work_log id>) | OPEN(<reason>)
+   ```
+   One contract line per contract that applies, or `חוזה: אין חוזה שחל · <reason>` (refused when UI files were touched). "Done" is refused while any line is OPEN. At the approval gate, `--merge-check <n> --head <sha>` checks ownership, live claims, work without a PR and recorded exceptions.
 
-## Documentation drift
+**Release record stages** (ZURIEL 1.12.2026). This applies `inter_agent_coordination_law` §13 (one BEFORE and one AFTER per scope), §20 (one handoff at session end) and §43 (one closing AFTER) to a release. It adds no record type, field or approval, and every merge, deploy or DB action still needs its own explicit approval of an exact SHA or statement. One task key per release scope (one approved PR or commit, DB statement set or bundle); unrelated analysis gets its own key. A release scope keeps at most:
+- BEFORE: the claim, the scope, the base and the exact candidate head that will be presented for approval;
+- AFTER: written once the approved action has run: the approval as given (action and exact SHA or statement), MERGED / APPLIED / DEPLOYED / LIVE / VERIFIED as separate states, and the acceptance evidence when it finished in the same session. A separately approved DB, migration or Edge Function action gets its AFTER right after it runs;
+- ACCEPTANCE: only when post-deploy acceptance finishes after the AFTER;
+- BLOCKED or HANDOFF: only when a gate fails, a decision is needed, the session ends before the AFTER, or write ownership moves.
 
-If implementation or live data is newer than the docs, label STALE DOCUMENTATION. Do not reinterpret the live system as a parallel architecture merely because the documentation lagged.
+Waiting for approval, a new candidate head, scheduling and intermediate checks are reported in the conversation, not as rows of their own; a new head still needs a new approval and is named in the AFTER. Keep one exact SHA per approved object, and cite the release receipt (`legacy-production-lock`), the canary commit status `sod1820/post-deploy-canary` and its run by URL instead of retyping base, tree or manifest hashes.
 
-Rule: Reconciliation before construction. Provenance before recovery. Evidence before interpretation.
+## Release boundary
+
+`DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`.
+
+No handoff, branch, audit, or AFTER row grants release authority. Merge/deploy requires explicit ZURIEL authorization such as `תעלה` plus fresh release gates.
+
+## G1 fresh-agent acceptance
+
+A materially different active adapter/runtime is not G1-reconciled until a fresh session can, without prior conversation/project memory:
+- resolve the right current owner;
+- load minimum dependencies only;
+- find relevant work_log context;
+- verify the correct live source;
+- report stale-pointer conflicts;
+- avoid unrelated bulk reads;
+- avoid inventing a parallel owner/context system.
+
+Static wording alone is not acceptance evidence.
+
+Rule: Reconciliation before construction · Provenance before recovery · Evidence before interpretation.

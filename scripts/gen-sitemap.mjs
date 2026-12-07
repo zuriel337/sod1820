@@ -1,3 +1,4 @@
+import { publicPostHref } from "../src/lib/publicPostUrls.js";
 // ⚠️ הוחלף ב-api/sitemap.js — מפת אתר *חיה* (serverless) שמתעדכנת לבד בכל בקשה.
 // הקובץ הזה נשאר רק כגיבוי/הרצה ידנית offline. אל תריץ אותו לפרודקשן: הוא כותב
 // public/sitemap.xml, וקובץ סטטי כזה "מסתיר" את ה-rewrite של /sitemap.xml→/api/sitemap
@@ -28,11 +29,10 @@ const STATIC = [
   { loc: '/broadcasts',   priority: '0.6', changefreq: 'daily'   },
   { loc: '/forum',        priority: '0.7', changefreq: 'daily'   },
   { loc: '/timeline',     priority: '0.8', changefreq: 'weekly'  },
-  { loc: '/numbers',      priority: '0.6', changefreq: 'monthly' },
   { loc: '/gematria',     priority: '0.8', changefreq: 'monthly' },
   { loc: '/name',         priority: '0.6', changefreq: 'monthly' },
   { loc: '/journey',      priority: '0.5', changefreq: 'monthly' },
-  { loc: '/beit-midrash', priority: '0.8', changefreq: 'weekly'  },
+  { loc: '/world',        priority: '0.9', changefreq: 'daily'   },
   { loc: '/code',         priority: '0.6', changefreq: 'monthly' },
   { loc: '/post',         priority: '0.9', changefreq: 'daily'   },
   { loc: '/archive',      priority: '0.8', changefreq: 'weekly'  },
@@ -66,7 +66,7 @@ async function main() {
   for (;;) {
     const { data, error } = await supabase
       .from('posts')
-      .select('slug, modified, date')
+      .select('id, slug, source, link, wp_id, modified, date')
       .order('date', { ascending: false })
       .range(from, from + PAGE - 1);
     if (error) { console.error('Supabase error:', error.message); break; }
@@ -77,7 +77,7 @@ async function main() {
       // סלאגים מוורדפרס כבר מקודדי-URL (%d7%aa...). encodeURI היה מקודד שוב את ה-% ל-%25
       // וגורם לקידוד-כפול שגוי שלא תואם ל-canonical. לכן מקודדים רק סלאגים בעברית "נקייה".
       const encodedSlug = p.slug.includes('%') ? p.slug : encodeURI(p.slug);
-      urls.push({ loc: '/' + encodedSlug, lastmod, changefreq: 'monthly', priority: '0.7' });
+      urls.push({ loc: publicPostHref(p), lastmod, changefreq: 'monthly', priority: '0.7' });
     }
     if (data.length < PAGE) break;
     from += PAGE;

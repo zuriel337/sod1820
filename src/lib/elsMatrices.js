@@ -2,15 +2,49 @@
 // קריאה ציבורית למאושרות (status=published). כתיבה/אישור דרך RPC (SECURITY DEFINER).
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
 
-const COLS = "id,slug,title,search_term,scope,skip_distance,direction,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
+const COLS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,engine_detail,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
 
-// ספריית-הצפנים הראשית (וגם גלריית-הכלי/בית) — מאושרות, **בלי תיקיית-המחקר** (source='research').
-// אלה חיים רק בתיקייה הנסתרת /codes/מחקר (getResearchMatrices). כך המחקר לא מוצג לכל מי שנכנס.
+// Cards need metadata only. The full saved positions are fetched on explicit open.
+const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + ",saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library";
+const REVIEW_COLS = `${LIBRARY_COLS},term_norm,engine_detail`;
+
+// The native library reads the same rows under the caller's RLS. Pagination never
+// silently turns an arbitrary first 100 records into the complete collection.
+export async function getMatrixLibraryPage({ view = "public", userId, query = "", offset = 0, pageSize = 24 } = {}) {
+  if (view !== "mine" && view !== "review") {
+    const { publicLibraryQuery2029, readPublicLibraryRows2029 } = await import("./research/publicLibraryContinuity2029.js");
+    const spec = publicLibraryQuery2029({ kind: "codes", sort: "date", q: query, offset, limit: pageSize });
+    const rows = await readPublicLibraryRows2029(spec);
+    return { rows: rows.slice(0, spec.pageSize), more: rows.length > spec.pageSize };
+  }
+  if (!supabase) throw new Error("library_unavailable");
+  if (view === "mine" && !userId) return { rows: [], more: false };
+  const size = Math.max(1, Math.min(48, Math.trunc(Number(pageSize)) || 24));
+  const start = Math.max(0, Math.trunc(Number(offset)) || 0);
+  const reviewView = view === "review";
+  let request = supabase.from("els_records").select((reviewView ? REVIEW_COLS : LIBRARY_COLS) + ",status,visibility,owner_user_id");
+  if (view === "mine") request = request.eq("owner_user_id", userId);
+  // Remove PostgREST filter syntax, while retaining Hebrew terms and normal titles.
+  const words = String(query).replace(/[%,()."\\]/g, " ").trim().slice(0, 120);
+  if (words) request = request.or(`search_term.ilike.%${words}%,title.ilike.%${words}%`);
+  const { data, error } = await request.order("created_at", { ascending: false }).order("id", { ascending: false }).range(start, start + size);
+  if (error) throw error;
+  return { rows: (data || []).slice(0, size), more: (data || []).length > size };
+}
+
+export async function getMatrixById(id) {
+  if (!supabase || !id) return null;
+  const { data, error } = await supabase.from("els_records").select(COLS + ",status,visibility,owner_user_id").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data || null;
+}
+
+// Recent public publications from all sources for the existing embedded gallery.
 export async function getSavedMatrices(limit = 100) {
   if (!supabase) return [];
   try {
     const { data } = await supabase.from("els_records").select(COLS)
-      .eq("status", "published").or("source.is.null,source.neq.research")
+      .eq("status", "published").eq("visibility", "public")
       .order("created_at", { ascending: false }).limit(limit);
     return data || [];
   } catch { return []; }
@@ -29,13 +63,12 @@ export async function getSystemCiphers(limit = 20) {
   } catch { return []; }
 }
 
-// 🔬 תיקיית-המחקר (נסתרת) — רק צפני-מחקר מאושרים. עדשה על els_records where source='research'.
-// לא מקושרת מהתפריט/בית/כלי — רק מי שנכנס לכתובת /codes/מחקר רואה (unlisted).
+// Public research publications are also available as a filtered collection.
 export async function getResearchMatrices(limit = 100) {
   if (!supabase) return [];
   try {
     const { data } = await supabase.from("els_records").select(COLS)
-      .eq("status", "published").eq("source", "research")
+      .eq("status", "published").eq("visibility", "public").eq("source", "research")
       .order("importance", { ascending: false }).order("created_at", { ascending: false }).limit(limit);
     return data || [];
   } catch { return []; }
@@ -52,7 +85,7 @@ export async function getMatrixBySlug(slug) {
   try {
     let token = SUPABASE_ANON;
     try { const { data: s } = await supabase.auth.getSession(); if (s?.session?.access_token) token = s.session.access_token; } catch { /* אנונימי */ }
-    const url = `${SUPABASE_URL}/rest/v1/els_records?slug=eq.${encodeURIComponent(slug)}&select=${COLS},status&limit=1`;
+    const url = `${SUPABASE_URL}/rest/v1/els_records?slug=eq.${encodeURIComponent(slug)}&select=${COLS},status,visibility,owner_user_id&limit=1`;
     const res = await fetch(url, {
       cache: "no-store",
       headers: { apikey: SUPABASE_ANON, Authorization: `Bearer ${token}`, Accept: "application/json" },
@@ -63,7 +96,7 @@ export async function getMatrixBySlug(slug) {
   } catch {
     // נפילה ל-supabase-js אם ה-fetch נכשל (רשת/CORS חריג) — לפחות נטען, גם אם דרך הקאש
     try {
-      const { data } = await supabase.from("els_records").select(COLS + ",status").eq("slug", slug).maybeSingle();
+      const { data } = await supabase.from("els_records").select(COLS + ",status,visibility,owner_user_id").eq("slug", slug).maybeSingle();
       return data || null;
     } catch { return null; }
   }
@@ -147,6 +180,38 @@ export async function getMatricesByOwner(uid, limit = 200) {
 // מחזיר {ok:true,self_published} או {ok:false,error:'not_owner'|'not_found'|'not_authenticated'}.
 export async function selfPublishMatrix(id, on = true) {
   const { data, error } = await supabase.rpc("self_publish_matrix", { p_id: id, p_on: on });
+  if (error) throw error;
+  return data;
+}
+
+// 📚 בקשת אישור לספרייה המרכזית — בעלים בלבד, רק על צופן שפורסם בדף שלי. אינה מאשרת דבר: האישור נשאר בידי המנהל (moderate_els_matrix).
+// מחזיר {ok:true,status} או {ok:false,error:'not_public'|'withheld'|'not_owner'|'not_found'|'not_authenticated'}.
+export async function requestLibraryReview(id, on = true) {
+  const { data, error } = await supabase.rpc("request_els_library_review", { p_id: id, p_on: on });
+  // Deploy-order safety: before the SQL is applied the function does not exist (PGRST202 / 404). Say so; never throw a raw error at the owner.
+  if (error?.code === "PGRST202" || error?.status === 404) return { ok: false, error: "unavailable" };
+  if (error) throw error;
+  return data;
+}
+
+// 💡 צפנים חזקים של המשתמש עצמו — המלצה פרטית לבעלים בלבד (heuristic לא מכויל). ריק כשאין.
+export async function getMyStrongCiphers() {
+  const { data, error } = await supabase.rpc("els_my_strong_ciphers", {});
+  if (error?.code === "PGRST202" || error?.status === 404) return [];   // SQL not applied yet: no recommendation, nothing breaks
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+}
+
+// ✏️🗑 ניהול הצפנים שלי — בעלים בלבד, ורק על רשומה שלא אושרה לפרסום (status != 'published').
+// RPC מחזיר {ok:true} או {ok:false,error:'not_authenticated'|'not_found'|'not_owner'|'published_locked'|'invalid_title'}.
+export async function renameMyMatrix(id, title) {
+  const { data, error } = await supabase.rpc("rename_my_els_matrix", { p_id: id, p_title: title });
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteMyMatrix(id) {
+  const { data, error } = await supabase.rpc("delete_my_els_matrix", { p_id: id });
   if (error) throw error;
   return data;
 }
