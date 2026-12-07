@@ -4,6 +4,7 @@
 
 import { annotateLegacyColors2029, legacyColorRules2029 } from "./postLegacyColor2029.js";
 import { thumb } from "../img.js";
+import { calcGem } from "../gematriaCore.js";
 
 export const clean = (value) => value == null ? "" : String(value).trim();
 
@@ -58,7 +59,7 @@ function withoutNestedBlocks(body) {
   }
   return out;
 }
-function scopeCssBlock(css, scope) {
+function scopeCssBlock(css, scope, acceptsSelector) {
   const out = []; let index = 0;
   while (index < css.length) {
     const state = { quote: null }; let end = index, paren = 0;
@@ -81,18 +82,37 @@ function scopeCssBlock(css, scope) {
     if (!prelude) continue;
     if (prelude[0] === "@") {
       const name = (/^@([-\w]+)/.exec(prelude) || [])[1]?.toLowerCase();
-      if (name === "media" || name === "supports") { const inner = scopeCssBlock(body, scope); if (inner.length) out.push(`${prelude.replace(/\s+/g, " ")} {${inner.join("\n")}}`); }
+      if (name === "media" || name === "supports") { const inner = scopeCssBlock(body, scope, acceptsSelector); if (inner.length) out.push(`${prelude.replace(/\s+/g, " ")} {${inner.join("\n")}}`); }
       continue;
     }
     const declarations = withoutNestedBlocks(body).trim();
-    const selectors = postCssSelectors(prelude).map(selector => `${scope} ${selector.replace(/\s+/g, " ")}`);
+    const selectors = postCssSelectors(prelude).filter(acceptsSelector).map(selector => `${scope} ${selector.replace(/\s+/g, " ")}`);
     if (selectors.length && declarations) out.push(`${selectors.join(",")} {${declarations}}`, ...legacyColorRules2029(selectors, declarations));
   }
   return out;
 }
-export function scopePostStyleText2029(text, scope = ".sod29-reading-source") {
+export function scopePostStyleText2029(text, scope = ".sod29-reading-source", acceptsSelector = () => true) {
   const css = String(text || "").replace(/\/\*[\s\S]*?(?:\*\/|$)/g, "").replace(/<!--|-->/g, "");
-  return scopeCssBlock(css, scope).join("\n");
+  return scopeCssBlock(css, scope, acceptsSelector).join("\n");
+}
+
+const RESEARCH_READER_SELECTOR = /(?:^|[^\w-])\.(?:research-[\w-]+|letter-shade-\d+)(?![\w-])/;
+
+// Adopt the researcher template into the same Royal reader on the server and client.
+// Content, selectors outside the template, and source HTML in storage retain their owners.
+function adoptResearchReader(root) {
+  const stack = root.querySelector(".research-reading[data-sod-update-stack][data-reading-timeline]");
+  if (!stack?.querySelector(".research-timeline-stop > [data-sod-unit] > [data-map-depth]")) return false;
+  stack.classList.add("r29", "r29-hall");
+  if (stack.previousElementSibling?.matches(".research-post-intro")) {
+    stack.previousElementSibling.classList.add("r29", "r29-hall");
+  }
+  for (const stop of stack.querySelectorAll(":scope > .research-timeline-stop")) {
+    stop.setAttribute("data-update-unit", "");
+    stop.querySelector(":scope > [data-sod-unit]")?.setAttribute("data-reading-timeline-unit", "");
+  }
+  for (const number of stack.querySelectorAll(".research-front-number[data-gem]")) number.classList.add("r29-coin");
+  return true;
 }
 
 // Presentation containment over the authored source, not an HTML sanitizer or
@@ -163,8 +183,10 @@ export function postReadingHtml2029(html, { videoPosters = null } = {}) {
   }
   // Authored <style> blocks keep their rules, scoped to the reading source, by a portable scoping of the text (below): the same text in every
   // DOM. The browser's CSSOM parses and serializes differently from a server DOM, which removed these blocks on the server (16.11.2026).
+  const royalResearchReader = adoptResearchReader(template.content);
   for (const style of template.content.querySelectorAll("style")) {
-    const scoped = scopePostStyleText2029(style.textContent || "");
+    const scoped = scopePostStyleText2029(style.textContent || "", undefined,
+      royalResearchReader ? (selector) => !RESEARCH_READER_SELECTOR.test(selector) : undefined);
     if (scoped) { style.textContent = scoped; style.setAttribute("data-post-scoped-style", "true"); } else style.remove();
   }
   // Authored colours readable in every theme, the source untouched (postLegacyColor2029.js).
@@ -187,9 +209,56 @@ export function markLegacyEqualityLines(content = "") {
   const hebrew = '[א-ת][א-ת\\u0591-\\u05C7 ״׳"\\x27-]{0,70}';
   const forward = new RegExp('(^|>|\\n)(' + hebrew + ')\\s*=\\s*(<span\\b[^>]*>)?(\\d{1,9})(<\\/span>)?(?:\\s*=\\s*(' + hebrew + '))?(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
   const reverse = new RegExp('(^|>|\\n)(\\d{1,9})\\s*=\\s*(' + hebrew + ')(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
-  return String(content).split(/(<(?:a|button|script|style|pre|code)\b[^>]*>[\s\S]*?<\/(?:a|button|script|style|pre|code)>)/gi).map((part, index) => index % 2 ? part : part
+  return String(content).split(/(<(?:a|button|script|style|pre|code)\b[^>]*>[\s\S]*?<\/(?:a|button|script|style|pre|code)>)/gi).map((part, index) => index % 2 ? part : markInlineEqualities(part
     .replace(forward, (match, start, phrase, span, number, endSpan, other) => `${start}${operand(phrase)} = ${span || ""}${operand(number, true)}${endSpan || ""}${other ? ` = ${operand(other)}` : ""}`)
-    .replace(reverse, (match, start, number, phrase) => `${start}${operand(number, true)} = ${operand(phrase)}`)).join("");
+    .replace(reverse, (match, start, number, phrase) => `${start}${operand(number, true)} = ${operand(phrase)}`), operand)).join("");
+}
+
+// The same marking for an equality INSIDE running text or a title or a bold phrase ("אריה = 216", "ואנו בשנת 2026: 26 = יהוה", "<strong>בן דוד = 66</strong>"; ZURIEL 7.12.2026:
+// "גם הביטוי וגם המספר" open the Number window). The expression is never guessed from prose: it is the shortest run of words before "=" whose regular value IS the stated
+// number (the sentence around it stays text); with no such run it is marked only when it is the whole short segment that opens its block (a title or a line, at most three
+// words), which is the whole-line rule above. A claim whose words do not carry the number (another method, a sentence) is left as it was; its number is still the Post's own
+// marking when it has one. Same operand buttons, same colours, no wording changed; markup, attributes and already-marked operands are never touched (only text between tags).
+const HEB_WORD = '[א-ת][א-ת\\u0591-\\u05C7״׳"\\x27-]*';
+const INLINE_FORWARD = new RegExp('(^|[\\s·—–:;,.(])((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})\\s*=\\s*(\\d{1,9})(?![\\d,]|\\.\\d)(?=$|[\\s·—–:;,.!?)(])', 'g');
+const INLINE_REVERSE = new RegExp('(^|[\\s·—–:;,.(])(\\d{1,9})\\s*=\\s*((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,2})(?=$|[\\s·—–:;,.!?)(])', 'g');
+const gemOf = words => calcGem(String(words).replace(/[^א-ת]/g, ""));
+function markInlineEqualities(part, operand) {
+  if (!part.includes("=")) return part;
+  const pieces = part.split(/(<[^>]*>)/);
+  for (let i = 0; i < pieces.length; i += 2) {
+    const text = pieces[i];
+    if (!text || !text.includes("=")) continue;
+    const nextTag = pieces[i + 1] || "";
+    const spanNumber = /^<span\b[^>]*\bdata-gem="(\d{1,9})"/.exec(nextTag);
+    pieces[i] = text
+      .replace(INLINE_FORWARD, (match, start, phrase, number, at) => {
+        const words = phrase.trim().split(/\s+/);
+        let from = -1;
+        for (let k = words.length - 1; k >= 0 && from < 0; k--) if (gemOf(words.slice(k).join(" ")) === Number(number)) from = k;
+        if (from < 0) { if (!(at === 0 && start === "" && words.length <= 3)) return match; from = 0; }
+        const keep = words.slice(0, from).join(" ");
+        return `${start}${keep ? `${keep} ` : ""}${operand(words.slice(from).join(" "))} = ${operand(number, true)}`;
+      })
+      .replace(INLINE_REVERSE, (match, start, number, phrase) => {
+        const words = phrase.trim().split(/\s+/);
+        let upto = 0;
+        for (let k = 1; k <= words.length && !upto; k++) if (gemOf(words.slice(0, k).join(" ")) === Number(number)) upto = k;
+        if (!upto) return match;
+        return `${start}${operand(number, true)} = ${operand(words.slice(0, upto).join(" "))}`;
+      });
+    if (spanNumber && /[א-ת]\s*=\s*$/.test(pieces[i])) {
+      pieces[i] = pieces[i].replace(new RegExp('(^|[\\s·—–:;,.(])((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})(\\s*=\\s*)$'), (match, start, phrase, equals, at) => {
+        const words = phrase.trim().split(/\s+/);
+        let from = -1;
+        for (let k = words.length - 1; k >= 0 && from < 0; k--) if (gemOf(words.slice(k).join(" ")) === Number(spanNumber[1])) from = k;
+        if (from < 0) { if (!(at === 0 && start === "" && words.length <= 3)) return match; from = 0; }
+        const keep = words.slice(0, from).join(" ");
+        return `${start}${keep ? `${keep} ` : ""}${operand(words.slice(from).join(" "))}${equals}`;
+      });
+    }
+  }
+  return pieces.join("");
 }
 
 // Smaller images for the article (ZURIEL 16.11.2026: "גרסאות קטנות ורספונסיביות, עם מקור שמור וטקסט ותרשימים שנשארים ברורים"). The stored
@@ -223,7 +292,36 @@ export const POST_COVER_IMAGE_SIZES = "(max-width: 760px) 76px, 88px";
 // לי שבכל פוסט רואים תמונה קטנה כזאת ואז וידאו ... צריך להיות קודם כל את הפרטים של הפוסט"). The cover stays the Post's image for cards and
 // sharing (image_url is unchanged); only the reading cover figure yields. One rule for the page and the first-document article.
 export function postReadingCoverYieldsToVideo2029(post) {
-  return typeof post?.content === "string" && /<video[\s>]/i.test(post.content);
+  const html = post?.content;
+  if (typeof html !== "string") return false;
+  if (/<video[\s>]/i.test(html)) return true;
+  return [...html.matchAll(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/gi)]
+    .some(([, , url]) => isPostVideoFrame2029(url));
+}
+
+function isPostVideoFrame2029(src) {
+  if (!src) return false;
+  try {
+    const { hostname, protocol } = new URL(src, "https://sod1820.co.il");
+    return protocol === "https:" && VIDEO_FRAME_HOST.test(hostname);
+  } catch { return false; }
+}
+
+function videoCoverKey2029(src) {
+  return src ? postVideoSourceKey2029(src).replace("/storage/v1/render/image/public/", "/storage/v1/object/public/") : "";
+}
+
+function markVideoCoverCopies2029(root, images, cover) {
+  if (!cover || (!root.querySelector("video") && ![...root.querySelectorAll("iframe[src],iframe[data-src]")]
+    .some(frame => isPostVideoFrame2029(frame.getAttribute("src") || frame.getAttribute("data-src"))))) return;
+  const coverKey = videoCoverKey2029(cover);
+  if (!coverKey) return;
+  for (const image of images) {
+    if (videoCoverKey2029(image.getAttribute("src")) !== coverKey) continue;
+    const parent = image.parentElement;
+    const wrap = parent && parent.children.length === 1 && !parent.textContent.trim() ? parent : image;
+    wrap.setAttribute("data-duplicate-cover", "true");
+  }
 }
 const bodyImageSizes = width => `(max-width: 760px) min(calc(100vw - 68px), ${width}px), min(680px, ${width}px)`;
 
@@ -241,6 +339,7 @@ export function postArticleImages2029(html, { cover = "", facts = null } = {}) {
     image.setAttribute("decoding", "async");
     if (clean(cover) || index > 0) image.setAttribute("loading", "lazy");
   });
+  markVideoCoverCopies2029(template.content, images, cover);
   markPostMediaRows2029(template.content);
   return template.innerHTML;
 }

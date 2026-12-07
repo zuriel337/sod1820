@@ -77,7 +77,8 @@ export function parseWorkflow(text, file) {
     if (indentOf(l) === 4 && pm) cur.props[pm[1]] = unquote(pm[2]);
   }
   wf.jobs = wf.jobs.map((j) => {
-    for (const bad of ['strategy', 'uses']) if (bad in j.props) throw new Error(file + ' job ' + j.id + ': "' + bad + '" is not supported by this parser (check names would change)');
+    // Check names are derived only for pull-request workflows; a reusable call in a deploy-time workflow names no PR check.
+    for (const bad of ['strategy', 'uses']) if (bad in j.props && wf.on.pull_request) throw new Error(file + ' job ' + j.id + ': "' + bad + '" is not supported by this parser (check names would change)');
     const name = j.props.name ?? j.id;
     if (name.includes('${{')) throw new Error(file + ' job ' + j.id + ': dynamic job name; the check name cannot be derived statically');
     const body = j.body.join('\n');

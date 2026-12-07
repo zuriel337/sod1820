@@ -8,13 +8,12 @@
 // (ConvergenceRatings2029). Components that are not computed yet are listed as "not computed", never active.
 // Reduced motion: no entrance and no pulse animation, the same information is shown statically.
 // Preview only: ?replay=1 replays the entrance; ?pulse=demo shows a clearly labelled demonstration of the update state.
-import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
-import { HomeLeadImageGate2029 } from "./homeLeadImageGate2029.js";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { stripHtml } from "../../lib/format.js";
 import { postNumbers, realUpdate } from "../../lib/heroUpdate2029.js";
-import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import ConvergenceRatings2029 from "./ConvergenceRatings2029.jsx";
 import PostCategories2029 from "./PostCategories2029.jsx";
 import "./homeHeroMotion2029.css";
@@ -60,7 +59,6 @@ function useHeroData(lead, includeWorld) {
 
 export default function HomeHeroMotion2029({ lead, href, includeWorld = true }) {
   const [open, setOpen] = useState(false);
-  const leadImageGateOpen = useContext(HomeLeadImageGate2029);   // below the pinned lead: its picture waits for the lead's image
   const data = useHeroData(lead, includeWorld && open);
   const params = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : new URLSearchParams();
   const previewTools = import.meta.env.DEV || import.meta.env.VITE_INTEGRATED_PREVIEW === "true";
@@ -90,13 +88,13 @@ export default function HomeHeroMotion2029({ lead, href, includeWorld = true }) 
 
   const updateText = !update ? null
     : update.kind === "demo" ? "הדגמה, לא עדכון אמיתי: כך תופיע הודעת עדכון קצרה על הפריט הראשי."
-    : `עודכן ${relativeTimeLabel(update.at)}`;
+    : `עודכן ${recordTimeLabel(update.at, "relative")}`;
 
   return <section ref={heroRef} className={`h29-hero h29-hero2${entering ? " is-enter" : ""}${unseen ? " is-pulse" : ""}`} aria-label="תיעוד האירועים" data-home-primary="ready" data-hero-motion={entering ? "enter" : "quiet"}>
-    {lead.poster && leadImageGateOpen ? <img className="h29-hero-img k29-in" style={{ "--i": 0 }} src={lead.poster} alt="" loading="lazy" /> : null}
+    {lead.poster ? <img className="h29-hero-img k29-in" style={{ "--i": 0 }} src={lead.poster} alt="" loading="lazy" /> : null}
     <div className="h29-hero-copy">
       <div className="h29-kicker k29-in" style={{ "--i": 0 }}>תיעוד האירועים · רמזי המערכת</div>
-      <h1 className="k29-in" style={{ "--i": 1 }}>{clean(lead.title)}</h1>
+      <h2 className="k29-in" style={{ "--i": 1 }}>{clean(lead.title)}</h2>
       {data.row?.categories?.length ? <div className="k29-in" style={{ "--i": 1 }}><PostCategories2029 categories={data.row.categories} /></div> : null}
 
       {update ? <p className="h29-hero-update k29-in" style={{ "--i": 2 }} role="status">
@@ -124,12 +122,12 @@ export default function HomeHeroMotion2029({ lead, href, includeWorld = true }) 
         <h2>חיבורים</h2>
         {data.cards.length ? <ul>{data.cards.map((card) => <li key={card.id}>
           <Link to={`/topic/${encodeURIComponent(card.slug)}`}>{clean(card.label)}</Link>
-          <span>מספרים משותפים עם הפוסט: {card.shared.join(" · ") || "אין"}{card.approvedAt ? ` · אושר ${relativeTimeLabel(card.approvedAt)}` : ""}</span>
+          <span>מספרים משותפים עם הפוסט: {card.shared.join(" · ") || "אין"}{card.approvedAt ? ` · אושר ${recordTimeLabel(card.approvedAt)}` : ""}</span>
         </li>)}</ul> : <p>{data.loaded ? "המערכת לא מצאה כרגע התכנסות מאושרת שחולקת מספרים עם הפוסט." : "בודק…"}</p>}
         <p className="h29-hero-fine">החיבורים נגזרים ממספרים משותפים בין תגיות הפוסט לכרטיסי ההתכנסות הציבוריים. זו תוצאת חיפוש, לא הוכחה.</p>
         <h2>מקורות</h2>
         <ul>
-          <li><Link to={href}>הפוסט עצמו</Link><span>{data.row?.date ? `פורסם ${relativeTimeLabel(data.row.date)}` : ""}{data.row?.modified && data.row.modified !== data.row.date ? ` · עודכן ${relativeTimeLabel(data.row.modified)}` : ""}</span></li>
+          <li><Link to={href}>הפוסט עצמו</Link><span>{data.row?.date ? `פורסם ${recordTimeLabel(data.row.date)}` : ""}{data.row?.modified && data.row.modified !== data.row.date ? ` · עודכן ${recordTimeLabel(data.row.modified)}` : ""}</span></li>
         </ul>
         <h2>רכיבים שטרם מחושבים</h2>
         <ul className="h29-hero-na" aria-label="רכיבים שהמערכת עדיין לא מחשבת">

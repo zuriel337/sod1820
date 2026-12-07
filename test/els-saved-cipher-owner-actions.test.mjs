@@ -7,7 +7,8 @@ const read = path => readFile(new URL(`../${path}`, import.meta.url), "utf8");
 test("save panel: a guest sees a sign-in link, only a member gets the form and the library links", async () => {
   const panel = await read("src/components/experience2029/ElsSavePanel2029.jsx");
   assert.match(panel, /!user \? <div className="els29-native-save-guest">/);
-  assert.match(panel, /href="\/login"/);
+  assert.match(panel, /loginHref = "\/login"/);
+  assert.match(panel, /href=\{loginHref\}/);
   assert.match(panel, /\{user \? <a className="r29-btn is-quiet" href="\/els\?library=mine">/);
   // ZURIEL 19.11.2026: new saves request publication, private is an explicit choice;
   // updates of an existing private record stay private. Mounted coverage lives in els-save-panel-lifecycle.
@@ -21,7 +22,7 @@ test("library: owner actions exist only on the personal, non-compact view", asyn
   assert.match(library, /personal && !compact && onChanged \? <CipherOwnerActions/);
   assert.match(library, /<CipherCard key=\{row\.id\} row=\{row\} personal=\{personal\} onOpen=\{onOpen\} onChanged=\{data\.reload\} workspaceMode=\{workspaceMode\} \/>/);
   // The compact folder never offers destructive actions.
-  assert.match(library, /<CipherCard key=\{row\.id\} row=\{row\} personal=\{!!user\} compact onOpen=\{onOpen\} workspaceMode=\{workspaceMode\} \/>/);
+  assert.match(library, /<CipherCard key=\{row\.id\} row=\{row\} personal=\{view === "mine"\} compact strip=\{strip\} onOpen=\{onOpen\} workspaceMode=\{workspaceMode\} workspaceHref=\{workspaceHref\} \/>/);
   // Approved (published) evidence cannot be renamed or deleted from the owner UI.
   assert.match(library, /const approved = row\.status === "published"/);
   assert.match(library, /\{approved \? null : <button[^\n]*>שנה שם/);
@@ -62,7 +63,7 @@ test("tool dock: one labelled straight row for Classic and Research", async () =
 test("public release: Research owns the Fable extension and the dock has no standalone AI action", async () => {
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   assert.doesNotMatch(native, /id: "ai"|data-soon="true"|els29-ai-inspector/);
-  assert.match(native, /readingExtension=\{!publicClassic/);
+  assert.match(native, /readingExtension=\{researchWorkspace && !quickDiscoveryOpen && !publicClassic && \(matrixReading \|\| onRazielMatrix\) \?/);
   assert.equal((native.match(/<ElsMatrixReadingCard2029 /g) || []).length, 1);
   const dock = await read("src/components/experience2029/SystemToolDock2029.jsx");
   assert.match(dock, /disabled=\{action\.disabled\}/);
@@ -83,7 +84,9 @@ test("Operation Visibility Law: one always-on-screen meter covers opening, searc
   const native = await read("src/components/experience2029/ElsNativeClassic2029.jsx");
   const meter = await read("src/components/experience2029/ElsOperationMeter2029.jsx");
   const css = await read("src/components/experience2029/elsOperationMeter2029.css");
-  assert.match(native, /<ElsOperationMeter2029 phase=\{!active \? null/);
+  assert.match(native, /<ElsOperationMeter2029 phase=\{!active \|\| \(compactWorkspace && buildingMatrix\) \? null/);
+  assert.match(native, /buildingMatrix \? <div className="els29-matrix-entry-loading" role="status"/);
+  assert.match(native, /\{loadPhase \|\| "טוען את המטריצה…"\}/);
   for (const phase of ["פותח את המטריצה והמנוע הקנוני", "מאמת מול המנוע הקנוני", "מחפש את המילה במטריצה", "סורק את הממצאים", "שומר את הצופן", "טוען מקור והקשר"]) assert.ok(native.includes(phase), phase);
   assert.match(native, /onEngineReady=\{\(\) => setEngineReady\(true\)\}/);
   const embed = await read("src/components/TzofenEmbed.jsx");

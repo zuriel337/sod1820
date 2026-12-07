@@ -54,6 +54,7 @@ async function assertPageHelp(page, { width }) {
     await expect(close).toBeHidden();
     expect(await focusedIsTrigger(page)).toBe(true);
   }
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // The button keeps its place across an open and a close (measured just before, after the page settled from its theme/fonts: the test is about the explanation, not about late layout).
   // The button's place in the DOCUMENT, read atomically (rect + scroll in ONE evaluation, so a scroll animation cannot split the two).
   const place = () => button.evaluate((node) => { const r = node.getBoundingClientRect(); return { x: r.x + window.scrollX, y: r.y + window.scrollY }; });

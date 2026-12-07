@@ -62,3 +62,40 @@ export async function readPostGraphConnections(post, { readNode = null, readFind
   const admitted = (resolved?.connections || []).filter(item => item?.href);
   return { status: admitted.length < items.length ? "partial" : "ready", items: admitted, unlinked };
 }
+
+export async function readPublicPostConnections(post, {
+  root, readGraph = readPostGraphConnections, readPublicFindings, readCalculations, readCipher,
+} = {}) {
+  const id = clean(post?.id);
+  if (!/^[1-9]\d*$/.test(id)) return { items: [], partial: false };
+  const findingsReader = readPublicFindings || (async options =>
+    (await import("./worldPublicFindingReader.js")).fetchWorldPublicFindingsPage(options));
+  const calculationsReader = readCalculations || (async (source, element) =>
+    (await import("./post2029ReadingProjection.js")).collectPostCalculationOccurrences2029(source, element));
+  const cipherSlug = clean(post?.cipher_slug);
+  const [graph, findings, calculations, cipher] = await Promise.allSettled([
+    readGraph(post),
+    findingsReader({ sourceRef: `posts:${id}`, pageSize: 12 }),
+    calculationsReader(post, root),
+    cipherSlug ? (readCipher || (async slug =>
+      (await import("./publicLibraryContinuity2029.js")).fetchPublicLibraryItem2029("codes", slug)))(cipherSlug) : null,
+  ]);
+  const items = [...(graph.value?.items || [])];
+  for (const occurrence of calculations.value || []) {
+    if (occurrence.binding !== "saved_text_annotation" || !occurrence.locator || !Number.isSafeInteger(occurrence.value)) continue;
+    const value = String(occurrence.value);
+    items.push({ id: `number-${value}`, href: numberPageHref(value), label: "מספר",
+      value, kind: "מספר", reason: "חישוב שמור בטקסט המקור" });
+  }
+  for (const row of findings.value?.rows || []) {
+    if (row.sourceRef !== `posts:${id}` || !row.findingHref || !row.title) continue;
+    items.push({ id: `finding-${row.id}`, href: row.findingHref, label: row.title,
+      kind: "ממצא", reason: row.statusLabel });
+  }
+  const saved = cipher.value;
+  if (saved?.kind === "codes" && saved.slug === cipherSlug && saved.href && saved.title) {
+    items.push({ id: `cipher-${saved.id}`, href: saved.href, label: saved.title, kind: "צופן", reason: "צופן המקושר בפוסט המקור" });
+  }
+  return { items, partial: [graph, findings, calculations, cipher].some(result => result.status === "rejected")
+    || graph.value?.status === "partial" || Boolean(findings.value?.coverage?.partial) };
+}

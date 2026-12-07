@@ -86,6 +86,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Production build
@@ -110,11 +111,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
-          node --test test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs
+          node --test test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
@@ -198,6 +200,7 @@ jobs:
           test/measurement-hebrew-path-20261118.test.mjs
           test/story-2029-measurement.test.mjs
           test/video-2029-measurement.test.mjs
+          test/community-on-demand-load-2029.test.mjs
           test/analytics-google-seo-closure-20261118.test.mjs
           test/gsc-sync-behaviour-20261118.test.mjs
           test/analytics-followups-20261118.test.mjs
@@ -278,7 +281,7 @@ jobs:
       - name: Calculator contracts, mounted (equals-preview lifecycle, community calculator runtime and continuity; react-test-renderer is a test-only helper, pinned, with no package or lockfile change)
         run: |
           npm install --no-save --package-lock=false react-test-renderer@19.3.0
-          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs
+          node --test test/calculator-equals-preview-lifecycle.test.mjs test/community-calculator-runtime-2029.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-ticker-2029.test.mjs
       # These contracts also depend on Home, saved-library and transport changes outside ELS's path filter.
       - name: Previously unwired ELS contracts and mounted save privacy (every PR)
         run: >-
@@ -390,13 +393,15 @@ jobs:
           test/world-topic-gallery-state-map-2029.test.mjs
           test/world-gallery-entry-follow-chain-2029.test.mjs
           test/world-one-tree-preview-2029.test.mjs
-      - name: Now centre and speed centre contracts (ZURIEL 11.11.2026 — the pinned central message of at most 72 hours, the Home centre first and the featured card before the plane story; ZURIEL 17.11.2026 — the Home's top is the construction note, the pinned מפת המציאות lead and a short three-row "עכשיו" without a source picker, and the Home's own code is fetched with its document; the speed centre in /2029/control, its honest states, the real refresh and the account boundary; the mounted tests use react-test-renderer from the calculator step above)
+      - name: Shared Now and Home feeds, the Compact Royal Home, and speed centre contracts
         run: >
           node --test
           test/now-publications-2029.test.mjs
           test/now-writer-pins-2029.test.mjs
           test/gilui-yomi-now-discussion-2029.test.mjs
           test/system-feed-public-sources-2029.test.mjs
+          test/doc37-runtime-admission.test.mjs
+          test/now-pulse-line-2029.test.mjs
           src/lib/community/communityArchive.test.js
           test/now-media-centred-2029.test.mjs
           test/home-live-updates-2029.test.mjs
@@ -405,6 +410,7 @@ jobs:
           test/stats-no-jump-2029.test.mjs
           test/stats-recent-meter-2029.test.mjs
           test/home-pinned-lead-early-2029.test.mjs
+          src/lib/research/publicLibraryContinuity2029.test.js
           test/home-featured-post-2029.test.mjs
           test/speed-centre-2029.test.mjs
           test/operational-metrics-2029.test.mjs
@@ -448,11 +454,48 @@ jobs:
           src/lib/research/topicConvergenceBatch.test.js
           src/lib/research/worldProminenceInputs.test.js
           test/footer-loading-cls-2029.test.mjs
+          test/home-below-fold-cls-2029.test.mjs
+          test/image-law-home-337-2029.test.mjs
+          test/home-video-window-337-2029.test.mjs
           test/gallery-overview-paging-2029.test.mjs
           test/home-doc37-launch-projection.test.mjs
           test/post2029-reading-cover.test.mjs
           test/public-reading-public-candidate.test.mjs
           test/shell-supabase-preconnect-2029.test.mjs
+      # Derived files (ZURIEL 1.12.2026): on failure only, regenerate the offline derived files on this merge tree and keep them as
+      # evidence with the one fix command. Nothing is committed or pushed; the job keeps contents: read. A green run skips both steps.
+      - name: Derived files on this merge tree (on failure only; evidence, nothing committed)
+        if: failure()
+        env:
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set +e
+          out="$RUNNER_TEMP/derived-refresh"; mkdir -p "$out"
+          npm run --silent refresh:derived
+          files="route-legitimacy.js docs/els-capability-register.md docs/site-action-map-2029.json"
+          git diff --binary -- $files > "$out/derived-refresh.patch"
+          for f in $(git diff --name-only -- $files); do mkdir -p "$out/files/$(dirname "$f")"; cp "$f" "$out/files/$f"; done
+          [ -s "$out/derived-refresh.patch" ] || rm -f "$out/derived-refresh.patch"
+          node --test test/article-first-proof-fresh.test.mjs >/dev/null 2>&1; proof=$?
+          {
+            echo '### Derived files'
+            if [ -e "$out/derived-refresh.patch" ]; then
+              echo "Stale on merge tree $(git rev-parse HEAD) (PR head ${PR_HEAD_SHA:-n/a}): $(git diff --name-only -- $files | tr '\n' ' ')"
+              echo 'Fix, one command on the PR branch: `git fetch origin && git merge origin/main && npm run refresh:derived`, then commit (a new commit needs a new approval).'
+              echo "Expected bytes: gh run download $GITHUB_RUN_ID -n derived-refresh"
+            else
+              echo 'No offline derived file differs on this merge tree; the failure is elsewhere.'
+            fi
+            [ "$proof" = 0 ] || echo 'article-first proof is stale (network and pinned Chromium, never on CI): `node scripts/build-article-first-proofs.mjs`'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the derived-file evidence (on failure only)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: derived-refresh
+          path: ${{ runner.temp }}/derived-refresh
+          if-no-files-found: ignore
+          retention-days: 7
 
   # The SQL behaviour of the security migrations runs on a throwaway PostgreSQL container (never a live database).
   security-sql-contracts:
@@ -516,6 +559,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Build the public-reading artifact with test marketing ids
@@ -562,6 +606,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+          cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Build the public-reading artifact

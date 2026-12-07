@@ -91,5 +91,30 @@
       "mcp__claude-code-remote__unsubscribe_pr_activity",
       "mcp__claude-code-remote__read_documentation"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git config core.hooksPath .githooks; node scripts/closure-gate-2029.mjs --start --cache 2>/dev/null | head -40 || true",
+            "timeout": 120
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__github__merge_pull_request",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node scripts/closure-gate-hook-2029.mjs claude-pretool",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

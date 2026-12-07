@@ -23,7 +23,8 @@ const rowHeight = el => {
 
 // Research mode only. Exact divisors of the axis skip put whole rows between its letters.
 // The engine provides both the rendered window and its identity for local discovery.
-export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHitId, busy, response, onRequest, onExit, onAxis, initialProjection = null, restoreKey = null }) {
+export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHitId, busy, response, onRequest, onExit, onAxis, presentation, presentationPlan, highlightedFinding, initialProjection = null, restoreKey = null }) {
+  const highlightedCells = useMemo(() => new Set(highlightedFinding?.indices), [highlightedFinding]);
   const axisHitId = state?.axis?.hitId || null, scope = state?.scope || null;
   const axisLength = Number(state?.axis?.length) || 5;
   const zoom = Number(state?.ui?.zoom) || 1;
@@ -159,23 +160,36 @@ export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHi
   const beyondViewport = (el, direction) => direction < 0 ? el.scrollTop <= 1 : el.scrollTop >= el.scrollHeight - el.clientHeight - 1;
   const stepAtEdge = (el, dir) => dir !== 0 && beyondViewport(el, dir) && moveRows(dir * rowStep, el);
   const controlsDisabled = pending || busy || Boolean(notice);
+  const heading = <strong>{focusHitId ? "חלון ממצא" : `רווח ${option.between}`} · רוחב {width.toLocaleString("he-IL")}</strong>;
+  const range = band ? <small>שורות <bdi dir="ltr">{data.r0}–{data.r1}</bdi> · עמודות <bdi dir="ltr">{band.c0}–{band.c1}</bdi></small> : null;
+  const jumpControl = data?.hits?.length > 1 ? <select className="els29-fold-jump" aria-label="מעבר לממצא" value={view.focus || axisHitId} disabled={controlsDisabled} onChange={event => jump(event.target.value)}>
+    {data.hits.map(hit => <option key={hit.hitId} value={hit.hitId}>{splitHitLabel(hit)} · עמודה {hit.colMin}{hit.colMax !== hit.colMin ? `–${hit.colMax}` : ""}{hit.axis ? " · ציר" : ""}</option>)}
+  </select> : null;
+  const exitControl = <button type="button" className="els29-fold-exit" onClick={onExit}>{focusHitId ? "חזרה לציר הראשי" : "חזרה לרוחב הרגיל"}</button>;
 
   return <section className="els29-fold" aria-label="מטריצה ברוחב שורה אחר" data-fold-width={width}>
     <header className="els29-fold-toolbar">
-      <strong>{focusHitId ? "חלון ממצא" : `רווח ${option.between}`} · רוחב {width.toLocaleString("he-IL")}</strong>
+      {heading}
       {band ? <div className="els29-fold-nav" role="group" aria-label="ניווט במטריצה">
         <button type="button" aria-label="שורות קודמות" disabled={controlsDisabled || data.r0 <= 0} onClick={() => moveRows(-rowStep, null)}>▲</button>
         <button type="button" aria-label="שורות הבאות" disabled={controlsDisabled || data.r1 >= data.totalRows - 1} onClick={() => moveRows(rowStep, null)}>▼</button>
         {width > cols ? <>
-          <button type="button" aria-label="עמודות ימינה" disabled={controlsDisabled || band.c0 <= 0} onClick={() => moveCols(-Math.max(1, Math.floor(view.colCount / 2)))}>▶</button>
-          <button type="button" aria-label="עמודות שמאלה" disabled={controlsDisabled || band.c1 >= width - 1} onClick={() => moveCols(Math.max(1, Math.floor(view.colCount / 2)))}>◀</button>
+          <button type="button" aria-label="עמודות ימינה" disabled={controlsDisabled || band.c0 <= 0} onClick={() => moveCols(-Math.max(1, Math.floor(view.colCount / 2)))}>▶︎</button>
+          <button type="button" aria-label="עמודות שמאלה" disabled={controlsDisabled || band.c1 >= width - 1} onClick={() => moveCols(Math.max(1, Math.floor(view.colCount / 2)))}>◀︎</button>
         </> : null}
-        <small>שורות <bdi dir="ltr">{data.r0}–{data.r1}</bdi> · עמודות <bdi dir="ltr">{band.c0}–{band.c1}</bdi></small>
+        {range}
       </div> : null}
-      {data?.hits?.length > 1 ? <select className="els29-fold-jump" aria-label="מעבר לממצא" value={view.focus || axisHitId} disabled={controlsDisabled} onChange={event => jump(event.target.value)}>
-        {data.hits.map(hit => <option key={hit.hitId} value={hit.hitId}>{splitHitLabel(hit)} · עמודה {hit.colMin}{hit.colMax !== hit.colMin ? `–${hit.colMax}` : ""}{hit.axis ? " · ציר" : ""}</option>)}
-      </select> : null}
-      <button type="button" onClick={onExit}>{focusHitId ? "חזרה לציר הראשי" : "חזרה לרוחב הרגיל"}</button>
+      {jumpControl}
+      {exitControl}
+      <details className="els29-fold-mobile-tools">
+        <summary>עוד</summary>
+        <div className="els29-fold-mobile-content">
+          {heading}
+          {range}
+          {jumpControl}
+          {exitControl}
+        </div>
+      </details>
     </header>
     {pending && !band ? <CanonicalProgress compact title="פורס את המטריצה ברוחב החדש" phase="פורס את אותו טקסט בשורות חדשות" onCancel={onExit} /> : null}
     {notice ? <div className="els29-fold-feedback"><span role="alert">{notice}</span><button type="button" onClick={() => send(view)}>נסה שוב</button></div> : null}
@@ -202,10 +216,16 @@ export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHi
         <div className="els29-native-matrix is-research" style={{ "--els29-cols": cols, "--els29-cell": `${cellPx}px`, "--els29-font": `${letterPx(cellPx)}px` }}>
           {band.rows.map((line, r) => <div className="els29-native-matrix-row" key={r}>
             {Array.from(line).map((letter, c) => {
-              const mark = markAt.get(`${r}-${c}`);
+              const index = (data.r0 + r) * width + band.c0 + c;
+              const revealAt = presentationPlan?.earliest.get(index);
+              const concealed = presentation && (presentationPlan?.omitted?.has(index) || revealAt != null && revealAt > presentation.index);
+              const mark = concealed ? null : markAt.get(`${r}-${c}`);
               const start = mark?.start && mark.start[0] === r && mark.start[1] === c;
               const axisAction = mark?.axis ? onAxis : undefined;
               return <span key={c} className={`els29-native-cell${mark ? (mark.axis ? " is-axis" : " is-finding") : ""}${start ? " is-start" : ""}`}
+                data-els-index={index}
+                data-finding-current={mark && highlightedCells.has(index) || undefined}
+                data-discovery-shared={presentation?.mode === "discovery" && presentationPlan.steps[presentation.index]?.shared === index ? "true" : undefined}
                 data-focused-hit={mark?.hitId === band.hitId ? "" : undefined}
                 aria-hidden={axisAction && start ? undefined : true}
                 aria-label={axisAction && start ? "פתח פעולות לציר" : undefined}

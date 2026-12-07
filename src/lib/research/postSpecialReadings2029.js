@@ -8,3 +8,16 @@ export const FZ1073_FLIGHT_UNIT = `source-region-${FZ1073_FLIGHT_REGION.id}`;
 export const BENNETT_SALT_SLUG = "bennett-melach-631-78";
 export const ELECTIONS_SLUG = "sharshar-elections-redemption-hints-draft";
 export const SPECIAL_READING_SLUGS = Object.freeze([GOLDEN_SLUG, FZ1073_SLUG, BENNETT_SALT_SLUG, ELECTIONS_SLUG]);
+
+// Reviewed passage witnesses in the authored body. The existing reader binds the
+// presentation address to the source snapshot; the post and its text retain their identity.
+export const REVIEWED_POST_PASSAGES = Object.freeze({
+  92: [
+    { key: "day-358", selector: "h1,h2,h3,h4,h5,h6", witness: "358 = משיח", exact: true },
+    { key: "hour-1820", selector: "h1,h2,h3,h4,h5,h6", witness: "1820 זה סוד י-הוה", exact: true },
+  ],
+  5084: [
+    { key: "birkat-outer-inner", selector: "p", witness: "המעטפת החיצונית של המשולש (תשע המילים) עולה 1820" },
+    { key: "birkat-panim", selector: "p", witness: "וכאן נפתח חיבור: הביטוי «פנים חדשות» שווה אף הוא 898" },
+  ],
+});

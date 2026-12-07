@@ -10,7 +10,7 @@
 //   2. proven content updates (postSourceUpdates2029.js) are MOVED — never copied — to the top of the story, newest first,
 //      each keeping its own source id (so exact return, hash entry and the update strip keep working);
 //   3. a manual per-unit choice (admin, preview-local) outranks the automatic one.
-import { PROVEN_POST_SOURCE_UPDATES, orderedSourceUpdates, addedDateLabel, plainDayLabel } from "./postSourceUpdates2029.js";
+import { PROVEN_POST_SOURCE_UPDATES, orderedUnitsByActivity, addedDateLabel, plainDayLabel, stationIdsFor, unitActivityAt } from "./postSourceUpdates2029.js";
 import { previewUnitIdsFor, previewUnitDefinition } from "./postPreviewUnits2029.js";
 import { injectPreviewUnits } from "./postPreviewUnitDom2029.js";
 import { styleTextWithout } from "./postInlineStyle2029.js";
@@ -107,9 +107,12 @@ export function unitKeyOf(section, index = 0) {
   // Last resort: the section's position among the Post's sections. It identifies the unit for this reading only (not an anchor id).
   return section.querySelector("h1,h2,h3,h4,video,[data-gem]") ? `section-${index + 1}` : "";
 }
-function markUnits(root, voice) {
+function markUnits(root, voice, postId = null, registry = PROVEN_POST_SOURCE_UPDATES) {
   let index = 0;
+  // A registered development STATION (parentUnitId) lives inside its parent unit: it is not a unit of its own, so it is never marked as one.
+  const stations = postId == null ? new Set() : stationIdsFor(postId, registry);
   for (const unit of root.querySelectorAll("section")) {
+    if (unit.id && stations.has(unit.id)) { index += 1; continue; }
     const key = unitKeyOf(unit, index++);
     if (!key) continue;
     unit.setAttribute("data-sod-unit", key);
@@ -130,8 +133,9 @@ function el(doc, tag, attrs = {}, children = []) {
 }
 
 // Moves each proven unit (never copies) to the top, newest first, and says where the original story begins.
-export function placeProvenUpdatesFirst(root, postId, doc = root.ownerDocument || document) {
-  const entries = orderedSourceUpdates([...(PROVEN_POST_SOURCE_UPDATES[Number(postId)] || [])])
+// A station (entry with parentUnitId) is NOT moved: it stays inside its parent unit, which moves as a whole, so a station can never detach.
+export function placeProvenUpdatesFirst(root, postId, doc = root.ownerDocument || document, registry = PROVEN_POST_SOURCE_UPDATES) {
+  const entries = orderedUnitsByActivity(postId, registry[Number(postId)] || [], registry)
     .filter((entry) => root.querySelector(`[id="${entry.targetId}"]`));
   if (!entries.length) return 0;
   const stack = el(doc, "div", { class: "sod29-update-stack", "data-sod-update-stack": "true", role: "region", "aria-label": "מה התחדש בפוסט" }, [
@@ -148,6 +152,10 @@ export function placeProvenUpdatesFirst(root, postId, doc = root.ownerDocument |
       el(doc, "i", { "aria-hidden": "true" }, symbolFor("added")),
       added ? el(doc, "span", {}, ["נוסף ", el(doc, "time", { datetime: entry.updatedAt }, added)]) : el(doc, "span", {}, "נוסף לפוסט"),
     ]));
+    // A unit that has development stations is ordered by its newest station (the discovery rises to the top): the line says so with the station's own real date, next to the unit's own.
+    const activityAt = unitActivityAt(postId, entry.targetId, registry);
+    const activity = activityAt && Date.parse(activityAt) > (Date.parse(entry.updatedAt) || 0) ? addedDateLabel({ ...entry, updatedAt: activityAt, timeBasis: null }) : "";
+    if (activity) meta.append(el(doc, "span", { class: "sod29-update-activity" }, [el(doc, "i", { "aria-hidden": "true" }, symbolFor("added")), el(doc, "span", {}, ["התחדש ", el(doc, "time", { datetime: activityAt }, activity)])]));
     if (eventDay) meta.append(el(doc, "span", { class: "sod29-update-event", title: "זמן האירוע" }, [el(doc, "i", { "aria-hidden": "true" }, symbolFor("event")), el(doc, "span", { class: "sod29-sr" }, "זמן האירוע: "), eventDay]));
     if (sourceDay) meta.append(el(doc, "span", { class: "sod29-update-source", title: "זמן פרסום המקור" }, [el(doc, "i", { "aria-hidden": "true" }, symbolFor("source")), el(doc, "span", { class: "sod29-sr" }, "זמן פרסום המקור: "), sourceDay]));
     const batch = batchSize(entry);
@@ -193,15 +201,15 @@ export function markSharedNotes(root) {
 }
 
 // string → string. Outside a browser (no DOM) the stored HTML passes through unchanged.
-export function annotatePostSource(html, { postId = null, voice = "unspecified", placeUpdates = true, unitChoices = null } = {}) {
+export function annotatePostSource(html, { postId = null, voice = "unspecified", placeUpdates = true, unitChoices = null, registry = PROVEN_POST_SOURCE_UPDATES } = {}) {
   if (!globalThis.document?.createElement) return String(html || "");
   const template = document.createElement("template");
   template.innerHTML = String(html || "");
   const root = template.content;
   annotateBlocks(root, { voice });
-  markUnits(root, voice);
+  markUnits(root, voice, postId, registry);
   markSharedNotes(root);
-  if (placeUpdates) placeProvenUpdatesFirst(root, postId, document);
+  if (placeUpdates) placeProvenUpdatesFirst(root, postId, document, registry);
   // Preview-only units of the flagship series (flag-gated inside; nothing is injected in any other build).
   if (placeUpdates) injectPreviewUnits(root, postId, document);
   if (unitChoices) for (const [id, choice] of Object.entries(unitChoices)) applyUnitChoice(root.querySelector(`[data-sod-unit="${CSS.escape(id)}"]`), choice);

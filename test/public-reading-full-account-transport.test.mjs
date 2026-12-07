@@ -12,23 +12,36 @@ const API='https://linswmnnkjxvweumprav.supabase.co', SITE='https://preview.inva
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222';
 const token=(uid=a,role='authenticated')=>'eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({sub:uid,role})).toString('base64url')+'.synthetic';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
-function worker({role='admin',uid=a,rows,authError=false,throwFetch=false,fetchAction,signal,anonKey=''}={}) {
+function worker({role='admin',uid=a,rows,authError=false,throwFetch=false,fetchAction,signal,anonKey='',isAnonymous=false}={}) {
  let listener;const calls=[];
  const context={Request,Response,URL,Set,Map,JSON,atob,fetch:async(input,options)=>{
   const req=input instanceof Request?input:new Request(input,options);calls.push(req);
   if(throwFetch)throw Error('synthetic network failure');
-  if(req.url===API+'/auth/v1/user')return json({id:uid},authError?401:200);
+  if(req.url===API+'/auth/v1/user')return json({id:uid,is_anonymous:isAnonymous},authError?401:200);
   if(req.url.startsWith(API+'/rest/v1/users?select=id%2Crole'))return json(rows??[{id:uid,role}]);
   return fetchAction?fetchAction(req):json({ok:true});
  },self:{location:{origin:SITE},addEventListener:(type,fn)=>{if(type==='fetch')listener=fn;}}};
  vm.runInNewContext(buildPublicReadingWorker('a'.repeat(40),{anonKey}),context);
- return {calls,async request(path,{method='POST',body={},jwt=token(),headers={},origin=API,omitApiKey=false}={}){
+ return {calls,async request(path,{method='POST',body={},raw,jwt=token(),headers={},origin=API,omitApiKey=false}={}){
   let response;
-  const request=new Request(origin+path,{method,headers:{Authorization:`Bearer ${jwt}`,...(!omitApiKey?{apikey:'publishable-synthetic'}:{}),...headers},...(method==='GET'||method==='HEAD'?{}:{body:JSON.stringify(body)}),signal});
+  const request=new Request(origin+path,{method,headers:{Authorization:`Bearer ${jwt}`,...(!omitApiKey?{apikey:'publishable-synthetic'}:{}),...headers},...(method==='GET'||method==='HEAD'?{}:{body:raw ?? JSON.stringify(body)}),signal});
   listener({request,respondWith(p){response=p;}});
   return response?await response:null;
  }};
 }
+test('cipher media uses the existing PNG insert path after member authentication', async () => {
+ const path='/storage/v1/object/gallery/sod1820/ciphers/c-a1-b2.png';
+ const headers={'Content-Type':'image/png','x-upsert':'false'};
+ const raw=Uint8Array.of(137,80,78,71,13,10,26,10,...Array(16).fill(0));
+ const member=worker({role:'member'});
+ assert.equal((await member.request(path,{headers,raw})).status,200);
+ assert.equal(member.calls.length,2,'principal verification, then one insert using the caller token');
+ assert.equal((await member.request(path,{headers:{...headers,'x-upsert':'true'},raw})).status,403);
+ assert.equal((await member.request(path,{headers,raw:'not a PNG'})).status,403);
+ assert.equal((await member.request(path,{headers,raw,jwt:token(a,'anon')})).status,403);
+ assert.equal((await member.request(path,{headers,raw,method:'PUT'})).status,403);
+ assert.equal(member.calls.filter(req=>req.url.endsWith(path)).length,1);
+});
 test('worker policy changed and exact callback alone consumes tab-bound PKCE',()=>{
  assert.equal(PUBLIC_READING_POLICY_ID,'public-reading-password-recovery-20261111');
  const storage={getItem(){},setItem(){},removeItem(){}};
@@ -294,6 +307,19 @@ test('published CSP admits the original OpenWeb service while retaining object/f
 });
 
 
+test('Community like additions and removals forward the verified account token',async()=>{
+ const path='/rest/v1/rpc/toggle_contribution_reaction';
+ for (const action of ['on','off']) {
+  const w=worker({role:'user',anonKey:'public-synthetic',fetchAction:req=>req.url.includes('/community_message_context?')?json([{id:b}]):json({community_likes:7,community_liked_by_me:action==='on'})});
+  const body={p_id:b,p_emoji:'👍',p_visitor:'community-registered-like:'+action};
+  const r=await w.request(path,{body});
+  assert.equal(r.status,200);
+  assert.equal((await r.json()).community_liked_by_me,action==='on');
+  const mutation=w.calls.find(req=>req.url.endsWith(path));
+  assert.equal(mutation.headers.get('authorization'),'Bearer '+token());
+  assert.deepEqual(await mutation.json(),body);
+ }
+});
 test('unregistered repeatable likes use public context and the anonymous counter path on every press',async()=>{
  let count=0;
  const w=worker({role:'user',authError:true,anonKey:'public-synthetic',fetchAction:req=>req.url.includes('/community_message_context?')?json([{id:b}]):json({likes:7,community_likes:++count})});
@@ -313,28 +339,58 @@ test('guest repeatable mode cannot broaden emoji, body shape or nonpublic target
  assert.equal(w.calls.filter(r=>r.url.endsWith('/toggle_contribution_reaction')).length,0);
 });
 
-test('public additive dislikes follow the same public context gate without inheriting account authority', async () => {
- let count=0;
- const w=worker({role:'user',authError:true,anonKey:'public-synthetic',fetchAction:req=>req.url.includes('/community_message_context?')?json([{id:b}]):json({likes:7,dislikes:2,community_dislikes:++count})});
- for(let i=1;i<=3;i++){
-  const r=await w.request('/rest/v1/rpc/toggle_contribution_reaction',{jwt:token(a,'anon'),body:{p_id:b,p_emoji:'👎',p_visitor:'community-repeatable-dislike'}});
-  assert.equal(r.status,200);const rx=await r.json();assert.equal(rx.community_dislikes,i);assert.equal(rx.likes,7);assert.equal(rx.dislikes,2);
+test('named likes reject guests, anonymous sessions, other actions and nonpublic targets',async()=>{
+ const path='/rest/v1/rpc/toggle_contribution_reaction';
+ const body={p_id:b,p_emoji:'👍',p_visitor:'community-registered-like:on'};
+ for (const [options, input, publicTarget] of [
+  [{}, {body,jwt:token(a,'anon')}, true],
+  [{isAnonymous:true}, {body}, true],
+  [{}, {body}, false],
+  [{}, {body:{...body,p_emoji:'🔥'}}, true],
+  [{}, {body:{...body,user_id:a}}, true],
+ ]) {
+  const w=worker({...options,anonKey:'public-synthetic',fetchAction:()=>json(publicTarget?[{id:b}]:[])});
+  assert.equal((await w.request(path,input)).status,403);
+  assert.equal(w.calls.filter(r=>r.url.endsWith(path)).length,0);
  }
- assert.equal(w.calls.filter(r=>r.url.endsWith('/auth/v1/user')).length,0);
- assert.ok(w.calls.filter(r=>r.url.endsWith('/toggle_contribution_reaction')).every(r=>r.headers.get('authorization')==='Bearer public-synthetic'));
+});
+test('guests can request one paged public Community liker list on demand', async()=>{
+ const path='/rest/v1/rpc/community_like_accounts_v1';
+ const w=worker({authError:true,anonKey:'public-synthetic',fetchAction:()=>json({total:1,names:['חבר הקהילה'],liked_by_me:false})});
+ const result=await w.request(path,{jwt:token(a,'anon'),body:{p_id:b,p_page:0}});
+ assert.equal(result.status,200);
+ assert.deepEqual(await result.json(),{total:1,names:['חבר הקהילה'],liked_by_me:false});
+ for (const body of [{p_id:b,p_page:-1},{p_id:b,p_page:10001},{p_id:b,p_page:0,user_id:a},{p_id:'bad-id',p_page:0}])
+  assert.equal((await w.request(path,{jwt:token(a,'anon'),body})).status,403);
+ assert.equal(w.calls.filter(r=>r.url.endsWith(path)).length,1);
 });
 
-test('dislikes reject nonpublic targets, mismatched markers and extra fields before any mutation', async () => {
- for (const publicTarget of [true,false]) {
-  const w=worker({authError:true,anonKey:'public-synthetic',fetchAction:req=>json(publicTarget?[{id:b}]:[])});
-  const bodies=[{p_id:b,p_emoji:'👎',p_visitor:'community-repeatable-like'},
-   {p_id:b,p_emoji:'👍',p_visitor:'community-repeatable-dislike'},
-   {p_id:b,p_emoji:'🔥',p_visitor:'community-repeatable-dislike'},
-   {p_id:b,p_emoji:'👎',p_visitor:null},
-   {p_id:b,p_emoji:'👎',p_visitor:'community-repeatable-dislike',user_id:a}];
-  if(!publicTarget)bodies.push({p_id:b,p_emoji:'👎',p_visitor:'community-repeatable-dislike'});
-  for(const body of bodies)assert.equal((await w.request('/rest/v1/rpc/toggle_contribution_reaction',{jwt:token(a,'anon'),body})).status,403);
-  assert.equal(w.calls.filter(r=>r.url.endsWith('/toggle_contribution_reaction')).length,0);
+test('a registered Community dislike sends the verified account token to the existing RPC', async () => {
+ const path='/rest/v1/rpc/toggle_contribution_reaction';
+ const body={p_id:b,p_emoji:'👎',p_visitor:null};
+ const w=worker({role:'user',anonKey:'public-synthetic',fetchAction:req=>req.url.includes('/community_message_context?')?json([{id:b}]):json({community_dislikes:1,community_disliked_by_me:true})});
+ const r=await w.request(path,{body});
+ assert.equal(r.status,200);
+ assert.deepEqual(await r.json(),{community_dislikes:1,community_disliked_by_me:true});
+ const target=w.calls.find(req=>req.url.endsWith(path));
+ assert.equal(target.headers.get('authorization'),'Bearer '+token());
+ assert.deepEqual(await target.json(),body);
+});
+
+test('dislikes reject guests, anonymous accounts, nonpublic targets, old markers and extra fields', async () => {
+ const path='/rest/v1/rpc/toggle_contribution_reaction';
+ const body={p_id:b,p_emoji:'👎',p_visitor:null};
+ for (const [options, request, publicTarget] of [
+  [{}, {body,jwt:token(a,'anon')}, true],
+  [{isAnonymous:true}, {body}, true],
+  [{}, {body}, false],
+  [{}, {body:{...body,p_visitor:'community-repeatable-dislike'}}, true],
+  [{}, {body:{...body,p_visitor:'community-repeatable-like'}}, true],
+  [{}, {body:{...body,user_id:a}}, true],
+ ]) {
+  const w=worker({...options,anonKey:'public-synthetic',fetchAction:()=>json(publicTarget?[{id:b}]:[])});
+  assert.equal((await w.request(path,request)).status,403);
+  assert.ok(!w.calls.some(req=>req.url.endsWith(path)));
  }
 });
 
@@ -404,41 +460,14 @@ test('unread mark count and DM-notification read: the EMITTED worker admits exac
  const extra=worker({role:'member'});assert.equal((await extra.request(dmPath,{method:'PATCH',body:{...body,title:'x'}})).status,403);
 });
 
-test('guest community publishing: only the exact anonymous request is forwarded, with the public key',async()=>{
- const KEY='anon-public-key-synthetic';
- const path='/rest/v1/rpc/add_guest_community_message';
- const ok={p_body:'שלום',p_parent_id:null,p_website:''};
- const w=worker({anonKey:KEY});
- const accepted=await w.request(path,{body:ok,jwt:KEY});
- assert.equal(accepted.status,200);
- assert.equal(w.calls.length,1);
- assert.equal(w.calls[0].url,API+path);
- assert.equal(w.calls[0].headers.get('Authorization'),'Bearer '+KEY);
- assert.equal(w.calls[0].headers.get('apikey'),KEY);
- assert.equal((await w.request(path,{body:{...ok,p_parent_id:a},jwt:KEY})).status,200);
- assert.equal((await w.request(path,{body:{...ok,p_name:'דוד כהן'},jwt:KEY})).status,200,'optional guest name is forwarded');
- const denyCases=[
-  ['session token',{body:ok,jwt:token()}],
-  ['extra field',{body:{...ok,p_intent:'שאלה'},jwt:KEY}],
-  ['empty guest name',{body:{...ok,p_name:'  '},jwt:KEY}],
-  ['non-string guest name',{body:{...ok,p_name:5},jwt:KEY}],
-  ['oversized guest name',{body:{...ok,p_name:'א'.repeat(101)},jwt:KEY}],
-  ['name next to an extra field',{body:{...ok,p_name:'דוד',p_intent:'שאלה'},jwt:KEY}],
-  ['missing field',{body:{p_body:'x',p_parent_id:null},jwt:KEY}],
-  ['empty body',{body:{...ok,p_body:'   '},jwt:KEY}],
-  ['oversized body',{body:{...ok,p_body:'א'.repeat(3001)},jwt:KEY}],
-  ['bad parent',{body:{...ok,p_parent_id:'not-a-uuid'},jwt:KEY}],
-  ['non-string body',{body:{...ok,p_body:5},jwt:KEY}],
-  ['query string',{body:ok,jwt:KEY,path:path+'?x=1'}],
- ];
- for(const [label,{path:override,...options}] of denyCases.map(([l,o])=>[l,o])){
-  const v=worker({anonKey:KEY});
-  const response=await v.request(override||path,options);
-  assert.ok(response.status===403,label+' '+response.status);
-  assert.equal(v.calls.length,0,label+' must not reach the server');
+test('the retired Community guest reply RPC stays closed for every caller', async () => {
+ const path='/rest/v1/rpc/add_guest_community_message', key='anon-public-key-synthetic';
+ for (const jwt of [key, token()]) {
+  const w=worker({anonKey:key});
+  const body={p_body:'שלום',p_parent_id:a,p_website:''};
+  for (const url of [path,path+'?x=1']) assert.equal((await w.request(url,{body,jwt})).status,403);
+  assert.equal(w.calls.length,0);
  }
- const noKey=worker();
- assert.equal((await noKey.request(path,{body:ok,jwt:KEY})).status,403);
 });
 
 test('community tree hints and online-now reads are forwarded without requiring a verified admin, matching the database\'s own public grant (ZURIEL, 8.11.2026: these were silently falling to the admin-only fallback)',async()=>{
@@ -690,24 +719,12 @@ test('a post comment of any other shape stays refused (target id, origin, intent
   assert.ok(!w.calls.some(r=>r.url.endsWith('/add_contribution')));
  }
 });
-test('a guest comment on a verified public post is forwarded with the publishable key only (the server keeps it pending); a guest never replies or sends a session',async()=>{
- const w=worker({role:'user',anonKey:ANON,fetchAction:postsFetch([{id:5144}])});
- const r=await w.request('/rest/v1/rpc/add_contribution',{body:postBody,jwt:ANON,headers:{apikey:ANON}});
- assert.equal(r.status,200);
- const write=w.calls.find(req=>req.url.endsWith('/add_contribution'));
- assert.equal(write.headers.get('authorization'),'Bearer '+ANON);
- assert.equal(write.headers.get('apikey'),ANON);
- assert.ok(!w.calls.some(req=>req.url===API+'/auth/v1/user'),'no account is probed for a guest');
- for(const body of [{...postBody,p_parent_id:'33333333-3333-4333-8333-333333333333'},{...communityBody}]){
-  const g=worker({role:'user',anonKey:ANON,fetchAction:postsFetch([{id:5144}])});
-  assert.equal((await g.request('/rest/v1/rpc/add_contribution',{body,jwt:ANON,headers:{apikey:ANON}})).status,403);
-  assert.ok(!g.calls.some(req=>req.url.endsWith('/add_contribution')));
- }
- // without a configured publishable key a guest is not admitted at all; a forged anon-role token is not the publishable key
- for(const config of [{role:'user'},{role:'user',anonKey:ANON}]){
-  const g=worker({...config,fetchAction:postsFetch([{id:5144}])});
-  assert.equal((await g.request('/rest/v1/rpc/add_contribution',{body:postBody,jwt:token(a,'anon')})).status,403);
-  assert.ok(!g.calls.some(req=>req.url.endsWith('/add_contribution')));
+test('Community comments in chat and posts require a registered account', async () => {
+ const path='/rest/v1/rpc/add_contribution';
+ for (const [jwt,isAnonymous] of [[ANON,false],[token(a,'anon'),false],[token(),true]]) {
+  const w=worker({role:'user',anonKey:ANON,isAnonymous,fetchAction:postsFetch([{id:5144}])});
+  for (const body of [postBody,communityBody]) assert.equal((await w.request(path,{body,jwt})).status,403);
+  assert.ok(!w.calls.some(req=>req.url.endsWith(path)));
  }
 });
 

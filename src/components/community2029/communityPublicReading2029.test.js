@@ -67,7 +67,9 @@ async function harness(file, names, overrides = {}) {
     canonicalCommunityAuthorKey: value => value, useCommunityTyping2029: () => ({ typingPeople: { names: [], anonymous: 0 }, notifyTyping() {} }),
     fetchGuestUnreviewed: async () => [], typingLabel: people => people.names.length || people.anonymous ? "x" : "",
     fetchTreeHints: async () => [], setTreeHint: async () => {}, parseTreeHintNumbers: () => [],
-    pingCommunityPresence: async () => {}, fetchCommunityPresenceOnline: async () => [], fetchCommunityStaffIds: async () => [], COMMUNITY_PRESENCE_PING_MS: 45000,
+    // On-demand load (S-64): the harness treats the visitor as engaged, so these decoration reads run as before; the timers are inert here.
+    useEngagedOrDwell: () => true, visibleInterval: () => () => {},
+    pingCommunityPresence: async () => {}, fetchCommunityPresenceOnline: async () => [], fetchCommunityStaffIds: async () => [], fetchCommunityVerifiedIds: async () => [], COMMUNITY_PRESENCE_PING_MS: 45000,
     fetchCommunityArchivePage: async () => ({ rows: [], nextOffset: 0, count: 0 }),
     fetchLinkedAccountProfiles: async () => ({}), fetchCommunityReplyCounts: async () => ({}),
     fetchCommunityThreadTotals: async () => ({}),
@@ -432,10 +434,9 @@ test('canonical UserBadge keeps opt-in fallbacks colorful while real images and 
   tree=h.render(h.UserBadge,{name:'ordinary',avatarOnly:true});assert.equal(tree.props['data-avatar-treatment'],undefined);assert.equal(tree.props.style['--user-badge-fallback-ink'],undefined);
 });
 
-test("a guest can only comment (reply-only); a member always sees publish", async () => {
-  const replyTo = { id: "11111111-1111-4111-8111-111111111111" };
-  // [user, guest, replyTo]: a member always publishes; a guest needs an open reply to publish at all.
-  for (const [user, guest, reply] of [[null, true, null], [null, true, replyTo], [{ id: "account" }, false, null]]) {
+test("only registered members can submit a Community reply, guests get sign-in and keep a draft", async () => {
+  const reply = { id: "11111111-1111-4111-8111-111111111111" };
+  for (const [user, guest] of [[null, true], [{ id: "anonymous", is_anonymous: true }, true], [{ id: "account" }, false]]) {
     const h = await harness("./CommunityLive2029.jsx", ["CommunityLive2029"], { communityShareOwnWords,
       PUBLIC_READING_PRODUCTION_ARTIFACT: true, communityActionsLocked: () => false, plainMessageText: value => value,
       useAuth: () => ({ user, profile: {}, isAdmin: false, loading: false, verified: Boolean(user) }),
@@ -443,24 +444,26 @@ test("a guest can only comment (reply-only); a member always sees publish", asyn
     });
     const tree = elements(h.render(h.CommunityLive2029, {}));
     const primary = tree.find(node => node.props?.className === "sod29-community-primary");
-    // A guest sees the publish-as-guest button only once they are replying to an existing message;
-    // a member always sees it. Either way a quiet signup/registration link is also present for a guest.
-    const expectPublish = guest ? Boolean(reply) : true;
-    assert.equal(Boolean(primary), expectPublish);
-    if (expectPublish) {
-      assert.equal(primary.props["data-guest-publish"], guest ? "true" : undefined);
-      assert.equal(Boolean(primary.props.disabled), false);
-    }
-    assert.equal(tree.some(node => node.props?.className === "sod29-community-join-link" && node.props["data-guest-join"] === "true"), guest);
-    assert.equal(tree.filter(node => String(node.props?.className || "").includes("sod29-community-primary")).length, expectPublish ? 1 : 0);
-    // Without an open reply, a guest sees the reply-only explanation instead of a publish button.
-    assert.equal(tree.some(node => node.props?.["data-guest-reply-only"] === "true"), guest && !reply);
-    assert.equal(tree.some(node => node.props?.name === "website"), guest);
-    // A guest never gets to type their own name; every guest comment publishes as plain "אורח".
-    assert.equal(tree.some(node => node.props?.name === "guest-name"), false);
+    assert.equal(Boolean(primary), !guest);
+    if (primary) assert.equal(Boolean(primary.props.disabled), false);
+    assert.equal(tree.some(node => node.props?.["data-guest-publish"] === "true"), false);
+    assert.equal(tree.some(node => node.props?.["data-guest-join"] === "true"), guest);
     assert.ok(tree.some(node => node.props?.className === "sod29-community-typing"));
-    const authLinks = tree.filter(node => String(node.props?.className || "").startsWith("r29-btn") && String(node.props?.to || "").startsWith("/login?returnTo="));
-    assert.equal(authLinks.length, guest ? 2 : 0);
-    if (guest) assert.deepEqual(authLinks.map(node => node.props.children.join("")), ["התחברות", "הרשמה"]);
+  }
+});
+
+test("the shared Post composer opens sign-in with the exact reading route for a guest", async () => {
+  for (const user of [null, { id: "anonymous", is_anonymous: true }, { id: "registered" }]) {
+    const h = await harness("../experience2029/PostCommentComposer2029.jsx", ["PostCommentComposer2029"], {
+      useAuth: () => ({ user, loading: false, verified: true }),
+    });
+    h.location.pathname = "/post/example";
+    h.location.search = "?read=proof";
+    const tree = elements(h.render(h.PostCommentComposer2029, { postId: 5144 }));
+    const guest = !user || user.is_anonymous === true;
+    const login = tree.find(node => node.type === "Link");
+    assert.equal(Boolean(login), guest);
+    if (guest) assert.equal(new URL(login.props.to, h.location).searchParams.get("returnTo"), "/post/example?read=proof#post-comments");
+    assert.equal(tree.some(node => node.type === "form"), !guest);
   }
 });

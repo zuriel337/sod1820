@@ -93,7 +93,7 @@ check "$(j "#>>'{unknown,number,list}'")" '' 'unknown class has no list'
 check "$(j "#>>'{machines,served}'")" 500 'machines are a separate served-only total (blocked hits are not published)'
 check "$(Q -c "select ('$J'::jsonb)::text ~ '\"h[0-9]+\"|\"u[0-9]+\"|session_id|\"ts\"|last_at'")" f 'no session id, timestamp or last-seen time anywhere in the payload'
 check "$(Q -c "select count(*) from public.analytics_cache where producer='fn_ti_open_activity2029'")" 1 'one cache row per window and settled day'
-check "$(Q -c "select expires_at > now() + interval '1 hour' from public.analytics_cache where producer='fn_ti_open_activity2029'")" t 'the settled snapshot lives until after the next Jerusalem midnight'
+check "$(Q -c "select expires_at = (((computed_at at time zone 'Asia/Jerusalem')::date + 1)::timestamp at time zone 'Asia/Jerusalem') + interval '5 minutes' from public.analytics_cache where producer='fn_ti_open_activity2029'")" t 'the settled snapshot lives until after the next Jerusalem midnight'
 Q -c "select research_open_activity_2029('day')" >/dev/null
 check "$(Q -c "select hit_count from public.analytics_cache where producer='fn_ti_open_activity2029'")" 1 'second call is a cache hit'
 check "$(Q -c "select research_open_activity_2029('nonsense')::jsonb->>'window'")" week 'unknown window falls back to week'

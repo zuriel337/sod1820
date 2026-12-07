@@ -22,6 +22,7 @@
 .pa29-id-text strong{font:800 19px/1.25 var(--s29-font-display,var(--s29-font-ui,inherit));color:var(--r29-gold-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
 .pa29-id-text small{font-size:14px;color:var(--s29-muted);direction:ltr;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;overflow-wrap:normal}
 .pa29-badge[data-pa29-badge="out"]{--r29-hue:var(--r29-amber)}
+.pa29-badge{color:var(--s29-ink)}
 /* The coins sit symmetrically: 2 per row on a phone (an odd last one is centred at the same width), one row of 3-4 in a wide panel (ZURIEL 27.11.2026). Same .r29-coin, no new family. */
 .pa29-coins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .pa29-coin{min-block-size:38px;padding:2px 10px;gap:7px;font-size:17px;min-inline-size:0}

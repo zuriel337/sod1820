@@ -3,7 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { postReadingCoverYieldsToVideo2029 } from "../src/lib/research/postArticleCore2029.js";
+import { JSDOM } from "jsdom";
+import { postArticleImages2029, postReadingCoverYieldsToVideo2029 } from "../src/lib/research/postArticleCore2029.js";
 import { POST_BACKGROUND_ASSETS_2029 } from "../src/lib/research/postBackground2029.js";
 
 const css = readFileSync(new URL("../src/pages/post2029-legacy-grade.css", import.meta.url), "utf8");
@@ -15,10 +16,29 @@ test("video first: a Post whose body carries its own video has no separate cover
   assert.equal(postReadingCoverYieldsToVideo2029({ content: '<p>no video here</p><img src="a.jpg">' }), false);
   assert.equal(postReadingCoverYieldsToVideo2029({ content: "<p>a videographer</p>" }), false, "a word is not a video element");
   assert.equal(postReadingCoverYieldsToVideo2029(null), false);
+  assert.equal(postReadingCoverYieldsToVideo2029({ content: '<iframe src="https://www.youtube-nocookie.com/embed/abc"></iframe>' }), true);
+  assert.equal(postReadingCoverYieldsToVideo2029({ content: '<iframe src="https://www.youtube.com.example.test/abc"></iframe>' }), false);
   const page = readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
   const documentSource = readFileSync(new URL("../src/lib/research/postArticleDocument2029.js", import.meta.url), "utf8");
   assert.match(page, /postReadingCoverYieldsToVideo2029\(post\) \? null : postReadingCoverItem\(post\)/);
   assert.match(documentSource, /!postReadingCoverYieldsToVideo2029\(post\)/, "the first-document article follows the same rule");
+});
+
+test("a video keeps its player and article illustrations and suppresses copies of the cover anywhere in the body", t => {
+  const dom = new JSDOM();
+  globalThis.document = dom.window.document;
+  t.after(() => { delete globalThis.document; dom.window.close(); });
+  const cover = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/editorial.jpg";
+  const derivative = cover.replace("/object/", "/render/image/") + "?width=480";
+  const html = '<p><img src="/illustration.jpg"></p><p><img src="' + cover + '"></p>'
+    + '<video controls poster="' + cover + '"></video><p><img src="' + derivative + '"></p>';
+  const body = document.createElement("template");
+  body.innerHTML = postArticleImages2029(html, { cover });
+  assert.equal(body.content.querySelectorAll("[data-duplicate-cover]").length, 2);
+  assert.ok(!body.content.querySelector('img[src="/illustration.jpg"]').closest("[data-duplicate-cover]"));
+  assert.equal(body.content.querySelector("video").getAttribute("poster"), cover);
+  body.innerHTML = postArticleImages2029(html.replace(/<video[^>]*><\/video>/, ""), { cover });
+  assert.equal(body.content.querySelectorAll("[data-duplicate-cover]").length, 0);
 });
 
 test("reading colour applies to every Post in every theme and spares authored colour, panels and Matrix", () => {

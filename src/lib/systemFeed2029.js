@@ -13,7 +13,7 @@ export function feedKindLabel(item) {
   if (item?.kind === "finding") return "ממצא";
   if (item?.kind === "source") return item.sourceKind === "group_message" ? "מקור · טרם נבדק"
     : item.sourceKind === "community_thread" ? "דיון בקהילה"
-    : item.sourceKind === "channel_update" ? "עדכון ערוץ" : item.sourceKind === "gallery_update" ? "תמונה בזרם המציאות" : "פוסט";
+    : item.sourceKind === "channel_update" ? "עדכון ערוץ" : item.sourceKind === "gallery_update" ? "תמונה בזרם המציאות" : item.sourceKind === "public_cipher" ? "צופן" : "פוסט";
   return "עדכון";
 }
 
@@ -73,7 +73,7 @@ export function feedRows(items = [], { now = Date.now(), seen = {}, strongIds = 
   const kept = newestFirst.filter((row) => {
     if (pinned(row)) return true;
     const key = bucket(row); taken[key] = (taken[key] || 0) + 1;
-    return taken[key] <= (caps[key] ?? (key.startsWith("series:") ? 12 : 2));
+    return !caps || taken[key] <= (caps[key] ?? (key.startsWith("series:") ? 12 : 2));
   });
   kept.sort((a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || a.index - b.index);
   const pins = kept.filter(pinned);

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { postGraphNodeLookup, graphConnectionCandidates, readPostGraphConnections, GRAPH_CONNECTION_LIMIT } from "../src/lib/research/postGraphConnections2029.js";
+import { postGraphNodeLookup, graphConnectionCandidates, readPostGraphConnections, readPublicPostConnections, GRAPH_CONNECTION_LIMIT } from "../src/lib/research/postGraphConnections2029.js";
 
 const ANCHOR = "00000000-0000-4000-8000-000000000001";
 const rel = (id, other, type = "mentions", anchorIsFrom = true) => ({
@@ -53,4 +53,40 @@ test("the reader uses the one graph reader and the one admission resolver; a Pos
   assert.deepEqual(none, { status: "ready", items: [], unlinked: 0 });
   const inactive = await readPostGraphConnections({ wp_id: 3 }, { readNode: async () => ({ id: ANCHOR, is_active: false }) });
   assert.equal(inactive.items.length, 0);
+});
+
+test("Post details combine exact source claims and findings when the graph node is absent", async () => {
+  const source = { id: 5151 };
+  const result = await readPublicPostConnections(source, {
+    readGraph: async () => { throw new Error("graph unavailable"); },
+    readPublicFindings: async options => {
+      assert.deepEqual(options, { sourceRef: "posts:5151", pageSize: 12 });
+      return { rows: [
+        { sourceRef: "posts:5151", id: "one", title: "ממצא", findingHref: "/world?finding=one" },
+        { sourceRef: "posts:51510", id: "other", title: "ממצא זר", findingHref: "/world?finding=other" },
+      ] };
+    },
+    readCalculations: async post => {
+      assert.equal(post, source);
+      return [
+        { binding: "saved_text_annotation", locator: "#known", value: 180 },
+        { binding: "saved_text_annotation", locator: null, value: 138 },
+        { binding: "existing_reviewed_post_projection", locator: "#other", value: 400 },
+      ];
+    },
+  });
+  assert.equal(result.partial, true);
+  assert.deepEqual(result.items.map(item => item.id), ["number-180", "finding-one"]);
+});
+
+test("a saved cipher on a post opens its exact admitted library address", async () => {
+  const options = {
+    readGraph: async () => ({ items: [] }),
+    readPublicFindings: async () => ({ rows: [] }),
+    readCalculations: async () => [],
+    readCipher: async slug => ({ kind: "codes", id: "saved-id", slug, href: "/codes/" + slug, title: "צופן" }),
+  };
+  const post = { id: 5047, cipher_slug: "saved-cipher" };
+  assert.equal((await readPublicPostConnections(post, options)).items[0].href, "/codes/saved-cipher");
+  assert.deepEqual((await readPublicPostConnections(post, { ...options, readCipher: async () => null })).items, []);
 });

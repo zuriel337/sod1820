@@ -85,7 +85,7 @@ function readingEntryQuery(params) {
 }
 
 function publishedFindingsEntry(path, params) {
-  return ["/research", "/heichal", "/היכל"].includes(path) && readingEntryQuery(params);
+  return path === "/research" && readingEntryQuery(params);
 }
 
 export function publicInsightId2029(value) {
@@ -192,7 +192,7 @@ export function publicReadingExternalSourceHref(value) {
 // "back in three days": the page says so and Retry-After is 30 days. /numbers continues at /number (permanent redirect). Personal, payment, mailing and
 // private screens are NOT in this list and stay out of the index.
 export const PUBLIC_TEMPORARILY_CLOSED_PATHS = Object.freeze([
-  "/research", "/heichal", "/היכל", "/name", "/name-lab", "/spatial-gematria", "/verse-gematria", "/languages", "/cross",
+  "/research", "/name", "/name-lab", "/spatial-gematria", "/verse-gematria", "/languages", "/cross",
   "/reality",
 ]);
 export const PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER = 2592000; // 30 days, in seconds: under construction (ZURIEL 18.11.2026)
@@ -235,7 +235,7 @@ export function publicReadingCapability(pathname, search = "") {
   const historicalServices={"/צור-קשר/טופס-הזמנת-עלונים-ודיסקים/":"הזמנת עלונים ודיסקים","/צור-קשר/תרומות-donate":"תרומה לאתר"};
   const service=historicalServices[path]||historicalServices[path+"/"];
   if(service)return {title:service,description:"הפעולה ההיסטורית הזו עדיין אינה זמינה בגרסה החדשה. לא מופעלת הזמנה, תרומה או התחייבות כספית מתוך הדף הזה.",links:[["/contact","לפנייה לצוות"]]};
-  const privateViews={"/research-viewer":"מציג המחקר הפרטי","/2029/control":"מרכז הבקרה","/editor":"עריכת פוסטים","/traffic":"תעבורת האתר","/numbers-report":"דוח המספרים","/stream":"שער הזרם הפרטי"};
+  const privateViews={"/research-viewer":"מציג המחקר הפרטי","/2029/control":"מרכז הבקרה","/admin":"מרכז הניהול","/editor":"עריכת פוסטים","/traffic":"תעבורת האתר","/numbers-report":"דוח המספרים","/stream":"שער הזרם הפרטי"};
   if(privateViews[path])return {title:privateViews[path],description:"זהו מסך פרטי. הגישה דורשת חשבון והרשאה מתאימים; מידע פרטי אינו מוצג כאן.",links:[["/login","כניסה לחשבון"]]};
   const experiments={"/cheder/400":"חדר 400","/ניסיון":"תצוגת החוויה","/experience":"תצוגת החוויה","/חישוב":"מחשבון ההתגלות","/reveal":"מחשבון ההתגלות","/meaning-lab":"מעבדת המשמעות","/מעבדת-משמעות":"מעבדת המשמעות","/galaxy":"תצוגת הגלקסיה","/lab":"מעבדת הניסויים","/enter":"שער הכניסה","/community-shadow-preview-2029":"תצוגת הקהילה הניסיונית","/entity-hub-preview":"תצוגת הישויות הניסיונית","/entity-hub-preview/number/1237":"תצוגת הישויות הניסיונית","/explorer-preview":"תצוגת החוקר הניסיונית","/theme-preview":"תצוגת העיצוב הניסיונית","/2029/home-preview":"תצוגת הבית הניסיונית","/2029/kingdom":"תצוגת הממלכה הניסיונית","/2029/preview":"תצוגת המערכות הניסיונית","/2029/preview/follow-center":"תצוגת המעקב הניסיונית","/dev/torah-occurrence-scene":"תצוגת המקור הניסיונית"};
   if(experiments[path]||/^\/sulamot(?:[2-9]|10|11)?$/.test(path||""))return {title:experiments[path]||"ניסוי הסולמות",description:"תצוגה ניסיונית שנשמרת להמשך ואינה פתוחה בגרסת האתר הזאת.",links:[["/map","למפת הזמינות"]]};
@@ -269,7 +269,9 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
   path = addressPath(pathname);
   if (!path || ["/*", "/$1", "/SLUG"].includes(path)) return "missing";
   if (publicReadingContinuation(pathname, search)) return "continuation";
-  if (path === "/login" || path === "/auth/callback" || path === "/community/researcher/me") return "account";
+  // Serve the existing data-free, noindex account shell. The exact workspace
+  // route mounts only after the canonical feature gate has checked access.
+  if (isHeichalWorkspacePath(path) || path === "/login" || path === "/auth/callback" || path === "/community/researcher/me") return "account";
   if (/^\/2029\/me\/(?:public-page|page-editor|profile|messages|notifications|progress|research|notes)$/.test(path)) return "account";
   if (isPublicResearchReading2029(path, search)) return "public";
   // Only existing application surfaces; arbitrary /api or unknown paths do not
@@ -292,6 +294,9 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
 export function publicReadingLinkState2029(href, { isAdmin = false } = {}) {
   const address = String(href || "").split("#")[0];
   const i = address.indexOf("?");
+  // Static link lists have no live flag read. Keep their public projection
+  // closed; the interactive site menu consumes the live canonical state.
+  if (isHeichalWorkspacePath(i < 0 ? address : address.slice(0, i))) return isAdmin === true ? "admin-view" : "closed";
   return i < 0 ? publicReadingPath(address, { isAdmin })
     : publicReadingPath(address.slice(0, i), { isAdmin, search: address.slice(i + 1) });
 }
@@ -308,12 +313,10 @@ export const PUBLIC_READING_OPEN_ROUTES = Object.freeze(["/", "/world", "/post",
 // image or a page that never reaches its content delays the work and never drops it. With `onHidden`, a page that is hidden first (the
 // reader left or switched away) starts it at once. Returns a cancel function.
 export const CONTENT_FIRST_CAP_MS = 10000;
-// The page's settled state counts as its content: the Home's pinned lead in any state but loading (a Post, or none to show), a Post's
-// article, or the state that replaces it (an error or unavailable notice, the not-found page). Only a page still loading waits.
+// The committed chronology or its settled empty state is the Home's first content.
 export function primaryContentSelector2029(pathname) {
   const path = addressPath(pathname);
-  // ZURIEL 17.11.2026: the Home's primary content is its pinned מפת המציאות lead (in any state but loading), at the top.
-  if (path === "/" || path === "/2029") return '[data-home-pinned-lead]:not([data-home-pinned-lead="loading"])';
+  if (path === "/" || path === "/2029") return '[data-home-top-updates="live"][aria-busy="false"]';
   if (/^\/post\/[^/]+$/.test(path || "") || publicReadingPath(pathname) === "post-lookup")
     return '[data-experience-surface="post-reading"], [data-experience-surface="not-found"], .sod29-frame-state';
   return null;
@@ -338,7 +341,7 @@ export function afterReadableContent2029(pathname, start, { idle = true, onHidde
       if (d.readyState !== "complete") return;                                           // the load listener calls again
       if (selector && !d.querySelector(selector)) {
         if (!observer) (observer = new MutationObserver(step)).observe(d.getElementById("root") || d.body,
-          { childList: true, subtree: true, attributes: true, attributeFilter: ["data-home-pinned-lead"] });
+          { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-busy"] });
         return;
       }
       const priority = d.querySelector('img[fetchpriority="high"]');

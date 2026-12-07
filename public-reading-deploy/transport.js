@@ -3,7 +3,7 @@ import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
-import { publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
+import { publicMediaTimeRange, publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
 import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
 import { readingStorySpec } from "../src/lib/publicReadingStorySpec2029.js";
 import { readingVideoSpec } from "../src/lib/publicReadingVideoSpec2029.js";
@@ -28,7 +28,7 @@ export const PUBLIC_READING_READ_RPCS = Object.freeze([
   // fallback and was denied. community_tree_hint_set (admin marks a hint) stays off this list.
   // Only public staff account UUIDs, already granted to anon/authenticated by the
   // canonical database RPC. No role writes or private profile fields are exposed.
-  "community_tree_hints_list", "community_tree_hints_by_number", "community_presence_online", "community_staff_user_ids_v1",
+  "community_tree_hints_list", "community_tree_hints_by_number", "community_presence_online", "community_staff_user_ids_v1", "community_verified_user_ids_v1",
 ]);
 export const PUBLIC_READING_GET_RPCS = Object.freeze([
   ...PUBLIC_READING_READ_RPCS, "writer_public_contributions_page_v1", "canonical_follow_subject",
@@ -129,16 +129,16 @@ function installPublicReadingWorker(policy) {
     if (url.origin !== authOrigin || !names.has(rpc) && !upload && !sso) return null;
     if (req.method !== "POST" || url.search || req.signal.aborted) return denied();
     const parsed = names.has(rpc) ? await jsonBody(req) : null;
-    const repeatableCommunityReaction = rpc === "toggle_contribution_reaction" && Object.keys(parsed).sort().join(",") === "p_emoji,p_id,p_visitor"
-      && ((parsed.p_visitor === "community-repeatable-like" && parsed.p_emoji === "👍")
-        || (parsed.p_visitor === "community-repeatable-dislike" && parsed.p_emoji === "👎")) && uuid(parsed.p_id);
+    const reaction = rpc === "toggle_contribution_reaction";
+    // Guest like (unchanged from main; ZURIEL 7.12.2026: no hard block, listed as a guest): anonymous, repeatable, no identity.
+    const repeatableLike = reaction && Object.keys(parsed).sort().join(",") === "p_emoji,p_id,p_visitor"
+      && parsed.p_emoji === "👍" && parsed.p_visitor === "community-repeatable-like" && uuid(parsed.p_id);
+    const namedLike = reaction && parsed.p_emoji === "👍"
+      && ["community-registered-like:on", "community-registered-like:off"].includes(parsed.p_visitor);
     const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
-    // A comment on a public Post (ZURIEL 27.11.2026, post 5144): the Post comment tool sends target_type "post". A signed-in member is verified like every Community
-    // write; a guest (no session, or only the publishable key) is admitted for this ONE shape and is forwarded with the publishable key: the server keeps it pending for
-    // admin approval and enforces its own limits. A guest never replies under another message here (parent must be null).
-    const postGuest = rpc === "add_contribution" && parsed?.p_target_type === "post" && Boolean(policy.anonKey) && (!token || token === policy.anonKey);
-    const uid = repeatableCommunityReaction || postGuest ? null : await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal });
-    if ((!repeatableCommunityReaction && !postGuest && !uid) || req.signal.aborted) return denied();
+    const registeredOnly = rpc === "add_contribution" || namedLike || (reaction && parsed.p_emoji === "👎");
+    const uid = repeatableLike ? null : await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal, registeredOnly });
+    if ((!repeatableLike && !uid) || req.signal.aborted) return denied();
     if (upload) {
       const path = /^\/storage\/v1\/object\/gallery\/community\/([0-9a-f-]{36})\/([0-9a-f-]{36})\.([a-z0-9]+)$/i.exec(url.pathname);
       if (!path || path[1] !== uid || !uuid(path[2]) || req.headers.get("x-upsert") !== "false"
@@ -174,16 +174,15 @@ function installPublicReadingWorker(policy) {
       && ["h24", "d3", "d7"].includes(body.p_duration) && typeof body.p_reason === "string" && Array.from(body.p_reason.trim()).length >= 10 && Array.from(body.p_reason.trim()).length <= 300 ? readFetch(req) : denied();
     if (rpc === "community_net_block_lift_v1") return keys === "p_block_id,p_reason" && uuid(body.p_block_id) && typeof body.p_reason === "string" && Array.from(body.p_reason.trim()).length >= 10 && Array.from(body.p_reason.trim()).length <= 300 ? readFetch(req) : denied();
     let publicTarget = null;
-    if (rpc === "toggle_contribution_reaction") {
-      if (keys !== "p_emoji,p_id,p_visitor" || !uuid(body.p_id) || body.p_visitor !== null && !repeatableCommunityReaction
-        || (!repeatableCommunityReaction && !["👍", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji))) return denied();
+    if (reaction) {
+      if (keys !== "p_emoji,p_id,p_visitor" || !uuid(body.p_id) || (body.p_visitor !== null && !namedLike && !repeatableLike)
+        || !["👍", "👎", "💡", "🔥", "🙏", "✨"].includes(body.p_emoji)) return denied();
       publicTarget = body.p_id;
     } else {
       if (keys !== "p_author_name,p_body,p_gematria_claim,p_image_url,p_intent,p_origin,p_parent_id,p_target_id,p_target_type,p_title"
         || body.p_origin !== "community_2029" || body.p_intent !== "תגובה"
         || !(body.p_target_type === "home" && body.p_target_id === "community"
           || body.p_target_type === "post" && typeof body.p_target_id === "string" && /^[1-9]\d{0,9}$/.test(body.p_target_id))
-        || postGuest && body.p_parent_id !== null
         || body.p_title !== null || body.p_gematria_claim !== null || body.p_image_url !== null
         || !(body.p_parent_id === null || uuid(body.p_parent_id))
         || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 6000
@@ -210,7 +209,7 @@ function installPublicReadingWorker(policy) {
       if (!Array.isArray(chain) || !chain.some(row => row.id === publicTarget)) return denied();
     }
     if (req.signal.aborted) return denied();
-    if (repeatableCommunityReaction || postGuest) {
+    if (repeatableLike) {
       const key = policy.anonKey || req.headers.get("apikey") || "";
       return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
     }
@@ -276,6 +275,12 @@ function installPublicReadingWorker(policy) {
         // JWT/current admin role. No browser role claim grants access.
         return fetch(new Request(req, { cache: "no-store", credentials: "omit", redirect: "error" }));
       })().catch(() => denied())); return;
+    }
+    if (url.origin === self.location.origin && url.pathname === "/api/els-census") {
+      if (req.method !== "GET" || !/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(req.headers.get("Authorization") || ""))
+        event.respondWith(Promise.resolve(denied()));
+      else event.respondWith(fetch(new Request(req, { cache: "no-store", credentials: "omit", redirect: "error" })).catch(() => denied()));
+      return;
     }
     // The restored original OpenWeb box uses its own guest/login/publication
     // API. Preserve that working service instead of applying native read-only
@@ -425,6 +430,31 @@ function installPublicReadingWorker(policy) {
         event.respondWith(fetch(new Request(url.href, { method: "GET", headers: { accept: "application/json" }, credentials: "omit", redirect: "error" })).catch(() => denied()));
         return;
       }
+      // Publish-time cipher images use the existing authenticated, insert-only gallery path.
+      if (req.method === "POST" && req.headers.get("x-upsert") === "false"
+        && /^\/storage\/v1\/object\/gallery\/sod1820\/ciphers\/c-[a-z0-9]{1,16}-[a-z0-9]{1,12}\.png$/.test(url.pathname)) {
+        event.respondWith((async () => {
+          if (url.search || req.headers.get("Content-Type") !== "image/png" || !req.body) return denied();
+          const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
+          const uid = await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal });
+          if (!uid || req.signal.aborted) return denied();
+          const reader = req.clone().body.getReader();
+          const prefix = new Uint8Array(8);
+          let length = 0;
+          for (;;) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            if (length < prefix.length) prefix.set(value.subarray(0, prefix.length - length), length);
+            length += value.byteLength;
+            if (length > 1048576) { void reader.cancel().catch(() => {}); return denied(); }
+          }
+          if (length < 24) return denied();
+          const signature = new DataView(prefix.buffer);
+          if (signature.getUint32(0) !== 0x89504e47 || signature.getUint32(4) !== 0x0d0a1a0a) return denied();
+          return readFetch(req);
+        })().catch(() => denied()));
+        return;
+      }
       // Bible code (Classic mode): the engine verifies every candidate through the canonical bridge. The bridge is rate-limited,
       // traced and gated by the server flag, so it is open to visitors; the worker only admits its three operations with a bounded
       // JSON body and sends the public key (or the verified member's own session), never a role claim.
@@ -550,6 +580,11 @@ function installPublicReadingWorker(policy) {
           const body = await jsonBody(req);
           return Object.keys(body).join(",") === "p_hours" && [24,168,720].includes(body.p_hours) ? readFetch(req) : denied();
         }
+        if (rpc === "community_like_accounts_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).sort().join(",") === "p_id,p_page" && uuid(body.p_id)
+            && Number.isSafeInteger(body.p_page) && body.p_page >= 0 && body.p_page <= 10000 ? readFetch(req) : denied();
+        }
         if (reads.has(rpc) && !url.search) { await jsonBody(req); return readFetch(req); }
         if (rpc === "convergence_meter" && !url.search) {
           const body = await jsonBody(req);
@@ -616,30 +651,20 @@ function installPublicReadingWorker(policy) {
             return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
           }
         }
-        // Guest community publishing: no account is involved, the server enforces the
-        // limits (kill switch, per-address rate, text only). Only the exact anonymous
-        // request shape is forwarded, always with the public key; any session token is refused.
-        if (rpc === "add_guest_community_message" && !url.search) {
-          const key = policy.anonKey || "";
-          if (!key) return denied();
-          const authorization = req.headers.get("Authorization");
-          if (authorization && authorization !== "Bearer " + key) return denied();
-          const body = await jsonBody(req);
-          // p_name is optional (a guest's display name); the server validates and labels it.
-          const shape = Object.keys(body).sort().join(",");
-          if (!(shape === "p_body,p_parent_id,p_website" || shape === "p_body,p_name,p_parent_id,p_website")
-            || "p_name" in body && !(typeof body.p_name === "string" && body.p_name.trim() && Array.from(body.p_name).length <= 100)
-            || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 3000
-            || !(body.p_parent_id === null || uuid(body.p_parent_id))
-            || !(body.p_website === null || typeof body.p_website === "string" && body.p_website.length <= 200)) return denied();
-          return readFetch(new Request(req, { headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": "application/json" } }));
-        }
+        if (rpc === "add_guest_community_message") return denied();
         return adminFetch(req);
       })().catch(() => denied()));
       return;
     }
     if (url.origin === self.location.origin && url.pathname === "/api/contributor-self") {
       event.respondWith(adminFetch(req).catch(() => denied())); return;
+    }
+    // 337 (6.12.2026, work_log abf16a54): the writer page sends a private message with one same-origin POST. The server handler
+    // re-verifies the origin and the bearer token and writes only through dm_send under that caller's own token; this worker
+    // only lets exactly that POST leave the browser, and only with a bearer token (the inbox path is /rest/v1/rpc/dm_send above).
+    if (url.origin === self.location.origin && url.pathname === "/api/contributor-interactions" && req.method === "POST") {
+      const bearer = /^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(req.headers.get("Authorization") || "");
+      event.respondWith(bearer ? fetch(new Request(req, { cache: "no-store", credentials: "same-origin", redirect: "error" })).catch(() => denied()) : Promise.resolve(denied())); return;
     }
     if (!safeMethods.has(req.method)) { event.respondWith(Promise.resolve(denied())); return; }
     if (url.origin === self.location.origin) {
@@ -664,7 +689,11 @@ function installPublicReadingWorker(policy) {
   });
 }
 
-export function buildPublicReadingWorker(sourceSha, { anonKey = "", gaId = "" } = {}) {
+export function buildPublicReadingWorker(sourceSha, options) {
+  return `${publicMediaTimeRange.toString()}\n${buildWorkerSource(sourceSha, options)}`;
+}
+
+function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
   return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
     sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;

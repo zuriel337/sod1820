@@ -2,8 +2,9 @@ import { readChannelSourceOccurrences } from "./contributorFindingsProjection.js
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { channelUpdateOccurrenceId } from "./worldContributorSourceLocator.js";
 import { publicStorageMedia } from "../mediaEgressGuard.js";
-import { redactGroupText } from "./worldGroupSource.js";
+import { fetchCatalogGroupSourceMedia, redactGroupText } from "./worldGroupSource.js";
 import { stripHtml } from "../format.js";
+import { ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { fetchGallerySourceContext, fetchPublicWorldPostSource } from "./entityHubProjection.js";
@@ -14,10 +15,11 @@ function publicationExcluded(row) {
     || worldPreviewMaterialExclusion(row, "source_message");
 }
 
-function projectSource(row) {
+function projectSource(row, groupMedia) {
   if (publicationExcluded(row)) return { state: "access_filtered" };
   const text = redactGroupText(stripHtml(row.text || ""), { maxLength: 12000 });
-  const media = publicStorageMedia(row.image_url) || publicStorageMedia(row.thumb_url);
+  const media = publicStorageMedia(row.image_url) || publicStorageMedia(row.thumb_url)
+    || (groupMedia ? { kind: groupMedia.kind, href: groupMedia.url } : null);
   const hasStoredMedia = Boolean(row.image_url || row.thumb_url);
   // A stored external link is only presented through the same site/link policy as the source body.
   const link = redactGroupText(row.link_url);
@@ -27,7 +29,7 @@ function projectSource(row) {
     state: text || media || href ? "ready" : hasStoredMedia ? "media_unavailable" : "missing_content",
     source: {
       ref: `channel_updates:${row.id}`, text, media, href, attribution,
-      createdAt: row.created_at, mediaUnavailable: hasStoredMedia && !publicStorageMedia(row.image_url || row.thumb_url),
+      createdAt: row.created_at, mediaUnavailable: hasStoredMedia && !media,
     },
   };
 }
@@ -45,6 +47,11 @@ export async function readWorldExactSources(refs, { client = getPublicResearchCl
       chunk.forEach((id) => results.set(`channel_updates:${id}`, { state: "read_failed" }));
       continue;
     }
+    const group = typeof client.rpc === "function" ? await fetchCatalogGroupSourceMedia({
+      sources: rows.filter((row) => !publicationExcluded(row)),
+      contributor: { id: ZVI_SOURCE_CONTRIBUTOR_ID, slug: "tzvi-opoc" },
+      rpc: client.rpc.bind(client),
+    }) : null;
     const byId = new Map(rows.map((row) => [row.id, row]));
     const unresolved = chunk.filter((id) => !byId.has(id));
     let adminRows = null;
@@ -58,7 +65,7 @@ export async function readWorldExactSources(refs, { client = getPublicResearchCl
     for (const id of chunk) {
       const row = byId.get(id);
       const state = adminRows?.has(id) ? "access_filtered" : adminRows ? "missing_record" : "no_public_row";
-      results.set(`channel_updates:${id}`, row ? projectSource(row) : { state });
+      results.set(`channel_updates:${id}`, row ? projectSource(row, group?.byId[id]) : { state });
     }
   }
   await Promise.all(refs.filter((ref) => !channelUpdateOccurrenceId(ref)).map(async (ref) => {

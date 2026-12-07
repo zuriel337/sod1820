@@ -1,3 +1,4 @@
+import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
@@ -11,6 +12,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
+import { useFeatureState } from "../lib/featureState.js";
 import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { entityFromNumber, entityFromPhrase } from "../lib/research/entity.js";
 import { fetchEntityHubProjection, fetchTopicSourceContext } from "../lib/research/entityHubProjection.js";
@@ -41,6 +43,7 @@ import { buildNumberCuration2029, fetchCurationCatalog2029 } from "../lib/resear
 import { DEFAULT_VERSE_GEMATRIA_LIMIT, fetchVersesByGematria } from "../lib/research/verseGematriaSources.js";
 import { GOLDEN_WORLD_JOURNEY_878 } from "../lib/research/worldJourneyProjection.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./number2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
@@ -226,8 +229,12 @@ function NumberPageBody({ resolvedAddress = null }) {
   const shell = use2029Shell();
   const research = useResearch();
   const { user, isAdmin, loading: authLoading } = useAuth();
+  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true });
+  const openHeichal = !PUBLIC_READING_RELEASE || (isAdmin === true && !authLoading && !heichal.loading && heichal.allowed)
+    ? () => shell.go("/heichal") : undefined;
   const readerIdentity = user?.id || "guest";
   const root = resolvedAddress?.root ?? Number(value);
+  const cipherAnchor = cipherAnchorNumber(root);
   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
 
   const focusScope = `${readerIdentity}:${root}:${urlFocus.expression}:${urlFocus.method}:${urlFocus.crossingPartner}:${urlFocus.explicit}`;
@@ -1278,6 +1285,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       {/* ZURIEL 5.11.2026: the Legacy Number page always offered the way back to the gematria calculator; so does this one. */}
       {/* ZURIEL 5.11.2026 (mobile first screen): the way back and the save action share one row on a phone, so the number rises; on wider screens this wrapper is display:contents and nothing moves. */}
       <div className="sod29-number-hero-bar">
+        <WorldExactReturn2029 href={location.state?.structuredFindingReturn} />
         <nav className="sod29-action-row sod29-number-calculator-return" aria-label="חזרה למחשבון" data-legacy-calculator-method={urlFocus.legacyMethod || undefined}>
           <ContextReturnAction2029
             returnTo={research.context?.returnTo}
@@ -1349,7 +1357,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         rootOpeningState={focusExplicit && focusExpression && focusResult == null
           ? methodProfileState.error ? "failed" : "pending" : "ready"}
         onOpenWorld={() => openWorld()}
-        onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
+        onOpenHeichal={openHeichal}
         onOpenMethodLesson={openMethodLesson}
         onOpenJourney={continueJourney}
         journeyLabel={research.context?.dimensions?.journey2029Active ? "המשך במסע" : GOLDEN_878_JOURNEY_OPEN && root === GOLDEN_WORLD_JOURNEY_878.rootValue ? "צא למסע 878" : "צא למסע"}
@@ -1418,8 +1426,9 @@ function NumberPageBody({ resolvedAddress = null }) {
       activityCount={activityCount}
       researchState={researchState}
       onOpenWorld={openWorld}
-      onOpenCipher={kind => shell.go(kind === "els_saved_from_number" ? "/els?library=public" : "/els")}
-      onOpenHeichal={PUBLIC_READING_RELEASE ? undefined : () => shell.go("/heichal")}
+      onOpenCipher={kind => shell.go(kind === "els_saved_from_number"
+        ? (cipherAnchor == null ? "/codes" : `/codes?anchor=${cipherAnchor}`) : "/code")}
+      onOpenHeichal={openHeichal}
       onRazielAction={askRaziel}
       onOpenNumber={(next) => openNumberRoot(next, { preserveFocus: false })}
       onOpenPublicSource={(source) => {

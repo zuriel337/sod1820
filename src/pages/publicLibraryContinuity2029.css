@@ -14,9 +14,8 @@
 .public-library29-card{min-width:0;border:1px solid var(--s29-line);border-radius:24px;overflow:hidden;background:var(--s29-panel);transition:border-color .18s ease,transform .18s ease}
 .public-library29-card:hover{border-color:var(--s29-line-strong);transform:translateY(-2px)}
 .public-library29-card>a{display:flex;flex-direction:column;height:100%;color:var(--s29-text);text-decoration:none}
-.public-library29-card-art{height:190px;display:grid;place-items:center;background:linear-gradient(140deg,color-mix(in srgb,var(--s29-accent) 12%,var(--s29-panel-soft)),var(--s29-panel-soft));overflow:hidden}
-.public-library29-card-art img{display:block;width:100%;height:100%;object-fit:contain}
-.public-library29-card-symbol svg{width:56px;height:56px;color:var(--s29-accent)}
+.public-library29-card-art{height:clamp(225px,35vw,320px);display:grid;place-items:center;background:linear-gradient(140deg,color-mix(in srgb,var(--s29-accent) 12%,var(--s29-panel-soft)),var(--s29-panel-soft));overflow:hidden}
+.public-library29-card-art .cipher-card-art-placeholder svg{width:56px;height:56px;color:var(--s29-accent)}
 .public-library29-book-cover{display:grid;gap:16px;place-items:center;max-width:85%;padding:20px;color:var(--s29-hero);font:650 var(--s29-type-lead)/1.35 var(--s29-font-display);text-align:center;overflow-wrap:anywhere}
 .public-library29-book-cover svg{width:44px;height:44px;color:var(--s29-accent)}
 .public-library29-card-copy{display:flex;flex-direction:column;gap:14px;padding:24px;flex:1}
@@ -32,6 +31,28 @@
 .public-library29-source-image{border:1px solid var(--s29-line);border-radius:24px;background:var(--s29-panel);overflow:hidden}
 .public-library29-source-image>img{display:block;width:100%;max-height:80vh;object-fit:contain}
 .public-library29-source-image figcaption{padding:16px;color:var(--s29-muted);font:400 var(--s29-type-small)/1.6 var(--s29-font-ui)}
+.public-library29-cipher-detail{gap:clamp(14px,3vw,28px)}
+.public-library29-cipher-detail .public-library29-source-head{display:grid;justify-items:center;gap:10px;max-width:none;padding:clamp(14px,3vw,28px);text-align:center}
+.public-library29-cipher-detail h1{margin:0;font:800 clamp(1.5rem,4vw,2.5rem)/1.15 var(--s29-font-display);overflow-wrap:anywhere}
+.public-library29-cipher-detail .public-library29-meta,.public-library29-cipher-credit{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 12px}
+.public-library29-cipher-detail .public-library29-meta a{color:var(--s29-accent);font-weight:700}
+.public-library29-cipher-credit{color:var(--s29-muted);font-size:var(--s29-type-small)}
+.public-library29-cipher-credit .cipher-card-date{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
+.public-library29-cipher-detail .public-library29-matrix-entry{display:inline-flex;justify-content:center;inline-size:min(100%,23rem);min-block-size:48px;color:var(--s29-ink)}
+.public-library29-matrix-slot{display:grid;gap:10px;min-inline-size:0}
+.public-library29-matrix-navigation{display:flex;justify-content:center}
+.public-library29-matrix-slot.is-open .public-library29-matrix-navigation{position:sticky;inset-block-start:calc(var(--s29-header-height,68px) + 4px);z-index:5}
+.public-library29-cipher-detail .public-library29-matrix-entry.is-quiet{background:var(--s29-panel)}
+.public-library29-cipher-detail .public-library29-matrix-entry.is-gold{
+  color:#251801;font-weight:750;border-color:var(--r29-gold);
+  background:linear-gradient(175deg,color-mix(in oklab,var(--r29-gold) 45%,#fff4cf),var(--r29-gold))
+}
+.public-library29-cipher-detail .public-library29-source-image{display:grid;place-items:center;margin:0;block-size:clamp(200px,min(52svh,70vw),520px);background:var(--s29-panel)}
+.public-library29-cipher-detail .public-library29-source-image>img{width:100%;height:100%;max-height:none;min-height:0;object-fit:contain}
+.public-library29-cipher-detail #cipher-research{scroll-margin-block-start:calc(var(--s29-header-height,68px) + 10px);justify-items:center}
+.public-library29-cipher-related{justify-content:center}
+.public-library29-cipher-related:empty{display:none}
+#cipher-matrix{min-width:0}
 .public-library29-prose{display:grid;gap:16px;max-width:900px}
 .public-library29-prose>p{white-space:pre-wrap}
 .public-library29-terms{display:flex;flex-wrap:wrap;gap:8px 24px;padding-inline-start:24px;margin:0}
@@ -47,3 +68,6 @@
 .public-library29 bdi{font-family:var(--s29-font-numeric)}
 @media(max-width:600px){.public-library29{padding-inline:12px}.public-library29-card-copy{padding:20px}.public-library29-source-head h2{font-size:var(--s29-type-title)}.public-library29-locator dl>div{grid-template-columns:1fr;gap:4px}}
 @media(prefers-reduced-motion:reduce){.public-library29-card{transition:none}.public-library29-card:hover{transform:none}}
+
+.public-library29-sort{display:flex;gap:.6rem;align-items:center;margin-block-end:1rem;font:inherit}
+.public-library29-sort select{min-height:44px;max-width:100%;background:var(--s29-panel);color:var(--s29-text);border:1px solid var(--s29-line-strong);border-radius:12px;padding:.35rem .7rem;font:inherit}

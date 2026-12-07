@@ -4517,6 +4517,209 @@
           "after": "17–24.11 phone p75 0.001–0.047; 7 days Posts 0.000 / other 0.041",
           "conditions": "events web_vital (cls, cls_shift_sources); one row per sample",
           "source": "canonical Supabase read 2026-11-25",
+          "home_337_baseline_20261201": {
+            "production": "Vercel dpl_DWpPTGPpV81qrJcqDYvgJ4YB1L2E, source a2c37f21b4c0dbaef4c4779af9b84a5283188ac1",
+            "source": "https://github.com/zuriel337/sod1820/actions/runs/46712917260",
+            "conditions": "Existing guest Site check, headed Chromium Pixel 7 on the GitHub runner, no scroll, one fresh profile and one return in the same profile. Worker enabled and known analytics blocked. Playwright routing disables HTTP browser caching. The return reuses worker and client storage only. Snapshot taken four seconds after the existing Home content assertion. Resource Timing bytes exclude transfers hidden by the browser.",
+            "cold": { "content_assertion_ms": 1259, "ttfb_ms": 284, "fcp_ms": null, "lcp_ms": null, "cls": 0, "resource_entries": 194, "reported_transfer_bytes": 904155 },
+            "return": { "content_assertion_ms": 2478, "ttfb_ms": 57, "fcp_ms": 3208, "lcp_ms": 3208, "lcp_element": "img", "cls": 0, "resource_entries": 200, "reported_transfer_bytes": 904155 },
+            "request_attribution": "Each visit had 32 Supabase Resource Timing entries, including two Discovery Center RPCs (S-65), one research pulse, one World arrivals, one video-media reader, four convergence meter calls and one blocked analytics attempt. Each also had 126 script entries with 638419 reported transfer bytes. These counts establish demand without scroll. They do not establish serial blocking or the exact cold LCP element.",
+            "status": "Production baseline. See the independent matched local candidate below; a live after-measurement and Lighthouse Mobile 100/100 are still open.",
+            "royal_home_branch_acceptance_20261201": {
+              "source": "0f021900193878bc8f1775b8677539fb031b1082 on codex/337-home-mobile-speed; baseline artifact Git 4e00f2f78906fc63bb306229b91304cfbbf92086, not the separately measured live release.",
+              "conditions": "Two matched local public-reading production artifacts built from package-lock.json (Vite 8.3.0) with native browser cache and service worker, actual public anonymous content, no scrolling. Chromium Pixel 7, 150 ms / 1.6 Mbps / CPU x4. Three alternating cold browser profiles and three returns using the same browser profile. Milliseconds and request counts are medians. FirstUpdates is the first shared/recent-updates row after paint. Cold means a fresh browser profile, not a cold Vercel instance.",
+              "cold": {
+                "before": {
+                  "ttfb": 11,
+                  "fcp": 764,
+                  "lcp": 788,
+                  "cls": 0,
+                  "firstUpdates": 9471,
+                  "requests": 200,
+                  "supabase": 31,
+                  "gallery": 2,
+                  "video": 0,
+                  "research": 5
+                },
+                "after": {
+                  "ttfb": 13,
+                  "fcp": 760,
+                  "lcp": 868,
+                  "cls": 0,
+                  "firstUpdates": 5995,
+                  "requests": 130,
+                  "supabase": 13,
+                  "gallery": 1,
+                  "video": 0,
+                  "research": 1
+                }
+              },
+              "return": {
+                "before": {
+                  "ttfb": 14,
+                  "fcp": 344,
+                  "lcp": 344,
+                  "cls": 0,
+                  "firstUpdates": 5847,
+                  "requests": 201,
+                  "supabase": 31,
+                  "gallery": 2,
+                  "video": 0,
+                  "research": 5
+                },
+                "after": {
+                  "ttfb": 14,
+                  "fcp": 336,
+                  "lcp": 336,
+                  "cls": 0,
+                  "firstUpdates": 2820,
+                  "requests": 129,
+                  "supabase": 13,
+                  "gallery": 1,
+                  "video": 0,
+                  "research": 1
+                }
+              },
+              "lighthouse_12_8_2": {
+                "conditions": "Default mobile simulation, one local navigation per artifact, performance category; no budgets changed.",
+                "before": {
+                  "fcp_ms": 915,
+                  "lcp_ms": 1515,
+                  "tbt_ms": 3763,
+                  "speed_index_ms": 5965,
+                  "mobile_performance": 65,
+                  "cls": 0,
+                  "requests": 209
+                },
+                "after": {
+                  "fcp_ms": 908,
+                  "lcp_ms": 1508,
+                  "tbt_ms": 1061,
+                  "speed_index_ms": 3314,
+                  "mobile_performance": 77,
+                  "cls": 0,
+                  "requests": 134
+                }
+              },
+              "visual_acceptance": "Existing guarded Release Visual Gate Home test passed on Chromium 140 (320/390/1440 and one theme per size). Separate public artifact acceptance passed the full 3x3 and exact photo focus jump, Post footer lazy admission and paths to Or HaGeula and statistics. Video requests begin on activation. 140 focused tests passed. GitHub Isolation Gate 46727512079 passed for 0f021900, including the World browser suite. The guarded Home visual scenario was rerun on the locked build with zero egress leaks. Article-first proof: 1306/1306 eligible public articles matched.",
+              "remaining": "Mobile 100/100 remains open. Total blocking time is the largest lab score gap. Cold LCP was 80 ms slower in the matched sample; returning LCP improved by 8 ms. Live after-measurement awaits an approved deployment. No public approval/revision timestamp exists in els_records; dated cipher Posts are eligible and the dedicated library remains available.",
+              "locked_graph": "CI 46726479417 caught the initial lazy ELS demo increasing the default eager graph to 23 files. 0f021900 restores the existing route-level import; the visual demo and effects mount on approach. The unchanged gates pass in both locked local build profiles (17 eager files; default 175561 and public-reading 175971 gzip bytes)."
+            },
+            "royal_home_compact_a_no_pin_20261201": {
+              "scope": "Compact alternative A on the existing codex/337-home-mobile-speed branch. No separate top Reality Map article, prefetch or cover download. The existing content-first signal waits for the shared chronological updates list even when that list settles empty. The flagship remains immediately after the list. Its chronology does not affect the shared feed.",
+              "deferred_cipher_shelf": "#1632 source f0919970: six public, published saved ciphers through the existing library reader only near the shelf. Links stay canonical. Home does not start the ELS engine, use draft review flags or depend on the #1621 measurement release. Creation dates in the shelf do not become feed publication dates.",
+              "evidence": "Local real-data Chromium acceptance passed all three Royal themes at each of 320, 390 and 1440 px. The newest-first ten shared rows, exact image focus, canonical cipher links, bottom pulse and approaching Post footer passed. No video media or deferred cipher library request before approach. Both locked builds passed the unchanged shell gates (17 eager files). The updated first-document browser proof matched all 1307 eligible Posts.",
+              "matched_local_runtime_measurement": {
+                "runtime": "a49ec9350f5154d03cc8b40fbf345204d4ea3ed0",
+                "conditions": "Three fresh Pixel 7 browser profiles per artifact and three repeat visits; 150 ms RTT, 1.6 Mbps, 4x CPU throttle; browser cache kept on repeat; report medians. First Updates is time for the first row to paint.",
+                "cold": {
+                  "before": {
+                    "ttfb": 14.8,
+                    "fcp": 768,
+                    "lcp": 804,
+                    "cls": 0,
+                    "firstUpdates": 9361.7,
+                    "requests": 201,
+                    "supabase": 31,
+                    "gallery": 2,
+                    "video": 0,
+                    "research": 5
+                  },
+                  "after": {
+                    "ttfb": 15.2,
+                    "fcp": 656,
+                    "lcp": 804,
+                    "cls": 0,
+                    "firstUpdates": 5518.6,
+                    "requests": 123,
+                    "supabase": 12,
+                    "gallery": 2,
+                    "video": 0,
+                    "research": 1
+                  }
+                },
+                "return": {
+                  "before": {
+                    "ttfb": 13.8,
+                    "fcp": 368,
+                    "lcp": 368,
+                    "cls": 0,
+                    "firstUpdates": 5767.1,
+                    "requests": 202,
+                    "supabase": 31,
+                    "gallery": 2,
+                    "video": 0,
+                    "research": 5
+                  },
+                  "after": {
+                    "ttfb": 14.9,
+                    "fcp": 336,
+                    "lcp": 336,
+                    "cls": 0,
+                    "firstUpdates": 2727.2,
+                    "requests": 121,
+                    "supabase": 11,
+                    "gallery": 1,
+                    "video": 0,
+                    "research": 1
+                  }
+                },
+                "lighthouse_mobile_12_8_2": {
+                  "baseline": {
+                    "score": 65,
+                    "FCP_ms": 915.16,
+                    "LCP_ms": 1515.39,
+                    "TBT_ms": 3763.5,
+                    "SI_ms": 5965.24,
+                    "CLS": 0,
+                    "requests": 209
+                  },
+                  "candidate": {
+                    "score": 78,
+                    "FCP_ms": 909.85,
+                    "LCP_ms": 1509.85,
+                    "TBT_ms": 951.5,
+                    "SI_ms": 3402.99,
+                    "CLS": 0,
+                    "requests": 125
+                  }
+                }
+              },
+              "repeated_lighthouse_after_canonical_webp": {
+                "source": "7316c24c069356f5f7d5d7458f161f47cf36138d",
+                "conditions": "Three local Chrome navigations per artifact. First baseline sample is the previously documented locked baseline. The last two samples per artifact were alternated in the same session. Default mobile Lighthouse 12.8.2.",
+                "median": {
+                  "baseline": {
+                    "FCP_ms": 913.94,
+                    "LCP_ms": 1514.15,
+                    "TBT_ms": 2716.74,
+                    "SI_ms": 5176.62,
+                    "CLS": 0,
+                    "score": 67,
+                    "requests": 210
+                  },
+                  "candidate": {
+                    "FCP_ms": 912.41,
+                    "LCP_ms": 1512.5,
+                    "TBT_ms": 1266.07,
+                    "SI_ms": 3479.19,
+                    "CLS": 0,
+                    "score": 75,
+                    "requests": 125
+                  }
+                }
+              },
+              "release_gate": "Protected Preview only on the exact approved branch artifact, with Vercel Deployment Protection and no canonical alias or indexing. Live production measurement and Mobile 100/100 remain open."
+            },
+            "royal_home_followup": {
+              "direction": "ZURIEL follow-up 2026-12-01: compact Royal opening and search, immediately followed by at least 10 eligible Site Updates when available. Include public ciphers, Mah Kore HaBora chapters and Reality Stream photos. Plan 37 HOME-01/03 and the later clarification supersede priority for edited Posts: newest eligible public publication or proven material update first, with a stable ID tie-break. No pins or type priority in Site Updates or the Reality Stream. Preserve the standalone flagship and curated sections. Now owns live activity and full threads. A (compact Palace) is the preferred illustration.",
+              "existing_owners": "HomeComposition2029 and PostLatestUpdates2029 already use NowRow2029 and Now models. Extend that existing path to one list and public projection for both surfaces. Preserve PostLatestUpdates2029's public-only gate, exclusion of the current post, and toolOnApproach2029 admission. Reuse the frame's feed/reader and the existing anonymous read-sharing boundaries; do not introduce a second feed reader or polling. PR #1631 owns the parallel hide-5150 rule in nowPublications2029.js; recheck before runtime edits.",
+              "late_admission": "On Home the first document has usable search and room for the update list. Admit its bounded public source reads with the near-top list; release below-fold reads on approach. Bind a gallery row to the same canonical gallery image id in the separately admitted Home river and focus the exact item after mount; reuse its public projection and thumbnail. Admit Or HaGeula and Dimension Five below the fold. Start each video only on activation. Keep Discovery Center costs tracked at S-65.",
+              "now_scope_followup": "The existing frame watcher and reader keep the complete Now read isolated from the bounded Home/Post read. Home and the approaching Post footer share the one-minute site result. Opening Now reads all existing sources with the original gallery filters and ordering, and preserves relative timestamps in the sheet. New in the World is rendered only on Home and Stats. Local browser checks in nine width/theme combinations found no full channel or below-fold Discovery Center/Pulse reads before opening Now. Locked opening graph remained at 17 JS files and 176011 gzip bytes, from 176017 at 34a6321d. These are build and admission checks, not live timing or a Lighthouse score.",
+              "integrated_337_release": "The combined release keeps the 17-file entry budget. Home admits the saved-cipher shelf on approach, starts the canonical cipher engine only when its route or action is opened, and defers the group reader until Now opens. Post link intent is registered with the approaching Post footer, and the Now tabs are in the lazy panel chunk. Release evidence and source pins are in PR #1633.",
+              "acceptance": "Both offline illustrations use anonymous public rows and one mock renderer with 10 unique rows per surface. The audit found an older edited Post promoted ahead of a newer publication, incomplete dates, no canonical theme or action binding, and no pulse/statistics. See the existing work journal for the coverage of the current gates. Candidate acceptance remains open for production-path dates and order, three presets, preserved actions, zero new pre-approach Post requests, deferred media and tools, exact image jumps and paired cold/return mobile measurement."
+            }
+          },
           "after_20261126": "Own web_vital events, 1 sample per sample_id, 24h before (24.11 09:18) vs after (25.11 09:18 -> 26.11 09:18), burst 26.11 00:00-06:00 UTC excluded. /community/chat phone: CLS p75 0.089 -> 0.051, samples above 0.1: 15 of 64 (23%) -> 8 of 50 (16%), average 0.158 -> 0.069. /community/chat desktop: p75 0.029 -> 0.002, above 0.1: 8 of 60 -> 5 of 66, average 0.040 -> 0.055. Home phone: average 0.035 -> 0.008, above 0.1: 3 of 26 -> 1 of 16. Home desktop: average 0.060 -> 0.032. Posts: no sample above 0.1 on desktop; phone 1 -> 0.",
           "mobile_public_shell_audit_20261130": {
             "production_verified": "Vercel dpl_8PLsHvVsGduhMbxZ7wqbhW5ob7xw, Git 3b12dbc17ae00961c8733f975280a7636f5815ca. Verified ancestors: #1551 (chat pinned-strip CLS and post-cache work), #1591 (stats rendering and calculator route hints), #1592 (late stats row and 24 px shift), #1597 (mobile post-video geometry and poster), #1600 (recent posts and Dimension Five).",
@@ -5039,6 +5242,13 @@
         "open": "BY PRIORITY. (1) Merge approval of PR #1564 (S-62 stage 1 + S-63; stage 2 stays OFF), then a separate deploy approval, then the after-measurement per protocol_9bf41e6 (reminder 27.11 11:05 UTC). (2) Merge of the docs branch claude/work-public-discovery-log-read-ryfcnx (separate approval). (3) ingest_event: ONE owner, ONE combined allowlist change - PREPARED 26.11 (ZURIEL approved the consolidation): branch claude/ingest-event-consolidated-20261126 (fe08f55), supabase/proposed/ingest-event-app-health-20261126/{PROPOSAL,ROLLBACK,ACCEPTANCE}.sql + tests/ingest-event-app-health-20261126/realpg.sh (21 local checks pass; fixture reproduces the live function byte-for-byte, md5 6dd7585345d10a3a323810fd768fcf3b). Finding: analytics_followups (els search) and els_action_telemetry (els ui_action...) are ALREADY LIVE in ingest_event, and so are the other two parts of analytics_followups (fn_raziel_activity_notify, traffic_history notes); the only remaining delta is #1528's app_health family, whose old guard (4006c823) matched the 20.11 text, not the live one. NOT applied; needs a separate SQL approval; the rest of #1528 (apply.sql: reliability watch, schema validation) stays with its owner. Live md5 on 26.11 is 6dd7585345d10a3a323810fd768fcf3b; it matches none of the guards of the three open proposals (analytics_followups 60c470f6, els_action_telemetry 897f442a, #1528 app_health 4006c823), so each must be re-read and re-based before any apply; no new proposal is written here. #1528 is draft, mergeable_state dirty, head 2a231ef, and says do not merge or deploy before its SQL is approved. (4) Measurement findings of 12.11 (measurement-audit in #1321 @4a406fed2): P1 GA4 receives no campaign data (Meta does) - open GA4 work; P2 AdSense active by design - decision only; P3 content identity in GA inconsistent (/post/:item vs full root URL) - open GA4 work, derives from M3; P4 ingest_event runs anonymous by design (session/sod ids null, engagement only) - privacy decision in code, not a defect; its allowlist extensions are exactly the ingest_event item above, so P4 is not a separate task. (5) Video error measurement: not defined anywhere in the plan today; to be specified as an extension of the existing allowlist/#1528 family (no new collector), after (3). (6) Open items already in the map: S-55 options B/C (not approved), S-59 CLS sources, S-56 Google images canary, public-reading baseline lowering (203,216 vs 175,808), #1549 SQL v2 + Edge wa-channel-ingest. (7) S-62 stage 3 (SQL): NOT approved; kept on branch claude/gematria-word-floor-proposal-20261126 (01ec495).",
         "next_owner": "ZURIEL decision per item; one writer per scope",
         "relates_to_groups": [],
+        "world_return_1595_20261202": {
+          "prs": [1595, 1637],
+          "surface_he": "חזרה מפוסט, מדף מספר וממקור אל ממצא בעולם",
+          "behavior_he": "השחזור נשמר לפי כניסת ההיסטוריה ומזהה הכרטיס. הפתיחה הראשונה נשארת לפי דרישה. בחזרה נטענים רק דפי הממצאים שכבר נפתחו בחלונית המקור. יישור הגלילה פועל בזמן החזרה, ממתין לטעינות הידועות ומפסיק מיד בגלילה או במגע של הקורא.",
+          "evidence_he": "בדפדפן Chromium ברוחב 390 ו־1440 פיקסלים, חלונית ממצאים במקור עם כרטיס שמעון בדף השני שמרה על נקודת הקריאה ב־230 פיקסלים לפני היציאה, אחרי החזרה ואחרי הוספת גובה מבוקרת של 172 פיקסלים. בדיקת החזרה מכרטיס טיסה 1073 כוללת נייד בהאטת רשת ומעבד. הבדיקות הורצו מקומית.",
+          "measurement_scope_he": "קוד קריאה בלבד בחבילת העולם. חלון #1621 ונתוני המחקר של שמעון מחוץ לשינוי."
+        },
         "status_board_20261127": {
           "already_done_do_not_redo": [
             "traffic_intelligence v12 + story_2029 on-demand mechanism (#1545, merged, live; flow verified 25.11)",
@@ -6350,6 +6560,12 @@
         "title_he": "עלויות הקריאה של מרכז הגילויים (בית ו־/stats) — נמדד, לא שונה",
         "problem": "The merged Discovery Center (#1568) calls two anonymous RPCs from every visitor's browser on the home page and /stats. Measured read-only as role anon on 26.11.2026 (rolled-back transaction).",
         "surface": "home, /stats (client RPC discovery_center_feed_v1, discovery_center_stats_v1)",
+        "home_world_activity_337_20261201": {
+          "scope": "Extend discovery_center_feed_v1 with world_activity for the existing Home approach slot and the existing /stats block. The same admitted event set produces the list and the calendar periods. No new endpoint, query before approach, or cache. Home renders the first five and opens the remaining bounded results on demand.",
+          "privacy": "The existing feed signature includes exact admitted activity inputs and the Jerusalem calendar date. Removing an input's source eligibility changes the signature before a cached response can be returned. The activity is refreshed at the existing feed TTL when the open tab is visible.",
+          "acceptance": "Pixel 7, all 3 presets, public evidence replayed through the SQL candidate. Zero new discovery RPCs before approach, one shared feed across Home to /stats and one refresh after the TTL when visible. Locked shell budgets unchanged at 17 eager JS files. In isolated PostgreSQL 17 with a 12k research / 7.2k edge fixture, one client with 120 reader calls measured 2.49 ms before and 6.43 ms after. These timings do not measure production.",
+          "status": "Branch and isolated acceptance. The proposed exact SQL change needs its own production approval. The approved protected Preview from db4716c8 is separate."
+        },
         "source": {
           "task_keys": [
             "WORK_PUBLIC_DISCOVERY_20261122"
@@ -6375,6 +6591,8 @@
         "live_verified": false,
         "live_evidence": null,
         "measurement": "Home + /stats page views in the last 24 h: 106 views from 65 sessions (of 6,307 page views): about 65 x 1.36 s = 1.5 DB-minutes a day today. Cost grows linearly with visitors and with crawlers that execute JS; every home visit pays it even when the home document itself is a CDN HIT (S-49).",
+        "home_live_recheck_20261201": "One call to each RPC in both no-scroll Home visits on source a2c37f21, verified in guest Site check 46712917260. See S-59 for the paired visit conditions and numbers.",
+        "home_337_branch": "The #337 branch moves the unchanged Discovery Center readers under the bottom statistics hall and mounts them on approach. The public artifact Home screenshots cover the bottom region and the no-scroll check; there are no new readers, cache tables or RPC changes. The /stats route keeps its existing readers and counters.",
         "guard": null,
         "open": "RECOMMENDATIONS ONLY (none implemented, each needs its own approval): (1) Serve stats through the existing analytics_cache_get_v1 pattern of the sitewide-statistics package (a producer refreshes it; readers do one indexed read) - the stats totals change slowly. (2) Give the feed a short shared cache (60-300 s) at the edge or in the same cache table, with the featured-discovery change (D3) purging it, so a hidden or removed discovery disappears within the same bound as S-47. (3) Do not start the two RPCs on the home page before the section nears the viewport (the section is already lazy-loaded; load on approach, as toolOnApproach2029 does for posts). Keep: identical content for users and crawlers, privacy floor (only public writers), no new engine, no budget raise. After-measurement: same method, per protocol_9bf41e6.",
         "next_owner": "ZURIEL decision; speed session implements; discovery-center owner for the SQL side",
@@ -7117,6 +7335,15 @@
         "task": "WORK_PUBLIC_DISCOVERY_20261122",
         "by": "CLAUDE (ZURIEL 27.11: record the applied actions, prepare the unified deployment)",
         "what": "Recorded: contract v13, classification v4 SQL and GA4 history completion applied with separate approvals; #1574 and #1579 merged. Unified deployment package prepared for an exact approval; no deployment.",
+        "previous": {
+          "note": "previous revision above"
+        }
+      },
+      {
+        "at": "2026-12-02T22:10:00Z",
+        "task": "SPEED_MAP_DEF029_LINK_337_20261202",
+        "by": "CLAUDE (ZURIEL 2.12.2026: DEF-029 is linked from the canonical speed map, without duplicating the record; all future speed work is based on this map)",
+        "what": "Pointer only, no measurement and no count changed. Open stability finding DEF-029 (the page-help acceptance spec tests/page-help-behavior-2029.spec.cjs, Post at 1440px: the help button shifts about 66px sideways between open and close in some CI runs, hard-isolation gate) is recorded ONCE, in docs/SOD1820_FULL_PRODUCT_DEFECT_REGISTER.md; this map holds the link. State: unexplained and unsolved; the test was not weakened and no threshold was raised. Evidence is in the register entry (CI runs of 1644, 1630, 1648; local idle, parallel and instrumented runs). A future fix or a decision about the test is made against this map and recorded in the register.",
         "previous": {
           "note": "previous revision above"
         }

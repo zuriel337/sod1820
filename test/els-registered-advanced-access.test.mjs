@@ -43,7 +43,9 @@ test("one bounded advanced marker, enforced in worker and Edge, without lifting 
   assert.ok(edge.includes("if (!userId) return json({ error: \"registered_account_required\" }"));
   assert.match(edge, /registeredSkipMax > 500/);
   assert.match(edge, /registeredPageSize > 20/);
-  assert.match(page, /registeredAdvanced && !isAdmin/);
-  assert.match(advanced, /access_mode: "registered_range_v1"/);
+  assert.match(page, /const registeredAdvanced = Boolean\(verified && user\?\.id && user\?\.is_anonymous !== true\)/);
+  assert.match(page, /!isAdmin && \(registeredAdvanced \|\| unifiedWorkspace\) \? <ElsRegisteredAdvanced2029[^>]*publicSearch=\{!registeredAdvanced\}/);
+  assert.match(advanced, /body: publicSearch \? built.request : \{ \.\.\.built.request, access_mode: "registered_range_v1" \}/);
+  assert.match(advanced, /maxNum > 500/);
   assert.match(worker, /\["verify", "page", "verify_batch"\]/);
 });

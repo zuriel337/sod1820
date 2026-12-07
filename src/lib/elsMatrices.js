@@ -5,12 +5,18 @@ import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
 const COLS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,engine_detail,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
 
 // Cards need metadata only. The full saved positions are fetched on explicit open.
-const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",");
+const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + ",saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library";
 const REVIEW_COLS = `${LIBRARY_COLS},term_norm,engine_detail`;
 
 // The native library reads the same rows under the caller's RLS. Pagination never
 // silently turns an arbitrary first 100 records into the complete collection.
 export async function getMatrixLibraryPage({ view = "public", userId, query = "", offset = 0, pageSize = 24 } = {}) {
+  if (view !== "mine" && view !== "review") {
+    const { publicLibraryQuery2029, readPublicLibraryRows2029 } = await import("./research/publicLibraryContinuity2029.js");
+    const spec = publicLibraryQuery2029({ kind: "codes", sort: "date", q: query, offset, limit: pageSize });
+    const rows = await readPublicLibraryRows2029(spec);
+    return { rows: rows.slice(0, spec.pageSize), more: rows.length > spec.pageSize };
+  }
   if (!supabase) throw new Error("library_unavailable");
   if (view === "mine" && !userId) return { rows: [], more: false };
   const size = Math.max(1, Math.min(48, Math.trunc(Number(pageSize)) || 24));
@@ -18,7 +24,6 @@ export async function getMatrixLibraryPage({ view = "public", userId, query = ""
   const reviewView = view === "review";
   let request = supabase.from("els_records").select((reviewView ? REVIEW_COLS : LIBRARY_COLS) + ",status,visibility,owner_user_id");
   if (view === "mine") request = request.eq("owner_user_id", userId);
-  else if (!reviewView) request = request.eq("status", "published").eq("visibility", "public");
   // Remove PostgREST filter syntax, while retaining Hebrew terms and normal titles.
   const words = String(query).replace(/[%,()."\\]/g, " ").trim().slice(0, 120);
   if (words) request = request.or(`search_term.ilike.%${words}%,title.ilike.%${words}%`);

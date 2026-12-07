@@ -59,7 +59,8 @@ test("event is a safe public label / location, never raw post_revisions or priva
 });
 
 test("the three 205->206 source units are listed newest-first with the real addition time, Netanyahu keeps its own", () => {
-  const ordered = orderedSourceUpdates([...PROVEN_POST_SOURCE_UPDATES[5107]]);
+  // The two 7.12 stations are the newest entries of the flat list; the units themselves are listed by topLevelUpdates (stations nest inside their unit).
+  const ordered = orderedSourceUpdates(PROVEN_POST_SOURCE_UPDATES[5107].filter((entry) => !entry.parentUnitId));
   // Since 12.11.2026 the 10.11 units (rev 261->262 and 263->264) sit before them, newest first.
   // 16.11.2026: the newest unit (yamin-smol, written with a backup snapshot) leads
   assert.deepEqual(ordered.map((entry) => entry.id), ["yamin-smol-2026-5787-1237-1158", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
@@ -148,12 +149,13 @@ test("10.11 units: proven by snapshot intervals inside one Jerusalem day, anchor
 test("the current certified source (posts.modified 2026-11-10T16:56:00.412935Z) keeps every unit with its own original time", () => {
   const content = PROVEN_POST_SOURCE_UPDATES[5107].map((e) => `<section id="${e.targetId}"></section>`).join("");
   const events = publicProvenPostSourceUpdates(reviewedPost({ modified: "2026-11-10T16:56:00.412935Z", content }));
-  assert.equal(events.length, 6);
-  assert.deepEqual(events.map((event) => event.targetId), ["knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
-  assert.equal(new Set(events.map((e) => e.eventKey)).size, 6);
+  // 7.12.2026: the two stations of the 5107 unit (proven by their write witness) lead, newest first; the six older units keep their own times
+  assert.equal(events.length, 8);
+  assert.deepEqual(events.map((event) => event.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal", "sharshar-shoes-66", "sharshar-knesset-source", "sharshar-monthly-help-requests", "netanyahu-77-mazal"]);
+  assert.equal(new Set(events.map((e) => e.eventKey)).size, 8);
   // a metadata-only reader (no body) certifies only the matching revision's units
   const light = publicProvenPostSourceUpdates(reviewedPost({ modified: "2026-11-10T16:56:00.412935Z" }));
-  assert.deepEqual(light.map((event) => event.targetId), ["knesset-sworn-1234-1011", "election-turnout-777-news-signal"]);
+  assert.deepEqual(light.map((event) => event.targetId), ["yamin-smol-flip-612-216-20261206", "yamin-smol-yaniv-776-1335-20261206", "knesset-sworn-1234-1011", "election-turnout-777-news-signal"]);
   // the 11.11 08:46 revision (1437 block) has no source id, so it is NOT an update and never an event
   assert.equal(PROVEN_POST_SOURCE_UPDATES[5107].some((entry) => entry.afterRevision === 266), false);
 });

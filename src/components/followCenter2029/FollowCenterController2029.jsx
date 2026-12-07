@@ -3,6 +3,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { PERSONAL_ATTENTION_REFRESH_EVENT } from "../../lib/notifications.js";
 import { followCenterIO } from "../../lib/userCenter/followCenter2029.js";
 import { includesFollowSubject } from "../../lib/followIdentity.js";
+import { buildChannelPanel } from "../../lib/userCenter/channelConsent2029.js";
 import { buildFollowCenterModel } from "./followCenterModel2029.js";
 import FollowCenter2029 from "./FollowCenter2029.jsx";
 
@@ -27,6 +28,14 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
   const [follows, setFollows] = useState({ state: "loading", topics: [], links: {}, pending: {} });
   const [whatsApp, setWhatsApp] = useState({ state: "loading" });
   const [bindingAttempt, setBindingAttempt] = useState(0);
+  const [consent, setConsent] = useState({ state: "loading" });
+  const [sample, setSample] = useState({ state: "loading" });
+  const [sending, setSending] = useState({ state: "loading" });
+  const [device, setDevice] = useState({ supported: false, configured: false, subscribed: false });
+  const [confirming, setConfirming] = useState(null);
+  const [pendingChannel, setPendingChannel] = useState({});
+  const [consentAttempt, setConsentAttempt] = useState(0);
+  const consentLock = useRef(false);
   const [readChange, setReadChange] = useState("idle");
   const alive = useRef(false), versions = useRef({ updates: 0, following: 0 });
   const readLock = useRef(false), followLock = useRef(false);
@@ -84,6 +93,41 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
     return () => { current = false; clearTimeout(timer); abort.abort(); };
   }, [userId, io, bindingAttempt]);
 
+  // PA2: the channel evidence. Each read is separate and bounded; a failed read is "not checked", never "nothing".
+  useEffect(() => {
+    let current = true;
+    setConsent({ state: userId ? "loading" : "unavailable" }); setSample({ state: userId ? "loading" : "unavailable" }); setSending({ state: userId ? "loading" : "unavailable" });
+    if (!userId) return () => { current = false; };
+    const guard = fn => value => { if (current && active()) fn(value); };
+    const failed = fn => () => { if (current && active()) fn({ state: "failed" }); };
+    Promise.resolve().then(() => request(() => io.readConsent(userId))).then(guard(setConsent)).catch(failed(setConsent));
+    Promise.resolve().then(() => request(() => io.readSample(userId))).then(guard(setSample)).catch(failed(setSample));
+    Promise.resolve().then(() => request(() => io.readSending(userId))).then(guard(setSending)).catch(failed(setSending));
+    Promise.resolve().then(() => io.pushStatus?.()).then(guard(value => setDevice(value || { supported: false, configured: false, subscribed: false }))).catch(() => {});
+    return () => { current = false; };
+  }, [userId, io, consentAttempt]);
+
+  async function changeChannel(channel, on) {
+    if (!active() || !userId || consentLock.current || consent.state !== "ready") return;
+    // No push consent before the server has a delivery path for member events (the panel does not offer it; this is the second lock).
+    if (on && channel === "push" && !(sending.state === "ready" && sending.push.deliveryPath === true)) return;
+    consentLock.current = true;
+    setPendingChannel({ [channel]: on ? "granting" : "revoking" });
+    let ok = false;
+    try {
+      // Browser push needs this device's subscription first; the consent is recorded only after it exists.
+      if (on && channel === "push") { const sub = await request(() => io.pushEnable({ userId, topics: [] })); if (sub?.ok !== true) throw new Error("Push not enabled"); }
+      const ack = await request(() => io.setConsent(userId, channel, on));
+      ok = ack?.ok === true;
+      if (ok && !on && channel === "push") { try { await io.pushDisable?.(); } catch { /* the consent is already revoked */ } }
+    } catch { ok = false; }
+    if (!active()) return;
+    setPendingChannel(ok ? {} : { [channel]: "failed" });
+    setConfirming(null);
+    consentLock.current = false;
+    if (ok) setConsentAttempt(value => value + 1); // The authoritative state is read back; the screen never trusts its own click.
+  }
+
   async function unfollow(topic) {
     if (!active() || !userId || followLock.current || follows.state !== "ready" || !includesFollowSubject(follows.topics, topic)) return;
     const entry = model.following.groups.flatMap(group => group.items).find(item => item.topic === topic);
@@ -134,7 +178,12 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
     notifications: updates, follows, whatsApp,
     channelReadState: follows.state === "ready" && follows.channelState === "ready" ? "ready" : "unavailable",
     deliveryReadState: "unavailable" });
-  return <FollowCenter2029 model={model} returnHref={returnHref} readChange={readChange} loadedPage
+  const unreadCount = updates.state === "ready" ? updates.items.filter(item => !item.read_at).length : null;
+  const channelPanel = buildChannelPanel({ principal: model.principal, prefsChannels: follows.state === "ready" && follows.channelState === "ready" ? follows.channels : null,
+    server: consent, sending, sample, wa: whatsApp, device, unread: unreadCount, pending: pendingChannel, confirming });
+  return <FollowCenter2029 model={model} channelPanel={channelPanel} returnHref={returnHref} readChange={readChange} loadedPage
+    onChannelStart={channel => { if (!consentLock.current) { setPendingChannel({}); setConfirming(channel); } }} onChannelCancel={() => setConfirming(null)}
+    onChannelConfirm={channel => changeChannel(channel, true)} onChannelRevoke={channel => changeChannel(channel, false)}
     onRetry={retry} onUnfollow={unfollow} onMarkAllRead={() => mark()}
     onOpenUpdate={async (item, event, href) => {
       if (!item.unread || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

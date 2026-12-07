@@ -77,12 +77,33 @@ export const postCommentAuthorHref = authorKey => /^user:[0-9a-f]{8}-[0-9a-f]{4}
   ? `/community/chat?${new URLSearchParams({ member: authorKey })}` : null;
 export async function readPostCommunityComments(postId, client, ownUserId = null) {
   if (!Number.isSafeInteger(Number(postId)) || Number(postId) < 1 || !client) return [];
-  const { data, error } = await client.from("research_contributions")
+  return readCommunityComments("post", postId, client, ownUserId);
+}
+
+export async function readCipherCommunityComments(cipherId, client) {
+  if (!/^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(cipherId || "") || !client) return [];
+  return readCommunityComments("els", cipherId, client);
+}
+
+// Members an admin verified by hand: ids only (public RPC, ZURIEL 6.12.2026). One call per read; a missing RPC (PGRST202 / 404, SQL not applied yet) or any error means no mark.
+export async function readVerifiedCommunityIds(client) {
+  try {
+    const { data, error } = await client.rpc("community_verified_user_ids_v1");
+    if (error || !Array.isArray(data)) return new Set();   // error.code === "PGRST202" while the function does not exist yet
+    return new Set(data.filter(id => typeof id === "string" && id));
+  } catch { return new Set(); }
+}
+async function readCommunityComments(targetType, targetId, client, ownUserId) {
+  let query = client.from("research_contributions")
     .select("id,parent_id,author_name,author_user_id,body,status,created_at,deleted_at,thread_hidden_at")
-    .eq("target_type", "post").eq("target_id", String(postId)).eq("origin", POST_COMMENT_ORIGIN)
-    .order("created_at", { ascending: true }).limit(200);
+    .eq("target_type", targetType).eq("target_id", String(targetId)).eq("origin", targetType === "els" ? "els" : POST_COMMENT_ORIGIN);
+  if (targetType === "els") query = query.eq("status", "approved");
+  const { data, error } = await query.order("created_at", { ascending: true }).limit(200);
   if (error) throw error;
-  return (data || []).map(row => normalizePostCommunityComment(row, ownUserId)).filter(Boolean);
+  const rows = (data || []).map(row => normalizePostCommunityComment(row, ownUserId)).filter(Boolean);
+  if (!rows.some(row => row.authorKey)) return rows;
+  const verified = await readVerifiedCommunityIds(client);
+  return verified.size ? rows.map(row => (row.authorKey && verified.has(row.authorKey.slice(5)) ? { ...row, verified: true } : row)) : rows;
 }
 // Old and new together, oldest first; an id appears once.
 export function mergePostComments(archive = [], community = []) {

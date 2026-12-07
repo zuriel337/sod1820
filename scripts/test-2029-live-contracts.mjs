@@ -32,7 +32,7 @@ test("public sitemap never lists the retired /numbers entry, whatever the conver
   } finally { globalThis.fetch = previousFetch; }
 });
 
-test("2029 surfaces do not link to the unopened Heichal entry; context actions never deepen into it", () => {
+test("public 2029 context actions stay closed to Heichal, and Number uses verified admin admission", () => {
   const frame = read("src/components/experience2029/SystemFrame2029.jsx");
   const topic = read("src/pages/Topic2029Page.jsx");
   const books = read("src/pages/Books2029Page.jsx");
@@ -46,8 +46,18 @@ test("2029 surfaces do not link to the unopened Heichal entry; context actions n
     assert.equal(source.includes('go?.("/heichal"'), false, `${name} must not navigate to unopened Heichal 2029`);
   }
   // Number b2531763 explicitly wired the existing Heichal action, alongside distinct saved-ELS and new-ELS destinations.
-  assert.match(number, /onOpenHeichal=\{PUBLIC_READING_RELEASE \? undefined : \(\) => shell\.go\("\/heichal"\)/);
-  assert.match(number, /kind === "els_saved_from_number" \? "\/els\?library=public" : "\/els"/);
+  assert.match(number, /useFeatureState\("lock_heichal", \{ requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true \}\)/);
+  assert.match(number, /const openHeichal = !PUBLIC_READING_RELEASE \|\| \(isAdmin === true && !authLoading && !heichal.loading && heichal.allowed\)[\s\S]*?\? \(\) => shell\.go\("\/heichal"\) : undefined;/);
+  assert.match(number, /onOpenHeichal=\{openHeichal\}/);
+  const cipherAction = number.match(/onOpenCipher=\{(kind => shell\.go\([\s\S]*?\))\}/)?.[1];
+  assert.ok(cipherAction, "Number must wire the saved-cipher and new-search destinations");
+  const makeOpenCipher = new Function("shell", "cipherAnchor", `return (${cipherAction});`);
+  const shell = { go: href => href };
+  for (const [anchor, libraryHref] of [[424, "/codes?anchor=424"], [null, "/codes"]]) {
+    const openCipher = makeOpenCipher(shell, anchor);
+    assert.equal(openCipher("els_saved_from_number"), libraryHref);
+    assert.equal(openCipher("els_new_from_number"), "/code");
+  }
   assert.equal(frame.includes('{ to: "/heichal", label: "היכל"'), true, "2029 Global Chrome must expose canonical Heichal navigation");
   assert.equal(contextual.includes('label: "◇ העמק בהיכל"'), false, "context actions must not expose Heichal");
   assert.equal(contextual.includes("deepenTool()"), false, "context tools must not generate Heichal deepen entries");
@@ -69,7 +79,8 @@ test("ELS 2029 stays the active build surface: no launch countdown, exact saved/
     assert.equal(actual, mask ? "" : "זרע מדויק", `matrix/return guard mask ${mask}`);
   }
   assert.equal(seed({ row: null }, null, { present: false }, {}, "זרע מדויק"), "זרע מדויק");
-  assert.match(els2029, /matrix=\{savedRecord\.row \|\| legacyMatrix\}/);
+  assert.match(els2029, /reviewedCipherMatrix\(savedRecord\.row\)/);
+  assert.match(els2029, /matrix=\{presentationMatrix \|\| legacyMatrix\}/);
   assert.doesNotMatch(els2029, /<CodePage\b|<ElsWorkAreaPage\b/);
 });
 

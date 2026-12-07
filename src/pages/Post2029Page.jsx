@@ -25,6 +25,8 @@ import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.j
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
+import { declaredNumbersFromHtml2029, realityMapHeroFor, titleParts2029 } from "../lib/research/realityMapHero2029.js";
+import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
 import { seriesLatestSeenKey } from "../lib/nowPublications2029.js";
@@ -122,7 +124,7 @@ const PostComments2029 = toolOnApproach2029(() => import("../components/experien
 const PostEndShare2029 = toolOnApproach2029(() => import("../components/experience2029/PostEndShare2029.jsx"), "טוען שיתוף");
 const PostActionBar2029 = React.lazy(() => import("../components/experience2029/PostActionBar2029.jsx"));
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
-const PostConnections2029 = toolOnApproach2029(() => import("../components/experience2029/PostConnections2029.jsx"), "");
+const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
 const PostContinue2029 = toolOnApproach2029(() => import("../components/experience2029/PostContinue2029.jsx"), "");
 const PostFollowInvite2029 = toolOnApproach2029(() => import("../components/experience2029/PostFollowInvite2029.jsx"), "");
 // "עדכונים אחרונים" at the very end of the Post, as on the old site (ZURIEL 29.11.2026): the frame's shared feed, loaded on approach with
@@ -157,6 +159,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const postContextDialog = useRef(null);
   const [postContextOpen, setPostContextOpen] = useState(false);
   const [researchOpen, setResearchOpen] = useState(false);
+  const [postDetailsStartedFor, setPostDetailsStartedFor] = useState(null);
   const [researchStarted, setResearchStarted] = useState(false);
   const connectionsHeadingRef = useRef(null);
   const explicitGematriaFocusRef = useRef(null);
@@ -196,9 +199,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const passiveSourceHtml = useMemo(() => {
     // The one article pipeline, shared with the first document (postArticlePipeline2029.js).
     const html = postArticleSourceHtml2029(state.projection?.post?.content || "", { postId: state.projection?.post?.id, voice: postVoice, annotate: protoOn, cover: state.projection?.post?.image_url || "", facts: imageFacts, videoPosters });
-    if (mapReadingLayout) return readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html);
-    return html;
-  }, [mapReadingLayout, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
+    const arranged = mapReadingLayout ? (readingPostId === mapLeadId ? electionsUnitTimelineHtml2029(html) : bennettUnitTimelineHtml2029(html)) : html;
+    // Live content units (ZURIEL 3.12.2026): the shared presentation of the reality-map series only; every other Post keeps its own reading.
+    return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
+  }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
 
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
@@ -891,7 +895,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       });
     }).catch(() => { /* Unsupported mapping fails closed; no inferred source claim. */ });
     return () => { live = false; };
-  }, [state.projection]);
+    // The source document is re-set when its late facts arrive (image facts, video posters): the locators are bound again to the document that is shown.
+  }, [state.projection, passiveSourceHtml]);
 
   useEffect(() => {
     setCalculationFeedbackHost(null);
@@ -984,6 +989,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       if (released) return;
       const node = document.getElementById(wanted);
       if (!node) return;
+      revealReadingAnchor(node);
       node.scrollIntoView({ block: "center", behavior: "instant" });
       if (!focused) { focused = true; node.setAttribute("tabindex", "-1"); node.focus({ preventScroll: true }); }
     };
@@ -1067,6 +1073,15 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     : isFz1073Master
       ? "2026-09-30"
       : String(post.date || post.modified || "").slice(0, 10);
+  // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
+  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), hasVideo: postReadingCoverYieldsToVideo2029(post), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
+  // The title of a reality-map opening does not use a dash or bar as a separator: the first part is the title and the later parts are subtitle lines (size, colour, line, spacing).
+  // The separator text stays in the h1 (hidden from display and assistive technology), so the live title text is unchanged.
+  const heroTitleText = humanContentTitle(post.title, { max: 0 });
+  const heroTitle = mapHero ? titleParts2029(heroTitleText) : { parts: [heroTitleText], separators: [] };
+  const heroTitleNodes = heroTitle.parts.length > 1
+    ? heroTitle.parts.map((part, index) => index === 0 ? part : <React.Fragment key={index}><span className="sod29-title-sep" aria-hidden="true">{heroTitle.separators[index - 1]}</span><span className="sod29-title-sub">{part}</span></React.Fragment>)
+    : heroTitleText;
   const visibleSourceLabel = isBennettMaster
     ? "בנט · המשך לציר הבחירות"
     : isFz1073Master
@@ -1083,6 +1098,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   // The block's own addresses (the admin tool keeps #post-connections and #source-region-post-connections: one address, one owner).
   let connectionsHashId = "";
   try { const hashId = decodeURIComponent((location.hash || "").slice(1)); if (hashId === "post-public-connections" || hashId.startsWith("post-connection-")) connectionsHashId = hashId; } catch { /* a malformed fragment has no target */ }
+  if (isAdmin !== true && /^#(?:post-connections|source-region-post-connections)$/.test(location.hash)) connectionsHashId = "post-public-connections";
   const connectedHrefs = new Set(contextualConnections.map(item => item.href));
   const additionalLinks = previewSourceLinks.filter(item => !connectedHrefs.has(item.href));
   const researchAnchorRequested = /^#(?:post-(?:research|sources|classification|connections|measures)|source-region-post-connections|timeline)/.test(location.hash);
@@ -1471,7 +1487,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const cover = coverItem ? <figure className="sod29-reading-cover" data-experience-capability="post-reading-cover">
     <CanonicalMediaFigure2029 item={coverItem} primary loading="eager" fetchPriority="high"
       srcSet={postImageRenditionSet2029(coverItem.imageUrl, documentImageFactsFor(post.id)) || undefined}
-      sizes={mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
+      sizes={mapHero?.kind === "media" ? "(max-width: 760px) 92vw, 860px" : mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
       alt={`פתח את תמונת הפוסט: ${coverItem.label}`} contextNote={null} />
   </figure> : null;
 
@@ -1577,27 +1593,37 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       <span>עכשיו בודקים רק איפה כל דבר חי: ניווט · תוכן · בדיקה מהירה · ציר זמן · חיבורים · רזיאל.</span>
     </section> : null}
 
-    <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero">
+    <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero"
+      {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, "data-hero-medal": mapHero.medal, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal, "data-hero-focal-as": mapHero.focalAs } : {}) } : {})}>
       {matrixOpening ? <div className="sod29-post-opening" aria-hidden="true">
         <MatrixRain color={matrixOpening.color} headColor={matrixOpening.headColor} featured={matrixOpening.featured} />
       </div> : null}
-      <div className="sod29-reading-hero-grid">
+      <div className="sod29-reading-hero-grid" {...(mapHero?.focal ? { "data-hero-focal": mapHero.focal } : {})}>
         {cover}
         <div className="sod29-reading-hero-copy">
-          <h1>{humanContentTitle(post.title, { max: 0 })}</h1>
-          {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
+          <h1>{heroTitleNodes}</h1>
+          {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{mapHero && classification.credit ? <span className="sod29-reading-credit">{classification.credit.prefix}: {classification.credit.name}</span> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
           {post.source === "wordpress" ? (() => { const byline = postArticleByline2029(post); return byline.credit || byline.date ? <p className="sod29-reading-byline">{byline.credit ? <span>{byline.credit}</span> : null}{byline.date ? <time dateTime={byline.date}>{byline.dateLabel}</time> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p> : null; })() : null}
           <PostCategories2029 post={projection.sourcePost} compact max={Infinity} />
           <span className="sod29-orientation-host" ref={shell.registerOrientationHost} />
-          <details className="sod29-post-details">
+          <details className="sod29-post-details" onToggle={event => {
+            if (event.target === event.currentTarget && event.currentTarget.open) setPostDetailsStartedFor(post.id);
+          }}>
             <summary>
               <span className="sod29-reading-source-badge">{visibleSourceLabel}</span>
               <span className="sod29-post-details-label">פרטי הפוסט <span aria-hidden="true">⌄</span></span>
             </summary>
             <div className="sod29-post-details-body">
-              {classification.credit ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
+              {classification.credit && !mapHero ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
               {projection.sourceLine && projection.sourceLine !== visibleSourceLabel && projection.sourceLine !== classification.credit?.name ? <p className="sod29-reading-source-line">{projection.sourceLine}</p> : null}
-              {postTags.length ? <p className="sod29-post-tags">{postTags.map(tag => <Link key={tag.name} to={tag.href}>{tag.name}</Link>)}</p> : null}
+              {postTags.length ? <div className="sod29-post-tag-group">
+                <span className="post-connections-kicker">תגיות</span>
+                <p className="sod29-post-tags">{postTags.map(tag => <Link key={tag.name} to={tag.href}>{tag.name}</Link>)}</p>
+              </div> : null}
+              {!projection.draft && !projection.privateStage && !projection.previewSnapshot
+                && (postDetailsStartedFor === post.id || connectionsHashId) ? <PostConnections2029 key={post.id}
+                  post={projection.sourcePost} findings={publicFindings} sourceRef={sourceRef}
+                  onOpen={openConnection} focusId={connectionsHashId} /> : null}
             </div>
           </details>
           <div className="sod29-post-actions-slot">{!projection.draft && !projection.privateStage && !projection.previewSnapshot && postActionTarget ? <React.Suspense fallback={null}><PostActionBar2029 projection={projection} /></React.Suspense> : null}</div>
@@ -1672,9 +1698,6 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       : <p role="status">{calculationNotice}</p>) : null}
     {/* Admin only (ZURIEL 25.11.2026): one closed row under the Post that holds the work tools (sources, connections, calculations). Readers never see it. */}
     {isAdmin === true && !bennettTimeline ? <details className="sod29-post-admin-row"><summary>כלי מנהל</summary>{researchDisclosure}</details> : null}
-    {!projection.draft && !projection.privateStage && !projection.previewSnapshot
-      ? <PostConnections2029 post={projection.sourcePost} findings={publicFindings} onOpen={openConnection} focusId={connectionsHashId}
-        eager={Boolean(connectionsHashId) || (isAdmin !== true && /^#(?:post-connections|source-region-post-connections)$/.test(location.hash))} /> : null}
     {commentPostId != null && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostContinue2029 post={projection.sourcePost} onOpen={openConnection} /> : null}
     {commentPostId != null && !projection.draft && !projection.privateStage && !projection.previewSnapshot ? <PostFollowInvite2029 post={projection.sourcePost} /> : null}
     {followOpen && commentPostId != null ? <React.Suspense fallback={null}><PostFollowDialog2029 post={projection.sourcePost} /></React.Suspense> : null}

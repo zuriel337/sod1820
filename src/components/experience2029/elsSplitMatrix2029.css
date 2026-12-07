@@ -32,10 +32,22 @@
 .els29-fold-toolbar,.els29-fold-nav,.els29-fold-feedback{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .els29-fold-toolbar{padding:0 2px 4px}
 .els29-fold-toolbar>strong{margin-inline-end:auto;font-size:var(--s29-type-small);color:var(--s29-ink)}
-.els29-fold button,.els29-fold select{font:inherit;font-size:var(--s29-type-small);min-height:44px;min-width:44px;padding:4px 8px;color:var(--s29-ink);background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:8px;cursor:pointer}
+.els29-fold :is(button,select,.els29-fold-mobile-tools>summary){font:inherit;font-size:var(--s29-type-small);min-height:44px;min-width:44px;padding:4px 8px;color:var(--s29-ink);background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:8px;cursor:pointer}
 .els29-fold button:disabled{opacity:.5;cursor:default}
-.els29-fold button:focus-visible,.els29-fold select:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
+.els29-fold :is(button,select,summary):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
 .els29-fold-jump{min-width:0;max-width:min(100%,16rem)}
-.els29-fold-nav small,.els29-fold-feedback{color:var(--s29-muted);font-size:var(--s29-type-small)}
+.els29-fold-toolbar small,.els29-fold-feedback{color:var(--s29-muted);font-size:var(--s29-type-small)}
 .els29-fold-feedback{padding:2px 4px}
 .els29-fold .els29-fold-scroll{max-height:min(var(--els29-stage-height,600px),55dvh);overflow-anchor:none}
+.els29-fold-mobile-tools{display:none}
+@media(max-width:700px){
+  .els29-fold{padding:4px}
+  .els29-fold-toolbar{position:relative;flex-wrap:nowrap;gap:4px}
+  .els29-fold-toolbar>:is(strong,.els29-fold-jump,.els29-fold-exit),.els29-fold-nav>small{display:none}
+  .els29-fold-nav{flex-wrap:nowrap;min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none}
+  .els29-fold-nav button{flex:0 0 44px;padding:0}
+  .els29-fold-mobile-tools{display:block;flex:none;margin-inline-start:auto}
+  .els29-fold-mobile-tools>summary{display:grid;place-items:center;box-sizing:border-box;list-style:none}
+  .els29-fold-mobile-tools>summary::-webkit-details-marker{display:none}
+  .els29-fold-mobile-content{position:absolute;z-index:4;inset-block-start:100%;inset-inline-end:0;display:grid;gap:5px;width:max-content;max-width:100%;padding:8px;border:1px solid var(--s29-line-strong);border-radius:8px;background:var(--s29-panel)}
+}

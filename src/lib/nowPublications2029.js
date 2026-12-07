@@ -257,8 +257,23 @@ export function seriesLatestFace2029(member) {
   const entry = newestRegisteredEntry(`post:${member.id}`);
   if (!entry?.label || !((Date.parse(entry.updatedAt || "") || 0) > (Date.parse(member.publishedAt || "") || 0))) return { title: member.title, postTitle: null, at: member.publishedAt, href: member.href };
   const href = registeredUpdateHref(member.href, entry.targetId);
-  return { title: entry.label, postTitle: member.title, at: entry.updatedAt, href };
+  return { title: entry.label, postTitle: member.title, at: entry.updatedAt, href, summary: entry.summary || null };
 }
+// ZURIEL 7.12.2026 (live acceptance): the newest thing in the map leads, by ITS OWN time. A Post with a newer registered unit/station (a proven addition) is shown AS that update
+// (its name, its real time, a link straight to it, the Post's title as context) even when the Post itself was published long ago and fell out of the six-row window. The choice and
+// the face are the shared feed's own (nowPublications2029: seriesLatestMember2029 / seriesLatestFace2029), so the card, the living Home and "עכשיו" agree. The Post that was first
+// by publication date stays in the list, once, as history; the list keeps its length.
+export function mapItemsByActivity(items, extra = []) {
+  const own = Array.isArray(items) ? items : [];
+  const key = item => item.sourceRef || item.id;
+  const candidates = [...own, ...(Array.isArray(extra) ? extra : [])].filter((item, index, all) => all.findIndex(other => key(other) === key(item)) === index);
+  const member = seriesLatestMember2029(candidates);
+  const face = member ? seriesLatestFace2029({ id: member.id, title: member.title, publishedAt: member.publishedAt, href: member.href }) : null;
+  if (!member || !face?.postTitle) return own;
+  const lead = { ...member, title: face.title, href: face.href, publishedAt: face.at, contextTitle: face.postTitle, excerpt: face.summary || null };
+  return [lead, ...own.filter(item => key(item) !== key(member))].slice(0, Math.max(own.length, 1));
+}
+
 export const nowModels = (rows, now = Date.now(), seen = {}) => {
   const models = sortedNowModels(rows, now);
   const latest = models.filter(model => model.seriesKey === REALITY_MAP_LATEST_KEY && !model.pinned)

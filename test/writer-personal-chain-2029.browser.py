@@ -352,7 +352,7 @@ try:
         page.get_by_role("button", name="שלח", exact=True).click()
         expect(page.get_by_role("textbox", name="ההודעה שלך")).to_have_value("")
         page.get_by_text("טיוטה נשמרת בכשל", exact=True).wait_for()
-        page.get_by_role("button", name="🗣 תגובות אליי").click()
+        page.get_by_role("group", name="סוג ההודעות").get_by_role("button", name="תגובות אליי", exact=True).click()
         page.get_by_text("תגובה לתרומה שלי", exact=True).wait_for()
         report["flows"].append("existing inbox exact conversation/writer return, failed send retains draft, confirmed retry, native replies")
         page.goto(BASE + "/2029/me/notifications")

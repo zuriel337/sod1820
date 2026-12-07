@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { getNameMulti, getAiAnalysis, logNameResearch } from "../lib/supabaseApi2029.js";
+import { getNameMulti, getAiAnalysis, logNameResearch, NAME_AI_DISCLOSURE } from "../lib/supabaseApi2029.js";
 import { aggregateFindings } from "../lib/nameNormalize.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { shareOrCopy } from "../lib/share.js";
@@ -333,7 +333,7 @@ function NameSuggest({ name, value, findings }) {
     setSt("busy"); setTxt(null);
     const top = (findings || []).slice(0, 6).map(f => f.display_value).join(" · ");
     const facts = `[הנחיה: אתה חוקר מלווה. הצע 2-3 שמות/מילים עבריים שמתאימים לסיטואציה ומהדהדים עם השם — הסבר כל אחד בקצרה לפי עובדת-מנוע (גימטריה זהה / ביטוי משותף). בלי נבואות ובלי הבטחות. אם אין בסיס — אמור בכנות.]\n\nשם: ${name} (ערך ${value})\nסיטואציה/כוונה: ${intent.trim() || "כללי"}\nביטויים ששווים לשם: ${top || "—"}`;
-    try { const out = await getAiAnalysis({ kind: "name_lab", subject: name, facts, fast: true }); setTxt(out || null); setSt(out ? "done" : "off"); }
+    try { const out = await getAiAnalysis({ kind: "name_lab", subject: name, facts, fast: true, persistAnalysis: false }); setTxt(out || null); setSt(out ? "done" : "off"); }
     catch { setSt("off"); }
   };
   return (
@@ -344,6 +344,7 @@ function NameSuggest({ name, value, findings }) {
       </div>
       <input value={intent} onChange={e => setIntent(e.target.value)} placeholder="למה מיועד? תינוק · אירוע · תכונה (לא חובה)…"
         style={{ width: "100%", boxSizing: "border-box", fontFamily: F.h, fontSize: 14, fontWeight: 600, padding: "10px 12px", borderRadius: 10, border: `1px solid ${C.line}`, background: "#fff", color: C.ink, minHeight: 44 }} />
+      {st !== "done" && <div style={{ color: C.mut, fontFamily: F.h, fontSize: 12.5, lineHeight: 1.6 }}>{NAME_AI_DISCLOSURE}</div>}
       {st === "done" && txt ? (
         <div style={{ color: C.ink, fontFamily: F.h, fontSize: 14.5, lineHeight: 1.85, whiteSpace: "pre-wrap" }}>{txt}</div>
       ) : st === "busy" ? (
@@ -430,7 +431,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
     const verse = res?.name_verse?.verses?.[0];
     const cons = (res?.consensus || [])[0];
     const facts = `[הנחיה: אתה החוקר המלווה. כתוב סיכום-מחקר קצר, יפה ומרגש (3-5 שורות) על השם, בשפה נגישה שאנשים ירצו לשתף. הממצאים הם עובדה מהמנוע — הפרד עובדה מפרשנות, בלי נבואות. אל תמציא — רק מהעובדות למטה.]\n\nשם: ${comp?.full || nm} (ערך ${vals?.full})\nממצאים בולטים (מנורמל): ${top || "—"}${cons ? `\nהכי מוסכם: ${cons.target} (${cons.consensus} משפחות)` : ""}${verse ? `\nהפסוק שלך: ${verse.ref} — ${verse.text}` : ""}`;
-    try { const out = await getAiAnalysis({ kind: "name_lab", subject: comp?.full || nm, facts, fast: true }); setSumText(out || null); setSumState(out ? "done" : "off"); }
+    try { const out = await getAiAnalysis({ kind: "name_lab", subject: comp?.full || nm, facts, fast: true, persistAnalysis: false }); setSumText(out || null); setSumState(out ? "done" : "off"); }
     catch { setSumState("off"); }
   }, [normalized, res, comp, vals, nm, sumText, sumState]);
 
@@ -545,6 +546,7 @@ export default function NameMultiSearch({ name, onResolve, hideInput = false }) 
         <NameVerseBox nv={res.name_verse} />
 
         {/* 🔮 סיכום המחקר — פופ-אפ אחד יפה לשיתוף (מטטרון מסכם את הכל) */}
+        <div style={{ color:C.mut, fontFamily:F.h, fontSize:12.5, lineHeight:1.6, marginBottom:6 }}>{NAME_AI_DISCLOSURE}</div>
         <button onClick={makeSummary} style={{ cursor:"pointer", width:"100%", boxSizing:"border-box", background:"linear-gradient(135deg,#b78900,#e7c869)", border:"none", borderRadius:12, color:"#1b1d22", fontFamily:F.h, fontSize:"clamp(14px,4vw,15.5px)", fontWeight:800, padding:"13px 16px", minHeight:48, boxShadow:"0 4px 16px rgba(183,137,0,.25)" }}>🔮 קבל סיכום מחקר — בכמה שורות ←</button>
 
         {/* 🔠 השם בתורה — נוכחות ישירה בכתובים (מרוכז ובולט) */}

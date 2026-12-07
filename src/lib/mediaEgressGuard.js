@@ -8,7 +8,15 @@
 // rendition, in one of this project's public buckets, carrying only display/version parameters? It returns the canonical object
 // identity (bucket + path, no parameters) separately from those parameters, and a media kind taken from the path, never from the
 // query. Signed (/object/sign/), authenticated, private-bucket and foreign URLs never qualify, and nothing here rewrites them.
-// Self-contained on purpose: the worker embeds this exact function source.
+// The worker embeds both functions. Time boundaries are shared with the Post publishing preflight.
+export function publicMediaTimeRange(fragment) {
+  const match = /^#t=([0-9]+(?:\.[0-9]+)?)(?:,([0-9]+(?:\.[0-9]+)?))?$/.exec(fragment);
+  if (!match) return null;
+  const start = Number(match[1]);
+  const end = match[2] === undefined ? null : Number(match[2]);
+  return Number.isFinite(start) && (end === null || Number.isFinite(end) && end > start) ? { start, end } : null;
+}
+
 export function publicStorageMedia(href) {
   let url;
   try { url = new URL(String(href)); } catch { return null; }
@@ -33,8 +41,7 @@ export function publicStorageMedia(href) {
   // A media fragment start time (the Now preview frame, #t=0.1) is a player instruction the network never sees; any other
   // fragment, and any fragment on an image, does not qualify.
   if (url.hash) {
-    const start = /^#t=([0-9]{1,6}(?:\.[0-9]{1,3})?)(?:,[0-9]{1,6}(?:\.[0-9]{1,3})?)?$/.exec(url.hash);
-    if (!start || (kind !== "video" && kind !== "audio")) return null;
+    if ((kind !== "video" && kind !== "audio") || !publicMediaTimeRange(url.hash)) return null;
     display.t = url.hash.slice(3);
   }
   // The 2029 ingress convention keeps one generated asset id in the path (sod1820/2029/<kind>/YYYY/MM/<asset-id>/original.<ext>).

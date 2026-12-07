@@ -88,8 +88,9 @@ function WriterPersonalController2029({ module, user, authLoading }) {
   const state = authLoading ? "loading" : !user ? "login_required" : independentModule ? "ready" : data.state === "loading" ? "loading" : data.state === "ready" ? "ready" : "error";
   const writer = data.writer || { state: "unavailable" };
   const communityHref = user?.id ? communityPersonHref(`user:${user.id}`) : null;
-  const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: P.inkSoft, line: P.border, acc: P.accentText,
-    accSoft: P.cardSoft, gold: P.brandGold, goldSoft: P.cardSoft };
+  // The personal-area look (personalLook2029.css) warms the secondary text and gold inside the reused inline modules too; the canonical value is the fallback.
+  const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: `var(--pa29-muted, ${P.inkSoft})`, line: P.border, acc: P.accentText, accBg: P.accentBtn, onAcc: P.onAccent,
+    accSoft: P.cardSoft, gold: `var(--pa29-gold-ink, ${P.brandGold})`, goldSoft: P.cardSoft };
   const setActive = (next, payload) => navigate(writerPersonalHref(next, { returnTo: returnHref, dm: payload?.dm }));
   const goto = (href) => { if (typeof href === "string" && href.startsWith("/") && !href.startsWith("//")) navigate(href); };
   const sourceWriter = params.get("writer"), dm = params.get("dm");
@@ -120,7 +121,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
   const nav = WRITER_PERSONAL_MODULES.map(([id, label]) => ({ id, label, href: writerPersonalHref(id, { returnTo: returnHref }), active: id === selected }));
   return <WriterPersonalLayout2029 title={WRITER_PERSONAL_MODULES.find(([id]) => id === selected)?.[1]} description="אותו חשבון, אותם תכנים ואותם כלים אישיים."
     state={state} module={selected} onRetry={reload} onOpenWorkspace={shell.openWorkspace} publicHref={writer.publicVisible ? writer.href : null} returnHref={returnHref} nav={nav}>
-    {!user && !authLoading ? <section className="wp-card wp-login" aria-labelledby="wp-login-title"><h2 id="wp-login-title" className="wp-h">צריך להתחבר כדי לראות את האזור האישי</h2><p className="wp-muted">הפרופיל, ההודעות, המעקב וההתקדמות מוצגים רק לחשבון שלהם הם שייכים.</p><button className="wp-btn wp-primary" type="button" onClick={shell.openWorkspace}>התחברות לאזור האישי</button></section> : null}
+    {!user && !authLoading ? <section className="wp-card wp-login" aria-labelledby="wp-login-title"><h2 id="wp-login-title" className="wp-h">צריך להתחבר כדי לראות את האזור האישי</h2><p className="wp-muted">הפרופיל, ההודעות, המעקב וההתקדמות מוצגים רק לחשבון שלהם הם שייכים.</p><button className="wp-btn wp-primary r29-btn is-primary" type="button" onClick={shell.openWorkspace}>התחברות לאזור האישי</button></section> : null}
     {state === "ready" && PUBLIC_READING_RELEASE && !auth.verified ? <p role="status">מאמת את החשבון לפני הצגת המידע האישי…</p> : null}
     {state === "ready" ? <div style={{display: PUBLIC_READING_RELEASE && !auth.verified ? "none" : undefined}} inert={PUBLIC_READING_RELEASE && !auth.verified ? true : undefined}>
       {selected === "research" ? <LocalOnlyResearch2029 research={research} /> : null}
@@ -134,7 +135,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
         {writer.publicVisible ? <a className="pc-open" href={writer.href}>בחירת כתבים והקדמה בדף שלי</a> : null}
       </> : null}
       {selected === "profile" ? <>
-        <ProfileSettings key={user.id} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: P.inkSoft, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccent }} onDone={()=>reload(true)} showSignOut onSignOut={()=>navigate(returnHref||"/")} />
+        <ProfileSettings key={user.id} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: `var(--pa29-muted, ${P.inkSoft})`, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccent }} onDone={()=>reload(true)} showSignOut onSignOut={()=>navigate(returnHref||"/")} />
         {writer.state === "ready" ? <WriterPublicPortrait2029 principalKey={user.id} accountAvatar={data.accountAvatar} publicAvatar={writer.avatar} state={mutation} onRetry={reload}
           onApply={() => mutate("portrait", { enabled: true })} onHide={() => mutate("portrait", { enabled: false })} />
           : <a className="pc-open" href={writerPersonalHref("public-page", { returnTo: returnHref })}>פתיחת הדף הציבורי שלי</a>}

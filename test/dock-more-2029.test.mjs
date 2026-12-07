@@ -29,8 +29,26 @@ test("gimatria stays open to everyone: a direct tile in עוד with its own lock
   assert.match(frame, /onNumber=\{openGimatria\} numberLocked=\{numberLocked\}/);
   assert.match(frame, /const numberLocked = numberFeature\.loading \|\| numberFeature\.blocked;/);
   assert.match(panel, /<RoyalRow2029 icon="number" title="גימטריה"[^>]*state=\{numberLocked \? "locked" : "live"\}[^>]*onPress=\{onNumber\}/);
-  // "כאן" keeps its administrator lock; the redesign opens nothing new.
-  assert.match(global, /className="sod29-dock-here" disabled=\{contextLocked\}/);
+});
+
+test("כאן keeps the admin context private and opens only the published Post outline for readers", () => {
+  assert.match(global, /className="sod29-dock-here" disabled=\{hereLocked\}/);
+  assert.match(frame, /const contextLocked = authLoading \|\| isAdmin !== true;/);
+  assert.match(frame, /const hereLocked = contextLocked && !postNavigationSource;/);
+  assert.match(frame, /if \(kind === TRANSIENT\.CONTEXT && hereLocked\) return;/);
+  const guest = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT && contextLocked)");
+  const admin = frame.indexOf("if (transientKind === TRANSIENT.CONTEXT) return", guest);
+  assert.ok(guest >= 0 && admin > guest);
+  const readerPanel = frame.slice(guest, admin);
+  assert.match(readerPanel, /if \(!postNavigationSource\) return null;/);
+  assert.match(readerPanel, /<PublicPostNavigation2029 source=\{postNavigationSource\}/);
+  assert.doesNotMatch(readerPanel, /SurfaceContextRail2029|selectedRoyal|bottomTrail/);
+  const outline = readFileSync(new URL("../src/components/experience2029/PublicPostNavigation2029.jsx", import.meta.url), "utf8");
+  assert.match(frame, /surface === "post" && contextLocked && !authLoading/);
+  assert.match(frame, /publishedSource\?\.path === postPath && publishedSource\.source\.isConnected/);
+  assert.match(outline, /actions\?\.dataset\.postActionTarget === "posts:" \+ source\.dataset\.publicPostId/);
+  assert.match(outline, /source\.contains\(target\)/);
+  assert.doesNotMatch(outline, /SurfaceContextRail2029|selectedRoyal|bottomTrail/);
 });
 
 test("the full עוד panel keeps actions, tools, search and the personal area; sharing is the share-only panel", () => {

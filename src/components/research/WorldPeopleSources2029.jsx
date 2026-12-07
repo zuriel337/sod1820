@@ -19,7 +19,8 @@ import { createCanonicalRelationOpener } from "../../lib/research/worldGraphRela
 import WorldZviApprovedFindings2029 from "./WorldZviApprovedFindings2029.jsx";
 import WorldZviSourceFindings2029 from "./WorldZviSourceFindings2029.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
-import { channelUpdateOccurrenceId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
+import { wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
+import { channelUpdateOccurrenceId, sourceOccurrenceElementId, worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
 import { mergeZviFindingsIntoWorldProjection } from "../../lib/research/worldZviContentProjection2029.js";
 import { universalFindingId } from "../../lib/research/universalFinding.js";
 import { signedPassageAnchor } from "../../lib/research/contributorSourcePassages.js";
@@ -86,7 +87,7 @@ export default function WorldPeopleSources2029(props) {
   const { search, hash } = useLocation();
   const params = new URLSearchParams(search);
   if (params.get("read") === "message") {
-    return <React.Suspense fallback={<p role="status">פותח את הודעת המקור…</p>}>
+    return <React.Suspense fallback={<p role="status" data-world-return-pending>פותח את הודעת המקור…</p>}>
       <WorldChannelOccurrence2029 sourceRef={props.focusedSourceRef} at={params.get("at")}
         focusedFinding={params.get("focusedFinding")} via={params.get("via")} />
     </React.Suspense>;
@@ -272,7 +273,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
     const key = `${source}:${focusedSourceRef || ""}`;
     if (!focusedSourceRef) { appliedFocus.current = null; return; }
     if (source === "tzvi-opoc" && (selectedMaterial.loading || selectedMaterial.data?.researchLoading || selectedMaterial.data?.publicationsLoading)) return;
-    if (!materialWindow.focusedItem || !focusedCard.current || appliedFocus.current === key) return;
+    if (!materialWindow.focusedItem || !focusedCard.current || appliedFocus.current === key || wasReturnedEntry()) return;
     const returnAction = location.hash.startsWith("#world-heichal-") ? document.getElementById(location.hash.slice(1)) : null;
     const target = returnAction && focusedCard.current.contains(returnAction) ? returnAction : focusedCard.current;
     target.focus({ preventScroll: true });
@@ -336,7 +337,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
     {source && focusedSourceRef && !selected && !corpus && !loading && !error
       ? <p role="status">המקור שבקישור אינו זמין בתצוגה הציבורית.</p> : null}
 
-    {selected ? <section className="sod29-section sod29-world-selected-source" id="world-contributor-material" aria-label={`החומר הציבורי של ${selected.displayName}`}>
+    {selected ? <section className="sod29-section sod29-world-selected-source" id="world-contributor-material" data-world-return-pending={selectedMaterial.loading || undefined} aria-label={`החומר הציבורי של ${selected.displayName}`}>
       <header className="sod29-section-head"><h2>{selected.displayName}</h2>
         <Link className="sod29-action" to={writerHref}>{CANONICAL_PUBLIC_UI_COPY.action.writer}</Link></header>
       {focusedSourceRef ? <button className="sod29-action" type="button" onClick={() => chooseSource(selected.slug)}>לכל מקורות החוקר</button> : null}
@@ -371,7 +372,7 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
           {shownItems.map((row) => <article key={row.sourceRef} data-source-ref={row.sourceRef}
             ref={focusedSourceRef === row.sourceRef ? focusedCard : null}
             tabIndex={focusedSourceRef === row.sourceRef ? -1 : undefined}
-            id={focusedSourceRef === row.sourceRef ? `source-occurrence-${row.sourceRef.split(":").pop()}` : undefined}>
+            id={sourceOccurrenceElementId(row.sourceRef) || undefined} data-world-return-anchor={Boolean(sourceOccurrenceElementId(row.sourceRef)) || undefined}>
             <div><span>{row.label || materialLabel(row.type)}</span></div>
             <ContentCardDate2029 label={materialDateLabels[row.dateKind] || "נרשם"} value={row.date} />
             {row.mediaUrl ? row.mediaKind === "video"
@@ -391,7 +392,8 @@ function WorldPeopleSourcesIndex({ index, loading = false, error = null, recentC
               {row.meta?.sourceRecordCount > 1 ? <p>{row.meta.sourceRecordCount} רשומות של אותו מקור.</p> : null}
             </details>
             {row.type === "sources" && selected.slug === "tzvi-opoc" && channelUpdateOccurrenceId(row.sourceRef)
-              ? <Link to={worldChannelOccurrenceHref(row.sourceRef, { via: "zvi" })}>לקריאה בהודעה המדויקת</Link> : null}
+              ? <Link to={worldChannelOccurrenceHref(row.sourceRef, { via: "zvi" })}
+                state={worldReturnLinkState(location.pathname + location.search + location.hash)}>לקריאה בהודעה המדויקת</Link> : null}
             <WorldZviSourceFindings2029
               sourceRef={row.sourceRef} returnTo={`${location.pathname}${location.search}${location.hash}`}
               scope={selected.slug === "tzvi-opoc" && channelUpdateOccurrenceId(row.sourceRef) ? "zvi" : "all"}

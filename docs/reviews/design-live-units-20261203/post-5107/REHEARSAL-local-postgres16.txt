@@ -1,0 +1,7 @@
+Local rehearsal (throwaway PostgreSQL 16 cluster, NOT the live database; table public.posts(id,content,other), row 5107 loaded from BEFORE file, row 1 as control).
+start                       27600 7b894861e166ba3f3da37609d1325563889ebf470666565a2d7dbc47ba444677
+APPLY-PROPOSAL.sql.txt      32622 ed5c8dddadfd9b463f98296fe43d21fcb00cbef98c001fa5f690c6586b4016aa
+second APPLY (must refuse)  ERROR guard failed: 0 rows matched (expected 1); nothing changed  -> hash unchanged (ed5c8ddd...)
+ROLLBACK-PROPOSAL.sql.txt   27600 7b894861e166ba3f3da37609d1325563889ebf470666565a2d7dbc47ba444677 (identical to start)
+control row 1               unchanged (other='keep', content='untouched')
+Not rehearsed: the live table's own triggers/policies (post_revisions trigger, RLS), which only the live write can exercise.

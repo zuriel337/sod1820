@@ -15,6 +15,7 @@ import { getMyProfile } from "../../lib/commandCenter.js";
 import { WRITER_PERSONAL_MODULES, writerPersonalHref } from "../../lib/userCenter/writerPersonal2029.js";
 import { followTopics } from "../../lib/userCenter/followCenter2029.js";
 import { getVisitorId } from "../../lib/tracking.js";
+import "./researchState2029.css";
 import { workspaceResearchHref } from "../../lib/research/razielWorkspaceProjection2029.js";
 import { projectWorkspaceRazielPresence2029 } from "../../lib/research/workspaceRazielPresence2029.js";
 import { personalCards, personalPrimaryAction, personalCardHref } from "../../lib/userCenter/personalArea2029.js";
@@ -64,7 +65,7 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
   const collections = Array.isArray(research?.collections) ? research.collections : [];
   const saved = Array.isArray(research?.saved) ? research.saved : [];
   if (["auth_loading","loading"].includes(syncStatus)) return <FrameState kind="loading" title="קורא את השמורים מהחשבון">תוכן שטרם נקרא אינו רשימה ריקה.</FrameState>;
-  if (["error","conflict","local_error","local_recovery_required"].includes(syncStatus)) return <FrameState kind="error" title="השמורים עדיין לא סונכרנו" action={<button type="button" className="sod29-action" onClick={()=>research.retryResearchSync?.()}>ניסיון סנכרון נוסף</button>}>המידע המקומי נשמר. לא התקבל אישור מהשרת; לא הוחלף מידע בחשבון.</FrameState>;
+  if (["error","conflict","local_error","local_recovery_required"].includes(syncStatus)) return <FrameState kind="error" title="לא ניתן לקרוא את השמורים מהחשבון כרגע" action={<button type="button" className="sod29-action" onClick={()=>research.retryResearchSync?.()}>ניסיון סנכרון נוסף</button>}>זה לא אומר שאין שמורים. לא התקבל אישור מהשרת ולא הוחלף מידע בחשבון; המידע המקומי נשמר.</FrameState>;
   return (
     <div className="sod29-workspace-research-state" data-research-state-source="ResearchProvider" data-research-sync={syncStatus}>
       <ElsResearchActivity2029 />

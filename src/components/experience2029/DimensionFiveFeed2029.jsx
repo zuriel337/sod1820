@@ -28,7 +28,7 @@ import "./dimensionFive2029.css";
 export { dimensionFiveItem2029, dimensionFivePlayable2029, readDimensionFiveSeries2029 } from "../../lib/research/dimensionFiveSeries2029.js";
 import { readDimensionFiveSeries2029 as readSeries } from "../../lib/research/dimensionFiveSeries2029.js";
 
-export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex = 0, onClose }) {
+export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex = 0, onClose, surface = "footer" }) {
   const navigate = useNavigate();
   const [state, setState] = useState({ loading: true, failed: false, list: [] });
   const [idx, setIdx] = useState(0);
@@ -56,13 +56,13 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     const current = shown.current; shown.current = null;
     if (!current || viewed.current.has(current.item.id)) return;
     viewed.current.add(current.item.id);
-    measureDimensionFiveStory2029("item_view", { item: current.item, index: current.index, dwellMs: Math.max(0, Math.round(performance.now() - current.since)) });
+    measureDimensionFiveStory2029("item_view", { surface, item: current.item, index: current.index, dwellMs: Math.max(0, Math.round(performance.now() - current.since)) });
   }, []);
-  const close = useCallback(() => { leaveItem(); measureDimensionFiveStory2029("close", { item: cur, index: at + 1 }); onClose?.(); }, [at, cur, leaveItem, onClose]);
+  const close = useCallback(() => { leaveItem(); measureDimensionFiveStory2029("close", { surface, item: cur, index: at + 1 }); onClose?.(); }, [at, cur, leaveItem, onClose, surface]);
   const go = useCallback((d, how = "button") => {
     if (!total) return;
-    if (how !== "ended") measureDimensionFiveStory2029(d > 0 ? "next" : "prev", { item: cur, index: at + 1 });
-    else if (at === total - 1 && !completed.current) { completed.current = true; measureDimensionFiveStory2029("complete", { item: cur, index: at + 1 }); }
+    if (how !== "ended") measureDimensionFiveStory2029(d > 0 ? "next" : "prev", { surface, item: cur, index: at + 1 });
+    else if (at === total - 1 && !completed.current) { completed.current = true; measureDimensionFiveStory2029("complete", { surface, item: cur, index: at + 1 }); }
     setIdx(i => (i + d + total) % total);
   }, [at, cur, total]);
   useEffect(() => {
@@ -76,7 +76,7 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     if (!media || !cur) return undefined;
     return measureVisiblePlayback(media, playedMs => {
       registerVideoSpec2029();
-      emit("video_2029", "playback_summary", { props: { provider: "native", entry_surface: "footer", played_ms: playedMs } });
+      emit("video_2029", "playback_summary", { props: { provider: "native", entry_surface: surface, played_ms: playedMs } });
     });
   }, [cur]);
 
@@ -123,11 +123,11 @@ export default function DimensionFiveFeed2029({ items: rowItems = [], startIndex
     const dy = (event.changedTouches[0]?.clientY ?? from) - from;
     if (Math.abs(dy) > 55) go(dy < 0 ? 1 : -1);   // swipe up = next
   };
-  const toPost = () => { if (!cur) return; leaveItem(); measureDimensionFive2029("d5_full_post", { target_surface: "post", step_index: at + 1 }); onClose?.(); navigate(cur.href); };
+  const toPost = () => { if (!cur) return; leaveItem(); measureDimensionFive2029("d5_full_post", { entry_surface: surface, target_surface: "post", step_index: at + 1 }); onClose?.(); navigate(cur.href); };
   const share = async () => {
     if (!cur) return;
     await shareVideoToStory({ url: new URL(cur.href, window.location.origin).href, text: cur.title, title: "מימד חמש · סוד 1820" });
-    measureDimensionFive2029("d5_share", { step_index: at + 1 });
+    measureDimensionFive2029("d5_share", { entry_surface: surface, step_index: at + 1 });
   };
   const label = contentSeriesByKey(D5_SERIES_KEY)?.label || "מימד חמש";
 

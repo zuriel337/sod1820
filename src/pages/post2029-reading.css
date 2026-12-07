@@ -1497,6 +1497,10 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
 .sod29-reading-source :is(button.sod29-gematria-expression,button.sod29-gematria-value:not(.sod29-gematria-hero),button[data-gem]:not(.sod29-gematria-hero),span[data-gem][role="button"]):focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
 /* Equality lines read as one sentence-weight line, not as rows of controls. */
 .sod29-reading-source .sod29-post-equality{font-weight:800}
+/* Development stations (ZURIEL 7.12.2026): the LETTERS of an equation row are in the relation-yellow family (bright at night, deeper amber on light and parchment, through
+   --post-link-a), never a colour fixed to a number; a method other than the regular one is named in one quiet line under the row (no "regular" label). */
+.sod29-reading-source [data-sod-gem-letters] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--post-link-a)!important;font-weight:850}
+.sod29-reading-source :is([data-sod-method],[data-sod-note]){display:block;margin:-2px 0 6px;color:var(--s29-muted)!important;font-size:13px;font-weight:500;line-height:1.5}
 
 /* Authored Jetpack tiles keep their media/order; obsolete fixed row heights
    cannot let them overlap the rest of the Post or cover its controls. */
@@ -1787,6 +1791,19 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 .sod29-post-tags{gap:0 4px}
 .sod29-post-tags a{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:6px}
 .sod29-post-tags a{min-inline-size:44px;justify-content:center}
+.sod29-post-details{max-inline-size:100%}
+.sod29-post-details-body .post-connections{
+  inline-size:min(100%,38rem);display:grid;justify-items:center;gap:.5rem;margin:0
+}
+.sod29-post-details-body .post-connections-group{min-inline-size:0;display:grid;justify-items:center;gap:.15rem}
+.sod29-post-details-body .post-connections .k29-cats{justify-content:center}
+.sod29-post-details-body .post-connections .k29-cat{
+  white-space:normal;line-height:1.4;max-inline-size:100%;min-inline-size:44px
+}
+.sod29-post-details-body .post-connection-finding{
+  box-sizing:border-box;display:flex;align-items:center;min-block-size:44px;inline-size:100%;
+  margin-block:3px;padding:.55rem .8rem;text-align:start;text-decoration:none;overflow-wrap:anywhere
+}
 .sod29-post-comments>details>summary{display:flex;align-items:center;min-block-size:44px}
 
 /* Page help sits where the Hall puts it (ZURIEL 26.11.2026): the inline-end corner of the opening, 14px from the top and 16px from the side, the same quiet "? מה זה?". */
@@ -1796,6 +1813,32 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark{display:block;position:static}
 .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark.scope-surface{position:relative}
 .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{width:min(520px,calc(100vw - 32px));max-width:none;justify-self:auto;grid-column:auto;grid-row:auto}
+@media(max-width:760px){
+  .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host{
+    position:static;order:3;inline-size:100%;min-inline-size:0;text-align:center
+  }
+  .sod29-reading-post .sod29-reading-hero-copy>.sod29-orientation-host .sod29-learn-mark-disclosure{
+    position:static;inline-size:min(100%,520px);box-sizing:border-box;margin-inline:auto
+  }
+  /* The authored timeline can start sooner when its closed disclosures share one row. */
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure)){
+    display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;column-gap:10px
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>*{
+    grid-column:1 / -1;order:0
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-post-details{
+    grid-column:1;grid-row:4
+  }
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-orientation-host{
+    grid-column:2;grid-row:4
+  }
+}
+@media(max-width:360px){
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-grid>.sod29-reading-cover{
+    inline-size:60px;block-size:60px;width:60px;height:60px
+  }
+}
 
 /* Public connections: one compact row before the continue-reading line, in the Post's own chip language. Every chip is a 44px target and the rows touch without overlapping:
    the pill is drawn 32px high inside it. */

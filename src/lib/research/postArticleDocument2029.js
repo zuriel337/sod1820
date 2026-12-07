@@ -3,6 +3,7 @@
 // stylesheets lay it out exactly as they lay out the page's article. Post2029Page adopts the body nodes (it never renders them a second time);
 // anything that does not match exactly is replaced by the page in place. Needs a DOM: the browser's, or a server DOM installed by the caller.
 import { postArticleSourceHtmlFromRow2029, postArticleSourceKey2029 } from "./postArticlePipeline2029.js";
+import { publicProvenPostSourceUpdates } from "./postSourceUpdates2029.js";
 import { humanContentTitle } from "../presentation/contentTitle.js";
 import { bilingualDateLabel } from "../relativeTime2029.js";
 import { postBackground2029 } from "./postBackground2029.js";
@@ -25,7 +26,12 @@ export function postArticleByline2029(post) {
   const publisher = author && contentSeriesKeysForPost(post).some(key => contentSeriesByKey(key)?.publisherLabel === post.author);
   const date = String(post?.date || post?.modified || "").slice(0, 10);
   // The edit date (ZURIEL 25.11.2026): shown only when the Post was really edited AFTER its publication day (the stored `modified`), never invented.
-  const modifiedRaw = String(post?.modified || "").slice(0, 10);
+  // ZURIEL 7.12.2026 (live acceptance): the line says when the Post's CONTENT last really changed. A registered, proven addition (a unit or a station with its write proof)
+  // is that change even when the stored `modified` was left as it was, so the newest proven addition (Israel day) outranks an older `modified`. One source of evidence, never invented.
+  const provenAt = publicProvenPostSourceUpdates(post).map(event => Date.parse(event.at)).filter(Number.isFinite).sort((a, b) => b - a)[0];
+  const provenDay = provenAt ? new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit", day: "2-digit" }).format(provenAt) : "";
+  const storedDay = String(post?.modified || "").slice(0, 10);
+  const modifiedRaw = provenDay > storedDay ? provenDay : storedDay;
   const modified = /^\d{4}-\d{2}-\d{2}$/.test(modifiedRaw) && /^\d{4}-\d{2}-\d{2}$/.test(date) && modifiedRaw > date ? modifiedRaw : "";
   return { credit: author ? `${publisher ? "מפרסם" : "ייחוס במקור"}: ${author}` : "", date, dateLabel: date ? bilingualDateLabel(date, date) : "",
     modified, modifiedLabel: modified ? bilingualDateLabel(modified, modified) : "" };

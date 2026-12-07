@@ -23,16 +23,16 @@ test("a different, hidden or suppressed Post is never featured; nothing is inven
   assert.equal(projectHomeFeaturedPost(null), null);
 });
 
-test("Home (ZURIEL 11.11.2026): 'עכשיו · המרכז' is the first area; the featured card moved to the stories, just before the plane story; its Post appears once", async () => {
+test("the featured editorial card appears once in the Royal Treasury, separate from recent updates and Now pins", async () => {
   const home = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
   const body = home.slice(home.indexOf('data-experience-capability="home-composition"'));
-  const centre = body.indexOf("<HomeLiveUpdates"), featured = body.indexOf("<HomeFeaturedPost2029"), els = body.indexOf("elsEntry ? <Reveal"), plane = body.indexOf('<Reveal id="story"');
-  assert.ok(centre > 0 && centre < els, "the centre comes before the ELS entry");
-  assert.ok(featured > els && featured < plane && !/<Reveal|<Section|<section/.test(body.slice(featured + 10, plane)), "the featured card sits directly before the plane story");
-  assert.match(body, /<HomeFeaturedPost2029 state=\{featured\} hideHighlights=\{Boolean\(updates\.pinned\)\} mediaFor=\{homeMediaProps2029\} \/>/, "its numbers show once: in the pinned centre while the pin is open");
-  assert.match(home, /featured\.post\?\.href,/); assert.match(home, /featured\.post\?\.slug,/);
+  const recent = body.indexOf("<PostLatestUpdates2029 home"), treasury = body.indexOf('title="אוצר המלוכה"');
+  assert.ok(recent > 0 && recent < treasury);
+  assert.match(body.slice(treasury), /<HomeFeaturedPost2029 state=\{featured\} mediaFor=\{homeMediaProps2029\} \/>/);
+  assert.equal((body.match(/<HomeFeaturedPost2029 /g) || []).length, 1);
+  assert.match(home, /featured\.post\?\.slug,/);
   const css = await readFile(new URL("../src/components/experience2029/homeComposition2029.css", import.meta.url), "utf8");
-  assert.match(css, /\.h29-featured\.h29-skel \{ min-height: 1140px; \}/, "height reserved while loading (544 + the 1234 and 1011 blocks and the sentence, ZURIEL 10.11.2026)");
+  assert.match(css, /\.h29-featured\.h29-skel \{ min-height: 1140px; \}/);
 });
 
 test("the whole message is ONE feed item for 'עכשיו': same post:<id> identity, headline + note + numbers + connections + interpretation as one body", async () => {
@@ -77,11 +77,15 @@ test("language (public_language_revelation_geula_law): discovery/hint voice, no 
   for (const path of [HOME_FEATURED_POST_2029.video.src, HOME_FEATURED_POST_2029.video.poster]) assert.ok(existsSync(new URL("../public" + path, import.meta.url)), path);
 });
 
-test("the latest-ciphers area is hidden by a switch (code and tests kept) until ZURIEL handles it", async () => {
+test("the approved cipher post strip uses only its public category, near the library entry", async () => {
   const { HOME_SECTIONS_2029 } = await import("../src/lib/research/homeSections2029.js");
-  assert.equal(HOME_SECTIONS_2029.ciphers, false);
+  assert.equal(HOME_SECTIONS_2029.ciphers, true);
   const home = await readFile(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
-  assert.match(home, /\{HOME_SECTIONS_2029\.ciphers \? <Section label="הצפנים האחרונים בתורה">/);
+  assert.match(home, /HOME_SECTIONS_2029\.ciphers[^]*?<LatestCipherRowSlot2029/);
+  const shelf = await readFile(new URL("../src/components/experience2029/LatestCipherRowSlot2029.jsx", import.meta.url), "utf8");
+  assert.match(shelf, /category=צפונות בתורה/);
+  assert.match(shelf, /src=\{NOW_SOURCE_LOGOS\.els\.src\}/);
+  assert.doesNotMatch(home, /getTzofonStories/);
 });
 
 test("no single stray numbers, and Home shows words only: the numbers live inside the Post (the feed body keeps them)", async () => {
@@ -131,14 +135,16 @@ test("a later edit of the featured elections Post is ranked in Now by edit time,
   const { postRowToWorldUpdate } = await import("../src/lib/research/worldDiscoveryStream.js");
   const { nowModels } = await import("../src/lib/nowPublications2029.js");
   const { feedRows } = await import("../src/lib/systemFeed2029.js");
-  const now = Date.parse("2026-11-24T08:00:00Z");
+  // The edit must be LATER than the newest registered unit/station of the Post (7.12.2026 03:59Z, the two 5107 stations), otherwise the newest registered
+  // update correctly leads (seriesLatestFace2029); this keeps the test's premise, a Post edit newer than every unit addition, true.
+  const now = Date.parse("2026-12-09T08:00:00Z");
   const edited = featuredFeedItem(row({ date: "2026-09-30T08:55:06Z",
-    modified: "2026-11-23T10:00:00Z", tags: ["מפת המציאות"] }),
+    modified: "2026-12-08T10:00:00Z", tags: ["מפת המציאות"] }),
     postRowToWorldUpdate, HOME_FEATURED_POST_2029, now);
   const [model] = nowModels(feedRows([edited], { now, limit: 10 }), now);
   assert.equal(model.id, "post:5107");
   assert.equal(model.title, row().title, "the current Post title replaces the fixed featured headline after a later edit");
-  assert.equal(model.at, "2026-11-23T10:00:00.000Z");
+  assert.equal(model.at, "2026-12-08T10:00:00.000Z");
   const { publicPostHref } = await import("../src/lib/publicPostUrls.js");
   assert.equal(model.href, publicPostHref(row()), "the Post's own canonical address");
   assert.equal(model.href, "/sharshar-elections-redemption-hints-draft");

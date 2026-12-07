@@ -65,12 +65,24 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57;
   //  - WatchControl2029.jsx + watchControl2029.css e46e08be (S-59, ZURIEL 25.11.2026 "טפל בקפיצות התצוגה ... באמצעות תיקון ממוקד"): the live check line
   //    and the explainer share one slot so the box does not grow 24 px; no colour, type, wording or control change.
+  //  - WatchControl2029.jsx + watchControl2029.css, #337 / #1470 (ZURIEL 2.12.2026, "אחד את כפתורי המעקב ... באמצעות הרכיבים הקנוניים בלבד"): PRESENTATION ONLY. The follow
+  //    button is the Royal family (.r29-btn is-primary / is-quiet, royal2029.css) with the one BellGlyph; the local .sod29-watch-btn look and the --tr-* colours are removed.
+  //    No state, IO, consent, scope guard or wording changed; WatchButton.jsx stays at its pin above. Re-pinned on purpose; the follow owner's acceptance of the
+  //    behaviour is a separate record (test/follow-actions-unified-337-2029.browser.test.mjs measures the look, not the entitlement or the server acknowledgment).
+  //  - WatchButton.jsx + WatchControl2029.jsx, PA1 (ZURIEL 2.12.2026, "אל תסתפק בתיקון טקסטים", personal-area channels): WORDING ONLY. The device-registration message no longer says
+  //    "✓ ההתראות המיידיות הופעלו" (registering a device sends nothing; the server has no member-event push sender): it says "המכשיר נרשם. עוד לא נשלחות התראות." and the card
+  //    explains that sending is switched on separately, with consent, in the personal area; the button is "רישום המכשיר הזה". No state, IO, consent, scope guard or request changed.
+  //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
+  //  - WatchButton.jsx, personal-area audit (ZURIEL 2.12.2026, "אין להציע הפעלת Push לפני שקיים מסלול משלוח תקין"): ONE line. `pushReady` also requires PUSH_MEMBER_DELIVERY (a local constant in WatchButton.jsx, false until
+  //    a member-event push sender exists), so the post-follow "הפעל התראות" / "רישום המכשיר הזה" offer is not shown. No state, IO, consent, scope guard or request changed.
+  //    Re-pinned on purpose; flagged for ZURIEL's confirmation on the PR.
+  // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'9a496e612666bd986e07eaa86c0de6726b7d31381bd044bc8268ddf9d9d92793',
+    'src/components/research/RealityRiver2029.jsx':'792814513e543d7f233914648d5f6b513936254ddb908f6f333168166b8768d7',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
-    'src/components/WatchButton.jsx':'4738eeb7e7c86131ddce9a28a5f30b8fa29f646ea6ce71b638fa2bf183c56a55',
-    'src/components/followCenter2029/WatchControl2029.jsx':'eaf32fb6164ae34d83d1c8f169b9656647043d2e532ed344a45cc6c0c8c83a90',
-    'src/components/followCenter2029/watchControl2029.css':'d853f2561507742c810c6d45bf6439e1665d8fe49903d0e22e1aa5033ec67c03',
+    'src/components/WatchButton.jsx':'a6037908d5e16735dde73d0f9fe4cb750fe4066570f932c444ddf06140ae3663',
+    'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',
+    'src/components/followCenter2029/watchControl2029.css':'4a7eaf99c3948b2632e90c30e4188bc6c3b7d01e0a2709b9c9c29043f79fb44b',
   };
   for(const [path,sha256] of Object.entries(pins)) {
     assert.equal(createHash('sha256').update(readFileSync(new URL('../'+path,import.meta.url))).digest('hex'),sha256,

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
+import { acceptPublishedPost, acceptPublishedPostSources, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
+import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
 
 const production = 'https://sod1820.co.il';
 const core = [
@@ -12,7 +14,7 @@ const core = [
   ['/post/bennett-melach-631-78', /בנט והמלח/],
   ['/community/chat', /צ.אט הקהילה|הצ.אט החי/],
   ['/gematria', /מחשבון גימטריה מקצועי/],
-  ['/code', /^ELS$/],
+  ['/code', /^הצופן התנ״כי$/],
   ['/number/631', /631/],
   ['/codes', /ספריית הצפנים/],
 ];
@@ -76,19 +78,23 @@ async function mobileGuest(browser, devices, paths) {
     // The public bootstrap needs its service worker. Context routing also
     // sees the worker's outgoing fetches, unlike routing a single page.
     let blockedAnalytics = 0;
-    await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => {
+    const blockAnalytics = visitContext => visitContext.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => {
       blockedAnalytics++;
       return route.abort();
     });
-    await context.addInitScript(() => {
+    const measurePaint = visitContext => visitContext.addInitScript(() => {
       let lcp = null, shifts = [];
+      let lcpElement = null;
       new PerformanceObserver(list => {
-        for (const entry of list.getEntries()) lcp = Math.round(entry.startTime);
+        for (const entry of list.getEntries()) {
+          lcp = Math.round(entry.startTime);
+          lcpElement = entry.element ? [entry.element.localName, ...entry.element.classList].join('.') : null;
+        }
       }).observe({ type: 'largest-contentful-paint', buffered: true });
       new PerformanceObserver(list => {
         shifts = shifts.concat(list.getEntries().filter(entry => !entry.hadRecentInput));
       }).observe({ type: 'layout-shift', buffered: true });
-      window.readSiteCheckMetrics = () => {
+      window.readSiteCheckMetrics = (home = false) => {
         let cls = 0, sum = 0, start = 0, previous = 0;
         for (const entry of shifts) {
           if (!sum || entry.startTime - previous >= 1000 || entry.startTime - start >= 5000) {
@@ -101,32 +107,116 @@ async function mobileGuest(browser, devices, paths) {
         }
         const resources = performance.getEntriesByType('resource');
         const navigation = performance.getEntriesByType('navigation')[0];
-        return { lcp, cls, documentFirstByteMs: navigation ? Math.round(navigation.responseStart) : null,
+        const result = { lcp, cls, documentFirstByteMs: navigation ? Math.round(navigation.responseStart) : null,
           requests: resources.length, transferredBytes: resources.reduce((size, row) => size + row.transferSize, 0) };
+        if (!home) return result;
+        const firstPaint = performance.getEntriesByName('first-contentful-paint')[0];
+        const reads = {};
+        const resourcesByType = {};
+        for (const row of resources) {
+          const { pathname } = new URL(row.name);
+          const type = pathname.startsWith('/rest/v1/') ? 'supabase' : row.initiatorType;
+          const counters = resourcesByType[type] ??= { requests: 0, transferBytes: 0 };
+          counters.requests++;
+          counters.transferBytes += row.transferSize;
+          if (type === 'supabase') {
+            const endpoint = pathname.slice('/rest/v1/'.length);
+            reads[endpoint] = (reads[endpoint] ?? 0) + 1;
+          }
+        }
+        return { ...result, fcp: firstPaint ? Math.round(firstPaint.startTime) : null, lcpElement,
+          controlledByWorker: Boolean(navigator.serviceWorker?.controller), resourcesByType, reads };
       };
     });
+    await blockAnalytics(context);
+    await measurePaint(context);
     let failed = false;
     for (const path of paths) {
-      const page = await context.newPage();
+      // Home uses a fresh profile and then revisits the same URL in that profile.
+      // Playwright routing disables the HTTP cache; the worker and client storage stay active.
+      const visitContext = path === '/' ? await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' }) : context;
+      if (path === '/') {
+        await blockAnalytics(visitContext);
+        await measurePaint(visitContext);
+      }
+      const page = await visitContext.newPage();
       const analyticsBefore = blockedAnalytics;
       try {
-        await publicPage(page, path, core.find(([name]) => name === path)?.[1]);
-        const usefulMs = await page.evaluate(() => Math.round(performance.now()));
-        await page.waitForTimeout(1000);
-        const metrics = await page.evaluate(() => window.readSiteCheckMetrics());
-        console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, usefulMs, ...metrics,
-          blockedAnalytics: blockedAnalytics - analyticsBefore }));
+        for (const visit of path === '/' ? ['cold', 'return'] : [null]) {
+          if (visit === 'return') await page.goto('about:blank');
+          const blockedBeforeVisit = visit === 'return' ? blockedAnalytics : analyticsBefore;
+          await publicPage(page, path, core.find(([name]) => name === path)?.[1]);
+          const usefulMs = await page.evaluate(() => Math.round(performance.now()));
+          await page.waitForTimeout(visit ? 4000 : 1000);
+          const metrics = await page.evaluate(home => window.readSiteCheckMetrics(home), Boolean(visit));
+          console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, ...(visit ? { visit } : {}), usefulMs, ...metrics,
+            blockedAnalytics: blockedAnalytics - blockedBeforeVisit }));
+        }
         console.log(`PASS Pixel 7 ${path}`);
       } catch (error) {
         console.log(`FAIL Pixel 7 ${path} (${error.actual ?? error.name})`);
         failed = true;
         if ([401, 403, 429].includes(error.actual)) break;
-      } finally { await page.close(); }
+      } finally {
+        await page.close();
+        if (visitContext !== context) await visitContext.close();
+      }
     }
     return failed;
   } finally {
     await context.close();
   }
+}
+
+async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
+  assert.ok(paths.length && paths.every(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path)),
+    'Post acceptance requires explicit published /post/<slug> paths');
+  const output = 'published-post-acceptance';
+  let failed = false;
+  for (const [profile, options] of [
+    ['phone-390', devices['iPhone 13']],
+    ['phone-320', { viewport: { width: 320, height: 780 }, isMobile: true, hasTouch: true }],
+    ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
+  ]) {
+    for (const theme of ['light', 'parchment', 'dark']) {
+      const context = await browser.newContext({ ...options, locale: 'he-IL' });
+      try {
+        await context.addInitScript(preset => localStorage.setItem('sod2029:theme-preset', preset), theme);
+        await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//,
+          route => route.abort());
+        for (const [index, path] of paths.entries()) {
+          const page = await context.newPage();
+          const audioRequests = watchPostAudio(page);
+          const screenshot = async action => captureGuestEvidence(page, {
+            file: `${profile}-${theme}-${index + 1}-${action}.png`,
+            action, surface: decodeURIComponent(new URL(path, production).pathname),
+            origin: production, dataSource: 'production-public-post',
+          }, output);
+          try {
+            await publicPage(page, path);
+            const expected = sourceExpectations.get(new URL(path, production).pathname);
+            const visual = await acceptPublishedPost(page, { theme, screenshot, expected }).catch(error => error);
+            const sources = await acceptPublishedPostSources(page, { expected, audioRequests });
+            console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
+            assert.ok(!sources.issues.length && !(visual instanceof Error),
+              [...sources.issues, visual instanceof Error ? visual.message : ''].filter(Boolean).join(' · '));
+            console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(visual)}`);
+          } catch (error) {
+            failed = true;
+            await screenshot('failure').catch(() => {});
+            const details = String(error.message || error.name).split("\n")[0];
+            console.log(`FAIL Post ${profile} ${theme} ${path} (${details})`);
+            if ([401, 403, 429].includes(error.actual)) break;
+          } finally {
+            await page.close();
+          }
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }
+  return failed;
 }
 
 async function sitemapExamples(context) {
@@ -222,6 +312,8 @@ try {
   assert(process.argv.length === 2, 'The guest check takes no arguments; the login check is scripts/qa-site-2029.mjs');
   step = 'SITE_CHECK_PATHS';
   const extraPaths = parseSiteCheckPaths(process.env.SITE_CHECK_PATHS);
+  const sourceExpectations = parsePublishedPostSources(process.env.SITE_CHECK_POST_SOURCES, extraPaths);
+  assert.ok(!sourceExpectations.size || process.env.SITE_CHECK_MOBILE_ONLY !== 'true', 'Source acceptance requires the full published Post check');
   if (extraPaths.length) console.log(`Requested pages: ${extraPaths.join(' ')}`);
   step = 'Chromium startup';
   const { chromium, devices } = createRequire(import.meta.url)('playwright');
@@ -233,8 +325,17 @@ try {
   const headless = process.env.SITE_CHECK_HEADED !== '1';
   const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
   try {
-    const check = process.env.SITE_CHECK_MOBILE_ONLY === 'true' ? mobileGuest : guest;
-    if (await check(browser, devices, extraPaths)) process.exitCode = 1;
+    const postPaths = extraPaths.filter(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path));
+    if (process.env.SITE_CHECK_MOBILE_ONLY === 'true') {
+      if (await mobileGuest(browser, devices, extraPaths)) process.exitCode = 1;
+    } else {
+      // A publication handoff supplies its exact paths, so it always runs the
+      // visual gate even when nothing changed in the repository.
+      if (postPaths.length && await publishedPostGuest(browser, devices, postPaths, sourceExpectations)) process.exitCode = 1;
+      if (extraPaths.length !== postPaths.length || !postPaths.length) {
+        if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
+      }
+    }
   } finally {
     await browser.close();
   }

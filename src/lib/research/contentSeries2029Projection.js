@@ -2,11 +2,12 @@ import { stripHtml } from "../format.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { publicPostHref } from "../publicPostUrls.js";
+import { PROVEN_POST_SOURCE_UPDATES } from "./postSourceUpdates2029.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 
 // Adopted from 780db978a9dce428aef31d9b68cf5437170b1677; shared exact compatibility descriptors keep Home/World and Follow in step.
-import { CONTENT_SERIES_2029, contentSeriesAdmissionFilter, contentSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
+import { CONTENT_SERIES_2029, contentSeriesAdmissionFilter, contentSeriesByKey, contentSubSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
 export { CONTENT_SERIES_2029, contentSeriesMembershipFilter } from "./contentSeries2029Identity.js";
 
 function isSuppressedPost(row) {
@@ -269,12 +270,13 @@ export function buildContentSeriesCatalog2029(results = [], { homeOnly = false }
   };
 }
 
+const SERIES_POST_COLUMNS = "id,slug,title,excerpt,author,categories,tags,image_url,thumb_url,date,modified,home_hidden,source,link,wp_id";
 async function fetchSeriesPreview(spec, { client, limit, homeOnly, signal }) {
   const filter = contentSeriesAdmissionFilter(spec);
   if (!client || !filter) return { key: spec.key, rows: [], total: null, failed: true };
   let query = client
     .from("posts")
-    .select("id,slug,title,excerpt,author,categories,tags,image_url,thumb_url,date,modified,home_hidden,source,link,wp_id", { count: "exact" })
+    .select(SERIES_POST_COLUMNS, { count: "exact" })
     .or(filter)
     .or(publicPostOnlyFilter());
   if (homeOnly) query = query.eq("home_hidden", false);
@@ -384,4 +386,62 @@ export async function fetchContentSeriesMembers2029(seriesKey, { limit = 12, sig
   if (!spec) return [];
   const read = await fetchSeriesPreview(spec, { client: client || getPublicResearchClient(), limit: Math.max(1, Math.min(Number(limit) || 12, 24)), homeOnly: false, signal });
   return projectContentSeriesItems(read.rows, spec).items;
+}
+
+// The members of one SUB-SERIES (ZURIEL 2.12.2026, "מעבר לכוכבים" inside "מימד חמש"): the parent's own admission filter and public boundary, plus the sub-series' exact tag. Same
+// projection, order and bounds as the parent's read; one small read. Never throws: a failure is an empty list.
+export async function fetchContentSubSeriesMembers2029(subKey, { limit = 12, signal = null, client = null } = {}) {
+  const sub = contentSubSeriesByKey(subKey);
+  const parent = sub ? CONTENT_SERIES_2029.find(item => item.key === sub.parent) : null;
+  const filter = parent ? contentSeriesAdmissionFilter(parent) : null;
+  const tag = sub?.membership?.find(rule => rule.field === "tags")?.value;
+  const reader = client || getPublicResearchClient();
+  if (!filter || !tag || !reader) return [];
+  let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).contains("tags", [tag]);
+  if (signal) query = query.abortSignal(signal);
+  const rows = await Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(Math.max(1, Math.min(Number(limit) || 12, 24))))
+    .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
+  return projectContentSeriesItems(rows, parent).items;
+}
+
+// The members of one series that carry a REGISTERED, proven update (a unit or station added to the Post's body). Such a Post can be newer in its own activity than the six
+// publications the catalog reads (ZURIEL 7.12.2026, live acceptance: a discovery added to an older Post did not reach the Home's map or the feeds). One bounded read by the
+// registered ids (the registry is small), through the same admission filter, public boundary and projection as the catalog; no registered Post: no request. Never throws.
+export async function fetchContentSeriesRegisteredMembers2029(seriesKey, { signal = null, client = null } = {}) {
+  const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
+  const filter = spec ? contentSeriesAdmissionFilter(spec) : null;
+  const ids = Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number).filter(Number.isSafeInteger).slice(0, 24);
+  const reader = client || getPublicResearchClient();
+  if (!filter || !ids.length || !reader) return [];
+  let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).in("id", ids);
+  if (signal) query = query.abortSignal(signal);
+  const rows = await Promise.resolve(query.limit(ids.length)).then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
+  return projectContentSeriesItems(rows, spec).items;
+}
+
+// The newest members of each FAMILY of one series (ZURIEL 2.12.2026: the flagship map's family rows must show their newest Post, not an empty note because the Post
+// is older than the Home's six-row window). Same admission filter, public boundary, order and projection as the catalog read; one small read per family category
+// (`perFamily` rows each), a family without a category is not read. Never throws: a family that fails to read stays as it was (empty).
+export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = null, perFamily = 4, client = null } = {}) {
+  const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
+  const filter = spec ? contentSeriesAdmissionFilter(spec) : null;
+  const categories = (spec?.families || []).map(family => family.category).filter(Boolean);
+  const reader = client || getPublicResearchClient();
+  if (!filter || !categories.length || !reader) return [];
+  const each = Math.max(1, Math.min(Number(perFamily) || 4, 8));
+  const read = (cats, limit) => {
+    let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).overlaps("categories", cats);
+    if (signal) query = query.abortSignal(signal);
+    return Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(limit))
+      .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
+  };
+  // ONE read for all the families (337, 2.12.2026: it was one request per family, three on every Home visit). A family that the shared window did not reach (its newest Post is older than
+  // the other families' newest) is read on its own, so a family still shows its own newest Post however old it is: the guarantee is unchanged, the usual cost is one request.
+  const rows = await read(categories, each * categories.length * 2);
+  const has = category => rows.some(row => Array.isArray(row?.categories) && row.categories.includes(category));
+  const missing = categories.filter(category => !has(category));
+  const extra = await Promise.all(missing.map(category => read([category], each)));
+  const seen = new Set(), all = [];
+  for (const row of [...rows, ...extra.flat()]) if (!seen.has(row?.id)) { seen.add(row?.id); all.push(row); }
+  return projectContentSeriesItems(all, spec).items;
 }

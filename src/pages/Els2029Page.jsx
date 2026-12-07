@@ -1,12 +1,14 @@
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
 import { captureElsUi } from "../lib/research/elsTelemetryRuntime2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import Els2029Representation from "../components/experience2029/Els2029Representation.jsx";
 import ElsMatrixProfileSwitch from "../components/experience2029/ElsMatrixProfileSwitch.jsx";
 import ElsModeHelp2029, { ElsConstructionNotice2029 } from "../components/experience2029/ElsModeHelp2029.jsx";
 import ElsNativeClassic2029 from "../components/experience2029/ElsNativeClassic2029.jsx";
+import ElsSavedPoster2029 from "../components/experience2029/ElsSavedPoster2029.jsx";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import ElsAdvancedSearch2029 from "../components/experience2029/ElsAdvancedSearch2029.jsx";
 import ElsRegisteredAdvanced2029 from "../components/experience2029/ElsRegisteredAdvanced2029.jsx";
 import ElsGuidedDiscovery2029 from "../components/experience2029/ElsGuidedDiscovery2029.jsx";
@@ -33,9 +35,13 @@ import { elsMatrixReadingReturnLoad } from "../lib/research/elsMatrixReadingActi
 import { elsResearchReturnLoad } from "../lib/research/elsResearchReturnSnapshot.js";
 import { razielPublicLabel, razielSubjectLabel, surfaceContextForRoute2029 } from "../components/experience2029/razielSessionSeam2029.js";
 import { readElsMatrixShare } from "../lib/elsMatrixShare.js";
+import { reviewedCipherMatrix } from "../lib/research/cipherPresentationReview.js";
+import { publicNowMediaHref } from "../lib/research/systemFeedPublicSources2029.js";
 
 const clean = (value) => String(value ?? "").trim();
 const ELS_DESCRIPTION = "חפשו דילוגי אותיות, קראו את המקור ושמרו ממצאים להמשך מחקר.";
+const CipherAnchors2029 = import.meta.env?.VITE_ELS_UNIFIED_WORKSPACE === "true"
+  ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherAnchors2029 }))) : null;
 
 function StateRow({ label, value, state = "ready" }) {
   return <div className="sod29-state" data-state={state}>
@@ -152,7 +158,7 @@ export default function Els2029Page(props) {
   return <OperationalEls2029Page key={publicClassic ? "public-classic" : "full"} {...props} publicClassic={publicClassic} />;
 }
 // ZURIEL 6.11: Classic and Research are open to every visitor; Guided discovery, AI and Raziel stay with the administrator.
-function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false }) {
+function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false, publication = null }) {
   const guidedVisible = !publicClassic && import.meta.env?.VITE_ELS_GUIDED_DISCOVERY === "visible";
   const research = useResearch();
   const razielSession = useOptionalRazielSession2029();
@@ -166,7 +172,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   const { user, isAdmin, verified, loading: authLoading } = useAuth();
   const registeredAdvanced = Boolean(verified && user?.id && user?.is_anonymous !== true);
   const [params, setParams] = useSearchParams();
-  const library = params.get("library");
+  const library = publication ? null : params.get("library");
   const [workspaceVisited, setWorkspaceVisited] = useState(!library);
   const [searchRevision, setSearchRevision] = useState(0);
   const [savedRevision, setSavedRevision] = useState(0);
@@ -174,9 +180,12 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   useEffect(() => { if (!library) setWorkspaceVisited(true); }, [library]);
   const showLibrary = view => setParams(current => { const next = new URLSearchParams(current);next.set("library", view);return next; });
   const closeLibrary = () => setParams(current => { const next = new URLSearchParams(current);next.delete("library");return next; });
-  const cipherSlug = params.get("cipher");
-  const recordId = params.get("record");
+  const cipherSlug = publication ? null : params.get("cipher");
+  const recordId = publication ? (!loadsDismissed ? publication.recordId : null) : params.get("record");
   const directSavedOpen = Boolean(cipherSlug || recordId);
+  const incomingPoster = location.state?.cipherPoster;
+  const fromPublication = Boolean(recordId && !cipherSlug && (publication || incomingPoster?.recordId === recordId));
+  const publicPoster = fromPublication ? publicNowMediaHref(publication?.poster ?? incomingPoster?.src) : null;
   const findingId = params.get("finding") || "";
   const discoveryId = params.get("discovery") || "";
   const { journeyLoad: findingJourneyLoad, status: findingStatus } = useElsJourneyReopen(findingId);
@@ -198,13 +207,19 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   // Hide the previous account/URL's record during the render that precedes the next fetch.
   const savedRecord = recordState.key === recordKey ? recordState
     : { loading: Boolean(cipherSlug || recordId), row: null, error: false };
+  const presentationMatrix = useMemo(() => reviewedCipherMatrix(savedRecord.row), [savedRecord.row]);
   useEffect(() => {
     let alive = true;
     if (!cipherSlug && !recordId) { setSavedRecord({ key: recordKey, loading: false, row: null, error: false });return; }
     setSavedRecord({ key: recordKey, loading: true, row: null, error: false });
     if (authLoading) return;
     (cipherSlug ? getMatrixBySlug(cipherSlug) : getMatrixById(recordId))
-      .then(row => { if (alive) setSavedRecord({ key: recordKey, loading: false, row, error: !row }); })
+      .then(row => {
+        // A public entry remains public even for an owner who can also read private rows.
+        const admitted = !publication || (row?.visibility === "public"
+          && (row.status === "published" || (row.self_published && ["draft", "pending"].includes(row.status))));
+        if (alive) setSavedRecord({ key: recordKey, loading: false, row: admitted ? row : null, error: !admitted || !row });
+      })
       .catch(() => { if (alive) setSavedRecord({ key: recordKey, loading: false, row: null, error: true }); });
     return () => { alive = false; };
   }, [recordKey]);
@@ -229,7 +244,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   });
   // Three projections share the same mounted engine. Entering or switching a mode never
   // starts a scan or an AI call; Guided starts only on its explicit submit.
-  const requested = clean(params.get("mode")).toLowerCase();
+  const requested = publication ? "classic" : clean(params.get("mode")).toLowerCase();
   const [matrixProfile, setMatrixProfile] = useState(() => {
     if (requested === "research") return ELS_MATRIX_PROFILE.RESEARCH;
     if (requested === "classic" || directSavedOpen || sharedMatrix.present) return ELS_MATRIX_PROFILE.CLASSIC;
@@ -243,9 +258,17 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     if (directSavedOpen) setMatrixProfile(savedProfile);
   }, [cipherSlug, recordId, directSavedOpen, savedProfile]);
   const workspaceMode = matrixProfile === ELS_MATRIX_PROFILE.RESEARCH ? "research" : "classic";
+  const matrixReview = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
+  const unifiedRelease = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true";
+  const reviewLayout = (!publication && matrixReview ? params.get("layout") : null) ?? (unifiedRelease || matrixReview ? "research-flow" : null);
+  const compactLayoutRequested = (matrixReview || unifiedRelease) && ["compact", "research-flow"].includes(reviewLayout);
+  const workspaceHref = (row, mode = workspaceMode) => {
+    const href = savedMatrixWorkspaceHref(row, mode);
+    return matrixReview && compactLayoutRequested && href.includes("?") ? href + "&layout=" + reviewLayout : href;
+  };
   const openCipher = row => {
     setOpenRevision(value => value + 1);
-    setParams(new URLSearchParams(savedMatrixWorkspaceHref(row, workspaceMode).split("?")[1]));
+    setParams(new URLSearchParams(workspaceHref(row).split("?")[1]));
   };
   const [researchLoad, setResearchLoad] = useState(null);
   const [researchProbe, setResearchProbe] = useState(null);
@@ -348,7 +371,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     if (origin !== "user") return;
     pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle");
     setResearchLoad(null); setLoadsDismissed(true);
-    if (directSavedOpen) setParams(current => {
+    if (directSavedOpen && !publication) setParams(current => {
       const next = new URLSearchParams(current);
       next.delete("cipher");
       next.delete("record");
@@ -415,55 +438,125 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   const guidedRunActive = guidedProfile && researchLoad?.guidedDiscovery === true;
 
   useEffect(() => {
-    applySeo({ title: "הצופן התנ״כי — חיפוש דילוגי אותיות בתורה", description: "חפשו מילה בדילוגי אותיות (ELS) בתורה, ראו אותה במטריצה וקראו את הפסוקים שסביבה.", path: "/code", noindex: location.search !== "" });
+    if (!publication) applySeo({ title: "הצופן התנ״כי — חיפוש דילוגי אותיות בתורה", description: "חפשו מילה בדילוגי אותיות (ELS) בתורה, ראו אותה במטריצה וקראו את הפסוקים שסביבה.", path: "/code", noindex: location.search !== "" });
     research.updateResearchContext?.({ lens: "els" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const loadingSavedMatrix = publicPoster && !library
+    ? <div className="els29-matrix-entry-loading" role="status"><ElsSavedPoster2029 src={publicPoster} className="els29-saved-poster" alt="תמונת המטריצה השמורה" eager /><strong>קורא את פרטי הצופן…</strong></div>
+    : <FrameState kind="loading" title="טוען את הצופן השמור" progress={{ phase: "קורא את פרטי הצופן" }}>הממצאים והגדרות המטריצה נטענים.</FrameState>;
+
   if (elsState.loading) {
+    if (publication) return loadingSavedMatrix;
     return <Sod2029Shell introVariant={library ? "none" : "compact"} wide surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
       <FrameState kind="loading" title="טוען את מצב ELS" progress={{ phase: "בודק את מצב היכולת הקנוני", compact: true }}>המערכת מוודאת שהיכולת זמינה לפני פתיחת סביבת המחקר.</FrameState>
     </Sod2029Shell>;
   }
 
   if (elsState.blocked) {
+    if (publication) return <FeatureClosedNotice state={elsState} title="הצופן התנ״כי" to="/codes" />;
     return <Sod2029Shell introVariant={library ? "none" : "compact"} wide surface="els" symbol="✦" eyebrow="הצופן התנ״כי · חיפוש ומחקר" title="ELS" description={ELS_DESCRIPTION}>
       <FeatureClosedNotice state={elsState} title="ELS" to="/world" />
     </Sod2029Shell>;
   }
 
-  return <Sod2029Shell
-    introVariant={library ? "none" : "compact"}
-    wide
-    surface="els"
-    symbol="✦"
-    eyebrow="הצופן התנ״כי · חיפוש ומחקר"
-    title="ELS"
-    description={ELS_DESCRIPTION}
-  >
-    <SectionPulseSlot2029 section="els" />
-    <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
-    {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
-      onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
+  const openedSavedPage = directSavedOpen && !library && !guidedProfile && Boolean(savedRecord.row);
+  const exactPublicPage = openedSavedPage && savedRecord.row.status === "published"
+    && savedRecord.row.visibility === "public" && hasExactSavedMatrix(presentationMatrix);
+  const unifiedWorkspace = compactLayoutRequested && reviewLayout === "research-flow" && !library && !guidedProfile;
+  const compactWorkspace = compactLayoutRequested && (exactPublicPage || (unifiedWorkspace && openedSavedPage));
+  const matrixFirst = compactWorkspace || (matrixReview && reviewLayout === "matrix-first"
+    && exactPublicPage && !researchProfile);
+  const normalLayoutParams = new URLSearchParams(params);
+  normalLayoutParams.set("layout", "standard");
+  normalLayoutParams.delete("intro");
+  const workspaceTools = <>
     {!library ? <ElsConstructionNotice2029 /> : null}
     {!library ? <nav className="els29-mode-selector" aria-label="מצבי הצופן התנ״כי">
       <ElsMatrixProfileSwitch profile={matrixProfile} onChange={setMatrixProfile} allowed={guidedVisible ? null : [ELS_MATRIX_PROFILE.RESEARCH, ELS_MATRIX_PROFILE.CLASSIC]} />
       {savedRecord.row ? <button className="sod29-action" type="button" onClick={() => { setMatrixProfile(guidedVisible ? ELS_MATRIX_PROFILE.GUIDED : ELS_MATRIX_PROFILE.RESEARCH);setParams({}); }}>חיפוש חדש</button> : null}
     </nav> : null}
     {!library ? <ElsModeHelp2029 profile={matrixProfile} /> : null}
-    {workspaceVisited && (!library || !savedRecord.error) ? savedRecord.loading ? <FrameState kind="loading" title="טוען את הצופן השמור" progress={{ phase: "קורא את פרטי הצופן" }}>הממצאים והגדרות המטריצה נטענים.</FrameState>
-      : savedRecord.error ? <FrameState kind="error" title="הצופן אינו זמין">ייתכן שהקישור אינו נכון או שנדרשת התחברות לחשבון ששמר אותו. <button type="button" className="sod29-action" onClick={() => showLibrary("mine")}>הצפנים שלי</button></FrameState>
-      : <div hidden={!!library}>
-    {findingNotice ? <p role="status">{findingNotice}</p> : null}
-    {sharedMatrix.present ? <p role="status">{sharedMatrix.loadItem ? "מטריצה משותפת: המופע והסימונים נבדקים מחדש במנוע לפני הצגתם." : "קישור המטריצה אינו תקין או גדול מדי. בקשו קישור חדש."}</p> : null}
-    <ElsRecentCiphers2029 onOpen={openCipher} onLibrary={showLibrary} workspaceMode={workspaceMode} collapseSignal={searchRevision} revision={savedRevision} enabled={!library} />
-    {savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">
+  </>;
+  const recentCiphers = <ElsRecentCiphers2029 onOpen={openCipher} onLibrary={showLibrary} workspaceMode={workspaceMode}
+    collapseSignal={searchRevision} revision={savedRevision} enabled={!library} strip={compactWorkspace || unifiedWorkspace}
+    activityStrip={unifiedWorkspace} workspaceHref={workspaceHref} />;
+  const compactProfiles = compactWorkspace ? <ElsMatrixProfileSwitch compact profile={matrixProfile} onChange={setMatrixProfile}
+    allowed={[ELS_MATRIX_PROFILE.CLASSIC, ELS_MATRIX_PROFILE.RESEARCH]} /> : null;
+  const recordDetails = savedRecord.row ? <section className="els29-saved-record" aria-label="פרטי הצופן השמור">
       <h2>{savedRecord.row.title || savedRecord.row.search_term}</h2>
       {savedRecord.row.description ? <p>{savedRecord.row.description}</p> : null}
-      {!hasExactSavedMatrix(savedRecord.row) ? <>
+      {!hasExactSavedMatrix(presentationMatrix) ? <>
         <p role="status">צופן ותיק: המיקום המקורי לא נשמר במלואו. המטריצה מחפשת מחדש לפי המונח והדילוג; היא אינה שחזור מדויק של התמונה הישנה.</p>
         {savedRecord.row.image_url ? <details><summary>התמונה המקורית שנשמרה</summary><img src={savedRecord.row.image_url} alt="התמונה המקורית של הצופן השמור" /></details> : null}
       </> : null}
-    </section> : null}
+    </section> : null;
+
+  const publicationDetailHref = savedRecord.row?.slug && savedRecord.row.visibility === "public"
+    && (savedRecord.row.status === "published" || savedRecord.row.self_published)
+    ? `/codes/${encodeURIComponent(savedRecord.row.slug)}` : null;
+  const engineSurface = <section
+    className={`sod29-section els29-engine-surface${matrixFirst || unifiedWorkspace ? " els29-matrix-first-surface" : ""}`}
+    aria-label={guidedProfile ? "תוצאות הגילוי המודרך" : "סביבת המחקר של הצופן"}
+    data-els-classic-2029="native-v1"
+  >
+    {/* Native Classic consumes only governed state emitted by the one canonical Tzofen engine.
+        The same iframe instance remains mounted as an engine-only bridge and can be revealed
+        as the parity fallback for capabilities that have not yet been ported to 2029. */}
+    <ElsNativeWithRaziel razielSession={razielSession} researchContext={context} projection={replayProjection} layers={replayLayers} planSummary={automaticSummary} replayReady={replayMatched && layeredReady}
+      initialSeed={discoveryId || savedRecord.row || legacyMatrix || sharedMatrix.present || location.state?.elsReadingReturnTurnId || location.state?.elsResearchReturnTaskId ? "" : classicSeed} matrix={presentationMatrix || legacyMatrix}
+      active={!library && (!guidedProfile || researchLoad?.guidedDiscovery === true || directSavedOpen)}
+      advancedSearchRequestKey={location.state?.elsResearchReturnTaskId && location.state.elsResearchReturnTaskId === research.elsResearchOperation?.task?.id ? location.key : null}
+      researchProfile={researchProfile} guidedProfile={guidedProfile} researchLoad={researchLoad || (savedRecord.row || loadsDismissed ? null : sharedMatrix.loadItem || findingJourneyLoad)} researchProbe={researchProbe} onResearchProbeResult={receiveExactSkip} onResearchLoadError={() => setExactStatus("failed")}
+      publicClassic={publicClassic} discoveryId={discoveryId} matrixFirst={matrixFirst} meetingPreview={matrixFirst && !compactWorkspace && params.get("intro") === "meeting"}
+      compactWorkspace={compactWorkspace} compactProfiles={compactProfiles} unifiedWorkspace={unifiedWorkspace}
+      matrixOpenKey={!publication && unifiedWorkspace && savedRecord.row ? `${savedRecord.row.id}:${openRevision}` : null}
+      publicationEntry={fromPublication && savedRecord.row?.id === recordId && savedRecord.row.visibility === "public"} publicationPoster={publicPoster}
+      onResearchProfileChange={value => setMatrixProfile(value ? ELS_MATRIX_PROFILE.RESEARCH : ELS_MATRIX_PROFILE.CLASSIC)}
+      researchContinuation={unifiedWorkspace && exactPublicPage && CipherAnchors2029 ? captureReturn => <React.Suspense fallback={<p role="status">טוען את העוגנים…</p>}>
+        <CipherAnchors2029 row={presentationMatrix} unifiedReview captureReturn={captureReturn} />
+      </React.Suspense> : null}
+      unifiedReturn={unifiedWorkspace && location.state?.sodEntryArrival === "exact_return" ? research.context?.dimensions : null}
+      advancedSearch={!isAdmin && (registeredAdvanced || unifiedWorkspace) ? <ElsRegisteredAdvanced2029 key={user?.id || "guest"} publicSearch={!registeredAdvanced}
+        onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} /> : !isAdmin ? null : <ElsAdvancedSearch2029
+        researchOrigin={replayMatched && layeredReady ? { ...context?.selection, corpusId: replayProjection?.corpusId } : null}
+        exactStatus={exactStatus} onExactSkip={requestExactSkip} deriveCanonicalForms={deriveCanonicalForms} onPlanSummary={setAutomaticSummary}
+        onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} />}
+      formsPreviewRequest={formsPreviewRequest} onFormsPreviewResult={receiveFormsPreview}
+      onResearchRestore={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle");
+        setResearchLoad({ ...item, researchNonce: crypto.randomUUID() }); }}
+      onSearchStart={beginSearch} onSaved={row => {
+        setSavedRevision(value => value + 1);
+        if (row?.id) setSavedRecord(current => current.row?.id === row.id ? { ...current, row } : current);
+      }} />
+  </section>;
+
+  if (publication) return savedRecord.loading ? loadingSavedMatrix
+    : savedRecord.error ? <FrameState kind="error" title="המטריצה אינה זמינה כרגע"><p>אפשר לחזור לפרטי הצופן ולנסות שוב.</p></FrameState>
+    : engineSurface;
+
+  return <Sod2029Shell
+    introVariant={library || (matrixFirst && !unifiedWorkspace) ? "none" : "compact"}
+    wide
+    surface="els"
+    symbol="✦"
+    eyebrow={unifiedWorkspace ? undefined : "הצופן התנ״כי · חיפוש ומחקר"}
+    title={unifiedWorkspace ? "הצופן התנ״כי" : "ELS"}
+    description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
+  >
+    <SectionPulseSlot2029 weekly section="els" />
+    <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
+    {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
+      onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
+    {unifiedWorkspace ? <div className="els29-unified-opening">{recentCiphers}</div> : null}
+    {!matrixFirst && !unifiedWorkspace ? workspaceTools : null}
+    {workspaceVisited && (!library || !savedRecord.error) ? savedRecord.loading ? loadingSavedMatrix
+      : savedRecord.error ? <FrameState kind="error" title="הצופן אינו זמין">ייתכן שהקישור אינו נכון או שנדרשת התחברות לחשבון ששמר אותו. <button type="button" className="sod29-action" onClick={() => showLibrary("mine")}>הצפנים שלי</button></FrameState>
+      : <div hidden={!!library} className={compactWorkspace ? "els29-compact-workspace" : undefined}>
+    {findingNotice ? <p role="status">{findingNotice}</p> : null}
+    {sharedMatrix.present ? <p role="status">{sharedMatrix.loadItem ? "מטריצה משותפת: המופע והסימונים נבדקים מחדש במנוע לפני הצגתם." : "קישור המטריצה אינו תקין או גדול מדי. בקשו קישור חדש."}</p> : null}
+    {!matrixFirst ? <>{unifiedWorkspace ? null : recentCiphers}{recordDetails}</> : null}
+    {compactWorkspace && !unifiedWorkspace ? recentCiphers : null}
     <div className="els29-guided-workspace" data-els-guided-workspace="separate-v1" data-run-state={guidedRunActive ? "active" : "entry"}
       data-els-guided-tools="single-window-v1" hidden={!guidedProfile || directSavedOpen}>
       <ElsGuidedDiscovery2029 onPlanSummary={setAutomaticSummary}
@@ -482,7 +575,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
       hidden={guidedProfile && !directSavedOpen && researchLoad?.guidedDiscovery !== true}
       {...(researchProfile ? { "data-els-research-composition": "v1" } : {})}
       {...(guidedProfile ? { "data-els-guided-composition": "v1" } : {})}>
-      <div className="sod29-section-head">
+      {!matrixFirst && !unifiedWorkspace ? <div className="sod29-section-head">
         <div>
           <div className="sod29-kicker">{guidedProfile ? "גילוי מודרך" : advancedResearchProfile ? "סביבת המחקר" : "כלי המחקר הקלאסי"}</div>
           <h2>{researchProfile
@@ -498,35 +591,12 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
           </div>
         </div>
         <ElsActiveContext research={research} context={context} />
-      </div>
+      </div> : null}
 
-      <section
-        className="sod29-section els29-engine-surface"
-        aria-label={guidedProfile ? "תוצאות הגילוי המודרך" : "סביבת המחקר של הצופן"}
-        data-els-classic-2029="native-v1"
-      >
-        {/* Native Classic consumes only governed state emitted by the one canonical Tzofen engine.
-            The same iframe instance remains mounted as an engine-only bridge and can be revealed
-            as the parity fallback for capabilities that have not yet been ported to 2029. */}
-        <ElsNativeWithRaziel razielSession={razielSession} researchContext={context} projection={replayProjection} layers={replayLayers} planSummary={automaticSummary} replayReady={replayMatched && layeredReady}
-          initialSeed={discoveryId || savedRecord.row || legacyMatrix || sharedMatrix.present || location.state?.elsReadingReturnTurnId || location.state?.elsResearchReturnTaskId ? "" : classicSeed} matrix={savedRecord.row || legacyMatrix}
-          active={!library && (!guidedProfile || researchLoad?.guidedDiscovery === true || directSavedOpen)}
-          advancedSearchRequestKey={location.state?.elsResearchReturnTaskId && location.state.elsResearchReturnTaskId === research.elsResearchOperation?.task?.id ? location.key : null}
-          researchProfile={researchProfile} guidedProfile={guidedProfile} researchLoad={researchLoad || (savedRecord.row || loadsDismissed ? null : sharedMatrix.loadItem || findingJourneyLoad)} researchProbe={researchProbe} onResearchProbeResult={receiveExactSkip} onResearchLoadError={() => setExactStatus("failed")}
-          publicClassic={publicClassic} discoveryId={discoveryId}
-          advancedSearch={registeredAdvanced && !isAdmin ? <ElsRegisteredAdvanced2029 key={user.id}
-            onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} /> : !isAdmin ? null : <ElsAdvancedSearch2029
-            researchOrigin={replayMatched && layeredReady ? { ...context?.selection, corpusId: replayProjection?.corpusId } : null}
-            exactStatus={exactStatus} onExactSkip={requestExactSkip} deriveCanonicalForms={deriveCanonicalForms} onPlanSummary={setAutomaticSummary}
-            onLoad={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle"); setResearchLoad(item); }} />}
-          formsPreviewRequest={formsPreviewRequest} onFormsPreviewResult={receiveFormsPreview}
-          onResearchRestore={item => { pendingProbeRef.current = null; setResearchProbe(null); setExactStatus("idle");
-            setResearchLoad({ ...item, researchNonce: crypto.randomUUID() }); }}
-          onSearchStart={beginSearch} onSaved={row => {
-            setSavedRevision(value => value + 1);
-            if (row?.id === savedRecord.row?.id) setSavedRecord(current => ({ ...current, row }));
-          }} />
-      </section>
+      {unifiedWorkspace && publicationDetailHref ? <div className="els29-publication-return r29">
+        <Link className="r29-btn is-quiet" to={publicationDetailHref}><NavigationIcon2029 name="back" />חזרה לפרטי הצופן</Link>
+      </div> : null}
+      {engineSurface}
 
 
 
@@ -622,6 +692,13 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
       </section> : null}
       </details>
     </section>
+    {matrixFirst || unifiedWorkspace ? <div className="els29-matrix-first-followup">
+      {matrixFirst && recordDetails ? <details><summary>פרטי הצופן</summary>{recordDetails}</details> : null}
+      <details><summary>ספרייה ומצבי מחקר</summary>{workspaceTools}{compactWorkspace || unifiedWorkspace ? null : recentCiphers}
+        <ElsActiveContext research={research} context={context} />
+      </details>
+      <a className="sod29-action" href={location.pathname + "?" + normalLayoutParams + location.hash}>השוואה לתצוגה הרגילה</a>
+    </div> : null}
     </div> : null}
     </div>
   </Sod2029Shell>;

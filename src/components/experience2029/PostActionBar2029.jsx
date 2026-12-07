@@ -1,6 +1,8 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import { copyLink } from "../../lib/share.js";
 import { openBarShare } from "../../lib/share/barShare2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import BellGlyph from "../BellGlyph.jsx";
 import PersonalSaveButton2029 from "../userCenter/PersonalSaveButton2029.jsx";
 import { use2029Shell } from "./Sod2029Shell.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -27,6 +29,8 @@ export default function PostActionBar2029({ projection }) {
   const { ready } = usePostFollowTargets(projection.sourcePost, followApproached);
   const following = usePostFollowing(ready.map(item => item.topic));
   const target = postActionTarget2029(projection);
+  const source = projection.sourcePost?.content;
+  const hasPrayerText = useMemo(() => typeof source === "string" && /<(?:p|blockquote)\b[^>]*\sdata-prayer-text(?=[\s=/>])/i.test(source), [source]);
   if (!target) return null;
   const inResearch = (research.cart || []).some(item => entityIdentity(item) === entityIdentity(target.entity));
   const add = () => {
@@ -34,15 +38,28 @@ export default function PostActionBar2029({ projection }) {
     setNote(research.addToResearch?.(target.entity) ? "" : "לא ניתן להוסיף למחקר כרגע.");
   };
   const share = () => setNote(openBarShare({ type: "post", url: target.url, entityId: target.ref, title: target.title, image: projection.post.image_url, sourceSurface: "post_2029", label: "הפוסט" }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
+  // Only text explicitly selected by the post editor is available to copy.
+  const copyPrayer = async event => {
+    const article = event.currentTarget.closest(".sod29-reading-post");
+    const blocks = article?.querySelectorAll(".sod29-reading-source :is(p, blockquote)[data-prayer-text]");
+    if (!blocks?.length) { setNote("נוסח התפילה עדיין נטען."); return; }
+    const text = Array.from(blocks).filter(block => !block.parentElement?.closest("[data-prayer-text]")).map(block => {
+      const copy = block.cloneNode(true);
+      for (const br of copy.querySelectorAll("br")) br.replaceWith(document.createTextNode("\n"));
+      return copy.textContent;
+    }).join("\n\n");
+    setNote(await copyLink(text) ? "נוסח התפילה הועתק." : "ההעתקה אינה זמינה בדפדפן הזה.");
+  };
   const researchLabel = inResearch ? "במחקר" : "הוסף למחקר";
   return <div className="r29 post-reading-actions post-action-bar" data-post-action-target={target.ref} role="group" aria-label="פעולות לפוסט">
     <div className="post-reading-action-row">
+      {hasPrayerText && <button type="button" className="r29-btn is-quiet" onClick={copyPrayer}>העתקת נוסח התפילה</button>}
       <PersonalSaveButton2029 entity={target.entity} royal />
       <button type="button" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
         <NavigationIcon2029 name="share" size={18} /> <span>שיתוף</span>
       </button>
       <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onPointerEnter={prepareFollow} onFocus={prepareFollow} onClick={() => { prepareFollow(); openPostFollow(); }}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill={following ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg> <span>{following ? "עוקב" : "מעקב"}</span>
+        <BellGlyph size={18} filled={following === true} /> <span>{following ? "עוקב" : "מעקב"}</span>
       </button>
       {research.researchWorkspaceActive ? <button type="button" className="r29-btn is-quiet" onClick={add} aria-label={researchLabel} title={researchLabel} aria-pressed={inResearch} disabled={inResearch}>
         <NavigationIcon2029 name="research" size={18} /> <span>{researchLabel}</span>

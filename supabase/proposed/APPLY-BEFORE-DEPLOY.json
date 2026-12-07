@@ -159,6 +159,51 @@
       "introduced_by": "measurement closure S1-S6 (PR #1589)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/domain-actions-2029.test.mjs"
+    },
+    {
+      "rpc": "admin_set_community_verified_v1",
+      "sql": "supabase/proposed/community-account-trust-20261206/PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/community-account-trust-20261206/ROLLBACK.sql",
+      "callers": [
+        "src/lib/supabaseApi2029.js"
+      ],
+      "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-verified-badge-2029.test.mjs"
+    },
+    {
+      "rpc": "admin_community_verification_v1",
+      "sql": "supabase/proposed/community-account-trust-20261206/PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/community-account-trust-20261206/ROLLBACK.sql",
+      "callers": [
+        "src/lib/supabaseApi2029.js"
+      ],
+      "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-verified-badge-2029.test.mjs"
+    },
+    {
+      "rpc": "community_verified_user_ids_v1",
+      "sql": "supabase/proposed/community-account-trust-20261206/PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/community-account-trust-20261206/ROLLBACK.sql",
+      "callers": [
+        "src/lib/community/communityPresence.js",
+        "src/components/experience2029/postComments2029.js"
+      ],
+      "introduced_by": "337 · community trust gate v4 (manual verification, ZURIEL 6.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-verified-badge-2029.test.mjs"
+    },
+    {
+      "rpc": "community_like_accounts_v1",
+      "sql": "supabase/proposed/20261204150000_community_named_likes_PROPOSAL.sql",
+      "rollback_sql": "docs/reviews/community-one-release-20261207/likes-ROLLBACK.NOT-RUN.sql",
+      "callers": [
+        "src/components/ReactionBar.jsx"
+      ],
+      "introduced_by": "337 · community named likes (guest likes stay open and are listed as a guest, ZURIEL 7.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
     }
   ],
   "known_missing_dormant": [

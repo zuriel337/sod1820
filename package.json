@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "sync:route-legitimacy": "node scripts/sync-route-legitimacy.mjs --write",
+    "refresh:derived": "node scripts/sync-route-legitimacy.mjs --write && node scripts/render-els-capability-register-md.mjs && (node scripts/map-site-actions-2029.mjs --check || node scripts/map-site-actions-2029.mjs)",
+    "prepare": "node scripts/install-git-hooks-2029.mjs",
     "prebuild": "node scripts/test-legacy-retired.mjs && npm run test:one-tree-content",
     "prebuild:2029": "npm run test:one-tree-content",
     "postbuild": "node scripts/test-2029-shell-budget.mjs",

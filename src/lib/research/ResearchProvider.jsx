@@ -87,7 +87,9 @@ export default function ResearchProvider({ children }) {
 function PrincipalResearchProvider({ children, userId, disabled, personalLocked, isAdmin }) {
   const { pathname, search, hash } = useLocation();
   const workspaceActive = isResearchWorkspace2029(pathname, {
-    heichalResearch: !PUBLIC_READING_RELEASE,
+    // Research operations still require verified admin admission below. The
+    // workspace page itself mounts only behind the canonical route flag.
+    heichalResearch: !PUBLIC_READING_RELEASE || (isAdmin && Boolean(userId)),
   });
   const workspace = useRef(workspaceActive);
   workspace.current = workspaceActive;
