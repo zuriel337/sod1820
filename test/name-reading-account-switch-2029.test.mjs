@@ -19,6 +19,7 @@ const stubs = {
     export const useAuth = () => ({ user: useSyncExternalStore(s.subscribe, s.get) });`,
   analyze: `export const analyze = (args) => globalThis.__analyze(args);`,
   events: `export const emit = () => {};`,
+  shell: `export const use2029Shell = () => ({ openNumber() {} });`,
   api: `export const NAME_AI_DISCLOSURE = ${JSON.stringify(DISCLOSURE)}; export const NAME_GUEST_INVITATION = ${JSON.stringify(INVITATION)};`,
 };
 
@@ -37,7 +38,7 @@ async function loadComponent(dir) {
     plugins: [{
       name: "stubs",
       setup(b) {
-        const map = [[/lib\/AuthContext\.jsx$/, "auth"], [/lib\/aiAnalysis\.js$/, "analyze"], [/lib\/events\.js$/, "events"], [/lib\/supabaseApi2029\.js$/, "api"]];
+        const map = [[/lib\/AuthContext\.jsx$/, "auth"], [/lib\/aiAnalysis\.js$/, "analyze"], [/lib\/events\.js$/, "events"], [/lib\/supabaseApi2029\.js$/, "api"], [/Sod2029Shell\.jsx$/, "shell"]];
         b.onResolve({ filter: /.*/ }, (args) => {
           for (const [re, key] of map) if (re.test(args.path)) return { path: key, namespace: "stub" };
           return null;

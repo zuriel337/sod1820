@@ -18,8 +18,9 @@ async function load() {
   const out = await build({
     entryPoints: [path.join(ROOT, "src/components/gematria2029/MethodStructure2029.jsx")], bundle: true, write: false, format: "esm", platform: "node", jsx: "automatic",
     external: ["react", "react/jsx-runtime", "react-dom"], loader: { ".css": "empty" },
-    // the Hebrew glyph component draws a letter with a Vite-only glob; the test stubs only that drawing and keeps the text
-    plugins: [{ name: "glyph-stub", setup(b) { b.onLoad({ filter: /HebrewGlyph2029\.jsx$/ }, () => ({ contents: "export default function G({ text }) { return <span>{text}</span>; }", loader: "jsx" })); } }],
+    // the shared gematria control reads the shell's one openNumber (stubbed: this test checks the printed structure, not the window); the Hebrew glyph component draws a letter with a Vite-only glob; the test stubs only that drawing and keeps the text
+    plugins: [{ name: "shell-stub", setup(b) { b.onResolve({ filter: /Sod2029Shell\.jsx$/ }, () => ({ path: "shell-stub", namespace: "stub" })); b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "export const use2029Shell = () => ({ openNumber() {} });", loader: "js" })); } },
+      { name: "glyph-stub", setup(b) { b.onLoad({ filter: /HebrewGlyph2029\.jsx$/ }, () => ({ contents: "export default function G({ text }) { return <span>{text}</span>; }", loader: "jsx" })); } }],
   });
   const file = path.join(ROOT, "node_modules/.cache-method-structure-2029.mjs");
   fs.writeFileSync(file, out.outputFiles[0].text);
