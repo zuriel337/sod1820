@@ -50,7 +50,7 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST } from "./PostLatestUpdates2029.jsx";
+import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST, HomeLatestFront2029 } from "./PostLatestUpdates2029.jsx";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
@@ -590,6 +590,7 @@ export default function HomeComposition2029({
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
+        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} />}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
     </Suspense> : null}
     {living ? null : <>

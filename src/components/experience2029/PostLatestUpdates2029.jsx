@@ -24,6 +24,8 @@ import "./postLatestUpdates2029.css";
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
 // The Home shows the five newest (ZURIEL 2.12.2026: "עדכונים אחרונים" no longer fills the desktop screen); "פתח עוד" opens the rest, up to POST_LATEST_ALL.
 export const HOME_LATEST_FIRST = 5;
+// The living Home opens its content front with the seven newest Posts by their verified content-update time (ZURIEL 7.12.2026); "פתח עוד" opens the rest.
+export const HOME_LATEST_LIVING = 7;
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
 
@@ -148,4 +150,9 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     </div>
     {children}
   </section>;
+}
+
+/** The living Home's content front: the same display, Posts only (no gallery or cipher rows), seven first, "פתח עוד" for the rest. */
+export function HomeLatestFront2029({ media }) {
+  return <PostLatestUpdates2029 home postsOnly firstCount={HOME_LATEST_LIVING} media={media} />;
 }
