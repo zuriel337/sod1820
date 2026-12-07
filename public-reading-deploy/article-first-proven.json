@@ -1,12 +1,13 @@
 {
- "generated": "2026-12-07T04:21:01.495Z",
- "base": "e5f79af0df316541b05883498efd32b61b9536f0",
- "fingerprint": "914e503974c0de85c12a",
+ "generated": "2026-12-07T14:03:39.681Z",
+ "base": "e45fd4e3a0c4e4df7b41dd6178ee23a3bf8bb8c2",
+ "fingerprint": "ab3e4bb4a66fb0262839",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
   "src/lib/designTokens.js",
   "src/lib/format.js",
+  "src/lib/gematriaCore.js",
   "src/lib/img.js",
   "src/lib/mediaEgressGuard.js",
   "src/lib/paletteTokens2029.js",

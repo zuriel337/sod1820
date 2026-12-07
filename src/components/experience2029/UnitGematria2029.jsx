@@ -29,10 +29,14 @@ function GapNote({ state, stated }) {
 // the display, from a LOADED canonical state (pure presentation)
 export function GematriaView2029({ state, phrase, display = "letters", stated = null }) {
   const shell = use2029Shell();
-  const open = () => shell?.openNumber?.({ type: "number", id: String(state.value) });
+  // The expression AND the number open the SAME Number window (the shell's one openNumber), carrying the expression, its method and its result: the window keeps
+  // the calculation method and the discovery's context (ZURIEL 7.12.2026). No second mechanism, no new look.
+  const open = () => shell?.openNumber?.({ type: "number", id: String(state.value), label: String(state.value), expression: phrase, method: state.methodKey, resultValue: state.value });
   const num = <span data-gem={String(state.value)} role="button" tabIndex={0} aria-label={`בדוק את המספר ${state.value}`} onClick={open}>{state.value}</span>;
-  if (display === "peak") return <div className="sod29-ugx-peak"><p data-sod-role="peak" data-sod-align="center">{num}</p><small>{phrase} · שיטת {state.methodLabel}</small><GapNote state={state} stated={stated} /></div>;
-  if (display === "compact") return <p className="sod29-ugx-compact"><span dir="rtl">{phrase}</span> = {num} <small>(שיטת {state.methodLabel})</small><GapNote state={state} stated={stated} /></p>;
+  const words = <span data-ugx-phrase="true" role="button" tabIndex={0} aria-label={`בדוק את הביטוי ${phrase}`} dir="rtl" onClick={open}
+    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } }}>{phrase}</span>;
+  if (display === "peak") return <div className="sod29-ugx-peak"><p data-sod-role="peak" data-sod-align="center">{num}</p><small>{words} · שיטת {state.methodLabel}</small><GapNote state={state} stated={stated} /></div>;
+  if (display === "compact") return <p className="sod29-ugx-compact">{words} = {num} <small>(שיטת {state.methodLabel})</small><GapNote state={state} stated={stated} /></p>;
   // full and letters are ONE display: the canonical stage of the method (every consumer: Home, Posts, the Number page, the World, the Beit Midrash).
   return <div className="sod29-ugx-trace">
     <SpatialMethodStage2029 expression={phrase} methodKey={state.methodKey} trace={state.trace} expectedValue={state.value} depth="S2" />

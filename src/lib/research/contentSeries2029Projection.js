@@ -2,6 +2,7 @@ import { stripHtml } from "../format.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBoundary.js";
 import { publicPostHref } from "../publicPostUrls.js";
+import { PROVEN_POST_SOURCE_UPDATES } from "./postSourceUpdates2029.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 
@@ -401,6 +402,21 @@ export async function fetchContentSubSeriesMembers2029(subKey, { limit = 12, sig
   const rows = await Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(Math.max(1, Math.min(Number(limit) || 12, 24))))
     .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
   return projectContentSeriesItems(rows, parent).items;
+}
+
+// The members of one series that carry a REGISTERED, proven update (a unit or station added to the Post's body). Such a Post can be newer in its own activity than the six
+// publications the catalog reads (ZURIEL 7.12.2026, live acceptance: a discovery added to an older Post did not reach the Home's map or the feeds). One bounded read by the
+// registered ids (the registry is small), through the same admission filter, public boundary and projection as the catalog; no registered Post: no request. Never throws.
+export async function fetchContentSeriesRegisteredMembers2029(seriesKey, { signal = null, client = null } = {}) {
+  const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
+  const filter = spec ? contentSeriesAdmissionFilter(spec) : null;
+  const ids = Object.keys(PROVEN_POST_SOURCE_UPDATES).map(Number).filter(Number.isSafeInteger).slice(0, 24);
+  const reader = client || getPublicResearchClient();
+  if (!filter || !ids.length || !reader) return [];
+  let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).in("id", ids);
+  if (signal) query = query.abortSignal(signal);
+  const rows = await Promise.resolve(query.limit(ids.length)).then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
+  return projectContentSeriesItems(rows, spec).items;
 }
 
 // The newest members of each FAMILY of one series (ZURIEL 2.12.2026: the flagship map's family rows must show their newest Post, not an empty note because the Post

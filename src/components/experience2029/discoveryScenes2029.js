@@ -19,12 +19,12 @@ export const DISCOVERY_SCENES = Object.freeze([
   Object.freeze({ id: "year-havaya", station: YANIV_STATION, value: 776, headline: "שנת הוי״ה", words: Object.freeze([{ text: "שנת הוי״ה", value: 776, method: REGULAR }]), credit: "גילוי של יניב לוי" }),
   Object.freeze({ id: "jacob-esau", station: YANIV_STATION, value: 776, headline: "יעקב ועשו", words: Object.freeze([{ text: "יעקב ועשו", value: 776, method: HIDDEN }]), credit: "גילוי של יניב לוי" }),
   Object.freeze({ id: "right-vs-left-year", station: YANIV_STATION, value: 1335, headline: "הימין נגד השמאל תשפז", words: Object.freeze([{ text: "הימין נגד השמאל תשפז", value: 1335, method: REGULAR }]),
-    hint: "דניאל י״ב 12: ״אשרי המחכה ויגיע לימים אלף שלוש מאות שלושים וחמישה.״ רמז, לא חיזוי.", credit: "גילוי של יניב לוי" }),
+    hint: "דניאל י״ב 12: ״אשרי המחכה ויגיע לימים אלף שלוש מאות שלושים וחמישה.״", credit: "גילוי של יניב לוי" }),
 ]);
 
-/** The date reading of the front card: 6.12 read as 612, and around the 1 as 216 (the value of גבורה). A hint, not a prediction. */
+/** The date reading of the front card: 6.12 read as 612, and around the 1 as 216 (the value of גבורה). Said as what it is (a reading of a date); no system disclaimer on the public front (ZURIEL 7.12.2026). */
 export const DISCOVERY_ORBIT = Object.freeze({ date: "6.12.2026", from: 612, to: 216, word: "גבורה", headline: "עלה בידי — סוד ההיפוך", station: FLIP_STATION,
-  line: "איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה. רמז, לא חיזוי." });
+  line: "איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה. התאריך 6.12 נקרא 612, ובהיפוך סביב ה־1 הוא 216, מניין גבורה." });
 
 /** The axis ("העת הזאת"): what happened, what was found, what was added to the post. Reality time stays apart from knowledge time (temporalRole). */
 /* Newest first (the current row leads; equal dates keep this order). */

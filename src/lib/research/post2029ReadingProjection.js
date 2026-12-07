@@ -567,6 +567,10 @@ function markElectionsChain(content = "", verification = null) {
       return `${open.replace(/>$/, ' class="sod29-post-equality">')}${phrase} = ${value}${close}`;
     });
   }
+  // The registered updates (stations) written after the original post keep their own "phrase = number" lines; the same shared marking as every
+  // other Post decorates them (phrase and number linked), but ONLY inside those station regions, so the authored chain above is untouched.
+  const stationsAt = html.search(/<section\b[^>]*\bid="yamin-smol-/);
+  if (stationsAt >= 0) html = html.slice(0, stationsAt) + markLegacyEqualityLines(html.slice(stationsAt));
   // Parent relation: the 631 axis opened here continues in the Bennett post (link only, no copy).
   const card = `
 <a class="sod29-post-part-card sod29-elections-continuation" data-elections-continuation="true" href="/post/${BENNETT_SALT_SLUG}">
@@ -1150,9 +1154,17 @@ function collectAuthoredEqualityOccurrences(sourcePost, root, digest) {
   template.innerHTML = markLegacyEqualityLines(sourcePost.content);
   const selector = "[data-post-equality-operand]";
   const saved = [...template.content.querySelectorAll(selector)].filter(node => !node.closest(".sod-gematria-box"));
-  const rendered = [...root.querySelectorAll(selector)].filter(node => !node.closest(".sod-gematria-box"));
-  if (saved.length !== rendered.length || saved.some((node, index) => node.dataset.gem !== rendered[index].dataset.gem
-    || node.textContent !== rendered[index].textContent)) return [];
+  const live = [...root.querySelectorAll(selector)].filter(node => !node.closest(".sod-gematria-box"));
+  // A presentation adapter may move, merge or drop units: a saved operand is bound only to a rendered one with the same expression and text, and one
+  // that is not found there stays unbound (never guessed). The row that carries the value is always read from the saved snapshot.
+  const taken = new Set(), rendered = []; let from = 0;
+  const same = (node, other) => node.dataset.gem === other.dataset.gem && node.textContent === other.textContent;
+  for (const node of saved) {
+    let at = live.findIndex((other, index) => index >= from && !taken.has(index) && same(node, other));
+    if (at < 0) at = live.findIndex((other, index) => !taken.has(index) && same(node, other));
+    if (at >= 0) { taken.add(at); from = at + 1; }
+    rendered.push(at >= 0 ? live[at] : null);
+  }
   const ids = new Set([...root.querySelectorAll("[id]")].map(node => node.id));
   return saved.flatMap((node, index) => {
     const expression = node.dataset.gem;
@@ -1168,10 +1180,17 @@ function collectAuthoredEqualityOccurrences(sourcePost, root, digest) {
     if (at < 0) return [];
     const end = all.indexOf("\n", at), line = all.slice(all.lastIndexOf("\n", at) + 1, end < 0 ? undefined : end);
     const parts = line.split("=").map(part => part.trim());
-    if (parts.length < 2 || !parts.includes(marker) || parts.filter(part => /^\d+$/.test(part)).length !== 1
-      || parts.some(part => !/^\d+$/.test(part) && !/^\uFFF0\d+\uFFF1$/.test(part))) return [];
-    const value = exactPostValue(parts.find(part => /^\d+$/.test(part))); if (value == null) return [];
-    const target = rendered[index], anchor = `post-equality-${digest}-${index}`;
+    let stated = null;
+    if (parts.length >= 2 && parts.includes(marker) && parts.filter(part => /^\d+$/.test(part)).length === 1
+      && parts.every(part => /^\d+$/.test(part) || /^\uFFF0\d+\uFFF1$/.test(part))) stated = parts.find(part => /^\d+$/.test(part));
+    else {
+      // An equality inside running text (marked by the same markLegacyEqualityLines): the number written right beside this expression, on either side of its "=".
+      const after = /^\s*=\s*(\d{1,9})(?![\d,]|\.\d)/.exec(all.slice(at + marker.length)), before = /(?:^|[^\d,.])(\d{1,9})\s*=\s*$/.exec(all.slice(0, at));
+      stated = after?.[1] ?? before?.[1] ?? null;
+    }
+    const value = stated == null ? null : exactPostValue(stated); if (value == null) return [];
+    const target = rendered[index]; if (!target) return [];
+    const anchor = `post-equality-${digest}-${index}`;
     if (ids.has(anchor) && target.id !== anchor) return [];
     target.id = anchor; ids.add(anchor); target.dataset.postPresentationAnchor = "true";
     const renderedRow = target.closest("p,h1,h2,h3,h4,h5,h6");
@@ -1189,11 +1208,19 @@ export async function collectPostLegacyOccurrences2029(sourcePost, root) {
   template.innerHTML = String(sourcePost.content || "");
   const savedMarkings = "[data-gem]:not([data-post-equality-operand]):not([data-post-number-link]):not([data-post-box-operand])";
   const saved = [...template.content.querySelectorAll(savedMarkings)];
-  const rendered = [...root.querySelectorAll(savedMarkings)];
-  // Do not attach a saved position to markings added by a presentation adapter.
-  if (saved.length !== rendered.length || saved.some((node, index) =>
-    node.getAttribute("data-gem") !== rendered[index].getAttribute("data-gem")
-    || node.textContent !== rendered[index].textContent)) return [];
+  // Markings a presentation adapter added (a numeric link, a chain heading) are never bound to a saved position, and a unit the adapter moved is found by
+  // its expression and text: every saved marking must still be found exactly once, otherwise nothing is bound.
+  const rendered = []; {
+    const live = [...root.querySelectorAll(savedMarkings)], taken = new Set(), same = (node, other) =>
+      other.getAttribute("data-gem") === node.getAttribute("data-gem") && other.textContent === node.textContent;
+    let from = 0;
+    for (const node of saved) {
+      let at = live.findIndex((other, index) => index >= from && !taken.has(index) && same(node, other));
+      if (at < 0) at = live.findIndex((other, index) => !taken.has(index) && same(node, other));
+      if (at < 0) return [];
+      taken.add(at); rendered.push(live[at]); from = at + 1;
+    }
+  }
   const bytes = new TextEncoder().encode(String(sourcePost.content || ""));
   const digest = [...new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes))]
     .map(byte => byte.toString(16).padStart(2, "0")).join("");
@@ -1284,7 +1311,7 @@ export function collectPostCalculationOccurrences2029(sourcePost, root, { source
     }
     const target = sourceOrdinal != null && [...root.querySelectorAll("[data-post-annotation-index]")]
       .find(el => el.dataset.postAnnotationIndex === String(sourceOrdinal) && annotationWitnessKey(el) === annotationWitnessKey(node));
-    if (target?.dataset.postAnnotationLocator && root.dataset.postSourceDigest) {
+    if (target?.dataset?.postAnnotationLocator && root.dataset.postSourceDigest) {
       return { locator: `#${target.dataset.postAnnotationLocator}`, precision: "snapshot_bound_occurrence" };
     }
     const regionId = node.getAttribute("data-region-id");
@@ -1443,6 +1470,7 @@ export async function checkPostCalculation2029(sourcePost, claim, {
 
 export const post2029ReadingInternals = {
   markLegacyEqualityLines,
+  markElectionsChain,
   stripTags,
   defaultRegionsFromSource,
   BENNETT_CONTEXTUAL_NUMBER_FOCUS,

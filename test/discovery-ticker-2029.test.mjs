@@ -37,10 +37,27 @@ test("the 541 join is part of the חשך ואור scene, not a scene of its own"
   assert.equal(DISCOVERY_SCENES.filter(item => item.value === 541).length, 0);
 });
 
-test("1335 carries the Daniel hint as a hint, not a prediction; the orbit is the date reading", () => {
+test("1335 carries the Daniel verse; the public front has no system disclaimer; the orbit is the date reading", () => {
   const scene = DISCOVERY_SCENES.find(item => item.value === 1335);
-  assert.match(scene.hint, /רמז, לא חיזוי/);
+  assert.match(scene.hint, /אשרי המחכה/);
+  for (const text of [scene.hint, DISCOVERY_ORBIT.line, ...DISCOVERY_SCENES.flatMap(item => [item.hint || "", item.credit || ""])]) assert.doesNotMatch(text, /לא חיזוי|נקלט|במאגר/);
   assert.deepEqual([DISCOVERY_ORBIT.from, DISCOVERY_ORBIT.to, DISCOVERY_ORBIT.word], [612, 216, "גבורה"]);
+});
+
+test("rendered ticker: a non-regular method is named in a quiet line under the equation, the regular one is never named", async () => {
+  const root = await mount();
+  try {
+    const next = root.root.find(node => node.props["aria-label"] === "הגילוי הבא");
+    const methods = [];
+    for (let i = 0; i < DISCOVERY_SCENES.length; i += 1) {
+      const small = root.root.findAll(node => node.type === "small" && node.props.className === "dt29-method");
+      methods.push(small.map(node => text(node.children)));
+      const shown = text(root.toJSON());
+      assert.doesNotMatch(shown, /לא חיזוי|נקלט|במאגר|\(רגיל\)|\(מסתתר\)/);
+      await act(async () => { next.props.onClick(); });
+    }
+    assert.deepEqual(methods, [["מסתתר"], [], ["מסתתר"], [], ["מסתתר"], []]);
+  } finally { await act(async () => { root.unmount(); }); }
 });
 
 test("axis keeps reality time apart from knowledge time and marks one current row", () => {
@@ -77,4 +94,13 @@ test("the section stays out of the shell: only HomeLiving's own lazy chunk impor
   assert.doesNotMatch(home, /import [^;]*Discovery[^;]*from/);
   const composition = await readFile("src/components/experience2029/HomeComposition2029.jsx", "utf8");
   assert.doesNotMatch(composition, /Discovery(Section|Ticker|Axis)2029/);
+});
+
+test("the front card no longer carries the rotating 612/216 orbit (ZURIEL 7.12.2026): no ring, no orbiting numbers, the text stays", async () => {
+  const fs = await import("node:fs");
+  const jsx = fs.readFileSync(new URL("../src/components/experience2029/DiscoveryAxis2029.jsx", import.meta.url), "utf8");
+  const css = fs.readFileSync(new URL("../src/components/experience2029/discoveryTicker2029.css", import.meta.url), "utf8");
+  assert.doesNotMatch(jsx, /da29-orbit|da29-ring|<b className="da29-/);
+  assert.doesNotMatch(css, /da29-ring|da29-orbit|da29-turn/);
+  assert.match(jsx, /orbit\.headline/);
 });

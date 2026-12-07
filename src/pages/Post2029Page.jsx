@@ -895,7 +895,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       });
     }).catch(() => { /* Unsupported mapping fails closed; no inferred source claim. */ });
     return () => { live = false; };
-  }, [state.projection]);
+    // The source document is re-set when its late facts arrive (image facts, video posters): the locators are bound again to the document that is shown.
+  }, [state.projection, passiveSourceHtml]);
 
   useEffect(() => {
     setCalculationFeedbackHost(null);

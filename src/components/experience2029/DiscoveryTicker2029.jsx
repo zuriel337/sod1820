@@ -7,6 +7,8 @@ import { DISCOVERY_SCENES, DISCOVERY_POST } from "./discoveryScenes2029.js";
 import "./discoveryTicker2029.css";
 
 const STEP_MS = 7000;
+// The regular method needs no name on the front; any other method is named in a quiet line under the equation (Design V2 §14.14).
+const REGULAR = "רגיל";
 const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST }) {
@@ -28,7 +30,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     <div className="dt29-scene" aria-live="off">
       <span className="dt29-value" dir="ltr">{scene.value}</span>
       <div className="dt29-body">
-        {scene.words.map(word => <p key={word.text} className="dt29-word"><b>{word.text}</b><span> = {word.value}</span><i>{word.method}</i></p>)}
+        {scene.words.map(word => <p key={word.text} className="dt29-word"><b>{word.text}</b><span> = {word.value}</span>{word.method !== REGULAR ? <small className="dt29-method">{word.method}</small> : null}</p>)}
         {scene.join ? <div className="dt29-join"><span>{scene.join.lead}</span>{scene.join.words.map(word => <p key={word.text} className="dt29-word is-join"><b>{word.text}</b><span> = {word.value}</span></p>)}</div> : null}
         {scene.hint ? <p className="dt29-hint">{scene.hint}</p> : null}
         <p className="dt29-meta">{scene.credit}{href ? <> · <Link to={href}>לגילוי בפוסט</Link></> : null}</p>
