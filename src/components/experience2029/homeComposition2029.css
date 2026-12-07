@@ -1,0 +1,648 @@
+/* Approved Home composition inside the System Frame (reference fa0e26f).
+   Colors come only from the frame's --s29-* palette variables; widths follow the content column. */
+.h29 { container-type: inline-size; container-name: h29; display: flex; flex-direction: column; gap: 28px; color: var(--s29-ink); min-width: 0; padding-block-end: calc(var(--s29-island-clearance, 96px) + 24px); }
+.h29 *, .h29 *::before, .h29 *::after { box-sizing: border-box; }
+.h29 a { color: inherit; text-decoration: none; }
+.h29-kicker { font: 500 14px var(--s29-font-ui); letter-spacing: .02em; color: var(--s29-discovery); }
+.h29-empty { margin: 0; color: var(--s29-muted); font: 400 14px/1.5 var(--s29-font-ui); }
+.h29-sec { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.h29-sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.h29-sec-h h2 { margin: 0; font: 600 18px/1.3 var(--s29-font-ui); }
+.h29-sec-h a { font: 500 14px var(--s29-font-ui); color: var(--s29-accent-text); white-space: nowrap; }
+
+.h29-btn {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--s29-line); background: var(--s29-panel); color: var(--s29-accent-text);
+  font: 500 15px var(--s29-font-ui); cursor: pointer; white-space: nowrap;
+}
+.h29-btn.is-primary { background: var(--s29-accent-btn); border-color: transparent; color: var(--s29-on-accent); }
+.h29-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+.h29-hero {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; padding: 22px 24px;
+  border-radius: 20px; border: 1px solid var(--s29-line); overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--s29-bar-hue, var(--s29-brand-gold)) 10%, transparent), var(--s29-panel) 62%);
+}
+.h29-hero-img { width: 220px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+.h29-hero-copy { min-width: 0; }
+.h29-hero h1 { margin: 4px 0 8px; font: 600 26px/1.25 var(--s29-font-ui); text-wrap: balance; }
+
+.h29-updates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.sod29-site-updates > a { display: block; width: fit-content; max-width: 100%; margin-block-start: 8px; font-size: 14px; line-height: 1.5; }
+.h29-card { display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); min-width: 0; }
+.h29-card:hover, .h29-card.is-selected { border-color: var(--s29-line-strong); }
+.h29-card.is-selected { box-shadow: 0 0 0 1px var(--s29-brand-gold); }
+.h29-card-main { display: flex; flex-direction: column; padding: 0; text-align: start; cursor: pointer; border: 0; background: none; color: inherit; font: inherit; min-width: 0; flex: 1; }
+.h29-card-open { padding: 0 12px 12px; font: 500 14px var(--s29-font-ui); color: var(--s29-accent-text); min-height: 44px; display: flex; align-items: center; }
+/* .h29-media (the bounded Home media, Media in NowRow2029.jsx) is defined with its component in nowRow2029.css, which loads first. */
+.h29-card-body { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 4px; }
+.h29-card-t { font: 500 15px/1.4 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-meta { font: 400 13px var(--s29-font-ui); color: var(--s29-muted); }
+.h29-skel { min-height: 200px; border-radius: 14px; background: var(--s29-panel-soft); }
+
+.h29-strips { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.h29-strip { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
+.h29-strip-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
+.h29-tile { flex: 0 0 150px; display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
+.h29-tile .h29-media { aspect-ratio: 1; border-radius: 12px; }
+.h29-tile.is-video .h29-media { aspect-ratio: 16 / 10; }
+.h29-tile span:last-child { font: 500 13px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.h29-anchors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.h29-anchor { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); min-width: 0; }
+.h29-anchor > span:last-child { min-width: 0; }
+.h29-anchor b { display: block; font: 600 16px var(--s29-font-ui); }
+.h29-anchor small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font: 400 13px/1.45 var(--s29-font-ui); color: var(--s29-muted); }
+.h29-glyph { width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; display: grid; place-items: center; color: var(--s29-brand-gold); background: var(--s29-panel-soft); border: 1px solid var(--s29-line-strong); }
+.h29-glyph.is-dim { color: var(--s29-warm-accent); }
+.h29-glyph.is-geula { color: var(--s29-brand-gold); background: color-mix(in srgb, var(--s29-brand-gold) 14%, var(--s29-panel-soft)); }
+
+.h29-portions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-items: stretch; }
+.h29-portions > :first-child { grid-column: 1 / -1; margin: 0; }
+.h29-portion { min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
+.h29-portion[type="button"] { text-align: start; color: inherit; cursor: pointer; }
+.h29-portion.is-locked { border-style: dashed; opacity: .72; }
+.h29-portion-h { display: flex; align-items: center; gap: 8px; font: 600 15px var(--s29-font-ui); }
+.h29-portion-h .sod29-ui-icon { width: 20px; height: 20px; color: var(--s29-accent-text); }
+.h29-portion small { font: 400 13px/1.45 var(--s29-font-ui); color: var(--s29-muted); }
+.h29-daynum { font: 600 28px var(--s29-font-numeric); color: var(--s29-brand-gold); }
+
+.h29-quiet {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 10px 14px; border-radius: 12px;
+  border: 1px dashed var(--s29-line); color: var(--s29-muted); font: 400 14px var(--s29-font-ui);
+}
+.h29-quiet a { color: var(--s29-accent-text); font-weight: 500; }
+.h29-quiet-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.h29-quiet-line > span { display: inline-flex; align-items: baseline; gap: 6px; }
+.h29-trend { font-weight: 700; color: var(--s29-accent-text); font-variant-numeric: tabular-nums; }
+.h29-trend.is-down { color: var(--s29-muted); }
+@container h29 (max-width: 620px) { .h29-quiet { min-height: 66px; box-sizing: border-box; align-content: center; } }
+
+/* Reality stream (reference: .hp29-stream in fa0e26f): a restrained block of one-line source rows.
+   Full text opens deliberately (details/summary); the full stream lives in World. */
+.h29-stream { display: flex; flex-direction: column; gap: 8px; padding: 10px 14px 12px; border: 1px solid var(--s29-line); border-radius: 14px; background: var(--s29-panel); min-width: 0; }
+.h29-stream .sod29-source-arrivals { margin: 0; }
+.h29-stream .sod29-source-arrivals > header { margin: 0 0 2px; }
+.h29-stream .sod29-source-arrivals > header p, .h29-stream .sod29-source-arrivals > .sod29-actions, .h29-stream .sod29-source-arrivals > header .sod29-kicker,
+.h29-stream .sod29-source-arrivals > p:last-child { display: none; }
+.h29-stream .sod29-source-arrivals h2 { font: 600 18px/1.3 var(--s29-font-ui); margin: 0; }
+.h29-stream .sod29-source-arrival { margin: 0; border: 0; border-top: 1px solid var(--s29-line); border-radius: 0; background: none; }
+.h29-stream .sod29-source-arrival summary, .h29-stream .sod29-source-arrival-link { padding: 0; min-height: 44px; gap: 10px; align-items: center; cursor: pointer; }
+.h29-stream .sod29-source-arrival summary:focus-visible, .h29-stream .sod29-source-arrival-link:focus-visible { outline: 2px solid var(--s29-accent); outline-offset: 2px; border-radius: 8px; }
+.h29-stream .sod29-source-arrival-icon, .h29-stream .sod29-source-arrival-open { display: none; }
+.h29-stream .sod29-source-arrival-copy { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "kind title time"; gap: 4px 10px; align-items: center; font: 400 14px var(--s29-font-ui); width: 100%; }
+.h29-stream .sod29-source-arrival-copy > span:nth-child(3) { display: none; }
+.h29-stream .sod29-source-arrival-copy > .sod29-source-arrival-label { grid-area: kind; font: 500 12px var(--s29-font-ui) !important; padding: 2px 8px; border-radius: 999px; background: var(--s29-panel-soft); color: var(--s29-discovery); white-space: nowrap; }
+.h29-stream .sod29-source-arrival-copy strong { grid-area: title; font: 400 14px var(--s29-font-ui); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.h29-stream .sod29-source-arrival-copy small { grid-area: time; color: var(--s29-muted); font: 400 13px var(--s29-font-numeric); white-space: nowrap; }
+.h29-stream .sod29-source-arrival-update { padding: 0 0 8px; }
+.h29-stream .sod29-source-arrival-body { padding: 4px 0 12px; font-size: 14px; line-height: 1.7; }
+.h29-stream .sod29-source-arrival-body .sod29-source-arrival-label { font: 400 13px/1.6 var(--s29-font-ui); color: var(--s29-muted); margin: 6px 0 0; }
+.h29-stream .sod29-source-arrival-body .sod29-action { min-height: 44px; font-size: 14px; }
+.h29-stream-more { align-self: flex-start; margin-top: 2px; }
+@container h29 (max-width: 620px) {
+  .h29-stream { padding: 10px 12px 12px; }
+  .h29-stream .sod29-source-arrival-copy { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "title title" "kind time"; }
+  .h29-stream .sod29-source-arrival-copy small { white-space: normal; font-size: 12px; line-height: 1.3; text-align: end; min-width: 0; }
+  .h29-stream .sod29-source-arrival summary, .h29-stream .sod29-source-arrival-link { padding: 6px 0; }
+}
+
+/* Notable convergences with their separate ratings */
+/* Native public content measures216.78px desktop,323.89px in the two-row
+   layout,238.39px at390 and255.98px at320. Reserve the same section during
+   pending/ready/empty/failure, rather than inserting it above a returning
+   reader's viewport. No maximum height or clipping: real content can grow. */
+.h29-notable-section { min-height:220px; }
+@container h29 (max-width:900px) { .h29-notable-section { min-height:330px; } }
+@container h29 (max-width:620px) { .h29-notable-section { min-height:240px; } }
+@container h29 (max-width:340px) { .h29-notable-section { min-height:260px; } }
+.h29-note { margin: -4px 0 0; font: 400 13px/1.5 var(--s29-font-ui); color: var(--s29-muted); }
+.h29-notable { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.h29-notable-card { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); min-width: 0; }
+.h29-notable-card:hover { border-color: var(--s29-line-strong); }
+.h29-notable-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.h29-notable-card .h29-card-t { -webkit-line-clamp: 3; }
+.h29-notable-nums { display: flex; flex-wrap: wrap; gap: 4px; }
+.h29-notable-nums span { font: 600 12px var(--s29-font-numeric); padding: 2px 8px; border-radius: 999px; background: var(--s29-panel-soft); border: 1px solid var(--s29-line); }
+
+@container h29 (max-width: 900px) {
+  .h29-updates, .h29-notable { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h29-portions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .h29-strips { grid-template-columns: 1fr; }
+}
+@container h29 (max-width: 620px) {
+  .h29 { gap: 22px; }
+  /* Reserve the final post hero height while its post and update metadata load. */
+  .h29-hero { grid-template-columns: 1fr; gap: 10px; padding: 16px; min-height: 540px; }
+  .h29-hero .h29-hero-img { justify-self: center; width: min(100%, 320px); }
+  .h29-hero h1 { font-size: 21px; }
+  .h29-updates, .h29-notable { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
+  .h29-updates .h29-card, .h29-notable .h29-notable-card { flex: 0 0 74%; scroll-snap-align: start; }
+  .h29-anchors { grid-template-columns: 1fr; }
+  .h29-portions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The plane story as one compact card on Home (the full story and its three directions live in World) */
+.h29 .sod29-flight-story { margin: 0; min-height: 230px; }
+.h29 .sod29-flight-feature { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); gap: 16px; padding: 14px 18px; border-radius: 14px; align-items: center; }
+.h29 .sod29-flight-story h2 { font: 600 18px/1.35 var(--s29-font-ui); letter-spacing: 0; margin: 2px 0 6px; }
+.h29 .sod29-flight-lead { font: 400 14px/1.6 var(--s29-font-ui); margin: 0 0 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29 .sod29-flight-meta { margin-bottom: 8px; font-size: 13px; }
+.h29 .sod29-flight-media img { max-height: 110px; }
+.h29 .sod29-flight-media figcaption { display: none; }
+.h29 .sod29-flight-directions { display: none; }
+.h29 .sod29-flight-time { display: none; }
+@container h29 (max-width: 620px) {
+  .h29 .sod29-flight-feature { grid-template-columns: minmax(0, 1fr); padding: 14px; }
+}
+/* Actual public source:226.67px at981/1440,424.27px at760,
+   382.77px at320/390. Idle, code loading, ready and failure keep the
+   same slot; larger content remains free to grow. */
+@media (max-width: 760px) { .h29 .sod29-flight-story { min-height: 430px; } }
+@container h29 (max-width: 620px) { .h29 .sod29-flight-story { min-height: 390px; } }
+.h29-card-cats { padding: 2px 12px 4px; }
+
+/* Native cold-load measurements: the actual desktop hero is246.25px and each
+   card's text/actions occupy176.75px beyond its16:10 media. Use the same floors
+   for pending and ready content; preserve all cards, links and entry motion. */
+.h29-hero { min-height:250px; }
+.h29-updates .h29-card { min-height:calc((100cqw - 36px)/4/1.6 + 180px); }
+@container h29 (max-width:900px) {
+  .h29-updates .h29-card { min-height:calc((100cqw - 12px)/2/1.6 + 180px); }
+}
+@container h29 (max-width:620px) {
+  .h29-hero { min-height:560px; }
+  .h29-updates .h29-card { min-height:calc(100cqw*.74/1.6 + 180px); }
+}
+@container h29 (max-width:340px) { .h29-hero { min-height:610px; } }
+
+/* Home content remains above the App-owned Royal backdrop. */
+.h29-home-cosmos{position:relative;isolation:isolate}
+html[data-theme-2029="dark"] .h29-home-cosmos :is(.h29-hero,.h29-card,.h29-strip,.h29-notable-card){background:color-mix(in srgb,var(--s29-panel) 93%,transparent)}
+
+/* Doc37 HOME-03/04: compact public launch hierarchy, preserving every reader below. */
+.h29-launch { gap: 18px; }
+.h29-launch .h29-hero { min-height: 238px; padding: 16px 18px; gap: 18px; }
+.h29-launch .h29-hero-img { width: 152px; }
+.h29-launch .h29-hero h1 { font-size: 23px; line-height: 1.35; }
+.h29-launch .h29-hero-update { font-size: 13px; margin: 7px 0; }
+.h29-launch .h29-hero-update small { font-size: 12px; }
+.h29-launch .h29-actions { margin-top: 8px; gap: 6px; }
+.h29-launch .h29-btn { padding-inline: 12px; font-size: 14px; }
+.h29-launch-card { border: 1px solid var(--s29-line); border-radius: 16px; padding: 12px 16px; background: var(--s29-panel); min-width: 0; }
+.h29-launch-card h2 { margin: 0; font: 600 17px/1.4 var(--s29-font-ui); }
+.h29-construction { margin: 4px 0 8px; color: var(--s29-muted); font: 400 14px/1.5 var(--s29-font-ui); }
+.h29-launch-card .sod29-section { margin: 0; padding: 8px 0 0; border: 0; box-shadow: none; background: none; }
+.h29-launch-card .sod29-section p { margin: 3px 0; font-size: 13px; }
+.h29-launch-card .sod29-section h2 { font-size: 15px; }
+.h29-series-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
+.h29-series-card { min-width: 0; min-height: 188px; border: 1px solid var(--s29-line); border-radius: 14px; overflow: hidden; background: linear-gradient(140deg, color-mix(in srgb,var(--s29-brand-gold) 9%,transparent), var(--s29-panel)); }
+.h29-series-name { display: flex; min-height: 44px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--s29-line); font: 600 15px/1.4 var(--s29-font-ui); color: var(--s29-accent-text) !important; }
+.h29-series-item.h29-card-open { display: grid; align-items: start; gap: 8px; padding: 10px 12px; }
+.h29-series-item .h29-media { width: 100%; height: 72px; border-radius: 8px; object-fit: cover; }
+.h29-series-item > span { min-width: 0; display: grid; gap: 5px; }
+.h29-series-item strong { font: 500 14px/1.5 var(--s29-font-ui); }
+.h29-series-item .h29-updated { display: block; color: var(--s29-gold, var(--s29-muted)); }
+.h29-series-item small,.h29-series-item time,.h29-series-item span > span { color: var(--s29-muted); font: 400 12px/1.5 var(--s29-font-ui); }
+.h29-series-card > .h29-empty { padding: 12px; }
+/* Primary series region (מפת המציאות): a branded, compact royal region for our own content, full width. Hierarchy: logo and
+   identity -> title -> leading sample -> flagship products. Glass over the frame palette, gold hairline, one short entrance
+   (no loop; the finished composition shows at once without motion). The other series cards are untouched. */
+.h29-series-card.is-primary { grid-column: 1 / -1; min-height: 0; position: relative; display: grid; gap: 0 18px; padding: 0; overflow: hidden;
+  grid-template-columns: minmax(0,1fr); grid-template-areas: "id" "title" "sample" "list" "fam";
+  border-color: color-mix(in srgb,var(--s29-brand-gold) 46%,var(--s29-line));
+  background: linear-gradient(135deg, color-mix(in srgb,var(--s29-brand-gold) 14%,transparent), transparent 55%), color-mix(in srgb,var(--s29-panel) 88%,transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb,var(--s29-brand-gold) 30%,transparent), 0 0 34px -18px var(--s29-brand-gold); }
+.h29-rm-id { grid-area: id; display: flex; align-items: center; gap: 10px; padding: 10px 14px 0; }
+.h29-rm-logo { width: 40px; height: 40px; flex: none; object-fit: contain; filter: drop-shadow(0 0 10px color-mix(in srgb,var(--s29-brand-gold) 45%,transparent)); }
+.h29-rm-brand { display: grid; gap: 1px; min-width: 0; }
+.h29-rm-brand b { font: 600 13px/1.3 var(--s29-font-display, var(--s29-font-ui)); color: var(--s29-brand-gold); letter-spacing: .02em; }
+.h29-rm-brand small { font: 400 11px/1.3 var(--s29-font-ui); color: var(--s29-muted); }
+.h29-series-card.is-primary > .h29-series-head { grid-area: title; padding-inline-end: 10px; }
+.h29-series-card.is-primary .h29-series-name { margin: 0; min-height: 0; padding: 4px 14px 2px; border: 0; justify-content: flex-start;
+  font: 600 clamp(22px,2.6vw,30px)/1.2 var(--s29-font-display, var(--s29-font-ui)); letter-spacing: .01em; }
+.h29-series-card.is-primary .h29-series-name::before { content: "✦"; margin-inline-end: 8px; color: var(--s29-brand-gold); font-size: .55em; }
+.h29-series-teaser.h29-card-open { grid-area: sample; display: grid; align-content: center; justify-items: stretch; gap: 8px; padding: 8px 14px 12px; min-width: 0; container-type: inline-size; container-name: h29tz; }
+.h29-teaser-kicker { color: var(--s29-brand-gold); font: 600 12px/1.4 var(--s29-font-ui); letter-spacing: .02em; text-align: center; }
+/* The letters and the total always share ONE row and scale with the width of the sample itself (container units), so the same sample reads
+   well from a 320px phone to a wide desktop column. */
+.h29-teaser-tiles { display: flex; flex-wrap: nowrap; align-items: stretch; justify-content: center; gap: clamp(3px, 1.6cqw, 9px); direction: ltr; inline-size: 100%; max-inline-size: 640px; margin-inline: auto; }
+.h29-teaser-tiles i { flex: 1 1 0; min-width: 0; max-inline-size: 72px; display: grid; place-items: center; align-content: center; gap: 2px; padding: clamp(5px, 2cqw, 12px) 0 clamp(4px, 1.6cqw, 9px); border-radius: clamp(7px, 2cqw, 12px); font: 600 clamp(15px, 7cqw, 32px)/1.05 var(--s29-font-display, var(--s29-font-ui)); font-style: normal; color: var(--s29-ink);
+  background: color-mix(in srgb,var(--s29-brand-gold) 9%,transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--s29-brand-gold) 38%,transparent);
+  animation: h29-tile-in .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i) * 70ms); }
+.h29-teaser-tiles i small { color: var(--s29-brand-gold); font: 500 clamp(9px, 2.9cqw, 14px)/1.2 var(--s29-font-numeric, var(--s29-font-ui)); }
+.h29-teaser-total { flex: 0 0 auto; align-self: center; margin-inline-start: clamp(2px, 1.2cqw, 8px); font: 700 clamp(22px, 9.5cqw, 44px)/1 var(--s29-font-numeric, var(--s29-font-ui)); white-space: nowrap; color: var(--s29-hero, var(--s29-accent-text)); text-shadow: 0 0 22px var(--s29-glow, transparent);
+  animation: h29-tile-in .6s cubic-bezier(.2,.7,.2,1) .65s both; }
+.h29-teaser-line { color: var(--s29-muted); font: 500 13px/1.4 var(--s29-font-ui); text-align: center; }
+.h29-teaser-source { color: var(--s29-muted); font: 400 11px/1.5 var(--s29-font-ui); text-align: center; }
+/* Flagship products: a compact, vertically scrolling list (the series' exact-tag members, newest first). */
+.h29-rm-products { grid-area: list; display: grid; grid-template-rows: auto minmax(0,1fr) auto; min-width: 0; border-top: 1px solid color-mix(in srgb,var(--s29-brand-gold) 24%,var(--s29-line)); }
+.h29-rm-products > h4 { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 8px 14px 4px; font: 600 13px/1.3 var(--s29-font-ui); color: var(--s29-brand-gold); }
+.h29-rm-products > h4 small { color: var(--s29-muted); font: 500 11px/1 var(--s29-font-numeric, var(--s29-font-ui)); }
+.h29-rm-list { list-style: none; margin: 0; padding: 0 6px; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--s29-brand-gold) 50%,transparent) transparent; }
+.h29-rm-item { display: grid; grid-template-columns: 64px minmax(0,1fr); align-items: center; gap: 12px; min-height: 76px; padding: 6px 8px; border-radius: 10px; }
+.h29-rm-item:hover, .h29-rm-item:focus-visible { background: color-mix(in srgb,var(--s29-brand-gold) 8%,transparent); }
+.h29-rm-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 30%, transparent); }
+.h29-rm-thumb.is-empty img { width: 40px; height: 40px; }
+.h29-rm-thumb.is-empty { display: grid; place-items: center; background: color-mix(in srgb,var(--s29-brand-gold) 8%,transparent); color: var(--s29-brand-gold); }
+.h29-rm-item > span { display: grid; gap: 2px; min-width: 0; }
+.h29-rm-item strong { font: 500 14px/1.4 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-rm-item small { color: var(--s29-muted); font: 400 12px/1.4 var(--s29-font-ui); }
+.h29-series-more { min-height: 44px; display: flex; align-items: center; padding: 6px 14px; font: 600 14px/1.4 var(--s29-font-ui); color: var(--s29-accent-text) !important; }
+.h29-fam { grid-area: fam; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid color-mix(in srgb,var(--s29-brand-gold) 30%,var(--s29-line)); }
+.h29-fam > a, .h29-fam > span { display: inline-flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 44px; padding: 6px 14px; border-radius: 12px; font: 600 14px/1.3 var(--s29-font-ui); color: var(--s29-ink);
+  border: 1px solid color-mix(in srgb,var(--s29-brand-gold) 38%,var(--s29-line)); background: color-mix(in srgb,var(--s29-brand-gold) 7%,transparent); }
+.h29-fam > a small, .h29-fam > span small { font: 400 11px/1.3 var(--s29-font-ui); color: var(--s29-muted); }
+.h29-fam > span.soon { opacity: .62; border-style: dashed; }
+@keyframes h29-tile-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .h29-teaser-tiles i, .h29-teaser-total { animation: none; } }
+/* Wide: identity, title and the leading sample on one side, the flagship list beside them. */
+@container h29 (min-width: 901px) {
+  .h29-series-card.is-primary.has-list { grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); grid-template-areas: "id list" "title list" "sample list"; grid-template-rows: auto auto minmax(0,1fr); }
+  .h29-series-card.is-primary.has-list .h29-rm-products { border-top: 0; border-inline-start: 1px solid color-mix(in srgb,var(--s29-brand-gold) 24%,var(--s29-line)); }
+  .h29-rm-list { max-height: 300px; }
+}
+/* "פוסטים אחרונים" (ZURIEL 2.12.2026, "יותר נורמלי, בלי הרווחים"): a plain list. Every row has ONE fixed height (thumbnail, title up to two lines, time),
+   hairline separators, no excerpt, so no row is taller than its neighbour and nothing is left empty. The loading rows are the same rows (same height,
+   hairline and a thumbnail-sized block), never dark boxes, so the loaded list does not shift. */
+.h29-recent-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 28px; }
+.h29-recent-item { min-width: 0; border-bottom: 1px solid var(--s29-line); }
+.h29-recent-item > a { display: grid; grid-template-columns: 64px minmax(0,1fr); align-items: center; gap: 12px; padding: 8px 2px; min-height: 80px; box-sizing: border-box; }
+.h29-recent-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.h29-recent-thumb.is-empty { display: grid; place-items: center; background: color-mix(in srgb,var(--s29-brand-gold) 6%,transparent); color: var(--s29-muted); }
+.h29-recent-item > a > span { display: grid; gap: 3px; min-width: 0; align-content: center; }
+.h29-recent-item strong { font: 500 15px/1.4 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-recent-item time { color: var(--s29-muted); font: 400 12px/1.4 var(--s29-font-ui); }
+.h29-recent-item.h29-skel { min-height: 80px; box-sizing: border-box; border-radius: 0; background: none; display: flex; align-items: center; padding: 8px 2px; }
+.h29-recent-item.h29-skel::before { content: ""; inline-size: 64px; block-size: 64px; border-radius: 10px; background: var(--s29-panel-soft); }
+@container h29 (max-width: 620px) { .h29-recent-list { grid-template-columns: minmax(0,1fr); } }
+.h29-admin-updates { display: grid; gap: 6px; }
+.h29-admin-updates a { min-height: 44px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+.h29-admin-updates time { color: var(--s29-muted); font-size: 12px; }
+.h29-availability p { color: var(--s29-muted); margin: 5px 0 10px; font-size: 14px; }
+.h29-availability ul { list-style: none; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px 20px; margin: 0 0 12px; padding: 0; }
+.h29-availability li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--s29-line); padding-block: 5px; font-size: 14px; }
+.h29-availability li a { min-height: 44px; display: inline-flex; align-items: center; }
+.h29-availability li span { color: var(--s29-muted); font-size: 12px; text-align: end; }
+.h29-availability li .h29-availability-name { color: inherit; font-size: 14px; text-align: start; min-height: 44px; display: inline-flex; align-items: center; }
+@container h29 (max-width:900px) { .h29-series-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container h29 (max-width:620px) {
+  .h29-launch { gap: 14px; }
+  .h29-launch .h29-hero { position: relative; display: block; min-height: 260px; padding: 12px; }
+  .h29-launch .h29-hero-img { position: absolute; top: 14px; inset-inline-end: 12px; width: 84px; height: 76px; border-radius: 10px; }
+  .h29-launch .h29-hero:has(.h29-hero-img) h1 { margin-inline-end: 94px; min-height: 70px; }
+  .h29-launch .h29-hero h1 { font-size: 18px; line-height: 1.4; }
+  .h29-launch .h29-kicker { font-size: 12px; max-width: calc(100% - 94px); }
+  .h29-launch .h29-btn { font-size: 13px; padding-inline: 9px; }
+  .h29-launch .h29-actions { gap: 5px; }
+  .h29-launch-card { padding: 10px 12px; }
+  .h29-series-grid { gap: 8px; }
+  .h29-fam { gap: 6px; padding: 8px 10px; }
+  .h29-fam > a small, .h29-fam > span small { display: none; }
+  .h29-rm-list { max-height: 240px; }
+  .h29-series-card.is-primary .h29-series-name { font-size: 20px; }
+  .h29-series-card { min-height: 216px; }
+  .h29-series-item.h29-card-open { padding: 8px; }
+  .h29-series-name { padding: 6px 8px; font-size: 14px; }
+  .h29-series-item .h29-media { height: 66px; }
+  .h29-availability ul { grid-template-columns: 1fr; }
+}
+
+/* HOME-UPDATES-VISUAL-20261103: royal, compact updates card. Glass over the frame palette, thin type,
+   one short entrance (under 5 s, no loop). Without motion the finished composition is shown at once.
+   Height budget: not taller than the previous card on mobile, so the series floor is not pushed down. */
+.h29-updates-royal {
+  position: relative; overflow: hidden;
+  border-color: color-mix(in srgb, var(--s29-brand-gold) 38%, var(--s29-line));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--s29-brand-gold) 11%, transparent), transparent 55%),
+    color-mix(in srgb, var(--s29-panel) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s29-brand-gold) 24%, transparent);
+}
+.h29-updates-royal .h29-sec-h h2 { font-weight: 500; letter-spacing: .01em; }
+.h29-updates-stage {
+  display: grid; gap: 2px; margin-block: 4px 0; padding: 8px 12px 6px; min-width: 0; border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 26%, var(--s29-line));
+  background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--s29-brand-gold) 13%, transparent), transparent 70%), color-mix(in srgb, var(--s29-panel-soft) 55%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s29-brand-gold) 20%, transparent);
+}
+.h29-updates-copy { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 2px 10px; min-width: 0; text-align: center; }
+.h29-updates-copy p { margin: 0; }
+.h29-preview-badge {
+  font: 400 12px/1.5 var(--s29-font-ui); letter-spacing: .02em; color: var(--s29-accent-text); white-space: nowrap;
+  padding: 0 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 45%, transparent);
+  background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent);
+}
+.h29-updates-royal .h29-construction { margin: 0; font-weight: 300; }
+.h29-updates-royal .h29-note { font-weight: 300; }
+.h29-updates-royal .sod29-site-updates { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; border: 0; border-radius: 0; margin-top: 4px; padding-top: 6px; }
+.h29-updates-royal .sod29-site-updates > h2, .h29-updates-royal .sod29-site-updates > p, .h29-updates-royal .sod29-site-updates > form, .h29-updates-royal .sod29-site-updates > [role] { flex: 1 1 100%; }
+.h29-updates-royal .sod29-site-updates h2 { font-weight: 500; }
+.h29-updates-royal .sod29-action { min-height: 44px; padding-inline: 16px; font: 400 15px var(--s29-font-ui); }
+.h29-updates-royal .sod29-site-updates p { font-weight: 300; color: var(--s29-muted); }
+
+.h29-chain { margin: 0 auto; inline-size: min(100%, 380px); min-width: 0; }
+.h29-chain svg { display: block; inline-size: 100%; block-size: auto; max-block-size: 88px; overflow: visible; direction: ltr; }
+.h29-chain-axis { stroke: var(--s29-line-strong); stroke-width: 1; }
+.h29-chain-stem line { stroke: color-mix(in srgb, var(--s29-brand-gold) 45%, transparent); stroke-width: 1; stroke-dasharray: 2 3; }
+.h29-chain-stem circle { fill: var(--s29-brand-gold); }
+.h29-chain-bar { stroke: color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); stroke-width: 2; stroke-linecap: round; }
+.h29-chain-link line { stroke: color-mix(in srgb, var(--s29-brand-gold) 70%, transparent); stroke-width: 1.5; }
+.h29-chain-link circle { fill: none; stroke: var(--s29-brand-gold); stroke-width: 1.5; }
+.h29-chain-car rect { fill: color-mix(in srgb, var(--s29-panel-soft) 82%, transparent); stroke: color-mix(in srgb, var(--s29-brand-gold) 60%, transparent); stroke-width: 1; }
+.h29-chain-car text { fill: var(--s29-ink); font: 300 19px var(--s29-font-numeric, var(--s29-font-ui)); letter-spacing: .02em; }
+.h29-chain-sweep { opacity: 0; pointer-events: none; }
+.h29-chain-car, .h29-chain-link, .h29-chain-stem { transform-box: fill-box; transform-origin: center; }
+@keyframes h29-chain-car { from { opacity: 0; transform: translateX(34px); } to { opacity: 1; transform: none; } }
+@keyframes h29-chain-link { from { opacity: 0; transform: scaleX(.2); } to { opacity: 1; transform: none; } }
+@keyframes h29-chain-stem { from { opacity: 0; transform: scaleY(.2); } to { opacity: 1; transform: none; } }
+@keyframes h29-chain-sweep { 0% { opacity: 0; transform: translateX(280px); } 20% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .h29-chain-car { animation: h29-chain-car 520ms cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i) * 190ms + 80ms); }
+  .h29-chain-link { animation: h29-chain-link 420ms ease-out both; animation-delay: calc(var(--i) * 190ms + 520ms); }
+  .h29-chain-stem { animation: h29-chain-stem 460ms ease-out both; transform-origin: top; animation-delay: calc(var(--i) * 190ms + 620ms); }
+  .h29-chain-sweep { animation: h29-chain-sweep 1500ms ease-in-out 1500ms 1 both; }
+}
+@container h29 (min-width:900px) {
+  .h29-updates-royal { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); column-gap: 32px; align-items: center; }
+  .h29-updates-royal > .h29-sec-h { grid-column: 1; justify-content: flex-start; gap: 18px; }
+  .h29-updates-royal > .h29-updates-stage { grid-column: 2; grid-row: 1 / span 3; gap: 6px; padding: 12px 18px 10px; }
+  .h29-updates-royal > :not(.h29-sec-h):not(.h29-updates-stage) { grid-column: 1; }
+}
+@container h29 (max-width:620px) {
+  .h29-updates-stage { padding: 6px 10px 4px; }
+  .h29-chain svg { max-block-size: 54px; }
+  .h29-updates-stage { margin-block: 2px 0; }
+  .h29-updates-royal { padding-block: 8px 10px; }
+  .h29-updates-royal .sod29-site-updates { margin-top: 2px; padding-top: 4px; }
+}
+
+/* The entry card explains availability before a visitor reaches the example. */
+.h29-construction-notice { display: flex; align-items: center; gap: 10px; margin-block: 8px; }
+.h29-construction-notice > div { min-width: 0; }
+.h29-construction-notice strong { font: 500 16px/1.4 var(--s29-font-ui); color: var(--s29-ink); }
+.h29-construction-notice p { margin: 2px 0 0; font: 400 13px/1.5 var(--s29-font-ui); color: var(--s29-muted); }
+.h29-construction-mark { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 12px;
+  color: var(--s29-accent-text); background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent);
+  border: 1px solid var(--s29-line-strong); box-shadow: inset 0 0 16px color-mix(in srgb, var(--s29-brand-gold) 7%, transparent); }
+.h29-construction-mark svg { width: 34px; height: 34px; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* HOME-LIVE-UPDATES-20261106 (ZURIEL): the Home "עדכונים אחרונים" rows moved to nowRow2029.css (29.11.2026); the Home-only placement stays here. */
+.h29-linkbtn { appearance: none; border: 0; background: none; padding: 4px 0; color: var(--s29-accent-text); font: 400 14px/1.4 var(--s29-font-ui); cursor: pointer; min-height: 32px; }
+.h29-linkbtn:hover { text-decoration: underline; }
+/* the Royal centre's wide grid (nowRoyalCenter2029.css) places only its own parts in the full row: place these too */
+.rc29.is-home > :is(.h29-live-cols, [data-home-updates-layout], .bn29, .nowpulse29-slot) { grid-column: 1 / -1; }
+.h29-newsletter-end { padding-block: 8px; }
+
+/* HOME-ENTRY-BAND-20261106 (ZURIEL): compact royal entrances after the flagship region. Three cards: Beit Midrash, life-journey promo,
+   "under construction" with sign-up. A closed gate shows its true state, never a dead link. */
+.h29-entry-band { display: grid; grid-template-columns: 1fr; gap: 10px; min-width: 0; }
+.h29-entry { display: grid; gap: 4px; align-content: start; min-width: 0; padding: 14px 16px; border-radius: 16px; color: inherit; text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 34%, var(--s29-line));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--s29-brand-gold) 11%, transparent), transparent 60%), color-mix(in srgb, var(--s29-panel) 88%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--s29-brand-gold) 22%, transparent); }
+a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gold); }
+.h29-entry-k { color: var(--s29-brand-gold); font: 600 12px/1.4 var(--s29-font-ui); letter-spacing: .04em; }
+.h29-entry strong { font: 500 17px/1.35 var(--s29-font-ui); }
+.h29-entry small { color: var(--s29-muted); font: 400 13px/1.4 var(--s29-font-ui); }
+.h29-entry.is-locked { opacity: .78; }
+.h29-entry.is-build .h29-linkbtn { justify-self: start; min-height: 44px; }
+@container h29 (min-width: 701px) { .h29-entry-band { grid-template-columns: repeat(3, 1fr); } }
+
+/* HOME-SERIES-BELL-20261106 / 337: the follow bell beside each series name is the Royal icon button (.r29-btn.is-quiet.is-icon, royal2029.css) with the one BellGlyph;
+   this file only lays it out beside the name. Closed = disabled with its reason in the name and the word beside it. */
+.h29-series-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.h29-series-head .h29-series-name { min-width: 0; }
+.h29-bell-slot { display: inline-flex; flex: 0 0 auto; }
+.h29-bell-slot .h29-bell:not(.is-icon) { min-inline-size: 44px; }
+.h29-bell-slot:has(.h29-bell-building) { align-items: center; gap: 6px; }
+.h29-bell-building { color: var(--s29-muted); font: 500 12px/1.2 var(--s29-font-ui); white-space: nowrap; }
+.h29-rm .h29-series-head { margin-top: 2px; }
+
+/* Extra items of a series card (each series shows its own explicit count, ZURIEL 8.11.2026): compact title + time rows under the lead item. */
+.h29-series-more-list { list-style: none; margin: 0; padding: 0 8px 8px; display: grid; gap: 0; }
+.h29-series-more-list li { border-top: 1px solid var(--s29-line); }
+.h29-series-more-list a { display: grid; gap: 2px; padding: 8px 4px; min-height: 44px; color: inherit; text-decoration: none; }
+.h29-series-more-list strong { font: 500 13px/1.4 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-series-more-list time { color: var(--s29-muted); font: 400 11px/1.4 var(--s29-font-ui); }
+
+/* HOME-FAMILY-ROWS-20261106 (ZURIEL 8.11: option C): one row per content family inside the map region (newest member of that family's own
+   category + a link to the family), then a short "more" list; mobile one column, wide three columns. */
+.h29-sec-logo { inline-size: 28px; block-size: 28px; border-radius: 50%; object-fit: cover; margin-inline-end: 8px; vertical-align: middle; box-shadow: 0 0 0 1px color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); }
+.h29-rm-latest { list-style: none; margin: 0; padding: 0 6px 4px; display: grid; }
+.h29-rm-latest li + li { border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 16%, var(--s29-line)); }
+.h29-rm-latest a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 6px 8px; color: inherit; text-decoration: none; }
+.h29-rm-latest .h29-rm-thumb { width: 44px; height: 44px; border-radius: 9px; }
+.h29-rm-latest span { display: grid; gap: 1px; min-width: 0; }
+.h29-rm-latest strong { font: 600 14px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-rm-latest small { color: var(--s29-muted); font: 400 12px/1.3 var(--s29-font-ui); }
+.h29-fam-rows { display: grid; gap: 0; padding: 0 6px; }
+.h29-fam-row { position: relative; display: grid; gap: 0; padding: 6px 6px; border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 18%, var(--s29-line)); min-width: 0; }
+.h29-fam-post { display: grid; grid-template-columns: 56px minmax(0,1fr); align-items: center; gap: 10px; min-height: 60px; color: inherit; text-decoration: none; min-width: 0; }
+.h29-fam-post.is-empty { grid-template-columns: 1fr; min-height: 44px; align-content: center; }
+.h29-fam-post .h29-rm-thumb { width: 56px; height: 56px; }
+.h29-fam-post > span { display: grid; gap: 2px; min-width: 0; }
+.h29-fam-k { color: var(--s29-brand-gold); font: 600 12px/1.4 var(--s29-font-ui); letter-spacing: .04em; }
+.h29-fam-post strong { font: 500 14px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-fam-post small { color: var(--s29-muted); font: 400 12px/1.4 var(--s29-font-ui); }
+.h29-fam-all { position: absolute; inset-block-start: 4px; inset-inline-end: 6px; min-height: 28px; display: inline-flex; align-items: center; padding-inline: 4px; color: var(--s29-accent-text); font: 400 12px var(--s29-font-ui); text-decoration: none; }
+.h29-fam-row .h29-fam-k { padding-inline-end: 6.5em; }
+.h29-rm-rest { list-style: none; margin: 0; padding: 2px 12px; display: grid; border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 18%, var(--s29-line)); }
+.h29-rm-rest a { display: grid; gap: 0; padding: 5px 0; min-height: 40px; color: inherit; text-decoration: none; }
+.h29-rm-rest strong { font: 500 13px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.h29-rm-rest time { color: var(--s29-muted); font: 400 11px/1.4 var(--s29-font-ui); }
+.h29-fam-soon { display: block; padding: 2px 14px; color: var(--s29-muted); font: 400 12px var(--s29-font-ui); }
+@container h29 (min-width: 901px) { .h29-fam-post .h29-rm-thumb { max-height: 150px; } .h29-fam-row .h29-fam-k { padding-inline-end: 0; } .h29-fam-all { position: static; justify-self: end; margin-top: 2px; } .h29-fam-rows { grid-template-columns: repeat(3, 1fr); gap: 0 14px; } .h29-fam-row { border-top: 0; } .h29-fam-post { grid-template-columns: 1fr; } .h29-fam-post .h29-rm-thumb { width: 100%; height: auto; aspect-ratio: 16/10; } }
+
+/* HOME-SAMPLE-ATTACHED-20261108 (ZURIEL): the Bereshit sample is an EXAMPLE of its source Post, so it sits attached under that Post
+   (the שבילי שפה row, first), on one framed block: no empty space beside it and the reader sees what שבילי שפה is. */
+.h29-fam-row.is-lead { padding: 8px 8px 10px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 34%, var(--s29-line)); background: linear-gradient(150deg, color-mix(in srgb, var(--s29-brand-gold) 10%, transparent), transparent 70%); margin-block: 6px; }
+.h29-fam-row.is-lead .h29-series-teaser { grid-area: auto; margin-top: 6px; padding: 8px 0 2px; border-top: 1px dashed color-mix(in srgb, var(--s29-brand-gold) 38%, transparent); }
+@container h29 (min-width: 901px) {
+  .h29-series-card.is-primary.is-attached.has-list { grid-template-columns: minmax(0,1fr); grid-template-areas: "id" "title" "list"; grid-template-rows: auto auto auto; }
+  .h29-series-card.is-attached .h29-fam-rows { grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); gap: 0 18px; align-items: start; }
+  .h29-series-card.is-attached .h29-fam-row.is-lead { grid-column: 1; grid-row: 1 / span 2; }
+  .h29-series-card.is-attached .h29-fam-row:not(.is-lead) { grid-column: 2; border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 18%, var(--s29-line)); }
+  .h29-series-card.is-attached .h29-fam-post { grid-template-columns: 64px minmax(0,1fr); }
+  .h29-series-card.is-attached .h29-fam-post .h29-rm-thumb { width: 64px; height: 64px; max-height: none; aspect-ratio: 1; }
+  .h29-series-card.is-attached .h29-fam-row .h29-fam-k { padding-inline-end: 6.5em; }
+  .h29-series-card.is-attached .h29-fam-all { position: absolute; margin-top: 0; justify-self: auto; }
+}
+
+/* HOME-FEATURED-20261108 (ZURIEL): the first Home card — one featured Post: video, title, the message beside it (prominent), the tree note beneath,
+   numbers and connections in a details block (open on wide screens). Height is reserved while loading (no layout shift). */
+.h29-featured { display: grid; grid-template-columns: 132px minmax(0,1fr); grid-template-areas: "video head" "spots spots" "note note"; gap: 10px 12px; align-items: start; min-height: 544px; padding: 12px; border-color: color-mix(in srgb, var(--s29-brand-gold) 40%, var(--s29-line)); background: linear-gradient(150deg, color-mix(in srgb, var(--s29-brand-gold) 11%, transparent), transparent 60%), color-mix(in srgb, var(--s29-panel) 90%, transparent); }
+.h29-featured.h29-skel { min-height: 1140px; } /* + the 1234 and 1011 blocks and the sentence (was 544) so the loaded card does not shift the page */
+.h29-featured-poster { grid-area: video; justify-self: stretch; inline-size: 100%; block-size: auto; align-self: start; min-block-size: 0; aspect-ratio: 480/800; object-fit: contain; object-position: center top; background-color: color-mix(in srgb, var(--s29-page) 94%, black); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 34%, transparent); background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); display: block; }
+.h29-featured-poster.is-empty { display: grid; place-items: center; color: var(--s29-brand-gold); font-size: 32px; }
+.h29-featured-head { grid-area: head; display: grid; gap: 6px; min-width: 0; align-content: start; }
+.h29-featured-title { font: 600 15px/1.4 var(--s29-font-ui); color: var(--s29-accent-text); text-decoration: none; }
+.h29-featured-credit { color: var(--s29-muted); font: 400 11.5px/1.4 var(--s29-font-ui); }
+.h29-featured-message { display: grid; gap: 6px; padding: 10px 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--s29-brand-gold) 16%, transparent), color-mix(in srgb, var(--s29-brand-gold) 4%, transparent)); box-shadow: 0 0 28px color-mix(in srgb, var(--s29-brand-gold) 14%, transparent); }
+.h29-featured-message b { color: var(--s29-brand-gold); font: 700 13px/1.3 var(--s29-font-ui); letter-spacing: .08em; }
+.h29-featured-message p { margin: 0; color: var(--s29-ink); font: 500 13.5px/1.55 var(--s29-font-ui); }
+.h29-featured-note { grid-area: note; margin: 0; color: var(--s29-ink); font: 400 13.5px/1.6 var(--s29-font-ui); border-inline-start: 2px solid color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); padding-inline-start: 10px; }
+.h29-featured-note a { color: var(--s29-accent-text); white-space: nowrap; font-weight: 600; }
+.h29-featured-spots { grid-area: spots; display: grid; gap: 10px; min-width: 0; }
+.h29-featured-statement { margin: 2px 0 0; padding: 12px 16px; border-radius: 14px; text-align: center; color: var(--s29-ink); font: 700 15px/1.7 var(--s29-font-ui); border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 35%, var(--s29-line)); }
+.h29-featured-spot { grid-area: auto; display: grid; grid-template-columns: minmax(0,1fr); justify-items: stretch; align-items: center; gap: 2px 16px; padding: 12px 16px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 60%, var(--s29-line)); background: linear-gradient(135deg, color-mix(in srgb, var(--s29-brand-gold) 20%, transparent), color-mix(in srgb, var(--s29-brand-gold) 6%, transparent)); box-shadow: 0 6px 22px -12px color-mix(in srgb, var(--s29-brand-gold) 70%, transparent); min-width: 0; }
+.h29-featured-spot-value { grid-column: 1; justify-self: center; font: 800 clamp(34px, 10vw, 52px)/1 var(--s29-font-numeric, var(--s29-font-ui)); color: var(--s29-brand-gold); letter-spacing: .01em; font-variant-numeric: tabular-nums; }
+.h29-featured-spot a.h29-featured-spot-value { color: var(--s29-brand-gold); text-decoration: none; min-inline-size: 44px; min-block-size: 44px; display: inline-flex; align-items: center; border-bottom: 0; }
+/* One tidy row per phrase: the phrase at the start, "= value" in an aligned column at the end, thin rule between rows. */
+.h29-featured-rows { grid-column: 1; list-style: none; margin: 0; padding: 0; display: grid; min-width: 0; }
+.h29-featured-rows li { display: grid; grid-template-columns: minmax(0,1fr) 4.2ch; align-items: baseline; gap: 10px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--s29-brand-gold) 22%, transparent); }
+.h29-featured-rows li:last-child { border-bottom: 0; }
+.h29-featured-row-text { color: var(--s29-ink); font: 700 14px/1.45 var(--s29-font-ui); }
+.h29-featured-row-eq { color: var(--s29-brand-gold); font: 800 14px/1.45 var(--s29-font-numeric, var(--s29-font-ui)); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
+.h29-featured-spot a:not(.h29-featured-spot-value) { color: inherit; text-decoration: none; border-bottom: 1px dotted color-mix(in srgb, var(--s29-brand-gold) 60%, transparent); padding-block: 4px; }
+.h29-featured-spot a:hover, .h29-featured-spot a:focus-visible { color: var(--s29-accent-text); border-bottom-style: solid; }
+.h29-featured-more { display: grid; gap: 8px; }
+.h29-featured-more > summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--s29-accent-text); font: 500 14px var(--s29-font-ui); }
+.h29-featured-more[open] > summary { min-height: 36px; }
+.h29-featured-numbers { display: grid; gap: 6px; }
+.h29-featured-numbers small { color: var(--s29-brand-gold); font: 600 12px/1.4 var(--s29-font-ui); letter-spacing: .03em; }
+.h29-featured-numbers ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.h29-featured-numbers li { display: inline-flex; align-items: baseline; gap: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 38%, transparent); background: color-mix(in srgb, var(--s29-brand-gold) 7%, transparent); }
+.h29-featured-numbers b { font: 700 15px/1.2 var(--s29-font-numeric, var(--s29-font-ui)); color: var(--s29-hero, var(--s29-accent-text)); }
+.h29-featured-numbers span { color: var(--s29-muted); font: 400 11.5px/1.3 var(--s29-font-ui); }
+.h29-featured-connections { display: grid; gap: 6px; }
+.h29-featured-connections small { color: var(--s29-brand-gold); font: 600 12px/1.4 var(--s29-font-ui); letter-spacing: .03em; }
+.h29-featured-connections ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.h29-featured-connections a { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 11px; min-height: 36px; border-radius: 999px; text-decoration: none; color: inherit; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 50%, transparent); background: color-mix(in srgb, var(--s29-brand-gold) 10%, transparent); }
+.h29-featured-connections a:hover, .h29-featured-connections a:focus-visible { border-color: var(--s29-brand-gold); }
+.h29-featured-connections b { font: 700 15px/1.2 var(--s29-font-numeric, var(--s29-font-ui)); color: var(--s29-hero, var(--s29-accent-text)); }
+.h29-featured-connections span { font: 400 12.5px/1.3 var(--s29-font-ui); color: var(--s29-ink); }
+.h29-featured-connections em { color: var(--s29-muted); font: 400 11.5px/1.4 var(--s29-font-ui); font-style: normal; }
+@container h29 (min-width: 901px) {
+  .h29-featured-spot { grid-template-columns: auto minmax(0,1fr); }
+  .h29-featured-spot-value { justify-self: start; }
+  .h29-featured-rows { grid-column: 2; max-inline-size: 30em; }
+  .h29-featured, .h29-featured.h29-skel { min-height: 750px; }
+  .h29-featured-poster { align-self: center; justify-self: stretch; inline-size: 100%; }
+  .h29-featured { grid-template-columns: 250px minmax(0,1fr); grid-template-areas: "video head" "video spots" "video note"; gap: 12px 26px; padding: 16px; align-items: center; }
+  .h29-featured-head { gap: 10px; align-self: end; }
+  .h29-featured-note { align-self: start; font-size: 15px; line-height: 1.7; }
+  .h29-featured-title { font-size: 22px; line-height: 1.35; }
+  .h29-featured-credit { font-size: 12.5px; }
+  .h29-featured-message { padding: 16px 20px; gap: 10px; }
+  .h29-featured-message b { font-size: 14px; }
+  .h29-featured-message p { font-size: 18px; line-height: 1.65; }
+}
+
+/* HOME-VERSE-STRONGER-20261108 (ZURIEL): the Malachi verse under the logo read weak on Home (thin, small strokes on dark). Home only: bolder, a touch
+   larger, the display face and a soft glow; same text, same colours family, no motion. */
+.sod29-root.surface-home .sod29-living-ribbon .sod29-living-verse-text { font-family: var(--s29-font-display, var(--s29-font-body, system-ui)); font-weight: 700; font-size: clamp(19px, 5.4vw, 26px); line-height: 1.55; letter-spacing: .01em; -webkit-text-stroke: .25px currentColor; text-shadow: 0 0 16px color-mix(in srgb, var(--s29-brand-gold) 38%, transparent), 0 1px 0 color-mix(in srgb, black 55%, transparent); }
+.sod29-root.surface-home .sod29-living-ribbon .sod29-living-verse-source { font-weight: 600; color: var(--s29-accent-text); }
+.sod29-root[data-frame-theme-preset="light"].surface-home .sod29-living-ribbon .sod29-living-verse-text, .sod29-root[data-frame-theme-preset="parchment"].surface-home .sod29-living-ribbon .sod29-living-verse-text { text-shadow: none; }
+
+/* ZURIEL 17.11.2026: the top of the Home — the construction note, the pinned מפת המציאות lead (our own content) and a short "עכשיו".
+   Every box keeps its size while its data arrives (16:9 image box, two-line title, one meta line, three rows), so nothing below moves. */
+.h29-building { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 12px; padding: 8px 14px; border-radius: 12px;
+  border: 1px dashed color-mix(in srgb, var(--s29-brand-gold) 45%, transparent); background: color-mix(in srgb, var(--s29-brand-gold) 7%, var(--s29-panel-soft));
+  color: var(--s29-ink); font: 400 14px/1.45 var(--s29-font-ui); }
+.h29-building-k { font-weight: 600; color: var(--r29-gold-ink, var(--s29-brand-gold)); white-space: nowrap; }
+.h29-building-t { color: var(--s29-muted); }
+.h29-building .h29-linkbtn { margin-inline-start: auto; min-height: 44px; }
+
+
+/* Layout stability below the first screen (CLS, ZURIEL 18.11.2026 "קדימה תבדוק את זה"). The sections that load when the visitor
+   approaches reserve their loaded height, so the page does not grow above a reader who scrolls down or jumps to the end (live Home,
+   before: gradual scroll 0.17-0.27, End key up to 1.19). Heights measured on the live Home at 1366x700, 1366x900, 1920x1080, 412x839,
+   390x664 and 360x740: the reality stream is its river window (realityRiver2029.css) plus a fixed part; the video row is one tile row;
+   a recent-post card is 91px (104px on a phone, where some cards carry a two-line excerpt); the flight-story placeholder keeps its
+   status line inside its own box. */
+.h29 { --h29-stream-reserve: calc(clamp(660px, 86svh, 920px) + 853px); }
+@media (max-width: 760px) { .h29 { --h29-stream-reserve: calc(clamp(640px, 88svh, 860px) + 972px); } }
+@media (max-width: 370px) { .h29 { --h29-stream-reserve: calc(clamp(640px, 88svh, 860px) + 1054px); } }
+.h29-stream-reserve { min-height: var(--h29-stream-reserve); box-sizing: border-box; margin: 0; }
+.h29-stream:has(> .h29-stream-pending) { min-height: var(--h29-stream-reserve); box-sizing: border-box; }
+.h29-strip-row:empty { min-height: 139px; box-sizing: border-box; }
+.h29 .sod29-flight-story.is-loading > p { margin: 0; }
+
+.h29-stream-slot, .h29-stream-video { min-block-size: 150px; }
+@container h29 (min-width: 820px) {
+  .h29-stream-slot, .h29-stream-video { min-block-size: 242px; }
+}
+
+.h29-royal-opening {
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px 14px;
+  padding: clamp(12px, 3vw, 24px);
+}
+.h29-royal-opening h1 { margin: 0; font: 700 clamp(25px, 5.6vw, 47px)/1.08 var(--s29-font-head, var(--s29-font-ui)); }
+/* The order of the Legacy royal home in today's design (ZURIEL 2.12.2026): the opening, then ONE band (the five newest updates beside the flagship card; stacked on a phone), then the tools. */
+.h29-band { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; align-items: start; }
+@container h29 (min-width: 821px) { .h29-band { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+/* The side column is its OWN "h29" container: the flagship card's wide layout (two columns, three family columns) is decided by the width it really has, not the page's,
+   so beside the updates it keeps the narrow layout it has on a phone (found with the real posts: it was squeezed). */
+.h29-band > [data-home-royal-opening] { grid-column: 1 / -1; }
+.h29-band > [data-home-flagship] { container-type: inline-size; container-name: h29; min-width: 0; }
+.h29-royal-cta { display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 8px; }
+.h29-gem-line { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-inline-size: 100%; min-inline-size: 0; text-decoration: none; color: var(--s29-ink); }
+.h29-gem-line-text { display: grid; min-inline-size: 0; line-height: 1.25; }
+.h29-gem-line-text small { color: var(--s29-muted); font-size: 13px; }
+.h29-gem-line-text strong { font: 700 16px/1.3 var(--s29-font-ui); overflow-wrap: anywhere; }
+.h29-gem-line:focus-visible { outline: 2px solid var(--s29-focus-ring, var(--s29-accent)); outline-offset: 3px; border-radius: 999px; }
+.h29-royal-search { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; }
+.h29-royal-search-row { display: flex; gap: 8px; }
+.h29-royal-search-row input { flex: 1; min-width: 0; min-height: 44px; }
+.h29-royal-search-row button { min-height: 44px; }
+.h29-royal-search-scopes { display: flex; flex-wrap: wrap; gap: 6px; }
+.h29-siboni-slot { min-height: 208px; }
+.h29-discovery-slot { min-height: 180px; }
+.h29-stories, .h29-home-pulse, .h29-sec.r29-hall { padding: clamp(12px, 3vw, 21px); }
+.h29-story-rail { list-style: none; padding: 0; margin: 0; display: grid; grid-auto-flow: column;
+  grid-auto-columns: minmax(132px, 1fr); gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; }
+.h29-story-rail li { min-width: 0; scroll-snap-align: start; }
+.h29-story-rail a { display: grid; align-content: start; gap: 5px; height: 100%; padding: 7px; text-decoration: none; }
+.h29-story-rail small, .h29-story-rail time { color: var(--s29-muted); font-size: .75rem; }
+.h29-story-poster { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 9px; }
+.h29-story-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.h29-story-poster .r29-medal { position: relative; justify-self: start; margin: 4px; }
+.h29-home-pulse .h29-quiet { min-height: 48px; }
+.h29-home-pulse > .h29-sec-h { flex-wrap: wrap; }
+.h29-hero2 h2.k29-in, .h29-hero-copy h2 { margin: 0; font-size: clamp(19px, 3vw, 26px); color: var(--s29-ink); }
+@media (min-width: 761px) {
+  .h29-royal-opening { grid-template-columns: auto 1fr minmax(240px, 1fr); }
+  .h29-gem-line { grid-column: 2; grid-row: 2; }
+  .h29-royal-search { grid-column: auto; }
+}
+
+.h29-els-slot, .h29-hero-slot { min-height: 238px; }
+
+.h29-stream .r29-image-date {
+  background: var(--s29-panel); color: var(--s29-ink); text-shadow: none;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--s29-ink) 20%, transparent);
+}
+
+.h29-cipher-slot { min-block-size: 320px; display: flow-root; }
+
+/* The big windows that used to sit below the stories (the entry to the world, the opening map, the 7th of October entry) are kept, closed, under ONE "עוד באתר" (ZURIEL 2.12.2026:
+   Or HaGeula's stories and what enters the site from outside take their place); nothing was removed, a click opens them all. */
+.h29-more { display: grid; gap: 12px; }
+.h29-more > summary { list-style: none; justify-self: center; cursor: pointer; }
+.h29-more > summary::-webkit-details-marker { display: none; }
+.h29-more > summary::after { content: "▾"; margin-inline-start: 6px; }
+.h29-more[open] > summary::after { content: "▴"; }
+.h29-more-body { display: grid; gap: 18px; min-width: 0; }
+.h29-external-slot { min-width: 0; }
+
+/* "מימד חמש" strip in the middle of the Home: its place is kept before it loads (the row's own minimum plus its bottom margin), so it never moves what is below it. */
+.h29-d5-slot { display: flow-root; min-block-size: 236px; }
+@media (max-width: 620px) { .h29-d5-slot { min-block-size: 216px; } }
+
+/* "אוצר המלוכה": the latest gematria images of the gallery (brown, one scrolling row of the existing tiles; the place is kept while it loads). */
+.h29-treasure-gem { display: grid; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 24%, var(--s29-line)); min-block-size: 214px; box-sizing: border-box; align-content: start; }
+.h29-treasure-gem-title { margin: 0; font: 600 13px/1.3 var(--s29-font-ui); color: var(--s29-brand-gold); }
+.h29-treasure-gem-card img { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--s29-panel-soft); }
+.h29-treasure-gem-card { text-decoration: none; color: inherit; }
+.h29-treasure-gem-n { color: var(--s29-brand-gold); font-weight: 600; }
+
+/* Corners and insets (ZURIEL 2.12.2026: "תסדר פינות"): the "עדכונים אחרונים" hall had NO inner padding, so its rows and the signup button ran into the hall's frame and its rounded corners; it now has the
+   same 12px inset as the opening hall above it, and every row/button inside keeps the Royal radius. */
+.sod29-home-latest.rc29 { padding: 12px; }
+.sod29-home-latest.rc29 .rc29-head { padding-inline: 2px; }
+.sod29-home-latest .rc29-actions .r29-btn { border-radius: 999px; }
+/* The series bell stays the quiet Royal button of the family (the Post's bell is the same); following it reads "במעקב" in the button itself, so nothing has to be opened to learn the state. */
+.h29-bell.is-following { padding-inline: 10px; gap: 5px; }

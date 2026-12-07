@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { F, KEY_NUMBERS } from "../theme.js";
+import { TYPEFACE } from "../lib/designTokens.js";
+import { KEY_NUMBERS } from "../lib/gematriaCore.js";
 import { cleanName } from "../lib/galleryName.js";
 import { shortDate, domNum, hintNums } from "../lib/reality.js";
 import { trackShare } from "../lib/tracking.js";
@@ -11,7 +12,8 @@ import { shareOrCopy } from "../lib/share.js";
 // לייטבוקס מועשר: תמונה + פאנל-מידע (צד בדסקטופ, מתחת במובייל) עם כל המספרים
 // כקישורים, משמעויות מספרי-הליבה, תגיות, תיאור מלא, ו-CTA לדף-המספר (עץ אחד —
 // כל ההקשרים חיים שם, לא משוכפלים כאן).
-export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdit, note = null }) {
+// research — אופציונלי: { ocrStatus, ocrText, ocrNumbers, sourceLabel, provenance, mediaKind, author, publication, event, entities, numbersMeaning, gematriaNote } לתמונה הפעילה; טענות שמורות בלבד (לא חישוב/אמת).
+export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdit, note = null, research = null }) {
   const [idx, setIdx] = useState(initialIndex);
   const [fadeKey, setFadeKey] = useState(0);
   const [shared, setShared] = useState(false);
@@ -19,13 +21,14 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
   const touchStart = useRef(null);
 
   async function handleShare(image) {
-    const url = image?.image_url || window.location.href;
+    const mediaUrl = image?.ocr_meta?.video_url || (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(image?.image_url || "") ? image.image_url : null);
+    const url = mediaUrl || image?.image_url || window.location.href;
     const title = cleanName(image?.name) || 'SOD1820';
     // מזהה-שיתוף יציב: מזהה-מספרי אם יש; אחרת נגזר משם-קובץ התמונה; אחרת מהדף — לעולם לא ריק
     // (תיקון «gallery-»). meta מתעד את ה-image_url המדויק ואת הדף שממנו שותף.
     const page = (() => { try { return window.location.pathname.replace(/^\//, "") || "home"; } catch { return "home"; } })();
     const fileKey = (() => {
-      const m = String(image?.image_url || "").match(/\/([^/?#]+)\.(?:jpe?g|png|webp|gif|avif)(?:[?#]|$)/i);
+      const m = String(url || "").match(/\/([^/?#]+)\.(?:jpe?g|png|webp|gif|avif|mp4|mov|m4v)(?:[?#]|$)/i);
       return m ? m[1].slice(0, 80) : null;
     })();
     const slug = image?.id != null ? `gallery-${image.id}`
@@ -39,6 +42,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
     if (via === "copy") { setShared(true); setTimeout(() => setShared(false), 2000); }
   }
 
+  useEffect(() => { import("../lib/measurementNav2029.js").then(m => m.galleryOpen(), () => {}); }, []);
   useEffect(() => { setIdx(initialIndex); }, [initialIndex]);
   useEffect(() => { setTall(false); }, [idx]);   // איפוס זיהוי-הגובה בכל מעבר תמונה
 
@@ -61,13 +65,14 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
 
   if (!images.length) return null;
   const h = images[idx];
+  const videoUrl = h?.ocr_meta?.video_url || (/\.(mp4|mov|webm|m4v)(\?|#|$)/i.test(h?.image_url || "") ? h.image_url : null);
   const v = domNum(h);
   const title = cleanName(h?.name);
   const date = shortDate(h);
   const nums = [...new Set(hintNums(h || {}))];
   const tags = Array.isArray(h?.tags) ? h.tags.filter(Boolean) : [];
   const desc = h?.description ? h.description.replace(/<[^>]+>/g, "").trim() : "";
-  const hasInfo = !!(title || h?.name || date || desc || nums.length || tags.length || onEdit || note);
+  const hasInfo = !!(title || h?.name || date || desc || nums.length || tags.length || onEdit || note || research);
 
   return createPortal((
     <div
@@ -92,16 +97,16 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
       >
         <button onClick={onClose} style={closeBtn} aria-label="סגור">✕</button>
         {images.length > 1 && (
-          <span style={{ color: "#ffffff55", fontFamily: F.heading, fontSize: 12.5 }}>
+          <span style={{ color: "#ffffff55", fontFamily: TYPEFACE.ui, fontSize: 12.5 }}>
             {idx + 1} / {images.length}
           </span>
         )}
         <span style={{ flex: 1 }} />
 
-        {h?.image_url && (
-          <a href={h.image_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
+        {(videoUrl || h?.image_url) && (
+          <a href={videoUrl || h.image_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
             style={{ ...closeBtn, fontSize: 17, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffffbb" }}
-            title="פתח בגודל מלא" aria-label="פתח בגודל מלא">⤢</a>
+            title="פתח מקור" aria-label="פתח מקור">⤢</a>
         )}
         <button onClick={e => { e.stopPropagation(); handleShare(h); }}
           style={{ ...closeBtn, fontSize: 15, color: shared ? "#5ef0a0" : "#ffffffbb", transition: "color .3s" }}
@@ -113,7 +118,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
         )}
         {v != null && (
           <Link to={`/number/${v}`} onClick={onClose}
-            style={{ background: "rgba(212,175,55,0.88)", color: "#1a0e00", fontFamily: F.mono, fontWeight: 800, fontSize: 14, borderRadius: 999, padding: "4px 16px", textDecoration: "none" }}>{v}</Link>
+            style={{ background: "rgba(212,175,55,0.88)", color: "#1a0e00", fontFamily: TYPEFACE.numeric, fontWeight: 800, fontSize: 14, borderRadius: 999, padding: "4px 16px", textDecoration: "none" }}>{v}</Link>
         )}
       </div>
 
@@ -134,10 +139,13 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
           {images.length > 1 && (
             <button onClick={prev} style={navBtnStyle("right")} aria-label="הקודם">&#8250;</button>
           )}
-          {h?.image_url
-            ? <img key={fadeKey} src={h.image_url} alt={title || ""} className={`lb-img${tall ? " tall" : ""}`} style={{ animation: "lb-fade .25s ease" }}
-                onLoad={e => { const t = e.currentTarget; if (t.naturalWidth) setTall(t.naturalHeight > t.naturalWidth * 1.5); }} />
-            : <div style={{ width: 360, height: 240, background: "#1a1a1a", borderRadius: 10 }} />
+          {videoUrl
+            ? <video key={fadeKey} src={videoUrl} poster={h?.image_url || h?.thumb_url || undefined}
+                className="lb-video" controls playsInline preload="metadata" style={{ animation: "lb-fade .25s ease" }} />
+            : h?.image_url
+              ? <img key={fadeKey} src={h.image_url} alt={title || ""} className={`lb-img${tall ? " tall" : ""}`} style={{ animation: "lb-fade .25s ease" }}
+                  onLoad={e => { const t = e.currentTarget; if (t.naturalWidth) setTall(t.naturalHeight > t.naturalWidth * 1.5); }} />
+              : <div style={{ width: 360, height: 240, background: "#1a1a1a", borderRadius: 10 }} />
           }
           {images.length > 1 && (
             <button onClick={next} style={navBtnStyle("left")} aria-label="הבא">&#8249;</button>
@@ -147,21 +155,39 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
         {hasInfo && (
           <aside className="lb-panel" onClick={e => e.stopPropagation()}>
             {note && (
-              <div style={{ display: "inline-block", background: "rgba(62,166,255,0.14)", border: "1px solid rgba(62,166,255,0.5)", color: "#8fd0ff", fontFamily: F.heading, fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "5px 14px", marginBottom: 12 }}>
+              <div style={{ display: "inline-block", background: "rgba(62,166,255,0.14)", border: "1px solid rgba(62,166,255,0.5)", color: "#8fd0ff", fontFamily: TYPEFACE.ui, fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "5px 14px", marginBottom: 12 }}>
                 {note}
               </div>
             )}
             {title
-              ? <div style={{ color: "#fff", fontFamily: F.regal, fontSize: 18, fontWeight: 700, lineHeight: 1.45, marginBottom: 6 }}>{title}</div>
-              : h?.name ? <div style={{ color: "#ffffffcc", fontFamily: F.body, fontSize: 15, marginBottom: 6 }}>{h.name}</div> : null}
+              ? <div style={{ color: "#fff", fontFamily: TYPEFACE.display, fontSize: 18, fontWeight: 700, lineHeight: 1.45, marginBottom: 6 }}>{title}</div>
+              : h?.name ? <div style={{ color: "#ffffffcc", fontFamily: TYPEFACE.body, fontSize: 15, marginBottom: 6 }}>{h.name}</div> : null}
 
             {date && (
-              <div style={{ color: "#ffffff77", fontFamily: F.heading, fontSize: 12.5, fontWeight: 700, marginBottom: 12 }}>🗓️ {date}</div>
+              <div style={{ color: "#ffffff77", fontFamily: TYPEFACE.ui, fontSize: 12.5, fontWeight: 700, marginBottom: 12 }}>🗓️ {date}</div>
+            )}
+
+            {research && (
+              <div className="lb-sec" data-lightbox-research="true">
+                <div className="lb-sec-t">פרטי מחקר</div>
+                <div style={{ color: "#ffffffaa", fontFamily: TYPEFACE.body, fontSize: 13, lineHeight: 1.6 }}>
+                  <div>OCR: {({ done: "הושלם", pending: "ממתין", error: "שגיאה" })[research.ocrStatus] || "לא ידוע"}</div>
+                  {research.sourceLabel ? <div>מקור: {research.sourceLabel}</div> : null}
+                  {research.mediaKind === "screenshot" ? <div>סוג: צילום מסך (לפי מטא־דאטה שמורה)</div> : null}
+                  {research.author || research.publication ? <div>מפרסם: {[research.author, research.publication].filter(Boolean).join(" · ")}</div> : null}
+                  {research.event ? <div>אירוע (טענה שמורה): {research.event}</div> : null}
+                  {research.entities?.length ? <div>ישויות (טענה שמורה): {research.entities.join(", ")}</div> : null}
+                  {research.numbersMeaning && Object.keys(research.numbersMeaning).length ? <div>משמעות מספרים (טענת מקור): {Object.entries(research.numbersMeaning).map(([n, m]) => `${n} = ${m}`).join(" · ")}</div> : null}
+                  {research.gematriaNote ? <div>הערת גימטריה (טענת מקור, לא חושבה כאן): {research.gematriaNote}</div> : null}
+                  {research.ocrText ? <div style={{ marginTop: 6, whiteSpace: "pre-wrap" }}>{research.ocrText}</div> : null}
+                  {research.provenance ? <div style={{ marginTop: 6, fontSize: 11.5, color: "#ffffff66" }}>המספרים שמורים כטענה בגלריה — לא חושבו מחדש ואינם הוכחה.</div> : null}
+                </div>
+              </div>
             )}
 
             {nums.length > 0 && (
               <div className="lb-sec">
-                <div className="lb-sec-t">המספרים בתמונה</div>
+                <div className="lb-sec-t">{videoUrl ? "המספרים בסרטון" : "המספרים בתמונה"}</div>
                 <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
                   {nums.map(n => {
                     const dom = n === v;
@@ -181,7 +207,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
             {desc && (
               <div className="lb-sec">
                 <div className="lb-sec-t">תיאור</div>
-                <div style={{ color: "#ffffffb5", fontFamily: F.body, fontSize: 13.5, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{desc}</div>
+                <div style={{ color: "#ffffffb5", fontFamily: TYPEFACE.body, fontSize: 13.5, lineHeight: 1.8, whiteSpace: "pre-wrap" }}>{desc}</div>
               </div>
             )}
 
@@ -225,7 +251,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
         style={{ flexShrink: 0, display: "flex", justifyContent: "center", padding: "10px 16px calc(12px + env(safe-area-inset-bottom))",
           background: "linear-gradient(0deg, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.55) 60%, rgba(0,0,0,0) 100%)" }}>
         <button onClick={onClose} aria-label="סגור תמונה"
-          style={{ background: "rgba(0,0,0,0.72)", border: "2px solid rgba(255,255,255,0.7)", color: "#fff", fontFamily: F.heading, fontWeight: 800, fontSize: 15.5,
+          style={{ background: "rgba(0,0,0,0.72)", border: "2px solid rgba(255,255,255,0.7)", color: "#fff", fontFamily: TYPEFACE.ui, fontWeight: 800, fontSize: 15.5,
             borderRadius: 999, padding: "11px 34px", cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 9, boxShadow: "0 4px 18px rgba(0,0,0,0.55)", backdropFilter: "blur(3px)" }}>✕ סגירה</button>
       </div>
     </div>
@@ -237,6 +263,7 @@ const LB_CSS = `
   .lb-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .lb-imgpane { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 0; padding: 0 6px; }
   .lb-img { max-width: min(92vw, 1000px); max-height: calc(100vh - 200px); object-fit: contain; border-radius: 10px; display: block; }
+  .lb-video { max-width: min(92vw, 1000px); width: min(92vw, 760px); max-height: calc(100vh - 200px); border-radius: 10px; display: block; background: #000; }
   /* 🖼️ תמונה גבוהה (צילום ערך/מאמר): במקום לדחוס לגובה-המסך ולהקטין את הטקסט — מציגים ברוחב קריא,
      גוללים אנכית דרך כל המודאל, והטקסט/פאנל זורם ברור מתחת (תיקון «רואים את התמונה אבל הטקסט מתחתיה»). */
   .lb-main.lb-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -245,22 +272,22 @@ const LB_CSS = `
   .lb-panel { flex-shrink: 0; max-height: 38vh; overflow-y: auto; padding: 14px 18px 18px; -webkit-overflow-scrolling: touch; }
   .lb-main.lb-scroll .lb-panel { max-height: none; overflow: visible; }
   .lb-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,0.1); }
-  .lb-sec-t { color: #ffffff66; font-family: ${F.heading}; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+  .lb-sec-t { color: #ffffff66; font-family: ${TYPEFACE.ui}; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
   .lb-num { display: flex; align-items: center; gap: 10px; text-decoration: none;
     background: rgba(255,255,255,0.04); border: 1px solid rgba(212,175,55,0.2); border-radius: 10px; padding: 8px 12px; transition: border-color .15s, background .15s; }
   .lb-num:hover { border-color: #d4af37; background: rgba(212,175,55,0.1); }
   .lb-num.dom { background: linear-gradient(135deg, rgba(246,221,146,0.16), rgba(212,175,55,0.08)); border-color: rgba(212,175,55,0.55); }
-  .lb-num-v { font-family: ${F.mono}; font-weight: 800; font-size: 16px; color: #f6dd92; min-width: 44px; }
+  .lb-num-v { font-family: ${TYPEFACE.numeric}; font-weight: 800; font-size: 16px; color: #f6dd92; min-width: 44px; }
   .lb-num.dom .lb-num-v { color: #ffe9a8; }
-  .lb-num-m { flex: 1; color: #ffffffb0; font-family: ${F.body}; font-size: 12.5px; line-height: 1.4; }
+  .lb-num-m { flex: 1; color: #ffffffb0; font-family: ${TYPEFACE.body}; font-size: 12.5px; line-height: 1.4; }
   .lb-num-go { color: #d4af3788; font-size: 14px; }
-  .lb-tag { background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.32); color: #e6c66a; font-family: ${F.heading}; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 11px; }
+  .lb-tag { background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.32); color: #e6c66a; font-family: ${TYPEFACE.ui}; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 3px 11px; }
   .lb-cta { display: block; text-align: center; text-decoration: none; margin-top: 16px;
-    background: linear-gradient(135deg, #f6dd92, #d4af37); color: #1a0e00; font-family: ${F.heading}; font-weight: 800; font-size: 13.5px;
+    background: linear-gradient(135deg, #f6dd92, #d4af37); color: #1a0e00; font-family: ${TYPEFACE.ui}; font-weight: 800; font-size: 13.5px;
     border-radius: 11px; padding: 11px 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
   .lb-edit { display: block; width: 100%; margin-top: 10px; cursor: pointer;
     background: rgba(212,175,55,0.1); border: 1px solid rgba(212,175,55,0.45); color: #d4af37;
-    font-family: ${F.heading}; font-weight: 700; font-size: 13.5px; border-radius: 11px; padding: 10px 16px; }
+    font-family: ${TYPEFACE.ui}; font-weight: 700; font-size: 13.5px; border-radius: 11px; padding: 10px 16px; }
   @media (min-width: 920px) {
     .lb-main, .lb-main.lb-scroll { flex-direction: row; overflow: hidden; }
     .lb-imgpane { padding: 0 10px; }
@@ -268,6 +295,7 @@ const LB_CSS = `
     .lb-panel, .lb-main.lb-scroll .lb-panel { width: 340px; max-height: none; overflow-y: auto; border-inline-start: 1px solid rgba(212,175,55,0.18);
       background: linear-gradient(200deg, rgba(20,15,8,0.5), rgba(6,4,2,0.4)); }
     .lb-img { max-height: calc(100vh - 150px); max-width: 100%; }
+    .lb-video { max-height: calc(100vh - 150px); max-width: 100%; }
     .lb-img.tall { width: auto; max-width: 100%; max-height: none; }
   }
 `;

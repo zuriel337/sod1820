@@ -1,10 +1,22 @@
 import { resolveResearchIdentities } from "./researchIdentityResolver.js";
 import { buildResearchPlanV2 } from "./researchPlanV2.js";
 import {
+  ensureResearchIntakeTransport,
+  projectResearchIntakeLineage,
+  questionForIntakeOutput,
+  rawInputForIntakeOutput,
+  researchIntakeAccessDecision,
+} from "./researchIntakeTransport.js";
+import {
   CAPABILITY_STATUS,
   capabilityResult,
   composeResearchResultBundle,
 } from "./researchResultBundle.js";
+import {
+  failedResearchSynthesis,
+  normalizeResearchSynthesis,
+} from "./researchSynthesis.js";
+import { buildRazielNextAction, mergeRazielNextAction } from "./razielActionContract.js";
 
 // W2.1 — Cross-capability Research Composer.
 // Canonical owners/adapters are dependency-injected; this layer owns no engine truth or registry.
@@ -19,7 +31,15 @@ function failureReason(error) {
   return error?.message ? String(error.message) : String(error);
 }
 
-async function executeCapability({ capability, executor, plan, identityResolution, signal, authorizationContext }) {
+async function executeCapability({
+  capability,
+  executor,
+  plan,
+  identityResolution,
+  intakeTransport,
+  signal,
+  authorizationContext,
+}) {
   if (typeof executor !== "function") {
     return capabilityResult({
       key: capability,
@@ -33,7 +53,18 @@ async function executeCapability({ capability, executor, plan, identityResolutio
     // W2.2b: the RAW authorization context travels to the executor on this private channel only.
     // It is deliberately absent from `plan` (which is returned to the caller inside the Bundle);
     // `plan.access` carries the output-safe descriptor instead.
-    const out = await executor({ plan, identityResolution, capability, signal, authorizationContext, access: plan?.access || null });
+    // G3 Intake: the RAW intake transport follows the same discipline. It may contain personal
+    // source/extraction/representation content and is deliberately absent from the returned Bundle.
+    // Only projectResearchIntakeLineage() is allowed to cross the composition boundary.
+    const out = await executor({
+      plan,
+      identityResolution,
+      intake: intakeTransport,
+      capability,
+      signal,
+      authorizationContext,
+      access: plan?.access || null,
+    });
     const status = out?.status || CAPABILITY_STATUS.EXECUTED;
     return capabilityResult({
       key: capability,
@@ -68,21 +99,43 @@ export async function composeResearchW2({
   intent = "research",
   identityCandidates = [],
   rawInput = null,
+  intake = null,
   explicitTextComputation = false,
   authorizationContext = null,
   contextType = "public_user",
   surfaceContext = null,
   requestedCapabilities = [],
+  // Passthrough to buildResearchPlanV2's OPTIONAL capability allowlist seam — see researchPlanV2.js.
+  capabilityAllowlist = null,
   requestedDepth = null,
   executors = {},
   ranking = [],
+  // OPTIONAL presentation-only resolver. It runs after every capability has returned, so an
+  // existing authority (for example gematria_words.lead_rank) can rank admitted Finding IDs
+  // without changing engine truth or requiring a second Result Bundle. Failure falls back to the
+  // explicit ranking input and may never suppress otherwise valid research evidence.
+  rankingResolver = null,
   resolvedRunSnapshot = null,
   nextActions = [],
+  synthesizer = null,
+  // OPTIONAL, privacy-safe execution observer. Called once per executed capability with timestamps/
+  // status/counts ONLY — never raw Findings or content. It must never alter composition semantics:
+  // a throwing observer is swallowed and composition proceeds exactly as if it were absent.
+  executionObserver = null,
   signal = null,
 } = {}) {
+  // G3 Universal Intake is an ephemeral carrier only. It does not replace legacy callers that pass
+  // rawInput/identityCandidates directly, and it does not own persistence or semantic identities.
+  const intakeTransport = ensureResearchIntakeTransport(intake);
+  const effectiveRawInput = intakeTransport?.raw_input?.value ?? rawInput ?? question;
+  const effectiveIdentityCandidates = [
+    ...(Array.isArray(intakeTransport?.identity_candidates) ? intakeTransport.identity_candidates : []),
+    ...(Array.isArray(identityCandidates) ? identityCandidates : []),
+  ];
+
   const identityResolution = resolveResearchIdentities({
-    candidates: identityCandidates,
-    rawInput: rawInput ?? question,
+    candidates: effectiveIdentityCandidates,
+    rawInput: effectiveRawInput,
     explicitTextComputation,
   });
 
@@ -94,8 +147,29 @@ export async function composeResearchW2({
     contextType,
     surfaceContext,
     requestedCapabilities,
+    capabilityAllowlist,
     requestedDepth,
   });
+
+  // Authorization/privacy is checked BEFORE any capability receives a private Source/Representation.
+  // Unknown/unclassified intake fails closed. The transport does not grant access; it only consumes
+  // the already-resolved canonical access descriptor produced by Research Plan.
+  const intakeAccess = researchIntakeAccessDecision(intakeTransport, plan.access);
+  const safeIntakeLineage = projectResearchIntakeLineage(intakeTransport, plan.access);
+  const safeRawInput = intakeTransport
+    ? rawInputForIntakeOutput(intakeTransport, plan.access)
+    : (rawInput ?? question);
+  const safeQuestion = intakeTransport
+    ? questionForIntakeOutput(question, intakeTransport, plan.access)
+    : question;
+  const outputPlan = intakeTransport ? {
+    ...plan,
+    question: safeQuestion,
+    intake_access: {
+      allowed_for_execution: intakeAccess.allowed,
+      reasons: intakeAccess.reasons,
+    },
+  } : plan;
 
   const requested = [...new Set([
     ...(plan.check_order || []),
@@ -115,15 +189,49 @@ export async function composeResearchW2({
       }));
       continue;
     }
+    if (intakeTransport && !intakeAccess.allowed) {
+      capabilityResults.push(capabilityResult({
+        key: capability,
+        status: CAPABILITY_STATUS.SKIPPED,
+        reason: "intake access denied before capability execution",
+        findings: [],
+        trace: {
+          intake_access_denied: true,
+          reasons: intakeAccess.reasons,
+        },
+      }));
+      continue;
+    }
+    const capabilityStartedAt = new Date().toISOString();
     const executed = await executeCapability({
       capability,
       executor: byCapability.get(capability),
       plan,
       identityResolution,
+      intakeTransport,
       signal,
       authorizationContext,
     });
+    const capabilityEndedAt = new Date().toISOString();
     capabilityResults.push(executed);
+    if (typeof executionObserver === "function") {
+      try {
+        executionObserver(Object.freeze({
+          type: "capability",
+          capability,
+          started_at: capabilityStartedAt,
+          ended_at: capabilityEndedAt,
+          status: executed.status || null,
+          owner: executed.owner || null,
+          finding_count: Array.isArray(executed.findings) ? executed.findings.length : 0,
+          bounded: executed.bounded ? {
+            returned_count: executed.bounded.returned_count ?? null,
+            total_count: executed.bounded.total_count ?? null,
+            truncated: executed.bounded.truncated === true,
+          } : null,
+        }));
+      } catch { /* observability consumer may never alter research semantics */ }
+    }
     // Continuation is first-class: a bounded capability tells the caller exactly how to ask for the
     // rest of the source population instead of leaving a window to look source-exhaustive.
     if (executed.bounded?.truncated && executed.bounded?.continuation) {
@@ -157,23 +265,71 @@ export async function composeResearchW2({
     })),
     requested_capabilities: requested,
     requested_depth: requestedDepth,
+    intake_lineage: safeIntakeLineage,
   };
 
-  return composeResearchResultBundle({
+  let resolvedRanking = Array.isArray(ranking) ? ranking : [];
+  if (typeof rankingResolver === "function") {
+    try {
+      const projected = await rankingResolver({
+        capabilityResults,
+        identityResolution,
+        plan: outputPlan,
+      });
+      if (Array.isArray(projected)) resolvedRanking = projected;
+    } catch { /* presentation ranking may never alter research execution or evidence admission */ }
+  }
+
+  const baseBundle = composeResearchResultBundle({
     query: {
-      raw_input: rawInput ?? question,
-      question,
+      raw_input: safeRawInput,
+      raw_input_redacted: Boolean(intakeTransport?.raw_input && safeRawInput == null),
+      question: safeQuestion,
       intent,
       identities: identityResolution.identities,
+      intake_lineage: safeIntakeLineage,
     },
-    plan,
+    plan: outputPlan,
     capabilities: capabilityResults,
-    ranking,
+    ranking: resolvedRanking,
     resolvedRunSnapshot: snapshot,
-    nextActions: [...(Array.isArray(nextActions) ? nextActions : []), ...executorNextActions],
+    nextActions: mergeRazielNextAction(
+      [...(Array.isArray(nextActions) ? nextActions : []), ...executorNextActions],
+      null,
+    ),
     synthesis: null,
     accessDescriptor: plan.access,
   });
+
+  const withRazielAction = (bundle, synthesis = null) => {
+    const action = buildRazielNextAction({
+      plan: bundle?.plan || null,
+      synthesis,
+      coverage: bundle?.coverage || null,
+    });
+    return {
+      ...bundle,
+      next_actions: mergeRazielNextAction(bundle?.next_actions, action),
+    };
+  };
+
+  if (typeof synthesizer !== "function") return withRazielAction(baseBundle, null);
+
+  try {
+    const rawSynthesis = await synthesizer({ bundle: baseBundle, signal });
+    const synthesis = normalizeResearchSynthesis(rawSynthesis, {
+      allowedFindingIds: baseBundle.findings.map((x) => x.id),
+      frozenAt: baseBundle.resolved_run_snapshot?.generated_at || null,
+      sourceBundleContractVersion: baseBundle.contract_version,
+    });
+    return withRazielAction({ ...baseBundle, synthesis }, synthesis);
+  } catch (error) {
+    const synthesis = failedResearchSynthesis(error, {
+      frozenAt: baseBundle.resolved_run_snapshot?.generated_at || null,
+      sourceBundleContractVersion: baseBundle.contract_version,
+    });
+    return withRazielAction({ ...baseBundle, synthesis }, synthesis);
+  }
 }
 
 export default composeResearchW2;

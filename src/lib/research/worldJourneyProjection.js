@@ -4,6 +4,9 @@ export const GOLDEN_WORLD_JOURNEY_878 = Object.freeze({
   kind: "golden",
   rootValue: 878,
   label: "מסע 878",
+  // ZURIEL reopened existing capabilities for this functional Preview. Other
+  // builds retain the historical hold; public-source/ownership gates are unchanged.
+  locked: import.meta.env?.VITE_FUNCTIONAL_UNIFIED_PREVIEW !== "true",
 });
 
 const clean = (value) => value == null ? "" : String(value).trim();

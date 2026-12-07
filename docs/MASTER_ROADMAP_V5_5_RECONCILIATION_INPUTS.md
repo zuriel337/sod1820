@@ -1,5 +1,7 @@
 # Master Roadmap v5.5 — Reconciliation Inputs
 
+חומר הכנה היסטורי לגרסה 5.5. שומרים את הייחוס וההכרעות כמקור להשוואה. תווית המצב המקורית להלן תקפה לתאריך המסירה. [סדר העבודה במאסטר](../SOD1820_MASTER_ROADMAP.md#program-order)
+
 **Date:** 11.9.2026  
 **Status:** BRANCH-ONLY PLANNING CROSSWALK · NOT MERGED · NOT DEPLOYED
 

@@ -1,0 +1,11 @@
+#!/bin/sh
+# Closure gate before push (ZURIEL 2.12.2026). Active only with: git config core.hooksPath .githooks
+# In enforcement mode (git config closure-gate.enforce true, or CLOSURE_GATE_ENFORCE=1) a missing script or node is NOT a pass.
+if [ ! -f scripts/closure-gate-hook-2029.mjs ] || ! command -v node >/dev/null 2>&1; then
+  if [ "$(git config --get closure-gate.enforce)" = "true" ] || [ "$CLOSURE_GATE_ENFORCE" = "1" ]; then
+    echo "שער הסגירה (מצב אכיפה): הסקריפט או node חסרים, ולכן לא ניתן לאמת את ה־push." >&2
+    exit 1
+  fi
+  exit 0
+fi
+exec node scripts/closure-gate-hook-2029.mjs git-pre-push

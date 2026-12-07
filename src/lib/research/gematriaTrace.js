@@ -1,5 +1,6 @@
 import { supabase } from "../supabase.js";
 import { makeUniversalFinding } from "./universalFinding.js";
+import { isVerifiedMethodTrace } from "./gematriaTracePresentation.js";
 
 // Canonical Gematria Method Trace -> Universal Finding adapter.
 // GEMATRIA_SINGLE_TRUTH_FOUNDATION_CLOSURE_V1 (2026-09-03) MUST-2.
@@ -18,7 +19,7 @@ export function gematriaTraceToFinding(trace, { inputText = null, createdAt = nu
   const methodKey = String(trace.method_key || "").trim();
   const expression = String(inputText ?? trace.input ?? "").trim();
   if (!methodKey || !expression) return null;
-  if (!Number.isFinite(Number(trace.result))) return null;
+  if (!isVerifiedMethodTrace(trace, { expression, methodKey })) return null;
 
   const at = createdAt || new Date().toISOString();
   const value = Number(trace.result);
@@ -80,13 +81,21 @@ export function gematriaTraceToFinding(trace, { inputText = null, createdAt = nu
       // contract, so this is additive and non-breaking.
       dimensions: {
         trace: {
+          input: expression,
+          method_key: methodKey,
           methodKey,
+          result: value,
           value,
           trace_kind: trace.trace_kind ?? null,
+          mathematical_family: trace.mathematical_family ?? null,
+          execution_kind: trace.execution_kind ?? null,
+          method_version: trace.method_version ?? null,
+          provenance: trace.provenance ?? null,
           steps: trace.steps ?? null,
           semantics: trace.semantics ?? null,
           dependencies: trace.dependencies ?? null,
           verification: trace.verification ?? null,
+          context_contract: trace.context_contract ?? null,
         },
       },
     },
@@ -94,12 +103,12 @@ export function gematriaTraceToFinding(trace, { inputText = null, createdAt = nu
   });
 }
 
-export async function fetchGematriaMethodTrace(methodKey, text) {
+export async function fetchGematriaMethodTrace(methodKey, text, { client = supabase } = {}) {
   const inputText = String(text || "").trim();
   const key = String(methodKey || "").trim();
   if (!inputText || !key) return null;
 
-  const { data, error } = await supabase.rpc("gematria_method_trace", { p_method_key: key, p_phrase: inputText });
+  const { data, error } = await client.rpc("gematria_method_trace", { p_method_key: key, p_phrase: inputText });
   if (error) throw error;
   return gematriaTraceToFinding(data, { inputText });
 }

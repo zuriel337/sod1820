@@ -1,12 +1,20 @@
+import { extractElsVectorGeometry } from "./els2029VectorGeometry.js";
+
 const clean = (value) => {
   if (value == null) return null;
   const text = String(value).trim();
   return text || null;
 };
 
+const toInt = (value) => {
+  if (value == null || value === "") return null;
+  const n = Number(value);
+  return Number.isInteger(n) ? n : null;
+};
+
 function cellFromPosition(position, occurrenceId, role) {
-  const i = Number(position);
-  if (!Number.isInteger(i) || i < 0) return null;
+  const i = toInt(position);
+  if (i == null || i < 0) return null;
   return Object.freeze({
     corpusIndex: i,
     occurrenceId,
@@ -26,6 +34,7 @@ export function projectEls2029Layers(projection) {
       corpusVersion: null,
       layers: Object.freeze([]),
       axisOccurrenceId: null,
+      vectorGeometry: null,
       projectionOnly: true,
     });
   }
@@ -48,10 +57,10 @@ export function projectEls2029Layers(projection) {
       corpusId: clean(occurrence.corpusId) || clean(projection.corpusId),
       corpusVersion: clean(occurrence.corpusVersion) || clean(projection.corpusVersion),
       dependencyGroup: clean(occurrence.dependencyGroup),
-      skip: Number.isInteger(Number(occurrence.skip)) ? Number(occurrence.skip) : null,
-      dir: [-1, 1].includes(Number(occurrence.dir)) ? Number(occurrence.dir) : null,
-      start: Number.isInteger(Number(occurrence.start)) ? Number(occurrence.start) : null,
-      end: Number.isInteger(Number(occurrence.end)) ? Number(occurrence.end) : null,
+      skip: toInt(occurrence.skip),
+      dir: [-1, 1].includes(toInt(occurrence.dir)) ? toInt(occurrence.dir) : null,
+      start: toInt(occurrence.start),
+      end: toInt(occurrence.end),
       coordinateConvention: clean(occurrence.coordinateConvention),
       positions: Object.freeze([...positions]),
       cells,
@@ -63,6 +72,21 @@ export function projectEls2029Layers(projection) {
 
   layers.sort((a, b) => a.order - b.order || a.occurrenceId.localeCompare(b.occurrenceId));
 
+  const axisLayer = layers.find((layer) => layer.role === "axis") || null;
+  const axisWidth = axisLayer && Number.isInteger(axisLayer.skip) && axisLayer.skip > 0
+    ? Math.abs(axisLayer.skip)
+    : null;
+  const vectorGeometry = axisWidth == null
+    ? null
+    : extractElsVectorGeometry({
+      axisWidth,
+      occurrences: layers.map((layer) => ({
+        occurrenceId: layer.occurrenceId,
+        dir: layer.dir,
+        positions: layer.positions,
+      })),
+    });
+
   return Object.freeze({
     contract: "els_2029_layers_v1",
     status: clean(projection.status) || "UNVERIFIED",
@@ -71,12 +95,15 @@ export function projectEls2029Layers(projection) {
     term: clean(projection.term),
     axisOccurrenceId: selectedId,
     layers: Object.freeze(layers),
+    vectorGeometry,
     projectionOnly: true,
     semantics: Object.freeze({
       visualProximityIsEvidence: false,
       dependencyPreserved: true,
       glyphIdentityCanonicalized: false,
       rendererMayChange: true,
+      vectorGeometryDerivedFromCoordinates: vectorGeometry?.status === "READY",
+      vectorGeometryPromotesTruth: false,
     }),
   });
 }

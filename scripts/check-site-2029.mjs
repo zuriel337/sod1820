@@ -1,0 +1,345 @@
+#!/usr/bin/env node
+import assert from 'node:assert/strict';
+import { access } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
+import { acceptPublishedPost, acceptPublishedPostSources, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
+import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
+
+const production = 'https://sod1820.co.il';
+const core = [
+  ['/'],
+  ['/world', /העולם/],
+  ['/post', /פוסטים/],
+  ['/post/bennett-melach-631-78', /בנט והמלח/],
+  ['/community/chat', /צ.אט הקהילה|הצ.אט החי/],
+  ['/gematria', /מחשבון גימטריה מקצועי/],
+  ['/code', /^הצופן התנ״כי$/],
+  ['/number/631', /631/],
+  ['/codes', /ספריית הצפנים/],
+];
+const otherPublic = [
+  ['/archive', /ארכיון/],
+  ['/gallery', /גלריות/],
+  ['/timeline', /ציר הזמן/],
+  ['/books', /ספרים ומקורות/],
+  ['/beit-midrash', /לומדים לגלות/],
+  ['/findings', /ממצאים שפורסמו/],
+  ['/community/calculator', /מחשבון גימטריה לשמות/],
+  ['/community/comments', /תגובות לפוסטים/],
+  ['/community/researchers', /הכתבים והחוקרים/],
+  ['/forum', /צ.אט הקהילה|הצ.אט החי/],
+  ['/or-geula', /אור הגאולה/],
+  ['/broadcasts', /מרכז השידורים/],
+  ['/start', /ברוכים הבאים ל/],
+  ['/map', /מפת האתר/],
+  ['/privacy', /מדיניות פרטיות/],
+  ['/reality', /זרם המציאות/],
+];
+const sitemapFamilies = [
+  '/post/', '/topic/', '/category/', '/tag/', '/number/', '/video/', '/book/',
+  '/or-geula/video/', '/forum/', '/codes/', '/community/researcher/',
+];
+const timeout = 18_000;
+let step = 'configuration';
+
+async function goto(page, origin, path, status = 200) {
+  const response = await page.goto(origin + path, { waitUntil: 'domcontentloaded', timeout });
+  if ([401, 403, 429].includes(response?.status())) {
+    // Evidence for whoever decides: which layer refused (Vercel firewall, the site's own edge policy, or something else). No bodies, no cookies.
+    const headers = response.headers();
+    const facts = ['server', 'x-vercel-mitigated', 'x-sod-edge-policy', 'x-sod-edge-risk', 'x-sod-country-policy', 'x-robots-tag', 'content-type']
+      .filter((name) => headers[name]).map((name) => `${name}=${headers[name]}`).join(' ');
+    const text = (await response.text().catch(() => '')).slice(0, 40).replace(/\s+/g, ' ');
+    const agent = await page.evaluate(() => navigator.userAgent).catch(() => '');
+    console.log(`EDGE ${response.status()} ${path} ${facts} body="${text}" ua="${agent.slice(0, 90)}"`);
+  }
+  assert.equal(response?.status(), status);
+  assert.equal(new URL(page.url()).origin, origin);
+  return response;
+}
+
+async function publicPage(page, path, heading) {
+  await goto(page, production, path);
+  await page.getByRole('button', { name: 'התחברות לאזור האישי', exact: true }).first().waitFor({ timeout });
+  if (path === '/') await page.getByRole('region', { name: /מפת המציאות/ }).first().waitFor({ timeout });
+  else if (heading) await page.getByRole('heading', { name: heading }).first().waitFor({ timeout });
+  else await page.getByRole('main').getByRole('heading', { level: 1 })
+    .filter({ hasNotText: /טוען|לא נמצא|לא זמין|צריך להתחבר/ }).first().waitFor({ timeout });
+  assert.equal(await page.getByRole('heading', { name: /העמוד לא נמצא|צריך להתחבר|העמוד לא נפתח/ }).count(), 0);
+}
+
+async function mobileGuest(browser, devices, paths) {
+  assert.ok(paths.length > 0, 'Mobile measurement needs specific public paths');
+  // Live spot checks use the existing external runner. Block analytics from
+  // the test context so these visits do not become a field sample on our site.
+  const context = await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' });
+  try {
+    // The public bootstrap needs its service worker. Context routing also
+    // sees the worker's outgoing fetches, unlike routing a single page.
+    let blockedAnalytics = 0;
+    const blockAnalytics = visitContext => visitContext.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//, route => {
+      blockedAnalytics++;
+      return route.abort();
+    });
+    const measurePaint = visitContext => visitContext.addInitScript(() => {
+      let lcp = null, shifts = [];
+      let lcpElement = null;
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          lcp = Math.round(entry.startTime);
+          lcpElement = entry.element ? [entry.element.localName, ...entry.element.classList].join('.') : null;
+        }
+      }).observe({ type: 'largest-contentful-paint', buffered: true });
+      new PerformanceObserver(list => {
+        shifts = shifts.concat(list.getEntries().filter(entry => !entry.hadRecentInput));
+      }).observe({ type: 'layout-shift', buffered: true });
+      window.readSiteCheckMetrics = (home = false) => {
+        let cls = 0, sum = 0, start = 0, previous = 0;
+        for (const entry of shifts) {
+          if (!sum || entry.startTime - previous >= 1000 || entry.startTime - start >= 5000) {
+            start = entry.startTime;
+            sum = 0;
+          }
+          previous = entry.startTime;
+          sum += entry.value;
+          cls = Math.max(cls, sum);
+        }
+        const resources = performance.getEntriesByType('resource');
+        const navigation = performance.getEntriesByType('navigation')[0];
+        const result = { lcp, cls, documentFirstByteMs: navigation ? Math.round(navigation.responseStart) : null,
+          requests: resources.length, transferredBytes: resources.reduce((size, row) => size + row.transferSize, 0) };
+        if (!home) return result;
+        const firstPaint = performance.getEntriesByName('first-contentful-paint')[0];
+        const reads = {};
+        const resourcesByType = {};
+        for (const row of resources) {
+          const { pathname } = new URL(row.name);
+          const type = pathname.startsWith('/rest/v1/') ? 'supabase' : row.initiatorType;
+          const counters = resourcesByType[type] ??= { requests: 0, transferBytes: 0 };
+          counters.requests++;
+          counters.transferBytes += row.transferSize;
+          if (type === 'supabase') {
+            const endpoint = pathname.slice('/rest/v1/'.length);
+            reads[endpoint] = (reads[endpoint] ?? 0) + 1;
+          }
+        }
+        return { ...result, fcp: firstPaint ? Math.round(firstPaint.startTime) : null, lcpElement,
+          controlledByWorker: Boolean(navigator.serviceWorker?.controller), resourcesByType, reads };
+      };
+    });
+    await blockAnalytics(context);
+    await measurePaint(context);
+    let failed = false;
+    for (const path of paths) {
+      // Home uses a fresh profile and then revisits the same URL in that profile.
+      // Playwright routing disables the HTTP cache; the worker and client storage stay active.
+      const visitContext = path === '/' ? await browser.newContext({ ...devices['Pixel 7'], locale: 'he-IL' }) : context;
+      if (path === '/') {
+        await blockAnalytics(visitContext);
+        await measurePaint(visitContext);
+      }
+      const page = await visitContext.newPage();
+      const analyticsBefore = blockedAnalytics;
+      try {
+        for (const visit of path === '/' ? ['cold', 'return'] : [null]) {
+          if (visit === 'return') await page.goto('about:blank');
+          const blockedBeforeVisit = visit === 'return' ? blockedAnalytics : analyticsBefore;
+          await publicPage(page, path, core.find(([name]) => name === path)?.[1]);
+          const usefulMs = await page.evaluate(() => Math.round(performance.now()));
+          await page.waitForTimeout(visit ? 4000 : 1000);
+          const metrics = await page.evaluate(home => window.readSiteCheckMetrics(home), Boolean(visit));
+          console.log('MOBILE ' + JSON.stringify({ path, resolvedPath: new URL(page.url()).pathname, ...(visit ? { visit } : {}), usefulMs, ...metrics,
+            blockedAnalytics: blockedAnalytics - blockedBeforeVisit }));
+        }
+        console.log(`PASS Pixel 7 ${path}`);
+      } catch (error) {
+        console.log(`FAIL Pixel 7 ${path} (${error.actual ?? error.name})`);
+        failed = true;
+        if ([401, 403, 429].includes(error.actual)) break;
+      } finally {
+        await page.close();
+        if (visitContext !== context) await visitContext.close();
+      }
+    }
+    return failed;
+  } finally {
+    await context.close();
+  }
+}
+
+async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
+  assert.ok(paths.length && paths.every(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path)),
+    'Post acceptance requires explicit published /post/<slug> paths');
+  const output = 'published-post-acceptance';
+  let failed = false;
+  for (const [profile, options] of [
+    ['phone-390', devices['iPhone 13']],
+    ['phone-320', { viewport: { width: 320, height: 780 }, isMobile: true, hasTouch: true }],
+    ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
+  ]) {
+    for (const theme of ['light', 'parchment', 'dark']) {
+      const context = await browser.newContext({ ...options, locale: 'he-IL' });
+      try {
+        await context.addInitScript(preset => localStorage.setItem('sod2029:theme-preset', preset), theme);
+        await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//,
+          route => route.abort());
+        for (const [index, path] of paths.entries()) {
+          const page = await context.newPage();
+          const audioRequests = watchPostAudio(page);
+          const screenshot = async action => captureGuestEvidence(page, {
+            file: `${profile}-${theme}-${index + 1}-${action}.png`,
+            action, surface: decodeURIComponent(new URL(path, production).pathname),
+            origin: production, dataSource: 'production-public-post',
+          }, output);
+          try {
+            await publicPage(page, path);
+            const expected = sourceExpectations.get(new URL(path, production).pathname);
+            const visual = await acceptPublishedPost(page, { theme, screenshot, expected }).catch(error => error);
+            const sources = await acceptPublishedPostSources(page, { expected, audioRequests });
+            console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
+            assert.ok(!sources.issues.length && !(visual instanceof Error),
+              [...sources.issues, visual instanceof Error ? visual.message : ''].filter(Boolean).join(' · '));
+            console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(visual)}`);
+          } catch (error) {
+            failed = true;
+            await screenshot('failure').catch(() => {});
+            const details = String(error.message || error.name).split("\n")[0];
+            console.log(`FAIL Post ${profile} ${theme} ${path} (${details})`);
+            if ([401, 403, 429].includes(error.actual)) break;
+          } finally {
+            await page.close();
+          }
+        }
+      } finally {
+        await context.close();
+      }
+    }
+  }
+  return failed;
+}
+
+async function sitemapExamples(context) {
+  const getLocations = async (url) => {
+    const response = await context.request.get(url, { timeout, maxRedirects: 0 });
+    assert.equal(response.status(), 200);
+    const xml = await response.text();
+    assert(/<(sitemapindex|urlset)\b/.test(xml));
+    return [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((entry) => new URL(entry[1].replaceAll('&amp;', '&')));
+  };
+  const parts = await getLocations(production + '/sitemap.xml');
+  assert(parts.length > 0 && parts.length <= 40);
+  const pages = new Set();
+  assert(parts.every((part) => part.origin === production));
+  for (let start = 0; start < parts.length; start += 3) {
+    const lists = await Promise.all(parts.slice(start, start + 3).map((part) => getLocations(part.href)));
+    for (const page of lists.flat()) {
+      assert.equal(page.origin, production);
+      pages.add(page.pathname + page.search);
+    }
+  }
+  console.log(`PASS sitemap: ${parts.length} parts, ${pages.size} URLs listed`);
+  return sitemapFamilies.map((prefix) => {
+    const path = [...pages].find((item) => item.startsWith(prefix));
+    assert(path, `No sitemap example for ${prefix}`);
+    return [path];
+  });
+}
+
+async function guest(browser, devices, extraPaths = []) {
+  let failed = false;
+  const extra = extraPaths.map((path) => [path]);   // requested pages (SITE_CHECK_PATHS): every profile opens them
+  const blocked = [];   // profiles the edge refused (401/403/429): reported as open coverage, never bypassed
+  for (const [profile, options] of [
+    ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
+    ['phone-390', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
+    ['Pixel 7', devices['Pixel 7']],
+  ]) {
+    const context = await browser.newContext({ ...options, locale: 'he-IL' });
+    try {
+      const page = await context.newPage();
+      let routes = [...core, ...extra];
+      if (profile === 'desktop-1440') {
+        try {
+          routes = [...core, ...extra, ...otherPublic, ...await sitemapExamples(context)];
+        } catch {
+          console.log('FAIL sitemap');
+          failed = true;
+          routes = [...core, ...extra, ...otherPublic];
+        }
+      }
+      let refused = false;
+      for (const [path, heading] of routes) {
+        try {
+          await publicPage(page, path, heading);
+          if (path === '/gematria') {
+            await page.getByRole('textbox', { name: 'שם, מילה או ביטוי' }).fill('שלום', { timeout });
+            await page.getByRole('button', { name: /רגיל 376/ }).waitFor({ timeout });
+          }
+          console.log(`PASS ${profile} ${path}`);
+        } catch (error) {
+          const networkError = error.message.match(/net::ERR_[A-Z_]+/)?.[0];
+          console.log(`FAIL ${profile} ${path} (${error.actual ?? networkError ?? error.name})`);
+          if ([401, 403, 429].includes(error.actual) || /^net::ERR_(CERT|PROXY|TUNNEL)/.test(networkError ?? '')) {
+            blocked.push(`${profile} (${error.actual ?? networkError})`);
+            refused = true;
+            break;   // this profile is refused at the edge: stop it, keep testing the next profiles
+          }
+          failed = true;
+        }
+      }
+      if (refused) continue;
+      try {
+        await goto(page, production, '/2029/me/messages');
+        await page.getByRole('heading', { name: 'צריך להתחבר כדי לראות את האזור האישי' }).waitFor({ timeout });
+        console.log(`PASS ${profile} guest cannot open the personal inbox`);
+      } catch {
+        console.log(`FAIL ${profile} guest inbox access gate`);
+        failed = true;
+      }
+    } finally {
+      await context.close();
+    }
+  }
+  if (blocked.length) {
+    console.log(`BLOCKED_AT_EDGE ${blocked.join(', ')}: coverage of these profiles is open; no protection was changed or bypassed`);
+    return true;
+  }
+  return failed;
+}
+
+try {
+  assert(process.argv.length === 2, 'The guest check takes no arguments; the login check is scripts/qa-site-2029.mjs');
+  step = 'SITE_CHECK_PATHS';
+  const extraPaths = parseSiteCheckPaths(process.env.SITE_CHECK_PATHS);
+  const sourceExpectations = parsePublishedPostSources(process.env.SITE_CHECK_POST_SOURCES, extraPaths);
+  assert.ok(!sourceExpectations.size || process.env.SITE_CHECK_MOBILE_ONLY !== 'true', 'Source acceptance requires the full published Post check');
+  if (extraPaths.length) console.log(`Requested pages: ${extraPaths.join(' ')}`);
+  step = 'Chromium startup';
+  const { chromium, devices } = createRequire(import.meta.url)('playwright');
+  const installedPath = '/opt/pw-browsers/chromium';
+  const executablePath = process.env.CHROMIUM_PATH || await access(installedPath).then(() => installedPath, () => undefined);
+  const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: process.env.NO_PROXY } : undefined;
+  // SITE_CHECK_HEADED=1: a regular (headed) browser under a virtual display, so the User-Agent is the browser's own. Nothing is spoofed:
+  // the site refuses the HeadlessChrome agent by design (middleware-core.js) and that rule is neither changed nor circumvented here.
+  const headless = process.env.SITE_CHECK_HEADED !== '1';
+  const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
+  try {
+    const postPaths = extraPaths.filter(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path));
+    if (process.env.SITE_CHECK_MOBILE_ONLY === 'true') {
+      if (await mobileGuest(browser, devices, extraPaths)) process.exitCode = 1;
+    } else {
+      // A publication handoff supplies its exact paths, so it always runs the
+      // visual gate even when nothing changed in the repository.
+      if (postPaths.length && await publishedPostGuest(browser, devices, postPaths, sourceExpectations)) process.exitCode = 1;
+      if (extraPaths.length !== postPaths.length || !postPaths.length) {
+        if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
+      }
+    }
+  } finally {
+    await browser.close();
+  }
+} catch (error) {
+  console.error(`FAIL ${step} (${error.name})`);
+  process.exitCode = 1;
+}

@@ -1,0 +1,42 @@
+{
+ "purpose": "The reviewed list of SQL files (supabase/proposed/*.sql and every file named by a docs/reviews/*/apply-plan.json, except the two CL-16 files) that mention public.nodes or the rule guard. scripts/run-g1-rule-guard-sql-test.sh fails when a file outside this list mentions them, so a new proposal that reads or writes the rule tree cannot appear without a review of its order against CL-16. Reviewed 13.11.2026 by reading each file; the M0 files (the 23 files of the M0 apply plan at PR #1321 commit 4a406fed2) and the CL-13 files do not mention the rule tree and are therefore not listed. Evidence for the two writers: cl16-order-evidence/.",
+ "pattern": "\\bnodes\\b|fn_rule_compaction|trg_rule_compaction",
+ "reviewed": [
+  {
+   "file": "supabase/proposed/20261111120000_admin_suggestion_decide_decision_record_only_v1.sql",
+   "access": "reads public.nodes (SELECT of the active owner laws, lines 95-104 and 166)",
+   "effect_of_cl16": "none: CL-16 changes nothing a SELECT depends on",
+   "order_against_cl16": "free"
+  },
+  {
+   "file": "supabase/proposed/ROLLBACK_20261111120000_admin_suggestion_decide.sql",
+   "access": "reads public.nodes (line 134: refuses while system_suggestions_law v7 is active)",
+   "effect_of_cl16": "none",
+   "order_against_cl16": "free"
+  },
+  {
+   "file": "supabase/proposed/20261111120100_system_suggestions_law_v7_decision_record_only.sql",
+   "access": "WRITES public.nodes: deactivates system_suggestions_law v6 and inserts v7 (lines 67-72); then requires v6 to be byte-identical (metadata md5, lines 79-81)",
+   "effect_of_cl16": "if this file ran AFTER CL-16 it would fail its own post-check (the guard stamps metadata.rule_guard on the deactivated row, so the v6 metadata md5 changes); the 12.11.2026 laws snapshot shows system_suggestions_law v7 already active (md5 prefix a594e1fe21d4 = this file's text), so the file has already run before CL-16",
+   "order_against_cl16": "must precede CL-16; already satisfied live"
+  },
+  {
+   "file": "supabase/proposed/ROLLBACK_20261111120100_system_suggestions_law_v7.sql",
+   "access": "WRITES public.nodes: deactivates v7 and reactivates v6 (lines 19-20)",
+   "effect_of_cl16": "after CL-16 the reactivation of the retired v6 is refused as a revival (needs owner_routing.resolution and an approval reference); this rollback no longer runs",
+   "order_against_cl16": "runs only before CL-16 (or after CL-16 has been rolled back); after CL-16 it needs a new, separately approved revival"
+  },
+  {
+   "file": "supabase/proposed/20261124_writer_material_home_v7_group_source_admission_REVIEW_ONLY.sql",
+   "access": "WRITES public.nodes: refuses unless the active writer_material_home_law is v6 with md5(description) b8be155d…; deactivates v6 and inserts v7 (v6 description + sections 43-49, v6 metadata + nested group_source_admission_v1, supersedes_version 6). Reviewed 24.11.2026 (#1514, PR #1546); REVIEW ONLY, not applied.",
+   "effect_of_cl16": "CL-16 is live (24.11.2026: trg_rule_compaction_integrity_guard_v1 and its TRUNCATE trigger enabled, function md5 90b5917b1412be02f66d1f805241018c = the CL-16 AFTER body). The guard requires an unambiguous immediate predecessor and governed metadata (compaction_v1, owner_routing, g3_disposition_v1), which v7 inherits from v6, and stamps metadata.rule_guard on the retired v6. The file does not re-check v6 metadata after the write, so the stamp does not break it. Verified on a throwaway PostgreSQL 16 with the CL-16 AFTER body and the live v6 metadata: first run OK (v6 inactive and stamped, v7 active, v6 metadata keys kept, update nested); second run refused (Unexpected active writer_material_home_law v7) with nothing changed.",
+   "order_against_cl16": "runs after CL-16 (already live); no rollback file: reverting v7 is a governed supersession of its own under CL-16, with a separate ZURIEL approval"
+  },
+  {
+   "file": "supabase/proposed/ROLLBACK_20261124190000_traffic_intelligence_v12_story_2029.sql",
+   "access": "WRITES public.nodes: refuses unless the active traffic_intelligence_law is v12 (supersedes v11, story_2029_v1, text = exact v11 text md5 525452c0… + update) and no later version exists, and unless ingest_event minus the story_2029 entry is md5 1b0f1f4b…; deactivates v12 and inserts v13 (exact v11 text + withdrawal note, v11 metadata minus rule_guard + story_2029_withdrawn_v1, supersedes_version 12); restores ingest_event and re-checks md5 1b0f1f4b…. Reviewed 25.11.2026 (#1545); REVIEW ONLY, not applied.",
+   "effect_of_cl16": "CL-16 is live (function md5 90b5917b…). Reactivating the retired v11 would be a REVIVAL (refused without owner_routing.resolution and an approval reference), so the rollback is a forward SUPERSESSION v12 -> v13 in one transaction. Verified on a throwaway PostgreSQL 16 with the CL-16 AFTER body, the exact live v11 text and metadata and the exact live ingest_event (tests/sql/traffic-v12-story-20261124): apply v12 OK, second apply refused, rollback OK (v12 inactive and stamped, v13 active, ingest_event back to 1b0f1f4b…), second rollback refused, re-apply of v12 after rollback refused.",
+   "order_against_cl16": "runs after CL-16 (already live) and only after the v12 migration"
+  }
+ ]
+}

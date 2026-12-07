@@ -3,6 +3,12 @@
 // Deploy with verify_jwt=false because the handler enforces its own service-to-service boundary.
 // v47 behavior remains: Single-Mind Trunk Closure: metatron_context before each normal response.
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { waAdmin as waGreen } from "../_shared/waGreen.ts";
+import { renderWhatsappReply, whatsappContinuationLink, hasContinuityCue, hasDepthCue, SOURCE_ACK_TEXT, SOURCE_ACK_TEXT_DOC } from "../_shared/waRazielRender.ts";
+import {
+  parseRazielNavigationRequest, resolveRazielNavigationAction, resolveRazielNavigationFollowUp, razielNavigationNeedsFocus,
+  razielNavigationWhatsappText, razielNavigationIsClarification, razielWhatsappVerifiedFocus,
+} from "../_shared/razielNavigationActions.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
 const CHRISTINA_PHONE = "972507555102";
@@ -26,7 +32,7 @@ const SERVICES_INTENT = /(מה אתה|מה אפשר|מה יש|שירות|יכו�
 const EN_DOMINANT = (t) => (t.match(/[a-zA-Z]/g)||[]).length > (t.match(/[א-ת]/g)||[]).length * 1.5;
 const ACCOUNT_INTENT = /(יש לי (כבר )?חשבון|כבר יש לי חשבון|כבר נרשמתי|כבר רשומ|יש לי משתמש|יש לי מנוי|רשומ באתר|נרשמתי לאתר|יש לי כרטיס|קיים לי חשבון|כבר חבר)/i;
 const EMAIL_RE = /[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}/i;
-const CODE_RE = /\b(\d{6})\b/;
+const EMAIL_OTP_CODE_RE = /\b(\d{6,10})\b/;
 const CANCEL_RE = /^(ביטול|בטל|עצור|לא עכשיו|אחר כך)\b/;
 const LINK_FLOW_TTL_MIN = 20;
 const GREETING_RE = /^(היי|הי|שלום|אהלן|הלו|אולן|בוקר טוב|ערב טוב|צהריים טובים|לילה טוב|מה קורה|מה נשמע|מה המצב|מי אתה|נעים מאוד)/i;
@@ -35,12 +41,105 @@ const isOpenerMsg = (t) => { const c = (t || "").replace(RAZIEL_TRIGGER, "").tri
 const sb = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "");
 let trace = [];
 
+async function traceHash(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value || "")));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function beginRazielTrace(chatId, message) {
+  try {
+    const traceId = crypto.randomUUID();
+    const rootSpanId = crypto.randomUUID();
+    const startedAt = new Date().toISOString();
+    const chatHash = await traceHash(chatId);
+    const inputHash = await traceHash(message);
+    const { data, error } = await sb.rpc("op_trace_begin_v1", {
+      p_trace_id: traceId,
+      p_root_span_id: rootSpanId,
+      p_context: {
+        capability: "wa-raziel:reply",
+        surface: "edge:wa-raziel",
+        channel: "whatsapp",
+        locale: "he",
+        identity_class: "service",
+        subject_ref: "wa-chat:sha256:" + chatHash,
+        owner_ref: "raziel_companion_layer_law v3 + system_suggestions_law v5",
+        root_name: "wa-raziel:reply",
+        replay: { inputRef: "sha256:" + inputHash },
+      },
+      p_started_at: startedAt,
+    });
+    if (error || !data) return null;
+    return { traceId, rootSpanId, startedAt, inputHash };
+  } catch { return null; }
+}
+async function recordRazielSpan(t, { spanId, kind, name, startedAt, endedAt, outcome, detail }) {
+  if (!t) return;
+  try {
+    await sb.rpc("op_trace_record_span_v1", {
+      p_trace_id: t.traceId,
+      p_span_id: spanId,
+      p_parent_span_id: t.rootSpanId,
+      p_kind: kind,
+      p_name: name,
+      p_started_at: startedAt,
+      p_ended_at: endedAt,
+      p_outcome: outcome,
+      p_detail: detail || {},
+    });
+  } catch { /* tracing must not change reply behavior */ }
+}
+async function finishRazielTrace(t, outcome, stopReason = null) {
+  if (!t) return;
+  try {
+    await sb.rpc("op_trace_finish_v1", {
+      p_trace_id: t.traceId,
+      p_root_span_id: t.rootSpanId,
+      p_outcome: outcome,
+      p_ended_at: new Date().toISOString(),
+      p_stop_reason: stopReason,
+    });
+  } catch { /* tracing must not change reply behavior */ }
+}
+async function logRazielTokens(usage, t, spanId) {
+  if (!usage) return null;
+  try {
+    const row = {
+      source: "wa-raziel",
+      kind: "raziel_reply",
+      model: MODEL,
+      input_tokens: Number(usage?.input_tokens || 0),
+      output_tokens: Number(usage?.output_tokens || 0),
+      trace_id: t?.traceId || null,
+      span_id: t?.traceId ? spanId : null,
+    };
+    let { data, error } = await sb.from("ai_token_log").insert(row).select("id").maybeSingle();
+    if (error) {
+      ({ data, error } = await sb.from("ai_token_log").insert({
+        source: "wa-raziel", kind: "raziel_reply", model: MODEL,
+        input_tokens: row.input_tokens, output_tokens: row.output_tokens,
+      }).select("id").maybeSingle());
+    }
+    if (error) return null;
+    const id = Number(data?.id) || null;
+    if (id && t) {
+      try {
+        await sb.rpc("op_trace_link_ai_cost_v1", {
+          p_trace_id: t.traceId,
+          p_span_id: spanId,
+          p_ai_token_log_id: id,
+        });
+      } catch { /* cost linkage must not block reply behavior */ }
+    }
+    return id;
+  } catch { return null; }
+}
+
 async function waAdmin(method, payload) {
-  const { data } = await sb.rpc("wa_admin", { p_method: method, p_payload: payload, p_http: "POST" });
+  const data = await waGreen(sb, method, payload, "POST");
   return data;
 }
 async function waAdminGet(method, payload) {
-  const { data } = await sb.rpc("wa_admin", { p_method: method, p_payload: payload, p_http: "GET" });
+  const data = await waGreen(sb, method, payload, "GET");
   return data;
 }
 function pick(v) { return (Array.isArray(v) ? v : (v?.result ?? [])); }
@@ -115,22 +214,12 @@ async function savePersonalData(userRef, chatId, text) {
   } catch { /* noop */ }
 }
 
-async function metatronAlerted(phone) {
-  if (!phone) return true;
-  const since = new Date(); since.setUTCHours(0, 0, 0, 0);
-  const { data } = await sb.from("wa_bot_log").select("id").eq("sender", phone).eq("action", "raziel_metatron_alert").gte("created_at", since.toISOString()).limit(1).maybeSingle();
-  return !!data;
-}
-async function alertZuriel(phone, name, question, channel) {
-  try {
-    const p = String(phone || "").replace(/[^0-9]/g, "");
-    if (!p || p === ZURIEL.replace(/[^0-9]/g, "")) return;
-    if (await metatronAlerted(p)) return;
-    const q = (question || "").replace(/\s+/g, " ").trim().slice(0, 160);
-    const msg = `🔔 מטטרון · רזיאל ענה\n👤 ${name || "—"} (${p})\n💬 ${q || "—"}\n📍 ${channel}\n\nהתגובה נשלחה כרגיל. לניתוב/החלטה: ${SITE}/admin`;
-    await waAdmin("sendMessage", { chatId: ZURIEL, message: msg });
-    await logBot({ group_id: channel, msg_id: "metatron:" + p + ":" + Date.now(), sender: p, sender_name: name || "", text_in: q, reply_out: "[metatron-alert]", action: "raziel_metatron_alert" });
-  } catch { /* best-effort */ }
+// Raziel-activity notice: NO direct WhatsApp send. Opt-in admin:raziel_activity preference (default OFF) creates a
+// bounded user_notifications row (coarse channel only — no prompt, no name, no phone, no link); the unified
+// notification pipeline (user_notifications -> bot_outbox -> wa-system-outbox) decides delivery.
+async function alertZuriel(phone, _name, _question, channel) {
+  try { await sb.rpc("fn_raziel_activity_notify", { p_sender: String(phone || ""), p_channel: String(channel || "") }); }
+  catch { /* best-effort */ }
 }
 
 async function alreadyDone(msgId, action = "christina_auto") {
@@ -343,6 +432,7 @@ async function postFacts(query) {
 async function razielRespond(text, chatId, quotedId, opts = {}) {
   const cleanText = text.replace(RAZIEL_TRIGGER, "").trim();
   if (!cleanText) return { status: "permanent_error" };
+  const opTrace = await beginRazielTrace(chatId, cleanText);
   const { facts, values } = await buildFacts(cleanText);
   const convNote = await convergenceInsight(values);
   const posts = await postFacts(cleanText);
@@ -356,6 +446,8 @@ async function razielRespond(text, chatId, quotedId, opts = {}) {
   const system = RAZIEL_SYSTEM + rulesBlock + ((opts.teach) ? TEACH_ADDON : "");
   const user = `${dialogueBlock}ההודעה הנוכחית:\n"""\n${cleanText.slice(0,4000)}\n"""\n\nערכי-מנוע אפשריים למילות ההודעה (intent_before_compute_law — רלוונטי רק אם מבקשים לבדוק נושא-גימטריה מפורש; אם שיחתי/תודה/תמשיך — התעלם):\n${facts||"(לא זוהו ערכים)"}${convNote}${posts?`\n\nמתוך הפוסטים באתר (הישען על אלה — זה החומר שלנו, וציין מאיפה):\n${posts}`:""}${ctxText}${opts.extra||""}${wantsLearn?"\n\nהמשתמש רוצה ללמוד.":""}\n\nכתוב מענה לפי חוקי הברזל — קודם הבן כוונה (חוק 10), ורק אז אולי גימטריה.`;
   const guardian = () => sendGuardianFallback(cleanText, chatId, quotedId, facts, convNote, opts.welcome, mtx);
+  const modelSpanId = crypto.randomUUID();
+  const modelStartedAt = new Date().toISOString();
   let resp;
   try {
     resp = await fetch("https://api.anthropic.com/v1/messages",{
@@ -364,31 +456,317 @@ async function razielRespond(text, chatId, quotedId, opts = {}) {
     });
   } catch (e) {
     trace.push({ step: "ai_throw", e: String(e) });
+    const endedAt = new Date().toISOString();
+    await recordRazielSpan(opTrace, {
+      spanId: modelSpanId, kind: "model_call", name: "wa-raziel:anthropic-reply",
+      startedAt: modelStartedAt, endedAt, outcome: "provider_error",
+      detail: {
+        capability: "wa-raziel:reply", owner_ref: "raziel_companion_layer_law v3",
+        provider: "anthropic", model: MODEL, intelligence_level: "deep",
+        output_use: "not_applicable", stop_reason: "provider_throw",
+        resources: { api_calls: 1, latency_ms: Math.max(0, Date.parse(endedAt) - Date.parse(modelStartedAt)) },
+        cost: { certainty: "unknown" },
+        replay: { inputRef: "sha256:" + (opTrace?.inputHash || "") },
+        privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
+      },
+    });
+    await finishRazielTrace(opTrace, "failed_with_reason", "provider_throw");
     if (opts.lastAttempt) { await guardian(); return { status: "refused_with_fallback" }; }
     return { status: "retryable_error" };
   }
   if (!resp.ok) {
     trace.push({ step: "ai_http", st: resp.status });
+    const endedAt = new Date().toISOString();
+    await recordRazielSpan(opTrace, {
+      spanId: modelSpanId, kind: "model_call", name: "wa-raziel:anthropic-reply",
+      startedAt: modelStartedAt, endedAt, outcome: "provider_error",
+      detail: {
+        capability: "wa-raziel:reply", owner_ref: "raziel_companion_layer_law v3",
+        provider: "anthropic", model: MODEL, intelligence_level: "deep",
+        output_use: "not_applicable", stop_reason: "anthropic_" + resp.status,
+        resources: { api_calls: 1, latency_ms: Math.max(0, Date.parse(endedAt) - Date.parse(modelStartedAt)) },
+        cost: { certainty: "unknown" },
+        replay: { inputRef: "sha256:" + (opTrace?.inputHash || "") },
+        privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
+      },
+    });
+    await finishRazielTrace(opTrace, "failed_with_reason", "anthropic_" + resp.status);
     if (TRANSIENT_HTTP.has(resp.status) && !opts.lastAttempt) return { status: "retryable_error" };
     await guardian(); return { status: "refused_with_fallback" };
   }
   let d;
   try { d = await resp.json(); }
-  catch { if (opts.lastAttempt) { await guardian(); return { status: "refused_with_fallback" }; } return { status: "retryable_error" }; }
+  catch {
+    const endedAt = new Date().toISOString();
+    await recordRazielSpan(opTrace, {
+      spanId: modelSpanId, kind: "model_call", name: "wa-raziel:anthropic-reply",
+      startedAt: modelStartedAt, endedAt, outcome: "failed_with_reason",
+      detail: {
+        capability: "wa-raziel:reply", owner_ref: "raziel_companion_layer_law v3",
+        provider: "anthropic", model: MODEL, output_use: "not_applicable", stop_reason: "provider_json_parse",
+        resources: { api_calls: 1, latency_ms: Math.max(0, Date.parse(endedAt) - Date.parse(modelStartedAt)) },
+        cost: { certainty: "unknown" },
+        replay: { inputRef: "sha256:" + (opTrace?.inputHash || "") },
+        privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
+      },
+    });
+    await finishRazielTrace(opTrace, "failed_with_reason", "provider_json_parse");
+    if (opts.lastAttempt) { await guardian(); return { status: "refused_with_fallback" }; }
+    return { status: "retryable_error" };
+  }
+  const modelEndedAt = new Date().toISOString();
   const refused = d?.stop_reason === "refusal";
   let reply = refused ? "" : (d?.content||[]).filter((c)=>c.type==="text").map((c)=>c.text).join("\n").trim();
+  await recordRazielSpan(opTrace, {
+    spanId: modelSpanId, kind: "model_call", name: "wa-raziel:anthropic-reply",
+    startedAt: modelStartedAt, endedAt: modelEndedAt, outcome: reply ? "success" : "failed_with_reason",
+    detail: {
+      capability: "wa-raziel:reply", owner_ref: "raziel_companion_layer_law v3",
+      provider: "anthropic", model: MODEL, intelligence_level: "deep",
+      output_use: reply ? "used" : "not_applicable", stop_reason: refused ? "provider_refusal" : (!reply ? "empty_output" : null),
+      resources: {
+        input_tokens: d?.usage?.input_tokens ?? null, output_tokens: d?.usage?.output_tokens ?? null,
+        api_calls: 1, latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt)),
+      },
+      cost: { certainty: "unknown" },
+      replay: { inputRef: "sha256:" + (opTrace?.inputHash || "") },
+      privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
+    },
+  });
+  await logRazielTokens(d?.usage, opTrace, modelSpanId);
   if (refused || !reply) {
     await guardian();
+    await finishRazielTrace(opTrace, "success", refused ? "guardian_fallback_refusal" : "guardian_fallback_empty");
     return { status: "refused_with_fallback" };
   }
-  try { await sb.from("ai_token_log").insert({source:"wa-raziel",kind:"raziel_reply",model:MODEL,input_tokens:d?.usage?.input_tokens||0,output_tokens:d?.usage?.output_tokens||0}); } catch { /* noop */ }
   if (opts.welcome) reply = opts.welcome + reply;
   const payload = { chatId, message: reply };
   if (quotedId) payload.quotedMessageId = quotedId;
   const okId = await sendVerified(payload);
   if (!okId) await enqueueOutbox("raziel:"+(quotedId||chatId), chatId, reply, cleanText);
+  await finishRazielTrace(opTrace, "success", okId ? null : "queued_outbox");
   return { status: "answered" };
 }
+// ===== Thin transport adapter → ONE Raziel Core (ai-analyze persona=raziel), RAZIEL_WHATSAPP_2029_NATIVE_CUTOVER_V2 =====
+// New DM traffic gets its semantic response from the SAME ai-analyze Raziel Core the site uses. This adapter owns only
+// transport: Green receive/send, identity (fn_raziel_identity), retries/outbox/logging. The trusted_channel input is honored by
+// ai-analyze ONLY because this call carries the service-role key; linked sender => user context (never admin), unlinked => anon.
+// Legacy razielRespond/buildFacts/fn_all_methods/direct-Anthropic stay in-file for the (disabled) group path only; DM no longer uses them.
+const SB_URL_ENV = Deno.env.get("SUPABASE_URL") ?? "";
+const SB_SVC_ENV = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const MAX_SOURCE_BYTES = 5 * 1024 * 1024;
+const SOURCE_NOTICE = "\n\n(הקובץ נשמר אצלנו בפרטיות וממתין לבדיקה — הוא לא מפורסם ולא נחשב ממצא.)";
+
+function inboundMedia(m) {
+  const t = String(m?.typeMessage || "");
+  const mime = String(m?.mimeType || (m?.fileMessageData?.mimeType) || "").toLowerCase();
+  const url = String(m?.downloadUrl || m?.fileMessageData?.downloadUrl || "");
+  if (!url) return null;
+  if (t === "imageMessage") return { url, kind: "image", mime: mime.startsWith("image/") ? mime : "image/jpeg", caption: String(m?.caption || m?.fileMessageData?.caption || "") };
+  if (t === "documentMessage" && mime === "application/pdf") return { url, kind: "document", mime, caption: String(m?.caption || m?.fileMessageData?.caption || "") };
+  return null;
+}
+function providerMediaUrl(raw) {
+  try {
+    const u = new URL(String(raw || "").trim());
+    if (u.protocol !== "https:" || !u.hostname) return "";
+    return u.toString();
+  } catch { return ""; }
+}
+async function msgUuid(msgId) {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("wa-raziel-source:" + msgId));
+  const x = [...new Uint8Array(h)].slice(0, 16).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${x.slice(0,8)}-${x.slice(8,12)}-4${x.slice(13,16)}-a${x.slice(17,20)}-${x.slice(20,32)}`;
+}
+// Rehost inbound DM media into the existing PRIVATE submission-inbox under the 2029 owner convention
+// (contributors/<id>/ else accounts/<uid>/), then bind via the single service-only RPC (pending, private ref only).
+async function ingestInboundSource(media, phone, idn, msgId, ts) {
+  const url = providerMediaUrl(media.url);
+  if (!url || !idn?.user_id) return null;
+  const res = await fetch(url);
+  if (!res.ok) return null;
+  const buf = new Uint8Array(await res.arrayBuffer());
+  if (buf.byteLength === 0 || buf.byteLength > MAX_SOURCE_BYTES) return null;
+  const ext = media.mime === "application/pdf" ? "pdf" : media.mime.includes("png") ? "png" : media.mime.includes("webp") ? "webp" : media.mime.includes("gif") ? "gif" : "jpg";
+  const d = new Date((Number(ts) || Date.now() / 1000) * 1000);
+  // Contributor prefix only when the contributor is explicitly bound to the linked user (contributors.user_id === idn.user_id).
+  // A phone-only contributor match (fn_raziel_identity) is not proof; default to the account path. Mirrors wa_raziel_intake_source_v1.
+  let boundContributorId = null;
+  if (idn?.contributor?.id) {
+    const { data: c } = await sb.from("contributors").select("id,user_id,active").eq("id", idn.contributor.id).maybeSingle();
+    if (c?.id && c.active !== false && c.user_id && String(c.user_id) === String(idn.user_id)) boundContributorId = c.id;
+  }
+  const owner = boundContributorId ? `contributors/${boundContributorId}` : `accounts/${idn.user_id}`;
+  const path = `sod1820/2029/${owner}/${d.getUTCFullYear()}/${String(d.getUTCMonth() + 1).padStart(2, "0")}/${await msgUuid(msgId)}/${media.kind}/original.${ext}`;
+  const up = await sb.storage.from("submission-inbox").upload(path, buf, { contentType: media.mime, upsert: false });
+  if (up.error && !/exist|duplicate|409/i.test(String(up.error.message || up.error.statusCode || ""))) return null;   // already-exists = retry of the same message
+  const { data, error } = await sb.rpc("wa_raziel_intake_source_v1", { p_sender: phone, p_storage_path: path, p_caption: media.caption || null, p_role: "source" });
+  if (error || !data?.ok) return null;
+  return { contribution_id: data.contribution_id, storage_object_id: data.storage_object_id };
+}
+
+// ── RAZIEL_CANONICAL_NAVIGATION_ACTIONS_V1 ──────────────────────────────────────────────────────────────────────────
+// Explicit navigation requests ("תן לי את דף המספר 73", "פתח את העולם") are answered by the SAME shared resolver the site
+// uses: no Raziel core call, no model, no URL from model output. The link is built from the closed canonical route table and the
+// production origin (SITE, https) only. The conversation focus is VERIFIED chat evidence of the latest CONTINUOUS topic only
+// (see razielWhatsappVerifiedFocus): a typed numeral, a short gematria question whose value the canonical RPC computes, or a
+// canonical page link Raziel itself sent. An unrelated message ends the topic; Raziel's own prose is never a source.
+const NAV_FOCUS_WINDOW_SEC = 6 * 3600;
+const NAV_FOCUS_MESSAGES = 12;
+async function recentChatNewestFirst(chatId, skipMsgId, { keepEmpty = false } = {}) {
+  try {
+    const hist = await waAdmin("getChatHistory", { chatId, count: NAV_FOCUS_MESSAGES + 4 });
+    const floor = Math.floor(Date.now() / 1000) - NAV_FOCUS_WINDOW_SEC;
+    return pick(hist)
+      .filter((m) => m.idMessage !== skipMsgId && Number(m.timestamp || 0) >= floor)
+      .sort((a, b) => Number(b.timestamp) - Number(a.timestamp))
+      .map((m) => ({ outgoing: m.type === "outgoing", text: String(m.textMessage || m.extendedTextMessage?.text || m.caption || "") }))
+      .filter((m) => keepEmpty || m.text)
+      .slice(0, NAV_FOCUS_MESSAGES);
+  } catch { return []; }
+}
+// A numeral may answer Raziel's own "לאיזה מספר תרצה שאפתח דף?" — and only that. The newest message before this one must be
+// the canonical clarification (so it is also Raziel's last message and no user message, including a captionless media message,
+// sits between). Fails closed: no history, a stale window or any other message ⇒ false.
+async function lastRazielMessageIsClarification(chatId, skipMsgId) {
+  const [previous] = await recentChatNewestFirst(chatId, skipMsgId, { keepEmpty: true });
+  return Boolean(previous && previous.outgoing && razielNavigationIsClarification(previous.text));
+}
+// Entry gate for a numeral-only DM. Such a message is otherwise dropped by the text gate (it has no Hebrew letters); it is admitted
+// only when it is a canonical 1–999999 numeral without a leading zero (the shared follow-up resolver decides) AND answers the clarification.
+const NUMERAL_ONLY = /^\s*\d{1,12}\s*$/;
+async function numeralAnswersClarification(chatId, msgId, text) {
+  if (!NUMERAL_ONLY.test(String(text || ""))) return false;
+  if (resolveRazielNavigationFollowUp({ text })?.type !== "navigate") return false;
+  return await lastRazielMessageIsClarification(chatId, msgId);
+}
+async function verifiedNavigationFocus(chatId, skipMsgId) {
+  const subject = razielWhatsappVerifiedFocus(await recentChatNewestFirst(chatId, skipMsgId, { keepEmpty: true }), SITE);
+  if (!subject) return null;
+  if (subject.kind === "number") return { number: subject.value, source: "conversation" };
+  const methods = await allMethods(subject.label);   // existing canonical engine RPC (fn_all_methods); never a model
+  const value = Number(methods?.["רגיל"]);
+  return Number.isInteger(value) && value >= 1 && value <= 999999 ? { number: value, source: "conversation" } : null;
+}
+async function respondWithNavigation(cleanText, chatId, quotedId) {
+  let action = null;
+  const request = parseRazielNavigationRequest(cleanText);
+  if (request) {
+    const focus = razielNavigationNeedsFocus(request) ? await verifiedNavigationFocus(chatId, quotedId) : null;
+    action = resolveRazielNavigationAction({ request, focus });
+  } else if (/^\s*(?:(?:ה)?מספר\s+)?\d{1,12}\s*$/.test(cleanText)) {
+    // A numeral answers Raziel's own "לאיזה מספר תרצה שאפתח דף?" — only when that question is the message right before it.
+    if (await lastRazielMessageIsClarification(chatId, quotedId)) action = resolveRazielNavigationFollowUp({ text: cleanText });
+  }
+  if (!action) return null;
+  const reply = razielNavigationWhatsappText(action, SITE);
+  if (!reply) return null;   // never send a malformed/empty link; the normal path answers instead
+  trace.push({ step: "navigation", intent: action.intent, type: action.type, model_calls: 0 });
+  const payload = { chatId, message: reply };
+  if (quotedId) payload.quotedMessageId = quotedId;
+  const okId = await sendVerified(payload);
+  if (!okId) await enqueueOutbox("raziel-nav:" + (quotedId || chatId), chatId, reply, cleanText);
+  return { status: "answered" };
+}
+
+async function razielCoreRespond(text, chatId, quotedId, opts = {}) {
+  const cleanText = String(text || "").replace(RAZIEL_TRIGGER, "").trim();
+  const hasSource = !!opts.source;
+  if (!cleanText && !hasSource) return { status: "permanent_error" };
+  if (!hasSource) {
+    const navigated = await respondWithNavigation(cleanText, chatId, quotedId);
+    if (navigated) return navigated;
+    // A numeral-only message was admitted solely to answer the clarification. If that no longer resolves, it is dropped
+    // like any other numeral-only message: no Raziel core, no model.
+    if (opts.numeralAnswerOnly) return { status: "permanent_error" };
+  }
+  const opTrace = await beginRazielTrace(chatId, cleanText || "[source]");
+  const sender = String(chatId).replace("@c.us", "");
+  // Context isolation: an attached source is answered from the source + the current ask only. Prior dialogue (and, in
+  // ai-analyze, personal memory) is added only when THIS message explicitly asks to continue earlier conversation.
+  const continuity = hasContinuityCue(cleanText);
+  const depth = hasDepthCue(cleanText);   // Surface Profile v1: concise first answer unless this message explicitly asks for depth
+  const dialogue = hasSource && !continuity ? "" : await recentDialogue(chatId, 6, quotedId);
+  const startedAt = new Date().toISOString();
+  const spanId = crypto.randomUUID();
+  let resp, data = null;
+  try {
+    resp = await fetch(`${SB_URL_ENV}/functions/v1/ai-analyze`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SB_SVC_ENV, Authorization: `Bearer ${SB_SVC_ENV}` },
+      body: JSON.stringify({
+        persona: "raziel", surface: "whatsapp",
+        subject: (cleanText || "מקור שנשלח בוואטסאפ").slice(0, 300),
+        context: dialogue ? ("שיחה קודמת בוואטסאפ:\n" + dialogue).slice(0, 600) : "",
+        trusted_channel: { channel: "whatsapp", sender, depth, ...(hasSource ? { media: opts.source, continuity } : {}) },
+      }),
+    });
+    data = await resp.json().catch(() => null);
+  } catch (e) {
+    trace.push({ step: "core_throw", e: String(e) });
+    resp = null;
+  }
+  const endedAt = new Date().toISOString();
+  const coreFail = !resp || !resp.ok || !data;
+  await recordRazielSpan(opTrace, {
+    spanId, kind: "model_call", name: "wa-raziel:ai-analyze-core", startedAt, endedAt,
+    outcome: coreFail ? "provider_error" : "success",
+    detail: {
+      capability: "wa-raziel:reply", owner_ref: "raziel_companion_layer_law v3",
+      provider: "internal:ai-analyze", model: data?.model ?? "unknown", intelligence_level: data?.intelligence_level ?? "unknown",
+      output_use: coreFail ? "not_applicable" : "used", stop_reason: coreFail ? ("core_" + (resp?.status ?? "throw")) : (data?.degraded ? "degraded" : null),
+      resources: { api_calls: 1, latency_ms: Math.max(0, Date.parse(endedAt) - Date.parse(startedAt)) },
+      cost: { certainty: "unknown" },
+      replay: { inputRef: "sha256:" + (opTrace?.inputHash || "") },
+      privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
+    },
+  });
+  if (coreFail) {
+    await finishRazielTrace(opTrace, "failed_with_reason", "core_" + (resp?.status ?? "throw"));
+    if (resp && !TRANSIENT_HTTP.has(resp.status) && resp.status < 500) { /* permanent core error → static fallback below */ }
+    else if (!opts.lastAttempt) return { status: "retryable_error" };
+    await sendStaticFallback(chatId, quotedId, opts.welcome);
+    return { status: "refused_with_fallback" };
+  }
+  // Degraded = ai-analyze already exhausted its own provider retries (genuine transient failure): one bounded extra attempt.
+  if (data?.degraded && !opts.lastAttempt && opts.allowDegradedRetry) { await finishRazielTrace(opTrace, "failed_with_reason", "core_degraded"); return { status: "retryable_error" }; }
+  // A 200 response is paid-for: normalize its envelope locally (never raw JSON/fences to WhatsApp). An envelope that cannot
+  // be normalized fails closed to the short human fallback — no further paid model attempt solely because of response shape.
+  const reply0 = renderWhatsappReply(data);
+  let reply = reply0;
+  if (!reply) {
+    await finishRazielTrace(opTrace, "failed_with_reason", "core_empty");
+    await sendStaticFallback(chatId, quotedId, hasSource ? "" : opts.welcome);
+    return { status: "refused_with_fallback" };
+  }
+  const contLink = whatsappContinuationLink(data, SITE);   // deterministic server-set continuation_href only; never from prose
+  if (contLink) reply += "\n\n" + contLink;
+  if (hasSource) reply += SOURCE_NOTICE;
+  else if (opts.welcome) reply = opts.welcome + reply;
+  const payload = { chatId, message: reply };
+  if (quotedId) payload.quotedMessageId = quotedId;
+  const okId = await sendVerified(payload);
+  if (!okId) await enqueueOutbox("raziel:" + (quotedId || chatId), chatId, reply, cleanText);
+  await finishRazielTrace(opTrace, "success", okId ? null : "queued_outbox");
+  return { status: "answered" };
+}
+async function sendSourceAck(chatId, phone, msgId, kind) {
+  try {
+    if (await alreadyDone(msgId, "raziel_dm_ack")) return;
+    const { data: got } = await sb.rpc("fn_raziel_claim", { p_key: "raziel:ack:" + msgId });
+    if (got === false) return;
+    const ok = await sendVerified({ chatId, message: kind === "document" ? SOURCE_ACK_TEXT_DOC : SOURCE_ACK_TEXT, quotedMessageId: msgId });
+    await logBot({ group_id: chatId, msg_id: msgId, sender: phone, sender_name: "DM", text_in: "[source-ack]", reply_out: ok ? "[ack-sent]" : "[ack-failed]", action: "raziel_dm_ack" });
+  } catch (e) { trace.push({ step: "source_ack", e: String(e) }); }
+}
+async function sendStaticFallback(chatId, quotedId, welcome) {
+  const msg = (welcome || "") + "לא הצלחתי לענות על זה כרגע — נסה שוב בעוד רגע. 🌳\n— רזיאל · סוד 1820";
+  const payload = { chatId, message: msg };
+  if (quotedId) payload.quotedMessageId = quotedId;
+  const okId = await sendVerified(payload);
+  if (!okId) await enqueueOutbox("raziel-fb:" + (quotedId || chatId), chatId, msg, "");
+}
+
 const rzOk = (s) => s === "answered" || s === "refused_with_fallback";
 
 async function initiativeBudget(chatId) {
@@ -563,8 +941,11 @@ async function handleAllDMs(nowSec, policy) {
   for (const chatId of Object.keys(byChat).slice(0, MAX_DM_CHATS_PER_RUN)) {
     const m = byChat[chatId];
     const msgId = m.idMessage; if (!msgId || await alreadyDone(msgId, "raziel_dm")) continue;
-    const text = m.textMessage || m.extendedTextMessageData?.text || "";
-    if (clean(text).length < 1) continue;
+    const media = inboundMedia(m);
+    const text = m.textMessage || m.extendedTextMessageData?.text || (media ? media.caption : "") || "";
+    // A message with no Hebrew letters is dropped here as before — except a numeral that answers Raziel's clarification question.
+    const numeralOnlyAdmission = clean(text).length < 1 && !media;
+    if (numeralOnlyAdmission && !(await numeralAnswersClarification(chatId, msgId, text))) continue;
     const phone = chatId.replace("@c.us","");
     if (owned.has(phone)) continue;
     const claimKey = "raziel:dm:" + msgId;
@@ -600,7 +981,7 @@ async function handleAllDMs(nowSec, policy) {
         let msg;
         if (em) {
           const sent = await startEmailOtp(em.toLowerCase());
-          if (sent) { await setLinkFlow(phone, "awaiting_code", em.toLowerCase()); msg = `מצוין, שלחתי קוד בן 6 ספרות למייל ${em}. מה הקוד?\n— רזיאל · סוד 1820`; }
+          if (sent) { await setLinkFlow(phone, "awaiting_code", em.toLowerCase()); msg = `מצוין, שלחתי קוד כניסה למייל ${em}. מה הקוד?\n— רזיאל · סוד 1820`; }
           else { await clearLinkFlow(phone); msg = `לא הצלחתי למצוא חשבון עם ${em}. אם יש מייל אחר — שלח אותו. להרשמה: ${regUrlLink}\n— רזיאל · סוד 1820`; }
         } else {
           msg = `כדי לחבר את הוואטסאפ לחשבון — מה המייל שאיתו נרשמת? (או ביטול)\n— רזיאל · סוד 1820`;
@@ -610,7 +991,7 @@ async function handleAllDMs(nowSec, policy) {
         continue;
       }
       if (flow?.state === "awaiting_code") {
-        const code = (text.match(CODE_RE) || [])[1];
+        const code = (text.match(EMAIL_OTP_CODE_RE) || [])[1];
         const otherEmail = (text.match(EMAIL_RE) || [])[0];
         let msg; let outcome = "[link-code]";
         if (code && flow.email) {
@@ -623,15 +1004,15 @@ async function handleAllDMs(nowSec, policy) {
           } else {
             const att = (flow.attempts || 0) + 1;
             if (att >= 4) { await clearLinkFlow(phone); msg = `הקוד לא הסתדר. אפשר לנסות שוב מאוחר יותר, או לחבר דרך האתר: ${regUrlLink}\n— רזיאל · סוד 1820`; outcome = "[link-fail]"; }
-            else { await setLinkFlow(phone, "awaiting_code", flow.email, att); msg = `הקוד לא תואם. נסה שוב — מה 6 הספרות? (או ביטול)\n— רזיאל · סוד 1820`; outcome = "[link-code-retry]"; }
+            else { await setLinkFlow(phone, "awaiting_code", flow.email, att); msg = `הקוד לא תואם. נסה שוב — מה הקוד המלא שקיבלת במייל? (או ביטול)\n— רזיאל · סוד 1820`; outcome = "[link-code-retry]"; }
           }
         } else if (otherEmail) {
           const sent = await startEmailOtp(otherEmail.toLowerCase());
-          if (sent) { await setLinkFlow(phone, "awaiting_code", otherEmail.toLowerCase()); msg = `שלחתי קוד חדש ל-${otherEmail}. מה 6 הספרות?\n— רזיאל · סוד 1820`; }
+          if (sent) { await setLinkFlow(phone, "awaiting_code", otherEmail.toLowerCase()); msg = `שלחתי קוד חדש ל-${otherEmail}. מה הקוד שקיבלת?\n— רזיאל · סוד 1820`; }
           else { await clearLinkFlow(phone); msg = `לא מצאתי חשבון עם ${otherEmail}. להרשמה: ${regUrlLink}\n— רזיאל · סוד 1820`; }
           outcome = "[link-email]";
         } else {
-          msg = `כמעט שם. שלחתי קוד בן 6 ספרות למייל שלך — מה הקוד? (או ביטול)\n— רזיאל · סוד 1820`;
+          msg = `כמעט שם. שלחתי קוד כניסה למייל שלך — מה הקוד? (או ביטול)\n— רזיאל · סוד 1820`;
         }
         const okId = await sendVerified({ chatId, message: msg }); if (!okId) await enqueueOutbox("raziel-link:"+msgId, chatId, msg, text);
         await logBot({ group_id: chatId, msg_id: msgId, sender: phone, sender_name: "DM-anon", text_in: text.slice(0,500), reply_out: outcome, action: "raziel_dm" });
@@ -685,9 +1066,23 @@ async function handleAllDMs(nowSec, policy) {
         welcome = lastThread ? `שלום שוב. בפעם הקודמת עסקנו ב: ${String(lastThread).slice(0,80)}.\n\n` : "שלום שוב.\n\n";
       }
     }
-    const extra = SERVICES_INTENT.test(text) ? await servicesText() : "";
     const priorRetries = await countAiRetries(msgId);
-    const res = await razielRespond(text, chatId, msgId, { userRef, isDM: true, welcome, ctx, teach: policy.teach_mode, extra, lastAttempt: priorRetries + 1 >= MAX_AI_RETRIES });
+    // Source/media intake: linked senders only (unlinked media is never stored). Private rehost + one service-only bind RPC.
+    let source = null;
+    if (media && linked && idn?.user_id) {
+      try { source = await ingestInboundSource(media, phone, idn, msgId, m.timestamp); } catch (e) { trace.push({ step: "source_ingest", e: String(e) }); }
+      if (!source) {
+        const msg = "לא הצלחתי לקלוט את הקובץ שנשלח (סוג/גודל לא נתמך או תקלה זמנית). אפשר לנסות שוב כתמונה או PDF עד 5MB.\n— רזיאל · סוד 1820";
+        const okId = await sendVerified({ chatId, message: msg, quotedMessageId: msgId });
+        if (!okId) await enqueueOutbox("raziel-src:"+msgId, chatId, msg, text);
+        await logBot({ group_id: chatId, msg_id: msgId, sender: phone, sender_name: "DM", text_in: text.slice(0,500), reply_out: "[dm-source-failed]", action: "raziel_dm" });
+        continue;
+      }
+    } else if (media && clean(text).length < 1) { await releaseClaim(); continue; }   // unlinked/captionless media: ignore
+    // ACK UX (transport only): source ingested+bound, expensive core call next. Deterministic text, no model/token use,
+    // one per msg_id (claim + log guard) so retries of the same message never repeat it.
+    if (source) await sendSourceAck(chatId, phone, msgId, media.kind);
+    const res = await razielCoreRespond(text, chatId, msgId, { welcome: source ? "" : welcome, lastAttempt: priorRetries + 1 >= MAX_AI_RETRIES, allowDegradedRetry: priorRetries < 1, source, numeralAnswerOnly: numeralOnlyAdmission });
     const nm = linked ? "DM" : "DM-anon";
     if (res.status === "retryable_error") {
       await releaseClaim();

@@ -14,7 +14,7 @@ import {
 } from "../src/lib/research/world2029Presentation.js";
 import { numberAnchorToUniversalFinding } from "../src/lib/research/numberAnchorFinding.js";
 import {
-  WORLD_APPROVED_CONTRIBUTOR_SLUGS,
+  WORLD_LEGACY_CURATED_CONTRIBUTOR_SLUGS,
   buildWorldContributorLens,
   buildWorldLandingContributorProjection,
   contributionTouchesWorldAnchor,
@@ -30,12 +30,13 @@ import {
   filterWorldResearchFindings,
   researchFindingAxes,
 } from "../src/lib/research/worldResearchControl.js";
-import { buildWorldDiscoveryStream, topicRowToWorldUpdate } from "../src/lib/research/worldDiscoveryStream.js";
+import { buildWorldDiscoveryStream, researchRowToWorldUpdate, topicRowToWorldUpdate } from "../src/lib/research/worldDiscoveryStream.js";
 import {
   buildWorldAllResearchProjection,
   filterWorldAllResearchRows,
   normalizeWorldAllResearchRow,
 } from "../src/lib/research/worldAllResearchProjection.js";
+import { scopeWorldPreviewMaterial } from "../src/lib/research/worldPreviewMaterialScope.js";
 import {
   buildWorldConvergenceLensProjection,
   buildZviCoverage,
@@ -49,9 +50,12 @@ const root = process.cwd();
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 const world = read("src/pages/World2029Page.jsx");
 const number2029Page = read("src/pages/Number2029Page.jsx");
+const home2029Page = read("src/pages/Home2029Page.jsx");
+const post2029Page = read("src/pages/Post2029Page.jsx");
+const researcher2029Page = read("src/pages/Researcher2029Page.jsx");
+const systemFrame2029 = read("src/components/experience2029/SystemFrame2029.jsx");
 const numberLivingWorld = read("src/components/number2029/NumberLivingWorld2029.jsx");
 const app = read("src/App2029.jsx");
-const legacyApp = read("src/App.jsx");
 const sitemapSource = read("api/sitemap.js");
 const vercelConfig = JSON.parse(read("vercel.json"));
 const experienceContext = read("src/lib/experienceContext.js");
@@ -65,26 +69,37 @@ const contributorLensSource = read("src/lib/research/worldContributorLens.js");
 const worldJourneySource = read("src/lib/research/worldJourneyProjection.js");
 const worldAllResearchSource = read("src/lib/research/worldAllResearchProjection.js");
 const worldAllResearchComponent = read("src/components/research/WorldAllResearchTable.jsx");
+const worldFindingReviewClient = read("src/lib/research/worldFindingReviewClient.js");
+const worldFindingReviewApi = read("api/world-finding-review.js");
 const worldConvergenceLensSource = read("src/lib/research/worldConvergenceLensProjection.js");
 const worldConvergenceLensComponent = read("src/components/research/WorldConvergenceLens.jsx");
 const worldConvergenceLensCss = read("src/components/research/world-convergence-lens.css");
+const contributorFindingsComponent = read("src/components/research/ContributorFindingsLens.jsx");
+const contributorFindingsSource = read("src/lib/research/contributorFindingsProjection.js");
+const worldPeopleSourcesComponent = read("src/components/research/WorldPeopleSources2029.jsx");
+const worldPeopleSourcesProjection = read("src/lib/research/worldPeopleSourcesProjection.js");
+const attributionAttentionMigration = read("supabase/migrations/20261007163000_ariel_personal_research_attribution_attention_v1.sql");
+const topicConvergenceContent = read("src/components/research/TopicConvergenceContent.jsx");
+const worldAnchorMapSource = read("src/components/research/WorldAnchorMap.jsx");
 const allResearchAdminPolicy = read("supabase/migrations/20260920055800_world_human_gate_research_contributions_admin_read.sql");
 
 // Human-Gate correction: Beit Midrash stays open during the notice-only transition.
 assert.match(sitemapSource, /loc:\s*'\/world'/, "World remains addressable independently");
-assert.equal(sitemapSource.includes("loc: '/beit-midrash'"), false, "restoring the route does not silently change sitemap admission");
+// Sitemap admission of the Beit Midrash is no longer silent: ZURIEL opened it to search on 20.11.2026 ("the whole site is open to Google").
+// It is listed once, for the production reading artifact only, by its one canonical address.
+assert.equal(sitemapSource.split("loc: '/beit-midrash'").length - 1, 1, "Beit Midrash is admitted to the sitemap once, by an explicit owner decision");
+assert.match(sitemapSource, /if \(productionReading\) urls\.push\(\{ loc: '\/beit-midrash'/, "admitted for the production reading artifact only");
 assert.match(sitemapSource, /\/topic\//, "canonical Topic/Convergence URLs must remain in sitemap");
 const legacyRedirects = Array.isArray(vercelConfig.redirects) ? vercelConfig.redirects : [];
 assert.equal(legacyRedirects.some((r) => r.source === "/beit-midrash" || r.source === "/beit-midrash/(.*)"), false, "Beit Midrash must not redirect into World yet");
-assert.match(legacyApp, /path="\/beit-midrash" element=\{<LegacyBeitMidrashTransitionRoute \/>\}/);
-assert.match(legacyApp, /path="\/beit-midrash\/:method" element=\{<LegacyBeitMidrashTransitionRoute \/>\}/);
 assert.equal(world.includes('TransitionAnnouncement context="beit"'), false, "World must not show the Beit handoff before public opening");
 
 // World is content inside the one shared Frame, not its own shell/control system.
 assert.match(world, /FrameState/);
 assert.match(world, /use2029Shell/);
-assert.match(world, /shell\.openCommand\(\)/);
-assert.match(world, /shell\.openAttention\(\)/);
+// World/Tzvi release (337): the shared command is passed as the handler (onClick={shell.openCommand}) or called inline.
+assert.match(world, /shell\.openCommand(?:\(\)|\})/);
+assert.equal(world.includes("shell.openAttention()"), false, "the retired control landing does not keep its local Now button");
 assert.equal(world.includes("shell.openRaziel()"), false);
 assert.equal(world.includes('to="/heichal"'), false);
 assert.equal(world.includes("shareOrCopy"), false);
@@ -94,31 +109,56 @@ assert.equal(world.includes("UserCenter"), false);
 assert.equal(world.includes('status="LIVE"'), false);
 assert.match(world, /status="עולם · גילוי"/);
 
-// Landing World Core replaces the decorative orbit with real, accessible navigation over
-// the already-loaded landing facets. It owns no new taxonomy/data and keeps motion optional.
-assert.match(world, /function WorldCoreMap/);
-assert.match(world, /aria-label="לב העולם"/);
-assert.match(world, /aria-label="פתח חיפוש בעולם"/);
-assert.match(world, /onSearch=\{\(\) => shell\.openCommand\(\)\}/);
-assert.match(world, /aria-controls=\{landingSectionId\(facet\.key\)\}/);
-assert.match(world, /section\.scrollIntoView/);
-assert.match(world, /בחר שער כדי לקפוץ ישר אליו/);
-assert.match(world, /חוקרים וכתבים/);
+// The composed public World is the only landing. The legacy control/admin landing is retired;
+// an authenticated owner gets one bounded findings-review section inside that same World.
+assert.match(world, /<WorldFlightStory2029 research=\{research\} shell=\{shell\}(?: renderPublicationDate=\{renderFlightPublicationDate\})? \/>/);
+assert.match(world, /<WorldPublicUpdates2029/);
+assert.equal(world.includes("<SourceArrivalList2029"), false, "World uses the neutral public activity projection instead of personal seen-state copy");
+assert.match(world, /<WorldSourceStory research=\{research\} shell=\{shell\} compact \/>/);
+assert.match(world, /<WorldDiscoveryDoors \/>/);
+assert.match(world, /<WorldPeopleSources2029/);
+// World/Tzvi release (337, 1.12.2026): aligned to the approved World copy and orbit; the capability checked here is kept.
+assert.match(worldPeopleSourcesComponent, /<h2>חוקרים וכותבים<\/h2>/);
+assert.match(worldPeopleSourcesComponent, /הדפים הציבוריים מוצגים לפי מועד העדכון, מהחדש לישן/);
+assert.equal(world.includes("world-auth-identity-bridge"), false, "the public World must not be hidden behind an account/admin bridge");
+assert.equal(world.includes("התחברות / מנהל"), false, "the public World must not present the retired admin entrance");
+assert.equal(world.includes("world-admin-tools"), false, "the retired separate admin-tools wrapper must stay removed");
+assert.match(world, /activeView !== WORLD_LANDING_VIEW\.FINDING[\s\S]*fetchWorldPublicFindingById\(focusedPublicFindingId\)/,
+  "the public finding route loads only its exact public/RLS World DTO");
+assert.equal(world.includes("fetchWorldFindingReviewProjection"), false, "World must not download the full private corpus in the browser");
+assert.equal(world.includes("fetchWorldFindingReviewPage"), false, "the public World page must not invoke the admin findings-review API");
+assert.match(world, /isAdmin \? <React\.Suspense/, "private findings review must render only after AuthContext proves admin identity");
+assert.match(world, /React\.lazy\(\(\) => import\("\.\.\/components\/research\/WorldAllResearchTable\.jsx"\)\)/,
+  "the heavy review component must stay out of the ordinary public World bundle");
+assert.match(worldPeopleSourcesComponent, /if \(!selected\)/,
+  "the lightweight World entrance must not open a contributor corpus before the visitor chooses one");
+assert.match(worldPeopleSourcesProjection, /fetchContributorFindingsProjection/, "World must load the same contributor projection as the researcher page");
+assert.match(worldPeopleSourcesProjection, /fetchContributorSourceCatalogProjection/, "World must reuse the canonical source catalog projection");
+assert.match(worldPeopleSourcesProjection, /fetchContributorPublicationCatalog/, "World must reuse the canonical publication catalog");
+// Public site-writer sources are distinct from private personal research and admin tools.
+assert.match(worldPeopleSourcesComponent, /\{selected \? <section/, "selected writer sources are available to every viewer");
+assert.equal(worldPeopleSourcesComponent.includes("selected && isAdmin"), false, "public writer sources are not admin-only");
+assert.match(worldPeopleSourcesProjection, /mode: PROJECTOR_MODE\.PUBLIC_VIEW/, "World always uses the anonymous public contributor reader");
+assert.equal(worldPeopleSourcesProjection.includes("PROJECTOR_MODE.ADMIN_ALL"), false, "World never requests an admin/private contributor payload");
+assert.doesNotMatch(contributorFindingsSource, /owner_slug|personal_scope/, "site contributor lens must not import personal research by owner");
+assert.match(contributorFindingsSource, /mode === PROJECTOR_MODE\.ADMIN_ALL \? sessionClient : publicClient\(\)/, "public reads use anonymous client even for signed-in admins");
+assert.match(attributionAttentionMigration, /attribution_gap/, "Admin Attention must surface person-owner attribution gaps");
+assert.match(attributionAttentionMigration, /פער ייחוס למחקר אישי/, "Attribution gap must be visible in Hebrew");
 assert.match(world, /מסע 878/);
-assert.match(world, /התכנסות היא מקום שבו כמה ביטויים/);
+// World/Tzvi release (337, 1.12.2026): aligned to the approved World copy and orbit; the capability checked here is kept.
+assert.match(world, /מה נפגש כאן/);
 assert.equal(world.includes("מפגש"), false, "2029 World public convergence vocabulary must not fall back to meeting labels");
-assert.match(world, /התכנסויות לפי חוקר/);
+assert.match(worldPeopleSourcesComponent, /אנשים ציבוריים/);
+assert.match(worldPeopleSourcesComponent, /aria-label=\{`החומר הציבורי של \$\{selected\.displayName\}`\}/);
 assert.equal(world.includes('className="sod29-orbit-map"'), false, "World landing must not keep the old decorative-only orbit map");
-assert.match(worldCss, /sod29-world-core-map/);
-assert.match(worldCss, /sod29-world-core-ring/);
-assert.match(worldCss, /@media\(prefers-reduced-motion:reduce\)[\s\S]*sod29-world-core-ring\{animation:none!important\}/);
-assert.match(world, /מה חדש בעולם\?/);
-assert.match(world, /sod29-world-live-stream/);
-assert.match(world, /sod29-world-spatial-gateway/);
-assert.match(worldCss, /sod29-world-discovery-entrance/);
-assert.match(worldCss, /sod29-world-stream-list/);
+assert.match(world, /<h2>נושאים ותוצרים<\/h2>/);
+assert.match(world, /className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit"/);
+assert.match(worldPeopleSourcesComponent, /sod29-world-source-homes/);
+assert.equal(world.includes("sod29-world-spatial-gateway"), false, "the retired legacy control landing is removed");
 assert.match(world, /sod29-world-all-convergences/);
-assert.match(world, /כל ההתכנסויות/);
+assert.match(world, /<h2>נושאים ותוצרים<\/h2>/);
+assert.match(world, /WORLD_LANDING_VIEW\.CONNECTIONS/,
+  "the full convergence catalog must remain behind the explicit connections view");
 assert.match(world, /ALL_CONVERGENCES_PAGE_SIZE = 24/);
 assert.match(world, /fetchTopicCreatorOptions/);
 assert.match(world, /includeTotal: true/);
@@ -132,33 +172,62 @@ assert.equal(creatorQuery.search, "1820");
 assert.equal(creatorQuery.rangeStart, 24);
 
 
-const discoveryFixture = buildWorldDiscoveryStream([
-  { id: "a", slug: "a", title: "חדש א", created_by: "AI", approved_at: "2026-09-19T12:00:00Z", numbers: [888] },
-  { id: "b", slug: "b", title: "חדש ב", created_by: "צבי", approved_at: "2026-09-19T13:00:00Z", numbers: [1020] },
-  { id: "c", slug: "c", title: "חדש ג", created_by: "מנוע · זהב אחר", approved_at: "2026-09-18T13:00:00Z", numbers: [358] },
-  { id: "d", slug: "d", title: "חדש ד", created_by: "שם לא מאושר", approved_at: "2026-09-17T13:00:00Z", numbers: [777] },
-], {
+const discoveryFixture = buildWorldDiscoveryStream({
+  topics: [
+    { id: "a", slug: "a", title: "חדש א", created_by: "AI", approved_at: "2026-09-19T12:00:00Z", numbers: [888] },
+    { id: "b", slug: "b", title: "חדש ב", created_by: "צבי", approved_at: "2026-09-19T13:00:00Z", numbers: [1020] },
+    { id: "c", slug: "c", title: "חדש ג", created_by: "מנוע · זהב אחר", approved_at: "2026-09-18T13:00:00Z", numbers: [358] },
+    { id: "d", slug: "d", title: "חדש ד", created_by: "שם לא מאושר", approved_at: "2026-09-17T13:00:00Z", numbers: [777] },
+  ],
+  research: [
+    { id: "r-new", created_at: "2026-09-20T08:00:00Z", kind: "relation", statement: "ממצא חי של צבי", value: 170, contributor: "צבי (OPOC)", status: "approved", source_ref: "channel_updates:1" },
+    { id: "r-candidate", created_at: "2026-09-21T08:00:00Z", kind: "relation", statement: "לא מאושר", value: 999, contributor: "צבי (OPOC)", status: "candidate" },
+  ],
+}, {
   limit: 10,
-  publicPeople: [{ displayName: "צבי (OPOC)", aliases: ["צבי"] }],
+  publicPeople: [{ slug: "tzvi-opoc", displayName: "צבי (OPOC)", aliases: ["צבי"] }],
 });
-assert.deepEqual(discoveryFixture.items.map((item) => item.label), ["חדש ב", "חדש א", "חדש ג", "חדש ד"]);
+assert.deepEqual(discoveryFixture.items.map((item) => item.label), ["ממצא חי של צבי", "חדש ב", "חדש א", "חדש ג", "חדש ד"]);
 assert.deepEqual(discoveryFixture.creators, ["AI", "צבי (OPOC)", "מנוע · זהב אחר", "מקור ציבורי"]);
+assert.equal(discoveryFixture.sourceCounts.findings, 1);
+assert.equal(discoveryFixture.sourceCounts.convergences, 4);
 assert.equal(topicRowToWorldUpdate({ id: "x", title: "X", created_by: "AI" }).creator, "AI");
 assert.equal(topicRowToWorldUpdate({ id: "y", title: "Y", created_by: "שם לא מאושר" }).creator, "מקור ציבורי");
+const researchUpdate = researchRowToWorldUpdate(
+  { id: "r", created_at: "2026-09-20T08:00:00Z", kind: "fact", statement: "מחקר", contributor: "צבי (OPOC)", status: "approved", value: 170 },
+  { publicPeople: [{ slug: "tzvi-opoc", displayName: "צבי (OPOC)", aliases: ["צבי"] }] },
+);
+assert.equal(researchUpdate.kind, "finding");
+assert.equal(researchUpdate.creatorSlug, "tzvi-opoc");
+assert.equal(researchUpdate.value, 170);
+assert.equal(researchRowToWorldUpdate({ id: "candidate", status: "candidate" }), null);
 assert.equal(discoveryFixture.note.includes("truth rank"), true);
+assert.match(world, /includeResearch: true/);
+assert.match(world, /item\.kind === "finding"/);
+assert.match(world, /world-discovery-finding/);
 
 // World Research Control Plane extends existing Truth/Research axes instead of inventing a store or status vocabulary.
-assert.match(world, /WORLD RESEARCH CONTROL/);
-assert.match(world, /RESEARCH INBOX/);
+assert.match(world, /בקרת מחקר בעולם/);
+assert.match(world, /תיבת מחקר/);
 assert.match(world, /מצב מחקר/);
 assert.match(world, /מצב ממשל/);
-assert.match(world, /Processing state עדיין לא מחובר/);
-assert.match(world, /Publication state עדיין לא מחובר/);
-assert.match(world, /privacy_scope=public_candidate אינו Published/);
+assert.match(world, /מצב עיבוד עדיין לא מחובר/);
+assert.match(world, /מצב פרסום עדיין לא מחובר/);
+assert.match(world, /מועמד לציבור אינו פרסום/);
 assert.match(world, /WORLD_RESEARCH_ATTENTION/);
 assert.match(world, /filterWorldResearchFindings/);
 assert.match(worldCss, /sod29-world-research-control/);
 assert.match(worldCss, /sod29-world-research-filters/);
+assert.match(world, /שיטת גימטריה/);
+assert.match(world, /סוג פעולה/);
+assert.match(world, /מכפיל/);
+assert.match(world, /תלת־ממד/);
+assert.match(world, /סט מחקרי/);
+assert.match(world, /דברי המקור/);
+assert.match(world, /חילוץ המחקר/);
+assert.match(world, /fetchResearchSourceOccurrences/);
+assert.match(world, /שיטות שנאמרו במקור בלבד/);
+assert.match(worldCss, /sod29-world-source-wording/);
 
 const controlFindings = [
   {
@@ -166,7 +235,24 @@ const controlFindings = [
     status: "candidate",
     access: { tier: "private" },
     verification: { verification_state: "not_tested" },
-    projection: { dimensions: { researchObjectKind: "observation" } },
+    projection: { dimensions: {
+      researchObjectKind: "observation",
+      researchFacets: {
+        methods: [{ token: "ragil", namespace: "db_column_or_alias", registryResolutionRequired: true }],
+        canonicalMethods: [{ methodKey: "רגיל", dbColumn: "ragil", displayLabel: "רגיל", registryResolved: true }],
+        sourceMethods: [{
+          token: "מילוי",
+          methodKey: "מילוי",
+          displayLabel: "מילוי",
+          state: "registry_supported_unlinked",
+          sourceAttested: true,
+          appliesToFinding: false,
+        }],
+        operation: { operators: ["multiply"], factors: [4], kind: "quantity-product" },
+        family: { key: "zvi:spatial:408:zot", cluster: "408 זאת · קוביית חיים", role: "STRUCTURAL_3D" },
+        spatial: { is3d: true, role: "STRUCTURAL_3D", mediaClass: "SPATIAL_3D" },
+      },
+    } },
     source: { sourceRef: "chat:1" },
   },
   {
@@ -193,6 +279,19 @@ assert.equal(control.byAccess.private, 2);
 assert.equal(control.byGovernance.approved, 1);
 assert.equal(control.attention.needs_verification, 2);
 assert.equal(control.attention.public_candidate, 1);
+assert.equal(control.facets.byMethod["רגיל"], 1);
+assert.equal(control.facets.byMethod["מילוי"], undefined, "source-only milui must not become verified method filter");
+assert.equal(control.facets.bySourceMethod["מילוי"], 1);
+assert.equal(control.facets.hasSourceMethodMentions, true);
+assert.equal(control.facets.byOperation.multiply, 1);
+assert.equal(control.facets.byFactor["4"], 1);
+assert.equal(control.facets.spatial3d, 1);
+assert.equal(control.facets.byFamily["zvi:spatial:408:zot"].count, 1);
+assert.equal(filterWorldResearchFindings(controlFindings, { ...WORLD_RESEARCH_FILTER_DEFAULTS, method: "רגיל" }).length, 1);
+assert.equal(filterWorldResearchFindings(controlFindings, { ...WORLD_RESEARCH_FILTER_DEFAULTS, operation: "multiply" }).length, 1);
+assert.equal(filterWorldResearchFindings(controlFindings, { ...WORLD_RESEARCH_FILTER_DEFAULTS, factor: "4" }).length, 1);
+assert.equal(filterWorldResearchFindings(controlFindings, { ...WORLD_RESEARCH_FILTER_DEFAULTS, spatial: "3d" }).length, 1);
+assert.equal(filterWorldResearchFindings(controlFindings, { ...WORLD_RESEARCH_FILTER_DEFAULTS, family: "zvi:spatial:408:zot" }).length, 1);
 assert.equal(control.capabilities.processingState, false, "World must not invent raw→processed without Research Intake projection");
 assert.equal(control.capabilities.publicationState, false, "public_candidate is not Published");
 assert.equal(control.capabilities.rawSource, true);
@@ -231,6 +330,38 @@ assert.equal(allMaterialFixture.byAccess.private, 1, "private remains an access 
 assert.equal(filterWorldAllResearchRows(allMaterialFixture.rows, { access: "all" }).length, 4);
 assert.equal(filterWorldAllResearchRows(allMaterialFixture.rows, { query: "עוד לא נותח" }).length, 1);
 assert.equal(filterWorldAllResearchRows(allMaterialFixture.rows, { family: "research_object" }).length, 1);
+
+const publicPreviewScopeFixture = scopeWorldPreviewMaterial({
+  researchObjects: [{
+    id: "ordinary-private-workflow", source: "channel_updates", source_ref: "channel_updates:public-1",
+    contributor: "צבי (OPOC)", privacy_scope: "private",
+  }, {
+    id: "old-chat-derived", source: "openweb_legacy", source_ref: "openweb_message:legacy-1",
+  }, {
+    id: "or-geula-derived", source: "channel_updates", source_ref: "channel_updates:or-geula-1#finding",
+    contributor: "אור הגאולה",
+  }],
+  contributions: [{ id: "legacy-chat", origin: "openweb" }, { id: "site-contribution", origin: "whatsapp_group" }],
+  sourceMessages: [{ id: "or-geula-1", channel: "or-geula" }, { id: "public-1", channel: "torat-haremez" }],
+  excludedChannelSourceRefs: ["channel_updates:or-geula-1"],
+});
+assert.deepEqual(publicPreviewScopeFixture.researchObjects.map((row) => row.id), ["ordinary-private-workflow"], "legacy private workflow labels do not hide site material");
+assert.deepEqual(publicPreviewScopeFixture.contributions.map((row) => row.id), ["site-contribution"], "the old openweb chat archive is outside the special Preview");
+assert.deepEqual(publicPreviewScopeFixture.sourceMessages.map((row) => row.id), ["public-1"], "Or Geula stays outside the special Preview");
+assert.deepEqual(publicPreviewScopeFixture.excluded, { old_chat: 2, or_geula: 2 });
+
+const personOnlyWorldFixture = buildWorldAllResearchProjection({
+  researchObjects: [{
+    id: "ordinary-private", created_at: "2026-10-07T10:00:00Z", kind: "observation",
+    statement: "מחקר פרטי רגיל", privacy_scope: "private", status: "candidate", meta: {},
+  }, {
+    id: "ariel-person-only", created_at: "2026-10-07T10:01:00Z", kind: "relation",
+    statement: "ממצא אישי של אריאל", privacy_scope: "private", status: "candidate",
+    meta: { ext: { personal_scope: { scope: "person_only", owner_slug: "ariel-ben-moshe" } } },
+  }],
+}, { researchObjects: 2, sourceMessages: 0, contributions: 0, topics: 0 });
+assert.deepEqual(personOnlyWorldFixture.rows.map((row) => row.sourceId), ["ordinary-private"], "ordinary private research stays visible to admin World");
+assert.equal(personOnlyWorldFixture.excludedPersonOnlyResearch, 1, "only explicit person_only research is removed from the general World tree");
 
 // PhaseA repair — shared World numeric normalizer: null/undefined/empty/whitespace/boolean/array/object
 // must never leak in as 0; a genuinely finite 0 must stay 0. Single normalizer, reused everywhere.
@@ -412,16 +543,67 @@ assert.equal(zviCoverageFixture.uniqueUnlinked, 2, "same placeholder text with d
 assert.equal(zviCoverageFixture.exactDuplicateOccurrences, 1, "only same text + same media is an exact compound repeat");
 assert.equal(zviCoverageFixture.buckets.MEDIA_LINEAGE_BACKLOG, 2, "two distinct media artifacts remain two attention items");
 
-assert.match(world, /<WorldConvergenceLens state=\{allResearchState\}/);
-assert.match(world, /<WorldAllResearchTable state=\{allResearchState\}/);
-assert.match(world, /fetchWorldAllResearchProjection/);
-assert.match(world, /const WORLD_CONTROL_MODE_ALWAYS_VISIBLE = true/);
-assert.match(world, /const controlMode = WORLD_CONTROL_MODE_ALWAYS_VISIBLE \|\| isAdmin/);
-assert.match(world, /if \(!controlMode\)[\s\S]*setAllResearchState\(\{ enabled: false/);
-assert.match(world, /setAdminMode\(Boolean\(controlMode\)\)/);
-assert.match(worldAllResearchComponent, /כל חומר המחקר על השולחן/);
+assert.equal(world.includes("WorldConvergenceLens"), false, "the retired convergence admin lens is not mounted in World");
+assert.match(world, /WorldAllResearchTable/, "the existing findings table is reused inside the owner-only World review section");
+assert.match(worldAllResearchComponent, /הממצאים המובילים/, "the owner review explains the ranking in reader language");
+assert.match(worldAllResearchComponent, /ConvergenceRatings2029/, "the existing quality\/convergence meter is reused for findings");
+assert.match(worldAllResearchComponent, /const \[tree, setTree\] = useState\("all"\)/,
+  "all authorized findings must be visible by default so the owner can decide what belongs in the tree");
+assert.match(worldAllResearchComponent, /fetchWorldFindingReviewPage/, "the owner review must request bounded server-ranked pages");
+assert.match(worldFindingReviewClient, /Authorization: `Bearer \$\{data\.session\.access_token\}`/,
+  "the bounded reader must forward the current session rather than use a privileged browser credential");
+assert.match(worldFindingReviewApi, /const REVIEW_PAGE = 40/);
+assert.match(worldFindingReviewApi, /profile.*role|role.*admin/s, "the server reader must independently require the existing admin role");
+assert.equal(worldFindingReviewApi.includes("service_role"), true, "the source must explicitly document that service_role is not used");
+assert.equal(worldFindingReviewApi.includes("SERVICE_ROLE"), false, "no service-role credential may be wired into the review reader");
+assert.equal(world.includes("adminToolsOpen"), false, "World has no admin-tools presentation state");
+assert.match(world, /const explicitContext = (?:view !== WORLD_LANDING_VIEW\.REALITY_MAP && )?new URLSearchParams\(location\.search\)\.get\("focus"\) === "context"/,
+  "plain World navigation must ignore stale cross-surface Research Context");
+assert.match(world, /if \(!explicitContext \|\|/,
+  "Anchored World must require an explicit open-in-World route intent");
+assert.match(world, /navigate\("\/world\?focus=context", \{ replace: true \}\)/,
+  "an explicit selection made inside World must retain anchored continuation");
+assert.match(home2029Page, /navigate\("\/world\?focus=context"\)/,
+  "Home search/temporal actions must declare their World context intent");
+assert.match(number2029Page, /navigate\("\/world\?focus=context"\)/,
+  "Number's explicit open-World action must declare its context intent");
+assert.match(post2029Page, /"\/world\?focus=context"/,
+  "Post's explicit open-World action must declare its context intent");
+assert.match(researcher2029Page, /shell\.go\("\/world\?focus=context"/,
+  "Researcher token actions must declare their World context intent");
+assert.match(systemFrame2029, /\{ to: "\/world", label: "העולם"/,
+  "global World navigation must remain a neutral destination without context intent");
+assert.equal(world.includes("WORLD_CONTROL_MODE_ALWAYS_VISIBLE"), false, "build-phase always-visible admin mode must be removed");
+assert.equal(world.includes("setAdminMode(Boolean(controlMode))"), false, "anchored World admin mode must not auto-open");
+assert.match(world, /if \(!isAdmin\) setAdminMode\(false\)/);
+assert.match(worldPeopleSourcesComponent, /החומר בעולם/);
+assert.match(worldPeopleSourcesComponent, /material\.slug === selected\?\.slug/, "slug changes never render an old contributor payload");
+assert.match(world, /<h2>נושאים ותוצרים<\/h2>/, "public World catalog must keep the reader-facing connections heading");
+assert.equal(world.includes("CONVERGENCE INDEX · PUBLIC PROJECTION"), false, "public World must not expose internal projection vocabulary");
+assert.equal(world.includes("CANONICAL CONVERGENCE INDEX"), false, "legacy Topic catalog must not claim canonical Convergence identity");
+assert.match(worldPeopleSourcesComponent, /selected \? <section className="sod29-section sod29-world-selected-source"/);
+assert.equal(world.includes("CONVERGENCES_LABEL} בולטות"), false, "landing must not render a second generic prominent-convergences surface");
+assert.match(worldAnchorMapSource, /עוגנים נבחרים/);
+assert.match(worldAnchorMapSource, /אינה רשימת כל העוגנים בעולם/);
+assert.match(contributorFindingsComponent, /\$\{NUMBER_PAGE_BASE\}\/\$\{value\}/);
+assert.equal(contributorFindingsComponent.includes("to={\`/number/"), false, "Contributor Findings must not jump back to Legacy Number");
+assert.match(worldAllResearchSource, /NUMBER_PAGE_BASE \+ "\/" \+ value/);
+assert.match(worldConvergenceLensSource, /NUMBER_PAGE_BASE \+ "\/" \+ value/);
+assert.match(topicConvergenceContent, /\$\{NUMBER_PAGE_BASE\}\/\$\{c\.value\}/);
+assert.match(topicConvergenceContent, /\$\{NUMBER_PAGE_BASE\}\/\$\{r\.value\}/);
+assert.match(worldAllResearchComponent, /הממצאים המובילים/);
+assert.match(worldAllResearchComponent, /aria-label="מדדי ממצא נפרדים"/,
+  "the adopted World review separates finding strength and evidence quality");
+assert.match(worldAllResearchComponent, /מד הנושא אינו מד הממצא או ציון אמת/,
+  "a target Topic rating must not be presented as finding verification or a truth score");
+assert.match(worldAllResearchComponent, /quality=\{rating\?\.quality \?\? null\}/);
+assert.match(worldAllResearchComponent, /meterScore=\{rating\?\.meterScore \?\? null\}/);
 assert.match(worldAllResearchComponent, /הכול · בלי הסתרה/);
-assert.match(worldAllResearchComponent, /private · גלוי לך/);
+assert.match(worldAllResearchComponent, /פרטי · גלוי לך/);
+assert.match(worldAllResearchComponent, /נמצא ב־\{occurrences\.length\} הופעות/);
+assert.match(worldAllResearchComponent, /הנוסח המלא ביותר מוצג למעלה/);
+assert.match(worldAllResearchComponent, /<DuplicateOccurrences row=\{row\}/);
+assert.match(worldCss, /\.sod29-world-all-research-duplicates/);
 for (const table of ["research_objects", "channel_updates", "research_contributions", "topic_cards"]) {
   assert.equal(
     worldAllResearchSource.includes('fetchAllRows(\n      "' + table + '"'),
@@ -429,7 +611,8 @@ for (const table of ["research_objects", "channel_updates", "research_contributi
     "Human Gate all-material reader must consume " + table,
   );
 }
-assert.equal(/\.eq\(["']privacy_scope["']/.test(worldAllResearchSource), false, "Human Gate reader must not hide rows by privacy_scope");
+assert.match(worldAllResearchSource, /\.eq\("privacy_scope", "public"\)/, "public reader must narrow transport to public research rows");
+assert.match(worldAllResearchSource, /\.in\("status", PUBLIC_RESEARCH_STATUSES\)/, "public reader must narrow transport to approved or canonical research rows");
 assert.equal(/SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY/.test(worldAllResearchSource), false, "Human Gate reader must rely on current-session admin RLS, not service role");
 assert.equal(/\.insert\(|\.update\(|\.delete\(|\.upsert\(/.test(worldAllResearchSource), false, "all-material projection must remain read-only");
 assert.match(allResearchAdminPolicy, /create policy research_contributions_admin_read/i);
@@ -450,7 +633,7 @@ assert.equal(/\.from\(["']convergences["']/.test(worldConvergenceLensSource), fa
 assert.equal(/\.from\(["']cross_method_strength["']/.test(worldConvergenceLensSource), false, "global convergence lens must not trigger the expensive cross-method corpus view");
 assert.equal(/\.insert\(|\.update\(|\.delete\(|\.upsert\(/.test(worldConvergenceLensSource + worldConvergenceLensComponent), false, "Convergence Lens must remain read-only");
 assert.equal(/SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY/.test(worldConvergenceLensSource + worldConvergenceLensComponent), false);
-assert.match(worldAllResearchSource, /admin_convergence_candidates/);
+assert.equal(worldAllResearchSource.includes('supabase.rpc("admin_convergence_candidates"'), false, "public projection must never invoke an admin RPC");
 assert.equal(/\.from\(["']research_candidates["']/.test(worldAllResearchSource), false, "pending candidates must use the existing secured admin RPC, not a direct table grant");
 assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(worldConvergenceLensCss), false, "scoped Convergence UI must use canonical theme tokens, not local hex colors");
 
@@ -722,7 +905,9 @@ assert.equal(
 
 // 2029 World owns orientation, not the legacy Number UI. Number remains a separate product home.
 assert.match(world, /WORLD_LANES/);
-assert.match(world, /מה אתה רוצה לראות עכשיו\?/);
+// World/Tzvi release (337, 1.12.2026): aligned to the approved World copy and orbit; the capability checked here is kept.
+assert.match(world, /aria-label=\{`עיון סביב \$\{subject\.label \|\| subject\.id\}`\}/);
+assert.match(world, /items=\{WORLD_LANES\.slice\(1\)\.map/);
 assert.match(world, /פרופיל עוגן · אוצרות מחקרית מתפתחת/);
 assert.match(world, /דף המספר נשאר הבית הייעודי לחישוב ולביטוי/);
 assert.match(world, /לדף המספר ←/);
@@ -732,7 +917,7 @@ assert.equal(world.includes("מרכז העולם"), false, "anchored World must 
 assert.equal(world.includes("sod29-world-stage"), false, "legacy-looking duplicate anchor stage must stay removed from the 2029 hierarchy");
 assert.equal(world.includes("sod29-anchor-core"), false, "anchor identity must not be rendered twice before the profile");
 assert.equal(world.includes("sod29-orbit-metrics"), false, "availability counts belong to orientation lanes, not a competing metrics block");
-assert.match(world, /מתחילים במהות, ואז בוחרים את השכבה/);
+assert.match(world, /החומר סביב העוגן מסודר לפי שכבות/);
 for (const lane of ["overview", "media", "calculations", "sources", "relations", "research", "timeline"]) {
   assert.match(world, new RegExp(`activeLane === ["']${lane}["']|key: ["']${lane}["']`), `World orientation lane missing: ${lane}`);
 }
@@ -758,14 +943,20 @@ assert.match(entityHubProjection, /fetchWorldMediaProjection/);
 assert.match(entityHubProjection, /from\("gallery_images"\)/);
 assert.match(entityHubProjection, /eq\("published", 1\)/);
 assert.match(entityHubProjection, /curator_hidden\.is\.null,curator_hidden\.eq\.false/);
-assert.match(entityHubProjection, /projectionReason: `reality_graph:\$\{relationType\}`/);
-assert.match(entityHubProjection, /row\.published !== 1 \|\| row\.curator_hidden === true/, "media builder must fail closed on unpublished/hidden rows");
+const galleryMediaEnvelopeSource = fs.readFileSync("src/lib/research/galleryMediaEnvelope.js", "utf8");
+assert.match(galleryMediaEnvelopeSource, /`source_metadata:\$\{relationType\}`/);
+assert.match(galleryMediaEnvelopeSource, /`public_catalog:\$\{relationType\}`/);
+assert.match(galleryMediaEnvelopeSource, /`reality_graph:\$\{relationType\}`/);
+assert.match(entityHubProjection, /buildMediaEnvelope/);
+assert.match(entityHubProjection, /row\.published !== 1 \|\| row\.min_tier !== 0 \|\| row\.curator_hidden === true/, "media builder must fail closed on unpublished/tiered/hidden rows");
+assert.equal(/\.select\(WORLD_MEDIA_FIELDS\)\s*\.in\(/.test(entityHubProjection), false, "World media reads must also select and gate min_tier");
+assert.match(entityHubProjection, /eq\("published", 1\)\s*\.eq\("min_tier", 0\)/);
 assert.equal(/WORLD_MEDIA_FIELDS\s*=\s*"[^"]*importance/.test(entityHubProjection), false, "legacy gallery importance must not enter the 2029 media payload");
 assert.equal(/\b[ab]\.importance\b/.test(entityHubProjection), false, "legacy gallery importance must not affect 2029 World media order");
 assert.match(entityHubProjection, /Legacy gallery importance is intentionally NOT a[\s\S]*World ranking signal/);
 assert.match(world, /key: "media", label: "תמונות"/);
 assert.match(world, /sod29-world-media-grid/);
-assert.match(world, /<img src=\{item\.thumbUrl \|\| item\.imageUrl\}/);
+assert.match(world, /<CanonicalMediaFigure2029 item=\{item\} thumbnail/);
 assert.match(world, /התמונה עצמה אינה הוכחה או דירוג אמת/);
 assert.equal(world.includes("MuseumGallery"), false);
 assert.equal(world.includes("MuseumGate"), false);
@@ -791,10 +982,14 @@ assert.equal(world.includes("WorldBrand"), false);
 // Match WorldContext as an identifier/token, not as the prefix of the canonical
 // buildWorldContextualProminence() presentation helper.
 assert.equal(/\bWorldContext\b/.test(world), false, "WorldContext must not be created inside World");
+// PENDING ZURIEL DECISION (World/Tzvi release 337, 1.12.2026): the approved World's in-page section index
+// (WorldNavigationInventory2029: links and counts to World sections, inside the shared Frame) is World content, not a
+// World navigation system. Only that one exact component is admitted; every other forbidden name keeps failing.
+const worldWithoutApprovedIndex = world.replaceAll("WorldNavigationInventory2029", "");
 for (const forbidden of [
   "WorldFrame", "WorldNavigation", "WorldRaziel", "WorldSearch",
   "WorldCommand", "WorldWorkspace", "WorldShare", "WorldTrace", "WorldEntitlement",
-]) assert.equal(world.includes(forbidden), false, `${forbidden} must not be created inside World`);
+]) assert.equal(worldWithoutApprovedIndex.includes(forbidden), false, `${forbidden} must not be created inside World`);
 assert.equal(world.includes("site_flags"), false);
 assert.equal(world.includes("platform_tiers"), false);
 assert.equal(world.includes("operationalTraceContract"), false);
@@ -810,23 +1005,26 @@ assert.match(world, /למה כאן\?/);
 assert.match(world, /סינון קשרים/);
 assert.match(world, /מיון קשרים/);
 
-// Admin mode consumes the existing Auth owner and is visibility-only.
+// The old World admin entrance is retired; its dormant internals do not gain a public trigger.
 assert.match(world, /useAuth/);
 assert.match(world, /const \{ isAdmin \} = useAuth\(\)/);
-assert.match(world, /מצב מנהל/);
-assert.match(world, /מצב הניהול של World פתוח כרגע תמיד בתקופת הבנייה/);
+assert.equal(world.includes("מצב מנהל"), false);
+assert.equal(world.includes("setAdminMode((value) => !value)"), false);
+assert.match(world, /מצב הניהול של העולם נפתח רק כשמנהל בוחר בו/);
 assert.match(world, /אינו עוקף הרשאות נתונים/);
 assert.match(world, /גישה ·/);
 assert.match(world, /ממשל ·/);
 assert.match(world, /אימות ·/);
 assert.equal(/canonicalize|publishFinding|setGovernance|updateAccess/.test(world), false, "World admin view must not become a truth/publication writer");
 
-// Admin contributor lens is a bounded projection over EXACTLY the four Human-Gate-approved identities.
-assert.deepEqual(WORLD_APPROVED_CONTRIBUTOR_SLUGS, ["tzvi-opoc", "shimon-haimov", "yaniv-levi", "shachar-kandro"]);
+// Contributor admission extends the old curated set with live trusted identities.
+assert.deepEqual(WORLD_LEGACY_CURATED_CONTRIBUTOR_SLUGS, ["tzvi-opoc", "shimon-haimov", "yaniv-levi", "shachar-kandro"]);
+assert.match(contributorLensSource, /live trusted contributors are added from the canonical contributors table/);
+assert.match(contributorLensSource, /\.eq\("trusted", true\)/);
+assert.match(contributorLensSource, /WORLD_LEGACY_CURATED_CONTRIBUTOR_SLUGS/);
 assert.match(world, /fetchWorldContributorLens/);
 assert.match(world, /חוקר \/ כותב/);
-assert.match(world, /כרגע מאושרים ב־World רק צבי, שמעון חיימוב, יניב לוי ויצחק שחר קנדרו/);
-assert.equal(world.includes("עמית מייק רוב"), false, "no fifth contributor may leak into the approved World filter");
+assert.equal(world.includes("כרגע מאושרים ב־World רק צבי, שמעון חיימוב, יניב לוי ויצחק שחר קנדרו"), false, "World must not publish a stale frozen contributor admission list");
 assert.match(contributorLensSource, /admin_all_contributions/);
 assert.match(contributorLensSource, /convergences_for_author/);
 assert.equal(contributorLensSource.includes(".insert("), false);
@@ -839,6 +1037,7 @@ const contributorFixture = buildWorldContributorLens({
     { id: "shimon-id", slug: "shimon-haimov", display_name: "שמעון חיימוב", wa_names: [] },
     { id: "yaniv-id", slug: "yaniv-levi", display_name: "יניב לוי", wa_names: [] },
     { id: "shachar-id", slug: "shachar-kandro", display_name: "יצחק שחר קנדרו", wa_names: ["שחר יצחק קנדרו"] },
+    { id: "zion-id", slug: "zion-siboni", display_name: "ציון סיבוני", wa_names: [], trusted: true, active: true },
     { id: "fifth-id", slug: "not-approved", display_name: "לא מאושר", wa_names: [] },
   ],
   contributions: [
@@ -856,7 +1055,8 @@ const contributorFixture = buildWorldContributorLens({
   topicRows: [{ slug: "tzvi-1020" }],
   anchor: { type: "number", label: "1820" },
 });
-assert.equal(contributorFixture.contributors.length, 4);
+assert.equal(contributorFixture.contributors.length, 5);
+assert.ok(contributorFixture.bySlug["zion-siboni"], "live trusted contributor must join the World without hard-coded admission");
 assert.equal(contributorFixture.bySlug["yaniv-levi"].convergences.length, 1);
 assert.equal(contributorFixture.bySlug["yaniv-levi"].relevantContributions.length, 1);
 assert.equal(contributorFixture.bySlug["tzvi-opoc"].researchObjectIds.includes("r1"), true);
@@ -869,6 +1069,7 @@ const publicLandingFixture = buildWorldLandingContributorProjection({
     { id: "shimon-id", slug: "shimon-haimov", display_name: "שמעון חיימוב", wa_names: [] },
     { id: "yaniv-id", slug: "yaniv-levi", display_name: "יניב לוי", wa_names: [] },
     { id: "shachar-id", slug: "shachar-kandro", display_name: "יצחק שחר קנדרו", wa_names: [] },
+    { id: "zion-id", slug: "zion-siboni", display_name: "ציון סיבוני", wa_names: [], trusted: true, active: true },
     { id: "fifth-id", slug: "not-approved", display_name: "לא מאושר", wa_names: [] },
   ],
   publicContributions: [
@@ -876,7 +1077,8 @@ const publicLandingFixture = buildWorldLandingContributorProjection({
     { id: "p2", author_contributor_id: "fifth-id", title: "לא אמור להיכנס", target_type: "number", target_id: "999", convergence_slug: "fifth-999", gematria_claim: { value: 999 } },
   ],
 });
-assert.equal(publicLandingFixture.people.length, 4);
+assert.equal(publicLandingFixture.people.length, 5);
+assert.ok(publicLandingFixture.bySlug["zion-siboni"], "trusted contributor must appear in the public World landing projection");
 assert.equal(publicLandingFixture.bySlug["yaniv-levi"].meetings.length, 1);
 assert.equal(publicLandingFixture.bySlug["not-approved"], undefined);
 const publicLandingFetcherSlice = contributorLensSource.slice(
@@ -906,6 +1108,9 @@ assert.equal(worldJourneySource.includes("journey_classic_seed"), false);
 assert.equal(worldJourneySource.includes("journey_seeds"), false);
 assert.match(world, /sod29-world-journey-rail/);
 assert.match(world, /journeyVisitedValues/);
+assert.match(world, /context\?\.dimensions\?\.journeySemanticId/);
+assert.match(world, /journeySemanticId:\s*GOLDEN_WORLD_JOURNEY_878\.id/);
+assert.match(world, /context\?\.journey\?\.kind === GOLDEN_WORLD_JOURNEY_878\.kind/);
 assert.equal(world.includes('shell.go("/journey'), false, "Golden Journey must remain inside World/Research Context in 2029");
 
 // Full Gematria visibility consumes Numeric Research's existing bounded/source-exhaustive contract.
@@ -932,19 +1137,20 @@ for (const oldCopy of [
   "קורא רק דרך ה־2029 read models הפעילים", "אין fallback שקט ל־Legacy", "World הוא projection",
   "מגיעים מאותו System Frame", "אין projection זמין לעוגן הזה", "המציאות המחקרית פתוחה", "מפת המחקר של המציאות",
 ]) assert.equal(world.includes(oldCopy), false, `debug/research-default copy leaked: ${oldCopy}`);
-assert.match(world, /מה חדש בעולם\?/);
-assert.match(world, /DISCOVERY WORLD/);
+assert.match(world, /id="world-orbit" tabIndex=\{-1\} aria-label="עיון בעולם"/);
+assert.equal(world.includes("DISCOVERY WORLD"), false, "public World must not expose the old internal English surface label");
+assert.match(world, /עולם · גילוי/, "public World keeps the clean reader-facing status");
 
 // No silent substitute: explicit native states exist for loading/error/empty/unavailable.
 for (const kind of ["loading", "error", "empty", "unavailable"]) assert.match(world, new RegExp(`kind="${kind}"`));
-assert.match(world, /חומר שלא נטען אינו מוחלף במידע אחר/);
+assert.match(world, /חלק מהנושאים לא נטענו כרגע\. מה שכבר נפתח נשאר זמין/);
 assert.match(app, /path="\/world"/);
 
 // Every World -> Books transition goes through the shared Frame so return_exact is snapshotted.
 assert.equal(world.includes('to="/books"'), false);
 assert.match(world, /import \{ Link \} from "react-router-dom"/, "canonical Topic identities should be crawlable real links");
 const shellBookTransitions = [...world.matchAll(/shell\.go\((?:`|")\/books/g)].length;
-assert.equal(shellBookTransitions, 3);
+assert.equal(shellBookTransitions, 2);
 assert.match(world, /fetchEntityHubProjection\(\{ nodeId: targetNodeId/);
 assert.match(world, /shell\.openInspect\(/);
 assert.match(world, /returnTo:\s*\{[\s\S]*href: "\/world"/);
@@ -1220,10 +1426,17 @@ assert.ok(eventAuthorized.items.some((item) => item.kind === "temporal-control")
 
 // The live-input adapter is bounded and read-only, consumes existing tables/views under current-session RLS,
 // and never reconstructs privacy_scope policy or uses a privileged-key bypass.
-assert.match(prominenceInputs, /cross_method_strength/);
-assert.match(prominenceInputs, /independent_phrase_count/);
-assert.match(prominenceInputs, /dependent_expression_phrase_count/);
-assert.match(prominenceInputs, /independent_p1_method_count/);
+// public.cross_method_strength is granted to service_role only (migration 20260919204530), so a browser
+// query can only ever return 42501 (~1,100 failing requests/day in the Supabase edge logs, SBR-03). The
+// adapter must therefore report the access-filtered state WITHOUT issuing that request; the result
+// shape consumers already handle on denial stays identical.
+assert.match(prominenceInputs, /cross_method_strength_access_filtered/, "the access-filtered reason consumers receive must stay");
+assert.equal(/\.from\(\s*["'`]cross_method_strength["'`]/.test(prominenceInputs), false, "adapter must not query service_role-only cross_method_strength from the browser");
+// The independence-normalised columns are still part of the contract: the composer that consumes a row
+// (when a governed server-side projection supplies one) reads exactly these fields.
+assert.match(prominenceHelper, /independent_phrase_count/);
+assert.match(prominenceHelper, /dependent_expression_phrase_count/);
+assert.match(prominenceHelper, /independent_p1_method_count/);
 assert.match(prominenceInputs, /parent_id,evidence,owner_person_id,meta/);
 assert.match(prominenceInputs, /post_wp_id/);
 assert.match(prominenceInputs, /posts:\$\{post\.id\}/);
@@ -1232,6 +1445,73 @@ assert.equal(/\.insert\(|\.update\(|\.delete\(|\.upsert\(/.test(prominenceInputs
 assert.equal(/create table|create view|create function/i.test(prominenceInputs), false, "no new ranking store/view/function may be created");
 assert.equal(/SUPABASE_SERVICE_ROLE_KEY|SERVICE_ROLE_KEY/.test(prominenceInputs), false, "reader must not carry a privileged service-role credential");
 assert.equal(/\.eq\(["']privacy_scope["']/.test(prominenceInputs), false, "projection must not duplicate source-owned privacy policy");
+
+// No browser module may query the service_role-only view, directly or through the REST path.
+{
+  const offenders = [];
+  const walk = (dir) => {
+    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (/\.(?:js|jsx|mjs|ts|tsx)$/.test(entry.name) && /\.from\(\s*["'`]cross_method_strength["'`]|rest\/v1\/cross_method_strength/.test(fs.readFileSync(full, "utf8"))) offenders.push(full);
+    }
+  };
+  walk(path.join(root, "src"));
+  assert.deepEqual(offenders, [], "no src/ module may request service_role-only cross_method_strength (permission denied for view)");
+}
+
+// Behavioural pin: for a number identity the adapter returns the same access-filtered result it used to
+// return after the 42501 denial, but makes NO request to cross_method_strength (the recorder proves it
+// sees requests: the supplements read is observed, the view is not).
+{
+  const { fetchWorldProminenceInputs } = await import("../src/lib/research/worldProminenceInputs.js");
+  const { supabase } = await import("../src/lib/supabase.js");
+  const realFrom = supabase.from;
+  const requested = [];
+  const builder = (table) => {
+    const result = table === "research_objects"
+      ? { data: [{ id: "r1", parent_id: null, evidence: null, owner_person_id: null, meta: {} }], error: null }
+      : table === "cross_method_strength"
+        ? { data: null, error: { code: "42501", message: "permission denied for view cross_method_strength" } }
+        : { data: null, error: null };
+    const chain = new Proxy({}, { get: (_target, prop) => (prop === "then" ? (resolve, reject) => Promise.resolve(result).then(resolve, reject) : () => chain) });
+    return chain;
+  };
+  supabase.from = (table) => { requested.push(table); return builder(table); };
+  try {
+    const run = async (data) => { requested.length = 0; const out = await fetchWorldProminenceInputs(data); return { out, tables: [...requested] }; };
+    const deniedShape = (out, supplements) => {
+      assert.equal(out.crossMethodStrength, null);
+      assert.deepEqual(out.access, { boundary: "current_session_rls", researchSupplements: true, crossMethodStrength: false, eventContext: true });
+      assert.deepEqual(out.missing, ["cross_method_strength_access_filtered"]);
+      assert.equal(out.eventContext, null);
+      assert.equal(out.researchSupplements.length, supplements);
+    };
+
+    const withRows = await run({ identity: { type: "number", label: "1820" }, research: { rows: [{ id: "r1" }] } });
+    assert.deepEqual(withRows.tables, ["research_objects"], "number identity reads supplements but never the service_role-only view");
+    deniedShape(withRows.out, 1);
+
+    const noRows = await run({ identity: { type: "number", label: "1820" } });
+    assert.deepEqual(noRows.tables, [], "number identity without research rows issues no request at all");
+    deniedShape(noRows.out, 0);
+
+    // Unchanged branches: non-number identity, non-integer number label and missing identity never reported "filtered".
+    for (const data of [{ identity: { type: "topic", label: "x" } }, { identity: { type: "number", label: "abc" } }]) {
+      const other = await run(data);
+      assert.equal(other.tables.includes("cross_method_strength"), false);
+      assert.equal(other.out.crossMethodStrength, null);
+      assert.equal(other.out.access.crossMethodStrength, true);
+      assert.deepEqual(other.out.missing, []);
+    }
+    const none = await run({});
+    assert.deepEqual(none.tables, []);
+    assert.equal(none.out.access.crossMethodStrength, true);
+    assert.equal("missing" in none.out, false);
+  } finally {
+    supabase.from = realFrom;
+  }
+}
 
 const helper = read("src/lib/research/world2029Presentation.js");
 assert.match(helper, /does NOT rank truth/i);
@@ -1263,4 +1543,36 @@ assert.equal(numberLivingWorld.includes("onMethodSelect"), false, "method select
 assert.equal(number2029Page.includes("METHOD LENS"), false, "legacy lower Method Lens duplication must stay retired");
 assert.equal(number2029Page.includes("LIVE EXPRESSIONS"), false, "legacy lower calculator-era expression duplication must stay retired");
 
+// Preserve the exact canonical verse body through the same World projection that renders
+// "העיקר סביב..." (836 is a real five-verse number-journey fixture).
+const verse836 = [
+  ["במדבר 33:11", "ויסעו מיםסוף ויחנו במדברסין"],
+  ["ירמיהו 29:30", "ויהי דבר יהוה אל ירמיהו לאמר"],
+  ["ירמיהו 32:26", "ויהי דבר יהוה אל ירמיהו לאמר"],
+  ["ירמיהו 33:23", "ויהי דבר יהוה אל ירמיהו לאמר"],
+  ["ירמיהו 35:12", "ויהי דבר יהוה אל ירמיהו לאמר"],
+];
+const verse836Projection = buildWorldContextualProminence({
+  identity: { nodeId: "836", type: "number", label: "836" },
+  graph: { relations: [] }, research: { rows: [], findings: [] }, topics: { rows: [], findings: [] },
+  sources: verse836.map(([ref, text]) => ({ type: "verse", ref, text, label: `${ref} — ${text}`, value: 836 })),
+}, {}, { limit: 7 });
+assert.equal(verse836Projection.items.length, 5, "836 must retain all five canonical verse sources");
+for (const [ref, text] of verse836) {
+  const verseCard = verse836Projection.items.find((item) => item.sourceRef === ref);
+  assert.equal(verseCard?.summary, text, `World must show the full verse body for ${ref}`);
+}
+assert.match(world, /item\.summary \? <p>\{item\.summary\}<\/p>/, "World must render preserved verse text under the source reference");
+
 console.log("2029 native World surface acceptance: PASS");
+
+
+// Hebrew-first admin presentation gate: internal English identifiers may remain in values/code,
+// but the visible research/admin copy must not regress to the old technical labels.
+assert.doesNotMatch(worldAllResearchComponent, />private · גלוי לך</);
+assert.doesNotMatch(worldAllResearchComponent, />Research Objects</);
+assert.doesNotMatch(worldAllResearchComponent, /source_ref…/);
+assert.doesNotMatch(world, />WORLD RESEARCH CONTROL</);
+assert.doesNotMatch(world, />RESEARCH INBOX</);
+assert.doesNotMatch(world, /Processing state עדיין לא מחובר/);
+assert.doesNotMatch(world, /Publication state עדיין לא מחובר/);

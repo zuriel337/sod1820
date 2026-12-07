@@ -45,6 +45,8 @@ const projection = buildTopic2029Projection(finding);
 assert.ok(projection);
 assert.equal(projection.slug, "888-test");
 assert.equal(projection.title, card.title);
+assert.equal(projection.displayTitle, "התכנסות בדיקה");
+assert.equal(projection.heroNumber, 888);
 assert.equal(projection.description, card.subtitle);
 assert.deepEqual(projection.numbers, [888]);
 assert.deepEqual(projection.highlightNumbers, [888]);
@@ -75,16 +77,22 @@ assert.match(page, /fetchCanonicalTopicConvergenceFinding/);
 assert.match(page, /buildTopic2029Projection/);
 assert.match(page, /data-entity-type="convergence"/);
 assert.match(page, /setConvergenceJsonLd/);
-assert.match(page, /התכנסות ≠ עובדה קנונית/);
-assert.match(page, /resolveExpressionFocus/);
-assert.match(page, /\/2029\/number\//);
+assert.equal(page.includes("התכנסות ≠ עובדה קנונית"), false);
+assert.match(page, /פוסטים בתוך הציר/);
+assert.match(page, /הרמזים המרכזיים/);
+assert.match(page, /sod29-topic-hero-number/);
+assert.match(page, /\/post\//);
+assert.match(page, /resolveTopicExpressionFocus2029/);
+assert.match(page, /shell\.openNumber\?\./, "Topic expressions must open the existing Number sheet");
+assert.doesNotMatch(page, /navigate\(focus\.href\)/, "opening a Topic expression must keep the source page in place");
+assert.match(page, /NUMBER_PAGE_BASE \+ "\//, "Topic 2029 links go through the shared Number page base (/number in the public release)");
 assert.equal(/to=\{"\/number\//.test(page), false, "Topic 2029 must not hand Number interactions to the legacy /number route");
 assert.equal(page.includes("getTopicCardBySlug"), false);
 assert.equal(page.includes("getGalleryImagesByIds"), false);
 assert.equal(page.includes("BeitMidrash"), false);
 assert.equal(page.includes("TopicPage.jsx"), false);
 
-assert.match(app, /path="\/topic\/:slug" element=\{<Topic2029Page \/>/);
+assert.match(app, /path="\/topic\/:slug" element=\{<Locked flag="lock_world" homeHref="\/2029"><Topic2029Page \/><\/Locked>\}/);
 const config = JSON.parse(vercel);
 assert.equal(config.rewrites.some((row) => row.source === "/topic/(.*)" && row.destination === "/2029.html"), true);
 assert.match(seo, /export function setConvergenceJsonLd/);
@@ -128,10 +136,16 @@ const goldenFixture = buildTopicGoldenProjection({
   attribution: ["contribution:צבי (OPOC)", "ai"],
 }, {
   hub: {
-    identity: { nodeId: "topic-node" },
+    identity: { nodeId: "10000000-0000-4000-8000-000000000001" },
     graph: { relations: [{
       id: "edge-finding",
-      projection: { relations: [{ relationType: "related", from: { id: "topic-node", type: "convergence", label: "Topic" }, to: { id: "n-424", type: "number", label: "424" } }] },
+      kind: "graph-relation",
+      identity: { relationRef: "edge:30000000-0000-4000-8000-000000000001" },
+      source: { sourceRef: "edge:30000000-0000-4000-8000-000000000001" },
+      projection: { relations: [{ id: "30000000-0000-4000-8000-000000000001", relationType: "related",
+        fromNodeId: "10000000-0000-4000-8000-000000000001", toNodeId: "20000000-0000-4000-8000-000000000001",
+        from: { id: "10000000-0000-4000-8000-000000000001", type: "convergence", label: "Topic" },
+        to: { id: "20000000-0000-4000-8000-000000000001", type: "number", label: "424" } }] },
     }] },
     sources: [{ ref: "human:1", label: "ספר מקור" }, { ref: "technical:1", label: "work_log:abc" }],
     media: { items: [{ galleryImageId: "img-1", label: "מדיה", thumbUrl: "https://example.test/a.jpg" }] },
@@ -166,7 +180,7 @@ assert.match(topicPageGolden, /fetchEntityHubProjection/);
 assert.match(topicPageGolden, /buildWorldContextualProminence/);
 assert.match(topicPageGolden, /buildTopicGoldenProjection/);
 assert.match(topicPageGolden, /research_gold_hints_law-v3/);
-assert.match(topicPageGolden, /לא ציון אמת/);
+assert.match(topicPageGolden, /אינה משנה את המקורות או את האימות/);
 assert.equal(topicPageGolden.includes("worldConvergenceLensProjection"), false, "public Topic must not import the admin Attention lens");
 assert.equal(/>EXPRESSIONS<|>FINDINGS<|>RELATIONS<|>PROVENANCE<|CANONICAL TOPIC/.test(topicPageGolden), false, "Topic Golden should be Hebrew-first");
 
@@ -201,9 +215,29 @@ assert.match(number2029Source, /parseNumberExpressionFocus/);
 assert.match(number2029Source, /resolveExpressionFocus/);
 assert.match(number2029Source, /shell\.returnExact/);
 assert.match(world2029Source, /focusedExpression/);
-assert.match(world2029Source, /חזור לחישוב/);
-assert.match(world2029Source, /\/2029\/number\//);
+// The World focus ribbon's calculation action is the shared ContextReturnAction2029 (6.11.2026): exact return
+// when the reader came from the Number page (/number/ or /2029/number/), a plain link that opens the calculation otherwise.
+// World/Tzvi release (337): the return label names the real return place; from a number page it is still "חזרה לחישוב".
+assert.match(world2029Source, /<ContextReturnAction2029[\s\S]*?returnLabel=\{\/\^\(\\\/2029\)\?\\\/number\\\/\/\.test\(context\?\.returnTo\?\.href \|\| ""\) \? "חזרה לחישוב" : "חזרה למקום הקריאה"\}[\s\S]*?openLabel="פתח את החישוב"/);
+assert.match(world2029Source, /\(\\\/2029\)\?\\\/number\\\//);
 assert.match(heichal2029Source, /ביטוי:/);
 assert.match(heichal2029Source, /resolveExpressionFocus/);
 assert.match(researchProviderSource, /expressionFocusExplicit/);
 assert.match(researchProviderSource, /crossingPartner/);
+
+
+const topicCss = read("src/pages/topic2029.css");
+assert.match(topicCss, /Topic Master V1/);
+assert.match(topicCss, /\.sod29-topic-hero-number/);
+assert.match(topicCss, /\.sod29-topic-claim-number/);
+
+
+assert.match(topicPageGolden, /sod29-topic-equation/);
+assert.match(topicPageGolden, /sod29-topic-equation-value/);
+assert.match(topicPageGolden, /sod29-topic-axis-grid/);
+
+
+assert.match(topicPageGolden, /SurfaceSectionNav2029/);
+assert.match(topicPageGolden, /surfaceFocus:/);
+assert.match(topicPageGolden, /עוד גימטריות של/);
+assert.match(topicPageGolden, /sod29-topic-depth-equations/);

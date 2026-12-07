@@ -1,4 +1,5 @@
 import { hasIdentityKind, identityKinds } from "./researchIdentityResolver.js";
+import { buildRazielRouteGrammar } from "./razielRouteGrammar.js";
 
 // W2.1 — Identity-first Research Plan builder.
 //
@@ -10,6 +11,13 @@ export const RESEARCH_CAPABILITY = Object.freeze({
   GRAPH: "graph",
   NUMERIC: "numeric",
   GEMATRIA: "gematria",
+  // Contract-only in V1: a validated public expression-crossing transport may request this
+  // existing-corpus adapter. It is never inferred from free-form question text or added to the
+  // general Quick/Deep/Research profiles.
+  CROSSINGS: "crossings",
+  // Contract-only in V0: this capability is never inferred from question text and is excluded from
+  // the general Quick/Deep/Research profiles. A validated bounded transport must request it.
+  GEMATRIA_RELATIONS: "gematria_relations",
   OPERATORS: "numeric_operators",
   RELATIONS: "numeric_relations",
   FIBONACCI_ZECKENDORF: "sequence:fibonacci:zeckendorf",
@@ -94,6 +102,8 @@ function deriveStrategy({ identityResolution, capabilityHints }) {
   const kinds = identityKinds(identityResolution);
   if (kinds.includes("person")) return capabilityHints.includes(RESEARCH_CAPABILITY.FAMILY) ? "personal_family_research" : "personal_research";
   if (kinds.includes("book")) return kinds.includes("number") ? "cross_identity_research" : "source_research";
+  if (capabilityHints.includes(RESEARCH_CAPABILITY.GEMATRIA_RELATIONS)) return "gematria_relation_research";
+  if (capabilityHints.includes(RESEARCH_CAPABILITY.CROSSINGS)) return "gematria_crossing_research";
   if (capabilityHints.includes(RESEARCH_CAPABILITY.ELS)) return "els_research";
   if (kinds.includes("event") || kinds.includes("topic")) return "reality_research";
   if (kinds.includes("number")) return "number_research";
@@ -114,6 +124,8 @@ function deriveCheckOrder(capabilityHints) {
     RESEARCH_CAPABILITY.RELATIONS,
     RESEARCH_CAPABILITY.FIBONACCI_ZECKENDORF,
     RESEARCH_CAPABILITY.GEMATRIA,
+    RESEARCH_CAPABILITY.CROSSINGS,
+    RESEARCH_CAPABILITY.GEMATRIA_RELATIONS,
     RESEARCH_CAPABILITY.NAME,
     RESEARCH_CAPABILITY.ELS,
     RESEARCH_CAPABILITY.RESEARCH_OBJECTS,
@@ -310,18 +322,36 @@ export function buildResearchPlanV2({
   contextType = "public_user",
   surfaceContext = null,
   requestedCapabilities = [],
+  // OPTIONAL filtering seam over the INFERRED capability hints only. It never widens anything the
+  // inference step did not already hint at, and it is applied BEFORE strategy/check_order/
+  // requested_capabilities are finalized. When omitted (null), behavior is unchanged from before this
+  // seam existed. `route_grammar` below always reasons over the ORIGINAL `question`, never the
+  // filtered hint set — allowlisting execution must never rewrite what the user actually asked.
+  capabilityAllowlist = null,
   requestedDepth = null,
 } = {}) {
   const resolved = identityResolution || { identities: [], text_calculation_allowed: true };
-  const capabilityHints = inferExplicitCapabilityHints({
+  const inferredCapabilityHints = inferExplicitCapabilityHints({
     question,
     intent,
     identityResolution: resolved,
     requestedCapabilities,
   });
+  const capabilityAllowset = Array.isArray(capabilityAllowlist)
+    ? new Set(capabilityAllowlist.map(clean).filter(Boolean))
+    : null;
+  const capabilityHints = capabilityAllowset
+    ? inferredCapabilityHints.filter(capability => capabilityAllowset.has(capability))
+    : inferredCapabilityHints;
 
   const strategy = deriveStrategy({ identityResolution: resolved, capabilityHints });
   const checkOrder = deriveCheckOrder(capabilityHints);
+  const routeGrammar = buildRazielRouteGrammar({
+    question,
+    intent,
+    identityResolution: resolved,
+    surfaceContext,
+  });
 
   return {
     v: 2,
@@ -334,8 +364,10 @@ export function buildResearchPlanV2({
     // W2.2b: output-safe access descriptor ONLY. The raw authorization context never lands here.
     access: buildAccessDescriptor(authorizationContext, contextType),
     surface_context: surfaceContext,
+    route_grammar: routeGrammar,
     requested_depth: requestedDepth,
     requested_capabilities: capabilityHints,
+    capability_allowlist: capabilityAllowset ? [...capabilityAllowset] : null,
     check_order: checkOrder,
     guards: {
       identity_first: true,
@@ -346,6 +378,8 @@ export function buildResearchPlanV2({
       no_auto_canonicalization: true,
       no_auto_publication: true,
       raw_authorization_context_never_in_output: true,
+      route_grammar_is_semantic_hint_only: true,
+      capability_allowlist_applied_before_strategy: capabilityAllowset !== null,
     },
   };
 }

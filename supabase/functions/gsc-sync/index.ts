@@ -23,6 +23,24 @@ const SB_KEY    = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const SCOPE = "https://www.googleapis.com/auth/webmasters.readonly";
 const DIMS  = ["query", "page", "country", "device"] as const;
 
+// Search type is part of the metric identity (control-plane plan §9, traffic_intelligence_law): values of different search types never
+// overwrite one another. Web keeps the historical dimension names (total/query/page/country/device), so every existing row and reader is
+// unchanged; any other type is stored under "<type>:<dimension>" in the same gsc_metrics key (site, date, dimension, key) — no schema change.
+// Discover and Google News have no query dimension. A type Google does not return (no data, or not available for the property) is reported
+// as such in the run report and stores nothing: it is never written as zero traffic.
+// Discover is also never grouped by device: Google answers 400 "Requests for Discover cannot be grouped by device" (first scheduled run with
+// the full report, 19.11.2026 05:17 UTC, request 47924), so it is not requested (ZURIEL 19.11.2026). Each breakdown is reported on its own
+// (searchTypes.<type>.dimensions): a breakdown Google refuses does not hide the totals and breakdowns that did arrive.
+const ALL_DIMS = ["total", ...DIMS] as const;
+const SEARCH_TYPES = [
+  { type: "web",        prefix: "",            dims: ["total", ...DIMS] },
+  { type: "discover",   prefix: "discover:",   dims: ["total", "page", "country"] },
+  { type: "googleNews", prefix: "googleNews:", dims: ["total", "page", "country", "device"] },
+  { type: "news",       prefix: "news:",       dims: ["total", ...DIMS] },
+  { type: "image",      prefix: "image:",      dims: ["total", ...DIMS] },
+  { type: "video",      prefix: "video:",      dims: ["total", ...DIMS] },
+] as const;
+
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "content-type, x-gsc-key, authorization",
@@ -82,7 +100,7 @@ async function getAccessToken(sa: any): Promise<string> {
 }
 
 // searchAnalytics/query עם pagination — dimensions כוללים תמיד 'date' כדי לקבל פירוק יומי
-async function queryAnalytics(token: string, site: string, startDate: string, endDate: string, dim: string) {
+async function queryAnalytics(token: string, site: string, startDate: string, endDate: string, dim: string, type = "web") {
   const url = `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`;
   const dimensions = dim === "total" ? ["date"] : ["date", dim];
   const rows: any[] = [];
@@ -92,10 +110,10 @@ async function queryAnalytics(token: string, site: string, startDate: string, en
     const r = await fetch(url, {
       method: "POST",
       headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-      body: JSON.stringify({ startDate, endDate, dimensions, rowLimit, startRow }),
+      body: JSON.stringify({ startDate, endDate, dimensions, type, rowLimit, startRow }),
     });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(`GSC ${dim} ${r.status}: ${d?.error?.message || JSON.stringify(d)}`);
+    if (!r.ok) throw new Error(`GSC ${type}/${dim} ${r.status}: ${d?.error?.message || JSON.stringify(d)}`);
     const batch = d.rows || [];
     rows.push(...batch);
     if (batch.length < rowLimit) break;
@@ -152,32 +170,88 @@ Deno.serve(async (req) => {
       return json({ ok: true, service_account: sa.client_email, sites: d.siteEntry || [] });
     }
 
-    const report: Record<string, number> = {};
-    for (const dim of ["total", ...DIMS]) {
-      const rows = await queryAnalytics(token, site, startDate, endDate, dim);
-      const upserts = rows.map((row: any) => {
-        const date = row.keys[0];                          // 'date' תמיד ראשון
-        const key  = dim === "total" ? "" : String(row.keys[1] ?? "");
-        return {
-          site, date, dimension: dim, key,
-          clicks: row.clicks || 0,
-          impressions: row.impressions || 0,
-          ctr: row.ctr || 0,
-          position: row.position || 0,
-          fetched_at: new Date().toISOString(),
-        };
-      });
-      // upsert בבאצ'ים כדי לא לחרוג ממגבלות
-      for (let i = 0; i < upserts.length; i += 1000) {
-        const chunk = upserts.slice(i, i + 1000);
-        const { error } = await sb.from("gsc_metrics").upsert(chunk, { onConflict: "site,date,dimension,key" });
-        if (error) throw new Error(`upsert ${dim}: ${error.message}`);
+    // 🔎 URL Inspection — מצב-אינדוקס אמיתי למדגם URLים (coverageState + canonical שגוגל בחר).
+    // Restored 18.11.2026 exactly as the live version 10 serves it (it was deployed without being committed); no change of contract.
+    if (String(body.action || "") === "inspect") {
+      const urls: string[] = Array.isArray(body.urls) ? body.urls : [];
+      const out: any[] = [];
+      for (const u of urls.slice(0, 40)) {
+        try {
+          const r = await fetch("https://searchconsole.googleapis.com/v1/urlInspection/index:inspect", {
+            method: "POST", headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+            body: JSON.stringify({ inspectionUrl: u, siteUrl: site, languageCode: "he" }),
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) { out.push({ url: u, error: d?.error?.message || String(r.status) }); continue; }
+          const idx = d?.inspectionResult?.indexStatusResult || {};
+          out.push({ url: u, verdict: idx.verdict, coverageState: idx.coverageState, robotsTxtState: idx.robotsTxtState,
+            indexingState: idx.indexingState, pageFetchState: idx.pageFetchState,
+            googleCanonical: idx.googleCanonical, userCanonical: idx.userCanonical, lastCrawl: idx.lastCrawlTime });
+        } catch (e) { out.push({ url: u, error: String(e) }); }
       }
-      report[dim] = upserts.length;
+      return json({ ok: true, site, inspected: out });
     }
 
-    return json({ ok: true, site, range: { startDate, endDate }, upserted: report });
+    // The daily sync. The scheduled caller (cron gsc-daily-sync → net.http_post) stops waiting after its default 5 s, and the live
+    // web-only run already takes ~6 s (18.11.2026: 5,967 ms). The run is registered with the Edge runtime so it always completes and
+    // writes its rows, whoever stops waiting; a caller that waits still receives the full report.
+    const run = (async () => {
+    const report: Record<string, number> = {};
+    // Per breakdown: measured (rows stored) · no_data (Google answered with no rows; nothing stored, which is not zero) · unavailable (Google
+    // refused it) · write_failed (our upsert failed) · not_supported (Google does not offer it for this type, so it is not requested).
+    // Per type: measured / no_data when every requested breakdown answered, partial when some answered and some did not, unavailable when none did.
+    type DimState = "measured" | "no_data" | "unavailable" | "write_failed" | "not_supported";
+    const searchTypes: Record<string, { state: "measured" | "no_data" | "partial" | "unavailable"; rows: number; error?: string;
+      dimensions: Record<string, { state: DimState; rows: number; error?: string }> }> = {};
+    for (const searchType of SEARCH_TYPES) {
+      let typeRows = 0;
+      const dimensions: Record<string, { state: DimState; rows: number; error?: string }> = {};
+      for (const dim of ALL_DIMS) if (!(searchType.dims as readonly string[]).includes(dim)) dimensions[dim] = { state: "not_supported", rows: 0 };
+      for (const dim of searchType.dims) {
+        try {
+          const rows = await queryAnalytics(token, site, startDate, endDate, dim, searchType.type);
+          const dimension = searchType.prefix + dim;
+          const upserts = rows.map((row: any) => {
+            const date = row.keys[0];                          // 'date' תמיד ראשון
+            const key  = dim === "total" ? "" : String(row.keys[1] ?? "");
+            return {
+              site, date, dimension, key,
+              clicks: row.clicks || 0,
+              impressions: row.impressions || 0,
+              ctr: row.ctr || 0,
+              position: row.position || 0,
+              fetched_at: new Date().toISOString(),
+            };
+          });
+          // upsert בבאצ'ים כדי לא לחרוג ממגבלות
+          for (let i = 0; i < upserts.length; i += 1000) {
+            const chunk = upserts.slice(i, i + 1000);
+            const { error } = await sb.from("gsc_metrics").upsert(chunk, { onConflict: "site,date,dimension,key" });
+            if (error) throw new Error(`upsert ${dimension}: ${error.message}`);
+          }
+          report[dimension] = upserts.length;
+          typeRows += upserts.length;
+          dimensions[dim] = { state: upserts.length > 0 ? "measured" : "no_data", rows: upserts.length };
+        } catch (e) {
+          // Web is the historical contract: any failure fails the run. For another type the failed breakdown is recorded and the rest continue.
+          if (searchType.type === "web") throw e;
+          const message = String(e).slice(0, 300);
+          dimensions[dim] = { state: message.startsWith("Error: upsert ") ? "write_failed" : "unavailable", rows: 0, error: message };
+        }
+      }
+      const requested = searchType.dims.map((dim) => dimensions[dim]);
+      const failed = requested.filter((d) => d.state === "unavailable" || d.state === "write_failed");
+      const state = failed.length === requested.length ? "unavailable" : failed.length > 0 ? "partial" : typeRows > 0 ? "measured" : "no_data";
+      searchTypes[searchType.type] = { state, rows: typeRows, ...(failed.length ? { error: failed[0].error } : {}), dimensions };
+    }
+
+    return { ok: true, site, range: { startDate, endDate }, upserted: report, searchTypes };
+    })();
+    // @ts-ignore EdgeRuntime is a global of the Supabase Edge runtime (absent elsewhere).
+    if (typeof EdgeRuntime !== "undefined") EdgeRuntime.waitUntil(run.catch(() => undefined));
+    return json(await run);
   } catch (e) {
-    return json({ ok: false, error: String(e) }, 200);
+    // A failed run answers 502 so the scheduled call's recorded response (net._http_response) shows the failure, not a success.
+    return json({ ok: false, error: String(e) }, 502);
   }
 });

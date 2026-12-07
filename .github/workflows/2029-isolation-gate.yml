@@ -2,22 +2,42 @@ name: 2029 Isolation Gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
+      - "src/lib/research/**"
+      - "src/components/research/**"
+      - "test/**"
+      - "scripts/test-one-tree-content-contract.mjs"
+      - "docs/reviews/one-tree-unified-findings-contract-20261030.md"
       - "2029.html"
+      - "public/fonts/**"
       - "src/main2029.jsx"
       - "src/App2029.jsx"
-      - "src/App.jsx"
-      - "src/pages/ResearchPage.jsx"
-      - "src/components/ResearchHome.jsx"
       - "src/components/experience2029/**"
+      - "src/components/ContactGateway.jsx"
+      - "src/components/IssueReport.jsx"
+      - "src/components/ReportHint.jsx"
       - "src/pages/*2029Page.jsx"
       - "src/lib/designTokens.js"
       - "src/lib/experienceContext.js"
       - "src/lib/operationalTraceContract.js"
+      - "src/lib/webVitalsCore.js"
+      - "src/lib/webVitals2029.js"
       - "src/lib/supabase.js"
       - "src/lib/research/researchContext.js"
+      - "src/lib/research/researchComposerW2.js"
+      - "src/lib/research/researchPlanV2.js"
+      - "src/lib/research/researchRunRequest.js"
       - "src/lib/research/ResearchProvider.jsx"
       - "src/lib/research/numberExpressionFocus.js"
+      - "src/lib/research/postSourceUpdates2029.js"
+      - "src/lib/research/postSourceUpdates2029.test.js"
+      - "src/lib/research/worldDiscoveryStream.js"
+      - "src/lib/research/worldDiscoveryStream.test.js"
+      - "src/lib/systemFeed2029.js"
+      - "src/lib/systemFeed2029.test.js"
+      - "src/lib/heroUpdate2029.js"
+      - "src/lib/heroUpdate2029.test.js"
       - "src/lib/research/world2029Presentation.js"
       - "src/lib/research/topic2029Projection.js"
       - "src/lib/research/topicConvergence.js"
@@ -34,26 +54,60 @@ on:
       - "vite.config.js"
       - "vercel.json"
       - "scripts/test-experience-context-2029.mjs"
+      - "scripts/test-entry-contextual-learn-2029.mjs"
+      - "scripts/test-my-workspace-2029.mjs"
+      - "scripts/test-issue-report-canonical-emitter.mjs"
+      - "src/lib/entryLearn2029.js"
       - "scripts/test-operational-trace-contract.mjs"
       - "scripts/test-operational-trace-runtime.mjs"
+      - "scripts/test-a3-client-correlation-live.mjs"
       - "scripts/test-replayable-golden-no-black-box.mjs"
+      - "scripts/test-web-vitals-2029.mjs"
       - "supabase/functions/ai-analyze/index.ts"
+      - "supabase/functions/_shared/supabaseServiceHeaders.js"
+      - "scripts/test-ai-analyze-service-headers.mjs"
+      - "test/helpers/ai-analyze-handler.mjs"
+      - "test/raziel-quota-trace.test.mjs"
+      - "supabase/functions/research-run/index.ts"
+      - "scripts/package-research-run.mjs"
+      - "scripts/test-research-run-contract.mjs"
+      - "supabase/functions/research-extract/index.ts"
+      - "test/ai-analyze-early-trace-coverage.test.mjs"
       - "scripts/test-2029-isolation.mjs"
       - "scripts/test-2029-built-graph.mjs"
+      - "scripts/test-2029-module-boundary.mjs"
+      - "scripts/test-2029-theme-isolation.mjs"
+      - "test/theme-separation-2029.browser.mjs"
+      - "src/lib/themePreset2029.js"
+      - "src/features/personalPanels/**"
       - "scripts/test-2029-system-frame.mjs"
       - "scripts/test-2029-canonical-contract-wiring.mjs"
       - "scripts/test-2029-world-surface.mjs"
       - "scripts/test-2029-topic-surface.mjs"
       - "scripts/test-2029-researcher-corpus.mjs"
       - "scripts/test-2029-number-preview.mjs"
-      - "scripts/test-legacy-research-containment.mjs"
+      - "scripts/test-2029-control-plane.mjs"
       - "tests/world2029-release.spec.cjs"
+      - "tests/entry-learn-2029.spec.cjs"
+      - "tests/page-help-behavior-2029.spec.cjs"
+      - "tests/personal-attention-badge-2029.spec.cjs"
+      - "tests/personal-attention-transport-2029.spec.cjs"
+      - "public-reading-deploy/personal-request.js"
+      - "tests/personal-save-full-store-2029.spec.cjs"
+      - "supabase/migrations/20260919231500_g3_2029_web_vitals_acceptance_rum_v1.sql"
       - ".github/workflows/2029-isolation-gate.yml"
   workflow_dispatch:
 
+# Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   hard-isolation:
-    runs-on: ubuntu-latest
+    if: ${{ github.event.pull_request.draft != true }}
+    # Playwright 1.55 supports Ubuntu 24.04; latest can select unsupported 26.04.
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -62,30 +116,69 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Public full-date and relative-time contract
+        run: node --test test/date-display-rule-2029.test.mjs
+      - name: One Tree content contract acceptance
+        run: npm run test:one-tree-content
       - name: Experience Context 2029 acceptance
         run: npm run test:experience-context
+      - name: Entry Orientation + Contextual Learn 2029 acceptance
+        run: npm run test:entry-learn-2029
+      - name: Contact Gateway canonical owner acceptance
+        run: npm run test:issue-report
+      - name: My Workspace 2029 native home acceptance
+        run: npm run test:my-workspace-2029
       - name: No Black Box operational trace acceptance
         run: npm run test:operational-trace
+      - name: Web Vitals metric core acceptance
+        run: node scripts/test-web-vitals-2029.mjs
       - name: Operational Trace Runtime persistence acceptance
         run: npm run test:operational-trace-runtime
+      - name: AI-Analyze early paid paths trace coverage acceptance
+        run: |
+          node test/ai-analyze-early-trace-coverage.test.mjs
+          node scripts/test-ai-analyze-service-headers.mjs
+          node --test test/raziel-quota-trace.test.mjs
       - name: Replayable Golden No-Black-Box acceptance
         run: npm run test:replayable-golden
       - name: Server capability execution gate acceptance
         run: npm run test:server-capability-gate
+      - name: W2 public Number research runtime acceptance
+        run: npm run test:research-run
+      - name: Package W2 research-run Edge transport
+        run: npm run package:research-run
       - name: 2029 server SEO / AI metadata parity
         run: npm run test:2029-server-seo-ai
       - name: Research Path resumability runtime acceptance
         run: npm run test:research-path-resume
+      - name: Home 2029 System Pulse acceptance
+        run: npm run test:home-2029-pulse
       - name: 2029 cheap route/test/least-privilege hardening
         run: npm run test:2029-cheap-hardening
-      - name: Legacy Research containment + unopened Heichal entrypoint acceptance
-        run: npm run test:legacy-research-containment
       - name: Source isolation regression
         run: node scripts/test-2029-isolation.mjs
+      - name: Module-level Legacy/2029 boundary
+        run: node scripts/test-2029-module-boundary.mjs
+      - name: G4 source-section update / World / Companion public-read acceptance
+        run: node --test src/lib/research/postSourceUpdates2029.test.js src/lib/research/worldDiscoveryStream.test.js src/lib/systemFeed2029.test.js src/lib/heroUpdate2029.test.js
       - name: Native System Frame acceptance
         run: node scripts/test-2029-system-frame.mjs
+      - name: Raziel server-gated Result Bundle consumer acceptance
+        run: node --test src/lib/research/razielServerGatedConsumer.currentMain.test.js
       - name: Canonical 2029 contract wiring acceptance
         run: node scripts/test-2029-canonical-contract-wiring.mjs
+      - name: Person identity bridge foundation acceptance
+        run: node test/person-identity-bridge-foundation.test.mjs
+      - name: Account Person completeness foundation acceptance
+        run: node test/account-person-completeness-foundation.test.mjs
+      - name: Person public resolver foundation acceptance
+        run: node test/person-public-resolver-foundation.test.mjs
+      - name: People identity projection acceptance
+        run: node test/people-identity-review-2029-contract.test.mjs
+      - name: Person Profile 2029 projection acceptance
+        run: node test/person-profile-2029-projection.test.mjs
+      - name: People Directory 2029 projection acceptance
+        run: node test/people-directory-2029-projection.test.mjs
       - name: Native World surface acceptance
         run: node scripts/test-2029-world-surface.mjs
       - name: World Convergence PR591 focused acceptance
@@ -96,10 +189,38 @@ jobs:
         run: node scripts/test-2029-researcher-corpus.mjs
       - name: Native Number preview acceptance
         run: node scripts/test-2029-number-preview.mjs
+      - name: Native 2029 Control Plane trace drill-down acceptance
+        run: node scripts/test-2029-control-plane.mjs
+      - name: A3 real isolated client-to-trace correlation acceptance
+        run: |
+          # The original client assertions run against actual disposable Auth,
+          # Edge, PostgREST and PostgreSQL, never the canonical live project.
+          npm install --no-save --no-package-lock esbuild@0.28.2
+          node --input-type=module - <<'NODE'
+          import fs from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const { images } = JSON.parse(fs.readFileSync('docs/reviews/public-launch-closure-20261102/a3/isolated-receipt.json', 'utf8'));
+          for (const image of Object.values(images)) {
+            if (!/^[a-z0-9./:_-]+@sha256:[a-f0-9]{64}$/.test(image)) throw Error('digest-pinned A3 image required');
+            execFileSync('docker', ['pull', image], { stdio: 'inherit' });
+          }
+          NODE
+          node --test tests/isolation-a3/client.test.mjs
+          node scripts/test-2029-isolation.mjs --with-isolated-a3 --receipt "$RUNNER_TEMP/isolated-a3-receipt.json"
+      - name: Public-reading verified admin screen and closed-action acceptance
+        run: node --test test/public-reading-admin-admission.test.mjs
+      - name: Site check extra pages (input is a site path and stays out of the shell)
+        run: node --test test/site-check-paths-2029.test.mjs
+      - name: Restore locked application dependencies after A3 tooling
+        # The temporary esbuild install can re-resolve unrelated build packages.
+        # The product must be built with its reviewed lockfile, as in other gates.
+        run: npm ci
       - name: Production build
         run: npm run build
       - name: Built dependency graph isolation
         run: node scripts/test-2029-built-graph.mjs
+      - name: Theme/palette isolation (2029 store, Legacy-host adapter)
+        run: node scripts/test-2029-theme-isolation.mjs
       - name: Verify isolated HTML artifact
         run: |
           test -f dist/2029.html
@@ -109,6 +230,8 @@ jobs:
         run: |
           npm install --no-save --no-package-lock @playwright/test@1.55.0
           npx playwright install --with-deps chromium
+      - name: Theme and Reality Stream browser acceptance
+        run: node --test test/theme-separation-2029.browser.mjs test/reality-river-2029.browser.test.mjs
       - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html
@@ -119,16 +242,26 @@ jobs:
           done
           cat /tmp/sod1820-2029-preview.log
           exit 1
-      - name: Real World browser acceptance
+      - name: Entry Orientation + Contextual Learn browser acceptance
         run: |
           mkdir -p test-results/release-visual
-          npx playwright test tests/world2029-release.spec.cjs --reporter=line
+          npx playwright test tests/entry-learn-2029.spec.cjs tests/page-help-behavior-2029.spec.cjs tests/personal-save-full-store-2029.spec.cjs tests/personal-attention-badge-2029.spec.cjs tests/personal-attention-transport-2029.spec.cjs --reporter=line
+      - name: World browser acceptance on pre-cutover preview
+        run: SOD_WORLD_PRE_CUTOVER_FIXTURE=1 npx playwright test tests/world2029-release.spec.cjs --reporter=line
       - name: Upload native World screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: world-2029-visual-evidence
           path: test-results/release-visual
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload sanitized isolated A3 receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: isolated-a3-correlation-evidence
+          path: ${{ runner.temp }}/isolated-a3-receipt.json
           if-no-files-found: warn
           retention-days: 14
       - name: Show isolated preview log on failure
