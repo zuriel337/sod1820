@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { markLegacyEqualityLines } from "../src/lib/research/postArticleCore2029.js";
+import { resolveStatedExpression, markStatedMethodExpressions } from "../src/lib/research/postStatedMethodExpression2029.js";
+import { METHODS } from "../src/lib/gematria.js";
 
 // ZURIEL 7.12.2026, a binding rule for the WHOLE site: wherever a gematria is shown, its expression and its number are clickable separately (one shared control,
 // src/components/experience2029/GemOperand2029.jsx, opening the shell's one Number window). This is the cross-site enforcement:
@@ -104,4 +106,37 @@ test("a historical gematria in a method other than the regular one keeps its sta
   const html = markLegacyEqualityLines("<p>התגלות בגימטריה מסתתר 1237 כך</p>");
   assert.equal(html.replace(/<[^>]+>/g, ""), "התגלות בגימטריה מסתתר 1237 כך", "the wording is untouched");
   assert.equal(markLegacyEqualityLines(html), html, "idempotent");
+});
+
+// The expression of a historical gematria in a stated method is identified by the EXISTING engine, in that method, over the Post's own words: exactly one verified run, never a guess.
+const valueIn = key => { const method = METHODS.find(item => item.key === key); return word => method.fn(word); };
+test("a stated-method expression is the ONE run of the words before 'בגימטריה' that the engine gives the stated number in the stated method", () => {
+  assert.deepEqual(resolveStatedExpression("הנה התגלות ", 1237, valueIn("מסתתר")), { expression: "התגלות", offset: 4, length: 6 });
+  assert.deepEqual(resolveStatedExpression("הנה התגלות ", 1026, valueIn("מילוי")), { expression: "התגלות", offset: 4, length: 6 });
+  assert.equal(resolveStatedExpression("הנה התגלות ", 1237, valueIn("מילוי")), null, "the same words in ANOTHER method do not carry the number: no expression");
+  assert.equal(resolveStatedExpression("הנה התגלות ", 999, valueIn("מסתתר")), null, "no run gives the number: left as text");
+  assert.equal(resolveStatedExpression("משהו, התגלות ", 1237, valueIn("מסתתר"))?.expression, "התגלות", "a run is cut by punctuation: the words before the comma are not part of it");
+  assert.equal(resolveStatedExpression("מה אור, אין סוף ", 414, valueIn("רגיל")), null, "an expression that would need words across a comma is never assembled");
+  assert.equal(resolveStatedExpression("הנה התגלות ", 1237, () => 1237), null, "two runs with the stated value are ambiguous: nothing is chosen");
+  assert.equal(resolveStatedExpression("הנה התגלות ", "1237", valueIn("מסתתר")), null);
+  assert.equal(resolveStatedExpression("הנה התגלות ", 1237, null), null, "no engine, no expression");
+});
+
+test("the resolver marks the expression in place with the stated method and keeps the Post's words, once", () => {
+  const html = markLegacyEqualityLines("<p>הנה התגלות בגימטריה מסתתר 1237 ותו.</p><p>ללא התאמה בגימטריה מסתתר 999 וכך</p>");
+  const nodes = [];
+  const text = value => ({ nodeType: 3, data: value, splitText(at) { const rest = text(this.data.slice(at)); this.data = this.data.slice(0, at); const i = nodes.indexOf(this); nodes.splice(i + 1, 0, rest); return rest; }, replaceWith(node) { nodes.splice(nodes.indexOf(this), 1, node); } });
+  // a tiny DOM stand-in for the one paragraph: [text, number operand, text]
+  const operand = { dataset: { gem: "1237", statedMethod: "מסתתר", postEqualityOperand: "true" }, ownerDocument: { createElement: () => ({ dataset: {}, set textContent(v) { this.text = v; } }) } };
+  const first = text("הנה התגלות בגימטריה מסתתר "); nodes.push(first);
+  Object.defineProperty(operand, "previousSibling", { get: () => nodes[nodes.length - 1] === first ? first : nodes[nodes.length - 1] });
+  nodes.splice(0, nodes.length, first);
+  const root = { querySelectorAll: () => [operand] };
+  assert.equal(markStatedMethodExpressions(root, METHODS), 1);
+  const button = nodes.find(node => node.dataset?.gem === "התגלות");
+  assert.ok(button, "the expression operand exists");
+  assert.equal(button.dataset.statedMethod, "מסתתר"); assert.equal(button.dataset.statedValue, "1237"); assert.equal(operand.dataset.statedExpression, "התגלות");
+  assert.equal(nodes.map(node => node.data ?? node.text).join(""), "הנה התגלות בגימטריה מסתתר ", "the words are untouched");
+  assert.equal(markStatedMethodExpressions(root, METHODS), 0, "once");
+  assert.ok(html.includes('data-stated-method="מסתתר"'), "the article core still carries the stated method");
 });

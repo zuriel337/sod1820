@@ -643,6 +643,17 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     }
   }, [state.projection]);
 
+  // A historical gematria stated in a registered non-regular method: the expression is identified by the existing engine in THAT method over the Post's own words (exactly one verified run,
+  // never a guess), loaded only when the article has such a statement.
+  useEffect(() => {
+    const root = sourceRef.current;
+    if (!state.projection || !root || !root.querySelector("button[data-stated-method]:not([data-stated-resolved])")) return undefined;
+    let live = true;
+    Promise.all([import("../lib/gematria.js"), import("../lib/research/postStatedMethodExpression2029.js")])
+      .then(([engine, stated]) => { if (live && sourceRef.current === root) stated.markStatedMethodExpressions(root, engine.METHODS); }).catch(() => {});
+    return () => { live = false; };
+  }, [state.projection, regions.length]);
+
   useEffect(() => {
     if (!state.projection || !sourceRef.current || !regions.length) return undefined;
     // Existing authored gematria markings remain the actionable unit. Make
@@ -1419,7 +1430,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
         const numericValue = /^\d[\d,]*$/.test(term) ? Number(term.replace(/,/g, "")) : null;
         if (Number.isSafeInteger(numericValue)) {
           // a gematria the author stated in a registered method keeps that method in the window (data-stated-method, from the closed table of postArticleCore2029); no method is guessed
-          openHeroNumber(numericValue, legacyNumber.dataset.statedMethod || null);
+          openHeroNumber(numericValue, legacyNumber.dataset.statedMethod || null, legacyNumber.dataset.statedExpression || null);
+        } else if (legacyNumber.dataset.statedMethod && Number.isSafeInteger(Number(legacyNumber.dataset.statedValue))) {
+          // the expression the engine identified for a stated method (postStatedMethodExpression2029): the same window, the same method
+          openHeroNumber(Number(legacyNumber.dataset.statedValue), legacyNumber.dataset.statedMethod, term);
         } else {
           const occurrence = measureSource.legacyOccurrences?.find(row => row.locator === `#${legacyNumber.id}`);
           if (occurrence && isPostEnglishExpression(term) && occurrence.expression.trim() === term) {
@@ -1438,7 +1452,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     }
   };
 
-  const openHeroNumber = (number, statedMethod = null) => {
+  const openHeroNumber = (number, statedMethod = null, statedExpression = null) => {
     explicitGematriaFocusRef.current = null;
     const targetRegion = regions.find((region) => Number(region.number) === Number(number)) || activeFocus;
     if (targetRegion) {
@@ -1480,7 +1494,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       href: NUMBER_PAGE_BASE + "/" + number,
       source: "post-master-hero",
       number: Number(number),
-      ...(statedMethod ? { method: statedMethod, resultValue: Number(number), statedMethod } : null),
+      ...(statedMethod ? { method: statedMethod, resultValue: Number(number), statedMethod, ...(statedExpression ? { expression: statedExpression } : null) } : null),
       locator: targetRegion ? `#source-region-${targetRegion.id}` : null,
       sourceLabel: "מספר מתוך הפוסט · מעבר עקיף, ללא טענת חישוב",
     });
