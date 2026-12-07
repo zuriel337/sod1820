@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from "react";
 import "./life-journey-time-map-2029.css";
+import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
 
 const TIME_LAYERS = Object.freeze([
   { id: "words", label: "מילות התאריך" },
@@ -33,10 +34,10 @@ function ConvergencesLayer({ data }) {
     : "התכנסויות הזמן יופיעו רק לאחר מחקר משפחתי מפורש; בחירת אנשים לבדה אינה מפעילה חיפוש."}</p>;
   return <section className="life-time-convergences" aria-label="התכנסויות בין ביטויי תאריך">
     {data.convergences.map(row => <article key={row.value}>
-      <b>{row.value}</b>
+      <b><GemValue2029 value={row.value} /></b>
       <div>{row.participants.map(participant => <section key={participant.memberRef}>
         <strong>{participant.name}</strong>
-        {participant.expressions.map((expression, index) => <span key={`${expression.role}:${expression.methodLabel}:${index}`}>{expression.label} · {expression.text} · {expression.methodLabel}</span>)}
+        {participant.expressions.map((expression, index) => <span key={`${expression.role}:${expression.methodLabel}:${index}`}>{expression.label} · <GemExpression2029 phrase={expression.text} value={row.value} /> · {expression.methodLabel}</span>)}
       </section>)}</div>
       <small>{row.personCount} אנשים · ביטויי תאריך בלבד</small>
     </article>)}

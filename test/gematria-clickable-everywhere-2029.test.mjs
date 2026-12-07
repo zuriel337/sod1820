@@ -68,14 +68,14 @@ test("the shared control opens the Number window with the exact method only when
   assert.doesNotMatch(control, /calcGem|gematriaEngine|fetchNumberMethodProfile/, "the control calculates nothing");
 });
 
-const operands = html => [...html.matchAll(/<button type="button" class="sod29-gematria-(expression|value)" data-post-equality-operand="true" data-gem="([^"]*)">/g)].map(match => `${match[1]}:${match[2]}`);
+const operands = html => [...html.matchAll(/<button type="button" class="sod29-gematria-(expression|value)" data-post-equality-operand="true" data-gem="([^"]*)"(?: data-stated-method="([^"]*)")?>/g)].map(match => `${match[1]}:${match[2]}${match[3] ? `@${match[3]}` : ""}`);
 
 test("a gematria stated in words is marked: the number always, the expression only when it is not guessed", () => {
   assert.deepEqual(operands(markLegacyEqualityLines("<p>הגאולה ברחמים בגימטריה 345 כמה משה</p>")), ["value:345"]);
   assert.deepEqual(operands(markLegacyEqualityLines("<p>אור אין סוף בגימטריה 414 וכך</p>")), ["expression:אור אין סוף", "value:414"], "the run whose regular value is the number");
   assert.deepEqual(operands(markLegacyEqualityLines("<p>התורה — צופן נדיר בדילוג אותיות בגימטריה פלא = 111 . תמונות</p>")), ["expression:פלא", "value:111"]);
   assert.deepEqual(operands(markLegacyEqualityLines("<p>זהב – בגימטריה 14, כשם דוד.</p>")), ["value:14"], "a number followed by a comma is still the stated number");
-  assert.deepEqual(operands(markLegacyEqualityLines("<p>הוא בגימטריה רגילה = 676 &#8211; שער</p>")), ["value:676"], "the stating is never the expression");
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>הוא בגימטריה רגילה = 676 &#8211; שער</p>")), ["value:676@רגיל"], "the stating is never the expression");
   assert.deepEqual(operands(markLegacyEqualityLines("<p>תדר בגימטריה 604 כמניין משיח</p>")), ["value:604"], "a method or a claim the regular engine does not carry is never guessed");
 });
 
@@ -91,4 +91,17 @@ test("the marking is idempotent and keeps the text, the markup and the attribute
   assert.equal(html.replace(/<[^>]+>/g, ""), source.replace(/<[^>]+>/g, ""));
   assert.equal(markLegacyEqualityLines(html), html);
   assert.ok(html.includes('<img alt="x בגימטריה 99">') && html.includes('<a href="/n">אור בגימטריה 207</a>'));
+});
+
+test("a historical gematria in a method other than the regular one keeps its stated method and its words, and guesses nothing", () => {
+  // the number is the author's stated gematria: marked, carrying ONLY a registered method key; the expression is never computed under the regular method for it
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>התגלות בגימטריה מסתתר 1237 כך</p>")), ["value:1237@מסתתר"]);
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>התגלות בגימטריה במילוי 1026 כך</p>")), ["value:1026@מילוי"]);
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>אור בגימטריה גדולה 207 כך</p>")), ["value:207@גדול"], "the regular value of the words equals the number, yet a stated method is not the regular one: no expression is guessed");
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>הוא בגימטריה רגילה = 676 שער</p>")), ["value:676@רגיל"]);
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>תדר בגימטריה קטנה 12 וכך</p>")), ["value:12"], "a stated wording with no registered engine method carries no method");
+  assert.deepEqual(operands(markLegacyEqualityLines("<p>בגימטריה גדולה 844 כמניין \"התגלות\"</p>")), ["value:844@גדול"]);
+  const html = markLegacyEqualityLines("<p>התגלות בגימטריה מסתתר 1237 כך</p>");
+  assert.equal(html.replace(/<[^>]+>/g, ""), "התגלות בגימטריה מסתתר 1237 כך", "the wording is untouched");
+  assert.equal(markLegacyEqualityLines(html), html, "idempotent");
 });

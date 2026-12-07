@@ -1,0 +1,12 @@
+-- ROLLBACK PROPOSAL · NOT RUN · for ../anchor-package-20261207/APPLY-PROPOSAL.sql.txt. Requires ZURIEL's explicit approval of this exact file.
+-- Restores project_codex 4 and 37 EXACTLY to the backed-up pre-state, only when each row is still exactly the post-state the apply recorded (nothing was edited since); otherwise it refuses,
+-- and a manual reconciliation is needed (the appended blocks are marked and can be removed by hand). The backup table is kept: dropping it is a separate decision.
+DO $$
+DECLARE n int;
+BEGIN
+  IF (SELECT count(*) FROM public.project_codex_backup_20261207 WHERE post_md5 IS NOT NULL) <> 2 THEN RAISE EXCEPTION 'rollback: backup missing or incomplete'; END IF;
+  IF EXISTS (SELECT 1 FROM project_codex p JOIN public.project_codex_backup_20261207 b USING (id) WHERE md5(p.body) <> b.post_md5) THEN RAISE EXCEPTION 'rollback: a row changed after the apply; reconcile by hand'; END IF;
+  UPDATE project_codex p SET body = b.body, updated_at = b.updated_at FROM public.project_codex_backup_20261207 b WHERE p.id = b.id AND md5(p.body) = b.post_md5;
+  GET DIAGNOSTICS n = ROW_COUNT; IF n <> 2 THEN RAISE EXCEPTION 'rollback: rows=%', n; END IF;
+  IF EXISTS (SELECT 1 FROM project_codex p JOIN public.project_codex_backup_20261207 b USING (id) WHERE md5(p.body) <> b.pre_md5 OR length(p.body) <> b.pre_len) THEN RAISE EXCEPTION 'rollback: restored body does not match the pre-state'; END IF;
+END $$;

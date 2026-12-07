@@ -205,7 +205,7 @@ export function postReadingHtml2029(html, { videoPosters = null } = {}) {
 // Preserve their wording, colors and media; no association is engine-verified
 // here. Each operand opens its own canonical Number calculation.
 export function markLegacyEqualityLines(content = "") {
-  const operand = (text, numeric = false) => `<button type="button" class="${numeric ? "sod29-gematria-value" : "sod29-gematria-expression"}" data-post-equality-operand="true" data-gem="${text.trim().replace(/&/g, "&amp;").replace(/"/g, "&quot;")}">${text.trim()}</button>`;
+  const operand = (text, numeric = false, method = null) => `<button type="button" class="${numeric ? "sod29-gematria-value" : "sod29-gematria-expression"}" data-post-equality-operand="true" data-gem="${text.trim().replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"${method ? ` data-stated-method="${method}"` : ""}>${text.trim()}</button>`;
   const hebrew = '[א-ת][א-ת\\u0591-\\u05C7 ״׳"\\x27-]{0,70}';
   const forward = new RegExp('(^|>|\\n)(' + hebrew + ')\\s*=\\s*(<span\\b[^>]*>)?(\\d{1,9})(<\\/span>)?(?:\\s*=\\s*(' + hebrew + '))?(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
   const reverse = new RegExp('(^|>|\\n)(\\d{1,9})\\s*=\\s*(' + hebrew + ')(?=\\s*(?:<br\\b|<\\/(?:p|h[1-6]|div)>|$))', 'g');
@@ -227,7 +227,21 @@ const gemOf = words => calcGem(String(words).replace(/[^א-ת]/g, ""));
 // buttons. The number after the word "בגימטריה" IS a stated gematria, so it is always marked (it opens the Number window; a date or a quantity elsewhere in the text is never touched: only a
 // number the text itself calls a gematria). The expression is marked only when it is not guessed: the shortest run of words next to it whose REGULAR value is that number (no other method is
 // computed here, and a stated non-regular method is never verified by this function), so the Number window's engine check stays an explicit step. No wording or markup is changed.
-const BGIM_METHOD = '(?:\\s+(?:ה)?(?:רגילה|גדולה|קטנה|מדויקת|מדוייקת|סידורית|במילוי|מילוי))?';
+// The method the author STATED next to "בגימטריה" (ZURIEL 7.12.2026: a historical gematria in a method other than the regular one keeps its original expression and method, no guess).
+// A CLOSED wording → registered engine key table: a wording that is not a registered method ("קטנה", "מדויקת") is still recognised as a stated method (so the regular value is never
+// assumed for it) but carries NO key. Only the registered key travels (data-stated-method); the Number window then opens with that method, and the engine check stays explicit there.
+const STATED_METHODS = { "רגילה": "רגיל", "רגיל": "רגיל", "גדולה": "גדול", "גדול": "גדול", "סידורית": "סידורי", "סידורי": "סידורי", "מילוי": "מילוי", "במילוי": "מילוי",
+  "מסתתר": "מסתתר", "מסתתרת": "מסתתר", "קדמי": "קדמי", "קדמית": "קדמי", "משולש": "קדמי", "אתבש": "אתבש", "אלבם": "אלבם", "ריבוע": "ריבוע", "הכפלה": "הכפלה", "אטבח": "אטבח",
+  "קטנה": null, "קטן": null, "מדויקת": null, "מדוייקת": null };
+const STATED_WORDING = Object.keys(STATED_METHODS).sort((a, b) => b.length - a.length).join("|");
+const BGIM_METHOD = '(?:\\s+(?:בשיטת\\s+|שיטת\\s+)?(?:ה)?(?:' + STATED_WORDING + '))?';
+// the wording after "בגימטריה" in a matched stating: { stated: wording|null, key: registered key|null, regular: no stated method or the regular one }
+const statedMethodOf = bgim => {
+  const tail = bgim.slice(bgim.indexOf("בגימטריה") + "בגימטריה".length).trim().replace(/^(?:ב?שיטת\s+)/, "").replace(/^ה(?=\S)/, "");
+  if (!tail) return { stated: null, key: null, regular: true };
+  const key = Object.prototype.hasOwnProperty.call(STATED_METHODS, tail) ? STATED_METHODS[tail] : Object.prototype.hasOwnProperty.call(STATED_METHODS, "ה" + tail) ? STATED_METHODS["ה" + tail] : null;
+  return { stated: tail, key, regular: key === "רגיל" };
+};
 const BGIM_NUMBER = '(?:\\s*=\\s*|\\s+של\\s+|\\s+היא\\s+|\\s+הוא\\s+|\\s+)(\\d{1,9})(?!\\d|,\\d|\\.\\d)';
 const BGIM_BEFORE = new RegExp('(^|[\\s·—–:;,.(*]|&quot;|&#8211;)((?:' + HEB_WORD + ')(?:\\s+' + HEB_WORD + '){0,5})(\\s+בגימטריה' + BGIM_METHOD + ')' + BGIM_NUMBER, 'g');
 const BGIM_BARE = new RegExp('(^|[\\s·—–:;,.(*]|&quot;|&#8211;)(בגימטריה' + BGIM_METHOD + ')' + BGIM_NUMBER, 'g');
@@ -238,22 +252,23 @@ export function markStatedGematria(text, operand) {
   const verifiedRun = (words, number) => { for (let k = words.length - 1; k >= 0; k--) if (gemOf(words.slice(k).join(" ")) === Number(number)) return k; return -1; };
   return text
     .replace(BGIM_AS, (match, lead, number, joiner, phrase) => {
-      const words = phrase.trim().split(/\s+/);
+      const words = phrase.trim().split(/\s+/), method = statedMethodOf(lead);
       let upto = 0;
-      for (let k = 1; k <= words.length && !upto; k++) if (gemOf(words.slice(0, k).join(" ")) === Number(number)) upto = k;
+      // the quoted expression is the author's own words: it is marked when the REGULAR value is the number, and never under a stated non-regular method (no value is guessed for it)
+      if (method.regular) for (let k = 1; k <= words.length && !upto; k++) if (gemOf(words.slice(0, k).join(" ")) === Number(number)) upto = k;
       const rest = words.slice(upto).join(" ");
-      return `${lead}${operand(number, true)}${joiner}${upto ? operand(words.slice(0, upto).join(" ")) : words.join(" ")}${upto && rest ? ` ${rest}` : ""}`;
+      return `${lead}${operand(number, true, method.key)}${joiner}${upto ? operand(words.slice(0, upto).join(" ")) : words.join(" ")}${upto && rest ? ` ${rest}` : ""}`;
     })
     .replace(BGIM_BEFORE, (match, start, phrase, bgim, number) => {
-      const words = stripEntityQuote(phrase.trim()).split(/\s+/);
-      const from = verifiedRun(words, number);
+      const words = stripEntityQuote(phrase.trim()).split(/\s+/), method = statedMethodOf(bgim);
+      const from = method.regular ? verifiedRun(words, number) : -1;
       const equals = match.slice(match.indexOf(bgim) + bgim.length, match.lastIndexOf(number));
       const head = from < 0 ? phrase : `${words.slice(0, from).join(" ")}${from ? " " : ""}${operand(words.slice(from).join(" "))}`;
-      return `${start}${from < 0 ? phrase : head}${bgim}${equals}${operand(number, true)}`;
+      return `${start}${from < 0 ? phrase : head}${bgim}${equals}${operand(number, true, method.key)}`;
     })
     .replace(BGIM_BARE, (match, start, bgim, number) => {
       const equals = match.slice(match.indexOf(bgim) + bgim.length, match.lastIndexOf(number));
-      return `${start}${bgim}${equals}${operand(number, true)}`;
+      return `${start}${bgim}${equals}${operand(number, true, statedMethodOf(bgim).key)}`;
     });
 }
 function markInlineEqualities(part, operand) {
