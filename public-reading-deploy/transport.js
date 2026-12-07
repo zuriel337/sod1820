@@ -651,6 +651,13 @@ function installPublicReadingWorker(policy) {
     if (url.origin === self.location.origin && url.pathname === "/api/contributor-self") {
       event.respondWith(adminFetch(req).catch(() => denied())); return;
     }
+    // 337 (6.12.2026, work_log abf16a54): the writer page sends a private message with one same-origin POST. The server handler
+    // re-verifies the origin and the bearer token and writes only through dm_send under that caller's own token; this worker
+    // only lets exactly that POST leave the browser, and only with a bearer token (the inbox path is /rest/v1/rpc/dm_send above).
+    if (url.origin === self.location.origin && url.pathname === "/api/contributor-interactions" && req.method === "POST") {
+      const bearer = /^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(req.headers.get("Authorization") || "");
+      event.respondWith(bearer ? fetch(new Request(req, { cache: "no-store", credentials: "same-origin", redirect: "error" })).catch(() => denied()) : Promise.resolve(denied())); return;
+    }
     if (!safeMethods.has(req.method)) { event.respondWith(Promise.resolve(denied())); return; }
     if (url.origin === self.location.origin) {
       // The raw engine page is an internal iframe document. A top-level navigation to it (a search-engine result, a shared link)
