@@ -100,7 +100,7 @@ test("integration is one optional slot and one callsite; hero, posts and stream 
   assert.ok(updates > composition.indexOf(`data-experience-capability="home-composition"`) && updates < lead && lead < els && els < ciphers);
   assert.ok(composition.indexOf("<HomeFeaturedPost2029") < els);
   assert.ok(ciphers < composition.lastIndexOf("<HomeOtherSeries")) // the default layout's own callsite is the last one; the living layout passes one earlier (337, 4.12.2026);
-  assert.ok(els < composition.indexOf(`<Reveal id="story"`));
+  assert.ok(els < composition.lastIndexOf(`<Reveal id="story"`)); // the classic layout's own story block is the last one (the living layout draws its own earlier)
   assert.match(home, /elsEntry=\{<ElsRotatingMatrixCard2029 \/>\}/);
   assert.equal((home.match(/ElsRotatingMatrixCard2029/g) || []).length, 3); // import (name + path) and one callsite
 });

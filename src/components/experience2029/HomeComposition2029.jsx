@@ -50,7 +50,8 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST } from "./PostLatestUpdates2029.jsx";
+import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST, HOME_LATEST_LIVING } from "./PostLatestUpdates2029.jsx";
+import { createHomeShown, withoutShown, shownSlugs, homeIdentityKeys, HOME_STREAM_VIDEO_GALLERY_ID } from "../../lib/research/homeIdentity2029.js";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
@@ -499,6 +500,29 @@ function HomeAvailabilityMap() {
   </section>;
 }
 
+// "כלים וכניסות": the Home's small entrances (anchor numbers, the archive, the community, the world, the number of the day, the journey, the personal area).
+// One component for both layouts: the living layout leaves out the calculator and the number tile (it draws both in its own order).
+function HomeTools2029({ calculator = null, now = null, showNow = true, corePublic, worldOpen, journeyLocked, onOpenWorkspace }) {
+  return <Section label="כלים וכניסות">
+      <div className="h29-portions">
+        {calculator}
+        {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
+          <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
+        <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
+        {!corePublic ? <Link className="h29-portion r29-card" to="/community"><span className="h29-portion-h"><NavigationIcon2029 name="community" />קהילה</span></Link> : null}
+        {corePublic && worldOpen ? <Link className="h29-portion k29-rv" to="/world" data-home-world="open"><span className="h29-portion-h"><NavigationIcon2029 name="cosmos" />העולם</span><small>מקורות, סיפורים וחיבורים במקום אחד</small></Link> : null}
+        {showNow && !corePublic && now ? <Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר העת</span>
+          <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link> : null}
+        {corePublic ? <a className="h29-portion k29-rv" href="/community/chat"><span className="h29-portion-h"><NavigationIcon2029 name="community" />צ׳אט</span><small>לשיחות הקהילה</small></a>
+          : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
+        {journeyLocked
+          ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
+          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
+        <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
+      </div>
+</Section>;
+}
+
 export default function HomeComposition2029({
   projection, loading, nowHero, story, elsEntry, arrivals, calculator, entry, continuity, primaryReader = null,
   selectedSlug, onSelectPost, onOpenWorkspace, journeyLocked = false, corePublic = false, worldOpen = false,
@@ -540,29 +564,65 @@ export default function HomeComposition2029({
   const orGeulaOpen = !(orGeulaState === "closed" || orGeulaState === "missing");
   const midrashOpen = !(midrashState === "closed" || midrashState === "missing");
   const postsOnly = corePublic && !worldOpen;
-  const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
+  // The living Home's "עדכונים אחרונים" is the ONE list of the newest public Posts (ZURIEL 7.12.2026), whatever their author, category or series (Dimension Five has its own area).
+  const postsOnlyList = living || postsOnly;
+  const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly: postsOnlyList }), [feed, postsOnlyList]);
   // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
-  const livingOwn = useMemo(() => living ? postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }) : latest, [living, feed, postsOnly, latest]);
+  const livingOwnAll = useMemo(() => living ? postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }) : latest, [living, feed, postsOnly, latest]);
   // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
-  const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
+  const updatesShown = useMemo(() => latest.slice(0, living ? HOME_LATEST_LIVING : HOME_LATEST_FIRST), [latest, living]);
   // The videos beyond the window's six (the window shows the first six in the owner's order, minus the ones "עדכונים אחרונים" already carries): none appears twice, none is dropped.
   const updateSlugs = useMemo(() => new Set(updatesShown.map(model => postAddressSlug(model.href)).filter(Boolean).map(String)), [updatesShown]);
-  const stripVideos = useMemo(() => [...(living ? (data.videos || []).slice(HOME_LIVING_VIDEOS, HOME_VIDEO_WINDOW) : []), ...(data.videos || []).slice(HOME_VIDEO_WINDOW)].filter(video => !(video.slug && updateSlugs.has(String(postAddressSlug(postHref(video)))))), [data.videos, updateSlugs, living]);
+  const stripVideos = useMemo(() => (data.videos || []).slice(HOME_VIDEO_WINDOW).filter(video => !(video.slug && updateSlugs.has(String(postAddressSlug(postHref(video)))))), [data.videos, updateSlugs]);
   const primarySpec = useMemo(() => CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary") || null, []);
   const primarySeries = useMemo(() => seriesState.series.find(series => series.priorityLane === "primary") || null, [seriesState.series]);
-  // The living layout reads the SAME shared models as the default Home (no second read): the site's updates, the outside sources, the videos and the map's family rows.
-  const livingData = useMemo(() => {
+  // The living layout reads the SAME shared models as the default Home (no second read). ONE duplicate rule for the whole page (lib/research/homeIdentity2029.js): the sections
+  // are claimed in page order, and a later section never shows a card (Post, video, gallery item, finding) an earlier one shows. The first rows of "עדכונים אחרונים" come first;
+  // what stays behind its "פתח עוד" gives way to what the page shows by default, and the stream leaves out every Post (the list above is theirs).
+  const livingPlan = useMemo(() => {
     if (!living) return null;
+    const shown = createHomeShown().claim(updatesShown);
     const items = Array.isArray(primarySeries?.items) ? primarySeries.items : [];
+    const mapItems = withoutShown(items, updatesShown);
+    const mapVisible = mapItems.slice(0, 6);
+    shown.claim(mapVisible);
+    const videoVisible = shown.fresh(homeVideoModels2029(data.videos, postHref)).slice(0, HOME_LIVING_VIDEOS);
+    shown.claim(videoVisible).claim({ galleryId: HOME_STREAM_VIDEO_GALLERY_ID });
+    const featuredShown = Boolean(featured.post) && shown.has(featured.post);
+    if (featured.post && !featuredShown) shown.claim(featured.post);
+    const elsewhere = createHomeShown().claim(mapVisible).claim(videoVisible).claim({ galleryId: HOME_STREAM_VIDEO_GALLERY_ID });
+    if (featured.post && !featuredShown) elsewhere.claim(featured.post);
+    // The whole 20-row list counts for the stream and the series rows: a Post that "פתח עוד" can open is never drawn by another section.
+    const listed = [...latest, ...mapVisible, ...videoVisible, ...(featured.post && !featuredShown ? [featured.post] : [])];
+    return { mapItems, mapVisible, videoVisible, featuredShown, tailExclude: elsewhere.snapshot(), listed };
+  }, [living, updatesShown, latest, primarySeries, data.videos, featured.post]);
+  const livingData = useMemo(() => {
+    if (!living || !livingPlan) return null;
     const familySpec = primarySpec ? seriesHomeFamilies2029(primarySpec) : [];
-    const shownKeys = new Set(items.slice(0, 6).map(item => item.sourceRef || item.id));
-    const pool = [...items, ...(Array.isArray(seriesState.familyItems) ? seriesState.familyItems : [])].filter((item, index, all) => !shownKeys.has(item.sourceRef || item.id) && all.findIndex(other => (other.sourceRef || other.id) === (item.sourceRef || item.id)) === index);
+    const shownKeys = new Set(livingPlan.mapVisible.map(item => item.sourceRef || item.id));
+    const pool = withoutShown([...(Array.isArray(primarySeries?.items) ? primarySeries.items : []), ...(Array.isArray(seriesState.familyItems) ? seriesState.familyItems : [])], latest)
+      .filter((item, index, all) => !shownKeys.has(item.sourceRef || item.id) && all.findIndex(other => (other.sourceRef || other.id) === (item.sourceRef || item.id)) === index);
+    const claimed = withoutShown(pool, livingPlan.videoVisible);
+    // Series rows below the map: each other series keeps the cards no earlier section drew (and no earlier series row drew either).
+    const seen = createHomeShown().claim(livingPlan.listed);
+    // Dimension Five has its own area (its row, above); its series card would draw the same Posts again.
+    const otherSeries = { ...seriesState, series: seriesState.series.filter(series => series.priorityLane !== "primary" && !(series.key === "dimension-five" && !corePublic)).flatMap(series => {
+      const fresh = seen.fresh(series.items);
+      if (series.items.length && !fresh.length) return [];
+      seen.claim(fresh);
+      return [{ ...series, items: fresh }];
+    }) };
     return {
+      // Posts are the list's; the stream keeps gallery updates, ciphers and outside sources, minus anything the page already drew.
+      ownModels: withoutShown(livingOwnAll.filter(model => model.item?.sourceKind !== "post"), livingPlan.listed),
       externalModels: externalIntakeModels2029(feed, { exclude: latest }),
-      videoModels: homeVideoModels2029(data.videos, postHref).slice(0, HOME_LIVING_VIDEOS),
-      families: seriesFamilyRows2029(pool, familySpec),
+      videoModels: livingPlan.videoVisible,
+      shownKeys: new Set(livingPlan.listed.flatMap(homeIdentityKeys)),
+      stripVideos: withoutShown(data.videos || [], livingPlan.listed),
+      families: seriesFamilyRows2029(claimed, familySpec),
+      otherSeries,
     };
-  }, [living, feed, latest, data.videos, primarySeries, primarySpec, seriesState.familyItems]);
+  }, [living, livingPlan, feed, latest, livingOwnAll, primarySeries, primarySpec, seriesState, corePublic]);
   const navigate = useNavigate();
   const openHref = href => { if (!href) return; if (/^\/(?!\/)/.test(href)) { onNavigate?.(href); navigate(href); } else window.location.assign(href); };
   const standaloneExclude = useMemo(() => new Set([
@@ -578,21 +638,103 @@ export default function HomeComposition2029({
   const lead = data.posts[0] || null;
   const [seen, setSeen] = useState(readSeen);
   const see = (key) => setSeen((current) => (current[key] ? current : markSeen(key, current)));
-  return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={event => {
+  const captureNavigation = event => {
     const link = event.target.closest?.("a[href]");
     const href = link?.getAttribute("href");
     if (link && !link.hasAttribute("download") && (!link.target || link.target === "_self") && href?.startsWith("/") && !href.startsWith("//") && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onNavigate?.(href);
-  }}>
+  };
+  const pulseSection = (title, { center = true } = {}) => (
+    <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
+      <div className="h29-sec-h"><h2 id="h29-pulse-title">{title}</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
+      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
+      <div className="h29-quiet">
+        {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
+        {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}
+      </div>
+      {center ? <div ref={discoveryRef} className="h29-discovery-slot">
+        {discoveryAdmitted ? <Suspense fallback={null}><DiscoveryCenter2029 /></Suspense> : null}
+      </div> : null}
+    </section>
+  );
+  const moreDetails = (
+    <details className="h29-more r29" data-home-more="true">
+      <summary className="r29-btn is-quiet">עוד באתר</summary>
+      <div className="h29-more-body">
+        <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
+      link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
+        {entry}
+      </div>
+    </details>
+  );
+  const newsletterEnd = <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>;
+  if (living) {
+    const plan = livingPlan, data2 = livingData;
+    const reserved = shownSlugs(plan ? plan.listed : []);
+    const writersListed = worldOpen && !corePublic && people.length > 0;
+    return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={captureNavigation}>
+      <Suspense fallback={<div className="h29-living-reserve" aria-hidden="true" />}>
+        <HomeLiving2029 primarySeries={primarySeries ? { ...primarySeries, items: plan?.mapItems || [] } : null} primarySpec={primarySpec} families={data2?.families} videoModels={data2?.videoModels} videosHref={HOME_VIDEOS_HREF}
+          ownModels={data2?.ownModels} externalModels={data2?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
+          midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
+          archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={plan?.featuredShown ? null : featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity}
+          otherSeries={data2?.otherSeries?.series.length || data2?.otherSeries?.loading || data2?.otherSeries?.failed ? <HomeOtherSeries state={data2.otherSeries} /> : null}
+          buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />}
+          latestUpdates={<PostLatestUpdates2029 home postsOnly firstCount={HOME_LATEST_LIVING} exclude={plan?.tailExclude} media={homeUpdateMedia} onOpenNow={onOpenNow}>
+            <BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />
+          </PostLatestUpdates2029>}
+          nowConnections={nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
+          numberOfDay={!corePublic && now ? <div className="h29-portions h29-day-number"><Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר היום</span>
+            <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link></div> : null}
+          dimensionFive={!corePublic ? <div ref={d5Ref} className="h29-d5-slot" data-home-dimension-five="true">
+            {d5Admitted ? <Suspense fallback={null}><DimensionFiveRow2029 surface="home" exclude={reserved} /></Suspense> : null}
+          </div> : null}
+          worldExtras={<>
+            {story && worldOpen ? <Reveal id="story" admissionRef={storyRef}>{storyAdmitted ? story
+              : <section id="home-plane" className="sod29-flight-story is-home is-loading" aria-label="סיפור המטוס נטען"><p role="status">סיפור המטוס וכיווני הגילוי</p></section>}</Reveal> : null}
+            {arrivals && worldOpen ? <Reveal id="arrivals" admissionRef={worldRef}>{worldAdmitted || targetImageId ? arrivals : <p className="h29-note h29-stream-reserve" role="status">זרם המציאות ייטען כשתגיעו אליו</p>}</Reveal> : null}
+            <div ref={discoveryRef} className="h29-discovery-slot">
+              {discoveryAdmitted ? <Suspense fallback={null}><DiscoveryCenter2029 findings={false} /></Suspense> : null}
+            </div>
+            {!corePublic ? <Section title="חוקרים וכותבים">
+              <div className="h29-anchors">
+                <Link className="h29-anchor k29-rv" to="/community/researchers"><span className="h29-glyph is-people"><NavigationIcon2029 name="community" /></span>
+                  <span><b>הכותבים</b><small>{!writersListed && people.length ? people.map((person) => person.displayName).join(" · ") : "כל הכותבים והחוקרים"}</small></span></Link>
+                <Link className="h29-anchor k29-rv" to="/2029/posts?series=messages-from-righteous"><span className="h29-glyph is-geula"><NavigationIcon2029 name="spark" /></span>
+                  <span><b>מסרים</b><small>הסדרה המשותפת · המקור נשמר בכל פריט</small></span></Link>
+              </div>
+            </Section> : null}
+          </>}
+          moreOnSite={<>
+            <div ref={siboniRef} className="h29-siboni-slot">
+              {siboniAdmitted ? <Suspense fallback={null}><SiboniGate50HomeCard2029 /></Suspense> : null}
+            </div>
+            {activity}
+            <HomeTools2029 calculator={null} now={now} showNow={false} corePublic={corePublic} worldOpen={worldOpen} journeyLocked={journeyLocked} onOpenWorkspace={onOpenWorkspace} />
+            <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />
+            {!corePublic && data2?.stripVideos?.length ? <Section label="סרטים">
+              <div className="h29-strips">
+                <div ref={videosRef} className="h29-strip k29-rv">
+                  <div className="h29-sec-h"><h2>הסרטים האחרונים</h2><Link to="/2029/posts?category=וידאו">כל הסרטים ←</Link></div>
+                  <div className="h29-strip-row">
+                    {data2.stripVideos.map((video) => <a key={video.yt || video.slug} className="h29-tile is-video" href={video.slug ? postHref(video) : "/2029/posts?category=וידאו"}>
+                      <Media src={video.poster_url || (video.yt ? `https://i.ytimg.com/vi/${video.yt}/hqdefault.jpg` : null)} fallback="▶" slot="tile" />
+                      <span>{clean(video.title)}</span>
+                    </a>)}
+                  </div>
+                </div>
+              </div>
+            </Section> : null}
+            <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
+            {moreDetails}
+          </>}
+          pulseTail={pulseSection("סטטיסטיקה שבועית", { center: false })} shownKeys={data2?.shownKeys}
+          signup={newsletterEnd} />
+      </Suspense>
+    </div>;
+  }
+  return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={captureNavigation}>
     {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
-    {living ? <Suspense fallback={<div className="h29-living-reserve" aria-hidden="true" />}>
-      <HomeLiving2029 primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
-        ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
-        midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
-        archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
-        buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
-    </Suspense> : null}
-    {living ? null : <>
     <div className="h29-band" data-home-band="true">
       <HomeOpening onNavigate={onNavigate} />
       <PostLatestUpdates2029 home firstCount={HOME_LATEST_FIRST} postsOnly={postsOnly} media={homeUpdateMedia} onOpenNow={onOpenNow}>
@@ -600,49 +742,29 @@ export default function HomeComposition2029({
       </PostLatestUpdates2029>
       <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
     </div>
-    </>}
-    <Section label="כלים וכניסות">
-      <div className="h29-portions">
-        {living ? null : calculator}
-        {[1820, 631, 718].map(n => <Link className="h29-portion r29-card" key={n} to={`${NUMBER_PAGE_BASE}/${n}`}>
-          <span className="h29-portion-h"><NavigationIcon2029 name="number" />{n}</span><small>מספרי עוגן</small></Link>)}
-        <Link className="h29-portion r29-card" to={PUBLIC_READING_RELEASE ? "/archive" : "/2029/posts"}><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון האתר</span></Link>
-        {!corePublic ? <Link className="h29-portion r29-card" to="/community"><span className="h29-portion-h"><NavigationIcon2029 name="community" />קהילה</span></Link> : null}
-        {corePublic && worldOpen ? <Link className="h29-portion k29-rv" to="/world" data-home-world="open"><span className="h29-portion-h"><NavigationIcon2029 name="cosmos" />העולם</span><small>מקורות, סיפורים וחיבורים במקום אחד</small></Link> : null}
-        {!corePublic && now ? <Link className="h29-portion k29-rv" to={`${NUMBER_PAGE_BASE}/${now.value}`}><span className="h29-portion-h"><NavigationIcon2029 name="number" />מספר העת</span>
-          <span className="h29-daynum">{now.value}</span><small>{now.yearLabel}</small></Link> : null}
-        {corePublic ? <a className="h29-portion k29-rv" href="/community/chat"><span className="h29-portion-h"><NavigationIcon2029 name="community" />צ׳אט</span><small>לשיחות הקהילה</small></a>
-          : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
-        {journeyLocked
-          ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
-          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
-        <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
-      </div>
-    </Section>
-    {/* The same player lives inside the living layout (StreamPlayer in HomeLiving2029), right after its videos; the default layout keeps it here. */}
-    {living ? null : <div ref={streamVideoRef} className="h29-stream-slot">
+    <HomeTools2029 calculator={calculator} now={now} showNow corePublic={corePublic} worldOpen={worldOpen} journeyLocked={journeyLocked} onOpenWorkspace={onOpenWorkspace} />
+    <div ref={streamVideoRef} className="h29-stream-slot">
       {streamVideoAdmitted ? <Suspense fallback={null}><HomeStreamVideo2029 /></Suspense> : null}
-    </div>}
-    {/* Living layout: the royal treasure is the marked-numbers section above; the featured post is rendered by the living layout itself. */}
-    {living ? null : <Section title="אוצר המלוכה" admissionRef={treasuryRef} className="r29 r29-hall" link={<Link to={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"}>לאוצרות הארכיון ←</Link>}>
+    </div>
+    <Section title="אוצר המלוכה" admissionRef={treasuryRef} className="r29 r29-hall" link={<Link to={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"}>לאוצרות הארכיון ←</Link>}>
       <HomeFeaturedPost2029 state={featured} mediaFor={homeMediaProps2029} />
       {!corePublic ? <Suspense fallback={null}><HomeTreasureGematria2029 enabled={treasuryAdmitted} /></Suspense> : null}
-    </Section>}
+    </Section>
     <div ref={siboniRef} className="h29-siboni-slot">
       {siboniAdmitted ? <Suspense fallback={null}><SiboniGate50HomeCard2029 /></Suspense> : null}
     </div>
     {activity}
 
-    {living ? null : elsEntry ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
+    {elsEntry ? <Section title="הצופן התנ״כי" className="r29 r29-hall h29-els-slot" admissionRef={elsRef}
       link={<Link className="r29-btn is-quiet" to="/codes">ספריית הצפנים ←</Link>}>{elsAdmitted ? elsEntry : null}</Section> : null}
 
-    {HOME_SECTIONS_2029.ciphers && !living ? <div ref={cipherShelfRef} className="h29-cipher-slot">
+    {HOME_SECTIONS_2029.ciphers ? <div ref={cipherShelfRef} className="h29-cipher-slot">
       {cipherShelfAdmitted ? <Suspense fallback={null}><LatestCipherRowSlot2029 showLogo /></Suspense> : null}
     </div> : null}
 
     <HomeEntryBand journeyLocked={journeyLocked} midrashOpen={midrashOpen} />
 
-    {living ? null : <HomeOtherSeries state={seriesState} />}
+    <HomeOtherSeries state={seriesState} />
 
     <div ref={heroRef} className="h29-hero-slot">{lead ? <Suspense fallback={null}><HomeHeroMotion2029 key={lead.slug} lead={lead} href={postHref(lead)} includeWorld={!corePublic && worldOpen} /></Suspense> : <section className={`h29-hero${data.loading ? " is-loading" : ""}`} data-home-primary={data.loading ? "loading" : data.postsError ? "failed" : "empty"} aria-busy={data.loading}><div className="h29-hero-copy"><div className="h29-kicker">עכשיו</div><h2>תיעוד אירועים ורמזי המערכת</h2>{!data.loading ? <p>{data.postsError ? "העדכונים אינם זמינים כרגע. אפשר לנסות שוב או להמשיך לעולם ולמחשבון." : "אין כרגע עדכונים להצגה. אפשר להמשיך לעולם ולמחשבון."}</p> : null}</div></section>}</div>
 
@@ -654,7 +776,7 @@ export default function HomeComposition2029({
       {d5Admitted ? <Suspense fallback={null}><DimensionFiveRow2029 surface="home" exclude={updateSlugs} /></Suspense> : null}
     </div> : null}
 
-    {!corePublic && worldOpen && !living ? <Section admissionRef={notableRef} className="h29-notable-section" title="התכנסויות בולטות" link={<Link to="/world#world-all-convergences">כל ההתכנסויות ←</Link>}>
+    {!corePublic && worldOpen ? <Section admissionRef={notableRef} className="h29-notable-section" title="התכנסויות בולטות" link={<Link to="/world#world-all-convergences">כל ההתכנסויות ←</Link>}>
       <p className="h29-note">מסודרות לפי מד ההתכנסות הקיים. המדדים נפרדים: איכות, חוזק וסימוני זהב ויהלום.</p>
       <div className="h29-notable" aria-busy={data.notableLoading}>
         {data.notableLoading ? <p className="h29-note" role="status">טוען את ההתכנסויות הבולטות…</p>
@@ -694,7 +816,7 @@ export default function HomeComposition2029({
 
     {arrivals && worldOpen ? <Reveal id="arrivals" admissionRef={worldRef}>{worldAdmitted || targetImageId ? arrivals : <p className="h29-note h29-stream-reserve" role="status">זרם המציאות ייטען כשתגיעו אליו</p>}</Reveal> : null}
 
-    {orGeulaOpen && !living ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
+    {orGeulaOpen ? <Section title="אור הגאולה" className="r29 r29-hall h29-stories" admissionRef={orGeulaRef} link={<Link to="/or-geula">לכל הפרקים ←</Link>}>
       {orGeulaAdmitted ? <Suspense fallback={null}><HomeOrGeulaStories2029 /></Suspense> : null}
     </Section> : null}
     <div ref={externalRef} className="h29-external-slot">
@@ -712,31 +834,14 @@ export default function HomeComposition2029({
     </Section> : null}
 
 
-    {living ? null : continuity}
+    {continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
 
     {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}
     <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
-    <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
-      <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
-      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
-      <div className="h29-quiet">
-        {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
-        {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}
-      </div>
-      <div ref={discoveryRef} className="h29-discovery-slot">
-        {discoveryAdmitted ? <Suspense fallback={null}><DiscoveryCenter2029 /></Suspense> : null}
-      </div>
-    </section>
-    <details className="h29-more r29" data-home-more="true">
-      <summary className="r29-btn is-quiet">עוד באתר</summary>
-      <div className="h29-more-body">
-        <Section title="שביעי באוקטובר" className="r29 r29-hall h29-topic-entry"
-      link={<Link className="r29-btn is-quiet" to="/topic/gapfill-718">התיעוד והמקורות בעקבות 718 ←</Link>} />
-        {entry}
-      </div>
-    </details>
-    <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
+    {pulseSection("סטטיסטיקה ודופק האתר")}
+    {moreDetails}
+    {newsletterEnd}
   </div>;
 }
 

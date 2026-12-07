@@ -143,26 +143,73 @@ test("Speed Law: the living layout is a lazy chunk; no static import joins the s
   assert.match(living, /import\("\.\.\/\.\.\/lib\/research\/homeLiving2029Readers\.js"\)/, "readers load when a section is admitted");
 });
 
-test("no existing Home capability is removed: every replaced block is only skipped in the living layout and rendered again by it or kept below", () => {
-  for (const kept of ["<HomeEntryBand", "<HomeStreamVideo2029", "<SiboniGate50HomeCard2029", "<HomeStandalonePosts", "<DimensionFiveRow2029", "<HomeExternalIntake2029", "<HomeAvailabilityMap", "<NewsletterSignup2029", "data-home-pulse-statistics", "data-home-user-area=\"open\"", "data-home-life-journey"]) assert.ok(composition.includes(kept), kept);
-  assert.match(composition, /\{living \? null : <>\s*<div className="h29-band" data-home-band="true">/, "the default band is intact, only skipped");
-  assert.match(composition, /\{living \? null : calculator\}/);
-  assert.match(composition, /\{living \? null : elsEntry \?/);
-  assert.match(composition, /\{orGeulaOpen && !living \?/);
-  assert.match(composition, /\{living \? null : continuity\}/);
-  assert.match(composition, /\{living \? null : <HomeOtherSeries state=\{seriesState\} \/>\}/);
-  // the default path is byte-for-byte the old JSX: the treasure block keeps its exact old text
+test("no existing Home capability is removed: the classic layout is intact, and the living layout draws each capability once, in its own order", () => {
+  const classic = composition.slice(composition.lastIndexOf('data-experience-capability="home-composition"'));
+  const livingReturn = composition.slice(composition.indexOf("if (living) {"), composition.lastIndexOf('data-experience-capability="home-composition"'));
+  for (const kept of ["<HomeEntryBand", "<HomeStreamVideo2029", "<SiboniGate50HomeCard2029", "<HomeStandalonePosts", "<DimensionFiveRow2029", "<HomeExternalIntake2029", "<HomeAvailabilityMap", "{newsletterEnd}", "{pulseSection(", "{moreDetails}", "data-home-user-area=\"open\"", "data-home-life-journey"]) assert.ok(composition.includes(kept), kept);
+  assert.match(classic, /<div className="h29-band" data-home-band="true">/, "the classic band is intact");
+  assert.match(classic, /<HomeTools2029 calculator=\{calculator\} now=\{now\} showNow/);
+  assert.match(classic, /<HomeStandalonePosts exclude=\{standaloneExclude\}/, "the classic layout keeps its separate recent-posts list");
+  // the living layout carries what it replaced, in slots of the one living chunk
+  for (const carried of ["<PostLatestUpdates2029 home postsOnly firstCount={HOME_LATEST_LIVING}", "<HomeTools2029", "<HomeEntryBand", "<SiboniGate50HomeCard2029", "<DimensionFiveRow2029", "<HomeAvailabilityMap", "{moreDetails}", "pulseSection(", "signup={newsletterEnd}", 'data-home-dimension-five="true"', "<HomeOtherSeries", "stripVideos"]) assert.ok(livingReturn.includes(carried), carried);
+  // ... and leaves out what would repeat: the separate recent-posts list, the classic hero, the second stream/outside-source blocks, the second number tile
+  for (const dropped of ["<HomeStandalonePosts", "<HomeHeroMotion2029", "<HomeExternalIntake2029", "<HomeOrGeulaStories2029", "<HomeStreamVideo2029"]) assert.ok(!livingReturn.includes(dropped), dropped);
+  // the default path keeps the exact old treasure block
   assert.match(composition, /<HomeFeaturedPost2029 state=\{featured\} mediaFor=\{homeMediaProps2029\} \/>\s*\{!corePublic \? <Suspense fallback=\{null\}><HomeTreasureGematria2029 enabled=\{treasuryAdmitted\} \/>/);
-  // the living layout carries the capabilities it replaces
-  for (const carried of ["HomeSearch2029", "SeriesBell2029", "data-home-open-now=\"living\"", "buildingNote", "HomeFeaturedPost2029", "LatestCipherRowSlot2029", "continuity", "otherSeries", "families", "midrashOpen", "journeyLocked"]) assert.ok(living.includes(carried), carried);
+  for (const carried of ["HomeSearch2029", "SeriesBell2029", "data-home-open-now=\"living\"", "buildingNote", "HomeFeaturedPost2029", "LatestCipherRowSlot2029", "continuity", "otherSeries", "families", "midrashOpen", "journeyLocked", "latestUpdates", "dimensionFive", "moreOnSite", "pulseTail", "signup"]) assert.ok(living.includes(carried), carried);
 });
 
-test("the sections the owner listed are all in the living layout, in the design's order", () => {
-  const order = ["opening", "reality-map", "discovery", "videos", "treasure", "stream", "thread", "calculator", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "research-gate", "featured", "contact"].map(name => living.indexOf(`data-home-living="${name}"`));
-  assert.ok(order.every(index => index > 0), "every section is present");
+test("the living page order (ZURIEL 7.12.2026): opening, latest updates, reality map, this time, videos, treasure, numbers, stream, cipher, Or HaGeula, Dimension Five, world, more, pulse, signup", () => {
   const jsx = living.slice(living.indexOf("export default function HomeLiving2029"));
-  const tags = ["<Opening", "<RealityMap", "<Videos", "<InlinePlayer", "<Treasure", "<Stream", "<Thread", "<Calculator", "<Pulse", "<OrGeula", "<Revelation", "<World", "<Ciphers", "<Gate", "<Contact"].map(tag => jsx.indexOf(tag));
-  assert.deepEqual([...tags], [...tags].sort((a, b) => a - b));
+  const tags = ["<Opening", "{latestUpdates || buildingNote}", "<RealityMap", "<ThisTime", "{nowConnections}", "<Videos", "<InlinePlayer", "<Treasure", "data-home-living=\"featured\"", "<Calculator", "{numberOfDay}", "<Revelation", "<Thread", "<Stream", "<Ciphers", "<OrGeula", "{dimensionFive}", "<World", "{worldExtras}", "{otherSeries}", "<Gate", "{moreOnSite}", "<Pulse", "{pulseTail}", "data-home-living=\"continuity\"", "{signup}", "<Contact"].map(tag => jsx.indexOf(tag));
+  assert.ok(tags.every(index => index > 0), `every slot present: ${tags}`);
+  assert.deepEqual([...tags], [...tags].sort((a, b) => a - b), "in the owner's order");
+  for (const name of ["opening", "reality-map", "discovery", "videos", "treasure", "stream", "thread", "calculator", "pulse", "or-geula", "1237", "world", "continuity", "ciphers", "research-gate", "featured", "contact"]) assert.ok(living.includes(`data-home-living="${name}"`), name);
+  // the opening no longer draws a second card of the map's first item
+  assert.match(jsx, /<Opening lead=\{null\}/);
+});
+
+test("ONE latest list: seven public Posts, whatever author/category/series (Dimension Five aside), \"פתח עוד\" with its count, and no separate recent-posts list in the living Home", () => {
+  const latestSource = read("src/components/experience2029/PostLatestUpdates2029.jsx");
+  assert.match(latestSource, /export const HOME_LATEST_LIVING = 7;/);
+  assert.match(latestSource, /home \? `פתח עוד \(\$\{models\.length - first\}\)` : "פתח עוד"/, "the count shows on the Home only; the Post's own list keeps its label");
+  assert.match(latestSource, /filter\(model => model\.seriesKey !== "dimension-five"\)/);
+  assert.match(composition, /const postsOnlyList = living \|\| postsOnly;/);
+  const livingReturn = composition.slice(composition.indexOf("if (living) {"), composition.lastIndexOf('data-experience-capability="home-composition"'));
+  assert.ok(!livingReturn.includes("HomeStandalonePosts"));
+});
+
+test("one duplicate rule for the page: identity by Post (slug, id), video, gallery item and finding; a picture alone is never an identity", async () => {
+  const { homeIdentityKeys, createHomeShown, withoutShown, shownSlugs, HOME_STREAM_VIDEO_GALLERY_ID } = await import("../src/lib/research/homeIdentity2029.js");
+  // the same Post reached through four different shapes answers to one key
+  const row = { id: "post:5107", href: "/post/hello#station", item: { postHref: "/post/hello", sourceUpdate: { eventKey: "post:5107:2026-12-06", targetHref: "/post/hello#station" } } };
+  const mapItem = { id: 5107, sourceRef: "post:5107", href: "/post/hello" };
+  const card = { slug: "hello", id: 5107 };
+  for (const other of [mapItem, card]) assert.ok(homeIdentityKeys(row).some(key => homeIdentityKeys(other).includes(key)), JSON.stringify(other));
+  assert.ok(homeIdentityKeys(row).includes("finding:post:5107:2026-12-06"), "an independent finding of the Post has its own identity");
+  assert.deepEqual(homeIdentityKeys({ href: "/post/x", imageUrl: "https://x/cover.jpg" }).filter(key => key.startsWith("media")), [], "a cover image is not an identity");
+  // videos: the YouTube id, whichever address or row it comes in
+  const video = { slug: null, yt: "abcDEF12345" };
+  assert.ok(homeIdentityKeys({ sourceRef: "video:abcDEF12345" }).some(key => homeIdentityKeys(video).includes(key)));
+  assert.ok(homeIdentityKeys({ href: "https://www.youtube.com/watch?v=abcDEF12345" }).some(key => homeIdentityKeys(video).includes(key)));
+  // the gallery item the inline player shows
+  assert.ok(homeIdentityKeys({ id: `gallery:${HOME_STREAM_VIDEO_GALLERY_ID}` }).some(key => homeIdentityKeys({ galleryId: HOME_STREAM_VIDEO_GALLERY_ID }).includes(key)));
+  // page order: what an earlier section claimed never reaches a later one, after any expansion
+  const shown = createHomeShown().claim([row]);
+  assert.deepEqual(shown.fresh([mapItem, { id: 5108, href: "/post/other" }]).map(item => item.id), [5108]);
+  assert.equal(shown.has(card), true);
+  assert.deepEqual(withoutShown([mapItem, { id: 5109, href: "/post/third" }, { id: 5110, href: "/post/fourth" }], [row], 1).map(item => item.id), [5109]);
+  assert.deepEqual([...shownSlugs([row, { href: "/post/other" }])].sort(), ["hello", "other"]);
+});
+
+test("the living plan wires the rule in page order: list first, then map, videos, featured; the stream carries no Post; the tail of the list gives way to what the page shows by default", () => {
+  const plan = composition.slice(composition.indexOf("const livingPlan"), composition.indexOf("const navigate = useNavigate()"));
+  const order = ["claim(updatesShown)", "withoutShown(items, updatesShown)", "shown.claim(mapVisible)", "shown.fresh(homeVideoModels2029", "HOME_STREAM_VIDEO_GALLERY_ID", "shown.has(featured.post)", "tailExclude: elsewhere.snapshot()", "withoutShown(livingOwnAll.filter(model => model.item?.sourceKind !== \"post\"), livingPlan.listed)", "stripVideos: withoutShown(data.videos || [], livingPlan.listed)"].map(marker => plan.indexOf(marker));
+  assert.ok(order.every(index => index >= 0), order.join(","));
+  assert.deepEqual([...order], [...order].sort((a, b) => a - b));
+  assert.match(plan, /seen\.fresh\(series\.items\)/, "the other series' rows never repeat a card either");
+  const stream = living.slice(living.indexOf("function Stream("), living.indexOf("/* ───────────────────────── number thread"));
+  assert.match(stream, /orGeula: \[\]/, "Or HaGeula has its own section; the stream does not repeat it");
 });
 
 test("follow bells: stream, series, Or HaGeula channel and each marked number go through the one WatchButton and the one shared follow I/O; no write of their own", () => {
@@ -189,7 +236,8 @@ test("the Home's inline player (ZURIEL 4.12.2026): the one canonical player insi
   assert.match(living, /const HomeStreamVideo2029 = lazy\(\(\) => import\("\.\/HomeStreamVideo2029\.jsx"\)\)/, "the canonical player, loaded lazily - no second player");
   assert.match(living, /function InlinePlayer\(\) \{[\s\S]*useApproach2029\(true\)[\s\S]*className="hl29-player h29-stream-slot"/, "admitted on approach, in the slot that keeps its CLS space");
   assert.doesNotMatch(living.slice(living.indexOf("function InlinePlayer"), living.indexOf("royal treasure")), /<section|aria-label/, "a plain wrapper: no station of the Home map");
-  assert.match(composition, /\{living \? null : <div ref=\{streamVideoRef\} className="h29-stream-slot">/, "the default slot is not rendered twice");
+  const livingReturn = composition.slice(composition.indexOf("if (living) {"), composition.lastIndexOf('data-experience-capability="home-composition"'));
+  assert.ok(!livingReturn.includes("streamVideoRef") && composition.slice(composition.lastIndexOf('data-experience-capability="home-composition"')).includes('<div ref={streamVideoRef} className="h29-stream-slot">'), "the default slot is not rendered twice");
   const player = read("src/components/experience2029/HomeStreamVideo2029.jsx");
   assert.match(player, /\{playing \? <video controls playsInline autoPlay preload="none"/, "the player exists only after a click");
   assert.match(player, /setPlaying\(true\)/);
@@ -225,4 +273,16 @@ test("treasure card: a product of two engine-computed regular values is its own 
   assert.equal(verifyMark({ number: 1820, phrase: "סוד הויה" }, () => []).state, "unverified", "no engine values is never a pass");
   assert.equal(verifyMark({ number: 1819, phrase: "סוד הויה" }, compute).state, "unverified", "a wrong product stays unverified");
   assert.equal(verifyMark({ number: 358, phrase: "משיח" }, compute).state, "verified", "a direct hit stays a direct verification");
+});
+
+test("the other finding/series surfaces step aside in the living Home: the discovery block keeps activity/totals/writers/contributions, the pulse list skips drawn Posts, Dimension Five is drawn once", () => {
+  const center = read("src/components/experience2029/DiscoveryCenter2029.jsx");
+  assert.match(center, /export default function DiscoveryCenter2029\(\{ findings = true \}\)/);
+  assert.match(center, /\{findings \? <DiscoveryFeatured/);
+  assert.match(center, /const left = findings && Boolean/);
+  assert.match(composition, /<DiscoveryCenter2029 findings=\{false\} \/>/, "the living Home draws it once, without the findings it already shows");
+  assert.match(composition, /pulseSection\("סטטיסטיקה שבועית", \{ center: false \}\)/);
+  assert.match(composition, /series\.key === "dimension-five" && !corePublic/, "the Dimension Five series card does not repeat its own row");
+  assert.match(living, /homeIdentityKeys\(\{ href: item\?\.href \}\)\.some\(key => shownKeys\.has\(key\)\)/, "the pulse's page list skips Posts drawn above");
+  assert.match(read("src/pages/Stats2029Page.jsx"), /DiscoveryLatest/, "/stats keeps the full finding set");
 });

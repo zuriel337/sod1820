@@ -104,14 +104,18 @@ test("opening, shared updates, complete editorial gates, bottom statistics and o
   assert.equal(opening.root.findByType("form").props.action, "/2029/posts");
   assert.equal(opening.root.findByType("input").props.name, "q");
   await act(async () => opening.unmount());
-  const body = source.slice(source.indexOf('data-experience-capability="home-composition"'));
+  // The classic layout is the LAST return of the composition (the living layout returns earlier, in its own order).
+  const body = source.slice(source.lastIndexOf('data-experience-capability="home-composition"'));
   const order = ["<HomeOpening", "<PostLatestUpdates2029 home", "<HomeFlagshipRegion", 'title="אוצר המלוכה"',
-    "<SiboniGate50HomeCard2029", '<Section title="הצופן התנ״כי"', "<HomeEntryBand", "{living ? null : <HomeOtherSeries", '<Reveal id="story"',
-    '<Reveal id="arrivals"', '<Section title="אור הגאולה"', 'data-home-pulse-statistics', 'data-home-more="true"', '<Section title="שביעי באוקטובר"', 'data-home-newsletter="end"'].map(marker => body.indexOf(marker));
+    "<SiboniGate50HomeCard2029", '<Section title="הצופן התנ״כי"', "<HomeEntryBand", "<HomeOtherSeries", '<Reveal id="story"',
+    '<Reveal id="arrivals"', '<Section title="אור הגאולה"', '{pulseSection("סטטיסטיקה ודופק האתר")}', "{moreDetails}", "{newsletterEnd}"].map(marker => body.indexOf(marker));
   assert.ok(order.every((found, i) => found > (order[i - 1] || 0)), order.join(","));
-  assert.equal((body.match(/<NewsletterSignup2029 \/>/g) || []).length, 1);
-  assert.match(body, /summaryAdmitted \? <NowPulseLineSlot2029/);
-  assert.match(body, /discoveryAdmitted \? <Suspense/);
+  assert.equal((source.match(/<NewsletterSignup2029 \/>/g) || []).length, 1, "one newsletter component, drawn once per layout");
+  // the three blocks are defined once (the statistics section, the collapsed "עוד באתר" with the October entry, the newsletter) and drawn by both layouts
+  for (const marker of ["data-home-pulse-statistics", 'data-home-more="true"', '<Section title="שביעי באוקטובר"', 'data-home-newsletter="end"']) assert.equal(source.split(marker).length - 1, 1, marker);
+  assert.ok(source.indexOf("const pulseSection") < source.indexOf("const moreDetails") && source.indexOf("const moreDetails") < source.indexOf("const newsletterEnd"));
+  assert.match(source, /summaryAdmitted \? <NowPulseLineSlot2029/);
+  assert.match(source, /discoveryAdmitted \? <Suspense/);
 });
 
 test("the construction note and its sign-up button are ONE shared component with the exact approved wording; entrances: Beit Midrash and the life-journey promo link only while open; a closed gate shows its true state", async () => {

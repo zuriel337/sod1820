@@ -3,9 +3,10 @@ import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { publicGalleryToSystemItem, publicNowMediaKind } from "../../lib/research/systemFeedPublicSources2029.js";
 
+import { HOME_STREAM_VIDEO_GALLERY_ID } from "../../lib/research/homeIdentity2029.js";
 import "./homeStreamVideo2029.css";
 
-const FEATURED_ID = "b83221ae-53bc-59f4-8cb6-158c852db7af";
+const FEATURED_ID = HOME_STREAM_VIDEO_GALLERY_ID;
 
 export default function HomeStreamVideo2029() {
   const [item, setItem] = useState(undefined);

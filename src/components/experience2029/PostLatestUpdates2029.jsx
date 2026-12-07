@@ -13,6 +13,7 @@ import { nowModels } from "../../lib/nowPublications2029.js";
 import { feedRows } from "../../lib/systemFeed2029.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { emit } from "../../lib/events.js";
+import { homeIdentityKeys } from "../../lib/research/homeIdentity2029.js";
 import { HomeUpdateItem } from "./NowRow2029.jsx";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
@@ -24,6 +25,8 @@ import "./postLatestUpdates2029.css";
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
 // The Home shows the five newest (ZURIEL 2.12.2026: "עדכונים אחרונים" no longer fills the desktop screen); "פתח עוד" opens the rest, up to POST_LATEST_ALL.
 export const HOME_LATEST_FIRST = 5;
+// The living Home shows the seven newest public Posts in this ONE list (ZURIEL 7.12.2026); "פתח עוד" names how many more it opens.
+export const HOME_LATEST_LIVING = 7;
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
 
@@ -84,7 +87,9 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
 
 const measure = (eventType, props) => emit("entry_2029", eventType, { props: { entry_surface: "post", action_id: "latest_updates", ...props } });
 
-export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, firstCount = POST_LATEST_FIRST, media, onOpenNow, onPostLinkIntent, children }) {
+// `exclude` (Home only): identity keys of cards that another Home section already shows. Only the part behind "פתח עוד" leaves them out, so the opened list never repeats
+// a card of the page; the first rows are the newest Posts and always show (the other sections step aside for them).
+export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, firstCount = POST_LATEST_FIRST, exclude = null, media, onOpenNow, onPostLinkIntent, children }) {
   const feed = useContext(SystemFeedContext2029);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
@@ -95,8 +100,11 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   }, [home, postsOnly, requestDetails]);
   const waitingForDetails = !postsOnly && requestDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
-  const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home }), [feed, postId, postsOnly, home]);
+  const allModels = useMemo(() => postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home }), [feed, postId, postsOnly, home]);
   const first = firstCount;
+  const models = useMemo(() => home && exclude && exclude.size
+    ? [...allModels.slice(0, first), ...allModels.slice(first).filter(model => !homeIdentityKeys(model).some(key => exclude.has(key)))]
+    : allModels, [allModels, home, exclude, first]);
   const shown = expanded ? models : models.slice(0, first);
 
   const ready = !home && !loading && models.length > 0;
@@ -143,7 +151,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     <div className="rc29-actions">
       {!loading && !expanded && models.length > first
         ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
-          onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>פתח עוד</button> : null}
+          onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>{home ? `פתח עוד (${models.length - first})` : "פתח עוד"}</button> : null}
       {onOpenNow ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-home-open-now="true" onClick={onOpenNow}>לכל הפעילות ב״עכשיו״ ←</button> : null}
     </div>
     {children}

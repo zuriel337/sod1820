@@ -108,7 +108,10 @@ test("alive (ZURIEL 25.11.2026): the server's own newest event time is carried, 
   assert.equal(pulseLineModel({ ...pulse168(), latest_event: "2026-11-25T14:00:00+00:00" }).latestAt, "2026-11-25T14:00:00+00:00");
   assert.equal(pulseLineModel({ ...pulse168(), latest_event: "not a time" }).latestAt, null);
   const home = fsSync.readFileSync("src/components/experience2029/HomeComposition2029.jsx", "utf8");
-  assert.ok(home.indexOf("<PostLatestUpdates2029 home") < home.indexOf("<NowPulseLineSlot2029"), "pulse line after the updates");
+  // the statistics block is one definition (pulseSection) drawn by both layouts: in the classic layout after the updates, in the living layout through the pulseTail slot after latestUpdates
+  assert.ok(home.lastIndexOf("<PostLatestUpdates2029 home") < home.lastIndexOf("{pulseSection("), "pulse line after the updates (classic layout)");
+  assert.ok(home.indexOf("latestUpdates={<PostLatestUpdates2029 home") < home.indexOf("pulseTail={pulseSection("), "pulse line after the updates (living layout)");
+  assert.ok(home.includes("<NowPulseLineSlot2029"));
   assert.match(home, /summaryAdmitted \? <NowPulseLineSlot2029/);
   assert.match(home, /<NowPulseLineSlot2029 onOpen=\{openHref\} fullDates/);
   assert.ok(home.indexOf("data-home-pulse-statistics") < home.indexOf("<NowPulseLineSlot2029"), "pulse is inside bottom statistics");

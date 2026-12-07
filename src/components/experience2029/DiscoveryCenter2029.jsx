@@ -269,7 +269,9 @@ export function DiscoveryWriters({ writers, fill = false, bare = false }) {
 }
 
 /** The Home section: totals, then the featured discovery with the active writers beside the new discoveries, then the new contributions. */
-export default function DiscoveryCenter2029() {
+// `findings={false}` (the living Home, ZURIEL 7.12.2026): the featured finding and the "גילויים חדשים" list are the findings the Home already draws ("העת הזאת", the reality stream, 1237),
+// so this block keeps its own part only: the activity, the totals, the writers and the contributions. /stats keeps the full set (and the admin's choice of the featured finding).
+export default function DiscoveryCenter2029({ findings = true }) {
   const { user, isAdmin } = useAuth();
   const admin = isAdmin === true && Boolean(user?.id);
   const { status, model, totals, reload } = useDiscoveryCenter();
@@ -277,13 +279,13 @@ export default function DiscoveryCenter2029() {
   useEffect(() => { void loadUnitGematria().catch(() => {}); }, []);
   if (status === "loading") return <section className="dc29 dc29-reserve" aria-label="עולם הגילויים והתרומות" aria-busy="true" />;
   if (status === "none") return null;
-  const left = Boolean(model?.latest.length || model?.groups?.length), right = Boolean(model?.writers.length || model?.contributions.length);
+  const left = findings && Boolean(model?.latest.length || model?.groups?.length), right = Boolean(model?.writers.length || model?.contributions.length);
   return <section className="dc29 r29" aria-labelledby="dc29-title" data-home-discovery="open">
     <div className="dc29-head"><h2 id="dc29-title">עולם הגילויים והתרומות</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
     <p className="dc29-sub">מה שנוסף לעולם הידע שלנו, ומי הוסיף אותו</p>
     <DiscoveryWorldActivity items={model?.worldActivity?.items} />
     <DiscoveryTotals totals={totals} includeActivity={false} />
-    <DiscoveryFeatured featured={model?.featured} featuredWith={model?.featuredWith} mode="home" />
+    {findings ? <DiscoveryFeatured featured={model?.featured} featuredWith={model?.featuredWith} mode="home" /> : null}
     {left || right ? <div className={`dc29-grid${left && right ? "" : " dc29-one"}`}>
       {left ? <div className="dc29-col"><DiscoveryLatest items={model.latest} groups={model.groups} model={model} mode="home" admin={admin} onChanged={reload} /></div> : null}
       {right ? <div className="dc29-col"><DiscoveryWriters writers={model.writers} fill={!model.contributions.length} /><DiscoveryContributions items={model.contributions} mode="home" stack /></div> : null}
