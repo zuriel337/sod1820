@@ -5,39 +5,45 @@
 //   POSITION_WEIGHTED   letter value × position = contribution, per word
 //   ADJACENT_DIFFERENCE the chain of letter values with the difference of every adjacent pair, per word
 //   LETTER_LEDGER / SUBSTITUTION_LEDGER   the running ledger (a squared value or a substituted letter shown as the engine gave it)
-import React from "react";
+import React, { createContext, useContext } from "react";
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
+import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+
+// ZURIEL 7.12.2026: the number that is the RESULT of a word or of the whole expression is a shared gematria control (carrying its expression and the model's method). The letter-level steps of the
+// breakdown (letter value, running subtotal, letter × position, adjacent difference, the re-addition of the operands) are the registered internal-arithmetic exemption: never a stated gematria.
+const MsContext = createContext({ phrase: null, methodKey: null });
 
 const num = (v) => v != null && v !== "" && Number.isFinite(Number(v));
 const sum = (values) => values.reduce((a, v) => a + Number(v), 0);
 const fmt = (n) => Number(n).toLocaleString("en-US");
 
 /** "a + b + c = total", only when the engine's own numbers really add up to the engine's own total. */
-function SumLine({ values, total, label = null, quiet = false }) {
+function SumLine({ values, total, label = null, quiet = false, phrase: own = null }) {
+  const ms = useContext(MsContext);
   if (!num(total)) return null;
   const adds = values.length > 1 && values.every(num) && sum(values) === Number(total);
   return <p className={`sod29-ms-sum${quiet ? " is-quiet" : ""}`} dir="ltr" tabIndex={adds && values.length > 5 ? 0 : undefined}>
     {label ? <small dir="rtl">{label}</small> : null}
     {adds ? values.map((v, i) => <React.Fragment key={i}>{i ? <span className="sod29-ms-op">+</span> : null}<span>{fmt(v)}</span></React.Fragment>) : null}
     {adds ? <span className="sod29-ms-op">=</span> : null}
-    <b>{fmt(total)}</b>
+    <b><GemValue2029 value={total} phrase={own ?? ms.phrase} method={ms.methodKey}>{fmt(total)}</GemValue2029></b>
   </p>;
 }
 
 /** The composition of a composite method: operands and result are the engine's own numbers; printed only when the operation really gives the engine's result. */
-export function EquationLine({ values, operator, total }) {
+export function EquationLine({ values, operator, total, phrase = null, methodKey = null, partKeys = [] }) {
   if (!values.every(num) || !num(total)) return null;
   const ok = operator === "diff" ? values.length === 2 && Number(values[0]) - Number(values[1]) === Number(total) : sum(values) === Number(total);
   if (!ok) return null;
   const op = operator === "diff" ? "−" : "+";
-  return <p className="sod29-ms-sum" dir="ltr">{values.map((v, i) => <React.Fragment key={i}>{i ? <span className="sod29-ms-op">{op}</span> : null}<span>{fmt(v)}</span></React.Fragment>)}<span className="sod29-ms-op">=</span><b>{fmt(total)}</b></p>;
+  return <p className="sod29-ms-sum" dir="ltr">{values.map((v, i) => <React.Fragment key={i}>{i ? <span className="sod29-ms-op">{op}</span> : null}<span><GemValue2029 value={v} phrase={phrase} method={partKeys[i] ?? null}>{fmt(v)}</GemValue2029></span></React.Fragment>)}<span className="sod29-ms-op">=</span><b><GemValue2029 value={total} phrase={phrase} method={methodKey}>{fmt(total)}</GemValue2029></b></p>;
 }
 
 function Word({ group, children, total = group.subtotal, values = null }) {
   return <section className="sod29-ms-word" aria-label={`המילה ${group.label}`}>
     <h4>{group.label}</h4>
     {children}
-    {values ? <SumLine values={values} total={total} label="סכום המילה" /> : null}
+    {values ? <SumLine values={values} total={total} label="סכום המילה" phrase={group.label} /> : null}
   </section>;
 }
 
@@ -125,9 +131,9 @@ export const drawsStructure = (model) => Boolean(model && model.state === "ready
 /** The structure view for a verified, ready model; null for a kind (or a composite) it does not draw, so the caller keeps its own display. */
 export default function MethodStructure2029({ model }) {
   if (!model || model.state !== "ready" || model.components?.length || !model.groups?.length) return null;
-  if (model.kind === "CUMULATIVE_PREFIX") return <CumulativePrefix model={model} />;
-  if (model.kind === "POSITION_WEIGHTED") return <PositionWeighted model={model} />;
-  if (model.kind === "ADJACENT_DIFFERENCE") return <AdjacentDifference model={model} />;
-  if (model.kind === "LETTER_LEDGER" || model.kind === "SUBSTITUTION_LEDGER") return <Ledger model={model} />;
-  return null;
+  const view = model.kind === "CUMULATIVE_PREFIX" ? <CumulativePrefix model={model} />
+    : model.kind === "POSITION_WEIGHTED" ? <PositionWeighted model={model} />
+    : model.kind === "ADJACENT_DIFFERENCE" ? <AdjacentDifference model={model} />
+    : model.kind === "LETTER_LEDGER" || model.kind === "SUBSTITUTION_LEDGER" ? <Ledger model={model} /> : null;
+  return view ? <MsContext.Provider value={{ phrase: model.expression ?? null, methodKey: model.methodKey ?? null }}>{view}</MsContext.Provider> : null;
 }

@@ -26,7 +26,9 @@ export function useGemOpen2029({ phrase = null, value = null, method = null } = 
   }, [shell, exact, text, method]);
 }
 
-const press = open => event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } };
+const press = open => event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); event.stopPropagation(); open(); } };
+// A click on a control opens its window and nothing else: inside a disclosure summary or a label it must not also toggle it (preventDefault), and it is not the click of a card around it.
+const click = open => event => { event.preventDefault(); event.stopPropagation(); open(); };
 
 /** The expression of a finding as a control. Without an exact number to open, it stays plain text. */
 export function GemExpression2029({ phrase, value = null, method = null, children = null, phraseAttr = null, onOpen = null, ...rest }) {
@@ -37,7 +39,7 @@ export function GemExpression2029({ phrase, value = null, method = null, childre
   const shown = children ?? phrase;
   if (!live) return <>{shown}</>;
   return <span {...rest} {...(phraseAttr ? { [phraseAttr]: "true" } : null)} data-gem-operand="expression" role="button" tabIndex={0} style={{ cursor: "pointer", ...(rest.style || null) }}
-    aria-label={`בדוק את הביטוי ${phrase}`} dir="rtl" onClick={open} onKeyDown={press(open)}>{shown}</span>;
+    aria-label={`בדוק את הביטוי ${phrase}`} dir="rtl" onClick={click(open)} onKeyDown={press(open)}>{shown}</span>;
 }
 
 /** The number of a finding as a control (its expression and method travel with it). Not an exact integer: plain text. */
@@ -48,7 +50,7 @@ export function GemValue2029({ value, phrase = null, method = null, children = n
   const shown = children ?? value;
   if (exact == null) return <>{shown}</>;
   return <span {...rest} data-gem={String(exact)} data-gem-operand="value" role="button" tabIndex={0} style={{ cursor: "pointer", ...(rest.style || null) }}
-    aria-label={`בדוק את המספר ${exact}`} onClick={open} onKeyDown={press(open)}>{shown}</span>;
+    aria-label={`בדוק את המספר ${exact}`} onClick={click(open)} onKeyDown={press(open)}>{shown}</span>;
 }
 
 // The binding rule reaches INSIDE a method stage (SpatialMethodStage2029, lazily loaded): a host that owns the Number window provides the controls through this context; no host, plain text.

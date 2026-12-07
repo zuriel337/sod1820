@@ -10,6 +10,7 @@ import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { methodMechanicalDefinition } from "../../lib/research/beitMidrashMethodDefinition.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const CATEGORY_LABELS = Object.freeze({
   base: "שיטות יסוד",
@@ -149,8 +150,8 @@ function MethodLesson({ method, methods, blocks, sampleExpression, traceState, o
     <section className="bm-example" aria-label={exampleTitle}>
       <h5>{exampleTitle}</h5>
       <div className="bm-example-line">
-        <span>{sampleExpression}</span>
-        <b>{method.computedValue ?? "—"}</b>
+        <span><GemExpression2029 phrase={sampleExpression} value={method.computedValue} method={method.methodKey}>{sampleExpression}</GemExpression2029></span>
+        <b><GemValue2029 value={method.computedValue} phrase={sampleExpression} method={method.methodKey}>{method.computedValue ?? "—"}</GemValue2029></b>
       </div>
       <small>{method.computedValue == null
         ? "לא התקבלה כרגע תוצאה לשיטה זו."

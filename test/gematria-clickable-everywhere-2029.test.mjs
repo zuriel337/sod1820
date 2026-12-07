@@ -24,11 +24,7 @@ const SHARED = /Gem(?:Expression|Value|Equation)2029/;
 
 // The census of what is deliberately NOT a separate pair of controls, each with its reason. Adding a line here is a decision (ZURIEL); the default is a control.
 const EXEMPT = [
-  { file: "components/experience2029/HomeComposition2029.jsx", has: "h29-teaser-total", why: "a decorative, aria-hidden letter teaser inside ONE whole-card link; a control inside a link is not allowed (pending ZURIEL: a separate design decision)" },
-  { file: "components/gematria2029/MethodLens2029.jsx", has: "{item.value}</span>", why: "each list row is ONE button (expression and number together, onOpenExpression); two controls would nest interactives (pending ZURIEL)" },
-  { file: "components/gematria2029/MethodStructure2029.jsx", has: "{fmt(row.baseValue)} × {row.position}", why: "an arithmetic step of an explanation (letter value × position), not a stated gematria of an expression" },
-  { file: "components/number2029/NumberCore2029.jsx", has: "stageCrossing.partner", why: "the Number page's own stage (its own number and expression): the page IS the window the control would open (pending ZURIEL)" },
-  { file: "components/research/WorldStructuredFinding2029.jsx", has: "operation.expression} = {operation.result}", why: "inside a disclosure summary: a control nested in a summary toggles the disclosure; its detail below carries the calculation (pending ZURIEL)" },
+  { file: "components/gematria2029/MethodStructure2029.jsx", has: "{fmt(row.baseValue)} × {row.position}", why: "APPROVED by ZURIEL 7.12.2026: an internal arithmetic step of a calculation breakdown (letter value × position, running subtotals, adjacent differences), not a stated gematria. The RESULTS (word total, expression total, composite operands) are the shared controls" },
 ];
 
 test("no gematria is shown as plain text unless it is a counted, reasoned exemption", () => {

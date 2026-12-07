@@ -4,6 +4,7 @@ import { canonicalMethodPublicLabel } from "../../lib/presentation/canonicalPres
 import { projectGematriaTrace } from "../../lib/research/gematriaTracePresentation.js";
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
 import MethodStructure2029, { drawsStructure } from "./MethodStructure2029.jsx";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 // The one canonical stage draws the calculation here too (loaded on demand: SpatialMethodStage2029 itself imports TraceFamilyStage2029 from this file).
 const SpatialMethodStage2029 = lazy(() => import("./SpatialMethodStage2029.jsx"));
 
@@ -31,8 +32,8 @@ export function TraceFamilyStage2029({ model, depth = "S2" }) {
   return <section className="sod29-spatial-method-stage is-trace-family" dir="rtl" data-experience-capability="spatial-method-stage"
     data-method-key={model.methodKey} data-depth={depth} data-method-visual={model.kind} data-state="ready">
     <div className="sod29-spatial-method-stage__head">
-      <div><span>{model.methodLabel}</span><strong>{model.expression}</strong><small>{model.instruction}</small></div>
-      <div className="sod29-spatial-method-stage__result"><small>תוצאה</small><b>{model.result}</b></div>
+      <div><span>{model.methodLabel}</span><strong><GemExpression2029 phrase={model.expression} value={model.result} method={model.methodKey}>{model.expression}</GemExpression2029></strong><small>{model.instruction}</small></div>
+      <div className="sod29-spatial-method-stage__result"><small>תוצאה</small><b><GemValue2029 value={model.result} phrase={model.expression} method={model.methodKey}>{model.result}</GemValue2029></b></div>
     </div>
     <>
       <MethodStructure2029 model={model} />
