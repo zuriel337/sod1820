@@ -74,7 +74,8 @@
     flex-direction:column;
     z-index:60;
   }
-  .els29-native-classic:not(.is-fullscreen) .has-save-panel>.els29-discovery-inspector{display:none}
+  /* The discovery panel stays open (only its header strip shows) while the save sheet takes the room; closing discovery here was the 7.12.2026 acceptance finding. */
+  .els29-native-classic:not(.is-fullscreen) .has-save-panel>.els29-discovery-inspector{flex:none;max-block-size:48px;overflow:hidden}
   .els29-native-classic:not(.is-fullscreen) .has-save-panel>.els29-native-context-panel{
     flex:1;block-size:auto;min-block-size:0;overflow:hidden;
   }
