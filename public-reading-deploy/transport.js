@@ -8,6 +8,7 @@ import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingEng
 import { readingStorySpec } from "../src/lib/publicReadingStorySpec2029.js";
 import { readingVideoSpec } from "../src/lib/publicReadingVideoSpec2029.js";
 import { readingNavSpec } from "../src/lib/publicReadingNavSpec2029.js";
+import { readingAppHealthSpec } from "../src/lib/publicReadingAppHealthSpec2029.js";
 import { registerMeasurementFamilies2029 } from "../src/lib/measurementFamilies2029.js";
 // Deployment transport for the existing public-reading profile. This is not
 // an Auth/RLS policy: canonical public readers and server permissions still own
@@ -695,7 +696,7 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
     sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
 }
 
