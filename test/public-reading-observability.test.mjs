@@ -170,7 +170,7 @@ test("actual route effects restore first-party visits/engagement on the normaliz
   vm.runInNewContext("let measuredEntry2029 = null; let marketedEntry2029 = null; const PAGE_VIEW_SETTLE_MS = 150;"+code+";RouteEffects2029();",context);const cleanup=effects.map(fn=>fn());
   assert.equal(calls.length,1,"nothing first-party is written before the address settles");assert.equal(calls[0][0],"RUM");assert.equal(calls[0][1].publicReading,true);
   // Google and Meta wait on the content gate from the start (default: after the content, at an idle moment); nothing of theirs has started.
-  assert.equal(gates.length,1);assert.equal(gates[0].path,"/");assert.deepEqual(gates[0].options,{});
+  assert.equal(gates.length,1);assert.equal(gates[0].path,"/");assert.deepEqual(gates[0].options,{onHidden:true},"ZURIEL 9.12.2026: idle moment as before, plus the visit's exits (a reader who switches away first is still one GA page view)");
   assert.deepEqual(timers.map(t=>t.ms),[150]);timers[0].fn();await Promise.resolve();await Promise.resolve();assert.equal(calls.length,1,"settled, content not on screen: no visit yet");
   assert.equal(gates.length,2);assert.deepEqual(gates[1].options,{idle:false,onHidden:true});
   gates[1].live=false;gates[1].fn();for(let i=0;i<4;i++)await Promise.resolve();assert.equal(calls.length,2);
