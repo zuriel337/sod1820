@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { BIG_NUMBER_ELIGIBILITY, createBigNumberEligibility, parseBigNumberList, readBigNumberList } from "../edge-big-number-eligibility.js";
 
 // BIG_NUMBER_ELIGIBILITY_UNKNOWN_503_20261118 (ZURIEL 18.11.2026, branch only). Crawlers on /number/NNNNN (five digits or more):
-// eligible → served · not eligible → 403 as before · unknown (source down, no copy that may be relied on) → 503 + Retry-After + no-store.
+// eligible → served · not eligible → 200 + noindex, follow (ZURIEL 9.12.2026, was 403) · unknown (source down, no copy that may be relied on) → 503 + Retry-After + no-store.
 // No pass-through on failure, no 403→404 swap, no hard-coded list, and an independent block is never re-decided here.
 
 const HOUR = 60 * 60 * 1000;
@@ -174,10 +174,27 @@ test("middleware: Googlebot on an eligible big number is served", async () => {
   assert.equal(r.crawl.p_blocked, false);
 });
 
-test("middleware: Googlebot on a non-eligible big number keeps the 403 (not 404, not 503)", async () => {
+test("middleware: Googlebot on a non-eligible big number gets 200 + noindex, follow (never 403, 404 or 503) — ZURIEL 9.12.2026", async () => {
   const r = await run({ path: "/number/12345", ua: GOOGLEBOT, big: async () => Response.json([10401, 27010]) });
-  assert.equal(r.res.status, 403);
-  assert.equal(r.res.headers.get("cache-control"), "no-store");
+  assert.equal(r.res.status, 200);
+  assert.equal(r.res.headers.get("x-robots-tag"), "noindex, follow");
+  assert.equal(r.res.headers.get("cache-control"), "no-store", "a CDN copy of the crawler's answer must never reach a browser");
+  assert.match(r.res.headers.get("content-type"), /^text\/html/);
+  const html = await r.res.text();
+  assert.match(html, /<meta name="robots" content="noindex, follow">/);
+  assert.match(html, /<h1>12345<\/h1>/);
+  assert.doesNotMatch(html, /<script|canonical/i, "a fixed light document: no script, no canonical");
+  assert.ok(html.length < 1200, `light document (${html.length} bytes)`);
+  assert.equal(r.crawl.p_blocked, false, "the crawl log counts it as served, not blocked");
+  assert.equal(r.calls.filter(c => !/log_edge|log_crawl|content_big_numbers|edge_blocked_countries|blocked_countries/.test(c.u)).length, 0, "no page, no database work for the empty page: " + JSON.stringify(r.calls.map(c => c.u)));
+});
+
+test("middleware: the answer for an empty big number depends only on the digits of the address", async () => {
+  for (const ua of [GOOGLEBOT, "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"]) {
+    const r = await run({ path: "/number/99999999", ua, big: async () => Response.json([27010]) });
+    assert.equal(r.res.status, 200);
+    assert.match(await r.res.text(), /<h1>99999999<\/h1>/);
+  }
 });
 
 for (const [name, big] of [
