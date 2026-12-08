@@ -102,7 +102,7 @@ export function applySeo(o = {}) {
   // The browser tag and the server tag (api/og.js) are one decision: a public page that is not admitted for indexing is
   // "noindex, follow"; private, closed and protected-review pages stay "noindex, nofollow".
   upsertMeta("name", "robots", protectedPreview ? "noindex, nofollow"
-    : o.noindex ? (o.follow === true ? "noindex, follow" : "noindex, nofollow") : "index, follow");
+    : o.noindex ? (o.follow === true ? "noindex, follow" : "noindex, nofollow") : "index, follow, max-image-preview:large");
   upsertLink("canonical", canonical);
 
   upsertMeta("property", "og:site_name", SITE_NAME);

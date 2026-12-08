@@ -49,7 +49,7 @@ const homeSearchCrawler = await renderResponse("/", async () => {
   throw new Error("home server document must not require Supabase fetch");
 }, { crawler: "search" });
 assert.match(homeSearchCrawler.body, /canonical" href="https:\/\/sod1820\.co\.il"/);
-assert.equal(homeSearchCrawler.headers.get("x-robots-tag"), "index, follow");
+assert.equal(homeSearchCrawler.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 assert.doesNotMatch(homeSearchCrawler.body, /http-equiv="refresh"/);
 
 // ── CLN-04: site identity of the home document ONLY ─────────────────────────────────────────────────────────────────────────
@@ -204,7 +204,7 @@ const topicSearchCrawler = await renderResponse("/topic/98-test", withOpenLaunch
 assert.match(topicSearchCrawler.body, /<link rel="canonical" href="https:\/\/sod1820\.co\.il\/topic\/98-test"\/>/);
 assert.match(topicSearchCrawler.body, /"@type":"WebPage"/);
 assert.doesNotMatch(topicSearchCrawler.body, /http-equiv="refresh"/);
-assert.equal(topicSearchCrawler.headers.get("x-robots-tag"), "index, follow");
+assert.equal(topicSearchCrawler.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 assert.equal(topicSearchCrawler.headers.get("vary"), "User-Agent");
 
 const postSearchCrawler = await renderResponse("/post/demo-2029", async (url) => {
@@ -234,7 +234,7 @@ const postSearchCrawler = await renderResponse("/post/demo-2029", async (url) =>
 }, { crawler: "search" });
 assert.match(postSearchCrawler.body, /canonical" href="https:\/\/sod1820\.co\.il\/post\/demo-2029"/);
 assert.match(postSearchCrawler.body, /"@type":"Article"/);
-assert.equal(postSearchCrawler.headers.get("x-robots-tag"), "index, follow");
+assert.equal(postSearchCrawler.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 assert.doesNotMatch(postSearchCrawler.body, /http-equiv="refresh"/);
 
 const videoId = "0123456789abcdef0123456789abcdef";
@@ -264,7 +264,7 @@ const videoSearchCrawler = await renderResponse(`/video/${videoId}`, async (url)
 }, { crawler: "search" });
 assert.match(videoSearchCrawler.body, new RegExp(`canonical" href="https:\\\/\\\/sod1820\\.co\\.il\\/video\\/${videoId}"`));
 assert.match(videoSearchCrawler.body, /"@type":"VideoObject"/);
-assert.equal(videoSearchCrawler.headers.get("x-robots-tag"), "index, follow");
+assert.equal(videoSearchCrawler.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 assert.doesNotMatch(videoSearchCrawler.body, /http-equiv="refresh"/);
 assert.ok(videoSearchCrawler.body.includes('"contentUrl":"https://example.test/video.mp4"'));
 assert.ok(videoSearchCrawler.body.includes('property="og:video" content="https://example.test/video.mp4"'));
@@ -317,7 +317,7 @@ const legacyNumberSearchCrawler = await renderResponse("/number/1237", withOpenL
 }), { crawler: "search" });
 assert.match(legacyNumberSearchCrawler.body, /canonical" href="https:\/\/sod1820\.co\.il\/number\/1237"/);
 assert.match(legacyNumberSearchCrawler.body, /עוגן 1237/);
-assert.equal(legacyNumberSearchCrawler.headers.get("x-robots-tag"), "index, follow");
+assert.equal(legacyNumberSearchCrawler.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 assert.doesNotMatch(legacyNumberSearchCrawler.body, /http-equiv="refresh"/);
 
 const elsLocked = await render("/els", async (url) => {
@@ -359,13 +359,13 @@ for (const path of ["/heichal", "/היכל"]) {
 const heichalUnknown = await renderResponse("/heichal", async () => { throw new Error("flag unavailable"); }, { crawler: "search" });
 assert.equal(heichalUnknown.headers.get("x-robots-tag"), "noindex, follow");
 const heichalOpen = await renderResponse("/heichal", async () => ({ ok: true, async json() { return [{ key: "lock_heichal", enabled: false, mode: "all" }]; } }), { crawler: "search" });
-assert.equal(heichalOpen.headers.get("x-robots-tag"), "index, follow");
+assert.equal(heichalOpen.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 
 for (const [path, title] of [["/code", "הצופן התנ״כי — חיפוש דילוגי אותיות"], ["/codes", "ספריית הצפנים"]]) {
   const page = await renderResponse(path, async () => { throw new Error("static ELS metadata must not fetch records"); }, { crawler: "search" });
   assert.match(page.body, new RegExp(`<title>${title}`));
   assert.match(page.body, new RegExp(`<link rel="canonical" href="https://sod1820\\.co\\.il${path}"\\/>`));
-  assert.equal(page.headers.get("x-robots-tag"), "index, follow");
+  assert.equal(page.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 }
 
 const cipherSlug = encodeURIComponent("תורה-50");
@@ -376,7 +376,7 @@ const publishedCipher = await renderResponse(`/codes/${cipherSlug}`, async (url)
 assert.match(publishedCipher.body, /הצופן «תורה» — דילוג 50/);
 assert.match(publishedCipher.body, /og:type" content="article"/);
 assert.match(publishedCipher.body, new RegExp(`<link rel="canonical" href="https://sod1820\\.co\\.il/codes/${cipherSlug}"\\/>`));
-assert.equal(publishedCipher.headers.get("x-robots-tag"), "index, follow");
+assert.equal(publishedCipher.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 
 const missingCipher = await renderResponse("/codes/unknown-cipher", async () => ({ ok: true, json: async () => [] }), { crawler: "search" });
 assert.match(missingCipher.body, /הצופן לא נמצא/);
@@ -391,7 +391,7 @@ for (const path of ["/codes/מחקר", `/codes/${encodeURIComponent("מחקר")}
   assert.match(researchFolder.body, /<title>תיקיית המחקר — צירים ארוכים \(ELS\) בתנ״ך/);
   assert.match(researchFolder.body, /<link rel="canonical" href="https:\/\/sod1820\.co\.il\/codes\/מחקר"\/>/);
   assert.match(researchFolder.body, /og:type" content="website"/);
-  assert.equal(researchFolder.headers.get("x-robots-tag"), "index, follow");
+  assert.equal(researchFolder.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
 }
 
 const previousSitemapFetch = globalThis.fetch;
@@ -458,7 +458,7 @@ try {
     publicReadingProductionArtifact: true, query: { path: "/privacy", crawler: "search" } }, privacy);
   assert.equal(privacy.statusCode, 200);
   assert.match(privacy.body, /canonical" href="https:\/\/sod1820.co.il\/privacy"/);
-  assert.equal(privacy.headers.get("x-robots-tag"), "index, follow");
+  assert.equal(privacy.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
   globalThis.fetch = async () => { throw new Error("synthetic publication source failure"); };
   const failed = makeRes(); await publication(publicationRequest, failed);
   assert.equal(failed.statusCode, 503); assert.equal(failed.headers.get("cache-control"), "no-store");
@@ -477,7 +477,7 @@ try {
     assert.match(bm.body, /<title>בית המדרש · לומדים לגלות · SOD1820<\/title>/, path);
     assert.match(bm.body, /canonical" href="https:\/\/sod1820.co.il\/beit-midrash"/, path);
     // Open to search since 20.11.2026 (ZURIEL: the whole site is open to Google); every address consolidates on the one canonical above.
-    assert.equal(bm.headers.get("x-robots-tag"), "index, follow", path);
+    assert.equal(bm.headers.get("x-robots-tag"), "index, follow, max-image-preview:large", path);
     assert.doesNotMatch(bm.body, /הפוסט לא נמצא/, path);
   }
   // Addresses that are not a method/section stay missing rather than becoming a Post lookup.
@@ -511,7 +511,7 @@ try {
   assert.equal(calls.slice(before).some(url => url.includes("is_number_indexable")), false, "out-of-range number does not call the integer reader");
   const admitted = await productionNumber("358");
   assert.equal(admitted.statusCode, 200);
-  assert.match(admitted.body, /name="robots" content="index, follow"/);
+  assert.match(admitted.body, /name="robots" content="index, follow, max-image-preview:large"/);
 }
 execFileSync(process.execPath, ["--test", "test/public-sitemap-cache-2029.test.mjs"], { cwd: new URL("..", import.meta.url), stdio: "inherit" });
 console.log("2029 server/crawler SEO+AI metadata parity: PASS");

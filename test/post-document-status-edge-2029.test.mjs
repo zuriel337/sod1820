@@ -19,7 +19,7 @@ const AGENTS = {
   browser: "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36",
   crawler: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
 };
-const SHELL = '<html><head><title>static</title><meta name="robots" content="index, follow"/></head><body><div id="root">existing shell</div></body></html>';
+const SHELL = '<html><head><title>static</title><meta name="robots" content="index, follow, max-image-preview:large"/></head><body><div id="root">existing shell</div></body></html>';
 const HIDDEN_MARKS = ["HIDDEN-TITLE", "HIDDEN-EXCERPT", "HIDDEN-BODY", "hidden-cover.webp"];
 
 // Each case gets its own addresses: the edge keeps an answer per address for ten minutes inside one process.

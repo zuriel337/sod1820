@@ -1,6 +1,6 @@
 // URL continuity (15.11.2026): a category/tag page has ONE canonical address - the documented hyphen form.
 // Evidence (live read-only crawl 15.11.2026): /category/סוד%20החשמל (space) answers 200 with the same title as /category/סוד-החשמל, both
-// `index, follow`, each declaring ITSELF as canonical; the sitemap lists only the hyphen form; Search Console shows 31 clicks on the spaced
+// `index, follow, max-image-preview:large`, each declaring ITSELF as canonical; the sitemap lists only the hyphen form; Search Console shows 31 clicks on the spaced
 // duplicate (82 on the hyphen address). The route convention (postsTaxonomyRoute2029) maps hyphens to spaces, so both addresses are the same label.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -22,7 +22,7 @@ function response() {
 }
 const req = (path, extras = {}) => ({ method: "GET", headers: { host: "sod1820.co.il" }, url: path,
   query: { ...Object.fromEntries(new URL(path, SITE).searchParams), path: new URL(path, SITE).pathname }, ...extras });
-const document = '<html><head><title>static</title><meta name="robots" content="index, follow"/></head><body><div id="root">existing shell</div></body></html>';
+const document = '<html><head><title>static</title><meta name="robots" content="index, follow, max-image-preview:large"/></head><body><div id="root">existing shell</div></body></html>';
 async function withFetch(fetcher, run) {
   const original = globalThis.fetch; globalThis.fetch = fetcher;
   try { return await run(); } finally { globalThis.fetch = original; }
@@ -83,7 +83,7 @@ test("Production document uses canonical owner, preserves old/native/encoded/wp 
   }, async () => {
     const res = response(); await publicReadingDocumentHandler({ authorized: () => true, indexable: origin => origin === SITE, readDocument: async () => document })(req(path), res);
     assert.equal(res.code, 200, path); assert.match(res.body, new RegExp(`rel="canonical" href="${SITE}${canonical}"`, "i"));
-    assert.equal(res.headers.get("cache-control"), "no-store"); assert.equal(res.headers.get("x-robots-tag"), "index, follow");
+    assert.equal(res.headers.get("cache-control"), "no-store"); assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
     assert.ok(res.body.includes("existing shell")); assert.ok(!res.body.includes("http-equiv=\"refresh\""));
   });
   for (const [source, status] of [[[], 404], [[{ ...modern, tags: ["טיוטה"] }], 404], [null, 503]]) await withFetch(async () => {
@@ -133,7 +133,7 @@ test("bare research routes read admitted publications and keep their exact canon
       assert.ok(res.body.includes('rel="canonical" href="' + SITE + "/category/" + encodeURIComponent(category.replace(/ /g, "-")) + '"'));
       assert.match(res.body, /href="\/post\/new-post"/);
       assert.match(res.body, /בבנייה/);
-      assert.equal(res.headers.get("x-robots-tag"), "index, follow");
+      assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
     });
     await withFetch(async () => new Response("[]", { headers: { "content-type": "application/json", "content-range": "*/0" } }), async () => {
       const res = response(); await handler(req(path), res);
@@ -193,7 +193,7 @@ test("archive serves dated collections and original source links in the first do
     await handler(req("/archive"), res);
     assert.equal(res.code, 200);
     assert.equal(res.headers.get("x-sod-first-words"), "served");
-    assert.equal(res.headers.get("x-robots-tag"), "index, follow");
+    assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
     assert.ok(res.body.includes('rel="canonical" href="' + SITE + '/archive"'));
     assert.match(res.body, /data-first-words="archive"><h1>[^<]+<\/h1>/);
     assert.match(res.body, /<h2>2019<\/h2>/);
@@ -222,7 +222,7 @@ test("timeline and broadcasts return a canonical public first document and handl
       const res = response(); await handler(req(path), res);
       assert.equal(res.code, 200, path);
       assert.equal(res.headers.get("x-sod-first-words"), "served", path);
-      assert.equal(res.headers.get("x-robots-tag"), "index, follow", path);
+      assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large", path);
       assert.equal(res.headers.get("retry-after"), undefined, path);
       assert.ok(res.body.includes('rel="canonical" href="' + SITE + path + '"'));
       assert.ok(res.body.includes('data-first-words="' + path.slice(1) + '"><h1>'));
@@ -250,7 +250,7 @@ test("temporarily closed feature areas answer 503 with Retry-After and stay inde
       const res = response(); await handler(req(path), res);
       assert.equal(res.code, 503, path);
       assert.equal(res.headers.get("retry-after"), "2592000", path);
-      const robots = path.includes("?") ? "noindex, nofollow" : "index, follow";
+      const robots = path.includes("?") ? "noindex, nofollow" : "index, follow, max-image-preview:large";
       assert.equal(res.headers.get("x-robots-tag"), robots, path);
       assert.ok(res.body.includes('name="robots" content="' + robots + '"'), path);
       if (path.startsWith("/research")) assert.match(res.body, /לשלב עתידי/, path); else assert.match(res.body, /בבנייה/, path); assert.match(res.body, /הכתובת נשמרת, והאזור ייפתח כשיהיה מוכן/, path); assert.doesNotMatch(res.body, /בקרוב/, path);
@@ -309,7 +309,7 @@ test("public aliases and named existing capabilities retain truthful continuatio
 test("HTTP origin, path and method boundaries cannot select metadata profile or enter private readers", async () => {
   let metadataCalls = 0;
   const handler = publicReadingDocumentHandler({ authorized: () => true, indexable: origin => origin === SITE, readDocument: async () => document,
-    metadataHandler: async (_req, res) => { metadataCalls++; return res.status(200).send('<head><meta name="robots" content="index, follow"/></head>'); } });
+    metadataHandler: async (_req, res) => { metadataCalls++; return res.status(200).send('<head><meta name="robots" content="index, follow, max-image-preview:large"/></head>'); } });
   for (const path of ["//evil.test/x", "/%ZZ", "/%00", "/%5cprivate", "/a?b", "/a#b"]) {
     const res = response(); await handler(req("/api/public-document", { query: { path } }), res); assert.equal(res.code, 400, path);
   }
@@ -377,7 +377,7 @@ test('public cipher documents reuse the admitted record and preserve page links 
     assert.equal(calls.length, 1);
     assert.equal(detail.code, 200);
     assert.equal(detail.headers.get('x-sod-first-words'), 'served');
-    assert.equal(detail.headers.get('x-robots-tag'), 'index, follow');
+    assert.equal(detail.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
     assert.match(detail.body, /<h1>הצופן «פרסום מחקר»<\/h1>/);
     const page = response();
     await handler(req('/codes?page=2'), page);

@@ -265,6 +265,10 @@ function publicVideoRows(headers) {
   return createVideoAssetReader({ fetchRows: createVideoAssetSource({ read, preferMaterialized: process.env.SOD_VIDEO_ASSETS_MV === '1' }) });
 }
 
+// Discover and rich results need large image previews (owner decision 4f449608, ZURIEL 8.12.2026): every ADMITTED page ("index, ...")
+// carries max-image-preview:large in the same directive list, in the HTML tag and in the crawler header. A noindex page is untouched.
+const robotsWithImagePreview = value => /^index\b/.test(String(value)) && !/max-image-preview/.test(String(value)) ? `${value}, max-image-preview:large` : value;
+
 export default async function handler(req, res) {
   const productionReading = req.publicReadingProductionArtifact === true && req.publicReadingRelease === PUBLIC_READING_PROFILE_ID;
   const crawlerMode = String((req.query && req.query.crawler) || '');
@@ -1418,7 +1422,7 @@ export default async function handler(req, res) {
 <meta charset="utf-8"/>${homeIdentity ? HOME_SITE_VERIFICATION.map(([name, content]) => `<meta name="${name}" content="${esc(content)}"/>`).join('') : ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}"/>
-<meta name="robots" content="${esc(robots)}"/>
+<meta name="robots" content="${esc(robotsWithImagePreview(robots))}"/>
 <link rel="canonical" href="${esc(canonical)}"/>
 <meta property="og:site_name" content="${SITE_NAME}"/>
 <meta property="og:locale" content="he_IL"/>
@@ -1447,7 +1451,7 @@ ${searchCrawlerDocument ? '' : `<meta http-equiv="refresh" content="0; url=${esc
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', exactWorldFindingRequest || flagState?.failed ? 'no-store' : launchGate ? 'public, max-age=300, s-maxage=300' : 'public, max-age=300, s-maxage=600');
   if (searchCrawlerDocument) {
-    res.setHeader('X-Robots-Tag', robots);
+    res.setHeader('X-Robots-Tag', robotsWithImagePreview(robots));
     res.setHeader('Vary', 'User-Agent');
   }
   res.status(req.publicFoundationPreview === true ? documentStatus : 200).send(html);
