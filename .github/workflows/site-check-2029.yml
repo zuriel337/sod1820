@@ -69,12 +69,12 @@ jobs:
         run: |
           set +e
           sudo apt-get install -y --no-install-recommends xvfb >/dev/null
-          SITE_CHECK_HEADED=1 xvfb-run -a node scripts/check-site-2029.mjs 2>&1 | tee site-check.log
+          EXPECTED_SHA=a5906e1db65a9b8ccd45a7f2207e2ad272b300f7 SITE_CHECK_HEADED=1 xvfb-run -a node scripts/live-acceptance-337-20261208.mjs 2>&1 | tee site-check.log
           code=${PIPESTATUS[0]}
           {
             echo '### בדיקת האתר כאורח'
             echo '```'
-            grep -E '^(PASS|FAIL|EDGE|BLOCKED_AT_EDGE|MOBILE|SOURCES)' site-check.log
+            grep -E '^(PASS|FAIL|NOTE|RESULT|EDGE|BLOCKED_AT_EDGE|MOBILE|SOURCES)' site-check.log
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           exit $code
