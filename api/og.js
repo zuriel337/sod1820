@@ -15,6 +15,8 @@ import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetada
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
+import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
+import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
 import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
 import { communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
@@ -108,9 +110,9 @@ const STATIC = {
   '/journey': { title: "המסע — כל מספר פותח עולם · " + SITE_NAME,
     desc: "צא למסע במפת המספרים — כל צעד פותח סוד חדש, וכל מספר מתחבר לבא אחריו. לא תאמין לאן זה מוביל. פלא פלאים.",
     card: { w: 'המסע', sub: 'מספר → מספר → סוד', cap: 'לאן זה יוביל אותך?' } },
-  '/community/chat': { title: "צ'אט הקהילה — קוד המציאות בזמן אמת · " + SITE_NAME,
+  '/community/chat': { title: COMMUNITY_CHAT_SEO_TITLE,
     desc: "שיחות, שאלות וגילויים בקהילת SOD1820.",
-    card: { w: "צ'אט הקהילה", sub: 'קוד המציאות · בזמן אמת', cap: 'מה מתגלה עכשיו?' } },
+    card: { w: "צ'אט הקהילה", cap: 'מה מתגלה עכשיו?' } },
   '/community/calculator': { title: "מחשבון גימטריה חינם — גלו את הסוד שבשם שלכם · " + SITE_NAME, desc: "רוצים לדעת מה מסתתר בשם שלכם? מחשבון הגימטריה החינמי והמדויק של SOD1820 — חישוב כל שם או מילה ב-8 שיטות, השוואה בין שני שמות וגילוי הקשרים הנסתרים בשפת המספרים.",
     card: { w: 'מחשבון הגימטריה', sub: 'חשבו כל מילה · שם · ביטוי', cap: 'מה מסתתר בשם שלכם?' } },
   '/code': { title: "הצופן התנ״כי — חיפוש דילוגי אותיות בתורה", desc: "חפשו מילה בדילוגי אותיות (ELS) בתורה, ראו אותה במטריצה וקראו את הפסוקים שסביבה.",
@@ -164,7 +166,8 @@ const STATIC = {
 };
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const stripHtml = (s = '') => String(s).replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+// Known entities become their text (&quot; -> ", &#8211; -> –) so a title is never shown with the entity or with a hole; unknown ones are still dropped. Output goes through esc().
+const stripHtml = (s = '') => decodePublicEntities(String(s).replace(/<[^>]*>/g, ' ')).replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 
 // WhatsApp לא מציג באופן אמין תמונות WebP בתצוגה המקדימה (פייסבוק כן). ממירים WebP
 // מאחסון Supabase ל-JPEG דרך נקודת ה-render — שומר על יחס הממדים, ללא חיתוך — כך

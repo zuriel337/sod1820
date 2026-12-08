@@ -16,6 +16,7 @@ import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../../lib/publicReadingRelea
 import { communityActionsLocked, publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
 import { appendCommunityAttachments, COMMUNITY_ATTACHMENT_ACCEPT, COMMUNITY_ATTACHMENT_MAX_FILES, uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
 import { applySeo } from "../../lib/seo.js";
+import { COMMUNITY_CHAT_SEO_TITLE } from "../../lib/research/communityChatSeo2029.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { use2029Palette } from "../../lib/palette2029.js";
 import { attachCommunityPostLinks, COMMUNITY_ARCHIVE_TOTAL, COMMUNITY_PAGE_SIZE, COMMUNITY_SEARCH_MAX_LENGTH, COMMUNITY_SEARCH_MIN_LENGTH, VERIFIED_ARCHIVE_PROFILES, compareCommunityLikedRows, fetchCommunityArchivePage, fetchCommunityAuthorPage, fetchCommunityAuthorSummary, fetchCommunityReply, fetchCommunityReplies, fetchCommunityReplyCounts, fetchCommunityThread, fetchCommunityThreadTotals, fetchLinkedAccountProfiles, legacyLikeCount, normalizeCommunityThreadFocus, publishCommunityMessage, searchCommunityMessages } from "../../lib/community/communityArchive.js";
@@ -774,7 +775,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   }, [fetchSort, memberId, claimId, cardId, hasThreadRequest, loadThreadTotals]);
   // Same title and description the server sends, so the tab and what a crawler renders match. The bare page was indexed and
   // brings search traffic, so it stays indexable; any query string (thread, member, search...) is a variant and stays out.
-  useEffect(() => { applySeo({ title: "צ'אט הקהילה — קוד המציאות בזמן אמת", description: "שיחות, שאלות וגילויים בקהילת SOD1820.", path: canonicalPath, noindex: location.search !== "" }); }, [canonicalPath, location.search]);
+  useEffect(() => { applySeo({ fullTitle: COMMUNITY_CHAT_SEO_TITLE, title: "צ'אט הקהילה", description: "שיחות, שאלות וגילויים בקהילת SOD1820.", path: canonicalPath, noindex: location.search !== "" }); }, [canonicalPath, location.search]);
   // Corpus-wide search: from two characters the query goes to the server, which
   // searches every public message and reply (not only the loaded pages). If the
   // server function is unavailable the page falls back to filtering what is loaded.

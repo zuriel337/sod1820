@@ -15,7 +15,7 @@ import { publicPostLinkedMedia, legacySourcePath } from "../lib/research/publicP
 import { postActionTarget2029, postActionUnits2029 } from "../lib/research/postActionTarget2029.js";
 import { logView, logActivity } from "../lib/supabase.js";
 import { track } from "../lib/tracking.js";
-import { humanContentTitle } from "../lib/presentation/contentTitle.js";
+import { humanContentTitle, decodePublicEntities } from "../lib/presentation/contentTitle.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import { provenSourceUpdatesFor, provenUpdateForHash, addedDateLabel } from "../lib/research/postSourceUpdates2029.js";
 import { postVoiceFor } from "../lib/postVoice2029.js";
@@ -312,7 +312,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     if (!state.projection?.post) return;
     const projection = state.projection;
     applySeo({
-      title: projection.post.title,
+      // WP-shaped titles carry entities (&quot;, &#8211;): the tab, og/twitter titles, the Article headline and the GA4 page_title (read from this <title>) must be text.
+      title: decodePublicEntities(projection.post.title),
       description: projection.excerpt,
       path: publicPostHref(projection.sourcePost || projection.post),
       type: "article",
