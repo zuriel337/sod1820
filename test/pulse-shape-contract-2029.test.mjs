@@ -58,7 +58,8 @@ test("every pulse SQL in supabase/ matches the contract, or is a listed historic
 const cache = fileURLToPath(new URL("../node_modules/.cache/", import.meta.url));
 mkdirSync(cache, { recursive: true });
 const dir = mkdtempSync(join(cache, "pulse-contract-"));
-test.after(() => rmSync(dir, { recursive: true, force: true }));
+// Not test.after: the first tests start while the bundle below is still being built, and a finished root would remove the folder before it is imported.
+process.on("exit", () => { try { rmSync(dir, { recursive: true, force: true }); } catch { /* best effort */ } });
 const src = p => join(root, "src", p);
 writeFileSync(join(dir, "entry.mjs"), [
   `export { sectionPulseItems2029 } from ${JSON.stringify(src("components/experience2029/SectionPulse2029.jsx"))};`,
