@@ -29,10 +29,10 @@ const { publicReadingPath, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RE
 const SITE = "https://sod1820.co.il";
 
 // kind -> what the server must do
-//   index       200, X-Robots-Tag "index, follow", canonical as given (default: the route itself)
+//   index       200, X-Robots-Tag "index, follow, max-image-preview:large", canonical as given (default: the route itself)
 //   noindex     200, X-Robots-Tag starts with "noindex", canonical as given
 //   closed      200, "noindex, nofollow, noarchive", the release table says closed / service-closed
-//   closed503   a feature area that is closed only until it reopens soon (publicTemporarilyClosed): 503 + Retry-After, X-Robots-Tag "index, follow"
+//   closed503   a feature area that is closed only until it reopens soon (publicTemporarilyClosed): 503 + Retry-After, X-Robots-Tag "index, follow, max-image-preview:large"
 //               (kept in the index on purpose, #1236); the only kind allowed to be indexable with a non-200 status
 //   account     200, "noindex, nofollow, noarchive", the release table says account, canonical /login
 //   missing     404, noindex
@@ -166,7 +166,7 @@ function expectDocument(label, a, d, route, mode) {
   const want = d.canonical ?? (route === "*" ? "/x" : sample(route));
   switch (d.kind) {
     case "index":
-      check(label, a.status === 200 && a.robots === "index, follow", `want 200 "index, follow", got ${a.status} "${a.robots}"`);
+      check(label, a.status === 200 && a.robots === "index, follow, max-image-preview:large", `want 200 "index, follow, max-image-preview:large", got ${a.status} "${a.robots}"`);
       check(label, a.canonical === want, `canonical ${a.canonical} != ${want}`);
       check(label, a.title && !NOT_FOUND_TITLE.test(a.title), `title "${a.title}" is empty or a not-found title`);
       break;
@@ -183,7 +183,7 @@ function expectDocument(label, a, d, route, mode) {
       break;
     }
     case "closed503": {
-      check(label, a.status === 503 && a.robots === "index, follow", `want 503 "index, follow" (temporarily closed, kept indexable), got ${a.status} "${a.robots}"`);
+      check(label, a.status === 503 && a.robots === "index, follow, max-image-preview:large", `want 503 "index, follow, max-image-preview:large" (temporarily closed, kept indexable), got ${a.status} "${a.robots}"`);
       check(label, a.retryAfter === String(PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER), `want Retry-After ${PUBLIC_TEMPORARILY_CLOSED_RETRY_AFTER}, got "${a.retryAfter}"`);
       check(label, publicTemporarilyClosed(sample(route)) === true, `publicTemporarilyClosed(${sample(route)}) must be true for a closed503 decision`);
       check(label, a.canonical === want, `canonical ${a.canonical} != ${want}`);
@@ -206,11 +206,11 @@ function expectDocument(label, a, d, route, mode) {
       break;
     case "collection":
       if (mode === "down") check(label, a.status === 503 && a.robots === NOINDEX_ALL, `source down: want 503 noindex, got ${a.status} "${a.robots}"`);
-      else { check(label, a.status === 200 && a.robots === "index, follow", `no rows: want 200 index, got ${a.status} "${a.robots}"`); check(label, a.canonical === want, `canonical ${a.canonical} != ${want}`); }
+      else { check(label, a.status === 200 && a.robots === "index, follow, max-image-preview:large", `no rows: want 200 index, got ${a.status} "${a.robots}"`); check(label, a.canonical === want, `canonical ${a.canonical} != ${want}`); }
       break;
     case "number":
       if (mode === "down") check(label, a.status === 503 && a.robots === NOINDEX_ALL, `source down: want 503 noindex, got ${a.status} "${a.robots}"`);
-      else if (mode === "indexable") check(label, a.status === 200 && a.robots === "index, follow", `indexable RPC true: want 200 index, got ${a.status} "${a.robots}"`);
+      else if (mode === "indexable") check(label, a.status === 200 && a.robots === "index, follow, max-image-preview:large", `indexable RPC true: want 200 index, got ${a.status} "${a.robots}"`);
       else check(label, a.status === 200 && a.robots === "noindex, follow", `indexable RPC false/empty: want 200 "noindex, follow", got ${a.status} "${a.robots}"`);
       break;
     default: assert.fail(`unknown decision kind ${d.kind} for ${route}`);

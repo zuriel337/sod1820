@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 // The browser robots tag follows the server decision: a public page that is not admitted for indexing is "noindex, follow";
-// private, closed and protected-review pages stay "noindex, nofollow"; an admitted page is "index, follow".
+// private, closed and protected-review pages stay "noindex, nofollow"; an admitted page is "index, follow, max-image-preview:large".
 function fakeDocument() {
   const nodes = [];
   const make = (tag) => { const attrs = new Map(); return { tag, attrs, setAttribute(k, v) { attrs.set(k, v); }, getAttribute: (k) => attrs.get(k) }; };
@@ -23,12 +23,12 @@ async function robotsFor(options) {
   applySeo({ title: "x", path: "/number/1", ...options });
   return doc.nodes.find(n => n.tag === "meta" && n.attrs.get("name") === "robots")?.attrs.get("content");
 }
-test("noindex with follow is noindex, follow; without follow it stays nofollow; admitted is index, follow", async () => {
-  assert.equal(await robotsFor({ noindex: false }), "index, follow");
+test("noindex with follow is noindex, follow; without follow it stays nofollow; admitted is index, follow, max-image-preview:large", async () => {
+  assert.equal(await robotsFor({ noindex: false }), "index, follow, max-image-preview:large");
   assert.equal(await robotsFor({ noindex: true, follow: true }), "noindex, follow");
   assert.equal(await robotsFor({ noindex: true }), "noindex, nofollow");
   assert.equal(await robotsFor({ noindex: true, follow: false }), "noindex, nofollow");
-  assert.equal(await robotsFor({ noindex: false, follow: true }), "index, follow");
+  assert.equal(await robotsFor({ noindex: false, follow: true }), "index, follow, max-image-preview:large");
 });
 test("the number page passes follow only for a public address", async () => {
   const { readFileSync } = await import("node:fs");

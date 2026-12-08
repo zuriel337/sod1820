@@ -41,7 +41,7 @@ test("a first visit to a number reads number_anchors once (it was twice), nothin
   assert.equal(counts.number_anchors, 1, "one anchor read for the metadata and the words together");
   assert.deepEqual(counts, { number_anchors: 1, gematria_words: 1, "rpc/posts_by_number_strict": 1, "rpc/is_number_indexable": 1 });
   assert.equal(calls.length, 4);
-  assert.equal(res.headers.get("x-robots-tag"), "index, follow");
+  assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
   assert.equal(res.headers.get("x-sod-first-words"), "served");
   assert.match(res.body, /<title>✦ עובדה מאומתת/, "the share title still carries the verified anchor");
   assert.match(res.body, /<link rel="canonical" href="https:\/\/sod1820\.co\.il\/number\/4242"\s*\/?>/, "the canonical address is unchanged");

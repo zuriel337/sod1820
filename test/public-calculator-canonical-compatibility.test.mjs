@@ -55,7 +55,7 @@ for (const path of paths) {
   test(`${path}: initial document and sharing use the public calculator canonical`, async () => {
     const res = await read(path);
     canonical(res);
-    assert.equal(res.headers.get("x-robots-tag"), "index, follow");
+    assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
   });
   test(`${path}: ordinary calculation stays noindex and never becomes published numeric truth`, async () => {
     const search = "?q=" + encodeURIComponent("משיח") + "&m=milui&n=1&returnTo=%2Fworld%3Fpart%3D2&part=2&part=7";

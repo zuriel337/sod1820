@@ -243,7 +243,7 @@ test("actual hosted adapters preserve old URLs/canonical metadata while review s
       assert.match(robots.headers.get("x-robots-tag"),/noindex/);assert.ok(!robots.body.includes("Sitemap:"));
       const sitemap=publicReadingSitemapHandler({handler:async(request,out)=>{
         assert.equal(request.publicReadingProductionArtifact,true);
-        out.setHeader("X-Robots-Tag","index, follow");out.setHeader("Cache-Control","public, max-age=3600");
+        out.setHeader("X-Robots-Tag","index, follow, max-image-preview:large");out.setHeader("Cache-Control","public, max-age=3600");
         return out.status(200).send('<urlset><url><loc>'+SITE+'/old-post</loc></url></urlset>');}});
       const xml=response();await sitemap(req("/sitemap.xml"),xml);
       assert.equal(xml.code,200);assert.equal(xml.headers.get("cache-control"),"no-store");

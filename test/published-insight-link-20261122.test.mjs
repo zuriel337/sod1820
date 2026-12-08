@@ -59,7 +59,7 @@ test("the public HTTP document includes the original finding or a genuine missin
     assert.equal(redirect.code, 308); assert.equal(redirect.headers.get("location"), href);
     const good = await probe(href);
     assert.equal(good.code, 200); assert.equal(good.headers.get("x-sod-first-words"), "served");
-    assert.equal(good.headers.get("x-robots-tag"), "index, follow");
+    assert.equal(good.headers.get("x-robots-tag"), "index, follow, max-image-preview:large");
     assert.ok(good.body.includes('rel="canonical" href="' + origin + href + '"'));
     assert.ok(good.body.includes(row.title) && good.body.includes(row.body));
     const tracked = await probe(href + "&utm_source=share");

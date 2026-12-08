@@ -155,7 +155,7 @@ test('a numeric-looking canonical cannot expose a free expression or its title',
 // catalog (robots "index") gets its own GA4 identity; free input that is not admitted stays in the family without its text.
 test('a word page admitted to the public catalog is counted on its own in GA4; free input stays grouped', () => {
   const admitted = fixture('/number/%D7%A6%D7%A0%D7%99%D7%A3');
-  admitted.ready('/number/%D7%A6%D7%A0%D7%99%D7%A3', 'צניף · דף המספר · SOD1820', true, 'index, follow');
+  admitted.ready('/number/%D7%A6%D7%A0%D7%99%D7%A3', 'צניף · דף המספר · SOD1820', true, 'index, follow, max-image-preview:large');
   admitted.api.trackPageview('/number/%D7%A6%D7%A0%D7%99%D7%A3', { publicReading: true });
   assert.equal(admitted.views()[0].page_path, '/number/צניף');
   assert.equal(admitted.views()[0].page_title, 'צניף · דף המספר · SOD1820');

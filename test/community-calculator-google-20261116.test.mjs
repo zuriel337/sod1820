@@ -54,12 +54,12 @@ test('the bare address is served with the new title, description, canonical and 
   await isolated(async () => {
     const res = await served(COMMUNITY_CALCULATOR_PATH);
     assert.equal(res.code, 200);
-    assert.equal(res.headers.get('x-robots-tag'), 'index, follow');
+    assert.equal(res.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
     assert.match(res.body, /<title>[^<]*<\/title>/);
     assert.equal(decodeEntities(res.body.match(/<title>([^<]*)<\/title>/)[1]), `${COMMUNITY_CALCULATOR_SEO.title} · ${SITE_NAME}`);
     assert.equal(decodeEntities(res.body.match(/<meta name="description" content="([^"]*)"/)[1]), COMMUNITY_CALCULATOR_SEO.description);
     assert.match(res.body, new RegExp(`<link rel="canonical" href="${SITE}${COMMUNITY_CALCULATOR_PATH}"`));
-    assert.match(res.body, /<meta name="robots" content="index, follow"/);
+    assert.match(res.body, /<meta name="robots" content="index, follow, max-image-preview:large"/);
     assert.equal(res.body.match(/<title>/g).length, 1, 'one title in the merged document');
     assert.equal(jsonLdBlocks(res.body).length, 0, 'the server document carries no structured data (the route SEO gate keeps that to the home identity)');
   });

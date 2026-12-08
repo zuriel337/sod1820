@@ -171,14 +171,14 @@ test('the bare calculator and chat are indexable; their query variants are not',
   await isolated(forbidden, async () => {
     const bare = await metadata('/community/calculator');
     assert.equal(bare.code, 200);
-    assert.equal(bare.headers.get('x-robots-tag'), 'index, follow');
-    assert.match(bare.body, /name="robots" content="index, follow"/);
+    assert.equal(bare.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
+    assert.match(bare.body, /name="robots" content="index, follow, max-image-preview:large"/);
     for (const path of ['/community/calculator?q=%D7%A9%D7%9D&m=1', '/community/calculator?name=abc']) {
       const variant = await metadata(path);
       assert.equal(variant.headers.get('x-robots-tag'), 'noindex, follow', path);
     }
     const chat = await metadata('/community/chat');
-    assert.equal(chat.headers.get('x-robots-tag'), 'index, follow');
+    assert.equal(chat.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
   });
 });
 
