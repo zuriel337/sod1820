@@ -877,6 +877,12 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 - The site-wide construction message describes the whole site, not only the Heichal.
 - Never hard-code a lens label. The canonical labels are kingdom = `כי לה׳ המלוכה`, reality = `קוד המציאות`. *(Correction 11.11.2026: V1 said «Read it from `STREAMS`»; that constant no longer exists in the 2029 code, and several 2029 components currently repeat the literal labels — one shared source is an open follow-up for the Design/Experience owner.)*
 - Before broad UI/copy changes, read `SOD1820_MASTER_ROADMAP.md` and current canonical sources.
+- **Name and identity preservation (Human Gate ZURIEL, 8.12.2026; journal `d518209c`, «יופי אז תוסיף את זה»).** שיפור עיצוב, מהירות, אנליטיקס או SEO אינו מעניק לסוכן סמכות לשנות שמות של דפים, רכיבים, תפריטים או מותגים שנקבעו בידי בעל האתר. שינוי זהות מחייב החלטת בעלים מפורשת. לפני בנייה מחדש יש להשוות את היכולות והשמות הקיימים לתוצר החדש.
+  - Acceptance (recommended, same extension): compare, before and after, the interface names, H1, menus, SEO titles and share cards of the surfaces in scope. SEO adaptation is allowed inside an approved identity; renaming or removing an established brand needs ZURIEL's decision. Keep the difference between preserving a canonical decision and restoring an old unapproved alias. Record any exception and its decision source in the journal.
+  - Test cases already decided: the community chat's name versus the live-chat / «קוד המציאות בזמן אמת» caption (`d3135bf3`, `001e6590`; the caption was removed from the share card on 8.12.2026); «סוד 1820» in the Home title (`89f175dc`, `e7222bcd`; merged in #1689); preserving the number page's capabilities (`8313e1a9`, `13f230f8`).
+  - The capability comparison itself is the existing [capability check](docs/system-map-gate.md#capability-check); no new law, gate or CI mechanism is added by this rule.
+
+> CHANGE-RECORD: 09.12.2026 · #337 · Human Gate ZURIEL (8.12.2026, journal `d518209c`) · adds the "Name and identity preservation" bullet to this section in the owner's approved wording; no other rule of this contract changes. Branch `claude/analytics-completion-20261209`.
 
 ### נוכחות תוכן שאושר · Human Gate ZURIEL · 22.11.2026
 
