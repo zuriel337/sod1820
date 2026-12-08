@@ -5,6 +5,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+// NO REAL NETWORK. An earlier version of this file let emit() reach the live ingest_event (20 test rows landed in production on 8.12.2026).
+// Every request is caught here, kept for the assertions, and answered locally; a request to any other address fails the file.
+const sent = [];
+globalThis.fetch = async (url, init = {}) => { sent.push({ url: String(url), body: init.body ? String(init.body) : "" }); return { ok: true, status: 200, json: async () => ({}) }; };
+
 const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const { readingActionSpec, readingActionProps, readingActionBody } = await import("../src/lib/publicReadingTelemetry2029.js");
 const { readingAppHealthSpec, registerAppHealthSpec2029 } = await import("../src/lib/publicReadingAppHealthSpec2029.js");
@@ -76,4 +81,38 @@ test("the public branch of track() keeps the console line and loads the reporter
   assert.match(tracking, /console\.warn\("SOD1820 runtime incident"/);
   assert.match(tracking, /import\("\.\/appHealthIncident2029\.js"\)\.then\(m => m\.reportAppHealthIncident2029\(eventType, meta \|\| \{\}\)\)/);
   assert.doesNotMatch(tracking, /^import .*appHealthIncident2029/m, "no static import: the code every page loads does not grow");
+});
+
+test("what the bounds test sent is only ingest_event bodies of the closed family, with the two tokens, and nothing left the process", async () => {
+  await new Promise(r => setTimeout(r, 50));
+  assert.ok(sent.length >= 3, "the bounds test did emit (and was caught locally): " + sent.length);
+  assert.ok(sent.every(r => /\/rest\/v1\/rpc\/ingest_event$/.test(r.url)), "only the ingest RPC is ever addressed: " + sent.map(r => r.url).join(","));
+  for (const r of sent) {
+    const b = JSON.parse(r.body);
+    assert.equal(b.p_surface, "app_health"); assert.equal(b.p_event_type, "runtime_error");
+    assert.deepEqual(Object.keys(b.p_props).filter(k => !["action_version", "measurement"].includes(k)).sort(), ["reason", "stage"]);
+    assert.ok(INCIDENT_REASONS.includes(b.p_props.reason) && INCIDENT_STAGES.includes(b.p_props.stage));
+  }
+});
+
+// ---- post-release receipt: the server's own rows decide, and silence is never a success ----
+const { evaluateReceipt } = await import("../scripts/lib/app-health-receipt.mjs");
+const REL = "2026-12-09T08:00:00Z";
+const row = (o = {}) => ({ ts: "2026-12-09T09:00:00Z", path: "/number", is_bot: false, event_type: "runtime_error", props: { reason: "type_error", stage: "render" }, ...o });
+
+test("receipt: a real row after the release is RECEIVED; no rows is NONE_YET (not a success); malformed rows FAIL", () => {
+  assert.equal(evaluateReceipt([row()], { releaseAt: REL }).verdict, "RECEIVED");
+  assert.equal(evaluateReceipt([], { releaseAt: REL }).verdict, "NONE_YET");
+  assert.equal(evaluateReceipt(null, { releaseAt: REL }).verdict, "NONE_YET");
+  assert.equal(evaluateReceipt([row({ ts: "2026-12-09T07:00:00Z" })], { releaseAt: REL }).verdict, "NONE_YET", "a row before the release proves nothing");
+  assert.equal(evaluateReceipt([row({ props: { reason: "type_error", stage: "render", message: "x" } })], { releaseAt: REL }).verdict, "FAIL", "a free-text prop is a privacy failure");
+  assert.equal(evaluateReceipt([row({ props: { reason: "weird", stage: "render" } })], { releaseAt: REL }).verdict, "FAIL");
+  assert.equal(evaluateReceipt([row()], {}).verdict, "FAIL", "no release time, no verdict");
+});
+
+test("receipt: rows without a route (what the tests and tools write), and bot rows, are never accepted as the release's event", () => {
+  const r = evaluateReceipt([row({ path: null }), row({ is_bot: true })], { releaseAt: REL });
+  assert.equal(r.verdict, "NONE_YET");
+  assert.equal(r.counts.withoutRoute, 1);
+  assert.equal(evaluateReceipt([row({ path: "/number" }), row({ path: "/post" })], { releaseAt: REL, path: "/post" }).counts.real, 1);
 });
