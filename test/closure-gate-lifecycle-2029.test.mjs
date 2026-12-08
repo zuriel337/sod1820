@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ACTIVE_BRANCH_CYCLE_HOURS, APPROVAL_MAX_HOURS, CLAIM_WINDOW_HOURS, APPROVAL_STATUS, classifyItem, evaluate, mergeCheck, mergeEffect, realFiles, scopeGate, verifyApproval } from "../scripts/closure-gate-2029.mjs";
+import { ACTIVE_BRANCH_CYCLE_HOURS, CLASSES, activeClaims, APPROVAL_MAX_HOURS, CLAIM_WINDOW_HOURS, APPROVAL_STATUS, classifyItem, evaluate, mergeCheck, mergeEffect, realFiles, scopeGate, verifyApproval } from "../scripts/closure-gate-2029.mjs";
 
 const NOW = Date.now();
 const ago = h => new Date(NOW - h * 36e5).toISOString();
@@ -106,4 +106,25 @@ test("5 the 24-hour cycle of an active branch is separate from the validity of a
   assert.equal(verifyApproval(ap(48), { scope: ["src/a.js"], taskKey: "T", now: NOW }).valid, true, "48h approval, beyond the 24h branch cycle, is valid");
   const long = verifyApproval(ap(96), { scope: ["src/a.js"], taskKey: "T", now: NOW });
   assert.equal(long.valid, false); assert.match(long.problems.join(" "), /72 שעות/);
+});
+
+test("6 the 24-hour cycle never expires real ownership and creates no new block: same blocking at every age, owner kept, other sessions still stopped", () => {
+  const claim = h => row({ created_at: ago(h), what_we_did: "ענף claude/work\npaths: src/work/" });
+  for (const h of [1, 20, 25, 47, 71, 73, 200]) {
+    const c = classifyItem(branch({ headTime: ago(h + 1) }), ctx([claim(h)]));
+    assert.equal(c.owner?.taskKey, "T", `the owner record is kept at ${h}h`);
+    assert.equal(c.owner?.claim, true, `still a claim at ${h}h`);
+    assert.ok(["IN_PROGRESS", "AWAITING_DECISION"].includes(c.cls), `${h}h: ${c.cls}`);
+    assert.equal(CLASSES[c.cls].blocks, true, "blocks exactly as before the cycle existed (IN_PROGRESS then, AWAITING_DECISION now)");
+  }
+  // the decision class is not 'abandoned' and not a release: the claim itself (the thing that stops other sessions) still lives until the 72-hour window, then is reported, not dropped
+  const claims = activeClaims([claim(30)], { now: NOW });
+  assert.equal(claims.length, 1); assert.equal(claims[0].expired, false, "a 30-hour claim is not expired by the 24-hour cycle");
+  assert.equal(activeClaims([claim(80)], { now: NOW })[0].expired, true, "expiry stays at the existing 72-hour horizon, and the gate only reports it");
+  const other = scopeGate({ worklogOk: true, scope: ["src/work/x.js"], taskKey: "OTHER", actor: "GPT", items: [], claims, approvals: {}, now: NOW });
+  assert.ok(other.rivalClaims.length, "another session is still stopped by a 30-hour-old claim on its paths");
+  const mine = scopeGate({ worklogOk: true, scope: ["src/work/x.js"], taskKey: "T", actor: "CLAUDE", items: [], claims, approvals: {}, now: NOW });
+  assert.equal(mine.rivalClaims.length, 0); assert.notEqual(mine.verdict, "DECIDE_OR_FINISH_FIRST", "the owner keeps working on its own scope");
+  // a PR that is ready is never turned into a decision item by the cycle
+  assert.equal(classifyItem(pr({ headTime: ago(100) }), ctx([claim(30)], { openNumbers: new Set([100]) })).cls, "READY_FOR_APPROVAL");
 });
