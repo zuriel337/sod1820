@@ -28,7 +28,11 @@ import { pathToFileURL } from "node:url";
 
 export const REPO = "zuriel337/sod1820";
 export const ABSORBED_HINT_PCT = 95;   // an indication that asks for review; never proof of replacement
-export const CLAIM_WINDOW_HOURS = 72;  // an active claim without a later row older than this is reported, not silently dropped
+export const CLAIM_WINDOW_HOURS = 72;  // a claim without a later row older than this stops blocking OTHER sessions' scope (reported, never silently dropped)
+// ZURIEL (337, 8.12.2026): two separate clocks. The managerial cycle of an active branch is 24 hours: after it the branch is completed, released or handed over (a decision, never an inference of abandonment).
+// The validity of a recorded approval/exception is its own limit and does not follow the branch cycle.
+export const ACTIVE_BRANCH_CYCLE_HOURS = 24;
+export const APPROVAL_MAX_HOURS = 72;
 export const RECENT_BRANCH_DAYS = 14;
 export const READY_MERGE_STATES = Object.freeze(["clean", "has_hooks", "draft"]);  // GitHub mergeable_state; unknown/behind/blocked are not ready
 export const FRESH_BASE_MAX_BEHIND = 30; // green checks on a base older than this are not the gates of what would merge today (§12: re-run before release)  // branches without a PR that are read as work items (budget)
@@ -144,9 +148,18 @@ export function stageOf(item) {
 export function classifyItem(item, ctx) {
   const reasons = [], owner = ctx.worklogOk ? ownerRecord(item, ctx.rows) : null;
   const base = { owner, stage: stageOf(item), attrs: { behind: item.behind ?? null, idleDays: item.idleDays ?? null, absorbedPct: item.absorbedPct ?? null } };
-  if (item.historyUnavailable) return { ...base, cls: "AWAITING_DECISION", reasons: ["ההיסטוריה אינה זמינה בחלון הקריאה: לא ניתן לקבוע החלפה או מוכנות"] };
+  // A documented, valid park (reason, owner, return condition; the latest live statement of the branch, so a later claim reopens it) decides before an unreadable history:
+  // missing history proves nothing about the work, and re-parking a parked branch every time the history window fails is a false block.
+  const parkedValid = Boolean(owner?.parked && owner.parked.reason && owner.parked.owner && owner.parked.returnWhen);
+  if (item.historyUnavailable) return parkedValid
+    ? { ...base, cls: "PARKED_RECORDED", reasons: [`הושהתה ביומן ${owner.id}: ${owner.parked.reason}`, "ההיסטוריה אינה זמינה בחלון הקריאה: ההשהיה המתועדת תקפה עד שהבעלות נפתחת מחדש"] }
+    : { ...base, cls: "AWAITING_DECISION", reasons: ["ההיסטוריה אינה זמינה בחלון הקריאה: לא ניתן לקבוע החלפה או מוכנות"] };
   if (item.inMain || item.allPatchesInMain) return { ...base, cls: "SUPERSEDED_PROVEN", reasons: [item.inMain ? "הראש כבר בהיסטוריה של main" : "git cherry: כל קומיט שווה לשינוי שכבר ב־main"] };
-  if (owner?.parked && owner.parked.reason && owner.parked.owner && owner.parked.returnWhen) return { ...base, cls: "PARKED_RECORDED", reasons: [`הושהתה ביומן ${owner.id}: ${owner.parked.reason}`] };
+  // After a squash the commits are not in main's history. Replacement is proven by two pieces of evidence together: CONTENT (merging the head into main changes nothing: git merge-tree result tree equals main's tree)
+  // and MERGE (a merged PR carries this exact head, or a merged PR names it as replaced). A declaration alone, or similar lines alone, is only a candidate.
+  const mergedBy = item.mergedPr || (ctx.mergedSupersedes || {})[item.number];
+  if (item.contentInMain === true && mergedBy) return { ...base, cls: "SUPERSEDED_PROVEN", reasons: [`החלפה מוכחת אחרי squash: תוכן (המיזוג מול main אינו משנה דבר) + מיזוג (#${mergedBy})`] };
+  if (parkedValid) return { ...base, cls: "PARKED_RECORDED", reasons: [`הושהתה ביומן ${owner.id}: ${owner.parked.reason}`] };
   const claimedBy = (ctx.mergedSupersedes || {})[item.number];
   if ((item.absorbedPct ?? 0) >= ABSORBED_HINT_PCT) reasons.push(`${item.absorbedPct}% מהשורות כבר ב־main (אינדיקציה)`);
   if (claimedBy) reasons.push(`PR שמוזג (#${claimedBy}) מצהיר שהחליף`);
@@ -167,8 +180,12 @@ export function classifyItem(item, ctx) {
     if (gates.pending.length) return { ...base, cls: "IN_PROGRESS", reasons: [`בדיקות רצות: ${gates.pending.length}`] };
     reasons.push(gates.missing.length ? `בדיקות חובה שלא רצו בראש הזה: ${gates.missing.join(", ")}` : "בדיקות חובה לא ירוקות");
   }
-  if (owner && owner.claim && CLAIM_RE.test(owner.status) && Date.now() - Date.parse(owner.at) < CLAIM_WINDOW_HOURS * 36e5)
-    return { ...base, cls: "IN_PROGRESS", reasons: [...reasons, `טענת בעלות פעילה: ${owner.actor} · ${owner.taskKey}`] };
+  if (owner && owner.claim && CLAIM_RE.test(owner.status)) {
+    // Activity is the later of the latest journal row and the branch's own last commit; the 24-hour cycle counts from it.
+    const last = Math.max(Date.parse(owner.at) || 0, Date.parse(item.headTime) || 0), ageH = (Date.now() - last) / 36e5;
+    if (ageH < ACTIVE_BRANCH_CYCLE_HOURS) return { ...base, cls: "IN_PROGRESS", reasons: [...reasons, `טענת בעלות פעילה: ${owner.actor} · ${owner.taskKey}`] };
+    if (ageH < CLAIM_WINDOW_HOURS) return { ...base, cls: "AWAITING_DECISION", reasons: [...reasons, `מחזור ניהולי של ${ACTIVE_BRANCH_CYCLE_HOURS} שעות חלף ללא שורה או קומיט חדשים (${owner.actor} · ${owner.taskKey}): להשלים, לשחרר או למסור; הענף והעבודה נשמרים ואינם נחשבים נטושים`] };
+  }
   return { ...base, cls: "AWAITING_DECISION", reasons: reasons.length ? reasons : ["אין בדיקות ירוקות מלאות ואין החלטה רשומה"] };
 }
 
@@ -223,7 +240,7 @@ export function verifyApproval(row, { pr = null, head = null, headTime = null, f
   if (!a.quote || !/מאשר|אישור|approve/i.test(a.quote)) problems.push("חסר ציטוט מדויק של האישור");
   if (!/^חריגה-(דחוף|בלתי-תלוי)$/.test(a.kind || "")) problems.push("סוג החריגה אינו חריגה-דחוף או חריגה-בלתי-תלוי");
   if (!a.until || !(Date.parse(a.until) > now)) problems.push("האישור פג או שאין לו תוקף");
-  if (a.until && a.at && Date.parse(a.until) - Date.parse(a.at) > CLAIM_WINDOW_HOURS * 36e5) problems.push(`תוקף ארוך מ־${CLAIM_WINDOW_HOURS} שעות`);
+  if (a.until && a.at && Date.parse(a.until) - Date.parse(a.at) > APPROVAL_MAX_HOURS * 36e5) problems.push(`תוקף ארוך מ־${APPROVAL_MAX_HOURS} שעות`);
   if (pr != null) {
     if (a.pr !== pr) problems.push(`האישור ל־#${a.pr || "?"} ולא ל־#${pr}`);
     if (!head || !a.head || a.head.length < 9 || !head.startsWith(a.head)) problems.push("האישור אינו לראש המדויק של ה־PR; ראש חדש = אישור חדש (deploy_on_request v4)");
@@ -268,7 +285,7 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
   const mineItem = it => (it.owner && it.owner.taskKey === taskKey && (!actor || !it.owner.actor || it.owner.actor === actor)) || (it.branch && claims.some(c => holdsClaim(c, who) && c.branches.includes(it.branch)));
   const blocking = [], notes = [], continuing = [];
   for (const it of items) {
-    const by = relatedBy(scope, it.files || [], { imports, surfaces });
+    const by = relatedBy(scope, it.kind === "branch" ? realFiles(it) : (it.files || []), { imports, surfaces });
     if (!by.length) continue;
     if (mineItem(it)) { continuing.push({ ...it, by }); continue; }
     if (!CLASSES[it.cls].blocks) { notes.push(`${it.label}: ${CLASSES[it.cls].he} (${by.join(", ")}) — לא חוסם`); continue; }
@@ -395,6 +412,8 @@ export function afterGate(text, evidence = null, options = {}) {
 // The approval gate (the moment ZURIEL approves an exact merge). CI cannot read the work log; this can. It checks what CI cannot:
 // who owns the work, overlap with work that has no PR and with live claims, exceptions against recorded approvals, the exact head.
 export const APPROVAL_LOG_MAX_AGE_MIN = 30;
+// Files a work item would really change in main; the touched-files list only when the merge effect could not be read.
+export const realFiles = it => Array.isArray(it.effectiveFiles) ? it.effectiveFiles : (it.files || []);
 export function mergeCheck({ number, head = null, items, claims, worklogOk, worklogAt = null, approvals = {}, contains = () => false, now = Date.now() }) {
   const me = items.find(i => i.number === number);
   if (!me) return { verdict: "UNKNOWN_PR", exit: 1, problems: [`#${number} לא נמצא בין העבודות הפתוחות`], notes: [] };
@@ -409,7 +428,8 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
   const ownerKey = me.owner ? `${me.owner.taskKey}|${me.owner.actor || ""}` : null;
   for (const c of claims.filter(c => !c.expired && `${c.taskKey}|${c.actor || ""}` !== ownerKey && c.paths.some(p => (me.files || []).some(f => overlaps(p, f)))))
     problems.push(`טענת בעלות של ${c.actor} (${c.taskKey}) חופפת לקבצי ה־PR`);
-  for (const it of items.filter(i => i.kind === "branch" && CLASSES[i.cls].blocks && (i.files || []).some(f => (me.files || []).some(g => overlaps(f, g)))))
+  // Overlap is judged by the real effect of the branch on main (changed content, deletions, conflicts), not by the names of the files it once touched or the lines it added.
+  for (const it of items.filter(i => i.kind === "branch" && CLASSES[i.cls].blocks && realFiles(i).some(f => (me.files || []).some(g => overlaps(f, g)))))
     problems.push(`ענף בלי PR (${it.branch}) חופף לקבצי ה־PR ולא הוכרע: ${CLASSES[it.cls].he}`);
   const pr = prGate({ number, body: me.body || "", items, contains });
   const rel = relationsOf(me.body);
@@ -483,8 +503,24 @@ export function gitFacts(cwd, main, head) {
   }
   let total = 0, hit = 0;
   for (const [f, lines] of added) { let have; try { have = new Set(git("show", `${main}:${f}`).split("\n").map(l => l.trim())); } catch { have = new Set(); } for (const l of lines) { total++; if (have.has(l)) hit++; } }
+  const merged = mergeEffect(cwd, main, head);
   return { inMain, files, allPatchesInMain, absorbedPct: total ? Math.round(100 * hit / total) : 0, behind: Number(git("rev-list", "--count", `${head}..${main}`)),
-    headTime: git("log", "-1", "--format=%cI", head) };
+    headTime: git("log", "-1", "--format=%cI", head), contentInMain: merged.contentInMain, effectiveFiles: merged.effectiveFiles };
+}
+// The real effect of merging `head` into `main` (git merge-tree, no worktree, nothing written but objects): the files whose content, including deletions, would still change,
+// plus files that would conflict. An empty effect on a clean merge = the content is already in main (the proof of replacement after a squash).
+// Unreadable (old git, missing objects) = null: callers then fall back to the touched-files list, never to "no overlap".
+export function mergeEffect(cwd, main, head) {
+  const git = (...a) => run("git", a, cwd);
+  let out, conflicted = false;
+  try { out = git("merge-tree", "--write-tree", "--name-only", main, head); }
+  catch (e) { if (e.status !== 1 || !e.stdout) return { contentInMain: null, effectiveFiles: null }; out = String(e.stdout).trim(); conflicted = true; }
+  const lines = out.split("\n"), tree = lines[0].trim();
+  if (!/^[0-9a-f]{40,64}$/.test(tree)) return { contentInMain: null, effectiveFiles: null };
+  const conflictFiles = conflicted ? lines.slice(1, lines.indexOf("") > 0 ? lines.indexOf("") : lines.length).map(l => l.trim()).filter(Boolean) : [];
+  let changed; try { changed = git("diff", "--name-only", `${main}^{tree}`, tree).split("\n").filter(Boolean); } catch { return { contentInMain: null, effectiveFiles: null }; }
+  const effectiveFiles = [...new Set([...changed, ...conflictFiles])];
+  return { contentInMain: !conflicted && effectiveFiles.length === 0, effectiveFiles };
 }
 export function contains(cwd, outer, inner) {
   try { run("git", ["merge-base", "--is-ancestor", inner, outer], cwd); return true; } catch { /* not an ancestor */ }
@@ -509,6 +545,10 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
   const prs = []; for (let p = 1; p < 10; p++) { const l = ghRetry(`repos/${REPO}/pulls?state=open&per_page=100&page=${p}`); prs.push(...l); if (l.length < 100) break; }
   const merged = ghRetry(`repos/${REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100`).filter(p => p.merged_at);
   const mergedSupersedes = {}; for (const m of merged) for (const n of relationsOf(m.body).supersedes) mergedSupersedes[n] ||= m.number;
+  // Merge evidence for a head that was squash-merged: a merged PR whose head commit is exactly this one.
+  // A package branch squashed inside another merged PR is covered too: its head is an ancestor of that PR's head (looked up only for heads whose content is already in main).
+  const mergedByHead = {}; for (const m of merged) mergedByHead[m.head.sha] ||= m.number;
+  const mergeEvidence = (sha, facts) => mergedByHead[sha] || (facts.contentInMain === true ? merged.find(m => { try { git("cat-file", "-e", `${m.head.sha}^{commit}`); git("merge-base", "--is-ancestor", sha, m.head.sha); return true; } catch { return false; } })?.number : null) || null;
   const deploys = ghRetry(`repos/${REPO}/deployments?environment=Production&per_page=10`);
   let production = null;
   for (const d of deploys) { const st = ghRetry(`repos/${REPO}/deployments/${d.id}/statuses?per_page=1`)[0]; if (st?.state === "success") { production = { sha: d.sha, at: d.created_at }; break; } }
@@ -525,7 +565,7 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
     return { kind: "pr", number: p.number, label: `#${p.number}`, title: p.title, draft: p.draft, branch: p.head.ref, head: p.head.sha.slice(0, 12), headFull: p.head.sha, headTime: facts.headTime,
       updatedAt: p.updated_at, idleDays: Math.floor((now - Date.parse(p.updated_at)) / 864e5), mergeable: detail.mergeable_state, body: p.body || "",
       dependsOn: [...new Set([...rel.dependsOn, ...rel.continues, ...(stackedOn ? [stackedOn] : [])])],
-      checks: cr.runs, checksIncomplete: cr.incomplete, ...facts,
+      checks: cr.runs, checksIncomplete: cr.incomplete, ...facts, mergedPr: mergeEvidence(p.head.sha, facts),
       inProduction: production ? isIn(p.head.sha) : false, inProductionVerified: Boolean(production?.verified) && (production ? isIn(p.head.sha) : false) };
   });
   const prHeads = new Set(prs.map(p => p.head.ref));
@@ -535,7 +575,7 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
     if (!name || name === "HEAD" || name === "main" || isPreservationRef(name) || prHeads.has(name) || Number(t) < since) continue;
     let facts; try { facts = gitFacts(cwd, main, sha); } catch { facts = { inMain: false, allPatchesInMain: false, absorbedPct: null, behind: null, historyUnavailable: true, files: [] }; }
     if (facts.inMain) continue;
-    items.push({ kind: "branch", label: name, branch: name, head: sha.slice(0, 12), headFull: sha, idleDays: Math.floor((now / 1000 - Number(t)) / 86400), ...facts, checks: [] });
+    items.push({ kind: "branch", label: name, branch: name, head: sha.slice(0, 12), headFull: sha, idleDays: Math.floor((now / 1000 - Number(t)) / 86400), ...facts, mergedPr: mergeEvidence(sha, facts), checks: [] });
   }
   const wl = worklogFile ? readWorklog(worklogFile) : { rows: null };
   const rows = wl.rows;
