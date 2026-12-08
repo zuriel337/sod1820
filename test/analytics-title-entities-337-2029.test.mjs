@@ -79,4 +79,9 @@ test("5 community chat: no 'קוד המציאות בזמן אמת' in the SEO ti
   assert.match(page, /applySeo\(\{ fullTitle: COMMUNITY_CHAT_SEO_TITLE, title: "צ'אט הקהילה"/);
   assert.doesNotMatch(og.match(/'\/community\/chat': \{[^}]*\}[^}]*\}/s)[0], /title: "[^"]*קוד המציאות/);
   assert.match(page, /צ'אט הקהילה/, "the interface name (H1, menu) is unchanged");
+  // The share card keeps the interface name, the gold invitation line and the brand frame, and no longer carries the "reality code · live" sub-caption.
+  const card = og.match(/'\/community\/chat': \{[^\n]*\n[^\n]*\n\s*card: (\{[^\n]*\})/)[1];
+  assert.match(card, /w: "צ'אט הקהילה"/);
+  assert.match(card, /cap: 'מה מתגלה עכשיו\?'/);
+  assert.doesNotMatch(card, /sub:|קוד המציאות|בזמן אמת/);
 });
