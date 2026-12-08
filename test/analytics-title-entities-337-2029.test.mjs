@@ -4,18 +4,16 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { decodePublicEntities } from "../src/lib/presentation/htmlEntities.js";
-import { decodePublicEntities as viaContentTitle } from "../src/lib/presentation/contentTitle.js";
+import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 
-test("1 the shared decoder: known entities become text, once and bounded; unknown and invalid stay as they are; one decoder serves all callers", () => {
+test("1 the shared decoder: known entities become text, once and bounded; unknown and invalid stay as they are; the existing decoder (contentTitle.js) serves the SEO projection and the server", () => {
   assert.equal(decodePublicEntities("&quot;ציטוט&quot; &#8211; כותרת"), '"ציטוט" – כותרת');
   assert.equal(decodePublicEntities("&#x2013; &hellip; &amp;quot;"), '– … "', "hex, named, and a double-encoded quote");
   assert.equal(decodePublicEntities("אבג"), "אבג"); assert.equal(decodePublicEntities(""), ""); assert.equal(decodePublicEntities(null), "");
   assert.equal(decodePublicEntities("&notanentity; & &#0; &#99999999;"), "&notanentity; & &#0; &#99999999;", "unknown / invalid references are kept");
   assert.equal(decodePublicEntities("&amp;".repeat(1) + "x"), "&x");
   assert.equal(decodePublicEntities("&amp;amp;amp;amp;amp;amp;"), "&amp;amp;", "bounded passes (4)");
-  assert.equal(viaContentTitle, decodePublicEntities, "contentTitle.js re-exports the same function (no second decoder)");
 });
 
 function pageWith(run) {
@@ -25,21 +23,23 @@ function pageWith(run) {
   try { return run(dom.window.document); } finally { globalThis.document = keep.document; globalThis.window = keep.window; }
 }
 
-test("2 client projection: tab, og:title, twitter:title, og:image:alt, Article headline and the GA4 page_title carry text, not entities (posts 31 / 192 / 1177 shape)", async () => {
+test("2 client projection: the Post page hands a decoded title to the SEO owner, so the tab, og:title, twitter:title, og:image:alt, Article headline and the <title> GA4 reads carry text (posts 31 / 192 / 1177 shape)", async () => {
+  const page = readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
+  assert.match(page, /import \{ humanContentTitle, decodePublicEntities \} from "\.\.\/lib\/presentation\/contentTitle\.js"/);
+  assert.match(page, /applySeo\(\{\s*\/\/[^\n]*\n\s*title: decodePublicEntities\(projection\.post\.title\),/, "the admitted post title is decoded where the SEO owner is called");
   const { applySeo, composeSeoTitle } = await import("../src/lib/seo.js");
-  assert.equal(composeSeoTitle("&quot;ציטוט&quot; &#8211; כותרת"), '"ציטוט" – כותרת · SOD1820');
-  assert.equal(composeSeoTitle("ביטוי &amp; עוד"), "ביטוי & עוד · SOD1820");
   assert.equal(composeSeoTitle("העולם · SOD1820"), "העולם · SOD1820", "the site name is still added only once");
-  for (const raw of ["&quot;ציטוט&quot; &#8211; כותרת", "ציטוט \"נקי\" – כותרת"]) {
+  for (const raw of ["&quot;ציטוט&quot; &#8211; כותרת", "ציטוט &amp;quot;כפול&amp;quot; &#x2013; כותרת"]) {
     pageWith((doc) => {
-      applySeo({ title: raw, description: "תיאור", path: "/post/x", type: "article", publishedTime: "2026-01-01T00:00:00Z" });
+      const text = decodePublicEntities(raw);
+      applySeo({ title: text, description: "תיאור", path: "/post/x", type: "article", publishedTime: "2026-01-01T00:00:00Z" });
       const meta = (k, v) => doc.head.querySelector(`meta[${k}="${v}"]`)?.getAttribute("content");
-      const want = 'ציטוט "נקי" – כותרת · SOD1820'.replace('ציטוט "נקי"', raw.startsWith("&quot;") ? '"ציטוט"' : 'ציטוט "נקי"').replace(" – כותרת", " – כותרת");
+      const want = `${text} · SOD1820`;
       assert.equal(doc.title, want); assert.equal(meta("property", "og:title"), want); assert.equal(meta("name", "twitter:title"), want);
-      assert.doesNotMatch(`${doc.title}${meta("property", "og:image:alt")}`, /&(?:quot|#\d+);/);
+      assert.doesNotMatch(`${doc.title}${meta("property", "og:image:alt")}`, /&(?:quot|amp|#\d+|#x[0-9a-f]+);/i);
       const ld = JSON.parse(doc.getElementById("sod-article-ld").textContent);
-      assert.doesNotMatch(ld.headline, /&(?:quot|#\d+);/); assert.match(ld.headline, /–/);
-      // GA4 page_title = publicPageviewFields(): title.textContent of this very <title> (src/lib/analytics.js reads it; it cannot be imported under node: import.meta.env).
+      assert.doesNotMatch(ld.headline, /&(?:quot|amp|#\d+|#x[0-9a-f]+);/i); assert.match(ld.headline, /–/);
+      // GA4 page_title = publicPageviewFields(): title.textContent of this very <title> (analytics.js cannot be imported under node: import.meta.env).
       const titleEl = doc.head.querySelector("title");
       assert.equal(titleEl.textContent, want, "the <title> element GA4 reads carries the text");
       assert.equal(titleEl.dataset.analyticsPath, "/post/x");
@@ -52,15 +52,16 @@ test("2b GA4 page_title is the projected <title> text (source contract of public
   assert.match(src, /pageTitle = String\(title\.textContent \|\| doc\.title \|\| "SOD1820"\)\.slice\(0, 300\)/);
 });
 
-test("3 a fullTitle is decoded too, and a title that is plain text is untouched (an ampersand alone is kept)", async () => {
+test("3 the shared SEO owner is unchanged (the eager shell budget): no decoder is imported into seo.js, and a plain title stays untouched", async () => {
+  const seo = readFileSync(new URL("../src/lib/seo.js", import.meta.url), "utf8");
+  assert.doesNotMatch(seo, /decodePublicEntities|contentTitle/, "seo.js is in the eager graph; importing the decoder there adds an eager file");
   const { applySeo } = await import("../src/lib/seo.js");
-  pageWith((doc) => { applySeo({ title: "x", fullTitle: "כי לה׳ &#8211; המלוכה", path: "/" }); assert.equal(doc.title, "כי לה׳ – המלוכה"); });
   pageWith((doc) => { applySeo({ title: "AT&T מול 5 > 3", path: "/post/y" }); assert.equal(doc.title, "AT&T מול 5 > 3 · SOD1820"); });
 });
 
 test("4 server document: api/og.js decodes known entities in titles before escaping (no hole, no literal entity), and still escapes for the markup", async () => {
   const src = readFileSync(new URL("../api/og.js", import.meta.url), "utf8");
-  assert.match(src, /import \{ decodePublicEntities \} from "\.\.\/src\/lib\/presentation\/htmlEntities\.js"/);
+  assert.match(src, /import \{ decodePublicEntities \} from "\.\.\/src\/lib\/presentation\/contentTitle\.js"/);
   const strip = src.match(/const stripHtml = (\(s = ''\) => [^\n]+);/)[1];
   const stripHtml = new Function("decodePublicEntities", `return ${strip}`)(decodePublicEntities);
   assert.equal(stripHtml("&quot;ציטוט&quot; &#8211; <b>כותרת</b>"), '"ציטוט" – כותרת');
