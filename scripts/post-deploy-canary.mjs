@@ -10,6 +10,14 @@ import { canaryProof } from "../supabase/functions/_shared/securityProbeLogCore.
 
 export const CANARY_BUDGET_PER_DAY = 4;
 
+// S1 (337, 8.12.2026): the commit status this script produces is read as release evidence for ONE sha, so the address it tests must be shown to
+// serve that sha. The worker (sw.js) of every public-reading build carries its exact source sha ("sourceSha"); a mismatch fails the canary instead
+// of recording a pass for a build the domain is not serving (the domains can be split across deployments). Pure function, no network.
+export function servedSourceSha(workerText) {
+  const match = /"sourceSha"\s*:\s*"([0-9a-f]{40})"/.exec(String(workerText || ""));
+  return match ? match[1] : null;
+}
+
 // Run summary (ZURIEL 1.12.2026): one readable table of the same checks the JSON log already carries, so the release evidence
 // is read from one run. It never changes a check, a threshold, the exit code or the commit status.
 const summaryCell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
@@ -34,31 +42,52 @@ const SHA_RE = /^[0-9a-f]{40}$/;
 // when edge-security-probe.js exists at that SHA, set by the workflow), so the check blocks automatically from the first deployment that
 // contains the layer and can never be left advisory once it ships. Before the layer ships the check is advisory because it could not pass.
 // SECURITY_CANARY_KEY (optional, a GitHub Actions secret) signs the canary so the edge function records the row as a genuine canary.
-export async function runCanary(base, { fetchImpl = fetch, timeoutMs = 15000, securityMode = "report", canaryKey = "", now = Date.now } = {}) {
+export async function runCanary(base, { fetchImpl = fetch, timeoutMs = 15000, securityMode = "report", canaryKey = "", now = Date.now, expectedSha = "" } = {}) {
   const origin = String(base).replace(/\/+$/, "");
   const checks = [];
+  // S2 (337, 8.12.2026): every read reports its elapsed time (also when it fails or times out) so a slow part is visible in the run summary and the
+  // JSON log. Observation only: no deadline, threshold or pass condition changes with it.
+  const elapsed = (from) => Math.round(performance.now() - from);
   const get = async (path) => {
-    const res = await fetchImpl(origin + path, { redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
-    return { status: res.status, text: await res.text() };
+    const from = performance.now();
+    try {
+      const res = await fetchImpl(origin + path, { redirect: "follow", signal: AbortSignal.timeout(timeoutMs) });
+      const text = await res.text();
+      return { status: res.status, text, ms: elapsed(from) };
+    } catch (error) {
+      if (error && typeof error === "object") try { error.elapsedMs = elapsed(from); } catch {}
+      throw error;
+    }
   };
   const advisory = [];   // checks recorded for evidence that do not decide ok (SECURITY_CANARY_MODE=report)
   const add = (name, ok, detail = "") => checks.push({ name, ok: !!ok, detail: String(detail).slice(0, 200) });
   const addSecurity = (ok, detail) => (securityMode === "enforce" ? add : (name, o, d) => advisory.push({ name, ok: !!o, detail: String(d).slice(0, 200) }))("security_probe_denied", ok, detail);
 
+  // S1: the tested address must serve the exact sha this run records evidence for. Only when a sha is supplied (the CLI always supplies it).
+  if (expectedSha) {
+    try {
+      const worker = await get("/sw.js");
+      const served = servedSourceSha(worker.text);
+      add("served_version_matches_sha", worker.status === 200 && served === expectedSha,
+        `served=${served ? served.slice(0, 8) : "none"} expected=${String(expectedSha).slice(0, 8)} status=${worker.status} ${worker.ms}ms`);
+    } catch (error) {
+      add("served_version_matches_sha", false, `expected=${String(expectedSha).slice(0, 8)} ${error?.message || error} after ${error?.elapsedMs ?? "?"}ms`);
+    }
+  }
   try {
     const home = await get("/");
-    add("home_200", home.status === 200, `status=${home.status}`);
+    add("home_200", home.status === 200, `status=${home.status} ${home.ms}ms`);
     add("home_has_root", /id=["']root["']/.test(home.text));
     const entry = home.text.match(/\/assets\/[\w./-]+\.js/);
     add("home_has_entry_bundle", !!entry);
     if (entry) {
       const js = await get(entry[0]);
-      add("entry_bundle_200", js.status === 200 && js.text.length > 1000, `status=${js.status} bytes=${js.text.length}`);
+      add("entry_bundle_200", js.status === 200 && js.text.length > 1000, `status=${js.status} bytes=${js.text.length} ${js.ms}ms`);
     }
     const robots = await get("/robots.txt");
-    add("robots_200", robots.status === 200, `status=${robots.status}`);
+    add("robots_200", robots.status === 200, `status=${robots.status} ${robots.ms}ms`);
     const sitemap = await get("/sitemap.xml");
-    add("sitemap_200", sitemap.status === 200 && /<urlset|<sitemapindex/.test(sitemap.text), `status=${sitemap.status}`);
+    add("sitemap_200", sitemap.status === 200 && /<urlset|<sitemapindex/.test(sitemap.text), `status=${sitemap.status} ${sitemap.ms}ms`);
     if (sitemap.status === 200 && /<sitemapindex\b/.test(sitemap.text)) {
       const parts = [...sitemap.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1].replace(/&amp;/g, "&"));
       const valid = parts.length > 0 && parts.length <= 50000 && new Set(parts).size === parts.length
@@ -71,15 +100,15 @@ export async function runCanary(base, { fetchImpl = fetch, timeoutMs = 15000, se
           const checksForParts = await Promise.all(parts.slice(from, from + 3).map(async part => {
             const url = new URL(part);
             try { const result = await get(url.pathname + url.search);
-              return { ok: result.status === 200 && /<urlset\b/.test(result.text), detail: `${url.pathname}${url.search} status=${result.status}` };
-            } catch (error) { return { ok: false, detail: `${url.pathname}${url.search} ${error?.message || error}` }; }
+              return { ok: result.status === 200 && /<urlset\b/.test(result.text), detail: `${url.pathname}${url.search} status=${result.status} ${result.ms}ms` };
+            } catch (error) { return { ok: false, detail: `${url.pathname}${url.search} ${error?.message || error} after ${error?.elapsedMs ?? "?"}ms` }; }
           }));
           checksForParts.forEach((result, index) => add(`sitemap_part_${from + index + 1}`, result.ok, result.detail));
         }
       }
     }
   } catch (e) {
-    add("request_error", false, e?.message || e);
+    add("request_error", false, `${e?.message || e}${e?.elapsedMs != null ? ` after ${e.elapsedMs}ms` : ""}`);
   }
   // Security pipeline probe: one synthetic scanner hit with the canary user agent. The edge answers 403 + x-sod-probe and writes one
   // security_log row; check_security_spike (SQL) alerts when no such row has arrived for 13 hours. This check proves the 403 half
@@ -120,7 +149,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
   try {
     const securityMode = process.env.SECURITY_PROBE_LAYER === "present" || process.env.SECURITY_CANARY_MODE === "enforce" ? "enforce" : "report";
-    const result = await runCanary(url, { securityMode, canaryKey: process.env.SECURITY_CANARY_KEY || "" });
+    const result = await runCanary(url, { securityMode, canaryKey: process.env.SECURITY_CANARY_KEY || "", expectedSha: sha });
     const heartbeat = await readHeartbeat();
     const hbOk = heartbeat?.healthy === true;
     const checks = [...result.checks, {
