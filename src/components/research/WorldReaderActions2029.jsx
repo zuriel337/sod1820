@@ -14,6 +14,7 @@ import WatchButton from "../WatchButton.jsx";
 import WorldHeichalHandoff2029 from "./WorldHeichalHandoff2029.jsx";
 import "../experience2029/royal2029.css";
 import "./worldReaderActions2029.css";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const Compare = lazy(() => import("../gematria2029/CalculatorCompare2029.jsx"));
 const address = (path, params) => path + "?" + new URLSearchParams(params);
@@ -55,6 +56,9 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
   const tools = Object.fromEntries(resolveContextTools({ surface: "world", target }).map((tool) => [tool.id, tool]));
   const numberHref = numberExpressionFocusHref(resultValue, { expression, method });
 
+  // ZURIEL 7.12.2026: the sheet's own expression and number are the shared controls; they close the sheet and open the Number window the same way "כלי המספר" does.
+  const openInTools = numberHref && Number.isSafeInteger(Number(resultValue)) && expression ? () => { remember("number"); onClose(); shell.openNumber({ ...target, locator: href.hash }); } : null;
+
   function remember(lens, next = selection) {
     research.updateResearchContext?.((current) => ({
       subject, selection: next, lens, returnTo: {
@@ -95,10 +99,10 @@ export default function WorldReaderActions2029({ target, trigger, onClose }) {
     data-panel-kind="reader-actions" onClose={onClose} onClick={(event) => { if (event.target === dialog.current) onClose(); }}>
     <div className="r29-sheet">
       <header className="sod29-world-reader-heading">
-        <h2 id="world-reader-title">{label}</h2>
+        <h2 id="world-reader-title">{openInTools ? <GemExpression2029 phrase={expression} value={resultValue} method={method || null} onOpen={openInTools}>{label}</GemExpression2029> : label}</h2>
         <button className="r29-btn is-quiet is-icon" type="button" onClick={onClose} aria-label="סגור" autoFocus>×</button>
       </header>
-      {method && numberHref ? <small>{method} · {resultValue}</small> : null}
+      {method && numberHref ? <small>{method} · <GemValue2029 value={resultValue} phrase={expression} method={method} onOpen={openInTools}>{resultValue}</GemValue2029></small> : null}
       {compare ? <Suspense fallback={<p role="status">פותח השוואה…</p>}>
         <Compare selectionA={{ expression, methodKey: method, methodLabel: method, resultValue }} onClose={() => setCompare(false)} />
       </Suspense> : <div className="r29-btn-group">

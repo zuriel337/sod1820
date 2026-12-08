@@ -1,0 +1,56 @@
+-- PROPOSAL ONLY · NOT RUN · requires ZURIEL's explicit approval of THIS exact file (sha256 recorded in README.md, the PR and the journal).
+-- ONE package (ZURIEL 7.12.2026) that unites the two earlier proposals for project_codex 4 (publishing_conventions) and 37 (reality stream master V3):
+--   (A) the Design V2 §14.15 anchor (docs/reviews/design-anchor-20261207) and (B) the "every displayed gematria is clickable" anchor (docs/reviews/gematria-clickable-20261207).
+-- The two older files stay as history and must NOT be run separately after this one. All of it is ONE transaction (a DO block): any failed guard raises and nothing is written.
+-- Guards: (1) both rows exist exactly once; (2) each body is EXACTLY the recorded pre-state (md5 + length): any other version, including one that already holds either marker, refuses;
+--         (3) neither marker is present; (4) a backup table is created first and must not already exist; (5) every UPDATE touches exactly one row; (6) the post-state md5 is recorded in the backup.
+-- Pre-state: id 4 md5 c158e56836a7028ab951aa744c547198 (81918 chars) · id 37 md5 45319391845f3a04de2d5d16f51a3d29 (726572 chars).
+-- Pre-run, read-only: select id, md5(body), length(body) from project_codex where id in (4,37);   (must equal the line above; otherwise STOP and re-issue the proposal on the new version)
+DO $$
+DECLARE n int;
+BEGIN
+  -- (1)-(3) version guards, before anything is written
+  IF (SELECT count(*) FROM project_codex WHERE id IN (4, 37)) <> 2 THEN RAISE EXCEPTION 'guard: project_codex 4 and 37 must each exist exactly once'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM project_codex WHERE id = 4 AND md5(body) = 'c158e56836a7028ab951aa744c547198' AND length(body) = 81918) THEN RAISE EXCEPTION 'guard: project_codex 4 is not the recorded pre-state'; END IF;
+  IF NOT EXISTS (SELECT 1 FROM project_codex WHERE id = 37 AND md5(body) = '45319391845f3a04de2d5d16f51a3d29' AND length(body) = 726572) THEN RAISE EXCEPTION 'guard: project_codex 37 is not the recorded pre-state'; END IF;
+  IF EXISTS (SELECT 1 FROM project_codex WHERE id IN (4, 37) AND (position('FUTURE DESIGN TARGET · 07.12.2026' in body) > 0 OR position('DEC-337-FUTURE-DESIGN-TARGET-20261207' in body) > 0
+        OR position('GEMATRIA CLICKABLE EVERYWHERE · 07.12.2026' in body) > 0 OR position('DEC-337-GEMATRIA-CLICKABLE-EVERYWHERE-20261207' in body) > 0)) THEN RAISE EXCEPTION 'guard: a marker of this package is already present'; END IF;
+  -- (4) backup: the exact pre-state rows, kept until ZURIEL removes it (create table fails if it already exists: no overwrite)
+  CREATE TABLE public.project_codex_backup_20261207 AS SELECT id, body, updated_at, md5(body) AS pre_md5, length(body) AS pre_len, NULL::text AS post_md5 FROM project_codex WHERE id IN (4, 37);
+  ALTER TABLE public.project_codex_backup_20261207 ENABLE ROW LEVEL SECURITY;  -- no policy: unreachable by clients, readable only by the owner role
+  -- (A) Design V2 §14.15 anchor (verbatim from design-anchor-20261207/APPLY-PROPOSAL.sql.txt; its md5 guards still apply, in this transaction they hold because of the guards above)
+  UPDATE project_codex SET
+    body = body || E'\n\n—— FUTURE DESIGN TARGET · 07.12.2026 · החלטת בעלים (ZURIEL) · EXTEND_EXISTING ——\n0. הגרסה המתקדמת של העיצוב (Design V2 §14.15) היא **יעד המוצר העתידי**, ואינה העיצוב שבייצור. היא לא תוחל על פוסט לפני מימוש, אישור ושחרור לפי השערים הקיימים. עד אז LIVE CONTENT UNITS לעיל חל על מה שבייצור.\n1. **יעד הגימטריה:** ביטוי ומספר הם שני קישורים נפרדים; היעד בתצוגה הוא החלונית הקיימת (`shell.openNumber`) עם אותו הקשר; כתובת השיתוף והחזרה הקנונית נשארת `/number/<N>?focus=&method=`; שיטה מוצגת רק כשאינה רגיל (הבהרה, לא החלפה).\n2. סעיפים 0–9 של LIVE CONTENT UNITS נשמרים כמות שהם.\nמקור: Design V2 §14.15 (PR #1680). אישור הנוסח אינו אישור מיזוג או פריסה.\n—— END FUTURE DESIGN TARGET ——\n',
+    updated_at = now()
+  WHERE id = 4 AND md5(body) = 'c158e56836a7028ab951aa744c547198';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 4: guard failed (rows=%)', n; END IF;
+
+  UPDATE project_codex SET
+    body = replace(body,
+      '| DEC-FUTURE-001 | IDEA | 3D/VR ועדשות עתידיות משתמשים באותן זהויות; אינם דרישת חבילת המימוש הנוכחית. | §26 |',
+      '| DEC-FUTURE-001 | IDEA | 3D/VR ועדשות עתידיות משתמשים באותן זהויות; אינם דרישת חבילת המימוש הנוכחית. עודכן 7.12.2026: מותר בחופש יצירתי תחום במשטחי רשת ההתגלות (Design V2 §14.15 סעיף 8, אחרי מיזוג באישור); אינו דרישה בחבילה הנוכחית; ללא איסור גורף. | §26 |')
+    || E'\n\n#### DEC-337-FUTURE-DESIGN-TARGET-20261207 — העיצוב המתקדם הוא יעד המוצר העתידי · החלטת ZURIEL 7.12.2026 / APPROVED PRODUCT DIRECTION — NOT IMPLEMENTED\n- הגרסה המתקדמת שהוצגה במוקאפים (חזית גילוי חיה, יחידות תוכן חיות, "העת הזאת", זרם המציאות, הטיקר, גימטריות לחיצות, חופש יצירתי חזותי כולל עומק ותלת־ממד בתנאים) היא **יעד המוצר**; הייצור שומר את העיצוב הנוכחי עד מימוש, אישור ושחרור לפי השערים. אין קיבוע של העיצוב הישן רק משום שהוא בייצור, ואין התחלת מימוש מכוח רישום זה.\n- הנוסח החוזי: Design V2 §14.15 (PR #1680). ההחרגה של אנימציית הפתיחה האמנותית נשמרת כברירת מחדל: אחת בפוסט האחרון בבית (DEC-337-LIVING-DESIGN-20261203 §ד); הרחבה בהחלטה נפרדת. טיקר עם בקרי השהיה והתחלה נחשב מופעל־משתמש; מוקד אמביינטי אחד (§10.5).\n- כפילות רשימה/מפה בבית: כלל נפרד בשלב הבא, ללא ריקון המפה.\n- אין שינוי בקוד, במסד המוצר, בדגלים, בהרשאות או בשחרור מכוח הרישום.\n',
+    updated_at = now()
+  WHERE id = 37 AND md5(body) = '45319391845f3a04de2d5d16f51a3d29';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 37: guard failed (rows=%)', n; END IF;
+  -- (B) gematria-clickable anchor (verbatim from gematria-clickable-20261207/APPLY-PROPOSAL.sql.txt; applied after (A), by marker, on the body (A) produced)
+  UPDATE project_codex SET
+    body = body || E'\n\n—— GEMATRIA CLICKABLE EVERYWHERE · 07.12.2026 · החלטת בעלים (ZURIEL) · EXTEND_EXISTING ——\nכלל מחייב לכל האתר: בכל מקום שבו מוצגת גימטריה — בית, פוסטים ישנים וחדשים, יחידות ותחנות, טיקר, "העת הזאת", זרם המציאות, העולם, דפי מספר וביטוי, נושאים וגלריות, תצוגות חישוב מורחבות, המחשבון — הביטוי והמספר הם שני בקרים נפרדים, נגישים במקלדת, ללא תלות בעיצוב, בכותב, בתאריך או בשיטה. מנגנון אחד: GemOperand2029 → shell.openNumber (בפוסט: אותם כפתורי operand ב־markLegacyEqualityLines). השיטה מועברת רק כשהיא ידועה; כשאינה ידועה — בדיקה במנוע כצעד מפורש, בלי להציג אימות שלא בוצע. תאריך, שנה וכמות שאינם מוצהרים כגימטריה אינם הופכים לגימטריה. אכיפה: test/gematria-clickable-everywhere-2029.test.mjs. מקור: Design V2 §14.15 סעיף 11. המרשם המפורט: docs/reviews/gematria-clickable-20261207/README.md.\n—— END GEMATRIA CLICKABLE EVERYWHERE ——\n',
+    updated_at = now()
+  WHERE id = 4 AND position('GEMATRIA CLICKABLE EVERYWHERE · 07.12.2026' in body) = 0;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 4: guard failed (rows=%)', n; END IF;
+
+  UPDATE project_codex SET
+    body = body || E'\n\n#### DEC-337-GEMATRIA-CLICKABLE-EVERYWHERE-20261207 — כל גימטריה מוצגת היא לחיצה · החלטת ZURIEL 7.12.2026 / APPROVED RULE — BINDING ON THE WHOLE SITE (implementation: BRANCH-ONLY until merged and released)\n- בכל משטח שמוצגת בו גימטריה הביטוי והמספר לחיצים בנפרד (נגישים במקלדת), בלי תלות בעיצוב, בכותב, בתאריך הפרסום או בשיטת החישוב; פוסטים ישנים וחדשים כאחד.\n- מנגנון אחד קיים (GemOperand2029 → shell.openNumber; בפוסט markLegacyEqualityLines). אין מנגנון מקביל ואין עיצוב חדש. שיטה רק כשהיא ידועה; כשאינה ידועה בדיקה במנוע כצעד מפורש. אין הפיכת תאריכים ומספרים שאינם גימטריות לחישובי גימטריה.\n- חריגים רשומים עם סיבה בלבד בבדיקת האכיפה; חריג חדש הוא החלטת ZURIEL. קבלה: UNVERIFIED עד בדיקה חיה בנייד ובמחשב.\n- מקור: Design V2 §14.15 סעיף 11; docs/reviews/gematria-clickable-20261207/README.md.\n',
+    updated_at = now()
+  WHERE id = 37 AND position('DEC-337-GEMATRIA-CLICKABLE-EVERYWHERE-20261207' in body) = 0;
+  GET DIAGNOSTICS n = ROW_COUNT;
+  IF n <> 1 THEN RAISE EXCEPTION 'project_codex 37: guard failed (rows=%)', n; END IF;
+  -- (6) record the post-state of both rows in the backup, for the rollback guard
+  UPDATE public.project_codex_backup_20261207 b SET post_md5 = md5(p.body) FROM project_codex p WHERE p.id = b.id;
+  GET DIAGNOSTICS n = ROW_COUNT; IF n <> 2 THEN RAISE EXCEPTION 'backup post-state: rows=%', n; END IF;
+END $$;
+-- Post-run, read-only: select id, md5(body), length(body), position('GEMATRIA CLICKABLE EVERYWHERE' in body) > 0 or position('DEC-337-GEMATRIA-CLICKABLE-EVERYWHERE-20261207' in body) > 0 as has_gem from project_codex where id in (4,37);

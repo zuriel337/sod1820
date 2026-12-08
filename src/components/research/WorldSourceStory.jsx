@@ -4,6 +4,7 @@ import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029
 import { WORLD_DISCOVERY_READINGS, REVIEWED_SOURCE_WITNESSES, DISCOVERY_TOPIC_SLUGS,
   discoveryLocation, discoveryHref, discoveryDocumentedTimeline, fetchWorldDiscovery, worldWitnessContext } from '../../lib/research/worldSourceConnections.js';
 import '../../pages/topic2029.css';
+import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const SpatialMethodStage2029 = React.lazy(() => import('../gematria2029/SpatialMethodStage2029.jsx'));
 
@@ -53,7 +54,7 @@ function CalculationDepth({ witness, openNumber }) {
         data-world-reader-value={entry.verified.value} aria-haspopup="dialog">{entry.expression}</button> : entry.expression}
         <span> · {label(entry.method)}</span></h4>
       {entry.verified ? <>
-        <p>תוצאה <b>{entry.verified.value}</b> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
+        <p>תוצאה <b><GemValue2029 value={entry.verified.value} phrase={entry.expression} method={entry.method}>{entry.verified.value}</GemValue2029></b> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
         {open ? <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}>
           <SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method} trace={entry.verified.trace}
             expectedValue={entry.verified.value} depth="S2" />

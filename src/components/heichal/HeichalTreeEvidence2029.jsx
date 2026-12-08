@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const SpatialMethodStage2029 = React.lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
@@ -101,7 +102,7 @@ function FindingSpatialEvidence({ calculation }) {
     }
   }
   return <section className="sod29-section" aria-label="המחשת החישוב">
-    <p>{expression} · {method} · {value}</p>
+    <p><GemExpression2029 phrase={expression} value={value} method={method}>{expression}</GemExpression2029> · {method} · <GemValue2029 value={value} phrase={expression} method={method}>{value}</GemValue2029></p>
     {!state || state.failed ? <button type="button" className="sod29-action" onClick={open}>{state?.failed ? "נסה שוב" : "פתח את המחשת החישוב"}</button> : null}
     {state?.failed ? <p role="status">פירוט החישוב לא נטען.</p> : null}
     {state && !state.failed ? <React.Suspense fallback={<p role="status">פותח את ההמחשה…</p>}>

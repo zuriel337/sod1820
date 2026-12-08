@@ -12,7 +12,7 @@ import { ATTRIBUTION_GROUPS } from "../../lib/research/postPreviewUnits2029.js";
 import { HINT_STATES } from "../../lib/research/postSourceHintCheck2029.js";
 import { GX_DISPLAYS } from "../../lib/research/postUnitBody2029.js";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
-import { use2029Shell } from "./Sod2029Shell.jsx";
+import { GemExpression2029, GemValue2029, StageOperandContext, stageOperandFor2029, useGemOpen2029 } from "./GemOperand2029.jsx";
 import "./royal2029.css";
 
 const byLabel = (by) => (by === "editorial" || !by ? "בנוסח העריכה" : `בדברי ${(ATTRIBUTION_GROUPS.find((g) => g.identity === by) || {}).label?.replace(/^דברי\s+/, "") || by}`);
@@ -28,18 +28,19 @@ function GapNote({ state, stated }) {
 
 // the display, from a LOADED canonical state (pure presentation)
 export function GematriaView2029({ state, phrase, display = "letters", stated = null }) {
-  const shell = use2029Shell();
-  // The expression AND the number open the SAME Number window (the shell's one openNumber), carrying the expression, its method and its result: the window keeps
-  // the calculation method and the discovery's context (ZURIEL 7.12.2026). No second mechanism, no new look.
-  const open = () => shell?.openNumber?.({ type: "number", id: String(state.value), label: String(state.value), expression: phrase, method: state.methodKey, resultValue: state.value });
-  const num = <span data-gem={String(state.value)} role="button" tabIndex={0} aria-label={`בדוק את המספר ${state.value}`} onClick={open}>{state.value}</span>;
-  const words = <span data-ugx-phrase="true" role="button" tabIndex={0} aria-label={`בדוק את הביטוי ${phrase}`} dir="rtl" onClick={open}
-    onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); open(); } }}>{phrase}</span>;
+  // The expression AND the number open the SAME Number window (the shell's one openNumber, through the one shared operand control GemOperand2029), carrying the expression,
+  // its method and its result: the window keeps the calculation method and the discovery's context (ZURIEL 7.12.2026). No second mechanism, no new look.
+  const open = useGemOpen2029({ phrase, value: state.value, method: state.methodKey });
+  const num = <GemValue2029 value={state.value} phrase={phrase} method={state.methodKey} />;
+  const words = <GemExpression2029 phrase={phrase} value={state.value} method={state.methodKey} phraseAttr="data-ugx-phrase" />;
   if (display === "peak") return <div className="sod29-ugx-peak"><p data-sod-role="peak" data-sod-align="center">{num}</p><small>{words} · שיטת {state.methodLabel}</small><GapNote state={state} stated={stated} /></div>;
   if (display === "compact") return <p className="sod29-ugx-compact">{words} = {num} <small>(שיטת {state.methodLabel})</small><GapNote state={state} stated={stated} /></p>;
-  // full and letters are ONE display: the canonical stage of the method (every consumer: Home, Posts, the Number page, the World, the Beit Midrash).
+  // full and letters are ONE display: the canonical stage of the method (every consumer: Home, Posts, the Number page, the World, the Beit Midrash). The stage's own
+  // expression and result are the same two controls (through StageOperandContext): the stage owns no click.
   return <div className="sod29-ugx-trace">
-    <SpatialMethodStage2029 expression={phrase} methodKey={state.methodKey} trace={state.trace} expectedValue={state.value} depth="S2" />
+    <StageOperandContext.Provider value={stageOperandFor2029(phrase)}>
+      <SpatialMethodStage2029 expression={phrase} methodKey={state.methodKey} trace={state.trace} expectedValue={state.value} depth="S2" />
+    </StageOperandContext.Provider>
     <GapNote state={state} stated={stated} />
     <p className="sod29-pu-trace-links"><button type="button" className="r29-btn" onClick={open}>פתח בדף המספר</button></p>
   </div>;
@@ -63,7 +64,7 @@ export default function UnitGematria2029({ item, align = null, eager = false, on
   return <section className="sod29-ugx" ref={hostRef} dir="rtl" data-ugx={item.display} data-align={align || "center"} data-ugx-state={state.phase} aria-label={`גימטריה: ${item.phrase}`}>
     {item.by ? <small className="sod29-ugx-by">{byLabel(item.by)}</small> : null}
     {state.phase === "loading" || state.phase === "idle" ? <p role="status" className="sod29-pu-sources-note">פותח את חישוב המנוע…</p> : null}
-    {state.phase === "unavailable" ? <p role="status" className="sod29-pu-sources-note" data-ugx-unavailable>חישוב המנוע אינו זמין כרגע ל״{item.phrase}״ בשיטה {item.methodKey}. לא הומצאו צעדים.</p> : null}
+    {state.phase === "unavailable" ? <p role="status" className="sod29-pu-sources-note" data-ugx-unavailable>חישוב המנוע אינו זמין כרגע ל״<GemExpression2029 phrase={item.phrase} value={item.stated ?? null} />״ בשיטה {item.methodKey}. לא הומצאו צעדים.</p> : null}
     {state.phase === "ready" ? <GematriaView2029 state={state} phrase={item.phrase} display={item.display} stated={item.stated ?? null} /> : null}
     {item.note ? <small className="sod29-ugx-note">{item.note}</small> : null}
   </section>;

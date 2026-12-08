@@ -381,6 +381,10 @@ assert.match(semanticAnimation, /Projection only: no arithmetic, DB, UI, rendere
 
 {
   const coreSrc = read("src/components/number2029/NumberCore2029.jsx");
-  assert.match(coreSrc, /stageCrossing\.partner\} · \{publicMethodLabel\(method\)\} = \{method\.value\}/, "crossing chips must label each operand explicitly");
+  // Each operand of a crossing is labelled explicitly with its own method label and value, and (ZURIEL 7.12.2026) is its own pair of shared controls: the expression and the number.
+  const line = coreSrc.slice(coreSrc.indexOf("function CrossingMethodLine"), coreSrc.indexOf("function expressionSizeTier"));
+  assert.match(line, /\{text\}<\/GemExpression2029> : text\} · \{label\} = <GemValue2029 value=\{method\.value\} phrase=\{phrase \? text : null\} method=\{method\.methodKey\} \/>/, "crossing chips must label each operand explicitly: the own expression, its method label and its value");
+  assert.match(line, /\{partner\}<\/GemExpression2029> · \{label\} = <GemValue2029 value=\{method\.value\} phrase=\{partner\} method=\{method\.methodKey\} \/>/, "crossing chips must label each operand explicitly: the partner, its method label and its value");
+  assert.equal((coreSrc.match(/<CrossingMethodLine /g) || []).length, 2, "both crossing chip surfaces use the one labelled line");
   console.log("Crossing operand ownership labels: PASS");
 }

@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 import { DISCOVERY_SCENES, DISCOVERY_POST } from "./discoveryScenes2029.js";
+import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
 import "./discoveryTicker2029.css";
 
 const STEP_MS = 7000;
@@ -28,10 +29,10 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
     <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
     <div className="dt29-scene" aria-live="off">
-      <span className="dt29-value" dir="ltr">{scene.value}</span>
+      <GemValue2029 className="dt29-value" dir="ltr" value={scene.value} phrase={scene.words[0]?.text} method={scene.words[0]?.method} />
       <div className="dt29-body">
-        {scene.words.map(word => <p key={word.text} className="dt29-word"><b>{word.text}</b><span> = {word.value}</span>{word.method !== REGULAR ? <small className="dt29-method">{word.method}</small> : null}</p>)}
-        {scene.join ? <div className="dt29-join"><span>{scene.join.lead}</span>{scene.join.words.map(word => <p key={word.text} className="dt29-word is-join"><b>{word.text}</b><span> = {word.value}</span></p>)}</div> : null}
+        {scene.words.map(word => <p key={word.text} className="dt29-word"><b><GemExpression2029 phrase={word.text} value={word.value} method={word.method} /></b><span> = <GemValue2029 value={word.value} phrase={word.text} method={word.method} /></span>{word.method !== REGULAR ? <small className="dt29-method">{word.method}</small> : null}</p>)}
+        {scene.join ? <div className="dt29-join"><span>{scene.join.lead}</span>{scene.join.words.map(word => <p key={word.text} className="dt29-word is-join"><b><GemExpression2029 phrase={word.text} value={word.value} method={word.method} /></b><span> = <GemValue2029 value={word.value} phrase={word.text} method={word.method} /></span></p>)}</div> : null}
         {scene.hint ? <p className="dt29-hint">{scene.hint}</p> : null}
         <p className="dt29-meta">{scene.credit}{href ? <> · <Link to={href}>לגילוי בפוסט</Link></> : null}</p>
       </div>

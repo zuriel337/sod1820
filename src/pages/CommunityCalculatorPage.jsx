@@ -16,6 +16,7 @@ import { fetchGematriaMethodStates } from "../lib/research/gematriaMethodRegistr
 import VisitorSearchesBox from "../components/VisitorSearchesBox.jsx";
 import NameMultiSearch from "../components/NameMultiSearch.jsx";
 import HumanDateInput from "../components/HumanDateInput.jsx";
+import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 
 // ===== 🧮 מחשבון גימטריה קהילתי — דף ויראלי, יום/לילה, עם ניתוח-חכם מהגרף =====
 // אחיו המקצועי (שיטות מתקדמות והצלבות) חי במעבדת-המחקר (/research?tool=gematria; legacy calc compatibility remains internal only).
@@ -190,7 +191,7 @@ function BabyNameTool({ P, methodStates, initialState, onStateChange, renderTool
             <input style={{ ...fld, fontSize: 16 }} value={family} onChange={e => setFamily(e.target.value)} placeholder="שם משפחה…" dir="rtl" />
             <label style={{ color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 12, fontWeight: 800, textAlign: "center", marginTop: 2 }}>📅 תאריך לידה (לועזי) — הזינו יום, חודש ושנה</label>
             <HumanDateInput value={bDate} onChange={setBDate} disableFuture />
-            {heb && <div style={{ color: P.accentText, fontFamily: TYPEFACE.ui, fontSize: 13, textAlign: "center" }}>🗓️ תאריך עברי: <b>{heb.pretty}</b> = <b style={{ fontFamily: TYPEFACE.numeric }}>{heb.value}</b></div>}
+            {heb && <div style={{ color: P.accentText, fontFamily: TYPEFACE.ui, fontSize: 13, textAlign: "center" }}>🗓️ תאריך עברי: <b><GemExpression2029 phrase={heb.pretty} value={heb.value}>{heb.pretty}</GemExpression2029></b> = <b style={{ fontFamily: TYPEFACE.numeric }}><GemValue2029 value={heb.value} phrase={heb.pretty} /></b></div>}
           </div>
         )}
       </div>
@@ -570,10 +571,12 @@ export default function CommunityCalculatorPage({
       )}
 
       {/* 📅 מילה של היום — סיבה לחזור */}
-      <button onClick={() => { setName1(daily.word); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-        style={{ cursor: "pointer", width: "100%", boxSizing: "border-box", background: P.cardSoft, border: `1px dashed ${P.borderStrong}`, borderRadius: 12, padding: "10px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 8, justifyContent: "center", color: P.accentText, fontFamily: TYPEFACE.ui, fontSize: 13.5, fontWeight: 700 }}>
-        📅 מילה של היום: <b style={{ color: P.heroNum }}>{daily.word}</b> = <b style={{ fontFamily: TYPEFACE.numeric }}>{daily.value}</b> · הקליקו לחקור →
-      </button>
+      {/* ZURIEL 7.12.2026: the card is no longer ONE button: the "try it" action is the stretched cover, the word and its number are the shared controls above it. */}
+      <div style={{ position: "relative", width: "100%", boxSizing: "border-box", background: P.cardSoft, border: `1px dashed ${P.borderStrong}`, borderRadius: 12, padding: "10px 14px", marginBottom: 16, display: "flex", alignItems: "center", gap: 8, justifyContent: "center", color: P.accentText, fontFamily: TYPEFACE.ui, fontSize: 13.5, fontWeight: 700 }}>
+        <button type="button" aria-label={`נסו את המילה של היום: ${daily.word}`} onClick={() => { setName1(daily.word); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+          style={{ position: "absolute", inset: 0, width: "100%", border: 0, borderRadius: "inherit", background: "transparent", cursor: "pointer", padding: 0 }} />
+        <span style={{ position: "relative", pointerEvents: "none" }}>📅 מילה של היום: <b style={{ color: P.heroNum, pointerEvents: "auto" }}><GemExpression2029 phrase={daily.word} value={daily.value} method="רגיל" style={{ position: "relative", zIndex: 1 }}>{daily.word}</GemExpression2029></b> = <b style={{ fontFamily: TYPEFACE.numeric, pointerEvents: "auto" }}><GemValue2029 value={daily.value} phrase={daily.word} method="רגיל" style={{ position: "relative", zIndex: 1 }} /></b> · הקליקו לחקור →</span>
+      </div>
 
       {/* קלט — מוסתר במצב «בחירת שם לתינוק» (לכלי יש קלט משלו) */}
       {!babyMode && (
@@ -651,7 +654,7 @@ export default function CommunityCalculatorPage({
               <div style={{ background: P.glow, border: `1.5px solid ${P.borderStrong}`, borderRadius: 16, padding: "18px", textAlign: "center" }}>
                 <div style={{ color: P.accentDim, fontFamily: TYPEFACE.ui, fontSize: 12.5, fontWeight: 800, letterSpacing: 0.3, marginBottom: 6 }}>✨ תגלית</div>
                 <div style={{ color: P.accentText, fontFamily: TYPEFACE.display, fontSize: 18, fontWeight: 800, lineHeight: 1.4 }}>
-                  «{name1.trim()}» <span style={{ color: P.accentDim }}>=</span> <span style={{ fontFamily: TYPEFACE.numeric, color: P.heroNum }}>{r1.value}</span> <span style={{ color: P.accentDim }}>=</span> «{top.phrase}»
+                  «<GemExpression2029 phrase={name1.trim()} value={r1.value} method="רגיל">{name1.trim()}</GemExpression2029>» <span style={{ color: P.accentDim }}>=</span> <span style={{ fontFamily: TYPEFACE.numeric, color: P.heroNum }}><GemValue2029 value={r1.value} phrase={name1.trim()} method="רגיל" /></span> <span style={{ color: P.accentDim }}>=</span> «<GemExpression2029 phrase={top.phrase} value={r1.value} method="רגיל">{top.phrase}</GemExpression2029>»
                 </div>
                 <div style={{ color: P.inkSoft, fontFamily: TYPEFACE.body, fontSize: 12.5, marginTop: 4 }}>אותו ערך בגימטריה רגילה — עובדה מהמנוע ✦ הפירוש למטה ב-AI</div>
                 {rest.length > 0 && (

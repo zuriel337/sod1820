@@ -6,6 +6,7 @@ import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorS
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 import { RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import "./worldStructuredFinding2029.css";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const SpatialMethodStage = lazy(() => import("../gematria2029/SpatialMethodStage2029.jsx"));
 const HEBREW_SEQUENCE = /^[א-ת][א-ת\s׳״'"\u05be-]*$/;
@@ -87,8 +88,8 @@ async function readTrace(step) {
 function GematriaStep({ finding, step, id, allowTrace }) {
   const verified = allowTrace && step.verified !== false && Boolean(step.method);
   return <Details id={id} label={<>
-    <RoyalResearchMark tone={verified ? "calculation" : "pending"}>{step.expression}{" "}
-      {step.value == null ? "" : <> = <bdi>{step.value}</bdi></>}</RoyalResearchMark>
+    <RoyalResearchMark tone={verified ? "calculation" : "pending"}><GemExpression2029 phrase={step.expression} value={step.value} method={step.method || null}>{step.expression}</GemExpression2029>{" "}
+      {step.value == null ? "" : <> = <bdi><GemValue2029 value={step.value} phrase={step.expression} method={step.method || null}>{step.value}</GemValue2029></bdi></>}</RoyalResearchMark>
     {step.method ? <small> · {step.method}</small> : null}
   </>}>
     {verified ? <LoadEvidence read={() => readTrace(step)}>{(item) => item?.trace
@@ -105,8 +106,8 @@ function GematriaStep({ finding, step, id, allowTrace }) {
 }
 
 function ArithmeticStep({ finding, expression, value, id, label }) {
-  return <Details id={id} label={label || <><bdi>{expression}</bdi>{value == null ? "" : <> · <bdi>{value}</bdi></>}</>}>
-    <p><bdi>{expression}</bdi>{value == null ? " · לא נשמר ערך מאומת לשלב הזה" : <> · ערך שמור <bdi>{value}</bdi></>}</p>
+  return <Details id={id} label={label || <><bdi>{expression}</bdi>{value == null ? "" : <> · <bdi><GemValue2029 value={value}>{value}</GemValue2029></bdi></>}</>}>
+    <p><bdi>{expression}</bdi>{value == null ? " · לא נשמר ערך מאומת לשלב הזה" : <> · ערך שמור <bdi><GemValue2029 value={value}>{value}</GemValue2029></bdi></>}</p>
     <div className="sod29-actions"><NumberLink value={value} id={id} /><FindingSource finding={finding} id={id} /></div>
   </Details>;
 }
@@ -138,12 +139,12 @@ export function WorldSpatialOperationEvidence2029({ slug, model: suppliedModel }
             {model.pendingCount ? ` · ${model.pendingCount} פתוחים לאימות` : ""}</p>
           <p>טרם תועד מניין של ראיות עצמאיות.</p>
           {model.operations.map((operation, index) => <Details key={index} id={`${id}-${index}`}
-            label={<><bdi>{operation.expression} = {operation.result}</bdi> · {operation.status === "documented"
+            label={<><bdi>{operation.expression} = <GemValue2029 value={operation.result}>{operation.result}</GemValue2029></bdi> · {operation.status === "documented"
               ? "מגובה" : operation.status === "pending" ? "ממתין לאימות" : "אימות המסלול לא צוין"}</>}>
             {operation.faceProduct ? <ul className="sod29-world-structured-steps">
               <li>{operation.faceProduct.count} פאות במבנה</li>
               <li>{operation.faceProduct.repetitionsPerPart} חזרות בכל פאה במודל</li>
-              <li>״{operation.faceProduct.expression}״ · ערך הביטוי במודל {operation.faceProduct.value}</li>
+              <li>״<GemExpression2029 phrase={operation.faceProduct.expression} value={operation.faceProduct.value}>{operation.faceProduct.expression}</GemExpression2029>״ · ערך הביטוי במודל <GemValue2029 value={operation.faceProduct.value} phrase={operation.faceProduct.expression}>{operation.faceProduct.value}</GemValue2029></li>
             </ul> : null}
             <LoadEvidence read={() => import("../../lib/research/spatialFindingEvidence.js")
               .then(({ readPublicSpatialOperationFindings }) => readPublicSpatialOperationFindings(model, index))}>{(items) =>

@@ -224,6 +224,11 @@ html[data-theme-2029="dark"] .h29-home-cosmos :is(.h29-hero,.h29-card,.h29-strip
   font: 600 clamp(22px,2.6vw,30px)/1.2 var(--s29-font-display, var(--s29-font-ui)); letter-spacing: .01em; }
 .h29-series-card.is-primary .h29-series-name::before { content: "✦"; margin-inline-end: 8px; color: var(--s29-brand-gold); font-size: .55em; }
 .h29-series-teaser.h29-card-open { grid-area: sample; display: grid; align-content: center; justify-items: stretch; gap: 8px; padding: 8px 14px 12px; min-width: 0; container-type: inline-size; container-name: h29tz; }
+/* The card opens its source Post through the stretched kicker link; the expression and the number are the shared gematria controls ABOVE it (ZURIEL 7.12.2026: a control is never nested in a link). */
+.h29-series-teaser { position: relative; }
+.h29-teaser-cover { text-decoration: none; }
+.h29-teaser-cover::after { content: ""; position: absolute; inset: 0; }
+.h29-series-teaser [data-gem-operand] { position: relative; z-index: 1; }
 .h29-teaser-kicker { color: var(--s29-brand-gold); font: 600 12px/1.4 var(--s29-font-ui); letter-spacing: .02em; text-align: center; }
 /* The letters and the total always share ONE row and scale with the width of the sample itself (container units), so the same sample reads
    well from a 320px phone to a wide desktop column. */
@@ -646,3 +651,9 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .sod29-home-latest .rc29-actions .r29-btn { border-radius: 999px; }
 /* The series bell stays the quiet Royal button of the family (the Post's bell is the same); following it reads "במעקב" in the button itself, so nothing has to be opened to learn the state. */
 .h29-bell.is-following { padding-inline: 10px; gap: 5px; }
+
+/* ZURIEL 7.12.2026: a card that opens a page AND carries a gematria is a group: the stretched cover link opens the page, the expression and the number are the shared controls above it. */
+.h29-gem-line, .h29-treasure-gem-card { position: relative; }
+.h29-gem-line-cover, .h29-tile-cover { position: absolute; inset: 0; border-radius: inherit; }
+.h29-gem-line-cover:focus-visible, .h29-tile-cover:focus-visible { outline: 2px solid var(--s29-focus-ring, var(--s29-accent)); outline-offset: 3px; }
+.h29-gem-line [data-gem-operand], .h29-treasure-gem-card [data-gem-operand] { position: relative; z-index: 1; }

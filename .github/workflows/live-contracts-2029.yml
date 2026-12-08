@@ -593,6 +593,9 @@ jobs:
       # /stats on a phone (28.11.2026): a late block that changes height above the reader must not move the row they are looking at (real Chromium, no network).
       - name: A late block above the reader keeps their row in place (the statistics discovery slot)
         run: node --test test/keep-reading-place-2029.browser.mjs
+      # Every displayed gematria is two controls (ZURIEL 7.12.2026): in a Post the expression and the number open the Number window with the stated method, and closing returns to the reading place (real Chromium, no network).
+      - name: Gematria expression and number open the Number window, keep the stated method and return to the reading place
+        run: node --test test/gematria-clickable-browser-2029.browser.mjs
 
   auth-browser-acceptance-2029:
     name: auth-browser-acceptance-2029

@@ -22,6 +22,7 @@ import {
 import { COMMUNITY_CALCULATOR_METHODS, communityPairExpression, communityPairMeetings } from "../lib/research/communityCalculatorEquals2029.js";
 import "../components/experience2029/royal2029.css";
 import "./communityCalculator2029.css";
+import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 
 const Continuation = createContext(null);
 // "למי אתם שווים?" loads when there is a result to show it for (Speed Law: the calculator opens without it).
@@ -129,7 +130,7 @@ function BabyNames({ model }) {
               <span>{canonicalMethodPublicLabel(row.key)}</span><strong className="sod29-community-calc-number">{row.value}</strong>
             </NumberLink>)}
           </div>
-          {fam && <p>שם המשפחה <b>{fam.name}</b>: <b className="sod29-community-calc-number">{fam.value}</b> בגימטריה רגילה.</p>}
+          {fam && <p>שם המשפחה <b><GemExpression2029 phrase={fam.name} value={fam.value} method="רגיל">{fam.name}</GemExpression2029></b>: <b className="sod29-community-calc-number"><GemValue2029 value={fam.value} phrase={fam.name} method="רגיל">{fam.value}</GemValue2029></b> בגימטריה רגילה.</p>}
           {matches.length > 0 && <p>השם ושם המשפחה שווים ב{matches.length === 1 ? "שיטה" : "שיטות"}: {matches.map(row => canonicalMethodPublicLabel(row.key)).join(" · ")}.</p>}
           {heb?.value === item.value && <p>השם ותאריך הלידה העברי שווים בגימטריה רגילה.</p>}
           {item.geula && <p><NumberLink value={item.geula.num} expression={item.name} method={item.geula.method}>{item.geula.meaning} · <b className="sod29-community-calc-number">{item.geula.num}</b></NumberLink></p>}

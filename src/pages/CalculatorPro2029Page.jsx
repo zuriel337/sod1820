@@ -1,4 +1,5 @@
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
@@ -436,15 +437,15 @@ function ProExperience() {
 
   const hero = selectedMethod && activeValue != null ? (
     <section className="sod29-calcpro-hero" aria-label="התוצאה הפעילה">
-      <strong className="sod29-calcpro-hero-value">{fmt(activeValue)}</strong>
+      <strong className="sod29-calcpro-hero-value"><GemValue2029 value={activeValue} phrase={info.expression} method={selectedMethod.methodKey}>{fmt(activeValue)}</GemValue2029></strong>
       <div>
         <b>{selectedMethod.publicLabel || selectedMethod.label}</b>
-        <span>{info.expression}</span>
+        <span><GemExpression2029 phrase={info.expression} value={activeValue} method={selectedMethod.methodKey} /></span>
         {sameValueReadout ? <small className="sod29-calcpro-readout">{sameValueReadout}</small> : null}
         {sameValueMethods.length ? (
           <p>
             {sameValueMethods.slice(0, 3).map((method) => (
-              <em key={method.methodKey}>{method.publicLabel || method.label} = {fmt(method.computedValue)}</em>
+              <em key={method.methodKey}>{method.publicLabel || method.label} = <GemValue2029 value={method.computedValue} phrase={info.expression} method={method.methodKey}>{fmt(method.computedValue)}</GemValue2029></em>
             ))}
             {sameValueMethods.length > 3 ? <em>+{sameValueMethods.length - 3}</em> : null}
           </p>
@@ -523,6 +524,7 @@ function ProExperience() {
         tag="הפירוק מגיע מהמנוע"
         expression={canonicalSelection.expression}
         methodLabel={canonicalSelection.methodLabel}
+        methodKey={canonicalSelection.methodKey ?? null}
         value={fmt(canonicalSelection.resultValue)}
         ledgerState={ledgerState}
       />
@@ -695,7 +697,7 @@ function ProExperience() {
             <section className="sod29-calcpro-share" aria-label="שיתוף התוצאה" data-share-url={shareUrl}>
               <div>
                 <span>שתף כגילוי</span>
-                <strong>{canonicalSelection.expression} = {fmt(canonicalSelection.resultValue)}</strong>
+                <strong><GemExpression2029 phrase={canonicalSelection.expression} value={canonicalSelection.resultValue} method={canonicalSelection.methodKey ?? null} /> = <GemValue2029 value={canonicalSelection.resultValue} phrase={canonicalSelection.expression} method={canonicalSelection.methodKey ?? null}>{fmt(canonicalSelection.resultValue)}</GemValue2029></strong>
                 <small>הקישור נפתח במחשבון הקהילתי ומשחזר את אותה תוצאה מהמנוע.</small>
               </div>
               <ShareActions

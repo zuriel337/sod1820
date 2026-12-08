@@ -2264,6 +2264,10 @@
   text-align:center;
   cursor:pointer;
 }
+.sod29-number-v10-crossing-lead{position:relative}
+.sod29-number-v10-crossing-more button.sod29-number-v10-crossing-cover{min-height:0;padding:0;border:0;background:transparent}
+.sod29-number-v10-crossing-cover{position:absolute;inset:0;width:100%;border:0;border-radius:inherit;background:transparent;cursor:pointer;padding:0}
+.sod29-number-v10-crossing-lead [data-gem-operand]{position:relative;z-index:1}
 .sod29-number-v10-crossing-lead>span{color:var(--s29-accent-text);font-size:var(--sod29-number-support,14px);font-weight:900}
 .sod29-number-v10-crossing-lead>strong{color:var(--s29-ink);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .sod29-number-v10-crossing-lead>strong b{color:var(--s29-hero);font-weight:950}
@@ -2298,7 +2302,10 @@
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:5px;
 }
-.sod29-number-v10-crossing-more button{
+.sod29-number-v10-crossing-card{position:relative}
+.sod29-number-v10-crossing-card [data-gem-operand]{position:relative;z-index:1}
+.sod29-number-v10-crossing-more button,
+.sod29-number-v10-crossing-more .sod29-number-v10-crossing-card{
   min-width:0;
   display:grid;
   justify-items:center;

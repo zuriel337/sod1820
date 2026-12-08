@@ -5,6 +5,7 @@ import LifeJourneyTree2029 from "./LifeJourneyTree2029.jsx";
 import LifeJourneyAtlas2029 from "./LifeJourneyAtlas2029.jsx";
 import LifeJourneyHints2029 from "./LifeJourneyHints2029.jsx";
 import "./life-journey-maps-2029.css";
+import { GemValue2029 } from "./GemOperand2029.jsx";
 
 const loadBirthMapStudio2029 = () => import("./BirthMapStudio2029.jsx");
 const loadLifeJourneyTimeMap2029 = () => import("./LifeJourneyTimeMap2029.jsx");
@@ -117,7 +118,7 @@ function MatrixMap({ rows }) {
           ? row.methods.map(item => <span key={`${item.label}:${item.value}`}>{item.label} <b>{item.value}</b></span>)
           : <span>אין תוצאה</span>}</div></td>
         <td><div className="person-journey-map-chips">{row.crossValues.length
-          ? row.crossValues.map(value => <strong key={value}>{value}</strong>)
+          ? row.crossValues.map(value => <strong key={value}><GemValue2029 value={value} /></strong>)
           : <span>לא נמצאו</span>}</div></td>
       </tr>)}</tbody>
     </table>

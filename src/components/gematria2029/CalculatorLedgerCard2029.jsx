@@ -1,5 +1,6 @@
 import React from "react";
 import { HEBREW_LETTER_NAMES_ENGINE_DEFAULT } from "../../lib/spatial/hebrewLetterAnatomy.js";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 // Presentation of the canonical letter ledger (gematria_method_trace). It only lays out
 // token / contribution / running subtotal the engine returned; it never derives a value.
@@ -7,6 +8,7 @@ export default function CalculatorLedgerCard2029({
   tag = "",
   expression = "",
   methodLabel = "",
+  methodKey = null,
   value = null,
   ledgerState = null,
   tone = "a",
@@ -20,9 +22,9 @@ export default function CalculatorLedgerCard2029({
         <div>
           {tag ? <span>{tag}</span> : null}
           <b>{methodLabel || "—"}</b>
-          {expression ? <small>{expression}</small> : null}
+          {expression ? <small><GemExpression2029 phrase={expression} value={value} method={methodKey}>{expression}</GemExpression2029></small> : null}
         </div>
-        <strong className="sod29-calcpro-ledger-value">{value ?? "—"}</strong>
+        <strong className="sod29-calcpro-ledger-value"><GemValue2029 value={value} phrase={expression || null} method={methodKey}>{value ?? "—"}</GemValue2029></strong>
       </header>
       {children}
       <div className="sod29-calcpro-ledger-table" role="table">

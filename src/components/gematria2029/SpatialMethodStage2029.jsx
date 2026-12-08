@@ -2,8 +2,9 @@ import { isVerifiedMethodTrace, projectGematriaTrace, traceNumber } from "../../
 import { TraceFamilyStage2029 } from "./MethodTraceExplanation2029.jsx";
 import { EquationLine } from "./MethodStructure2029.jsx";
 import HebrewGlyph2029 from "./HebrewGlyph2029.jsx";
+import { StageOperandContext, GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
-import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { buildWordLetterAnatomySpecs, HEBREW_LETTER_NAMES_ENGINE_DEFAULT } from "../../lib/spatial/hebrewLetterAnatomy.js";
 import { compileMistaterSceneV1, resolveSceneSocketWorld, resolveSceneWorldPosition, resolveSceneTraceValue } from "../../lib/spatial/semanticSceneCompiler.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
@@ -120,17 +121,29 @@ function buildMistaterScene(expression, trace) {
   }
 }
 
-function MethodStageHead({ methodKey, expression, result, subtitle }) {
+// The binding rule (ZURIEL 7.12.2026): a gematria shown anywhere has its expression and its number as separate controls. A host that owns the Number window
+// (UnitGematria2029) provides the controls through this context; the stage owns no click, no calculation and no look of its own. No host: the stage's own shared controls (below).
+function StageOperand({ kind, value = null, methodKey = null, phrase = null, children }) {
+  const operand = useContext(StageOperandContext);
+  if (operand) return operand(kind, children, { value, methodKey });
+  // No host provided its own: the stage shows the SAME two shared controls itself (the rule has no exception for a host that forgot): never a plain-text gematria. They carry the
+  // stage's own expression, its method key and its result; a value that is not an exact integer stays plain text there.
+  return kind === "expression"
+    ? <GemExpression2029 phrase={phrase ?? children} value={value} method={methodKey}>{children}</GemExpression2029>
+    : <GemValue2029 value={value} phrase={phrase} method={methodKey}>{children}</GemValue2029>;
+}
+
+function MethodStageHead({ methodKey, controlKey = methodKey, expression, result, subtitle }) {
   return <>
     <div className="sod29-spatial-method-stage__head">
       <div>
         <span>{methodKey} · {subtitle}</span>
-        <strong>{expression}</strong>
+        <strong><StageOperand kind="expression" value={result} methodKey={controlKey} phrase={expression}>{expression}</StageOperand></strong>
         <small>בחרו צעד כדי לעקוב אחרי החישוב בביטוי שלכם.</small>
       </div>
       <div className="sod29-spatial-method-stage__result">
         <small>תוצאה</small>
-        <b>{result}</b>
+        <b><StageOperand kind="value" value={result} methodKey={controlKey} phrase={expression}>{result}</StageOperand></b>
       </div>
     </div>
   </>;
@@ -197,13 +210,13 @@ function MiluiStage({
       </div>
       <div className="sod29-spatial-method-stage__result">
         <small>תוצאה</small>
-        <b>{result}</b>
+        <b><StageOperand kind="value" value={result} methodKey={methodKey} phrase={expression}>{result}</StageOperand></b>
       </div>
     </div>
 
     <div className="sod29-spatial-method-stage__expression">
       <span>הביטוי הפעיל</span>
-      <strong>{expression}</strong>
+      <strong><StageOperand kind="expression" value={result} methodKey={methodKey} phrase={expression}>{expression}</StageOperand></strong>
       <i aria-hidden="true" />
     </div>
 
@@ -388,7 +401,7 @@ function KadmiStage({ expression, trace, depth, onRazielAction, onOpenHeichal })
   const rows = useMemo(() => buildLedgerRows(trace), [trace]);
   if (!rows) return null;
   return <section className="sod29-spatial-method-stage" dir="rtl" data-experience-capability="spatial-method-stage" data-method-key={trace.method_key} data-depth={depth} data-method-visual="letter-potential-triangle">
-    <MethodStageHead methodKey={trace.method_key === "קדמי" ? "משולש" : trace.method_key} expression={expression} result={trace.result} subtitle="פוטנציאל משולשי לכל אות" />
+    <MethodStageHead methodKey={trace.method_key === "קדמי" ? "משולש" : trace.method_key} controlKey={trace.method_key} expression={expression} result={trace.result} subtitle="פוטנציאל משולשי לכל אות" />
     <div className="sod29-spatial-method-stage__potential" role="list">
       {rows.map((row) => <span className="sod29-spatial-method-stage__potential-item" role="listitem" key={row.id}>
         <i aria-hidden="true" />
@@ -408,15 +421,15 @@ function CompositeStage({ expression, trace, model, depth, onRazielAction, onOpe
   return <section className="sod29-spatial-method-stage is-composite" dir="rtl" data-experience-capability="spatial-method-stage"
     data-method-key={trace.method_key} data-depth={depth} data-method-visual="COMPOSITE" data-state="ready" data-composite-trace data-discovery-composite>
     <div className="sod29-spatial-method-stage__head">
-      <div><span>{model.methodLabel}</span><strong>{expression}</strong><small>{model.instruction}</small></div>
-      <div className="sod29-spatial-method-stage__result"><small>תוצאה</small><b>{model.result}</b></div>
+      <div><span>{model.methodLabel}</span><strong><StageOperand kind="expression" value={model.result} methodKey={trace.method_key} phrase={expression}>{expression}</StageOperand></strong><small>{model.instruction}</small></div>
+      <div className="sod29-spatial-method-stage__result"><small>תוצאה</small><b><StageOperand kind="value" value={model.result} methodKey={trace.method_key} phrase={expression}>{model.result}</StageOperand></b></div>
     </div>
     {model.components.map((component, index) => <section className="sod29-ms-component" key={component.id} aria-label={`${component.label}: ${component.value}`}>
-      <h4>{component.label} <b dir="ltr">{component.value}</b></h4>
+      <h4>{component.label} <b dir="ltr"><StageOperand kind="value" value={component.value} methodKey={component.methodKey} phrase={expression}>{component.value}</StageOperand></b></h4>
       <SpatialMethodStage2029 expression={expression} methodKey={component.methodKey} trace={parts[index]?.component_trace}
         expectedValue={component.value} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />
     </section>)}
-    <EquationLine values={model.components.map((c) => c.value)} operator={model.operator} total={model.result} />
+    <EquationLine values={model.components.map((c) => c.value)} operator={model.operator} total={model.result} phrase={expression} methodKey={trace.method_key} partKeys={model.components.map((c) => c.methodKey)} />
   </section>;
 }
 

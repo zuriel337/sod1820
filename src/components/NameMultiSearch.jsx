@@ -5,6 +5,7 @@ import { aggregateFindings } from "../lib/nameNormalize.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { shareOrCopy } from "../lib/share.js";
 import { enrichTanakhVerseResult } from "../lib/research/tanakhVerseResultAdapter.js";
+import { GemExpression2029, GemValue2029 } from "./experience2029/GemOperand2029.jsx";
 
 // 🔎 חיפוש-שם רב-מסלולי (NameLab «חובה») — «לא נמצא» ≠ «אין מחקר».
 // שם + שם-משפחה + תאריך-לידה + שאלה → מסלולי-מחקר, כל אחד עם מקור. שמות-פנים לא נחשפים.
@@ -64,7 +65,7 @@ function TrackCard({ t }) {
         <span style={{ color:st.c, fontWeight:900, fontSize:15, width:16, textAlign:"center" }}>{st.mk}</span>
         <span style={{ color:C.ink, fontFamily:F.h, fontSize:14.5, fontWeight:800 }}>{t.label}</span>
         {t.count > 0 && <b style={{ fontFamily:F.m, color: on?C.blue:C.mut, fontSize:15 }}>{t.count}</b>}
-        {t.value != null && <span style={{ color:C.dim, fontFamily:F.h, fontSize:12 }}>ערך <b style={{ fontFamily:F.m, color:C.gold }}>{t.value}</b></span>}
+        {t.value != null && <span style={{ color:C.dim, fontFamily:F.h, fontSize:12 }}>ערך <b style={{ fontFamily:F.m, color:C.gold }}><GemValue2029 value={t.value}>{t.value}</GemValue2029></b></span>}
         <span style={{ flex:1 }} />
         {on && t.evidence && EV[t.evidence] && <span title="רמת הראיה של הממצא" style={{ background:EV[t.evidence].bg, border:`1px solid ${EV[t.evidence].bd}`, borderRadius:999, color:EV[t.evidence].c, fontFamily:F.h, fontSize:10, fontWeight:800, padding:"2px 8px" }}>{EV[t.evidence].t}</span>}
         {src && <span style={{ background:"#eef4ee", border:"1px solid #cfe4d3", borderRadius:999, color:C.green, fontFamily:F.h, fontSize:10.5, fontWeight:800, padding:"2px 8px" }}>✓ {src}</span>}
@@ -93,8 +94,8 @@ function TrackCard({ t }) {
           {t.data.map((tr,i)=>(
             <div key={i} style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap", background:"#fbfcfe", border:`1px solid ${C.line}`, borderRadius:8, padding:"6px 10px", fontFamily:F.h, fontSize:12.5 }}>
               <span style={{ color:C.mut, fontWeight:700 }}>{tr.method}</span>
-              <b style={{ color:C.ink, fontSize:14 }}>{tr.word}</b>
-              <b style={{ fontFamily:F.m, color:C.blue }}>{tr.value}</b>
+              <b style={{ color:C.ink, fontSize:14 }}><GemExpression2029 phrase={tr.word} value={tr.value} method={tr.method || null}>{tr.word}</GemExpression2029></b>
+              <b style={{ fontFamily:F.m, color:C.blue }}><GemValue2029 value={tr.value} phrase={tr.word} method={tr.method || null}>{tr.value}</GemValue2029></b>
               {(tr.in_tanach||0) > 0
                 ? <span style={{ color:C.green, fontWeight:700 }}>✓ בתנ״ך ×{tr.in_tanach}{(tr.verses||[])[0] ? ` · ${tr.verses[0]}` : ""}</span>
                 : <span style={{ color:C.mut }}>לא בתנ״ך</span>}
@@ -130,12 +131,12 @@ function TrackCard({ t }) {
         <div style={{ display:"grid", gap:6, marginTop:7 }}>
           {(t.data.cross_parts||[]).map((c,i)=>(
             <div key={"c"+i} style={{ background:"#fff7e6", border:"1px solid #f0e2b8", borderRadius:8, padding:"6px 10px", fontFamily:F.h, fontSize:12.5, color:C.ink }}>
-              <b style={{ fontFamily:F.m, color:C.gold }}>{c.value}</b> משותף ל-{c.parts} רכיבים · {(c.sources||[]).map(s=>`${s.part}(${s.method})`).join(" · ")}
+              <b style={{ fontFamily:F.m, color:C.gold }}><GemValue2029 value={c.value}>{c.value}</GemValue2029></b> משותף ל-{c.parts} רכיבים · {(c.sources||[]).map((s,k)=><React.Fragment key={k}>{k ? " · " : null}<GemExpression2029 phrase={s.part} value={c.value} method={s.method || null}>{s.part}</GemExpression2029>({s.method})</React.Fragment>)}
             </div>
           ))}
           {(t.data.internal||[]).slice(0,8).map((r,i)=>(
             <div key={"i"+i} style={{ display:"flex", gap:6, alignItems:"center", flexWrap:"wrap", fontFamily:F.h, fontSize:12.5, color:C.dim }}>
-              <b style={{ color:C.ink }}>{r.part}</b>=<b style={{ fontFamily:F.m, color:C.blue }}>{r.value}</b>
+              <b style={{ color:C.ink }}><GemExpression2029 phrase={r.part} value={r.value}>{r.part}</GemExpression2029></b>=<b style={{ fontFamily:F.m, color:C.blue }}><GemValue2029 value={r.value} phrase={r.part}>{r.value}</GemValue2029></b>
               <span style={{ color:C.mut }}>ב-{r.methods} שיטות:</span>
               {(r.ms||[]).map((m,j)=>(<span key={j} style={{ background:"#f3f7ff", border:`1px solid ${C.blueLine}`, borderRadius:999, padding:"1px 8px", fontSize:11, fontWeight:700 }}>{m}</span>))}
             </div>
@@ -243,7 +244,7 @@ function NormalizedFindings({ items }) {
             <div key={it.normalized_key} style={{ background:"#fff", border:`1px solid ${multi ? "#cfe4d3" : C.line}`, borderRadius:10, padding:"9px 12px" }}>
               <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
                 <Link to={`/number/${encodeURIComponent(it.display_value)}`} style={{ color:C.ink, fontFamily:F.h, fontSize:15, fontWeight:800, textDecoration:"none" }}>{it.display_value}</Link>
-                {it.value != null && <span style={{ color:C.dim, fontFamily:F.h, fontSize:11.5 }}>ערך <b style={{ fontFamily:F.m, color:C.gold }}>{it.value}</b></span>}
+                {it.value != null && <span style={{ color:C.dim, fontFamily:F.h, fontSize:11.5 }}>ערך <b style={{ fontFamily:F.m, color:C.gold }}><GemValue2029 value={it.value} phrase={it.display_value}>{it.value}</GemValue2029></b></span>}
                 <span style={{ flex:1 }} />
                 {ev && <span style={{ background:ev.bg, border:`1px solid ${ev.bd}`, borderRadius:999, color:ev.c, fontFamily:F.h, fontSize:10, fontWeight:800, padding:"2px 8px" }}>{ev.t}</span>}
                 {multi

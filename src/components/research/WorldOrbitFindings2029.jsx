@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
 import { NUMBER_MATERIAL_LABELS } from "../../lib/research/numberWorldMaterial2029.js";
@@ -78,7 +79,7 @@ function FindingEvidence({ finding }) {
         : finding.method ? <RoyalResearchCalculation expression={line} method={finding.method} value={finding.value}>{line}</RoyalResearchCalculation>
           : <RoyalResearchMark>{line}</RoyalResearchMark>}
     </React.Fragment>)}
-    {finding.method ? <span>= <bdi data-world-research-tone="calculation">{finding.value}</bdi> · {finding.method}</span> : null}
+    {finding.method ? <span>= <bdi data-world-research-tone="calculation"><GemValue2029 value={finding.value} /></bdi> · {finding.method}</span> : null}
   </div>;
 }
 

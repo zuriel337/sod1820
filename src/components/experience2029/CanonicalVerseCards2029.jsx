@@ -4,6 +4,7 @@ import {
   formatVerseGematriaSuffix,
 } from "../../lib/presentation/canonicalPresentation.js";
 import "./canonical-verse-cards-2029.css";
+import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
 
 const clean = value => value == null ? "" : String(value).trim();
 
@@ -33,8 +34,8 @@ export default function CanonicalVerseCards2029({
       >
         <span className="sod29-canonical-verse-ref">{ref}</span>
         <p className="sod29-canonical-verse-text">
-          <span>{clean(row?.text)}</span>
-          {showValue ? <strong>{formatVerseGematriaSuffix(value)}</strong> : null}
+          {showValue ? <GemExpression2029 phrase={clean(row?.text)} value={value}>{clean(row?.text)}</GemExpression2029> : <span>{clean(row?.text)}</span>}
+          {showValue ? <strong> = <GemValue2029 value={value} phrase={clean(row?.text)}>{formatVerseGematriaSuffix(value).replace(/^ = /, "")}</GemValue2029></strong> : null}
         </p>
         <small>{verseMeta(row, variant)}</small>
       </article>;

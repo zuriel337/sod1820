@@ -35,10 +35,15 @@ test("text is preserved, marking is idempotent, and markup and attributes are ne
 
 test("a unit's gematria display opens the same Number window from the expression and from the number, with its method and result", () => {
   const unit = readFileSync(new URL("../src/components/experience2029/UnitGematria2029.jsx", import.meta.url), "utf8");
-  assert.match(unit, /openNumber\?\.\(\{ type: "number", id: String\(state\.value\), label: String\(state\.value\), expression: phrase, method: state\.methodKey, resultValue: state\.value \}\)/);
-  assert.match(unit, /data-ugx-phrase="true" role="button" tabIndex=\{0\}/);
+  const operand = readFileSync(new URL("../src/components/experience2029/GemOperand2029.jsx", import.meta.url), "utf8");
+  // the ONE shared control (ZURIEL 7.12.2026, every surface): the expression and the number open the shell's one Number window with the expression, the method and the result
+  assert.match(operand, /shell\.openNumber\(subject\)/);
+  assert.match(operand, /const subject = \{ type: "number", id: String\(exact\), label: String\(exact\), resultValue: exact \}/);
+  assert.match(operand, /role="button" tabIndex=\{0\}/);
+  assert.match(unit, /<GemExpression2029 phrase=\{phrase\} value=\{state\.value\} method=\{state\.methodKey\} phraseAttr="data-ugx-phrase" \/>/);
   assert.match(unit, /\{words\} = \{num\}/, "compact: both are controls");
   assert.match(unit, /<small>\{words\} · שיטת/, "peak: the expression is a control too");
+  assert.match(unit, /StageOperandContext\.Provider/, "full and letters: the stage's own expression and result are the same two controls");
   const post = readFileSync(new URL("../src/lib/research/post2029ReadingProjection.js", import.meta.url), "utf8");
   assert.match(post, /An equality inside running text/, "the inline expression is bound to its occurrence by the same collector");
 });

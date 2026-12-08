@@ -26,7 +26,7 @@ const stubs = { name: "stubs", setup(b) {
   b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ resolveDir: process.cwd(), loader: "jsx", contents: {
     router: "import React from 'react'; export const Link = ({to, ...p}) => React.createElement('a', {...p, href: to}); export const useNavigate = () => to => { globalThis.__navigated = to; }; export const useLocation = () => ({ pathname: '/', search: '', hash: '' });",
     events: "export const emit = (surface, eventType, opts) => { (globalThis.__emits ||= []).push({ surface, eventType, props: opts?.props }); };",
-    shell: "import React from 'react'; export const FrameState = ({ kind, title }) => React.createElement('div', { role: 'status', 'data-kind': kind }, title);",
+    shell: "import React from 'react'; export const FrameState = ({ kind, title }) => React.createElement('div', { role: 'status', 'data-kind': kind }, title); export const use2029Shell = () => null;",
     bell: "export default function SeriesBell2029() { return null; }",
   }[args.path] }));
 } };

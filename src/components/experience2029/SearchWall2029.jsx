@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../../lib/supabase.js";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import "./searchWall2029.css";
+import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
 
 // Private search wall (ZURIEL 21.11.2026): what visitors typed in the gematria calculators, the Bible-code search and the
 // site search. Admin only (admin_search_wall_2029 refuses anyone else); no person is linked to a search. Never public.
@@ -52,8 +53,8 @@ export default function SearchWall2029({ rpc = (_name, args) => supabase.rpc("ad
       {d.top_week?.length ? <><h3>הכי מחפשים השבוע</h3><ol className="searchwall29-chips">{d.top_week.map(x => <li key={x.term}><button type="button" onClick={() => setDraft(x.term)}><span dir="auto">{x.term}</span><small>{n(x.count)}</small></button></li>)}</ol></> : null}
       <h3>אחרונים</h3>
       {recent.length ? <table className="searchwall29-table"><thead><tr><th>מתי</th><th>מה הוקלד</th><th>ערך</th><th>איפה</th></tr></thead>
-        <tbody>{recent.map((r, i) => <tr key={r.at + ":" + i}><td>{at(r.at)}</td><td dir="auto">{r.term}</td>
-          <td>{Number.isSafeInteger(r.value) ? <a href={"/number/" + r.value}>{n(r.value)}</a> : "—"}</td><td>{LABEL[r.source] || r.source}</td></tr>)}</tbody></table>
+        <tbody>{recent.map((r, i) => <tr key={r.at + ":" + i}><td>{at(r.at)}</td><td dir="auto"><GemExpression2029 phrase={r.term} value={r.value} /></td>
+          <td>{Number.isSafeInteger(r.value) ? <GemValue2029 value={r.value} phrase={r.term}>{n(r.value)}</GemValue2029> : "—"}</td><td>{LABEL[r.source] || r.source}</td></tr>)}</tbody></table>
         : <p className="sod29-muted">אין חיפושים {query ? "שמתאימים לסינון" : "בטווח הזה"}.</p>}
       {recent.length >= 200 ? <button type="button" className="sod29-action" disabled={state.more} onClick={() => load(recent[recent.length - 1].at)}>{state.more ? "טוען עוד…" : "עוד 200"}</button> : null}
     </> : null}

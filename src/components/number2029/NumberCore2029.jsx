@@ -5,6 +5,7 @@ import { canonicalMethodPublicLabel, canonicalResearchPublicLabel } from "../../
 import { worldColor } from "../../lib/worlds.js";
 import CurationMark2029 from "../experience2029/CurationMark2029.jsx";
 import MethodLens2029 from "../gematria2029/MethodLens2029.jsx";
+import { GemExpression2029, GemValue2029, CoverText2029 } from "../experience2029/GemOperand2029.jsx";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
 import "./numberCore2029.css";
@@ -67,7 +68,7 @@ function MethodInspector({
       <div>
         <span>השיטה שבחרתם</span>
         <strong>{publicMethodLabel(method)}</strong>
-        <small>{projection.expression} → {method.computedValue ?? "—"}</small>
+        <small><GemExpression2029 phrase={projection.expression} value={method.computedValue} method={method.methodKey} /> → <GemValue2029 value={method.computedValue} phrase={projection.expression} method={method.methodKey}>{method.computedValue ?? "—"}</GemValue2029></small>
       </div>
       <button type="button" className="close" onClick={onClose} aria-label="סגור פירוט שיטה">×</button>
     </div>
@@ -134,7 +135,7 @@ function MethodInspector({
         <div className="orb" aria-hidden="true"><i /></div>
         <div>
           <span>RAZIEL MICRO · אותו רזיאל</span>
-          <strong>✦ {projection.expression} · {publicMethodLabel(method)} → {method.computedValue ?? "—"}</strong>
+          <strong>✦ <GemExpression2029 phrase={projection.expression} value={method.computedValue} method={method.methodKey} /> · {publicMethodLabel(method)} → <GemValue2029 value={method.computedValue} phrase={projection.expression} method={method.methodKey}>{method.computedValue ?? "—"}</GemValue2029></strong>
           <p>{raziel?.text || "אפשר להסביר את השיטה, להשוות אותה לשיטות אחיות או לבחור את הצעד המחקרי הבא."}</p>
         </div>
       </div>
@@ -163,6 +164,15 @@ function MethodInspector({
 
 // Typography V2: the expression is the focal identity of the page. Its size follows its length (visible letters, not niqqud)
 // so a long verse wraps as readable text instead of shrinking or overflowing. Display only; no data or structure changes.
+// "expression · method = value ↔ partner · method = value": the four operands are the shared controls (each carries its own expression and the method of the line).
+function CrossingMethodLine({ expression, partner, method, label, phrase }) {
+  const text = String(expression ?? "");
+  return <>
+    {phrase ? <GemExpression2029 phrase={text} value={method.value} method={method.methodKey}>{text}</GemExpression2029> : text} · {label} = <GemValue2029 value={method.value} phrase={phrase ? text : null} method={method.methodKey} />
+    {" ↔ "}<GemExpression2029 phrase={partner} value={method.value} method={method.methodKey}>{partner}</GemExpression2029> · {label} = <GemValue2029 value={method.value} phrase={partner} method={method.methodKey} />
+  </>;
+}
+
 function expressionSizeTier(value) {
   const length = [...String(value ?? "").replace(/[\u0591-\u05C7]/g, "").replace(/\s+/g, " ").trim()].length;
   if (length <= 14) return "short";
@@ -250,6 +260,9 @@ export default function NumberCore2029({
   const crossMethodMeetings = projectedCrossings.filter((item) => item?.kind === "cross_method_intersection");
   const activeExpressionText = String(projection.expression || "").trim();
   const hasActivePhrase = Boolean(activeExpressionText) && !/^\d+$/.test(activeExpressionText);
+  // ZURIEL 7.12.2026: the page's own expression and number are the same two shared controls (never a number typed as its own "expression").
+  const activeMethodKey = active?.methodKey ?? null;
+  const exprControl = (text, value, methodKey = activeMethodKey) => hasActivePhrase && String(text) === activeExpressionText ? <GemExpression2029 phrase={activeExpressionText} value={value} method={methodKey}>{text}</GemExpression2029> : text;
   const defaultStageCrossing = stageCrossings[0] || null;
   const focusedCrossing = focusedCrossingPartner
     ? stageCrossings.find((item) => String(item?.partner || "") === String(focusedCrossingPartner)) || null
@@ -329,7 +342,7 @@ export default function NumberCore2029({
         <span>ביטוי / מספר</span>
         <div className="sod29-number-v10-expression-line" data-expression-size={expressionSizeTier(projection.expression || root)}>
           {/* The one semantic H1 of the page: the expression or number itself is the focal identity. The compact drawer keeps a strong. */}
-          {compact ? <strong>{projection.expression || root}</strong> : <h1 className="sod29-number-v10-h1">{projection.expression || root}</h1>}
+          {compact ? <strong>{exprControl(projection.expression || root, root)}</strong> : <h1 className="sod29-number-v10-h1">{exprControl(projection.expression || root, root)}</h1>}
           {activeExpressionCuration?.type === "entity" ? <CurationMark2029
             item={activeExpressionCuration}
             related={curation?.anchor ? [curation.anchor] : []}
@@ -346,7 +359,7 @@ export default function NumberCore2029({
           {!compact && onOpenResult ? <button type="button" className="sod29-number-root-open" onClick={() => onOpenResult(root)} aria-label={`פתח דף מספר ${root}`}
             disabled={rootOpeningState !== "ready"} aria-busy={rootOpeningState === "pending" || undefined}
             title={rootOpeningState === "pending" ? "ממתין לתוצאת השיטה; הביטוי נשמר" : rootOpeningState === "failed" ? "תוצאת השיטה אינה זמינה; הביטוי נשמר" : undefined}>
-            <b className="sod29-number-value">{root}</b></button> : <b className="sod29-number-value">{root}</b>}
+            <b className="sod29-number-value">{root}</b></button> : <b className="sod29-number-value"><GemValue2029 value={root} phrase={hasActivePhrase ? activeExpressionText : null} method={activeMethodKey}>{root}</GemValue2029></b>}
           {curation?.anchor ? <CurationMark2029
             item={curation.anchor}
             related={curation?.cores || []}
@@ -505,17 +518,17 @@ export default function NumberCore2029({
         <div className={crossingFocusActive ? "is-crossing-focus" : ""} data-experience-state={crossingFocusActive ? "crossing-focus" : "number-result"}>
           {crossingFocusActive && stageCrossing ? <>
             <span>הצלבה נסתרת · פוקוס פעיל</span>
-            <strong>{projection.expression || root} <em>↔</em> {stageCrossing.partner}</strong>
+            <strong>{exprControl(projection.expression || root, stageRoot)} <em>↔</em> <GemExpression2029 phrase={stageCrossing.partner} value={stageRoot} method={activeMethodKey}>{stageCrossing.partner}</GemExpression2029></strong>
             <div className="sod29-number-v10-stage-cross-methods">
               {stageCrossing.methods.slice(0, 4).map((method) => <b key={method.methodKey}>
-                {projection.expression || root} · {publicMethodLabel(method)} = {method.value} ↔ {stageCrossing.partner} · {publicMethodLabel(method)} = {method.value}
+                <CrossingMethodLine expression={projection.expression || root} partner={stageCrossing.partner} method={method} label={publicMethodLabel(method)} phrase={hasActivePhrase} />
               </b>)}
             </div>
             <small>Root {stageRoot} נשאר העוגן · הפוקוס בלבד השתנה</small>
             <button type="button" className="sod29-number-v10-focus-reset" data-experience-action="crossing-focus-reset" onClick={() => setFocusedCrossingPartner(null)}>חזור ל־{stageRoot}</button>
           </> : <>
             <span>{publicMethodLabel(active)} · התוצאה הפעילה</span>
-            <strong>{projection.expression || root} <em>→</em> {onOpenResult ? <button
+            <strong>{exprControl(projection.expression || root, stageRoot)} <em>→</em> {onOpenResult ? <button
               type="button"
               className="sod29-number-v10-stage-result-open"
               data-experience-action={compact ? "number-result-preview" : "number-result-page"}
@@ -578,23 +591,25 @@ export default function NumberCore2029({
                 </div>
               </div>
               {stageCrossing ? <>
-                <button
-                  type="button"
-                  className={`sod29-number-v10-crossing-lead${crossingFocusActive ? " is-active" : ""}`}
-                  data-experience-action="crossing-focus"
-                  aria-pressed={crossingFocusActive}
-                  onClick={() => compact ? setFocusedCrossingPartner(stageCrossing.partner) : onExpressionSelect?.(stageCrossing.partner, stageCrossing.methods.find(method => method.methodKey === active?.methodKey)?.methodKey || stageCrossing.methods[0]?.methodKey)}
-                >
+                {/* ZURIEL 7.12.2026: the card is a group, not one button: the focus action is the stretched cover and the expression, the partner and the numbers are the shared controls above it. */}
+                <div className={`sod29-number-v10-crossing-lead${crossingFocusActive ? " is-active" : ""}`} data-experience-capability="crossing-lead">
+                  <button
+                    type="button"
+                    className="sod29-number-v10-crossing-cover"
+                    data-experience-action="crossing-focus"
+                    aria-pressed={crossingFocusActive}
+                    onClick={() => compact ? setFocusedCrossingPartner(stageCrossing.partner) : onExpressionSelect?.(stageCrossing.partner, stageCrossing.methods.find(method => method.methodKey === active?.methodKey)?.methodKey || stageCrossing.methods[0]?.methodKey)}
+                  ><CoverText2029>{`ההצלבה הנסתרת: ${activeExpressionText || root} = ${stageCrossing.partner}`}</CoverText2029></button>
                   <span>ההצלבה הנסתרת</span>
-                  <strong>{activeExpressionText || root} <b>=</b> {stageCrossing.partner}</strong>
+                  <strong>{exprControl(activeExpressionText || root, stageCrossing.methods[0]?.value, stageCrossing.methods[0]?.methodKey)} <b>=</b> <GemExpression2029 phrase={stageCrossing.partner} value={stageCrossing.methods[0]?.value} method={stageCrossing.methods[0]?.methodKey}>{stageCrossing.partner}</GemExpression2029></strong>
                   <div className="sod29-number-v10-crossing-methods">
                     {stageCrossing.methods.slice(0, 6).map((method) => <span key={method.methodKey}>
-                      {projection.expression || root} · {publicMethodLabel(method)} = {method.value} ↔ {stageCrossing.partner} · {publicMethodLabel(method)} = {method.value}
+                      <CrossingMethodLine expression={projection.expression || root} partner={stageCrossing.partner} method={method} label={publicMethodLabel(method)} phrase={hasActivePhrase} />
                     </span>)}
                     {stageCrossing.methods.length > 6 ? <span>+{stageCrossing.methods.length - 6}</span> : null}
                   </div>
                   <small>אותן שיטות, אותם ערכים · נמצאה עכשיו מהמאגר המאומת</small>
-                </button>
+                </div>
                 {secondaryCrossings.length ? <div className="sod29-number-v10-crossing-more">
                   {secondaryCrossings.slice(0, showAllCrossings ? secondaryCrossings.length : 4).map((item, index) => <button
                     type="button"
@@ -623,14 +638,15 @@ export default function NumberCore2029({
               </div>
             </div>
             <div className="sod29-number-v10-crossing-more">
-              {crossMethodMeetings.slice(0, compact ? 4 : 8).map((item, index) => <button
-                type="button"
-                key={`${item.partner}:${index}`}
-                data-experience-action="cross-method-intersection-explain"
-                onClick={() => onRazielAction?.("explain_crossing", { kind: "cross_method_intersection", partner: item.partner, methods: item.methods, resultValue: stageRoot })}
-              >
-                <strong>{item.methods.map((method) => `${method.owner} · ${publicMethodLabel(method)} = ${method.value}`).join(" ↔ ")}</strong>
-              </button>)}
+              {crossMethodMeetings.slice(0, compact ? 4 : 8).map((item, index) => <div className="sod29-number-v10-crossing-card" key={`${item.partner}:${index}`}>
+                <button
+                  type="button"
+                  className="sod29-number-v10-crossing-cover"
+                  data-experience-action="cross-method-intersection-explain"
+                  onClick={() => onRazielAction?.("explain_crossing", { kind: "cross_method_intersection", partner: item.partner, methods: item.methods, resultValue: stageRoot })}
+                ><CoverText2029>{item.methods.map((method) => `${method.owner} · ${publicMethodLabel(method)} = ${method.value}`).join(" ↔ ")}</CoverText2029></button>
+                <strong>{item.methods.map((method, at) => <React.Fragment key={at}>{at ? " ↔ " : null}<GemExpression2029 phrase={method.owner} value={method.value} method={method.methodKey}>{method.owner}</GemExpression2029> · {publicMethodLabel(method)} = <GemValue2029 value={method.value} phrase={method.owner} method={method.methodKey} /></React.Fragment>)}</strong>
+              </div>)}
             </div>
           </section> : null}
 

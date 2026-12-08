@@ -28,7 +28,7 @@ const fixtures = {
   "seo.js": "export const SITE_URL='https://sod1820.co.il';export const applySeo=options=>globalThis.__communityCalc.seo.push(options);",
   "AuthContext.jsx": "export const useAuth=()=>({isAdmin:false});",
   "ResearchProvider.jsx": "export const useResearch=()=>({context:{},setResearchContext:context=>globalThis.__communityCalc.contexts.push(context)});",
-  "Sod2029Shell.jsx": "import React from 'react';export default ({children})=>React.createElement('section',{},children);",
+  "Sod2029Shell.jsx": "import React from 'react';export default ({children})=>React.createElement('section',{},children);export const use2029Shell=()=>({openNumber:()=>{}});",
   "NavigationIcon2029.jsx": "export default ()=>null;",
   "ShareActions.jsx": "import React from 'react';export default props=>React.createElement('share-actions',props);",
   // The "למי אתם שווים?" card loads on its own (lazy) and has its own test; here it is a boundary like the share actions.

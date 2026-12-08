@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import CanonicalMediaFigure2029 from '../experience2029/CanonicalMediaFigure2029.jsx';
 import { WORLD_SOURCE_DIRECTIONS, REVIEWED_SOURCE_WITNESSES, fetchWorldSourceConnections, worldWitnessContext } from '../../lib/research/worldSourceConnections.js';
+import { GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const SpatialMethodStage2029 = React.lazy(() => import('../gematria2029/SpatialMethodStage2029.jsx'));
 
@@ -53,7 +54,7 @@ function Witness({ witness, research, shell, select }) {
             <h4>{entry.expression} · {entry.method === 'קדמי' ? 'משולש (קדמי)' : entry.method}</h4>
             {entry.verified ? <>
               <button className="sod29-action" onClick={() => calculate(entry.verified)}>לעיון בהיכל · {entry.verified.value}</button>
-              <p>תוצאה {entry.verified.value} · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
+              <p>תוצאה <GemValue2029 value={entry.verified.value} phrase={entry.expression} method={entry.method}>{entry.verified.value}</GemValue2029> · גרסת שיטה {entry.verified.trace.method_version} · התאמה למנוע אומתה</p>
               <React.Suspense fallback={<p role="status">פותח את מבנה החישוב…</p>}><SpatialMethodStage2029 expression={entry.expression} methodKey={entry.method}
                 trace={entry.verified.trace} expectedValue={entry.verified.value} depth="S2"
                 onOpenHeichal={() => calculate(entry.verified)} /></React.Suspense>
