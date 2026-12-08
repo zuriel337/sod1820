@@ -23,6 +23,9 @@ export function track(section, slug = null, eventType = "view", meta = null) {
     if (section === "runtime_error") {
       try { console.warn("SOD1820 runtime incident", sanitizeRoute(slug), eventType,
         buildIncidentMeta(meta?.message, meta || {})); } catch { /* optional console */ }
+      // Also measured (ZURIEL 8.12.2026), through the closed app_health family: two tokens (reason class, stage), never the message.
+      // Loaded only when an incident happens; the module keeps its own per-load and per-minute bounds.
+      try { void import("./appHealthIncident2029.js").then(m => m.reportAppHealthIncident2029(eventType, meta || {})).catch(() => {}); } catch { /* incident reporting never affects the page */ }
       return;
     }
     return trackPublicReading(section, eventType, meta);
