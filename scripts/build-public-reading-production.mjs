@@ -12,6 +12,7 @@ import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } fro
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
 import { homePreloadComment, calculatorPreloadComment, hintLoaderScript2029 } from "../public-reading-deploy/route-preload.js";
+import { earlyArticleClickScript2029 } from "../public-reading-deploy/early-click.js";
 import publicMiddleware, { config as publicMiddlewareConfig } from "../public-reading-deploy/middleware.js";
 
 // Default artifact stays dormant. A separate explicit deployment-scoped review
@@ -116,7 +117,7 @@ if (!entry) throw new Error("missing_2029_entry");
 // worker's script only when no worker controls the page yet. Same URLs and order; the entry stays first and is still requested once.
 const entryGraph = [...document.matchAll(/<link rel="modulepreload" crossorigin href="(\/assets\/[A-Za-z0-9._-]+\.js)">/g)].map(match => match[1]);
 document = document.replace(/<link rel="modulepreload" crossorigin href="\/assets\/[A-Za-z0-9._-]+\.js">/g, "");
-document = document.replace(entry[0], `${hintLoaderScript2029([entry[1], ...entryGraph.filter(href => href !== entry[1])])}${publicReadingBootstrap(entry[1], sha)}`);
+document = document.replace(entry[0], `${hintLoaderScript2029([entry[1], ...entryGraph.filter(href => href !== entry[1])])}${earlyArticleClickScript2029()}${publicReadingBootstrap(entry[1], sha)}`);
 // The Home's own code (public-reading-deploy/route-preload.js): its static import graph beyond the entry, listed in an inert comment that the
 // document handler turns into preload hints for the Home address only.
 const viteManifest = JSON.parse(await readFile(resolve(output, ".vite/manifest.json"), "utf8"));
