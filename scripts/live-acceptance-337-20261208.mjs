@@ -42,6 +42,21 @@ const profiles = [
   ["desktop-1440", { viewport: { width: 1440, height: 900 } }],
   ["Pixel 7", devices["Pixel 7"]],
 ];
+
+// A control rendered by the article-first static document may be clicked before the app hydrates; try again and report how many tries it took (never hide a late open).
+const openWindow = async (page, control, label) => {
+  const dialog = page.locator("[role=dialog],[aria-modal=true]").first();
+  const started = Date.now();
+  for (let attempt = 1; attempt <= 4; attempt += 1) {
+    await control.scrollIntoViewIfNeeded(); await control.click();
+    try {
+      await dialog.waitFor({ timeout: 9000 });
+      note(`${label}: window opened on attempt ${attempt} after ${Math.round((Date.now() - started) / 1000)}s`);
+      return dialog;
+    } catch { await page.waitForTimeout(3000); }
+  }
+  throw new Error(`${label}: the control did not open a window in 4 attempts / ${Math.round((Date.now() - started) / 1000)}s`);
+};
 const watch = (page, bag) => {
   page.on("pageerror", (e) => bag.pageerrors.push(String(e.message).slice(0, 140)));
   page.on("console", (m) => { if (m.type() === "error") bag.console.push(m.text().slice(0, 140)); });
@@ -94,13 +109,11 @@ try {
       const control = page.locator("button.sod29-gematria-value, [data-gem-operand=value]").first();
       await control.waitFor({ timeout });
       note(`${profile} post: control found`);
-      await control.scrollIntoViewIfNeeded(); await control.click();
-      note(`${profile} post: control clicked`);
-      const dialog = page.locator("[role=dialog],[aria-modal=true]").first();
-      await dialog.waitFor({ timeout: 20000 });
+      await page.waitForLoadState("load", { timeout }).catch(() => {});
+      await openWindow(page, control, `${profile} post`);
       pass(`${profile} post ${POST}: the value control opens the number window`);
     } catch (e) { fail(`${profile} post clickable gematria`, e); await diag(page, `${profile} post`); }
-    note(`${profile} errors: pageerrors=${bag.pageerrors.length} console.error=${bag.console.length}${bag.pageerrors[0] ? ` first="${bag.pageerrors[0]}"` : ""}`);
+    note(`${profile} errors: pageerrors=${bag.pageerrors.length} console.error=${bag.console.length}${bag.pageerrors[0] ? ` first="${bag.pageerrors[0]}"` : ""}${bag.console[0] ? ` console="${bag.console[0]}"` : ""}`);
     if (bag.pageerrors.some((m) => /TypeError|ReferenceError/.test(m))) fail(`${profile} uncaught TypeError/ReferenceError on the pages above`);
     await context.close();
   }
@@ -116,9 +129,8 @@ try {
       await page.goto(`${MAIN}${POST}`, { waitUntil: "domcontentloaded", timeout });
       const control = page.locator("button.sod29-gematria-value").first();
       await control.waitFor({ timeout });
-      await control.scrollIntoViewIfNeeded(); await control.click();
-      const dialog = page.locator("[role=dialog],[aria-modal=true]").first();
-      await dialog.waitFor({ timeout: 20000 });
+      await page.waitForLoadState("load", { timeout }).catch(() => {});
+      const dialog = await openWindow(page, control, `${profile} number flow`);
       await page.waitForFunction(() => { const w = document.querySelector("[role=dialog],[aria-modal=true]"); return w && !w.innerText.includes("טוען כלי מספרים"); }, null, { timeout: 25000 }).catch(() => {});
       await page.waitForTimeout(3000); await step("window open");
       await dialog.locator('button[data-experience-action="number-result-preview"]').first().click({ timeout: 15000 });
