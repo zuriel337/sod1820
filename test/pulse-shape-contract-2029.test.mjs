@@ -121,3 +121,58 @@ test("no pulse reader calls a list method straight on a pulse key", () => {
   });
   assert.deepEqual(bad, []);
 });
+
+// ---- a check that cannot tell says so ----
+import { verdictForSql, compareContractWithLive, REVIEWED_UNVERIFIABLE } from "../scripts/lib/pulse-shape-check.mjs";
+import { spawnSync } from "node:child_process";
+
+test("an unreadable list/object key, or a file that builds none of the keys, is UNVERIFIED, never PASS", () => {
+  assert.equal(verdictForSql("select jsonb_build_object('numbers', some_column, 'hours', p_hours)", contract).verdict, "UNVERIFIED");
+  assert.equal(verdictForSql("create or replace function f() as $$ select 1 -- fn_ti_activity_pulse2029 $$", contract).verdict, "UNVERIFIED");
+  assert.equal(verdictForSql("select jsonb_build_object('numbers', jsonb_build_array(), 'hours', p_hours)", contract).verdict, "PASS");
+  assert.equal(verdictForSql("select jsonb_build_object('numbers', jsonb_build_object('a',1))", contract).verdict, "FAIL");
+});
+
+test("every pulse SQL is PASS, or historical, or listed as read by a person with its reason", () => {
+  const open = [];
+  for (const f of walk(join(root, "supabase"))) {
+    const sql = readFileSync(f, "utf8"); if (!mentionsPulse(sql)) continue;
+    const rel = relative(root, f).replaceAll("\\", "/");
+    if (HISTORICAL_PULSE_SQL[rel]) continue;
+    const reviewed = REVIEWED_UNVERIFIABLE[rel] || null;
+    if (reviewed) assert.ok(reviewed.reason.length > 20, `${rel} has a reason`);
+    const v = verdictForSql(sql, contract, { reviewed });
+    if (v.verdict !== "PASS") open.push(`${rel}: ${v.verdict}`);
+  }
+  assert.deepEqual(open, []);
+});
+
+test("the contract against a live answer: same kinds PASS, a changed kind FAILs, a key nobody has read is UNVERIFIED", () => {
+  assert.equal(compareContractWithLive(structuredClone(contract.sample), contract).verdict, "PASS");
+  const changed = structuredClone(contract.sample); changed.computed = [{ n: 1, events: 2 }];
+  assert.equal(compareContractWithLive(changed, contract).verdict, "FAIL");
+  const extra = structuredClone(contract.sample); extra.brand_new = { a: 1 };
+  assert.equal(compareContractWithLive(extra, contract).verdict, "UNVERIFIED");
+  const gone = structuredClone(contract.sample); delete gone.numbers;
+  assert.equal(compareContractWithLive(gone, contract).verdict, "FAIL");
+  const inner = structuredClone(contract.sample); inner.computed.events = "x";
+  assert.equal(compareContractWithLive(inner, contract).verdict, "FAIL");
+});
+
+test("the command line: no live answer = exit 2; PASS only with a live answer that matches and a SQL that reads", () => {
+  const tmp = join(dir, "x"); mkdirSync(tmp, { recursive: true });
+  const live = join(tmp, "live.json"), okSql = join(tmp, "ok.sql"), badSql = join(tmp, "bad.sql"), blindSql = join(tmp, "blind.sql");
+  writeFileSync(live, JSON.stringify(contract.sample));
+  writeFileSync(okSql, "-- fn_ti_activity_pulse2029\nselect jsonb_build_object('computed', jsonb_build_object('mask','*','events',1), 'numbers', coalesce((select jsonb_agg(x) from t),'[]'::jsonb));");
+  writeFileSync(badSql, "-- fn_ti_activity_pulse2029\nselect jsonb_build_object('computed', coalesce((select jsonb_agg(x) from t),'[]'::jsonb));");
+  writeFileSync(blindSql, "-- fn_ti_activity_pulse2029\nselect jsonb_build_object('numbers', some_column);");
+  const run = (...a) => spawnSync(process.execPath, [join(root, "scripts/check-pulse-shape-before-sql-2029.mjs"), ...a], { encoding: "utf8" });
+  assert.equal(run(okSql).status, 2, "no --live: cannot report success");
+  assert.equal(run("--live", live, okSql).status, 0);
+  assert.equal(run("--live", live, badSql).status, 1);
+  assert.equal(run("--live", live, blindSql).status, 2);
+  const stale = join(tmp, "stale.json"); writeFileSync(stale, JSON.stringify({ ...contract.sample, computed: [] }));
+  assert.equal(run("--live", stale, okSql).status, 1, "the live function no longer matches the contract");
+  assert.equal(run().status, 0, "the static scan of the repository passes and says STATIC_ONLY");
+  assert.match(run().stdout, /STATIC_ONLY/);
+});

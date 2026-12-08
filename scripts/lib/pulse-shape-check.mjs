@@ -65,3 +65,42 @@ export const HISTORICAL_PULSE_SQL = Object.freeze({
   "supabase/proposed/statistics-sections-20261121/fn_ti_activity_pulse2029.after.sql": "superseded proposal (list shape)",
   "supabase/proposed/measurement-reliability-20261127/03-floors-by-visitor.sql": "applied 6.12.2026; the patch holds both the pre-image (v_o8, list) and the new text (v_n8, masked object): the contract follows the new text",
 });
+
+// ---- verdicts: a check that cannot tell must say so, never pass ----
+// Files that mention the pulse function and were READ BY A PERSON, with what they were found to do. A new file is never listed without that reading.
+export const REVIEWED_UNVERIFIABLE = Object.freeze({
+  "supabase/proposed/page-views-v6-20261129/PROPOSAL.sql": { keys: [], reason: "changes the visitor classifier functions; the pulse function appears only in a comment (read 8.12.2026)" },
+  "supabase/proposed/open-activity-20261127/PROPOSAL.sql": { keys: ["content"], reason: "builds the open-activity payload (other RPC); its `content` is a list of items of that payload, not the pulse key (read 8.12.2026)" },
+});
+
+// PASS: every contract key it builds is the contract's kind, and every list/object key it builds could be read.
+// FAIL: a kind differs. UNVERIFIED: a list/object key is built by an expression that cannot be classified, or the file mentions the pulse but builds none of its keys.
+export function verdictForSql(sql, contract = loadContract(), { reviewed = null } = {}) {
+  const { mismatches, unknown } = compareSqlWithContract(sql, contract);
+  const keysSeen = sqlFindings(sql, Object.keys(contract.kinds)).length;
+  const skip = new Set(reviewed?.keys || []);
+  const open = unknown.filter(u => !skip.has(u.key));
+  if (mismatches.length) return { verdict: "FAIL", mismatches, unknown: open, keysSeen };
+  if (open.length) return { verdict: "UNVERIFIED", mismatches, unknown: open, keysSeen, why: "a list or object key is built by an expression whose kind cannot be read from the text" };
+  if (!keysSeen && !reviewed) return { verdict: "UNVERIFIED", mismatches, unknown: [], keysSeen, why: "the file mentions the pulse function but builds none of its keys: what it changes cannot be checked" };
+  return { verdict: "PASS", mismatches, unknown: [], keysSeen };
+}
+
+// The contract against a LIVE answer (read-only: `select public.fn_ti_activity_pulse2029(168)` saved as JSON). A key the contract does not know is a
+// shape nobody has read yet (UNVERIFIED); a different kind is a FAIL; a key that disappeared is a FAIL.
+export function compareContractWithLive(live, contract = loadContract()) {
+  const fail = [], unknown = [];
+  const answer = live && typeof live === "object" && !Array.isArray(live) ? live : null;
+  if (!answer) return { verdict: "FAIL", fail: ["the live answer is not an object"], unknown };
+  for (const [key, want] of Object.entries(contract.kinds)) {
+    if (!(key in answer)) { fail.push(`${key}: missing in the live answer (contract: ${want})`); continue; }
+    const got = kindOf(answer[key]);
+    if (got !== want && !(got === "null")) fail.push(`${key}: live ${got}, contract ${want}`);
+    if (want === "object" && got === "object" && contract.objects[key]) {
+      for (const [inner, kind] of Object.entries(contract.objects[key])) if (inner in answer[key] && kindOf(answer[key][inner]) !== kind && kindOf(answer[key][inner]) !== "null") fail.push(`${key}.${inner}: live ${kindOf(answer[key][inner])}, contract ${kind}`);
+      for (const inner of Object.keys(answer[key])) if (!(inner in contract.objects[key])) unknown.push(`${key}.${inner}: not in the contract`);
+    }
+  }
+  for (const key of Object.keys(answer)) if (!(key in contract.kinds)) unknown.push(`${key}: not in the contract`);
+  return { verdict: fail.length ? "FAIL" : unknown.length ? "UNVERIFIED" : "PASS", fail, unknown };
+}
