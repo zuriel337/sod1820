@@ -23,6 +23,21 @@ let failed = false;
 const pass = (m) => console.log(`PASS ${m}`);
 const fail = (m, e) => { failed = true; console.log(`FAIL ${m}${e ? ` (${String(e?.message || e).split("\n")[0].slice(0, 160)})` : ""}`); };
 const note = (m) => console.log(`NOTE ${m}`);
+const diag = async (page, label) => {
+  try {
+    const d = await page.evaluate(() => ({
+      url: location.pathname,
+      dialogs: document.querySelectorAll("[role=dialog],[aria-modal=true]").length,
+      valueButtons: document.querySelectorAll("button.sod29-gematria-value").length,
+      operands: document.querySelectorAll("[data-gem-operand]").length,
+      first: (document.querySelector("button.sod29-gematria-value") || document.querySelector("[data-gem-operand]") || {}).outerHTML?.slice(0, 160) || null,
+      crash: /משהו השתבש בטעינת הדף/.test(document.body.innerText),
+      title: document.title.slice(0, 60),
+      text: document.body.innerText.slice(0, 120).replace(/\s+/g, " "),
+    }));
+    note(`DIAG ${label} ${JSON.stringify(d)}`);
+  } catch (e) { note(`DIAG ${label} unavailable (${String(e?.message || e).slice(0, 80)})`); }
+};
 const profiles = [
   ["desktop-1440", { viewport: { width: 1440, height: 900 } }],
   ["Pixel 7", devices["Pixel 7"]],
@@ -78,11 +93,13 @@ try {
       await page.goto(`${MAIN}${POST}`, { waitUntil: "domcontentloaded", timeout });
       const control = page.locator("button.sod29-gematria-value, [data-gem-operand=value]").first();
       await control.waitFor({ timeout });
+      note(`${profile} post: control found`);
       await control.scrollIntoViewIfNeeded(); await control.click();
+      note(`${profile} post: control clicked`);
       const dialog = page.locator("[role=dialog],[aria-modal=true]").first();
       await dialog.waitFor({ timeout: 20000 });
       pass(`${profile} post ${POST}: the value control opens the number window`);
-    } catch (e) { fail(`${profile} post clickable gematria`, e); }
+    } catch (e) { fail(`${profile} post clickable gematria`, e); await diag(page, `${profile} post`); }
     note(`${profile} errors: pageerrors=${bag.pageerrors.length} console.error=${bag.console.length}${bag.pageerrors[0] ? ` first="${bag.pageerrors[0]}"` : ""}`);
     if (bag.pageerrors.some((m) => /TypeError|ReferenceError/.test(m))) fail(`${profile} uncaught TypeError/ReferenceError on the pages above`);
     await context.close();
@@ -112,7 +129,7 @@ try {
       if (!/\/number\/\d+/.test(page.url())) fail(`${profile} number flow: expected a /number/<n> page, got ${page.url().replace(MAIN, "")}`);
       await page.goBack(); await page.waitForTimeout(4000); await step("back");
       await page.goForward(); await page.waitForTimeout(8000); await step("forward");
-    } catch (e) { fail(`${profile} number flow`, e); }
+    } catch (e) { fail(`${profile} number flow`, e); await diag(page, `${profile} number flow`); }
     note(`${profile} number flow errors: pageerrors=${bag.pageerrors.length}${bag.pageerrors[0] ? ` first="${bag.pageerrors[0]}"` : ""}`);
     if (bag.pageerrors.some((m) => /TypeError|ReferenceError/.test(m))) fail(`${profile} number flow: uncaught TypeError/ReferenceError`);
     await context.close();
