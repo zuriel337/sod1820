@@ -1,0 +1,128 @@
+/* The "חישוב" button and the calculation stage (ZURIEL 8.12.2026, task 337). Loaded with whichever surface mounts them.
+   Nothing here moves on its own: a tile in a grid of forty is still; the stage appears and is gone. */
+
+/* A tile that carries the button: the link and the button are siblings inside one wrapper (a button inside a link is invalid). */
+.sod29-calcpro-tilewrap { position: relative; display: grid; min-width: 0; }
+.sod29-calcpro-tilewrap > .sod29-calcpro-tile { height: 100%; }
+.sod29-calcpro-tilewrap.has-calc > .sod29-calcpro-tile { padding-bottom: 32px; }
+/* The button's strip is the bottom 32px of the tile; the tile is tall enough that its CENTER, where a finger lands to open the Number page, is never inside that strip.
+   The classic grid sets its own (more specific) padding, so the strip is restated with at least its specificity. */
+.sod29-calcpro-grid.is-classic .sod29-calcpro-tilewrap.has-calc > .sod29-calcpro-tile { min-height: 98px; padding-bottom: 32px; }
+
+/* Doubled class: surfaces reset `button { font-size: inherit }` with a more specific selector (.sod29-calcpro button), which would otherwise blow the pill up to the tile's size. */
+.sod29-calc-btn.sod29-calc-btn {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 5px;
+  margin-inline: auto;
+  width: max-content;
+  min-height: 26px;
+  padding: 2px 12px;
+  border: 1px solid color-mix(in srgb, var(--s29-accent, currentColor) 70%, var(--s29-line, currentColor));
+  border-radius: 999px;
+  background: var(--s29-panel, transparent);
+  color: var(--s29-accent-text, var(--s29-ink, currentColor));
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  cursor: pointer;
+}
+/* The touch target is 38px tall: the visible pill plus a margin that stays inside the strip reserved at the bottom of the tile, never over the link above it. */
+.sod29-calc-btn::before { content: ""; position: absolute; inset: -6px -10px -5px; }
+.sod29-calc-btn.sod29-calc-btn:hover:not(:disabled):not(.is-open) { background: color-mix(in srgb, var(--s29-accent, currentColor) 14%, var(--s29-panel, transparent)); }
+.sod29-calc-btn.is-open { background: var(--s29-accent, currentColor); color: var(--s29-on-accent, var(--s29-panel, #fff)); }
+.sod29-calc-btn:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: 2px; }
+.sod29-calc-btn:disabled { opacity: .5; cursor: default; }
+
+/* The stage spans the whole row of the grid it opens in. */
+.sod29-calcstage {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1.5px solid color-mix(in srgb, var(--s29-accent, currentColor) 55%, var(--s29-line, currentColor));
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--s29-panel-soft, var(--s29-panel, transparent)) 94%, transparent);
+  color: var(--s29-ink, currentColor);
+  scroll-margin-block: 12px;
+}
+.sod29-calcstage:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: 2px; }
+
+.sod29-calcstage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.sod29-calcstage-head > div { display: grid; gap: 2px; min-width: 0; flex: 1 1 180px; }
+.sod29-calcstage-head span { color: var(--s29-muted, currentColor); font-size: 13px; font-weight: 600; }
+.sod29-calcstage-head strong { font-size: clamp(16px, 4vw, 20px); overflow-wrap: anywhere; }
+.sod29-calcstage-value { font-size: clamp(24px, 6vw, 32px); line-height: 1.1; font-weight: 700; }
+.sod29-calcstage-close,
+.sod29-calcstage-action {
+  min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--s29-line, currentColor); border-radius: 12px;
+  background: var(--s29-panel, transparent); color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+}
+.sod29-calcstage-action { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; white-space: nowrap; }
+.sod29-calcstage-action:disabled { opacity: .5; cursor: default; }
+.sod29-calcstage-close:hover, .sod29-calcstage-action:hover:not(:disabled) { border-color: var(--s29-accent, currentColor); }
+
+.sod29-calcstage-tabs {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  overflow-x: auto; scrollbar-width: none;
+  border-bottom: 1px solid var(--s29-line, currentColor);
+}
+.sod29-calcstage-tabs::-webkit-scrollbar { display: none; }
+.sod29-calcstage-tabs button {
+  min-height: 44px; min-width: max-content; padding: 0 12px;
+  border: 0; border-bottom: 3px solid transparent; background: transparent; color: var(--s29-muted, currentColor);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.sod29-calcstage-tabs button[aria-selected="true"] { color: var(--s29-ink, currentColor); border-bottom-color: var(--s29-accent, currentColor); }
+.sod29-calcstage-tabs button:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: -3px; }
+
+.sod29-calcstage-panel { min-width: 0; font-size: 16px; line-height: 1.7; }
+.sod29-calcstage-panel h4 { margin: 12px 0 4px; font-size: 15px; color: var(--s29-muted, currentColor); }
+.sod29-calcstage-panel p { margin: 6px 0; }
+.sod29-calcstage-panel small { display: block; color: var(--s29-muted, currentColor); font-size: 13px; line-height: 1.5; }
+.sod29-calcstage-state { color: var(--s29-muted, currentColor); }
+.sod29-calcstage-panel > .sod29-spatial-method-stage { margin-top: 0; }
+
+.sod29-calcstage-steps { display: grid; gap: 8px; }
+.sod29-calcstage-steps ol { margin: 0; padding-inline-start: 24px; display: grid; gap: 2px; }
+.sod29-calcstage-group { border: 1px solid var(--s29-line, currentColor); border-radius: 12px; padding: 4px 12px 8px; }
+.sod29-calcstage-components > li { margin-bottom: 8px; }
+.sod29-calcstage-subtotal, .sod29-calcstage-total { font-weight: 700; }
+
+.sod29-calcstage-valuelist { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sod29-calcstage-valuelist li {
+  display: inline-flex; align-items: baseline; gap: 8px; max-width: 100%;
+  padding: 4px 12px; border: 1px solid var(--s29-line, currentColor); border-radius: 12px; background: var(--s29-panel, transparent);
+}
+.sod29-calcstage-valuelist li > span { color: var(--s29-muted, currentColor); font-size: 14px; }
+.sod29-calcstage-valuelist li.is-active, .sod29-calcstage-valuelist.is-same li { border-color: var(--s29-accent, currentColor); }
+.sod29-calcstage-readout { color: var(--s29-muted, currentColor); font-size: 14px; }
+
+.sod29-calcstage-caps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sod29-calcstage-caps li {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px;
+  padding: 8px 12px; border: 1px solid var(--s29-line, currentColor); border-radius: 14px;
+}
+.sod29-calcstage-caps li > div { flex: 1 1 200px; min-width: 0; }
+.sod29-calcstage-here { color: var(--s29-muted, currentColor); font-size: 14px; font-weight: 600; }
+.sod29-calcstage-lead { color: var(--s29-muted, currentColor); font-size: 14px; }
+.sod29-calcstage-quiet-link { color: var(--s29-accent-text, var(--s29-ink, currentColor)); font-size: 14px; }
+
+.sod29-calcstage-foot { display: flex; justify-content: flex-end; }
+.sod29-calcstage-number {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; max-width: 100%;
+  border-radius: 999px; background: var(--s29-accent, currentColor); color: var(--s29-on-accent, var(--s29-panel, #fff));
+  font-weight: 700; text-decoration: none;
+}
+.sod29-calcstage-number:focus-visible { outline: 3px solid var(--s29-ink, currentColor); outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .sod29-calcstage { padding: 10px; border-radius: 16px; }
+  .sod29-calcstage-tabs button { padding: 0 8px; font-size: 14px; }
+  .sod29-calcstage-foot { justify-content: stretch; }
+  .sod29-calcstage-number { width: 100%; justify-content: center; }
+  .sod29-calcstage-action { width: 100%; }
+}

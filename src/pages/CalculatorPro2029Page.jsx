@@ -15,6 +15,9 @@ import CalculatorOpening2029 from "../components/gematria2029/CalculatorOpening2
 import CalculatorDuo2029 from "../components/gematria2029/CalculatorDuo2029.jsx";
 import CalculatorLedgerCard2029 from "../components/gematria2029/CalculatorLedgerCard2029.jsx";
 import CalculatorAiAnalysis2029 from "../components/gematria2029/CalculatorAiAnalysis2029.jsx";
+import CalculationButton2029, { useGridColumns2029, useOneOpenCalculation2029 } from "../components/gematria2029/CalculationButton2029.jsx";
+import ElsOperationMeter2029 from "../components/experience2029/ElsOperationMeter2029.jsx";
+import { lastIndexOfGridRow, tileHasCalculation } from "../lib/research/calculationStageModel2029.js";
 import { emit } from "../lib/events.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useCalculatorRow, useMethodLedger } from "../lib/research/useCalculatorRow.js";
@@ -37,11 +40,14 @@ import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
 // Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
 const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
+// The calculation stage (ZURIEL 8.12.2026, task 337) is a host around the one canonical SpatialMethodStage2029 and is requested only when a "חישוב" button is pressed (Speed Law): never a static import.
+const CalculationStageHost2029 = React.lazy(() => import("../components/gematria2029/CalculationStageHost2029.jsx"));
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "—";
 const EXAMPLES = Object.freeze(["אהבה", "משיח", "David"]);
 const CORE_FAMILY_KEY = "base";
+const CALC_STAGE_ID = "calcpro-calculation-stage";
 // Methods this calculator does not show (ZURIEL 21.11.2026: "סידורי"). The engine and the registry keep them; a link that names one opens on
 // the default method instead (the existing fallback when a method is not among the rows).
 const HIDDEN_METHOD_KEYS = new Set(["סידורי"]);
@@ -68,7 +74,7 @@ const CALCULATOR_ORIENTATION_COPY = Object.freeze({
   body: "הקלידו שם, מילה או ביטוי: כל שיטה מציגה ערך משלה. בחרו שיטה כדי לראות את הצעדים שלה; בלשונית למד תמצאו הדרכה עם הביטוי שהקלדתם.",
 });
 
-const MethodTile = React.memo(function MethodTile({ method, active, sameCount, onChoose, equivalentTo = null, href = null, onOpen = null, idle = false }) {
+const MethodTile = React.memo(function MethodTile({ method, active, sameCount, onChoose, equivalentTo = null, href = null, onOpen = null, idle = false, calculation = null }) {
   const unavailable = calculationAvailabilityLabel(method);
   const note = idle ? null : equivalentTo ? `≡ זהה ל${equivalentTo}` : method.previewOnly
     ? (method.pendingNote || "מיידי")
@@ -85,11 +91,18 @@ const MethodTile = React.memo(function MethodTile({ method, active, sameCount, o
     </>
   );
   if (href && !idle) {
-    return (
+    const link = (
       <Link to={href} className={tileClass} state={{ sodResearchIntent: "continue" }} aria-current={active ? "true" : undefined} data-method={method.methodKey} data-preview-state="verified" onClick={(event) => onOpen?.(method, event)}>
         {inner}
       </Link>
     );
+    // "חישוב" is a SIBLING of the link, never inside it: pressing the tile still opens the Number page with the exact expression and method; pressing the button opens the stage below the row.
+    return calculation ? (
+      <div className="sod29-calcpro-tilewrap has-calc" data-calculation-open={calculation.open ? "true" : undefined}>
+        {link}
+        <CalculationButton2029 methodKey={method.methodKey} methodLabel={method.publicLabel || method.label} open={calculation.open} controlsId={calculation.controlsId} onToggle={calculation.onToggle} />
+      </div>
+    ) : link;
   }
   return (
     <button
@@ -237,6 +250,10 @@ function ProExperience() {
   const [showOpening, setShowOpening] = useState(false);
   const [shareId, setShareId] = useState(() => makeCalculatorShareId());
   const [shareDiscovery, setShareDiscovery] = useState(null);
+  // One calculation stage open at a time; typing a new expression closes it. The grid element is held in state so its column count is measured once the results mount.
+  const calc = useOneOpenCalculation2029(info.expression);
+  const [gridEl, setGridEl] = useState(null);
+  const gridColumns = useGridColumns2029(gridEl);
 
   useEffect(() => {
     emit("calculator_2029", "calculator_view", { props: { surface: "professional", entry: seedExpression ? "handoff" : "direct" } });
@@ -383,6 +400,42 @@ function ProExperience() {
     if (item?.phrase) openNumber(item.phrase);
   };
 
+  // ONE way to carry a calculation to the Number page by a link (the tile and the end of a calculation stage): the exact expression and method travel, the way back is saved.
+  const rememberNumberDestination = useCallback((method, kind = null) => {
+    const destination = buildCalculatorNumberNavigation(buildCalculationSelection(info.expression, method), location, research.context);
+    if (destination) research.setResearchContext?.(destination.context);
+    emit("calculator_2029", "classic_tile_opened", { props: { surface: "professional", method: method.methodKey, ...(kind ? { kind } : null) } });
+  }, [info.expression, location, research]);
+
+  const isPlainClick = (event) => !(event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey);
+
+  // The five capabilities are separate and each keeps its owner; the stage only HANDS OVER to them through the same handlers the inspector uses (no second implementation).
+  const focusSection = useCallback((id) => {
+    requestAnimationFrame(() => {
+      const el = typeof document !== "undefined" ? document.getElementById(id) : null;
+      if (!el) return;
+      el.scrollIntoView?.({ block: "center" });
+      el.focus?.({ preventScroll: true });
+    });
+  }, []);
+  const toggleOpening = () => setShowOpening((value) => !value);
+  const researchActions = {
+    opening: { onClick: () => { setShowOpening(true); focusSection("calcpro-inspector"); } },
+    lens: { onClick: () => focusSection("calcpro-lens") },
+    direct: { onClick: () => focusSection("calcpro-direct"), disabled: actionsLocked },
+    raziel: { onClick: openRaziel, disabled: actionsLocked },
+  };
+  const researchExtras = canonicalSelection ? [
+    { key: "heichal", title: "היכל המחקר", hint: "המשך המחקר בהיכל עם אותה בחירה.", label: PUBLIC_READING_RELEASE ? "בעתיד" : "חקור בהיכל", onClick: openHeichal, disabled: actionsLocked || PUBLIC_READING_RELEASE },
+  ] : [];
+
+  const toggleCalculation = useCallback((methodKey, event) => {
+    const opening = calc.openKey !== methodKey;
+    calc.toggle(methodKey, event);
+    // The stage and the inspector speak about the same method: opening a stage selects it (the other views choose a method the same way).
+    if (opening) setSelectedKey(methodKey);
+  }, [calc]);
+
   const handleLensProjection = useCallback((data) => {
     if (!canonicalSelection) return;
     const items = Array.isArray(data?.items) ? data.items : [];
@@ -462,28 +515,48 @@ function ProExperience() {
   // exactly like the legacy calculator; tiles without a reportable value stay local buttons.
   // Gadol-family methods with no final letters are shown as "≡ identical to base" (locked law), not as a separate finding.
   const classicMethods = useMemo(() => familyGroups.flatMap((group) => group.methods), [familyGroups]);
+  // The stage opens directly after the LAST tile of the row that holds the pressed tile (the grid's real column count, measured), spanning the whole row.
+  const stageMethod = !emptyInput && calc.openKey ? classicMethods.find((method) => method.methodKey === calc.openKey && tileHasCalculation(method)) || null : null;
+  const stageAfterIndex = stageMethod ? lastIndexOfGridRow(classicMethods.indexOf(stageMethod), gridColumns, classicMethods.length) : -1;
   const classicView = hasAnyResults ? (
     <section className="sod29-calcpro-classic" aria-label="כל השיטות">
-      <div className={`sod29-calcpro-grid is-classic${emptyInput ? " is-idle-grid" : ""}`}>
-        {classicMethods.map((method) => (
-          <MethodTile
-            key={method.methodKey}
-            method={method}
-            active={!emptyInput && method.methodKey === selectedKey}
-            idle={emptyInput}
-            sameCount={method.previewOnly ? 0 : Math.max(0, (valueCounts.get(Number(method.computedValue)) || 1) - 1)}
-            equivalentTo={info.hebrewApplicable && GADOL_BASE[method.methodKey] && !hasSofiot(info.expression) ? GADOL_BASE[method.methodKey] : null}
-            href={method.previewOnly || !isReportableValue(method.computedValue)
-              ? null
-              : numberExpressionFocusHref(method.computedValue, { expression: info.expression, method: method.methodKey })}
-            onOpen={(opened, event) => {
-              if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              const destination = buildCalculatorNumberNavigation(buildCalculationSelection(info.expression, opened), location, research.context);
-              if (destination) research.setResearchContext?.(destination.context);
-              emit("calculator_2029", "classic_tile_opened", { props: { surface: "professional", method: opened.methodKey } });
-            }}
-            onChoose={chooseMethod}
-          />
+      <div className={`sod29-calcpro-grid is-classic${emptyInput ? " is-idle-grid" : ""}`} ref={setGridEl}>
+        {classicMethods.map((method, index) => (
+          <React.Fragment key={method.methodKey}>
+            <MethodTile
+              method={method}
+              active={!emptyInput && method.methodKey === selectedKey}
+              idle={emptyInput}
+              sameCount={method.previewOnly ? 0 : Math.max(0, (valueCounts.get(Number(method.computedValue)) || 1) - 1)}
+              equivalentTo={info.hebrewApplicable && GADOL_BASE[method.methodKey] && !hasSofiot(info.expression) ? GADOL_BASE[method.methodKey] : null}
+              href={method.previewOnly || !isReportableValue(method.computedValue)
+                ? null
+                : numberExpressionFocusHref(method.computedValue, { expression: info.expression, method: method.methodKey })}
+              onOpen={(opened, event) => { if (isPlainClick(event)) rememberNumberDestination(opened); }}
+              onChoose={chooseMethod}
+              calculation={!emptyInput && tileHasCalculation(method)
+                ? { open: calc.openKey === method.methodKey, controlsId: CALC_STAGE_ID, onToggle: toggleCalculation }
+                : null}
+            />
+            {index === stageAfterIndex && stageMethod ? (
+              <React.Suspense fallback={<div className="sod29-calcstage" role="status" aria-busy="true"><ElsOperationMeter2029 phrase="טוען את במת ההמחשה" /><span>טוען את ההמחשה…</span></div>}>
+                <CalculationStageHost2029
+                  key={stageMethod.methodKey + "::" + info.expression}
+                  id={CALC_STAGE_ID}
+                  expression={info.expression}
+                  methodKey={stageMethod.methodKey}
+                  methodLabel={stageMethod.publicLabel || stageMethod.label}
+                  resultValue={Number(stageMethod.computedValue)}
+                  method={stageMethod}
+                  rows={classicMethods}
+                  actions={canonicalSelection?.methodKey === stageMethod.methodKey ? researchActions : null}
+                  extraActions={canonicalSelection?.methodKey === stageMethod.methodKey ? researchExtras : null}
+                  onNumberOpen={(event) => { if (isPlainClick(event)) rememberNumberDestination(stageMethod, "calculation_stage"); }}
+                  onClose={calc.close}
+                />
+              </React.Suspense>
+            ) : null}
+          </React.Fragment>
         ))}
       </div>
     </section>
@@ -654,11 +727,11 @@ function ProExperience() {
 
         <aside className="sod29-calcpro-side">
           {canonicalSelection ? (
-            <section className="sod29-calcpro-inspector" data-calculation-selection={canonicalSelection.methodKey}>
+            <section className="sod29-calcpro-inspector" id="calcpro-inspector" tabIndex={-1} data-calculation-selection={canonicalSelection.methodKey}>
               <h4>הבחירה שלך · {canonicalSelection.expression} · {canonicalSelection.methodLabel}</h4>
               <div className="sod29-calcpro-actions">
                 <button type="button" className="is-primary" onClick={() => openNumber()}>גלה הכל על {fmt(canonicalSelection.resultValue)} ←</button>
-                <button type="button" onClick={() => setShowOpening((value) => !value)} aria-expanded={showOpening}>
+                <button type="button" onClick={toggleOpening} aria-expanded={showOpening}>
                   {showOpening ? "סגור פתיחה" : "ראה פתיחה"}
                 </button>
                 <Link to={"/beit-midrash/" + encodeURIComponent(canonicalSelection.methodKey)}>למד את השיטה</Link>
@@ -670,11 +743,13 @@ function ProExperience() {
           ) : null}
 
           {canonicalSelection && !actionsLocked ? (
-            <CalculatorAiAnalysis2029
-              selection={canonicalSelection}
-              ledger={ledgerState?.ledger || null}
-              sameValueLabels={sameValueMethods.map((method) => `${method.publicLabel || method.label}=${method.computedValue}`)}
-            />
+            <div id="calcpro-direct" tabIndex={-1}>
+              <CalculatorAiAnalysis2029
+                selection={canonicalSelection}
+                ledger={ledgerState?.ledger || null}
+                sameValueLabels={sameValueMethods.map((method) => `${method.publicLabel || method.label}=${method.computedValue}`)}
+              />
+            </div>
           ) : null}
 
           {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
@@ -684,13 +759,15 @@ function ProExperience() {
           ) : null}
 
           {canonicalSelection ? (
-            <MethodLens2029
-              selection={canonicalSelection}
-              compact
-              onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
-              onProjection={handleLensProjection}
-              onOpenExpression={openExpression}
-            />
+            <div id="calcpro-lens" tabIndex={-1}>
+              <MethodLens2029
+                selection={canonicalSelection}
+                compact
+                onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
+                onProjection={handleLensProjection}
+                onOpenExpression={openExpression}
+              />
+            </div>
           ) : null}
 
           {shareUrl ? (
