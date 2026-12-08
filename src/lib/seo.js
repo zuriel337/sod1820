@@ -1,6 +1,7 @@
 // ניהול SEO צד-לקוח ל-SPA: כותרת, תיאור, canonical, Open Graph ו-Twitter.
 // ה-SPA מוגש כ-index.html יחיד, ולכן כל דף מעדכן את התגיות בעצמו בעת טעינה.
 import { resolveThumb, isVideoUrl } from "./thumbResolve.js"; // Thumbnail Validity Gate — thumbnail=תמונה בלבד
+import { decodePublicEntities } from "./presentation/htmlEntities.js";
 
 // כתובת האתר הקנונית (דומיין המותג). לשנות כאן אם הדומיין משתנה.
 export const SITE_URL = "https://sod1820.co.il";
@@ -74,15 +75,19 @@ function upsertLink(rel, href) {
  * @param {string} [o.section]       קטגוריה ראשית — למאמרים (article:section)
  */
 // The site name is added once, here, for every page: a caller that already ends its title with it ("העולם · SOD1820", "ספר · SOD1820") must not get it twice.
+// Titles that arrive from WP-shaped sources carry HTML entities (&quot;, &#8211;). The tab, og:title, twitter:title, the Article headline and the GA4 page_title
+// (measurement reads this same <title>) must show the text, never the entity: decoded here once, as plain text (every sink below sets text or an attribute, never HTML).
 export function composeSeoTitle(title) {
-  const text = String(title ?? "").trim();
+  const text = decodePublicEntities(String(title ?? "")).trim();
   if (!text) return SITE_NAME;
   return text === SITE_NAME || text.endsWith(` · ${SITE_NAME}`) ? text : `${text} · ${SITE_NAME}`;
 }
 export function applySeo(o = {}) {
   if (typeof document === "undefined") return;
   const description = o.description || DEFAULT_DESC;
+  if (o.fullTitle) o = { ...o, fullTitle: decodePublicEntities(String(o.fullTitle)).trim() };
   const title = o.fullTitle ? o.fullTitle : composeSeoTitle(o.title);
+  const plainTitle = decodePublicEntities(String(o.title ?? "")).trim();
   const path = o.path != null ? o.path : window.location.pathname;
   const canonical = SITE_URL + (path === "/" ? "" : path);
   const image = o.image || DEFAULT_IMAGE;
@@ -112,7 +117,7 @@ export function applySeo(o = {}) {
   upsertMeta("property", "og:description", description);
   upsertMeta("property", "og:url", canonical);
   upsertMeta("property", "og:image", image);
-  upsertMeta("property", "og:image:alt", o.title || SITE_NAME);
+  upsertMeta("property", "og:image:alt", plainTitle || SITE_NAME);
 
   upsertMeta("name", "twitter:card", "summary_large_image");
   upsertMeta("name", "twitter:title", title);
@@ -139,7 +144,7 @@ export function applySeo(o = {}) {
     setJsonLd("sod-article-ld", {
       "@context": "https://schema.org",
       "@type": "Article",
-      headline: (o.title || "").slice(0, 110),
+      headline: plainTitle.slice(0, 110),
       description,
       image: [image],
       datePublished: o.publishedTime || undefined,
