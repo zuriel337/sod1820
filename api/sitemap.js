@@ -376,6 +376,8 @@ export default async function handler(req, res) {
   // ── דפי מספר → /number/:n — יהלומים: גלריות ∪ גימטריה עשירה(≥20) ∪ התכנסויות (RPC sitemap_numbers).
   // כולל lastmod (אות re-crawl לתבנית ה-story-top) + priority לפי עושר. ספרה בודדת מפנה ל-/sulamot → ≥10.
   if (!contentOnly) {
+  const sourceNumbers = async urls => {
+  let failed = false;
   try {
     // S-63: PostgREST answers at most 1,000 rows per request, and the admitted numbers are 1,273, so one call listed only the first 1,000 (10-1066) and left out
     // every admitted number above them. The same reader that decides a number document (src/lib/admittedNumbers2029.js) takes the set in complete pages with an
@@ -389,18 +391,26 @@ export default async function handler(req, res) {
         urls.push({ loc: '/number/' + n, lastmod: row.lastmod || undefined, changefreq: 'monthly', priority: row.priority || '0.6' });
       }
     }
-  } catch (e) { if (foundation) foundationSourceFailed = true; }
+  } catch (e) { if (foundation) failed = true; }
+  return failed;
+  };
 
   // ── דפי ביטוי מאומתים → /number/:phrase — אותו SSOT של robots בעמוד עצמו.
   // רק verified + published + visible מתוך sitemap_phrases_v1; ביטוי מספרי נשאר בבעל-המספר.
+  const sourcePhrases = async urls => {
+  let failed = false;
   try {
     if (!req.sitemapExcludePhrases) {
       const phrases = await fetchAll('sitemap_phrases_v1?select=phrase,lastmod&order=phrase.asc', { concurrentPages: productionReading ? 3 : 1 });
       urls.push(...phraseUrls(phrases));
     }
-  } catch (e) { if (foundation) foundationSourceFailed = true; }
+  } catch (e) { if (foundation) failed = true; }
+  return failed;
+  };
 
   // ── צירי התכנסות מאושרים → /topic/:slug ──
+  const sourceTopics = async urls => {
+  let failed = false;
   try {
     const topics = await fetchAll('topic_cards_public?select=slug,approved_at,created_at');
     for (const t of topics) {
@@ -408,11 +418,15 @@ export default async function handler(req, res) {
       const lastmod = (t.approved_at || t.created_at || '').slice(0, 10) || undefined;
       urls.push({ loc: '/topic/' + encodeURIComponent(t.slug), lastmod, changefreq: 'weekly', priority: '0.7' });
     }
-  } catch (e) { if (productionReading) foundationSourceFailed = true; }
+  } catch (e) { if (productionReading) failed = true; }
+  return failed;
+  };
 
   // ── אור הגאולה → /or-geula/video/:id (Open Index Law, ZURIEL 24.11.2026): every titled public item that is not a self-hosted
   // video (those are listed above through the unified video projection). The same public reader and source-title decision as the
   // page itself; an item still waiting for its title is listed as soon as the automation gives it one.
+  const sourceOrGeula = async urls => {
+  let failed = false;
   try {
     if (productionReading) {
       const readRows = async (table, params) => {
@@ -429,8 +443,12 @@ export default async function handler(req, res) {
         more = index.hasMore;
       }
     }
-  } catch { if (productionReading) foundationSourceFailed = true; }
+  } catch { if (productionReading) failed = true; }
+  return failed;
+  };
 
+  const sourceForum = async urls => {
+  let failed = false;
   try {
     if (productionReading) {
       const readRows = async (table, params) => {
@@ -453,9 +471,13 @@ export default async function handler(req, res) {
         urls.push({ loc: '/forum/' + encodeURIComponent(t.id), lastmod, changefreq: 'weekly', priority: '0.6' });
       }
     }
-  } catch { if (productionReading) foundationSourceFailed = true; }
+  } catch { if (productionReading) failed = true; }
+  return failed;
+  };
 
   // ── צפנים ציבוריים → /codes/:slug: הספרייה המרכזית (מאושר) וצופן שבעליו מציג בדף שלו (self_published); פרטי לעולם לא ──
+  const sourceCodes = async urls => {
+  let failed = false;
   try {
     if (foundation && !productionReading) throw new Error("outside-public-foundation");
     const codes = await fetchAll('els_records?select=slug,created_at&or=(status.eq.published,self_published.eq.true)&visibility=eq.public');
@@ -464,11 +486,15 @@ export default async function handler(req, res) {
       const lastmod = (c.created_at || '').slice(0, 10) || undefined;
       urls.push({ loc: '/codes/' + encodeURIComponent(c.slug), lastmod, changefreq: 'monthly', priority: '0.7' });
     }
-  } catch (e) { if (productionReading) foundationSourceFailed = true; }
+  } catch (e) { if (productionReading) failed = true; }
+  return failed;
+  };
 
   // ── ספרים משוחררים → /book/:slug (nodes.type='book', is_active=true — אותו שער-שחרור
   //    שה-Book Hub עצמו כבר משתמש בו לרשימת-הספרים הציבורית; רק metadata/label ציבוריים,
   //    לא research_objects, exactly-once per book) ──
+  const sourceBooks = async urls => {
+  let failed = false;
   try {
     if (foundation && !productionReading) throw new Error("outside-public-foundation");
     const books = await fetchAll('nodes?select=' + (productionReading
@@ -496,10 +522,14 @@ export default async function handler(req, res) {
       const lastmod = (b.created_at || '').slice(0, 10) || undefined;
       urls.push({ loc: '/book/' + encodeURIComponent(slug), lastmod, changefreq: 'weekly', priority: '0.7' });
     }
-  } catch (e) { if (productionReading) foundationSourceFailed = true; }
+  } catch (e) { if (productionReading) failed = true; }
+  return failed;
+  };
 
   // ── דפי הכתבים → /community/researcher/:slug (contributors עם slug/code) ──
   // המשטח הציבורי/SEO של כל חוקר — קיר-ההצלבות, האוצרות והרמזים שלו. אותו slug שה-OG מזהה (code||slug).
+  const sourceResearchers = async urls => {
+  let failed = false;
   try {
     if (foundation && !productionReading) throw new Error("outside-public-foundation");
     const cons = await fetchAll('contributors?select=slug,code' + (productionReading
@@ -515,7 +545,21 @@ export default async function handler(req, res) {
       seen.add(slug);
       urls.push({ loc: '/community/researcher/' + encodeURIComponent(slug), changefreq: 'weekly', priority: '0.6' });
     }
-  } catch (e) { if (productionReading) foundationSourceFailed = true; }
+  } catch (e) { if (productionReading) failed = true; }
+  return failed;
+  };
+
+  // S5 (337, 8.12.2026): the sources above are independent of each other, yet they were read one after the other: the catalog part took the SUM of
+  // 27 reads (measured 8.8-10.7 s, docs/reviews/sitemap-catalog-lanes-20261208). When the phrase pager is not part of the response (the partitioned
+  // maps), they now run in three lanes - the existing bound of three concurrent reads - and their rows are appended in the original source order,
+  // so the XML, every priority/lastmod and the fail-closed 503 are unchanged. With phrases included (the full single map) nothing overlaps, as before.
+  const sourceRuns = [sourceNumbers, sourcePhrases, sourceTopics, sourceOrGeula, sourceForum, sourceCodes, sourceBooks, sourceResearchers];
+  const sourceLanes = req.sitemapExcludePhrases ? [[0, 1, 2, 5], [3, 7], [4, 6]] : [sourceRuns.map((_, index) => index)];
+  const sourceResults = new Array(sourceRuns.length);
+  await Promise.all(sourceLanes.map(async lane => {
+    for (const index of lane) { const rows = []; sourceResults[index] = { rows, failed: await sourceRuns[index](rows) }; }
+  }));
+  for (const result of sourceResults) { urls.push(...result.rows); if (result.failed) foundationSourceFailed = true; }
 
   }
   if (foundationSourceFailed) { res.setHeader("Cache-Control", "no-store"); return res.status(503).send("sitemap source unavailable"); }
