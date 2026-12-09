@@ -200,6 +200,9 @@ async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
             console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
             const alignment = await measurePostLineAlignment(page);
             console.log(`ALIGN Post ${profile} ${theme} ${path} ${JSON.stringify(alignment)}`);
+            // What the reader actually sees (read-only): the h1 and the first words of the article body, to compare with the stored text of the Post.
+            const shown = await page.evaluate(() => { const art = document.querySelector('article.sod29-reading-post'); const body = art?.querySelector('.sod29-reading-source, .research-reading, [data-reading-timeline]') ?? art; const text = (body?.innerText ?? '').replace(/\s+/g, ' ').trim(); return { h1: (art?.querySelector('h1')?.textContent ?? '').replace(/\s+/g, ' ').trim(), length: text.length, head: text.slice(0, 260) }; });
+            console.log(`POSTTEXT Post ${profile} ${theme} ${path} ${JSON.stringify(shown)}`);
             assert.ok(!sources.issues.length && !(visual instanceof Error) && !alignment.issueCount,
               [...sources.issues, visual instanceof Error ? visual.message : '', ...alignment.issues].filter(Boolean).join(' · '));
             console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(visual)}`);

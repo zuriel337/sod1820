@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-09T04:58:00.484Z",
- "base": "93c2b98b05735c62ae661af6df0153749ce725fd",
- "fingerprint": "f9cec0b613fb825e8dfc",
+ "generated": "2026-12-09T09:12:45.534Z",
+ "base": "574447da1b4709a88b7e71ddb1978ce6dba78721",
+ "fingerprint": "9a8a54a23f576391d886",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
@@ -36,6 +36,7 @@
   "src/lib/research/postsTaxonomy2029Route.js",
   "src/lib/research/publicPostBoundary.js",
   "src/lib/research/realityMap2029.js",
+  "src/lib/research/realityMapHero2029.js",
   "src/lib/research/timeline2029.js"
  ],
  "note": "Posts (imported or written on the site) whose exact stored source (and voice) was proven to give the browser's article on the server (scripts/build-article-first-proofs.mjs). Keyed by post id; the value is the proof key (postArticleProofKey2029). Valid only for the pipeline code and server DOM of `fingerprint` (scripts/lib/article-first-fingerprint.mjs).",

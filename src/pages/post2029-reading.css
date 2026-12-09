@@ -1875,3 +1875,29 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
   .post-connections:not(.is-open) .k29-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .post-connections .k29-cat{flex:none;white-space:nowrap}
 }
+
+/* Run 58 (ZURIEL, 9.12.2026): the classic opening (no data-hero-kind) has no fit rule, so on a low screen the details row can land exactly under the fixed
+   Command Island (post 1160 at 390px). Same principle as the map opening (post2029-reality-map-hero.css): when the stack cannot end above the island,
+   the page scrolls naturally and the part under the title (help control where it sits in the flow, details, actions) starts below the island; nothing is removed.
+   It starts at 640px of height for every title and at 780px for a long title (data-title-long, 8 words or more, set by the page and by the article-first document alike).
+   The island, the dock and the acceptance gate are untouched. */
+@media (max-height:640px){
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid{min-block-size:calc(100svh + 30px)}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy{display:flex;flex-direction:column;flex:1 0 auto}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy>*{order:0}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-post-details{margin-block-start:auto}
+  @media (max-width:760px){
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-orientation-host:not(:empty){margin-block-start:auto}
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
+  }
+}
+@media (max-height:780px){
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-grid{min-block-size:calc(100svh + 30px)}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-copy{display:flex;flex-direction:column;flex:1 0 auto}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-copy>*{order:0}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-post-details{margin-block-start:auto}
+  @media (max-width:760px){
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty){margin-block-start:auto}
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
+  }
+}
