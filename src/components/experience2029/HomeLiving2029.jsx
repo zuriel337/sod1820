@@ -116,6 +116,8 @@ function useFastPreview(needed) {
 }
 
 /* ───────────────────────── opening ───────────────────────── */
+// The two gates beside the search (ZURIEL, 9.12.2026): /start, and the public language introduction (post 5018), the destination /start offers as "שבילי שפה".
+const LANGUAGE_GATE = publicPostHref({ slug: "chibur-bein-hasafot-mafteach-lagan" });
 function Opening({ lead, midrashOpen, journeyLocked, worldOpen, corePublic, onNavigate }) {
   const crown = <svg className="hl29-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22 L6 7 L14 15 L20 3 L26 15 L34 7 L37 22 Z M3 24h34" /></svg>;
   return <section className="hl29-open" aria-label={HOME_FIRST_WORDS.heading} data-home-living="opening">
@@ -124,9 +126,9 @@ function Opening({ lead, midrashOpen, journeyLocked, worldOpen, corePublic, onNa
       {crown}
       <h1>{HOME_FIRST_WORDS.heading}</h1>
       <p className="hl29-lead">{T.openLead}</p>
-      <p className="hl29-sub">{T.openSub}</p>
       <p className="hl29-text">{HOME_FIRST_WORDS.lead}</p>
       <HomeSearch2029 onNavigate={onNavigate} />
+      <nav className="hl29-gates" aria-label={T.gates} data-home-gates="start-language"><Link to="/start">{T.gateStart}</Link><Link to={LANGUAGE_GATE}>{T.gateLanguage}</Link></nav>
       <nav className="hl29-entries" aria-label={T.entrances}>
         {midrashOpen ? <Link to="/beit-midrash">{T.entryMidrash}</Link> : null}
         {journeyLocked ? null : <Link to="/2029/journey">{T.entryJourney}</Link>}

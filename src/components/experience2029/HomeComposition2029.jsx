@@ -413,11 +413,13 @@ function HomeWeekLine({ pulse, before }) {
 }
 
 // ZURIEL 2.12.2026: the opening carries the name, one gematria line (lib/research/homeGematriaLine2029.js) and the search (no tagline line); the search offers where to look (posts, a number or phrase, the calculator).
+// Second home gate (ZURIEL, 9.12.2026): the public language introduction (post 5018), the same destination /start offers as "שבילי שפה".
+const HOME_LANGUAGE_GATE = publicPostHref({ slug: "chibur-bein-hasafot-mafteach-lagan" });
 function HomeOpening({ onNavigate }) {
   return <section className="h29-royal-opening r29 r29-hall" data-home-royal-opening>
     <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={23} /></span>
     <div><h1>{HOME_FIRST_WORDS.heading}</h1>
-      <div className="h29-royal-cta"><Link className="r29-btn is-primary" to="/start">התחילו לחקור</Link><Link className="r29-btn is-quiet" to={HOME_FIRST_WORDS.series.href}>{HOME_FIRST_WORDS.series.label}</Link></div></div>
+      <div className="h29-royal-cta" data-home-gates="start-language"><Link className="r29-btn is-primary" to="/start">כאן מתחילים</Link><Link className="r29-btn is-primary" to={HOME_LANGUAGE_GATE}>שבילי שפה</Link><Link className="r29-btn is-quiet" to={HOME_FIRST_WORDS.series.href}>{HOME_FIRST_WORDS.series.label}</Link></div></div>
     <HomeGematriaLine2029 />
     <HomeSearch2029 onNavigate={onNavigate} />
   </section>;
@@ -440,7 +442,7 @@ function HomeEntryBand({ journeyLocked, midrashOpen }) {
     {/* ZURIEL 18.11.2026: Life Journey appears once on Home; while it is locked only the "כלים וכניסות" tile names it. */}
     {journeyLocked
       ? null
-      : <Link className="h29-entry k29-rv" to="/2029/journey" data-home-entry="life-journey"><span className="h29-entry-k">מסע החיים · פרומו</span><strong>מסע קצר עם השם והתאריך שלכם</strong><small>מתחילים כאן</small></Link>}
+      : <Link className="h29-entry k29-rv" to="/2029/journey" data-home-entry="life-journey"><span className="h29-entry-k">מסע החיים · פרומו</span><strong>מסע קצר עם השם והתאריך שלכם</strong><small>פותחים את המסע</small></Link>}
   </section>;
 }
 
@@ -620,7 +622,7 @@ export default function HomeComposition2029({
           : <Link className="h29-portion k29-rv" to="/2029/posts" data-home-archive="posts"><span className="h29-portion-h"><NavigationIcon2029 name="books" />ארכיון</span><small>שנים של פוסטים, לפי שנה ונושא</small></Link>}
         {journeyLocked
           ? <div className="h29-portion k29-rv is-locked" aria-disabled="true" data-home-life-journey="locked"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים · נעול</span><small>ייפתח לאחר השלמת ההגדרה</small></div>
-          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מתחילים כאן</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
+          : <Link className="h29-portion k29-rv" to="/2029/journey" data-home-life-journey="open"><span className="h29-portion-h"><NavigationIcon2029 name="door" />מסע החיים</span><small>מסע קצר עם השם והתאריך שלכם</small></Link>}
         <button className="h29-portion k29-rv" type="button" onClick={onOpenWorkspace} data-home-user-area="open"><span className="h29-portion-h"><NavigationIcon2029 name="community" />האזור האישי שלי</span><small>חשבון, פרופיל והדברים ששמרתם</small></button>
       </div>
     </Section>
