@@ -1510,6 +1510,8 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--s29-ink)!important}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:var(--post-link-a)!important;font-weight:950}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]):not(.sod29-gematria-hero){font-size:1.18em}
+/* Day and Parchment: a gold deepened toward the page ink (same hue family as --post-link-a) so a number reads at 4.5:1 or more; Night keeps the living yellow. */
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:color-mix(in srgb,var(--post-link-a) 74%,var(--s29-ink))!important}
 
 /* Authored Jetpack tiles keep their media/order; obsolete fixed row heights
    cannot let them overlap the rest of the Post or cover its controls. */
