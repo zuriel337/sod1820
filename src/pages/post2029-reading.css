@@ -1506,6 +1506,8 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
    WORDS keep the text ink and the NUMBER is the bright, bold value (the relation-yellow family: bright at night, deeper amber on light and parchment, through --post-link-a, so Day
    and Parchment keep their contrast). Expression and number stay two separate buttons (§14.15 item 11); the line is centred; a method other than the regular one is named by the
    existing [data-sod-method] line under it. Only marked lines change: every other Post keeps its row styling. */
+/* Design V2 §14.14 item 4 (rendered width): a displayed block of up to two rendered lines is centred; set by postLineAlignment2029.js for every Post. */
+.sod29-reading-source [data-sod-lines="center"]{text-align:center!important}
 .sod29-reading-source [data-sod-gem-numbers]{text-align:center!important}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--s29-ink)!important}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:var(--post-link-a)!important;font-weight:950}
