@@ -22,7 +22,7 @@ export const CALCULATION_CAPABILITIES = Object.freeze([
   Object.freeze({ key: "illustration", label: "המחשת חישוב", hint: "איך השיטה מגיעה למספר, צעד אחר צעד. זה מה שמוצג כאן." }),
   Object.freeze({ key: "opening", label: "פתיחה מצטברת", hint: "פירוק הביטוי למילים ולחלקים דרך אותו מנוע קנוני. לא שיטה חדשה." }),
   Object.freeze({ key: "lens", label: "עדשת שיטה", hint: "ביטויים אחרים שמאומתים באותה שיטה ובאותו ערך, עם הפרדה בין עצמאי לתלוי." }),
-  Object.freeze({ key: "direct", label: "פענוח ישיר", hint: "ניתוח בפעולה מפורשת, בלי רזיאל ובלי זיכרון אישי." }),
+  Object.freeze({ key: "direct", label: "פענוח ישיר", hint: "פרשנות בלחיצה: הפרשן (Claude), האנליטי (Gemini) והשוואה, בשיטה אחת או בכולן. בלי רזיאל ובלי זיכרון אישי." }),
   Object.freeze({ key: "raziel", label: "רזיאל", hint: "ליווי ושיחה על הבחירה הזאת. אינו מחשב ואינו מכריע." }),
 ]);
 

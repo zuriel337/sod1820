@@ -766,9 +766,11 @@ async function getNameReading({ kind, nameReading, again, surface }) {
   } catch { return refuse('unavailable'); }
 }
 
-export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null }) {
+// envelope:true (direct decoding, ZURIEL 8.12.2026) returns {ok, analysis, engine, model} | {ok:false, error, quota?} instead of a bare string/null, so the reader is told WHY
+// there is no answer (quota, a provider that is not configured, empty). Additive: every caller that does not send it keeps the exact previous behavior.
+export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null, envelope = false }) {
   if (nameReading) return getNameReading({ kind, nameReading, again, surface });
-  if (!supabase) return null;
+  if (!supabase) return envelope ? { ok: false, error: 'unavailable' } : null;
   try {
     // 📏 platform_tiers_law — visitor_id מאפשר ספירת-מכסה יציבה לאורח (מדויק יותר מ-IP).
     // ✨ long=true → ניתוח עמוק ממוזג ארוך (השרת מרים את הגבלת-האורך; אינרטי אם לא נשלח).
@@ -779,11 +781,11 @@ export async function getAiAnalysis({ kind, subject, facts, again, fast, engine,
     const interactionId = interaction_id || aiInteractionId();
     const traceSurface = surface || 'web:ai-analysis';
     const { data, error } = await supabase.functions.invoke('ai-analyze', { body: { kind, subject, facts, again, fast, engine, long, metatron, visitor_id: aiVisitorId(), ref, ref_name, user_ref, operation, interaction_id: interactionId, surface: traceSurface } });
-    if (error) { try { console.warn('[ai-analyze] invoke error:', error?.message || error); } catch { /* noop */ } return null; }
+    if (error) { try { console.warn('[ai-analyze] invoke error:', error?.message || error); } catch { /* noop */ } return envelope ? { ok: false, error: 'unavailable' } : null; }
     // 🚦 מכסת-AI נגמרה → שדר אירוע גלובלי (שער-הרשמה/הודעה); מחזיר null → הקורא מציג נפילה בחן.
     if (data?.error === 'quota') {
       try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
-      return null;
+      return envelope ? { ok: false, error: 'quota', quota: { tier: data.tier || null, used: data.used ?? null, limit: data.limit ?? null } } : null;
     }
     if (data?.error) { try { console.warn('[ai-analyze] server:', data.error, data.detail || ''); } catch { /* noop */ } }
     // normalized_reflection is the one bounded structured lane. Existing callers still receive
@@ -800,8 +802,9 @@ export async function getAiAnalysis({ kind, subject, facts, again, fast, engine,
     if (analysisText && persistAnalysis !== false) {
       logAiAnalysis({ kind, subject, styleKey: data.style_key, engine: data.engine, model: data.model, content: analysisText });
     }
+    if (envelope) return analysisText ? { ok: true, analysis: analysisText, engine: data?.engine || null, model: data?.model || null } : { ok: false, error: String(data?.error || 'empty') };
     return structuredReflection || analysisText;
-  } catch (e) { try { console.warn('[ai-analyze] threw:', e?.message || e); } catch { /* noop */ } return null; }
+  } catch (e) { try { console.warn('[ai-analyze] threw:', e?.message || e); } catch { /* noop */ } return envelope ? { ok: false, error: 'unavailable' } : null; }
 }
 
 // 🔎 searchPostFacts — RAG קל: קטעים רלוונטיים מהפוסטים של האתר (RPC chat_search_facts).

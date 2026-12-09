@@ -158,17 +158,19 @@ const vercel = fs.readFileSync("vercel.json", "utf8");
 assert.match(vercel, /"source": "\/2029\/calculator",\s*"destination": "\/2029\.html"/);
 assert.match(vercel, /"source": "\/2029\/calculator",\s*"headers"/);
 
-// ── AI analysis card: explicit click, same Raziel transport, engine facts only ──
-const ai = fs.readFileSync("src/components/gematria2029/CalculatorAiAnalysis2029.jsx", "utf8");
-assert.match(ai, /askRaziel/);
-assert.match(ai, /intelligenceLevel: "deep"/);
+// ── Direct decoding (ZURIEL 8.12.2026, task 337 extension; replaces the earlier Raziel-backed card): explicit click, the ONE canonical entry (aiAnalysis.analyze → ai-analyze),
+//    never the Raziel transport, engine facts only. The separation from Raziel is stronger than before, not weaker. ──
+const ai = fs.readFileSync("src/components/gematria2029/DirectDecoding2029.jsx", "utf8");
+assert.match(ai, /from "\.\.\/\.\.\/lib\/aiAnalysis\.js"/);
+assert.doesNotMatch(ai, /askRaziel|getAiAnalysis|functions\.invoke|ai-analyze/, "the panel never talks to Raziel or to the server around the one entry");
 assert.match(ai, /פרשנות, לא תוצאת חישוב/);
-assert.match(ai, /onClick=\{\(\) => run\(false\)\}/);
-assert.doesNotMatch(ai, /getAiAnalysis|functions\.invoke|ai-analyze/);
-// the only effect resets state on selection change; it must never call the AI
-const effectBody = ai.slice(ai.indexOf("useEffect("), ai.indexOf("if (!selection) return null;"));
-assert.doesNotMatch(effectBody, /askRaziel|run\(/);
-assert.match(pro, /CalculatorAiAnalysis2029/);
+assert.match(ai, /onClick=\{\(\) => run\(\{ engine: "claude" \}\)\}/);
+// the effects only reset state on a new subject/reader; they must never call the model
+const effects = ai.slice(ai.indexOf("useEffect("), ai.indexOf("const labels = useMemo"));
+assert.doesNotMatch(effects, /analyze\(|run\(/);
+assert.doesNotMatch(fs.existsSync("src/components/gematria2029/CalculatorAiAnalysis2029.jsx") ? "old" : "", /old/, "the Raziel-backed duplicate card is gone");
+assert.match(pro, /DirectDecoding2029/);
+assert.match(pro, /canonicalSelection && !actionsLocked && !stageMethod/, "one card: the page card yields to the stage's own panel");
 // ── community page: ABC guard and handoff to the professional calculator ──
 const community = fs.readFileSync("src/pages/Calculator2029Page.jsx", "utf8");
 assert.match(community, /classifyCalculatorInput/);

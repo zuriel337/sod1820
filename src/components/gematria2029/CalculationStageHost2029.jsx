@@ -13,6 +13,8 @@ import "./calculationStageHost2029.css";
 // canonical trace (gematria_method_trace) and loaded only when a stage is opened. It adds what surrounds the drawing: five tabs, the way back to the Number page with the exact
 // expression and method, and a hand-over to the five separate capabilities. It computes nothing, keeps no registry and owns no engine.
 const SpatialMethodStage2029 = lazy(() => import("./SpatialMethodStage2029.jsx"));
+// Direct decoding lives INSIDE the stage, in the research tab (ZURIEL 8.12.2026): the stage's own method, expression and rows, one panel, loaded only when that tab is shown.
+const DirectDecoding2029 = lazy(() => import("./DirectDecoding2029.jsx"));
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const labelOf = (row) => clean(row?.publicLabel || row?.label || row?.displayLabel || row?.methodKey);
@@ -93,15 +95,19 @@ function ActionControl({ action, label = "פתח" }) {
   return <button type="button" className="sod29-calcstage-action" disabled={Boolean(action.disabled)} onClick={action.onClick}>{action.label || label}</button>;
 }
 
-function ResearchPane({ actions, extraActions }) {
+function ResearchPane({ actions, extraActions, decoding, subject }) {
+  const inlineDirect = decoding?.enabled === true;
   return <div className="sod29-calcstage-research">
     <p className="sod29-calcstage-lead">חמש יכולות נפרדות, כל אחת אצל הבעלים שלה. המחשת החישוב אינה פתיחה, אינה עדשה, אינה פענוח וגם לא רזיאל.</p>
     <ul className="sod29-calcstage-caps">
       {CALCULATION_CAPABILITIES.map((cap) => <li key={cap.key} data-capability={cap.key}>
         <div><strong>{cap.label}</strong><small>{cap.hint}</small></div>
-        {cap.key === "illustration" ? <span className="sod29-calcstage-here">כאן</span> : <ActionControl action={actions?.[cap.key]} />}
+        {cap.key === "illustration" || (cap.key === "direct" && inlineDirect) ? <span className="sod29-calcstage-here">כאן</span> : <ActionControl action={actions?.[cap.key]} />}
       </li>)}
     </ul>
+    {inlineDirect ? <Suspense fallback={<p role="status" className="sod29-calcstage-state">טוען את הפענוח הישיר…</p>}>
+      <DirectDecoding2029 {...subject} embedded onRaziel={decoding.onRaziel} surface="calculation-stage" />
+    </Suspense> : null}
     {extraActions?.length ? <>
       <h4>המשך מחקר</h4>
       <ul className="sod29-calcstage-caps">
@@ -124,6 +130,7 @@ export default function CalculationStageHost2029({
   rows = [],
   actions = null,
   extraActions = null,
+  decoding = null,
   onNumberOpen = null,
   onTabChange = null,
   onClose = null,
@@ -179,7 +186,7 @@ export default function CalculationStageHost2029({
   } else if (tab === "compare") {
     body = <ComparePane model={comparison} expression={expression} methodKey={methodKey} methodLabel={methodLabel} resultValue={resultValue} />;
   } else {
-    body = <ResearchPane actions={actions} extraActions={extraActions} />;
+    body = <ResearchPane actions={actions} extraActions={extraActions} decoding={decoding} subject={{ expression, methodKey, methodLabel, resultValue, rows, method }} />;
   }
 
   return <section
@@ -194,7 +201,7 @@ export default function CalculationStageHost2029({
     aria-label={`המחשת חישוב: ${methodLabel} עבור ${expression}`}
     onKeyDown={(event) => { if (event.key === "Escape" && !event.defaultPrevented) { event.stopPropagation(); onClose?.({ restoreFocus: true }); } }}
   >
-    <ElsOperationMeter2029 phrase={loading ? "טוען את צעדי החישוב מהמנוע הקנוני" : null} />
+    <ElsOperationMeter2029 phase={loading ? "טוען את צעדי החישוב מהמנוע הקנוני" : null} />
     <header className="sod29-calcstage-head">
       <div>
         <span>המחשת חישוב · {methodLabel}</span>

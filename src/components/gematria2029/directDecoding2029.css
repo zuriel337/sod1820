@@ -1,0 +1,55 @@
+/* Direct decoding (ZURIEL 8.12.2026, task 337 extension). Loaded with the panel. Nothing here moves on its own. */
+.sod29-decode {
+  display: grid; gap: 10px; min-width: 0; padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--s29-accent, currentColor) 40%, var(--s29-line, currentColor));
+  border-radius: 20px;
+  background: linear-gradient(160deg, var(--s29-panel, transparent), color-mix(in srgb, var(--s29-accent, currentColor) 7%, var(--s29-panel, transparent)));
+  color: var(--s29-ink, currentColor);
+}
+.sod29-decode.is-embedded { padding: 10px; border-radius: 14px; }
+.sod29-decode > header { display: grid; gap: 2px; }
+.sod29-decode > header b { font-size: 16px; }
+.sod29-decode > header small { color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.5; }
+
+.sod29-decode button {
+  min-height: 44px; padding: 8px 14px; max-width: 100%;
+  border: 1px solid var(--s29-accent, currentColor); border-radius: 14px;
+  background: color-mix(in srgb, var(--s29-accent, currentColor) 12%, var(--s29-panel, transparent));
+  color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.sod29-decode button:disabled { opacity: .6; cursor: default; }
+.sod29-decode button:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: 2px; }
+
+.sod29-decode-scope { display: flex; flex-wrap: wrap; gap: 6px; }
+.sod29-decode-scope button { background: transparent; border-color: var(--s29-line, currentColor); font-weight: 500; }
+.sod29-decode-scope button[aria-pressed="true"] { background: color-mix(in srgb, var(--s29-accent, currentColor) 20%, var(--s29-panel, transparent)); border-color: var(--s29-accent, currentColor); font-weight: 700; }
+
+.sod29-decode-disclosure { margin: 0; color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.6; }
+.sod29-decode-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sod29-decode-actions button.is-claude { border-color: #3ea6ff; }
+.sod29-decode-actions button.is-gemini { border-color: #8a63f4; }
+.sod29-decode-actions button.is-deep { border-style: dashed; }
+.sod29-decode-actions.is-after button { background: transparent; font-weight: 500; font-size: 14px; }
+
+.sod29-decode-result { display: grid; gap: 6px; min-width: 0; padding: 10px 12px; border: 1px solid var(--s29-line, currentColor); border-radius: 14px; background: color-mix(in srgb, var(--s29-panel, transparent) 90%, transparent); }
+.sod29-decode-result.is-claude { border-inline-start: 4px solid #3ea6ff; }
+.sod29-decode-result.is-gemini { border-inline-start: 4px solid #8a63f4; }
+.sod29-decode-result h4 { margin: 0; font-size: 14px; color: var(--s29-muted, currentColor); }
+.sod29-decode-result p { margin: 0; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
+
+.sod29-decode-facts { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--s29-line, currentColor); font-size: 14px; line-height: 1.6; }
+.sod29-decode-facts h4 { margin: 0; font-size: 13px; color: var(--s29-muted, currentColor); }
+.sod29-decode-facts ul { margin: 2px 0 0; padding-inline-start: 20px; }
+.sod29-decode-facts small { color: var(--s29-muted, currentColor); font-size: 13px; }
+.sod29-decode-facts .sod29-decode-metrics, .sod29-decode-facts .sod29-decode-missing { margin: 0; font-size: 14px; color: var(--s29-muted, currentColor); }
+
+.sod29-decode-note { margin: 0; color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.6; }
+.sod29-decode-foot { margin: 0; color: var(--s29-muted, currentColor); font-size: 13px; line-height: 1.6; font-style: italic; }
+.sod29-decode-raziel { margin: 0; }
+.sod29-decode-raziel button { background: transparent; border-style: dotted; font-weight: 500; font-size: 14px; }
+
+@media (max-width: 520px) {
+  .sod29-decode { padding: 10px; border-radius: 16px; }
+  .sod29-decode-actions button { flex: 1 1 100%; }
+  .sod29-decode-scope button { flex: 1 1 auto; }
+}

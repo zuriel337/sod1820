@@ -14,7 +14,6 @@ import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBa
 import CalculatorOpening2029 from "../components/gematria2029/CalculatorOpening2029.jsx";
 import CalculatorDuo2029 from "../components/gematria2029/CalculatorDuo2029.jsx";
 import CalculatorLedgerCard2029 from "../components/gematria2029/CalculatorLedgerCard2029.jsx";
-import CalculatorAiAnalysis2029 from "../components/gematria2029/CalculatorAiAnalysis2029.jsx";
 import CalculationButton2029, { useGridColumns2029, useOneOpenCalculation2029 } from "../components/gematria2029/CalculationButton2029.jsx";
 import ElsOperationMeter2029 from "../components/experience2029/ElsOperationMeter2029.jsx";
 import { lastIndexOfGridRow, tileHasCalculation } from "../lib/research/calculationStageModel2029.js";
@@ -42,6 +41,8 @@ import "./calculatorPro2029.css";
 const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 // The calculation stage (ZURIEL 8.12.2026, task 337) is a host around the one canonical SpatialMethodStage2029 and is requested only when a "חישוב" button is pressed (Speed Law): never a static import.
 const CalculationStageHost2029 = React.lazy(() => import("../components/gematria2029/CalculationStageHost2029.jsx"));
+// Direct decoding: one panel, loaded only where it is shown (the stage's research tab, or the single card under the inspector when no stage is open).
+const DirectDecoding2029 = React.lazy(() => import("../components/gematria2029/DirectDecoding2029.jsx"));
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const fmt = (value) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-US") : "—";
@@ -539,7 +540,7 @@ function ProExperience() {
                 : null}
             />
             {index === stageAfterIndex && stageMethod ? (
-              <React.Suspense fallback={<div className="sod29-calcstage" role="status" aria-busy="true"><ElsOperationMeter2029 phrase="טוען את במת ההמחשה" /><span>טוען את ההמחשה…</span></div>}>
+              <React.Suspense fallback={<div className="sod29-calcstage" role="status" aria-busy="true"><ElsOperationMeter2029 phase="טוען את במת ההמחשה" /><span>טוען את ההמחשה…</span></div>}>
                 <CalculationStageHost2029
                   key={stageMethod.methodKey + "::" + info.expression}
                   id={CALC_STAGE_ID}
@@ -551,6 +552,7 @@ function ProExperience() {
                   rows={classicMethods}
                   actions={canonicalSelection?.methodKey === stageMethod.methodKey ? researchActions : null}
                   extraActions={canonicalSelection?.methodKey === stageMethod.methodKey ? researchExtras : null}
+                  decoding={{ enabled: !actionsLocked, onRaziel: canonicalSelection?.methodKey === stageMethod.methodKey ? openRaziel : null }}
                   onNumberOpen={(event) => { if (isPlainClick(event)) rememberNumberDestination(stageMethod, "calculation_stage"); }}
                   onClose={calc.close}
                 />
@@ -742,13 +744,20 @@ function ProExperience() {
             </section>
           ) : null}
 
-          {canonicalSelection && !actionsLocked ? (
+          {/* ONE direct-decoding card. While a calculation stage is open the same panel lives inside the stage (research tab), so it is never shown twice. */}
+          {canonicalSelection && !actionsLocked && !stageMethod ? (
             <div id="calcpro-direct" tabIndex={-1}>
-              <CalculatorAiAnalysis2029
-                selection={canonicalSelection}
-                ledger={ledgerState?.ledger || null}
-                sameValueLabels={sameValueMethods.map((method) => `${method.publicLabel || method.label}=${method.computedValue}`)}
-              />
+              <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען את הפענוח הישיר…</p>}>
+                <DirectDecoding2029
+                  expression={canonicalSelection.expression}
+                  methodKey={canonicalSelection.methodKey}
+                  methodLabel={canonicalSelection.methodLabel}
+                  resultValue={canonicalSelection.resultValue}
+                  rows={allMethods}
+                  method={selectedMethod}
+                  onRaziel={openRaziel}
+                />
+              </React.Suspense>
             </div>
           ) : null}
 

@@ -36,11 +36,13 @@ export function buildAiFacts({ subject, methods = [], parallels = [], pair = nul
 //    engine: 'claude'|'gemini' (undefined → ברירת-מחדל בשרת). fast=true לכלים אינטראקטיביים.
 //    מחזיר טקסט-ניתוח או null (נפילה בחן — בלי מפתח/כשל).
 export async function analyze({ subject, kind = "number", engine, fast = true, again = false,
-                               facts, methods, parallels, pair, userGoal, note, persistAnalysis, nameReading, surface } = {}) {
+                               facts, methods, parallels, pair, userGoal, note, persistAnalysis, nameReading, surface, long, envelope } = {}) {
   // nameReading:{expression,methodKey,domain} → a person's name: the server reads the evidence itself, no facts leave this client,
   // nothing is logged for style learning, and the result is an envelope {ok, analysis, evidence} | {ok:false, error}.
   if (nameReading) return getAiAnalysis({ kind, again, surface, nameReading });
   const factsStr = facts || buildAiFacts({ subject, methods, parallels, pair, userGoal, note });
   // persistAnalysis:false → private surfaces (a person's name) skip the style-learning log; undefined → getAiAnalysis' default (true).
-  return getAiAnalysis({ kind, subject, facts: factsStr, engine, fast, again, persistAnalysis });
+  // long:true = the deep merged reading (the server lifts the sentence cap; inert without it). envelope:true = {ok, analysis, error} instead of text/null (direct decoding).
+  // Both are additive: a caller that sends neither gets exactly what it got before.
+  return getAiAnalysis({ kind, subject, facts: factsStr, engine, fast, again, persistAnalysis, ...(long ? { long: true } : null), ...(surface ? { surface } : null), ...(envelope ? { envelope: true } : null) });
 }
