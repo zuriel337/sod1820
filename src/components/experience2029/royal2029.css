@@ -171,6 +171,12 @@ textarea.r29-input{min-block-size:110px;resize:vertical}
 .r29-btn[data-state="success"]{border-color:color-mix(in srgb,var(--action-success,var(--s29-accent)) 70%,transparent)}
 .r29-btn.is-gold{--r29-hue:var(--r29-gold)}
 .r29-btn.is-quiet{background:transparent;border-color:color-mix(in srgb,var(--r29-gold) 34%,var(--s29-line))}
+/* Dense variants for the Revelation calculator and Royal Pulse (MagicPath, ZURIEL 9.12.2026): the button looks of the dense surface live HERE, never in a surface stylesheet.
+   is-dense: a squared 7px button of the dense rows. is-strip: the full-width strip under a method card (a hairline above, no frame), open = a sapphire wash. */
+.r29-btn.is-dense{padding:0 10px;border-radius:7px;font-size:13px;font-weight:600;gap:5px}
+.r29-btn.is-strip{inline-size:100%;min-block-size:32px;padding:0;border:0;border-block-start:1px solid color-mix(in srgb,var(--r29-azure) 20%,transparent);border-radius:0;background:transparent;color:var(--r29-azure);font-size:12px;font-weight:500}
+.r29-btn.is-strip.is-open{background:color-mix(in srgb,var(--r29-sapphire) 22%,transparent);color:var(--r29-gold-ink)}
+@media (hover:hover){.r29-btn.is-strip:not(:disabled):not(.is-open):hover{background:color-mix(in srgb,var(--r29-sapphire) 16%,transparent);filter:none}}
 
 /* Card: a thin row in its hue — a lit edge, a soft wash; open = a deeper wash and a full hue frame. */
 .r29-card{position:relative;border-radius:var(--r29-radius-sm);color:var(--s29-ink);

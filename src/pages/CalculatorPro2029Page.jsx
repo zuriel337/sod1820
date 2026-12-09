@@ -5,7 +5,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalPulseSlot2029 from "../components/pulse2029/RoyalPulseSlot2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
@@ -37,6 +37,7 @@ import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
+import "./calculatorRevelation2029.css";
 // Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
 const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 // The calculation stage (ZURIEL 8.12.2026, task 337) is a host around the one canonical SpatialMethodStage2029 and is requested only when a "חישוב" button is pressed (Speed Law): never a static import.
@@ -87,7 +88,7 @@ const MethodTile = React.memo(function MethodTile({ method, active, sameCount, o
   const inner = (
     <>
       <span>{method.publicLabel || method.label}</span>
-      <strong>{method.computedValue == null ? "—" : fmt(method.computedValue)}</strong>
+      <strong>{method.computedValue == null ? "—" : fmt(method.computedValue)}{href && !idle ? <i className="sod29-calcpro-linkarrow" aria-hidden="true">↗</i> : null}</strong>
       <small>{note || " "}</small>
     </>
   );
@@ -631,7 +632,7 @@ function ProExperience() {
   return (
     <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
       <CalculatorWordsBar2029
-        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
+        trailing={<RoyalPulseSlot2029 section="calculator" />}
         currentExpression={info.expression}
         onPick={(word, kind) => {
           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });

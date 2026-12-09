@@ -1,13 +1,13 @@
 /* The words bar above a calculator's input (word of the day + words visitors recently calculated). One style for every calculator
    that shows it; it travels with the component. Moved out of calculatorPro2029.css on 20.11.2026, unchanged. */
 .sod29-calcpro-words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.sod29-calcpro-words button {
+.sod29-calcpro-words-top button {
   font: inherit; min-height: 40px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--s29-line); background: var(--s29-panel); color: var(--s29-ink);
   display: inline-flex; align-items: center; gap: 8px;
 }
-.sod29-calcpro-words button:hover { border-color: var(--s29-accent); }
-.sod29-calcpro-words em {
+.sod29-calcpro-words-top button:hover { border-color: var(--s29-accent); }
+.sod29-calcpro-words-top em {
   font-style: normal; font-family: var(--cp-num); font-size: 13px; font-weight: 700; color: var(--s29-accent);
   padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--s29-accent) 12%, transparent);
 }
@@ -17,46 +17,37 @@
 .sod29-calcpro-word-live { display: contents; }
 .sod29-calcpro-word-live-label { color: var(--s29-muted); font-size: 12.5px; }
 .sod29-calcpro-word-live button { font-size: 14px; font-weight: 600; }
-.sod29-calcpro-words-lead {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  inline-size: 100%;
+/* Royal Revelation word rail (MagicPath, 9.12.2026): the word of the day and the recent words are ONE row (.words-top, "words-top" in the design);
+   a host's pulse sits beside it on a computer (>=850px, a fixed 390px as in the design) and below it on a phone. Dense Row Law: the row is as wide as its content. */
+.sod29-calcpro-words-top { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+.sod29-calcpro-words-top > button { flex: 0 0 auto; }
+.sod29-calcpro-words-pulse { min-width: 0; flex: 1 1 100%; }
+.sod29-calcpro-royal-pulse-slot, .sod29-royal-pulse-slot { min-width: 0; }
+@media (min-width: 641px) { .sod29-calcpro-words-top { flex-wrap: nowrap; overflow: hidden; } }
+@media (min-width: 850px) {
+  .sod29-calcpro-words.has-pulse { flex-wrap: nowrap; gap: 26px; align-items: center; }
+  .sod29-calcpro-words.has-pulse .sod29-calcpro-words-pulse { flex: 0 0 390px; }
+  /* Dense Row Law: the words keep their content width (no wide, mostly empty row); with recent words the rail takes the free space, as in the design. */
+  .sod29-calcpro-words.has-pulse .sod29-calcpro-words-top { flex: 0 1 auto; }
+  .sod29-calcpro-words.has-pulse .sod29-calcpro-words-top:has(.sod29-calcpro-word-live) { flex: 1 1 auto; }
+  /* On a computer the pulse's detail opens as a popover under the strip, so opening it never pushes the calculator down; on a phone it opens in the flow. */
+  .sod29-calcpro-words-pulse .sod29-royal-pulse-slot { position: relative; }
+  .sod29-calcpro-words-pulse .rp-compact-detail {
+    position: absolute; inset-inline: 0; top: 100%; z-index: 6; background: var(--s29-panel);
+    border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 34%, var(--s29-line)); border-top: 0;
+    box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--s29-page) 80%, transparent);
+  }
 }
-.sod29-calcpro-words-lead > button { flex: none; }
-.sod29-calcpro-words-lead > .sod29-section-pulse-inline {
-  display: flex;
-  align-items: center;
-  flex: 1;
-  min-inline-size: 0;
-  min-block-size: 44px;
-}
-.sod29-calcpro-words-lead + .sod29-calcpro-word-live {
-  display: flex;
-  flex: 1 1 100%;
-  align-items: center;
-  gap: 8px;
-  min-inline-size: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.sod29-calcpro-words-lead + .sod29-calcpro-word-live > * { flex: none; white-space: nowrap; }
-/* The weekly count stays with the daily word. The recent words scroll in their own row on phones. */
-@media (min-width: 641px) { .sod29-calcpro-words { flex-wrap: nowrap; overflow: hidden; } .sod29-calcpro-words > button { flex: 0 0 auto; } }
-.sod29-calcpro-words:has(> .sod29-calcpro-words-lead) { flex-wrap: wrap; overflow: visible; }
 .sod29-calcpro-pulse-inline { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: max-content; min-height: 40px; align-items: center; overflow: hidden; }
 .sod29-calcpro-pulse-inline .nowpulse29 { min-width: 0; margin: 0; height: 40px; border-radius: 999px; padding: 0 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
 .sod29-calcpro-pulse-row { display: none; }
 @media (max-width: 640px) {
-  .sod29-calcpro-words-lead { gap: 6px; }
-  .sod29-calcpro-words-lead > .sod29-calcpro-word-daily { gap: 5px; padding-inline: 8px; }
-  .sod29-calcpro-words-lead > .sod29-calcpro-word-daily em { padding-inline: 4px; }
+  .sod29-calcpro-words-top { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .sod29-calcpro-word-daily { gap: 5px; padding-inline: 8px; }
+  .sod29-calcpro-word-daily em { padding-inline: 4px; }
   .sod29-calcpro-pulse-inline { display: none; }
   .sod29-calcpro-pulse-row { display: block; }
-  .sod29-calcpro-words { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-  .sod29-calcpro-words button, .sod29-calcpro-word-live-label { flex: 0 0 auto; white-space: nowrap; }
+  .sod29-calcpro-words:not(.has-pulse) { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .sod29-calcpro-words-top button, .sod29-calcpro-word-live-label { flex: 0 0 auto; white-space: nowrap; }
   .sod29-calcpro-word-live { display: flex; gap: 8px; align-items: center; }
 }
-

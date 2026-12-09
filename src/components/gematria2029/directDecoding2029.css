@@ -11,17 +11,10 @@
 .sod29-decode > header b { font-size: 16px; }
 .sod29-decode > header small { color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.5; }
 
-.sod29-decode button {
-  min-height: 44px; padding: 8px 14px; max-width: 100%;
-  border: 1px solid var(--s29-accent, currentColor); border-radius: 14px;
-  background: color-mix(in srgb, var(--s29-accent, currentColor) 12%, var(--s29-panel, transparent));
-  color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
-}
+/* The buttons are the Royal family's (r29-btn is-quiet is-dense, royal2029.css); this file only lays them out and marks the pressed scope. */
+.sod29-decode button { max-width: 100%; text-align: start; }
 .sod29-decode button:disabled { opacity: .6; cursor: default; }
-.sod29-decode button:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: 2px; }
-
 .sod29-decode-scope { display: flex; flex-wrap: wrap; gap: 6px; }
-.sod29-decode-scope button { background: transparent; border-color: var(--s29-line, currentColor); font-weight: 500; }
 .sod29-decode-scope button[aria-pressed="true"] { background: color-mix(in srgb, var(--s29-accent, currentColor) 20%, var(--s29-panel, transparent)); border-color: var(--s29-accent, currentColor); font-weight: 700; }
 
 .sod29-decode-disclosure { margin: 0; color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.6; }

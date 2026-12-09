@@ -8,7 +8,7 @@ import "./calculationStageHost2029.css";
 export default function CalculationButton2029({ methodKey, methodLabel, open = false, controlsId, onToggle, disabled = false, className = "" }) {
   return <button
     type="button"
-    className={`sod29-calc-btn${open ? " is-open" : ""}${className ? " " + className : ""}`}
+    className={`r29-btn is-strip sod29-calc-btn${open ? " is-open" : ""}${className ? " " + className : ""}`}
     data-calculation-button={methodKey}
     aria-expanded={open}
     aria-controls={open ? controlsId : undefined}

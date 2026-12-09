@@ -100,7 +100,7 @@ export default function DirectDecoding2029({
     </header>
 
     <div className="sod29-decode-scope" role="group" aria-label="היקף הפענוח">
-      {DECODING_SCOPES.map((item) => <button key={item.key} type="button" aria-pressed={scope === item.key} title={item.hint}
+      {DECODING_SCOPES.map((item) => <button key={item.key} type="button" className="r29-btn is-quiet is-dense" aria-pressed={scope === item.key} title={item.hint}
         disabled={Boolean(busy) || (item.key === "all" && decodableCount < 2)}
         onClick={() => { setScope(item.key); setResults({}); setFailure(null); }}>{item.label}</button>)}
     </div>
@@ -108,9 +108,9 @@ export default function DirectDecoding2029({
     {!hasResult ? <>
       <p className="sod29-decode-disclosure">בלחיצה יישלחו לספק הבינה המלאכותית: הביטוי, השיטה והערכים המאומתים שמוצגים כאן. פרשנות סמלית בלבד, לא קביעה על אדם. לשם של אדם יש «ניתוח שם» נפרד.</p>
       <div className="sod29-decode-actions">
-        <button type="button" className="is-claude" disabled={Boolean(busy)} onClick={() => run({ engine: "claude" })} title="עומק, חום ופרשנות נאמנה">{busy === "claude" ? "מפענח…" : `${decodingEngineLabel("claude")} · Claude`}</button>
-        <button type="button" className="is-gemini" disabled={Boolean(busy)} onClick={() => run({ engine: "gemini" })} title="זווית אנליטית מהירה, מבט משלים">{busy === "gemini" ? "מפענח…" : `${decodingEngineLabel("gemini")} · Gemini`}</button>
-        <button type="button" className="is-deep" disabled={Boolean(busy)} onClick={() => run({ engine: "claude", depth: "deep" })} title="פענוח ארוך ומעמיק דרך מנגנון הניתוב הקיים (נספר במכסת העומק)">🔬 פענוח עמוק</button>
+        <button type="button" className="r29-btn is-quiet is-dense is-claude" disabled={Boolean(busy)} onClick={() => run({ engine: "claude" })} title="עומק, חום ופרשנות נאמנה">{busy === "claude" ? "מפענח…" : `${decodingEngineLabel("claude")} · Claude`}</button>
+        <button type="button" className="r29-btn is-quiet is-dense is-gemini" disabled={Boolean(busy)} onClick={() => run({ engine: "gemini" })} title="זווית אנליטית מהירה, מבט משלים">{busy === "gemini" ? "מפענח…" : `${decodingEngineLabel("gemini")} · Gemini`}</button>
+        <button type="button" className="r29-btn is-quiet is-dense is-deep" disabled={Boolean(busy)} onClick={() => run({ engine: "claude", depth: "deep" })} title="פענוח ארוך ומעמיק דרך מנגנון הניתוב הקיים (נספר במכסת העומק)">🔬 פענוח עמוק</button>
       </div>
     </> : null}
 
@@ -121,19 +121,19 @@ export default function DirectDecoding2029({
         {item.text.split(/\n+/).map((line, index) => line.trim() ? <p key={index}>{line.trim()}</p> : null)}
         <EngineFacts expression={expression} evidence={item.evidence} />
         <div className="sod29-decode-actions is-after">
-          <button type="button" disabled={Boolean(busy)} onClick={() => run({ engine, depth: item.depth, again: true })} title="קריאה חדשה בזווית אחרת. נספרת במכסה.">{busy === engine ? "מפענח…" : "זווית אחרת"}</button>
-          <button type="button" disabled={Boolean(busy)} onClick={() => run({ engine, depth: item.depth, fresh: true })} title="הרצה טרייה של אותו פענוח. נספרת במכסה.">פענוח חדש</button>
+          <button type="button" className="r29-btn is-quiet is-dense" disabled={Boolean(busy)} onClick={() => run({ engine, depth: item.depth, again: true })} title="קריאה חדשה בזווית אחרת. נספרת במכסה.">{busy === engine ? "מפענח…" : "זווית אחרת"}</button>
+          <button type="button" className="r29-btn is-quiet is-dense" disabled={Boolean(busy)} onClick={() => run({ engine, depth: item.depth, fresh: true })} title="הרצה טרייה של אותו פענוח. נספרת במכסה.">פענוח חדש</button>
         </div>
       </article>;
     })}
 
     {hasResult ? <div className="sod29-decode-actions is-after">
-      {missingEngine ? <button type="button" disabled={Boolean(busy)} onClick={() => run({ engine: missingEngine })}>{busy === missingEngine ? "משווה…" : `השווה מול ${decodingEngineLabel(missingEngine)} · ${missingEngine === "gemini" ? "Gemini" : "Claude"}`}</button> : null}
-      {results.claude?.depth !== "deep" ? <button type="button" disabled={Boolean(busy)} onClick={() => run({ engine: "claude", depth: "deep" })} title="פענוח ארוך ומעמיק דרך מנגנון הניתוב הקיים (נספר במכסת העומק)">🔬 {results.claude ? "העמק" : "פענוח עמוק"}</button> : null}
+      {missingEngine ? <button type="button" className="r29-btn is-quiet is-dense" disabled={Boolean(busy)} onClick={() => run({ engine: missingEngine })}>{busy === missingEngine ? "משווה…" : `השווה מול ${decodingEngineLabel(missingEngine)} · ${missingEngine === "gemini" ? "Gemini" : "Claude"}`}</button> : null}
+      {results.claude?.depth !== "deep" ? <button type="button" className="r29-btn is-quiet is-dense" disabled={Boolean(busy)} onClick={() => run({ engine: "claude", depth: "deep" })} title="פענוח ארוך ומעמיק דרך מנגנון הניתוב הקיים (נספר במכסת העומק)">🔬 {results.claude ? "העמק" : "פענוח עמוק"}</button> : null}
     </div> : null}
 
     {failure ? <p className="sod29-decode-note" role="status" data-decoding-failure>{failure.note}</p> : null}
     {hasResult ? <p className="sod29-decode-foot">כל הפרשנויות נשענות על אותם נתוני גימטריה מהמנוע; ההבדל הוא באופן ההסבר בלבד. הערכים בטקסט הם של המנוע, לא של המודל.</p> : null}
-    {typeof onRaziel === "function" ? <p className="sod29-decode-raziel"><button type="button" onClick={onRaziel} disabled={Boolean(busy)}>✦ להמשך שיחה ומחקר: שאל את רזיאל</button></p> : null}
+    {typeof onRaziel === "function" ? <p className="sod29-decode-raziel"><button type="button" className="r29-btn is-quiet is-dense" onClick={onRaziel} disabled={Boolean(busy)}>✦ להמשך שיחה ומחקר: שאל את רזיאל</button></p> : null}
   </section>;
 }

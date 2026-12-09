@@ -53,20 +53,24 @@ export default function CalculatorWordsBar2029({ onPick, currentExpression = "",
     </button>
   );
 
+  const liveRail = visitor.length ? (
+    <div className="sod29-calcpro-word-live" role="list" aria-label="מילים שגולשים חישבו לאחרונה">
+      <span className="sod29-calcpro-word-live-label">חישבו לאחרונה</span>
+      {visitor.map((item) => (
+        <button type="button" role="listitem" key={item.phrase} dir="auto" onClick={() => onPick?.(item.phrase, "visitor")}>
+          <span>{item.phrase}</span>
+          {fmt(item.value) ? <em>{fmt(item.value)}</em> : null}
+        </button>
+      ))}
+    </div>
+  ) : null;
+
+  // Royal Revelation word rail (MagicPath, ZURIEL 9.12.2026): the word of the day and the recent words form ONE row ("words-top"); the pulse
+  // (when a host gives one) sits beside it on a computer and below it on a phone. Without a pulse the bar is the same two items as before.
   return (
-    <section className="sod29-calcpro-words" aria-label="מילים להתחלה" data-words-bar>
-      {trailing ? <div className="sod29-calcpro-words-lead">{dailyButton}{trailing}</div> : dailyButton}
-      {visitor.length ? (
-        <div className="sod29-calcpro-word-live" role="list" aria-label="מילים שגולשים חישבו לאחרונה">
-          <span className="sod29-calcpro-word-live-label">חישבו לאחרונה</span>
-          {visitor.map((item) => (
-            <button type="button" role="listitem" key={item.phrase} dir="auto" onClick={() => onPick?.(item.phrase, "visitor")}>
-              <span>{item.phrase}</span>
-              {fmt(item.value) ? <em>{fmt(item.value)}</em> : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
+    <section className={"sod29-calcpro-words" + (trailing ? " has-pulse" : "")} aria-label="מילים להתחלה" data-words-bar>
+      <div className="sod29-calcpro-words-top">{dailyButton}{liveRail}</div>
+      {trailing ? <div className="sod29-calcpro-words-pulse">{trailing}</div> : null}
     </section>
   );
 }
