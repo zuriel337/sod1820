@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { access } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
-import { acceptPublishedPost, acceptPublishedPostSources, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
+import { acceptPublishedPost, acceptPublishedPostSources, measurePostLineAlignment, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
 import { captureGuestEvidence } from '../tests/fixtures/check-site-visual-receipt.cjs';
 
 const production = 'https://sod1820.co.il';
@@ -31,7 +31,7 @@ const otherPublic = [
   ['/forum', /צ.אט הקהילה|הצ.אט החי/],
   ['/or-geula', /אור הגאולה/],
   ['/broadcasts', /מרכז השידורים/],
-  ['/start', /ברוכים הבאים ל/],
+  ['/start', /כאן מתחילים/],
   ['/map', /מפת האתר/],
   ['/privacy', /מדיניות פרטיות/],
   ['/reality', /זרם המציאות/],
@@ -198,8 +198,13 @@ async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
             const visual = await acceptPublishedPost(page, { theme, screenshot, expected }).catch(error => error);
             const sources = await acceptPublishedPostSources(page, { expected, audioRequests });
             console.log(`SOURCES Post ${profile} ${theme} ${path} ${JSON.stringify(sources)}`);
-            assert.ok(!sources.issues.length && !(visual instanceof Error),
-              [...sources.issues, visual instanceof Error ? visual.message : ''].filter(Boolean).join(' · '));
+            const alignment = await measurePostLineAlignment(page);
+            console.log(`ALIGN Post ${profile} ${theme} ${path} ${JSON.stringify(alignment)}`);
+            // What the reader actually sees (read-only): the h1 and the first words of the article body, to compare with the stored text of the Post.
+            const shown = await page.evaluate(() => { const art = document.querySelector('article.sod29-reading-post'); const body = art?.querySelector('.sod29-reading-source, .research-reading, [data-reading-timeline]') ?? art; const text = (body?.innerText ?? '').replace(/\s+/g, ' ').trim(); return { h1: (art?.querySelector('h1')?.textContent ?? '').replace(/\s+/g, ' ').trim(), length: text.length, head: text.slice(0, 260) }; });
+            console.log(`POSTTEXT Post ${profile} ${theme} ${path} ${JSON.stringify(shown)}`);
+            assert.ok(!sources.issues.length && !(visual instanceof Error) && !alignment.issueCount,
+              [...sources.issues, visual instanceof Error ? visual.message : '', ...alignment.issues].filter(Boolean).join(' · '));
             console.log(`PASS Post ${profile} ${theme} ${path} ${JSON.stringify(visual)}`);
           } catch (error) {
             failed = true;
@@ -214,6 +219,57 @@ async function publishedPostGuest(browser, devices, paths, sourceExpectations) {
       } finally {
         await context.close();
       }
+    }
+  }
+  return failed;
+}
+
+// The two home gates (ZURIEL 9.12.2026): "כאן מתחילים" and "שבילי שפה" open their pages through the router (no document reload), land on the right page
+// with its own heading, and the way back to the home page shows the gates again. Read-only; opens public pages as a guest.
+async function homeGatesGuest(browser, devices) {
+  let failed = false;
+  for (const [profile, options] of [
+    ['phone-390', devices['iPhone 13']],
+    ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
+  ]) {
+    const context = await browser.newContext({ ...options, locale: 'he-IL' });
+    const page = await context.newPage();
+    try {
+      await context.route(/(?:\/rpc\/(?:ingest_event|track_visit|link_identity)|\/functions\/v1\/meta-capi)(?:\?|$)|https:\/\/(?:www\.)?(?:google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|facebook\.com)\//,
+        route => route.abort());
+      await publicPage(page, '/');
+      const gates = page.locator('nav[data-home-gates="start-language"]');
+      await gates.waitFor({ timeout });
+      const links = await gates.locator('a').evaluateAll(items => items.map(item => ({ text: item.textContent.trim(), href: item.getAttribute('href'),
+        width: Math.round(item.getBoundingClientRect().width), height: Math.round(item.getBoundingClientRect().height) })));
+      const language = decodeURIComponent(links[1]?.href ?? ''); // the public address helper chooses the canonical form; it must still end at this slug
+      assert.deepEqual(links.map(link => link.text), ['כאן מתחילים', 'שבילי שפה']);
+      assert.equal(links[0].href, '/start');
+      assert.ok(/^\/(?:post\/)?chibur-bein-hasafot-mafteach-lagan\/?$/.test(language), `language gate address ${language}`);
+      assert.ok(links.every(link => link.height >= 44 && link.width > 0), 'gate touch targets');
+      assert.equal(await page.locator('[data-home-gates]').count(), 1, 'one gate row on the home page');
+      assert.equal(await page.getByText('מערכת ההדרכות טרם הוקמה').count(), 0);
+      let reachable = [];
+      for (const [index, [label, path, heading]] of [['כאן מתחילים', '/start', /כאן מתחילים/], ['שבילי שפה', language, /שבילי שפה/]].entries()) {
+        await page.evaluate(() => { window.__siteCheckNoReload = true; });
+        await gates.getByRole('link', { name: label, exact: true }).click();
+        await page.waitForURL(url => decodeURIComponent(url.pathname) === path, { timeout });
+        await page.getByRole('main').getByRole('heading', { level: 1 }).filter({ hasText: heading }).first().waitFor({ timeout });
+        const sameDocument = await page.evaluate(() => window.__siteCheckNoReload === true);
+        reachable.push({ label, path, sameDocument });
+        assert.ok(sameDocument, `${label}: the gate reloaded the document instead of using the router`);
+        await page.goBack({ waitUntil: 'domcontentloaded', timeout });
+        await page.waitForURL(url => url.pathname === '/', { timeout });
+        await gates.waitFor({ timeout });
+        assert.equal(index >= 0, true);
+      }
+      console.log(`GATES ${profile} ${JSON.stringify({ links, reachable })}`);
+      console.log(`PASS Home gates ${profile}`);
+    } catch (error) {
+      failed = true;
+      console.log(`FAIL Home gates ${profile} (${String(error.message || error.name).split('\n')[0]})`);
+    } finally {
+      await context.close();
     }
   }
   return failed;
@@ -332,6 +388,7 @@ try {
       // A publication handoff supplies its exact paths, so it always runs the
       // visual gate even when nothing changed in the repository.
       if (postPaths.length && await publishedPostGuest(browser, devices, postPaths, sourceExpectations)) process.exitCode = 1;
+      if (extraPaths.includes('/') && await homeGatesGuest(browser, devices)) process.exitCode = 1;
       if (extraPaths.length !== postPaths.length || !postPaths.length) {
         if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
       }

@@ -1,0 +1,24 @@
+/* Round reading counter (ZURIEL 9.12.2026). Existing tokens only (--s29-*, --post-link-a): no new colour. Gold = the relation-yellow family, as the gematria numbers. */
+.sod29-reading-counter{
+  /* Day and Parchment: the gold deepened toward the page ink (the same mix as the gematria numbers, post2029-reading.css), so text on it reads at 4.5:1 or more; Night keeps the living yellow. */
+  --reading-counter-gold-deep:color-mix(in srgb,var(--post-link-a,var(--s29-accent)) 74%,var(--s29-ink));
+  display:grid;justify-items:center;gap:10px;margin:22px auto;padding:18px 16px 14px;max-inline-size:min(100%,360px);box-sizing:border-box;
+  border:1px solid color-mix(in srgb,var(--post-link-a,var(--s29-accent)) 38%,transparent);border-radius:24px;
+  background:color-mix(in srgb,var(--s29-panel) 94%,var(--s29-page,var(--s29-panel)));color:var(--s29-ink);text-align:center;
+}
+.sod29-reading-counter__ring{inline-size:min(100%,280px);block-size:auto;aspect-ratio:1;display:block;overflow:visible}
+.sod29-reading-counter__track{fill:none;stroke:color-mix(in srgb,var(--post-link-a,var(--s29-accent)) 28%,transparent);stroke-width:2;stroke-dasharray:3 7}
+.sod29-reading-counter__dot circle{fill:transparent;stroke:color-mix(in srgb,var(--post-link-a,var(--s29-accent)) 55%,var(--s29-ink));stroke-width:2;transition:fill .35s ease,stroke .35s ease}
+.sod29-reading-counter__dot text{fill:var(--s29-ink);font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;transition:fill .35s ease}
+.sod29-reading-counter__dot[data-filled="true"] circle{fill:var(--post-link-a,var(--s29-accent));stroke:var(--post-link-a,var(--s29-accent))}
+/* Text on the filled gold circle is the page ink on night (dark gold-on-yellow needs the dark ink) and the panel tone on Day and Parchment, where the gold is deeper. */
+html[data-theme-2029="dark"] .sod29-reading-counter__dot[data-filled="true"] text{fill:#14110a}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-counter__dot[data-filled="true"] text{fill:var(--s29-panel)}
+.sod29-reading-counter__value{fill:var(--post-link-a,var(--s29-accent));font-size:54px;font-weight:950;font-variant-numeric:tabular-nums}
+.sod29-reading-counter__caption{fill:var(--s29-muted);font-size:15px;font-weight:600}
+/* Buttons are the Royal family (royal2029.css); this stylesheet only lays them out. */
+.sod29-reading-counter__actions{max-inline-size:100%}
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-counter__dot[data-filled="true"] circle{fill:var(--reading-counter-gold-deep);stroke:var(--reading-counter-gold-deep)}
+.sod29-reading-counter__note{margin:0;font-size:.85rem;line-height:1.5;color:var(--s29-muted);max-inline-size:32ch}
+.sod29-reading-counter__live{margin:0;min-block-size:1.2em;font-size:.85rem;color:var(--s29-muted)}
+@media (prefers-reduced-motion:reduce){.sod29-reading-counter__dot circle,.sod29-reading-counter__dot text{transition:none}}

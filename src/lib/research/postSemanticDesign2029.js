@@ -89,6 +89,9 @@ function annotateBlocks(root, { voice }) {
     // The original WordPress layout is a reference: its own alignment stays, only roles are marked for readability.
     if (preserve) continue;
     el.setAttribute("data-sod-align", align);
+    // §14.14 item 4: a heading is always centred, whatever its rendered length, so the static marker is exact (the first document and the page agree).
+    // Everything else is decided by its rendered line count after layout (postLineAlignment2029.js). Only the displayed copy is marked.
+    if (role === SEMANTIC_ROLES.title) el.setAttribute("data-sod-lines", "center");
     // Smart centering: long readable text starts at the reading edge even when the stored markup centered it.
     // This edits only the displayed copy's alignment; the stored source is untouched.
     // As text, not through the CSSOM: the same result in the browser and in a server DOM (postInlineStyle2029.js).

@@ -190,3 +190,5 @@
 
 @media (prefers-reduced-motion:reduce){.adm29 *{animation:none!important;transition:none!important}.adm29-reading-bar{background:var(--r29-azure)}}
 @media (forced-colors:active){.adm29-halo{display:none}}
+.adm29-kinds{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.adm29-kinds li{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;line-height:1.6}
