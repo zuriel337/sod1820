@@ -70,6 +70,7 @@ const SKIP_INSIDE = "table,pre,svg,[class*='sgx'],[data-sod-skip]";
 
 const inlineCenter = (el) => /text-align\s*:\s*center/i.test(el.getAttribute("style") || "");
 
+const STATIC_CENTRE_CHARS = 40;
 function annotateBlocks(root, { voice }) {
   const preserve = voice === "original";
   let peaks = 0;
@@ -89,6 +90,10 @@ function annotateBlocks(root, { voice }) {
     // The original WordPress layout is a reference: its own alignment stays, only roles are marked for readability.
     if (preserve) continue;
     el.setAttribute("data-sod-align", align);
+    // §14.14 item 4, static part (the article-first document and the page must match before any script runs): a heading is always centred,
+    // and a block of at most STATIC_CENTRE_CHARS characters cannot exceed two rendered lines at any supported width. Longer blocks are decided
+    // by their rendered line count after layout (postLineAlignment2029.js). Only the displayed copy is marked; no stored text changes.
+    if (role === SEMANTIC_ROLES.title || (!hasMedia && el.textContent.replace(/\s+/g, " ").trim().length <= STATIC_CENTRE_CHARS && ["short", "prose", "verse", "source"].includes(role))) el.setAttribute("data-sod-lines", "center");
     // Smart centering: long readable text starts at the reading edge even when the stored markup centered it.
     // This edits only the displayed copy's alignment; the stored source is untouched.
     // As text, not through the CSSOM: the same result in the browser and in a server DOM (postInlineStyle2029.js).
