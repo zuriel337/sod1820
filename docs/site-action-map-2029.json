@@ -453,6 +453,7 @@
    "tests": [
     "test/adsense-gating-2029.test.mjs",
     "test/content-title-presentation.test.mjs",
+    "test/discovery-live-acceptance-2029.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
@@ -461,8 +462,7 @@
     "test/group-sources-now-2029.test.mjs",
     "test/home-video-window-337-2029.test.mjs",
     "test/measurement-hebrew-path-20261118.test.mjs",
-    "test/measurement-page-view-once-2029.test.mjs",
-    "test/measurement-visit-once-2029.browser.mjs"
+    "test/measurement-page-view-once-2029.test.mjs"
    ]
   },
   {
@@ -580,7 +580,7 @@
     "test/public-launch-seo-gates.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/runtime-incident-public-2029.test.mjs"
    ]
   },
   {
@@ -2604,11 +2604,11 @@
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs",
-    "test/post-one-tree-measures-2029.browser.test.mjs"
+    "test/number-calculator-return-2029.test.mjs"
    ]
   },
   {
@@ -2696,12 +2696,12 @@
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs"
+    "test/research-reading-admission-2029.test.mjs"
    ]
   },
   {
@@ -2781,6 +2781,7 @@
    "tests": [
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
+    "test/gematria-clickable-everywhere-2029.test.mjs",
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
@@ -2842,6 +2843,7 @@
     "test/now-pulse-line-2029.test.mjs",
     "test/open-activity-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/pulse-shape-contract-2029.test.mjs",
     "test/reliability-measurement-20261127.test.mjs",
     "test/stats-no-jump-2029.test.mjs",
     "test/stats-recent-meter-2029.test.mjs",
@@ -3519,7 +3521,7 @@
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-occurrence-identity.test.mjs",
     "test/footer-2029.test.mjs",
-    "test/home-route-preload-2029.test.mjs"
+    "test/gematria-clickable-everywhere-2029.test.mjs"
    ]
   },
   {
@@ -4296,17 +4298,17 @@
    ],
    "tests": [
     "test/adsense-gating-2029.test.mjs",
+    "test/analytics-title-entities-337-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-document-2029.test.mjs",
     "test/community-post-link-2029.test.mjs",
+    "test/early-article-click-2029.test.mjs",
+    "test/post-clickable-gematria-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
     "test/post-connections-page-help-2029.test.mjs",
     "test/post-follow-panel-2029.test.mjs",
     "test/post-left-tree-rail-2029.test.mjs",
-    "test/post-one-tree-measures-2029.browser.test.mjs",
-    "test/post-reading-colour-2029.test.mjs",
-    "test/post-reading-style-graph-2029.test.mjs",
-    "test/post-root-address-early-read-20261115.browser.mjs"
+    "test/post-one-tree-measures-2029.browser.test.mjs"
    ]
   },
   {
@@ -5766,6 +5768,7 @@
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -7442,7 +7445,8 @@
     "/books",
     "/book/:slug",
     "/code",
-    "/2029/number/:value"
+    "/2029/number/:value",
+    "/admin"
    ],
    "tests": [
     "test/community-calculator-runtime-2029.test.mjs",
@@ -8461,7 +8465,7 @@
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 70,
+   "rpcs": 71,
    "tableWrites": 36,
    "buttonLabels": 102
   },
