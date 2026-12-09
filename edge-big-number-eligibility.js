@@ -6,7 +6,9 @@
 //
 // ZURIEL 18.11.2026 (focused decision for the uncertain state only, not a change of the bot policy):
 //   - eligible (the value is in a usable list)                → the request continues as before;
-//   - not eligible (a usable list without the value)          → 403, exactly as before ("not eligible for indexing" is not "no content");
+//   - not eligible (a usable list without the value)          → 200 + noindex, follow with a light fixed document (ZURIEL 9.12.2026, replaces the earlier 403:
+//                                                                an empty number page is public and crawlable, it just is not indexed; no page, database or
+//                                                                worker work is done for it);
 //   - unknown (the source failed, timed out or answered something unusable, and there is no copy that may be relied on)
 //                                                             → a light 503 with a short Retry-After and no-store. Never a pass-through.
 // Requests already refused for an independent reason (bad bot, private path, country) never reach this module.
@@ -105,6 +107,28 @@ export function bigNumberUnavailableResponse() {
       'cache-control': 'no-store',
       'retry-after': String(BIG_NUMBER_ELIGIBILITY.retryAfterSeconds),
       'content-type': 'text/plain; charset=utf-8',
+    },
+  });
+}
+
+/**
+ * The light answer for a value that is not (yet) admitted: HTTP 200, `noindex, follow`, a fixed small document that depends on nothing but the
+ * digits of the address (no page render, no database read), never cached (the same address answers a browser from the page itself).
+ * ZURIEL 9.12.2026: a public number page with material is indexed; an empty one answers 200 with noindex, follow. Resource limits stay with the
+ * bad-bot, private-path and country policies, which are decided before this answer and are not changed by it.
+ */
+export function bigNumberNoIndexResponse(digits) {
+  const n = String(digits).replace(/\D/g, '').slice(0, 20);
+  const html = `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
+    + `<title>${n} · סוד 1820</title><meta name="robots" content="noindex, follow"></head><body>`
+    + `<main><h1>${n}</h1><p>עדיין אין חומר ציבורי בדף המספר הזה. הוא ייפתח לאינדוקס כשיתווסף אליו חומר.</p>`
+    + `<p><a href="/numbers">מספרים בסוד 1820</a> · <a href="/">סוד 1820</a></p></main></body></html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'x-robots-tag': 'noindex, follow',
     },
   });
 }

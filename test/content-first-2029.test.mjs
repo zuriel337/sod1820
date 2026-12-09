@@ -156,6 +156,25 @@ test("no window (server render, node): a no-op", () => {
   assert.equal(typeof afterReadableContent2029("/", () => assert.fail("must not run")), "function");
 });
 
+test("GA and the Pixel share the visit's exits (ZURIEL 9.12.2026): switching away before the idle moment sends the page view once; staying changes nothing", (t) => {
+  t.after(cleanup);
+  const p = page({ readyState: "loading" }); const started = [];
+  // the per-entry guard App2029 keeps (marketedEntry2029) makes the callback idempotent
+  let marketed = null; const entry = "k\n/post/a";
+  const start = () => { if (marketed === entry) return; marketed = entry; started.push("ga+pixel"); };
+  afterReadableContent2029("/gematria", start, { onHidden: true });   // the GA/Pixel call: idle moment (default), plus the visit's exits
+  p.hide();
+  assert.deepEqual(started, ["ga+pixel"], "a reader who switches away before the load and idle moment is still one GA page view");
+  p.hide(); p.pagehide();
+  assert.deepEqual(started, ["ga+pixel"], "later exits and the idle moment do not send it again");
+  assert.equal(p.listeners(), 0, "all listeners removed after it fires");
+  // a reader who stays: unchanged timing (load, then idle), no early send
+  const q = page({ readyState: "loading" }); const stays = [];
+  afterReadableContent2029("/gematria", () => stays.push("ga"), { onHidden: true });
+  q.load(); assert.deepEqual(stays, [], "after the load it still waits for the idle moment");
+  q.idle(); assert.deepEqual(stays, ["ga"]);
+});
+
 test("source pins: measurement, ads and the frame's background reads follow the content", () => {
   const app = readFileSync(new URL("../src/App2029.jsx", import.meta.url), "utf8");
   // Match the complete callback, including its closing brace: proximity alone cannot prove containment.
@@ -168,7 +187,7 @@ test("source pins: measurement, ads and the frame's background reads follow the 
     (?://[^\n]*\n\s*)*
     initMarketing\(\);\s*
     trackMarketingPageview\(\);\s*
-    \}\);`.replace(/\n +/g, ""));
+    \}, \{ onHidden: true \}\);`.replace(/\n +/g, ""));
   assert.match(app, marketingGate, "Google's tag and the Pixel start inside the same content gate, after admin/dedup guards");
   assert.equal((app.match(/initGA\(\{ publicReading: true/g) || []).length, 1, "no second public GA start outside the gate");
   assert.equal((app.match(/afterReadableContent2029\(pathname,/g) || []).length, 2, "the visit and Google/Meta both wait for the content");
