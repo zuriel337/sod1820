@@ -273,6 +273,23 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     }
     console.log(`RUN57_FRAME_DIAGNOSTICS ${JSON.stringify({ pairs: geometry.frameOverlapPairs, controls: diagnostics })}`);
+    // Read-only layout dump (9.12.2026): where the opening sits and what is above it, to locate an entry offset that differs from a local render.
+    console.log(`OPENING_LAYOUT ${JSON.stringify(await page.evaluate(() => {
+      const r = el => { if (!el) return null; const b = el.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
+      const hero = document.querySelector('article.sod29-reading-post .sod29-reading-hero');
+      const above = [];
+      for (let node = hero; node && node !== document.body; node = node.parentElement) {
+        for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
+          const cs = getComputedStyle(sib);
+          if (sib.getBoundingClientRect().height > 0 && cs.position !== 'fixed') above.push([sib.tagName, String(sib.className).slice(0, 60), ...r(sib), cs.position]);
+        }
+      }
+      const h1 = hero?.querySelector('h1'); const cs = h1 && getComputedStyle(h1);
+      return { scrollY, vh: innerHeight, dpr: devicePixelRatio, hero: r(hero), grid: r(hero?.querySelector('.sod29-reading-hero-grid')), copy: r(hero?.querySelector('.sod29-reading-hero-copy')),
+        cover: r(hero?.querySelector('.sod29-reading-cover')), h1: r(h1), h1Font: cs && [cs.fontFamily.slice(0, 40), cs.fontSize, cs.lineHeight], cats: r(hero?.querySelector('.k29-cats')),
+        details: r(hero?.querySelector('.sod29-post-details')), heroPad: getComputedStyle(hero).paddingBlockStart, gap: getComputedStyle(hero.querySelector('.sod29-reading-hero-grid')).rowGap,
+        fonts: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).slice(0, 6), above: above.slice(0, 12) };
+    }))}`);
   }
   const stack = article.locator('.research-reading[data-reading-timeline]');
   const research = Boolean(await stack.count());
