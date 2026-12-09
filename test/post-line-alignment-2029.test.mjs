@@ -39,6 +39,6 @@ test("an editor-chosen centred unit keeps its long paragraph centred (artistic f
 test("the first document runs the very same function (one source, no copy)", () => {
   const script = earlyArticleAlignScript2029("sod29-ssr-article");
   assert.ok(script.includes(measureRenderedLineAlignment.toString()));
-  assert.ok(script.startsWith("<script>") && script.endsWith("</script>"));
+  assert.ok(script.startsWith("<script data-sod-article-first-align>") && script.endsWith("</script>"));
   assert.ok(!script.slice(8, -9).includes("</script>"));
 });

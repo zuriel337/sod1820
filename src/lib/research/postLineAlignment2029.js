@@ -57,5 +57,5 @@ export function watchRenderedLineAlignment(root) {
 // sees before the app starts already has the alignment the page will give it. It touches only the article's body and nothing else.
 export function earlyArticleAlignScript2029(articleId) {
   const id = JSON.stringify(String(articleId));
-  return `<script>(function(){var m=${measureRenderedLineAlignment.toString()};function r(){try{var a=document.getElementById(${id}),b=a&&a.querySelector('[data-ssr-body="true"]');if(b)m(b)}catch(e){}}requestAnimationFrame(r);try{document.fonts&&document.fonts.ready.then(r)}catch(e){}})()</script>`;
+  return `<script data-sod-article-first-align>(function(){var m=${measureRenderedLineAlignment.toString()};function r(){try{var a=document.getElementById(${id}),b=a&&a.querySelector('[data-ssr-body="true"]');if(b)m(b)}catch(e){}}requestAnimationFrame(r);try{document.fonts&&document.fonts.ready.then(r)}catch(e){}})()</script>`;
 }

@@ -135,7 +135,7 @@ test("a cold instance answers exactly as today and loads the server DOM in the b
   assert.equal(article.querySelector("h1").textContent, "תפילה לרפואה – הינוקא", "the page's own title");
   assert.match(article.querySelector(".sod29-reading-byline").textContent, /ייחוס במקור: מזכה הרבים/);
   assert.equal(article.querySelector("article.sod29-reading-post").querySelectorAll("script").length, 0, "no script of the Post survives");
-  assert.deepEqual([...article.querySelectorAll("script")].map(node => Object.keys(node.dataset)), [["sodArticleFirstFrame"]], "the frame's own theme script only");
+  assert.deepEqual([...article.querySelectorAll("script")].map(node => Object.keys(node.dataset)), [["sodArticleFirstFrame"], ["sodArticleFirstAlign"]], "the frame's own theme script and the one shared alignment script (Design V2 §14.14 item 4a), nothing else");
   // inside the page's frame, with the page's header: the medallion (the cover, inside the hero), chips, details and the action slot, then the text (ZURIEL 25.11.2026: no legend, no section tabs)
   assert.equal(article.className, "sod29-root closed-shell native-frame surface-post sidebar-collapsed");
   assert.ok(article.querySelector(".sod29-main > .sod29-main-stage.has-context-rail > main.sod29-content > article.sod29-reading-post"));
