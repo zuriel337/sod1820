@@ -257,3 +257,42 @@ test("middleware: security blocks stay in force whatever the eligibility copy sa
     assert.equal(priv.bigCalls, 0);
   }
 });
+
+// ── Bounded load (ZURIEL 9.12.2026: prove the 200 answer for an empty number does not bring back an unbounded scan or needless load) ──
+// One edge instance, a burst of crawlers over many DIFFERENT empty numbers: the eligibility source is read once (not once per request or
+// per number), the 200 answer is a fixed light document with no page and no database work, and every refusal that existed for its own reason
+// (bad bot, empty agent, generic bot, private path) is still 403 and never reaches the eligibility source.
+test("burst: 600 crawler requests over 600 different empty numbers cost ONE eligibility read, no page work, and a fixed light answer", async () => {
+  const { default: middleware } = await import(`../middleware-core.js?i=${++instance}`);
+  const calls = [];
+  const orig = globalThis.fetch;
+  globalThis.fetch = async (url, opts = {}) => {
+    const u = String(url); calls.push(u);
+    if (u.endsWith("/rpc/content_big_numbers")) return Response.json([10401, 27010]);
+    if (u.endsWith("/rpc/blocked_countries") || u.includes("edge_blocked_countries")) return Response.json([]);
+    return Response.json(null);
+  };
+  const pending = [];
+  try {
+    const good = [GOOGLEBOT, "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Mozilla/5.0 (compatible; Baiduspider/2.0)", "meta-externalagent/1.1"];
+    const fire = (path, ua) => middleware(new Request(`https://sod1820.co.il${path}`, { headers: { "user-agent": ua, "x-vercel-ip-country": "US" } }), { waitUntil: p => pending.push(p) });
+    const results = await Promise.all(Array.from({ length: 600 }, (_, i) => fire(`/number/${100000 + i * 7}`, good[i % good.length])));
+    await Promise.allSettled(pending);
+    assert.equal(calls.filter(u => u.endsWith("/rpc/content_big_numbers")).length, 1, "one shared read for the whole burst");
+    let bytes = 0;
+    for (const r of results) { assert.equal(r.status, 200); assert.equal(r.headers.get("x-robots-tag"), "noindex, follow"); bytes += (await r.text()).length; }
+    assert.ok(bytes / results.length < 1200, `average ${Math.round(bytes / results.length)} bytes`);
+    assert.equal(calls.filter(u => !/log_edge|log_crawl|content_big_numbers|blocked_countries/.test(u)).length, 0, "no page or database work: " + JSON.stringify([...new Set(calls)]));
+    // a second wave inside the hour: still no new read (the copy decides).
+    const before = calls.filter(u => u.endsWith("/rpc/content_big_numbers")).length;
+    await Promise.all(Array.from({ length: 200 }, (_, i) => fire(`/number/${900000 + i}`, GOOGLEBOT)));
+    assert.equal(calls.filter(u => u.endsWith("/rpc/content_big_numbers")).length, before, "no extra read for the second wave");
+    // every refusal with its own reason stays a 403 and never asks the eligibility source anything.
+    const readsBefore = calls.filter(u => u.endsWith("/rpc/content_big_numbers")).length;
+    for (const ua of ["python-requests/2.31", "", "Mozilla/5.0 (compatible; SemrushBot/7~bl)", "SomeGenericCrawler/1.0 (+bot)", "Scrapy/2.11"]) {
+      const r = await fire("/number/123456", ua);
+      assert.equal(r.status, 403, `UA "${ua}" must stay refused`);
+    }
+    assert.equal(calls.filter(u => u.endsWith("/rpc/content_big_numbers")).length, readsBefore, "refused-for-its-own-reason requests never reach the eligibility source");
+  } finally { globalThis.fetch = orig; }
+});
