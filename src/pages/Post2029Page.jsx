@@ -27,7 +27,7 @@ import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.j
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
-import { declaredNumbersFromHtml2029, realityMapHeroFor, titleParts2029 } from "../lib/research/realityMapHero2029.js";
+import { declaredNumbersFromHtml2029, realityMapHeroFor, titleIsLong2029, titleParts2029 } from "../lib/research/realityMapHero2029.js";
 import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
@@ -1619,6 +1619,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     </section> : null}
 
     <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero"
+      {...(titleIsLong2029(heroTitleText) ? { "data-title-long": "true" } : {})}
       {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, "data-hero-medal": mapHero.medal, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal, "data-hero-focal-as": mapHero.focalAs } : {}) } : {})}>
       {matrixOpening ? <div className="sod29-post-opening" aria-hidden="true">
         <MatrixRain color={matrixOpening.color} headColor={matrixOpening.headColor} featured={matrixOpening.featured} />

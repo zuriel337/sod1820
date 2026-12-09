@@ -415,3 +415,31 @@ function readContrast(root, selectors) {
     });
   }, selectors);
 }
+
+// Rendered-line alignment (Design V2 §14.14 item 4, ZURIEL 9.12.2026), read from what the browser actually shows and not from the page's own marks:
+// a block of up to two rendered lines is centred; continuous text (prose or source) above two lines is not centred, unless its unit's editor chose
+// centring. Verses and quotations are editorial and are only counted. Read-only; the measured blocks are the ones the page's own function reads.
+export async function measurePostLineAlignment(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('article.sod29-reading-post .sod29-reading-source');
+    if (!root) return { blocks: 0, issues: ['no reading source'] };
+    const SKIP = "li,table,pre,svg,summary,[data-sod-skip],[data-post-voice='original'] *";
+    const OWN = 'img,video,iframe,figure,table,ul,ol,pre';
+    const issues = []; let short = 0, long = 0, verses = 0, marked = 0, titles = 0;
+    for (const el of root.querySelectorAll('[data-sod-role="short"],[data-sod-role="prose"],[data-sod-role="source"],[data-sod-role="verse"]')) {
+      if (!/^(P|DIV)$/.test(el.tagName) || el.closest(SKIP) || el.querySelector(OWN)) continue;
+      const cs = getComputedStyle(el);
+      const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 16) * 1.5;
+      const h = el.getBoundingClientRect().height - ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, key) => sum + (parseFloat(cs[key]) || 0), 0);
+      const lines = h > 0 && lh > 0 ? Math.max(1, Math.round(h / lh - 0.001)) : 0;
+      if (!lines) continue;
+      const role = el.dataset.sodRole, centred = cs.textAlign === 'center';
+      if (el.hasAttribute('data-sod-lines')) marked++;
+      if (role === 'verse') { verses++; continue; }
+      if (lines <= 2) { short++; if (!centred) issues.push(`${lines} line(s) not centred: ${(el.textContent || '').trim().slice(0, 40)}`); }
+      else if (role !== 'short') { long++; if (centred && !el.closest('[data-sod-unit-align="center"]')) issues.push(`${lines} lines centred: ${(el.textContent || '').trim().slice(0, 40)}`); }
+    }
+    for (const el of root.querySelectorAll('[data-sod-role="title"]')) { if (el.closest(SKIP)) continue; titles++; if (getComputedStyle(el).textAlign !== 'center') issues.push(`title not centred: ${(el.textContent || '').trim().slice(0, 40)}`); }
+    return { blocks: short + long + verses, short, long, verses, marked, titles, issues: issues.slice(0, 6), issueCount: issues.length };
+  });
+}
