@@ -16,14 +16,9 @@ html[data-theme-2029="dark"] .sod29-reading-counter__dot[data-filled="true"] tex
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-counter__dot[data-filled="true"] text{fill:var(--s29-panel)}
 .sod29-reading-counter__value{fill:var(--post-link-a,var(--s29-accent));font-size:54px;font-weight:950;font-variant-numeric:tabular-nums}
 .sod29-reading-counter__caption{fill:var(--s29-muted);font-size:15px;font-weight:600}
-.sod29-reading-counter__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
-.sod29-reading-counter__actions button{min-block-size:44px;padding:0 18px;border-radius:999px;font:inherit;font-weight:800;cursor:pointer;border:1px solid color-mix(in srgb,var(--post-link-a,var(--s29-accent)) 60%,var(--s29-ink))}
-.sod29-reading-counter__done{background:var(--post-link-a,var(--s29-accent));color:#14110a}
-:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-counter__done{background:var(--reading-counter-gold-deep);border-color:var(--reading-counter-gold-deep);color:var(--s29-panel)}
+/* Buttons are the Royal family (royal2029.css); this stylesheet only lays them out. */
+.sod29-reading-counter__actions{max-inline-size:100%}
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-counter__dot[data-filled="true"] circle{fill:var(--reading-counter-gold-deep);stroke:var(--reading-counter-gold-deep)}
-.sod29-reading-counter__reset{background:transparent;color:var(--s29-ink)}
-.sod29-reading-counter__actions button:disabled{opacity:.45;cursor:default}
-.sod29-reading-counter__actions button:focus-visible{outline:3px solid var(--s29-ink);outline-offset:3px}
 .sod29-reading-counter__note{margin:0;font-size:.85rem;line-height:1.5;color:var(--s29-muted);max-inline-size:32ch}
 .sod29-reading-counter__live{margin:0;min-block-size:1.2em;font-size:.85rem;color:var(--s29-muted)}
 @media (prefers-reduced-motion:reduce){.sod29-reading-counter__dot circle,.sod29-reading-counter__dot text{transition:none}}

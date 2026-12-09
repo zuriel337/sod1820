@@ -20,6 +20,10 @@ test("the counter is local only: no network, no account, one storage key per Pos
 
 test("the counter offers exactly the specified controls and never claims a person prayed", () => {
   assert.match(counter, /סיימתי קריאה/);
+  assert.match(counter, /r29-btn-group/);
+  assert.match(counter, /r29-btn is-primary/);
+  assert.match(counter, /r29-btn is-quiet/);
+  assert.doesNotMatch(counter, /<button[^>]*style=/, "no inline button look: the Royal family only");
   assert.match(counter, /איפוס המונה/);
   assert.match(counter, /ואינה נשלחת לשום מקום/);
   assert.doesNotMatch(counter, /התפללת|התפללתי|נענ|ישועה/);
