@@ -1,5 +1,6 @@
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { siteLinkById } from "../../supabase/functions/_shared/siteLinkRegistry.js";
 import { calcGem } from "../lib/gematriaCore.js";
 import { useFeatureState } from "../lib/featureState.js";
@@ -29,6 +30,11 @@ const CATEGORY = "צפונות בתורה";
 const categoryHref = name => `/category/${encodeURIComponent(name.replaceAll(" ", "-"))}`;
 const registeredHref = id => siteLinkById(id).href;
 const LANGUAGE_POST = publicPostHref({ slug: "chibur-bein-hasafot-mafteach-lagan" });
+
+// Internal destinations use the router's own navigation (no full reload) and still render a real href for Google and for opening in a new tab.
+function Go({ href, children, ...rest }) {
+  return typeof href === "string" && href.startsWith("/") ? <Link to={href} {...rest}>{children}</Link> : <a href={href} {...rest}>{children}</a>;
+}
 
 const TOOLS = [
   ["gematria", "מחשבון גימטריה", "calculator"],
@@ -86,8 +92,8 @@ function GematriaDemo({ numberIsPublic }) {
     <div className="start29-demo-actions">
       {valid ? <>
         {numberIsPublic ? <GemExpression2029 className="start29-demo-expression" phrase={expression} value={value} method={REGULAR} /> : null}
-        <a href={`${registeredHref("gematria")}?q=${encodeURIComponent(expression)}`} aria-label="פתחו את הביטוי במחשבון">למחשבון</a>
-        {numberIsPublic ? <a href={`/number/${value}`} aria-label={`גלו את המספר ${value}`}>לדף המספר</a> : null}
+        <Go href={`${registeredHref("gematria")}?q=${encodeURIComponent(expression)}`} aria-label="פתחו את הביטוי במחשבון">למחשבון</Go>
+        {numberIsPublic ? <Go href={`/number/${value}`} aria-label={`גלו את המספר ${value}`}>לדף המספר</Go> : null}
       </> : null}
     </div>
     <details className="start29-details">
@@ -120,7 +126,7 @@ function CodeVideo({ item }) {
         <video controls preload="none" playsInline poster={poster || undefined} src={item.video_url} aria-label={title} />
         <figcaption><strong dir="auto">{title}</strong>{date ? <small>{date}</small> : null}</figcaption>
       </figure>}
-    {href ? <a className="start29-more" href={href} aria-label={`לצופן המלא ולהסבר: ${title}`}>לצופן המלא ולהסבר ←</a> : null}
+    {href ? <Go className="start29-more" href={href} aria-label={`לצופן המלא ולהסבר: ${title}`}>לצופן המלא ולהסבר ←</Go> : null}
   </li>;
 }
 
@@ -169,7 +175,7 @@ export default function Start2029Page() {
           <p>שם ה׳ המפורש (הוי״ה) מופיע בחמשת חומשי התורה <b>1820</b> פעמים, כפי שמוסבר בסרטון. שבעים פנים לתורה, ו־26 הוא ערכו של שם הוי״ה בגימטריה רגילה.</p>
           <p>והפלא: <StartEquation phrase={SECRET_PHRASE} numberIsPublic={numberIsPublic} /> בגימטריה רגילה. התורה מספרת בעצמה כמה פעמים כתוב בה שם ה׳.</p>
           <p>אותו מספר חוזר ב<StartEquation phrase="עטרת תפארתכם" numberIsPublic={numberIsPublic} /> וב<StartEquation phrase="הקדוש ברוך הוא תורה ישראל אחד" numberIsPublic={numberIsPublic} />. מכאן שמו של האתר.</p>
-          <p className="start29-links">{numberIsPublic ? <a href="/number/1820">כל הרמזים של 1820</a> : null}<a href={FLAGSHIP_POST}>הפוסט המלא על הסוד</a></p>
+          <p className="start29-links">{numberIsPublic ? <Go href="/number/1820">כל הרמזים של 1820</Go> : null}<Go href={FLAGSHIP_POST}>הפוסט המלא על הסוד</Go></p>
         </div>
       </section>
 
@@ -177,7 +183,7 @@ export default function Start2029Page() {
         <section className="start29-block" aria-labelledby="start29-tools">
           <h2 id="start29-tools">כלים</h2>
           <ul className="start29-directory">
-            {visibleTools.map(([id, label, icon]) => <li key={id}><a href={registeredHref(id)}><NavigationIcon2029 name={icon} />{label}</a></li>)}
+            {visibleTools.map(([id, label, icon]) => <li key={id}><Go href={registeredHref(id)}><NavigationIcon2029 name={icon} />{label}</Go></li>)}
           </ul>
         </section>
 
@@ -192,14 +198,14 @@ export default function Start2029Page() {
             </p>
             <p>״אלף״ ו״פלא״ מורכבות מאותן אותיות והערך שלהן זהה בגימטריה רגילה. ״אחד״ ו־<bdi lang="en">One</bdi> הן דוגמה לקשר של משמעות בין שפות.</p>
             <p><q>כִּי אָז אֶהְפֹּךְ אֶל־עַמִּים שָׂפָה בְרוּרָה</q> <cite>צפניה ג, ט</cite></p>
-            <p className="start29-links"><a href={LANGUAGE_POST}>למבוא ״חיבור בין שפות״</a><a href={categoryHref("שבילי שפה")}>למדור שבילי שפה</a></p>
+            <p className="start29-links"><Go href={LANGUAGE_POST}>למבוא ״חיבור בין שפות״</Go><Go href={categoryHref("שבילי שפה")}>למדור שבילי שפה</Go></p>
           </div>
           <ul className="start29-directory">
-            <li><a href={categoryHref("סוד 1820")}>סוד 1820</a></li>
+            <li><Go href={categoryHref("סוד 1820")}>סוד 1820</Go></li>
             <li><a href="#start29-codes">צפונות בתורה</a></li>
-            {worldIsPublic ? <li><a href="/world?view=reality-map">מפת המציאות</a></li> : null}
+            {worldIsPublic ? <li><Go href="/world?view=reality-map">מפת המציאות</Go></li> : null}
             {READING.map(([label, href]) =>
-              <li key={href}><a href={href}>{label}</a></li>)}
+              <li key={href}><Go href={href}>{label}</Go></li>)}
           </ul>
         </section>
 
@@ -208,18 +214,18 @@ export default function Start2029Page() {
       <section className="start29-block" aria-labelledby="start29-codes">
         <h2 id="start29-codes">הצפנים האחרונים · צפונות בתורה</h2>
         {codes.loading ? <CanonicalProgress compact title="טוען את הצפנים האחרונים" phase="קורא את שלושת הסרטונים האחרונים" /> : null}
-        {codes.failed ? <p role="status">הצפנים אינם זמינים כרגע. <a href={registeredHref("codes")}>לספריית הצפנים</a></p> : null}
+        {codes.failed ? <p role="status">הצפנים אינם זמינים כרגע. <Go href={registeredHref("codes")}>לספריית הצפנים</Go></p> : null}
         {codes.items.length ? <ol className="start29-codes">{codes.items.map(item => <CodeVideo key={item.slug || item.yt || item.video_url} item={item} />)}</ol> : null}
-        <p className="start29-links"><a href={categoryHref(CATEGORY)}>לכל הפוסטים של צפונות בתורה</a></p>
+        <p className="start29-links"><Go href={categoryHref(CATEGORY)}>לכל הפוסטים של צפונות בתורה</Go></p>
       </section>
       <section className="start29-closing" aria-labelledby="start29-closing">
         <h2 id="start29-closing">נשארים מעודכנים</h2>
-        <p>האתר עדיין בבנייה, ומערכת ההדרכות טרם הוקמה. הירשמו לעדכונים כדי לשמוע על ההתקדמות.</p>
+        <p>הירשמו לעדכונים ותקבלו הודעה על גילויים ותכנים חדשים באתר.</p>
         <NewsletterSignup2029 variant="compact" submitLabel="הירשמו לעדכונים" />
-        <a className="start29-signup" href="/login">
+        <Go className="start29-signup" href="/login">
           <NavigationIcon2029 name="personal" />
           <span><b>הרשמה חינם</b><small>פתיחת חשבון בסוד 1820</small></span>
-        </a>
+        </Go>
       </section>
     </div>
   </Sod2029Shell>;

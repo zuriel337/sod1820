@@ -2884,9 +2884,7 @@
     "user_notes.upsert",
     "users.update"
    ],
-   "buttons": [
-    "פתחו את הביטוי במחשבון"
-   ],
+   "buttons": [],
    "tests": [
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
@@ -8496,7 +8494,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 27,
    "tableWrites": 5,
-   "buttonLabels": 12
+   "buttonLabels": 11
   },
   "ciphers": {
    "routes": 4,
