@@ -1,0 +1,391 @@
+{
+  "verified_at": "2026-12-09",
+  "code": "src/lib/research/numberCoreProjection.js @ origin/main",
+  "צמח": {
+    "candidates": 13,
+    "tally": {
+      "dependent_match_not_a_crossing": 3,
+      "hidden_crossing": 4,
+      "anagram_excluded": 3,
+      "single_method_only": 3
+    },
+    "census": [
+      {
+        "partner": "הצלחה",
+        "kind": "dependent_match_not_a_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול"
+        ],
+        "rawCount": 2,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "חלק",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אלבם"
+        ],
+        "rawCount": 4,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אלבם"
+        ],
+        "afterCollapseCount": 3
+      },
+      {
+        "partner": "חמץ",
+        "kind": "anagram_excluded",
+        "rawMatchedMethods": [
+          "רגיל",
+          "מילוי",
+          "מסתתר",
+          "קדמי",
+          "סידורי",
+          "אתבש",
+          "אלבם",
+          "הכפלה",
+          "מילוי דמילוי"
+        ],
+        "rawCount": 9,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "חנף",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "סידורי",
+          "אתבש",
+          "אלבם"
+        ],
+        "rawCount": 4,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אתבש",
+          "אלבם"
+        ],
+        "afterCollapseCount": 4
+      },
+      {
+        "partner": "חקל",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אלבם"
+        ],
+        "rawCount": 4,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אלבם"
+        ],
+        "afterCollapseCount": 3
+      },
+      {
+        "partner": "כוס אליהו",
+        "kind": "dependent_match_not_a_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול"
+        ],
+        "rawCount": 2,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "לבנון",
+        "kind": "single_method_only",
+        "rawMatchedMethods": [
+          "רגיל"
+        ],
+        "rawCount": 1,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "לקח",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אלבם"
+        ],
+        "rawCount": 4,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אלבם"
+        ],
+        "afterCollapseCount": 3
+      },
+      {
+        "partner": "מגיפה",
+        "kind": "dependent_match_not_a_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול"
+        ],
+        "rawCount": 2,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "מחץ",
+        "kind": "anagram_excluded",
+        "rawMatchedMethods": [
+          "רגיל",
+          "מילוי",
+          "קדמי",
+          "סידורי",
+          "אתבש",
+          "אלבם",
+          "הכפלה",
+          "מילוי דמילוי"
+        ],
+        "rawCount": 8,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "מנחם",
+        "kind": "single_method_only",
+        "rawMatchedMethods": [
+          "רגיל"
+        ],
+        "rawCount": 1,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "מצח",
+        "kind": "anagram_excluded",
+        "rawMatchedMethods": [
+          "רגיל",
+          "מילוי",
+          "קדמי",
+          "גדול",
+          "סידורי",
+          "אתבש",
+          "אלבם",
+          "הכפלה",
+          "משולש גדול",
+          "מילוי דמילוי",
+          "הכפלה גדולה"
+        ],
+        "rawCount": 11,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      },
+      {
+        "partner": "פחים",
+        "kind": "single_method_only",
+        "rawMatchedMethods": [
+          "רגיל"
+        ],
+        "rawCount": 1,
+        "afterCollapseMethods": null,
+        "afterCollapseCount": null
+      }
+    ]
+  },
+  "אהבה": {
+    "candidates": 8,
+    "tally": {
+      "hidden_crossing": 8
+    },
+    "census": [
+      {
+        "partner": "אבוד",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אתבש",
+          "אלבם"
+        ],
+        "rawCount": 5,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אתבש",
+          "אלבם"
+        ],
+        "afterCollapseCount": 4
+      },
+      {
+        "partner": "אגדה",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אלבם"
+        ],
+        "rawCount": 4,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אלבם"
+        ],
+        "afterCollapseCount": 3
+      },
+      {
+        "partner": "אחד",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי"
+        ],
+        "rawCount": 3,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי"
+        ],
+        "afterCollapseCount": 2
+      },
+      {
+        "partner": "דאגה",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אלבם"
+        ],
+        "rawCount": 4,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אלבם"
+        ],
+        "afterCollapseCount": 3
+      },
+      {
+        "partner": "דואב",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי",
+          "אתבש",
+          "אלבם"
+        ],
+        "rawCount": 5,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי",
+          "אתבש",
+          "אלבם"
+        ],
+        "afterCollapseCount": 4
+      },
+      {
+        "partner": "הגה",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי"
+        ],
+        "rawCount": 3,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי"
+        ],
+        "afterCollapseCount": 2
+      },
+      {
+        "partner": "הדד",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי"
+        ],
+        "rawCount": 3,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי"
+        ],
+        "afterCollapseCount": 2
+      },
+      {
+        "partner": "חגב",
+        "kind": "hidden_crossing",
+        "rawMatchedMethods": [
+          "רגיל",
+          "גדול",
+          "סידורי"
+        ],
+        "rawCount": 3,
+        "afterCollapseMethods": [
+          "רגיל",
+          "סידורי"
+        ],
+        "afterCollapseCount": 2
+      }
+    ]
+  },
+  "meetings": {
+    "צמח|ספירות": {
+      "kind": "cross_method_intersection",
+      "label": "הצלבה",
+      "partner": "ספירות",
+      "root": 138,
+      "methods": [
+        {
+          "methodKey": "רגיל",
+          "methodLabel": "רגיל",
+          "value": 138,
+          "owner": "צמח"
+        },
+        {
+          "methodKey": "אתבש",
+          "methodLabel": "אתבש",
+          "value": 138,
+          "owner": "ספירות"
+        }
+      ],
+      "methodCount": 2,
+      "explainWhy": "צמח דרך רגיל ו־ספירות דרך אתבש נפגשים ב־138. זו הצלבה חישובית בין שיטות בלתי־תלויות בהקשר הזה; המשמעות המחקרית נשארת נפרדת.",
+      "source": "entityHubProjection.gematria.families + gematria_methods.dependency_rules"
+    },
+    "אהבה|אחיו": {
+      "kind": "cross_method_intersection",
+      "label": "הצלבה",
+      "partner": "אחיו",
+      "root": 13,
+      "methods": [
+        {
+          "methodKey": "רגיל",
+          "methodLabel": "רגיל",
+          "value": 13,
+          "owner": "אהבה"
+        },
+        {
+          "methodKey": "מסתתר",
+          "methodLabel": "מסתתר",
+          "value": 13,
+          "owner": "אחיו"
+        }
+      ],
+      "methodCount": 2,
+      "explainWhy": "אהבה דרך רגיל ו־אחיו דרך מסתתר נפגשים ב־13. זו הצלבה חישובית בין שיטות בלתי־תלויות בהקשר הזה; המשמעות המחקרית נשארת נפרדת.",
+      "source": "entityHubProjection.gematria.families + gematria_methods.dependency_rules"
+    }
+  },
+  "assertions": "ALL PASS"
+}

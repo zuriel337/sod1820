@@ -1,0 +1,66 @@
+{
+  "_provenance": {
+    "taken": "2026-12-09",
+    "project": "linswmnnkjxvweumprav",
+    "reader": "SELECT only; gematria_words read with `set local role anon` inside a rolled-back transaction (what the public client can read)",
+    "gematria_words_filter": "is_verified = true AND ragil IN (138, 13)",
+    "note": "Row values are stored columns of public.gematria_words. They were compared one by one with the canonical engine (fn_method_value) for the 9 fixture phrases: 0 mismatches. Method registry: public.gematria_methods (db_column, dependency_rules)."
+  },
+  "cols": ["phrase","lead_rank","ragil","miluy","misratar","kadmi","ribua","gadol","siduri","atbash","albam","hakpala","kadmi_gadol","miluy_demiluy","hakpala_gadol","ribua_gadol"],
+  "rows": [
+    ["אבוד",null,13,979,7,35,26,13,13,880,210,57,35,2102,57,26],
+    ["אגדה",null,13,643,4,32,26,13,13,790,210,51,32,1482,51,26],
+    ["אהבה",null,13,553,10,34,28,13,13,880,210,55,34,1184,55,28],
+    ["אחד",null,13,963,11,47,23,13,13,560,190,81,47,2044,81,23],
+    ["דאגה",null,13,643,7,32,30,13,13,790,210,51,32,1482,51,30],
+    ["דואב",null,13,979,8,35,38,13,13,880,210,57,35,2102,57,38],
+    ["הגה",null,13,113,4,36,26,13,13,380,190,59,36,327,59,26],
+    ["הדד",null,13,883,1,35,27,13,13,290,190,57,35,1883,57,27],
+    ["הצלחה",null,138,626,170,666,496,138,48,265,248,9114,666,2070,9114,496],
+    ["חגב",null,13,913,6,45,32,13,13,560,190,77,45,1959,77,32],
+    ["חלק",null,138,678,92,736,184,138,39,84,109,10964,736,1731,10964,184],
+    ["חמץ",null,138,602,82,676,194,948,39,75,109,9764,5176,1572,811664,1004],
+    ["חנף",null,138,605,72,636,204,858,39,75,109,8964,4326,1280,642564,924],
+    ["חקל",null,138,678,162,736,254,138,39,84,109,10964,736,1731,10964,254],
+    ["כוס אליהו",null,138,484,123,548,303,138,66,748,965,5098,548,1974,5098,303],
+    ["לבנון",null,138,720,164,519,370,788,48,418,127,5940,3619,1968,493440,1020],
+    ["לקח",null,138,678,162,736,298,138,39,84,109,10964,736,1731,10964,298],
+    ["מגיפה",null,138,279,189,626,407,138,48,346,428,8134,626,1120,8134,407],
+    ["מחץ",null,138,602,114,676,226,948,39,75,109,9764,5176,1572,811664,1036],
+    ["מנחם",null,138,684,84,521,366,698,48,89,107,5764,2971,1408,364164,926],
+    ["מצח",null,138,602,132,676,308,138,39,75,109,9764,676,1572,9764,308],
+    ["פחים",null,138,599,104,641,404,698,48,116,408,8164,3091,1682,366564,964],
+    ["צמח",null,138,602,82,676,358,138,39,75,109,9764,676,1572,9764,358]
+  ],
+  "registry_dependency_rules_conditional_equivalence_only": {
+    "_note": "Only rules of type conditional_equivalence are used by deriveHiddenCrossings / deriveCrossings to collapse methods. Targets without db_column (e.g. 'מסתתר גדול', 'משולש מילה', 'מיקום האות') are not in the filtered profile and therefore never union.",
+    "רגיל": [{"to":"גדול","condition":"no_final_letters"}],
+    "גדול": [{"to":"רגיל","condition":"no_final_letters"}],
+    "קדמי": [{"to":"משולש גדול","condition":"no_final_letters"}],
+    "משולש גדול": [{"to":"קדמי","condition":"no_final_letters"}],
+    "ריבוע": [{"to":"משולש מילה","condition":"single_word_input"},{"to":"ריבוע גדול","condition":"no_final_letters"}],
+    "ריבוע גדול": [{"to":"משולש מילה","condition":"single_word_and_no_final_letters"},{"to":"ריבוע","condition":"no_final_letters"}],
+    "הכפלה": [{"to":"הכפלה גדולה","condition":"no_final_letters"}],
+    "הכפלה גדולה": [{"to":"הכפלה","condition":"no_final_letters"}],
+    "מסתתר": [{"to":"מסתתר גדול","condition":"no_final_letters"}],
+    "סידורי": [{"to":"מיקום האות","condition":"no_final_letters"}]
+  },
+  "method_columns": {
+    "רגיל":"ragil","מילוי":"miluy","מסתתר":"misratar","קדמי":"kadmi","ריבוע":"ribua","גדול":"gadol","סידורי":"siduri","אתבש":"atbash","אלבם":"albam","הכפלה":"hakpala","משולש גדול":"kadmi_gadol","מילוי דמילוי":"miluy_demiluy","הכפלה גדולה":"hakpala_gadol","ריבוע גדול":"ribua_gadol"
+  },
+  "method_sort_order": {"רגיל":1,"מילוי":2,"מסתתר":3,"קדמי":4,"ריבוע":5,"גדול":6,"סידורי":7,"אתבש":8,"אלבם":9,"הכפלה":14,"משולש גדול":15,"מילוי דמילוי":17,"הכפלה גדולה":19,"ריבוע גדול":20},
+  "families_fn_number_lookup": {
+    "_note": "Verified phrases per method for the root value, from public.fn_number_lookup(value, 300 or 400) (anon). Used as the input of deriveCrossings (the live component reads entityHubProjection.gematria.families; identity with fn_number_lookup was NOT verified).",
+    "138": {
+      "רגיל": ["הצלחה","חלק","חמץ","חנף","חקל","כוס אליהו","לבנון","לקח","מגיפה","מחץ","מנחם","מצח","פחים","צמח"],
+      "גדול": ["הצלחה","חלק","חקל","כוס אליהו","לקח","מגיפה","מצח","צמח"],
+      "אתבש": ["טעות","ינון","יצהר","ירצה","ישפה","כסלו","מכשפה","מסכה","מסלול","מקולקל","סיום","סיפוק","ספירות","עוף כנף","עימות","עישון","פריון","פשוט","קטורת","רפיון","שופט","שעטנז"]
+    },
+    "13": {
+      "רגיל": ["אבוד","אגדה","אהבה","אחד","דאגה","דואב","הגה","הדד","חגב"],
+      "גדול": ["אבוד","אגדה","אהבה","אחד","דאגה","דואב","הגה","הדד","חגב"],
+      "סידורי": ["אבוד","אגדה","אהבה","אחד","אל","דאגה","דואב","הגה","הדד","חגב","לא"],
+      "מסתתר": ["אחיו","בבואה","בדיחה","ביזה","גיד","גיחזי","זבוב","חבט","חיבה","טבח"]
+    }
+  }
+}

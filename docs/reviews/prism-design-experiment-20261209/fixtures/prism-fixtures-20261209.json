@@ -1,0 +1,1184 @@
+{
+ "_meta": {
+  "taken": "2026-12-09",
+  "status": "DOCUMENTED · BRANCH-ONLY · source reference for a design experiment, not a contract, not site code",
+  "values_source": "canonical engine public.fn_method_value (9 phrases compared with stored gematria_words columns: 0 mismatches); census and meetings: run of src/lib/research/numberCoreProjection.js (deriveHiddenCrossings, deriveCrossings) via verify-fixtures.mjs: ALL PASS",
+  "scope_of_engine_logic": "14 methods that have a gematria_words column; candidates = verified rows with the SAME regular (רגיל) value as the lead; so רגיל is always one of the counted methods (the anchor). Composite methods and methods without a column are not evaluated.",
+  "selection_rule": "Cases chosen to exercise each engine category (strong/narrow crossing, dependent match, anagram, cross-method meeting), not for meaning. Complete census of both leads is included so nothing is hidden by selection.",
+  "no_probabilities": "No probability, base rate, strength or significance is computed or implied anywhere in this file."
+ },
+ "cases": [
+  {
+   "id": "P1",
+   "role": "הצלבה שעוברת את הרף — הרחבה",
+   "lead": "צמח",
+   "partner": "חנף",
+   "root": 138,
+   "engine_kind": "hidden_crossing",
+   "methods_matched_raw": [
+    "רגיל",
+    "סידורי",
+    "אתבש",
+    "אלבם"
+   ],
+   "methods_after_dependency_collapse": [
+    "רגיל",
+    "סידורי",
+    "אתבש",
+    "אלבם"
+   ],
+   "counts_as_hidden_crossing": true,
+   "values_lead": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 602
+    },
+    {
+     "method": "מסתתר",
+     "value": 82
+    },
+    {
+     "method": "קדמי",
+     "value": 676
+    },
+    {
+     "method": "ריבוע",
+     "value": 358
+    },
+    {
+     "method": "גדול",
+     "value": 138
+    },
+    {
+     "method": "סידורי",
+     "value": 39
+    },
+    {
+     "method": "אתבש",
+     "value": 75
+    },
+    {
+     "method": "אלבם",
+     "value": 109
+    },
+    {
+     "method": "הכפלה",
+     "value": 9764
+    },
+    {
+     "method": "משולש גדול",
+     "value": 676
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1572
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 9764
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 358
+    }
+   ],
+   "values_partner": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 605
+    },
+    {
+     "method": "מסתתר",
+     "value": 72
+    },
+    {
+     "method": "קדמי",
+     "value": 636
+    },
+    {
+     "method": "ריבוע",
+     "value": 204
+    },
+    {
+     "method": "גדול",
+     "value": 858
+    },
+    {
+     "method": "סידורי",
+     "value": 39
+    },
+    {
+     "method": "אתבש",
+     "value": 75
+    },
+    {
+     "method": "אלבם",
+     "value": 109
+    },
+    {
+     "method": "הכפלה",
+     "value": 8964
+    },
+    {
+     "method": "משולש גדול",
+     "value": 4326
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1280
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 642564
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 924
+    }
+   ],
+   "display_facts_he": [
+    "שני הביטויים שווים 138 ברגיל (העוגן).",
+    "נוסף על הרגיל הם שווים גם בסידורי (39), באתבש (75) ובאלבם (109).",
+    "4 שיטות נותרו אחרי קיבוץ תלויות, מתוך 14 שנבדקו (העוגן נספר)."
+   ],
+   "design_note_he": "אין תלות מקוצצת כאן: 4 מצאות גולמיות = 4 אחרי קיבוץ. 'גדול' של חנף שונה (858) כי יש בו ף סופית."
+  },
+  {
+   "id": "P2",
+   "role": "הצלבה שעוברת את הרף — בקושי",
+   "lead": "אהבה",
+   "partner": "אחד",
+   "root": 13,
+   "engine_kind": "hidden_crossing",
+   "methods_matched_raw": [
+    "רגיל",
+    "גדול",
+    "סידורי"
+   ],
+   "methods_after_dependency_collapse": [
+    "רגיל",
+    "סידורי"
+   ],
+   "counts_as_hidden_crossing": true,
+   "values_lead": [
+    {
+     "method": "רגיל",
+     "value": 13
+    },
+    {
+     "method": "מילוי",
+     "value": 553
+    },
+    {
+     "method": "מסתתר",
+     "value": 10
+    },
+    {
+     "method": "קדמי",
+     "value": 34
+    },
+    {
+     "method": "ריבוע",
+     "value": 28
+    },
+    {
+     "method": "גדול",
+     "value": 13
+    },
+    {
+     "method": "סידורי",
+     "value": 13
+    },
+    {
+     "method": "אתבש",
+     "value": 880
+    },
+    {
+     "method": "אלבם",
+     "value": 210
+    },
+    {
+     "method": "הכפלה",
+     "value": 55
+    },
+    {
+     "method": "משולש גדול",
+     "value": 34
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1184
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 55
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 28
+    }
+   ],
+   "values_partner": [
+    {
+     "method": "רגיל",
+     "value": 13
+    },
+    {
+     "method": "מילוי",
+     "value": 963
+    },
+    {
+     "method": "מסתתר",
+     "value": 11
+    },
+    {
+     "method": "קדמי",
+     "value": 47
+    },
+    {
+     "method": "ריבוע",
+     "value": 23
+    },
+    {
+     "method": "גדול",
+     "value": 13
+    },
+    {
+     "method": "סידורי",
+     "value": 13
+    },
+    {
+     "method": "אתבש",
+     "value": 560
+    },
+    {
+     "method": "אלבם",
+     "value": 190
+    },
+    {
+     "method": "הכפלה",
+     "value": 81
+    },
+    {
+     "method": "משולש גדול",
+     "value": 47
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 2044
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 81
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 23
+    }
+   ],
+   "display_facts_he": [
+    "שניהם 13 ברגיל (העוגן) וגם בגדול ובסידורי (13).",
+    "רגיל וגדול נספרים כשיטה אחת כי אין אותיות סופיות (כלל רשום במרשם).",
+    "2 שיטות נותרו אחרי קיבוץ תלויות, מתוך 14 שנבדקו — בדיוק על הרף."
+   ],
+   "design_note_he": "דווקא כאן קל לקרוא 'הרבה' במקום 'בדיוק על הרף'; הרף הוא העוגן ועוד שיטה אחת נוספת בלבד."
+  },
+  {
+   "id": "P3",
+   "role": "התאמה תלויה — אינה הצלבה",
+   "lead": "צמח",
+   "partner": "הצלחה",
+   "root": 138,
+   "engine_kind": "dependent_match_not_a_crossing",
+   "methods_matched_raw": [
+    "רגיל",
+    "גדול"
+   ],
+   "methods_after_dependency_collapse": null,
+   "counts_as_hidden_crossing": false,
+   "values_lead": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 602
+    },
+    {
+     "method": "מסתתר",
+     "value": 82
+    },
+    {
+     "method": "קדמי",
+     "value": 676
+    },
+    {
+     "method": "ריבוע",
+     "value": 358
+    },
+    {
+     "method": "גדול",
+     "value": 138
+    },
+    {
+     "method": "סידורי",
+     "value": 39
+    },
+    {
+     "method": "אתבש",
+     "value": 75
+    },
+    {
+     "method": "אלבם",
+     "value": 109
+    },
+    {
+     "method": "הכפלה",
+     "value": 9764
+    },
+    {
+     "method": "משולש גדול",
+     "value": 676
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1572
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 9764
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 358
+    }
+   ],
+   "values_partner": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 626
+    },
+    {
+     "method": "מסתתר",
+     "value": 170
+    },
+    {
+     "method": "קדמי",
+     "value": 666
+    },
+    {
+     "method": "ריבוע",
+     "value": 496
+    },
+    {
+     "method": "גדול",
+     "value": 138
+    },
+    {
+     "method": "סידורי",
+     "value": 48
+    },
+    {
+     "method": "אתבש",
+     "value": 265
+    },
+    {
+     "method": "אלבם",
+     "value": 248
+    },
+    {
+     "method": "הכפלה",
+     "value": 9114
+    },
+    {
+     "method": "משולש גדול",
+     "value": 666
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 2070
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 9114
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 496
+    }
+   ],
+   "display_facts_he": [
+    "שניהם 138 ברגיל, וגם בגדול (138).",
+    "רגיל וגדול נספרים כשיטה אחת (אין אותיות סופיות), ולכן נשארת שיטה אחת: העוגן בלבד.",
+    "שיטה אחת אינה הצלבה: המנוע אינו מציג אותו."
+   ],
+   "design_note_he": "המקרה שבו 'כמעט שתי שיטות' נראה כהצלבה. התצוגה חייבת להסביר למה אינו מופיע בתוצאות, ולהראות שלוש התאמות דומות (הצלחה, כוס אליהו, מגיפה)."
+  },
+  {
+   "id": "P4",
+   "role": "אנגרמה — אינה נספרת",
+   "lead": "צמח",
+   "partner": "מצח",
+   "root": 138,
+   "engine_kind": "anagram_excluded",
+   "methods_matched_raw": [
+    "רגיל",
+    "גדול",
+    "קדמי",
+    "משולש גדול",
+    "הכפלה",
+    "הכפלה גדולה",
+    "מילוי",
+    "סידורי",
+    "אתבש",
+    "אלבם",
+    "מילוי דמילוי"
+   ],
+   "methods_after_dependency_collapse": null,
+   "counts_as_hidden_crossing": false,
+   "values_lead": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 602
+    },
+    {
+     "method": "מסתתר",
+     "value": 82
+    },
+    {
+     "method": "קדמי",
+     "value": 676
+    },
+    {
+     "method": "ריבוע",
+     "value": 358
+    },
+    {
+     "method": "גדול",
+     "value": 138
+    },
+    {
+     "method": "סידורי",
+     "value": 39
+    },
+    {
+     "method": "אתבש",
+     "value": 75
+    },
+    {
+     "method": "אלבם",
+     "value": 109
+    },
+    {
+     "method": "הכפלה",
+     "value": 9764
+    },
+    {
+     "method": "משולש גדול",
+     "value": 676
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1572
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 9764
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 358
+    }
+   ],
+   "values_partner": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 602
+    },
+    {
+     "method": "מסתתר",
+     "value": 132
+    },
+    {
+     "method": "קדמי",
+     "value": 676
+    },
+    {
+     "method": "ריבוע",
+     "value": 308
+    },
+    {
+     "method": "גדול",
+     "value": 138
+    },
+    {
+     "method": "סידורי",
+     "value": 39
+    },
+    {
+     "method": "אתבש",
+     "value": 75
+    },
+    {
+     "method": "אלבם",
+     "value": 109
+    },
+    {
+     "method": "הכפלה",
+     "value": 9764
+    },
+    {
+     "method": "משולש גדול",
+     "value": 676
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1572
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 9764
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 308
+    }
+   ],
+   "display_facts_he": [
+    "אותן אותיות (צ מ ח), לכן שוות ברוב השיטות.",
+    "11 התאמות גולמיות — אך המנוע אינו מציג אנגרמות כהצלבה.",
+    "שונות רק במסתתר (82 מול 132), בריבוע (358 מול 308) ובריבוע גדול."
+   ],
+   "design_note_he": "תרגיל הנגד של 'כמות': המספר הגבוה ביותר של התאמות גולמיות בכל הרשימה אינו הצלבה. המנסרה חייבת להבדיל אותו חזותית מהצלבה, בלי לקרוא לו 'מזויף'."
+  },
+  {
+   "id": "P5",
+   "role": "מפגש בין שיטות",
+   "lead": "צמח",
+   "partner": "ספירות",
+   "root": 138,
+   "engine_kind": "cross_method_intersection",
+   "methods_matched_raw": null,
+   "methods_after_dependency_collapse": null,
+   "counts_as_hidden_crossing": false,
+   "values_lead": [
+    {
+     "method": "רגיל",
+     "value": 138
+    },
+    {
+     "method": "מילוי",
+     "value": 602
+    },
+    {
+     "method": "מסתתר",
+     "value": 82
+    },
+    {
+     "method": "קדמי",
+     "value": 676
+    },
+    {
+     "method": "ריבוע",
+     "value": 358
+    },
+    {
+     "method": "גדול",
+     "value": 138
+    },
+    {
+     "method": "סידורי",
+     "value": 39
+    },
+    {
+     "method": "אתבש",
+     "value": 75
+    },
+    {
+     "method": "אלבם",
+     "value": 109
+    },
+    {
+     "method": "הכפלה",
+     "value": 9764
+    },
+    {
+     "method": "משולש גדול",
+     "value": 676
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1572
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 9764
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 358
+    }
+   ],
+   "values_partner": [
+    {
+     "method": "רגיל",
+     "value": 756
+    },
+    {
+     "method": "מילוי",
+     "value": 1169
+    },
+    {
+     "method": "מסתתר",
+     "value": 868
+    },
+    {
+     "method": "קדמי",
+     "value": 3026
+    },
+    {
+     "method": "ריבוע",
+     "value": 1812
+    },
+    {
+     "method": "גדול",
+     "value": 756
+    },
+    {
+     "method": "סידורי",
+     "value": 90
+    },
+    {
+     "method": "אתבש",
+     "value": 138
+    },
+    {
+     "method": "אלבם",
+     "value": 419
+    },
+    {
+     "method": "הכפלה",
+     "value": 210136
+    },
+    {
+     "method": "משולש גדול",
+     "value": 3026
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 2380
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 210136
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 1812
+    }
+   ],
+   "display_facts_he": [
+    "צמח = 138 ברגיל.",
+    "ספירות = 138 באתבש (ברגיל ספירות הוא 756).",
+    "זהו מפגש בין שיטות שונות, לא הצלבה נסתרת. הספרה 2 שבמנוע סופרת שני צדדים, לא שיטות."
+   ],
+   "design_note_he": "מפגש אינו דורש אותו ערך ברגיל. לכן אינו יכול להיות בסדרת ההצלבות ואסור שיופיע באותה סקאלה."
+  },
+  {
+   "id": "P6",
+   "role": "מפגש בין שיטות",
+   "lead": "אהבה",
+   "partner": "אחיו",
+   "root": 13,
+   "engine_kind": "cross_method_intersection",
+   "methods_matched_raw": null,
+   "methods_after_dependency_collapse": null,
+   "counts_as_hidden_crossing": false,
+   "values_lead": [
+    {
+     "method": "רגיל",
+     "value": 13
+    },
+    {
+     "method": "מילוי",
+     "value": 553
+    },
+    {
+     "method": "מסתתר",
+     "value": 10
+    },
+    {
+     "method": "קדמי",
+     "value": 34
+    },
+    {
+     "method": "ריבוע",
+     "value": 28
+    },
+    {
+     "method": "גדול",
+     "value": 13
+    },
+    {
+     "method": "סידורי",
+     "value": 13
+    },
+    {
+     "method": "אתבש",
+     "value": 880
+    },
+    {
+     "method": "אלבם",
+     "value": 210
+    },
+    {
+     "method": "הכפלה",
+     "value": 55
+    },
+    {
+     "method": "משולש גדול",
+     "value": 34
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1184
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 55
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 28
+    }
+   ],
+   "values_partner": [
+    {
+     "method": "רגיל",
+     "value": 25
+    },
+    {
+     "method": "מילוי",
+     "value": 571
+    },
+    {
+     "method": "מסתתר",
+     "value": 13
+    },
+    {
+     "method": "קדמי",
+     "value": 113
+    },
+    {
+     "method": "ריבוע",
+     "value": 54
+    },
+    {
+     "method": "גדול",
+     "value": 25
+    },
+    {
+     "method": "סידורי",
+     "value": 25
+    },
+    {
+     "method": "אתבש",
+     "value": 580
+    },
+    {
+     "method": "אלבם",
+     "value": 510
+    },
+    {
+     "method": "הכפלה",
+     "value": 201
+    },
+    {
+     "method": "משולש גדול",
+     "value": 113
+    },
+    {
+     "method": "מילוי דמילוי",
+     "value": 1660
+    },
+    {
+     "method": "הכפלה גדולה",
+     "value": 201
+    },
+    {
+     "method": "ריבוע גדול",
+     "value": 54
+    }
+   ],
+   "display_facts_he": [
+    "אהבה = 13 ברגיל (וגם בגדול ובסידורי).",
+    "אחיו = 13 במסתתר (ברגיל אחיו הוא 25).",
+    "מפגש בין שיטות, לא הצלבה נסתרת."
+   ],
+   "design_note_he": "בכוונה אותו ערך-מוצא (13) כמו P2, כדי לבדוק אם הקורא מבחין בין 'אותו ערך באותה שיטה' ל'אותו ערך בשיטות שונות'."
+  }
+ ],
+ "census": {
+  "צמח": {
+   "root": 138,
+   "candidates_with_same_regular_value": 13,
+   "tally": {
+    "dependent_match_not_a_crossing": 3,
+    "hidden_crossing": 4,
+    "anagram_excluded": 3,
+    "single_method_only": 3
+   },
+   "rows": [
+    {
+     "partner": "הצלחה",
+     "kind": "dependent_match_not_a_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול"
+     ],
+     "rawCount": 2,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "חלק",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אלבם"
+     ],
+     "rawCount": 4,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אלבם"
+     ],
+     "afterCollapseCount": 3
+    },
+    {
+     "partner": "חמץ",
+     "kind": "anagram_excluded",
+     "rawMatchedMethods": [
+      "רגיל",
+      "מילוי",
+      "מסתתר",
+      "קדמי",
+      "סידורי",
+      "אתבש",
+      "אלבם",
+      "הכפלה",
+      "מילוי דמילוי"
+     ],
+     "rawCount": 9,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "חנף",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "סידורי",
+      "אתבש",
+      "אלבם"
+     ],
+     "rawCount": 4,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אתבש",
+      "אלבם"
+     ],
+     "afterCollapseCount": 4
+    },
+    {
+     "partner": "חקל",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אלבם"
+     ],
+     "rawCount": 4,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אלבם"
+     ],
+     "afterCollapseCount": 3
+    },
+    {
+     "partner": "כוס אליהו",
+     "kind": "dependent_match_not_a_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול"
+     ],
+     "rawCount": 2,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "לבנון",
+     "kind": "single_method_only",
+     "rawMatchedMethods": [
+      "רגיל"
+     ],
+     "rawCount": 1,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "לקח",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אלבם"
+     ],
+     "rawCount": 4,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אלבם"
+     ],
+     "afterCollapseCount": 3
+    },
+    {
+     "partner": "מגיפה",
+     "kind": "dependent_match_not_a_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול"
+     ],
+     "rawCount": 2,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "מחץ",
+     "kind": "anagram_excluded",
+     "rawMatchedMethods": [
+      "רגיל",
+      "מילוי",
+      "קדמי",
+      "סידורי",
+      "אתבש",
+      "אלבם",
+      "הכפלה",
+      "מילוי דמילוי"
+     ],
+     "rawCount": 8,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "מנחם",
+     "kind": "single_method_only",
+     "rawMatchedMethods": [
+      "רגיל"
+     ],
+     "rawCount": 1,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "מצח",
+     "kind": "anagram_excluded",
+     "rawMatchedMethods": [
+      "רגיל",
+      "מילוי",
+      "קדמי",
+      "גדול",
+      "סידורי",
+      "אתבש",
+      "אלבם",
+      "הכפלה",
+      "משולש גדול",
+      "מילוי דמילוי",
+      "הכפלה גדולה"
+     ],
+     "rawCount": 11,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    },
+    {
+     "partner": "פחים",
+     "kind": "single_method_only",
+     "rawMatchedMethods": [
+      "רגיל"
+     ],
+     "rawCount": 1,
+     "afterCollapseMethods": null,
+     "afterCollapseCount": null
+    }
+   ]
+  },
+  "אהבה": {
+   "root": 13,
+   "candidates_with_same_regular_value": 8,
+   "tally": {
+    "hidden_crossing": 8
+   },
+   "rows": [
+    {
+     "partner": "אבוד",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אתבש",
+      "אלבם"
+     ],
+     "rawCount": 5,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אתבש",
+      "אלבם"
+     ],
+     "afterCollapseCount": 4
+    },
+    {
+     "partner": "אגדה",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אלבם"
+     ],
+     "rawCount": 4,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אלבם"
+     ],
+     "afterCollapseCount": 3
+    },
+    {
+     "partner": "אחד",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי"
+     ],
+     "rawCount": 3,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי"
+     ],
+     "afterCollapseCount": 2
+    },
+    {
+     "partner": "דאגה",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אלבם"
+     ],
+     "rawCount": 4,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אלבם"
+     ],
+     "afterCollapseCount": 3
+    },
+    {
+     "partner": "דואב",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי",
+      "אתבש",
+      "אלבם"
+     ],
+     "rawCount": 5,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי",
+      "אתבש",
+      "אלבם"
+     ],
+     "afterCollapseCount": 4
+    },
+    {
+     "partner": "הגה",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי"
+     ],
+     "rawCount": 3,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי"
+     ],
+     "afterCollapseCount": 2
+    },
+    {
+     "partner": "הדד",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי"
+     ],
+     "rawCount": 3,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי"
+     ],
+     "afterCollapseCount": 2
+    },
+    {
+     "partner": "חגב",
+     "kind": "hidden_crossing",
+     "rawMatchedMethods": [
+      "רגיל",
+      "גדול",
+      "סידורי"
+     ],
+     "rawCount": 3,
+     "afterCollapseMethods": [
+      "רגיל",
+      "סידורי"
+     ],
+     "afterCollapseCount": 2
+    }
+   ]
+  }
+ }
+}
