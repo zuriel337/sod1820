@@ -124,6 +124,7 @@ const MapUnitContext = import.meta.env.VITE_MAP_READING_RELEASE === "true"
   ? toolOnOpen2029(() => import("../components/experience2029/MapUnitContext2029.jsx")) : null;
 const PostComments2029 = toolOnApproach2029(() => import("../components/experience2029/PostComments2029.jsx"), "טוען את התגובות");
 const PostEndShare2029 = toolOnApproach2029(() => import("../components/experience2029/PostEndShare2029.jsx"), "טוען שיתוף");
+const ReadingCounter2029 = toolOnApproach2029(() => import("../components/experience2029/ReadingCounter2029.jsx"), "טוען את המונה");
 const PostActionBar2029 = React.lazy(() => import("../components/experience2029/PostActionBar2029.jsx"));
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
 const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
@@ -206,6 +207,12 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
   }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
 
+  // A Post that asks for a fixed number of readings places an empty host [data-sod-reading-counter="7"]; the round counter is portalled into it (local only).
+  const [counterHosts, setCounterHosts] = useState([]);
+  useLayoutEffect(() => {
+    const root = sourceRef.current;
+    setCounterHosts(root && passiveSourceHtml.includes("data-sod-reading-counter") ? [...root.querySelectorAll("[data-sod-reading-counter]")] : []);
+  }, [passiveSourceHtml]);
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
   const bennettMediaHost = bennettUnitHosts?.media;
@@ -1707,6 +1714,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       {protoOn && realityMap.active ? <PostUnitEditors2029 rootRef={sourceRef} postId={post.id} postHref={publicPostHref(post)} htmlKey={passiveSourceHtml.length} editable={editorEnabled} /> : null}
       {protoOn && realityMap.active ? <PreviewUnitExtras2029 rootRef={sourceRef} post={post} htmlKey={passiveSourceHtml.length} /> : null}
       <PublishedUnitTraces2029 rootRef={sourceRef} htmlKey={passiveSourceHtml.length} />
+      {counterHosts.map((host, index) => createPortal(<ReadingCounter2029 postId={readingPostId} total={Math.min(Math.max(Number(host.getAttribute("data-sod-reading-counter")) || 7, 1), 12)} label={host.getAttribute("data-sod-counter-label") || undefined} />, host, `reading-counter-${index}`))}
       {bennettTimeline && bennettMediaHost && bennettVideoOpened ? createPortal(<PostEvidenceMedia2029 media={BENNETT_SOURCE_MEDIA_2029} />, bennettMediaHost) : null}
       {bennettTimeline && bennettResearchHost ? createPortal(<>
         {isAdmin === true ? researchDisclosure : null}
