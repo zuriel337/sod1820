@@ -15,6 +15,8 @@ import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetada
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
+import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
+import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
 import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
 import { communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
@@ -108,9 +110,9 @@ const STATIC = {
   '/journey': { title: "המסע — כל מספר פותח עולם · " + SITE_NAME,
     desc: "צא למסע במפת המספרים — כל צעד פותח סוד חדש, וכל מספר מתחבר לבא אחריו. לא תאמין לאן זה מוביל. פלא פלאים.",
     card: { w: 'המסע', sub: 'מספר → מספר → סוד', cap: 'לאן זה יוביל אותך?' } },
-  '/community/chat': { title: "צ'אט הקהילה — קוד המציאות בזמן אמת · " + SITE_NAME,
+  '/community/chat': { title: COMMUNITY_CHAT_SEO_TITLE,
     desc: "שיחות, שאלות וגילויים בקהילת SOD1820.",
-    card: { w: "צ'אט הקהילה", sub: 'קוד המציאות · בזמן אמת', cap: 'מה מתגלה עכשיו?' } },
+    card: { w: "צ'אט הקהילה", cap: 'מה מתגלה עכשיו?' } },
   '/community/calculator': { title: "מחשבון גימטריה חינם — גלו את הסוד שבשם שלכם · " + SITE_NAME, desc: "רוצים לדעת מה מסתתר בשם שלכם? מחשבון הגימטריה החינמי והמדויק של SOD1820 — חישוב כל שם או מילה ב-8 שיטות, השוואה בין שני שמות וגילוי הקשרים הנסתרים בשפת המספרים.",
     card: { w: 'מחשבון הגימטריה', sub: 'חשבו כל מילה · שם · ביטוי', cap: 'מה מסתתר בשם שלכם?' } },
   '/code': { title: "הצופן התנ״כי — חיפוש דילוגי אותיות בתורה", desc: "חפשו מילה בדילוגי אותיות (ELS) בתורה, ראו אותה במטריצה וקראו את הפסוקים שסביבה.",
@@ -164,7 +166,8 @@ const STATIC = {
 };
 
 const esc = (s = '') => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const stripHtml = (s = '') => String(s).replace(/<[^>]*>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
+// Known entities become their text (&quot; -> ", &#8211; -> –) so a title is never shown with the entity or with a hole; unknown ones are still dropped. Output goes through esc().
+const stripHtml = (s = '') => decodePublicEntities(String(s).replace(/<[^>]*>/g, ' ')).replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();
 
 // WhatsApp לא מציג באופן אמין תמונות WebP בתצוגה המקדימה (פייסבוק כן). ממירים WebP
 // מאחסון Supabase ל-JPEG דרך נקודת ה-render — שומר על יחס הממדים, ללא חיתוך — כך
@@ -261,6 +264,10 @@ function publicVideoRows(headers) {
   // Dormant until the DB step is applied AND SOD_VIDEO_ASSETS_MV=1 is set on the project (a production setting that needs its own approval).
   return createVideoAssetReader({ fetchRows: createVideoAssetSource({ read, preferMaterialized: process.env.SOD_VIDEO_ASSETS_MV === '1' }) });
 }
+
+// Discover and rich results need large image previews (owner decision 4f449608, ZURIEL 8.12.2026): every ADMITTED page ("index, ...")
+// carries max-image-preview:large in the same directive list, in the HTML tag and in the crawler header. A noindex page is untouched.
+const robotsWithImagePreview = value => /^index\b/.test(String(value)) && !/max-image-preview/.test(String(value)) ? `${value}, max-image-preview:large` : value;
 
 export default async function handler(req, res) {
   const productionReading = req.publicReadingProductionArtifact === true && req.publicReadingRelease === PUBLIC_READING_PROFILE_ID;
@@ -1415,7 +1422,7 @@ export default async function handler(req, res) {
 <meta charset="utf-8"/>${homeIdentity ? HOME_SITE_VERIFICATION.map(([name, content]) => `<meta name="${name}" content="${esc(content)}"/>`).join('') : ''}
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}"/>
-<meta name="robots" content="${esc(robots)}"/>
+<meta name="robots" content="${esc(robotsWithImagePreview(robots))}"/>
 <link rel="canonical" href="${esc(canonical)}"/>
 <meta property="og:site_name" content="${SITE_NAME}"/>
 <meta property="og:locale" content="he_IL"/>
@@ -1444,7 +1451,7 @@ ${searchCrawlerDocument ? '' : `<meta http-equiv="refresh" content="0; url=${esc
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', exactWorldFindingRequest || flagState?.failed ? 'no-store' : launchGate ? 'public, max-age=300, s-maxage=300' : 'public, max-age=300, s-maxage=600');
   if (searchCrawlerDocument) {
-    res.setHeader('X-Robots-Tag', robots);
+    res.setHeader('X-Robots-Tag', robotsWithImagePreview(robots));
     res.setHeader('Vary', 'User-Agent');
   }
   res.status(req.publicFoundationPreview === true ? documentStatus : 200).send(html);

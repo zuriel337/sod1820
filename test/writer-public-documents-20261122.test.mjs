@@ -59,7 +59,7 @@ test("public response agrees on metadata, indexing directives, schema and the au
     return new Response(JSON.stringify(rows), { headers: { "content-type": "application/json" } });
   };
   try {
-    for (const [key, status, robots] of [["regular",200,"index, follow"],["532",200,"noindex, nofollow"],["missing",404,"noindex, nofollow, noarchive"]]) {
+    for (const [key, status, robots] of [["regular",200,"index, follow, max-image-preview:large"],["532",200,"noindex, nofollow"],["missing",404,"noindex, nofollow, noarchive"]]) {
       const url = "/community/researcher/" + key;
       const res = { headers:{}, setHeader(k,v){this.headers[k.toLowerCase()]=v;}, status(v){this.code=v;return this;}, send(v){this.body=v;} };
       await handler({method:"GET",url,headers:{host:"sod1820.co.il"}},res);

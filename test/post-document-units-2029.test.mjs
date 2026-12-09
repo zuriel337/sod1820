@@ -25,7 +25,7 @@ import { readFileSync } from "node:fs";
 const SITE = "https://sod1820.co.il";
 const API = "https://linswmnnkjxvweumprav.supabase.co";
 const BROWSER = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Mobile Safari/537.36";
-const SHELL = '<html><head><title>static</title><meta name="robots" content="index, follow"/></head><body><div id="root">existing shell</div></body></html>';
+const SHELL = '<html><head><title>static</title><meta name="robots" content="index, follow, max-image-preview:large"/></head><body><div id="root">existing shell</div></body></html>';
 const PATH = `/post/${ELECTIONS_SLUG}`;
 const key = slug => createHash("sha256").update(slug, "utf8").digest("hex").slice(0, 16);
 

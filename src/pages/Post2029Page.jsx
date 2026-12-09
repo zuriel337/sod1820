@@ -10,12 +10,13 @@ import { goldenPublicSurfaceFindings } from "../lib/research/goldenProjectorMode
 import { publicSurfaceFindingsFromConnections } from "../lib/research/post2029ExperienceProjection.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { applySeo } from "../lib/seo.js";
+import { replayEarlyArticleClick2029 } from "../lib/research/earlyArticleClick2029.js";
 import { publicPostHref, exactPostReadingHref, publicPostShareUrl } from "../lib/publicPostUrls.js";
 import { publicPostLinkedMedia, legacySourcePath } from "../lib/research/publicPostSourceLinks2029.js";
 import { postActionTarget2029, postActionUnits2029 } from "../lib/research/postActionTarget2029.js";
 import { logView, logActivity } from "../lib/supabase.js";
 import { track } from "../lib/tracking.js";
-import { humanContentTitle } from "../lib/presentation/contentTitle.js";
+import { humanContentTitle, decodePublicEntities } from "../lib/presentation/contentTitle.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import { provenSourceUpdatesFor, provenUpdateForHash, addedDateLabel } from "../lib/research/postSourceUpdates2029.js";
 import { postVoiceFor } from "../lib/postVoice2029.js";
@@ -248,6 +249,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     target.dataset.articleFirst = "adopted";
     const report = window.__sodArticleFirst = { result: "adopted", at: Math.round(performance.now()), place: place?.kind || null, compensated: null };
     keepReaderInPlace2029(place, samePlaceInPage2029(place, target.closest("article"), target), { resume, settled: moved => { report.compensated = moved; } });
+    replayEarlyArticleClick2029(target);   // a click made on a value before the page adopted the article: replayed once (E1)
   }, [documentArticle]);
   useLayoutEffect(() => {
     const leftover = document.getElementById(POST_ARTICLE_DOCUMENT_ID), target = sourceRef.current;
@@ -258,6 +260,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     leftover.remove();
     const report = window.__sodArticleFirst = { result: "replaced", reason: result, at: Math.round(performance.now()), place: place?.kind || null, compensated: null };
     keepReaderInPlace2029(place, samePlaceInPage2029(place, target.closest("article"), target), { resume, settled: moved => { report.compensated = moved; } });
+    replayEarlyArticleClick2029(target);
   });
   // The page's own live read decides (post document freshness, ZURIEL 17.11.2026). When it answers that the Post is not public — hidden,
   // deleted or moved after the document was made; a document the CDN kept can be older than that change — the document's article is
@@ -312,7 +315,8 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     if (!state.projection?.post) return;
     const projection = state.projection;
     applySeo({
-      title: projection.post.title,
+      // WP-shaped titles carry entities (&quot;, &#8211;): the tab, og/twitter titles, the Article headline and the GA4 page_title (read from this <title>) must be text.
+      title: decodePublicEntities(projection.post.title),
       description: projection.excerpt,
       path: publicPostHref(projection.sourcePost || projection.post),
       type: "article",

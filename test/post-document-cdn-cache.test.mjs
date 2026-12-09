@@ -12,8 +12,8 @@ import { publicReadingDocumentHandler, postDocumentCdnCacheable, POST_DOCUMENT_C
 // Needs the generated build receipt (the handler imports it): run `node scripts/build-public-reading-production.mjs` first (CI does).
 
 const SITE = "https://sod1820.co.il";
-const shell = '<html><head><title>static</title><meta name="robots" content="index, follow"/></head><body><div id="root">existing shell</div></body></html>';
-const head = '<head><title>synthetic</title><meta name="robots" content="index, follow"/></head>';
+const shell = '<html><head><title>static</title><meta name="robots" content="index, follow, max-image-preview:large"/></head><body><div id="root">existing shell</div></body></html>';
+const head = '<head><title>synthetic</title><meta name="robots" content="index, follow, max-image-preview:large"/></head>';
 const POST = { id: "4242", slug: "post-slug", title: "כותרת", content: "<p>גוף</p>" };
 
 function response() {

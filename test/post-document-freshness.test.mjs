@@ -210,12 +210,12 @@ test("the document function: the reserved marker is never kept and never reaches
   assert.equal(postDocumentCdnCacheable({ ...base, fresh: true }), false);
   assert.equal(postDocumentCdnCacheable({ ...base, path: "/post/a.b" }), false, "an address the edge does not see is never kept");
 
-  const shell = '<html><head><title>s</title><meta name="robots" content="index, follow"/></head><body><div id="root"></div></body></html>';
+  const shell = '<html><head><title>s</title><meta name="robots" content="index, follow, max-image-preview:large"/></head><body><div id="root"></div></body></html>';
   const seen = [];
   const handler = publicReadingDocumentHandler({ authorized: () => true, indexable: () => true, readDocument: async () => shell,
     articleFirst: html => ({ html, state: "served" }),
     metadataHandler: async (req, res) => { seen.push({ search: req.publicReadingSearch, query: req.query }); req.publicReadingArticleSource({ id: 5 });
-      res.status(200).send('<head><title>p</title><meta name="robots" content="index, follow"/></head>'); } });
+      res.status(200).send('<head><title>p</title><meta name="robots" content="index, follow, max-image-preview:large"/></head>'); } });
   for (const req of [
     { method: "GET", headers: { host: "sod1820.co.il" }, url: `/post/a?${POST_DOCUMENT_FRESH_PARAM}=1`, query: {} },
     { method: "GET", headers: { host: "sod1820.co.il", "x-sod-doc-fresh": "1" }, url: "/post/a", query: {} },
@@ -223,7 +223,7 @@ test("the document function: the reserved marker is never kept and never reaches
   ]) {
     const res = response(); await handler(req, res);
     assert.equal(res.code, 200); assert.equal(res.headers.get("vercel-cdn-cache-control"), undefined, JSON.stringify(req));
-    assert.equal(res.headers.get("x-robots-tag"), "index, follow", "robots unchanged");
+    assert.equal(res.headers.get("x-robots-tag"), "index, follow, max-image-preview:large", "robots unchanged");
   }
   assert.ok(seen.every(s => s.search === "" && !(POST_DOCUMENT_FRESH_PARAM in s.query)), "the marker never reaches the readers");
   const res = response(); await handler({ method: "GET", headers: { host: "sod1820.co.il" }, url: "/post/a", query: {} }, res);

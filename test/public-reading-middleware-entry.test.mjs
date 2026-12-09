@@ -63,10 +63,12 @@ test("ordinary browser keeps all accepted public route families, without a paral
   }
 });
 
-test("good public crawler is admitted on Home while costly research stays blocked", async () => {
+test("good public crawler is admitted on Home while costly research stays blocked; an empty big number is a public 200 + noindex, follow (ZURIEL 9.12.2026)", async () => {
   assert.equal((await invoke("/", "Googlebot/2.1")).response.status, 200);
   assert.equal((await invoke("/research", "Googlebot/2.1")).response.status, 403);
-  assert.equal((await invoke("/number/123456789", "Googlebot/2.1")).response.status, 403);
+  const empty = (await invoke("/number/123456789", "Googlebot/2.1")).response;
+  assert.equal(empty.status, 200);
+  assert.equal(empty.headers.get("x-robots-tag"), "noindex, follow");
 });
 
 test("public artifact or browser-cookie claims cannot turn a blocked bot into an admitted caller", async () => {

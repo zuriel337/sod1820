@@ -4,6 +4,7 @@ import './activityPulse2029.css';
 
 const count = n => Number.isSafeInteger(n) && n >= 0 ? n.toLocaleString('he-IL') : '—';
 const names = { compute: 'חישובים', search: 'חיפושים יזומים', cross_search: 'חיפושי צופן', save: 'שמירות', start: 'מסעות שהתחילו' };
+const list = value => Array.isArray(value) ? value : [];
 export default function ActivityPulse2029({ reader = readResearchPulse, adaptive = readAdaptivePulse }) {
   // selected = the visitor's choice; null = the shortest window that has real lists (ZURIEL 21.11.2026).
   const [selected, setSelected] = useState(null);
@@ -30,18 +31,18 @@ export default function ActivityPulse2029({ reader = readResearchPulse, adaptive
             return numbers.map(x => <a className="activity29-card" href={'/number/'+x.n} key={x.n}>
               <small>נפתח לאחרונה</small><b>{count(x.n)}</b><span>פתיחות · {levels.get(x)[1]}</span>
             </a>); })()}
-          {(d.phrases || []).slice(0,2).map(x => <div className="activity29-card" key={x.phrase}>
+          {list(d.phrases).slice(0,2).map(x => <div className="activity29-card" key={x.phrase}>
             <small>ביטוי ציבורי מאושר</small><strong>{x.phrase}</strong><span>{count(x.events)} בחירות בטווח</span>
           </div>)}
-          {(d.content || []).slice(0,2).map(x => <a className="activity29-card" href={x.href} key={x.href}>
+          {list(d.content).slice(0,2).map(x => <a className="activity29-card" href={x.href} key={x.href}>
             <small>נקרא עכשיו</small><strong>{x.title}</strong><span>{count(x.events)} קריאות בטווח</span>
           </a>)}
-          {(d.trend || []).slice(0,2).map(x=><div className="activity29-card" key={'trend/'+x.event_type}>
+          {list(d.trend).slice(0,2).map(x=><div className="activity29-card" key={'trend/'+x.event_type}>
             <small>{names[x.event_type] || 'מחקר'} · שינוי</small><b>{Math.round((x.recent-x.earlier)/x.earlier*100)}%</b><span>מחצית אחרונה מול קודמת</span>
           </div>)}
           {d.publications?.public_ciphers > 0 && <a className="activity29-card" href="/codes"><small>צפנים ציבוריים</small><b>{count(d.publications.public_ciphers)}</b><span>פורסמו למחקר</span></a>}
           {d.publications?.approved_convergences > 0 && <a className="activity29-card" href="/world"><small>התכנסויות שאושרו</small><b>{count(d.publications.approved_convergences)}</b><span>לפי אישור העורך</span></a>}
-          {(d.activity || []).slice(0,3).map(x => <div className="activity29-card" key={x.surface+'/'+x.event_type}>
+          {list(d.activity).slice(0,3).map(x => <div className="activity29-card" key={x.surface+'/'+x.event_type}>
             <small>{names[x.event_type] || 'פעולות מחקר'}</small><b>{count(x.events)}</b><span>בטווח שנבחר</span>
           </div>)}
         </div> : <p>עדיין אין מספיק פעילות מדודה להצגת מגמות בטווח הזה.</p>}

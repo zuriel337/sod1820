@@ -12,7 +12,7 @@ import { publicReadingDocumentHandler } from "../public-reading-deploy/api/publi
 // Needs the generated build receipt (the handler imports it): run `node scripts/build-public-reading-production.mjs` first (CI does).
 
 const SITE = "https://sod1820.co.il", WWW = "https://www.sod1820.co.il";
-const shell = '<html><head><title>static</title><meta name="robots" content="index, follow"/></head><body><div id="root">existing shell</div></body></html>';
+const shell = '<html><head><title>static</title><meta name="robots" content="index, follow, max-image-preview:large"/></head><body><div id="root">existing shell</div></body></html>';
 const head = "<head><title>synthetic</title></head>";
 
 function response() {

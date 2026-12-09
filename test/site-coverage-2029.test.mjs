@@ -13,7 +13,8 @@ registerVideoSpec2029();
 // The public build also carries the S4/S5 families registered on demand (public-reading-deploy/transport.js); the guard sees the same list.
 const { registerNavSpec2029 } = await import("../src/lib/publicReadingNavSpec2029.js");
 const { registerStorySpec2029 } = await import("../src/lib/publicReadingStorySpec2029.js");
-registerNavSpec2029(); registerStorySpec2029();
+const { registerAppHealthSpec2029 } = await import("../src/lib/publicReadingAppHealthSpec2029.js"); // runtime incidents (8.12.2026), carried by the worker
+registerNavSpec2029(); registerStorySpec2029(); registerAppHealthSpec2029();
 const spec = readingActionSpec();
 // page, performance and the visit RPC have their own validators outside the family spec.
 const OWN_VALIDATOR = new Set(["page", "performance"]);

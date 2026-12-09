@@ -56,4 +56,4 @@ export function pulseLevels2029(items, count = x => x.events) {
 export const RECENT_NUMBERS_HOURS = 720;
 export const RECENT_NUMBERS_LABEL = (PULSE_WINDOWS.find(([hours]) => hours === RECENT_NUMBERS_HOURS) || [0, "החודש האחרון"])[1];
 export const readRecentNumbersPulse = (read = readResearchPulse) => read(RECENT_NUMBERS_HOURS).then(data => pulseUsable(data) ? { data, hours: RECENT_NUMBERS_HOURS, label: RECENT_NUMBERS_LABEL } : null);
-export const recentNumbers2029 = numbers => [...(numbers || [])].sort((a, b) => (Date.parse(b.last_at || 0) || 0) - (Date.parse(a.last_at || 0) || 0) || b.events - a.events);
+export const recentNumbers2029 = numbers => [...(Array.isArray(numbers) ? numbers : [])].sort((a, b) => (Date.parse(b.last_at || 0) || 0) - (Date.parse(a.last_at || 0) || 0) || b.events - a.events);

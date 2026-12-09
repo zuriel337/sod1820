@@ -12,7 +12,7 @@ const response = () => ({ code: null, headers: {}, body: null,
   send(body) { this.body = body; return this; } });
 const source = (code = 200, policy = PUBLIC_POLICY) => async (_req, res) => {
   res.setHeader("Content-Type", "application/xml"); res.setHeader("Cache-Control", policy);
-  res.setHeader("X-Robots-Tag", "index, follow"); res.status(code).send("<urlset/>");
+  res.setHeader("X-Robots-Tag", "index, follow, max-image-preview:large"); res.status(code).send("<urlset/>");
 };
 const invoke = async (request = req(), options = {}) => {
   const res = response();

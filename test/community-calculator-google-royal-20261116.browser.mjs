@@ -33,7 +33,7 @@ for (const [width, height] of [[390, 844], [1280, 900]]) test(`[${width}x${heigh
     assert.equal((await heading.innerText()).trim(), COMMUNITY_CALCULATOR_SEO.heading);
     assert.equal(await page.title(), `${COMMUNITY_CALCULATOR_SEO.title} · SOD1820`);
     assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), COMMUNITY_CALCULATOR_SEO.description);
-    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'index, follow', 'the bare address is indexable');
+    assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'index, follow, max-image-preview:large', 'the bare address is indexable');
 
     // The Royal layer is opted in on the page, and the tools carry its medallions.
     assert.equal(await page.locator('main.sod29-community-calc.r29').count(), 1);

@@ -169,7 +169,7 @@ test('World and topic crawler metadata preserve existing public data on missing 
         assert.ok(url.includes('/topic_cards_public?'));
         return flagResponse([{ title: 'נושא ציבורי קיים', subtitle: 'מקור קיים', highlight_numbers: [1237], image_ids: [] }]);
       }, { path, crawler: 'search' });
-      assert.equal(result.headers.get('x-robots-tag'), path.startsWith('/researcher/') ? 'noindex, nofollow' : 'index, follow');
+      assert.equal(result.headers.get('x-robots-tag'), path.startsWith('/researcher/') ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
       if (path === '/topic/public') {
         assert.match(result.body, /נושא ציבורי קיים/);
         assert.match(result.body, /"@type":"WebPage"/);
@@ -200,7 +200,7 @@ test('explicitly open World and topic flags preserve topic identity and structur
     assert.ok(url.includes('/topic_cards_public?'));
     return flagResponse([{ title: 'נושא ציבורי', subtitle: 'מקור מאושר', highlight_numbers: [1237], image_ids: [] }]);
   }, { path: '/topic/public', crawler: 'search' });
-  assert.equal(result.headers.get('x-robots-tag'), 'index, follow');
+  assert.equal(result.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
   assert.match(result.body, /נושא ציבורי/);
   assert.match(result.body, /"@type":"WebPage"/);
   assert.match(result.body, /"@type":"BreadcrumbList"/);
@@ -223,7 +223,7 @@ test('explicitly open static gates retain their public titles, including encoded
       assert.ok(url.includes('/site_flags?'), `static page unexpectedly queried data: ${url}`);
       return flagResponse([{ key, enabled: false, mode: 'all' }]);
     }, { path: encodeURI(path), crawler: 'search' });
-    assert.equal(result.headers.get('x-robots-tag'), 'index, follow');
+    assert.equal(result.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
     assert.ok(result.body.includes(`<title>${title}`));
     assert.equal(result.calls.length, 1);
   }
@@ -240,7 +240,7 @@ test('explicitly open book and legacy number flags preserve their existing ident
       assert.ok(url.includes(source));
       return flagResponse(rows);
     }, { path, crawler: 'search' });
-    assert.equal(result.headers.get('x-robots-tag'), 'index, follow');
+    assert.equal(result.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
     assert.ok(result.body.includes(title));
     assert.equal(result.calls.length, 2);
   }
@@ -262,7 +262,7 @@ test('retired forum paths are noindex with a canonical chat link and no database
 test('the bare chat page stays indexable; its query variants do not', async () => {
   const fail = async () => { throw new Error('chat metadata must not read old discussions'); };
   const bare = await invoke(ogHandler, fail, { path: '/community/chat', crawler: 'search' });
-  assert.equal(bare.headers.get('x-robots-tag'), 'index, follow');
+  assert.equal(bare.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
   assert.match(bare.body, /canonical" href="https:\/\/sod1820\.co\.il\/community\/chat"/);
   assert.equal(bare.calls.length, 0);
   for (const path of ['/community/chat?member=someone', '/community/chat?q=1820', '/community/chat?sort=liked']) {
@@ -285,7 +285,7 @@ test('public Post metadata remains independent of launch gates and retains Artic
     assert.ok(url.includes('/posts?slug=eq.public-post'), `post made unrelated request: ${url}`);
     return flagResponse([{ id: 900002, slug: 'public-post', source: 'ai', title: 'פוסט ציבורי', excerpt: 'תיאור', content: '<p>תוכן</p>', author: 'SOD1820', date: '2026-10-13T08:00:00Z' }]);
   }, { path: '/post/public-post', crawler: 'search' });
-  assert.equal(result.headers.get('x-robots-tag'), 'index, follow');
+  assert.equal(result.headers.get('x-robots-tag'), 'index, follow, max-image-preview:large');
   assert.match(result.body, /"@type":"Article"/);
   assert.equal(result.calls.length, 1);
 });

@@ -96,7 +96,7 @@ test("a clean verified finding still opens and is shared and indexable (the poli
   assert.equal(researchRowDisplayPolicyOk(r), true);
   assert.equal((await open(r))?.sourceId, ID);
   const html = await card(r);
-  assert.match(html, /index, follow/);
+  assert.match(html, /index, follow, max-image-preview:large/);
   assert.doesNotMatch(html, NEUTRAL);
 });
 

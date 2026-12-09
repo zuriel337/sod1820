@@ -2,7 +2,7 @@ import { next, rewrite } from '@vercel/edge';
 import { isKnownSingleSegmentRoute, isSingleSegmentRoute, postSlugVariants } from './route-legitimacy.js';
 import { createPostDocumentGate, postDocumentBypassUrl, postDocumentGateCandidate, previewTestList, POST_DOCUMENT_FRESHNESS } from './post-document-freshness.js';
 import { createCountryPolicyCache, COUNTRY_POLICY_TIMING } from './edge-country-policy.js';
-import { createBigNumberEligibility, readBigNumberList, bigNumberUnavailableResponse } from './edge-big-number-eligibility.js';
+import { createBigNumberEligibility, readBigNumberList, bigNumberUnavailableResponse, bigNumberNoIndexResponse } from './edge-big-number-eligibility.js';
 import { oldJourneyAddress, oldJourneyGoneResponse } from './edge-old-journey.js';
 import { createProbeAdmission, isSecurityProbe, probeDeniedResponse, probeLogBody, vercelOidcToken } from './edge-security-probe.js';
 
@@ -252,7 +252,7 @@ function bucketOf(p) {
 }
 
 // 🔢 Crawler eligibility of big numbers (>4 digits): the canonical list is public.sitemap_numbers(), read through content_big_numbers().
-// Eligible → served; not eligible → 403 (as before); unknown (source down and no copy that may be relied on) → 503 + Retry-After, no-store
+// Eligible → served; not eligible → 200 + noindex, follow, a light fixed document (ZURIEL 9.12.2026, was 403); unknown (source down and no copy that may be relied on) → 503 + Retry-After, no-store
 // (ZURIEL 18.11.2026; see edge-big-number-eligibility.js for the timing and its measurements).
 const BIG_NUMBERS = createBigNumberEligibility({
   read: () => readBigNumberList({
@@ -397,13 +397,14 @@ export default async function middleware(request, context) {
   // 🤖 דף-מספר טהור מעל 4 ספרות: חוסמים בוט רק אם המספר **ריק** (לא ב-allowlist התוכן).
   //    מספר-גדול עם תוכן (מילה/צופן/עוגן) → מותר ומאונדקס (בקשת צוריאל). דף-ריק → נחסם.
   //    הכלל הקליינטי (noindex) לא מגיע לבוטים חסרי-JS, לכן האכיפה כאן בקצה.
-  //    בקשה שכבר נחסמה מסיבה עצמאית (בוט-רע, מסלול פרטי, מדינה) אינה פונה למקור הזכאות ושומרת על סיבת החסימה שלה.
+  //    החלטת צוריאל 9.12.2026: דף ריק אינו נחסם ב-403 — הוא נענה 200 עם noindex, follow (מסמך קל וקבוע, בלי רינדור ובלי DB); ההגנות על בוט-רע, מסלול פרטי ומדינה לא השתנו.
+//    בקשה שכבר נחסמה מסיבה עצמאית (בוט-רע, מסלול פרטי, מדינה) אינה פונה למקור הזכאות ושומרת על סיבת החסימה שלה.
   //    מקור לא זמין וללא עותק שאפשר להסתמך עליו → 503 קל (לא מעבר חופשי ולא 403) — ZURIEL 18.11.2026.
   const bigNum = isBot && /^\/number\/\d{5,}$/.test(path) ? Number(path.slice(8)) : null;
-  let bigNumUnknown = false;
+  let bigNumUnknown = false, bigNumEmpty = false;
   if (bigNum != null && !blocked) {
     const { decision } = await BIG_NUMBERS.get(bigNum);
-    if (decision === 'not_eligible') blocked = true;
+    if (decision === 'not_eligible') bigNumEmpty = true;
     else if (decision === 'unknown') bigNumUnknown = true;
   }
 
@@ -420,6 +421,8 @@ export default async function middleware(request, context) {
 
   if (blocked) return new Response('Access denied', { status: 403, headers: { 'cache-control': 'no-store' } });
   if (bigNumUnknown) return bigNumberUnavailableResponse();
+  // An empty big-number page is public: 200 + noindex, follow (never a 403). The authorized crawler reads it; the page itself is not rendered.
+  if (bigNumEmpty) return bigNumberNoIndexResponse(path.slice(8));
 
   // Adaptive STRICT חל רק על browser שלא נחסם בשכבות הקודמות.
   // cookie מקומי מוכיח רק שהדפדפן ביצע JS challenge; הוא אינו Human proof ואינו משנה TI classification.

@@ -6,7 +6,8 @@ import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
 import { publicReadingPath, publicReadingContinuation } from "../src/lib/publicReadingRelease2029.js";
 
 // #1470 "SEO · דף הבית — נוסח מדויק" (ZURIEL 21.11.2026). The approved wording is used verbatim: these literals are copied from the issue.
-const ISSUE_TITLE = "כי לה׳ המלוכה | רמזי הגאולה, גימטריה וצפנים בתורה";
+// The title carries "סוד 1820" by ZURIEL 8.12.2026 (journal e7222bcd); the description and the page words stay as in the issue.
+const ISSUE_TITLE = "כי לה׳ המלוכה — סוד 1820 | רמזי הגאולה, גימטריה וצפנים בתורה";
 const ISSUE_DESCRIPTION = "סוד 1820 — תיעוד אירועים ורמזי הגאולה דרך מספרים, מילים ופסוקים. גלו את מפת המציאות, חקרו במחשבון הגימטריה ובצופן התנ״כי, ועיינו במקורות ובמחקרים.";
 const ISSUE_PAGE_TEXT = [
   "כי לה׳ המלוכה",
