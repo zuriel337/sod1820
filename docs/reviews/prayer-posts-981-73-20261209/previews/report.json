@@ -1,0 +1,230 @@
+[
+ {
+  "tag": "p981-dark-s",
+  "h1": "ספר שערי הישועה — הבטחת הבעל שם טוב: לישועות גדולות בקריאת ג׳ אגרות הבעש״ט",
+  "gemLines": 3,
+  "gemButtons": 6,
+  "num": {
+   "color": "rgb(255, 226, 58)",
+   "worst": 14.45
+  },
+  "exp": {
+   "worst": 17.13
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 27,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p981-dark-m",
+  "h1": "ספר שערי הישועה — הבטחת הבעל שם טוב: לישועות גדולות בקריאת ג׳ אגרות הבעש״ט",
+  "gemLines": 3,
+  "gemButtons": 6,
+  "num": {
+   "color": "rgb(255, 226, 58)",
+   "worst": 14.45
+  },
+  "exp": {
+   "worst": 17.13
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 27,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p981-dark-d",
+  "h1": "ספר שערי הישועה — הבטחת הבעל שם טוב: לישועות גדולות בקריאת ג׳ אגרות הבעש״ט",
+  "gemLines": 3,
+  "gemButtons": 6,
+  "num": {
+   "color": "rgb(255, 226, 58)",
+   "worst": 14.45
+  },
+  "exp": {
+   "worst": 17.13
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 27,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p981-light-s",
+  "h1": "ספר שערי הישועה — הבטחת הבעל שם טוב: לישועות גדולות בקריאת ג׳ אגרות הבעש״ט",
+  "gemLines": 3,
+  "gemButtons": 6,
+  "num": {
+   "color": "color(srgb 0.502275 0.365961 0.0713725)",
+   "worst": 6
+  },
+  "exp": {
+   "worst": 14.26
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 27,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p981-light-m",
+  "h1": "ספר שערי הישועה — הבטחת הבעל שם טוב: לישועות גדולות בקריאת ג׳ אגרות הבעש״ט",
+  "gemLines": 3,
+  "gemButtons": 6,
+  "num": {
+   "color": "color(srgb 0.502275 0.365961 0.0713725)",
+   "worst": 6
+  },
+  "exp": {
+   "worst": 14.26
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 27,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p981-light-d",
+  "h1": "ספר שערי הישועה — הבטחת הבעל שם טוב: לישועות גדולות בקריאת ג׳ אגרות הבעש״ט",
+  "gemLines": 3,
+  "gemButtons": 6,
+  "num": {
+   "color": "color(srgb 0.502275 0.365961 0.0713725)",
+   "worst": 6
+  },
+  "exp": {
+   "worst": 14.26
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 27,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p73-dark-s",
+  "h1": "הוידוי הגדול — מספרו של רבי נפתלי כ״ץ זצוק״ל, שלפי המסורת בכוחו לתקן רמ״ח איברי ",
+  "gemLines": 2,
+  "gemButtons": 4,
+  "num": {
+   "color": "rgb(255, 226, 58)",
+   "worst": 14.45
+  },
+  "exp": {
+   "worst": 17.13
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 2,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p73-dark-m",
+  "h1": "הוידוי הגדול — מספרו של רבי נפתלי כ״ץ זצוק״ל, שלפי המסורת בכוחו לתקן רמ״ח איברי ",
+  "gemLines": 2,
+  "gemButtons": 4,
+  "num": {
+   "color": "rgb(255, 226, 58)",
+   "worst": 14.45
+  },
+  "exp": {
+   "worst": 17.13
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 19,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p73-dark-d",
+  "h1": "הוידוי הגדול — מספרו של רבי נפתלי כ״ץ זצוק״ל, שלפי המסורת בכוחו לתקן רמ״ח איברי ",
+  "gemLines": 2,
+  "gemButtons": 4,
+  "num": {
+   "color": "rgb(255, 226, 58)",
+   "worst": 14.45
+  },
+  "exp": {
+   "worst": 17.13
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 19,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p73-light-s",
+  "h1": "הוידוי הגדול — מספרו של רבי נפתלי כ״ץ זצוק״ל, שלפי המסורת בכוחו לתקן רמ״ח איברי ",
+  "gemLines": 2,
+  "gemButtons": 4,
+  "num": {
+   "color": "color(srgb 0.502275 0.365961 0.0713725)",
+   "worst": 6
+  },
+  "exp": {
+   "worst": 14.26
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 2,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p73-light-m",
+  "h1": "הוידוי הגדול — מספרו של רבי נפתלי כ״ץ זצוק״ל, שלפי המסורת בכוחו לתקן רמ״ח איברי ",
+  "gemLines": 2,
+  "gemButtons": 4,
+  "num": {
+   "color": "color(srgb 0.502275 0.365961 0.0713725)",
+   "worst": 6
+  },
+  "exp": {
+   "worst": 14.26
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 19,
+  "backslash": false,
+  "brace": false
+ },
+ {
+  "tag": "p73-light-d",
+  "h1": "הוידוי הגדול — מספרו של רבי נפתלי כ״ץ זצוק״ל, שלפי המסורת בכוחו לתקן רמ״ח איברי ",
+  "gemLines": 2,
+  "gemButtons": 4,
+  "num": {
+   "color": "color(srgb 0.502275 0.365961 0.0713725)",
+   "worst": 6
+  },
+  "exp": {
+   "worst": 14.26
+  },
+  "counter": false,
+  "counterBtnWorst": null,
+  "hscroll": false,
+  "imgs": 19,
+  "backslash": false,
+  "brace": false
+ }
+]
