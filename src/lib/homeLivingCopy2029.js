@@ -4,7 +4,7 @@
 export const HOME_LIVING_COPY_HE = Object.freeze({
   lang: "he", dir: "rtl",
   openLead: "גלו עולם של רמזים",
-  openSub: "מספרים שמדברים, צפנים שמסתתרים, וגאולה שמתקרבת.",
+  gates: "שערים לתחילת הדרך", gateStart: "כאן מתחילים", gateLanguage: "שבילי שפה",
   entrances: "כניסות", entryMidrash: "בית המדרש", entryJourney: "מסע החיים", entryWorld: "העולם", entryCodes: "הצפנים", entryCommunity: "קהילה",
   latestWindow: "הכי חדש במפת המציאות",
   mapEyebrow: "מפת המציאות · מה נחשף לאחרונה", mapTitle: "רמזים חדשים על המפה", mapNew: "חדש", mapMore: "כל מפת המציאות ←", mapNote: "ששת העדכונים האחרונים בסדרה", mapFamilies: "משפחות המפה",
