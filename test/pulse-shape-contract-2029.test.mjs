@@ -110,7 +110,7 @@ for (const [name, read] of Object.entries(readers)) {
 const PULSE_READERS = [
   "components/experience2029/NowPulseLine2029.jsx", "components/experience2029/HomeLiving2029.jsx", "components/experience2029/SectionPulse2029.jsx",
   "components/experience2029/SectionPulseSlot2029.jsx", "components/experience2029/ActivityPulse2029.jsx", "components/gematria2029/CalculatorPulseLine2029.jsx",
-  "lib/weeklyTrend2029.js", "lib/researchOpenActivity2029.js", "lib/researchPulse2029.js", "pages/Stats2029Page.jsx",
+  "components/pulse2029/RoyalPulse2029.jsx", "lib/research/royalPulseModel2029.js", "lib/weeklyTrend2029.js", "lib/researchOpenActivity2029.js", "lib/researchPulse2029.js", "pages/Stats2029Page.jsx",
 ];
 test("no pulse reader calls a list method straight on a pulse key", () => {
   const bad = [];

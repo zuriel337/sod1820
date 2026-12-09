@@ -34,7 +34,7 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
 test('approved cipher and calculator routes each mount their section statistics once',()=>{
  for(const [file,pulse] of [
    ['Calculator2029Page', '<SectionPulseSlot2029 weekly section="calculator" />'],
-   ['CalculatorPro2029Page', 'trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}'],
+   ['CalculatorPro2029Page', 'trailing={<RoyalPulseSlot2029 section="calculator" />}'], // Royal Pulse (MagicPath, ZURIEL 9.12.2026) replaces the weekly count here: one statistics mount, lazy
  ]) {
   const page=fs.readFileSync('src/pages/'+file+'.jsx','utf8');
   assert.equal(page.split(pulse).length-1,1,file);
