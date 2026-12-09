@@ -191,12 +191,13 @@ function hasQuarantineProof(request, country, risk) {
 const BROWSER_SAMPLE_RATE = 10;
 
 // בוטים מותרים — מנועי חיפוש (SEO), בוטי תצוגת-שיתוף (OG), וכל הסורקים של מטא
-// (facebookexternalhit/facebot=תצוגות · meta-externalagent/facebookbot=סורק התוכן/AI).
+// (facebookexternalhit/facebot=תצוגות · meta-externalagent/facebookbot=סורק התוכן/AI · meta-externalads/meta-webindexer=סורקי מטא נוספים; 9.12.2026: הם נחסמו עד כה כ-GENERIC_BOT
+// בגלל המילה crawler בכתובת התיעוד שב-UA, בניגוד להוראה כאן. מסלולים יקרים/פרטיים נשארים חסומים להם כמו לכל בוט).
 // לבקשת צוריאל: לא חוסמים שום דבר של מטא. חייבים לעבור חופשי.
 // כולל גם: סורקי-Google לא-חיפוש (mediapartners/googleother/read-aloud/feedfetcher) ומוניטורי-זמינות
 // (jetmon=Jetpack, uptimerobot, pingdom, statuscake) — בוטים לגיטימיים שעוברים חופשי אך *אינם* בני-אדם,
 // כדי שלא ידלפו ל-kind='browser' וינפחו את ספירת המבקרים האנושיים (jetmon לבדו = ~11K "US browser").
-const GOOD_BOT = /(googlebot|google-inspectiontool|mediapartners-google|googleother|google-read-aloud|feedfetcher-google|bingbot|duckduckbot|yandex|baidu|applebot|facebookexternalhit|facebot|meta-externalagent|facebookbot|meta-externalfetcher|twitterbot|whatsapp|telegrambot|linkedinbot|slackbot|discordbot|pinterest|redditbot|skypeuripreview|embedly|iframely|w3c_validator|vkshare|jetmon|jetpack|uptimerobot|pingdom|statuscake|site24x7|betteruptime)/;
+const GOOD_BOT = /(googlebot|google-inspectiontool|mediapartners-google|googleother|google-read-aloud|feedfetcher-google|bingbot|duckduckbot|yandex|baidu|applebot|facebookexternalhit|facebot|meta-externalagent|facebookbot|meta-externalfetcher|meta-externalads|meta-webindexer|twitterbot|whatsapp|telegrambot|linkedinbot|slackbot|discordbot|pinterest|redditbot|skypeuripreview|embedly|iframely|w3c_validator|vkshare|jetmon|jetpack|uptimerobot|pingdom|statuscake|site24x7|betteruptime)/;
 // חתימות בוט לחסימה — ספריות/כלים אוטומטיים שמזדהים בעצמם.
 const BAD_BOT = /(python-requests|python-urllib|aiohttp|httpx|scrapy|curl\/|wget\/|libwww|go-http-client|okhttp|node-fetch|axios\/|java\/|apache-httpclient|headless|phantomjs|puppeteer|playwright|selenium|guzzle|winhttp|zgrab|masscan|ahrefsbot|semrushbot|mj12bot|dotbot|petalbot|um-ic|ubermetrics|dataforseo|blexbot|barkrowler|mauibot|serpstatbot|zoominfobot)/;
 // 🤖 בוטי-AI — מותרים לתוכן ציבורי בלבד (חשיפה במנועי-תשובות), חסומים ממסלולים יקרים.
@@ -222,7 +223,7 @@ function botName(ua) {
   if (/gptbot|oai-search|chatgpt-user/.test(ua)) return 'GPTBot';
   if (/claudebot|anthropic/.test(ua)) return 'ClaudeBot';
   if (/perplexit/.test(ua)) return 'PerplexityBot';
-  if (/meta-external|facebookexternal|facebot|facebookbot/.test(ua)) return 'Meta';
+  if (/meta-external|meta-webindexer|facebookexternal|facebot|facebookbot/.test(ua)) return 'Meta';
   if (/amazonbot/.test(ua)) return 'Amazonbot';
   if (/applebot/.test(ua)) return 'Applebot';
   if (/yandex/.test(ua)) return 'Yandex';
@@ -393,6 +394,11 @@ export default async function middleware(request, context) {
   if (isBot && EXPENSIVE_PATH.test(path) && !oldJourney) blocked = true;
   else if (kind === 'bot') blocked = true;
   if (countryPolicy?.mode === 'blocked' && kind !== 'goodbot' && kind !== 'ai') blocked = true;
+  // The reason of a block is one fixed category, derived from the same rules in the same order (never an agent string, address, country or path;
+  // ZURIEL 9.12.2026, item 4). A browser blocked by country is not logged as a crawler, so country has no category.
+  const blockReason = !blocked || !isBot ? null
+    : (EXPENSIVE_PATH.test(path) && !oldJourney) ? 'private_path'
+    : kind === 'bot' ? (!uaRaw ? 'empty_agent' : BAD_BOT.test(uaL) ? 'bad_bot' : 'generic_bot') : null;
 
   // 🤖 דף-מספר טהור מעל 4 ספרות: חוסמים בוט רק אם המספר **ריק** (לא ב-allowlist התוכן).
   //    מספר-גדול עם תוכן (מילה/צופן/עוגן) → מותר ומאונדקס (בקשת צוריאל). דף-ריק → נחסם.
@@ -414,7 +420,9 @@ export default async function middleware(request, context) {
       fetch(`${SUPABASE_URL}/rest/v1/rpc/log_crawl`, {
         method: 'POST',
         headers: { apikey: ANON, Authorization: 'Bearer ' + ANON, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_bot: botName(uaL), p_bucket: bucketOf(path), p_blocked: blocked || bigNumUnknown }),
+        body: JSON.stringify({ p_bot: botName(uaL), p_bucket: bucketOf(path), p_blocked: blocked || bigNumUnknown,
+          // category only; omitted when nothing was refused or reduced (the database keeps '' for those rows)
+          p_reason: blocked ? blockReason : bigNumUnknown ? 'number_unknown' : bigNumEmpty ? 'number_empty_served' : undefined }),
       }).catch(() => {}),
     );
   }
