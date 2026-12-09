@@ -1,10 +1,10 @@
 -- POST 192 — ROLLBACK of post192_refua-gross.apply.sql. PROPOSAL: NOT APPLIED. Separate explicit approval required.
 -- Restores title, excerpt, content and modified from the canonical revision that holds the original row (content md5 280c1838e0b6ae2850c7731138ee77e0).
--- Refuses unless the live content is exactly the applied result (md5 9ce33c24cededd8915d86c445acadff1) and a matching original revision exists.
+-- Refuses unless the live content is exactly the applied result (md5 44efea804ec87875518084c92e58ae25) and a matching original revision exists.
 do $$
 declare
   v_old constant text := '280c1838e0b6ae2850c7731138ee77e0';
-  v_new constant text := '9ce33c24cededd8915d86c445acadff1';
+  v_new constant text := '44efea804ec87875518084c92e58ae25';
   v_cnt int; r record;
 begin
   if (select md5(content) from public.posts where id = 192 for update) is distinct from v_new then

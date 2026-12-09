@@ -6,7 +6,7 @@
 do $$
 declare
   v_old constant text := '280c1838e0b6ae2850c7731138ee77e0';  -- audited live content
-  v_new constant text := '9ce33c24cededd8915d86c445acadff1';  -- expected result
+  v_new constant text := '44efea804ec87875518084c92e58ae25';  -- expected result
   v_cur text; v_out text; v_revs_after int;
 begin
   select content into v_cur from public.posts where id = 192 for update;
@@ -18,8 +18,8 @@ begin
   if (length(v_out) - length(replace(v_out, $o1$׃}</strong>$o1$, ''))) <> length($o1$׃}</strong>$o1$) then raise exception 'edit 1 is not unique in post 192, refusing'; end if;
   v_out := replace(v_out, $o1$׃}</strong>$o1$, $n1$׃</strong>$n1$);
   -- edit 2: must occur exactly once
-  if (length(v_out) - length(replace(v_out, $o2$ל&quot;ח, פס' ט' &#8211; כ):$o2$, ''))) <> length($o2$ל&quot;ח, פס' ט' &#8211; כ):$o2$) then raise exception 'edit 2 is not unique in post 192, refusing'; end if;
-  v_out := replace(v_out, $o2$ל&quot;ח, פס' ט' &#8211; כ):$o2$, $n2$ל&quot;ח, פס' ט' &#8211; כ&quot;ב):$n2$);
+  if (length(v_out) - length(replace(v_out, $o2$ כא וַיֹּ֣אמֶר$o2$, ''))) <> length($o2$ כא וַיֹּ֣אמֶר$o2$) then raise exception 'edit 2 is not unique in post 192, refusing'; end if;
+  v_out := replace(v_out, $o2$ כא וַיֹּ֣אמֶר$o2$, $n2$<br/><em>הקשר נוסף (אינו חלק מתפילת חזקיהו; ישעיהו ל״ח, כ״א–כ״ב):</em><br/>כא וַיֹּ֣אמֶר$n2$);
   -- edit 3: must occur exactly once
   if (length(v_out) - length(replace(v_out, $o3$אמן נצח סלה ועד.</strong></span></p>$o3$, ''))) <> length($o3$אמן נצח סלה ועד.</strong></span></p>$o3$) then raise exception 'edit 3 is not unique in post 192, refusing'; end if;
   v_out := replace(v_out, $o3$אמן נצח סלה ועד.</strong></span></p>$o3$, $n3$אמן נצח סלה ועד.</strong></span></p>
@@ -40,7 +40,7 @@ begin
   end if;
   update public.posts
      set title = $t$סדר תפילה לרפואה שלמה — תפילת רבי פנחס מקוריץ ותפילת חזקיהו המלך$t$,
-         excerpt = $e$סדר תפילה לרפואה שלמה מעלון לימוד מס׳ 1048 (חתום הרב שלום יהודה גראס): תפילת רבי פנחס מקוריץ, תפילת חזקיהו המלך (ישעיהו ל״ח, ט׳–כ״ב) והתפילה לרפואה שלמה.$e$,
+         excerpt = $e$סדר תפילה לרפואה שלמה מעלון לימוד מס׳ 1048 (חתום הרב שלום יהודה גראס): תפילת רבי פנחס מקוריץ, תפילת חזקיהו המלך (ישעיהו ל״ח, ט׳–כ׳; פסוקים כ״א–כ״ב הובאו כהקשר נוסף) והתפילה לרפואה שלמה.$e$,
          content = v_out,
          modified = now()
    where id = 192;
