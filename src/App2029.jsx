@@ -286,7 +286,7 @@ function RouteEffects2029() {
         // Meta Pixel (ZURIEL 11.11.2026): same admitted routes and timing as GA; bots are filtered inside marketing.js.
         initMarketing();
         trackMarketingPageview();
-      });
+      }, { onHidden: true });   // same exits as the visit above (ZURIEL 9.12.2026): a reader who switches away before the idle moment is still one GA page view
       return () => { stopWaiting(); stopPageview?.(); };
     }
   }, [pathname, auth.loading, auth.isAdmin]);

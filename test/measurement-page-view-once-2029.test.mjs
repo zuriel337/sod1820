@@ -83,7 +83,7 @@ test("readable content first (ZURIEL 16.11.2026): a settled address writes its v
   const d = document_(); const view = d.mount();
   await d.settleOnly();
   assert.deepEqual(d.log.visits, [], "settled, content not yet on screen: nothing written");
-  const visitGate = d.gates.find(gate => gate.live && gate.options.onHidden);
+  const visitGate = d.gates.find(gate => gate.live && gate.options.onHidden && gate.options.idle === false);
   assert.ok(visitGate, "the visit waits on the content gate");
   assert.equal(visitGate.path, "/world");
   assert.deepEqual({ ...visitGate.options }, { idle: false, onHidden: true }, "no idle wait for the visit; a reader who leaves first is still counted");
