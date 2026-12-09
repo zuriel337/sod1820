@@ -1901,3 +1901,7 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
     .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
   }
 }
+
+/* Reading counter host (ZURIEL 9.12.2026): a Post that asks for a fixed number of readings places an empty host; the round counter loads when the reader nears it. The host keeps the footprint of the loaded counter (measured 546-585px from 320 to 1440px wide), before and after, so nothing moves. */
+.sod29-reading-source [data-sod-reading-counter]{display:grid;align-content:center;min-block-size:590px;max-inline-size:360px;margin-inline:auto}
+.sod29-reading-source [data-sod-reading-counter] .sod29-reading-counter{margin-block:0}
