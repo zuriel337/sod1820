@@ -11,6 +11,7 @@ import { publicSurfaceFindingsFromConnections } from "../lib/research/post2029Ex
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { applySeo } from "../lib/seo.js";
 import { replayEarlyArticleClick2029 } from "../lib/research/earlyArticleClick2029.js";
+import { watchRenderedLineAlignment } from "../lib/research/postLineAlignment2029.js";
 import { publicPostHref, exactPostReadingHref, publicPostShareUrl } from "../lib/publicPostUrls.js";
 import { publicPostLinkedMedia, legacySourcePath } from "../lib/research/publicPostSourceLinks2029.js";
 import { postActionTarget2029, postActionUnits2029 } from "../lib/research/postActionTarget2029.js";
@@ -386,6 +387,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       && !first.parentElement.textContent.trim() ? first.parentElement : first;
     wrap.setAttribute("data-duplicate-cover", "true");
   }, [state.projection]);
+
+  // Design V2 §14.14 item 4: text of up to two rendered lines is centred, longer continuous text stays at the logical start.
+  // One shared mechanism for every Post, old and new: it measures the displayed lines and marks the block (no stored text or per-post markup).
+  useEffect(() => watchRenderedLineAlignment(sourceRef.current), [state.projection, passiveSourceHtml, protoOn]);
 
   useEffect(() => {
     const params=new URLSearchParams(location.search), requested=params.get("sourceAttachment");

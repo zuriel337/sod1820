@@ -14,6 +14,7 @@ import { postVoiceFor } from "../postVoice2029.js";
 import { POST_ARTICLE_THEME_SCRIPT, POST_ARTICLE_FRAME_CLOSE, postArticleFrameOpen2029 } from "./postArticleFrame2029.js";
 
 import { POST_ARTICLE_DOCUMENT_ID } from "./postArticleAdoption2029.js";
+import { earlyArticleAlignScript2029 } from "./postLineAlignment2029.js";
 export { POST_ARTICLE_DOCUMENT_ID };
 export { postArticleSourceKey2029 };
 
@@ -104,7 +105,7 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
     + (tagItems.length ? `<p class="sod29-post-tags">${tagItems.map(tag => `<a href="${escapeHtml(tag.href)}">${escapeHtml(tag.name)}</a>`).join("")}</p>` : "")
     + `</div></details><div class="sod29-post-actions-slot"></div></div></div></header>`
     + `<div class="sod29-reading-layout"><section class="sod29-reading-source" aria-label="טקסט המקור" data-ssr-body="true">${template.innerHTML}</section></div>`
-    + `</article>` + POST_ARTICLE_FRAME_CLOSE;
+    + `</article>` + earlyArticleAlignScript2029(POST_ARTICLE_DOCUMENT_ID) + POST_ARTICLE_FRAME_CLOSE;
 }
 
 // While the document article is there, the app root keeps exactly the opening bar and its reserve (the height of the frame's header at each

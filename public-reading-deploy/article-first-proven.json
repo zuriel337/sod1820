@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-07T20:29:04.790Z",
- "base": "1b24a0ca864c0098bb09f20d2eb94bcbff7246b3",
- "fingerprint": "6c493408b456b06b291f",
+ "generated": "2026-12-09T04:58:00.484Z",
+ "base": "93c2b98b05735c62ae661af6df0153749ce725fd",
+ "fingerprint": "f9cec0b613fb825e8dfc",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
@@ -27,6 +27,7 @@
   "src/lib/research/postClassification2029.js",
   "src/lib/research/postInlineStyle2029.js",
   "src/lib/research/postLegacyColor2029.js",
+  "src/lib/research/postLineAlignment2029.js",
   "src/lib/research/postPreviewUnitDom2029.js",
   "src/lib/research/postPreviewUnits2029.js",
   "src/lib/research/postSemanticDesign2029.js",
@@ -39,9 +40,9 @@
  ],
  "note": "Posts (imported or written on the site) whose exact stored source (and voice) was proven to give the browser's article on the server (scripts/build-article-first-proofs.mjs). Keyed by post id; the value is the proof key (postArticleProofKey2029). Valid only for the pipeline code and server DOM of `fingerprint` (scripts/lib/article-first-fingerprint.mjs).",
  "counts": {
-  "read": 1336,
-  "candidates": 1309,
-  "proven": 1309,
+  "read": 1337,
+  "candidates": 1310,
+  "proven": 1310,
   "differ": 0
  },
  "differ": [],
@@ -76,7 +77,7 @@
   "28": "e943eb1f:25213:unspecified",
   "29": "b8329184:14343:unspecified",
   "30": "a2745bf6:562:unspecified",
-  "31": "52027815:13735:unspecified",
+  "31": "82099fc9:13744:unspecified",
   "32": "2e4388a8:562:unspecified",
   "33": "bd26dbda:1626:unspecified",
   "34": "5f0e625f:5946:unspecified",
@@ -1109,7 +1110,7 @@
   "1684": "a282da77:629:unspecified",
   "1685": "9ef7269b:872:unspecified",
   "1686": "e608e5f1:295:unspecified",
-  "1687": "9ba2fcfe:763:unspecified",
+  "1687": "a9a95a0b:5695:unspecified",
   "1688": "05ea315c:266:unspecified",
   "1689": "afb4fd37:408:unspecified",
   "1690": "2e94c344:187:unspecified",
@@ -1354,6 +1355,7 @@
   "5152": "c98856b0:3723:unspecified",
   "5153": "9cdb03dc:3905:unspecified",
   "5156": "5bbefc92:4834:unspecified",
-  "5158": "48214371:3989:unspecified"
+  "5158": "48214371:3989:unspecified",
+  "5159": "e458921c:5202:unspecified"
  }
 }
