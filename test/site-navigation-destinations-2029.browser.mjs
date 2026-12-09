@@ -19,7 +19,7 @@ const IDENTITY = {
   electricity: ['/category/', 'סוד החשמל'], archive: ['/archive', 'ארכיון'], heichal: ['/heichal', 'ההיכל'], findings: ['/findings', 'ממצאים שפורסמו'], world: ['/world', 'העולם'],
   number: ['/number', 'מספר או ביטוי'], els: ['/code', 'ELS'], 'beit-midrash': ['/beit-midrash', 'לומדים לגלות'], profile: ['/2029/me/profile', 'פרופיל'],
   'my-research': ['/2029/me/research', 'מחקר'], 'research-tools': ['/research', 'פעולות מחקר'], notifications: ['/2029/me/notifications', 'מעקב ועדכונים'],
-  start: ['/start', 'ברוכים הבאים'], community: ['/community', "צ'אט הקהילה"], contact: ['/contact', 'יצירת קשר'], privacy: ['/privacy', 'פרטיות'], map: ['/map', 'מפת האתר'],
+  start: ['/start', 'כאן מתחילים'], community: ['/community', "צ'אט הקהילה"], contact: ['/contact', 'יצירת קשר'], privacy: ['/privacy', 'פרטיות'], map: ['/map', 'מפת האתר'],
   updates: ['/updates', 'עדכונים'], books: ['/books', 'ספרים'], codes: ['/codes', 'ספריית הצפנים'], gallery: ['/gallery', 'גלריות'], gematria: ['/gematria', 'גימטריה'],
 };
 // Approved capabilities that must stay reachable (baseline: the site map of 26.11.2026; the footer's registry groups). A removed destination fails the test.

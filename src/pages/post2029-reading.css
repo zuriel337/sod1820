@@ -95,7 +95,7 @@
   border-radius:30px;
   background:
     radial-gradient(circle at 88% 4%,color-mix(in srgb,var(--s29-accent) 5%,transparent),transparent 34%),
-    color-mix(in srgb,var(--s29-panel) 94%,transparent);
+    color-mix(in srgb,var(--s29-panel) 94%,var(--s29-page,var(--s29-panel)));  /* opaque base (same 94% panel tone, the page tone for the rest): a 94% alpha base made the guest contrast gate resolve to the dark page behind the card in Day and Parchment */
   box-shadow:0 28px 100px color-mix(in srgb,var(--s29-page) 34%,transparent);
 }
 .sod29-reading-source p{
@@ -637,7 +637,7 @@
   background:
     radial-gradient(circle at 12% 14%,color-mix(in srgb,var(--s29-accent) 13%,transparent),transparent 32%),
     radial-gradient(circle at 90% 12%,color-mix(in srgb,var(--s29-raziel-indigo) 7%,transparent),transparent 26%),
-    color-mix(in srgb,var(--s29-panel) 94%,transparent);
+    color-mix(in srgb,var(--s29-panel) 94%,var(--s29-page,var(--s29-panel)));  /* opaque base, as .sod29-reading-source above */
   box-shadow:0 30px 110px color-mix(in srgb,var(--s29-page) 32%,transparent);
 }
 .sod29-reading-hero:before{display:none}
@@ -1502,6 +1502,26 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
 .sod29-reading-source [data-sod-gem-letters] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--post-link-a)!important;font-weight:850}
 .sod29-reading-source :is([data-sod-method],[data-sod-note]){display:block;margin:-2px 0 6px;color:var(--s29-muted)!important;font-size:13px;font-weight:500;line-height:1.5}
 
+/* Prayer and segula gematria lines (ZURIEL 9.12.2026, journal 932574ee; EXTEND of the Posts gematria rows, no new palette or component): on a line marked data-sod-gem-numbers the
+   WORDS keep the text ink and the NUMBER is the bright, bold value (the relation-yellow family: bright at night, deeper amber on light and parchment, through --post-link-a, so Day
+   and Parchment keep their contrast). Expression and number stay two separate buttons (§14.15 item 11); the line is centred; a method other than the regular one is named by the
+   existing [data-sod-method] line under it. Only marked lines change: every other Post keeps its row styling. */
+/* Design V2 §14.14 item 4 (rendered width): a displayed block of up to two rendered lines is centred; set by postLineAlignment2029.js for every Post. */
+.sod29-reading-source [data-sod-lines="center"]{text-align:center!important}
+/* Continuous text above two rendered lines is at the logical start in every Post, reality-map units included (an editor-chosen centred unit keeps its choice). */
+.sod29-reading-source [data-sod-lines="start"]{text-align:start!important}
+/* The repeated attribute raises specificity over the reality-map unit rules that centre every paragraph of a unit; the unit's own heading, number and gematria rules stay. */
+.sod29-reading-post .sod29-reading-source [data-sod-lines="start"][data-sod-lines][data-sod-lines][data-sod-lines][data-sod-role]{text-align:start!important;text-wrap:pretty}
+/* A centred heading carries its rule/ornament with it (§14.14 item 10): the block ornament sits on the centre line, never at the start edge. */
+.sod29-reading-source :is(h1,h2,h3,h4,h5,h6)[data-sod-lines="center"]::before,
+.sod29-reading-source :is(h1,h2,h3,h4,h5,h6)[data-sod-lines="center"]::after{margin-inline:auto!important}
+.sod29-reading-source [data-sod-gem-numbers]{text-align:center!important}
+.sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--s29-ink)!important}
+.sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:var(--post-link-a)!important;font-weight:950}
+.sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]):not(.sod29-gematria-hero){font-size:1.18em}
+/* Day and Parchment: a gold deepened toward the page ink (same hue family as --post-link-a) so a number reads at 4.5:1 or more; Night keeps the living yellow. */
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:color-mix(in srgb,var(--post-link-a) 74%,var(--s29-ink))!important}
+
 /* Authored Jetpack tiles keep their media/order; obsolete fixed row heights
    cannot let them overlap the rest of the Post or cover its controls. */
 .sod29-reading-source .tiled-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr));gap:12px;max-inline-size:100%;clear:both}
@@ -1855,3 +1875,33 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
   .post-connections:not(.is-open) .k29-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .post-connections .k29-cat{flex:none;white-space:nowrap}
 }
+
+/* Run 58 (ZURIEL, 9.12.2026): the classic opening (no data-hero-kind) has no fit rule, so on a low screen the details row can land exactly under the fixed
+   Command Island (post 1160 at 390px). Same principle as the map opening (post2029-reality-map-hero.css): when the stack cannot end above the island,
+   the page scrolls naturally and the part under the title (help control where it sits in the flow, details, actions) starts below the island; nothing is removed.
+   It starts at 640px of height for every title and at 780px for a long title (data-title-long, 8 words or more, set by the page and by the article-first document alike).
+   The island, the dock and the acceptance gate are untouched. */
+@media (max-height:640px){
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid{min-block-size:calc(100svh + 30px)}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy{display:flex;flex-direction:column;flex:1 0 auto}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy>*{order:0}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-post-details{margin-block-start:auto}
+  @media (max-width:760px){
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-orientation-host:not(:empty){margin-block-start:auto}
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
+  }
+}
+@media (max-height:780px){
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-grid{min-block-size:calc(100svh + 30px)}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-copy{display:flex;flex-direction:column;flex:1 0 auto}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-copy>*{order:0}
+  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-post-details{margin-block-start:auto}
+  @media (max-width:760px){
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty){margin-block-start:auto}
+    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
+  }
+}
+
+/* Reading counter host (ZURIEL 9.12.2026): a Post that asks for a fixed number of readings places an empty host; the round counter loads when the reader nears it. The host keeps the footprint of the loaded counter (measured 546-585px from 320 to 1440px wide), before and after, so nothing moves. */
+.sod29-reading-source [data-sod-reading-counter]{display:grid;align-content:center;min-block-size:590px;max-inline-size:360px;margin-inline:auto}
+.sod29-reading-source [data-sod-reading-counter] .sod29-reading-counter{margin-block:0}

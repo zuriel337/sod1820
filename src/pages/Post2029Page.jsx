@@ -11,6 +11,7 @@ import { publicSurfaceFindingsFromConnections } from "../lib/research/post2029Ex
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { applySeo } from "../lib/seo.js";
 import { replayEarlyArticleClick2029 } from "../lib/research/earlyArticleClick2029.js";
+import { watchRenderedLineAlignment } from "../lib/research/postLineAlignment2029.js";
 import { publicPostHref, exactPostReadingHref, publicPostShareUrl } from "../lib/publicPostUrls.js";
 import { publicPostLinkedMedia, legacySourcePath } from "../lib/research/publicPostSourceLinks2029.js";
 import { postActionTarget2029, postActionUnits2029 } from "../lib/research/postActionTarget2029.js";
@@ -26,7 +27,7 @@ import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.j
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
-import { declaredNumbersFromHtml2029, realityMapHeroFor, titleParts2029 } from "../lib/research/realityMapHero2029.js";
+import { declaredNumbersFromHtml2029, realityMapHeroFor, titleIsLong2029, titleParts2029 } from "../lib/research/realityMapHero2029.js";
 import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
@@ -123,6 +124,7 @@ const MapUnitContext = import.meta.env.VITE_MAP_READING_RELEASE === "true"
   ? toolOnOpen2029(() => import("../components/experience2029/MapUnitContext2029.jsx")) : null;
 const PostComments2029 = toolOnApproach2029(() => import("../components/experience2029/PostComments2029.jsx"), "טוען את התגובות");
 const PostEndShare2029 = toolOnApproach2029(() => import("../components/experience2029/PostEndShare2029.jsx"), "טוען שיתוף");
+const ReadingCounter2029 = toolOnApproach2029(() => import("../components/experience2029/ReadingCounter2029.jsx"), "טוען את המונה");
 const PostActionBar2029 = React.lazy(() => import("../components/experience2029/PostActionBar2029.jsx"));
 const PostFollowDialog2029 = React.lazy(() => import("../components/experience2029/PostFollowDialog2029.jsx"));
 const PostConnections2029 = toolOnOpen2029(() => import("../components/experience2029/PostConnections2029.jsx"));
@@ -205,6 +207,12 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
   }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
 
+  // A Post that asks for a fixed number of readings places an empty host [data-sod-reading-counter="7"]; the round counter is portalled into it (local only).
+  const [counterHosts, setCounterHosts] = useState([]);
+  useLayoutEffect(() => {
+    const root = sourceRef.current;
+    setCounterHosts(root && passiveSourceHtml.includes("data-sod-reading-counter") ? [...root.querySelectorAll("[data-sod-reading-counter]")] : []);
+  }, [passiveSourceHtml]);
   const bennettTimeline = mapReadingLayout && passiveSourceHtml.includes("data-bennett-unit-research");
   const bennettResearchHost = bennettUnitHosts?.research;
   const bennettMediaHost = bennettUnitHosts?.media;
@@ -386,6 +394,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       && !first.parentElement.textContent.trim() ? first.parentElement : first;
     wrap.setAttribute("data-duplicate-cover", "true");
   }, [state.projection]);
+
+  // Design V2 §14.14 item 4: text of up to two rendered lines is centred, longer continuous text stays at the logical start.
+  // One shared mechanism for every Post, old and new: it measures the displayed lines and marks the block (no stored text or per-post markup).
+  useEffect(() => watchRenderedLineAlignment(sourceRef.current), [state.projection, passiveSourceHtml, protoOn]);
 
   useEffect(() => {
     const params=new URLSearchParams(location.search), requested=params.get("sourceAttachment");
@@ -1614,6 +1626,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     </section> : null}
 
     <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero"
+      {...(titleIsLong2029(heroTitleText) ? { "data-title-long": "true" } : {})}
       {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, "data-hero-medal": mapHero.medal, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal, "data-hero-focal-as": mapHero.focalAs } : {}) } : {})}>
       {matrixOpening ? <div className="sod29-post-opening" aria-hidden="true">
         <MatrixRain color={matrixOpening.color} headColor={matrixOpening.headColor} featured={matrixOpening.featured} />
@@ -1701,6 +1714,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       {protoOn && realityMap.active ? <PostUnitEditors2029 rootRef={sourceRef} postId={post.id} postHref={publicPostHref(post)} htmlKey={passiveSourceHtml.length} editable={editorEnabled} /> : null}
       {protoOn && realityMap.active ? <PreviewUnitExtras2029 rootRef={sourceRef} post={post} htmlKey={passiveSourceHtml.length} /> : null}
       <PublishedUnitTraces2029 rootRef={sourceRef} htmlKey={passiveSourceHtml.length} />
+      {counterHosts.map((host, index) => createPortal(<ReadingCounter2029 postId={readingPostId} total={Math.min(Math.max(Number(host.getAttribute("data-sod-reading-counter")) || 7, 1), 12)} label={host.getAttribute("data-sod-counter-label") || undefined} />, host, `reading-counter-${index}`))}
       {bennettTimeline && bennettMediaHost && bennettVideoOpened ? createPortal(<PostEvidenceMedia2029 media={BENNETT_SOURCE_MEDIA_2029} />, bennettMediaHost) : null}
       {bennettTimeline && bennettResearchHost ? createPortal(<>
         {isAdmin === true ? researchDisclosure : null}

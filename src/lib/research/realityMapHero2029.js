@@ -44,6 +44,10 @@ function scaleFor(kind, focal, title) {
   return words <= 3 ? "l" : words <= 7 ? "m" : "s";
 }
 
+// A long title (8 words or more, the "s" size class above) adds lines to ANY opening, map or classic. The entry layout uses this one marker (data-title-long)
+// to decide, from the shared stylesheets, when the controls under the title cannot end above the fixed command island (Run 58, ZURIEL 9.12.2026).
+export const titleIsLong2029 = (title) => wordsOf(title) >= 8;
+
 export function realityMapHeroFor({ title = "", hasCover = false, hasVideo = false, numbers = [] } = {}) {
   // FINAL DECISION (ZURIEL 3.12.2026, round 7): the Post's own cover image IS its central opening, whatever numbers the Post declares. No medallion and no second copy of it.
   if (hasCover) return { kind: "media", focal: null, scale: scaleFor("media", null, title), focalAs: null, medal: "none" };

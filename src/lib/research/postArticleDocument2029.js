@@ -11,9 +11,11 @@ import { contentSeriesByKey, contentSeriesKeysForPost } from "./contentSeries202
 import { postClassification2029, postTagItems2029 } from "./postClassification2029.js";
 import { clean, postPlainText2029, postImageRenditionSet2029, postArticleImageOriginals2029, postImageFactsFor2029, postReadingCoverYieldsToVideo2029, POST_COVER_IMAGE_SIZES } from "./postArticleCore2029.js";
 import { postVoiceFor } from "../postVoice2029.js";
+import { titleIsLong2029 } from "./realityMapHero2029.js";
 import { POST_ARTICLE_THEME_SCRIPT, POST_ARTICLE_FRAME_CLOSE, postArticleFrameOpen2029 } from "./postArticleFrame2029.js";
 
 import { POST_ARTICLE_DOCUMENT_ID } from "./postArticleAdoption2029.js";
+import { earlyArticleAlignScript2029 } from "./postLineAlignment2029.js";
 export { POST_ARTICLE_DOCUMENT_ID };
 export { postArticleSourceKey2029 };
 
@@ -92,7 +94,7 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
     + `<article class="sod29-reading-post" data-golden="false" data-experience-surface="post-reading" data-experience-capability="post-master-reading-stage" data-post-slug="${escapeHtml(post.slug)}"`
     + ` data-post-character="plain" data-post-voice="${escapeHtml(voice)}" data-prefs-tick="0" data-post-background="${escapeHtml(background.key)}"`
     + ` style="--post-background-desktop: url(&quot;${escapeHtml(background.desktop)}&quot;); --post-background-mobile: url(&quot;${escapeHtml(background.mobile)}&quot;);">`
-    + `<header id="post-story" class="sod29-reading-hero" data-experience-capability="post-master-hero"><div class="sod29-reading-hero-grid">`
+    + `<header id="post-story" class="sod29-reading-hero" data-experience-capability="post-master-hero"${titleIsLong2029(title) ? ' data-title-long="true"' : ""}><div class="sod29-reading-hero-grid">`
     + (coverFigure ? `<figure class="sod29-reading-cover" data-experience-capability="post-reading-cover" data-ssr-cover="true"><button type="button" class="sod29-canonical-media-figure" data-media-id="" data-gallery-image-id="" aria-disabled="true" aria-label="${escapeHtml(coverLabel)}"><img alt="${escapeHtml(coverLabel)}" loading="eager" fetchpriority="high"${coverSet ? ` sizes="${POST_COVER_IMAGE_SIZES}"` : ""} class="sod29-canonical-media-image is-primary" data-media-fit="preserve-whole-image"${coverSet ? ` srcset="${escapeHtml(coverSet)}"` : ""} src="${escapeHtml(cover)}"></button></figure>` : "")
     + `<div class="sod29-reading-hero-copy"><h1>${escapeHtml(title)}</h1>`
     + (byline.credit || byline.date ? `<p class="sod29-reading-byline">${byline.credit ? `<span>${escapeHtml(byline.credit)}</span>` : ""}${byline.date ? `<time datetime="${escapeHtml(byline.date)}">${escapeHtml(byline.dateLabel)}</time>` : ""}${byline.modified ? `<time class="sod29-reading-modified" datetime="${escapeHtml(byline.modified)}">עודכן: ${escapeHtml(byline.modifiedLabel)}</time>` : ""}</p>` : "")
@@ -104,7 +106,7 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
     + (tagItems.length ? `<p class="sod29-post-tags">${tagItems.map(tag => `<a href="${escapeHtml(tag.href)}">${escapeHtml(tag.name)}</a>`).join("")}</p>` : "")
     + `</div></details><div class="sod29-post-actions-slot"></div></div></div></header>`
     + `<div class="sod29-reading-layout"><section class="sod29-reading-source" aria-label="טקסט המקור" data-ssr-body="true">${template.innerHTML}</section></div>`
-    + `</article>` + POST_ARTICLE_FRAME_CLOSE;
+    + `</article>` + earlyArticleAlignScript2029(POST_ARTICLE_DOCUMENT_ID) + POST_ARTICLE_FRAME_CLOSE;
 }
 
 // While the document article is there, the app root keeps exactly the opening bar and its reserve (the height of the frame's header at each
