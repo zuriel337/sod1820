@@ -42,3 +42,17 @@ test("the first document runs the very same function (one source, no copy)", () 
   assert.ok(script.startsWith("<script data-sod-article-first-align>") && script.endsWith("</script>"));
   assert.ok(!script.slice(8, -9).includes("</script>"));
 });
+
+test("adoption compares the article without the measured alignment mark: marked document nodes still match the page's unmarked text, a real difference still fails", async () => {
+  const { documentArticleBodyMatches } = await import("../src/lib/research/postArticleAdoption2029.js");
+  const dom = new JSDOM("<body></body>");
+  globalThis.document = dom.window.document;
+  try {
+    const html = '<p data-sod-role="short">שורה</p><p data-sod-role="prose">פסקה ארוכה</p>';
+    const body = document.createElement("div");
+    body.innerHTML = '<p data-sod-role="short" data-sod-lines="center">שורה</p><p data-sod-role="prose" data-sod-lines="start">פסקה ארוכה</p>';
+    assert.equal(documentArticleBodyMatches(body, html), true);
+    body.firstChild.textContent = "שורה אחרת";
+    assert.equal(documentArticleBodyMatches(body, html), false);
+  } finally { delete globalThis.document; }
+});

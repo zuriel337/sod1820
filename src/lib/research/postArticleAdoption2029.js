@@ -38,11 +38,14 @@ export function documentVideoPostersFor(postId) {
 }
 
 // Exactly the page's own article? The document marks the duplicate cover itself; the page marks it after rendering, so that mark is not compared.
+// The rendered-line alignment mark (data-sod-lines, Design V2 §14.14 item 4a) is a measured display mark that the document's early script and the page's own
+// watcher both write after the text is laid out; it is not part of the article's text or structure, so it is not compared (the adopted nodes keep it).
 export function documentArticleBodyMatches(body, html) {
   if (!body) return false;
   const theirs = body.cloneNode(true);
   theirs.querySelectorAll("[data-duplicate-cover]").forEach(node => node.removeAttribute("data-duplicate-cover"));
   const mine = document.createElement("template"); mine.innerHTML = String(html || "");
+  for (const root of [theirs, mine.content]) root.querySelectorAll("[data-sod-lines]").forEach(node => node.removeAttribute("data-sod-lines"));
   const a = [...mine.content.childNodes], b = [...theirs.childNodes];
   return a.length === b.length && a.every((node, index) => node.isEqualNode(b[index]));
 }
