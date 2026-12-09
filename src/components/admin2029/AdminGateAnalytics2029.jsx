@@ -6,6 +6,8 @@
 import React, { Suspense, lazy, useMemo, useState } from "react";
 import { getRealTraffic, getRealtimeNow, getRetention } from "../../lib/supabaseApi2029.js";
 import { getEntriesDaily } from "../../lib/visits.js";
+import { readResearchPulse, pulseUsable, PULSE_WINDOWS } from "../../lib/researchPulse2029.js";
+import { trafficKindRows } from "../../lib/admin2029/trafficKinds2029.js";
 import { RANGES, daysToCover, israelDay, rangeBounds, sumRange } from "../../lib/admin2029/adminFront2029.js";
 import { Bars, KeyRows, ReadState, Reading, Stat, fmt, pct, useAdminRead } from "./adminShared2029.jsx";
 
@@ -22,6 +24,7 @@ export default function AdminGateAnalytics2029({ principal }) {
   const sourceDays = range === "today" || range === "yesterday" ? 1 : range === "week" ? 7 : Math.min(90, daysToCover(bounds.from, today));
   const traffic = useAdminRead(() => getRealTraffic(sourceDays), [sourceDays]);
   const retention = useAdminRead(() => getRetention(30), []);
+  const pulse = useAdminRead(() => readResearchPulse(168).then(d => pulseUsable(d) ? d : null), []);
   const [providers, setProviders] = useState(false);
   const summary = useMemo(() => days.data ? sumRange(days.data, bounds) : null, [days.data, bounds.from, bounds.to]); // eslint-disable-line react-hooks/exhaustive-deps
   const chart = useMemo(() => days.data ? sumRange(days.data, { from: range === "custom" ? bounds.from : rangeBounds("month", today).from, to: bounds.to }).rows : [], [days.data, range, bounds.from, bounds.to, today]);
@@ -56,6 +59,19 @@ export default function AdminGateAnalytics2029({ principal }) {
         <Bars rows={chart} valueKey="entrances" highlight={today} />
         <p className="adm29-note">{bounds.from === bounds.to ? bounds.from : `${bounds.from} עד ${bounds.to}`} · {summary.days} ימים עם נתונים · מקור: traffic_daily (כניסות אנושיות נטו). היום חלקי עד הרענון הבא.</p>
       </> : null}</ReadState>
+    </section>
+
+    <section className="adm29-panel" aria-label="סוגי תנועה" data-admin-traffic-kinds="true">
+      <div className="adm29-panel-head"><h3>סוגי תנועה: כל סוג בנפרד</h3><span className="adm29-note">לא מסכמים בין השורות</span></div>
+      <ReadState state={pulse} label="סוגי תנועה">{d => <ul className="adm29-kinds">
+        {trafficKindRows({ entrances: summary?.totals.entrances, rangeLabel: bounds.from === bounds.to ? bounds.from : `${bounds.from} עד ${bounds.to}`,
+          pulse: d, pulseLabel: PULSE_WINDOWS.find(w => w[0] === 168)[1], botVisitors: traffic.data?.bot_visitors, botDays: sourceDays }).map(row =>
+          <li key={row.id} data-traffic-kind={row.id}>
+            <b>{row.label}</b>{" "}
+            {row.value != null ? <><span dir="ltr">{fmt(row.value)}</span> <span className="adm29-note">{row.unit}{row.window ? ` · ${row.window}` : ""} · {row.source}</span></> : <span className="adm29-note">נמדדת {row.source}</span>}
+            <span className="adm29-note"> {row.means}{row.extra ? ` ${row.extra}.` : ""}</span>
+          </li>)}
+      </ul>}</ReadState>
     </section>
 
     <div className="adm29-grid2">
