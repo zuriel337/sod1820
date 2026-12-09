@@ -569,6 +569,7 @@
     "פתיחה"
    ],
    "tests": [
+    "test/edge-big-number-eligibility.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
@@ -579,8 +580,7 @@
     "test/public-canonical-parity-repair.test.mjs",
     "test/public-launch-seo-gates.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
-    "test/raziel-site-links.test.mjs",
-    "test/runtime-incident-public-2029.test.mjs"
+    "test/raziel-site-links.test.mjs"
    ]
   },
   {
@@ -2863,17 +2863,30 @@
    ],
    "rpcs": [
     "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
     "get_category_videos",
     "ingest_event",
     "link_identity",
-    "notification_prefs_guest_get_v1"
+    "link_visitor_identity",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1"
    ],
    "writes": [
     "page_views.insert",
     "subscribers.insert",
-    "user_activity.insert"
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
    ],
-   "buttons": [],
+   "buttons": [
+    "פתחו את הביטוי במחשבון"
+   ],
    "tests": [
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
@@ -6099,6 +6112,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/world",
     "/topic/:slug",
     "/2029/posts",
@@ -6182,6 +6196,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -6244,6 +6259,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -6301,6 +6317,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -6364,6 +6381,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -7225,6 +7243,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -7398,6 +7417,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -7480,6 +7500,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -7539,6 +7560,7 @@
     "/2029/gematria/viral",
     "/2029/calculator",
     "/stats",
+    "/start",
     "/beit-midrash",
     "/beit-midrash/:method",
     "/world",
@@ -8474,7 +8496,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 27,
    "tableWrites": 5,
-   "buttonLabels": 11
+   "buttonLabels": 12
   },
   "ciphers": {
    "routes": 4,
