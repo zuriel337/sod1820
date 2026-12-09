@@ -1,0 +1,31 @@
+[old] PASS  R1 24 stated-coverage hours stay COMPLETE (= COMPLETE)
+[old] PASS  R1 guard state OK (= OK)
+[old] DIFF  R2 24 hours without a coverage object are NOT complete: expected 'PARTIAL', got 'COMPLETE'
+[old] DIFF  R2 guard state is PARTIAL, not OK: expected 'PARTIAL', got 'OK'
+[old] DIFF  R2 the 24h total field stays empty when not complete: expected '', got '24000000'
+[old] PASS  R2 observed bytes are still counted (no data dropped) (= 24000000)
+[old] DIFF  R2 unverified hours are reported: expected '24', got ''
+[old] PASS  R3 an explicit UNAVAILABLE source is excluded; the unstated one is counted (= 1)
+[old] PASS  A1 two calls -> one alert (= 1)
+[old] DIFF  A2 same last window 7h later -> still one alert (old rule: a second one every 6h): expected '1', got '2'
+[old] DIFF  A3 same last window 25h later -> one daily reminder: expected '2', got '3'
+[old] PASS  A4 the sensor came back and stopped again at another window -> alerts at once (= 3)
+[old] PASS  W1 two calls on a hot hour -> one warn (= 1)
+[old] DIFF  W2 same condition 2h later -> no second warn (old rule: every hour): expected '1', got '2'
+[old] DIFF  W3 same condition 7h later -> one reminder: expected '2', got '3'
+[old] DIFF  C1 warn then critical on the same window -> the critical is NOT suppressed: expected '1', got '0'
+[old] DIFF  C2 critical repeated within the hour -> suppressed: expected '1', got '0'
+[old] DIFF  C3 critical still on after 90 min -> repeats (hourly): expected '2', got '1'
+[old] PASS  N1 24 healthy hours with stated coverage -> no Egress alert at all (other probes of the scratch DB are not counted) (= 0)
+[old] DIFF  S1 stale sensor + 6 GB observed in 24h -> sensor_stale AND critical: expected '1/1', got '1/0'
+[old] DIFF  S1b second call -> no duplicates: expected '1/1', got '1/0'
+[old] DIFF  S2 stale sensor + 2.4 GB observed in 24h -> sensor_stale AND warn (no critical): expected '1/1/0', got '1/0/0'
+[old] PASS  S3 stale sensor, a hot hour 9h ago, small 24h total -> only sensor_stale (an old hour is not a current spike) (= 1/0/0)
+[old] DIFF  G1 fresh latest hour but 12 of 24 hours missing -> one sensor_gaps alert: expected '1', got '0'
+[old] PASS  G1b the guard state stays PARTIAL (not OK) (= PARTIAL)
+[old] DIFF  G2 same gaps 7h later -> no second alert: expected '1', got '0'
+[old] DIFF  G3 same gaps 25h later -> one daily reminder: expected '2', got '0'
+[old] PASS  G4 5 missing hours (below the threshold of 6) -> no alert (= 0)
+[old] DIFF  G5 24 hours with no stated coverage (unverified) -> one sensor_gaps alert, not silence: expected '1', got '0'
+[old] DIFF  G6 no observation rows at all -> sensor_gaps alert (missing is not healthy): expected '1', got '0'
+[old] differences: 19
