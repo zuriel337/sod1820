@@ -54,6 +54,33 @@ chk "C2 critical repeated within the hour -> suppressed" 1 "$(Q "select t_alerts
 Q "update work_log set created_at = now() - interval '90 minutes'" >/dev/null; Q "select fn_health_watch()" >/dev/null
 chk "C3 critical still on after 90 min -> repeats (hourly)" 2 "$(Q "select t_alerts('critical')")"
 
-Q "select t_reset()" >/dev/null; Q "select t_hour_row(1, 1000000, '$COV')" >/dev/null; Q "select fn_health_watch()" >/dev/null
-chk "N1 a healthy fresh hour -> no alert at all" 0 "$(Q "select count(*) from work_log")"
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(i, 1000000, '$COV') from generate_series(1,24) i" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "N1 24 healthy hours with stated coverage -> no Egress alert at all (other probes of the scratch DB are not counted)" 0 "$(Q "select count(*) from work_log where topic like '%Egress/Storage%'")"
+
+# S: the escalation is not swallowed by a stale sensor (the 24h observed total is still a valid lower bound; a stale "latest hour" is not a current hour)
+GB=1000000000
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(i, $GB, '$COV') from generate_series(9,14) i" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "S1 stale sensor + 6 GB observed in 24h -> sensor_stale AND critical" "1/1" "$(Q "select t_alerts('sensor_stale')||'/'||t_alerts('critical')")"
+Q "select fn_health_watch()" >/dev/null
+chk "S1b second call -> no duplicates" "1/1" "$(Q "select t_alerts('sensor_stale')||'/'||t_alerts('critical')")"
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(i, 800000000, '$COV') from generate_series(9,11) i" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "S2 stale sensor + 2.4 GB observed in 24h -> sensor_stale AND warn (no critical)" "1/1/0" "$(Q "select t_alerts('sensor_stale')||'/'||t_alerts('warn')||'/'||t_alerts('critical')")"
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(9, $HOT, '$COV')" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "S3 stale sensor, a hot hour 9h ago, small 24h total -> only sensor_stale (an old hour is not a current spike)" "1/0/0" "$(Q "select t_alerts('sensor_stale')||'/'||t_alerts('warn')||'/'||t_alerts('critical')")"
+
+# G: collector health -- gaps with a fresh latest hour must alert once per day; missing data is never "healthy"
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(i, 1000000, '$COV') from generate_series(1,12) i" >/dev/null
+Q "select fn_health_watch()" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "G1 fresh latest hour but 12 of 24 hours missing -> one sensor_gaps alert" 1 "$(Q "select t_alerts('sensor_gaps')")"
+chk "G1b the guard state stays PARTIAL (not OK)" PARTIAL "$(Q "select public.fn_storage_egress_observed_24h()->'storage_egress_guard'->>'state'")"
+Q "update work_log set created_at = now() - interval '7 hours'" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "G2 same gaps 7h later -> no second alert" 1 "$(Q "select t_alerts('sensor_gaps')")"
+Q "update work_log set created_at = now() - interval '25 hours'" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "G3 same gaps 25h later -> one daily reminder" 2 "$(Q "select t_alerts('sensor_gaps')")"
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(i, 1000000, '$COV') from generate_series(1,19) i" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "G4 5 missing hours (below the threshold of 6) -> no alert" 0 "$(Q "select t_alerts('sensor_gaps')")"
+Q "select t_reset()" >/dev/null; Q "select t_hour_row(i, 1000000, null) from generate_series(1,24) i" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "G5 24 hours with no stated coverage (unverified) -> one sensor_gaps alert, not silence" 1 "$(Q "select t_alerts('sensor_gaps')")"
+Q "select t_reset()" >/dev/null; Q "select fn_health_watch()" >/dev/null
+chk "G6 no observation rows at all -> sensor_gaps alert (missing is not healthy)" 1 "$(Q "select t_alerts('sensor_gaps')")"
 echo "[$MODE] differences: $FAIL"

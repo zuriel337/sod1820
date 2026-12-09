@@ -5,7 +5,7 @@ begin
   if md5(pg_get_functiondef('public.fn_storage_egress_observed_24h(timestamptz)'::regprocedure)) <> '467199ff81d8a14ee93b06ed5170e12c' then
     raise exception 'fn_storage_egress_observed_24h is not the expected definition (md5 %): stop, re-read the live definition', md5(pg_get_functiondef('public.fn_storage_egress_observed_24h(timestamptz)'::regprocedure));
   end if;
-  if md5(pg_get_functiondef('public.fn_health_watch()'::regprocedure)) <> '8ffc820d8cdd18b71cef60fefa270d01' then
+  if md5(pg_get_functiondef('public.fn_health_watch()'::regprocedure)) <> '45a4b460eb92befd7021faab9f49fdd8' then
     raise exception 'fn_health_watch is not the expected definition (md5 %): stop, re-read the live definition', md5(pg_get_functiondef('public.fn_health_watch()'::regprocedure));
   end if;
 end

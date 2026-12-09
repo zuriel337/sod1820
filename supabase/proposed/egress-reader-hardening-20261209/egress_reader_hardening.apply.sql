@@ -128,6 +128,10 @@ declare
   v_egress_hour numeric := 0;
   v_egress_24h numeric := 0;
   v_egress_bot_share numeric := 0;
+  v_cov jsonb;
+  v_fresh boolean := false;
+  v_gap_hours int;
+  v_unverified_hours int;
   v_level text;
 begin
   select count(*) into v_conns
@@ -205,8 +209,12 @@ begin
     v_egress_hour := (v_egress#>>'{storage_egress_observed_latest,storage_get_bytes}')::numeric;
     v_egress_24h := (v_egress->>'storage_egress_observed_24h_observed_bytes')::numeric;
     v_egress_bot_share := (v_egress#>>'{storage_egress_observed_history_24h,-1,bot_share}')::numeric;
+    v_cov := v_egress->'storage_egress_observed_24h_coverage';
+    v_fresh := v_egress_latest_at is not null and v_egress_latest_at >= now() - interval '2 hours';
+    v_gap_hours := coalesce((v_cov->>'missing_hours')::int, 0);
+    v_unverified_hours := coalesce((v_cov->>'unverified_hours')::int, 0);
 
-    if v_egress_latest_at is not null and v_egress_latest_at < now() - interval '2 hours' then
+    if v_egress_latest_at is not null and not v_fresh then
       -- One alert per event: the same last good window alerts once, then at most one daily reminder; a different last window (the sensor came back and stopped again) alerts at once.
       v_msg := format(
         'חיישן Storage Egress לא התעדכן מאז %s. אין לפרש חוסר נתונים כבריאות.',
@@ -224,13 +232,40 @@ begin
           'מקור המדידה: OBSERVED_STORAGE_LOGS; provider Cached Egress billing נשאר UNKNOWN.');
         begin perform public.notify_admin('🚨 סוד1820 — חיישן Egress תקוע' || chr(10) || v_msg); exception when others then null; end;
       end if;
-    elsif v_egress_latest_at is not null and (
-      v_egress_hour >= 100 * 1024 * 1024
+    end if;
+
+    -- Collector health (not only the reader): a fresh latest hour hides a collector that skips hours. Six or more missing hours of 24, or six or more hours
+    -- without a stated coverage, is reported once a day; no observation at all counts as 24 missing hours. Missing data is never a healthy state.
+    -- When the sensor is stale, sensor_stale above already reports it.
+    if (v_egress_latest_at is null or v_fresh) and (v_gap_hours >= 6 or v_unverified_hours >= 6) then
+      v_msg := format(
+        'איסוף Egress השעתי חלקי: %s שעות חסרות ו־%s שעות בלי כיסוי מוצהר מתוך 24 (סטטוס %s). חוסר מדידה אינו מצב תקין.',
+        v_gap_hours, v_unverified_hours, coalesce(v_cov->>'status', 'UNKNOWN')
+      );
+      if not exists (
+        select 1 from public.work_log
+        where topic = '🚨 ניטור Egress/Storage (אוטומטי)'
+          and status = 'sensor_gaps'
+          and created_at > now() - interval '24 hours'
+      ) then
+        insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
+        values(current_date,'🚨 ניטור Egress/Storage (אוטומטי)',v_msg,'sensor_gaps',
+          'מקור המדידה: OBSERVED_STORAGE_LOGS; האוסף השעתי החיצוני (SOD1820 Egress Watch) מדלג על שעות או אינו מצהיר כיסוי.');
+        begin perform public.notify_admin('🚨 סוד1820 — איסוף Egress חלקי' || chr(10) || v_msg); exception when others then null; end;
+      end if;
+    end if;
+
+    -- Thresholds. The latest-hour and bot-share conditions need a fresh sensor (an old hour is not a current spike). The 24h observed total stays a valid
+    -- lower bound while the sensor is stale or has gaps, so it is evaluated in every state: a stale sensor can no longer swallow an escalation.
+    if v_egress_latest_at is not null and (
+      (v_fresh and (
+        v_egress_hour >= 100 * 1024 * 1024
+        or (v_egress_bot_share >= 0.50 and v_egress_hour >= 50 * 1024 * 1024)
+      ))
       or v_egress_24h >= 2::bigint * 1024 * 1024 * 1024
-      or (v_egress_bot_share >= 0.50 and v_egress_hour >= 50 * 1024 * 1024)
     ) then
       -- One alert per event: a warning repeats at most every 6 hours (a critical one already covers it); a critical one repeats at most hourly; an escalation warn -> critical alerts at once.
-      v_level := case when v_egress_hour >= 500 * 1024 * 1024 or v_egress_24h >= 5::bigint * 1024 * 1024 * 1024 then 'critical' else 'warn' end;
+      v_level := case when (v_fresh and v_egress_hour >= 500 * 1024 * 1024) or v_egress_24h >= 5::bigint * 1024 * 1024 * 1024 then 'critical' else 'warn' end;
       if not exists (
         select 1 from public.work_log
         where topic = '🚨 ניטור Egress/Storage (אוטומטי)'
@@ -243,8 +278,8 @@ begin
           pg_size_pretty(v_egress_24h::bigint),
           v_egress#>>'{storage_egress_observed_24h_coverage,observed_hours}',
           v_egress#>>'{storage_egress_observed_24h_coverage,status}',
-          round(v_egress_bot_share * 100,1)
-        );
+          round(coalesce(v_egress_bot_share, 0) * 100,1)
+        ) || case when v_fresh then '' else ' (החיישן תקוע: המדידה האחרונה ישנה; הסף נבדק על סכום 24 השעות שנצפה, כחסם תחתון)' end;
         insert into public.work_log(session_date,topic,what_we_did,status,open_threads)
         values(
           current_date,
@@ -380,5 +415,5 @@ end;
 $function$
 ;
 
-DO $post$ begin if md5(pg_get_functiondef('public.fn_storage_egress_observed_24h(timestamptz)'::regprocedure)) <> '467199ff81d8a14ee93b06ed5170e12c' or md5(pg_get_functiondef('public.fn_health_watch()'::regprocedure)) <> '8ffc820d8cdd18b71cef60fefa270d01' then raise exception 'post-apply fingerprint mismatch'; end if; end $post$;
+DO $post$ begin if md5(pg_get_functiondef('public.fn_storage_egress_observed_24h(timestamptz)'::regprocedure)) <> '467199ff81d8a14ee93b06ed5170e12c' or md5(pg_get_functiondef('public.fn_health_watch()'::regprocedure)) <> '45a4b460eb92befd7021faab9f49fdd8' then raise exception 'post-apply fingerprint mismatch'; end if; end $post$;
 COMMIT;
