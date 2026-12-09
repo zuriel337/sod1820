@@ -413,13 +413,11 @@ function HomeWeekLine({ pulse, before }) {
 }
 
 // ZURIEL 2.12.2026: the opening carries the name, one gematria line (lib/research/homeGematriaLine2029.js) and the search (no tagline line); the search offers where to look (posts, a number or phrase, the calculator).
-// Second home gate (ZURIEL, 9.12.2026): the public language introduction (post 5018), the same destination /start offers as "שבילי שפה".
-const HOME_LANGUAGE_GATE = publicPostHref({ slug: "chibur-bein-hasafot-mafteach-lagan" });
 function HomeOpening({ onNavigate }) {
   return <section className="h29-royal-opening r29 r29-hall" data-home-royal-opening>
     <span className="r29-medal" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={23} /></span>
     <div><h1>{HOME_FIRST_WORDS.heading}</h1>
-      <div className="h29-royal-cta" data-home-gates="start-language"><Link className="r29-btn is-primary" to="/start">כאן מתחילים</Link><Link className="r29-btn is-primary" to={HOME_LANGUAGE_GATE}>שבילי שפה</Link><Link className="r29-btn is-quiet" to={HOME_FIRST_WORDS.series.href}>{HOME_FIRST_WORDS.series.label}</Link></div></div>
+      <div className="h29-royal-cta" data-home-gates="start-language"><Link className="r29-btn is-primary" to="/start">כאן מתחילים</Link><Link className="r29-btn is-primary" to="/chibur-bein-hasafot-mafteach-lagan">שבילי שפה</Link><Link className="r29-btn is-quiet" to={HOME_FIRST_WORDS.series.href}>{HOME_FIRST_WORDS.series.label}</Link></div></div>
     <HomeGematriaLine2029 />
     <HomeSearch2029 onNavigate={onNavigate} />
   </section>;
