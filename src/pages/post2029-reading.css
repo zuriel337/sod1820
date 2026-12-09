@@ -95,7 +95,7 @@
   border-radius:30px;
   background:
     radial-gradient(circle at 88% 4%,color-mix(in srgb,var(--s29-accent) 5%,transparent),transparent 34%),
-    color-mix(in srgb,var(--s29-panel) 94%,transparent);
+    color-mix(in srgb,var(--s29-panel) 94%,var(--s29-page,var(--s29-panel)));  /* opaque base (same 94% panel tone, the page tone for the rest): a 94% alpha base made the guest contrast gate resolve to the dark page behind the card in Day and Parchment */
   box-shadow:0 28px 100px color-mix(in srgb,var(--s29-page) 34%,transparent);
 }
 .sod29-reading-source p{
@@ -637,7 +637,7 @@
   background:
     radial-gradient(circle at 12% 14%,color-mix(in srgb,var(--s29-accent) 13%,transparent),transparent 32%),
     radial-gradient(circle at 90% 12%,color-mix(in srgb,var(--s29-raziel-indigo) 7%,transparent),transparent 26%),
-    color-mix(in srgb,var(--s29-panel) 94%,transparent);
+    color-mix(in srgb,var(--s29-panel) 94%,var(--s29-page,var(--s29-panel)));  /* opaque base, as .sod29-reading-source above */
   box-shadow:0 30px 110px color-mix(in srgb,var(--s29-page) 32%,transparent);
 }
 .sod29-reading-hero:before{display:none}
