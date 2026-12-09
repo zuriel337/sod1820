@@ -1508,10 +1508,15 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
    existing [data-sod-method] line under it. Only marked lines change: every other Post keeps its row styling. */
 /* Design V2 §14.14 item 4 (rendered width): a displayed block of up to two rendered lines is centred; set by postLineAlignment2029.js for every Post. */
 .sod29-reading-source [data-sod-lines="center"]{text-align:center!important}
+/* A centred heading carries its rule/ornament with it (§14.14 item 10): the block ornament sits on the centre line, never at the start edge. */
+.sod29-reading-source :is(h1,h2,h3,h4,h5,h6)[data-sod-lines="center"]::before,
+.sod29-reading-source :is(h1,h2,h3,h4,h5,h6)[data-sod-lines="center"]::after{margin-inline:auto!important}
 .sod29-reading-source [data-sod-gem-numbers]{text-align:center!important}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-expression,.sod29-gematria-expression){color:var(--s29-ink)!important}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:var(--post-link-a)!important;font-weight:950}
 .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]):not(.sod29-gematria-hero){font-size:1.18em}
+/* Day and Parchment: a gold deepened toward the page ink (same hue family as --post-link-a) so a number reads at 4.5:1 or more; Night keeps the living yellow. */
+:is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-source [data-sod-gem-numbers] :is(button.sod29-gematria-value,.sod29-gematria-value,button[data-gem]:not(.sod29-gematria-expression),span[data-gem]){color:color-mix(in srgb,var(--post-link-a) 74%,var(--s29-ink))!important}
 
 /* Authored Jetpack tiles keep their media/order; obsolete fixed row heights
    cannot let them overlap the rest of the Post or cover its controls. */
