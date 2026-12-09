@@ -273,23 +273,6 @@ export async function acceptPublishedPost(page, { theme, screenshot = async () =
       await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
     }
     console.log(`RUN57_FRAME_DIAGNOSTICS ${JSON.stringify({ pairs: geometry.frameOverlapPairs, controls: diagnostics })}`);
-    // Read-only layout dump (9.12.2026): where the opening sits and what is above it, to locate an entry offset that differs from a local render.
-    console.log(`OPENING_LAYOUT ${JSON.stringify(await page.evaluate(() => {
-      const r = el => { if (!el) return null; const b = el.getBoundingClientRect(); return [Math.round(b.top), Math.round(b.height)]; };
-      const hero = document.querySelector('article.sod29-reading-post .sod29-reading-hero');
-      const above = [];
-      for (let node = hero; node && node !== document.body; node = node.parentElement) {
-        for (let sib = node.previousElementSibling; sib; sib = sib.previousElementSibling) {
-          const cs = getComputedStyle(sib);
-          if (sib.getBoundingClientRect().height > 0 && cs.position !== 'fixed') above.push([sib.tagName, String(sib.className).slice(0, 60), ...r(sib), cs.position]);
-        }
-      }
-      const h1 = hero?.querySelector('h1'); const cs = h1 && getComputedStyle(h1);
-      return { scrollY, vh: innerHeight, dpr: devicePixelRatio, hero: r(hero), grid: r(hero?.querySelector('.sod29-reading-hero-grid')), copy: r(hero?.querySelector('.sod29-reading-hero-copy')),
-        cover: r(hero?.querySelector('.sod29-reading-cover')), h1: r(h1), h1Font: cs && [cs.fontFamily.slice(0, 40), cs.fontSize, cs.lineHeight], cats: r(hero?.querySelector('.k29-cats')),
-        details: r(hero?.querySelector('.sod29-post-details')), heroPad: getComputedStyle(hero).paddingBlockStart, gap: getComputedStyle(hero.querySelector('.sod29-reading-hero-grid')).rowGap,
-        fonts: [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family).slice(0, 6), above: above.slice(0, 12) };
-    }))}`);
   }
   const stack = article.locator('.research-reading[data-reading-timeline]');
   const research = Boolean(await stack.count());
@@ -431,4 +414,32 @@ function readContrast(root, selectors) {
       return [{ selector, ratio: ink[3] === 255 ? Math.min(...background(node).map(bg => ratio(luminance(ink), luminance(bg)))) : 0 }];
     });
   }, selectors);
+}
+
+// Rendered-line alignment (Design V2 §14.14 item 4, ZURIEL 9.12.2026), read from what the browser actually shows and not from the page's own marks:
+// a block of up to two rendered lines is centred; continuous text (prose or source) above two lines is not centred, unless its unit's editor chose
+// centring. Verses and quotations are editorial and are only counted. Read-only; the measured blocks are the ones the page's own function reads.
+export async function measurePostLineAlignment(page) {
+  return page.evaluate(() => {
+    const root = document.querySelector('article.sod29-reading-post .sod29-reading-source');
+    if (!root) return { blocks: 0, issues: ['no reading source'] };
+    const SKIP = "li,table,pre,svg,summary,[data-sod-skip],[data-post-voice='original'] *";
+    const OWN = 'img,video,iframe,figure,table,ul,ol,pre';
+    const issues = []; let short = 0, long = 0, verses = 0, marked = 0, titles = 0;
+    for (const el of root.querySelectorAll('[data-sod-role="short"],[data-sod-role="prose"],[data-sod-role="source"],[data-sod-role="verse"]')) {
+      if (!/^(P|DIV)$/.test(el.tagName) || el.closest(SKIP) || el.querySelector(OWN)) continue;
+      const cs = getComputedStyle(el);
+      const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 16) * 1.5;
+      const h = el.getBoundingClientRect().height - ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((sum, key) => sum + (parseFloat(cs[key]) || 0), 0);
+      const lines = h > 0 && lh > 0 ? Math.max(1, Math.round(h / lh - 0.001)) : 0;
+      if (!lines) continue;
+      const role = el.dataset.sodRole, centred = cs.textAlign === 'center';
+      if (el.hasAttribute('data-sod-lines')) marked++;
+      if (role === 'verse') { verses++; continue; }
+      if (lines <= 2) { short++; if (!centred) issues.push(`${lines} line(s) not centred: ${(el.textContent || '').trim().slice(0, 40)}`); }
+      else if (role !== 'short') { long++; if (centred && !el.closest('[data-sod-unit-align="center"]')) issues.push(`${lines} lines centred: ${(el.textContent || '').trim().slice(0, 40)}`); }
+    }
+    for (const el of root.querySelectorAll('[data-sod-role="title"]')) { if (el.closest(SKIP)) continue; titles++; if (getComputedStyle(el).textAlign !== 'center') issues.push(`title not centred: ${(el.textContent || '').trim().slice(0, 40)}`); }
+    return { blocks: short + long + verses, short, long, verses, marked, titles, issues: issues.slice(0, 6), issueCount: issues.length };
+  });
 }

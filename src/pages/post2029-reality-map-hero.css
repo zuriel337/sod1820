@@ -134,24 +134,42 @@
    so the hero grid is capped to what is left under the header, and the cover is the only part that gives height back
    (the copy never shrinks); the large stage stays as large as the space allows (up to the 860px stage). The actions row after the details is
    outside the cap on purpose (--s57-tail). At 900px of height or less the opening trades air for room: tighter gaps and padding, a smaller title,
-   and the category chips on one scrolling line (nothing is removed). The island, the dock and the acceptance gate are untouched. */
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:250px;--s57-island:94px;--s57-tail:68px}
+   and the category chips on one scrolling line (nothing is removed). The island, the dock and the acceptance gate are untouched.
+   Run 58 (ZURIEL, 9.12.2026): --s57-top now counts the 12px symbol intro that production renders above the hero (the dev render hides it) and 10px of air,
+   and the point at which the stack cannot fit (cover already at its minimum) depends on the title: a long title adds lines the cover cannot pay for.
+   The title size class (data-hero-scale, from the word count, already on the hero) therefore moves the natural-scroll mode up for long titles. */
+.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:272px;--s57-island:94px;--s57-tail:68px}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{max-block-size:calc(100svh - var(--s57-top) - var(--s57-island) + var(--s57-tail))}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:0 1 auto;min-block-size:var(--s57-cover-min,120px)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex-shrink:0}
 @media (max-height:900px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:220px;--s57-cover-min:96px;padding-block-start:18px}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:242px;--s57-cover-min:96px;padding-block-start:18px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{gap:8px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{gap:6px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1{font-size:clamp(22px,3.1vw,36px);line-height:1.12}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1::after{margin-block-start:8px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy .k29-cats{max-block-size:34px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 }
-/* Very low screens (ZURIEL, 6.12.2026): the stack cannot fit above the island even with the cover at its minimum, so the page scrolls naturally.
-   The cover stays at its minimum, and the details and the actions move down to start below the island (nothing removed, nothing under the island at entry). */
+/* Low screens (ZURIEL, 6.12.2026): the stack cannot fit above the island even with the cover at its minimum, so the page scrolls naturally.
+   The cover stays at its minimum, and the details and the actions move down to start below the island (nothing removed, nothing under the island at entry; 160px = the details, the actions row and their gaps, plus the help control where it sits in the flow).
+   Where the help control sits in the flow (760px wide or less) it starts the part below the island with them. The height at which this starts grows with the title: 640px, and 760px for the long-title class "s" (8 words or more, see Run 58 above). */
 @media (max-height:640px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 80px)}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 160px)}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex:1 0 auto}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:none;block-size:var(--s57-cover-min)!important}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-post-details{margin-block-start:auto}
+  @media (max-width:760px){
+    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-orientation-host:not(:empty){margin-block-start:auto}
+    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
+  }
+}
+@media (max-height:760px){
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 160px)}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-reading-hero-copy{flex:1 0 auto}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-reading-cover{flex:none;block-size:var(--s57-cover-min)!important}
+  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-post-details{margin-block-start:auto}
+  @media (max-width:760px){
+    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-orientation-host:not(:empty){margin-block-start:auto}
+    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
+  }
 }
