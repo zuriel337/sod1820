@@ -1508,6 +1508,10 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
    existing [data-sod-method] line under it. Only marked lines change: every other Post keeps its row styling. */
 /* Design V2 §14.14 item 4 (rendered width): a displayed block of up to two rendered lines is centred; set by postLineAlignment2029.js for every Post. */
 .sod29-reading-source [data-sod-lines="center"]{text-align:center!important}
+/* Continuous text above two rendered lines is at the logical start in every Post, reality-map units included (an editor-chosen centred unit keeps its choice). */
+.sod29-reading-source [data-sod-lines="start"]{text-align:start!important}
+/* The repeated attribute raises specificity over the reality-map unit rules that centre every paragraph of a unit; the unit's own heading, number and gematria rules stay. */
+.sod29-reading-post .sod29-reading-source [data-sod-lines="start"][data-sod-lines][data-sod-lines][data-sod-lines][data-sod-role]{text-align:start!important;text-wrap:pretty}
 /* A centred heading carries its rule/ornament with it (§14.14 item 10): the block ornament sits on the centre line, never at the start edge. */
 .sod29-reading-source :is(h1,h2,h3,h4,h5,h6)[data-sod-lines="center"]::before,
 .sod29-reading-source :is(h1,h2,h3,h4,h5,h6)[data-sod-lines="center"]::after{margin-inline:auto!important}
