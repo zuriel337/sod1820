@@ -8,13 +8,14 @@
 3. תמונות פרופיל: אחסון האתר, דומיין האתר, `lh3-6.googleusercontent.com`; `displayAvatarUrl` + `avatarThumb`.
 4. קריאה מרוכזת אחת לכל מסך (`community_like_summaries_v1`, עד 40); הרשימה המלאה רק בפתיחה.
 5. תמונות מצורפות להודעה/תגובה מוצגות כברירת מחדל גם כשהטקסט מכווץ; ממורכזות, contain, ממוזערות, עצלות, `Lightbox` הקיים בלחיצה.
-6. הרשאת Preview מוגן לענף המדויק (`review-admission.js`, `COMMUNITY_LIKES_IMAGES_PREVIEW_BRANCH`): שם מדויק, Preview בלבד, בלי Production, בלי דגל, בלי דומיין.
+6. שורת הפעולות של כל הודעה ותגובה: שפה פתוחה אחת (בלי קופסאות, מסגרות או רקע); השב, ציטוט, לייק, דיסלייק, שיתוף ותפריט השמירה באותו גובה (44px), אותם אייקונים וצבעים; בנייד המילים נקראות מתוך האייקונים והפעולות מתחלקות שווה ברוחב השורה; העיגולים בשורה אחת אחרי האגודל במחשב ובשורה דקה משלהם מעל הפעולות בנייד, ונשמרת רק להודעה שיש בה לייקים מהאתר. הרכיב הקיים `ShareActions` עם `appearance="quiet"`, ללא משפחת כפתורים חדשה.
+7. הרשאת Preview מוגן לענף המדויק (`review-admission.js`, `COMMUNITY_LIKES_IMAGES_PREVIEW_BRANCH`): שם מדויק, Preview בלבד, בלי Production, בלי דגל, בלי דומיין.
 
 ## תלויות וסדר מומלץ
 | # | שלב | מה נדרש | תלות |
 |---|---|---|---|
 | 0 | CI ירוק על הראש המדויק (כולל `release-contracts-2029`) | אין אישור; מדווח | — |
-| 1 | **Preview מוגן אחד בנייד** | אישור ZURIEL לבקשה למטה | 0 |
+| 1 | ~~Preview מוגן אחד בנייד~~ | **בוטל על ידי ZURIEL (10.12.2026):** אין Preview נפרד; הקבלה היא הבדיקות בדפדפן אמיתי ו־CI, והאימות החי אחרי הפריסה | — |
 | 2 | מיזוג #1710 (squash) ל־`main` | אישור מדויק לראש | 0, 1 |
 | 3 | פריסת Production מ־`main` (לפי `executed-production-request.json`) + `assign_alias` + קנרית | אישור נפרד לקומיט ולהזזת הדומיינים | 2 |
 | 4 | **החלת SQL** `community_like_accounts_v2_avatars` | אישור לגיבוב המדויק | 3 (הלקוח קודם; לפני ההחלה הלייק פועל כרגיל, ללא עיגולים — `degrades_gracefully` רשום ב־APPLY-BEFORE-DEPLOY) |
@@ -28,7 +29,7 @@
 - תנאי החלה: md5 חי של `community_like_accounts_v1` = `80b69007a2d3bc83969f607e5ec94608` (נקרא ב־10.12; מוגן בקובץ). משפיע על: שלוש פונקציות חדשות/מוחלפות בלבד; אין שינוי טבלאות, RLS או נתונים.
 - אחרי ההחלה: לבדוק חתימה, הרשאות anon/authenticated, וקריאה לדוגמה על הודעה אחת.
 
-## בקשת אישור ל־Preview מוגן אחד (לא בוצעה)
+## בקשת Preview מוגן — בוטלה (נשמרת כראיה בלבד; לא תבוצע)
 - ענף מדויק: `claude/eloquent-cerf-po1iqk`; target: preview; ללא alias/דומיין; ללא Production.
 - `create_deployment`: `gitSource` github `zuriel337/sod1820` ref הענף + SHA מדויק; `projectSettings`: `rootDirectory=public-reading-deploy`, `sourceFilesOutsideRootDirectory=true`, `installCommand="npm ci --prefix .. --no-audit --no-fund"`, `buildCommand="cd .. && VITE_AUTH_VERIFIED_PREVIEW_ORIGINS='[]' node scripts/build-public-reading-production.mjs --protected-review --review-source=<SHA>"`, `outputDirectory=dist`, `commandForIgnoringBuildStep`: מתיר רק `VERCEL_ENV=preview` עם ה־SHA המדויק ושומר `main → exit 0`.
 - **סיכון להכרעה:** ניסיון קודם (`dpl_58otLiwAbqhBYqqhZFuggoWSc6Nr`) בוטל על ידי ה־Ignored Build Step של הפרויקט. `projectSettings` בבקשה נשמר לפריסות הבאות; לכן ZURIEL מחליט אם לבצע, ואחרי ה־Preview אשחזר את הפקודה המוגבלת ל־`main` בלבד ואדווח. לא משנה הגדרות כלליות אחרות.
