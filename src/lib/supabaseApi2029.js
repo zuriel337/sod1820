@@ -400,9 +400,10 @@ export async function discoveryMark(id, status) {
 }
 // ✉️ שליחת קמפיין — עוטף את send-newsletter (אדמין, Resend). source=null → כולם · dry_run → ספירה · test_email → בדיקה.
 // purpose: general (ברירת המחדל) · site-updates · site-openings — אותה הכרעת זכאות של הפונקציה (purpose.js canReceiveNewsletter).
-export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null }) {
+// campaignKey: מזהה קמפיין יציב לכל פעימות אותו משלוח (חובה לשליחה אמיתית). expectedCount: גודל הקהל שאושר, נבדק רק ביצירת הקמפיין.
+export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null, campaignKey = null, expectedCount = null }) {
   if (!supabase) return null;
-  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}) } });
+  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}), ...(campaignKey ? { campaign_key: campaignKey } : {}), ...(Number.isInteger(expectedCount) ? { expected_count: expectedCount } : {}) } });
   if (error) throw error;
   return data;
 }
