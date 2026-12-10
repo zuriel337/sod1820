@@ -120,6 +120,22 @@
 
 
 .sod29-reading-post .sod-gematria-box .gb-rows [data-post-numeric="true"]{font-family:var(--s29-font-numeric,inherit);font-size:1.25em;font-variant-numeric:tabular-nums}
+/* A calculator invitation at the top of an older post (post 1387, 10.12.2026): one centred unit, the Royal tokens only, no new font and no image
+   (CLS 0). The frame has a reason: it groups the title, the line and the one action. The action is a 44px pill, always an <a href="/gematria">. */
+.sod29-reading-post .sod29-reading-source .sod-calc-unit{
+  position:relative;box-sizing:border-box;inline-size:fit-content;max-inline-size:min(100%,34rem);margin:1.4em auto 1.8em;padding:1.35em clamp(16px,4vw,30px) 1.4em;border-radius:20px;
+  text-align:center;background:color-mix(in srgb,var(--s29-panel-soft,transparent) 86%,transparent);box-shadow:inset 0 0 0 1px var(--pg-hair,currentColor);
+}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit :is(h2,p){margin:0 auto;text-align:center}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit h2{font-size:clamp(21px,1.2vw + 17px,27px);line-height:1.3;color:var(--s29-accent-text);font-weight:800}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit h2::before,.sod29-reading-post .sod29-reading-source .sod-calc-unit h2::after{content:none}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit .cu-tag{margin-top:.35em;font-size:clamp(17px,.6vw + 15px,20px);font-weight:700;color:var(--s29-ink)}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit .cu-text{margin-top:.8em;max-inline-size:28rem;line-height:1.85;color:var(--s29-muted,var(--s29-ink))}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit a.cu-go{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:1.1em;padding:0 1.6em;border-radius:999px;font-weight:800;text-decoration:none;
+  background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent,#1a0e00);box-shadow:0 10px 26px color-mix(in srgb,var(--s29-accent) 28%,transparent);
+}
+.sod29-reading-post .sod29-reading-source .sod-calc-unit a.cu-go:focus-visible{outline:2px solid var(--s29-accent-text);outline-offset:3px}
 /* End-of-post call to action. */
 .sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod-post-cta{
   display:inline-flex;align-items:center;min-height:44px;padding:0 1.5em;border-radius:999px;font-weight:800;text-decoration:none;

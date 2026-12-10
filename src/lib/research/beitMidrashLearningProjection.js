@@ -294,7 +294,7 @@ const LEARNING_PATHS = freezeItems([
     steps: Object.freeze([
       { title: "בוחרים שיטה מן הרישום הקנוני", href: "/beit-midrash?section=methods" },
       { title: "קוראים את שלבי החישוב והזהירות", href: "/beit-midrash?section=methods" },
-      { title: "מנסים בכלי הגימטריה", href: "/2029/gematria" },
+      { title: "מנסים בכלי הגימטריה", href: "/gematria" },
     ]),
   },
   {
@@ -305,7 +305,7 @@ const LEARNING_PATHS = freezeItems([
     steps: Object.freeze([
       { title: "קוראים את מדריך דף המספר", href: "/beit-midrash?section=numbers" },
       { title: "לומדים פיבונאצ׳י וזקנדורף", href: "/beit-midrash?section=numbers&concept=fibonacci#number-concept-fibonacci" },
-      { title: "מתרגלים תוצאה בכלי הגימטריה", href: "/2029/gematria" },
+      { title: "מתרגלים תוצאה בכלי הגימטריה", href: "/gematria" },
     ]),
   },
   {
@@ -408,7 +408,7 @@ const DESTINATIONS = Object.freeze({
     id: "calculator",
     title: "לתרגול במחשבון",
     description: "המחשבון הקנוני נפתח ככלי נפרד; בית המדרש אינו מחזיק עותק שלו.",
-    href: "/2029/gematria",
+    href: "/gematria",
     status: "ready",
   }),
   ciphers: Object.freeze({

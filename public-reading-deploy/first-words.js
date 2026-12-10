@@ -18,7 +18,7 @@ import { publicMapLinks2029 } from "../src/lib/publicMap2029.js";
 import { PUBLISHED_FINDINGS_READING } from "../src/lib/publishedFindingsReading2029.js";
 import { publicPostHref } from "../src/lib/publicPostUrls.js";
 import { COMMUNITY_CALCULATOR_SEO, COMMUNITY_CALCULATOR_EXPLAINER, COMMUNITY_CALCULATOR_FAQ } from "../src/lib/research/communityCalculatorSeo2029.js";
-import { CALCULATOR_PRO_PATH, CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
+import { CALCULATOR_PRO_PATH, CALCULATOR_PRO_SEO, CALCULATOR_PRO_EXPLAINER } from "../src/lib/research/calculatorProSeo2029.js";
 import { GALLERY_CATALOG_INTRO } from "../src/lib/galleryCatalogIntro2029.js";
 import { HOME_FIRST_WORDS } from "../src/lib/homePublicWords2029.js";
 
@@ -346,7 +346,8 @@ function body(facts) {
     const community = facts.kind === "community-calculator";
     const picked = links(facts.picked.map(row => ({ href: numberHref(row.phrase), label: text(row.phrase), note: `= ${Number(row.value)}` })), facts.pickedThisWeek ? "ביטויים נבחרים השבוע" : "ביטויים נבחרים");
     const recent = links(phraseLinks(facts.recent, true), "גימטריות מאומתות שנוספו לאחרונה");
-    const explain = `<h2>${esc(COMMUNITY_CALCULATOR_EXPLAINER.heading)}</h2>` + COMMUNITY_CALCULATOR_EXPLAINER.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join("");
+    const explainer = community ? COMMUNITY_CALCULATOR_EXPLAINER : CALCULATOR_PRO_EXPLAINER;
+    const explain = `<h2>${esc(explainer.heading)}</h2>` + explainer.paragraphs.map(paragraph => `<p>${esc(paragraph)}</p>`).join("");
     return community
       ? `<h1>${esc(COMMUNITY_CALCULATOR_SEO.heading)}</h1><p>${esc(COMMUNITY_CALCULATOR_SEO.lead)}</p>`
         + `<p><a href="${CALCULATOR_PRO_PATH}">${esc(CALCULATOR_PRO_SEO.heading)}</a></p>${picked}${recent}${explain}`
