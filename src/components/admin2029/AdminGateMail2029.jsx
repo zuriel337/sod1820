@@ -5,7 +5,7 @@
 import React, { useMemo, useState } from "react";
 import supabase, { sendNewsletter } from "../../lib/supabaseApi2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { SEND_CONFIRM_WORD, campaignHistory, mailingSummary, sendGate } from "../../lib/admin2029/adminFront2029.js";
+import { CAMPAIGN_KEY_RE, SEND_CONFIRM_WORD, campaignHistory, mailingSummary, sendGate } from "../../lib/admin2029/adminFront2029.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 const PURPOSES = [
@@ -100,15 +100,18 @@ function Composer({ adminEmail, sources, onSent }) {
   const [busy, setBusy] = useState(null);
   const [result, setResult] = useState(null);
   const [confirm, setConfirm] = useState("");
-  const html = useMemo(() => bodyToHtml(text), [text]);
+  const [campaignKey, setCampaignKey] = useState("");
+  const [rawHtml, setRawHtml] = useState(false);
+  const html = useMemo(() => rawHtml ? String(text || "").trim() : bodyToHtml(text), [text, rawHtml]);
+  const key = campaignKey.trim();
   const changeAudience = fn => value => { fn(value); setDry(null); setConfirm(""); };
-  const gate = sendGate({ subject, html, dryRun: dry, purpose, source: source || null, confirmText: confirm });
+  const gate = sendGate({ subject, html, dryRun: dry, purpose, source: source || null, confirmText: confirm, campaignKey: key });
   const run = async (kind, body) => {
     setBusy(kind); setResult(null);
     try {
-      const data = await sendNewsletter({ subject, html, purpose, source: source || null, ...body });
-      if (data?.error) throw new Error(data.error);
-      if (kind === "dry") setDry({ ...data, purpose, source: source || null });
+      const data = await sendNewsletter({ subject, html, purpose, source: source || null, campaignKey: CAMPAIGN_KEY_RE.test(key) ? key : null, ...(kind === "send" ? { expectedCount: dry?.count } : {}), ...body });
+      if (data?.error) throw new Error(data.error + (data.findings ? ` (${data.findings.map(f => f.code).join(", ")})` : ""));
+      if (kind === "dry") setDry({ ...data, purpose, source: source || null, campaign_key: CAMPAIGN_KEY_RE.test(key) ? key : null });
       setResult({ kind, data });
       if (kind === "send") { setConfirm(""); setDry(null); onSent(); }
     } catch (error) { setResult({ kind, error: String(error?.message || error) }); }
@@ -122,17 +125,26 @@ function Composer({ adminEmail, sources, onSent }) {
         <label>קהל<select value={purpose} onChange={e => changeAudience(setPurpose)(e.target.value)} data-admin-purpose="true">{PURPOSES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
         <label>מקור הרשמה (לא חובה)<select value={source} onChange={e => changeAudience(setSource)(e.target.value)}><option value="">כל המקורות</option>{sources.map(row => <option key={row.source} value={row.source}>{row.source}</option>)}</select></label>
       </div>
-      <label>תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)<textarea value={text} onChange={e => setText(e.target.value)} /></label>
+      <label>מזהה קמפיין יציב (אותו מזהה בכל פעימות המשלוח; לא משנים נוסח או קהל תחתיו)<input dir="ltr" value={campaignKey} maxLength={64} placeholder="et-hazot-20261210" onChange={e => { setCampaignKey(e.target.value); setDry(null); setConfirm(""); }} data-admin-campaign-key="true" /></label>
+      <label className="adm29-check"><input type="checkbox" checked={rawHtml} onChange={e => { setRawHtml(e.target.checked); setDry(null); setConfirm(""); }} data-admin-raw-html="true" /> תוכן מאושר ב־HTML (קטע גוף בלבד: בלי מסמך שלם, בלי לוגו משלו; קישור שיתוף מסומן data-nl-share)</label>
+      <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea className={rawHtml ? "adm29-mono" : undefined} value={text} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
     </div>
-    {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong><div dangerouslySetInnerHTML={{ __html: html }} /></div></details> : null}
+    {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong>{rawHtml
+      ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><style>:root{color-scheme:light}body{margin:0;background:#f4f1ea;color:#1b1420}</style><div dir="rtl" style="font-family:Georgia,serif;line-height:1.9;font-size:16px">${html}</div>`} />
+      : <div dangerouslySetInnerHTML={{ __html: html }} />}</div></details> : null}
     <div className="adm29-row">
       <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
       <label className="adm29-form" style={{ flex: "1 1 220px" }}><input type="email" dir="ltr" value={testEmail} onChange={e => setTestEmail(e.target.value)} aria-label="כתובת לשליחת ניסיון" /></label>
       <button type="button" className="r29-btn is-quiet" disabled={busy != null || !subject || !html || !testEmail} onClick={() => run("test", { testEmail })} data-admin-test-send="true">{busy === "test" ? "שולח…" : "שליחת ניסיון"}</button>
     </div>
     {dry ? <p className="adm29-ok" data-admin-dry-count={dry.count}>השרת סופר {fmt(dry.count)} נמענים זכאים לקהל הזה. בכל הרצה נשלחים עד {fmt(dry.max_per_run)}.</p> : null}
+    {dry?.audit ? <div className={`${dry.audit.ok ? "adm29-ok" : "adm29-warn"} adm29-audit`} data-admin-audit={dry.audit.ok ? "ok" : "fail"}>
+      {dry.audit.ok ? <p>ביקורת תוכן: תקין · לוגו אחד · קישור הסרה קיים · אין סימוני בדיקה.</p> : <><p>ביקורת תוכן: נמצאו בעיות. שליחה חסומה עד לתיקון.</p>
+        <ul>{dry.audit.findings.map((f, i) => <li key={i}><bdi dir="ltr">{f.code}</bdi>{f.detail ? ` · ${f.detail}` : ""}</li>)}</ul></>}
+    </div> : null}
+    {dry?.campaign ? <p className="adm29-note" data-admin-campaign-progress="true">התקדמות הקמפיין: נשלחו {fmt(dry.campaign.done)} · ממתינים {fmt(dry.campaign.pending)} · לא ודאי {fmt(dry.campaign.uncertain)} · ניסיונות שנוצלו {fmt(dry.campaign.retry_exhausted)}{dry.campaign.pulse_active ? " · פעימה פעילה כעת" : ""}{dry.campaign.content === "changed" ? " · הנוסח שונה מהקמפיין (חסום)" : ""}. מי שלא ודאי או שנוצלו ניסיונותיו מחכה להחלטה ידנית ולא נשלח אוטומטית.</p> : null}
     {dry && dry.count > 0 ? <div className="adm29-warn" data-admin-send-gate="true">
-      <p>שליחה אמיתית תגיע ל־{fmt(gate.batch ?? Math.min(dry.count, dry.max_per_run || 45))} אנשים ותירשם ב־newsletter_campaigns. כדי לאשר, הקלידו: <strong>{SEND_CONFIRM_WORD} {fmt(Math.min(dry.count, dry.max_per_run || 45)).replace(/,/g, "")}</strong></p>
+      <p>{gate.ok || gate.batch ? `פעימה זו תגיע ל־${fmt(gate.batch)} אנשים` : "שליחה אמיתית"} ותירשם ב־newsletter_campaigns (עד {fmt(dry.max_per_run || 45)} בפעימה; פעימה אחת בכל רגע לקמפיין). {gate.batch ? <>כדי לאשר, הקלידו: <strong>{SEND_CONFIRM_WORD} {String(gate.batch)}</strong></> : <>{gate.reason}</>}</p>
       <div className="adm29-row adm29-form">
         <input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="אישור שליחה" data-admin-send-confirm="true" />
         <button type="button" className="r29-btn is-primary" disabled={!gate.ok || busy != null} onClick={() => run("send", {})} data-admin-send="true">{busy === "send" ? "שולח…" : "שליחה"}</button>
@@ -140,7 +152,7 @@ function Composer({ adminEmail, sources, onSent }) {
     </div> : null}
     {result?.error ? <p className="adm29-warn" role="alert">הפעולה נכשלה: {result.error}</p> : null}
     {result?.kind === "test" && !result.error ? <p className="adm29-ok">{result.data?.ok ? `נשלח ניסיון ל־${testEmail}` : `הניסיון לא נשלח: ${result.data?.error || "לא ידוע"}`}</p> : null}
-    {result?.kind === "send" && !result.error ? <p className="adm29-ok">נשלחו {fmt(result.data?.sent)} · נכשלו {fmt(result.data?.failed)} · נותרו {fmt(result.data?.remaining)} לסבבים הבאים (קמפיין {result.data?.campaign_id}).</p> : null}
+    {result?.kind === "send" && !result.error ? <p className={result.data?.complete ? "adm29-ok" : "adm29-warn"} data-admin-send-result="true">נשלחו {fmt(result.data?.sent)} · נכשלו {fmt(result.data?.failed)} · לא ודאי {fmt(result.data?.uncertain_total)} · ניסיונות שנוצלו {fmt(result.data?.retry_exhausted)} · נותרו {fmt(result.data?.remaining)} לפעימות הבאות{result.data?.stopped_early ? ` · נעצר: ${result.data.stopped_early}` : ""}{result.data?.complete ? " · הקמפיין הושלם." : "."} (מזהה {result.data?.campaign_key})</p> : null}
     <p className="adm29-note">השרת בודק מנהל, מטרה, פעילות והסרה בכל בקשה. כל מייל כולל קישור הסרה וכותרת List-Unsubscribe.</p>
   </section>;
 }

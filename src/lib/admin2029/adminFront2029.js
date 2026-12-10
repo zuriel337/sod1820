@@ -69,11 +69,20 @@ export function mailingSummary(subscribers, now = Date.now()) {
 // A real send is an outward action to real people. It is allowed only after a fresh server dry run for the same purpose and
 // audience, an explicit typed confirmation that names the exact count, and never above the function's per-run ceiling.
 export const SEND_CONFIRM_WORD = "שלח";
-export function sendGate({ subject, html, dryRun, purpose, source, confirmText }) {
+// 337: every pulse of one send carries the same stable campaign key (the server refuses a changed text or audience under it, and one
+// pulse at a time). The dry run must be for this exact key, its content audit must be clean, and the batch is what is still pending.
+export const CAMPAIGN_KEY_RE = /^[A-Za-z0-9][A-Za-z0-9.-]{5,63}$/;
+export function sendGate({ subject, html, dryRun, purpose, source, confirmText, campaignKey }) {
   if (!subject?.trim() || !html?.trim()) return { ok: false, reason: "חסרים נושא או תוכן" };
-  if (!dryRun || dryRun.purpose !== purpose || (dryRun.source || null) !== (source || null)) return { ok: false, reason: "נדרשת ספירת נמענים עדכנית לאותו קהל" };
+  if (!CAMPAIGN_KEY_RE.test(String(campaignKey || ""))) return { ok: false, reason: "נדרש מזהה קמפיין יציב: 6–64 תווים באנגלית, ספרות, נקודה או מקף" };
+  if (!dryRun || dryRun.purpose !== purpose || (dryRun.source || null) !== (source || null) || dryRun.campaign_key !== campaignKey) return { ok: false, reason: "נדרשת ספירת נמענים עדכנית לאותו קהל ולאותו מזהה קמפיין" };
   if (!finite(dryRun.count) || Number(dryRun.count) < 1) return { ok: false, reason: "אין נמענים זכאים בקהל הזה" };
-  const batch = Math.min(Number(dryRun.count), Number(dryRun.max_per_run) || 45);
+  if (!dryRun.audit || dryRun.audit.ok !== true) return { ok: false, reason: "ביקורת התוכן לא עברה: יש לתקן לפני שליחה" };
+  const campaign = dryRun.campaign || null;
+  if (campaign && campaign.content === "changed") return { ok: false, reason: "הנוסח שונה מהנוסח ששודר בקמפיין הזה" };
+  const pending = campaign && finite(campaign.pending) ? Number(campaign.pending) : Number(dryRun.count);
+  if (pending < 1) return { ok: false, reason: "אין מה לשלוח: כל הנמענים טופלו או ממתינים להחלטה" };
+  const batch = Math.min(pending, Number(dryRun.max_per_run) || 45);
   if ((confirmText || "").trim() !== `${SEND_CONFIRM_WORD} ${batch}`) return { ok: false, reason: `להקליד בדיוק: ${SEND_CONFIRM_WORD} ${batch}`, batch };
   return { ok: true, batch };
 }
