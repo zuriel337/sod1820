@@ -139,3 +139,18 @@ export function decodingSubjectNote({ expression, trail }) {
   if (!origin || !expr || origin === expr) return Object.freeze({ kind: "original", text: "הפענוח מתייחס לביטוי המקורי שהוקלד." });
   return Object.freeze({ kind: "product", text: `הפענוח מתייחס לתוצר שנפתח (“${expr}”), שנוצר מהביטוי המקורי “${origin}”.` });
 }
+
+/**
+ * The research path as PRIMITIVES the research context accepts (strings and arrays of strings): the original expression, the methods opened, the products and the path.
+ * They merge into the context's dimensions, so a Raziel conversation or the Number page that continues the research reads the same path. Empty values are omitted.
+ */
+export function trailDimensions(trail) {
+  const context = razielTrailContext(trail);
+  if (!context) return {};
+  const out = { calculatorOriginal: context.originalExpression };
+  if (context.path.length) out.calculatorPath = context.path.join(" › ");
+  if (context.openedMethods.length) out.calculatorOpened = context.openedMethods.map((item) => `${item.methodKey}${item.value != null ? ` ${item.value}` : ""}`);
+  if (context.products.length) out.calculatorProducts = context.products.map((item) => `${item.methodKey}: ${item.phrase}${item.value != null ? ` (${item.value})` : ""}`);
+  return out;
+}
+

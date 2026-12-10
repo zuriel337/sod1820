@@ -46,3 +46,6 @@
   .sod29-decode-actions button { flex: 1 1 100%; }
   .sod29-decode-scope button { flex: 1 1 auto; }
 }
+
+/* The subject of the decoding is always named: the original expression, or a product that was opened from it (ZURIEL 10.12.2026). */
+.sod29-decode-subject { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; color: var(--s29-accent-text, var(--s29-ink, currentColor)); }

@@ -1,0 +1,14 @@
+/* The royal premium gate (ZURIEL 10.12.2026, task 337). Royal family only: r29-card, r29-btn, the front (royal blue) surface role and existing tokens — no new colour,
+   gradient recipe, glow or webfont. Every text is at least 14px and every control at least 44px (Design Contract V2 §5, §14.4). */
+.sod29-premium-gate { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 14px; align-items: start; padding: 14px 16px; min-width: 0; }
+.sod29-premium-gate .r29-btn { grid-column: 1 / -1; justify-self: start; }
+.sod29-premium-crown { font-size: 28px; line-height: 1; color: var(--s29-brand-gold, currentColor); }
+.sod29-premium-copy { display: grid; gap: 4px; min-width: 0; }
+.sod29-premium-copy b { font-size: var(--s29-type-ui, 16px); color: var(--s29-brand-gold, currentColor); }
+.sod29-premium-copy strong { font-size: var(--s29-type-ui, 16px); }
+.sod29-premium-copy p, .sod29-premium-copy small { margin: 0; font-size: 14px; line-height: 1.55; color: var(--s29-muted, currentColor); overflow-wrap: anywhere; }
+.sod29-premium-open { color: var(--s29-ink, currentColor); }
+.sod29-premium-gate.is-compact { padding: 10px 12px; }
+.sod29-premium-badge { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 14px; font-weight: 600;
+  border: 1px solid color-mix(in srgb, var(--s29-brand-gold, currentColor) 55%, transparent); color: var(--s29-brand-gold, currentColor); }
+.sod29-premium-wait { margin: 0; font-size: 14px; color: var(--s29-muted, currentColor); }

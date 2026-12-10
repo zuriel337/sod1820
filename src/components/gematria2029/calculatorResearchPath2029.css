@@ -1,0 +1,17 @@
+/* The research path of the calculator inside the canonical "כאן" panel. Royal family controls; every text >= 14px, every control >= 44px. */
+.sod29-cpath { display: grid; gap: 10px; min-width: 0; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--s29-accent, currentColor) 40%, var(--s29-line, currentColor)); }
+.sod29-cpath h4 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sod29-cpath-origin { margin: 4px 0 0; display: grid; gap: 2px; }
+.sod29-cpath-origin small, .sod29-cpath-numbers small { font-size: 14px; color: var(--s29-muted, currentColor); }
+.sod29-cpath-origin b { font-size: 22px; color: var(--s29-brand-gold, currentColor); overflow-wrap: anywhere; }
+.sod29-cpath-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.sod29-cpath-steps li button { width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: start; min-height: 44px; }
+.sod29-cpath-steps li.is-head button { border-color: var(--s29-accent, currentColor); }
+.sod29-cpath-steps small { font-size: 14px; color: var(--s29-muted, currentColor); }
+.sod29-cpath-steps span { font-size: 16px; overflow-wrap: anywhere; }
+.sod29-cpath-steps b, .sod29-cpath-numbers b { font-family: var(--s29-font-numeric, monospace); color: var(--s29-brand-gold, currentColor); }
+.sod29-cpath-numbers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.sod29-cpath-numbers b { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--s29-line, currentColor); font-size: 14px; }
+.sod29-cpath-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.sod29-cpath-actions .r29-btn { min-height: 44px; }
+.sod29-cpath-note { margin: 0; font-size: 14px; line-height: 1.55; color: var(--s29-muted, currentColor); }

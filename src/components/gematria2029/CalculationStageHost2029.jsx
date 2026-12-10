@@ -7,6 +7,10 @@ import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFo
 import { CALCULATION_CAPABILITIES, CALCULATION_STAGE_TABS, buildComparisonModel, nextTabKey } from "../../lib/research/calculationStageModel2029.js";
 import { GemExpression2029, GemValue2029, StageOperandContext, stageOperandFor2029 } from "../experience2029/GemOperand2029.jsx";
 import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { accessAllows, resolveCalculatorAccess } from "../../lib/research/calculatorEligibility2029.js";
+import MethodActions2029 from "./MethodActions2029.jsx";
+import PremiumGate2029, { PremiumTestBadge2029 } from "./PremiumGate2029.jsx";
 import "./calculationStageHost2029.css";
 
 // The calculation stage host (ZURIEL 8.12.2026, task 337). It is a HOST, not a second illustration: the drawing is the one canonical SpatialMethodStage2029, fed with the one
@@ -95,7 +99,7 @@ function ActionControl({ action, label = "פתח" }) {
   return <button type="button" className="sod29-calcstage-action" disabled={Boolean(action.disabled)} onClick={action.onClick}>{action.label || label}</button>;
 }
 
-function ResearchPane({ actions, extraActions, decoding, subject }) {
+function ResearchPane({ actions, extraActions, decoding, subject, subjectNote }) {
   const inlineDirect = decoding?.enabled === true;
   return <div className="sod29-calcstage-research">
     <p className="sod29-calcstage-lead">חמש יכולות נפרדות, כל אחת אצל הבעלים שלה. המחשת החישוב אינה פתיחה, אינה עדשה, אינה פענוח וגם לא רזיאל.</p>
@@ -106,7 +110,7 @@ function ResearchPane({ actions, extraActions, decoding, subject }) {
       </li>)}
     </ul>
     {inlineDirect ? <Suspense fallback={<p role="status" className="sod29-calcstage-state">טוען את הפענוח הישיר…</p>}>
-      <DirectDecoding2029 {...subject} embedded onRaziel={decoding.onRaziel} surface="calculation-stage" />
+      <DirectDecoding2029 {...subject} embedded onRaziel={decoding.onRaziel} surface="calculation-stage" subjectNote={subjectNote} />
     </Suspense> : null}
     {extraActions?.length ? <>
       <h4>המשך מחקר</h4>
@@ -131,6 +135,8 @@ export default function CalculationStageHost2029({
   actions = null,
   extraActions = null,
   decoding = null,
+  productActions = null,
+  subjectNote = null,
   onNumberOpen = null,
   onTabChange = null,
   onClose = null,
@@ -140,7 +146,13 @@ export default function CalculationStageHost2029({
   const rootId = id || `calc-stage-${autoId.replace(/:/g, "")}`;
   const rootRef = useRef(null);
   const tabRefs = useRef({});
-  const [tab, setTab] = useState(CALCULATION_STAGE_TABS.some((item) => item.key === initialTab) ? initialTab : "illustration");
+  const { isAdmin, loading: authLoading } = useAuth();
+  // The interactive illustration is a premium-eligible capability (platform_tiers_law v6): a reader without it sees the royal gate, and the drawing is not even loaded.
+  // The steps, the meaning and the numbers stay open to everyone.
+  const illustrationAccess = resolveCalculatorAccess("interactive_illustration", { isAdmin, authLoading });
+  const illustrationOpen = accessAllows(illustrationAccess);
+  const wantedTab = CALCULATION_STAGE_TABS.some((item) => item.key === initialTab) ? initialTab : "illustration";
+  const [tab, setTab] = useState(wantedTab === "illustration" && !illustrationOpen && !authLoading ? "steps" : wantedTab);
   const { status, trace } = useCalculationTrace(expression, methodKey);
 
   // The stage opens where the reader's eyes are: scroll it into view and put the focus on it (not on a distant control).
@@ -169,11 +181,14 @@ export default function CalculationStageHost2029({
 
   const panelId = `${rootId}-panel`;
   let body;
-  if (tab === "illustration") {
+  if (tab === "illustration" && !illustrationOpen) {
+    body = <PremiumGate2029 access={illustrationAccess} onOpenBasic={() => pick("steps")} />;
+  } else if (tab === "illustration") {
     body = <StageOperandContext.Provider value={stageOperandFor2029(expression)}>
       <Suspense fallback={<p className="sod29-calcstage-state" role="status">טוען את ההמחשה…</p>}>
         <SpatialMethodStage2029 expression={expression} methodKey={methodKey} trace={trace} expectedValue={resultValue ?? null} depth="S2" loading={loading} />
       </Suspense>
+      <PremiumTestBadge2029 access={illustrationAccess} />
     </StageOperandContext.Provider>;
   } else if (tab === "steps") {
     body = model.state === "ready"
@@ -186,7 +201,7 @@ export default function CalculationStageHost2029({
   } else if (tab === "compare") {
     body = <ComparePane model={comparison} expression={expression} methodKey={methodKey} methodLabel={methodLabel} resultValue={resultValue} />;
   } else {
-    body = <ResearchPane actions={actions} extraActions={extraActions} decoding={decoding} subject={{ expression, methodKey, methodLabel, resultValue, rows, method }} />;
+    body = <ResearchPane actions={actions} extraActions={extraActions} decoding={decoding} subjectNote={subjectNote} subject={{ expression, methodKey, methodLabel, resultValue, rows, method }} />;
   }
 
   return <section
@@ -210,6 +225,9 @@ export default function CalculationStageHost2029({
       <b className="sod29-calcstage-value" dir="ltr"><GemValue2029 value={resultValue} phrase={expression} method={methodKey} /></b>
       <button type="button" className="sod29-calcstage-close" onClick={() => onClose?.({ restoreFocus: true })} aria-label={`סגור את המחשת החישוב של ${methodLabel}`}>סגור</button>
     </header>
+
+    <MethodActions2029 expression={expression} methodKey={methodKey} methodLabel={methodLabel} resultValue={resultValue} numberHref={numberHref}
+      onNumberOpen={onNumberOpen} productActions={productActions} />
 
     <div className="sod29-calcstage-tabs" role="tablist" aria-label="לשוניות ההמחשה" onKeyDown={onTabKeyDown}>
       {CALCULATION_STAGE_TABS.map((item) => <button

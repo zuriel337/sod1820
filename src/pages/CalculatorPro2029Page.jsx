@@ -1,7 +1,7 @@
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
@@ -33,6 +33,8 @@ import { buildCalculatorShareUrl, makeCalculatorShareId, calculatorEntryParams }
 import { publicLaunchActionsLocked } from "../lib/publicLaunch2029.js";
 import { GADOL_BASE, hasSofiot } from "../lib/research/gematriaCalculationContract.js";
 import { buildCalculator2029FastPreview } from "../lib/research/calculator2029FastPreview.js";
+import { emptyTrail, bottomTrailOf, decodingSubjectNote, recordContinuation, recordExpression, recordMethodOpened, recordProduct, restoreStep, returnToPrevious, trailDimensions } from "../lib/research/calculatorResearchTrail2029.js";
+import { clearTrailRequest, getTrailRequest, getTrailSnapshot, resetTrailStore, setTrailSnapshot, subscribeTrail } from "../lib/research/calculatorTrailStore2029.js";
 import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
@@ -256,6 +258,12 @@ function ProExperience() {
   const calc = useOneOpenCalculation2029(info.expression);
   const [gridEl, setGridEl] = useState(null);
   const gridColumns = useGridColumns2029(gridEl);
+  // The research path of this session (ZURIEL 10.12.2026): the pure model in calculatorResearchTrail2029.js, held by one tiny store so the canonical "כאן" panel can read it.
+  // `continuingRef` marks an expression the reader CONTINUED to from a product, so the path keeps growing instead of starting over; `reopenRef` re-opens a method after a return.
+  const trail = useSyncExternalStore(subscribeTrail, getTrailSnapshot, getTrailSnapshot);
+  const continuingRef = useRef("");
+  const reopenRef = useRef(null);
+  useEffect(() => { resetTrailStore(); return () => resetTrailStore(); }, []);
 
   useEffect(() => {
     emit("calculator_2029", "calculator_view", { props: { surface: "professional", entry: seedExpression ? "handoff" : "direct" } });
@@ -333,6 +341,9 @@ function ProExperience() {
     setShareDiscovery(null);
     setShowOpening(false);
     if (canonicalSelection) {
+      const continuing = Boolean(continuingRef.current) && clean(canonicalSelection.expression) === continuingRef.current;
+      if (continuing) continuingRef.current = "";
+      setTrailSnapshot((current) => recordExpression(current, { expression: canonicalSelection.expression, value: canonicalSelection.resultValue, methodKey: canonicalSelection.methodKey, methodLabel: canonicalSelection.methodLabel, continuing }));
       research.updateResearchContext?.(buildCalculatorResearchContext(canonicalSelection, { surface: "calculator-pro-2029" }));
       emit("calculator_2029", "result_selected", {
         props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey, value: canonicalSelection.resultValue },
@@ -393,7 +404,8 @@ function ProExperience() {
       methodLabel: canonicalSelection.methodLabel,
       resultValue: canonicalSelection.resultValue,
     };
-    research.updateResearchContext?.(buildCalculatorResearchContext(canonicalSelection, { numberCoreFocus, razielMicroIntent: "explain_method" }));
+    // Raziel continues the SAME research: the original expression, the methods opened, the products and the path travel as primitives in the research context.
+    research.updateResearchContext?.(buildCalculatorResearchContext(canonicalSelection, { numberCoreFocus, razielMicroIntent: "explain_method", ...trailDimensions(getTrailSnapshot()) }));
     emit("calculator_2029", "raziel_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } });
     shell.openRaziel?.({ numberCoreFocus, razielMicroIntent: "explain_method" });
   };
@@ -437,6 +449,90 @@ function ProExperience() {
     // The stage and the inspector speak about the same method: opening a stage selects it (the other views choose a method the same way).
     if (opening) setSelectedKey(methodKey);
   }, [calc]);
+
+  // ---- The actions of an opened method detail (ZURIEL 10.12.2026, binding acceptance clause) ----
+  // Move a product to the input line and continue; return to the previous calculation; go back to any step of the path; continue with the other methods. Every one uses the page's
+  // own handlers (the input draft, the method selection, the stage toggle): no second calculation, no second navigation.
+  const openStage = useCallback((methodKey) => {
+    if (!methodKey || calc.openKey === methodKey) return;
+    toggleCalculation(methodKey);
+  }, [calc.openKey, toggleCalculation]);
+  const restoreSelection = useCallback((selection) => {
+    const expression = clean(selection?.expression);
+    if (!expression) return;
+    const methodKey = clean(selection?.methodKey);
+    if (expression !== clean(info.expression)) {
+      reopenRef.current = methodKey ? { expression, methodKey } : null;
+      row.setDraft(expression);
+    } else if (methodKey && methodByKey.has(methodKey)) {
+      setSelectedKey(methodKey);
+      if (tileHasCalculation(methodByKey.get(methodKey))) openStage(methodKey);
+    }
+    requestAnimationFrame(() => { inputRef.current?.scrollIntoView?.({ block: "center", behavior: "smooth" }); });
+  }, [info.expression, methodByKey, row, openStage]);
+  useEffect(() => {
+    const want = reopenRef.current;
+    if (!want || !row.canonicalSettled || clean(row.profile.expression) !== want.expression) return;
+    reopenRef.current = null;
+    if (!methodByKey.has(want.methodKey)) return;
+    setSelectedKey(want.methodKey);
+    if (tileHasCalculation(methodByKey.get(want.methodKey))) openStage(want.methodKey);
+  }, [row.canonicalSettled, row.profile.expression, methodByKey, openStage]);
+  const transferToInput = useCallback((move) => {
+    const text = clean(move?.text);
+    if (!text) return;
+    continuingRef.current = text;
+    setTrailSnapshot((current) => recordContinuation(current, {
+      fromExpression: move.fromExpression, fromMethodKey: move.fromMethodKey, fromMethodLabel: move.fromMethodLabel, fromValue: move.fromValue,
+      text, methodKey: move.methodKey, methodLabel: move.fromMethodLabel, sourceValue: move.sourceValue,
+    }));
+    row.setDraft(text);
+    emit("calculator_2029", "product_transferred", { props: { surface: "professional", method: move.methodKey || "", kind: move.sourceKind || "text" } });
+    requestAnimationFrame(() => { inputRef.current?.scrollIntoView?.({ block: "center", behavior: "smooth" }); inputRef.current?.focus?.({ preventScroll: true }); });
+  }, [row]);
+  const returnToPreviousCalculation = useCallback(() => {
+    const back = returnToPrevious(getTrailSnapshot());
+    if (!back) return;
+    setTrailSnapshot(back.trail);
+    emit("calculator_2029", "product_return", { props: { surface: "professional", method: back.restore.methodKey || "" } });
+    restoreSelection(back.restore);
+  }, [restoreSelection]);
+  const continueWithOtherMethods = useCallback(() => {
+    requestAnimationFrame(() => {
+      const next = typeof document !== "undefined" ? document.querySelector(".sod29-calcpro-grid.is-classic .sod29-calc-btn:not(.is-open), .sod29-calcpro-grid .sod29-calcpro-tile") : null;
+      next?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+      next?.focus?.({ preventScroll: true });
+    });
+  }, []);
+  const previousCalculation = trail.returnStack.length ? trail.returnStack[trail.returnStack.length - 1] : null;
+  const productActions = useMemo(() => ({
+    previous: previousCalculation ? { label: [previousCalculation.expression, previousCalculation.methodLabel, previousCalculation.value != null ? fmt(previousCalculation.value) : ""].filter(Boolean).join(" · ") } : null,
+    onTransfer: transferToInput,
+    onReturn: returnToPreviousCalculation,
+    onContinueOthers: continueWithOtherMethods,
+    onProduct: (product) => setTrailSnapshot((current) => recordProduct(current, product)),
+  }), [previousCalculation, transferToInput, returnToPreviousCalculation, continueWithOtherMethods]);
+  const subjectNote = useMemo(() => decodingSubjectNote({ expression: canonicalSelection?.expression, trail }), [canonicalSelection?.expression, trail]);
+  // The canonical "כאן" panel asks THIS page to restore a step, return, or hand the path to Raziel.
+  const trailRequest = useSyncExternalStore(subscribeTrail, getTrailRequest, getTrailRequest);
+  useEffect(() => {
+    if (!trailRequest) return;
+    const { action, stepId, nonce } = trailRequest;
+    clearTrailRequest(nonce);
+    if (action === "return") { returnToPreviousCalculation(); return; }
+    if (action === "raziel") { openRaziel(); return; }
+    if (action === "restore") {
+      const restored = restoreStep(getTrailSnapshot(), stepId);
+      if (restored) { setTrailSnapshot(restored.trail); restoreSelection(restored.selection); }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trailRequest]);
+  // The path is carried in the research context (primitives) and as the frame's own bottom trail; a reader that continues the research reads the same path.
+  useEffect(() => {
+    if (!trail.steps.length) return;
+    research.updateResearchContext?.({ dimensions: { source: "calculator-2029", bottomTrail: bottomTrailOf(trail), ...trailDimensions(trail) } });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trail]);
 
   const handleLensProjection = useCallback((data) => {
     if (!canonicalSelection) return;
@@ -520,6 +616,10 @@ function ProExperience() {
   // The stage opens directly after the LAST tile of the row that holds the pressed tile (the grid's real column count, measured), spanning the whole row.
   const stageMethod = !emptyInput && calc.openKey ? classicMethods.find((method) => method.methodKey === calc.openKey && tileHasCalculation(method)) || null : null;
   const stageAfterIndex = stageMethod ? lastIndexOfGridRow(classicMethods.indexOf(stageMethod), gridColumns, classicMethods.length) : -1;
+  useEffect(() => {
+    if (!stageMethod) return;
+    setTrailSnapshot((current) => recordMethodOpened(current, { expression: info.expression, methodKey: stageMethod.methodKey, methodLabel: stageMethod.publicLabel || stageMethod.label, value: Number(stageMethod.computedValue) }));
+  }, [stageMethod?.methodKey, info.expression]); // eslint-disable-line react-hooks/exhaustive-deps
   const classicView = hasAnyResults ? (
     <section className="sod29-calcpro-classic" aria-label="כל השיטות">
       <div className={`sod29-calcpro-grid is-classic${emptyInput ? " is-idle-grid" : ""}`} ref={setGridEl}>
@@ -554,6 +654,8 @@ function ProExperience() {
                   actions={canonicalSelection?.methodKey === stageMethod.methodKey ? researchActions : null}
                   extraActions={canonicalSelection?.methodKey === stageMethod.methodKey ? researchExtras : null}
                   decoding={{ enabled: !actionsLocked, onRaziel: canonicalSelection?.methodKey === stageMethod.methodKey ? openRaziel : null }}
+                  productActions={productActions}
+                  subjectNote={subjectNote}
                   onNumberOpen={(event) => { if (isPlainClick(event)) rememberNumberDestination(stageMethod, "calculation_stage"); }}
                   onClose={calc.close}
                 />
@@ -757,6 +859,7 @@ function ProExperience() {
                   rows={allMethods}
                   method={selectedMethod}
                   onRaziel={openRaziel}
+                  subjectNote={subjectNote}
                 />
               </React.Suspense>
             </div>

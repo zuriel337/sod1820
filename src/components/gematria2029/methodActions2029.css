@@ -1,0 +1,32 @@
+/* The actions of an opened method detail (ZURIEL 10.12.2026, task 337). Royal family controls only (r29-btn, r29-chip); every text is at least 14px, every control at least 44px. */
+.sod29-mact { display: grid; gap: 10px; min-width: 0; padding: 12px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--s29-accent, currentColor) 35%, var(--s29-line, currentColor)); background: color-mix(in srgb, var(--s29-panel, transparent) 88%, transparent); }
+.sod29-mact-product { display: grid; gap: 8px; min-width: 0; }
+.sod29-mact-product > small { font-size: 14px; color: var(--s29-muted, currentColor); }
+.sod29-mact-phrase { margin: 0; font-size: clamp(20px, 4.4vw, 26px); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; color: var(--s29-brand-gold, currentColor); }
+.sod29-mact-check { margin: 0; font-size: 14px; line-height: 1.5; color: var(--s29-ink, currentColor); overflow-wrap: anywhere; }
+.sod29-mact-check.is-failed { color: var(--s29-danger, var(--s29-warm-accent, currentColor)); }
+.sod29-mact-note { margin: 0; font-size: 14px; line-height: 1.55; color: var(--s29-muted, currentColor); overflow-wrap: anywhere; }
+.sod29-mact-status { margin: 0; min-height: 20px; font-size: 14px; color: var(--s29-discovery, currentColor); }
+.sod29-mact-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.sod29-mact-row > * { min-height: 44px; }
+.sod29-mact-rows { display: flex; flex-wrap: wrap; gap: 8px; }
+.sod29-mact-rowchip { min-height: 44px; font-size: 14px; }
+.sod29-mact-rowchip b { font-family: var(--s29-font-numeric, monospace); color: var(--s29-brand-gold, currentColor); margin-inline-start: 6px; }
+.sod29-mact-ledger { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.sod29-mact-ledger li { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--s29-line, currentColor); font-size: 14px; }
+.sod29-mact-ledger b { font-size: 18px; color: var(--s29-brand-gold, currentColor); }
+.sod29-mact-ledger i { font-style: normal; font-family: var(--s29-font-numeric, monospace); color: var(--s29-muted, currentColor); }
+.sod29-mact-variants { border-top: 1px solid var(--s29-line, currentColor); padding-top: 8px; }
+.sod29-mact-variants > summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 16px; font-weight: 600; }
+.sod29-mact-choices { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+.sod29-mact-choices fieldset { margin: 0; padding: 8px 12px; border: 1px solid var(--s29-line, currentColor); border-radius: 12px; min-width: 0; }
+.sod29-mact-choices legend { font-size: 14px; padding-inline: 4px; color: var(--s29-muted, currentColor); }
+.sod29-mact-radio { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.sod29-mact-radio input { width: 20px; height: 20px; accent-color: var(--s29-accent, currentColor); }
+.sod29-mact-variant-result { display: grid; gap: 8px; }
+.sod29-mact-compare h4 { margin: 8px 0 4px; font-size: 16px; }
+.sod29-mact-compare ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.sod29-mact-compare li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 12px; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 10px; font-size: 14px; border: 1px solid transparent; }
+.sod29-mact-compare li.is-default { border-color: color-mix(in srgb, var(--s29-brand-gold, currentColor) 45%, transparent); }
+.sod29-mact-compare b, .sod29-mact-compare i { font-family: var(--s29-font-numeric, monospace); font-style: normal; }
+.sod29-mact :focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: 2px; }

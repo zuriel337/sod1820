@@ -35,7 +35,7 @@ function EngineFacts({ expression, evidence }) {
 }
 
 export default function DirectDecoding2029({
-  expression, methodKey, methodLabel, resultValue, rows = [], method = null, onRaziel = null, surface = "calculator-pro-2029", embedded = false,
+  expression, methodKey, methodLabel, resultValue, rows = [], method = null, onRaziel = null, surface = "calculator-pro-2029", embedded = false, subjectNote = null,
 }) {
   const { user } = useAuth();
   const reader = user?.id || "guest";
@@ -97,6 +97,7 @@ export default function DirectDecoding2029({
     <header>
       <b>פענוח ישיר · {methodLabel}</b>
       <small>פרשנות, לא תוצאת חישוב. רץ רק בלחיצה. אינו רזיאל: בלי שיחה, בלי זיכרון אישי ובלי היסטוריה.</small>
+      {subjectNote?.text ? <small className="sod29-decode-subject" data-decoding-subject={subjectNote.kind}>{subjectNote.text}</small> : null}
     </header>
 
     <div className="sod29-decode-scope" role="group" aria-label="היקף הפענוח">

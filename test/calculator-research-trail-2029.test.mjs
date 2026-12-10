@@ -94,3 +94,16 @@ test("the model is immutable", () => {
   assert.throws(() => { "use strict"; trail.steps.push({}); });
   assert.throws(() => { "use strict"; trail.origin = "x"; });
 });
+
+test("the path reaches the research context as primitives only (strings and arrays of strings)", async () => {
+  const { trailDimensions } = await import("../src/lib/research/calculatorResearchTrail2029.js");
+  let trail = base();
+  trail = recordMethodOpened(trail, { expression: "אהבה", methodKey: "מילוי", methodLabel: "מילוי", value: 553 });
+  trail = recordProduct(trail, { expression: "אהבה", methodKey: "מילוי", methodLabel: "מילוי", value: 553, phrase: "אלף הי בית הי" });
+  const dims = trailDimensions(trail);
+  assert.equal(dims.calculatorOriginal, "אהבה");
+  assert.match(dims.calculatorPath, /אהבה/);
+  assert.ok(dims.calculatorProducts[0].includes("אלף הי בית הי"));
+  for (const value of Object.values(dims)) assert.ok(typeof value === "string" || (Array.isArray(value) && value.every((v) => typeof v === "string")));
+  assert.deepEqual(trailDimensions(emptyTrail()), {});
+});
