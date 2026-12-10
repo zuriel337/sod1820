@@ -15,11 +15,11 @@
   flex-direction: column; align-items: flex-start; gap: 0; border-style: solid !important;
   border-width: 0 0 0 1px !important; border-color: color-mix(in srgb, var(--r29-gold) 30%, transparent) !important; border-radius: 0; padding-inline: 6px 12px; min-height: 44px; display: inline-flex;
 }
-.sod29-calcpro.r29 .sod29-calcpro-word-daily span { font-size: 10.5px; }
+.sod29-calcpro.r29 .sod29-calcpro-word-daily span { font-size: 14px; }
 .sod29-calcpro.r29 .sod29-calcpro-word-daily strong { font-size: 17px; font-weight: 500; color: var(--r29-gold-ink); }
-.sod29-calcpro.r29 .sod29-calcpro-word-daily em { background: transparent; padding: 0; font-size: 12px; }
-.sod29-calcpro.r29 .sod29-calcpro-word-live-label { font-size: 10.5px; }
-.sod29-calcpro.r29 .sod29-calcpro-word-live button { font-size: 13px; font-weight: 500; }
+.sod29-calcpro.r29 .sod29-calcpro-word-daily em { background: transparent; padding: 0; font-size: 14px; }
+.sod29-calcpro.r29 .sod29-calcpro-word-live-label { font-size: 14px; }
+.sod29-calcpro.r29 .sod29-calcpro-word-live button { font-size: 14px; font-weight: 500; }
 
 /* — the input line (design: .inputline): a gold underline on a deep wash — */
 .sod29-calcpro.r29 .sod29-calcpro-command input {
@@ -33,9 +33,9 @@
   border-radius: 7px; border-color: color-mix(in srgb, var(--r29-azure) 24%, var(--s29-line)); overflow: hidden;
   background: linear-gradient(155deg, color-mix(in srgb, var(--r29-sapphire) 14%, var(--s29-panel)), color-mix(in srgb, var(--r29-sapphire) 4%, var(--s29-panel)));
 }
-.sod29-calcpro.r29 .sod29-calcpro-grid.is-classic .sod29-calcpro-tile span { font-size: 12px; line-height: 1.2; color: var(--s29-muted); font-weight: 500; }
+.sod29-calcpro.r29 .sod29-calcpro-grid.is-classic .sod29-calcpro-tile span { font-size: 14px; line-height: 1.2; color: var(--s29-muted); font-weight: 500; }
 .sod29-calcpro.r29 .sod29-calcpro-grid.is-classic .sod29-calcpro-tile strong { font-size: clamp(20px, 2.9vw, 30px); font-weight: 500; line-height: 1.1; white-space: nowrap; display: inline-flex; justify-content: center; align-items: center; gap: 3px; }
-.sod29-calcpro-linkarrow { font-style: normal; font-size: 11px; line-height: 1; color: var(--r29-azure); align-self: center; }
+.sod29-calcpro-linkarrow { font-style: normal; font-size: 14px; line-height: 1; color: var(--r29-azure); align-self: center; }
 .sod29-calcpro.r29 .sod29-calcpro-grid.is-classic .sod29-calcpro-tile.is-active {
   border: 1px solid color-mix(in srgb, var(--r29-gold) 62%, transparent); box-shadow: none;
   background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--r29-sapphire) 40%, var(--s29-panel)), color-mix(in srgb, var(--r29-sapphire) 14%, var(--s29-panel)));
@@ -79,3 +79,18 @@
 /* — name analysis and the rest of the inspector (design: .extras / .extra-toggle): hairline-divided rows, gold marks — */
 .sod29-calcpro.r29 .sod29-community-calc-name-ai, .sod29-calcpro.r29 .sod29-calcpro-inspector { border-radius: 7px; border-color: color-mix(in srgb, var(--r29-gold) 28%, var(--s29-line)); }
 .sod29-calcpro.r29 .sod29-name-ai-actions > button { border-radius: 7px; }
+
+/* — design C (ZURIEL 10.12.2026): the front hall and the secondary-tools accordion — */
+.sod29-calcpro.r29 .sod29-calcpro-hall { padding: 10px clamp(8px, 2vw, 18px) 12px; margin-block-end: 10px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-width: 0; overflow: hidden; }
+.sod29-calcpro.r29 .sod29-calcpro-hall > * { min-width: 0; max-width: 100%; }
+.sod29-calcpro.r29 .sod29-calcpro-hall .sod29-calcpro-words { border-bottom-color: color-mix(in srgb, var(--r29-gold) 26%, transparent); }
+.sod29-calcpro-more { display: block; border: 1px solid color-mix(in srgb, var(--r29-azure) 26%, var(--s29-line)); border-radius: 12px; background: color-mix(in srgb, var(--r29-sapphire) 8%, var(--s29-panel)); min-width: 0; }
+.sod29-calcpro-more > summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 4px 14px; cursor: pointer; list-style: none; font-size: 16px; font-weight: 600; color: var(--s29-ink); }
+.sod29-calcpro-more > summary::-webkit-details-marker { display: none; }
+.sod29-calcpro-more > summary::after { content: "⌄"; margin-inline-start: auto; font-size: 16px; transition: transform .18s; color: var(--r29-azure); }
+.sod29-calcpro-more[open] > summary::after { transform: rotate(180deg); }
+.sod29-calcpro-more > summary small { color: var(--s29-muted); font-size: 14px; font-weight: 400; }
+.sod29-calcpro-more > summary:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: -3px; border-radius: 12px; }
+.sod29-calcpro-more[open] > summary { border-bottom: 1px solid color-mix(in srgb, var(--r29-azure) 22%, var(--s29-line)); }
+.sod29-calcpro-more > :not(summary) { margin: 10px 12px 12px; }
+@media (prefers-reduced-motion: reduce) { .sod29-calcpro-more > summary::after { transition: none; } }

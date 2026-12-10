@@ -2,20 +2,20 @@
    that shows it; it travels with the component. Moved out of calculatorPro2029.css on 20.11.2026, unchanged. */
 .sod29-calcpro-words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sod29-calcpro-words-top button {
-  font: inherit; min-height: 40px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  font: inherit; min-height: 44px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--s29-line); background: var(--s29-panel); color: var(--s29-ink);
   display: inline-flex; align-items: center; gap: 8px;
 }
 .sod29-calcpro-words-top button:hover { border-color: var(--s29-accent); }
 .sod29-calcpro-words-top em {
-  font-style: normal; font-family: var(--cp-num); font-size: 13px; font-weight: 700; color: var(--s29-accent);
+  font-style: normal; font-family: var(--cp-num); font-size: 14px; font-weight: 700; color: var(--s29-accent);
   padding: 1px 8px; border-radius: 999px; background: color-mix(in srgb, var(--s29-accent) 12%, transparent);
 }
 .sod29-calcpro-word-daily { border-style: dashed !important; border-color: var(--s29-line-strong) !important; }
-.sod29-calcpro-word-daily span { color: var(--s29-muted); font-size: 12.5px; }
+.sod29-calcpro-word-daily span { color: var(--s29-muted); font-size: 14px; }
 .sod29-calcpro-word-daily strong { font-size: 16px; }
 .sod29-calcpro-word-live { display: contents; }
-.sod29-calcpro-word-live-label { color: var(--s29-muted); font-size: 12.5px; }
+.sod29-calcpro-word-live-label { color: var(--s29-muted); font-size: 14px; }
 .sod29-calcpro-word-live button { font-size: 14px; font-weight: 600; }
 /* Royal Revelation word rail (MagicPath, 9.12.2026): the word of the day and the recent words are ONE row (.words-top, "words-top" in the design);
    a host's pulse sits beside it on a computer (>=850px, a fixed 390px as in the design) and below it on a phone. Dense Row Law: the row is as wide as its content. */
@@ -38,8 +38,8 @@
     box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--s29-page) 80%, transparent);
   }
 }
-.sod29-calcpro-pulse-inline { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: max-content; min-height: 40px; align-items: center; overflow: hidden; }
-.sod29-calcpro-pulse-inline .nowpulse29 { min-width: 0; margin: 0; height: 40px; border-radius: 999px; padding: 0 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
+.sod29-calcpro-pulse-inline { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: max-content; min-height: 44px; align-items: center; overflow: hidden; }
+.sod29-calcpro-pulse-inline .nowpulse29 { min-width: 0; margin: 0; height: 44px; border-radius: 999px; padding: 0 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
 .sod29-calcpro-pulse-row { display: none; }
 @media (max-width: 640px) {
   .sod29-calcpro-words-top { gap: 6px; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }

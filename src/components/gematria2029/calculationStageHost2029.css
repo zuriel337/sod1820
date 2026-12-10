@@ -4,17 +4,17 @@
 /* A tile that carries the button: the link and the button are siblings inside one wrapper (a button inside a link is invalid). */
 .sod29-calcpro-tilewrap { position: relative; display: grid; min-width: 0; }
 .sod29-calcpro-tilewrap > .sod29-calcpro-tile { height: 100%; }
-.sod29-calcpro-tilewrap.has-calc > .sod29-calcpro-tile { padding-bottom: 32px; }
-/* The button's strip is the bottom 32px of the tile; the tile is tall enough that its CENTER, where a finger lands to open the Number page, is never inside that strip.
+.sod29-calcpro-tilewrap.has-calc > .sod29-calcpro-tile { padding-bottom: 44px; }
+/* The button's strip is the bottom 44px of the tile; the tile is tall enough that its CENTER, where a finger lands to open the Number page, is never inside that strip.
    The classic grid sets its own (more specific) padding, so the strip is restated with at least its specificity. */
-.sod29-calcpro-grid.is-classic .sod29-calcpro-tilewrap.has-calc > .sod29-calcpro-tile { min-height: 98px; padding-bottom: 32px; }
+.sod29-calcpro-grid.is-classic .sod29-calcpro-tilewrap.has-calc > .sod29-calcpro-tile { min-height: 112px; padding-bottom: 44px; }
 
 /* The button is the Royal family's strip (r29-btn is-strip, royal2029.css: it draws the look); here only where it sits: the bottom strip of its tile.
    Doubled class: surfaces reset `button { font-size: inherit }` with a more specific selector (.sod29-calcpro button), which would otherwise blow it up to the tile's size. */
-.sod29-calc-btn.sod29-calc-btn { position: absolute; inset-inline: 0; bottom: 0; margin: 0; width: 100%; font-size: 12px; line-height: 1.3; }
-/* The touch target is the whole 32px strip plus a margin that stays inside the strip reserved at the bottom of the tile, never over the link above it. */
+.sod29-calc-btn.sod29-calc-btn { position: absolute; inset-inline: 0; bottom: 0; margin: 0; width: 100%; min-block-size: 44px; font-size: 14px; line-height: 1.3; }
+/* The touch target is the whole 44px strip plus a margin that stays inside the strip reserved at the bottom of the tile, never over the link above it. */
 .sod29-calc-btn::before { content: ""; position: absolute; inset: -6px 0 0; }
-.sod29-calc-btn::after { content: "⌄"; display: inline-block; font-size: 13px; line-height: 1; transition: transform .18s; }
+.sod29-calc-btn::after { content: "⌄"; display: inline-block; font-size: 14px; line-height: 1; transition: transform .18s; }
 .sod29-calc-btn.is-open::after { transform: rotate(180deg); }
 .sod29-calc-btn:focus-visible { outline: 3px solid var(--s29-accent, currentColor); outline-offset: -3px; }
 .sod29-calc-btn:disabled { opacity: .5; cursor: default; }
@@ -37,7 +37,7 @@
 
 .sod29-calcstage-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .sod29-calcstage-head > div { display: grid; gap: 2px; min-width: 0; flex: 1 1 180px; }
-.sod29-calcstage-head span { color: var(--s29-muted, currentColor); font-size: 13px; font-weight: 600; }
+.sod29-calcstage-head span { color: var(--s29-muted, currentColor); font-size: 14px; font-weight: 600; }
 .sod29-calcstage-head strong { font-size: clamp(16px, 4vw, 20px); overflow-wrap: anywhere; }
 .sod29-calcstage-value { font-size: clamp(24px, 6vw, 32px); line-height: 1.1; font-weight: 700; }
 .sod29-calcstage-close,
@@ -67,7 +67,7 @@
 .sod29-calcstage-panel { min-width: 0; font-size: 16px; line-height: 1.7; }
 .sod29-calcstage-panel h4 { margin: 12px 0 4px; font-size: 15px; color: var(--s29-muted, currentColor); }
 .sod29-calcstage-panel p { margin: 6px 0; }
-.sod29-calcstage-panel small { display: block; color: var(--s29-muted, currentColor); font-size: 13px; line-height: 1.5; }
+.sod29-calcstage-panel small { display: block; color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.5; }
 .sod29-calcstage-state { color: var(--s29-muted, currentColor); }
 .sod29-calcstage-panel > .sod29-spatial-method-stage { margin-top: 0; }
 

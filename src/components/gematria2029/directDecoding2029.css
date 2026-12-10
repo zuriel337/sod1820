@@ -31,13 +31,13 @@
 .sod29-decode-result p { margin: 0; font-size: 16px; line-height: 1.8; overflow-wrap: anywhere; }
 
 .sod29-decode-facts { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--s29-line, currentColor); font-size: 14px; line-height: 1.6; }
-.sod29-decode-facts h4 { margin: 0; font-size: 13px; color: var(--s29-muted, currentColor); }
+.sod29-decode-facts h4 { margin: 0; font-size: 14px; color: var(--s29-muted, currentColor); }
 .sod29-decode-facts ul { margin: 2px 0 0; padding-inline-start: 20px; }
-.sod29-decode-facts small { color: var(--s29-muted, currentColor); font-size: 13px; }
+.sod29-decode-facts small { color: var(--s29-muted, currentColor); font-size: 14px; }
 .sod29-decode-facts .sod29-decode-metrics, .sod29-decode-facts .sod29-decode-missing { margin: 0; font-size: 14px; color: var(--s29-muted, currentColor); }
 
 .sod29-decode-note { margin: 0; color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.6; }
-.sod29-decode-foot { margin: 0; color: var(--s29-muted, currentColor); font-size: 13px; line-height: 1.6; font-style: italic; }
+.sod29-decode-foot { margin: 0; color: var(--s29-muted, currentColor); font-size: 14px; line-height: 1.6; font-style: italic; }
 .sod29-decode-raziel { margin: 0; }
 .sod29-decode-raziel button { background: transparent; border-style: dotted; font-weight: 500; font-size: 14px; }
 

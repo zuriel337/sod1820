@@ -433,9 +433,10 @@ function ProExperience() {
     });
   }, []);
   const toggleOpening = () => setShowOpening((value) => !value);
+  const [moreOpen, setMoreOpen] = useState(false);
   const researchActions = {
     opening: { onClick: () => { setShowOpening(true); focusSection("calcpro-inspector"); } },
-    lens: { onClick: () => focusSection("calcpro-lens") },
+    lens: { onClick: () => { setMoreOpen(true); focusSection("calcpro-lens"); } },
     direct: { onClick: () => focusSection("calcpro-direct"), disabled: actionsLocked },
     raziel: { onClick: openRaziel, disabled: actionsLocked },
   };
@@ -733,6 +734,8 @@ function ProExperience() {
 
   return (
     <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
+      {/* Design C (ZURIEL 10.12.2026): the front is a royal-blue hall (data-r29-surface="front", royal2029.css) over the words rail, the Pulse and the input; the engine and the data are unchanged. */}
+      <div className="sod29-calcpro-hall r29-hall" data-r29-surface="front">
       <CalculatorWordsBar2029
         trailing={<RoyalPulseSlot2029 section="calculator" />}
         currentExpression={info.expression}
@@ -782,6 +785,7 @@ function ProExperience() {
           </div>
         ) : null}
       </form>
+      </div>
 
       {isNumeric ? (
         <div className="sod29-calcpro-empty">
@@ -865,45 +869,51 @@ function ProExperience() {
             </div>
           ) : null}
 
-          {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
-            <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
-              <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
-            </React.Suspense>
-          ) : null}
-
+          {/* Secondary tools (design C, ZURIEL 10.12.2026): name analysis, the method lens and sharing sit in one accordion; the central research actions above stay open. */}
           {canonicalSelection ? (
-            <div id="calcpro-lens" tabIndex={-1}>
-              <MethodLens2029
-                selection={canonicalSelection}
-                compact
-                onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
-                onProjection={handleLensProjection}
-                onOpenExpression={openExpression}
-              />
-            </div>
-          ) : null}
+            <details className="sod29-calcpro-more" data-secondary-tools open={moreOpen} onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
+              <summary><span>כלים נוספים</span><small>ניתוח שם · עדשת השיטה · שיתוף</small></summary>
+            {canonicalSelection && !actionsLocked && info.hebrewApplicable && !isNumeric ? (
+              <React.Suspense fallback={<p role="status" className="sod29-calcpro-ai-note">טוען ניתוח שם…</p>}>
+                <CalculatorNameAnalysis2029 expression={canonicalSelection.expression} selection={canonicalSelection} methods={displayHebrewRows} />
+              </React.Suspense>
+            ) : null}
 
-          {shareUrl ? (
-            <section className="sod29-calcpro-share" aria-label="שיתוף התוצאה" data-share-url={shareUrl}>
-              <div>
-                <span>שתף כגילוי</span>
-                <strong><GemExpression2029 phrase={canonicalSelection.expression} value={canonicalSelection.resultValue} method={canonicalSelection.methodKey ?? null} /> = <GemValue2029 value={canonicalSelection.resultValue} phrase={canonicalSelection.expression} method={canonicalSelection.methodKey ?? null}>{fmt(canonicalSelection.resultValue)}</GemValue2029></strong>
-                <small>הקישור נפתח במחשבון הקהילתי ומשחזר את אותה תוצאה מהמנוע.</small>
+            {canonicalSelection ? (
+              <div id="calcpro-lens" tabIndex={-1}>
+                <MethodLens2029
+                  selection={canonicalSelection}
+                  compact
+                  onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
+                  onProjection={handleLensProjection}
+                  onOpenExpression={openExpression}
+                />
               </div>
-              <ShareActions
-                type="gematria_result"
-                url={shareUrl}
-                title={findingShareMessage({ kind: "calc", expression: canonicalSelection.expression, value: canonicalSelection.resultValue, method: canonicalSelection.methodLabel })}
-                image={findingCardUrl({ kind: "calc", expression: canonicalSelection.expression, value: canonicalSelection.resultValue, method: canonicalSelection.methodLabel })}
-                channels={["native", "whatsapp", "telegram", "copy"]}
-                force
-                onShare={(channel) => emit("calculator_2029", "share_created", {
-                  props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey, share_id: shareId, channel },
-                })}
-              />
-              {/* What goes out (ZURIEL 18.11.2026): exactly the expression, the method and the result shown here, with a link that opens them. */}
-              <p className="sod29-calc-share-sent" data-share-disclosure="calculator">יישלח: הביטוי, השיטה והתוצאה שמוצגים כאן, וקישור שפותח אותם. {FINDING_NOT_SENT}</p>
-            </section>
+            ) : null}
+
+            {shareUrl ? (
+              <section className="sod29-calcpro-share" aria-label="שיתוף התוצאה" data-share-url={shareUrl}>
+                <div>
+                  <span>שתף כגילוי</span>
+                  <strong><GemExpression2029 phrase={canonicalSelection.expression} value={canonicalSelection.resultValue} method={canonicalSelection.methodKey ?? null} /> = <GemValue2029 value={canonicalSelection.resultValue} phrase={canonicalSelection.expression} method={canonicalSelection.methodKey ?? null}>{fmt(canonicalSelection.resultValue)}</GemValue2029></strong>
+                  <small>הקישור נפתח במחשבון הקהילתי ומשחזר את אותה תוצאה מהמנוע.</small>
+                </div>
+                <ShareActions
+                  type="gematria_result"
+                  url={shareUrl}
+                  title={findingShareMessage({ kind: "calc", expression: canonicalSelection.expression, value: canonicalSelection.resultValue, method: canonicalSelection.methodLabel })}
+                  image={findingCardUrl({ kind: "calc", expression: canonicalSelection.expression, value: canonicalSelection.resultValue, method: canonicalSelection.methodLabel })}
+                  channels={["native", "whatsapp", "telegram", "copy"]}
+                  force
+                  onShare={(channel) => emit("calculator_2029", "share_created", {
+                    props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey, share_id: shareId, channel },
+                  })}
+                />
+                {/* What goes out (ZURIEL 18.11.2026): exactly the expression, the method and the result shown here, with a link that opens them. */}
+                <p className="sod29-calc-share-sent" data-share-disclosure="calculator">יישלח: הביטוי, השיטה והתוצאה שמוצגים כאן, וקישור שפותח אותם. {FINDING_NOT_SENT}</p>
+              </section>
+            ) : null}
+            </details>
           ) : null}
         </aside>
       </div>
