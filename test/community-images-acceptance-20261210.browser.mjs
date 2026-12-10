@@ -21,8 +21,13 @@ const longText=Array.from({length:12},(_,i)=>`שורה ${i+1} של טקסט מח
 const luminance=([r,g,b])=>{const f=c=>{c/=255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);};
 for(const [width,preset] of [[390,'dark'],[390,'light'],[390,'parchment'],[1280,'dark']])
  test(`${width}px ${preset}: real pictures whole and centered, enlarge, likes with a real avatar, small layout shift`,{timeout:120000},async()=>{
-  const rows=real.map((item,i)=>({id:id(i+1),parent_id:null,origin:'community_2029',author_name:'בודק תמונות',title:null,created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:4,
+  const pictureRows=real.map((item,i)=>({id:id(i+1),parent_id:null,origin:'community_2029',author_name:'בודק תמונות',title:null,created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:4,
    body:`${i===0?longText+'\n\n':''}📎 קובץ ${i+1}\n${item.url}`,reactions:{likes:5,community_likes:2}}));
+  // Plain messages between the third and the last picture put the last one far below the first screen, so lazy loading is decided by the
+  // page and not by how compact the rows happen to be (the browser's distance threshold depends on the connection it estimates).
+  const filler=Array.from({length:10},(_,i)=>({id:id(100+i),parent_id:null,origin:'community_2029',author_name:'בודק רצף',title:null,created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:4,
+   body:Array.from({length:4},(_,j)=>`שורה ${j+1} בהודעת הרצף ${i+1}`).join('\n'),reactions:{likes:0,community_likes:0}}));
+  const rows=[...pictureRows.slice(0,3),...filler,pictureRows[3]];
   const requested=[];
   const fixture=await startFixture({supabase:({url,headers,body})=>{
    if(url.pathname.startsWith('/storage/v1/')){const item=real.find(r=>url.pathname.endsWith(r.url.split('/').pop()));if(item){requested.push({path:url.pathname,bytes:item.bytes.length});return {type:item.type,body:item.bytes};}}
@@ -40,21 +45,28 @@ for(const [width,preset] of [[390,'dark'],[390,'light'],[390,'parchment'],[1280,
     window.__cls=0;new PerformanceObserver(list=>{for(const e of list.getEntries())if(!e.hadRecentInput)window.__cls+=e.value;}).observe({type:'layout-shift',buffered:true});},preset);
    await context.route('https://lh3.googleusercontent.com/**',route=>route.fulfill({status:200,contentType:'image/png',body:readFileSync('public/crown-icon.png')}));
    const page=await context.newPage();const errors=[];page.on('pageerror',error=>errors.push(error.message));
+   // A reader scrolls; an instant jump to a picture the browser has not fetched yet is not how people read, and would count the picture's own arrival as a shift.
+   const glide=async locator=>{const target=await locator.evaluate(el=>Math.max(0,Math.round(el.getBoundingClientRect().top+scrollY-120)));
+    const from=await page.evaluate(()=>Math.round(scrollY));const steps=Math.max(1,Math.ceil(Math.abs(target-from)/260));
+    for(let k=1;k<=steps;k++){await page.evaluate(y=>scrollTo(0,y),Math.round(from+(target-from)*k/steps));await page.waitForTimeout(90);}
+    await page.waitForTimeout(250);};
+   const pictureArticle=i=>page.locator('article.sod29-community-thread:has(.sod29-community-media-item)').nth(i);
    await page.goto(fixture.origin+'/community/chat',{waitUntil:'domcontentloaded'});
    const media=page.locator('.sod29-community-media-item img');
    await media.first().waitFor();
    // lazy: pictures far below the first screen are not fetched before they approach
-   assert.ok(requested.length<real.length||width>=1280,'lazy loading: not every picture is fetched at once on a phone '+requested.length);
+   const offsets=await page.evaluate(()=>[...document.querySelectorAll('.sod29-community-media-item img')].map(x=>Math.round(x.getBoundingClientRect().top+scrollY)));
+   assert.ok(requested.length<real.length||width>=1280,'lazy loading: not every picture is fetched at once on a phone '+requested.length+' offsets '+JSON.stringify(offsets));
    // the first (long) message: collapsed text, the picture is there
    const first=page.locator('article.sod29-community-thread').first();
    await first.getByRole('button',{name:'קריאת ההודעה המלאה'}).waitFor();
    for(let i=0;i<real.length;i++){
-    const item=page.locator('article.sod29-community-thread').nth(i).locator('.sod29-community-media-item');
-    await item.scrollIntoViewIfNeeded();
+    const item=pictureArticle(i).locator('.sod29-community-media-item');
+    await glide(item);
     const img=item.locator('img');
     await page.waitForFunction(i=>{const x=document.querySelectorAll('.sod29-community-media-item img')[i];return x&&x.complete&&x.naturalWidth>0;},i);
     const natural=await img.evaluate(x=>({w:x.naturalWidth,h:x.naturalHeight}));
-    const box=await img.boundingBox(), card=await page.locator('article.sod29-community-thread').nth(i).boundingBox();
+    const box=await img.boundingBox(), card=await pictureArticle(i).boundingBox();
     assert.ok(Math.abs(box.width/box.height-natural.w/natural.h)<0.03,`picture ${i+1}: natural ratio kept (no crop, no distortion) ${JSON.stringify({box,natural})}`);
     assert.ok(box.height<=441,`picture ${i+1}: height bounded ${box.height}`);
     assert.ok(box.width<=natural.w+1,`picture ${i+1}: never upscaled`);

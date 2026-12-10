@@ -94,13 +94,14 @@
 .sod29-community-body a.sod29-community-number{text-decoration:underline dotted;unicode-bidi:isolate}
 .sod29-community-activity-source{margin-top:9px;color:var(--s29-accent-text);font-size:14px}
 .sod29-community-activity-title{margin:10px 0 2px;font-family:var(--s29-font-ui);font-size:17px}
-.sod29-community-thread-actions{display:flex;align-items:center;gap:20px;color:var(--s29-muted);font-size:14px}
-.sod29-community-thread-actions button{border:0;background:transparent;color:var(--s29-muted);padding:8px 0;font-size:14px}
-.sod29-community-thread-actions button:hover{color:var(--s29-accent-text)}
+/* One action language (ZURIEL, 10.12.2026): every action in a message's row (reply, quote, like, dislike, share, save menu, the owner's own) is OPEN:
+   no box, border or fill; 44px high; one 18px icon and a short label; muted, and accent text on hover, focus and when pressed. Reply and quote
+   are the same component in a main message and in a reply (both are LiveMessage). On a phone the words fold into the icons (still read aloud). */
+.sod29-community-thread-actions{display:flex;align-items:center;gap:0 6px;flex-wrap:wrap;color:var(--s29-muted);font-size:14px}
+.sod29-community-thread-actions :is(.sod29-community-action,.sod29-community-like,.sod29-community-manage-action){display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;min-width:44px;padding:0 8px;border:0;border-radius:0;background:transparent;color:var(--s29-muted);font:inherit;font-size:14px;cursor:pointer}
+.sod29-community-thread-actions :is(.sod29-community-action,.sod29-community-like,.sod29-community-manage-action):hover{color:var(--s29-accent-text);background:transparent}
 .sod29-community-thread-actions a{color:var(--s29-accent-text);font-size:14px;text-decoration:none}
 .sod29-community-thread-actions a:hover{text-decoration:underline}
-.sod29-community-thread-actions .sod29-community-reply-action{color:var(--s29-accent-text);font-weight:650}
-.sod29-community-like{display:inline-flex;gap:6px;align-items:center;min-width:44px;justify-content:center}
 .sod29-community-thread-actions .sod29-community-like[aria-pressed=true]{color:var(--s29-accent-text);font-weight:700}
 .sod29-community-like[aria-pressed=true] svg{fill:color-mix(in srgb,var(--s29-accent) 20%,transparent)}
 .sod29-community-like-count{font-variant-numeric:tabular-nums}
@@ -304,9 +305,7 @@
 .sod29-community--full .sod29-community-author strong{font-size:16px}
 .sod29-community--full .sod29-community-author time{font-size:14px;line-height:1.5}
 .sod29-community--full .sod29-community-body{font-size:17px;line-height:1.9;margin-block:12px 18px;max-width:92ch}
-.sod29-community--full .sod29-community-thread-actions{gap:8px;flex-wrap:wrap;padding-top:0;border-top:0}
-.sod29-community--full .sod29-community-thread-actions button{min-height:44px;padding:8px;border-radius:10px}
-.sod29-community--full .sod29-community-thread-actions button:hover{background:var(--s29-panel-soft)}
+.sod29-community--full .sod29-community-thread-actions{padding-top:0;border-top:0}
 .sod29-community--full .sod29-community-link-previews{max-width:640px}
 .sod29-community--full .sod29-community-video-card,.sod29-community--full .sod29-community-link-card{border-radius:12px}
 .sod29-community--full .sod29-community-load{max-width:360px;margin:24px auto 0;border-radius:12px;min-height:48px;font-weight:600}
@@ -341,10 +340,8 @@
 .sod29-community-guest-name>span{font-size:var(--s29-type-small,15px);color:var(--s29-ink)}
 .sod29-community-guest-name>input{min-height:44px;padding:0 12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);color:var(--s29-ink);font:inherit;width:100%;box-sizing:border-box}
 .sod29-community-guest-name>small{color:var(--s29-muted);font-size:13px;line-height:1.5}
-/* Same canonical share icon as other public units, with a 44px touch target. */
-.sod29-community-thread-actions>.sod-share-actions.is-icon{display:inline-flex;margin-inline-start:auto}
-.sod29-community-thread-actions>.sod-share-actions.is-icon button{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:10px;background:transparent;color:var(--community-depth,var(--s29-muted));border:0;border-radius:10px}
-.sod29-community-thread-actions>.sod-share-actions.is-icon button:hover{color:var(--s29-accent-text);background:var(--s29-panel-soft)}
+/* The share is the canonical ShareActions in its quiet look (contentActions2029.css .is-quiet): same open action as its neighbours, no margin to the far edge. */
+.sod29-community-thread-actions>.sod-share-actions.is-quiet{display:inline-flex}
 
 /* Signed-in Community: the same account, inbox and composer in a compact presentation. */
 .sod29-community-entry-tools:has(.sod29-community-account-row){margin-bottom:8px}
@@ -399,9 +396,10 @@
 .sod29-community-composer[data-compact="true"] .sod29-community-rich-input{padding-left:48px;padding-right:12px}
 .sod29-community-composer[data-compact="true"] .sod29-community-compose-attach{position:absolute;inset-block-start:0;inset-inline-end:0}
 .sod29-community-personal-menu{position:relative;margin-inline-start:auto}
-.sod29-community-personal-menu>summary{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;list-style:none;color:var(--s29-muted);border-radius:6px;font-size:22px}
+.sod29-community-personal-menu>summary{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;cursor:pointer;list-style:none;color:var(--s29-muted);border-radius:0;font-size:22px}
+.sod29-community-personal-menu>summary:hover{color:var(--s29-accent-text)}
 .sod29-community-personal-menu>summary::-webkit-details-marker{display:none}
-.sod29-community-personal-menu[open]>summary{background:var(--s29-panel-soft)}
+.sod29-community-personal-menu[open]>summary{color:var(--s29-accent-text)}
 .sod29-community-thread:has(.sod29-community-personal-menu[open]){position:relative;z-index:20}
 .sod29-community-personal-menu>summary:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:2px}
 .sod29-community-personal-options{position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 6px);z-index:12;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;overflow-wrap:anywhere;padding:12px;border:1px solid var(--s29-line-strong);border-radius:10px;background:var(--s29-panel);box-shadow:0 12px 30px color-mix(in srgb,var(--s29-page) 50%,transparent);font-size:14px}
@@ -431,7 +429,6 @@
 .sod29-community--full .sod29-community-replies-toggle{background:color-mix(in srgb,var(--community-discovery,var(--s29-accent-text)) 8%,transparent)}
 .sod29-community--full .sod29-community-more-replies{background:color-mix(in srgb,var(--s29-accent) 8%,transparent);color:var(--s29-accent-text)}
 .sod29-community--full .sod29-community-more-replies::before{content:"↩";font-size:18px}
-.sod29-community--full .sod29-community-feed .sod-share-actions.is-icon{margin-inline-start:0}
 @media(max-width:600px){
  .sod29-community--full .sod29-community-feed .sod29-community-thread-group>.sod29-community-replies{margin-inline:34px 16px}
  .sod29-community--full .sod29-community-feed .sod29-community-replies .sod29-community-thread-group>.sod29-community-replies{margin-inline:18px 0;padding-inline-start:14px}
@@ -1117,3 +1114,20 @@ a.sod29-tree-pin:hover,a.sod29-tree-pin:focus-visible{background:color-mix(in sr
 }
 .sod29-community-reply-slot:empty{display:none}
 .sod29-community-reply-slot>.sod29-community-composer{margin-block:10px 0;position:static}
+
+/* Likers: wide = in the row, right after the thumb. Narrow = their own thin line (44px) above the actions, so the row keeps one balanced line of icons. */
+.sod29-community-reaction-group{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;max-width:100%}
+.sod29-community-like-guests{display:none}
+@media(max-width:600px){
+ .sod29-community-reactions,.sod29-community-reaction-group{display:contents}
+ .sod29-community-like-stack,.sod29-community-like-guests{order:-1;flex:0 0 100%;justify-content:flex-start}
+ .sod29-community-like-guests{display:flex;align-items:center;min-height:44px;padding:0 4px;color:var(--s29-muted);font-size:13px;font-variant-numeric:tabular-nums}
+ .sod29-community-like-panel{order:-1}
+ .sod29-community-thread-actions :is(.sod29-community-action-label,.sod-share-quiet-label){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ /* The six actions share the row's width evenly (a reply row is narrower than a message row): never a lone action on a second line. */
+ .sod29-community-thread-actions{gap:0}
+ .sod29-root .sod29-community-thread-actions :is(.sod29-community-action,.sod29-community-like){flex:1 1 0;min-width:36px!important;padding:0}
+ .sod29-root .sod29-community-thread-actions>.sod-share-actions.is-quiet,.sod29-root .sod29-community-thread-actions>.sod29-community-personal-menu{flex:1 1 0;min-width:36px;margin-inline-start:0}
+ .sod29-root .sod29-community-thread-actions>.sod-share-actions.is-quiet button{width:100%!important;min-width:0!important;padding:0!important}
+ .sod29-community-thread-actions>.sod29-community-personal-menu>summary{min-width:0;width:100%}
+}

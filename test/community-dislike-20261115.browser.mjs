@@ -110,11 +110,11 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
     const dislike=allDislikes.nth(i),like=likes.nth(i);
     assert.equal((await dislike.innerText()).trim(),'11');
     assert.equal(await dislike.isEnabled(),member);
-    // The row can still be settling when the counts first match (late reads); the contract is unchanged: they must end adjacent.
+    // The row can still be settling when the counts first match (late reads); the contract: they end on the same line, in one group (the liker circles may sit between them, 10.12.2026 action-row design).
     let a,b,adjacent=false;
     for(let tries=0;tries<20&&!adjacent;tries++){
      a=await like.boundingBox();b=await dislike.boundingBox();
-     adjacent=Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<120;
+     adjacent=Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<200;
      if(!adjacent)await page.waitForTimeout(150);
     }
     assert.ok(adjacent,'like and dislike are adjacent '+JSON.stringify({a,b}));

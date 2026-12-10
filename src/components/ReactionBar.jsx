@@ -92,17 +92,21 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     return () => { principal.current = null; };
   }, [identity]);
 
-  const likeTotal = (Number(rx?.likes) > 0 ? Number(rx.likes) : 0) + Math.max(0, Number(rx?.community_likes) || 0);
   useEffect(() => {
     if (!repeatable || variant !== "row") return;
     const node = wrapperRef.current;
     if (!node || typeof IntersectionObserver !== "function") { setInView(true); return; }
     const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { setInView(true); observer.disconnect(); } }, { rootMargin: "200px" });
-    observer.observe(node);
+    // On a phone the row's wrappers are display:contents (they take no box, so nothing would ever "intersect"): watch the first ancestor that has one.
+    let target = node;
+    while (target.getClientRects().length === 0 && target.parentElement) target = target.parentElement;
+    observer.observe(target);
     return () => observer.disconnect();
   }, [repeatable, variant, identity]);
 
-  const summaryWanted = repeatable && variant === "row" && inView && (registered || likeTotal > 0);
+  // Names can exist only for likes made on the site (community_likes); the archive's own count (likes) never has any, so it neither reads nor reserves a line.
+  const communityLikes = Math.max(0, Number(rx?.community_likes) || 0);
+  const summaryWanted = repeatable && variant === "row" && inView && (registered || communityLikes > 0);
   // Row summary (avatars, my like): one batched read for all rows on screen, never one request per message.
   useEffect(() => {
     if (!summaryWanted) return;
@@ -255,9 +259,9 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     const stack = named.slice(0, COMMUNITY_LIKER_STACK);
     const more = Math.max(0, count("👍") - stack.length);
     const likeOn = registered && !likersMissing && head?.liked_by_me === true;
-    const waitingForStack = repeatable && likeTotal > 0 && !head && !likersFailed && !likersMissing;
+    const waitingForStack = repeatable && communityLikes > 0 && !head && !likersFailed && !likersMissing;
     return (
-      <span ref={wrapperRef} style={{ display: "inline-flex", flexWrap: "wrap", maxWidth: "100%", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
+      <span ref={wrapperRef} className={rowAppearance === "thread" ? "sod29-community-reaction-group" : undefined} style={rowAppearance === "thread" ? undefined : { display: "inline-flex", flexWrap: "wrap", maxWidth: "100%", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
         {(allowDislike && repeatable ? ["👍", "👎"] : ["👍"]).map(e => {
           const dislike = e === "👎";
           const c = count(e), on = dislike ? mine(e) : (repeatable ? likeOn : mine(e));
@@ -265,14 +269,12 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
             ? !registered ? "יש להתחבר כדי לסמן דיסלייק" : on ? "סומן דיסלייק" : "הוסף דיסלייק"
             : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : on ? "בטל לייק" : "אהבתי";
           // A direct press records (or, for a signed-in member, withdraws) the like at once: no confirmation step. Guests are never blocked.
-          return <button type="button" key={e} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={() => toggle(e)} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))}
+          return <React.Fragment key={e}><button type="button" className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={() => toggle(e)} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))}
           aria-pressed={dislike || !repeatable || registered ? on : undefined} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
           style={{ ...(rowAppearance === "thread" ? {} : pill(e, on)), minWidth: 44, minHeight: 44 }}>
           {rowAppearance === "thread" ? <ThumbOutline down={e === "👎"} /> : <span style={{ fontSize: 14 }}>{e}</span>}{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
-        </button>;
-        })}
-        {adminBoost("👍")}
-        {repeatable && stack.length > 0 && <button type="button" ref={likeListButton} onClick={openLikers} aria-expanded={likersOpen} aria-controls={likersOpen ? likersId : undefined}
+        </button>
+        {!dislike && repeatable && stack.length > 0 && <button type="button" ref={likeListButton} className={rowAppearance === "thread" ? "sod29-community-like-stack" : undefined} onClick={openLikers} aria-expanded={likersOpen} aria-controls={likersOpen ? likersId : undefined}
           aria-label={`מי סימנו לייק · ${count("👍")}`} title="מי סימנו לייק"
           style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, padding: "0 4px", border: 0, background: "transparent", color: "var(--s29-muted, " + P.accentDim + ")", cursor: "pointer", fontFamily: TYPEFACE.ui, fontSize: 12 }}>
           <span style={{ display: "inline-flex", alignItems: "center", isolation: "isolate" }}>
@@ -280,10 +282,14 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
           </span>
           {more > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>+{more}</span>}
         </button>}
-        {waitingForStack && !stack.length && <span aria-hidden="true" style={{ display: "inline-block", width: 44, height: 44 }} />}
+        {!dislike && repeatable && communityLikes > 0 && !stack.length && !waitingForStack && rowAppearance === "thread" && <span className="sod29-community-like-guests">{communityLikes.toLocaleString("he-IL")} לייקים</span>}
+        {!dislike && waitingForStack && !stack.length && <span aria-hidden="true" className={rowAppearance === "thread" ? "sod29-community-like-stack" : undefined} style={{ display: "inline-block", width: 44, height: 44 }} />}
+        </React.Fragment>;
+        })}
+        {adminBoost("👍")}
         {feedback}
         {repeatable && likersOpen && (
-          <span id={likersId} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
+          <span id={likersId} className={rowAppearance === "thread" ? "sod29-community-like-panel" : undefined} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
             style={{ flexBasis: "100%", display: "grid", gap: 8, maxWidth: "100%", padding: 10, border: `1px solid ${P.border}`, borderRadius: 10 }}>
             {likersLoading && !likers ? <span role="status">טוען שמות…</span> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>

@@ -16,7 +16,7 @@ const SHARE_NOUN = Object.freeze({ post: "הפוסט", number: "המספר", gem
   image: "התמונה", video: "הסרטון", topic: "הנושא", researcher: "דף הכותב", calculator: "החישוב", "or-geula": "העדכון", page: "העמוד" });
 // The entry's own look (royal blue like every share, Design V2 §14.2). A React-hoisted <style> (one copy in <head>, deduplicated by href)
 // instead of a CSS file: a new CSS asset would be listed by every page that shares, in the entry's preload map (speed law, shell budget).
-const SHARE_ENTRY_CSS = `.sod29-root .sod-share-actions.is-entry{display:inline-flex;padding:0;overflow:visible}.sod29-root .sod-share-actions.is-entry .sod-share-entry{gap:8px;padding:0 18px!important;border-radius:999px!important;font-weight:700;color:var(--s29-accent-text)!important;border-color:color-mix(in srgb,var(--s29-accent) 52%,var(--s29-line))!important;background:color-mix(in srgb,var(--s29-accent) 11%,var(--s29-panel))!important}.sod29-root .sod-share-actions.is-entry.is-icon .sod-share-entry,.sod29-root .sod-share-actions.is-entry .sod-share-entry:not(:has(span)){inline-size:44px;padding:0!important}`;
+const SHARE_ENTRY_CSS = `.sod29-root .sod-share-actions.is-entry{display:inline-flex;padding:0;overflow:visible}.sod29-root .sod-share-actions.is-entry:not(.is-quiet) .sod-share-entry{gap:8px;padding:0 18px!important;border-radius:999px!important;font-weight:700;color:var(--s29-accent-text)!important;border-color:color-mix(in srgb,var(--s29-accent) 52%,var(--s29-line))!important;background:color-mix(in srgb,var(--s29-accent) 11%,var(--s29-panel))!important}.sod29-root .sod-share-actions.is-entry:not(.is-quiet).is-icon .sod-share-entry,.sod29-root .sod-share-actions.is-entry:not(.is-quiet) .sod-share-entry:not(:has(span)){inline-size:44px;padding:0!important}`;
 const hasShareBar = () => typeof document !== "undefined" && document.documentElement.hasAttribute("data-share-bar");
 
 // 🔗 ShareActions — רכיב-השיתוף הקנוני היחיד באתר (canonical_ui_components_law).
@@ -42,9 +42,11 @@ export default function ShareActions({
   type = "page", url, title = "", image = null, channels = ALL, compact = false, extra = null, force = false, style,
   // Share Object (all optional, additive)
   entityId = null, sourceSurface = null, subtype = "share", locale = null, exactState = null, context = null,
-  video = null, poster = null, onShare = null, variant = "default",
+  video = null, poster = null, onShare = null, variant = "default", appearance = "default",
   iconLabel = "שתף קישור לתמונה", iconCopiedLabel = "הקישור לתמונה הועתק", shareLabel = null, disclosure = null, note = null,
 }) {
+  // appearance="quiet" (icon variant only): the open, borderless look of a row of actions: the same icon and a short label, no pill, no box.
+  const quiet = appearance === "quiet" && variant === "icon";
   const [barShare, setBarShare] = useState(false);
   // A share inside one of the frame's own windows (Inspect, Raziel, the personal area…) keeps its row: sending it to the bar would replace
   // the window the person is in. Set on mount, before the effect below reads it.
@@ -154,12 +156,12 @@ export default function ShareActions({
     if (!taken) { setBarShare(false); if (variant === "icon") { if (canNative) void native(); else void copy(); } }
   };
   if (barShare && variant !== "royal") return (
-    <div className={`sod-share-actions is-entry${variant === "icon" ? " is-icon" : ""}`} ref={place} dir="rtl" style={variant === "icon" ? style : undefined}>
+    <div className={`sod-share-actions is-entry${variant === "icon" ? " is-icon" : ""}${quiet ? " is-quiet" : ""}`} ref={place} dir="rtl" style={variant === "icon" ? style : undefined}>
       <style href="sod-share-entry-2029" precedence="medium">{SHARE_ENTRY_CSS}</style>
       <button type="button" className="sod-share-entry" data-action="share" data-share-entry="bar" aria-haspopup="dialog" onClick={toBar}
         title={variant === "icon" ? iconLabel : `שיתוף ${shareLabel || SHARE_NOUN[type] || "העמוד"}`}
         aria-label={variant === "icon" ? iconLabel : `שיתוף ${shareLabel || SHARE_NOUN[type] || "העמוד"}`}>
-        <NavigationIcon2029 name="share" size={variant === "icon" ? 16 : 18} />{variant === "icon" || compact ? null : <span>שיתוף</span>}
+        <NavigationIcon2029 name="share" size={quiet ? 18 : variant === "icon" ? 16 : 18} />{quiet ? <span className="sod-share-quiet-label">שיתוף</span> : variant === "icon" || compact ? null : <span>שיתוף</span>}
       </button>
     </div>
   );
@@ -168,13 +170,13 @@ export default function ShareActions({
   // No image file is fetched implicitly: this action shares the exact unit link.
   // Existing callers keep the original channel row and image-file choice.
   if (variant === "icon") return (
-    <div className="sod-share-actions is-icon" ref={place} dir="rtl" style={{ "--action-success": visualPalette.successText, "--action-danger": visualPalette.dangerText, ...style }}>
+    <div className={`sod-share-actions is-icon${quiet ? " is-quiet" : ""}`} ref={place} dir="rtl" style={{ "--action-success": visualPalette.successText, "--action-danger": visualPalette.dangerText, ...style }}>
       <button type="button" data-action="share" data-share-variant="icon"
         data-state={copied ? "success" : copyFailed ? "error" : "idle"}
         title={copied ? "הקישור הועתק" : iconLabel}
         aria-label={copied ? iconCopiedLabel : copyFailed ? "ההעתקה נכשלה, נסה שוב" : iconLabel}
         onClick={(event) => { event.preventDefault(); event.stopPropagation(); if (canNative) void native(); else void copy(); }}>
-        <NavigationIcon2029 name={copied ? "check" : "share"} size={16} />
+        <NavigationIcon2029 name={copied ? "check" : "share"} size={quiet ? 18 : 16} />{quiet ? <span className="sod-share-quiet-label">{copied ? "הועתק" : "שיתוף"}</span> : null}
       </button>
       <span className="sod-action-announcement" role="status" aria-live="polite">{nativeFellBack ? (copied ? "השיתוף לא נפתח. הקישור הועתק." : "השיתוף לא נפתח. אפשר להעתיק את הקישור.") : copied ? iconCopiedLabel : copyFailed ? "ההעתקה נכשלה. נסה שוב." : ""}</span>
     </div>
