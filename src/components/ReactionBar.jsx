@@ -274,7 +274,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
         {adminBoost("👍")}
         {repeatable && stack.length > 0 && <button type="button" ref={likeListButton} onClick={openLikers} aria-expanded={likersOpen} aria-controls={likersOpen ? likersId : undefined}
           aria-label={`מי סימנו לייק · ${count("👍")}`} title="מי סימנו לייק"
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, padding: "0 4px", border: 0, background: "transparent", color: P.accentDim, cursor: "pointer", fontFamily: TYPEFACE.ui, fontSize: 12 }}>
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, padding: "0 4px", border: 0, background: "transparent", color: "var(--s29-muted, " + P.accentDim + ")", cursor: "pointer", fontFamily: TYPEFACE.ui, fontSize: 12 }}>
           <span style={{ display: "inline-flex", alignItems: "center", isolation: "isolate" }}>
             {stack.map((account, index) => <span key={index} style={{ marginInlineStart: index === 0 ? 0 : -8, display: "inline-flex" }}><LikerAvatar account={account} size={24} P={P} ringed /></span>)}
           </span>
