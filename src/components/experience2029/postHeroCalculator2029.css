@@ -1,0 +1,18 @@
+/* The calculator in a post's opening. Fits its height to what it holds; the empty state is one input and one link. */
+.sod29-hero-calc{box-sizing:border-box;width:100%;max-width:520px;margin:6px auto 0;padding:10px 12px;border:1px solid var(--s29-line);border-radius:12px;background:var(--s29-panel-soft);color:var(--s29-ink);text-align:start;display:flex;flex-direction:column;gap:6px}
+.sod29-hero-calc-title{margin:0;font-size:var(--s29-type-micro,.8rem);font-weight:700;color:var(--s29-muted);letter-spacing:.02em}
+.sod29-hero-calc-field{display:flex;flex-direction:column;gap:2px;margin:0}
+.sod29-hero-calc-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sod29-hero-calc-input{box-sizing:border-box;width:100%;min-height:44px;padding:8px 12px;font:inherit;font-size:1.05rem;color:var(--s29-ink);background:var(--s29-panel);border:1px solid var(--s29-line-strong);border-radius:10px}
+.sod29-hero-calc-input:focus-visible{outline:2px solid var(--s29-accent);outline-offset:1px}
+.sod29-hero-calc-result{display:flex;flex-direction:column;gap:6px}
+.sod29-hero-calc-main{margin:0;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.sod29-hero-calc-main span{color:var(--s29-muted);font-size:.9rem}
+.sod29-hero-calc-main strong{font-size:1.6rem;line-height:1.1;color:var(--s29-accent-text,var(--s29-ink));font-variant-numeric:tabular-nums}
+.sod29-hero-calc-others{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:4px 6px}
+.sod29-hero-calc-others li{display:inline-flex;gap:6px;align-items:baseline;padding:2px 8px;border:1px solid var(--s29-line);border-radius:999px;font-size:.82rem;background:var(--s29-panel)}
+.sod29-hero-calc-others li span{color:var(--s29-muted)}
+.sod29-hero-calc-others li b{font-variant-numeric:tabular-nums}
+.sod29-hero-calc-note{margin:0;font-size:.85rem;color:var(--s29-muted)}
+.sod29-hero-calc-pro{align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;color:var(--s29-accent-text,var(--s29-ink));font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media (min-width:900px){.sod29-hero-calc{max-width:560px}.sod29-hero-calc-pro{min-height:32px}}
