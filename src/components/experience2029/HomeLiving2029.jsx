@@ -340,7 +340,7 @@ function Calculator() {
       {!methods.length ? <p className="hl29-note">{T.calcIdle}</p> : null}
     </div>
     <div className="hl29-calc-meta"><span>{text.trim() ? T.calcPreview : ""}</span>
-      <Link to={text.trim() ? `/2029/gematria?q=${encodeURIComponent(text.trim())}` : "/2029/gematria"}>{T.calcOpen}</Link></div>
+      <Link to={text.trim() ? `/gematria?q=${encodeURIComponent(text.trim())}` : "/gematria"}>{T.calcOpen}</Link></div>
     <div className="hl29-chips">{CHIPS.map(word => <button key={word} type="button" className="r29-btn is-quiet" onClick={() => setText(word)}>{word}</button>)}</div>
   </section>;
 }

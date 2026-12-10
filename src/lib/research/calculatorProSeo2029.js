@@ -14,8 +14,19 @@ export const CALCULATOR_PRO_PATH = "/gematria";
 
 // `title` WITHOUT the site name: applySeo and api/og.js both append " · SOD1820".
 export const CALCULATOR_PRO_SEO = Object.freeze({
-  title: "מחשבון גימטריה מקצועי — חישוב בכל השיטות ופירוק אותיות",
+  title: "מחשבון גימטריה — חישוב מקצועי בכל השיטות",
   description: "מחשבון גימטריה מקצועי לחישוב מילים וביטויים. בדקו את הערך בשיטות גימטריה שונות, בהן רגיל, מילוי, מסתתר ואתבש, וגלו את ערכה של כל אות וביטויים באותו ערך.",
   heading: "מחשבון גימטריה מקצועי",
   lead: "הקלידו מילה, שם או ביטוי וקבלו את הערך בכל שיטות הגימטריה, עם פירוק האותיות והביטויים המאומתים ששווים לאותו ערך.",
+});
+
+// The visible explanation of THIS page (first words, before JavaScript). It used to reuse the community calculator's explainer, which says
+// that the other methods "are in the professional calculator": a sentence that is false on the professional calculator itself (10.12.2026).
+// Every claim below is something the page does today: all the methods, the value of each letter, and the verified phrases of the same value.
+export const CALCULATOR_PRO_EXPLAINER = Object.freeze({
+  heading: "איך מחשבים גימטריה",
+  paragraphs: Object.freeze([
+    "גימטריה (או גמטריה) היא שיטה שבה לכל אות עברית יש ערך מספרי, והערך של מילה, שם או ביטוי הוא סכום ערכי האותיות שלהם. בשיטה הרגילה א׳ שווה 1, י׳ שווה 10, ק׳ שווה 100 וכן הלאה עד ת׳, שהיא 400.",
+    "הקלידו מילה, שם או ביטוי והמחשבון המקצועי יציג את הערך בכל השיטות: רגיל, מילוי, מסתתר, אתבש ועוד. לצד הערך מוצג ערכה של כל אות בנפרד, וגם ביטויים מאומתים בעלי אותו ערך.",
+  ]),
 });
