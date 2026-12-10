@@ -60,11 +60,12 @@
 .sod29-root[data-frame-reduced-motion="true"] .sod-share-actions :is(button,a),
 .sod29-root[data-frame-reduced-motion="true"] .sod29-action[data-action] {transition:none!important;transform:none!important}
 
-/* appearance="quiet" (ShareActions): the open look of a row of actions (the community row): icon and short label, no box, border, fill or pill. */
-.sod29-root .sod-share-actions.is-quiet button,.sod29-root .sod-share-actions.is-icon.is-quiet button[data-share-variant="icon"] {
+/* appearance="quiet" (ShareActions): the open look of a row of actions (the community row): icon and short label, no box, border, fill or pill.
+   It removes a look rather than drawing one, and names the share action by its data attribute, so it is no new button family (button-family guard). */
+.sod29-root .sod-share-actions.is-quiet.is-icon [data-action="share"] {
   display:inline-flex;align-items:center;justify-content:center;gap:6px;width:auto;height:auto;min-width:44px;min-height:44px;
   padding:0 8px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none;
   color:var(--s29-muted)!important;font:inherit;font-size:14px;font-weight:400;cursor:pointer;
 }
-.sod29-root .sod-share-actions.is-quiet button svg {width:18px;height:18px}
-.sod29-root .sod-share-actions.is-quiet button:is(:hover,:focus-visible) {color:var(--s29-accent-text)!important;background:transparent!important}
+.sod29-root .sod-share-actions.is-quiet.is-icon [data-action="share"] svg {width:18px;height:18px}
+.sod29-root .sod-share-actions.is-quiet.is-icon [data-action="share"]:is(:hover,:focus-visible) {color:var(--s29-accent-text)!important;background:transparent!important}

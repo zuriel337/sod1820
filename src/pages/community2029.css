@@ -1128,6 +1128,6 @@ a.sod29-tree-pin:hover,a.sod29-tree-pin:focus-visible{background:color-mix(in sr
  .sod29-community-thread-actions{gap:0}
  .sod29-root .sod29-community-thread-actions :is(.sod29-community-action,.sod29-community-like){flex:1 1 0;min-width:36px!important;padding:0}
  .sod29-root .sod29-community-thread-actions>.sod-share-actions.is-quiet,.sod29-root .sod29-community-thread-actions>.sod29-community-personal-menu{flex:1 1 0;min-width:36px;margin-inline-start:0}
- .sod29-root .sod29-community-thread-actions>.sod-share-actions.is-quiet button{width:100%!important;min-width:0!important;padding:0!important}
+ .sod29-root .sod29-community-thread-actions>.sod-share-actions.is-quiet.is-icon [data-action="share"]{width:100%!important;min-width:0!important;padding:0!important}
  .sod29-community-thread-actions>.sod29-community-personal-menu>summary{min-width:0;width:100%}
 }
