@@ -118,13 +118,22 @@ test("mail: list summary, real campaigns apart from the empty hourly welcome row
   assert.equal(h.emptyCount, 2); assert.deepEqual(h.real.map(r => r.id), [2]);
   assert.deepEqual([h.welcome.runs, h.welcome.sent], [1, 1], "welcome mails are one summary, not rows");
 
-  const base = { subject: "נושא", html: "<p>x</p>", purpose: "site-updates", source: null };
+  const base = { subject: "נושא", html: "<p>x</p>", purpose: "site-updates", source: null, campaignKey: "et-hazot-20261210" };
+  const dry = (extra = {}) => ({ count: 3, max_per_run: 45, purpose: "site-updates", source: null, campaign_key: "et-hazot-20261210", audit: { ok: true, findings: [] }, ...extra });
   assert.equal(sendGate({ ...base, dryRun: null, confirmText: "" }).ok, false, "no send without a server count");
-  assert.equal(sendGate({ ...base, dryRun: { count: 3, max_per_run: 45, purpose: "general", source: null }, confirmText: "שלח 3" }).ok, false, "a count for another audience is not valid");
-  assert.equal(sendGate({ ...base, dryRun: { count: 0, max_per_run: 45, purpose: "site-updates", source: null }, confirmText: "שלח 0" }).ok, false);
-  assert.equal(sendGate({ ...base, dryRun: { count: 3, max_per_run: 45, purpose: "site-updates", source: null }, confirmText: "שלח" }).ok, false);
-  assert.deepEqual(sendGate({ ...base, dryRun: { count: 3, max_per_run: 45, purpose: "site-updates", source: null }, confirmText: "שלח 3" }), { ok: true, batch: 3 });
-  assert.deepEqual(sendGate({ ...base, dryRun: { count: 368, max_per_run: 45, purpose: "site-updates", source: null }, confirmText: "שלח 45" }), { ok: true, batch: 45 });
+  assert.equal(sendGate({ ...base, dryRun: dry({ purpose: "general" }), confirmText: "שלח 3" }).ok, false, "a count for another audience is not valid");
+  assert.equal(sendGate({ ...base, dryRun: dry({ count: 0 }), confirmText: "שלח 0" }).ok, false);
+  assert.equal(sendGate({ ...base, dryRun: dry(), confirmText: "שלח" }).ok, false);
+  assert.deepEqual(sendGate({ ...base, dryRun: dry(), confirmText: "שלח 3" }), { ok: true, batch: 3 });
+  assert.deepEqual(sendGate({ ...base, dryRun: dry({ count: 368 }), confirmText: "שלח 45" }), { ok: true, batch: 45 });
+  // 337: stable campaign key, key-bound dry run, clean content audit, batch = what is still pending
+  for (const bad of ["", "short", "has_underscore_1", "with space 123"]) assert.equal(sendGate({ ...base, campaignKey: bad, dryRun: dry(), confirmText: "שלח 3" }).ok, false, `key ${bad}`);
+  assert.equal(sendGate({ ...base, dryRun: dry({ campaign_key: "another-key-2026" }), confirmText: "שלח 3" }).ok, false, "a dry run for another key is not valid");
+  assert.equal(sendGate({ ...base, dryRun: dry({ audit: { ok: false, findings: [{ code: "duplicate_logo" }] } }), confirmText: "שלח 3" }).ok, false, "a failed content audit blocks the send");
+  assert.equal(sendGate({ ...base, dryRun: dry({ audit: undefined }), confirmText: "שלח 3" }).ok, false, "no audit = no send");
+  assert.equal(sendGate({ ...base, dryRun: dry({ campaign: { content: "changed", pending: 3 } }), confirmText: "שלח 3" }).ok, false);
+  assert.equal(sendGate({ ...base, dryRun: dry({ campaign: { content: "match", pending: 0 } }), confirmText: "שלח 0" }).ok, false, "nothing pending");
+  assert.deepEqual(sendGate({ ...base, dryRun: dry({ count: 106, campaign: { content: "match", pending: 16 } }), confirmText: "שלח 16" }), { ok: true, batch: 16 });
   assert.match(gateSources["AdminGateMail2029.jsx"], /useState\("site-updates"\)/, "the default audience is the explicitly consented one");
 });
 
