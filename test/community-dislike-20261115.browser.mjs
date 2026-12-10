@@ -76,12 +76,18 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    const available=page.getByRole('button',{name:availableLabel,exact:true});
    const selected=page.getByRole('button',{name:'סומן דיסלייק',exact:true});
    const allDislikes=page.getByRole('button',{name:/דיסלייק/});
-   const likes=page.getByRole('button',{name:'מי סימנו לייק',exact:true});
+   // The like button records at once (no confirmation); its label flips between «אהבתי» and «בטל לייק» for a member.
+   const likes=page.locator('button[aria-label="אהבתי"], button[aria-label="בטל לייק"]');
+   const likerStack=page.getByRole('button',{name:/^מי סימנו לייק/});
    const likerList=page.getByRole('region',{name:'מי סימנו לייק',exact:true});
    const expectCount=async(label,index,count)=>page.waitForFunction(({label,index,count})=>{
     const button=[...document.querySelectorAll('button[aria-label]')].filter(b=>b.getAttribute('aria-label')===label)[index];
     return button?.textContent.trim()===String(count);
    },{label,index,count},{timeout:20000});
+   const expectLikes=async(index,count)=>page.waitForFunction(({index,count})=>{
+    const button=[...document.querySelectorAll('button[aria-label="אהבתי"], button[aria-label="בטל לייק"]')][index];
+    return button?.textContent.trim()===String(count);
+   },{index,count},{timeout:20000});
    await expectCount(availableLabel,1,11);
    assert.equal(await allDislikes.count(),2);
    assert.equal(await likes.count(),2);
@@ -104,25 +110,26 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      assert.equal(await selected.nth(i).isDisabled(),true);
     }
     assert.equal((await like.innerText()).trim(),'30','a dislike does not alter the likes');
+    // Direct like: one press records it, nothing opens and nothing asks for confirmation.
     await like.click();
-    if(i===0)await likerList.getByText('חבר רשום אחר',{exact:true}).waitFor();
-    else await likerList.getByText('עדיין אין לייקים שמופיעים עם שם.',{exact:true}).waitFor();
+    await expectLikes(i,31);
+    assert.equal(await likerList.count(),0,'a like press opens no dialog');
     if(member){
-     await likerList.getByRole('button',{name:'סמן לייק',exact:true}).click();
-     await expectCount('מי סימנו לייק',i,31);
-     await likerList.getByText('בודק',{exact:true}).waitFor();
+     assert.equal(await like.getAttribute('aria-label'),'בטל לייק');
+     assert.equal(await like.getAttribute('aria-pressed'),'true');
+     // the liker avatars appear (small, overlapping) and open the list of people on press
+     await likerStack.nth(i).waitFor();
+     await likerStack.nth(i).click();
+     await likerList.getByRole('listitem').filter({hasText:/בודק$/}).waitFor();
+     await likerStack.nth(i).click();
+     await likerList.waitFor({state:'hidden'});
     }else{
-     assert.equal(await likerList.getByRole('button',{name:'סמן לייק',exact:true}).count(),0);
      // two likes from the same guest (another browser behaves the same): both count, both are listed as guests
-     await likerList.getByRole('button',{name:'סמן לייק כאורח',exact:true}).click();
-     await expectCount('מי סימנו לייק',i,31);
-     await likerList.getByText('אורח',{exact:true}).first().waitFor();
-     await likerList.getByRole('button',{name:'סמן לייק כאורח',exact:true}).click();
-     await expectCount('מי סימנו לייק',i,32);
-     assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);
+     assert.equal(await like.getAttribute('aria-label'),'אהבתי');
+     await like.click();
+     await expectLikes(i,32);
+     if(i===0){await likerStack.first().click();await likerList.getByText('אורח',{exact:true}).first().waitFor();assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);await likerStack.first().click();}
     }
-    await like.click();
-    await likerList.waitFor({state:'hidden'});
     assert.equal((await dislike.innerText()).trim(),member?'12':'11');
     if(member) assert.equal(await dislike.isDisabled(),true,'a like keeps the recorded dislike state');
    }
@@ -138,18 +145,17 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
     await available.first().click();
     await expectCount('סומן דיסלייק',0,12);
     assert.equal(disliked.size,2,'repeat after reload does not add a vote');
-    await likes.first().click();
-    const cancelLike=likerList.getByRole('button',{name:'בטל את הלייק שלי',exact:true});
+    const cancelLike=page.locator('button[aria-label="בטל לייק"]').first();
     await cancelLike.waitFor();
     fail=true;
     await cancelLike.click();
     await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).waitFor();
-    await expectCount('מי סימנו לייק',0,31);
+    await expectLikes(0,31);
     assert.equal(rows[0].reactions.community_likes,3);
     fail=false;
     await cancelLike.click();
-    await expectCount('מי סימנו לייק',0,30);
-    await likerList.getByRole('button',{name:'סמן לייק',exact:true}).waitFor();
+    await expectLikes(0,30);
+    await page.locator('button[aria-label="אהבתי"]').first().waitFor();
     assert.equal(await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).count(),0);
    }
    if(viewer==='member')assert.ok(fixture.auth.log.some(r=>r.path==='/user'&&r.status===200),'member session actually verified');

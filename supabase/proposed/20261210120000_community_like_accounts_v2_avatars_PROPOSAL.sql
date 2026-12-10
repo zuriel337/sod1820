@@ -1,0 +1,14 @@
+-- PROPOSAL ONLY — NOT APPLIED. Needs ZURIEL's exact approval (SQL gate, CLAUDE.md 0.4).
+-- Purpose: let the overlapping like avatars show profile pictures. The installed reader public.community_like_accounts_v1
+-- (md5 80b69007a2d3bc83969f607e5ec94608 on 10.12.2026) returns names only; the client already draws initial-letter circles
+-- and switches to pictures when the reader also returns `accounts` = [{name, avatar_url}] aligned with `names`.
+-- Change: add `accounts` to the returned jsonb. Same signature, same guest/historic rule («אורח», no identity), same paging.
+-- Privacy check required before apply: public.users.avatar_url must be a public profile picture (https). Rows whose value is not https are returned as null.
+-- Rollback: re-apply the installed definition (md5 above).
+-- The body below is the installed function with ONE added key; compare against the live definition before applying (md5 guard).
+-- (Full CREATE OR REPLACE body intentionally left to the pre-apply step: copy of live definition + the `accounts` aggregate shown here.)
+--
+--   'accounts', (
+--     select coalesce(jsonb_agg(jsonb_build_object('name', p.name, 'avatar_url', p.avatar_url) order by p.ord, p.created_at desc nulls last, p.user_id), '[]'::jsonb)
+--     from ( ...same page query as 'names', plus:  case when u.avatar_url ~ '^https://' then u.avatar_url end avatar_url ... ) p
+--   )
