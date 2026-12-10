@@ -13,7 +13,11 @@ import { newsletterPurpose, canReceiveNewsletter } from "../newsletter-signup/pu
 //   • תוצאה לא ודאית (timeout, רשת, 5xx, 408/409, או sending שננטש) → status=uncertain. לעולם לא נשלח שוב אוטומטית.
 //   • כשל ודאי-שלא-נשלח (429/401/403, או כשל בבדיקת זכאות) → failed עם הקידומת not_sent: וניתן להמשך בפעימה הבאה.
 //   • זכאות והסרה נקראות מחדש מ-subscribers לפני כל שליחה בודדת.
-//   • פיקסל קמפיין: טביעת תוכן נשמרת ב-segment_source של שורת הפעימה; שינוי נושא/תוכן באמצע קמפיין נעצר (409).
+//   • נעילת קמפיין אטומית: שורת בקרה אחת (campaign,'~campaign-lock') באותו אילוץ ייחודי. פעימה אחת פעילה לכל קמפיין, והיא קושרת את
+//     הקמפיין לטביעת (מטרה, מקור, נושא, תוכן) ולגודל הקהל שאושר (expected_count). נוסח אחר או קהל אחר = 409, גם בהרצה מקבילה.
+//   • מגבלת ניסיונות: MAX_ATTEMPTS לנמען (ספירה בשדה error: attempt:N). אחרי המגבלה = retry_exhausted, דורש החלטה, לא נשלח.
+//   • ביקורת תוכן לפני כל שליחה אמיתית (ובדוגמית/dry_run כדיווח): סימוני בדיקה, מסמך HTML שלם, לוגו כפול, אסימון אישי בגוף,
+//     וקישורי שיתוף/הצטרפות שעלולים לשאת אסימון אישי. קישור מסומן data-nl-share נשאר ציבורי, בלי nlid ובלי עטיפת מעקב.
 // PRODUCT_TRAFFIC_FORWARD_ATTRIBUTION_CLOSURE_V1 (Human-Gate ZURIEL 2026-09-07):
 // future broadcasts מקבלים per-send token אישי, src=nl+nlid על קישורי SOD1820,
 // ו-tracking דרך ה-endpoint הקנוני הקיים nl-track. אין endpoint/store חדש ואין backfill.
@@ -40,6 +44,11 @@ const SEND_TIMEOUT_MS = 10_000;
 const SENDS_READ_CAP = 1000;             // PostgREST page cap; at the cap we fail closed
 const KEY_RE = /^[A-Za-z0-9][A-Za-z0-9.-]{5,63}$/;   // no "_" or "%" so the LIKE lookup below is exact
 const TEST_MARKERS = /\[בדיקה\]|דוגמית אישית בלבד/;
+const MAX_ATTEMPTS = 2;                  // per recipient: the first try plus one retry, enforced from the attempt counter kept in newsletter_sends.error
+const LOCK_EMAIL = "~campaign-lock";     // control row of a campaign; never a valid address, so it can never be a recipient
+const SHARE_TEXT = /לשתף|שתפו|שתף|העבירו|הזמינו|הצטרפו/;
+const SHARE_ATTR = /\sdata-nl-share(?=[\s=>/])/i;
+const SHARE_ATTR_STRIP = /\sdata-nl-share(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?/i;
 
 const b64url = (s: string) => btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 async function hmac(email: string) {
@@ -54,8 +63,13 @@ async function siteUnsubUrl(email: string) {
   return `${SITE}/unsubscribe?e=${b64url(email)}&t=${await hmac(email)}`;
 }
 
+const stripShareMarks = (html: string) => html.replace(/<a\b[^>]*>/gi, (tag) => tag.replace(SHARE_ATTR_STRIP, ""));
+
 function trackedBodyHtml(html: string, token: string, campaign: string) {
-  return html.replace(/href=(['"])(.*?)\1/gi, (full, quote, rawHref) => {
+  // A link the author marks data-nl-share is a public share/invite link: it keeps its clean address (no nlid, no click wrapper),
+  // so copying or forwarding it cannot carry this recipient's personal token. The marker itself never reaches the recipient.
+  const marked = html.replace(/<a\b[^>]*>/gi, (tag) => SHARE_ATTR.test(tag) ? tag.replace(SHARE_ATTR_STRIP, "").replace(/\shref=/i, " hrefkeep=") : tag);
+  const rewritten = marked.replace(/href=(['"])(.*?)\1/gi, (full, quote, rawHref) => {
     try {
       if (!rawHref || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:") || rawHref.startsWith("#")) return full;
       const target = new URL(rawHref, SITE);
@@ -69,6 +83,7 @@ function trackedBodyHtml(html: string, token: string, campaign: string) {
       return full;
     }
   });
+  return rewritten.replace(/\shrefkeep=/g, " href=");
 }
 
 function wrap(html: string, unsub: string, openPixel: string, purpose = "general") {
@@ -97,6 +112,7 @@ ${openPixel ? `<img src="${openPixel}" width="1" height="1" alt="" style="displa
 </div>`;
 }
 
+
 type SendOutcome = {
   ok: boolean;
   error: string | null;
@@ -107,20 +123,26 @@ type SendOutcome = {
   status?: number;
 };
 
-async function sendOne(to: string, subject: string, html: string, token: string | null, campaign: string | null, purpose = "general"): Promise<SendOutcome> {
+// The exact message a recipient gets: canonical envelope, per-send tracking (general purpose only), signed unsubscribe.
+async function buildMessage(to: string, html: string, token: string | null, campaign: string | null, purpose = "general") {
   const unsub = await unsubUrl(to);
   const unsubSite = await siteUnsubUrl(to);
-  const bodyHtml = purpose === "general" && token && campaign ? trackedBodyHtml(html, token, campaign) : html;
+  const bodyHtml = purpose === "general" && token && campaign ? trackedBodyHtml(html, token, campaign) : stripShareMarks(html);
   const openPixel = purpose !== "general" ? "" : token && campaign
     ? `${SUPABASE_URL}/functions/v1/nl-track?e=open&t=${encodeURIComponent(token)}&c=${encodeURIComponent(campaign)}`
     : `${SUPABASE_URL}/functions/v1/email-open?c=newsletter&e=${b64url(to)}`;
+  return {
+    html: wrap(bodyHtml, unsubSite, openPixel, purpose),
+    headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
+  };
+}
+
+async function sendOne(to: string, subject: string, html: string, token: string | null, campaign: string | null, purpose = "general"): Promise<SendOutcome> {
+  const message = await buildMessage(to, html, token, campaign, purpose);
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: FROM, to, subject, html: wrap(bodyHtml, unsubSite, openPixel, purpose),
-      headers: { "List-Unsubscribe": `<${unsub}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
-    }),
+    body: JSON.stringify({ from: FROM, to, subject, html: message.html, headers: message.headers }),
     ...(typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? { signal: AbortSignal.timeout(SEND_TIMEOUT_MS) } : {}),
   });
   if (r.ok) return { ok: true, error: null, outcome: "sent", status: r.status };
@@ -131,6 +153,48 @@ async function sendOne(to: string, subject: string, html: string, token: string 
   return { ok: false, error: err, outcome, status: r.status };
 }
 
+// ---- content audit: what must be true of a newsletter before it reaches real people ------------------
+type Finding = { code: string; detail?: string };
+const attrOf = (tag: string, name: string) => {
+  const m = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i").exec(tag);
+  return m ? (m[1] ?? m[2] ?? "") : "";
+};
+const isPixel = (tag: string) => /\bwidth\s*=\s*["']?1["']?(?=[\s/>"'])/i.test(tag);
+const brandImages = (html: string) => (html.match(/<img\b[^>]*>/gi) || [])
+  .filter((tag) => !isPixel(tag) && (/logo|lockup|brand/i.test(attrOf(tag, "src")) || /סוד\s*1820/.test(attrOf(tag, "alt")))).length;
+const stripTags = (value: string) => value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+const anchors = (html: string) => Array.from(html.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi), (m) => ({ attrs: m[1], href: attrOf(m[1], "href"), text: stripTags(m[2]) }));
+const shareLike = (a: { href: string; text: string }) => SHARE_TEXT.test(a.text) || /^(https?:\/\/(www\.)?sod1820\.co\.il)?\/updates\/?(\?|#|$)/i.test(a.href);
+const ownSite = (href: string) => { try { const h = new URL(href, SITE).hostname.toLowerCase(); return h === "sod1820.co.il" || h === "www.sod1820.co.il"; } catch { return false; } };
+
+// Source: the text the author supplies. Assembled: the real envelope built for a sample recipient (what recipients actually get).
+async function auditContent(subject: string, html: string, purpose: string): Promise<{ ok: boolean; findings: Finding[]; assembled: Record<string, number> }> {
+  const findings: Finding[] = [];
+  const add = (code: string, detail?: string) => { if (!findings.some((f) => f.code === code && f.detail === detail)) findings.push({ code, ...(detail ? { detail } : {}) }); };
+  if (TEST_MARKERS.test(subject) || TEST_MARKERS.test(html)) add("test_marker");
+  if (/<!doctype|<html[\s>]|<head[\s>]|<body[\s>]/i.test(html)) add("full_document", "the envelope wraps a fragment; send the inner content only");
+  if (brandImages(html) > 0) add("duplicate_logo", "the envelope already shows the logo");
+  if (/nlid=|nl-track|newsletter-unsubscribe|\/unsubscribe\?e=/i.test(html)) add("personal_token_in_source", "a copied sample carries someone's personal link");
+  if (purpose === "general") {
+    for (const a of anchors(html)) {
+      if (!SHARE_ATTR.test(` ${a.attrs}`) && shareLike(a) && ownSite(a.href)) add("share_link_tracked", a.href.slice(0, 120));
+    }
+  }
+  const sample = await buildMessage("preview@example.invalid", html, "preview-token", "preview-campaign", purpose);
+  const final = sample.html;
+  const assembled = {
+    brand_images: brandImages(final),
+    unsubscribe_links: (final.match(/\/unsubscribe\?e=/g) || []).length,
+    tracked_links: (final.match(/nl-track\?m=click/g) || []).length,
+    full_documents: (final.match(/<!doctype|<html[\s>]/gi) || []).length,
+  };
+  if (assembled.brand_images !== 1 && !findings.some((f) => f.code === "duplicate_logo")) add("logo_count", String(assembled.brand_images));
+  if (assembled.unsubscribe_links < 1) add("no_unsubscribe_link");
+  if (assembled.full_documents > 0 && !findings.some((f) => f.code === "full_document")) add("full_document");
+  for (const a of anchors(final)) if (shareLike(a) && /nl-track|nlid=|preview-token/i.test(a.href)) add("share_link_personal_token", a.text.slice(0, 60));
+  return { ok: findings.length === 0, findings, assembled };
+}
+
 async function fingerprint(parts: string[]) {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(parts)));
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 16);
@@ -139,50 +203,104 @@ async function fingerprint(parts: string[]) {
 type SendRow = { id: string; email: string; status: string; token: string | null; queued_at: string | null; sent_at: string | null; error: string | null };
 const DONE_STATUSES = new Set(["sent", "opened", "clicked"]);
 const isDone = (r: SendRow) => !!r.sent_at || DONE_STATUSES.has(r.status);
+const attemptsOf = (r: SendRow) => Number(/attempt:(\d+)/.exec(r.error || "")?.[1]) || 1;
+const lowered = (r: SendRow) => (r.email || "").trim().toLowerCase();
 
-// Read-only: what the campaign key already holds. Used by dry_run and by every real pulse.
-async function readCampaignState(admin: any, key: string, fp: string | null, emails: string[]) {
-  const { data: prior, error: priorErr } = await admin.from("newsletter_campaigns").select("segment_source").like("segment_source", `%|k:${key}|%`).limit(500);
-  if (priorErr) return { error: "campaign_state_read_failed" } as const;
+// ---- campaign control row: one active pulse per campaign, content and audience bound atomically ----------
+type Control = { id: string; status: string; queued_at: string | null; error: string | null };
+const controlHash = (c: Control) => /(?:^|;)h:([0-9a-f]+)/.exec(c.error || "")?.[1] ?? null;
+const leaseActive = (c: Control, now: number) => {
+  const t = Date.parse(c.queued_at || "");
+  return c.status === "locked" && Number.isFinite(t) && now - t <= STALE_MS;
+};
+async function readControl(admin: any, key: string) {
+  const { data, error } = await admin.from("newsletter_sends").select("id,status,queued_at,error").eq("campaign", key).eq("email", LOCK_EMAIL).maybeSingle();
+  if (error) return { error: "campaign_state_read_failed" as const, control: null };
+  return { error: null, control: (data || null) as Control | null };
+}
+async function acquireLock(admin: any, key: string, fp: string, expected: number | null, count: number) {
+  const first = await readControl(admin, key);
+  if (first.error) return { ok: false as const, status: 503, error: first.error };
+  let control = first.control;
+  const nowIso = new Date().toISOString();
+  if (!control) {
+    // Rows without their control row = a campaign whose record was lost: never start it again as if it were new.
+    const { data: existing, error: existingErr } = await admin.from("newsletter_sends").select("id").eq("campaign", key).limit(1);
+    if (existingErr) return { ok: false as const, status: 503, error: "campaign_state_read_failed" };
+    if (Array.isArray(existing) && existing.length) {
+      // Either a campaign that just got its control row from a parallel pulse (re-read finds it), or one whose record was lost.
+      const raced = await readControl(admin, key);
+      if (raced.error) return { ok: false as const, status: 503, error: raced.error };
+      if (!raced.control) return { ok: false as const, status: 409, error: "campaign_record_missing" };
+      control = raced.control;
+    }
+  }
+  if (!control) {
+    // A new campaign is created only against an audience size the owner just confirmed, and only once (unique index).
+    if (expected == null) return { ok: false as const, status: 400, error: "expected_count_required", count };
+    if (expected !== count) return { ok: false as const, status: 409, error: "audience_count_mismatch", count };
+    const { data: ins, error: insErr } = await admin.from("newsletter_sends").insert({
+      campaign: key, email: LOCK_EMAIL, source: null, token: crypto.randomUUID(), status: "locked", queued_at: nowIso, error: `h:${fp};n:${expected}`,
+    }).select("id").single();
+    if (!insErr && ins?.id) return { ok: true as const, id: String(ins.id), created: true };
+    if (insErr?.code !== "23505") return { ok: false as const, status: 503, error: "lock_failed" };
+    const again = await readControl(admin, key);
+    if (again.error || !again.control) return { ok: false as const, status: 503, error: "lock_failed" };
+    control = again.control;
+  }
+  if (controlHash(control) !== fp) return { ok: false as const, status: 409, error: "campaign_content_changed" };
+  const staleBefore = new Date(Date.now() - STALE_MS).toISOString();
+  let q = admin.from("newsletter_sends").update({ status: "locked", queued_at: nowIso }).eq("id", control.id);
+  if (control.status === "released") q = q.eq("status", "released");
+  else if (control.status === "locked") q = q.eq("status", "locked").lt("queued_at", staleBefore);
+  else return { ok: false as const, status: 503, error: "lock_failed" };
+  const { data: got, error: gotErr } = await q.select("id");
+  if (gotErr) return { ok: false as const, status: 503, error: "lock_failed" };
+  if (!Array.isArray(got) || !got.length) return { ok: false as const, status: 409, error: "pulse_in_progress", retry_after_seconds: Math.ceil(STALE_MS / 1000) };
+  return { ok: true as const, id: String(control.id), created: false };
+}
+async function releaseLock(admin: any, id: string) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { error } = await admin.from("newsletter_sends").update({ status: "released" }).eq("id", id).eq("status", "locked");
+    if (!error) return true;
+  }
+  return false;
+}
+
+// Read-only: what the campaign key already holds. `orphans` = nobody holds the lease, so queued/sending rows are leftovers
+// of a pulse that died, not work in flight.
+async function readCampaignState(admin: any, key: string, emails: string[], orphans: boolean) {
   const { data: rows, error: rowsErr } = await admin.from("newsletter_sends").select("id,email,status,token,queued_at,sent_at,error").eq("campaign", key).limit(SENDS_READ_CAP);
   if (rowsErr) return { error: "campaign_state_read_failed" } as const;
-  const sends: SendRow[] = rows || [];
-  if (sends.length >= SENDS_READ_CAP) return { error: "sends_read_truncated" } as const;
+  if ((rows || []).length >= SENDS_READ_CAP) return { error: "sends_read_truncated" } as const;
+  const sends: SendRow[] = (rows || []).filter((r: SendRow) => r.email !== LOCK_EMAIL);
 
-  const hashes = new Set<string>();
-  for (const r of prior || []) {
-    const parts = String(r.segment_source || "").split("|");
-    if (!parts.includes(`k:${key}`)) continue;
-    const h = parts.find((p) => p.startsWith("h:"));
-    if (h) hashes.add(h.slice(2));
-  }
-  const content = fp == null ? "not_checked"
-    : hashes.size === 0 ? (sends.length ? "record_missing" : "new")
-    : hashes.size === 1 && hashes.has(fp) ? "match" : "changed";
-
-  const now = Date.now();
   const byEmail = new Map<string, SendRow>();
-  const counts = { done: 0, in_flight: 0, uncertain: 0, failed_final: 0, skipped: 0, retryable: 0, stale_queued: 0, stale_sending: 0 };
-  const staleSending: SendRow[] = [];
+  const counts = { done: 0, in_flight: 0, uncertain: 0, failed_final: 0, skipped: 0, retryable: 0, orphaned_queued: 0, orphaned_sending: 0, retry_exhausted: 0 };
+  const orphanSending: SendRow[] = [];
   const resumable = new Map<string, SendRow>();
   for (const row of sends) {
-    byEmail.set((row.email || "").trim().toLowerCase(), row);
-    const t = Date.parse(row.queued_at || "");
-    const stale = !Number.isFinite(t) || now - t > STALE_MS;
+    byEmail.set(lowered(row), row);
     if (isDone(row)) counts.done++;
-    else if (row.status === "queued") { if (stale) { counts.stale_queued++; resumable.set((row.email || "").trim().toLowerCase(), row); } else counts.in_flight++; }
-    else if (row.status === "sending") { if (stale) { counts.stale_sending++; staleSending.push(row); } else counts.in_flight++; }
+    else if (row.status === "queued") {
+      if (!orphans) counts.in_flight++;
+      else if (attemptsOf(row) < MAX_ATTEMPTS) { counts.orphaned_queued++; resumable.set(lowered(row), row); } else counts.retry_exhausted++;
+    }
+    else if (row.status === "sending") { if (!orphans) counts.in_flight++; else { counts.orphaned_sending++; orphanSending.push(row); } }
     else if (row.status === "failed") {
-      if (String(row.error || "").startsWith("not_sent:")) { counts.retryable++; resumable.set((row.email || "").trim().toLowerCase(), row); }
-      else counts.failed_final++;
+      if (!String(row.error || "").startsWith("not_sent:")) counts.failed_final++;
+      else if (attemptsOf(row) < MAX_ATTEMPTS) { counts.retryable++; resumable.set(lowered(row), row); }
+      else counts.retry_exhausted++;
     }
     else if (row.status === "skipped") counts.skipped++;
     else counts.uncertain++; // "uncertain" and any unknown status: fail closed, never resend
   }
   const resume = emails.filter((e) => resumable.has(e)).map((e) => ({ email: e, row: resumable.get(e)! }));
   const fresh = emails.filter((e) => !byEmail.has(e)).sort();
-  return { error: null, content, counts, staleSending, resume, fresh };
+  return { error: null, counts, orphanSending, resume, fresh };
 }
+
+const json422 = (error: string, extra: Record<string, unknown> = {}) => json({ error, ...extra }, 422);
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
@@ -202,6 +320,8 @@ Deno.serve(async (req) => {
     const testEmail = body.test_email ? String(body.test_email).trim().toLowerCase() : null;
     const dryRun = !!body.dry_run;
     const campaignKey = body.campaign_key == null ? "" : String(body.campaign_key).trim();
+    const expectedRaw = body.expected_count;
+    const expectedCount = Number.isInteger(expectedRaw) && expectedRaw >= 0 ? Number(expectedRaw) : null;
     let purpose: string;
     try { purpose = newsletterPurpose(body.purpose); } catch { return json({ error: "invalid_purpose" }, 400); }
 
@@ -222,15 +342,20 @@ Deno.serve(async (req) => {
     const allEmails = [...new Set(eligibleRows.map((r: { email: string }) => (r.email || "").trim().toLowerCase()).filter(Boolean))] as string[];
 
     if (dryRun) {
-      const out: Record<string, unknown> = { count: allEmails.length, max_per_run: MAX_PER_RUN };
+      const out: Record<string, unknown> = { count: allEmails.length, max_per_run: MAX_PER_RUN, audience: { purpose, source } };
+      const fp = subject && html ? await fingerprint([purpose, source ?? "", subject, html]) : null;
+      if (subject && html) { const audit = await auditContent(subject, html, purpose); out.audit = { ok: audit.ok, findings: audit.findings, assembled: audit.assembled }; }
       if (campaignKey) {
         if (!KEY_RE.test(campaignKey)) return json({ error: "invalid_campaign_key" }, 400);
-        const fp = subject && html ? await fingerprint([purpose, source ?? "", subject, html]) : null;
-        const st = await readCampaignState(admin, campaignKey, fp, allEmails);
+        const ctl = await readControl(admin, campaignKey);
+        if (ctl.error) return json({ error: ctl.error }, 503);
+        const active = !!ctl.control && leaseActive(ctl.control, Date.now());
+        const st = await readCampaignState(admin, campaignKey, allEmails, !active);
         if (st.error) return json({ error: st.error }, 503);
         const pending = st.resume.length + st.fresh.length;
-        out.campaign = { key: campaignKey, content: st.content, ...st.counts, uncertain: st.counts.uncertain + st.counts.stale_sending,
-          pending, next_batch: Math.min(pending, MAX_PER_RUN), writes: 0 };
+        const content = !ctl.control ? "new" : fp == null ? "not_checked" : controlHash(ctl.control) === fp ? "match" : "changed";
+        out.campaign = { key: campaignKey, content, pulse_active: active, ...st.counts, uncertain: st.counts.uncertain + st.counts.orphaned_sending,
+          pending, next_batch: Math.min(pending, MAX_PER_RUN), max_attempts: MAX_ATTEMPTS, writes: 0 };
       }
       return json(out);
     }
@@ -238,143 +363,159 @@ Deno.serve(async (req) => {
     if (!RESEND_KEY) return json({ error: "not_configured" });
 
     if (testEmail) {
+      const audit = await auditContent(subject, html, purpose);
       const result = await sendOne(testEmail, `[בדיקה] ${subject}`, html, null, null, purpose);
-      return json({ test: true, ok: result.ok, error: result.error });
+      return json({ test: true, ok: result.ok, error: result.error, audit: { ok: audit.ok, findings: audit.findings, assembled: audit.assembled } });
     }
 
     // ---- real broadcast pulse -------------------------------------------------------------
     if (!campaignKey) return json({ error: "campaign_key_required" }, 400);
     if (!KEY_RE.test(campaignKey)) return json({ error: "invalid_campaign_key" }, 400);
-    if (TEST_MARKERS.test(subject) || TEST_MARKERS.test(html)) return json({ error: "test_marker_present" }, 400);
+    const audit = await auditContent(subject, html, purpose);
+    if (!audit.ok) return json422("content_audit_failed", { findings: audit.findings });
 
     const fp = await fingerprint([purpose, source ?? "", subject, html]);
-    const state = await readCampaignState(admin, campaignKey, fp, allEmails);
-    if (state.error) return json({ error: state.error }, 503);
-    if (state.content === "changed") return json({ error: "campaign_content_changed" }, 409);
-    if (state.content === "record_missing") return json({ error: "campaign_record_missing" }, 409);
-    if (state.counts.in_flight > 0) return json({ error: "pulse_in_progress", in_flight: state.counts.in_flight, retry_after_seconds: Math.ceil(STALE_MS / 1000) }, 409);
+    const lock = await acquireLock(admin, campaignKey, fp, expectedCount, allEmails.length);
+    if (!lock.ok) return json({ error: lock.error, ...("count" in lock ? { count: lock.count } : {}), ...("retry_after_seconds" in lock ? { retry_after_seconds: lock.retry_after_seconds } : {}) }, lock.status);
+    let released = false;
+    const release = async () => { if (!released) released = await releaseLock(admin, lock.id); return released; };
+    try {
+      const state = await readCampaignState(admin, campaignKey, allEmails, true);
+      if (state.error) return json({ error: state.error }, 503);
 
-    // A "sending" row that outlived the platform call may or may not have reached the provider: never resend it.
-    let uncertain = state.counts.uncertain;
-    const staleBefore = new Date(Date.now() - STALE_MS).toISOString();
-    for (const row of state.staleSending) {
-      const { data: marked } = await admin.from("newsletter_sends").update({ status: "uncertain", error: "uncertain:interrupted_before_outcome" })
-        .eq("id", row.id).eq("status", "sending").lt("queued_at", staleBefore).select("id");
-      if (Array.isArray(marked) && marked.length) uncertain++;
-    }
-
-    const pendingTotal = state.resume.length + state.fresh.length;
-    const plan: { email: string; row: SendRow | null }[] = [
-      ...state.resume,
-      ...state.fresh.map((email: string) => ({ email, row: null })),
-    ].slice(0, MAX_PER_RUN);
-    const base = purpose !== "general" ? `purpose:${purpose}` : (source || "general");
-    if (!plan.length) {
-      return json({ campaign_key: campaignKey, sent: 0, failed: 0, uncertain: 0, skipped: 0, claimed_elsewhere: 0, recipients: 0, remaining: 0,
-        uncertain_total: uncertain, complete: uncertain === 0, max_per_run: MAX_PER_RUN, per_recipient_tracking: true });
-    }
-
-    const { data: campaign, error: campaignErr } = await admin.from("newsletter_campaigns").insert({
-      subject, segment_source: `${base}|k:${campaignKey}|h:${fp}`, recipients: plan.length, sent: 0, failed: 0,
-      status: "sending", sent_by: uid,
-    }).select("id").single();
-    if (campaignErr || !campaign?.id) return json({ error: "campaign_log_failed" }, 500);
-
-    const mark = async (id: string, patch: Record<string, unknown>) => {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        const { error } = await admin.from("newsletter_sends").update(patch).eq("id", id);
-        if (!error) return true;
+      // Holding the lease means no pulse is running: a "sending" row is a pulse that died or lost its bookkeeping. It may or may
+      // not have reached the provider, so it is never resent.
+      let uncertain = state.counts.uncertain;
+      for (const row of state.orphanSending) {
+        const { data: marked } = await admin.from("newsletter_sends").update({ status: "uncertain", error: "uncertain:interrupted_before_outcome" })
+          .eq("id", row.id).eq("status", "sending").select("id");
+        if (Array.isArray(marked) && marked.length) uncertain++;
       }
-      return false;
-    };
 
-    const startedAt = Date.now();
-    let sent = 0, failed = 0, newlyUncertain = 0, skipped = 0, claimedElsewhere = 0, handled = 0, bookkeepingFailed = 0, consecutiveFailures = 0;
-    let stoppedEarly: string | null = null;
-    for (const item of plan) {
-      if (Date.now() - startedAt > TIME_BUDGET_MS) { stoppedEarly = "time_budget"; break; }
-      const e = item.email;
-      let rowId = "";
-      let attempted = false;
-      try {
-        // 1) claim: nobody else can hold (campaign,email) once this succeeds.
-        const nowIso = new Date().toISOString();
-        let perToken = item.row?.token || crypto.randomUUID();
-        if (!item.row) {
-          const { data: ins, error: insErr } = await admin.from("newsletter_sends").insert({
-            campaign: campaignKey, email: e, source, token: perToken, status: "queued", queued_at: nowIso,
-          }).select("id").single();
-          if (insErr || !ins?.id) { if (insErr?.code === "23505") { claimedElsewhere++; handled++; } else failed++; continue; }
-          rowId = ins.id;
-        } else {
-          let q = admin.from("newsletter_sends").update({ status: "queued", queued_at: nowIso, failed_at: null, error: null, token: perToken })
-            .eq("id", item.row.id).eq("status", item.row.status);
-          if (item.row.status === "queued") q = q.lt("queued_at", staleBefore);
-          const { data: got, error: gotErr } = await q.select("id");
-          if (gotErr || !Array.isArray(got) || !got.length) { claimedElsewhere++; handled++; continue; }
-          rowId = item.row.id;
-        }
-
-        // 2) eligibility and unsubscribe, read again immediately before this one send.
-        const { data: fresh, error: freshErr } = await subscriberQuery().eq("email", original.get(e) || e);
-        if (freshErr || !Array.isArray(fresh)) {
-          failed++;
-          await mark(rowId, { status: "failed", failed_at: new Date().toISOString(), error: "not_sent:eligibility_recheck_failed" });
-          if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
-          continue;
-        }
-        if (!fresh.some((r: any) => canReceiveNewsletter(r, purpose))) {
-          skipped++; handled++;
-          await mark(rowId, { status: "skipped", error: "not_sent:no_longer_eligible" });
-          continue;
-        }
-
-        // 3) record that the provider call is about to start. From here on an unknown outcome is "uncertain", not "retry".
-        const { data: go, error: goErr } = await admin.from("newsletter_sends").update({ status: "sending", queued_at: new Date().toISOString() })
-          .eq("id", rowId).eq("status", "queued").select("id");
-        if (goErr || !Array.isArray(go) || !go.length) { claimedElsewhere++; handled++; continue; }
-
-        attempted = true;
-        const result = await sendOne(e, subject, html, perToken, campaignKey, purpose);
-        const at = new Date().toISOString();
-        if (result.outcome === "sent") {
-          sent++; handled++; consecutiveFailures = 0;
-          if (!await mark(rowId, { status: "sent", sent_at: at, error: null })) bookkeepingFailed++;
-        } else if (result.outcome === "rejected") {
-          failed++; handled++;
-          await mark(rowId, { status: "failed", failed_at: at, error: result.error });
-          if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
-        } else if (result.outcome === "not_sent") {
-          failed++;
-          await mark(rowId, { status: "failed", failed_at: at, error: `not_sent:${result.error}` });
-          stoppedEarly = `provider_${result.status}`; break;
-        } else {
-          newlyUncertain++; handled++;
-          await mark(rowId, { status: "uncertain", error: `uncertain:${result.error}`.slice(0, 200) });
-          if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
-        }
-      } catch (err) {
-        if (attempted && rowId) {
-          newlyUncertain++; handled++;
-          await mark(rowId, { status: "uncertain", error: `uncertain:${String(err)}`.slice(0, 200) });
-        } else {
-          failed++;
-          if (rowId) await mark(rowId, { status: "failed", failed_at: new Date().toISOString(), error: `not_sent:${String(err)}`.slice(0, 200) });
-        }
-        if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
+      const pendingTotal = state.resume.length + state.fresh.length;
+      const plan: { email: string; row: SendRow | null }[] = [
+        ...state.resume,
+        ...state.fresh.map((email: string) => ({ email, row: null })),
+      ].slice(0, MAX_PER_RUN);
+      const exhausted = state.counts.retry_exhausted;
+      if (!plan.length) {
+        const lockReleased = await release();
+        return json({ campaign_key: campaignKey, sent: 0, failed: 0, uncertain: 0, skipped: 0, claimed_elsewhere: 0, recipients: 0, remaining: 0,
+          uncertain_total: uncertain, retry_exhausted: exhausted, complete: uncertain === 0 && exhausted === 0, lock_released: lockReleased,
+          max_per_run: MAX_PER_RUN, per_recipient_tracking: true });
       }
-    }
 
-    uncertain += newlyUncertain;
-    const remaining = Math.max(0, pendingTotal - handled);
-    await admin.from("newsletter_campaigns").update({
-      sent, failed, status: newlyUncertain ? "needs_review" : failed && !sent ? "failed" : "sent",
-    }).eq("id", campaign.id);
-    return json({
-      campaign_key: campaignKey, campaign_id: campaign.id, sent, failed, uncertain: newlyUncertain, skipped, claimed_elsewhere: claimedElsewhere,
-      recipients: plan.length, remaining, uncertain_total: uncertain, complete: remaining === 0 && uncertain === 0,
-      stopped_early: stoppedEarly, bookkeeping_failed: bookkeepingFailed, max_per_run: MAX_PER_RUN, per_recipient_tracking: true,
-    });
+      const base = purpose !== "general" ? `purpose:${purpose}` : (source || "general");
+      const { data: campaign, error: campaignErr } = await admin.from("newsletter_campaigns").insert({
+        subject, segment_source: `${base}|k:${campaignKey}|h:${fp}`, recipients: plan.length, sent: 0, failed: 0,
+        status: "sending", sent_by: uid,
+      }).select("id").single();
+      if (campaignErr || !campaign?.id) return json({ error: "campaign_log_failed" }, 500);
+
+      const mark = async (id: string, patch: Record<string, unknown>) => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const { error } = await admin.from("newsletter_sends").update(patch).eq("id", id);
+          if (!error) return true;
+        }
+        return false;
+      };
+
+      const startedAt = Date.now();
+      let sent = 0, failed = 0, newlyUncertain = 0, skipped = 0, claimedElsewhere = 0, handled = 0, bookkeepingFailed = 0, consecutiveFailures = 0, newlyExhausted = 0;
+      let stoppedEarly: string | null = null;
+      for (const item of plan) {
+        if (Date.now() - startedAt > TIME_BUDGET_MS) { stoppedEarly = "time_budget"; break; }
+        const e = item.email;
+        let rowId = "";
+        let attempted = false;
+        let attempt = 1;
+        try {
+          // 1) claim: nobody else can hold (campaign,email) once this succeeds.
+          const nowIso = new Date().toISOString();
+          const perToken = item.row?.token || crypto.randomUUID();
+          if (!item.row) {
+            const { data: ins, error: insErr } = await admin.from("newsletter_sends").insert({
+              campaign: campaignKey, email: e, source, token: perToken, status: "queued", queued_at: nowIso, error: "attempt:1",
+            }).select("id").single();
+            if (insErr || !ins?.id) { if (insErr?.code === "23505") { claimedElsewhere++; handled++; } else failed++; continue; }
+            rowId = ins.id;
+          } else {
+            attempt = attemptsOf(item.row) + 1;
+            const { data: got, error: gotErr } = await admin.from("newsletter_sends")
+              .update({ status: "queued", queued_at: nowIso, failed_at: null, error: `attempt:${attempt}`, token: perToken })
+              .eq("id", item.row.id).eq("status", item.row.status).select("id");
+            if (gotErr || !Array.isArray(got) || !got.length) { claimedElsewhere++; handled++; continue; }
+            rowId = item.row.id;
+          }
+          const exhaustedNow = attempt >= MAX_ATTEMPTS;
+
+          // 2) eligibility and unsubscribe, read again immediately before this one send.
+          const { data: fresh, error: freshErr } = await subscriberQuery().eq("email", original.get(e) || e);
+          if (freshErr || !Array.isArray(fresh)) {
+            failed++; if (exhaustedNow) newlyExhausted++;
+            await mark(rowId, { status: "failed", failed_at: new Date().toISOString(), error: `not_sent:attempt:${attempt}:eligibility_recheck_failed` });
+            if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
+            continue;
+          }
+          if (!fresh.some((r: any) => canReceiveNewsletter(r, purpose))) {
+            skipped++; handled++;
+            await mark(rowId, { status: "skipped", error: "not_sent:no_longer_eligible" });
+            continue;
+          }
+
+          // 3) record that the provider call is about to start. From here on an unknown outcome is "uncertain", not "retry".
+          const { data: go, error: goErr } = await admin.from("newsletter_sends").update({ status: "sending", queued_at: new Date().toISOString() })
+            .eq("id", rowId).eq("status", "queued").select("id");
+          if (goErr || !Array.isArray(go) || !go.length) { claimedElsewhere++; handled++; continue; }
+
+          attempted = true;
+          const result = await sendOne(e, subject, html, perToken, campaignKey, purpose);
+          const at = new Date().toISOString();
+          if (result.outcome === "sent") {
+            sent++; handled++; consecutiveFailures = 0;
+            if (!await mark(rowId, { status: "sent", sent_at: at, error: null })) bookkeepingFailed++;
+          } else if (result.outcome === "rejected") {
+            failed++; handled++;
+            await mark(rowId, { status: "failed", failed_at: at, error: result.error });
+            if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
+          } else if (result.outcome === "not_sent") {
+            failed++; if (exhaustedNow) newlyExhausted++;
+            await mark(rowId, { status: "failed", failed_at: at, error: `not_sent:attempt:${attempt}:${result.error}`.slice(0, 220) });
+            stoppedEarly = `provider_${result.status}`; break;
+          } else {
+            newlyUncertain++; handled++;
+            await mark(rowId, { status: "uncertain", error: `uncertain:${result.error}`.slice(0, 200) });
+            if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
+          }
+        } catch (err) {
+          if (attempted && rowId) {
+            newlyUncertain++; handled++;
+            await mark(rowId, { status: "uncertain", error: `uncertain:${String(err)}`.slice(0, 200) });
+          } else {
+            failed++; if (attempt >= MAX_ATTEMPTS) newlyExhausted++;
+            if (rowId) await mark(rowId, { status: "failed", failed_at: new Date().toISOString(), error: `not_sent:attempt:${attempt}:${String(err)}`.slice(0, 200) });
+          }
+          if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
+        }
+      }
+
+      uncertain += newlyUncertain;
+      const remaining = Math.max(0, pendingTotal - handled - newlyExhausted);
+      const retryExhausted = exhausted + newlyExhausted;
+      await admin.from("newsletter_campaigns").update({
+        sent, failed, status: newlyUncertain ? "needs_review" : failed && !sent ? "failed" : "sent",
+      }).eq("id", campaign.id);
+      const lockReleased = await release();
+      return json({
+        campaign_key: campaignKey, campaign_id: campaign.id, sent, failed, uncertain: newlyUncertain, skipped, claimed_elsewhere: claimedElsewhere,
+        recipients: plan.length, remaining, uncertain_total: uncertain, retry_exhausted: retryExhausted,
+        complete: remaining === 0 && uncertain === 0 && retryExhausted === 0,
+        stopped_early: stoppedEarly, bookkeeping_failed: bookkeepingFailed, lock_released: lockReleased,
+        max_per_run: MAX_PER_RUN, per_recipient_tracking: true,
+      });
+    } finally {
+      await release();
+    }
   } catch (e) {
     return json({ error: String(e).slice(0, 200) }, 500);
   }
