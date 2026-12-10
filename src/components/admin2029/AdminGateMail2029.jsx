@@ -126,11 +126,11 @@ function Composer({ adminEmail, sources, onSent }) {
         <label>מקור הרשמה (לא חובה)<select value={source} onChange={e => changeAudience(setSource)(e.target.value)}><option value="">כל המקורות</option>{sources.map(row => <option key={row.source} value={row.source}>{row.source}</option>)}</select></label>
       </div>
       <label>מזהה קמפיין יציב (אותו מזהה בכל פעימות המשלוח; לא משנים נוסח או קהל תחתיו)<input dir="ltr" value={campaignKey} maxLength={64} placeholder="et-hazot-20261210" onChange={e => { setCampaignKey(e.target.value); setDry(null); setConfirm(""); }} data-admin-campaign-key="true" /></label>
-      <label><input type="checkbox" checked={rawHtml} onChange={e => { setRawHtml(e.target.checked); setDry(null); setConfirm(""); }} data-admin-raw-html="true" /> תוכן מאושר ב־HTML (קטע גוף בלבד: בלי מסמך שלם, בלי לוגו משלו; קישור שיתוף מסומן data-nl-share)</label>
-      <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea value={text} dir={rawHtml ? "ltr" : undefined} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
+      <label className="adm29-check"><input type="checkbox" checked={rawHtml} onChange={e => { setRawHtml(e.target.checked); setDry(null); setConfirm(""); }} data-admin-raw-html="true" /> תוכן מאושר ב־HTML (קטע גוף בלבד: בלי מסמך שלם, בלי לוגו משלו; קישור שיתוף מסומן data-nl-share)</label>
+      <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea className={rawHtml ? "adm29-mono" : undefined} value={text} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
     </div>
     {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong>{rawHtml
-      ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><div dir="rtl" style="font-family:Georgia,serif;line-height:1.9">${html}</div>`} style={{ width: "100%", minHeight: 320, border: 0, background: "#fff" }} />
+      ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><style>:root{color-scheme:light}body{margin:0;background:#f4f1ea;color:#1b1420}</style><div dir="rtl" style="font-family:Georgia,serif;line-height:1.9;font-size:16px">${html}</div>`} />
       : <div dangerouslySetInnerHTML={{ __html: html }} />}</div></details> : null}
     <div className="adm29-row">
       <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
@@ -138,7 +138,7 @@ function Composer({ adminEmail, sources, onSent }) {
       <button type="button" className="r29-btn is-quiet" disabled={busy != null || !subject || !html || !testEmail} onClick={() => run("test", { testEmail })} data-admin-test-send="true">{busy === "test" ? "שולח…" : "שליחת ניסיון"}</button>
     </div>
     {dry ? <p className="adm29-ok" data-admin-dry-count={dry.count}>השרת סופר {fmt(dry.count)} נמענים זכאים לקהל הזה. בכל הרצה נשלחים עד {fmt(dry.max_per_run)}.</p> : null}
-    {dry?.audit ? <div className={dry.audit.ok ? "adm29-ok" : "adm29-warn"} data-admin-audit={dry.audit.ok ? "ok" : "fail"}>
+    {dry?.audit ? <div className={`${dry.audit.ok ? "adm29-ok" : "adm29-warn"} adm29-audit`} data-admin-audit={dry.audit.ok ? "ok" : "fail"}>
       {dry.audit.ok ? <p>ביקורת תוכן: תקין · לוגו אחד · קישור הסרה קיים · אין סימוני בדיקה.</p> : <><p>ביקורת תוכן: נמצאו בעיות. שליחה חסומה עד לתיקון.</p>
         <ul>{dry.audit.findings.map((f, i) => <li key={i}><bdi dir="ltr">{f.code}</bdi>{f.detail ? ` · ${f.detail}` : ""}</li>)}</ul></>}
     </div> : null}

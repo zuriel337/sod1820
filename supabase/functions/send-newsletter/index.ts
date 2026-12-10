@@ -16,6 +16,8 @@ import { newsletterPurpose, canReceiveNewsletter } from "../newsletter-signup/pu
 //   • נעילת קמפיין אטומית: שורת בקרה אחת (campaign,'~campaign-lock') באותו אילוץ ייחודי. פעימה אחת פעילה לכל קמפיין, והיא קושרת את
 //     הקמפיין לטביעת (מטרה, מקור, נושא, תוכן) ולגודל הקהל שאושר (expected_count). נוסח אחר או קהל אחר = 409, גם בהרצה מקבילה.
 //   • מגבלת ניסיונות: MAX_ATTEMPTS לנמען (ספירה בשדה error: attempt:N). אחרי המגבלה = retry_exhausted, דורש החלטה, לא נשלח.
+//   • קבוצת הנמענים נשמרת בתחילת הקמפיין: בפעימה הראשונה נרשמת שורה planned לכל נמען זכאי באותו רגע (פעולה אחת). מצטרפים
+//     מאוחרים לא נכנסים לקמפיין פעיל, והסרה נבדקת מחדש לפני כל שליחה. שורת newsletter_campaigns אחת לקמפיין, מתעדכנת מצטברת.
 //   • ביקורת תוכן לפני כל שליחה אמיתית (ובדוגמית/dry_run כדיווח): סימוני בדיקה, מסמך HTML שלם, לוגו כפול, אסימון אישי בגוף,
 //     וקישורי שיתוף/הצטרפות שעלולים לשאת אסימון אישי. קישור מסומן data-nl-share נשאר ציבורי, בלי nlid ובלי עטיפת מעקב.
 // PRODUCT_TRAFFIC_FORWARD_ATTRIBUTION_CLOSURE_V1 (Human-Gate ZURIEL 2026-09-07):
@@ -203,12 +205,19 @@ async function fingerprint(parts: string[]) {
 type SendRow = { id: string; email: string; status: string; token: string | null; queued_at: string | null; sent_at: string | null; error: string | null };
 const DONE_STATUSES = new Set(["sent", "opened", "clicked"]);
 const isDone = (r: SendRow) => !!r.sent_at || DONE_STATUSES.has(r.status);
-const attemptsOf = (r: SendRow) => Number(/attempt:(\d+)/.exec(r.error || "")?.[1]) || 1;
+const attemptsOf = (r: SendRow) => r.status === "planned" ? 0 : Number(/attempt:(\d+)/.exec(r.error || "")?.[1]) || 1;
 const lowered = (r: SendRow) => (r.email || "").trim().toLowerCase();
 
 // ---- campaign control row: one active pulse per campaign, content and audience bound atomically ----------
 type Control = { id: string; status: string; queued_at: string | null; error: string | null };
 const controlHash = (c: Control) => /(?:^|;)h:([0-9a-f]+)/.exec(c.error || "")?.[1] ?? null;
+const ctlField = (c: Control, field: string) => new RegExp(`(?:^|;)${field}:([^;]*)`).exec(c.error || "")?.[1] ?? null;
+const ctlPatch = (c: Control, patch: Record<string, string>) => {
+  const fields = new Map<string, string>();
+  for (const part of String(c.error || "").split(";")) { const i = part.indexOf(":"); if (i > 0) fields.set(part.slice(0, i), part.slice(i + 1)); }
+  for (const [k, v] of Object.entries(patch)) fields.set(k, v);
+  return Array.from(fields, ([k, v]) => `${k}:${v}`).join(";");
+};
 const leaseActive = (c: Control, now: number) => {
   const t = Date.parse(c.queued_at || "");
   return c.status === "locked" && Number.isFinite(t) && now - t <= STALE_MS;
@@ -240,9 +249,9 @@ async function acquireLock(admin: any, key: string, fp: string, expected: number
     if (expected == null) return { ok: false as const, status: 400, error: "expected_count_required", count };
     if (expected !== count) return { ok: false as const, status: 409, error: "audience_count_mismatch", count };
     const { data: ins, error: insErr } = await admin.from("newsletter_sends").insert({
-      campaign: key, email: LOCK_EMAIL, source: null, token: crypto.randomUUID(), status: "locked", queued_at: nowIso, error: `h:${fp};n:${expected}`,
+      campaign: key, email: LOCK_EMAIL, source: null, token: crypto.randomUUID(), status: "locked", queued_at: nowIso, error: `h:${fp};n:${expected};s:0`,
     }).select("id").single();
-    if (!insErr && ins?.id) return { ok: true as const, id: String(ins.id), created: true };
+    if (!insErr && ins?.id) return { ok: true as const, id: String(ins.id), created: true, control: { id: String(ins.id), status: "locked", queued_at: nowIso, error: `h:${fp};n:${expected};s:0` } as Control };
     if (insErr?.code !== "23505") return { ok: false as const, status: 503, error: "lock_failed" };
     const again = await readControl(admin, key);
     if (again.error || !again.control) return { ok: false as const, status: 503, error: "lock_failed" };
@@ -257,7 +266,7 @@ async function acquireLock(admin: any, key: string, fp: string, expected: number
   const { data: got, error: gotErr } = await q.select("id");
   if (gotErr) return { ok: false as const, status: 503, error: "lock_failed" };
   if (!Array.isArray(got) || !got.length) return { ok: false as const, status: 409, error: "pulse_in_progress", retry_after_seconds: Math.ceil(STALE_MS / 1000) };
-  return { ok: true as const, id: String(control.id), created: false };
+  return { ok: true as const, id: String(control.id), created: false, control: control as Control };
 }
 async function releaseLock(admin: any, id: string) {
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -268,36 +277,35 @@ async function releaseLock(admin: any, id: string) {
 }
 
 // Read-only: what the campaign key already holds. `orphans` = nobody holds the lease, so queued/sending rows are leftovers
-// of a pulse that died, not work in flight.
-async function readCampaignState(admin: any, key: string, emails: string[], orphans: boolean) {
+// of a pulse that died, not work in flight. `planned` rows are the recipient snapshot taken when the campaign started.
+async function readCampaignState(admin: any, key: string, orphans: boolean) {
   const { data: rows, error: rowsErr } = await admin.from("newsletter_sends").select("id,email,status,token,queued_at,sent_at,error").eq("campaign", key).limit(SENDS_READ_CAP);
   if (rowsErr) return { error: "campaign_state_read_failed" } as const;
   if ((rows || []).length >= SENDS_READ_CAP) return { error: "sends_read_truncated" } as const;
   const sends: SendRow[] = (rows || []).filter((r: SendRow) => r.email !== LOCK_EMAIL);
 
-  const byEmail = new Map<string, SendRow>();
-  const counts = { done: 0, in_flight: 0, uncertain: 0, failed_final: 0, skipped: 0, retryable: 0, orphaned_queued: 0, orphaned_sending: 0, retry_exhausted: 0 };
+  const counts = { total: sends.length, planned: 0, done: 0, in_flight: 0, uncertain: 0, failed_final: 0, skipped: 0, retryable: 0, orphaned_queued: 0, orphaned_sending: 0, retry_exhausted: 0 };
   const orphanSending: SendRow[] = [];
-  const resumable = new Map<string, SendRow>();
+  const resume: SendRow[] = [];
+  const planned: SendRow[] = [];
   for (const row of sends) {
-    byEmail.set(lowered(row), row);
     if (isDone(row)) counts.done++;
+    else if (row.status === "planned") { counts.planned++; planned.push(row); }
     else if (row.status === "queued") {
       if (!orphans) counts.in_flight++;
-      else if (attemptsOf(row) < MAX_ATTEMPTS) { counts.orphaned_queued++; resumable.set(lowered(row), row); } else counts.retry_exhausted++;
+      else if (attemptsOf(row) < MAX_ATTEMPTS) { counts.orphaned_queued++; resume.push(row); } else counts.retry_exhausted++;
     }
     else if (row.status === "sending") { if (!orphans) counts.in_flight++; else { counts.orphaned_sending++; orphanSending.push(row); } }
     else if (row.status === "failed") {
       if (!String(row.error || "").startsWith("not_sent:")) counts.failed_final++;
-      else if (attemptsOf(row) < MAX_ATTEMPTS) { counts.retryable++; resumable.set(lowered(row), row); }
+      else if (attemptsOf(row) < MAX_ATTEMPTS) { counts.retryable++; resume.push(row); }
       else counts.retry_exhausted++;
     }
     else if (row.status === "skipped") counts.skipped++;
     else counts.uncertain++; // "uncertain" and any unknown status: fail closed, never resend
   }
-  const resume = emails.filter((e) => resumable.has(e)).map((e) => ({ email: e, row: resumable.get(e)! }));
-  const fresh = emails.filter((e) => !byEmail.has(e)).sort();
-  return { error: null, counts, orphanSending, resume, fresh };
+  const byEmail = (a: SendRow, b: SendRow) => lowered(a).localeCompare(lowered(b));
+  return { error: null, counts, orphanSending, resume: resume.sort(byEmail), planned: planned.sort(byEmail) };
 }
 
 const json422 = (error: string, extra: Record<string, unknown> = {}) => json({ error, ...extra }, 422);
@@ -350,11 +358,12 @@ Deno.serve(async (req) => {
         const ctl = await readControl(admin, campaignKey);
         if (ctl.error) return json({ error: ctl.error }, 503);
         const active = !!ctl.control && leaseActive(ctl.control, Date.now());
-        const st = await readCampaignState(admin, campaignKey, allEmails, !active);
+        const st = await readCampaignState(admin, campaignKey, !active);
         if (st.error) return json({ error: st.error }, 503);
-        const pending = st.resume.length + st.fresh.length;
+        const snapshot = !!ctl.control && ctlField(ctl.control, "s") === "1";
+        const pending = snapshot ? st.resume.length + st.planned.length : allEmails.length;
         const content = !ctl.control ? "new" : fp == null ? "not_checked" : controlHash(ctl.control) === fp ? "match" : "changed";
-        out.campaign = { key: campaignKey, content, pulse_active: active, ...st.counts, uncertain: st.counts.uncertain + st.counts.orphaned_sending,
+        out.campaign = { key: campaignKey, content, pulse_active: active, snapshot, ...st.counts, uncertain: st.counts.uncertain + st.counts.orphaned_sending,
           pending, next_batch: Math.min(pending, MAX_PER_RUN), max_attempts: MAX_ATTEMPTS, writes: 0 };
       }
       return json(out);
@@ -380,37 +389,55 @@ Deno.serve(async (req) => {
     let released = false;
     const release = async () => { if (!released) released = await releaseLock(admin, lock.id); return released; };
     try {
-      const state = await readCampaignState(admin, campaignKey, allEmails, true);
+      let control: Control = lock.control;
+      const setControl = async (patch: Record<string, string>) => {
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const next = ctlPatch(control, patch);
+          const { error } = await admin.from("newsletter_sends").update({ error: next }).eq("id", lock.id).eq("status", "locked");
+          if (!error) { control = { ...control, error: next }; return true; }
+        }
+        return false;
+      };
+
+      // 1) one campaign record for the whole campaign (metrics are cumulative, not one row per pulse)
+      const total = Number(ctlField(control, "n"));
+      let campaignId = ctlField(control, "c");
+      if (!campaignId) {
+        const base = purpose !== "general" ? `purpose:${purpose}` : (source || "general");
+        const { data: campaign, error: campaignErr } = await admin.from("newsletter_campaigns").insert({
+          subject, segment_source: `${base}|k:${campaignKey}|h:${fp}`, recipients: total, sent: 0, failed: 0, status: "sending", sent_by: uid,
+        }).select("id").single();
+        if (campaignErr || !campaign?.id) return json({ error: "campaign_log_failed" }, 500);
+        campaignId = String(campaign.id);
+        if (!await setControl({ c: campaignId })) return json({ error: "lock_failed" }, 503);
+      }
+
+      // 2) recipient snapshot, once, at the start: every address eligible right now gets a "planned" row in a single statement
+      if (ctlField(control, "s") !== "1") {
+        if (allEmails.length !== total) return json({ error: "audience_count_mismatch", count: allEmails.length }, 409);
+        const { data: existing, error: existingErr } = await admin.from("newsletter_sends").select("id,email").eq("campaign", campaignKey).limit(2);
+        if (existingErr) return json({ error: "campaign_state_read_failed" }, 503);
+        if (!(existing || []).some((r: { email: string }) => r.email !== LOCK_EMAIL)) {
+          const at = new Date().toISOString();
+          const { error: snapErr } = await admin.from("newsletter_sends").insert([...allEmails].sort().map((email) => ({
+            campaign: campaignKey, email, source, token: crypto.randomUUID(), status: "planned", queued_at: at, error: "attempt:0",
+          })));
+          if (snapErr) return json({ error: "snapshot_failed" }, 503);
+        }
+        if (!await setControl({ s: "1" })) return json({ error: "lock_failed" }, 503);
+      }
+
+      const state = await readCampaignState(admin, campaignKey, true);
       if (state.error) return json({ error: state.error }, 503);
 
       // Holding the lease means no pulse is running: a "sending" row is a pulse that died or lost its bookkeeping. It may or may
       // not have reached the provider, so it is never resent.
-      let uncertain = state.counts.uncertain;
       for (const row of state.orphanSending) {
-        const { data: marked } = await admin.from("newsletter_sends").update({ status: "uncertain", error: "uncertain:interrupted_before_outcome" })
-          .eq("id", row.id).eq("status", "sending").select("id");
-        if (Array.isArray(marked) && marked.length) uncertain++;
+        await admin.from("newsletter_sends").update({ status: "uncertain", error: "uncertain:interrupted_before_outcome" }).eq("id", row.id).eq("status", "sending");
       }
 
-      const pendingTotal = state.resume.length + state.fresh.length;
-      const plan: { email: string; row: SendRow | null }[] = [
-        ...state.resume,
-        ...state.fresh.map((email: string) => ({ email, row: null })),
-      ].slice(0, MAX_PER_RUN);
-      const exhausted = state.counts.retry_exhausted;
-      if (!plan.length) {
-        const lockReleased = await release();
-        return json({ campaign_key: campaignKey, sent: 0, failed: 0, uncertain: 0, skipped: 0, claimed_elsewhere: 0, recipients: 0, remaining: 0,
-          uncertain_total: uncertain, retry_exhausted: exhausted, complete: uncertain === 0 && exhausted === 0, lock_released: lockReleased,
-          max_per_run: MAX_PER_RUN, per_recipient_tracking: true });
-      }
-
-      const base = purpose !== "general" ? `purpose:${purpose}` : (source || "general");
-      const { data: campaign, error: campaignErr } = await admin.from("newsletter_campaigns").insert({
-        subject, segment_source: `${base}|k:${campaignKey}|h:${fp}`, recipients: plan.length, sent: 0, failed: 0,
-        status: "sending", sent_by: uid,
-      }).select("id").single();
-      if (campaignErr || !campaign?.id) return json({ error: "campaign_log_failed" }, 500);
+      const pendingTotal = state.resume.length + state.planned.length;
+      const plan = [...state.resume, ...state.planned].slice(0, MAX_PER_RUN);
 
       const mark = async (id: string, patch: Record<string, unknown>) => {
         for (let attempt = 0; attempt < 2; attempt++) {
@@ -423,30 +450,19 @@ Deno.serve(async (req) => {
       const startedAt = Date.now();
       let sent = 0, failed = 0, newlyUncertain = 0, skipped = 0, claimedElsewhere = 0, handled = 0, bookkeepingFailed = 0, consecutiveFailures = 0, newlyExhausted = 0;
       let stoppedEarly: string | null = null;
-      for (const item of plan) {
+      for (const row of plan) {
         if (Date.now() - startedAt > TIME_BUDGET_MS) { stoppedEarly = "time_budget"; break; }
-        const e = item.email;
-        let rowId = "";
+        const e = lowered(row);
+        const rowId = row.id;
         let attempted = false;
-        let attempt = 1;
+        const attempt = attemptsOf(row) + 1;
         try {
-          // 1) claim: nobody else can hold (campaign,email) once this succeeds.
-          const nowIso = new Date().toISOString();
-          const perToken = item.row?.token || crypto.randomUUID();
-          if (!item.row) {
-            const { data: ins, error: insErr } = await admin.from("newsletter_sends").insert({
-              campaign: campaignKey, email: e, source, token: perToken, status: "queued", queued_at: nowIso, error: "attempt:1",
-            }).select("id").single();
-            if (insErr || !ins?.id) { if (insErr?.code === "23505") { claimedElsewhere++; handled++; } else failed++; continue; }
-            rowId = ins.id;
-          } else {
-            attempt = attemptsOf(item.row) + 1;
-            const { data: got, error: gotErr } = await admin.from("newsletter_sends")
-              .update({ status: "queued", queued_at: nowIso, failed_at: null, error: `attempt:${attempt}`, token: perToken })
-              .eq("id", item.row.id).eq("status", item.row.status).select("id");
-            if (gotErr || !Array.isArray(got) || !got.length) { claimedElsewhere++; handled++; continue; }
-            rowId = item.row.id;
-          }
+          // 1) claim: compare-and-set on the row's current status; only one worker can move it to queued.
+          const perToken = row.token || crypto.randomUUID();
+          const { data: got, error: gotErr } = await admin.from("newsletter_sends")
+            .update({ status: "queued", queued_at: new Date().toISOString(), failed_at: null, error: `attempt:${attempt}`, token: perToken })
+            .eq("id", rowId).eq("status", row.status).select("id");
+          if (gotErr || !Array.isArray(got) || !got.length) { claimedElsewhere++; handled++; continue; }
           const exhaustedNow = attempt >= MAX_ATTEMPTS;
 
           // 2) eligibility and unsubscribe, read again immediately before this one send.
@@ -488,28 +504,34 @@ Deno.serve(async (req) => {
             if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
           }
         } catch (err) {
-          if (attempted && rowId) {
+          if (attempted) {
             newlyUncertain++; handled++;
             await mark(rowId, { status: "uncertain", error: `uncertain:${String(err)}`.slice(0, 200) });
           } else {
             failed++; if (attempt >= MAX_ATTEMPTS) newlyExhausted++;
-            if (rowId) await mark(rowId, { status: "failed", failed_at: new Date().toISOString(), error: `not_sent:attempt:${attempt}:${String(err)}`.slice(0, 200) });
+            await mark(rowId, { status: "failed", failed_at: new Date().toISOString(), error: `not_sent:attempt:${attempt}:${String(err)}`.slice(0, 200) });
           }
           if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
         }
       }
 
-      uncertain += newlyUncertain;
-      const remaining = Math.max(0, pendingTotal - handled - newlyExhausted);
-      const retryExhausted = exhausted + newlyExhausted;
+      // Exact totals come from a fresh read of the campaign's rows, not from running sums; the arithmetic is only the fallback.
+      const after = await readCampaignState(admin, campaignKey, true);
+      const fallbackPending = Math.max(0, pendingTotal - handled - newlyExhausted);
+      const remaining = after.error ? fallbackPending : after.resume.length + after.planned.length;
+      const uncertainTotal = after.error ? state.counts.uncertain + state.orphanSending.length + newlyUncertain : after.counts.uncertain + after.orphanSending.length;
+      const retryExhausted = after.error ? state.counts.retry_exhausted + newlyExhausted : after.counts.retry_exhausted;
+      const unrecorded = after.error ? bookkeepingFailed : after.orphanSending.length;
+      const sentTotal = after.error ? state.counts.done + sent : after.counts.done + after.orphanSending.length;
+      const failedTotal = after.error ? state.counts.failed_final + failed : after.counts.failed_final + after.counts.retryable + after.counts.retry_exhausted;
+      const complete = remaining === 0 && uncertainTotal === 0 && retryExhausted === 0 && unrecorded === 0;
       await admin.from("newsletter_campaigns").update({
-        sent, failed, status: newlyUncertain ? "needs_review" : failed && !sent ? "failed" : "sent",
-      }).eq("id", campaign.id);
+        sent: sentTotal, failed: failedTotal, status: complete ? "sent" : remaining > 0 ? "sending" : "needs_review",
+      }).eq("id", campaignId);
       const lockReleased = await release();
       return json({
-        campaign_key: campaignKey, campaign_id: campaign.id, sent, failed, uncertain: newlyUncertain, skipped, claimed_elsewhere: claimedElsewhere,
-        recipients: plan.length, remaining, uncertain_total: uncertain, retry_exhausted: retryExhausted,
-        complete: remaining === 0 && uncertain === 0 && retryExhausted === 0,
+        campaign_key: campaignKey, campaign_id: campaignId, snapshot_total: total, sent, failed, uncertain: newlyUncertain, skipped, claimed_elsewhere: claimedElsewhere,
+        recipients: plan.length, remaining, uncertain_total: uncertainTotal, retry_exhausted: retryExhausted, complete,
         stopped_early: stoppedEarly, bookkeeping_failed: bookkeepingFailed, lock_released: lockReleased,
         max_per_run: MAX_PER_RUN, per_recipient_tracking: true,
       });

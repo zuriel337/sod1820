@@ -904,6 +904,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
@@ -914,8 +915,7 @@
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
-    "test/finding-share-preview-2029.test.mjs",
-    "test/first-words-2029.test.mjs"
+    "test/finding-share-preview-2029.test.mjs"
    ]
   },
   {
@@ -2597,7 +2597,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -2608,7 +2607,8 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs"
+    "test/number-calculator-return-2029.test.mjs",
+    "test/post-one-tree-measures-2029.browser.test.mjs"
    ]
   },
   {
@@ -3358,6 +3358,7 @@
    "tests": [
     "test/adsense-gating-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
+    "test/article-first-visual-continuity-2029.browser.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -3366,8 +3367,7 @@
     "test/global-living-ribbon-2029.browser.py",
     "test/home-atmosphere-preload-2029.test.mjs",
     "test/home-first-words-2029.browser.mjs",
-    "test/home-live-updates-2029.test.mjs",
-    "test/home-loading-admission-2029.browser.mjs"
+    "test/home-live-updates-2029.test.mjs"
    ]
   },
   {
@@ -3527,12 +3527,12 @@
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/crawl-block-reason-2029.test.mjs",
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-occurrence-identity.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/gematria-clickable-everywhere-2029.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -4312,14 +4312,14 @@
     "test/analytics-title-entities-337-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-document-2029.test.mjs",
+    "test/article-first-visual-continuity-2029.browser.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
     "test/post-clickable-gematria-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
     "test/post-connections-page-help-2029.test.mjs",
     "test/post-follow-panel-2029.test.mjs",
-    "test/post-left-tree-rail-2029.test.mjs",
-    "test/post-one-tree-measures-2029.browser.test.mjs"
+    "test/post-left-tree-rail-2029.test.mjs"
    ]
   },
   {

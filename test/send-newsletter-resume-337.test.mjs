@@ -27,7 +27,7 @@ const tick = () => new Promise((resolve) => setImmediate(resolve));
 // ---- in-memory Postgres stand-in ------------------------------------------------------------
 function makeDb({ subscribers = [], role = 'admin' } = {}) {
   const t = { subscribers, newsletter_sends: [], newsletter_campaigns: [], users: [{ id: 'admin-1', role }] };
-  const db = { t, writes: 0, faults: { update: () => null, readSends: false }, hooks: { beforeInsert: () => {} }, clock: { now: Date.now() }, nextId: 1000 };
+  const db = { t, writes: 0, faults: { update: () => null, readSends: false }, hooks: { beforeInsert: () => {}, beforeUpdate: () => {} }, clock: { now: Date.now() }, nextId: 1000 };
   const iso = () => new Date(db.clock.now).toISOString();
   const like = (value, pattern) => new RegExp('^' + pattern.replace(/[.*+?^${}()|[\]\\]/g, (c) => (c === '%' ? c : '\\' + c)).replace(/%/g, '.*') + '$').test(String(value ?? ''));
   function builder(table) {
@@ -38,6 +38,14 @@ function makeDb({ subscribers = [], role = 'admin' } = {}) {
       if (!rows) return { data: null, error: { message: `no table ${table}` } };
       if (table === 'newsletter_sends' && q.op === 'select' && db.faults.readSends) return { data: null, error: { message: 'read failed' } };
       if (q.op === 'insert') {
+        if (Array.isArray(q.payload)) { // one statement, all or nothing, like Postgres
+          if (db.faults.insertMany) return { data: null, error: { message: 'insert failed' } };
+          const batch = q.payload.map((p) => ({ ...p }));
+          for (const row of batch) if (rows.some((r) => r.campaign === row.campaign && r.email === row.email) || rows.some((r) => r.token && r.token === row.token)) return { data: null, error: { code: '23505', message: 'duplicate key' } };
+          for (const row of batch) { row.id = crypto.randomUUID(); row.queued_at ??= iso(); row.sent_at ??= null; row.failed_at ??= null; row.error ??= null; rows.push(row); }
+          db.writes++; db.batchInserts = (db.batchInserts || 0) + 1;
+          return { data: null, error: null };
+        }
         db.hooks.beforeInsert(table, q.payload);
         const row = { ...q.payload };
         if (table === 'newsletter_sends') {
@@ -48,6 +56,7 @@ function makeDb({ subscribers = [], role = 'admin' } = {}) {
         return q.one ? { data: { ...row }, error: null } : { data: q.returning ? [{ ...row }] : null, error: null };
       }
       if (q.op === 'update') {
+        db.hooks.beforeUpdate(table, q.payload, rows, q.filters);
         const hit = rows.filter(test); const patch = q.payload;
         const fault = hit.length ? db.faults.update(table, patch, hit[0]) : null;
         if (fault) return { data: null, error: { message: fault } };
@@ -63,7 +72,7 @@ function makeDb({ subscribers = [], role = 'admin' } = {}) {
       select() { if (q.op !== 'select') q.returning = true; return api; },
       insert(payload) { q.op = 'insert'; q.payload = payload; return api; },
       update(payload) { q.op = 'update'; q.payload = payload; return api; },
-      eq(col, val) { q.filters.push((r) => r[col] === val); return api; },
+      eq(col, val) { q.filters.push((r) => r[col] === val || (r[col] != null && val != null && String(r[col]) === String(val))); return api; },
       lt(col, val) { q.filters.push((r) => r[col] != null && r[col] < val); return api; },
       like(col, pattern) { q.filters.push((r) => like(r[col], pattern)); return api; },
       contains(col, arr) { q.filters.push((r) => Array.isArray(r[col]) && arr.every((x) => r[col].includes(x))); return api; },
@@ -173,8 +182,11 @@ test('one campaign across pulses: 100 eligible → 45 + 45 + 10, nobody twice, t
   assert.equal(h.sent.length, 100); assert.ok(unique(h.to()));
   assert.equal(rowsOf(db, 'sent').length, 100);
   assert.ok(db.t.newsletter_sends.every((r) => r.campaign === KEY), 'every row carries the one stable campaign key');
-  assert.equal(db.t.newsletter_campaigns.length, 3, 'one summary row per pulse that sent, none for the empty one');
-  assert.ok(db.t.newsletter_campaigns.every((c) => c.segment_source.includes(`|k:${KEY}|h:`)));
+  assert.equal(db.t.newsletter_campaigns.length, 1, 'one campaign record for the whole campaign, updated cumulatively');
+  const camp = db.t.newsletter_campaigns[0];
+  assert.deepEqual([camp.recipients, camp.sent, camp.failed, camp.status], [100, 100, 0, 'sent']);
+  assert.ok(camp.segment_source.includes(`|k:${KEY}|h:`));
+  assert.equal(db.batchInserts, 1, 'the recipient snapshot is written once, in one statement');
 });
 
 test('a repeated pulse after a completed campaign cannot resend (the original bug)', async () => {
@@ -246,19 +258,50 @@ test('a campaign whose control row disappeared is not restarted as if it were ne
   const r = await h.pulse({ html: HTML + '<p>other</p>' }); assert.equal(r.status, 409); assert.equal(r.body.error, 'campaign_record_missing');
 });
 
-test('claim happens before the provider call: an address another worker claims at the last moment is skipped, not sent', async () => {
+test('claim happens before the provider call: a row another worker takes at the last moment is skipped, not sent', async () => {
   const db = makeDb({ subscribers: subs(3) }); const h = await boot(db);
   let raced = false;
-  db.hooks.beforeInsert = (table, row) => {
-    if (table === 'newsletter_sends' && row.email === 'u002@example.invalid' && !raced) {
-      raced = true; // the other worker's claim lands first, exactly between our state read and our insert
-      db.t.newsletter_sends.push({ id: 'other', campaign: KEY, email: row.email, token: 'other-token', status: 'sending', queued_at: new Date(db.clock.now).toISOString(), sent_at: null, error: null });
+  db.hooks.beforeUpdate = (table, patch, rows) => {
+    if (table === 'newsletter_sends' && patch.status === 'queued' && !raced) {
+      const row = rows.find((x) => x.email === 'u002@example.invalid');
+      if (row && row.status === 'planned') { raced = true; row.status = 'sending'; } // the other worker's claim lands first
     }
   };
   const r = await h.pulse();
   assert.equal(r.status, 200); assert.equal(r.body.claimed_elsewhere, 1); assert.equal(r.body.sent, 2);
   assert.deepEqual(h.to().sort(), ['u001@example.invalid', 'u003@example.invalid']);
   assert.equal(db.t.newsletter_sends.filter((x) => x.email === 'u002@example.invalid').length, 1, 'one row, the other worker\'s');
+});
+
+test('recipient snapshot: addresses that join after the campaign started are not added; one that opted out is skipped', async () => {
+  const db = makeDb({ subscribers: subs(60) }); const h = await boot(db);
+  const first = await h.pulse(); assert.equal(first.body.snapshot_total, 60);
+  assert.equal(rowsOf(db, 'planned').length, 15);
+  db.t.subscribers.push(sub(61), sub(62)); // joined after the start
+  Object.assign(db.t.subscribers[50], { active: false, unsubscribed_at: '2026-12-10T10:00:00Z' }); // u051 opted out after the start
+  const next = await h.pulse(); assert.equal(next.body.sent, 14); assert.equal(next.body.skipped, 1); assert.equal(next.body.complete, true);
+  assert.ok(!h.to().includes('u061@example.invalid') && !h.to().includes('u062@example.invalid'));
+  assert.ok(!h.to().includes('u051@example.invalid'));
+  const dry = await h.call({ dry_run: true, campaign_key: KEY, subject: SUBJECT, html: HTML });
+  assert.equal(dry.body.campaign.snapshot, true); assert.equal(dry.body.campaign.pending, 0); assert.equal(dry.body.count, 61, 'the live audience is shown, the campaign keeps its own');
+});
+
+test('snapshot is all-or-nothing: a failed snapshot writes no recipients and the next pulse retries it', async () => {
+  const db = makeDb({ subscribers: subs(5) }); const h = await boot(db);
+  db.faults.insertMany = true;
+  const bad = await h.pulse(); assert.equal(bad.status, 503); assert.equal(bad.body.error, 'snapshot_failed'); assert.equal(h.sent.length, 0);
+  assert.equal(rowsOf(db).filter((x) => x.email !== '~campaign-lock').length, 0);
+  assert.equal(db.t.newsletter_sends.find((x) => x.email === '~campaign-lock').status, 'released', 'the lock is released after the failure');
+  db.faults.insertMany = false;
+  const ok = await h.pulse(); assert.equal(ok.status, 200); assert.equal(ok.body.sent, 5); assert.equal(db.t.newsletter_campaigns.length, 1, 'the campaign record is reused, not duplicated');
+  Object.assign(db.t.subscribers[0], { active: false });
+});
+
+test('a campaign cannot be started when the audience changed between the count the owner confirmed and the snapshot retry', async () => {
+  const db = makeDb({ subscribers: subs(5) }); const h = await boot(db);
+  db.faults.insertMany = true; await h.pulse(); db.faults.insertMany = false;
+  db.t.subscribers.push(sub(6));
+  const r = await h.pulse(); assert.equal(r.status, 409); assert.equal(r.body.error, 'audience_count_mismatch'); assert.equal(h.sent.length, 0);
 });
 
 test('unsubscribe is honoured immediately before each send, and between pulses', async () => {
