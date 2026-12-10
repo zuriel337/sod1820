@@ -41,6 +41,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -132,6 +133,7 @@
     "למקור ולהקשר",
     "לנסות שוב",
     "מה המדדים האלה אומרים?",
+    "מי סימנו לייק",
     "מלח",
     "מלך ישראל",
     "מעקב ייפתח בהמשך",
@@ -227,6 +229,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -345,6 +348,7 @@
     "מה המדדים האלה אומרים?",
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מחיקת הטיוטה המקומית",
+    "מי סימנו לייק",
     "מלח",
     "מלך ישראל",
     "מעקב ייפתח בהמשך",
@@ -380,8 +384,7 @@
     "קו תחתון",
     "רגיל",
     "רישום המכשיר הזה",
-    "רענון מהמקור",
-    "שיתוף"
+    "רענון מהמקור"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -1030,6 +1033,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -1066,6 +1070,7 @@
     "העתק קישור",
     "חזרה לשיחה",
     "לכל השיחות",
+    "מי סימנו לייק",
     "ניסיון נוסף",
     "ניקוי הסינון",
     "ניקוי עיצוב",
@@ -3941,6 +3946,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -3998,20 +4004,27 @@
     "users.update"
    ],
    "buttons": [
+    "&#8249;",
+    "&#8250;",
     "×",
     "אימוג׳ים",
     "ביטול",
     "ביטול מעקב",
+    "הבא",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "הפעל התראות",
+    "הקודם",
     "חזרה לשיחה",
+    "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
     "ניקוי עיצוב",
     "נסו שוב",
+    "סגור",
+    "סגור תמונה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -4026,7 +4039,9 @@
     "קו תחתון",
     "שלחו לי קישור למייל",
     "שתף",
-    "שתף כתמונה"
+    "שתף כתמונה",
+    "✕",
+    "✕ סגירה"
    ],
    "tests": [
     "test/article-first-new-post-2029.browser.mjs",
@@ -4040,7 +4055,7 @@
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-legacy-claim-2029.browser.py",
     "test/community-legacy-image-previews.browser.py",
-    "test/community-message-share-2029.browser.py"
+    "test/community-message-images-20261210.browser.mjs"
    ]
   },
   {
@@ -5347,6 +5362,7 @@
     "העתק קישור",
     "הפעל התראות",
     "חזרה לשיחה",
+    "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -6487,6 +6503,7 @@
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
+    "test/community-message-images-20261210.browser.mjs",
     "test/final-preparation-hosted.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -6524,6 +6541,18 @@
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
+   ],
+   "tests": [
+    "test/community-dislike-20261115.browser.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "community_like_summaries_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/community",
+    "/community/chat"
    ],
    "tests": [
     "test/community-dislike-20261115.browser.mjs",
@@ -6655,8 +6684,8 @@
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-legacy-image-previews.browser.py",
-    "test/community-reading-continuity.browser.py",
-    "test/community-recent-time.browser.py"
+    "test/community-message-images-20261210.browser.mjs",
+    "test/community-reading-continuity.browser.py"
    ]
   },
   "community_tree_hint_set": {
@@ -8450,9 +8479,9 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 55,
+   "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 137
+   "buttonLabels": 138
   },
   "posts": {
    "routes": 9,
@@ -8478,9 +8507,9 @@
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 49,
+   "rpcs": 50,
    "tableWrites": 31,
-   "buttonLabels": 116
+   "buttonLabels": 127
   },
   "other": {
    "routes": 12,

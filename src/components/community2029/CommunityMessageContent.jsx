@@ -59,7 +59,7 @@ export function MessageNumbersText({ text }) {
   return <>{splitMessageNumbers(text).map((piece, index) => piece.number == null ? <React.Fragment key={index}>{piece.text}</React.Fragment> : <MessageNumber key={index} value={piece.number}>{piece.text}</MessageNumber>)}</>;
 }
 
-export default function CommunityMessageContent({ text, previewsOnly = false, bodyRef }) {
+export default function CommunityMessageContent({ text, previewsOnly = false, bodyRef, skipImages = false }) {
   const palette = use2029Palette();
   const nodes = parseMessageFormatting(text);
   const previewParts = [];
@@ -104,7 +104,8 @@ export default function CommunityMessageContent({ text, previewsOnly = false, bo
     flush(); return output;
   };
   const content = renderBlocks(nodes);
-  const links = messageLinkPreviews(previewParts);
+  // skipImages: the message row shows its attached pictures itself (CommunityMessageImages2029), also while the text is collapsed.
+  const links = messageLinkPreviews(previewParts).filter(link => !(skipImages && link.kind === "image"));
   return <>
     {!previewsOnly ? <div ref={bodyRef} className="sod29-community-body" style={{ "--community-text-gold": palette.warmAccent, "--community-text-blue": palette.accentText }}>{content}</div> : null}
     {links.length ? <div className="sod29-community-link-previews" aria-label="תצוגה מקדימה לקישורים">{links.map((link) => <LinkPreview key={link.key} link={link} draft={previewsOnly} />)}</div> : null}

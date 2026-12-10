@@ -652,6 +652,10 @@ jobs:
         run: node --test test/post-root-address-early-read-20261115.browser.mjs
       - name: Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
         run: node --test test/community-dislike-20261115.browser.mjs
+      - name: Community action row — one open action language in a message and in a reply (no boxes, one line, likers beside the thumb or on their own thin line; three palettes; real artifact and worker)
+        run: node --test test/community-action-row-20261210.browser.mjs
+      - name: Community pictures shown by default (centered, whole, enlarge, real files in three palettes with likes and layout shift; real artifact and worker)
+        run: node --test test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs
       - name: Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
         run: node --test test/community-calculator-google-royal-20261116.browser.mjs
       - name: Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)

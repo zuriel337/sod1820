@@ -24,6 +24,7 @@ import { captureCommunityScrollAnchor, focusCommunityReplyToggle, mergeCommunity
 import Sod2029Shell, { FrameState } from "../experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CommunityMessageContent, { MessageNumbersText } from "./CommunityMessageContent.jsx";
+import CommunityMessageImages2029 from "./CommunityMessageImages2029.jsx";
 import CommunityMessageTime2029 from "./CommunityMessageTime2029.jsx";
 import CommunityRichText2029 from "./CommunityRichText2029.jsx";
 import CommunityPersonalActions2029 from "./CommunityPersonalActions2029.jsx";
@@ -52,6 +53,7 @@ import { useCommunityMessageActions2029 } from "./useCommunityMessageActions2029
 import QuickProfileAvatar2029 from "../contributor2029/QuickProfileAvatar2029.jsx";
 import publicStats from "../../lib/community/communityPublicStats2029.json";
 import ShareActions from "../ShareActions.jsx";
+import { ReplyIcon2029, QuoteIcon2029 } from "./CommunityActionIcons2029.jsx";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 
 const sinceFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
@@ -209,17 +211,18 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
     {mode === "edit" ? <MessageEditor key={`${actor}:${row.id}`} row={row} actions={messageActions} onCancel={close} onSaved={close} />
       : row.body ? <><div id={messageContentId}>{preview && !fullBody
         ? <div ref={messageBodyRef} className="sod29-community-body" dir="auto"><MessageNumbersText text={preview} /></div>
-        : <CommunityMessageContent text={row.body} bodyRef={messageBodyRef} />}</div>
+        : <CommunityMessageContent text={row.body} bodyRef={messageBodyRef} skipImages />}</div>
+        <CommunityMessageImages2029 text={plainMessageText(row.body)} />
         {preview && !focused ? <button ref={messageToggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={fullBody} aria-controls={messageContentId} onClick={() => { restoreMessageToggle.current = fullBody; setShowFullBody(!fullBody); }}>{fullBody ? "צמצום ההודעה" : "קריאת ההודעה המלאה"}</button> : null}</> : <p className="sod29-community-missing-parent">תוכן הודעת המקור אינו זמין; התגובות הציבוריות נשמרו בשרשור.</p>}
     <div className="sod29-community-thread-actions">
-      {canReply ? <button type="button" className="sod29-community-reply-action" onClick={() => onReply(row)}>השב</button> : null}
-      {canReply && mode !== "edit" && row.body ? <button type="button" aria-label="ציטוט מההודעה" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => {
+      {canReply ? <button type="button" className="sod29-community-action sod29-community-reply-action" onClick={() => onReply(row)}><ReplyIcon2029 /><span className="sod29-community-action-label">השב</span></button> : null}
+      {canReply && mode !== "edit" && row.body ? <button type="button" className="sod29-community-action" aria-label="ציטוט מההודעה" title="ציטוט מההודעה" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => {
         const quote = selectedMessageQuote(window.getSelection(), messageBodyRef.current);
         if (!quote) { setQuoteNotice("סמנו משפט בהודעה, עד 600 תווים, ואז לחצו על ציטוט."); return; }
         setQuoteNotice(""); onReply({ ...row, quote });
-      }}>ציטוט</button> : null}
+      }}><QuoteIcon2029 /><span className="sod29-community-action-label" aria-hidden="true">ציטוט</span></button> : null}
       <LiveLike row={row} />
-      {shareUrl ? <ShareActions type="community_message" entityId={row.id} url={shareUrl} title="הודעה בקהילת סוד 1820" sourceSurface="community_thread_2029" variant="icon" iconLabel="שיתוף הודעה" iconCopiedLabel="הקישור להודעה הועתק" force /> : null}
+      {shareUrl ? <ShareActions type="community_message" entityId={row.id} url={shareUrl} title="הודעה בקהילת סוד 1820" sourceSurface="community_thread_2029" variant="icon" iconLabel="שיתוף הודעה" iconCopiedLabel="הקישור להודעה הועתק" appearance="quiet" force /> : null}
       {showSource && target ? <Link to={target}>לתרומה המלאה ←</Link> : null}
       {canReply && shareUrl && mode !== "edit" ? <CommunityPersonalActions2029 key={`${row.id}:${messageActions?.principalKey || "guest"}`} row={row} rootId={sharePath[0]} href={new URL(shareUrl).pathname + new URL(shareUrl).search} /> : null}
       {treeHints.toggle && (row.origin === "openweb" || row.origin === "community_2029") ? <button type="button" className="sod29-community-manage-action" data-tree-hint-toggle={inTree ? "remove" : "enter"} aria-pressed={inTree} onClick={() => treeHints.toggle(sourceRow.id, inTree ? "remove" : "enter")}>{inTree ? "הוצאה מהעץ" : "הכנסה לעץ"}</button> : null}

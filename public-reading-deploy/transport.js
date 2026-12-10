@@ -586,6 +586,11 @@ function installPublicReadingWorker(policy) {
           return Object.keys(body).sort().join(",") === "p_id,p_page" && uuid(body.p_id)
             && Number.isSafeInteger(body.p_page) && body.p_page >= 0 && body.p_page <= 10000 ? readFetch(req) : denied();
         }
+        if (rpc === "community_like_summaries_v1" && !url.search) {
+          const body = await jsonBody(req);
+          return Object.keys(body).join(",") === "p_ids" && Array.isArray(body.p_ids) && body.p_ids.length >= 1 && body.p_ids.length <= 40
+            && body.p_ids.every(uuid) && new Set(body.p_ids).size === body.p_ids.length ? readFetch(req) : denied();
+        }
         if (reads.has(rpc) && !url.search) { await jsonBody(req); return readFetch(req); }
         if (rpc === "convergence_meter" && !url.search) {
           const body = await jsonBody(req);

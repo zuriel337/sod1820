@@ -4,6 +4,7 @@ import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { getVisitorId } from "../lib/tracking.js";
 import { supabase } from "../lib/supabase.js";
+import { loadLikeSummary, forgetLikeSummary, likerAccount } from "../lib/community/communityLikeSummaries.js";
 import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutation.js";
 
 // 👍 ReactionBar — ריאקציות לתרומת-מחקר. עמודת reactions jsonb: { "👍": ["uid|v:visitor", …] }.
@@ -13,6 +14,35 @@ import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutat
 // variant: undefined=בר מלא (5 אימוג'ים) · "compact"=סיכום קריא-בלבד · "row"=לייק לשורת-פיד ודיסלייק לקהילה.
 const EMOJIS = ["👍", "💡", "🔥", "🙏", "✨"];
 const COMMUNITY_LIKER_PAGE_SIZE = 30;
+const COMMUNITY_LIKER_GUEST = "אורח";   // the reader labels every like without an account receipt (guests, historic) with this word; it never carries an identity
+const COMMUNITY_LIKER_STACK = 4;       // avatars shown in the overlapping row; the rest are a "+N"
+
+// One read of the liker list. Deploy order: the client ships first, so PGRST202 = the reader is not applied yet.
+// `accounts` is optional: today's reader returns names only (initial-letter circles); a reader that also returns a public avatar_url per name gets pictures with no client change.
+async function readLikerList(id, page) {
+  try {
+    const { data, error } = await supabase.rpc("community_like_accounts_v1", { p_id: id, p_page: page });
+    const missing = error?.code === "PGRST202";
+    const valid = !missing && !error && Array.isArray(data?.names) && data.names.every(name => typeof name === "string")
+      && Number.isSafeInteger(data.total) && data.total >= 0 && typeof data.liked_by_me === "boolean";
+    if (!valid) return { data: null, missing, failed: true };
+    const rich = Array.isArray(data.accounts) && data.accounts.length === data.names.length ? data.accounts : null;
+    const accounts = data.names.map((name, index) => likerAccount(name, rich?.[index]?.avatar_url));
+    return { data: { ...data, accounts }, missing: false, failed: false };
+  } catch {
+    return { data: null, missing: false, failed: true };
+  }
+}
+
+function LikerAvatar({ account, size = 24, P, ringed = false }) {
+  const [broken, setBroken] = useState(false);
+  const guest = account.name === COMMUNITY_LIKER_GUEST;
+  const initial = guest ? "" : ([...account.name.trim()][0] || "");
+  const base = { width: size, height: size, minWidth: size, borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", overflow: "hidden", boxSizing: "border-box",
+    boxShadow: ringed ? `0 0 0 2px ${P.pageBg}` : "none", border: guest ? `1px dashed ${P.border}` : "none", background: guest ? "transparent" : P.cardSoft, color: P.ink, fontFamily: TYPEFACE.ui, fontSize: Math.round(size * 0.5), fontWeight: 700, lineHeight: 1 };
+  if (account.avatar && !broken) return <span style={base} aria-hidden="true"><img src={account.avatar} alt="" width={size} height={size} loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} style={{ width: size, height: size, objectFit: "cover", display: "block" }} /></span>;
+  return <span style={base} aria-hidden="true">{initial}</span>;
+}
 
 function ThumbOutline({ down = false }) {
   return <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" style={down ? { transform: "rotate(180deg)" } : undefined} aria-hidden="true"><path d="M7 10H3v11h4M7 10l5-7c1.5 0 2 1 1.6 2.6L13 9h6a2 2 0 0 1 2 2.5l-1.7 7.9A2 2 0 0 1 17.3 21H7V10Z" /></svg>;
@@ -46,37 +76,55 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
   const [likerPage, setLikerPage] = useState(0);
   const [likerRevision, setLikerRevision] = useState(0);
   const [likers, setLikers] = useState(null);
+  const [summary, setSummary] = useState(null);   // page 0 of the list: feeds the avatar row even while the open list shows another page
   const [likersLoading, setLikersLoading] = useState(false);
   const [likersFailed, setLikersFailed] = useState(false);
   const [likersMissing, setLikersMissing] = useState(false);   // the list reader is not applied yet (PGRST202): likes keep today's anonymous path
+  const wrapperRef = useRef(null);
+  const [inView, setInView] = useState(false);   // the liker summary is read only for rows that reach the screen
   const principal = useRef(null);
   const identity = `${id}:${myKey}`;
   principal.current = identity;
   useEffect(() => {
     principal.current = identity;
     setRx(reactions || {}); setBx(boosts || {}); setBusy(false); setError("");
-    setLikersOpen(false); setLikerPage(0); setLikers(null);
+    setLikersOpen(false); setLikerPage(0); setLikers(null); setSummary(null);
     return () => { principal.current = null; };
   }, [identity]);
 
+  useEffect(() => {
+    if (!repeatable || variant !== "row") return;
+    const node = wrapperRef.current;
+    if (!node || typeof IntersectionObserver !== "function") { setInView(true); return; }
+    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { setInView(true); observer.disconnect(); } }, { rootMargin: "200px" });
+    // On a phone the row's wrappers are display:contents (they take no box, so nothing would ever "intersect"): watch the first ancestor that has one.
+    let target = node;
+    while (target.getClientRects().length === 0 && target.parentElement) target = target.parentElement;
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [repeatable, variant, identity]);
+
+  // Names can exist only for likes made on the site (community_likes); the archive's own count (likes) never has any, so it neither reads nor reserves a line.
+  const communityLikes = Math.max(0, Number(rx?.community_likes) || 0);
+  const summaryWanted = repeatable && variant === "row" && inView && (registered || communityLikes > 0);
+  // Row summary (avatars, my like): one batched read for all rows on screen, never one request per message.
+  useEffect(() => {
+    if (!summaryWanted) return;
+    let current = true;
+    loadLikeSummary(id, myKey).then(result => { if (current && result.status === "ok") setSummary(result.data); });
+    return () => { current = false; };
+  }, [id, identity, summaryWanted, likerRevision]);
+  // The full list: only while it is open.
   useEffect(() => {
     if (!repeatable || !likersOpen) return;
     let current = true;
     setLikersLoading(true);
     setLikersFailed(false);
-    supabase.rpc("community_like_accounts_v1", { p_id: id, p_page: likerPage }).then(({ data, error: readError }) => {
+    readLikerList(id, likerPage).then(result => {
       if (!current) return;
-      // Deploy order: the client ships first. PGRST202 = the list reader is not applied yet; likes (guest and member) keep their own write path.
-      setLikersMissing(readError?.code === "PGRST202");
-      const valid = readError?.code !== "PGRST202" && !readError && Array.isArray(data?.names) && data.names.every(name => typeof name === "string")
-        && Number.isSafeInteger(data.total) && data.total >= 0 && typeof data.liked_by_me === "boolean";
-      setLikers(valid ? data : null);
-      setLikersFailed(!valid);
-      setLikersLoading(false);
-    }, () => {
-      if (!current) return;
-      setLikers(null);
-      setLikersFailed(true);
+      setLikersMissing(result.missing);
+      setLikers(result.data);
+      setLikersFailed(result.failed);
       setLikersLoading(false);
     });
     return () => { current = false; };
@@ -98,19 +146,28 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
 
   const toggle = async (e) => {
     const dislike = repeatable && e === "👎";
-    // Guest like = today's repeatable anonymous like (no hard block, no identity, listed as «אורח»). A member gets the same path only while the named-likes SQL is not applied yet.
-    const guestLike = repeatable && e === "👍" && (!registered || likersMissing);
-    const namedLike = repeatable && e === "👍" && registered && !likersMissing;
-    if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))
-        || (namedLike && (!likers || likersLoading))) return;
+    if (busy || !id || (requireAccount && !user) || (dislike && (!registered || mine(e)))) return;
     const owner = principal.current;
     const current = () => principal.current === owner;
     setBusy(true);
     setError("");
+    // A member's like is a direct on/off toggle. Its direction comes from the member's own state; when the row has not read it yet (not scrolled to, slow), read it now, once.
+    let known = summary || likers;
+    let readerMissing = likersMissing;
+    if (repeatable && e === "👍" && registered && !readerMissing && !known) {
+      const read = await readLikerList(id, 0);
+      if (!current()) return;
+      if (read.missing) { readerMissing = true; setLikersMissing(true); }
+      else if (!read.data) { setError("לא ניתן לבדוק את מצב הלייק כרגע. נסו שוב."); setBusy(false); return; }
+      else { known = read.data; setLikers(read.data); }
+    }
+    // Guest like = today's repeatable anonymous like (no hard block, no identity, listed as «אורח»). A member gets the same path only while the named-likes SQL is not applied yet.
+    const guestLike = repeatable && e === "👍" && (!registered || readerMissing);
+    const namedLike = repeatable && e === "👍" && registered && !readerMissing;
     const arr = Array.isArray(rx[e]) ? [...rx[e]] : [];
     const i = arr.indexOf(myKey);
     if (i >= 0) arr.splice(i, 1); else arr.push(myKey);
-    const likeWanted = namedLike && !likers.liked_by_me;
+    const likeWanted = namedLike && !known.liked_by_me;
     const saved = await commitReactionMutation({
       previous: rx,
       // Another device may have already recorded the dislike. Use the server count.
@@ -124,8 +181,9 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     });
     if (current()) {
       if (!saved) setError("לא נשמרה התגובה. נסו שוב.");
-      if (saved && (namedLike || guestLike) && likersOpen) {
-        setLikersLoading(true);
+      if (saved && namedLike) { const flip = value => value ? { ...value, liked_by_me: likeWanted } : value; setLikers(flip); setSummary(flip); }
+      if (saved && (namedLike || guestLike)) {
+        forgetLikeSummary(id);
         setLikerPage(0);
         setLikerRevision(value => value + 1);
       }
@@ -183,50 +241,63 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
 
   const closeLikers = () => {
     setLikersOpen(false);
+    setLikerPage(0);
     likeListButton.current?.focus();
   };
   const openLikers = () => {
     if (likersOpen) { closeLikers(); return; }
     setLikerPage(0);
-    setLikers(null);
-    setLikersLoading(true);
     setLikersOpen(true);
   };
 
   // Community shows the public names attached to new likes and keeps its existing registered-account dislike.
   // Other row consumers and the five-reaction research bar keep their behavior.
   if (variant === "row") {
+    const accounts = likers?.accounts || [];
+    const head = summary || likers;
+    const named = (head?.accounts || []).filter(account => account.name !== COMMUNITY_LIKER_GUEST);
+    const stack = named.slice(0, COMMUNITY_LIKER_STACK);
+    const more = Math.max(0, count("👍") - stack.length);
+    const likeOn = registered && !likersMissing && head?.liked_by_me === true;
+    const waitingForStack = repeatable && communityLikes > 0 && !head && !likersFailed && !likersMissing;
     return (
-      <span style={{ display: "inline-flex", flexWrap: "wrap", maxWidth: "100%", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
+      <span ref={wrapperRef} className={rowAppearance === "thread" ? "sod29-community-reaction-group" : undefined} style={rowAppearance === "thread" ? undefined : { display: "inline-flex", flexWrap: "wrap", maxWidth: "100%", alignItems: "center", gap: 4 }} onClick={(ev) => ev.stopPropagation()}>
         {(allowDislike && repeatable ? ["👍", "👎"] : ["👍"]).map(e => {
-          const c = count(e), on = mine(e);
           const dislike = e === "👎";
-          const namedLike = repeatable && !dislike;
+          const c = count(e), on = dislike ? mine(e) : (repeatable ? likeOn : mine(e));
           const label = dislike
             ? !registered ? "יש להתחבר כדי לסמן דיסלייק" : on ? "סומן דיסלייק" : "הוסף דיסלייק"
-            : namedLike ? "מי סימנו לייק" : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : on ? "בטל לייק" : "אהבתי";
-          return <button type="button" key={e} ref={namedLike ? likeListButton : undefined} className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={namedLike ? openLikers : () => toggle(e)} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))} aria-pressed={namedLike ? undefined : on}
-          aria-expanded={namedLike ? likersOpen : undefined} aria-controls={namedLike && likersOpen ? likersId : undefined} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
+            : requireAccount && !user ? "יש להתחבר כדי לסמן אהבתי" : on ? "בטל לייק" : "אהבתי";
+          // A direct press records (or, for a signed-in member, withdraws) the like at once: no confirmation step. Guests are never blocked.
+          return <React.Fragment key={e}><button type="button" className={rowAppearance === "thread" ? "sod29-community-like" : undefined} onClick={() => toggle(e)} disabled={busy || (requireAccount && !user) || (dislike && (!registered || on))}
+          aria-pressed={dislike || !repeatable || registered ? on : undefined} aria-describedby={error ? errorId : undefined} aria-label={label} title={label}
           style={{ ...(rowAppearance === "thread" ? {} : pill(e, on)), minWidth: 44, minHeight: 44 }}>
           {rowAppearance === "thread" ? <ThumbOutline down={e === "👎"} /> : <span style={{ fontSize: 14 }}>{e}</span>}{c > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>{c}</span>}
-        </button>;
+        </button>
+        {!dislike && repeatable && stack.length > 0 && <button type="button" ref={likeListButton} className={rowAppearance === "thread" ? "sod29-community-like-stack" : undefined} onClick={openLikers} aria-expanded={likersOpen} aria-controls={likersOpen ? likersId : undefined}
+          aria-label={`מי סימנו לייק · ${count("👍")}`} title="מי סימנו לייק"
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, padding: "0 4px", border: 0, background: "transparent", color: "var(--s29-muted, " + P.accentDim + ")", cursor: "pointer", fontFamily: TYPEFACE.ui, fontSize: 12 }}>
+          <span style={{ display: "inline-flex", alignItems: "center", isolation: "isolate" }}>
+            {stack.map((account, index) => <span key={index} style={{ marginInlineStart: index === 0 ? 0 : -8, display: "inline-flex" }}><LikerAvatar account={account} size={24} P={P} ringed /></span>)}
+          </span>
+          {more > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>+{more}</span>}
+        </button>}
+        {!dislike && repeatable && communityLikes > 0 && !stack.length && !waitingForStack && rowAppearance === "thread" && <span className="sod29-community-like-guests">{communityLikes.toLocaleString("he-IL")} לייקים</span>}
+        {!dislike && waitingForStack && !stack.length && <span aria-hidden="true" className={rowAppearance === "thread" ? "sod29-community-like-stack" : undefined} style={{ display: "inline-block", width: 44, height: 44 }} />}
+        </React.Fragment>;
         })}
         {adminBoost("👍")}
         {feedback}
         {repeatable && likersOpen && (
-          <span id={likersId} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
+          <span id={likersId} className={rowAppearance === "thread" ? "sod29-community-like-panel" : undefined} role="region" aria-label="מי סימנו לייק" onKeyDown={event => { if (event.key === "Escape") closeLikers(); }}
             style={{ flexBasis: "100%", display: "grid", gap: 8, maxWidth: "100%", padding: 10, border: `1px solid ${P.border}`, borderRadius: 10 }}>
-            {registered && !likersMissing ? <button type="button" className="sod29-community-like" disabled={busy || likersLoading || !likers}
-              aria-pressed={mine("👍")} onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>
-              {mine("👍") ? "בטל את הלייק שלי" : "סמן לייק"}
-            </button> : <button type="button" className="sod29-community-like" disabled={busy}
-              onClick={() => toggle("👍")} style={{ justifySelf: "center", minHeight: 44 }}>{registered ? "סמן לייק" : "סמן לייק כאורח"}</button>}
-            {likersLoading ? <span role="status">טוען שמות…</span> : likersFailed
+            {likersLoading && !likers ? <span role="status">טוען שמות…</span> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>
-              : likers?.total === 0 ? <span>עדיין אין לייקים שמופיעים עם שם.</span>
-              : <span role="list" aria-label="חשבונות שסימנו לייק" style={{ display: "grid", gap: 4 }}>
-                {likers?.names.map((name, index) => <span role="listitem" key={index} style={{ overflowWrap: "anywhere" }}>{name}</span>)}
+              : likers?.total === 0 ? (count("👍") > 0 ? null : <span>עדיין אין לייקים.</span>)
+              : <span role="list" aria-label="מי סימנו לייק" style={{ display: "grid", gap: 6 }}>
+                {accounts.map((account, index) => <span role="listitem" key={index} style={{ display: "flex", alignItems: "center", gap: 8, overflowWrap: "anywhere" }}><LikerAvatar account={account} size={28} P={P} />{account.name}</span>)}
               </span>}
+            {!likersLoading && likers && count("👍") > likers.total && <span style={{ fontSize: 12, color: P.accentDim }}>{`ועוד ${count("👍") - likers.total} לייקים מהארכיון ומהמערכת, ללא שמות`}</span>}
             {!likersLoading && likers && likers.total > COMMUNITY_LIKER_PAGE_SIZE && <span style={{ display: "flex", justifyContent: "center", gap: 8 }}>
               <button type="button" disabled={likerPage === 0} onClick={() => setLikerPage(value => value - 1)}>הקודמים</button>
               <button type="button" disabled={(likerPage + 1) * COMMUNITY_LIKER_PAGE_SIZE >= likers.total} onClick={() => setLikerPage(value => value + 1)}>הבאים</button>

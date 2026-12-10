@@ -204,6 +204,17 @@
       "introduced_by": "337 · community named likes (guest likes stay open and are listed as a guest, ZURIEL 7.12.2026)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
+    },
+    {
+      "rpc": "community_like_summaries_v1",
+      "sql": "supabase/proposed/20261210120000_community_like_accounts_v2_avatars_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261210120000_community_like_accounts_v2_avatars.sql",
+      "callers": [
+        "src/lib/community/communityLikeSummaries.js"
+      ],
+      "introduced_by": "337 · like avatars: one batched read per screen instead of one per message (ZURIEL 10.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
     }
   ],
   "known_missing_dormant": [

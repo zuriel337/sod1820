@@ -14,18 +14,28 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
   const received=[], disliked=new Set();
   const liked=new Map(rows.map((row,i)=>[row.id,new Set(i===0?['other-public-account']:[])]));
   const guestLikes=new Map();
+  const summaryCalls=[];
   let fail=false,viewerId;
   const fixture=await startFixture({supabase:({url,headers,body})=>{
    if(url.pathname==='/rest/v1/users'){const user=viewerId?{id:viewerId,role:'member',display_name:'בודק'}:null;return {body:headers.accept?.includes('application/vnd.pgrst.object+json')?user:user?[user]:[]};}
    if(url.pathname==='/rest/v1/rpc/community_feed_page'||url.pathname==='/rest/v1/rpc/community_feed_page_v2')return {body:rows};
    if(url.pathname==='/rest/v1/rpc/community_thread_updates')return {body:JSON.parse(body).p_cursors.map(c=>({root_id:c.root_id,new_count:0,first_reply_id:null,first_path:null}))};
    if(url.pathname==='/rest/v1/rpc/community_message_context')return {body:rows.filter(r=>r.id===JSON.parse(body).p_id)};
+   if(url.pathname==='/rest/v1/rpc/community_like_summaries_v1'){
+    const args=JSON.parse(body);summaryCalls.push(args.p_ids);
+    return {body:Object.fromEntries(args.p_ids.map(id=>{
+     const accounts=liked.get(id), guests=guestLikes.get(id)||0;
+     return [id,{total:accounts.size+guests,liked_by_me:accounts.has(viewerId),
+      accounts:[...accounts].map(account=>({name:account===viewerId?'בודק':'חבר רשום אחר',avatar_url:account===viewerId?null:'https://lh3.googleusercontent.com/a/fixture=s96-c'}))}];
+    }))};
+   }
    if(url.pathname==='/rest/v1/rpc/community_like_accounts_v1'){
     const args=JSON.parse(body);
     assert.equal(args.p_page,0);
     const accounts=liked.get(args.p_id), guests=guestLikes.get(args.p_id)||0;
     return {body:{total:accounts.size+guests,liked_by_me:accounts.has(viewerId),
-     names:[...[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר'),...Array(guests).fill('אורח')]}};
+     names:[...[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר'),...Array(guests).fill('אורח')],
+     accounts:[...[...accounts].map(account=>({name:account===viewerId?'בודק':'חבר רשום אחר',avatar_url:null})),...Array(guests).fill({name:'אורח',avatar_url:null})]}};
    }
    if(url.pathname==='/rest/v1/rpc/toggle_contribution_reaction'){
     const args=JSON.parse(body);received.push(args);
@@ -76,24 +86,35 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    const available=page.getByRole('button',{name:availableLabel,exact:true});
    const selected=page.getByRole('button',{name:'סומן דיסלייק',exact:true});
    const allDislikes=page.getByRole('button',{name:/דיסלייק/});
-   const likes=page.getByRole('button',{name:'מי סימנו לייק',exact:true});
+   // The like button records at once (no confirmation); its label flips between «אהבתי» and «בטל לייק» for a member.
+   const likes=page.locator('button[aria-label="אהבתי"], button[aria-label="בטל לייק"]');
+   const likerStack=page.getByRole('button',{name:/^מי סימנו לייק/});
    const likerList=page.getByRole('region',{name:'מי סימנו לייק',exact:true});
    const expectCount=async(label,index,count)=>page.waitForFunction(({label,index,count})=>{
     const button=[...document.querySelectorAll('button[aria-label]')].filter(b=>b.getAttribute('aria-label')===label)[index];
     return button?.textContent.trim()===String(count);
    },{label,index,count},{timeout:20000});
+   const expectLikes=async(index,count)=>page.waitForFunction(({index,count})=>{
+    const button=[...document.querySelectorAll('button[aria-label="אהבתי"], button[aria-label="בטל לייק"]')][index];
+    return button?.textContent.trim()===String(count);
+   },{index,count},{timeout:20000});
    await expectCount(availableLabel,1,11);
    assert.equal(await allDislikes.count(),2);
    assert.equal(await likes.count(),2);
+   // The avatar row of the first message is drawn from ONE batched read for both rows on screen (not one read per message).
+   await likerStack.first().waitFor();
+   assert.equal(summaryCalls.length,1,'one batched summary read for the screen');
+   assert.equal(summaryCalls[0].length,2);
+   assert.equal(await likerStack.count(),1,'a message with no named liker has no avatars');
    for(let i=0;i<2;i++){
     const dislike=allDislikes.nth(i),like=likes.nth(i);
     assert.equal((await dislike.innerText()).trim(),'11');
     assert.equal(await dislike.isEnabled(),member);
-    // The row can still be settling when the counts first match (late reads); the contract is unchanged: they must end adjacent.
+    // The row can still be settling when the counts first match (late reads); the contract: they end on the same line, in one group (the liker circles may sit between them, 10.12.2026 action-row design).
     let a,b,adjacent=false;
     for(let tries=0;tries<20&&!adjacent;tries++){
      a=await like.boundingBox();b=await dislike.boundingBox();
-     adjacent=Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<120;
+     adjacent=Math.abs(a.y-b.y)<2&&Math.abs(a.x-b.x)<200;
      if(!adjacent)await page.waitForTimeout(150);
     }
     assert.ok(adjacent,'like and dislike are adjacent '+JSON.stringify({a,b}));
@@ -104,28 +125,31 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      assert.equal(await selected.nth(i).isDisabled(),true);
     }
     assert.equal((await like.innerText()).trim(),'30','a dislike does not alter the likes');
+    // Direct like: one press records it, nothing opens and nothing asks for confirmation.
     await like.click();
-    if(i===0)await likerList.getByText('חבר רשום אחר',{exact:true}).waitFor();
-    else await likerList.getByText('עדיין אין לייקים שמופיעים עם שם.',{exact:true}).waitFor();
+    await expectLikes(i,31);
+    assert.equal(await likerList.count(),0,'a like press opens no dialog');
     if(member){
-     await likerList.getByRole('button',{name:'סמן לייק',exact:true}).click();
-     await expectCount('מי סימנו לייק',i,31);
-     await likerList.getByText('בודק',{exact:true}).waitFor();
+     assert.equal(await like.getAttribute('aria-label'),'בטל לייק');
+     assert.equal(await like.getAttribute('aria-pressed'),'true');
+     // the liker avatars appear (small, overlapping) and open the list of people on press
+     await likerStack.nth(i).waitFor();
+     await likerStack.nth(i).click();
+     await likerList.getByRole('listitem').filter({hasText:/בודק$/}).waitFor();
+     await likerList.getByText('ועוד '+(i===0?29:30)+' לייקים מהארכיון ומהמערכת, ללא שמות').waitFor();
+     await likerStack.nth(i).click();
+     await likerList.waitFor({state:'hidden'});
     }else{
-     assert.equal(await likerList.getByRole('button',{name:'סמן לייק',exact:true}).count(),0);
      // two likes from the same guest (another browser behaves the same): both count, both are listed as guests
-     await likerList.getByRole('button',{name:'סמן לייק כאורח',exact:true}).click();
-     await expectCount('מי סימנו לייק',i,31);
-     await likerList.getByText('אורח',{exact:true}).first().waitFor();
-     await likerList.getByRole('button',{name:'סמן לייק כאורח',exact:true}).click();
-     await expectCount('מי סימנו לייק',i,32);
-     assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);
+     assert.equal(await like.getAttribute('aria-label'),'אהבתי');
+     await like.click();
+     await expectLikes(i,32);
+     if(i===0){await likerStack.first().click();await likerList.getByText(/ועוד 29 לייקים מהארכיון/).waitFor();await likerList.getByText('אורח',{exact:true}).first().waitFor();assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);await likerStack.first().click();}
     }
-    await like.click();
-    await likerList.waitFor({state:'hidden'});
     assert.equal((await dislike.innerText()).trim(),member?'12':'11');
     if(member) assert.equal(await dislike.isDisabled(),true,'a like keeps the recorded dislike state');
    }
+   if(!member)assert.equal(await likerStack.count(),1,'guest-only likes keep a counter and show no avatars');
    assert.equal(received.length,member?4:4);
    for(const row of rows){
     assert.equal(row.reactions.likes,27);
@@ -138,18 +162,17 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
     await available.first().click();
     await expectCount('סומן דיסלייק',0,12);
     assert.equal(disliked.size,2,'repeat after reload does not add a vote');
-    await likes.first().click();
-    const cancelLike=likerList.getByRole('button',{name:'בטל את הלייק שלי',exact:true});
+    const cancelLike=page.locator('button[aria-label="בטל לייק"]').first();
     await cancelLike.waitFor();
     fail=true;
     await cancelLike.click();
     await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).waitFor();
-    await expectCount('מי סימנו לייק',0,31);
+    await expectLikes(0,31);
     assert.equal(rows[0].reactions.community_likes,3);
     fail=false;
     await cancelLike.click();
-    await expectCount('מי סימנו לייק',0,30);
-    await likerList.getByRole('button',{name:'סמן לייק',exact:true}).waitFor();
+    await expectLikes(0,30);
+    await page.locator('button[aria-label="אהבתי"]').first().waitFor();
     assert.equal(await page.getByRole('alert').filter({hasText:'לא נשמרה התגובה'}).count(),0);
    }
    if(viewer==='member')assert.ok(fixture.auth.log.some(r=>r.path==='/user'&&r.status===200),'member session actually verified');
