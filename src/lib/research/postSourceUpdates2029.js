@@ -322,6 +322,9 @@ export function publicProvenPostSourceUpdates(row, registry = PROVEN_POST_SOURCE
       at: new Date(Date.parse(entry.updatedAt)).toISOString(),
       targetId: entry.targetId,
       targetHref: publicPostUnitHref(row, entry.targetId) || publicPostHref(row, { hash: encodeURIComponent(entry.targetId) }),
+      // An ordinary entry from the site (Home cards, latest updates) opens at the START of the parent unit, never in the middle at a station (ZURIEL 8.12.2026, journal 237af124).
+      // `targetHref` stays the exact link to the discovery for an explicit choice (ticker, deep link, event identity).
+      ...(entry.parentUnitId ? { entryHref: publicPostUnitHref(row, entry.parentUnitId) || publicPostHref(row, { hash: encodeURIComponent(entry.parentUnitId) }) } : {}),
       attribution: entry.attribution,
       ...(entry.parentUnitId ? { parentUnitId: entry.parentUnitId, parentFragmentRef: `${sourceRef}#${entry.parentUnitId}` } : {}),
     });

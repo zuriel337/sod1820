@@ -100,7 +100,7 @@ export default function HomeHeroMotion2029({ lead, href, includeWorld = true }) 
       {update ? <p className="h29-hero-update k29-in" style={{ "--i": 2 }} role="status">
         <span className={`h29-dot${unseen ? " is-new" : ""}`} aria-hidden="true" />
         <span>{updateText}</span>
-        {update.targetHref ? <Link className="h29-hero-update-link" to={update.targetHref}>{update.label} ←</Link> : null}
+        {update.targetHref ? <Link className="h29-hero-update-link" to={update.entryHref || update.targetHref}>{update.label} ←</Link> : null}
         {update.kind === "post-modified" ? <small>המערכת עדיין לא מפרטת מה נוסף בטקסט.</small> : null}
       </p> : null}
 

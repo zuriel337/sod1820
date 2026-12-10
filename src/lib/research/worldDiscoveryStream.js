@@ -96,7 +96,7 @@ export function postRowToWorldUpdate(row, { publicPeople = [] } = {}) {
     postHref: publicPostHref(row),
     researchUpdatedAt: null,
     sourceRef: `posts:${row.id}`,
-    href: sourceUpdate?.targetHref || publicPostHref(row),
+    href: sourceUpdate?.entryHref || sourceUpdate?.targetHref || publicPostHref(row),
     value: null,
     numbers: [],
     researchCount: 0,
