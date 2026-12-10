@@ -41,6 +41,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -132,6 +133,7 @@
     "למקור ולהקשר",
     "לנסות שוב",
     "מה המדדים האלה אומרים?",
+    "מי סימנו לייק",
     "מלח",
     "מלך ישראל",
     "מעקב ייפתח בהמשך",
@@ -227,6 +229,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -345,6 +348,7 @@
     "מה המדדים האלה אומרים?",
     "מה זה? — חדש כאן? מה עושים בפוסט הזה?",
     "מחיקת הטיוטה המקומית",
+    "מי סימנו לייק",
     "מלח",
     "מלך ישראל",
     "מעקב ייפתח בהמשך",
@@ -380,8 +384,7 @@
     "קו תחתון",
     "רגיל",
     "רישום המכשיר הזה",
-    "רענון מהמקור",
-    "שיתוף"
+    "רענון מהמקור"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -904,6 +907,7 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
@@ -914,8 +918,7 @@
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
-    "test/finding-share-preview-2029.test.mjs",
-    "test/first-words-2029.test.mjs"
+    "test/finding-share-preview-2029.test.mjs"
    ]
   },
   {
@@ -1030,6 +1033,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -1066,6 +1070,7 @@
     "העתק קישור",
     "חזרה לשיחה",
     "לכל השיחות",
+    "מי סימנו לייק",
     "ניסיון נוסף",
     "ניקוי הסינון",
     "ניקוי עיצוב",
@@ -2597,7 +2602,6 @@
     "✦ שאל את רזיאל"
    ],
    "tests": [
-    "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -2608,7 +2612,8 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs"
+    "test/number-calculator-return-2029.test.mjs",
+    "test/post-one-tree-measures-2029.browser.test.mjs"
    ]
   },
   {
@@ -3358,6 +3363,7 @@
    "tests": [
     "test/adsense-gating-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
+    "test/article-first-visual-continuity-2029.browser.mjs",
     "test/content-title-presentation.test.mjs",
     "test/doc37-mixed-page-readiness.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
@@ -3366,8 +3372,7 @@
     "test/global-living-ribbon-2029.browser.py",
     "test/home-atmosphere-preload-2029.test.mjs",
     "test/home-first-words-2029.browser.mjs",
-    "test/home-live-updates-2029.test.mjs",
-    "test/home-loading-admission-2029.browser.mjs"
+    "test/home-live-updates-2029.test.mjs"
    ]
   },
   {
@@ -3527,12 +3532,12 @@
     "test/community-calculator-equals-2029.test.mjs",
     "test/community-calculator-google-20261116.test.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/crawl-block-reason-2029.test.mjs",
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
     "test/els-occurrence-identity.test.mjs",
-    "test/footer-2029.test.mjs",
-    "test/gematria-clickable-everywhere-2029.test.mjs"
+    "test/footer-2029.test.mjs"
    ]
   },
   {
@@ -3941,6 +3946,7 @@
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -4007,6 +4013,7 @@
     "העתק קישור",
     "הפעל התראות",
     "חזרה לשיחה",
+    "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -4312,14 +4319,14 @@
     "test/analytics-title-entities-337-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
     "test/article-first-document-2029.test.mjs",
+    "test/article-first-visual-continuity-2029.browser.mjs",
     "test/community-post-link-2029.test.mjs",
     "test/early-article-click-2029.test.mjs",
     "test/post-clickable-gematria-2029.test.mjs",
     "test/post-comments-2029.test.mjs",
     "test/post-connections-page-help-2029.test.mjs",
     "test/post-follow-panel-2029.test.mjs",
-    "test/post-left-tree-rail-2029.test.mjs",
-    "test/post-one-tree-measures-2029.browser.test.mjs"
+    "test/post-left-tree-rail-2029.test.mjs"
    ]
   },
   {
@@ -5347,6 +5354,7 @@
     "העתק קישור",
     "הפעל התראות",
     "חזרה לשיחה",
+    "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
@@ -6524,6 +6532,18 @@
     "/community",
     "/community/chat",
     "/community/researcher/:slug"
+   ],
+   "tests": [
+    "test/community-dislike-20261115.browser.mjs",
+    "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "community_like_summaries_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/community",
+    "/community/chat"
    ],
    "tests": [
     "test/community-dislike-20261115.browser.mjs",
@@ -8450,9 +8470,9 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 55,
+   "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 137
+   "buttonLabels": 138
   },
   "posts": {
    "routes": 9,
@@ -8478,9 +8498,9 @@
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 49,
+   "rpcs": 50,
    "tableWrites": 31,
-   "buttonLabels": 116
+   "buttonLabels": 119
   },
   "other": {
    "routes": 12,

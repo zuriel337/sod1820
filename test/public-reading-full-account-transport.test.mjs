@@ -365,6 +365,17 @@ test('guests can request one paged public Community liker list on demand', async
  assert.equal(w.calls.filter(r=>r.url.endsWith(path)).length,1);
 });
 
+test('one bounded batched Community like summary is admitted; wrong shapes are not', async()=>{
+ const path='/rest/v1/rpc/community_like_summaries_v1';
+ const w=worker({authError:true,anonKey:'public-synthetic',fetchAction:()=>json({})});
+ const ok=await w.request(path,{jwt:token(a,'anon'),body:{p_ids:[b]}});
+ assert.equal(ok.status,200);
+ const many=Array.from({length:41},(_,i)=>`11111111-1111-4111-8111-${String(i).padStart(12,'0')}`);
+ for (const body of [{p_ids:[]},{p_ids:many},{p_ids:[b,b]},{p_ids:['bad']},{p_ids:[b],extra:1},{p_id:b}])
+  assert.equal((await w.request(path,{jwt:token(a,'anon'),body})).status,403);
+ assert.equal(w.calls.filter(r=>r.url.endsWith(path)).length,1);
+});
+
 test('a registered Community dislike sends the verified account token to the existing RPC', async () => {
  const path='/rest/v1/rpc/toggle_contribution_reaction';
  const body={p_id:b,p_emoji:'👎',p_visitor:null};

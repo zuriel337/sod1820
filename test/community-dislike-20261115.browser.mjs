@@ -14,18 +14,28 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
   const received=[], disliked=new Set();
   const liked=new Map(rows.map((row,i)=>[row.id,new Set(i===0?['other-public-account']:[])]));
   const guestLikes=new Map();
+  const summaryCalls=[];
   let fail=false,viewerId;
   const fixture=await startFixture({supabase:({url,headers,body})=>{
    if(url.pathname==='/rest/v1/users'){const user=viewerId?{id:viewerId,role:'member',display_name:'בודק'}:null;return {body:headers.accept?.includes('application/vnd.pgrst.object+json')?user:user?[user]:[]};}
    if(url.pathname==='/rest/v1/rpc/community_feed_page'||url.pathname==='/rest/v1/rpc/community_feed_page_v2')return {body:rows};
    if(url.pathname==='/rest/v1/rpc/community_thread_updates')return {body:JSON.parse(body).p_cursors.map(c=>({root_id:c.root_id,new_count:0,first_reply_id:null,first_path:null}))};
    if(url.pathname==='/rest/v1/rpc/community_message_context')return {body:rows.filter(r=>r.id===JSON.parse(body).p_id)};
+   if(url.pathname==='/rest/v1/rpc/community_like_summaries_v1'){
+    const args=JSON.parse(body);summaryCalls.push(args.p_ids);
+    return {body:Object.fromEntries(args.p_ids.map(id=>{
+     const accounts=liked.get(id), guests=guestLikes.get(id)||0;
+     return [id,{total:accounts.size+guests,liked_by_me:accounts.has(viewerId),
+      accounts:[...accounts].map(account=>({name:account===viewerId?'בודק':'חבר רשום אחר',avatar_url:account===viewerId?null:'https://lh3.googleusercontent.com/a/fixture=s96-c'}))}];
+    }))};
+   }
    if(url.pathname==='/rest/v1/rpc/community_like_accounts_v1'){
     const args=JSON.parse(body);
     assert.equal(args.p_page,0);
     const accounts=liked.get(args.p_id), guests=guestLikes.get(args.p_id)||0;
     return {body:{total:accounts.size+guests,liked_by_me:accounts.has(viewerId),
-     names:[...[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר'),...Array(guests).fill('אורח')]}};
+     names:[...[...accounts].map(account=>account===viewerId?'בודק':'חבר רשום אחר'),...Array(guests).fill('אורח')],
+     accounts:[...[...accounts].map(account=>({name:account===viewerId?'בודק':'חבר רשום אחר',avatar_url:null})),...Array(guests).fill({name:'אורח',avatar_url:null})]}};
    }
    if(url.pathname==='/rest/v1/rpc/toggle_contribution_reaction'){
     const args=JSON.parse(body);received.push(args);
@@ -91,6 +101,11 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
    await expectCount(availableLabel,1,11);
    assert.equal(await allDislikes.count(),2);
    assert.equal(await likes.count(),2);
+   // The avatar row of the first message is drawn from ONE batched read for both rows on screen (not one read per message).
+   await likerStack.first().waitFor();
+   assert.equal(summaryCalls.length,1,'one batched summary read for the screen');
+   assert.equal(summaryCalls[0].length,2);
+   assert.equal(await likerStack.count(),1,'a message with no named liker has no avatars');
    for(let i=0;i<2;i++){
     const dislike=allDislikes.nth(i),like=likes.nth(i);
     assert.equal((await dislike.innerText()).trim(),'11');
@@ -121,6 +136,7 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      await likerStack.nth(i).waitFor();
      await likerStack.nth(i).click();
      await likerList.getByRole('listitem').filter({hasText:/בודק$/}).waitFor();
+     await likerList.getByText('ועוד '+(i===0?29:30)+' לייקים מהארכיון ומהמערכת, ללא שמות').waitFor();
      await likerStack.nth(i).click();
      await likerList.waitFor({state:'hidden'});
     }else{
@@ -128,11 +144,12 @@ for(const width of [390,1280])for(const viewer of ['guest','member']){
      assert.equal(await like.getAttribute('aria-label'),'אהבתי');
      await like.click();
      await expectLikes(i,32);
-     if(i===0){await likerStack.first().click();await likerList.getByText('אורח',{exact:true}).first().waitFor();assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);await likerStack.first().click();}
+     if(i===0){await likerStack.first().click();await likerList.getByText(/ועוד 29 לייקים מהארכיון/).waitFor();await likerList.getByText('אורח',{exact:true}).first().waitFor();assert.equal(await likerList.getByText('אורח',{exact:true}).count(),2);await likerStack.first().click();}
     }
     assert.equal((await dislike.innerText()).trim(),member?'12':'11');
     if(member) assert.equal(await dislike.isDisabled(),true,'a like keeps the recorded dislike state');
    }
+   if(!member)assert.equal(await likerStack.count(),1,'guest-only likes keep a counter and show no avatars');
    assert.equal(received.length,member?4:4);
    for(const row of rows){
     assert.equal(row.reactions.likes,27);

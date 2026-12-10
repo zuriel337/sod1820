@@ -66,15 +66,17 @@ msg=11111111-1111-4111-8111-111111111111
 sql <<SQL
 insert into public.users values
  ('c0000000-0000-4000-8000-000000000001','ללא תמונה','x@example.invalid',null),
- ('c0000000-0000-4000-8000-000000000002','עם תמונה א','y@example.invalid','https://example.invalid/a.jpg'),
+ ('c0000000-0000-4000-8000-000000000002','עם תמונה א','y@example.invalid','https://lh3.googleusercontent.com/a/abc=s96-c'),
  ('c0000000-0000-4000-8000-000000000003','תמונה לא בטוחה','z@example.invalid','javascript:alert(1)'),
- ('c0000000-0000-4000-8000-000000000004','עם תמונה ב','w@example.invalid','https://example.invalid/b.jpg');
-update public.research_contributions set reactions = jsonb_set(reactions,'{community_likes}','7') where id='$msg';
+ ('c0000000-0000-4000-8000-000000000004','עם תמונה ב','w@example.invalid','https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/avatars/b.png'),
+ ('c0000000-0000-4000-8000-000000000005','https בלי רשימה','q@example.invalid','https://www.europosters.eu/x.jpg');
+update public.research_contributions set reactions = jsonb_set(reactions,'{community_likes}','8') where id='$msg';
 insert into public.community_named_likes(contribution_id,user_id,created_at) values
  ('$msg','c0000000-0000-4000-8000-000000000001',now()-interval '1 min'),
  ('$msg','c0000000-0000-4000-8000-000000000002',now()-interval '3 min'),
  ('$msg','c0000000-0000-4000-8000-000000000003',now()-interval '2 min'),
- ('$msg','c0000000-0000-4000-8000-000000000004',now()-interval '4 min');
+ ('$msg','c0000000-0000-4000-8000-000000000004',now()-interval '4 min'),
+ ('$msg','c0000000-0000-4000-8000-000000000005',now()-interval '5 min');
 SQL
 out=$(sql -c "select public.community_like_accounts_v1('$msg',0)::text")
 node -e '
@@ -89,6 +91,24 @@ if(!named.slice(0,2).every(x=>x.avatar_url))fail("members with a picture first")
 if(named.slice(0,2).map(x=>x.name).join()!=="עם תמונה א,עם תמונה ב")fail("newest first inside the group");
 if(named.some(x=>x.avatar_url&&!x.avatar_url.startsWith("https://")))fail("only https");
 if(named.find(x=>x.name==="תמונה לא בטוחה").avatar_url!==null)fail("unsafe url dropped");
+if(named.find(x=>x.name==="https בלי רשימה").avatar_url!==null)fail("https alone is not enough: host not on the allow-list");
 if(Object.keys(a[0]).sort().join()!=="avatar_url,name")fail("nothing else exposed");
 console.log("PASS v2 order, https-only, guests anonymous and last");
 ' "$out"
+
+# one batch read: totals match the list, first four named likers, picture first, guests never in the avatars, unknown/hidden ids absent
+hidden=33333333-3333-4333-8333-333333333333
+batch=$(sql -c "select public.community_like_summaries_v1(array['$msg','$hidden','00000000-0000-4000-8000-000000000000']::uuid[])::text")
+node -e '
+const b=JSON.parse(process.argv[1]),m=b[process.argv[2]];
+const fail=x=>{console.log("FAIL "+x+" "+JSON.stringify(b));process.exit(1)};
+if(Object.keys(b).length!==1||!m)fail("only the visible message is answered");
+if(m.total!==8)fail("total = named + guests");
+if(m.accounts.length!==4)fail("four avatars");
+if(m.accounts.some(x=>x.name==="אורח"))fail("no guest in the avatars");
+if(!m.accounts[0].avatar_url||!m.accounts[1].avatar_url||m.accounts[2].avatar_url)fail("pictures first");
+if(m.liked_by_me!==false)fail("not mine");
+console.log("PASS batch summary: one read, picture first, guests only in the total");
+' "$batch" "$msg"
+over=$(sql -c "select public.community_like_summaries_v1(array(select gen_random_uuid() from generate_series(1,41)))" 2>&1 || true)
+if [[ "$over" == *invalid_like_ids* ]]; then echo "PASS batch is bounded to 40"; else echo "FAIL bound"; exit 1; fi

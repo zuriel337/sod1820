@@ -1,5 +1,6 @@
 -- Rollback of the v2 avatars reader: restores the body installed on 10.12.2026 (md5 80b69007a2d3bc83969f607e5ec94608). NOT RUN.
 begin;
+drop function if exists public.community_like_summaries_v1(uuid[]);
 CREATE OR REPLACE FUNCTION public.community_like_accounts_v1(p_id uuid, p_page integer DEFAULT 0)
  RETURNS jsonb
  LANGUAGE plpgsql
@@ -49,4 +50,5 @@ end;
 $function$;
 revoke all on function public.community_like_accounts_v1(uuid, integer) from public;
 grant execute on function public.community_like_accounts_v1(uuid, integer) to anon, authenticated;
+drop function if exists public.community_like_label_v1(text), public.community_like_avatar_v1(text);
 commit;

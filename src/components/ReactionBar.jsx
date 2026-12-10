@@ -4,6 +4,7 @@ import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { getVisitorId } from "../lib/tracking.js";
 import { supabase } from "../lib/supabase.js";
+import { loadLikeSummary, forgetLikeSummary, likerAccount } from "../lib/community/communityLikeSummaries.js";
 import { commitReactionMutation, isReactionBoostMap } from "../lib/reactionMutation.js";
 
 // 👍 ReactionBar — ריאקציות לתרומת-מחקר. עמודת reactions jsonb: { "👍": ["uid|v:visitor", …] }.
@@ -26,10 +27,7 @@ async function readLikerList(id, page) {
       && Number.isSafeInteger(data.total) && data.total >= 0 && typeof data.liked_by_me === "boolean";
     if (!valid) return { data: null, missing, failed: true };
     const rich = Array.isArray(data.accounts) && data.accounts.length === data.names.length ? data.accounts : null;
-    const accounts = data.names.map((name, index) => {
-      const url = rich?.[index]?.avatar_url;
-      return { name, avatar: typeof url === "string" && url.length <= 600 && /^https:\/\//.test(url) ? url : null };
-    });
+    const accounts = data.names.map((name, index) => likerAccount(name, rich?.[index]?.avatar_url));
     return { data: { ...data, accounts }, missing: false, failed: false };
   } catch {
     return { data: null, missing: false, failed: true };
@@ -105,8 +103,16 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
   }, [repeatable, variant, identity]);
 
   const summaryWanted = repeatable && variant === "row" && inView && (registered || likeTotal > 0);
+  // Row summary (avatars, my like): one batched read for all rows on screen, never one request per message.
   useEffect(() => {
-    if (!repeatable || !(likersOpen || summaryWanted)) return;
+    if (!summaryWanted) return;
+    let current = true;
+    loadLikeSummary(id, myKey).then(result => { if (current && result.status === "ok") setSummary(result.data); });
+    return () => { current = false; };
+  }, [id, identity, summaryWanted, likerRevision]);
+  // The full list: only while it is open.
+  useEffect(() => {
+    if (!repeatable || !likersOpen) return;
     let current = true;
     setLikersLoading(true);
     setLikersFailed(false);
@@ -114,12 +120,11 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
       if (!current) return;
       setLikersMissing(result.missing);
       setLikers(result.data);
-      if (likerPage === 0) setSummary(result.data);
       setLikersFailed(result.failed);
       setLikersLoading(false);
     });
     return () => { current = false; };
-  }, [id, identity, repeatable, likersOpen, summaryWanted, likerPage, likerRevision]);
+  }, [id, identity, repeatable, likersOpen, likerPage, likerRevision]);
 
   const boostOf = (e) => Number(bx[e]) || 0;
   // OpenWeb's imported archive stores its historical 👍 count in reactions.likes.
@@ -173,7 +178,8 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     if (current()) {
       if (!saved) setError("לא נשמרה התגובה. נסו שוב.");
       if (saved && namedLike) { const flip = value => value ? { ...value, liked_by_me: likeWanted } : value; setLikers(flip); setSummary(flip); }
-      if (saved && (namedLike || guestLike) && (likersOpen || summaryWanted)) {
+      if (saved && (namedLike || guestLike)) {
+        forgetLikeSummary(id);
         setLikerPage(0);
         setLikerRevision(value => value + 1);
       }
@@ -247,8 +253,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     const head = summary || likers;
     const named = (head?.accounts || []).filter(account => account.name !== COMMUNITY_LIKER_GUEST);
     const stack = named.slice(0, COMMUNITY_LIKER_STACK);
-    const total = head?.total ?? 0;
-    const more = Math.max(0, total - stack.length);
+    const more = Math.max(0, count("👍") - stack.length);
     const likeOn = registered && !likersMissing && head?.liked_by_me === true;
     const waitingForStack = repeatable && likeTotal > 0 && !head && !likersFailed && !likersMissing;
     return (
@@ -268,7 +273,7 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
         })}
         {adminBoost("👍")}
         {repeatable && stack.length > 0 && <button type="button" ref={likeListButton} onClick={openLikers} aria-expanded={likersOpen} aria-controls={likersOpen ? likersId : undefined}
-          aria-label={`מי סימנו לייק · ${total}`} title="מי סימנו לייק"
+          aria-label={`מי סימנו לייק · ${count("👍")}`} title="מי סימנו לייק"
           style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, minWidth: 44, padding: "0 4px", border: 0, background: "transparent", color: P.accentDim, cursor: "pointer", fontFamily: TYPEFACE.ui, fontSize: 12 }}>
           <span style={{ display: "inline-flex", alignItems: "center", isolation: "isolate" }}>
             {stack.map((account, index) => <span key={index} style={{ marginInlineStart: index === 0 ? 0 : -8, display: "inline-flex" }}><LikerAvatar account={account} size={24} P={P} ringed /></span>)}
@@ -282,10 +287,11 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
             style={{ flexBasis: "100%", display: "grid", gap: 8, maxWidth: "100%", padding: 10, border: `1px solid ${P.border}`, borderRadius: 10 }}>
             {likersLoading && !likers ? <span role="status">טוען שמות…</span> : likersFailed
               ? <span role="status">לא ניתן להציג את השמות כרגע.</span>
-              : likers?.total === 0 ? <span>עדיין אין לייקים.</span>
+              : likers?.total === 0 ? (count("👍") > 0 ? null : <span>עדיין אין לייקים.</span>)
               : <span role="list" aria-label="מי סימנו לייק" style={{ display: "grid", gap: 6 }}>
                 {accounts.map((account, index) => <span role="listitem" key={index} style={{ display: "flex", alignItems: "center", gap: 8, overflowWrap: "anywhere" }}><LikerAvatar account={account} size={28} P={P} />{account.name}</span>)}
               </span>}
+            {!likersLoading && likers && count("👍") > likers.total && <span style={{ fontSize: 12, color: P.accentDim }}>{`ועוד ${count("👍") - likers.total} לייקים מהארכיון ומהמערכת, ללא שמות`}</span>}
             {!likersLoading && likers && likers.total > COMMUNITY_LIKER_PAGE_SIZE && <span style={{ display: "flex", justifyContent: "center", gap: 8 }}>
               <button type="button" disabled={likerPage === 0} onClick={() => setLikerPage(value => value - 1)}>הקודמים</button>
               <button type="button" disabled={(likerPage + 1) * COMMUNITY_LIKER_PAGE_SIZE >= likers.total} onClick={() => setLikerPage(value => value + 1)}>הבאים</button>
