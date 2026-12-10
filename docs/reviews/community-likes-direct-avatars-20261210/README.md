@@ -2,3 +2,6 @@
 משימה COMMUNITY_337_NAMED_LIKES_EVIDENCE_20261204 · PR #1710 (טיוטה) · SQL לא הוחל · לא מוזג · לא נפרס.
 צילומים: הרצה מקומית של הבנייה הציבורית מול מסד מדומה (390px אורח וחבר, 1280px חבר). אין כאן ראיה מהאתר החי.
 הפריוויו המוגן (dpl_58otLiwAbqhBYqqhZFuggoWSc6Nr, ראש 072e55969) בוטל על ידי Ignored Build Step של הפרויקט; לא שונו הגדרות.
+
+## תוספת: תמונות מצורפות להודעות (10.12.2026)
+תמונה שצורפה להודעה או לתגובה ציבורית מוצגת כברירת מחדל גם כשהטקסט מכווץ; «קריאת ההודעה המלאה» מרחיבה את הטקסט בלבד. ממורכזת, contain (בלי חיתוך או עיוות), תמונה ממוזערת (`avatarThumb`, 720px / 480px), טעינה עצלה, לחיצה פותחת את `Lightbox` הקיים (נטען רק אז); כמה תמונות ברצועה אחת. קבצים: `CommunityMessageImages2029.jsx`, `CommunityMessageContent.jsx`, `CommunityLive2029.jsx`, `community2029.css`, בדיקה `test/community-message-images-20261210.browser.mjs`. צילומים: `images-390.png`, `images-1280.png` (מקומי, מסד מדומה).

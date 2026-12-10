@@ -24,6 +24,7 @@ import { captureCommunityScrollAnchor, focusCommunityReplyToggle, mergeCommunity
 import Sod2029Shell, { FrameState } from "../experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CommunityMessageContent, { MessageNumbersText } from "./CommunityMessageContent.jsx";
+import CommunityMessageImages2029 from "./CommunityMessageImages2029.jsx";
 import CommunityMessageTime2029 from "./CommunityMessageTime2029.jsx";
 import CommunityRichText2029 from "./CommunityRichText2029.jsx";
 import CommunityPersonalActions2029 from "./CommunityPersonalActions2029.jsx";
@@ -209,7 +210,8 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
     {mode === "edit" ? <MessageEditor key={`${actor}:${row.id}`} row={row} actions={messageActions} onCancel={close} onSaved={close} />
       : row.body ? <><div id={messageContentId}>{preview && !fullBody
         ? <div ref={messageBodyRef} className="sod29-community-body" dir="auto"><MessageNumbersText text={preview} /></div>
-        : <CommunityMessageContent text={row.body} bodyRef={messageBodyRef} />}</div>
+        : <CommunityMessageContent text={row.body} bodyRef={messageBodyRef} skipImages />}</div>
+        <CommunityMessageImages2029 text={plainMessageText(row.body)} />
         {preview && !focused ? <button ref={messageToggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={fullBody} aria-controls={messageContentId} onClick={() => { restoreMessageToggle.current = fullBody; setShowFullBody(!fullBody); }}>{fullBody ? "צמצום ההודעה" : "קריאת ההודעה המלאה"}</button> : null}</> : <p className="sod29-community-missing-parent">תוכן הודעת המקור אינו זמין; התגובות הציבוריות נשמרו בשרשור.</p>}
     <div className="sod29-community-thread-actions">
       {canReply ? <button type="button" className="sod29-community-reply-action" onClick={() => onReply(row)}>השב</button> : null}
