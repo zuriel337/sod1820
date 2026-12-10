@@ -46,6 +46,7 @@ import { setPostUnits, setActivePostUnit, clearPostUnits, unitContextStrings } f
 const PostExternalSourcesPreview2029 = React.lazy(() => import("../components/experience2029/PostExternalSourcesPreview2029.jsx"));
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import PostCategories2029 from "../components/experience2029/PostCategories2029.jsx";
+import { postHasHeroCalculator2029 } from "../lib/research/postHeroCalculator2029.js";
 import { postClassification2029, postHierarchyContext2029, postContentEntry2029 } from "../lib/research/postsCatalog2029Projection.js";
 import { postFollowOpen, subscribePostFollow } from "../lib/research/postFollowOpenStore2029.js";
 import { postTagItems2029 } from "../lib/research/postClassification2029.js";
@@ -119,6 +120,11 @@ function toolOnApproach2029(load, title) {
   };
 }
 // The timeline lives inside "מקורות וקשרים": it loads when that section is opened (as its measures do), or when the address points at it.
+// The opening calculator (post 1387): its place is reserved at the size of its empty state until the code arrives, so nothing below it moves (CLS 0).
+const PostHeroCalculatorLazy2029 = React.lazy(() => import("../components/experience2029/PostHeroCalculator2029.jsx"));
+function PostHeroCalculator2029() {
+  return <React.Suspense fallback={<div className="sod29-hero-calc-reserve" aria-hidden="true" />}><PostHeroCalculatorLazy2029 /></React.Suspense>;
+}
 const PostTimeline2029 = toolOnOpen2029(() => import("../components/experience2029/PostTimeline2029.jsx"), "טוען את ציר הזמן");
 const MapUnitContext = import.meta.env.VITE_MAP_READING_RELEASE === "true"
   ? toolOnOpen2029(() => import("../components/experience2029/MapUnitContext2029.jsx")) : null;
@@ -1638,6 +1644,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
           {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{mapHero && classification.credit ? <span className="sod29-reading-credit">{classification.credit.prefix}: {classification.credit.name}</span> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
           {post.source === "wordpress" ? (() => { const byline = postArticleByline2029(post); return byline.credit || byline.date ? <p className="sod29-reading-byline">{byline.credit ? <span>{byline.credit}</span> : null}{byline.date ? <time dateTime={byline.date}>{byline.dateLabel}</time> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p> : null; })() : null}
           <PostCategories2029 post={projection.sourcePost} compact max={Infinity} />
+          {postHasHeroCalculator2029(post) ? <PostHeroCalculator2029 /> : null}
           <span className="sod29-orientation-host" ref={shell.registerOrientationHost} />
           <details className="sod29-post-details" onToggle={event => {
             if (event.target === event.currentTarget && event.currentTarget.open) setPostDetailsStartedFor(post.id);
