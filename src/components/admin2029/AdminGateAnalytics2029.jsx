@@ -8,6 +8,7 @@ import { getRealTraffic, getRealtimeNow, getRetention } from "../../lib/supabase
 import { getEntriesDaily } from "../../lib/visits.js";
 import { readResearchPulse, pulseUsable, PULSE_WINDOWS } from "../../lib/researchPulse2029.js";
 import { trafficKindRows } from "../../lib/admin2029/trafficKinds2029.js";
+import { presenceExtraRows } from "../../lib/admin2029/presenceExtras2029.js";
 import { RANGES, daysToCover, israelDay, rangeBounds, sumRange } from "../../lib/admin2029/adminFront2029.js";
 import { Bars, KeyRows, ReadState, Reading, Stat, fmt, pct, useAdminRead } from "./adminShared2029.jsx";
 
@@ -34,6 +35,7 @@ export default function AdminGateAnalytics2029({ principal }) {
       <div className="adm29-panel-head"><h3>באתר עכשיו</h3><span className="adm29-note">מסונן בוטים · 5 דקות</span></div>
       <ReadState state={now} label="מבקרים עכשיו">{d => <>
         <div className="adm29-stats"><Stat label="מבקרים עכשיו" value={fmt(d.now_visitors)} /><Stat label="צפיות ב־5 דקות" value={fmt(d.now_views)} /><Stat label="בחצי השעה" value={fmt(d.last30_visitors)} /></div>
+        <div className="adm29-stats" data-admin-presence-extras="true">{presenceExtraRows(d).map(r => <Stat key={r.id} label={r.label} value={fmt(r.value)} hint={r.hint} />)}</div>
         <KeyRows rows={d.top_paths} limit={5} empty="אין דפים פעילים ברגע זה." />
       </>}</ReadState>
     </section>
