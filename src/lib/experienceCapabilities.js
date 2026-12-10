@@ -15,6 +15,12 @@ export const EXPERIENCE_CAPABILITY = Object.freeze({
   GUIDED_SPATIAL: "guided_spatial",
   PROACTIVE_RESEARCH_PULSE: "proactive_research_pulse",
   CROSS_CHANNEL_COMPANION: "cross_channel_companion",
+  // Calculator advanced research (ZURIEL 10.12.2026, task 337; platform_tiers_law v6). Deterministic projections of the canonical engine: premium changes
+  // DEPTH, never the truth or the numeric correctness of a result. No flag, price, quota or billing is defined here.
+  CALCULATOR_INTERACTIVE_ILLUSTRATION: "calculator_interactive_illustration",
+  CALCULATOR_ALTERNATIVE_FILL: "calculator_alternative_fill",
+  CALCULATOR_RESEARCH_PATH: "calculator_research_path",
+  CALCULATOR_ADVANCED_COMPARISON: "calculator_advanced_comparison",
 });
 
 export const USAGE_RESOURCE = Object.freeze({
@@ -32,6 +38,17 @@ export const USAGE_RESOURCE = Object.freeze({
 
 const C = EXPERIENCE_CAPABILITY;
 const R = USAGE_RESOURCE;
+
+// The calculator's advanced-research capabilities (ZURIEL 10.12.2026, platform_tiers_law v6): no availability flag of their own (a flag change needs ZURIEL), no meter
+// (they spend no model tokens), entitlement resolved on the server path when one exists. Until then the interface only DISPLAYS a gate; it enforces nothing and
+// removes nothing that is public.
+const CALCULATOR_ADVANCED = Object.freeze({
+  availabilityFlag: null,
+  entitlement: "resolve_server_side",
+  meters: Object.freeze([]),
+  costPolicy: "deterministic_projection_no_model_call",
+  fallback: "basic_numeric_result",
+});
 
 // Exact tier names, prices and allowances are deliberately absent.
 const CAPABILITY_CONTRACTS = Object.freeze({
@@ -115,6 +132,10 @@ const CAPABILITY_CONTRACTS = Object.freeze({
     costPolicy: "channel_adapter_plus_ai_usage",
     fallback: "website_only",
   }),
+  [C.CALCULATOR_INTERACTIVE_ILLUSTRATION]: Object.freeze({ ...CALCULATOR_ADVANCED, actionLabelHe: "המחשה אינטראקטיבית של החישוב" }),
+  [C.CALCULATOR_ALTERNATIVE_FILL]: Object.freeze({ ...CALCULATOR_ADVANCED, actionLabelHe: "נוסחי מילוי חלופיים" }),
+  [C.CALCULATOR_RESEARCH_PATH]: Object.freeze({ ...CALCULATOR_ADVANCED, actionLabelHe: "מסלול חקירה" }),
+  [C.CALCULATOR_ADVANCED_COMPARISON]: Object.freeze({ ...CALCULATOR_ADVANCED, actionLabelHe: "השוואות מתקדמות" }),
 });
 
 export function getExperienceCapabilityContract(capability) {
