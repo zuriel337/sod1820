@@ -4004,14 +4004,18 @@
     "users.update"
    ],
    "buttons": [
+    "&#8249;",
+    "&#8250;",
     "×",
     "אימוג׳ים",
     "ביטול",
     "ביטול מעקב",
+    "הבא",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "הפעל התראות",
+    "הקודם",
     "חזרה לשיחה",
     "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
@@ -4019,6 +4023,8 @@
     "ניסיון נוסף",
     "ניקוי עיצוב",
     "נסו שוב",
+    "סגור",
+    "סגור תמונה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -4033,7 +4039,9 @@
     "קו תחתון",
     "שלחו לי קישור למייל",
     "שתף",
-    "שתף כתמונה"
+    "שתף כתמונה",
+    "✕",
+    "✕ סגירה"
    ],
    "tests": [
     "test/article-first-new-post-2029.browser.mjs",
@@ -4047,7 +4055,7 @@
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-legacy-claim-2029.browser.py",
     "test/community-legacy-image-previews.browser.py",
-    "test/community-message-share-2029.browser.py"
+    "test/community-message-images-20261210.browser.mjs"
    ]
   },
   {
@@ -6495,6 +6503,7 @@
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
+    "test/community-message-images-20261210.browser.mjs",
     "test/final-preparation-hosted.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -6675,8 +6684,8 @@
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-legacy-image-previews.browser.py",
-    "test/community-reading-continuity.browser.py",
-    "test/community-recent-time.browser.py"
+    "test/community-message-images-20261210.browser.mjs",
+    "test/community-reading-continuity.browser.py"
    ]
   },
   "community_tree_hint_set": {
@@ -8500,7 +8509,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 50,
    "tableWrites": 31,
-   "buttonLabels": 119
+   "buttonLabels": 127
   },
   "other": {
    "routes": 12,
