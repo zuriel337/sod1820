@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
+import { CALCULATOR_PRO_SEO, CALCULATOR_PRO_EXPLAINER } from "../src/lib/research/calculatorProSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
 import { firstWordsHtml2029, firstWordsStaticFacts2029 } from "../public-reading-deploy/first-words.js";
 
@@ -21,7 +21,9 @@ test("both calculators open with the phrase people search, fit a result line, an
     assert.doesNotMatch(JSON.stringify(seo), /2029|קנוני|מנוע|פנקס|מצב מורחב|קיר הגימטריה|\bAI\b|בינה מלאכותית|8 שיטות/);
   }
   assert.notEqual(CALCULATOR_PRO_SEO.title, COMMUNITY_CALCULATOR_SEO.title);
-  for (const text of [CALCULATOR_PRO_SEO.title, CALCULATOR_PRO_SEO.heading, CALCULATOR_PRO_SEO.description]) {
+  // ZURIEL 10.12.2026: the title is "מחשבון גימטריה — חישוב מקצועי בכל השיטות"; the heading and the description keep "מחשבון גימטריה מקצועי".
+  assert.equal(CALCULATOR_PRO_SEO.title, "מחשבון גימטריה — חישוב מקצועי בכל השיטות");
+  for (const text of [CALCULATOR_PRO_SEO.heading, CALCULATOR_PRO_SEO.description]) {
     assert.match(text, /^מחשבון גימטריה מקצועי/);
   }
   assert.match(COMMUNITY_CALCULATOR_SEO.description, /הקהילה/);
@@ -43,7 +45,8 @@ test("the main calculator's server, page, shared-result page and first words rea
     assert.match(source, /title: CALCULATOR_PRO_SEO\.title,/, page);
     assert.match(source, /description: CALCULATOR_PRO_SEO\.description,/, page);
   }
-  assert.match(read("src/pages/CalculatorPro2029Page.jsx"), /<h1 className="sod29-kicker">\{CALCULATOR_PRO_SEO\.heading\}<\/h1>/);
+  // the page's heading is the shell title (the shell renders it as the page's H1); this test still looked for the retired inline <h1> (stale since the shell moved it)
+  assert.match(read("src/pages/CalculatorPro2029Page.jsx"), /title=\{CALCULATOR_PRO_SEO\.heading\}/);
   assert.match(read("public-reading-deploy/first-words.js"), /<h1>\$\{esc\(CALCULATOR_PRO_SEO\.heading\)\}<\/h1><p>\$\{esc\(CALCULATOR_PRO_SEO\.lead\)\}<\/p>/);
 });
 
@@ -77,4 +80,23 @@ test("the main calculator shows no \"סידורי\" method and has no advanced m
   assert.doesNotMatch(page, /\badvanced\b|setAdvanced|"מתקדם"|סגור מתקדם|next\.set\("mode", "adv"\)/);
   assert.doesNotMatch(page, /מצב מתקדם/);
   assert.doesNotMatch(read("src/lib/research/communityCalculatorSeo2029.js"), /הסידורי/, "the explanation no longer names it");
+});
+
+test("the main calculator's first words explain the main calculator, not the community one", () => {
+  const proDocument = firstWordsHtml2029(firstWordsStaticFacts2029("/gematria"));
+  assert.ok(proDocument.includes(`<h1>${CALCULATOR_PRO_SEO.heading}</h1>`));
+  for (const paragraph of CALCULATOR_PRO_EXPLAINER.paragraphs) assert.ok(proDocument.includes(paragraph), paragraph);
+  // the community explainer says the other methods "are in the professional calculator": false on the professional calculator itself
+  assert.doesNotMatch(proDocument, /נמצאים במחשבון המקצועי|ארבע השיטות המרכזיות/);
+  assert.match(proDocument, /<a href="\/community\/calculator">/, "the main calculator links to the community one");
+  // only what the page does today (the letters, the methods, the verified phrases of the same value): no AI, no saving, no verse search
+  assert.doesNotMatch(JSON.stringify(CALCULATOR_PRO_EXPLAINER), /\bAI\b|בינה מלאכותית|שמירה|פסוקים/);
+});
+
+test("public pages that mean the general calculator link to /gematria, not to the unindexed /2029/gematria preview address", () => {
+  // /2029/gematria answers with X-Robots-Tag noindex,nofollow,noarchive (vercel.json): a link to it spends the page's link on an address
+  // Google is told to leave. The home calculator preview and the learning area (open to search since 20.11.2026) link to the indexable address.
+  assert.doesNotMatch(read("src/components/experience2029/HomeLiving2029.jsx"), /\/2029\/gematria/);
+  assert.match(read("src/components/experience2029/HomeLiving2029.jsx"), /"\/gematria"/);
+  assert.doesNotMatch(read("src/lib/research/beitMidrashLearningProjection.js"), /\/2029\/gematria/);
 });

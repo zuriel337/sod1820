@@ -61,7 +61,7 @@ test("learning manifest establishes one home with learn, discover and participat
   assert.ok(BEIT_MIDRASH_LEARNING_MANIFEST.learningPaths.some((path) => path.id === "sod1820"));
   assert.ok(BEIT_MIDRASH_LEARNING_MANIFEST.learningPaths.every((path) => path.href && path.steps.length >= 3));
   assert.ok(BEIT_MIDRASH_LEARNING_MANIFEST.learningPaths.every((path) => path.steps.every((step) => !step.href.startsWith("/2029/number/"))));
-  assert.equal(BEIT_MIDRASH_LEARNING_MANIFEST.destinations.calculator.href, "/2029/gematria");
+  assert.equal(BEIT_MIDRASH_LEARNING_MANIFEST.destinations.calculator.href, "/gematria");
   assert.equal(BEIT_MIDRASH_LEARNING_MANIFEST.destinations.world.href, "/world#world-connections");
   assert.equal(BEIT_MIDRASH_LEARNING_MANIFEST.destinations.contribution.href, null);
   assert.equal(BEIT_MIDRASH_LEARNING_MANIFEST.destinations.contribution.action, "openIssueReport");
