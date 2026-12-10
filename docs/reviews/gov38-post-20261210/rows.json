@@ -1,0 +1,275 @@
+[
+  {
+    "id": "g38-system-word-r1",
+    "unit": "g38-system-word",
+    "expression": "בינה",
+    "method": "רגיל",
+    "value": 67
+  },
+  {
+    "id": "g38-system-word-r2",
+    "unit": "g38-system-word",
+    "expression": "ישר",
+    "method": "רגיל",
+    "value": 510
+  },
+  {
+    "id": "g38-sprout-138-r3",
+    "unit": "g38-sprout-138",
+    "expression": "אגדל",
+    "method": "רגיל",
+    "value": 38
+  },
+  {
+    "id": "g38-sprout-138-r4",
+    "unit": "g38-sprout-138",
+    "expression": "אגדל ממך",
+    "method": "רגיל",
+    "value": 138
+  },
+  {
+    "id": "g38-sprout-138-r5",
+    "unit": "g38-sprout-138",
+    "expression": "צמח",
+    "method": "רגיל",
+    "value": 138
+  },
+  {
+    "id": "g38-sprout-138-r6",
+    "unit": "g38-sprout-138",
+    "expression": "מנחם",
+    "method": "רגיל",
+    "value": 138
+  },
+  {
+    "id": "g38-david-14-41-r7",
+    "unit": "g38-david-14-41",
+    "expression": "דוד",
+    "method": "רגיל",
+    "value": 14
+  },
+  {
+    "id": "g38-david-14-41-r8",
+    "unit": "g38-david-14-41",
+    "expression": "דוד",
+    "method": "קדמי",
+    "value": 41
+  },
+  {
+    "id": "g38-642-r9",
+    "unit": "g38-642",
+    "expression": "הממשלה השלושים ושמונה",
+    "method": "מילוי בלבד",
+    "value": 642
+  },
+  {
+    "id": "g38-642-r10",
+    "unit": "g38-642",
+    "expression": "נר שביעי",
+    "method": "רגיל",
+    "value": 642
+  },
+  {
+    "id": "g38-642-r11",
+    "unit": "g38-642",
+    "expression": "שר האופים",
+    "method": "רגיל",
+    "value": 642
+  },
+  {
+    "id": "g38-642-r12",
+    "unit": "g38-642",
+    "expression": "בית הבחירה",
+    "method": "רגיל",
+    "value": 642
+  },
+  {
+    "id": "g38-joseph-david-66-156-r13",
+    "unit": "g38-joseph-david-66-156",
+    "expression": "איזנקוט",
+    "method": "סידורי",
+    "value": 66
+  },
+  {
+    "id": "g38-joseph-david-66-156-r14",
+    "unit": "g38-joseph-david-66-156",
+    "expression": "חג האורים",
+    "method": "סידורי",
+    "value": 66
+  },
+  {
+    "id": "g38-joseph-david-66-156-r15",
+    "unit": "g38-joseph-david-66-156",
+    "expression": "בן דוד",
+    "method": "רגיל",
+    "value": 66
+  },
+  {
+    "id": "g38-joseph-david-66-156-r16",
+    "unit": "g38-joseph-david-66-156",
+    "expression": "והיו אחד בידי",
+    "method": "רגיל",
+    "value": 66
+  },
+  {
+    "id": "g38-joseph-david-66-156-r17",
+    "unit": "g38-joseph-david-66-156",
+    "expression": "והיו לאחדים בידך",
+    "method": "רגיל",
+    "value": 156
+  },
+  {
+    "id": "g38-joseph-david-66-156-r18",
+    "unit": "g38-joseph-david-66-156",
+    "expression": "יוסף",
+    "method": "רגיל",
+    "value": 156
+  },
+  {
+    "id": "g38-tzemach-menachem-chanukah-r19",
+    "unit": "g38-tzemach-menachem-chanukah",
+    "expression": "צמח",
+    "method": "רגיל",
+    "value": 138
+  },
+  {
+    "id": "g38-tzemach-menachem-chanukah-r20",
+    "unit": "g38-tzemach-menachem-chanukah",
+    "expression": "מנחם",
+    "method": "רגיל",
+    "value": 138
+  },
+  {
+    "id": "g38-tzemach-menachem-chanukah-r21",
+    "unit": "g38-tzemach-menachem-chanukah",
+    "expression": "מנחם",
+    "method": "אתבש",
+    "value": 89
+  },
+  {
+    "id": "g38-tzemach-menachem-chanukah-r22",
+    "unit": "g38-tzemach-menachem-chanukah",
+    "expression": "חנוכה",
+    "method": "רגיל",
+    "value": 89
+  },
+  {
+    "id": "g38-opposites-776-878-r23",
+    "unit": "g38-opposites-776-878",
+    "expression": "הימין נגד השמאל",
+    "method": "מסתתר",
+    "value": 776
+  },
+  {
+    "id": "g38-opposites-776-878-r24",
+    "unit": "g38-opposites-776-878",
+    "expression": "ביאת המשיח",
+    "method": "רגיל",
+    "value": 776
+  },
+  {
+    "id": "g38-opposites-776-878-r25",
+    "unit": "g38-opposites-776-878",
+    "expression": "עולם הפוך ראיתי",
+    "method": "רגיל",
+    "value": 878
+  },
+  {
+    "id": "g38-opposites-776-878-r26",
+    "unit": "g38-opposites-776-878",
+    "expression": "משיח",
+    "method": "מילוי",
+    "value": 878
+  },
+  {
+    "id": "g38-brit-gevura-612-216-r27",
+    "unit": "g38-brit-gevura-612-216",
+    "expression": "ברית",
+    "method": "רגיל",
+    "value": 612
+  },
+  {
+    "id": "g38-brit-gevura-612-216-r28",
+    "unit": "g38-brit-gevura-612-216",
+    "expression": "גבורה",
+    "method": "רגיל",
+    "value": 216
+  },
+  {
+    "id": "g38-brit-gevura-612-216-r29",
+    "unit": "g38-brit-gevura-612-216",
+    "expression": "הממשלה השלושים ושמונה",
+    "method": "מילוי",
+    "value": 2160
+  },
+  {
+    "id": "g38-brit-gevura-612-216-r30",
+    "unit": "g38-brit-gevura-612-216",
+    "expression": "משיח",
+    "method": "אתבש",
+    "value": 112
+  },
+  {
+    "id": "g38-heichal-555-566-r31",
+    "unit": "g38-heichal-555-566",
+    "expression": "ובנה את היכל יהוה",
+    "method": "רגיל",
+    "value": 555
+  },
+  {
+    "id": "g38-heichal-555-566-r32",
+    "unit": "g38-heichal-555-566",
+    "expression": "משיח בן יוסף",
+    "method": "אתבש",
+    "value": 555
+  },
+  {
+    "id": "g38-heichal-555-566-r33",
+    "unit": "g38-heichal-555-566",
+    "expression": "מתן כהנא",
+    "method": "רגיל",
+    "value": 566
+  },
+  {
+    "id": "g38-heichal-555-566-r34",
+    "unit": "g38-heichal-555-566",
+    "expression": "משיח בן יוסף",
+    "method": "רגיל",
+    "value": 566
+  },
+  {
+    "id": "g38-revelation-1237-r35",
+    "unit": "g38-revelation-1237",
+    "expression": "התגלות",
+    "method": "מסתתר",
+    "value": 1237
+  },
+  {
+    "id": "g38-revelation-1237-r36",
+    "unit": "g38-revelation-1237",
+    "expression": "התחלת הגאולה",
+    "method": "מסתתר",
+    "value": 1237
+  },
+  {
+    "id": "g38-revelation-1237-r37",
+    "unit": "g38-revelation-1237",
+    "expression": "גדעון איזנקוט ראש הממשלה",
+    "method": "רגיל",
+    "value": 1237
+  },
+  {
+    "id": "g38-time-44-r38",
+    "unit": "g38-time-44",
+    "expression": "חנוכה",
+    "method": "סידורי",
+    "value": 44
+  },
+  {
+    "id": "g38-time-44-r39",
+    "unit": "g38-time-44",
+    "expression": "כסלו",
+    "method": "סידורי",
+    "value": 44
+  }
+]
