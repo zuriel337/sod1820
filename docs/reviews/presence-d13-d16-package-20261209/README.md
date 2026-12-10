@@ -52,5 +52,6 @@
 - **טריגר לחזרה:** קריאה לא ממוטמנת מעל 5 שניות באופן חוזר, שגיאה בקריאה, או חוסר התאמה במפתחות המטען.
 - **מה לא נבדק:** עומס מקבילי (סעיף 1), ושורת ה־`v3` הראשונה בייצור.
 
-## 5. מצב
-DOCUMENTED. לא הוחל SQL. ההחלטה בבעלות ZURIEL.
+## 5. מצב (עודכן 9.12.2026, אחרי אישור ZURIEL)
+- **D13: הוחל ונצפה.** `apply_migration` עם `presence_unified.apply.sql` (sha256 `eeebf789…ada35a`). md5 חי אחרי ההחלה: `admin_realtime_now` `f39fa6b96c036cb03b99e21fbb056835`, `admin_live_visitors` `759b07f4a64caad0e5f196765f9e4708`. קריאה כמנהל בבלוק שנגלל לאחור (בלי כתיבה למטמון): 1.31 ש׳ ו־1.28 ש׳ ללא מטמון, `source=events_canonical_v1`, מפתחות המטען קיימים. **עומס מקבילי לא נבדק.** חזרה: `presence_unified.rollback.sql` (md5 ייחוס `299f42f8…` ו־`9ed93ed3…`).
+- **D14–D16:** ראו `supabase/proposed/presence-community-d15-20261209/README.md` (D15 הצעת SQL, D14 ממצא, D16 נוסחה קבועה).
