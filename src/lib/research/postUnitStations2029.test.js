@@ -259,3 +259,16 @@ test("the write witness is complete or it proves nothing: forged afterRevision, 
   const noPair = { ...live }; delete noPair.witness;
   assert.equal(publicProvenPostSourceUpdates(row(body(`<section id="${live.targetId}"></section>`)), { 5107: [parentEntry, Object.freeze(noPair)] }).some((e) => e.targetId === live.targetId), false, "no pair and no witness: no event");
 });
+
+// ZURIEL 8.12.2026 (journal 237af124): an ordinary entry opens at the START of the parent unit; the exact station link stays for an explicit choice.
+test("a station's ordinary entry opens the parent unit; the exact discovery link is kept", () => {
+  const events = publicProvenPostSourceUpdates(liveRow(liveStations)).filter((e) => e.parentUnitId);
+  assert.equal(events.length, 2);
+  for (const e of events) {
+    assert.match(e.entryHref, new RegExp(`#${PARENT}$`), "ordinary entry = parent unit start");
+    assert.doesNotMatch(e.entryHref, new RegExp(e.targetId));
+    assert.match(e.targetHref, new RegExp(`#${e.targetId}$`), "explicit deep link unchanged");
+  }
+  const plain = publicProvenPostSourceUpdates(row(body(nested)), reg(parentEntry)).find((e) => !e.parentUnitId);
+  if (plain) assert.equal(plain.entryHref, undefined, "a unit without a parent has no separate entry link");
+});

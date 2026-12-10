@@ -56,7 +56,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     const { item } = row;
     const proof = item.sourceUpdate?.eventKey && item.sourceUpdate.targetHref ? item.sourceUpdate : null;
     const isGallery = item.sourceKind === "gallery_update";
-    const target = item.sourceKind === "post" ? proof?.targetHref || item.postHref || row.href : row.href;
+    const target = item.sourceKind === "post" ? proof?.entryHref || proof?.targetHref || item.postHref || row.href : row.href;
     if (!target) continue;
     const galleryKey = isGallery ? /^gallery:([a-f0-9-]{36})$/i.exec(row.id)?.[1] : null;
     eligible.push({ ...row, at, href: galleryInHome && galleryKey ? `#reality-image-${galleryKey}` : target,
