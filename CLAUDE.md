@@ -36,6 +36,8 @@
 
 ### 0.4 הגנת Production — נדרש אישור מפורש של ZURIEL
 
+לרישום פסיבי ביומן כבר ניתן אישור קבוע לכל הסשנים והתחנות לפי §10. אין לבקשו מחדש. שאר הפעולות בסעיף זה נשארות כפופות לאישור מדויק.
+
 אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. ליצירת Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה לפי `deploy_on_request` הפעיל. איסור פריסה במשימה מחייב תמיד.
 
 - בתמלול בצ׳אט ישיר עם צוריאל, בעל ההרשאה לפעולות התוכן התחומות הוא `video_transcription_law` הפעיל (§2א). איסור מפורש במשימה גובר. מיזוג, פריסה, מיגרציה, הרשאות ומחיקה נשארים בשער זה.
@@ -242,6 +244,8 @@ For Gematria / numeric verification, use canonical registered engines/functions/
 For the Git checks in §0.1, use `git fetch origin --prune`, `git rev-parse origin/main`, `git status --porcelain` and `git rev-list --left-right --count HEAD...origin/main`. Recheck a feature branch's base before merge. Preserve unknown or dirty worktrees. Run `npm run build` unless the scope defines a narrower or stronger test. For shell or frame edits use the Speed Law above. For live browser work use §0.6.
 
 ## 10. Work log / coordination
+
+**Standing authorization from ZURIEL, 11 December 2026, for all sessions and workstations on this project.** Write routine passive journal entries, including BEFORE and AFTER, without asking again. This includes the SQL INSERT into `public.work_log` needed to record the entry in the canonical project. If the read-only connection cannot write, use an available authorized write connection for this insert. Keep `to_actor=ZURIEL`, `dispatch_kind=NULL` and `dispatch_state=NULL`. Check for an existing receipt before retrying and verify the result. Report missing technical access instead of requesting the same permission again. This authorization covers appending journal entries only. It grants no dispatch, edits to history, other database writes, merge, publication, deployment or rollback. A later explicit restriction on journal writing takes precedence.
 
 Use §0.1 and §0.3 at entry and before WRITE, and §0.5 at handoff. Before becoming idle after material work, check recent current assignments addressed to CLAUDE and relevant active scopes. READ_ONLY challenge may proceed in parallel. A log entry is information and activates no session: no dispatch, RESULT_WAKE or ACK is created from the journal. Delegation follows §13.
 

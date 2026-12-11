@@ -51,7 +51,7 @@ q -f test/els-public-auto.sql
 # Two devices submit the same finding. Only one ID is published, and even a repeated
 # save must not restore it after withdrawal by silently updating the private row.
 race="begin; set local role authenticated; set local request.jwt.claim.sub='00000000-0000-0000-0000-000000000002';
-select save_els_matrix('אליהו',p_public=>true,p_skip=>1820,p_direction=>'back',p_start_index=>37550);
+select save_els_matrix('אליהו',p_public=>true,p_library_consent=>'{\"central_library\":\"v1\"}'::jsonb,p_skip=>1820,p_direction=>'back',p_start_index=>37550);
 commit;"
 q -c "$race" > "$D/id1" & first=$!
 q -c "$race" > "$D/id2"

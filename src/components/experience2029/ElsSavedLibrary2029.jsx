@@ -82,7 +82,7 @@ function CipherOwnerActions({ row, onChanged }) {
     <div className="els29-library-owner-row">
       {approved ? null : <button type="button" className="sod29-action" disabled={busy} aria-expanded={mode === "rename"} onClick={() => { setTitle(row.title || row.search_term || "");setMode(mode === "rename" ? null : "rename"); }}>שנה שם</button>}
       {canPublish ? <button type="button" className="sod29-action" disabled={busy} aria-expanded={mode === "publish"}
-        onClick={() => setMode("publish")}>פרסם לציבור</button> : null}
+        onClick={() => setMode("publish")}>פרסם בספרייה המרכזית</button> : null}
       {canWithdraw ? <button type="button" className="sod29-action" disabled={busy}
         onClick={() => run(() => selfPublishMatrix(row.id, false), "הצופן חזר להיות פרטי.")}>החזר לפרטי</button> : null}
       {tier === "requested" ? <button type="button" className="sod29-action" disabled={busy} onClick={() => run(() => requestLibraryReview(row.id, false), "הבקשה לספרייה בוטלה. הצופן נשאר בדף שלי.")}>בטל בקשה לספרייה</button> : null}
@@ -94,7 +94,7 @@ function CipherOwnerActions({ row, onChanged }) {
     </form> : null}
     {mode === "publish" ? <div className="els29-library-owner-form" role="group" aria-label="אישור פרסום לציבור">
       <p>אחרי אימות טכני יופיעו הצופן, ההסבר ושם התצוגה בספרייה ובצפנים האחרונים. כל אדם יוכל לראות אותם ולשתף את הקישור. אפשר להחזיר לפרטי.</p>
-      <button type="button" className="sod29-action primary" disabled={busy} onClick={() => run(() => selfPublishMatrix(row.id, true), "הצופן פורסם בספרייה.")}>פרסם לציבור</button>
+      <button type="button" className="sod29-action primary" disabled={busy} onClick={() => run(() => selfPublishMatrix(row.id, true, "central_library_v1"), "הצופן פורסם בספרייה.")}>פרסם בספרייה המרכזית</button>
       <button type="button" className="sod29-action" disabled={busy} onClick={() => setMode(null)}>ביטול</button>
     </div> : null}
     {mode === "delete" ? <div className="els29-library-owner-form" role="group" aria-label="אישור מחיקה">
@@ -205,7 +205,7 @@ function StrongCipherSuggestions({ onChanged }) {
   const publish = async row => {
     setBusyId(row.id);setMessage(null);
     try {
-      const result = await selfPublishMatrix(row.id, true);
+      const result = await selfPublishMatrix(row.id, true, "central_library_v1");
       if (!result?.ok) setMessage({ error: true, text: OWNER_ERRORS[result?.error] || "הפעולה לא הושלמה. נסו שוב." });
       else { setHidden(current => new Set(current).add(row.id));setMessage({ error: false, text: "הצופן פורסם בספרייה." });onChanged?.(); }
     } catch { setMessage({ error: true, text: "הפעולה לא הושלמה. נסו שוב." }); }
@@ -218,7 +218,7 @@ function StrongCipherSuggestions({ onChanged }) {
       return <div key={row.id} className="els29-library-owner-form">
         <p><strong>{row.title}</strong>{Array.isArray(a.reasons) && a.reasons.length ? <> · למה נבחר: {a.reasons.join(" · ")}</> : null}</p>
         <p className="els29-native-muted">{a.verified ? "נבדק: הממצא שוחזר במנוע." : "לא נבדק."} רמת ודאות: מדד ראשוני בלבד, לא מכויל. {row.visibility === "public" ? "הצופן כבר בדף שלך." : "הצופן פרטי כעת. פרסום יציג אותו עם שם התצוגה וההסבר בספרייה ובצפנים האחרונים."}</p>
-        {row.visibility !== "public" && row.status !== "hidden" ? <button type="button" className="sod29-action" disabled={busyId === row.id} onClick={() => publish(row)}>פרסם לציבור</button> : null}
+        {row.visibility !== "public" && row.status !== "hidden" ? <button type="button" className="sod29-action" disabled={busyId === row.id} onClick={() => publish(row)}>פרסם בספרייה המרכזית</button> : null}
         <button type="button" className="sod29-action" onClick={() => setHidden(current => new Set(current).add(row.id))}>לא עכשיו</button>
       </div>;
     })}

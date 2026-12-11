@@ -273,6 +273,10 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         editMatrix = editId === contextMatrix?.id ? contextMatrix : await getMatrixById(editId);
         if (!editMatrix?.visibility) throw new Error("save_target_unavailable");
       }
+      // The Classic bridge and cached page-only forms cannot opt into the library.
+      const libraryConsent = native && saveRequest.isPublic === true && saveRequest.libraryConsent === "central_library_v1"
+        && saveRequest.consentOwner === user?.id;
+      if (native && saveRequest.isPublic === true && !libraryConsent) throw new Error("library_consent_required");
       const privateNative = native && saveRequest.isPublic !== true;
       // Switching to Classic is not consent to publish private research. Include
       // newly saved native rows, explicit edit targets and non-public contexts.
@@ -357,7 +361,8 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         engineDetail,
       };
       if (user) {
-        const id = await saveMatrix({ ...common, isPublic: native ? saveRequest.isPublic === true : !privateSave, fromTopic: privateSave ? null : fromTopic || null });
+        const id = await saveMatrix({ ...common, isPublic: native ? saveRequest.isPublic === true : !privateSave,
+          ...(libraryConsent ? { libraryConsent: saveRequest.libraryConsent } : {}), fromTopic: privateSave ? null : fromTopic || null });
         if (native) {
           let row = { id, search_term: d.term, title: common.title, scope: common.scope, skip_distance: common.skip,
             direction: common.direction, start_index: common.startIndex, corpus_id: savedState?.verification?.corpus_id,

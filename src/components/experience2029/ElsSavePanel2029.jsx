@@ -14,8 +14,8 @@ function SavedCipherPublication({ row, busy, pending, onPending, onPublished }) 
     onPending(true);
     setError(false);
     try {
-      const result = await selfPublishMatrix(row.id, true);
-      if (!result?.ok || result.visibility !== "public") { setError(true); return; }
+      const result = await selfPublishMatrix(row.id, true, "central_library_v1");
+      if (!result?.ok || result.visibility !== "public" || result.status !== "published") { setError(true); return; }
       onPublished({ ...row, ...result });
     } catch {
       setError(true);
@@ -27,7 +27,7 @@ function SavedCipherPublication({ row, busy, pending, onPending, onPublished }) 
     <summary>פרסום הגרסה השמורה</summary>
     <p className="els29-native-muted">הגרסה השמורה, ההסבר ושם התצוגה יופיעו לציבור בספרייה ובצפנים האחרונים לאחר אימות טכני. כדי לפרסם גם שינויים חדשים, שמרו את השינויים תחילה.</p>
     <button type="button" className="r29-btn is-quiet" disabled={pending || busy} aria-busy={pending || undefined} data-els-control="publish_finding" onClick={publish}>
-      {pending ? "מפרסם…" : "פרסם לציבור"}
+      {pending ? "מפרסם…" : "פרסם בספרייה המרכזית"}
     </button>
     {error ? <p role="alert">הפרסום לא הושלם. אפשר לנסות שוב.</p> : null}
   </details>;
@@ -38,7 +38,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
   const [title, setTitle] = useState("");
   const [axisReading, setAxisReading] = useState("");
   const [description, setDescription] = useState("");
-  const [publishOnPage, setPublishOnPage] = useState(false);
+  const [publishInLibrary, setPublishInLibrary] = useState(false);
   const ready = state?.verification?.state === "MATCH";
   const descriptionLength = description.trim().length;
   const descriptionValid = descriptionLength >= 1 && descriptionLength <= maxDescriptionLength;
@@ -53,15 +53,15 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
   const identity = `${state?.scope}|${state?.term}|${state?.axis?.hitId}`;
   useEffect(() => {
     if (restoredForm && restoredForm.hitId === state?.axis?.hitId) {
-      setTitle(restoredForm.title || ""); setDescription(restoredForm.description || ""); setPublishOnPage(false);
+      setTitle(restoredForm.title || ""); setDescription(restoredForm.description || ""); setPublishInLibrary(false);
       return;
     }
     setTitle(updating ? matrix.title || state.termRaw || state.term : state?.termRaw || state?.term || "");
     setAxisReading((opened ? matrix?.positions?.axisReading : null) || state?.termRaw || state?.term || "");
     setDescription(copying ? "" : state?.provenance?.desc || "");
-    setPublishOnPage(false);
+    setPublishInLibrary(false);
   }, [identity, matrix?.id, updating, copying, opened, restoredForm]);
-  useEffect(() => setPublishOnPage(false), [visible, user?.id]);
+  useEffect(() => setPublishInLibrary(false), [visible, user?.id]);
 
   const formId = `${uid}-save`, titleId = `${uid}-title`, descId = `${uid}-desc`, hintId = `${uid}-hint`;
   const resultMessage = result?.ok
@@ -69,7 +69,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
     : result?.error === "selection_changed" ? "הממצא השתנה בזמן השמירה. נסו לשמור את הממצא הנוכחי."
     : result?.error === "auth_required" ? "נדרשת התחברות לחשבון כדי לשמור."
     : "השמירה לא הושלמה. ההסבר נשאר כאן — אפשר לנסות שוב.";
-  const saveLabel = updating ? "עדכן ממצא" : publishOnPage ? "שמור ופרסם" : copying ? "שמירת עותק" : "שמירת צופן";
+  const saveLabel = updating ? "עדכן ממצא" : !publishableSaved && publishInLibrary ? "שמור ופרסם" : copying ? "שמירת עותק" : "שמירת צופן";
   // The shared Royal layer (royal2029.css, Design V2 §14.4/§14.13) draws every control here; this file adds no look of its own.
   return <div className="r29 els29-native-save" hidden={!visible}>
     <div className="els29-native-rail-scroll els29-native-save-body">
@@ -79,7 +79,8 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
         <a className="r29-btn is-primary" href={loginHref}>היכנסו לחשבון כדי לשמור</a>
       </div> : <form id={formId} onSubmit={(event) => {
         event.preventDefault();
-        if (ready && !pending && !busy && descriptionValid && validAxisReading) onSave({ title: title.trim(), ...(axisReading.trim() && axisReading.trim() !== (state.termRaw || state.term) ? { axisReading: axisReading.trim() } : {}), desc: description.trim(), isPublic: !updating && publishOnPage });
+        if (ready && !pending && !busy && descriptionValid && validAxisReading) onSave({ title: title.trim(), ...(axisReading.trim() && axisReading.trim() !== (state.termRaw || state.term) ? { axisReading: axisReading.trim() } : {}), desc: description.trim(), isPublic: !updating && !publishableSaved && publishInLibrary,
+          ...(!updating && !publishableSaved && publishInLibrary ? { libraryConsent: "central_library_v1", consentOwner: user.id } : {}) });
       }}>
         <div className="r29-field">
           <label htmlFor={titleId}>שם הצופן</label>
@@ -123,12 +124,12 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
       </div>
     </div>
     {user ? <div className="els29-native-save-actions">
-      {!updating && !publishableSaved ? <button type="button" className="r29-check" role="checkbox" aria-checked={publishOnPage} disabled={pending} onClick={() => setPublishOnPage(value => !value)}>
+      {!updating && !publishableSaved ? <button type="button" className="r29-check" role="checkbox" aria-checked={publishInLibrary} disabled={pending} onClick={() => setPublishInLibrary(value => !value)}>
         <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-        <span>{isAdmin ? "פרסם בספרייה (פתוח לכולם)" : "פרסם לציבור (פתוח לכולם)"}</span>
+        <span>פרסם בספרייה המרכזית (פתוח לכולם)</span>
       </button> : null}
       <button type="submit" form={formId} className="r29-btn is-primary" aria-busy={pending || undefined}
-        data-els-control={!updating && publishOnPage ? "publish_finding" : undefined}
+        data-els-control={!updating && !publishableSaved && publishInLibrary ? "publish_finding" : undefined}
         disabled={!ready || pending || busy || !descriptionValid || !validAxisReading}>{pending ? "שומר את הצופן…" : saveLabel}</button>
       {!ready ? <p className="r29-hint">בחרו מופע מאומת במטריצה כדי לשמור.</p> : null}
     </div> : null}

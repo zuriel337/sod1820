@@ -40,6 +40,12 @@ test('new save is private by default; explicit consent describes public library 
   await act(async () => checkboxes(f.root)[0].props.onClick());
   await f.submit();
   assert.equal(f.saves[1].isPublic, true);
+  assert.equal(f.saves[1].libraryConsent, "central_library_v1");
+  assert.equal(f.saves[1].consentOwner, "member");
+  await f.update({ user: { id: "other" } });
+  await f.submit();
+  assert.equal(f.saves.at(-1).isPublic, false);
+  assert.equal(f.saves.at(-1).libraryConsent, undefined);
 });
 
 test('updating an owned private record keeps it private, including pending and hidden records', async t => {
@@ -103,4 +109,52 @@ test('only confirmed public receipts link to the exact reading address', async t
     const links = f.root.root.findAll(node => node.type === 'a' && node.props.href === '/codes/' + encodeURIComponent('בדיקה-2'));
     assert.equal(links.length, Number(expected));
   }
+});
+
+// Bundle the real RPC adapter. Only the database client is a test double.
+const { outputFiles } = await build({
+  entryPoints: ["src/lib/elsMatrices.js"], bundle: true, write: false, format: "esm", platform: "node", external: ["./research/*"],
+  plugins: [{ name: "fixture-db", setup(builder) {
+    builder.onResolve({filter: /\/supabase\.js$/}, () => ({ path: "db", namespace: "fixture" }));
+    builder.onLoad({filter: /.*/, namespace: "fixture"}, () => ({
+      contents: "export const supabase = { rpc: (...args) => globalThis.__elsConsentRpc(...args) }, SUPABASE_URL='', SUPABASE_ANON='';",
+    }));
+  }}],
+});
+const { saveMatrix, selfPublishMatrix, requestLibraryReview } = await import("data:text/javascript;base64," + Buffer.from(outputFiles[0].contents).toString("base64"));
+
+test("only an explicit library choice sends the additional argument, never a saved flag or a review", async t => {
+  const calls = [];
+  globalThis.__elsConsentRpc = async (name, args) => {
+    calls.push({ name, args });
+    return { data: { ok: true, status: "published", visibility: "public" } };
+  };
+  t.after(() => { delete globalThis.__elsConsentRpc; });
+  const libraryConsent = "central_library_v1";
+  await saveMatrix({ term: "תורה", isPublic: true, positions: { libraryConsent }, engineDetail: { libraryConsent } });
+  await selfPublishMatrix("id", true);
+  await selfPublishMatrix("id", false);
+  await requestLibraryReview("id", true);
+  for (const {args} of calls) assert.ok(!("p_library_consent" in args));
+  await saveMatrix({ term: "תורה", isPublic: true, libraryConsent });
+  await selfPublishMatrix("id", true, libraryConsent);
+  for (const {args} of calls.slice(4)) assert.deepEqual(args.p_library_consent, { central_library: "v1" });
+  assert.equal((await selfPublishMatrix("id", false, libraryConsent)).ok, false);
+  await assert.rejects(saveMatrix({ term: "תורה", isPublic: false, libraryConsent }), /invalid_library_consent/);
+  assert.equal(calls.length, 6);
+});
+
+test("a missing overload or a page-only receipt never triggers a fallback write or library success", async t => {
+  const calls = [];
+  globalThis.__elsConsentRpc = async (name, args) => {
+    calls.push(args);
+    return calls.length < 3 ? { error: { code: "PGRST202" } } : { data: { ok: true, visibility: "public", status: "draft" } };
+  };
+  t.after(() => { delete globalThis.__elsConsentRpc; });
+  const libraryConsent = "central_library_v1";
+  await assert.rejects(saveMatrix({ term: "תורה", isPublic: true, libraryConsent }), {code: "PGRST202"});
+  assert.equal((await selfPublishMatrix("id", true, libraryConsent)).ok, false);
+  assert.equal((await selfPublishMatrix("id", true, libraryConsent)).ok, false);
+  assert.equal(calls.length, 3);
+  for (const args of calls) assert.deepEqual(args.p_library_consent, { central_library: "v1" });
 });

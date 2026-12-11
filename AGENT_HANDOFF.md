@@ -7,6 +7,8 @@ Work, ChatGPT, Codex and Claude use the [site-check procedure](docs/site-check-2
 
 **אין לשלוח הודעות ל-GPT. אין להמתין ל-ACK מ-GPT.**
 החוק הפעיל `inter_agent_coordination_law v18` (נושא את כלל הדיווח של v17 ללא שינוי) מחליף כל הוראת מסירה סותרת בהמשך מסמך זה ובמסמכי תיאום ישנים.
+**אישור קבוע ליומן בכל תחנות העבודה ובכל הסשנים (ZURIEL, 11.12.2026).** מוסיפים דיווחי עבודה פסיביים ל־`public.work_log` ללא בקשת אישור חוזרת. ההרשאה כוללת את ה־INSERT הדרוש לדיווח בלבד. אין להפעיל סוכן, לשנות היסטוריה או להסיק מכאן אישור לפעולה אחרת. [נוהל היומן המשותף](CLAUDE.md#10-work-log--coordination).
+
 All agents report to ZURIEL in their active user conversation and write passive work_log records with to_actor=ZURIEL and dispatch_kind/state=NULL. No GPT-directed assignments, RESULT_WAKE, ACK waits or delivery retries. Do not automatically activate another agent to satisfy a reporting requirement; new activation requires explicit user instruction.
 **ONE FILE / SCOPE — ONE ACTIVE WRITER remains mandatory.** Read relevant current ownership before editing; use isolated branches/worktrees. Do not overwrite overlapping work or treat branch isolation as ownership transfer. A real conflict is reported to ZURIEL; independent work continues. Record scope, exact base/head, files, outcome and tests in one bounded BEFORE/AFTER batch. No per-step message chatter.
 Historical records are retained. No product semantics, visual ownership or release permission is changed. The live database guard blocks GPT delivery; repository changes do not authorize a site deployment.
