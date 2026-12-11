@@ -1,4 +1,4 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App2029 from "./App2029.jsx";
 import { initRuntimeErrorCapture } from "./lib/tracking.js";
@@ -21,8 +21,21 @@ const root = createRoot(document.getElementById("root"));
 // The first two faces already preload from the document. The remaining faces
 // load when CSS uses them, with the same font-display and metric fallbacks.
 try { performance.mark("sod2029:render-requested"); } catch { /* optional local measurement */ }
-root.render(
-  <StrictMode>
-    <App2029 />
-  </StrictMode>,
-);
+function renderApp(app) {
+  root.render(<StrictMode>{app}</StrictMode>);
+}
+
+// Keep the preview and its readers outside the production entry graph.
+if (process.env.NODE_ENV === "development") {
+  Promise.all([
+    import("./components/experience2029/SpatialPreviewContext2029.js"),
+    import("./lib/research/worldSpatialAddress2029.js"),
+    import("./lib/publicReadingRelease2029.js"),
+  ]).then(([{ SpatialPreviewContext }, { localSpatialPreview }, { PUBLIC_READING_RELEASE }]) => {
+    if (PUBLIC_READING_RELEASE || !localSpatialPreview(window.location.hostname)) return renderApp(<App2029 />);
+    const SpatialPreview = lazy(() => import("./pages/SpatialGematria2029Page.jsx"));
+    renderApp(<SpatialPreviewContext.Provider value={SpatialPreview}><App2029 /></SpatialPreviewContext.Provider>);
+  }, () => renderApp(<App2029 />));
+} else {
+  renderApp(<App2029 />);
+}

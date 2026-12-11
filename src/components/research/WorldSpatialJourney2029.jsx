@@ -21,18 +21,18 @@ function forStage(card) {
   };
 }
 
-export default function WorldSpatialJourney2029({ card, state }) {
+export default function WorldSpatialJourney2029({ card, state, publicClient }) {
   const location = useLocation();
   const navigate = useNavigate();
   const [evidenceState, setEvidence] = useState(null);
   useEffect(() => {
     let active = true;
-    readPublicSpatialFindingEvidence(card.slug).then(
+    readPublicSpatialFindingEvidence(card.slug, publicClient).then(
       (value) => { if (active) setEvidence({ slug: card.slug, value }); },
       () => { if (active) setEvidence({ slug: card.slug, value: null }); },
     );
     return () => { active = false; };
-  }, [card.slug]);
+  }, [card.slug, publicClient]);
   const evidence = evidenceState?.slug === card.slug ? evidenceState.value : null;
   const stageCard = forStage(card);
   const spec = stageCard ? drawableSpec(structureSpecFor({
@@ -53,7 +53,7 @@ export default function WorldSpatialJourney2029({ card, state }) {
       ? <p data-spatial-evidence-counts>{evidence.backedCount} מסלולים מגובים · {evidence.pendingCount} פתוחים לאימות. עצמאות הראיות טרם נקבעה.</p> : null}
     {card.value === 1254 ? <p>בבראשית כ״ז יש חמש הופעות ״מטעמים״ ואחת ״המטעמים״. ההמחשה מציגה שש פאות זהות לפי הפרשנות של צבי.</p> : null}
     {card.value === 612 ? <p>שש הפאות משמשות כאן להמחשת ששת הכיוונים שתיאר צבי. ״ברית״=612 הוא שוויון נפרד.</p> : null}
-    {spec ? <SpatialConvergenceStage card={stageCard} evidence={evidence}
+    {spec ? <SpatialConvergenceStage traceClient={publicClient} card={stageCard} evidence={evidence}
       initialPath={state.path} restore3D={state.threeDimensional} initialExplode={state.exploded}
       onPathChange={(path) => setAddress({ path })}
       onDepthChange={(threeDimensional) => setAddress({ threeDimensional })}
