@@ -33,3 +33,318 @@ for(const [mode,width]of[['delay',390],['delay',1440],['failed',390]])test('root
  }
  fs.writeFileSync(info.outputPath('root-profile-race.json'),JSON.stringify({mode,width,controlled:'profile response delayed or failed; trace unavailable',successfulProfileData:'actual public canonical response',address,operandAndMethodPreserved:true,productWritesForwarded:0,modelsForwarded:0},null,2)+'\n');
 });
+
+// Mount the drawer independently of the account-keyed shell. Exercise the real
+// readers and transport with synthetic replies only. No shared fixture cache.
+const {build}=require('esbuild');
+const path=require('node:path');
+let drawerScript;
+async function mountDrawer(page,width=390){
+  drawerScript ??= build({
+    stdin:{resolveDir:path.resolve(__dirname,'..'),loader:'jsx',contents:`
+      import React from 'react';
+      import {createRoot} from 'react-dom/client';
+      import {flushSync} from 'react-dom';
+      import {MemoryRouter} from 'react-router-dom';
+      import Drawer from './src/components/number2029/NumberDrawer2029.jsx';
+      import {supabase,SUPABASE_URL} from './src/lib/supabase.js';
+      import {sharedReadDedupe} from './src/lib/readDedupe.js';
+      window.readStats=sharedReadDedupe(SUPABASE_URL).stats;
+      const root=createRoot(document.body.appendChild(document.createElement('div')));
+      const target={type:'number',id:'710',expression:'ישר גדי איזנקוט',method:'מסתתר'};
+      supabase.auth.getSession=async()=>({data:{session:window.reader.user
+        ? {access_token:'synthetic-'+window.reader.user.id} : null}});
+      window.changeReader=({id,role,open=true,loading=false,verified=true,profile=true})=>{
+        window.reader={user:id?{id}:null,loading,verified:!!id&&verified,
+          profile:id&&profile?{id,role}:null,isAdmin:role==='admin',isMember:role==='member'};
+        window.framesSeen=[];
+        flushSync(()=>root.render(<MemoryRouter>{open&&<Drawer target={target}/>}</MemoryRouter>));
+      };
+    `},
+    bundle:true,write:false,define:{'import.meta.env':'{}','process.env.NODE_ENV':'"production"'},
+    loader:{'.css':'empty'},plugins:[{name:'drawer-boundaries',setup(builder){
+      builder.onLoad({filter:/\/AuthContext\.jsx$/},()=>({contents:'export const useAuth=()=>window.reader;'}));
+      builder.onLoad({filter:/\/NumberCore2029\.jsx$/},()=>({contents:`
+        export default function Probe({projection,stageProjection,regularExpressions,onMethodSelect,stageLoading}){
+          window.chooseMethod=onMethodSelect;
+          const frame={root:projection.root,expression:projection.expression,stage:stageProjection.root,
+            rootSources:projection.pulse.sourceCount,sources:stageProjection.pulse.sourceCount,stageLoading,
+            rootMedia:projection.layers.find(layer=>layer.key==='media').count,
+            media:stageProjection.layers.find(layer=>layer.key==='media').count,
+            phrases:regularExpressions.map(row=>row.phrase)};
+          window.framesSeen.push(frame);
+          return JSON.stringify(frame);
+        }
+      `}));
+    }}],
+  }).then(result=>result.outputFiles[0].text);
+  await page.setViewportSize({width,height:900});
+  await page.route('**/*',route=>route.abort());
+  await page.evaluate(()=>{
+    window.calls=[];
+    window.waiting=[];
+    window.fetch=async(input,init)=>{
+      const url=new URL(input);
+      if(!url.pathname.startsWith('/rest/v1/'))throw Error('Unexpected remote request');
+      const name=url.pathname.split('/').pop();
+      const args=JSON.parse(init.body||'{}');
+      const number=args.p_value??args.num;
+      const call={name,number,phrase:args.p_phrase,signal:init.signal};
+      window.calls.push(call);
+      let data=[];
+      if(name==='posts_by_number_strict')data=Array.from({length:Math.min(args.lim,window.sourceCount)},(_,i)=>({wp_id:i+1}));
+      if(name==='fn_number_lookup' && args.p_limit && window.fallback){
+        if(window.fallback==='error')return Response.json({code:'PGRST202',message:'missing overload'},{status:404});
+        return Response.json(Array.from({length:args.p_limit},()=>({method:'רגיל',phrase:'ישר'})));
+      }
+      if(name==='nodes' && url.searchParams.has('identity_key')){
+        const label=url.searchParams.get('identity_key').slice(3);
+        data=[{id:window.persisted ? 'node-'+label : null,label,identity_key:label,type:'number'}];
+      }
+      if(window.persisted && name==='gematria_words' && url.searchParams.get('limit')==='500')
+        data=[{phrase:'phrase-'+window.sourceCount,is_verified:true}];
+      if(name==='fn_method_profile')data=[
+        {method_key:'רגיל',computed_value:args.p_phrase==='ישר'?510:args.p_phrase==='ברית'?612:710},
+        {method_key:'מסתתר',computed_value:599}];
+      if(name==='gematria_method_trace')data=null;
+      if(name==='fn_number_journey'){
+        const count=window.sourceCount;
+        data={sources:Array.from({length:count},(_,i)=>({label:'source-'+i}))};
+      }
+      if(window.hold?.names?.includes(name) ||
+         (window.hold?.name===name && window.hold.number===number && window.hold.phrase===args.p_phrase)){
+        // Deliberately let an aborted call finish. Neither a late value nor
+        // a late error may be observable in the current drawer.
+        call.held=true;
+        const status=await new Promise(resolve=>window.waiting.push(resolve));
+        if(status==='offline')throw new TypeError('synthetic network failure');
+        if(status==='partial')return Response.json({});
+        if(status!==200)return Response.json({message:'synthetic failure'},{status});
+      }
+      return Response.json(data);
+    };
+  });
+  await page.addScriptTag({content:await drawerScript});
+}
+const readAs=(page,id,role,count,extra={})=>page.evaluate(({count,...next})=>{
+  window.sourceCount=count;
+  window.changeReader(next);
+},{id,role,count,...extra});
+async function assertCurrent(page,count){
+  await expect.poll(()=>page.evaluate(()=>window.framesSeen.at(-1))).toMatchObject({
+    root:710,stage:599,rootSources:count,sources:count,
+  });
+  expect(await page.evaluate(n=>window.framesSeen.some(f=>
+    (f.sources && f.sources!==n)||(f.rootSources && f.rootSources!==n)),count)).toBe(false);
+}
+test('drawer isolation: closing, account transitions and same-user entitlement changes',async({page})=>{
+  await mountDrawer(page);
+  await readAs(page,'A','admin',7);
+  await assertCurrent(page,7);
+  await readAs(page,'A','admin',7,{open:false});
+  await readAs(page,null,null,1);
+  await assertCurrent(page,1);
+  for(const [id,role,n] of [['A','admin',7],['B','regular',2],['A','member',4],['A','regular',2],
+    ['A','admin',7],['A','regular',2],[null,null,1],['A','regular',3]]){
+    await readAs(page,id,role,n);
+    await assertCurrent(page,n);
+  }
+});
+
+async function holdRead(page,request){
+  await page.evaluate(value=>{window.hold=value;},request);
+}
+async function waitForRead(page){
+  await expect.poll(()=>page.evaluate(()=>window.waiting.length)).toBe(1);
+  await page.evaluate(()=>{window.hold=null;});
+}
+async function releaseRead(page,status){
+  await page.evaluate(async response=>{
+    window.waiting.shift()(response);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  },status);
+}
+
+test('drawer isolation: pending verification, loss of profile and a fresh session with the same id',async({page})=>{
+  await mountDrawer(page,1440);
+  await readAs(page,'A','admin',7);
+  await assertCurrent(page,7);
+  const calls=await page.evaluate(()=>window.calls.length);
+  await readAs(page,'A','admin',7);
+  await assertCurrent(page,7);
+  for(const state of [{loading:true},{verified:false},{profile:false}]){
+    await readAs(page,'A','admin',7,state);
+    await expect(page.locator('[data-contextual-number-surface]')).toHaveCount(0);
+    expect(await page.evaluate(()=>window.framesSeen)).toEqual([]);
+    expect(await page.evaluate(()=>window.calls.length)).toBe(calls);
+  }
+  await readAs(page,'A','admin',5);
+  await assertCurrent(page,5);
+});
+
+for(const status of [200,403])test('drawer isolation: late '+status+' cannot replace the new reader',async({page})=>{
+  await mountDrawer(page);
+  await holdRead(page,{name:'fn_number_journey',number:599});
+  await readAs(page,'A','admin',7);
+  await waitForRead(page);
+  await readAs(page,'B','regular',2);
+  await assertCurrent(page,2);
+  await releaseRead(page,status);
+  await assertCurrent(page,2);
+  await readAs(page,'B','regular',2,{open:false});
+  await readAs(page,'B','regular',3);
+  await assertCurrent(page,3);
+});
+
+test('drawer isolation: a late manual profile cannot change the newer root',async({page})=>{
+  await mountDrawer(page,320);
+  await readAs(page,null,null,1);
+  await assertCurrent(page,1);
+  const input=page.getByRole('textbox');
+  await holdRead(page,{name:'fn_method_profile',phrase:'ישר'});
+  await input.fill('ישר');
+  await input.press('Enter');
+  await waitForRead(page);
+  await input.fill('ברית');
+  await input.press('Enter');
+  const current=()=>page.evaluate(()=>window.framesSeen.at(-1));
+  await expect.poll(current).toMatchObject({root:612,expression:'ברית'});
+  await releaseRead(page,200);
+  expect(await current()).toMatchObject({root:612,expression:'ברית'});
+  expect(await page.evaluate(()=>window.calls.filter(c=>c.name==='fn_method_profile').map(c=>c.phrase)))
+    .toEqual(['ישר גדי איזנקוט','ישר','ברית']);
+});
+
+test('drawer isolation: one fresh signed-in read on return to a method and a clean English input',async({page})=>{
+  await mountDrawer(page,320);
+  await readAs(page,'A','regular',2);
+  await assertCurrent(page,2);
+  await page.evaluate(()=>window.chooseMethod('רגיל'));
+  await expect.poll(()=>page.evaluate(()=>window.framesSeen.at(-1))).toMatchObject({stage:710,sources:2});
+  await page.evaluate(()=>window.chooseMethod('מסתתר'));
+  await assertCurrent(page,2);
+  expect(await page.evaluate(()=>window.calls.filter(c=>c.name==='fn_number_journey').map(c=>c.number).sort()))
+    .toEqual([599,599,710]);
+  const input=page.getByRole('textbox');
+  await input.fill('Light');
+  await input.press('Enter');
+  await expect(page.locator('.sod29-english-lane-expression')).toHaveText('Light');
+  await expect(page.locator('.sod29-number-drawer-identity')).toHaveCount(0);
+});
+
+for(const failure of ['offline','partial',403])test('drawer isolation: current '+failure+' cannot reuse old results',async({page})=>{
+  await mountDrawer(page);
+  await readAs(page,'A','admin',7);
+  await assertCurrent(page,7);
+  await holdRead(page,{name:'fn_number_journey',number:599});
+  await readAs(page,'B','regular',2);
+  await waitForRead(page);
+  await releaseRead(page,failure);
+  await expect.poll(()=>page.evaluate(()=>window.framesSeen.at(-1))).toMatchObject({
+    stage:599,rootSources:2,sources:0,stageLoading:false,
+  });
+  expect(await page.evaluate(()=>window.framesSeen.some(f=>f.sources===7||f.rootSources===7))).toBe(false);
+});
+
+for(const [role,oldCount] of [['admin',7],['member',4]])test(
+  'drawer isolation: pending '+role+' read must not cross a downgrade with unchanged authorization',
+  async({page})=>{
+    await mountDrawer(page);
+    await holdRead(page,{name:'fn_number_journey',number:599});
+    await readAs(page,'A',role,oldCount);
+    await waitForRead(page);
+    const sharedBefore=await page.evaluate(()=>window.readStats().shared);
+    // Only the role changes. Both sessions use the same synthetic bearer.
+    await readAs(page,'A','regular',2);
+    const evidence=()=>page.evaluate(before=>({
+      rootSources:window.framesSeen.at(-1)?.rootSources,
+      sources:window.framesSeen.at(-1)?.sources,
+      journeys:window.calls.filter(c=>c.name==='fn_number_journey'&&c.number===599).length,
+      shared:window.readStats().shared-before,
+    }),sharedBefore);
+    await expect.poll(async()=>{
+      const {rootSources,journeys,shared}=await evidence();
+      return rootSources===2 && (journeys===2 || shared>0);
+    }).toBe(true);
+    await releaseRead(page,200);
+    await expect.poll(evidence).toMatchObject({rootSources:2,sources:2,journeys:2});
+    await assertCurrent(page,2);
+  });
+
+const protectedReads=['fn_number_lookup','fn_number_journey','fn_number_dossier',
+  'number_neighbors','fn_zero_scale','posts_by_number_strict'];
+
+for(const [role,mode,status] of [['admin',null,200],['member','error',403],['admin','cap',200]]){
+  test('drawer isolation: both numbers, pending '+role+' reads, lookup '+(mode||'normal'),async({page})=>{
+    await mountDrawer(page);
+    await page.evaluate(value=>{window.fallback=value;},mode);
+    await holdRead(page,{names:protectedReads});
+    await readAs(page,'A',role,3);
+    const expected=protectedReads.flatMap(name=>[name+':599',name+':710']).sort();
+    const held=()=>page.evaluate(()=>window.calls.filter(c=>c.held).map(c=>c.name+':'+c.number).sort());
+    await expect.poll(held).toEqual(expected);
+    await page.evaluate(()=>{window.hold=null;});
+    await readAs(page,'A','regular',1);
+    await assertCurrent(page,1);
+    const state=()=>page.evaluate(()=>({
+      aborted:window.calls.filter(c=>c.held && c.signal?.aborted).length,
+      independent:window.calls.filter(c=>!c.held && c.signal && !c.signal.aborted)
+        .map(c=>c.name+':'+c.number),
+      stale:window.framesSeen.some(f=>[f.media,f.rootMedia,f.sources,f.rootSources].some(n=>n>1)),
+      last:window.framesSeen.at(-1),
+    }));
+    const current=await state();
+    expect(current.aborted).toBe(expected.length);
+    const fresh=mode ? [...expected,'fn_number_lookup:599','fn_number_lookup:710'].sort() : expected;
+    expect(current.independent.filter(key=>expected.includes(key)).sort()).toEqual(fresh);
+    expect(current.last).toMatchObject({media:1,rootMedia:1});
+    expect(current.stale).toBe(false);
+    await page.evaluate(async status=>{
+      for(const release of window.waiting.splice(0))release(status);
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    },status);
+    await assertCurrent(page,1);
+    expect(await state()).toEqual(current);
+    // Missing overload needs one shared fallback per number, even when both
+    // the numeric lens and the families need it. A full window also needs one.
+    expect(await page.evaluate(()=>window.calls.filter(c=>c.name==='fn_number_lookup').length))
+      .toBe(mode ? 8 : 4);
+  });
+}
+
+test('drawer isolation: close cancels a pending projection, same account can reopen immediately',async({page})=>{
+  await mountDrawer(page);
+  await holdRead(page,{name:'posts_by_number_strict',number:710});
+  await readAs(page,'A','admin',3);
+  await waitForRead(page);
+  await readAs(page,'A','admin',3,{open:false});
+  await expect.poll(()=>page.evaluate(()=>window.calls.find(c=>c.held)?.signal?.aborted)).toBe(true);
+  await readAs(page,'A','admin',1);
+  await assertCurrent(page,1);
+  await releaseRead(page,200);
+  expect(await page.evaluate(()=>window.framesSeen.some(f=>f.rootMedia>1))).toBe(false);
+  expect(await page.evaluate(()=>window.framesSeen.at(-1).rootMedia)).toBe(1);
+});
+
+test('drawer isolation: graph, research and regular phrases cannot resume a revoked projection',async({page})=>{
+  await mountDrawer(page);
+  await page.evaluate(()=>{window.persisted=true;});
+  await holdRead(page,{names:['research_objects','edges','gematria_words']});
+  await readAs(page,'A','admin',3);
+  // Three bounded queries per persisted number for each of research and graph.
+  await expect.poll(()=>page.evaluate(()=>window.waiting.length)).toBe(13);
+  await page.evaluate(()=>{window.hold=null;});
+  await readAs(page,'A','admin',3,{verified:false});
+  await expect(page.locator('[data-contextual-number-surface]')).toHaveCount(0);
+  await readAs(page,'A','regular',1);
+  await assertCurrent(page,1);
+  expect(await page.evaluate(()=>window.framesSeen.at(-1).phrases)).toContain('phrase-1');
+  expect(await page.evaluate(()=>window.calls.filter(c=>c.held && c.signal?.aborted).length)).toBe(7);
+  await page.evaluate(async()=>{
+    for(const release of window.waiting.splice(0))release(200);
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  });
+  await assertCurrent(page,1);
+  expect(await page.evaluate(()=>window.framesSeen.some(f=>f.phrases.includes('phrase-3')))).toBe(false);
+  expect(await page.evaluate(()=>window.calls.filter(c=>c.name==='fn_number_journey').length)).toBe(2);
+});
