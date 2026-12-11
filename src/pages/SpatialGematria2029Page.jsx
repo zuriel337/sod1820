@@ -12,6 +12,7 @@ import { getPublicResearchClient } from "../lib/research/researchViewMode.js";
 import { discoveryModels, readSpatialAddress, spatialSurfaceHref } from "../lib/research/worldSpatialAddress2029.js";
 import { ZVI_SPATIAL_WORLD } from "../lib/research/zviSpatialWorldProjection.js";
 import { worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
+import "../components/experience2029/royal2029.css";
 import "./spatialGematria2029.css";
 
 const sample = "ישר גדי איזנקוט";
@@ -44,12 +45,18 @@ function Comparison({ expression, method, select }) {
   const current = results?.[methods.indexOf(method)];
   const words = current?.model.groups;
   return <>
-    <div className="sd-methods" role="group" aria-label="שיטות לאותו ביטוי">
-      {methods.map((key, index) => <button type="button" key={key} aria-pressed={method === key}
-        onClick={() => select(key)}>
-        <span><span style={{ color: "var(--family)" }}><NavigationIcon2029 name={key === "רגיל" ? "hash" : "scan-line"} size={20} /></span> {key}
-          <small>{index ? "בסיס ומיקום" : "הנסתר שבין האותיות"}</small></span>
-        <strong>{results?.[index]?.trace.result ?? "—"}</strong></button>)}
+    <div className="r29 r29-btn-group sd-methods" role="group" aria-label="שיטות לאותו ביטוי">
+      {methods.map((key, index) => <button type="button" key={key}
+        className={method === key ? "r29-btn is-primary" : "r29-btn"}
+        aria-pressed={method === key} onClick={() => select(key)}>
+        <span className="sd-method-label">{key}
+          <small>{key === "רגיל" ? "בסיס ומיקום" : "הנסתר שבין האותיות"}</small>
+        </span>
+        <span className="sd-method-value">
+          <NavigationIcon2029 name={key === "רגיל" ? "hash" : "scan-line"} size={20} />
+          <strong>{results?.[index]?.trace.result ?? "—"}</strong>
+        </span>
+      </button>)}
     </div>
     <div className="sd-stage" aria-live="polite">
       {!results ? <p role="status">טוען את חישובי הביטוי…</p> : current ?

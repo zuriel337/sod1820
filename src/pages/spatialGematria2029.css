@@ -16,10 +16,12 @@
 .sd-discovery h3 { font-size: 24px; }
 .sd-discovery header p, .sd-journey > p { margin: .5em auto 1.3em; font-size: 17px; }
 .sd-discovery header a { color: #C7A7FF; background: #17152b; border-radius: 2em; padding: .45em 1em; display: inline-block; }
-.sd-discovery form, .sd-methods, .sd-journey nav {
+.sd-discovery form, .sd-journey nav {
   display: flex;
   justify-content: center;
   gap: 10px;
+}
+.sd-discovery form, .sd-methods, .sd-journey nav {
   margin: 12px auto;
   max-width: 620px;
 }
@@ -34,36 +36,23 @@
   border-radius: 14px;
   padding: 10px 16px;
 }
-.sd-methods button {
-  --family: #C7A7FF;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .25em;
-  background: linear-gradient(115deg,#121225,#202138);
-  color: white;
-  border: 1px solid #68677c;
-  border-radius: 16px;
-  flex: 1;
-  font: inherit;
-  font-size: 20px;
-  text-align: start;
-  padding: 12px 20px;
-  cursor: pointer;
+.sd-methods > .r29-btn { flex-basis: 16rem; }
+.sd-method-label { flex: 1; padding-block: 10px; font-size: 18px; line-height: 1.35; }
+.sd-method-label small { display: block; font-size: 14px; font-weight: 400; }
+.sd-methods [aria-pressed="true"] .sd-method-label { text-decoration: underline; text-underline-offset: 3px; }
+.sd-method-value, .sd-sum bdi {
+  background: #17152b;
+  color: #F6E27A;
+  border-radius: 2em;
+  font-variant-numeric: tabular-nums;
 }
-.sd-methods button:last-child { --family: #F6E27A; }
-.sd-methods small { display: block; color: var(--family); font-size: 14px; }
-.sd-methods strong, .sd-sum bdi { color: #F6E27A; font-variant-numeric: tabular-nums; }
-.sd-methods strong { font-size: 32px; }
-.sd-methods button[aria-pressed=true] {
-  border-color: var(--family);
-  box-shadow: inset 0 -3px var(--family), inset 0 0 30px color-mix(in srgb,var(--family) 15%,transparent);
-}
+.sd-method-value { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: 24px; }
+.sd-method-value .sod29-ui-icon--scan-line { color: #C7A7FF; }
 .sd-discovery :focus-visible { outline: 3px solid var(--s29-hero); outline-offset: 3px; }
 .sd-stage { min-height: 410px; container-type: inline-size; }
 .sd-stage > p { padding-top: 5rem; }
 .sd-sum { margin: 18px 0; }
-.sd-sum bdi { background:#17152b; padding:.3em 1.1em; border-radius:2em; font-size:20px; }
+.sd-sum bdi { padding: .3em 1.1em; font-size: 20px; }
 .sd-stage .sod29-spatial-method-stage__ledger { flex-wrap: wrap; justify-content: safe center; gap: 24px; }
 .sd-journey { border-top: 1px solid var(--s29-line); padding: 24px 0; margin-top: 24px; }
 .sd-journey nav { flex-wrap: wrap; }
@@ -73,8 +62,6 @@
 .sd-journey summary { padding: 10px; cursor: pointer; }
 .sd-journey [id^="spatial-"] { scroll-margin-top: 110px; }
 @media (max-width: 600px) {
-  .sd-methods button { flex-direction: column; font-size: 18px; text-align: center; padding: 9px 4px; }
-  .sd-methods small { font-size: 14px; }
   .sd-discovery input { padding: 8px; font-size: 16px; }
   .sd-stage .sod29-spatial-method-stage__ledger-word { gap: 3px; }
   .sd-stage .sod29-spatial-method-stage__ledger-letter { min-width: 30px; padding-inline: 2px; }
