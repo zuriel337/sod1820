@@ -280,7 +280,11 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
           <span style={{ display: "inline-flex", alignItems: "center", isolation: "isolate" }}>
             {stack.map((account, index) => <span key={index} style={{ marginInlineStart: index === 0 ? 0 : -8, display: "inline-flex" }}><LikerAvatar account={account} size={24} P={P} ringed /></span>)}
           </span>
-          {more > 0 && <span style={{ fontVariantNumeric: "tabular-nums" }}>+{more}</span>}
+          {/* Keep the count on an opaque surface over the moving backdrop without shifting the avatar row. */}
+          {more > 0 && <span style={{
+            fontVariantNumeric: "tabular-nums", color: P.ink, background: P.card,
+            borderRadius: 999, boxShadow: `0 0 0 4px ${P.card}`,
+          }}>+{more}</span>}
         </button>}
         {!dislike && repeatable && communityLikes > 0 && !stack.length && !waitingForStack && rowAppearance === "thread" && <span className="sod29-community-like-guests">{communityLikes.toLocaleString("he-IL")} לייקים</span>}
         {!dislike && waitingForStack && !stack.length && <span aria-hidden="true" className={rowAppearance === "thread" ? "sod29-community-like-stack" : undefined} style={{ display: "inline-block", width: 44, height: 44 }} />}
