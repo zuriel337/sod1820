@@ -1,5 +1,6 @@
 import { traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../../lib/AuthContext.jsx";
 import { useLocation } from "react-router-dom";
 import NumberCore2029 from "./NumberCore2029.jsx";
 import EnglishGematriaLane2029 from "../gematria2029/EnglishGematriaLane2029.jsx";
@@ -21,7 +22,6 @@ import { defaultNumberReadingExpression } from "../../lib/research/numberReading
 import "./numberDrawer2029.css";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 
-const NUMBER_METHOD_RESULT_CACHE = new Map();
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
 const clean = (value) => value == null ? "" : String(value).trim();
 const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_/]/g, "");
@@ -39,7 +39,18 @@ function fallbackExpression(data, root) {
   return "";
 }
 
-export default function NumberDrawer2029({
+export default function NumberDrawer2029(props) {
+  const { user, profile, verified, loading, isAdmin, isMember } = useAuth();
+  if (loading || (user && (!verified || !profile || profile.id !== user.id))) {
+    return <div role="status" className="sod29-number-drawer-status">ממתין לאימות החשבון…</div>;
+  }
+  // Discard all local projections before rendering a new reader, even on a
+  // same-account role change. Admission and filtering remain server-owned.
+  const reader = JSON.stringify([user?.id ?? null, isAdmin, isMember]);
+  return <ReaderDrawer key={reader} {...props} />;
+}
+
+function ReaderDrawer({
   target,
   context,
   research,
@@ -73,6 +84,7 @@ export default function NumberDrawer2029({
     root: traceNumber(initialRoot),
   } : null);
   const [dataState, setDataState] = useState({ loading: false, data: null, error: null, key: null });
+  const [profileAttempt, setProfileAttempt] = useState(0);
   const [profileState, setProfileState] = useState({ loading: false, rows: [], error: null, expression: "" });
   const inputInfo = useMemo(() => classifyCalculatorInput(expression), [expression]);
   const profileRows = profileState.expression === clean(expression) ? profileState.rows : EMPTY_METHOD_PROFILE;
@@ -132,21 +144,23 @@ export default function NumberDrawer2029({
       setDataState({ key: null, loading: false, data: null, error: null });
       return undefined;
     }
-    let alive = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setDataState({ key: root, loading: true, data: null, error: null });
     fetchEntityHubProjection({
+      signal,
       type: "number",
       key: String(root),
       relationLimit: 80,
       researchLimit: 40,
       topicLimit: 12,
     }).then((data) => {
-      if (!alive) return;
+      if (signal.aborted) return;
       setDataState({ key: root, loading: false, data, error: null });
     }).catch((error) => {
-      if (alive) setDataState({ key: root, loading: false, data: null, error });
+      if (!signal.aborted) setDataState({ key: root, loading: false, data: null, error });
     });
-    return () => { alive = false; };
+    return () => controller.abort();
   }, [root]);
 
   useEffect(() => {
@@ -154,12 +168,13 @@ export default function NumberDrawer2029({
       setRegularPhraseState({ root, loading: false, rows: [] });
       return undefined;
     }
-    let alive = true;
+    const controller = new AbortController();
+    const { signal } = controller;
     setRegularPhraseState({ root, loading: true, rows: [] });
-    getAllValuePhrases(root, 500)
-      .then((rows) => { if (alive) setRegularPhraseState({ root, loading: false, rows: Array.isArray(rows) ? rows : [] }); })
-      .catch(() => { if (alive) setRegularPhraseState({ root, loading: false, rows: [] }); });
-    return () => { alive = false; };
+    getAllValuePhrases(root, 500, { signal })
+      .then((rows) => { if (!signal.aborted) setRegularPhraseState({ root, loading: false, rows: Array.isArray(rows) ? rows : [] }); })
+      .catch(() => { if (!signal.aborted) setRegularPhraseState({ root, loading: false, rows: [] }); });
+    return () => controller.abort();
   }, [root]);
 
   useEffect(() => {
@@ -191,7 +206,10 @@ export default function NumberDrawer2029({
         const applicable = filterProfileRowsForInput(rows, classifyCalculatorInput(expr));
         setProfileState({ loading: false, rows: applicable, error: null, expression: expr });
         const requested = clean(selectedMethodKeyRef.current);
-        const selected = applicable.find((row) => row.methodKey === requested) || applicable[0] || null;
+        const regular = !Number.isSafeInteger(root) && inputInfo.hebrewApplicable
+          ? applicable.find(row => isRegularMethodIdentity(row.methodKey) || isRegularMethodIdentity(row.displayLabel))
+          : null;
+        const selected = applicable.find((row) => row.methodKey === requested) || regular || applicable[0] || null;
         if (selected && selected.methodKey !== requested) setSelectedMethodKey(selected.methodKey);
         if (!Number.isSafeInteger(root) && selected?.computedValue != null) setRoot(Number(selected.computedValue));
       })
@@ -199,7 +217,7 @@ export default function NumberDrawer2029({
         if (alive) setProfileState({ loading: false, rows: [], error, expression: expr });
       });
     return () => { alive = false; };
-  }, [expression]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [expression, profileAttempt]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const expr = clean(expression);
@@ -209,10 +227,11 @@ export default function NumberDrawer2029({
     }
     let alive = true;
     setHiddenCrossState({ loading: true, rows: [] });
-    fetchNumberHiddenCrossings(expr, profileRows, { limit: 13 })
+    const controller = new AbortController();
+    fetchNumberHiddenCrossings(expr, profileRows, { limit: 13, signal: controller.signal })
       .then((rows) => { if (alive) setHiddenCrossState({ loading: false, rows: Array.isArray(rows) ? rows : [] }); })
       .catch(() => { if (alive) setHiddenCrossState({ loading: false, rows: [] }); });
-    return () => { alive = false; };
+    return () => { alive = false; controller.abort(); };
   }, [expression, profileRows]);
 
   useEffect(() => {
@@ -285,7 +304,7 @@ export default function NumberDrawer2029({
     return () => { alive = false; };
   }, [expression, selectedProfile?.methodKey, selectedMethodKey]);
 
-  const data = dataState.data;
+  const data = dataState.key === root ? dataState.data : null;
   const families = Array.isArray(data?.gematria?.families) ? data.gematria.families : [];
   const regularGroup = useMemo(
     () => families.find((group) => {
@@ -304,7 +323,7 @@ export default function NumberDrawer2029({
       seen.add(text);
       rows.push({ phrase: text, value: root, source, ...meta });
     };
-    for (const row of regularPhraseState.rows) {
+    for (const row of regularPhraseState.root === root ? regularPhraseState.rows : []) {
       add(row?.phrase, "lead_rank", {
         leadRank: row?.lead_rank ?? null,
         verified: row?.is_verified === true,
@@ -372,33 +391,24 @@ export default function NumberDrawer2029({
       return undefined;
     }
 
-    const cached = NUMBER_METHOD_RESULT_CACHE.get(next);
-    if (cached?.data) {
-      setMethodResultState({ loading: false, data: cached.data, error: null, cached: true, key: next });
-      return undefined;
-    }
-
-    let alive = true;
-    setMethodResultState({ loading: true, data: null, error: null, cached: false, key: next });
-    const pending = cached?.promise || fetchEntityHubProjection({
+    // Keep only the current selection. Never publish settled or pending
+    // reader-dependent data to a later drawer instance.
+    const controller = new AbortController();
+    const { signal } = controller;
+    setMethodResultState({ loading: true, data: null, error: null, key: next });
+    fetchEntityHubProjection({
+      signal,
       type: "number",
       key: String(next),
       relationLimit: 50,
       researchLimit: 28,
       topicLimit: 10,
-    });
-    if (!cached?.promise) NUMBER_METHOD_RESULT_CACHE.set(next, { promise: pending });
-
-    pending.then((nextData) => {
-      const dataValue = nextData || null;
-      if (dataValue) NUMBER_METHOD_RESULT_CACHE.set(next, { data: dataValue });
-      else NUMBER_METHOD_RESULT_CACHE.delete(next);
-      if (alive) setMethodResultState({ loading: false, data: dataValue, error: null, cached: false, key: next });
+    }).then((data) => {
+      if (!signal.aborted) setMethodResultState({ loading: false, data, error: null, key: next });
     }).catch((error) => {
-      NUMBER_METHOD_RESULT_CACHE.delete(next);
-      if (alive) setMethodResultState({ loading: false, data: null, error, cached: false, key: next });
+      if (!signal.aborted) setMethodResultState({ loading: false, data: null, error, key: next });
     });
-    return () => { alive = false; };
+    return () => controller.abort();
   }, [activeResult, root]);
 
   const stageData = (traceNumber(activeResult) != null) && Number(activeResult) !== root
@@ -471,7 +481,7 @@ export default function NumberDrawer2029({
     }
   };
 
-  const resolveInputValue = async (rawValue) => {
+  const resolveInputValue = (rawValue) => {
     const raw = clean(rawValue);
     if (!raw) return;
     setInput(raw);
@@ -485,30 +495,11 @@ export default function NumberDrawer2029({
     setExpression(raw);
     setSurfaceMode("focus");
     setSelectedMethodKey("");
-    const language = classifyCalculatorInput(raw);
-    if (!language.hebrewApplicable) {
-      setRoot(null);
-      setOriginFocus({ expression: raw, methodKey: null, root: null });
-      return; // The existing profile effect owns the single canonical request.
-    }
-    try {
-      const rows = filterProfileRowsForInput(await fetchNumberMethodProfile(raw), language);
-      const regular = rows.find((row) => {
-        const label = clean(row?.displayLabel || row?.methodKey).replace(/[\s"'״׳’‘\-_/]/g, "");
-        return label === "רגיל" || clean(row?.methodKey) === "רגיל";
-      }) || rows[0] || null;
-      setProfileState({ loading: false, rows, error: null, expression: raw });
-      if (regular?.methodKey) setSelectedMethodKey(regular.methodKey);
-      const next = traceNumber(regular?.computedValue);
-      if (next != null) setRoot(next);
-      setOriginFocus({
-        expression: raw,
-        methodKey: regular?.methodKey || null,
-        root: next,
-      });
-    } catch {
-      // expression remains usable; profile effect owns the visible error state.
-    }
+    // The profile effect owns the request and its cleanup, including
+    // resubmission of the same text. No second await can restore an old root.
+    setRoot(null);
+    setOriginFocus({ expression: raw, methodKey: null, root: null });
+    setProfileAttempt(attempt => attempt + 1);
   };
 
   const commitInput = (event) => {
