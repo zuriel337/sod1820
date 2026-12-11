@@ -26,7 +26,7 @@ function renderApp(app) {
 }
 
 // Keep the preview and its readers outside the production entry graph.
-if (import.meta.env.DEV) {
+if (process.env.NODE_ENV === "development") {
   Promise.all([
     import("./components/experience2029/SpatialPreviewContext2029.js"),
     import("./lib/research/worldSpatialAddress2029.js"),
