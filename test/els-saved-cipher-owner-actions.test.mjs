@@ -12,8 +12,8 @@ test("save panel: a guest sees a sign-in link, only a member gets the form and t
   assert.match(panel, /\{user \? <a className="r29-btn is-quiet" href="\/els\?library=mine">/);
   // ZURIEL 19.11.2026: new saves request publication, private is an explicit choice;
   // updates of an existing private record stay private. Mounted coverage lives in els-save-panel-lifecycle.
-  // ZURIEL 26.11.2026: the default is private; publishing on my page is an explicit choice that needs no approval.
-  assert.match(panel, /isPublic: !updating && publishOnPage/);
+  // ZURIEL 26.11.2026: the default is private; a library choice must be visible and explicit.
+  assert.match(panel, /isPublic: !updating && !publishableSaved && publishInLibrary/);
   assert.match(panel, /descriptionLength >= 1 && descriptionLength <= maxDescriptionLength/);
 });
 

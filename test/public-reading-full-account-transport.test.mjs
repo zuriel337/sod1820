@@ -649,6 +649,23 @@ test('Bible code save: a verified member saves to their own library with the exa
   const w=worker({authError:true});assert.equal((await w.request('/rest/v1/rpc/'+name,{body:name.startsWith('rename')?owned:{p_id:update.p_id}})).status,403,name);
   assert.ok(!w.calls.some(c=>c.url.includes(name)),name);
  }
+ // Old requests remain unchanged. Only the confirmed, versioned shapes can ask for library publication.
+ const consent = {central_library:'v1'};
+ const librarySave = {...save,p_public:true,p_library_consent:consent};
+ const libraryPublish = {p_id:update.p_id,p_on:true,p_library_consent:consent};
+ for(const [name,body] of [['save_els_matrix',{...save,p_public:true}],['save_els_matrix',librarySave],['self_publish_matrix',libraryPublish]]){
+  const w=worker({role:'user'});
+  assert.equal((await w.request('/rest/v1/rpc/'+name,{body})).status,200);
+  const forged=worker({authError:true});
+  assert.equal((await forged.request('/rest/v1/rpc/'+name,{body})).status,403);
+ }
+ for(const [name,body] of [['save_els_matrix',{...librarySave,p_public:false}],['self_publish_matrix',{...libraryPublish,p_on:false}],
+  ['request_els_library_review',libraryPublish],...['yes',true,null,{},['v1'],{central_library:'v2'},{...consent,extra:true}].flatMap(value=>
+    [['self_publish_matrix',{...libraryPublish,p_library_consent:value}],['save_els_matrix',{...librarySave,p_library_consent:value}]])]){
+  const w=worker({role:'user'});
+  assert.equal((await w.request('/rest/v1/rpc/'+name,{body})).status,403);
+  assert.ok(!w.calls.some(c=>c.url.includes(name)));
+ }
  // page publication and the library request: a verified member, exact body only; forged identity or extra fields never reach the server
  for(const name of ['self_publish_matrix','request_els_library_review']){
   const ok=worker({role:'user',anonKey:'anon-key'});assert.equal((await ok.request('/rest/v1/rpc/'+name,{body:{p_id:update.p_id,p_on:true}})).status,200,name);

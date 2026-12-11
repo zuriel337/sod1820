@@ -201,6 +201,8 @@ begin
     from public.users u where u.id=r.owner_user_id;
   end if;
 end; $function$;
+drop function public.save_els_matrix(text,jsonb,text,int,text,jsonb,text,text,text,boolean,text,text,text,int,jsonb);
+drop function public.self_publish_matrix(uuid,boolean,jsonb);
 drop function public.els_public_twin(uuid,text,text,int,text,int,jsonb,uuid);
 create or replace trigger trg_cipher_notify after insert or update of status on public.els_records
   for each row execute function public.notify_on_cipher_publish();

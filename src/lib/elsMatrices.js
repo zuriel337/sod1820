@@ -176,11 +176,16 @@ export async function getMatricesByOwner(uid, limit = 200) {
   } catch { return []; }
 }
 
-// ✅ סימון/ביטול «בתיק שלי» — RPC self_publish_matrix (בעלים בלבד; ללא סף-דרגה — כל רשום).
-// מחזיר {ok:true,self_published} או {ok:false,error:'not_owner'|'not_found'|'not_authenticated'}.
-export async function selfPublishMatrix(id, on) {
+// Consent comes from the current confirmation, never saved positions or a public flag.
+// Preserve old request shapes for the personal page and for withdrawal.
+const libraryChoice = choice => choice === "central_library_v1" ? { p_library_consent: { central_library: "v1" } } : {};
+
+export async function selfPublishMatrix(id, on, libraryConsent) {
   if (typeof on !== "boolean") return { ok: false, error: "missing_choice" };
-  const { data, error } = await supabase.rpc("self_publish_matrix", { p_id: id, p_on: on });
+  if (libraryConsent !== undefined && (!on || libraryConsent !== "central_library_v1")) return { ok: false, error: "invalid_library_consent" };
+  const { data, error } = await supabase.rpc("self_publish_matrix", { p_id: id, p_on: on, ...libraryChoice(libraryConsent) });
+  if (libraryConsent && (error?.code === "PGRST202" || error?.status === 404)) return { ok: false, error: "unavailable" };
+  if (libraryConsent && data?.ok && (data.status !== "published" || data.visibility !== "public")) return { ok: false, error: "unavailable" };
   if (error) throw error;
   return data;
 }
@@ -217,10 +222,12 @@ export async function deleteMyMatrix(id) {
   return data;
 }
 
-export async function saveMatrix({ term, scope = "torah", skip = null, direction = null, positions = null, imageUrl = null, title = null, note = null, isPublic = false, fromTopic = null, startIndex = null, engineDetail = null }) {
+export async function saveMatrix({ term, scope = "torah", skip = null, direction = null, positions = null, imageUrl = null, title = null, note = null, isPublic = false, libraryConsent, fromTopic = null, startIndex = null, engineDetail = null }) {
   // 🆔 startIndex = עוגן-הממצא 0-based (occ().start). corpus_id/term_norm נגזרים בשרת — לא בצד-לקוח.
   // 🧬 engineDetail = מעטפת-שחזור (GAP-5, Pass 3) — תוספתית בלבד, לעולם לא מחליפה את שדות-הזהות למעלה.
+  if (libraryConsent !== undefined && (isPublic !== true || libraryConsent !== "central_library_v1")) throw new Error("invalid_library_consent");
   const { data, error } = await supabase.rpc("save_els_matrix", {
+    ...libraryChoice(libraryConsent),
     p_term: term, p_scope: scope, p_skip: skip, p_direction: direction,
     p_positions: positions, p_image_url: imageUrl, p_title: title, p_note: note,
     p_public: isPublic === true, p_from_topic: fromTopic, p_start_index: startIndex,

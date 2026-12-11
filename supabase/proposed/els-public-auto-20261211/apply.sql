@@ -47,7 +47,9 @@ $f$;
 revoke all on function public.els_public_twin(uuid,text,text,int,text,int,jsonb,uuid) from public,anon,authenticated;
 
 
-CREATE OR REPLACE FUNCTION public.save_els_matrix(p_term text, p_scope text DEFAULT 'torah'::text, p_skip integer DEFAULT NULL::integer, p_direction text DEFAULT NULL::text, p_positions jsonb DEFAULT NULL::jsonb, p_image_url text DEFAULT NULL::text, p_title text DEFAULT NULL::text, p_note text DEFAULT NULL::text, p_public boolean DEFAULT false, p_from_topic text DEFAULT NULL::text, p_corpus_id text DEFAULT NULL::text, p_term_norm text DEFAULT NULL::text, p_start_index integer DEFAULT NULL::integer, p_engine_detail jsonb DEFAULT NULL::jsonb)
+-- Required named argument distinguishes the new PostgREST overload. Old calls
+-- delegate with no library consent, including tabs still using the old worker.
+CREATE FUNCTION public.save_els_matrix(p_term text, p_library_consent jsonb, p_scope text DEFAULT 'torah'::text, p_skip integer DEFAULT NULL::integer, p_direction text DEFAULT NULL::text, p_positions jsonb DEFAULT NULL::jsonb, p_image_url text DEFAULT NULL::text, p_title text DEFAULT NULL::text, p_note text DEFAULT NULL::text, p_public boolean DEFAULT false, p_from_topic text DEFAULT NULL::text, p_corpus_id text DEFAULT NULL::text, p_term_norm text DEFAULT NULL::text, p_start_index integer DEFAULT NULL::integer, p_engine_detail jsonb DEFAULT NULL::jsonb)
  RETURNS uuid
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -56,7 +58,7 @@ AS $function$
 declare v_uid uuid := auth.uid(); v_admin boolean; v_name text; new_id uuid;
         v_status text; v_vis text; v_base text; v_slug text; v_i int := 1;
         v_topic_slug text; v_node uuid;
-        v_corpus_id text; v_term_norm text; v_gate text; v_existing_status text; v_private boolean;
+        v_corpus_id text; v_term_norm text; v_gate text; v_existing_status text; v_private boolean; v_library boolean;
 begin
   if v_uid is null then raise exception 'must be logged in'; end if;
   if coalesce(nullif(p_term,''),'') = '' then raise exception 'missing term'; end if;
@@ -64,8 +66,13 @@ begin
   select coalesce(nullif(display_name,''), nullif(username,'')) into v_name from public.users where id=v_uid;
   if p_public is true and not found then raise exception 'missing account'; end if;
   v_private := p_public is not true;
+  if p_library_consent is not null and (p_library_consent <> '{"central_library":"v1"}'::jsonb or v_private) then
+    raise exception 'invalid_library_consent' using errcode='check_violation';
+  end if;
+  v_library := not v_private and p_library_consent is not null;
   if v_private then v_status:='draft'; v_vis:='private';          -- private: owner and administrators only
-  else v_status:='published'; v_vis:='public';
+  elsif v_library then v_status:='published'; v_vis:='public';
+  else v_status:='draft'; v_vis:='public';
   end if;
 
   v_term_norm := public.fn_els_term_norm(p_term);
@@ -82,7 +89,7 @@ begin
     end if;
   end if;
 
-  if not v_private and not v_admin then
+  if not v_private and (not v_admin or not v_library) then
     new_id := public.els_public_twin(v_uid,v_corpus_id,v_term_norm,p_skip,p_direction,p_start_index,p_positions,null);
     if new_id is not null then return new_id; end if;
   end if;
@@ -91,6 +98,12 @@ begin
     where (case when v_private then
       owner_user_id = v_uid and visibility = 'private' and not coalesce(self_published,false)
       and status in ('draft','pending')
+    when not v_library then
+      owner_user_id=v_uid and visibility='public' and self_published
+      and status in ('draft','pending') and not coalesce(home_hidden,false)
+      and corpus_id=v_corpus_id and title is not distinct from p_title
+      and description is not distinct from p_note and engine_detail is not distinct from p_engine_detail
+      and (positions - 'shapeUrl') is not distinct from (p_positions - 'shapeUrl')
     else v_admin and owner_user_id=v_uid and status='published' and visibility='public'
     end)
       and search_term = p_term
@@ -101,6 +114,7 @@ begin
     order by created_at desc, id limit 1 for update;
 
   if new_id is not null then
+    if not v_private and not v_library then return new_id; end if;
     if v_existing_status = 'published' then
       if not v_admin then return new_id; end if;
       select public.els_publish_truth_gate_v1(
@@ -133,7 +147,7 @@ begin
     (v_uid, v_name, p_term, coalesce(nullif(p_scope,''),'torah'), p_skip, p_direction, p_positions,
      p_image_url, p_title, p_note,
      case when v_admin then 'admin' else 'community' end, v_status, v_vis, v_slug, (not v_private),
-     v_corpus_id, v_term_norm, p_start_index, p_engine_detail, case when not v_private then now() end, not v_private and not v_admin)
+     v_corpus_id, v_term_norm, p_start_index, p_engine_detail, case when v_library then now() end, v_library and not v_admin)
   returning id into new_id;
 
   if p_public is true and coalesce(nullif(p_from_topic,''),'') <> '' then
@@ -158,7 +172,16 @@ begin
 end;
 $function$;
 
-CREATE OR REPLACE FUNCTION public.self_publish_matrix(p_id uuid, p_on boolean DEFAULT NULL::boolean)
+revoke all on function public.save_els_matrix(text,jsonb,text,int,text,jsonb,text,text,text,boolean,text,text,text,int,jsonb) from public,anon;
+grant execute on function public.save_els_matrix(text,jsonb,text,int,text,jsonb,text,text,text,boolean,text,text,text,int,jsonb) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.save_els_matrix(p_term text, p_scope text DEFAULT 'torah'::text, p_skip integer DEFAULT NULL::integer, p_direction text DEFAULT NULL::text, p_positions jsonb DEFAULT NULL::jsonb, p_image_url text DEFAULT NULL::text, p_title text DEFAULT NULL::text, p_note text DEFAULT NULL::text, p_public boolean DEFAULT false, p_from_topic text DEFAULT NULL::text, p_corpus_id text DEFAULT NULL::text, p_term_norm text DEFAULT NULL::text, p_start_index integer DEFAULT NULL::integer, p_engine_detail jsonb DEFAULT NULL::jsonb)
+ returns uuid language sql security invoker set search_path = '' as $legacy$
+  select public.save_els_matrix(p_term,null::jsonb,p_scope,p_skip,p_direction,p_positions,p_image_url,
+    p_title,p_note,p_public,p_from_topic,p_corpus_id,p_term_norm,p_start_index,p_engine_detail)
+$legacy$;
+
+CREATE FUNCTION public.self_publish_matrix(p_id uuid, p_on boolean, p_library_consent jsonb)
  RETURNS jsonb
  LANGUAGE plpgsql
  SECURITY DEFINER
@@ -171,6 +194,9 @@ begin
   if not found or r.owner_user_id is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   if r.owner_user_id <> v_uid then return jsonb_build_object('ok', false, 'error', 'not_owner'); end if;
   if p_on is null then return jsonb_build_object('ok',false,'error','missing_choice'); end if;
+  if p_library_consent is not null and (p_library_consent <> '{"central_library":"v1"}'::jsonb or not p_on) then
+    return jsonb_build_object('ok',false,'error','invalid_library_consent');
+  end if;
   if p_on then
     if not exists(select from public.users where id=v_uid) then
       return jsonb_build_object('ok',false,'error','not_authenticated');
@@ -190,6 +216,11 @@ begin
     if public.els_public_twin(v_uid,r.corpus_id,r.term_norm,r.skip_distance,r.direction,r.start_index,r.positions,p_id) is not null then
       return jsonb_build_object('ok',false,'error','already_in_library');
     end if;
+    if p_library_consent is null then
+      -- No status change, queue resolution, publication clock or announcements.
+      update public.els_records set self_published=true, visibility='public' where id=p_id;
+      return jsonb_build_object('ok',true,'id',p_id,'self_published',true,'visibility','public','status',r.status);
+    end if;
     update public.els_records set status='published',self_published=true,visibility='public',library_published_at=now(),auto_published=true
       where id=p_id returning * into r;
     perform public.els_resolve_suggestions(p_id,'accepted');
@@ -207,6 +238,14 @@ begin
 end
 $function$;
 
+revoke all on function public.self_publish_matrix(uuid,boolean,jsonb) from public,anon;
+grant execute on function public.self_publish_matrix(uuid,boolean,jsonb) to authenticated;
+
+CREATE OR REPLACE FUNCTION public.self_publish_matrix(p_id uuid, p_on boolean DEFAULT NULL::boolean)
+ returns jsonb language sql security invoker set search_path = '' as $legacy$
+  select public.self_publish_matrix(p_id,p_on,null::jsonb)
+$legacy$;
+
 CREATE OR REPLACE FUNCTION public.moderate_els_matrix(p_id uuid, p_status text)
  RETURNS void
  LANGUAGE plpgsql
@@ -222,6 +261,17 @@ begin
     -- A private row is never admitted to the central library; it must first be published by its owner.
     if r.visibility is distinct from 'public' then raise exception 'private rows are not publishable' using errcode = 'check_violation'; end if;
     if r.status='published' then return; end if;
+    -- A public page or a quality recommendation is not an owner's library request.
+    -- Preserve the old explicit owner-request queue for manual decisions.
+    if r.owner_user_id is not null and (r.source='community' or r.self_published) and
+        (r.status is distinct from 'pending' or r.self_published is not true or not exists (
+          select from public.system_suggestions s
+          where s.detector='els_library_request' and s.status in ('pending','later')
+            and s.observed->>'source'='owner_request' and s.observed->>'els_record_id'=r.id::text
+            and s.observed->>'owner_user_id'=r.owner_user_id::text
+        )) then
+      raise exception 'owner_library_request_required' using errcode='check_violation';
+    end if;
     v_gate := public.els_publish_truth_gate_v1(r.search_term, r.scope, r.skip_distance, r.direction, r.start_index, r.corpus_id, true);
     if v_gate is distinct from 'MATCH' then
       raise exception 'els_publish_gate: % (incomplete/unverified occurrence; re-anchor the finding before publishing)', v_gate using errcode = 'check_violation';

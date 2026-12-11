@@ -1579,7 +1579,8 @@ const realHostStubs = {
         owner_user_id:'fixture-owner',visibility:payload.isPublic?'public':'private',status:payload.isPublic?(window.__prePublicationRpc?'draft':'published'):'draft',self_published:!!payload.isPublic,positions:payload.positions,description:payload.note,image_url:payload.imageUrl};
       if(old)Object.assign(old,row);else rows.push(row);return row.id;
     };
-    export const selfPublishMatrix=async(id,on)=>{
+    export const selfPublishMatrix=async(id,on,choice)=>{
+      if(on && choice!=='central_library_v1')throw new Error('library confirmation missing');
       (window.__publishCalls||=[]).push({id,on});
       const row=window.__savedRows?.find(item=>item.id===id);
       if(!row||row.owner_user_id!=='fixture-owner'||window.__fixtureTier==='anon'||!['draft','pending'].includes(row.status))return {ok:false};
@@ -2781,15 +2782,17 @@ test('native save: private by default; publishing on my page is an explicit choi
   for (const preRollout of [false, true]) await withNative({width:1440,height:1000},async page=>{
     await unsavedPrivacyAxis(page);
     await activate(page,'שמירה');
-    const box=page.getByRole('checkbox',{name:'פרסם לציבור (פתוח לכולם)',exact:true});
+    const box=page.getByRole('checkbox',{name:'פרסם בספרייה המרכזית (פתוח לכולם)',exact:true});
     assert.equal(await box.isChecked(),false,'private is the default');
     assert.equal(await page.getByText('שמור אצלי').count(),0,'no "save on my side" concept');
     await page.evaluate(older => { window.__fixtureTier='registered'; window.__prePublicationRpc=older; },preRollout);
     await box.check();
+    if(process.env.ELS_SCREENSHOT_DIR && !preRollout)await page.locator('.els29-native-save').screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'library-consent-desktop.png')});
     await page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill('ממצא שמתפרסם לציבור בבחירה מפורשת');
     await activate(page,'שמור ופרסם');
     await page.waitForFunction(()=>window.__savedRows?.length===1);
     assert.equal(await page.evaluate(()=>window.__saveCalls.at(-1).isPublic),true);
+    assert.equal(await page.evaluate(()=>window.__saveCalls.at(-1).libraryConsent),'central_library_v1');
     assert.equal(await page.evaluate(()=>window.__savedRows[0].self_published),true);
     assert.equal(await page.evaluate(()=>window.__savedRows[0].status),preRollout?'draft':'published','show the actual server decision');
     const media = await page.evaluate(() => ({
@@ -2922,7 +2925,7 @@ test('matrix publish requires consent and preserves the same record when publish
     const launch=actions.getByRole('button',{name:'שמור ופרסם את הצופן',exact:true});
     const panel=page.locator('#els29-context-panel .els29-native-save');
     const note=panel.getByRole('textbox',{name:'מה רואים בצופן?',exact:true});
-    const consent=panel.getByRole('checkbox',{name:'פרסם לציבור (פתוח לכולם)',exact:true});
+    const consent=panel.getByRole('checkbox',{name:'פרסם בספרייה המרכזית (פתוח לכולם)',exact:true});
     const submit=panel.locator('button[type=submit]');
     await launch.click();
     await note.fill('ממצא במטריצה שנבדקה בסביבה מבודדת.');
@@ -2940,7 +2943,7 @@ test('matrix publish requires consent and preserves the same record when publish
     assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
     const publication=panel.getByText('פרסום הגרסה השמורה',{exact:true});
     await publication.click();
-    const confirm=panel.getByRole('button',{name:'פרסם לציבור',exact:true});
+    const confirm=panel.getByRole('button',{name:'פרסם בספרייה המרכזית',exact:true});
     assert.equal(await page.evaluate(()=>window.__publishCalls?.length||0),0);
     assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
     await confirm.click();
@@ -3186,7 +3189,7 @@ test('privacy F4: public re-save by another member or guest retains attribution 
     assert.equal(payload.positions.variantOf,row.id);
     assert.equal(await page.evaluate(()=>window.__savedRows[0].description),'private original','public source remains unchanged');
     assert.equal(await page.evaluate(()=>window.__publicUploads),2);
-    if(tier==='registered')assert.equal(payload.isPublic,true);
+    if(tier==='registered'){assert.equal(payload.isPublic,true);assert.equal(payload.libraryConsent,undefined);}
     else assert.equal(await page.evaluate(()=>window.__anonymousSaves),1);
   },{realHost:true,tier});
  });
@@ -5875,7 +5878,7 @@ test('337 mobile save keeps its actions reachable on a short screen',
       ? page.getByRole('group',{name:'שמירה ופרסום',exact:true}).getByRole('button',{name:'שמור ופרסם את הצופן',exact:true})
       : dock.getByRole('button',{name:'שמירה',exact:true});
     const submit=save.locator('button[type=submit]');
-    const privacy=save.getByRole('checkbox',{name:'פרסם לציבור (פתוח לכולם)',exact:true});
+    const privacy=save.getByRole('checkbox',{name:'פרסם בספרייה המרכזית (פתוח לכולם)',exact:true});
     for(const width of [320,360,390,430]){
       await page.setViewportSize({width,height:568});
       await launch.tap();

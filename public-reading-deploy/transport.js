@@ -70,6 +70,7 @@ function installPublicReadingWorker(policy) {
     status: 403, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
   });
   const plainObject = body => body && typeof body === "object" && !Array.isArray(body);
+  const libraryConsent = value => plainObject(value) && Object.keys(value).join(",") === "central_library" && value.central_library === "v1";
   async function jsonBody(req) {
     const text = await req.clone().text();
     if (text.length > 65536) throw new Error("request_too_large");
@@ -513,8 +514,8 @@ function installPublicReadingWorker(policy) {
       if (safeMethods.has(req.method)) { event.respondWith(readFetch(req)); return; }
       if (req.method !== "POST" || !rpc) { event.respondWith(adminFetch(req).catch(() => denied())); return; }
       event.respondWith((async () => {
-        // Bible code: a verified member saves a private cipher to their own library (the server owns authorship, status and
-        // moderation; only the exact calls of the Classic save panel are admitted, with bounded values).
+        // Bible code: unversioned public saves are page-only. The server owns authorship, status and
+        // moderation. The worker forwards a library choice only when already present on an explicit public save.
         if ((rpc === "save_els_matrix" || rpc === "update_els_matrix") && !url.search) {
           const raw = await req.clone().text();
           if (raw.length > 200000) return denied();
@@ -527,7 +528,9 @@ function installPublicReadingWorker(policy) {
           const imageOk = value => value === null || typeof value === "string" && value.length <= 400
             && value.startsWith(authOrigin + "/storage/v1/object/public/gallery/sod1820/ciphers/");
           const exact = rpc === "save_els_matrix"
-            ? keys === "p_direction,p_engine_detail,p_from_topic,p_image_url,p_note,p_positions,p_public,p_scope,p_skip,p_start_index,p_term,p_title"
+            ? (keys === "p_direction,p_engine_detail,p_from_topic,p_image_url,p_note,p_positions,p_public,p_scope,p_skip,p_start_index,p_term,p_title"
+                || (keys === "p_direction,p_engine_detail,p_from_topic,p_image_url,p_library_consent,p_note,p_positions,p_public,p_scope,p_skip,p_start_index,p_term,p_title"
+                  && body.p_public === true && libraryConsent(body.p_library_consent)))
               && typeof body.p_term === "string" && body.p_term.trim().length >= 2 && body.p_term.length <= 200
               && ["torah", "tanakh"].includes(body.p_scope) && int(body.p_skip) && text(body.p_direction, 20) && object(body.p_positions)
               && imageOk(body.p_image_url) && text(body.p_title, 300) && text(body.p_note, 4000) && typeof body.p_public === "boolean"
@@ -556,14 +559,17 @@ function installPublicReadingWorker(policy) {
           if (!uid || req.signal.aborted) return denied();
           return readFetch(req);
         }
-        // Bible code publication tiers (ZURIEL 26.11.2026): a verified member publishes their own cipher on their page and asks for
+        // Unversioned publication remains page-only. A review request never doubles as consent to automatic
         // library review. The database functions own ownership, the replay gate and the private guarantee; the worker admits only the exact bodies.
         // Library approval itself (moderate_els_matrix) stays administrator-only and is not admitted here.
         if ((rpc === "self_publish_matrix" || rpc === "request_els_library_review") && !url.search) {
           const raw = await req.clone().text();
           if (raw.length > 500) return denied();
           let body; try { body = JSON.parse(raw); } catch { return denied(); }
-          if (!plainObject(body) || Object.keys(body).sort().join(",") !== "p_id,p_on" || !uuid(body.p_id) || typeof body.p_on !== "boolean") return denied();
+          if (!plainObject(body) || !uuid(body.p_id) || typeof body.p_on !== "boolean") return denied();
+          const keys = Object.keys(body).sort().join(",");
+          if (keys !== "p_id,p_on" && !(rpc === "self_publish_matrix" && keys === "p_id,p_library_consent,p_on"
+              && body.p_on && libraryConsent(body.p_library_consent))) return denied();
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
           const uid = await verifyReadingPrincipal({ token, apiKey: req.headers.get("apikey") || policy.anonKey, signal: req.signal });
           if (!uid || req.signal.aborted) return denied();
