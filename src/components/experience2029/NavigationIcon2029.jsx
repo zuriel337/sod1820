@@ -73,6 +73,9 @@ const SHAPES = {
   spark: <><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7z"/><circle cx="18.5" cy="5.5" r="1.2"/></>,
   door: <><path d="M6 21V4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21"/><path d="M9 21V7h6v14M4 21h16"/><circle cx="13.2" cy="14" r=".7"/></>,
   cosmos: <><ellipse cx="12" cy="12" rx="8" ry="3.6" transform="rotate(-18 12 12)"/><ellipse cx="12" cy="12" rx="3.5" ry="8" transform="rotate(28 12 12)"/><circle cx="12" cy="12" r="2"/><circle cx="18.5" cy="6" r="1"/><path d="m5 5 .6 1.8L7.4 7.4l-1.8.6L5 9.8 4.4 8 2.6 7.4l1.8-.6z"/></>,
+  shapes: <><path d="M12 3 6 12h12L12 3Z"/><rect x="3" y="15" width="7" height="7" rx="1"/><circle cx="17.5" cy="18.5" r="3.5"/></>,
+  hash: <path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/>,
+  "scan-line": <path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2m0 10v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M3 12h18"/>,
 };
 
 export const RESEARCH_ICON_ALIASES = Object.freeze({ time: "now", source: "posts", globe: "world", book: "books", gematria: "number" });
@@ -126,6 +129,9 @@ export const ICON_CATALOG = Object.freeze([
   ["expand","הרחבה","פעולות","פתיחת תצוגה רחבה"],
   ["settings","התאמות","פעולות","שינוי הגדרות"],
   ["help","עזרה","פעולות","הסבר או סמל שאינו מוכר"],
+  ["shapes","מחקר מרחבי","משפחות מחקר","מבנים מרחביים בעולם"],
+  ["hash","בסיס ומיקום","משפחות שיטות","שיטות המבוססות על ערך האות או מיקומה"],
+  ["scan-line","הנסתר שבין האותיות","משפחות שיטות","קשרים בין אותיות סמוכות"],
 ].map(([name,label,group,description])=>Object.freeze({name,label,group,description})));
 
 export const NAVIGATION_ICON_NAMES = Object.freeze([...Object.keys(SHAPES), "els"]);

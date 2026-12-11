@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { StageOperandContext, stageOperandFor2029 } from "../components/experience2029/GemOperand2029.jsx";
 import SpatialMethodStage from "../components/gematria2029/SpatialMethodStage2029.jsx";
@@ -45,7 +46,9 @@ function Comparison({ expression, method, select }) {
   return <>
     <div className="sd-methods" role="group" aria-label="שיטות לאותו ביטוי">
       {methods.map((key, index) => <button type="button" key={key} aria-pressed={method === key}
-        onClick={() => select(key)}><span>{key}<small>{index ? "בסיס ומיקום" : "הנסתר שבין האותיות"}</small></span>
+        onClick={() => select(key)}>
+        <span><span style={{ color: "var(--family)" }}><NavigationIcon2029 name={key === "רגיל" ? "hash" : "scan-line"} size={20} /></span> {key}
+          <small>{index ? "בסיס ומיקום" : "הנסתר שבין האותיות"}</small></span>
         <strong>{results?.[index]?.trace.result ?? "—"}</strong></button>)}
     </div>
     <div className="sd-stage" aria-live="polite">
@@ -98,7 +101,9 @@ export default function SpatialGematria2029Page() {
   return <Sod2029Shell surface="world" wide title="גימטריה מרחבית" introVariant="none">
     <div className="sd-discovery" dir="rtl">
       <header>
-        <Link to={spatialSurfaceHref(location, card?.slug, true)} state={location.state}>מבנים מרחביים בעולם ←</Link>
+        <Link to={spatialSurfaceHref(location, card?.slug, true)} state={location.state}>
+          <NavigationIcon2029 name="shapes" size={20} /> מבנים מרחביים בעולם ←
+        </Link>
         <h1>מרחב הגילוי</h1>
         <p>איך אותו ביטוי מקבל ערכים שונים? בחרו שיטה ועקבו אחר האותיות.</p>
       </header>
