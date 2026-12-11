@@ -127,6 +127,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
           if (accessor.get("slug")?.startsWith("eq.")) visible = visible.filter(row => row.slug === accessor.get("slug").slice(3));
           const field = accessor.get("order") || "";
           visible.sort((a, b) => (field.startsWith("positions->quality->stars") ? b.quality_stars - a.quality_stars : 0)
+            || (field.startsWith("library_published_at") ? (b.library_published_at || "").localeCompare(a.library_published_at || "") : 0)
             || b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
           return respond(visible.slice(0, Number(accessor.get("limit")) || visible.length));
         }
@@ -144,12 +145,12 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       const latestReads = () => requests.filter(req => req.hidden === "not.is.true");
       const initial = ["צופן שהתווסף אחר כך", "צופן ותיק", "צופן נוסף עם כותרת עברית ארוכה במיוחד"];
       await page.goto(origin + "/2029");
-      await page.locator("[data-home-royal-opening]").waitFor();
-      const shelf = page.locator(".h29-cipher-slot");
+      await page.locator("[data-home-living=opening]").waitFor();
+      const shelf = page.locator("[data-home-living=ciphers]");
       assert.deepEqual(latestReads(), [], "the opening keeps the cipher reader deferred");
       await shelf.scrollIntoViewIfNeeded();
       await row.waitFor();
-      assert.equal(await page.locator(".h29-cipher-slot [data-latest-ciphers]").count(), 1);
+      assert.equal(await page.locator("[data-home-living=ciphers] [data-latest-ciphers]").count(), 1);
       await row.getByRole("heading", { name: releaseSurfaces ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו", exact: true }).waitFor();
       const before = await row.boundingBox();
       if (before.y >= options.viewport.height + 256) assert.deepEqual(latestReads(), [], "reading follows approach");
@@ -163,7 +164,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       assert.equal(await row.getByText("צופן חוקר", { exact: true }).count(), 1);
       assert.equal(latestReads().length, 1);
       const query = latestReads()[0];
-      assert.equal(query.order, "created_at.desc.nullslast,id.desc");
+      assert.equal(query.order, "library_published_at.desc.nullslast,created_at.desc.nullslast,id.desc");
       assert.equal(query.status, "eq.published");
       assert.equal(query.visibility, "eq.public");
       assert.equal(query.limit, "7");
@@ -212,7 +213,7 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       await page.waitForURL("**/codes?sort=rarity");
       assert.deepEqual(await names(), initial, "library sort does not change the latest row");
 
-      const newest = cipher(6, "צופן חדש מהמאגר", "2026-11-25T10:00:00Z", { quality_stars: 1 });
+      const newest = cipher(6, "צופן חדש מהמאגר", "2026-08-02T10:00:00Z", { quality_stars: 1, author_name: "חוקר לדוגמה", library_published_at: "2026-11-25T10:00:00Z" });
       rows.push(newest);
       await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
       await waitForName(newest.title);
@@ -222,7 +223,8 @@ test("Home and the cipher library admit the same chronological shelf and refresh
       await waitForName(newest.title);
       await row.scrollIntoViewIfNeeded();
       assert.deepEqual(await names(), [newest.title, ...initial]);
-      assert.equal((await dates())[0], newest.created_at);
+      assert.equal((await dates())[0], newest.library_published_at);
+      assert.equal(await row.getByText("חוקר לדוגמה", { exact: true }).count(), 1);
       assert.doesNotMatch(await page.locator("body").innerText(), /(?:ELS|מערכת|גרסת)\s+2029|2029\s*·\s*BUILD/);
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       if (releaseSurfaces) {

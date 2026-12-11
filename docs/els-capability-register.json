@@ -3266,7 +3266,7 @@
     "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
     "docs/els-f3-f4-privacy-handoff.md",
     "CLAUDE.md Open Index Law §1",
-    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (26.11 privacy + 11.12.2026 explicit public opt-in, replay, owner withdrawal and admin hide)"
    ],
    "owner": [
     {
@@ -3500,7 +3500,7 @@
     "SOD1820_DESIGN_CONTRACT_V2 §14.4/§14.13 + canonical_ui_components_law@13",
     "docs/els-f3-f4-privacy-handoff.md",
     "CLAUDE.md Open Index Law §1",
-    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (addendum 26.11.2026: private always guarantees privacy)"
+    "audits/els_lifecycle_reconciliation/ELS_LIFECYCLE_CONTRACT_DECISION_PACK.md (26.11 privacy + 11.12.2026 explicit public opt-in, replay, owner withdrawal and admin hide)"
    ],
    "owner": [
     {
@@ -3515,7 +3515,8 @@
    "tests": [
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/els-publication-tiers.test.mjs",
-    "test/els-cipher-tier.test.mjs"
+    "test/els-cipher-tier.test.mjs",
+    "test/els-public-auto.test.mjs"
    ],
    "proof": {
     "code": true,
@@ -3527,7 +3528,7 @@
     "REGISTER_GUARD",
     "TELEMETRY_UI_ACTION"
    ],
-   "note": "שלוש דרגות פרסום הוגדרו ב־26.11.2026. בקריאת המדיניות הנוכחית פרסום ספרייה ופרסום עצמי בדף הכותב דורשים visibility ציבורי. מפקד #1619 מדמה שינוי והסתרה. שמירה והפעלה מול תפקיד מתאים טעונות קבלת מסלול.",
+   "note": "בחי נשמרת מדיניות 26.11. החלטת 337 מ־11.12.2026 ממתינה לשחרור. פרסום מפורש לאחר אימות טכני מציג את הממצא בספרייה ובאחרונות עם קרדיט. בעלים יכולים להחזיר לפרטי ומנהל יכול להסתיר מהציבור.",
    "legacy_dependency": {
     "class": "VISUAL_LEGACY",
     "surface": [

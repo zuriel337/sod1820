@@ -13,7 +13,7 @@ const REVIEW_COLS = `${LIBRARY_COLS},term_norm,engine_detail`;
 export async function getMatrixLibraryPage({ view = "public", userId, query = "", offset = 0, pageSize = 24 } = {}) {
   if (view !== "mine" && view !== "review") {
     const { publicLibraryQuery2029, readPublicLibraryRows2029 } = await import("./research/publicLibraryContinuity2029.js");
-    const spec = publicLibraryQuery2029({ kind: "codes", sort: "date", q: query, offset, limit: pageSize });
+    const spec = publicLibraryQuery2029({ kind: "codes", sort: "date", collection: view === "latest" ? "latest" : "published", q: query, offset, limit: pageSize });
     const rows = await readPublicLibraryRows2029(spec);
     return { rows: rows.slice(0, spec.pageSize), more: rows.length > spec.pageSize };
   }
@@ -22,7 +22,7 @@ export async function getMatrixLibraryPage({ view = "public", userId, query = ""
   const size = Math.max(1, Math.min(48, Math.trunc(Number(pageSize)) || 24));
   const start = Math.max(0, Math.trunc(Number(offset)) || 0);
   const reviewView = view === "review";
-  let request = supabase.from("els_records").select((reviewView ? REVIEW_COLS : LIBRARY_COLS) + ",status,visibility,owner_user_id");
+  let request = supabase.from("els_records").select((reviewView ? REVIEW_COLS : LIBRARY_COLS) + ",status,visibility,owner_user_id,auto_published");
   if (view === "mine") request = request.eq("owner_user_id", userId);
   // Remove PostgREST filter syntax, while retaining Hebrew terms and normal titles.
   const words = String(query).replace(/[%,()."\\]/g, " ").trim().slice(0, 120);
@@ -178,7 +178,8 @@ export async function getMatricesByOwner(uid, limit = 200) {
 
 // ✅ סימון/ביטול «בתיק שלי» — RPC self_publish_matrix (בעלים בלבד; ללא סף-דרגה — כל רשום).
 // מחזיר {ok:true,self_published} או {ok:false,error:'not_owner'|'not_found'|'not_authenticated'}.
-export async function selfPublishMatrix(id, on = true) {
+export async function selfPublishMatrix(id, on) {
+  if (typeof on !== "boolean") return { ok: false, error: "missing_choice" };
   const { data, error } = await supabase.rpc("self_publish_matrix", { p_id: id, p_on: on });
   if (error) throw error;
   return data;
@@ -216,13 +217,13 @@ export async function deleteMyMatrix(id) {
   return data;
 }
 
-export async function saveMatrix({ term, scope = "torah", skip = null, direction = null, positions = null, imageUrl = null, title = null, note = null, isPublic = true, fromTopic = null, startIndex = null, engineDetail = null }) {
+export async function saveMatrix({ term, scope = "torah", skip = null, direction = null, positions = null, imageUrl = null, title = null, note = null, isPublic = false, fromTopic = null, startIndex = null, engineDetail = null }) {
   // 🆔 startIndex = עוגן-הממצא 0-based (occ().start). corpus_id/term_norm נגזרים בשרת — לא בצד-לקוח.
   // 🧬 engineDetail = מעטפת-שחזור (GAP-5, Pass 3) — תוספתית בלבד, לעולם לא מחליפה את שדות-הזהות למעלה.
   const { data, error } = await supabase.rpc("save_els_matrix", {
     p_term: term, p_scope: scope, p_skip: skip, p_direction: direction,
     p_positions: positions, p_image_url: imageUrl, p_title: title, p_note: note,
-    p_public: isPublic, p_from_topic: fromTopic, p_start_index: startIndex,
+    p_public: isPublic === true, p_from_topic: fromTopic, p_start_index: startIndex,
     p_engine_detail: engineDetail,
   });
   if (error) throw error;

@@ -1,6 +1,6 @@
 # ELS Lifecycle Contract — Decision Pack
 
-Status: GPT recommendation, NOT canonical until ZURIEL Human-Gate.
+Current publication decision: see the 11.12.2026 owner addendum below. Historical proposals retain their original status.
 Actor: GPT
 Date: 2026-08-23
 Scope: ELS lifecycle semantics only; no schema redesign, no UI redesign, no Cross/Raziel build.
@@ -84,3 +84,15 @@ Prepared, not applied: `supabase/proposed/els-publication-tiers-20261126/{apply,
 Addendum notes (26.11.2026): rollback keeps the hardened read policy (it never reopens the leak); withdrawing, cancelling, approving or declining closes the matching open item in the existing suggestions queue; strong-cipher ranking is a **preliminary metric** (`metric: preliminary`), and consent (the owner's own page publication), not text screening, is what makes a cipher a candidate. No ChatGPT-specific approval channel exists for ciphers and none was added; approval is `moderate_els_matrix` by an authorized administrator identity. Safe release order: SQL → client + worker → verification → (separate approval) detector scheduling; never the client before the SQL.
 
 Grant hardening (26.11.2026, proposal): `supabase/proposed/els-publication-tiers-20261126/harden-grants.sql` revokes EXECUTE from PUBLIC and anon on `request_els_library_review` and `els_my_strong_ciphers` (authenticated only, as intended); rollback in `rollback-harden-grants.sql`. Needs its own exact approval before it is applied.
+
+## החלטת בעלים 337 · 11.12.2026 · פרסום מטריצה לציבור
+
+סעיף זה מחליף את דרישת האישור הידני לספרייה בסעיפים 2–3 מ־26.11 עבור בחירת פרסום מפורשת של בעל החשבון. ההחלטה בתוקף כחוזה מוצר. הפעלתה במסד ובאתר ממתינה לאישור שחרור מדויק.
+
+1. ברירת המחדל בשמירה היא פרטית. היעדר בחירה, עדכון פרטי, טיוטה מקומית, אורח או המלצת איכות אינם הסכמה. הטופס מציג מראש שהמטריצה, ההסבר ושם התצוגה יופיעו לציבור בספרייה ובאחרונות. בעלים יכולים לפרסם גם שמירה פרטית באותו מזהה.
+2. `save_els_matrix` בבחירה מפורשת ו־`self_publish_matrix` על רשומת הבעלים משתמשים ב־`els_publish_truth_gate_v1` של המנוע היחיד. נדרש MATCH למופע בקורפוס המתאים, בדילוג, בכיוון ובאינדקס השמורים. פרסום קהילתי יוצר `published/public/self_published` ב־`els_records`. הוא אינו מקנה מעמד עובדתי, חותם פרשני, המלצת מערכת או אישור להפצה לכל המנויים. ממשיכים ליישם את חוקי המחקר והאוצרות.
+3. תאריך הפרסום קובע את הסדר באחרונות, עם תאריך היצירה ומזהה לשבירת שוויון ולרשומות היסטוריות. `home_hidden` ממשיך לחסום הצגה באחרונות. הקרדיט נגזר מהחשבון בשרת, עם מסנן הזהות הציבורית הקיים. תצוגה חוזרת, תמונה חדשה וקישור גרסה אינם ממצא נוסף של אותו חוקר באותו מופע עם אותם ממצאים. שמות זהים אינם קושרים חשבונות.
+4. החזרה לפרטי של פרסום אוטומטי מסירה אותו מהספרייה, מהדף הציבורי ומהקישור הציבורי. הסתרת מנהל באמצעות `moderate_els_matrix` קובעת `hidden/private` ומבטלת פרסום עצמי. פרסום חוזר של אותו מופע מוסתר נחסם. ההסתרה שומרת על השמירה, הכתובת והקרדיט. אין התחייבות למחיקת קבצים שכבר הופצו, עותקים במטמון או תוצאות אינדוקס חיצוניות.
+5. פרסום ישן בדף החוקר בלבד, תור קיים, פרסום מנהלי והשלכה לתיק חוקר נשמרים. אין קידום גורף של היסטוריה. השלמה נקודתית לרשומות קיימות מחייבת אישור נפרד ובדיקה חוזרת של ההסכמה, הבעלות, הקרדיט, תוכן הממצא ומניעת כפילויות. כל שינוי חי כפוף ל־`deploy_on_request` v4.
+
+[הצעת ההחלה והחזרה](../../supabase/proposed/els-public-auto-20261211/) · [בדיקת מסד מבודדת](../../test/els-public-auto.sql) · [בדיקת הסתרה](../../test/els-public-auto.test.mjs).

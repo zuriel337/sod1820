@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { SYSTEM_BYLINE } from "../../lib/publicIdentity.js";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
 import { CIPHER_ACTIVITY_LABELS, cipherSourceLabel, fetchPublicLibrary2029 } from "../../lib/research/publicLibraryContinuity2029.js";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "./CipherCardDetails2029.jsx";
@@ -42,9 +43,9 @@ export default function LatestCipherRow2029({ compact = false, revision = 0, wor
   }
   return <ul className={`cipher-latest-list${compact ? " is-compact" : ""}`}>
     {items.map(item => {
-      const dated = item.activity?.date || item.createdAt;
-      const dateLabel = item.activity ? CIPHER_ACTIVITY_LABELS[item.activity.kind] : "נוצר";
-      const source = cipherSourceLabel(item.authorType);
+      const dated = item.activity?.date || item.publishedAt || item.createdAt;
+      const dateLabel = item.activity ? CIPHER_ACTIVITY_LABELS[item.activity.kind] : item.publishedAt ? "פורסם" : "נוצר";
+      const source = item.author && item.author !== SYSTEM_BYLINE ? item.author : cipherSourceLabel(item.authorType);
       return <li key={item.id} data-public-source-ref={item.sourceRef}>
         <Link className="cipher-latest-card" to={workspaceHref ? workspaceHref(item, workspaceMode) : unifiedWorkspace ? savedMatrixWorkspaceHref(item, "classic") : item.href}
           onClick={onOpen ? event => {
