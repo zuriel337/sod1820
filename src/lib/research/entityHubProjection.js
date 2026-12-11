@@ -170,7 +170,8 @@ export async function resolveEntityHubNode({ nodeId = null, type = null, key = n
   return labelHit?.[0] || null;
 }
 
-async function runResearchQuery(builder, limit) {
+async function runResearchQuery(builder, limit, signal) {
+  if (signal) builder.abortSignal(signal);
   const { data, error } = await builder
     .order("created_at", { ascending: false })
     .limit(limit);
@@ -207,7 +208,7 @@ async function fetchResearchFacetRegistry(rows = []) {
   }
 }
 
-export async function fetchResearchObjectsForEntity(node, { limit = 40, locale = "he", allowUnstoredNumber = false } = {}) {
+export async function fetchResearchObjectsForEntity(node, { limit = 40, locale = "he", allowUnstoredNumber = false, signal } = {}) {
   const numericInput = allowUnstoredNumber && node?.type === "number"
     && /^\d+$/.test(clean(node.label)) && Number.isSafeInteger(Number(node.label));
   if (!node?.id && !numericInput) return { rows: [], findings: [], access: { available: true, reason: null } };
@@ -219,17 +220,17 @@ export async function fetchResearchObjectsForEntity(node, { limit = 40, locale =
 
   if (node.type === "number" && Number.isSafeInteger(Number(label))) {
     const value = Number(label);
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).eq("value", value), cap));
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [String(value)]), cap));
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [String(value)]), cap));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).eq("value", value), cap, signal));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [String(value)]), cap, signal));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [String(value)]), cap, signal));
   }
 
   for (const term of terms) {
     // The numeric branch already requested these exact value terms. Preserve
     // distinct labels/aliases, without sending the same bounded read twice.
     if (node.type === "number" && Number.isSafeInteger(Number(label)) && term === String(Number(label))) continue;
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [term]), cap));
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [term]), cap));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [term]), cap, signal));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [term]), cap, signal));
   }
 
   if (!queries.length) return { rows: [], findings: [], access: { available: true, reason: null } };
@@ -685,8 +686,8 @@ async function fetchNumberSignatures(number) {
   return Array.isArray(data) ? data : [];
 }
 
-async function fetchZeroScale(number) {
-  const { data, error } = await supabase.rpc("fn_zero_scale", { p_value: number });
+async function fetchZeroScale(number, read) {
+  const { data, error } = await read(supabase.rpc("fn_zero_scale", { p_value: number }));
   if (error) throw error;
   return data || null;
 }
@@ -1160,7 +1161,15 @@ export async function fetchEntityHubProjection({
   topicSourceSlug = null,
   allowUnstoredNumber = false,
   parallelNumberReads = false,
+  signal,
 } = {}) {
+  // Only callers with their own signal opt out of in-flight RPC sharing.
+  // A token alone need not change when the reader loses a role.
+  signal?.throwIfAborted();
+  const read = async (request) => {
+    signal?.throwIfAborted();
+    return signal ? request.abortSignal(signal) : request;
+  };
   // fn_number_lookup is read ONCE per projection. The families and the number_lookup lens ask for identical rows (the paged
   // call below, which the lens wrapper builds from the same window), so they share one request instead of fetching the same
   // ~230 KB twice. The families keep their original unbounded read whenever the shared answer is missing, failed or reached
@@ -1168,7 +1177,6 @@ export async function fetchEntityHubProjection({
   const lookupLimit = numberLookupLimit === 500
     ? DEFAULT_NUMBER_RESEARCH_OPTIONS.lookupWindow.limit
     : safeLimit(numberLookupLimit, 500, 500);
-  const readLookup = async (number) => supabase.rpc("fn_number_lookup", { p_value: number, p_limit: lookupLimit, p_after_bid_id: null });
   const isPagedLookup = (args, number) => Boolean(args) && Number(args.p_value) === number && args.p_limit === lookupLimit
     && args.p_after_bid_id == null && Object.keys(args).length === 3;
   const readFamilyDetails = async (groups) => {
@@ -1184,23 +1192,37 @@ export async function fetchEntityHubProjection({
   // the first of about a dozen sequential levels). A speculative result is used only when the resolved node proves to be that
   // same number (reuseNumber / reuseResearch below); otherwise it is ignored and the reads run exactly as before.
   const settled = (promise) => { promise.catch(() => {}); return promise; }; // consumed later; never an unhandled rejection
+  const startLookup = (number) => {
+    const lookup = settled(read(supabase.rpc("fn_number_lookup", { p_value: number, p_limit: lookupLimit, p_after_bid_id: null })));
+    // Both the router and the families may fall back to the one-argument
+    // overload. Share that read only inside this number and this projection.
+    let fallback;
+    const rpc = (name, args) => {
+      if (name === "fn_number_lookup" && isPagedLookup(args, number)) return lookup;
+      if (signal && name === "fn_number_lookup" && args?.p_value === number && Object.keys(args).length === 1) {
+        return fallback ??= read(supabase.rpc(name, args));
+      }
+      return read(supabase.rpc(name, args));
+    };
+    const families = settled(getValueFamilies(number, 12, { lookup, lookupLimit, signal, rpc: signal ? rpc : undefined }));
+    return { rpc, families };
+  };
   const startNumberReads = (number) => {
-    const lookup = settled(readLookup(number));
-    const families = settled(getValueFamilies(number, 12, { lookup, lookupLimit }));
+    const { rpc, families } = startLookup(number);
     return {
       number,
-      lookup,
+      rpc,
       families,
       familyDetails: settled(families.then(readFamilyDetails)),
       topics: settled(fetchTopicFindingsForNumber(number, { limit: topicLimit })),
-      bundle: settled(getEntityBundle({ term: String(number), value: number, isNumber: true })),
+      bundle: settled(getEntityBundle({ term: String(number), value: number, isNumber: true, signal })),
       worlds: settled(fetchNumberWorlds(number)),
       signatures: settled(fetchNumberSignatures(number)),
-      zeroScale: includeZeroScale ? settled(fetchZeroScale(number)) : null,
+      zeroScale: includeZeroScale ? settled(fetchZeroScale(number, read)) : null,
       anchor: settled(fetchNumberAnchorProfile(number)),
       research: settled(fetchResearchObjectsForEntity(
         { id: null, type: "number", label: String(number), identity_key: String(number) },
-        { limit: researchLimit, locale, allowUnstoredNumber },
+        { limit: researchLimit, locale, allowUnstoredNumber, signal },
       )),
     };
   };
@@ -1209,6 +1231,7 @@ export async function fetchEntityHubProjection({
   const speculative = parallelNumberReads && allowUnstoredNumber && !nodeId && type === "number" && /^\d+$/.test(clean(key))
     && Number.isSafeInteger(Number(key)) ? startNumberReads(Number(key)) : null;
   let node = await nodePromise;
+  signal?.throwIfAborted();
   // A canonical numeric result does not require a persisted graph node to be
   // read. This explicit Number-page option never creates one, fabricates an id
   // or changes the default World/other entity callers.
@@ -1222,13 +1245,12 @@ export async function fetchEntityHubProjection({
   // The research rows also read the node's identity key as a term; reuse them only when that adds nothing (same as the label).
   const reuseResearch = reuseNumber && (clean(node.identity_key) === "" || clean(node.identity_key) === clean(node.label))
     ? reuseNumber.research : null;
-  const researchPromise = reuseResearch || fetchResearchObjectsForEntity(node, { limit: researchLimit, locale, allowUnstoredNumber });
+  const researchPromise = reuseResearch || fetchResearchObjectsForEntity(node, { limit: researchLimit, locale, allowUnstoredNumber, signal });
   let earlyFamilyOutcome = null;
   const readNumberData = () => {
     const number = Number(node.label);
     const early = reuseNumber && reuseNumber.number === number ? reuseNumber : null;
-    const lookup = early ? early.lookup : settled(readLookup(number));
-    const familiesRead = early ? early.families : getValueFamilies(number, 12, { lookup, lookupLimit });
+    const { rpc, families: familiesRead } = early || startLookup(number);
     if (parallel) earlyFamilyOutcome = (early ? early.familyDetails : familiesRead.then(readFamilyDetails)).then(
       value => ({ ok: true, value }), error => ({ ok: false, error }),
     );
@@ -1241,7 +1263,7 @@ export async function fetchEntityHubProjection({
           Array.isArray(numberResearchLenses) && numberResearchLenses.length ? numberResearchLenses.length : 5,
         )), depth: 1 },
         // The number_lookup lens asks for the same paged rows the families read: hand it the shared request.
-        rpc: (name, args) => (name === "fn_number_lookup" && isPagedLookup(args, number) ? lookup : supabase.rpc(name, args)),
+        rpc,
         // These independent canonical lenses need not wait for the research
         // rows. Only their own research_objects adapter awaits that read.
         fetchResearchObjects: async () => ({ data: (research || await researchPromise).rows }),
@@ -1254,11 +1276,11 @@ export async function fetchEntityHubProjection({
     return Promise.all([
       early ? early.topics : fetchTopicFindingsForNumber(number, { limit: topicLimit }),
       parallel ? readResearch(null) : researchPromise.then(readResearch),
-      early ? early.bundle : getEntityBundle({ term: String(number), value: number, isNumber: true }),
+      early ? early.bundle : getEntityBundle({ term: String(number), value: number, isNumber: true, signal }),
       familiesRead,
       early ? early.worlds : fetchNumberWorlds(number),
       early ? early.signatures : fetchNumberSignatures(number),
-      early ? early.zeroScale : includeZeroScale ? fetchZeroScale(number) : null,
+      early ? early.zeroScale : includeZeroScale ? fetchZeroScale(number, read) : null,
       early ? early.anchor : fetchNumberAnchorProfile(number),
     ]);
   };
@@ -1276,6 +1298,7 @@ export async function fetchEntityHubProjection({
       .catch(() => ({ items: [], access: { available: false, reason: "topic_sources_unavailable" } })) : Promise.resolve(null),
   ]);
 
+  signal?.throwIfAborted();
   const entityFinding = graphFindings.find(finding => finding?.kind === "graph-entity") || null;
   const relationFindings = graphFindings.filter(finding => finding?.kind === "graph-relation");
   const mediaRead = includeMedia
@@ -1285,6 +1308,7 @@ export async function fetchEntityHubProjection({
     value => ({ ok: true, value }), error => ({ ok: false, error }),
   ) : null;
   let media = parallel ? null : await mediaRead;
+  signal?.throwIfAborted();
   let topics = { rows: [], findings: [] };
   let numberResearch = null;
   let numberJourney = null;
@@ -1309,6 +1333,7 @@ export async function fetchEntityHubProjection({
   if (isNumberNode) {
     const number = Number(node.label);
     const outcome = earlyNumberOutcome ? await earlyNumberOutcome : { ok: true, value: await readNumberData() };
+    signal?.throwIfAborted();
     if (!outcome.ok) throw outcome.error;
     [topics, numberResearch, publicSurface, gematriaFamilies, worlds, signatures, zeroScale, anchorProfile] = outcome.value;
     // Number → Entity bridge: phrases already shown in the families resolve to EXISTING entity nodes
@@ -1344,6 +1369,7 @@ export async function fetchEntityHubProjection({
     media = outcome.value;
   }
 
+  signal?.throwIfAborted();
   return {
     v: 3,
     identity: {

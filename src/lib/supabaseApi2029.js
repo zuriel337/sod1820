@@ -1174,7 +1174,7 @@ export async function getImagesByGallery(wpGalleryId, { publicSourceOnly = false
 
 // ===== דף הישות — איסוף כל המידע סביב מספר/ביטוי =====
 // מחזיר ספירות + פריטים לכל מדור (פוסטים, גלריות, אירועים, תגובות, חידושי AI, מילים שוות).
-export async function getEntityBundle({ term, value, isNumber }) {
+export async function getEntityBundle({ term, value, isNumber, signal }) {
   if (!supabase || !term) return null;
   const t = String(term).trim();
   const like = `%${t}%`;
@@ -1182,7 +1182,7 @@ export async function getEntityBundle({ term, value, isNumber }) {
   const sec = (table, cols, build) => {
     try {
       let q = supabase.from(table).select(cols, { count: 'exact' });
-      q = build(q);
+      q = withReadSignal(build(q), signal);
       return q.then(({ data, count }) => ({ items: data || [], count: count ?? (data?.length || 0) }))
               .catch(() => ({ items: [], count: 0 }));
     } catch { return Promise.resolve({ items: [], count: 0 }); }
@@ -1191,7 +1191,7 @@ export async function getEntityBundle({ term, value, isNumber }) {
   // פוסטים — סינון מחמיר: עד 3 פוסטים, הכי רלוונטיים בלבד (לא הצפה).
   // למספר: RPC מדורג (כותרת > תגית-מספר). לטקסט: קודם הביטוי בכותרת, ורק להשלמה — מהתוכן.
   const postsP = isNumber
-    ? supabase.rpc('posts_by_number_strict', { num: value, lim: 3 })
+    ? withReadSignal(supabase.rpc('posts_by_number_strict', { num: value, lim: 3 }), signal)
         .then(({ data }) => ({ items: data || [], count: (data || []).length }))
         .catch(() => ({ items: [], count: 0 }))
     : (async () => {
@@ -1213,7 +1213,7 @@ export async function getEntityBundle({ term, value, isNumber }) {
 
   const [phrases, posts, galleries, events, comments, insights] = await Promise.all([
     value
-      ? supabase.from('gematria_words').select('phrase,ragil,is_verified,visibility_tier,lead_rank,tags', { count: 'exact' })
+      ? withReadSignal(supabase.from('gematria_words').select('phrase,ragil,is_verified,visibility_tier,lead_rank,tags', { count: 'exact' }), signal)
           .eq('ragil', value)
           .eq('is_verified', true).eq('is_published', true)   // ✅ verified-only public projection (verified_only_public_gematria_law)
           .order('lead_rank', { ascending: true, nullsFirst: false })   // 📌 נעוצים (חזקים) קודם
@@ -1232,7 +1232,7 @@ export async function getEntityBundle({ term, value, isNumber }) {
         // Restore F10 for 2029: publication belongs BEFORE both windows/counts.
         // The independently built Legacy path keeps its existing query behavior.
         const publicRead = q => typeof __SOD_2029_BUILD__ !== 'undefined' && __SOD_2029_BUILD__ ? q.eq('published', 1) : q;
-        const ord = q => publicRead(q).not('curator_hidden', 'is', true).eq('min_tier', 0)
+        const ord = q => withReadSignal(publicRead(q), signal).not('curator_hidden', 'is', true).eq('min_tier', 0)
           .order('importance', { ascending: false, nullsFirst: false })
           .order('occurred_at', { ascending: false, nullsFirst: false })
           .order('created_at', { ascending: false });
@@ -1277,6 +1277,10 @@ export async function getEntityBundle({ term, value, isNumber }) {
     comments: comments.items, commentsCount: comments.count,
     insights: insights.items, insightsCount: insights.count,
   };
+}
+
+function withReadSignal(query, signal) {
+  return signal ? query.abortSignal(signal) : query;
 }
 
 // ── Comments ──────────────────────────────────────────────
@@ -1771,11 +1775,11 @@ export async function getRecentSearches(limit = 6) {
 // 🧬 כל המילים-השוות ברגיל לערך (לכפתור «פתח עוד» — הרשימה המלאה). ממוין לפי חוזק
 // (lead_rank › מאומת › visibility_tier › recency) — אותו סדר כמו story-top, ונושא שדות-חוזק
 // לכלי הסידור. עד 500. כל פריט: {phrase, is_verified, visibility_tier, lead_rank}.
-export async function getAllValuePhrases(value, limit = 500) {
+export async function getAllValuePhrases(value, limit = 500, { signal } = {}) {
   if (!supabase || !value) return [];
   try {
-    const { data } = await supabase.from("gematria_words")
-      .select("phrase,is_verified,visibility_tier,lead_rank,tags")
+    const { data } = await withReadSignal(supabase.from("gematria_words")
+      .select("phrase,is_verified,visibility_tier,lead_rank,tags"), signal)
       .eq("ragil", Number(value))
       .eq("is_verified", true).eq("is_published", true)   // ✅ verified-only public projection (verified_only_public_gematria_law)
       // סדר קנוני זהה לדף המספר (getEntityBundle) — lead_rank › מאומת › visibility_tier › recency.
@@ -1821,7 +1825,7 @@ export async function getValuePhrasesPage(value, { offset = 0, limit = 30 } = {}
 // עבור עדשת number_lookup. כך נקרא אותו מטען פעם אחת במקום פעמיים. הקריאה המשותפת חסומה ב-lookupLimit שורות; רק תשובה שלמה
 // (פחות מ-lookupLimit שורות, ללא שגיאה) משמשת כאן. תשובה שחסרה, שנכשלה או שהגיעה לתקרה — נקראת הקריאה המקורית הלא-חסומה,
 // כדי שהספירות לפי שיטה יישארו בדיוק מה שהיו (גם למספרים עם יותר משורות החלון, וגם כשהעומס/ההעברה של הקריאה החסומה נכשלו).
-export async function getValueFamilies(value, perMethod = 20, { lookup = null, lookupLimit = 500 } = {}) {
+export async function getValueFamilies(value, perMethod = 20, { lookup = null, lookupLimit = 500, signal, rpc } = {}) {
   if (!supabase || !value || value < 1) return [];
   try {
     let data = null;
@@ -1831,7 +1835,9 @@ export async function getValueFamilies(value, perMethod = 20, { lookup = null, l
         if (!shared?.error && Array.isArray(shared?.data) && shared.data.length < lookupLimit) data = shared.data;
       } catch { /* the original unbounded read below decides */ }
     }
-    if (data === null) data = await getNumberLookup(value);
+    if (signal?.aborted) return [];
+    if (data === null) data = await getNumberLookup(value, { rpc, signal });
+    if (signal?.aborted) return [];
     if (!data || !data.length) return [];
     // סדר-תצוגה בלבד (לא ערך-מחושב) — אותה מיפוי-עדיפות המשמש ב-bidim_sync להצגה קודם של השיטות הליבתיות.
     const DISPLAY_PRIORITY = { "רגיל": 1, "מסתתר": 1, "קדמי": 1, "מילוי": 2, "אתבש": 3 };
@@ -1860,8 +1866,8 @@ export async function getValueFamilies(value, perMethod = 20, { lookup = null, l
     for (let i = 0; i < shown.length; i += 300) chunks.push(shown.slice(i, i + 300));
     await Promise.all(chunks.map(async chunk => {
       const [{ data: ents }, { data: gw }] = await Promise.all([
-        supabase.from('nodes').select('label,metadata').eq('type', 'entity').in('label', chunk).limit(1000),
-        supabase.from('gematria_words').select('phrase,ragil,tags').in('phrase', chunk).limit(1000),
+        withReadSignal(supabase.from('nodes').select('label,metadata').eq('type', 'entity').in('label', chunk).limit(1000), signal),
+        withReadSignal(supabase.from('gematria_words').select('phrase,ragil,tags').in('phrase', chunk).limit(1000), signal),
       ]);
       (ents || []).forEach(n => { const w = n.metadata?.world; if (w && !worldMap[n.label]) worldMap[n.label] = w; });
       (gw || []).forEach(r => {
@@ -2096,9 +2102,10 @@ export async function getGraphBridges(word, value) {
 
 // 🔢🧩 Number Page Integration v1 — עוטף fn_number_lookup (atomic+composite, מורחב, Numeric Root Finalization).
 // שכבת-קריאה דקה בלבד; לא מחשב שום דבר בעצמו (gematria_engine_law) — כל שורה מגיעה כבר-מחושבת מהמנוע.
-export async function getNumberLookup(value) {
+export async function getNumberLookup(value, { rpc, signal } = {}) {
   if (!supabase || value == null) return [];
-  const { data, error } = await supabase.rpc('fn_number_lookup', { p_value: Number(value) });
+  const args = { p_value: Number(value) };
+  const { data, error } = await (rpc ? rpc('fn_number_lookup', args) : withReadSignal(supabase.rpc('fn_number_lookup', args), signal));
   if (error) return [];
   return data || [];
 }
