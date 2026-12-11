@@ -27,3 +27,21 @@
 .rc29-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
 .rc29-actions:empty { display: none; }
 .rc29.is-home > .rc29-actions { grid-column: 1 / -1; }
+
+/* The newest update, large and first on the living Home (ZURIEL 11.12.2026): a wide picture beside its title on a wide screen, the picture over the title on a phone.
+   The box is reserved before the picture arrives (CLS 0); the rows below it do not repeat it. */
+.sod29-home-latest .h29-live-lead { margin-block: 4px 8px; min-inline-size: 0; }
+.sod29-home-latest .h29-live-lead.is-skel { block-size: 296px; border-radius: var(--r29-radius-sm); background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); }
+.sod29-home-latest .h29-lead-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; border-radius: var(--r29-radius-sm); text-decoration: none; color: inherit;
+  border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 55%, transparent); box-shadow: 0 18px 44px -26px color-mix(in srgb, var(--s29-brand-gold) 70%, transparent); }
+.sod29-home-latest .h29-lead-pic { display: block; aspect-ratio: 16 / 9; background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); overflow: hidden; }
+.sod29-home-latest .h29-lead-img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+.sod29-home-latest .h29-lead-body { display: grid; gap: 6px; align-content: center; padding: 12px 16px 14px; min-inline-size: 0; }
+.sod29-home-latest .h29-lead-body strong { font: 800 clamp(20px, 4.4vw, 28px)/1.25 var(--s29-font-display, var(--s29-font-ui)); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sod29-home-latest .h29-lead-body .h29-live-meta { font-size: 12.5px; }
+@media (min-width: 48em) {
+  .sod29-home-latest .h29-lead-card { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-block-size: 220px; }
+  .sod29-home-latest .h29-lead-pic { aspect-ratio: auto; min-block-size: 220px; }
+  .sod29-home-latest .h29-live-lead.is-skel { block-size: 220px; }
+  .sod29-home-latest .h29-lead-body { padding: 18px 22px; }
+}

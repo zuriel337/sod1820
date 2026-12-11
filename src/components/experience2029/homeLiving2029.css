@@ -34,30 +34,36 @@
 .hl29-bell button, .hl29-bell [role="button"] { min-block-size: 44px; }
 
 /* opening */
-.hl29-open { position: relative; display: grid; gap: 22px; padding: clamp(28px, 7vw, 72px) clamp(14px, 4vw, 28px) clamp(24px, 5vw, 48px); isolation: isolate; text-align: center; }
+.hl29-open { position: relative; display: grid; gap: 10px; padding: clamp(12px, 3vw, 22px) clamp(14px, 4vw, 28px) clamp(8px, 2vw, 14px); isolation: isolate; text-align: center; }
 .hl29-aurora { position: absolute; inset: 0; z-index: -1; background:
   radial-gradient(60% 50% at 70% 8%, color-mix(in srgb, var(--hl-gold) 22%, transparent), transparent 70%),
   radial-gradient(55% 60% at 12% 30%, color-mix(in srgb, var(--hl-vio) 22%, transparent), transparent 70%),
   radial-gradient(50% 50% at 50% 100%, color-mix(in srgb, var(--hl-sap) 28%, transparent), transparent 70%); }
-.hl29-open-mid { display: grid; justify-items: center; gap: 12px; max-inline-size: 760px; margin-inline: auto; inline-size: 100%; }
+.hl29-open-mid { display: grid; justify-items: center; gap: 6px; max-inline-size: 760px; margin-inline: auto; inline-size: 100%; }
 .hl29-crown { inline-size: 44px; fill: none; stroke: var(--hl-gold); stroke-width: 1.6; }
 .hl29-open h1 { margin: 0; font-family: var(--s29-font-display, inherit); font-size: clamp(15px, 3.4vw, 20px); letter-spacing: .14em; color: var(--hl-gold); font-weight: 700; }
-.hl29-lead { margin: 0; font-family: var(--s29-font-display, inherit); font-weight: 800; font-size: clamp(34px, 9vw, 72px); line-height: 1.08; }
-.hl29-text { margin: 0; color: var(--hl-mute); font-size: 14px; line-height: 1.7; max-inline-size: 60ch; }
+.hl29-lead { margin: 0; font-family: var(--s29-font-display, inherit); font-weight: 800; font-size: clamp(24px, 5.2vw, 38px); line-height: 1.15; }
+.hl29-text { margin: 0; color: var(--hl-mute); font-size: 13px; line-height: 1.5; max-inline-size: 60ch; }
 .hl29-gates, .hl29-entries, .hl29-start { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 12px; align-items: center; }
-.hl29-entries a { padding: 10px 16px; min-block-size: 44px; display: inline-flex; align-items: center; border: 1px solid var(--hl-line); border-radius: 999px; background: var(--hl-wash); font-weight: 600; }
+.hl29-entries a { position: relative; padding: 4px 12px; min-block-size: 32px; font-size: 13px; display: inline-flex; align-items: center; border: 1px solid var(--hl-line); border-radius: 999px; background: var(--hl-wash); font-weight: 600; }
 .hl29-entries a:hover { border-color: var(--hl-gold); }
-.hl29-gates a { padding: 10px 16px; min-block-size: 44px; display: inline-flex; align-items: center; border: 1px solid var(--hl-gold); border-radius: 999px; background: color-mix(in srgb, var(--hl-gold) 16%, var(--s29-page)); color: var(--hl-ink); font-weight: 800; }
+.hl29-gates a { position: relative; padding: 4px 12px; min-block-size: 32px; font-size: 13px; display: inline-flex; align-items: center; border: 1px solid var(--hl-gold); border-radius: 999px; background: color-mix(in srgb, var(--hl-gold) 16%, var(--s29-page)); color: var(--hl-ink); font-weight: 800; }
 .hl29-gates a:hover { background: color-mix(in srgb, var(--hl-gold) 28%, var(--s29-page)); }
 .hl29-start { font-size: 13px; color: var(--hl-mute); }
-.hl29-start a { color: var(--hl-gold); min-block-size: 44px; display: inline-flex; align-items: center; }
-.hl29-window { position: relative; justify-self: center; display: block; inline-size: min(100%, 300px); aspect-ratio: 3 / 4; border-radius: 22px 22px 120px 120px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--hl-gold) 55%, transparent); box-shadow: 0 24px 60px -24px color-mix(in srgb, var(--hl-gold) 55%, transparent); }
-.hl29-window img { inline-size: 100%; block-size: 100%; object-fit: cover; }
-.hl29-cap { position: absolute; inset-inline: 0; inset-block-end: 0; padding: 38px 14px 16px; display: grid; gap: 4px; text-align: center; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--s29-page) 88%, transparent)); }
-.hl29-cap i { font-style: normal; font-size: 11.5px; color: var(--hl-gold); font-weight: 700; letter-spacing: .06em; }
-.hl29-cap b { font-size: 16px; line-height: 1.3; }
-@media (min-width: 900px) { .hl29-open { grid-template-columns: minmax(0, 1.3fr) minmax(220px, 300px); align-items: center; text-align: start; }
-  .hl29-open-mid { justify-items: start; margin-inline: 0; } .hl29-gates, .hl29-entries, .hl29-start { justify-content: flex-start; } .hl29-window { grid-column: 2; grid-row: 1; } .hl29-text { text-align: start; } }
+.hl29-start a { color: var(--hl-gold); min-block-size: 32px; position: relative; display: inline-flex; align-items: center; }
+/* ZURIEL 11.12.2026: the search is one thin row; its scope chips are small (the 44px target is kept by the extension) */
+.hl29-open .h29-royal-search { inline-size: 100%; max-inline-size: 560px; gap: 4px; }
+.hl29-open .h29-royal-search-row { gap: 6px; }
+.hl29-open .h29-royal-search-row input { min-height: 38px; font-size: 14px; padding-block: 4px; }
+.hl29-open .h29-royal-search-row button { min-height: 38px; padding-inline: 14px; font-size: 13px; }
+.hl29-open .h29-royal-search-scopes { gap: 4px; justify-content: center; }
+.hl29-open .h29-royal-search-scopes .r29-chip { position: relative; min-block-size: 28px; padding: 2px 10px; font-size: 12px; }
+.hl29-open .h29-royal-search-scopes .r29-chip::after { content: ""; position: absolute; inset-inline: -2px; inset-block: -8px; }
+/* ZURIEL 11.12.2026: the entry buttons are small; the touch target stays 44px through an invisible extension (Design V2 §14.14) */
+.hl29-gates a::after, .hl29-entries a::after, .hl29-start a::after { content: ""; position: absolute; inset-inline: 0; inset-block: -6px; }
+.hl29-gates, .hl29-entries, .hl29-start { gap: 4px 8px; }
+@media (min-width: 900px) { .hl29-open { align-items: center; }
+  .hl29-open-mid { max-inline-size: 860px; } }
 
 /* reality map */
 .hl29-map-grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
@@ -193,7 +199,6 @@
    taking a whole row for a chip row, a field or a short list; the discovery section shows its card and its ticker next to each other; the
    opening is centred as one tight pair. Phone and tablet are unchanged. Reserved heights stay (CLS 0): they are set per row below. */
 @media (min-width: 1100px) {
-  .hl29-open { grid-template-columns: minmax(0, 640px) 300px; justify-content: center; column-gap: 56px; }
   .hl29-now { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; min-block-size: 645px; }
   .hl29-now > .hl29-head { grid-column: 1 / -1; }
   .hl29-now { row-gap: 14px; }

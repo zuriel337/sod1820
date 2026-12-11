@@ -118,7 +118,7 @@ function useFastPreview(needed) {
 /* ───────────────────────── opening ───────────────────────── */
 // The two gates beside the search (ZURIEL, 9.12.2026): /start, and the public language introduction (post 5018), the destination /start offers as "שבילי שפה".
 const LANGUAGE_GATE = publicPostHref({ slug: "chibur-bein-hasafot-mafteach-lagan" });
-function Opening({ lead, midrashOpen, journeyLocked, worldOpen, corePublic, onNavigate }) {
+function Opening({ midrashOpen, journeyLocked, worldOpen, corePublic, onNavigate }) {
   const crown = <svg className="hl29-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="M3 22 L6 7 L14 15 L20 3 L26 15 L34 7 L37 22 Z M3 24h34" /></svg>;
   return <section className="hl29-open" aria-label={HOME_FIRST_WORDS.heading} data-home-living="opening">
     <div className="hl29-aurora" aria-hidden="true" />
@@ -140,10 +140,6 @@ function Opening({ lead, midrashOpen, journeyLocked, worldOpen, corePublic, onNa
         <span>{HOME_FIRST_WORDS.startLabel}</span>{HOME_FIRST_WORDS.start.map(item => <Link key={item.href} to={item.href}>{item.label}</Link>)}
       </nav>
     </div>
-    {lead ? <Link className="hl29-window" to={lead.href} aria-label={`${T.latestWindow}: ${lead.title}`} data-home-living-lead={lead.id}>
-      <Pic src={lead.coverUrl || lead.imageUrl} width={560} loading="eager" fetchPriority="high" />
-      <span className="hl29-cap"><i>{T.latestWindow}</i><b>{clean(lead.title)}</b></span>
-    </Link> : null}
   </section>;
 }
 
@@ -503,7 +499,7 @@ export default function HomeLiving2029({
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
+    <Opening midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />

@@ -126,6 +126,7 @@ function useHomeDeferredData({ includeWorld, videosAdmitted }) {
 // Bounded copies for non-LCP Home media. Originals remain canonical in Storage and Posts.
 const HOME_MEDIA_SLOTS_2029 = {
   compact: { widths: [96, 160], sizes: "64px", quality: 58 },
+  lead: { widths: [320, 480], sizes: "(max-width: 760px) calc(100vw - 32px), 360px", quality: 66 },
   series: { widths: [240, 480], sizes: "(max-width: 760px) calc(100vw - 48px), 360px", quality: 62 },
   tile: { widths: [160, 320], sizes: "150px", quality: 62 },
   poster: { widths: [240, 480], sizes: "(max-width: 760px) 150px, 180px", quality: 64 },
@@ -150,6 +151,13 @@ function homeUpdateMedia(model) {
   // Image law (ZURIEL 2.12.2026): a 44px thumbnail that fails to load is removed; it never falls back to the original image.
   return <img className="h29-live-thumb" {...image} width="44" height="44" alt="" loading="lazy" decoding="async"
     onError={event => { event.currentTarget.hidden = true; }} />;
+}
+
+// The large lead of "עדכונים אחרונים" (the newest update); the first thing under the opening, so it loads eagerly at high priority in a reserved box.
+function homeLeadMedia(model) {
+  const image = homeMediaProps2029(model.thumb, "lead");
+  return image.src ? <img className="h29-lead-img" {...image} alt="" width="480" height="270" loading="eager" fetchPriority="high" decoding="async"
+    onError={event => { event.currentTarget.hidden = true; }} /> : null;
 }
 
 function Reveal({ id, children, admissionRef }) {
@@ -594,7 +602,7 @@ export default function HomeComposition2029({
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
-        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} />}
+        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} leadMedia={homeLeadMedia} />}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
     </Suspense> : null}
     {living ? null : <>
