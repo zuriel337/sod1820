@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" role="img" aria-label="איור: בניין הכנסת ומנורה, ערב חנוכה">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1330"/><stop offset=".6" stop-color="#1a3566"/><stop offset="1" stop-color="#e9b95a"/></linearGradient>
+<linearGradient id="stone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dfc7"/><stop offset="1" stop-color="#b9ab88"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#b07b1c"/></linearGradient>
+<radialGradient id="glow"><stop offset="0" stop-color="#ffdf8a" stop-opacity=".9"/><stop offset="1" stop-color="#ffdf8a" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#sky)"/>
+<g fill="#fff" opacity=".8"><circle cx="140" cy="90" r="2"/><circle cx="360" cy="150" r="1.6"/><circle cx="620" cy="60" r="2"/><circle cx="980" cy="110" r="1.8"/><circle cx="1240" cy="70" r="2"/><circle cx="1470" cy="170" r="1.6"/><circle cx="820" cy="200" r="1.4"/></g>
+<!-- building: a stylised facade with columns -->
+<rect x="120" y="560" width="1360" height="40" fill="#8f8266"/>
+<rect x="160" y="520" width="1280" height="40" fill="url(#stone)"/>
+<rect x="200" y="330" width="1200" height="190" fill="url(#stone)"/>
+<polygon points="200,330 800,230 1400,330" fill="#d8ccaa"/>
+<polygon points="260,330 800,248 1340,330" fill="#cdbf9a"/>
+<g fill="#efe6cf" stroke="#a89972" stroke-width="2">
+<rect x="250" y="340" width="34" height="180"/><rect x="340" y="340" width="34" height="180"/><rect x="430" y="340" width="34" height="180"/><rect x="520" y="340" width="34" height="180"/><rect x="610" y="340" width="34" height="180"/><rect x="700" y="340" width="34" height="180"/>
+<rect x="866" y="340" width="34" height="180"/><rect x="956" y="340" width="34" height="180"/><rect x="1046" y="340" width="34" height="180"/><rect x="1136" y="340" width="34" height="180"/><rect x="1226" y="340" width="34" height="180"/><rect x="1316" y="340" width="34" height="180"/>
+</g>
+<g fill="#0e1b3c" opacity=".78"><rect x="294" y="380" width="36" height="110" rx="18"/><rect x="384" y="380" width="36" height="110" rx="18"/><rect x="474" y="380" width="36" height="110" rx="18"/><rect x="564" y="380" width="36" height="110" rx="18"/><rect x="654" y="380" width="36" height="110" rx="18"/><rect x="1000" y="380" width="36" height="110" rx="18"/><rect x="1090" y="380" width="36" height="110" rx="18"/><rect x="1180" y="380" width="36" height="110" rx="18"/><rect x="1270" y="380" width="36" height="110" rx="18"/></g>
+<!-- the lit seven-branch menorah in the centre, an own-made illustration -->
+<circle cx="800" cy="410" r="230" fill="url(#glow)"/>
+<g stroke="url(#gold)" stroke-width="14" fill="none" stroke-linecap="round">
+<path d="M800 520 V310"/>
+<path d="M800 470 C700 470 690 440 690 340"/><path d="M800 470 C900 470 910 440 910 340"/>
+<path d="M800 495 C650 495 585 460 585 350"/><path d="M800 495 C950 495 1015 460 1015 350"/>
+<path d="M800 520 C600 520 500 480 480 360"/><path d="M800 520 C1000 520 1100 480 1120 360"/>
+</g>
+<path d="M730 540 H870 L850 520 H750 Z" fill="url(#gold)"/>
+<g fill="#fff6d0"><rect x="793" y="288" width="14" height="30" rx="3"/><rect x="683" y="318" width="14" height="30" rx="3"/><rect x="903" y="318" width="14" height="30" rx="3"/><rect x="578" y="328" width="14" height="30" rx="3"/><rect x="1008" y="328" width="14" height="30" rx="3"/><rect x="473" y="338" width="14" height="30" rx="3"/><rect x="1113" y="338" width="14" height="30" rx="3"/></g>
+<g fill="#ffb42a"><ellipse cx="800" cy="274" rx="10" ry="18"/><ellipse cx="690" cy="304" rx="10" ry="18"/><ellipse cx="910" cy="304" rx="10" ry="18"/><ellipse cx="585" cy="314" rx="10" ry="18"/><ellipse cx="1015" cy="314" rx="10" ry="18"/><ellipse cx="480" cy="324" rx="10" ry="18"/><ellipse cx="1120" cy="324" rx="10" ry="18"/></g>
+<!-- steps -->
+<rect x="100" y="600" width="1400" height="26" fill="#a99b78"/><rect x="60" y="626" width="1480" height="30" fill="#8f8266"/><rect x="0" y="656" width="1600" height="244" fill="#0c1a38"/>
+<rect x="0" y="656" width="1600" height="6" fill="#e9b95a" opacity=".6"/>
+<text x="800" y="780" text-anchor="middle" font-family="Georgia, 'Noto Serif Hebrew', serif" font-size="64" fill="#f6e27a" font-weight="700">הממשלה ה־38</text>
+<text x="800" y="830" text-anchor="middle" font-family="Arial, 'Noto Sans Hebrew', sans-serif" font-size="30" fill="#c9d6ee">ימי בינה, עולם הפוך ראיתי</text>
+<text x="1560" y="880" text-anchor="end" font-family="Arial, sans-serif" font-size="18" fill="#8fa3c7">איור מקורי של האתר, ללא אנשים. אינו תצלום של הבניין.</text>
+</svg>
