@@ -1,7 +1,7 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { publicMapLinks2029 } from "../lib/publicMap2029.js";
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import PrivacyPage from "./PrivacyPage.jsx";
 import UnsubscribePage from "./UnsubscribePage.jsx";
@@ -10,6 +10,8 @@ import { NewsletterSignup2029 } from "../components/StayUpdatedCTA.jsx";
 import { applySeo } from "../lib/seo.js";
 import "./auth2029.css";
 import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../lib/publicLaunch2029.js";
+import Locked from "../components/MaintenanceLock.jsx";
+import { SpatialPreviewContext } from "../components/experience2029/SpatialPreviewContext2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../lib/publicReadingRelease2029.js";
 
 const icons = { map: "map", "number-search": "number", privacy: "privacy", unsubscribe: "mail", updates: "mail" };
@@ -27,6 +29,11 @@ export default function PublicServices2029Page({ kind }) {
     if (["privacy", "unsubscribe", "not-found"].includes(kind)) return;
     applySeo({ title: LABELS[kind], path: kind === "number-search" ? "/number" : `/${kind}`, noindex: kind === "updates" });
   }, [kind]);
+  const { pathname } = useLocation();
+  const SpatialPreview = React.useContext(SpatialPreviewContext);
+  if (SpatialPreview && kind === "not-found" && pathname === "/spatial-gematria") {
+    return <Locked flag="lock_world" homeHref="/2029"><SpatialPreview /></Locked>;
+  }
   return <Sod2029Shell surface="community" symbol={<NavigationIcon2029 name={icons[kind] || "help"} />} title={LABELS[kind]} introVariant="none" pageOwnsEmblem={kind === "unsubscribe"}>
     {PUBLIC_LAUNCH_READ_ONLY_PREVIEW && !PUBLIC_READING_PRODUCTION_ARTIFACT && (kind === "updates" || kind === "unsubscribe") ? <section className="sod29-section"><h1>{LABELS[kind]}</h1><p>פעולות הדיוור אינן פעילות בגרסה זו. קישורי ההסרה הקיימים באתר הוותיק נשארים ללא שינוי.</p><Link to="/privacy">פרטיות ויצירת קשר</Link></section> : <>
     {kind === "launch-closed" ? <section className="sod29-section"><h1>האזור ייפתח בהמשך</h1><p>גרסת הקריאה הציבורית כוללת בית, עולם, פוסטים, מספרים, ביטויים, מחשבון וגלריות. פעולות חשבון, כתיבה ומודלים עדיין אינן פעילות.</p><Link to="/">חזרה לבית</Link></section> : kind === "privacy" ? <PrivacyPage /> : kind === "unsubscribe" ? <UnsubscribePage /> : kind === "number-search" ? <NumberEntry />

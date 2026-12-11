@@ -1,0 +1,107 @@
+.sd-discovery {
+  width: min(100%, 1220px);
+  margin: 0 auto 8rem;
+  text-align: center;
+  color: var(--s29-ink);
+  overflow-wrap: anywhere;
+}
+.sd-discovery h1, .sd-discovery h2, .sd-discovery h3 {
+  font-family: "Frank Ruhl Libre", "Noto Serif Hebrew", serif;
+  color: var(--s29-hero);
+  line-height: 1.15;
+  margin: .35em 0;
+}
+.sd-discovery h1 { font-size: clamp(38px, 5vw, 62px); }
+.sd-discovery h2 { font-size: clamp(28px, 3vw, 40px); }
+.sd-discovery h3 { font-size: 24px; }
+.sd-discovery header p, .sd-journey > p { margin: .5em auto 1.3em; font-size: 17px; }
+.sd-discovery header a { color: #C7A7FF; background: #17152b; border-radius: 2em; padding: .45em 1em; display: inline-block; }
+.sd-discovery form, .sd-methods, .sd-journey nav {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px auto;
+  max-width: 620px;
+}
+.sd-discovery input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  font-size: 19px;
+  background: var(--s29-panel);
+  color: inherit;
+  border: 1px solid var(--s29-line-strong);
+  border-radius: 14px;
+  padding: 10px 16px;
+}
+.sd-methods button {
+  --family: #C7A7FF;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .25em;
+  background: linear-gradient(115deg,#121225,#202138);
+  color: white;
+  border: 1px solid #68677c;
+  border-radius: 16px;
+  flex: 1;
+  font: inherit;
+  font-size: 20px;
+  text-align: start;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+.sd-methods button:last-child { --family: #F6E27A; }
+.sd-methods small { display: block; color: var(--family); font-size: 14px; }
+.sd-methods strong, .sd-sum bdi { color: #F6E27A; font-variant-numeric: tabular-nums; }
+.sd-methods strong { font-size: 32px; }
+.sd-methods button[aria-pressed=true] {
+  border-color: var(--family);
+  box-shadow: inset 0 -3px var(--family), inset 0 0 30px color-mix(in srgb,var(--family) 15%,transparent);
+}
+.sd-discovery :focus-visible { outline: 3px solid var(--s29-hero); outline-offset: 3px; }
+.sd-stage { min-height: 410px; container-type: inline-size; }
+.sd-stage > p { padding-top: 5rem; }
+.sd-sum { margin: 18px 0; }
+.sd-sum bdi { background:#17152b; padding:.3em 1.1em; border-radius:2em; font-size:20px; }
+.sd-stage .sod29-spatial-method-stage__ledger { flex-wrap: wrap; justify-content: safe center; gap: 24px; }
+.sd-journey { border-top: 1px solid var(--s29-line); padding: 24px 0; margin-top: 24px; }
+.sd-journey nav { flex-wrap: wrap; }
+.sd-journey [aria-current] { border-color: var(--s29-hero); }
+.sd-journey article { scroll-margin-top: 100px; }
+.sd-journey article > details { margin: 14px auto; }
+.sd-journey summary { padding: 10px; cursor: pointer; }
+.sd-journey [id^="spatial-"] { scroll-margin-top: 110px; }
+@media (max-width: 600px) {
+  .sd-methods button { flex-direction: column; font-size: 18px; text-align: center; padding: 9px 4px; }
+  .sd-methods small { font-size: 14px; }
+  .sd-discovery input { padding: 8px; font-size: 16px; }
+  .sd-stage .sod29-spatial-method-stage__ledger-word { gap: 3px; }
+  .sd-stage .sod29-spatial-method-stage__ledger-letter { min-width: 30px; padding-inline: 2px; }
+}
+.sd-discovery form button { white-space: nowrap; flex: none; }
+
+
+.sd-stage .sod29-spatial-method-stage { grid-template-columns: minmax(0, 1fr); }
+.sd-stage .sod29-spatial-method-stage__tension { scrollbar-width: thin; }
+.sd-stage .sod29-spatial-method-stage__tension::-webkit-scrollbar { display: block; }
+.sd-discovery .sd-skip { display: inline-block; color: var(--s29-ink); padding: 10px 16px; }
+.sd-journey { scroll-margin-top: 96px; }
+@container (min-width: 1170px) {
+  .sd-stage .sod29-spatial-method-stage__tension-scene { zoom: .73; }
+  .sd-stage .sod29-spatial-method-stage__tension-letter small,
+  .sd-stage .sod29-spatial-method-stage__tension-diff { font-size: 20px; }
+}
+.sd-journey .sod29-spatial-convergence__lines path[data-status="awaiting_evidence"] {
+  stroke: var(--sms-muted);
+  stroke-dasharray: 4 4;
+}
+@media (max-width: 540px) {
+  .sd-journey .sod29-spatial-convergence__funnel:not(.is-lab) {
+    --sc-row: 124px;
+    grid-template-columns: minmax(0, 1fr) 22px 62px;
+  }
+  .sd-journey .sod29-spatial-convergence__value strong { font-size: 18px; white-space: nowrap; }
+  .sd-journey .sod29-spatial-convergence__paths .r29-chip { padding-inline: 6px; border-radius: 14px; }
+  .sd-journey .sod29-spatial-convergence__phrase b { font-size: 18px; }
+}

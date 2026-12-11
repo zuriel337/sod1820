@@ -32,3 +32,22 @@ export function updateSpatialAddress(location, slug, change = {}) {
   const query = params.toString();
   return `${location.pathname}${query ? "?" + query : ""}${change.hash || `#spatial-${slug}`}`;
 }
+
+export const discoveryModels = ["keter-esrimon-620", "yesharim-cube-3060"];
+
+export function localSpatialPreview(hostname) {
+  return import.meta.env?.DEV === true && ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+}
+
+// Keep research filters, source locators and the selected operation on both surfaces.
+export function spatialSurfaceHref(location, slug, world = false) {
+  const params = new URLSearchParams(location.search);
+  if (world) {
+    params.set("view", "explore");
+    params.set("kind", "spatial");
+  }
+  const same = slug && readSpatialAddress(location, slug, Infinity);
+  return updateSpatialAddress({
+    pathname: world ? "/world" : "/spatial-gematria", search: params.toString(),
+  }, slug, { close: !slug, hash: same ? location.hash : !slug ? "#world-spatial-research" : undefined });
+}

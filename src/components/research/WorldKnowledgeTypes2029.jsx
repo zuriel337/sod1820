@@ -1,5 +1,6 @@
 import { worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
-import { readSpatialAddress, updateSpatialAddress } from "../../lib/research/worldSpatialAddress2029.js";
+import { SpatialPreviewContext } from "../experience2029/SpatialPreviewContext2029.js";
+import { discoveryModels, spatialSurfaceHref, readSpatialAddress, updateSpatialAddress } from "../../lib/research/worldSpatialAddress2029.js";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -181,6 +182,7 @@ const WorldSpatialReviewShelf = React.lazy(() => import("./WorldSpatialJourney20
   .then(({ WorldSpatialReviewShelf2029 }) => ({ default: WorldSpatialReviewShelf2029 })));
 
 function SpatialShelf({ projection }) {
+  const spatialPreview = React.useContext(SpatialPreviewContext);
   const location = useLocation();
   const navigate = useNavigate();
   const reviewOpen = location.hash === "#spatial-review" || location.hash.startsWith("#spatial-review-");
@@ -212,6 +214,8 @@ function SpatialShelf({ projection }) {
           <li><strong>צורה</strong><span>{card.form}{card.dimension ? ` · ${card.dimension}` : ""}</span></li>
         </ol>
         <div className="sod29-actions">
+          {spatialPreview && discoveryModels.includes(card.slug) && <Link className="sod29-action"
+              to={spatialSurfaceHref(location, card.slug)} state={location.state}>למרחב הגילוי</Link>}
           <button type="button" className="sod29-action primary" data-spatial-open={card.slug}
             aria-expanded={Boolean(journey)} onClick={() => navigate(updateSpatialAddress(location, card.slug, { close: Boolean(journey) }),
               { replace: true, state: location.state, preventScrollReset: true })}>

@@ -29,6 +29,7 @@ const STATUS_LABEL = Object.freeze({
   pending: "בודק במנוע…",
   no_phrase: "אין ביטוי מאומת למספר הזה",
   unavailable: "אימות המנוע אינו זמין",
+  awaiting_evidence: "הביטוי אומת · ממתין לגיבוי",
   inconsistent: "הפעולה המוצהרת אינה עקבית",
   unsupported: "הנוסחה אינה נתמכת — מוצגת בלי אימות",
 });
@@ -41,7 +42,7 @@ const StructureScene3D = lazy(() => import("./StructureScene3D2029.jsx"));
 const IcosaScene3D = lazy(() => import("./IcosaScene3D2029.jsx"));
 const CubeScene3D = lazy(() => import("./CubeScene3D2029.jsx"));
 
-function useTraces(phrases, injected) {
+function useTraces(phrases, injected, client) {
   const key = phrases.join("|");
   const [traces, setTraces] = useState(() => injected || {});
   useEffect(() => {
@@ -49,12 +50,12 @@ function useTraces(phrases, injected) {
     let alive = true;
     setTraces(Object.fromEntries(phrases.map((phrase) => [phrase, { state: "loading" }])));
     phrases.forEach((phrase) => {
-      fetchGematriaMethodTrace("רגיל", phrase)
+      fetchGematriaMethodTrace("רגיל", phrase, { client })
         .then((finding) => { const trace = finding?.projection?.dimensions?.trace; if (alive) setTraces((prev) => ({ ...prev, [phrase]: { state: "ready", trace } })); })
         .catch(() => { if (alive) setTraces((prev) => ({ ...prev, [phrase]: { state: "error" } })); });
     });
     return () => { alive = false; };
-  }, [key, injected]);
+  }, [key, injected, client]);
   return traces;
 }
 
@@ -109,14 +110,14 @@ function RouterBridge({ navigateRef, onLocation }) {
   return null;
 }
 
-export default function SpatialConvergenceStage2029({ card, traces: injectedTraces = null, depth = "S2", evidence = null, initialPath = 0, restore3D = false, initialExplode = false, onPathChange, onDepthChange, onExplodeChange, onReadPath }) {
+export default function SpatialConvergenceStage2029({ card, traceClient, traces: injectedTraces = null, depth = "S2", evidence = null, initialPath = 0, restore3D = false, initialExplode = false, onPathChange, onDepthChange, onExplodeChange, onReadPath }) {
   const rootRef = useRef(null);
   const derived = useMemo(() => deriveConvergencePaths({ value: card?.value, operations: card?.operations, gematria: card?.gematria, quantities: card?.quantities, assignments: card?.assignments }), [card]);
   const phrases = useMemo(() => [...new Set(derived.flatMap((path) => path.expressions || []))], [derived]);
-  const traces = useTraces(phrases, injectedTraces);
+  const traces = useTraces(phrases, injectedTraces, traceClient);
   const evaluated = useMemo(() => evaluateConvergencePaths(derived, traces, isVerifiedMethodTrace), [derived, traces]);
   const paths = useMemo(() => evaluated.paths.map((path, index) => (evaluated.total > 1 && evidence?.operations[index]?.status !== "documented") && path.status === "verified"
-    ? {...path, status: "unavailable"} : path), [evaluated.paths, evaluated.total, evidence]);
+    ? {...path, status: traceClient ? "awaiting_evidence" : "unavailable"} : path), [evaluated.paths, evaluated.total, evidence, traceClient]);
   const verifiedCount = paths.filter(path => path.status === "verified").length;
   const total = evaluated.total;
   const player = useStepPlayer(rootRef, paths.length, PLAY_MS);
