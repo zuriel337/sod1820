@@ -1576,14 +1576,14 @@ const realHostStubs = {
         (payload.isPublic?(row.self_published||row.visibility==='public')&&(window.__fixtureTier==='admin'||row.owner_user_id==='fixture-owner'&&row.status!=='published'):row.owner_user_id==='fixture-owner'&&row.visibility==='private'&&!row.self_published&&row.status!=='published'));
       const row={id:old?.id||'saved-'+(rows.length+1),slug:old?.slug||'native-save-'+(rows.length+1),search_term:payload.term,title:payload.title,
         scope:payload.scope,skip_distance:payload.skip,direction:payload.direction,start_index:payload.startIndex,corpus_id:'${ELS_GOLDEN_CORPUS_ID}',
-        owner_user_id:'fixture-owner',visibility:payload.isPublic?'public':'private',status:payload.isPublic?(window.__fixtureTier==='admin'?'published':'draft'):'draft',self_published:!!payload.isPublic,positions:payload.positions,description:payload.note,image_url:payload.imageUrl};
+        owner_user_id:'fixture-owner',visibility:payload.isPublic?'public':'private',status:payload.isPublic?(window.__prePublicationRpc?'draft':'published'):'draft',self_published:!!payload.isPublic,positions:payload.positions,description:payload.note,image_url:payload.imageUrl};
       if(old)Object.assign(old,row);else rows.push(row);return row.id;
     };
     export const selfPublishMatrix=async(id,on)=>{
       (window.__publishCalls||=[]).push({id,on});
       const row=window.__savedRows?.find(item=>item.id===id);
       if(!row||row.owner_user_id!=='fixture-owner'||window.__fixtureTier==='anon'||!['draft','pending'].includes(row.status))return {ok:false};
-      Object.assign(row,{self_published:on,visibility:on?'public':'private'});
+      Object.assign(row,{self_published:on,status:on?'published':'draft',visibility:on?'public':'private'});
       return {ok:true,id,status:row.status,self_published:row.self_published,visibility:row.visibility};
     };
     export const saveMatrixAnon=async payload=>{window.__anonymousSaves=(window.__anonymousSaves||0)+1;
@@ -2781,17 +2781,17 @@ test('native save: private by default; publishing on my page is an explicit choi
   for (const preRollout of [false, true]) await withNative({width:1440,height:1000},async page=>{
     await unsavedPrivacyAxis(page);
     await activate(page,'שמירה');
-    const box=page.getByRole('checkbox',{name:'פרסם בדף שלי (פתוח לכולם)',exact:true});
+    const box=page.getByRole('checkbox',{name:'פרסם לציבור (פתוח לכולם)',exact:true});
     assert.equal(await box.isChecked(),false,'private is the default');
     assert.equal(await page.getByText('שמור אצלי').count(),0,'no "save on my side" concept');
     await page.evaluate(older => { window.__fixtureTier='registered'; window.__prePublicationRpc=older; },preRollout);
     await box.check();
-    await page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill('ממצא שמתפרסם בדף שלי בבחירה מפורשת');
+    await page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill('ממצא שמתפרסם לציבור בבחירה מפורשת');
     await activate(page,'שמור ופרסם');
     await page.waitForFunction(()=>window.__savedRows?.length===1);
     assert.equal(await page.evaluate(()=>window.__saveCalls.at(-1).isPublic),true);
     assert.equal(await page.evaluate(()=>window.__savedRows[0].self_published),true);
-    assert.equal(await page.evaluate(()=>window.__savedRows[0].status),'draft','a member page publication never enters the library');
+    assert.equal(await page.evaluate(()=>window.__savedRows[0].status),preRollout?'draft':'published','show the actual server decision');
     const media = await page.evaluate(() => ({
       matrix: window.__savedRows[0].positions?.shapeUrl,
       mini: window.__savedRows[0].positions?.mediaVariants?.mini,
@@ -2805,8 +2805,8 @@ test('native save: private by default; publishing on my page is an explicit choi
     assert.equal(media.uploads, 4);
     const receipt = page.locator('.els29-native-save-result');
     await receipt.waitFor();
-    assert.equal(await receipt.locator('a[href^="/codes/"]').count(),0);
-    assert.match(await receipt.innerText(),/פורסם בדף שלי/);
+    assert.equal(await receipt.locator('a[href^="/codes/"]').count(),preRollout?0:1);
+    assert.match(await receipt.innerText(),preRollout?/בדף שלי בלבד/:/פורסם בספריית האתר/);
   },{realHost:true,tier:'registered'});
  });
 
@@ -2922,7 +2922,7 @@ test('matrix publish requires consent and preserves the same record when publish
     const launch=actions.getByRole('button',{name:'שמור ופרסם את הצופן',exact:true});
     const panel=page.locator('#els29-context-panel .els29-native-save');
     const note=panel.getByRole('textbox',{name:'מה רואים בצופן?',exact:true});
-    const consent=panel.getByRole('checkbox',{name:'פרסם בדף שלי (פתוח לכולם)',exact:true});
+    const consent=panel.getByRole('checkbox',{name:'פרסם לציבור (פתוח לכולם)',exact:true});
     const submit=panel.locator('button[type=submit]');
     await launch.click();
     await note.fill('ממצא במטריצה שנבדקה בסביבה מבודדת.');
@@ -2940,16 +2940,16 @@ test('matrix publish requires consent and preserves the same record when publish
     assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
     const publication=panel.getByText('פרסום הגרסה השמורה',{exact:true});
     await publication.click();
-    const confirm=panel.getByRole('button',{name:'פרסם בדף שלי',exact:true});
+    const confirm=panel.getByRole('button',{name:'פרסם לציבור',exact:true});
     assert.equal(await page.evaluate(()=>window.__publishCalls?.length||0),0);
     assert.equal(await page.evaluate(()=>window.__savedRows[0].visibility),'private');
     await confirm.click();
-    await page.getByRole('link',{name:'פתח את הפרסום',exact:true}).waitFor();
-    assert.match(await page.locator('.els29-native-save-result').innerText(),/פורסם בדף שלי/);
+    await page.getByRole('link',{name:'לקריאת הצופן בספרייה',exact:true}).waitFor();
+    assert.match(await page.locator('.els29-native-save-result').innerText(),/פורסם בספריית האתר/);
     const state=await page.evaluate(()=>({writes:window.__saveCalls.length,rows:window.__savedRows,publications:window.__publishCalls}));
     assert.equal(state.writes,1);
     assert.equal(state.rows.length,1);
-    assert.equal(state.rows[0].status,'draft');
+    assert.equal(state.rows[0].status,'published');
     assert.equal(state.rows[0].visibility,'public');
     assert.deepEqual(state.publications,[{id,on:true}]);
   },{realHost:true,mobile:true,tier:'registered'});
@@ -5875,7 +5875,7 @@ test('337 mobile save keeps its actions reachable on a short screen',
       ? page.getByRole('group',{name:'שמירה ופרסום',exact:true}).getByRole('button',{name:'שמור ופרסם את הצופן',exact:true})
       : dock.getByRole('button',{name:'שמירה',exact:true});
     const submit=save.locator('button[type=submit]');
-    const privacy=save.getByRole('checkbox',{name:'פרסם בדף שלי (פתוח לכולם)',exact:true});
+    const privacy=save.getByRole('checkbox',{name:'פרסם לציבור (פתוח לכולם)',exact:true});
     for(const width of [320,360,390,430]){
       await page.setViewportSize({width,height:568});
       await launch.tap();

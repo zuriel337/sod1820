@@ -15,5 +15,6 @@ test("tier of every stored state, for members and administrators alike", () => {
   assert.equal(t({ status: "published", visibility: "public", self_published: true }), "library");
   // an administrator's own public save is published directly (the administrator is the approver): it reads as library, never as a request
   assert.equal(t({ status: "published", visibility: "public", self_published: true, owner_user_id: "admin" }), "library");
+  assert.equal(t({ status: "hidden", visibility: "private", self_published: false }), "hidden");
   assert.equal(t({ status: "hidden", visibility: "public", self_published: true }), "page");
 });

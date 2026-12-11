@@ -1,7 +1,7 @@
 // Real page/library/query adapter; only auth, database transport and unrelated shell/engine are fixtures.
 export const libraryAuth = `import {useSyncExternalStore} from 'react';
 let state={user:{id:'owner-a'},loading:false};
-window.__setLibraryUser=id=>{state={user:id?{id}:null,loading:false};dispatchEvent(new Event('fixture-auth'));};
+window.__setLibraryUser=id=>{state={user:id?{id}:null,loading:false,isAdmin:id==='fixture-admin'};dispatchEvent(new Event('fixture-auth'));};
 const subscribe=fn=>{addEventListener('fixture-auth',fn);return()=>removeEventListener('fixture-auth',fn);};
 export const useAuth=()=>useSyncExternalStore(subscribe,()=>state);`;
 
@@ -25,11 +25,20 @@ export const supabase={functions:{async invoke(name,{body,signal}){
  if(body.op==='page')return {data:{result:{contract:'els_search_page_v1',status:'OK',corpus_id:'fixture-torah',input:{normalized:body.term},hits:[{occurrence_id:'els:fixture-torah:'+body.term+':86:1:1200',skip:86,dir:1,start:1200,end:1802,positions:[1200,1286,1372]}],completion:{executed:true,returned_hits:1,truncated:false}}}};
  if(body.op==='verify')return {data:{result:{contract:'els_occurrence_replay_v1',status:'OK',verification_state:'MATCH'}}};
  return {error:{message:'unsupported operation'}};
-}},from(table){
+ }},async rpc(name,body){
+ (window.__libraryRpc||=[]).push({name,body});
+ if(name==='moderate_els_matrix' && body.p_status==='hidden' && window.__libraryViewer==='fixture-admin'){
+  const row=window.__libraryRows.find(item=>item.id===body.p_id);
+  Object.assign(row,{status:'hidden',visibility:'private',self_published:false});
+  return {error:null};
+ }
+ return {error:new Error('unsupported operation')};
+},from(table){
  const filters=[],call={table,eq:[],ors:[],orders:[]};
  const query={
   select(columns){call.columns=columns;return query;},
   eq(key,value){call.eq.push([key,value]);filters.push(row=>row[key]===value);return query;},
+  not(key,op,value){if(op!=='is')throw new Error('unsupported filter');filters.push(row=>row[key]!==value);return query;},
   or(expression){call.ors.push(expression);if(expression.startsWith('search_term.ilike.')){
    const term=expression.split('%')[1];filters.push(row=>[row.search_term,row.title].some(value=>value.includes(term)));
   }else filters.push(row=>row.source!=='research');return query;},

@@ -35,7 +35,7 @@ test('owner wording separates the three states and never presents a request as a
   const lib = read('src/components/experience2029/ElsSavedLibrary2029.jsx');
   const tiers = read('src/lib/elsSavedMatrix.js');
   for (const text of ['פרטי', 'בדף שלי (ציבורי)', 'ממתין לאישור הספרייה', 'בספרייה המרכזית']) assert.ok(tiers.includes(text), text);
-  assert.match(lib, /הוספה לספרייה המרכזית נעשית רק באישור המנהל/);
+  assert.match(lib, /אחרי אימות טכני יופיעו הצופן, ההסבר ושם התצוגה בספרייה ובצפנים האחרונים/);
   assert.match(lib, /מדד ראשוני בלבד/);
 });
 
@@ -75,4 +75,13 @@ test('grant hardening is a separate, narrow proposal: two functions, revoke from
   assert.doesNotMatch(sql, /create |alter |drop |delete |update |insert /i, 'grants only: no object, policy or data change');
   assert.match(code(read(dir + 'rollback-harden-grants.sql')), /to public;/);
   assert.match(read('scripts/run-els-publication-tiers-sql-test.sh'), /grants: ok/);
+});
+
+test('337: explicit public opt-in, real ELS replay, owner withdrawal, admin hide, concurrent retries and rollback', {
+  skip: !process.env.PG_BIN && !readdirSync('/usr/lib').includes('postgresql') && 'local PostgreSQL unavailable',
+  timeout: 180000,
+}, () => {
+  const run = spawnSync('bash', ['scripts/run-els-public-auto-sql-test.sh'], { cwd: root, encoding: 'utf8' });
+  assert.equal(run.status, 0, run.stderr + run.stdout.slice(-800));
+  assert.match(run.stdout, /ELS public auto: PASS/);
 });

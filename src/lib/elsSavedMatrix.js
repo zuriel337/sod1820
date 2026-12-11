@@ -66,8 +66,9 @@ export function savedMatrixWorkspaceHref(row, mode) {
 }
 
 // Three separate states of one cipher (ZURIEL 26.11.2026): private / on my page (open to everyone) / in the central library.
-// Page publication needs no approval; the library needs the administrator's approval, requested through the existing queue.
+// Page-only and pending remain readable for historical submissions.
 export function cipherTier(row) {
+  if (row.status === "hidden" && row.visibility === "private") return { key: "hidden", label: "מוסתר מהציבור" };
   if (row.status === "published" && row.visibility === "public") return { key: "library", label: "בספרייה המרכזית" };
   if (row.visibility === "public" && row.self_published && row.status === "pending") return { key: "requested", label: "בדף שלי · ממתין לאישור הספרייה" };
   if (row.visibility === "public" && row.self_published) return { key: "page", label: "בדף שלי (ציבורי)" };

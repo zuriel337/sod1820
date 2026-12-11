@@ -29,8 +29,9 @@ test("library: owner actions exist only on the personal, non-compact view", asyn
   assert.match(library, /\{approved \? null : <button[^\n]*>מחק</);
   // Deleting and making public both require an explicit confirmation step.
   assert.match(library, /aria-label="אישור מחיקה"/);
-  assert.match(library, /aria-label="אישור פרסום בדף שלי"/);
-  assert.match(library, /aria-label="בקשת הוספה לספרייה המרכזית"/);
+  assert.match(library, /aria-label="אישור פרסום לציבור"/);
+  assert.doesNotMatch(library, /בקש הוספה לספרייה/);
+  assert.match(library, /row.auto_published && row.self_published/);
 });
 
 test("data layer and migration: owner-only RPCs, published rows locked, anon has no access", async () => {
@@ -77,7 +78,9 @@ test("public release: Research owns the Fable extension and the dock has no stan
   assert.doesNotMatch(worker, /rpc === "moderate_els_matrix"/);
   const library = await read("src/components/experience2029/ElsSavedLibrary2029.jsx");
   assert.doesNotMatch(library, /publicReadingActionsLocked/);
-  assert.match(library, /requestLibraryReview\(row\.id, true\)/);
+  assert.doesNotMatch(library, /requestLibraryReview\(row\.id, true\)/);
+  assert.match(library, /if \(!isAdmin[^\n]*return null/);
+  assert.match(library, /await moderateMatrix\(row.id, "hidden"\)/);
 });
 
 test("Operation Visibility Law: one always-on-screen meter covers opening, search, verification, scan, save and context loading", async () => {
