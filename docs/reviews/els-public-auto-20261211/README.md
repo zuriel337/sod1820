@@ -37,6 +37,20 @@ The only addition to the merged proposal is a 21-line block before the PostgREST
 
 The isolated PostgreSQL 17 rehearsal applied these exact bytes over column grants, refused rollback with an automatic publication present, then rolled back after owner withdrawal. Dropping both new columns removed their grants. The surviving column and table ACLs and policies matched the initial state. The application and rollback require separate decisions. No website cutover or historical promotion is covered.
 
+### Application receipt · 2026-12-11 UTC
+
+Supabase recorded one migration, `20261211232745` / `els_public_auto_337_stage_a_0976309d`, for this database step. Its single stored statement was 19,787 UTF-8 bytes and matched the Stage A SHA-256 above. The website remained on its existing deployment. No historic matrix was promoted.
+
+| Evidence | Result |
+| --- | --- |
+| Database catalog before and after | Same RLS policies, table ACL, 28 existing column ACLs and existing function ACLs. The two new column ACLs matched the two grants. |
+| Existing records | Aggregate counts and the digest over IDs, owners, credit, status, visibility, self-publication, home hiding and creation time matched. |
+| Live anonymous REST, zero rows requested | Legacy fields and the library publication timestamp returned 200. Both the automatic flag and visitor identifier returned 401 with SQLSTATE 42501. |
+| Client compatibility | Both legacy wrappers pass null consent. The two new overloads require an authenticated account and check the precise v1 choice. All six relevant live function bodies matched those rehearsed on PostgreSQL 17. |
+| Isolated acceptance | PostgREST 16.8 verified old page-only saves, affirmative central-library consent, version rejection, repeated saves, withdrawal and credit. The client suite passed 68 checks plus three targeted browser scenarios. Test writes used synthetic accounts in isolation. |
+
+The earlier intermittent contrast issue remains an open website acceptance check before any future traffic switch. Production client writes, deployment and routing are outside this receipt.
+
 ## Release and rollback
 
 Check the approved digest, live schema fingerprints, RLS, column privileges, current deployment and recovery snapshot before Stage A. Verify both RPC signatures after the schema cache reload. Keep the old client until the mixed-client checks pass. The current reader needs the new columns. Verify the new build with its worker before switching traffic. Use authorized test accounts to check private saves, the page-only path, explicit publication, library ordering, credit, withdrawal and admin hiding. Historical records require separate evidence of central-library consent and a separate decision.
