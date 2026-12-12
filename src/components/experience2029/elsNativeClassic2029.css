@@ -1463,7 +1463,7 @@
 [data-royal-review="night"] .sod29-root button:is([data-tool-action=raziel],[aria-label="רזיאל"]) {background:var(--r29-ai)!important}
 [data-royal-review="night"] .sod29-root :is(.els29-royal-tool,.els29-matrix-discover,.els29-royal-title) svg {color:var(--s29-brand-gold)}
 [data-royal-review="night"] .sod29-root :is(.els29-royal-title h2,.els29-royal-title .r29-chip,.els29-evidence-counts bdi,#els-axis-title,.els29-matrix-result-count) {color:var(--s29-hero);background:none}
-[data-royal-review] .sod29-root :is(.els29-native-classic,.els29-native-layout,.els29-native-stage,.els29-native-context-panel,.els29-native-panel-wrap,.els29-native-finding-group,.els29-review-thread .sod29-post-comment-list li,.els29-royal-title,.els29-review-history,.sod29-focus-stage>.sod29-section):not(.is-fullscreen):not(.is-fullscreen *) {
+[data-royal-review] .sod29-root :is(.els29-native-classic,.els29-native-layout,.els29-native-stage,.els29-native-context-panel,.els29-native-finding-group,.els29-review-thread .sod29-post-comment-list li,.els29-royal-title,.els29-review-history,.sod29-focus-stage>.sod29-section):not(.is-fullscreen):not(.is-fullscreen *) {
   border:0;box-shadow:none;background:transparent;border-radius:0;
 }
 [data-royal-review] .els29-native-classic:not(.is-fullscreen) .els29-native-finding-group {
@@ -1478,6 +1478,10 @@
 [data-royal-review] .sod29-root :focus-visible {outline:2px solid var(--s29-focus-ring);outline-offset:2px}
 @media(max-width:980px){
   [data-royal-review] .sod29-root .is-unified-workspace:not(.is-fullscreen) .els29-native-layout.is-matrix-inspector:has(.els29-native-unified-rail:not([hidden])) {padding-block-end:0}
+  /* The fixed inspector already has a panel surface. Save floats outside
+     that inspector and needs the same backing. Only inline findings are flat. */
+  [data-royal-review] .els29-native-classic:not(.is-fullscreen) .els29-native-panel-wrap.has-save-panel {background:var(--s29-panel)}
+  [data-royal-review] .is-unified-workspace:not(.is-fullscreen) .is-matrix-inspector .els29-native-panel-wrap:has(.els29-native-unified-rail:not([hidden])) {background:transparent;box-shadow:none;border-radius:0}
   [data-royal-review] .sod29-root .is-unified-workspace:not(.is-fullscreen) .is-matrix-inspector .els29-native-panel-wrap:has(.els29-native-unified-rail:not([hidden])),
   [data-royal-review] .is-unified-workspace:not(.is-fullscreen) .is-matrix-inspector .els29-native-panel-wrap:has(.els29-native-unified-rail:not([hidden])) :is(.els29-native-context-panel,.els29-native-workrail,.els29-native-unified-rail,.els29-native-rail-scroll) {
     position:static;block-size:auto!important;max-block-size:none!important;overflow:visible;grid-column:1/-1;inline-size:100%;padding-inline:0;

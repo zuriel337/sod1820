@@ -5265,6 +5265,17 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
   }, { realHost: true, loadGolden: false, researchProfile: false, mobile: width < 981, tier: 'anon' });
 });
 
+const opaqueSurface = node => {
+  const style = getComputedStyle(node);
+  const swatch = document.createElement('span');
+  swatch.style.backgroundColor = 'var(--s29-panel)';
+  node.append(swatch);
+  const surface = getComputedStyle(swatch).backgroundColor;
+  swatch.remove();
+  return style.position === 'fixed' && style.opacity === '1' && /^rgb\(/.test(surface)
+    && style.backgroundColor === surface && node.scrollWidth <= node.clientWidth + 1;
+};
+
 test('a small phone can swipe inside matrix tools and reach both ends of the findings strip',
   { skip: !canRun, timeout: 120000 }, async () => {
   await withNative({ width: 320, height: 640 }, async page => {
@@ -5357,6 +5368,8 @@ test('a small phone can swipe inside matrix tools and reach both ends of the fin
       visualViewport.dispatchEvent(new Event('resize'));
     });
     await drawer.getByRole('button', { name: 'סגור כלי מטריצה', exact: true }).tap();
+    // Reproduce the protected review cascade after the inline findings rail closes.
+    await page.locator('.sod29-root').evaluate(el => { el.parentElement.dataset.royalReview = 'reading'; });
     await tools.getByRole('button', { name: /^מופעי החיפוש/ }).tap();
     await drawer.getByText('מופעי החיפוש', { exact: true }).waitFor();
     assert.ok(await drawer.evaluate(node => node.getBoundingClientRect().bottom < innerHeight));
@@ -5364,6 +5377,10 @@ test('a small phone can swipe inside matrix tools and reach both ends of the fin
       await page.setViewportSize({ width, height: 640 });
       for (const preset of ['light', 'parchment', 'dark']) {
         await page.evaluate(preset => window.__setThemePreset(preset), preset);
+        await drawer.evaluate((node, theme) => {
+          node.closest('[data-royal-review]').dataset.royalReview = theme === 'dark' ? 'night' : 'reading';
+        }, preset);
+        assert.ok(await drawer.evaluate(opaqueSurface), `${width}/${preset}: Royal results must shield the entire drawer from underlying text`);
         assert.ok(await drawer.evaluate(node => {
           const rect = node.getBoundingClientRect();
           return rect.width >= 300 && rect.left >= 0 && rect.right <= innerWidth && rect.bottom < innerHeight
@@ -5862,12 +5879,15 @@ test('337 mobile save keeps its actions reachable on a short screen',
     const launch=unified
       ? page.getByRole('group',{name:'שמירה ופרסום',exact:true}).getByRole('button',{name:'שמירה',exact:true})
       : dock.getByRole('button',{name:'שמירה',exact:true});
+    if (unified) await page.locator('.sod29-root').evaluate(el => { el.parentElement.dataset.royalReview = 'night'; });
     const submit=save.locator('button[type=submit]');
     const privacy=save.getByRole('checkbox',{name:'פרסם בספרייה המרכזית (פתוח לכולם)',exact:true});
     for(const width of [320,360,390,430]){
       await page.setViewportSize({width,height:568});
       await launch.tap();
       await save.waitFor();
+      if (unified) assert.ok(await page.locator('.els29-native-panel-wrap.has-save-panel:visible').evaluate(opaqueSurface),
+        `${width}: Royal save must shield its controls outside the results inspector`);
       await page.waitForFunction(()=>document.activeElement?.getAttribute('aria-label')==='סגור כלי מטריצה');
       for(const control of [privacy,submit]){
         assert.ok(await control.evaluate(element=>{
