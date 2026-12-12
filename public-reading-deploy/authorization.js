@@ -1,5 +1,5 @@
 import { PROTECTED_REVIEW_BUILD } from "./.generated/protected-review-build.js";
-import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized, WORLD_HEICHAL_PREVIEW_BRANCH } from "./review-admission.js";
+import { protectedReviewRuntimeAuthorized, publicCandidateRuntimeAuthorized, ROYAL_SPATIAL_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH } from "./review-admission.js";
 import { PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
 export { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION, CANONICAL_ORIGIN,
   PUBLIC_READING_ORIGINS } from "./deployment-policy.js";
@@ -19,6 +19,11 @@ export function deploymentAuthorized() {
 export function worldHeichalReviewBuild() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD?.mode !== "public-production-candidate"
     && PROTECTED_REVIEW_BUILD?.branch === WORLD_HEICHAL_PREVIEW_BRANCH;
+}
+export function royalSpatialReview(origin) {
+  return PROTECTED_REVIEW_BUILD?.target === "preview"
+    && PROTECTED_REVIEW_BUILD.branch === ROYAL_SPATIAL_PREVIEW_BRANCH
+    && origin === protectedReviewOrigin();
 }
 export function protectedReviewOrigin() {
   return deploymentAuthorized() && PROTECTED_REVIEW_BUILD.mode !== "public-production-candidate"

@@ -7,7 +7,7 @@ import { isHeichalWorkspacePath, PUBLIC_READING_PROFILE_ID, publicReadingPath, p
 import { withColdArticleFirst2029 } from "./article-first.js";
 import { withRoutePreloads2029 } from "../route-preload.js";
 import { firstWordsFacts2029, firstWordsHtml2029, numberWordsInFlight2029, withFirstWords2029, firstWordsGraceMs2029, firstWordsStaticFacts2029, numberAnchorRows2029 } from "../first-words.js";
-import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, worldHeichalReviewBuild } from "../authorization.js";
+import { CANONICAL_ORIGIN, publicReadingOriginAllowed, protectedReviewOrigin, protectedReviewAuthOrigin, publicCandidateOrigin, publicIndexingAllowed, deploymentAuthorized, royalSpatialReview, worldHeichalReviewBuild } from "../authorization.js";
 
 export function requestOrigin(req) {
   const host = req.headers?.host;
@@ -272,7 +272,10 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       }
       if (status >= 500) throw new Error("public_source_unavailable");
       // A feature area closed only until it reopens soon is answered 503 + Retry-After and keeps its indexable state.
-      const temporarilyClosed = state === "closed" && !heichalShell && publicTemporarilyClosed(path, search);
+      // A protected preview serves the existing data-free, noindex shell.
+      // Keep the public closure, metadata policy and other routes untouched.
+      const spatialShell = originalDocument && path === "/spatial-gematria" && royalSpatialReview(origin);
+      const temporarilyClosed = state === "closed" && !heichalShell && !spatialShell && publicTemporarilyClosed(path, search);
       const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || state === "account" || status !== 200;
       // An imported Post on the proven list carries its article in this document (article-first.js); anything else is exactly as before.
       const firstDocument = await articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });

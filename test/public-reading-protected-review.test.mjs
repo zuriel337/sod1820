@@ -310,7 +310,7 @@ test('stable Auth alias needs the exact generated Preview platform proof; canoni
 test("an additional review branch is an exact, Preview-only allowlist entry; nothing else is admitted", () => {
   const extra = ADDITIONAL_REVIEW_BRANCHES[0];
   assert.deepEqual([...ADDITIONAL_REVIEW_BRANCHES], ["claude/number-typography-v2-20261111", "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd"]);
-  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337", "codex/world-heichal-release-337", "codex/337-cipher-card-layout", "codex/337-cipher-finding-page", "claude/design-live-units-proposal-337-20261203", "codex/els-census-337", "claude/discovery-live-acceptance-20261207", "claude/eloquent-cerf-po1iqk"]);
+  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337", "codex/world-heichal-release-337", "codex/337-cipher-card-layout", "codex/337-cipher-finding-page", "claude/design-live-units-proposal-337-20261203", "codex/els-census-337", "claude/discovery-live-acceptance-20261207", "claude/eloquent-cerf-po1iqk", "codex/337-royal-v1-vercel-preview"]);
   assert.ok(Object.isFrozen(REVIEW_BRANCHES) && Object.isFrozen(ADDITIONAL_REVIEW_BRANCHES));
   const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: extra };
   const identity = protectedReviewBuildIdentity({ env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha });
@@ -351,4 +351,35 @@ test("the stable auth callback host stays with the original review branch only",
   const withHost = (ref) => ({ ...fixtureEnv, VERCEL_GIT_COMMIT_REF: ref, VERCEL_BRANCH_URL: REVIEW_AUTH_HOST });
   assert.equal(protectedReviewBuildIdentity({ env: withHost(REVIEW_BRANCH), sourceSha: sha, sourceDirty: false, requestedSourceSha: sha }).authHost, REVIEW_AUTH_HOST);
   assert.equal(protectedReviewBuildIdentity({ env: withHost(extra), sourceSha: sha, sourceDirty: false, requestedSourceSha: sha }).authHost, undefined);
+});
+
+test("Royal preview serves only the exact spatial shell on its bound host", async () => {
+  const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: "codex/337-royal-v1-vercel-preview" };
+  const identity = protectedReviewBuildIdentity({ env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha });
+  assert.equal(protectedReviewRuntimeAuthorized(identity, { ...env, VERCEL_ENV: "production" }), false);
+  assert.equal(protectedReviewRuntimeAuthorized(identity, { ...env, VERCEL_URL: "sod1820.co.il" }), false);
+  const result = await build({ entryPoints: [resolve(root, "public-reading-deploy/api/public-document.js")],
+    platform: "node", format: "esm", bundle: true, write: false, plugins: [fixturePlugin(identity)] });
+  const directory = await mkdtemp(resolve(tmpdir(), "royal-review-"));
+  try {
+    await writeFile(resolve(directory, "document.mjs"), result.outputFiles[0].text);
+    const script = `
+      import assert from "node:assert/strict";
+      import { publicReadingDocumentHandler } from "./document.mjs";
+      globalThis.fetch = async () => { throw Error("unexpected network"); };
+      const serve = publicReadingDocumentHandler({ readDocument: async () => "<html><head></head><body>shell</body></html>" });
+      for (const [url, status] of [["/spatial-gematria?phrase=test", 200], ["/verse-gematria", 503]]) {
+        const res = { headers: {}, setHeader(k,v) { this.headers[k.toLowerCase()] = v; },
+          status(code) { this.code = code; return this; }, send(body) { this.body = body; } };
+        await serve({ method: "GET", url, headers: { host: process.env.VERCEL_URL }, query: {} }, res);
+        assert.equal(res.code, status);
+        assert.match(res.headers["x-robots-tag"], /noindex/);
+        assert.match(res.headers["cache-control"], /no-store/);
+        assert.equal("retry-after" in res.headers, status === 503);
+      }`;
+    await writeFile(resolve(directory, "scenario.mjs"), script);
+    const run = spawnSync(process.execPath, [resolve(directory, "scenario.mjs")],
+      { env: { PATH: process.env.PATH, ...env }, encoding: "utf8", timeout: 15000 });
+    assert.equal(run.status, 0, run.stderr);
+  } finally { await rm(directory, { recursive: true, force: true }); }
 });

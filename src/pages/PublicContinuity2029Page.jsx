@@ -1,3 +1,5 @@
+import Locked from "../components/MaintenanceLock.jsx";
+import { SpatialPreviewContext } from "../components/experience2029/SpatialPreviewContext2029.js";
 import React, { useCallback, useEffect, useState } from "react";
 import ExternalVideoFacade2029 from "../components/experience2029/ExternalVideoFacade2029.jsx";
 import { externalVideoLinksFromText } from "../lib/community/messageLinks.js";
@@ -296,6 +298,10 @@ function HistoricalLecturesContent() {
 // Route ownership stays in App2029. This component only presents the requested
 // known capability; unknown routes must never be sent here as a catch-all.
 export default function PublicContinuity2029Page({ kind = "status", title, description, links }) {
+  const SpatialPreview = React.useContext(SpatialPreviewContext);
+  if (SpatialPreview && kind === "status" && window.location.pathname === "/spatial-gematria") {
+    return <Locked flag="lock_world" homeHref="/2029"><SpatialPreview /></Locked>;
+  }
   const pageTitle = title || TITLES[kind] || "השירות";
   return <Sod2029Shell surface={kind === "or-geula" ? "world" : "community"} title={pageTitle} introVariant="none">
     {kind === "historical-lectures" ? <HistoricalLecturesContent /> : kind === "or-geula" ? <OrGeulaContent /> : kind === "people" ? <PeopleContent /> : kind === "forum" ? <ForumContent />
