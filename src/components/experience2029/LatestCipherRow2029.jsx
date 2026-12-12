@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
+import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import { Link, useLocation } from "react-router-dom";
 import { SYSTEM_BYLINE } from "../../lib/publicIdentity.js";
 import { savedMatrixWorkspaceHref } from "../../lib/elsSavedMatrix.js";
@@ -10,7 +11,9 @@ const activityPreview = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "true";
 const unifiedWorkspace = activityPreview || import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true";
 
 export default function LatestCipherRow2029({ compact = false, revision = 0, workspaceHref, workspaceMode, onOpen }) {
-  const [items, setItems] = useState(null);
+  const front = useContext(SystemFeedContext2029)?.homeFront;
+  const [libraryItems, setItems] = useState(null);
+  const items = front ? libraryItems?.filter(item => !front.some(model => model.item.sourceRef === item.sourceRef || model.href === item.href)) : libraryItems;
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const { pathname, search, hash } = useLocation();

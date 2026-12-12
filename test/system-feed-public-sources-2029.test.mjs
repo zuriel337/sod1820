@@ -66,11 +66,40 @@ test('a cipher published in the library is a site update: the library predicate 
   const api = fakeClient({ els_records: { data: [cipher] } });
   const result = await fetchSystemFeedPublicSources2029({ client: api, siteUpdatesOnly: true });
   const ops = api.calls.find(call => call.table === 'els_records').ops;
+  assert.equal(api.calls.filter(call => call.table === 'els_records').length, 1);
+  assert.deepEqual(ops.filter(op => op[0] === 'order'), [
+    ['order', 'library_published_at', { ascending: false, nullsFirst: false }],
+    ['order', 'created_at', { ascending: false }], ['order', 'id', { ascending: false }],
+  ]);
+  const columns = ops[0][1].split(',');
+  assert.ok(columns.includes('library_published_at') && columns.includes('saved_mini:positions->mediaVariants->>mini'));
+  assert.ok(!columns.includes('positions'));
   for (const need of [['eq', 'status', 'published'], ['eq', 'visibility', 'public'], ['or', 'home_hidden.is.null,home_hidden.eq.false']]) assert.ok(ops.some(op => JSON.stringify(op) === JSON.stringify(need)), JSON.stringify(need));
   assert.ok(ops.some(op => op[0] === 'limit' && op[1] <= 6), 'bounded');
   assert.ok(!/author_name/.test(ops.find(op => op[0] === 'select')[1]), 'the select does not even ask for the author');
   assert.ok(result.items.some(item => item.id === `cipher:${cid}`));
   assert.equal(result.sourceStates.find(state => state.source === 'ciphers').status, 'read');
+});
+test('a later library publication uses the library date and one canonical identity, with only public image objects', () => {
+  const media = 'https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/';
+  const cipher = { id, slug: 'צופן-72', title: 'צופן 72', status: 'published', visibility: 'public', home_hidden: null,
+    created_at: '2026-11-01T10:00:00.000Z', library_published_at: '2026-12-01T10:00:00.000Z', updated_at: '2026-12-02T10:00:00.000Z',
+    saved_mini: media + 'mini.webp', image_url: media + 'matrix.jpg' };
+  const item = publicCipherToSystemItem(cipher);
+  assert.equal(item.at, cipher.library_published_at);
+  assert.equal(item.sourcePublishedAt, item.at);
+  assert.equal(item.thumbUrl, cipher.saved_mini);
+  assert.equal(item.sourceRef, 'els_records:' + id);
+  assert.equal(mergeSystemFeedItems([item], [{ ...item }]).length, 1);
+  assert.equal(publicCipherToSystemItem({ ...cipher, library_published_at: null }).at, cipher.created_at);
+  assert.equal(publicCipherToSystemItem({ ...cipher, saved_mini: 'https://outside.invalid/m.jpg' }).thumbUrl, cipher.image_url);
+  for (const image_url of [null, 'https://outside.invalid/m.jpg', media + 'v.mp4', media + 'p.jpg?token=secret']) {
+    assert.equal(publicCipherToSystemItem({ ...cipher, saved_mini: null, image_url }).thumbUrl, null);
+  }
+  for (const bad of [{ library_published_at: 'invalid' }, { library_published_at: '2999-01-01' }, { status: 'pending', self_published: true },
+    { status: 'draft', self_published: true }, { visibility: 'private' }, { home_hidden: true }, { slug: '..' }, { slug: 'a%2fb' }, { slug: 'a\\b' }]) {
+    assert.equal(publicCipherToSystemItem({ ...cipher, ...bad }), null);
+  }
 });
 test('a long owner channel message reaches Now whole: no length cap, no "partial" mark, redaction still applies',()=>{
  const long=('פסקה ארוכה של הודעת ערוץ '.repeat(120)).trim()+'\nסוף ההודעה 1742 user@example.invalid';

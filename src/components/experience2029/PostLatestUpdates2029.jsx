@@ -7,13 +7,17 @@
 // Loaded on approach below the article (Post2029Page toolOnApproach2029), so the article costs nothing more.
 // Measured in the existing public action family entry_2029 (traffic_intelligence_law; no new family and no database change, as the Post's
 // unit actions, postUnitActions2029.js): the kind of action, the kind of target and the row position only, never a title, address or id.
+import { Link } from "react-router-dom";
 import React, { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
-import { nowModels } from "../../lib/nowPublications2029.js";
+import { nowModels, NOW_SOURCE_LOGOS } from "../../lib/nowPublications2029.js";
+import { thumb } from "../../lib/img.js";
+import { postAddressSlug } from "../../lib/publicPostUrls.js";
 import { feedRows } from "../../lib/systemFeed2029.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { emit } from "../../lib/events.js";
 import { HomeUpdateItem } from "./NowRow2029.jsx";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
 import { publicReadingFeatureLock } from "../../lib/publicReadingRelease2029.js";
@@ -41,7 +45,7 @@ function siteUpdateDate(row) {
   return null;
 }
 
-export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false } = {}) {
+export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false } = {}) {
   const items = feed?.siteUpdateItems ?? feed?.items;
   const rows = Array.isArray(items)
     ? feedRows(items, { caps: null, limit: items.length, seen: feed.seen })
@@ -50,6 +54,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   const eligible = [];
   for (const row of rows) {
     if (row.id === self || (postsOnly && row.item?.sourceKind !== "post")) continue;
+    if (living && row.item?.sourceKind !== "post" && row.item?.sourceKind !== "public_cipher") continue;
     const at = siteUpdateDate(row);
     const millis = Date.parse(at);
     if (!Number.isFinite(millis) || millis > Date.now()) continue;
@@ -74,19 +79,75 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     return { ...model, at, updated, typeLabel };
   }).filter(Boolean);
   candidates.sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || a.id.localeCompare(b.id));
-  const ids = new Set(), events = new Set();
-  return candidates.filter(model => {
+  const ids = new Set(), events = new Set(), links = new Set();
+  const unique = candidates.filter(model => {
     const event = model.item.sourceUpdate?.eventKey || model.item.sourceRef || model.id;
     if (ids.has(model.id) || events.has(event)) return false;
+    if (living) {
+      const link = model.item.postHref || model.href;
+      if (links.has(link)) return false;
+      links.add(link);
+    }
     ids.add(model.id);
     events.add(event);
     return true;
-  }).slice(0, POST_LATEST_ALL);
+  });
+  if (!living) return unique.slice(0, POST_LATEST_ALL);
+  // Pick the two library arrivals before truncating. A busy Post week cannot push them out.
+  const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, 2);
+  let posts = 0;
+  return unique.filter(model => model.item.sourceKind === "post" ? ++posts <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
+}
+
+export function homeFrontRows(models, expanded = false) {
+  let posts = 0;
+  const rows = expanded ? models : models.filter(model => model.item.sourceKind !== "post" || ++posts <= HOME_LATEST_LIVING);
+  const lead = rows.find(model => model.item.sourceKind === "post");
+  return lead ? [lead, ...rows.filter(model => model !== lead)] : rows;
+}
+
+// Match only a real publication from the existing public feed. Never synthesize a Post for the draft.
+function isCipherVideo(model) {
+  const item = model?.item;
+  return item?.sourceKind === "post" && item.publicState === "published_source_representation"
+    && item.categories?.includes("וידאו") && item.tags?.includes("סרט")
+    && postAddressSlug(item.postHref) === "government-38-sworn-in-hints-20261210";
 }
 
 const measure = (eventType, props) => emit("entry_2029", eventType, { props: { entry_surface: "post", action_id: "latest_updates", ...props } });
 
-export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, firstCount = POST_LATEST_FIRST, media, onOpenNow, onPostLinkIntent, children }) {
+// The newest update as a large lead card (ZURIEL 11.12.2026: "שים את העדכון האחרון שיהיה גדול ושלא יהיה כפילויות"): it stands first and is NOT repeated in the rows below it.
+const VIDEO_TITLE = "אייזנקוט בצופן התורה מדהים!";
+export function LeadUpdate({ model, updates, leadMedia, compact = false, hidden = false, Close }) {
+  const [dismissed, setDismissed] = useState(false);
+  const titleId = React.useId();
+  if (compact) {
+    if (dismissed || hidden) return null;
+    // A redirect in 5107 is not a player. Only link to the actual public video post.
+    const tagged = updates?.siteUpdateItems?.filter(item => isCipherVideo({ item }));
+    model = postLatestModels2029({ siteUpdateItems: tagged, seen: updates?.seen }, null, { postsOnly: true }).find(isCipherVideo);
+    if (!model) return null;
+  }
+  const video = compact || isCipherVideo(model);
+  const href = video ? model.item.postHref + "#eizenkot-cipher-20261212" : model.href;
+  const body = <>
+    <span className="h29-lead-pic">{leadMedia ? leadMedia(model) : model.thumb
+      ? <img className="h29-lead-img" src={thumb(model.thumb, compact ? 160 : 480)} width="160" height="90" alt="" decoding="async" />
+      : null}{video ? <i aria-hidden="true" /> : null}</span>
+    <span className="h29-lead-body">
+      {!compact ? <small className="h29-live-meta"><b>{video ? "לצפייה בסרטון" : model.typeLabel}</b>{model.byline?.length ? ` · ${model.byline.join(" · ")}` : ""}<time dateTime={model.at || undefined}>{recordTimeLabel(model.at, "relative", "מועד לא צוין")}</time></small> : null}
+      <strong id={titleId}>{!compact && model.row?.isNew ? <span className="r29-badge is-new rc29-new-badge">חדש</span> : !compact && model.updated ? <span className="r29-badge is-updated rc29-new-badge">עודכן</span> : null}{video ? VIDEO_TITLE : model.title}</strong>
+    </span>
+  </>;
+  const internal = href?.startsWith("/") || href?.startsWith("#");
+  return <div className={compact ? "h29-frame-video r29" : "h29-live-lead"} dir="rtl" data-home-update-lead={compact ? undefined : model.id} data-home-update-item={compact ? undefined : model.id}>
+    {compact && Close ? <Close onClose={() => setDismissed(true)} descriptionId={titleId} /> : null}
+    {internal ? <Link className="r29-card h29-lead-card" to={href} onClick={() => updates?.see?.(model.row)}>{body}</Link>
+      : <a className="r29-card h29-lead-card" href={model.href} onClick={() => updates?.see?.(model.row)}>{body}</a>}
+  </div>;
+}
+
+export default function PostLatestUpdates2029({ postId, home = false, postsOnly: homePostsOnly = false, firstCount = POST_LATEST_FIRST, media, leadMedia = null, lead = false, onOpenNow, onPostLinkIntent, children }) {
   const feed = useContext(SystemFeedContext2029);
   const [expanded, setExpanded] = useState(false);
   const rootRef = useRef(null);
@@ -95,11 +156,15 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   useEffect(() => {
     if (!home && !postsOnly) requestDetails?.();
   }, [home, postsOnly, requestDetails]);
+  // The frame already requests the Home details. Keep the reserved rows until both reads settle
+  // so the late arrival of two ciphers cannot move Posts a visitor has started reading.
   const waitingForDetails = !postsOnly && requestDetails && (!feed.siteUpdateSources.requested || feed.siteUpdateSources.loading);
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
-  const models = useMemo(() => postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home }), [feed, postId, postsOnly, home]);
+  const models = useMemo(() => lead && feed?.homeFront ? feed.homeFront : postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home, living: lead }), [feed, postId, postsOnly, home, lead]);
   const first = firstCount;
-  const shown = expanded ? models : models.slice(0, first);
+  const shown = lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
+  const leadModel = home && lead && !loading && shown[0]?.item.sourceKind === "post" ? shown[0] : null;
+  const rows = leadModel ? shown.slice(1) : shown;
 
   const ready = !home && !loading && models.length > 0;
   useEffect(() => {
@@ -128,22 +193,25 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
     if (target === "post" && postMatch && event.target.closest("a[href]")) onPostLinkIntent?.(Number(postMatch[1]));
     measure(target === "post" ? "post_latest_next_post" : "post_latest_click", { target_surface: target, step_index: index + 1 });
   };
-  const skeleton = Array.from({ length: first }, (_, i) => i === 0
+  const skeleton = Array.from({ length: lead && home ? first - 1 : first }, (_, i) => i === 0
     ? <li className="h29-live-item h29-skel" key={i}><span className="h29-live-status" role="status">טוען את העדכונים האחרונים…</span></li>
     : <li className="h29-live-item h29-skel" key={i} aria-hidden="true" />);
   return <section ref={rootRef} onClickCapture={onClickCapture}
     className={`rc29 r29 r29-hall is-compact h29-live ${home ? "sod29-home-latest" : "sod29-post-latest"}`}
     aria-label="עדכונים אחרונים" aria-busy={loading}
-    data-home-top-updates={home ? "live" : undefined} data-post-latest-updates={home ? undefined : loading ? "loading" : "ready"}>
+    data-home-top-updates={home ? "live" : undefined} data-living-front={lead || undefined} data-post-latest-updates={home ? undefined : loading ? "loading" : "ready"}>
     <header className="rc29-head h29-live-head"><span className="rc29-medal r29-medal" aria-hidden="true"><NavigationIcon2029 name="now" size={18} /></span>
       <h2>עדכונים אחרונים</h2></header>
+    {home && lead && loading ? <div className="h29-live-lead is-skel" aria-hidden="true" /> : null}
+    {leadModel ? <LeadUpdate model={leadModel} updates={feed} leadMedia={leadMedia} /> : null}
     <ul className="h29-live-list rc29-list" aria-label="עדכונים אחרונים">
-      {loading ? skeleton : shown.map(model => <HomeUpdateItem key={model.id} model={model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
+      {loading ? skeleton : rows.map(model => <HomeUpdateItem key={model.id} model={lead && !model.thumb && model.item.sourceKind === "public_cipher"
+        ? { ...model, logo: NOW_SOURCE_LOGOS.els } : model.thumb || !model.logo ? model : { ...model, logo: null }} updates={feed} timeMode="relative" media={media} />)}
     </ul>
     {!loading && !models.length ? <p className="sod29-muted" role="status">אין כרגע עדכונים זמינים.</p> : null}
     {/* the two short actions sit on ONE row (Dense Row Law: short items share a row), not one under the other */}
     <div className="rc29-actions">
-      {!loading && !expanded && models.length > first
+      {!loading && !expanded && models.length > shown.length
         ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-post-latest-more="true"
           onClick={() => { setExpanded(true); if (!home) measure("post_latest_more", { step_index: models.length }); }}>פתח עוד</button> : null}
       {onOpenNow ? <button type="button" className="rc29-btn r29-btn is-quiet rc29-more" data-home-open-now="true" onClick={onOpenNow}>לכל הפעילות ב״עכשיו״ ←</button> : null}
@@ -152,7 +220,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   </section>;
 }
 
-/** The living Home's content front: the same display, Posts only (no gallery or cipher rows), seven first, "פתח עוד" for the rest. */
-export function HomeLatestFront2029({ media }) {
-  return <PostLatestUpdates2029 home postsOnly firstCount={HOME_LATEST_LIVING} media={media} />;
+/** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
+export function HomeLatestFront2029({ media, leadMedia = null, postsOnly = false }) {
+  return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} postsOnly={postsOnly} media={media} leadMedia={leadMedia} />;
 }

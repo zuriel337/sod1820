@@ -13,8 +13,8 @@ test("the list shows seven; the classic five and the Post's ten are unchanged", 
   assert.match(latest, /export const HOME_LATEST_LIVING = 7;/);
   assert.match(latest, /export const HOME_LATEST_FIRST = 5;/);
   assert.match(latest, /export const POST_LATEST_FIRST = 10/);
-  assert.match(latest, /<PostLatestUpdates2029 home postsOnly firstCount=\{HOME_LATEST_LIVING\}/, "Posts only, seven first");
-  assert.match(home, /latestUpdates=\{<HomeLatestFront2029 media=\{homeUpdateMedia\} \/>\}/, "the living Home passes it as one slot");
+  assert.match(latest, /<PostLatestUpdates2029 home lead firstCount=\{HOME_LATEST_LIVING\}/, "seven Posts including the lead plus public library arrivals");
+  assert.match(home, /latestUpdates=\{<HomeLatestFront2029 media=\{homeUpdateMedia\} leadMedia=\{homeLeadMedia\} postsOnly=\{postsOnly\} \/>\}/, "the living Home passes it as one slot");
   assert.match(latest, /filter\(model => model\.seriesKey !== "dimension-five"\)/, "Dimension Five is never in this list");
   assert.match(latest, /data-post-latest-more="true"/, "open more");
 });
