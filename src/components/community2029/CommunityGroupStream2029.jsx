@@ -3,10 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { GroupMessageText, GroupSourceCreator, GroupSourceMedia } from "../research/GroupSourceMeta2029.jsx";
-import { fetchGroupSourceArrivals, GROUP_SOURCE_CHANNELS } from "../../lib/research/worldGroupSource.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
-import { GROUP_REVIEW_ENTRY, groupReviewLocation, groupRowEligible, selectGroupRows, groupFocus, groupCursor } from "../../lib/community/communityGroupStream2029.js";
+import { GROUP_REVIEW_ENTRY, groupReviewLocation, REALITY, STREAM_SOURCES, sourceKey, selectGroupRows, groupFocus, loadStreamPage, streamWindow, readCommunityOccurrence, sourceReturnHref } from "../../lib/community/communityGroupStream2029.js";
 import { splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
@@ -14,7 +13,7 @@ import "../experience2029/royal2029.css";
 import "./communityGroupStream2029.css";
 
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
-const symbols = {"torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
+const symbols = {[REALITY]:"community","torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
 const style = {maxWidth:LAYOUT.readingMax, "--group-gap":SPACE[3]+"px", "--group-pad":SPACE[4]+"px", fontFamily:TYPEFACE.body};
 
 function Tabs({groups, pathname}) {
@@ -27,10 +26,10 @@ function Tabs({groups, pathname}) {
 export default function CommunityGroupReview({Chat}) {
   const {hash, search, pathname} = useLocation();
   const navigate = useNavigate();
-  const {groups, showTabs, restoreHash} = groupReviewLocation({search, hash});
+  const {groups, showTabs, restoreHash, streamHash} = groupReviewLocation({search, hash});
   useEffect(() => {
-    if (restoreHash) navigate({pathname, search, hash:"#groups"}, {replace:true, preventScrollReset:true});
-  }, [restoreHash, pathname, search, navigate]);
+    if (restoreHash) navigate({pathname, search, hash:streamHash}, {replace:true, preventScrollReset:true});
+  }, [restoreHash, streamHash, pathname, search, navigate]);
   const [seen, setSeen] = useState(groups);
   const [chatSeen, setChatSeen] = useState(!groups);
   useEffect(() => { if (groups) setSeen(true); else setChatSeen(true); }, [groups]);
@@ -40,17 +39,19 @@ export default function CommunityGroupReview({Chat}) {
     </React.Activity>}
     {(seen || groups) && <React.Activity mode={groups ? "visible" : "hidden"}>
       <Sod2029Shell surface="community" title="קהילה" introVariant="none" pageOwnsEmblem>
-        <Stream hash={hash} pathname={pathname}/>
+        <Stream hash={streamHash} pathname={pathname}/>
       </Sod2029Shell>
     </React.Activity>}
   </>;
 }
 
 function SourceContext({item}) {
-  const href = worldChannelOccurrenceHref(item.sourceRef, {at:item.arrivalAt});
+  // The World reader accepts a timestamp only for a proven group source.
+  const channel = item.sourceKind==="channel_update";
+  const href = worldChannelOccurrenceHref(item.sourceRef, channel ? {} : {at:item.arrivalAt});
   const [discussion, setDiscussion] = useState(null);
   useEffect(() => {
-    if (item.sourceGroup.key !== "gilui-yomi") return;
+    if (sourceKey(item) !== "gilui-yomi") return;
     const controller = new AbortController();
     import("../../lib/research/systemFeedPublicSources2029.js")
       .then(m => m.fetchSystemFeedPublicSources2029({signal:controller.signal}))
@@ -64,7 +65,9 @@ function SourceContext({item}) {
   return <div className="group-context">
     <span>{item.stateLabel}</span>
     <div className="sod29-action-row">
-      {href && <Link className="r29-btn is-quiet" to={href}>למקור המדויק<Icon name="back" size={17}/></Link>}
+      {href && <Link className="r29-btn is-quiet" to={href} state={{returnTo:sourceReturnHref(item)}}>למקור המדויק<Icon name="back" size={17}/></Link>}
+      {channel && item.href && <Link className="r29-btn" to={item.href}>לפרסום המקושר</Link>}
+      {channel && <a className="r29-btn" href="https://whatsapp.com/channel/0029Vb7CqG67Noa2cZUPug1k" target="_blank" rel="noopener noreferrer">לערוץ המקורי</a>}
       {discussion && <Link className="r29-btn" to={discussion.href}>לשרשור בקהילה</Link>}
     </div>
   </div>;
@@ -80,15 +83,15 @@ function GroupMessage({item, choose, focused}) {
     ref.current?.focus({preventScroll:true});
     ref.current?.scrollIntoView({block:"center"});
   }, [focused]);
-  const group = item.sourceGroup.key;
+  const group = sourceKey(item);
   function openValue(href) {
     const id = href.split("/").at(-1);
     openNumber({id,type:"number",label:id,href});
   }
-  return <article ref={ref} tabIndex={-1} className="group-message" data-focused={focused || undefined}>
+  return <article ref={ref} tabIndex={-1} className="group-message" data-source-ref={item.sourceRef} data-focused={focused || undefined}>
     <div className="r29-medal group-symbol" aria-hidden="true"><Icon name={symbols[group]} size={22}/></div>
     <div className="group-copy">
-      <div className="group-meta"><GroupSourceCreator item={item}/>
+      <div className="group-meta"><GroupSourceCreator item={item} prefix={group===REALITY ? "קרדיט · " : ""}/>
         <time dateTime={item.arrivalAt} aria-label={"התקבל בשעה "+clock.format(new Date(item.arrivalAt))}>{clock.format(new Date(item.arrivalAt))}</time>
       </div>
       <button className="group-name" onClick={()=>choose(group)} aria-label={"סינון לפי "+item.sourceGroupLabel}>{item.sourceGroupLabel}</button>
@@ -110,9 +113,8 @@ function GroupMessage({item, choose, focused}) {
 }
 
 function Stream({hash,pathname}) {
-  const [page,setPage] = useState({rows:[],cursor:null,started:false});
+  const [page,setPage] = useState({});
   const [loading,setLoading] = useState(true);
-  const [failed,setFailed] = useState(false);
   const [focus,setFocus] = useState(null);
   const [filters,setFilters] = useState(false);
   const [group,setGroup] = useState("");
@@ -125,25 +127,26 @@ function Stream({hash,pathname}) {
   const navigate = useNavigate();
   const target = groupFocus(hash);
 
+  const windowed = streamWindow(page,group);
   async function load() {
-    if (busy.current || page.cursor === "blocked") return;
+    if (busy.current || !windowed.more.length) return;
     busy.current = true;
-    setFailed(false); setLoading(true);
+    setLoading(true);
     try {
-      let cursor = page.cursor;
-      // Observe only the page boundary before the canonical adapter drops ineligible rows.
-      const client = getPublicResearchClient();
-      const rows = await fetchGroupSourceArrivals({limit:40, before:page.cursor, rpc:async (...args)=>{
-        const response = await client.rpc(...args);
-        if (!Array.isArray(response.data)) throw Error("group page unavailable");
-        cursor = groupCursor(response.data, page.cursor);
-        return response;
-      }});
-      setPage(prev=>({rows:selectGroupRows([...prev.rows,...rows]),cursor,started:true}));
-    } catch { setFailed(true); }
-    finally { busy.current = false; setLoading(false); }
+      setPage(await loadStreamPage(getPublicResearchClient(),page,group));
+    } finally { busy.current = false; setLoading(false); }
   }
-  useEffect(()=>{ if (!page.started) void load(); }, [page.started]);
+  useEffect(()=>{ if (!page.groups && !page.channel) void load(); }, [page]);
+  // A previously admitted item can expire while the stream remains open.
+  useEffect(()=>{
+    const deadlines = [...(page.channel?.rows || []),focus?.item].map(r=>Date.parse(r?.expiresAt)).filter(Number.isFinite);
+    if (!deadlines.length) return;
+    const timer = setTimeout(()=>{
+      setPage(prev=>prev.channel?.rows ? {...prev,channel:{...prev.channel,rows:selectGroupRows(prev.channel.rows)}} : {...prev});
+      setFocus(prev=>Date.parse(prev?.item?.expiresAt)<=Date.now() ? {failed:true} : prev);
+    },Math.max(0,Math.min(2147483647,Math.min(...deadlines)-Date.now())));
+    return ()=>clearTimeout(timer);
+  },[page,focus]);
   useLayoutEffect(()=>{
     const restore = requestAnimationFrame(()=>window.scrollTo(0,scroll.current));
     return ()=>{ cancelAnimationFrame(restore); scroll.current = window.scrollY; };
@@ -154,13 +157,12 @@ function Stream({hash,pathname}) {
     setGroup(""); setQuery(""); setFilters(false);
     if (!target) { setFocus({failed:true}); return; }
     setFocus({loading:true});
-    import("../../lib/research/worldChannelOccurrence2029.js")
-      .then(m=>m.readWorldChannelOccurrence(target.sourceRef,{at:target.at}))
-      .then(item=>{ if (active) setFocus(groupRowEligible(item) ? {item} : {failed:true}); })
+    readCommunityOccurrence(getPublicResearchClient(),target)
+      .then(item=>{ if (active) setFocus(item ? {item} : {failed:true}); })
       .catch(()=>{ if (active) setFocus({failed:true}); });
     return ()=>{ active=false; };
   }, [hash]);
-  const rows = selectGroupRows(page.rows,group,query,oldest).filter(row=>row.sourceRef !== focus?.item?.sourceRef);
+  const rows = selectGroupRows(windowed.rows,group,query,oldest).filter(row=>row.sourceRef !== focus?.item?.sourceRef);
   function choose(key) {
     setGroup(key); setFilters(true);
     if (focus) navigate(pathname+GROUP_REVIEW_ENTRY,{replace:true});
@@ -176,7 +178,7 @@ function Stream({hash,pathname}) {
     <Tabs pathname={pathname} groups/>
     <div className="group-toolbar" ref={toolbar}>
       <div className="group-controls">
-        <strong>{GROUP_SOURCE_CHANNELS[group] || "כל הקבוצות"}</strong>
+        <strong>{STREAM_SOURCES[group] || "כל הקבוצות"}</strong>
         <button className="r29-btn" aria-expanded={filters} onClick={()=>{setFilters(!filters);setFollowing(false);}}>
           <Icon name="filter" size={18}/>סינון{group||query||oldest ? " •" : ""}
         </button>
@@ -187,7 +189,7 @@ function Stream({hash,pathname}) {
       {following && <p role="status">מעקב אחרי קבוצות עדיין אינו זמין. לא נשלחות התראות.</p>}
       {filters && <div className="group-filters">
         <div className="group-options" role="group" aria-label="בחירת קבוצה">
-          {Object.entries({"":"כל הקבוצות", ...GROUP_SOURCE_CHANNELS}).map(([key,label])=>
+          {Object.entries({"":"כל הקבוצות", ...STREAM_SOURCES}).map(([key,label])=>
             <button className="r29-btn" key={key} aria-pressed={group===key} onClick={()=>choose(key)}>{label}</button>)}
         </div>
         <input className="r29-input" type="search" placeholder="חיפוש הודעה, כותב או מספר" aria-label="חיפוש בהודעות שנטענו" maxLength={160}
@@ -202,7 +204,7 @@ function Stream({hash,pathname}) {
       </div>}
     </div>
     {focus && <aside className="group-arrival">
-      <p role="status">{focus.loading?"מאתרים את ההודעה…":focus.failed?"הודעת המקור אינה זמינה בזרם הזה.":"הגעת מ״עכשיו״ להודעת המקור"}</p>
+      <p role="status">{focus.loading?"מאתרים את ההודעה…":focus.failed?"הודעת המקור אינה זמינה בזרם הזה.":"הודעת המקור שנבחרה"}</p>
       {focus.item && <><p>{bilingualDateLabel(focus.item.arrivalAt)}</p><GroupMessage item={focus.item} choose={choose} focused/></>}
       <Link className="r29-btn" to={pathname+GROUP_REVIEW_ENTRY} replace>לכל ההודעות</Link>
     </aside>}
@@ -214,11 +216,11 @@ function Stream({hash,pathname}) {
       </React.Fragment>;
     })}
     <footer className="group-tail" aria-live="polite">
-      {!loading && !failed && !rows.length && !focus && <p>אין הודעות מתאימות בעמודים שנטענו.</p>}
-      {failed && <p role="alert">לא ניתן לטעון את ההודעות כרגע.</p>}
-      {page.cursor === "blocked" && <p>הטעינה נעצרה כדי לשמור על סדר ההודעות.</p>}
-      {loading ? <p role="status">טוען הודעות…</p> : (failed || page.cursor && page.cursor !== "blocked") &&
-        <button className="r29-btn" onClick={load}>{failed?"ניסיון נוסף":"טעינת הודעות קודמות"}</button>}
+      {!loading && !windowed.failed && !rows.length && !focus && <p>אין הודעות מתאימות בעמודים שנטענו.</p>}
+      {windowed.failed && <p role="alert">טעינת אחד המקורות נכשלה. ייתכן שחסרות הודעות.</p>}
+      {windowed.blocked && <p>הטעינה נעצרה כדי לשמור על סדר ההודעות.</p>}
+      {loading ? <p role="status">טוען הודעות…</p> : windowed.more.length > 0 &&
+        <button className="r29-btn" onClick={load}>{windowed.failed?"ניסיון נוסף":"טעינת הודעות קודמות"}</button>}
       <small>תצוגה פרטית לקריאה · הודעת מקור אינה ממצא מאומת</small>
     </footer>
   </section>;

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {groupRowToWorldUpdate} from "../src/lib/research/worldGroupSource.js";
 import {worldChannelOccurrenceHref} from "../src/lib/research/worldContributorSourceLocator.js";
-import {GROUP_REVIEW_ENTRY,groupReviewLocation,groupRowEligible,groupCursor,groupFocus,selectGroupRows} from "../src/lib/community/communityGroupStream2029.js";
+import {REALITY, realityItem, sourceReturnHref, readCommunityOccurrence, loadStreamPage, streamWindow, GROUP_REVIEW_ENTRY,groupReviewLocation,groupRowEligible,groupCursor,groupFocus,selectGroupRows} from "../src/lib/community/communityGroupStream2029.js";
 const id="00000000-0000-4000-8000-000000000001";
 const next="00000000-0000-4000-8000-000000000002";
 const at="2026-11-24T18:52:39.000Z";
@@ -66,4 +66,116 @@ test("chat, archive and author destinations win over preview state",()=>{
     assert.equal(route.groups,false);
     assert.equal(route.showTabs,true);
   }
+});
+
+const channelRow = (changes={})=>({
+  id,channel:REALITY,created_at:at,text:"מספר 776",credit:"קרדיט מקורי",
+  status:"live",page_only:false,group_source_intake_public:false,expires_at:null,...changes
+});
+
+test("Reality Code is a published source with its existing credit, never an inferred group identity or finding",()=>{
+  const item=realityItem(channelRow({text:"776 example@test.org 0501234567",credit:"כותב example@test.org"}));
+  assert.equal(item.sourceKind,"channel_update");
+  assert.equal(item.sourceRef,"channel_updates:"+id);
+  assert.equal(item.researchCount,0);
+  assert.equal(item.creatorHref,undefined);
+  assert.equal(item.sourceGroup,undefined);
+  assert.equal(groupRowEligible(item),false);
+  assert.doesNotMatch(JSON.stringify(item),/@|0501234567/);
+  assert.equal(realityItem(channelRow({credit:null})).creator,"קוד המציאות");
+  assert.equal(realityItem(channelRow({text:"",image_url:"https://invalid.example/x.png"})),null);
+  const media=realityItem(channelRow({text:"",image_url:"https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/337/original.mp4"}));
+  assert.equal(media.media.kind,"video");
+  assert.equal(selectGroupRows([media],REALITY,"מקורי").length,1);
+  assert.equal(selectGroupRows([item,item,row()],"" ).length,1);
+  assert.equal(selectGroupRows([item],REALITY,"776").length,1);
+  assert.equal(selectGroupRows([item],"torat-haremez").length,0);
+});
+
+test("channel admission rejects held, private, expired, missing and other sources",()=>{
+  for(const changes of [{status:"private"},{status:"held"},{held_at:at},{privacy_scope:"private"},{page_only:true},
+    {page_only:null},{channel:"gilui-yomi"},{channel:"or-geula"},{channel:"unknown"},{id:"broken"},
+    {group_source_intake_public:true},{group_source_intake_public:null},{created_at:"bad"},{expires_at:at},{expires_at:"bad"}]) {
+    assert.equal(realityItem(channelRow(changes), Date.parse(at)),null,JSON.stringify(changes));
+  }
+  const expired=realityItem(channelRow({expires_at:at}),Date.parse(at)-1);
+  assert.equal(selectGroupRows([expired]).length,0);
+});
+
+// No other relation, full Now feed, product action or publication call is available here.
+function reader(pages, groups=[]) {
+  const calls=[];
+  return {calls, rpc:async name=>{
+    assert.equal(name,"world_group_source_arrivals_v2");
+    return {data:groups.shift() || []};
+  },from(table) {
+    assert.equal(table,"channel_updates");
+    const args=[];
+    calls.push(args);
+    return {
+      select(fields){assert.doesNotMatch(fields,/ext_msg|sender|phone|chat_id/);return this},
+      eq(...a){args.push(a);return this},or(a){args.push(a);return this},
+      order(key,opts){args.push([key,opts.ascending]);return this},
+      limit(n){args.push(n);const data=pages.shift();return data===null?{error:Error("offline")}:{data}}
+    };
+  }};
+}
+
+test("channel keyset crosses a full timestamp tie and keeps exact database precision",async()=>{
+  const same="2026-11-25T00:00:00.123456+00:00";
+  const batch=Array.from({length:41},(_,i)=>channelRow({id:id.slice(0,-3)+String(i+1).padStart(3,"0"),created_at:same}));
+  const client=reader([batch.slice(0,40),batch.slice(40)]);
+  let page=await loadStreamPage(client,{});
+  assert.equal(streamWindow(page,REALITY).rows.length,40);
+  page=await loadStreamPage(client,page);
+  const view=streamWindow(page);
+  assert.equal(view.rows.length,41);
+  assert.deepEqual(view.more,[]);
+  assert.equal(client.calls[1].includes("created_at.lt."+same+",and(created_at.eq."+same+",id.gt."+batch[39].id+")"),true);
+  assert.deepEqual(client.calls[0].slice(-3),[["created_at",false],["id",true],40]);
+  assert.ok(client.calls[0].some(a=>a[0]==="channel" && a[1]===REALITY));
+});
+
+test("combined stream holds the older tail until the other reader crosses its boundary",async()=>{
+  const earlier=channelRow({id:next});
+  const later=channelRow({created_at:"2026-12-11T06:00:00Z"});
+  const raw=Array.from({length:40},(_,i)=>({id:id.slice(0,-3)+String(100+i),
+    group_proof:true,proof_basis:"verified_phone_unique",group_channel:"torat-haremez",
+    contributor_slug:"shimon-haimov",body:"776",created_at:new Date(Date.parse("2026-12-09T12:00Z")-i*1000).toISOString()}));
+  const client=reader([[later,earlier]],[raw,[raw.at(-1)]]);
+  let page=await loadStreamPage(client,{});
+  const prefix=selectGroupRows(streamWindow(page).rows);
+  assert.equal(prefix.length,40);
+  assert.equal(prefix[0].sourceRef,"channel_updates:"+id);
+  page=await loadStreamPage(client,page);
+  const all=selectGroupRows(streamWindow(page).rows);
+  assert.deepEqual(all.slice(0,prefix.length),prefix);
+  assert.equal(all.length,42);
+  assert.equal(client.calls.length,1);
+});
+
+test("failed channel read is retriable, and an empty read adds no fabricated rows",async()=>{
+  const client=reader([null,[]]);
+  const failed=await loadStreamPage(client,{});
+  assert.equal(streamWindow(failed).failed,true);
+  assert.deepEqual(streamWindow(failed).more,["channel"]);
+  const page=await loadStreamPage(client,failed);
+  assert.deepEqual(streamWindow(page),{rows:[],more:[],blocked:false,failed:false});
+});
+
+test("World return verifies channel, UUID and time, including after losing a fragment",async()=>{
+  const item=realityItem(channelRow());
+  const u=new URL(sourceReturnHref(item),"https://example.org");
+  const focused=groupFocus(u.hash);
+  assert.equal(focused.channel,REALITY);
+  assert.equal(groupReviewLocation({search:u.search,hash:""}).streamHash,u.hash);
+  assert.equal(groupReviewLocation({search:u.search,hash:"#groups"}).groups,false);
+  assert.equal(groupReviewLocation({search:u.search+"&thread="+id,hash:u.hash}).groups,false);
+  for(const changes of [{id:next},{created_at:"2026-11-24T18:52:40Z"},{page_only:true},{channel:"sod-hachashmal"}]){
+    assert.equal(await readCommunityOccurrence(reader([[channelRow(changes)]]),focused),null);
+  }
+  assert.deepEqual(await readCommunityOccurrence(reader([[channelRow()]]),focused),item);
+  const group=reader([[channelRow()]]);
+  assert.equal(await readCommunityOccurrence(group,groupFocus("#groups/"+id+"/"+Date.parse(at))),null);
+  assert.equal(group.calls.length,0);
 });
