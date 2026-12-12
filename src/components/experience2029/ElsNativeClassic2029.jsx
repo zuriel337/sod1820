@@ -2556,7 +2556,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           aria-controls="els29-discovery-panel" onClick={openAllDiscoveries}>לכל הגילויים</button> : null}
     </div>
   </div> : null;
-  const poster = compactWorkspace && buildingMatrix ? (publicationEntry ? publicationPoster || matrix?.positions?.shapeUrl : cipherMediaPreview(matrix, 768)) : null;
+  // The live grid mounts beneath the poster. Its existing indexed-cell paint
+  // acknowledgement starts the fade, including when findings arrive later.
+  const handingOff = !buildingMatrix && !!paintPlan && firstReveal && savedAxisMatches && !reducedCameraMotion;
+  const poster = buildingMatrix || handingOff ? cipherMediaPreview(matrix, 960) || (publicationEntry ? publicationPoster : null) : null;
   const [failedPoster, setFailedPoster] = useState(null);
   const openingPoster = poster && poster !== failedPoster ? poster : null;
   const openingAnchors = openingPoster && Array.isArray(matrix?.anchor_numbers)
@@ -3060,6 +3063,8 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 }}>{word.label}</button>)}
             </div> : null}
           </div> : null}
+          {handingOff && openingPoster ? <ElsSavedPoster2029 className={`els29-saved-poster els29-poster-handoff is-${matrixEntry}`}
+            src={openingPoster} alt="" eager onError={() => setFailedPoster(openingPoster)} /> : null}
           {buildingMatrix ? <div className="els29-matrix-entry-loading" role="status" data-saved-poster={openingPoster ? "true" : undefined}>
             {openingPoster ? <ElsSavedPoster2029 className="els29-saved-poster" src={openingPoster} alt="תמונת המטריצה השמורה" eager
               onError={() => setFailedPoster(openingPoster)} /> : null}

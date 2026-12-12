@@ -36,6 +36,8 @@ import { elsResearchReturnLoad } from "../lib/research/elsResearchReturnSnapshot
 import { razielPublicLabel, razielSubjectLabel, surfaceContextForRoute2029 } from "../components/experience2029/razielSessionSeam2029.js";
 import { readElsMatrixShare } from "../lib/elsMatrixShare.js";
 import { reviewedCipherMatrix } from "../lib/research/cipherPresentationReview.js";
+import { inlineMatrixImage } from "../lib/elsMatrixImage.js";
+import { cipherMediaPreview } from "../components/experience2029/elsCipherMedia2029.js";
 import { publicNowMediaHref } from "../lib/research/systemFeedPublicSources2029.js";
 
 const clean = (value) => String(value ?? "").trim();
@@ -185,7 +187,14 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   const directSavedOpen = Boolean(cipherSlug || recordId);
   const incomingPoster = location.state?.cipherPoster;
   const fromPublication = Boolean(recordId && !cipherSlug && (publication || incomingPoster?.recordId === recordId));
-  const publicPoster = fromPublication ? publicNowMediaHref(publication?.poster ?? incomingPoster?.src) : null;
+  const publicPoster = fromPublication
+    ? inlineMatrixImage(publication?.poster) || publicNowMediaHref(publication?.poster ?? incomingPoster?.src) : null;
+  // Keep the clicked card in memory only for the exact pending navigation and viewer.
+  const clicked = useRef(null);
+  const pendingPoster = publicPoster || (!authLoading && clicked.current?.viewer === (user?.id || "guest")
+    && clicked.current.revision === openRevision
+    && (cipherSlug ? clicked.current.slug === cipherSlug : recordId && clicked.current.id === recordId)
+    ? clicked.current.src : null);
   const findingId = params.get("finding") || "";
   const discoveryId = params.get("discovery") || "";
   const { journeyLoad: findingJourneyLoad, status: findingStatus } = useElsJourneyReopen(findingId);
@@ -207,6 +216,9 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
   // Hide the previous account/URL's record during the render that precedes the next fetch.
   const savedRecord = recordState.key === recordKey ? recordState
     : { loading: Boolean(cipherSlug || recordId), row: null, error: false };
+  useEffect(() => {
+    if (!savedRecord.loading || authLoading || clicked.current?.viewer !== (user?.id || "guest")) clicked.current = null;
+  }, [savedRecord.loading, authLoading, user?.id]);
   const presentationMatrix = useMemo(() => reviewedCipherMatrix(savedRecord.row), [savedRecord.row]);
   useEffect(() => {
     let alive = true;
@@ -266,7 +278,9 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     const href = savedMatrixWorkspaceHref(row, mode);
     return matrixReview && compactLayoutRequested && href.includes("?") ? href + "&layout=" + reviewLayout : href;
   };
-  const openCipher = row => {
+  const openCipher = (row, visibleImage) => {
+    clicked.current = { id: row.id, slug: row.slug, src: inlineMatrixImage(visibleImage) || cipherMediaPreview(row, 960) || publicNowMediaHref(row.matrixImage) || inlineMatrixImage(row.matrixImage),
+      viewer: user?.id || "guest", revision: openRevision + 1 };
     setOpenRevision(value => value + 1);
     setParams(new URLSearchParams(workspaceHref(row).split("?")[1]));
   };
@@ -442,8 +456,8 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     research.updateResearchContext?.({ lens: "els" });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const loadingSavedMatrix = publicPoster && !library
-    ? <div className="els29-matrix-entry-loading" role="status"><ElsSavedPoster2029 src={publicPoster} className="els29-saved-poster" alt="תמונת המטריצה השמורה" eager /><strong>קורא את פרטי הצופן…</strong></div>
+  const loadingSavedMatrix = pendingPoster && !library
+    ? <div className="els29-matrix-entry-loading" role="status"><ElsSavedPoster2029 src={pendingPoster} className="els29-saved-poster" alt="תמונת המטריצה השמורה" eager /><strong>קורא את פרטי הצופן…</strong></div>
     : <FrameState kind="loading" title="טוען את הצופן השמור" progress={{ phase: "קורא את פרטי הצופן" }}>הממצאים והגדרות המטריצה נטענים.</FrameState>;
 
   if (elsState.loading) {

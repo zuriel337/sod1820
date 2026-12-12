@@ -12,6 +12,7 @@ import { newInteractionId, safeInteractionId } from "../lib/research/interaction
 import SubscribeGate from "./SubscribeGate.jsx";
 import { useUniversalWorkspace } from "../lib/research/useUniversalWorkspace.js";
 import { elsStateToUniversalFindings } from "../lib/research/universalFinding.js";
+import { matrixImageReceipt } from "../lib/elsMatrixImage.js";
 import { makeJourneySnapshot } from "../lib/elsJourney.js";
 
 // 🔠 הצופן התנ״כי — כלי דילוגי-האותיות (ELS) העצמאי, מוטמע כ-iframe מ-public/tzofen.html.
@@ -69,7 +70,7 @@ function rowToItem(m) {
 //    דרך *אותו* מסלול "load-matrix" הקיים (לא מסלול-טעינה שני), כי הכלי כבר יודע לקרוא את השדות האלה.
 //    onLoadError נקרא כש-loadMatrix בכלי לא מצא את המונח/העוגן המדויק (postMessage type="load-error").
 export default function TzofenEmbed({ seed = "", full = false, matrix = null, fromTopic = null, onQuality = null, onState = null, hiddenBridge = false, engineOnly = false, experience2029 = false, progressiveOpen = false, showResearchBusWhenHiddenBridge = false, onGate = null, onOnboardingRequired = null, onOperation = null, lensRequest = null, matrixWindowRequest = null, onLens = null, controlRequest = null, searchRequest = null, cancelRequest = null, findingsRequest = null, findingControlRequest = null, actionRequest = null, saveRequest = null, onSaveResult = null, workspaceRequest = null, onWorkspaceAdded = null, contextRequest = null, journeyLoad = null, onLoadError = null, exactSkipProbe = null, onExactSkipProbeResult = null, formsPreviewRequest = null, onFormsPreviewResult = null, onEngineReady = null }) {
-  const { isAdmin, verified, user } = useAuth();
+  const { isAdmin, verified, user, profile } = useAuth();
   const navigate = useNavigate();
   const tier = isAdmin ? "admin" : verified ? "registered" : "anon";
   const iframeRef = useRef(null);
@@ -217,10 +218,25 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
     try {
       const blob = await (await fetch(dataUrl)).blob();
       if (blob.type !== "image/png") return null;
-      const name = `sod1820/ciphers/c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.png`;
+      // Match the existing insert-only gallery policy. An identical rendition
+      // (including author and title) has one stable address across save retries.
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+      const key = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
+      const name = `sod1820/ciphers/c-${key.slice(0, 16)}-${key.slice(16, 28)}.png`;
       const { error } = await supabase.storage.from("gallery").upload(name, blob, { contentType: "image/png", upsert: false });
-      if (error) return null;
-      return supabase.storage.from("gallery").getPublicUrl(name).data?.publicUrl || null;
+      const url = supabase.storage.from("gallery").getPublicUrl(name).data?.publicUrl;
+      if (!url) return null;
+      if (error) {
+        if (!["Duplicate", "ResourceAlreadyExists"].includes(error.error || error.code)) return null;
+        // A truncated key alone cannot establish identity in an insert-only gallery.
+        const existing = await fetch(url, { credentials: "omit", redirect: "error", signal: AbortSignal.timeout(5000) });
+        if (!existing.ok || existing.headers.get("content-type")?.split(";")[0] !== blob.type) return null;
+        const bytes = await existing.arrayBuffer();
+        if (bytes.byteLength !== blob.size) return null;
+        const other = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        if (!other.every((byte, index) => byte === digest[index])) return null;
+      }
+      return url;
     } catch { return null; }
   }, []);
 
@@ -294,35 +310,41 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       const canUpdateNative = privateNative && contextMatrix?.owner_user_id === user?.id
         && contextMatrix?.visibility === "private" && !contextMatrix?.self_published
         && contextMatrix?.status !== "published" && savedMatrixMatchesAxis(contextMatrix, savedState);
-      let shape = d.shape, image = d.image, mini = null, library = null;
-      if (native && !privateSave) {
-        try {
-          const { createElsPublicationMedia } = await import("./experience2029/elsMatrixCard2029.js");
-          const media = await createElsPublicationMedia({
-            ...savedState, displayTitle: saveRequest.title, axisReading: saveRequest.axisReading,
-          });
-          shape = media.shape || shape;
-          image = media.image || image;
-          mini = media.mini;
-          library = media.library;
-        } catch { /* Existing engine image remains available if canvas drawing fails. */ }
-      }
+      const priorMedia = editMatrix || (canUpdateNative ? contextMatrix : null);
+      const title = (native ? saveRequest.title : null) || d.postTitle || d.term;
+      const accountCredit = user ? profile?.display_name || profile?.username : d.author;
+      let media;
+      try {
+        const { createElsPublicationMedia } = await import("./experience2029/elsMatrixCard2029.js");
+        media = await createElsPublicationMedia({
+          ...savedState, displayTitle: editId ? editMatrix.title || editMatrix.search_term : title,
+          authorName: priorMedia?.author_name || accountCredit,
+          axisReading: native ? saveRequest.axisReading : null,
+        }, { privateSave, shelves: native });
+      } catch { /* A missing canvas cannot block saving a verified finding. */ }
       if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
       const [shapeUrl, shareUrl, miniUrl, libraryUrl] = privateSave ? [] : await Promise.all(
-        [shape, image, mini, library].map(asset => asset ? uploadCipherCard(asset) : null),
+        [media?.shape, media?.image, media?.mini, media?.library].map(asset => asset ? uploadCipherCard(asset) : null),
       );
-      const priorMedia = editMatrix || (canUpdateNative ? contextMatrix : null);
+      if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
       const imageUrl = shareUrl || (priorMedia?.image_url ? null : shapeUrl) || null;
       const positions = { ...(canUpdateNative ? (editMatrix || contextMatrix).positions : privateClassic ? editMatrix?.positions : {}), findings: d.findings || [], postUrl: d.postUrl || "", postTitle: d.postTitle || "",
-        quality: d.quality || null, shapeUrl: shapeUrl || priorMedia?.positions?.shapeUrl || null,
+        quality: d.quality || null, shapeUrl: shapeUrl || null,
         hideMain: !!d.hideMain, searchWindow: d.searchWindow || null, view: d.view || null };
-      if (!privateSave && (miniUrl || libraryUrl || editMatrix?.positions?.mediaVariants)) {
-        positions.mediaVariants = { ...editMatrix?.positions?.mediaVariants,
+      delete positions.mediaVariants;
+      if (!privateSave && (miniUrl || libraryUrl)) {
+        positions.mediaVariants = {
           ...(miniUrl ? { mini: miniUrl } : {}), ...(libraryUrl ? { library: libraryUrl } : {}) };
       }
       if (native && typeof saveRequest.axisReading === "string" && saveRequest.axisReading.length <= 200
         && elsAxisReadingMatches(savedState, saveRequest.axisReading)) positions.axisReading = saveRequest.axisReading;
       const engineDetail = buildEngineDetail(d, savedState);
+      // Respect the existing 200k transport ceiling and keep image bytes out of findings.
+      delete positions.matrixImage;
+      const budget = 190000 - JSON.stringify([positions, engineDetail, title, d.desc]).length;
+      positions.matrixImage = matrixImageReceipt(media, shapeUrl, {
+        pageOnly: !native && !privateSave && !editId && !!user, budget,
+      });
       // Native private saves retain the existing exact-identity upsert. Classic
       // updates retain server ownership/publication checks and never downgrade
       // a failed private update into a new public submission.
@@ -355,7 +377,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         // גרסה על צופן קיים (לא-אדמין) → מקושרת למקור כדי שהאדמין יראה «גרסה» ולא כפילות אקראית.
         positions: isReSave && !canUpdateNative ? { ...positions, variantOf: contextMatrix.id, variantOfSlug: contextMatrix.slug || null } : positions,
         // 📝 «מה רואים בצופן» — חובה שנאכפת בכלי; נשמר כ-description (p_note→description ב-RPC).
-        title: (native ? saveRequest.title : null) || d.postTitle || d.term, note: d.desc || null, imageUrl,
+        title, note: d.desc || null, imageUrl,
         // 🆔 עוגן-הממצא 0-based (occ().start מהמנוע). `!= null` כי start=0 חוקי. corpus_id/term_norm נגזרים בשרת.
         startIndex: d.start != null ? d.start : null,
         engineDetail,
@@ -390,7 +412,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       postToTool({ type: "saved", ok: false });
       if (native) completeNative({ ok: false, error: "save_failed" });
     }
-  }, [user, isAdmin, postToTool, pushSavedMatrices, fromTopic, uploadCipherCard, matrix, experience2029, saveRequest, onSaveResult]);
+  }, [user, isAdmin, postToTool, pushSavedMatrices, fromTopic, uploadCipherCard, profile, matrix, experience2029, saveRequest, onSaveResult]);
 
   // Keep the listener registered through synchronous Research Bus renders during dispatch.
   // Read current props/callbacks without removing a listener before it receives that same event.

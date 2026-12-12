@@ -36,6 +36,7 @@ export const supabase={functions:{async invoke(name,{body,signal}){
 },from(table){
  const filters=[],call={table,eq:[],ors:[],orders:[]};
  const query={
+  abortSignal(signal){signal.throwIfAborted();return query;},
   select(columns){call.columns=columns;return query;},
   eq(key,value){call.eq.push([key,value]);filters.push(row=>row[key]===value);return query;},
   not(key,op,value){if(op!=='is')throw new Error('unsupported filter');filters.push(row=>row[key]!==value);return query;},
@@ -50,6 +51,16 @@ export const supabase={functions:{async invoke(name,{body,signal}){
    let rows=window.__libraryRows.filter(row=>row.owner_user_id===window.__libraryViewer||(row.status==='published'&&row.visibility==='public'));
    rows=rows.filter(row=>filters.every(filter=>filter(row)));
    if(call.range)rows=rows.slice(call.range[0],call.range[1]+1);
+   if(call.columns?.includes('saved_image_version:'))rows=rows.map(({positions,...row})=>{
+     const asset=positions?.matrixImage;
+     return {...row,saved_image_version:asset?.version,saved_image_status:asset?.status,saved_image_at:asset?.generatedAt};
+   });
+   if(call.columns==='created_at,saved_matrix_image:positions->matrixImage')rows=rows.map(row=>({
+     created_at:row.created_at,saved_matrix_image:row.positions?.matrixImage,
+   }));
+   if(window.__holdAsset&&call.columns?.includes('saved_matrix_image:')){
+    window.__holdAsset=false;await new Promise(done=>window.__releaseAsset=done);
+   }
    if(window.__libraryHold){window.__libraryHold=false;await new Promise(done=>window.__releaseLibrary=done);}
    resolve(window.__libraryFailure?{data:null,error:new Error('fixture unavailable')}:{data:call.single?rows[0]||null:rows,error:null});
   }
@@ -59,6 +70,10 @@ export const supabase={functions:{async invoke(name,{body,signal}){
 export const libraryEntry = `import React from 'react';import {createRoot} from 'react-dom/client';
 import {BrowserRouter} from 'react-router-dom';import Page from '/src/pages/Els2029Page.jsx';
 import '/src/components/experience2029/sod2029.css';
+window.__mountLatest=async node=>{
+  const {default:Latest}=await import('/src/components/experience2029/LatestCipherRow2029.jsx');
+  createRoot(node).render(React.createElement(BrowserRouter,null,React.createElement(Latest,{})));
+};
 window.__switchLibraryUser=id=>{window.__libraryViewer=id;window.__setLibraryUser(id);};
 createRoot(document.getElementById('root')).render(React.createElement(BrowserRouter,null,React.createElement(Page,{previewAdvanced:new URLSearchParams(location.search).has('testAdvanced')})));`;
 

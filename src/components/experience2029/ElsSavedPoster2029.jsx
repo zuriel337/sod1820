@@ -9,10 +9,12 @@ export default function ElsSavedPoster2029({ src, alt, className, onError, eager
   const current = useRef(src);
   current.current = src;
   const preview = (result?.src === src && result.image) || focused.get(src);
+  const [failed, setFailed] = useState(null);
+  if (failed === src) return null;
   return <img className={className} src={preview || src} alt={alt} loading={eager ? "eager" : "lazy"}
-    decoding="async" fetchPriority={eager ? "high" : undefined} referrerPolicy="no-referrer" onError={onError}
+    decoding="async" fetchPriority={eager ? "high" : undefined} referrerPolicy="no-referrer" onError={event => { setFailed(src); onError?.(event); }}
     onLoad={event => {
-      if (!src || preview || focused.has(src)) return;
+      if (!src || src.startsWith("data:") || preview || focused.has(src)) return;
       const { naturalWidth, naturalHeight } = event.currentTarget;
       if (Math.max(naturalWidth, naturalHeight) < 1100) return;
       import("./elsSavedPosterFocus2029.js").then(({ focusSavedElsPoster }) => focusSavedElsPoster(src)).then(image => {

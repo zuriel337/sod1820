@@ -1170,7 +1170,11 @@
 .is-axis[style*="--els29-word-color"]{background:var(--els29-word-color);box-shadow:inset 0 0 0 1px var(--els29-axis)}
 .els29-axis-phrase button{color:var(--els29-word-color,var(--els29-axis))}
 .els29-saved-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-[data-saved-poster] .els29-matrix-entry-pattern{background:none}
+[data-saved-poster] .els29-matrix-entry-pattern,[data-saved-poster] .els29-matrix-entry-pattern::after{display:none}
+.els29-native-stage:has(>.els29-poster-handoff){position:relative}
+.els29-poster-handoff{pointer-events:none;z-index:2;background:var(--els29-canvas);transition:opacity .32s ease}
+.els29-poster-handoff.is-revealing{opacity:0}
+@media(prefers-reduced-motion:reduce){.els29-poster-handoff{display:none}}
 [data-saved-poster] strong{align-self:end;margin:0 0 .5rem}
 
 .els29-poster-anchors{display:block;color:var(--s29-muted);font-weight:400}

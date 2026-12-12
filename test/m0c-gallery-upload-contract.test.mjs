@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { createHash } from "node:crypto";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
 import { AVATAR_UPLOAD_POLICY, ownedProfileAvatarUrl } from "../src/lib/userCenter/avatarPolicy.js";
 import { buildUploadIntent, MIME_POLICY } from "../supabase/functions/media-upload-intent/contract.mjs";
@@ -58,7 +59,7 @@ const ROUTES = [
     actors: ["member"], allowed: Object.values(COMMUNITY_UPLOAD_POLICY.types).flatMap((t) => t.extensions), denied: ["svg", "html", "avif", "exe"] },
   { id: "R3", file: "src/components/ProfileSettings.jsx", ext: EXT_F, path: "`avatars/${user.id}-${Date.now()}.${ext}`",
     actors: ["member"], allowed: [...Object.values(AVATAR_UPLOAD_POLICY.types).flat(), "avif"], denied: ["svg", "html", "heic"] },
-  { id: "R4", file: "src/components/TzofenEmbed.jsx", path: "`sod1820/ciphers/c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.png`",
+  { id: "R4", file: "src/components/TzofenEmbed.jsx", path: "`sod1820/ciphers/c-${key.slice(0, 16)}-${key.slice(16, 28)}.png`",
     actors: ["member"], allowed: ["png"], denied: [] },
   { id: "R5", file: "src/lib/hints.js", ext: EXT_DQ, path: '`sod1820/hints/${user?.id || "anon"}/${Date.now()}-${Math.round(Math.random() * 1e5)}.${ext}`',
     actors: [], allowed: [], denied: ["jpg", "png"], dormant: "uploadHintImage" },
@@ -73,6 +74,7 @@ function samples(route, extension, n = 150) {
     const now = Date.now() + Math.floor(Math.random() * 315576000000); // up to ten years ahead: still 13 digits
     const ctx = { Math, crypto: globalThis.crypto, Date: { now: () => now }, user: { id: UID }, data: { user: { id: UID } }, validated: { extension },
       keyHint: route.keyHints ? route.keyHints[i % route.keyHints.length] : undefined };
+    if (route.id === "R4") ctx.key = createHash("sha256").update(String(i)).digest("hex");
     ctx.ext = route.ext ? vm.runInNewContext(route.ext, { file: { name: `photo.${extension}` }, f: { name: `photo.${extension}` } }) : extension;
     out.push(vm.runInNewContext(route.path, ctx));
   }
@@ -84,6 +86,45 @@ test("each gallery path builder is still the exact expression this contract (and
     const source = read(route.file);
     assert.ok(source.includes(route.path), `${route.id}: ${route.file} no longer builds ${route.path}; update DEF-004 and this test together`);
     if (route.ext) assert.ok(source.includes(`const ext = ${route.ext};`), `${route.id}: extension expression changed in ${route.file}`);
+  }
+});
+
+test("DEF-004 R4 keeps the exact member-only PNG path and verifies a duplicate before reuse", async () => {
+  const route = ROUTES.find(r => r.id === "R4");
+  const source = read(route.file);
+  assert.ok(source.includes('crypto.subtle.digest("SHA-256", await blob.arrayBuffer())'));
+  assert.ok(source.includes('const key = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");'));
+  assert.ok(source.includes('upsert: false'));
+  const builder = source.split("const uploadCipherCard = useCallback(")[1].split("}, []);")[0] + "}";
+  let saved, stored;
+  const gallery = {
+    upload: async (name, blob, { upsert }) => {
+      assert.equal(upsert, false);
+      if (saved) return { error: { error: "Duplicate" } };
+      saved = name;
+      stored = blob;
+      return {};
+    },
+    getPublicUrl: name => ({ data: { publicUrl: "https://example.test/" + name } }),
+  };
+  const upload = vm.runInNewContext("(" + builder + ")", {
+    crypto: globalThis.crypto, AbortSignal,
+    supabase: { storage: { from: () => gallery } },
+    fetch: url => url.startsWith("data:") ? fetch(url) : Promise.resolve(new Response(stored)),
+  });
+  const input = "data:image/png;base64,AQID";
+  const url = await upload(input);
+  assert.equal(url, "https://example.test/" + saved);
+  assert.equal(await upload(input), url);
+  stored = new Blob([Uint8Array.of(3, 2, 1)], { type: "image/png" });
+  assert.equal(await upload(input), null, "a conflicting object of equal size must not be linked");
+  const first = samples(route, "png");
+  assert.deepEqual(samples(route, "png"), first);
+  assert.equal(new Set(first).size, first.length);
+  for (const path of first) {
+    assert.match(path, /^sod1820\/ciphers\/c-[a-f0-9]{16}-[a-f0-9]{12}\.png$/);
+    assert.equal(memberAllows(path.replace(".png", ".svg"), UID), false);
+    assert.equal(memberAllows(path.replace(".png", "0.png"), UID), false);
   }
 });
 
