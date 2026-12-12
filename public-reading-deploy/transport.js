@@ -95,7 +95,7 @@ function installPublicReadingWorker(policy) {
   // it does not follow in-app navigation (history.pushState). Requiring a visit's or an action's route to equal it refused
   // every page view and action after an in-app move to another page family (found 13.11.2026), so those are bound to the
   // window and to a per-window budget instead. Hard-load Web Vitals keep measurementClient: their route IS the creation address.
-  const measurementWindow = async event => {
+  const publicSiteWindow = async event => {
     if (!event.clientId || !["https://sod1820.co.il", "https://www.sod1820.co.il"].includes(self.location.origin)) return false;
     const client = await self.clients.get(event.clientId);
     return Boolean(client && client.type === "window" && new URL(client.url).origin === self.location.origin);
@@ -220,7 +220,26 @@ function installPublicReadingWorker(policy) {
   const adminFunctions = new Set(["ai-analyze", "research-run", "els-search-bridge", "media-upload-intent", "journey-message", "number-researcher", "raziel-attention", "lab-teacher", "gallery-ocr", "post-save", "post-ai-edit"]);
   const blockedRpc = /^(?:credit_|membership_|claim_daily_credit$|claim_research_lead$|cardcom_|checkout_|billing_|newsletter_|subscribe_email|send_|wa_system_|meta_capi)/;
   const blockedTables = new Set(["site_flags", "profiles", "credit_ledger", "credit_action_prices", "membership_credit_cycles", "credit_reservations", "credit_reservation_allocations", "subscribers", "events", "visitor_events"]);
-  const adminFetch = async req => {
+  // Admit only the existing mail composer's three POST shapes from a live site
+  // window. Authentication and the per-request role check below still apply.
+  const newsletterRequest = async (req, event) => {
+    if (req.method !== "POST" || new URL(req.url).search || !event || !await publicSiteWindow(event)
+      || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers.get("Content-Type") || "")) return false;
+    const body = await jsonBody(req);
+    const fields = ["subject", "html", "source", "test_email", "dry_run", "purpose", "campaign_key", "expected_count"];
+    if (Object.keys(body).some(k => !fields.includes(k))
+      || typeof body.subject !== "string" || body.subject.length > 200 || typeof body.html !== "string"
+      || !["general", "site-updates", "site-openings"].includes(body.purpose)
+      || !(body.source === null || typeof body.source === "string" && body.source.length > 0 && body.source.length <= 60)
+      || ("campaign_key" in body && !(typeof body.campaign_key === "string" && /^[A-Za-z0-9][A-Za-z0-9.-]{5,63}$/.test(body.campaign_key)))) return false;
+    if (body.dry_run === true) return body.test_email === null && !("expected_count" in body);
+    if (body.dry_run !== false || !body.subject.trim() || !body.html.trim()) return false;
+    if (typeof body.test_email === "string")
+      return !("expected_count" in body) && /^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(body.test_email);
+    return body.test_email === null && "campaign_key" in body
+      && Number.isSafeInteger(body.expected_count) && body.expected_count > 0;
+  };
+  const adminFetch = async (req, event) => {
     const community = await communityResponse(req);
     if (community) return community;
     const personal = await readingPersonalResponse(req, { apiKey:req.headers.get("apikey")||policy.anonKey, clientOrigin:self.location.origin, verify:verifyReadingPrincipal });
@@ -237,6 +256,7 @@ function installPublicReadingWorker(policy) {
     const canonical = tus || target.origin === authOrigin && (rpcName && !blockedRpc.test(rpcName)
       || table && (!blockedTables.has(table) || safeMethods.has(req.method))
       || functionName && adminFunctions.has(functionName)
+      || functionName === "send-newsletter" && await newsletterRequest(req, event)
       || /^\/storage\/v1\/(?:object|upload)\//.test(target.pathname));
     if (!selfApi && !canonical) return denied();
     const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
@@ -355,13 +375,13 @@ function installPublicReadingWorker(policy) {
         const anonymous = () => readFetch(new Request(req, { headers: { apikey: policy.anonKey, Authorization: `Bearer ${policy.anonKey}`, "Content-Type": "application/json" } }));
         // First-party visit counter: exact track_visit shape from a window of the public site, at most 120 per window per 10 minutes.
         if (url.pathname.endsWith("/track_visit"))
-          return policy.anonKey && readingVisitBody(body) && await measurementWindow(event)
+          return policy.anonKey && readingVisitBody(body) && await publicSiteWindow(event)
             && withinWindowBudget(visitWindows, event.clientId, 120) ? anonymous() : denied();
         // Identity-enabled events retain the occurrence-time Authorization header.
         // PostgREST verifies it; ingest_event derives auth.uid(), never a client ID.
         // Old anonymous events/RUM still use the unchanged paths below.
         if (url.pathname.endsWith("/ingest_event") && body.p_props?.measurement) {
-          if (beaconKey || !policy.anonKey || !readingMeasurementBody(body) || !await measurementWindow(event)) return denied();
+          if (beaconKey || !policy.anonKey || !readingMeasurementBody(body) || !await publicSiteWindow(event)) return denied();
           const auth = req.headers.get("Authorization") || `Bearer ${policy.anonKey}`;
           if (!/^Bearer [A-Za-z0-9_.-]{1,8192}$/.test(auth)) return denied();
           const page = body.p_surface === 'page';
@@ -376,13 +396,13 @@ function installPublicReadingWorker(policy) {
           // Page engagement is flushed on route change (the window has already moved on) or at pagehide,
           // so it is bound to a public-site window rather than to that window's current route.
           // At most 240 per window per 10 minutes: one flush per page view (at most 120 are admitted) plus the pagehide flush, with room to spare.
-          return policy.anonKey && readingEngagementBody(body) && await measurementWindow(event)
+          return policy.anonKey && readingEngagementBody(body) && await publicSiteWindow(event)
             && withinWindowBudget(engagementWindows, event.clientId, 240) ? anonymous() : denied();
         }
         // Product actions and public content views (ZURIEL 12.11.2026): the exact bounded family from a window of the public
         // site, anonymous key only, at most 60 per window per 10 minutes.
         if (url.pathname.endsWith("/ingest_event") && readingActionBody(body)) {
-          if (!policy.anonKey || !await measurementWindow(event)) return denied();
+          if (!policy.anonKey || !await publicSiteWindow(event)) return denied();
           if (body.p_surface === "story_2029") return withinWindowBudget(storyWindows, event.clientId, 30) ? anonymous() : denied();
           return withinWindowBudget(actionWindows, event.clientId, 60) ? anonymous() : denied();
         }
@@ -506,7 +526,7 @@ function installPublicReadingWorker(policy) {
         })().catch(() => denied()));
         return;
       }
-      if (url.pathname.startsWith("/functions/v1")) { event.respondWith(adminFetch(req).catch(() => denied())); return; }
+      if (url.pathname.startsWith("/functions/v1")) { event.respondWith(adminFetch(req, event).catch(() => denied())); return; }
       if (url.pathname.startsWith("/auth/v1/") && !["/auth/v1/user", "/auth/v1/settings"].includes(url.pathname)
         || url.pathname.startsWith("/rest/v1/rpc/") && safeMethods.has(req.method) && !getReads.has(rpc)) {
         event.respondWith(adminFetch(req).catch(() => denied())); return;

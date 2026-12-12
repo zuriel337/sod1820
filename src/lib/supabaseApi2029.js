@@ -398,13 +398,46 @@ export async function discoveryMark(id, status) {
   if (!supabase) return null;
   const { data, error } = await supabase.rpc('discovery_event_mark', { p_id: id, p_status: status }); if (error) throw error; return data;
 }
+// Only show known machine codes and a validated correlation id. Provider errors,
+// gateway responses and even 200 payloads can include addresses or request details.
+const newsletterErrors = new Set([
+  'public_reading_operation_denied', 'unauthorized', 'forbidden', 'invalid_purpose',
+  'subscriber_read_failed', 'invalid_campaign_key', 'missing_subject_or_body', 'not_configured',
+  'campaign_key_required', 'content_audit_failed', 'campaign_log_failed', 'lock_failed',
+  'audience_count_mismatch', 'campaign_state_read_failed', 'snapshot_failed', 'campaign_content_changed',
+  'campaign_record_missing', 'expected_count_required', 'pulse_in_progress', 'sends_read_truncated',
+]);
+
+async function newsletterFailure(response, code) {
+  const details = [];
+  if (response instanceof Response) {
+    details.push('HTTP ' + response.status);
+    const id = response.headers.get('sb-request-id') || response.headers.get('x-request-id');
+    if (/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id || '')) details.push(id);
+    try { code = (await response.clone().json())?.error; } catch { /* No safe code from this response. */ }
+  }
+  details.unshift(newsletterErrors.has(code) ? code : 'newsletter_request_failed');
+  return new Error(details.join(' · '));
+}
+
 // ✉️ שליחת קמפיין — עוטף את send-newsletter (אדמין, Resend). source=null → כולם · dry_run → ספירה · test_email → בדיקה.
 // purpose: general (ברירת המחדל) · site-updates · site-openings — אותה הכרעת זכאות של הפונקציה (purpose.js canReceiveNewsletter).
 // campaignKey: מזהה קמפיין יציב לכל פעימות אותו משלוח (חובה לשליחה אמיתית). expectedCount: גודל הקהל שאושר, נבדק רק ביצירת הקמפיין.
 export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null, campaignKey = null, expectedCount = null }) {
-  if (!supabase) return null;
-  const { data, error } = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}), ...(campaignKey ? { campaign_key: campaignKey } : {}), ...(Number.isInteger(expectedCount) ? { expected_count: expectedCount } : {}) } });
-  if (error) throw error;
+  if (!supabase) throw new Error('newsletter_request_failed');
+  let result;
+  try {
+    result = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}), ...(campaignKey ? { campaign_key: campaignKey } : {}), ...(Number.isInteger(expectedCount) ? { expected_count: expectedCount } : {}) } });
+  } catch {
+    throw new Error('newsletter_request_failed');
+  }
+  const { data, error } = result || {};
+  if (error || !data || typeof data !== 'object' || data.error) throw await newsletterFailure(error?.context, data?.error);
+  if (dryRun && (!Number.isSafeInteger(data.count) || data.count < 0
+    || (campaignKey && data.campaign?.key !== campaignKey)
+    || (data.audience && (data.audience.purpose !== (purpose || 'general') || data.audience.source !== source)))) {
+    throw new Error('invalid_newsletter_count');
+  }
   return data;
 }
 // 🔗 סוגי-התכנסויות ממתינות — ליבה / קהילה / מעורב (להחלטה איפה תוכן-אנשים חי).
