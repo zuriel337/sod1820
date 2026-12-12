@@ -23,10 +23,12 @@ function fixture(){
   const rows=[row(80,31),row(32,1),row(927,-1),row(95,32),row(853,-30)];
   for(const r of rows)[...term].forEach((ch,i)=>grid[r.start+i*r.step]=ch);
   const inspection={segmentations:rows,readings:[],coverage:{returnedRays:24,totalRays:90,candidatesExamined:9216,maxCandidateWindows:9216},boundaries:[],rays:[]};
-  const context=vm.createContext({T:grid.join(''),axis,box,inspection,lexicon:{profile:{entryCount:1}},norm:normalize,
+  const context=vm.createContext({T:grid.join(''),st:{words:[]},axis,box,inspection,lexicon:{profile:{entryCount:1}},norm:normalize,
     performance:{now:()=>10},scopeN:()=>grid.length,
     distanceToAnchors:(positions,anchors,S)=>Math.min(...positions.flatMap(p=>anchors.map(a=>Math.abs(Math.floor(p/S)-a[0])+Math.abs(p%S-a[1]))))});
-  vm.runInContext(['guidedMatrixDisplayTerm','guidedMatrixDistance','projectMatrixLanguageInspection','scanMatrixLexicon'].map(fn).join('\n'),context);
+  vm.runInContext(['languagePositionInBox','languageAdjacent','guidedMatrixRays','matrixLanguageSchedule',
+    'scanMatrixLanguage','matrixLanguageExtensions','compareMatrixLanguageItems','yieldMatrixLanguageSlice',
+    'guidedMatrixDisplayTerm','guidedMatrixDistance','projectMatrixLanguageInspection','scanMatrixLexicon'].map(fn).join('\n'),context);
   return context;
 }
 const project=ctx=>JSON.parse(JSON.stringify(vm.runInContext('projectMatrixLanguageInspection(inspection,axis,box,lexicon,{mode:"language",minLength:5,maxLength:16,maxDistance:120,minMembers:2},0)',ctx)));
@@ -59,18 +61,31 @@ test('invented letters, changed segmentation, corpus bounds and row-wrap are rej
   const grid=[...ctx.T];[...wrapped.canonicalLetters].forEach((ch,i)=>grid[29+i]=ch);ctx.T=grid.join('');
   assert.equal(project(ctx).items.length,0,'even correct letters cannot wrap a source row');
 });
-test('same operation calls existing reader once, bounds plan and yields before late cancellation',async()=>{
+test('same operation calls the existing reader once per segment, bounds plan and yields before late cancellation',async()=>{
   const ctx=fixture();let calls=0,ticks=0;
-  ctx.guidedMatrixLanguageInspection=()=>{calls++;return ctx.inspection;};
-  ctx.setTimeout=resolve=>{ticks++;resolve();};
+  // A wave now yields before each reader call. Record the actual slices so
+  // repeated reads of the same segment cannot satisfy the count.
+  const segments=new Set();
+  ctx.scheduler={yield:async()=>{ticks++;}};
+  ctx.guidedMatrixLanguageInspection=(_axis,_box,_hints,_lexicon,slice)=>{
+    assert.equal(++calls,ticks);
+    assert.ok(!segments.has(slice.ray.id));
+    segments.add(slice.ray.id);
+    slice.collect(ctx.inspection.segmentations,ctx.inspection.readings);
+    return ctx.inspection;
+  };
   const result=await vm.runInContext('scanMatrixLexicon(axis,box,lexicon,()=>false,()=>{},{mode:"language",maxDistance:999,minMembers:99,minLength:1,maxLength:99})',ctx);
-  assert.equal(calls,1);assert.equal(ticks,2);assert.equal(result.plan.maxDistance,120);assert.equal(result.plan.minMembers,6);
+  assert.equal(result.coverage.completedSegments,24);
+  assert.equal(calls,24);assert.equal(ticks,24);
+  assert.equal(result.items.length,5);
+  assert.equal(result.plan.maxDistance,120);assert.equal(result.plan.minMembers,6);
   assert.equal(result.plan.minLength,5);assert.equal(result.plan.maxLength,16);
-  ctx.cancelled=()=>ticks>=4;
+  segments.clear();
+  ctx.cancelled=()=>ticks>=26;
   assert.equal(await vm.runInContext('scanMatrixLexicon(axis,box,lexicon,cancelled,()=>{},{mode:"language"})',ctx),null);
-  assert.equal(calls,2);
+  assert.equal(calls,25);assert.equal(ticks,26);
   assert.equal(await vm.runInContext('scanMatrixLexicon(axis,box,lexicon,()=>true,()=>{},{mode:"language"})',ctx),null);
-  assert.equal(calls,2);
+  assert.equal(calls,25);assert.equal(ticks,26);
 });
 test('long phrase uses existing atomic exact replay, preserving view and rejecting stale identity',()=>{
   const ctx=fixture(),result=project(ctx),state={status:'ok',term:'תתתתת',termRaw:'תתתתת',scope:'torah',corpusLetters:961,
