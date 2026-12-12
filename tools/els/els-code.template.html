@@ -2438,7 +2438,7 @@
     const anchors=(axis.positions||[]).map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]);
     return distanceToAnchors(positions,anchors,box.S);
   }
-  function guidedLanguageReadings(surface,hints,dynamicLexicon=null,lookupBudget=null){
+  function guidedLanguageReadings(surface,hints,dynamicLexicon=null,lookupBudget=null,expanded=false){
     const prefixes=["","וב","וה","ול","ומ","וש","ו","ה","ב","כ","ל","מ","ש"].map(norm),suffixes=["","יכם","יהם","ינו","כם","כן","ים","ות","נו","יו","יה","ך","ו","ה","י","ם","ן","ת"].map(norm),matches=[],seen=new Set(),lookup=(map,key)=>{if(!map)return null;if(lookupBudget){if(lookupBudget.count>=lookupBudget.max){lookupBudget.exhausted=true;return null;}lookupBudget.count++;}return map.get(key)||null;};
     // A short context proposal may influence a split only when the existing lexical index confirms
     // that exact two-letter form. This is a candidate signal, never verification of meaning.
@@ -2447,9 +2447,21 @@
       matches.push({baseTerm:base,label:hint.readingLabel||hint.label||guidedMatrixDisplayTerm(base),relation,prefix,suffix,source:hint.source||"bounded-dictionary",selectionProtocol:hint.selectionProtocol||(hint.source==="story"?"CONTEXT_PRE_REGISTERED":"GOVERNED_CORE"),lexiconSources,lexiconFrequency,lexicalConfidence,lexicalPriority,shortToken:base.length===2});};
     for(const prefix of prefixes){if(prefix&&!surface.startsWith(prefix))continue;for(const suffix of suffixes){if(suffix&&!surface.endsWith(suffix))continue;const end=surface.length-suffix.length;if(end<=prefix.length)continue;const base=surface.slice(prefix.length,end),derived=!!prefix||!!suffix;if(derived&&surface.length<3)continue;
       for(const [map,isDynamic] of [[hints,false],[dynamicLexicon?.words,true]]){const hint=lookup(map,base);if(!hint||isDynamic&&derived&&!hint.lexiconSources?.includes("maftech_core_snapshot"))continue;const relation=hint.readingRelation||(prefix&&suffix?"prefixed-suffixed-form":prefix?"prefixed-form":suffix?"suffixed-form":"exact-lexicon-match");add(hint,base,relation,prefix||null,suffix||null,isDynamic&&derived?8:0);}}}
+    // Productive imperfect prefixes and a pronominal ending: use only
+    // attested three-letter core bases. A parse never verifies a root.
+    if(dynamicLexicon&&/^[איתנ]/.test(surface)&&surface.length>=4&&surface.length<=6){
+      const base=surface.slice(1,4),suffix=surface.slice(4),hint=lookup(dynamicLexicon.words,base);
+      if(hint?.lexiconSources.includes("maftech_core_snapshot")&&(!suffix||suffixes.includes(suffix)))
+        add(hint,base,suffix?"prefixed-suffixed-form":"prefixed-form",surface[0],suffix||null,14);
+    }
     if(dynamicLexicon&&surface.endsWith("ת")&&surface.length>=4){const base=surface.slice(0,-1)+"ה",hint=lookup(dynamicLexicon.words,base);if(hint?.lexiconSources?.includes("maftech_core_snapshot"))add(hint,base,"construct-form",null,"ת",10);}
-    if(dynamicLexicon&&surface.length>=3){const skeleton=guidedDynamicLexiconSkeleton(surface),rows=lookup(dynamicLexicon.skeletons,skeleton)||[];for(const hint of rows)if(hint.term!==surface&&hint.term.length<=surface.length+2)add(hint,hint.term,"mater-omission",null,null,18);}
-    const sourcePriority=source=>source==="story"?2:source==="bounded-dictionary"?1:0;return matches.sort((a,b)=>sourcePriority(b.source)-sourcePriority(a.source)||b.lexicalPriority-a.lexicalPriority||b.lexicalConfidence-a.lexicalConfidence||Number(a.relation!=="exact-lexicon-match")-Number(b.relation!=="exact-lexicon-match")||b.baseTerm.length-a.baseTerm.length||a.label.localeCompare(b.label,"he")).slice(0,3);
+    if(dynamicLexicon&&surface.length>=3){const skeleton=guidedDynamicLexiconSkeleton(surface);
+      if(skeleton!==surface&&skeleton.length>=3){
+        const shorter=lookup(dynamicLexicon.words,skeleton);
+        if(shorter?.lexiconSources.includes("maftech_core_snapshot")&&surface.length-skeleton.length<=2)add(shorter,skeleton,"mater-omission",null,null,18);
+      }
+      const rows=lookup(dynamicLexicon.skeletons,skeleton)||[];for(const hint of rows)if(hint.term!==surface&&hint.term.length<=surface.length+2)add(hint,hint.term,"mater-omission",null,null,18);}
+    const sourcePriority=source=>source==="story"?2:source==="bounded-dictionary"?1:0;return matches.sort((a,b)=>sourcePriority(b.source)-sourcePriority(a.source)||b.lexicalPriority-a.lexicalPriority||b.lexicalConfidence-a.lexicalConfidence||Number(a.relation!=="exact-lexicon-match")-Number(b.relation!=="exact-lexicon-match")||b.baseTerm.length-a.baseTerm.length||a.label.localeCompare(b.label,"he")).slice(0,expanded?5:3);
   }
   function guidedLanguageReading(surface,hints,dynamicLexicon=null,lookupBudget=null){return guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget)[0]||null;}
   function guidedLanguageRelations(readings,rays){
@@ -2523,7 +2535,7 @@
       let readings=key?slice.memo.get(key):undefined;
       if(readings===undefined){
         candidatesExamined++;
-        readings=guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget);
+        readings=guidedLanguageReadings(surface,hints,dynamicLexicon,lookupBudget,!!slice?.collect);
         if(key)slice.memo.set(key,readings);
       }
       if(!readings.length)continue;
@@ -2645,7 +2657,31 @@
   }
   function projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started){
     if(!inspection)return null;
-    const items=[],seen=new Set(),axisCells=new Set(axis.positions);let axisFragments=0,outsidePlan=0,invalid=0;
+    const items=[],seen=new Map(),axisCells=new Set(axis.positions);
+    const words=lexicon?.words;
+    // Only an attested base is offered, and only as a possible analysis.
+    const rootOf=({letters,baseTerm})=>{
+      if(baseTerm?.length===3&&words?.get(baseTerm)?.lexiconSources.includes("maftech_core_snapshot"))return baseTerm;
+      if(letters.length<4||letters.length>5)return null;
+      for(const offset of [0,1]){
+        const base=letters.slice(offset,offset+3),suffix=letters.slice(offset+3);
+        if(offset&&!/^[והבכלמשאיתנ]/.test(letters)||suffix&&!/^(?:[תהוימכנ]|ימ|ות|נו|יו)$/.test(suffix))continue;
+        if(words?.get(base)?.lexiconSources.includes("maftech_core_snapshot"))return base;
+      }
+      return null;
+    };
+    const sourceStarts=new Map();
+    const sourceAt=p=>{
+      if(!sourceStarts.has(p)){
+        let length=0;
+        for(let n=8;n>=5;n--){
+          if(!languagePositionInBox(p+n-1,box)||p%box.S+n>box.S)continue;
+          if(words?.get(T.slice(p,p+n))?.lexiconFrequency>0){length=n;break;}
+        }
+        sourceStarts.set(p,length);
+      }
+      return sourceStarts.get(p);
+    };let axisFragments=0,outsidePlan=0,invalid=0;
     for(const row of [...inspection.segmentations,...inspection.readings]){
       const term=row.canonicalLetters,parts=row.tokens||[{exactLetters:row.exactLetters,baseTerm:row.baseTerm,relation:row.relation,lexiconSources:row.lexiconSources}];
       const tokens=parts.map(token=>({letters:norm(token.exactLetters),baseTerm:token.baseTerm,relation:token.relation}));
@@ -2655,14 +2691,46 @@
       if(positions.some((p,i)=>!languagePositionInBox(p,box)||T[p]!==term[i]
         ||i>0&&!languageAdjacent(p,positions[i-1],box,strideTwo))){invalid++;continue;}
       const skip=Math.abs(row.step),dir=Math.sign(row.step),hitId=`${skip}_${dir}_${row.start}`,key=`${term}:${hitId}`;
-      if(seen.has(key))continue;seen.add(key);
+      const prior=seen.get(key);
+      if(prior){
+        if(tokens.length===2)prior.language.splits|=1<<tokens[0].letters.length;
+        continue;
+      }
       if(positions.every(p=>axisCells.has(p))){axisFragments++;continue;}
       const distance=guidedMatrixDistance(positions,axis,box);
       if(distance>plan.maxDistance){outsidePlan++;continue;}
-      items.push({term,label:tokens.map(token=>guidedMatrixDisplayTerm(token.letters)).join(" "),hitId,start:row.start,skip,dir,positions,
+      // One score per occurrence. Alternative boundaries and repeated
+      // dictionary paths are not independent evidence. E stays separate.
+      let exact=0,rarity=0,roots=0,attested=0;
+      for(const token of tokens){
+        token.root=rootOf(token);
+        if(token.root)roots++;
+        const entry=words?.get(token.letters);
+        if(entry&&token.relation==="exact-lexicon-match"){
+          exact++;
+          if(entry.lexiconFrequency>=2)attested++;
+          if(entry.lexiconFrequency>0)rarity+=Math.min(4,Math.floor(Math.log2(1+128/entry.lexiconFrequency)));
+        }
+      }
+      const pair=tokens.length===2,balanced=pair&&tokens.every(t=>t.letters.length>=3);
+      // Prefer independently attested words over accidental concatenations of
+      // singletons. A conjunction and a possible inflected verb are a weak
+      // grammatical cue, never a claim that the proposed phrase is meaningful.
+      const inflection=balanced&&tokens[1].root&&tokens[1].letters.length>3;
+      const syntax=inflection&&tokens[0].letters.startsWith("ו")?8:0;
+      const lexical=syntax+attested*6+Math.round(24*exact/tokens.length)+Math.min(10,term.length)+
+        (balanced?14:pair?2:6)+roots*3+(balanced&&exact===2?10:0);
+      const axisAt=positions.find(p=>axisCells.has(p));
+      const sourceAtCell=skip>1?positions.find(p=>p!==axisAt&&sourceAt(p)):undefined;
+      const proximity=skip===1?0:Math.max(0,10-distance);
+      const context=skip===1?0:(axisAt!=null?5:0)+(sourceAtCell!=null?3:0);
+      const score=lexical+rarity+proximity+context;
+      const quality={score,lexical,rarity,proximity,axisAt,sourceAt:sourceAtCell,exact};
+      const item={term,label:tokens.map(token=>guidedMatrixDisplayTerm(token.letters)).join(" "),hitId,start:row.start,skip,dir,positions,
         kind:skip===1?"source":"els",status:"CANDIDATE",distance,orientation:row.orientation,
         lexiconSources:[...new Set(parts.flatMap(token=>token.lexiconSources||[]))],
-        language:{exactLetters:term,relation:row.relation,tokens,segmentationVerified:false}});
+        quality,language:{exactLetters:term,relation:row.relation,tokens,splits:pair?1<<tokens[0].letters.length:0,segmentationVerified:false}};
+      items.push(item);seen.set(key,item);
     }
     items.sort((a,b)=>a.distance-b.distance||b.term.length-a.term.length||a.term.localeCompare(b.term,"he")||a.start-b.start);
     const c=inspection.coverage;
@@ -2710,10 +2778,9 @@
     const nearCount=Math.min(24,normal.length);
     return {parts:[...normal.slice(0,nearCount),...strides,...normal.slice(nearCount)],lineCount:standard.length+extra.length,nearCount,strideCount:strides.length};
   }
+  __PACK_LANGUAGE_CANDIDATE__
   function compareMatrixLanguageItems(a,b){
-    const strength=item=>item.language.tokens.filter(token=>token.relation==="exact-lexicon-match").length;
-    return Number(a.kind==="source")-Number(b.kind==="source")||Number(b.distance===0)-Number(a.distance===0)
-      ||Number(b.term.length>=6)-Number(a.term.length>=6)||strength(b)-strength(a)||b.term.length-a.term.length
+    return (b.quality?.score||0)-(a.quality?.score||0)||b.term.length-a.term.length
       ||a.distance-b.distance||a.term.localeCompare(b.term,"he")||a.start-b.start||a.skip-b.skip||a.dir-b.dir;
   }
   function matrixLanguageExtensions(axis,box,lexicon,plan,checkpoint){
@@ -2780,7 +2847,7 @@
       wave:state.cursor<nearCount?"near":state.cursor<nearCount+strideCount?"stride":"remaining",
       windows:state.windows,axisFragments:state.axisFragments,outsidePlan:state.outsidePlan,invalid:state.invalid,maxResults:maxRetained,
       minLength:5,maxLength:16,els:state.items.filter(item=>item.kind==="els").length,source:state.items.filter(item=>item.kind==="source").length,
-      uniqueCandidates:state.seen.size,retainedCandidates:state.items.length,capped:state.more.length>0,directions:18,
+      uniqueCandidates:state.seen.size,rankedCandidates:state.seen.size,retainedCandidates:state.items.length,capped:state.more.length>0,directions:18,
       elapsedMs:state.elapsedMs+Math.round(performance.now()-started),cumulative:true});
     if(cancelled())return null;
     progress(coverage());
@@ -2810,17 +2877,16 @@
     // Keep only the ranked head in structure analysis. Each displaced occurrence
     // stays accessible to the paged joint list, including plain source text.
     const ranked=[...state.items,...additions].sort(compareMatrixLanguageItems);
-    // Preserve the highest-ranked source and diagonal candidates in the
-    // bounded analysis set. Quotas affect presentation, never membership.
-    const slots=new Map(),head=[],rest=[];
-    for(const item of ranked){
-      const family=item.orientation+":"+item.dir,used=slots.get(family)||0;
-      if(used<16){head.push(item);slots.set(family,used+1);}
-      else rest.push(item);
-    }
-    const fill=Math.max(0,maxRetained-head.length);
-    state.items=head.concat(rest.slice(0,fill)).sort(compareMatrixLanguageItems);
-    state.more=state.more.concat(rest.slice(fill));
+    // Scores are stable across waves, so the previous tail cannot outrank
+    // the new head. Sort that tail only when the host requests a reply.
+    state.items=ranked.slice(0,maxRetained);
+    // Retain only the sort key and compact private-snapshot record once an
+    // occurrence leaves the head. Each wave encodes its own displaced rows.
+    const displaced=ranked.slice(maxRetained).map(item=>({
+      term:item.term,distance:item.distance,start:item.start,skip:item.skip,dir:item.dir,
+      quality:{score:item.quality.score},packed:JSON.stringify(packLanguageCandidate(item)),
+    }));
+    state.more=state.more.concat(displaced);
     if(state.cursor===parts.length)stop="COMPLETE";
     const report=coverage();
     state.elapsedMs=report.elapsedMs;
@@ -2963,7 +3029,12 @@
       if(cancelled())return;
       const {checkpoint,...payload}=result;
       // Sort the tail once per reply, never per internal continuation wave.
-      if(payload.additionalItems)payload.additionalItems.sort(compareMatrixLanguageItems);
+      if(payload.additionalItems?.length){
+        await yieldMatrixLanguageSlice();
+        if(cancelled())return;
+        payload.additionalItems=payload.additionalItems.sort(compareMatrixLanguageItems)
+          .map(({term,packed})=>({term,packed}));
+      }
       const continuation=checkpoint?target.scanId:null;
       const next=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
       if(language)_matrixLanguageContinuation=next;

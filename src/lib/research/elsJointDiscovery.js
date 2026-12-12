@@ -85,6 +85,9 @@ export function filterElsJointRows(rows, { kind = "els", source = "all" } = {}) 
 /** sort: "axis" (closest first), "rare" (smallest E first), "length" (longest first). A display order, not a strength score. */
 export function sortElsJointRows(rows, sort = "axis") {
   const far = value => value ?? Infinity;
+  // Preserve the engine's stable ordering for ties. Never replace E or verification.
+  if (sort === "language") return [...rows].sort((a,b) =>
+    (b.engine?.item.quality?.score ?? -1) - (a.engine?.item.quality?.score ?? -1));
   const by = {
     axis: (a, b) => far(a.distance) - far(b.distance) || b.term.length - a.term.length,
     rare: (a, b) => far(a.E) - far(b.E) || far(a.distance) - far(b.distance),

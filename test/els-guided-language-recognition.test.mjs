@@ -4,6 +4,9 @@ import { readFile } from "node:fs/promises";
 import { gunzipSync } from "node:zlib";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
+import { matrix } from "./fixtures/els-saved-discovery.mjs";
+import { MAX_STRUCTURE_CANDIDATES } from "../src/lib/research/elsStructureInspection.js";
+import { captureElsDiscoverySource, buildSavedElsDiscovery, readSavedElsDiscovery, unpackLanguageCandidate } from "../src/lib/research/elsSavedDiscovery.js";
 import { loadRouter } from "../tools/els/router-harness.mjs";
 
 const ENGINE = new URL("../tools/els/els-code.template.html", import.meta.url);
@@ -317,36 +320,112 @@ test("Research projects the unchanged canonical language reader, without target 
   assert.doesNotMatch(functionSource(engine,"projectMatrixLanguageInspection"),/קולומביה|ספינת|יכלאש|משיח/);
 });
 
-test("S2: automatic Azankot discovery reads the wide diagonal and source sequences without supplied terms", async () => {
-  const engine = await readFile(ENGINE,"utf8");
-  const ctx = languageContext(engine,await readFile(CORPUS,"utf8"),"אזנקוט");
+function scanContext(engine,corpus,raw) {
+  const ctx=languageContext(engine,corpus,raw);
+  vm.runInContext(functionSource(builtEngine,"packLanguageCandidate"),ctx);
   vm.runInContext(["distanceToAnchors","guidedMatrixDistance","languagePositionInBox","languageAdjacent",
     "projectMatrixLanguageInspection","matrixLanguageSchedule","compareMatrixLanguageItems",
     "matrixLanguageExtensions","scanMatrixLanguage"].map(name=>functionSource(engine,name)).join("\n"),ctx);
   vm.runInContext(`
     const performance={now:()=>0},yieldMatrixLanguageSlice=async()=>{};
     st.words=[];
-    const axis={skip:12369,start:278555,dir:-1,positions:Array.from({length:6},(_,i)=>278555-i*12369)};
-    const box={S:12369,r0:0,r1:24,c0:6397,c1:6476};
     const plan={mode:"language",minLength:5,maxLength:16,maxDistance:120,minMembers:2};
-    `,ctx);
-  ctx.checkpoint=null;
-  let found,source,scan;
+  `,ctx);
+  return ctx;
+}
+
+async function blindScan(ctx,axis,box) {
+  Object.assign(ctx,{axis,box,checkpoint:null});
+  let scan;
   do{
     scan=await vm.runInContext("scanMatrixLanguage(axis,box,dynamicLexicon,()=>false,()=>{},plan,checkpoint,()=>false)",ctx);
     if(scan.checkpoint)assert.ok(scan.checkpoint.cursor>(ctx.checkpoint?.cursor||0));
     ctx.checkpoint=scan.checkpoint;
-    const all=[...scan.items,...scan.additionalItems];
-    assert.equal(all.length,scan.coverage.uniqueCandidates);
-    assert.equal(new Set(all.map(x=>x.term+":"+x.hitId)).size,scan.coverage.uniqueCandidates);
-    found=all.find(x=>x.term==="ורעחטאו"&&x.hitId==="12371_1_229078");
-    source=all.find(x=>x.skip===1&&x.dir===1&&x.language.tokens.length===2);
-    if(found&&source&&scan.additionalItems.length)break;
   }while(ctx.checkpoint);
-  assert.ok(found);
+  assert.equal(scan.coverage.complete,true);
+  ctx.coverage=scan.coverage;
+  const all=[...scan.items,...scan.additionalItems.sort(ctx.compareMatrixLanguageItems).map(item=>unpackLanguageCandidate(JSON.parse(item.packed)))];
+  assert.equal(all.length,scan.coverage.uniqueCandidates);
+  assert.equal(all.length,scan.coverage.rankedCandidates);
+  assert.equal(new Set(all.map(x=>x.term+":"+x.hitId)).size,all.length);
+  assert.ok(all.every((x,i)=>x.status==="CANDIDATE"&&!x.language.segmentationVerified&&Number.isFinite(x.quality.score)
+    &&(!i||x.quality.score<=all[i-1].quality.score)));
+  return all;
+}
+
+test("S2: automatic Azankot discovery reads the wide diagonal and source sequences without supplied terms", async () => {
+  const ctx=scanContext(await readFile(ENGINE,"utf8"),await readFile(CORPUS,"utf8"),"אזנקוט");
+  const all=await blindScan(ctx,{skip:12369,start:278555,dir:-1,positions:Array.from({length:6},(_,i)=>278555-i*12369)},
+    {S:12369,r0:0,r1:24,c0:6397,c1:6476});
+  const found=all.find(x=>x.term==="ורעחטאו"&&x.hitId==="12371_1_229078");
+  const source=all.find(x=>x.skip===1&&x.dir===1&&x.language.tokens.length===2);
+  assert.ok(found&&all.indexOf(found)<100);
   assert.deepEqual([...found.positions],[229078,241449,253820,266191,278562,290933,303304]);
   assert.equal(found.label,"ורע חטאו");
   assert.equal(found.status,"CANDIDATE");
   assert.equal(source.kind,"source");
-  assert.ok(scan.additionalItems.length>0);
+  assert.equal(source.quality.proximity,0);
+  assert.ok(all.length>28329);
+  const state=matrix(),term=ctx.st.raw;
+  Object.assign(state,{term,termRaw:term,findings:[],geometry:{...ctx.box,cw:80},
+    axis:{...ctx.axis,length:6,hitId:"12369_-1_278555",occurrence_id:`els:${state.verification.corpus_id}:${term}:12369:-1:278555`}});
+  const sourceInfo=captureElsDiscoverySource(state,state);
+  const groupSize=MAX_STRUCTURE_CANDIDATES;
+  for(const groupIndex of [0,2,Math.floor(all.length/(2*groupSize)),Math.floor((all.length-1)/groupSize)]){
+    const items=all.slice(groupSize*groupIndex,groupSize*(groupIndex+1));
+    const run={source:sourceInfo,id:"blind-g"+groupIndex,startedAt:"2026-12-12T00:00:00Z",endedAt:"2026-12-12T00:00:20Z",
+      data:{ok:true,origin:sourceInfo.origin,box:ctx.box,plan:vm.runInContext("plan",ctx),items,
+        coverage:{...ctx.coverage,groupIndex,groupSize,retainedCandidates:items.length}}};
+    const saved=buildSavedElsDiscovery(run);
+    assert.ok(saved.ok,saved.reason);
+    const {scan}=readSavedElsDiscovery(JSON.parse(JSON.stringify(saved.entity)));
+    assert.deepEqual(scan.data.items.map(x=>[x.term,x.hitId,x.quality.score,x.language.splits]),
+      items.map(x=>[x.term,x.hitId,x.quality.score,x.language.splits]));
+  }
+});
+
+test("S2: blind reverse-axis crossings, alternative boundaries and unverified roots", async () => {
+  const ctx=scanContext(await readFile(ENGINE,"utf8"),await readFile(CORPUS,"utf8"),"עלהבידי");
+  const all=await blindScan(ctx,{skip:4287,start:60843,dir:-1,positions:Array.from({length:7},(_,i)=>60843-i*4287)},
+    {S:4287,r0:0,r1:44,c0:785,c1:864});
+  const index=all.findIndex(x=>x.term==="ובותגנב"&&x.hitId==="4286_-1_73698");
+  assert.ok(index>=0&&index<20);
+  assert.equal(all[index].label,"ובו תגנב");
+  assert.equal(all[index].quality.axisAt,47982);
+  assert.equal(all[index].quality.sourceAt,69412);
+  assert.equal(all[index].language.tokens[1].root,"גנב");
+  const alt=all.find(x=>x.term==="יפדהובהמ"&&x.hitId==="4286_-1_65127");
+  assert.ok(alt.language.splits&(1<<5));
+  assert.ok(alt.language.splits&(1<<4));
+  assert.equal(alt.language.segmentationVerified,false);
+});
+
+test("other axes and shuffled letters remain proposals even when a high-priority split occurs",async()=>{
+  const [engine,corpus]=await Promise.all([readFile(ENGINE,"utf8"),readFile(CORPUS,"utf8")]);
+  const ctx=scanContext(engine,corpus,"");
+  for(const [S,start] of [[4545,248765],[10065,50890]]){
+    const positions=Array.from({length:8},(_,i)=>start+i*S);
+    const box={S,r0:Math.floor(start/S)-2,r1:Math.floor(start/S)+9,c0:start%S-8,c1:start%S+8};
+    const axis={positions,skip:S,dir:1,start};
+    ctx.st.raw=positions.map(p=>ctx.T[p]).join("");
+    const live=await blindScan(ctx,axis,box);
+    assert.ok(live.length>384);
+    const control=[...corpus.trim()];
+    let seed=23;
+    const cells=[];
+    for(let r=box.r0;r<=box.r1;r++)for(let c=box.c0;c<=box.c1;c++){
+      if(!positions.includes(r*S+c))cells.push(r*S+c);
+    }
+    for(let i=cells.length-1;i>0;i--){
+      seed=seed*16807%2147483647;
+      const a=cells[i],b=cells[seed%(i+1)];
+      [control[a],control[b]]=[control[b],control[a]];
+    }
+    ctx.T=control.join("");
+    const shuffled=await blindScan(ctx,axis,box);
+    assert.ok(shuffled.length>0);
+    assert.ok(shuffled.every(x=>x.positions.map(p=>ctx.T[p]).join("")===x.term));
+    assert.equal(vm.runInContext("replayCalls.length",ctx),0);
+    ctx.T=corpus.trim();
+  }
 });

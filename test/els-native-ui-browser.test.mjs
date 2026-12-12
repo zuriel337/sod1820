@@ -104,7 +104,10 @@ test('research window has three capability views, one explicit launch and shared
     await researchView(page,'גילוי').click();
     const summary=panel.getByLabel('סיכום ממצאים'); await summary.waitFor();
     assert.match(await summary.textContent(),/ממתינים לאימות/);
-    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(),'rare');
+    const ordering=panel.getByLabel('מיון הרשימה המשותפת');
+    assert.equal(await ordering.inputValue(),'language');
+    await ordering.selectOption('rare');
+    assert.equal(await ordering.inputValue(),'rare');
     assert.equal(await page.evaluate(()=>(window.__matrixSubmits||[]).length),0);
     assert.equal(await page.evaluate(()=>window.__lensRuns.length),1,'switching views never starts another scan');
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
@@ -809,7 +812,7 @@ test('Research language wizard reuses the canonical reader and admits exact phra
     assert.equal(savedLanguage.ok, true, JSON.stringify(savedLanguage));
     const restoredLanguage = readSavedElsDiscovery(JSON.parse(JSON.stringify(savedLanguage.entity))).scan;
     assert.deepEqual(restoredLanguage.data.items.map(item => [item.term, item.hitId, item.positions, item.language.tokens]),
-      scan.items.map(item => [item.term, item.hitId, item.positions, item.language.tokens.map(({ letters, baseTerm, relation }) => ({ letters, baseTerm, relation }))]),
+      scan.items.map(item => [item.term, item.hitId, item.positions, item.language.tokens.map(({ letters, baseTerm, relation, root }) => ({ letters, baseTerm, relation, ...(root ? {root} : {}) }))]),
       'all canonical language candidates survive persistence');
     assert.equal(restoredLanguage.data.coverage.completedSegments, scan.coverage.completedSegments);
     assert.equal(page.__elsDynamicLexiconRequests.length,1);
@@ -1018,10 +1021,10 @@ test('word discovery can pause and resume, completes the 16965 axis window and s
     await resume.waitFor();
     const paused=await page.evaluate(()=>window.__lens);
     assert.equal(paused.coverage.stop,'PAUSED');
-    assert.ok(paused.items.length>0&&paused.coverage.remainingRays>0&&paused.coverage.remainingRays<280);
+    assert.ok(paused.items.length>0&&paused.coverage.remainingRays>0&&paused.coverage.remainingRays<paused.coverage.totalRays&&paused.coverage.directions===16);
     await tool.evaluate(()=>window.__restoreScanTimer());
     let found=paused;
-    let collected=paused.items.length;
+    const hits=[...paused.items];
     for(let round=0;!found.coverage.complete&&round<5;round++){
       const previous=found;
       assert.ok(previous.continuation);
@@ -1030,19 +1033,23 @@ test('word discovery can pause and resume, completes the 16965 axis window and s
       found=await page.evaluate(()=>window.__lens);
       assert.ok(found.coverage?.windows>previous.coverage.windows,JSON.stringify(found.coverage||found.reason));
       if(!found.coverage.complete)assert.equal(found.coverage.stop,'TIME_LIMIT');
-      collected+=found.items.length;
+      hits.push(...found.items);
     }
     assert.equal(found.coverage?.complete,true,JSON.stringify(found.coverage||found.reason));
-    assert.equal(collected,341);
-    assert.deepEqual([found.coverage.completedRays,found.coverage.remainingRays,found.coverage.els,found.coverage.source],[280,0,90,251]);
+    const original=hits.filter(item=>[1,16964,16965,16966].includes(item.skip));
+    assert.equal(original.length,341);
+    assert.equal(original.filter(item=>item.kind==="els").length,90);
+    assert.equal(hits.filter(item=>[16963,16967,33929,33931].includes(item.skip)).length,98);
+    assert.equal(new Set(hits.map(item=>item.term+":"+item.hitId)).size,439);
+    assert.deepEqual([found.coverage.completedRays,found.coverage.remainingRays,found.coverage.els,found.coverage.source],[812,0,188,251]);
     const coverage=panel.getByLabel('כיסוי הסריקה',{exact:true});
-    assert.match(await coverage.textContent(),/280 מתוך 280.*0 נותרו.*90 מועמדי ELS.*251 רצפי מקור/);
+    assert.match(await coverage.textContent(),/812 מתוך 812.*0 נותרו.*188 מועמדי ELS.*251 רצפי מקור/);
     assert.equal(await resume.count(),0);
     assert.equal(page.__elsDynamicLexiconRequests.length,1);
     await panel.getByLabel('סוג התוצאות',{exact:true}).selectOption('all');
-    assert.match(await panel.locator('.els29-joint-discovery h3').textContent(),/341/);
+    assert.match(await panel.locator('.els29-joint-discovery h3').textContent(),/439/);
     await panel.getByLabel('הסתר טקסט רגיל קדימה — דילוג 1',{exact:true}).check();
-    assert.match(await coverage.textContent(),/90 מועמדי ELS.*251 רצפי מקור/);
+    assert.match(await coverage.textContent(),/188 מועמדי ELS.*251 רצפי מקור/);
     assert.deepEqual(renderWarnings,[],'streaming coverage does not create a React update loop');
   },{realHost:true,loadGolden:false});
  });
@@ -5162,7 +5169,7 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
     await page.getByRole('button', { name: 'לכל הגילויים', exact: true }).click();
     await panel.waitFor();
     await page.waitForFunction(() => document.querySelector('select[aria-label="סוג התוצאות"]')?.value === 'all');
-    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(), 'rare');
+    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(), 'language');
     const wrap = page.locator('.is-matrix-inspector .els29-native-panel-wrap');
     const [gridBounds, panelBounds] = await Promise.all([viewport.boundingBox(), wrap.boundingBox()]);
     if (width >= 981) assert.ok(panelBounds.x + panelBounds.width <= gridBounds.x && panelBounds.width >= 285);
@@ -5175,6 +5182,11 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
     }
     await researchView(page, 'מבנים').click();
     await researchView(page, 'גילוי').click();
+    // Verified occurrences need not be on the first page of the full candidate list.
+    await panel.getByText('סינון ומיון', { exact: true }).click();
+    await panel.getByLabel('מיון הרשימה המשותפת').selectOption('rare');
+    assert.equal(await panel.getByLabel('מיון הרשימה המשותפת').inputValue(), 'rare');
+    await panel.getByLabel('מצב אימות הממצאים').selectOption('verified');
     const verified = panel.getByRole('button', { name: /^הצג במטריצה:/ }).first();
     if (process.env.ELS_PANEL_SCREENSHOTS) {
       await page.screenshot({ path: join(process.env.ELS_PANEL_SCREENSHOTS, `matrix-discovery-panel-${width}.png`) });

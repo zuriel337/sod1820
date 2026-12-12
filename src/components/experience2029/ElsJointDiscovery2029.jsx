@@ -10,7 +10,7 @@ import { compatibleElsDiscoveryRuns } from "../../lib/research/elsDiscoveryStruc
 const PAGE = 20;
 const KINDS = [["els", "ELS בלבד"], ["rare", "ELS עם ציפייה נמוכה (E<1)"], ["source", "רצפי מקור"], ["all", "הכול"]];
 const SOURCES = [["all", "כל המקורות"], ["engine", "מנוע"], ["fable", "Fable"], ["both", "שניהם"]];
-const SORTS = [["recommended", "מומלץ לבדיקה"], ["axis", "קרבה לציר"], ["rare", "נדירות (E)"], ["length", "אורך"]];
+const SORTS = [["language", "איכות לשונית"], ["recommended", "מומלץ לבדיקה"], ["axis", "קרבה לציר"], ["rare", "נדירות (E)"], ["length", "אורך"]];
 const chance = E => E === null ? null : E < 0.001 ? E.toExponential(1) : E < 10 ? E.toPrecision(2) : Math.round(E).toString();
 
 function describe(row) {
@@ -63,7 +63,12 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
   const [kind, setKind] = useState("els"), [source, setSource] = useState("all"), [sort, setSort] = useState("rare"), [page, setPage] = useState(0);
   const [minLength, setMinLength] = useState(0), [verification, setVerification] = useState("all");
   const resetFilters = () => { setMinLength(0); setVerification("all"); setKind("all"); setSource("all"); setPage(0); };
-  useEffect(() => { if (allResults) { resetFilters(); setSort("rare"); } }, [allResults]);
+  const ranked = rows.some(row => row.engine?.item.quality);
+  useEffect(() => {
+    if (allResults) resetFilters();
+    setSort(ranked ? "language" : "rare");
+  }, [allResults,ranked]);
+  useEffect(() => { setPage(0); }, [rows[0]?.key]);
   const counts = useMemo(() => countElsJointRows(rows), [rows]);
   const shown = useMemo(() => {
     const filtered = filterElsJointRows(rows, { kind, source }).filter(row => row.term.length >= minLength
@@ -91,7 +96,7 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
           {label}{id === "all" ? "" : ` · ${counts[id]}`}</button>)}
       </div>
       <label className="els29-joint-sort">מיון <select aria-label="מיון הרשימה המשותפת" value={sort} onChange={event => pick(setSort)(event.target.value)}>
-        {SORTS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        {SORTS.filter(([id])=>ranked || id!=="language").map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
     </>;
   return <section className="els29-joint-discovery" aria-label="רשימת הממצאים המשותפת">
@@ -99,8 +104,9 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
     {assessment && hasResults ? <p aria-label="סיכום ממצאים">
       {allResults ? `${assessment.counts.verified} מאומתים · ${assessment.counts.awaitingVerification} מועמדים`
         : `נאספו ${assessment.counts.collected} · מאומתים ${assessment.counts.verified} · ממתינים לאימות ${assessment.counts.awaitingVerification} · מוסתרים בסינון ${assessment.counts.collected - shown.length}`}
-      {assessment.partial ? " · כיסוי חלקי" : ""}
+      {assessment.partial ? " · כיסוי חלקי של אפשרויות החיפוש" : ""}
     </p> : null}
+    {sort === "language" && <p>סדר בדיקה לפי הלשון, שכיחות המילים והקרבה לציר. הצטלבות היא קשר גאומטרי. רצף מקור בדילוג 1 אינו עדות עצמאית. E מחושב בנפרד ואינו מתקן לריבוי החיפושים.</p>}
     {sort === "recommended" && !allResults ? <p>מומלץ לבדיקה: מופעים מאומתים החוצים את הציר, אחריהם יתר המאומתים ואז מועמדים. בתוך כל קבוצה: קרבה ואורך. זה סדר עבודה, לא ציון משמעות או מובהקות.</p> : null}
     {rows.length ? allResults ? <details className="els29-joint-quick-filters">
       <summary>סינון ומיון</summary>{filters}</details> : filters : null}
@@ -120,6 +126,7 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
           <small>{row.term.length} אותיות · {describe(row)} · התחלה <bdi>{row.start}</bdi></small>
           {row.engine?.item.language ? <details><summary>האותיות והחלוקה המוצעת</summary>
             <p>האותיות ברצף: <bdi>{row.term}</bdi>. האימות בודק את האותיות ואת מיקומן. הרווחים הם הצעת קריאה.</p>
+            <LanguageEvidence item={row.engine.item} />
           </details> : null}
           <span className="els29-joint-chips">
             {row.engine ? <span className="is-engine">מנוע</span> : null}
@@ -142,4 +149,20 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
       <span>עמוד {at + 1} מתוך {pages}</span><button type="button" disabled={at + 1 >= pages} onClick={() => setPage(at + 1)}>הבא</button></nav> : null}
     {rows.length ? <p className="els29-joint-legend">מאומת: האותיות נמצאות במקום שנטען והמנוע הקנוני אישר. מועמד מהגילוי נבדק במנוע כשמוסיפים אותו. E הוא מספר המופעים הצפוי במקרה באותו דילוג בכל התורה; E קטן מ־1 אינו משמעות.</p> : null}
   </section>;
+}
+
+
+function LanguageEvidence({item}) {
+  const {quality,language,term}=item;
+  if(!quality)return null;
+  const alternatives=Array.from(term,(_,i)=>i).filter(i=>i>0 && (language.splits & (1<<i)) && i!==language.tokens[0].letters.length);
+  const finalWord=word=>word.slice(0,-1)+({כ:"ך",מ:"ם",נ:"ן",פ:"ף",צ:"ץ"}[word.at(-1)]||word.at(-1));
+  return <>
+    <p>עדיפות {quality.score} · לשון ואורך {quality.lexical} · נדירות מילונית {quality.rarity} · קרבה {quality.proximity} · מפגשים {quality.score-quality.lexical-quality.rarity-quality.proximity}</p>
+    <p>{quality.exact} מתוך {language.tokens.length} מילים בכתיב המילון. {item.lexiconSources.includes("canonical_tanakh_words")?"לשון התנ״ך. ":""}{item.lexiconSources.includes("maftech_core_snapshot")?"מילון הליבה.":""}</p>
+    {language.tokens.map((t,i)=><p key={i}>{finalWord(t.letters)}{t.baseTerm && t.baseTerm!==t.letters ? " · בסיס אפשרי "+finalWord(t.baseTerm):""}{t.root?" · שורש משוער "+[...t.root].join("־"):""}{t.relation==="mater-omission"?" · כתיב מלא או חסר":""}</p>)}
+    {alternatives.map(i=><p key={i}>חלוקה אפשרית נוספת · {finalWord(term.slice(0,i))} {finalWord(term.slice(i))}</p>)}
+    {quality.axisAt!=null && <p>מפגש עם הציר באות {quality.axisAt}</p>}
+    {quality.sourceAt!=null && <p>מפגש עם תחילת רצף מקור אפשרי באות {quality.sourceAt}</p>}
+  </>;
 }

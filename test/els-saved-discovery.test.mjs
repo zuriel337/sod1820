@@ -67,3 +67,26 @@ test("oversized saving is rejected without truncation; damaged optional navigati
   entity.scan.data.origin = { ...entity.scan.data.origin, corpusId: "wrong" };
   assert.equal(readSavedElsDiscovery(entity), null);
 });
+
+test("a later ranked group survives a private snapshot without the other candidates or scan authority",()=>{
+  const run=discoveryFixture();
+  run.id+="-g3";
+  Object.assign(run.data.coverage,{cumulative:true,rankedCandidates:601,uniqueCandidates:601,groupIndex:2,groupSize:300,retainedCandidates:1});
+  const item=run.data.items[0];
+  item.quality={lexical:52,rarity:6,proximity:6,score:64,exact:2};
+  item.language.splits=8;
+  item.language.tokens[0].root="חלל";
+  run.data.additionalItems=[{term:"never-export-the-live-tail"}];
+  const {entity}=buildSavedElsDiscovery(run);
+  assert.match(entity.title,/קבוצה 3/);
+  assert.ok(!JSON.stringify(entity).includes("never-export"));
+  const {scan}=readSavedElsDiscovery(JSON.parse(JSON.stringify(entity)));
+  assert.equal(scan.data.coverage.rankedCandidates,601);
+  assert.equal(scan.data.items.length,1);
+  assert.deepEqual(scan.data.items[0].quality,item.quality);
+  assert.equal(scan.data.items[0].language.tokens[0].root,"חלל");
+  assert.equal(scan.data.continuation,null);
+  assert.equal(scan.data.items[0].language.segmentationVerified,false);
+  item.quality.axisAt=0;
+  assert.equal(buildSavedElsDiscovery(run).ok,false);
+});

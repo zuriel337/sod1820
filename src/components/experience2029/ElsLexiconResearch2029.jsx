@@ -5,14 +5,14 @@ import { describeElsDiscoveryPlan, elsResearchNextStep } from "../../lib/researc
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import { elsLexiconWindowKey, ELS_LEXICON_PRESETS, expandElsLexiconPlan, filterElsForwardSource, prepareElsLexiconAdditions } from "../../lib/research/elsLexiconResearch.js";
-import { elsStructureView, inspectElsStructures, isElsStructureMemberMarked, verifiedElsStructureCards, ELS_DISCOVERY_GROUP_LABELS } from "../../lib/research/elsStructureInspection.js";
+import { MAX_STRUCTURE_CANDIDATES, elsStructureView, inspectElsStructures, isElsStructureMemberMarked, verifiedElsStructureCards, ELS_DISCOVERY_GROUP_LABELS } from "../../lib/research/elsStructureInspection.js";
 import { projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore, selectElsDiscoveryScenes } from "../../lib/research/elsDiscoveryStructureSources.js";
 import ElsJointDiscovery2029 from "./ElsJointDiscovery2029.jsx";
 import ElsStructureResearch2029 from "./ElsStructureResearch2029.jsx";
 // Loaded on demand (Speed Law): the quality, notable-skip and angle panel only costs a request when its section is opened.
 const ElsQualityMeter2029 = React.lazy(() => import("./ElsQualityMeter2029.jsx"));
 import ElsSavedDiscovery2029 from "./ElsSavedDiscovery2029.jsx";
-import { captureElsDiscoverySource, elsSavedDiscoveryMatches, elsDiscoveryResponseMatches } from "../../lib/research/elsSavedDiscovery.js";
+import { unpackLanguageCandidate, captureElsDiscoverySource, elsSavedDiscoveryMatches, elsDiscoveryResponseMatches } from "../../lib/research/elsSavedDiscovery.js";
 import "./royal2029.css";
 import "./elsLexiconResearch2029.css";
 
@@ -208,28 +208,42 @@ export default function ElsLexiconResearch2029({
   const quickReview = Boolean(allResults && result?.id === allResults);
   const panelRuns = useMemo(() => quickReview
     ? { language: result } : runs, [quickReview, result, runs]);
-  // Keep the graph and save snapshot bounded. Only the existing joint list
-  // consumes a page of further candidates from the same live scan.
+  // One live ordering. Reuse the structure budget for each analysis and
+  // private save, without restarting the language scan or copying its tail.
   const [browse,setBrowse]=useState(null);
   const live=panelRuns.language?.key===key ? panelRuns.language : null;
   const query=browse && browse.run===live?.data.target?.scanId ? browse.query : "";
   const batch=browse && browse.run===live?.data.target?.scanId ? browse.batch : 0;
   const filtered=useMemo(()=>{
-    if(!live?.data.additionalItems?.length)return null;
+    if(!live?.data.additionalItems || live.data.items.length+live.data.additionalItems.length<=MAX_STRUCTURE_CANDIDATES)return null;
     const text=query.replace(/[^א-ת]/g,"").replace(/[ךםןףץ]/g,c=>({"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"})[c]);
     const items=live.data.items.concat(live.data.additionalItems);
     return text ? items.filter(item=>item.term.includes(text)) : items;
   },[live,query]);
-  const size=live?.data.coverage?.maxResults || 384;
+  const size=MAX_STRUCTURE_CANDIDATES;
   const visibleRuns=useMemo(()=>{
-    if(!filtered || (!query && !batch))return panelRuns;
-    const items=filtered.slice(batch*size,(batch+1)*size);
-    return {language:{...live,data:{...live.data,items}}};
+    if(!filtered)return panelRuns;
+    const items=filtered.slice(batch*size,(batch+1)*size)
+      .map(item=>item.packed ? unpackLanguageCandidate(JSON.parse(item.packed)) : item);
+    const coverage={...live.data.coverage,groupIndex:batch,groupSize:size,retainedCandidates:items.length,
+      source:items.filter(item=>item.kind==="source").length,els:items.filter(item=>item.kind==="els").length};
+    const language={...live,data:{...live.data,additionalItems:undefined,coverage,items}};
+    return query||batch ? {language} : {...panelRuns,language};
   },[panelRuns,live,filtered,query,batch,size]);
+  // A filtered page has no stable ordinal. Never overwrite an unfiltered
+  // saved group with a search subset or a continuation of a partial scan.
+  const saveRuns=useMemo(()=>{
+    if(!filtered)return runs;
+    const {language,...other}=runs;
+    if(query)return other;
+    const group=visibleRuns.language;
+    return {...other,language:{...group,id:live.data.target.scanId+"-g"+(batch+1)}};
+  },[runs,filtered,query,visibleRuns,live,batch]);
   // Findings/zoom notifications cannot repeat quadratic grouping when source/window did not change.
-  const presented = useMemo(() => projectElsDiscoveryStructures(scanState, panelRuns, { hideForwardSource, excludedIds: excludedSourceIds }),
-    [key, state?.corpusLetters, panelRuns, hideForwardSource, excludedSourceIds]);
-  const latestItems = data ? filterElsForwardSource(data.items, hideForwardSource) : [];
+  const presented = useMemo(() => projectElsDiscoveryStructures(scanState, visibleRuns, { hideForwardSource, excludedIds: excludedSourceIds }),
+    [key, state?.corpusLetters, visibleRuns, hideForwardSource, excludedSourceIds]);
+  const reportedItems = live && live.data===data ? visibleRuns.language.data.items : data?.items || [];
+  const latestItems = filterElsForwardSource(reportedItems, hideForwardSource);
   const structures = presented.structures, groups = presented.groups;
   const inspection = useMemo(() => visible && view === "structures" ? inspectElsStructures(scanState) : null, [visible, view, scanState]);
   const markedCards = useMemo(() => verifiedElsStructureCards(inspection), [inspection]);
@@ -406,7 +420,7 @@ export default function ElsLexiconResearch2029({
     <details><summary>היקף הסריקה והמגבלות</summary>
       <p>הסתרת טקסט רגיל חלה על קריאה קדימה בלבד. קריאה לאחור בדילוג 1 נשארת מוצגת, ומסומנת כקריאה הפוכה. הסינון משנה גם את הקבוצות, בלי למחוק תוצאות או להריץ סריקה.</p>
       <p>התכנית הבאה: {plan.minLength}–{plan.maxLength} אותיות · עד {plan.maxDistance} תאים מהציר · לפחות {plan.minMembers} מופעים בקבוצה, כולל הציר כשהוא משתתף. עד 8,192 תאים, 256 שורות ו־129 עמודות.</p>
-      <p>{languagePlan ? "קורא הלשון: מקטעים של עד 24 אותיות בשני הכיוונים. ההמשך שומר את המקטע הבא ואת תוצאות הבדיקות באזורי החפיפה. הסריקה כוללת רצפי מקור בדילוג 1 ואלכסונים בצעדים 1×1, 1×2 ו־2×1. השמירה כוללת עד 384 מועמדים. יתר המועמדים זמינים לעיון בסריקה הפעילה." : "בכל מקטע: עד 100,000 בדיקות רצף או 10 שניות, עם מכסות נפרדות של 300 מועמדי ELS ו־300 רצפי מקור. המשך הסריקה שומר את מה שכבר נמצא."}</p>
+      <p>{languagePlan ? "קורא הלשון: מקטעים של עד 24 אותיות בשני הכיוונים. ההמשך שומר את המקטע הבא ואת תוצאות הבדיקות באזורי החפיפה. הסריקה כוללת רצפי מקור בדילוג 1 ואלכסונים בצעדים 1×1, 1×2 ו־2×1. הדירוג כולל את כל המועמדים בחלון שנסרק. ניתוח המבנים והשמירה נעשים בקבוצות לפי בחירה." : "בכל מקטע: עד 100,000 בדיקות רצף או 10 שניות, עם מכסות נפרדות של 300 מועמדי ELS ו־300 רצפי מקור. המשך הסריקה שומר את מה שכבר נמצא."}</p>
       <p>המילון נטען רק בלחיצה. הסריקה אינה מקיפה את כל התורה, את כל הדילוגים או כל ביטוי עברי. שמות וכתיבים שאינם במילון עלולים להחמיץ; אפשר לחפש אותם ידנית.</p>
       <p>שורות, טורים ושני האלכסונים בשני הכיוונים. קבוצות נבנות רק מההתאמות שנשמרו: מקבילות עד 8 תאים עם תמיכה משותפת, המשכים עד 3 תאים, חיתוכים, חזרות, מסדרונות ואשכולות של 3 מופעים ומעלה עד 4 תאים בין כל זוג. עד 240 קבוצות, עד 8 מופעים בקבוצה.</p>
     </details>
@@ -417,8 +431,8 @@ export default function ElsLexiconResearch2029({
       <p>המופע שנסרק: <bdi>{data.origin.term}</bdi> · {data.origin.corpus === "tanakh" ? "תנ״ך" : "תורה"} · דילוג <bdi>{data.origin.skip}</bdi>.</p>
       {!current ? <p role="note">התוצאה שייכת לחלון קודם. סרקו את החלון הנוכחי לפני הוספת ממצא.</p> : null}
       <p>{data.coverage.complete ? "הסריקה המוגדרת הושלמה"
-        : data.coverage.stop === "PAUSED" ? "הסריקה הושהתה" : "מקטע הסריקה הסתיים"} · {latestItems.length} קריאות זמינות מתוך {data.items.length} שנשמרו בסריקה זו.</p>
-      {hideForwardSource ? <p>{data.items.length - latestItems.length} קריאות מקור קדימה הוסתרו בסריקה זו. הקבוצות עודכנו בהתאם.</p> : null}
+        : data.coverage.stop === "PAUSED" ? "הסריקה הושהתה" : "מקטע הסריקה הסתיים"} · {latestItems.length} קריאות זמינות מתוך {reportedItems.length} שנשמרו בסריקה זו.</p>
+      {hideForwardSource ? <p>{reportedItems.length - latestItems.length} קריאות מקור קדימה הוסתרו בסריקה זו. הקבוצות עודכנו בהתאם.</p> : null}
       {current && nextPlan ? <button className="r29-btn" type="button" disabled={busy || !!run} onClick={() => { setPlan(nextPlan); startPlan(nextPlan); }}>הרחב עוד טבעת · סרוק מחדש עד {nextPlan.maxDistance} תאים</button> : null}
       {nextPlan ? <p>הרחבה בודקת מחדש את התכנית בטווח רחב יותר בתוך חלון החישוב.</p> : null}
       <p>הקבוצות הן מועמדות לבדיקה. הוספה למטריצה עוברת אימות במנוע.</p>
@@ -429,11 +443,11 @@ export default function ElsLexiconResearch2029({
         {data.plan ? <p>בוצע: <bdi>{data.plan.minLength}–{data.plan.maxLength}</bdi> אותיות, עד {data.plan.maxDistance} תאים מהציר, לפחות {data.plan.minMembers} מופעים בקבוצה.</p> : null}
         {hideForwardSource ? <p>הקבוצות נבנו מחדש מהקריאות שנותרו; הסינון אינו משלים התאמות שלא נשמרו בגלל תקרת הסריקה.</p> : null}
         <p>התחלת הציר: <bdi>{data.origin.start}</bdi>. {coverageLabel(data.coverage)} · {data.coverage.windows} רצפים נבדקו. כדי לחזור לאחר רענון, שמרו במפורש בספריית המחקר.</p>
-        <p>הסריקה מצאה התאמות לאותיות, לא דירוג של משמעות או נדירות. חלקי הציר ({data.coverage.axisFragments}) לא נספרו כממצאים חדשים.</p>
+        <p>דירוג הלשון נועד לסדר הבדיקה. משמעות ומובהקות דורשות בחינה נפרדת. חלקי הציר ({data.coverage.axisFragments}) לא נספרו כממצאים חדשים.</p>
         <p>{groups.length} קבוצות משולבות מוצגות מתוך {structures?.totalGroups ?? 0} שנבנו ממקורות המבנים הנבחרים. סדר התצוגה נקבע בבורר המבנים; ברירת המחדל מציגה מגוון מילים וקשרים. זה אינו ציון חוזק.</p>
-        <p>אוצר: מילות התנ״ך ומילון הליבה, {data.lexicon.entryCount} ערכים. התאמה מדויקת לאחר נרמול אותיות סופיות; אין השלמת אותיות.</p>
+        <p>אוצר: מילות התנ״ך ומילון הליבה, {data.lexicon.entryCount} ערכים. האותיות נבדקות לאחר נרמול סופיות. נטיות וכתיב מלא או חסר הם הצעות קריאה בלבד.</p>
         <p>רוחב מטריצה {data.box.S}; שורות {data.box.r0}–{data.box.r1}, עמודות {data.box.c0}–{data.box.c1} (ספירה מאפס). חלון המחקר עשוי להיות גדול מהחלק המוצג במסך.</p>
-        <p>סדר ההצגה: קרבה לציר, אורך, מילה ומיקום. הכיסוי מתייחס לחלון ולתכנית הסריקה שנבחרו.</p>
+        <p>אפשר לשנות את סדר ההצגה במסנני הרשימה. הכיסוי מתייחס לחלון ולתכנית הסריקה שנבחרו.</p>
       </details>
       {Object.entries(runs).map(([mode, scan]) => scan.key === key ? <p key={mode}>
         {scan.data.plan?.mode === "language" ? "ביטויים וחלוקת רצפים" : "מילים ומבנים"} · {coverageLabel(scan.data.coverage)}
@@ -455,7 +469,7 @@ export default function ElsLexiconResearch2029({
     {!quickReview ? <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p> : null}
     {languageCoverage?.cumulative && (discoveryMode === "language" || quickReview) ? <div aria-label="כיסוי גילוי הביטויים">
       <p role="status">{coverageLabel(languageCoverage)} · {languageCoverage.uniqueCandidates} מועמדים
-        {languageCoverage.capped ? ` · ${languageCoverage.retainedCandidates} בקבוצת הניתוח` : ""}</p>
+        {languageCoverage.rankedCandidates ? ` · ${languageCoverage.rankedCandidates} דורגו` : ""}</p>
       {compactLanguageResume ? <button className="els29-start-discovery r29-btn is-primary" type="button" disabled={busy || !!run}
         onClick={() => startPlan(languageRun.data.plan, languageRun)}>המשך סריקה</button> : null}
     </div> : null}
@@ -466,12 +480,12 @@ export default function ElsLexiconResearch2029({
         <input type="search" maxLength={32} value={query} onChange={e=>setBrowse({run:live.data.target.scanId,query:e.target.value,batch:0})}/>
       </label>
       <label>קבוצת תוצאות
-        <select value={batch} onChange={e=>setBrowse({run:live.data.target.scanId,query,batch:Number(e.target.value)})}>
+        <select aria-label="קבוצת תוצאות" value={batch} onChange={e=>setBrowse({run:live.data.target.scanId,query,batch:Number(e.target.value)})}>
           {Array.from({length:Math.ceil(filtered.length/size)},(_,i)=>
             <option key={i} value={i}>{i*size+1}–{Math.min(filtered.length,(i+1)*size)}</option>)}
         </select>
       </label>
-      <p>הסינון והמיון ברשימה חלים על הקבוצה המוצגת. רצפי מקור זמינים בסוג התוצאות. רק קבוצת הניתוח הראשונה נשמרת.</p>
+      <p>דורגו {live.data.coverage.rankedCandidates} מועמדים. לניתוח המבנים נבחרו {presented.analyzed} מתוך {presented.collected} בקבוצה הנוכחית. המיון ומסנני הרשימה חלים בתוך הקבוצה. {query ? "כדי לשמור קבוצה יש לנקות את חיפוש הטקסט." : "אפשר לשמור את "+visibleRuns.language.data.items.length+" המועמדים בקבוצה זו בנפרד."}</p>
     </fieldset>}
     <ElsJointDiscovery2029 state={scanState} runs={visibleRuns} projection={projection} busy={busy || !!run}
       hideForwardSource={hideForwardSource} color={color} onFindingsChange={onAdd} onShow={onShow} selectedKey={selectedKey}
@@ -552,7 +566,7 @@ export default function ElsLexiconResearch2029({
     </div>
     {notice ? <p role="status">{notice}</p> : null}
     <footer className="els29-research-storage" aria-label="שמירת תוצאות המחקר">
-    <ElsSavedDiscovery2029 key={discoveryId || "library"} runs={runs} state={scanState} busy={busy || !!run} discoveryId={discoveryId} onRestore={onRestore}
+    <ElsSavedDiscovery2029 key={discoveryId || "library"} runs={saveRuns} state={scanState} busy={busy || !!run} discoveryId={discoveryId} onRestore={onRestore}
       onOpen={scan => {
         if (!elsSavedDiscoveryMatches(scan, scanState)) return;
         const opened = { ...scan, key, state: scanState };

@@ -27,7 +27,7 @@ export default function ElsSavedDiscovery2029({ runs, state, busy, discoveryId, 
     <p>שמירה מפורשת שומרת את המועמדים, התכנית והכיסוי של כל מסלול בנפרד. פתיחת תוצאה אינה מתחילה גילוי או AI.</p>
     {Object.values(runs).filter(run => run?.source && !run.data.savedSnapshot).map(run => <div key={run.id}>
       <button type="button" disabled={busy || !research.saveItem} onClick={() => save(run)}>
-        שמור {run.data.plan.mode === "language" ? "ביטויים" : "מילים"} · {run.source.origin.term}
+        שמור {run.data.plan.mode === "language" ? "ביטויים" : "מילים"} · {run.source.origin.term}{run.data.coverage.groupIndex!=null ? " · קבוצה "+(run.data.coverage.groupIndex+1) : ""}
       </button>
       <small> {run.data.items.length} מועמדים · {run.data.coverage.complete ? "הסריקה המוגדרת הושלמה" : "כיסוי חלקי"}</small>
     </div>)}
@@ -47,7 +47,8 @@ export default function ElsSavedDiscovery2029({ runs, state, busy, discoveryId, 
       <p>{scan.source.origin.corpus === "tanakh" ? "תנ״ך" : "תורה"} · גרסת קורפוס <bdi>{scan.source.origin.corpusId}</bdi> · דילוג {scan.source.origin.skip} · כיוון {scan.source.origin.dir === 1 ? "קדימה" : "אחורה"} · התחלה {scan.source.origin.start}.</p>
       <p>רוחב שורה {scan.source.box.S} · רווח שורות {scan.source.rowGap} · שורות {scan.source.box.r0}–{scan.source.box.r1}, עמודות {scan.source.box.c0}–{scan.source.box.c1} (מאפס).</p>
       <p>{scan.data.coverage.completedRays}/{scan.data.coverage.totalRays} קווים נבדקו · סיבת סיום: <bdi>{scan.data.coverage.stop}</bdi>.</p>
-      <p>נשמרו מועמדים והצעות חלוקה, לא אישור משמעות או ציון איכות. קווים גולמיים וכלי השערות החלוקה אינם נשמרים בגרסה זו. נקודת המשך של המנוע אינה נשמרת.</p>
+      {scan.data.coverage.groupIndex!=null && <p>בקבוצה זו נשמרו {scan.data.items.length} מתוך {scan.data.coverage.rankedCandidates} מועמדים שדורגו בסריקה.</p>}
+      <p>נשמרו מועמדים והצעות חלוקה, הדירוג הוא סדר לבדיקה בלבד. קווים גולמיים וכלי השערות החלוקה אינם נשמרים בגרסה זו. נקודת המשך של המנוע אינה נשמרת.</p>
       <button type="button" disabled={busy || !onRestore} onClick={() => onRestore(elsSavedDiscoveryReturn(scan))}>חזור למטריצה של הסריקה · אימות במנוע</button>
       <p>{!scan.source.returnSnapshot ? "נשמר המופע בלבד; תצוגת המקור אינה זמינה לשחזור."
         : scan.source.returnSnapshot.matrixProjection ? "החזרה כוללת את רווח השורות, גבולות החלון, הזום והסימונים הנתמכים."

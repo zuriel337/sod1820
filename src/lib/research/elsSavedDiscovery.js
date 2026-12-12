@@ -43,6 +43,18 @@ function projectCandidate(item, data) {
     kind: item.skip === 1 ? "source" : "els", status: "CANDIDATE", lexiconSources: strings(item.lexiconSources) };
   if (data.plan.mode === "language") saved.language = { ...fields(item.language, "exactLetters relation"), segmentationVerified: false,
     tokens: item.language.tokens.map(token => fields(token, "letters baseTerm relation")) };
+  if (saved.language && item.quality) {
+    const q = item.quality;
+    if (![q.score,q.lexical,q.rarity,q.proximity,q.exact].every(n=>int(n)&&n<=200)
+      || [q.axisAt,q.sourceAt].some(p=>p!=null&&!saved.positions.includes(p))
+      || !int(item.language.splits) || item.language.splits >= (1<<item.term.length)) return null;
+    saved.quality = fields(q, "score lexical rarity proximity exact axisAt sourceAt");
+    saved.language.splits = item.language.splits;
+    saved.language.tokens.forEach((token,i)=>{
+      const root=item.language.tokens[i].root;
+      if (/^[א-ת]{3}$/.test(root)) token.root=root;
+    });
+  }
   return saved;
 }
 
@@ -51,18 +63,19 @@ function projectCandidate(item, data) {
 function packLanguageCandidate(item) {
   return [item.term, item.label, item.start, item.skip, item.dir, item.distance, item.orientation,
     item.lexiconSources, item.language.relation,
-    item.language.tokens.map(token => [token.letters, token.baseTerm, token.relation])];
+    item.language.tokens.map(token => [token.letters, token.baseTerm, token.relation]),
+    ...(item.quality ? [item.quality,item.language.splits,item.language.tokens.map(t=>t.root||null)] : [])];
 }
 
-function unpackLanguageCandidate(row) {
-  if (!Array.isArray(row) || row.length !== 10) return null;
-  const [term, label, start, skip, dir, distance, orientation, lexiconSources, relation, tokens] = row;
+export function unpackLanguageCandidate(row) {
+  if (!Array.isArray(row) || ![10,13].includes(row.length)) return null;
+  const [term, label, start, skip, dir, distance, orientation, lexiconSources, relation, tokens, quality, splits, roots] = row;
   if (typeof term !== "string" || term.length > 16 || !int(start) || !int(skip)
     || ![1, -1].includes(dir) || !Array.isArray(tokens) || tokens.length > 2
     || tokens.some(token => !Array.isArray(token) || token.length !== 3)) return null;
-  return { term, label, start, skip, dir, distance, orientation, lexiconSources, hitId: `${skip}_${dir}_${start}`,
+  return { term, label, start, skip, dir, distance, orientation, lexiconSources, status:"CANDIDATE", kind:skip===1?"source":"els", hitId: `${skip}_${dir}_${start}`,
     positions: Array.from(term, (_, i) => start + i * skip * dir),
-    language: { exactLetters: term, relation, tokens: tokens.map(([letters, baseTerm, relation]) => ({ letters, baseTerm, relation })) } };
+    quality, language: { exactLetters: term, relation, splits, tokens: tokens.map(([letters, baseTerm, relation],i) => ({ letters, baseTerm, relation, root:roots?.[i] })) } };
 }
 
 function projectRun(run, recovering = false) {
@@ -90,7 +103,7 @@ function projectRun(run, recovering = false) {
   if (![undefined, "words", "language"].includes(plan.mode) || ![plan.minLength, plan.maxLength, plan.maxDistance, plan.minMembers].every(int)
     || plan.minLength < 3 || plan.maxLength < plan.minLength || plan.maxLength > (plan.mode === "language" ? 16 : 10)
     || plan.maxDistance > 120 || plan.minMembers < 2 || plan.minMembers > 6) return null;
-  const coverage = fields(data.coverage, "stop complete completedRays totalRays remainingRays windows axisFragments outsidePlan invalid shortTokenExcluded els source maxWindows maxResults maxWallMs minLength maxLength directions elapsedMs completedSegments totalSegments nearSegments strideSegments wave uniqueCandidates retainedCandidates capped cumulative");
+  const coverage = fields(data.coverage, "stop complete completedRays totalRays remainingRays windows axisFragments outsidePlan invalid shortTokenExcluded els source maxWindows maxResults maxWallMs minLength maxLength directions elapsedMs completedSegments totalSegments nearSegments strideSegments wave uniqueCandidates rankedCandidates retainedCandidates capped cumulative groupIndex groupSize");
   const segmented = int(coverage.completedSegments) && int(coverage.totalSegments) && coverage.completedSegments <= coverage.totalSegments;
   if (typeof coverage.complete !== "boolean" || typeof coverage.stop !== "string" || !int(coverage.completedRays) || !int(coverage.totalRays)
     || coverage.completedRays > coverage.totalRays || (coverage.complete && (coverage.stop !== "COMPLETE" || coverage.completedRays !== coverage.totalRays
@@ -114,7 +127,7 @@ function build(run) {
   if (!projected) return { ok: false, reason: "invalid" };
   const id = `els-discovery:${projected.id}`;
   const entity = { id, ref: id, type: "els_discovery", contract: ELS_SAVED_DISCOVERY,
-    title: `גילוי ${projected.data.plan.mode === "language" ? "ביטויים" : "מילים"} · ${projected.source.returnSnapshot.term}`,
+    title: `גילוי ${projected.data.plan.mode === "language" ? "ביטויים" : "מילים"} · ${projected.source.returnSnapshot.term}${int(projected.data.coverage.groupIndex) ? " · קבוצה "+(projected.data.coverage.groupIndex+1) : ""}`,
     link: `/code?mode=research&discovery=${encodeURIComponent(id)}`, scan: projected };
   if (bytes(entity) > ELS_DISCOVERY_SAVE_BYTES) {
     if (projected.data.plan.mode !== "language" || !projected.data.coverage.cumulative) return { ok: false, reason: "too-large" };

@@ -70,3 +70,11 @@ test("a Fable occurrence joins the matrix words through the same findings update
   const full = { ...state, findings: Array.from({ length: ELS_MATRIX_WORD_LIMIT }, (_, i) => ({ t: `מילה${"א".repeat(i)}`, color: "#000000" })) };
   assert.equal(prepareElsReadingAddition(full, finding, "#2").error, "limit");
 });
+
+test("language priority preserves every candidate, stable ties and independent E values", () => {
+  const row=(key,score,E)=>({key,engine:{item:{quality:{score}}},verified:false,E});
+  const rows=[row("z",82,12),row("a",82,3),row("c",48,0.01),{key:"outside",verified:true,E:1}];
+  assert.deepEqual(sortElsJointRows(rows,"language").map(x=>x.key),["z","a","c","outside"]);
+  assert.equal(sortElsJointRows(rows,"rare")[0],rows[2]);
+  assert.equal(rows[0].verified,false);
+});

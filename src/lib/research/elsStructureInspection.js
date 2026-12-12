@@ -51,7 +51,7 @@ export const ELS_DISCOVERY_GROUP_LABELS = Object.freeze({
   parallel: "קווים מקבילים", intersection: "אותיות משותפות", continuation: "המשך על אותו קו",
   motif: "מילה חוזרת", corridor: "מסדרון סביב הציר", cluster: "אשכול קרוב", transversal: "חוצה מקבילות",
 });
-const MAX_STRUCTURE_CANDIDATES = 300;
+export const MAX_STRUCTURE_CANDIDATES = 300;
 
 export function selectElsStructureCandidates(items) {
   if (items.length <= MAX_STRUCTURE_CANDIDATES) return items;
