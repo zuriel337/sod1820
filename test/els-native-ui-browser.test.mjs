@@ -6075,3 +6075,67 @@ test('automatic matrix image: mobile private poster gives way to verified grid, 
     assert.equal(await page.evaluate(()=>window.__publicUploads||0),0);
   },{realHost:true,mobile:true,tier:'registered'});
  });
+
+test('deferred matrix image: metadata only, visible cards, same saved asset on shelves and opening, scoped late replies',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  const server=await vite.createServer({root,configFile:false,plugins:[libraryFixturePlugin(),react()],
+    define:{'import.meta.env.VITE_ELS_UNIFIED_WORKSPACE':JSON.stringify('true')},server:{host:'127.0.0.1',port:0}});
+  let browser;
+  try {
+    await server.listen();
+    browser=await pw.chromium.launch({headless:true,executablePath});
+    const page=await browser.newPage({viewport:{width:390,height:844}});
+    await page.goto(`http://127.0.0.1:${server.httpServer.address().port}/fixture?library=mine`);
+    await page.waitForFunction(()=>window.__libraryCalls?.length);
+    const src=await page.evaluate(corpus=>{
+      const canvas=document.createElement('canvas');
+      canvas.width=200;canvas.height=120;canvas.getContext('2d').fillText('תורה',30,40);
+      const inline=canvas.toDataURL('image/webp');
+      const asset={version:1,status:'ready',generatedAt:'2026-11-10T21:30:00Z',inline};
+      const row={owner_user_id:'owner-a',search_term:'תורהקדשה',title:'הצופן השמור',scope:'torah',
+        skip_distance:10065,direction:'fwd',start_index:32836,corpus_id:corpus,created_at:asset.generatedAt,
+        status:'published',visibility:'public',positions:{findings:[],matrixImage:asset}};
+      window.__libraryRows=[...Array.from({length:24},(_,i)=>({...row,id:'open-'+i,slug:'matrix-'+i})),
+        {...row,id:'private-row',status:'draft',visibility:'private'}];
+      return inline;
+    },ELS_GOLDEN_CORPUS_ID);
+    await button(page,'צפנים שפורסמו').click();
+    const cards=page.locator('.els29-library-card');
+    await cards.nth(23).waitFor({state:'attached'});
+    const check=async locator=>{
+      await locator.scrollIntoViewIfNeeded();
+      const img=locator.locator('.cipher-card-art img');
+      await img.waitFor();
+      assert.equal(await img.evaluate(async el=>{await el.decode();return el.currentSrc;}),src);
+    };
+    await check(cards.first());
+    const calls=await page.evaluate(()=>window.__libraryCalls);
+    for(const call of calls.filter(c=>c.range)){
+      assert.match(call.columns,/saved_image_status:positions->matrixImage->>status/);
+      assert.doesNotMatch(call.columns,/positions->matrixImage(?:,|$)|inline|(?:^|,)positions(?:,|$)/);
+    }
+    assert.equal(calls.some(c=>c.eq.some(([k,v])=>k==='id'&&v==='open-23')),false);
+    await check(cards.nth(23));
+    await page.evaluate(async()=>{
+      const host=document.createElement('div');document.body.prepend(host);await window.__mountLatest(host);
+    });
+    await check(page.locator('.cipher-latest-card').first());
+    assert.equal(await page.evaluate(async()=>{
+      const {cipherMediaPreview}=await import('/src/components/experience2029/elsCipherMedia2029.js');
+      return cipherMediaPreview(window.__libraryRows[0],960);
+    }),src);
+    await page.evaluate(()=>{
+      window.__libraryRows=window.__libraryRows.filter(row=>row.visibility==='private');
+      window.__holdAsset=true;
+    });
+    await button(page,'הצפנים שלי').click();
+    await cards.first().scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>window.__releaseAsset);
+    await page.evaluate(()=>window.__switchLibraryUser('owner-b'));
+    await page.waitForFunction(()=>!document.querySelector('.els29-library-card'));
+    await page.evaluate(()=>window.__releaseAsset());
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    assert.equal(await cards.locator('img').count(),0);
+    assert.ok(await page.evaluate(()=>window.__libraryCalls.some(c=>c.single&&c.eq.some(([k,v])=>k==='owner_user_id'&&v==='owner-a'))));
+  }finally{await browser?.close();await server.close();}
+ });

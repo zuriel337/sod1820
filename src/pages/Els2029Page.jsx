@@ -278,8 +278,8 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     const href = savedMatrixWorkspaceHref(row, mode);
     return matrixReview && compactLayoutRequested && href.includes("?") ? href + "&layout=" + reviewLayout : href;
   };
-  const openCipher = row => {
-    clicked.current = { id: row.id, slug: row.slug, src: cipherMediaPreview(row, 960) || publicNowMediaHref(row.matrixImage) || inlineMatrixImage(row.matrixImage),
+  const openCipher = (row, visibleImage) => {
+    clicked.current = { id: row.id, slug: row.slug, src: inlineMatrixImage(visibleImage) || cipherMediaPreview(row, 960) || publicNowMediaHref(row.matrixImage) || inlineMatrixImage(row.matrixImage),
       viewer: user?.id || "guest", revision: openRevision + 1 };
     setOpenRevision(value => value + 1);
     setParams(new URLSearchParams(workspaceHref(row).split("?")[1]));

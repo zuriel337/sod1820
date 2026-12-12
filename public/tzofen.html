@@ -1734,7 +1734,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         start:h.start,   // 🆔 עוגן-הממצא 0-based (occ().start === positions[0]) → start_index. corpus_id/term_norm נגזרים בשרת.
         findings:it.words,postUrl:it.postUrl,postTitle:it.postTitle,desc:st.desc||"",author:st.author||"",
         hideMain:!!st.hideMain,   // 📌 שומרים אם הציר מוסתר (👁) כדי שהצופן ייטען כך בעתיד
-        image:cipherCardDataURL(),shape:cipherGridDataURL(),quality:st.lastQuality||null,editId:editId});
+        quality:st.lastQuality||null,editId:editId});
     },30);
   }
   function removeFromGallery(it){
@@ -4939,32 +4939,6 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     try{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="הצופן-"+(st.raw||"code").replace(/\s+/g,"-")+".png";document.body.appendChild(a);a.click();a.remove();
       toast("🖼️ התמונה נשמרה — אפשר לשלוח בוואטסאפ/רשתות");}catch(e){toast("לא ניתן לשמור תמונה בדפדפן הזה");}
   }
-  // מחזיר dataURL של כרטיס-הצופן (לשמירה-לענן → העלאה ל-Storage → image_url). null אם אין מטריצה.
-  //    משתמש בכרטיס-השיתוף הרחב 1200×630 → תמונת-ה-OG של הצופן היא באנר WhatsApp-מושלם, בלי חיתוך בעמוד/ספרייה.
-  function cipherCardDataURL(){try{const c=buildShareCard();return c?c.toDataURL("image/png"):null;}catch(e){return null;}}
-  // 🔲 צורת-הצופן הגולמית — רק רשת-האותיות הצבועה, בלי כותרת/מקור/מקרא/חתימה. לתצוגת «צורה בלבד» בספרייה.
-  function buildCipherGrid(){
-    if(!lastBlock||!hasGov(st.res))return null;
-    const b=lastBlock,S=b.S,{colorMap,startSet}=colorSets();
-    const CELL=34,GAP=3,PAD=16,cols=b.cw,rows=(b.r1-b.r0+1);
-    const gridW=cols*CELL+(cols-1)*GAP,gridH=rows*CELL+(rows-1)*GAP,W=PAD*2+gridW,H=PAD*2+gridH;
-    const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
-    const PP=st.theme==="royal"?{bg:"#0b0805",cellBg:"#0e0a04",cellFg:"#6f6347",edge:"#f4c84a"}
-      :st.theme==="klaf"?{bg:"#f3e9d1",cellBg:"#ece0c6",cellFg:"#6b5734",edge:"#7c560d"}
-      :{bg:"#f6f7f9",cellBg:"#e6eaf1",cellFg:"#5b6472",edge:"#8a6d1b"};
-    x.fillStyle=PP.bg;x.fillRect(0,0,W,H);x.textAlign="center";x.textBaseline="middle";
-    const oy=PAD;
-    for(let r=b.r0;r<=b.r1;r++)for(let cc=0;cc<cols;cc++){
-      const col=b.c0+cc,idx=r*S+col,gx=W-PAD-CELL-cc*(CELL+GAP),gy=oy+(r-b.r0)*(CELL+GAP);
-      let bg=PP.cellBg,fg=PP.cellFg;
-      if(idx>=0&&idx<N){const kind=colorMap.get(idx);if(kind==="main"){bg="#7a1220";fg="#ffe0e0";}else if(kind){bg=kind;fg="#0c0c0c";}}
-      x.fillStyle=bg;roundRectP(x,gx,gy,CELL,CELL,5);x.fill();
-      if(startSet.has(idx)){x.strokeStyle=PP.edge;x.lineWidth=2;roundRectP(x,gx+1.5,gy+1.5,CELL-3,CELL-3,4);x.stroke();}
-      if(idx>=0&&idx<N){x.fillStyle=fg;x.font="600 20px Georgia,serif";x.fillText(T[idx],gx+CELL/2,gy+CELL/2+1);}
-    }
-    return c;
-  }
-  function cipherGridDataURL(){try{const c=buildCipherGrid();return c?c.toDataURL("image/png"):null;}catch(e){return null;}}
   // 🎬 סרט-הצופן — חשיפה מדורגת: הציר ואז כל ממצא נדלק אחד-אחד עד התמונה המלאה. מהירות נשלטת (st.filmSpeed).
   let _revealTimers=[];
   function stopReveal(){cancelRevealArm();_revealTimers.forEach(clearTimeout);_revealTimers=[];if(lastGrid)lastGrid.querySelectorAll(".mc.rv-hide,.mc.rv-pop").forEach(c=>c.classList.remove("rv-hide","rv-pop"));}

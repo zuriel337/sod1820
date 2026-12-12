@@ -130,7 +130,7 @@ function CipherCard({ row, personal, compact = false, strip = false, onOpen, onC
   const exact = hasExactSavedMatrix(row);
   return <article className={`els29-library-card${compact ? " is-compact" : ""}`}>
     <a href={workspaceHref(row, workspaceMode)} onClick={event => {
-      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault();onOpen(row); }
+      if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) { event.preventDefault();onOpen(row, event.currentTarget.querySelector(".cipher-card-art img")?.currentSrc); }
     }}>
       <CipherCardImage2029 row={row} width={compact ? 240 : 640} className="els29-library-preview" fallbackText={row.search_term} />
       <div className="els29-library-card-body">

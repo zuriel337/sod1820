@@ -220,12 +220,23 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       if (blob.type !== "image/png") return null;
       // Match the existing insert-only gallery policy. An identical rendition
       // (including author and title) has one stable address across save retries.
-      const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
-      const key = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+      const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", await blob.arrayBuffer()));
+      const key = Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("");
       const name = `sod1820/ciphers/c-${key.slice(0, 16)}-${key.slice(16, 28)}.png`;
       const { error } = await supabase.storage.from("gallery").upload(name, blob, { contentType: "image/png", upsert: false });
-      if (error && !["Duplicate", "ResourceAlreadyExists"].includes(error.error || error.code)) return null;
-      return supabase.storage.from("gallery").getPublicUrl(name).data?.publicUrl || null;
+      const url = supabase.storage.from("gallery").getPublicUrl(name).data?.publicUrl;
+      if (!url) return null;
+      if (error) {
+        if (!["Duplicate", "ResourceAlreadyExists"].includes(error.error || error.code)) return null;
+        // A truncated key alone cannot establish identity in an insert-only gallery.
+        const existing = await fetch(url, { credentials: "omit", redirect: "error", signal: AbortSignal.timeout(5000) });
+        if (!existing.ok || existing.headers.get("content-type")?.split(";")[0] !== blob.type) return null;
+        const bytes = await existing.arrayBuffer();
+        if (bytes.byteLength !== blob.size) return null;
+        const other = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+        if (!other.every((byte, index) => byte === digest[index])) return null;
+      }
+      return url;
     } catch { return null; }
   }, []);
 
@@ -313,7 +324,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
       } catch { /* A missing canvas cannot block saving a verified finding. */ }
       if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
       const [shapeUrl, shareUrl, miniUrl, libraryUrl] = privateSave ? [] : await Promise.all(
-        [media?.shape || d.shape, media?.image || d.image, media?.mini, media?.library].map(asset => asset ? uploadCipherCard(asset) : null),
+        [media?.shape, media?.image, media?.mini, media?.library].map(asset => asset ? uploadCipherCard(asset) : null),
       );
       if (messageContextRef.current.user?.id !== user?.id) throw new Error("save_context_changed");
       const imageUrl = shareUrl || (priorMedia?.image_url ? null : shapeUrl) || null;

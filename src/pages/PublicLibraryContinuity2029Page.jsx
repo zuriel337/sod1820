@@ -74,7 +74,7 @@ function LibraryCard({ item, returnTo, preparation }) {
   return <article className="public-library29-card" data-public-source-ref={item.sourceRef || undefined}>
     <Link to={item.href} state={{ publicLibraryReturn: returnTo }}>
       <CipherCardImage2029 className="public-library29-card-art" width={540}
-        row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, saved_mini: item.miniImage, saved_library: item.libraryImage, image_url: item.image }} />
+        row={{ id: item.id, visibility: "public", status: "published", saved_shape: item.matrixImage, deferredImageAt: item.deferredImageAt, saved_mini: item.miniImage, saved_library: item.libraryImage, image_url: item.image }} />
       <div className="public-library29-card-copy">
         <span className="public-library29-eyebrow">{cipherSourceLabel(item.authorType) || "צופן שפורסם"}</span>
         <CipherCardTitle2029 as="h2">{item.title}</CipherCardTitle2029>

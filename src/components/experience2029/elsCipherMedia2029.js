@@ -1,4 +1,4 @@
-import { inlineMatrixImage, savedMatrixImage } from "../../lib/elsMatrixImage.js";
+import { deferredMatrixImage, inlineMatrixImage, savedMatrixImage } from "../../lib/elsMatrixImage.js";
 import { thumb } from "../../lib/img.js";
 import { publicNowMediaHref } from "../../lib/research/systemFeedPublicSources2029.js";
 
@@ -9,6 +9,34 @@ const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "tr
   "6784079e-976c-484a-a609-98f14b1d96ae": new URL("./media/els-reviewed-72.webp", import.meta.url).href,
   "715afb95-e30f-41bf-8f8b-80bfba1fe9c5": new URL("./media/els-reviewed-4772.webp", import.meta.url).href,
 } : {};
+
+// Only simultaneous reads are shared. No image survives here after completion.
+// The public surface uses its anonymous reader even for a signed-in viewer.
+const pending = new Map();
+
+export function deferredCipherKey(row) {
+  const at = row?.deferredImageAt || deferredMatrixImage(row);
+  if (!row?.id || !at || row.saved_shape) return null;
+  const published = row.visibility === "public" && row.status === "published";
+  if (!published && (!row.owner_user_id || !["private", "public"].includes(row.visibility))) return null;
+  return JSON.stringify([row.id, row.visibility, published ? null : row.owner_user_id, at]);
+}
+
+export function readDeferredCipherImage(key) {
+  if (pending.has(key)) return pending.get(key);
+  const request = (async () => {
+    const [id, visibility, owner, at] = JSON.parse(key);
+    const client = owner ? (await import("../../lib/supabase.js")).supabase
+      : (await import("../../lib/research/researchViewMode.js")).getPublicResearchClient();
+    const query = client.from("els_records").select("created_at,saved_matrix_image:positions->matrixImage")
+      .eq("id", id).eq("visibility", visibility);
+    const { data, error } = await (owner ? query.eq("owner_user_id", owner) : query.eq("status", "published")).maybeSingle();
+    const asset = !error && savedMatrixImage(data);
+    return asset?.generatedAt === at ? asset.inline : null;
+  })().finally(() => pending.delete(key));
+  pending.set(key, request);
+  return request;
+}
 
 export function cipherMediaPreview(row, width) {
   const generated = savedMatrixImage(row);

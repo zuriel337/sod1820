@@ -2,10 +2,12 @@
 // קריאה ציבורית למאושרות (status=published). כתיבה/אישור דרך RPC (SECURITY DEFINER).
 import { supabase, SUPABASE_URL, SUPABASE_ANON } from "./supabase.js";
 
+import { MATRIX_IMAGE_FIELDS } from "./elsMatrixImage.js";
+
 const COLS = "id,slug,title,search_term,scope,skip_distance,direction,start_index,corpus_id,engine_detail,positions,image_url,description,author_name,primary_number,anchor_numbers,source,created_at,self_published";
 
 // Cards need metadata only. The full saved positions are fetched on explicit open.
-const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + ",saved_matrix_image:positions->matrixImage,saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library";
+const LIBRARY_COLS = COLS.split(",").filter(column => !["positions", "engine_detail"].includes(column)).join(",") + "," + MATRIX_IMAGE_FIELDS + ",saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library";
 const REVIEW_COLS = `${LIBRARY_COLS},term_norm,engine_detail`;
 
 // The native library reads the same rows under the caller's RLS. Pagination never
@@ -39,14 +41,21 @@ export async function getMatrixById(id) {
   return data || null;
 }
 
+// The embedded gallery replays only these saved fields. Do not transfer
+// inline image bytes for up to 60 records just to initialise the engine.
+const REPLAY_KEYS = ["findings", "searchWindow", "view", "hideMain", "postUrl", "postTitle"];
+const REPLAY_COLS = COLS.replace(",positions,", "," + REPLAY_KEYS.map(key => `saved_${key}:positions->${key}`).join(",") + ",");
+
 // Recent public publications from all sources for the existing embedded gallery.
 export async function getSavedMatrices(limit = 100) {
   if (!supabase) return [];
   try {
-    const { data } = await supabase.from("els_records").select(COLS)
+    const { data } = await supabase.from("els_records").select(REPLAY_COLS)
       .eq("status", "published").eq("visibility", "public")
       .order("created_at", { ascending: false }).limit(limit);
-    return data || [];
+    return (data || []).map(row => ({ ...row,
+      positions: Object.fromEntries(REPLAY_KEYS.map(key => [key, row[`saved_${key}`]])),
+    }));
   } catch { return []; }
 }
 
