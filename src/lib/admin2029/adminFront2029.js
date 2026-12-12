@@ -1,3 +1,5 @@
+import { canReceiveNewsletter } from "../../../supabase/functions/newsletter-signup/purpose.js";
+
 // ADMIN_CENTER_UNIFIED_337 — the front layer: one bounded read of the existing admin readers, and the pure rules that turn it
 // into a calm daily picture. Every reader is the existing one (src/lib/supabaseApi2029.js, src/lib/visits.js); a failed read is
 // shown as "לא נקרא", never as zero (traffic_intelligence_law; Control Plane "נתון חסר אינו מדידה של אפס").
@@ -42,6 +44,43 @@ export function sumRange(rows, { from, to }) {
   const inRange = (Array.isArray(rows) ? rows : []).filter(row => typeof row?.day === "string" && row.day >= from && row.day <= to);
   const totals = Object.fromEntries(METRICS.map(key => [key, inRange.some(row => finite(row[key])) ? inRange.reduce((sum, row) => sum + (num(row[key]) || 0), 0) : null]));
   return { days: inRange.length, totals, rows: inRange, bounceRate: totals.entrances ? (totals.bounces ?? null) / totals.entrances : null };
+}
+
+// The mail gate reads through the signed-in administrator's client. A REST row cap
+// can be smaller than the requested range. Never present a partial page as the total.
+export async function readMailSubscribers(client) {
+  const rows = [], seen = new Set();
+  let total;
+  do {
+    const { data, count, error } = await client.from("subscribers")
+      .select("id,email,name,source,active,created_at,unsubscribed_at,email_purposes,site_updates_consented_at,opening_updates_consented_at", { count: "exact" })
+      .order("created_at", { ascending: false }).order("id", { ascending: false })
+      .range(rows.length, rows.length + 499);
+    if (error) throw error;
+    total ??= count;
+    if (!Number.isSafeInteger(total) || count !== total || !Array.isArray(data)
+      || rows.length + data.length > total || (!data.length && rows.length < total)) {
+      throw new Error("לא התקבלה רשימה מלאה. יש לרענן את הספירה.");
+    }
+    for (const row of data) {
+      if (row.id == null || seen.has(row.id)) throw new Error("הרשימה השתנתה בזמן הקריאה. יש לרענן את הספירה.");
+      seen.add(row.id);
+      rows.push(row);
+    }
+  } while (rows.length < total);
+  return rows;
+}
+
+// Display only. Apply consent before deduplicating, as in send-newsletter.
+// The server's dry run alone determines the audience for a campaign.
+export function mailingRecipients(rows, purpose) {
+  const unique = new Map();
+  for (const row of rows) {
+    if (!canReceiveNewsletter(row, purpose)) continue;
+    const email = (row.email || "").trim().toLowerCase();
+    if (email && !unique.has(email)) unique.set(email, row);
+  }
+  return [...unique.values()];
 }
 
 // Mailing audience, by purpose, exactly as the existing send-newsletter decides it (supabase/functions/newsletter-signup/purpose.js

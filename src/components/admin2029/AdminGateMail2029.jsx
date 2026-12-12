@@ -5,7 +5,7 @@
 import React, { useMemo, useState } from "react";
 import supabase, { sendNewsletter } from "../../lib/supabaseApi2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { CAMPAIGN_KEY_RE, SEND_CONFIRM_WORD, campaignHistory, mailingSummary, sendGate } from "../../lib/admin2029/adminFront2029.js";
+import { CAMPAIGN_KEY_RE, SEND_CONFIRM_WORD, campaignHistory, mailingRecipients, mailingSummary, readMailSubscribers, sendGate } from "../../lib/admin2029/adminFront2029.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 const PURPOSES = [
@@ -14,22 +14,12 @@ const PURPOSES = [
   { id: "site-openings", label: "פתיחת חלקי האתר" },
 ];
 
-async function readSubscribers() {
-  const { data, error } = await supabase.from("subscribers")
-    .select("id,email,name,source,active,created_at,unsubscribed_at,email_purposes,site_updates_consented_at,opening_updates_consented_at")
-    .order("created_at", { ascending: false }).limit(5000);
-  if (error) throw error;
-  return data || [];
-}
+const readSubscribers = () => readMailSubscribers(supabase);
 async function readCampaigns() {
   const { data, error } = await supabase.from("newsletter_campaigns").select("id,subject,segment_source,recipients,sent,failed,status,created_at").order("created_at", { ascending: false }).limit(1000);
   if (error) throw error;
   return data || [];
 }
-
-// Display only — mirrors supabase/functions/newsletter-signup/purpose.js. The send decision is always the server's dry run.
-const eligible = (row, purpose) => row?.active === true && !row.unsubscribed_at && Array.isArray(row.email_purposes) && row.email_purposes.includes(purpose)
-  && (purpose !== "site-updates" || Boolean(row.site_updates_consented_at)) && (purpose !== "site-openings" || Boolean(row.opening_updates_consented_at));
 
 // Plain text with blank lines → paragraphs; http(s) links stay links. Anything else is escaped.
 export function bodyToHtml(text) {
@@ -40,11 +30,13 @@ export function bodyToHtml(text) {
 export default function AdminGateMail2029() {
   const { user } = useAuth();
   const [refresh, setRefresh] = useState(0);
-  const subs = useAdminRead(readSubscribers, [refresh]);
+  const read = useAdminRead(readSubscribers, [refresh]);
+  // Shared readers retain old data on refresh failure. Do not show that as a current audience.
+  const subs = read.error ? { ...read, data: null } : read;
   const camps = useAdminRead(readCampaigns, [refresh]);
   const [query, setQuery] = useState("");
   const summary = useMemo(() => subs.data ? mailingSummary(subs.data) : null, [subs.data]);
-  const byPurpose = useMemo(() => subs.data ? Object.fromEntries(PURPOSES.map(p => [p.id, subs.data.filter(row => eligible(row, p.id))])) : null, [subs.data]);
+  const byPurpose = useMemo(() => subs.data ? Object.fromEntries(PURPOSES.map(p => [p.id, mailingRecipients(subs.data, p.id)])) : null, [subs.data]);
   const unsubscribed = subs.data ? subs.data.filter(row => row.unsubscribed_at).length : null;
   const shown = useMemo(() => (subs.data || []).filter(row => !query || `${row.email} ${row.name || ""} ${row.source || ""}`.toLowerCase().includes(query.toLowerCase())).slice(0, 60), [subs.data, query]);
   const history = useMemo(() => camps.data ? campaignHistory(camps.data) : null, [camps.data]);
@@ -108,33 +100,33 @@ function Composer({ adminEmail, sources, onSent }) {
   const gate = sendGate({ subject, html, dryRun: dry, purpose, source: source || null, confirmText: confirm, campaignKey: key });
   const run = async (kind, body) => {
     setBusy(kind); setResult(null);
+    if (kind !== "test") { setDry(null); setConfirm(""); }
     try {
       const data = await sendNewsletter({ subject, html, purpose, source: source || null, campaignKey: CAMPAIGN_KEY_RE.test(key) ? key : null, ...(kind === "send" ? { expectedCount: dry?.count } : {}), ...body });
-      if (data?.error) throw new Error(data.error + (data.findings ? ` (${data.findings.map(f => f.code).join(", ")})` : ""));
       if (kind === "dry") setDry({ ...data, purpose, source: source || null, campaign_key: CAMPAIGN_KEY_RE.test(key) ? key : null });
       setResult({ kind, data });
-      if (kind === "send") { setConfirm(""); setDry(null); onSent(); }
+      if (kind === "send") onSent();
     } catch (error) { setResult({ kind, error: String(error?.message || error) }); }
     finally { setBusy(null); }
   };
   return <section className="adm29-panel" aria-label="קמפיין חדש" data-admin-composer="true">
     <h3>קמפיין חדש</h3>
     <div className="adm29-form">
-      <label>נושא<input value={subject} maxLength={200} onChange={e => setSubject(e.target.value)} /></label>
+      <label>נושא<input disabled={busy != null} value={subject} maxLength={200} onChange={e => changeAudience(setSubject)(e.target.value)} /></label>
       <div className="adm29-row">
-        <label>קהל<select value={purpose} onChange={e => changeAudience(setPurpose)(e.target.value)} data-admin-purpose="true">{PURPOSES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
-        <label>מקור הרשמה (לא חובה)<select value={source} onChange={e => changeAudience(setSource)(e.target.value)}><option value="">כל המקורות</option>{sources.map(row => <option key={row.source} value={row.source}>{row.source}</option>)}</select></label>
+        <label>קהל<select disabled={busy != null} value={purpose} onChange={e => changeAudience(setPurpose)(e.target.value)} data-admin-purpose="true">{PURPOSES.map(p => <option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
+        <label>מקור הרשמה (לא חובה)<select disabled={busy != null} value={source} onChange={e => changeAudience(setSource)(e.target.value)}><option value="">כל המקורות</option>{sources.map(row => <option key={row.source} value={row.source}>{row.source}</option>)}</select></label>
       </div>
-      <label>מזהה קמפיין יציב (אותו מזהה בכל פעימות המשלוח; לא משנים נוסח או קהל תחתיו)<input dir="ltr" value={campaignKey} maxLength={64} placeholder="et-hazot-20261210" onChange={e => { setCampaignKey(e.target.value); setDry(null); setConfirm(""); }} data-admin-campaign-key="true" /></label>
-      <label className="adm29-check"><input type="checkbox" checked={rawHtml} onChange={e => { setRawHtml(e.target.checked); setDry(null); setConfirm(""); }} data-admin-raw-html="true" /> תוכן מאושר ב־HTML (קטע גוף בלבד: בלי מסמך שלם, בלי לוגו משלו; קישור שיתוף מסומן data-nl-share)</label>
-      <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea className={rawHtml ? "adm29-mono" : undefined} value={text} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
+      <label>מזהה קמפיין יציב (אותו מזהה בכל פעימות המשלוח; לא משנים נוסח או קהל תחתיו)<input dir="ltr" disabled={busy != null} value={campaignKey} maxLength={64} placeholder="et-hazot-20261210" onChange={e => { setCampaignKey(e.target.value); setDry(null); setConfirm(""); }} data-admin-campaign-key="true" /></label>
+      <label className="adm29-check"><input type="checkbox" disabled={busy != null} checked={rawHtml} onChange={e => { setRawHtml(e.target.checked); setDry(null); setConfirm(""); }} data-admin-raw-html="true" /> תוכן מאושר ב־HTML (קטע גוף בלבד: בלי מסמך שלם, בלי לוגו משלו; קישור שיתוף מסומן data-nl-share)</label>
+      <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea className={rawHtml ? "adm29-mono" : undefined} disabled={busy != null} value={text} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
     </div>
     {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong>{rawHtml
       ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><style>:root{color-scheme:light}body{margin:0;background:#f4f1ea;color:#1b1420}</style><div dir="rtl" style="font-family:Georgia,serif;line-height:1.9;font-size:16px">${html}</div>`} />
       : <div dangerouslySetInnerHTML={{ __html: html }} />}</div></details> : null}
     <div className="adm29-row">
       <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
-      <label className="adm29-form" style={{ flex: "1 1 220px" }}><input type="email" dir="ltr" value={testEmail} onChange={e => setTestEmail(e.target.value)} aria-label="כתובת לשליחת ניסיון" /></label>
+      <label className="adm29-form" style={{ flex: "1 1 220px" }}><input type="email" dir="ltr" disabled={busy != null} value={testEmail} onChange={e => setTestEmail(e.target.value)} aria-label="כתובת לשליחת ניסיון" /></label>
       <button type="button" className="r29-btn is-quiet" disabled={busy != null || !subject || !html || !testEmail} onClick={() => run("test", { testEmail })} data-admin-test-send="true">{busy === "test" ? "שולח…" : "שליחת ניסיון"}</button>
     </div>
     {dry ? <p className="adm29-ok" data-admin-dry-count={dry.count}>השרת סופר {fmt(dry.count)} נמענים זכאים לקהל הזה. בכל הרצה נשלחים עד {fmt(dry.max_per_run)}.</p> : null}

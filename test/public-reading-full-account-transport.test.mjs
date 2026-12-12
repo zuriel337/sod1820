@@ -12,7 +12,7 @@ const API='https://linswmnnkjxvweumprav.supabase.co', SITE='https://preview.inva
 const a='11111111-1111-4111-8111-111111111111',b='22222222-2222-4222-8222-222222222222';
 const token=(uid=a,role='authenticated')=>'eyJhbGciOiJIUzI1NiJ9.'+Buffer.from(JSON.stringify({sub:uid,role})).toString('base64url')+'.synthetic';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json'}});
-function worker({role='admin',uid=a,rows,authError=false,throwFetch=false,fetchAction,signal,anonKey='',isAnonymous=false}={}) {
+function worker({role='admin',uid=a,rows,authError=false,throwFetch=false,fetchAction,signal,anonKey='',isAnonymous=false,site=SITE,client}={}) {
  let listener;const calls=[];
  const context={Request,Response,URL,Set,Map,JSON,atob,fetch:async(input,options)=>{
   const req=input instanceof Request?input:new Request(input,options);calls.push(req);
@@ -20,12 +20,12 @@ function worker({role='admin',uid=a,rows,authError=false,throwFetch=false,fetchA
   if(req.url===API+'/auth/v1/user')return json({id:uid,is_anonymous:isAnonymous},authError?401:200);
   if(req.url.startsWith(API+'/rest/v1/users?select=id%2Crole'))return json(rows??[{id:uid,role}]);
   return fetchAction?fetchAction(req):json({ok:true});
- },self:{location:{origin:SITE},addEventListener:(type,fn)=>{if(type==='fetch')listener=fn;}}};
+ },self:{location:{origin:site},clients:{get:async()=>client},addEventListener:(type,fn)=>{if(type==='fetch')listener=fn;}}};
  vm.runInNewContext(buildPublicReadingWorker('a'.repeat(40),{anonKey}),context);
  return {calls,async request(path,{method='POST',body={},raw,jwt=token(),headers={},origin=API,omitApiKey=false}={}){
   let response;
   const request=new Request(origin+path,{method,headers:{Authorization:`Bearer ${jwt}`,...(!omitApiKey?{apikey:'publishable-synthetic'}:{}),...headers},...(method==='GET'||method==='HEAD'?{}:{body:raw ?? JSON.stringify(body)}),signal});
-  listener({request,respondWith(p){response=p;}});
+  listener({request,clientId:client?'tab':'',respondWith(p){response=p;}});
   return response?await response:null;
  }};
 }
@@ -109,7 +109,7 @@ test('no private role cache survives revocation or replacement; denied action ne
  role='member';assert.equal(await verifyReadingAdmin({token:token(),apiKey:'publishable',fetchImpl}),null);assert.equal(calls.length,4);
  const abort=new AbortController();abort.abort();assert.equal(await verifyReadingAdmin({token:token(),apiKey:'publishable',fetchImpl,signal:abort.signal}),null);assert.equal(calls.length,4);
 });
-test('financial, shared flag, mail delivery and foreign writes remain unavailable even to admin',async()=>{
+test('financial, shared flag, unscoped mail and foreign writes remain unavailable even to admin',async()=>{
  for(const path of ['/functions/v1/cardcom-checkout','/functions/v1/send-newsletter','/functions/v1/welcome-backfill','/functions/v1/wa-system-outbox','/rest/v1/rpc/credit_reserve_v1','/rest/v1/rpc/claim_daily_credit','/rest/v1/rpc/membership_credit_summary_v1','/rest/v1/profiles','/rest/v1/credit_ledger','/rest/v1/site_flags','/rest/v1/subscribers']) {
   const w=worker();assert.equal((await w.request(path)).status,403,path);assert.equal(w.calls.length,0,path);
  }
@@ -775,4 +775,37 @@ test('post and writer follows reach the existing RPC for guests and verified acc
    assert.equal(w.calls.filter(request => request.url.endsWith(rpc)).length, status === 200 ? 1 : 0);
   }
  }
+});
+
+test('newsletter composer on the public site forwards only verified admin requests to the canonical function', async () => {
+ const site='https://sod1820.co.il',client={type:'window',url:site+'/admin?gate=mail'};
+ const path='/functions/v1/send-newsletter',headers={'Content-Type':'application/json'};
+ const dry={subject:'subject',html:'<p>test</p>',source:null,purpose:'general',test_email:null,dry_run:true,campaign_key:'same-key'};
+ const sample={...dry,dry_run:false,test_email:'owner@example.invalid'};
+ const pulse={...dry,dry_run:false,expected_count:375};
+ for(const body of [dry,{...dry,subject:'',html:'',campaign_key:undefined,purpose:'site-updates'},sample,pulse]){
+  const w=worker({site,client});
+  assert.equal((await w.request(path,{headers,body})).status,200);
+  assert.deepEqual(w.calls.map(c=>new URL(c.url).pathname),['/auth/v1/user','/rest/v1/users',path]);
+  const sent=w.calls[2];assert.equal(sent.headers.get('Authorization'),'Bearer '+token());
+  assert.equal(sent.credentials,'omit');assert.equal(sent.redirect,'error');assert.equal(sent.cache,'no-store');
+  assert.deepEqual(await sent.json(),JSON.parse(JSON.stringify(body)));
+ }
+ for(const opts of [{role:'member'},{authError:true},{uid:b},{rows:[]},{client:null},{site:SITE,client:{type:'window',url:SITE+'/admin'}},{client:{type:'window',url:SITE}},{client:{...client,type:'worker'}}]){
+  const w=worker({site,client,...opts});
+  for(const body of [dry,sample,pulse])assert.equal((await w.request(path,{headers,body})).status,403);
+  assert.ok(!w.calls.some(r=>r.url.endsWith(path)));
+ }
+ for(const patch of [{jwt:''},{jwt:token(a,'anon')},{method:'PUT'},{headers:{}},{raw:'{'},{raw:'x'.repeat(65537)},
+  ...[{...dry,dry_run:'true'},{...dry,test_email:sample.test_email},{...dry,purpose:'all'},{...dry,extra:1},
+   {...sample,test_email:' '},{...sample,expected_count:1},{...pulse,campaign_key:undefined},{...pulse,campaign_key:'bad'},
+   {...pulse,dry_run:undefined},{...pulse,expected_count:undefined},{...pulse,expected_count:'375'},{...pulse,expected_count:0}
+  ].map(body=>({body}))]){
+  const w=worker({site,client});
+  assert.equal((await w.request(path,{headers,body:dry,...patch})).status,403);
+  assert.equal(w.calls.length,0);
+ }
+ const w=worker({site,client});
+ assert.equal((await w.request(path+'?preview=1',{headers,body:dry})).status,403);
+ assert.equal(w.calls.length,0);
 });
