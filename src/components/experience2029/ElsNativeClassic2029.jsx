@@ -2396,7 +2396,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       requestAnimationFrame(() => cameraViewport()?.scrollTo({ left: elsReviewLeft, top: elsReviewTop, behavior: "instant" }));
     }
   }, [unifiedReturn, savedAxisMatches, savedLoadComplete, engineState?.ui?.fit, engineState?.ui?.zoom]);
-  const startUnifiedDiscovery = (event, finishWindow = false) => {
+  const startUnifiedDiscovery = (event, finishWindow = false, cleanProfile = !!review) => {
     if (cameraFullscreen) keepDiscoveryFullscreen.current = true;
     presentationReturn.current = null;
     closePresentation();
@@ -2413,13 +2413,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       ? new Set(foldScanWindow.marks.flatMap(mark => mark.cells.map(([row, col]) =>
         (foldScanWindow.geometry.r0 + row) * foldScanWindow.geometry.S + foldScanWindow.geometry.c0 + col)))
       : new Set(sourcePlan.earliest.keys());
-    setQuickDiscovery({ finishWindow, stop: { current: false }, hitId: engineState.axis.hitId, corpusId: engineState.verification.corpus_id, original });
+    setQuickDiscovery({ finishWindow, clean: cleanProfile, stop: { current: false }, hitId: engineState.axis.hitId, corpusId: engineState.verification.corpus_id, original });
   };
   const finishUnifiedDiscovery = (quick, message, results) => {
     if (quick !== quickDiscovery) return;
     setQuickDiscovery(null);
     setDiscoveryNotice({ axis: cameraAxis, message });
-    setDiscoveryResults(results || null);
+    setDiscoveryResults(results ? { ...results, clean: quick.clean } : null);
   };
   const openAllDiscoveries = event => {
     if (cameraFullscreen) toggleCameraFullscreen();
@@ -2611,10 +2611,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const currentDiscoveryResults = discoveryResults?.windowKey === elsLexiconWindowKey(discoveryWindow) ? discoveryResults : null;
   const discoveryStatus = quickDiscovery ? lexiconPhase || "בודק את חלון המטריצה…"
     : discoveryMoving ? currentStep?.label : discoveryNotice?.axis === cameraAxis ? discoveryNotice.message : null;
-  const discoveryAction = unifiedWorkspace && matrixActive && !buildingMatrix ?
-    <button type="button" className="r29-btn is-gold els29-matrix-discover"
-        disabled={!presentationReady || matrixBusy || !!lexiconPhase || !!quickDiscovery || foldScanWindow === null}
-        aria-busy={!!quickDiscovery} onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" size={20} />{activeTool === "findings" ? "גלה ממצאים נוספים" : "גלה עוד ממצאים"}</button> : null;
+  const discoveryDisabled = !presentationReady || matrixBusy || !!lexiconPhase || !!quickDiscovery || foldScanWindow === null;
+  const discoveryAction = unifiedWorkspace && matrixActive && !buildingMatrix ? <>
+    <button type="button" className="r29-btn is-gold els29-matrix-discover" disabled={discoveryDisabled}
+        aria-busy={!!quickDiscovery} onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" size={20} />{activeTool === "findings" ? "גלה ממצאים נוספים" : "גלה עוד ממצאים"}</button>
+    {review && <button type="button" className="r29-btn is-quiet" disabled={discoveryDisabled}
+      onClick={event => startUnifiedDiscovery(event, false, false)}>גילוי מורחב · ניסיוני</button>}
+  </> : null;
   const matrixDiscovery = discoveryAction ? <div className="els29-matrix-discovery r29">
     <div className="els29-matrix-discovery-actions">
       {activeTool !== "findings" ? discoveryAction : null}
@@ -2630,10 +2633,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     <div className="els29-matrix-discovery-outcome" hidden={!discoveryStatus}>
       <span className="els29-matrix-discovery-status" role="status">{discoveryStatus}</span>
       {currentDiscoveryResults?.coverage?.cumulative && !quickDiscovery && !discoveryMoving ? <small>
-        <bdi>{currentDiscoveryResults.coverage.completedSegments}/{currentDiscoveryResults.coverage.totalSegments}</bdi> מקטעים נבדקו · <bdi>{currentDiscoveryResults.coverage.uniqueCandidates}</bdi> מועמדים בסריקה · {currentDiscoveryResults.coverage.complete ? "החלון הושלם" : "כיסוי חלקי"}
+        {review && (currentDiscoveryResults.clean ? "גילוי נקי · יציב · " : "גילוי מורחב · ניסיוני · ")}<bdi>{currentDiscoveryResults.coverage.completedSegments}/{currentDiscoveryResults.coverage.totalSegments}</bdi> מקטעים נבדקו · <bdi>{currentDiscoveryResults.coverage.uniqueCandidates}</bdi> מועמדים בסריקה · {currentDiscoveryResults.coverage.complete ? "החלון הושלם" : "כיסוי חלקי"}
       </small> : null}
       {currentDiscoveryResults?.resumable && !quickDiscovery && !matrixBusy && !discoveryMoving
-        ? <button type="button" className="r29-btn is-quiet" onClick={event => startUnifiedDiscovery(event, true)}>השלם סריקת החלון</button> : null}
+        ? <button type="button" className="r29-btn is-quiet" onClick={event => startUnifiedDiscovery(event, true, currentDiscoveryResults.clean)}>השלם סריקת החלון</button> : null}
       {currentDiscoveryResults && !quickDiscovery && !matrixBusy && !discoveryMoving
         ? <button type="button" className="r29-btn is-quiet" aria-expanded={quickDiscoveryOpen && researchToolsOpen}
           aria-controls="els29-discovery-panel" onClick={openAllDiscoveries}>לכל הגילויים</button> : null}

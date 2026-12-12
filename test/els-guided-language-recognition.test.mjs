@@ -429,3 +429,40 @@ test("other axes and shuffled letters remain proposals even when a high-priority
     ctx.T=corpus.trim();
   }
 });
+
+test("Clean discovery keeps the six recorded lists and 30 exact occurrences on the S2 reader", async () => {
+  const engine=await readFile(ENGINE,"utf8"), corpus=await readFile(CORPUS,"utf8");
+  // Digests of the ordered term@hitId lists saved before connecting the review UI.
+  const cases=[
+    [12369,278555,-1,6,"1eb0137fcbbb116ad30aff1469406b89ec9b442f37bebf1d5c897a31b37c6493"],
+    [4287,60843,-1,7,"da5a2a60fc271e6a9402f37a168a7e6996ec2653ae3fcecc86b88166c3f3fedc"],
+    [4545,248765,1,8,"7fe7f23de819f201ecf1f94411504d46ff4dd0a4a34e16b8453dc7e68cfe7e09"],
+    [583,239480,-1,9,"da450c92c3bffc41a1bed85b304b693b0406ed843b9b459c1614d0dfbe9e6641"],
+    [1820,15170,1,12,"dfcaf03d716203e5f77e31f39f82afb19ab37ee3588059f2e38b0cf27a3f5af4"],
+    [10101,81020,1,7,"db3c09c6f375eff6b1e07bdf5c61fbca2ecb9375521e79a81da2f350d9bcf017"],
+  ];
+  for (const [S,start,dir,length,expected] of cases) {
+    const positions=Array.from({length},(_,i)=>start+i*S*dir);
+    const ctx=scanContext(engine,corpus,positions.map(i=>corpus[i]).join(""));
+    ctx.axis={positions,skip:S,start,dir};
+    ctx.box={S,r0:S===4287||S===12369?0:Math.max(0,Math.floor(Math.min(...positions)/S)-12),
+      r1:S===4287?44:Math.min(Math.floor((corpus.length-1)/S),Math.floor(Math.max(...positions)/S)+12),
+      c0:Math.max(0,start%S-40),c1:Math.min(S-1,start%S+39)};
+    ctx.checkpoint=null;
+    let scan;
+    do {
+      scan=await vm.runInContext("scanMatrixLanguage(axis,box,dynamicLexicon,()=>false,()=>{},{...plan,clean:true},checkpoint,()=>false)",ctx);
+      if(scan.checkpoint)assert.ok(scan.checkpoint.cursor>(ctx.checkpoint?.cursor||0));
+      ctx.checkpoint=scan.checkpoint;
+    } while(ctx.checkpoint);
+    assert.equal(scan.coverage.complete,true);
+    assert.equal(scan.items.length,5);
+    assert.equal(scan.additionalItems.length,0);
+    for (const hit of scan.items) {
+      assert.equal(hit.positions.map(i=>corpus[i]).join(""),hit.term);
+      assert.ok(Math.abs(hit.skip-S)<=1 || (hit.skip===1 && hit.topic));
+    }
+    const ids=scan.items.map(x=>x.term+"@"+x.hitId);
+    assert.equal(createHash("sha256").update(JSON.stringify(ids)).digest("hex"),expected,String(S));
+  }
+});

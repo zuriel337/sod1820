@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Palette2029Provider, royalMasterPreview, use2029Palette } from "../../lib/palette2029.js";
 import Sod2029Shell from "./Sod2029Shell.jsx";
 import RoyalSheet2029 from "./RoyalSheet2029.jsx";
 import { calcGem } from "../../lib/gematriaCore.js";
@@ -203,13 +202,7 @@ export default function ElsReliabilityPreview2029() {
     window.addEventListener("els-review-saved", refresh);
     return () => window.removeEventListener("els-review-saved", refresh);
   }, []);
-  const palette = use2029Palette();
-  const royal = royalMasterPreview(palette);
-  return <Palette2029Provider value={royal}>
-    <div data-royal-review={palette.preset==="dark" ? "night" : "reading"} style={{
-      "--r29-action-fill":royal.royalAction, "--r29-action-icon":royal.royalIcon,
-      "--r29-selected":royal.royalSelected, "--r29-journey":royal.royalJourney, "--r29-ai":royal.royalIntelligence,
-    }}>
+  return <div data-royal-review="layout">
     <Sod2029Shell surface="els" title="הצופן התנ״כי" introVariant="compact" wide>
     <details className="sod29-section r29" open={!direct || saved.length > 0} aria-label="בדיקת אמינות">
       <summary>פריוויו מוגן · דוגמאות ושחזורים</summary>
@@ -232,5 +225,5 @@ export default function ElsReliabilityPreview2029() {
           compactProfiles={<ProfileSwitch compact profile={profile} onChange={change} allowed={["CLASSIC","RESEARCH"]} />} />
       </section>
     </section>
-  </Sod2029Shell></div></Palette2029Provider>;
+  </Sod2029Shell></div>;
 }

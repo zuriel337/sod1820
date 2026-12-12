@@ -27,7 +27,7 @@ const errors = {
 const coverageLabel = coverage => coverage.cumulative
   ? `${coverage.completedSegments} מתוך ${coverage.totalSegments} מקטעים נבדקו · ${coverage.completedRays} קווים הושלמו`
   : `${coverage.completedRays} מתוך ${coverage.totalRays} קווים נבדקו · ${coverage.remainingRays} נותרו · ${coverage.els} מועמדי ELS · ${coverage.source} רצפי מקור`;
-const matchesScanPlan = (a, b) => ["minLength", "maxLength", "maxDistance", "minMembers"].every(field => a[field] === b[field]);
+const matchesScanPlan = (a, b) => !!a.clean === !!b.clean && ["minLength", "maxLength", "maxDistance", "minMembers"].every(field => a[field] === b[field]);
 const structureFilters = [
   ["all", "כל הקשרים", []],
   ["intersections", "חיתוכים", ["intersection", "transversal"]],
@@ -37,7 +37,7 @@ const structureFilters = [
 ];
 const belongsTo = (card, types) => !types.length || card.types.some(type => types.includes(type));
 const memberKey = card => card.members.map(member => `${member.term}:${member.hitId}`).sort().join("|");
-const sourceLabel = ({ run }) => `${run.data.plan?.mode === "language" ? "ביטויים" : "מילים"}${run.data.savedSnapshot ? " · שמורה" : ""}${run.startedAt ? ` · ${run.startedAt}` : ""}`;
+const sourceLabel = ({ run }) => `${run.data.plan?.clean ? "גילוי נקי" : run.data.plan?.mode === "language" ? "ביטויים" : "מילים"}${run.data.savedSnapshot ? " · שמורה" : ""}${run.startedAt ? ` · ${run.startedAt}` : ""}`;
 const defaultDiscoveryPlan = Object.freeze({ mode: "language", minLength: 5, maxLength: 16, maxDistance: 120, minMembers: 2 });
 
 export default function ElsLexiconResearch2029({
@@ -177,8 +177,11 @@ export default function ElsLexiconResearch2029({
     setDiscoveryMode("language");
     setPlan(defaultDiscoveryPlan);
     queue.current = [];
+    // A clean quick scan must never resume or reuse a broad search (or vice versa).
+    // Explicit research controls always keep the unrestricted language plan.
+    const quickPlan = quickDiscovery.clean ? { ...defaultDiscoveryPlan, clean: true } : defaultDiscoveryPlan;
     const previousLanguage = runs.language;
-    const previousQuick = previousLanguage?.key === key && matchesScanPlan(previousLanguage.data.plan, defaultDiscoveryPlan)
+    const previousQuick = previousLanguage?.key === key && matchesScanPlan(previousLanguage.data.plan, quickPlan)
       ? previousLanguage : null;
     if (previousQuick?.data.coverage?.complete) {
       onQuickDiscoveryHandled?.(quickDiscovery, "כל מקטעי הסריקה בחלון הזה נבדקו.",
@@ -187,7 +190,7 @@ export default function ElsLexiconResearch2029({
       const continuation = previousQuick?.data.continuation ? previousQuick : null;
       if (quickDiscovery.finishWindow && !continuation)
         onQuickDiscoveryHandled?.(quickDiscovery, "נקודת ההמשך אינה זמינה לחלון הזה. אפשר להתחיל סריקה חדשה.");
-      else startPlan(defaultDiscoveryPlan, continuation, quickDiscovery);
+      else startPlan(quickPlan, continuation, quickDiscovery);
     }
   }, [quickDiscovery, visible, busy, key]);
   const startBoth = () => {
@@ -450,7 +453,7 @@ export default function ElsLexiconResearch2029({
         <p>אפשר לשנות את סדר ההצגה במסנני הרשימה. הכיסוי מתייחס לחלון ולתכנית הסריקה שנבחרו.</p>
       </details>
       {Object.entries(runs).map(([mode, scan]) => scan.key === key ? <p key={mode}>
-        {scan.data.plan?.mode === "language" ? "ביטויים וחלוקת רצפים" : "מילים ומבנים"} · {coverageLabel(scan.data.coverage)}
+        {scan.data.plan?.clean ? "גילוי נקי" : scan.data.plan?.mode === "language" ? "ביטויים וחלוקת רצפים" : "מילים ומבנים"} · {coverageLabel(scan.data.coverage)}
       </p> : null)}
     </div></details> : null;
   const discoveryActions = <div className="els29-unified-discovery-options">

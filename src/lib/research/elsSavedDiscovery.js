@@ -100,6 +100,7 @@ function projectRun(run, recovering = false) {
     returnSnapshot = null;
   }
   const plan = fields(data.plan, "mode minLength maxLength maxDistance minMembers shortTokenRadius shortTokenEligible");
+  if (plan.mode === "language" && data.plan.clean === true) plan.clean = true;
   if (![undefined, "words", "language"].includes(plan.mode) || ![plan.minLength, plan.maxLength, plan.maxDistance, plan.minMembers].every(int)
     || plan.minLength < 3 || plan.maxLength < plan.minLength || plan.maxLength > (plan.mode === "language" ? 16 : 10)
     || plan.maxDistance > 120 || plan.minMembers < 2 || plan.minMembers > 6) return null;
