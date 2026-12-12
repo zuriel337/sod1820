@@ -6,7 +6,7 @@ import { GroupMessageText, GroupSourceCreator, GroupSourceMedia } from "../resea
 import { fetchGroupSourceArrivals, GROUP_SOURCE_CHANNELS } from "../../lib/research/worldGroupSource.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
-import { groupRowEligible, selectGroupRows, groupFocus, groupCursor } from "../../lib/community/communityGroupStream2029.js";
+import { GROUP_REVIEW_ENTRY, groupReviewLocation, groupRowEligible, selectGroupRows, groupFocus, groupCursor } from "../../lib/community/communityGroupStream2029.js";
 import { splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
@@ -20,20 +20,23 @@ const style = {maxWidth:LAYOUT.readingMax, "--group-gap":SPACE[3]+"px", "--group
 function Tabs({groups, pathname}) {
   return <nav className="r29 r29-btn-group group-tabs" style={style} aria-label="אזורי הקהילה">
     <Link className="r29-btn" aria-current={!groups ? "page" : undefined} to={pathname}><Icon name="conversation" size={19}/>צ׳אט הקהילה</Link>
-    <Link className="r29-btn" aria-current={groups ? "page" : undefined} to={pathname+"#groups"}><Icon name="layers" size={19}/>זרם הקבוצות</Link>
+    <Link className="r29-btn" aria-current={groups ? "page" : undefined} to={pathname+GROUP_REVIEW_ENTRY}><Icon name="layers" size={19}/>זרם הקבוצות</Link>
   </nav>;
 }
 
 export default function CommunityGroupReview({Chat}) {
   const {hash, search, pathname} = useLocation();
-  // Chat search, member, thread and reply URLs always retain their original behavior.
-  const groups = !search && (hash === "#groups" || hash.startsWith("#groups/"));
+  const navigate = useNavigate();
+  const {groups, showTabs, restoreHash} = groupReviewLocation({search, hash});
+  useEffect(() => {
+    if (restoreHash) navigate({pathname, search, hash:"#groups"}, {replace:true, preventScrollReset:true});
+  }, [restoreHash, pathname, search, navigate]);
   const [seen, setSeen] = useState(groups);
   const [chatSeen, setChatSeen] = useState(!groups);
   useEffect(() => { if (groups) setSeen(true); else setChatSeen(true); }, [groups]);
   return <>
     {(chatSeen || !groups) && <React.Activity mode={groups ? "hidden" : "visible"}>
-      <Chat leadingContent={!search && !hash ? <Tabs pathname={pathname} /> : null} />
+      <Chat leadingContent={showTabs ? <Tabs pathname={pathname} /> : null} />
     </React.Activity>}
     {(seen || groups) && <React.Activity mode={groups ? "visible" : "hidden"}>
       <Sod2029Shell surface="community" title="קהילה" introVariant="none" pageOwnsEmblem>
@@ -160,7 +163,7 @@ function Stream({hash,pathname}) {
   const rows = selectGroupRows(page.rows,group,query,oldest).filter(row=>row.sourceRef !== focus?.item?.sourceRef);
   function choose(key) {
     setGroup(key); setFilters(true);
-    if (focus) navigate(pathname+"#groups",{replace:true});
+    if (focus) navigate(pathname+GROUP_REVIEW_ENTRY,{replace:true});
     toolbar.current?.scrollIntoView({block:"center"});
   }
   function reset() {setGroup("");setQuery("");setOldest(false);}
@@ -201,7 +204,7 @@ function Stream({hash,pathname}) {
     {focus && <aside className="group-arrival">
       <p role="status">{focus.loading?"מאתרים את ההודעה…":focus.failed?"הודעת המקור אינה זמינה בזרם הזה.":"הגעת מ״עכשיו״ להודעת המקור"}</p>
       {focus.item && <><p>{bilingualDateLabel(focus.item.arrivalAt)}</p><GroupMessage item={focus.item} choose={choose} focused/></>}
-      <Link className="r29-btn" to={pathname+"#groups"} replace>לכל ההודעות</Link>
+      <Link className="r29-btn" to={pathname+GROUP_REVIEW_ENTRY} replace>לכל ההודעות</Link>
     </aside>}
     {rows.map((item,i)=>{
       const date=bilingualDateLabel(item.arrivalAt);

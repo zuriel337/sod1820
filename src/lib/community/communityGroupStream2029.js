@@ -1,6 +1,21 @@
 import { GROUP_SOURCE_CHANNELS } from "../research/worldGroupSource.js";
 import { channelUpdateOccurrenceId } from "../research/worldContributorSourceLocator.js";
 
+// The HTTP return URL from Vercel cannot carry the original fragment by itself.
+// Keep the preview selection in the query, yielding to all chat-specific targets.
+export const GROUP_REVIEW_ENTRY = "?review=groups#groups";
+export function groupReviewLocation({search, hash}) {
+  const params = new URLSearchParams(search);
+  const reviews = params.getAll("review");
+  const requested = reviews.length === 1 && reviews[0] === "groups";
+  const chatQuery = [...params.keys()].some(key =>
+    key !== "review" && !/^(?:utm_|_+vercel_)/i.test(key));
+  const groupHash = hash === "#groups" || hash.startsWith("#groups/");
+  const groups = !chatQuery && (!reviews.length || requested) && (groupHash || (!hash && requested));
+  const showTabs = !hash && !["thread","reply","path","member","memberCard","claim"].some(key => params.has(key));
+  return {groups, showTabs, restoreHash: groups && !hash};
+}
+
 // Render only an existing public, redacted occurrence. Never turn an arrival into a chat root.
 // writer_material_home_law v7 §45 narrows Torat HaRemez further than World's public list.
 export function groupRowEligible(item) {
