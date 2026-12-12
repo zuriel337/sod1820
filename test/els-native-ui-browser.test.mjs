@@ -6129,8 +6129,12 @@ test('deferred matrix image: metadata only, visible cards, same saved asset on s
       window.__holdAsset=true;
     });
     await button(page,'הצפנים שלי').click();
-    await cards.first().scrollIntoViewIfNeeded();
-    await page.waitForFunction(()=>window.__releaseAsset);
+    const privateCard=cards.filter({has:page.locator('a[href*="record=private-row"]')});
+    await privateCard.waitFor({state:'visible'});
+    assert.equal(await cards.count(),1);
+    await privateCard.scrollIntoViewIfNeeded();
+    await page.waitForFunction(()=>typeof window.__releaseAsset==='function');
+    assert.equal(await privateCard.locator('img').count(),0);
     await page.evaluate(()=>window.__switchLibraryUser('owner-b'));
     await page.waitForFunction(()=>!document.querySelector('.els29-library-card'));
     await page.evaluate(()=>window.__releaseAsset());
