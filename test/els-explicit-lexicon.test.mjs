@@ -148,4 +148,24 @@ test('lens shares one lazy request, ignores duplicate start and discards complet
   await vm.runInContext('matrixLexiconLens({scanId:"a",cancel:true})',ctx);release({});await task;
   assert.equal(messages.length,1);assert.equal(messages[0].pending,true);
   await vm.runInContext('matrixLexiconLens({scanId:"a",scope:"torah",hitId:"10_1_2"})',ctx);assert.equal(loads,1);
+  const changed=vm.runInContext('matrixLexiconLens({scanId:"b",scope:"torah",hitId:"10_1_2"})',ctx);
+  ctx.st.res=null;release({});await changed;
+  assert.equal(messages.at(-1).reason,"results-changed");
+  assert.equal(messages.length,3);
+});
+
+test('S2 word plan includes both signs of wide and steep diagonals and source lines without wrapping',async()=>{
+  const S=17,word='אבגדה',box={S,r0:1,r1:15,c0:1,c1:15};
+  for(const step of [1,S,S-1,S+1,S-2,S+2,2*S-1,2*S+1])for(const dir of [1,-1]){
+    const start=8*S+8-2*dir*step,grid=Array(S*S).fill('ת');
+    Array.from(word,(c,i)=>{grid[start+dir*step*i]=c});
+    const ctx=runtime(grid.join(''),[word],{positions:[S+1,2*S+1]},box);
+    const scan=await vm.runInContext('scanMatrixLexicon(axis,box,lexicon,()=>false,()=>{},{extended:true})',ctx);
+    assert.equal(scan.coverage.complete,true);
+    assert.equal(scan.coverage.directions,16);
+    const hits=scan.items.filter(x=>x.hitId===[step,dir,start].join('_'));
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].kind,step===1?'source':'els');
+    assert.ok(hits[0].positions.every(i=>i%S>=box.c0&&i%S<=box.c1));
+  }
 });

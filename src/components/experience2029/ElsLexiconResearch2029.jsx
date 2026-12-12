@@ -208,6 +208,24 @@ export default function ElsLexiconResearch2029({
   const quickReview = Boolean(allResults && result?.id === allResults);
   const panelRuns = useMemo(() => quickReview
     ? { language: result } : runs, [quickReview, result, runs]);
+  // Keep the graph and save snapshot bounded. Only the existing joint list
+  // consumes a page of further candidates from the same live scan.
+  const [browse,setBrowse]=useState(null);
+  const live=panelRuns.language?.key===key ? panelRuns.language : null;
+  const query=browse && browse.run===live?.data.target?.scanId ? browse.query : "";
+  const batch=browse && browse.run===live?.data.target?.scanId ? browse.batch : 0;
+  const filtered=useMemo(()=>{
+    if(!live?.data.additionalItems?.length)return null;
+    const text=query.replace(/[^א-ת]/g,"").replace(/[ךםןףץ]/g,c=>({"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"})[c]);
+    const items=live.data.items.concat(live.data.additionalItems);
+    return text ? items.filter(item=>item.term.includes(text)) : items;
+  },[live,query]);
+  const size=live?.data.coverage?.maxResults || 384;
+  const visibleRuns=useMemo(()=>{
+    if(!filtered || (!query && !batch))return panelRuns;
+    const items=filtered.slice(batch*size,(batch+1)*size);
+    return {language:{...live,data:{...live.data,items}}};
+  },[panelRuns,live,filtered,query,batch,size]);
   // Findings/zoom notifications cannot repeat quadratic grouping when source/window did not change.
   const presented = useMemo(() => projectElsDiscoveryStructures(scanState, panelRuns, { hideForwardSource, excludedIds: excludedSourceIds }),
     [key, state?.corpusLetters, panelRuns, hideForwardSource, excludedSourceIds]);
@@ -388,7 +406,7 @@ export default function ElsLexiconResearch2029({
     <details><summary>היקף הסריקה והמגבלות</summary>
       <p>הסתרת טקסט רגיל חלה על קריאה קדימה בלבד. קריאה לאחור בדילוג 1 נשארת מוצגת, ומסומנת כקריאה הפוכה. הסינון משנה גם את הקבוצות, בלי למחוק תוצאות או להריץ סריקה.</p>
       <p>התכנית הבאה: {plan.minLength}–{plan.maxLength} אותיות · עד {plan.maxDistance} תאים מהציר · לפחות {plan.minMembers} מופעים בקבוצה, כולל הציר כשהוא משתתף. עד 8,192 תאים, 256 שורות ו־129 עמודות.</p>
-      <p>{languagePlan ? "קורא הלשון: מקטעים של עד 24 אותיות בשני הכיוונים. ההמשך שומר את המקטע הבא ואת תוצאות הבדיקות באזורי החפיפה. ניתן לשמור עד 384 מועמדים זמינים מהסריקה." : "בכל מקטע: עד 100,000 בדיקות רצף או 10 שניות, עם מכסות נפרדות של 300 מועמדי ELS ו־300 רצפי מקור. המשך הסריקה שומר את מה שכבר נמצא."}</p>
+      <p>{languagePlan ? "קורא הלשון: מקטעים של עד 24 אותיות בשני הכיוונים. ההמשך שומר את המקטע הבא ואת תוצאות הבדיקות באזורי החפיפה. הסריקה כוללת רצפי מקור בדילוג 1 ואלכסונים בצעדים 1×1, 1×2 ו־2×1. השמירה כוללת עד 384 מועמדים. יתר המועמדים זמינים לעיון בסריקה הפעילה." : "בכל מקטע: עד 100,000 בדיקות רצף או 10 שניות, עם מכסות נפרדות של 300 מועמדי ELS ו־300 רצפי מקור. המשך הסריקה שומר את מה שכבר נמצא."}</p>
       <p>המילון נטען רק בלחיצה. הסריקה אינה מקיפה את כל התורה, את כל הדילוגים או כל ביטוי עברי. שמות וכתיבים שאינם במילון עלולים להחמיץ; אפשר לחפש אותם ידנית.</p>
       <p>שורות, טורים ושני האלכסונים בשני הכיוונים. קבוצות נבנות רק מההתאמות שנשמרו: מקבילות עד 8 תאים עם תמיכה משותפת, המשכים עד 3 תאים, חיתוכים, חזרות, מסדרונות ואשכולות של 3 מופעים ומעלה עד 4 תאים בין כל זוג. עד 240 קבוצות, עד 8 מופעים בקבוצה.</p>
     </details>
@@ -437,12 +455,25 @@ export default function ElsLexiconResearch2029({
     {!quickReview ? <p>המילים והביטויים שנאספו, עם הסבר לסדר ההמלצות ואפשרות להוסיף למטריצה.</p> : null}
     {languageCoverage?.cumulative && (discoveryMode === "language" || quickReview) ? <div aria-label="כיסוי גילוי הביטויים">
       <p role="status">{coverageLabel(languageCoverage)} · {languageCoverage.uniqueCandidates} מועמדים
-        {languageCoverage.capped ? ` · ${languageCoverage.retainedCandidates} זמינים לעיון` : ""}</p>
+        {languageCoverage.capped ? ` · ${languageCoverage.retainedCandidates} בקבוצת הניתוח` : ""}</p>
       {compactLanguageResume ? <button className="els29-start-discovery r29-btn is-primary" type="button" disabled={busy || !!run}
         onClick={() => startPlan(languageRun.data.plan, languageRun)}>המשך סריקה</button> : null}
     </div> : null}
     {!quickReview ? scanReport : null}
-    <ElsJointDiscovery2029 state={scanState} runs={panelRuns} projection={projection} busy={busy || !!run}
+    {filtered && <fieldset className="els29-discovery-report">
+      <legend>עיון בכל מועמדי הביטויים · {filtered.length}</legend>
+      <label>סינון התוצאות שכבר נמצאו
+        <input type="search" maxLength={32} value={query} onChange={e=>setBrowse({run:live.data.target.scanId,query:e.target.value,batch:0})}/>
+      </label>
+      <label>קבוצת תוצאות
+        <select value={batch} onChange={e=>setBrowse({run:live.data.target.scanId,query,batch:Number(e.target.value)})}>
+          {Array.from({length:Math.ceil(filtered.length/size)},(_,i)=>
+            <option key={i} value={i}>{i*size+1}–{Math.min(filtered.length,(i+1)*size)}</option>)}
+        </select>
+      </label>
+      <p>הסינון והמיון ברשימה חלים על הקבוצה המוצגת. רצפי מקור זמינים בסוג התוצאות. רק קבוצת הניתוח הראשונה נשמרת.</p>
+    </fieldset>}
+    <ElsJointDiscovery2029 state={scanState} runs={visibleRuns} projection={projection} busy={busy || !!run}
       hideForwardSource={hideForwardSource} color={color} onFindingsChange={onAdd} onShow={onShow} selectedKey={selectedKey}
       onFocusEngine={onFocusEngine} allResults={quickReview ? allResults : null} />
     {quickReview ? <>{scanReport}{discoveryActions}</> : null}

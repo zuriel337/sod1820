@@ -308,11 +308,45 @@ test("Research projects the unchanged canonical language reader, without target 
   const inspection=inspectAxis(context,{skip:4545,dir:1,start:248765,length:8});
   context.inspection=inspection;context.performance={now:()=>0};
   context.distanceToAnchors=(positions,anchors,S)=>Math.min(...positions.flatMap(p=>anchors.map(a=>Math.abs(Math.floor(p/S)-a[0])+Math.abs(p%S-a[1]))));
-  vm.runInContext([functionSource(engine,"guidedMatrixDistance"),functionSource(engine,"projectMatrixLanguageInspection")].join("\n"),context);
+  vm.runInContext(["guidedMatrixDistance","languagePositionInBox","languageAdjacent","projectMatrixLanguageInspection"].map(name=>functionSource(engine,name)).join("\n"),context);
   const result=JSON.parse(JSON.stringify(vm.runInContext('projectMatrixLanguageInspection(inspection,axis,guidedMatrixBox(axis),dynamicLexicon,{mode:"language",maxDistance:120,minMembers:2},0)',context)));
   assert.ok(result.items.length>0);assert.ok(result.items.some(item=>item.language.tokens.length===2));
   assert.ok(result.items.every(item=>item.positions.map(p=>context.T[p]).join('')===item.term));
   assert.equal(result.languageInspection.coverage.returnedRays,inspection.coverage.returnedRays);
   assert.equal(result.modelCalls,0);assert.equal(result.truthPromotion,false);
   assert.doesNotMatch(functionSource(engine,"projectMatrixLanguageInspection"),/קולומביה|ספינת|יכלאש|משיח/);
+});
+
+test("S2: automatic Azankot discovery reads the wide diagonal and source sequences without supplied terms", async () => {
+  const engine = await readFile(ENGINE,"utf8");
+  const ctx = languageContext(engine,await readFile(CORPUS,"utf8"),"אזנקוט");
+  vm.runInContext(["distanceToAnchors","guidedMatrixDistance","languagePositionInBox","languageAdjacent",
+    "projectMatrixLanguageInspection","matrixLanguageSchedule","compareMatrixLanguageItems",
+    "matrixLanguageExtensions","scanMatrixLanguage"].map(name=>functionSource(engine,name)).join("\n"),ctx);
+  vm.runInContext(`
+    const performance={now:()=>0},yieldMatrixLanguageSlice=async()=>{};
+    st.words=[];
+    const axis={skip:12369,start:278555,dir:-1,positions:Array.from({length:6},(_,i)=>278555-i*12369)};
+    const box={S:12369,r0:0,r1:24,c0:6397,c1:6476};
+    const plan={mode:"language",minLength:5,maxLength:16,maxDistance:120,minMembers:2};
+    `,ctx);
+  ctx.checkpoint=null;
+  let found,source,scan;
+  do{
+    scan=await vm.runInContext("scanMatrixLanguage(axis,box,dynamicLexicon,()=>false,()=>{},plan,checkpoint,()=>false)",ctx);
+    if(scan.checkpoint)assert.ok(scan.checkpoint.cursor>(ctx.checkpoint?.cursor||0));
+    ctx.checkpoint=scan.checkpoint;
+    const all=[...scan.items,...scan.additionalItems];
+    assert.equal(all.length,scan.coverage.uniqueCandidates);
+    assert.equal(new Set(all.map(x=>x.term+":"+x.hitId)).size,scan.coverage.uniqueCandidates);
+    found=all.find(x=>x.term==="ורעחטאו"&&x.hitId==="12371_1_229078");
+    source=all.find(x=>x.skip===1&&x.dir===1&&x.language.tokens.length===2);
+    if(found&&source&&scan.additionalItems.length)break;
+  }while(ctx.checkpoint);
+  assert.ok(found);
+  assert.deepEqual([...found.positions],[229078,241449,253820,266191,278562,290933,303304]);
+  assert.equal(found.label,"ורע חטאו");
+  assert.equal(found.status,"CANDIDATE");
+  assert.equal(source.kind,"source");
+  assert.ok(scan.additionalItems.length>0);
 });

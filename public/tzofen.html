@@ -1064,21 +1064,21 @@
 <script>
 (async function(){
   "use strict";
-  // 🖼️ מצב-הטמעה: ?embed=1 בכתובת (כשהכלי מוטמע ב-/code או בהיכל שבאתר) → מקצץ את ההירו הכפול,
-  //    ומפעיל את שער-ההרשמה (5 חיפושים רגילים חינם · חיפוש-מוצלב לרשומים בלבד). עצמאי = בלי שער.
+
+
   let EMBED=false;try{EMBED=/[?&]embed=1\b/.test(location.search);}catch(e){}
   if(EMBED)document.body.classList.add("embed");
-  // 🌉 גשר-נסתר/פרוגרמטי (Surface v2 וכיו״ב) — סימון-מפורש מה-host (TzofenEmbed hiddenBridge=true),
-  //    לא הסקה מ-CSS. משפיע *רק* על ensureOnboarded() למטה (§3921) — דילוג-חד-פעמי-לריצה-הזו על
-  //    חלון-ההדרכה, בלי markOnboarded()/localStorage, בלי לגעת בתור/tier/הרשמה (SubscribeGate).
+
+
+
   let BRIDGE_HIDDEN=false;try{BRIDGE_HIDDEN=/[?&]bridge=hidden\b/.test(location.search);}catch(e){}
-  // 2029 delegates account access to the platform; only the archived local search/demo gates retire here.
-  // This flag never changes tier/admin, canonical verification, server access or request budgets.
+
+
   let EXPR2029=false;try{EXPR2029=new URLSearchParams(location.search).get("experience")==="2029";}catch(e){}
   const FIN={"ך":"כ","ם":"מ","ן":"נ","ף":"פ","ץ":"צ"};
   const norm=s=>{let o="";for(const c of s||"")if(c>="א"&&c<="ת")o+=(FIN[c]||c);return o;};
-  // 🗜️ פענוח הנתונים הדחוסים (gzip→base64) בעזרת DecompressionStream המובנה — בלי רשת, תואם-CSP.
-  //    מקטין את הקובץ מ-~6MB ל-~2MB ⇒ טעינה מהירה כאילו אין תנ״ך; הפענוח קורה פעם אחת (~0.1ש׳).
+
+
   async function inflate(b64){
     try{const bin=atob((b64||"").trim());const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
       const ds=new DecompressionStream("gzip");const buf=await new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer();
@@ -1093,13 +1093,13 @@
   const gem=s=>{let n=0;for(const c of norm(s))n+=GV[c]||0;return n;};
   const heb=n=>n.toLocaleString("he");
   document.getElementById("Ncount").textContent=heb(TORAH_N);
-  // 📍 אינדקס-פסוקים לכל התנ״ך (23,204 פסוקים) — מיקום כל אות: ספר · פרק · פסוק
+
   const BOOKNM=(document.getElementById("book-names").textContent||"").split(",");   // 39 שמות-ספרים
   const VLENS=(document.getElementById("verse-lens").textContent||"").split(",").map(Number);
   const VCUM=new Int32Array(VLENS.length+1);for(let i=0;i<VLENS.length;i++)VCUM[i+1]=VCUM[i]+VLENS[i];
   const VCHAP=(document.getElementById("verse-chap").textContent||"").split("|").map(bk=>bk.split(",").map(Number));
   const VREF=(()=>{const a=[];for(let b=0;b<VCHAP.length;b++)for(let c=0;c<VCHAP[b].length;c++)for(let v=0;v<VCHAP[b][c];v++)a.push([b,c+1,v+1]);return a;})();
-  // טווחי-האותיות של כל ספר (נגזר מ-VCUM: תחילת הספר = מיקום-האות של פסוקו הראשון)
+
   const BOOKS=(()=>{const a=[];let vi=0;for(let b=0;b<VCHAP.length;b++){const st0=VCUM[vi];let cnt=0;for(const c of VCHAP[b])cnt+=c;vi+=cnt;a.push([BOOKNM[b],st0,VCUM[vi]]);}return a;})();
   const TORAH_BOOKS=5;   // חמשת החומשים הראשונים
   const HEBNUM=n=>{ // מספר → אותיות (טו/טז מיוחדים)
@@ -1122,7 +1122,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const lo=verseAt(pos);if(lo<0)return null;const r=VREF[lo]||[0,0,0];
     return {book:BOOKNM[r[0]],chapter:r[1],verse:r[2],offset:pos-VCUM[lo],ref:refStr(lo),verseIndex:lo,text:(VTEXT&&VTEXT[lo])||""};
   }
-  // 🧬 טווח-הפסוקים שדילוג מסוים שזור מהם (המילה בנויה מאותיות שנלקחו מפסוקים X..Y)
+
   function verseSpan(positions){
     if(!positions||!positions.length)return null;
     const a=verseAt(positions[0]),b=verseAt(positions[positions.length-1]);
@@ -1133,12 +1133,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   const toastEl=document.getElementById("toast");let tT;
   const toast=m=>{toastEl.innerHTML=m;toastEl.style.display="block";clearTimeout(tT);tT=setTimeout(()=>toastEl.style.display="none",3200);};
 
-  // ===== מנוע חיפוש מהיר =====
+
   function lb(a,x){let lo=0,hi=a.length;while(lo<hi){const m=(lo+hi)>>1;if(a[m]<x)lo=m+1;else hi=m;}return lo;}
-  // 🧩 fwd() מפוצל ל-setup (בניית pos/בחירת-עוגנים, בדיוק כמו קודם) + scan (הלולאה, כעת עם טווח-Pi
-  //    מפורש) — לא שינוי-אלגוריתם, רק חילוץ (כמו crossFindMultiHit) כדי ש-fwdScan יוכל לרוץ verbatim
-  //    על צ'אנק של Pi ב-Worker כש-findAllAdaptive מזהה (בפועל, לא בהערכה) שמילה לא-capped במהירות.
-  //    fwd() עצמו נשאר ה-fast path/reference — עטיפה דקה, אותה התנהגות בדיוק (מאומת).
+
+
+
+
   function fwdSetup(tt){
     const SN=scopeN();
     const L=tt.length,need=new Set(tt),pos=new Map();
@@ -1165,16 +1165,16 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const setup=fwdSetup(tt);if(!setup)return;
     fwdScan(tt,cap,hits,orient,stt,setup,0,setup.Pi.length);
   }
-  // 🩹 scopeRange + fwdDisperse (כוונה/חוזה מ-els-unified-merge D4 7f066e23, מותאם למבנה הנוכחי —
-  //    לא הקוד הישן, לא מגע ב-fwdScan/fwdSetup/anchors/pruning): Pi/Pj ממוינים לפי מיקום-בקורפוס
-  //    (נבנים בסריקת T מ-0 עד SN), ולכן סריקה שנעצרת ב-cap (stt.capped) מחזירה תמיד רק "קידומת" —
-  //    המופעים הראשונים בקורפוס — לא מדגם מפוזר. זו "חתימה שקטה" של truncation: capped כבר מדווח
-  //    (UI מציג "+"), אבל התוכן-שמוצג מוטה-קידומת בלי שהמשתמש יודע. scopeRange(setup) מגדיר את מרחב-
-  //    האנקורים המלא [0,Pi.length) של אותו setup (בלי חישוב-אנקורים מחדש); fwdDisperse, כשסריקה כבר
-  //    capped, מוסיפה עד DISPERSE_SEG דגימות-משנה קטנות ופרושות על פני הטווח המלא (כולל מעבר לכל מה
-  //    שכבר נסרק), מדלגת על מופעים קיימים (hitKey), ולעולם לא חורגת מ-cap הכולל. תמיד רק "מוסיפה על"
-  //    תוצאה קיימת — לא ניחוש/משפט משני; מופעל רק כש-capped===true בפועל (לא תוקן/לא נוגע בהיקף
-  //    שלא-capped, כדי לשמור על שקילות-בייט לרוב-המכריע של החיפושים).
+
+
+
+
+
+
+
+
+
+
   const DISPERSE_SEG=8;
   function scopeRange(setup){return [0,setup.Pi.length];}
   function fwdDisperse(tt,cap,hits,orient,setup){
@@ -1194,12 +1194,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }
     }
   }
-  // 🩹 fwdDisperseTopUp — עוטף fwdDisperse למקרה הנפוץ (הריאלי) שבו הקידומת כבר *ממלאת* את כל ה-cap
-  // (leftover=0, אין "מקום פנוי" להוסיף אליו) — שם fwdDisperse לבדו לא-פעיל (אין headroom). כדי ש-
-  // "no silent cap-induced truncation" יתקיים גם כאן, שומרים RESERVE קטן (עד 5%/200, המינימלי-הכרחי)
-  // מתוך cap: מסירים את RESERVE המופעים *האחרונים לפי סדר-הכנסה* (עדיין מופעים תקפים לגמרי — רק
-  // נדחקים בהעדפת-גיוון, לא נמחקים כי הם שגויים) ומפנים את המקום למדגם-מפוזר אמיתי. מופעל אך ורק על
-  // תוצאה שכבר capped=true (חיפוש לא-capped נשאר זהה-בייט, ללא נגיעה) — dirs=[{tt,orient,setup},...].
+
+
+
+
+
+
   const DISPERSE_RESERVE_FRAC=0.05,DISPERSE_RESERVE_MAX=200;
   function fwdDisperseTopUp(hits,dirs){
     if(!hits.length)return;
@@ -1219,12 +1219,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }
     }
   }
-  // 🩹 גרסת-הבדיקה (probe) של בידוד-כיוונים, שימוש יחיד: ה-Worker handler "findAllAdaptive"
-  //    (מוזרק דרך toString() כמו fwdSetup/fwdScan/fwd/findAll — אותו קוד בדיוק, לא שכפול-יד).
-  //    זהה ללולאה שהייתה קיימת ב-worker (fwd קודם עם cap מלא, back עם היתרה, cap-total), עם תיקון
-  //    יחיד ומבודד: אם fwd לבדו רווה את כל ה-cap בתוך חלון-ה-probe — משריינים ל-back מחצית-cap
-  //    במקום 0 מוחלט (בדיוק כמו findAll הסינכרוני למעלה). בכל מקרה אחר — התוצאה זהה-בייט למקור,
-  //    כולל heavyDirs (שמשמש רק כש-capped===false, ולכן לא רלוונטי לענף המתוקן שתמיד capped=1).
+
+
+
+
+
+
   function fwdProbePair(t0,t1,cap,probeSize){
     const su0=fwdSetup(t0),su1=fwdSetup(t1);
     const ps0=su0?Math.min(probeSize,su0.Pi.length):0;
@@ -1296,12 +1296,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const hits=hitsF.concat(hitsB);
     hits.sort((a,b)=>Math.abs(a.skip)-Math.abs(b.skip));
     return{hits,capped,t};}
-  // ═══ G3 ONE-ENGINE CUTOVER — candidate discovery (browser) → canonical batch verification (server) ═══
-  // Browser discovery (findAll / findAllAdaptive / window scans) is an INTERNAL EXECUTION STRATEGY that only
-  // produces CANDIDATES. Truth authority = els_verify_batch_v1 behind the existing els-search-bridge (host
-  // engine-request seam). A hit becomes governed state (st.res / state msg / save / cross / FORMS evidence)
-  // only with h.v==="MATCH". A local/sampled no-hit is LOCAL_NO_HIT and never a canonical NOT_FOUND/EXECUTED_EMPTY;
-  // the exact exhaustive server page/core (op:"page") stays the proof path.
+
+
+
+
+
+
   const CORPUS_ID={torah:"0b022e8eef6f9c16",tanakh:"0b022e8eef6f9c16a20c3836c11e652e5cac45469016766f7f4fc670c9f84e1b"};
   const VB_MAX_CANDIDATES=4000,VB_MAX_LETTER_CHECKS=64000;
   const AD_POLICY="ADAPTIVE_CAPPED_V1",AD_BANDS=8,AD_PROBE_PAIRS=500000,AD_PROBE_PAIRS_EXT=2000000;
@@ -1336,11 +1336,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }
     if(requestIds.length)postHost({type:"engine-cancel",requestIds});
   }
-  // ── ADAPTIVE_CAPPED_V1 router (pure; exported for the Node acceptance test) ──
-  // exact stratified probe: AD_BANDS corpus-position bands x both directions, candidate-pair budget split evenly.
-  // Each lane visits its band's anchors in van-der-Corput order (uniformly spread at ANY prefix, deterministic,
-  // resumable), and stops exactly at the pair budget (mid-anchor cursor kept) — so a 500k probe extends to 2M
-  // without repeating work.
+
+
+
+
+
   function vdc(k){let r=0,f=.5;while(k>0){if(k&1)r+=f;k>>=1;f/=2;}return r;}
   function fwdLaneScan(ln,budget,hits){
     const su=ln.su,SN=su.SN,L=su.L,i=su.i,g=su.g,Pi=su.Pi,Pj=su.Pj,mx=su.mx,tt=ln.tt,len=ln.to-ln.from;let pairs=0;
@@ -1380,9 +1380,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return ps;
   }
   function probeAdd(ps,hs){for(const h of hs){const k=hitKey(h);if(ps.hits.has(k))continue;ps.hits.set(k,h);if(Math.abs(h.skip)>=2)ps.sig++;}}
-  // HYBRID_COVERAGE_V1 primary collector: continues the SAME band/direction lanes (probe state reused, no restart, never calls
-  // findAll/findAllAdaptive) in round-robin chunks until `cap` candidates are gathered (capped, band-balanced) or every lane is
-  // exhausted (complete enumeration == anchor result set). Candidates only — governed truth stays the server batch verifier.
+
+
+
   const AD_COLLECT_CHUNK=20000;
   function laneDone(ln){return ln.a==null&&ln.k>=ln.N;}
   function stratCollect(ps,cap){
@@ -1409,7 +1409,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const hits=all.sort((a,b)=>Math.abs(a.skip)-Math.abs(b.skip));
     return {hits,capped};
   }
-  // 0 hits -> ANCHOR_FAST_V1 · >=2 -> HYBRID_COVERAGE_V1 · exactly 1 -> extend to 2M then Hybrid only if signal strengthens
+
   function adChoose(hits500k,hitsExt){
     if(hits500k===0)return {strategy:"ANCHOR_FAST_V1",extended:false};
     if(hits500k>=2)return {strategy:"HYBRID_COVERAGE_V1",extended:false};
@@ -1431,7 +1431,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     // their lanes/anchors unless capped. Preserve this independently of ordered pages.
     return {hits,capped,t,discoveryComplete:!capped,strategy:{policy:AD_POLICY,strategy:ch.strategy,version:"1",probe_pairs:ps.pairs,probe_hits:ps.sig,extended:ch.extended}};
   }
-  // ── canonical batch verification (server) ──
+
   async function verifyBatch(t,hits,strategy,operation,searchScope=st.scope){
     const scope=searchScope,cid=CORPUS_ID[scope],L=t.length;
     const per=Math.max(1,Math.min(VB_MAX_CANDIDATES,Math.floor(VB_MAX_LETTER_CHECKS/Math.max(2,L))));
@@ -1454,8 +1454,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }
     return {ok:true,verified,traces,corpus_id:cid};
   }
-  // Exhaustive, ordered low-skip pages use the EXISTING callable canonical core.
-  // Discovery keeps finding sparse large-skip axes; neither path claims full-corpus completeness.
+
+
   async function orderedSearchPage(term,scope,previous,operation){
     const retry=!!previous?.error;
     const min=retry||previous?.hasMore?previous.min:previous?previous.max+1:2;
@@ -1508,7 +1508,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(operation?.searchReceipt)operation.searchReceipt.discoveryComplete=st.res.discoveryComplete===true;
     emitState();operationStatus(operation,"done");
   }
-  // candidate result -> governed result. Fail closed: bridge unavailable => labeled CANDIDATE (never promoted).
+
   async function promoteVerified(cand,scope,operation){
     const t=cand.t,sc=scope||st.scope;
     const out={hits:cand.hits,capped:cand.capped,t,scope:sc,strategy:cand.strategy||null,discoveryComplete:cand.discoveryComplete===true,vstate:"CANDIDATE",vtrace:[]};
@@ -1547,16 +1547,16 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return result;
   }
   const isGov=h=>!!h&&h.v==="MATCH";
-  // Literal source text is inspectable corpus context, never a verified ELS occurrence.
+
   function isSourceHit(h,term){
     const t=norm(term),L=t.length;
     return !!h&&Math.abs(h.skip)===1&&[1,-1].includes(h.dir)&&L>=2&&h.positions?.length===L&&
       h.positions.every((p,k)=>Number.isInteger(p)&&p===h.start+h.dir*k&&p>=0&&p<scopeN()&&T[p]===t[k]);
   }
   function isInspectableHit(h,target){return isGov(h)||target?.kind==="source-sequence"&&isSourceHit(h,target.term);}
-  // 🧬 render-truth: a result gets the normal «נמצא» UI ONLY if at least one occurrence is a canonical MATCH.
+
   const hasGov=r=>!!r&&!!r.hits&&r.hits.some(isGov);
-  // Non-governed copy (never a negative claim, never «נמצא»): LOCAL_NO_HIT = partial local scan; verifier failure/mismatch/plain-text = unverified candidate.
+
   function nonGovernedHtml(r){
     const n=r&&r.hits?r.hits.length:0,t=r&&r.t?r.t:"";
     if(r&&r.verr)return '<div class="empty cand">⚠️ <b>מועמדים בלבד — לא אומתו</b><br>נמצאו '+heb(n)+' מועמדים מקומיים ל«'+t+'», אך האימות מול מנוע-השרת נכשל ('+String(r.verr).replace(/[<>&]/g,"")+'). מועמד אינו ממצא — נסו שוב בעוד רגע.</div>';
@@ -1564,7 +1564,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(n)return '<div class="empty cand">ℹ️ <b>«'+t+'» מופיע כטקסט רגיל בלבד (דילוג 1)</b><br>אין מופע צופן (דילוג 2 ומעלה) שאומת בשרת.</div>';
     return '<div class="empty local">🔎 <b>סריקה מקומית חלקית — לא נמצא מופע</b> ל«'+t+'» בסריקה המקומית.<br>זו אינה הוכחת-היעדר: סריקה מקומית/דגומה אינה ממצה. ההוכחה הממצה (כל המופעים) נעשית בשרת.</div>';
   }
-  // חיפוש בדילוגים נתונים בטווח-אותיות
+
   function findAtSkips(raw,skips,from,to,cap){
     const t=norm(raw),L=t.length,out=[];if(L<1)return out;
     from=Math.max(0,from);to=Math.min(scopeN(),to);
@@ -1578,22 +1578,22 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
 
   const PALETTE=["#2f9e5a","#3b82d6","#8b5cf6","#e0851b","#d6336c","#0d9488","#b45309","#4f7a12","#c026d3","#0891b2","#dc2626","#65a30d"];
-  // Words on one matrix (ZURIEL 18.11.2026: 24, was 12). Colours repeat after the twelve of the palette.
+
   const MAX_FINDING_WORDS=24;
-  // ★ ממצאי-מערכת מובנים — מטריצות מוכנות של הפרויקט (לא ניתנות למחיקה), נפתחות עם ההצטלבויות שלהן
+
   const SYSTEM_MATRICES=[
     {name:"תורה קדשה", term:"תורה קדשה", skip:10065, words:["התורה","אמיתית"], sys:true},
   ];
-  // 🤖 מאגר-מונחים ל«הצע אשכול» (בכלי העצמאי — באתר יוזרם מ-ai-analyze דינמית)
+
   const DICT=["משיח","גאולה","גואל","בן דוד","דוד","מלך","ציון","ירושלים","מקדש","בית המקדש","הר הבית","תורה","משה","אהרן","אליהו","קץ","נחמה","ישועה","אמת","אמונה","תשובה","קדוש","שכינה","אברהם","יצחק","יעקב","יוסף","שרה","רבקה","רחל","לאה","נצח","הוד","חסד","גבורה","תפארת","מלכות","כתר","חכמה","בינה","יסוד","אור","נשמה","שלום","ברית","עולם הבא","תחית המתים","אחרית הימים","גלות","עמלק","המן","פרעה","נחש","ישראל","יהודה","לוי","כהן","נביא","צדיק","בלעם","טבת","ניסן","תשרי","אלול","שבת","פסח","סוכות","שבועות","חנוכה","פורים","קרבן","עבודה","חיים","דעת","יראה","אהבה","רחמים","צדק","משפט","ברכה","עדות","סוד","רמז","מזל","גורל"];
   const TORAH_LANGUAGE_PROFILE=JSON.parse(atob("eyJjb250cmFjdCI6InRvcmFoX2xhbmd1YWdlX2JvdW5kYXJ5X3Byb2ZpbGVfdjEiLCJzb3VyY2UiOiJjYW5vbmljYWxfdG9yYWhfd29yZF9ib3VuZGFyaWVzIiwiYWxwaGFiZXQiOiJcdTA1ZDBcdTA1ZDFcdTA1ZDJcdTA1ZDNcdTA1ZDRcdTA1ZDVcdTA1ZDZcdTA1ZDdcdTA1ZDhcdTA1ZDlcdTA1ZGJcdTA1ZGNcdTA1ZGVcdTA1ZTBcdTA1ZTFcdTA1ZTJcdTA1ZTRcdTA1ZTZcdTA1ZTdcdTA1ZThcdTA1ZTlcdTA1ZWEiLCJib3VuZGFyeVNjb3JlcyI6WzY3MSwtNzEsMTEwLC0yNDIsLTI2LC01OCwtMTA1LC0xOTIsMjQyLDQ1LC05NSwtMTcxLC0xMTQsLTgwLC03NiwxOTYsLTI3LDU1LDE0NiwtMjc5LC0xODUsLTEzMywtMjIsNjYsLTE1MiwtMzM4LC01OSw4LC0yNywtMjg3LC01LC0yMjcsLTE0OSw4LC0yNCwtMzQ4LC04MiwtMTAwLDI0LC0yOTAsLTI1OSwtMzc3LC0yMTEsLTIwNiwtMjAsLTI4NywtNjEsLTQ4NSwzNSwtMjI5LC0xOTksLTEzOSwxMTAsLTQ3LDkxLC0xNjgsLTE5OCwtMTk5LDExMCwtMjgwLC0yNjQsMTEwLDE3OSwtMzc4LC0xMDUsLTEzNSw0NDYsLTM2LDI5LC0zOSwzNCw1MywzNTgsMjY0LDI0OCwtOTAsNDIsMTUyLC0xMCwtMTUzLDMyOSw0Nyw0MCwzNDksLTE3LC0xNjgsLTkyLC0xMDQsMTU4LDEzMiwtNiwtNDYsMjIyLDU1LC0xMSwtMTksLTE3LC01OSw4OSwxOTAsLTI2LC02MCwxNjAsNTgsMTAwLC02NiwtMjUsLTEwOSwxMSw5OSwxOSw3NSwyNywtMTEyLC0xMDUsNDYyLDM5LC0yOSwtODcsLTE2NiwzNCw0MywzLC0xMzUsLTIzLDIwLDE2LC0xOTcsMTAsLTE3NSwtMTksLTE3MCwtMTkzLC0yMTIsMTEwLDI1LC0zMTIsLTMzLC05OCw4MSwxMTAsLTExMCwtMjQzLC04MCwtMzMsLTIwNCwxMTAsLTIwLDY5LDI0OCwtMzAyLC00ODMsMjE5LC03MCw2NzIsNzEsLTEyMywtMzIxLDczLC0xNywtMjE4LDIzLC0zNDksLTEyMCwzMSwtMTksLTgxLC05Niw2Miw0MjMsLTI1LC0yNzQsLTE2NywtMzY1LC03MSwtMjU4LC0xOCwtMTMwLDIxOSwwLC0xNDEsLTU5LDE3OSwtMTc5LDQwLC0xODYsMTEwLDEwNCwtODQsLTExMiwxNzksNTcsLTE5MCwyMTksMjQ4LC0yNDIsMTUwLDUwLDg1LDY3LDQ3LC0yMDMsLTUwLC0zNywxMjMsLTExLC0xMCwyNjMsLTYxLDc5LC0xMjMsLTkzLC04NiwxNSwyOSwtMTI0LC02NCwtMTM1LC05MSwtOTAsMTgxLDcwLDE1OSwtNTEsMjMsMTg2LDEwMCwyMiwxMTAsLTkzLDk1LC04OCwtODAsLTgwLC00OSwyOTEsLTY5LDczLDE3OSwtMTkzLDEzMSwtNDQsNyw3MywyMywtNDIsNTEsLTgsOTQsLTUxLC0xMiwtNjQsLTQ3LDEzMiw5Miw1MCwxNTksNDIsMTYsODcsLTUyLDgxLDE5LC0xNSwxNzksMjU2LDEwNywtMTExLDExNywxNzMsLTQ0LDksLTEyOSwtMTEsODcsMTYyLDE1MiwtOTMsNzIsNTEsMTIyLC0xNzcsLTQ2LC0xODMsLTQzLDE1LDIwMSwxODYsLTUyLC01MCwzNiwyOCwxMywtOTQsLTcxLC0xNDksLTIxLDM3OSwxOTMsMjAsLTE1LDExOSwtNzUsNjQsMjksNjAsMSwtNDYsMjM1LDIsLTI1MSwtMjA4LC0xMTksLTQ0LDExMCwtMjQzLDIxOSwtMzE4LC0xNjEsLTE0MywtMTU2LC0xOTAsMCwtMTI5LC0yOTksMTEwLC0zNywtMjc5LDM1OCwtMTcwLDI3MywtNDMsLTkyLC0zNDYsLTY2LC04MiwtMTk4LDI4OSwtMjQsLTE0NCwzNiwtMjMzLC0xNDYsLTI3NCw4MSw0NjgsNjcsLTEyNCwtMjU4LC0zMjYsLTIxOSwtMjkzLDIxMiw1MTAsLTE2LC0xMjMsMjksMTI0LDAsLTE3NywtMjE2LC03NywtNTcsMTQsMTU0LC00MTgsLTczLDgzLDI2NCwtNzQsLTIxNywtMzA2LC05OCwtMTk3LDIsLTI1LDE4NywtMTI3LDkzLC00MiwzOTksLTE1NywyMTksLTE0OSwxNTMsMTA1LDE5NiwtMTMsMzE4LDQsLTExMywwLC05NCwtMzE4LDM4MCw1LDQxMiwtODEsMTEwLC01MjksLTIxLC0zMiwxNzksLTMxMywtMjQ5LC05MSwxNTAsLTQxLC0xMywtMjk4LDAsODUsMTgsLTI0OCw4MSwtNDQ1LC0xMDMsLTE3Nyw2OCw1MiwtOTcsMTksMTIyLDYyLDExNSwtMzQsNDUsMjYsLTE4LDM5MSwxMTYsMiwxNTgsNTcsODIsLTY3LC0yNiwxMTMsNjYsLTE1LDEyNSwtMTMxLC0xOCwtMjI0LC03OSwtMjQsNTcsLTcwLC0xOTUsLTE0MywtNjUsLTYyLC0xMTIsLTI3MywxMDAsLTcsLTIwNiwyODksLTg5LC00NDIsMTYsLTIwMywyNjUsMjIxLDgzLDEwNiwxNzgsMjgsMjA5LDQsMTAxLDEyLDExMCwyMDYsMjIsLTU4LDE3MiwxNjQsMTU5LDE0Niw2NSwxNiwxNDEsMjFdLCJ0cmFpbmluZ1ZlcnNlcyI6NTg0NiwidHJhaW5pbmdXb3JkcyI6ODA4NDksInZvY2FidWxhcnlSZXRhaW5lZCI6ZmFsc2V9"));
   const GUIDED_DYNAMIC_LEXICON_ASSET="els-dynamic-lexicon-v1.gz64.txt",GUIDED_DYNAMIC_LEXICON_ASSET_SHA256="787f039e2977952356764b07d94ce2ed257902ac535a6833a06cb6a258fc0925",GUIDED_DYNAMIC_LEXICON_ASSET_BYTES=347380;
   const st={raw:"",res:null,occ:0,ctxR:3,words:[],swOpen:-1,showN:2,zoom:1,occOpen:false,occNotable:true,occMin:"",occMax:"",niqqud:false,theme:"royal",focus:null,expand:-1,selMode:false,selCells:[],suggest:null,qualityOpen:false,lineFor:-1,crossMeetings:null,crossIdx:0,crossB:"",crossTerms:[],crossPure:8,crossTotal:0,crossMode:"simple",crossSimple:false,crossFree:false,crossBridge:false,crossPairA:"",crossPairB:"",crossResCache:null,sidesTerms:[],crossFilter:null,crossScanned:false,crossCollapsed:false,crossMcRun:false,zoneStars:null,zoneSig:"",lensActive:new Set(),lensRadius:12,lensPat:"",admin:false,lineMain:false,expandMain:false,hideMain:false,heat:false,mc:null,fit:true,nameMode:false,filmSpeed:1,postUrl:"",postTitle:"",desc:"",cipherSlug:"",cipherTerm:"",scope:"torah",tier:"unlimited"};
-  // 📖 קריאת-פסוק: מצב שבו לחיצה על אות מדליקה את כל הפסוק שלה, מילה-מילה בגוונים מתחלפים.
+
   st.verseRead=false;st.verseHL=-1;
   const hitKey=h=>h.skip+"_"+h.dir+"_"+h.start;
-  // 🆔 occurrence_id של הליבה הקנונית ('els:'||corpus_id||':'||term||':'||skip||':'||dir||':'||start): זהות מופע מדויק עם הקורפוס.
-  //    רק למופע מאומת; מופע מהשרת נושא אותו כבר, ואחרת הוא נגזר באותה נוסחה בדיוק. hitKey נשאר המפתח בתוך מטריצה אחת.
+
+
   const occurrenceIdOf=(h,t,scope=st.scope)=>{if(!h||!isGov(h)||!CORPUS_ID[scope])return null;
     const id="els:"+CORPUS_ID[scope]+":"+norm(t)+":"+Math.abs(h.skip)+":"+h.dir+":"+h.start;
     return typeof h.occurrence_id==="string"&&h.occurrence_id!==id?null:id;};
@@ -1609,7 +1609,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return {...NATIVE_WINDOWS[actual],ctxR,windowSize:actual,windowRequested:requested};
   }
   function searchWindowSnapshot(){return {ctxR:st.ctxR,windowColumns:st.windowColumns,windowSize:st.windowSize,windowRequested:st.windowRequested};}
-  // Selected occurrences retain showN and explicit choices; radius is a reversible display filter only.
+
   function selectedHitsOf(w){
     if(!w.hits||!w.hits.length)return [];
     const defKeys=new Set(w.exactSelection?[]:w.hits.slice(0,st.showN).map(hitKey));
@@ -1627,7 +1627,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(shown){w.off.add(k);w.extra.delete(k);}
     else{w.off.delete(k);w.extra.add(k);}
   }
-  // ── זיהוי דילוג "מסודר / מוכר" (לברירת-מחדל של רשימת המופעים) ──
+
   const SIGNIFICANT=new Set([7,10,12,13,18,22,26,32,37,42,50,70,72,86,100,111,113,137,222,248,300,304,313,333,358,365,400,444,500,555,613,620,666,700,770,777,888,999,1000,1111,1290,1335,1600,1820,2000,3000,5000,10000]);
   function notable(s){
     s=Math.abs(s);const str=String(s);
@@ -1649,8 +1649,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   const saveProp=a=>{try{localStorage.setItem(PKEY,JSON.stringify(a))}catch{}};
   const hiddenList=()=>{try{return JSON.parse(localStorage.getItem(HKEY)||"[]")}catch{return[]}};
   const saveHidden=a=>{try{localStorage.setItem(HKEY,JSON.stringify(a))}catch{}};
-  // 📁 גלריה אחת: מטריצות מוטמעות (מובנות) + מטריצות-הענן ששלח האתר (els_records published).
-  //    עדשה על מקור אחד — לא עותק. ממוזג לפי שם, בלי כפילויות.
+
+
   let CLOUD_MATRICES=[];   // מוזרם מהאתר דרך postMessage 'saved-matrices'
   function galleryItems(){
     // 🔑 מפתח לפי זהות-הצופן (מונח+דילוג+היקף) ולא לפי שם — כדי שכפילויות/שמות-זהים לא ידרסו זה את זה.
@@ -1665,18 +1665,18 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(seen.has(k))return;seen.add(k);byKey.set(k,{...m,cloud:true});});
     return [...byKey.values()];
   }
-  // sh = מפתחות ההופעות שהמשתמש בחר להציג (skip_dir_start). נשמר כדי שהסתרת הופעה רחוקה
-  //      תשוחזר בפתיחה (אחרת הכלי מוצא מחדש את *כל* ההופעות והרחוקה חוזרת). הבאג המדובר.
+
+
   function galleryCurrentItem(){return {name:st.raw,term:st.raw,skip:Math.abs(occ().skip),words:st.words.map(w=>({t:w.t,color:w.color,sh:selectedHitsOf(w).map(hitKey)})),postUrl:st.postUrl||"",postTitle:st.postTitle||"",scope:st.scope};}
-  // 💾 שמירה לענן בלבד (אין שמירה-למכשיר): שולח את המטריצה לאתר → נכנסת לגלריית-הענן המשותפת.
-  // אדמין → מתפרסמת מיד · משתמש רשום → ממתינה לאישור · אנונימי → נשמר כ«ממתין לאישור».
-  // 📝 חובה (בקשת צוריאל 20.7.2026): כל שומר-צופן כותב תחילה «מה רואים בצופן» — אין שמירה בלי הסבר.
+
+
+
   function addCurrentToGallery(){
     const h=(()=>{try{return occ();}catch(e){return null;}})();
     if(!hasGov(st.res)||!h){toast("חפש מטריצה קודם");return;}
     askCipherDescription(()=>performSaveToGallery(h));
   }
-  // 📝 חלון חובת-הסבר — נפתח לפני כל שמירה, חוסם עד שנכתב הסבר קצר. גם שדה-שם (רשות) לזיהוי המחבר.
+
   function askCipherDescription(onConfirm){
     const isEdit=!!(st.editId&&st.editTerm&&norm(st.raw)===st.editTerm);   // ✏️ עדכון-ממצא קיים?
     const ov=document.createElement("div");ov.className="shareov";
@@ -1795,7 +1795,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   ["משיח","אריה","אש","גאולה","אברהם","דוד"].forEach(w=>{
     const b=document.createElement("button");b.textContent=w;b.onclick=()=>{q.value=w;run();};document.getElementById("sugg").appendChild(b);});
 
-  // 🔀 הצלבה מוגדרת — סט מונחים סביב ציר. חבילות-נושא מובנות (המשתמש עורך אחריהן חופשי).
+
   const PACKS=[
     {name:"גאולה",terms:["משיח","גאולה","אליהו","בן דוד"]},
     {name:"מקדש",terms:["מקדש","מזבח","כהן","קדש"]},
@@ -1817,9 +1817,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   function addXTerm(v){const t=(v||"").trim();if(t.length<2){toast("מונח קצר מדי");return;}
     if(st.crossTerms.some(x=>norm(x)===norm(t))){toast("«"+t+"» כבר ברשימה");return;}
     if(st.crossTerms.length>=8){toast("עד 8 מונחים בהצלבה");return;}st.crossTerms.push(t);renderXTerms();}
-  // 🔀 פשוט — תיבה שנייה בשורה עצמה (למי שרוצה רק A נפגש עם B)
+
   function closeLab(){const lp=document.getElementById("labpanel"),lt=document.getElementById("labtoggle");if(lp){lp.style.display="none";lt.classList.remove("on");}}
-  // 💡 טיפ-קבוע: מוסתר כשהמוצלב כבר פתוח (אחרת כפילות «פתחו מוצלב»).
+
   function syncTip(){const t=document.getElementById("alwaystip");if(t)t.style.display=simpleOpen()?"none":"flex";}
   crosstoggle.onclick=()=>{if(!simpleOpen()&&!canCross()){gate("cross");return;}   // 🔀 חיפוש מוצלב לרשומים בלבד
     const on=!simpleOpen();qb.style.display=on?"":"none";crosstoggle.classList.toggle("on",on);
@@ -1827,8 +1827,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     syncTip();try{updateCoach();}catch(e){}};
   {const _tc=document.getElementById("tipCross");if(_tc)_tc.onclick=()=>crosstoggle.click();}
   qb.addEventListener("keydown",e=>{if(e.key==="Enter")run();});
-  // 🔀 «הצלב את התוצאה» — פותח מצב-מוצלב פשוט אחרי חיפוש רגיל, עם המונח הנוכחי כציר. מנוע-התגלית:
-  //    הופך כל חיפוש רגיל לשער-כניסה למוצלב (הבעיה הגדולה הייתה תגלית — מעטים ידעו שהמוצלב קיים).
+
+
   function openSimpleCross(){
     if(!canCross()){gate("cross");return;}
     if(!simpleOpen()){qb.style.display="";crosstoggle.classList.add("on");closeLab();
@@ -1838,7 +1838,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     setTimeout(()=>{try{qb.focus();}catch(e){}},280);
     toast("🔀 הקלד מונח שני — נמצא איפה «"+(q.value.trim()||"המונח")+"» נפגש איתו בתורה");
   }
-  // 🧬 מתקדם + AI — פאנל נפרד
+
   advtoggle.onclick=()=>{if(isLocked()){lockToast();return;}const on=!advOpen();crosspanel.style.display=on?"":"none";advtoggle.classList.toggle("on",on);
     if(on){renderXTerms();setCrossAnchor();updateXrunLabel();updateCrossHint();closeLab();if(simpleOpen()){qb.style.display="none";qb.value="";crosstoggle.classList.remove("on");}}};
   document.getElementById("xaddb").onclick=()=>{addXTerm(qadd.value);qadd.value="";qadd.focus();};
@@ -1852,7 +1852,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   PACKS.forEach(pk=>{const b=document.createElement("button");b.className="xchip";b.textContent="✦ "+pk.name;
     b.onclick=()=>{let a=0;pk.terms.forEach(t=>{if(st.crossTerms.length<8&&!st.crossTerms.some(x=>norm(x)===norm(t))){st.crossTerms.push(t);a++;}});renderXTerms();toast("✦ חבילת «"+pk.name+"» — נוספו "+a+" מונחים");};
     xpacks.appendChild(b);});
-  // 🎯 אוטו — הצעת-מונחים: ממלא את הסט מהאותות של הציר עצמו (קו-הציר · שכונה · עוגנים). בלי להזיז את התצוגה (save/restore).
+
   function autoTerms(){
     const A=q.value.trim(),axisN=norm(A);
     if(axisN.length<2){toast("כתוב ציר למעלה קודם");return;}
@@ -1872,7 +1872,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     toast(added?("🎯 נוספו "+heb(added)+" מונחים מוצעים (קו-הציר · שכונה · עוגנים)"):"לא נמצאו מונחים חדשים להצעה סביב «"+A+"»");
   }
   document.getElementById("xauto").onclick=autoTerms;
-  // 🔢 גימטריה-יעד כמחולל: מוסיף את כל מילות-המאגר ששוות לערך (ריק = גימטריית-הציר).
+
   const xgemv=document.getElementById("xgemv");
   function gemGen(){
     let v=parseInt(xgemv.value)||0;const A=q.value.trim();
@@ -1885,7 +1885,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   document.getElementById("xgemb").onclick=gemGen;
   xgemv.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();gemGen();}});
   function updateXrunLabel(){const xr=document.getElementById("xrun");if(!xr)return;xr.textContent=norm(q.value.trim()).length<2?"🧭 מצא התכנסות חופשית (בלי ציר)":"🔀 מצא התכנסות + נתח";}
-  // 💡 המלצת-סינון: כשיש הרבה מונחים קטנים/נפוצים + טוהר רחב → צפוי רעש, ממליץ להדק/לסנן
+
   function updateCrossHint(){
     const el=document.getElementById("xhint");if(!el)return;
     const nT=st.crossTerms.length,shortN=st.crossTerms.filter(t=>norm(t).length<=3).length;
@@ -1906,36 +1906,36 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   xpures.addEventListener("input",()=>{st.crossPure=+xpures.value;xpurev.textContent=xpures.value;updateCrossHint();});
   q.addEventListener("input",()=>{if(advOpen()){setCrossAnchor();updateXrunLabel();}});
 
-  // ── 🔐 שער-הרשמה (רק במצב מוטמע באתר) ────────────────────────────────────────
-  // חוקי-הגישה (החלטת צוריאל): לא-רשום → עד 5 חיפושים רגילים · חיפוש-מוצלב = לרשומים בלבד.
-  // רשום/אדמין → ללא הגבלה. הספירה בדפדפן; ההרשמה עצמה קורית באתר (העוטף מציג SubscribeGate).
+
+
+
   const FREE_DEMO=3;   // 🎯 אורח: מספר חיפושי-מילה חינם ל«טעימה» לפני שהשער דורש רישום (צוריאל 21.7.2026)
   const FREE_LIMIT=FREE_DEMO,FREEKEY="tzofen_free_v1";
   const freeCount=()=>{try{return parseInt(localStorage.getItem(FREEKEY)||"0")||0;}catch(e){return 0;}};
   const bumpFree=()=>{try{localStorage.setItem(FREEKEY,String(freeCount()+1));}catch(e){}};
   const postHost=m=>{try{if(window.parent&&window.parent!==window)window.parent.postMessage(Object.assign({source:"tzofen"},m),"*");}catch(e){}};
 
-  // ── 🛰️ חוזה-המצב היוצא (`state`) — Work Area · Phase 1 ────────────────────────────────
-  // ⚠️ **סריאליזציה בלבד.** כל שדה כאן כבר קיים בזיכרון (st · occ() · blockOf() · shownHitsOf()).
-  //    אפס חישוב-ELS חדש · אפס findAll · אפס שינוי Search Space · אפס שינוי Ranking.
-  // ⛔ positions **אינן** משודרות — הן נגזרות אצל המקבל מ-start/skip/direction/length.
-  // 🔑 hitId = הפורמט הקיים hitKey() = `skip_dir_start`. אין מזהה חדש ואין selectedHitId מומצא.
-  // 🎯 בחירת-ממצא = הסמנטיקה הקיימת בלבד: st.expand (איזה ממצא פתוח) · st.swOpen (בורר-צבע)
-  //    · st.selCells (תאים שנבחרו ידנית). st.focus אינו בשימוש בקוד — לא ממחזרים אותו.
-  // 📖 פסוקים אינם במסר הבסיסי (on-demand בשלב הבא) — verseSpan דורש VTEXT ופענוח עצל.
-  // 🧩 תמונת-מטריצה (`matrix`) — Surface v2 · תוסף-סריאליזציה בלבד לחוזה-המצב הקיים.
-  // ⚠️ **אפס חישוב-ELS חדש.** כל מה שכאן כבר קיים בזיכרון: T (טקסט-התורה) ו-colorSets()
-  //    (הפונקציה הקיימת שכבר צובעת את המטריצה האינטראקטיבית ב-buildMatrix()).
-  // ⛔ לא findAll · לא Search Space · לא Ranking · לא geometry חדשה — אותו חלון בדיוק
-  //    כמו ש-`geometry` הקיים כבר משדר (b=blockOf(), אותו b שהתקבל מ-elsState()).
-  // rows: מחרוזת אחת לכל שורה בחלון (r0..r1) — כל תו הוא T[idx] הקיים, או רווח לתא מחוץ-לתחום (idx<0 || idx>=N).
-  // marks: רק תאים-מסומנים *בתוך* החלון (סינון על colorSets() הקיים) — {i, type:"main"|"finding", color?, start?}.
-  //        "main" = ציר-החיפוש הראשי (h.positions). "finding" = מילה-צבועה נוספת (color = הצבע הקיים ב-w.color).
-  //        start:true = האות הראשונה של אותו ממצא — מ-startSet הקיים של colorSets() (אין חישוב חדש).
-  // v/lenses: מעטפת-גרסה של המטריצה עצמה (עצמאית מ-state.v החיצוני) — מכריזה אילו עדשות-אופציונליות
-  //    *נוכחות בפועל* בהודעה הזו. heat מצורפת רק כשהמשתמש הפעיל אותה: אותה computeHeat קיימת,
-  //    על אותיות-ממצא מאומתות בלבד. צפיפות תצוגתית — לא חיפוש, דירוג, ראיה או Truth חדשים.
-  // 🧬 G3: תאים שמותר להם לצאת מה-iframe כ-governed: ציר מאומת + ממצאים מוצגים שאומתו בשרת (h.v==="MATCH").
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   function governedCells(){
     const s=new Set();
     try{const h=occ();if(isGov(h))h.positions.forEach(p=>s.add(p));}catch(e){}
@@ -2001,7 +2001,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(!results.items.find(x=>x.index===value.index&&x.available))return;
     openZone(value.index);
   }
-  // Bounded presentation of the SAME admitted primary hits; never publish candidate coordinates.
+
   const nativeOccurrenceSets=new WeakMap();let nativeOccurrenceSetSeq=0;
   function nativeSearchContinuation(result){
     if(!result||result.discoveryComplete===true)return null;
@@ -2098,14 +2098,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       qualityDetail:st.lastQualityDetail||null
     });
   }
-  // חתימה למניעת-שידור-כפול: render() נקרא הרבה; משדרים רק כשהמצב באמת השתנה.
-  // (משתנה-עזר לסריאליזציה — אינו state של המנוע ואינו משפיע על שום חישוב.)
+
+
   let _stateSig="";
   function emitState(verify=true){try{const s=elsState(),sig=JSON.stringify(s);if(sig!==_stateSig){_stateSig=sig;postHost(s);}}catch(e){}
     // Always drain newly selected candidates after an in-flight verification, even when the snapshot is unchanged.
     if(verify)try{healGoverned();}catch(e){}}
-  // 🧬 G3: כל מופע שהגיע ל-st.res/st.words בלי אימות-שרת (מסלול פנימי שלא עבר promoteVerified) מאומת כאן, ואז
-  //    מוצא-שוב את ה-state. h.v נקבע *רק* לפי תשובת ה-verifier הקנוני (MATCH/MISMATCH); כשל-גשר → CANDIDATE (fail closed).
+
+
   let _healBusy=false,_healP=null,_progressiveSavedFindings=null;
   function healGoverned(){if(_healBusy)return _healP;_healP=healRun();return _healP;}
   async function healRun(){
@@ -2133,14 +2133,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     emitState();
   }
 
-  // ── 📜 Verse/Context Lens — on-demand בלבד (`request-lens`/`lens`), אינו חלק מ-emitState() ────────
-  // ⚠️ **אפס חישוב-ELS חדש.** רק primitives קיימים בזיכרון: occ() · st.words · shownHitsOf() · hitKey()
-  //    · verseSpan() · ensureVerseText()/VTEXT/VCUM · refStr(). אין parser חדש, אין DB/schema, אין
-  //    שינוי search/ranking. הפעלה/כיבוי של העדשה הזו אינה נוגעת ב-Finding/index/תוצאת-חיפוש כלל —
-  //    זו רק קריאה (read) של טקסט-פסוקים סביב עמדות שכבר קיימות בתוצאת-החיפוש הנוכחית.
-  // target={term?,hitId?,i?}: term ריק/חסר = ציר-ראשי (occ()); אחרת מילה-מוצלבת קיימת ב-st.words.
-  //    hitId/i (אופציונליים) מדייקים איזה מופע בדיוק מתוך shownHitsOf(w) (הפורמט/השדות כבר משודרים
-  //    בכל state-tick — axis.hitId · matrix.marks[].i — אין מזהה חדש).
+
+
+
+
+
+
+
+
   function findLensHit(target){
     const r=st.res;if(!r||!r.hits||!r.hits.length)return null;
     const term=(target&&target.term)||"";
@@ -2178,9 +2178,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }catch(e){postHost({type:"lens",lens:"verse-context",ok:false,target:t});}
   }
 
-  // 📍 Letter/Verse Lens — הקרנת-קריאה בלבד עבור תא שכבר קיים בחלון המטריצה הנוכחי.
-  //    אין חיפוש ELS, אין ranking ואין geometry חדשה: מאמתים שה-index נמצא בתוך blockOf() הפעיל,
-  //    ואז משתמשים ב-locateLetter()/ensureVerseText() הקיימים כדי להחזיר מקור + פסוק.
+
+
+
   async function letterContextLens(target){
     const t=target||{},i=Number(t.i);
     try{
@@ -2201,7 +2201,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }catch(e){postHost({type:"lens",lens:"letter-context",ok:false,target:t});}
   }
 
-  // Native list edits are identity-preserving. Color/reorder never re-search or re-verify.
+
   function updateNativeFindings(rawFindings){
     if(!hasGov(st.res))return;
     const previous=new Map(st.words.map(w=>[w.t,w])),seen=new Set(),next=[];let occurrencesAdded=false;
@@ -2266,8 +2266,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       ...(operation.terminal&&operation.searchReceipt?{searchReceipt:operation.searchReceipt}:{}),
       ...(Number.isInteger(operation.found)?{found:operation.found}:{}),...((operation.partialStop||operation.degradedReason)?{partial:true}:{})});
   }
-  // Found so far (ZURIEL 18.11.2026, Operation Visibility): verified occurrences of a regular search, meetings of a crossed one.
-  // A real count of what the engine already holds, sent as it grows; never an estimate.
+
+
   function operationFound(operation,count){
     if(!operation||operation.terminal||!Number.isInteger(count)||count===operation.found)return;
     if(operation.kind==="findings"?operation!==_nativeFindingsOperation:operation!==_nativeSearchOperation)return;
@@ -2400,9 +2400,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(st._renderNativeList)st._renderNativeList();emitState();
   }
 
-  // Guided discovery is a bounded lens over the same verified result set. It never changes st.res,
-  // st.occ or st.words. Its broad language index is lazy and lookup-only: it is opened after a
-  // verified axis, never scanned term-by-term, and can never promote a reading into a Finding.
+
+
+
   const GUIDED_MATRIX_DISCOVERY_CONTRACT="els_matrix_discovery_v1",GUIDED_MATRIX_BUDGET_CONTRACT="els_matrix_discovery_budget_v1",GUIDED_MATRIX_LANGUAGE_CONTRACT="els_matrix_language_inspection_v1",GUIDED_LANGUAGE_READING_CONTRACT="els_torah_language_reading_v1",GUIDED_LANGUAGE_RELATION_CONTRACT="els_torah_language_relation_v1",GUIDED_LANGUAGE_REPLAY_CONTRACT="els_language_relation_replay_v1",GUIDED_LANGUAGE_BOUNDARY_CONTRACT="els_torah_language_boundary_v1",GUIDED_DYNAMIC_LEXICON_CONTRACT="els_dynamic_lexicon_profile_v1";
   let _guidedMatrixLensSeq=0,_researchInspectionRun=null;
   let _guidedDynamicLexiconPromise=null;
@@ -2471,9 +2471,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const profile=TORAH_LANGUAGE_PROFILE,alphabet=profile?.alphabet||"",size=alphabet.length,left=alphabet.indexOf(text[offset-1]),right=alphabet.indexOf(text[offset]);
     return left<0||right<0||!Array.isArray(profile?.boundaryScores)?null:Number(profile.boundaryScores[left*size+right]);
   }
-  // A compact word-boundary profile learned at build time from canonical Torah spacing. It keeps
-  // no word list and makes no word/meaning claim: every row is only a bounded division hypothesis
-  // over exact matrix letters, retained under Advanced for a later human or Raziel interpretation.
+
+
+
   function guidedLanguageBoundaryHypotheses(rays){
     const boundaryCap=480,perTraversalCap=10,focusRadius=8,contextLetters=6,rows=[];
     for(const ray of rays)for(const traversal of [{text:ray.text,start:ray.start,step:ray.step,direction:"forward",focusOffset:ray.focusOffset},{text:ray.reverseText,start:ray.start+(ray.length-1)*ray.step,step:-ray.step,direction:"reverse",focusOffset:ray.length-1-ray.focusOffset}]){
@@ -2488,13 +2488,16 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     rows.sort((a,b)=>a.focusDistance-b.focusDistance||b.profileScore-a.profileScore||a.rayId.localeCompare(b.rayId)||a.readingDirection.localeCompare(b.readingDirection)||a.boundaryOffset-b.boundaryOffset);
     return rows.slice(0,boundaryCap);
   }
-  // A bounded S2/S3 language map over canonical letters already present in the approved S1 box. It
-  // does not expand geometry or call AI. A broad lexicon is used as a lazy direct index, never as a
-  // term scan. Word divisions remain candidates; exact coordinates stay authoritative.
+
+
+
   function guidedMatrixRays(axis,box,maxLetters,strideTwo=false){
     const anchors=axis.positions.map(position=>[Math.floor(position/box.S),((position%box.S)+box.S)%box.S]),rays=[],directions=[
       {name:"horizontal",dr:0,dc:1},{name:"vertical",dr:1,dc:0},{name:"diagonal-right",dr:1,dc:1},{name:"diagonal-left",dr:1,dc:-1}];
-    const scanDirections=strideTwo?[{name:"horizontal-stride-2",dr:0,dc:2}]:directions;
+    const scanDirections=strideTwo==="diagonals"?[
+      {name:"diagonal-right-2",dr:1,dc:2},{name:"diagonal-left-2",dr:1,dc:-2},
+      {name:"diagonal-down-right-2",dr:2,dc:1},{name:"diagonal-down-left-2",dr:2,dc:-1}
+    ]:strideTwo?[{name:"horizontal-stride-2",dr:0,dc:2}]:directions;
     for(const direction of scanDirections)for(let row=box.r0;row<=box.r1;row++)for(let col=box.c0;col<=box.c1;col++){
       const priorRow=row-direction.dr,priorCol=col-direction.dc;if(priorRow>=box.r0&&priorRow<=box.r1&&priorCol>=box.c0&&priorCol<=box.c1)continue;
       const full=[];for(let offset=0;;offset++){const nextRow=row+direction.dr*offset,nextCol=col+direction.dc*offset;if(nextRow<box.r0||nextRow>box.r1||nextCol<box.c0||nextCol>box.c1)break;const position=nextRow*box.S+nextCol;if(position<0||position>=scopeN())break;full.push({position,row:nextRow,col:nextCol});}
@@ -2546,6 +2549,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     for(const reading of dedupedReadings)if(requiredLexemes.has(`${reading.baseTerm}:${reading.relation}`))appendReading(reading);
     for(const reading of dedupedReadings)if(reading.relation==="exact-lexicon-match"&&reading.length>=6)appendReading(reading);
     for(const reading of dedupedReadings)if(reading.length>=5)appendReading(reading);
+    // The bounded inspection sample is a summary, not the input limit of the running scan.
+    if(slice?.collect)slice.collect(segmentations,dedupedReadings.filter(row=>row.length>=5));
     const boundaries=guidedLanguageBoundaryHypotheses(selected),lexiconProfile=dynamicLexicon?.profile||null;
     return {contract:GUIDED_MATRIX_LANGUAGE_CONTRACT,status:"CANDIDATE_INPUT",source:"canonical_matrix_letters",stage:"S3_OPEN_SEQUENCE_SEGMENTATION",axis:{term:norm(st.raw),scope:st.scope,skip:Math.abs(Number(axis.skip)),dir:Number(axis.dir)===-1?-1:1,start:Number(axis.start),hitId:hitKey(axis)},authority:{letters:"CANONICAL",segmentation:uniqueSegmentations.length?"DETERMINISTIC_CANDIDATE":"UNRESOLVED",boundarySegmentation:boundaries.length?"DETERMINISTIC_CANDIDATE":"UNRESOLVED",lexicalRecognition:returnedReadings.some(reading=>reading.selectionProtocol==="DYNAMIC_LEXICON_LOOKUP_V1")?"DETERMINISTIC_CANDIDATE":"UNRESOLVED",meaning:"UNVERIFIED",canonicalReplayRequired:true},coverage:{rayCap,maxLetters,maxCandidateWindows,maxHintComparisons,maxLexiconLookups,perTraversalReadingCap,totalRays:rays.length,returnedRays:selected.length,hintComparisons,lexiconLookups:lookupBudget.count,candidatesExamined,returnedReadings:returnedReadings.length,returnedSegmentations:uniqueSegmentations.length,returnedRelations:relations.length,boundaryCap:480,boundaryPerTraversalCap:10,boundaryFocusRadius:8,boundaryProfileComparisons:selected.length*2*17,returnedBoundaries:boundaries.length,truncated:rays.length>selected.length||dedupedReadings.length>readingCap||lookupBudget.exhausted,rowPad:box.rowPad,colRadius:box.colRadius},boundaryProfile:{contract:TORAH_LANGUAGE_PROFILE.contract,source:TORAH_LANGUAGE_PROFILE.source,vocabularyRetained:false,modelCallsTriggered:0},dynamicLexicon:lexiconProfile?{...lexiconProfile,lazyLoaded:true,vocabularyScanned:false,modelCallsTriggered:0}:null,lexiconSources:[...new Set([...hints.values()].map(hint=>hint.source||"bounded-dictionary").concat(lexiconProfile?.sources||[]))],modelCallsTriggered:0,findingMutation:false,truthPromotion:false,rays:selected,readings:returnedReadings,segmentations:uniqueSegmentations,relations,boundaries};
   }
@@ -2628,20 +2633,20 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }catch(_){if(!cancelled())postHost({type:"lens",lens:"matrix-discovery",ok:false,target,reason:"scan-failed"});}
   }
 
-  // Explicit Research S2: reuse the canonical ray builder and lazy lookup index. No term-by-corpus
-  // sweep, morphology, model or Finding mutation. Admission remains the existing verified load.
+
+
   let _lexiconScanSeq=0,_lexiconScanRequest=null,_foldedLexiconWindow=null;
   let _lexiconContinuation=null,_matrixLanguageContinuation=null;
   let _lexiconPauseRequest=null;
-  // Projection of the EXISTING bounded language reader, not a second scanner.
-  // Labels contain only exact canonical letters plus proposed spaces. A derived
-  // dictionary headword never replaces the letters admitted by canonical replay.
+
+
+
   function languagePositionInBox(p,box){
     return p>=0&&p<scopeN()&&Math.floor(p/box.S)>=box.r0&&Math.floor(p/box.S)<=box.r1&&p%box.S>=box.c0&&p%box.S<=box.c1;
   }
   function languageAdjacent(p,previous,box,strideTwo){
     const rows=Math.abs(Math.floor(p/box.S)-Math.floor(previous/box.S)),columns=Math.abs(p%box.S-previous%box.S);
-    return strideTwo?rows===0&&columns===2:rows<=1&&columns<=1;
+    return strideTwo?rows===0&&columns===2:(rows<=1&&columns<=1)||(rows===1&&columns===2)||(rows===2&&columns===1);
   }
   function projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started){
     if(!inspection)return null;
@@ -2671,14 +2676,15 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       maxWindows:c.maxCandidateWindows,maxResults:48,minLength:5,maxLength:16,directions:8,elapsedMs:Math.round(performance.now()-started)},
       box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
   }
-  // Partition the canonical computation box independently of zoom, fit and scrolling.
-  // Fifteen letters of context preserve a possible 16-letter phrase at a cut.
+
+
   function matrixLanguageSchedule(axis,box,plan){
     const maxSpan=Math.max(box.r1-box.r0+1,box.c1-box.c0+1),nearDistance=Math.min(8,plan.maxDistance);
     const order=(a,b)=>a.distance-b.distance||Number(b.orientation==="vertical")-Number(a.orientation==="vertical")
       ||Math.abs(a.anchorIndex-(axis.positions.length-1)/2)-Math.abs(b.anchorIndex-(axis.positions.length-1)/2)
       ||a.start-b.start||a.step-b.step;
-    const standard=guidedMatrixRays(axis,box,maxSpan).filter(ray=>ray.distance<=plan.maxDistance).sort(order);
+    const standard=guidedMatrixRays(axis,box,maxSpan)
+      .concat(guidedMatrixRays(axis,box,maxSpan,"diagonals")).filter(ray=>ray.distance<=plan.maxDistance).sort(order);
     const extra=guidedMatrixRays(axis,box,maxSpan,true).filter(ray=>ray.distance<=nearDistance).sort(order);
     const partition=ray=>{
       const pieces=[];
@@ -2693,7 +2699,19 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       pieces.at(-1).endOfLine=true;
       return pieces;
     };
-    const normal=standard.flatMap(partition),strides=extra.flatMap(partition);
+    // Process each line near-to-far so its memo can be released immediately.
+    // Equal-distance orientations rotate so horizontal and oblique readings
+    // are available even when the first wave is the only one requested.
+    const normal=[],buckets=new Map();
+    for(const ray of standard){
+      const key=ray.orientation;
+      if(!buckets.has(key))buckets.set(key,[]);
+      buckets.get(key).push(partition(ray));
+    }
+    const pools=[...buckets.values()];
+    for(let i=0;pools.some(pool=>i<pool.length);i++)
+      for(const pool of pools)if(pool[i])normal.push(...pool[i]);
+    const strides=extra.flatMap(partition);
     const nearCount=Math.min(24,normal.length);
     return {parts:[...normal.slice(0,nearCount),...strides,...normal.slice(nearCount)],lineCount:standard.length+extra.length,nearCount,strideCount:strides.length};
   }
@@ -2746,11 +2764,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     });
   }
   async function scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused){
-    const started=performance.now(),maxRetained=384,maxSeen=16000;
+    const started=performance.now(),maxRetained=384;
     const state=checkpoint?{...checkpoint,seen:new Set(checkpoint.seen),seeds:new Set(checkpoint.seeds),
       memos:new Map([...checkpoint.memos].map(([line,memo])=>[line,new Map(memo)]))}
       :{plan,schedule:matrixLanguageSchedule(axis,box,plan),cursor:0,lines:0,windows:0,axisFragments:0,
-        outsidePlan:0,invalid:0,elapsedMs:0,items:[],seen:new Set(),seeds:new Set(),memos:new Map(),sample:null,capped:false};
+        outsidePlan:0,invalid:0,elapsedMs:0,items:[],seen:new Set(),seeds:new Set(),memos:new Map(),sample:null,more:[]};
     const {parts,lineCount,nearCount,strideCount}=state.schedule;
     const finishAt=!checkpoint?nearCount:Math.min(parts.length,state.cursor+24);
     let stop="WAVE_LIMIT";
@@ -2759,7 +2777,6 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       for(const item of items){
         const identity=`${item.term}:${item.hitId}`;
         if(state.seen.has(identity))continue;
-        if(state.seen.size>=maxSeen){state.capped=true;continue;}
         state.seen.add(identity);additions.push(item);
       }
     };
@@ -2768,7 +2785,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       wave:state.cursor<nearCount?"near":state.cursor<nearCount+strideCount?"stride":"remaining",
       windows:state.windows,axisFragments:state.axisFragments,outsidePlan:state.outsidePlan,invalid:state.invalid,maxResults:maxRetained,
       minLength:5,maxLength:16,els:state.items.filter(item=>item.kind==="els").length,source:state.items.filter(item=>item.kind==="source").length,
-      uniqueCandidates:state.seen.size,retainedCandidates:state.items.length,capped:state.capped||state.seen.size>state.items.length,
+      uniqueCandidates:state.seen.size,retainedCandidates:state.items.length,capped:state.more.length>0,directions:18,
       elapsedMs:state.elapsedMs+Math.round(performance.now()-started),cumulative:true});
     if(cancelled())return null;
     progress(coverage());
@@ -2779,8 +2796,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(performance.now()-started>=800){stop="TIME_LIMIT";break;}
       const ray=parts[state.cursor],memo=state.memos.get(ray.line)||new Map();
       state.memos.set(ray.line,memo);
-      const inspection=guidedMatrixLanguageInspection(axis,box,new Map(),lexicon,{ray,memo});
-      const projected=projectMatrixLanguageInspection(inspection,axis,box,lexicon,plan,started);
+      let candidates;
+      const inspection=guidedMatrixLanguageInspection(axis,box,new Map(),lexicon,{ray,memo,
+        collect:(segmentations,readings)=>{candidates={segmentations,readings};}});
+      const projected=projectMatrixLanguageInspection({...candidates,coverage:inspection.coverage},axis,box,lexicon,plan,started);
       if(!state.sample)state.sample=inspection;
       accept(projected.items);
       state.windows+=inspection.coverage.candidatesExamined;
@@ -2793,11 +2812,24 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }
     if(cancelled())return null;
     if(stop!=="PAUSED")accept(matrixLanguageExtensions(axis,box,lexicon,plan,state));
-    state.items=[...state.items,...additions].sort(compareMatrixLanguageItems).slice(0,maxRetained);
+    // Keep only the ranked head in structure analysis. Each displaced occurrence
+    // stays accessible to the paged joint list, including plain source text.
+    const ranked=[...state.items,...additions].sort(compareMatrixLanguageItems);
+    // Preserve the highest-ranked source and diagonal candidates in the
+    // bounded analysis set. Quotas affect presentation, never membership.
+    const slots=new Map(),head=[],rest=[];
+    for(const item of ranked){
+      const family=item.orientation+":"+item.dir,used=slots.get(family)||0;
+      if(used<16){head.push(item);slots.set(family,used+1);}
+      else rest.push(item);
+    }
+    const fill=Math.max(0,maxRetained-head.length);
+    state.items=head.concat(rest.slice(0,fill)).sort(compareMatrixLanguageItems);
+    state.more=state.more.concat(rest.slice(fill));
     if(state.cursor===parts.length)stop="COMPLETE";
     const report=coverage();
     state.elapsedMs=report.elapsedMs;
-    return {items:state.items,plan,languageInspection:state.sample,coverage:report,checkpoint:report.complete?null:state,
+    return {items:state.items,additionalItems:state.more,plan,languageInspection:state.sample,coverage:report,checkpoint:report.complete?null:state,
       box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
   }
 
@@ -2818,7 +2850,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       shortTokenRadius:12,shortTokenEligible:(axis.positions||[]).length>=5};
     const {minLength,maxLength,maxDistance}=plan;
     // Scan ELS lines first so the source-text quota cannot interrupt ELS coverage.
-    const rays=checkpoint?.rays||guidedMatrixRays(axis,box,Math.max(box.r1-box.r0+1,box.c1-box.c0+1))
+    const span=Math.max(box.r1-box.r0+1,box.c1-box.c0+1);
+    const rays=checkpoint?.rays||guidedMatrixRays(axis,box,span)
+      .concat(requestedPlan.extended?guidedMatrixRays(axis,box,span,"diagonals"):[])
       .sort((a,b)=>Number(Math.abs(a.step)===1)-Number(Math.abs(b.step)===1)||a.distance-b.distance||a.id.localeCompare(b.id));
     const from=checkpoint?.cursor||{ray:0,direction:0,offset:0,length:minLength},previous=checkpoint?.coverage;
     const axisCells=new Set(axis.positions),seen=new Set(checkpoint?.seen),items=[];
@@ -2829,7 +2863,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const coverage=()=>({stop,complete:stop==="COMPLETE"&&completedRays===rays.length,completedRays,totalRays:rays.length,
       remainingRays:rays.length-completedRays,windows,axisFragments,outsidePlan,shortTokenExcluded,
       els:(previous?.els||0)+batch.els,source:(previous?.source||0)+batch.source,
-      maxWindows,maxResults,resultLimits:limits,maxWallMs,minLength,maxLength,directions:8,
+      maxWindows,maxResults,resultLimits:limits,maxWallMs,minLength,maxLength,directions:requestedPlan.extended?16:8,
       elapsedMs:(previous?.elapsedMs||0)+Math.round(performance.now()-started)});
     progress(coverage());
     // The cursor points to the first untested sequence, including stops in the middle of a line.
@@ -2901,13 +2935,19 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       send({ok:false,reason:"continuation-unavailable"});return;
     }
     _lexiconScanRequest=target.scanId;_lexiconPauseRequest=null;
-    const cancelled=()=>seq!==_lexiconScanSeq||epoch!==_matrixRequestSeq||st.res!==source||st.scope!==scope||!isGov(axis)||occ()!==axis||searchUncommitted()
+    let notified=false;
+    const cancelled=()=>{
+      if(seq!==_lexiconScanSeq)return true;
+      const changed=epoch!==_matrixRequestSeq||st.res!==source||st.scope!==scope||!isGov(axis)||occ()!==axis||searchUncommitted()
       ||(folded?_foldedLexiconWindow!==folded:JSON.stringify(blockOf())!==JSON.stringify(b));
+      if(changed&&!notified){notified=true;send({ok:false,reason:"results-changed"});}
+      return changed;
+    };
     try{
       send({ok:true,pending:true,phase:"lexicon",box});
       const lexicon=await guidedLoadDynamicLexicon();if(cancelled())return;
       if(!lexicon){send({ok:false,reason:"lexicon-unavailable"});return;}
-      const plan=saved?.checkpoint.plan||target.plan||{};
+      const plan={...(saved?.checkpoint.plan||target.plan||{}),extended:true};
       // Continue only from an admitted checkpoint. Each bounded wave uses the same
       // schedule and cursor. Avoid serializing the entire candidate list on every wave.
       const finish=language&&target.finishWindow===true&&!!saved;
@@ -2927,6 +2967,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }while(!cancelled());
       if(cancelled())return;
       const {checkpoint,...payload}=result;
+      // Sort the tail once per reply, never per internal continuation wave.
+      if(payload.additionalItems)payload.additionalItems.sort(compareMatrixLanguageItems);
       const continuation=checkpoint?target.scanId:null;
       const next=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
       if(language)_matrixLanguageContinuation=next;
@@ -2935,9 +2977,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }catch(_){if(!cancelled())send({ok:false,reason:"scan-failed"});}
   }
 
-  // 🪟 matrix-window — read-only projection of the SAME axis matrix (row width = axis skip) as narrow column bands over one shared
-  // row window, so parallel occurrences that sit far apart in columns can be read side by side (research mode only, host-gated).
-  // No search, no ranking, no new Finding: letters and marks are taken from st.res/st.words occurrences already verified by the server.
+
+
+
   const MATRIX_WINDOW_MAX_ROWS=61,MATRIX_WINDOW_MAX_COLS=21,MATRIX_WINDOW_MAX_FOLD_COLS=121,MATRIX_WINDOW_MAX_BANDS=3,MATRIX_WINDOW_MAX_HITS=200;
   function matrixWindowLens(target){
     const t=target||{},reply=payload=>postHost({type:"lens",lens:"matrix-window",target:t,...payload});
@@ -3011,15 +3053,15 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
 
   const isAnon=()=>st.tier==="anon"&&!st.admin;   // מנהל (מקומי או מהאתר) לעולם לא נחשב אנונימי → אין שער
-  // 🔀 הצלבה = «החיפוש המוצלח» → לרשומים בלבד. זו הצורה החזקה (שתי מילים קצרות שנפגשות),
-  //    ולכן היא-היא מה שדורש רישום (החלטת צוריאל 21.7.2026: «לקרוא את ההסבר ולהירשם כדי לחפש מוצלח»).
+
+
   const canCross=()=>EXPR2029||!isAnon();
-  // אורח מקבל FREE_DEMO חיפושי-מילה חינם ל«טעימה» (שיראה שהכלי עובד) ואז נדרש רישום.
+
   const canRegular=()=>EXPR2029||!isAnon()||freeCount()<FREE_DEMO;
   function gate(reason){postHost({type:"gate",reason,count:freeCount(),limit:FREE_LIMIT});
     toast(reason==="cross"?"🔀 חיפוש מוצלב פתוח לרשומים — הירשמו בחינם להמשך":"🔒 סיימת "+FREE_LIMIT+" חיפושים חינם — הירשמו בחינם להמשך");}
   function logSearch(kind,term){postHost({type:"search",kind,term:term||st.raw,skip:(()=>{try{const h=occ();return isGov(h)?Math.abs(h.skip):0;}catch(e){return 0;}})(),scope:st.scope});}   // 🧬 G3: skip יוצא רק ממופע שאומת
-  // הודעות מהאתר-העוטף: עדכון דרגת-המשתמש (anon/registered/admin)
+
   window.addEventListener("message",e=>{const d=e.data;if(!d||d.source!=="sod-host"||e.source!==window.parent)return;   // G3: every host command must come from the exact parent window
     if(d.type==="engine-result"){const f=_engPending.get(d.requestId);if(f){_engPending.delete(d.requestId);f(d);}return;}   // 🧬 G3: תשובת מנוע-השרת (verify_batch)
     if(d.type==="preview-forms-batch"){
@@ -3200,12 +3242,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }else operationStatus(operation,"error","סוג החיפוש אינו נתמך.");
     }
     });
-  // 🤝 לחיצת-יד: במצב מוטמע הכלי «דופק» לעוטף «אני מוכן» עד שמגיעה הדרגה — סוגר את מרוץ-הטעינה
-  //    (העוטף עונה בדרגה; בלי זה מנהל/רשום שנטען-לאט היה נשאר anon ונחסם בטעות).
+
+
   if(EMBED){st.tier="anon";st.tierKnown=false;
     let n=0;const ping=()=>{postHost({type:"ready"});if(!st.tierKnown&&++n<8)setTimeout(ping,350);};ping();}
 
-  // ⏳ מד-חיווי לחיפוש בתנ״ך — החיפוש בתנ״ך כבד (1.2M אותיות) ולוקח רגע; מראים שהוא רץ + הזמן שחלף.
+
   let _sl=null,_slInt=null,_slT0=0,_slHide=null;
   const _now=()=>(window.performance&&performance.now?performance.now():Date.now());
   function showSearchLoad(){
@@ -3225,9 +3267,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     _slHide=setTimeout(()=>{try{if(_sl)_sl.classList.remove("on");}catch(e){}},950);
   }
   function clearSearchLoad(){clearInterval(_slInt);clearTimeout(_slHide);_slInt=null;_slHide=null;if(_sl)_sl.classList.remove("on","done");}
-  // 🔄 כפתור-חיפוש «עסוק» — עיגול-מסתובב + טקסט, משוב מיידי בכל חיפוש (כולל התורה המהירה)
+
   function goBusy(txt){go.disabled=true;go.innerHTML='<span class="btn-spin" aria-hidden="true"></span>'+txt;}
-  // 📊 צ׳יפ-מדדים אחרי חיפוש/פתיחה — נמצא ב-X שנ׳ · N מופעים · דילוג. ms=null → בלי זמן (פתיחת-צופן שמור).
+
   function hideSearchStat(){const el=document.getElementById("searchstat");if(el)el.style.display="none";}
   function showSearchStat(res,ms){
     if(!res||!res.hits||!res.hits.length){hideSearchStat();return;}
@@ -3321,9 +3363,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     },10);
   }
   function savedWordsInit(){return [];}
-  // A crossed search that ran to its end and found no meeting is still the current search (ZURIEL 18.11.2026): the earlier matrix closes
-  // and the state is the new terms with no occurrence. Before, nothing was committed, so the earlier pair stayed on screen and looked stuck.
-  // A request that failed or was cancelled still keeps the earlier matrix.
+
+
+
   function commitEmptyCross(operation,axis,partner,terms){
     if(operation)operation.committed=true;
     st.editId=null;st.editTerm=null;
@@ -3334,32 +3376,32 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     st.postUrl="";st.postTitle="";st.desc="";st.words=savedWordsInit();
     q.value=axis;updGem();render();hideSearchStat();
   }
-  // 🔎 חפש את השם שלך — כניסה אישית: מרוקן, ממקד, ואחרי החיפוש מציע אשכול סביב השם
+
   function startNameSearch(){st.nameMode=true;q.value="";q.placeholder="כתוב את שמך…";q.focus();
     if(simpleOpen())crosstoggle.click();toast("🔎 כתוב את שמך (או כל שם) ולחץ «חפש בתורה»");}
 
-  // 🔀 מנוע-התכנסות מוגדר (טהור): לכל מופע-ציר, בודק אילו מונחים נפגשים **צמוד** (סף-טוהר),
-  //    ומדרג לפי איכות = נדירות-המונח × אורך × צמידות (לא לפי כמות!) — כדי שמילים נפוצות לא ילכלכו.
-  //    כל אזור נשמר עם פירוט-מלא: לכל מונח דילוג/כיוון/מרחק/גימטריה + צירופי-גימטריה שווים.
-  // מטמון findAll (דטרמיניסטי) — מאיץ מאוד את ההתכנסות-החופשית שסורקת כל מונח בתור ציר
+
+
+
+
   const FA=new Map();
   function faMemo(w){const k=norm(w)+"@"+st.scope;let r=FA.get(k);if(!r){r=findAll(w,3000);r.vstate="CANDIDATE";FA.set(k,r);}return r;}   // 🧬 מועמדים-מקומיים בלבד — כל יציאה governed עוברת h.v==="MATCH"
-  // מטמון-קל לגשר (עד 400 מופעים) — findAll עוצר מוקדם למילים נפוצות → מהיר בהרבה מסריקה מלאה
+
   const FAB=new Map();
   function faBridge(w){const k=norm(w)+"@"+st.scope;if(FA.has(k))return FA.get(k);let r=FAB.get(k);if(!r){r=findAll(w,400);FAB.set(k,r);}return r;}
-  // 🧬 G3: prefetch מאומת — faMemo (סינכרוני, קוד-דירוג/גאומטריה) קורא מהמטמון אחרי שהמונחים אומתו בשרת.
+
   async function faVerified(w,operation){const k=norm(w)+"@"+st.scope,c=FA.get(k);
     if(c&&(c.vstate==="VERIFIED"||c.vstate==="LOCAL_NO_HIT")&&(!EXPR2029||!operation||c.ordered&&!c.ordered.error))return c;
     const [sample,page]=await Promise.all([discoverVerified(w,3000,operation),EXPR2029&&operation?orderedSearchPage(norm(w),st.scope,null,operation):Promise.resolve(null)]);
     const r=mergeOrderedHits(sample,page);if(operation?.status!=="cancelled"&&r.vstate!=="CANCELLED")FA.set(k,r);return r;}
   async function prefetchVerified(ws,operation){await Promise.all([...new Set(ws.map(norm).filter(x=>x.length>=2))].map(w=>faVerified(w,operation)));}
   function rarityOf(w){const r=faMemo(w);return r.capped?9999:r.hits.length;}
-  // 🎯 מודל-איכות אחיד (לפי צוריאל) — משמש גם באזורי-ההתכנסות וגם ב«איכות הצופן», כדי שהכוכבים יהיו זהים.
-  //   אות-ליד-אות (בלי פערים) + קרוב-לציר + נדיר = חזק. פערים ארוכים / רחוק / נפוץ = חלש. אלכסון/מאונך/מאוזן — לא משנה.
+
+
   const gridStep=(sk,S)=>{const rs=Math.round(sk/S),co=sk-rs*S;return Math.max(Math.abs(rs),Math.abs(co))||1;};  // 1=צמוד; גדול=פערים
   const gapF=s=>s<=1?1:s<=2?.55:s<=3?.35:s<=4?.22:s<=6?.14:s<=8?.09:.05;    // פער בין אותיות
   const proxF=c=>c<=0?1:c<=2?.8:c<=5?.55:c<=10?.3:.12;                       // מרחק מהציר
-  // Same cylindrical Manhattan metric used by finding ranking and cross cutoffs.
+
   function distanceToAnchors(positions,anchors,S){
     let m=1e9;
     for(const p of positions){const r=Math.floor(p/S),c=((p%S)+S)%S;
@@ -3370,12 +3412,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   const lenF=L=>Math.min(1.3,0.7+((typeof L==="string"?L.length:L)-2)*0.15);
   const rarF=c=>c<=1?1.4:c<=5?1.2:c<=30?1.05:c<=120?.95:c<=500?.85:.7;       // נדירות בתורה
   const starsFromTq=tq=>tq>=2.6?5:tq>=1.8?4:tq>=1.1?3:tq>=0.5?2:1;
-  // 🔭 מרחב-החיפוש הקנוני של ממצאים סמוכים (els_search_space_law).
-  //    מחזיר את **כל** הדילוגים שהגאומטריה של החלון מאפשרת עבור מונח באורך L — בלי whitelist,
-  //    בלי חורים, בשני הכיוונים (קבוצת-התאים זהה לשני הכיוונים ⇒ החוקיות אינה תלוית-כיוון).
-  //    קודמו (kS±2 · 1..8) כיסה 2%-19% מהמרחב החוקי והסתיר ממצאים אמיתיים בדילוגים 9..38.
-  //    חלון מלא-רוחב (cw>=S) → גלישת-עמודה חופשית ⇒ כל s עד maxS. חלון צר → העמודות הנצפות
-  //    חייבות ליפול ברצועה; זהו חיתוך L קשתות מעגליות שוות-אורך, ולכן די לבדוק את L נקודות-ההתחלה.
+
+
+
+
+
+
   const _spaceCache=new Map();
   function searchSpace(geo,L){
     const S=geo.S,c0=geo.c0,cw=geo.cw,r0=geo.r0,r1=geo.r1;
@@ -3397,10 +3439,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(_spaceCache.size>300)_spaceCache.clear();
     _spaceCache.set(key,out);return out;
   }
-  // 🧩 גוף-הבדיקה של מופע-ציר בודד — מופרד מ-crossFindMulti (ולא שונה בתוכן, רק חולץ) כדי
-  //    שאפשר יהיה להריץ אותו על צ'אנק של מופעים בכל Worker (crossFindMultiParallel, פרופיילינג
-  //    הראה ש-59%-77% מהזמן ב-n גבוה נשרף כאן/ב-prep) — בלי לשכפל לוגיקה, בלי מנוע שני.
-  //    ai = האינדקס הגלובלי של המופע ב-resA.hits (חובה לשמר גם כשמריצים צ'אנק, לא 0..chunk.length).
+
+
+
+
   function crossFindMultiHit(ah,ai,T2,pure,rar,axisBase,window=st){
     const rw=t=>{const c=rar.get(t);return c<=1?3:c<=5?2.2:c<=30?1.5:c<=120?1:c<=500?0.6:0.3;};
     const S=Math.abs(ah.skip);if(S<2)return null;
@@ -3446,14 +3488,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     meetings.sort((x,y)=>y.stars-x.stars||y.tq-x.tq||y.score-x.score||x.skip-y.skip);
     return {resA,meetings:meetings.slice(0,24),total:T2.length};
   }
-  // 🎯 בחירת-ציר סימטרית: לא משנה מה ימין ומה שמאל. הציר = המילה ה"גדולה" (הכי הרבה אותיות → דילוג
-  //    גדול יותר בד"כ → מכילה את השנייה בחלון). שובר-שוויון: גימטריה, ואז א״ב. תמיד אותה בחירה משני הכיוונים.
+
+
   function chooseAxis(words){
     const arr=[...new Set(words.map(w=>norm(w)).filter(w=>w.length>=2))];
     arr.sort((a,b)=>b.length-a.length || gem(b)-gem(a) || (a<b?-1:1));
     return arr[0]||norm(words[0]||"");
   }
-  // Same window matcher in bounded chunks. Geometry is frozen until the new result commits.
+
   async function crossFindBounded(A,terms,pure,window,operation,progress,epoch,previous=null){
     const resA=faMemo(A),T2=[...new Set(terms.map(norm))],rar=new Map(T2.map(t=>[t,rarityOf(t)]));
     const axisBase=rarF(resA.capped?9999:resA.hits.length)*lenF(A)*0.9;
@@ -3505,9 +3547,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       canContinue:r1.scanned<r1.available||r2.scanned<r2.available,
       truncated:r1.capped||r2.capped||r1.scanned<r1.available||r2.scanned<r2.available}};
   }
-  // Explicit Guided-only three-term request. Every displayed meeting is replayed through
-  // the canonical verifier; bounded omissions are never a corpus-wide negative.
-  // Previous Research tool: search the already admitted meetings, never the full corpus.
+
+
+
   function crossThirdAxisCandidates(zone,requested,radius,window=st,limit=4){
     const term=norm(requested),result=zone?.axis&&st.crossResCache?st.crossResCache[zone.axis]:st.res,axisHit=result?.hits?.[zone?.occ];
     if(!isGov(axisHit)||term.length<2||term===norm(zone.axis||st.raw)||(zone.detail||[]).some(detail=>norm(detail.t)===term))return[];
@@ -3661,7 +3703,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         go.disabled=false;go.textContent=goLabel();if(xr){xr.disabled=false;updateXrunLabel();}toast("ההצלבה לא הושלמה. אפשר לנסות שוב.");}
     },10);
   }
-  // 🔀 מצב פשוט — שני מונחים. **סימטרי**: מריץ את שני הכיוונים ובוחר את זה שמוצא (בו השני נכנס למטריצה).
+
   function runCrossSimple(A,B,pure=18,operation){
     const requestSeq=_matrixRequestSeq;
     goBusy("מצליב…");
@@ -3710,8 +3752,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }catch(e){if(requestSeq!==_matrixRequestSeq)return;go.disabled=false;go.textContent=goLabel();operationStatus(operation,"error","ההצלבה לא הושלמה. אפשר לנסות שוב.");}
     },10);
   }
-  // 🧭 התכנסות חופשית (מצב-על נפרד): אין ציר קבוע — כל מונח מנוסה בתור ציר, כל האזורים ממוזגים.
-  //    ככה לא מפספסים התכנסות שצמודה סביב מונח אחד גם אם רופפת סביב אחר. יקר יותר → פונקציה נפרדת.
+
+
   function crossFindFree(terms,pure){
     const Tn=[...new Set(terms.map(norm).filter(t=>t.length>=2))];
     if(Tn.length<2)return {zones:[],resCache:{},total:Tn.length};
@@ -3733,14 +3775,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const zones=[...seen.values()].sort((a,b)=>b.stars-a.stars||b.tq-a.tq||b.score-a.score).slice(0,24);
     return {zones,resCache,total:Tn.length};
   }
-  // ⚡ גרסה מקבילה של crossFindFree — אותו מנוע בדיוק, לא מנוע שני: קוד ה-Worker נבנה מ-toString()
-  //    של norm/lb/fwd/findAll/gem/bookOf/gridStep/gapF/proxF/lenF/rarF/starsFromTq/searchSpace/
-  //    crossFindMulti/faMemo/rarityOf — אותן פונקציות בדיוק שרצות ב-thread הראשי. crossFindFree
-  //    מריץ n סבבי-ציר בלתי-תלויים ברצף על thread אחד (מדוד: n=4 ≈ 12 שנ׳, n=8 נתקע/לא מסתיים) —
-  //    כאן הם מפוזרים על בריכת-Workers, כל סבב-ציר מוזרע עם תוצאות findAll שכבר חושבו פעם אחת
-  //    (שלב 1, גם הוא מפוזר) כדי לא לחשב את אותו findAll פעמיים. שלב 3 (מיזוג/דירוג) מועתק
-  //    verbatim מ-crossFindFree כדי להבטיח בדיוק אותם ממצאים/דירוג/geometry. נופל-בחזרה ל-
-  //    crossFindFree הסינכרוני בכל כשל (Worker/Blob חסום, שגיאה כלשהי).
+
+
+
+
+
+
+
+
   let _xfWorkers=null;
   function xfWorkers(){
     if(_xfWorkers)return _xfWorkers;
@@ -3810,8 +3852,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     });
     promise.catch(()=>{});return promise;
   }
-  // 🔁 init נשלח לבריכה רק כשההיקף (SN) באמת השתנה מאז הפעם האחרונה — לא בכל קריאה (T=1.2M תווים,
-  //    שולחים unicode פעם אחת לכל שינוי-היקף, לא לכל findAllAdaptive/crossFindMultiParallel).
+
+
   let _xfInitedSN=null;
   async function ensureXfInit(){
     const pool=xfWorkers();if(!pool)return null;
@@ -3822,14 +3864,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     _xfInitedSN=sn;
     return pool;
   }
-  // 🔬 findAll מותאם (probe→parallel-רק-אם-צריך): לפני מגעים ב-fwd() גילינו (מדוד, לא ניחוש) ש-
-  //    הערכת-עלות מראש (PiLen×PjLen×g) לא מבחינה בין מילה שתיתפס-מהר (מגיעה ל-cap) למילה פתולוגית
-  //    (לעולם לא capped) — שתיהן יכולות לקבל אותה הערכת-worst-case בסדר-גודל דומה, כי ההבדל תלוי
-  //    לגמרי בכמה-מהר נמצא cap, וזה לא ידוע מראש. לכן: Worker תמיד קודם *בודק בפועל* — סורק "probe"
-  //    (עד XF_PROBE_SIZE מ-Pi, נדיב-דיו לתפוס גם מילים בינוניות כמו "בן דוד"). אם ה-probe הגיע ל-cap
-  //    או סרק את כל Pi — סיימנו בסיבוב-Worker אחד, בדיוק כמו findAll רגיל, בלי תוספת. רק אם ה-probe
-  //    *לא הספיק* (לא capped, ועדיין יש Pi) — זה אישור-בפועל שהמילה כבדה-אמת, ואז מפוצלים להמשך
-  //    מקבילי (fwdParallel) מנקודת-העצירה, לא מ-0 — אין עבודה כפולה. תורה לעולם לא עוברת כאן.
+
+
+
+
+
+
+
+
   const XF_PROBE_SIZE=12000;
   async function findAllAdaptive(raw,cap){
     const t=norm(raw);
@@ -3877,12 +3919,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       return {hits,capped,t};
     }catch(e){if(e?.name==="AbortError")throw e;console.error("findAllAdaptive failed, falling back to sync",e);return findAll(raw,cap);}
   }
-  // 🌊 המשך-סריקה מקבילי, גלי (wave), מ-startOffset (איפה שה-probe עצר) עד סוף Pi — לא מ-0.
-  //    כל גל = עד nWorkers צ'אנקים-רצופים-בסדר-Pi, נשלחים במקביל, אבל *מאושרים* (מצטרפים ל-hits)
-  //    רק בסדר-Pi המקורי (לא סדר-סיום Worker) — ברגע ש-cap מתמלא, מפסיקים לחכות/לצרף גלים הבאים
-  //    (עבודה שכבר בתעופה מתבזבזת ברקע, אבל לא נכנסת לתוצאה — "התעלמות", לא termination אמצע-לולאה
-  //    כדי לא לגעת בלולאת-fwdScan עצמה עם בדיקות-ביטול). chunkSize קטן-יחסית (total/(nW*8)) כדי
-  //    שגל ראשון לא "יבזבז" יותר מ-1/8 מ-Pi על מילה שהייתה נתפסת מוקדם יותר בגרסה הסינכרונית.
+
+
+
+
+
+
   async function fwdParallel(tt,cap,hits,orient,stt,setup,pool,startOffset){
     const total=setup.Pi.length,nW=pool.workers.length;
     const chunkSize=Math.max(500,Math.ceil((total-startOffset)/(nW*8)))||1;
@@ -3899,14 +3941,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }
     }
   }
-  // ⚡ גרסה מקבילה של crossFindMulti (מצב-ציר-קבוע, runCross) — אותו מנוע בדיוק (crossFindMultiHit/
-  //    findAll מועתקים verbatim דרך toString(), לא מנוע שני), אותה בריכת-Workers כמו crossFindFreeParallel.
-  //    פרופיילינג-בדפדפן (לא ניחוש) הראה ששני שלבים בולעים את רוב הזמן ב-crossFindMulti: (1) ה-"prep"
-  //    (faMemo/rarityOf לציר+לכל מונח — קריאות findAll עצמאיות) שיכול להגיע ל-77% מהזמן ב-n=8/תנ״ך
-  //    כשמונח אחד ארוך/נדיר; (2) לולאת-הדילוגים הפנימית שיכולה להגיע ל-59% ב-n גבוה בתורה. שני אלה
-  //    בלתי-תלויים (מונח-למונח, מופע-למופע) ולכן מפוזרים על הבריכה: שלב 1 = אותו precomputation-חד-פעמי
-  //    שכבר הוכח יעיל ב-crossFindFreeParallel; שלב 2 = פיצול מופעי-הציר לצ'אנקים על אותם Workers.
-  //    crossFindFreeParallel עצמו לא נגע — משאיר את הלוגיקה שכבר הוכחה כמבוקש.
+
+
+
+
+
+
+
+
   async function crossFindMultiParallel(A,terms,pure,maxOcc){
     pure=pure||8;maxOcc=maxOcc||150;
     const T2=[...new Set(terms.map(norm).filter(t=>t.length>=2))];
@@ -3992,9 +4034,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         go.disabled=false;go.textContent=goLabel();if(xr){xr.disabled=false;updateXrunLabel();}toast("ההצלבה לא הושלמה. אפשר לנסות שוב.");}
     },10);
   }
-  // 🔄 «מכל הצדדים / אופציות פנימיות» — סורק את השם לאורך ולרוחב **וגם** בכל חילופי-האותיות הפנימיים שלו
-  //    (אתב״ש · אלב״ם · אבג״ד · היפוך) כצירים נוספים, וגם מנסה התכנסות של הצורות זו-על-זו. עדות, לא ניבוי.
-  //    חי בעדשת «🔄 מכל-הצדדים» (אזור-הניסוי), פועל על המטריצה הנוכחית.
+
+
+
   function sidesForms(A){const base=norm(A),raw=[{name:"מקורי",w:base}];
     MIRRORS.forEach(m=>{const w=norm(m.f(A));if(w.length>=2)raw.push({name:m.n,w});});
     const forms=[],seen=new Set();raw.forEach(f=>{if(!seen.has(f.w)){seen.add(f.w);forms.push(f);}});return forms;}
@@ -4033,13 +4075,13 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       toast("🔄 "+heb(zones.length)+" אזורים מ־"+heb(forms.length)+" צדדים ("+heb(nS)+" צורות של השם) · הטוב: "+zones[0].stars+"★ · צד: "+zones[0].side);
     },10);
   }
-  // ═══ 🧬 FORMS — פיצול/איחוד (Pass 2, מקור: els-work-area 2dbb658f, מותאם למבנה הנוכחי — לא raw
-  //     merge). {A,reverse(A)} × {B,reverse(B)} × {AB,BA} = עד 8 צורות-מחקר של שני-טוקנים. ⛔ אין
-  //     מנוע חיפוש שני — כל צורה זורמת אל findAll/findAllAdaptive הקנוני (כולל תיקוני Pass 1:
-  //     בידוד-כיוונים + scopeRange). זיווג-היפוך: findAll סורק כיוון+היפוכו בקריאה אחת ⇒ 8 צורות
-  //     = 4 קריאות-מנוע. sidesForms/MIRRORS הקיימים (מראות אתב״ש וכו') לא נגעו בהם — יכולת נפרדת.
+
+
+
+
+
   const _rev=s=>s.split("").reverse().join("");
-  // פיצול-לטוקנים: שתי מילים = A ו-B. שלוש ומעלה → A=הראשונה, B=כל השאר (עקבי עם splitToCross).
+
   function _formTokens(input){
     const parts=String(input||"").trim().split(/\s+/).filter(Boolean);
     if(parts.length<2)return null;
@@ -4062,14 +4104,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }
     }
   };
-  // מריץ גנרטור מהמרשם ומסיר כפילויות-engine_input (הצורה הראשונה שנוצרה מנצחת).
+
   function formsOf(kind,input){
     const g=FORMS[kind];if(!g)return [];
     const out=[],seen=new Set();
     for(const f of g.gen(input)){if(!f.w||f.w.length<2||seen.has(f.w))continue;seen.add(f.w);out.push(f);}
     return out;
   }
-  // 🔗 זיווג-היפוך: כל זוג {צורה,היפוכה} מקבל נציג אחד; ממצאי dir=+1 שייכים לנציג, dir=-1 להיפוכו.
+
   function formPairs(forms){
     const byW=new Map(forms.map(f=>[f.w,f])),pairs=[],done=new Set();
     for(const f of forms){
@@ -4080,8 +4122,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }
     return pairs;
   }
-  // ⏳ overlay גנרי-שלבים (נפרד מ-_sl/showSearchLoad הקיים — אין הנחת-מבנה משותפת, אותה מחלקת-CSS
-  //    .searchload בלבד לעקביות ויזואלית). paintThen מבטיח שהשלב-הבא נצבע *לפני* חסימת-הסריקה.
+
+
   let _stageSl=null;
   function _stageEnsure(){
     if(!_stageSl){_stageSl=document.createElement("div");_stageSl.className="searchload";
@@ -4097,9 +4139,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   function hideStage(){if(_stageSl)_stageSl.classList.remove("on");}
   const paintThen=fn=>{try{requestAnimationFrame(()=>setTimeout(fn,0));}catch(e){setTimeout(fn,16);}};
 
-  // ── 🧬 הרצת צורות-הפיצול דרך המנוע הקנוני ────────────────────────────────────────
-  //  📖 ברירת-המחדל = תורה בלבד (מהיר). Deep=true → כל התנ״ך, ואז דרך findAllAdaptive (Pass 1:
-  //  probe→parallel-רק-אם-צריך) — לא sync, בדיוק כמו כל חיפוש-תנ״ך אחר במנוע. אין findAll חדש.
+
+
+
   const FORMS_CAP=4000;
   function formsPanel(){
     let el=document.getElementById("formsout");
@@ -4165,9 +4207,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const db=el.querySelector(".fo-deep");if(db)db.onclick=()=>runForms(input,true);
   }
   function hideForms(){const el=document.getElementById("formsout");if(el){el.style.display="none";el.innerHTML="";}_formsShown=new Set();}
-  // 🌉 גשר דו-מונחי (הצלבה הפוכה): נותנים שני מונחים → המנוע מוצא **לבד** את מילת-הציר (מהמאגר)
-  //    שסביבה **שניהם** מתכנסים הכי צמוד. במקום «איפה הם סביב ציר שנתתי» — «איזה ציר הכי מאחד אותם». עדות, לא ניבוי.
-  // מילות-מפתח מגשרות — רשימה אוצרת (נושאים/שמות/מקומות/ספירות) לגשר מהיר וטהור
+
+
+
   const BRIDGE_CANDS=["משיח","גאולה","גואל","בן דוד","דוד","ציון","ירושלים","מקדש","הר הבית","תורה","משה","אהרן","אליהו","קץ","ישועה","נחמה","אמת","אמונה","תשובה","שכינה","נצח","חסד","גבורה","תפארת","מלכות","כתר","חכמה","בינה","יסוד","אור","נשמה","שלום","ברית","נחש","עמלק","נביא","צדיק","קדוש","אהבה","רחמים","צדק","משפט","ברכה","סוד"];
   function runBridge(A,B){
     supersedeNativeOperations();const requestSeq=_matrixRequestSeq;
@@ -4203,7 +4245,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       toast("🌉 "+heb(uniqW)+" מילים מגשרות בין «"+A+"» ל«"+B+"» · הכי חזק: «"+zones[0].axis+"» ("+zones[0].stars+"★)");
     },10);
   }
-  // פותח אזור-התכנסות: קופץ למופע-הציר וטוען את המונחים שנמצאו שם כממצאים צבעוניים
+
   function openZone(i,operation){
     if(!st.crossMeetings||!st.crossMeetings.length)return;const n=st.crossMeetings.length;st.crossIdx=(i+n)%n;
     if(!operation)supersedeNativeOperations();
@@ -4219,8 +4261,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
   const openMeeting=openZone;   // תאימות: ניווט ‹/› בכותרת
 
-  // 🪞 עדשת-מראות — חילופי-אותיות (תמורה). גלגול-אותיות של מילה → מילה אחרת, שנחפש אם צפה באזור.
-  //    זו תמורת-אותיות (מפה קבועה), לא גימטריה. באתר החי אפשר לחבר גם לפונקציות atbash_calc/kadmi.
+
+
   const ALEF="אבגדהוזחטיכלמנסעפצקרשת";
   const cipher=(w,map)=>norm(w).split("").map(ch=>{const i=ALEF.indexOf(ch);return i<0?ch:map(i);}).join("");
   const MIRRORS=[
@@ -4229,7 +4271,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     {n:"אבג״ד", f:w=>cipher(w,i=>ALEF[(i+1)%22])},
     {n:"הפוך",  f:w=>norm(w).split("").reverse().join("")},
   ];
-  // חיפוש מילה בתוך החלון-הנראה הנוכחי (blockOf) — מחזיר את המופע הקרוב-ביותר לציר, או null
+
   function findInBlock(t){
     t=norm(t);if(!hasGov(st.res)||t.length<2)return null;
     const b=blockOf(),S=b.S,c1=b.c0+b.cw,L=t.length,rc=p=>[Math.floor(p/S),((p%S)+S)%S];
@@ -4244,12 +4286,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         if(!best||cc<best.cost)best={skip:sk,dir:d,cost:cc,positions:pos};}}
     return best;
   }
-  // הוספת מילה שעדשה מצאה — כממצא צבוע במטריצה
+
   function addLensWord(w){const t=norm(w);if(st.words.some(x=>x.t===t)||st.words.length>=MAX_FINDING_WORDS)return;
     const used=st.words.map(x=>x.color);st.words.push({t,color:PALETTE.find(c=>!used.includes(c))||PALETTE[st.words.length%PALETTE.length],hits:[],total:0});render();}
 
-  // 🔬 מערכת עדשות-מחקר — רישום מודולרי. כל עדשה = תוסף שמצייר על התוצאה הנוכחית. לא כפתור קבוע במסך.
-  //    להוסיף עדשה בעתיד = רק להוסיף לרשומה כאן (id/icon/name/render). המסך הראשי לא משתנה.
+
+
   function lensMirror(box){
     if(!hasGov(st.res)){box.innerHTML='<div class="lens-empty">חפש מילה קודם — העדשה פועלת על התוצאה.</div>';return;}
     const axisN=norm(st.raw);
@@ -4263,7 +4305,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       out.appendChild(row);});
     if(!any){const f=document.createElement("div");f.className="mirror-foot";f.textContent="אף מראה לא צפה בחלון הזה. נסה מופע/אזור אחר.";out.appendChild(f);}
   }
-  // 🌌 עדשת חיפוש-סביבתי — סורקת את המאגר ומחזירה כל מילה שצפה כדילוג ברדיוס R מהציר (לא רק על הקו)
+
   function scanNeighborhood(R){
     if(!hasGov(st.res))return [];
     const b=blockOf(),S=b.S,c1=b.c0+b.cw,rc=p=>[Math.floor(p/S),((p%S)+S)%S];
@@ -4300,7 +4342,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     slider.addEventListener("input",()=>{st.lensRadius=+slider.value;rv.textContent=slider.value;draw();});
     draw();
   }
-  // 🧩 עדשת תבניות (Wildcards) — סורקת את החלון למילים התואמות תבנית עם ? (אות כלשהי). «שורש עם אות חסרה».
+
   const patNorm=s=>s.split("").map(ch=>ch==="?"?"?":norm(ch)).join("");
   function scanPattern(pat){
     if(!hasGov(st.res))return [];
@@ -4337,7 +4379,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     box.querySelector(".pat-go").onclick=run;inp.addEventListener("keydown",e=>{if(e.key==="Enter")run();});
     if(st.lensPat)run();
   }
-  // ⚓ עדשת עוגנים — מלבישה את מערכת-העוגנים של סוד 1820 על מפת-הדילוגים: גימטריה/דילוג שהם מספר-עוגן מוכר.
+
   const ANCHORS={26:"הוי״ה",86:"אלהים",13:"אחד / אהבה",25:"יהי",72:"חסד · ע״ב",91:"אמן",112:"יב״ק",
     182:"יעקב",232:"ד׳ שמות",248:"אברהם · רמ״ח",314:"שדי",345:"משה · השם",358:"משיח · נחש",541:"ישראל",
     611:"תורה",620:"כתר",1820:"שם הוי״ה בתורה · סוד 1820"};
@@ -4363,9 +4405,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         row.querySelector(".m-add").onclick=()=>addLensWord(w.term);wrap.appendChild(row);});
       box.appendChild(wrap);}
   }
-  // 🏅 עדשת חתימת-אזור — מדד-תהודה: סוכמת כמה אותות מדידים יש באזור (עוגנים/מראות/שכונה/צמידות/שוויון).
-  //    מדידה בלבד — לא קובעת משמעות. מאחדת את כל שאר העדשות למספר אחד + פירוק שקוף.
-  // מדד-חתימה משותף (משמש את עדשת-החתימה וגם את «חקור בשבילי»)
+
+
+
   function computeSignature(){
     const S=Math.abs(occ().skip),axisN=norm(st.raw);
     let anchors=0;if(ANCHORS[gem(st.raw)])anchors++;if(ANCHORS[S]||SIGNIFICANT.has(S))anchors++;
@@ -4389,7 +4431,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const level=total>=75?"תהודה גבוהה מאוד":total>=55?"תהודה גבוהה":total>=35?"תהודה בינונית":total>=18?"תהודה נמוכה":"תהודה מזערית";
     return {total,level,comp};
   }
-  // ניקוד-עוצמה אחיד לממצא בודד (0-99) — צמידות×קרבה×נדירות + בונוס-עוגן/מראה
+
   function strengthOf(f){const S=Math.abs(occ().skip),step=gridStep(Math.abs(f.skip),S);
     let s=gapF(step)*proxF(f.cost)*rarF(rarityOf(f.term))*lenF(f.term)*25;
     if(f.anchor)s+=25;if(f.mirror)s+=15;return Math.min(99,Math.round(s));}
@@ -4403,8 +4445,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     html+='<div class="sig-note">המדד סוכם אותות מדידים באזור (כמה עוגנים/מראות/מילים/צמידות/שוויונות). <b>ציון גבוה = הרבה קורה כאן</b> — לא קביעת משמעות. עדות, לא ניבוי.</div>';
     box.innerHTML=html;
   }
-  // 🔬 החוקר האוטונומי («חקור בשבילי») — לחיצה אחת מריצה את כל העדשות, סורקת בזמן-אמת, ומדרגת ממצאים.
-  //    המשתמש לא בוחר עדשות — מקבל מסלול-מחקר במקום אוסף תוצאות. עדות, לא ניבוי.
+
+
   function lensDirector(box){
     if(!hasGov(st.res)){box.innerHTML='<div class="lens-empty">חפש מילה קודם — החוקר פועל על התוצאה.</div>';return;}
     box.innerHTML='<div class="lens-title">🔬 חקור בשבילי — סריקת מחקר אוטומטית של «'+st.raw+'» <span class="lens-note">בודק את התוצאה בכל הכלים ומדרג את החזק · עדות, לא ניבוי</span></div>'+
@@ -4433,7 +4475,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       })();
     };
   }
-  // 🔭 המשך-הציר — קורא את קו-הצופן המורחב של הציר (לפני/אחרי, אותו דילוג) ומחזיר מילים שיושבות עליו.
+
   function scanAxisLineNow(){
     if(!hasGov(st.res))return [];
     const hit=occ(),S=Math.abs(hit.skip),step=S*hit.dir,EXT=130;
@@ -4444,7 +4486,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     for(const raw of DICT){const t=norm(raw);if(t.length<3||t===axisN||seen.has(t))continue;if(lineStr.indexOf(t)>=0){seen.add(t);found.push(raw);}}
     return found;
   }
-  // 🧠 החוקר — סריקה מעמיקה: המשך-הציר + כל השיטות על הרצף + עוגנים/שכונה, מדרג, וממליץ כיוון.
+
   function lensResearcher(box){
     if(!hasGov(st.res)){box.innerHTML='<div class="lens-empty">חפש מילה קודם — החוקר פועל על התוצאה.</div>';return;}
     box.innerHTML='<div class="lens-title">🧠 החוקר — סריקה מעמיקה של «'+st.raw+'» <span class="lens-note">כולל קריאת המשך-הציר בכל השיטות · עדות, לא ניבוי</span></div><button class="dir-go res-go" style="background:linear-gradient(180deg,#c026d3,#9d1bb0)">▶ הפעל את החוקר</button><div class="dir-out"></div>';
@@ -4481,7 +4523,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       })();
     };
   }
-  // 🧭 עדשת מסלול-גילוי — מסע מממצא לממצא בתוך החלון, עם **סיבה על כל חץ** (מראה/גימטריה/עוגן/קרבה).
+
   function scanCandidates(){
     if(!hasGov(st.res))return [];
     const b=blockOf(),S=b.S,c1=b.c0+b.cw,rc=p=>[Math.floor(p/S),((p%S)+S)%S];
@@ -4532,7 +4574,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       });
     };
   }
-  // 🌡️ גילוי אוטונומי — המנוע מחפש לבד: מונחי-מפתח בדילוגי-עוגן/מובהקים → מדרג את האזורים החזקים בתורה.
+
   const DISCOVER_SEEDS=["משיח","גאולה","תורה","ישראל","אלהים","יעקב","אברהם","משה","דוד","מלך","ירושלים","מקדש","אליהו","נחש","אמת","צדיק","קץ","בן דוד","גואל","ציון"];
   function discoverHotAreas(){
     const areas=[];
@@ -4562,8 +4604,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
           row.innerHTML='<span class="dir-score">'+a.score+'</span><b class="m-word">'+a.term+'</b><span class="m-stat on">דילוג '+heb(a.skip)+(a.anchor?' 🎯 '+a.anchor:(a.nt?' · '+a.nt.tag:''))+' · '+a.book+'</span><button class="mini disc-open">פתח →</button>';
           row.querySelector(".disc-open").onclick=()=>loadDiscovery(a);out.appendChild(row);});},30);};
   }
-  // 🔄 עדשת «מכל-הצדדים» (אזור-הניסוי) — סורקת את הציר הנוכחי לאורך ולרוחב ובכל חילופי-האותיות הפנימיים שלו.
-  //    מריצה את runCrossSides על המטריצה הנוכחית; התוצאות נפתחות כאזורי-התכנסות עשירים (עם הסינונים וה-AI).
+
+
   function lensSides(box){
     if(!hasGov(st.res)){box.innerHTML='<div class="lens-empty">חפש שם/מילה קודם — העדשה סורקת אותו מכל הצדדים.</div>';return;}
     const axis=st.raw,forms=sidesForms(axis);
@@ -4581,8 +4623,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     box.querySelector(".sides-addb").onclick=add;inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();add();}});
     box.querySelector(".sides-go").onclick=()=>runCrossSides(axis,st.sidesTerms);
   }
-  // 🧩 מנוע-השערות — מציג 3 השערות מתחרות על הציר הנוכחי, כל אחת עם ראיות מדידות ואחוז-ביסוס.
-  //    «אחוז» = חוזק-הראיות שנמדדו במנוע, לא הסתברות-לאמת ולא ניבוי. עדות בלבד.
+
+
   const HSEEDS=["משיח","גאולה","תורה","ישראל","אלהים","דוד","מלך","אמת","קץ","גואל","אליהו","ירושלים","מקדש","נחש","צדיק"];
   function buildHypotheses(){
     const axis=st.raw,axisN=norm(axis),res=faMemo(axis),rar=res.capped?9999:res.hits.length;
@@ -4693,7 +4735,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   function refreshLenses(){if(labOpen())renderLensPanels();}
   labtoggle.onclick=()=>{if(isLocked()){lockToast();return;}const on=!labOpen();labpanel.style.display=on?"":"none";labtoggle.classList.toggle("on",on);
     if(on){renderLensChips();renderLensPanels();if(simpleOpen()){qb.style.display="none";qb.value="";crosstoggle.classList.remove("on");}if(advOpen()){crosspanel.style.display="none";advtoggle.classList.remove("on");}}};
-  // 🔒 נעילת כלי-מחקר כבדים (מתקדם + עדשות) למצב-מנהל. מנגנון אחד — קל לפתוח בעתיד לפי דרגה.
+
   function isLocked(){return !st.admin;}
   function lockToast(){toast("🔒 כלי-מחקר מתקדם — זמין במצב מנהל");}
   function updateLockUI(){
@@ -4702,7 +4744,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       b.classList.toggle("locked",lk);b.textContent=(lk?"🔒 ":"")+base;});
   }
 
-  // טעינת מטריצה שמורה (מערכת או משתמש): קובע מילה, קופץ לדילוג השמור, וטוען ההצטלבויות
+
   async function loadMatrix(item,filmTimes,loadKey=null,progressiveOpen=false,interactionId=null){
     const requestSeq=++_matrixRequestSeq;
     const operation={interactionId};
@@ -4740,7 +4782,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         const key=hitKey(selected);
         const hits=extra.hits.map(hit=>hitKey(hit)===key?selected:hit);
         if(!hits.includes(selected))return;
-        st.res={...extra,hits};
+        // Enrich the same verified replay. Replacing its identity invalidates a
+        // concurrent lexicon scan (or its checkpoint) even with the same axis.
+        Object.assign(result,extra,{hits});
         st.occ=hits.indexOf(selected);
         render();
       }
@@ -4854,8 +4898,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return fastOpen?()=>{restoreWords();render();}:true;
   }
 
-  // ── 🔗 שיתוף · 🖼️ תמונה · 🎬 סרט ──────────────────────────────────────────
-  // 🔗 קידוד/פענוח הצופן ל-hash (שם·דילוג·ממצאים) — מי שפותח את הקישור רואה בדיוק את אותו צופן.
+
+
   function encodeMatrix(){try{const o={t:st.raw,s:Math.abs(occ().skip),w:st.words.map(w=>({t:w.t,c:w.color}))};if(st.scope==="tanakh")o.sc="tanakh";if(st.postUrl){o.p=st.postUrl;o.pt=st.postTitle||"";}
     return "m="+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(o)))));}catch(e){return "";}}
   function decodeMatrix(h){try{const m=/[#&?]m=([^&]+)/.exec(h||"");if(!m)return null;
@@ -4863,7 +4907,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return {name:o.t,term:o.t,skip:o.s,words:(o.w||[]).map(x=>({t:x.t,color:x.c})),postUrl:o.p||"",postTitle:o.pt||"",scope:o.sc==="tanakh"?"tanakh":"torah"};}catch(e){return null;}}
   function copyText(t){let ok=false;try{const ta=document.createElement("textarea");ta.value=t;ta.style.position="fixed";ta.style.top="0";ta.style.opacity="0";document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand("copy");document.body.removeChild(ta);}catch(e){}
     if(!ok&&navigator.clipboard){try{navigator.clipboard.writeText(t);ok=true;}catch(e){}}return ok;}
-  // ➕ 1ב — שיתוף המילים שסומנו כתגובת-מחקר על הצופן הפתוח (עץ אחד: תרומה על הקיים, לא צופן חדש).
+
   function shareFinding(){
     if(!st.cipherSlug){toast("שמור את הצופן קודם כדי לשתף ממצא");return;}
     const words=st.words.map(w=>w.t).filter(Boolean);
@@ -4871,15 +4915,15 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     postHost({type:"contribute",slug:st.cipherSlug,axis:st.raw,words});
     toast("➕ נשלח כתגובת-מחקר על הצופן");
   }
-  // 🖼️ הורדת כרטיס-השיתוף הרחב (1200×630) — לשליחה ידנית כתמונה (גיבוי-דסקטופ / כשאין שיתוף-קובץ).
+
   function shareDownloadCard(){
     const c=buildShareCard();if(!c){toast("חפש מטריצה קודם");return;}
     try{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="צופן-"+(st.raw||"code").replace(/\s+/g,"-")+".png";document.body.appendChild(a);a.click();a.remove();
       toast("🖼️ כרטיס-הצופן נשמר — שלח אותו בוואטסאפ/רשתות");}catch(e){toast("לא ניתן לשמור תמונה בדפדפן הזה");}
   }
-  // 🔗 שיתוף הצופן — מהכלי, אוטומטית עם תמונה. מרנדר כרטיס 1200×630 ומשתף אותו כ**קובץ-תמונה** דרך
-  //    Web Share (וואטסאפ/רשתות מקבלים את הבאנר עצמו) — עובד גם לצופן שעדיין לא נשמר. הקישור: העמוד
-  //    הקנוני /codes/:slug אם הצופן שמור (יש לו OG), אחרת קישור-hash עצמאי. גיבוי: תיבה עם קישור+הורדת-תמונה.
+
+
+
   async function shareLink(){
     if(!hasGov(st.res)){toast("חפש מטריצה קודם");return;}
     const canonical=st.cipherSlug?("https://sod1820.co.il/codes/"+encodeURIComponent(st.cipherSlug)):null;
@@ -4908,7 +4952,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     ov.querySelector(".sh-img").onclick=shareDownloadCard;
     const close=()=>ov.remove();ov.querySelector(".sh-close").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
   }
-  // 🔗 מנהל — קשירת המטריצה לפוסט באתר (סוד 1820). נשמר עם המטריצה בגלריה.
+
   function linkToPost(){
     const ov=document.createElement("div");ov.className="shareov";
     ov.innerHTML='<div class="sharebox"><h3>🔗 קשר לפוסט באתר</h3><p>הדבק קישור לפוסט ב-sod1820.co.il שמדבר על הצופן. יופיע כפתור «📖 לקריאת הפוסט» על המטריצה. אחר-כך לחץ «שמור לתיק המחקר» כדי לקבע.</p>'+
@@ -4918,9 +4962,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     ov.querySelector(".sh-copy").onclick=()=>{const u=inp.value.trim();if(u&&!/^https?:\/\//.test(u)){toast("קישור חייב להתחיל ב-http/https");return;}st.postUrl=u;st.postTitle=ti.value.trim();ov.remove();render();toast(u?"🔗 קושר — לחץ «שמור לתיק המחקר» כדי לקבע":"הקישור הוסר");};
     const close=()=>ov.remove();ov.querySelector(".sh-close").onclick=close;ov.onclick=e=>{if(e.target===ov)close();};
   }
-  // 🖼️ ציור הצופן הנוכחי ל-canvas והורדה כ-PNG (עובד לגמרי בכלי, בלי רשת).
+
   function roundRectP(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
-  // 🎴 מנוע-כרטיס-הצופן — בונה את הכרטיס המעוצב ל-canvas ומחזיר אותו (מקור אחד לתמונה: הורדה · שמירה · OG).
+
   function buildCipherCanvas(){
     if(!lastBlock||!hasGov(st.res))return null;
     const b=lastBlock,S=b.S,{colorMap,startSet}=colorSets();
@@ -4963,8 +5007,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     x.fillStyle=PP.site;x.font="600 13px Arial,sans-serif";x.fillText("sod1820.co.il",W/2,H-12);
     return c;
   }
-  // 🎴 כרטיס-שיתוף רחב 1200×630 (יחס WhatsApp/פייסבוק) — המטריצה כ«באנר» עם מיתוג. מקור-אמת לתמונת-השיתוף:
-  //    נשמר כ-image_url (→ OG פר-צופן) וגם נשלח ישירות כקובץ-תמונה בשיתוף-מהכלי. עדות — לא ניבוי.
+
+
   function buildShareCard(){
     if(!lastBlock||!hasGov(st.res))return null;
     const b=lastBlock,S=b.S,{colorMap,startSet}=colorSets();
@@ -5010,10 +5054,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     try{const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download="הצופן-"+(st.raw||"code").replace(/\s+/g,"-")+".png";document.body.appendChild(a);a.click();a.remove();
       toast("🖼️ התמונה נשמרה — אפשר לשלוח בוואטסאפ/רשתות");}catch(e){toast("לא ניתן לשמור תמונה בדפדפן הזה");}
   }
-  // 🎬 סרט-הצופן — חשיפה מדורגת: הציר ואז כל ממצא נדלק אחד-אחד עד התמונה המלאה. מהירות נשלטת (st.filmSpeed).
+
   let _revealTimers=[];
   function stopReveal(){cancelRevealArm();_revealTimers.forEach(clearTimeout);_revealTimers=[];if(lastGrid)lastGrid.querySelectorAll(".mc.rv-hide,.mc.rv-pop").forEach(c=>c.classList.remove("rv-hide","rv-pop"));}
-  // תכנון-הסרט: אילו תאים (ציר + ממצאים) נדלקים, ובאיזה סדר — משותף לפתיחה-מוקדמת ולנגינה.
+
   function _revealPlan(){
     if(!lastGrid||!hasGov(st.res))return null;
     const grid=lastGrid,order=[];
@@ -5024,7 +5068,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     grid.querySelectorAll(".mc").forEach(c=>{const i=+c.dataset.i;if(set.has(i))byIdx.set(i,c);});
     return {grid,uniq,byIdx};
   }
-  // הסתרה-מוקדמת: מכבה את תאי-הממצא *לפני* שהמטריצה נכנסת למסך, כדי שלא יבזיקו לפני שהסרט מתחיל.
+
   function prehideReveal(){const p=_revealPlan();if(!p)return;p.uniq.forEach(i=>{const c=p.byIdx.get(i);if(c)c.classList.add("rv-hide");});}
   function playReveal(){
     const p=_revealPlan();
@@ -5036,12 +5080,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     _revealDur=uniq.length*step+600;   // משך-הסרט (לחזרה)
     uniq.forEach((pos,i)=>{const tm=setTimeout(()=>{const c=byIdx.get(pos);if(c){c.classList.remove("rv-hide");c.classList.add("rv-pop");setTimeout(()=>{try{c.classList.remove("rv-pop");}catch(e){}},340);}},i*step);_revealTimers.push(tm);});
   }
-  // 🎬 השמעת-הסרט מספר-פעמים ברצף (למשל בביקור-ראשון: תורה קדשה ×2)
+
   let _revealDur=0;
   function playRevealTimes(n){playReveal();if(n>1){const t=setTimeout(()=>playRevealTimes(n-1),_revealDur||3200);_revealTimers.push(t);}}
-  // ── 🎥 מצב הצגה (Presenter) — חשיפה ידנית/מתוזמנת של חלקי-הצופן לקריינות חיה + הקלטה ──
-  //    בונה על אותה מכניקת-חשיפה (rv-hide/rv-pop) אך מקבץ *לפי מילה*: שלב 0 = הציר, ואז כל מילה מוצלבת = שלב.
-  //    ידני = «הבא»/רווח/→ חושף חלק (סנכרון לקריינות חיה) · אוטומטי = שניות-לחלק שאתה קובע.
+
+
+
   let _present=null,_presentKey=null;
   function _presentPlan(){
     if(!lastGrid||!hasGov(st.res))return null;
@@ -5121,9 +5165,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(lastGrid)lastGrid.querySelectorAll(".mc.rv-hide,.mc.rv-pop").forEach(c=>c.classList.remove("rv-hide","rv-pop"));
     try{document.fullscreenElement&&document.exitFullscreen();}catch(e){}
   }
-  // 🎬 «מתי מתחילים» — הסרט נפתח *רק כשרואים את המטריצה*: כשהיא בתוך חלון-הצפייה ואינה מכוסה ע״י
-  //    חלון-הדרכה/מדריך. כך משתמש שעדיין עובר על המסכים שמעל (או שפתח מטריצה שמורה ונגלל אליה) רואה
-  //    את הסרט מתחיל בדיוק כשהמטריצה מולו — לא לפני. (במקום טיימר קבוע שרץ לפני שהגיעו למטריצה.)
+
+
+
   let _revealArm=null;
   function overlayBlocking(){return !!(document.getElementById("onbov")||document.getElementById("guideov")||document.querySelector(".searchload.on"));}
   function cancelRevealArm(){if(_revealArm){try{_revealArm.io&&_revealArm.io.disconnect();}catch(e){}try{clearInterval(_revealArm.iv);}catch(e){}try{clearTimeout(_revealArm.cap);}catch(e){}_revealArm=null;}}
@@ -5146,17 +5190,17 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
 
   function occ(){return st.res.hits[st.occ];}
 
-  // 🌍 Geometry Contract (research_geometry_law, Pass 2): מקור-אמת יחיד לחלון-המחקר — render
-  // (blockOf/markedBBox), search (crossFindMultiHit._geo→searchSpace), ו-statistics (runMonteCarlo/
-  // clusterStat/zoneMonteCarlo) כולם גוזרים מכאן, לא כל אחד נוסחה נפרדת. לפני התיקון: blockOf() לבד
-  // קרא את st.ctxR (RH=18+ctxR*5≈33), בעוד crossFindMultiHit/zoneMonteCarlo הקשיחו RH=30,c0=mainCol-40
-  // בלי תלות ב-ctxR (ושבור בנוסף ל-S צר: -40 חצי-קבוע במקום -CW/2) — ±30 במקום אחד, ±33 (נגזרת-ctxR)
-  // במקום אחר, בלי אפשרות לשנות אף אחד מהם באמת (ctxR היה state מת, בלי setter). כעת: GEOMETRY_CTXR
-  // הוא פרמטר-מחקר אמיתי (setCtxR למטה, כפתור בסרגל), CW=min(S,80) נשאר גזור (לא constant מוסתר —
-  // תלוי-S כפי שהיה, רק דרך מקור אחד), וכל שינוי-ctxR משנה בפועל את מרחב-המחקר לכל שלושת הצרכנים.
-  // Zoom/Pan/Fit (st.zoom/st.fit) נשארים camera בלבד — markedBBox() הוא עדיין תת-קבוצה תצוגתית של אותו
-  // חלון-מחקר (לא geometry נפרד), ו-fwdDisperseTopUp (Pass 1) הוא sampling policy לתוצאה capped —
-  // לא Geometry ולא הוכחת-כיסוי-ממצה של מרחב-החיפוש.
+
+
+
+
+
+
+
+
+
+
+
   const GEOMETRY_CTXR_MIN=1,GEOMETRY_CTXR_MAX=8;
   function researchGeometry(S,mainCol,mr,window=st){
     const totalRows=Math.ceil((window.scopeLength||scopeN())/S);
@@ -5165,9 +5209,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const r0=Math.max(0,mr-RH),r1=Math.min(totalRows-1,mr+RH);
     return {S,mainCol,mr,c0,cw:CW,r0,r1,ctxR:window.ctxR,totalRows};
   }
-  // 🎛️ setCtxR — היחיד שמשנה geometry-truth בפועל. משנה את st.ctxR, מפנה cache-ים תלויי-geometry
-  //    (clusterStat/Monte-Carlo לציר הראשי — mcSig כולל ctxR; אזורי-הצלבה — _mc/_chain אין להם
-  //    signature כלל, אז מנקים אותם במפורש), ואז מרנדר — render/search/statistics מתעדכנים יחד.
+
+
+
   function setCtxR(v){
     const nv=Math.max(GEOMETRY_CTXR_MIN,Math.min(GEOMETRY_CTXR_MAX,Math.round(v)));
     if(nv===st.ctxR)return;
@@ -5176,7 +5220,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     render();
   }
 
-  // ── בלוק-המטריצה: רוחב=דילוג, חלון גדול הניתן לגרירה ──
+
   function blockOf(){
     const h=occ(),S=Math.abs(h.skip);
     const mainCol=((h.positions[0]%S)+S)%S;
@@ -5185,8 +5229,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const g=researchGeometry(S,mainCol,mr);
     return {S,mainCol,c0:g.c0,cw:g.cw,r0:g.r0,r1:g.r1,rMin,rMax,mr};
   }
-  // 🖥️ תיבת-התצוגה המותאמת: מתכווצת לתחום של כל הצופן המסומן (ציר + ממצאים) + שוליים,
-  //    כדי שכל הצופן ייכנס למסך (למשל תורה קדשה — לא חלון ענק ריק). תת-קבוצה של חלון-הסריקה.
+
+
   function markedBBox(){
     const base=blockOf(),S=base.S,rc=p=>[Math.floor(p/S),((p%S)+S)%S],cells=[];
     if(!st.hideMain)occ().positions.forEach(p=>cells.push(p));
@@ -5216,11 +5260,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return {S,mainCol:base.mainCol,c0,cw,r0,r1,rMin:base.rMin,rMax:base.rMax,mr:Math.round((r0+r1)/2)};
   }
 
-  // חיפוש ממצאים בתוך הבלוק הנראה — סורק כל תא בחלון ובודק כל כיוון:
-  // שורה (דילוג 1..8) · עמודה (דילוג S) · אלכסונים (דילוג S±1, S±2) — בשני הכיוונים.
-  // render() runs on every zoom, pinch step, theme and panel change. Recomputing then rebuilt every finding's occurrence list, which
-  // re-ranked them (the shown occurrence of a word could change) and dropped their canonical verdicts until the server answered again,
-  // so findings vanished while zooming (ZURIEL 18.11.2026). The lists are rebuilt only when what they are computed from changes.
+
+
+
+
+
   let _recomputeSig="",_recomputeBase="";
   function parallelFindingCandidates(t,b){
     if(t.length<2||b.cw>=b.S)return [];
@@ -5347,7 +5391,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     });
   }
 
-  // 🤖 «הצע אשכול»: סורק את מאגר-המונחים בחלון, ומחזיר את מי שהכי קרוב לאשכול הקיים
+
   function suggestCluster(){
     if(!hasGov(st.res))return [];
     const b=blockOf(),S=b.S,c1=b.c0+b.cw;
@@ -5379,8 +5423,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return out.slice(0,10);
   }
 
-  // 🔭 קו-הצופן של ממצא — פורש את ה-ELS (אותיות לפני/אחרי באותו דילוג) כרצף נגלל מימין לשמאל,
-  //    ומאפשר «סריקת-שורה» (מחפש מילים רצופות על הקו) — לגלות אם הצופן נמשך למשפט.
+
+
   function lineContextCells(hit){
     const step=Math.abs(hit.skip)*hit.dir,EXT=80;
     const first=hit.positions[0],last=hit.positions[hit.positions.length-1],main=new Set(hit.positions),positions=[];
@@ -5389,8 +5433,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     for(let k=1;k<=EXT;k++){const p=last+k*step;if(p>=0&&p<scopeN())positions.push(p);}
     return positions.map(i=>({i,letter:T[i],main:main.has(i)}));
   }
-  // The legacy strip and native inspector share the SAME literal, on-line dictionary scan.
-  // Offsets are display offsets only, not verified ELS occurrences or new Finding identities.
+
+
   function scanLineWords(cells,word,maxWords=Infinity,maxMatches=Infinity){
     const lineStr=cells.map(c=>c.letter).join(""),axisN=norm(word),seen=new Set(),words=[];
     let count=0,truncated=false;
@@ -5577,7 +5621,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
 
   let lastGrid=null,lastBlock=null,lastPX=26,lastCw=26,dragMoved=false,lastHeat=null;
   let st3d={on:false,rx:44,rz:0};   // 🧊 מצב תלת-מימד + זוויות-סיבוב (CSS vars)
-  // 🖥️ התאמה-למסך: מגדיל/מקטין את התאים כך שכל הצופן המסומן ממלא את רוחב-המסך (בלי גלילה אופקית)
+
   function fitMatrixToScreen(){
     if(!st.fit||!lastGrid)return;
     const mb=lastGrid.closest(".matrix-box");if(!mb)return;
@@ -5592,8 +5636,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     lastGrid.querySelectorAll(".mc").forEach(c=>{c.style.width=px+"px";c.style.height=(px+hEx)+"px";c.style.fontSize=(px-5)+"px";});
   }
   const QCACHE=new Map();   // מטמון איכות פר-מטריצה שמורה
-  // 🌡️ מפת-חום צפיפות: כל תא מקבל "חום" לפי כמה אותיות-ממצא (הציר + הממצאים המוצגים) יושבות סביבו.
-  //    אזור צפוף (הרבה קורה) = חם (זהב→אדום); דליל = קר. מדד ויזואלי טהור, לא פרשנות.
+
+
   function computeHeat(b){
     const S=b.S,R=2,heat=new Map();let mx=0;
     const bump=idx=>{const r=Math.floor(idx/S),c=((idx%S)+S)%S;
@@ -5604,7 +5648,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     st.words.forEach(w=>shownHitsOf(w).forEach(hit=>{if(isGov(hit))hit.positions.forEach(bump);}));
     return {heat,mx:mx||1};
   }
-  // צבע-חום מנורמל (0..1) → rgba (כחול-קר → זהב → אדום-חם)
+
   function heatColor(t){
     if(t<=0)return null;
     const a=Math.min(.72,.12+t*.7);
@@ -5613,7 +5657,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     else{const u=(t-.5)/.5;r=Math.round(240+u*15);g=Math.round(200-u*150);bl=Math.round(40-u*40);}
     return "rgba("+r+","+g+","+Math.max(0,bl)+","+a.toFixed(2)+")";
   }
-  // 📊 מדד-אשכול לחלון: כמה קרוב הממצאים (מחרוזות) יושבים לעמודת-הציר בתוך החלון (0 = כלום, גבוה = צמוד).
+
   function clusterStat(r0,r1,c0,cw,S,anchorCol,words,showN){
     const c1=c0+cw,byChar=new Map();
     for(let r=r0;r<=r1;r++)for(let c=c0;c<c1;c++){const idx=r*S+c;if(idx<0||idx>=N)continue;const ch=T[idx];let a=byChar.get(ch);if(!a){a=[];byChar.set(ch,a);}a.push(idx);}
@@ -5636,7 +5680,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     }
     return score;
   }
-  // מריץ Monte-Carlo: משווה את צפיפות-האשכול סביב הציר האמיתי ל-N חלונות אקראיים (אותה גאומטריה, אותו טקסט).
+
   function runMonteCarlo(){
     const b=blockOf(),S=b.S,words=st.words.map(w=>norm(w.t)).filter(t=>t.length>=1);
     if(!words.length)return {err:"אין ממצאים לבדוק — הוסף לפחות מילה אחת סביב הציר, ואז בדוק שוב."};
@@ -5652,7 +5696,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const p=(ge+1)/(TR+1),rar=Math.round(1/p),perc=Math.round(100*(1-ge/TR));
     return {sObs,mean:Math.round(sum/TR*10)/10,p,rar,perc,TR,words:words.length,capped:ge===0};
   }
-  // חתימת-מצב לתוצאת ה-Monte-Carlo: מתיישנת אוטומטית כשמשנים מופע / קרבה / ממצאים
+
   function mcSig(){return st.occ+"|"+st.showN+"|"+(st.hideMain?1:0)+"|"+st.ctxR+"|"+st.words.map(w=>norm(w.t)).join(",");}
   function buildMatrix(){
     const h=occ(),b=(st.fit?markedBBox():blockOf()),S=b.S;lastBlock=b;lastCw=b.cw;
@@ -5688,7 +5732,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     });
     return grid;
   }
-  // 📍 חלונית-מיקום: מראה איפה האות נמצאת בתורה (ספר · פרק · פסוק · מיקום בפסוק)
+
   let _locT=null;
   function hideLocate(){const p=document.getElementById("locpop");if(p)p.remove();}
   function clearVerseHL(){if(lastGrid)lastGrid.querySelectorAll(".mc.verse-hl").forEach(c=>c.classList.remove("verse-hl"));}
@@ -5697,10 +5741,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     lastGrid.querySelectorAll(".mc").forEach(c=>{const i=+c.dataset.i;if(i>=a&&i<b){c.classList.add("verse-hl");n++;}});
     toast(n?("✨ "+refStr(vi)+" — "+heb(n)+" אותיות מהפסוק מודגשות בחלון"):("✨ "+refStr(vi)+" — אין מאותיות הפסוק בחלון הנראה"));
   }
-  // ── 📖 קריאת-פסוק (מילה-מילה בגוונים מתחלפים) ──────────────────────────────
+
   function clearVerseWords(){if(lastGrid)lastGrid.querySelectorAll(".mc.vw-a,.mc.vw-b").forEach(c=>c.classList.remove("vw-a","vw-b"));}
-  // ממפה כל אות-בפסוק לזוגיות-מילה (0/1): מפצל את טקסט-הפסוק למילים (רווח/מקף), סופר אותיות-עבריות לכל מילה,
-  // ומחלק את אותיות-הפסוק ברצף לפי הספירות. עודף (יישור לא-מדויק) → צבע המילה האחרונה.
+
+
   function verseWordParity(vi){
     const tx=(VTEXT&&VTEXT[vi]);if(tx==null)return null;
     const a=VCUM[vi],b=VCUM[vi+1];
@@ -5722,7 +5766,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(VTEXT)apply();else ensureVerseText().then(apply);
   }
   function reapplyVerseWords(){if(st.verseRead&&st.verseHL>=0)highlightVerseWords(st.verseHL);}
-  // 🎯 לאיזה ממצא שייכת האות שנגעו בה (הציר הראשי או אחת המילים הצבועות)
+
   function findingAt(idx){
     if(!st.hideMain){const h=occ();if(h&&h.positions.indexOf(idx)>=0)return {t:st.raw,color:"#f4c84a"};}
     for(const w of st.words){for(const hit of shownHitsOf(w)){if(hit.positions.indexOf(idx)>=0)return {t:w.t,color:w.color};}}
@@ -5751,14 +5795,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     pop.querySelector(".lp-hl").onclick=e=>{e.stopPropagation();highlightVerse(loc.verseIndex);hideLocate();};
     pop.onclick=hideLocate;
   }
-  // מפת-הצבעים לפי st.showN (המילה הראשית + עד showN הקרובים לכל ממצא)
+
   function colorSets(governedOnly=false){
     const h=occ();const colorMap=new Map(),startSet=new Set();
     if(!st.hideMain){startSet.add(h.positions[0]);h.positions.forEach(p=>colorMap.set(p,"main"));}
     st.words.forEach(w=>shownHitsOf(w).filter(hit=>!governedOnly||isGov(hit)).forEach(hit=>{startSet.add(hit.positions[0]);hit.positions.forEach(p=>{if(!colorMap.has(p))colorMap.set(p,w.color);});}));
     return {colorMap,startSet,selSet:new Set(st.selCells)};
   }
-  // צביעה-מחדש בלי לבנות את הרשת (שומר על מיקום-הגלילה בזמן הזזת מד-הקרבה)
+
   function recolorOnly(){
     if(!lastGrid)return;const {colorMap,startSet,selSet}=colorSets();
     lastHeat=(st.heat&&lastBlock)?computeHeat(lastBlock):null;
@@ -5771,7 +5815,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       cell.className=cls;}
     reapplyVerseWords();   // 📖 שחזור צביעת-הפסוק אחרי צביעה-מחדש (הוספת/מיון מילים במצב קריאת-פסוק)
   }
-  // בר-הבחירה-הידנית: מציג את האותיות שנבחרו + מרכיב אותן למילה + גימטריה
+
   function updateSelBar(){
     const bar=document.querySelector(".selbar");if(!bar)return;
     const letters=st.selCells.map(i=>T[i]),word=letters.join("");
@@ -5788,8 +5832,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     mb.scrollLeft=Math.max(0,pad+colFromRight*(PX+gap)-mb.clientWidth/2+PX/2);
     mb.scrollTop=Math.max(0,pad+(mr-b.r0)*(PX+gap)-mb.clientHeight/2+PX/2);
   }
-  // 🧊 מצב תלת-מימד — גרירה מסובבת את המטריצה (rotateX/rotateZ), עמודת-הצופן בולטת החוצה.
-  //    ההקשה על אות (מיקום בתורה) עדיין עובדת — dragMoved חוסם רק אחרי גרירה אמיתית.
+
+
   function enable3D(mb){
     mb.classList.add("d3");
     const grid=mb.querySelector(".matrix");if(!grid)return;
@@ -5834,8 +5878,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(e.touches.length===0)end();
     });
   }
-  // 🎛️ Native Classic controls — presentation bridge בלבד. אותם helpers משמשים גם את ה-UI הישן,
-  //    כך שהקרנת 2029 אינה משכפלת סמנטיקה או חישוב.
+
+
   function shiftOccurrence(delta){
     const hits=st.res&&Array.isArray(st.res.hits)?st.res.hits:null;
     if(!hits||!hits.length)return;
@@ -5857,8 +5901,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   function setZoom(z){st.zoom=Math.max(.5,Math.min(2.8,z));render();}
   let _rzT=null;window.addEventListener("resize",()=>{if(!hasGov(st.res))return;clearTimeout(_rzT);_rzT=setTimeout(fitMatrixToScreen,150);});
 
-  // 🔀 פאנל אזורי-התכנסות — כרטיס מפורט לכל אזור: כוכבים · ציר · ספר · כל מונח (דילוג/כיוון/מרחק/גימטריה/נדירות)
-  //    · צירופי-גימטריה שווים · 🤖 ניתוח עובדתי (באתר: AI חי).
+
+
   function gemMatches(detail,axisWord){
     axisWord=axisWord||st.raw;
     const byVal=new Map();
@@ -5881,9 +5925,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     s+="<i>עדות במנוע — לא ניבוי. באתר החי, «נתח» יעביר את הנתונים ל-AI (Sonnet) לפרשנות עומק.</i>";
     return s;
   }
-  // מקבילות/אלכסון: לפחות מונח אחד בדילוג מקביל לציר (mod S == 0 / ≤2 / ≥S-2)
+
   function zoneParallel(z){const S=z.skip;return z.detail.some(d=>{const m=((Math.abs(d.skip))%S+S)%S;return m===0||m<=2||m>=S-2;});}
-  // 🔭 סורק את קו-הצופן המלא של הציר באזור, ומחזיר אילו מילים מהמאגר יושבות עליו (מעבר למונחי-החיפוש)
+
   function scanAxisLine(z){
     if(z._line!==undefined)return z._line;
     const hit=st.res&&st.res.hits[z.occ];if(!hit){z._line=[];return z._line;}
@@ -5894,9 +5938,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     for(const raw of DICT){const t=norm(raw);if(t.length<3||t===axisN)continue;if(lineStr.indexOf(t)>=0)found.add(raw);}
     z._line=[...found];return z._line;
   }
-  // האם מונח מסוים נמצא באזור (כממצא או כציר)
+
   function zoneHasTerm(z,tn){return (z.axis&&norm(z.axis)===tn)||z.detail.some(d=>norm(d.t)===tn);}
-  // 📊 מובהקות פר-אזור: משווה את צמידות-המונחים סביב הציר ל-200 חלונות אקראיים (אותה גאומטריה).
+
   function zoneMonteCarlo(z){
     if(z._mc!==undefined)return z._mc;
     const res=(z.axis&&st.crossResCache)?st.crossResCache[z.axis]:st.res;
@@ -5914,8 +5958,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const p=(ge+1)/(TR+1);
     z._mc={rar:Math.round(1/p),perc:Math.round(100*(1-ge/TR)),capped:ge===0,TR};return z._mc;
   }
-  // ⛓️ שרשרת-צופן: האם המונחים מתחברים ראש-לזנב (סוף חוליה ≈ תחילת הבאה) — מסלול רציף במטריצה.
-  //    בונה שרשרת חמדנית מהציר החוצה; חוליה = ≤4 תאים בין קצוות. שרשרת = לפחות 3 חוליות.
+
+
   function zoneChain(z){
     if(z._chain!==undefined)return z._chain;
     const res=(z.axis&&st.crossResCache)?st.crossResCache[z.axis]:st.res;
@@ -6032,7 +6076,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return panel;
   }
 
-  // ── פאנל מופעים: רשימת המופעים של המילה הראשית, ברירת-מחדל = דילוגים מסודרים/מוכרים + טווח ──
+
   function buildOccPanel(){
     const panel=document.createElement("div");panel.className="occpanel";panel.style.display=st.occOpen?"block":"none";
     panel.innerHTML=
@@ -6065,7 +6109,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return panel;
   }
 
-  // ── תגובות תחת המטריצה (לכל צירוף מילה+דילוג) — מקומי (localStorage) עד לחיבור לענן האתר ──
+
   function buildComments(){
     const key=norm(st.raw)+"#"+Math.abs(occ().skip),CK="elscode_cmt_"+key;
     const load=()=>{try{return JSON.parse(localStorage.getItem(CK)||"[]")}catch{return[]}};
@@ -6351,7 +6395,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return side;
   }
 
-  // ── מתגי מראה: מלכותי/קלאסי (CSS בלבד — לא בונה מחדש, שומר גלילה) · ניקוד (דורש רינדור טקסט) ──
+
   function applyView(){
     document.body.classList.toggle("classic",st.theme==="classic"||st.theme==="klaf");   // קלף יורש את מבנה-האור של קלאסי
     document.body.classList.toggle("klaf",st.theme==="klaf");
@@ -6360,7 +6404,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     document.body.classList.toggle("adminon",st.admin);
   }
   document.querySelectorAll(".topbar .vb[data-theme]").forEach(b=>b.onclick=()=>{st.theme=b.dataset.theme;applyView();});
-  // ניקוד הוא לבוש של אותו corpus-index: מעדכנים glyph קיים, בלי לבנות/לחפש שוב ובלי להזיז גלילה.
+
   async function toggleNiqqud(){
     if(!st.niqqud)await ensureNiqqud();st.niqqud=!st.niqqud;applyView();
     if(lastGrid)lastGrid.querySelectorAll(".mc[data-i]").forEach(cell=>{
@@ -6374,14 +6418,14 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     emitState();
   }
   document.getElementById("nqbtn").onclick=toggleNiqqud;
-  // 🔑 כניסת-מנהל דיסקרטית (הכפתור הוסר מהרצועה): 5 הקשות על הכותרת, או #admin בכתובת
+
   function setAdmin(on){st.admin=on;applyView();renderGallery();
     if(!st.admin){if(advOpen()){crosspanel.style.display="none";advtoggle.classList.remove("on");}if(labOpen()){labpanel.style.display="none";labtoggle.classList.remove("on");}}
     updateLockUI();if(st.res)render();toast(st.admin?"🔑 מצב מנהל פעיל — כלי-המחקר המתקדמים פתוחים":"מצב מנהל כבוי");}
   (function(){const h1=document.querySelector(".hero h1");if(!h1)return;let taps=0,tmr=null;h1.style.cursor="default";
     h1.addEventListener("click",()=>{taps++;clearTimeout(tmr);tmr=setTimeout(()=>{taps=0;},1200);if(taps>=5){taps=0;setAdmin(!st.admin);}});})();
   if(/(^|[#&])(admin|מנהל)(=1)?($|[#&])/.test(location.hash))setAdmin(true);
-  // 📖/📜 היקף-החיפוש: תורה (304,805 · מהיר) ↔ כל התנ״ך (1,204,583 · 24 ספרים)
+
   function goLabel(){return st.scope==="tanakh"?"חפש בתנ״ך ◆":"חפש בתורה ◆";}
   function updateScopeUI(){
     document.querySelectorAll(".scopebtn").forEach(b=>b.classList.toggle("on",b.dataset.scope===st.scope));
@@ -6396,7 +6440,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(!go.disabled)go.textContent=goLabel();
     if(q)q.placeholder=tan?"מילה קצרה — למשל «משיח»":"מילה קצרה — למשל «משיח» או «אריה»";
   }
-  // «כל התנ״ך» נעול לכל מי שאינו רשום/מנהל — הנתונים הכבדים (1.2M) לא מפוענחים כלל עד שנפתח
+
   function tanakhLocked(){return !EXPR2029&&isAnon();}   // 2029 platform access is separate from this archived local search guard
   function selectSearchScope(nextScope,rerunCurrent){
     const next=nextScope==="tanakh"?"tanakh":"torah";
@@ -6415,7 +6459,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   updateScopeUI();
   applyView();
 
-  // פתיחה על ממצא-המערכת «משיח טבת עשירי» (עם ההצטלבויות שלו)
+
   renderGallery();
   updateLockUI();
   const _shared=decodeMatrix(location.hash);   // 🔗 קישור-שיתוף: אם יש צופן בכתובת — פותח אותו
@@ -6423,12 +6467,12 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   if(_shared){loadMatrix(_shared);toast("🔗 נטען צופן משותף: «"+_shared.name+"»");}
   else if(_seed.length>=2){q.value=_seed;run();}   // הגיע מונח מהאתר — מחפש אותו מיד
   else render();   // פתיחה נקייה: בראשית ללא ציר או ממצא; דוגמה תיטען רק מבחירה מפורשת
-  // 🔮 טעינה-מראש שקטה ברקע: אחרי שהמסך מוכן, מפענחים את טקסט-הפסוקים כדי שההקשה תהיה מיידית
+
   const _idle=window.requestIdleCallback||(fn=>setTimeout(fn,800));
   _idle(()=>{ensureVerseText();});
 
-  // ── 🎓 הדרכה — חלון-פתיחה נעים, צעד-אחר-צעד (מוצג פעם ראשונה · נפתח שוב ב-«❓ הדרכה») ──
-  // 📚 מדריך מקיף — כל יכולות הכלי, מדור-אחר-מדור, נגלל עם ניווט. t=כותרת · e=אימוג׳י · h=תוכן-HTML.
+
+
   const GUIDE=[
     {id:"what",e:"🔍",t:"מה זה דילוגי אותיות?",h:
       "<b>דילוג-אותיות</b> (ELS – Equidistant Letter Sequence) הוא מילה או צירוף שמופיעים בטקסט התורה כשמדלגים <b>מרחק קבוע</b> בין אות לאות — למשל כל אות שביעית. הכלי סורק את כל <b>304,805 אותיות התורה</b> (ובכל התנ״ך), מאתר איפה המונח שכתבת מופיע כדילוג כזה, ופורש אותו לפניך כ<b>עמודה במטריצה</b>."+
@@ -6526,10 +6570,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   function closeGuide(){const ov=document.getElementById("guideov");if(ov)ov.remove();try{localStorage.setItem(GUIDEKEY,"1");}catch(e){}}
   const gb=document.getElementById("guidebtn");if(gb)gb.onclick=openGuide;
 
-  // ── 🎓 שער-הדרכה חובה + 🧭 מאמן-שיטה ─────────────────────────────────────────
-  //    צוריאל 21.7.2026: אנשים מקלידים משפט שלם כמחרוזת-דילוג (לא קיים סטטיסטית) → «לא נמצא» → מתייאשים.
-  //    התיקון: (1) לפני החיפוש הראשון — הסבר קצר חובה «איך מחפשים נכון»; (2) מאמן-קלט חי שמפצל משפט
-  //    לשתי מילים ומפנה להצלבה; (3) הצלבה («החיפוש המוצלח») + כל התנ״ך + שמירה = לרשומים (SubscribeGate).
+
+
+
+
   const escH=s=>String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});
   const ONBKEY="tzofen_onboarded_v1";
   function onboarded(){try{return !!localStorage.getItem(ONBKEY);}catch(e){return false;}}
@@ -6554,11 +6598,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const goB=ov.querySelector(".onb-go");if(goB)goB.onclick=function(){markOnboarded();closeOnboard();try{q.focus();}catch(e){}};
     const tryB=ov.querySelector(".onb-try");if(tryB)tryB.onclick=function(){markOnboarded();closeOnboard();try{q.value="אור";}catch(e){}run();};
   }
-  // ⚠️ BRIDGE_HIDDEN חוסם *רק* את פתיחת חלון-ההדרכה לריצה-הנסתרת-הזו — אינו קורא ל-markOnboarded()
-  //    (לא-נשמר, לא-משפיע על הטמעות-גלויות), ואינו נוגע ב-isAnon()/canCross()/FREE_DEMO למטה.
+
+
   function ensureOnboarded(){if(onboarded()||BRIDGE_HIDDEN)return true;openOnboard();return false;}
 
-  // 🧭 מאמן-הקלט — משפט/מילה-ארוכה → מפנה למילה קצרה או לפיצול-והצלבה
+
   function splitToCross(a,b){
     try{q.value=a;}catch(e){}
     if(!canCross()){try{qb.value=b;}catch(e){}gate("cross");return;}   // אורח → שער-רישום (הצלבה = «מוצלח»)
@@ -6586,8 +6630,8 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
   try{q.addEventListener("input",updateCoach);}catch(e){}
 
-  // 🧭 מדריך-הצעדים הממוספר מחליף את הוראות-הכניסה שקפצו — לא פותחים חלון אוטומטי יותר.
-  //    ה-❓ הדרכה נשאר זמין למי שרוצה הסבר מלא. הצעדים עצמם פעילים (מקפיצים לפקד).
+
+
   (function(){
     const HKEY="tzofen_howto_hidden_v1",hw=document.getElementById("howto");
     if(!hw)return;
