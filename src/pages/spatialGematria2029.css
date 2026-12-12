@@ -11,11 +11,13 @@
   line-height: 1.15;
   margin: .35em 0;
 }
-.sd-discovery h1 { font-size: clamp(38px, 5vw, 62px); }
+.sd-discovery h1 { font-size: clamp(34px, 4vw, 52px); margin: 0; }
+.sd-discovery header nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-block: 6px; }
+.sd-discovery header a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 12px; color: #C7A7FF; background: #17152b; border-radius: 2em; }
+.sd-discovery header .sd-skip { background: transparent; color: inherit; }
 .sd-discovery h2 { font-size: clamp(28px, 3vw, 40px); }
 .sd-discovery h3 { font-size: 24px; }
-.sd-discovery header p, .sd-journey > p { margin: .5em auto 1.3em; font-size: 17px; }
-.sd-discovery header a { color: #C7A7FF; background: #17152b; border-radius: 2em; padding: .45em 1em; display: inline-block; }
+.sd-journey > p { margin: .5em auto 1.3em; font-size: 17px; }
 .sd-discovery form, .sd-journey nav {
   display: flex;
   justify-content: center;
@@ -36,9 +38,8 @@
   border-radius: 14px;
   padding: 10px 16px;
 }
-.sd-methods > .r29-btn { flex-basis: 16rem; }
-.sd-method-label { flex: 1; padding-block: 10px; font-size: 18px; line-height: 1.35; }
-.sd-method-label small { display: block; font-size: 14px; font-weight: 400; }
+.sd-methods > .r29-btn { flex: 1 1 8rem; min-width: 0; }
+.sd-method-label { padding-block: 6px; font-size: 18px; line-height: 1.35; }
 .sd-methods [aria-pressed="true"] .sd-method-label { text-decoration: underline; text-underline-offset: 3px; }
 .sd-method-value, .sd-sum bdi {
   background: #17152b;
@@ -51,9 +52,17 @@
 .sd-discovery :focus-visible { outline: 3px solid var(--s29-hero); outline-offset: 3px; }
 .sd-stage { min-height: 410px; container-type: inline-size; }
 .sd-stage > p { padding-top: 5rem; }
-.sd-sum { margin: 18px 0; }
-.sd-sum bdi { padding: .3em 1.1em; font-size: 20px; }
-.sd-stage .sod29-spatial-method-stage__ledger { flex-wrap: wrap; justify-content: safe center; gap: 24px; }
+.sd-sum { margin: 8px 0; }
+.sd-sum bdi { display: inline-block; max-width: 100%; padding: .12em .8em .22em; font-size: clamp(19px, 3vw, 30px); line-height: 1.2; }
+.sd-sum strong { font-size: clamp(28px, 4.4vw, 62px); line-height: 1; vertical-align: middle; }
+.sd-stage:not(:has(.sd-sum)) .sod29-spatial-method-stage__head { flex-direction: column-reverse; }
+.sd-stage:not(:has(.sd-sum)) .sod29-spatial-method-stage__result b span {
+  font-size: clamp(32px, 4vw, 54px);
+  line-height: 1.1;
+  color: var(--sms-hero);
+  letter-spacing: normal;
+}
+.sd-stage .sod29-spatial-method-stage__ledger { flex-wrap: wrap; justify-content: safe center; gap: 24px 78px; overflow-x: auto; }
 .sd-journey { border-top: 1px solid var(--s29-line); padding: 24px 0; margin-top: 24px; }
 .sd-journey nav { flex-wrap: wrap; }
 .sd-journey [aria-current] { border-color: var(--s29-hero); }
@@ -63,8 +72,6 @@
 .sd-journey [id^="spatial-"] { scroll-margin-top: 110px; }
 @media (max-width: 600px) {
   .sd-discovery input { padding: 8px; font-size: 16px; }
-  .sd-stage .sod29-spatial-method-stage__ledger-word { gap: 3px; }
-  .sd-stage .sod29-spatial-method-stage__ledger-letter { min-width: 30px; padding-inline: 2px; }
 }
 .sd-discovery form button { white-space: nowrap; flex: none; }
 
@@ -72,13 +79,19 @@
 .sd-stage .sod29-spatial-method-stage { grid-template-columns: minmax(0, 1fr); }
 .sd-stage .sod29-spatial-method-stage__tension { scrollbar-width: thin; }
 .sd-stage .sod29-spatial-method-stage__tension::-webkit-scrollbar { display: block; }
-.sd-discovery .sd-skip { display: inline-block; color: var(--s29-ink); padding: 10px 16px; }
 .sd-journey { scroll-margin-top: 96px; }
-@container (min-width: 1170px) {
-  .sd-stage .sod29-spatial-method-stage__tension-scene { zoom: .73; }
-  .sd-stage .sod29-spatial-method-stage__tension-letter small,
-  .sd-stage .sod29-spatial-method-stage__tension-diff { font-size: 20px; }
+/* Preserve the scene's socket positions within each word. The extra space
+   on the right keeps the first RTL word inside the horizontal scroll area. */
+.sd-stage .sod29-spatial-method-stage__tension-scene {
+  --sd-word-gap: 90px;
+  box-sizing: content-box;
+  padding-right: calc(var(--sd-breaks) * var(--sd-word-gap));
+  zoom: .64;
 }
+.sd-stage .sod29-spatial-method-stage__tension-letter small { font-size: 23px; }
+.sd-stage .sod29-spatial-method-stage__tension-diff { font-size: 28px; }
+.sd-stage .sod29-spatial-method-stage__tension-svg { top: -50px; }
+.sd-stage .sod29-spatial-method-stage__tension-path { stroke-width: 3px; }
 .sd-journey .sod29-spatial-convergence__lines path[data-status="awaiting_evidence"] {
   stroke: var(--sms-muted);
   stroke-dasharray: 4 4;
@@ -91,4 +104,109 @@
   .sd-journey .sod29-spatial-convergence__value strong { font-size: 18px; white-space: nowrap; }
   .sd-journey .sod29-spatial-convergence__paths .r29-chip { padding-inline: 6px; border-radius: 14px; }
   .sd-journey .sod29-spatial-convergence__phrase b { font-size: 18px; }
+}
+
+/* Only the discovery page reflows the shared S2 stage. */
+.sd-stage .sod29-spatial-method-stage {
+  border: none;
+  padding: 12px 6px;
+  gap: 8px;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--sms-glow) 12%, transparent), transparent 75%);
+  box-shadow: none;
+}
+.sd-stage .sod29-spatial-method-stage__head {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.sd-stage .sod29-spatial-method-stage__result {
+  border: none;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+.sd-stage .sod29-spatial-method-stage__depth-controls { justify-content: center; }
+.sd-stage .sod29-spatial-method-stage__tension,
+.sd-stage .sod29-spatial-method-stage__ledger,
+.sd-stage .sod29-spatial-method-stage__tension-stack {
+  order: -1;
+  padding-block: 10px;
+}
+.sd-stage .sod29-spatial-method-stage__tension-letter b { font-size: 94px; }
+.sd-stage .sod29-spatial-method-stage__ledger-word { gap: 0; flex: none; }
+.sd-stage .sod29-ms-word,
+.sd-stage .sod29-spatial-method-stage__stack-letter,
+.sd-stage .sod29-spatial-method-stage__ledger-letter {
+  border: none;
+  background: transparent;
+  padding: 0;
+  min-inline-size: 0;
+}
+.sd-stage .sod29-ms-word { container-type: normal; max-width: 100%; overflow-x: auto; }
+.sd-stage .sod29-ms-word h4 { display: none; }
+.sd-stage .sod29-spatial-method-stage__tension-stack { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 32px; }
+.sd-stage .sod29-spatial-method-stage__tension-stack ol {
+  display: flex;
+  justify-content: safe center;
+  padding-block-end: 32px;
+}
+.sd-stage .sod29-spatial-method-stage__tension-stack li { position: relative; }
+.sd-stage { --sd-letter: clamp(38px, 12cqi, 64px); }
+.sd-stage .sod29-spatial-method-stage__stack-letter,
+.sd-stage .sod29-spatial-method-stage__ledger-letter { inline-size: max(34px, calc(var(--sd-letter) * .84)); }
+.sd-stage .sod29-spatial-method-stage__stack-letter b,
+.sd-stage .sod29-spatial-method-stage__ledger-letter b { font-size: var(--sd-letter); line-height: 1.15; }
+.sd-stage .sod29-spatial-method-stage__stack-diff {
+  position: absolute;
+  inset-inline-start: 50%;
+  top: 100%;
+  width: 100%;
+  min-block-size: 0;
+  padding: 8px 0 0;
+  border: none;
+  font-size: 16px;
+}
+.sd-stage .sod29-spatial-method-stage__stack-diff::before {
+  content: "";
+  position: absolute;
+  inset: 1px 2px auto;
+  height: 6px;
+  border: 1px solid var(--sms-accent-text);
+  border-top: 0;
+  border-radius: 0 0 50% 50%;
+}
+@media (max-width: 600px) {
+  .sd-discovery form, .sd-discovery .sd-methods { gap: 6px; margin: 6px auto; }
+  .sd-method-label { font-size: 16px; }
+  .sd-method-value { padding: 4px 6px; gap: 3px; font-size: 19px; }
+  .sd-stage .sod29-spatial-method-stage__ledger { gap: 26px; }
+}
+@media (max-width: 370px) {
+  .sd-methods > .r29-btn { flex-direction: column; gap: 0; }
+  .sd-method-label { padding-block: 2px; }
+  .sd-method-value { margin-bottom: 4px; }
+}
+@container (min-width: 560px) {
+  .sd-stage .sod29-spatial-method-stage__ledger { --sd-letter: clamp(64px, 6cqi, 76px); padding-block: 26px; }
+  .sd-stage .sod29-spatial-method-stage__tension { padding-block: 12px; }
+  .sd-stage .sod29-spatial-method-stage__tension-scene { margin-block: -34px 32px; }
+}
+
+/* Keep the shell dock clear of the first calculation on short phones. */
+.sd-stage .sod29-spatial-method-stage::before { content: none; }
+.sd-discovery :is(button, input, a, summary, [tabindex]):not([id]) { scroll-margin-block: 106px; }
+@media (max-height: 700px) and (max-width: 600px) {
+  .sd-discovery h1 { font-size: 30px; }
+  .sd-discovery header nav { margin-block: 0; }
+  .sd-discovery form { margin-block: 4px; }
+  .sd-discovery .sd-methods { margin-block: 4px; }
+  .sd-sum { margin: 2px 0; }
+  .sd-sum bdi { font-size: 17px; }
+  .sd-stage .sod29-spatial-method-stage__head { gap: 5px; }
+  .sd-stage .sod29-spatial-method-stage { padding-block-start: 0; }
+  .sd-stage .sod29-spatial-method-stage__tension-stack { row-gap: 6px; padding-block-start: 0; }
+  .sd-stage .sod29-spatial-method-stage__tension-stack ol { padding-block-end: 27px; }
+  .sd-methods > .r29-btn { flex-direction: row; padding-inline: 4px; gap: 4px; }
+  .sd-method-value { margin: 0; padding-inline: 4px; font-size: 18px; }
 }

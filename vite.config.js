@@ -9,6 +9,13 @@ const rootDir = fileURLToPath(new URL('.', import.meta.url))
 const is2029 = true
 
 // 2029 is the only product. The single entry is 2029.html; there is no Legacy document or build target.
+// This temporary branch grants only the deployment's own protected preview URL.
+const spatialPreviewHost = process.env.VERCEL_ENV === 'preview'
+  && process.env.VERCEL_PROJECT_ID === 'prj_43q7k7QFAcWnin1tcBjce5xOi7Cq'
+  && process.env.VERCEL_GIT_COMMIT_REF === 'codex/337-royal-v1-vercel-preview'
+  && process.env.VERCEL_URL?.endsWith('.vercel.app')
+  ? process.env.VERCEL_URL : ''
+
 export default defineConfig({
   // Reuse the reviewed F20 boundary: the existing Supabase/Auth client remains
   // single; only its optional Realtime transport waits for a channel action.
@@ -22,7 +29,10 @@ export default defineConfig({
     ],
   } : undefined,
   plugins: [react(), { name: 'royal-backdrop-document-2029', transformIndexHtml: royalBackdropDocument2029 }],
-  define: { __SOD_2029_BUILD__: JSON.stringify(is2029) },
+  define: {
+    __SOD_2029_BUILD__: JSON.stringify(is2029),
+    __SPATIAL_PREVIEW_HOST__: JSON.stringify(spatialPreviewHost),
+  },
   build: {
     emptyOutDir: true,
     manifest: true,

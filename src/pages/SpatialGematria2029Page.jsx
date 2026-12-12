@@ -31,6 +31,17 @@ async function readMethod(expression, methodKey, profile, client) {
   return model.state === "ready" ? { props, trace, model } : null;
 }
 
+// The desktop scene positions letters and SVG edges in one coordinate space.
+// Move each whole word together, using only the trace indices, never user text.
+function WordSpacing({ steps }) {
+  if (steps.length < 2) return null;
+  return <style>{steps.map((_, index) => `
+    .sd-stage .sod29-spatial-method-stage__tension [data-node-id^="mistater-letter:${index}:"],
+    .sd-stage .sod29-spatial-method-stage__tension [data-connector-id^="tension:${index}:"] {
+      translate: calc(${steps.length - 1 - index} * var(--sd-word-gap)) 0;
+    }`).join("")}</style>;
+}
+
 function Comparison({ expression, method, select }) {
   const [results, setResults] = useState(null);
   const [attempt, retry] = useState(0);
@@ -44,25 +55,25 @@ function Comparison({ expression, method, select }) {
   }, [expression, attempt]);
   const current = results?.[methods.indexOf(method)];
   const words = current?.model.groups;
+  const sceneSteps = method === "מסתתר" ? current?.trace.steps : null;
   return <>
     <div className="r29 r29-btn-group sd-methods" role="group" aria-label="שיטות לאותו ביטוי">
       {methods.map((key, index) => <button type="button" key={key}
         className={method === key ? "r29-btn is-primary" : "r29-btn"}
         aria-pressed={method === key} onClick={() => select(key)}>
-        <span className="sd-method-label">{key}
-          <small>{key === "רגיל" ? "בסיס ומיקום" : "הנסתר שבין האותיות"}</small>
-        </span>
+        <span className="sd-method-label">{key}</span>
         <span className="sd-method-value">
           <NavigationIcon2029 name={key === "רגיל" ? "hash" : "scan-line"} size={20} />
           <strong>{results?.[index]?.trace.result ?? "—"}</strong>
         </span>
       </button>)}
     </div>
-    <div className="sd-stage" aria-live="polite">
+    <div className="sd-stage" style={{ "--sd-breaks": (sceneSteps?.length || 1) - 1 }} aria-live="polite">
       {!results ? <p role="status">טוען את חישובי הביטוי…</p> : current ?
         <StageOperandContext.Provider value={stageOperandFor2029(expression)}>
+          {sceneSteps && <WordSpacing steps={sceneSteps} />}
           {words.length > 1 && words.every(word => word.subtotal != null) &&
-            <div className="sd-sum"><bdi dir="ltr">{words.map(word => word.subtotal).join(" + ")} = {current.trace.result}</bdi></div>}
+            <div className="sd-sum"><bdi dir="ltr">{words.map(word => word.subtotal).join(" + ")} = <strong>{current.trace.result}</strong></bdi></div>}
           <SpatialMethodStage key={method} {...current.props} trace={current.trace} />
         </StageOperandContext.Provider>
         : <p role="status">לא התקבל חישוב מאומת לשיטה זו. <button className="sod29-action"
@@ -108,11 +119,16 @@ export default function SpatialGematria2029Page() {
   return <Sod2029Shell surface="world" wide title="גימטריה מרחבית" introVariant="none">
     <div className="sd-discovery" dir="rtl">
       <header>
-        <Link to={spatialSurfaceHref(location, card?.slug, true)} state={location.state}>
-          <NavigationIcon2029 name="shapes" size={20} /> מבנים מרחביים בעולם ←
-        </Link>
         <h1>מרחב הגילוי</h1>
-        <p>איך אותו ביטוי מקבל ערכים שונים? בחרו שיטה ועקבו אחר האותיות.</p>
+        <nav aria-label="מסלולי גילוי">
+          <Link to={spatialSurfaceHref(location, card?.slug, true)} state={location.state}>
+            <NavigationIcon2029 name="shapes" size={20} /> מבנים בעולם
+          </Link>
+          <a className="sd-skip" href="#discovery-structures" onClick={event => {
+            event.preventDefault();
+            journey.current.focus();
+          }}>מבני צבי ↓</a>
+        </nav>
       </header>
       <form key={expression} onSubmit={event => {
         event.preventDefault();
@@ -123,10 +139,6 @@ export default function SpatialGematria2029Page() {
           title="אותיות עבריות ורווחים" defaultValue={expression} />
         <button className="sod29-action primary">חישוב</button>
       </form>
-      <a className="sd-skip" href="#discovery-structures" onClick={event => {
-        event.preventDefault();
-        journey.current.focus();
-      }}>למבנים של צבי ↓</a>
       <Comparison key={expression} expression={expression} method={method} select={key => calculate(expression, key)} />
       <section id="discovery-structures" ref={journey} tabIndex={-1} className="sd-journey" aria-label="מחקר מרחבי">
         <h2>מהאות אל הצורה</h2>
