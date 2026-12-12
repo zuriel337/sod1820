@@ -26,7 +26,8 @@ const examples = [
 ];
 
 export default function ElsReliabilityPreview2029() {
-  const [matrix, open] = useState(examples[0]);
+  const direct = new URLSearchParams(window.location.search).get("example") === "azankot";
+  const [matrix, open] = useState(() => direct ? examples[1] : examples[0]);
   const [saved, setSaved] = useState([]);
   const [profile, change] = useState("RESEARCH");
   useEffect(() => {
@@ -49,7 +50,7 @@ export default function ElsReliabilityPreview2029() {
     </section>
     <section className="sod29-focus-stage" data-els-2029-surface="v1">
       <section className="sod29-section" data-els-classic-2029="native-v1">
-        <Native key={matrix?.id || "new"} matrix={matrix} matrixFirst compactWorkspace unifiedWorkspace
+        <Native initialFindingsOpen={direct && matrix === examples[1]} key={matrix?.id || "new"} matrix={matrix} matrixFirst compactWorkspace unifiedWorkspace
           researchProfile={profile === "RESEARCH"} onResearchProfileChange={enabled => change(enabled ? "RESEARCH" : "CLASSIC")}
           compactProfiles={<ProfileSwitch compact profile={profile} onChange={change} allowed={["CLASSIC","RESEARCH"]} />} />
       </section>

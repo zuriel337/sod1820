@@ -771,7 +771,7 @@ function CrossResultsRail({ state, pending, outcome, visible, onSelect, onContin
   </div>;
 }
 
-function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, selected, lensResult, lensPending, operation, searchPending, onCancel, onScan, onSource, onSelectTarget, onAxisControl, onAddLineFinding, onFindingsChange, onFindingControl, onOpenOccurrence, onLocateFinding, foldedSearch, readingCount = 0 }) {
+function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activeTool, state, selected, lensResult, lensPending, operation, searchPending, onCancel, onScan, onSource, onSelectTarget, onAxisControl, onAddLineFinding, onFindingsChange, onFindingControl, onOpenOccurrence, onLocateFinding, foldedSearch, readingCount = 0 }) {
   const palette = use2029Palette("research_lab");
   const colorChoices = findingColorChoices(palette);
   const findings = Array.isArray(state?.findings) ? state.findings : [];
@@ -826,9 +826,95 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
   const removeFinding = (index) => onFindingsChange(projected().filter((_, itemIndex) => itemIndex !== index));
   const changeFindingColor = (index, color) => onFindingsChange(projected().map((finding, itemIndex) => itemIndex === index ? { ...finding, color } : finding));
 
+  // Keep engine indices for edit actions even when terms are grouped differently.
+  const confirmed = [], unlocated = [], other = [];
+  findings.forEach((finding, index) => {
+    const hasEvidence = allHits(finding).some(hit => (hit.selected ?? hit.shown)
+      && (hit.verified || hit.kind === "source-sequence"));
+    const group = finding.noCoordinates ? unlocated : hasEvidence ? confirmed : other;
+    group.push({ finding, index });
+  });
+  useLayoutEffect(() => {
+    if (activeTool !== "findings" || !railScrollRef.current) return;
+    railScrollRef.current.scrollTop = 0;
+    const overlay = railScrollRef.current.closest(".is-fullscreen .els29-native-panel-wrap");
+    if (overlay) overlay.scrollTop = 0;
+  }, [activeTool, state?.axis?.hitId]);
+
+  const renderFinding = ({ finding, index }) => {
+    const hits = eligible(finding);
+    const visibleHits = foldedMarks ? allHits(finding).filter(hit => foldedMarks.has(hit.hitId)) : hits;
+    const firstHit = visibleHits[0] || hits[0];
+    const chosen = selectionValid && selected.term === finding.t;
+    const displayHit = chosen ? selectedHit : firstHit;
+    const isDistant = hit => foldedMarks ? !foldedMarks.has(hit.hitId) : hit.outsideWindow;
+    const distant = displayHit && isDistant(displayHit) ? displayHit : hits.find(isDistant);
+    const displayColor = projectFindingColor(finding.color, palette);
+    const hasVerified = (finding.hits || []).some((hit) => hit.verified);
+    const emptyLabel = pending ? "מחפש…" : finding.candidateShown ? "מועמד שטרם אומת"
+      : hasVerified || finding.plainTextCount ? "אין מופע מוצג בטווח שנבחר" : "אין מופע מאומת להצגה";
+    return <div className={`els29-native-finding-group${chosen ? " is-selected" : ""}`} style={{ "--els29-mark": displayColor }} key={finding.t}>
+      <div className="els29-native-finding">
+        {finding.noCoordinates ? <div className="els29-unlocated-term">
+          <b>{finding.t}</b><small>מונח חיפוש ללא מיקום שמור</small>
+        </div> : <button type="button" className="els29-native-finding-select" aria-label={`בחר ציר לסריקה: ${finding.t}`} aria-pressed={!!chosen}
+          disabled={!firstHit || pending} onClick={() => selectTarget(finding.t, firstHit.hitId)}>
+          <i className="els29-native-color-dot" style={{ "--els29-mark": displayColor }} aria-hidden="true" />
+          <span><b>{finding.t}</b><small>{windowPending ? "מעדכן את החלון…" : foldedMarks ? `${visibleHits.length} מוצגים בחלון` : `מוצגים ${hits.length} · ${finding.inWindow || 0} בחלון`}</small>
+            {displayHit ? <small>{displayHit.kind === "source-sequence" ? "רצף מקור, ללא דילוג" : `דילוג ${displayHit.skip}`}{foldedMarks ? (isDistant(displayHit) ? " · מחוץ לחלון" : "") : ` · מרחק ${displayHit.axisDistance} תאים`}</small> : <small>{emptyLabel}</small>}
+          </span>
+        </button>}
+        <button type="button" aria-label={`מופעים וצבע של ${finding.t}`} title="מופעים, צבע ופעולות" aria-expanded={expandedFinding === finding.t}
+          aria-controls={`els29-finding-extra-${index}`} onClick={() => setExpandedFinding((term) => term === finding.t ? null : finding.t)}>⋯</button>
+      </div>
+      {distant ? <button className="els29-locate-finding" type="button" disabled={pending}
+        aria-label={`הצג את ${finding.t} במטריצה`} onClick={() => onLocateFinding(finding.t, distant.hitId)}>הצג ממצא מחוץ לחלון הציר</button> : null}
+      {chosen && selectedHit && hits.length > 1 ? <label className="els29-native-selected-occurrence">מופע לסריקה
+        <select aria-label={`מופע לסריקה של ${finding.t}`} disabled={pending} value={selectedHit.hitId} onChange={(event) => selectTarget(finding.t, event.target.value)}>
+          {hits.map((hit, hitIndex) => <option key={hit.hitId} value={hit.hitId}>מופע {hitIndex + 1} · {hit.kind === "source-sequence" ? "רצף מקור" : `דילוג ${hit.skip}`} · מרחק {hit.axisDistance}</option>)}
+        </select>
+      </label> : null}
+      <div className="els29-native-finding-extra" id={`els29-finding-extra-${index}`} hidden={expandedFinding !== finding.t}>
+        <div className="els29-native-finding-actions">
+          <button type="button" disabled={pending || index === 0} aria-label={`העלה את ${finding.t}`} onClick={() => onFindingControl(finding.t, "move-up")}>↑</button>
+          <button type="button" disabled={pending || index === findings.length - 1} aria-label={`הורד את ${finding.t}`} onClick={() => onFindingControl(finding.t, "move-down")}>↓</button>
+          <button type="button" disabled={pending} onClick={() => removeFinding(index)} aria-label={`מחק את המילה ${finding.t} וכל מופעיה`}>מחק</button>
+        </div>
+        {allHits(finding).filter(hit => !hit.selectedOnly).map((hit, hitIndex) => <div className="els29-native-hit-actions" key={hit.hitId || `${hit.revision}:${hit.candidateIndex}`}>
+          <label><input type="checkbox" disabled={pending} checked={hit.selected ?? hit.shown} onChange={() => onFindingControl(finding.t, "toggle-hit", hit.hitId, hit)} />
+            <span><b>מופע {hit.ordinal || hitIndex + 1} · {hit.shown ? (hit.verified || hit.kind === "source-sequence" ? "מוצג" : "בבדיקה") : hit.withinRadius === false && (hit.verified || hit.kind === "source-sequence") ? "מחוץ לטווח" : "מוסתר"}</b>
+              <small>{hit.kind === "source-sequence" ? `רצף מקור · מרחק ${hit.axisDistance} תאים` : hit.verified ? `דילוג ${hit.skip} · מרחק ${hit.axisDistance} תאים` : "מועמד לבדיקה"}</small></span>
+          </label>
+        </div>)}
+        {finding.pageTotal > 1 ? <div className="els29-native-results-pages" role="group" aria-label={`עמודי מופעים של ${finding.t}`}>
+          <button type="button" disabled={pending || finding.page === 0} onClick={() => onFindingControl(finding.t, "page", null, {revision:finding.revision || 0,candidateIndex:finding.page-1})}>מופעים קודמים</button>
+          <span>עמוד {finding.page + 1} / {finding.pageTotal} · {finding.available} בטווח</span>
+          <button type="button" disabled={pending || finding.page + 1 >= finding.pageTotal} onClick={() => onFindingControl(finding.t, "page", null, {revision:finding.revision || 0,candidateIndex:finding.page+1})}>מופעים נוספים</button>
+        </div> : null}
+        <div className="els29-native-system-colors" role="group" aria-label={`צבע הממצא ${finding.t}`}>
+          {colorChoices.map((choice) => <button type="button" key={choice.label} aria-label={`צבע ${choice.label} לממצא ${finding.t}`} disabled={pending} aria-pressed={displayColor === choice.color}
+            onClick={() => changeFindingColor(index, choice.stored)} style={{ "--els29-mark": choice.color }}><i aria-hidden="true" /><span>{choice.label}</span>{displayColor === choice.color ? " ✓" : ""}</button>)}
+        </div>
+      </div>
+    </div>;
+  };
+
   return <div className="els29-native-unified-rail" hidden={activeTool !== "findings"}>
-    <div ref={railScrollRef} className="els29-native-rail-scroll" hidden={activeTool === "research"}>
-      <label className="els29-native-secondary-label" htmlFor="els29-secondary-term">חיפוש משני במטריצה</label>
+    <div ref={railScrollRef} className="els29-native-rail-scroll r29" hidden={activeTool === "research"}>
+      {verified ? <>
+        <div className="els29-evidence-counts">
+          <span>ממצאים מאומתים <bdi>{confirmed.length}</bdi></span>
+          <span>ללא מיקום <bdi>{unlocated.length}</bdi></span>
+        </div>
+        {unlocated.length ? <section className="els29-native-findings els29-unlocated" aria-label="מונחי חיפוש ללא מיקום">
+          {unlocated.map(renderFinding)}
+        </section> : null}
+        {discoveryAction}
+      </> : null}
+      <div className="els29-native-rail-head">
+        <label className="els29-native-secondary-label" htmlFor="els29-secondary-term">חיפוש משני במטריצה</label>
+        <small>{findings.length}/{ELS_MAX_FINDING_WORDS} מונחים</small>
+      </div>
       <div className="els29-native-finding-add">
         <input id="els29-secondary-term" value={draft} onChange={(event) => setDraft(event.target.value)}
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addFinding(); } }}
@@ -848,7 +934,7 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
           {[0, 1, 2, 3, 5, 10, 15, 20, 30, 50, 100].map((value) => <option key={value} value={value}>{value === 0 ? "נוגע בציר · 0 תאים" : `עד ${value} תאים`}</option>)}
         </select>
       </label>
-      <div className="els29-native-rail-head"><strong>ממצאים במטריצה</strong><small>{findings.length}/{ELS_MAX_FINDING_WORDS} {readingCount ? `ידניים · ${readingCount} מתוצאות AI` : "משניים"}</small></div>
+      <div className="els29-native-rail-head"><strong>הציר והממצאים המאומתים</strong>{readingCount ? <small>{readingCount} מתוצאות AI</small> : null}</div>
       <div className="els29-native-findings">
         {verified ? <div className={`els29-native-finding-group is-primary${!selectionValid ? " is-selected" : ""}`} style={{ "--els29-mark": palette.matrix.axis }} data-experience-capability="els-axis-actions">
           <button type="button" className="els29-native-finding-select" aria-label={`בחר ציר לסריקה: ${state.termRaw || state.term}`}
@@ -857,62 +943,9 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
             <span><b>{state.termRaw || state.term}</b><small>ציר ראשי · דילוג {state.axis?.skip}</small><small>מופע {state.search?.occurrences?.selectedOrdinal || (state.occurrence?.index || 0) + 1}/{state.search?.occurrences?.total || state.occurrence?.count || 1}</small></span>
           </button>
         </div> : <p className="els29-native-muted">אחרי החיפוש הראשי יופיעו כאן הציר והממצאים שלו.</p>}
-        {findings.map((finding, index) => {
-          const hits = eligible(finding);
-          const visibleHits = foldedMarks ? allHits(finding).filter(hit => foldedMarks.has(hit.hitId)) : hits;
-          const firstHit = visibleHits[0] || hits[0];
-          const chosen = selectionValid && selected.term === finding.t;
-          const displayHit = chosen ? selectedHit : firstHit;
-          const isDistant = hit => foldedMarks ? !foldedMarks.has(hit.hitId) : hit.outsideWindow;
-          const distant = displayHit && isDistant(displayHit) ? displayHit : hits.find(isDistant);
-          const displayColor = projectFindingColor(finding.color, palette);
-          const hasVerified = (finding.hits || []).some((hit) => hit.verified);
-          const emptyLabel = pending ? "מחפש…" : finding.candidateShown ? "מועמד שטרם אומת"
-            : finding.noCoordinates ? "מונח חיפוש ללא מיקום שמור"
-            : hasVerified || finding.plainTextCount ? "אין מופע מוצג בטווח שנבחר" : "אין מופע מאומת להצגה";
-          return <div className={`els29-native-finding-group${chosen ? " is-selected" : ""}`} style={{ "--els29-mark": displayColor }} key={finding.t}>
-            <div className="els29-native-finding">
-              <button type="button" className="els29-native-finding-select" aria-label={`בחר ציר לסריקה: ${finding.t}`} aria-pressed={!!chosen}
-                disabled={!firstHit || pending} onClick={() => selectTarget(finding.t, firstHit.hitId)}>
-                <i className="els29-native-color-dot" style={{ "--els29-mark": displayColor }} aria-hidden="true" />
-                <span><b>{finding.t}</b><small>{windowPending ? "מעדכן את החלון…" : foldedMarks ? `${visibleHits.length} מוצגים בחלון` : `מוצגים ${hits.length} · ${finding.inWindow || 0} בחלון`}</small>
-                  {displayHit ? <small>{displayHit.kind === "source-sequence" ? "רצף מקור, ללא דילוג" : `דילוג ${displayHit.skip}`}{foldedMarks ? (isDistant(displayHit) ? " · מחוץ לחלון" : "") : ` · מרחק ${displayHit.axisDistance} תאים`}</small> : <small>{emptyLabel}</small>}
-                </span>
-              </button>
-              <button type="button" aria-label={`מופעים וצבע של ${finding.t}`} title="מופעים, צבע ופעולות" aria-expanded={expandedFinding === finding.t}
-                aria-controls={`els29-finding-extra-${index}`} onClick={() => setExpandedFinding((term) => term === finding.t ? null : finding.t)}>⋯</button>
-            </div>
-            {distant ? <button className="els29-locate-finding" type="button" disabled={pending}
-              aria-label={`הצג את ${finding.t} במטריצה`} onClick={() => onLocateFinding(finding.t, distant.hitId)}>הצג ממצא מחוץ לחלון הציר</button> : null}
-            {chosen && selectedHit && hits.length > 1 ? <label className="els29-native-selected-occurrence">מופע לסריקה
-              <select aria-label={`מופע לסריקה של ${finding.t}`} disabled={pending} value={selectedHit.hitId} onChange={(event) => selectTarget(finding.t, event.target.value)}>
-                {hits.map((hit, hitIndex) => <option key={hit.hitId} value={hit.hitId}>מופע {hitIndex + 1} · {hit.kind === "source-sequence" ? "רצף מקור" : `דילוג ${hit.skip}`} · מרחק {hit.axisDistance}</option>)}
-              </select>
-            </label> : null}
-            <div className="els29-native-finding-extra" id={`els29-finding-extra-${index}`} hidden={expandedFinding !== finding.t}>
-              <div className="els29-native-finding-actions">
-                <button type="button" disabled={pending || index === 0} aria-label={`העלה את ${finding.t}`} onClick={() => onFindingControl(finding.t, "move-up")}>↑</button>
-                <button type="button" disabled={pending || index === findings.length - 1} aria-label={`הורד את ${finding.t}`} onClick={() => onFindingControl(finding.t, "move-down")}>↓</button>
-                <button type="button" disabled={pending} onClick={() => removeFinding(index)} aria-label={`מחק את המילה ${finding.t} וכל מופעיה`}>מחק</button>
-              </div>
-              {allHits(finding).filter(hit => !hit.selectedOnly).map((hit, hitIndex) => <div className="els29-native-hit-actions" key={hit.hitId || `${hit.revision}:${hit.candidateIndex}`}>
-                <label><input type="checkbox" disabled={pending} checked={hit.selected ?? hit.shown} onChange={() => onFindingControl(finding.t, "toggle-hit", hit.hitId, hit)} />
-                  <span><b>מופע {hit.ordinal || hitIndex + 1} · {hit.shown ? (hit.verified || hit.kind === "source-sequence" ? "מוצג" : "בבדיקה") : hit.withinRadius === false && (hit.verified || hit.kind === "source-sequence") ? "מחוץ לטווח" : "מוסתר"}</b>
-                    <small>{hit.kind === "source-sequence" ? `רצף מקור · מרחק ${hit.axisDistance} תאים` : hit.verified ? `דילוג ${hit.skip} · מרחק ${hit.axisDistance} תאים` : "מועמד לבדיקה"}</small></span>
-                </label>
-              </div>)}
-              {finding.pageTotal > 1 ? <div className="els29-native-results-pages" role="group" aria-label={`עמודי מופעים של ${finding.t}`}>
-                <button type="button" disabled={pending || finding.page === 0} onClick={() => onFindingControl(finding.t, "page", null, {revision:finding.revision || 0,candidateIndex:finding.page-1})}>מופעים קודמים</button>
-                <span>עמוד {finding.page + 1} / {finding.pageTotal} · {finding.available} בטווח</span>
-                <button type="button" disabled={pending || finding.page + 1 >= finding.pageTotal} onClick={() => onFindingControl(finding.t, "page", null, {revision:finding.revision || 0,candidateIndex:finding.page+1})}>מופעים נוספים</button>
-              </div> : null}
-              <div className="els29-native-system-colors" role="group" aria-label={`צבע הממצא ${finding.t}`}>
-                {colorChoices.map((choice) => <button type="button" key={choice.label} aria-label={`צבע ${choice.label} לממצא ${finding.t}`} disabled={pending} aria-pressed={displayColor === choice.color}
-                  onClick={() => changeFindingColor(index, choice.stored)} style={{ "--els29-mark": choice.color }}><i aria-hidden="true" /><span>{choice.label}</span>{displayColor === choice.color ? " ✓" : ""}</button>)}
-              </div>
-            </div>
-          </div>;
-        })}
+        {confirmed.map(renderFinding)}
+        {other.length > 0 ? <div className="els29-native-rail-head"><strong>מונחים נוספים לבדיקה</strong><bdi>{other.length}</bdi></div> : null}
+        {other.map(renderFinding)}
       </div>
       {lensPending || lensResult ? <details ref={inspectionRef} key={lensResult?.target?.nativeSeq || "pending"} className="els29-native-inline-inspection" open>
         <summary>{lensResult?.lens === "line-context" ? "תוצאות סריקת הציר" : lensPending ? "טוען…" : "מקור ופסוק"}</summary>
@@ -934,7 +967,7 @@ function FindingsRail({ onHighlightVerse, verseHighlight, activeTool, state, sel
   </div>;
 }
 
-export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, publicationEntry = false, publicationPoster = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
+export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, initialFindingsOpen = false, publicationEntry = false, publicationPoster = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
   const palette = use2029Palette("research_lab");
   const { user, isAdmin, verified, loading: authLoading } = useAuth();
   const [query, setQuery] = useState(clean(initialSeed));
@@ -1517,7 +1550,13 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     if (trigger) requestAnimationFrame(() => {
       const openingAttached = unifiedWorkspace && !fullscreen && !cameraFullscreen && (tool === "findings" || tool === "results");
       const narrow = window.matchMedia("(max-width:980px)").matches;
-      if (openingAttached && !narrow) {
+      if (openingAttached && narrow && trigger.closest(".els29-matrix-secondary-tools")) {
+        const tools = trigger.closest(".els29-matrix-secondary-tools").getBoundingClientRect();
+        const top = panelRef.current?.getBoundingClientRect().top;
+        if (top && tools.bottom > top) {
+          window.scrollBy({ top: tools.bottom - top + 8, behavior: "instant" });
+        }
+      } else if (openingAttached && !narrow) {
         const stage = cameraStageRef.current?.querySelector(".els29-native-stage");
         const stageTop = stage?.getBoundingClientRect().top;
         if (stage && (stageTop < parseFloat(getComputedStyle(stage).scrollMarginTop) || stageTop > window.innerHeight - 140)) {
@@ -2469,16 +2508,37 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   </React.Suspense> : null;
   const displayState = (matrixFirst && !axisVisible) || (loadPhase && engineState?.status !== "ok") ? null : engineState;
   const buildingMatrix = matrixFirst && !axisVisible && !loadError;
+  const initialFindingsPending = useRef(initialFindingsOpen);
+  useEffect(() => {
+    if (!initialFindingsPending.current || !unifiedWorkspace || !matrixActive || !savedLoadComplete) return;
+    initialFindingsPending.current = false;
+    panelTriggerRef.current = sectionRef.current?.querySelector('.els29-matrix-secondary-tools [data-tool-action="findings"]');
+    openTool("findings");
+    const frame = requestAnimationFrame(() => {
+      const stage = cameraStageRef.current?.querySelector(".els29-native-stage");
+      const axis = stage?.querySelectorAll(".els29-native-matrix-scroll .is-axis");
+      const drawerTop = panelRef.current?.getBoundingClientRect().top;
+      if (axis?.length && drawerTop && window.matchMedia("(max-width:980px)").matches) {
+        const focus = axis[Math.floor(axis.length / 2)].getBoundingClientRect();
+        const header = parseFloat(getComputedStyle(stage).scrollMarginTop) || 68;
+        window.scrollBy({ top: focus.top + focus.height / 2 - (header + drawerTop) / 2, behavior: "instant" });
+      } else stage?.scrollIntoView({ block: "start", behavior: "instant" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [matrixActive, unifiedWorkspace, savedLoadComplete]);
+
   const discoveryMoving = discoveryMode && activePresentation?.auto;
   const discoveryWindow = foldScanWindow === undefined ? engineState : foldScanWindow && { ...engineState, geometry: foldScanWindow.geometry };
   const currentDiscoveryResults = discoveryResults?.windowKey === elsLexiconWindowKey(discoveryWindow) ? discoveryResults : null;
   const discoveryStatus = quickDiscovery ? lexiconPhase || "בודק את חלון המטריצה…"
     : discoveryMoving ? currentStep?.label : discoveryNotice?.axis === cameraAxis ? discoveryNotice.message : null;
-  const matrixDiscovery = unifiedWorkspace && matrixActive && !buildingMatrix ? <div className="els29-matrix-discovery r29">
-    <div className="els29-matrix-discovery-actions">
-      <button type="button" className="r29-btn is-gold els29-matrix-discover"
+  const discoveryAction = unifiedWorkspace && matrixActive && !buildingMatrix ?
+    <button type="button" className="r29-btn is-gold els29-matrix-discover"
         disabled={!presentationReady || matrixBusy || !!lexiconPhase || !!quickDiscovery || foldScanWindow === null}
-        aria-busy={!!quickDiscovery} onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" size={20} />גלה עוד ממצאים</button>
+        aria-busy={!!quickDiscovery} onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" size={20} />{activeTool === "findings" ? "גלה ממצאים נוספים" : "גלה עוד ממצאים"}</button> : null;
+  const matrixDiscovery = discoveryAction ? <div className="els29-matrix-discovery r29">
+    <div className="els29-matrix-discovery-actions">
+      {activeTool !== "findings" ? discoveryAction : null}
       {!fullscreen && !inlinePlayer ? <button type="button" className="r29-btn is-icon is-quiet"
         aria-label={fullscreen || cameraFullscreen ? "יציאה ממסך מלא" : "מסך מלא"}
         onClick={cameraFullscreen ? toggleCameraFullscreen : toggleFullscreen}>
@@ -2750,16 +2810,20 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const resultsLabel = resultsAreCross ? "תוצאות ההצלבה" : "מופעי החיפוש";
   const resultsCount = Number(resultsAreCross ? engineState?.search?.zones
     : engineState?.search?.occurrences?.total ?? engineState?.occurrence?.count) || 0;
-  const matrixTools = [["findings", toolsByMatrix ? "סריקה במטריצה" : "סריקה וממצאים", "els"],
-    ["results", toolsByMatrix ? resultsLabel : "תוצאות", "posts"], ["research", "שמירה", "books"]].map(([tool, label, icon]) => <button
-    type="button" key={tool} className={unifiedWorkspace && tool !== "research" ? "r29-btn is-primary" : undefined}
+  const royalTools = unifiedWorkspace && (matrixActive || fullscreen);
+  const matrixTools = [["findings", royalTools ? "ממצאים וחקירה" : "סריקה וממצאים", "els"],
+    ["results", royalTools ? resultsLabel : "תוצאות", "posts"], ["research", "שמירה", "books"]].map(([tool, label, icon]) => <button
+    type="button" key={tool} className={royalTools ? "r29-btn is-primary els29-royal-tool" : undefined}
     data-tool-action={tool} aria-label={label} title={label}
+    data-els-control={toolsByMatrix && tool === "research" ? "save_cipher" : undefined}
+    disabled={toolsByMatrix && tool === "research" && (savePending || matrixEditsPending)}
     aria-expanded={activeTool === tool && !fsQueryOpen} aria-controls="els29-context-panel"
     onClick={event => {
       if (activeTool === tool && !classicOpen && !fsQueryOpen) closeTool();
+      else if (toolsByMatrix && tool === "research") openSaveTool(event);
       else openTool(tool, event.currentTarget);
     }}
-  ><NavigationIcon2029 name={icon} /><small>{tool === "findings" && !toolsByMatrix ? "סריקה" : label}</small>
+  ><NavigationIcon2029 name={icon} /><small>{tool === "findings" && !royalTools ? "סריקה" : label}</small>
     {toolsByMatrix && tool === "results" && resultsCount > 0 ? <bdi className="els29-matrix-result-count">{resultsCount}</bdi> : null}
   </button>);
   const discoveryTool = researchWorkspace ? <button ref={discoveryToolRef} type="button"
@@ -2775,15 +2839,18 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const expandMatrixPanel = anchoredMatrixPanel ? <button type="button" className="els29-expand-matrix-panel"
     aria-pressed={matrixPanelExpanded} onClick={() => setMatrixPanelExpanded(value => !value)}>{matrixPanelExpanded ? "צמצם" : "הרחב"}</button> : null;
   const quickDiscoveryView = unifiedWorkspace && !researchWorkspace && researchToolsOpen;
-  const saveActions = matrixActive && !classicOpen && !presentationView && !fullscreen && !cameraFullscreen ? <div className="r29 els29-matrix-save">
-    {saveResult?.ok && saveResult.axisHitId === engineState.axis.hitId ? <>
+  const canShowSave = matrixActive && !classicOpen && !presentationView && !fullscreen && !cameraFullscreen
+    && (!unifiedWorkspace || !compactWorkspace || researchWorkspace);
+  const savedNotice = canShowSave && saveResult?.ok && saveResult.axisHitId === engineState.axis.hitId
+    ? <div className="r29 els29-matrix-save">
       <span role="status">{saveResult.row?.visibility === "public" ? "הממצא פורסם" : "הצופן נשמר"}</span>
       <a className="r29-btn is-quiet" href={savedMatrixWorkspaceHref(saveResult.row || { id: saveResult.id })}>פתח מחדש</a>
-    </> : null}
+    </div> : null;
+  const saveActions = canShowSave ? <div className={royalTools ? "els29-tool-save" : "r29 els29-matrix-save"}>
     <div className="els29-matrix-save-actions" role="group" aria-label="שמירה ופרסום">
-      <button type="button" className="r29-btn is-primary" disabled={savePending || matrixEditsPending}
+      {royalTools ? matrixTools[2] : <button type="button" className="r29-btn is-primary" disabled={savePending || matrixEditsPending}
         data-els-control="save_cipher" aria-controls="els29-context-panel"
-        aria-expanded={activeTool === "research"} onClick={openSaveTool}>שמור ופרסם את הצופן</button>
+        aria-expanded={activeTool === "research"} onClick={openSaveTool}>שמור ופרסם את הצופן</button>}
     </div>
   </div> : null;
   const qualitySummary = matrixActive && !classicOpen && (!revealPresentation || meetingPhase === "overview") && qualityStars !== null
@@ -3036,7 +3103,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
             readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
         </main>
         {toolsByMatrix ? <div className="els29-matrix-secondary-tools r29" role="group" aria-label="כלים ליד המטריצה" onClickCapture={pauseCamera}>
-          {matrixTools.slice(0, 2)}
+          <section className="els29-royal-tools" aria-label="פעולות הצופן">
+            {matrixTools.slice(0, 2)}
+            {saveActions}
+          </section>
           {researchModeAction}
           {discoveryTool}
         </div> : null}
@@ -3049,8 +3119,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </div> : null}
         {cameraFullscreen ? playbackControls : null}
         {!unifiedWorkspace || fullscreen || cameraFullscreen ? <>{!unifiedWorkspace ? saveActions : null}{qualitySummary}</> : null}
-        {unifiedWorkspace && saveActions && (!compactWorkspace || researchWorkspace)
-          ? <section className="els29-cipher-actions r29-card" aria-label="פעולות הצופן">{saveActions}</section> : null}
+        {savedNotice}
         {unifiedWorkspace && !presentationView && !fullscreen && !cameraFullscreen && (qualitySummary || savedCipherLayers)
           ? <section className="els29-cipher-details r29-card" aria-label="פרטי הצופן">{qualitySummary}{savedCipherLayers}</section> : null}
         {!unifiedWorkspace ? savedCipherLayers : null}
@@ -3181,7 +3250,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         </ContextualInspector2029>
         <ContextualInspector2029 hidden={!activeTool} id="els29-context-panel" className="els29-native-context-panel" ariaLabel="כלי ELS והקשר המטריצה">
           <header className="els29-native-panel-head">
-            <strong>{activeTool === "research" ? "שמירה ופרסום הצופן" : activeTool === "results" ? (guidedProfile ? "חבילת הגילוי" : toolsByMatrix ? resultsLabel : resultsAreCross ? "תוצאות הצלבה" : "תוצאות החיפוש") : toolsByMatrix ? "סריקה במטריצה" : "סריקה וממצאים"}</strong>
+            <strong>{activeTool === "research" ? "שמירה ופרסום הצופן" : activeTool === "results" ? (guidedProfile ? "חבילת הגילוי" : royalTools ? resultsLabel : resultsAreCross ? "תוצאות הצלבה" : "תוצאות החיפוש") : royalTools ? "ממצאים וחקירה" : "סריקה וממצאים"}</strong>
             {expandMatrixPanel}
             <button type="button" hidden={guidedProfile || anchoredMatrixPanel} className="els29-native-pin" aria-pressed={panelPinned} onClick={() => setPanelPinned((value) => !value)}>{panelPinned ? "בטל הצמדה" : "הצמד"}</button>
             <button type="button" hidden={guidedProfile} onClick={closeTool} aria-label="סגור כלי מטריצה" title="סגור את הסרגל">×</button>
@@ -3222,7 +3291,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           pending={savePending} busy={matrixEditsPending} result={saveResult}
           onSave={requestSave} onWorkspace={publicClassic ? undefined : () => setWorkspaceRequest({ seq: ++actionSeqRef.current })}
           />
-        <FindingsRail
+        <FindingsRail discoveryAction={activeTool === "findings" ? discoveryAction : null}
           readingCount={researchWorkspace ? readingProjection.findings.length : 0}
           onHighlightVerse={highlightVerse} verseHighlight={verseHighlight}
           selected={selectedFinding}

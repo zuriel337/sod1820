@@ -897,7 +897,7 @@
   text-align:center;
 }
 .els29-matrix-discovery-actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
-.els29-matrix-discovery .els29-matrix-discover{
+:is(.els29-matrix-discovery,.els29-native-rail-scroll) .els29-matrix-discover{
   padding-inline:16px;
   color:#251801;
   border-color:var(--r29-gold);
@@ -908,7 +908,7 @@
 .els29-matrix-discovery-status{color:var(--s29-ink);font-size:var(--s29-type-small)}
 .els29-native-cell[data-discovery-shared="true"]{outline:2px solid var(--s29-ink);outline-offset:-2px;z-index:1}
 @media(forced-colors:active){
-  .els29-matrix-discovery .els29-matrix-discover{color:ButtonText;background:ButtonFace;border-color:ButtonText;box-shadow:none}
+  :is(.els29-matrix-discovery,.els29-native-rail-scroll) .els29-matrix-discover{color:ButtonText;background:ButtonFace;border-color:ButtonText;box-shadow:none}
 }
 .els29-native-side-rail{position:sticky;top:96px;z-index:3;display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:48px;padding:6px 2px;border:1px solid var(--s29-line-strong);border-radius:14px;background:var(--s29-panel);box-shadow:0 6px 18px #0005}
 .els29-native-side-rail button:not(.r29-btn){width:44px;height:44px;padding:0;font:inherit;font-size:22px;line-height:1;color:var(--s29-ink);background:var(--s29-panel-soft);border:1px solid var(--s29-line);border-radius:12px;cursor:pointer}
@@ -1383,3 +1383,46 @@
 .els29-local-draft :is(label, [role="group"]) { display: flex; align-items: center; gap: .65rem; }
 .els29-local-draft [role="group"] { flex-wrap: wrap; }
 .els29-local-draft input { flex: none; }
+
+/* Keep the three matrix actions on the existing Royal palette, including the fullscreen dock. */
+.els29-royal-tools{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;
+  flex:0 1 100%;min-inline-size:0;max-inline-size:520px;
+}
+.els29-tool-save,.els29-tool-save .els29-matrix-save-actions{display:grid;min-inline-size:0}
+.els29-native-classic.is-unified-workspace button.els29-royal-tool.r29-btn{
+  --tool-blue:color-mix(in srgb,var(--s29-brand-sapphire) 64%,black);
+  --tool-gold:color-mix(in srgb,var(--s29-brand-gold) 84%,white);
+  display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;padding:8px 3px;min-inline-size:0;min-block-size:72px;block-size:auto;
+  background:linear-gradient(160deg,var(--tool-blue),color-mix(in srgb,var(--tool-blue) 52%,black));
+  color:white;border:1px solid color-mix(in srgb,var(--tool-gold) 64%,var(--tool-blue));border-radius:15px;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,white 20%,transparent),0 3px 7px color-mix(in srgb,var(--s29-ink) 12%,transparent);
+}
+.els29-native-classic button.els29-royal-tool.r29-btn[aria-expanded="true"]{
+  border-color:var(--tool-gold);box-shadow:inset 0 0 0 2px var(--tool-gold);
+}
+.els29-native-classic button.els29-royal-tool.r29-btn svg{color:var(--tool-gold);width:24px;height:24px;flex:none}
+.els29-native-classic button.els29-royal-tool.r29-btn small{
+  font-size:14px;font-weight:700;line-height:1.18;white-space:normal;text-wrap:balance;color:inherit;
+}
+.els29-royal-tool .els29-matrix-result-count{position:absolute;inset:3px auto auto 4px;font-size:11px}
+.els29-native-classic.is-unified-workspace.is-fullscreen .els29-native-toolstrip button.els29-royal-tool{
+  min-block-size:50px;min-inline-size:56px;gap:2px;padding:5px 3px;border-radius:11px;
+}
+.els29-native-classic.is-fullscreen button.els29-royal-tool.r29-btn small{font-size:13px}
+@media(max-width:700px){
+  .els29-native-classic.is-fullscreen button.els29-royal-tool.r29-btn small{white-space:nowrap}
+  .els29-native-classic.is-fullscreen button.els29-royal-tool.r29-btn svg{width:20px;height:20px}
+}
+.els29-evidence-counts{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;color:var(--s29-ink);font-size:14px;font-weight:700}
+.els29-evidence-counts bdi{color:var(--s29-accent-text);font-variant-numeric:tabular-nums}
+.els29-unlocated .els29-native-finding-group{border-color:var(--s29-line-strong);background:var(--s29-panel-soft)}
+.els29-unlocated-term{display:grid;gap:2px;padding-inline:6px;overflow-wrap:anywhere;color:var(--s29-ink)}
+.els29-unlocated-term small{font-size:14px;line-height:1.35;color:var(--s29-ink)}
+.els29-native-rail-scroll>.els29-matrix-discover{align-self:stretch;min-block-size:44px;justify-content:center}
+@media(max-width:980px){
+  .is-unified-workspace:not(.is-fullscreen) .is-matrix-inspector .els29-native-panel-wrap:not(.is-panel-expanded):has(.els29-native-unified-rail:not([hidden]) .els29-unlocated){
+    max-block-size:min(max(352px,49dvh),480px,calc(var(--els29-keyboard-available,100dvh) - 150px));
+  }
+}
