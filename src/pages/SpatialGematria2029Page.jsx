@@ -130,7 +130,7 @@ export default function SpatialGematria2029Page() {
           }}>מבני צבי ↓</a>
         </nav>
       </header>
-      <form key={expression} onSubmit={event => {
+      <form key={`form:${expression}`} onSubmit={event => {
         event.preventDefault();
         const text = event.currentTarget.elements.expression.value.trim().replace(/\s+/g, " ");
         if (valid(text)) calculate(text, method);
