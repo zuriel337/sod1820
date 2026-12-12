@@ -1,0 +1,13 @@
+{
+  "git": { "deploymentEnabled": false },
+  "framework": null,
+  "installCommand": "npm ci --prefix .. --no-audit --no-fund",
+  "outputDirectory": "dist",
+  "headers": [{ "source": "/(.*)", "headers": [
+    { "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" },
+    { "key": "Referrer-Policy", "value": "no-referrer" },
+    { "key": "Cache-Control", "value": "private, no-store" },
+    { "key": "Content-Security-Policy", "value": "connect-src 'self' https://linswmnnkjxvweumprav.supabase.co; frame-ancestors 'none'; form-action 'none'" }
+  ] }],
+  "rewrites": [{ "source": "/((?!api/|assets/|fonts/|brand/|sw.js).*)", "destination": "/2029.html" }]
+}

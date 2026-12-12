@@ -30,8 +30,19 @@ function HistoricalForumDiscussions() {
   </details>;
 }
 
+const GroupReview = typeof __ROYAL_GROUP_REVIEW__ !== "undefined" && __ROYAL_GROUP_REVIEW__
+  ? React.lazy(() => import("../components/community2029/CommunityGroupStream2029.jsx")) : null;
+
 export default function CommunityChatTransition2029Page() {
+  if (GroupReview) return <React.Suspense fallback={<p role="status">טוען את הקהילה…</p>}>
+    <GroupReview Chat={Chat} />
+  </React.Suspense>;
+  return <Chat />;
+}
+
+function Chat({ leadingContent = null }) {
   return <CommunityLive2029
+    leadingContent={leadingContent}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}
   />;
