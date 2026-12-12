@@ -1507,52 +1507,8 @@ if(window.__fixtureFullFrame){
 }else createRoot(document.getElementById('root')).render(React.createElement(MemoryRouter,null,React.createElement(Fixture)));
 `;
 
-function verify({ op, payload, denied }) {
-  if (denied) return { ok: false, error: 'bridge_unavailable' };
-
-  const hi = payload.scope === 'tanakh' ? letters.length : TORAH_LEN;
-  const corpusId = payload.scope === 'tanakh'
-    ? '0b022e8eef6f9c16a20c3836c11e652e5cac45469016766f7f4fc670c9f84e1b'
-    : ELS_GOLDEN_CORPUS_ID;
-  if(op==='page'){
-    const term=payload.term.replace(/[^א-ת]/g,'').replace(/[ךםןףץ]/g,c=>({'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'}[c]));
-    const hits=[],size=payload.page_size||500;
-    for(let skip=payload.skip_min;skip<=payload.skip_max;skip++){
-      for(let start=letters.indexOf(term[0]);start>=0&&start<hi;start=letters.indexOf(term[0],start+1))for(const dir of [1,-1]){
-        if(payload.after_skip!=null&&(skip<payload.after_skip||skip===payload.after_skip&&(start<payload.after_start||start===payload.after_start&&dir>=payload.after_dir)))continue;
-        const end=start+dir*skip*(term.length-1);if(end<0||end>=hi)continue;
-        let ok=true;for(let k=1;k<term.length;k++)if(letters[start+dir*skip*k]!==term[k]){ok=false;break;}
-        if(ok)hits.push({skip,dir,start,positions:Array.from(term,(_,k)=>start+dir*skip*k)});
-        if(hits.length>size)break;
-      }
-      if(hits.length>size)break;
-    }
-    const hasMore=hits.length>size,rows=hits.slice(0,size),last=rows.at(-1);
-    return {ok:true,result:{contract:'els_search_page_v1',status:rows.length?'OK':'EXECUTED_EMPTY',scope:payload.scope,corpus_id:corpusId,input:{normalized:term},hits:rows,
-      completion:{executed:true,has_more:hasMore,continuation:hasMore?{after:{skip:last.skip,start:last.start,dir:last.dir}}:null}},trace_id:'ordered-page-oracle'};
-  }
-  if(op!=='verify_batch')return {ok:false,error:'unsupported_test_operation'};
-  if (payload.corpus_id !== corpusId) return { ok: true, result: { status: 'CORPUS_MISMATCH' } };
-  const term = payload.term.replace(/[^א-ת]/g, '');
-  if (payload.candidates.length > 4000 || payload.candidates.length * term.length > 64000) {
-    return { ok: false, error: 'budget_exceeded' };
-  }
-  const verified = [];
-  const seen = new Set();
-  payload.candidates.forEach((candidate, ordinal) => {
-    const id = `${candidate.skip}/${candidate.dir}/${candidate.start}`;
-    if (seen.has(id)) return;
-    seen.add(id);
-    let matches = Number.isInteger(candidate.skip) && candidate.skip >= 2 &&
-      [1, -1].includes(candidate.dir) && Number.isInteger(candidate.start);
-    for (let offset = 0; matches && offset < term.length; offset++) {
-      const index = candidate.start + candidate.dir * candidate.skip * offset;
-      matches = index >= 0 && index < hi && letters[index] === term[offset];
-    }
-    if (matches) verified.push({ ...candidate, input_ordinal: ordinal });
-  });
-  return { ok: true, result: { status: 'OK', corpus_id: corpusId, verified }, trace_id: 'native-ui-oracle' };
-}
+import { verify as verifyFixture } from "./fixtures/els-browser-oracle.js";
+function verify(input) { return verifyFixture(input, letters, TORAH_LEN, ELS_GOLDEN_CORPUS_ID); }
 
 // These read-only stubs let first-search acceptance exercise the real TzofenEmbed adapter and
 // its gate portal, while keeping auth, saved matrices, tracking and workspace writes out of tests.
@@ -6143,3 +6099,144 @@ test('deferred matrix image: metadata only, visible cards, same saved asset on s
     assert.ok(await page.evaluate(()=>window.__libraryCalls.some(c=>c.single&&c.eq.some(([k,v])=>k==='owner_user_id'&&v==='owner-a'))));
   }finally{await browser?.close();await server.close();}
  });
+
+test('reliability 337: folded zoom and findings survive fullscreen', {timeout:240000}, async()=>{
+ for(const width of [390,320,430])await withNative({width,height:844},async page=>{
+  page.setDefaultTimeout(8000);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>{
+    window.__fixtureMatrixFirst=true;window.__fixtureCompactWorkspace=true;window.__fixtureUnifiedWorkspace=true;
+    window.__openSavedMatrix({id:'spacing-case',search_term:'קולומביה',skip_distance:4545,direction:'fwd',start_index:248765,
+      scope:'torah',corpus_id:'0b022e8eef6f9c16',positions:{findings:[]}});
+  });
+  await page.waitForFunction(()=>window.__state?.axis?.hitId==='4545_1_248765');
+  const btn=name=>page.getByRole('button',{name,exact:true}).first();
+  await btn('פתח למחקר').click();
+  const spacing=page.getByLabel('ריווח שורות',{exact:true});
+  await spacing.selectOption('2');
+  const grid=page.locator('.els29-fold-scroll');
+  const cell=grid.locator('.is-axis').first();
+  await cell.waitFor();
+  const size=async()=>[await page.evaluate(()=>window.__state.ui.zoom),(await cell.boundingBox()).width];
+  const original=await size();
+  await btn('הקטן מטריצה').click();
+  await page.waitForFunction(()=>window.__state.ui.zoom<1);
+  assert.ok((await size())[1]<original[1]);
+  await btn('הגדל מטריצה').click();
+  await page.waitForFunction(()=>window.__state.ui.zoom===1);
+  await grid.scrollIntoViewIfNeeded();
+  const rect=await grid.boundingBox(),x=rect.x+rect.width/2,y=rect.y+Math.min(rect.height/2,120);
+  const cdp=await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:2});
+  for(const [type,d] of [['touchStart',22],['touchMove',35],['touchEnd',0]]) {
+    await cdp.send('Input.dispatchTouchEvent',{type,touchPoints:d?[{x:x-d,y},{x:x+d,y}]:[]});
+  }
+  await page.waitForFunction(()=>window.__state.ui.zoom>1,null,{timeout:8000});
+  await cdp.detach();
+  assert.ok((await size())[1]>original[1]);
+  await btn('סריקה במטריצה').click();
+  await page.getByRole('textbox',{name:'חיפוש משני במטריצה',exact:true}).fill('חלל נהל');
+  await btn('חפש במטריצה').click();
+  const strip=page.locator('[data-els-order-term="חללנהל"]');
+  await strip.waitFor();
+  const stable=()=>page.evaluate(()=>[window.__state.axis.hitId,window.__state.ui.zoom,
+    ...window.__state.findings.flatMap(w=>[w.color,...w.hits.filter(h=>h.selected&&h.verified).map(h=>h.hitId)])]);
+  const before=await stable();
+  assert.equal(before[3],'1514_1_254827');
+  await strip.getByRole('button',{name:'חללנהל',exact:true}).click();
+  await btn('מסך מלא').click();
+  await page.locator('.els29-native-classic.is-fullscreen').waitFor();
+  await strip.waitFor();
+  await page.setViewportSize({width:844,height:width});
+  await strip.waitFor();
+  await btn('יציאה ממסך מלא').click();
+  await page.setViewportSize({width,height:844});
+  for(const gap of ['4','0','2']){
+    await spacing.selectOption(gap);
+    if(gap==='0')await grid.waitFor({state:'detached'});
+    else await page.locator('[data-fold-width="'+(4545/(+gap+1))+'"] .is-axis').first().waitFor();
+    await strip.waitFor();
+    assert.deepEqual(await stable(),before);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+ },{realHost:true,mobile:width<700,loadGolden:false});
+});
+
+test('reliability 337: a term without coordinates survives beside four source sequences', {timeout:120000},async()=>{
+ await withNative({width:390,height:900},async page=>{
+  const words=[['הערבימיעשואתו',204341],['רדמהרמזה',266180],['כישחתעמכ',266188],['אשר',266196],['פנדרוס',null]]
+    .map(([t,i])=>({t,sh:[],sourceShown:i===null?[]:['1_1_'+i]}));
+  const row={id:'no-coordinates',search_term:'אזנקוט',skip_distance:12369,direction:'back',start_index:278555,
+    scope:'torah',corpus_id:ELS_GOLDEN_CORPUS_ID,positions:{findings:words}};
+  await page.evaluate(row=>window.__openSavedMatrix(row),row);
+  await page.waitForFunction(()=>window.__state?.axis?.hitId==='12369_-1_278555' && window.__operation?.status==='done');
+  const restored=()=>page.evaluate(()=>window.__state.findings.map(w=>({t:w.t,sh:w.shown,
+    sourceShown:w.sourceHits.filter(h=>h.selected).map(h=>h.hitId)})));
+  assert.deepEqual(await restored(),words);
+  await openPanel(page);
+  await page.getByText('מונח חיפוש ללא מיקום שמור',{exact:true}).waitFor();
+  await activate(page,'שמירה');
+  await page.getByRole('textbox',{name:'שם הצופן',exact:true}).fill('בדיקת שחזור');
+  await page.getByRole('textbox',{name:'מה רואים בצופן?',exact:true}).fill('ארבעה רצפי מקור ומונח ללא מיקום שמור. בדיקת שחזור מקומית.');
+  await activate(page,'שמירת עותק');
+  await page.waitForFunction(()=>window.__savedRows?.length,{},{timeout:18000});
+  const saved=await page.evaluate(()=>window.__savedRows.at(-1));
+  assert.deepEqual(saved.positions.findings.map(({t,sh,sourceShown})=>({t,sh,sourceShown})),words);
+  assert.equal(saved.positions.matrixImage.status,'ready');
+  await page.evaluate(saved=>window.__openSavedMatrix(saved),saved);
+  await page.waitForFunction(id=>window.__state?.provenance?.editId===id&&window.__operation?.status==='done',saved.id);
+  assert.deepEqual(await restored(),words);
+  assert.equal(await page.evaluate(()=>window.__publicUploads?.length||0),0);
+ },{realHost:true,mobile:true,loadGolden:false,tier:'registered'});
+});
+
+test('reliability 337: resume only the untested segments of the same matrix window', {timeout:180000},async()=>{
+ await withNative({width:390,height:900},async page=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.evaluate(()=>{
+    window.__fixtureMatrixFirst=true;window.__fixtureCompactWorkspace=true;window.__fixtureUnifiedWorkspace=true;
+    window.__openSavedMatrix({id:'segmented',search_term:'משיח טבת עשירי',scope:'torah',skip_distance:1820,
+      corpus_id:'0b022e8eef6f9c16',start_index:15170,direction:'fwd',positions:{findings:[]}});
+  });
+  await page.getByRole('button',{name:'גלה עוד ממצאים',exact:true}).click();
+  await page.waitForFunction(()=>window.__lensRuns?.length===1&&!window.__lens.pending);
+  const finish=page.getByRole('button',{name:'השלם סריקת החלון',exact:true});
+  await finish.click({timeout:40000});
+  await page.waitForFunction(()=>window.__lensRuns.at(-1)?.coverage?.complete===true,null,{timeout:90000});
+  const runs=await page.evaluate(()=>window.__lensRuns.map(r=>[r.target.scanId,r.target.resumeId,r.coverage.completedSegments,r.coverage.totalSegments]));
+  assert.ok(runs.length>1);
+  for(let i=1;i<runs.length;i++){
+    assert.equal(runs[i][1],runs[i-1][0]);
+    assert.ok(runs[i][2]>runs[i-1][2]);
+  }
+  assert.equal(runs.at(-1)[2],runs.at(-1)[3]);
+  assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'1820_1_15170');
+ },{realHost:true,mobile:true,loadGolden:false});
+});
+
+test('reliability 337: desktop row gaps 0–4 preserve the axis and its selected evidence', {timeout:150000},async()=>{
+  await withNative({width:1280,height:930},async page=>{
+    const axis=Array.from({length:7},(_,i)=>letters[50890+i*10080]).join('');
+    await page.evaluate(row=>window.__openSavedMatrix(row),{id:'all-gaps',search_term:axis,scope:'torah',
+      corpus_id:ELS_GOLDEN_CORPUS_ID,skip_distance:10080,start_index:50890,direction:'fwd',
+      positions:{findings:[{t:'אשר',sh:[],sourceShown:['1_1_266196']}]}});
+    await page.waitForFunction(()=>window.__state?.axis?.hitId==='10080_1_50890'&&window.__operation?.status==='done');
+    const labels=['רגיל','רווח של שורה אחת','רווח של שתי שורות','רווח של שלוש שורות','רווח של ארבע שורות'];
+    const btn=name=>page.getByRole('button',{name,exact:true}).first();
+    for(const gap of [1,2,3,4,0]){
+      await btn(labels[gap]).click();
+      if(gap===0)await page.locator('.els29-fold').waitFor({state:'detached'});
+      else {
+        const grid=page.locator('[data-fold-width="'+(10080/(gap+1))+'"]');
+        await grid.locator('.is-axis').first().waitFor();
+        const rows=await grid.locator('.els29-native-matrix-row').evaluateAll(nodes=>nodes.flatMap((r,i)=>r.querySelector('.is-axis')?[i]:[]));
+        assert.ok(rows.length>=2&&rows.slice(1).every((r,i)=>r-rows[i]===gap+1));
+      }
+      await btn('הגדל מטריצה').click();
+      await page.waitForFunction(()=>window.__state.ui.zoom>1);
+      await btn('הקטן מטריצה').click();
+      await page.waitForFunction(()=>window.__state.ui.zoom===1);
+      assert.deepEqual(await page.evaluate(()=>[window.__state.axis.hitId,...window.__state.findings[0].sourceHits.filter(h=>h.selected).map(h=>h.hitId)]),['10080_1_50890','1_1_266196']);
+    }
+  },{realHost:true,loadGolden:false});
+});

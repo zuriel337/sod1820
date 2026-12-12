@@ -1,4 +1,5 @@
-import { buildJourneyRestore, makeJourneySnapshot } from "../elsJourney.js";
+import { captureElsResearchReturn } from "./elsResearchReturnSnapshot.js";
+import { buildJourneyRestore } from "../elsJourney.js";
 
 const keyFor = (owner, record) => `sod1820:els-recovery:v1:${owner ?? "guest"}:${record ?? "new"}`;
 
@@ -20,13 +21,15 @@ export function readElsDraft(storage, owner, record, allowGuest = record === nul
 
 export function writeElsDraft(storage, context, state, input, view, form, now = Date.now()) {
   try {
-    const snapshot = state?.verification?.state === "MATCH" ? makeJourneySnapshot(state) : null;
+    const snapshot = captureElsResearchReturn(state, view?.matrixProjection);
     const load = snapshot && buildJourneyRestore(snapshot);
     const item = load?.ok ? {
-      ...load.loadItem, view: { ...view, showN: state.ui?.showN, findingRadius: state.ui?.findingRadius, zoom: state.ui?.zoom, fit: state.ui?.fit, heat: state.ui?.heat, niqqud: state.ui?.niqqud },
+      ...load.loadItem, corpusId: snapshot.corpusId, view: { ...view, ...snapshot.view },
+      words: load.loadItem.words.map((word, i) => ({ ...word, sourceShown: snapshot.findings[i].sourceShown })),
+      matrixProjection: snapshot.matrixProjection,
       desc: state.provenance?.desc || "", postUrl: state.provenance?.postUrl, postTitle: state.provenance?.postTitle,
       hideMain: Boolean(state.ui?.hideMain),
-      searchWindow: state.searchWindow ?? null,
+      searchWindow: state.searchWindow ?? snapshot.searchWindow,
     } : null;
     if (!item && !input.query && !input.crossTerm && !input.crossThirdTerm) return true;
     const body = JSON.stringify({ ...context, expires: now + 24 * 60 * 60 * 1000, item, input, view, form });

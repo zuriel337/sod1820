@@ -21,11 +21,11 @@ export function freeCellPx(cols, zoom, { min = CELL_MIN } = {}) {
 }
 
 // "Fit to screen": the cell fills the available width, capped at 46px on a phone and 58px on a desktop; the zoom multiplies it.
-export function fitCellPx(cols, availableWidth, zoom, viewportWidth = 800, { min = CELL_MIN } = {}) {
+export function fitCellPx(cols, availableWidth, zoom, viewportWidth = 800, { min = CELL_MIN, baseMin = min } = {}) {
   const count = Math.max(1, Math.round(num(cols, 1)));
   const cap = viewportWidth >= 980 ? 58 : 46;
   const room = num(availableWidth, 0) - (count - 1) * CELL_GAP;
-  const fit = clamp(Math.floor(room / count), min, cap);
+  const fit = clamp(Math.floor(room / count), baseMin, cap);
   return clamp(Math.round(fit * clampZoom(zoom)), min, CELL_MAX);
 }
 

@@ -674,7 +674,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
   //    דילוג על הטעינה-הראשונה של כל צופן (load-matrix כבר צובע); שולחים רק כשהחתימה משתנה על אותו id.
   useEffect(() => {
     if (!matrix) { findingsRef.current = { id: null, sig: null }; return; }
-    const sig = JSON.stringify((matrix.positions?.findings || []).map(f => [f.t, f.color]));
+    const sig = JSON.stringify((matrix.positions?.findings || []).map(f => [f.t, f.color, f.sh, f.sourceShown]));
     if (findingsRef.current.id !== matrix.id) { findingsRef.current = { id: matrix.id, sig }; return; }
     if (findingsRef.current.sig === sig) return;
     findingsRef.current.sig = sig;

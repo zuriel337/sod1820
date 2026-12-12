@@ -18,3 +18,20 @@ test("recovery respects tab, account, source record and expiry", () => {
   clearElsDraft(storage, "owner-B", null);
   assert.equal(records.size, 0);
 });
+
+test("draft replays selected occurrences outside the radius, source sequences and an unlocated query", () => {
+  let raw;
+  const storage = () => ({setItem(_,value){raw=value;}, getItem(){return raw;}});
+  const matrixProjection={kind:'row-spacing',rowGap:2,width:1515,r0:160,r1:185,c0:240,c1:350};
+  const state={status:"ok",scope:"torah",term:"קולומביה",axis:{hitId:"4545_1_248765",length:8},
+    verification:{state:"MATCH",corpus_id:"test-corpus"},ui:{zoom:1.4,fit:true},findings:[
+      {t:"חללנהל",hits:[{selected:true,withinRadius:false,verified:true,hitId:"1514_1_254827"}],shown:[]},
+      {t:"אשר",sourceHits:[{selected:true,hitId:"1_1_266196"}]},
+      {t:"פנדרוס",hits:[{selected:true,verified:false}]},
+    ]};
+  assert.equal(writeElsDraft(storage,{owner:"test",record:null},state,{}, {matrixProjection},null),true);
+  const {item}=readElsDraft(storage,"test",null);
+  assert.deepEqual(item.words.map(w=>[w.sh,w.sourceShown]),[[["1514_1_254827"],[]],[[],["1_1_266196"]],[[],[]]]);
+  assert.deepEqual(item.matrixProjection,matrixProjection);
+  assert.equal(item.view.zoom,1.4);
+});

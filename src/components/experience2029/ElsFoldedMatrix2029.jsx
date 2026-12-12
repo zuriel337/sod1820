@@ -1,8 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import CanonicalProgress from "../CanonicalProgress.jsx";
-import { useMatrixDrag } from "./useMatrixDrag.js";
+import { useMatrixDrag, useMatrixPinch } from "./useMatrixDrag.js";
 import { clampInt, splitHitLabel, splitMarkMap, splitRowStartFor } from "../../lib/elsSplitMatrix.js";
-import { fitCellPx, letterPx } from "../../lib/elsMatrixZoom.js";
+import { fitCellPx, freeCellPx, letterPx } from "../../lib/elsMatrixZoom.js";
 import "./elsSplitMatrix2029.css";
 
 const errors = {
@@ -23,11 +23,10 @@ const rowHeight = el => {
 
 // Research mode only. Exact divisors of the axis skip put whole rows between its letters.
 // The engine provides both the rendered window and its identity for local discovery.
-export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHitId, busy, response, onRequest, onExit, onAxis, presentation, presentationPlan, highlightedFinding, initialProjection = null, restoreKey = null }) {
+export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHitId, busy, response, onRequest, onZoomChange, onExit, onAxis, presentation, presentationPlan, highlightedFinding, initialProjection = null, restoreKey = null }) {
   const highlightedCells = useMemo(() => new Set(highlightedFinding?.indices), [highlightedFinding]);
   const axisHitId = state?.axis?.hitId || null, scope = state?.scope || null;
   const axisLength = Number(state?.axis?.length) || 5;
-  const zoom = Number(state?.ui?.zoom) || 1;
   const extraRows = { small: 0, medium: 12, large: 28 }[windowSize] || 0;
   const rowCount = clampInt(Math.ceil((axisLength - 1) * option.k / option.m) + 8 + extraRows, 15, 61, 15);
   const colCount = clampInt(option.width, 3, FOLD_COLS, 11);
@@ -113,12 +112,22 @@ export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHi
   const cols = band?.rows?.[0]?.length || 1;
   // Same rules as the classic matrix: cell from the available width (zoom multiplies it), letter = cell - 5px.
   const viewportWidth = typeof window === "undefined" ? 800 : window.innerWidth || 800;
-  const cellPx = fitCellPx(Math.min(cols, 18), boxWidth - 24, zoom, viewportWidth, { min: 18 });
+  const { currentZoom: zoom, pinchCommitRef, pinchSettledZoom } = useMatrixPinch({
+    scrollRef, dragRef, state, visible: Boolean(band), onZoomChange,
+  });
+  const cellPx = state.ui?.fit
+    ? fitCellPx(Math.min(cols, 18), boxWidth - 24, zoom, viewportWidth, { baseMin: 18 })
+    : freeCellPx(cols, zoom);
 
   // Page through the corpus while keeping the overlapping rows under the pointer in the same place.
   useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el || !band) return;
+    if (pinchSettledZoom.current === zoom || pinchCommitRef.current) {
+      pinchSettledZoom.current = null;
+      lastScrollTop.current = el.scrollTop;
+      return;
+    }
     const anchor = scrollAnchor.current;
     if (anchor?.id === data.target.foldWindowId) {
       el.scrollTop = (anchor.row - data.r0) * rowHeight(el);
@@ -141,7 +150,7 @@ export default function ElsFoldedMatrix2029({ state, option, windowSize, focusHi
       }
     }
     lastScrollTop.current = el.scrollTop;
-  }, [layoutKey, data?.target?.foldWindowId, zoom, cellPx]);
+  }, [layoutKey, data?.target?.foldWindowId, zoom, cellPx, boxWidth, state.ui?.fit]);
 
   const jump = hitId => {
     const hit = byId.get(hitId); if (!hit) return;

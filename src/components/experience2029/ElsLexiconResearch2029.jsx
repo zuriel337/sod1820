@@ -103,7 +103,7 @@ export default function ElsLexiconResearch2029({
     if (!run) return;
     const timer = setTimeout(() => cancel("הטעינה או הסריקה לא הסתיימו בזמן. המעקב הופסק ונשלחה בקשת ביטול; אפשר לנסות שוב במפורש."), 45000);
     return () => clearTimeout(timer);
-  }, [run?.target.scanId]);
+  }, [run?.target.scanId, run?.target.finishWindow && liveCoverage?.completedSegments]);
   useEffect(() => {
     if (!active.current || response?.target?.scanId !== active.current.target.scanId || active.current.key !== key) return;
     if (response.pending) return;
@@ -134,15 +134,21 @@ export default function ElsLexiconResearch2029({
     const mode = response.plan?.mode === "language" ? "language" : "words";
     setDiscovery(current => ({ result: finished, runs: { ...current.runs, [mode]: finished } }));
     setPage(0); setNotice("");
+    // Only the current window may consume the engine checkpoint. Each wave is
+    // bounded and yields in the engine. Never retry a stalled cursor in a loop.
+    const resumed = data.coverage?.completedSegments > (previous?.data.coverage?.completedSegments ?? 0);
+    const resumable = Boolean(data.coverage?.cumulative && !data.coverage.complete && data.continuation);
     if (quick) {
       const scenes = selectElsDiscoveryScenes(scanState, finished, quick.original, { hideForwardSource });
       const candidates = scenes.map(scene => scene.item);
       const prepared = candidates.length && prepareElsLexiconAdditions(scanState, response, candidates, color);
-      const requestId = prepared?.findings && onAdd?.(prepared.findings, { quick, scenes });
-      finishQuick(operation, Number.isInteger(requestId) ? "מאמת את הממצאים החדשים…"
+      const requestId = !quick.stop?.current && prepared?.findings && onAdd?.(prepared.findings, { quick, scenes });
+      finishQuick(operation, quick.stop?.current ? "הסריקה נעצרה. התוצאות שהתקבלו נשמרו בחלון."
+        : quick.finishWindow && resumable && !resumed ? "הסריקה לא התקדמה במקטע הזה. אפשר להמשיך ידנית."
+        : Number.isInteger(requestId) ? "מאמת את הממצאים החדשים…"
         : prepared?.error ? "לא ניתן לצרף את הממצאים לחלון הנוכחי."
           : (scanState.findings?.length || 0) >= 24 ? "המטריצה כבר מכילה 24 ממצאים."
-            : "לא נמצאו ממצאים חדשים במקטע הזה.", { windowKey: runKey, runId: finished.id, coverage: data.coverage });
+            : "לא נמצאו ממצאים חדשים במקטע הזה.", { windowKey: runKey, runId: finished.id, coverage: data.coverage, resumable });
     }
     const next = queue.current.shift();
     if (next) startPlan(next);
@@ -151,9 +157,13 @@ export default function ElsLexiconResearch2029({
     if (!visible || busy || !key || active.current) return;
     const target = { scanId: crypto.randomUUID(), hitId: state.axis.hitId, scope: state.scope, plan: { ...selectedPlan },
       ...(previous ? { resumeId: previous.data.continuation } : {}),
+      ...(quick?.finishWindow && previous ? { finishWindow: true } : {}),
       ...(scanWindow ? { foldWindowId: scanWindow.id } : {}) };
     const next = { key, target, previous, quick, sourceState: scanState, telemetry:startElsTelemetry("discovery",{...telemetrySource,mode:"research",scope:state.scope}),
       source: previous?.source || captureElsDiscoverySource(state, scanState, returnProjection), startedAt: new Date().toISOString() };
+    if (quick?.stop) quick.stop.pause = () => {
+      if (active.current === next) pause();
+    };
     active.current = next; setRun(next); setNotice(""); onRequest(target);
   };
   const consumedQuickDiscovery = useRef(null);
@@ -175,7 +185,9 @@ export default function ElsLexiconResearch2029({
         { windowKey: key, runId: previousQuick.id, coverage: previousQuick.data.coverage });
     } else {
       const continuation = previousQuick?.data.continuation ? previousQuick : null;
-      startPlan(defaultDiscoveryPlan, continuation, quickDiscovery);
+      if (quickDiscovery.finishWindow && !continuation)
+        onQuickDiscoveryHandled?.(quickDiscovery, "נקודת ההמשך אינה זמינה לחלון הזה. אפשר להתחיל סריקה חדשה.");
+      else startPlan(defaultDiscoveryPlan, continuation, quickDiscovery);
     }
   }, [quickDiscovery, visible, busy, key]);
   const startBoth = () => {

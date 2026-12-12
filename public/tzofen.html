@@ -1605,7 +1605,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   // Selected occurrences retain showN and explicit choices; radius is a reversible display filter only.
   function selectedHitsOf(w){
     if(!w.hits||!w.hits.length)return [];
-    const defKeys=new Set(w.hits.slice(0,st.showN).map(hitKey));
+    const defKeys=new Set(w.exactSelection?[]:w.hits.slice(0,st.showN).map(hitKey));
     const off=w.off||new Set(),extra=w.extra||new Set();
     return w.hits.filter(h=>{const k=hitKey(h);return (defKeys.has(k)&&!off.has(k))||extra.has(k);});
   }
@@ -1613,7 +1613,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   const withinFindingSearchRadius=h=>st.findingRadius===null||(Number.isFinite(h.axisDistance)&&h.axisDistance<=st.findingRadius);
   function shownHitsOf(w){return selectedHitsOf(w).filter(withinFindingRadius);}
   function toggleHit(w,h){
-    const k=hitKey(h),defKeys=new Set(w.hits.slice(0,st.showN).map(hitKey));
+    const k=hitKey(h),defKeys=new Set(w.exactSelection?[]:w.hits.slice(0,st.showN).map(hitKey));
     w.off=w.off||new Set();w.extra=w.extra||new Set();
     const shown=(defKeys.has(k)&&!w.off.has(k))||w.extra.has(k);
     // Explicit choices survive count changes, including a manually hidden extra hit.
@@ -2035,7 +2035,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const common=(h,x)=>({hitId:isGov(h)||isSourceHit(h,w.t)?hitKey(h):null,candidateIndex:x.index,revision:w.nativeRevision||0,
       selectedOnly:!!x.selectedOnly,ordinal:available.findIndex(v=>v.h===h)+1,selected:selected.has(h),shown:shown.has(h),withinRadius:withinFindingRadius(h),
       outsideWindow:h.outsideWindow===true});
-    return {t:w.t,color:w.color,revision:w.nativeRevision||0,total:w.total||0,inWindow:w.inwin||0,
+    return {t:w.t,color:w.color,noCoordinates:!!w.exactSelection&&!selected.size,revision:w.nativeRevision||0,total:w.total||0,inWindow:w.inwin||0,
       page,pageSize,pageTotal:Math.ceil(available.length/pageSize),available:available.length,
       plainTextCount:w.hits.filter(h=>isSourceHit(h,w.t)).length,
       sourceHits:entries.filter(({h})=>isSourceHit(h,w.t)).map(x=>({...common(x.h,x),kind:"source-sequence",skip:1,direction:x.h.dir===1?"fwd":"back",axisDistance:x.h.axisDistance})),
@@ -2211,7 +2211,10 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       // An addition from the research tools names the exact occurrences to show (ZURIEL 18.11.2026). It joins what is already on the
       // matrix: the axis, the crossed partner and every earlier word stay as they are. Before, such an addition reloaded the whole matrix.
       const shown=raw&&typeof raw==="object"&&Array.isArray(raw.addShown)?raw.addShown.filter(k=>typeof k==="string"&&/^\d+_-?1_\d+$/.test(k)).slice(0,64):[];
-      if(shown.length){
+      if(Array.isArray(raw?.sh)||Array.isArray(raw?.sourceShown)){
+        word._savedShown=[...(Array.isArray(raw.sh)?raw.sh:[]),...(Array.isArray(raw.sourceShown)?raw.sourceShown:[])];
+        word.extra=new Set();word.off=new Set();occurrencesAdded=true;
+      }else if(shown.length||(!old&&Array.isArray(raw?.addShown))){
         if(old){old.off=old.off||new Set();old.extra=old.extra||new Set();for(const k of shown){old.off.delete(k);old.extra.add(k);}}
         else word._savedShown=shown;
         occurrencesAdded=true;
@@ -2296,16 +2299,29 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
   }
   function supersedeNativeOperations(){++_matrixRequestSeq;invalidateSearchOperation();invalidateFindingsOperation();}
   const paintOperation=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  async function finishSelectedVerification(current){
+    const unresolved=()=>st.words.some(w=>selectedHitsOf(w).some(h=>Math.abs(h.skip)>=2&&h.v===undefined));
+    // A prior in-flight batch can belong to the previous selection. Give the
+    // current selection its own turn, then fail closed instead of busy-waiting.
+    for(let pass=0;pass<3&&current();pass++){
+      await healGoverned();
+      if(!current()||(!_healBusy&&!unresolved()))return;
+      await paintOperation();
+    }
+    if(current()&&unresolved())throw new Error("verification_incomplete");
+  }
   async function updateNativeFindingsOperation(findings,requestId,foldSearch,interactionId){
     if(searchUncommitted()){postHost({type:"operation",kind:"findings",requestId,status:"error",message:"המתינו לסיום החיפוש הראשי."});return;}
     const operation=beginOperation("findings",requestId,interactionId),seq=_nativeFindingsSeq,axis=hasGov(st.res)?hitKey(occ()):null;
     if(operation)operation.previousWords=st.words.map(w=>({...w,hits:(w.hits||[]).slice(),off:new Set(w.off||[]),extra:new Set(w.extra||[])}));
     if(!axis){operationStatus(operation,"error","נדרש ציר מאומת כדי לחפש ממצאים.");return;}
+    // Bind the displayed window at submission, before a subsequent layout change.
+    const region=_foldedLexiconWindow;
     try{
       await paintOperation();
       if(seq!==_nativeFindingsSeq||!hasGov(st.res)||hitKey(occ())!==axis)return;
       if(foldSearch){
-        const region=_foldedLexiconWindow,term=norm(foldSearch.term||"");
+        const term=norm(foldSearch.term||"");
         if(!region||region.id!==foldSearch.windowId||region.scope!==st.scope||region.source!==st.res||region.axis!==occ()){
           operationStatus(operation,"error","חלון המטריצה השתנה. חפשו שוב בחלון הנוכחי.");return;
         }
@@ -2316,10 +2332,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         findings=findings.map(word=>norm(word.t||"")===term?{...word,addShown:hits.slice(0,st.showN).map(hitKey)}:word);
       }
       updateNativeFindings(findings);
-      do{
-        await healGoverned();
-        if(seq!==_nativeFindingsSeq||!hasGov(st.res)||hitKey(occ())!==axis)return;
-      }while(_healBusy||st.words.some(w=>selectedHitsOf(w).some(h=>Math.abs(h.skip)>=2&&h.v===undefined)));
+      const current=()=>seq===_nativeFindingsSeq&&hasGov(st.res)&&hitKey(occ())===axis;
+      await finishSelectedVerification(current);
+      if(!current())return;
       const failed=st.words.some(w=>selectedHitsOf(w).some(h=>Math.abs(h.skip)>=2&&h.v==="CANDIDATE"));
       operationStatus(operation,failed?"error":"done",failed?"האימות לא הושלם. המועמדים נשארו ללא אישור.":null);
     }catch(e){operationStatus(operation,"error","חיפוש הממצאים לא הושלם. אפשר לנסות שוב.");}
@@ -2855,9 +2870,24 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       const lexicon=await guidedLoadDynamicLexicon();if(cancelled())return;
       if(!lexicon){send({ok:false,reason:"lexicon-unavailable"});return;}
       const plan=saved?.checkpoint.plan||target.plan||{};
-      const result=await scanMatrixLexicon(axis,box,lexicon,cancelled,coverage=>send({ok:true,pending:true,phase:"scan",coverage}),
-        plan,saved?.checkpoint,()=>_lexiconPauseRequest===target.scanId);
-      if(!result||cancelled())return;
+      // Continue only from an admitted checkpoint. Each bounded wave uses the same
+      // schedule and cursor. Avoid serializing the entire candidate list on every wave.
+      const finish=language&&target.finishWindow===true&&!!saved;
+      const paused=()=>_lexiconPauseRequest===target.scanId;
+      let result,cursor=saved?.checkpoint,lastProgress=-Infinity;
+      const progress=coverage=>{
+        if(finish&&performance.now()-lastProgress<180)return;
+        lastProgress=performance.now();
+        send({ok:true,pending:true,phase:"scan",coverage});
+      };
+      do{
+        result=await scanMatrixLexicon(axis,box,lexicon,cancelled,progress,plan,cursor,paused);
+        if(!result||cancelled())return;
+        if(!finish||!result.checkpoint||paused()||!(result.checkpoint.cursor>cursor.cursor))break;
+        cursor=result.checkpoint;
+        await yieldMatrixLanguageSlice();
+      }while(!cancelled());
+      if(cancelled())return;
       const {checkpoint,...payload}=result;
       const continuation=checkpoint?target.scanId:null;
       const next=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
@@ -4657,7 +4687,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       }
       if(loaded&&loadKey&&st.words.length){
         report("restoring-findings");
-        do{await healGoverned();}while(requestSeq===_matrixRequestSeq&&(_healBusy||st.words.some(w=>selectedHitsOf(w).some(h=>h.skip>=2&&h.v===undefined))));
+        await finishSelectedVerification(()=>requestSeq===_matrixRequestSeq);
       }
       report(loaded?"done":"error");
       if(progressiveOpen&&typeof loaded==="function"){
@@ -4769,7 +4799,9 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const restoreWords=()=>{st.words=(item.words||[]).map((w,i)=>{
       const t=norm(typeof w==="string"?w:w.t);
       return {t,color:(typeof w==="object"&&w.color)||PALETTE[i%PALETTE.length],hits:[],total:0,inwin:0,
-        _savedShown:w&&typeof w==="object"&&Array.isArray(w.sh)?[...w.sh,...(Array.isArray(w.sourceShown)?w.sourceShown:[])]:null};
+        // A saved term is not a location. Only replay its explicit selections.
+        _savedShown:item.id||Array.isArray(w?.sh)||Array.isArray(w?.sourceShown)
+          ?[...(Array.isArray(w?.sh)?w.sh:[]),...(Array.isArray(w?.sourceShown)?w.sourceShown:[])]:null};
     });};
     if(fastOpen)st.words=[];
     else restoreWords();
@@ -5265,10 +5297,11 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       // Keeping only non-default keys loses a folded-window finding on the next recompute: that occurrence
       // may not be discoverable in the native-width window. Preserve its exact key through the existing extra set.
       if(w._savedShown){
-        const defKeys=new Set(w.hits.slice(0,st.showN).map(hitKey));
+        const defKeys=new Set(w.exactSelection?[]:w.hits.slice(0,st.showN).map(hitKey));
         const shownSet=new Set(w._savedShown);
         w.off=new Set([...defKeys].filter(k=>!shownSet.has(k)));
-        w.extra=new Set(shownSet);
+        w.exactSelection=true;
+        w.extra=new Set([...shownSet].filter(key=>w.hits.some(h=>hitKey(h)===key)));
         w._savedShown=null;
       }
       w._recomputedFor=sig;
