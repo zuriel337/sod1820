@@ -1,3 +1,4 @@
+import { inlineMatrixImage, savedMatrixImage } from "../../lib/elsMatrixImage.js";
 import { thumb } from "../../lib/img.js";
 import { publicNowMediaHref } from "../../lib/research/systemFeedPublicSources2029.js";
 
@@ -10,8 +11,13 @@ const reviewedStripImages = import.meta.env.VITE_ELS_MATRIX_FIRST_REVIEW === "tr
 } : {};
 
 export function cipherMediaPreview(row, width) {
+  const generated = savedMatrixImage(row);
+  if (row?.visibility === "private") return generated.inline || null;
   if (row?.visibility !== "public") return null;
+  const embedded = generated.inline || inlineMatrixImage(row.saved_shape);
+  if (embedded) return embedded;
   const savedMatrix = row.saved_shape || row.positions?.shapeUrl;
+  if (width > 720 && savedMatrix) return savedMatrix;
   const shelf = width <= 320 ? row.saved_mini || row.positions?.mediaVariants?.mini
     : row.saved_library || row.positions?.mediaVariants?.library;
   const recorded = publicNowMediaHref(shelf);

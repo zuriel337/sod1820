@@ -2806,6 +2806,12 @@ test('native save: private by default; publishing on my page is an explicit choi
     assert.match(media.share, /\.png$/);
     assert.equal(new Set([media.matrix, media.mini, media.library, media.share]).size, 4);
     assert.equal(media.uploads, 4);
+    const asset = await page.evaluate(()=>window.__savedRows[0].positions.matrixImage);
+    assert.equal(asset.status,'ready');
+    assert.equal(asset.version,1);
+    assert.ok(Date.parse(asset.generatedAt));
+    assert.equal(asset.inline,undefined);
+    assert.match(media.matrix,/c-[a-f0-9]{16}-[a-f0-9]{12}\.png$/);
     const receipt = page.locator('.els29-native-save-result');
     await receipt.waitFor();
     assert.equal(await receipt.locator('a[href^="/codes/"]').count(),preRollout?0:1);
@@ -2989,6 +2995,12 @@ test('native save: private retry, same-record update and exact restore preserve 
     assert.equal(saved.positions.axisReading,'תורה קדשה');
     assert.equal(saved.title,'מחקר שמור לבדיקה');assert.equal(saved.description,note);
     assert.equal(saved.positions.view.findingRadius,5);
+    assert.equal(saved.positions.matrixImage.status,'ready');
+    assert.ok(Date.parse(saved.positions.matrixImage.generatedAt));
+    assert.match(saved.positions.matrixImage.inline,/^data:image\/(webp|jpeg);base64,/);
+    assert.ok(saved.positions.matrixImage.inline.length<=48000);
+    assert.equal(saved.positions.shapeUrl,null);
+    assert.equal(saved.image_url,null);
     assert.equal(saved.positions.findings[0].color,state.findings[0].color);
     assert.ok(saved.positions.findings[0].sh.length>0);
     assert.equal(await page.evaluate(()=>window.__saveCalls.every(call=>call.isPublic===false)),true);
@@ -6014,3 +6026,52 @@ test('337 fullscreen search stays reachable when switching to and from matrix to
     assert.equal(await workspace.evaluate(node=>node.scrollTop),0);
   },{realHost:true,loadGolden:false,mobile:true,tier:'registered'});
 });
+
+test('automatic matrix image: mobile private poster gives way to verified grid, bad or absent images still load',
+ {skip:!canRun&&'Native browser tooling unavailable',timeout:120000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    const image = await page.evaluate(async()=>{
+      const { createElsPublicationMedia } = await import('/src/components/experience2029/elsMatrixCard2029.js');
+      const { matrixImageReceipt } = await import('/src/lib/elsMatrixImage.js');
+      const media=await createElsPublicationMedia({...window.__state,displayTitle:'תורה קדשה',authorName:'חוקר לדוגמה'},{privateSave:true});
+      return matrixImageReceipt(media);
+    });
+    assert.equal(image.status,'ready');
+    const row=await privacyRecord(page,{title:'תורה קדשה',positions:{findings:[],matrixImage:image}});
+    const stage=page.locator('.els29-native-stage');
+    const poster=stage.getByAltText('תמונת המטריצה השמורה');
+    const shots=process.env.ELS_COMPACT_AUTO_CAPTURE_DIR;
+    for(const kind of ['ready','failed','not_created','broken']){
+      await page.evaluate(({row,kind})=>{
+        window.__fixtureHoldVerification=true;
+        window.__fixtureReleaseVerification=null;
+        window.__fixtureMatrixFirst=true;
+        window.__fixtureCompactWorkspace=true;
+        if(kind==='not_created')delete row.positions.matrixImage;
+        if(kind==='failed')row.positions.matrixImage={status:'failed',version:1};
+        if(kind==='broken')row.positions.matrixImage.inline='data:image/webp;base64,UklGRg==';
+        window.__openSavedMatrix({...row,id:'private-'+kind});
+      },{row,kind});
+      await page.waitForFunction(()=>typeof window.__fixtureReleaseVerification==='function',null,{timeout:15000});
+      const loading=stage.locator('.els29-matrix-entry-loading');
+      await loading.waitFor();
+      if(kind==='ready'){
+        await poster.waitFor();
+        await poster.evaluate(element=>element.decode());
+        assert.equal(await poster.getAttribute('src'),image.inline);
+      }else{
+        await stage.locator('.els29-matrix-entry-loading:not([data-saved-poster])').waitFor();
+        assert.equal(await poster.count(),0);
+        assert.ok((await loading.textContent()).trim());
+      }
+      await stage.scrollIntoViewIfNeeded();
+      if(shots)await page.screenshot({path:join(shots,'image-'+kind+'.png')});
+      await page.evaluate(()=>{window.__fixtureHoldVerification=false;window.__fixtureReleaseVerification();});
+      await stage.locator('.els29-native-cell.is-axis').first().waitFor();
+      await stage.locator('.els29-saved-poster').waitFor({state:'detached'});
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      if(shots&&kind==='ready')await page.screenshot({path:join(shots,'image-live.png')});
+    }
+    assert.equal(await page.evaluate(()=>window.__publicUploads||0),0);
+  },{realHost:true,mobile:true,tier:'registered'});
+ });

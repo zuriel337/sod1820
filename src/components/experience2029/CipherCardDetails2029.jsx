@@ -7,10 +7,11 @@ import "./cipherCardDetails2029.css";
 
 export function CipherCardImage2029({ row, width, className, fallbackText }) {
   const [failed, setFailed] = useState([]);
-  const sources = row.visibility === "public" ? [
+  const sources = [cipherMediaPreview(row, width)];
+  if (row.visibility === "public") {
     // Cards fetch a bounded rendition. The full saved matrix belongs to its opening.
-    cipherMediaPreview(row, width), thumb(row.saved_shape || row.positions?.shapeUrl, width), thumb(row.image_url, width),
-  ] : [];
+    sources.push(thumb(row.saved_shape || row.positions?.shapeUrl, width), thumb(row.image_url, width));
+  }
   const source = sources.find(url => url && !failed.includes(url));
   return <div className={`cipher-card-art ${className}`}>
     {source ? <img src={source} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer"

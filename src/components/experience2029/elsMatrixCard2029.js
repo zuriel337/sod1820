@@ -1,5 +1,7 @@
 import { projectElsAxisWords } from "./elsAxisWords2029.js";
 import { BRAND_LOCKUP_HERO_2029 } from "../../lib/brandAssets2029.js";
+import { publicAuthorName } from "../../lib/publicIdentity.js";
+import { MAX_INLINE_LENGTH, inlineMatrixImage } from "../../lib/elsMatrixImage.js";
 import { TYPEFACE } from "../../lib/designTokens.js";
 import { CELL_GAP, fitWindow, freeCellPx, letterPx } from "../../lib/elsMatrixZoom.js";
 import { DESIGN_V2_PALETTES } from "../../lib/paletteTokens2029.js";
@@ -22,6 +24,16 @@ export function projectElsMatrixCard(state, theme = "dark", { publication = fals
   for (const mark of matrix.marks || []) {
     if (!state.ui?.hideMain || mark.type !== "main") marks.set(mark.i, mark);
   }
+  // Hiding the axis in the interactive workspace does not hide it on the saved card.
+  // Reuse only the current verified occurrence, never a second text search.
+  const axis = state.axis;
+  if (publication && Number.isSafeInteger(axis?.start) && Number.isSafeInteger(axis.skip)
+      && ["back", "fwd"].includes(axis.direction) && axis.length > 0 && axis.length <= 256) {
+    for (let n = 0; n < axis.length; n++) {
+      const i = axis.start + n * axis.skip * (axis.direction === "back" ? -1 : 1);
+      marks.set(i, { i, type: "main" });
+    }
+  }
   const window = fitWindow({ ...matrix, mainCol: state.geometry?.mainCol },
     [...marks.values()].map(mark => ({ i: mark.i, main: mark.type === "main" })),
     undefined, publication ? { minCols: 9 } : undefined);
@@ -43,7 +55,10 @@ export function projectElsMatrixCard(state, theme = "dark", { publication = fals
     }
     rows.push(row);
   }
+  if (publication && !rows.some(row => row.some(cell => cell.type === "main"))) return null;
   return {
+    credit: publication ? (state.authorName && !String(state.authorName).includes("@")
+      ? publicAuthorName(state.authorName) : "חוקר ללא שם תצוגה") : null,
     title: state.displayTitle || state.termRaw || state.term, skip: state.axis?.skip,
     rows, window, size, stride, palette,
     width: Math.max(620, 2 * MARGIN + window.cw * stride - CELL_GAP),
@@ -59,7 +74,7 @@ export function drawElsMatrixCard(canvas, card, lockup, format = "download") {
   if (format === "download") return drawMatrix(canvas, card, lockup, true);
   if (!(format === "share" || format in mediaSizes)) return false;
   const matrix = card.bitmap || document.createElement("canvas");
-  if (!card.bitmap && !drawMatrix(matrix, card, null, false, mediaSizes.opening)) return false;
+  if (!card.bitmap && !drawMatrix(matrix, card, null, true, mediaSizes.opening)) return false;
   const context = canvas.getContext("2d");
   if (!context || !matrix.width || !matrix.height) return false;
   if (format !== "share") {
@@ -98,6 +113,7 @@ export function drawElsMatrixCard(canvas, card, lockup, format = "download") {
   title.forEach((line, i) => context.fillText(line, 1134, 219 + i * 55, 454));
   context.font = `500 28px ${TYPEFACE.ui}`;
   if (card.skip) context.fillText(`דילוג ${card.skip}`, 1134, 412);
+  if (card.credit) context.fillText(card.credit, 1134, 450, 454);
   context.fillStyle = palette.matrix.axis;
   context.font = `700 35px ${TYPEFACE.display}`;
   context.fillText(ELS_SHARE_INVITATION, 1134, 500, 454);
@@ -107,22 +123,43 @@ export function drawElsMatrixCard(canvas, card, lockup, format = "download") {
   return true;
 }
 
-export async function createElsPublicationMedia(state) {
+// Rasterise once. Private records keep a bounded copy on the row, never in gallery.
+// The same copy can be used when the public upload was unavailable.
+export function encodeMatrixPreview(bitmap) {
+  const canvas = document.createElement("canvas");
+  for (const size of [720, 480, 320]) {
+    const ratio = Math.min(1, size / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
+    canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    let data = canvas.toDataURL("image/webp", 0.85);
+    if (!data.startsWith("data:image/webp;")) data = canvas.toDataURL("image/jpeg", 0.8);
+    if (data.length <= MAX_INLINE_LENGTH && inlineMatrixImage(data)) return data;
+  }
+  return null;
+}
+
+export async function createElsPublicationMedia(state, { privateSave = false, shelves = true } = {}) {
   const card = projectElsMatrixCard(state, "dark", { publication: true });
   if (!card) return {};
-  const brand = new Image();
-  brand.src = BRAND_LOCKUP_HERO_2029.src;
-  await Promise.all([brand.decode().catch(() => {}), document.fonts?.ready]);
+  const brand = privateSave ? null : new Image();
+  if (brand) brand.src = BRAND_LOCKUP_HERO_2029.src;
+  await Promise.race([
+    Promise.all([brand?.decode().catch(() => {}), document.fonts?.ready]),
+    new Promise(resolve => setTimeout(resolve, 1500)),
+  ]);
   const bitmap = document.createElement("canvas");
-  if (!drawMatrix(bitmap, card, null, false, mediaSizes.opening)) return {};
+  if (!drawMatrix(bitmap, card, null, true, mediaSizes.opening)) return {};
+  if (privateSave) return { inline: encodeMatrixPreview(bitmap) };
   const canvas = document.createElement("canvas");
   const encode = (variant, lockup = null) =>
     drawElsMatrixCard(canvas, { ...card, bitmap }, lockup, variant) ? canvas.toDataURL("image/png") : null;
   return {
-    shape: encode("opening"),
-    mini: encode("mini"),
-    library: encode("library"),
+    shape: bitmap.toDataURL("image/png"),
+    mini: shelves ? encode("mini") : null,
+    library: shelves ? encode("library") : null,
     image: encode("share", brand),
+    get inline() { return encodeMatrixPreview(bitmap); },
   };
 }
 
@@ -133,7 +170,7 @@ function drawMatrix(canvas, card, lockup, withHeader, maximumSide = Infinity) {
   const top = withHeader ? HEADER : 14;
   const width = withHeader ? card.width : window.cw * stride - CELL_GAP + 28;
   const height = withHeader ? card.height : top + rows.length * stride - CELL_GAP + 14;
-  const scale = Math.min(1, maximumSide / Math.max(width, height));
+  const scale = Number.isFinite(maximumSide) ? maximumSide / Math.max(width, height) : 1;
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   ctx.scale(canvas.width / width, canvas.height / height);
@@ -152,8 +189,12 @@ function drawMatrix(canvas, card, lockup, withHeader, maximumSide = Infinity) {
     ctx.fillStyle = palette.matrix.ink;
     ctx.font = `700 37px ${TYPEFACE.display}`;
     ctx.fillText(card.title || "הצופן התנ״כי", width - MARGIN, 44, width - 2 * MARGIN - 76);
-    ctx.font = `16px ${TYPEFACE.ui}`;
-    if (card.skip) ctx.fillText(`דילוג ${card.skip}`, width - MARGIN, 80);
+    ctx.font = `500 23px ${TYPEFACE.ui}`;
+    if (card.skip) ctx.fillText(`דילוג ${card.skip}`, width - MARGIN, 82, width * 0.36);
+    if (card.credit) {
+      ctx.textAlign = "left";
+      ctx.fillText(card.credit, MARGIN, 82, width * 0.48);
+    }
   } else ctx.textBaseline = "middle";
   ctx.textAlign = "center";
   ctx.font = `600 ${letterPx(size)}px ${TYPEFACE.body}`;

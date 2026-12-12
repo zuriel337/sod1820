@@ -5,6 +5,7 @@ import { resolve, relative, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
 import { createRequire } from "node:module";
+import { matrixImageReceipt } from "../src/lib/elsMatrixImage.js";
 import { nextFindingColor } from "../src/components/experience2029/elsFindingColors2029.js";
 import { DESIGN_V2_PALETTES } from "../src/lib/paletteTokens2029.js";
 
@@ -62,7 +63,7 @@ function snapshot(row, proof) {
   marks.sort((a, b) => Number(a.type === "main") - Number(b.type === "main"));
   const corpusId = scope === "torah" ? "0b022e8eef6f9c16" : "0b022e8eef6f9c16a20c3836c11e652e5cac45469016766f7f4fc670c9f84e1b";
   return {
-    status: "ok", scope, term, termRaw: row.search_term, displayTitle: row.title,
+    status: "ok", scope, term, termRaw: row.search_term, displayTitle: row.title, authorName: row.author_name,
     verification: { state: "MATCH", corpus_id: corpusId },
     axis: { start, skip, hitId: `${skip}_${dir}_${start}`, direction: dir === 1 ? "fwd" : "back", length: positions.length },
     axisReading: row.positions?.axisReading,
@@ -123,9 +124,10 @@ try {
       try { bitmap = (await readFile(join(archive, `${row.id}.image`))).toString("base64"); } catch { /* no eligible archived media */ }
     }
     const entry = { id: row.id, title: row.title || row.search_term, section, source: state ? records.get(row.id).anchor.state : bitmap ? "archive" : "unavailable", files: {} };
+    entry.matrixImage = { status: "not_created" };
     if (state || bitmap) {
       const rendered = await page.evaluate(async ({ state, bitmap, title, skip }) => {
-        const { projectElsMatrixCard, drawElsMatrixCard } = window.mediaRenderer;
+        const { projectElsMatrixCard, drawElsMatrixCard, encodeMatrixPreview } = window.mediaRenderer;
         let card = projectElsMatrixCard(state, "dark", { publication: true });
         if (!card && bitmap) {
           const image = new Image();
@@ -134,14 +136,20 @@ try {
           await image.decode();
           card = { title, skip, bitmap: image };
         }
-        return Object.fromEntries(["opening", "mini", "library", "share"].flatMap(format => {
+        const master = document.createElement("canvas");
+        if (!drawElsMatrixCard(master, card, null, "opening")) return { files: {} };
+        const inline = state ? encodeMatrixPreview(master) : null;
+        const files = Object.fromEntries(["opening", "mini", "library", "share"].flatMap(format => {
           const canvas = document.createElement("canvas");
-          if (!drawElsMatrixCard(canvas, card, window.lockup, format)) return [];
+          if (!drawElsMatrixCard(canvas, { ...card, bitmap: master }, window.lockup, format)) return [];
           const ext = format === "share" ? "png" : "webp";
           return [[format, { ext, width: canvas.width, height: canvas.height, data: canvas.toDataURL("image/" + ext, 0.87).split(",")[1] }]];
         }));
+        return { files, inline };
       }, { state, bitmap, title: entry.title, skip: row.skip_distance });
-      for (const [format, { data, ext, width, height }] of Object.entries(rendered)) {
+      // Private delivery only. The existing archive is a fallback, never a new verified asset.
+      if (state) entry.matrixImage = matrixImageReceipt(rendered);
+      for (const [format, { data, ext, width, height }] of Object.entries(rendered.files)) {
         const folder = join(output, section, format);
         await mkdir(folder, { recursive: true, mode: 0o700 });
         const name = `${row.id}.${ext}`;

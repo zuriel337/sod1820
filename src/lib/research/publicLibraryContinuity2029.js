@@ -3,6 +3,7 @@
 import { getBookReaderManifest } from "../../data/bookReader2029.js";
 import { cipherAnchorNumber, hasExactSavedMatrix, savedMatrixDirection } from "../elsSavedMatrix.js";
 import { savedCipherAnchors } from "./savedCipherContinuation.js";
+import { savedMatrixImage } from "../elsMatrixImage.js";
 import { publicAuthorName } from "../publicIdentity.js";
 import { publicNowMediaHref } from "./systemFeedPublicSources2029.js";
 
@@ -56,7 +57,7 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
   if (term) filters.push(`search_term.ilike.%${term}%,title.ilike.%${term}%`);
   if (primaryAnchor != null) filters.push(`primary_number.eq.${primaryAnchor},anchor_numbers.cs.{${primaryAnchor}}`);
   return {
-    table: "els_records", select: `${CIPHER_FIELDS}${byPublication ? ",library_published_at" : ""},primary_number,saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
+    table: "els_records", select: `${CIPHER_FIELDS}${byPublication ? ",library_published_at" : ""},primary_number,saved_matrix_image:positions->matrixImage,saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
     // The detail address serves BOTH public tiers (ZURIEL 26.11.2026): the central library (approved) and a cipher its owner shows on their own page
     // (self_published, no approval). Both are public and indexable; lists and collections stay the central library only. A private row never matches.
     eq: exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
@@ -95,7 +96,7 @@ export function projectPublicCipher2029(row, { detail = false } = {}) {
   const proof = detail ? Object.fromEntries(CIPHER_DETAIL_PROOF_FIELDS.map(field => [field, row[`proof_${field}`]])) : null;
   const direction = savedMatrixDirection(row, proof);
   const exact = hasExactSavedMatrix(row, direction);
-  const image = publicNowMediaHref(row.image_url), matrixImage = publicNowMediaHref(row.saved_shape);
+  const image = publicNowMediaHref(row.image_url), matrixImage = savedMatrixImage(row).inline || publicNowMediaHref(row.saved_shape);
   const stored = { stars: row.quality_stars, score: row.quality_score, rarity: row.quality_rarity, rarityCapped: row.quality_capped };
   const quality = Number.isInteger(stored?.stars) && stored.stars >= 1 && stored.stars <= 5
     ? { stars: stored.stars, score: Number.isFinite(stored.score) ? stored.score : null,
