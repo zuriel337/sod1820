@@ -8,7 +8,7 @@ import "./royal2029.css";
 //   · focus moves in on open, stays inside (Tab and Shift+Tab wrap), and returns to the opener on close;
 //   · the page behind does not scroll while it is open.
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
-export default function RoyalSheet2029({ titleId, onClose, children, "data-sheet": sheet }) {
+export default function RoyalSheet2029({ titleId, onClose, children, portalRoot, "data-sheet": sheet }) {
   const ref = useRef(null);
   useEffect(() => {
     const opener = document.activeElement;
@@ -30,5 +30,5 @@ export default function RoyalSheet2029({ titleId, onClose, children, "data-sheet
   }, [onClose]);
   return createPortal(<div className="r29 r29-sheet-backdrop" onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={ref} tabIndex={-1} className="r29-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} data-sheet={sheet}>{children}</section>
-  </div>, document.querySelector(".sod29-root") || document.body);
+  </div>, portalRoot || document.querySelector(".sod29-root") || document.body);
 }

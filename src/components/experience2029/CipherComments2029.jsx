@@ -19,9 +19,13 @@ export default function CipherComments2029({ cipherId }) {
 
   if (result.loading) return <p className="r29-status" role="status">טוען תגובות…</p>;
   if (result.error) return <p className="r29-status" role="alert">לא הצלחנו לטעון את התגובות.</p>;
+  return <CipherCommentList2029 rows={result.rows} />;
+}
+
+export function CipherCommentList2029({rows, renderAction}) {
   return <div className="sod29-post-comments r29">
-    {result.rows.length ? <ol className="sod29-post-comment-list">
-      {result.rows.map(comment => {
+    {rows.length ? <ol className="sod29-post-comment-list">
+      {rows.map(comment => {
         const author = comment.author || "חבר הקהילה";
         const authorHref = postCommentAuthorHref(comment.authorKey);
         return <li key={comment.id} className={comment.parentId ? "is-reply" : undefined}>
@@ -30,9 +34,10 @@ export default function CipherComments2029({ cipherId }) {
             {comment.date && Number.isFinite(Date.parse(comment.date)) ? <time dateTime={comment.date}>{dateFormat.format(new Date(comment.date))}</time> : null}
           </header>
           <p dir="auto">{comment.text}</p>
+          {renderAction?.(comment)}
         </li>;
       })}
     </ol> : <p>אין תגובות גלויות לצופן הזה.</p>}
-    <p className="r29-hint">שליחת תגובות לצופן עדיין סגורה.</p>
+    {!renderAction && <p className="r29-hint">שליחת תגובות לצופן עדיין סגורה.</p>}
   </div>;
 }

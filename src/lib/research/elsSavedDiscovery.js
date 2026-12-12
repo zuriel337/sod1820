@@ -150,3 +150,38 @@ export function elsDiscoveryResponseMatches(source, response) {
 }
 
 export const elsSavedDiscoveryReturn = scan => elsResearchReturnLoad(scan?.source);
+
+// Operation receipts are research history, never a finding, a proof of absence
+// outside the recorded window, or an instruction to resume a stale cursor.
+export function elsSearchHistoryEntry(request, operation, now = Date.now()) {
+  if (!request?.id || !request.term || request.seq !== operation?.requestId || operation.kind !== request.kind) return null;
+  const proof = operation.searchReceipt;
+  const sameScope = proof?.scope === request.scope && proof?.corpusId && (!request.corpusId || proof.corpusId === request.corpusId)
+    && (request.kind === "findings" ? proof.kind === "window" && proof.axis === request.axis
+      : proof.kind === "ordered" && ["regular","continue"].includes(request.searchKind));
+  const receipt = sameScope ? proof : null;
+  const finished = ["done", "empty"].includes(operation.status);
+  const count = receipt?.count;
+  const complete = finished && !operation.partial && receipt?.complete === true && Number.isSafeInteger(count) && count >= 0;
+  let outcome = "running";
+  if (operation.status === "error") outcome = "failed";
+  else if (operation.status === "cancelled") outcome = "stopped";
+  else if (finished) {
+    if (operation.partial || receipt?.complete === false || receipt?.discoveryComplete === false) outcome = "partial";
+    else if (request.kind === "findings") {
+      outcome = !complete ? "partial" : count === 0 ? receipt.outside ? "outside" : "empty"
+        : receipt.verified > 0 ? "verified" : "candidate";
+    } else if (operation.status === "empty") outcome = complete && count === 0 ? "empty" : "partial";
+    else outcome = receipt?.verified === 0 ? "candidate" : "verified";
+  }
+  return {
+    id: request.id, type: "els", title: request.term, term: request.term, label: request.term, scope: request.scope,
+    searchKind: request.searchKind, metadata: {
+      engine: receipt?.engine || request.engine, corpus: request.scope, corpusId: receipt?.corpusId || request.corpusId,
+      axis: request.axis, spelling: request.term, window: receipt?.window || request.window,
+      startedAt: request.startedAt, endedAt: outcome === "running" ? null : now,
+      outcome, receipt, found: receipt?.verified ?? operation.found ?? null,
+      terms: request.terms, progress: operation.progress || null,
+    },
+  };
+}

@@ -1458,6 +1458,8 @@
     if(min>500)return null;
     const after=previous?.hasMore?previous.after:null;
     const state={min,max,hasMore:false,after:null,completeThrough:previous?.completeThrough||1,error:null};
+    if(operation)operation.searchReceipt={kind:"ordered",engine:AD_POLICY,scope,corpusId:CORPUS_ID[scope],
+      min,max,complete:false,directions:[1,-1],window:operation.windowSize||st.windowSize};
     const reply=await engineCall("page",{term,scope,skip_min:min,skip_max:max,page_size:500,
       ...(after?{after_skip:after.skip,after_start:after.start,after_dir:after.dir}:{}),selection_protocol:"POST_HOC_EXPLORATORY"},30000,operation);
     const r=reply?.result;
@@ -1471,6 +1473,10 @@
     state.hasMore=!!r.completion.has_more;state.after=r.completion.continuation?.after||null;
     if(state.hasMore&&(!state.after||!Number.isInteger(state.after.skip)||state.after.skip<min||state.after.skip>max||!Number.isInteger(state.after.start)||state.after.start<0||state.after.start>=limit||![1,-1].includes(state.after.dir)))return {hits:[],state:{...state,error:"invalid-cursor"}};
     if(!state.hasMore)state.completeThrough=max;
+    if(operation?.searchReceipt)Object.assign(operation.searchReceipt,{
+      min,max,count:hits.length,complete:!state.hasMore,through:state.completeThrough,
+      ...(after?{from:after}:{}),...(state.after?{cursor:state.after}:{})
+    });
     return {hits,state,traceId:reply.trace_id};
   }
   function mergeOrderedHits(result,page,preferredKey=null){
@@ -1494,6 +1500,7 @@
     if(!page||page.state.error){operationStatus(operation,"error","סריקת הדילוגים לא הושלמה. אפשר לנסות שוב.");return;}
     operation.committed=true;st.res=mergeOrderedHits(result,page,key);
     st.occ=Math.max(0,st.res.hits.findIndex(h=>hitKey(h)===key));
+    if(operation?.searchReceipt)operation.searchReceipt.discoveryComplete=st.res.discoveryComplete===true;
     emitState();operationStatus(operation,"done");
   }
   // candidate result -> governed result. Fail closed: bridge unavailable => labeled CANDIDATE (never promoted).
@@ -2244,8 +2251,14 @@
       st.scope=operation.previousScope;updateScopeUI();emitState();
     }
     if(progress)operation.lastProgress=progress;
+    // Bounded preview of verified keys only. No cells, titles or account data.
+    if(operation.terminal&&operation.committed&&operation.searchReceipt?.kind==="ordered"&&status==="done"){
+      const matches=st.res.hits.filter(isGov);
+      Object.assign(operation.searchReceipt,{verified:matches.length,hitIds:matches.slice(0,80).map(hitKey)});
+    }
     postHost({type:"operation",kind:operation.kind,requestId:operation.requestId,status,...(message?{message}:{} ),
       elapsedMs:Math.max(0,Date.now()-operation.startedAt),progress:progress||null,...(reason?{reason}:{}),
+      ...(operation.terminal&&operation.searchReceipt?{searchReceipt:operation.searchReceipt}:{}),
       ...(Number.isInteger(operation.found)?{found:operation.found}:{}),...((operation.partialStop||operation.degradedReason)?{partial:true}:{})});
   }
   // Found so far (ZURIEL 18.11.2026, Operation Visibility): verified occurrences of a regular search, meetings of a crossed one.
@@ -2315,6 +2328,8 @@
     try{
       await paintOperation();
       if(seq!==_nativeFindingsSeq||!hasGov(st.res)||hitKey(occ())!==axis)return;
+      const query=norm(findings.find(word=>word?.researchQuery===true)?.t||"");
+      let foldedHits=null;
       if(foldSearch){
         const term=norm(foldSearch.term||"");
         if(!region||region.id!==foldSearch.windowId||region.scope!==st.scope||region.source!==st.res||region.axis!==occ()){
@@ -2322,14 +2337,37 @@
         }
         const b={...region.box,cw:region.box.c1-region.box.c0+1},excluded=new Set(region.axis.positions);
         const {hits}=windowFindingCandidates(term,b,excluded);
+        foldedHits={hits,b};
         hits.sort((a,c)=>guidedMatrixDistance(a.positions,region.axis,b)-guidedMatrixDistance(c.positions,region.axis,b)
           ||a.skip-c.skip||a.start-c.start);
         findings=findings.map(word=>norm(word.t||"")===term?{...word,addShown:hits.slice(0,st.showN).map(hitKey)}:word);
       }
       updateNativeFindings(findings);
+      if(query&&operation){
+        const word=st.words.find(w=>w.t===query);
+        if(!word)throw new Error("search_term_limit");
+        const b=foldedHits?.b||blockOf(),skips=searchSpace(b,query.length);
+        const count=foldedHits?foldedHits.hits.length:word.inwin;
+        operation.searchReceipt={kind:"window",engine:AD_POLICY,scope:st.scope,corpusId:CORPUS_ID[st.scope],axis,
+          window:{S:b.S,r0:b.r0,r1:b.r1,c0:b.c0,cw:b.cw},folded:!!foldedHits,
+          min:skips[0]??null,max:skips[skips.length-1]??null,skipCount:skips.length,directions:[1,-1],
+          complete:true,count,outside:word.hits.filter(h=>h.outsideWindow).length};
+        // An unsuccessful explicit query belongs to research history, not to the saved words.
+        if(!count&&!word.hits.length&&!operation.previousWords.some(w=>w.t===query)){
+          updateNativeFindings(findings.filter(w=>norm(w.t)!==query));
+        }
+      }
       const current=()=>seq===_nativeFindingsSeq&&hasGov(st.res)&&hitKey(occ())===axis;
       await finishSelectedVerification(current);
       if(!current())return;
+      if(query&&operation?.searchReceipt){
+        const word=st.words.find(w=>w.t===query);
+        const selected=word?selectedHitsOf(word):[];
+        const inScope=foldedHits?new Set(foldedHits.hits.map(hitKey)):null;
+        const matches=selected.filter(h=>(inScope?inScope.has(hitKey(h)):!h.outsideWindow)
+          &&(isGov(h)||isSourceHit(h,query)));
+        Object.assign(operation.searchReceipt,{verified:matches.length,hitIds:matches.slice(0,80).map(hitKey)});
+      }
       const failed=st.words.some(w=>selectedHitsOf(w).some(h=>Math.abs(h.skip)>=2&&h.v==="CANDIDATE"));
       operationStatus(operation,failed?"error":"done",failed?"האימות לא הושלם. המועמדים נשארו ללא אישור.":null);
     }catch(e){operationStatus(operation,"error","חיפוש הממצאים לא הושלם. אפשר לנסות שוב.");}
@@ -3238,6 +3276,7 @@
         if(!hasGov(mergeOrderedHits(sample,page))){++_matrixRequestSeq;invalidateSearchOperation();return;}
         operation.partialStop=true;
       }
+      if(operation?.searchReceipt)operation.searchReceipt.discoveryComplete=sample.discoveryComplete===true;
       const discovered=mergeOrderedHits(sample,page);
       const searchError=sample.verr||page?.state?.reason||page?.state?.error;
       if(searchError&&!operation?.stopRequested){

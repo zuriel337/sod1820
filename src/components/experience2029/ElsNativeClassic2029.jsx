@@ -771,7 +771,7 @@ function CrossResultsRail({ state, pending, outcome, visible, onSelect, onContin
   </div>;
 }
 
-function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activeTool, state, selected, lensResult, lensPending, operation, searchPending, onCancel, onScan, onSource, onSelectTarget, onAxisControl, onAddLineFinding, onFindingsChange, onFindingControl, onOpenOccurrence, onLocateFinding, foldedSearch, readingCount = 0 }) {
+function FindingsRail({ review, discoveryAction, onHighlightVerse, verseHighlight, activeTool, state, selected, lensResult, lensPending, operation, searchPending, onCancel, onScan, onSource, onSelectTarget, onAxisControl, onAddLineFinding, onFindingsChange, onFindingControl, onOpenOccurrence, onLocateFinding, foldedSearch, readingCount = 0 }) {
   const palette = use2029Palette("research_lab");
   const colorChoices = findingColorChoices(palette);
   const findings = Array.isArray(state?.findings) ? state.findings : [];
@@ -815,12 +815,13 @@ function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activ
     onSelectTarget(term ? { term, hitId, scope: state.scope, axisHitId: state.axis.hitId } : null);
   };
   const projected = () => findings.map((finding) => ({ t: finding.t, color: finding.color }));
-  const addFinding = () => {
-    const term = clean(draft);
-    if (!term || !verified || pending || windowPending || findings.length >= ELS_MAX_FINDING_WORDS) return;
+  const addFinding = (input = draft) => {
+    const term = clean(input);
+    if (!term || !verified || pending || windowPending || (findings.length >= ELS_MAX_FINDING_WORDS && !(review && findings.some(f=>f.t===term)))) return;
     const existing = projected();
     if (!existing.some(finding => finding.t === term)) existing.push({ t: term, color: nextFindingColor(findings, palette) });
-    onFindingsChange(existing, foldedSearch ? { preserveRead: true, foldSearch: { windowId: foldedSearch.id, term } } : undefined);
+    onFindingsChange(existing, { ...(review ? { searchTerm: term } : {}),
+      ...(foldedSearch ? { preserveRead: true, foldSearch: { windowId: foldedSearch.id, term } } : {}) });
     setDraft("");
   };
   const removeFinding = (index) => onFindingsChange(projected().filter((_, itemIndex) => itemIndex !== index));
@@ -910,6 +911,11 @@ function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activ
           {unlocated.map(renderFinding)}
         </section> : null}
         {discoveryAction}
+        {review && unlocated.length ? <div className="els29-review-actions">
+          <small>תוצאת החיפוש המקורי אינה ידועה. חיפוש חדש יירשם בנפרד.</small>
+          {unlocated.map(({finding}) => <button key={finding.t} type="button" className="r29-btn is-quiet"
+            disabled={pending || windowPending} onClick={() => addFinding(finding.t)}>חפש כעת · {finding.t}</button>)}
+        </div> : null}
       </> : null}
       <div className="els29-native-rail-head">
         <label className="els29-native-secondary-label" htmlFor="els29-secondary-term">חיפוש משני במטריצה</label>
@@ -920,11 +926,12 @@ function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activ
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); addFinding(); } }}
           disabled={!verified || pending || windowPending || findings.length >= ELS_MAX_FINDING_WORDS} maxLength={26}
           placeholder={verified ? "כתבו מילה נוספת…" : "התחילו בחיפוש ראשי"} aria-label="חיפוש משני במטריצה" />
-        <button type="button" aria-label="חפש במטריצה" onClick={addFinding} disabled={!verified || pending || windowPending || !clean(draft) || findings.length >= ELS_MAX_FINDING_WORDS}>{pending ? "מחפש…" : "חפש"}</button>
+        <button type="button" aria-label="חפש במטריצה" onClick={() => addFinding()} disabled={!verified || pending || windowPending || !clean(draft) || findings.length >= ELS_MAX_FINDING_WORDS}>{pending ? "מחפש…" : "חפש"}</button>
       </div>
       <SearchProgress operation={operation} onCancel={onCancel} />
       <div className="els29-native-secondary-status" role="status" aria-live="polite" aria-busy={pending}>
-        {searchPending ? "ממתין לסיום החיפוש הראשי…" : operation?.status === "searching" ? "מחפש את המילה במטריצה…" : operation?.status === "verifying" ? "בודק את המופעים שנמצאו…" : operation?.status === "error" ? operation.message || "החיפוש לא הושלם. נסו שוב." : operation?.status === "done" ? "החיפוש הושלם. הממצאים מופיעים ברשימה." : "החיפוש מתבצע סביב הציר הראשי הנוכחי."}
+        {review?.latest && operation?.requestId === review.latest.seq ? review.latest.message :
+          searchPending ? "ממתין לסיום החיפוש הראשי…" : operation?.status === "searching" ? "מחפש את המילה במטריצה…" : operation?.status === "verifying" ? "בודק את המופעים שנמצאו…" : operation?.status === "error" ? operation.message || "החיפוש לא הושלם. נסו שוב." : operation?.status === "done" ? "החיפוש הושלם. הממצאים מופיעים ברשימה." : "החיפוש מתבצע סביב הציר הראשי הנוכחי."}
       </div>
       <label className="els29-native-radius">
         <span>מרחק מרבי מהציר הראשי</span>
@@ -938,7 +945,7 @@ function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activ
       <div className="els29-native-findings">
         {verified ? <div className={`els29-native-finding-group is-primary${!selectionValid ? " is-selected" : ""}`} style={{ "--els29-mark": palette.matrix.axis }} data-experience-capability="els-axis-actions">
           <button type="button" className="els29-native-finding-select" aria-label={`בחר ציר לסריקה: ${state.termRaw || state.term}`}
-            aria-pressed={!selectionValid} disabled={searchPending} onClick={() => selectTarget("", state.axis.hitId)}>
+            aria-pressed={!selectionValid} disabled={searchPending} onClick={() => review ? onSelectTarget({axis:true}) : selectTarget("", state.axis.hitId)}>
             <i className="els29-native-color-dot" aria-hidden="true" />
             <span><b>{state.termRaw || state.term}</b><small>ציר ראשי · דילוג {state.axis?.skip}</small><small>מופע {state.search?.occurrences?.selectedOrdinal || (state.occurrence?.index || 0) + 1}/{state.search?.occurrences?.total || state.occurrence?.count || 1}</small></span>
           </button>
@@ -967,7 +974,7 @@ function FindingsRail({ discoveryAction, onHighlightVerse, verseHighlight, activ
   </div>;
 }
 
-export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, initialFindingsOpen = false, publicationEntry = false, publicationPoster = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
+export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, active = true, researchProfile = false, guidedProfile = false, advancedSearch = null, advancedSearchRequestKey = null, researchLoad = null, discoveryId = null, researchProbe = null, onResearchProbeResult, onResearchLoadError, onResearchRestore, onSearchStart, onSaved, onRazielMatrix, matrixReading = null, formsPreviewRequest = null, onFormsPreviewResult, publicClassic = false, matrixFirst = false, meetingPreview = false, compactWorkspace = false, compactProfiles = null, unifiedWorkspace = false, matrixOpenKey = null, review = null, initialFindingsOpen = false, publicationEntry = false, publicationPoster = null, onResearchProfileChange, researchContinuation = null, unifiedReturn = null }) {
   const palette = use2029Palette("research_lab");
   const { user, isAdmin, verified, loading: authLoading } = useAuth();
   const [query, setQuery] = useState(clean(initialSeed));
@@ -1832,6 +1839,26 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   // origin: "user" for a search the person asked for; "command" for one started by a research load. The page drops older loads and
   // opens a new subject only for the first.
   const pendingSearchKey = useRef(null);
+  const historyRequests = useRef({});
+  const trackSearch = (kind, seq, searchKind, terms, scope, window) => {
+    if (!review || !terms?.length) return;
+    const state = engineStateRef.current;
+    const request = { id: "els:search:" + crypto.randomUUID(), kind, seq, searchKind,
+      term: terms.join(" × "), terms, scope, window, startedAt: Date.now(),
+      engine: state?.verification?.policy || "ADAPTIVE_CAPPED_V1",
+      corpusId: kind === "findings" ? state?.verification?.corpus_id : review.corpus(scope),
+      axis: kind === "findings" ? state?.axis?.hitId : null };
+    stopTrackedSearch(kind);
+    historyRequests.current[kind] = request;
+    review.record(request,{kind,requestId:seq,status:"searching"});
+  };
+  const stopTrackedSearch = kind => {
+    const pending = historyRequests.current[kind];
+    if (!pending) return;
+    review?.record(pending,{kind,requestId:pending.seq,status:"cancelled"});
+    delete historyRequests.current[kind];
+  };
+  useEffect(() => () => { stopTrackedSearch("search"); stopTrackedSearch("findings"); }, []);
   const requestSearch = (kind, payload = {}, origin = "user") => {
     const key = JSON.stringify([kind, payload, windowSize]);
     if (pendingSearchKey.current?.key === key) return;
@@ -1848,6 +1875,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     resetGuidedRun();
     ++findingsSeqRef.current;
     const seq = ++searchSeqRef.current;
+    stopTrackedSearch("findings");
+    trackSearch("search",seq,kind,payload.terms || [payload.axis,payload.term].filter(Boolean),
+      payload.scope || activeScope, payload.windowSize || windowSize);
     const tracker = beginTelemetry("search",seq,{scope:payload.scope||engineStateRef.current?.scope});
     setOperations({ search: { kind: "search", searchKind: kind, requestId: seq, status: "searching", startedAt: Date.now(), previousAxis: engineStateRef.current?.axis?.hitId, payload }, findings: null });
     setActiveTool("results");
@@ -1890,12 +1920,18 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     if (researchLoad?.guidedDiscovery === true) setGuidedMatrixOpen(false);
   }, [researchLoad?.researchNonce]);
 
-  const requestFindingsChange = (findings, { preserveRead = false, pending = false, foldSearch } = {}) => {
+  const requestFindingsChange = (findings, { preserveRead = false, pending = false, foldSearch, searchTerm } = {}) => {
     if (!Array.isArray(findings)) return;
     const previousTerms = (engineStateRef.current?.findings || []).map((finding) => finding.t);
     const membershipChanged = findings.length !== previousTerms.length || findings.some((finding) => !previousTerms.includes(finding.t));
     if (membershipChanged && !preserveRead) resetReadContext();
     const seq = ++findingsSeqRef.current;
+    if (review && searchTerm) {
+      const current = engineStateRef.current;
+      pending = true;
+      trackSearch("findings",seq,"window",[searchTerm],current.scope,returnProjection || current.geometry);
+      findings = findings.map(w => canonicalHebrew(w.t) === canonicalHebrew(searchTerm) ? {...w,researchQuery:true} : w);
+    } else stopTrackedSearch("findings");
     const tracker = membershipChanged || pending || foldSearch ? beginTelemetry("findings",seq) : null;
     if (membershipChanged || pending || foldSearch) setOperations((current) => ({ ...current, findings: { kind: "findings", requestId: seq, status: "searching", startedAt: Date.now() } }));
     if (foldSearch) revealFinding.current = { term: canonicalHebrew(foldSearch.term), seq };
@@ -1920,6 +1956,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     if (kind !== "search" && kind !== "findings") return;
     const expected = kind === "search" ? searchSeqRef.current : findingsSeqRef.current;
     if (operation.requestId !== expected) return;
+    const tracked = historyRequests.current[kind];
+    if (tracked?.seq === expected && ["done","empty","error","cancelled"].includes(operation.status)) {
+      review?.record(tracked,operation);
+      delete historyRequests.current[kind];
+    }
     setOperations((current) => ({ ...current, [kind]: { ...current[kind], ...operation, startedAt: current[kind]?.startedAt || Date.now() - (operation.elapsedMs || 0) } }));
     if (kind === "search" && operation.status === "error") setNotice(operation.message || "החיפוש לא הושלם. נסו שוב.");
     if (kind === "search" && operation.status === "done" && operation.partial) setNotice(operation.message || "החיפוש נעצר. מוצג מה שנמצא עד העצירה.");
@@ -2220,11 +2261,38 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     requestFindingsChange(next);openTool("findings");
   };
 
+  const [inspection,inspect] = useState(null);
+  useEffect(()=>{ if (inspection && (inspection.axis!==engineState?.axis?.hitId || matrixEditsPending)) inspect(null); },
+    [inspection,engineState?.axis?.hitId,matrixEditsPending]);
+  const closeInspection = React.useCallback(()=>inspect(null),[]);
+  const occurrences = useMemo(() => review?.occurrences(engineState) || [], [review?.occurrences, engineState]);
+  const inspectItems = matching => {
+    if (!review || !matching.length || matrixEditsPending) return false;
+    pauseCamera();
+    inspect({axis:engineState.axis.hitId,ids:matching.map(item=>item.occurrenceId)});
+    return true;
+  };
+  const inspected = review && inspection && inspection.axis===engineState?.axis?.hitId
+    ? occurrences.filter(item=>inspection.ids.includes(item.occurrenceId)) : [];
+  const inspectTerm = (term,hitId) => inspectItems(occurrences.filter(i=>
+    (term ? i.label===term : i.axis) && (!hitId || i.hitId===hitId)));
+  const focusReviewItem = i => {
+    closeTool();
+    selectFinding(i.axis ? null : {term:i.label,hitId:i.hitId,scope:engineState.scope,axisHitId:engineState.axis.hitId});
+    const cell=sectionRef.current?.querySelector(`[data-els-index="${i.start}"]`);
+    if (!i.axis && (!cell || i.outside)) setDistantFinding({term:i.label,hitId:i.hitId,axis:foldIdentity});
+    else if (i.axis) setDistantFinding(null);
+    (cell || cameraStageRef.current)?.scrollIntoView({block:"center",inline:"center"});
+  };
   const handleLetterClick = ({ index, mark }) => {
     if (searchPending) return;
     if (engineStateRef.current?.ui?.selMode) {
       requestSelection("selection-toggle", index);return;
     }
+    if (review && !verseReadRef.current && !activePresentation && inspectItems(occurrences.filter(item=>{
+      const offset=(index-item.start)/(item.dir*item.skip);
+      return Number.isInteger(offset) && offset>=0 && offset<item.term.length;
+    }))) return;
     setSelectedLetterIndex(index);
     // Verse reading is an explicit mode the user turned on: there an axis letter shows its verse, as every other letter does.
     if (researchWorkspace && mark?.type === "main" && !activePresentation && !verseReadRef.current) {
@@ -2245,7 +2313,10 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     const promotion = buildJourneyPromotion(current, { ...finding, shown: [item.hitId] }, { axisColor: palette.matrix.axis });
     if (!promotion.ok) return;
     resetReadContext();setSelectedFinding(null);
-    onResearchRestore(promotion.loadItem);
+    if (review) {
+      closeTool();
+      onResearchRestore(promotion.loadItem,captureElsResearchReturn(current,returnProjection));
+    } else onResearchRestore(promotion.loadItem);
   } : null;
 
   const matrixActive = !loadError && !loadPhase && engineState?.status === "ok" && engineState?.verification?.state === "MATCH";
@@ -2278,6 +2349,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       return;
     }
     resetReadContext();
+    stopTrackedSearch(kind);
     setCancelRequest({ kind, requestId: operation.requestId, seq: ++actionSeqRef.current });
     if (kind === "search") { ++searchSeqRef.current; setSearchRequest(null); setNotice("החיפוש בוטל."); }
     else { ++findingsSeqRef.current; setFindingsRequest(null); }
@@ -2504,7 +2576,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       initialProjection={restoreProjection} restoreKey={restoreProjection ? projectionKey : null}
       onRequest={setFoldRequest} onZoomChange={zoom => requestControl("zoom-pinch", zoom)}
       onExit={() => { if (focusHit) setDistantFinding(null); else setFoldWidth(null); }}
-      onAxis={matrixActive && !searchPending && researchWorkspace ? openAxisResearch : undefined} />
+      onAxis={matrixActive && !searchPending && researchWorkspace ? () => inspectTerm(null) || openAxisResearch() : undefined} />
   </React.Suspense> : null;
   const displayState = (matrixFirst && !axisVisible) || (loadPhase && engineState?.status !== "ok") ? null : engineState;
   const buildingMatrix = matrixFirst && !axisVisible && !loadError;
@@ -2801,7 +2873,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           <details>
             <summary>ממצאים וקישורי מחקר</summary>
             {readingFindings.map(step => <button key={step.label} type="button" disabled={!cameraAvailable}
-              onClick={() => focusReadingFinding(step)}>{step.label}</button>)}
+              onClick={() => inspectTerm(step.label) || focusReadingFinding(step)}>{step.label}</button>)}
             <p><a href={"/gematria?q=" + encodeURIComponent(matrix.search_term)}>גימטריה של ציר הצופן</a>
               {!unifiedWorkspace && matrix.visibility === "public" && matrix.slug ? <> · <a href={"/codes/" + encodeURIComponent(matrix.slug)}>לפרסום הצופן בספרייה</a></> : null}</p>
           </details>
@@ -2960,6 +3032,33 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         box-shadow:inset 0 0 0 1px var(--els29-active-button),0 0 8px color-mix(in srgb,var(--els29-active-button) 45%,transparent);
       }
     `}</style> : null}
+    {review && matrixActive && inspected.length>0 && !matrixEditsPending ? <review.Inspector
+      items={inspected} close={closeInspection} back={review.back} credit={savedAxisMatches || review.back ? review.credit : null}
+      promote={i=>openLetterOccurrence({term:i.label,hitId:i.hitId})}
+      focus={focusReviewItem} proposal={(item,close)=>review.proposal(engineState,item,close)}
+      lens={(i,lens)=>requestLens(lens,{hitId:i.hitId,...(!i.axis?{term:i.label}:{}),
+        ...(i.skip===1?{kind:"source-sequence"}:{}),...(lens==="line-context"?{scan:true}:{})})}
+      pairs={i=>submitCross(engineState.scope,{axis:engineState.term,term:i.term,third:""})}
+      discover={(_,event)=>startUnifiedDiscovery(event)} save={(_,event)=>openSaveTool(event)}
+    /> : null}
+    {review?.back && !fullscreen ? <button className="r29-btn is-quiet" disabled={matrixEditsPending}
+      onClick={review.back.go}>{`חזרה אל ${review.back.label}`}</button> : null}
+    {review && !fullscreen ? <review.History rows={review.history} persisted={review.persisted} clear={review.clear}
+      state={engineState} busy={matrixEditsPending} fold={foldScanWindow} expand={() => requestContext(1)}
+      repeat={entry => {
+        const {terms} = entry.metadata;
+        if (entry.searchKind === "window") {
+          const words = (engineState.findings || []).map(({t,color}) => ({t,color}));
+          if (!words.some(w => canonicalHebrew(w.t) === canonicalHebrew(entry.term))) words.push({t:entry.term,color:nextFindingColor(words,palette)});
+          requestFindingsChange(words,{searchTerm:entry.term, ...(foldScanWindow ? {preserveRead:true,foldSearch:{windowId:foldScanWindow.id,term:entry.term}} : {})});
+          openTool("findings");
+        } else if (terms.length === 1) {
+          setQuery(entry.term); setDraftScope(entry.scope);
+          requestSearch("regular",{term:entry.term,scope:entry.scope});
+        } else submitCross(entry.scope,{axis:terms[0],term:terms[1],third:terms[2] || ""});
+      }}
+      resume={() => requestSearch("continue",{setId:engineState.search.occurrences.id,term:engineState.termRaw || engineState.term,scope:activeScope})}
+    /> : null}
     {!matrixFirst || fullscreen || unifiedWorkspace ? searchForm : null}
 
     <ElsOperationMeter2029 phase={!active || (compactWorkspace && buildingMatrix) ? null
@@ -3114,7 +3213,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
         {(readingFindings.length > 0 || currentFindingOrder) && !cameraFullscreen ? <div ref={findingsStrip} className="els29-reading-findings" style={{ "--els29-selection-accent": highlightedFindingColor || undefined }}>
           <ElsFindingOrder2029 findings={readingFindings} selected={manualReading?.finding ?? activeWordFrame?.label}
             editable={canEditFindingOrder && researchWorkspace && !matrixEditsPending}
-            onSelect={focusReadingFinding} onMove={editFindingOrder} onRemove={editFindingOrder}
+            onSelect={review ? step=>inspectTerm(step.label) || focusReadingFinding(step) : focusReadingFinding} onMove={editFindingOrder} onRemove={editFindingOrder}
             onUndo={currentFindingOrder ? () => { closePresentation(); setFindingOrder(currentFindingOrder.previous); } : null} />
         </div> : null}
         {cameraFullscreen ? playbackControls : null}
@@ -3291,7 +3390,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           pending={savePending} busy={matrixEditsPending} result={saveResult}
           onSave={requestSave} onWorkspace={publicClassic ? undefined : () => setWorkspaceRequest({ seq: ++actionSeqRef.current })}
           />
-        <FindingsRail discoveryAction={activeTool === "findings" ? discoveryAction : null}
+        <FindingsRail review={review} discoveryAction={activeTool === "findings" ? discoveryAction : null}
           readingCount={researchWorkspace ? readingProjection.findings.length : 0}
           onHighlightVerse={highlightVerse} verseHighlight={verseHighlight}
           selected={selectedFinding}
@@ -3302,7 +3401,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
           lensPending={lensPending}
           operation={operations.findings}
           searchPending={searchPending}
-          onSelectTarget={selectFinding}
+          onSelectTarget={target=>{
+            if (target?.axis) {selectFinding(null);inspectTerm(null);return;}
+            selectFinding(target);
+            if (target) inspectTerm(target.term,target.hitId);
+          }}
           onLocateFinding={(term, hitId) => {
             selectFinding({ term, hitId, scope: engineState.scope, axisHitId: engineState.axis.hitId });
             setDistantFinding({ term, hitId, axis: foldIdentity });
@@ -3374,6 +3477,11 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </div>
     </div>
 
+    {review && matrixActive && !fullscreen && !classicOpen ? <review.Timeline
+      matrix={savedAxisMatches ? review.original : null} state={engineState} items={occurrences}
+      credit={review.credit} proposals={review.proposals} save={openSaveTool}
+      owned={savedAxisMatches && matrix?.owner_user_id===user?.id} busy={matrixEditsPending}
+      openItem={item=>{focusReviewItem(item);inspectItems([item]);}} /> : null}
     {!unifiedWorkspace ? advancedSearchPanel : null}
   </section>;
 }
