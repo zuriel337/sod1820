@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Palette2029Provider, royalMasterPreview, use2029Palette } from "../../lib/palette2029.js";
 import Sod2029Shell from "./Sod2029Shell.jsx";
 import RoyalSheet2029 from "./RoyalSheet2029.jsx";
 import { calcGem } from "../../lib/gematriaCore.js";
@@ -139,7 +140,7 @@ function Inspector({items, close, promote, focus, lens, discover, save, pairs, b
       <button className="r29-btn is-quiet" onClick={run(focus)}>מיקוד במטריצה</button>
       <button className="r29-btn is-quiet" onClick={run(i=>lens(i,"verse-context"))}>פסוקי המקור</button>
       {!source && <button className="r29-btn is-quiet" onClick={run(i=>lens(i,"line-context"))}>המשך לשני הכיוונים</button>}
-      {item.axis && <button className="r29-btn is-quiet" onClick={run(discover)}>גלה סביב הציר</button>}
+      {item.axis && <button className="r29-btn is-quiet" data-royal-action="journey" onClick={run(discover)}>גלה סביב הציר</button>}
       {!item.axis && !source && <button className="r29-btn is-quiet" onClick={run(pairs)}>חפש מפגשים עם הציר</button>}
       <button className="r29-btn is-quiet" onClick={run(save)}>{credit?"שמור עותק אישי":"שמירה"}</button>
     </div>
@@ -202,9 +203,16 @@ export default function ElsReliabilityPreview2029() {
     window.addEventListener("els-review-saved", refresh);
     return () => window.removeEventListener("els-review-saved", refresh);
   }, []);
-  return <Sod2029Shell surface="els" title="הצופן התנ״כי" introVariant="compact" wide>
-    <section className="sod29-section r29" aria-label="בדיקת אמינות">
-      <strong>פריוויו מוגן · בדיקת אמינות</strong>
+  const palette = use2029Palette();
+  const royal = royalMasterPreview(palette);
+  return <Palette2029Provider value={royal}>
+    <div data-royal-review={palette.preset==="dark" ? "night" : "reading"} style={{
+      "--r29-action-fill":royal.royalAction, "--r29-action-icon":royal.royalIcon,
+      "--r29-selected":royal.royalSelected, "--r29-journey":royal.royalJourney, "--r29-ai":royal.royalIntelligence,
+    }}>
+    <Sod2029Shell surface="els" title="הצופן התנ״כי" introVariant="compact" wide>
+    <details className="sod29-section r29" open={!direct || saved.length > 0} aria-label="בדיקת אמינות">
+      <summary>פריוויו מוגן · דוגמאות ושחזורים</summary>
       <p>הבדיקה מול עותק מקומי של הטקסט. השמירות זמינות עד רענון הדף. אין פרסום או כתיבה לחשבון.</p>
       {credit && <p>מחקר מקורי · {credit}{matrix!==examples[1] && " · המופע הנוסף להמחשה בלבד"}</p>}
       {matrix===examples[1] && <p>תוצאת החיפוש המקורי של פנדרוס אינה ידועה. בבדיקה נפרדת בחלון <bdi>25 × 200</bdi> לא נמצאו קווים שלמים לפנדרוס או לפינדרוס. בדיקה רחבה יותר נעצרה.</p>}
@@ -216,7 +224,7 @@ export default function ElsReliabilityPreview2029() {
       </div>
       {saved.length > 0 && <div aria-label="שמירות בבדיקה">{saved.map(row =>
         <button key={row.id} className="r29-btn is-quiet" onClick={() => open(row)}>שחזור · {row.title}</button>)}</div>}
-    </section>
+    </details>
     <section className="sod29-focus-stage" data-els-2029-surface="v1">
       <section className="sod29-section" data-els-classic-2029="native-v1">
         <Native researchLoad={journey} onResearchRestore={promote} review={{Timeline,original,proposals,proposal,Inspector,occurrences:reviewOccurrences,back,credit,History,history,persisted,corpus,record,latest,clear:()=>setHistory([])}} initialFindingsOpen={direct && !!credit} key={matrix===axisExample?"axis":matrix?.id || "new"} matrix={matrix} matrixFirst compactWorkspace unifiedWorkspace
@@ -224,5 +232,5 @@ export default function ElsReliabilityPreview2029() {
           compactProfiles={<ProfileSwitch compact profile={profile} onChange={change} allowed={["CLASSIC","RESEARCH"]} />} />
       </section>
     </section>
-  </Sod2029Shell>;
+  </Sod2029Shell></div></Palette2029Provider>;
 }

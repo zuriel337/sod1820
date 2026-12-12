@@ -176,3 +176,20 @@ export function treatmentVars(palette, spec) {
   const t = resolveTreatment(palette, spec);
   return { "--tr-fg": t.fg, "--tr-bg": t.bg, "--tr-border": t.border, "--tr-line": t.line, "--tr-selected": t.selected, "--tr-glow": t.glow };
 }
+
+// Royal Foundation trial. Opt in through the existing provider only. Ordinary
+// presets, semantic statuses and every matrix highlight remain untouched.
+export function royalMasterPreview(palette) {
+  const roles = { royalAction: "#142C50", royalSelected: "#234575", royalJourney: "#3A0B1B",
+    royalIntelligence: "#392452", royalIcon: DESIGN_V2_PALETTES.dark.brandGold };
+  if (palette.preset !== "dark") return roles;
+  const pageBg = "#080D19", card = "#0D1729", raised = "#11213B", ink = "#E5EAF4";
+
+  return {
+    pageBg, card, cardSoft: raised, cardRaised: raised, frame: card, frameSoft: raised,
+    cardGrad: card, ink, inkSoft: "#BBCBE4", accentDim: palette.accentText,
+    brandGold: "#D4AF37", accentBtn: roles.royalAction,
+    matrix: { ...palette.matrix, surface: pageBg, ink },
+    ...roles,
+  };
+}

@@ -71,7 +71,7 @@ const scopeLabel = (scope) => scope === "tanakh" ? "כל התנ״ך" : "תורה
 const directionLabel = (direction) => direction === "back" ? "אחורה" : direction === "fwd" ? "קדימה" : "—";
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
-function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFinding, visible, classicGlyphs, verseHighlight, presentation, presentationPlan, readingView, onZoomChange, readingFindings = [], selectedReading, readingFocus, openingIntersection, axisWords = [], axisReadingWord, highlightedFinding, uniformAxis = false, entry, research = false, layoutMode = false, mobileZoom = true }) {
+function MatrixSnapshot({ reviewLayout, state, onLetterClick, selectedLetterIndex, selectedFinding, visible, classicGlyphs, verseHighlight, presentation, presentationPlan, readingView, onZoomChange, readingFindings = [], selectedReading, readingFocus, openingIntersection, axisWords = [], axisReadingWord, highlightedFinding, uniformAxis = false, entry, research = false, layoutMode = false, mobileZoom = true }) {
   const palette = use2029Palette("research_lab");
   const matrix = state?.matrix;
   const manualSelection = useMemo(() => new Set(state?.ui?.selCells || []), [state?.ui?.selCells]);
@@ -151,7 +151,7 @@ function MatrixSnapshot({ state, onLetterClick, selectedLetterIndex, selectedFin
         ? a.bottom - viewport.top - el.clientHeight + 24
         : a.top - viewport.top - 24;
     // Presentation only: marking, inspection and panel changes preserve manual panning.
-  }, [visible, openingIntersection, readingView, state?.status, state?.scope, state?.term, state?.axis?.hitId, state?.axis?.length, geometry?.r0, geometry?.r1, geometry?.c0, geometry?.cw, centerAfterZoom ? state?.ui?.zoom : null, centerAfterZoom ? state?.ui?.fit : null, layoutMode, layoutSettle.current.width]);   // panning is preserved when findings are added: only zoom / fit re-centre
+  }, [visible, openingIntersection, readingView, state?.status, state?.scope, state?.term, state?.axis?.hitId, state?.axis?.length, geometry?.r0, geometry?.r1, geometry?.c0, geometry?.cw, centerAfterZoom ? state?.ui?.zoom : null, centerAfterZoom ? state?.ui?.fit : null, layoutMode, layoutSettle.current.width, reviewLayout ? boxWidth : null]);   // panning is preserved when findings are added: only zoom / fit re-centre
 
   const markMap = useMemo(() => {
     const map = new Map();
@@ -1557,7 +1557,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     if (trigger) requestAnimationFrame(() => {
       const openingAttached = unifiedWorkspace && !fullscreen && !cameraFullscreen && (tool === "findings" || tool === "results");
       const narrow = window.matchMedia("(max-width:980px)").matches;
-      if (openingAttached && narrow && trigger.closest(".els29-matrix-secondary-tools")) {
+      if (review && openingAttached && narrow && tool === "findings") {
+        panelRef.current?.scrollIntoView({block:"start",behavior:"instant"});
+      } else if (openingAttached && narrow && trigger.closest(".els29-matrix-secondary-tools")) {
         const tools = trigger.closest(".els29-matrix-secondary-tools").getBoundingClientRect();
         const top = panelRef.current?.getBoundingClientRect().top;
         if (top && tools.bottom > top) {
@@ -2590,7 +2592,12 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       const stage = cameraStageRef.current?.querySelector(".els29-native-stage");
       const axis = stage?.querySelectorAll(".els29-native-matrix-scroll .is-axis");
       const drawerTop = panelRef.current?.getBoundingClientRect().top;
-      if (axis?.length && drawerTop && window.matchMedia("(max-width:980px)").matches) {
+      if (review && stage) {
+        const view = stage.querySelector(".els29-native-matrix-scroll");
+        if (view && axis?.length) focusElsPresentationStep(view,{indices:Array.from(axis,cell=>Number(cell.dataset.elsIndex))});
+        const title = sectionRef.current?.querySelector(".els29-royal-title");
+        (title || stage).scrollIntoView({block:"start",behavior:"instant"});
+      } else if (axis?.length && drawerTop && window.matchMedia("(max-width:980px)").matches) {
         const focus = axis[Math.floor(axis.length / 2)].getBoundingClientRect();
         const header = parseFloat(getComputedStyle(stage).scrollMarginTop) || 68;
         window.scrollBy({ top: focus.top + focus.height / 2 - (header + drawerTop) / 2, behavior: "instant" });
@@ -2891,7 +2898,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
     disabled={toolsByMatrix && tool === "research" && (savePending || matrixEditsPending)}
     aria-expanded={activeTool === tool && !fsQueryOpen} aria-controls="els29-context-panel"
     onClick={event => {
-      if (activeTool === tool && !classicOpen && !fsQueryOpen) closeTool();
+      if (review && tool==="findings" && !fullscreen && activeTool===tool && panelOffScreen()) {
+        panelRef.current?.scrollIntoView({block:"start",behavior:"instant"});
+      } else if (activeTool === tool && !classicOpen && !fsQueryOpen) closeTool();
       else if (toolsByMatrix && tool === "research") openSaveTool(event);
       else openTool(tool, event.currentTarget);
     }}
@@ -3189,7 +3198,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
               showFullscreen={!unifiedWorkspace}
               fold={{ options: foldOptionList, option: foldOption }} onFold={width => { setDistantFinding(null); setFoldWidth(width); }} /> : null}
             <div className="els29-native-matrix-with-rail-body">
-            {projectedMatrix || <MatrixSnapshot research={sideRail} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} highlightedFinding={highlightedFinding} uniformAxis={unifiedWorkspace} layoutMode={fullscreen} state={displayState} onZoomChange={zoom => requestControl(sideRail ? "zoom-pinch" : "zoom-set", zoom)} onLetterClick={matrixActive && (sideRail || !discoveryView) ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={revealPresentation} presentationPlan={presentationPlan} openingIntersection={openingIntersection} readingView={readingView} mobileZoom={!guidedProfile}
+            {projectedMatrix || <MatrixSnapshot reviewLayout={!!review} research={sideRail} entry={matrixEntry} axisWords={axisWords} axisReadingWord={axisReadingWord} highlightedFinding={highlightedFinding} uniformAxis={unifiedWorkspace} layoutMode={fullscreen} state={displayState} onZoomChange={zoom => requestControl(sideRail ? "zoom-pinch" : "zoom-set", zoom)} onLetterClick={matrixActive && (sideRail || !discoveryView) ? handleLetterClick : null} selectedLetterIndex={selectedLetterIndex} selectedFinding={selectedFinding} visible={!classicOpen} classicGlyphs={classicGlyphs} verseHighlight={verseHighlight} presentation={revealPresentation} presentationPlan={presentationPlan} openingIntersection={openingIntersection} readingView={readingView} mobileZoom={!guidedProfile}
               readingFindings={readingOverlayVisible ? readingProjection.findings : []} selectedReading={selectedReading} readingFocus={readingDisplay?.focus} />}
             {unifiedWorkspace && !cameraFullscreen ? playbackControls || (matrixActive && (!activePresentation || discoveryMode) && (!fullscreen || matrixFirst)
               ? <div className="els29-matrix-presentation-controls els29-viewer-actions r29" role="group" aria-label="אפשרויות צפייה">
