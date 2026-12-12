@@ -88,14 +88,26 @@ const matrixImage='https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/pu
 const savedAt='2026-11-19T12:00:00Z';
 const post=(n,extra={})=>({id:n,slug:`release-fixture-${n}`,title:`תיעוד בדיקה ${n}`,excerpt:'תוכן בדיקה',author:'המערכת',categories:[],tags:[],source:'site',home_hidden:false,date:new Date().toISOString(),modified:new Date().toISOString(),image_url:image,...extra});
 for(const width of [390,1440]) test(`combined Home ${width}: responsive media stays in cards and video remains explicit`,{timeout:90000},async()=>{
- const rows=[post(5107,{tags:['מפת המציאות'],categories:['סוד 1820']}),post(5108,{tags:['מפת המציאות'],categories:['שבילי שפה']}),post(5109,{tags:['מה קורה הבורא'],author:'אלון לוי'}),post(5110)];
+ // Leave older entries for the stream and the shelf after the front takes seven posts and two ciphers.
+ const now=Date.now();
+ const rows=[
+  post(5107,{tags:['מפת המציאות'],categories:['סוד 1820']}),
+  post(5108,{tags:['מפת המציאות'],categories:['שבילי שפה']}),
+  post(5109,{tags:['מה קורה הבורא'],author:'אלון לוי'}),
+  post(5110),post(5111),post(5112),post(5113),post(5114),post(5115),
+ ].map((row,i)=>{
+  const date=new Date(now-(i+1)*3600000).toISOString();
+  return {...row,date,modified:date};
+ });
  const cipher={id:id(19),slug:'release-cipher-fixture',title:'צופן בדיקה',search_term:'צופן בדיקה',scope:'torah',
   status:'published',visibility:'public',skip_distance:1820,created_at:savedAt,saved_shape:matrixImage};
+ const arrivals=[1,2].map(n=>({...cipher,id:id(19+n),slug:'front-cipher-'+n,title:'צופן עדכונים '+n,library_published_at:new Date(now-n*60000).toISOString(),saved_mini:matrixImage}));
  const featuredVideo={id:'b83221ae-53bc-59f4-8cb6-158c852db7af',wp_gallery_id:1,name:'סרטון בדיקה',
   source:'update',published:1,min_tier:0,stream_at:savedAt,image_url:image,video:streamVideo};
  await openFixture(async({url,headers})=>{
   if(url.pathname==='/rest/v1/posts')return {body:headers.accept?.includes('object')?rows.find(r=>url.searchParams.get('id')===`eq.${r.id}`)||null:rows};
-  if(url.pathname==='/rest/v1/els_records'&&url.searchParams.get('status')==='eq.published'&&url.searchParams.get('visibility')==='eq.public')return {body:[cipher]};
+  if(url.pathname==='/rest/v1/els_records'&&url.searchParams.get('status')==='eq.published'&&url.searchParams.get('visibility')==='eq.public')return {body:[...arrivals,cipher]};
+  if(url.pathname==='/rest/v1/home_videos')return {body:[{title:'סרטון משלים',slug:'fixture-video-card',poster_url:image,uploaded_at:savedAt}]};
   if(url.pathname==='/rest/v1/gallery_images'&&url.searchParams.get('id')===`eq.${featuredVideo.id}`)return {body:[featuredVideo]};
   return null;
  },async(fixture,browser)=>{
@@ -115,9 +127,21 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
    for(const n of expected)assert.ok(props.srcset.includes(`width=${n}&`)&&props.srcset.includes(` ${n}w`));
    assert.ok(props.sizes);
   }
+  const latest=page.locator('[data-living-front="true"]');
+  await latest.locator('[data-home-update-item^="cipher:"]').first().waitFor();
+  const itemIds=await latest.locator('[data-home-update-item]').evaluateAll(items=>items.map(el=>el.dataset.homeUpdateItem));
+  assert.deepEqual(itemIds.filter(id=>id.startsWith('post:')),rows.slice(0,7).map(row=>'post:'+row.id));
+  assert.deepEqual(itemIds.filter(id=>id.startsWith('cipher:')),arrivals.map(row=>'cipher:'+row.id));
+  const stream=page.locator('[data-home-living="stream"]');
+  const streamPosts=stream.locator('[data-home-living-stream-kind="post"] a');
+  await streamPosts.first().waitFor();
+  assert.deepEqual(await streamPosts.evaluateAll(links=>links.map(a=>a.pathname)),rows.slice(7).map(row=>'/'+row.slug));
+  for(const arrival of arrivals)assert.equal(await stream.locator(`a[href="/codes/${arrival.slug}"]`).count(),0);
   await page.locator('.hl29-cipher').scrollIntoViewIfNeeded();
   const cipherCard=page.locator('.hl29-cipher [data-latest-ciphers]').getByRole('link',{name:/צופן בדיקה/});
   await cipherCard.waitFor();
+  const shelf=page.locator('.hl29-cipher [data-latest-ciphers] [data-public-source-ref]');
+  assert.deepEqual(await shelf.evaluateAll(cards=>cards.map(card=>card.dataset.publicSourceRef)),['els_records:'+cipher.id]);
   await cipherCard.scrollIntoViewIfNeeded();
   const cipherImage=cipherCard.locator('.cipher-latest-image img');
   await cipherImage.waitFor();

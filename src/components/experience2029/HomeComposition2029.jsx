@@ -51,7 +51,7 @@ import { useFeatureState } from "../MaintenanceLock.jsx";
 import { recentConvergence, readSeen, markSeen } from "../../lib/homeMotion2029.js";
 import PostCategories2029 from "./PostCategories2029.jsx";
 // BEFORE the Home stylesheet on purpose (dev and build load it first alike): the shared row and media rules precede every Home rule, as before.
-import PostLatestUpdates2029, { postLatestModels2029, HOME_LATEST_FIRST, HomeLatestFront2029 } from "./PostLatestUpdates2029.jsx";
+import PostLatestUpdates2029, { homeFrontRows, postLatestModels2029, HOME_LATEST_FIRST, HomeLatestFront2029 } from "./PostLatestUpdates2029.jsx";
 import { HOME_FIRST_WORDS } from "../../lib/homePublicWords2029.js";
 import "./homeMotion2029.css";
 import "./homeComposition2029.css";
@@ -126,6 +126,7 @@ function useHomeDeferredData({ includeWorld, videosAdmitted }) {
 // Bounded copies for non-LCP Home media. Originals remain canonical in Storage and Posts.
 const HOME_MEDIA_SLOTS_2029 = {
   compact: { widths: [96, 160], sizes: "64px", quality: 58 },
+  lead: { widths: [320, 480], sizes: "(max-width: 760px) calc(100vw - 32px), 360px", quality: 66 },
   series: { widths: [240, 480], sizes: "(max-width: 760px) calc(100vw - 48px), 360px", quality: 62 },
   tile: { widths: [160, 320], sizes: "150px", quality: 62 },
   poster: { widths: [240, 480], sizes: "(max-width: 760px) 150px, 180px", quality: 64 },
@@ -150,6 +151,13 @@ function homeUpdateMedia(model) {
   // Image law (ZURIEL 2.12.2026): a 44px thumbnail that fails to load is removed; it never falls back to the original image.
   return <img className="h29-live-thumb" {...image} width="44" height="44" alt="" loading="lazy" decoding="async"
     onError={event => { event.currentTarget.hidden = true; }} />;
+}
+
+// The large lead of "עדכונים אחרונים" (the newest update); the first thing under the opening, so it loads eagerly at high priority in a reserved box.
+function homeLeadMedia(model) {
+  const image = homeMediaProps2029(model.thumb, "lead");
+  return image.src ? <img className="h29-lead-img" {...image} alt="" width="480" height="270" loading="eager" fetchPriority="high" decoding="async"
+    onError={event => { event.currentTarget.hidden = true; }} /> : null;
 }
 
 function Reveal({ id, children, admissionRef }) {
@@ -546,11 +554,17 @@ export default function HomeComposition2029({
   const postsOnly = corePublic && !worldOpen;
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
   // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
-  const livingOwn = useMemo(() => living ? postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }) : latest, [living, feed, postsOnly, latest]);
+  const frontFeed = useMemo(() => living && feed
+    ? { ...feed, homeFront: postLatestModels2029(feed, null, { postsOnly, living: true }) } : feed, [living, feed, postsOnly]);
+  const livingOwn = useMemo(() => {
+    if (!living) return latest;
+    const shown = new Set(homeFrontRows(frontFeed?.homeFront || []).map(model => model.id));
+    return postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }).filter(model => !shown.has(model.id));
+  }, [living, feed, postsOnly, latest, frontFeed]);
   // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
-  const updatesShown = useMemo(() => latest.slice(0, HOME_LATEST_FIRST), [latest]);
+  const updatesShown = useMemo(() => living ? homeFrontRows(frontFeed?.homeFront || []) : latest.slice(0, HOME_LATEST_FIRST), [living, frontFeed, latest]);
   // The videos beyond the window's six (the window shows the first six in the owner's order, minus the ones "עדכונים אחרונים" already carries): none appears twice, none is dropped.
-  const updateSlugs = useMemo(() => new Set(updatesShown.map(model => postAddressSlug(model.href)).filter(Boolean).map(String)), [updatesShown]);
+  const updateSlugs = useMemo(() => new Set(updatesShown.map(model => postAddressSlug(model.item.postHref || model.href)).filter(Boolean).map(String)), [updatesShown]);
   const stripVideos = useMemo(() => [...(living ? (data.videos || []).slice(HOME_LIVING_VIDEOS, HOME_VIDEO_WINDOW) : []), ...(data.videos || []).slice(HOME_VIDEO_WINDOW)].filter(video => !(video.slug && updateSlugs.has(String(postAddressSlug(postHref(video)))))), [data.videos, updateSlugs, living]);
   const primarySpec = useMemo(() => CONTENT_SERIES_2029.find(spec => spec.priorityLane === "primary") || null, []);
   const primarySeries = useMemo(() => seriesState.series.find(series => series.priorityLane === "primary") || null, [seriesState.series]);
@@ -563,10 +577,10 @@ export default function HomeComposition2029({
     const pool = [...items, ...(Array.isArray(seriesState.familyItems) ? seriesState.familyItems : [])].filter((item, index, all) => !shownKeys.has(item.sourceRef || item.id) && all.findIndex(other => (other.sourceRef || other.id) === (item.sourceRef || item.id)) === index);
     return {
       externalModels: externalIntakeModels2029(feed, { exclude: latest }),
-      videoModels: homeVideoModels2029(data.videos, postHref).slice(0, HOME_LIVING_VIDEOS),
+      videoModels: homeVideoModels2029(data.videos, postHref).slice(0, HOME_LIVING_VIDEOS).filter(video => !updateSlugs.has(video.slug)),
       families: seriesFamilyRows2029(pool, familySpec),
     };
-  }, [living, feed, latest, data.videos, primarySeries, primarySpec, seriesState.familyItems]);
+  }, [living, feed, latest, data.videos, primarySeries, primarySpec, seriesState.familyItems, updateSlugs]);
   const navigate = useNavigate();
   const openHref = href => { if (!href) return; if (/^\/(?!\/)/.test(href)) { onNavigate?.(href); navigate(href); } else window.location.assign(href); };
   const standaloneExclude = useMemo(() => new Set([
@@ -589,13 +603,16 @@ export default function HomeComposition2029({
   }}>
     {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
-    {living ? <Suspense fallback={<div className="h29-living-reserve" aria-hidden="true" />}>
+    {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
+    {living ? <Suspense fallback={<div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />}>
+      <SystemFeedContext2029.Provider value={frontFeed}>
       <HomeLiving2029 primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
-        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} />}
+        latestUpdates={<HomeLatestFront2029 media={homeUpdateMedia} leadMedia={homeLeadMedia} postsOnly={postsOnly} />}
         buildingNote={<BuildingSignupNote2029 scope="home" onSignup={scrollToNewsletter} />} />
+      </SystemFeedContext2029.Provider>
     </Suspense> : null}
     {living ? null : <>
     <div className="h29-band" data-home-band="true">

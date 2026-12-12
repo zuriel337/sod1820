@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import React from "react";
 import Renderer, { act } from "react-test-renderer";
 import { postRowToWorldUpdate } from "../src/lib/research/worldDiscoveryStream.js";
-import { publicGalleryToSystemItem } from "../src/lib/research/systemFeedPublicSources2029.js";
+import { publicGalleryToSystemItem, publicCipherToSystemItem } from "../src/lib/research/systemFeedPublicSources2029.js";
 import { groupRowToWorldUpdate } from "../src/lib/research/worldGroupSource.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -26,7 +26,7 @@ await build({ stdin: { contents: `
   const HomeGematriaLine2029 = () => null;
   ${components}
   export { HomeOpening, HomeEntryBand, BuildingSignupNote2029 };
-  export { default as Latest, postLatestModels2029 } from './src/components/experience2029/PostLatestUpdates2029.jsx';
+  export { default as Latest, LeadUpdate, HomeLatestFront2029, postLatestModels2029 } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"],
   loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" },
@@ -34,7 +34,7 @@ await build({ stdin: { contents: `
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "link", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to});", loader: "js", resolveDir: process.cwd() }));
   } }] });
-const { HomeOpening, HomeEntryBand, Latest, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029 } = await import(pathToFileURL(outfile));
+const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029 } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
 
 const NOW = Date.now();
@@ -159,4 +159,66 @@ test("equal public timestamps have a stable identity order. A published Zvi post
   const actual = postLatestModels2029({ items: [second, repeat, group(1), zvi] });
   assert.deepEqual(actual.map(model => model.id), ["post:7", "post:8"]);
   assert.ok(actual[0].byline.includes("צבי אופוק"));
+});
+
+const videoSlug = "government-38-sworn-in-hints-20261210";
+const videoPost = post(71, 1, { slug: videoSlug, tags: ["סרט"], categories: ["וידאו"], image_url: "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/cover.jpg" });
+const sourcePost = post(5107, 50, { slug: "sharshar-elections-redemption-hints-draft", tags: ["סרט"], categories: ["וידאו"] });
+
+test("living Home retains seven Posts including one lead plus two distinct library publications even after a busy week", async () => {
+  const posts = Array.from({ length: 24 }, (_, i) => post(i + 1, i + 2));
+  const ciphers = [1, 2, 3].map(i => publicCipherToSystemItem({
+    id: "30000000-0000-4000-8000-00000000000" + i, title: "צופן " + i, slug: "cipher-" + i, created_at: iso(90 + i),
+    library_published_at: iso(50 + i), visibility: "public", status: "published", home_hidden: false,
+  }));
+  const feed = { siteUpdateItems: [videoPost, videoPost, ...posts, gallery(1), ...ciphers, ...ciphers, group(1)] };
+  const root = await mount(React.createElement(SystemFeedContext2029.Provider, { value: feed }, React.createElement(HomeLatestFront2029)));
+  const lead = root.root.findByProps({ "data-home-update-lead": "post:71" });
+  assert.equal(lead.findByType("a").props.href, "/post/" + videoSlug + "#eizenkot-cipher-20261212");
+  assert.equal(root.root.findAllByType("video").length, 0);
+  assert.equal(root.root.findAllByProps({ "data-home-update-item": "post:71" }).length, 1);
+  assert.deepEqual(ids(root), [...posts.slice(0, 6), ...ciphers.slice(0, 2)].map(item => item.id));
+  assert.equal(entries(root).at(-1).findByType("img").props.src, "/brand/2029/source-logos/els.webp");
+  assert.equal(entries(root).at(-1).findByType("a").props.href, "/codes/cipher-2");
+  await act(async () => root.root.findByProps({ "data-post-latest-more": "true" }).props.onClick());
+  assert.equal(ids(root).length, 19);
+  assert.equal(new Set(ids(root)).size, 19);
+  await act(async () => root.unmount());
+});
+
+test("the left video link only follows the new public video post, never the old redirect, and accepts the frame close action", async () => {
+  for (const [siteUpdateItems, target] of [
+    [[sourcePost, videoPost], videoSlug], [[sourcePost], null],
+    [[sourcePost, { ...videoPost, sourcePublishedAt: iso(-1) }], null],
+    [[sourcePost, { ...videoPost, publicState: "private" }], null],
+    [[sourcePost, { ...videoPost, categories: [] }], null],
+    [[{ ...videoPost, tags: [] }, { ...sourcePost, publicState: "private" }], null],
+  ]) {
+    const root = await mount(React.createElement(LeadUpdate, { compact: true, updates: { siteUpdateItems }, Close: ({ onClose, descriptionId }) => React.createElement("button", { onClick: onClose, "aria-describedby": descriptionId }) }));
+    if (target) {
+      assert.equal(root.root.findByType("a").props.href, "/post/" + target + "#eizenkot-cipher-20261212");
+      assert.equal(root.root.findByType("strong").children.join(""), "אייזנקוט בצופן התורה מדהים!");
+      assert.equal(root.root.findAllByType("video").length, 0);
+      assert.equal(root.root.findByType("button").props["aria-describedby"], root.root.findByType("strong").props.id);
+      await act(async () => root.root.findByType("button").props.onClick());
+    }
+    assert.equal(root.toJSON(), null);
+    await act(async () => root.unmount());
+  }
+});
+
+test("the living front reserves its rows until the shared detail request settles, including failures", async () => {
+  let reads = 0;
+  const feed = { loading: false, siteUpdateItems: [videoPost], requestSiteUpdateDetails: () => { reads++; } };
+  const tree = (loading, postsOnly = false) => React.createElement(SystemFeedContext2029.Provider, {
+    value: { ...feed, siteUpdateSources: { requested: !postsOnly, loading, error: !loading } },
+  }, React.createElement(HomeLatestFront2029, { postsOnly }));
+  const root = await mount(tree(true));
+  assert.equal(root.root.findAllByProps({ "data-home-update-lead": "post:71" }).length, 0);
+  for (const next of [tree(false), tree(false, true)]) {
+    await act(async () => root.update(next));
+    assert.equal(root.root.findAllByProps({ "data-home-update-lead": "post:71" }).length, 1);
+  }
+  assert.equal(reads, 0);
+  await act(async () => root.unmount());
 });

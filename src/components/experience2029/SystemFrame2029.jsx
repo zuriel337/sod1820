@@ -62,6 +62,7 @@ const PublicPostNavigation2029 = React.lazy(loadPostNavigation);
 const InspectProjection = React.lazy(() => import("./InspectProjection2029.jsx"));
 const SelectedRoyalItem2029 = React.lazy(() => import("./SelectedRoyalItem2029.jsx"));
 const GlobalLivingRibbon2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx"));
+const FrameVideo2029 = React.lazy(() => import("./PostLatestUpdates2029.jsx").then(module => ({ default: module.LeadUpdate })));
 const LivingRibbonDetail2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx").then((module) => ({ default: module.LivingRibbonDetail2029 })));
 // ZURIEL 12.11.2026: the header verse line («הנה אנכי שולח לכם את אליה הנביא…») is hidden on every page. One switch: set true to show it again.
 const LIVING_RIBBON_VISIBLE_2029 = false;
@@ -509,6 +510,10 @@ export function PreviewTransportDisclosure2029() {
   return <p role="note" data-raziel-preview-disclosure="mock-only">תצוגת בדיקה · תשובות רזיאל הן תשובות דמה בלבד, ללא קריאת מודל או כתיבה חיה.</p>;
 }
 
+function FrameClose({ onClose, descriptionId }) {
+  return <button type="button" onClick={onClose} aria-label="סגור" aria-describedby={descriptionId}>×</button>;
+}
+
 function PanelShell({ panelRef, icon, kicker, title, children, onClose, panelKind = null, expansion = null, activity = null }) {
   return (
     <div className={`sod29-frame-backdrop${expansion ? " is-bar-expansion" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
@@ -530,7 +535,7 @@ function PanelShell({ panelRef, icon, kicker, title, children, onClose, panelKin
             <span className="sod29-frame-panel-icon" aria-hidden="true">{icon}</span>
             <div><small>{kicker}</small><strong>{title}</strong></div>
           </div>
-          <button type="button" onClick={onClose} aria-label="סגור">×</button>
+          <FrameClose onClose={onClose} />
         </header>
         <div className="sod29-frame-panel-body">{activity}<PreviewTransportDisclosure2029 /><React.Suspense fallback={<div role="status">טוען…</div>}>{children}</React.Suspense></div>
       </aside>
@@ -1683,6 +1688,9 @@ function SystemFrame2029Body({
           <React.Suspense fallback={null}><Footer2029 /></React.Suspense>
         </div>
 
+        {surface !== "control" && feed.siteUpdateItems?.some(item => item.tags?.includes("סרט") && item.categories?.includes("וידאו")) ?
+          <React.Suspense fallback={null}><FrameVideo2029 key={location.key} compact updates={feed}
+            hidden={navOpen || !!transientKind} Close={FrameClose} /></React.Suspense> : null}
         {navOpen ? <>
           <div className="sod29-mobile-drawer-backdrop" onMouseDown={() => closeMobileNav(true)} />
           <aside

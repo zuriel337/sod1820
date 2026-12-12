@@ -21,6 +21,7 @@ import { humanContentTitle, decodePublicEntities } from "../lib/presentation/con
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import { provenSourceUpdatesFor, provenUpdateForHash, addedDateLabel } from "../lib/research/postSourceUpdates2029.js";
 import { postVoiceFor } from "../lib/postVoice2029.js";
+import { publicStorageMedia } from "../lib/mediaEgressGuard.js";
 import { postArticleSourceHtml2029, postArticleSourceKey2029 } from "../lib/research/postArticlePipeline2029.js";
 import { postImageRenditionSet2029, postReadingCoverYieldsToVideo2029, POST_COVER_IMAGE_SIZES } from "../lib/research/postArticleCore2029.js";
 import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.js";
@@ -276,6 +277,26 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     keepReaderInPlace2029(place, samePlaceInPage2029(place, target.closest("article"), target), { resume, settled: moved => { report.compensated = moved; } });
     replayEarlyArticleClick2029(target);
   });
+  // Playback only, after first-document adoption. Keep the authored source for the
+  // video catalog, transcript and native fallback. An opted-in Post names a codec,
+  // never a second asset URL. A sibling is offered only for a public original.
+  useLayoutEffect(() => {
+    if (!passiveSourceHtml.includes("data-sod-playback")) return;
+    for (const video of sourceRef.current?.querySelectorAll('video[data-sod-playback="h264"]:not([src])') || []) {
+      const original = video.querySelector(":scope > source:only-of-type");
+      const media = publicStorageMedia(original?.getAttribute("src"));
+      if (media?.bucket !== "media" || media.canonical !== media.href || video.currentTime || !video.paused
+          || !/^sod1820\/2029\/video\/\d{4}\/\d{2}\/[a-z0-9-]+\/original\.mp4$/i.test(media.path)) continue;
+      // Assemble the source list before attaching the idle player. Calling load()
+      // on the live node forces range requests even with preload="none".
+      const player = video.cloneNode(true);
+      const compatible = document.createElement("source");
+      compatible.src = new URL("derivatives/h264.mp4", media.canonical).href;
+      compatible.type = "video/mp4";
+      player.prepend(compatible);
+      video.replaceWith(player);
+    }
+  }, [passiveSourceHtml, documentArticle]);
   // The page's own live read decides (post document freshness, ZURIEL 17.11.2026). When it answers that the Post is not public — hidden,
   // deleted or moved after the document was made; a document the CDN kept can be older than that change — the document's article is
   // withdrawn and the reader sees the page's own "not found" state, never the old article. Only when the read itself failed (the database
