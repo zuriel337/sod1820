@@ -162,7 +162,21 @@ export function researchRowToWorldUpdate(row, { publicPeople = [] } = {}) {
   };
 }
 
-export function buildWorldDiscoveryStream(input = [], { creator = "all", limit = 18, publicPeople = [] } = {}) {
+// Only World opts in. Keep a verified finding grouped under its original
+// occurrence and rank that occurrence by research time, never by a fresh edit.
+export function compareWorldProgress(a, b) {
+  const tier = (item) => {
+    if (item.humanGateVerified === false || item.publicTier > 0) return 2;
+    if (item.kind === "convergence" || (item.kind === "finding" && item.humanGateVerified)) return 0;
+    return item.kind === "source" && item.researchCount > 0 && item.researchUpdatedAt ? 0 : 1;
+  };
+  const delta = tier(a) - tier(b);
+  if (delta || tier(a) !== 0) return delta;
+  const time = (item) => Date.parse(item.kind === "source" ? item.researchUpdatedAt : item.at) || 0;
+  return time(b) - time(a) || a.id.localeCompare(b.id);
+}
+
+export function buildWorldDiscoveryStream(input = [], { creator = "all", limit = 18, publicPeople = [], prioritizeResearch = false } = {}) {
   const safeCreator = clean(creator);
   const topicRows = Array.isArray(input) ? input : (Array.isArray(input?.topics) ? input.topics : []);
   const researchRows = Array.isArray(input) ? [] : (Array.isArray(input?.research) ? input.research : []);
@@ -209,12 +223,13 @@ export function buildWorldDiscoveryStream(input = [], { creator = "all", limit =
     const atB = b.at ? Date.parse(b.at) : 0;
     return atB - atA || a.id.localeCompare(b.id);
   };
-  // The existing window is computed exactly as before; public "טרם אומת" findings form a bounded
+  const order = prioritizeResearch ? (a, b) => compareWorldProgress(a, b) || byTime(a, b) : byTime;
+  // Public "טרם אומת" findings form a bounded
   // second tier after it (newest first), so they can never displace a source, Topic or verified finding.
   const items = [
     ...candidates
       .filter((item) => safeCreator === "all" || item.creator === safeCreator)
-      .sort(byTime)
+      .sort(order)
       .slice(0, max),
     ...unverifiedFindings
       .filter((item) => safeCreator === "all" || item.creator === safeCreator)
@@ -225,7 +240,7 @@ export function buildWorldDiscoveryStream(input = [], { creator = "all", limit =
   const creators = [...new Set(candidates.map((item) => item.creator).filter(Boolean))];
   // Creator chips come from every candidate, but the visible list is only the last N. Expose how many of each
   // creator are in the recent window so a chip with 0 is shown as "none in recent", never as an empty library.
-  const recentWindow = [...candidates].sort(byTime).slice(0, max);
+  const recentWindow = [...candidates].sort(order).slice(0, max);
   const recentCounts = {};
   for (const item of recentWindow) if (item.creator) recentCounts[item.creator] = (recentCounts[item.creator] || 0) + 1;
 
@@ -350,7 +365,7 @@ export async function fetchWorldDiscoveryStream({ limit = 18, publicPeople = [],
   const posts = postsResult.status === "fulfilled" ? postsResult.value : [];
   const groupItems = groupResult.status === "fulfilled" ? groupResult.value : [];
   return {
-    ...buildWorldDiscoveryStream({ topics, research, posts, groupItems }, { limit: requested, publicPeople }),
+    ...buildWorldDiscoveryStream({ topics, research, posts, groupItems }, { limit: requested, publicPeople, prioritizeResearch: includeResearch }),
     // Reader unavailable (not applied / error) => honest not_connected; never a fake "connected".
     groupArrivals: includeGroups ? (groupResult.status === "fulfilled" ? GROUP_ARRIVALS_CONNECTED : GROUP_ARRIVALS_AVAILABILITY) : null,
     unavailableSources: [

@@ -233,3 +233,34 @@ test("future cover edit and hidden/draft source cannot propagate the certified s
   assert.equal(postRowToWorldUpdate({ ...base, home_hidden: true }), null);
   assert.equal(postRowToWorldUpdate({ ...base, tags: ["טיוטה"] }), null);
 });
+
+test("World prioritizes progress before truncation, keeping the source and home windows chronological", () => {
+  const posts = Array.from({ length: 60 }, (_, i) => makePost({ id: 7000 + i, slug: "source-" + i }));
+  const research = [{ id: "older", status: "approved", created_at: "2026-09-02T00:00:00Z", contributor: "SOD1820" }];
+  const topics = [{ id: "topic", approved_at: "2026-09-01T00:00:00Z" }];
+  const home = buildWorldDiscoveryStream({ posts, topics, research }, { limit: 2 });
+  const world = buildWorldDiscoveryStream({ posts, topics, research }, { limit: 2, prioritizeResearch: true });
+  assert.deepEqual(world.items.map(x => x.id), ["research:older", "topic:topic"]);
+  assert.equal(world.recentCounts.SOD1820, 1);
+  assert.ok(home.items.every(x => x.kind === "source"));
+  assert.equal(world.arrivals.length, 40);
+  assert.deepEqual(world.arrivals, home.arrivals);
+});
+
+test("a grouped finding uses its research date, retains its credit and never duplicates the arrival", () => {
+  const group = { id: "g", sourceRef: "channel_updates:g", sourceKind: "group_message", creator: "writer",
+    kind: "source", at: "2020-01-01T00:00:00Z", href: "/world#group-source-g", researchCount: 0 };
+  const research = [
+    { id: "1", status: "canonical", source_ref: "channel_updates:g#one", created_at: "2026-05-01T00:00:00Z" },
+    { id: "2", status: "approved", source_ref: "posts:5114", created_at: "2026-04-01T00:00:00Z" },
+    { id: "3", status: "candidate", privacy_scope: "public", created_at: "2026-12-01T00:00:00Z" },
+  ];
+  const feed = buildWorldDiscoveryStream({ posts: [makePost()], groupItems: [group], research },
+    { limit: 2, prioritizeResearch: true });
+  assert.deepEqual(feed.items.map(x => x.id), ["g", "post:5114", "research:3"]);
+  assert.equal(feed.items[0].at, group.at);
+  assert.equal(feed.items[0].creator, group.creator);
+  assert.equal(feed.items[0].href, group.href);
+  assert.equal(feed.arrivals.filter(x => x.id === "g").length, 1);
+  assert.equal(group.researchCount, 0);
+});
