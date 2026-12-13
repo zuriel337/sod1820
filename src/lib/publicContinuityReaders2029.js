@@ -4,9 +4,9 @@ import { stripHtml } from "./format.js";
 import { publicPageShareUrl, publicPostHref } from "./publicPostUrls.js";
 import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./research/publicPostBoundary.js";
 import { publicVideoSourceQuery2029 } from "./research/publicVideo2029Reading.js";
-import { publicChannelToSystemItem, publicNowMediaHref, publicNowMediaKind } from "./research/systemFeedPublicSources2029.js";
+import { orGeulaOccurrencePath, publicChannelToSystemItem, publicNowMediaHref, publicNowMediaKind } from "./research/systemFeedPublicSources2029.js";
 import { redactGroupText } from "./research/worldGroupSource.js";
-import { captionDescription, resolveOrGeulaTitle } from "./orGeulaSourceTitle2029.js";
+import { captionDescription } from "./orGeulaSourceTitle2029.js";
 import historicalLecturePages from "../data/publicLegacyLecturePages2029.json" with { type: "json" };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -167,9 +167,9 @@ export function publicOrGeulaItem2029(row, { now = Date.now() } = {}) {
   const id = clean(row.id).toLowerCase();
   // #1448: the page and its search metadata share one source-title decision. Without a source title the item stays
   // readable under its existing label, and is held out of search (seoHeld) instead of carrying a placeholder title.
-  const seo = resolveOrGeulaTitle({ seoTitle: publicText(row.seo_title), text: admitted.fullText });
+  const { title, href, seo } = admitted.publication;
   return {
-    id, title: seo.title || publicText(row.seo_title) || admitted.label,
+    id, title, href,
     seoHeld: seo.held, seoDescription: captionDescription(admitted.fullText) || seo.title || null,
     text: admitted.fullText, textTruncated: admitted.fullTextTruncated,
     sourceRef: admitted.sourceRef, occurrenceRef: admitted.sourceRef,
@@ -178,7 +178,6 @@ export function publicOrGeulaItem2029(row, { now = Date.now() } = {}) {
     mediaHref: admitted.mediaHref,
     mediaKind: admitted.mediaHref ? ["video", "audio"].includes(publicNowMediaKind(admitted.mediaHref)) ? publicNowMediaKind(admitted.mediaHref) : "image" : null,
     posterHref: publicNowMediaHref(row.thumb_url),
-    href: `/or-geula/video/${id}`,
   };
 }
 
@@ -348,10 +347,11 @@ export async function loadPublicCommentPostContinuation2029(wpId = null, { readR
 }
 
 export function publicOrGeulaOccurrenceHref2029(id, location = {}) {
-  if (!UUID.test(clean(id))) return null;
+  const path = orGeulaOccurrencePath(clean(id));
+  if (!path) return null;
   const params = new URLSearchParams(location.search || "");
   params.delete("v");
-  const canonical = `https://sod1820.co.il/or-geula/video/${clean(id).toLowerCase()}`;
+  const canonical = `https://sod1820.co.il${path}`;
   const href = publicPageShareUrl({ ...location, pathname: new URL(canonical).pathname, search: params.toString() }, canonical);
   return href ? href.slice("https://sod1820.co.il".length) : null;
 }

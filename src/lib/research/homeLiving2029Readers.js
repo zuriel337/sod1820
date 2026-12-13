@@ -49,9 +49,14 @@ export async function fetchPhrasesOfValue2029(value, { api = null, signal = null
   return Array.isArray(data) ? data : [];
 }
 
-/** Enrichment states that mean the intake pipeline FINISHED an item: AI analysis (enriched / done) or the source's own title (source_title). pending / seo_held are not shown. */
-export const OR_GEULA_PROCESSED = Object.freeze({ enriched: "ai", done: "ai", source_title: "source" });
-const OR_GEULA_SELECT = "id,channel,status,page_only,expires_at,created_at,text,seo_title,speaker,credit,image_url,thumb_url,enrichment_status";
+// Completion governs admission. Only the actual titling method can establish attribution.
+export const OR_GEULA_PROCESSED = Object.freeze(["enriched", "done", "source_title"]);
+function processingOf(row) {
+  if (["caption", "source_title", "youtube_oembed", "link_og", "existing"].includes(row.enrichment_source)) return "source";
+  if (["image_vision", "thumbnail_vision", "neighbor_context", "stt"].includes(row.enrichment_source)) return "ai";
+  return row.enrichment_status === "source_title" ? "source" : null;
+}
+const OR_GEULA_SELECT = "id,channel,status,page_only,expires_at,created_at,text,seo_title,speaker,credit,image_url,thumb_url,enrichment_status,enrichment_source";
 
 /**
  * Or HaGeula items that completed processing. It is the existing collection reader (the same admission, mapping and links as /or-geula) with one added filter,
@@ -64,14 +69,14 @@ export async function fetchProcessedOrGeula2029({ api = null, signal = null, now
     if (table !== "channel_updates") throw new Error("unsupported_home_or_geula_table");
     const limit = Number(params.limit);
     let query = db.from(table).select(OR_GEULA_SELECT).eq("channel", "or-geula").eq("status", "live").eq("page_only", false)
-      .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`).in("enrichment_status", Object.keys(OR_GEULA_PROCESSED))
+      .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`).in("enrichment_status", OR_GEULA_PROCESSED)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).range(0, Math.max(0, limit - 1));
     if (abort) query = query.abortSignal(abort);
     const { data, error } = await query;
     if (error) throw error;
-    for (const row of data || []) states.set(String(row.id).toLowerCase(), row.enrichment_status);
+    for (const row of data || []) states.set(String(row.id).toLowerCase(), processingOf(row));
     return data || [];
   };
   const result = await loadPublicOrGeulaCollection2029({ readRows, signal, now });
-  return { ...result, items: result.items.map(item => ({ ...item, processing: OR_GEULA_PROCESSED[states.get(item.id)] || "source" })) };
+  return { ...result, items: result.items.map(item => ({ ...item, processing: states.get(item.id) ?? null })) };
 }

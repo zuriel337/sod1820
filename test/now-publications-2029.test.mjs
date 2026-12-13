@@ -103,6 +103,7 @@ test("one publication = one row: the approved Or HaGeula video enriches the same
   const [model] = nowModels(rows(merged));
   assert.equal(model.seriesKey, "messages-from-righteous"); assert.deepEqual(model.byline, ["מסרים", "אור הגאולה"]);
   assert.equal(model.video, true); assert.equal(model.href, "/video/25e378462b55298219e5f7562698bfa7");
+  assert.equal(model.item.publication.href, `/or-geula/video/${id}`);
   assert.equal(model.typeLabel, "סרטון");
   assert.ok(!/\.mp4/.test(model.title + model.fullText));
   assert.equal(approvedSeriesToSystemItem({ ...approved, sourceRef: "channel_updates:bad" }, { key: "x" }), null);
@@ -374,4 +375,21 @@ test("a מימד חמש Post plays inside its opened row in עכשיו (ZURIEL 3
   assert.match(inline, /role="status"[^>]*>טוען את הסרטון[^<]*\{seconds\} שנ׳/, "live loading stage with elapsed seconds");
   const feed = readFileSync(new URL("../src/components/experience2029/DimensionFiveFeed2029.jsx", import.meta.url), "utf8");
   assert.match(feed, /export \{ dimensionFiveItem2029, dimensionFivePlayable2029, readDimensionFiveSeries2029 \} from "\.\.\/\.\.\/lib\/research\/dimensionFiveSeries2029\.js"/, "the player uses the same reader");
+});
+
+test("Now keeps the canonical title and source links even for equal media, including a link-only message", () => {
+  const url = "https://youtu.be/dQw4w9WgXcQ";
+  const title = "כותרת ארוכה ומדויקת ".repeat(5).trim();
+  const sameImage = MP4.replace("clip.mp4", "picture.jpg");
+  const items = [url, "כיתוב שונה לאותה תמונה"].map((text, i) => publicChannelToSystemItem({
+    id: `10000000-0000-4000-8000-00000000000${i}`, channel: "or-geula", status: "live", page_only: false,
+    created_at: "2026-11-03T09:49:00Z", text, seo_title: title, image_url: sameImage,
+  }));
+  const models = nowModels(rows(mergeSystemFeedItems(items, items)));
+  assert.equal(models.length, 2);
+  assert.notEqual(models[0].href, models[1].href);
+  assert.equal(models[0].title, title);
+  assert.equal(models[0].excerpt, "");
+  assert.equal(models[0].fullText, url);
+  assert.equal(models[1].excerpt, items[1].fullText);
 });

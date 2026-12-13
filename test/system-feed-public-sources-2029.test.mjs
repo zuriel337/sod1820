@@ -4,12 +4,12 @@ import {mergeSystemFeedItems,feedRows,feedSeenKey} from '../src/lib/systemFeed20
 const id='10000000-0000-4000-8000-000000000001',other='10000000-0000-4000-8000-000000000002';
 const row={id,channel:'or-geula',status:'live',page_only:false,expires_at:null,created_at:'2026-11-01T10:00:00Z',text:'מקור ציבורי 1820',link_url:null};
 test('only explicit live non-page-only unexpired public channels enter Now; private metadata never enters DTO',()=>{
- const dto=publicChannelToSystemItem({...row,metadata:{email:'private@example.invalid'},credit:'+972501234567'});assert.equal(dto.publicState,'published_channel_update');assert.equal(dto.sourceRef,'channel_updates:'+id);assert.equal(dto.creator,'אור הגאולה');assert.equal('metadata' in dto,false);assert.equal('credit' in dto,false);assert.equal(dto.href,null);
+ const dto=publicChannelToSystemItem({...row,metadata:{email:'private@example.invalid'},credit:'+972501234567'});assert.equal(dto.publicState,'published_channel_update');assert.equal(dto.sourceRef,'channel_updates:'+id);assert.equal(dto.creator,'אור הגאולה');assert.equal('metadata' in dto,false);assert.equal('credit' in dto,false);assert.equal(dto.href,`/or-geula/video/${id}`);
  for(const x of[{status:'draft'},{status:'hidden'},{page_only:true},{page_only:null},{channel:'private-intake'},{channel:'torat-haremez'},{expires_at:'2020-01-01'},{expires_at:'invalid'},{id:'bad'},{text:'',image_url:null}])assert.equal(publicChannelToSystemItem({...row,...x}),null,JSON.stringify(x));
  const redacted=publicChannelToSystemItem({...row,text:'1820 user@example.invalid +972501234567 https://private.invalid/path'});assert.ok(!redacted.fullText.includes('@'));assert.ok(!redacted.fullText.includes('972'));assert.ok(!redacted.fullText.includes('https://'));assert.ok(redacted.fullText.includes('1820'));
 });
-test('real media-only updates remain represented, with public objects only and no fabricated link',()=>{
- const media='https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/clip.mp4';const dto=publicChannelToSystemItem({...row,text:'',image_url:media});assert.equal(dto.mediaHref,media);assert.match(dto.label,/סרטון/);assert.equal(dto.href,null);
+test('real media-only updates remain represented, with public objects only and a canonical occurrence link',()=>{
+ const media='https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/clip.mp4';const dto=publicChannelToSystemItem({...row,text:'',image_url:media});assert.equal(dto.mediaHref,media);assert.match(dto.label,/סרטון/);assert.equal(dto.href,`/or-geula/video/${id}`);
  for(const url of['javascript:alert(1)','https://outside.invalid/image.jpg',media+'?token=private',media.replace('/public/','/authenticated/'),media.replace('/public/','/sign/')])assert.equal(publicNowMediaHref(url),null);
 });
 test('gallery activity preserves stream chronology, exact native image source and visibility',()=>{
@@ -30,7 +30,7 @@ test('source URLs retain exact public parameters/anchors and reject private/Lega
 test('Now and ticker retain one source identity and seen key; different numbers or wording cannot merge objects',()=>{
  const group={id:'group:'+id,kind:'source',sourceKind:'group_message',sourceRef:'channel_updates:'+id,sourceRefs:['channel_updates:'+id,'channel_updates:'+other],label:'אותו מקור'};const chan=publicChannelToSystemItem(row),otherChan=publicChannelToSystemItem({...row,id:other});
  const merged=mergeSystemFeedItems([group,group],[chan,otherChan,{...chan,id:'different',sourceRef:'channel_updates:third'}]);assert.equal(merged.length,2);assert.deepEqual(merged[0].sourceRefs,group.sourceRefs);
- const rendered=feedRows([chan],{now:Date.parse('2026-11-02'),limit:20,caps:{'channel:or-geula':12}});assert.equal(rendered.length,1);assert.equal(rendered[0].href,null);assert.equal(rendered[0].typeLabel,'עדכון ערוץ');assert.equal(feedSeenKey(chan),'feed:'+chan.id);
+ const rendered=feedRows([chan],{now:Date.parse('2026-11-02'),limit:20,caps:{'channel:or-geula':12}});assert.equal(rendered.length,1);assert.equal(rendered[0].href,`/or-geula/video/${id}`);assert.equal(rendered[0].typeLabel,'עדכון ערוץ');assert.equal(feedSeenKey(chan),'feed:'+chan.id);
 });
 function fakeClient(results){const calls=[];return {calls,from(table){const ops=[];const q={};for(const name of['select','eq','or','not','order','limit','abortSignal'])q[name]=(...args)=>{ops.push([name,...args]);return q;};q.then=resolve=>{calls.push({table,ops});const channel=ops.find(x=>x[0]==='eq'&&x[1]==='channel')?.[2];return Promise.resolve(results[channel||table]||{data:[],error:null}).then(resolve);};return q;}};}
 test('all added reads are bounded GET-style select queries; one failure cannot turn into measured empty or erase independent sources',async()=>{
@@ -106,4 +106,23 @@ test('a long owner channel message reaches Now whole: no length cap, no "partial
  assert.ok(long.length>2500);
  const dto=publicChannelToSystemItem({...row,channel:'reality-code',text:long});
  assert.ok(dto.fullText.length>2500);assert.ok(dto.fullText.includes('סוף ההודעה 1742'));assert.ok(!dto.fullText.includes('@'));assert.equal(dto.fullTextTruncated,false);
+});
+
+test("the same occurrence drives Now and the channel, without a second read or looser admission", async () => {
+  const { publicOrGeulaItem2029 } = await import("../src/lib/publicContinuityReaders2029.js");
+  const data = [{ ...row, text: "https://youtu.be/dQw4w9WgXcQ", seo_title: "הכותרת השמורה", link_url: "/post/other" },
+    { ...row, id: other, text: "📷 עדכון", seo_title: "כותרת מהתמונה", link_url: "https://outside.invalid" }];
+  const api = fakeClient({ "or-geula": { data: [...data, { ...row, status: "hidden", seo_title: "אסור" }] } });
+  const { items } = await fetchSystemFeedPublicSources2029({ client: api });
+  const reads = api.calls.filter(c => c.table === "channel_updates" && c.ops.some(([k,f,v]) => k === "eq" && f === "channel" && v === "or-geula") && c.ops.some(([k,n]) => k === "limit" && n === 12));
+  assert.equal(reads.length, 1);
+  assert.match(reads[0].ops[0][1], /\bseo_title\b/);
+  assert.equal(items.length, 2);
+  for (const [i, item] of items.entries()) {
+    const page = publicOrGeulaItem2029(data[i]);
+    assert.deepEqual([item.label, item.href, item.sourceRef, item.fullText], [page.title, page.href, page.sourceRef, page.text]);
+  }
+  const otherChannel = publicChannelToSystemItem({ ...data[0], channel: "site-news", link_url: null });
+  assert.equal(otherChannel.href, null);
+  assert.equal(otherChannel.publication, undefined);
 });

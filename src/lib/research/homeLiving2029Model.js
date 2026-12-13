@@ -153,7 +153,7 @@ export function streamEntries({ own = [], external = [], gem = [], orGeula = [] 
   }
   for (const model of external) rows.push({ id: model.id, kind: "ext", title: model.title, href: model.href, at: model.at, label: model.typeLabel || "מקור חיצוני", thumb: model.thumb || null, model });
   for (const group of gem) rows.push({ id: group.id, kind: "gem", title: group.items.slice(0, 3).map(item => `${item.phrase} = ${item.value}`).join(" · "), href: group.items[0]?.href || null, at: group.at, label: "גימטריות שנכנסו", group });
-  for (const item of orGeula) rows.push({ id: `or-geula:${item.id}`, kind: "ext", title: item.title, href: item.href, at: item.at, label: item.processing === "ai" ? "אור הגאולה · עובד ב־AI" : "אור הגאולה · כותרת מהמקור", thumb: item.posterHref || null });
+  for (const item of orGeula) rows.push({ id: `or-geula:${item.id}`, kind: "ext", title: item.title, href: item.href, at: item.at, label: item.processing === "ai" ? "אור הגאולה · עובד ב־AI" : item.processing === "source" ? "אור הגאולה · כותרת מהמקור" : "אור הגאולה", thumb: item.posterHref || null });
   const seen = new Set();
   return rows.filter(row => row.id && row.title && Number.isFinite(Date.parse(row.at)) && !seen.has(row.id) && seen.add(row.id))
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at) || String(a.id).localeCompare(String(b.id)));

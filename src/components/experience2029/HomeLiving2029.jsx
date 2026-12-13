@@ -382,7 +382,7 @@ function OrGeula() {
     <span className="hl29-proc">{T.orProcessed}</span>
     {items.length ? <ul className="hl29-reel" tabIndex={0} aria-label={T.orReel}>
       {items.map(item => <li key={item.id}><Link to={item.href} data-home-living-or-item={item.id}>
-        <Pic src={item.posterHref} /><span className="hl29-in"><i>{item.processing === "ai" ? T.orAi : T.orSourceTitle}</i><b>{clean(item.title)}</b>
+        <Pic src={item.posterHref} /><span className="hl29-in">{item.processing && <i>{item.processing === "ai" ? T.orAi : T.orSourceTitle}</i>}<b>{clean(item.title)}</b>
           {item.speaker || item.credit ? <small>{[item.speaker, item.credit].filter(Boolean).join(" · ")}</small> : null}<time dateTime={item.at}>{when(item.at)}</time></span></Link></li>)}
     </ul> : <div className="hl29-reserve" aria-hidden="true" />}
     <Link className="hl29-lnk" to="/or-geula">{T.orAll}</Link>

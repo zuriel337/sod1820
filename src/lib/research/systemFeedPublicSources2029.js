@@ -1,5 +1,6 @@
 // Extra public Now lenses over EXISTING sources, admitted only on opening Now.
 // No Legacy WhatsApp endpoint, private intake, model, RPC, writer or new store.
+import { resolveOrGeulaTitle } from "../orGeulaSourceTitle2029.js";
 import { stripHtml } from "../format.js";
 import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { redactGroupText } from "./worldGroupSource.js";
@@ -53,18 +54,30 @@ export function publicNowMediaKind(value) {
   const media = publicStorageMedia(value);
   return media && !media.rendition ? media.kind : null;
 }
+export function orGeulaOccurrencePath(id) {
+  return typeof id === "string" && UUID.test(id) ? `/or-geula/video/${id.toLowerCase()}` : null;
+}
+
+// Used only after admission. The publication owns the URL even when its words are a bare external video link.
+function orGeulaPublication(row, body, fallback) {
+  const stored = text(row.seo_title);
+  const seo = resolveOrGeulaTitle({ seoTitle: stored, text: body });
+  return { title: seo.title || stored || fallback, href: orGeulaOccurrencePath(row.id), seo };
+}
+
 export function publicChannelToSystemItem(row, { now = Date.now() } = {}) {
   if (!UUID.test(row?.id || "") || !NOW_PUBLIC_CHANNELS_2029[row.channel] || row.status !== "live" || row.page_only !== false
     || row.expires_at && (!date(row.expires_at) || Date.parse(row.expires_at) <= now)) return null;
   const body = channelText(row.text), at = date(row.created_at), mediaHref = publicNowMediaHref(row.image_url);
   if (!at || !body && !mediaHref) return null;
   const label = body || `${publicNowMediaKind(mediaHref) === "video" ? "סרטון" : publicNowMediaKind(mediaHref) === "audio" ? "הקלטה" : "תמונה"} · ${NOW_PUBLIC_CHANNELS_2029[row.channel]}`;
+  const publication = row.channel === "or-geula" ? orGeulaPublication(row, body, label.slice(0, 160)) : null;
   return { id: `channel:${row.id}`, kind: "source", sourceKind: "channel_update", channel: row.channel,
-    sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
+    sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: publication?.title || label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
     fullTextTruncated: false,
     creator: NOW_PUBLIC_CHANNELS_2029[row.channel], at, arrivalAt: at, recordedAt: at,
     sourceRef: `channel_updates:${row.id}`, publicState: "published_channel_update",
-    href: publicNowSourceHref(row.link_url), researchCount: 0, numbers: [],
+    ...(publication && { publication }), href: publication?.href || publicNowSourceHref(row.link_url), researchCount: 0, numbers: [],
     // The owner's own mark (channel_updates.priority above the default 50): the one update of a second-tier channel that stands on its own.
     ownerFeatured: Number.isFinite(Number(row.priority)) && Number(row.priority) > 50 };
 }
@@ -105,10 +118,12 @@ export function approvedSeriesToSystemItem(item, spec) {
   const at = date(item?.publishedAt);
   if (!UUID.test(id) || !at || !item.title || !NOW_PUBLIC_CHANNELS_2029[item.channel]) return null;
   const body = text(item.excerpt);
+  const publication = item.channel === "or-geula" ? orGeulaPublication({ id, seo_title: item.title }, body, text(item.title)) : null;
   return { id: `channel:${id}`, kind: "source", sourceKind: "channel_update", channel: item.channel,
-    sourceLabel: NOW_PUBLIC_CHANNELS_2029[item.channel], label: text(item.title).slice(0, 160), fullText: body,
+    sourceLabel: NOW_PUBLIC_CHANNELS_2029[item.channel], label: publication?.title || text(item.title).slice(0, 160), fullText: body,
     fullTextTruncated: body.length === 1200, mediaHref: publicNowMediaHref(item.mediaUrl), thumbUrl: publicNowMediaHref(item.imageUrl),
     creator: NOW_PUBLIC_CHANNELS_2029[item.channel], at, arrivalAt: at, recordedAt: at, sourceRef: item.sourceRef,
+    ...(publication && { publication }),
     publicState: "published_channel_update", href: typeof item.href === "string" && /^\/video\/[0-9a-f]{32}$/i.test(item.href) ? item.href : null,
     seriesKey: spec.key, seriesLabel: spec.label, researchCount: 0, numbers: [] };
 }
@@ -157,10 +172,10 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
   const results = await Promise.allSettled([
     ...keys.map(channel => read(api.from("channel_updates")
-      .select("id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,priority")
+      .select((channel === "or-geula" ? "seo_title," : "") + "id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,priority")
       .eq("status", "live").eq("page_only", false).eq("channel", channel)
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
-      .order("created_at", { ascending: false }).limit(12))),
+      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12))),
     read(galleryQuery.limit(10)),
   ]);
   const seriesResults = await seriesRead;
