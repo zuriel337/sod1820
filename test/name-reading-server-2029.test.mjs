@@ -47,6 +47,35 @@ globalThis.fetch = async (input, init = {}) => {
   const body = init?.body ? JSON.parse(init.body) : null;
   if (url.includes("/auth/v1/user")) return world.authUser ? jsonResponse({ id: world.authUser }) : jsonResponse({}, 401);
   if (url.includes("/rest/v1/users")) return jsonResponse([{ role: world.role }]);
+  if (world.nameRpc && /\/rpc\/name_reading_(hold|finish)_v1$/.test(url)) {
+    return jsonResponse(await world.nameRpc(url.split("/").pop(), body));
+  }
+  if (url.includes("/rpc/name_reading_hold_v1")) {
+    if (world.noHold) return jsonResponse(null, 503);
+    const saved = new Map(world.usage);
+    let first;
+    const keys = [];
+    for (const gate of [body.p_gate, body.p_network].filter(Boolean)) {
+      world.gateCalls.push(gate);
+      const budget = spendUnit(gate.p_identity, gate.p_budget_tier, gate.p_budget_limit_override);
+      const g = world.gate ?? { allowed: budget.allowed, availability:{allowed:true}, entitlement:{allowed:true}, budget };
+      if (!g.allowed) { world.usage = saved; return jsonResponse(g); }
+      keys.push(gate.p_identity);
+      first ??= g;
+    }
+    world.usage = saved;
+    world.pending.set(body.p_ticket, keys);
+    return jsonResponse({ ...first, hold_day: "2026-12-13" });
+  }
+  if (url.includes("/rpc/name_reading_finish_v1")) {
+    const keys = world.pending.get(body.p_ticket);
+    if (!keys) return jsonResponse({settled:false});
+    assert.deepEqual(keys,body.p_keys);
+    assert.equal(body.p_day,"2026-12-13");
+    if (body.p_valid) for (const k of keys) world.usage.set(k,(world.usage.get(k)||0)+1);
+    world.pending.delete(body.p_ticket);
+    return world.lostReply ? jsonResponse(null,503) : jsonResponse({settled:true, consumed:body.p_valid});
+  }
   if (url.includes("/rpc/ai_quota_check")) { world.quotaChecks.push(body); return jsonResponse(spendUnit(body.p_identity, body.p_tier, body.p_limit_override)); }
   if (url.includes("/rpc/fn_capability_execution_gate_v1")) {
     world.gateCalls.push(body);
@@ -61,6 +90,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.includes("api.anthropic.com")) {
     world.modelBodies.push(body);
     const next = world.models.shift() ?? { text: "" };
+    if (next.disconnect) throw new Error("test transport interruption");
     if (next.status) return new Response("err", { status: next.status });
     return jsonResponse({ content: [{ type: "text", text: next.text }], usage: next.usage ?? { input_tokens: 100, output_tokens: 50 }, stop_reason: next.stop ?? "end_turn" });
   }
@@ -79,7 +109,7 @@ test.before(async () => {
 test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
-  Object.assign(world, { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
+  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
     lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
@@ -346,15 +376,16 @@ test("quota: a guest gets ONE reading; the next request — any lens, any 'anoth
   assert.equal(world.tokenRows.length, 1, "and spends no cost row");
 });
 
-test("quota: all four readings and 'another angle' spend the SAME unit (one budget key, not one per reading)", async () => {
-  const TEXT = {
+const READING_EXAMPLES = {
     name_lab: "חוט משותף של חום וקרבה בין הביטויים.",
     name_destiny: CLEAN_DESTINY,
     "name_domain|זוגיות": 'החוט המשותף — "כוס יין" מחבר חום וקרבה.\nזוגיות — יש בשם רמז לקשר של נתינה.\nמסר — לתת מקום לקרבה.',
     "name_domain|דרך ופרנסה": 'החוט המשותף — "כוס יין" מחבר חום ועשייה.\nדרך — יש בשם רמז לעשייה של נתינה.\nמסר — לתת מקום לעשייה.'.replace("דרך —", "דרך ופרנסה —"),
   };
+
+test("quota: all four readings and 'another angle' spend the SAME unit (one budget key, not one per reading)", async () => {
   for (const first of LENS_BODIES) {
-    const text = TEXT[first.kind === "name_domain" ? `name_domain|${first.name_request.domain}` : first.kind];
+    const text = READING_EXAMPLES[first.kind === "name_domain" ? `name_domain|${first.name_request.domain}` : first.kind];
     reset({ sim: true, models: [{ text }, { text: CLEAN_DESTINY }] });
     assert.equal((await call(nameBody(first))).error, undefined, JSON.stringify(first));
     assert.deepEqual([...new Set(world.gateCalls.map((c) => c.p_identity))], ["v:v-test:n", "ip:203.0.113.1:n"]);
@@ -444,10 +475,15 @@ test("quota: other AI budgets are untouched — the legacy name_lab keeps the fa
   assert.equal(world.usage.get("v:v-fast:n"), 1);
 });
 
-test("quota: KNOWN, pending the quota owner's refund decision — a request that ends without a valid reading still spent its unit", async () => {
+test("quota: a failed reading logs the provider cost but consumes neither guest unit", async () => {
   reset({ sim: true, models: [{ text: BAD_DESTINY }, { text: BAD_DESTINY }] });
   assert.equal((await call(nameBody())).error, "content_guard");
-  assert.equal(world.usage.get("v:v-test:n"), 1, "documented gap: contract-v5-package §1 (a refund is a proposal, not implemented)");
+  assert.equal(world.tokenRows.length,1);
+  assert.equal(world.usage.size,0);
+  assert.equal(world.pending.size,0);
+  world.models.push({text:CLEAN_DESTINY});
+  assert.equal((await call(nameBody())).reading_quota.used,1);
+  assert.equal(world.usage.get("ip:203.0.113.1:n"),1);
 });
 
 test("quota: one source for the numbers; the policy runs through the existing gate and ai_quota_check, not a second counter", () => {
@@ -463,3 +499,131 @@ test("quota: one source for the numbers; the policy runs through the existing ga
   assert.equal(nameReadingBudgetKey(""), "");
   assert.equal(nameReadingDailyLimit("admin"), null);
 });
+
+test("incomplete, blank, failed provider and missing evidence do not consume a reading", async()=>{
+  for (const patch of [
+    {models:[{status:503}]}, {models:[{text:"  "},{text:"  "}]},
+    {models:[{text:CLEAN_DESTINY,stop:"max_tokens"},{text:CLEAN_DESTINY,stop:"max_tokens"}]},
+    {models:[{text:CLEAN_DESTINY,stop:"refusal"},{text:CLEAN_DESTINY,stop:"refusal"}]},
+    {profiles:{"יוסף":[]}}, {noHold:true},
+  ]) {
+    reset({sim:true,...patch});
+    const res=await call(nameBody(),asUser);
+    assert.ok(res.error);
+    assert.equal(world.usage.size,0);
+    assert.equal(world.pending.size,0);
+    if(patch.noHold) assert.equal(world.modelBodies.length,0);
+  }
+});
+test("lost settlement reply still returns the validated reading without a second debit",async()=>{
+  reset({sim:true, lostReply:true,...okReading(),authUser:UID_A});
+  const r=await call(nameBody(),asUser);
+  assert.equal(r.analysis,CLEAN_DESTINY);
+  assert.equal(r.reading_contract,NAME_READING_CONTRACT);
+  assert.equal(r.reading_quota,null);
+  assert.equal(world.usage.get('u:'+UID_A+':n'),1);
+});
+test("broken word requests cannot drop into a billable legacy analysis", async()=>{
+  reset({sim:true});
+  const r=await call({kind:"name_lab",subject:"דני",contract:NAME_READING_CONTRACT});
+  assert.equal(r.error,"name_request_required");
+  assert.equal(world.modelBodies.length,0);
+  assert.equal(world.gateCalls.length,0);
+});
+
+test("the two calculators accept all four validated responses through the existing client handshake",async()=>{
+  const api=read("src/lib/supabaseApi2029.js");
+  const code=api.slice(api.indexOf("export const NAME_READING_CONTRACT"),api.indexOf("export async function getAiAnalysis(")).replaceAll("export const","const");
+  const readName=Function("supabase","aiVisitorId","aiInteractionId",code+";return getNameReading")({
+    functions:{invoke:async(fn,{body})=>{
+      assert.equal(fn,"ai-analyze");
+      return {data:await call(body,asUser)};
+    }}
+  },()=>"fixture",()=>crypto.randomUUID());
+  const texts=LENS_BODIES.map(lens=>READING_EXAMPLES[lens.kind === "name_domain" ? `name_domain|${lens.name_request.domain}` : lens.kind]);
+  for(const surface of ["calculator-pro-2029","community-calculator"]) {
+    for (const [i,lens] of LENS_BODIES.entries()) {
+      reset({sim:true,authUser:UID_A,models:[{text:texts[i]}]});
+      const result=await readName({kind:lens.kind,nameReading:lens.name_request || DOMAIN_REQ(""),surface:surface+":name-reading"});
+      assert.equal(result.ok,true,JSON.stringify(result));
+      assert.equal(result.analysis,texts[i]);
+      assert.equal(result.quota.used,1);
+      assert.equal(world.usage.get('u:'+UID_A+':n'),1);
+    }
+  }
+});
+
+test("labels without content, an empty section and invisible word results never cost a unit",async()=>{
+  for (const [kind,text] of [
+    ["name_destiny","החוט המשותף — אופי — ייעוד — מסר —"],
+    ["name_destiny","החוט המשותף — נתינה. אופי — … ייעוד — הקשבה. מסר — זמן להקשבה."],
+    ["name_lab","\u200b…\u200f"],
+  ]) {
+    reset({sim:true,models:[{text},{text}]});
+    const result=await call(nameBody({kind}));
+    assert.equal(result.error,"content_guard");
+    assert.equal(world.usage.size,0);
+    assert.equal(world.pending.size,0);
+  }
+});
+
+test("provider refusal and a lost retry preserve known usage without consuming quota",async()=>{
+  for(const models of [[{stop:"refusal"}],[{text:BAD_DESTINY},{disconnect:true}]]) {
+    reset({sim:true,models});
+    const result=await call(nameBody());
+    assert.ok(result.error);
+    assert.equal(world.usage.size,0);
+    assert.equal(world.pending.size,0);
+    assert.deepEqual(world.tokenRows.map(t=>[t.input_tokens,t.output_tokens]),[[100,50]]);
+  }
+});
+
+test("a shared address limit never discloses the network counter to a visitor",async()=>{
+  reset({sim:true,...okReading(4)});
+  for(let i=0;i<3;i++) assert.equal((await call(nameBody({visitor_id:"local-"+i}))).reading_quota.used,1);
+  const r=await call(nameBody({visitor_id:"local-4"}));
+  assert.deepEqual([r.error,r.limit,r.used],["quota",1,1]);
+  assert.equal(world.modelBodies.length,3);
+});
+
+import {installFixture} from "../docs/reviews/name-reading-20261204/settlement-337/local.mjs";
+import {localPgBin,startLocalPg} from "../test/helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
+
+test("handler and SQL agree on locks, failed output, concurrent visitors and successful settlement",
+  {skip:!localPgBin()},async()=>{
+    const pg=startLocalPg(localPgBin());
+    try {
+      const c=await pg.connect();
+      await installFixture(c);
+      const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
+      const nameRpc=async(fn,b)=>{
+        const a=await pg.connect();
+        try {
+          await a.query("set role service_role");
+          const args=fn==="name_reading_hold_v1"
+            ? [quote(b.p_ticket),quote(JSON.stringify(b.p_gate)),b.p_network ? quote(JSON.stringify(b.p_network)) : "null"]
+            : [quote(b.p_ticket),quote(b.p_day),"array["+b.p_keys.map(quote).join(",")+"]",b.p_valid?"true":"false"];
+          assert.ok(["name_reading_hold_v1","name_reading_finish_v1"].includes(fn));
+          const [[value]]=await a.query("select public."+fn+"("+args.join(",")+")");
+          return JSON.parse(value);
+        } finally {a.close();}
+      };
+      const totals=()=>c.query("select coalesce(sum(n),0),count(*) filter(where name_holds <> '{}'::jsonb) from public.ai_usage");
+      reset({nameRpc,models:[{text:BAD_DESTINY},{text:BAD_DESTINY},{text:CLEAN_DESTINY}]});
+      await c.query("update public.site_flags set enabled=true");
+      assert.equal((await call(nameBody())).error,"availability");
+      assert.equal(world.modelBodies.length,0);
+      await c.query("update public.site_flags set enabled=false");
+      assert.equal((await call(nameBody())).error,"content_guard");
+      assert.deepEqual(await totals(),[["0","0"]]);
+      const race=await Promise.all(Array.from({length:6},()=>call(nameBody())));
+      assert.equal(race.filter(r=>r.analysis===CLEAN_DESTINY).length,1);
+      assert.equal(race.filter(r=>r.error==="quota").length,5);
+      assert.equal(world.modelBodies.length,3);
+      assert.deepEqual(await totals(),[["2","0"]]); // visitor plus network
+      reset({nameRpc,authUser:UID_A,...okReading()});
+      assert.equal((await call(nameBody(),asUser)).analysis,CLEAN_DESTINY);
+      assert.equal((await call(nameBody(),asUser)).error,"quota");
+      assert.deepEqual(await totals(),[["3","0"]]);
+    } finally {pg.stop();}
+  });
