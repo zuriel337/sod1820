@@ -124,3 +124,23 @@ test("hard-load Web Vitals keep the creation-address binding: the route must be 
   assert.equal((await h.post(RPC + "ingest_event", vital("/world"))).status, 403, "a vital for a route the document was not created on is refused");
   assert.equal((await h.post(RPC + "ingest_event", vital("/gallery"))).status, 200);
 });
+
+test("D14 in the serialized worker requires a closed step, v2 and a redacted number path", async () => {
+  const h = harness({ clientUrl: SITE + "/number/710" });
+  const path = "/number/:value";
+  const measurement = { version: 2, visitor_id: null, page_path: path };
+  const props = { action_version: 1, measurement, step: "open" };
+  const post = (p_props, extra) => h.post(RPC + "ingest_event", {
+    ...action(path), p_surface: "nav_2029", p_event_type: "number_research_step", p_props, ...extra,
+  });
+  for (const step of ["open", "root_change", "full_page_intent", "return_focus", "close"])
+    assert.equal((await post({ ...props, step })).status, 200);
+  for (const change of [{ step: undefined }, { step: "search" }, { step: "OPEN" }, { step: 7 }, { step: ["open"] },
+    { method: "x" }, { count: 710 }, { section: "number" }, { panel: "private" }, { expression: "personal" },
+    { measurement: undefined }, { measurement: { ...measurement, page_path: "/number/private" } }])
+    assert.equal((await post({ ...props, ...change })).status, 403, JSON.stringify(change));
+  assert.equal((await post(props, { p_event_type: "panel_open" })).status, 403);
+  assert.equal((await post({ ...props, measurement: { ...measurement, page_path: "/world" } }, { p_path: "/world" })).status, 403);
+  assert.equal(h.calls.length, 5);
+  assert.equal(await spend(h, "action", 60, "window"), 55, "same transport cap as historical nav");
+});
