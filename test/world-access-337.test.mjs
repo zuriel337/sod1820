@@ -63,3 +63,31 @@ test("All 15 public families and separate session-only controls are present", ()
   assert.match(src,/researchReaderForMode\(PROJECTOR_MODE.ADMIN_ALL\) : getPublicResearchClient/);
   assert.doesNotMatch(src,/\.(insert|delete|upsert|update)\(/);
 });
+
+import { worldActionLabel, worldRegularTrace, worldVerseLocation } from "../src/lib/research/worldLandingNavigation.js";
+import { calcGem } from "../src/lib/gematriaCore.js";
+import { verseIdentity } from "../src/lib/research/tanakhVerseIdentity.js";
+
+test("The stored Hebrew spelling, verse separator and exact numerical anchor agree", () => {
+  const verse = "ויאמר יהוה אל יהושע לאמר";
+  const trace = worldRegularTrace(verse,976,calcGem);
+  assert.equal(trace.match,true);
+  assert.deepEqual(trace.words.map(w => w.value),[257,26,31,391,271]);
+  assert.equal(worldRegularTrace("מזבח הזהב",76,calcGem).match,true);
+  assert.deepEqual(worldRegularTrace("תשרי+תשרי",1820,calcGem).words.map(w=>w.value),[910,910]);
+  const hosea = "ימאסם אלהי כי לא שמעו לו ויהיו נדדים בגוים ס";
+  assert.equal(worldRegularTrace(hosea,976,calcGem).match,true);
+  assert.equal(worldRegularTrace(hosea.slice(0,-2),976,calcGem).match,false);
+  assert.equal(worldRegularTrace(verse,null,calcGem).match,null);
+  assert.equal(worldRegularTrace("",0,calcGem),null);
+});
+test("The reading action identifies a verse, not just its numerical value",()=>{
+  const first = verseIdentity({book:"יהושע",chapter:4,verse:15});
+  const second = verseIdentity({book:"ישעיהו",chapter:14,verse:14});
+  assert.equal(worldVerseLocation(first),"/world?view=access&family=verse&book=5&chapter=4&verse=15");
+  assert.notEqual(worldVerseLocation(first),worldVerseLocation(second));
+  assert.equal(worldVerseLocation(null),null);
+  assert.equal(worldActionLabel({verse:first}),"לקריאה בפרק");
+  assert.equal(worldActionLabel({ref:"channel_updates:"+id(5)}),"להודעת המקור");
+  assert.equal(worldActionLabel({number:"760"}),"למספר 760");
+});

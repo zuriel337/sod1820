@@ -1,3 +1,7 @@
+import { worldExactSourceHref } from "./worldExactSource2029.js";
+import { publicPostHref } from "../publicPostUrls.js";
+import { numberPageHref } from "./numberPageAddress.js";
+
 export const WORLD_LANDING_VIEW = Object.freeze({
   START: "start",
   LIVE: "live",
@@ -165,7 +169,6 @@ export async function resolveWorldItem(item, data, { admin = false } = {}) {
     return null;
   }
   if (target.number) {
-    const { numberPageHref } = await import("./numberPageAddress.js");
     return { href: numberPageHref(target.number) };
   }
   if (target.media) {
@@ -176,7 +179,6 @@ export async function resolveWorldItem(item, data, { admin = false } = {}) {
   if (target.verse) return { title: target.verse.ref, text: target.verse.text, note: "רגיל · " + target.verse.value };
   if (target.ref) {
     const { readWorldExactSources } = await import("./worldExactSourceReader2029.js");
-    const { worldExactSourceHref } = await import("./worldExactSource2029.js");
     const ref = target.ref.split("#")[0];
     if (ref !== target.ref && target.findingId) return resolveWorldItem({ id: "research:" + target.findingId }, data, { admin });
     const match = (await readWorldExactSources([ref])).get(ref);
@@ -186,7 +188,6 @@ export async function resolveWorldItem(item, data, { admin = false } = {}) {
   if (target.post) {
     const { fetchPublicWorldPostSource } = await import("./entityHubProjection.js");
     const { getPublicResearchClient } = await import("./researchViewMode.js");
-    const { publicPostHref } = await import("../publicPostUrls.js");
     const row = await fetchPublicWorldPostSource({ postSlug: target.post, client: getPublicResearchClient(), includeContent: false });
     if (row) return { href: publicPostHref(row) };
   }
@@ -232,4 +233,41 @@ export async function worldResearchAccess(rows, client) {
     else if (channels.get(key) === "or-geula") gaps.set(row.id, "המקור מחוץ לתחום העולם");
   }
   return gaps;
+}
+
+// Only compare a known regular value. Keep the source spelling and its
+// paragraph marks, including a final stand-alone פ or ס in Tanakh rows.
+export function worldRegularTrace(text, recorded, calcGem) {
+  if (typeof text !== "string" || !/[א-ת]/u.test(text)) return null;
+  const value = calcGem(text);
+  const terms = text.trim().split(/[\s־+]+/u).filter(Boolean);
+  const words = (terms.length === 1 ? [...terms[0]] : terms)
+    .map(phrase => ({ phrase, value: calcGem(phrase) })).filter(part => part.value > 0);
+  const expected = Number.isSafeInteger(recorded) ? recorded : null;
+  return { words, value, expected, match: expected == null ? null : expected === value };
+}
+
+export function worldActionLabel(target) {
+  if (target?.verse) return "לקריאה בפרק";
+  if (target?.finding) return "לממצא ולראיות";
+  if (target?.media) return "לתמונה בגלריה";
+  if (target?.number) return "למספר " + target.number;
+  if (target?.post) return "לקריאת הפוסט";
+  if (target?.href?.startsWith("/topic/")) return "לחקירת הנושא";
+  if (target?.ref) {
+    if (target.ref.includes("#") && target.findingId) return "לממצא במקור";
+    if (target.ref.startsWith("channel_updates:")) return "להודעת המקור";
+    if (target.ref.startsWith("posts:")) return "לפוסט המקורי";
+    if (target.ref.startsWith("gallery_images:")) return "לתמונת המקור";
+  }
+  if (target?.node) return ({ event: "לקשרי האירוע", entity: "לקשרי הישות",
+    convergence: "לפרטי ההתכנסות", phrase: "לקשרי הביטוי", word: "לקשרי המילה",
+    year: "לקשרי השנה", theme: "לקשרי הנושא", concept: "לקשרי המושג" })[target.node.type] || "לרשומת הקשר";
+  return "לפרטי המקור";
+}
+
+export function worldVerseLocation(identity) {
+  if (!identity?.verseIdentity) return null;
+  return "/world?" + new URLSearchParams({ view: "access", family: "verse",
+    book: identity.corpusBookIndex, chapter: identity.chapter, verse: identity.verse });
 }

@@ -72,7 +72,7 @@ export async function fetchPublicWorldMediaPage(params = {}) {
   try {
     let query = (params.client || supabase)
       .from("gallery_images")
-      .select(PUBLIC_WORLD_MEDIA_LIST_FIELDS)
+      .select(PUBLIC_WORLD_MEDIA_LIST_FIELDS, params.worldCatalog ? { count: "exact" } : undefined)
       .eq("published", 1)
       .eq("min_tier", 0)
       .or("curator_hidden.is.null,curator_hidden.eq.false")
@@ -82,10 +82,12 @@ export async function fetchPublicWorldMediaPage(params = {}) {
       if (!Number.isSafeInteger(number) || number < 0 || number > 2147483647) throw new Error("invalid_public_media_number");
       query = query.or(`primary_value.eq.${number},related_values.cs.{${number}}`);
     }
+    if (params.worldCatalog && params.namePattern) query.ilike("name", params.namePattern);
+    if (params.worldCatalog && params.signal) query.abortSignal(params.signal);
     for (const [column, ascending] of shape.order) {
       query = query.order(column, { ascending, nullsFirst: false });
     }
-    const { data, error } = await query.range(shape.rangeStart, shape.rangeEnd);
+    const { data, error, count } = await query.range(shape.rangeStart, shape.rangeEnd);
     if (error) throw error;
     const rows = (Array.isArray(data) ? data : []).filter((row) => (
       row?.published === 1
@@ -104,6 +106,7 @@ export async function fetchPublicWorldMediaPage(params = {}) {
     });
     return {
       items,
+      ...(params.worldCatalog ? { total: count } : {}),
       hasMore: rows.length > shape.limit,
       access: { available: true, reason: null },
       note: "Public Gallery visibility supplies the representation only; no graph relation, OCR verification or research status is inferred.",
