@@ -13,7 +13,17 @@ import { KeyRows, ReadState, Reading, Stat, fmt, useAdminRead, when } from "./ad
 const PROMPTS = ["מה מצב האתר היום ומה הכי דחוף?", "מה ממתין לאישורי ובאיזה סדר כדאי לטפל?", "האם יש חריגה בתנועה או בעלויות?"];
 const usd = v => v == null || !Number.isFinite(Number(v)) ? "—" : `$${Number(v).toLocaleString("he-IL", { maximumFractionDigits: 2 })}`;
 
-export default function AdminGateRaziel2029({ front }) {
+const Exp27Check = React.lazy(() => import("./AdminExp27Check2029.jsx"));
+
+export default function AdminGateRaziel2029({ front, principal }) {
+  const location = useLocation();
+  if (new URLSearchParams(location.search).get("check") === "exp27") {
+    return <Exp27Check key={principal} principal={principal} />;
+  }
+  return <RazielDashboard front={front} />;
+}
+
+function RazielDashboard({ front }) {
   const cost = useAdminRead(() => getAiCostMetrics(30), []);
   const pulse = useAdminRead(() => adminAiPulse(30), []);
   const recent = useAdminRead(() => adminAiRecent(15), []);
