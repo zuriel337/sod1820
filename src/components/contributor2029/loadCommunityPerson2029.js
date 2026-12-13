@@ -1,4 +1,5 @@
-import { REVIEWED_TORAH_TAMIMA_LINK, REVIEWED_AVI_ZOHAR_LINK, canonicalCommunityAuthorKey } from "../../lib/community/communityCanonicalIdentity2029.js";
+import { canonicalCommunityAuthorKey } from "../../lib/community/communityCanonicalIdentity2029.js";
+import { displayAvatarUrl } from "../../lib/avatar.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { fetchPublicAuthorActivityPage, fetchCommunityAuthorSummary, fetchLinkedAccountProfiles, resolveCommunityAuthorIdentity,
   VERIFIED_ARCHIVE_PROFILES } from "../../lib/community/communityArchive.js";
@@ -22,28 +23,28 @@ export async function loadCommunityPerson2029(rawAuthorKey, { client = getPublic
   contributorReader = loadPublicContributor2029, avatarReader = fetchLinkedAccountProfiles } = {}) {
   const authorKey = canonicalCommunityAuthorKey(rawAuthorKey);
   if (!validCommunityAuthorKey(authorKey)) return null;
-  // Exact public-image read only for the previously human-approved account link.
-  const reviewedAvatar = async () => {
-    const link = [REVIEWED_TORAH_TAMIMA_LINK, REVIEWED_AVI_ZOHAR_LINK].find(candidate => authorKey === `user:${candidate.accountId}`);
-    if (!link) return null;
+  // The dossier lookup has a different visibility policy. Share only the identity
+  // lookup within this page load, never across clients or account changes.
+  const identityRead = identityReader(authorKey, client);
+  let [writer, identity] = await Promise.all([writerReader(authorKey, { client }), identityRead]);
+  const accountId = authorKey.startsWith("user:") ? authorKey.slice(5)
+    : identity.accountIds.length === 1 ? identity.accountIds[0] : null;
+  if (!writer && accountId && !authorKey.startsWith("user:")) {
+    writer = await writerReader(`user:${accountId}`, { client });
+  }
+  const publicAvatar = async () => {
+    if (!accountId) return null;
     try {
-      const accounts = await avatarReader([link.accountId], { client });
-      return accounts?.[link.accountId]?.avatar_url || null;
+      const accounts = await avatarReader([accountId], { client });
+      return displayAvatarUrl(accounts?.[accountId]?.avatar_url);
     } catch { return null; }
   };
-  let writer = await writerReader(authorKey, { client });
-  if (!writer) {
-    const identity = await identityReader(authorKey, client);
-    if (identity.accountIds.length === 1 && !authorKey.startsWith("user:")) {
-      writer = await writerReader(`user:${identity.accountIds[0]}`, { client });
-    }
-  }
   if (writer) {
     const key = decodeURIComponent(writer.href.split("/").at(-1));
     const [view, page, summary] = await Promise.all([
       contributorReader(key, { publicClient: () => client }),
-      activityReader(authorKey, { client, filter: "chat", limit: 20 }).catch(() => null),
-      summaryReader(authorKey, { client }).catch(() => null),
+      activityReader(authorKey, { client, identityRead, filter: "chat", limit: 20 }).catch(() => null),
+      summaryReader(authorKey, { client, identityRead }).catch(() => null),
     ]);
     if (!view) return null;
     const community = page ? publicCommunity(authorKey, page, summary) : null;
@@ -51,9 +52,9 @@ export async function loadCommunityPerson2029(rawAuthorKey, { client = getPublic
       communityFilter: "chat", entrySection: "community" }, { kind: writer.kind, entryContext: "community", community });
   }
   const [page, summary, accountAvatar] = await Promise.all([
-    activityReader(authorKey, { client, filter: "chat", limit: 20 }),
-    summaryReader(authorKey, { client }).catch(() => null),
-    reviewedAvatar(),
+    activityReader(authorKey, { client, identityRead, filter: "chat", limit: 20 }),
+    summaryReader(authorKey, { client, identityRead }).catch(() => null),
+    publicAvatar(),
   ]);
   // Identity is limited to the author credit on an existing anonymous-visible
   // message, supplemented only by an explicitly approved historical public bio

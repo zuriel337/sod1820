@@ -120,3 +120,37 @@ test("reviewed Torah Tamima gets one account page and its public avatar without 
   assert.equal(result.personProjection.identityScope, "account");
   assert.deepEqual(result.publicLinks, []);
 });
+
+test("any public account portrait follows the canonical account, never a name or a private dossier", async () => {
+  const key = "user:" + account;
+  let calls = 0, shared;
+  const deps = options({
+    identityReader: async () => { calls++; return { accountIds: [account] }; },
+    activityReader: async (_, opts) => { shared = opts.identityRead; return { rows: [row], count: 1 }; },
+    summaryReader: async (_, opts) => { assert.equal(opts.identityRead, shared); return {}; },
+    avatarReader: async ids => {
+      assert.deepEqual(ids, [account]);
+      return { [account]: { avatar_url: "https://example.org/a.jpg" } };
+    }
+  });
+  const view = await loadCommunityPerson2029(key, deps);
+  assert.equal(view.profile.avatar, "https://example.org/a.jpg");
+  assert.equal(calls, 1);
+  assert.ok(shared);
+  for (const avatar_url of [null, "javascript:bad", "https://x:y@example.org"]) {
+    const result = await loadCommunityPerson2029(key, { ...deps, avatarReader: async () => ({ [account]: { avatar_url } }) });
+    assert.equal(result.profile.avatar, null);
+  }
+});
+
+test("a disabled public photo never falls back to a private photo after reload", async () => {
+  const { fetchLinkedAccountProfiles } = await import("../../lib/community/communityArchive.js");
+  for (const [enabled, expected] of [[true,"https://example.org/new"],[false,null]]) {
+    const data = [{ id: account, avatar_url: "https://example.org/old",
+      contributors: [{ public_avatar: { enabled, url: "https://example.org/new" } }] }];
+    const client = { from: () => ({ select: () => ({ in: async () => ({ data }) }) }) };
+    const result = await fetchLinkedAccountProfiles([account], { client });
+    assert.equal(result[account].avatar_url, expected);
+    assert.equal(result[account].contributors, undefined);
+  }
+});

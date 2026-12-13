@@ -1131,3 +1131,8 @@ a.sod29-tree-pin:hover,a.sod29-tree-pin:focus-visible{background:color-mix(in sr
  .sod29-root .sod29-community-thread-actions>.sod-share-actions.is-quiet.is-icon [data-action="share"]{width:100%!important;min-width:0!important;padding:0!important}
  .sod29-community-thread-actions>.sod29-community-personal-menu>summary{min-width:0;width:100%}
 }
+
+/* Keep the first touch target in place while the author summary grows. */
+.sod29-community-card-backdrop .sod29-community-card { height:min(88dvh,760px) }
+.sod29-community-card > button.sod29-community-card-full { margin:0; width:calc(100% - 48px); min-height:44px }
+.sod29-community-profile .sod29-community-thread { scroll-margin-block:90px }

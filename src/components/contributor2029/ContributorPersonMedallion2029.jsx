@@ -11,11 +11,11 @@ const safeUrl = (url) => typeof url === "string" && (/^\/(?!\/)/.test(url) || /^
 export default function ContributorPersonMedallion2029({ person, name, avatar, bio, links, avatarAction = null }) {
   const P = use2029Palette();
   const [open, setOpen] = useState(false);
-  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [failedAvatar, setFailedAvatar] = useState(null);
   const scene = useRef(null);
   const panelId = useId();
   if (!person) return null;
-  const portrait = avatarFailed ? "" : safeUrl(avatar);
+  const portrait = failedAvatar === avatar ? "" : safeUrl(avatar);
   const about = typeof bio === "string" ? bio.trim() : "";
   const navLinks = (Array.isArray(links) ? links : []).map((link) => ({ label: typeof link?.label === "string" ? link.label.trim() : "", href: safeUrl(link?.href) })).filter((link) => link.label && link.href);
   const registered = person.registeredAt ? bilingualDateLabel(person.registeredAt) : "";
@@ -39,7 +39,7 @@ export default function ContributorPersonMedallion2029({ person, name, avatar, b
           <i className="pc-person-rim" />
           <div className="pc-person-face">
             <i className="pc-person-facet pc-person-facet-a" /><i className="pc-person-facet pc-person-facet-b" />
-            {portrait ? <img className="pc-person-portrait" src={portrait} alt="" loading="lazy" decoding="async" onError={() => setAvatarFailed(true)} />
+            {portrait ? <img className="pc-person-portrait" src={portrait} alt="" loading="lazy" decoding="async" onError={() => setFailedAvatar(avatar)} />
               : <span className="pc-person-initial" data-length={Array.from(person.initial).length}>{person.initial}</span>}
           </div>
           {person.standing ? <span className="pc-person-level">{person.standing.level}</span> : null}

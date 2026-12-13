@@ -1,4 +1,5 @@
 import { REVIEWED_TORAH_TAMIMA_LINK, REVIEWED_SHINSHIN_LINK, REVIEWED_ESTHER_LINK, REVIEWED_AVI_ZOHAR_LINK, REVIEWED_YAKI_LINK, reviewedCommunityAccountId, canonicalCommunityAuthorKey } from "./communityCanonicalIdentity2029.js";
+import { displayAvatarUrl } from "../avatar.js";
 import { supabase } from "../supabase.js";
 import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../publicLaunch2029.js";
 import { getPublicResearchClient } from "../research/researchViewMode.js";
@@ -440,8 +441,8 @@ export async function fetchCommunityAuthorPage(authorKey, { offset = 0, limit = 
   return fetchPublicAuthorActivityPage(authorKey, { offset, limit, filter: "chat", sort, client });
 }
 
-export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, limit = COMMUNITY_PAGE_SIZE, filter = "all", sort = "newest", client = communityReadClient() } = {}) {
-  const identity = await resolveCommunityAuthorIdentity(authorKey, client);
+export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, limit = COMMUNITY_PAGE_SIZE, filter = "all", sort = "newest", client = communityReadClient(), identityRead } = {}) {
+  const identity = await (identityRead || resolveCommunityAuthorIdentity(authorKey, client));
   const safeOffset = Math.max(0, Math.trunc(offset));
   const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
   let base = client
@@ -463,8 +464,8 @@ export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, lim
     count: Number.isSafeInteger(count) && count >= 0 ? count : null, nextOffset: safeOffset + (data || []).length };
 }
 
-export async function fetchCommunityAuthorSummary(authorKey, { client = communityReadClient() } = {}) {
-  const identity = await resolveCommunityAuthorIdentity(authorKey, client);
+export async function fetchCommunityAuthorSummary(authorKey, { client = communityReadClient(), identityRead } = {}) {
+  const identity = await (identityRead || resolveCommunityAuthorIdentity(authorKey, client));
   const base = () => filterByAuthor(client.from("research_contributions")
     .select("id,created_at,reactions")
     .eq("status", "approved")
@@ -493,11 +494,18 @@ export async function fetchCommunityAuthorSummary(authorKey, { client = communit
   return { firstAt: first?.[0]?.created_at || null, archiveLikes: null };
 }
 
-export async function fetchLinkedAccountProfiles(extraIds = [], { client = communityReadClient() } = {}) {
-  const ids = [...new Set([...Object.values(VERIFIED_ARCHIVE_PROFILES).map((profile) => profile.accountUserId), ...extraIds].filter(Boolean))];
-  const { data, error } = await client.from("users").select("id,display_name,username,avatar_url").in("id", ids);
+export async function fetchLinkedAccountProfiles(extraIds = [], { publicOnly = false, client = publicOnly ? getPublicResearchClient() : communityReadClient() } = {}) {
+  const ids = [...new Set([...(extraIds.length ? extraIds : Object.values(VERIFIED_ARCHIVE_PROFILES).map((profile) => profile.accountUserId))].filter(Boolean))];
+  const { data, error } = await client.from("users").select("id,display_name,username,avatar_url,contributors!contributors_user_id_fkey(public_avatar:dossier_settings->public_avatar)").in("id", ids);
   if (error) throw error;
-  return Object.fromEntries((data || []).map((account) => [account.id, account]));
+  // Public client only. Never substitute a session portrait or a stale archive image for an explicit opt-out.
+  return Object.fromEntries((data || []).map(({ contributors, ...account }) => {
+    const choices = (contributors || []).map(row => row.public_avatar).filter(Boolean);
+    const explicit = choices.filter(choice => choice.enabled === true);
+    const hidden = choices.some(choice => choice.enabled === false) || explicit.length > 1;
+    const url = hidden ? null : displayAvatarUrl(explicit.length ? explicit[0].url : account.avatar_url);
+    return [account.id, { ...account, avatar_url: url }];
+  }));
 }
 
 export async function publishCommunityMessage({ body, parentId = null, authorName = null }) {
