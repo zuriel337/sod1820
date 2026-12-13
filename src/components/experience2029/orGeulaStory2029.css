@@ -40,3 +40,10 @@ html:has(.og29-viewer[open]){overflow:hidden}
 .og29-viewer .sod29-external-video figcaption strong{display:none}
 .og29-viewer footer .r29-btn{padding-inline:11px;flex:1}
 @media(max-height:520px){.og29-viewer.r29-sheet{padding:6px;gap:4px}.og29-viewer .og29-steps{margin:4px}.og29-viewer header strong{max-height:9dvh;font-size:15px}.og29-viewer header small{display:none}}
+.og29-viewer[data-rail="true"]{grid-template-rows:auto auto minmax(0,1fr) auto}
+.og29-viewer article[hidden]{display:none}
+.og29-tools{display:flex;gap:8px;justify-content:center}
+.og29-tools .r29-btn{flex:1;gap:7px}
+.og29-tools [aria-expanded="true"]{color:var(--r29-gold-ink);border-color:currentColor}
+.og29-panel{display:grid;justify-items:center;align-content:start;gap:12px;min-width:0;overflow:auto;overscroll-behavior:contain}
+.og29-share-thumb{max-width:100%;height:min(16dvh,112px);object-fit:contain;border-radius:10px}

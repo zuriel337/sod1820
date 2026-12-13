@@ -17,7 +17,11 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
   try {
     if (req.signal.aborted || !apiKey || typeof verify !== "function") return denied();
     const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
-    const uid = await verify({ token, apiKey, signal:req.signal, fetchImpl });
+    const watch = rpc === "watch_toggle" ? await req.clone().text() : null;
+    if (watch?.length > 65536) return denied();
+    const watchBody = watch === null ? null : JSON.parse(watch);
+    const registeredOnly = watchBody?.p_source === "story_or_geula_2029";
+    const uid = await verify({ token, apiKey, signal:req.signal, fetchImpl, registeredOnly });
     if (!uid || req.signal.aborted) return denied();
     const keys = (x, allowed) => x && typeof x === "object" && !Array.isArray(x) && Object.keys(x).every(k => allowed.includes(k));
     const query = allowed => [...u.searchParams.keys()].every(k => allowed.includes(k)) && [...u.searchParams.keys()].every(k => u.searchParams.getAll(k).length === 1);
@@ -45,9 +49,9 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
         || u.searchParams.has("kind") && !["eq.reply", PERSONAL_ATTENTION_KIND_FILTER].includes(u.searchParams.get("kind"))) return denied();
       return forward();
     }
-    const raw = await req.clone().text();
+    const raw = watch ?? await req.clone().text();
     if (raw.length > 65536) return denied();
-    const parsed = JSON.parse(raw), body = Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
+    const parsed = watch === null ? JSON.parse(raw) : watchBody, body = Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
     if (selfApi) return req.method === "POST" && keys(body,["action","ack","publish","url","name","bio","enabled"])
       && ["create","avatar","portrait"].includes(body.action) && body.ack === true ? forward() : denied();
     if (table === "users") {
@@ -73,6 +77,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
     if (rpc === "watch_toggle") return keys(body,["p_topic","p_source","p_on","p_visitor"])
       && typeof body.p_topic === "string" && body.p_topic.trim().length > 0 && body.p_topic.length <= 500
       && body.p_visitor === null && (body.p_source === "center" && body.p_on === false
+        || registeredOnly && !Array.isArray(parsed) && body.p_topic === "channel:or-geula" && typeof body.p_on === "boolean"
         || body.p_source === "community_thread" && typeof body.p_on === "boolean"
           && /^thread:[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(body.p_topic)
         || typeof body.p_on === "boolean" && body.p_topic === body.p_topic.trim()

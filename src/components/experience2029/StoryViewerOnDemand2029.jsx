@@ -1,11 +1,50 @@
 import React, { useEffect, useLayoutEffect, useRef, useState, Suspense } from "react";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import { SHARE_SITE } from "../../lib/share.js";
+import { orGeulaOccurrencePath } from "../../lib/research/systemFeedPublicSources2029.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { createFixtureFollowIO } from "../followCenter2029/fixtureFollowIO.js";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import BellGlyph from "../BellGlyph.jsx";
 
 const SharedNowDetail = React.lazy(() => import("./NowPublications2029.jsx").then(module => ({ default: module.NowRowDetail2029 })));
 const PHOTO_MS = 6000;
+const ShareActions = React.lazy(() => import("../ShareActions.jsx"));
+const WatchButton = React.lazy(() => import("../WatchButton.jsx"));
+const review = typeof __OR_GEULA_CHAT_STORY_REVIEW__ !== "undefined" && __OR_GEULA_CHAT_STORY_REVIEW__;
+const previewIO = review ? Object.freeze({ ...createFixtureFollowIO("registered"), fixture: true }) : null;
+
+function ChannelFollow() {
+  const auth = useAuth();
+  if (!review && auth.loading) return <p role="status">בודק את החשבון…</p>;
+  if (!review && (!auth.verified || !auth.user?.id || auth.user.is_anonymous)) {
+    return <p>כדי לקבל התראות באתר, יש להתחבר דרך כפתור החשבון בצ׳אט.</p>;
+  }
+  return <>
+    <p>עדכון בפעמון באתר כשמתפרסם פריט חדש באור הגאולה.</p>
+    {review && <small>הדגמה בלבד · המעקב לא יישמר בחשבון ולא יישלחו התראות.</small>}
+    <WatchButton variant="check2029" noPush source="story_or_geula_2029" topic="channel:or-geula"
+      label="מעקב אחרי אור הגאולה" followIO={previewIO} />
+  </>;
+}
+
+function StoryShare({ model }) {
+  const { item, title, thumb } = model;
+  const path = orGeulaOccurrencePath(item.id);
+  if (!path || item.href !== path || item.sourceRef !== "channel_updates:" + item.id || item.seoHeld) {
+    return <p role="status">אין קישור ציבורי לפריט הזה.</p>;
+  }
+  return <>
+    {thumb && <img className="og29-share-thumb" src={thumb} referrerPolicy="no-referrer" alt="" />}
+    <ShareActions variant="royal" type={model.video || model.external ? "video" : "or-geula"}
+      url={SHARE_SITE + path} entityId={item.id} title={title} image={thumb || null} poster={thumb || null}
+      sourceSurface="story-or-geula" subtype="share_story" />
+  </>;
+}
 
 export default function StoryViewerOnDemand2029({ opening, report, entry, rail, feed, onOpen }) {
   const { models } = opening;
+  const [panel, setPanel] = useState(null);
   const [index, setIndex] = useState(opening.index);
   const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(!document.hidden);
@@ -15,6 +54,12 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
   const model = models[index], last = index === models.length - 1;
   const photo = rail && model.image && !model.external;
   const actions = useRef(null);
+  // Keep the native player and its current position across panel changes. A new
+  // ref on the shared player starts playback, so keep the detail element stable.
+  const detail = React.useMemo(() => (
+    <SharedNowDetail key={model.item.sourceRef} model={model} story={rail} playbackEntry={entry} feed={feed}
+      onOpen={href => { actions.current.close(); onOpen?.(href); }} />
+  ), [model, rail, entry, feed, onOpen]);
   function leave() {
     const current = shown.current;
     shown.current = null;
@@ -35,8 +80,16 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
     if (delta > 0 && last) { close(true); return; }
     leave();
     if (!automatic) report(delta > 0 ? "next" : "prev", index);
+    setPanel(null);
     setLoaded(null);
     setIndex(index + delta);
+  }
+  function togglePanel(name) {
+    if (!panel) {
+      leave();
+      dialog.current.querySelectorAll("video, audio").forEach(media => media.pause());
+    }
+    setPanel(panel === name ? null : name);
   }
   actions.current = { leave, close, move };
 
@@ -65,27 +118,27 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
     dialog.current.querySelector("article").scrollTop = 0;
   }, [index]);
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || panel) return;
     const ref = model.item.sourceRef;
     // Do not count an item that was skipped before its first paint.
     const frame = requestAnimationFrame(() => {
       if (!closed.current && !document.hidden) shown.current = { ref, at: index, since: performance.now() };
     });
     return () => cancelAnimationFrame(frame);
-  }, [index, model, visible]);
+  }, [index, model, visible, panel]);
 
   useEffect(() => { timeLeft.current = PHOTO_MS; }, [index]);
   useEffect(() => {
-    if (!photo || paused || !visible || loaded !== index) return;
+    if (panel || !photo || paused || !visible || loaded !== index) return;
     const start = performance.now();
     const timer = setTimeout(() => actions.current.move(1, true), timeLeft.current);
     return () => { clearTimeout(timer); timeLeft.current = Math.max(0, timeLeft.current - (performance.now() - start)); };
-  }, [photo, index, paused, visible, loaded]);
+  }, [panel, photo, index, paused, visible, loaded]);
 
-  return <dialog ref={dialog} className="og29-viewer r29-sheet" dir="rtl" aria-label="סטורי אור הגאולה"
-    onCancel={event => { event.preventDefault(); close(); }}
+  return <dialog ref={dialog} className="og29-viewer r29-sheet" data-rail={rail} dir="rtl" aria-label="סטורי אור הגאולה"
+    onCancel={event => { event.preventDefault(); panel ? setPanel(null) : close(); }}
     onKeyDown={event => {
-      if (!rail || event.target.matches("video,audio") || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (panel || !rail || event.target.matches("video,audio") || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
         event.preventDefault();
         move(event.key === "ArrowLeft" ? 1 : -1);
@@ -98,7 +151,7 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
     onTouchEnd={event => {
       const from = touch.current;
       touch.current = null;
-      if (!rail || !from) return;
+      if (panel || !rail || !from) return;
       const to = event.changedTouches[0], dx = to.clientX - from.clientX;
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(to.clientY - from.clientY) * 1.5) move(dx > 0 ? 1 : -1);
     }}>
@@ -112,17 +165,33 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
       <strong aria-live="polite" dir="auto">{model.title}</strong>
       {rail && <small>{[model.credit, recordTimeLabel(model.at, "relative")].filter(Boolean).join(" · ")}</small>}
     </header>
-    <article onLoadCapture={event => { if (photo && event.target.matches(".sod29-nowpub-image")) setLoaded(index); }}
-      onEndedCapture={event => { if (rail && event.target.matches("video,audio")) move(1, true); }}>
+    {rail && <div className="og29-tools">
+      <button className="r29-btn is-quiet" type="button" aria-expanded={panel === "share"} onClick={() => togglePanel("share")}>
+        <NavigationIcon2029 name="share" size={17} />שיתוף
+      </button>
+      <button className="r29-btn is-quiet" type="button" aria-expanded={panel === "follow"} onClick={() => togglePanel("follow")}>
+        <BellGlyph size={17} />מעקב
+      </button>
+    </div>}
+    {panel && <section className="og29-panel" aria-label={panel === "share" ? "שיתוף הפריט" : "מעקב אחרי אור הגאולה"}>
+      <Suspense fallback={<p role="status">טוען…</p>}>
+        {panel === "share" ? <StoryShare key={model.item.sourceRef} model={model} /> : <ChannelFollow />}
+      </Suspense>
+    </section>}
+    <article hidden={!!panel} onLoadCapture={event => { if (photo && event.target.matches(".sod29-nowpub-image")) setLoaded(index); }}
+      onEndedCapture={event => { if (!panel && rail && event.target.matches("video,audio")) move(1, true); }}>
       <Suspense fallback={<p role="status">טוען את הסטורי…</p>}>
-        <SharedNowDetail key={model.item.sourceRef} model={model} story={rail} playbackEntry={entry} feed={feed}
-          onOpen={href => { close(); onOpen?.(href); }} />
+        {/* A cross-origin player must not continue playing behind a panel.
+            Return to its click-to-play cover without requesting a new iframe. */}
+        {panel && model.external ? null : detail}
       </Suspense>
     </article>
     {rail && <footer>
+      {panel ? <button type="button" className="r29-btn is-quiet" onClick={() => setPanel(null)}>חזרה לסטורי</button> : <>
       <button type="button" className="r29-btn is-quiet" disabled={!index} onClick={() => move(-1)}>› הקודם</button>
       {photo && <button type="button" className="r29-btn" onClick={() => setPaused(p => !p)}>{paused ? "המשך" : "השהיה"}</button>}
       <button type="button" className="r29-btn is-primary" onClick={() => move(1)}>{last ? "סיום" : "הבא ‹"}</button>
+      </>}
     </footer>}
   </dialog>;
 }

@@ -38,10 +38,16 @@ export default function WatchButton(props) {
   // ZURIEL 18.11.2026 ("פתוח לכולם, גם לאורחים"): the reality-stream follow and the series bells on Home open in the public reading
   // release, for guests too. Only a callsite that asks for it (publicFollow) and only these two subjects; every other follow stays closed.
   const publicFollow = props.publicFollow === true && (props.topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(props.topic || ""));
-  const actionsLocked = publicReadingActionsLocked(auth.isAdmin) && !communityThread && !publicFollow && !postPanelFollowAllowed(props.source, props.topic);
+  // Channel notifications are in-app and require a verified account. The isolated
+  // static review can exercise only its supplied, local Follow Center fixture.
+  const storyReview = typeof __OR_GEULA_CHAT_STORY_REVIEW__ !== "undefined" && __OR_GEULA_CHAT_STORY_REVIEW__;
+  const storyChannel = props.source === "story_or_geula_2029" && props.topic === "channel:or-geula"
+    && (storyReview ? !!props.followIO?.fixture : PUBLIC_READING_PRODUCTION_ARTIFACT
+      && auth.verified === true && !auth.loading && !!auth.user?.id && !auth.user.is_anonymous);
+  const actionsLocked = publicReadingActionsLocked(auth.isAdmin) && !communityThread && !publicFollow && !postPanelFollowAllowed(props.source, props.topic) && !storyChannel;
   // A closed capability must not mount the controller or create a visitor identity.
   // Keep a truthful, inert affordance; existing Follow data is neither read nor changed.
-  if (actionsLocked) return props.topic ? <button type="button" className="sod29-action"
+  if (actionsLocked || (props.source === "story_or_geula_2029" && !storyChannel)) return props.topic ? <button type="button" className="sod29-action"
     data-follow-state="unavailable" disabled title="מעקבים והתראות אינם פעילים בגרסת הקריאה">מעקב ייפתח בהמשך</button> : null;
   return <WatchButtonOpen {...props} />;
 }

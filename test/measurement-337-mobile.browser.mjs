@@ -26,13 +26,17 @@ const result = await build({
     const movie = item.mediaHref.replace(".wav", ".mp4");
     const first = { ...item, sourceRef:ref.replace(/c$/, "f"), mediaKind:"video", mediaHref:movie, posterHref:movie, title:"סרטון א" };
     const second = { ...item, sourceRef:ref.replace(/c$/, "d"), title:"כותרת מהקורא", text:"https://youtu.be/dQw4w9WgXcQ", mediaHref:null };
+    for (const story of [first,second]) {
+      story.id = story.sourceRef.split(":")[1];
+      story.href = "/or-geula/video/" + story.id;
+    }
     const stories = [first, first, { ...second, seoHeld:true, sourceRef:ref.replace(/c$/, "e") }, second];
     createRoot(document.querySelector("main")).render(<MemoryRouter>{entry === "rail"
       ? <ChatStoryRail2029 items={stories} />
       : <Shortcut entry={entry} feed={{expandedRows:[{id:item.id,title:item.label,item}]}} />}</MemoryRouter>);
   ` },
   bundle: true, write: false, format: "iife", outfile: "bundle.js", loader: { ".css": "empty" },
-  define: { "import.meta.env": "{}", "process.env.NODE_ENV": "\"production\"" },
+  define: { __OR_GEULA_CHAT_STORY_REVIEW__: "true", "import.meta.env": "{}", "process.env.NODE_ENV": "\"production\"" },
   plugins: [{ name: "isolated-event-boundary", setup(api) {
     api.onResolve({ filter: /(?:^|\/)events\.js$/ }, () => ({path:"events",namespace:"fixture"}));
     api.onLoad({ filter: /.*/, namespace:"fixture" }, () => ({contents:`
@@ -95,6 +99,13 @@ try {
     requests.push(route.request().url());
     return route.abort();
   });
+  await page.addInitScript(() => {
+    window.shared = [];
+    Object.defineProperty(navigator, "share", { value: async payload => {
+      window.shared.push(payload);
+      throw new DOMException("Cancelled in fixture", "AbortError");
+    } });
+  });
   await page.goto(`http://127.0.0.1:${server.address().port}/community/chat?entry=rail`);
   const cards = page.locator("[data-story-index]");
   await page.waitForFunction(() => globalThis.events?.filter(e => e.event === "impression").length === 2);
@@ -104,10 +115,45 @@ try {
   await dialog.locator(".sod29-nowpub-play").waitFor();
   assert.equal(await dialog.locator("video").count(), 0);
   const next = dialog.locator("footer button").last();
+  const [share, follow] = await dialog.locator(".og29-tools button").all();
+  const panel = dialog.locator(".og29-panel");
+  const checkShare = async (suffix, title) => {
+    await share.tap();
+    const wa = new URL(await panel.locator('a[href^="https://wa.me/"]').getAttribute("href"));
+    const message = wa.searchParams.get("text");
+    assert.ok(message.startsWith(title + " "));
+    const target = new URL(message.slice(title.length+1));
+    assert.equal(target.origin, "https://sod1820.co.il");
+    assert.equal(target.pathname, "/or-geula/video/12345678-1234-4321-9876-123456789ab" + suffix);
+    assert.equal(target.searchParams.has("rid"), false);
+    assert.equal(await panel.locator("a").count(), 5);
+    await panel.locator("button[data-action=share]").tap();
+    const payload = await page.evaluate(() => window.shared.at(-1));
+    assert.equal(payload.title, title);
+    assert.equal(new URL(payload.url).pathname, target.pathname);
+    assert.equal(await panel.locator("[data-action=copy]").getAttribute("data-state"), "idle");
+    assert.equal(await panel.locator("[data-action=copy]").count(), 1);
+    assert.equal(await panel.locator("img").count(), suffix === "d" ? 1 : 0, "reject a video URL in the poster field");
+  };
+  const checkFollow = async wasFollowing => {
+    await follow.tap();
+    const button = panel.getByRole("checkbox");
+    await panel.locator('[role=checkbox]:not([disabled])').waitFor();
+    assert.equal(await button.getAttribute("aria-checked"), String(wasFollowing));
+    await button.tap();
+    await panel.locator('[role=checkbox]:not([disabled])').waitFor();
+    assert.equal(await button.getAttribute("aria-checked"), String(!wasFollowing));
+    await next.tap(); // Back to the same story.
+  };
+  await checkShare("f","סרטון א");
+  await checkFollow(false);
   await next.tap();
   await dialog.locator("[data-external-video]").waitFor();
   assert.equal(await dialog.locator("header strong").textContent(), "כותרת מהקורא");
   assert.equal(await dialog.locator("iframe").count(), 0);
+  await checkShare("d","כותרת מהקורא");
+  await checkFollow(true);
+  assert.equal(requests.some(url => /watch_toggle|notification_prefs/.test(url)), false);
   await dialog.locator("footer button").first().tap();
   await dialog.locator(".sod29-nowpub-play").waitFor();
   await next.tap();

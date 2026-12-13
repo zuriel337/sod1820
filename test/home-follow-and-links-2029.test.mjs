@@ -9,10 +9,11 @@ const stream = readFileSync(new URL("../src/components/research/RealityStreamFol
 const bell = readFileSync(new URL("../src/components/experience2029/SeriesBell2029.jsx", import.meta.url), "utf8");
 const home = readFileSync(new URL("../src/components/experience2029/HomeComposition2029.jsx", import.meta.url), "utf8");
 
-test("the reality-stream follow opens in the public reading release; nothing else does", () => {
+test("Home guest follows stay limited to the stream and series; story follow requires a verified account", () => {
   assert.match(watch, /const publicFollow = props\.publicFollow === true && \(props\.topic === "stream:reality" \|\| \/\^series:\[\^\\s:\]\{1,80\}\$\/\.test\(props\.topic \|\| ""\)\);/);
-  // The lock still closes everything for the public; the only openings are the stream follow, the community thread and the Post panel's own topics (cat:, author:, series: through postPanelFollowAllowed).
-  assert.match(watch, /const actionsLocked = publicReadingActionsLocked\(auth\.isAdmin\) && !communityThread && !publicFollow && !postPanelFollowAllowed\(props\.source, props\.topic\);/);
+  assert.match(watch, /props\.source === "story_or_geula_2029" && props\.topic === "channel:or-geula"/);
+  assert.match(watch, /PUBLIC_READING_PRODUCTION_ARTIFACT\s+&& auth\.verified === true && !auth\.loading && !!auth\.user\?\.id && !auth\.user\.is_anonymous/);
+  assert.match(watch, /const actionsLocked = publicReadingActionsLocked\(auth\.isAdmin\) && !communityThread && !publicFollow && !postPanelFollowAllowed\(props\.source, props\.topic\) && !storyChannel;/);
   assert.match(stream, /<WatchButton topic="stream:reality" source=\{source\} variant="2029" compact noPush publicFollow/);
   // The series bells follow the Post follow switch (ZURIEL 29.11.2026, after the series migration made canonical_follow_subject name the five series): they are no longer tied to the raw public lock.
   assert.match(bell, /const locked = postFollowLocked\(isAdmin\);/);
