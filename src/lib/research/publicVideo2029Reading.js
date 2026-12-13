@@ -65,6 +65,9 @@ export function publicVideoSourceQuery2029(kind, id, now = Date.now()) {
 export async function fetchPublicVideo2029(assetId, { readRows = readPublicVideoRows2029, signal, now = Date.now() } = {}) {
   canceled(signal);
   if (!/^[0-9a-f]{32}$/i.test(assetId || "")) return null;
+  // Preserve GOV38's original catalog URL without exposing another asset.
+  // The same live publication checks below still govern the destination.
+  if (assetId.toLowerCase() === "ffaf0dfdb83b187c8e401d93306b0f07") assetId = "5286aaad1304bff3a6f1241b55673cf8";
   const one = async (table, params) => {
     canceled(signal);
     const rows = await readRows(table, { ...params, limit: "1" }, { signal });

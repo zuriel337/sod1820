@@ -187,6 +187,39 @@ try {
     assert.equal(result.summary.failed,items.length);
     assert.equal(calls,0);
   }
+  const seen=new Set();
+  let writes=0, reads=0, changed=false;
+  globalThis.fetch=async (url,opts={})=>{
+    if (url.includes("/object/info/")) return new Response(null,{status:404});
+    if (url.includes("/rpc/media_video_destination")) {
+      const {p_sha256}=JSON.parse(opts.body);
+      assert.match(p_sha256,/^[a-f0-9]{64}$/);
+      if (seen.has(p_sha256)) return Response.json("reuse_required");
+      seen.add(p_sha256);
+      return Response.json("write");
+    }
+    if (url.startsWith("https://external.test/")) {
+      reads++;
+      return new Response(new Uint8Array(2048).fill(changed ? reads : 7),{headers:{"content-type":"video/mp4"}});
+    }
+    if (opts.method==="POST" && url.includes("/object/media/")) {
+      await new Response(opts.body).arrayBuffer();
+      writes++;
+      return Response.json({});
+    }
+    throw Error("unexpected operation");
+  };
+  const migrate=async n=>{
+    const items=[{src:"https://external.test/"+n,dest:"new/"+n+".mp4"}];
+    const r=await handle(new Request("https://fixture.test",{method:"POST",headers:{"x-fb-admin-key":"fixture"},body:JSON.stringify({items})}));
+    return (await r.json()).results[0];
+  };
+  assert.equal((await migrate(1)).status,"uploaded");
+  assert.equal((await migrate(2)).status,"existing_source_requires_reuse");
+  assert.equal(reads,3);
+  changed=true;
+  assert.equal((await migrate(3)).status,"error");
+  assert.equal(writes,1);
 } finally {
   globalThis.fetch=previousFetch;
   if (previousDeno===undefined) delete globalThis.Deno;
