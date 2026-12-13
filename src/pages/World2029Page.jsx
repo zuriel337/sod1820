@@ -1,3 +1,4 @@
+import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
 import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
 import { worldExactSourceHref } from "../lib/research/worldExactSource2029.js";
 import { resolveWorldItem, worldNodeLocation, worldActionLabel, worldItemTarget } from "../lib/research/worldLandingNavigation.js";
@@ -14,7 +15,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEntryOpen, useRememberedOpen, useReturnPlace } from "../lib/returnPlace2029.js";
-import { wasReturnedEntry, worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
+import { holdPlace, returnDecision, wasReturnedEntry, worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { use2029Palette } from "../lib/palette2029.js";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -2532,6 +2533,23 @@ function WorldBody() {
   // whichever subject happened to be active on the previous surface. Context is
   // projected into Anchored World only after an explicit "open in World" action.
   const view = new URLSearchParams(location.search).get("view");
+  // Same-path chapter links can finish rendering before the outgoing
+  // surface settles. Let the canonical history owner hold this exact verse
+  // through late layout, yielding immediately on input and on a real Back.
+  useEffect(() => {
+    if (view !== "access" || returnDecision().returning) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("family") !== "verse" || !/^\d+$/.test(params.get("book"))) return;
+    const verse = verseIdentity({ bookIdx: Number(params.get("book")),
+      chapter: params.get("chapter"), verse: params.get("verse") });
+    if (!verse) return;
+    const id = "world-access-" + verse.verseIdentity;
+    return holdPlace(NaN, {
+      anchor: { id, path: [], base: Math.round(window.innerHeight / 4) },
+      settled: () => Boolean(document.getElementById(id)),
+      quiet: 4200,
+    });
+  }, [view, location.key, location.search]);
   if (view === "access") return <React.Suspense fallback={<p role="status">טוען…</p>}><WorldAccess2029 /></React.Suspense>;
   if (nodeId && !worldNodeLocation(nodeId)) return <p>מזהה הרשומה אינו תקין.</p>;
   if (view === "number-material") return <React.Suspense fallback={<p role="status">פותח את המספר בעולם…</p>}><WorldNumberMaterial2029 /></React.Suspense>;
