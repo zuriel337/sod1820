@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { verseIdentity } from "../../lib/research/tanakhVerseIdentity.js";
-import { RegularEvidence, ResearchEvidence, SourceEvidence } from "./WorldEvidence2029.jsx";
+import { WorldLens, RegularEvidence, ResearchEvidence, SourceEvidence } from "./WorldEvidence2029.jsx";
 import CanonicalMediaFigure2029 from "../experience2029/CanonicalMediaFigure2029.jsx";
 import { GemValue2029, GemExpression2029 } from "../experience2029/GemOperand2029.jsx";
 import { useRememberedOpen, useReturnPlace } from "../../lib/returnPlace2029.js";
@@ -111,6 +111,7 @@ export default function WorldAccess2029() {
             {item.detail && item.detail !== item.title && <div>{item.detail}</div>}
             {Array.isArray(item.values) && item.values.length > 0 && <div>מספרים משויכים · {item.values.map((value,k) =>
               <React.Fragment key={k}>{k > 0 && " · "}<GemValue2029 value={value} /></React.Fragment>)}</div>}
+            {allowed && <WorldLens key={[user.id,family,item.id].join("-")} family={family} item={item}/>}
             {item.retry && <small>המקור לא נטען במלואו</small>}
             {item.note && <small>{item.note}</small>}
             {item.research && <ResearchEvidence row={item.research} source={item.source}/>}

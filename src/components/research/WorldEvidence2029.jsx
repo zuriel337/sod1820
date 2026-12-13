@@ -14,6 +14,7 @@ import {
 } from "../../lib/research/worldLandingNavigation.js";
 import { verseIdentity } from "../../lib/research/tanakhVerseIdentity.js";
 import { projectRecordedCompound } from "../../lib/research/structuredFindingEvidence.js";
+import { lensKind, readStudyLenses, readLensPage } from "../../lib/research/worldSemanticLenses2029.js";
 import { applicableClaimCheck } from "../../lib/research/worldFindingClusters.js";
 import { recordedFindingCalculation } from "../../lib/research/zviFindingEvidence.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
@@ -208,6 +209,79 @@ function StudyMember({ member, study, selected, Handoff }) {
   </article>;
 }
 
+function LensResults({ family, item, cursor }) {
+  const location = useLocation();
+  const [result,set] = React.useState(null);
+  const [attempt,retry] = React.useState(0);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    readLensPage(family,item,{admin:true,signal:controller.signal,cursor})
+      .then(page=>{ if (!controller.signal.aborted) set(page); })
+      .catch(()=>{ if (!controller.signal.aborted) set({error:true}); });
+    return ()=>controller.abort();
+  },[attempt,item,family,cursor]);
+  if (!result) return <p role="status" data-world-return-pending="lens">קורא את הממצאים…</p>;
+  if (result.error) return <button className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>הקריאה נכשלה · ניסיון נוסף</button>;
+  return <>
+    {result.topics?.map(topic=><p key={topic.id}>הפניה מפורשת לפוסט בכרטיס הנושא · <Link to={topic.href}
+      state={worldReturnLinkState(location.pathname+location.search)}>{topic.title}</Link></p>)}
+    {!result.links.length && !result.topics?.length && <p>לא נמצאו הפניות מדויקות זמינות במקבץ הזה.</p>}
+    {result.links.map(link=><div key={link.id} id={"lens-"+item.id+"-"+link.id} data-world-return-anchor="">
+      <p>{link.statement}</p>
+      <small>{link.credit} · {researchPublicStatusPresentation(link.status)?.label || link.status} · {link.scope === "public" ? "ציבורי" : "גישה מוגבלת"}</small>
+      <div>{link.kind === "number" ? "אותו ערך רשום בלבד" : link.kind === "post" ? "הפניה ישירה לפוסט המקור" :
+        link.kind === "contributor" ? "הודעת מקור בספריית החוקר" : <>מונחים זהים בחילוץ · {link.matches.join(" · ")}
+          {link.quoted.length > 0 ? " · גם בטקסט המקור · "+link.quoted.join(" · ") : " · נדרש בירור מול המקור"}</>}</div>
+      <Link className="sod29-action" data-world-return-control={"lens-"+link.id}
+        state={worldReturnLinkState(location.pathname+location.search)} to={link.href}>לממצא, למקור ולחישוב</Link>
+    </div>)}
+    {result.next && <WorldLens family={family} item={item} cursor={result.next}/>}
+  </>;
+}
+
+export function WorldLens({family,item,cursor}) {
+  const {isAdmin,user,loading} = useAuth();
+  const kind = lensKind(family,item);
+  const key = [user?.id,family,item.id,cursor?.batch,cursor?.offset].join("-");
+  const [open,toggle] = useRememberedOpen("world-lens-"+key,false);
+  if (!kind || isAdmin !== true || loading || !user?.id) return null;
+  return <details data-world-lens={kind} data-world-reader-private="true" open={open} onToggle={toggle}>
+    <summary>{cursor ? "למקבץ הבא" : ({topic:"ממצאים לפי ביטויי הנושא",post:"מחקרים שמפנים לפוסט הזה",
+      contributor:"ממצאים מהודעות החוקר",station:"אזכורי שם הספירה בחילוץ",number:"ממצאים לפי הערך הרשום"})[kind]}</summary>
+    {!cursor && (kind === "station" || kind === "topic") && <p>התאמת מונחים לעיון. המשמעות והשיוך טעונים בדיקה.</p>}
+    {open && <LensResults key={key} family={family} item={item} cursor={cursor}/>}
+  </details>;
+}
+
+function StudyContexts({row,source}) {
+  const location = useLocation();
+  const [result,set] = React.useState(null);
+  const [attempt,retry] = React.useState(0);
+  React.useEffect(() => {
+    const controller = new AbortController();
+    readStudyLenses(row,source,{admin:true,signal:controller.signal})
+      .then(links=>{ if (!controller.signal.aborted) set({links}); })
+      .catch(()=>{ if (!controller.signal.aborted) set({error:true}); });
+    return ()=>controller.abort();
+  },[row,source,attempt]);
+  if (!result) return <p role="status" data-world-return-pending="contexts">בודק הקשרים בעץ…</p>;
+  if (result.error) return <button className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>קריאת ההקשרים נכשלה · ניסיון נוסף</button>;
+  if (!result.links.length) return <p>לא נמצא ביטוי זהה בעדשות שנבדקו. קשרי המספר מוצגים בנפרד.</p>;
+  return <section data-study-contexts="">
+    <h3>אותו ממצא בהקשרים נוספים</h3>
+    {[...new Set(result.links.flatMap(link=>link.matches.map(m=>m.line)).filter(Boolean))].map(line=>
+      <p key={line} style={{overflowWrap:"anywhere"}}>מתוך הודעת המקור · {line}</p>)}
+    {result.links.map(link=><div key={link.id} id={"study-lens-"+link.id} data-world-return-anchor="">
+      <strong>{link.kind === "station" ? "שם ספירה" : link.kind === "post" ? "פוסט מצוטט בנושא" : "נושא"} · {link.title}</strong>
+      {link.matches.map(m=><div key={m.term}>״{m.term}״ · {m.inSource ? "מופיע בחילוץ ובטקסט המקור" : "מופיע בחילוץ · נדרשת בדיקת המקור"}</div>)}
+      {link.accompanying?.length > 0 && <div>ביטויים נוספים מהכרטיס באותה הודעה · {link.accompanying.join(" · ")}</div>}
+      <Link className="sod29-action" data-world-return-control={"context-"+link.id}
+        state={worldReturnLinkState(location.pathname+location.search)} to={link.href}>{link.kind === "station" ? "לקשרי הספירה" : "לקריאת הנושא"}</Link>
+    </div>)}
+    <small>הקשרים לעיון בלבד. התאמה בשם או בביטוי אינה מאמתת פרשנות, שיוך קבוע או התכנסות של ראיות עצמאיות.</small>
+  </section>;
+}
+
 function ClaimSource({ entry, current, comparison = false }) {
   const { row, source, duplicateOf, reason, sameIdentity } = entry;
   const [open, toggle] = useRememberedOpen("claim-source-" + current + "-" + row.id, false);
@@ -310,6 +384,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
     <h2>המחקר המלא · {members.length} רשומות</h2>
     {selection && <p>המשך מהעולם · {selection.expression} {selection.resultValue != null && " · " + selection.resultValue}</p>}
     <StudyMember member={selected} study={study} selected Handoff={selection ? null : Handoff}/>
+    {!selection && <StudyContexts key={key} row={row} source={source}/>}
     {!selection && source?.contributor_id && row.contributor && <ClaimOccurrences key={key} row={row} userId={user.id}
       attachment={selected.projection.documentedTreeAttachment?.targetNodeId}/>}
     {source ? <article className="sod29-card" id="study-source" data-study-source="" tabIndex={-1} style={{scrollMarginTop:115}}>
