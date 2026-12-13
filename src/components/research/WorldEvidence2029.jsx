@@ -1,4 +1,5 @@
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { useRememberedOpen } from "../../lib/returnPlace2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { holdPlace, wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 
@@ -204,6 +205,64 @@ function StudyMember({ member, study, selected, Handoff }) {
   </article>;
 }
 
+function ClaimSource({ entry, current, comparison = false }) {
+  const { row, source, duplicateOf, reason, sameIdentity } = entry;
+  const [open, toggle] = useRememberedOpen("claim-source-" + current + "-" + row.id, false);
+  const status = researchPublicStatusPresentation(row.status)?.label || row.status;
+  const time = source.created_at && new Date(source.created_at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"});
+  const media = publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url);
+  return <li id={"claim-source-"+row.id} data-world-return-anchor="" data-claim-item={row.id}>
+    <details open={open} onToggle={toggle}>
+      <summary>{source.credit || source.speaker || "ללא קרדיט במקור"} · {time} · פתיחת הודעת המקור</summary>
+      <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "אין טקסט בהודעה"}</div>
+      {(source.image_url || source.thumb_url) && <SourceEvidence source={{media,mediaUnavailable:!media}}/>}
+      <small>נוסח הרשומה · {row.statement} · {row.contributor} · {status}</small>
+    </details>
+    {comparison && <p>{row.statement} · {reason === "method" ? "שיטת חישוב אחרת" :
+      reason === "extension" ? "הרחבה לפי הפניית המקור" : "הבדל בין הרשומות דורש בירור"}
+      {sameIdentity && " · זהות המקור והטענה חוזרת"}</p>}
+    {entry.repeatedBody && <small>נוסח ההודעה חוזר במקור אחר · אין להסיק עצמאות ראייתית</small>}
+    {duplicateOf && <small>רישום חוזר של אותה זהות · אינו ראיה נוספת</small>}
+    {row.id === current ? <small>הממצא שנפתח</small> :
+      <Link className="sod29-action" to={worldStudyHref(row.id)}
+        data-world-return-control={"claim-"+row.id}>לממצא, לחישוב ולקשרים בהודעה זו</Link>}
+  </li>;
+}
+
+function ClaimOccurrences({ row, attachment, userId }) {
+  const { search } = useLocation();
+  const [open,toggle] = useRememberedOpen("world-claim-"+row.id,new URLSearchParams(search).get("occurrences") === "1");
+  const [result,setResult] = React.useState(null);
+  const [attempt,retry] = React.useState(0);
+  React.useEffect(() => {
+    if (!open) { setResult(null); return; }
+    const controller = new AbortController();
+    import("../../lib/research/worldClaimOccurrences2029.js")
+      .then(({readWorldClaimOccurrences}) => readWorldClaimOccurrences(row, { admin:Boolean(userId),signal:controller.signal }))
+      .then(view => { if (!controller.signal.aborted) setResult({view}); })
+      .catch(() => { if (!controller.signal.aborted) setResult({failed:true}); });
+    return () => controller.abort();
+  },[row,userId,open,attempt]);
+  const view = result?.view;
+  return <details open={open} onToggle={toggle} className="sod29-card" data-claim-review="">
+    <summary>הממצא ומקורותיו · השוואת הופעות וקשרים</summary>
+    {open && (!result ? <p role="status" data-world-return-pending="claim">בודק את זהות המקורות…</p> :
+      !view ? <button className="sod29-action" onClick={() => {setResult(null);retry(n=>n+1);}}>
+        לא ניתן לאמת את רשימת המקורות · ניסיון נוסף</button> :
+      <div data-claim-group={view.canonicalId}>
+        <h3>{view.occurrences.find(v => v.row.id === view.canonicalId).row.statement}</h3>
+        <p>{view.occurrences.length} רשומות · {view.sourceCount} הודעות מקור באותו שיוך ובהרשאה זו · {view.textCount} נוסחי טקסט שונים</p>
+        <small>הקיבוץ משווה את נוסח הטענה, פרטי החישוב שתועדו ומצב האימות. הודעות שונות עשויות לצטט אותה ראיה.</small>
+        <ol>{view.occurrences.map(entry => <ClaimSource key={entry.row.id} entry={entry} current={row.id}/>)}</ol>
+        {worldNodeLocation(attachment) && <Link className="sod29-action" to={worldNodeLocation(attachment)}>לקשרים של הצומת המתועד בעולם</Link>}
+        {view.comparisons.length > 0 && <>
+          <h4>נשמרו בנפרד להשוואה</h4>
+          <ol>{view.comparisons.map(entry => <ClaimSource key={entry.row.id} entry={entry} current={row.id} comparison/>)}</ol>
+        </>}
+      </div>)}
+  </details>;
+}
+
 export function WorldStudy({ findingId, selection = null, Handoff = null }) {
   const { isAdmin, user, loading } = useAuth();
   const location = useLocation();
@@ -248,6 +307,8 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
     <h2>המחקר המלא · {members.length} רשומות</h2>
     {selection && <p>המשך מהעולם · {selection.expression} {selection.resultValue != null && " · " + selection.resultValue}</p>}
     <StudyMember member={selected} study={study} selected Handoff={selection ? null : Handoff}/>
+    {!selection && source?.contributor_id && row.contributor && <ClaimOccurrences key={key} row={row} userId={user.id}
+      attachment={selected.projection.documentedTreeAttachment?.targetNodeId}/>}
     {source ? <article className="sod29-card" id="study-source" data-study-source="" tabIndex={-1} style={{scrollMarginTop:115}}>
       <h3>הודעת המקור</h3>
       <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {new Date(source.created_at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"})} · שעון ישראל</div>

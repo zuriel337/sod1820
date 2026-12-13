@@ -213,3 +213,71 @@ export function clusterWorldResearchRows(rows = [], { partitionKey = duplicatePa
     nonDestructive: true,
   };
 }
+
+// Display only. Mirror fn_research_source_uid exactly: ordinal suffixes are
+// case-sensitive before lowercasing. A semantic fragment is part of the UID.
+export function worldResearchSourceUid(ref) {
+  return String(ref ?? "").replace(/#(?:batch|a)[0-9]+$/, "").replace(/^ +| +$/g, "").toLowerCase();
+}
+
+const methodOf = row => clean(row.engine_detail?.claimed_method || row.engine_detail?.method_key || row.engine_detail?.method);
+const claimOf = row => normalizeResearchClaimForDuplicateCluster(row.statement);
+const sourceOf = row => worldResearchSourceUid(row.source_ref);
+const directParent = (a,b) => a.id === b.parent_id || b.id === a.parent_id;
+
+// Identity, display compatibility and independence of evidence are separate
+// questions. A repeated extraction is not a second independent witness.
+export function worldClaimDisplayKey(row) {
+  const key = documentedClaimPartition(row);
+  if (!key || !sourceOf(row) || !/[\p{L}]/u.test(claimOf(row)) ||
+      !clean(row.contributor) || !row.privacy_scope || !row.status || !row.kind ||
+      row.meta?.ext?.revision?.superseded_by || row.meta?.ext?.personal_scope?.scope === "person_only" ||
+      row.engine_detail?.verification_state?.includes?.("mismatch")) return null;
+  const fragment = sourceOf(row).split("#").slice(1).join("#");
+  return JSON.stringify([key, fragment, row.parent_id ?? null, row.promoted_node_id ?? null, row.owner_person_id ?? null]);
+}
+
+export function compareWorldClaim(anchor, row) {
+  const sameClaim = Boolean(claimOf(anchor)) && claimOf(anchor) === claimOf(row);
+  const sameIdentity = sameClaim && Boolean(sourceOf(anchor)) && sourceOf(anchor) === sourceOf(row);
+  const key = worldClaimDisplayKey(anchor);
+  const compatible = Boolean(key && key === worldClaimDisplayKey(row));
+  const linked = directParent(anchor, row);
+  const otherMethod = methodOf(anchor) && methodOf(row) && methodOf(anchor) !== methodOf(row)
+    && ![methodOf(anchor), methodOf(row)].every(m => ["רגיל", "ragil"].includes(m));
+  const reason = !sameClaim && !linked ? "independent"
+    : otherMethod ? "method"
+    : !sameClaim ? "extension"
+    : !compatible ? "review"
+    : sameIdentity ? "duplicate" : "recurrence";
+  return { sameClaim, sameIdentity, compatible, linked, reason };
+}
+
+// The caller admits both rows and sources before projecting. The selected
+// occurrence keeps its own return address, even when another is the display head.
+export function projectWorldClaimOccurrences(anchor, admitted) {
+  const byId = new Map(admitted.map(row => [row.id, row]));
+  const current = byId.get(anchor.id);
+  if (!current || current.source_ref !== anchor.source_ref || current.statement !== anchor.statement ||
+      worldClaimDisplayKey(current) !== worldClaimDisplayKey(anchor)) throw Error("claim_changed");
+  const comparisons = [], members = [];
+  for (const row of byId.values()) {
+    const check = compareWorldClaim(current, row);
+    if (row.id === current.id || check.compatible) members.push(row);
+    else if (check.sameClaim || check.linked) comparisons.push({ row, ...check });
+  }
+  const projection = clusterWorldResearchRows(members.map(row => ({
+    ...row, family:"research_object", originalStatement:row.statement,
+    sourceRef:row.source_ref, createdAt:row.created_at,
+  })), { partitionKey:worldClaimDisplayKey });
+  const canonicalId = projection.rows[0].id;
+  const identities = new Map();
+  const occurrences = [current, ...members.filter(r => r.id !== current.id)].map(row => {
+    const uid = sourceOf(row);
+    const duplicateOf = identities.get(uid) || null;
+    if (uid && !duplicateOf) identities.set(uid, row.id);
+    return { row, duplicateOf };
+  });
+  return { canonicalId, occurrences, comparisons, identityCount:identities.size,
+    sourceCount:new Set(members.map(row => sourceOf(row).split("#")[0]).filter(Boolean)).size };
+}
