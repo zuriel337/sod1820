@@ -19,8 +19,6 @@ export function readingTelemetryPath(value) {
   if (number) return number[1] ? "/number/:value" : "/number";
   // Single-segment public routes ("/world", "/or-geula", ...) and "/" take the generic projection below, which returns them unchanged.
   if (path === "/community/chat" || path === "/community/calculator") return path;
-  for (const family of ["post", "tag", "category", "topic", "book", "video", "researcher", "number"])
-    if (path.startsWith("/" + family + "/") && path.split("/").length === 3) return "/" + family + (family === "number" ? "/:value" : "/:item");
   // Broad site coverage: retain safe static route names; collapse dynamic
   // trailing segments so names, IDs, search terms, and private slugs never leave the browser.
   const segments = path.split("/").filter(Boolean);
@@ -31,10 +29,8 @@ export function readingTelemetryPath(value) {
   // (The few Hebrew aliases of product pages redirect to their Latin address before a visit settles; the notice pages among them had
   // no visit in 30 days, so a per-alias table would cost every page bytes for nothing.)
   if (/[^\x00-\x7f]/.test(segments[0])) return "/post/:item";
-  const safeSegment = /^[a-z0-9][a-z0-9-]{0,63}$/i;
-  if (segments.some(segment => !safeSegment.test(segment))) return "/" + segments[0].toLowerCase() + (segments.length > 1 ? "/:item" : "");
-  if (segments.length === 1) return "/" + segments[0].toLowerCase();
-  return "/" + segments[0].toLowerCase() + "/:item";
+  // Both dynamic and static tails project to the same family.
+  return "/" + segments[0].toLowerCase() + (segments.length > 1 ? "/:item" : "");
 }
 
 // First-party visit counter (track_visit → site_visits). Only the normalized route label,
@@ -140,6 +136,7 @@ export function readingActionProps(surface, eventType, props) {
   if (Array.isArray(spec.events) ? !spec.events.includes(eventType) : !/^[a-z][a-z0-9_]{0,47}$/.test(eventType)) return null;
   const out = { action_version: 1 };
   const source = props && typeof props === "object" && !Array.isArray(props) ? props : {};
+  if (spec.steps?.event === eventType) return spec.steps.values.includes(source.step) ? { ...out, step: source.step } : null;
   for (const [key, kind] of Object.entries(spec.fields)) {
     const value = source[key];
     if (value === undefined || value === null) continue;
@@ -150,17 +147,26 @@ export function readingActionProps(surface, eventType, props) {
   return out;
 }
 
-export function readingActionBody(body) {
+export function readingActionBody(body, measuredPath) {
   if (!body || typeof body !== "object" || Array.isArray(body)
     || Object.keys(body).sort().join(",") !== "p_app_context,p_event_type,p_is_bot,p_path,p_props,p_session_id,p_sod_id,p_surface"
     || body.p_sod_id !== null || body.p_session_id !== null || body.p_is_bot !== false
     || typeof body.p_path !== "string" || readingTelemetryPath(body.p_path) !== body.p_path
     || !["facebook", "instagram", "whatsapp", "telegram", "line", "chrome-ios", "edge", "opera", "firefox", "android-webview", "chrome", "safari", "other"].includes(body.p_app_context)) return false;
+  if (measuredPath && body.p_surface === "page") {
+    if (body.p_event_type === "view") {
+      const props = body.p_props;
+      return Object.keys(props).length === 0 || (Object.keys(props).length === 1 && props.page_views_version === 6);
+    }
+    return readingEngagementBody(body);
+  }
   const spec = readingActionSpec()[body.p_surface];
   if (!spec || typeof body.p_event_type !== "string"
     || (Array.isArray(spec.events) ? !spec.events.includes(body.p_event_type) : !/^[a-z][a-z0-9_]{0,47}$/.test(body.p_event_type))) return false;
   const p = body.p_props;
   if (!p || typeof p !== "object" || Array.isArray(p) || p.action_version !== 1 || JSON.stringify(p).length > 800) return false;
+  if (spec.steps?.event === body.p_event_type) return measuredPath === spec.steps.path && body.p_path === measuredPath
+    && Object.keys(p).length === 2 && spec.steps.values.includes(p.step);
   for (const [key, value] of Object.entries(p)) {
     if (key === "action_version") continue;
     const kind = spec.fields[key];
@@ -193,10 +199,8 @@ export function readingMeasurementPath(value) {
 // actions/RUM remain valid through their own unchanged validators. No client
 // account ID/name/email is admitted; the database stamps the verified account.
 export function readingMeasurementBody(body) {
-  if (!body || typeof body !== 'object' || Array.isArray(body)
-    || Object.keys(body).sort().join(',') !== 'p_app_context,p_event_type,p_is_bot,p_path,p_props,p_session_id,p_sod_id,p_surface'
-    || body.p_is_bot !== false || readingTelemetryPath(body.p_path) !== body.p_path
-    || !['facebook','instagram','whatsapp','telegram','line','chrome-ios','edge','opera','firefox','android-webview','chrome','safari','other'].includes(body.p_app_context)) return false;
+  // The anonymous projection below validates the same envelope as legacy actions.
+  if (!body || typeof body !== "object" || Array.isArray(body)) return false;
   const id = value => value === null || typeof value === 'string' && /^[a-z0-9-]{8,64}$/i.test(value);
   if (!id(body.p_sod_id) || !id(body.p_session_id)) return false;
   const p = body.p_props, m = p?.measurement;
@@ -206,6 +210,5 @@ export function readingMeasurementBody(body) {
     || readingMeasurementPath(m.page_path) !== m.page_path || readingTelemetryPath(m.page_path) !== body.p_path) return false;
   const props = { ...p }; delete props.measurement;
   const anonymous = { ...body, p_sod_id: null, p_session_id: null, p_props: props };
-  if (body.p_surface === 'page' && body.p_event_type === 'view') return Object.keys(props).length === 0 || (Object.keys(props).length === 1 && props.page_views_version === 6);
-  return readingEngagementBody(anonymous) || readingActionBody(anonymous);
+  return readingActionBody(anonymous, m.page_path);
 }

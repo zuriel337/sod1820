@@ -1,9 +1,12 @@
 import { captureMeasurement } from "./measurement2029.js";
+import { PUBLIC_READING_RELEASE } from "./publicReadingRelease2029.js";
+import { isAnon } from "./privacy.js";
+import { isBot } from "./botVerdict.js";
 import { readingMeasurementPath } from "./publicReadingTelemetry2029.js";
 // Navigation and opening moments (S4, 27.11.2026), through the existing emit() path and the closed nav_2029 / content families (tokens and bounded integers only).
 // Lazy: loaded after the first page is measured, or on the first panel open / item view. No listener, timer or storage runs until then, and nothing is queued.
 import { emit } from "./events.js";
-import { registerNavSpec2029 } from "./publicReadingNavSpec2029.js";
+import { readingNavSpec, registerNavSpec2029 } from "./publicReadingNavSpec2029.js";
 registerNavSpec2029();
 
 const TOKEN = /^[a-z0-9][a-z0-9_:.-]{0,47}$/i;
@@ -21,10 +24,23 @@ export function surfaceToken(pathname = globalThis.location?.pathname || "/") {
   return token(seg) || "other";
 }
 
-function send(event, props) {
+function send(event, props, measurementContext) {
   if (sent >= CAP) return false;
   sent += 1;
-  try { emit("nav_2029", event, { props }); return true; } catch { return false; }
+  try { emit("nav_2029", event, { props, measurementContext }); return true; } catch { return false; }
+}
+
+// A number address itself can be an operand. Capture only its route family,
+// even on close after navigation. Never fall through to the legacy RPC.
+const { steps } = readingNavSpec().nav_2029;
+export function numberResearchStep(step, expectedUserId) {
+  try {
+    if (!PUBLIC_READING_RELEASE || sent >= CAP || !steps.values.includes(step) || isAnon() || isBot()) return false;
+    if (!["sod1820.co.il", "www.sod1820.co.il"].includes(globalThis.location?.hostname)) return false;
+    const context = captureMeasurement(steps.path);
+    if (!context || context.auth.userId !== expectedUserId) return false;
+    return send(steps.event, { step }, context);
+  } catch { return false; }
 }
 
 export function panelOpen(kind) { const panel = token(kind); return panel ? send("panel_open", { panel, from_surface: surfaceToken() }) : false; }

@@ -26,3 +26,16 @@ test("no message content, writer or per-user field is read; the gate renders the
   const gate = readFileSync(new URL("../src/components/admin2029/AdminGateAnalytics2029.jsx", import.meta.url), "utf8");
   assert.match(gate, /data-admin-presence-extras="true"/);
 });
+
+test("D14 remains separate from the historical counts and uncovered windows have no value", () => {
+  const legacy = { number_link_opens: 12, post_number_opens: 4, panel_opens: 7, panel_visitors: 2 };
+  for (const counts of [null, { open: 0 }, { open: 9, root_change: 17 }])
+    assert.deepEqual(presenceExtraRows({ ...legacy, number_research: { counts } }), presenceExtraRows(legacy));
+  const sql = readFileSync(new URL("../supabase/proposed/number-research-d14-20261213/PROPOSAL.sql", import.meta.url), "utf8");
+  assert.match(sql, /coverage_start constant timestamptz := NULL/);
+  assert.equal(sql.match(/>= @start@ then/g).length, 2);
+  assert.equal(sql.match(/else null end\),/g).length, 2);
+  assert.match(sql, /from classified/);
+  assert.match(sql, /from w where surface='nav_2029' and event_type='number_research_step'/);
+  assert.doesNotMatch(sql, /\b(?:grant|revoke|create table|insert into|delete from)\b|number_link_open[s']|post_number_open|panel_opens|from public\.events/i);
+});
