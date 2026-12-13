@@ -67,11 +67,11 @@ test('mobile author card, public photo revocation and page two reply survive Bac
       return rect && rect.top < innerHeight && rect.bottom > 0;
     },exact);
   }
-  account.contributors = [{public_avatar:{enabled:true,url:photo+'?updated=1'}}];
+  account.contributors = [{public_avatar:{enabled:true,url:photo.replace('/media/', '/gallery/')}}];
   await page.reload({waitUntil:'domcontentloaded'});
   await portrait.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector(".pc-person-portrait")?.naturalWidth > 0);
-  assert.match(await portrait.getAttribute('src'),/updated=1/);
+  assert.match(await portrait.getAttribute('src'),/gallery/);
   for (const removed of [false,true]) {
     account.contributors = removed ? [] : [{public_avatar:{enabled:false}}];
     if (removed) account.avatar_url = null;
