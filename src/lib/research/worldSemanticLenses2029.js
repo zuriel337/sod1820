@@ -7,18 +7,19 @@ import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 
 // Public references from the reviewed Life Tree map. Names, activity and
 // permissions are resolved from nodes on each read, never from the query string.
+const dependentStation = "6b4941a5-cf48-4fd9-a703-373e3b63988f";
 const stations = new Set([
-  "dc535a71-3a25-430b-8f61-ba19c8614a92",
-  "dfb2f3b1-28d1-4307-a3d3-21df2c52910f",
-  "085b278e-e7f0-44fa-8ffb-bb41b8e2976c",
-  "94c52b66-7ab5-4198-8d13-c6b563a960f7",
-  "0663c50e-b715-434e-ac50-cc661adf8d2d",
   "1c4f3c3b-e63a-44cd-a04c-6295f1e83450",
-  "a1b704a0-2ae0-4def-a7a8-b02d419084ef",
-  "1f460625-e517-4edf-99f6-b942768d7f22",
-  "8a6424ac-8074-4396-8433-d96cd03c619c",
-  "6b4941a5-cf48-4fd9-a703-373e3b63988f",
   "84e8f7c8-dbd6-499d-9b36-a7926de756eb",
+  "a1b704a0-2ae0-4def-a7a8-b02d419084ef",
+  "dc535a71-3a25-430b-8f61-ba19c8614a92",
+  "0663c50e-b715-434e-ac50-cc661adf8d2d",
+  "94c52b66-7ab5-4198-8d13-c6b563a960f7",
+  "8a6424ac-8074-4396-8433-d96cd03c619c",
+  "085b278e-e7f0-44fa-8ffb-bb41b8e2976c",
+  "1f460625-e517-4edf-99f6-b942768d7f22",
+  "dfb2f3b1-28d1-4307-a3d3-21df2c52910f",
+  dependentStation,
 ]);
 
 const words = value => [...new Set((value || []).filter(p => typeof p === "string" && /[א-ת]/u.test(p)))];
@@ -101,13 +102,29 @@ async function cards(client, signal, id) {
   }
 }
 
+// Use the exact same public endpoint for both directions. A saved selection
+// is a locator only. Missing, inactive or inaccessible nodes never get a link.
+function activeStations(client, signal) {
+  return page(client.from("nodes").select("id,label,type,is_active",{count:"exact"}).in("id",[...stations])
+    .eq("is_active",true).eq("type","entity"),0,stations.size,signal);
+}
+
+export async function readStationIndex({admin,signal,client}) {
+  if (admin !== true) throw Error("lens_denied");
+  if (!client) client = (await import("./researchViewMode.js")).getPublicResearchClient();
+  const {data} = await activeStations(client,signal);
+  const rows = new Map(data.filter(r=>r.is_active === true && r.type === "entity" && r.label?.trim()).map(r=>[r.id,r]));
+  return [...stations].filter(id=>rows.has(id)).map(id=>({
+    id,title:rows.get(id).label,href:worldNodeLocation(id),sourceDependent:id === dependentStation,
+  }));
+}
+
 export async function readStudyLenses(row, source, {admin,signal}) {
   if (admin !== true || !visible(row)) throw Error("lens_denied");
   const {getPublicResearchClient} = await import("./researchViewMode.js");
   const client = getPublicResearchClient();
   const [topics,entities] = await Promise.all([cards(client,signal),
-    page(client.from("nodes").select("id,label,type,is_active",{count:"exact"}).in("id",[...stations])
-      .eq("is_active",true).eq("type","entity"),0,stations.size,signal)]);
+    activeStations(client,signal)]);
   return studyLenses(row,source,topics,entities.data);
 }
 

@@ -9,6 +9,8 @@ import { useRememberedOpen, useReturnPlace } from "../../lib/returnPlace2029.js"
 import { worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 
 import { worldAccessLocation as url, worldReviewFilter } from "../../lib/research/worldLandingNavigation.js";
+import { mapHref, treeHref, letterHref, worldMapLinks } from "../../lib/research/worldCapabilityNavigation2029.js";
+import { readStationIndex } from "../../lib/research/worldSemanticLenses2029.js";
 import { actions, families, management, size, fetchAccessPage } from "../../lib/research/worldAccessReader2029.js";
 export { families, fetchAccessPage };
 
@@ -23,7 +25,116 @@ function RecordBody({ id, body }) {
   </details>;
 }
 
+const reviewMap = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
+const Inventory = React.lazy(() => import("./WorldNavigationInventory2029.jsx"));
+const LetterTools = React.lazy(() => import("./WorldStructuredFinding2029.jsx").then(m=>({default:m.LetterTools})));
+
+function KnowledgeMap() {
+  const location = useLocation();
+  const [open,toggle] = useRememberedOpen("world-map-inventory",false);
+  return <>
+    <h3>מפת יכולות העולם</h3>
+    <p>המשפחות למעלה פותחות את הקטלוג. כאן אפשר לעבור ישירות לכלי, לעדשה או למקורות בנושא.</p>
+    <nav className="sod29-list" aria-label="מסלולי ידע וכלים">
+      {worldMapLinks({admin:true}).map(({label,type,href,note},i)=>
+        <div className="sod29-row" key={label} id={"world-route-"+i} data-world-return-anchor="">
+          <Link className="sod29-action" data-world-return-control={label} to={href}
+            state={worldReturnLinkState(location.pathname+location.search)}>{label}</Link>
+          <div>{type} · {note}</div>
+        </div>)}
+    </nav>
+    <details open={open} onToggle={toggle}><summary>אינדקס הידע, קטגוריות הפרסומים והספריות</summary>
+      {open && <React.Suspense fallback={<p data-world-return-pending="inventory">טוען את האינדקס…</p>}>
+        <Inventory mapAvailable={import.meta.env.VITE_MAP_READING_RELEASE === "true"}/>
+      </React.Suspense>}
+    </details>
+    <p>מסע החיים כפוף לנעילת הגישה שלו. ההיכל סגור לציבור.</p>
+  </>;
+}
+
+function TreeStations({station, onReady}) {
+  const location = useLocation();
+  const [state,set] = useState(null);
+  const [attempt,retry] = useState(0);
+  useEffect(()=>{
+    const controller = new AbortController();
+    readStationIndex({admin:true,signal:controller.signal}).then(rows=>{
+      if (!controller.signal.aborted) set({rows});
+    }).catch(()=>{if (!controller.signal.aborted) set({failed:true});});
+    return ()=>controller.abort();
+  },[attempt]);
+  useEffect(()=>{if (state) onReady(true);},[state,onReady]);
+  if (!state) return <p role="status" data-world-return-pending="tree">בודק את זהויות הספירות…</p>;
+  if (state.failed) return <button className="sod29-action" onClick={()=>{set(null);retry(n=>n+1);}}>טעינת הספירות נכשלה · ניסיון נוסף</button>;
+  const selected = state.rows.find(r=>r.id===station);
+  const here = worldReturnLinkState(location.pathname+location.search);
+  return <section data-world-stations="">
+    <h3>עץ החיים · עשר הספירות</h3>
+    <p>בחרו ספירה לפתיחת הקשרים בעץ ולאיתור אזכורים בחילוץ המחקר. דעת מוצגת בנפרד ותלויה במקור.</p>
+    <nav className="sod29-actions" aria-label="בחירת ספירה בעץ החיים">
+      {state.rows.map(item=><Link className="sod29-action" key={item.id} aria-current={station===item.id ? "page" : undefined}
+        to={treeHref+"&station="+item.id} state={here}>{item.title}{item.sourceDependent && " · לפי מקור"}</Link>)}
+    </nav>
+    {!state.rows.length && <p>אין זהויות זמינות בהרשאה הנוכחית.</p>}
+    {station && !selected && <p role="alert">הספירה המבוקשת אינה זמינה בקריאה זו.</p>}
+    {selected && <article className="sod29-card" key={selected.id} id={"world-station-"+selected.id} data-world-return-anchor="">
+      <h3>{selected.title}</h3>
+      <Link className="sod29-action" data-world-return-control={"station-"+selected.id} to={selected.href} state={here}>
+        לקשרים המתועדים של {selected.title}</Link>
+      <WorldLens family="entity" item={selected}/>
+    </article>}
+  </section>;
+}
+
+function LetterReading({word}) {
+  const navigate = useNavigate();
+  return <section>
+    <h3>אותיות, אנגרמות, נוטריקון ושיטת המפתח</h3>
+    <form className="sod29-actions" onSubmit={e=>{
+      e.preventDefault();
+      navigate(letterHref(e.currentTarget.elements.word.value));
+    }}>
+      <input name="word" aria-label="מילה בעברית" required pattern="[א-ת]+" maxLength={120} defaultValue={word} autoComplete="off"/>
+      <button className="sod29-action">פתיחת כלי האותיות למילה</button>
+    </form>
+    {!/^[א-ת]{1,120}$/u.test(word) ? <p>יש להזין מילה אחת באותיות עבריות ללא ניקוד.</p> :
+      <React.Suspense fallback={<p data-world-return-pending="letters">טוען כלי מחקר…</p>}>
+        <RegularEvidence text={word}/>
+        <LetterTools key={word} expression={word} showDecomposition/>
+        {(word.length<2 || word.length>6) && <p>נוטריקון במקרא זמין למילים באורך שתיים עד שש אותיות.</p>}
+      </React.Suspense>}
+  </section>;
+}
+
+function MapReading({mode,params}) {
+  const location = useLocation();
+  const [ready,onReady] = useState(false);
+  useReturnPlace({entryKey:location.key,ready:mode !== "sephirot" || ready});
+  return <section className="sod29-section" data-world-reader-private="true" data-world-map={mode}>
+    <h2>כל הידע בעולם</h2>
+    <nav className="sod29-actions" aria-label="קטלוג העולם">
+      <Link className="sod29-action" to="/world">לעולם</Link>
+      {mode !== "index" ? <Link className="sod29-action" to={mapHref}>למפת היכולות</Link> :
+        Object.entries({...families,...management}).map(([key,label])=>
+          <Link key={key} className="sod29-action" data-world-family={key} to={url(key,0)}>{label}</Link>)}
+    </nav>
+    {mode === "index" ? <KnowledgeMap/> : mode === "sephirot" ?
+      <TreeStations station={params.get("station")} onReady={onReady}/> : <LetterReading word={params.get("q") || ""}/>}
+  </section>;
+}
+
 export default function WorldAccess2029() {
+  const { isAdmin, loading, user } = useAuth();
+  const {search,key} = useLocation();
+  const params = new URLSearchParams(search);
+  const mode = params.get("map")==="1" ? "index" : params.get("lens");
+  if (!reviewMap || !["index","sephirot","letters"].includes(mode)) return <Catalog/>;
+  if (loading) return <p role="status">בדיקת הרשאה…</p>;
+  if (isAdmin !== true || !user?.id) return <p>נדרשת הרשאת מנהל למפת הבדיקה. <Link to={url("number",0)}>לקטלוג העולם</Link></p>;
+  return <MapReading key={JSON.stringify([user.id,key,search])} mode={mode} params={params}/>;
+}
+
+function Catalog() {
   const { isAdmin, loading, user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -57,6 +168,7 @@ export default function WorldAccess2029() {
   }, [key, attempt, authorized, invalid]);
   return <section className="sod29-section" aria-label="גישה לכל הידע">
     <div className="sod29-section-head"><h2>כל הידע בעולם</h2><Link className="sod29-action" to="/world">לעולם</Link></div>
+    {reviewMap && allowed && <Link className="sod29-action" to={mapHref}>מפת יכולות העולם</Link>}
     <div className="sod29-actions">{Object.entries(options).map(([k, title]) => <Link key={k} to={url(k, 0)}
       className={"sod29-action" + (family === k ? " primary" : "")} aria-current={family === k ? "page" : undefined}>{title}</Link>)}</div>
     {loading && restricted ? <p role="status">בדיקת הרשאה…</p> : !authorized ? <p>נדרשת הרשאה לצפייה בחומר הזה.</p> : <>
