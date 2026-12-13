@@ -22,6 +22,11 @@ function recordedRegular(row, expression) {
     ? detail[expression].רגיל : null;
 }
 
+// An underscore joining Hebrew letters is a display separator in scripture evidence.
+export function normalizeScriptureLookupSeparators(expression) {
+  return expression.replace(/(?<=[א-ת])_(?=[א-ת])/gu, "-");
+}
+
 function arithmeticStep(expression, value) {
   return { expression, value, method: null, kind: "arithmetic" };
 }
@@ -69,8 +74,10 @@ export function projectStructuredFindingEvidence(row, { sourceText, sourceHref }
   if (!["approved", "canonical"].includes(row.status) || row.engine_verified !== true || !integer(row.value)) return null;
 
   const terms = list(row.terms).map(text);
+  const scripture = terms.length === 1 && /פסוק/.test(row.statement) && terms[0].includes(" ");
   if (terms.length < 1 || terms.length > 2 || terms.some((term) => !term || term.length > 120 || !orderedLetters(term)
-    || /[^א-ת֑-ׇ\s"'׳״\u05be-]/u.test(term) || !sourceContainsFindingExpression(sourceText || row.statement, term)
+    || /[^א-ת֑-ׇ\s"'׳״\u05be-]/u.test(scripture ? normalizeScriptureLookupSeparators(term) : term)
+    || !sourceContainsFindingExpression(sourceText || row.statement, term)
     || recordedRegular(row, term) !== row.value)) return null;
 
   const letters = terms.map(orderedLetters);
@@ -86,7 +93,7 @@ export function projectStructuredFindingEvidence(row, { sourceText, sourceHref }
   if (/פלינדרום/.test(row.statement) && forward.length > 1 && forward === backward) {
     return { kind: "palindrome", expression, forward, backward, value: row.value };
   }
-  if (/פסוק/.test(row.statement) && expression.includes(" ")) {
+  if (scripture) {
     return { kind: "scripture", expression, value: row.value };
   }
   return null;
