@@ -2638,6 +2638,8 @@ async function runRazielCurrentContent(desc: { kind: "post" | "topic"; slug: str
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   let activeTrace: OperationalTraceHandle | null = null;
+  // Scoped to this request, never read from the client. A dropped handler leaves only an expiring hold.
+  let nameHold: { p_ticket: string; p_day: string; p_keys: string[] } | null = null;
   try {
     const body = await req.json().catch(() => ({}));
     const engine = String(body?.engine || "claude").toLowerCase() === "gemini" ? "gemini" : "claude";
@@ -4189,6 +4191,9 @@ Deno.serve(async (req: Request) => {
     // (a malformed request never costs a quota unit), and the evidence is read from the canonical engine below — the client's `facts` is ignored.
     const nameParsed = parseNameReadingRequest(body) as any;
     if (nameParsed.ok === false) return json({ analysis: null, engine, error: nameParsed.error, reading_contract: NAME_READING_CONTRACT });
+    if (nameParsed.legacy && kind === "name_lab" && (body?.contract === NAME_READING_CONTRACT || Object.hasOwn(body, "name_request"))) {
+      return json({ analysis: null, engine, error: "name_request_required", reading_contract: NAME_READING_CONTRACT });
+    }
     const nameReq = nameParsed.ok === true ? nameParsed.request : null;
     let facts = nameReq ? "" : String(body?.facts || "").slice(0, isCollection ? 3500 : 2000);
     const again = !!body?.again;
@@ -4243,7 +4248,7 @@ Deno.serve(async (req: Request) => {
     }
     const budgetIdentity = nameReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
     const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
-    const gate = await traceRpc("fn_capability_execution_gate_v1", {
+    const gateArgs = {
       p_capability: `ai-analyze:${kind || "analyze"}`,
       // Name readings are locked server-side through the existing site_flags gate (a missing flag fails closed: unknown_flag).
       p_flag_key: nameReq ? NAME_READING_FLAG : null,
@@ -4254,7 +4259,27 @@ Deno.serve(async (req: Request) => {
       p_budget_kind: "ai_quota",
       p_budget_tier: tier,
       p_budget_limit_override: budgetLimitOverride,
-    });
+    };
+    // The service-only wrapper calls the same gate for both keys in one transaction.
+    // No extra counter. Neither a rejected guest nor an invalid answer consumes a unit.
+    const ip = nameReq && tier === "anon" && identity.startsWith("v:") ? serverClientIp(req) : null;
+    const network = ip ? {
+      p_identity: nameReadingBudgetKey(`ip:${ip}`),
+      p_budget_tier: "anon",
+      p_budget_limit_override: NAME_READING_QUOTA.guestIpDaily,
+    } : null;
+    const ticket = nameReq && tier !== "admin" ? crypto.randomUUID() : null;
+    const gate = ticket
+      ? await traceRpc("name_reading_hold_v1", { p_ticket: ticket, p_gate: gateArgs, p_network: network })
+      : await traceRpc("fn_capability_execution_gate_v1", gateArgs);
+    if (ticket && gate?.allowed === true) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(gate.hold_day || "")) {
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "gate_unavailable");
+        return json({ analysis: null, engine, error: "gate_unavailable" });
+      }
+      nameHold = { p_ticket: ticket, p_day: gate.hold_day,
+        p_keys: network ? [budgetIdentity, network.p_identity] : [budgetIdentity] };
+    }
     const gateEndedAt = new Date().toISOString();
     const gateAllowed = gate?.allowed === true;
 
@@ -4324,33 +4349,6 @@ Deno.serve(async (req: Request) => {
           : "הגישה ליכולת הזו אינה זמינה לחשבון הנוכחי.",
         trace_id: activeTrace?.traceId || null,
       }, 200);
-    }
-
-    // Name readings, guests only: a visitor_id is chosen by the client, so clearing storage or sending a new id would otherwise mint a fresh free reading.
-    // The server therefore also counts the guest per network address (a small daily ceiling, so a shared network is not locked out by one person) in the
-    // same server gate (fn_capability_execution_gate_v1 → ai_quota_check / ai_usage) — never a parallel quota decision. Taken only after the visitor unit
-    // was granted; a registered account or an admin never reaches it. The gate is a safety boundary: if it is unavailable the reading fails closed.
-    if (nameReq && tier === "anon" && !identity.startsWith("ip:")) {
-      const ip = serverClientIp(req);
-      const ipGate = ip ? await traceRpc("fn_capability_execution_gate_v1", {
-        p_capability: `ai-analyze:${kind || "analyze"}`,
-        p_flag_key: null,
-        p_required_entitlement: "public",
-        p_user_ref: null,
-        p_visitor: null,
-        p_identity: nameReadingBudgetKey(`ip:${ip}`),
-        p_budget_kind: "ai_quota",
-        p_budget_tier: "anon",
-        p_budget_limit_override: NAME_READING_QUOTA.guestIpDaily,
-      }) : null;
-      if (ip && !ipGate) {
-        await finishOperationalTrace(activeTrace, "failed_with_reason", "gate_unavailable");
-        return json({ analysis: null, engine, error: "gate_unavailable", message: "בדיקת הגישה והתקציב אינה זמינה כרגע. נסו שוב בעוד רגע.", trace_id: activeTrace?.traceId || null }, 200);
-      }
-      if (ipGate && ipGate.allowed !== true) {
-        await finishOperationalTrace(activeTrace, "access_filtered", "quota");
-        return json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: NAME_READING_QUOTA.guest, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
-      }
     }
 
     // G3 Replayable Golden: the existing ai-analyze path now emits an explicit
@@ -4523,8 +4521,8 @@ Deno.serve(async (req: Request) => {
     const nameViolationsOf = (res: any): string[] => {
       if (res.error) return [];
       const v = nameReadingViolations(res.text || "", { allowedQuotes: nameAllow?.allowedQuotes || [], permittedNumbers: nameAllow?.permittedNumbers || new Set<string>(), labels: nameLabels });
-      if (!res.text) v.push("empty");
-      if (res.stop_reason === "max_tokens") v.push("truncated");
+      if (!res.text?.trim()) v.push("empty");
+      if (res.stop_reason !== "end_turn") v.push("truncated");
       return v;
     };
     const callNameGuarded = async (prompt: string) => {
@@ -4736,10 +4734,29 @@ Deno.serve(async (req: Request) => {
         privacy: { redactionApplied: true, rawPrivatePayloadLogged: false },
       },
     });
+    // Construct the exact client envelope first. Every earlier exit releases both holds.
+    const ready = json(responseBody);
+    if (nameHold) {
+      if (responseBody.reading_contract !== NAME_READING_CONTRACT || responseBody.reading_kind !== nameReq.kind ||
+          (responseBody.reading_domain || "") !== (nameReq.domain || "") || !responseBody.analysis?.trim()) {
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "invalid_reading");
+        return json({ analysis: null, error: "invalid_reading" });
+      }
+      const receipt = await traceRpc("name_reading_finish_v1", { ...nameHold, p_valid: true });
+      if (receipt?.settled !== true || receipt?.consumed !== true) {
+        // A lost RPC response may hide a committed debit. Deliver the already valid
+        // answer in either case. Releasing the same ticket cannot undo a settled unit.
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "name_settlement_unconfirmed");
+        return json({ ...responseBody, reading_quota: null });
+      }
+      nameHold = null;
+    }
     await finishOperationalTrace(activeTrace, fallbackUsed ? "degraded_fallback" : "success", fallbackUsed ? "numeric_truth_guard_fallback" : null);
-    return json(responseBody);
+    return ready;
   } catch (e) {
     await finishOperationalTrace(activeTrace, "failed_with_reason", "unhandled_exception");
     return json({ analysis: null, error: String(e).slice(0, 200), trace_id: activeTrace?.traceId || null }, 200);
+  } finally {
+    if (nameHold) await traceRpc("name_reading_finish_v1", { ...nameHold, p_valid: false });
   }
 });
