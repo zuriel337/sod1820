@@ -75,6 +75,14 @@ async function existsInStorage(path: string): Promise<boolean> {
   const r = await fetch(`${SUPABASE_URL}/storage/v1/object/info/public/${BUCKET}/${path}`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } });
   return r.ok;
 }
+// A public object already in this project's media bucket is an existing
+// source. Changing its folder is a reference migration, never an upload.
+function isStoredMedia(src: string) {
+  const url = new URL(src);
+  const project = new URL(SUPABASE_URL);
+  if (url.origin !== project.origin && url.origin !== project.origin.replace(".supabase.co", ".storage.supabase.co")) return false;
+  return decodeURIComponent(url.pathname).replace(/\/+/g, "/").startsWith(`/storage/v1/object/public/${BUCKET}/`);
+}
 function validSource(src: string) { try { return new URL(src).protocol === "https:"; } catch { return false; } }
 function validDest(dest: string) { return !!dest && !dest.startsWith("/") && !dest.includes("..") && dest.length <= 500; }
 function contentLooksLikeHtml(contentType: string) {
@@ -167,6 +175,10 @@ async function fetchResolvedMedia(
   const headers = new Headers();
   if (rangeProbe) headers.set("Range", "bytes=0-0");
   const response = await fetch(resolution.mediaUrl, { method: "GET", headers, redirect: "follow" });
+  if (response.url && isStoredMedia(response.url)) {
+    await response.body?.cancel();
+    throw new Error("existing_source_requires_reuse");
+  }
   return { response, finalUrl: response.url || resolution.mediaUrl };
 }
 
@@ -192,6 +204,11 @@ Deno.serve(async (req: Request) => {
       const out: Record<string, unknown> = { src, dest };
       try {
         if (!validSource(src) || !validDest(dest)) { out.status = "invalid_input"; results.push(out); continue; }
+        if (isStoredMedia(src)) {
+          out.status = "existing_source_requires_reuse";
+          results.push(out);
+          continue;
+        }
         if (await existsInStorage(dest)) { out.status = "already_exists"; results.push(out); continue; }
 
         let resolution: ResolvedSource;

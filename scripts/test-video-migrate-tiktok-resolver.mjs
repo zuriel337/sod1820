@@ -166,4 +166,30 @@ assert.match(migrateSource, /TransformStream/);
 assert.match(migrateSource, /source_too_large/);
 assert.match(migrateSource, /deleteFromStorage/);
 
-console.log("PASS video-migrate TikTok resolver + direct-source compatibility guards");
+
+// Execute the existing Edge handler locally with no network or credentials.
+let handle, calls=0;
+const host="https://fixture.supabase.co";
+const previousFetch=globalThis.fetch;
+const previousDeno=globalThis.Deno;
+try {
+  globalThis.Deno={env:{get:key=>key==="SUPABASE_URL"?host:"fixture"},serve:fn=>{handle=fn;}};
+  globalThis.fetch=async()=>{ calls++; throw Error("unexpected network request"); };
+  await import("../supabase/functions/video-migrate/index.ts");
+  for (const dry_run of [true,false]) {
+    const items=[host,host.replace(".supabase.",".storage.supabase.")].map(base=>({
+      src:base+"/storage/v1/object/public/media/old/original.mp4?download=1", dest:"new/original.mp4"
+    }));
+    const response=await handle(new Request("https://fixture.test",{method:"POST",headers:{"x-fb-admin-key":"fixture"},body:JSON.stringify({items,dry_run})}));
+    const result=await response.json();
+    assert.deepEqual(result.results.map(row=>row.status),items.map(()=>"existing_source_requires_reuse"));
+    assert.equal(result.summary.uploaded,0);
+    assert.equal(result.summary.failed,items.length);
+    assert.equal(calls,0);
+  }
+} finally {
+  globalThis.fetch=previousFetch;
+  if (previousDeno===undefined) delete globalThis.Deno;
+  else globalThis.Deno=previousDeno;
+}
+console.log("PASS video-migrate resolver, direct sources and stored media reuse guard");

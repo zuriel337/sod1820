@@ -60,3 +60,18 @@ test("no site-updates window opens by itself on a Post; other reading pages keep
   const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame2029.jsx", import.meta.url), "utf8");
   assert.match(frame, /eligible: !authLoading && !user && surface !== "post" && guestNewsletterRoute2029\(location\.pathname\)/, "an original Post address (surface post) is excluded too");
 });
+
+test("verified viewing sibling is the only automatic source, including the first document", async () => {
+  const { postArticleSourceHtml2029 } = await import("../src/lib/research/postArticlePipeline2029.js");
+  const original = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/video/2026/12/a3ca89c1-8456-4d9c-a708-33f9d58165db/original.mp4";
+  const markup = (src, mode="view") => `<video controls preload="metadata" data-sod-playback="${mode}"><source src="${src}" type="video/mp4"></video><a href="${src}">מקור</a>`;
+  const doc = parse(postArticleSourceHtml2029(markup(original)));
+  assert.equal(doc.querySelector("video").preload, "none");
+  assert.equal(doc.querySelectorAll("source").length, 1);
+  assert.equal(doc.querySelector("source").src, original.replace("original.mp4","derivatives/view.mp4"));
+  assert.equal(doc.querySelector("a").href, original);
+  for (const src of [original+"?version=1", original.replace("media/","gallery/"), original.replace("linswmnnkjxvweumprav","other")]) {
+    assert.equal(parse(postReadingHtml2029(markup(src))).querySelector("source").src, src);
+  }
+  assert.equal(parse(postReadingHtml2029(markup(original,"h264"))).querySelector("source").src, original);
+});
