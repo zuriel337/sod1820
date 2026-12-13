@@ -4,7 +4,7 @@ import { loadPublicOrGeulaCollection2029 } from "../../lib/publicContinuityReade
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 
-export default function HomeOrGeulaStories2029() {
+function usePublicStories() {
   const [state, setState] = useState({ status: "loading", items: [] });
   useEffect(() => {
     const controller = new AbortController();
@@ -13,6 +13,19 @@ export default function HomeOrGeulaStories2029() {
       .catch(() => { if (!controller.signal.aborted) setState({ status: "failed", items: [] }); });
     return () => controller.abort();
   }, []);
+  return state;
+}
+
+const ChatRail = React.lazy(() => import("./OrGeulaSourceShortcut2029.jsx").then(m => ({ default: m.ChatStoryRail2029 })));
+
+export function ChatStories2029() {
+  const state = usePublicStories();
+  if (state.status !== "loading" && !state.items.length) return null;
+  return <ChatRail items={state.items} />;
+}
+
+export default function HomeOrGeulaStories2029() {
+  const state = usePublicStories();
   if (!state.items.length) return <p className="h29-note" role="status">{state.status === "loading" ? "פותחים את הפרקים…" : state.status === "failed" ? "לא הצלחנו לטעון את הפרקים כרגע." : "אין פרקים להצגה כרגע."}</p>;
   return <ul className="h29-story-rail" aria-label="הפרקים האחרונים של אור הגאולה">
     {state.items.slice(0, 6).map(item => <li key={item.id}>

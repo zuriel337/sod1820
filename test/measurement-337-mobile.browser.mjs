@@ -16,14 +16,20 @@ const result = await build({
     import React from "react";
     import { createRoot } from "react-dom/client";
     import { MemoryRouter } from "react-router-dom";
-    import Shortcut from "./src/components/experience2029/OrGeulaSourceShortcut2029.jsx";
+    import Shortcut, { ChatStoryRail2029 } from "./src/components/experience2029/OrGeulaSourceShortcut2029.jsx";
     import { postDestinationToken } from "./src/lib/measurementNav2029.js";
     globalThis.hashPost = href => postDestinationToken(href, location.href);
     const ref = "channel_updates:12345678-1234-4321-9876-123456789abc";
     const item = {id:"channel:fixture", kind:"source", sourceKind:"channel_update", publicState:"published_channel_update", mediaHref:${JSON.stringify(mediaUrl)},
       channel:"or-geula", label:"פריט בדיקה", fullText:"פריט בדיקה ציבורי", sourceRef:ref, at:new Date().toISOString()};
     const entry = new URLSearchParams(location.search).get("entry");
-    createRoot(document.querySelector("main")).render(<MemoryRouter><Shortcut entry={entry} feed={{expandedRows:[{id:item.id,title:item.label,item}]}} /></MemoryRouter>);
+    const movie = item.mediaHref.replace(".wav", ".mp4");
+    const first = { ...item, sourceRef:ref.replace(/c$/, "f"), mediaKind:"video", mediaHref:movie, posterHref:movie, title:"סרטון א" };
+    const second = { ...item, sourceRef:ref.replace(/c$/, "d"), title:"כותרת מהקורא", text:"https://youtu.be/dQw4w9WgXcQ", mediaHref:null };
+    const stories = [first, first, { ...second, seoHeld:true, sourceRef:ref.replace(/c$/, "e") }, second];
+    createRoot(document.querySelector("main")).render(<MemoryRouter>{entry === "rail"
+      ? <ChatStoryRail2029 items={stories} />
+      : <Shortcut entry={entry} feed={{expandedRows:[{id:item.id,title:item.label,item}]}} />}</MemoryRouter>);
   ` },
   bundle: true, write: false, format: "iife", outfile: "bundle.js", loader: { ".css": "empty" },
   define: { "import.meta.env": "{}", "process.env.NODE_ENV": "\"production\"" },
@@ -55,6 +61,7 @@ try {
     await page.goto(`http://127.0.0.1:${server.address().port}/post/source?entry=${entry}`);
     const shortcut = page.getByRole("button",{name:"סטורי אור הגאולה"});
     const before = mediaRequests;
+    await page.waitForFunction(() => globalThis.events?.some(e => e.event === "impression"));
     await shortcut.tap();
     const dialog = page.getByRole("dialog");
     // The fixture runs without the production fonts. Check the native dialog
@@ -71,7 +78,7 @@ try {
     await dialog.waitFor({state:"hidden"});
     const events = await page.evaluate(() => globalThis.events);
     assert.deepEqual(events.filter(event => event.surface === "story_2029").map(event => [event.surface,event.event,event.props.entry_surface]), [
-      ["story_2029","impression",entry],["story_2029","viewer_open",entry],["story_2029","close",entry],
+      ["story_2029","impression",entry],["story_2029","viewer_open",entry],["story_2029","item_view",entry],["story_2029","close",entry],
     ]);
     const playback = events.filter(event => event.event === "playback_summary");
     assert.equal(playback.length, 1);
@@ -82,6 +89,47 @@ try {
     assert.equal(await page.evaluate(() => hashPost("/post/source#footnote")), null);
     console.log(`PASS mobile ${entry}: public Now item, shared detail, touch open/close and canonical link token`);
   }
+  const dialog = page.getByRole("dialog");
+  const requests = [];
+  await page.route("https://**", route => {
+    requests.push(route.request().url());
+    return route.abort();
+  });
+  await page.goto(`http://127.0.0.1:${server.address().port}/community/chat?entry=rail`);
+  const cards = page.locator("[data-story-index]");
+  await page.waitForFunction(() => globalThis.events?.filter(e => e.event === "impression").length === 2);
+  assert.equal(await cards.count(), 2);
+  assert.equal(await page.locator(".og29-rail a").count(), 0);
+  await cards.first().tap();
+  await dialog.locator(".sod29-nowpub-play").waitFor();
+  assert.equal(await dialog.locator("video").count(), 0);
+  const next = dialog.locator("footer button").last();
+  await next.tap();
+  await dialog.locator("[data-external-video]").waitFor();
+  assert.equal(await dialog.locator("header strong").textContent(), "כותרת מהקורא");
+  assert.equal(await dialog.locator("iframe").count(), 0);
+  await dialog.locator("footer button").first().tap();
+  await dialog.locator(".sod29-nowpub-play").waitFor();
+  await next.tap();
+  await dialog.locator("[data-external-video]").waitFor();
+  await next.tap();
+  await dialog.waitFor({ state:"hidden" });
+  await page.waitForFunction(() => !history.state?.orGeulaStory);
+  assert.equal(requests.some(url => /\.mp4|\/embed\//.test(url)), false);
+  const sequence = await page.evaluate(() => globalThis.events.filter(e => e.surface === "story_2029"));
+  assert.deepEqual(sequence.map(e => e.event), ["impression","impression","viewer_open","item_view","next","item_view","prev","next","complete","close"]);
+  assert.deepEqual(sequence.filter(e => e.event === "item_view").map(e => e.props.index), [1,2]);
+  for (const { props } of sequence) {
+    assert.equal(props.entry_surface, "chat");
+    assert.equal(props.content_world, "or_geula");
+    assert.equal("title" in props || "text" in props, false);
+  }
+  await cards.first().tap();
+  await dialog.waitFor();
+  await page.goBack();
+  await dialog.waitFor({state:"hidden"});
+  assert.equal(new URL(page.url()).pathname,"/community/chat");
+  console.log("PASS mobile chat story sequence, title, media deferral, unique views, completion and browser back");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));
