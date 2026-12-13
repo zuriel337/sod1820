@@ -5,11 +5,11 @@ import { randomUUID } from 'node:crypto';
 import { startFixture } from './helpers/authBrowserFixture.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-test('mobile author card, public photo revocation and page two reply survive Back and reload', {timeout:240000}, async t => {
+async function historyFixture(t, beforeNextPage, length=40) {
   const id = randomUUID();
   const photo = 'https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/fixture/poster.png';
   const account = {id, display_name:'בדיקה', avatar_url:photo, contributors:[]};
-  const rows = Array.from({length:40}, (_,i)=>({
+  const rows = Array.from({length}, (_,i)=>({
     id:randomUUID(), author_user_id:id, author_name:account.display_name, parent_id:null,
     status:'approved', origin:'community_2029', body:'הודעת בדיקה '+i,
     created_at:new Date(Date.UTC(2026,0,1,0,0,40-i)).toISOString()
@@ -32,13 +32,19 @@ test('mobile author card, public photo revocation and page two reply survive Bac
     }
     if (op==='research_contributions') {
       const start = Number(params.get('offset'));
+      if (start > 0) await beforeNextPage?.();
       const end = start + Number(params.get('limit') || 20);
-      return {body:rows.slice(start,end),headers:{'content-range':start+'-'+(end-1)+'/40','access-control-expose-headers':'content-range'}};
+      return {body:rows.slice(start,end),headers:{'content-range':start+'-'+(end-1)+'/'+length,'access-control-expose-headers':'content-range'}};
     }
     return null;
   }});
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:fixture.chromiumArgs,env:fixture.browserEnv});
   t.after(async()=>{await browser.close();await fixture.close();});
+  return {browser,fixture,id,rows,account,photo,root,reply,reads:()=>profileReads};
+}
+
+test('mobile author card, public photo revocation and page two reply survive Back and reload', {timeout:240000}, async t => {
+  const {browser,fixture,id,rows,account,photo,root,reply,reads} = await historyFixture(t);
   const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,locale:'he-IL',ignoreHTTPSErrors:true});
   page.setDefaultTimeout(30000);
   const first = selector=>page.locator(selector).first();
@@ -63,14 +69,14 @@ test('mobile author card, public photo revocation and page two reply survive Bac
   assert.match(stats,/40/);
   assert.doesNotMatch(stats,/הקורא הציבורי עדיין|החיבור המלא|עדיין לא נמדד/);
   await first('.pc-person-toggle').tap();
-  const beforeMore = profileReads;
+  const beforeMore = reads();
   await first('.sod29-community-profile button.sod29-community-load').tap();
   const verifyPage = async () => {
     await items.nth(39).waitFor();
     assert.deepEqual(await items.evaluateAll(list=>list.map(el=>el.id)),rows.map(r=>'message-'+r.id));
   };
   await verifyPage();
-  assert.equal(profileReads,beforeMore);
+  assert.equal(reads(),beforeMore);
   assert.equal(await avatars.locator('img').count(),39);
   await first('[data-open-thread="'+reply.id+'"]').tap();
   const exact = '#message-'+reply.id;
@@ -151,3 +157,57 @@ test('member chat mounts its actionable feed only once across delayed profile re
   assert.equal(reads,1);
   assert.ok(await page.getByRole('button',{name:'אהבתי',exact:true}).evaluate(el=>el===window.firstLike && !el.disabled));
 });
+
+for (const mobile of [true,false]) {
+  test(`slow profile pagination keeps CLS and scroll stable on ${mobile?'mobile':'desktop'}`, async t=>{
+    let release;
+    const pending = new Promise(resolve=>{ release=resolve; });
+    const {browser,fixture,id} = await historyFixture(t,()=>pending,41);
+    const page = await browser.newPage({
+      viewport:mobile?{width:390,height:844}:{width:1280,height:900},
+      hasTouch:mobile,isMobile:mobile,locale:'he-IL',ignoreHTTPSErrors:true
+    });
+    await page.addInitScript(()=>{
+      localStorage.setItem('sod_legacy_newsletter_invite_until',String(Date.now()+86400000));
+      if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return;
+      window.profileCLS = 0;
+      let start, last, score=0;
+      new PerformanceObserver(list=>{
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          const time=entry.startTime;
+          if (last===undefined || time-last>=1000 || time-start>=5000) {
+            start=time;
+            score=0;
+          }
+          last=time;
+          score+=entry.value;
+          window.profileCLS=Math.max(window.profileCLS,score);
+        }
+      }).observe({type:'layout-shift',buffered:true});
+    });
+    await page.goto(fixture.origin+'/community/chat?member=user%3A'+id+'#messages',{waitUntil:'domcontentloaded'});
+    const items = page.locator('.sod29-community-profile article[id^="message-"]');
+    const more = page.locator('.sod29-community-profile button.sod29-community-load');
+    const position = ()=>items.nth(19).evaluate(el=>[el.getBoundingClientRect().top,scrollY]);
+    await items.nth(19).waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>Promise.allSettled(document.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished)));
+    await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const before = await position();
+    try {
+      if (mobile) await more.tap(); else await more.click();
+      await page.locator('#messages[aria-busy="true"]').waitFor();
+      // Keep the response outside Chromium's recent-input exclusion.
+      await page.waitForTimeout(700);
+      assert.deepEqual(await position(),before);
+    } finally { release(); }
+    await items.nth(39).waitFor();
+    await page.waitForTimeout(350);
+    assert.ok(await more.isVisible());
+    assert.deepEqual(await position(),before);
+    const cls = await page.evaluate(()=>window.profileCLS);
+    t.diagnostic('profile CLS '+cls);
+    assert.ok(Number.isFinite(cls) && cls<=0.1);
+  });
+}

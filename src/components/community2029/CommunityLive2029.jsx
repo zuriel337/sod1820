@@ -434,7 +434,7 @@ export function PublicCommunityActivity2029({ portrait, renderHistoryAction, row
   const messageActions = useCommunityMessageActions2029(rows, onMessagesChanged);
   const firstLabel = firstAt ? bilingualDateLabel(firstAt) : "";
   const facts = [count != null ? `${countLabel(count)} ${itemLabel}` : "", firstLabel ? `הודעה מתועדת בצ׳אט מאז ${firstLabel}` : "", likesTotal != null ? `👍 ${countLabel(likesTotal)} ${likesSource === "verified_archive_profile_baseline" ? "לייקים בפרופיל המקור" : "לייקים בהודעות"}` : ""].filter(Boolean);
-  return <div id="messages" style={{ scrollMarginTop: 90 }} className="sod29-community-profile" aria-busy={loading || loadingMore}>
+  return <div id="messages" style={{ scrollMarginTop: 90 }} className={`sod29-community-profile${loadingMore || (loading && !rows.length) ? " is-loading-page" : ""}`} aria-busy={loading || loadingMore}>
     {facts.length || fullHref ? <div className="sod29-community-profile-section">
       {facts.length ? <div><p>{facts.join(" · ")}</p></div> : null}
       {fullHref ? <Link className="sod29-community-secondary" to={fullHref}>לעמוד הכותב המלא בקהילה ←</Link> : null}
@@ -444,7 +444,8 @@ export function PublicCommunityActivity2029({ portrait, renderHistoryAction, row
     {messageActions.principalKey && messageActions.state === "unavailable" ? <p role="status">אפשרויות העריכה אינן זמינות כרגע. <button type="button" className="sod29-community-secondary" onClick={messageActions.retry}>ניסיון נוסף</button></p> : null}
     <div className="sod29-community-feed">{rows.map((row) => <LiveMessage key={row.id} row={row} historyAction={renderHistoryAction?.(row)} accountProfiles={NO_ACCOUNT_PROFILES} showSource onReply={onReply} formatDate={formatActivityDate} linkAuthor={false} portrait={row.matchesProfile ? portrait : null} messageActions={messageActions} />)}</div>
     {!loading && !error && !rows.length ? <p className="sod29-community-end">אין הודעות ציבוריות משויכות.</p> : null}
-    {hasMore && onLoadMore ? <button className="sod29-community-load" type="button" disabled={loadingMore} onClick={onLoadMore}>{loadingMore ? "טוען…" : "עוד הודעות"}</button> : null}
+    {/* Each page has its own control. Don't move the previous button across the new rows. */}
+    {hasMore && onLoadMore ? <button key={rows.length} className="sod29-community-load" type="button" disabled={loadingMore} onClick={onLoadMore}>{loadingMore ? "טוען…" : "עוד הודעות"}</button> : null}
   </div>;
 }
 
