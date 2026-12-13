@@ -127,6 +127,7 @@
     "השהיית תנועת המטריצה",
     "חזרה לשיחה",
     "חיפוש",
+    "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
@@ -340,6 +341,7 @@
     "חיפוש",
     "חפש",
     "טען שיטות מהמנוע",
+    "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
     "לכל השיחות",
@@ -383,8 +385,7 @@
     "צירוף קובץ או סרטון",
     "קו תחתון",
     "רגיל",
-    "רישום המכשיר הזה",
-    "רענון מהמקור"
+    "רישום המכשיר הזה"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -683,6 +684,7 @@
     "🗺 עולם"
    ],
    "tests": [
+    "test/allowlist-measurement-20261127.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -693,8 +695,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs",
-    "test/home-living-337-2029.test.mjs"
+    "test/home-live-updates-2029.test.mjs"
    ]
   },
   {
@@ -1069,6 +1070,7 @@
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
     "חזרה לשיחה",
+    "כל ההודעות בקהילה ←",
     "לכל השיחות",
     "מי סימנו לייק",
     "ניסיון נוסף",
@@ -4017,6 +4019,7 @@
     "הפעל התראות",
     "הקודם",
     "חזרה לשיחה",
+    "כל ההודעות בקהילה ←",
     "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
@@ -4046,6 +4049,7 @@
    "tests": [
     "test/article-first-new-post-2029.browser.mjs",
     "test/auth-2029.browser.py",
+    "test/community-action-row-20261210.browser.mjs",
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-card-cold-entry-2029.browser.py",
@@ -4053,9 +4057,8 @@
     "test/community-dislike-20261115.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-legacy-claim-2029.browser.py",
-    "test/community-legacy-image-previews.browser.py",
-    "test/community-message-images-20261210.browser.mjs"
+    "test/community-history-handoff-337.browser.mjs",
+    "test/community-history-navigation-337.browser.mjs"
    ]
   },
   {
@@ -5362,6 +5365,7 @@
     "העתק קישור",
     "הפעל התראות",
     "חזרה לשיחה",
+    "כל ההודעות בקהילה ←",
     "מי סימנו לייק",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
@@ -5843,6 +5847,7 @@
     "test/measurement-page-view-once-2029.test.mjs",
     "test/number-fullpage-provenance-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
+    "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-release-2029.test.mjs",
     "test/raziel-canonical-navigation-actions.test.mjs",
     "test/system-feed-public-sources-2029.test.mjs",
@@ -5941,10 +5946,10 @@
     "test/community-compact-signed-in-20261101.browser.py",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
+    "test/community-history-handoff-337.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
     "test/personal-replies-community-2029.browser.py",
-    "test/post-comment-transport-2029.browser.mjs",
-    "test/public-reading-full-account-transport.test.mjs"
+    "test/post-comment-transport-2029.browser.mjs"
    ]
   },
   "add_guest_community_message": {
@@ -6500,14 +6505,14 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-action-row-20261210.browser.mjs",
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
+    "test/community-images-acceptance-20261210.browser.mjs",
     "test/community-message-images-20261210.browser.mjs",
     "test/final-preparation-hosted.browser.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/home-preview-binding-hosted-2029.browser.mjs"
    ]
   },
   "community_guest_review": {
@@ -6555,7 +6560,9 @@
     "/community/chat"
    ],
    "tests": [
+    "test/community-action-row-20261210.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
+    "test/community-images-acceptance-20261210.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
   },
@@ -6623,9 +6630,9 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-history-handoff-337.browser.mjs",
     "test/community-legacy-claim-2029.browser.py",
-    "test/community-message-actions-2029.browser.py",
-    "test/community-message-share-2029.browser.py"
+    "test/community-message-actions-2029.browser.py"
    ]
   },
   "community_staff_user_ids_v1": {
@@ -6678,14 +6685,14 @@
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-action-row-20261210.browser.mjs",
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-legacy-image-previews.browser.py",
-    "test/community-message-images-20261210.browser.mjs",
-    "test/community-reading-continuity.browser.py"
+    "test/community-history-handoff-337.browser.mjs",
+    "test/community-images-acceptance-20261210.browser.mjs"
    ]
   },
   "community_tree_hint_set": {
@@ -7025,9 +7032,9 @@
     "test/home-preview-binding-hosted-2029.browser.mjs",
     "test/number-parallel-projection-2029.test.mjs",
     "test/number-projection-shared-reads-2029.test.mjs",
+    "test/number-root-profile-race-2029.browser.cjs",
     "test/one-tree-branch-contract-2029.test.mjs",
-    "test/public-context-labels-2029.browser.py",
-    "test/reality-river-integrated-preview.browser.mjs"
+    "test/public-context-labels-2029.browser.py"
    ]
   },
   "gematria_api": {
@@ -7414,8 +7421,8 @@
     "test/number-parallel-projection-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
     "test/number-projection-shared-reads-2029.test.mjs",
-    "test/reality-river-integrated-preview.browser.mjs",
-    "test/unified-2029-hosted-readonly.browser.mjs"
+    "test/number-root-profile-race-2029.browser.cjs",
+    "test/reality-river-integrated-preview.browser.mjs"
    ]
   },
   "record_referral": {
@@ -7931,6 +7938,7 @@
     "/code"
    ],
    "tests": [
+    "test/els-public-auto.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/els-verify-batch.test.mjs",
     "test/public-reading-full-account-transport.test.mjs"
@@ -8481,7 +8489,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 138
+   "buttonLabels": 139
   },
   "posts": {
    "routes": 9,
@@ -8509,7 +8517,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 50,
    "tableWrites": 31,
-   "buttonLabels": 127
+   "buttonLabels": 130
   },
   "other": {
    "routes": 12,

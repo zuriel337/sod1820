@@ -31,7 +31,8 @@ test("the typist is marked locally before the throttled broadcast", () => {
 test("the attach button explains itself to a guest instead of staying disabled", () => {
   const source = read("./CommunityLive2029.jsx");
   assert.doesNotMatch(source, /disabled=\{sending \|\| !user \|\| attachments\.length >= COMMUNITY_ATTACHMENT_MAX_FILES\}/);
-  assert.match(source, /const clickAttach = \(\) => \{\s*if \(!user\) \{ setGuestAttachHint\(true\)/);
+  assert.match(source, /const guestMustJoin = !user\?\.id \|\| user\.is_anonymous === true/);
+  assert.match(source, /const clickAttach = \(\) => \{\s*if \(guestMustJoin\) \{ setGuestAttachHint\(true\)/);
   assert.equal((source.match(/onClick=\{clickAttach\}/g) || []).length, 2);
   assert.match(source, /data-guest-attach-hint="true"/);
 });

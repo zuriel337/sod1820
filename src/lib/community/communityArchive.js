@@ -1,4 +1,5 @@
 import { REVIEWED_TORAH_TAMIMA_LINK, REVIEWED_SHINSHIN_LINK, REVIEWED_ESTHER_LINK, REVIEWED_AVI_ZOHAR_LINK, REVIEWED_YAKI_LINK, reviewedCommunityAccountId, canonicalCommunityAuthorKey } from "./communityCanonicalIdentity2029.js";
+import { displayAvatarUrl } from "../avatar.js";
 import { supabase } from "../supabase.js";
 import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../publicLaunch2029.js";
 import { getPublicResearchClient } from "../research/researchViewMode.js";
@@ -229,7 +230,7 @@ export function normalizeCommunityRow(row) {
     authorName,
     authorKey: row.author_user_id ? `user:${row.author_user_id}` : canonicalCommunityAuthorKey(contributorId),
     authorUserId: row.author_user_id || null,
-    linkedUserId: contributor?.user_id || reviewedCommunityAccountId(contributorId),
+    linkedUserId: contributor?.user_id || reviewedCommunityAccountId(contributorId) || VERIFIED_OWNER_PAIRS.find(pair => pair.contributorId === contributorId)?.accountId || null,
     avatarUrl: contributor?.avatar_url || null,
     title: row.title || null,
     body: decodeCommunityText(row.body || row.title || ""),
@@ -283,11 +284,13 @@ export async function attachCommunityPostLinks(rows, { client = communityReadCli
   } catch { return rows; }
 }
 
-export async function fetchCommunityArchivePage({ offset = 0, limit = COMMUNITY_PAGE_SIZE, sort = "newest", client = communityReadClient() } = {}) {
+export async function fetchCommunityArchivePage({ deferPostLinks = false, offset = 0, limit = COMMUNITY_PAGE_SIZE, sort = "newest", client = communityReadClient() } = {}) {
   const safeOffset = Math.max(0, Math.trunc(offset));
   const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
   const projected = await readCommunityFeedRpc({ p_offset: safeOffset, p_limit: safeLimit, p_sort: sort === "oldest" ? "oldest" : "newest" }, client);
-  if (projected) return { rows: await attachCommunityPostLinks(projected.map(normalizeCommunityRow), { client }), count: safeOffset === 0 ? projected.length ? knownCount(projected[0].total_count) : 0 : null, nextOffset: safeOffset + projected.length, replyCounts: communityFeedReplyCounts(projected) };
+  const feedRows = async rows => deferPostLinks ? { rows, postLinks: attachCommunityPostLinks(rows, { client }) }
+    : { rows: await attachCommunityPostLinks(rows, { client }) };
+  if (projected) return { ...await feedRows(projected.map(normalizeCommunityRow)), count: safeOffset === 0 ? projected.length ? knownCount(projected[0].total_count) : 0 : null, nextOffset: safeOffset + projected.length, replyCounts: communityFeedReplyCounts(projected) };
   const { data, error, count } = await client
     .from("research_contributions")
     .select("id,parent_id,author_name,author_user_id,title,body,reactions,origin,created_at,author_contributor_id,contributor:contributors!research_contributions_author_contributor_id_fkey(id,user_id,display_name,avatar_url)", { count: safeOffset === 0 ? "exact" : undefined })
@@ -298,7 +301,7 @@ export async function fetchCommunityArchivePage({ offset = 0, limit = COMMUNITY_
     .order("id", { ascending: sort === "oldest" })
     .range(safeOffset, safeOffset + safeLimit - 1);
   if (error) throw error;
-  return { rows: await attachCommunityPostLinks((data || []).map(normalizeCommunityRow), { client }), count: count ?? null, nextOffset: safeOffset + (data || []).length };
+  return { ...await feedRows((data || []).map(normalizeCommunityRow)), count: count ?? null, nextOffset: safeOffset + (data || []).length };
 }
 
 // Corpus-wide text search over every public message and reply. The server
@@ -440,8 +443,8 @@ export async function fetchCommunityAuthorPage(authorKey, { offset = 0, limit = 
   return fetchPublicAuthorActivityPage(authorKey, { offset, limit, filter: "chat", sort, client });
 }
 
-export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, limit = COMMUNITY_PAGE_SIZE, filter = "all", sort = "newest", client = communityReadClient() } = {}) {
-  const identity = await resolveCommunityAuthorIdentity(authorKey, client);
+export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, limit = COMMUNITY_PAGE_SIZE, filter = "all", sort = "newest", client = communityReadClient(), identityRead } = {}) {
+  const identity = await (identityRead || resolveCommunityAuthorIdentity(authorKey, client));
   const safeOffset = Math.max(0, Math.trunc(offset));
   const safeLimit = Math.max(1, Math.min(100, Math.trunc(limit)));
   let base = client
@@ -459,12 +462,20 @@ export async function fetchPublicAuthorActivityPage(authorKey, { offset = 0, lim
     .order("id", { ascending: sort === "oldest" })
     .range(safeOffset, safeOffset + safeLimit - 1);
   if (error) throw error;
-  return { rows: (data || []).map(normalizeCommunityRow).filter((row) => row.body),
+  // Only rows belonging to this exact public identity may inherit its loaded portrait.
+  // An explicit account always takes precedence over a contributor credit.
+  const rows = (data || []).map(row => {
+    const matched = row.author_user_id
+      ? identity.accountIds.includes(row.author_user_id)
+      : identity.contributorIds.includes(row.author_contributor_id);
+    return { ...normalizeCommunityRow(row), matchesProfile: matched };
+  }).filter(row => row.body);
+  return { rows,
     count: Number.isSafeInteger(count) && count >= 0 ? count : null, nextOffset: safeOffset + (data || []).length };
 }
 
-export async function fetchCommunityAuthorSummary(authorKey, { client = communityReadClient() } = {}) {
-  const identity = await resolveCommunityAuthorIdentity(authorKey, client);
+export async function fetchCommunityAuthorSummary(authorKey, { client = communityReadClient(), identityRead } = {}) {
+  const identity = await (identityRead || resolveCommunityAuthorIdentity(authorKey, client));
   const base = () => filterByAuthor(client.from("research_contributions")
     .select("id,created_at,reactions")
     .eq("status", "approved")
@@ -493,11 +504,20 @@ export async function fetchCommunityAuthorSummary(authorKey, { client = communit
   return { firstAt: first?.[0]?.created_at || null, archiveLikes: null };
 }
 
-export async function fetchLinkedAccountProfiles(extraIds = [], { client = communityReadClient() } = {}) {
-  const ids = [...new Set([...Object.values(VERIFIED_ARCHIVE_PROFILES).map((profile) => profile.accountUserId), ...extraIds].filter(Boolean))];
-  const { data, error } = await client.from("users").select("id,display_name,username,avatar_url").in("id", ids);
+export async function fetchLinkedAccountProfiles(extraIds = [], { publicOnly = false, client = publicOnly ? getPublicResearchClient() : communityReadClient() } = {}) {
+  const ids = [...new Set([...(extraIds.length ? extraIds : Object.values(VERIFIED_ARCHIVE_PROFILES).map((profile) => profile.accountUserId))].filter(Boolean))];
+  const { data, error } = await client.from("users").select("id,display_name,username,avatar_url,contributors!contributors_user_id_fkey(public_avatar:dossier_settings->public_avatar,avatar_url,slug,active,locked,building,visibility:dossier_settings->>visibility)").in("id", ids);
   if (error) throw error;
-  return Object.fromEntries((data || []).map((account) => [account.id, account]));
+  // Public client only. Never substitute a session portrait or a stale archive image for an explicit opt-out.
+  return Object.fromEntries((data || []).map(({ contributors, ...account }) => {
+    const choices = (contributors || []).map(row => row.public_avatar).filter(Boolean);
+    const explicit = choices.filter(choice => choice.enabled === true);
+    const hidden = choices.some(choice => choice.enabled === false) || explicit.length > 1;
+    const publicPages = (contributors || []).filter(row => row.slug && row.active && !row.locked && !row.building && (!row.visibility || row.visibility === "public"));
+    const writerPhoto = publicPages.length === 1 ? displayAvatarUrl(publicPages[0].avatar_url) : null;
+    const url = hidden ? null : explicit.length ? displayAvatarUrl(explicit[0].url) : writerPhoto || displayAvatarUrl(account.avatar_url);
+    return [account.id, { ...account, avatar_url: url }];
+  }));
 }
 
 export async function publishCommunityMessage({ body, parentId = null, authorName = null }) {
