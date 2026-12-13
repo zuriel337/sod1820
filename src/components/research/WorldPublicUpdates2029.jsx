@@ -11,6 +11,7 @@ import {
 } from "../../lib/presentation/canonicalPresentation.js";
 import ContentCardDate2029 from "./ContentCardDate2029.jsx";
 
+import { compareWorldProgress } from "../../lib/research/worldDiscoveryStream.js";
 import { useRememberedOpen } from "../../lib/returnPlace2029.js";
 
 function GroupSourceDetails({ item, anchor, onOpen, forcedOpen }) {
@@ -109,8 +110,11 @@ export default function WorldPublicUpdates2029({
   const [filter, setFilter] = useState("all");
   const [limit, setLimit] = useState(initialLimit);
   const activity = useMemo(() => mergeActivity({ items, arrivals, people }), [items, arrivals, people]);
-  const filtered = activity.filter((row) => filter === "all" || activityType(row.item, row.activity) === filter
-    || (filter === "sources" && row.item.kind === "source"));
+  // Preserve the chronology of each lens. Only the combined window prioritizes research.
+  const filtered = filter === "all"
+    ? [...activity].sort((left, right) => compareWorldProgress(left.item, right.item))
+    : activity.filter((row) => activityType(row.item, row.activity) === filter
+      || (filter === "sources" && row.item.kind === "source"));
   const visible = filtered.slice(0, limit);
   const selected = filtered.find(({ item }) => `#${groupSourceAnchor(item)}` === selectedSourceHash && groupSourceAnchor(item));
   if (selected && !visible.includes(selected)) visible.push(selected);
