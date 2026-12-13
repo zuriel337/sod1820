@@ -202,12 +202,32 @@ function edgeRowsOf(result) {
  * id equals the requested id; anything else is ignored and the row is read as before. This removes
  * one sequential round trip from the graph chain and changes no result.
  */
+// Only World opts into continuation. Other surfaces keep their own request budgets.
+// Page the admitted rows, not the deduplicated projection. The extra row belongs
+// to the next request, even when a whole page collapses to one visible identity.
+export async function readWorldWindow(query, size, window, family) {
+  if (!window) return query.limit(size);
+  const rows = [];
+  query.order("id", { ascending: true });
+  for (let page = 0; page < window.pages; page++) {
+    window.signal?.throwIfAborted();
+    const start = page * size;
+    const { data, error } = await query.range(start, start + size);
+    if (error) throw error;
+    rows.push(...data.slice(0, size));
+    if (data.length <= size) break;
+    if (page + 1 === window.pages) window.more.add(family);
+  }
+  return { data: rows };
+}
+
 export async function fetchCanonicalGraphEntityFindings(nodeId, {
   relationLimit = 50,
   mediaRelationLimit = null,
   includeInactive = false,
   anchorNode = null,
   retainZviRepeats = false,
+  worldWindow = null,
 } = {}) {
   const id = clean(nodeId);
   if (!id) return [];
@@ -240,21 +260,20 @@ export async function fetchCanonicalGraphEntityFindings(nodeId, {
       .or(`from_node.eq.${id},to_node.eq.${id}`)
       .not("src.type", "in", MEDIA_TYPE_LIST)
       .not("dst.type", "in", MEDIA_TYPE_LIST);
-  const mediaWindow = (column, embed, alias) => supabase
+  const mediaWindow = (column, embed, alias) => readWorldWindow(supabase
     .from("edges")
     .select(`${fields},${embed}`)
     .eq(column, id)
     .in(`${alias}.type`, MEDIA_NODE_TYPES)
-    .order("created_at", { ascending: false })
-    .limit(mediaLimit);
+    .order("created_at", { ascending: false }), mediaLimit, worldWindow, "media");
   const [semanticResult, incomingMedia, outgoingMedia] = await Promise.all([
-    semantic.order("created_at", { ascending: false }).limit(safeLimit),
+    readWorldWindow(semantic.order("created_at", { ascending: false }), safeLimit, worldWindow, "relations"),
     anchorIsMedia ? { data: [] } : mediaWindow("to_node", FROM_TYPE, "src"),
     anchorIsMedia ? { data: [] } : mediaWindow("from_node", TO_TYPE, "dst"),
   ]);
   const mediaEdges = [...edgeRowsOf(incomingMedia), ...edgeRowsOf(outgoingMedia)]
     .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")))
-    .slice(0, mediaLimit);
+    .slice(0, worldWindow ? undefined : mediaLimit);
   const fetchedEdges = [...edgeRowsOf(semanticResult), ...mediaEdges]
     .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 

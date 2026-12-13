@@ -1,5 +1,5 @@
 import { supabase, getEntityBundle, getValueFamilies } from "../supabaseApi2029.js";
-import { fetchCanonicalGraphEntityFindings } from "./entityGraphFinding.js";
+import { fetchCanonicalGraphEntityFindings, readWorldWindow } from "./entityGraphFinding.js";
 import { researchObjectFacetDimensions, researchObjectsToUniversalFindings } from "./researchObjectFinding.js";
 import { fetchCanonicalTopicConvergenceFindings } from "./topicConvergence.js";
 import { researchNumber } from "./numericResearch.js";
@@ -19,7 +19,7 @@ const ENTITY_TYPE_FIELDS = "type,label,parent,icon,tabs,relations,stats,route_pa
 const RESEARCH_FIELDS = "id,created_at,kind,statement,terms,value,relates,source,source_ref,contributor,confidence,engine_verified,engine_detail,status,privacy_scope,promoted_node_id,meta";
 const VIDEO_SEMANTIC_MAP_FIELDS = "id,created_at,source_ref,terms,status,privacy_scope,meta";
 const CHANNEL_UPDATE_SOURCE_FIELDS = "id,text,created_at,credit,speaker,channel,status,contributor_id";
-const TOPIC_FIELDS = "id,slug,title,subtitle,status,quality,meter_score,approved_at,created_at,occurred_at,numbers,highlight_numbers,image_ids,created_by";
+const TOPIC_FIELDS = "id,node_id,slug,title,subtitle,status,quality,meter_score,approved_at,created_at,occurred_at,numbers,highlight_numbers,image_ids,created_by";
 const NUMBER_ANCHOR_FIELDS = "value,category,fact,hint,created_at,updated_at";
 const WORLD_MEDIA_FIELDS = "id,gallery_id,wp_gallery_id,ordering,name,description,image_url,thumb_url,published,curator_hidden,occurred_at,created_at,image_type,space,tags,source,ocr_text,ocr_status,ocr_numbers,ocr_meta,primary_value,all_values,related_values";
 const PUBLIC_WORLD_MEDIA_LIST_FIELDS = "id,gallery_id,wp_gallery_id,ordering,name,description,image_url,thumb_url,published,curator_hidden,occurred_at,created_at,image_type,space,tags,source,primary_value,all_values,related_values,min_tier";
@@ -170,11 +170,10 @@ export async function resolveEntityHubNode({ nodeId = null, type = null, key = n
   return labelHit?.[0] || null;
 }
 
-async function runResearchQuery(builder, limit, signal) {
+async function runResearchQuery(builder, limit, signal, worldWindow) {
   if (signal) builder.abortSignal(signal);
-  const { data, error } = await builder
-    .order("created_at", { ascending: false })
-    .limit(limit);
+  const { data, error } = await readWorldWindow(
+    builder.order("created_at", { ascending: false }), limit, worldWindow, "research");
   if (error) throw error;
   return Array.isArray(data) ? data : [];
 }
@@ -208,7 +207,7 @@ async function fetchResearchFacetRegistry(rows = []) {
   }
 }
 
-export async function fetchResearchObjectsForEntity(node, { limit = 40, locale = "he", allowUnstoredNumber = false, signal } = {}) {
+export async function fetchResearchObjectsForEntity(node, { limit = 40, locale = "he", allowUnstoredNumber = false, signal, worldWindow } = {}) {
   const numericInput = allowUnstoredNumber && node?.type === "number"
     && /^\d+$/.test(clean(node.label)) && Number.isSafeInteger(Number(node.label));
   if (!node?.id && !numericInput) return { rows: [], findings: [], access: { available: true, reason: null } };
@@ -220,23 +219,29 @@ export async function fetchResearchObjectsForEntity(node, { limit = 40, locale =
 
   if (node.type === "number" && Number.isSafeInteger(Number(label))) {
     const value = Number(label);
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).eq("value", value), cap, signal));
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [String(value)]), cap, signal));
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [String(value)]), cap, signal));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).eq("value", value), cap, signal, worldWindow));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [String(value)]), cap, signal, worldWindow));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [String(value)]), cap, signal, worldWindow));
   }
 
   for (const term of terms) {
     // The numeric branch already requested these exact value terms. Preserve
     // distinct labels/aliases, without sending the same bounded read twice.
     if (node.type === "number" && Number.isSafeInteger(Number(label)) && term === String(Number(label))) continue;
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [term]), cap, signal));
-    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [term]), cap, signal));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("terms", [term]), cap, signal, worldWindow));
+    queries.push(runResearchQuery(supabase.from("research_objects").select(RESEARCH_FIELDS).contains("relates", [term]), cap, signal, worldWindow));
   }
 
   if (!queries.length) return { rows: [], findings: [], access: { available: true, reason: null } };
 
   try {
-    const rows = dedupeRows(await Promise.all(queries)).slice(0, cap);
+    let rows = dedupeRows(await Promise.all(queries)).slice(0, worldWindow ? undefined : cap);
+    if (worldWindow?.publicOnly && rows.length) {
+      const { worldResearchAccess } = await import("./worldLandingNavigation.js");
+      const { getPublicResearchClient } = await import("./researchViewMode.js");
+      const gaps = await worldResearchAccess(rows, getPublicResearchClient());
+      rows = rows.filter(row => !gaps.has(row.id));
+    }
     const methodRegistry = await fetchResearchFacetRegistry(rows);
     return {
       rows,
@@ -279,7 +284,7 @@ function channelUpdateIdFromResearchSourceRef(sourceRef) {
  * channel_updates remains the source owner. This reader is intended for authorized
  * inspection surfaces; callers must keep public/admin boundaries intact.
  */
-export async function fetchResearchSourceOccurrences(rows = [], { limit = 120 } = {}) {
+export async function fetchResearchSourceOccurrences(rows = [], { limit = 120, allLoaded = false } = {}) {
   const refs = new Map();
   for (const row of Array.isArray(rows) ? rows : []) {
     const canonical = researchSourceOccurrenceKey(row?.source_ref);
@@ -287,7 +292,7 @@ export async function fetchResearchSourceOccurrences(rows = [], { limit = 120 } 
     if (canonical && id && !refs.has(id)) refs.set(id, canonical);
   }
   const cap = safeLimit(limit, 120, 240);
-  const ids = [...refs.keys()].slice(0, cap);
+  const ids = [...refs.keys()].slice(0, allLoaded ? undefined : cap);
   if (!ids.length) {
     return { occurrences: {}, methodRegistryRows: [], access: { available: true, reason: null }, truncated: false };
   }
@@ -419,30 +424,28 @@ export async function readPublicTopicCardsForNumber(client, number) {
   }
 }
 
-async function fetchTopicFindingsForNumber(number, { limit = 12 } = {}) {
+async function fetchTopicFindingsForNumber(number, { limit = 12, worldWindow } = {}) {
   const cap = safeLimit(limit, 12, 40);
-  const { data, error } = await supabase
-    .from(TOPIC_SOURCE)
-    .select(TOPIC_FIELDS)
-    .contains("numbers", [number])
-    .order("quality", { ascending: false, nullsFirst: false })
-    .limit(cap);
+  const query = supabase.from(TOPIC_SOURCE).select(TOPIC_FIELDS);
+  if (worldWindow) query.or(`numbers.cs.{${number}},highlight_numbers.cs.{${number}}`);
+  else query.contains("numbers", [number]);
+  const { data, error } = await readWorldWindow(
+    query.order("quality", { ascending: false, nullsFirst: false }), cap, worldWindow, "topics");
   if (error) throw error;
   return topicRowsToFindings(Array.isArray(data) ? data : []);
 }
 
 // Non-number entities: approved Topic/Convergence cards that list the entity label among their
 // search_terms. Bounded, public read model only, no fuzzy matching (no fabricated topic identity).
-async function fetchTopicFindingsForTerm(term, { limit = 12 } = {}) {
+async function fetchTopicFindingsForTerm(term, { limit = 12, worldWindow } = {}) {
   const label = clean(term);
   if (!label) return { rows: [], findings: [] };
   const cap = safeLimit(limit, 12, 40);
-  const { data, error } = await supabase
+  const { data, error } = await readWorldWindow(supabase
     .from(TOPIC_SOURCE)
     .select(TOPIC_FIELDS)
     .overlaps("search_terms", [label])
-    .order("quality", { ascending: false, nullsFirst: false })
-    .limit(cap);
+    .order("quality", { ascending: false, nullsFirst: false }), cap, worldWindow, "topics");
   if (error) throw error;
   return topicRowsToFindings(Array.isArray(data) ? data : []);
 }
@@ -654,14 +657,13 @@ function enrichGematriaFamilies(families, registryRows) {
 }
 
 
-async function fetchNumberWorlds(number) {
-  const { data, error } = await supabase
+async function fetchNumberWorlds(number, worldWindow) {
+  const { data, error } = await readWorldWindow(supabase
     .from("nodes")
     .select("id,type,label,description,metadata,identity_key")
     .eq("is_active", true)
     .eq("metadata->>value", String(number))
-    .not("metadata->>world", "is", null)
-    .limit(120);
+    .not("metadata->>world", "is", null), 120, worldWindow, "worlds");
   if (error) throw error;
   const rows = Array.isArray(data) ? data : [];
   const groups = new Map();
@@ -673,15 +675,14 @@ async function fetchNumberWorlds(number) {
   return [...groups.entries()].map(([world, items]) => ({ world, count: items.length, items }));
 }
 
-async function fetchNumberSignatures(number) {
-  const { data, error } = await supabase
+async function fetchNumberSignatures(number, worldWindow) {
+  const { data, error } = await readWorldWindow(supabase
     .from("nodes")
     .select("id,type,label,description,metadata,identity_key")
     .eq("type", "entity")
     .eq("is_active", true)
     .eq("metadata->>role", "signature")
-    .eq("metadata->>value", String(number))
-    .limit(40);
+    .eq("metadata->>value", String(number)), 40, worldWindow, "signatures");
   if (error) throw error;
   return Array.isArray(data) ? data : [];
 }
@@ -727,7 +728,19 @@ function mediaRelationPriority(type) {
   return 3;
 }
 
-async function fetchWorldMediaProjection(relationFindings, { limit = 8 } = {}) {
+async function fetchWorldMediaProjection(relationFindings, { limit = 8, allLoaded = false } = {}) {
+  if (allLoaded) {
+    // Resolve the admitted edge pages in bounded UUID batches. Keep the full
+    // distinct graph links on the graph, and group images only on the shelf.
+    const items = [];
+    for (let i = 0; i < relationFindings.length; i += 20) {
+      const part = await fetchWorldMediaProjection(relationFindings.slice(i, i + 20), { limit: 40 });
+      if (!part.access.available) return part;
+      items.push(...part.items);
+    }
+    const unique = dedupeMediaEnvelopes(items);
+    return { items: unique, totalEligible: unique.length, access: { available: true, reason: null } };
+  }
   const cap = safeLimit(limit, 8, 40);
   const candidates = new Map();
 
@@ -1161,8 +1174,12 @@ export async function fetchEntityHubProjection({
   topicSourceSlug = null,
   allowUnstoredNumber = false,
   parallelNumberReads = false,
+  worldPages = null,
+  publicWorld = false,
   signal,
 } = {}) {
+  const worldWindow = Number.isSafeInteger(worldPages) && worldPages > 0
+    ? { pages: worldPages, more: new Set(), signal, publicOnly: publicWorld } : null;
   // Only callers with their own signal opt out of in-flight RPC sharing.
   // A token alone need not change when the reader loses a role.
   signal?.throwIfAborted();
@@ -1214,15 +1231,15 @@ export async function fetchEntityHubProjection({
       rpc,
       families,
       familyDetails: settled(families.then(readFamilyDetails)),
-      topics: settled(fetchTopicFindingsForNumber(number, { limit: topicLimit })),
+      topics: settled(fetchTopicFindingsForNumber(number, { limit: topicLimit, worldWindow })),
       bundle: settled(getEntityBundle({ term: String(number), value: number, isNumber: true, signal })),
-      worlds: settled(fetchNumberWorlds(number)),
-      signatures: settled(fetchNumberSignatures(number)),
+      worlds: settled(fetchNumberWorlds(number, worldWindow)),
+      signatures: settled(fetchNumberSignatures(number, worldWindow)),
       zeroScale: includeZeroScale ? settled(fetchZeroScale(number, read)) : null,
       anchor: settled(fetchNumberAnchorProfile(number)),
       research: settled(fetchResearchObjectsForEntity(
         { id: null, type: "number", label: String(number), identity_key: String(number) },
-        { limit: researchLimit, locale, allowUnstoredNumber, signal },
+        { limit: researchLimit, locale, allowUnstoredNumber, signal, worldWindow },
       )),
     };
   };
@@ -1238,6 +1255,7 @@ export async function fetchEntityHubProjection({
   if (!node && allowUnstoredNumber && !nodeId && type === "number" && /^\d+$/.test(clean(key))
     && Number.isSafeInteger(Number(key))) node = { id: null, type: "number", label: String(Number(key)), identity_key: String(Number(key)) };
   if (!node) return null;
+  if (nodeId && worldWindow && (!node.is_active || ![...EXPLORER_LIST_MODE_TYPES, "theme", "concept", "convergence"].includes(node.type))) return null;
 
   const isNumberNode = node.type === "number" && Number.isSafeInteger(Number(node.label));
   const parallel = parallelNumberReads && isNumberNode;
@@ -1245,7 +1263,7 @@ export async function fetchEntityHubProjection({
   // The research rows also read the node's identity key as a term; reuse them only when that adds nothing (same as the label).
   const reuseResearch = reuseNumber && (clean(node.identity_key) === "" || clean(node.identity_key) === clean(node.label))
     ? reuseNumber.research : null;
-  const researchPromise = reuseResearch || fetchResearchObjectsForEntity(node, { limit: researchLimit, locale, allowUnstoredNumber, signal });
+  const researchPromise = reuseResearch || fetchResearchObjectsForEntity(node, { limit: researchLimit, locale, allowUnstoredNumber, signal, worldWindow });
   let earlyFamilyOutcome = null;
   const readNumberData = () => {
     const number = Number(node.label);
@@ -1274,12 +1292,12 @@ export async function fetchEntityHubProjection({
         provenance: { requestSource: "entity-hub-projection-v2", inputRef: node.id ? `node:${node.id}` : `number:${number}` },
       });
     return Promise.all([
-      early ? early.topics : fetchTopicFindingsForNumber(number, { limit: topicLimit }),
+      early ? early.topics : fetchTopicFindingsForNumber(number, { limit: topicLimit, worldWindow }),
       parallel ? readResearch(null) : researchPromise.then(readResearch),
       early ? early.bundle : getEntityBundle({ term: String(number), value: number, isNumber: true, signal }),
       familiesRead,
-      early ? early.worlds : fetchNumberWorlds(number),
-      early ? early.signatures : fetchNumberSignatures(number),
+      early ? early.worlds : fetchNumberWorlds(number, worldWindow),
+      early ? early.signatures : fetchNumberSignatures(number, worldWindow),
       early ? early.zeroScale : includeZeroScale ? fetchZeroScale(number, read) : null,
       early ? early.anchor : fetchNumberAnchorProfile(number),
     ]);
@@ -1292,7 +1310,7 @@ export async function fetchEntityHubProjection({
 
   const [definition, graphFindings, research, topicSources] = await Promise.all([
     fetchEntityTypeDefinition(node.type),
-    node.id ? fetchCanonicalGraphEntityFindings(node.id, { relationLimit: safeLimit(relationLimit, 100, 200), anchorNode: node }) : Promise.resolve([]),
+    node.id ? fetchCanonicalGraphEntityFindings(node.id, { relationLimit: safeLimit(relationLimit, 100, 200), worldWindow, anchorNode: node }) : Promise.resolve([]),
     researchPromise,
     topicSourceSlug ? fetchTopicSourceContext({ topicSlug: topicSourceSlug })
       .catch(() => ({ items: [], access: { available: false, reason: "topic_sources_unavailable" } })) : Promise.resolve(null),
@@ -1302,7 +1320,7 @@ export async function fetchEntityHubProjection({
   const entityFinding = graphFindings.find(finding => finding?.kind === "graph-entity") || null;
   const relationFindings = graphFindings.filter(finding => finding?.kind === "graph-relation");
   const mediaRead = includeMedia
-    ? fetchWorldMediaProjection(relationFindings, { limit: mediaLimit })
+    ? fetchWorldMediaProjection(relationFindings, { limit: mediaLimit, allLoaded: !!worldWindow })
     : Promise.resolve({ items: [], access: { available: true, reason: "deferred_by_projection_profile" } });
   const mediaOutcome = parallel ? mediaRead.then(
     value => ({ ok: true, value }), error => ({ ok: false, error }),
@@ -1326,7 +1344,7 @@ export async function fetchEntityHubProjection({
     // Entity → Number bridge (generic: any node with a canonical gematria identity).
     [methodBridge, topics] = await Promise.all([
       fetchMethodResultBridge(node),
-      fetchTopicFindingsForTerm(node.label, { limit: topicLimit }),
+      fetchTopicFindingsForTerm(node.label, { limit: topicLimit, worldWindow }),
     ]);
   }
 
@@ -1372,6 +1390,7 @@ export async function fetchEntityHubProjection({
   signal?.throwIfAborted();
   return {
     v: 3,
+    ...(worldWindow ? { more: [...worldWindow.more].sort() } : {}),
     identity: {
       nodeId: node.id == null ? null : String(node.id),
       type: node.type,

@@ -105,3 +105,131 @@ export function worldLandingViewLocation(view, currentSearch = "", { kind = null
   const query = params.toString();
   return `/world${query ? `?${query}` : ""}`;
 }
+
+// Identity only. Each destination re-admits its own record. Never route by
+// prominence rank, display label of a post, or the current number as fallback.
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+export function worldNodeLocation(id) {
+  return uuid.test(id) ? "/world?focus=context&node=" + id : null;
+}
+
+export function worldItemTarget(item, data) {
+  const rows = data?.research?.rows || [];
+  const identity = item?.identity?.sourceIdentity;
+  const ref = item?.sourceRef || item?.source?.sourceRef || "";
+  const researchId = identity?.researchObjectId || String(item?.id || "").match(/^research:(.+)$/)?.[1];
+  if (uuid.test(researchId)) return { finding: researchId };
+  const cardId = identity?.owner === "topic_cards" ? identity.id : String(item?.id || "").match(/^topic:(.+)$/)?.[1];
+  if (cardId) {
+    const slug = data?.topics?.rows?.find(row => row.id === cardId)?.slug;
+    if (slug) return { href: "/topic/" + encodeURIComponent(slug) };
+  }
+  const edge = item?.projection?.relations?.[0] || item?.relation || data?.graph?.relations
+    ?.find(row => "graph:" + row.id === item?.id)?.projection?.relations?.[0];
+  if (edge) {
+    const root = data?.identity?.nodeId;
+    const node = root === edge.fromNodeId ? edge.to : root === edge.toNodeId ? edge.from : null;
+    if (!root || !node?.id) return null;
+    if (node.type === "number" && /^\d+$/.test(node.label)) return { number: node.label };
+    if (node.type === "post" && node.href?.startsWith("/post/")) return { post: node.href.substring(6), edge };
+    if (["image", "media"].includes(node.type)) {
+      const media = data.media?.items?.find(row => row.nodeId === node.id);
+      if (media) return { media };
+    }
+    if (node.type === "convergence") {
+      const topic = data.topics?.rows?.find(t => t.node_id === node.id);
+      if (topic?.slug) return { href: "/topic/" + encodeURIComponent(topic.slug) };
+    }
+    return { node, edge };
+  }
+  if (item?.galleryImageId) return { media: item };
+  const source = data?.sources?.find(row => ref && row.ref === ref);
+  if (source?.type === "verse" && source.text) return { verse: source };
+  if (ref) {
+    const row = rows.find(r => r.source_ref === ref);
+    return { ref, findingId: row?.id };
+  }
+  return null;
+}
+
+export async function resolveWorldItem(item, data, { admin = false } = {}) {
+  const target = worldItemTarget(item, data);
+  if (!target) return null;
+  if (target.href) return target;
+  if (target.finding) {
+    const { fetchWorldPublicFindingById } = await import("./worldPublicFindingReader.js");
+    const finding = await fetchWorldPublicFindingById(target.finding);
+    if (finding) return { href: "/world?finding=" + target.finding };
+    const row = data?.research?.rows?.find(r => r.id === target.finding);
+    if (admin && row) return { title: row.kind, text: row.statement, note: [row.status, row.privacy_scope, row.engine_verified ? "חישוב אומת" : "טרם אומת"].join(" · ") };
+    return null;
+  }
+  if (target.number) {
+    const { numberPageHref } = await import("./numberPageAddress.js");
+    return { href: numberPageHref(target.number) };
+  }
+  if (target.media) {
+    const { gallerySourceHref2029 } = await import("./topicSourceContext.js");
+    const href = gallerySourceHref2029(Number(target.media.legacyPlacement?.wpGalleryId), target.media.galleryImageId);
+    return href ? { href } : { media: target.media };
+  }
+  if (target.verse) return { title: target.verse.ref, text: target.verse.text, note: "רגיל · " + target.verse.value };
+  if (target.ref) {
+    const { readWorldExactSources } = await import("./worldExactSourceReader2029.js");
+    const { worldExactSourceHref } = await import("./worldExactSource2029.js");
+    const ref = target.ref.split("#")[0];
+    if (ref !== target.ref && target.findingId) return resolveWorldItem({ id: "research:" + target.findingId }, data, { admin });
+    const match = (await readWorldExactSources([ref])).get(ref);
+    if (match?.state === "ready") return { href: match.source.destination || worldExactSourceHref(ref) };
+    return null;
+  }
+  if (target.post) {
+    const { fetchPublicWorldPostSource } = await import("./entityHubProjection.js");
+    const { getPublicResearchClient } = await import("./researchViewMode.js");
+    const { publicPostHref } = await import("../publicPostUrls.js");
+    const row = await fetchPublicWorldPostSource({ postSlug: target.post, client: getPublicResearchClient(), includeContent: false });
+    if (row) return { href: publicPostHref(row) };
+  }
+  if (target.node && ["entity","event","year","word","foreign_word","language_bridge","phrase","convergence","theme","concept","number"].includes(target.node.type)) {
+    return { href: worldNodeLocation(target.node.id) };
+  }
+  // The edge itself is the authorized record when its endpoint has no public
+  // reader. Do not infer URLs, fetch privileged metadata or use an admin path.
+  if (target.edge) {
+    const { from, to, relationType, id } = target.edge;
+    const label = node => node?.type === "system" && !admin ? "מדד מערכת" : node?.label;
+    const relation = relationType === "demand_signal" ? "ביקוש מתועד" : relationType;
+    return { title: "רשומת הקשר", text: [label(from), relation, label(to)].join(" · "), note: "קשר מתועד בגרף · " + id };
+  }
+  return null;
+}
+
+// Keep the public list and the exact finding reader on the same admission
+// rules. A missing source is a gap, not an invitation to render the raw row.
+export async function worldResearchAccess(rows, client) {
+  const { publicResearchPresentationEligible, researchRowDisplayPolicyOk } = await import("./worldZviApprovedFindings2029.js");
+  const { worldPreviewMaterialExclusion } = await import("./worldPreviewMaterialScope.js");
+  const { fullscanOccurrenceForResearchId } = await import("./tzviFullscanSourceProjection.js");
+  const { RESEARCH_PUBLIC_VISIBLE_STATUSES } = await import("./researchObjectPresentation.js");
+  const ref = row => (fullscanOccurrenceForResearchId(row.id) || row.source_ref || "").split("#")[0];
+  const ids = [...new Set(rows.map(ref).filter(r => r.startsWith("channel_updates:"))
+    .map(r => r.split(":")[1]).filter(id => uuid.test(id)))];
+  const channels = new Map();
+  for (let i = 0; i < ids.length; i += 80) {
+    const { data, error } = await client.from("channel_updates").select("id,channel")
+      .eq("status", "live").in("id", ids.slice(i, i + 80));
+    if (error) throw error;
+    for (const row of data) channels.set("channel_updates:" + row.id, row.channel);
+  }
+  const gaps = new Map();
+  for (const row of rows) {
+    const key = ref(row);
+    if (row.privacy_scope !== "public" || !RESEARCH_PUBLIC_VISIBLE_STATUSES.includes(row.status)
+        || !researchRowDisplayPolicyOk(row) || worldPreviewMaterialExclusion(row, "research_object")
+        || row.meta?.ext?.personal_scope?.scope === "person_only") gaps.set(row.id, "תצוגה מוגבלת לפי הרשאה");
+    else if (row.status === "candidate" && !await publicResearchPresentationEligible(row)) gaps.set(row.id, "מועמד בבדיקת תצוגה");
+    else if (key.startsWith("channel_updates:") && !channels.has(key)) gaps.set(row.id, "המקור אינו זמין בקריאה ציבורית");
+    else if (channels.get(key) === "or-geula") gaps.set(row.id, "המקור מחוץ לתחום העולם");
+  }
+  return gaps;
+}
