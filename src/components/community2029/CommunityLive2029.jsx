@@ -716,13 +716,16 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   }, [feedSettled]);
 
   useEffect(() => {
-    if (memberId || claimId || hasThreadRequest || loadedFeedSort.current === fetchSort && loadedPublishedFeedRefresh.current === publishedFeedRefresh) return;
+    // ResearchProvider replaces its pending subtree when the principal resolves.
+    // Keep the loading shell, but never mount actionable rows in that disposable tree.
+    if (authLoading || memberId || claimId || hasThreadRequest || loadedFeedSort.current === fetchSort && loadedPublishedFeedRefresh.current === publishedFeedRefresh) return;
     loadedPublishedFeedRefresh.current = publishedFeedRefresh;
     loadPage(0, true);
     return () => { streamRequestRef.current++; };
-  }, [loadPage, memberId, claimId, fetchSort, hasThreadRequest, publishedFeedRefresh]);
+  }, [authLoading, loadPage, memberId, claimId, fetchSort, hasThreadRequest, publishedFeedRefresh]);
   useEffect(() => {
     setFocusedThread(null);
+    if (authLoading) return undefined;
     if (!threadFocus) { setFocusedThreadState(hasThreadRequest ? "not_found" : "idle"); return undefined; }
     let active = true;
     setFocusedThreadState("loading");
@@ -735,7 +738,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
       setFocusedThreadState(thread ? "ready" : "not_found");
     }).catch(() => { if (active) setFocusedThreadState("error"); });
     return () => { active = false; };
-  }, [threadFocus, hasThreadRequest]);
+  }, [authLoading, threadFocus, hasThreadRequest]);
   useEffect(() => {
     if (!focusedThread || focusedThread.id !== threadFocus?.threadId) return undefined;
     let active = true;
@@ -802,7 +805,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   const searchRequestRef = useRef(0);
   useEffect(() => {
     const request = ++searchRequestRef.current;
-    if (!serverSearchWanted) { setSearch(current => current.status === "idle" ? current : { query: "", status: "idle", rows: [], count: null, nextOffset: 0, loadingMore: false }); return undefined; }
+    if (authLoading || !serverSearchWanted) { setSearch(current => current.status === "idle" ? current : { query: "", status: "idle", rows: [], count: null, nextOffset: 0, loadingMore: false }); return undefined; }
     setSearch({ query: searchText, status: "loading", rows: [], count: null, nextOffset: 0, loadingMore: false });
     const timer = setTimeout(async () => {
       try {
@@ -815,7 +818,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
       }
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchText, serverSearchWanted, searchRetry]);
+  }, [authLoading, searchText, serverSearchWanted, searchRetry]);
   const searchMoreAvailable = search.status === "ready" && search.count != null && search.nextOffset < search.count;
   const loadMoreSearch = async () => {
     if (!searchMoreAvailable || search.loadingMore) return;

@@ -107,3 +107,47 @@ test('mobile author card, public photo revocation and page two reply survive Bac
   await page.goto(direct,{waitUntil:'domcontentloaded'});
   await first(exact+'.is-focused').waitFor();
 });
+
+test('member chat mounts its actionable feed only once across delayed profile resolution', {timeout:60000}, async t => {
+  const profile = Promise.withResolvers();
+  const requested = Promise.withResolvers();
+  let reads = 0;
+  const message = {id:randomUUID(),origin:'community_2029',parent_id:null,author_name:'בדיקה',
+    body:'הודעה לבדיקה',created_at:'2026-11-12T12:00:00Z',is_deleted:false,total_count:1,reactions:{}};
+  const fixture = await startFixture({supabase:async ({url})=>{
+    if (url.pathname==='/rest/v1/users' && url.searchParams.get('id')==='eq.'+user.id) {
+      requested.resolve();
+      await profile.promise;
+      return {body:[{id:user.id,role:'member',display_name:'בדיקה'}]};
+    }
+    if (/\/rpc\/community_feed_page(_v2)?$/.test(url.pathname)) {
+      reads++;
+      return {body:[message]};
+    }
+    return null;
+  }});
+  const user=fixture.auth.newUser('slow.profile@example.invalid',true,'fixture-password');
+  const response=await fixture.auth.handle(new Request('https://linswmnnkjxvweumprav.supabase.co/auth/v1/token?grant_type=password',{
+    method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:user.email,password:'fixture-password'})
+  }));
+  assert.equal(response.status,200);
+  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:fixture.chromiumArgs,env:fixture.browserEnv});
+  t.after(async()=>{profile.resolve();await browser.close();await fixture.close();});
+  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,ignoreHTTPSErrors:true});
+  await page.addInitScript(session=>{
+    localStorage.setItem('sb-linswmnnkjxvweumprav-auth-token',JSON.stringify(session));
+    localStorage.setItem('sod_legacy_newsletter_invite_until',String(Date.now()+86400000));
+    new MutationObserver(()=>{
+      window.firstLike ??= document.querySelector('.sod29-community-feed button[aria-label="אהבתי"]');
+    }).observe(document,{childList:true,subtree:true});
+  },await response.json());
+  await page.goto(fixture.origin+'/community/chat',{waitUntil:'domcontentloaded'});
+  await Promise.all([requested.promise,page.locator('.sod29-community-feed').waitFor({state:'attached'})]);
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  try {
+    assert.equal(reads,0,'the pending principal must not start a disposable feed');
+  } finally { profile.resolve(); }
+  await page.getByRole('button',{name:'הוסף דיסלייק',exact:true}).waitFor();
+  assert.equal(reads,1);
+  assert.ok(await page.getByRole('button',{name:'אהבתי',exact:true}).evaluate(el=>el===window.firstLike && !el.disabled));
+});
