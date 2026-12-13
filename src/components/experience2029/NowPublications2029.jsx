@@ -199,7 +199,11 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
     <div className="sod29-nowpub-actions">
       {fullHref ? <button type="button" className="sod29-action primary" onClick={openSource}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
-      {model.seriesKey && model.href && model.href !== fullHref ? <button type="button" className="sod29-action" onClick={open(model.href)}>לדף הסרטון</button> : null}
+      {model.seriesKey && model.href && model.href !== fullHref ? <a className="sod29-action" href={model.href} onClick={event => {
+        if (!onOpen || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        open(model.href)();
+      }}>לדף הסרטון</a> : null}
       {seriesHref ? <button type="button" className="sod29-action" onClick={open(seriesHref)}>לסדרה{model.seriesLabel ? ` · ${model.seriesLabel}` : ""}</button> : null}
       {model.creatorHref ? <button type="button" className="sod29-action" data-now-action="creator-profile" onClick={open(model.creatorHref)}>לפרופיל · {model.item.creator}</button> : null}
       {onSource && model.sourceKey ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(model.sourceKey)}>כל העדכונים מ{model.sourceName || "המקור"}</button> : null}

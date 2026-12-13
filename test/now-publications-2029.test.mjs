@@ -103,6 +103,7 @@ test("one publication = one row: the approved Or HaGeula video enriches the same
   const [model] = nowModels(rows(merged));
   assert.equal(model.seriesKey, "messages-from-righteous"); assert.deepEqual(model.byline, ["מסרים", "אור הגאולה"]);
   assert.equal(model.video, true); assert.equal(model.href, "/video/25e378462b55298219e5f7562698bfa7");
+  assert.equal(model.item.publication.href, `/or-geula/video/${id}`);
   assert.equal(model.typeLabel, "סרטון");
   assert.ok(!/\.mp4/.test(model.title + model.fullText));
   assert.equal(approvedSeriesToSystemItem({ ...approved, sourceRef: "channel_updates:bad" }, { key: "x" }), null);
