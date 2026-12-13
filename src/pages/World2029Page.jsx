@@ -1,7 +1,7 @@
 import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
 import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
 import { worldExactSourceHref } from "../lib/research/worldExactSource2029.js";
-import { resolveWorldItem, worldNodeLocation, worldActionLabel, worldItemTarget, worldStudyHref } from "../lib/research/worldLandingNavigation.js";
+import { worldReadableSource, resolveWorldItem, worldNodeLocation, worldActionLabel, worldItemTarget, worldStudyHref } from "../lib/research/worldLandingNavigation.js";
 import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../components/research/StoryTreeSequence2029.jsx';
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
@@ -1773,15 +1773,16 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
     : null, [data, state.prominenceInputs]);
   const prominenceItems = prominence?.items || [];
   const [evidence, setEvidence] = useState(null);
+  const [sourceAttempt, retrySources] = useState(0);
   useEffect(() => {
     if (!prominence?.items?.length) return;
     let alive = true;
-    const refs = [...new Set(prominence.items.map(item => item.sourceRef?.split("#")[0]).filter(worldExactSourceHref))];
+    const refs = [...new Set(prominence.items.map(item => item.sourceRef?.split("#")[0]).filter(worldReadableSource))];
     if (refs.length) import("../lib/research/worldExactSourceReader2029.js").then(m => m.readWorldExactSources(refs)).then(rows => {
       if (alive) setEvidence({ prominence, rows });
-    }).catch(() => { if (alive) setEvidence({ prominence, rows: new Map() }); });
+    }).catch(() => { if (alive) setEvidence({ prominence, rows: new Map(refs.map(ref => [ref, { state:"read_failed" }])) }); });
     return () => { alive = false; };
-  }, [prominence]);
+  }, [prominence, sourceAttempt]);
   const gematriaRows = useMemo(() => worldGematriaRows(data), [data]);
   const gematriaMethods = useMemo(() => [...new Set(gematriaRows.map((row) => row.method).filter(Boolean))], [gematriaRows]);
   const visibleGematriaRows = useMemo(() => {
@@ -2261,7 +2262,7 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
           </div>
           <span className="sod29-world-primary-count">{prominenceItems.length}</span>
         </div>
-        <div className="sod29-world-primary-grid" data-world-return-pending={evidence?.prominence !== prominence && prominenceItems.some(item => worldExactSourceHref(item.sourceRef?.split("#")[0])) ? "sources" : undefined}>
+        <div className="sod29-world-primary-grid" data-world-return-pending={evidence?.prominence !== prominence && prominenceItems.some(item => worldReadableSource(item.sourceRef?.split("#")[0])) ? "sources" : undefined}>
           {prominenceItems.map((item, index) => {
             const whyLines = prominenceWhyLines(item);
             const target = worldItemTarget(item, data);
@@ -2283,6 +2284,8 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
                 </div>
                 <React.Suspense fallback={<div data-world-return-pending="evidence">טוען את הראיות…</div>}><AnchorEvidence item={item} data={data} label={humanProminenceLabel(item, data.identity.label)}
                   relationName={relationLabel} source={record?.state === "ready" ? record.source : null} /></React.Suspense>
+                {record?.state === "read_failed" && <button type="button" className="sod29-action"
+                  onClick={() => retrySources(n => n + 1)}>המקור לא נטען · ניסיון חוזר</button>}
                 {whyOpen === `primary:${item.id}` ? <div className="sod29-world-why">
                   {whyLines.map((line) => <div key={line}>• {line}</div>)}
                   <div><b>סדר התצוגה כאן אינו דירוג אמת, אימות או קנוניות.</b></div>
@@ -2555,7 +2558,7 @@ function WorldBody() {
       quiet: 4200,
     });
   }, [view, location.key, location.search]);
-  if (view === "access") return <React.Suspense fallback={<p role="status">טוען…</p>}><WorldAccess2029 /></React.Suspense>;
+  if (view === "access") return <React.Suspense fallback={<p role="status" data-world-return-pending="access">טוען…</p>}><WorldAccess2029 /></React.Suspense>;
   if (nodeId && !worldNodeLocation(nodeId)) return <p>מזהה הרשומה אינו תקין.</p>;
   if (view === "number-material") return <React.Suspense fallback={<p role="status">פותח את המספר בעולם…</p>}><WorldNumberMaterial2029 /></React.Suspense>;
   if (view === "source-occurrence") return <React.Suspense fallback={<p role="status" data-world-return-pending>פותח את המקור…</p>}><WorldExactSources2029 exact /></React.Suspense>;

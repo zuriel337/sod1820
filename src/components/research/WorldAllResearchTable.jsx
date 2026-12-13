@@ -530,7 +530,7 @@ export default function WorldAllResearchTable({ state, Handoff }) {
   if (params.get("study") === "1" && params.get("admin") === "1") {
     if (!state?.enabled) return null;
     const id = params.get("finding");
-    return <React.Suspense fallback={<p role="status">פותח את המחקר…</p>}>
+    return <React.Suspense fallback={<p role="status" data-world-return-pending="study">פותח את המחקר…</p>}>
       <WorldStudy key={id} findingId={id} Handoff={Handoff} />
     </React.Suspense>;
   }

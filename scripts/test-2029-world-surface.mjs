@@ -1001,7 +1001,10 @@ for (const forbidden of ["draggable", "onDragStart", "onDrop", "manualOrder", "W
 assert.match(world, /filterWorldRelations/);
 assert.match(world, /orderWorldRelations/);
 assert.match(world, /explainWorldRelation/);
-assert.match(world, /למה כאן\?/);
+assert.match(world, /פרטי הקשר/);
+assert.match(world, /worldActionLabel\(target\)/);
+assert.match(world, /<AnchorEvidence item=\{item\}/);
+assert.doesNotMatch(world, />\s*(?:בדוק|למה כאן\?)\s*<\/button>/);
 assert.match(world, /סינון קשרים/);
 assert.match(world, /מיון קשרים/);
 
@@ -1151,8 +1154,11 @@ assert.equal(world.includes('to="/books"'), false);
 assert.match(world, /import \{ Link \} from "react-router-dom"/, "canonical Topic identities should be crawlable real links");
 const shellBookTransitions = [...world.matchAll(/shell\.go\((?:`|")\/books/g)].length;
 assert.equal(shellBookTransitions, 2);
-assert.match(world, /fetchEntityHubProjection\(\{ nodeId: targetNodeId/);
-assert.match(world, /shell\.openInspect\(/);
+// The exact route now owns the projection. A generic inspect panel cannot prove arrival.
+assert.match(world, /fetchEntityHubProjection\(\{ nodeId, type: subject.type, key: subject.id/);
+assert.match(world, /await resolveWorldItem\(item, data, \{ admin: isAdmin \}\)/);
+assert.match(world, /navigate\(result.href, \{ state: worldReturnLinkState\(location.pathname \+ location.search \+ location.hash\)/);
+assert.match(world, /id="world-inspected-record"/);
 assert.match(world, /returnTo:\s*\{[\s\S]*href: "\/world"/);
 
 // Graph adapter exposes only bounded relation-endpoint display context, never raw metadata.
@@ -1562,7 +1568,11 @@ for (const [ref, text] of verse836) {
   const verseCard = verse836Projection.items.find((item) => item.sourceRef === ref);
   assert.equal(verseCard?.summary, text, `World must show the full verse body for ${ref}`);
 }
-assert.match(world, /item\.summary \? <p>\{item\.summary\}<\/p>/, "World must render preserved verse text under the source reference");
+const worldEvidence = read("src/components/research/WorldEvidence2029.jsx");
+assert.match(worldEvidence, /<RegularEvidence text=\{v\.text\} recorded=\{v\.value\} verse=\{\{ ref:v\.ref \}\}/,
+  "World must pass the full verse, stored value and precise reference to the reader");
+assert.match(worldEvidence, /<CanonicalVerseCards2029 compact rows=\{\[\{ \.\.\.verse, text, value/,
+  "World must display the preserved verse through the canonical cards");
 
 console.log("2029 native World surface acceptance: PASS");
 

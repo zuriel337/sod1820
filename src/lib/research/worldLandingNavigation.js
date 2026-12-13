@@ -1,3 +1,4 @@
+import { stripHtml } from "../format.js";
 import { RESEARCH_PUBLIC_VISIBLE_STATUSES } from "./researchObjectPresentation.js";
 import { worldExactSourceHref } from "./worldExactSource2029.js";
 import { publicPostHref } from "../publicPostUrls.js";
@@ -87,6 +88,8 @@ export function worldLandingViewLocation(view, currentSearch = "", { kind = null
   const safeView = VALID_VIEWS.has(view) ? view : WORLD_LANDING_VIEW.START;
   const params = new URLSearchParams(currentSearch);
   params.delete("focus");
+  params.delete("studyTop");
+  params.delete("study");
   if (safeView !== WORLD_LANDING_VIEW.SOURCES) {
     params.delete("source");
     params.delete("subjectSource");
@@ -358,4 +361,58 @@ export async function readWorldStudyRows({ client, id, expectedRef, signal, occu
   }
   if (rows.get(id)?.source_ref !== row.source_ref) throw Error("study_changed");
   return { row: rows.get(id), rows:[...rows.values()], source };
+}
+
+export const cleanTitle = text => stripHtml(String(text || "")).replace(/&quot;/g, '"').replace(/&#8211;/g, "–").trim();
+
+// Only opaque identifiers and numbers can travel with a restricted list.
+// A private message or search phrase must never appear in a return URL.
+export function worldReviewFilter(family, raw) {
+  const q = String(raw ?? "").trim();
+  if (!q) return { type:"all", value:"" };
+  if (uuid.test(q)) return { type:"id", value:q.toLowerCase() };
+  if (family !== "raw") {
+    if (q.startsWith("channel_updates:") && uuid.test(q.slice(16))) return { type:"source", value:q.toLowerCase() };
+    if (/^\d+$/.test(q) && Number.isSafeInteger(Number(q))) return { type:"number", value:String(Number(q)) };
+  }
+  return null;
+}
+
+export function worldAccessLocation(family, page = 0, q = "") {
+  return "/world?" + new URLSearchParams({ view:"access", family, page:String(page), q });
+}
+
+export function worldAccessWindow(page, size) {
+  const from = page * size;
+  if (!Number.isSafeInteger(page) || page < 0 || !Number.isSafeInteger(size) || size < 1 ||
+      !Number.isSafeInteger(from + size - 1)) throw Error("invalid_page");
+  return [from, from + size - 1];
+}
+
+// Retry a transient read once. Never retry a refusal, a failed proof or a canceled navigation.
+export async function readWorldPageWithRetry(read, signal, pause = 350) {
+  signal?.throwIfAborted();
+  try { return await read(); }
+  catch (error) {
+    const status = error?.status;
+    if (![0, 502, 503, 504, 500, 408].includes(status) || error?.name === "AbortError") throw error;
+    signal?.throwIfAborted();
+    await new Promise(resolve => setTimeout(resolve, pause));
+    signal?.throwIfAborted();
+    return read();
+  }
+}
+
+export function worldReadableSource(ref) {
+  return Boolean(worldExactSourceHref(ref) || /^posts:[1-9]\d*$/.test(ref) ||
+    (ref?.startsWith("gallery_images:") && uuid.test(ref.slice("gallery_images:".length))));
+}
+
+export function worldSourceDestination(ref, source) {
+  if (!worldReadableSource(ref) || source?.ref !== ref) return null;
+  if (worldExactSourceHref(ref)) return worldExactSourceHref(ref);
+  const href = source.destination;
+  if (!/^(posts|gallery_images):/.test(ref) || typeof href !== "string" || !href.startsWith("/") || /[\u0000-\u001f]/.test(href) ||
+      href.startsWith("//") || href.includes("\\")) return null;
+  return href;
 }

@@ -1,4 +1,3 @@
-import { worldPreviewMaterialExclusion } from "../../lib/research/worldPreviewMaterialScope.js";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { holdPlace, wasReturnedEntry, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
@@ -6,20 +5,19 @@ import { holdPlace, wasReturnedEntry, worldReturnLinkState } from "../../lib/his
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import { calcGem } from "../../lib/gematriaCore.js";
-import { stripHtml } from "../../lib/format.js";
 import CanonicalVerseCards2029 from "../experience2029/CanonicalVerseCards2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import {
-  readWorldStudyRows, studyCalculation, studyVerseIdentity, worldNodeLocation, worldStudyHref,
-  worldItemTarget, worldRegularTrace, worldSourceExcerpt, worldVerseLocation,
+  cleanTitle, worldNodeLocation, worldStudyHref,
+  worldSourceDestination, worldItemTarget, worldRegularTrace, worldSourceExcerpt, worldVerseLocation,
 } from "../../lib/research/worldLandingNavigation.js";
 import { verseIdentity } from "../../lib/research/tanakhVerseIdentity.js";
 import { projectRecordedCompound } from "../../lib/research/structuredFindingEvidence.js";
 import { recordedFindingCalculation } from "../../lib/research/zviFindingEvidence.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
-import { worldExactSourceHref } from "../../lib/research/worldExactSource2029.js";
+import { publicStorageMedia } from "../../lib/mediaEgressGuard.js";
 
-export const cleanTitle = text => stripHtml(String(text || "")).replace(/&quot;/g, '"').replace(/&#8211;/g, "–").trim();
+export { cleanTitle } from "../../lib/research/worldLandingNavigation.js";
 
 export function chapterForSource(source) {
   const m = /^(.+) (\d+):(\d+)$/.exec(source?.ref || "");
@@ -63,12 +61,12 @@ export function ResearchEvidence({ row, anchor, source }) {
   const showRegular = Number.isSafeInteger(regular) && row.value === regular && row.engine_verified === true;
   const status = researchPublicStatusPresentation(row.status)?.label || "מצב אימות לא ידוע";
   const ref = row.source_ref?.split("#")[0];
-  const href = source && worldExactSourceHref(ref);
+  const href = worldSourceDestination(ref, source);
   const excerpt = worldSourceExcerpt(source?.text, calc?.expression || expression);
   const same = row.value != null && String(row.value) === String(anchor);
   return <div data-evidence="research">
-    {!loading && isAdmin && ref?.startsWith("channel_updates:") && worldStudyHref(row.id) &&
-      <Link className="sod29-action" to={worldStudyHref(row.id)} state={worldReturnLinkState(location.pathname + location.search)}>למחקר המלא ולמקור</Link>}
+    {!loading && isAdmin && worldStudyHref(row.id) &&
+      <Link className="sod29-action" to={worldStudyHref(row.id)} state={worldReturnLinkState(location.pathname + location.search)}>למחקר המלא ובדיקת המקור</Link>}
     {anchor != null && <div>{same ? "ערך הממצא הרשום תואם למספר " : "ממצא שנקשר במחקר אל "}{anchor}</div>}
     {calc && (["ragil","רגיל"].includes(calc.method)
       ? <RegularEvidence text={calc.expression} recorded={calc.value} />
@@ -80,20 +78,22 @@ export function ResearchEvidence({ row, anchor, source }) {
       ? "נמצאה אי התאמה בחישוב" : "אין כאן חישוב מלא מאומת"}</small>
     {source?.attribution && <div>ייחוס המקור · {source.attribution}</div>}
     {excerpt && source.text !== row.statement && <div>{excerpt.exact ? "מתוך המקור" : "תחילת הודעת המקור"} · {excerpt.quote}</div>}
-    {href ? <Link className="sod29-action" state={worldReturnLinkState(location.pathname + location.search)} to={href}>להודעה שעליה נשען המחקר</Link>
+    {href ? <Link className="sod29-action" state={worldReturnLinkState(location.pathname + location.search)} to={href}>{ref.startsWith("posts:") ? "לפוסט המקור" : ref.startsWith("gallery_images:") ? "לתמונת המקור" : "להודעה שעליה נשען המחקר"}</Link>
       : <small>{({ channel_updates: "מקור המחקר · הודעה", posts: "מקור המחקר · פוסט", gallery_images: "מקור המחקר · תמונה" })[ref?.split(":")[0]] || "רשומת מחקר · פרטי המקור בממצא"}</small>}
   </div>;
 }
 
 export function SourceEvidence({ source }) {
   const m = source?.media;
+  const [failed,setFailed] = React.useState(null);
   if (!source) return null;
   return <div data-evidence="source" style={{ overflowWrap: "anywhere" }}>
     <small>{[source.attribution,source.createdAt && new Date(source.createdAt).toLocaleDateString("he-IL"),"הודעת מקור"].filter(Boolean).join(" · ")}</small>
     {source.text && <div style={{ whiteSpace: "pre-wrap" }}>{source.text.length > 330 ? source.text.slice(0,330) + "…" : source.text}</div>}
-    {m?.kind === "image" && <img src={m.href} loading="lazy" alt="תמונה בהודעה" style={{ maxWidth:"100%",maxHeight:245 }} />}
-    {m?.kind === "video" && <video src={m.href} controls playsInline preload="none" style={{ width:"100%" }} />}
-    {m?.kind === "audio" && <audio controls preload="none" src={m.href} style={{ maxWidth:"100%" }} />}
+    {m?.kind === "image" && <img onError={() => setFailed(m.href)} src={m.href} loading="lazy" alt="תמונה בהודעה" style={{ maxWidth:"100%",height:245,objectFit:"contain" }} />}
+    {m?.kind === "video" && <video onError={() => setFailed(m.href)} src={m.href} controls playsInline preload="none" style={{ width:"100%", aspectRatio:"16/9" }} />}
+    {m?.kind === "audio" && <audio onError={() => setFailed(m.href)} controls preload="none" src={m.href} style={{ maxWidth:"100%" }} />}
+    {m && failed === m.href && <small role="status">לא ניתן לטעון את קובץ המדיה כעת</small>}
     {source.mediaUnavailable && <small>קובץ המדיה אינו זמין בקריאה זו.</small>}
     {!source.text && !m && source.href && <small>הודעה עם קישור למקור</small>}
   </div>;
@@ -119,46 +119,6 @@ export function AnchorEvidence({ item, data, label, relationName, source }) {
       : target?.ref ? <><div>מקור שנקשר למחקר סביב {anchor}</div><SourceEvidence source={source} /></>
       : <div>{target?.href ? "כרטיס נושא" : "רשומה בעץ הידע"} · קשור לעוגן {anchor}</div>}
   </>;
-}
-
-// The same guarded occurrence is read again on arrival in the workspace.
-// No message body, member list, or calculation is accepted from the URL.
-async function readStudy(id, expectedRef, signal) {
-  const [access, sources, registry, arithmetic, methods] = await Promise.all([
-    import("../../lib/research/researchViewMode.js"), import("../../lib/research/contributorFindingsProjection.js"),
-    import("../../lib/research/worldAllResearchProjection.js"),
-    import("../../lib/research/worldLegacyReplayProjection.js"), import("../../lib/gematria.js"),
-  ]);
-  const client = access.researchReaderForMode(access.PROJECTOR_MODE.ADMIN_ALL);
-  const { row, rows, source } = await readWorldStudyRows({ client, id, expectedRef, signal,
-    occurrence:sources.readChannelSourceOccurrence, excluded:worldPreviewMaterialExclusion });
-  const verses = new Map();
-  const members = rows.map(item => {
-    const parts = [...new Set([...(item.terms || []), ...(item.relates || [])].filter(t => typeof t === "string" && t.trim()))];
-    const references = new Map();
-    for (const word of parts) {
-      const ref = studyVerseIdentity(word, verseIdentity, calcGem, methods.hebrewNumeral);
-      if (ref) {
-        references.set(word,ref);
-        if (!verses.has(ref.verseIdentity)) verses.set(ref.verseIdentity,ref);
-      }
-    }
-    const terms = (item.terms || []).filter(t => typeof t === "string" && !references.has(t));
-    const projection = registry.normalizeWorldAllResearchRow(item);
-    const check = studyCalculation(item, { calcGem, terms, replay:arithmetic.replayWorldArithmeticExpression,
-      recorded:recordedFindingCalculation(item) });
-    return { item, projection, check, parts, references };
-  });
-  // Only the named book, chapter and verse. An equal number isn't a locator.
-  for (const ref of verses.values()) {
-    const { data, error } = await access.getPublicResearchClient().from("tanach_verses")
-      .select("book_idx,chapter,verse,text,ragil").eq("book_idx",ref.corpusBookIndex)
-      .eq("chapter",ref.chapter).eq("verse",ref.verse).abortSignal(signal).maybeSingle();
-    if (!error && data?.text && verseIdentity({ bookIdx:data.book_idx,chapter:data.chapter,verse:data.verse })?.verseIdentity === ref.verseIdentity) {
-      verses.set(ref.verseIdentity,{ ...ref, text:data.text, value:data.ragil });
-    }
-  }
-  return { row, source, members, verses };
 }
 
 function StudyTerm({ word }) {
@@ -194,7 +154,7 @@ function StudyMember({ member, study, selected, Handoff }) {
     (item.relates || []).some(t => (m.item.terms || []).includes(t)) ||
     (m.item.relates || []).some(t => (item.terms || []).includes(t))
   ));
-  return <article className="sod29-card" id={"study-row-"+item.id} data-study-row={item.id} tabIndex={-1}
+  return <article className="sod29-card" id={"study-row-"+item.id} data-world-return-anchor="" data-study-row={item.id} tabIndex={-1}
     aria-current={selected ? "location" : undefined} style={{overflowWrap:"anywhere",lineHeight:1.65,scrollMarginTop:115}}>
     <small>{selected && "הממצא שנבחר · "}{kind} · {researchPublicStatusPresentation(item.status)?.label || item.status} · {item.privacy_scope === "public" ? "ציבורי" : "גישה מוגבלת"}</small>
     <h3>{item.statement}</h3>
@@ -255,9 +215,11 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
   React.useEffect(() => {
     if (!allowed) { set(null); return; }
     const controller = new AbortController();
-    readStudy(findingId,selection ? selection.sourceRef : undefined,controller.signal).then(study => {
-      if (!controller.signal.aborted) set({key,study});
-    }).catch(() => { if (!controller.signal.aborted) set({key,failed:true}); });
+    import("../../lib/research/worldAccessReader2029.js")
+      .then(({ readStudy }) => readStudy(findingId,selection ? selection.sourceRef : undefined,controller.signal))
+      .then(study => {
+        if (!controller.signal.aborted) set({key,study});
+      }).catch(() => { if (!controller.signal.aborted) set({key,failed:true}); });
     return () => controller.abort();
   }, [allowed,key]);
   const study = result?.study;
@@ -291,7 +253,13 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
       <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {new Date(source.created_at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"})} · שעון ישראל</div>
       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
       <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
-    </article> : <p>לא נמצאה הפניה מדויקת להודעת מקור. מוצג הממצא שנבחר בלבד.</p>}
+      {(source.image_url || source.thumb_url) && <SourceEvidence source={{
+        media:publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url),
+        mediaUnavailable:!(publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url)),
+      }}/>}
+    </article> : study.destination
+      ? <Link className="sod29-action" to={study.destination}>{row.source_ref.startsWith("posts:") ? "לפוסט המקור" : "לתמונת המקור"}</Link>
+      : <p>אין הפניה מדויקת למקור זמין בקריאה זו. מוצג הממצא שנבחר בלבד.</p>}
     {source && <nav id="study-members" tabIndex={-1} style={{scrollMarginTop:115}} aria-label="ניווט בחילוץ">
       <h3>החילוץ המלא מאותו מקור</h3>
       <StudyJump id={"study-row-"+findingId}>חזרה לממצא שנבחר</StudyJump>

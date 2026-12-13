@@ -57,7 +57,10 @@ test("Private, ineligible and unresolved source rows fail closed", async () => {
 });
 
 test("All 15 public families and separate session-only controls are present", () => {
-  const src=readFileSync(new URL("../src/components/research/WorldAccess2029.jsx", import.meta.url),"utf8");
+  const ui=readFileSync(new URL("../src/components/research/WorldAccess2029.jsx", import.meta.url),"utf8");
+  assert.match(ui,/worldAccessReader2029/);
+  assert.doesNotMatch(ui,/\.from\(["']/);
+  const src=readFileSync(new URL("../src/lib/research/worldAccessReader2029.js", import.meta.url),"utf8");
   for(const key of "number expression verse entity contributor post message image video cipher research topic event convergence series".split(" ")) assert.ok(src.includes('case "' +key+ '":'),key);
   assert.match(src,/privileged && !admin/);
   assert.match(src,/researchReaderForMode\(PROJECTOR_MODE.ADMIN_ALL\) : getPublicResearchClient/);
@@ -203,4 +206,49 @@ test("ResearchContext round trip retains the exact return, subject, calculation 
     selection,lens:"heichal",returnTo:{href,lens:"world"}});
   assert.equal(context.returnTo.href,href);
   for (const [key,value] of Object.entries(selection)) assert.equal(context.selection[key],value);
+});
+
+import { worldReviewFilter, worldAccessLocation, worldAccessWindow, readWorldPageWithRetry, worldSourceDestination } from "../src/lib/research/worldLandingNavigation.js";
+
+test("restricted lookup accepts an exact identity or value and does not accept message text", () => {
+  const ref = "channel_updates:"+id(1);
+  assert.deepEqual(worldReviewFilter("records",ref),{type:"source", value:ref});
+  assert.deepEqual(worldReviewFilter("raw",id(2)),{type:"id", value:id(2)});
+  assert.deepEqual(worldReviewFilter("relations","01268"),{type:"number", value:"1268"});
+  for (const q of [ref+"#*",ref+",value.eq.1","-1","טקסט פרטי"]) assert.equal(worldReviewFilter("records",q), null);
+  assert.equal(worldReviewFilter("raw","1268"),null);
+  assert.equal(new URL(worldAccessLocation("records",3,ref),"https://example.test").searchParams.get("q"),ref);
+  assert.deepEqual(worldAccessWindow(2,24),[48,71]);
+  for (const n of [-1,1.2,Number.MAX_SAFE_INTEGER]) assert.throws(() => worldAccessWindow(n,24));
+});
+
+test("source targets require a matching admission and an internal destination", () => {
+  const ref="posts:123", destination="/post/example";
+  assert.equal(worldSourceDestination(ref,{ref,destination}),destination);
+  assert.equal(worldSourceDestination(ref,{ref:"posts:12",destination}),null);
+  for (const target of ["//elsewhere","/\\elsewhere","https://elsewhere"]) {
+    assert.equal(worldSourceDestination(ref,{ref,destination:target}),null);
+  }
+});
+
+test("retry one transient read only, without replaying denied or abandoned reads", async () => {
+  for (const status of [500,503,403,401,undefined]) {
+    let calls=0;
+    const read=async () => { if (++calls===1) throw Object.assign(Error("unavailable"),{status}); return 24; };
+    if (status>=500) assert.equal(await readWorldPageWithRetry(read,undefined,1),24);
+    else await assert.rejects(readWorldPageWithRetry(read,undefined,1),/unavailable/);
+    assert.equal(calls,status>=500 ? 2 : 1);
+  }
+  const ac=new AbortController();
+  ac.abort();
+  let attempted=false;
+  await assert.rejects(readWorldPageWithRetry(() => {attempted=true;},ac.signal));
+  assert.equal(attempted,false);
+});
+
+import { worldReadableSource, worldLandingViewLocation as switchView } from "../src/lib/research/worldLandingNavigation.js";
+test("only canonical references request evidence and a new view clears the previous study", () => {
+  for (const ref of ["channel_updates:"+id(1), "posts:13", "gallery_images:"+id(2)]) assert.ok(worldReadableSource(ref));
+  for (const ref of [null, "posts:0", "gallery_images:123", "channel_updates:any"]) assert.equal(worldReadableSource(ref),false);
+  assert.equal(switchView("start","?finding="+id(1)+"&study=1&studyTop=200"),"/world");
 });
