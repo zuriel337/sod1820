@@ -140,3 +140,19 @@ test('font failure or a never-settling font cannot prevent requesting the app re
     await Promise.resolve();
   }
 });
+
+test('older edited Post arrivals reuse the same subscription without changing Now results or its badge', async () => {
+  const f = fixture();
+  let root;
+  await act(async () => { root = Renderer.create(tree(false, true, true)); });
+  const arrival = { id: 'post:42', sourceKind: 'post', label: 'edited' };
+  await act(async () => { f.stream.onResult({ items: [], arrivals: [arrival, { sourceKind: 'group_message' }] }); });
+  assert.deepEqual(f.latest.postArrivals, [arrival]);
+  assert.deepEqual(f.latest.items, []);
+  assert.equal(f.latest.newCount, 0);
+  assert.equal(f.watches, 1);
+  assert.equal(f.calls.length, 1);
+  await act(async () => { f.stream.onResult({ items: [], arrivals: [] }); });
+  assert.deepEqual(f.latest.postArrivals, []);
+  await act(async () => root.unmount());
+});
