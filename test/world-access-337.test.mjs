@@ -100,3 +100,107 @@ test("Quote the actual wording near the finding or identify the message opening"
   assert.equal(worldSourceExcerpt(words, "מזבח זהב").exact, false);
   assert.equal(worldSourceExcerpt(null, "מזבח הזהב"), null);
 });
+
+import {
+  readWorldStudyRows, resolveWorldItem, studyCalculation, studyVerseIdentity, worldStudyHref
+} from "../src/lib/research/worldLandingNavigation.js";
+import { replayWorldArithmeticExpression as replay } from "../src/lib/research/worldLegacyReplayProjection.js";
+import { hebrewNumeral } from "../src/lib/gematria.js";
+import { normalizeResearchContext } from "../src/lib/research/researchContext.js";
+
+const occurrenceId = id(201);
+const sourceRef = "channel_updates:" + occurrenceId;
+const selected = { id:id(1), source_ref:sourceRef + "#1" };
+const runStudy = (terms, statement, value, kind = "fact") =>
+  studyCalculation({statement, value, kind}, {calcGem, replay, terms});
+
+test("A selected research object opens a study by UUID, never by text or value", async () => {
+  assert.equal(worldStudyHref(id(1)+"&admin=1"), null);
+  const target = await resolveWorldItem({id:"research:"+id(1)}, {research:{rows:[selected]}}, {admin:true});
+  assert.equal(target.href, "/world?admin=1&study=1&finding=" + id(1));
+  assert.equal(target.href.includes(occurrenceId), false);
+});
+
+test("Arithmetic checks operands without treating numeric equality as interpretation", () => {
+  const result = runStudy(["אב"],"3+3=6",6);
+  assert.deepEqual(result.operands,[3,3]);
+  assert.equal(result.expression,"אב+אב");
+  assert.equal(result.method,"ragil");
+  assert.equal(result.matches,true);
+  assert.equal(runStudy(["אג"],"3+3=6",6).expression,null);
+  assert.equal(runStudy(["אב"],"3+3=7",7).matches,false);
+  assert.equal(runStudy(["אב"],"3+3=6",5).matches,false);
+  assert.equal(runStudy(["אב"],"קשר",3,"hypothesis"),null);
+  assert.equal(runStudy(["אב","ג"],"קשר",6,"relation"),null);
+});
+
+test("Literal summands require explicit addition and a disagreement is retained", () => {
+  const sum = runStudy(["א","אב"],"א + אב = 9",9);
+  assert.equal(sum.expression,"א+אב");
+  assert.equal(sum.value,4);
+  assert.equal(sum.matches,false);
+  assert.equal(runStudy(["א","אב"],"מילים",9),null);
+  assert.equal(runStudy(["א-ב"],"ציטוט",3).expression,"א-ב");
+});
+
+test("Only an exact book and canonical ordinals can request a Scripture row", () => {
+  const verse = t => studyVerseIdentity(t, verseIdentity, calcGem, hebrewNumeral);
+  assert.equal(verse("בראשית א,א").verseIdentity,verse("בראשית 1:1").verseIdentity);
+  assert.equal(verse("תהילים א,ב").verseIdentity,verse("תהלים 1:2").verseIdentity);
+  assert.equal(verse("בראשית אב,א"), null);
+  assert.equal(verse("שם מומצא א,א"), null);
+  assert.equal(verse("123"), null);
+});
+
+function studyReader(overrides = {}) {
+  const calls = [];
+  const pages = Array.from({length:100},(_,i)=>({id:id(i+1),source_ref:sourceRef+"#"+(i+1)}));
+  const options = {
+    id:selected.id, signal:new AbortController().signal, expectedRef:selected.source_ref,
+    occurrence:async (_,id)=>({id}), excluded:item=>item.excluded,
+    client:{from(table) {
+      assert.equal(table,"research_objects");
+      let data = [selected];
+      return {
+        select(){return this;}, eq(){return this;}, order(){return this;},
+        or(filter){assert.equal(filter,"source_ref.eq."+sourceRef+",source_ref.like."+sourceRef+"#*");return this;},
+        range(first,last){
+          calls.push([first,last]);
+          data = first ? [selected,{id:id(102),source_ref:sourceRef},{id:id(103),source_ref:sourceRef+"x"},
+            {id:id(104),source_ref:sourceRef,excluded:true}] : pages;
+          return this;
+        },
+        abortSignal(){return {data};},
+      };
+    }},
+    ...overrides,
+  };
+  return {read:()=>readWorldStudyRows(options),calls};
+}
+
+test("One exact occurrence across pages, with fragments, exclusions and stable row IDs", async () => {
+  const {read,calls}=studyReader();
+  const result=await read();
+  assert.deepEqual(calls,[[0,99],[100,199]]);
+  assert.equal(result.rows.length,101);
+  assert.equal(result.source.id,occurrenceId);
+  assert.equal(result.rows.at(-1).id,id(102));
+});
+test("Source substitution, missing permissions or a blocked record fail before sibling reads", async () => {
+  for (const guard of [{expectedRef:sourceRef+"#2"},{occurrence:async()=>null},
+    {occurrence:async()=>({id:id(99)})},{excluded:()=>true},
+    {occurrence:async()=>({id:occurrenceId,excluded:true})}]) {
+    const {read,calls}=studyReader(guard);
+    await assert.rejects(read(),/study_unavailable/);
+    assert.equal(calls.length,0);
+  }
+});
+test("ResearchContext round trip retains the exact return, subject, calculation and locator", () => {
+  const href=worldStudyHref(selected.id)+"&studyTop=392#world-heichal-"+selected.id+"-study";
+  const selection={sourceRef:selected.source_ref, findingId:selected.id,expression:"אב+אב",
+    method:"ragil",resultValue:6,locator:href.split("#")[1]};
+  const context=normalizeResearchContext({subject:{id:selected.id,type:"research_object",label:"ממצא",href},
+    selection,lens:"heichal",returnTo:{href,lens:"world"}});
+  assert.equal(context.returnTo.href,href);
+  for (const [key,value] of Object.entries(selection)) assert.equal(context.selection[key],value);
+});

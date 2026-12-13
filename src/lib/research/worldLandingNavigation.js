@@ -162,11 +162,14 @@ export async function resolveWorldItem(item, data, { admin = false } = {}) {
   if (!target) return null;
   if (target.href) return target;
   if (target.finding) {
+    if (admin && data?.research?.rows?.some(row => row.id === target.finding && row.source_ref?.startsWith("channel_updates:"))) {
+      return { href: worldStudyHref(target.finding) };
+    }
     const { fetchWorldPublicFindingById } = await import("./worldPublicFindingReader.js");
     const finding = await fetchWorldPublicFindingById(target.finding);
     if (finding) return { href: "/world?finding=" + target.finding };
     const row = data?.research?.rows?.find(r => r.id === target.finding);
-    if (admin && row) return { title: row.kind, text: row.statement, note: [row.status, row.privacy_scope, row.engine_verified ? "חישוב אומת" : "טרם אומת"].join(" · ") };
+    if (admin && row) return { href: worldStudyHref(row.id) };
     return null;
   }
   if (target.number) {
@@ -280,4 +283,79 @@ export function worldSourceExcerpt(text, expression) {
   const start = Math.max(0, at - 28);
   const end = Math.max(start + 94, at >= 0 ? at + expression.length : 0);
   return { exact: at >= 0, quote: (start ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "") };
+}
+
+// A link names only the row. The signed-in reader must fetch the row and
+// derive its occurrence again. A URL or a history entry grants no access.
+export function worldStudyHref(id) {
+  return uuid.test(id) ? "/world?admin=1&study=1&finding=" + id : null;
+}
+
+export function studyVerseIdentity(text, verseIdentity, calcGem, hebrewNumeral) {
+  const match = /^([א-ת ]+?)\s+([0-9א-ת׳״'"]+)\s*[:,]\s*([0-9א-ת׳״'"]+)$/u.exec(text);
+  if (!match) return null;
+  function ordinal(token) {
+    if (/^\d+$/.test(token)) return Number(token);
+    const plain = s => s.replace(/[׳״'"]/gu, "");
+    const n = calcGem(token);
+    return n && plain(hebrewNumeral(n)) === plain(token) ? n : null;
+  }
+  return verseIdentity({ book: match[1] === "תהילים" ? "תהלים" : match[1],
+    chapter: ordinal(match[2]), verse: ordinal(match[3]) });
+}
+
+// Only explicit arithmetic, a single saved term, or the literal wording of
+// a referenced verse. Never enumerate methods looking for the claimed value.
+export function studyCalculation(row, { calcGem, replay, terms, recorded }) {
+  const text = [row.statement, row.evidence].find(s => typeof s === "string" &&
+    /^\s*\d+(?:\s*\+\s*\d+)+\s*=\s*\d+\s*$/.test(s));
+  const arithmetic = text && replay(text);
+  if (arithmetic?.operandChecks && Number.isSafeInteger(arithmetic.replayComputed)
+      && arithmetic.operandChecks.every(o => Number.isSafeInteger(o.replayComputed))) {
+    const operands = arithmetic.operandChecks.map(o => o.replayComputed);
+    const doubled = operands.length === 2 && operands[0] === operands[1];
+    const term = terms.length === 1 && terms[0];
+    const expression = doubled && term && /^[א-ת\s"׳״'-]+$/u.test(term) && calcGem(term) === operands[0]
+      ? term + "+" + term : null;
+    return { arithmetic, operands, doubled, expression, method: expression ? "ragil" : null,
+      value: arithmetic.replayComputed, matches: arithmetic.state === "arithmetic_match" && (row.value == null || row.value === arithmetic.replayComputed) };
+  }
+  if (recorded) return { ...recorded, matches: true, recorded: true };
+  const sum = terms.length > 1 && terms.every(t => /^[א-ת\s׳״"'-]+$/u.test(t)) &&
+    [row.evidence, row.statement].some(s => typeof s === "string" && s.split("=")[0].replace(/\s/g,"") === terms.join("+").replace(/\s/g,"") && s.includes("="));
+  const expression = sum ? terms.join("+") : terms.length === 1 && terms[0];
+  if (!expression || !/[א-ת]/u.test(expression) || /[\d=×*/]/u.test(expression) || row.kind !== "fact") return null;
+  const value = calcGem(expression);
+  return { expression, method:"ragil", value, matches: row.value == null ? null : value === row.value };
+}
+
+export async function readWorldStudyRows({ client, id, expectedRef, signal, occurrence, excluded }) {
+  if (!worldStudyHref(id)) throw Error("invalid_finding");
+  const fields = "id,created_at,source_ref,source,contributor,kind,terms,relates,statement,evidence,value,status,privacy_scope,promoted_node_id,parent_id,meta,engine_verified,engine_detail";
+  const load = async q => {
+    const { data, error } = await q.abortSignal(signal);
+    if (error || !Array.isArray(data)) throw Error("study_unavailable");
+    return data;
+  };
+  const [row] = await load(client.from("research_objects").select(fields).eq("id", id));
+  if (!row || row.id !== id || excluded(row,"research_object")
+      || (expectedRef !== undefined && row.source_ref !== expectedRef)) throw Error("study_unavailable");
+  const ref = row.source_ref?.split("#")[0];
+  const sourceId = ref?.split(":")[1];
+  if (!uuid.test(sourceId) || ref !== "channel_updates:" + sourceId) return { row, rows:[row], source:null };
+  const source = await occurrence(client,sourceId);
+  if (!source || source.id !== sourceId || excluded(source,"source_message")) throw Error("study_unavailable");
+  const rows = new Map();
+  for (let start = 0; ; start += 100) {
+    const page = await load(client.from("research_objects").select(fields)
+      .or("source_ref.eq." + ref + ",source_ref.like." + ref + "#*")
+      .order("created_at").order("id").range(start,start + 99));
+    for (const member of page) {
+      if (member.source_ref?.split("#")[0] === ref && !excluded(member,"research_object")) rows.set(member.id,member);
+    }
+    if (page.length < 100) break;
+    if (signal.aborted) throw Error("canceled");
+  }
+  if (rows.get(id)?.source_ref !== row.source_ref) throw Error("study_changed");
+  return { row: rows.get(id), rows:[...rows.values()], source };
 }
