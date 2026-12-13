@@ -13,7 +13,14 @@ const readingFlow = readFileSync(new URL("../supabase/proposed/measurement-allow
 test("the client list matches the combined database patches", async () => {
   const section = name => JSON.parse("{" + readingFlow.match(new RegExp(name + " text := \\$q\\$(.*?)\\$q\\$;"))[1] + "}");
   assert.deepEqual(section("old_nav").nav_2029, added.nav_2029);
-  assert.deepEqual(readingNavSpec(), { ...added, ...section("new_nav") });
+  const proposal = readFileSync(new URL("../supabase/proposed/number-research-d14-20261213/PROPOSAL.sql", import.meta.url), "utf8");
+  const oldNav = JSON.parse(proposal.split("$old$")[1]);
+  const newNav = JSON.parse(proposal.split("$new$")[1]);
+  assert.deepEqual(oldNav, section("new_nav").nav_2029);
+  assert.deepEqual(newNav, { ...oldNav, events: [...oldNav.events, "number_research_step"],
+    steps: { event: "number_research_step", path: "/number/:value",
+      values: ["open", "root_change", "full_page_intent", "return_focus", "close"] } });
+  assert.deepEqual(readingNavSpec(), { ...added, nav_2029: newNav });
   const { readingVideoSpec } = await import("../src/lib/publicReadingVideoSpec2029.js");
   assert.deepEqual(readingVideoSpec(), section("new_video"));
 });
@@ -76,4 +83,19 @@ test("the delegated listeners: number links, share-bar entry, study-house contro
   assert.ok(readingNavSpec().nav_2029.events.includes("study_action"));
   assert.match(readFileSync(new URL("../src/components/Lightbox.jsx", import.meta.url), "utf8"), /m\.galleryOpen\(\)/);
   assert.match(readFileSync(new URL("../src/lib/measurementNav2029.js", import.meta.url), "utf8"), /globalThis\.sodPanelNav = panelKind/);
+});
+
+test("D14 projects only a closed step and never adds a field to existing nav events", () => {
+  registerNavSpec2029();
+  const { steps } = readingActionSpec().nav_2029;
+  assert.ok(Object.isFrozen(steps) && Object.isFrozen(steps.values));
+  for (const step of steps.values) {
+    assert.deepEqual(readingActionProps("nav_2029", steps.event, {
+      step, expression: "private", method: "secret", count: 123, panel: "token", target_post_id: 522,
+    }), { action_version: 1, step });
+  }
+  for (const step of [undefined, null, 1, "OPEN", "phrase", "open ", ["open"]])
+    assert.equal(readingActionProps("nav_2029", steps.event, { step }), null);
+  assert.deepEqual(readingActionProps("nav_2029", "number_link_open", { step: "close", target_surface: "number" }),
+    { action_version: 1, target_surface: "number" });
 });

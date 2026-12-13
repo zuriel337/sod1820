@@ -15,7 +15,8 @@ export function registerMeasurementFamilies2029(families, scope = globalThis) {
       if (JSON.stringify(map[name]) !== JSON.stringify(spec)) refused.push(name);
       continue;
     }
-    map[name] = Object.freeze({ events: Object.freeze([...spec.events]), fields: Object.freeze({ ...spec.fields }) });
+    map[name] = Object.freeze({ events: Object.freeze([...spec.events]), fields: Object.freeze({ ...spec.fields }),
+      ...(spec.steps && { steps: Object.freeze({ ...spec.steps, values: Object.freeze([...spec.steps.values]) }) }) });
   }
   return refused;
 }

@@ -1,6 +1,7 @@
 import { traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
+import { numberResearchStep } from "../../lib/measurementNav2029.js";
 import { useLocation } from "react-router-dom";
 import NumberCore2029 from "./NumberCore2029.jsx";
 import EnglishGematriaLane2029 from "../gematria2029/EnglishGematriaLane2029.jsx";
@@ -41,13 +42,39 @@ function fallbackExpression(data, root) {
 
 export default function NumberDrawer2029(props) {
   const { user, profile, verified, loading, isAdmin, isMember } = useAuth();
-  if (loading || (user && (!verified || !profile || profile.id !== user.id))) {
+  const waiting = loading || Boolean(user && (!verified || !profile || profile.id !== user.id));
+  // A drawer outlives S0 reader remounts. Never attribute an old drawer to
+  // another account or count an effect replay as another visit.
+  const { pathname } = useLocation();
+  const startedOnNumber = useRef(isNumberPagePath(pathname));
+  const visit = useRef(null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      queueMicrotask(() => {
+        if (!mounted.current) visit.current?.send("close");
+      });
+    };
+  }, []);
+  useEffect(() => {
+    if (waiting || !startedOnNumber.current) return;
+    const account = user?.id ?? null;
+    if (isAdmin || (visit.current && visit.current.account !== account)) {
+      visit.current = { account, send: () => {} };
+    } else if (!visit.current && numberResearchStep("open", account)) {
+      visit.current = { account, send: step => numberResearchStep(step, account) };
+    }
+  }, [waiting, user?.id, isAdmin]);
+
+  if (waiting) {
     return <div role="status" className="sod29-number-drawer-status">ממתין לאימות החשבון…</div>;
   }
   // Discard all local projections before rendering a new reader, even on a
   // same-account role change. Admission and filtering remain server-owned.
   const reader = JSON.stringify([user?.id ?? null, isAdmin, isMember]);
-  return <ReaderDrawer key={reader} {...props} />;
+  return <ReaderDrawer key={reader} {...props} onStep={step => visit.current?.send(step)} />;
 }
 
 function ReaderDrawer({
@@ -56,6 +83,7 @@ function ReaderDrawer({
   research,
   go,
   openRaziel,
+  onStep,
 } = {}) {
   const location = useLocation();
   const targetNumber = target?.type === "number" ? traceNumber(target?.id) : null;
@@ -486,6 +514,7 @@ function ReaderDrawer({
     if (!raw) return;
     setInput(raw);
     if (/^\d+$/.test(raw) && Number.isSafeInteger(Number(raw))) {
+      if (Number.isSafeInteger(root) && Number(raw) !== root) onStep("root_change");
       setRoot(Number(raw));
       setExpression("");
       setSelectedMethodKey("");
@@ -532,6 +561,7 @@ function ReaderDrawer({
     setRoot(next);
     setInput(String(next));
     if (!sameRoot) {
+      if (Number.isSafeInteger(root)) onStep("root_change");
       setExpression("");
       setSelectedMethodKey("");
     }
@@ -540,6 +570,7 @@ function ReaderDrawer({
 
   const restoreOriginFocus = () => {
     if (!originFocus?.expression) return;
+    onStep("return_focus");
     setSurfaceMode("focus");
     setExpression(originFocus.expression);
     setInput(originFocus.expression);
@@ -573,6 +604,7 @@ function ReaderDrawer({
     updateContext();
     const href = numberExpressionFocusHref(root, surfaceMode === "focus"
       ? {expression,method:selectedProfile?.methodKey || selectedMethodKey} : {});
+    if (go) onStep("full_page_intent");
     go?.(href);
   };
 

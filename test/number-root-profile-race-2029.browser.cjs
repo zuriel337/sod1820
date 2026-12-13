@@ -38,9 +38,9 @@ for(const [mode,width]of[['delay',390],['delay',1440],['failed',390]])test('root
 // readers and transport with synthetic replies only. No shared fixture cache.
 const {build}=require('esbuild');
 const path=require('node:path');
-let drawerScript;
-async function mountDrawer(page,width=390){
-  drawerScript ??= build({
+const drawerScripts={};
+async function mountDrawer(page,width=390,measure=false){
+  drawerScripts[measure] ??= build({
     stdin:{resolveDir:path.resolve(__dirname,'..'),loader:'jsx',contents:`
       import React from 'react';
       import {createRoot} from 'react-dom/client';
@@ -49,6 +49,8 @@ async function mountDrawer(page,width=390){
       import Drawer from './src/components/number2029/NumberDrawer2029.jsx';
       import {supabase,SUPABASE_URL} from './src/lib/supabase.js';
       import {sharedReadDedupe} from './src/lib/readDedupe.js';
+      import {setMeasurementAuth} from './src/lib/measurementAuth2029.js';
+      const measuring=${measure};
       window.readStats=sharedReadDedupe(SUPABASE_URL).stats;
       const root=createRoot(document.body.appendChild(document.createElement('div')));
       const target={type:'number',id:'710',expression:'ישר גדי איזנקוט',method:'מסתתר'};
@@ -58,12 +60,17 @@ async function mountDrawer(page,width=390){
         window.reader={user:id?{id}:null,loading,verified:!!id&&verified,
           profile:id&&profile?{id,role}:null,isAdmin:role==='admin',isMember:role==='member'};
         window.framesSeen=[];
-        flushSync(()=>root.render(<MemoryRouter>{open&&<Drawer target={target}/>}</MemoryRouter>));
+        if(measuring)setMeasurementAuth(id?{user:{id},access_token:'synthetic-'+id}:null,!loading);
+        const router=<MemoryRouter initialEntries={measuring?[location.pathname]:undefined}>{open&&<Drawer target={target}
+          go={measuring?href=>{history.pushState(null,"",href);window.changeReader({id,role,open:false})}:undefined}/>}</MemoryRouter>;
+        flushSync(()=>root.render(measuring?<React.StrictMode>{router}</React.StrictMode>:router));
       };
     `},
-    bundle:true,write:false,define:{'import.meta.env':'{}','process.env.NODE_ENV':'"production"'},
+    bundle:true,write:false,define:{'import.meta.env':measure?'{"VITE_PUBLIC_READING_RELEASE":"public-reading-20261101"}':'{}',
+      'import.meta.glob':'window.emptyAssets',__SOD_2029_BUILD__:String(measure),'process.env.NODE_ENV':measure?'"development"':'"production"'},
     loader:{'.css':'empty'},plugins:[{name:'drawer-boundaries',setup(builder){
       builder.onLoad({filter:/\/AuthContext\.jsx$/},()=>({contents:'export const useAuth=()=>window.reader;'}));
+      if(measure)return; // use the real controls for D14
       builder.onLoad({filter:/\/NumberCore2029\.jsx$/},()=>({contents:`
         export default function Probe({projection,stageProjection,regularExpressions,onMethodSelect,stageLoading}){
           window.chooseMethod=onMethodSelect;
@@ -80,6 +87,11 @@ async function mountDrawer(page,width=390){
   }).then(result=>result.outputFiles[0].text);
   await page.setViewportSize({width,height:900});
   await page.route('**/*',route=>route.abort());
+  if(measure){
+    await page.route('https://sod1820.co.il/**',route=>route.fulfill({contentType:'text/html',body:'<body/>'}));
+    await page.goto('https://sod1820.co.il/number/private-operand?focus=secret');
+    await page.evaluate(()=>{document.cookie='vb=browser; path=/';window.events=[];window.emptyAssets=()=>({});});
+  }
   await page.evaluate(()=>{
     window.calls=[];
     window.waiting=[];
@@ -88,6 +100,7 @@ async function mountDrawer(page,width=390){
       if(!url.pathname.startsWith('/rest/v1/'))throw Error('Unexpected remote request');
       const name=url.pathname.split('/').pop();
       const args=JSON.parse(init.body||'{}');
+      if(name==='ingest_event'){window.events.push(args);return Response.json(null);}
       const number=args.p_value??args.num;
       const call={name,number,phrase:args.p_phrase,signal:init.signal};
       window.calls.push(call);
@@ -124,7 +137,7 @@ async function mountDrawer(page,width=390){
       return Response.json(data);
     };
   });
-  await page.addScriptTag({content:await drawerScript});
+  await page.addScriptTag({content:await drawerScripts[measure]});
 }
 const readAs=(page,id,role,count,extra={})=>page.evaluate(({count,...next})=>{
   window.sourceCount=count;
@@ -347,4 +360,63 @@ test('drawer isolation: graph, research and regular phrases cannot resume a revo
   await assertCurrent(page,1);
   expect(await page.evaluate(()=>window.framesSeen.some(f=>f.phrases.includes('phrase-3')))).toBe(false);
   expect(await page.evaluate(()=>window.calls.filter(c=>c.name==='fn_number_journey').length)).toBe(2);
+});
+
+
+for(const width of [390,1440])test('D14 real drawer actions and occurrence-time privacy '+width,async({page})=>{
+  const errors=[];page.on("pageerror",error=>errors.push(error.message));
+  await mountDrawer(page,width,true);
+  const steps=()=>page.evaluate(()=>window.events.map(e=>e.p_props.step));
+  const open=extra=>readAs(page,'A','member',4,extra);
+  await open({loading:true});
+  expect(await steps()).toEqual([]);
+  await open();
+  const result=page.locator('[data-experience-action="number-result-preview"]').filter({hasText:'599'});
+  await expect(result).toBeVisible();
+  await open();
+  const input=page.locator('.sod29-number-drawer-search input');
+  await input.fill('secret input');
+  expect(await steps()).toEqual(['open']);
+  await result.click();
+  await expect(input).toHaveValue('599');
+  await input.press('Enter'); // same root
+  await page.locator('.sod29-number-drawer-back').click();
+  await expect(result).toBeVisible();
+  await result.click();
+  await page.locator('.sod29-number-core2029-foot .primary').click();
+  await expect.poll(steps).toEqual(['open','root_change','return_focus','root_change','full_page_intent','close']);
+  expect(new URL(page.url()).pathname).toBe('/number/599');
+  await page.goBack();
+  expect(new URL(page.url()).pathname).toBe('/number/private-operand');
+  expect(await steps()).toHaveLength(6); // browser Back is not the drawer's return_focus
+  const events=await page.evaluate(()=>window.events);
+  for(const e of events){
+    expect([e.p_surface,e.p_event_type,e.p_path]).toEqual(['nav_2029','number_research_step','/number/:value']);
+    expect(e.p_props).toEqual({action_version:1,step:e.p_props.step,
+      measurement:{version:2,page_path:'/number/:value',visitor_id:expect.any(String)}});
+  }
+  expect(JSON.stringify(events)).not.toMatch(/private-operand|secret|ישר|מסתתר|synthetic-/);
+  await open();
+  await input.fill('817');
+  await input.press('Enter');
+  await input.press('Enter');
+  await open({open:false});
+  expect((await steps()).slice(6)).toEqual(['open','root_change','close']);
+  await page.evaluate(()=>sessionStorage.setItem('anon-search','1'));
+  await open();
+  await open({open:false});
+  expect(await steps()).toHaveLength(9);
+  await page.evaluate(()=>sessionStorage.clear());
+  await open();
+  await readAs(page,'A','regular',1);
+  await readAs(page,'B','regular',1);
+  await readAs(page,'B','regular',1,{open:false});
+  expect((await steps()).slice(9)).toEqual(['open']);
+  await readAs(page,'A','admin',1);
+  await readAs(page,'A','admin',1,{open:false});
+  await page.evaluate(()=>{document.cookie='vb=bot; path=/';});
+  await open();
+  await open({open:false});
+  expect(await steps()).toHaveLength(10);
+  expect(errors).toEqual([]);
 });
