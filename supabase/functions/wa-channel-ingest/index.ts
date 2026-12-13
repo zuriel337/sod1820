@@ -18,7 +18,7 @@ import { waAdmin as waGreen } from "../_shared/waGreen.ts";
 import { WAPITO_PROVIDER, probeWapitoSource, providerOf, runWapitoSources } from "../_shared/wapitoNewsletter.js";
 import { buildWriterIndex, resolveWriterContributorId } from "../_shared/waWriterIdentity.js";
 import { orGeulaIntakeUpdate } from "../_shared/orGeulaSourceTitle.js";
-import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
+import { WA_MEDIA_MAX_BYTES, waMessageMediaKind, waPublicImageDestination, waPublicMediaPath, waSniffMedia, waStableAssetId, waUploadAlreadyExists } from "../_shared/waMediaAsset.js";
 import { waGroupIntakePublic, waGroupMessageRoute, waInspectPublicGroupMedia, waIsPrivateMediaRef, waProveAndPublishGroupMedia, waReadPrivateGroupMedia, waRecoverMissingGroupMessages, waGroupSenderFingerprint } from "../_shared/waGroupMedia.js";
 
 const ADMIN_KEY = (Deno.env.get("FB_ADMIN_KEY") || "").trim();
@@ -183,8 +183,20 @@ async function rehost(
     // upsert:false never overwrites; an object that already exists for this message is the same asset and is reused.
     const assetId = await waStableAssetId(channel, msgId);
     const path = waPublicMediaPath(kind, assetId, sourceTs, ext);
+    const destination = kind === "image" ? await waPublicImageDestination(sb, path, buf) : path;
+    if (destination !== path) {
+      // A reservation alone is not proof of an upload. Never recreate a missing older object or publish a fallback.
+      const existing = await waInspectPublicGroupMedia({ sb, bucket: MEDIA_2029_BUCKET, path: destination, media });
+      if (!existing.verified) throw new Error("image_identity_unconfirmed");
+      trace.push({ msgId, step: "image-2029-reused" });
+      return sb.storage.from(MEDIA_2029_BUCKET).getPublicUrl(destination).data.publicUrl;
+    }
     const up = await sb.storage.from(MEDIA_2029_BUCKET).upload(path, buf, { contentType: ct, upsert: false });
     if (up.error && !waUploadAlreadyExists(up.error)) { trace.push({ msgId, step: `${kind}-2029-upload`, error: String(up.error.message || up.error) }); return null; }
+    if (up.error && kind === "image") {
+      const existing = await waInspectPublicGroupMedia({ sb, bucket: MEDIA_2029_BUCKET, path, media });
+      if (!existing.verified) throw new Error("image_retry_unconfirmed");
+    }
     trace.push({ msgId, step: up.error ? `${kind}-2029-existing` : `${kind}-2029-uploaded`, assetId });
     return sb.storage.from(MEDIA_2029_BUCKET).getPublicUrl(path).data.publicUrl;
   } catch (e) { trace.push({ msgId, step: "throw", error: String(e) }); return null; }
@@ -215,7 +227,7 @@ async function ingestSource(
   const targeted = targetIds.length > 0;
   const recovering = !lastRunSec || (nowSec - lastRunSec) > STALE_RECOVERY_AFTER;
   const historyCount = targeted ? RECOVERY_HISTORY_COUNT : (recovering ? RECOVERY_HISTORY_COUNT : NORMAL_HISTORY_COUNT);
-  let n = 0, maxTs = minTs;
+  let n = 0, maxTs = minTs, retryImageAt = Infinity;
   const history = await loadHistory(chatId, historyCount);
   if (!history.ok) {
     const raw = history.raw as any;
@@ -352,6 +364,13 @@ async function ingestSource(
       );
     }
 
+    // Do not turn a failed image into a text-only publication or advance the poll watermark past it.
+    if (isImg && STORY_LIVE_CHANNELS.has(src.channel) && !dup?.image_url && !imageUrl) {
+      trace.push({ msgId, step: "public-image-retry" });
+      retryImageAt = Math.min(retryImageAt, ts);
+      continue;
+    }
+
     if (dup) {
       if (targeted && imageUrl && !dup.image_url) {
         const { error: repairError } = await sb.from("channel_updates").update({ image_url: imageUrl }).eq("id", dup.id);
@@ -394,8 +413,11 @@ async function ingestSource(
       ext_msg_id: msgId,
       created_at: new Date(ts * 1000).toISOString(),
     }).select("id").single();
-    if (ins.error) trace.push({ msgId, step: "insert-fail", error: String(ins.error.message || ins.error) });
-    else {
+    if (ins.error) {
+      trace.push({ msgId, step: "insert-fail", error: String(ins.error.message || ins.error) });
+      if (isImg && STORY_LIVE_CHANNELS.has(src.channel))
+        retryImageAt = Math.min(retryImageAt, ts);
+    } else {
       n++;
       // #1448 (ZURIEL 24.11.2026): a new "אור הגאולה" item is titled from its source right away (official YouTube title,
       // then its caption). No AI here; without a source title the item stays visible and is HELD for search.
@@ -433,6 +455,13 @@ async function ingestSource(
     }
   }
 
+  // Keep independent messages moving, but leave the failed occurrence eligible on the next poll.
+  // Rows already written are skipped by ext_msg_id. Never rewind a targeted repair.
+  if (Number.isFinite(retryImageAt)) {
+    if (!targeted && retryImageAt - 1 > minTs)
+      await sb.from("channel_ingest_sources").update({ min_ts: retryImageAt - 1 }).eq("id", src.id);
+    return { ingested: n, recoveryPending: true, recoveryBlocked: false, historyOk: false };
+  }
   const upd: Record<string, unknown> = {};
   if (!targeted) {
     if (maxTs > minTs) upd.min_ts = maxTs - 120;

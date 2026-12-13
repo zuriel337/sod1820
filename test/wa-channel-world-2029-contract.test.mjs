@@ -134,3 +134,95 @@ console.log("PASS wa-channel → Research/World 2029 backend contract");
   assert.equal(media.waUploadAlreadyExists({ statusCode: "403", message: "new row violates row-level security" }), false);
   assert.equal(media.waUploadAlreadyExists(null), false);
 }
+
+// Exercise the deployed adapter's source loop with synthetic messages and a local Storage/DB double.
+// Load the functions without the Deno HTTP entry point or any real credentials.
+{
+  const { stripTypeScriptTypes } = await import("node:module");
+  const media = await import("../supabase/functions/_shared/waMediaAsset.js");
+  const groups = await import("../supabase/functions/_shared/waGroupMedia.js");
+  const quoted = await import("../supabase/functions/_shared/giluiYomiQuotedParent.mjs");
+  const writer = await import("../supabase/functions/_shared/waWriterIdentity.js");
+  const titles = await import("../supabase/functions/_shared/orGeulaSourceTitle.js");
+  const claims = new Map(), objects = new Map(), updates = new Map(), checkpoints = [];
+  let uploads = 0, reads = 0, failOnce = true;
+  const storage = {
+    async upload(path, bytes, { upsert, contentType }) {
+      assert.equal(upsert, false);
+      if (failOnce) { failOnce = false; return { error: { status: 503 } }; }
+      if (objects.has(path)) return { error: { status: 409 } };
+      uploads++;
+      objects.set(path, new Blob([bytes], { type: contentType }));
+      return { data: { id: "object-id" } };
+    },
+    async download(path) { reads++; return objects.has(path) ? { data: objects.get(path) } : { error: { status: 404 } }; },
+    getPublicUrl(path) { return { data: { publicUrl: "https://fixture.invalid/" + path } }; },
+  };
+  const sb = {
+    storage: { from: () => storage },
+    from(table) {
+      const filter = {};
+      return {
+        select() { return this; },
+        eq(key, value) { filter[key] = value; return this; },
+        maybeSingle() { return { data: updates.get(filter.ext_msg_id) }; },
+        single() { return { data: claims.get(filter.original_path) }; },
+        insert(row) {
+          if (table === "media_map") {
+            if (claims.has(row.original_path) || [...claims.values()].some(x => x.storage_key === row.storage_key)) return { error: { code: "23505" } };
+            claims.set(row.original_path, row);
+            return {};
+          }
+          assert.equal(table, "channel_updates");
+          assert.ok(!updates.has(row.ext_msg_id));
+          updates.set(row.ext_msg_id, { ...row, id: row.ext_msg_id });
+          return { select: () => ({ single: () => ({ data: { id: row.ext_msg_id } }) }) };
+        },
+        update(patch) {
+          return { eq: (_, id) => {
+            if (table === "channel_ingest_sources") checkpoints.push(patch);
+            else Object.assign(updates.get(id), patch);
+            return {};
+          } };
+        },
+      };
+    },
+  };
+  const ts = 1800000000, bytes = new Uint8Array([255,216,255,0,1,2,3,4,5,6,7,8]);
+  const messages = ["ראשון", "כיתוב שונה"].map((caption, i) => ({
+    type: "incoming", typeMessage: "imageMessage", idMessage: "source-" + i, timestamp: ts + i,
+    downloadUrl: "https://fixture.invalid/img", caption,
+  }));
+  messages.push({ type: "incoming", typeMessage: "textMessage", idMessage: "independent", timestamp: ts + 2, textMessage: "עצמאי" });
+  const env = { ...media, ...groups, ...quoted, ...writer, ...titles, sb, waGreen: async () => messages, fetch: async () => new Response(bytes) };
+  const source = ingest.slice(ingest.indexOf("const CEIL ="), ingest.indexOf("// ── Wapito newsletter sources")).replace(/^const sb = createClient.*$/m, "");
+  const run = new Function(...Object.keys(env), stripTypeScriptTypes(source) + "\nreturn ingestSource;")(...Object.values(env));
+  const src = { channel: "or-geula", label: "ערוץ", chat_id: "test", min_ts: ts - 200, last_run_at: new Date(ts * 1000).toISOString() };
+  const poll = () => run(src, ts + 10, new Map());
+  assert.equal((await poll()).historyOk, false);
+  assert.equal(checkpoints[0].min_ts, ts - 1);
+  assert.deepEqual([...updates.keys()], ["independent"], "a failed upload cannot leak a caption or stall unrelated messages");
+  assert.equal((await poll()).ingested, 2);
+  assert.equal((await poll()).ingested, 0);
+  assert.equal(uploads, 1);
+  assert.equal(claims.size, 1);
+  const [first, second] = messages.map(m => updates.get(m.idMessage));
+  assert.equal(first.image_url, second.image_url);
+  assert.notEqual(first.ext_msg_id, second.ext_msg_id);
+  assert.notEqual(first.text, second.text);
+  assert.notEqual(first.created_at, second.created_at);
+  assert.equal(first.credit, "ערוץ");
+  assert.ok(reads >= 2);
+  const path = objects.keys().next().value;
+  const changed = bytes.slice(); changed[7] ^= 1;
+  await assert.rejects(media.waPublicImageDestination(sb, path, changed), /identity_unresolved/);
+  objects.set(path, new Blob([changed], { type: "image/jpeg" }));
+  messages.push({ ...messages[0], idMessage: "bad-copy", timestamp: ts + 4 });
+  assert.equal((await poll()).historyOk, false);
+  assert.equal(updates.has("bad-copy"), false, "a same-size corrupted object never becomes a publication");
+  const race = await Promise.all(["aa", "bb"].map(id => media.waPublicImageDestination(sb,
+    media.waPublicMediaPath("image", "10000000-0000-4000-8000-0000000000" + id, ts, "jpg"), changed)));
+  assert.equal(race[0], race[1]);
+  assert.equal(claims.size, 2);
+  console.log("PASS image reuse, retry, independent messages, concurrent claims and corrupt read-back");
+}

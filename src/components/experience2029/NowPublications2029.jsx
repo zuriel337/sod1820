@@ -168,7 +168,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
   const seriesHref = nowSeriesHref(model);
-  const fullHref = model.href;
+  const fullHref = model.item.publication?.href || model.href;
   const open = href => () => { feed?.see?.(model.row); onOpen?.(href); };
   async function openSource() {
     let href = fullHref;
@@ -199,6 +199,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
     <div className="sod29-nowpub-actions">
       {fullHref ? <button type="button" className="sod29-action primary" onClick={openSource}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
+      {model.seriesKey && model.href && model.href !== fullHref ? <button type="button" className="sod29-action" onClick={open(model.href)}>לדף הסרטון</button> : null}
       {seriesHref ? <button type="button" className="sod29-action" onClick={open(seriesHref)}>לסדרה{model.seriesLabel ? ` · ${model.seriesLabel}` : ""}</button> : null}
       {model.creatorHref ? <button type="button" className="sod29-action" data-now-action="creator-profile" onClick={open(model.creatorHref)}>לפרופיל · {model.item.creator}</button> : null}
       {onSource && model.sourceKey ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(model.sourceKey)}>כל העדכונים מ{model.sourceName || "המקור"}</button> : null}
@@ -313,15 +314,19 @@ function WideDetail({ model, onOpen, feed, timeMode, autoPlay, onSource }) {
 // the window already holds; opening a thread fetches nothing (the approved replies of a discussion are the one exception, loaded when it is opened).
 const THREAD_OLDER_SHOWN = 5;
 function SourceThread({ thread, onOpen, feed, timeMode, onSource }) {
+  const [expanded, setExpanded] = useState(false);
   const [head, ...older] = thread.models;
+  const remaining = older.length - THREAD_OLDER_SHOWN;
   if (!head) return null;
   const row = model => <Row key={model.id} model={model} onOpen={onOpen} feed={feed} timeMode={timeMode} onSource={onSource} />;
   return <li className="sod29-nowpub-thread" data-now-thread={thread.id}>
     <ul className="sod29-nowpub-list">{row(head)}</ul>
-    {older.length ? <details className="sod29-nowpub-older">
-      <summary>עוד {older.length} {older.length === 1 ? "פרסום קודם" : "פרסומים קודמים"} · {thread.label}</summary>
+    {older.length ? <details className="sod29-nowpub-older" onToggle={event => {
+      if (event.target === event.currentTarget) setExpanded(event.currentTarget.open);
+    }}>
+      <summary>{expanded ? "קיפול העדכונים" : older.length === 1 ? "עדכון אחד מקופל" : `${older.length} עדכונים מקופלים`} · {thread.label}</summary>
       <ul className="sod29-nowpub-list">{older.slice(0, THREAD_OLDER_SHOWN).map(row)}</ul>
-      {older.length > THREAD_OLDER_SHOWN && onSource ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(thread.id)}>כל העדכונים מ{thread.label} ({thread.count})</button> : null}
+      {remaining > 0 && onSource ? <button type="button" className="sod29-action" data-now-action="source-all" onClick={() => onSource(thread.id, thread.count)}>{remaining === 1 ? "עוד עדכון אחד" : `עוד ${remaining} עדכונים`} · לכל {thread.count} העדכונים</button> : null}
     </details> : null}
   </li>;
 }
@@ -420,7 +425,7 @@ export default function NowPublications2029({ feed, onOpen, timeMode, compact = 
         {models.length && (activeLens !== "all" || secondaryActive || sourceKey) ? <> <button type="button" className="sod29-nowpub-link" onClick={clear}>הצג הכול</button></> : null}</p> : null}
 
     {threadsView && threads.length
-      ? <ul className="sod29-nowpub-threads" data-now-threads="true">{threads.map(thread => <SourceThread key={thread.id} thread={thread} onOpen={onOpen} feed={feed} timeMode={timeMode} onSource={pick(setSourceKey)} />)}</ul>
+      ? <ul className="sod29-nowpub-threads" data-now-threads="true">{threads.map(thread => <SourceThread key={thread.id} thread={thread} onOpen={onOpen} feed={feed} timeMode={timeMode} onSource={(id, total = PAGE) => { setSourceKey(id); setCount(Math.max(PAGE, total)); }} />)}</ul>
       : wide
       ? <div className="sod29-nowpub-split">
         <ul className="sod29-nowpub-list">{visibleEntries.map(entry => {

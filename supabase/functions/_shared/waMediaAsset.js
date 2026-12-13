@@ -1,7 +1,7 @@
 // WhatsApp channel media → the existing 2029 public media identity (docs/sod1820-media-ingress-storage-convention-v1.md):
 //   media/sod1820/2029/<kind>/YYYY/MM/<asset-id>/original.<ext>
 // Shared by wa-channel-ingest (Deno) and its Node tests. No new store, no new table: the asset id lives in the path, the
-// message identity stays in channel_updates.ext_msg_id, and one is derived from the other (UUID v5 over channel + message id),
+// message identity stays in channel_updates.ext_msg_id, and a new asset starts at the first message’s UUID v5,
 // so a repeated, recovered or concurrent run maps the same message to the same object and never writes a second copy.
 
 export const WA_MEDIA_MAX_BYTES = 45 * 1024 * 1024;
@@ -70,4 +70,24 @@ export function waPublicMediaPath(kind, assetId, sourceTs, ext) {
 export function waUploadAlreadyExists(error) {
   if (!error) return false;
   return String(error.statusCode || error.status || "") === "409" || /already exists|duplicate/i.test(String(error.message || error.error || error));
+}
+
+// Same private media_map and first-writer rule as agent uploads. A channel message keeps its
+// own ext_msg_id even when a previous public image owns the bytes. Private media never enter here.
+export async function waPublicImageDestination(sb, proposed, bytes) {
+  const sha = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
+  const digest = "sha256:" + Array.from(sha, b => b.toString(16).padStart(2, "0")).join("");
+  const reason = "wa_public_image_sha256_v1";
+  const storageKey = "media/" + proposed;
+  const { error } = await sb.from("media_map").insert({
+    storage_key: storageKey, original_path: digest, original_filename: proposed.split("/").at(-1), reason,
+  });
+  if (!error) return proposed;
+  if (error.code !== "23505") throw new Error("image_identity_write_failed");
+  // A retry, another message, or a concurrent claim. A path collision for OTHER bytes is never a match.
+  const result = await sb.from("media_map").select("storage_key").eq("reason", reason).eq("original_path", digest).single();
+  const key = result.data?.storage_key;
+  if (result.error || typeof key !== "string" || !/^media\/sod1820\/2029\/image\/\d{4}\/\d{2}\/[a-z0-9-]+\/(?:original|source)\.(?:jpg|png|webp)$/.test(key || ""))
+    throw new Error("image_identity_unresolved");
+  return key.slice("media/".length);
 }

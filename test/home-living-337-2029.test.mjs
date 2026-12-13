@@ -120,7 +120,8 @@ test("readers are read-only and bounded: treasure = gallery_images.treasure, gem
   assert.deepEqual(result.items, []);
   const processed = calls.find(call => call[0] === "in");
   assert.deepEqual(processed.slice(1), ["enrichment_status", ["enriched", "done", "source_title"]], "only items that completed processing; pending and seo_held never");
-  assert.deepEqual(OR_GEULA_PROCESSED, { enriched: "ai", done: "ai", source_title: "source" });
+  assert.deepEqual(OR_GEULA_PROCESSED, ["enriched", "done", "source_title"]);
+  assert.match(calls.find(([name]) => name === "select")[1], /\benrichment_source\b/);
 });
 
 test("gate: on by default for everyone (one constant); ?home=classic / ?home=living are honoured in dev and preview builds only, never in production", () => {
@@ -225,4 +226,17 @@ test("treasure card: a product of two engine-computed regular values is its own 
   assert.equal(verifyMark({ number: 1820, phrase: "סוד הויה" }, () => []).state, "unverified", "no engine values is never a pass");
   assert.equal(verifyMark({ number: 1819, phrase: "סוד הויה" }, compute).state, "unverified", "a wrong product stays unverified");
   assert.equal(verifyMark({ number: 358, phrase: "משיח" }, compute).state, "verified", "a direct hit stays a direct verification");
+});
+
+test("Home credits the actual title source in both places and avoids guessing on an unclassified completion", async () => {
+  const data = ["source_title", "caption", "youtube_oembed", "image_vision", "thumbnail_vision", "stt", "neighbor_context", null].map((source, i) => ({
+    id: `10000000-0000-4000-8000-00000000000${i}`, channel: "or-geula", status: "live", page_only: false,
+    text: "הודעה מלאה", seo_title: "כותרת זמינה", created_at: "2026-12-01T12:00:00Z", enrichment_status: i === 7 ? "done" : "enriched", enrichment_source: source,
+  }));
+  const query = new Proxy({}, { get: (_, key) => () => key === "range" ? { data } : query });
+  const { items } = await fetchProcessedOrGeula2029({ api: { from: () => query } });
+  assert.deepEqual(items.map(x => x.processing), ["source", "source", "source", "ai", "ai", "ai", "ai", null]);
+  const entries = streamEntries({ orGeula: items });
+  assert.equal(entries.filter(x => x.label.includes("AI")).length, 4);
+  assert.equal(entries.find(x => x.id.endsWith(data[7].id)).label, "אור הגאולה");
 });

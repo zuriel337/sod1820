@@ -176,7 +176,8 @@ export function nowRowModel(row) {
   const mainMessage = realityMapPreviewEnabled() && item.sourceUpdate ? resolveUnitMessage(String(item.sourceUpdate.sourceRef || "").replace(/^posts:/, ""), item.sourceUpdate.targetId) : null;
   const fullText = cleanNowText(mainMessage || item.fullText);
   const summary = cleanNowText(mainMessage || item.summary);
-  const title = shortNowTitle((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
+  const publication = isChannel ? item.publication : null;
+  const title = publication?.seo?.title || shortNowTitle((postEdited ? item.sourcePostTitle || item.label : row?.title) || item.label) || (video ? "סרטון" : image ? "תמונה" : "עדכון");
   const byline = [seriesLabel, sourceName, isGroup ? item.creator : ""].filter((part, index, all) => part && all.indexOf(part) === index);
   // Two pin kinds, one order (ZURIEL 11.11.2026): the owner's own pin (the Home featured item) leads; a writer pin follows it; then everything
   // else by time. A writer pin exists ONLY on a public group arrival (already proved by the server: group proof, verified number, approved
@@ -210,7 +211,8 @@ export function nowRowModel(row) {
     // A "מימד חמש" Post plays its own video inside the opened row (ZURIEL 30.11.2026), through the series player's reader, on request.
     inlineSeriesPostId: isPost && seriesKey === DIMENSION_FIVE_KEY && postId != null ? String(postId) : null,
     fullText, summary: summary && summary !== title ? summary : "",
-    ...nowExcerpt({ unverified, title, fullText, summary }),
+    // A caption or a URL cannot displace the source title. The complete message is still in the opened row.
+    ...nowExcerpt({ unverified, title, fullText: publication?.seo?.title && (fullText.startsWith(title) || /^https?:\/\/\S+$/i.test(fullText)) ? "" : fullText, summary }),
     // Unverified source rows stay two lines without a text excerpt; a group source WITH media still shows its preview.
     previewKind: textOnly || (unverified && !(isGroup && (video || image))) ? null : video ? "video" : audio ? null : (image || media) ? "image" : null,
     // Almost every row opens in place (ZURIEL 11.11.2026): its full text when the item carries it, otherwise the approved summary (a Post's excerpt),
