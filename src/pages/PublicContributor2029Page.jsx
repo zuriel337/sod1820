@@ -107,7 +107,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
           {selection.canStrength ? <option value="strength">החזקים תחילה</option> : null}
         </select></label> : null}
       </div>
-      {activityFilter ? <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey}
+      {activityFilter ? <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey} portrait={view.profile.avatar ?? null}
         filter={activityFilter} sort={selection.sort} initial={view.community || null} onReply={onCommunityReply} enabled /> : null}
       {activityFilter ? null : !selection.rows.length ? view.opening ? null : <p className="pc-notice" role="status">{!view.items.length
         ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."

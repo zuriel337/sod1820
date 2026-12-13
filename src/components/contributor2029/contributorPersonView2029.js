@@ -17,7 +17,7 @@ const MEASURES = Object.freeze({
   contributionRows: ["שורות תרומה", "שורות תרומה ציבוריות. אינן ספירת הודעות ואינן ממצאים עצמאיים."],
   activeDays: ["ימי כתיבה ציבורית", "ימים עם הודעות ותגובות ציבוריות לפי שעון ישראל. אינם כוללים חיפושים או ביקורים פרטיים."],
   tenureDays: ["ותק בקהילה", "ותק מוכח מההיסטוריה הציבורית."],
-  likesReceived: ["לייקים שהתקבלו", "כל הלייקים הציבוריים של הכותב, לא סכום הדף שנטען."],
+  likesReceived: ["לייקים שהתקבלו", "לייקים בהודעות ובתגובות ציבוריות בקהילה."],
   reactionsReceived: ["ריאקציות שהתקבלו", "כל הריאקציות הציבוריות של הכותב."],
   uniqueResponders: ["מגיבים שונים", "מגיבים ציבוריים מזוהים ושונים זה מזה."],
   repliesReceived: ["תגובות שהתקבלו", "תגובות ציבוריות להודעות הכותב."],
@@ -44,7 +44,7 @@ export function initialsOf(name) {
   return picked.join("") || "✦";
 }
 
-const DEFAULT_REASON = "הקורא הציבורי עדיין לא מספק ספירה שלמה לנתון הזה.";
+const DEFAULT_REASON = "אין ספירה מלאה";
 const AXIS_ORDER = ["activity", "tenure", "communityImpact", "contribution", "researchStanding", "publication", "humanCuration"];
 
 function labels(capabilities = {}) {
@@ -77,8 +77,9 @@ export function contributorPersonView2029(projection, { overview = null, name = 
       const [label, explain] = MEASURES[key] || [axis.label, ""];
       if (measure?.state === "measured" && Number.isSafeInteger(measure.value) && measure.value >= 0) {
         const lastActivity = key === "activeDays" && axis.lastPublicActivityAt ? bilingualDateLabel(axis.lastPublicActivityAt) : "";
-        items.push({ key, label, value: measure.value, valueText: number.format(measure.value),
-          explain: lastActivity ? `${explain} פעילות ציבורית אחרונה: ${lastActivity}. זה אינו מועד החיבור האחרון לאתר.` : explain,
+        const baseline = key === "likesReceived" && measure.source === "verified_archive_profile_baseline";
+        items.push({ key, label: baseline ? "לייקים בפרופיל המקור" : label, value: measure.value, valueText: number.format(measure.value),
+          explain: baseline ? "לפי פרופיל המקור ההיסטורי." : lastActivity ? `${explain} פעילות ציבורית אחרונה: ${lastActivity}. זה אינו מועד החיבור האחרון לאתר.` : explain,
           source: SOURCES[measure.source] || "קורא ציבורי קיים" });
       } else unmeasured.push({ key: `${axis.key}.${key}`, axis: axis.label, label, reason: REASONS[axis.reason] || DEFAULT_REASON });
     }
@@ -97,7 +98,6 @@ export function contributorPersonView2029(projection, { overview = null, name = 
     measured, unmeasured,
     // The compact strip lists only measured values above zero; every measurement, including a known zero, is in the path panel.
     summary: measured.flatMap((group) => group.items).filter((item) => item.value > 0).slice(0, 3),
-    binding: projection.personBinding === "unresolved"
-      ? "הדף מציג את זהות הכותב. החיבור המלא לחשבון הקהילה ולאזור האישי עדיין לא הושלם." : "",
+    // Person projection state does not describe account ownership.
   };
 }

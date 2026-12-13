@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 import React, { useLayoutEffect, useEffect, useRef, useState } from "react";
-import { fetchCommunityMessagePath, fetchPublicAuthorActivityPage, fetchCommunityAuthorSummary, VERIFIED_ARCHIVE_PROFILES } from "../../lib/community/communityArchive.js";
+import { fetchCommunityMessagePath, fetchPublicAuthorActivityPage, fetchCommunityAuthorSummary, VERIFIED_ARCHIVE_PROFILES, resolveCommunityAuthorIdentity } from "../../lib/community/communityArchive.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { PublicCommunityActivity2029 } from "../community2029/CommunityLive2029.jsx";
 import { validCommunityAuthorKey, communityPersonHref } from "../../lib/community/communityPersonNavigation.js";
@@ -9,7 +9,7 @@ import "../../pages/community2029.css";
 
 // This is only a connection to the existing community author reader/view.
 // Source catalogue publications are never converted into community messages.
-export default function ContributorCommunityActivity2029({ authorKey, enabled = true, filter = "all", sort = "newest", initial = null, onReply }) {
+export default function ContributorCommunityActivity2029({ authorKey, portrait, enabled = true, filter = "all", sort = "newest", initial = null, onReply }) {
   const location = useLocation();
   const navigate = useNavigate();
   const scope = JSON.stringify([location.key, authorKey, filter, sort]);
@@ -36,10 +36,11 @@ export default function ContributorCommunityActivity2029({ authorKey, enabled = 
     const retain = retainAfterMutation.current; retainAfterMutation.current = false;
     setState(previous => retain && previous.key === authorKey ? { ...previous, loading: true, error: false } : { key: authorKey, loading: true, rows: [], offset: 0 });
     const client = getPublicResearchClient();
-    fetchPublicAuthorActivityPage(authorKey, { limit: 20, filter, sort, client }).then(page => {
+    const identityRead = resolveCommunityAuthorIdentity(authorKey, client);
+    fetchPublicAuthorActivityPage(authorKey, { limit: 20, filter, sort, client, identityRead }).then(page => {
       if (alive) setState({ key: authorKey, loading: false, rows: page.rows, count: page.count, offset: page.nextOffset, lastPageSize: page.rows.length });
     }).catch(() => { if (alive) setState({ key: authorKey, loading: false, rows: [], offset: 0, error: true }); });
-    fetchCommunityAuthorSummary(authorKey, { client }).then(value => { if (alive) setSummary({ key: authorKey, ...value }); })
+    fetchCommunityAuthorSummary(authorKey, { client, identityRead }).then(value => { if (alive) setSummary({ key: authorKey, ...value }); })
       .catch(() => { if (alive) setSummary({ key: authorKey }); });
     return () => { alive = false; };
   }, [authorKey, enabled, valid, filter, sort, initial, attempt]);
@@ -48,6 +49,16 @@ export default function ContributorCommunityActivity2029({ authorKey, enabled = 
   const restored = useRef(null);
   const saved = typeof window !== "undefined" ? window.history?.state?.communityActivity : null;
   const resume = saved?.scope === scope && Number.isSafeInteger(saved.offset) && saved.offset > 0 ? saved : null;
+  const listEntry = useRef(null);
+  useEffect(() => {
+    if (location.hash !== "#messages" || resume || listEntry.current === scope ||
+        state.key !== authorKey || !state.rows.length) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById("messages")?.scrollIntoView({ block: "start", behavior: "instant" });
+      listEntry.current = scope;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, scope, state, authorKey]);
   useEffect(() => {
     if (!resume || restored.current === scope || state.loading || state.loadingMore || state.error || state.key !== authorKey) return;
     if (state.offset < resume.offset && state.lastPageSize && (state.count == null || state.offset < state.count)) {
@@ -107,7 +118,7 @@ export default function ContributorCommunityActivity2029({ authorKey, enabled = 
   const detail = summary.key === authorKey ? summary : {};
   const baseline = VERIFIED_ARCHIVE_PROFILES[authorKey];
   const fullHref = valid && !initial ? communityPersonHref(authorKey) : null;
-  return <PublicCommunityActivity2029 renderHistoryAction={renderHistoryAction} rows={data.rows} count={data.count} loading={valid && data.loading} error={!valid || data.error ? "לא הצלחנו לטעון את פעילות הכותב בקהילה." : ""}
+  return <PublicCommunityActivity2029 portrait={portrait} renderHistoryAction={renderHistoryAction} rows={data.rows} count={data.count} loading={valid && data.loading} error={!valid || data.error ? "לא הצלחנו לטעון את פעילות הכותב בקהילה." : ""}
     onMessagesChanged={() => { retainAfterMutation.current = true; setAttempt(value => value + 1); }}
     onRetry={() => setAttempt(value => value + 1)} hasMore={data.count == null ? data.lastPageSize === 20 : data.offset < data.count} onLoadMore={loadMore} loadingMore={data.loadingMore}
     fullHref={fullHref} firstAt={detail.firstAt} likesTotal={detail.archiveLikes ?? (baseline?.isPrivate === false ? baseline.likes : null)}

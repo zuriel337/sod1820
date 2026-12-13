@@ -19,6 +19,7 @@ export default function ContributorPersonMedallion2029({ person, name, avatar, b
   const about = typeof bio === "string" ? bio.trim() : "";
   const navLinks = (Array.isArray(links) ? links : []).map((link) => ({ label: typeof link?.label === "string" ? link.label.trim() : "", href: safeUrl(link?.href) })).filter((link) => link.label && link.href);
   const registered = person.registeredAt ? bilingualDateLabel(person.registeredAt) : "";
+  const details = Boolean(about || person.measured.length || registered || navLinks.length);
   const reset = () => { scene.current?.style.setProperty("--pm-tilt-x", "0deg"); scene.current?.style.setProperty("--pm-tilt-y", "0deg"); };
   const tilt = (event) => {
     if (event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -31,7 +32,7 @@ export default function ContributorPersonMedallion2029({ person, name, avatar, b
     style={{ "--pm-sapphire": P.brandSapphire, "--pm-gold": P.brandGold, "--pm-violet": P.accentSecondary,
       "--pm-card": P.card, "--pm-soft": P.cardSoft, "--pm-ink": P.ink, "--pm-muted": P.inkSoft,
       "--pm-border": P.border, "--pm-accent": P.accentText, "--pm-focus": P.focusRing || P.accent }}>
-    <div className="pc-person-seal" role="presentation" onPointerMove={tilt} onPointerLeave={reset} onClick={() => setOpen((value) => !value)}>
+    <div className="pc-person-seal" role="presentation" onPointerMove={tilt} onPointerLeave={reset} onClick={details ? () => setOpen(value => !value) : undefined}>
       <div className="pc-person-scene" ref={scene} aria-hidden="true">
         <i className="pc-person-shadow" />
         <div className="pc-person-stack">
@@ -55,32 +56,26 @@ export default function ContributorPersonMedallion2029({ person, name, avatar, b
       {person.summary.length ? <dl className="pc-person-summary" aria-label="מדידות זמינות">
         {person.summary.map((item) => <div key={item.key}><dt>{item.label}</dt><dd><bdi className="pc-number">{item.valueText}</bdi></dd></div>)}
       </dl> : null}
-      <button type="button" className="pc-person-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}>
+      {details ? <button type="button" className="pc-person-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((value) => !value)}>
         {label} <span aria-hidden="true" className="pc-person-chevron">{open ? "−" : "+"}</span>
-      </button>
+      </button> : null}
     </div>
     <div className="pc-person-panel" id={panelId} role="region" aria-label={label} hidden={!open}>
       {about ? <section className="pc-person-block pc-person-about-block"><h2>{person.aboutLabel}</h2><p className="pc-person-about">{about}</p></section> : null}
-      <section className="pc-person-block">
+      {person.measured.length || registered ? <section className="pc-person-block">
         <h2>מה נמדד</h2>
-        {person.measured.length ? person.measured.map((group) => <div key={group.key} className="pc-person-group">
+        {person.measured.map((group) => <div key={group.key} className="pc-person-group">
           <h3>{group.label}</h3>
           <dl>{group.items.map((item) => <div key={item.key} className="pc-person-measure">
             <dt>{item.label}</dt><dd><bdi className="pc-number">{item.valueText}</bdi></dd>
             <dd className="pc-person-explain">{item.explain} מקור: {item.source}.</dd>
           </div>)}</dl>
-        </div>) : <p className="pc-person-muted">עדיין אין מדידה ציבורית שלמה להצגה.</p>}
+        </div>)}
         {registered ? <div className="pc-person-group"><h3>ותק והמשכיות</h3>
           <p>נרשם לאתר ב<bdi>{registered}</bdi>. {person.registrationNote}</p></div> : null}
-      </section>
-      {person.unmeasured.length ? <section className="pc-person-block">
-        <h2>עדיין לא נמדד</h2>
-        <p className="pc-person-muted">נתון שלא נמדד אינו מוצג כאפס.</p>
-        <ul className="pc-person-gaps">{person.unmeasured.map((item) => <li key={item.key}><strong>{item.label}</strong>{item.reason ? <span> {item.reason}</span> : null}</li>)}</ul>
       </section> : null}
       {navLinks.length ? <nav aria-label={`קישורים של ${name || "הכותב"}`}><ul className="pc-person-links">
         {navLinks.map((link) => <li key={`${link.href}|${link.label}`}><a href={link.href}>{link.label}</a></li>)}</ul></nav> : null}
-      {person.binding ? <p className="pc-person-note">{person.binding}</p> : null}
     </div>
   </div>;
 }

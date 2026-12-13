@@ -83,10 +83,13 @@ test("account registration is labelled as registration, not as community tenure"
   assert.equal(view("author", { view: { overview: { state: "loading" } } }).registeredAt, null);
 });
 
-test("the unresolved Person binding is stated and is not shown as a completed identity merge", () => {
-  assert.match(view("author").binding, /טרם הושלם|עדיין לא הושלם/);
+test("Person resolution is not an account-linking instruction", () => {
   const projection = publicContributorPerson2029(generic(), { kind: "author" });
-  assert.equal(contributorPersonView2029({ ...projection, personBinding: "resolved" }, { name: "א" }).binding, "");
+  for (const personBinding of ["unresolved", "resolved"]) {
+    const person = contributorPersonView2029({ ...projection, personBinding }, { name: "א" });
+    assert.equal(person.binding, undefined);
+    assert.doesNotMatch(JSON.stringify(person), /החיבור המלא|הקורא הציבורי עדיין/);
+  }
 });
 
 test("public writing days explain their scope and never call public activity a private login", () => {

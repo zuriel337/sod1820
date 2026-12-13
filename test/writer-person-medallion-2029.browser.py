@@ -125,12 +125,10 @@ def open_panel(page, slug, width, theme):
     toggle.click()
     assert toggle.get_attribute('aria-expanded') == 'true' and panel.is_visible(), tag
     text = panel.inner_text()
-    assert 'עדיין לא נמדד' in text and 'נתון שלא נמדד אינו מוצג כאפס' in text, ('unmeasured section missing', tag)
-    assert 'מה נמדד' in text, tag
-    assert 'עדיין לא הושלם' in text, ('unresolved Person binding must be stated', tag)
-    assert page.locator('.pc-person-gaps li').count() >= 4, tag
-    # the registration date is account registration, never community tenure
-    assert 'ותק בקהילה' in text and ('לא נמדד' in text), tag
+    assert 'הקורא הציבורי עדיין' not in text and 'החיבור המלא' not in text, tag
+    assert page.locator('.pc-person-gaps li').count() == 0, tag
+    assert panel.locator('.pc-person-measure').count() or panel.locator('.pc-person-about, a, .pc-person-group').count(), tag
+    assert not panel.locator('dt').filter(has_text='ותק בקהילה').count(), tag
     small = page.evaluate('''() => [...document.querySelectorAll('.pc-person-panel :is(p,dt,dd,li,span,h2,h3,a)')]
         .filter((n) => n.textContent.trim()).map((n) => parseFloat(getComputedStyle(n).fontSize)).filter((s) => s < 14).length''')
     assert small == 0, ('text below 14px in the path panel', small, tag)

@@ -87,7 +87,7 @@ const PublicContributor2029Page = lazy(() => import("../../pages/PublicContribut
 const CommunityNetBlocksPanel2029 = lazy(() => import("./CommunityNetBlocksPanel2029.jsx"));
 const GuestMessageModeration2029 = lazy(() => import("./CommunityNetBlocksPanel2029.jsx").then(module => ({ default: module.GuestMessageModeration })));
 
-function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, showAvatar = true }) {
+function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, portrait }) {
   const [currentParams] = useSearchParams();
   const location = useLocation();
   const accountId = row.authorUserId || row.linkedUserId || VERIFIED_ARCHIVE_PROFILES[row.authorKey]?.accountUserId;
@@ -98,7 +98,7 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, showA
   const isOnline = Boolean(accountId) && onlinePresenceHolder.current.has(accountId);
   const isStaff = Boolean(accountId) && staffIdsHolder.current.has(accountId) && archiveProfile?.showStaffBadge !== false;
   const isVerified = Boolean(accountId) && verifiedIdsHolder.current.has(accountId);
-  const badge = <UserBadge colorfulFallback online={isOnline} nameSuffix={isStaff ? <span className="sod29-community-staff-chip" title="חבר צוות הצ׳אט — מנהל או מודרטור">צוות</span> : isVerified ? <VerifiedMark2029 /> : null} fallbackSeed={row.authorKey || name} name={name} avatarUrl={showAvatar ? (accountId ? account?.avatar_url : row.avatarUrl) : null} fallbackImage={showAvatar ? historicalCommunityAvatar(row) : null} avatarClassName="sod29-community-avatar">
+  const badge = <UserBadge colorfulFallback online={isOnline} nameSuffix={isStaff ? <span className="sod29-community-staff-chip" title="חבר צוות הצ׳אט — מנהל או מודרטור">צוות</span> : isVerified ? <VerifiedMark2029 /> : null} fallbackSeed={row.authorKey || name} name={name} avatarUrl={portrait !== undefined ? portrait : accountId ? account?.avatar_url : row.avatarUrl} fallbackImage={portrait === undefined && !accountId ? historicalCommunityAvatar(row) : null} avatarClassName="sod29-community-avatar">
     <CommunityMessageTime2029 value={row.createdAt} formatDate={formatDate} />
   </UserBadge>;
   // ZURIEL, 8.11.2026: the "history united" seal stays inside the profile card (opened by
@@ -160,7 +160,7 @@ function compactMessageText(body) {
   return preview.trimEnd() + "…";
 }
 
-function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, showAuthorAvatar = true, historyAction = null, focused = false, messageActions, sharePath }) {
+function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath }) {
   const actionsLocked = communityActionsLocked(useAuth().isAdmin);
   const guestReview = guestReviewHolder.current;
   const row = { ...sourceRow, ...messageActions?.patches[sourceRow.id] };
@@ -203,7 +203,7 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
     {guestUnreviewed ? <div className="sod29-community-guest-review" role="group" aria-label="הודעת אורח שטרם נבדקה"><span>הודעת אורח · פורסמה ועדיין לא נבדקה</span>
       <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "approve")}>אישור</button>
       <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "hide")}>הסתרה</button></div> : null}
-    <div className="sod29-community-author"><LiveAuthor row={row} accountProfiles={accountProfiles} formatDate={formatDate} linkAuthor={linkAuthor} showAvatar={showAuthorAvatar} /></div>
+    <div className="sod29-community-author"><LiveAuthor row={row} accountProfiles={accountProfiles} formatDate={formatDate} linkAuthor={linkAuthor} portrait={portrait} /></div>
     {row.postLink ? <p className="sod29-community-from-post"><Link to={row.postLink.href}>מתוך הפוסט: {row.postLink.title} ←</Link></p> : null}
     {row.editedAt ? <p className="sod29-community-edited">נערך · {bilingualDateLabel(row.editedAt) || "תאריך לא זמין"}</p> : null}
     {showSource ? <div className="sod29-community-activity-source">{sourceLabels[row.origin] || "תרומה"}{row.parentId ? " · תגובה" : ""}</div> : null}
@@ -430,11 +430,11 @@ export const LiveMessageForTest = LiveMessage;
 export const SearchHitForTest = SearchHit;
 export const guestModerationHolderForTest = guestModerationHolder;
 
-export function PublicCommunityActivity2029({ renderHistoryAction, rows = [], count = null, loading = false, error = "", onRetry, hasMore = false, onLoadMore, loadingMore = false, fullHref = "", firstAt = null, likesTotal = null, likesSource = null, itemLabel = "הודעות", onReply, onMessagesChanged }) {
+export function PublicCommunityActivity2029({ portrait, renderHistoryAction, rows = [], count = null, loading = false, error = "", onRetry, hasMore = false, onLoadMore, loadingMore = false, fullHref = "", firstAt = null, likesTotal = null, likesSource = null, itemLabel = "הודעות", onReply, onMessagesChanged }) {
   const messageActions = useCommunityMessageActions2029(rows, onMessagesChanged);
   const firstLabel = firstAt ? bilingualDateLabel(firstAt) : "";
   const facts = [count != null ? `${countLabel(count)} ${itemLabel}` : "", firstLabel ? `הודעה מתועדת בצ׳אט מאז ${firstLabel}` : "", likesTotal != null ? `👍 ${countLabel(likesTotal)} ${likesSource === "verified_archive_profile_baseline" ? "לייקים בפרופיל המקור" : "לייקים בהודעות"}` : ""].filter(Boolean);
-  return <div className="sod29-community-profile" aria-busy={loading || loadingMore}>
+  return <div id="messages" style={{ scrollMarginTop: 90 }} className="sod29-community-profile" aria-busy={loading || loadingMore}>
     {facts.length || fullHref ? <div className="sod29-community-profile-section">
       {facts.length ? <div><p>{facts.join(" · ")}</p></div> : null}
       {fullHref ? <Link className="sod29-community-secondary" to={fullHref}>לעמוד הכותב המלא בקהילה ←</Link> : null}
@@ -442,7 +442,7 @@ export function PublicCommunityActivity2029({ renderHistoryAction, rows = [], co
     {error ? <p role="alert">{error}{onRetry ? <> <button type="button" onClick={onRetry}>ניסיון נוסף</button></> : null}</p> : null}
     {loading && !rows.length ? <p className="sod29-community-end" role="status">טוען הודעות…</p> : null}
     {messageActions.principalKey && messageActions.state === "unavailable" ? <p role="status">אפשרויות העריכה אינן זמינות כרגע. <button type="button" className="sod29-community-secondary" onClick={messageActions.retry}>ניסיון נוסף</button></p> : null}
-    <div className="sod29-community-feed">{rows.map((row) => <LiveMessage key={row.id} row={row} historyAction={renderHistoryAction?.(row)} accountProfiles={NO_ACCOUNT_PROFILES} showSource onReply={onReply} formatDate={formatActivityDate} linkAuthor={false} showAuthorAvatar={false} messageActions={messageActions} />)}</div>
+    <div className="sod29-community-feed">{rows.map((row) => <LiveMessage key={row.id} row={row} historyAction={renderHistoryAction?.(row)} accountProfiles={NO_ACCOUNT_PROFILES} showSource onReply={onReply} formatDate={formatActivityDate} linkAuthor={false} portrait={row.matchesProfile ? portrait : null} messageActions={messageActions} />)}</div>
     {!loading && !error && !rows.length ? <p className="sod29-community-end">אין הודעות ציבוריות משויכות.</p> : null}
     {hasMore && onLoadMore ? <button className="sod29-community-load" type="button" disabled={loadingMore} onClick={onLoadMore}>{loadingMore ? "טוען…" : "עוד הודעות"}</button> : null}
   </div>;
@@ -637,7 +637,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   const composerProfile = profile?.id === user?.id ? profile : null;
   const visibleAccountProfiles = useMemo(() => composerProfile?.id ? {
     ...accountProfiles,
-    [composerProfile.id]: { display_name: composerProfile.display_name, username: composerProfile.username, avatar_url: composerProfile.avatar_url },
+    [composerProfile.id]: { display_name: composerProfile.display_name, username: composerProfile.username, avatar_url: accountProfiles[composerProfile.id]?.avatar_url },
   } : accountProfiles, [accountProfiles, composerProfile]);
   useLayoutEffect(() => {
     if (!composerRef.current) return;
@@ -677,7 +677,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
     const read = (async () => {
       if (previousRead) await previousRead.catch(() => {});
       if (request !== streamRequestRef.current) return null;
-      return fetchCommunityArchivePage({ offset, limit: COMMUNITY_FEED_PAGE_SIZE, sort: fetchSort });
+      return fetchCommunityArchivePage({ deferPostLinks: true, offset, limit: COMMUNITY_FEED_PAGE_SIZE, sort: fetchSort });
     })();
     feedReadRef.current = read;
     try {
@@ -686,6 +686,14 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
       // Counts that arrive with the page render with it: a thread's replies control is there at its first paint (no layout shift).
       if (page.replyCounts) setReplyCounts((existing) => mergeKnownReplyCounts(existing, page.replyCounts));
       setRows((current) => replace ? page.rows : [...current, ...page.rows.filter((item) => !current.some((existing) => existing.id === item.id))]);
+      // Post attribution is optional. Do not block first paint, author reads or replies on it.
+      page.postLinks?.then(linked => {
+        const links = new Map(linked.filter(row => row.postLink).map(row => [row.id, row.postLink]));
+        if (!links.size) return;
+        const originals = new Set(page.rows);
+        setRows(current => current.map(row => originals.has(row) && links.has(row.id)
+          ? { ...row, postLink: links.get(row.id) } : row));
+      });
       setNextOffset(page.nextOffset);
       if (page.count != null) setTotal(page.count);
       void loadThreadTotals(page.rows, () => request === streamRequestRef.current);
@@ -718,9 +726,12 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
     if (!threadFocus) { setFocusedThreadState(hasThreadRequest ? "not_found" : "idle"); return undefined; }
     let active = true;
     setFocusedThreadState("loading");
-    fetchCommunityThread(threadFocus.threadId).then(async (thread) => (thread ? (await attachCommunityPostLinks([thread]))[0] : thread)).then((thread) => {
+    fetchCommunityThread(threadFocus.threadId).then((thread) => {
       if (!active) return;
       setFocusedThread(thread);
+      if (thread) void attachCommunityPostLinks([thread]).then(([linked]) => {
+        if (active && linked?.postLink) setFocusedThread(current => current === thread ? linked : current);
+      });
       setFocusedThreadState(thread ? "ready" : "not_found");
     }).catch(() => { if (active) setFocusedThreadState("error"); });
     return () => { active = false; };
@@ -846,8 +857,15 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
     const accountIds = [...new Set(items.flatMap((item) => [item.authorUserId, item.linkedUserId]).filter(Boolean))];
     if (accountIds.length) fetchLinkedAccountProfiles(accountIds, { publicOnly: true }).then((accounts) => setAccountProfiles((current) => ({ ...current, ...accounts }))).catch(() => {});
   }, [messageActions.register]);
-  useEffect(() => { onRepliesLoaded(rows); }, [rows, onRepliesLoaded]);
-  useEffect(() => { if (focusedThread) onRepliesLoaded([focusedThread]); }, [focusedThread, onRepliesLoaded]);
+  const lastFeedRead = useRef([]);
+  useEffect(() => {
+    const previous = lastFeedRead.current;
+    lastFeedRead.current = rows;
+    if (previous.length === rows.length && rows.every((row, i) => row === previous[i] ||
+      (row.postLink && row.id === previous[i].id && !previous[i].postLink && row.authorKey === previous[i].authorKey))) return;
+    onRepliesLoaded(rows);
+  }, [rows, onRepliesLoaded]);
+  useEffect(() => { if (focusedThread) onRepliesLoaded([focusedThread]); }, [focusedThread?.id, focusedThread?.authorKey, onRepliesLoaded]);
 
   useEffect(() => {
     if (!cardId) { setAuthorPage(null); return; }
@@ -1175,7 +1193,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
         <section className="sod29-community-card" role="dialog" aria-modal="true" aria-label={`הודעות של ${memberName}`}>
           <button ref={cardCloseRef} type="button" className="sod29-community-card-close" onClick={closeCard} aria-label="סגירת כרטיס הכותב">×</button>
           <button type="button" className="sod29-community-card-full" onClick={openFullProfile}>כל ההודעות בקהילה ←</button>
-          <header className="sod29-community-card-header"><span className="sod29-community-card-avatar-edit"><UserBadge avatarOnly colorfulFallback fallbackSeed={cardId} name={memberName} avatarUrl={publicWriterCard ? publicWriterCard.avatar : linkedAccountId ? linkedAccount?.avatar_url : profileRows[0]?.avatarUrl} fallbackImage={publicWriterCard ? null : historicalCommunityAvatar(profileRows[0])} avatarClassName="sod29-community-avatar" />{!actionsLocked ? <QuickProfileAvatar2029 view={{ communityAuthorKey: cardId, canonicalHref: canonicalPath }} onSaved={() => setWriterCardRevision(value => value + 1)} /> : null}</span><h2>{memberName}</h2><CommunityHistorySeal2029 authorKey={selectedAuthorId} />{writer?.isWriter ? <span className="sod29-community-writer-chip">כותב</span> : null}{baseline?.handle ? <p dir="ltr">@{baseline.handle}</p> : null}{profileSummary.firstAt ? <p>הודעה מתועדת בצ׳אט מאז {sinceFormat.format(new Date(profileSummary.firstAt))}</p> : null}{profileSummary.archiveLikes != null ? <strong>👍 {profileSummary.archiveLikes.toLocaleString("he-IL")} לייקים בהודעות</strong> : baseline?.likesLabel ? <strong>👍 התקבלו {baseline.likesLabel} לייקים</strong> : null}</header>
+          <header className="sod29-community-card-header"><span className="sod29-community-card-avatar-edit"><UserBadge avatarOnly colorfulFallback fallbackSeed={cardId} name={memberName} avatarUrl={publicWriterCard ? publicWriterCard.avatar : linkedAccountId ? linkedAccount?.avatar_url : profileRows[0]?.avatarUrl} fallbackImage={publicWriterCard || linkedAccountId ? null : historicalCommunityAvatar(profileRows[0])} avatarClassName="sod29-community-avatar" />{!actionsLocked ? <QuickProfileAvatar2029 view={{ communityAuthorKey: cardId, canonicalHref: canonicalPath }} onSaved={() => setWriterCardRevision(value => value + 1)} /> : null}</span><h2>{memberName}</h2><CommunityHistorySeal2029 authorKey={selectedAuthorId} />{writer?.isWriter ? <span className="sod29-community-writer-chip">כותב</span> : null}{baseline?.handle ? <p dir="ltr">@{baseline.handle}</p> : null}{profileSummary.firstAt ? <p>הודעה מתועדת בצ׳אט מאז {sinceFormat.format(new Date(profileSummary.firstAt))}</p> : null}{profileSummary.archiveLikes != null ? <strong>👍 {profileSummary.archiveLikes.toLocaleString("he-IL")} לייקים בהודעות</strong> : baseline?.likesLabel ? <strong>👍 התקבלו {baseline.likesLabel} לייקים</strong> : null}</header>
           {writerActivity ? <div className="sod29-community-card-section"><h3>פעילות באתר</h3><span>{writerActivity}</span></div> : null}
           {publicWriterCard?.firstPublicationAt ? <p className="sod29-community-card-note">פרסום מתועד באתר מאז <time dateTime={publicWriterCard.firstPublicationAt}>{sinceFormat.format(new Date(publicWriterCard.firstPublicationAt))}</time></p> : null}
           {baseline?.isPrivate ? <p className="sod29-community-card-note">פרטי הפרופיל פרטיים; ההודעות שכבר פורסמו ציבוריות.</p> : null}

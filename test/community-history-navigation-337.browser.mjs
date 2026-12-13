@@ -16,10 +16,16 @@ test('mobile author card, public photo revocation and page two reply survive Bac
   }));
   const root = rows[39], reply = rows[23];
   reply.parent_id = root.id;
+  const archiveId = randomUUID();
+  Object.assign(rows[1], {origin:'openweb',author_user_id:null,author_contributor_id:archiveId});
+  // Same display name, different account. Never inherit a portrait by name.
+  rows[2].author_user_id = randomUUID();
+  let profileReads = 0;
   const fixture = await startFixture({supabase:async ({url,body})=>{
     const op = url.pathname.split('/').pop();
     const params = url.searchParams;
-    if (op==='users') return {body:[account]};
+    if (op==='users') { profileReads++; return {body:[account]}; }
+    if (op==='contributors' && params.get('select')==='id') return {body:[{id:archiveId}]};
     if (op==='community_message_context') {
       const row = rows.find(r=>r.id===JSON.parse(body.toString()).p_id);
       return {body:row===reply ? [root,reply] : row ? [row] : []};
@@ -46,12 +52,26 @@ test('mobile author card, public photo revocation and page two reply survive Bac
   assert.equal(new URL(page.url()).searchParams.get('member'),'user:'+id);
   await portrait.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector(".pc-person-portrait")?.naturalWidth > 0);
+  const avatars = items.locator('.sod29-community-avatar');
+  const loaded = await avatars.evaluateAll(els=>els.map(el=>el.dataset.avatarState));
+  assert.equal(loaded.length,20);
+  assert.equal(loaded[2],'fallback');
+  assert.equal(loaded.filter(x=>x==='image').length,19);
+  await first('.pc-person-toggle').tap();
+  const stats = await first('.pc-person-panel').innerText();
+  assert.match(stats,/הודעות ותגובות/);
+  assert.match(stats,/40/);
+  assert.doesNotMatch(stats,/הקורא הציבורי עדיין|החיבור המלא|עדיין לא נמדד/);
+  await first('.pc-person-toggle').tap();
+  const beforeMore = profileReads;
   await first('.sod29-community-profile button.sod29-community-load').tap();
   const verifyPage = async () => {
     await items.nth(39).waitFor();
     assert.deepEqual(await items.evaluateAll(list=>list.map(el=>el.id)),rows.map(r=>'message-'+r.id));
   };
   await verifyPage();
+  assert.equal(profileReads,beforeMore);
+  assert.equal(await avatars.locator('img').count(),39);
   await first('[data-open-thread="'+reply.id+'"]').tap();
   const exact = '#message-'+reply.id;
   await first(exact+'.is-focused').waitFor();
@@ -72,11 +92,15 @@ test('mobile author card, public photo revocation and page two reply survive Bac
   await portrait.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector(".pc-person-portrait")?.naturalWidth > 0);
   assert.match(await portrait.getAttribute('src'),/gallery/);
+  await verifyPage();
+  assert.match(await avatars.nth(1).locator('img').getAttribute('src'),/gallery/);
   for (const removed of [false,true]) {
     account.contributors = removed ? [] : [{public_avatar:{enabled:false}}];
     if (removed) account.avatar_url = null;
     await page.reload({waitUntil:'domcontentloaded'});
     await items.first().waitFor();
+    await verifyPage();
+    assert.equal(await avatars.locator('img').count(),0);
     assert.equal(await portrait.count(),0);
     assert.equal(await first('.pc-person-initial').textContent(),'ב');
   }

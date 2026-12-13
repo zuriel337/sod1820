@@ -62,7 +62,7 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
     </nav>
     {selection.section === "community" ? <section aria-labelledby="writer-community-title">
       <h2 id="writer-community-title">כתיבה בקהילה</h2>
-      <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey} filter={view.communityFilter || "all"}
+      <ContributorCommunityActivity2029 authorKey={view.communityAuthorKey} portrait={view.profile.avatar ?? null} filter={view.communityFilter || "all"}
         initial={view.community || null} onReply={onCommunityReply} enabled />
     </section> : null}
     {selection.section !== "community" ? <section aria-labelledby="writer-source-title">
