@@ -916,7 +916,7 @@ function parseContract(text: string): any | null {
 }
 
 // ===== מנוע Claude (Anthropic) — ברירת-המחדל =====
-async function runClaude(model: string, user: string, maxTokens: number, system: string = SYSTEM) {
+async function runClaude(model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false) {
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
@@ -924,7 +924,7 @@ async function runClaude(model: string, user: string, maxTokens: number, system:
   });
   if (!resp.ok) return { error: `anthropic_${resp.status}`, detail: (await resp.text()).slice(0, 200) };
   const data = await resp.json();
-  if (data?.stop_reason === "refusal") return { error: "refusal" };
+  if (data?.stop_reason === "refusal") return { error: "refusal", ...(nameReading ? { usage: data.usage } : {}) };
   const text = (data?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim();
   return { text: text || null, usage: data?.usage, stop_reason: data?.stop_reason };
 }
@@ -4328,8 +4328,9 @@ Deno.serve(async (req: Request) => {
           error: "quota",
           surface: nameReq ? "name" : isDeep ? "deep" : "fast",
           tier: q.tier || tier,
-          used: q.used ?? null,
-          limit: q.limit ?? null,
+          // The shared IP ceiling is a server guard, not the visitor's allowance.
+          used: network ? NAME_READING_QUOTA.guest : q.used ?? null,
+          limit: network ? NAME_READING_QUOTA.guest : q.limit ?? null,
           message: nameReq
             ? (tier === "anon" ? NAME_READING_QUOTA_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.user)
             : isDeep
@@ -4513,7 +4514,7 @@ Deno.serve(async (req: Request) => {
     const permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts];
     const callModelRaw = (prompt) => effEngine === "gemini"
       ? runGemini(prompt, maxTokens, sys)
-      : runClaude(model, prompt, maxTokens, sys);
+      : runClaude(model, prompt, maxTokens, sys, !!nameReq);
     // Personal name readings: ONE guarded call path with a hard cap of NAME_READING_MAX_MODEL_CALLS (2) per click. The model's output must
     // pass the content boundary (no quote exemption), contain only evidence numbers and evidence quotes, follow the labels and be complete
     // (a max_tokens stop is a violation, never a finished reading). One corrected retry; then fail closed. Both calls' tokens are summed and logged.
@@ -4525,11 +4526,21 @@ Deno.serve(async (req: Request) => {
       if (res.stop_reason !== "end_turn") v.push("truncated");
       return v;
     };
+    // Provider transport details can contain private text. A retry failure must
+    // still leave the first response's usage available for the cost log.
+    const nameAttempt = async (prompt: string) => {
+      try {
+        const result = await callModelRaw(prompt);
+        return result.error ? { ...result, detail: undefined } : result;
+      } catch {
+        return { error: "provider_unavailable", usage: undefined };
+      }
+    };
     const callNameGuarded = async (prompt: string) => {
-      const first = await callModelRaw(prompt);
+      const first = await nameAttempt(prompt);
       const v1 = nameViolationsOf(first);
       if (first.error || !v1.length) return { ...first, calls: 1 };
-      const second = NAME_READING_MAX_MODEL_CALLS > 1 ? await callModelRaw(prompt + nameContentRetryInstruction(v1)) : null;
+      const second = NAME_READING_MAX_MODEL_CALLS > 1 ? await nameAttempt(prompt + nameContentRetryInstruction(v1)) : null;
       const usage = {
         input_tokens: (first.usage?.input_tokens ?? 0) + (second?.usage?.input_tokens ?? 0),
         output_tokens: (first.usage?.output_tokens ?? 0) + (second?.usage?.output_tokens ?? 0),

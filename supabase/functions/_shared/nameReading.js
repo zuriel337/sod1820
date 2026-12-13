@@ -140,14 +140,19 @@ export function nameReadingViolations(output, { allowedQuotes = [], permittedNum
     const permitted = new Set([...permittedNumbers].map(String));
     if (numericLiterals(scan).some((n) => !permitted.has(n))) out.add("numbers");
   }
-  if (labels.length) {
-    let at = -1;
-    for (const label of labels) {
-      const next = scan.indexOf(`${normalizeForScan(label)} —`, at + 1);
-      if (next < 0) { out.add("structure"); break; }
-      at = next;
+  // A template with correct headings can still be empty. Each required
+  // section, including the final message, must contain actual Hebrew text.
+  let bodyStart = 0;
+  for (const label of labels) {
+    const marker = normalizeForScan(label) + " —";
+    const next = scan.indexOf(marker, bodyStart);
+    if (next < 0 || (bodyStart > 0 && !/[א-ת]/.test(scan.slice(bodyStart, next)))) {
+      out.add("structure");
+      break;
     }
+    bodyStart = next + marker.length;
   }
+  if (!/[א-ת]/.test(scan.slice(bodyStart))) out.add("structure");
   if (scan.length > 1800) out.add("structure");
   return [...out];
 }

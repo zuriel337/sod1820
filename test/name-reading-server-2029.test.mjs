@@ -47,6 +47,9 @@ globalThis.fetch = async (input, init = {}) => {
   const body = init?.body ? JSON.parse(init.body) : null;
   if (url.includes("/auth/v1/user")) return world.authUser ? jsonResponse({ id: world.authUser }) : jsonResponse({}, 401);
   if (url.includes("/rest/v1/users")) return jsonResponse([{ role: world.role }]);
+  if (world.nameRpc && /\/rpc\/name_reading_(hold|finish)_v1$/.test(url)) {
+    return jsonResponse(await world.nameRpc(url.split("/").pop(), body));
+  }
   if (url.includes("/rpc/name_reading_hold_v1")) {
     if (world.noHold) return jsonResponse(null, 503);
     const saved = new Map(world.usage);
@@ -87,6 +90,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (url.includes("api.anthropic.com")) {
     world.modelBodies.push(body);
     const next = world.models.shift() ?? { text: "" };
+    if (next.disconnect) throw new Error("test transport interruption");
     if (next.status) return new Response("err", { status: next.status });
     return jsonResponse({ content: [{ type: "text", text: next.text }], usage: next.usage ?? { input_tokens: 100, output_tokens: 50 }, stop_reason: next.stop ?? "end_turn" });
   }
@@ -105,7 +109,7 @@ test.before(async () => {
 test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
-  Object.assign(world, { noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
+  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
     lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
@@ -548,3 +552,78 @@ test("the two calculators accept all four validated responses through the existi
     }
   }
 });
+
+test("labels without content, an empty section and invisible word results never cost a unit",async()=>{
+  for (const [kind,text] of [
+    ["name_destiny","החוט המשותף — אופי — ייעוד — מסר —"],
+    ["name_destiny","החוט המשותף — נתינה. אופי — … ייעוד — הקשבה. מסר — זמן להקשבה."],
+    ["name_lab","\u200b…\u200f"],
+  ]) {
+    reset({sim:true,models:[{text},{text}]});
+    const result=await call(nameBody({kind}));
+    assert.equal(result.error,"content_guard");
+    assert.equal(world.usage.size,0);
+    assert.equal(world.pending.size,0);
+  }
+});
+
+test("provider refusal and a lost retry preserve known usage without consuming quota",async()=>{
+  for(const models of [[{stop:"refusal"}],[{text:BAD_DESTINY},{disconnect:true}]]) {
+    reset({sim:true,models});
+    const result=await call(nameBody());
+    assert.ok(result.error);
+    assert.equal(world.usage.size,0);
+    assert.equal(world.pending.size,0);
+    assert.deepEqual(world.tokenRows.map(t=>[t.input_tokens,t.output_tokens]),[[100,50]]);
+  }
+});
+
+test("a shared address limit never discloses the network counter to a visitor",async()=>{
+  reset({sim:true,...okReading(4)});
+  for(let i=0;i<3;i++) assert.equal((await call(nameBody({visitor_id:"local-"+i}))).reading_quota.used,1);
+  const r=await call(nameBody({visitor_id:"local-4"}));
+  assert.deepEqual([r.error,r.limit,r.used],["quota",1,1]);
+  assert.equal(world.modelBodies.length,3);
+});
+
+import {installFixture} from "../docs/reviews/name-reading-20261204/settlement-337/local.mjs";
+import {localPgBin,startLocalPg} from "../test/helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
+
+test("handler and SQL agree on locks, failed output, concurrent visitors and successful settlement",
+  {skip:!localPgBin()},async()=>{
+    const pg=startLocalPg(localPgBin());
+    try {
+      const c=await pg.connect();
+      await installFixture(c);
+      const quote=value=>"'"+String(value).replaceAll("'","''")+"'";
+      const nameRpc=async(fn,b)=>{
+        const a=await pg.connect();
+        try {
+          await a.query("set role service_role");
+          const args=fn==="name_reading_hold_v1"
+            ? [quote(b.p_ticket),quote(JSON.stringify(b.p_gate)),b.p_network ? quote(JSON.stringify(b.p_network)) : "null"]
+            : [quote(b.p_ticket),quote(b.p_day),"array["+b.p_keys.map(quote).join(",")+"]",b.p_valid?"true":"false"];
+          assert.ok(["name_reading_hold_v1","name_reading_finish_v1"].includes(fn));
+          const [[value]]=await a.query("select public."+fn+"("+args.join(",")+")");
+          return JSON.parse(value);
+        } finally {a.close();}
+      };
+      const totals=()=>c.query("select coalesce(sum(n),0),count(*) filter(where name_holds <> '{}'::jsonb) from public.ai_usage");
+      reset({nameRpc,models:[{text:BAD_DESTINY},{text:BAD_DESTINY},{text:CLEAN_DESTINY}]});
+      await c.query("update public.site_flags set enabled=true");
+      assert.equal((await call(nameBody())).error,"availability");
+      assert.equal(world.modelBodies.length,0);
+      await c.query("update public.site_flags set enabled=false");
+      assert.equal((await call(nameBody())).error,"content_guard");
+      assert.deepEqual(await totals(),[["0","0"]]);
+      const race=await Promise.all(Array.from({length:6},()=>call(nameBody())));
+      assert.equal(race.filter(r=>r.analysis===CLEAN_DESTINY).length,1);
+      assert.equal(race.filter(r=>r.error==="quota").length,5);
+      assert.equal(world.modelBodies.length,3);
+      assert.deepEqual(await totals(),[["2","0"]]); // visitor plus network
+      reset({nameRpc,authUser:UID_A,...okReading()});
+      assert.equal((await call(nameBody(),asUser)).analysis,CLEAN_DESTINY);
+      assert.equal((await call(nameBody(),asUser)).error,"quota");
+      assert.deepEqual(await totals(),[["3","0"]]);
+    } finally {pg.stop();}
+  });

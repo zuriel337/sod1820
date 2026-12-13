@@ -1,3 +1,4 @@
+import {installFixture} from "../docs/reviews/name-reading-20261204/settlement-337/local.mjs";
 import {test} from 'node:test';
 import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
@@ -11,14 +12,7 @@ test('real PostgreSQL: the shared name gate, network ceiling, aborted and concur
   const pg=startLocalPg(bin);
   try {
     const c=await pg.connect();
-    await c.query(`
-      create role anon;create role authenticated;create role service_role;
-      create table public.ai_usage(day date,identity text,tier text,n int not null,updated_at timestamptz default now(),primary key(day,identity));
-      create table public.site_flags(key text,enabled boolean,mode text,message text);
-      insert into public.site_flags values ('lock_name_reading',false,'all','');
-      create function public.fn_user_entitlement(text,text) returns jsonb language sql as $$select '{}'::jsonb$$;`);
-    await c.query(sql('supabase/migrations/20260922194500_server_capability_execution_gate_v1.sql'));
-    await c.query(sql(pkg+'apply.sql'));
+    await installFixture(c);
     const once=async q=>{
       const a=await pg.connect();
       try {await a.query('set role service_role');return JSON.parse((await a.query('select public.'+q))[0][0]);}
