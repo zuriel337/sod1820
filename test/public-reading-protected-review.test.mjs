@@ -310,7 +310,7 @@ test('stable Auth alias needs the exact generated Preview platform proof; canoni
 test("an additional review branch is an exact, Preview-only allowlist entry; nothing else is admitted", () => {
   const extra = ADDITIONAL_REVIEW_BRANCHES[0];
   assert.deepEqual([...ADDITIONAL_REVIEW_BRANCHES], ["claude/number-typography-v2-20261111", "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd"]);
-  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337", "codex/world-heichal-release-337", "codex/337-cipher-card-layout", "codex/337-cipher-finding-page", "claude/design-live-units-proposal-337-20261203", "codex/els-census-337", "claude/discovery-live-acceptance-20261207", "claude/eloquent-cerf-po1iqk"]);
+  assert.deepEqual([...REVIEW_BRANCHES], [REVIEW_BRANCH, extra, "ccr-b8e8ab12-9hoamu", "ccr-dcadb071-v1z5ol", "ccr-06bc2910-pgarr4", "ccr-b086914f-f5wwfd", "gpt/tzvi-source-lineage-20261120", "codex/1456-sitewide-statistics-20261120", "claude/pr-1461-acceptance-review-28cnqo", "ccr-62250444-voptzj", "ccr-62250444-voptzj-community-share", "gpt/els-onboarding-access-plan-20261123", "ccr-7ed7f384-d0u3rk", "ccr-s1-security-edge-20261126", "ccr-community-net-protection-20261126", "claude/post-video-mobile-20261129", "claude/reading-flow-restore-20261129", "codex/follow-chain-337", "codex/usable-first-screen-337", "codex/world-heichal-release-337", "codex/world337-1268-mobile-preview-20261213", "codex/337-cipher-card-layout", "codex/337-cipher-finding-page", "claude/design-live-units-proposal-337-20261203", "codex/els-census-337", "claude/discovery-live-acceptance-20261207", "claude/eloquent-cerf-po1iqk"]);
   assert.ok(Object.isFrozen(REVIEW_BRANCHES) && Object.isFrozen(ADDITIONAL_REVIEW_BRANCHES));
   const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: extra };
   const identity = protectedReviewBuildIdentity({ env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha });
@@ -351,4 +351,20 @@ test("the stable auth callback host stays with the original review branch only",
   const withHost = (ref) => ({ ...fixtureEnv, VERCEL_GIT_COMMIT_REF: ref, VERCEL_BRANCH_URL: REVIEW_AUTH_HOST });
   assert.equal(protectedReviewBuildIdentity({ env: withHost(REVIEW_BRANCH), sourceSha: sha, sourceDirty: false, requestedSourceSha: sha }).authHost, REVIEW_AUTH_HOST);
   assert.equal(protectedReviewBuildIdentity({ env: withHost(extra), sourceSha: sha, sourceDirty: false, requestedSourceSha: sha }).authHost, undefined);
+});
+
+test("World mobile study is admitted only on the protected exact Preview", async () => {
+  const { isWorldHeichalPreviewBranch } = await import("../public-reading-deploy/review-admission.js");
+  const branch = "codex/world337-1268-mobile-preview-20261213";
+  const env = { ...fixtureEnv, VERCEL_GIT_COMMIT_REF: branch };
+  const input = { env, sourceSha: sha, sourceDirty: false, requestedSourceSha: sha };
+  const receipt = protectedReviewBuildIdentity(input);
+  assert.equal(isWorldHeichalPreviewBranch(receipt.branch), true);
+  assert.equal(isWorldHeichalPreviewBranch(branch + "-other"), false);
+  assert.equal(receipt.authHost, undefined);
+  assert.equal(protectedReviewRuntimeAuthorized(receipt, env), true);
+  for (const patch of [{ VERCEL_GIT_COMMIT_REF: "main" }, { VERCEL_GIT_COMMIT_SHA: "9".repeat(40) },
+    { VERCEL_ENV: "production", VERCEL_TARGET_ENV: "production" }]) {
+    assert.equal(protectedReviewRuntimeAuthorized(receipt, { ...env, ...patch }), false);
+  }
 });

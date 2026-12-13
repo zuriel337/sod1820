@@ -1,4 +1,11 @@
 import { canonicalResearchPublicLabel } from "../presentation/canonicalPresentation.js";
+import { departEntry, historyEntryKey, readAnchor, returnDecision } from "../historyEntryMemory2029.js";
+import { publicPostHref, publicPostUnitHref } from "../publicPostUrls.js";
+import { buildAvailableActions, SCENE_V1_SCHEMA, TRUTH_TIERS } from "../spatial/semanticSceneCompiler.js";
+import { publicBookReadingHref2029 } from "./bookPublicReadingLocation2029.js";
+import { numberExpressionFocusHref } from "./numberExpressionFocus.js";
+import { buildSemanticAnimationProjection } from "./semanticAnimationProjection.js";
+import { sameMediaAsset, videoUrlForAnchor } from "./videoSemanticMap.js";
 export const GOLDEN_WORLD_JOURNEY_878 = Object.freeze({
   id: "golden:878:v1",
   kind: "golden",
@@ -72,4 +79,102 @@ export async function fetchGoldenWorldJourney878() {
   });
 
   return projectGoldenJourney878({ topicRows: topics?.rows || [] });
+}
+
+// A single stop supplied by the governed reader. No discovery, inferred reverse
+// edge, renderer, or grant. Review packets must never serve as the reader.
+function journeyDestination(stop) {
+  const { reader, sourceRef, calculation } = stop;
+  if (reader?.kind === "post") {
+    if (!Number.isSafeInteger(reader.post?.id) || sourceRef !== `posts:${reader.post.id}`) return null;
+    const href = reader.unitId == null ? publicPostHref(reader.post) : publicPostUnitHref(reader.post, reader.unitId);
+    if (!href) return null;
+    if (reader.videoKey == null) return reader.item || reader.asset ? null : { href };
+    const { item, videoKey } = reader;
+    const { startSec, endSec } = item?.anchor ?? {};
+    if (!clean(videoKey) || item?.videoKey !== videoKey || item.sourceRef !== sourceRef || !item.anchor?.id
+      || item.anchor.id !== stop.locator || !/^https:\/\//.test(item.mediaUrl)
+      || !sameMediaAsset(reader.asset, item.mediaUrl) || !Number.isFinite(startSec)
+      || !Number.isFinite(endSec) || startSec < 0 || endSec <= startSec
+      || !Number.isFinite(item.durationSec) || endSec > item.durationSec) return null;
+    return { href, player: { videoKey, mediaUrl: item.mediaUrl, anchor: { id: item.anchor.id, startSec, endSec },
+      seekHref: videoUrlForAnchor(item) } };
+  }
+  if (reader?.kind === "number") {
+    if (![calculation?.expression, calculation?.method, calculation?.versionRef].every(v => typeof v === "string" && v && v === v.trim())
+      || !Number.isSafeInteger(calculation.resultValue) || calculation.resultValue < 0) return null;
+    return { href: numberExpressionFocusHref(calculation.resultValue, calculation) };
+  }
+  if (reader?.kind === "book") {
+    if (!clean(reader.bookRef) || !/^\/book\/[\w-]+$/.test(reader.href) || !Number.isSafeInteger(reader.manifest?.pdfPages)
+      || !sourceRef.startsWith(`${reader.bookRef}#p${reader.page}:`)) return null;
+    const href = publicBookReadingHref2029(reader.href, reader.manifest, { page: reader.page });
+    return href ? { href } : null;
+  }
+  return reader?.kind === "entity" ? { entityId: stop.focusId } : null;
+}
+
+// Pass readAllowed the opaque stop key only. It must recheck the complete
+// source, evidence, endpoints, lens and entitlement on every open / Back.
+export function projectSephirotStop(key, readAllowed, { reducedMotion = false, previousSignature } = {}) {
+  if (typeof key !== "string" || !key.trim() || typeof readAllowed !== "function") return null;
+  const stop = readAllowed(key);
+  if (stop?.key !== key || stop.allowed !== true) return null;
+  const { filterKey = "default", subjectId, focusId, lens, sourceRef, evidenceRef, locator, revision, truthTier, relation, calculation } = stop;
+  if (![key, filterKey, subjectId, focusId, lens, sourceRef, evidenceRef, locator, revision]
+    .every(v => typeof v === "string" && v.trim() === v && v)
+    || !Object.values(TRUTH_TIERS).includes(truthTier)
+    || [TRUTH_TIERS.CANDIDATE, TRUTH_TIERS.ENGINE_MISMATCH].includes(truthTier)) return null;
+  const destination = journeyDestination(stop);
+  if (!destination || Boolean(calculation) !== (stop.reader.kind === "number")) return null;
+
+  const sceneNodes = [...new Set([subjectId, focusId])].map(id => ({ id }));
+  const sceneRelations = [];
+  if (relation) {
+    if (!clean(relation.id) || !clean(relation.kind) || relation.from === relation.to
+      || !sceneNodes.every(n => n.id === relation.from || n.id === relation.to)
+      || sceneNodes.length !== 2 || evidenceRef !== `edges:${relation.id}`) return null;
+    sceneRelations.push({ id: relation.id, from: relation.from, to: relation.to, kind: relation.kind, relationRef: evidenceRef });
+  }
+  const selection = { entityId: focusId, sourceRef, locator, versionRef: revision };
+  if (calculation) {
+    const { expression, method, resultValue, versionRef } = calculation;
+    Object.assign(selection, { expression, method, resultValue, versionRef });
+  }
+  const provenance = { subjectId, filterKey, lens, sourceRef, evidenceRef, locator, revision };
+  const animation = buildSemanticAnimationProjection({
+    selection, provenance, truthState: truthTier, relations: sceneRelations, previousSignature, reducedMotion,
+    trace: calculation && stop.trace?.versionRef === calculation.versionRef ? stop.trace : null,
+  });
+  // Input to the shared compiler only. scene.v1 transforms and sockets
+  // remain its responsibility. Flat readers use this very same selection.
+  const compilerInput = {
+    filterKey,
+    targetSchema: SCENE_V1_SCHEMA, subjectId, focusId, lens, selection, provenance, truthTier, sceneNodes, sceneRelations,
+    availableActions: buildAvailableActions({ subjectId, sceneNodes, sceneRelations, focused: focusId, lensKeys: [lens] }),
+  };
+  return { key, destination, compilerInput, animation };
+}
+
+// Keep only the public resume key + revision on the existing entry anchor.
+// Returning does not trust saved truth, URLs, scroll coordinates or permissions.
+export function leaveSephirotStop(projection, target, entry = historyEntryKey()) {
+  const anchor = readAnchor(target);
+  if (!anchor || !entry || !projection) return false;
+  const { subjectId, filterKey, focusId, lens, provenance } = projection.compilerInput;
+  departEntry(entry, globalThis.window.scrollY, {
+    ...anchor, journey: { key: projection.key, filterKey, subjectId, focusId, lens, revision: provenance.revision },
+  });
+  return true;
+}
+
+export function resumeSephirotStop(readAllowed, entry = historyEntryKey(), options) {
+  const { returning, top, anchor } = returnDecision(entry);
+  const saved = anchor?.journey;
+  if (!returning || !saved || !Number.isFinite(top) || top < 0) return null;
+  const projection = projectSephirotStop(saved.key, readAllowed, options);
+  const input = projection?.compilerInput;
+  if (!input || input.filterKey !== saved.filterKey || input.subjectId !== saved.subjectId || input.focusId !== saved.focusId
+    || input.lens !== saved.lens || input.provenance.revision !== saved.revision) return null;
+  return { projection, top, anchor };
 }
