@@ -65,6 +65,8 @@ export async function countOnce(client, actionText, principal) {
     if(error || data?.error) {
       let code = data?.error;
       try { code ??= (await error.context.json()).error; } catch {}
+      // These denials precede model lookup in v95. Timeouts and partial counts stay locked.
+      if (["availability","admin_only","selection_disabled"].includes(code)) localStorage.removeItem(key);
       throw Error(["availability","admin_only","selection_disabled","verification_failed","model_capability","token_limit","reading_job_storage_unavailable"].includes(code)?code:"check_delivery");
     }
     const after = await client.auth.getUser();
