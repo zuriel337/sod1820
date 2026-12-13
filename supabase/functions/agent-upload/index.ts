@@ -117,10 +117,21 @@ async function putBytes(t:Ticket, body:BodyInit, meta?:{ sha256?:string; size?:n
 
 // Shared tail for the modes that hand us a fully buffered payload (base64, form, url): size and
 // hash are known up front, so both are checked against the ticket before anything is stored.
-async function putBuffered(t:Ticket, bytes:Uint8Array) {
+async function putBuffered(token:string, t:Ticket, bytes:Uint8Array) {
   if (bytes.byteLength === 0 || bytes.byteLength > t.max_bytes) return json({ ok:false, error:"payload exceeds ticket size" },413);
   const hash = await sha256Hex(bytes);
   if (t.sha256 && hash !== t.sha256) return json({ ok:false, error:"sha256 mismatch" },422);
+  if (t.mime === "video/mp4") {
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/rpc/agent_upload_video_destination`, {
+        method:"POST", headers:{ Authorization:`Bearer ${SR}`, apikey:SR, "Content-Type":"application/json" },
+        body:JSON.stringify({p_token:token,p_sha256:hash}),
+      });
+      const decision = r.ok ? await r.json() : null;
+      if (decision === "reuse_required") return json({ok:false,error:"video_reuse_required"},409);
+      if (decision !== "write") throw new Error("video_destination_unavailable");
+    } catch { return json({ok:false,error:"video_destination_unavailable"},503); }
+  }
   return await putBytes(t, ownedArrayBuffer(bytes), { sha256:hash, size:bytes.byteLength });
 }
 
@@ -210,6 +221,9 @@ Deno.serve(async req => {
   if (!t.allow_overwrite && await objectExists(t.bucket,t.path)) return json({ ok:false, error:"object already exists and ticket does not allow overwrite" },409);
 
   const mode = new URL(req.url).searchParams.get("mode") || "put";
+  // Direct signed writes bypass the byte check. Keep video on the verified ticket path.
+  if (t.mime === "video/mp4" && (mode === "sign" || t.allow_overwrite))
+    return json({ok:false,error:"video_requires_immutable_verified_upload"},409);
   if (mode === "sign") {
     const r = await fetch(`${SB_URL}/storage/v1/object/upload/sign/${t.bucket}/${t.path}`, { method:"POST", headers:{ Authorization:`Bearer ${SR}`, apikey:SR } });
     const d = await r.json().catch(()=>({}));
@@ -223,7 +237,7 @@ Deno.serve(async req => {
     if (!b || typeof b.b64 !== "string") return json({ ok:false, error:"b64 required" },400);
     if (b.mime && String(b.mime).toLowerCase() !== t.mime) return json({ ok:false, error:"mime mismatch" },415);
     let bytes:Uint8Array; try { bytes = decodeB64(b.b64); } catch { return json({ ok:false, error:"invalid base64" },400); }
-    return await putBuffered(t, bytes);
+    return await putBuffered(token, t, bytes);
   }
 
   if (mode === "url") {
@@ -231,7 +245,7 @@ Deno.serve(async req => {
     if (!b || typeof b.url !== "string" || !b.url.trim()) return json({ ok:false, error:"url required" },400);
     const remote = await fetchRemoteImage(b.url.trim(), t.mime, t.max_bytes);
     if (!remote.ok) return json({ ok:false, error:remote.error }, remote.status);
-    return await putBuffered(t, remote.bytes);
+    return await putBuffered(token, t, remote.bytes);
   }
 
   if (mode === "tiktok") {
@@ -240,7 +254,7 @@ Deno.serve(async req => {
     if (!b || typeof b.url !== "string" || !b.url.trim()) return json({ ok:false, error:"url required" },400);
     const remote = await fetchTikTokVideoBytes(b.url.trim(), t.max_bytes);
     if (!remote.ok) return json({ ok:false, error:remote.error }, remote.status);
-    const stored = await putBuffered(t, remote.bytes);
+    const stored = await putBuffered(token, t, remote.bytes);
     if (!stored.ok) return stored;
     const payload = await stored.clone().json().catch(()=>({}));
     return json({
@@ -269,13 +283,21 @@ Deno.serve(async req => {
     const ft = (file.type || "").split(";")[0].trim().toLowerCase();
     if (ft && ft !== "application/octet-stream" && ft !== t.mime) return json({ ok:false, error:`file part type ${ft} does not match ticket mime ${t.mime}` },415);
     if (file.size > t.max_bytes) return json({ ok:false, error:"payload exceeds ticket size" },413);
-    return await putBuffered(t, new Uint8Array(await file.arrayBuffer()));
+    return await putBuffered(token, t, new Uint8Array(await file.arrayBuffer()));
   }
 
   if (mode !== "put") return json({ ok:false, error:`unknown mode ${mode}` },400);
   const ct = (req.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   if (ct !== t.mime) return json({ ok:false, error:`content-type ${ct||"(none)"} does not match ticket mime ${t.mime}` },415);
   if (!req.body) return json({ ok:false, error:"empty body" },400);
+  // Agent ticket issuance caps files at 25 MiB, below the read-back hash limit.
+  if (t.mime === "video/mp4") {
+    if (t.max_bytes > READBACK_HASH_MAX) return json({ok:false,error:"video ticket too large"},413);
+    try {
+      const bytes = await new Response(cappedStream(req.body,t.max_bytes)).arrayBuffer();
+      return await putBuffered(token, t, new Uint8Array(bytes));
+    } catch { return json({ok:false,error:"video transport failed"},502); }
+  }
   const counter = { seen:0 };
   try { return await putBytes(t, cappedStream(req.body,t.max_bytes,counter), { size:() => counter.seen }); }
   catch (e) { return json({ ok:false, error:String(e) },413); }

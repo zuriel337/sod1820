@@ -4,6 +4,7 @@ const mp4 = new Uint8Array([0,0,0,0x18,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d,0
 const SHA = createHash("sha256").update(mp4).digest("hex");
 const MIME = "video/mp4";
 const DESCRIPT = "https://media.descriptusercontent.com/v/clip.mp4";
+let destination="write";
 let handler: any;
 (globalThis as any).Deno = {
   env: { get: (k: string) => ({ SUPABASE_SERVICE_ROLE_KEY: "sr-test", SUPABASE_URL: "https://stub.local" } as any)[k] },
@@ -13,6 +14,7 @@ let stored: Uint8Array | null = null, ticket: any, remoteMode = "ok", readBackMo
 const pngSig = Uint8Array.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a,0,0,0,0]);
 (globalThis as any).fetch = async (url: string, init: any = {}) => {
   const u = String(url);
+  if (u.includes("agent_upload_video_destination")) return Response.json(destination);
   if (u.includes("agent_upload_ticket_consume")) return new Response(JSON.stringify(ticket), { status: 200 });
   if (u.includes("/object/info/")) return new Response("{}", { status: 404 });
   if (u.includes("/object/authenticated/")) {
@@ -94,5 +96,22 @@ remoteMode = "ok";
 check("ticket sha still enforced", (await postUrl(DESCRIPT, T({ sha256:"0".repeat(64) }))).status === 422 && stored === null);
 readBackMode = "wrong-mime"; check("readback mime mismatch yields no success", (await postUrl(DESCRIPT)).status === 502);
 readBackMode = "missing"; check("readback missing yields no success", (await postUrl(DESCRIPT)).status === 502);
+async function direct(mode:string) {
+  ticket=T(); stored=null;
+  return await handler(new Request("https://stub.local/agent-upload?mode="+mode,{
+    method:"POST",headers:{"x-agent-upload-ticket":"tok","content-type":MIME},body:mp4,
+  }));
+}
+readBackMode="ok";
+check("verified video PUT", (await direct("put")).status===200 && !!stored);
+check("no unsigned byte bypass via sign", (await direct("sign")).status===409 && stored===null);
+destination="reuse_required";
+check("a second direct upload is refused before write", (await direct("put")).status===409 && stored===null);
+remoteMode="ok";
+check("another ticket already owns these bytes", (await postUrl(DESCRIPT)).status===409 && stored===null);
+destination="unknown";
+check("fail closed on unknown decision", (await postUrl(DESCRIPT)).status===503 && stored===null);
+destination="write";
+check("no overwrite of shared video", (await postUrl(DESCRIPT,T({allow_overwrite:true}))).status===409 && stored===null);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -3,6 +3,7 @@
 // the caller installs for the duration of a synchronous call). Three property writes became the equivalent attribute writes.
 
 import { annotateLegacyColors2029, legacyColorRules2029 } from "./postLegacyColor2029.js";
+import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { thumb } from "../img.js";
 import { calcGem } from "../gematriaCore.js";
 
@@ -136,6 +137,19 @@ function postVideoPlayerShape(root, videoPosters) {
     if (!ratio || /aspect-ratio/i.test(frame.getAttribute("style") || "")) continue;
     const style = (frame.getAttribute("style") || "").trim().replace(/;?$/, "");
     frame.setAttribute("style", `${style ? `${style};` : ""}aspect-ratio:${ratio}`);
+  }
+  // Opt in only after the sibling viewing rendition has passed read-back.
+  // Resolve before the first document paints. The original stays an explicit
+  // download link, never a browser-selected fallback for a failed stream.
+  for (const video of root.querySelectorAll('video[data-sod-playback="view"]:not([src])')) {
+    const sources = video.querySelectorAll("source");
+    const source = sources[0];
+    if (sources.length !== 1 || source.parentNode !== video) continue;
+    const media = publicStorageMedia(source.getAttribute("src"));
+    if (media?.bucket !== "media" || media.href !== media.canonical || !media.assetId ||
+        !/^sod1820\/2029\/video\/\d{4}\/\d{2}\/[a-f0-9-]+\/original\.mp4$/i.test(media.path)) continue;
+    source.setAttribute("src", new URL("derivatives/view.mp4", media.canonical).href);
+    video.setAttribute("preload", "none");
   }
   if (!videoPosters) return;
   const posters = {}; for (const [src, image] of Object.entries(videoPosters)) { const key = postVideoSourceKey2029(src); if (key && image) posters[key] = image; }

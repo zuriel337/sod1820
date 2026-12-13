@@ -5,6 +5,7 @@ const mp4 = new Uint8Array([
   0x00,0x00,0x02,0x00,0x69,0x73,0x6f,0x6d,0x6d,0x70,0x34,0x31,
 ]);
 const MP4_SHA = createHash("sha256").update(mp4).digest("hex");
+let destination="write";
 let handler:any;
 (globalThis as any).Deno = {
   env: { get: (k:string) => ({ SUPABASE_SERVICE_ROLE_KEY:"sr-test", SUPABASE_URL:"https://stub.local" } as any)[k] },
@@ -36,6 +37,7 @@ const pageHtml = `<html><script id="__UNIVERSAL_DATA_FOR_REHYDRATION__" type="ap
 
 (globalThis as any).fetch = async (url:any, init:any = {}) => {
   const u = String(url);
+  if (u.includes("agent_upload_video_destination")) return Response.json(destination);
   if (u.includes("agent_upload_ticket_consume")) return new Response(JSON.stringify(ticket), { status:200 });
   if (u.includes("/object/info/")) return new Response("{}", { status:404 });
   if (u.includes("/object/authenticated/")) {   // governed read-back (service-role Storage read)

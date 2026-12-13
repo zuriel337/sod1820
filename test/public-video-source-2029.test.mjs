@@ -195,3 +195,17 @@ test("a failed concurrent source batch rejects the whole XML admission instead o
   } }), /source_denied/);
   assert.equal(batches.length, 3, "no later wave is started after a source failure");
 });
+
+test("GOV38 historical asset resolves through the admitted canonical post only", async () => {
+  const old = "ffaf0dfdb83b187c8e401d93306b0f07", current = "5286aaad1304bff3a6f1241b55673cf8";
+  const media = asset({public_id:current,primary_source_type:"post",primary_source_id:"5162"});
+  const source = {id:5162,source:"ai",wp_id:37082,slug:"government-38-sworn-in-hints-20261210",tags:[],title:"GOV38"};
+  const f = fixture({media,source});
+  const read = data => fetchPublicVideo2029(old,{readRows:data.readRows});
+  const value = await read(f);
+  assert.equal(f.calls[0].params.public_id,"eq."+current);
+  assert.equal(value.public_id,current);
+  assert.equal(value.redirectHref,"/post/"+source.slug);
+  assert.equal(await read(fixture({media,source:null})),null);
+  assert.equal(await read(fixture({media:null,source})),null);
+});

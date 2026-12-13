@@ -2,6 +2,7 @@
 // TikTok share/page URLs are resolved inside the same Source Video owner before upload.
 // G0: current live OCR_RUN_KEY is not configured, so a dedicated-key candidate would fail closed and break Source Video.
 // Reuse the existing server-to-server FB_ADMIN_KEY root already present in Edge env + Vault; never expose service_role.
+import { createHash } from "node:crypto";
 import {
   fetchTikTokMedia,
   isAllowedTikTokMediaUrl,
@@ -39,9 +40,11 @@ async function uploadStreamToStorage(
   path: string,
   body: ReadableStream<Uint8Array> | null,
   contentType: string,
+  expected: string,
 ): Promise<number> {
   if (!body) throw new Error("source_body_missing");
 
+  const hash = createHash("sha256");
   let bytes = 0;
   const limited = body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
@@ -50,12 +53,16 @@ async function uploadStreamToStorage(
         controller.error(new Error("source_too_large"));
         return;
       }
+      hash.update(chunk);
       controller.enqueue(chunk);
+    },
+    flush(controller) {
+      if (hash.digest("hex") !== expected) controller.error(new Error("source_changed"));
     },
   }));
 
-  try {
-    const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+  // A conflict or timeout may belong to the winning writer. Never delete on failure.
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
       method: "POST",
       headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": contentType, "x-upsert": "false" },
       body: limited,
@@ -64,16 +71,34 @@ async function uploadStreamToStorage(
     });
     if (!r.ok) throw new Error(`upload ${r.status}`);
     return bytes;
-  } catch (error) {
-    // The destination was verified absent before upload. If the source stream or Storage
-    // request fails, remove any incomplete object so a retry cannot be mistaken for success.
-    await deleteFromStorage(path);
-    throw error;
-  }
 }
+async function sourceDigest(body: ReadableStream<Uint8Array> | null) {
+  if (!body) throw new Error("source_body_missing");
+  const hash = createHash("sha256");
+  let size=0;
+  await body.pipeTo(new WritableStream({
+    write(chunk: Uint8Array) {
+      size+=chunk.byteLength;
+      if (size>MAX_BYTES) throw new Error("source_too_large");
+      hash.update(chunk);
+    },
+  }));
+  if (size<1024) throw new Error("source_too_small");
+  return hash.digest("hex");
+}
+
 async function existsInStorage(path: string): Promise<boolean> {
   const r = await fetch(`${SUPABASE_URL}/storage/v1/object/info/public/${BUCKET}/${path}`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` } });
+  if (!r.ok && r.status !== 404 && r.status !== 400) throw new Error("storage_probe_failed");
   return r.ok;
+}
+// A public object already in this project's media bucket is an existing
+// source. Changing its folder is a reference migration, never an upload.
+function isStoredMedia(src: string) {
+  const url = new URL(src);
+  const project = new URL(SUPABASE_URL);
+  if (url.origin !== project.origin && url.origin !== project.origin.replace(".supabase.co", ".storage.supabase.co")) return false;
+  return decodeURIComponent(url.pathname).replace(/\/+/g, "/").startsWith(`/storage/v1/object/public/${BUCKET}/`);
 }
 function validSource(src: string) { try { return new URL(src).protocol === "https:"; } catch { return false; } }
 function validDest(dest: string) { return !!dest && !dest.startsWith("/") && !dest.includes("..") && dest.length <= 500; }
@@ -167,6 +192,10 @@ async function fetchResolvedMedia(
   const headers = new Headers();
   if (rangeProbe) headers.set("Range", "bytes=0-0");
   const response = await fetch(resolution.mediaUrl, { method: "GET", headers, redirect: "follow" });
+  if (response.url && isStoredMedia(response.url)) {
+    await response.body?.cancel();
+    throw new Error("existing_source_requires_reuse");
+  }
   return { response, finalUrl: response.url || resolution.mediaUrl };
 }
 
@@ -192,6 +221,11 @@ Deno.serve(async (req: Request) => {
       const out: Record<string, unknown> = { src, dest };
       try {
         if (!validSource(src) || !validDest(dest)) { out.status = "invalid_input"; results.push(out); continue; }
+        if (isStoredMedia(src)) {
+          out.status = "existing_source_requires_reuse";
+          results.push(out);
+          continue;
+        }
         if (await existsInStorage(dest)) { out.status = "already_exists"; results.push(out); continue; }
 
         let resolution: ResolvedSource;
@@ -234,7 +268,27 @@ Deno.serve(async (req: Request) => {
         if (len > 0 && len < 1024) { out.status = "too_small_likely_error_page"; results.push(out); continue; }
         out.source_content_type = ct;
         out.resolved_media_host = (() => { try { return new URL(finalUrl).hostname; } catch { return null; } })();
-        const streamedBytes = await uploadStreamToStorage(dest, resp.body, ct.startsWith("video") ? ct : "video/mp4");
+        // Stream twice for external URLs: bounded memory, no duplicate Storage write,
+        // and reject any change between hashing and the immutable upload.
+        const sha256 = await sourceDigest(resp.body);
+        const claim = await fetch(`${SUPABASE_URL}/rest/v1/rpc/media_video_destination`, {
+          method:"POST", headers:{apikey:SERVICE_KEY,Authorization:`Bearer ${SERVICE_KEY}`,"Content-Type":"application/json"},
+          body:JSON.stringify({p_destination:BUCKET+"/"+dest,p_sha256:sha256}),
+        });
+        const decision = claim.ok ? await claim.json() : null;
+        if (decision === "reuse_required") {
+          out.status="existing_source_requires_reuse";
+          results.push(out);
+          continue;
+        }
+        if (decision !== "write") throw new Error("video_destination_unavailable");
+        const fresh = await fetchResolvedMedia(resolution);
+        if (!fresh.response.ok || !resolvedMediaResponseAllowed(resolution,fresh.response)) {
+          await fresh.response.body?.cancel();
+          throw new Error("source_unavailable");
+        }
+        const streamedBytes = await uploadStreamToStorage(dest, fresh.response.body, ct.startsWith("video") ? ct : "video/mp4",sha256);
+        out.sha256=sha256;
         out.bytes = streamedBytes;
         if (streamedBytes < 1024) {
           await deleteFromStorage(dest);
