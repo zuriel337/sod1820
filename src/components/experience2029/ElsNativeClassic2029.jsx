@@ -3311,7 +3311,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
                 scanWindow={foldScanWindow} returnProjection={returnProjection} discoveryId={discoveryId}
                 view={researchView} onOpenDiscovery={() => setResearchView("discovery")} onProgress={setLexiconPhase}
                 busy={searchPending || !!loadPhase || ["searching", "verifying"].includes(operations.findings?.status)} response={lexiconResponse}
-                onRequest={target => setLensRequest({ lens: "matrix-lexicon", target })} onRestore={onResearchRestore}
+                onRequest={target => setLensRequest({ lens: "matrix-lexicon", target: review && target.plan?.mode === "language" ? {...target, readingOptions:true} : target })} onRestore={onResearchRestore}
                 onAdd={applyDiscoveryFindings}
                 findingsOperation={operations.findings} onShowStructure={setSplitRelation} onQualityRun={() => requestControl("quality-mc-run")}
                 color={findings => nextFindingColor(findings, palette)} onFocus={selectFinding}

@@ -36,7 +36,8 @@ const axisExample = {...examples[1],
   positions:{findings:[{t:"ורעחטאו",sh:["12371_1_229078"]},...examples[1].positions.findings]}};
 const reverseExample = example("עלה בידי",4287,60843,"back",[{t:"ובותגנב",sh:["4286_-1_73698"]}]);
 reverseExample.reviewSlug="example-ale";
-examples.push(reverseExample);
+const aaronExample = example("אהרן",87,281491,"back",[]);
+examples.push(reverseExample,aaronExample);
 
 const outcomes = {
   running:"החיפוש מתבצע…", empty:"לא נמצאו התאמות בהיקף שנבדק", partial:"כיסוי חלקי · הסריקה לא הושלמה",
@@ -153,8 +154,8 @@ function Inspector({items, close, promote, focus, lens, discover, save, pairs, b
 
 export default function ElsReliabilityPreview2029() {
   const exampleKey = new URLSearchParams(window.location.search).get("example");
-  const direct = ["axis","return","azankot"].includes(exampleKey);
-  const [matrix,setMatrix] = useState(() => exampleKey==="axis" ? axisExample : exampleKey==="return" ? reverseExample : direct ? examples[1] : examples[0]);
+  const direct = ["axis","return","azankot","aaron"].includes(exampleKey);
+  const [matrix,setMatrix] = useState(() => exampleKey==="aaron" ? aaronExample : exampleKey==="axis" ? axisExample : exampleKey==="return" ? reverseExample : direct ? examples[1] : examples[0]);
   const [journey,load] = useState(null);
   const [trail,setTrail] = useState([]);
   const open = row => { setTrail([]); load(null); setLatest(null); setMatrix(row); };

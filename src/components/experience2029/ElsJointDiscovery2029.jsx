@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { joinElsDiscovery, filterElsJointRows, sortElsJointRows, countElsJointRows, prepareElsReadingAddition } from "../../lib/research/elsJointDiscovery.js";
+import { compareElsPhraseFront, preferredElsReading, elsReadingChoices, joinElsDiscovery, filterElsJointRows, sortElsJointRows, countElsJointRows, prepareElsReadingAddition } from "../../lib/research/elsJointDiscovery.js";
 import { elsLexiconWindowKey, prepareElsLexiconAdditions } from "../../lib/research/elsLexiconResearch.js";
 import "./elsJointDiscovery2029.css";
 import { assessElsResearch, compareElsResearchRows } from "../../lib/research/elsResearchAssessment.js";
@@ -23,8 +23,13 @@ function describe(row) {
  * The container: state = the engine state, runs = the discovery panel's completed runs ({ words, language }: { key, mode, data }),
  * projection = the Fable reading projection, onFindingsChange = the host's findings update, onShow = focus a Fable finding on the matrix.
  */
-export default function ElsJointDiscovery2029({ state, runs = {}, projection = null, busy = false, hideForwardSource, color, onFindingsChange, onShow, selectedKey, onFocusEngine, allResults = null }) {
+export default function ElsJointDiscovery2029({ state, runs = {}, projection = null, busy = false, hideForwardSource, color, onFindingsChange, onShow, selectedKey, onFocusEngine, allResults = null, readingLinks, onLinkedItem }) {
   const [notice, setNotice] = useState("");
+  const [selections, setSelections] = useState(null);
+  const choose = (row,label) => {
+    const options = row.engine.data.readingOptions;
+    setSelections(prev => ({options, labels: {...(prev?.options===options ? prev.labels : {}),[row.key]:label}}));
+  };
   const key = elsLexiconWindowKey(state);
   const all = Object.values(runs || {}).filter(run => run?.data);
   const fresh = compatibleElsDiscoveryRuns(state, runs).map(source => source.run);
@@ -40,7 +45,12 @@ export default function ElsJointDiscovery2029({ state, runs = {}, projection = n
       (typeof hit.occurrence_id === "string" ? hit.occurrence_id === row.occurrenceId : hit.hitId === row.hitId) && hit.selected && (row.kind === "source" || hit.verified));
   };
   const rows = acquired.filter(row => !(hideForwardSource && row.skip === 1 && row.dir === 1))
-    .map(row => ({ ...row, verified: row.verified || isAdded(row) }));
+    .map(row => {
+      const options=row.engine?.data.readingOptions;
+      const selected=options && selections?.options===options && selections.labels[row.key];
+      const displayLabel=selected || (options && preferredElsReading(row.engine.item,options)) || row.label;
+      return {...row,displayLabel,verified:row.verified || isAdded(row)};
+    });
   const assessment = assessElsResearch({ contextKey: key, runs: fresh, rows: acquired, isVerified: row => row.verified || isAdded(row) });
   const add = row => {
     if (busy) { setNotice("התוספת הקודמת עדיין באימות. המתינו לסיומה ואז הוסיפו את הבאה."); return; }
@@ -52,29 +62,31 @@ export default function ElsJointDiscovery2029({ state, runs = {}, projection = n
         : "הגילוי אינו מתאר עוד את המטריצה שעל המסך. הפעילו סריקה חדשה ואז הוסיפו.");
       return;
     }
-    onFindingsChange?.(prepared.findings); setNotice(`${row.label} נשלח לאימות במנוע. מה שכבר מסומן במטריצה נשאר; רק מה שיאומת יתווסף.`);
+    onFindingsChange?.(prepared.findings); setNotice(`${row.displayLabel || row.label} נשלח לאימות במנוע. מה שכבר מסומן במטריצה נשאר; רק מה שיאומת יתווסף.`);
   };
   return <ElsJointDiscoveryList assessment={assessment} rows={rows} current={all.every(run => run.key === key)} busy={busy} isAdded={isAdded} onAdd={add} notice={notice}
-    onFocusEngine={onFocusEngine} allResults={allResults}
+    onFocusEngine={onFocusEngine} allResults={allResults} readingLinks={readingLinks} onLinkedItem={onLinkedItem} choose={choose}
     onShow={onShow ? row => onShow(row.fable.key) : null} selectedKey={selectedKey} hasDiscovery={fresh.length > 0} hasReading={!!projection?.findings?.length} />;
 }
 
-export function ElsJointDiscoveryList({ assessment = null, rows = [], current = true, busy = false, isAdded, onAdd, onShow, selectedKey, notice = "", hasDiscovery = false, hasReading = false, onFocusEngine, allResults }) {
+export function ElsJointDiscoveryList({ assessment = null, rows = [], current = true, busy = false, isAdded, onAdd, onShow, selectedKey, notice = "", hasDiscovery = false, hasReading = false, onFocusEngine, allResults, readingLinks, onLinkedItem, choose }) {
   const [kind, setKind] = useState("els"), [source, setSource] = useState("all"), [sort, setSort] = useState("rare"), [page, setPage] = useState(0);
   const [minLength, setMinLength] = useState(0), [verification, setVerification] = useState("all");
   const resetFilters = () => { setMinLength(0); setVerification("all"); setKind("all"); setSource("all"); setPage(0); };
   const ranked = rows.some(row => row.engine?.item.quality);
+  const experimental = rows.some(row => row.engine?.data.readingOptions && row.engine.data.plan?.clean===false);
   useEffect(() => {
     if (allResults) resetFilters();
     setSort(ranked ? "language" : "rare");
-  }, [allResults,ranked]);
+  }, [allResults,ranked,experimental]);
   useEffect(() => { setPage(0); }, [rows[0]?.key]);
   const counts = useMemo(() => countElsJointRows(rows), [rows]);
   const shown = useMemo(() => {
     const filtered = filterElsJointRows(rows, { kind, source }).filter(row => row.term.length >= minLength
       && (verification === "all" || (verification === "verified" ? row.verified : !row.verified)));
+    if (sort==="phrases" && experimental) return compareElsPhraseFront(filtered);
     return sort === "recommended" ? filtered.sort(compareElsResearchRows) : sortElsJointRows(filtered, sort);
-  }, [rows, kind, source, sort, minLength, verification]);
+  }, [rows, kind, source, sort, minLength, verification, experimental]);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE)), at = Math.min(page, pages - 1);
   const slice = shown.slice(at * PAGE, at * PAGE + PAGE);
   const pick = setter => value => { setter(value); setPage(0); };
@@ -96,6 +108,7 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
           {label}{id === "all" ? "" : ` · ${counts[id]}`}</button>)}
       </div>
       <label className="els29-joint-sort">מיון <select aria-label="מיון הרשימה המשותפת" value={sort} onChange={event => pick(setSort)(event.target.value)}>
+        {experimental && <option value="phrases">שלמות וקרבה · ניסיוני</option>}
         {SORTS.filter(([id])=>ranked || id!=="language").map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select></label>
     </>;
@@ -107,6 +120,7 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
       {assessment.partial ? " · כיסוי חלקי של אפשרויות החיפוש" : ""}
     </p> : null}
     {sort === "language" && <p>סדר בדיקה לפי הלשון, שכיחות המילים והקרבה לציר. הצטלבות היא קשר גאומטרי. רצף מקור בדילוג 1 אינו עדות עצמאית. E מחושב בנפרד ואינו מתקן לריבוי החיפושים.</p>}
+    {sort==="phrases" && experimental && <p>השוואה בקבוצה זו בלבד. עדיפות לקריאות מתועדות בין 12 הראשונים, תוך שמירה על רצפים ארוכים ועל הקרבה לציר.</p>}
     {sort === "recommended" && !allResults ? <p>מומלץ לבדיקה: מופעים מאומתים החוצים את הציר, אחריהם יתר המאומתים ואז מועמדים. בתוך כל קבוצה: קרבה ואורך. זה סדר עבודה, לא ציון משמעות או מובהקות.</p> : null}
     {rows.length ? allResults ? <details className="els29-joint-quick-filters">
       <summary>סינון ומיון</summary>{filters}</details> : filters : null}
@@ -117,16 +131,17 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
     {slice.length ? <ul>{slice.map(row => {
       const added = isAdded?.(row) === true, fableOnly = !row.engine;
       const canAdd = !added && !busy && (row.engine || row.fable?.visibility === "full");
-      const addLabel = row.fable ? `הוסף למטריצה: ${row.label}` : `בדוק והוסף ${row.label}`;
+      const label=row.displayLabel || row.label;
+      const addLabel = row.fable ? `הוסף למטריצה: ${label}` : `בדוק והוסף ${label}`;
       return <li key={row.key} data-joint-row={row.key} data-joint-source={row.source} data-lexicon-hit={row.engine?.item.hitId}
         data-selected={selectedKey && row.fable?.key === selectedKey ? "true" : undefined}>
         <div className="els29-joint-copy">
-          <strong><bdi>{row.label}</bdi></strong>
+          <ReadingTitle row={row} links={readingLinks} open={onLinkedItem} busy={busy} choose={choose} />
           {row.label !== row.term ? <small>רצף האותיות: <bdi>{row.term}</bdi></small> : null}
           <small>{row.term.length} אותיות · {describe(row)} · התחלה <bdi>{row.start}</bdi></small>
           {row.engine?.item.language ? <details><summary>האותיות והחלוקה המוצעת</summary>
             <p>האותיות ברצף: <bdi>{row.term}</bdi>. האימות בודק את האותיות ואת מיקומן. הרווחים הם הצעת קריאה.</p>
-            <LanguageEvidence item={row.engine.item} />
+            <LanguageEvidence item={row.engine.item} options={row.engine.data.readingOptions} />
           </details> : null}
           <span className="els29-joint-chips">
             {row.engine ? <span className="is-engine">מנוע</span> : null}
@@ -136,11 +151,11 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
           </span>
         </div>
         <div className="els29-joint-actions">
-          {added && row.engine && onFocusEngine ? <button type="button" disabled={busy} aria-label={`הצג במטריצה: ${row.label}`}
+          {added && row.engine && onFocusEngine ? <button type="button" disabled={busy} aria-label={`הצג במטריצה: ${label}`}
             onClick={() => onFocusEngine(row.engine.item)}>הצג במטריצה</button>
           : row.fable && onShow ? <button type="button" disabled={row.fable.visibility === "outside" || row.fable.visibility === "mismatch"} aria-pressed={selectedKey === row.fable.key}
-            aria-label={`הצג במטריצה: ${row.label}`} onClick={() => onShow(row)}>{row.fable.visibility === "outside" ? "מחוץ לחלון" : "הצג"}</button> : null}
-          {allResults && added && onFocusEngine ? null : <button type="button" className="is-primary" disabled={!canAdd} aria-label={added ? `${row.label} כבר במטריצה` : addLabel}
+            aria-label={`הצג במטריצה: ${label}`} onClick={() => onShow(row)}>{row.fable.visibility === "outside" ? "מחוץ לחלון" : "הצג"}</button> : null}
+          {allResults && added && onFocusEngine ? null : <button type="button" className="is-primary" disabled={!canAdd} aria-label={added ? `${label} כבר במטריצה` : addLabel}
             title={fableOnly && row.fable?.visibility !== "full" ? "אפשר להוסיף רק ממצא שכולו בחלון התצוגה" : undefined} onClick={() => onAdd?.(row)}>{added ? "במטריצה" : "הוסף"}</button>}
         </div>
       </li>;
@@ -152,10 +167,33 @@ export function ElsJointDiscoveryList({ assessment = null, rows = [], current = 
 }
 
 
-function LanguageEvidence({item}) {
+function ReadingTitle({row,links,open,busy,choose}) {
+  const item=row.engine?.item, options=row.engine?.data?.readingOptions;
+  const choices=elsReadingChoices(item,options);
+  const chosen=row.displayLabel || row.label;
+  const connected=options && links?.get(item.term+":"+item.hitId);
+  return <>
+    <strong><bdi>{chosen}</bdi></strong>
+    {choices.length>0 && <details>
+      <summary style={{minHeight:44,display:"flex",alignItems:"center",cursor:"pointer"}}>▸ קריאות נוספות · {choices.length}</summary>
+      <p>אותן אותיות באותם תאים. הבחירה משנה רק את התצוגה ברשימה.</p>
+      {[[row.label,"קריאת המנוע"],...choices].map(([label,reason])=>
+        <div key={label}><button type="button" aria-pressed={label===chosen}
+          onClick={()=>choose(row,label)}>{label}</button> <small>{reason}</small></div>)}
+    </details>}
+    {connected?.map(({extended,label,item:target,ref})=><div key={target.term+":"+target.hitId}>
+      <button type="button" disabled={busy} onClick={()=>open(target)}>
+        {extended?"לביטוי המורחב":"לממצא הקצר"} · <bdi>{label}</bdi>
+      </button>
+      <small>תחילת המופע <bdi>{target.start}</bdi> · הביטוי מופיע גם ב{ref}</small>
+    </div>)}
+  </>;
+}
+
+function LanguageEvidence({item,options}) {
   const {quality,language,term}=item;
   if(!quality)return null;
-  const alternatives=Array.from(term,(_,i)=>i).filter(i=>i>0 && (language.splits & (1<<i)) && i!==language.tokens[0].letters.length);
+  const alternatives=options && item.skip>1 ? [] : Array.from(term,(_,i)=>i).filter(i=>i>0 && (language.splits & (1<<i)) && i!==language.tokens[0].letters.length);
   const finalWord=word=>word.slice(0,-1)+({כ:"ך",מ:"ם",נ:"ן",פ:"ף",צ:"ץ"}[word.at(-1)]||word.at(-1));
   return <>
     <p>עדיפות {quality.score} · לשון ואורך {quality.lexical} · נדירות מילונית {quality.rarity} · קרבה {quality.proximity} · מפגשים {quality.score-quality.lexical-quality.rarity-quality.proximity}</p>

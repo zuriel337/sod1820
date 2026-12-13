@@ -466,3 +466,49 @@ test("Clean discovery keeps the six recorded lists and 30 exact occurrences on t
     assert.equal(createHash("sha256").update(JSON.stringify(ids)).digest("hex"),expected,String(S));
   }
 });
+
+import {elsReadingChoices,elsReadingLinks} from "../src/lib/research/elsJointDiscovery.js";
+test("337 preview keeps exact nested occurrences and the original ranking across the compact tail",async()=>{
+  const engine=await readFile(ENGINE,"utf8"), corpus=await readFile(CORPUS,"utf8");
+  const ctx=scanContext(engine,corpus,"אהרן");
+  ctx.verses=(await readFile(new URL("../tools/els/data/tk-vtext.txt",import.meta.url),"utf8")).split("\n");
+  vm.runInContext("const ensureVerseText=async()=>verses,refStr=i=>String(i+1);"+functionSource(engine,"matrixReadingOptions"),ctx);
+  const make=(term,start,step,label=term)=>({term,label,start,skip:Math.abs(step),dir:Math.sign(step),
+    hitId:Math.abs(step)+"_"+Math.sign(step)+"_"+start,positions:Array.from(term,(_,i)=>start+i*step),language:{splits:0}});
+  const short=make("אברהמ",281233,88,"אברהם"),long=make("בנאברהמ",281057,88,"בן אברהם");
+  for(const item of [short,long])assert.equal(item.positions.map(i=>corpus[i]).join(""),item.term);
+  const wrong=make("אברהמ",281233,-88),unrelated=make("אברהמ",281234,88);
+  const ambiguous=make("משמימ",0,2,"משם ים");
+  const items=[short,wrong,unrelated,ambiguous];
+  ctx.front=items;ctx.tail=[long];
+  const initial=JSON.stringify(items);
+  const project=(tail,pool)=>vm.runInContext("matrixReadingOptions(front,"+tail+","+pool+",dynamicLexicon,()=>false)",ctx);
+  const options=await project("tail","null");
+  const links=elsReadingLinks({readingOptions:options,items,additionalItems:[{packed:JSON.stringify(long)}]},v=>v);
+  assert.equal(links.phrases.size,1);
+  assert.equal(links.byKey.size,2);
+  assert.equal(links.byKey.get("אברהמ:88_1_281233")[0].item.start,281057);
+  assert.equal(links.byKey.get("בנאברהמ:88_1_281057")[0].item,short);
+  assert.ok(elsReadingChoices(ambiguous,options).some(([label])=>label==="משמים"));
+  assert.equal(elsReadingLinks({readingOptions:options,items,additionalItems:[unrelated]},v=>v).phrases.size,0);
+  const hidden=await project("[]","tail");
+  assert.equal(hidden.hidden.length,1);
+  assert.equal(elsReadingLinks({readingOptions:hidden,items},v=>v).phrases.size,1);
+  assert.equal(JSON.stringify(items),initial);
+  assert.equal(await vm.runInContext("matrixReadingOptions(front,tail,null,dynamicLexicon,()=>true)",ctx),null);
+});
+
+import {compareElsPhraseFront} from "../src/lib/research/elsJointDiscovery.js";
+test("337 experimental comparison is reversible and guards long phrases, geometry and stable results",()=>{
+  const rows=Array.from({length:100},(_,i)=>({term:i===11?"אבגדהוז":"אבגדה",key:i,kind:"els",distance:i===10?0:2,
+    engine:{item:{quality:{score:130-i},language:{tokens:[{letters:"אב"},{letters:"גדה"}]}},
+      data:{plan:{clean:false},readingOptions:{forms:i===15||i===99?{"אבגדה":{cuts:[[0,"ref"]]}}:{}}}}}));
+  const before=JSON.stringify(rows);
+  const projected=compareElsPhraseFront(rows);
+  assert.equal(projected[9],rows[15]);
+  for(const i of [10,11,99])assert.equal(projected[i],rows[i]);
+  assert.deepEqual(new Set(projected.slice(0,96)),new Set(rows.slice(0,96)));
+  assert.equal(JSON.stringify(rows),before);
+  for(const row of rows)row.engine.data.plan.clean=true;
+  assert.deepEqual(compareElsPhraseFront(rows),rows);
+});

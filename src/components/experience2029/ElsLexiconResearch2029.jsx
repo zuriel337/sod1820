@@ -7,6 +7,7 @@ import CanonicalProgress from "../CanonicalProgress.jsx";
 import { elsLexiconWindowKey, ELS_LEXICON_PRESETS, expandElsLexiconPlan, filterElsForwardSource, prepareElsLexiconAdditions } from "../../lib/research/elsLexiconResearch.js";
 import { MAX_STRUCTURE_CANDIDATES, elsStructureView, inspectElsStructures, isElsStructureMemberMarked, verifiedElsStructureCards, ELS_DISCOVERY_GROUP_LABELS } from "../../lib/research/elsStructureInspection.js";
 import { projectElsDiscoveryStructures, prepareElsStructureAdditions, prepareElsStructureRestore, selectElsDiscoveryScenes } from "../../lib/research/elsDiscoveryStructureSources.js";
+import { elsReadingLinks } from "../../lib/research/elsJointDiscovery.js";
 import ElsJointDiscovery2029 from "./ElsJointDiscovery2029.jsx";
 import ElsStructureResearch2029 from "./ElsStructureResearch2029.jsx";
 // Loaded on demand (Speed Law): the quality, notable-skip and angle panel only costs a request when its section is opened.
@@ -215,6 +216,9 @@ export default function ElsLexiconResearch2029({
   // private save, without restarting the language scan or copying its tail.
   const [browse,setBrowse]=useState(null);
   const live=panelRuns.language?.key===key ? panelRuns.language : null;
+  const links=useMemo(()=>elsReadingLinks(live?.data,unpackLanguageCandidate),[live]);
+  const [focused,setFocused]=useState(null);
+  const focus=live && focused?.data===live.data ? focused.item : null;
   const query=browse && browse.run===live?.data.target?.scanId ? browse.query : "";
   const batch=browse && browse.run===live?.data.target?.scanId ? browse.batch : 0;
   const filtered=useMemo(()=>{
@@ -233,6 +237,8 @@ export default function ElsLexiconResearch2029({
     const language={...live,data:{...live.data,additionalItems:undefined,coverage,items}};
     return query||batch ? {language} : {...panelRuns,language};
   },[panelRuns,live,filtered,query,batch,size]);
+  const jointRuns=useMemo(()=>focus ? {language:{...live,data:{...live.data,items:[focus],additionalItems:undefined}}} : visibleRuns,
+    [focus,live,visibleRuns]);
   // A filtered page has no stable ordinal. Never overwrite an unfiltered
   // saved group with a search subset or a continuation of a partial scan.
   const saveRuns=useMemo(()=>{
@@ -477,7 +483,17 @@ export default function ElsLexiconResearch2029({
         onClick={() => startPlan(languageRun.data.plan, languageRun)}>המשך סריקה</button> : null}
     </div> : null}
     {!quickReview ? scanReport : null}
-    {filtered && <fieldset className="els29-discovery-report">
+    {focus ? <button type="button" className="r29-btn is-quiet" onClick={()=>setFocused(null)}>חזרה לרשימת הגילויים</button> : null}
+    {!focus && links?.phrases.size>0 ? <label className="els29-discovery-report">ביטויים מורחבים · {links.phrases.size}
+      <select style={{width:"100%",maxWidth:"100%",minHeight:44}} aria-label="ביטויים מורחבים" value="" onChange={e=>{
+        const phrase=links.phrases.get(e.target.value);
+        if(phrase)setFocused({data:live.data,item:phrase.item});
+      }}>
+        <option value="">בחירת ביטוי מקושר</option>
+        {Array.from(links.phrases,([key,{item,label}])=><option key={key} value={key}>{label} · {item.start} · {item.skip*item.dir}</option>)}
+      </select>
+    </label> : null}
+    {!focus && filtered && <fieldset className="els29-discovery-report">
       <legend>עיון בכל מועמדי הביטויים · {filtered.length}</legend>
       <label>סינון התוצאות שכבר נמצאו
         <input type="search" maxLength={32} value={query} onChange={e=>setBrowse({run:live.data.target.scanId,query:e.target.value,batch:0})}/>
@@ -490,7 +506,9 @@ export default function ElsLexiconResearch2029({
       </label>
       <p>דורגו {live.data.coverage.rankedCandidates} מועמדים. לניתוח המבנים נבחרו {presented.analyzed} מתוך {presented.collected} בקבוצה הנוכחית. המיון ומסנני הרשימה חלים בתוך הקבוצה. {query ? "כדי לשמור קבוצה יש לנקות את חיפוש הטקסט." : "אפשר לשמור את "+visibleRuns.language.data.items.length+" המועמדים בקבוצה זו בנפרד."}</p>
     </fieldset>}
-    <ElsJointDiscovery2029 state={scanState} runs={visibleRuns} projection={projection} busy={busy || !!run}
+    <ElsJointDiscovery2029 key={focus ? focus.term+":"+focus.hitId : "browse"}
+      readingLinks={links?.byKey} onLinkedItem={item=>setFocused({data:live.data,item})}
+      state={scanState} runs={jointRuns} projection={focus ? null : projection} busy={busy || !!run}
       hideForwardSource={hideForwardSource} color={color} onFindingsChange={onAdd} onShow={onShow} selectedKey={selectedKey}
       onFocusEngine={onFocusEngine} allResults={quickReview ? allResults : null} />
     {quickReview ? <>{scanReport}{discoveryActions}</> : null}
@@ -569,7 +587,7 @@ export default function ElsLexiconResearch2029({
     </div>
     {notice ? <p role="status">{notice}</p> : null}
     <footer className="els29-research-storage" aria-label="שמירת תוצאות המחקר">
-    <ElsSavedDiscovery2029 key={discoveryId || "library"} runs={saveRuns} state={scanState} busy={busy || !!run} discoveryId={discoveryId} onRestore={onRestore}
+    <ElsSavedDiscovery2029 key={discoveryId || "library"} runs={focus ? {} : saveRuns} state={scanState} busy={busy || !!run} discoveryId={discoveryId} onRestore={onRestore}
       onOpen={scan => {
         if (!elsSavedDiscoveryMatches(scan, scanState)) return;
         const opened = { ...scan, key, state: scanState };

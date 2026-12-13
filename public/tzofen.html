@@ -2869,7 +2869,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       channel.port2.postMessage(null);
     });
   }
-  async function scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused){
+  async function scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused,review=null){
     const started=performance.now(),maxRetained=plan.clean?5:384;
     const state=checkpoint?{...checkpoint,seen:new Set(checkpoint.seen),seeds:new Set(checkpoint.seeds),
       memos:new Map([...checkpoint.memos].map(([line,memo])=>[line,new Map(memo)]))}
@@ -2924,6 +2924,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       // Reserve distinct geometry, never several overlapping readings of one run.
       const candidates=[...(state.pool||[]),...additions].sort(compareMatrixLanguageItems);
       state.pool=candidates;
+      if(review)review.pool=candidates;
       const front=[];
       const take=item=>{
         if(!item||front.length>=maxRetained||front.some(x=>x.term===item.term||
@@ -2958,7 +2959,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
   }
 
-  async function scanMatrixLexicon(axis,box,lexicon,cancelled,progress,requestedPlan,checkpoint=null,paused=()=>false){
+  async function scanMatrixLexicon(axis,box,lexicon,cancelled,progress,requestedPlan,checkpoint=null,paused=()=>false,review=null){
     requestedPlan=requestedPlan||{};
     const started=performance.now(),maxWindows=100000,maxResults=300,maxWallMs=10000;
     // Explicit settings over this scanner, never another word-by-corpus search.
@@ -2967,7 +2968,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     if(requestedPlan.mode==="language"){
       const plan=checkpoint?.plan||{mode:"language",clean:requestedPlan.clean===true,minLength:5,maxLength:16,
         maxDistance:bounded(requestedPlan.maxDistance,120,0,120),minMembers:bounded(requestedPlan.minMembers,2,2,6)};
-      return scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused);
+      return scanMatrixLanguage(axis,box,lexicon,cancelled,progress,plan,checkpoint,paused,review);
     }
     const minimum=bounded(requestedPlan.minLength,5,3,10);
     const plan=checkpoint?.plan||{minLength:minimum,maxLength:bounded(requestedPlan.maxLength,10,minimum,10),
@@ -3034,6 +3035,91 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     return {items,plan,coverage:summary,checkpoint:cursor?{cursor,rays,seen,plan,coverage:summary}:null,
       box,lexicon:lexicon.profile,selectionProtocol:"EXPLORATORY_DISCOVERY",modelCalls:0,findingMutation:false,truthPromotion:false};
   }
+
+
+  async function matrixReadingOptions(front,tail,pool,lexicon,cancelled){
+    const rows=front.concat(tail),hidden=[],links={},forms={},attested=new Map();
+    const byId=new Map(),terms=new Set();
+    const identity=x=>x.term+":"+x.skip+"_"+x.dir+"_"+x.start;
+    for(const [i,x] of rows.entries()){
+      byId.set(identity(x),i);
+      if(x.skip>1)terms.add(x.term);
+    }
+    // The clean profile keeps a private pool of suppressed candidates. Admit
+    // only actual nested members of the retained rows into this projection.
+    const nested=[];
+    if(pool){
+      for(const x of pool){
+        if(x.skip<=1||byId.has(identity(x)))continue;
+        if(front.some(s=>s.skip===x.skip&&s.dir===x.dir&&s.term.length<x.term.length&&
+          x.positions.indexOf(s.start)>=0&&s.positions.every((p,j)=>x.positions[x.positions.indexOf(s.start)+j]===p))){
+          nested.push(x);terms.add(x.term);
+        }
+      }
+    }
+    if(!terms.size)return {forms,links,hidden};
+    const verses=await ensureVerseText();
+    // Use only adjacent words within one verse, preserving each observed cut.
+    for(let vi=0;vi<verses.length;vi++){
+      if(!(vi%512)){await yieldMatrixLanguageSlice();if(cancelled())return null;}
+      const words=verses[vi].split(/\s+/).map(norm).filter(Boolean);
+      for(let i=0;i<words.length;i++){
+        let t="",cuts=0;
+        for(let j=i;j<words.length&&words[j].length>=2;j++){
+          if(j>i)cuts|=1<<t.length;
+          t+=words[j];
+          if(t.length>16)break;
+          if(!terms.has(t))continue;
+          if(!attested.has(t))attested.set(t,new Map());
+          const readings=attested.get(t);
+          if(!readings.has(cuts))readings.set(cuts,refStr(vi));
+        }
+      }
+    }
+    const hints=new Map();
+    let step=0;
+    for(const t of terms){
+      if(!(++step%512)){await yieldMatrixLanguageSlice();if(cancelled())return null;}
+      const exact=attested.get(t);
+      // Preserve whole forms with a supported base. No substitutions or guessed letters.
+      const derived=!exact?.has(0)&&guidedLanguageReadings(t,hints,lexicon,null,true).find(r=>
+        ["prefixed-form","suffixed-form","prefixed-suffixed-form"].includes(r.relation)&&
+        r.baseTerm.length>=3&&r.lexiconSources.includes("canonical_tanakh_words")&&
+        (r.prefix||"")+r.baseTerm+(r.suffix||"")===t);
+      if(exact||derived)forms[t]={cuts:exact?[...exact]:[],base:derived?.baseTerm};
+    }
+    // Keep offsets into the original reply. Same direction, step, start and
+    // letters are required. Two positions spelling the same word stay distinct.
+    const attach=(key,other,index,cut,ref)=>{
+      const list=links[key]||(links[key]=[]);
+      if(!list.some(x=>x.key===other))list.push({key:other,index,cut,ref});
+    };
+    for(const [i,x] of rows.concat(nested).entries()){
+      if(x.skip===1)continue;
+      const readings=attested.get(x.term);
+      if(!readings)continue;
+      const xid=identity(x);
+      for(const [cut,ref] of readings){
+        if(!cut)continue;
+        const bounds=[0];
+        for(let b=1;b<x.term.length;b++)if(cut&(1<<b))bounds.push(b);
+        bounds.push(x.term.length);
+        for(const left of bounds)for(const right of bounds){
+          if(right-left<5||right-left===x.term.length)continue;
+          const short=identity({term:x.term.slice(left,right),skip:x.skip,dir:x.dir,start:x.start+left*x.skip*x.dir});
+          const si=byId.get(short);
+          if(si==null)continue;
+          if(i>=rows.length&&!byId.has(xid)){
+            byId.set(xid,rows.length+hidden.length);hidden.push(x);
+          }
+          attach(short,xid,byId.get(xid),cut,ref);
+          attach(xid,short,si,cut,ref);
+        }
+      }
+    }
+    return {forms,links,hidden};
+  }
+
   async function matrixLexiconLens(target){
     if(!target?.scanId||typeof target.scanId!=="string"||target.scanId.length>100)return;
     if(target.cancel===true){if(_lexiconScanRequest===target.scanId)_lexiconScanSeq++;return;}
@@ -3077,6 +3163,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       // schedule and cursor. Avoid serializing the entire candidate list on every wave.
       const finish=language&&target.finishWindow===true&&!!saved;
       const paused=()=>_lexiconPauseRequest===target.scanId;
+      const review=language&&target.readingOptions===true?{}:null;
       let result,cursor=saved?.checkpoint,lastProgress=-Infinity;
       const progress=coverage=>{
         if(finish&&performance.now()-lastProgress<180)return;
@@ -3084,7 +3171,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
         send({ok:true,pending:true,phase:"scan",coverage});
       };
       do{
-        result=await scanMatrixLexicon(axis,box,lexicon,cancelled,progress,plan,cursor,paused);
+        result=await scanMatrixLexicon(axis,box,lexicon,cancelled,progress,plan,cursor,paused,review);
         if(!result||cancelled())return;
         if(!finish||!result.checkpoint||paused()||!(result.checkpoint.cursor>cursor.cursor))break;
         cursor=result.checkpoint;
@@ -3096,9 +3183,15 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(payload.additionalItems?.length){
         await yieldMatrixLanguageSlice();
         if(cancelled())return;
-        payload.additionalItems=payload.additionalItems.sort(compareMatrixLanguageItems)
-          .map(({term,packed})=>({term,packed}));
+        payload.additionalItems=payload.additionalItems.sort(compareMatrixLanguageItems);
       }
+      if(review){
+        try{
+          payload.readingOptions=await matrixReadingOptions(payload.items,payload.additionalItems||[],review.pool,lexicon,cancelled);
+        }catch(_){payload.readingOptions=null;}
+        if(cancelled())return;
+      }
+      if(payload.additionalItems?.length)payload.additionalItems=payload.additionalItems.map(({term,packed})=>({term,packed}));
       const continuation=checkpoint?target.scanId:null;
       const next=checkpoint?{id:continuation,source,axis,scope,boxKey,checkpoint}:null;
       if(language)_matrixLanguageContinuation=next;

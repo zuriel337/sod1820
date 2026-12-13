@@ -1494,7 +1494,7 @@ return React.createElement('div',{style,className:'sod29-root closed-shell nativ
   React.createElement('div',{className:'sod29-main-stage'},
    React.createElement('main',{className:'sod29-content wide'},
     React.createElement('section',{className:'sod29-focus-stage','data-els-2029-surface':'v1'},
-     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,unifiedWorkspace:!!window.__fixtureUnifiedWorkspace,matrixOpenKey:window.__fixtureMatrixArrival ? matrix?.id : null,publicationEntry:!!window.__fixturePublicationEntry,onResearchProfileChange:enabled=>setCompactProfile(enabled?'RESEARCH':'CLASSIC'),matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
+     React.createElement('section',{className:'sod29-section','data-els-classic-2029':'native-v1'},React.createElement(Native,{matrix,matrixFirst:!!window.__fixtureMatrixFirst,review:window.__fixtureReview,meetingPreview:!!window.__fixtureMeetingPreview,compactWorkspace,compactProfiles,unifiedWorkspace:!!window.__fixtureUnifiedWorkspace,matrixOpenKey:window.__fixtureMatrixArrival ? matrix?.id : null,publicationEntry:!!window.__fixturePublicationEntry,onResearchProfileChange:enabled=>setCompactProfile(enabled?'RESEARCH':'CLASSIC'),matrixReading,researchLoad,researchProbe,advancedSearch:React.createElement(Advanced,{onLoad:setResearchLoad}),onResearchRestore:restoreResearch,researchProfile:compactWorkspace?compactProfile==='RESEARCH':window.__fixtureResearchProfile!==false,guidedProfile:!!window.__fixtureGuided,onRazielMatrix:window.__fixtureMatrixAnalysis?async context=>{(window.__matrixSubmits||=[]).push(context);return {ok:true};}:undefined,onResearchProbeResult:result=>{(window.__probeHistory||=[]).push(result);if(result.requestId!==pendingProbe.current)return;pendingProbe.current=null;window.__probeResult=result;if(result.ok)setResearchLoad({term:result.term,scope:result.scope,skip:result.skip,dir:result.dir,start:result.start,hitId:result.hitId,corpusId:result.corpusId,words:[],researchNonce:result.requestId});}})))))),dock);
 }
 if(window.__fixtureFullFrame){
  const [{default:Frame},{BrowserRouter}]=await Promise.all([import('/src/components/experience2029/Sod2029Shell.jsx'),import('react-router-dom')]);
@@ -6340,4 +6340,64 @@ test('reliability 337: Azankot keeps the unlocated term visible on open, reopen 
     await page.waitForFunction(()=>window.__lensRuns?.length===1);
     assert.equal(await page.evaluate(()=>window.__state.axis.hitId),'12369_-1_278555');
   },{realHost:true,mobile:true,loadGolden:false,tier:'registered'});
+});
+
+test('reliability 337: a longer reading links both exact occurrences across pages on mobile', {timeout:180000},async()=>{
+  await withNative({width:390,height:844},async page=>{
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      window.__fixtureMatrixFirst=window.__fixtureCompactWorkspace=window.__fixtureUnifiedWorkspace=true;
+      window.__fixtureReview={Timeline:()=>null,Inspector:()=>null,History:()=>null,occurrences:()=>[],record:()=>{},corpus:()=>'0b022e8eef6f9c16'};
+      window.__openSavedMatrix({id:'aaron',search_term:'אהרן',scope:'torah',skip_distance:87,
+        corpus_id:'0b022e8eef6f9c16',start_index:281491,direction:'back',positions:{findings:[]}});
+    });
+    const btn=name=>page.getByRole('button',{name,exact:true});
+    await btn('גילוי מורחב · ניסיוני').click({timeout:30000});
+    await page.waitForFunction(()=>window.__lensRuns?.length===1&&!window.__lens.pending,null,{timeout:60000});
+    if(!await page.evaluate(()=>window.__lensRuns.at(-1).coverage.complete)){
+      await btn('השלם סריקת החלון').click({timeout:40000});
+      await page.waitForFunction(()=>window.__lensRuns.at(-1)?.coverage?.complete===true,null,{timeout:90000});
+    }
+    const evidence=await page.evaluate(()=>{
+      const r=window.__lensRuns.at(-1);
+      return [r.target.readingOptions,r.box,r.readingOptions?.links?.['אברהמ:88_1_281233'],r.readingOptions?.forms?.['בנאברהמ'],r.coverage.uniqueCandidates];
+    });
+    assert.ok(evidence[2]?.some(edge=>edge.key==='בנאברהמ:88_1_281057'),JSON.stringify(evidence));
+    await btn('לכל הגילויים').click();
+    const menu=page.getByRole('combobox',{name:'ביטויים מורחבים'});
+    const filters=page.locator('.els29-joint-quick-filters');
+    await filters.locator('summary').click();
+    const sorting=page.getByRole('combobox',{name:'מיון הרשימה המשותפת'});
+    const order=()=>page.locator('[data-joint-row]').evaluateAll(els=>els.map(el=>el.dataset.jointRow));
+    const baseline=await order();
+    await sorting.selectOption('phrases');
+    assert.equal(await sorting.inputValue(),'phrases');
+    await sorting.selectOption('language');
+    assert.deepEqual(await order(),baseline);
+    await filters.locator('summary').click();
+    await menu.selectOption('בנאברהמ:88_1_281057');
+    const result=page.locator('[data-joint-row]');
+    await page.locator('[data-lexicon-hit="88_1_281057"]').first().waitFor();
+    assert.equal(await result.count(),1);
+    await result.getByRole('button',{name:/לממצא הקצר.*אברהם/}).click();
+    await page.locator('[data-lexicon-hit="88_1_281233"]').first().waitFor();
+    assert.equal(await result.locator('strong').first().innerText(),'אברהם');
+    await result.locator('summary').filter({hasText:'קריאות נוספות'}).click();
+    if(process.env.ELS_SCREENSHOT_DIR){
+      await result.scrollIntoViewIfNeeded();
+      await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'readings.png')});
+    }
+    await result.getByRole('button',{name:'אבר הם',exact:true}).click();
+    assert.equal(await result.locator('strong').first().innerText(),'אבר הם');
+    assert.equal(await result.getAttribute('data-joint-row'),'els:0b022e8eef6f9c16:אברהמ:88:1:281233');
+    await result.getByRole('button',{name:/לביטוי המורחב.*בן אברהם/}).click();
+    assert.equal(await result.getAttribute('data-joint-row'),'els:0b022e8eef6f9c16:בנאברהמ:88:1:281057');
+    if(process.env.ELS_SCREENSHOT_DIR){
+      await result.scrollIntoViewIfNeeded();
+      await page.screenshot({path:join(process.env.ELS_SCREENSHOT_DIR,'phrase.png')});
+    }
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await result.getByRole('button',{name:/בדוק והוסף/}).click();
+    await page.waitForFunction(()=>window.__state.findings.some(f=>f.t==='בנאברהמ'&&f.hits.some(h=>h.selected&&h.verified&&h.hitId==='88_1_281057')));
+  },{realHost:true,mobile:true,loadGolden:false});
 });

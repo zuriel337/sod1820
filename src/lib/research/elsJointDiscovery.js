@@ -120,3 +120,95 @@ export function prepareElsReadingAddition(state, finding, color) {
   word.addShown = [...new Set([...(word.addShown || []), hitId])];
   return { findings };
 }
+
+// Boundary suggestions are descriptions of one occurrence, never additions.
+const finalLetters = { כ:"ך", מ:"ם", נ:"ן", פ:"ף", צ:"ץ" };
+export function elsReadingLabel(term, cut = 0) {
+  let label = "";
+  for (let i=0; i<term.length; i++) {
+    const end = i+1 === term.length || (cut & (1 << (i+1)));
+    label += end ? finalLetters[term[i]] || term[i] : term[i];
+    if (end && i+1 < term.length) label += " ";
+  }
+  return label;
+}
+
+export function elsReadingChoices(item, options) {
+  const result = new Map();
+  if (!item?.language || !options || item.skip === 1) return [];
+  const form = options.forms[item.term];
+  const add = (mask, evidence) => {
+    const label = elsReadingLabel(item.term, mask);
+    if (label !== item.label && !result.has(label)) result.set(label,evidence);
+  };
+  for (const [mask,ref] of form?.cuts || []) add(mask,ref);
+  if (form?.base) add(0,"בסיס אפשרי " + elsReadingLabel(form.base));
+  for (let i=2; i<=item.term.length-2; i++)
+    if (item.language.splits & (1<<i)) add(1<<i,"חלוקה מילונית אפשרית");
+  return [...result];
+}
+
+export function preferredElsReading(item, options) {
+  const parts=item?.language?.tokens, form=options?.forms[item?.term];
+  if (!form || item.skip===1 || parts?.length!==2) return item?.label;
+  if (form.cuts.some(([mask])=>mask===(1<<parts[0].letters.length))) return item.label;
+  return form.base || form.cuts.some(([mask])=>mask===0) ? elsReadingLabel(item.term) : item.label;
+}
+
+// A reference is local to this exact scan. Resolve it against its source
+// before filtering, including entries from a different page of the packed tail.
+export function elsReadingLinks(data, unpack) {
+  const options = data?.readingOptions;
+  if (!options) return null;
+  const {items,additionalItems=[]} = data;
+  const lookup = i => {
+    if (!integer(i) || i < 0) return null;
+    if (i < items.length) return items[i];
+    const offset = i-items.length;
+    if (offset >= additionalItems.length) return options.hidden[offset-additionalItems.length];
+    const entry = additionalItems[offset];
+    return entry.packed ? unpack(JSON.parse(entry.packed)) : entry;
+  };
+  const byKey = new Map(), phrases = new Map();
+  for (const [key,edges] of Object.entries(options.links)) {
+    for (const edge of edges) {
+      const target = lookup(edge.index);
+      if (!target || target.term+":"+target.hitId !== edge.key) continue;
+      const reverse = options.links[edge.key]?.find(e=>e.key===key);
+      const source = reverse && lookup(reverse.index);
+      if (!source || source.term+":"+source.hitId !== key || source.dir!==target.dir || source.skip!==target.skip) continue;
+      const [short,long] = target.term.length > source.term.length ? [source,target] : [target,source];
+      const i = long.positions.indexOf(short.start);
+      if (i<0 || short.term.length>=long.term.length || long.term.slice(i,i+short.term.length)!==short.term
+        || short.positions.some((p,j)=>long.positions[i+j]!==p)) continue;
+      const extended = target === long;
+      const label = extended ? elsReadingLabel(long.term,edge.cut) : elsReadingLabel(short.term,edge.cut >> i);
+      if (!byKey.has(key)) byKey.set(key,[]);
+      byKey.get(key).push({extended,label,item:target,ref:edge.ref});
+      if (extended) phrases.set(edge.key,{item:long,label});
+    }
+  }
+  return {byKey,phrases};
+}
+
+// Optional comparison inside one expanded group. Keep the engine's order as
+// the baseline. Swap within its first 96 only, preserving every occurrence.
+export function compareElsPhraseFront(rows) {
+  const ordered = sortElsJointRows(rows,"language");
+  const supported = row => row.engine?.data.readingOptions?.forms[row.term]?.cuts?.length > 0;
+  const eligible = row => row.engine?.data.plan?.clean === false && row.kind === "els"
+    && row.engine.data.readingOptions && !row.verified && integer(row.distance);
+  const challengers = ordered.slice(12,96).filter(row=>eligible(row) && supported(row))
+    .sort((a,b)=>a.distance-b.distance || b.term.length-a.term.length);
+  for (const candidate of challengers) {
+    const index = ordered.slice(0,12).findLastIndex(row => eligible(row) && !supported(row)
+      && row.distance>=candidate.distance && row.term.length<7 && row.term.length<=candidate.term.length+1
+      && row.engine.item.language?.tokens?.length===2
+      && row.engine.item.language.tokens.every(token=>token.letters.length<5));
+    if (index<0) continue;
+    const previous = ordered.indexOf(candidate);
+    ordered[previous]=ordered[index];
+    ordered[index]=candidate;
+  }
+  return ordered;
+}
