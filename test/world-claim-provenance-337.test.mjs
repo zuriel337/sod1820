@@ -87,3 +87,14 @@ test("identical message bodies keep both credits and semantic fragments never di
   assert.deepEqual(result.occurrences.map(x=>x.source.credit),["א","ב"]);
   assert.equal(view([a,{...b,source_ref:a.source_ref+"#interpretation"}]).comparisons.length,1);
 });
+
+import { applicableClaimCheck } from "../src/lib/research/worldFindingClusters.js";
+test("a repeated operand or a frequency is not a direct gematria claim",()=>{
+  const check={expression:"אב",value:3,method:"ragil",matches:false};
+  for (const statement of ["אב מופיע 9 פעמים","אב × 3 = 9","אב+אב+אב = 9"]) {
+    const item={terms:["אב"],statement};
+    assert.equal(applicableClaimCheck(item,check),null);
+    assert.ok(applicableClaimCheck(item,{...check,arithmetic:{}}));
+  }
+  assert.equal(applicableClaimCheck({terms:["אב"],statement:"אב = 4"},check),check);
+});

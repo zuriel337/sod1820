@@ -281,3 +281,12 @@ export function projectWorldClaimOccurrences(anchor, admitted) {
   return { canonicalId, occurrences, comparisons, identityCount:identities.size,
     sourceCount:new Set(members.map(row => sourceOf(row).split("#")[0]).filter(Boolean)).size };
 }
+
+// A single extracted operand cannot verify a frequency or an entire
+// operation. Keep that word's independent value in the terms reader.
+export function applicableClaimCheck(row, check) {
+  if (!check || check.recorded || check.arithmetic || row?.terms?.length !== 1) return check;
+  const statement = clean(row.statement);
+  if (/פעמים|מופיע[האיותם]*\s|מספר ההופעות|[×*+÷]|\d\s*[xX]\s*\d/u.test(statement)) return null;
+  return check;
+}

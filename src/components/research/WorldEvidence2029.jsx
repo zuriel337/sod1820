@@ -14,6 +14,7 @@ import {
 } from "../../lib/research/worldLandingNavigation.js";
 import { verseIdentity } from "../../lib/research/tanakhVerseIdentity.js";
 import { projectRecordedCompound } from "../../lib/research/structuredFindingEvidence.js";
+import { applicableClaimCheck } from "../../lib/research/worldFindingClusters.js";
 import { recordedFindingCalculation } from "../../lib/research/zviFindingEvidence.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import { publicStorageMedia } from "../../lib/mediaEgressGuard.js";
@@ -140,7 +141,8 @@ function StudyJump({ id, children }) {
 
 function StudyMember({ member, study, selected, Handoff }) {
   const shell = use2029Shell();
-  const { item, projection, check, parts, references } = member;
+  const { item, projection, parts, references } = member;
+  const check = applicableClaimCheck(item,member.check);
   const attachment = projection.documentedTreeAttachment?.targetNodeId;
   const compiled = item.meta?.ext?.presentation?.compiled;
   const ai = compiled?.mode?.startsWith?.("research_extract") && compiled.model;
@@ -175,7 +177,8 @@ function StudyMember({ member, study, selected, Handoff }) {
       <RegularEvidence text={check.expression} recorded={item.value} /></> :
       <p>בדיקה שמורה במנוע · <GemExpression2029 phrase={check.expression} method={check.method} value={check.value}/> · {check.method} · <GemValue2029 value={check.value}/></p>)}
     {check?.matches === false && <p role="note">השיטה שבמקור דורשת בירור. הערך שנשמר לא שונה.</p>}
-    {!check && <p>{item.kind === "hypothesis" ? "פרשנות שטרם הוכחה" : "אין אימות אוטומטי מלא לטענה זו"}</p>}
+    {!check && member.check && <p>ערך המילה מוצג בנפרד. הוא אינו מאמת ספירה או פעולה שלמה.</p>}
+    {!check && !member.check && <p>{item.kind === "hypothesis" ? "פרשנות שטרם הוכחה" : "אין אימות אוטומטי מלא לטענה זו"}</p>}
     {terms.length > 0 && <div>מונחים בחילוץ · ערכי מילים ברגיל לבדיקה נפרדת
       <div>{terms.map((t,i) => <React.Fragment key={t}>{i > 0 && " · "}<StudyTerm word={t}/></React.Fragment>)}</div>
     </div>}
@@ -298,7 +301,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
     <button className="sod29-action" onClick={()=>retry(n=>n+1)}>ניסיון קריאה נוסף</button></section>;
   const { source, members, row } = study;
   const selected = members.find(m => m.item.id === findingId);
-  const focus = selected.check || {value:row.value};
+  const focus = applicableClaimCheck(row,selected.check) || {value:row.value};
   if (selection && (selection.sourceRef !== row.source_ref || (selection.expression || null) !== (focus.expression || null)
       || (selection.method || null) !== (focus.method || null) || selection.resultValue !== (focus.value ?? null))) {
     return <p role="alert">פרטי הממצא השתנו. נדרשת פתיחה חוזרת מהעולם.</p>;
