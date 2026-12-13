@@ -264,7 +264,7 @@ jobs:
               const buildingNote = home.locator('[data-building-note="home"]');
               await expect(buildingNote).toHaveCount(1);
               await expect(buildingNote).toBeVisible();
-              await expect(buildingNote).toContainText('האתר נבנה מבפנים');
+              await expect(buildingNote.locator('.bn29-row > p')).toHaveText('האתר בבנייה. אנחנו מוסיפים תכנים ופותחים אזורים חדשים. ייתכנו תקלות זמניות.');
               await expect(buildingNote).not.toContainText('הדף בבנייה');
               await expect(buildingNote.getByRole('button', { name: 'הרשמה לעדכונים' })).toBeVisible();
               await expect(home.getByText('האתר בבנייה', { exact: true })).toHaveCount(0);
