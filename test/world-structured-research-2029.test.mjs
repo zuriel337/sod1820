@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
 import { projectStructuredFindingEvidence } from "../src/lib/research/structuredFindingEvidence.js";
-import { verseExcerptWitness } from "../src/lib/research/structuredFindingReaders.js";
+import { readStructuredVerse, verseExcerptWitness } from "../src/lib/research/structuredFindingReaders.js";
 import { projectSpatialFindingEvidence, readPublicSpatialOperationFindings } from "../src/lib/research/spatialFindingEvidence.js";
 import { fetchWorldPublicFindingById } from "../src/lib/research/worldPublicFindingReader.js";
 
@@ -93,6 +93,61 @@ test("verse identity survives display witness word joins, without substituting t
   assert.equal(verse.verseIdentity, "verse:shoftim:5:21");
   assert.deepEqual([verse.start, verse.end, verse.excerpt], [12, 29, "נחל קדומים נחל קישון"]);
   assert.equal(verseExcerptWitness({ ref: "שופטים 5:21", text: "נחל נחל" }, "נחל"), null);
+});
+
+test("1208 keeps the recorded spelling in its evidence and looks up the canonical verse", async () => {
+  const expression = "מי יעלה בהר י_הוה ומי יקום במקום קדשו";
+  const row = {
+    ...publicRow, kind: "fact", value: 1208, terms: [expression],
+    statement: "הפסוק «מי יעלה בהר י-הוה ומי יקום במקום קדשו» = 1208 בגימטריה",
+    engine_detail: { [expression]: { רגיל: 1208 } },
+  };
+  const options = { sourceHref, sourceText: `הפסוק ${expression}` };
+  const evidence = projectStructuredFindingEvidence(row, options);
+  assert.deepEqual(evidence, { kind: "scripture", expression, value: 1208 });
+  assert.equal(projectStructuredFindingEvidence(row, { ...options, sourceText: row.statement }), null);
+  assert.equal(projectStructuredFindingEvidence({ ...row, statement: "גימטריה" }, options), null);
+
+  const verse = await readStructuredVerse(evidence.expression, {
+    readOccurrences: async (query) => {
+      assert.equal(query, "מייעלהבהריהוהומייקוםבמקוםקדשו");
+      return { count: 1, items: [{ ref: "תהלים 24:3", text: "מי יעלה בהר יהוה ומי יקום במקום קדשו" }] };
+    },
+    client: {
+      from(table) {
+        assert.equal(table, "tanach_verses");
+        const filters = {};
+        return {
+          select(column) { assert.equal(column, "ragil"); return this; },
+          eq(column, value) { filters[column] = value; return this; },
+          async maybeSingle() {
+            assert.deepEqual(filters, { book_idx: 26, chapter: 24, verse: 3 });
+            return { data: { ragil: 1208 } };
+          },
+        };
+      },
+    },
+  });
+  assert.equal(verse.verseIdentity, "verse:tehilim:24:3");
+  assert.equal(verse.wholeValue, 1208);
+  assert.equal(evidence.expression, expression);
+});
+
+test("scripture lookup keeps the 760 hyphen rule and requires a unique match", async () => {
+  const client = { from: () => assert.fail("A non-unique lookup must not read a verse value") };
+  for (const [expression, expected] of [
+    ["כי גדול י-ה-ו-ה ומהלל מאד נורא הוא על כל אלהים", "כיגדוליהוהומהללמאדנוראהואעלכלאלהים"],
+    ["_מי יעלה", "_מי יעלה"],
+    ["מי__יעלה", "מי__יעלה"],
+  ]) {
+    assert.equal(await readStructuredVerse(expression, {
+      client,
+      readOccurrences: async (query) => {
+        assert.equal(query, expected);
+        return { count: 2 };
+      },
+    }), null);
+  }
 });
 
 test("spatial presentation distinguishes catalog, supported paths and unknown independence", () => {

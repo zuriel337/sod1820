@@ -1,4 +1,5 @@
 import { getPublicResearchClient } from "./researchViewMode.js";
+import { normalizeScriptureLookupSeparators } from "./structuredFindingEvidence.js";
 import { fetchTanachNotarikon, fetchTanachPhraseOccurrences, normalizeTanachLexicalQuery } from "./tanachLexicalSources.js";
 import { verseIdentity } from "./tanakhVerseIdentity.js";
 
@@ -38,10 +39,10 @@ export function verseExcerptWitness(witness, expression) {
 export async function readStructuredVerse(expression, {
   client = getPublicResearchClient(), readOccurrences = fetchTanachPhraseOccurrences,
 } = {}) {
-  const normalized = normalizeTanachLexicalQuery(expression);
-  // Preserve the claim text. Only the lexical query drops display hyphens.
-  const query = normalized.includes("-") && /^[א-ת\s-]+$/u.test(normalized)
-    ? normalized.replace(/[^א-ת]/g, "") : expression;
+  // Treat an underscore between Hebrew letters like a display hyphen for lookup only.
+  const lookup = normalizeScriptureLookupSeparators(normalizeTanachLexicalQuery(expression));
+  const query = lookup.includes("-") && /^[א-ת\s-]+$/u.test(lookup)
+    ? lookup.replace(/[^א-ת]/g, "") : expression;
   const found = await readOccurrences(query, { limit: 2, client });
   if (found?.count !== 1 || found.items?.length !== 1) return null;
   const witness = verseExcerptWitness(found.items[0], expression);
