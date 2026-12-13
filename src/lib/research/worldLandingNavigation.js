@@ -1,3 +1,4 @@
+import { RESEARCH_PUBLIC_VISIBLE_STATUSES } from "./researchObjectPresentation.js";
 import { worldExactSourceHref } from "./worldExactSource2029.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { numberPageHref } from "./numberPageAddress.js";
@@ -211,7 +212,6 @@ export async function worldResearchAccess(rows, client) {
   const { publicResearchPresentationEligible, researchRowDisplayPolicyOk } = await import("./worldZviApprovedFindings2029.js");
   const { worldPreviewMaterialExclusion } = await import("./worldPreviewMaterialScope.js");
   const { fullscanOccurrenceForResearchId } = await import("./tzviFullscanSourceProjection.js");
-  const { RESEARCH_PUBLIC_VISIBLE_STATUSES } = await import("./researchObjectPresentation.js");
   const ref = row => (fullscanOccurrenceForResearchId(row.id) || row.source_ref || "").split("#")[0];
   const ids = [...new Set(rows.map(ref).filter(r => r.startsWith("channel_updates:"))
     .map(r => r.split(":")[1]).filter(id => uuid.test(id)))];
@@ -270,4 +270,14 @@ export function worldVerseLocation(identity) {
   if (!identity?.verseIdentity) return null;
   return "/world?" + new URLSearchParams({ view: "access", family: "verse",
     book: identity.corpusBookIndex, chapter: identity.chapter, verse: identity.verse });
+}
+
+// Quote only literal, contiguous text from the public reader. If the wording
+// isn't there, label the opening as such, not as evidence for the statement.
+export function worldSourceExcerpt(text, expression) {
+  if (!text) return null;
+  const at = typeof expression === "string" && expression ? text.indexOf(expression) : -1;
+  const start = Math.max(0, at - 28);
+  const end = Math.max(start + 94, at >= 0 ? at + expression.length : 0);
+  return { exact: at >= 0, quote: (start ? "…" : "") + text.slice(start, end) + (end < text.length ? "…" : "") };
 }

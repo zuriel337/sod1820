@@ -4,7 +4,7 @@ import { calcGem } from "../../lib/gematriaCore.js";
 import { stripHtml } from "../../lib/format.js";
 import CanonicalVerseCards2029 from "../experience2029/CanonicalVerseCards2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
-import { worldItemTarget, worldRegularTrace, worldVerseLocation } from "../../lib/research/worldLandingNavigation.js";
+import { worldItemTarget, worldRegularTrace, worldSourceExcerpt, worldVerseLocation } from "../../lib/research/worldLandingNavigation.js";
 import { worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { verseIdentity } from "../../lib/research/tanakhVerseIdentity.js";
 import { projectRecordedCompound } from "../../lib/research/structuredFindingEvidence.js";
@@ -56,6 +56,7 @@ export function ResearchEvidence({ row, anchor, source }) {
   const status = researchPublicStatusPresentation(row.status)?.label || "מצב אימות לא ידוע";
   const ref = row.source_ref?.split("#")[0];
   const href = source && worldExactSourceHref(ref);
+  const excerpt = worldSourceExcerpt(source?.text, calc?.expression || expression);
   const same = row.value != null && String(row.value) === String(anchor);
   return <div data-evidence="research">
     {anchor != null && <div>{same ? "ערך הממצא הרשום תואם למספר " : "ממצא שנקשר במחקר אל "}{anchor}</div>}
@@ -68,7 +69,7 @@ export function ResearchEvidence({ row, anchor, source }) {
     <small>{status} · {calc || compound?.verified ? "התוצאה אומתה במנוע" : showRegular ? "בדיקת ערך נפרדת מייחוס השיטה" : row.engine_detail?.verification_state === "mismatch"
       ? "נמצאה אי התאמה בחישוב" : "אין כאן חישוב מלא מאומת"}</small>
     {source?.attribution && <div>ייחוס המקור · {source.attribution}</div>}
-    {source?.text && source.text !== row.statement && <div>מתוך המקור · {source.text.length > 94 ? source.text.slice(0,94) + "…" : source.text}</div>}
+    {excerpt && source.text !== row.statement && <div>{excerpt.exact ? "מתוך המקור" : "תחילת הודעת המקור"} · {excerpt.quote}</div>}
     {href ? <Link className="sod29-action" state={worldReturnLinkState(location.pathname + location.search)} to={href}>להודעה שעליה נשען המחקר</Link>
       : <small>{({ channel_updates: "מקור המחקר · הודעה", posts: "מקור המחקר · פוסט", gallery_images: "מקור המחקר · תמונה" })[ref?.split(":")[0]] || "רשומת מחקר · פרטי המקור בממצא"}</small>}
   </div>;

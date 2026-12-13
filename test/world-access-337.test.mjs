@@ -64,7 +64,7 @@ test("All 15 public families and separate session-only controls are present", ()
   assert.doesNotMatch(src,/\.(insert|delete|upsert|update)\(/);
 });
 
-import { worldActionLabel, worldRegularTrace, worldVerseLocation } from "../src/lib/research/worldLandingNavigation.js";
+import { worldActionLabel, worldRegularTrace, worldSourceExcerpt, worldVerseLocation } from "../src/lib/research/worldLandingNavigation.js";
 import { calcGem } from "../src/lib/gematriaCore.js";
 import { verseIdentity } from "../src/lib/research/tanakhVerseIdentity.js";
 
@@ -90,4 +90,13 @@ test("The reading action identifies a verse, not just its numerical value",()=>{
   assert.equal(worldActionLabel({verse:first}),"לקריאה בפרק");
   assert.equal(worldActionLabel({ref:"channel_updates:"+id(5)}),"להודעת המקור");
   assert.equal(worldActionLabel({number:"760"}),"למספר 760");
+});
+
+test("Quote the actual wording near the finding or identify the message opening", () => {
+  const words = "נוסח קודם ".repeat(42) + "מזבח הזהב" + " המשך".repeat(55);
+  const excerpt = worldSourceExcerpt(words, "מזבח הזהב");
+  assert.equal(excerpt.exact, true);
+  assert.ok(excerpt.quote.includes("מזבח הזהב") && words.includes(excerpt.quote.slice(1, -1)));
+  assert.equal(worldSourceExcerpt(words, "מזבח זהב").exact, false);
+  assert.equal(worldSourceExcerpt(null, "מזבח הזהב"), null);
 });
