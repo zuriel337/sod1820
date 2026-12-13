@@ -1,4 +1,4 @@
-import { REVIEWED_TORAH_TAMIMA_LINK, REVIEWED_SHINSHIN_LINK, REVIEWED_ESTHER_LINK, REVIEWED_AVI_ZOHAR_LINK, reviewedCommunityAccountId, canonicalCommunityAuthorKey } from "./communityCanonicalIdentity2029.js";
+import { REVIEWED_TORAH_TAMIMA_LINK, REVIEWED_SHINSHIN_LINK, REVIEWED_ESTHER_LINK, REVIEWED_AVI_ZOHAR_LINK, REVIEWED_YAKI_LINK, reviewedCommunityAccountId, canonicalCommunityAuthorKey } from "./communityCanonicalIdentity2029.js";
 import { supabase } from "../supabase.js";
 import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../publicLaunch2029.js";
 import { getPublicResearchClient } from "../research/researchViewMode.js";
@@ -144,6 +144,7 @@ export const VERIFIED_ARCHIVE_PROFILES = Object.freeze({
 // These display bridges mirror the reviewed server Person edges; they grant no
 // account authority. Each reader keeps the two accounts and their activity separate.
 const VERIFIED_OWNER_PAIRS = Object.freeze([
+  REVIEWED_YAKI_LINK,
   { accountId: REVIEWED_TORAH_TAMIMA_LINK.accountId, contributorId: REVIEWED_TORAH_TAMIMA_LINK.contributorId }, // Human-gated exact OpenWeb source link, 2026-11-04.
   // The 2026-10-26 verified OpenWeb batch attached these historical aliases to
   // existing account Persons while preserving dossier privacy. The anonymous
