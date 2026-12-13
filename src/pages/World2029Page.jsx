@@ -1,7 +1,7 @@
 import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
 import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
 import { worldExactSourceHref } from "../lib/research/worldExactSource2029.js";
-import { resolveWorldItem, worldNodeLocation, worldActionLabel, worldItemTarget } from "../lib/research/worldLandingNavigation.js";
+import { resolveWorldItem, worldNodeLocation, worldActionLabel, worldItemTarget, worldStudyHref } from "../lib/research/worldLandingNavigation.js";
 import StoryTreeSequence2029, { storyTreeReturnSelection2029 } from '../components/research/StoryTreeSequence2029.jsx';
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.jsx';
@@ -1268,10 +1268,13 @@ function LiveWorldLanding({ research, shell, context }) {
     if (item.kind === "finding") {
       const id = item.id?.match(/^research:([a-f0-9-]{36})$/i)?.[1];
       const source = worldExactSourceHref(item.sourceRef);
-      const href = id ? "/world?finding=" + id : source || (Number.isFinite(item.value)
+      const study = !authLoading && isAdmin && item.sourceRef?.startsWith("channel_updates:") && worldStudyHref(id);
+      const href = id ? (study || "/world?finding=" + id) : source || (Number.isFinite(item.value)
         && Number.isSafeInteger(item.value) && item.value >= 0
         ? numberWorldHref({ value: item.value, kind: "findings", returnTo: publicUpdatesReturnHref }) : null);
-      if (href) navigate(href, { state: worldReturnLinkState(publicUpdatesReturnHref) });
+      if (href) navigate(href, { state: {
+        ...worldReturnLinkState(publicUpdatesReturnHref), entrySource: "world-discovery-finding",
+      } });
       return;
     }
     if (item.kind === "writer" && item.href) {
@@ -1447,6 +1450,8 @@ function LiveWorldLanding({ research, shell, context }) {
           ייתכן שהמזהה אינו קיים, אינו מפורסם או שאינו נגיש. לא הוחלף בממצא אחר.
         </FrameState></NativeStateSection>
         : null}
+      {!authLoading && isAdmin && worldStudyHref(publicFinding.finding?.sourceId) &&
+        <Link className="sod29-action" to={worldStudyHref(publicFinding.finding.sourceId)}>לפתיחת המחקר המלא בהרשאת מנהל</Link>}
       {publicFinding.finding ? <PublicWorldFindingFocus finding={publicFinding.finding} context={context} shell={shell} /> : null}
     </> : null}
 
@@ -1547,7 +1552,7 @@ function LiveWorldLanding({ research, shell, context }) {
     </> : null}
 
     {activeView === WORLD_LANDING_VIEW.ADMIN ? (isAdmin ? <React.Suspense fallback={<NativeStateSection><FrameState kind="loading" title="פותח את הממצאים">טוען את כלי הסקירה בעולם.</FrameState></NativeStateSection>}>
-      <WorldAllResearchTable state={{ enabled: !authLoading && isAdmin }} />
+      <WorldAllResearchTable state={{ enabled: !authLoading && isAdmin }} Handoff={WorldHeichalHandoff2029} />
     </React.Suspense> : <NativeStateSection><FrameState kind="unavailable" title="בקרת הממצאים זמינה למנהל מורשה">החומר הציבורי נשאר זמין דרך הכניסות האחרות לעולם.</FrameState></NativeStateSection>) : null}
 
     {topicDetail.loading ? <NativeStateSection><FrameState kind="loading" title="פותח את ההתכנסות">טוען את מה שנמצא סביב ההתכנסות.</FrameState></NativeStateSection> : null}
