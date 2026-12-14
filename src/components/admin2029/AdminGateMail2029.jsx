@@ -5,7 +5,7 @@
 import React, { useMemo, useState } from "react";
 import supabase, { sendNewsletter } from "../../lib/supabaseApi2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { CAMPAIGN_KEY_RE, SEND_CONFIRM_WORD, campaignHistory, mailingRecipients, mailingSummary, readMailSubscribers, sendGate } from "../../lib/admin2029/adminFront2029.js";
+import { CAMPAIGN_KEY_RE, SEND_CONFIRM_WORD, campaignHistory, mailingRecipients, mailingSummary, readMailSubscribers, readMemberChannelEvidence, sendGate } from "../../lib/admin2029/adminFront2029.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 const PURPOSES = [
@@ -14,11 +14,7 @@ const PURPOSES = [
   { id: "site-openings", label: "פתיחת חלקי האתר" },
 ];
 
-async function readPersonalEvidence() {
-  const {data,error}=await supabase.rpc("admin_member_channel_evidence_v1");
-  if(error) throw error;
-  return data;
-}
+const readPersonalEvidence = () => readMemberChannelEvidence(supabase);
 const readSubscribers = () => readMailSubscribers(supabase);
 async function readCampaigns() {
   const { data, error } = await supabase.from("newsletter_campaigns").select("id,subject,segment_source,recipients,sent,failed,status,created_at").order("created_at", { ascending: false }).limit(1000);
@@ -38,7 +34,8 @@ export default function AdminGateMail2029() {
   const read = useAdminRead(readSubscribers, [refresh]);
   // Shared readers retain old data on refresh failure. Do not show that as a current audience.
   const subs = read.error ? { ...read, data: null } : read;
-  const personal = useAdminRead(readPersonalEvidence, [refresh]);
+  const evidence = useAdminRead(readPersonalEvidence, [refresh]);
+  const personal = evidence.error ? { ...evidence, data: null } : evidence;
   const camps = useAdminRead(readCampaigns, [refresh]);
   const [query, setQuery] = useState("");
   const summary = useMemo(() => subs.data ? mailingSummary(subs.data) : null, [subs.data]);

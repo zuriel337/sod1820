@@ -8438,7 +8438,9 @@
    "routes": [
     "/admin"
    ],
-   "tests": []
+   "tests": [
+    "test/newsletter-admin-count-337.test.mjs"
+   ]
   },
   "admin_real_traffic": {
    "routes": [

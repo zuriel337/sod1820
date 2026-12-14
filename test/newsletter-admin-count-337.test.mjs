@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createClient } from '@supabase/supabase-js';
-import { mailingRecipients, readMailSubscribers } from '../src/lib/admin2029/adminFront2029.js';
+import { mailingRecipients, readMailSubscribers, readMemberChannelEvidence } from '../src/lib/admin2029/adminFront2029.js';
 import client, { sendNewsletter } from '../src/lib/supabaseApi2029.js';
 
 const row = { active: true, email_purposes: ['general'], created_at: '2026-01-01T00:00:00Z' };
@@ -73,4 +73,15 @@ test('actual SDK reports safe HTTP diagnostics without echoing server or provide
     await assert.rejects(invoke(), { message });
   }
   assert.equal((await invoke()).count, 375);
+});
+
+test('admin_member_channel_evidence_v1 before SQL returns unknown without exposing private records', async () => {
+  const reader = response => readMemberChannelEvidence(rest(async (url) => {
+    assert.equal(new URL(url).pathname, '/rest/v1/rpc/admin_member_channel_evidence_v1');
+    return response;
+  }));
+  assert.equal(await reader(Response.json({code:'PGRST202',message:'function unavailable'},{status:404})), null);
+  await assert.rejects(reader(Response.json({code:'42501',message:'forbidden'},{status:403})));
+  const evidence = {channels:{email:{accepted_30d:0}}};
+  assert.deepEqual(await reader(Response.json(evidence)), evidence);
 });

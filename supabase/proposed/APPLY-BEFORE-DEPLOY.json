@@ -9,6 +9,18 @@
   ],
   "apply_before_deploy": [
     {
+      "rpc": "admin_member_channel_evidence_v1",
+      "sql": "supabase/proposed/personal-follow-337/AC2-admin-member-channel-evidence-v1.sql",
+      "rollback_sql": "supabase/proposed/personal-follow-337/AC2-admin-member-channel-evidence-v1.rollback.sql",
+      "callers": [
+        "src/lib/admin2029/adminFront2029.js"
+      ],
+      "introduced_by": "#1735, personal notification delivery evidence",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/newsletter-admin-count-337.test.mjs",
+      "rollout_note": "Apply C1, AC2 and digest.sql in the order documented in personal-follow-337/README.md. Without the RPC, the admin panel reports unknown and leaves the existing newsletter controls available."
+    },
+    {
       "rpc": "push_subscription_upsert_v1",
       "sql": "supabase/proposed/20261106121000_def001b_visitor_id_exposure_step1.sql",
       "rollback_sql": "supabase/proposed/ROLLBACK_20261106121000_def001b.sql",
