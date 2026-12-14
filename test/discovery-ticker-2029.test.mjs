@@ -128,3 +128,25 @@ test("only admitted, distinct stream rows with an exact target and publication t
   assert.equal(read([row],[code,code]).length,2);
   assert.equal(read([row],[code])[1].code,true);
 });
+
+test("Haet expiry, edits and priority share one source identity, even while paused", () => {
+  const now = Date.parse("2026-12-14T10:00:00Z");
+  const notice = {id:"channel_updates:one",headline:"עדכון",notice:true,priority:90,at:new Date(now).toISOString()};
+  const read = (rows,at) => discoveryScenes2029({haet:{rows}},[],at);
+  for(const hours of [24,48,168]) {
+    const until=now+hours*3600000;
+    const row={...notice,expires:new Date(until).toISOString()};
+    assert.equal(read([row,row],until-1).length,1);
+    assert.equal(read([row],until).length,0);
+    assert.equal(read([{...row,headline:"נערך",expires:new Date(until+1000).toISOString()}],until)[0].headline,"נערך");
+  }
+  assert.equal(read([{...notice,id:"two",priority:5},notice],now+1e9)[0].id,notice.id);
+  assert.equal(read([],now).length,0);
+  assert.equal(read([{...notice,expires:"bad"}],now).length,0);
+});
+test("Haet groups require the admitted public occurrence, retain exact lineage and stay unverified",()=>{
+  const item={sourceKind:"group_message",publicState:"group_source_message_unverified",label:"העת הזאת",sourceRef:"channel_updates:12",
+    at:"2026-01-01",href:"/world#group-source-12",stateLabel:"טרם נבדקה"};
+  assert.equal(discoveryScenes2029({},[item,item])[0].context,item.stateLabel);
+  assert.deepEqual(discoveryScenes2029({},[{...item,publicState:"hidden"}]),[]);
+});

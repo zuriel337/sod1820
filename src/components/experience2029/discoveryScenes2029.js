@@ -1,3 +1,4 @@
+import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 // The 6.12.2026 discovery of post 5107 ("עלה בידי — סוד ההיפוך" and the 776/1335 findings), as scenes for the Home's ticker and axis.
 // Pure data, one place, no engine: every value below is a registered finding that was read from the canonical method tables before it was written into the post
 // (the two stations of unit yamin-smol-2026-5787-1237-1158). Nothing is computed in the browser; a value shown here is a quote of the post, with its method named.
@@ -44,7 +45,21 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
   const published = row => row?.sourceKind === "post" && row.publicState === "published_source_representation"
     && row.id === row.sourceRef?.replace("posts:", "post:") && /^\/post\/[^/?#]+/.test(row.postHref || "")
     && Date.parse(row.sourcePublishedAt) <= now;
-  const sources = posts.filter(published);
+  const sources = [...posts,...(site?.haet?.updates || [])].filter(published);
+  for(const item of site?.haet?.rows || []){
+    if (!item.id || seen.has(item.id) || !item.headline || !(Date.parse(item.at)<=now)
+      || item.expires!=null && !(Date.parse(item.expires)>now)
+      || !item.notice && !item.href) continue;
+    seen.add(item.id);
+    entries.push(item);
+  }
+  for(const item of posts){
+    if(item.sourceKind!=="group_message" || item.publicState!=="group_source_message_unverified"
+      || !item.label?.includes("העת הזאת") || !item.href?.startsWith("/world#group-source-")
+      || seen.has(item.sourceRef) || !(Date.parse(item.at)<=now)) continue;
+    seen.add(item.sourceRef);
+    entries.push({id:item.sourceRef,headline:item.label,href:item.href,at:item.at,numbers:[],credit:item.creator,context:item.stateLabel});
+  }
   const serbia = sources.find(p => p.sourceRef === "posts:5164" && p.postHref.includes("serbia-factory-explosion-baric-ezekiel"));
   for (const item of site?.discoveryItems || []) {
     if (item?.publicState !== "published_gallery_update" || item.sourceKind !== "gallery_update" ||
@@ -59,13 +74,19 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
   }
   // Keep the distinct dated readings and station links even outside the recent gallery window.
   for (const post of sources) {
-    if (seen.has(post.sourceRef) || post.sourceRef === "posts:5107" || post.sourceRef === serbia?.sourceRef) continue;
+    if (seen.has(post.sourceRef) || post.sourceRef === "posts:5107" && entries.some(r=>r.id.startsWith(post.sourceRef+":")) || post.sourceRef === serbia?.sourceRef) continue;
     if (!post.tags?.some(tag => ["מפת המציאות","קוד המציאות","העת הזאת"].includes(tag))) continue;
     const numbers = post.tags.filter(tag => /^[1-9]\d{0,5}$/.test(tag)).map(Number);
-    if (!numbers.length || !post.label) continue;
+    if (!post.label) continue;
     seen.add(post.sourceRef);
-    entries.push({id:post.sourceRef, headline:post.label, href:post.href || post.postHref, at:post.sourceUpdate?.at || post.sourcePublishedAt,
+    entries.push({id:post.sourceRef, headline:post.label, credit:post.creator, href:post.href || post.postHref, at:post.sourceUpdate?.at || post.sourcePublishedAt,
       numbers:[...new Set(numbers)], value:numbers[0], code:post.tags.includes("קוד המציאות")});
   }
-  return entries.sort((a,b) => Date.parse(b.at) - Date.parse(a.at));
+  const election=sources.find(p=>p.sourceRef==="posts:5107" && p.postHref===publicPostUnitHref(DISCOVERY_POST,DISCOVERY_UNIT)?.split("?")[0]);
+  if(election) for(const scene of DISCOVERY_SCENES) {
+    const href=publicPostUnitHref(election.postHref,scene.station);
+    if(!entries.some(r=>r.href===href && r.words?.[0]?.text===scene.words[0].text && r.value===scene.value))
+      entries.push({...scene,href,at:election.sourcePublishedAt,numbers:[scene.value],source:election.label});
+  }
+  return entries.sort((a,b) => (b.priority??50)-(a.priority??50) || Date.parse(b.at) - Date.parse(a.at));
 }

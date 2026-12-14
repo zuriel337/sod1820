@@ -16,7 +16,7 @@ const reducedMotion = () => typeof window !== "undefined" && typeof window.match
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false }) {
   const feed = React.useContext(SystemFeedContext2029);
   const rows = feed?.discoveryRows;
-  const visible = React.useMemo(() => compact && rows?.length ? [...rows, ...scenes] : scenes, [compact, rows, scenes]);
+  const visible = React.useMemo(() => compact && rows ? rows : scenes, [compact, rows, scenes]);
   const [stopped, setStopped] = useState(false);
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
   }, [paused, stopped, hidden, count, index, visible]);
   if (!count) return null;
   const scene = visible[index % count];
-  const href = scene.href || publicPostUnitHref(post, scene.station);
+  const href = scene.href || (scene.station && publicPostUnitHref(post, scene.station));
   const go = step => setCurrent(id => {
     const previous = Math.max(0, visible.findIndex(row => row.id === id));
     return visible[(previous + step + count) % count].id;
@@ -56,10 +56,10 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
       }
     }}>העת הזאת</Link>
     {scene.value ? <GemValue2029 className="dt29-primary" value={scene.value} phrase={scene.words?.[0]?.text} method={scene.words?.[0]?.method}/> : null}
-    <Link className="dt29-link" to={href} title={scene.headline} aria-live="off">
+    {href ? <Link className="dt29-link" to={href} title={scene.headline} aria-live="off">
       {scene.code && <small>קוד המציאות · </small>}{scene.family ? "סוד הזוג והבבואה" : scene.headline}
       {scene.words?.[0]?.method === "מסתתר" && <small> · מסתתר</small>}
-    </Link>
+    </Link> : <span className="dt29-link" title={scene.headline}>{scene.headline}</span>}
     <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
     <button type="button" className="dt29-stop" onClick={() => { setStopped(!stopped); setPaused(false); }}
       aria-label={stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped}>{stopped ? "◀" : "Ⅱ"}</button>

@@ -53,6 +53,10 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const streamResults = useRef(0);
   const [nowSources, setNowSources] = useState(EMPTY_SOURCES);
   const [siteUpdateSources, setSiteUpdateSources] = useState(EMPTY_SOURCES);
+  const [haet,setHaet] = useState(null);
+  // Home defers groups on first paint. Include the existing proof-filtered group
+  // reader on subsequent watcher passes, without opening a second subscription.
+  if (discoveries && haet) includeGroups.current = true;
   const detailRequests = useRef({ now: {}, site: {} });
   // One reader and one stream watcher. A bounded site read cannot settle, replace or cancel the panel's full read.
   const loadDetails = useCallback((scope) => {
@@ -64,8 +68,17 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     request.controller = controller;
     setSources(current => ({ ...current, requested: true, loading: true, error: false }));
     Promise.all([import("../../lib/research/systemFeedPublicSources2029.js"), loadSystemFeedHelpers2029()])
-      .then(([{ fetchSystemFeedPublicSources2029 }]) => !controller.signal.aborted
-        && fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly }))
+      .then(([{ fetchSystemFeedPublicSources2029, readHaetSources }]) => {
+        if (controller.signal.aborted) return;
+        if (siteUpdatesOnly && discoveryActive.current) {
+          const ticket = request.ticket = {};
+          import("../../lib/research/researchViewMode.js")
+            .then(m => readHaetSources(m.getPublicResearchClient(), controller.signal))
+            .catch(() => null)
+            .then(rows => { if (request.ticket === ticket && !controller.signal.aborted) setHaet(rows); });
+        }
+        return fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly });
+      })
       .then(result => {
         if (controller.signal.aborted) return;
         request.at = Date.now();
@@ -166,9 +179,18 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const items = useMemo(() => feed ? feed.mergeSystemFeedItems(streamItems, feed.mergeNowDiscussionItems(state.items, nowSources.items)) : [], [feed, streamItems, state.items, nowSources.items]);
   const siteUpdateItems = useMemo(() => feed ? feed.mergeSystemFeedItems(streamItems, feed.mergeSystemFeedItems(state.items, siteUpdateSources.items)) : [],
     [feed, streamItems, state.items, siteUpdateSources.items]);
+  // Only wake at the earliest expiry. No polling or network refresh, even when rotation is paused.
+  const [expiredAt, expire] = useState(0);
+  useEffect(() => {
+    if (!discoveries || !haet) return;
+    const due = Math.min(...haet.rows.map(r=>Date.parse(r.expires)).filter(t=>t>expiredAt));
+    if (!Number.isFinite(due)) return;
+    const id = setTimeout(()=>expire(Date.now()),Math.min(2147483647,Math.max(1,due-Date.now())));
+    return () => clearTimeout(id);
+  }, [haet, discoveries, expiredAt]);
   const discoveryRows = useMemo(() => discoveries && projectDiscoveries && !siteUpdateSources.error
-    ? projectDiscoveries(siteUpdateSources, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
-    [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources]);
+    ? projectDiscoveries({...siteUpdateSources,haet}, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
+    [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources, haet, expiredAt]);
   const badgeItems = nowSources.items.length ? items : siteUpdateItems;
   const rows = useMemo(() => feed ? feed.feedRows(badgeItems, { seen, strongIds }) : [], [feed, badgeItems, seen, strongIds]);
   const expandedRows = useMemo(() => !feed ? [] : feed.feedRows(items, { seen, strongIds, limit: 160,

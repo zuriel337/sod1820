@@ -211,3 +211,82 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
   return { discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }
+
+// Same public client, watcher and publication guards. Never read raw group intake.
+export async function readHaetSources(api, signal) {
+  const read = async q => {
+    const {data,error} = await (signal ? q.abortSignal(signal) : q);
+    if(error) throw error;
+    return data || [];
+  };
+  const tagged = q => q.overlaps("tags",["העת הזאת","מפת המציאות","קוד המציאות"])
+    .eq("home_hidden",false).not("tags","cs","{טיוטה}").not("tags","cs","{פורום}")
+    .in("source",["wordpress","SOD1820","sod1820","source_document","ai","uploaded_file"]);
+  const fields = "id,slug,title,link,wp_id,date,created_at,author,source,tags,home_hidden";
+  const settled = await Promise.allSettled([
+    read(tagged(api.from("posts").select(fields)).order("date",{ascending:false}).order("id").limit(120)),
+    read(tagged(api.from("posts").select(fields+",content")).like("content","%data-pu-published%")
+      .order("modified",{ascending:false}).order("id").limit(12)),
+    read(api.from("channel_updates").select("id,channel,text,link_url,status,page_only,priority,created_at,expires_at,topics,credit")
+      .in("channel",["site-news","reality-code","gilui-yomi"]).contains("topics",["העת הזאת"])
+      .eq("status","live").eq("page_only",false).or("expires_at.is.null,expires_at.gt."+new Date().toISOString())
+      .order("priority",{ascending:false}).order("created_at",{ascending:false}).limit(40)),
+    read(api.from("els_records").select("id,title,slug,created_at,status,home_hidden,visibility,library_published_at")
+      .ilike("title","%העת הזאת%").eq("status","published").eq("visibility","public")
+      .or("home_hidden.is.null,home_hidden.eq.false").order("library_published_at",{ascending:false}).limit(40)),
+    read(api.from("research_objects").select("id,statement,value,created_at,status,privacy_scope,source_ref,contributor,engine_verified,haet:meta->ext->>haet")
+      .eq("privacy_scope","public").eq("status","canonical").eq("engine_verified",true)
+      .eq("meta->ext->>haet","true")
+      .order("created_at",{ascending:false}).limit(40)),
+  ]);
+  const [posts,units,channels,ciphers,research] = settled.map(s=>s.value || []);
+  const {postRowToWorldUpdate,researchRowToWorldUpdate} = await import("./worldDiscoveryStream.js");
+  const {YAMIN_SMOL_TRACE_CLAIMS,YAMIN_SMOL_UNIT_ID} = await import("./postPreviewUnits2029.js");
+  const {cleanGematriaItem} = await import("./postUnitBody2029.js");
+  const {publicPostUnitHref} = await import("../publicPostUrls.js");
+  const updates = [...posts,...units].map(row=>postRowToWorldUpdate(row)).filter(Boolean);
+  const rows = [];
+  for(const row of units) {
+    const post = postRowToWorldUpdate(row);
+    if(!post || !post.postHref || !(Date.parse(post.sourcePublishedAt)<=Date.now())) continue;
+    // Parse in an inert template. Nothing from the article is mounted or executed.
+    const tpl = document.createElement("template");
+    tpl.innerHTML = row.content;
+    for(const node of tpl.content.querySelectorAll('[data-pu-published="true"]')) {
+      const unit = node.closest("section[id],article[id]");
+      const href = publicPostUnitHref(post.postHref,unit?.id);
+      if(!href || node.closest('[hidden],[aria-hidden="true"],script,style,template')) continue;
+      const legacy = row.id===5107 && unit.id===YAMIN_SMOL_UNIT_ID;
+      const trace = legacy && YAMIN_SMOL_TRACE_CLAIMS.find(t=>t.id===node.dataset.puTrace);
+      let gx;
+      try { gx=cleanGematriaItem(JSON.parse(node.dataset.gxItem || "null")); } catch { continue; }
+      const text=trace?.phrase || gx?.phrase, method=trace?.methodText || gx?.methodKey, value=trace?.number || gx?.stated;
+      if(!text || !method || !Number.isSafeInteger(value) || value<=0) continue;
+      if(trace && ![text,method,String(value)].every(s=>node.previousElementSibling?.textContent.includes(s))) continue;
+      const credit = trace && unit.querySelector('a[href="/community/researcher/yaniv-levi"]') ? "יניב לוי" :
+        ({'yaniv-levi':'יניב לוי','shachar-kandro':'יצחק שחר קנדרו'})[gx?.by] || post.creator;
+      rows.push({id:[post.sourceRef,unit.id,text,method,value].join(":"),at:post.sourcePublishedAt,
+        headline:text+" · "+method,words:[{text,method,value}],numbers:[value],value,href,credit,
+        context:trace ? "שנות הבחירות · ישעיהו נ״ד, ג׳" : "כפי שפורסם במקור",source:post.label});
+    }
+  }
+  for(const r of channels){
+    if(!r.topics?.includes("העת הזאת") || !["site-news","reality-code","gilui-yomi"].includes(r.channel)) continue;
+    const item=publicChannelToSystemItem(r);
+    if(!item?.fullText || r.link_url && !item.href) continue;
+    const value=/^[1-9]\d{0,8}$/.test(item.fullText)?Number(item.fullText):undefined;
+    rows.push({id:item.sourceRef,headline:item.fullText,at:item.at,href:item.href,notice:r.channel==="site-news",credit:channelText(r.credit || "") || item.creator,
+      priority:Number.isInteger(r.priority)?r.priority:50,expires:r.expires_at,code:r.channel==="reality-code",value,numbers:value?[value]:[]});
+  }
+  for(const r of ciphers){
+    const item=publicCipherToSystemItem(r);
+    if(item?.label.includes("העת הזאת")) rows.push({id:item.sourceRef,headline:item.label,href:item.href,at:item.at,numbers:[],credit:item.creator});
+  }
+  for(const r of research){
+    if(!UUID.test(r.id)||r.privacy_scope!=="public"||r.status!=="canonical"||r.engine_verified!==true||r.haet!=="true"||!r.source_ref) continue;
+    const item=researchRowToWorldUpdate(r);
+    if(item?.humanGateVerified && item.value>0) rows.push({id:item.id,headline:item.label,value:item.value,numbers:[item.value],
+      at:item.at,href:"/world?finding="+r.id,credit:item.creator,context:item.statusLabel});
+  }
+  return {updates,rows,unavailable:settled.flatMap((s,i)=>s.status==="rejected"?[i]:[])};
+}
