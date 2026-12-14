@@ -5,6 +5,8 @@ import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { useFeatureState } from "../lib/featureState.js";
 export { useSiteFlag, resolveFeatureState, useFeatureState } from "../lib/featureState.js";
 
+const ElsGuestEntry = React.lazy(() => import("./experience2029/ElsGuestEntry2029.jsx"));
+
 const DEFAULT_MSG = "🔒 האזור נעול זמנית לצורך שדרוגים · חוזרים בקרוב";
 
 export function MaintenanceLock({ message, showLogin = false, alternatives = false, homeHref = "/" }) {
@@ -97,6 +99,11 @@ export default function Locked({ flag, children, requireFlag = false, homeHref =
       <MaintenanceLock message={state.message} showLogin={state.showLogin} homeHref={homeHref} />
       {PUBLIC_READING_RELEASE && flag === "lock_heichal" ? <p className="sod29-section" dir="rtl"><Link to="/findings">לממצאים שפורסמו</Link></p> : null}
     </>;
+  }
+  if (flag === "lock_els") {
+    return <React.Suspense fallback={<p role="status">טוענים את הצופן…</p>}>
+      <ElsGuestEntry>{children}</ElsGuestEntry>
+    </React.Suspense>;
   }
   return children;
 }
