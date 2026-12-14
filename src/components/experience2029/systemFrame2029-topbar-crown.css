@@ -270,3 +270,6 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 @media (max-width: 640px) {
   .sod29-root:has(.sod29-discovery-slot) .sod29-community-calc { padding-block-start: 0; row-gap: 8px; }
 }
+
+/* The streamed post has the opening bar but no React slot until adoption. */
+#sod29-ssr-article:not([data-ssr-standalone]) > .sod29-main { padding-block-start: 46px; }
