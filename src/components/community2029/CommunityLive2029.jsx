@@ -454,7 +454,7 @@ const TREE_PINS_SEEN_KEY = "sod29.community.treePinsSeen";
 function treePinsLastSeen() { try { return globalThis.localStorage?.getItem(TREE_PINS_SEEN_KEY) === "1"; } catch { return false; } }
 function rememberTreePins(seen) { try { if (seen) globalThis.localStorage?.setItem(TREE_PINS_SEEN_KEY, "1"); else globalThis.localStorage?.removeItem(TREE_PINS_SEEN_KEY); } catch { /* private mode */ } }
 
-export default function CommunityLive2029({ leadingContent = null, trailingContent = null, canonicalPath = "/community/chat" }) {
+export default function CommunityLive2029({ statistics, leadingContent = null, trailingContent = null, canonicalPath = "/community/chat" }) {
   const palette = use2029Palette();
   const { user, profile, isAdmin, canModerateGuests, loading: authLoading, verified: authVerified } = useAuth();
   const actionsLocked = communityActionsLocked(isAdmin);
@@ -1080,6 +1080,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
   onlinePresenceHolder.current = onlineIds;
   staffIdsHolder.current = staffIds;
   verifiedIdsHolder.current = verifiedIds;
+  const summary = statistics ?? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>הודעות בקהילה ובארכיון</span><ConversationCount /></div>;
   return <Sod2029Shell surface="community" title="הקהילה" introVariant="none" pageOwnsEmblem status="קהילה" symbol="◎">
     {!memberId ? leadingContent : null}
     <main id="community-new-chat" className={`sod29-community sod29-community--artwork${!memberId && !claimId ? " sod29-community--full" : ""}`} data-community-mode="connected-preview" dir="rtl" style={{ "--community-input": `color-mix(in srgb, ${palette.cardRaised} 94%, ${palette.accentText})`, "--community-discovery": palette.accentDiscovery, "--community-depth": palette.accentSecondary, "--community-warm": palette.warmAccent, "--community-success": palette.successText, "--community-action-fill": palette.accentBtn, "--community-danger": palette.dangerText }}>
@@ -1089,7 +1090,7 @@ export default function CommunityLive2029({ leadingContent = null, trailingConte
         <h1>צ'אט הקהילה</h1>
         <p>שיחות, שאלות וגילויים, פתוח לכולם.</p>
         <span className="sod29-community-intro-rule" aria-hidden="true" />
-        {!hasThreadRequest ? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>הודעות בקהילה ובארכיון</span><ConversationCount /></div> : null}
+        {!hasThreadRequest ? summary : null}
         <details className="sod29-community-head-menu">
           <summary aria-label="חשבון ופעולות הקהילה" title="חשבון ופעולות הקהילה"><NavigationIcon2029 name="menu" size={20} /><span>קהילה וחשבון</span></summary>
           <div className="sod29-community-head-actions">

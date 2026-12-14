@@ -12,7 +12,7 @@ process.chdir(fileURLToPath(new URL("../", import.meta.url)));
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).trimEnd();
 const sha = git("rev-parse", "HEAD");
 const env = process.env;
-const branch = "codex/337-chat-or-geula-story";
+const branch = "codex/337-royal-community-remez-a";
 if (env.VERCEL || env.VERCEL_ENV || env.VERCEL_TARGET_ENV) {
   const status = git("status", "--porcelain", "--untracked-files=no");
   const materialized = status === " M vercel.json" && isDeepStrictEqual(
@@ -29,6 +29,7 @@ for (const script of ["test-legacy-retired", "test-one-tree-content-contract"]) 
 }
 const { build } = await import("vite");
 await build({ define: {
+  "import.meta.env.ROYAL_GROUP_REVIEW": "true",
   __OR_GEULA_CHAT_STORY_REVIEW__: "true",
   __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "false",
   "import.meta.env.VITE_PUBLIC_READING_RELEASE": JSON.stringify(PUBLIC_READING_PROFILE_ID),

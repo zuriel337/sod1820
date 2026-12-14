@@ -117,6 +117,7 @@
     "×",
     "אימוג׳ים",
     "אימות חשבון",
+    "איפוס",
     "ביטול",
     "ביטול מעקב",
     "הבחירות",
@@ -315,6 +316,7 @@
     "אימוג׳ים",
     "אימות זהות",
     "אימות חשבון",
+    "איפוס",
     "בדוק את החישובים במנוע הקנוני",
     "בדיקה חדשה במנוע",
     "ביטול",
@@ -384,8 +386,7 @@
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
     "קו תחתון",
-    "רגיל",
-    "רישום המכשיר הזה"
+    "רגיל"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -1065,6 +1066,7 @@
    "buttons": [
     "×",
     "אימוג׳ים",
+    "איפוס",
     "ביטול",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
@@ -2846,6 +2848,7 @@
     "תלת־ממד"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
@@ -3944,6 +3947,7 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
+    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -3966,11 +3970,14 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
+    "discovery_center_feed_v1",
+    "discovery_center_stats_v1",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "toggle_contribution_reaction",
@@ -4017,6 +4024,7 @@
     "&#8250;",
     "×",
     "אימוג׳ים",
+    "איפוס",
     "ביטול",
     "ביטול מעקב",
     "הבא",
@@ -4064,8 +4072,8 @@
     "test/community-dislike-20261115.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-history-handoff-337.browser.mjs",
-    "test/community-history-navigation-337.browser.mjs"
+    "test/community-group-stream-337.test.mjs",
+    "test/community-history-handoff-337.browser.mjs"
    ]
   },
   {
@@ -6017,7 +6025,8 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/stats",
+    "/community/chat"
    ],
    "tests": [
     "test/discovery-center-2029.test.mjs"
@@ -6804,9 +6813,11 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/stats",
+    "/community/chat"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -6814,9 +6825,11 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/stats",
+    "/community/chat"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -7506,6 +7519,7 @@
     "/2029/calculator",
     "/stats",
     "/research",
+    "/community/chat",
     "/books",
     "/book/:slug",
     "/code",
@@ -7514,6 +7528,7 @@
    ],
    "tests": [
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
@@ -8515,7 +8530,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 139
+   "buttonLabels": 140
   },
   "posts": {
    "routes": 9,
@@ -8541,9 +8556,9 @@
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 50,
+   "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 130
+   "buttonLabels": 132
   },
   "other": {
    "routes": 12,
