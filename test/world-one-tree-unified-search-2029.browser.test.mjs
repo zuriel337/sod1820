@@ -96,14 +96,16 @@ async function routeData(context, records) {
       const rows = [
         { id: id(21), source_contributor_id: zvi, contributor: "צבי", source_ref: `channel_updates:${id(31)}#1` },
         { id: id(22), source_contributor_id: yaniv, contributor: "יניב", source_ref: `channel_updates:${id(32)}#1` },
+        // Same public wording from two independent occurrences. Zvi's unclustered row stays separate.
+        { id: id(24), source_contributor_id: yaniv, contributor: "יניב", source_ref: `channel_updates:${id(33)}#1` },
         { id: id(23), source_contributor_id: zvi, contributor: "פרטי", source_ref: `channel_updates:${id(31)}#private`, privacy_scope: "private" },
       ].map((row) => ({ created_at: "2026-10-31T12:00:00Z", kind: "observation", statement: "ירושלים מופיעה ביחידת מידע",
         status: "approved", privacy_scope: "public", value: null, meta: { ext: { presentation: { statement_role: "research_statement" } } }, ...row }));
       const contributor = url.searchParams.get("source_contributor_id")?.replace(/^eq\./, "");
       return reply(route, contributor ? rows.filter((row) => row.source_contributor_id === contributor) : rows);
     }
-    if (table === "channel_updates") return reply(route, [1, 2, 31, 32].map((n) => ({ id: id(n), status: "live",
-      contributor_id: n === 32 ? yaniv : zvi, channel: "public" })));
+    if (table === "channel_updates") return reply(route, [1, 2, 31, 32, 33].map((n) => ({ id: id(n), status: "live",
+      contributor_id: n >= 32 ? yaniv : zvi, channel: "public" })));
     return reply(route, []);
   });
 }
@@ -161,15 +163,15 @@ test("one World search covers words, public source text, writers, safe grouping 
       assert.equal(new URL(page.url()).searchParams.get("source"), "yaniv-levi");
       assert.equal(new URL(page.url()).searchParams.has("sourceRef"), false, "changing writers clears the old source identity");
       assert.equal(new URL(page.url()).hash, "", "changing writers clears the old source anchor");
-      const origins = page.getByRole("group", { name: "בחירה לפי מקור" });
-      await origins.getByRole("button", { name: "צבי", exact: true }).click();
+      const origins = page.getByLabel("קבוצת מקור");
+      await origins.selectOption("zvi");
       assert.equal(new URL(page.url()).searchParams.get("source"), "tzvi-opoc",
         "the Zvi shortcut also opens the existing writer source surface");
       assert.equal(new URL(page.url()).searchParams.get("subjectSource"), "zvi");
-      await origins.getByRole("button", { name: "סוד החשמל", exact: true }).click();
+      await origins.selectOption("hashmal");
       assert.equal(new URL(page.url()).searchParams.get("source"), "sod-hashmal",
         "the corpus shortcut opens its existing source reader");
-      await origins.getByRole("button", { name: "הכול", exact: true }).click();
+      await origins.selectOption("all");
       assert.equal(new URL(page.url()).searchParams.has("source"), false);
       assert.equal(new URL(page.url()).searchParams.has("subjectSource"), false);
       assert.deepEqual(errors, []);

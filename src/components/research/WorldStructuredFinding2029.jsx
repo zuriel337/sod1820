@@ -3,7 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 import { returnDecision, worldReturnLinkState } from "../../lib/historyEntryMemory2029.js";
 import { useRememberedOpen } from "../../lib/returnPlace2029.js";
 import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
-import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
+import { worldVerseLocation } from "../../lib/research/worldLandingNavigation.js";
+import { verseIdentity } from "../../lib/research/tanakhVerseIdentity.js";
+import { NUMBER_PAGE_BASE, numberPageHref } from "../../lib/research/numberPageAddress.js";
 import { RoyalResearchMark } from "./RoyalResearchText2029.jsx";
 import "./worldStructuredFinding2029.css";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
@@ -189,20 +191,37 @@ function CompoundEvidence({ finding, evidence, id }) {
 
 const regularStep = (expression, value) => ({ expression, value, method: "רגיל" });
 
-function LetterTools({ expression }) {
+export function LetterTools({ expression, showDecomposition = false }) {
   const read = (tool) => () => import("../../lib/research/structuredFindingReaders.js")
     .then(({ readPublicLetterTool }) => readPublicLetterTool(tool, expression));
   return <>
+    {showDecomposition && <Details label={`שיטת המפתח · ${expression}`}>
+      <LoadEvidence read={read("maftech")}>{item => item ? <>
+        <p>פירוק במנוע · {expression}</p>
+        {[["רגיל",item.ragil],["מסתתר",item.misratar],["קדמי",item.kadmi]].map(([method,value])=>
+          <p key={method}>{method} · <GemExpression2029 phrase={expression} method={method} value={value}/> · <GemValue2029 value={value}/></p>)}
+        {item.interpretation.length>0 && <>
+          <p>פרשנות האותיות לפי שיטת המפתח · השערה לעיון</p>
+          <ul>{item.interpretation.map(({letter,meaning},index)=><li key={index}>{letter} · {meaning || "ללא פירוש רשום"}</li>)}</ul>
+        </>}
+      </> : <p>לא התקבל פירוק תקין לביטוי הזה.</p>}</LoadEvidence>
+    </Details>}
     <Details label={`אנגרמות במאגר · ${expression}`}>
       <LoadEvidence read={read("anagram")}>{(items) => items?.length
-        ? <ul>{items.map((item) => <li key={item.word}><bdi>{item.word}</bdi> · {item.type}</li>)}</ul>
+        ? <ul>{items.map((item) => <li key={item.word}><Link to={numberPageHref(item.word)}><bdi>{item.word}</bdi></Link> · {item.type}</li>)}</ul>
         : <p>אין תוצאות ציבוריות במאגר האנגרמות לביטוי הזה.</p>}</LoadEvidence>
     </Details>
     {/^[א-תךםןףץ]{2,6}$/.test(expression) ? <Details label={`נוטריקון במקרא · ${expression}`}>
       <LoadEvidence read={read("notarikon")}>{(item) => {
         const matches = [...(item?.rasheiTevot || []).map((match) => ({ ...match, direction: "ראשי תיבות" })),
           ...(item?.sofeiTevot || []).map((match) => ({ ...match, direction: "סופי תיבות" }))];
-        return matches.length ? <ul>{matches.map((match, index) => <li key={index}>{match.direction} · {match.ref} · {match.text}</li>)}</ul>
+        return matches.length ? <>
+          <p>מוצגות {matches.length} מתוך {item.count} התאמות לפי קורא המקרא</p>
+          <ul>{matches.map((match, index) => {
+            const ref = /^(.+) (\d+):(\d+)$/.exec(match.ref || "");
+            const href = ref && worldVerseLocation(verseIdentity({book:ref[1],chapter:ref[2],verse:ref[3]}));
+            return <li key={index}>{match.direction} · {href ? <Link to={href}>{match.ref}</Link> : match.ref} · {match.text || match.words?.join(" ")}</li>;
+          })}</ul></>
           : <p>אין תוצאות ציבוריות לנוטריקון הזה.</p>;
       }}</LoadEvidence>
     </Details> : null}
