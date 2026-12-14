@@ -157,10 +157,22 @@ export function publicCipherToSystemItem(row) {
     href: `/codes/${encodeURIComponent(row.slug)}`, thumbUrl,
     publicState: "published_cipher", researchCount: 0, numbers: [] };
 }
-export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false } = {}) {
+export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false, includeNotices = false } = {}) {
   const api = client || (await import("./researchViewMode.js")).getPublicResearchClient();
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
   const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
+  // Only the compact ticker opts in. Keep its failure independent of the gallery.
+  const notices = siteUpdatesOnly && includeNotices
+    ? read(api.from("channel_updates")
+      .select("id,channel,source,status,page_only,text,link_url,created_at,expires_at,priority")
+      .eq("channel", "site-news").eq("source", "admin").eq("status", "live").eq("page_only", false)
+      .contains("topics", ["העת הזאת"]).like("ext_msg_id", "haet337:%")
+      .lte("created_at", new Date(now).toISOString())
+      .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
+      .order("priority", { ascending: false }).order("created_at", { ascending: false })
+      .order("id", { ascending: false }).limit(12))
+      .then(rows => projectHaetNotices(rows), () => [])
+    : [];
   const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
@@ -209,5 +221,17 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
   const discoveryItems = siteUpdatesOnly ? channelItems : [];
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
-  return { discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
+  return { notices: await notices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
+}
+
+export function projectHaetNotices(rows, now = Date.now()) {
+  const unique = new Map();
+  for (const row of rows) {
+    if (row?.channel !== "site-news" || row.source !== "admin" || !row.text) continue;
+    const item = publicChannelToSystemItem(row, { now });
+    if (!item?.fullText || Date.parse(item.at) > now || unique.has(item.id)) continue;
+    unique.set(item.id, { id: item.id, headline: item.fullText, href: item.href,
+      expires: row.expires_at ? Date.parse(row.expires_at) : null });
+  }
+  return [...unique.values()];
 }

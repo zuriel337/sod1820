@@ -68,7 +68,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     setSources(current => ({ ...current, requested: true, loading: true, error: false }));
     Promise.all([import("../../lib/research/systemFeedPublicSources2029.js"), loadSystemFeedHelpers2029()])
       .then(([{ fetchSystemFeedPublicSources2029 }]) => !controller.signal.aborted
-        && fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly }))
+        && fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly, includeNotices: siteUpdatesOnly && discoveryActive.current }))
       .then(result => {
         if (controller.signal.aborted) return;
         request.at = Date.now();
