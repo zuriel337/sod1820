@@ -34,11 +34,21 @@ function HistoricalForumDiscussions() {
 const ChatStories = typeof __OR_GEULA_CHAT_STORY_REVIEW__ !== "undefined" && __OR_GEULA_CHAT_STORY_REVIEW__
   ? React.lazy(() => import("../components/experience2029/HomeOrGeulaStories2029.jsx").then(m => ({ default: m.ChatStories2029 }))) : null;
 
+const GroupReview = typeof __ROYAL_GROUP_REVIEW__ !== "undefined" && __ROYAL_GROUP_REVIEW__
+  ? React.lazy(() => import("../components/community2029/CommunityGroupStream2029.jsx")) : null;
+
 export default function CommunityChatTransition2029Page() {
+  if (GroupReview) return <React.Suspense fallback={<p role="status">טוען את הקהילה…</p>}>
+    <GroupReview Chat={Chat} />
+  </React.Suspense>;
+  return <Chat />;
+}
+
+function Chat({ leadingContent = null }) {
   const [params] = useSearchParams();
   const showStories = ChatStories && !["thread", "reply", "path", "claim", "member", "memberCard"].some(k => params.has(k));
   return <CommunityLive2029
-    leadingContent={showStories ? <React.Suspense fallback={null}><ChatStories /></React.Suspense> : null}
+    leadingContent={<>{leadingContent}{showStories ? <React.Suspense fallback={null}><ChatStories /></React.Suspense> : null}</>}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}
   />;
