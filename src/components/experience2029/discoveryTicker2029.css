@@ -120,3 +120,16 @@ html[data-theme-2029="dark"] .dt29 { --dt-letters: #FFE23A; } /* the same relati
   .dt29-gems {gap:6px;font-size:14px}
   .dt29-branches b,.dt29-branches b span {font-size:16px}
 }
+
+/* Clip the panel without trapping its sticky tools in an inner scroll container. */
+.sod29-root:has(.sod29-discovery-slot) [data-els-classic-2029="native-v1"] {
+  overflow: clip;
+  --s29-header-height: var(--s29-discovery-offset);
+}
+.sod29-root:has(.sod29-discovery-slot) .els29-native-classic:not(.is-fullscreen) .els29-native-toolstrip {
+  top: var(--s29-discovery-offset);
+}
+/* Reserve the fixed video card above the command island when scrolling to a selection. */
+.sod29-root:has(.h29-frame-video) .els29-native-classic:not(.is-fullscreen) {
+  --els29-controls-clearance: calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px) + 88px);
+}

@@ -262,3 +262,11 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 }
 .sod29-root .sod29-main :is(#hl29-now,#discovery-focus) { scroll-margin-block-start: var(--s29-discovery-offset); }
 .sod29-root .sod29-content :target { scroll-margin-block-start: var(--s29-discovery-offset); }
+
+/* Keep the first calculator input in reach without shrinking its controls. */
+.sod29-root:has(.sod29-discovery-slot) .sod29-content:has(> .sod29-community-calc) {
+  padding-block-start: max(8px, 4vw - 46px);
+}
+@media (max-width: 640px) {
+  .sod29-root:has(.sod29-discovery-slot) .sod29-community-calc { padding-block-start: 0; row-gap: 8px; }
+}
