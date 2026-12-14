@@ -38,7 +38,9 @@
 
 לרישום פסיבי ביומן כבר ניתן אישור קבוע לכל הסשנים והתחנות לפי §10. אין לבקשו מחדש. שאר הפעולות בסעיף זה נשארות כפופות לאישור מדויק.
 
-אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. ליצירת Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה לפי `deploy_on_request` הפעיל. איסור פריסה במשימה מחייב תמיד.
+**אישור אחד לחבילה · החלטת 1bc01f3b-3dee-40dd-aee0-3a0b3af36e1e.** לכל סוכני ChatGPT, Work, Codex ו־Claude. מרגע ששתי הגרסאות `deploy_on_request` v6 ו־`inter_agent_coordination_law` v22 פעילות יחד וההתאמה ב־main, מנהל יחיד מבצע את הפעולות המדויקות שאושרו בחבילה ללא שאלה חוזרת. [נוהל הבדיקה והראיות](docs/reviews/approval-337-20261214/README.md). לפני כל שלב מרעננים את היומן, ההרשאה, התוקף, הבעלות, ההיקף, גרסאות המקור, היעדים, התלויות, CI, האבטחה, הפרטיות, הקבלה והחזרה. מצמידים מזהה חדש אך ורק לתוצאה המאומתת של הצעד שאושר. SQL ו־Edge מחייבים יעד, גרסה, גיבוב, תאימות ונסיגה מפורשים לכל פעולה. אין הרחבה להוצאות, סודות, הרשאות, פגיעה בפרטיות או באבטחה, מחיקה בלתי הפיכה, הפצה שלא אושרה או שינויים מהותיים. שומרים אישורי פלטפורמה, מגבלות והשהיות. עוצרים את התלות שנכשלה. מרכזים רק החלטות חדשות. שער §95 נשמר לרבות תיאום טכני תחום למפה המחוללת לפי סדר התלויות.
+
+מחוץ לחבילה תקפה, לרבות לפני הפעלת החוזים, אישור מפורש, לפעולה ולקומיט מדויקים, נדרש ל: merge ל־`main`; deployment ל־Production, promotion, rollback או שינוי alias; הגדרות דומיין או Production; DB, SQL ו־migrations; פריסת Edge Function (`deploy_edge_function`); הרשאות, policies, secrets והגדרות אבטחה; מחיקת ענפים, קבצים או נתונים; cherry-pick או שילוב מענפים ישנים; וכן שינוי דגל. לפי `deploy_on_request` v5 בקשת צוריאל לפריוויו פרטי מוגן כוללת עדכונים וניסיונות חוזרים באותו היקף מבודד. מאמתים כל ניסיון. אין הרשאה לייצור או לשינוי הרשאות מכוח הפריוויו. איסור פריסה במשימה מחייב תמיד.
 
 - בתמלול בצ׳אט ישיר עם צוריאל, בעל ההרשאה לפעולות התוכן התחומות הוא `video_transcription_law` הפעיל (§2א). איסור מפורש במשימה גובר. מיזוג, פריסה, מיגרציה, הרשאות ומחיקה נשארים בשער זה.
 - בדיקות קריאה בלבד מותרות כשהן נחוצות, ואינן היתר לשינוי.
@@ -158,9 +160,9 @@
 3. **דומיינים:** `assign_alias` של `sod1820.co.il`, `www.sod1820.co.il` ו־`sod1820.vercel.app` לפריסה החדשה. READY לבדו לא מזיז דומיינים. חזרה אחורה היא אותו `assign_alias` לפריסה הקודמת (לקרוא אותה מ־`get_alias` לפני ההזזה ולדווח).
 4. **אימות:** מורידים את `/code` מהדומיין החי, מוצאים את ה־chunk הרלוונטי דרך `/assets/2029-*.js` ומוודאים מחרוזת חדשה מהשינוי; אחר כך קנרית (`post-deploy-canary`). HIT חם של ה־sitemap אינו הוכחה לזמן קר; כשל קנרית (או ניסיון ראשון שנכשל) נשמר ומדווח ואינו מוצג כ־PASS, ואין override לסף 15,000ms בלי אישור לפי 0.4. מדווחים מה לא נבדק.
 
-האישור אינו עובר מסשן לסשן. שינוי DB (`apply_migration`, `execute_sql` שכותב, `deploy_edge_function`) דורש אישור מפורש של ZURIEL לפי 0.4: הודעת האישור של שרת Supabase חלה על `apply_migration` ואישור בצ'אט אינו מגיע אליה, ואילו `execute_sql` מופיע ברשימת ההיתרים ב־`.claude/settings.json` ורץ בלי הודעה טכנית — ההגנה עליו היא האישור המפורש בלבד. שינוי DB מוחל לפני הפריסה שתלויה בו.
+האישור אינו עובר מסשן לסשן. אישור חבילה תקפה חל רק על צעדיה לפי §0.4. שינוי DB (`apply_migration`, `execute_sql` שכותב, `deploy_edge_function`) דורש אישור מפורש של ZURIEL לפי 0.4: הודעת האישור של שרת Supabase חלה על `apply_migration` ואישור בצ'אט אינו מגיע אליה, ואילו `execute_sql` מופיע ברשימת ההיתרים ב־`.claude/settings.json` ורץ בלי הודעה טכנית — ההגנה עליו היא האישור המפורש בלבד. שינוי DB מוחל לפני הפריסה שתלויה בו.
 
-לפני דיווח על פריסה קוראים מחדש את ה־alias גם אחרי מיזוג. מאמתים את מקור הבנייה ביומן Vercel ואת הגבלת הבנייה ל־SHA המדויק. מאמתים באירועים ״via Vercel MCP״ וביומן הבנייה את פקודת הסינון ל־SHA. מקור חריג מדווח לצוריאל. בודקים הגנת כתובות פריסה ופתיחות הדומיינים הציבוריים לפי ההגדרה המאושרת `ssoProtection=all_except_custom_domains`. דוגמת הבקשה המקושרת היא ראיה בלבד. אישורי מיזוג ופריסה נפרדים.
+לפני דיווח על פריסה קוראים מחדש את ה־alias גם אחרי מיזוג. מאמתים את מקור הבנייה ביומן Vercel ואת הגבלת הבנייה ל־SHA המדויק. מאמתים באירועים את זהות היוצר ודרך הפריסה וביומן הבנייה את פקודת הסינון ל־SHA. מצטטים את התווית בפועל, לרבות via ChatGPT או via Vercel MCP. אין להסיק מהתווית לבדה באיזה כלי בוצעה הפעולה. כשקריאת Activity חסומה פועלים לפי החוזה הפעיל. לאחר הפעלת §0.4 לחבילות מחייבים ראיות מצטלבות לפי נוהל הבדיקה גם בלי תווית. סתירה או מקור שלא אומת עוצרים את הניתוב. מקור חריג מדווח לצוריאל. בודקים הגנת כתובות פריסה ופתיחות הדומיינים הציבוריים לפי ההגדרה המאושרת `ssoProtection=all_except_custom_domains`. דוגמת הבקשה המקושרת היא ראיה בלבד. מיזוג ופריסה דורשים פירוט נפרד. בחבילה תקפה ניתן לאשר את שניהם באותה החלטה לפי §0.4.
 
 ## דיווח לצוריאל בלבד · inter_agent_coordination_law
 
@@ -265,7 +267,7 @@ Keep states distinct:
 
 `DOCUMENTED ≠ IMPLEMENTED ≠ COMMITTED ≠ BRANCH-ONLY ≠ MERGED ≠ DEPLOYED ≠ LIVE ≠ VERIFIED`
 
-Do not merge/deploy/push `main` merely because work is implemented. Release only after explicit ZURIEL authorization (such as `תעלה`) for the exact commit and deployment presented (§0.4; active `deploy_on_request`), and re-run release gates immediately before the action.
+Do not merge/deploy/push `main` merely because work is implemented. Release only after explicit ZURIEL authorization (such as `תעלה`) under §0.4 and active `deploy_on_request` for the exact action or a verified step of the approved release package, and re-run release gates immediately before the action.
 
 ## 13. Specialist escalation
 

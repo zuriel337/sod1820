@@ -103,3 +103,84 @@ test("wiring: the required check keeps its name and read-only permission, fetche
   assert.match(wf, /node scripts\/release-receipt-2029\.mjs/);
   assert.match(wf, /node --test test\/release-receipt-2029\.test\.mjs/);
 });
+
+import { checkPackage } from "../scripts/release-receipt-2029.mjs";
+
+function releaseFixture() {
+  const identity = {manager:"GPT",session:"s1",scope:"job",team:"team_vtfWHZfKvdbob8gvynQb5N89",project:"prj_43q7k7QFAcWnin1tcBjce5xOi7Cq",rollback:"dpl_old"};
+  const steps = [{kind:"merge",pr:101,head:H2,tree:H3,paths:["a.js"]},{kind:"build"},{kind:"route"},{kind:"accept"}];
+  const plan = {...identity,base:H1,domains:["sod1820.co.il"],rollbackOn:"failed-acceptance",steps,acceptance:sha("criteria")};
+  const gates = {ownership:true,dependencies:true,ci:true,privacy:true,security:true,compatibility:true,recovery:true,
+    platform:true,withinScope:true,noHold:true,notExecuted:true};
+  const main = "d".repeat(40);
+  const common = {id:"dpl_new",team:identity.team,project:identity.project,sha:main,target:"production"};
+  const observed = {...identity,gates,main,failedAcceptance:false,next:steps[2],aliases:[["sod1820.co.il",identity.rollback]],
+    completed:[{step:steps[0],commit:main,parents:[H1,H2],tree:H3,accepted:true,receipt:"r1"},
+      {step:steps[1],id:common.id,accepted:true,receipt:"r2"}],
+    request:{...common,actor:"release",tool:"Vercel MCP",sha256:sha("created")},
+    build:{...common,repo:"zuriel337/sod1820",ref:"main",requestHash:sha("created"),manifest:sha("files"),pinned:main,budget:true},
+    candidate:{...common,state:"READY",actor:"release",protected:true,count:1},
+    files:{...common,manifest:sha("files"),dirty:false,matches:true,checked:36},
+    activity:{status:"read",label:"via ChatGPT",actor:"release",id:common.id}};
+  return {plan,observed};
+}
+
+test("cross-check the actual Activity label or recorded denial with creation + build + artifacts", () => {
+  const {plan,observed:o} = releaseFixture();
+  assert.equal(checkPackage(plan,o).ok,true);
+  o.activity.label = "via Vercel MCP";
+  assert.equal(checkPackage(plan,o).ok,true);
+  o.activity = {status:"unavailable",reason:"403"};
+  assert.equal(checkPackage(plan,o).ok,true);
+  for (const patch of [{activity:null},{activity:{...o.activity,label:"via ChatGPT"}},{request:null},
+    {candidate:{...o.candidate,count:2}},{candidate:{...o.candidate,protected:false}},
+    {build:{...o.build,pinned:H1}},{files:{...o.files,dirty:true}},{files:{...o.files,manifest:sha("drift")}},
+    {session:"other"},{manager:"other"},{main:H1},{aliases:[]},{next:{kind:"route",domains:["extra"]}},
+    {next:{kind:"send"}},{failedAcceptance:true}])
+    assert.equal(checkPackage(plan,{...o,...patch}).ok,false);
+  for (const gate of Object.keys(o.gates))
+    assert.equal(checkPackage(plan,{...o,gates:{...o.gates,[gate]:false}}).ok,false);
+});
+
+test("only tested parents/tree and the next unique step, no second build or implicit server work", () => {
+  const {plan,observed:o} = releaseFixture();
+  o.completed.pop();
+  delete o.candidate;
+  o.next = plan.steps[1];
+  o.existingCandidates = 0;
+  assert.ok(checkPackage(plan,o).ok);
+  assert.ok(!checkPackage(plan,{...o,existingCandidates:1}).ok);
+  assert.ok(!checkPackage({...plan,steps:[...plan.steps,plan.steps[1]]},o).ok);
+  o.completed[0].tree = H1;
+  assert.ok(!checkPackage(plan,o).ok);
+  o.completed = [];
+  o.main = H1;
+  plan.steps = [plan.steps[0]];
+  plan.rollbackOn = null;
+  plan.domains = [];
+  o.next = {...plan.steps[0]};
+  assert.ok(checkPackage(plan,o).ok);
+  for (const kind of ["sql","edge"]) {
+    plan.steps = [{kind,target:"db1",version:"v3",hash:sha("bytes"),rollbackHash:sha("restore")}];
+    assert.ok(!checkPackage(plan,o).ok);
+    o.next = {...plan.steps[0]};
+    o.gates.entitlement = false;
+    assert.ok(!checkPackage(plan,o).ok);
+    Object.assign(o.gates,{entitlement:true,rls:true,migration:true,restoreTest:true});
+    assert.ok(checkPackage(plan,o).ok);
+    o.next.hash = sha("changed");
+    assert.ok(!checkPackage(plan,o).ok);
+  }
+});
+
+test("rollback is conditional on an accepted route, actual failure and the agreed target", () => {
+  const {plan,observed:o} = releaseFixture();
+  o.completed.push({step:plan.steps[2],accepted:true,receipt:"r3",id:o.candidate.id});
+  o.aliases[0][1] = o.candidate.id;
+  o.next = {kind:"rollback",target:plan.rollback};
+  assert.ok(!checkPackage(plan,o).ok);
+  o.failedAcceptance = true;
+  assert.ok(checkPackage(plan,o).ok);
+  assert.ok(!checkPackage({...plan,rollbackOn:null},o).ok);
+  assert.ok(!checkPackage(plan,{...o,next:{kind:"rollback",target:"dpl_other"}}).ok);
+});

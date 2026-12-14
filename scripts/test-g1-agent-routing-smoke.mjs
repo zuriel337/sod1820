@@ -140,7 +140,13 @@ test('337: both adapters route continued work to one checked capability and pres
 test('337 active routes resolve by identity and keep release and transcription boundaries', () => {
   const release = adapter.slice(adapter.indexOf('### 0.4 '), adapter.indexOf('### 0.5 '));
   assert.doesNotMatch(adapter, /rule 7|כלל 7/i);
-  assert.match(release, /Preview מוגן נדרש אישור מפורש ונפרד של צוריאל לכל יצירה/);
+  assert.match(release, /פריוויו פרטי מוגן כוללת עדכונים וניסיונות חוזרים באותו היקף מבודד/);
+  assert.match(release, /מאמתים כל ניסיון. אין הרשאה לייצור או לשינוי הרשאות מכוח הפריוויו/);
+  assert.match(release, /מחוץ לחבילה תקפה.*אישור מפורש/);
+  for (const text of [adapter, readFileSync(resolve(root, 'AGENTS.md'), 'utf8')]) {
+    assert.match(text, /deploy_on_request.?.v6.*inter_agent_coordination_law.?.v22/);
+    assert.match(text, /docs\/reviews\/approval-337-20261214\/README.md/);
+  }
   assert.match(release, /וכן שינוי דגל/);
   for (const name of ['AGENTS.md', 'CLAUDE.md', 'AGENT_HANDOFF.md', '.claude/commands/check-site.md']) {
     assert.ok(readFileSync(resolve(root,name),'utf8').includes('docs/site-check-2029.md'), name);

@@ -9,11 +9,111 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { appendFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const HEX40 = /^[0-9a-f]{40}$/;
 const LINE = /^([0-9a-f]{64}) [ *](.+)$/;
+
+
+// The receipt checks evidence only. It never grants platform permissions or performs a release.
+const sha256 = value => createHash("sha256").update(value).digest("hex");
+const hash = x => typeof x === 'string' && /^[0-9a-f]{64}$/.test(x);
+const deployment = x => typeof x === 'string' && /^dpl_[a-zA-Z0-9]+$/.test(x);
+const exact = isDeepStrictEqual;
+const keysAre = (obj, names) => !!obj && typeof obj === 'object' && !Array.isArray(obj) && exact(Object.keys(obj).sort(), names.split(" ").sort());
+const unique = xs => Array.isArray(xs) && xs.length > 0 && new Set(xs).size === xs.length;
+const named = x => typeof x === "string" && /^[A-Za-z0-9_.:/@-]+$/.test(x) && !x.includes("..");
+const gitId = x => typeof x === "string" && HEX40.test(x);
+export function sourceProof(plan, observed) {
+  const { build, candidate, request, activity, files } = observed;
+  // An Activity label is never sufficient. A blocked log requires the authenticated request receipt too.
+  return Boolean(build && candidate && request && activity && files &&
+    ["read", "unavailable"].includes(activity.status) &&
+    (activity.status === "read"
+      ? ["via Vercel MCP", "via ChatGPT"].includes(activity.label) && activity.actor === request.actor && activity.id === candidate.id
+      : named(activity.reason) && !activity.label && !activity.id && !activity.actor) &&
+    request.tool === "Vercel MCP" && named(request.actor) && request.actor === candidate.actor &&
+    hash(request.sha256) && request.sha256 === build.requestHash &&
+    candidate.state === "READY" && deployment(candidate.id) && candidate.id !== plan.rollback &&
+    candidate.protected === true && candidate.count === 1 && build.budget === true &&
+    build.repo === "zuriel337/sod1820" && build.ref === "main" && build.pinned === observed.main &&
+    [build,request,candidate,files].every(x => x.id === candidate.id && x.project === plan.project &&
+      x.team === plan.team && x.sha === observed.main && x.target === "production") &&
+    hash(files.manifest) && files.manifest === build.manifest &&
+    files.matches === true && files.dirty === false && Number.isSafeInteger(files.checked) && files.checked > 0);
+}
+
+const permittedSteps = {
+  merge: "kind pr head tree paths", build: "kind", route: "kind", accept: "kind",
+  sql: "kind target version hash rollbackHash", edge: "kind target version hash rollbackHash"
+};
+function validStep(s) {
+  if (!s || typeof s.kind !== 'string' || !Object.hasOwn(permittedSteps,s.kind) || !keysAre(s,permittedSteps[s.kind])) return false;
+  if (s.kind === "merge") return Number.isSafeInteger(s.pr) && s.pr > 0 && gitId(s.head) && gitId(s.tree)
+    && unique(s.paths) && s.paths.every(p => named(p) && !p.startsWith("/") && posix.normalize(p) === p);
+  if (["sql","edge"].includes(s.kind)) return named(s.target) && named(s.version) && hash(s.hash) && hash(s.rollbackHash);
+  return true;
+}
+
+// Plan and quote come from the recorded owner decision. Each observed step is bound to this plan,
+// including allocated merge/deployment ids which were unavailable at approval time.
+export function checkPackage(plan, observed) {
+  const fail = reason => ({ok:false, reason});
+  if (!keysAre(plan,"manager session team project base domains rollback rollbackOn scope steps acceptance") ||
+      ![plan.manager,plan.session,plan.scope].every(named) || !gitId(plan.base) || !hash(plan.acceptance) ||
+      plan.project !== "prj_43q7k7QFAcWnin1tcBjce5xOi7Cq" || plan.team !== "team_vtfWHZfKvdbob8gvynQb5N89" ||
+      !deployment(plan.rollback) || ![null,"failed-acceptance"].includes(plan.rollbackOn) ||
+      !Array.isArray(plan.domains) || plan.domains.some(d=>!["sod1820.co.il","www.sod1820.co.il","sod1820.vercel.app"].includes(d)) ||
+      !Array.isArray(plan.steps) || !plan.steps.length || !plan.steps.every(validStep)) return fail("invalid scope or action");
+  const steps = plan.steps, kinds = steps.map(s=>s.kind), build = kinds.indexOf("build"), route = kinds.indexOf("route");
+  if (new Set(steps.filter(s=>s.kind==="merge").map(s=>s.head)).size !== kinds.filter(k=>k==="merge").length ||
+      new Set(steps.filter(s=>s.hash).map(s=>s.kind+":"+s.target+":"+s.hash)).size !== steps.filter(s=>s.hash).length ||
+      new Set(steps.map(s=>s.kind+":"+(s.pr ?? s.target ?? "")+":"+(s.version ?? ""))).size !== steps.length ||
+      (build >= 0 && kinds.slice(build).join("/") !== (route >= 0 ? "build/route/accept" : "build")) ||
+      (route >= 0 ? build < 0 || !unique(plan.domains) : kinds.includes("accept") || plan.rollbackOn || plan.domains.length))
+    return fail("invalid step order or repeated action");
+  if (!observed || observed.manager !== plan.manager || observed.session !== plan.session ||
+      observed.scope !== plan.scope || observed.team !== plan.team || observed.project !== plan.project ||
+      !Array.isArray(observed.completed) || observed.completed.length > steps.length ||
+      !["ownership","dependencies","ci","privacy","security","compatibility","recovery","platform","withinScope","noHold","notExecuted"]
+        .every(k=>observed.gates?.[k] === true)) return fail("missing preflight");
+  if (observed.failedAcceptance && observed.next?.kind !== 'rollback') return fail('acceptance failed');
+  if (["route","accept"].includes(observed.next?.kind) && observed.failedAcceptance !== false)
+    return fail("unknown acceptance status");
+  const receipts = new Set();
+  let main = plan.base;
+  for (const [i,proof] of observed.completed.entries()) {
+    const step = steps[i];
+    if (!proof || !exact(step,proof.step) || proof.accepted !== true || !named(proof.receipt) || receipts.has(proof.receipt)) return fail("dependency evidence");
+    receipts.add(proof.receipt);
+    if (step.kind === "merge") {
+      if (!gitId(proof.commit) || [main,step.head].includes(proof.commit) || !exact(proof.parents,[main,step.head]) || proof.tree !== step.tree) return fail("merge lineage");
+      main = proof.commit;
+    }
+    if (step.kind === "build" && proof.id !== observed.candidate?.id) return fail("build identity");
+    if (step.kind === "route" && proof.id !== observed.candidate?.id) return fail("routing identity");
+  }
+  const i = observed.completed.length, rollback = observed.next?.kind === "rollback";
+  if (main !== observed.main || observed.rollback !== plan.rollback) return fail("main or rollback drift");
+  if (rollback) {
+    if (plan.rollbackOn !== "failed-acceptance" || steps[i]?.kind !== "accept" ||
+        observed.failedAcceptance !== true || !exact(observed.next,{kind:"rollback",target:plan.rollback})) return fail("rollback outside scope");
+  } else if (!steps[i] || !exact(steps[i],observed.next)) return fail("unapproved step");
+  if (["edge","sql"].includes(steps[i].kind) && (observed.gates.entitlement !== true ||
+      observed.gates.migration !== true || observed.gates.rls !== true || observed.gates.restoreTest !== true))
+    return fail("server evidence");
+  if (build >= 0 && i >= build) {
+    const afterRoute = route >= 0 && i > route;
+    if (i > build && !sourceProof(plan,observed)) return fail("source evidence");
+    if (i === build && (observed.existingCandidates !== 0 || observed.candidate)) return fail("duplicate candidate");
+    if (!exact(observed.aliases,plan.domains.map(domain=>[domain,afterRoute ? observed.candidate.id : plan.rollback])))
+      return fail("alias drift");
+  }
+  return {ok:true, step:observed.next.kind, index:i, digest:sha256(JSON.stringify(plan))};
+}
+
 
 export function isManifestPath(path) {
   const base = posix.basename(String(path || ""));

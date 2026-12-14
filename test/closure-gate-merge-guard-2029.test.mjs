@@ -143,3 +143,49 @@ test("end to end: the gate CLI writes the receipt on every --merge-check and the
   h = hook(MERGE); assert.equal(h.status, 2); assert.match(h.stderr, /MERGE_NOT_READY/);
   assert.deepEqual(remoteBranchNames(work).sort(), ["codex/new-after-check", "main"]);
 });
+
+import { createHash } from "node:crypto";
+import { packageProof, mapOnly, APPROVAL_STATUS, focusedWorklogQuery } from "../scripts/closure-gate-2029.mjs";
+
+test("release decision requires paired contracts, live evidence, one current recorded quote and an unexpired decision", () => {
+  const now = Date.now(), iso = offset => new Date(now+offset).toISOString();
+  const id = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";
+  const identity = {manager:"GPT",session:"s1",scope:"job",team:"team_vtfWHZfKvdbob8gvynQb5N89",project:"prj_43q7k7QFAcWnin1tcBjce5xOi7Cq",rollback:"dpl_old"};
+  const plan = {...identity,base:"a".repeat(40),steps:[{kind:"build"}],domains:[],rollbackOn:null,acceptance:"a".repeat(64)};
+  const record = {plan,quote:"מאשר את החבילה",decision:"source",until:iso(60000)};
+  const row = {id,status:APPROVAL_STATUS,created_at:iso(-1000),task_key:"job",from_actor:"GPT",
+    what_we_did:"RELEASE_PACKAGE_V1 "+JSON.stringify(record)};
+  const e = {worklogOk:true,exportMeta:{policyActive:true,at:iso(0)},mainFull:plan.base,freeze:{active:false},rows:[row]};
+  const evidence = {...identity,approvalId:id,ownerVerified:true,decision:"source",main:plan.base,aliases:[],existingCandidates:0,
+    digest:createHash("sha256").update(JSON.stringify(plan)).digest("hex"),next:{kind:"build"},completed:[],
+    gates:{ownership:true,dependencies:true,ci:true,privacy:true,security:true,compatibility:true,recovery:true,
+      platform:true,withinScope:true,noHold:true,notExecuted:true}};
+  assert.ok(packageProof(e,id,evidence,now).ok);
+  for (const patch of [{worklogOk:false},{exportMeta:{at:iso(0)}},{exportMeta:{policyActive:true,at:iso(-1800001)}},
+    {freeze:{active:true}},{mainFull:"b".repeat(40)},{rows:[]},{rows:[row,row]},{rows:[{...row,status:"BEFORE"}]},
+    {rows:[{...row,created_at:iso(-72*3600000)}]},{rows:[{...row,from_actor:"other"}]},
+    {rows:[{...row,what_we_did:row.what_we_did.replace("מאשר","דוחה")}]}])
+    assert.ok(!packageProof({...e,...patch},id,evidence,now).ok);
+  assert.ok(!packageProof(e,id,evidence,now+60000).ok);
+  for (const patch of [{ownerVerified:false},{decision:"wrong"},{digest:"wrong"},{approvalId:"wrong"}])
+    assert.ok(!packageProof(e,id,{...evidence,...patch},now).ok);
+  assert.match(focusedWorklogQuery({keys:["job"],policy:true}),/rule_version=6.*rule_version=22/);
+});
+
+test("map ordering stops at any source, dependency, meaning or peer drift", () => {
+  const file = "docs/site-action-map-2029.json";
+  const me = {number:2,headFull:"a".repeat(40),files:[file,"a.js"]};
+  const other = {number:1,headFull:"b".repeat(40),files:[file,"b.js"]};
+  const order = {first:2,head:me.headFull,after:1,afterHead:other.headFull,generated:"a".repeat(64)};
+  const context = {generated:order.generated,regenerated:true,imports:new Map(),surfaces:new Map([["a.js",new Set(["home"])]])};
+  assert.ok(mapOnly(order,me,other,context));
+  assert.ok(!mapOnly(order,me,other,{...context,regenerated:false}));
+  assert.ok(!mapOnly(order,me,{...other,headFull:me.headFull},context));
+  assert.ok(!mapOnly(order,me,{...other,files:me.files},context));
+  assert.ok(!mapOnly(order,{...me,dependsOn:[1]},other,context));
+  context.imports.set("a.js",new Set(["b.js"]));
+  assert.ok(!mapOnly(order,me,other,context));
+  context.imports.clear();
+  context.surfaces.set("b.js",new Set(["home"]));
+  assert.ok(!mapOnly(order,me,other,context));
+});
