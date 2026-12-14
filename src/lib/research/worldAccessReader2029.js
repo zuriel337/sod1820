@@ -1,3 +1,4 @@
+import { fullContentCardDateLabel } from "./contentCardDate2029.js";
 // One page of the World reader. Components receive admitted destinations, never a query builder.
 import { getPublicResearchClient, researchReaderForMode, PROJECTOR_MODE } from "./researchViewMode.js";
 import { numberPageHref } from "./numberPageAddress.js";
@@ -35,7 +36,6 @@ export const management = { records: "מחקר בכל המצבים", raw: "הו�
 const number = value => /^\d+$/.test(value) ? numberPageHref(value) : null;
 const topic = slug => slug ? "/topic/" + encodeURIComponent(slug) : null;
 
-const shortDate = value => value && Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString("he-IL") : null;
 export const actions = {
   number:"לחקירת המספר", expression:"לביטוי ולשיטות החישוב", verse:"לדף המספר",
   entity:"לקשרי הישות",contributor:"לספריית החוקר",post:"לקריאת הפוסט",message:"להודעה המלאה",
@@ -98,7 +98,7 @@ async function videoCards(client, assets, signal) {
     const poster = result.thumb_url || publicNowMediaHref(row.thumb_url) || publicNowMediaHref(row.poster_url);
     return { id, title: cleanTitle(result.title), video, poster, external, drive, href: result.redirectHref || "/video/" + id,
       action: result.redirectHref ? "לפוסט עם הסרטון" : actions.video,
-      note: [result.author || result.credit,shortDate(result.first_seen_at),
+      note: [result.author || result.credit,fullContentCardDateLabel(result.first_seen_at),
         video ? "וידאו באתר" : external ? link.host : drive ? "קובץ ב־Google Drive · תמונת הפוסט" : "צפייה במקור"].filter(Boolean).join(" · ") };
   };
 }
@@ -157,7 +157,7 @@ async function readAccessPage(family, page, admin, search, signal, chapter) {
           id: s.key, title: s.label, note: s.writerLabel || s.publisherLabel,
           detail: (await fetchContentSeriesMembers2029(s.key, { limit: 2, client, signal })).map(r => cleanTitle(r.title)).join(" · "),
           href: "/2029/posts?series=" + encodeURIComponent(s.key) })))
-        : (await readWorldPublicPeopleIndex(client)).people.map(p => ({ id: p.id, title: p.displayName, note: p.role, avatar: p.avatar, detail: ["ספריית החוקר",p.updatedAt && "עדכון פרטי החוקר " + shortDate(p.updatedAt)].filter(Boolean).join(" · "), href: p.sourceHref })))
+        : (await readWorldPublicPeopleIndex(client)).people.map(p => ({ id: p.id, title: p.displayName, note: p.role, avatar: p.avatar, detail: ["ספריית החוקר",p.updatedAt && "עדכון פרטי החוקר " + fullContentCardDateLabel(p.updatedAt)].filter(Boolean).join(" · "), href: p.sourceHref })))
         .filter(r => r.title.includes(search));
       return { total: rows.length, items: rows.slice(from, from + size) };
     }
@@ -203,7 +203,7 @@ async function readAccessPage(family, page, admin, search, signal, chapter) {
       query = select("posts", "id,slug,title,author,source,link,wp_id,tags,home_hidden,date,created_at,excerpt,verified,categories")
         .or(publicPostOnlyFilter()).or("home_hidden.is.null,home_hidden.eq.false")
         .or("source.is.null,source.not.in.(web,gpt-draft)");
-      map = r => { const entry = postRowToWorldUpdate(r); return { title: cleanTitle(entry?.label), href: entry?.href, detail: cleanTitle(r.excerpt).slice(0,280) || r.categories?.join?.(" · "), note: [r.author,shortDate(r.date), r.verified ? "אומת" : "פורסם"].filter(Boolean).join(" · ") }; };
+      map = r => { const entry = postRowToWorldUpdate(r); return { title: cleanTitle(entry?.label), href: entry?.href, detail: cleanTitle(r.excerpt).slice(0,280) || r.categories?.join?.(" · "), note: [r.author,fullContentCardDateLabel(r.date), r.verified ? "אומת" : "פורסם"].filter(Boolean).join(" · ") }; };
       break;
     case "cipher":
       field = "title";

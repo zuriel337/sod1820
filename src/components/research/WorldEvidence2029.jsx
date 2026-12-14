@@ -1,3 +1,4 @@
+import { fullContentCardDateLabel } from "../../lib/research/contentCardDate2029.js";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import { useRememberedOpen } from "../../lib/returnPlace2029.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -19,6 +20,12 @@ import { applicableClaimCheck } from "../../lib/research/worldFindingClusters.js
 import { recordedFindingCalculation } from "../../lib/research/zviFindingEvidence.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import { publicStorageMedia } from "../../lib/mediaEgressGuard.js";
+
+const sourceClock = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", timeStyle: "medium" });
+function sourceTimestamp(value) {
+  const date = fullContentCardDateLabel(value);
+  return date && value.length > 10 ? date + " · " + sourceClock.format(new Date(value)) : date;
+}
 
 export { cleanTitle } from "../../lib/research/worldLandingNavigation.js";
 
@@ -91,7 +98,7 @@ export function SourceEvidence({ source }) {
   const [failed,setFailed] = React.useState(null);
   if (!source) return null;
   return <div data-evidence="source" style={{ overflowWrap: "anywhere" }}>
-    <small>{[source.attribution,source.createdAt && new Date(source.createdAt).toLocaleDateString("he-IL"),"הודעת מקור"].filter(Boolean).join(" · ")}</small>
+    <small>{[source.attribution,fullContentCardDateLabel(source.createdAt),"הודעת מקור"].filter(Boolean).join(" · ")}</small>
     {source.text && <div style={{ whiteSpace: "pre-wrap" }}>{source.text.length > 330 ? source.text.slice(0,330) + "…" : source.text}</div>}
     {m?.kind === "image" && <img onError={() => setFailed(m.href)} src={m.href} loading="lazy" alt="תמונה בהודעה" style={{ maxWidth:"100%",height:245,objectFit:"contain" }} />}
     {m?.kind === "video" && <video onError={() => setFailed(m.href)} src={m.href} controls playsInline preload="none" style={{ width:"100%", aspectRatio:"16/9" }} />}
@@ -286,7 +293,7 @@ function ClaimSource({ entry, current, comparison = false }) {
   const { row, source, duplicateOf, reason, sameIdentity } = entry;
   const [open, toggle] = useRememberedOpen("claim-source-" + current + "-" + row.id, false);
   const status = researchPublicStatusPresentation(row.status)?.label || row.status;
-  const time = source.created_at && new Date(source.created_at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"});
+  const time = sourceTimestamp(source.created_at);
   const media = publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url);
   return <li id={"claim-source-"+row.id} data-world-return-anchor="" data-claim-item={row.id}>
     <details open={open} onToggle={toggle}>
@@ -389,7 +396,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
       attachment={selected.projection.documentedTreeAttachment?.targetNodeId}/>}
     {source ? <article className="sod29-card" id="study-source" data-study-source="" tabIndex={-1} style={{scrollMarginTop:115}}>
       <h3>הודעת המקור</h3>
-      <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {new Date(source.created_at).toLocaleString("he-IL",{timeZone:"Asia/Jerusalem"})} · שעון ישראל</div>
+      <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
       <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
       {(source.image_url || source.thumb_url) && <SourceEvidence source={{
