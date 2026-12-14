@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 import { DISCOVERY_SCENES, DISCOVERY_POST } from "./discoveryScenes2029.js";
 import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
+import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import "./discoveryTicker2029.css";
 
 const STEP_MS = 7000;
@@ -12,19 +13,58 @@ const STEP_MS = 7000;
 const REGULAR = "רגיל";
 const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST }) {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = scenes.length;
+export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false }) {
+  const feed = React.useContext(SystemFeedContext2029);
+  const rows = feed?.discoveryRows;
+  const visible = React.useMemo(() => compact && rows?.length ? [...rows, ...scenes] : scenes, [compact, rows, scenes]);
+  const [stopped, setStopped] = useState(false);
+  const [hidden, setHidden] = useState(false);
   useEffect(() => {
-    if (paused || count < 2 || reducedMotion()) return undefined;
-    const timer = setInterval(() => setIndex(value => (value + 1) % count), STEP_MS);
+    if (typeof document === "undefined") return;
+    const m = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    const update = () => setHidden(document.hidden || m?.matches);
+    update();
+    document.addEventListener("visibilitychange", update);
+    m?.addEventListener?.("change", update);
+    return () => { document.removeEventListener("visibilitychange", update); m?.removeEventListener?.("change", update); };
+  }, []);
+  const [current, setCurrent] = useState(null);
+  const index = Math.max(0, visible.findIndex(row => row.id === current));
+  const [paused, setPaused] = useState(false);
+  const count = visible.length;
+  useEffect(() => {
+    if (paused || stopped || hidden || count < 2 || reducedMotion()) return undefined;
+    const timer = setInterval(() => setCurrent(visible[(index + 1) % count].id), STEP_MS);
     return () => clearInterval(timer);
-  }, [paused, count]);
+  }, [paused, stopped, hidden, count, index, visible]);
   if (!count) return null;
-  const scene = scenes[index % count];
-  const href = publicPostUnitHref(post, scene.station);
-  const go = step => setIndex(value => (value + step + count) % count);
+  const scene = visible[index % count];
+  const href = scene.href || publicPostUnitHref(post, scene.station);
+  const go = step => setCurrent(id => {
+    const previous = Math.max(0, visible.findIndex(row => row.id === id));
+    return visible[(previous + step + count) % count].id;
+  });
+  if (compact) return <div className="dt29-strip" role="group" aria-roledescription="carousel"
+    aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
+    onMouseEnter={e => { if (e.nativeEvent?.sourceCapabilities?.firesTouchEvents !== true) setPaused(true); }}
+    onMouseLeave={() => setPaused(false)} onFocus={e => { if (e.target.matches(":focus-visible")) setPaused(true); }}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
+    <Link to="/#hl29-now" className="dt29-brand" onClick={event => {
+      const target = document.getElementById("hl29-now");
+      if (target && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+        event.preventDefault(); target.scrollIntoView({block:"start"});
+      }
+    }}>העת הזאת</Link>
+    {scene.value ? <GemValue2029 className="dt29-primary" value={scene.value} phrase={scene.words?.[0]?.text} method={scene.words?.[0]?.method}/> : null}
+    <Link className="dt29-link" to={href} title={scene.headline} aria-live="off">
+      {scene.code && <small>קוד המציאות · </small>}{scene.family ? "סוד הזוג והבבואה" : scene.headline}
+      {scene.words?.[0]?.method === "מסתתר" && <small> · מסתתר</small>}
+    </Link>
+    <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
+    <button type="button" className="dt29-stop" onClick={() => { setStopped(!stopped); setPaused(false); }}
+      aria-label={stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped}>{stopped ? "◀" : "Ⅱ"}</button>
+    <button type="button" onClick={() => go(1)} aria-label="הגילוי הבא">‹</button>
+  </div>;
   return <div className="dt29" role="group" aria-roledescription="carousel" aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
     <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
