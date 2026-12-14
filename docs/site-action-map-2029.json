@@ -1568,6 +1568,7 @@
    ],
    "tests": [
     "test/footer-2029.test.mjs",
+    "test/now-publications-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -3035,6 +3036,7 @@
     "convergence_meter",
     "convergences_for_author",
     "fn_anagrams_engine",
+    "fn_maftech_decompose",
     "fn_method_profile",
     "fn_method_value",
     "fn_name_in_tanach",
@@ -3121,8 +3123,10 @@
     "הפעל התראות",
     "הצג את העולם בלי מיקוד",
     "הקודם",
+    "הקריאה נכשלה · נסו שוב",
     "התחל ב־878",
     "חיבורים מתועדים לעץ",
+    "חיפוש",
     "חיפוש בהמשך המקורות",
     "חיפוש ואינדקס בעולם",
     "חיפוש ממצאים",
@@ -3137,10 +3141,12 @@
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
+    "מעבר לעמוד",
     "מעקב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "מקור מדויק",
+    "ניסיון חוזר לקריאת המקורות שלא נטענו",
     "ניסיון נוסף",
     "נסה שוב",
     "נסה שוב לקרוא מקורות",
@@ -3153,6 +3159,7 @@
     "סגירת חלונית הפרטים",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
+    "פתיחת כלי האותיות למילה",
     "פתיחת קשרי העץ של הציר",
     "פתיחת קשרים מתועדים",
     "רגיל",
@@ -8052,6 +8059,14 @@
    ],
    "tests": []
   },
+  "fn_maftech_decompose": {
+   "routes": [
+    "/world"
+   ],
+   "tests": [
+    "test/world-capability-navigation-337.test.mjs"
+   ]
+  },
   "world_gematria_lexical_lookup_v1": {
    "routes": [
     "/world",
@@ -8508,9 +8523,9 @@
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 50,
+   "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 143
+   "buttonLabels": 148
   },
   "community": {
    "routes": 9,
