@@ -33,3 +33,39 @@ export const DISCOVERY_AXIS = Object.freeze([
   Object.freeze({ id: "axis-found", temporalRole: "discovered", date: "2026-12-07", label: "נמצא: 612 מול 216, מניין גבורה", unit: FLIP_STATION }),
   Object.freeze({ id: "axis-occurred", temporalRole: "occurred", date: "2026-12-06", label: "איזנקוט הודיע לנשיא כי עלה בידו להרכיב ממשלה", unit: null }),
 ]);
+
+const FAMILY_SOURCE = "gallery_images:9013cfb2-55d0-4513-b971-f30902330f5e";
+
+// A lens over the frame's admitted rows, never a second inventory or poller.
+// Publication order is the reader's stream_at order. An event date is not an arrival.
+export function discoveryScenes2029(site, posts = [], now = Date.now()) {
+  const entries = [];
+  const seen = new Set();
+  const published = row => row?.sourceKind === "post" && row.publicState === "published_source_representation"
+    && row.id === row.sourceRef?.replace("posts:", "post:") && /^\/post\/[^/?#]+/.test(row.postHref || "")
+    && Date.parse(row.sourcePublishedAt) <= now;
+  const sources = posts.filter(published);
+  const serbia = sources.find(p => p.sourceRef === "posts:5164" && p.postHref.includes("serbia-factory-explosion-baric-ezekiel"));
+  for (const item of site?.discoveryItems || []) {
+    if (item?.publicState !== "published_gallery_update" || item.sourceKind !== "gallery_update" ||
+        !item.mediaHref || !item.href?.startsWith("/world?view=gallery&") ||
+        !item.streamAddedAt || !(Date.parse(item.streamAddedAt) <= now) ||
+        seen.has(item.sourceRef) || !item.label) continue;
+    seen.add(item.sourceRef);
+    const numbers = [...new Set([item.primaryValue, ...(item.relatedValues || [])].filter(n => Number.isSafeInteger(n) && n > 0))];
+    const family = item.sourceRef === FAMILY_SOURCE && item.primaryValue === 16 && [16,160,1600].every(n => numbers.includes(n));
+    entries.push({id:item.sourceRef, headline:item.label, value:item.primaryValue || numbers[0], numbers,
+      href:item.href, at:item.streamAddedAt, family, story:family ? serbia?.postHref : null});
+  }
+  // Keep the distinct dated readings and station links even outside the recent gallery window.
+  for (const post of sources) {
+    if (seen.has(post.sourceRef) || post.sourceRef === "posts:5107" || post.sourceRef === serbia?.sourceRef) continue;
+    if (!post.tags?.some(tag => ["מפת המציאות","קוד המציאות","העת הזאת"].includes(tag))) continue;
+    const numbers = post.tags.filter(tag => /^[1-9]\d{0,5}$/.test(tag)).map(Number);
+    if (!numbers.length || !post.label) continue;
+    seen.add(post.sourceRef);
+    entries.push({id:post.sourceRef, headline:post.label, href:post.href || post.postHref, at:post.sourceUpdate?.at || post.sourcePublishedAt,
+      numbers:[...new Set(numbers)], value:numbers[0], code:post.tags.includes("קוד המציאות")});
+  }
+  return entries.sort((a,b) => Date.parse(b.at) - Date.parse(a.at));
+}

@@ -108,6 +108,8 @@ export function publicGalleryToSystemItem(row) {
   return { id: `gallery:${row.id}`, kind: "source", sourceKind: "gallery_update", sourceLabel: "זרם המציאות",
     label: label.slice(0, 160), fullText: text(row.description || row.name), mediaHref: publicNowMediaHref(row.image_url), creator: "זרם המציאות", at,
     arrivalAt: at, streamAddedAt: date(row.stream_at), recordedAt: date(row.created_at), occurredAt: date(row.occurred_at),
+    primaryValue: Number.isSafeInteger(row.primary_value) ? row.primary_value : null,
+    relatedValues: Array.isArray(row.all_values) ? row.all_values.filter(Number.isSafeInteger) : [],
     sourceRef: `gallery_images:${row.id}`, publicState: "published_gallery_update",
     href: gallerySourceHref2029(Number(row.wp_gallery_id), row.id), researchCount: 0, numbers: [] };
 }
@@ -166,7 +168,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
     .eq("status", "published").eq("visibility", "public").or("home_hidden.is.null,home_hidden.eq.false").not("slug", "is", null)
     .order("library_published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(6)).then(rows => ({ rows }), error => ({ error }));
-  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id")
+  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id,primary_value,all_values")
     .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
     .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
   if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
@@ -176,7 +178,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
       .eq("status", "live").eq("page_only", false).eq("channel", channel)
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12))),
-    read(galleryQuery.limit(10)),
+    read(galleryQuery.limit(siteUpdatesOnly ? 40 : 10)),
   ]);
   const seriesResults = await seriesRead;
   const catalogResult = await catalogRead;
@@ -204,5 +206,8 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const catalogState = { source: "series-posts", status: catalogResult.error ? "failed" : catalogResult.catalog.series.some(series => series.readState === "failed") ? "failed" : catalogItems.length ? "read" : "measured_empty" };
   const cipherItems = cipherResult.rows ? cipherResult.rows.map(publicCipherToSystemItem).filter(Boolean) : [];
   const cipherState = { source: "ciphers", status: cipherResult.error ? String(cipherResult.error?.code) === "42501" ? "access_filtered" : "failed" : cipherItems.length ? "read" : "measured_empty" };
-  return { items: [...seriesItems, ...channelItems.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
+  // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
+  const discoveryItems = siteUpdatesOnly ? channelItems : [];
+  const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
+  return { discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }

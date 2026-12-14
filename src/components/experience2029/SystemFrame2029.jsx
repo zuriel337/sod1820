@@ -62,6 +62,7 @@ const PublicPostNavigation2029 = React.lazy(loadPostNavigation);
 const InspectProjection = React.lazy(() => import("./InspectProjection2029.jsx"));
 const SelectedRoyalItem2029 = React.lazy(() => import("./SelectedRoyalItem2029.jsx"));
 const GlobalLivingRibbon2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx"));
+const DiscoveryTicker2029 = React.lazy(() => import("./DiscoveryTicker2029.jsx"));
 const FrameVideo2029 = React.lazy(() => import("./PostLatestUpdates2029.jsx").then(module => ({ default: module.LeadUpdate })));
 const LivingRibbonDetail2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx").then((module) => ({ default: module.LivingRibbonDetail2029 })));
 // ZURIEL 12.11.2026: the header verse line («הנה אנכי שולח לכם את אליה הנביא…») is hidden on every page. One switch: set true to show it again.
@@ -789,7 +790,8 @@ function SystemFrame2029Body({
   const [transient, setTransient] = useState(null);
   const chatStory = storyStage >= 3 && location.pathname === "/community/chat" && !worldLocked;
   const outsideNowStory = !worldLocked && storyStage >= 2 && surface === "home" ? "home" : chatStory ? "chat" : null;
-  const feed = useSystemFeed2029({ enabled: surface !== "control", nowOpen: transient?.kind === TRANSIENT.ATTENTION, homeStrip: chatStory || (surface === "home" && !(corePublicViewer && worldLocked)), afterContent: surface !== "home" });
+  const discoveries = surface !== "control" && !worldLocked;
+  const feed = useSystemFeed2029({ discoveries, enabled: surface !== "control", nowOpen: transient?.kind === TRANSIENT.ATTENTION, homeStrip: chatStory || (surface === "home" && !(corePublicViewer && worldLocked)), afterContent: surface !== "home" });
   // The logo opens and closes the navigation rail (click, Enter or Space). Hover only highlights; nothing moves.
   const [toolDock, setToolDock] = useState(null);
   const [systemDockMode, setSystemDockMode] = useState(false);
@@ -1633,6 +1635,9 @@ function SystemFrame2029Body({
             </div>
             </div>
           </header>
+          {surface !== "control" ? <div className="sod29-discovery-slot" aria-label="העת הזאת" role="region">
+            <React.Suspense fallback={null}><DiscoveryTicker2029 compact /></React.Suspense>
+          </div> : null}
           {LIVING_RIBBON_VISIBLE_2029 ? <React.Suspense fallback={null}><GlobalLivingRibbon2029 /></React.Suspense> : null}
           </div>
 

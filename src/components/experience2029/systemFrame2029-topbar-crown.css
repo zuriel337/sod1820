@@ -251,3 +251,14 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 .sod29-root[data-frame-reduced-motion="true"] .sod29-crown-dip,
 .sod29-root[data-frame-reduced-motion="true"] .sod29-header-crown img { transition: none; }
 .sod29-root[data-frame-reduced-motion="true"] .sod29-header-crown:hover img { transform: translateX(-50%); }
+
+/* Reserve the entire strip before its deferred chunk arrives. Keep the crown's arc and menus clear. */
+.sod29-discovery-slot {
+  position: sticky; top: calc(var(--sod-review-offset,0px) + var(--s29-bar-h));
+  z-index: 37; block-size: 46px; min-inline-size: 0; background: var(--s29-frame);
+}
+.sod29-root:has(.sod29-discovery-slot) {
+  --s29-discovery-offset: calc(var(--sod-review-offset,0px) + var(--s29-bar-h) + var(--s29-bar-reserve) + 54px);
+}
+.sod29-root .sod29-main :is(#hl29-now,#discovery-focus) { scroll-margin-block-start: var(--s29-discovery-offset); }
+.sod29-root .sod29-content :target { scroll-margin-block-start: var(--s29-discovery-offset); }

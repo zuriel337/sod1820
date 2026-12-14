@@ -505,9 +505,9 @@ export default function HomeLiving2029({
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
+    <ThisTime />
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
-    <ThisTime />
     <Videos videos={videoModels} href={videosHref} />
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
