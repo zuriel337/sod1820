@@ -44,11 +44,12 @@ export default function CommunityChatTransition2029Page() {
   return <Chat />;
 }
 
-function Chat({ leadingContent = null }) {
+function Chat({ leadingContent = null, statistics }) {
   const [params] = useSearchParams();
   const showStories = ChatStories && !["thread", "reply", "path", "claim", "member", "memberCard"].some(k => params.has(k));
   return <CommunityLive2029
     leadingContent={<>{leadingContent}{showStories ? <React.Suspense fallback={null}><ChatStories /></React.Suspense> : null}</>}
+    statistics={statistics}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}
   />;

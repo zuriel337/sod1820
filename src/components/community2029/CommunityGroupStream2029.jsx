@@ -10,6 +10,7 @@ import { splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
 import "../experience2029/royal2029.css";
+import CommunityStats2029 from "./CommunityStats2029.jsx";
 import "./communityGroupStream2029.css";
 
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
@@ -60,16 +61,21 @@ export default function CommunityGroupReview({Chat}) {
   useEffect(() => {
     if (!groups && showTabs) lastChat.current = pathname + search;
   }, [groups, showTabs, pathname, search]);
+  // Activity can retain hidden DOM until the next idle render. Mount the strip only once.
+  const [chatSlot, setChatSlot] = useState(null);
+  const [groupSlot, setGroupSlot] = useState(null);
+  const slot = groups ? groupSlot : showTabs ? chatSlot : null;
   const [seen, setSeen] = useState(groups);
   const [chatSeen, setChatSeen] = useState(!groups);
   useEffect(() => { if (groups) setSeen(true); else setChatSeen(true); }, [groups]);
   return <>
+    <CommunityStats2029 enabled={groups || showTabs} slot={slot}/>
     {(chatSeen || !groups) && <React.Activity mode={groups ? "hidden" : "visible"}>
-      <Chat leadingContent={showTabs ? <CommunityEntry pathname={pathname} /> : null} />
+      <Chat statistics={showTabs ? <div className="community-stats-slot" ref={setChatSlot}/> : undefined} leadingContent={showTabs ? <CommunityEntry pathname={pathname} /> : null} />
     </React.Activity>}
     {(seen || groups) && <React.Activity mode={groups ? "visible" : "hidden"}>
       <Sod2029Shell surface="community" title="קהילה" introVariant="none" pageOwnsEmblem>
-        <Stream hash={streamHash} pathname={pathname} chatHref={lastChat.current}/>
+        <Stream statistics={<div className="community-stats-slot" ref={setGroupSlot}/>} hash={streamHash} pathname={pathname} chatHref={lastChat.current}/>
       </Sod2029Shell>
     </React.Activity>}
   </>;
@@ -148,7 +154,7 @@ function GroupMessage({item, choose, focused}) {
   </article>;
 }
 
-function Stream({hash,pathname,chatHref}) {
+function Stream({hash,pathname,chatHref,statistics}) {
   const [page,setPage] = useState({});
   const [loading,setLoading] = useState(true);
   const [focus,setFocus] = useState(null);
@@ -211,6 +217,7 @@ function Stream({hash,pathname,chatHref}) {
       <h1 style={{fontFamily:TYPEFACE.display}}>קהילת הרמז</h1>
       <p>הודעות מקור וממצאים מהעולם</p>
     </header>
+    {statistics}
     <div className="group-toolbar" ref={toolbar}>
       <div className="group-controls">
         <strong>{STREAM_SOURCES[group] || "כל המקורות"}</strong>
