@@ -1,3 +1,4 @@
+import { fullContentCardDateLabel } from "../../lib/research/contentCardDate2029.js";
 // Home shares the exact admitted objects and the frame's only rotating ticker.
 import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
@@ -47,7 +48,6 @@ function Family({ story }) {
   </>;
 }
 
-const shortDate = value => new Date(value).toLocaleDateString("he-IL",{day:"numeric",month:"numeric",year:"numeric",timeZone:"Asia/Jerusalem"});
 
 export default function DiscoverySection2029() {
   const feed = useContext(SystemFeedContext2029);
@@ -62,7 +62,7 @@ export default function DiscoverySection2029() {
     {focus ? <div className="dt29-grid">
       <article className="dt29-feature" id="discovery-focus" aria-live="polite">
         <div className="dt29-date"><span>✧ {focus.code ? "קוד המציאות" : focus.family ? "משפחת המספרים" : "מוקד הגילוי"}</span>
-          <time dateTime={focus.at}>{shortDate(focus.at)}</time></div>
+          <time dateTime={focus.at}>{fullContentCardDateLabel(focus.at)}</time></div>
         {focus.value ? <Art n={focus.value} /> : null}
         <div className="dt29-copy">
           <h3>{focus.family ? "סוד הזוג והבבואה" : focus.headline}</h3>
@@ -76,7 +76,7 @@ export default function DiscoverySection2029() {
         <ol>{rows.map(row => <li key={row.id} data-current={row === focus}>
           {row.value ? <GemValue2029 value={row.value} className="dt29-seal" /> : <span aria-hidden="true">✧</span>}
           <div><Link to={row.href}>{row.family ? "משפחת המספרים · סוד הזוג והבבואה" : row.headline}</Link>
-            <small>{row.code ? "קוד המציאות · " : ""}{shortDate(row.at)}</small></div>
+            <small>{row.code ? "קוד המציאות · " : ""}{fullContentCardDateLabel(row.at)}</small></div>
           <button type="button" aria-label={"הצגה במוקד · " + row.headline} aria-controls="discovery-focus" aria-pressed={row === focus}
             onClick={() => { select(row.id); document.getElementById("discovery-focus")?.scrollIntoView({block:"start"}); }}>←</button>
         </li>)}</ol>
