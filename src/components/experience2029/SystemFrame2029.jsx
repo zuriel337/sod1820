@@ -10,7 +10,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Palette2029Provider, use2029Palette } from "../../lib/palette2029.js";
 import { setThemePreset, useThemePreset } from "../../lib/themePreset2029.js";
 import { BRAND_LOCKUP_2029, BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
@@ -707,6 +707,7 @@ function SystemFrame2029Body({
 }) {
   useKeyboardClearance2029();   // the bottom bar steps aside while the on-screen keyboard is open
   const location = useLocation();
+  const navigationType = useNavigationType();
   const recordTimeMode = surface === "home" ? "relative" : "bilingual";
   const navigate = useNavigate();
   const research = useResearch();
@@ -1005,21 +1006,25 @@ function SystemFrame2029Body({
   }, [navigate, preserveReturnFor, completeSurfaceEntry]);
 
   useEffect(() => {
-    // The Companion's existing public source shortcuts can arrive before the
-    // lazy World source section mounts. Finish that same anchor navigation once.
-    if (surface !== "world" || location.hash !== "#world-public-content-map") return undefined;
+    // Finish a lazy source jump once. RouteScrollReset owns the saved position on Back.
+    const home = surface === "home" && location.hash === "#hl29-now" && discoveries;
+    if (!home && (surface !== "world" || location.hash !== "#world-public-content-map")) return undefined;
+    if (home && navigationType === "POP" && location.key !== "default") return undefined;
     let frame;
     let observer;
     const revealSourceSection = () => {
-      const section = document.getElementById("world-public-content-map");
+      const section = document.getElementById(home ? "hl29-now" : "world-public-content-map");
       if (!section || !section.getClientRects().length) return false;
+      // Latest posts and ciphers above the target share one busy marker.
+      if (home && section.previousElementSibling?.getAttribute("aria-busy") === "true") return false;
       observer?.disconnect();
       frame = window.requestAnimationFrame(() => section.scrollIntoView({ block: "start", behavior: "instant" }));
       return true;
     };
     if (!revealSourceSection()) {
       observer = new MutationObserver(revealSourceSection);
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true,
+        ...(home ? { attributeFilter: ["aria-busy"] } : {}) });
     }
     const timeout = window.setTimeout(() => observer?.disconnect(), 5000);
     return () => {
@@ -1027,7 +1032,7 @@ function SystemFrame2029Body({
       window.clearTimeout(timeout);
       if (frame != null) window.cancelAnimationFrame(frame);
     };
-  }, [surface, location.hash, location.key]);
+  }, [surface, location.hash, location.key, discoveries, navigationType]);
 
   const returnExact = useCallback(() => {
     setTransient(null);
