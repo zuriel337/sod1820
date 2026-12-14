@@ -32,12 +32,12 @@ function CommunityEntry({groups = false, pathname, chatHref = pathname}) {
     onKeyDown={event => {
       if (menu && event.key === "Escape") { setMenu(false); button.current.focus(); }
     }}>
-    <div className="group-entry">
-      <button type="button" className="group-toggle" aria-expanded={groups}
+    <div className="r29-btn-group group-entry">
+      <button type="button" className="r29-btn is-quiet group-toggle" aria-expanded={groups}
         onClick={() => { setMenu(false); navigate(groups ? chatHref : stream); }}>
         <Icon name="layers" size={21}/>קהילת הרמז<span aria-hidden="true"/>
       </button>
-      <button type="button" className="group-menu" ref={button} aria-expanded={menu}
+      <button type="button" className="r29-btn is-quiet group-menu" ref={button} aria-expanded={menu}
         onClick={() => setMenu(!menu)}>תפריט הקהילה</button>
     </div>
     {menu && <nav aria-label="אזורי הקהילה">
