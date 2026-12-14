@@ -34,7 +34,7 @@ function HistoricalForumDiscussions() {
 const ChatStories = typeof __OR_GEULA_CHAT_STORY_REVIEW__ !== "undefined" && __OR_GEULA_CHAT_STORY_REVIEW__
   ? React.lazy(() => import("../components/experience2029/HomeOrGeulaStories2029.jsx").then(m => ({ default: m.ChatStories2029 }))) : null;
 
-const GroupReview = typeof __ROYAL_GROUP_REVIEW__ !== "undefined" && __ROYAL_GROUP_REVIEW__
+const GroupReview = import.meta.env?.ROYAL_GROUP_REVIEW === true
   ? React.lazy(() => import("../components/community2029/CommunityGroupStream2029.jsx")) : null;
 
 export default function CommunityChatTransition2029Page() {

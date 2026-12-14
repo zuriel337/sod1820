@@ -29,7 +29,7 @@ for (const script of ["test-legacy-retired", "test-one-tree-content-contract"]) 
 }
 const { build } = await import("vite");
 await build({ define: {
-  __ROYAL_GROUP_REVIEW__: "true",
+  "import.meta.env.ROYAL_GROUP_REVIEW": "true",
   __OR_GEULA_CHAT_STORY_REVIEW__: "true",
   __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "false",
   "import.meta.env.VITE_PUBLIC_READING_RELEASE": JSON.stringify(PUBLIC_READING_PROFILE_ID),

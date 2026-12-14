@@ -21,7 +21,7 @@ export function sourceOccurrenceElementId(sourceRef) {
 export function worldChannelOccurrenceHref(sourceRef, { at = null, focusedFinding = null, via = null } = {}) {
   const id = channelUpdateOccurrenceId(sourceRef);
   if (!id) return null;
-  if (typeof __ROYAL_GROUP_REVIEW__ !== "undefined" && __ROYAL_GROUP_REVIEW__
+  if (import.meta.env?.ROYAL_GROUP_REVIEW === true
     && via === "now" && !focusedFinding && typeof at === "string" && Number.isFinite(Date.parse(at)))
     return "/community/chat#groups/" + id + "/" + Date.parse(at);
   const params = new URLSearchParams({ view: "sources", read: "message", sourceRef: `channel_updates:${id}` });
