@@ -129,7 +129,7 @@ html[data-theme-2029="dark"] .dt29 { --dt-letters: #FFE23A; } /* the same relati
 .sod29-root:has(.sod29-discovery-slot) .els29-native-classic:not(.is-fullscreen) .els29-native-toolstrip {
   top: var(--s29-discovery-offset);
 }
-/* Reserve the fixed video card above the command island when scrolling to a selection. */
-.sod29-root:has(.h29-frame-video) .els29-native-classic:not(.is-fullscreen) {
+/* Reserve space before the lazy video card can mount over a scrolled selection. */
+.sod29-root:has(.sod29-discovery-slot) .els29-native-classic:not(.is-fullscreen) {
   --els29-controls-clearance: calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px) + 88px);
 }
