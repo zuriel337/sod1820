@@ -1,0 +1,165 @@
+// Stage C is a projection of research_contributions. Subject identity selects
+// roots only. All descendants and reactions still belong to the message UUID.
+import { groupRowEligible, REALITY } from "./communityGroupStream2029.js";
+import { COMMUNITY_THREAD_UUID as UUID } from "./communityThreadFocus.js";
+import { fetchCommunityMessagePath, fetchCommunityReply, fetchCommunityThread, publishCommunityMessage } from "./communityArchive.js";
+import { RESEARCH_VERIFIED_PUBLIC_STATUSES } from "../research/researchObjectPresentation.js";
+import { normalizePostCommunityComment, POST_COMMENT_MAX, POST_COMMENT_ORIGIN } from "../../components/experience2029/postComments2029.js";
+import { addContribution } from "../contributions.js";
+import { appendMessageQuote, appendMessageText } from "./messageFormatting.js";
+
+const valid = id => typeof id === "string" && UUID.test(id);
+const subject = (type, id, extra) => valid(id) ? { type, id, ...extra } : null;
+const sourceId = ref => typeof ref === "string" && ref.startsWith("channel_updates:") ? ref.slice("channel_updates:".length) : null;
+const kinds = new Set(["channel_update", "research_object", "els"]);
+const known = target => kinds.has(target?.type) && valid(target.id);
+
+export function findingSubject(row) {
+  if (row?.humanGateVerified !== true || !RESEARCH_VERIFIED_PUBLIC_STATUSES.includes(row.publicationState)
+      || !row.findingRef || !row.sourceRef || (row.findingHref ?? row.href) !== "/world?finding=" + row.id) return null;
+  return subject("research_object", row.id);
+}
+
+export function sourceSubject(item) {
+  const id = sourceId(item?.sourceRef);
+  if (!valid(id)) return null;
+  if (groupRowEligible(item)) return subject("channel_update", id, { group:item.sourceGroup.key });
+  if (item.channel === REALITY && Number.isFinite(Date.parse(item.arrivalAt))
+      && item.sourceKind === "channel_update" && item.publicState === "published_channel_update"
+      && item.id === "channel:" + id && (!item.expiresAt || Date.parse(item.expiresAt) > Date.now()))
+    return subject("channel_update", id, { group:item.channel });
+  return null;
+}
+
+// The writer's public catalogue has already discarded non-public rows. Only
+// its exact primary occurrence can open a discussion, never a sibling or author.
+export function catalogSubject(item) {
+  const id = sourceId(item?.sourceRef);
+  if (!valid(id) || !["live","approved","published","public","on"].includes(item.publicationState)
+      || !item.href?.startsWith("/world?")) return null;
+  const refs = new URLSearchParams(item.href.split("?")[1].split("#")[0]).getAll("sourceRef");
+  return refs.length === 1 && refs[0] === item.sourceRef ? subject("channel_update",id) : null;
+}
+
+export function cipherSubject(id, slug) {
+  return subject("els", id, { slug });
+}
+
+export async function readPublicCipherTarget(id, slug, options) {
+  if (!valid(id) || typeof slug !== "string" || !slug || slug.length > 250) return null;
+  const { fetchPublicLibraryItem2029 } = await import("../research/publicLibraryContinuity2029.js");
+  const item = await fetchPublicLibraryItem2029("codes",slug,options);
+  return item?.tier === "library" && item.sourceKind === "published_saved_cipher" && item.id === id
+    && item.slug === slug && item.sourceRef === "els_records:" + id ? item : null;
+}
+
+// Gilui Yomi has one deliberately mapped historical chat. Never manufacture
+// a second thread from its title, the author's name or the displayed text.
+export function mappedRoot(target, items) {
+  if (target?.type !== "channel_update" || !known(target)) return null;
+  const matches = items.filter(t => t?.sourceKind === "community_thread"
+    && t.publicState === "published_community_thread" && t.sourceGroup?.key === "gilui-yomi"
+    && Array.isArray(t.sourceRefs) && t.sourceRefs.includes("channel_updates:" + target.id));
+  if (!matches.length) return null;
+  const id = matches[0].id?.split(":")[1];
+  if (matches.length !== 1 || !valid(id) || matches[0].id !== "community:" + id
+      || matches[0].href !== "/community/chat?thread=" + id) throw Error("ambiguous public thread");
+  return id;
+}
+
+export async function resolveDiscussion(target, client, signal) {
+  if (!known(target)) throw Error("unknown subject");
+  if (target.type !== "channel_update" || (target.group && target.group !== "gilui-yomi")) return target;
+  const { fetchSystemFeedPublicSources2029 } = await import("../research/systemFeedPublicSources2029.js");
+  const { items } = await fetchSystemFeedPublicSources2029({client,signal});
+  const root = mappedRoot(target, items);
+  // Do not offer another root if the public mapping is temporarily missing.
+  return { ...target, root, allowNew: false };
+}
+
+const visible = row => valid(row?.id) && row.status === "approved" && row.deleted_at === null && row.thread_hidden_at === null;
+const fields = "id,parent_id,origin,target_type,target_id,status,deleted_at,thread_hidden_at";
+function approved(client, target, origin) {
+  return client.from("research_contributions")
+    .select(fields + (origin === "els" ? ",body,author_name,author_user_id,created_at" : ""))
+    .eq("origin",origin).eq("target_type",target.type).eq("status","approved")
+    .is("deleted_at",null).is("thread_hidden_at",null);
+}
+
+export const ROOT_PAGE = 10;
+export async function readDiscussionRoots(target, client, offset = 0) {
+  if (!known(target)) throw Error("unknown subject");
+  if (target.root && !valid(target.root)) throw Error("invalid linked thread");
+  if (target.root) return { ids:[target.root], more:false };
+  const { data, error } = await approved(client,target,POST_COMMENT_ORIGIN)
+    .eq("target_id",target.id).is("parent_id",null)
+    .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+ROOT_PAGE);
+  if (error || !Array.isArray(data)) throw error || Error("discussion unavailable");
+  const rows = data.slice(0,ROOT_PAGE).filter(row => visible(row) && row.origin === POST_COMMENT_ORIGIN
+    && row.target_type === target.type && row.target_id === target.id && row.parent_id === null);
+  return { ids:[...new Set(rows.map(row => row.id))], more:data.length > ROOT_PAGE };
+}
+
+// Keep older ELS comments on their original IDs and reader boundaries. A
+// public slug is a read alias only after checking its unique UUID in the library.
+export async function readCipherHistory(target, client) {
+  if (target?.type !== "els" || !known(target)) return [];
+  const aliases = [target.id], slug = target.slug;
+  if (typeof slug === "string" && !valid(slug) && /^[^/\\?#\s,()"\u0000-\u001f]{1,200}$/.test(slug)) {
+    const { data, error } = await client.from("els_records").select("id,slug")
+      .eq("status","published").eq("visibility","public").eq("slug",slug).limit(2);
+    if (error) throw error;
+    if (data?.length === 1 && data[0].id === target.id && data[0].slug === slug) aliases.push(slug);
+  }
+  const {data,error} = await approved(client,target,"els").in("target_id",aliases)
+    .order("created_at",{ascending:true}).order("id",{ascending:true}).limit(200);
+  if (error || !Array.isArray(data)) throw error || Error("history unavailable");
+  const byId = new Map(data.filter(r => visible(r) && r.origin === "els" && r.target_type === "els"
+    && aliases.includes(r.target_id) && normalizePostCommunityComment(r)).map(r => [r.id,r]));
+  return [...byId.values()].filter(row => {
+    const path = new Set();
+    for (let r = row; r; r = byId.get(r.parent_id)) {
+      if (path.has(r.id)) return false;
+      path.add(r.id);
+      if (r.parent_id === null) return true;
+    }
+    return false;
+  }).map(row => normalizePostCommunityComment(row));
+}
+
+export async function readDiscussionRoot(id, client) {
+  const row = await fetchCommunityThread(id,{client});
+  if (!row || row.id !== id || row.parentId || row.isDeleted || !row.body?.trim()) throw Error("thread unavailable");
+  return row;
+}
+
+// Recheck the relationship on submit. The normal composer, Auth and transport
+// remain authoritative. Never send a second request on failure or mint a mirror.
+export async function submitDiscussion(target, { text, parent, root }, client) {
+  if (!known(target)) throw Error("unknown subject");
+  const body = parent?.quote ? appendMessageText(appendMessageQuote("",parent.quote), text.trim()) : text.trim();
+  if (!text.trim() || body.length > POST_COMMENT_MAX) throw Error("invalid message");
+  if (parent) {
+    if (!valid(parent.id) || !valid(root) || parent.isDeleted) throw Error("invalid parent");
+    const path = await fetchCommunityMessagePath(parent.id,{client});
+    if (!path || path[0] !== root || path.length >= 30 || new Set(path).size !== path.length) throw Error("thread changed");
+    if (target.root) {
+      if (target.root !== root) throw Error("wrong thread");
+    } else {
+      const {data,error} = await approved(client,target,POST_COMMENT_ORIGIN)
+        .eq("target_id",target.id).eq("id",root).is("parent_id",null).limit(1);
+      const row = data?.[0];
+      if (error || !visible(row) || row.id !== root || row.target_id !== target.id
+          || row.target_type !== target.type || row.origin !== POST_COMMENT_ORIGIN || row.parent_id !== null) throw Error("wrong subject");
+    }
+    await readDiscussionRoot(root,client);
+    if (path.length > 1) {
+      const reply = await fetchCommunityReply(path.at(-2),parent.id,{client});
+      if (!reply || reply.isDeleted || !reply.body?.trim()) throw Error("reply unavailable");
+    }
+    return publishCommunityMessage({body,parentId:parent.id});
+  }
+  if (target.root || target.allowNew === false) throw Error("reply only");
+  if ((await readDiscussionRoots(target,client)).ids.length) throw Error("thread already started");
+  return addContribution({intent:"תגובה",origin:POST_COMMENT_ORIGIN,body,targetType:target.type,targetId:target.id});
+}

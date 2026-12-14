@@ -10,6 +10,7 @@ import { splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
 import "../experience2029/royal2029.css";
+import Discussion from "./CommunityDiscussion2029.jsx";
 import CommunityStats2029 from "./CommunityStats2029.jsx";
 import "./communityGroupStream2029.css";
 
@@ -85,27 +86,14 @@ function SourceContext({item}) {
   // The World reader accepts a timestamp only for a proven group source.
   const channel = item.sourceKind==="channel_update";
   const href = worldChannelOccurrenceHref(item.sourceRef, channel ? {} : {at:item.arrivalAt});
-  const [discussion, setDiscussion] = useState(null);
-  useEffect(() => {
-    if (sourceKey(item) !== "gilui-yomi") return;
-    const controller = new AbortController();
-    import("../../lib/research/systemFeedPublicSources2029.js")
-      .then(m => m.fetchSystemFeedPublicSources2029({signal:controller.signal}))
-      .then(({items}) => {
-        const thread = items.find(t => t.sourceKind === "community_thread" && t.sourceGroup.key === item.sourceGroup.key
-          && t.sourceRefs?.includes(item.sourceRef));
-        if (thread && !controller.signal.aborted) setDiscussion(thread);
-      }).catch(() => {});
-    return () => controller.abort();
-  }, [item]);
   return <div className="group-context">
     <span>{item.stateLabel}</span>
     <div className="sod29-action-row">
       {href && <Link className="r29-btn is-quiet" to={href} state={{returnTo:sourceReturnHref(item)}}>למקור המדויק<Icon name="back" size={17}/></Link>}
       {channel && item.href && <Link className="r29-btn" to={item.href}>לפרסום המקושר</Link>}
       {channel && <a className="r29-btn" href="https://whatsapp.com/channel/0029Vb7CqG67Noa2cZUPug1k" target="_blank" rel="noopener noreferrer">לערוץ המקורי</a>}
-      {discussion && <Link className="r29-btn" to={discussion.href}>לשרשור בקהילה</Link>}
     </div>
+    <Discussion source={item} expanded/>
   </div>;
 }
 
@@ -149,12 +137,39 @@ function GroupMessage({item, choose, focused}) {
           <span>מקור · טרם נבדק</span>
         </>}
       </div>
-      {open && <SourceContext item={item}/>}
+      {finding ? <Discussion finding={item}/> : open && <SourceContext item={item}/>}
     </div>
   </article>;
 }
 
+const CipherComments = React.lazy(() => import("../experience2029/CipherComments2029.jsx"));
+
+// History state is a locator only. Reopen the public library before rendering
+// anything, including a title, and keep the discussion on the same cipher ID.
+export function CipherConversation({ id, slug }) {
+  const [item, setItem] = useState();
+  useEffect(() => {
+    const controller = new AbortController();
+    const signal = controller.signal;
+    import("../../lib/community/communityDiscussion2029.js")
+      .then(m => m.readPublicCipherTarget(id,slug,{signal}))
+      .then(row => { if (!signal.aborted) setItem(row); })
+      .catch(() => { if (!signal.aborted) setItem(null); });
+    return () => controller.abort();
+  }, [id,slug]);
+  if (item === undefined) return <p role="status">בודקים את פרסום הצופן…</p>;
+  if (!item) return <p role="alert">השיחה על הצופן אינה זמינה.</p>;
+  return <aside className="group-arrival" aria-label="שיחה על צופן">
+    <h2><Link to={item.href+"#cipher-research"}>{item.title}</Link></h2>
+    <React.Suspense fallback={<p role="status">טוען תגובות…</p>}>
+      <CipherComments cipherId={item.id} cipher={item} inCommunity/>
+    </React.Suspense>
+    <Link className="r29-btn" replace to={"/community/chat"+GROUP_REVIEW_ENTRY}>חזרה לזרם</Link>
+  </aside>;
+}
+
 function Stream({hash,pathname,chatHref,statistics}) {
+  const cipher = useLocation().state?.communityCipher;
   const [page,setPage] = useState({});
   const [loading,setLoading] = useState(true);
   const [focus,setFocus] = useState(null);
@@ -218,6 +233,8 @@ function Stream({hash,pathname,chatHref,statistics}) {
       <p>הודעות מקור וממצאים מהעולם</p>
     </header>
     {statistics}
+    {hash === "#groups" && typeof cipher?.id === "string" && typeof cipher.slug === "string" &&
+      <CipherConversation key={cipher.id+"/"+cipher.slug} id={cipher.id} slug={cipher.slug}/>}
     <div className="group-toolbar" ref={toolbar}>
       <div className="group-controls">
         <strong>{STREAM_SOURCES[group] || "כל המקורות"}</strong>

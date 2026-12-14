@@ -4,22 +4,34 @@ import { getPublicResearchClient } from "../../lib/research/researchViewMode.js"
 import { postCommentAuthorHref, readCipherCommunityComments } from "./postComments2029.js";
 import "./postComments2029.css";
 
+const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
+  ? React.lazy(() => import("../community2029/CommunityDiscussion2029.jsx")) : null;
 const dateFormat = new Intl.DateTimeFormat("he-IL", { dateStyle: "medium" });
 
-export default function CipherComments2029({ cipherId }) {
+export default function CipherComments2029({ cipherId, cipher, inCommunity = false }) {
+  const slug = Discussion && cipher?.tier === "library" && cipher.sourceKind === "published_saved_cipher"
+    && cipher.id === cipherId && cipher.sourceRef === "els_records:" + cipherId ? cipher.slug : null;
   const [result, setResult] = useState({ loading: true, rows: [] });
   useEffect(() => {
     let active = true;
-    readCipherCommunityComments(cipherId, getPublicResearchClient()).then(
+    const client = getPublicResearchClient();
+    const read = slug ? import("../../lib/community/communityDiscussion2029.js")
+      .then(m => m.readCipherHistory(m.cipherSubject(cipherId,slug),client))
+      : readCipherCommunityComments(cipherId,client);
+    read.then(
       rows => { if (active) setResult({ rows }); },
       () => { if (active) setResult({ error: true, rows: [] }); },
     );
     return () => { active = false; };
-  }, [cipherId]);
+  }, [cipherId,slug]);
 
   if (result.loading) return <p className="r29-status" role="status">טוען תגובות…</p>;
   if (result.error) return <p className="r29-status" role="alert">לא הצלחנו לטעון את התגובות.</p>;
   return <div className="sod29-post-comments r29">
+    {slug && !inCommunity && <Link className="r29-btn is-quiet" to="/community/chat?review=groups#groups"
+      state={{communityCipher:{id:cipherId,slug}}}>לשיחה בקהילת הרמז ←</Link>}
+    {slug && <Discussion cipher={cipher} expanded/>}
+    {slug && result.rows.length > 0 && <h3>תגובות קודמות לצופן</h3>}
     {result.rows.length ? <ol className="sod29-post-comment-list">
       {result.rows.map(comment => {
         const author = comment.author || "חבר הקהילה";
@@ -32,7 +44,7 @@ export default function CipherComments2029({ cipherId }) {
           <p dir="auto">{comment.text}</p>
         </li>;
       })}
-    </ol> : <p>אין תגובות גלויות לצופן הזה.</p>}
-    <p className="r29-hint">שליחת תגובות לצופן עדיין סגורה.</p>
+    </ol> : !slug && <p>אין תגובות גלויות לצופן הזה.</p>}
+    {!slug && <p className="r29-hint">שליחת תגובות לצופן עדיין סגורה.</p>}
   </div>;
 }

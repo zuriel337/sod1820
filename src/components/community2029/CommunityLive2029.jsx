@@ -12,7 +12,7 @@ import { clearGuestPost, peekGuestPost, stashGuestPost } from "../../lib/communi
 import { fetchGuestUnreviewed, reviewGuestMessage } from "../../lib/community/communityGuestApi.js";
 import { typingLabel } from "../../lib/community/communityTyping.js";
 import { useCommunityTyping2029 } from "./useCommunityTyping2029.js";
-import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../../lib/publicReadingRelease2029.js";
+import { PUBLIC_READING_PRODUCTION_ARTIFACT, PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import { communityActionsLocked, publicLaunchActionsLocked } from "../../lib/publicLaunch2029.js";
 import { appendCommunityAttachments, COMMUNITY_ATTACHMENT_ACCEPT, COMMUNITY_ATTACHMENT_MAX_FILES, uploadCommunityAttachment, validateCommunityAttachment } from "../../lib/community/communityAttachments.js";
 import { applySeo } from "../../lib/seo.js";
@@ -111,11 +111,11 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, portr
   </Link></div>;
 }
 
-function LiveLike({ row }) {
+function LiveLike({ row, readOnly = false }) {
   const { isAdmin } = useAuth();
   const chatMessage = row.origin === "openweb" || row.origin === "community_2029";
   const repeatable = PUBLIC_READING_PRODUCTION_ARTIFACT && chatMessage;
-  const actionsLocked = chatMessage ? communityActionsLocked(isAdmin) : publicLaunchActionsLocked(isAdmin);
+  const actionsLocked = readOnly || (chatMessage ? communityActionsLocked(isAdmin) : publicLaunchActionsLocked(isAdmin));
   const reactions = row.reactions || {};
   const dislikes = Math.max(0, Number(reactions.dislikes) || 0)
     + Math.max(0, Number(reactions.community_dislikes) || 0)
@@ -160,14 +160,14 @@ function compactMessageText(body) {
   return preview.trimEnd() + "…";
 }
 
-function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath }) {
+function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath, instance = "" }) {
   const actionsLocked = communityActionsLocked(useAuth().isAdmin);
-  const guestReview = guestReviewHolder.current;
+  const guestReview = instance ? NO_GUEST_REVIEW : guestReviewHolder.current;
   const row = { ...sourceRow, ...messageActions?.patches[sourceRow.id] };
   const guestUnreviewed = guestReview.ids.has(sourceRow.id);
-  const guestModeration = guestModerationHolder.current;
+  const guestModeration = instance ? NO_GUEST_MODERATION : guestModerationHolder.current;
   const moderationItem = guestModeration.items.get(sourceRow.id);
-  const treeHints = treeHintHolder.current;
+  const treeHints = instance ? NO_TREE_HINTS : treeHintHolder.current;
   const inTree = treeHints.ids.has(sourceRow.id);
   const permissions = messageActions?.items[row.id];
   const [selection, setSelection] = useState({ principalKey: null, mode: null });
@@ -194,12 +194,12 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
   const canReply = !actionsLocked && typeof onReply === "function" && (row.origin === "openweb" || row.origin === "community_2029");
   const shareUrl = communityMessageShareUrl(window.location.href, sharePath);
   const target = row.targetType === "number" && row.targetId ? `/number/${encodeURIComponent(row.targetId)}`
-    : row.targetType === "els" && row.targetId ? `/codes/${encodeURIComponent(row.targetId)}`
+    : row.targetType === "els" && row.targetId && row.origin !== "community_2029" ? `/codes/${encodeURIComponent(row.targetId)}`
     : row.targetType === "topic" && row.targetId ? `/topic/${encodeURIComponent(row.targetId)}` : null;
-  if (row.isDeleted) return <article id={`message-${row.id}`} className={`sod29-community-thread sod29-community-thread--deleted${focused ? " is-focused" : ""}`} tabIndex={focused ? -1 : undefined}>
+  if (row.isDeleted) return <article id={instance + `message-${row.id}`} className={`sod29-community-thread sod29-community-thread--deleted${focused ? " is-focused" : ""}`} tabIndex={focused ? -1 : undefined}>
     <p className="sod29-community-deleted" role="note">ההודעה נמחקה</p>
   </article>;
-  return <article id={`message-${row.id}`} data-community-path={sharePath?.join(",")} data-community-created={row.createdAt} className={`sod29-community-thread${focused ? " is-focused" : ""}${guestUnreviewed ? " is-guest-unreviewed" : ""}`} data-guest-unreviewed={guestUnreviewed ? "true" : undefined} tabIndex={focused ? -1 : undefined}>
+  return <article id={instance + `message-${row.id}`} data-community-path={sharePath?.join(",")} data-community-created={row.createdAt} className={`sod29-community-thread${focused ? " is-focused" : ""}${guestUnreviewed ? " is-guest-unreviewed" : ""}`} data-guest-unreviewed={guestUnreviewed ? "true" : undefined} tabIndex={focused ? -1 : undefined}>
     {guestUnreviewed ? <div className="sod29-community-guest-review" role="group" aria-label="הודעת אורח שטרם נבדקה"><span>הודעת אורח · פורסמה ועדיין לא נבדקה</span>
       <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "approve")}>אישור</button>
       <button type="button" className="sod29-community-text-action" onClick={() => guestReview.review(sourceRow.id, "hide")}>הסתרה</button></div> : null}
@@ -221,7 +221,7 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
         if (!quote) { setQuoteNotice("סמנו משפט בהודעה, עד 600 תווים, ואז לחצו על ציטוט."); return; }
         setQuoteNotice(""); onReply({ ...row, quote });
       }}><QuoteIcon2029 /><span className="sod29-community-action-label" aria-hidden="true">ציטוט</span></button> : null}
-      <LiveLike row={row} />
+      <LiveLike row={row} readOnly={Boolean(instance && PUBLIC_READING_RELEASE)} />
       {shareUrl ? <ShareActions type="community_message" entityId={row.id} url={shareUrl} title="הודעה בקהילת סוד 1820" sourceSurface="community_thread_2029" variant="icon" iconLabel="שיתוף הודעה" iconCopiedLabel="הקישור להודעה הועתק" appearance="quiet" force /> : null}
       {historyAction}
       {showSource && target ? <Link to={target}>לתרומה המלאה ←</Link> : null}
@@ -254,7 +254,7 @@ function ReplyToggle({ buttonRef, count, expanded, childrenId, loading, onClick,
   </button>;
 }
 
-function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoaded, refreshToken, ancestors = [], focusPath = [], messageActions, newReplies = null, onReplyCountKnown, threadTotal = null, resurfaced = false }) {
+export function LiveThread({ row, instance = "", onReply, accountProfiles, replyCounts, onRepliesLoaded, refreshToken, ancestors = [], focusPath = [], messageActions, newReplies = null, onReplyCountKnown, threadTotal = null, resurfaced = false }) {
   const focusIndex = focusPath.indexOf(row.id);
   const focusChildId = focusIndex >= 0 ? focusPath[focusIndex + 1] || null : null;
   const focused = focusPath.length > 0 && focusPath[focusPath.length - 1] === row.id;
@@ -275,7 +275,7 @@ function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoade
   const count = replyTotal ?? knownCount;
   const visibleCount = ancestors.length === 0 && threadTotal != null ? Math.max(count ?? 0, threadTotal - 1) : count;
   const canExpand = visibleCount > 0 || replies.length > 0 || newReplies?.count > 0;
-  const childrenId = `community-replies-${row.id}`;
+  const childrenId = instance + `community-replies-${row.id}`;
 
   useEffect(() => {
     if (!focusChildId) return undefined;
@@ -291,10 +291,10 @@ function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoade
   }, [focusChildId, focusAttempt, onRepliesLoaded, row.id]);
   useLayoutEffect(() => {
     if (!focused) return;
-    const target = document.getElementById(`message-${row.id}`);
+    const target = document.getElementById(instance + `message-${row.id}`);
     target?.focus({ preventScroll: true });
     target?.scrollIntoView({ block: "center", behavior: "auto" });
-  }, [focused]);
+  }, [focused, instance, row.id]);
 
   const loadReplies = async (offset = 0, limitHint = null) => {
     if (replyReadRef.current) return;
@@ -368,7 +368,9 @@ function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoade
   useLayoutEffect(() => { restoreCommunityScrollAnchor(replyAnchorRef.current); replyAnchorRef.current = null; }, [replies]);
 
   return <div ref={groupRef} className="sod29-community-thread-group" data-thread-level={ancestors.length}>
-    <LiveMessage row={row} onReply={onReply} accountProfiles={accountProfiles} focused={focused} messageActions={messageActions} sharePath={[...ancestors, row.id]} />
+    <LiveMessage row={row} instance={instance} accountProfiles={accountProfiles} focused={focused}
+      onReply={instance && onReply ? reply => onReply(reply, [...ancestors, row.id]) : onReply}
+      messageActions={messageActions} sharePath={[...ancestors, row.id]} />
     {canExpand ? <div className="sod29-community-thread-context">
       <ReplyToggle buttonRef={replyToggleRef} count={visibleCount} expanded={expanded} childrenId={childrenId}
         loading={loadingReplies} onClick={toggleReplies} newReplies={newReplies?.count} resurfaced={resurfaced} />
@@ -376,7 +378,7 @@ function LiveThread({ row, onReply, accountProfiles, replyCounts, onRepliesLoade
     <div id={childrenId} className="sod29-community-replies" role="group" aria-label={`תגובות להודעה של ${row.authorName}`} hidden={!expanded || !replies.length && !replyError && !loadingReplies}>
       {replyError ? <p role="alert">{replyError} <button type="button" onClick={() => focusChildId ? setFocusAttempt(value => value + 1) : loadReplies(nextReplyOffset)}>ניסיון נוסף</button></p> : null}
       {loadingReplies && !replies.length ? <p role="status">טוען תגובות…</p> : null}
-      {expanded && replies.map((reply) => <LiveThread key={reply.id} row={reply} onReply={onReply} accountProfiles={accountProfiles} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={refreshToken} ancestors={[...ancestors, row.id]} focusPath={focusPath} messageActions={messageActions} onReplyCountKnown={onReplyCountKnown} />)}
+      {expanded && replies.map((reply) => <LiveThread instance={instance} key={reply.id} row={reply} onReply={onReply} accountProfiles={accountProfiles} replyCounts={replyCounts} onRepliesLoaded={onRepliesLoaded} refreshToken={refreshToken} ancestors={[...ancestors, row.id]} focusPath={focusPath} messageActions={messageActions} onReplyCountKnown={onReplyCountKnown} />)}
       {expanded && !focusChildId && replyTotal != null && nextReplyOffset < replyTotal ? <button type="button" className="sod29-community-more-replies" disabled={loadingReplies} onClick={() => loadReplies(nextReplyOffset)}>{loadingReplies ? "טוען…" : replyTotal - nextReplyOffset === 1 ? "תגובה נוספת אחת" : `עוד ${replyTotal - nextReplyOffset} תגובות`}</button> : null}
     </div>
   </div>;

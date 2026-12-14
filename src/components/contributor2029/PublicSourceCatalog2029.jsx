@@ -15,6 +15,9 @@ import { useContributorReading2029 } from "./ContributorReadingController2029.js
 const FORMAT_LABEL = { text: "טקסט", image: "תמונה", video: "וידאו", external_link: "קישור" };
 const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
 
+const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
+  ? React.lazy(() => import("../community2029/CommunityDiscussion2029.jsx")) : null;
+
 export default function PublicSourceCatalog2029({ view, onRetry, onCommunityReply, avatarAction = null }) {
   const P = use2029Palette();
   const reading = useContributorReading2029(view, onRetry);
@@ -86,6 +89,7 @@ export default function PublicSourceCatalog2029({ view, onRetry, onCommunityRepl
         {item.media ? item.media.type === "video" ? <video className="pc-catalog-media" src={item.media.url} poster={item.media.thumbUrl || undefined} controls preload="none" aria-label={item.title} />
           : item.href ? <Link to={item.href} onClick={() => reading.recordOpen(item)}><img className="pc-catalog-media" src={item.media.thumbUrl || item.media.url} alt={item.title} loading="lazy" width="480" height="300" /></Link>
             : <img className="pc-catalog-media" src={item.media.thumbUrl || item.media.url} alt={item.title} loading="lazy" width="480" height="300" /> : null}
+        {Discussion && item.href && <React.Suspense fallback={null}><Discussion catalog={item}/></React.Suspense>}
         {item.paired ? <p className="pc-reason pc-paired">תמונה וטקסט בפרסום אחד</p> : null}
         {item.sourceTopics.length ? <p className="pc-reason">נושאים שנרשמו במקור: {item.sourceTopics.join(" · ")}</p> : null}
         {item.href ? <Link className="pc-open" to={item.href} onClick={() => reading.recordOpen(item)}>להופעה המדויקת בעולם ↗</Link> : <p className="pc-reason">הקישור להופעה המדויקת אינו זמין.</p>}
