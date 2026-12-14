@@ -17,7 +17,9 @@ test("a group message with media and no text still gets the anchor and the opena
 });
 
 test("the card still opens by its hash and keeps its id", () => {
-  assert.match(src, /id=\{groupSourceAnchor\(item\)\}/);
-  assert.match(src, /open=\{selectedSourceHash === `#\$\{groupSourceAnchor\(item\)\}` \|\| undefined\}/);
+  assert.ok(src.includes('anchor={groupSourceAnchor(item)}'));
+  assert.ok(src.includes('forcedOpen={selectedSourceHash === `#${groupSourceAnchor(item)}`}'));
+  assert.ok(src.includes('const [open, onToggle] = useRememberedOpen(`group-source:${anchor}`, forcedOpen)'));
+  assert.ok(src.includes('id={anchor} open={open}'));
   assert.match(src, /const selected = filtered\.find\(/, "a target outside the first page is still added to the list");
 });
