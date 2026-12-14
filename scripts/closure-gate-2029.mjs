@@ -20,6 +20,7 @@
 //                                                           still valid (<=30 min, same main, no branch moved) is shown instead of re-read; --refresh forces a read
 //   --declare --task K --actor A --scope <paths> [--mode WRITE|READ_ONLY] [--claim-id id]
 //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
+import { checkPackage } from "./release-receipt-2029.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -414,7 +415,89 @@ export function afterGate(text, evidence = null, options = {}) {
 export const APPROVAL_LOG_MAX_AGE_MIN = 30;
 // Files a work item would really change in main; the touched-files list only when the merge effect could not be read.
 export const realFiles = it => Array.isArray(it.effectiveFiles) ? it.effectiveFiles : (it.files || []);
-export function mergeCheck({ number, head = null, items, claims, worklogOk, worklogAt = null, approvals = {}, contains = () => false, now = Date.now() }) {
+// Opt-in only. Work-log approval and operator-supplied receipts supplement all existing guards.
+// A file, a green PR or the policy decision itself is never a release authorization.
+const GENERATED_MAP = "docs/site-action-map-2029.json";
+const minutes = APPROVAL_LOG_MAX_AGE_MIN * 60000;
+export function packageProof(e, id, evidence, now = Date.now()) {
+  const fail = reason => ({ok:false, reason});
+  const stamp = Date.parse(e.exportMeta?.at);
+  if (!e.worklogOk || !e.exportMeta?.policyActive || e.freeze?.active !== false ||
+      !(stamp <= now && now - stamp < minutes)) return fail("inactive contracts, freeze or stale journal");
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id) ||
+      evidence?.approvalId !== id || evidence.ownerVerified !== true || evidence.main !== e.mainFull)
+    return fail("missing decision or changed main");
+  const prefix = "RELEASE_PACKAGE_V1 ";
+  const rows = e.rows.filter(r => r.id === id && r.status === APPROVAL_STATUS && r.what_we_did?.startsWith(prefix));
+  if (rows.length !== 1) return fail("missing or ambiguous approval");
+  const row = rows[0], issued = Date.parse(row.created_at);
+  let record;
+  try { record = JSON.parse(row.what_we_did.slice(prefix.length)); } catch { return fail("invalid package"); }
+  const {plan, quote, decision, until, mapOrder} = record || {};
+  const end = Date.parse(until);
+  if (typeof quote !== "string" || !/^(מאשר(?:ת)?|approved)(?:\s|$)/i.test(quote) ||
+      typeof decision !== "string" || !decision.trim() || decision !== evidence.decision ||
+      !plan || row.task_key !== plan.scope || row.from_actor !== plan.manager ||
+      !/Z$/.test(until) || !(issued <= stamp && now < end && end - issued <= APPROVAL_MAX_HOURS * 3600000))
+    return fail("invalid owner, scope or validity");
+  if (e.rows.some(r => r.task_key === plan.scope && r.id !== id && r.status === APPROVAL_STATUS &&
+      r.what_we_did?.startsWith(prefix))) return fail("competing package: close or supersede first");
+  const result = checkPackage(plan, evidence);
+  if (!result.ok) return result;
+  if (result.digest !== evidence.digest) return fail("decision digest mismatch");
+  return {...result, id, until:end, stamp, next:evidence.next, mapOrder};
+}
+
+export function mapOnly(order, me, other, context) {
+  if (!order || !me || !other || !me.files?.includes(GENERATED_MAP) || !other.files?.includes(GENERATED_MAP) ||
+      !context.surfaces?.size || !context.imports || me.dependsOn?.includes(other.number) ||
+      order.first !== me.number || order.head !== me.headFull || order.after !== other.number ||
+      order.afterHead !== other.headFull || !/^[0-9a-f]{64}$/.test(order.generated) ||
+      order.generated !== context.generated || context.regenerated !== true) return false;
+  const sources = it => it.files.filter(f => f !== GENERATED_MAP);
+  return !relatedBy(sources(me), sources(other), context).length;
+}
+
+function readPackage(argv, e, id, me) {
+  try {
+    if (argv.includes("--state") || !arg(argv, "--worklog") || !e.required?.length) throw Error();
+    const observed = JSON.parse(readFileSync(arg(argv, "--evidence"), "utf8"));
+    const proof = packageProof(e, id, observed);
+    if (!proof.ok) return proof;
+    const git = (...args) => execFileSync("git", args, {cwd:e.cwd});
+    for (const file of ["scripts/closure-gate-2029.mjs", "scripts/release-receipt-2029.mjs", "CLAUDE.md", "AGENTS.md"]) {
+      const trusted = git("show", e.mainFull + ":" + file);
+      if (!trusted.equals(readFileSync(join(e.cwd,file))) ||
+          !trusted.equals(readFileSync(new URL("../" + file, import.meta.url)))) throw Error();
+    }
+    for (const p of observed.completed.filter(p => p.step.kind === "merge"))
+      if (git("show","-s","--format=%P %T",p.commit).toString().trim() !== [...p.parents,p.tree].join(" ")) throw Error();
+    const step = proof.next;
+    if (argv[0] === "--merge-check" && (!me || step.kind !== "merge")) throw Error();
+    if (step.kind !== "merge") return proof;
+    if (!me || me.number !== step.pr || arg(argv,"--head") !== step.head || me.headFull !== step.head ||
+        me.historyUnavailable || JSON.stringify([...me.files].sort()) !== JSON.stringify([...step.paths].sort()) ||
+        git("merge-tree","--write-tree",e.mainFull,me.headFull).toString().trim() !== step.tree)
+      return {ok:false, reason:"use --merge-check with exact tested head, paths and tree"};
+    if (proof.mapOrder?.first === step.pr) {
+      const other = e.items.find(it => it.kind === "pr" && it.number === proof.mapOrder.after);
+      const context = {imports:new Map(), surfaces:new Map(), regenerated:observed.gates.regenerated,
+        generated:createHash("sha256").update(git("show",step.tree+":"+GENERATED_MAP)).digest("hex")};
+      for (const item of [me,other]) {
+        const blob = f => git("show", item.headFull + ":" + f).toString();
+        for (const [f,routes] of surfaceIndex(JSON.parse(blob(GENERATED_MAP))))
+          context.surfaces.set(f,new Set([...(context.surfaces.get(f) || []), ...routes]));
+        for (const [f,deps] of importsOf(e.cwd,item.files,blob)) context.imports.set(f,deps);
+      }
+      if (relationsOf(me.body).exceptionRef !== id || !mapOnly(proof.mapOrder, me, other, context)) throw Error();
+      proof.mapPeer = other.number;
+    }
+    return proof;
+  } catch { return {ok:false, reason:"incomplete live evidence"}; }
+}
+
+
+export function mergeCheck({ packageReceipt = null, number, head = null, items, claims, worklogOk, worklogAt = null, approvals = {}, contains = () => false, now = Date.now() }) {
   const me = items.find(i => i.number === number);
   if (!me) return { verdict: "UNKNOWN_PR", exit: 1, problems: [`#${number} לא נמצא בין העבודות הפתוחות`], notes: [] };
   if (!worklogOk) return { verdict: "COORDINATION_UNVERIFIED", exit: 4, problems: ["היומן לא נקרא: הבעלות לא אומתה, ואין להציג את הראש לאישור"], notes: [] };
@@ -433,10 +516,12 @@ export function mergeCheck({ number, head = null, items, claims, worklogOk, work
     problems.push(`ענף בלי PR (${it.branch}) חופף לקבצי ה־PR ולא הוכרע: ${CLASSES[it.cls].he}`);
   const pr = prGate({ number, body: me.body || "", items, contains });
   const rel = relationsOf(me.body);
-  const verified = rel.exceptionRef ? verifyApproval(approvals[rel.exceptionRef], { pr: number, head: me.headFull, headTime: me.headTime, files: me.files || [], now }) : null;
+  const mapPeer = packageReceipt?.ok && packageReceipt.id === rel.exceptionRef &&
+    packageReceipt.next?.pr === number && packageReceipt.next.head === me.headFull && packageReceipt.mapPeer;
+  const verified = mapPeer ? {valid:true, approval:{scope:[GENERATED_MAP]}} : rel.exceptionRef ? verifyApproval(approvals[rel.exceptionRef], { pr: number, head: me.headFull, headTime: me.headTime, files: me.files || [], now }) : null;
   // v19 finding (World, 2.12.2026): an approval that is valid for this PR and its exact head (so ZURIEL's order decision) decides an overlap with ANOTHER PR when its recorded scope covers every shared file.
   // It never decides an overlap whose files it does not cover, and (as before) never waives overlap with work that has no PR.
-  const decidedBy = verified?.valid ? (pr.overlapDetail || []).filter(d => d.files.length && d.files.every(f => verified.approval.scope.some(s => covers(s, f)))) : [];
+  const decidedBy = verified?.valid ? (pr.overlapDetail || []).filter(d => (!mapPeer || d.number === mapPeer) && d.files.length && d.files.every(f => verified.approval.scope.some(s => covers(s, f)))) : [];
   const decidedProblems = new Set(decidedBy.map(d => d.problem));
   for (const d of decidedBy) notes.push(`חפיפה עם #${d.number} הוכרעה בידי אישור ${rel.exceptionRef.slice(0, 8)} (תחום מכסה: ${d.files.slice(0, 3).join(", ")})`);
   problems.push(...(pr.problems || []).filter(p => !/חריגה/.test(p) && !decidedProblems.has(p)));
@@ -526,11 +611,11 @@ export function contains(cwd, outer, inner) {
   try { run("git", ["merge-base", "--is-ancestor", inner, outer], cwd); return true; } catch { /* not an ancestor */ }
   try { return !run("git", ["cherry", outer, inner], cwd).split("\n").some(l => l.startsWith("+")); } catch { return false; }
 }
-export function importsOf(cwd, files) {
+export function importsOf(cwd, files, blob = null) {
   const map = new Map();
   for (const f of files) {
-    if (!/\.(m?jsx?|cjs|tsx?)$/.test(f) || !existsSync(join(cwd, f))) continue;
-    const src = readFileSync(join(cwd, f), "utf8"), out = new Set();
+    if (!/\.(m?jsx?|cjs|tsx?)$/.test(f) || (!blob && !existsSync(join(cwd, f)))) continue;
+    const src = blob ? blob(f) : readFileSync(join(cwd, f), "utf8"), out = new Set();
     for (const m of src.matchAll(/(?:import|export)[^'"]*?from\s*["'](\.{1,2}\/[^"']+)["']|import\(\s*["'](\.{1,2}\/[^"']+)["']\s*\)/g)) out.add(norm(join(dirname(f), m[1] || m[2])));
     map.set(f, out);
   }
@@ -581,7 +666,7 @@ export function readLiveState({ cwd = process.cwd(), worklogFile = null, now = D
   const rows = wl.rows;
   const exportMeta = wl.meta || null, exportProblem = wl.integrity === "mismatch" ? "ייצוא היומן פגום: מספר השורות או הגיבוב שלהן אינם תואמים לשורת הביקורת של המסד (העתקה שלא נאמנה או קובץ חתוך). לא נקרא; להריץ שוב ולהעביר את הקובץ שהכלי שמר." : null;
   let actionMap = null; try { actionMap = JSON.parse(readFileSync(join(cwd, "docs/site-action-map-2029.json"), "utf8")); } catch { /* meaning overlap then uses files and imports only */ }
-  return { readAt: new Date(now).toISOString(), main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, worklogAt: wl.at || null, exportMeta, exportProblem, actionMap, cwd };
+  return { readAt: new Date(now).toISOString(), mainFull: main, main: main.slice(0, 9), required, production, mergedSupersedes, items, rows, worklogAt: wl.at || null, exportMeta, exportProblem, actionMap, cwd };
 }
 
 // A work-log export counts only if it is a non-empty list of rows with timestamps. An error object, an empty list or a truncated
@@ -623,7 +708,7 @@ export function verifyExport(rows) {
   const f = String(meta.what_we_did || ""), n = Number((f.match(/(?:^|;)n=(\d+)/) || [])[1]), digest = (f.match(/(?:^|;)digest=([0-9a-f]{32})/) || [])[1];
   let keys = null; try { keys = JSON.parse(meta.open_threads); if (!Array.isArray(keys)) keys = null; } catch { keys = null; }
   if (!Number.isInteger(n) || n !== body.length || !digest || digest !== exportDigest(body) || !keys) return { rows: null, integrity: "mismatch" };
-  return { rows: body, meta: { mode: (f.match(/(?:^|;)mode=(\w+)/) || [])[1] || "focused", keys: new Set(keys), n, at: meta.created_at } };
+  return { rows: body, meta: { mode: (f.match(/(?:^|;)mode=(\w+)/) || [])[1] || "focused", keys: new Set(keys), n, at: meta.created_at, policyActive: meta.assignment_scope === "337-v6-v22" } };
 }
 // A focused export only holds the rows that mention the open work it was built for: a PR or branch it does not know has an unread owner, not "no owner".
 export function exportCoversItems(meta, items) {
@@ -645,7 +730,11 @@ export function readWorklog(file) {
 //   a claim (the group's latest status is claim-like: the gate's activeClaims reads exactly that), the task being written,
 //   a row that names an open PR or recent branch (the owner record), the recorded approvals and the freeze. It is a superset of what ownerRecord,
 //   activeClaims and the approval gate read, built from the SAME columns, so no overlap the gate could see is dropped.
-export function focusedWorklogQuery({ keys, taskKey = null }) {
+export function focusedWorklogQuery({ keys, taskKey = null, policy = false }) {
+  const pair = policy ? "(select case when count(*)=2 and count(distinct rule_id)=2 and bool_and(coalesce((" +
+    "(rule_id='deploy_on_request' and rule_version=6 and encode(sha256(convert_to(description,'UTF8')),'hex')='de2311d0d76d4b80adb05e1b90ef025cb0d0ad7d0af496d534612e22d207d917') or " +
+    "(rule_id='inter_agent_coordination_law' and rule_version=22 and encode(sha256(convert_to(description,'UTF8')),'hex')='85037d630f3e83920415e15b7da0732e556663e2d084bd6b2d5bd0714b9059c4')" +
+    "),false)) then '337-v6-v22' end from public.nodes where type='rule' and is_active and rule_id in ('deploy_on_request','inter_agent_coordination_law'))" : "null";
   const list = [...new Set(keys || [])].filter(Boolean).sort();
   const body = WORKLOG_QUERY.split("\n").filter(l => !l.startsWith("--")).join("\n").trim().replace(/;\s*$/, "");
   const taskCond = taskKey ? "x.task_key = $t$" + String(taskKey).replace(/\$/g, "") + "$t$ or " : "";
@@ -663,7 +752,7 @@ export function focusedWorklogQuery({ keys, taskKey = null }) {
     "select f.* from f",
     "union all",
     "select '00000000-0000-4000-8000-000000000000'::uuid, '" + EXPORT_META_KEY + "', 'GATE', now(), now(), array[]::uuid[], null, null::boolean, 'EXPORT_META', 'focused',",
-    "  'n='||d.n||';digest='||d.digest||';mode=focused', (select jsonb_agg(key order by key)::text from k), null from d;",
+    "  'n='||d.n||';digest='||d.digest||';mode=focused', (select jsonb_agg(key order by key)::text from k), " + pair + " from d;",
   ].join("\n");
 }
 // Keys of the open work, from GitHub and git only (the same sources as the board, without reading checks).
@@ -828,7 +917,7 @@ function afterOptions(argv, rows) {
 function main(argv) {
   const mode = argv[0];
   if (mode === "--worklog-query") {
-    if (argv.includes("--focus")) { console.log(focusedWorklogQuery({ keys: liveKeys(), taskKey: arg(argv, "--task") })); return 0; }
+    if (argv.includes("--focus")) { console.log(focusedWorklogQuery({ keys: liveKeys(), policy: argv.includes("--package"), taskKey: arg(argv, "--task") })); return 0; }
     console.log(WORKLOG_QUERY); return 0;
   }
   if (mode === "--after" && !arg(argv, "--worklog") && !arg(argv, "--state")) { const v = afterGate(readFileSync(argv[1], "utf8"), null, afterOptions(argv, null)); v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit; }
@@ -877,13 +966,25 @@ function main(argv) {
     writeFileSync(join(dir, "task.json"), JSON.stringify({ task, actor, mode: m, scope, branch, session, claimId, declaredAt: new Date().toISOString(), verdict: v.verdict }));
     console.log(`הוכרזה משימה ${task} (${m}) על ${scope.join(", ") || "קריאה בלבד"}${branch ? ` בענף ${branch}` : ""}.`); return 0;
   }
+  if (mode === "--package-check") {
+    const proof = readPackage(argv, e, argv[1], null);
+    console.log(proof.ok ? "PACKAGE_STEP_VERIFIED " + proof.step + " " + proof.digest : "PACKAGE_BLOCKED " + proof.reason);
+    return proof.ok ? 0 : 3;
+  }
   if (mode === "--merge-check") {
     const number = Number(argv[1]), cwd = e.cwd || process.cwd(), me = e.items.find(i => i.number === number);
-    const v = mergeCheck({ number, head: arg(argv, "--head"), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals,
+    const proof = argv.includes("--package") || argv.includes("--evidence") ? readPackage(argv, e, arg(argv,"--package"), me) : null;
+    const v = mergeCheck({ packageReceipt:proof, number, head: arg(argv, "--head"), items: e.items, claims: e.claims, worklogOk: e.worklogOk, worklogAt: e.worklogAt, approvals: e.approvals,
       contains: it => me?.headFull ? contains(cwd, me.headFull, it.headFull) : false });
-    v.problems.forEach(p => console.log(`  ${p}`)); v.notes.forEach(n => console.log(`  ${n}`));
+    if (proof && !proof.ok) {
+      v.problems.push("PACKAGE_BLOCKED " + proof.reason);
+      v.exit = 3;
+      v.verdict = "APPROVAL_BLOCKED";
+    }
+    const validAt = proof?.ok ? new Date(Math.min(proof.stamp,proof.until - minutes)).toISOString() : e.worklogAt;
+    v.problems.forEach(p => console.log("  " + p)); v.notes.forEach(n => console.log("  " + n));
     console.log(`שער האישור: ${v.verdict}`);
-    try { writeMergeReceipt(gateDirs(cwd).board, mergeReceiptOf({ number, givenHead: arg(argv, "--head"), item: me, verdict: v.verdict, exit: v.exit, worklogAt: e.worklogAt || null, branches: e.branchNames !== undefined ? e.branchNames : remoteBranchNames(cwd) })); } catch (err) { console.log(`  אזהרה: קבלת המיזוג לא נשמרה (${String(err.message || err).slice(0, 80)}): ה־Hook יחסום מיזוג עד בדיקה חדשה`); }
+    try { writeMergeReceipt(gateDirs(cwd).board, mergeReceiptOf({ number, givenHead: arg(argv, "--head"), item: me, verdict: v.verdict, exit: v.exit, worklogAt: validAt || null, branches: e.branchNames !== undefined ? e.branchNames : remoteBranchNames(cwd) })); } catch (err) { console.log(`  אזהרה: קבלת המיזוג לא נשמרה (${String(err.message || err).slice(0, 80)}): ה־Hook יחסום מיזוג עד בדיקה חדשה`); }
     return v.exit;
   }
   if (mode === "--scope") {
