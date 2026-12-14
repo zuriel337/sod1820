@@ -30,10 +30,6 @@ function urlBase64ToUint8Array(base64String) {
   return arr;
 }
 
-async function fingerprint(endpoint) {
-  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(endpoint));
-  return Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,"0")).join("");
-}
 let swRegPromise = null;
 export function registerPushSW() {
   if (!pushSupported()) return Promise.resolve(null);
@@ -77,10 +73,7 @@ export async function enablePush({ userId = null, topics = [] } = {}) {
       });
       if (!saved.ok) return { ok: false, reason: "error", error: saved.error };
     }
-    if (!supabase || !json?.endpoint) return {ok:false,reason:"not_saved"};
-    return topics.includes("personal-digest")
-      ? { ok: true, deviceKey: await fingerprint(json.endpoint) }
-      : { ok: true };
+    return { ok: true };
   } catch (e) {
     return { ok: false, reason: "error", error: String(e) };
   }
@@ -97,7 +90,7 @@ export async function getPushStatus() {
     const reg = await registerPushSW();
     await navigator.serviceWorker.ready;
     const sub = reg && await reg.pushManager.getSubscription();
-    return { ...base, subscribed: !!sub, deviceKey:sub ? await fingerprint(sub.endpoint) : null };
+    return { ...base, subscribed: !!sub };
   } catch {
     return base;
   }
