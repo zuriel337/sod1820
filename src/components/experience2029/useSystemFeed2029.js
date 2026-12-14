@@ -73,9 +73,9 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
         if (siteUpdatesOnly && discoveryActive.current) {
           const ticket = request.ticket = {};
           import("../../lib/research/researchViewMode.js")
-            .then(m => readHaetSources(m.getPublicResearchClient(), controller.signal))
+            .then(m => readHaetSources(m.getPublicResearchClient(), controller.signal, request.haet))
             .catch(() => null)
-            .then(rows => { if (request.ticket === ticket && !controller.signal.aborted) setHaet(rows); });
+            .then(rows => { if (request.ticket === ticket && !controller.signal.aborted) { request.haet = rows; setHaet(rows); } });
         }
         return fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly });
       })
@@ -89,6 +89,8 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, []);
   const cancelDetails = useCallback(scope => {
     const request = detailRequests.current[scope];
+    request.ticket = null;
+    request.haet = null;
     request.controller?.abort();
     request.controller = null;
   }, []);

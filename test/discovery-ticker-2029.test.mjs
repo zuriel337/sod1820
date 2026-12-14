@@ -150,3 +150,13 @@ test("Haet groups require the admitted public occurrence, retain exact lineage a
   assert.equal(discoveryScenes2029({},[item,item])[0].context,item.stateLabel);
   assert.deepEqual(discoveryScenes2029({},[{...item,publicState:"hidden"}]),[]);
 });
+
+test("Haet history advances past the first page and refuses a stalled or failed cursor", async () => {
+  const { readDiscoveryPages } = await import("../src/lib/research/systemFeedPublicSources2029.js");
+  const query = source => () => ({ range: (from,to) => ({data:source.slice(from,to+1)}) });
+  const all = Array.from({length:126},(_,id)=>({id}));
+  for (const size of [12,40,120]) assert.deepEqual(await readDiscoveryPages(query(all),null,size),all);
+  await assert.rejects(readDiscoveryPages(()=>({range:()=>({data:all})}),null,126),/did not advance/);
+  await assert.rejects(readDiscoveryPages(()=>({range:()=>({error:Error("denied")})}),null,40),/denied/);
+  await assert.rejects(readDiscoveryPages(query(all),AbortSignal.abort(),40),/abort/i);
+});

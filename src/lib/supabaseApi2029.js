@@ -2348,3 +2348,109 @@ export async function listFamily(ownerId) {
   if (error) throw error;
   return data || { members: [], relations: [] };
 }
+
+// For a trusted caller with the site's signed-in user client. Never accept an
+// access token, a role, SQL, table names or an arbitrary RPC in a chat payload.
+export async function manageHaetNotice(input, client = supabase) {
+  if (!client || (await client.rpc('rd_is_admin')).data !== true) throw Error('admin_required');
+  const { publicNowSourceHref } = await import('./research/systemFeedPublicSources2029.js');
+  const { action, id, hours, priority, text, link } = input;
+  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) throw Error('stable_notice_id_required');
+  const fields = 'id,status,expires_at,priority,text,link_url';
+  const target = q => q.eq('id',id).eq('channel','site-news').eq('source','admin')
+    .eq('page_only',false).contains('topics',['העת הזאת']);
+  const read = async () => {
+    const {data,error} = await target(client.from('channel_updates').select(fields)).maybeSingle();
+    if (error) throw error;
+    return data;
+  };
+  const current = await read();
+  if (action === 'remove') {
+    if (!current) throw Error('unknown_notice');
+    if (current.status === 'hidden') return current;
+    if (current.status !== 'live') throw Error('not_live');
+    const {data,error} = await client.rpc('admin_set_channel_update_hidden',{p_id:id,p_hidden:true});
+    if (error || data !== true) throw Error('removal_failed');
+    const after = await read();
+    if (after?.status !== 'hidden') throw Error('removal_unconfirmed');
+    return after;
+  }
+  const create = action === 'create';
+  if (!create && !['edit','extend'].includes(action)) throw Error('invalid_action');
+  if (!create && current?.status !== 'live') throw Error('not_live');
+  const patch = {};
+  if (create || action === 'extend') {
+    if (![24,48,168,null].includes(hours)) throw Error('invalid_duration');
+    const base = create ? Date.now() : Math.max(Date.now(),Date.parse(current.expires_at));
+    if (!Number.isFinite(base)) throw Error('already_indefinite');
+    patch.expires_at = hours === null ? null : new Date(base+hours*3600000).toISOString();
+  }
+  if (create || action === 'edit') {
+    if (create || text !== undefined) {
+      if (typeof text !== 'string' || !text.trim()) throw Error('missing_text');
+      patch.text = text.trim();
+    }
+    if (priority !== undefined || create) {
+      if (priority !== undefined && (!Number.isInteger(priority) || priority<0 || priority>100)) throw Error('invalid_priority');
+      patch.priority = priority ?? 50;
+    }
+    if (link !== undefined) {
+      patch.link_url = link === null ? null : publicNowSourceHref(link);
+      if (link !== null && !patch.link_url) throw Error('invalid_destination');
+    }
+  }
+  if (!Object.keys(patch).length) throw Error('empty_edit');
+  if (create && current) throw Error('notice_id_exists');
+  let query;
+  if (create) {
+    query = client.from('channel_updates').insert({...patch,id,source:'admin',channel:'site-news',
+      page_only:false,topics:['העת הזאת'],status:'live'});
+  } else {
+    query = target(client.from('channel_updates').update(patch)).eq('status','live');
+    for (const key of Object.keys(patch)) {
+      if (input.expected?.[key] !== current[key]) throw Error('stale_notice');
+      query = current[key] === null ? query.is(key,null) : query.eq(key,current[key]);
+    }
+  }
+  const {data,error} = await query.select(fields).single();
+  if (error || data?.id !== id) throw Error('notice_write_unconfirmed');
+  return data;
+}
+
+// Human review, canonicalization and public visibility remain separate admin actions.
+export async function submitHaetDiscovery({terms,value,statement,sourceRef,evidence}, client = supabase, guest = null) {
+  if (!client || (await client.rpc('rd_is_admin')).data !== true) throw Error('admin_required');
+  if (!Array.isArray(terms) || terms.length < 2 || !Number.isSafeInteger(value) || value<=0 ||
+      ![statement,evidence,sourceRef].every(t=>typeof t==='string' && t.trim())) throw Error('incomplete_evidence');
+  const { publicNowSourceHref } = await import('./research/systemFeedPublicSources2029.js');
+  if (publicNowSourceHref(sourceRef)!==sourceRef || !sourceRef.startsWith('/post/')) throw Error('post_source_required');
+  const url = new URL(sourceRef,'https://sod1820.co.il');
+  const unit = url.searchParams.get('unit');
+  const slug = decodeURIComponent(url.pathname.split('/')[2]);
+  const reader = guest || (await import('./research/researchViewMode.js')).getPublicResearchClient();
+  const {data:post,error} = await reader.from('posts').select('id,slug,title,date,created_at,tags,source,home_hidden'+(unit?',content':''))
+    .eq('slug',slug).eq('home_hidden',false).single();
+  const {postRowToWorldUpdate} = await import('./research/worldDiscoveryStream.js');
+  const admitted = !error && postRowToWorldUpdate(post);
+  if (unit && admitted) {
+    const {publicPostUnitHref} = await import('./publicPostUrls.js');
+    const {allSections} = await import('./research/unitFragmentSavePlan2029.js');
+    const sections = allSections(post.content);
+    if (!sections.ok || sections.sections.filter(s=>s.id===unit).length!==1 ||
+        publicPostUnitHref(admitted.postHref,unit)!==sourceRef) throw Error('invalid_source_unit');
+  }
+  if (!admitted || (!unit && admitted.postHref !== sourceRef) || !(Date.parse(admitted.sourcePublishedAt)<=Date.now()) ||
+      !post.tags?.some(t=>['העת הזאת','מפת המציאות','קוד המציאות'].includes(t))) throw Error('ineligible_source');
+  const detail = new Map();
+  for (const {phrase,method} of terms) {
+    if (typeof phrase!=='string' || !phrase.trim() || !method || detail.has(phrase.trim())) throw Error('invalid_term');
+    const result = await client.rpc('fn_method_value',{p_method_key:method,p_phrase:phrase.trim()});
+    if (result.error || result.data !== value) throw Error('verification_failed');
+    detail.set(phrase.trim(),[method]);
+  }
+  const result = await client.rpc('fn_persist_discovery',{p_value:value,p_terms:[...detail.keys()],
+    p_engine_detail:Object.fromEntries(detail),p_statement:statement,p_evidence:evidence,
+    p_source_ref:sourceRef,p_meta:{ext:{haet:true}}});
+  if (result.error || !result.data?.ok) throw Error('submission_failed');
+  return result.data;
+}
