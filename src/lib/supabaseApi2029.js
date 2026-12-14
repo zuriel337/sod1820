@@ -423,11 +423,11 @@ async function newsletterFailure(response, code) {
 // ✉️ שליחת קמפיין — עוטף את send-newsletter (אדמין, Resend). source=null → כולם · dry_run → ספירה · test_email → בדיקה.
 // purpose: general (ברירת המחדל) · site-updates · site-openings — אותה הכרעת זכאות של הפונקציה (purpose.js canReceiveNewsletter).
 // campaignKey: מזהה קמפיין יציב לכל פעימות אותו משלוח (חובה לשליחה אמיתית). expectedCount: גודל הקהל שאושר, נבדק רק ביצירת הקמפיין.
-export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null, campaignKey = null, expectedCount = null, approvedPending = null }) {
+export async function sendNewsletter({ subject, html, source = null, testEmail = null, dryRun = false, purpose = null, campaignKey = null, expectedCount = null }) {
   if (!supabase) throw new Error('newsletter_request_failed');
   let result;
   try {
-    result = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}), ...(campaignKey ? { campaign_key: campaignKey } : {}), ...(Number.isInteger(approvedPending) ? { auto_continue:true, approved_pending:approvedPending } : {}), ...(Number.isInteger(expectedCount) ? { expected_count: expectedCount } : {}) } });
+    result = await supabase.functions.invoke('send-newsletter', { body: { subject, html, source, test_email: testEmail, dry_run: dryRun, ...(purpose ? { purpose } : {}), ...(campaignKey ? { campaign_key: campaignKey } : {}), ...(Number.isInteger(expectedCount) ? { expected_count: expectedCount } : {}) } });
   } catch {
     throw new Error('newsletter_request_failed');
   }

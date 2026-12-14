@@ -8,20 +8,19 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1|request_wa_link_code|verify_wa_link_code|push_subscription_upsert_v1|push_subscription_delete_v1)$/.exec(u.pathname)?.[1] : null;
+  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1)$/.exec(u.pathname)?.[1] : null;
   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
   const denied = () => new Response(JSON.stringify({ error: "personal_operation_denied" }), { status: 403, headers: { "Content-Type":"application/json", "Cache-Control":"no-store" } });
-  if (table && !["GET","HEAD"].includes(req.method) && !["users","user_notes","user_notifications","notification_prefs"].includes(table)) return denied();
+  if (table && !["GET","HEAD"].includes(req.method) && !["users","user_notes","user_notifications"].includes(table)) return denied();
   try {
     if (req.signal.aborted || !apiKey || typeof verify !== "function") return denied();
     const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
     const watch = rpc === "watch_toggle" ? await req.clone().text() : null;
     if (watch?.length > 65536) return denied();
     const watchBody = watch === null ? null : JSON.parse(watch);
-    const registeredOnly = watchBody?.p_source === "story_or_geula_2029" ||
-      ["notification_channel_set_v1","push_subscription_upsert_v1","request_wa_link_code","verify_wa_link_code"].includes(rpc);
+    const registeredOnly = watchBody?.p_source === "story_or_geula_2029";
     const uid = await verify({ token, apiKey, signal:req.signal, fetchImpl, registeredOnly });
     if (!uid || req.signal.aborted) return denied();
     const keys = (x, allowed) => x && typeof x === "object" && !Array.isArray(x) && Object.keys(x).every(k => allowed.includes(k));
@@ -61,7 +60,6 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
       if (body.avatar_url && !/^https?:\/\//i.test(body.avatar_url)) return denied();
       return forward();
     }
-    if(table==="notification_prefs") return req.method==="PATCH" && owned() && query(["user_id","select"]) && u.searchParams.get("select")==="intensity" && keys(body,["intensity"]) && ["low","normal","high"].includes(body.intensity) ? forward() : denied();
     if (table === "user_notes") {
       if (req.method !== "POST" || !query(["on_conflict","select","columns"]) || u.searchParams.get("on_conflict") !== "user_id"
         || !keys(body,["user_id","content","updated_at"]) || body.user_id !== uid || typeof body.content !== "string" || body.content.length > 30000
@@ -97,17 +95,9 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
     if (rpc === "dm_send") return keys(body,["p_to","p_body"]) && uuid(body.p_to) && body.p_to !== uid && typeof body.p_body === "string" && body.p_body.trim().length > 0 && body.p_body.length <= 4000 ? forward() : denied();
     // PA2 (ZURIEL 2.12.2026): explicit, revocable channel consent. The caller is the JWT's user (server side auth.uid()); the body can name only a channel,
     // a boolean and the one source. No user id, address, number or free text is accepted here, so nothing can be set for another account.
-    if(rpc==="request_wa_link_code" || rpc==="verify_wa_link_code") return keys(body,rpc==="request_wa_link_code"?["p_phone"]:["p_phone","p_code"]) && /^\+?[0-9]{8,15}$/.test(body.p_phone || "") && (rpc==="request_wa_link_code" || /^[0-9]{6}$/.test(body.p_code || "")) ? forward() : denied();
-    if(rpc==="push_subscription_upsert_v1" || rpc==="push_subscription_delete_v1") {
-      if(typeof body.p_endpoint!=="string" || body.p_endpoint.length>4096 || !body.p_endpoint.startsWith("https://")) return denied();
-      if(rpc==="push_subscription_delete_v1")return keys(body,["p_endpoint"]) ? forward() : denied();
-      return keys(body,["p_endpoint","p_p256dh","p_auth","p_topics","p_user_agent","p_visitor"]) && body.p_visitor===null &&
-       Array.isArray(body.p_topics) && body.p_topics.length===1 && body.p_topics[0]==="personal-digest" && /^[A-Za-z0-9_=-]{80,100}$/.test(body.p_p256dh || "") &&
-       /^[A-Za-z0-9_=-]{18,30}$/.test(body.p_auth || "") && typeof body.p_user_agent==="string" && body.p_user_agent.length<=1024 ? forward() : denied();
-    }
     if (rpc === "notification_channel_state_v1") return keys(body,[]) ? forward() : denied();
     if (rpc === "notification_channel_sending_v1") return keys(body,[]) ? forward() : denied();   // C2 v2: what the server would send now, per channel, for the JWT user only
-    if (rpc === "notification_channel_set_v1") return keys(body,["p_channel","p_on","p_source","p_device"]) && (!("p_device" in body) || ["push","whatsapp"].includes(body.p_channel) && body.p_on===true && /^[a-f0-9]{64}$/.test(body.p_device)) && ["email","push","whatsapp"].includes(body.p_channel)
+    if (rpc === "notification_channel_set_v1") return keys(body,["p_channel","p_on","p_source"]) && ["email","push","whatsapp"].includes(body.p_channel)
       && typeof body.p_on === "boolean" && body.p_source === "personal-area" ? forward() : denied();
     if (rpc === "research_state_snapshot_v1") return keys(body,["p_expected_user_id"]) && body.p_expected_user_id === uid ? forward() : denied();
     if (rpc === "update_my_page_config") return keys(body,["p_config"]) && keys(body.p_config,["version","display_name","bio","sections","highlights","links","accent","emblem"]) ? forward() : denied();

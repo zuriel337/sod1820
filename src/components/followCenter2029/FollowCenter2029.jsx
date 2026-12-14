@@ -20,7 +20,7 @@ function ReadNotice({ state, what, onRetry }) {
   return <div className="fc-note fc-note-alert" role="alert"><span>לא ניתן לקרוא את {what} כרגע. זה לא אומר שאין כלום.</span>{onRetry ? <button type="button" className="r29-btn is-quiet" onClick={onRetry}>ניסיון נוסף</button> : null}</div>;
 }
 
-export default function FollowCenter2029({ model, channelPanel = null, settings = null, returnHref = null, readChange = "idle", loadedPage = false, onMarkAllRead, onOpenUpdate, onUnfollow, onRetry, onSignIn, onVerifyIdentity, onChannelStart, onChannelConfirm, onChannelCancel, onChannelRevoke }) {
+export default function FollowCenter2029({ model, channelPanel = null, returnHref = null, readChange = "idle", loadedPage = false, onMarkAllRead, onOpenUpdate, onUnfollow, onRetry, onSignIn, onVerifyIdentity, onChannelStart, onChannelConfirm, onChannelCancel, onChannelRevoke }) {
   const { principal, updates, following, channels, lifecycle, inputs } = model;
   const palette = use2029Palette();
   const tv = (purpose, state = "active") => treatmentVars(palette, { purpose, state });
@@ -126,7 +126,7 @@ export default function FollowCenter2029({ model, channelPanel = null, settings 
                 </div> : null}
                 {row.action.kind === "revoke" ? <button type="button" className="r29-btn is-quiet fc-chan-act" disabled={row.action.disabled} aria-busy={row.action.disabled || undefined} aria-label={`ביטול הסכמה: ${row.label}`} onClick={() => onChannelRevoke?.(row.key)}>{row.action.label}</button> : null}
               </li>)}
-            </ul>{settings}
+            </ul>
           </> : <p className="fc-note-plain">מצב הערוצים לא נקרא כרגע.</p>}
         </section>
       </div>

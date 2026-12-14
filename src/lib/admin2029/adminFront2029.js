@@ -241,10 +241,3 @@ export function adminDigest(front) {
     sample,
   };
 }
-
-export async function readMemberChannelEvidence(client) {
-  const { data, error, status } = await client.rpc("admin_member_channel_evidence_v1");
-  if (error?.code === "PGRST202" || status === 404) return null;
-  if (error) throw error;
-  return data;
-}

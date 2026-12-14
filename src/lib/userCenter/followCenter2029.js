@@ -91,13 +91,7 @@ export const followCenterIO = Object.freeze({
     await requireAccount(userId);
     // Selection is not delivery readiness. Never return the private email or
     // infer a chosen channel from a device permission/default.
-    return { topics, links, channels, ...(prefs?.intensity ? {intensity:prefs.intensity} : {}), channelState: channelKnown ? "ready" : "unavailable" };
-  },
-  async saveCadence(userId,intensity) {
-    await requireAccount(userId);
-    const {data,error}=await supabase.from("notification_prefs").update({intensity}).eq("user_id",userId).select("intensity").maybeSingle();
-    await requireAccount(userId);
-    return !error && data?.intensity===intensity;
+    return { topics, links, channels, channelState: channelKnown ? "ready" : "unavailable" };
   },
   async unfollow(userId, topic) {
     await requireAccount(userId);
