@@ -6,11 +6,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // stream, the featured Post, the Now details) waits for the helpers first, so rows exist exactly when they did before; with no data
 // the helpers return empty lists, which is also what the hook returns while they load.
 let systemFeedHelpers2029 = null;
+let projectDiscoveries;
 let systemFeedHelpersLoad2029 = null;
-const loadSystemFeedHelpers2029 = () => systemFeedHelpers2029 ? Promise.resolve(systemFeedHelpers2029)
-  : (systemFeedHelpersLoad2029 ||= import("../../lib/systemFeed2029.js")
-    .then((module) => (systemFeedHelpers2029 = module))
-    .catch((error) => { systemFeedHelpersLoad2029 = null; throw error; }));
+// Reuse the same promise after success as well as during loading. Only failures need a retry.
+const loadSystemFeedHelpers2029 = () => systemFeedHelpersLoad2029 ||= Promise.all([
+  import("../../lib/systemFeed2029.js"), import("./discoveryScenes2029.js"),
+]).then(([module, scenes]) => {
+  projectDiscoveries = scenes.discoveryScenes2029;
+  systemFeedHelpers2029 = module;
+}).catch(error => { systemFeedHelpersLoad2029 = null; throw error; });
 // The series-latest seen key lives with the publications model (nowPublications2029.js), which the publications window and the Home strip
 // already load. A static import here would put that whole model into the System Frame every page pays for (shell budget, 16.11.2026: +20 KB
 // gzip), so it is read when a row is entered.
@@ -27,7 +31,7 @@ const stopLoading = current => current.loading ? { ...current, loading: false } 
 // `afterContent`: readable content first (ZURIEL 16.11.2026). Away from the Home, where the feed is not the page's content, the frame's two
 // background reads (the public stream and the featured Post) start once the page's readable content is on screen (afterReadableContent2029);
 // opening Now starts them at once. Once started they keep running across navigation, as before.
-export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = false, homeStrip = false, afterContent = false } = {}) {
+export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = false, homeStrip = false, discoveries = false, afterContent = false } = {}) {
   const [contentShown, setContentShown] = useState(false);
   const waiting = frameEnabled && afterContent && !contentShown && !nowOpen;
   useEffect(() => {
@@ -39,6 +43,8 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const deferGroups = !afterContent && homeStrip;
   const includeGroups = useRef(true);
   includeGroups.current = !deferGroups || nowOpen;
+  const discoveryActive = useRef(false);
+  discoveryActive.current = discoveries;
   const refreshStream = useRef(null);
   useEffect(() => { if (deferGroups && nowOpen) refreshStream.current?.(); }, [deferGroups, nowOpen]);
   const [state, setState] = useState({ loading: true, items: [], error: false, unavailableSources: [], groupArrivals: null });
@@ -88,7 +94,8 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, [enabled, nowOpen, refreshNowDetails, cancelDetails]);
   useEffect(() => {
     if (enabled && homeStrip) requestSiteUpdateDetails();
-  }, [enabled, homeStrip, requestSiteUpdateDetails]);
+    else if (enabled && discoveries) requestSiteUpdateDetails();
+  }, [enabled, homeStrip, discoveries, requestSiteUpdateDetails]);
   useEffect(() => {
     if (frameEnabled) return () => cancelDetails("site");
     setSiteUpdateSources(stopLoading);
@@ -106,7 +113,10 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
           if (!live) return;
           // Share the public stream's availability with BOTH the desktop left rail and
           // the mobile Now sheet. One subscription, no second reader or private payload.
-          if (streamResults.current++ > 0 && nowActive.current) refreshNowDetails();
+          if (streamResults.current++ > 0) {
+            if (nowActive.current) refreshNowDetails();
+            if (discoveryActive.current) requestSiteUpdateDetails();
+          }
           setState({
             loading: false,
             items: Array.isArray(result?.items) ? result.items : [],
@@ -123,7 +133,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
       refreshStream.current = stop.refresh;
     }).catch(() => { if (live) setState({ loading: false, items: [], error: true }); });
     return () => { live = false; refreshStream.current = null; stop?.(); };
-  }, [enabled, refreshNowDetails]);
+  }, [enabled, refreshNowDetails, requestSiteUpdateDetails]);
 
   useEffect(() => {
     if (!nowOpen) return;
@@ -159,6 +169,9 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const items = useMemo(() => feed ? feed.mergeSystemFeedItems(streamItems, feed.mergeNowDiscussionItems(state.items, nowSources.items)) : [], [feed, streamItems, state.items, nowSources.items]);
   const siteUpdateItems = useMemo(() => feed ? feed.mergeSystemFeedItems(streamItems, feed.mergeSystemFeedItems(state.items, siteUpdateSources.items)) : [],
     [feed, streamItems, state.items, siteUpdateSources.items]);
+  const discoveryRows = useMemo(() => discoveries && projectDiscoveries && !siteUpdateSources.error
+    ? projectDiscoveries(siteUpdateSources, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
+    [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources]);
   const badgeItems = nowSources.items.length ? items : siteUpdateItems;
   const rows = useMemo(() => feed ? feed.feedRows(badgeItems, { seen, strongIds }) : [], [feed, badgeItems, seen, strongIds]);
   const expandedRows = useMemo(() => !feed ? [] : feed.feedRows(items, { seen, strongIds, limit: 160,
@@ -176,7 +189,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, []);
   // the Post page marks the same key when it is entered directly (event below), and the hook re-reads the store when Now opens
   useEffect(() => { if (nowOpen) setSeen(readSeen()); }, [nowOpen]);
-  return useMemo(() => ({ ...state, items, rows, expandedRows, nowSources, refreshNowDetails,
+  return useMemo(() => ({ ...state, discoveryRows, items, rows, expandedRows, nowSources, refreshNowDetails,
     siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen }),
-    [state, items, rows, expandedRows, nowSources, refreshNowDetails, siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen]);
+    [state, discoveryRows, items, rows, expandedRows, nowSources, refreshNowDetails, siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen]);
 }

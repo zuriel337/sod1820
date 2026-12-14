@@ -19,10 +19,10 @@ test("the list shows seven; the classic five and the Post's ten are unchanged", 
   assert.match(latest, /data-post-latest-more="true"/, "open more");
 });
 
-test("the list sits right after the opening; every other living section keeps its place", () => {
+test("discoveries follow the seven-post list immediately, all other sections retain their relative order", () => {
   const body = living.slice(living.indexOf('<div className="hl29 r29"'));
   const order = [...body.matchAll(/<(Opening|RealityMap|ThisTime|Videos|InlinePlayer|Treasure|Stream|Thread|Calculator|Pulse|OrGeula|Revelation|World|Ciphers|Gate|Contact)\b|\{(latestUpdates|buildingNote)\}/g)].map(match => match[1] || match[2]);
-  assert.deepEqual(order, ["Opening", "latestUpdates", "buildingNote", "RealityMap", "ThisTime", "Videos", "InlinePlayer", "Treasure", "Stream", "Thread", "Calculator", "Pulse", "OrGeula", "Revelation", "World", "Ciphers", "Gate", "Contact"]);
+  assert.deepEqual(order, ["Opening", "latestUpdates", "ThisTime", "buildingNote", "RealityMap", "Videos", "InlinePlayer", "Treasure", "Stream", "Thread", "Calculator", "Pulse", "OrGeula", "Revelation", "World", "Ciphers", "Gate", "Contact"]);
   assert.match(living, /<Opening lead=\{mapItems\[0\] \|\| null\}/, "the opening keeps its lead card");
 });
 
