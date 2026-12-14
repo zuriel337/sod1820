@@ -110,6 +110,9 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
           setState({
             loading: false,
             items: Array.isArray(result?.items) ? result.items : [],
+            // Keep the existing public arrivals window for Home only. Old edited Posts
+            // can fall outside the mixed publication window used by Now and its counter.
+            postArrivals: Array.isArray(result?.arrivals) ? result.arrivals.filter(item => item.sourceKind === "post") : [],
             error: false,
             unavailableSources: Array.isArray(result?.unavailableSources) ? result.unavailableSources : [],
             groupArrivals: result?.groupArrivals || null,

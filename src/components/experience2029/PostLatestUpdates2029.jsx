@@ -28,7 +28,7 @@ import "./postLatestUpdates2029.css";
 export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRST, POST_LATEST_ALL = 20;
 // The Home shows the five newest (ZURIEL 2.12.2026: "עדכונים אחרונים" no longer fills the desktop screen); "פתח עוד" opens the rest, up to POST_LATEST_ALL.
 export const HOME_LATEST_FIRST = 5;
-// The living Home opens its content front with the seven newest Posts by their verified content-update time (ZURIEL 7.12.2026); "פתח עוד" opens the rest.
+// The living Home opens its content front with seven Posts in publication/edit order (ZURIEL 13.12.2026); "פתח עוד" opens the rest.
 export const HOME_LATEST_LIVING = 7;
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
@@ -46,7 +46,10 @@ function siteUpdateDate(row) {
 }
 
 export function postLatestModels2029(feed, postId, { postsOnly = false, galleryInHome = false, living = false } = {}) {
-  const items = feed?.siteUpdateItems ?? feed?.items;
+  const base = feed?.siteUpdateItems ?? feed?.items;
+  const items = living && feed?.postArrivals?.length
+    ? [...feed.postArrivals, ...(base || [])] : base;
+  const now = Date.now();
   const rows = Array.isArray(items)
     ? feedRows(items, { caps: null, limit: items.length, seen: feed.seen })
     : feed?.expandedRows || feed?.rows || [];
@@ -57,24 +60,36 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
     if (living && row.item?.sourceKind !== "post" && row.item?.sourceKind !== "public_cipher") continue;
     const at = siteUpdateDate(row);
     const millis = Date.parse(at);
-    if (!Number.isFinite(millis) || millis > Date.now()) continue;
+    if (!Number.isFinite(millis) || millis > now) continue;
     const { item } = row;
     const proof = item.sourceUpdate?.eventKey && item.sourceUpdate.targetHref ? item.sourceUpdate : null;
+    // Home ranks public edits as LatestUpdatesRail did. modified is NOT a
+    // publication date, proof of a new section, or a reason to reset seen state.
+    const published = Date.parse(item.sourcePublishedAt);
+    if (living && item.sourceKind === "post" && (!Number.isFinite(published) || published > now)) continue;
+    const modified = living && item.sourceKind === "post" ? Date.parse(item.sourceUpdatedAt) : NaN;
+    const edited = modified > Math.max(millis, published) && modified <= now;
     const isGallery = item.sourceKind === "gallery_update";
     const target = item.sourceKind === "post" ? proof?.entryHref || proof?.targetHref || item.postHref || row.href : row.href;
     if (!target) continue;
     const galleryKey = isGallery ? /^gallery:([a-f0-9-]{36})$/i.exec(row.id)?.[1] : null;
+    if (edited) {
+      eligible.push({ ...row, at: item.sourceUpdatedAt, href: item.postHref || row.href, edited,
+        title: item.label, sourceUpdate: null, sourceTitle: null, isNew: false,
+        item: { ...item, sourceUpdate: null, sourceUpdatedAt: null, pinned: false, pinKind: null } });
+      continue;
+    }
     eligible.push({ ...row, at, href: galleryInHome && galleryKey ? `#reality-image-${galleryKey}` : target,
       item: { ...item, sourceUpdate: proof, sourceUpdatedAt: null, pinned: false, pinKind: null } });
   }
-  // Keep the attention owner's publication exclusions but use only the verified clocks selected above.
-  const candidates = nowModels(eligible).filter(model => model.seriesKey !== "dimension-five").map(model => {
+  // Only an edited public Post can also appear outside the Dimension Five shelf.
+  const candidates = nowModels(eligible).filter(model => model.seriesKey !== "dimension-five" || model.row.edited).map(model => {
     const { item, row } = model;
     const at = formatFullContentCardDate(row.at)?.dateTime;
     if (!at) return null;
     const updated = Boolean(item.sourceUpdate);
     const cipherPost = Array.isArray(item.categories) && item.categories.includes("צפונות בתורה");
-    const typeLabel = item.sourceKind === "gallery_update" ? "נוסף לזרם"
+    const typeLabel = row.edited ? "פוסט · נערך" : item.sourceKind === "gallery_update" ? "נוסף לזרם"
       : item.sourceKind === "public_cipher" || cipherPost ? (updated ? "צופן שעודכן" : "צופן שפורסם") : model.typeLabel;
     return { ...model, at, updated, typeLabel };
   }).filter(Boolean);

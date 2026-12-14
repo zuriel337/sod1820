@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import CommunityLive2029 from "../components/community2029/CommunityLive2029.jsx";
 import LegacyOpenWebChat2029 from "../components/community2029/LegacyOpenWebChat2029.jsx";
 
@@ -30,8 +30,15 @@ function HistoricalForumDiscussions() {
   </details>;
 }
 
+// Only the isolated, read-only Community review includes the story entry.
+const ChatStories = typeof __OR_GEULA_CHAT_STORY_REVIEW__ !== "undefined" && __OR_GEULA_CHAT_STORY_REVIEW__
+  ? React.lazy(() => import("../components/experience2029/HomeOrGeulaStories2029.jsx").then(m => ({ default: m.ChatStories2029 }))) : null;
+
 export default function CommunityChatTransition2029Page() {
+  const [params] = useSearchParams();
+  const showStories = ChatStories && !["thread", "reply", "path", "claim", "member", "memberCard"].some(k => params.has(k));
   return <CommunityLive2029
+    leadingContent={showStories ? <React.Suspense fallback={null}><ChatStories /></React.Suspense> : null}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}
   />;

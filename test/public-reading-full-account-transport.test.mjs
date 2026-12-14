@@ -809,3 +809,25 @@ test('newsletter composer on the public site forwards only verified admin reques
  assert.equal((await w.request(path+'?preview=1',{headers,body:dry})).status,403);
  assert.equal(w.calls.length,0);
 });
+
+test('Or Geula story: only a verified member can change this exact channel through the existing Follow RPC', async () => {
+ const rpc='/rest/v1/rpc/watch_toggle';
+ const body={p_source:'story_or_geula_2029',p_topic:'channel:or-geula',p_visitor:null,p_on:true};
+ for(const on of [true,false]){
+  const w=worker({role:'user'});
+  assert.equal((await w.request(rpc,{body:{...body,p_on:on}})).status,200);
+  assert.equal(w.calls.filter(req=>req.url===API+rpc).length,1);
+  assert.equal(w.calls.filter(req=>req.url===API+'/auth/v1/user').length,1);
+ }
+ for(const [args,request] of [
+  [{isAnonymous:true},{body}], [{authError:true},{body}], [{},{body,jwt:token(b)}],
+  [{anonKey:'publishable-synthetic'},{jwt:'publishable-synthetic',body:{...body,p_visitor:'guest-12345678'}}],
+  [{},{body:[body]}], [{},{body:{...body,p_topic:'channel:other'}}], [{},{body:{...body,p_source:'other'}}],
+  [{},{body:{...body,p_topic:'orgeula:new'}}], [{},{body:{...body,p_on:'true'}}],
+  [{},{body:{...body,p_visitor:'visitor-1234'}}], [{},{body:{...body,user_id:b}}]
+ ]){
+  const w=worker({role:'user',...args});
+  assert.equal((await w.request(rpc,request)).status,403);
+  assert.ok(!w.calls.some(req=>req.url===API+rpc));
+ }
+});

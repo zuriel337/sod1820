@@ -164,7 +164,7 @@ function useNowPlayback(ref, entry) {
   }, [entry, ref]);
 }
 
-function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null }) {
+function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false }) {
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
   const seriesHref = nowSeriesHref(model);
@@ -185,7 +185,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       : model.audio && model.mediaHref ? <audio ref={audioRef} className="sod29-nowpub-audio" src={model.mediaHref} controls preload="none" aria-label={`הקלטה · ${model.title}`} />
       : model.image && model.mediaHref
       ? <img className="sod29-nowpub-image" src={model.mediaHref} alt={`תמונה · ${model.title}`} loading="lazy" decoding="async" /> : null}
-    {model.fullText && model.fullText !== model.title ? <p className="sod29-nowpub-body">{model.item?.sourceKind === "group_message" ? <GroupMessageText text={model.fullText} onNumber={(href) => onOpen?.(href)} /> : model.fullText}</p>
+    {story && /^https?:\/\/\S+$/i.test(model.fullText) && externalVideoLinksFromText(model.fullText).length ? null : model.fullText && model.fullText !== model.title ? <p className="sod29-nowpub-body">{model.item?.sourceKind === "group_message" ? <GroupMessageText text={model.fullText} onNumber={(href) => onOpen?.(href)} /> : model.fullText}</p>
       : model.summary ? <p className="sod29-nowpub-body is-summary" data-now-detail="summary">{model.summary}</p> : null}
     {!model.fullText && model.summary && model.href ? <small data-now-detail="excerpt-note">זהו התקציר שפורסם; המשך הפרסום בעמוד המלא.</small> : null}
     {/* YouTube / Vimeo links: the shared click-to-load card. A public group source shows it too (ZURIEL 11.11.2026): the group reader only lets a
@@ -197,6 +197,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
     {model.item.fullTextTruncated ? <small>זהו קטע תחום מהעדכון הציבורי.</small> : null}
     <ThreadReplies model={model} />
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
+    {!story && <>
     <div className="sod29-nowpub-actions">
       {fullHref ? <button type="button" className="sod29-action primary" onClick={openSource}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
       {model.seriesKey && model.href && model.href !== fullHref ? <a className="sod29-action" href={model.href} onClick={event => {
@@ -216,6 +217,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
       <ShareActions force compact type="video" url={orGeulaVideoShareUrl(model)} title={model.title} entityId={model.item.id} sourceSurface="now-or-geula"
         poster={model.thumb || null} channels={["native", "whatsapp", "telegram", "facebook", "copy"]} style={{ flexWrap: "wrap", overflowX: "visible" }} />
     </div> : null}
+    </>}
   </div>;
 }
 

@@ -120,7 +120,10 @@ test("the construction note and its sign-up button are ONE shared component with
   const note = root.root.findAll(node => node.props["data-building-note"] === "home")[0];
   assert.equal(note.props.role, "note");
   const text = note.findAll(node => node.type === "p").map(node => node.children.join("")).join(" ");
-  assert.equal(text, "האתר נבנה מבפנים. המערכת מתפתחת ומתחדשת כל הזמן. במהלך הבנייה ייתכנו תקלות זמניות. הצטרפו אלינו וקבלו עדכונים על חידושים ופתיחת אזורים נוספים.");
+  assert.equal(text, "האתר בבנייה. אנחנו מוסיפים תכנים ופותחים אזורים חדשים. ייתכנו תקלות זמניות.");
+  const nowNote = await mount(React.createElement(BuildingSignupNote2029, { scope: "now" }));
+  assert.equal(nowNote.root.findByType("p").children.join(""), "האתר נבנה מבפנים. המערכת מתפתחת ומתחדשת כל הזמן. במהלך הבנייה ייתכנו תקלות זמניות. הצטרפו אלינו וקבלו עדכונים על חידושים ופתיחת אזורים נוספים.");
+  await act(async () => nowNote.unmount());
   const button = note.findAllByType("button");
   assert.equal(button.length, 1); assert.equal(button[0].children.join(""), "הרשמה לעדכונים");
   await act(async () => { button[0].props.onClick(); });
@@ -221,4 +224,49 @@ test("the living front reserves its rows until the shared detail request settles
   }
   assert.equal(reads, 0);
   await act(async () => root.unmount());
+});
+
+test("Home ranks an old public edit once, retains its series, and a later publication replaces it without a pin", async () => {
+  const series = { categories: ["מימד חמש", "וידאו"], author: "בדרך לנצח" };
+  const revised = post(5159, 180, { ...series, modified: iso(1) });
+  const newer = post(5164, 5);
+  const previous = post(7, 200, { modified: iso(2) });
+  const feed = { postArrivals: [revised, previous], siteUpdateItems: [
+    newer, previous, post(8, 5, series), post(9, 10, { modified: iso(-1) }),
+    post(10, -2, { modified: iso(0.1) }), post(11, 6, { modified: "bad" })
+  ] };
+  const front = () => postLatestModels2029(feed, null, { living: true });
+  const models = front();
+  assert.deepEqual(models.map(model => model.id), ["post:5159", "post:7", "post:5164", "post:11", "post:9"]);
+  const lead = models[0];
+  assert.equal(lead.seriesKey, "dimension-five");
+  assert.equal(lead.item.sourcePublishedAt, iso(180));
+  assert.equal(lead.at, iso(1));
+  assert.equal(lead.typeLabel, "פוסט · נערך");
+  assert.equal(lead.href, revised.postHref);
+  assert.ok(!lead.pinned && !lead.updated && !lead.row.isNew);
+  assert.equal(revised.at, iso(180));
+  const root = await mount(React.createElement(SystemFeedContext2029.Provider, { value: feed }, React.createElement(HomeLatestFront2029)));
+  assert.equal(root.root.findByProps({ "data-home-update-lead": revised.id }).findByType("a").props.href, revised.postHref);
+  assert.equal(root.root.findAllByProps({ "data-home-update-item": revised.id }).length, 1);
+  assert.equal(root.root.findAllByType("video").length, 0);
+  await act(async () => root.unmount());
+  feed.siteUpdateItems.push(post(12, 0.5));
+  assert.equal(front()[0].id, "post:12");
+  assert.equal(postLatestModels2029(feed, 12).some(model => model.id === revised.id), false);
+});
+
+test("Home distinguishes a later edit from a verified source fragment and never promotes a hidden or future source", () => {
+  const proof = { eventKey: "posts:12:step", at: iso(4), targetHref: "/post/p-12#step", label: "שלב" };
+  const item = { ...post(12, 200, { modified: iso(2) }), sourceUpdate: proof };
+  const rank = row => postLatestModels2029({ items: [row] }, null, { living: true })[0];
+  assert.equal(rank(item).href, item.postHref);
+  assert.equal(rank(item).title, item.label);
+  assert.equal(rank(item).updated, false);
+  const source = rank({ ...item, sourceUpdatedAt: iso(6) });
+  assert.equal(source.href, proof.targetHref);
+  assert.ok(source.updated);
+  assert.equal(post(15, 100, { home_hidden: true, modified: iso(0.2) }), null);
+  assert.equal(post(16, 100, { tags: ["טיוטה"], modified: iso(0.2) }), null);
+  assert.equal(rank({ ...item, sourcePublishedAt: iso(-1) }), undefined);
 });
