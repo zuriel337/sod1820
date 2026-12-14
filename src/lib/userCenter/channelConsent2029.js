@@ -73,18 +73,18 @@ export async function readSendingTruth(userId, { client = supabase } = {}) {
       // explicit consent (the member said yes) and a continuity decision (the operator keeps an existing service running) are two separate facts and are never merged.
       email: { allowed: e.allowed, explicitConsent: e.explicit_consent, continuity: BASES.includes(e.continuity) ? e.continuity : null, basis: BASES.includes(e.basis) ? e.basis : null,
         since: typeof e.since === "string" && Number.isFinite(Date.parse(e.since)) ? e.since : null },
-      whatsapp: { allowed: w.allowed, explicitConsent: w.explicit_consent === true, linked: w.linked },
+      whatsapp: { allowed: w.allowed, explicitConsent: w.explicit_consent === true, linked: w.linked, ...(Array.isArray(w.destinations) ? {destinations:w.destinations.filter(x=>/^[a-f0-9]{64}$/.test(x?.id) && /^\d{4}$/.test(x?.last4))} : {}), ...(w.can_start === false ? { canStart:false } : {}) },
       // A push offer needs a real delivery path on the server; anything but an explicit true is "no path".
-      push: { allowed: p.allowed === true && p.delivery_path === true, deliveryPath: p.delivery_path === true, reason: typeof p.reason === "string" ? p.reason : null } };
+      push: { ...(p.device_key ? {deviceKey:p.device_key} : {}), allowed: p.allowed === true && p.delivery_path === true, deliveryPath: p.delivery_path === true, reason: typeof p.reason === "string" ? p.reason : null } };
   } catch (error) { return { state: String(error?.code) === "42501" ? "unavailable" : "failed" }; }
 }
 
-export async function setChannelConsent(userId, channel, on, { client = supabase } = {}) {
+export async function setChannelConsent(userId, channel, on, { client = supabase, deviceKey = null } = {}) {
   if (!CHANNEL_KEYS.includes(channel) || typeof on !== "boolean") return { ok: false, reason: "invalid" };
   if (!client || !userId) return { ok: false, reason: "no_account" };
   try {
     await account(client, userId);
-    const result = await client.rpc(CONSENT_RPC.set, { p_channel: channel, p_on: on, p_source: "personal-area" });
+    const result = await client.rpc(CONSENT_RPC.set, { p_channel: channel, p_on: on, p_source: "personal-area", ...(deviceKey ? {p_device:deviceKey} : {}) });
     await account(client, userId);
     if (capabilityMissing(result)) return { ok: false, reason: "server_not_ready" };
     if (result?.error) return { ok: false, reason: "failed" };
@@ -115,9 +115,9 @@ export function recordedSends(sample, channel) {
 }
 
 const CONSENT_TEXT = {
-  email: "אשלח מייל רק על מה שבחרת לעקוב אחריו ועל תגובות אליך. אפשר לבטל בכל רגע, מיד.",
-  push: "אשלח התראות לדפדפן הזה בלבד, רק על מה שבחרת לעקוב אחריו. אפשר לבטל בכל רגע, מיד.",
-  whatsapp: "אשלח וואטסאפ למספר המאומת שלך, רק על מה שבחרת לעקוב אחריו. אפשר לבטל בכל רגע, מיד.",
+  email: "הסיכום מרכז תגובות אליך ועדכונים בנושאים שבחרת. מייל אחד לכל היותר ביממה, ובתדירות נמוכה פעם בשבוע. אפשר לבטל בכל רגע.",
+  push: "סיכום תגובות ועדכונים במעקב יישלח לדפדפן הזה בלבד. אפשר לבטל בכל רגע, מיד.",
+  whatsapp: "סיכום תגובות ועדכונים במעקב יישלח למספר המאומת שלך. אפשר לבטל בכל רגע, מיד.",
 };
 
 // `scope` is the measured window: "ב־30 הימים האחרונים" (the server's count) or "מתוך N העדכונים האחרונים" (the sample read today).
@@ -185,16 +185,20 @@ export function buildChannelPanel({ principal = "registered", prefsChannels = nu
       // Server truth for whatsapp: the existing projection sends only with the channel in preferences, not muted, and a verified number.
       const t = truth.whatsapp;
       if (t.allowed) { row.status = "on"; row.line = consentLine; row.action = revoke(); }
+      else if (t.linked && t.canStart !== false && t.explicitConsent === false && serverReady) { row.status="confirm"; row.line="המספר מקושר. נדרש אישור לקבלת סיכומים."; start(); }
       else if (preferred) { row.status = "paused"; row.line = t.linked ? "נבחר, אבל כרגע לא נשלח (השתקה)." : "נבחר, אבל לא יישלח: אין מספר מאומת."; row.action = revoke(); }
-      else if (!t.linked) { row.status = "needs"; row.line = "נדרש מספר מאומת. החיבור ייפתח בשלב הבא."; }
+      else if (t.canStart === false) { row.status = "unavailable"; row.line = "הפעלה חדשה של התראות וואטסאפ תיפתח לאחר בדיקת מסלול המסירה."; }
+      else if (!t.linked) { row.status = "needs"; row.line = "נדרש מספר מאומת. אפשר לאמת מספר במרכז הזה."; }
       else { row.line = "שום דבר לא נשלח בלי הסכמתך."; if (serverReady) start(); else { row.status = "unavailable"; row.line = "ייפתח אחרי אישור שרת. עד אז כבוי."; } }
     } else if (key === "push") {
       // No push offer before the server has a delivery path for member events. Without the server's answer there is no offer either.
       const path = !!truth && truth.push.deliveryPath === true;
       if (preferred) {
-        row.status = path ? "on" : "paused";
-        row.line = path ? consentLine : "נבחר בהעדפות, אבל עדיין אין שליחת התראות לדפדפן: שום התראה לא נשלחת.";
+        row.status = truth?.push?.allowed ? "on" : "paused";
+        row.line = path ? (truth.push.allowed ? consentLine : "ההעדפה שמורה. נדרשת הרשאה תקפה למכשיר.") : "נבחר בהעדפות, אבל עדיין אין שליחת התראות לדפדפן: שום התראה לא נשלחת.";
         row.action = revoke();
+        if(path && truth.push.allowed && truth.push.deviceKey && truth.push.deviceKey!==device.deviceKey) row.line="הסיכומים פעילים בדפדפן שאישרת לחשבון. אפשר לבטל אותם כאן.";
+        if(path && !truth.push.allowed && device.supported && device.configured && serverReady) start();
       } else if (!path) {
         row.status = "unavailable"; row.line = "עדיין לא זמין: אין שליחת התראות לדפדפן. נציע הפעלה רק כשתהיה.";
       } else if (!(device.supported === true && device.configured === true)) {
@@ -207,7 +211,7 @@ export function buildChannelPanel({ principal = "registered", prefsChannels = nu
     } else {
       row.line = key === "email" ? "מה שהשרת שולח במייל לא נבדק כרגע. הבחירות נשמרות." : "שום דבר לא נשלח בלי הסכמתך.";
       if (!serverReady) { row.status = "unavailable"; row.line = "ייפתח אחרי אישור שרת. עד אז כבוי."; }
-      else if (key === "whatsapp" && linked !== true) { row.status = "needs"; row.line = "נדרש מספר מאומת. החיבור ייפתח בשלב הבא."; }
+      else if (key === "whatsapp" && linked !== true) { row.status = "needs"; row.line = "נדרש מספר מאומת. אפשר לאמת מספר במרכז הזה."; }
       else start();
     }
     if (busy === "failed") row.error = "השרת לא אישר. המצב נשאר כמו שהיה.";

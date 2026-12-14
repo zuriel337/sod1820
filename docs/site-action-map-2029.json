@@ -1568,6 +1568,7 @@
    ],
    "tests": [
     "test/footer-2029.test.mjs",
+    "test/now-publications-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -5185,6 +5186,7 @@
     "watch_toggle"
    ],
    "writes": [
+    "notification_prefs.update",
     "page_views.insert",
     "subscribers.insert",
     "user_activity.insert",
@@ -5261,6 +5263,7 @@
     "watch_toggle"
    ],
    "writes": [
+    "notification_prefs.update",
     "page_views.insert",
     "subscribers.insert",
     "user_activity.insert",
@@ -5778,6 +5781,7 @@
     "admin_command_center",
     "admin_community_verification_v1",
     "admin_entries_daily",
+    "admin_member_channel_evidence_v1",
     "admin_real_traffic",
     "admin_realtime_now",
     "admin_recommendation_review",
@@ -8430,6 +8434,14 @@
     "test/raziel-ordinary-route-contract.test.mjs"
    ]
   },
+  "admin_member_channel_evidence_v1": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/newsletter-admin-count-337.test.mjs"
+   ]
+  },
   "admin_real_traffic": {
    "routes": [
     "/admin"
@@ -8522,7 +8534,7 @@
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 71,
+   "rpcs": 72,
    "tableWrites": 36,
    "buttonLabels": 102
   },
@@ -8558,7 +8570,7 @@
    "routes": 2,
    "routesWithAnyTest": 2,
    "rpcs": 24,
-   "tableWrites": 6,
+   "tableWrites": 7,
    "buttonLabels": 38
   },
   "admin": {

@@ -226,12 +226,13 @@ function installPublicReadingWorker(policy) {
     if (req.method !== "POST" || new URL(req.url).search || !event || !await publicSiteWindow(event)
       || !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers.get("Content-Type") || "")) return false;
     const body = await jsonBody(req);
-    const fields = ["subject", "html", "source", "test_email", "dry_run", "purpose", "campaign_key", "expected_count"];
+    const fields = ["subject", "html", "source", "test_email", "dry_run", "purpose", "campaign_key", "expected_count", "auto_continue", "approved_pending"];
     if (Object.keys(body).some(k => !fields.includes(k))
       || typeof body.subject !== "string" || body.subject.length > 200 || typeof body.html !== "string"
       || !["general", "site-updates", "site-openings"].includes(body.purpose)
       || !(body.source === null || typeof body.source === "string" && body.source.length > 0 && body.source.length <= 60)
       || ("campaign_key" in body && !(typeof body.campaign_key === "string" && /^[A-Za-z0-9][A-Za-z0-9.-]{5,63}$/.test(body.campaign_key)))) return false;
+    if (("auto_continue" in body || "approved_pending" in body) && !(body.auto_continue === true && Number.isSafeInteger(body.approved_pending) && body.approved_pending > 0 && body.test_email === null && body.dry_run === false)) return false;
     if (body.dry_run === true) return body.test_email === null && !("expected_count" in body);
     if (body.dry_run !== false || !body.subject.trim() || !body.html.trim()) return false;
     if (typeof body.test_email === "string")
