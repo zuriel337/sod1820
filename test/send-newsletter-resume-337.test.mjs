@@ -83,7 +83,7 @@ function makeDb({ subscribers = [], role = 'admin' } = {}) {
     };
     return api;
   }
-  db.client = (uid = 'admin-1') => ({ auth: { getUser: async () => ({ data: { user: { id: uid } } }) }, from: builder });
+  db.client = (uid = 'admin-1') => ({ auth: { getUser: async () => ({ data: { user: { id: uid } } }) }, rpc: async () => ({data: !db.faults.quota, error: null}), from: builder });
   return db;
 }
 const sub = (n, extra = {}) => ({ email: `u${String(n).padStart(3, '0')}@example.invalid`, active: true, unsubscribed_at: null, email_purposes: ['general'], source: 'old', ...extra });
@@ -93,6 +93,7 @@ const subs = (n) => Array.from({ length: n }, (_, i) => sub(i + 1));
 async function boot(db, { behave = () => 'ok', uid = 'admin-1', each = () => {} } = {}) {
   const sent = [];
   const resend = async (url, options) => {
+    if(url === 'https://api.resend.com/usage') return Response.json({emails:{daily:{},monthly:{}}});
     assert.equal(url, 'https://api.resend.com/emails');
     const body = JSON.parse(options.body);
     sent.push(body);
@@ -106,11 +107,11 @@ async function boot(db, { behave = () => 'ok', uid = 'admin-1', each = () => {} 
   const FakeDate = class extends RealDate { constructor(...a) { a.length ? super(...a) : super(db.clock.now); } static now() { return db.clock.now; } };
   let captured;
   vm.runInNewContext(await source(), {
-    Deno: { env: { get: (k) => ({ SUPABASE_URL: 'https://mail.invalid', SUPABASE_SERVICE_ROLE_KEY: 'offline-test-only', RESEND_API_KEY: 'offline-provider' }[k]) }, serve: (fn) => { captured = fn; } },
+    Deno: { env: { get: (k) => ({ SUPABASE_URL: 'https://mail.invalid', SUPABASE_SERVICE_ROLE_KEY: 'offline-test-only', RESEND_API_KEY: 'offline-provider', NEWSLETTER_OWNER_ID:'admin-1', FB_ADMIN_KEY:'test-scheduler' }[k]) }, serve: (fn) => { captured = fn; } },
     fetch: resend, offlineClient: () => db.client(uid), Response, Request, URL, crypto: webcrypto, TextEncoder, btoa, atob, console, setTimeout, clearTimeout, AbortSignal, Date: FakeDate,
   });
-  const call = async (body) => {
-    const res = await captured(new Request('https://mail.invalid/functions/v1/send-newsletter', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer t' }, body: JSON.stringify(body) }));
+  const call = async (body, headers={}) => {
+    const res = await captured(new Request('https://mail.invalid/functions/v1/send-newsletter', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer t', ...headers }, body: JSON.stringify(body) }));
     return { status: res.status, body: await res.json() };
   };
   // Mirrors the owner's real flow: ask the audience size (dry run, no writes), then confirm it as expected_count on the pulse.
@@ -511,7 +512,8 @@ test('audit: the cleaned fragment (no document shell, no own logo, no marker, sh
   const r = await h.pulse({ html: CLEAN }); assert.equal(r.status, 200); assert.equal(r.body.sent, 3);
   const m = h.sent[0];
   assert.equal((m.html.match(/<img\b[^>]*logo/gi) || []).length, 1);
-  assert.equal((m.html.match(/<!doctype|<html/gi) || []).length, 0);
+  assert.equal((m.html.match(/<html\b/gi) || []).length, 1);
+  assert.equal((m.html.match(/<!doctype/gi) || []).length, 1);
   assert.doesNotMatch(m.html, /data-nl-share|hrefkeep/);
   const links = [...m.html.matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([^<]*)</g)].map((x) => ({ href: x[1], text: x[2] }));
   const share = links.filter((l) => /לשתף|הצטרפו/.test(l.text));
@@ -547,4 +549,27 @@ test('parallel pulses on an EXISTING campaign (lock released): the compare-and-s
   assert.deepEqual([ra.status, rb.status].sort(), [200, 409]);
   assert.equal(a.sent.length + b.sent.length, 45, 'one pulse worth, never two');
   assert.ok(unique([...a.to(), ...b.to()]));
+});
+
+test('one explicit owner approval persists the frozen campaign without sending and the service pulse resumes it', async () => {
+  const db=makeDb({subscribers:subs(3)}); const h=await boot(db);
+  const approve=await h.pulse({auto_continue:true,approved_pending:3});
+  assert.equal(approve.body.scheduled,true); assert.equal(h.sent.length,0);
+  const tick={action:'resume_approved',campaign_key:KEY,subject:'ignored',test_email:'never@example.invalid'};
+  assert.equal((await h.call(tick)).status,403);
+  db.t.subscribers[0].active=false;
+  const result=await h.call(tick,{'x-fb-admin-key':'test-scheduler'});
+  assert.equal(result.body.sent,2); assert.equal(result.body.skipped,1);
+  assert.ok(h.sent.every(m=>m.subject===SUBJECT));
+  assert.equal((await h.call(tick,{'x-fb-admin-key':'test-scheduler'})).body.scheduled,false);
+  assert.equal(h.sent.length,2);
+});
+test('quota denial defers a recipient without consuming a retry', async () => {
+  const db=makeDb({subscribers:subs(2)}); const h=await boot(db);
+  db.faults.quota=true;
+  assert.equal((await h.pulse()).body.stopped_early,'shared_quota');
+  assert.equal(h.sent.length,0);
+  assert.ok(rowsOf(db,'planned').every(row=>row.error==='attempt:0'));
+  db.faults.quota=false;
+  assert.equal((await h.pulse()).body.sent,2);
 });

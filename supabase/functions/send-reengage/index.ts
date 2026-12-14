@@ -1,3 +1,4 @@
+import { wrapRoyalMail } from "../_shared/royalMail.js";
 // send-reengage — tracked, segmented, resumable re-engagement sender.
 // EXTEND_EXISTING. Admin JWT only. No body bypass / hardcoded secret.
 // Body: { subject, html, source, campaign, batch=40, dry_run, from? }
@@ -41,26 +42,7 @@ function trackedBodyHtml(html: string, token: string, campaign: string) {
 }
 
 function wrap(html: string, unsub: string, openPixel: string) {
-  return `<div style="margin:0;padding:0;background:#f4f1ea;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea;padding:24px 12px;border-collapse:collapse;"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border-collapse:collapse;box-shadow:0 4px 22px rgba(20,10,40,.12);">
-  <tr><td style="background:#17102b;padding:26px 24px 18px;text-align:center;">
-    <img src="https://sod1820.co.il/logo.png" width="94" alt="סוד 1820" style="display:block;margin:0 auto 8px;width:94px;height:auto;border:0;" />
-    <div dir="rtl" style="color:#e7c96b;font-family:Georgia,serif;font-size:12.5px;letter-spacing:5px;">ס ו ד · <span dir="ltr" style="unicode-bidi:isolate;">1820</span></div>
-  </td></tr>
-  <tr><td style="height:4px;background:linear-gradient(90deg,#8a6d1f,#e7c96b,#8a6d1f);font-size:0;line-height:0;">&nbsp;</td></tr>
-  <tr><td dir="rtl" style="padding:30px 32px 8px;font-family:Georgia,serif;color:#1b1420;line-height:1.9;font-size:16px;text-align:right;">${html}</td></tr>
-  <tr><td style="padding:8px 32px 28px;">
-    <div style="border-top:1px solid #ece7dc;margin:18px 0 14px;font-size:0;line-height:0;">&nbsp;</div>
-    <div dir="rtl" style="font-family:Georgia,serif;font-size:12.5px;color:#8a8580;text-align:center;line-height:1.9;">
-      <a href="https://sod1820.co.il" style="color:#9a7b1e;text-decoration:none;font-weight:bold;">sod1820.co.il</a> · כל הרמזים במקום אחד<br />
-      קיבלת מייל זה כי נרשמת בעבר לעדכוני <b style="color:#6b6660;">סוד 1820</b>.<br />
-      <a href="${unsub}" style="color:#a8a29a;">להסרה מרשימת התפוצה</a>
-    </div>
-  </td></tr>
-</table></td></tr></table>
-<img src="${openPixel}" width="1" height="1" alt="" style="display:none;border:0;" />
-</div>`;
+  return wrapRoyalMail(html, unsub, openPixel, "קיבלת מייל זה כי נרשמת בעבר לעדכוני סוד 1820.");
 }
 
 async function sendOne(from: string, to: string, subject: string, html: string, unsubM: string) {

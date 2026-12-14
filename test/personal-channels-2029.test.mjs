@@ -220,7 +220,7 @@ test("PA1: the texts no longer claim what does not happen; PA2/D-P4 wiring", () 
   assert.match(read("src/components/WatchButton.jsx"), /const PUSH_MEMBER_DELIVERY = false;/, "no device-registration offer until a member-event sender exists");
   assert.match(read("src/components/WatchButton.jsx"), /const pushReady = PUSH_CONFIGURED && PUSH_MEMBER_DELIVERY && pushSupported\(\);/);
   assert.match(controller, /setConsentAttempt\(value => value \+ 1\)/, "the screen reads the state back and does not trust its own click");
-  assert.match(controller, /io\.pushEnable\(\{ userId, topics: \[\] \}\)[\s\S]*io\.setConsent\(userId, channel, on\)/, "push: the device subscribes first, the consent is recorded after");
+  assert.match(controller, /io\.pushEnable\(\{\s*userId,\s*topics:\s*\["personal-digest"\][\s\S]*sub\.deviceKey[\s\S]*io\.setConsent\(userId, channel, on,/, "push: the device subscribes first, the consent is recorded after");
   // D-P4: the sign-up strip and the WhatsApp-group join icon are not rendered inside the personal area.
   const footer = read("src/components/experience2029/Footer2029.jsx");
   const re = footer.match(/const inPersonalArea = (\/.+\/)\.test\(pathname\);/);

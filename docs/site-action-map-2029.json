@@ -117,6 +117,7 @@
     "×",
     "אימוג׳ים",
     "אימות חשבון",
+    "איפוס",
     "ביטול",
     "ביטול מעקב",
     "הבחירות",
@@ -315,6 +316,7 @@
     "אימוג׳ים",
     "אימות זהות",
     "אימות חשבון",
+    "איפוס",
     "בדוק את החישובים במנוע הקנוני",
     "בדיקה חדשה במנוע",
     "ביטול",
@@ -384,8 +386,7 @@
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
     "קו תחתון",
-    "רגיל",
-    "רישום המכשיר הזה"
+    "רגיל"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -1065,6 +1066,7 @@
    "buttons": [
     "×",
     "אימוג׳ים",
+    "איפוס",
     "ביטול",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
@@ -1568,6 +1570,7 @@
    ],
    "tests": [
     "test/footer-2029.test.mjs",
+    "test/now-publications-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -2845,6 +2848,7 @@
     "תלת־ממד"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/edge-security-probe-20261126.test.mjs",
     "test/keep-reading-place-2029.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
@@ -3035,6 +3039,7 @@
     "convergence_meter",
     "convergences_for_author",
     "fn_anagrams_engine",
+    "fn_maftech_decompose",
     "fn_method_profile",
     "fn_method_value",
     "fn_name_in_tanach",
@@ -3121,8 +3126,10 @@
     "הפעל התראות",
     "הצג את העולם בלי מיקוד",
     "הקודם",
+    "הקריאה נכשלה · נסו שוב",
     "התחל ב־878",
     "חיבורים מתועדים לעץ",
+    "חיפוש",
     "חיפוש בהמשך המקורות",
     "חיפוש ואינדקס בעולם",
     "חיפוש ממצאים",
@@ -3137,10 +3144,12 @@
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
+    "מעבר לעמוד",
     "מעקב",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "מקור מדויק",
+    "ניסיון חוזר לקריאת המקורות שלא נטענו",
     "ניסיון נוסף",
     "נסה שוב",
     "נסה שוב לקרוא מקורות",
@@ -3153,6 +3162,7 @@
     "סגירת חלונית הפרטים",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
+    "פתיחת כלי האותיות למילה",
     "פתיחת קשרי העץ של הציר",
     "פתיחת קשרים מתועדים",
     "רגיל",
@@ -3937,6 +3947,7 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
+    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
@@ -3959,11 +3970,14 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
+    "discovery_center_feed_v1",
+    "discovery_center_stats_v1",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "toggle_contribution_reaction",
@@ -4010,6 +4024,7 @@
     "&#8250;",
     "×",
     "אימוג׳ים",
+    "איפוס",
     "ביטול",
     "ביטול מעקב",
     "הבא",
@@ -4057,8 +4072,8 @@
     "test/community-dislike-20261115.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-history-handoff-337.browser.mjs",
-    "test/community-history-navigation-337.browser.mjs"
+    "test/community-group-stream-337.test.mjs",
+    "test/community-history-handoff-337.browser.mjs"
    ]
   },
   {
@@ -5185,6 +5200,7 @@
     "watch_toggle"
    ],
    "writes": [
+    "notification_prefs.update",
     "page_views.insert",
     "subscribers.insert",
     "user_activity.insert",
@@ -5261,6 +5277,7 @@
     "watch_toggle"
    ],
    "writes": [
+    "notification_prefs.update",
     "page_views.insert",
     "subscribers.insert",
     "user_activity.insert",
@@ -5778,6 +5795,7 @@
     "admin_command_center",
     "admin_community_verification_v1",
     "admin_entries_daily",
+    "admin_member_channel_evidence_v1",
     "admin_real_traffic",
     "admin_realtime_now",
     "admin_recommendation_review",
@@ -6007,7 +6025,8 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/stats",
+    "/community/chat"
    ],
    "tests": [
     "test/discovery-center-2029.test.mjs"
@@ -6794,9 +6813,11 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/stats",
+    "/community/chat"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -6804,9 +6825,11 @@
    "routes": [
     "/2029",
     "/",
-    "/stats"
+    "/stats",
+    "/community/chat"
    ],
    "tests": [
+    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -7496,6 +7519,7 @@
     "/2029/calculator",
     "/stats",
     "/research",
+    "/community/chat",
     "/books",
     "/book/:slug",
     "/code",
@@ -7504,6 +7528,7 @@
    ],
    "tests": [
     "test/community-calculator-runtime-2029.test.mjs",
+    "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
@@ -8052,6 +8077,14 @@
    ],
    "tests": []
   },
+  "fn_maftech_decompose": {
+   "routes": [
+    "/world"
+   ],
+   "tests": [
+    "test/world-capability-navigation-337.test.mjs"
+   ]
+  },
   "world_gematria_lexical_lookup_v1": {
    "routes": [
     "/world",
@@ -8430,6 +8463,14 @@
     "test/raziel-ordinary-route-contract.test.mjs"
    ]
   },
+  "admin_member_channel_evidence_v1": {
+   "routes": [
+    "/admin"
+   ],
+   "tests": [
+    "test/newsletter-admin-count-337.test.mjs"
+   ]
+  },
   "admin_real_traffic": {
    "routes": [
     "/admin"
@@ -8489,7 +8530,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 139
+   "buttonLabels": 140
   },
   "posts": {
    "routes": 9,
@@ -8508,21 +8549,21 @@
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 50,
+   "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 143
+   "buttonLabels": 148
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 50,
+   "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 130
+   "buttonLabels": 132
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
-   "rpcs": 71,
+   "rpcs": 72,
    "tableWrites": 36,
    "buttonLabels": 102
   },
@@ -8558,7 +8599,7 @@
    "routes": 2,
    "routesWithAnyTest": 2,
    "rpcs": 24,
-   "tableWrites": 6,
+   "tableWrites": 7,
    "buttonLabels": 38
   },
   "admin": {

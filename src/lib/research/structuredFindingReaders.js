@@ -56,6 +56,20 @@ export async function readStructuredVerse(expression, {
 export async function readPublicLetterTool(tool, expression, client = getPublicResearchClient()) {
   if (!text(expression) || expression.length > 120) return null;
   if (tool === "notarikon") return fetchTanachNotarikon(expression, { limit: 4, client });
+  if (tool === "maftech") {
+    // This is the existing lab decomposition, not a gematria method. Keep
+    // interpretive text out of the engine values, including mixed FACT fields.
+    if (!/^[א-ת]+$/u.test(expression)) return null;
+    const { data, error } = await client.rpc("fn_maftech_decompose", {word:expression});
+    if (error) throw error;
+    if (data?.input !== expression || data.clean !== expression || data.space !== "lab" || data.error) return null;
+    const {ragil,misratar,kadmi} = data.FACT || {};
+    if (![ragil,misratar,kadmi].every(v=>Number.isSafeInteger(v) && v>=0)) return null;
+    const letters = list(data.INTERPRETATION?.letters);
+    const interpretation = letters.length === expression.length && letters.every((x,i)=>x?.pos === i+1 && x.letter === expression[i])
+      ? letters.map(x=>({letter:x.letter,meaning:text(x.meaning)})) : [];
+    return {ragil,misratar,kadmi,interpretation};
+  }
   if (tool !== "anagram") return null;
   const { data, error } = await client.rpc("fn_anagrams_engine", { p_parts: [expression] });
   if (error) throw error;

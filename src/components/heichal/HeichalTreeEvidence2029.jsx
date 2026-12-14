@@ -1,5 +1,7 @@
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+import { useAuth } from "../../lib/AuthContext.jsx";
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { NUMBER_PAGE_BASE } from "../../lib/research/numberPageAddress.js";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
@@ -111,7 +113,23 @@ function FindingSpatialEvidence({ calculation }) {
   </section>;
 }
 
+const WorldStudy = React.lazy(() => import("../research/WorldEvidence2029.jsx").then(m => ({ default: m.WorldStudy })));
+
 export function HeichalSelectedFinding2029({ findingId, onOpen }) {
+  const { context } = useResearch();
+  const { isAdmin, loading } = useAuth();
+  const location = useLocation();
+  const selected = context?.selection;
+  if (location.search === "?from=world" && selected?.locator === "world-heichal-" + findingId + "-study") {
+    if (loading || !isAdmin || selected.findingId !== findingId || heichalFindingId(context) !== findingId) return null;
+    return <React.Suspense fallback={<p role="status">קורא את הממצא…</p>}>
+      <WorldStudy findingId={findingId} selection={selected} />
+    </React.Suspense>;
+  }
+  return <PublicSelectedFinding findingId={findingId} onOpen={onOpen} />;
+}
+
+function PublicSelectedFinding({ findingId, onOpen }) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     let active = true;

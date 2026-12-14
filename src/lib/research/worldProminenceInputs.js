@@ -33,15 +33,18 @@ async function fetchResearchSupplements(data) {
   const ids = [...new Set(baseRows.map((row) => clean(row?.id)).filter(Boolean))];
   if (!ids.length) return { available: true, rows: [] };
   const baseCarriesMeta = baseRows.every((row) => !row?.id || Object.hasOwn(row, "meta"));
-  const { data: rows, error } = await supabase
-    .from("research_objects")
-    .select(baseCarriesMeta ? "id,parent_id,evidence,owner_person_id" : "id,parent_id,evidence,owner_person_id,meta")
-    .in("id", ids);
-  if (error) {
-    if (isAccessDenied(error)) return { available: false, rows: [], reason: "research_supplements_access_filtered" };
-    throw error;
+  const rows = [];
+  for (let start = 0; start < ids.length; start += 80) {
+    const result = await supabase.from("research_objects")
+      .select(baseCarriesMeta ? "id,parent_id,evidence,owner_person_id" : "id,parent_id,evidence,owner_person_id,meta")
+      .in("id", ids.slice(start, start + 80));
+    if (result.error) {
+      if (isAccessDenied(result.error)) return { available: false, rows: [], reason: "research_supplements_access_filtered" };
+      throw result.error;
+    }
+    rows.push(...asArray(result.data));
   }
-  return { available: true, rows: asArray(rows) };
+  return { available: true, rows };
 }
 
 // Deliberately makes NO network request (see CROSS_METHOD_STRENGTH_ACCESS_FILTERED above).
@@ -91,12 +94,19 @@ async function fetchEventContext(data, { researchLimit = 20 } = {}) {
 
   const cap = Math.max(1, Math.min(Math.trunc(Number(researchLimit) || 20), 40));
   const sourcePrefix = `posts:${post.id}`;
-  const { data: researchRows, error: researchError } = await supabase
+  const researchRows = [];
+  let researchError;
+  for (let offset = 0; ; offset += cap) {
+    const result = await supabase
     .from("research_objects")
     .select(RESEARCH_PROMINENCE_FIELDS)
-    .like("source_ref", `${sourcePrefix}%`)
+    .or(`source_ref.eq.${sourcePrefix},source_ref.like.${sourcePrefix}#%`)
     .order("created_at", { ascending: false })
-    .limit(cap);
+    .order("id").range(offset, offset + cap - 1);
+    if (result.error) { researchError = result.error; break; }
+    researchRows.push(...result.data);
+    if (result.data.length < cap) break;
+  }
   if (researchError) {
     if (isAccessDenied(researchError)) {
       return {
@@ -126,7 +136,7 @@ async function fetchEventContext(data, { researchLimit = 20 } = {}) {
  * service-role bypass. Raw reads exist only for dimensions with no shared adapter yet; source
  * identity, truth state and access are preserved rather than inferred.
  */
-export async function fetchWorldProminenceInputs(data, { eventResearchLimit = 20 } = {}) {
+export async function fetchWorldProminenceInputs(data, { eventResearchLimit = 20, publicWorld = false } = {}) {
   if (!data?.identity) {
     return {
       researchSupplements: [],
@@ -147,6 +157,12 @@ export async function fetchWorldProminenceInputs(data, { eventResearchLimit = 20
     fetchEventContext(data, { researchLimit: eventResearchLimit }),
   ]);
 
+  if (publicWorld && event.context?.researchRows?.length) {
+    const { worldResearchAccess } = await import("./worldLandingNavigation.js");
+    const { getPublicResearchClient } = await import("./researchViewMode.js");
+    const gaps = await worldResearchAccess(event.context.researchRows, getPublicResearchClient());
+    event.context.researchRows = event.context.researchRows.filter(row => !gaps.has(row.id));
+  }
   return {
     researchSupplements: supplements.rows,
     crossMethodStrength: crossMethod.row,

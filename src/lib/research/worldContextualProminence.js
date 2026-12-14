@@ -651,6 +651,7 @@ export const compareWorldCandidatePriority = compareCandidatePriority;
 
 export function buildWorldContextualProminence(data, inputs = {}, {
   limit = 7,
+  allLoaded = false,
   timeAware = false,
   attentionFirst = true,
 } = {}) {
@@ -679,8 +680,7 @@ export function buildWorldContextualProminence(data, inputs = {}, {
   candidates = dedupeExactIdentity(candidates, comparatorOptions);
 
   const sorted = candidates.sort((a, b) => compareCandidatePriority(a, b, comparatorOptions));
-  let selected = selectWithFamilyGain(sorted, cap);
-  selected = ensureRelevantGold(selected, sorted, cap, comparatorOptions);
+  const selected = allLoaded ? sorted : ensureRelevantGold(selectWithFamilyGain(sorted, cap), sorted, cap, comparatorOptions);
 
   const firstFamilySeen = new Set();
   const items = selected.map((candidate) => {

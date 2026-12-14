@@ -1,5 +1,6 @@
+import { worldStudyHref } from "../../lib/research/worldLandingNavigation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { fetchWorldFindingReviewPage, fetchWorldGematriaReviewPage, fetchWorldInsightReviewPage } from "../../lib/research/worldFindingReviewClient.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import ConvergenceRatings2029 from "../experience2029/ConvergenceRatings2029.jsx";
@@ -521,7 +522,22 @@ function DuplicateOccurrences({ row }) {
   </details>;
 }
 
-export default function WorldAllResearchTable({ state }) {
+const WorldStudy = React.lazy(() => import("./WorldEvidence2029.jsx").then(m => ({ default: m.WorldStudy })));
+
+export default function WorldAllResearchTable({ state, Handoff }) {
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  if (params.get("study") === "1" && params.get("admin") === "1") {
+    if (!state?.enabled) return null;
+    const id = params.get("finding");
+    return <React.Suspense fallback={<p role="status" data-world-return-pending="study">פותח את המחקר…</p>}>
+      <WorldStudy key={id} findingId={id} Handoff={Handoff} />
+    </React.Suspense>;
+  }
+  return <ReviewTable state={state} />;
+}
+
+function ReviewTable({ state }) {
   const initial = useMemo(initialReviewFilters, []);
   const [query, setQuery] = useState(initial.finding);
   const [finding, setFinding] = useState(initial.finding);
@@ -1341,6 +1357,8 @@ export default function WorldAllResearchTable({ state }) {
               ? <small>מקור channel מדויק נוסף שנשמר ב־source_refs: <code dir="ltr">{row.legacyReplay.canonicalSourceRef}</code></small>
               : null}
             <div className="sod29-actions">
+              {row.family === "research_object" && worldStudyHref(row.sourceId) &&
+                <Link className="sod29-action" to={worldStudyHref(row.sourceId)}>למחקר המלא ולמקור</Link>}
               <a className="sod29-action" href={row.canonicalFindingHref}>קישור ישיר לממצא</a>
               {row.sourceHref ? <a className="sod29-action" href={row.sourceHref} target="_blank" rel="noreferrer">פתח מקור ↗</a> : null}
               {row.href ? row.href.startsWith("/") ? <Link className="sod29-action" to={row.href}>פתח יעד מספר ←</Link> : <a className="sod29-action" href={row.href} target="_blank" rel="noreferrer">פתח יעד ↗</a> : null}
