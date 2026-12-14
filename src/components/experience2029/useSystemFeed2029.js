@@ -8,10 +8,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 let systemFeedHelpers2029 = null;
 let projectDiscoveries;
 let systemFeedHelpersLoad2029 = null;
-const loadSystemFeedHelpers2029 = () => systemFeedHelpers2029 ? Promise.resolve(systemFeedHelpers2029)
-  : (systemFeedHelpersLoad2029 ||= Promise.all([import("../../lib/systemFeed2029.js"), import("./discoveryScenes2029.js")])
-    .then(([module, scenes]) => { projectDiscoveries = scenes.discoveryScenes2029; return (systemFeedHelpers2029 = module); })
-    .catch((error) => { systemFeedHelpersLoad2029 = null; throw error; }));
+// Reuse the same promise after success as well as during loading. Only failures need a retry.
+const loadSystemFeedHelpers2029 = () => systemFeedHelpersLoad2029 ||= Promise.all([
+  import("../../lib/systemFeed2029.js"), import("./discoveryScenes2029.js"),
+]).then(([module, scenes]) => {
+  projectDiscoveries = scenes.discoveryScenes2029;
+  systemFeedHelpers2029 = module;
+}).catch(error => { systemFeedHelpersLoad2029 = null; throw error; });
 // The series-latest seen key lives with the publications model (nowPublications2029.js), which the publications window and the Home strip
 // already load. A static import here would put that whole model into the System Frame every page pays for (shell budget, 16.11.2026: +20 KB
 // gzip), so it is read when a row is entered.
