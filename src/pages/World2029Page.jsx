@@ -1976,9 +1976,59 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
     }
   };
   const inspectProminenceItem = inspect;
-  const inspectMedia = inspect;
   const inspectFinding = inspect;
-  const deepenRelation = inspect;
+  const inspectMedia = (item) => {
+    shell.openInspect({
+      id: String(item?.nodeId || item?.galleryImageId || "media"),
+      type: "image",
+      label: item?.presentation?.label || canonicalMediaPublicLabel(item, { fallback: "תמונה" }),
+      href: "/world",
+    });
+  };
+
+  const deepenRelation = async (finding) => {
+    const relation = finding?.projection?.relations?.[0];
+    const fromNodeId = relation?.fromNodeId ? String(relation.fromNodeId) : null;
+    const toNodeId = relation?.toNodeId ? String(relation.toNodeId) : null;
+    const targetNodeId = fromNodeId === String(currentNodeId || "") ? toNodeId : fromNodeId;
+    if (!targetNodeId) return;
+
+    const token = ++pending.current;
+    setDeepening({ id: finding?.id || targetNodeId, error: false });
+    try {
+      const target = await fetchEntityHubProjection({ nodeId: targetNodeId, publicWorld: !isAdmin, relationLimit: 1, researchLimit: 1, topicLimit: 1 });
+      if (token !== pending.current) return;
+      if (!target?.identity) throw new Error("target unavailable");
+      const next = {
+        subject: {
+          id: String(target.identity.label),
+          type: target.identity.type,
+          label: target.identity.label,
+          href: "/world?focus=context",
+        },
+        selection: { entityId: String(target.identity.nodeId), entityType: target.identity.type },
+        lens: "world",
+        dimensions: context?.dimensions || {},
+        journey: context?.journey || null,
+        returnTo: {
+          href: location.pathname + location.search + location.hash,
+          label: data.identity.label,
+          subject: context?.subject || subject,
+          selection: context?.selection || null,
+          lens: context?.lens || "world",
+          dimensions: context?.dimensions || {},
+          journey: context?.journey || null,
+        },
+      };
+      if (research.setResearchContext?.(next) === false) throw new Error("context unavailable");
+      if (nodeId || location.state?.worldPlace) navigate(next.subject.href);
+    } catch (_) {
+      if (token !== pending.current) return;
+      setDeepening({ id: null, error: true });
+      return;
+    }
+    setDeepening({ id: null, error: false });
+  };
 
   return <>
     <div className="sod29-actions">{catalogLink}
@@ -2379,7 +2429,8 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
                 <ContentCardDate2029 label={item.occurredAt ? "מועד האירוע" : "נוסף לגלריה"} value={item.occurredAt || item.createdAt} />
                 <div className="sod29-muted">מוצג כאן בגלל קשר ישיר בגרף אל הנקודה הזאת; התמונה עצמה אינה הוכחה או דירוג אמת.</div>
                 <div className="sod29-actions">
-                  <button className="sod29-action" type="button" onClick={() => inspectMedia(item)}>לתמונה בגלריה</button>
+                  <button className="sod29-action" type="button" onClick={() => inspect(item)}>לתמונה בגלריה</button>
+                  <button className="sod29-action" type="button" onClick={() => inspectMedia(item)}>בדיקה ושיתוף</button>
                 </div>
               </div>
             </article>;
@@ -2423,7 +2474,8 @@ function AnchoredWorld({ research, shell, subject, context, nodeId }) {
             </div>
             <div className="sod29-actions">
               <button className="sod29-action" type="button" aria-expanded={whyOpen === rowId} onClick={() => setWhyOpen((value) => value === rowId ? null : rowId)}>פרטי הקשר</button>
-              <button className="sod29-action" type="button" data-open-edge={rowId} data-world-return-control={rowId} disabled={busy} onClick={() => deepenRelation(finding)}>{busy ? "פותח…" : worldActionLabel(worldItemTarget(finding, data))}</button>
+              <button className="sod29-action" type="button" data-open-edge={rowId} data-world-return-control={rowId} disabled={busy} onClick={() => inspect(finding)}>{busy ? "פותח…" : worldActionLabel(worldItemTarget(finding, data))}</button>
+              <button className="sod29-action" type="button" disabled={busy} onClick={() => deepenRelation(finding)}>{busy ? "פותח…" : "העמק"}</button>
             </div>
           </div>;
         })}</div>
