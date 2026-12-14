@@ -1,3 +1,5 @@
+import { reserveMailSlot } from "../_shared/mailBudget337.js";
+import { wrapRoyalMail } from "../_shared/royalMail.js";
 import { newsletterPurpose, canReceiveNewsletter } from "../newsletter-signup/purpose.js";
 // ✉️ send-newsletter — שליחת דיוור לרשימת התפוצה (subscribers) דרך Resend.
 // אדמין-בלבד: מאמת את ה-JWT של הקורא ובודק role='admin' ב-users. שולח רק ל-active=true.
@@ -89,29 +91,7 @@ function trackedBodyHtml(html: string, token: string, campaign: string) {
 }
 
 function wrap(html: string, unsub: string, openPixel: string, purpose = "general") {
-  return `<div style="margin:0;padding:0;background:#f4f1ea;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea;padding:24px 12px;border-collapse:collapse;">
-<tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:600px;background:#ffffff;border-radius:14px;overflow:hidden;border-collapse:collapse;box-shadow:0 4px 22px rgba(20,10,40,.12);">
-  <tr><td style="background:#17102b;padding:26px 24px 18px;text-align:center;">
-    <img src="https://sod1820.co.il/logo.png" width="94" alt="סוד 1820 — כי לה' המלוכה" style="display:block;margin:0 auto 8px;width:94px;height:auto;border:0;" />
-    <div dir="rtl" style="color:#e7c96b;font-family:Georgia,'Times New Roman',serif;font-size:12.5px;letter-spacing:5px;">ס ו ד · <span dir="ltr" style="unicode-bidi:isolate;">1820</span></div>
-  </td></tr>
-  <tr><td style="height:4px;background:linear-gradient(90deg,#8a6d1f,#e7c96b,#8a6d1f);font-size:0;line-height:0;">&nbsp;</td></tr>
-  <tr><td dir="rtl" style="padding:30px 32px 8px;font-family:Georgia,'Times New Roman',serif;color:#1b1420;line-height:1.9;font-size:16px;text-align:right;">${html}</td></tr>
-  <tr><td style="padding:8px 32px 28px;">
-    <div style="border-top:1px solid #ece7dc;margin:18px 0 14px;font-size:0;line-height:0;">&nbsp;</div>
-    <div dir="rtl" style="font-family:Georgia,serif;font-size:12.5px;color:#8a8580;text-align:center;line-height:1.9;">
-      <a href="https://sod1820.co.il" style="color:#9a7b1e;text-decoration:none;font-weight:bold;">sod1820.co.il</a> · כל הרמזים במקום אחד<br />
-      ${purpose === "site-updates" ? "קיבלת מייל זה כי נרשמת לעדכוני האתר." : purpose === "site-openings" ? "קיבלת מייל זה כי ביקשת עדכונים על פתיחת חלקים באתר בלבד." : 'קיבלת מייל זה כי נרשמת לעדכוני <b style="color:#6b6660;">סוד 1820</b>.'}<br />
-      <a href="${unsub}" style="color:#a8a29a;">להסרה מרשימת התפוצה</a>
-    </div>
-  </td></tr>
-</table>
-</td></tr>
-</table>
-${openPixel ? `<img src="${openPixel}" width="1" height="1" alt="" style="display:none!important;width:1px;height:1px;border:0;" />` : ""}
-</div>`;
+  return wrapRoyalMail(html, unsub, openPixel, purpose === "site-updates" ? "קיבלת מייל זה כי נרשמת לעדכוני האתר." : purpose === "site-openings" ? "קיבלת מייל זה כי ביקשת עדכונים על פתיחת חלקים באתר בלבד." : "קיבלת מייל זה כי נרשמת לעדכוני סוד 1820.");
 }
 
 
@@ -188,11 +168,11 @@ async function auditContent(subject: string, html: string, purpose: string): Pro
     brand_images: brandImages(final),
     unsubscribe_links: (final.match(/\/unsubscribe\?e=/g) || []).length,
     tracked_links: (final.match(/nl-track\?m=click/g) || []).length,
-    full_documents: (final.match(/<!doctype|<html[\s>]/gi) || []).length,
+    full_documents: (final.match(/<html[\s>]/gi) || []).length,
   };
   if (assembled.brand_images !== 1 && !findings.some((f) => f.code === "duplicate_logo")) add("logo_count", String(assembled.brand_images));
   if (assembled.unsubscribe_links < 1) add("no_unsubscribe_link");
-  if (assembled.full_documents > 0 && !findings.some((f) => f.code === "full_document")) add("full_document");
+  if (assembled.full_documents !== 1 && !findings.some((f) => f.code === "full_document")) add("full_document");
   for (const a of anchors(final)) if (shareLike(a) && /nl-track|nlid=|preview-token/i.test(a.href)) add("share_link_personal_token", a.text.slice(0, 60));
   return { ok: findings.length === 0, findings, assembled };
 }
@@ -314,14 +294,27 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
     const admin = createClient(SUPABASE_URL, SERVICE_KEY);
-    const token = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
-    const { data: ures } = await admin.auth.getUser(token);
-    const uid = ures?.user?.id;
+    let body = await req.json().catch(() => ({}));
+    const scheduled = body.action === "resume_approved";
+    let uid: string | undefined;
+    if (scheduled) {
+      const key = Deno.env.get("FB_ADMIN_KEY");
+      if (req.method !== "POST" || !key || req.headers.get("x-fb-admin-key") !== key) return json({ error: "forbidden" }, 403);
+      if (!KEY_RE.test(String(body.campaign_key))) return json({error:"invalid_campaign_key"},400);
+      const {data, error} = await admin.from("newsletter_sends").select("auto_payload").eq("email",LOCK_EMAIL).eq("campaign",body.campaign_key).maybeSingle();
+      if (error) return json({error:"campaign_state_read_failed"},503);
+      if (!data?.auto_payload) return json({scheduled:false});
+      uid = data.auto_payload.owner;
+      body = {...data.auto_payload, campaign_key:body.campaign_key};
+    } else {
+      const token = (req.headers.get("Authorization") ?? "").replace("Bearer ", "");
+      const { data: ures } = await admin.auth.getUser(token);
+      uid = ures?.user?.id;
+    }
     if (!uid) return json({ error: "unauthorized" }, 401);
     const { data: prof } = await admin.from("users").select("role").eq("id", uid).maybeSingle();
     if (prof?.role !== "admin") return json({ error: "forbidden" }, 403);
-
-    const body = await req.json().catch(() => ({}));
+    if ((scheduled || body.auto_continue) && uid !== Deno.env.get("NEWSLETTER_OWNER_ID")) return json({error:"owner_required"},403);
     const subject = String(body.subject || "").slice(0, 200);
     const html = String(body.html || "");
     const source = body.source ? String(body.source).slice(0, 60) : null;
@@ -352,7 +345,7 @@ Deno.serve(async (req) => {
     if (dryRun) {
       const out: Record<string, unknown> = { count: allEmails.length, max_per_run: MAX_PER_RUN, audience: { purpose, source } };
       const fp = subject && html ? await fingerprint([purpose, source ?? "", subject, html]) : null;
-      if (subject && html) { const audit = await auditContent(subject, html, purpose); out.audit = { ok: audit.ok, findings: audit.findings, assembled: audit.assembled }; }
+      if (subject && html) { const audit = await auditContent(subject, html, purpose); out.audit = { ok: audit.ok, findings: audit.findings, assembled: audit.assembled }; out.preview_html = (await buildMessage("preview@example.invalid", html, "preview-token", "preview-campaign", purpose)).html; }
       if (campaignKey) {
         if (!KEY_RE.test(campaignKey)) return json({ error: "invalid_campaign_key" }, 400);
         const ctl = await readControl(admin, campaignKey);
@@ -373,6 +366,7 @@ Deno.serve(async (req) => {
 
     if (testEmail) {
       const audit = await auditContent(subject, html, purpose);
+      if (!await reserveMailSlot(admin,"newsletter",RESEND_KEY)) return json({test:true,ok:false,error:"shared_quota"});
       const result = await sendOne(testEmail, `[בדיקה] ${subject}`, html, null, null, purpose);
       return json({ test: true, ok: result.ok, error: result.error, audit: { ok: audit.ok, findings: audit.findings, assembled: audit.assembled } });
     }
@@ -437,6 +431,12 @@ Deno.serve(async (req) => {
       }
 
       const pendingTotal = state.resume.length + state.planned.length;
+      if (!scheduled && body.auto_continue === true) {
+        if (!Number.isSafeInteger(body.approved_pending) || body.approved_pending !== pendingTotal || pendingTotal < 1) return json({error:"pending_count_changed"},409);
+        const {error} = await admin.from("newsletter_sends").update({auto_payload:{subject,html,source,purpose,owner:uid}}).eq("id",lock.id).eq("status","locked");
+        if(error) return json({error:"approval_write_failed"},503);
+        return json({scheduled:true, remaining:pendingTotal, campaign_key:campaignKey});
+      }
       const plan = [...state.resume, ...state.planned].slice(0, MAX_PER_RUN);
 
       const mark = async (id: string, patch: Record<string, unknown>) => {
@@ -479,6 +479,10 @@ Deno.serve(async (req) => {
             continue;
           }
 
+          if (!await reserveMailSlot(admin,"newsletter",RESEND_KEY)) {
+            await mark(rowId,{status:row.status,error:row.error || null,queued_at:row.queued_at});
+            stoppedEarly="shared_quota"; break;
+          }
           // 3) record that the provider call is about to start. From here on an unknown outcome is "uncertain", not "retry".
           const { data: go, error: goErr } = await admin.from("newsletter_sends").update({ status: "sending", queued_at: new Date().toISOString() })
             .eq("id", rowId).eq("status", "queued").select("id");
@@ -494,6 +498,9 @@ Deno.serve(async (req) => {
             failed++; handled++;
             await mark(rowId, { status: "failed", failed_at: at, error: result.error });
             if (++consecutiveFailures >= 3) { stoppedEarly = "consecutive_failures"; break; }
+          } else if (result.status===429 && /(?:daily|monthly)[_ -]quota/i.test(result.error || "")) {
+            await mark(rowId,{status:row.status,error:row.error || null,queued_at:row.queued_at});
+            stoppedEarly="shared_quota"; break;
           } else if (result.outcome === "not_sent") {
             failed++; if (exhaustedNow) newlyExhausted++;
             await mark(rowId, { status: "failed", failed_at: at, error: `not_sent:attempt:${attempt}:${result.error}`.slice(0, 220) });
@@ -528,6 +535,10 @@ Deno.serve(async (req) => {
       await admin.from("newsletter_campaigns").update({
         sent: sentTotal, failed: failedTotal, status: complete ? "sent" : remaining > 0 ? "sending" : "needs_review",
       }).eq("id", campaignId);
+      if (scheduled && !after.error && remaining===0) {
+        const {error} = await admin.from("newsletter_sends").update({auto_payload:null}).eq("id",lock.id).eq("status","locked");
+        if(error) return json({error:"schedule_close_failed"},503);
+      }
       const lockReleased = await release();
       return json({
         campaign_key: campaignKey, campaign_id: campaignId, snapshot_total: total, sent, failed, uncertain: newlyUncertain, skipped, claimed_elsewhere: claimedElsewhere,

@@ -1,3 +1,4 @@
+import { royalMailFragment } from "../_shared/royalMail.js";
 import { OPENING_PURPOSE, OPENING_SOURCE, OPENING_CONTRACT, openingSubscriber, openingExistingStatus, SITE_UPDATES_PURPOSE, SITE_UPDATES_SOURCE, SITE_UPDATES_CONTRACT, siteUpdatesSubscriber, siteUpdatesExistingStatus } from "./purpose.js";
 // 🎓 newsletter-signup — קליטת הרשמה לניוזלטר. v6: + מצב-JSON (?format=json) + CORS + קליטת ref + זיכוי-הפניה.
 // v7 (23.7.2026): אוטומציית מייל-פתיחה — נרשם חדש (201) מקבל מיד את מייל-הפתיחה (newsletter_welcome)
@@ -47,7 +48,7 @@ async function sendWelcome(url: string, key: string, email: string) {
   const siteUnsub = `${SITE}/unsubscribe?e=${eb}&t=${t}`;              // אדם (פוטר)
   const edgeUnsub = `${url}/functions/v1/newsletter-unsubscribe?e=${eb}&t=${t}`; // מכונה (List-Unsubscribe)
   const openPixel = `${url}/functions/v1/email-open?c=welcome&e=${eb}`;          // מעקב-פתיחה
-  const html = String(w.html).replaceAll("{{UNSUB}}", siteUnsub).replaceAll("{{OPEN}}", openPixel);
+  const html = royalMailFragment(String(w.html)).replaceAll("{{UNSUB}}", siteUnsub).replaceAll("{{OPEN}}", openPixel);
   const send = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${RESEND_KEY}`, "Content-Type": "application/json" },

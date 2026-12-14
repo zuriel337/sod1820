@@ -5,6 +5,7 @@ import { followCenterIO } from "../../lib/userCenter/followCenter2029.js";
 import { includesFollowSubject } from "../../lib/followIdentity.js";
 import { buildChannelPanel } from "../../lib/userCenter/channelConsent2029.js";
 import { buildFollowCenterModel } from "./followCenterModel2029.js";
+import ChannelSettings from "./ChannelSettings.jsx";
 import FollowCenter2029 from "./FollowCenter2029.jsx";
 
 async function request(run) {
@@ -32,6 +33,7 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
   const [sample, setSample] = useState({ state: "loading" });
   const [sending, setSending] = useState({ state: "loading" });
   const [device, setDevice] = useState({ supported: false, configured: false, subscribed: false });
+  const [phoneChoice,setPhoneChoice]=useState("");
   const [confirming, setConfirming] = useState(null);
   const [pendingChannel, setPendingChannel] = useState({});
   const [consentAttempt, setConsentAttempt] = useState(0);
@@ -61,7 +63,7 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
       } else {
         if (!Array.isArray(value?.topics)) throw new Error("Invalid follows");
         setFollows({ state: "ready", topics: value.topics, links: value.links || {}, pending: {},
-          channels: value.channels, channelState: value.channelState });
+          channels: value.channels, intensity:value.intensity, channelState: value.channelState });
       }
       return value;
     } catch {
@@ -116,8 +118,18 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
     let ok = false;
     try {
       // Browser push needs this device's subscription first; the consent is recorded only after it exists.
-      if (on && channel === "push") { const sub = await request(() => io.pushEnable({ userId, topics: [] })); if (sub?.ok !== true) throw new Error("Push not enabled"); }
-      const ack = await request(() => io.setConsent(userId, channel, on));
+      let deviceKey;
+      const phones=sending.whatsapp?.destinations || [];
+      if(on && channel==="whatsapp" && phones.length>1) {
+        if(!phones.some(x=>x.id===phoneChoice)) throw Error("בחרו מספר מאומת");
+        deviceKey=phoneChoice;
+      }
+      if (on && channel === "push") {
+        const sub = await request(() => io.pushEnable({userId,topics:["personal-digest"]}));
+        if (!sub?.ok || !sub.deviceKey || !active()) throw new Error("Push not enabled");
+        deviceKey = sub.deviceKey;
+      }
+      const ack = await request(() => io.setConsent(userId, channel, on, deviceKey ? {deviceKey} : undefined));
       ok = ack?.ok === true;
       if (ok && !on && channel === "push") { try { await io.pushDisable?.(); } catch { /* the consent is already revoked */ } }
     } catch { ok = false; }
@@ -181,7 +193,10 @@ function AccountCenter({ userId, authLoading, io, returnHref, onSignIn }) {
   const unreadCount = updates.state === "ready" ? updates.items.filter(item => !item.read_at).length : null;
   const channelPanel = buildChannelPanel({ principal: model.principal, prefsChannels: follows.state === "ready" && follows.channelState === "ready" ? follows.channels : null,
     server: consent, sending, sample, wa: whatsApp, device, unread: unreadCount, pending: pendingChannel, confirming });
-  return <FollowCenter2029 model={model} channelPanel={channelPanel} returnHref={returnHref} readChange={readChange} loadedPage
+  return <FollowCenter2029 model={model} channelPanel={channelPanel}
+    settings={userId && consent.state==="ready" ? <ChannelSettings choices={sending.whatsapp?.destinations || []} phoneChoice={phoneChoice} setPhoneChoice={setPhoneChoice} key={userId} userId={userId} intensity={follows.intensity}
+      linkPhone={whatsApp.state==="measured_empty" && sending.whatsapp?.canStart!==false} onLinked={()=>{setBindingAttempt(n=>n+1);setConsentAttempt(n=>n+1);}}
+      saveCadence={async level=>{if(!active())return false; const ok=await io.saveCadence(userId,level); if(ok && active())await load("following"); return ok;}}/> : null} returnHref={returnHref} readChange={readChange} loadedPage
     onChannelStart={channel => { if (!consentLock.current) { setPendingChannel({}); setConfirming(channel); } }} onChannelCancel={() => setConfirming(null)}
     onChannelConfirm={channel => changeChannel(channel, true)} onChannelRevoke={channel => changeChannel(channel, false)}
     onRetry={retry} onUnfollow={unfollow} onMarkAllRead={() => mark()}

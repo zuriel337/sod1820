@@ -14,6 +14,11 @@ const PURPOSES = [
   { id: "site-openings", label: "פתיחת חלקי האתר" },
 ];
 
+async function readPersonalEvidence() {
+  const {data,error}=await supabase.rpc("admin_member_channel_evidence_v1");
+  if(error) throw error;
+  return data;
+}
 const readSubscribers = () => readMailSubscribers(supabase);
 async function readCampaigns() {
   const { data, error } = await supabase.from("newsletter_campaigns").select("id,subject,segment_source,recipients,sent,failed,status,created_at").order("created_at", { ascending: false }).limit(1000);
@@ -33,6 +38,7 @@ export default function AdminGateMail2029() {
   const read = useAdminRead(readSubscribers, [refresh]);
   // Shared readers retain old data on refresh failure. Do not show that as a current audience.
   const subs = read.error ? { ...read, data: null } : read;
+  const personal = useAdminRead(readPersonalEvidence, [refresh]);
   const camps = useAdminRead(readCampaigns, [refresh]);
   const [query, setQuery] = useState("");
   const summary = useMemo(() => subs.data ? mailingSummary(subs.data) : null, [subs.data]);
@@ -64,6 +70,19 @@ export default function AdminGateMail2029() {
       </>}</ReadState>
     </section>
 
+    <section className="adm29-panel"><h3>ערוצי ההתראות האישיות</h3>
+      <ReadState state={personal} label="התראות אישיות">{() => <ul className="adm29-rows">
+        {Object.entries({email:"מייל",whatsapp:"WhatsApp",push:"Push"}).map(([channel,label])=>{
+          const entry=personal.data?.channels?.[channel];
+          if(!entry) return <li key={channel}>{label} · הנתונים אינם זמינים</li>;
+          const digest=entry.digest;
+          return <li key={channel}><span>{label}<small>העדפה שמורה אצל {fmt(entry.preference_saved.members)} חברים · הסכמה מתועדת אצל {fmt(entry.preference_saved.ledger_last_action_grant)}</small>
+            {digest ? <small>ממתינים {fmt(digest.eligible_members)} · סיכומים שקיבל הספק ב־30 יום {fmt(digest.accepted_30d)} · לבירור {fmt(digest.requires_review)}</small> : null}</span></li>;
+        })}
+        <li>באתר · {fmt(personal.data?.in_app_30d)} התראות נרשמו ב־30 יום</li>
+      </ul>}</ReadState>
+      <p className="adm29-note">קבלת הסיכום אצל הספק אינה אישור שהנמען קרא אותו.</p>
+    </section>
     <Composer adminEmail={user?.email || ""} sources={summary?.sources || []} onSent={() => setRefresh(v => v + 1)} />
 
     <section className="adm29-panel" aria-label="היסטוריית דיוור">
@@ -121,9 +140,9 @@ function Composer({ adminEmail, sources, onSent }) {
       <label className="adm29-check"><input type="checkbox" disabled={busy != null} checked={rawHtml} onChange={e => { setRawHtml(e.target.checked); setDry(null); setConfirm(""); }} data-admin-raw-html="true" /> תוכן מאושר ב־HTML (קטע גוף בלבד: בלי מסמך שלם, בלי לוגו משלו; קישור שיתוף מסומן data-nl-share)</label>
       <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea className={rawHtml ? "adm29-mono" : undefined} disabled={busy != null} value={text} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
     </div>
-    {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong>{rawHtml
-      ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><style>:root{color-scheme:light}body{margin:0;background:#f4f1ea;color:#1b1420}</style><div dir="rtl" style="font-family:Georgia,serif;line-height:1.9;font-size:16px">${html}</div>`} />
-      : <div dangerouslySetInnerHTML={{ __html: html }} />}</div></details> : null}
+    {dry?.preview_html ? <details open><summary>כך ייראה המייל המלא</summary><div className="adm29-preview" dir="rtl"><strong>{subject}</strong>
+      <iframe title="תצוגת המייל מהשרת" sandbox="" referrerPolicy="no-referrer" srcDoc={dry.preview_html.replace(/<img\b[^>]*width="1"[^>]*>/gi, "")} />
+    </div></details> : null}
     <div className="adm29-row">
       <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>
       <label className="adm29-form" style={{ flex: "1 1 220px" }}><input type="email" dir="ltr" disabled={busy != null} value={testEmail} onChange={e => setTestEmail(e.target.value)} aria-label="כתובת לשליחת ניסיון" /></label>
@@ -141,10 +160,15 @@ function Composer({ adminEmail, sources, onSent }) {
         <input value={confirm} onChange={e => setConfirm(e.target.value)} aria-label="אישור שליחה" data-admin-send-confirm="true" />
         <button type="button" className="r29-btn is-primary" disabled={!gate.ok || busy != null} onClick={() => run("send", {})} data-admin-send="true">{busy === "send" ? "שולח…" : "שליחה"}</button>
       </div>
+      {dry.campaign?.pending > 0 ? <>
+        <p>להמשך יומי אוטומטי עד להשלמת הקמפיין, הקלידו ״הפץ {dry.campaign.pending}״. יישמרו לפחות 20 הודעות לשירותי האתר.</p>
+        <button type="button" className="r29-btn" disabled={busy != null || confirm !== `הפץ ${dry.campaign.pending}` || !sendGate({subject,html,dryRun:dry,purpose,source:source || null,campaignKey:key,confirmText:`${SEND_CONFIRM_WORD} ${gate.batch}`}).ok} onClick={()=>run("send",{approvedPending:dry.campaign.pending})}>אישור הפצה מתמשכת</button>
+      </> : null}
     </div> : null}
     {result?.error ? <p className="adm29-warn" role="alert">הפעולה נכשלה: {result.error}</p> : null}
     {result?.kind === "test" && !result.error ? <p className="adm29-ok">{result.data?.ok ? `נשלח ניסיון ל־${testEmail}` : `הניסיון לא נשלח: ${result.data?.error || "לא ידוע"}`}</p> : null}
-    {result?.kind === "send" && !result.error ? <p className={result.data?.complete ? "adm29-ok" : "adm29-warn"} data-admin-send-result="true">נשלחו {fmt(result.data?.sent)} · נכשלו {fmt(result.data?.failed)} · לא ודאי {fmt(result.data?.uncertain_total)} · ניסיונות שנוצלו {fmt(result.data?.retry_exhausted)} · נותרו {fmt(result.data?.remaining)} לפעימות הבאות{result.data?.stopped_early ? ` · נעצר: ${result.data.stopped_early}` : ""}{result.data?.complete ? " · הקמפיין הושלם." : "."} (מזהה {result.data?.campaign_key})</p> : null}
+    {result?.data?.scheduled ? <p className="adm29-ok">אושר המשך יומי עבור {fmt(result.data.remaining)} נמענים.</p> : null}
+    {result?.kind === "send" && !result.data?.scheduled && !result.error ? <p className={result.data?.complete ? "adm29-ok" : "adm29-warn"} data-admin-send-result="true">נשלחו {fmt(result.data?.sent)} · נכשלו {fmt(result.data?.failed)} · לא ודאי {fmt(result.data?.uncertain_total)} · ניסיונות שנוצלו {fmt(result.data?.retry_exhausted)} · נותרו {fmt(result.data?.remaining)} לפעימות הבאות{result.data?.stopped_early ? ` · נעצר: ${result.data.stopped_early}` : ""}{result.data?.complete ? " · הקמפיין הושלם." : "."} (מזהה {result.data?.campaign_key})</p> : null}
     <p className="adm29-note">השרת בודק מנהל, מטרה, פעילות והסרה בכל בקשה. כל מייל כולל קישור הסרה וכותרת List-Unsubscribe.</p>
   </section>;
 }

@@ -10,9 +10,14 @@ const endpoint = 'https://mail.invalid/functions/v1/newsletter-signup';
 const contractHeaders = { 'x-newsletter-purpose-contract': 'opening-parts-v1' };
 const consented = { ...openingSubscriber('reader@example.invalid', true, '2026-11-02T00:00:00Z'), unsubscribed_at: null };
 async function handler(name, fetch, client, env = {}) {
+  const provider = name === 'send-newsletter' && env.RESEND_API_KEY ? (url,options) => url==='https://api.resend.com/usage'
+    ? Response.json({emails:{daily:{},monthly:{}}}) : fetch(url,options) : fetch;
+  const sdk = name === 'send-newsletter' && env.RESEND_API_KEY ? {...client,rpc:async name=>{
+    assert.equal(name,'reserve_mail_slot_337'); return {data:true};
+  }} : client;
   const { outputFiles } = await build({ entryPoints: [`supabase/functions/${name}/index.ts`], bundle: true, write: false, format: 'iife', platform: 'neutral', plugins: [{ name: 'offline-supabase', setup(b) { b.onResolve({ filter: /^jsr:/ }, () => ({ path: 'client', namespace: 'test' })); b.onLoad({ filter: /.*/, namespace: 'test' }, () => ({ contents: 'export const createClient = globalThis.offlineClient;' })); } }] });
   let captured;
-  vm.runInNewContext(outputFiles[0].text, { Deno: { env: { get: k => ({ SUPABASE_URL: 'https://mail.invalid', SUPABASE_SERVICE_ROLE_KEY: 'offline-test-only', ...env }[k]) }, serve: fn => captured = fn }, fetch, offlineClient: () => client, Response, Request, URL, crypto: webcrypto, TextEncoder, btoa, atob, console });
+  vm.runInNewContext(outputFiles[0].text, { Deno: { env: { get: k => ({ SUPABASE_URL: 'https://mail.invalid', SUPABASE_SERVICE_ROLE_KEY: 'offline-test-only', ...env }[k]) }, serve: fn => captured = fn }, fetch:provider, offlineClient: () => sdk, AbortSignal, Response, Request, URL, crypto: webcrypto, TextEncoder, btoa, atob, console });
   return captured;
 }
 const post = (body) => new Request(endpoint + '?format=json', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
