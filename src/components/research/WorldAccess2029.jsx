@@ -205,8 +205,7 @@ function Catalog() {
           data-world-return-anchor="" key={item.id || i} id={"world-access-" + (item.id || i)} data-access-row={item.id}
           aria-current={chapter && item.id === chapter.verseIdentity ? "location" : undefined}>
           {chapter && item.id === chapter.verseIdentity && <strong>הפסוק שנבחר</strong>}
-          {item.gap ? <><small>{item.gap}</small>
-            {allowed && item.reviewHref && <Link className="sod29-action" to={item.reviewHref}>לבדיקת הרשומה בהרשאת מנהל</Link>}</> : <>
+          {item.gap ? <small>{item.gap}</small> : <>
             <React.Suspense fallback={<p data-world-return-pending="media" role="status">טוען מדיה…</p>}>
             {item.media && <div className="sod29-world-story-source" style={{display:"block",margin:0,width:"100%",maxWidth:535}}><CanonicalMediaFigure2029 item={item.media} thumbnail alt={item.title} /></div>}
             {item.external && <ExternalVideoFacade2029 link={item.poster ? {...item.external,thumbnail:item.poster} : item.external} title={item.title} />}
@@ -235,6 +234,8 @@ function Catalog() {
               {item.chapterHref && <Link className="sod29-action" state={worldReturnLinkState(location.pathname + location.search)} to={item.chapterHref}>לקריאה בפרק</Link>}
             </div>
           </>}
+          {allowed && item.reviewHref && <Link className="sod29-action" data-world-return-control={"review-"+item.id}
+            state={worldReturnLinkState(location.pathname + location.search)} to={item.reviewHref}>לבדיקת הרשומה בהרשאת מנהל</Link>}
         </article>)}</div>
         <div className="sod29-actions">
           {page > 0 && <Link className="sod29-action" to={url(family, page - 1, search)}>הקודם</Link>}

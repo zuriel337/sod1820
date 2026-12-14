@@ -76,8 +76,18 @@ async function videoCards(client, assets, signal) {
       if (table === "video_media_assets_v1") return [row];
       return [sources.get(table)?.get(params.id.slice(3))].filter(Boolean);
     }});
-    if (!result || (row.primary_source_type === "channel_update" && !result.worldSourceRef))
-      return { id, gap: "מקור הסרטון אינו זמין בעולם" };
+    const unavailable = { id, gap: "מקור הסרטון אינו זמין בעולם" };
+    if (!result) return unavailable;
+    if (row.primary_source_type === "channel_update" && !result.worldSourceRef) {
+      // The channel owns this video. Reuse its exact reader on the already admitted
+      // source row. Only the exit link belongs here, never a World copy or player.
+      const origin = sources.get("channel_updates")?.get(String(row.primary_source_id));
+      if (worldPreviewMaterialExclusion(origin, "source_message") !== "or_geula") return unavailable;
+      const { publicOrGeulaItem2029 } = await import("../publicContinuityReaders2029.js");
+      const item = publicOrGeulaItem2029(origin, { now });
+      if (!item?.href || item.mediaKind !== "video" || item.mediaHref !== result.media_url) return unavailable;
+      return { id, title: "סרטון בערוץ אור הגאולה", href:item.href, action:"לצפייה בסרטון בערוץ המקור" };
+    }
     const mediaUrl = result.redirectHref ? row.media_url : result.media_url;
     const link = describeMessageLink(mediaUrl);
     const external = ["youtube","vimeo"].includes(link?.kind) && link.kind === row.video_kind ? link : null;
@@ -91,6 +101,37 @@ async function videoCards(client, assets, signal) {
       note: [result.author || result.credit,shortDate(result.first_seen_at),
         video ? "וידאו באתר" : external ? link.host : drive ? "קובץ ב־Google Drive · תמונת הפוסט" : "צפייה במקור"].filter(Boolean).join(" · ") };
   };
+}
+
+// A held finding and its published message have separate admission decisions.
+// Only direct message references can use this path. Keep the finding body out
+// of the result even when the public source can be opened.
+async function candidateMessages(rows, access, client, signal) {
+  const allowed = new Set();
+  const candidates = rows.filter(r => access.has(r.id) && r.status === "candidate"
+    && r.privacy_scope === "public" && r.source === "channel_updates"
+    && worldExactSourceHref(r.source_ref) && !worldPreviewMaterialExclusion(r, "research_object"));
+  if (!candidates.length) return allowed;
+  const { projectPublicResearchFinding } = await import("./worldZviApprovedFindings2029.js");
+  const safe = candidates.filter(r => projectPublicResearchFinding(r, {sourceRef:r.source_ref}));
+  const ids = safe.map(r => r.source_ref.slice("channel_updates:".length));
+  if (!ids.length) return allowed;
+  const query = publicMessages(client.from("channel_updates").select("id")).in("id", ids);
+  if (signal) query.abortSignal(signal);
+  const {data,error} = await query;
+  signal?.throwIfAborted();
+  if (!error && Array.isArray(data)) {
+    const admitted = new Set(data.map(row => "channel_updates:" + row.id));
+    for (const row of safe) {
+      if (admitted.has(row.source_ref)) allowed.add(row.id);
+    }
+  }
+  return allowed;
+}
+
+function publicMessages(query) {
+  return query.eq("status", "live").eq("page_only", false)
+    .neq("channel", "or-geula").or("expires_at.is.null,expires_at.gt." + new Date().toISOString());
 }
 
 export async function fetchAccessPage(family, page, admin, search = "", signal, chapter = null) {
@@ -180,8 +221,7 @@ async function readAccessPage(family, page, admin, search, signal, chapter) {
     }
     case "message":
       field = "text";
-      query = select("channel_updates", "id,created_at").eq("status", "live").eq("page_only", false)
-        .neq("channel", "or-geula").or("expires_at.is.null,expires_at.gt." + new Date().toISOString());
+      query = publicMessages(select("channel_updates", "id,created_at"));
       break;
     case "research":
       field = "statement";
@@ -260,12 +300,19 @@ async function readAccessPage(family, page, admin, search, signal, chapter) {
   }
   if (family === "research") {
     const access = await worldResearchAccess(data, client);
-    const refs = [...new Set(data.filter(r => !access.has(r.id)).map(r => r.source_ref?.split("#")[0])
+    const messages = await candidateMessages(data, access, client, signal);
+    const refs = [...new Set(data.filter(r => !access.has(r.id) || messages.has(r.id)).map(r => r.source_ref?.split("#")[0])
       .filter(worldReadableSource))];
     const sources = await readWorldExactSources(refs,{client});
     map = r => {
-      if (access.has(r.id)) return { gap: access.get(r.id),
-        reviewHref:admin && !worldPreviewMaterialExclusion(r,"research_object") ? worldAccessLocation("records",0,r.id) : null };
+      if (access.has(r.id)) {
+        const reviewHref = admin && !worldPreviewMaterialExclusion(r,"research_object") ? worldAccessLocation("records",0,r.id) : null;
+        const entry = messages.has(r.id) && sources.get(r.source_ref);
+        const href = entry?.state === "ready" && worldSourceDestination(r.source_ref,entry.source);
+        return href ? { title:"הודעת מקור · הממצא בבדיקת תצוגה", href, reviewHref,
+          note:"המועמד טרם אומת. הקישור פותח את ההודעה המקורית.", action:"לקריאת הודעת המקור" }
+          : { gap:access.get(r.id), reviewHref, retry:entry?.state === "read_failed" };
+      }
       const entry = sources.get(r.source_ref?.split("#")[0]);
       return { title:r.statement, research:r, source:entry?.source, retry:entry?.state === "read_failed",
         href:"/world?finding=" + r.id };
