@@ -29,6 +29,20 @@ const translation = [
   ["About 1,600", "Initial report from Serbia", "Arutz Sheva initially reported about 1,600 injured near Belgrade. Early reports differed on the toll.", "Arutz Sheva"],
   ["16 arrests", "Second night at Kaplan", "Police arrested 16 protesters near Kaplan Junction on Sunday.", "ynet"]
 ];
+// Intrinsic WebP sizes reserve space before the lazy source and illustration decode.
+const evidenceSizes = [
+  [[800,420],[414,310]],
+  [[490,276],[414,310]],
+  [[637,900],[414,310]],
+  [[704,396],[414,310]],
+  [[637,900],[414,309]],
+  [[800,449],[414,309]],
+  [[760,245],[414,309]],
+  [[800,450],[414,309]],
+  [[800,451],[414,310]],
+  [[781,439],[414,310]],
+  [[506,285],[414,310]],
+];
 const assets = import.meta.glob("./*.webp", { eager:true, import:"default", query:"?url" });
 const external = {target:"_blank", rel:"noopener noreferrer"};
 
@@ -42,13 +56,13 @@ function Note({ index, en, initial }) {
     <summary><bdi className="badge">{en?value:badge}</bdi><span><small>{date}</small>{label}</span></summary>
     {expanded && <div className="proof">
       <p>{en?body:text}</p>
-      <a href={url} {...external}><img alt={en?heading:caption} src={assets["./"+index+"-0.webp"]}/></a>
+      <a href={url} {...external}><img width={evidenceSizes[index][0][0]} height={evidenceSizes[index][0][1]} alt={en?heading:caption} src={assets["./"+index+"-0.webp"]}/></a>
       <small>{en?publisher:caption}</small>
       <a className="source" href={url} {...external}>{en?"Source · "+publisher+" →":credit}</a>
       {archive && <a className="also" href={archive} {...external}>{index===6?(en?"Archived post":"ארכיון הפוסט"):(en?"Additional report":"דיווח נוסף")}</a>}
       <details className="illustration" onToggle={e=>illustrate(e.currentTarget.open)}>
         <summary>{en?"Illustration · SOD1820":"איור להמחשה · סוד 1820"}</summary>
-        {illustrated && <img src={assets["./"+index+"-1.webp"]} alt={(en?"Illustration · ":"איור · ")+label}/>}
+        {illustrated && <img src={assets["./"+index+"-1.webp"]} width={evidenceSizes[index][1][0]} height={evidenceSizes[index][1][1]} alt={(en?"Illustration · ":"איור · ")+label}/>}
       </details>
     </div>}
   </details>;

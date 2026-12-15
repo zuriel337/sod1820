@@ -86,7 +86,7 @@ html:has(.river16-family[open]) {overflow:hidden}
   & .badge {min-width:20cqw;font-size:4cqw;color:#ffdf98;text-align:center;border:1px solid #bb975953;background:#091a33;padding:2.5cqw 1.3cqw;border-radius:10px}
   & .proof {padding:0 4cqw 3.2cqw;text-align:center}
   & .proof p {text-align:start;margin:2cqw 0 3cqw;padding:0}
-  & .proof img {width:100%;max-height:65cqw;object-fit:contain;border-radius:8px;background:#050f1e}
+  & .proof img {width:100%;height:auto;max-height:65cqw;object-fit:contain;border-radius:8px;background:#050f1e}
   & a.source {display:block;color:#14213a;background:linear-gradient(115deg,#d49c42,#ffedb8 40%,#dfae53);border-radius:10px;padding:3cqw;margin-top:3cqw;font-size:4cqw;font-weight:bold}
   & a.also {display:block;color:#ffdf98;padding:3cqw}
   & .illustration summary {font-size:max(14px,3.65cqw);color:#ccdaee}
