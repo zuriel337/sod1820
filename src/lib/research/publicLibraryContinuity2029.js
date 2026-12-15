@@ -53,21 +53,23 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
   const picks = !exactSlug && collection === "editorial";
   const system = !exactSlug && collection === "system";
   const latest = !exactSlug && collection === "latest";
+  // Curated collections also return the flag for the projection's second visibility check.
+  const curated = researchers || picks || system;
   const byPublication = !researchers && !exactSlug && (latest || sort === "date");
   const primaryAnchor = anchor == null ? null : cipherAnchorNumber(anchor);
   if (anchor != null && primaryAnchor == null) return null;
-  const filters = [];
+  const filters = curated ? ["home_hidden.is.false,home_hidden.is.null"] : [];
   if (term) filters.push(`search_term.ilike.%${term}%,title.ilike.%${term}%`);
   if (primaryAnchor != null) filters.push(`primary_number.eq.${primaryAnchor},anchor_numbers.cs.{${primaryAnchor}}`);
   return {
-    table: "els_records", select: `${CIPHER_FIELDS}${researchers ? ",owner_user_id,self_published" : picks ? ",self_published,auto_published" : !exactSlug && collection === "published" ? ",self_published" : ""}${byPublication ? ",library_published_at" : ""},primary_number,${exactSlug ? "saved_matrix_image:positions->matrixImage" : MATRIX_IMAGE_FIELDS},saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
+    table: "els_records", select: `${CIPHER_FIELDS}${curated ? ",home_hidden" : ""}${researchers ? ",owner_user_id,self_published" : picks ? ",self_published,auto_published" : !exactSlug && collection === "published" ? ",self_published" : ""}${byPublication ? ",library_published_at" : ""},primary_number,${exactSlug ? "saved_matrix_image:positions->matrixImage" : MATRIX_IMAGE_FIELDS},saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
     // The detail address serves BOTH public tiers (ZURIEL 26.11.2026): the central library (approved) and a cipher its owner shows on their own page
     // (self_published, no approval). The separate researcher list admits only explicitly shared, unfeatured records. A private row never matches.
     eq: researchers ? { visibility:"public", source:"community", self_published:true }
       : picks ? { status:"published",visibility:"public",source:"community",self_published:true,auto_published:false }
       : system ? { status:"published",visibility:"public",source:"admin" }
       : exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
-    ...(latest || researchers || picks || system ? { not: [["home_hidden", "is", true], ...(picks ? [["library_published_at","is",null]] : [])] } : {}),
+    ...(latest ? { not: [["home_hidden", "is", true]] } : picks ? { not: [["library_published_at","is",null]] } : {}),
     or: researchers ? ["status.eq.pending,status.eq.draft", ...filters] : exactSlug ? ["status.eq.published,self_published.eq.true"] : filters,
     order: [...(exactSlug || latest ? [] : CIPHER_LIBRARY_SORT_2029[cipherLibrarySort2029(sort)]), ...(byPublication ? [["library_published_at", false, false]] : []), ["created_at", false, false], ["id", false]],
     offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,

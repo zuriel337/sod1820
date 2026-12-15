@@ -36,3 +36,20 @@ test("private and hidden detail links fail closed", async () => {
   }
   assert.equal((await fetchPublicLibraryItem2029("codes","demo",{readRows:async()=>[row]})).reviewState,"pending");
 });
+
+test("curated lists exclude hidden rows in the query and the projection; latest keeps its own scope", async () => {
+  for (const collection of ["researchers", "system", "editorial", "latest"]) {
+    let query;
+    const page = await fetchPublicLibrary2029({ kind:"codes", collection, sort:"date", readRows:async spec => {
+      query = spec;
+      return collection === "latest" ? [] : [{...(collection === "researchers" ? row : featured),
+        source:collection === "system" ? "admin" : "community", home_hidden:true}];
+    }});
+    assert.deepEqual(page.items, []);
+    if (collection === "latest") assert.deepEqual(query.not, [["home_hidden","is",true]]);
+    else {
+      assert.ok(query.select.split(",").includes("home_hidden"));
+      assert.ok(query.or.includes("home_hidden.is.false,home_hidden.is.null"));
+    }
+  }
+});
