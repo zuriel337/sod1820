@@ -37,5 +37,6 @@ test("public frame presents the four River16 stories from the admitted feed only
   assert.match(render("/code", "reader", [], false), /r16-wait/);
   const empty = render("/code", "reader", []);
   assert.match(empty, /dt29-strip/);
-  assert.doesNotMatch(empty, /river16-story|r16-wait/);
+  assert.doesNotMatch(empty, /river16-story/);
+  assert.match(empty, /min-height:inherit/);
 });

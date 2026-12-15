@@ -17,9 +17,10 @@ const reducedMotion = () => typeof window !== "undefined" && typeof window.match
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false, storyRoute = false }) {
   const feed = React.useContext(SystemFeedContext2029);
   const rows = feed?.discoveryRows;
-  const sources = feed?.siteUpdateSources;
-  const waiting = storyRoute && (!sources?.requested || sources.loading);
+  // A missing gallery row must not collapse the frame under a streamed article.
+  // Until admission, use the same public discovery controls within the reserved slot.
   const family = storyRoute && rows?.find(row => row.family);
+  const expandedFallback = storyRoute && !family;
   const [browse, setBrowse] = useState(false);
   const river = family && !browse;
   const visible = React.useMemo(() => compact && rows?.length ? [...rows, ...scenes] : scenes, [compact, rows, scenes]);
@@ -51,7 +52,8 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     return visible[(previous + step + count) % count].id;
   });
   if (river) return <River16Story2029 family={family} hidden={hidden} browse={() => setBrowse(true)} />;
-  if (compact) return <div className={waiting && !browse ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
+  if (compact) return <div className={expandedFallback ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
+    style={expandedFallback ? { minHeight: "inherit" } : undefined}
     aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
     onMouseEnter={e => { if (e.nativeEvent?.sourceCapabilities?.firesTouchEvents !== true) setPaused(true); }}
     onMouseLeave={() => setPaused(false)} onFocus={e => { if (e.target.matches(":focus-visible")) setPaused(true); }}
