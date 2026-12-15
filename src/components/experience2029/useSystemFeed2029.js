@@ -43,6 +43,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const deferGroups = !afterContent && homeStrip;
   const includeGroups = useRef(true);
   includeGroups.current = !deferGroups || nowOpen;
+  const [english, setEnglish] = useState(false);
   const discoveryActive = useRef(false);
   discoveryActive.current = discoveries;
   const refreshStream = useRef(null);
@@ -196,7 +197,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, []);
   // the Post page marks the same key when it is entered directly (event below), and the hook re-reads the store when Now opens
   useEffect(() => { if (nowOpen) setSeen(readSeen()); }, [nowOpen]);
-  return useMemo(() => ({ ...state, discoveryRows, weeklyRows, items, rows, expandedRows, nowSources, refreshNowDetails,
+  return useMemo(() => ({ ...state, english, setEnglish, discoveryRows, weeklyRows, items, rows, expandedRows, nowSources, refreshNowDetails,
     siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen }),
-    [state, discoveryRows, weeklyRows, items, rows, expandedRows, nowSources, refreshNowDetails, siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen]);
+    [state, english, discoveryRows, weeklyRows, items, rows, expandedRows, nowSources, refreshNowDetails, siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen]);
 }

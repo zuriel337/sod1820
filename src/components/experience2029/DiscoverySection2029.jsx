@@ -28,22 +28,22 @@ function Reading({ word }) {
     {word.method !== "רגיל" && <small> · {word.method}</small>}</span>;
 }
 
-function Family({ story }) {
+function Family({ story, en }) {
   return <>
-    <div className="dt29-gems"><small>גימטריה רגילה</small>
+    <div className="dt29-gems"><small>{en ? "Standard gematria" : "גימטריה רגילה"}</small>
       {/* Quoted from the admitted family item. fn_method_value('רגיל', phrase), 14 Dec 2026. */}
       {["זוג","בבואה","אדוה","עץ"].map(text => <Reading key={text} word={{text, value:text === "עץ" ? 160 : 16, method:"רגיל"}} />)}
     </div>
     <section className="dt29-meeting" aria-label="סרביה">
-      <h4>סרביה · אירוע אחד, שתי קריאות</h4>
-      <p>ב־12 בדצמבר אירעו פיצוצים במפעל בבאריץ׳ שבסרביה.</p>
+      <h4>{en ? "Serbia · One event, two readings" : "סרביה · אירוע אחד, שתי קריאות"}</h4>
+      <p>{en ? "On December 12, explosions struck a factory in Barič, Serbia." : "ב־12 בדצמבר אירעו פיצוצים במפעל בבאריץ׳ שבסרביה."}</p>
       <div className="dt29-branches">
-        <div><small>דיווח ראשוני</small><b><GemValue2029 value={1600}>1,600</GemValue2029> פצועים</b>
-          <span>המניין עודכן בהמשך{story ? <> ליותר מ־<GemValue2029 value={1700}>1,700</GemValue2029> לפי רויטרס</> : null}.</span></div>
-        {story && <div><small>פרשנות · אלון לוי</small><b>סָרָבִים · סֶרְבִּים</b>
-          <span>״כי סָרָבִים וסלונים אותך״<br/>יחזקאל ב׳, ו׳</span></div>}
+        <div><small>{en ? "Initial report" : "דיווח ראשוני"}</small><b><GemValue2029 value={1600}>1,600</GemValue2029> {en ? "injured" : "פצועים"}</b>
+          <span>{en ? "The count was later revised" : "המניין עודכן בהמשך"}{story ? <> {en ? "to over " : "ליותר מ־"}<GemValue2029 value={1700}>1,700</GemValue2029> {en ? "according to Reuters" : "לפי רויטרס"}</> : null}.</span></div>
+        {story && <div><small>{en ? "Interpretation · Alon Levi" : "פרשנות · אלון לוי"}</small><b>סָרָבִים · סֶרְבִּים</b>
+          <span>״כי סָרָבִים וסלונים אותך״<br/>{en ? "Ezekiel 2:6" : "יחזקאל ב׳, ו׳"}</span></div>}
       </div>
-      {story && <Link className="dt29-story" to={story}>▷ מה קורה הבורא · לסרטון של אלון לוי ←</Link>}
+      {story && <Link className="dt29-story" to={story}>{en ? "Watch Alon Levi’s video →" : "▷ מה קורה הבורא · לסרטון של אלון לוי ←"}</Link>}
     </section>
   </>;
 }
@@ -51,6 +51,7 @@ function Family({ story }) {
 
 export default function DiscoverySection2029() {
   const feed = useContext(SystemFeedContext2029);
+  const en = feed?.english;
   const [selected, select] = useState(null);
   const rows = (feed?.discoveryRows || []).filter(row => row.mediaHref || row.code);
   const post = id => feed?.siteUpdateSources?.datedPosts?.find(row =>
@@ -61,60 +62,63 @@ export default function DiscoverySection2029() {
   const focus = rows.find(r => r.id === selected) || rows.find(r => r.family) || rows[0];
   // A standalone section without a Frame keeps the original single carousel.
   if (!feed) return <><DiscoveryAxis2029 /><DiscoveryTicker2029 /></>;
-  return <div className="dt29-majesty" dir="rtl">
+  return <div className="dt29-majesty" lang={en ? "en" : "he"} dir={en ? "ltr" : "rtl"}>
     <div className="dt29-crest"><Crown /></div>
-    <p className="dt29-intro">הבורא מדבר דרך הזמן</p>
+    <p className="dt29-intro">{en ? "The Creator speaks through time" : "הבורא מדבר דרך הזמן"}</p>
+    <a className="dt29-story" href="#home-newsletter">{en ? "Sign up for updates. Lots of surprises ahead!" : "הירשמו לעדכונים, הרבה הפתעות בדרך!"}</a>
     <div className="dt29-time">
-      {election && <article><small>שתי שנים בפסוק אחד · יניב לוי</small>
-        <h3>השנה העברית והשנה הלועזית</h3>
+      {election && <article><small>{en ? "Two years in one verse · Yaniv Levi" : "שתי שנים בפסוק אחד · יניב לוי"}</small>
+        <h3>{en ? "The Hebrew and Gregorian years" : "השנה העברית והשנה הלועזית"}</h3>
+        {en && <p>“You shall spread out to the right and to the left” · Letter names</p>}
         <Reading word={{text:"ימין ושמאול תפרצי",value:2026,method:"מילוי"}} />
+        {en && <p>“Break through in 5787” · Square, adding the prefixes of each Hebrew word</p>}
         <Reading word={{text:"תפרצי בתשפז",value:5787,method:"ריבוע"}} />
-        <Link to={publicPostUnitHref(election.postHref, DISCOVERY_UNIT)}>לגילוי בישעיהו נ״ד, ג׳ ←</Link>
+        <Link to={publicPostUnitHref(election.postHref, DISCOVERY_UNIT)}>{en ? "Isaiah 54:3 · Read the discovery →" : "לגילוי בישעיהו נ״ד, ג׳ ←"}</Link>
       </article>}
-      {flight && <article><small>רמז באותיות השנה · טיסה 1073</small>
+      {flight && <article><small>{en ? "A hint in the year · Flight 1073" : "רמז באותיות השנה · טיסה 1073"}</small>
         <h3><bdi>FZ</bdi> ← פ״ז ← תשפ״ז</h3>
-        <p>בקריאה המוצעת בפוסט, אותיות הטיסה רומזות לפ״ז, שתי האותיות האחרונות של שנת תשפ״ז.</p>
-        <Link to={flight.postHref}>לקריאה בפוסט הטיסה ←</Link>
+        <p>{en ? "The post reads FZ as Pe and Zayin, the last two letters of the Hebrew year 5787." : "בקריאה המוצעת בפוסט, אותיות הטיסה רומזות לפ״ז, שתי האותיות האחרונות של שנת תשפ״ז."}</p>
+        <Link to={flight.postHref}>{en ? "Read about the flight →" : "לקריאה בפוסט הטיסה ←"}</Link>
       </article>}
     </div>
     {election && <div className="dt29-history">
       <DiscoveryAxis2029 />
-      <details><summary>גילויי הגימטריה של יניב לוי · <GemValue2029 value={776} /> ו־<GemValue2029 value={1335} /></summary>
+      <details><summary>{en ? "Yaniv Levi’s gematria · " : "גילויי הגימטריה של יניב לוי · "}<GemValue2029 value={776} /> ו־<GemValue2029 value={1335} /></summary>
         {DISCOVERY_SCENES.map(scene => <div key={scene.id}>
           {scene.words.map(word => <Reading key={word.text} word={word} />)}
           {scene.join && <p>{scene.join.lead} {scene.join.words.map(word => <Reading key={word.text} word={word} />)}</p>}
           {scene.hint && <p>{scene.hint}</p>}
-          <Link to={publicPostUnitHref(DISCOVERY_POST, scene.station)}>לתחנה בפוסט ←</Link>
+          <Link to={publicPostUnitHref(DISCOVERY_POST, scene.station)}>{en ? "View in post →" : "לתחנה בפוסט ←"}</Link>
         </div>)}
       </details>
     </div>}
-    <h2 className="dt29-reality">זרם המציאות</h2>
+    <h2 className="dt29-reality">{en ? "Reality Stream" : "זרם המציאות"}</h2>
     <div className="dt29-crest"><Crown /></div>
-    <p className="dt29-intro">הבורא מדבר דרך המציאות</p>
+    <p className="dt29-intro">{en ? "The Creator speaks through reality" : "הבורא מדבר דרך המציאות"}</p>
     {focus ? <div className="dt29-grid">
       <article className="dt29-feature" id="discovery-focus" aria-live="polite">
-        <div className="dt29-date"><span>✧ {focus.code ? "קוד המציאות" : focus.family ? "משפחת המספרים" : "מוקד הגילוי"}</span>
+        <div className="dt29-date"><span>✧ {en ? (focus.code ? "Reality Code" : focus.family ? "Number family" : "Discovery") : focus.code ? "קוד המציאות" : focus.family ? "משפחת המספרים" : "מוקד הגילוי"}</span>
           <time dateTime={focus.at}>{fullContentCardDateLabel(focus.at)}</time></div>
         {focus.mediaHref ? <Link to={focus.href} className="dt29-photo">
           <img src={focus.mediaHref} alt={focus.headline} decoding="async" loading="lazy" />
         </Link> : focus.value ? <Art n={focus.value} /> : null}
         <div className="dt29-copy">
-          <h3>{focus.family ? "סוד הזוג והבבואה" : focus.headline}</h3>
+          <h3>{focus.family ? (en ? "The pair and its reflection" : "סוד הזוג והבבואה") : focus.headline}</h3>
           <div className="dt29-family" dir="ltr">{focus.numbers.map(n => <GemValue2029 key={n} value={n} />)}</div>
-          {focus.family && <Family story={focus.story} />}
-          <Link to={focus.href} className="dt29-open">{focus.family ? "לכל אירועי המשפחה במקור" : "לגילוי במקור"} ←</Link>
+          {focus.family && <Family en={en} story={focus.story} />}
+          <Link to={focus.href} className="dt29-open">{en ? "Open the original source →" : focus.family ? "לכל אירועי המשפחה במקור ←" : "לגילוי במקור ←"}</Link>
         </div>
       </article>
       <section className="dt29-list" aria-label="רמזים ותצפיות">
-        <h3>רמזים ותצפיות <small>{rows.length}</small></h3>
+        <h3>{en ? "Hints and observations " : "רמזים ותצפיות "}<small>{rows.length}</small></h3>
         <ol>{rows.map(row => <li key={row.id} data-current={row === focus}>
           {row.value ? <GemValue2029 value={row.value} className="dt29-seal" /> : <span aria-hidden="true">✧</span>}
-          <div><Link to={row.href}>{row.family ? "משפחת המספרים · סוד הזוג והבבואה" : row.headline}</Link>
+          <div><Link to={row.href}>{row.family ? (en ? "Number family · The pair and its reflection" : "משפחת המספרים · סוד הזוג והבבואה") : row.headline}</Link>
             <small>{row.code ? "קוד המציאות · " : ""}{fullContentCardDateLabel(row.at)}</small></div>
           <button type="button" aria-label={"הצגה במוקד · " + row.headline} aria-controls="discovery-focus" aria-pressed={row === focus}
             onClick={() => { select(row.id); document.getElementById("discovery-focus")?.scrollIntoView({block:"start"}); }}>←</button>
         </li>)}</ol>
       </section>
-    </div> : feed.loading || feed.siteUpdateSources?.loading ? <p role="status">טוען את הגילויים…</p> : null}
+    </div> : feed.loading || feed.siteUpdateSources?.loading ? <p role="status">{en ? "Loading discoveries…" : "טוען את הגילויים…"}</p> : null}
   </div>;
 }

@@ -16,7 +16,7 @@ function Emblem({ art }) {
     <g><path d="M12 13V26L7 30H17L12 26"/><rect x="7" y="30" width="10" height="8" fill="currentColor"/></g>
   </svg>;
   if (art !== "ai" && art !== "matrix") return null;
-  return <span className="dt29-seal" aria-hidden="true">{art === "ai" ? "AI" :
+  return <span className="dt29-medal" aria-hidden="true">{art === "ai" ? "AI" :
     Array.from("צאבתגודדהיפזלמכן").map((letter,i)=><i key={i}>{letter}</i>)}</span>;
 }
 // The regular method needs no name on the front; any other method is named in a quiet line under the equation (Design V2 §14.14).
@@ -26,7 +26,9 @@ const reducedMotion = () => typeof window !== "undefined" && typeof window.match
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false }) {
   const feed = React.useContext(SystemFeedContext2029);
   const rows = feed?.weeklyRows;
-  const [english, setEnglish] = useState(false);
+  const [localEnglish, setLocalEnglish] = useState(false);
+  const english = feed?.english ?? localEnglish;
+  const setEnglish = feed?.setEnglish || setLocalEnglish;
   const invite = <a className="dt29-invite" href="/#home-newsletter" onClick={event=>{
     const target = document.getElementById("home-newsletter");
     if (target && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
