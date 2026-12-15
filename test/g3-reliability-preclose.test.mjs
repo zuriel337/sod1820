@@ -7,7 +7,9 @@ import {
   sanitizeText, sanitizeRoute, buildIncidentMeta, _resetSharedCaptureForTests,
 } from "../src/lib/runtimeErrorCapture.js";
 import { runCanary, readHeartbeat, canarySummaryMarkdown } from "../scripts/post-deploy-canary.mjs";
-import { checkGate, CANARY_STATUS_CONTEXT } from "../scripts/release-canary-gate.mjs";
+import { createHash } from "node:crypto";
+import { REVIEW_PROJECT_ID } from "../public-reading-deploy/review-admission.js";
+import { resolveProduction, checkGate, CANARY_STATUS_CONTEXT } from "../scripts/release-canary-gate.mjs";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
 const SHA = "a".repeat(40);
@@ -217,4 +219,60 @@ test("canary run summary: the same checks as one table, escaped, with the full S
   assert.match(md, /advisory · fail/);
   assert.match(md, /overall: \*\*FAIL\*\*/);
   assert.match(canarySummaryMarkdown({ sha: "b".repeat(40), url: "u", kind: "manual", ok: true, checks: [] }), /overall: \*\*PASS\*\*/);
+});
+
+function routedProduction({ rollback = true, change = () => {}, status = {}, missing = false } = {}) {
+  const host = "sod1820-example-sod1820-s-projects.vercel.app";
+  const creator = { login: "vercel[bot]" };
+  const active = { id: 1, creator, environment: "Production", sha: SHA };
+  const worker = JSON.stringify({ sourceSha: SHA });
+  const seen = new Set();
+  return resolveProduction({ env: ENV, fetchImpl: async (url, options) => {
+    const u = new URL(url);
+    assert.equal(options.redirect, "error");
+    if (u.hostname === "api.github.com") {
+      assert.equal(options.headers.Authorization, "Bearer gh");
+      assert.equal(seen.size, 6);
+      if (u.pathname.endsWith("/deployments")) return Response.json(missing ? [] : rollback
+        ? [{ ...active, id: 2, sha: "b".repeat(40) }, active] : [active]);
+      assert.ok(u.pathname.endsWith("/deployments/1/statuses"));
+      return Response.json([{ creator, state: "success", environment_url: "https://" + host, ...status }]);
+    }
+    assert.deepEqual(options.headers, {});
+    seen.add(u.origin + u.pathname);
+    const m = { schema: 1, buildTarget: "2029", applicationSourceDirty: false, sourceSha: SHA,
+      releaseProfile: "public-reading-20261101", publicCandidatePrepared: true,
+      workerSha256: createHash("sha256").update(worker).digest("hex"),
+      protectedReview: { schema: 1, mode: "public-production-candidate", branch: "main", host,
+        projectId: REVIEW_PROJECT_ID, target: "production", sourceSha: SHA, deploymentId: "dpl_one",
+        canonicalServingPrepared: true, indexingPrepared: true } };
+    if (u.hostname === "www.sod1820.co.il") change(m.protectedReview, m);
+    return u.pathname === "/sw.js" ? new Response(worker) : Response.json(m);
+  } });
+}
+
+for (const rollback of [false, true]) test("exact served Production identity, rollback=" + rollback, async () => {
+  assert.deepEqual(await routedProduction({ rollback }), { sourceSha: SHA, deploymentId: "dpl_one", githubId: 1 });
+});
+for (const [field, value] of Object.entries({ deploymentId: "dpl_other", projectId: "other",
+  target: "preview", sourceSha: "b".repeat(40), host: "sod1820-other-sod1820-s-projects.vercel.app" })) {
+  test("reject inconsistent alias " + field, () => assert.rejects(
+    routedProduction({ change: p => { p[field] = value; } }), /invalid_production_receipt|aliases_disagree/));
+}
+test("reject changed worker bytes even at same SHA", () => assert.rejects(
+  routedProduction({ change: (_, m) => { m.workerSha256 = "0".repeat(64); } }), /invalid_production_receipt/));
+test("missing deployment cannot fall back to another green commit", () => assert.rejects(
+  routedProduction({ missing: true }), /unconfirmed/));
+for (const status of [{ state: "inactive" }, { state: "failure" }, { creator: { login: "other" } },
+  { environment_url: "https://sod1820.co.il" }]) {
+  test("require exact Vercel success " + JSON.stringify(status), () => assert.rejects(
+    routedProduction({ status }), /not_successful|unconfirmed/));
+}
+test("both workflows recheck the whole identity, even on same-SHA redeploy", () => {
+  for (const name of ["post-deploy-canary", "release-visual-gate"]) {
+    const w = read(".github/workflows/" + name + ".yml");
+    assert.equal(w.match(/node scripts\/release-canary-gate.mjs --resolve-production/g)?.length, 2);
+    assert.ok(!w.includes("deployments?environment=Production"));
+    assert.ok(w.includes(name === "post-deploy-canary" ? '"$CURRENT" != "$EXPECTED_IDENTITY"' : '"$AFTER" != "$IDENTITY"'));
+  }
 });
