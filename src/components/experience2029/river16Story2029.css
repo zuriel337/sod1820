@@ -101,6 +101,7 @@ html:has(.river16-family[open]) {overflow:hidden}
  & .r16-tabs button:not(.r16-lang){flex:1;min-height:46px;font-size:max(12px,3.2cqw);line-height:1.18;padding:2px}
  & .r16-tabs button[aria-pressed=true]{color:#ffda86;background:linear-gradient(120deg,#112644,#214379);border-bottom:2px solid #ffd377;font-weight:700}
  & .r16-tabs .r16-lang{flex:none;margin-inline:3px}
+ & .r16-tools a{margin-inline-end:7px}
  & .r16-browse{display:block;min-height:32px;width:100%;font-size:13px;background:#0d2038;color:#ffda86}
  & .r16-folio #r16-tease{min-height:36cqw;padding:2cqw 4cqw}
  & .r16-folio {
