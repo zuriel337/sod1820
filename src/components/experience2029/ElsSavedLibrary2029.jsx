@@ -94,7 +94,7 @@ function CipherOwnerActions({ row, onChanged }) {
       <button type="submit" className="sod29-action primary" disabled={busy || !title.trim()}>{busy ? "שומר…" : "שמור שם"}</button>
     </form> : null}
     {mode === "publish" ? <div className="els29-library-owner-form" role="group" aria-label="אישור פרסום לציבור">
-      <p>אחרי אימות טכני יופיעו הצופן, ההסבר ושם התצוגה בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל. כל אדם יוכל לראות אותם ולשתף את הקישור. אפשר להחזיר לפרטי.</p>
+      <p>הפרסום מציג את הצופן, ההסבר ושם התצוגה בתיק הציבורי ובמדור החוקרים. רק אם המנהל יאשר את הבקשה אחרי אימות טכני יופיעו הצופן, ההסבר ושם התצוגה בספרייה ובצפנים האחרונים. כל אדם יוכל לראות אותם ולשתף את הקישור. אפשר להחזיר לפרטי.</p>
       <button type="button" className="sod29-action primary" disabled={busy} onClick={() => run(() => selfPublishMatrix(row.id, true, "central_library_v1"), "הצופן פורסם. הבלטה בספרייה כפופה לאישור מנהל.")}>פרסם ובקש הבלטה</button>
       <button type="button" className="sod29-action" disabled={busy} onClick={() => setMode(null)}>ביטול</button>
     </div> : null}

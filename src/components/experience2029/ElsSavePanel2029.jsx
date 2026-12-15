@@ -25,7 +25,7 @@ function SavedCipherPublication({ row, busy, pending, onPending, onPublished }) 
   };
   return <details className="els29-native-saved-publication">
     <summary>פרסום הגרסה השמורה</summary>
-    <p className="els29-native-muted">הגרסה השמורה, ההסבר ושם התצוגה יופיעו לציבור בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל. כדי לפרסם גם שינויים חדשים, שמרו את השינויים תחילה.</p>
+    <p className="els29-native-muted">הגרסה השמורה, ההסבר ושם התצוגה יופיעו לציבור בתיק הציבורי ובמדור החוקרים. הצגה בספרייה ובצפנים האחרונים לאחר אימות טכני דורשת גם אישור מנהל. כדי לפרסם גם שינויים חדשים, שמרו את השינויים תחילה.</p>
     <button type="button" className="r29-btn is-quiet" disabled={pending || busy} aria-busy={pending || undefined} data-els-control="publish_finding" onClick={publish}>
       {pending ? "מפרסם…" : "פרסם ובקש הבלטה"}
     </button>
@@ -73,7 +73,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
   // The shared Royal layer (royal2029.css, Design V2 §14.4/§14.13) draws every control here; this file adds no look of its own.
   return <div className="r29 els29-native-save" hidden={!visible}>
     <div className="els29-native-rail-scroll els29-native-save-body">
-      <p className="els29-native-muted">{updating ? "השינויים יישמרו באותו צופן פרטי." : copying ? "השמירה יוצרת עותק משלך, פרטי כברירת מחדל. אם תבחרו לפרסם, הצופן, ההסבר ושם התצוגה יופיעו לציבור בתיק הציבורי ובמדור החוקרים. הבלטה דורשת אישור מנהל." : isAdmin ? "הצופן נשמר פרטי כברירת מחדל. אפשר לבחור לפרסם בספרייה." : "כברירת מחדל הצופן נשמר פרטי. בפרסום לציבור, הצופן, ההסבר ושם התצוגה יופיעו בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל."}</p>
+      <p className="els29-native-muted">{updating ? "השינויים יישמרו באותו צופן פרטי." : copying ? "השמירה יוצרת עותק משלך, פרטי כברירת מחדל. אם תבחרו לפרסם, הצופן, ההסבר ושם התצוגה יופיעו לציבור בתיק הציבורי ובמדור החוקרים. הבלטה דורשת אישור מנהל." : isAdmin ? "הצופן נשמר פרטי כברירת מחדל. אפשר לבחור לפרסם בספרייה." : "כברירת מחדל הצופן נשמר פרטי. בפרסום לציבור, הצופן, ההסבר ושם התצוגה יופיעו בתיק הציבורי ובמדור החוקרים. הצגה בספרייה ובצפנים האחרונים לאחר אימות טכני דורשת גם אישור מנהל."}</p>
       {!user ? <div className="els29-native-save-guest">
         <p className="els29-native-muted">אפשר לחפש ולבדוק צפנים בלי חשבון. כדי לשמור או לפרסם, היכנסו לחשבון.</p>
         <a className="r29-btn is-primary" href={loginHref}>היכנסו לחשבון כדי לשמור</a>
