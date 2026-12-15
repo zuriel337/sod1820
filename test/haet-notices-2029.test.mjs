@@ -66,3 +66,15 @@ test("seven days from proof, independent of technical edits and event dates", ()
   assert.ok(family.family);
   assert.equal(weeklyUpdates2029([gallery],feedHref,now)[0].value,16);
 });
+
+import { tickerCopy2029 } from "../src/components/experience2029/discoveryScenes2029.js";
+test("crane replaces the seal only on the precise system notice and a changed message never inherits its translation", () => {
+  const scene = { id:"channel:"+row.id, headline:"אתם עוד לא רואים הכול, אבל מתחת לפני השטח מתרחשת כאן בנייה מסיבית" };
+  assert.equal(tickerCopy2029(scene,false).art,"crane");
+  assert.equal(tickerCopy2029(scene,true).lang,"en");
+  assert.equal(tickerCopy2029({...scene,id:"posts:1"},true).art,null);
+  const edit = {...scene,headline:scene.headline+"!"};
+  assert.equal(tickerCopy2029(edit,true).text,edit.headline);
+  assert.equal(tickerCopy2029({...scene,headline:"כאן נבנית מערכת חדשה לחקר הצופן התנ״כי"},false).art,"matrix");
+  assert.equal(tickerCopy2029({...scene,headline:"הירשמו לעדכונים, הרבה הפתעות בדרך!"},true).art,"invite");
+});

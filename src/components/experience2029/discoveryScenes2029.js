@@ -98,3 +98,20 @@ export function weeklyUpdates2029(items, hrefFor, now = Date.now()) {
   }
   return [...rows.values()].sort((a,b) => b.at-a.at);
 }
+
+
+// A translation belongs to an exact approved message. Editing it invalidates the translation.
+const buildCopy = new Map([
+  ["כאן נבנית מערכת חדשה לחקר הצופן התנ״כי", ["matrix","We’re building a new system to explore the Bible Code."]],
+  ["אתם עוד לא רואים הכול, אבל מתחת לפני השטח מתרחשת כאן בנייה מסיבית", ["crane","Major construction is underway behind the scenes."]],
+  ["לבנות את מערכת הצופן התנ״כי המתקדמת בעולם", ["matrix","Our vision is to build the world’s most advanced Bible Code system."]],
+  ["בינה מלאכותית תסייע לזהות קשרים בין פסוקים", ["ai","AI will help identify connections between verses."]],
+  ["נבחר מילה ונראה איך האותיות מתחברות במטריצה", ["matrix","Pick a word and see the letters connect in the matrix."]],
+  ["הירשמו לעדכונים, הרבה הפתעות בדרך!", ["invite","Sign up for updates. Lots of surprises ahead!"]]
+]);
+export function tickerCopy2029(scene, english) {
+  const copy = scene.id?.startsWith("channel:") && buildCopy.get(scene.headline);
+  if (copy) return { art:copy[0], text:english ? copy[1] : scene.headline, lang:english ? "en" : "he" };
+  if (scene.id === FAMILY_SOURCE) return {art:null, text:english ? "16, 160 and 1,600 in the Reality Stream" : "סוד הזוג והבבואה", lang:english ? "en" : "he"};
+  return {art:null, text:scene.headline, lang:"auto"};
+}

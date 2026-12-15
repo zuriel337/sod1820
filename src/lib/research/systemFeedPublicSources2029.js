@@ -173,30 +173,6 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
       const {postRowToWorldUpdate} = await import("./worldDiscoveryStream.js");
       return rows.map(row => postRowToWorldUpdate(row)).filter(item => item?.postHref && Date.parse(item.sourcePublishedAt) <= now);
     }).catch(() => []) : [];
-  const findings = weekly ? read(api.from("research_objects")
-    .select("id,statement,value,created_at,status,privacy_scope,source_ref,engine_verified,person:meta->ext->personal_scope->>scope")
-    .eq("privacy_scope","public").eq("status","canonical").eq("engine_verified",true)
-    .gte("created_at",since).lte("created_at",new Date(now).toISOString())
-    .order("created_at",{ascending:false}).limit(40))
-    .then(async rows => {
-      const {researchRowToWorldUpdate} = await import("./worldDiscoveryStream.js");
-      return rows.flatMap(row => {
-        if (!UUID.test(row.id) || !row.source_ref || row.person === "person_only" || !row.statement ||
-            row.status !== "canonical" || row.privacy_scope !== "public" || row.engine_verified !== true) return [];
-        const item = researchRowToWorldUpdate(row);
-        return item?.humanGateVerified ? [{...item, label:text(item.label), sourceLabel:"ממצא בעולם",
-          href:"/world?finding="+row.id}] : [];
-      });
-    }).catch(() => []) : [];
-  const updates = weekly ? read(api.from("channel_updates")
-    .select("id,text,channel,status,page_only,expires_at,created_at,link_url,priority,seo_title")
-    .eq("status","live").eq("page_only",false).in("channel",Object.keys(NOW_PUBLIC_CHANNELS_2029))
-    .or("ext_msg_id.is.null,ext_msg_id.not.like.haet337:%")
-    .gte("created_at",since).lte("created_at",new Date(now).toISOString())
-    .or("expires_at.is.null,expires_at.gt."+new Date(now).toISOString())
-    .order("created_at",{ascending:false}).limit(40))
-    .then(rows => Promise.all(rows.map(row => giluiYomiThreadItem(row,{api,now,signal}))))
-    .then(items => items.filter(Boolean)).catch(() => []) : [];
   const notices = weekly
     ? read(api.from("channel_updates")
       .select("id,channel,source,status,page_only,text,link_url,created_at,expires_at,priority")
@@ -256,9 +232,8 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
   const discoveryItems = siteUpdatesOnly ? channelItems : [];
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
-  const [channels, activeNotices, datedPosts, research] = await Promise.all([updates, notices, history, findings]);
-  const weeklyItems = [...channels, ...research];
-  return { datedPosts, weeklyItems, notices: activeNotices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
+  const [activeNotices, datedPosts] = await Promise.all([notices, history]);
+  return { datedPosts, notices: activeNotices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }
 
 export function projectHaetNotices(rows, now = Date.now()) {

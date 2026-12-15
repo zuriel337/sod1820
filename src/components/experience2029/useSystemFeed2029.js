@@ -174,10 +174,11 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const discoveryRows = useMemo(() => discoveries && projectDiscoveries && !siteUpdateSources.error
     ? projectDiscoveries(siteUpdateSources, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
     [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources]);
+  // Only the explicitly curated family can enter from the gallery. Never promote the general Now feed.
   const weeklyRows = useMemo(() => discoveries && projectWeek && feed
-    ? projectWeek([...(state.postArrivals || []), ...siteUpdateItems, ...(siteUpdateSources.discoveryItems || []),
-        ...(siteUpdateSources.weeklyItems || [])], feed.feedHref)
-    : [], [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources, feed]);
+    ? projectWeek((siteUpdateSources.discoveryItems || []).filter(item =>
+        discoveryRows.some(row => row.family && row.id === item.sourceRef)), feed.feedHref)
+    : [], [discoveries, discoveryRows, siteUpdateSources, feed]);
   const badgeItems = nowSources.items.length ? items : siteUpdateItems;
   const rows = useMemo(() => feed ? feed.feedRows(badgeItems, { seen, strongIds }) : [], [feed, badgeItems, seen, strongIds]);
   const expandedRows = useMemo(() => !feed ? [] : feed.feedRows(items, { seen, strongIds, limit: 160,
