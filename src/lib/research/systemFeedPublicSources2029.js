@@ -74,7 +74,7 @@ export function publicChannelToSystemItem(row, { now = Date.now() } = {}) {
   const publication = row.channel === "or-geula" ? orGeulaPublication(row, body, label.slice(0, 160)) : null;
   return { id: `channel:${row.id}`, kind: "source", sourceKind: "channel_update", channel: row.channel,
     sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: publication?.title || label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
-    fullTextTruncated: false, expiresAt: row.expires_at,
+    fullTextTruncated: false,
     creator: NOW_PUBLIC_CHANNELS_2029[row.channel], at, arrivalAt: at, recordedAt: at,
     sourceRef: `channel_updates:${row.id}`, publicState: "published_channel_update",
     ...(publication && { publication }), href: publication?.href || publicNowSourceHref(row.link_url), researchCount: 0, numbers: [],
@@ -157,30 +157,10 @@ export function publicCipherToSystemItem(row) {
     href: `/codes/${encodeURIComponent(row.slug)}`, thumbUrl,
     publicState: "published_cipher", researchCount: 0, numbers: [] };
 }
-export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false, includeNotices = false } = {}) {
+export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false } = {}) {
   const api = client || (await import("./researchViewMode.js")).getPublicResearchClient();
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
   const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
-  // Only the compact ticker opts in. Keep its failure independent of the gallery.
-  const weekly = siteUpdatesOnly && includeNotices;
-  const since = new Date(now - 7 * 86400000).toISOString();
-  // The two dated examples and the family story may fall outside the recent window.
-  // Revalidate them with the World reader's public predicates, without loading article HTML.
-  const history = weekly ? read(api.from("posts").select("id,slug,title,link,wp_id,date,source,home_hidden,tags")
-    .in("id",[5107,5112,5164]).eq("home_hidden",false).not("tags","cs","{טיוטה}").not("tags","cs","{פורום}")
-    .in("source",["wordpress","SOD1820","sod1820","source_document","ai","uploaded_file"]).limit(3))
-    .catch(() => []) : [];
-  const notices = weekly
-    ? read(api.from("channel_updates")
-      .select("id,channel,source,status,page_only,text,link_url,created_at,expires_at,priority")
-      .eq("channel", "site-news").eq("source", "admin").eq("status", "live").eq("page_only", false)
-      .contains("topics", ["העת הזאת"]).like("ext_msg_id", "haet337:%")
-      .gte("created_at", since).lte("created_at", new Date(now).toISOString())
-      .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
-      .order("priority", { ascending: false }).order("created_at", { ascending: false })
-      .order("id", { ascending: false }).limit(12))
-      .then(rows => projectHaetNotices(rows), () => [])
-    : [];
   const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
@@ -229,20 +209,5 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
   const discoveryItems = siteUpdatesOnly ? channelItems : [];
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
-  const [activeNotices, datedPostRows] = await Promise.all([notices, history]);
-  return { datedPostRows, notices: activeNotices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
-}
-
-export function projectHaetNotices(rows, now = Date.now()) {
-  const unique = new Map();
-  for (const row of rows) {
-    if (row?.channel !== "site-news" || row.source !== "admin" || !row.text) continue;
-    const item = publicChannelToSystemItem(row, { now });
-    if (!item?.fullText || Date.parse(item.at) > now || unique.has(item.id)) continue;
-    const deadline = Date.parse(item.at) + 7 * 86400000;
-    if (deadline <= now) continue;
-    unique.set(item.id, { id: item.id, headline: item.fullText, href: item.href,
-      expires: Math.min(deadline, row.expires_at ? Date.parse(row.expires_at) : Infinity) });
-  }
-  return [...unique.values()];
+  return { discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }

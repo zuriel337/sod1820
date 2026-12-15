@@ -44,7 +44,7 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
   const published = row => row?.sourceKind === "post" && row.publicState === "published_source_representation"
     && row.id === row.sourceRef?.replace("posts:", "post:") && /^\/post\/[^/?#]+/.test(row.postHref || "")
     && Date.parse(row.sourcePublishedAt) <= now;
-  const sources = [...posts, ...(site?.datedPosts || [])].filter(published);
+  const sources = posts.filter(published);
   const serbia = sources.find(p => p.sourceRef === "posts:5164" && p.postHref.includes("serbia-factory-explosion-baric-ezekiel"));
   for (const item of site?.discoveryItems || []) {
     if (item?.publicState !== "published_gallery_update" || item.sourceKind !== "gallery_update" ||
@@ -55,7 +55,7 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
     const numbers = [...new Set([item.primaryValue, ...(item.relatedValues || [])].filter(n => Number.isSafeInteger(n) && n > 0))];
     const family = item.sourceRef === FAMILY_SOURCE && item.primaryValue === 16 && [16,160,1600].every(n => numbers.includes(n));
     entries.push({id:item.sourceRef, headline:item.label, value:item.primaryValue || numbers[0], numbers,
-      mediaHref:item.mediaHref, href:item.href, at:item.streamAddedAt, family, story:family ? serbia?.postHref : null});
+      href:item.href, at:item.streamAddedAt, family, story:family ? serbia?.postHref : null});
   }
   // Keep the distinct dated readings and station links even outside the recent gallery window.
   for (const post of sources) {
@@ -68,50 +68,4 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
       numbers:[...new Set(numbers)], value:numbers[0], code:post.tags.includes("קוד המציאות")});
   }
   return entries.sort((a,b) => Date.parse(b.at) - Date.parse(a.at));
-}
-
-// The strip starts at publication or a certified addition, never at an ordinary edit.
-export function weeklyUpdates2029(items, hrefFor, now = Date.now()) {
-  const rows = new Map();
-  for (const item of items) {
-    if (!item?.id || !item.label || !item.sourceRef) continue;
-    const post = item.sourceKind === "post";
-    const gallery = item.sourceKind === "gallery_update";
-    const finding = item.kind === "finding" && item.humanGateVerified === true && item.status === "canonical";
-    const state = {post:"published_source_representation", gallery_update:"published_gallery_update",
-      public_cipher:"published_cipher", channel_update:"published_channel_update",
-      community_thread:"published_community_thread", group_message:"group_source_message_unverified"}[item.sourceKind]
-      || (item.kind === "convergence" && "approved_public_projection") || (finding && "authorized_research_projection");
-    if (!state || item.publicState !== state) continue;
-    const stamp = post ? item.sourceUpdate?.at || item.sourcePublishedAt : gallery ? item.streamAddedAt : item.at;
-    const at = Date.parse(stamp);
-    const expires = Math.min(at + 168 * 3600000, item.expiresAt ? Date.parse(item.expiresAt) : Infinity);
-    if (!(at <= now && expires > now) || (post && !(Date.parse(item.sourcePublishedAt) <= now))) continue;
-    const href = finding ? item.href : hrefFor(item);
-    if (!/^\/[^/\\]/.test(href || "")) continue;
-    const prior = rows.get(item.sourceRef);
-    if (prior && prior.at >= at) continue;
-    const source = item.sourceGroupLabel || (item.tags?.includes("קוד המציאות") ? "קוד המציאות" :
-      item.tags?.includes("העת הזאת") ? "העת הזאת" : item.sourceLabel || "העולם");
-    rows.set(item.sourceRef, {id:item.sourceRef, source, headline:item.label, href, at, expires,
-      value:item.primaryValue || item.value});
-  }
-  return [...rows.values()].sort((a,b) => b.at-a.at);
-}
-
-
-// A translation belongs to an exact approved message. Editing it invalidates the translation.
-const buildCopy = new Map([
-  ["כאן נבנית מערכת חדשה לחקר הצופן התנ״כי", ["matrix","We’re building a new system to explore the Bible Code."]],
-  ["אתם עוד לא רואים הכול, אבל מתחת לפני השטח מתרחשת כאן בנייה מסיבית", ["crane","Major construction is underway behind the scenes."]],
-  ["לבנות את מערכת הצופן התנ״כי המתקדמת בעולם", ["matrix","Our vision is to build the world’s most advanced Bible Code system."]],
-  ["בינה מלאכותית תסייע לזהות קשרים בין פסוקים", ["ai","AI will help identify connections between verses."]],
-  ["נבחר מילה ונראה איך האותיות מתחברות במטריצה", ["matrix","Pick a word and see the letters connect in the matrix."]],
-  ["הירשמו לעדכונים, הרבה הפתעות בדרך!", ["invite","Sign up for updates. Lots of surprises ahead!"]]
-]);
-export function tickerCopy2029(scene, english) {
-  const copy = scene.id?.startsWith("channel:") && buildCopy.get(scene.headline);
-  if (copy) return { art:copy[0], text:english ? copy[1] : scene.headline, lang:english ? "en" : "he" };
-  if (scene.id === FAMILY_SOURCE) return {art:null, text:english ? "16, 160 and 1,600 in the Reality Stream" : "סוד הזוג והבבואה", lang:english ? "en" : "he"};
-  return {art:null, text:scene.headline, lang:"auto"};
 }
