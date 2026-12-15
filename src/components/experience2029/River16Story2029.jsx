@@ -1,9 +1,10 @@
 import React, { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GemValue2029 } from "./GemOperand2029.jsx";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
+const Family = React.lazy(() => import("./media/river16/Family.jsx"));
 const sources = [
   "https://www.calcalist.co.il/local_news/article/rjetl9xage",
   "https://www.walla.co.il/news/israel/383964988",
@@ -39,7 +40,14 @@ export default function River16Story2029({ family, hidden, browse }) {
   const start = useRef(null);
   const rows = copy[Number(en)];
   const value = values[step];
-  const hold = paused || hidden || open || focus;
+  const location = useLocation();
+  const navigate = useNavigate();
+  const match = /^#river16(?:-(10|[0-9]))?$/.exec(location.hash);
+  function back() {
+    if (location.state?.river16Return) navigate(-1);
+    else navigate({pathname:location.pathname, search:location.search, hash:""}, {replace:true,preventScrollReset:true});
+  }
+  const hold = match || paused || hidden || open || focus;
   const label = (he, english) => en ? english : he;
   const move = delta => setStep(s => (s + delta + rows.length) % rows.length);
   function close() {
@@ -49,9 +57,12 @@ export default function River16Story2029({ family, hidden, browse }) {
   }
   return <section className="river16-story" data-discovery-ticker={family.id} lang={en?"en":"he"} dir={en?"ltr":"rtl"}
     aria-label={label("זרם המציאות","Reality Stream")}
-    onKeyDown={e => { if (open && e.key === "Escape") close(); }}
+    onKeyDown={e => { if (!match && open && e.key === "Escape") close(); }}
     onFocus={e => reading(e.target.matches(":focus-visible"))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reading(false); }}>
+    {match && <React.Suspense fallback={<span role="status">{label("פותח תחנות…","Loading…")}</span>}>
+      <Family index={Number(match[1] ?? -1)} en={en} back={back} href={family.href}/>
+    </React.Suspense>}
     <div id="r16-ticker" className={hold?"hold":""}>
       <div className="r16-tabs">
         <strong>{label("זרם המציאות","Reality Stream")}</strong>
@@ -70,7 +81,7 @@ export default function River16Story2029({ family, hidden, browse }) {
         <button aria-label={label("הקודם","Previous")} onClick={()=>move(-1)}>{label("→","←")}</button>
         <span className="r16-dots">{rows.map((_,i)=><i key={i} className={step===i?"lit":""}/>)}</span>
         <button aria-label={label("הבא","Next")} onClick={()=>move(1)}>{label("←","→")}</button>
-        {step===3 ? <Link to={family.href}>{rows[step][2]}</Link> : <a href={sources[step]} target="_blank" rel="noopener noreferrer">{rows[step][2]} ←</a>}
+        {step===3 ? <Link preventScrollReset state={{river16Return:true}} to={location.search+"#river16"}>{rows[step][2]}</Link> : <a href={sources[step]} target="_blank" rel="noopener noreferrer">{rows[step][2]} ←</a>}
         <button aria-label={paused?label("המשך","Play"):label("השהיה","Pause")} onClick={()=>stop(!paused)}><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused?"M4 2L14 8L4 14Z":"M3 2H6V14H3ZM10 2H13V14H10Z"}/></svg></span></button>
       </div>
       <div key={step} id="r16-timer" onAnimationEnd={()=>{if(!hold) move(1);}}/>
@@ -81,13 +92,13 @@ export default function River16Story2029({ family, hidden, browse }) {
           <span className="coin"><svg aria-hidden="true" viewBox="0 0 28 28">{icons[i]}</svg></span>
           <em>{rows[i][3]}</em><h3 dir="ltr"><GemValue2029 value={values[i]}>{["16:00","160%","1,600"][i]}</GemValue2029></h3>
           <p>{rows[i][4]}</p>
-          <a className="r16-quick" href={url} target="_blank" rel="noopener noreferrer">{label("למקור","Source")} · {rows[i][2]} ←</a>
+          <Link className="r16-quick" preventScrollReset state={{river16Return:true}} to={location.search+"#river16-"+[1,5,6][i]}>{label("למקור ולתיעוד ←","Evidence and source →")}</Link>
         </div>)}
       </div>
       <div id="r16-meaning"><strong>{label("מה מחבר בין התחנות?","What connects the clues?")}</strong>
         <div id="r16-math" dir="ltr">16 <span>× 10 →</span> 160 <span>× 10 →</span> 1,600</div>
         <p>{label("בכל צעד המספר גדל פי עשרה. את החזרה הזאת אנחנו קוראים כרמז.","Each step multiplies by ten. We read the pattern as a hint.")}</p>
-        <Link id="r16-full" to={family.href}>{label("לזרם המלא של 16 ←","Full stream of 16 →")}</Link>
+        <Link id="r16-full" preventScrollReset state={{river16Return:true}} to={location.search+"#river16"}>{label("לזרם המלא של 16 ←","Full stream of 16 →")}</Link>
         <button id="r16-close" onClick={close}>{label("סגירת הנהר ⌃","Close stream ⌃")}</button>
       </div></div>
     </section>

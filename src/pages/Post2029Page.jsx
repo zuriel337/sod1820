@@ -1791,6 +1791,10 @@ export default function Post2029Page({ resolvedSlug = null, sourceReader = null 
     symbol="✦"
     status="פוסט"
   >
+    {/* Reserve the admitted story from the route, before the post and ticker chunks resolve. */}
+    {slug === "before-redemption-three-voices-sefirot" && <style>{`
+      .surface-post .sod29-discovery-slot { min-height: calc(93px + min(35.3vw, 173px)); }
+    `}</style>}
     <PostReadingBody key={slug} resolvedSlug={slug} sourceReader={sourceReader} />
   </Sod2029Shell>;
 }
