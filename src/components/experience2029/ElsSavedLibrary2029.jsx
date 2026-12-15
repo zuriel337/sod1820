@@ -1,3 +1,4 @@
+import CipherResearcherFeed2029, { CipherReviewActions } from "./CipherResearcherFeed2029.jsx";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "./CipherCardDetails2029.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { publicAuthorName } from "../../lib/publicIdentity.js";
@@ -82,7 +83,7 @@ function CipherOwnerActions({ row, onChanged }) {
     <div className="els29-library-owner-row">
       {approved ? null : <button type="button" className="sod29-action" disabled={busy} aria-expanded={mode === "rename"} onClick={() => { setTitle(row.title || row.search_term || "");setMode(mode === "rename" ? null : "rename"); }}>שנה שם</button>}
       {canPublish ? <button type="button" className="sod29-action" disabled={busy} aria-expanded={mode === "publish"}
-        onClick={() => setMode("publish")}>פרסם בספרייה המרכזית</button> : null}
+        onClick={() => setMode("publish")}>פרסם ובקש הבלטה</button> : null}
       {canWithdraw ? <button type="button" className="sod29-action" disabled={busy}
         onClick={() => run(() => selfPublishMatrix(row.id, false), "הצופן חזר להיות פרטי.")}>החזר לפרטי</button> : null}
       {tier === "requested" ? <button type="button" className="sod29-action" disabled={busy} onClick={() => run(() => requestLibraryReview(row.id, false), "הבקשה לספרייה בוטלה. הצופן נשאר בדף שלי.")}>בטל בקשה לספרייה</button> : null}
@@ -93,8 +94,8 @@ function CipherOwnerActions({ row, onChanged }) {
       <button type="submit" className="sod29-action primary" disabled={busy || !title.trim()}>{busy ? "שומר…" : "שמור שם"}</button>
     </form> : null}
     {mode === "publish" ? <div className="els29-library-owner-form" role="group" aria-label="אישור פרסום לציבור">
-      <p>אחרי אימות טכני יופיעו הצופן, ההסבר ושם התצוגה בספרייה ובצפנים האחרונים. כל אדם יוכל לראות אותם ולשתף את הקישור. אפשר להחזיר לפרטי.</p>
-      <button type="button" className="sod29-action primary" disabled={busy} onClick={() => run(() => selfPublishMatrix(row.id, true, "central_library_v1"), "הצופן פורסם בספרייה.")}>פרסם בספרייה המרכזית</button>
+      <p>אחרי אימות טכני יופיעו הצופן, ההסבר ושם התצוגה בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל. כל אדם יוכל לראות אותם ולשתף את הקישור. אפשר להחזיר לפרטי.</p>
+      <button type="button" className="sod29-action primary" disabled={busy} onClick={() => run(() => selfPublishMatrix(row.id, true, "central_library_v1"), "הצופן פורסם. הבלטה בספרייה כפופה לאישור מנהל.")}>פרסם ובקש הבלטה</button>
       <button type="button" className="sod29-action" disabled={busy} onClick={() => setMode(null)}>ביטול</button>
     </div> : null}
     {mode === "delete" ? <div className="els29-library-owner-form" role="group" aria-label="אישור מחיקה">
@@ -119,7 +120,7 @@ function HidePublicCipher({ row, onChanged }) {
   };
   if (state === "idle") return <div className="els29-library-owner"><button type="button" className="sod29-action" onClick={() => setState("confirm")}>הסתר מהציבור</button></div>;
   return <div className="els29-library-owner els29-library-owner-form">
-    <p>להסתיר את ״{row.title || row.search_term}״ גם מהספרייה, מדף החוקר ומהקישור הציבורי?</p>
+    <p>להסתיר את ״{row.title || row.search_term}״ מהספרייה, מדף החוקר הציבורי ומהקישור הישיר? הצופן והממצאים יישמרו לחוקר ב״הצפנים שלי״.</p>
     {state === "error" ? <p role="alert">ההסתרה נכשלה. נסו שוב.</p> : null}
     <button type="button" className="sod29-action is-danger" disabled={state === "saving"} aria-busy={state === "saving"} onClick={hide}>{state === "saving" ? "מסתיר…" : "אישור הסתרה"}</button>
     <button type="button" className="sod29-action" disabled={state === "saving"} onClick={() => setState("idle")}>ביטול</button>
@@ -149,6 +150,8 @@ function CipherCard({ row, personal, compact = false, strip = false, onOpen, onC
         : null}
       </div>
     </a>
+    {!personal && !compact && onChanged && row.source === "community" && row.self_published && row.status === "published" && row.visibility === "public"
+      ? <CipherReviewActions id={row.id} title={row.title || row.search_term} featured onChanged={onChanged} hide={false} /> : null}
     {!personal && !compact && onChanged ? <HidePublicCipher row={row} onChanged={onChanged} /> : null}
     {personal && !compact && onChanged ? <CipherOwnerActions row={row} onChanged={onChanged} /> : null}
   </article>;
@@ -207,7 +210,7 @@ function StrongCipherSuggestions({ onChanged }) {
     try {
       const result = await selfPublishMatrix(row.id, true, "central_library_v1");
       if (!result?.ok) setMessage({ error: true, text: OWNER_ERRORS[result?.error] || "הפעולה לא הושלמה. נסו שוב." });
-      else { setHidden(current => new Set(current).add(row.id));setMessage({ error: false, text: "הצופן פורסם בספרייה." });onChanged?.(); }
+      else { setHidden(current => new Set(current).add(row.id));setMessage({ error: false, text: "הצופן פורסם. הבלטה בספרייה כפופה לאישור מנהל." });onChanged?.(); }
     } catch { setMessage({ error: true, text: "הפעולה לא הושלמה. נסו שוב." }); }
     finally { setBusyId(null); }
   };
@@ -217,8 +220,8 @@ function StrongCipherSuggestions({ onChanged }) {
       const a = row.assessment || {};
       return <div key={row.id} className="els29-library-owner-form">
         <p><strong>{row.title}</strong>{Array.isArray(a.reasons) && a.reasons.length ? <> · למה נבחר: {a.reasons.join(" · ")}</> : null}</p>
-        <p className="els29-native-muted">{a.verified ? "נבדק: הממצא שוחזר במנוע." : "לא נבדק."} רמת ודאות: מדד ראשוני בלבד, לא מכויל. {row.visibility === "public" ? "הצופן כבר בדף שלך." : "הצופן פרטי כעת. פרסום יציג אותו עם שם התצוגה וההסבר בספרייה ובצפנים האחרונים."}</p>
-        {row.visibility !== "public" && row.status !== "hidden" ? <button type="button" className="sod29-action" disabled={busyId === row.id} onClick={() => publish(row)}>פרסם בספרייה המרכזית</button> : null}
+        <p className="els29-native-muted">{a.verified ? "נבדק: הממצא שוחזר במנוע." : "לא נבדק."} רמת ודאות: מדד ראשוני בלבד, לא מכויל. {row.visibility === "public" ? "הצופן כבר בדף שלך." : "הצופן פרטי כעת. פרסום יציג אותו עם שם התצוגה וההסבר בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל."}</p>
+        {row.visibility !== "public" && row.status !== "hidden" ? <button type="button" className="sod29-action" disabled={busyId === row.id} onClick={() => publish(row)}>פרסם ובקש הבלטה</button> : null}
         <button type="button" className="sod29-action" onClick={() => setHidden(current => new Set(current).add(row.id))}>לא עכשיו</button>
       </div>;
     })}
@@ -244,6 +247,7 @@ export default function ElsSavedLibrary2029({ view = "public", onView, onOpen, o
     </div>
     {personal && data.user ? <p className="els29-library-order"><a className="sod29-action" href="/community/researcher/me">הדף הציבורי שלי ושיתוף שלו</a> · צפנים שפרסמתם בדף שלי מופיעים בו ובקישור קבוע לכל צופן.</p> : null}
     {personal && data.user ? <StrongCipherSuggestions onChanged={data.reload} /> : null}
+    {!personal && !query && !data.loading && <CipherResearcherFeed2029 onChanged={data.reload} />}
     <div className="els29-library-order">{personal ? "השמירות האחרונות מופיעות ראשונות" : "הפרסומים האחרונים מופיעים ראשונים"}</div>
     <div className="els29-library-grid">{data.rows.map(row => <CipherCard key={row.id} row={row} personal={personal} onOpen={onOpen} onChanged={data.reload} workspaceMode={workspaceMode} />)}</div>
     <LibraryStatus data={data} personal={personal} query={query} />

@@ -15,7 +15,7 @@ function SavedCipherPublication({ row, busy, pending, onPending, onPublished }) 
     setError(false);
     try {
       const result = await selfPublishMatrix(row.id, true, "central_library_v1");
-      if (!result?.ok || result.visibility !== "public" || result.status !== "published") { setError(true); return; }
+      if (!result?.ok || result.visibility !== "public" || !(result.status === "published" || (result.status === "pending" && result.self_published === true))) { setError(true); return; }
       onPublished({ ...row, ...result });
     } catch {
       setError(true);
@@ -25,9 +25,9 @@ function SavedCipherPublication({ row, busy, pending, onPending, onPublished }) 
   };
   return <details className="els29-native-saved-publication">
     <summary>פרסום הגרסה השמורה</summary>
-    <p className="els29-native-muted">הגרסה השמורה, ההסבר ושם התצוגה יופיעו לציבור בספרייה ובצפנים האחרונים לאחר אימות טכני. כדי לפרסם גם שינויים חדשים, שמרו את השינויים תחילה.</p>
+    <p className="els29-native-muted">הגרסה השמורה, ההסבר ושם התצוגה יופיעו לציבור בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל. כדי לפרסם גם שינויים חדשים, שמרו את השינויים תחילה.</p>
     <button type="button" className="r29-btn is-quiet" disabled={pending || busy} aria-busy={pending || undefined} data-els-control="publish_finding" onClick={publish}>
-      {pending ? "מפרסם…" : "פרסם בספרייה המרכזית"}
+      {pending ? "מפרסם…" : "פרסם ובקש הבלטה"}
     </button>
     {error ? <p role="alert">הפרסום לא הושלם. אפשר לנסות שוב.</p> : null}
   </details>;
@@ -65,7 +65,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
 
   const formId = `${uid}-save`, titleId = `${uid}-title`, descId = `${uid}-desc`, hintId = `${uid}-hint`;
   const resultMessage = result?.ok
-    ? (result.status === "updated" ? "הממצא השמור עודכן." : result.row?.status === "published" && result.row?.visibility === "public" ? "הצופן נשמר ופורסם בספריית האתר." : result.row?.visibility === "public" && result.row?.self_published ? "הצופן מופיע בדף שלי בלבד." : result.row?.visibility === "private" ? "הצופן נשמר כפרטי." : "הצופן נשמר. מצב הפרסום טרם אומת.")
+    ? (result.status === "updated" ? "הממצא השמור עודכן." : result.row?.status === "published" && result.row?.visibility === "public" ? "הצופן נשמר ופורסם בספריית האתר." : result.row?.status === "pending" && result.row?.self_published && result.row?.visibility === "public" ? "הצופן פורסם בתיק הציבורי ובמדור החוקרים. בקשת ההבלטה ממתינה למנהל." : result.row?.visibility === "public" && result.row?.self_published ? "הצופן מופיע בתיק הציבורי." : result.row?.visibility === "private" ? "הצופן נשמר כפרטי." : "הצופן נשמר. מצב הפרסום טרם אומת.")
     : result?.error === "selection_changed" ? "הממצא השתנה בזמן השמירה. נסו לשמור את הממצא הנוכחי."
     : result?.error === "auth_required" ? "נדרשת התחברות לחשבון כדי לשמור."
     : "השמירה לא הושלמה. ההסבר נשאר כאן — אפשר לנסות שוב.";
@@ -73,7 +73,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
   // The shared Royal layer (royal2029.css, Design V2 §14.4/§14.13) draws every control here; this file adds no look of its own.
   return <div className="r29 els29-native-save" hidden={!visible}>
     <div className="els29-native-rail-scroll els29-native-save-body">
-      <p className="els29-native-muted">{updating ? "השינויים יישמרו באותו צופן פרטי." : copying ? "השמירה יוצרת עותק משלך, פרטי כברירת מחדל. אם תבחרו לפרסם, הצופן, ההסבר ושם התצוגה יופיעו לציבור בספרייה ובצפנים האחרונים." : isAdmin ? "הצופן נשמר פרטי כברירת מחדל. אפשר לבחור לפרסם בספרייה." : "כברירת מחדל הצופן נשמר פרטי. בפרסום לציבור, הצופן, ההסבר ושם התצוגה יופיעו בספרייה ובצפנים האחרונים לאחר אימות טכני."}</p>
+      <p className="els29-native-muted">{updating ? "השינויים יישמרו באותו צופן פרטי." : copying ? "השמירה יוצרת עותק משלך, פרטי כברירת מחדל. אם תבחרו לפרסם, הצופן, ההסבר ושם התצוגה יופיעו לציבור בתיק הציבורי ובמדור החוקרים. הבלטה דורשת אישור מנהל." : isAdmin ? "הצופן נשמר פרטי כברירת מחדל. אפשר לבחור לפרסם בספרייה." : "כברירת מחדל הצופן נשמר פרטי. בפרסום לציבור, הצופן, ההסבר ושם התצוגה יופיעו בתיק הציבורי ובמדור החוקרים. הבלטה בספרייה דורשת אישור מנהל."}</p>
       {!user ? <div className="els29-native-save-guest">
         <p className="els29-native-muted">אפשר לחפש ולבדוק צפנים בלי חשבון. כדי לשמור או לפרסם, היכנסו לחשבון.</p>
         <a className="r29-btn is-primary" href={loginHref}>היכנסו לחשבון כדי לשמור</a>
@@ -113,7 +113,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
         {result.ok ? <div className="r29-btn-group">
           <a className="r29-btn is-quiet" href={savedMatrixWorkspaceHref(result.row || { id: result.id })}>פתח את הצופן השמור</a>
           {result.row?.status === "published" && result.row?.visibility === "public" && result.row?.slug ? <a className="r29-btn is-quiet" href={`/codes/${encodeURIComponent(result.row.slug)}`}>לקריאת הצופן בספרייה</a> : null}
-          {result.row?.status !== "published" && result.status === "published-on-page" && result.row?.visibility === "public" && result.row?.slug
+          {result.row?.status !== "published" && result.row?.self_published === true && result.row?.visibility === "public" && result.row?.slug
             ? <a className="r29-btn is-quiet" href={`/codes/${encodeURIComponent(result.row.slug)}`}>פתח את הפרסום</a> : null}
         </div> : null}
       </div> : null}
@@ -126,7 +126,7 @@ export default function ElsSavePanel2029({ visible, state, matrix, user, pending
     {user ? <div className="els29-native-save-actions">
       {!updating && !publishableSaved ? <button type="button" className="r29-check" role="checkbox" aria-checked={publishInLibrary} disabled={pending} onClick={() => setPublishInLibrary(value => !value)}>
         <span className="r29-check-box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-        <span>פרסם בספרייה המרכזית (פתוח לכולם)</span>
+        <span>{isAdmin ? "פרסם בספרייה המרכזית" : "פרסם ובקש הבלטה"} (פתוח לכולם)</span>
       </button> : null}
       <button type="submit" form={formId} className="r29-btn is-primary" aria-busy={pending || undefined}
         data-els-control={!updating && !publishableSaved && publishInLibrary ? "publish_finding" : undefined}

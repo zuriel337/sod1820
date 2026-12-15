@@ -194,7 +194,7 @@ export async function selfPublishMatrix(id, on, libraryConsent) {
   if (libraryConsent !== undefined && (!on || libraryConsent !== "central_library_v1")) return { ok: false, error: "invalid_library_consent" };
   const { data, error } = await supabase.rpc("self_publish_matrix", { p_id: id, p_on: on, ...libraryChoice(libraryConsent) });
   if (libraryConsent && (error?.code === "PGRST202" || error?.status === 404)) return { ok: false, error: "unavailable" };
-  if (libraryConsent && data?.ok && (data.status !== "published" || data.visibility !== "public")) return { ok: false, error: "unavailable" };
+  if (libraryConsent && data?.ok && (data.visibility !== "public" || !(data.status === "published" || (data.status === "pending" && data.self_published === true)))) return { ok: false, error: "unavailable" };
   if (error) throw error;
   return data;
 }

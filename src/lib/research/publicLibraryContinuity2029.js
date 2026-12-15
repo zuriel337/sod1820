@@ -49,20 +49,26 @@ export function publicLibraryQuery2029({ kind = "codes", slug = null, collection
     ilike: !exactSlug && term ? { label: `%${term}%` } : {},
     order: [["label", true], ["id", true]], offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
   };
+  const researchers = !exactSlug && collection === "researchers";
+  const picks = !exactSlug && collection === "editorial";
+  const system = !exactSlug && collection === "system";
   const latest = !exactSlug && collection === "latest";
-  const byPublication = !exactSlug && (latest || sort === "date");
+  const byPublication = !researchers && !exactSlug && (latest || sort === "date");
   const primaryAnchor = anchor == null ? null : cipherAnchorNumber(anchor);
   if (anchor != null && primaryAnchor == null) return null;
   const filters = [];
   if (term) filters.push(`search_term.ilike.%${term}%,title.ilike.%${term}%`);
   if (primaryAnchor != null) filters.push(`primary_number.eq.${primaryAnchor},anchor_numbers.cs.{${primaryAnchor}}`);
   return {
-    table: "els_records", select: `${CIPHER_FIELDS}${byPublication ? ",library_published_at" : ""},primary_number,${exactSlug ? "saved_matrix_image:positions->matrixImage" : MATRIX_IMAGE_FIELDS},saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
+    table: "els_records", select: `${CIPHER_FIELDS}${researchers ? ",owner_user_id,self_published" : picks ? ",self_published,auto_published" : !exactSlug && collection === "published" ? ",self_published" : ""}${byPublication ? ",library_published_at" : ""},primary_number,${exactSlug ? "saved_matrix_image:positions->matrixImage" : MATRIX_IMAGE_FIELDS},saved_shape:positions->>shapeUrl,saved_mini:positions->mediaVariants->>mini,saved_library:positions->mediaVariants->>library,quality_stars:${SAVED_QUALITY}->stars,quality_score:${SAVED_QUALITY}->score,quality_rarity:${SAVED_QUALITY}->rarity,quality_capped:${SAVED_QUALITY}->rarityCapped${exactSlug ? ",self_published,anchor_numbers,saved_findings:positions->findings," + CIPHER_DETAIL_PROOF_FIELDS.map(field => `proof_${field}:engine_detail->>${field}`).join(",") : ""}`,
     // The detail address serves BOTH public tiers (ZURIEL 26.11.2026): the central library (approved) and a cipher its owner shows on their own page
-    // (self_published, no approval). Both are public and indexable; lists and collections stay the central library only. A private row never matches.
-    eq: exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
-    ...(latest ? { not: [["home_hidden", "is", true]] } : {}),
-    or: exactSlug ? ["status.eq.published,self_published.eq.true"] : filters,
+    // (self_published, no approval). The separate researcher list admits only explicitly shared, unfeatured records. A private row never matches.
+    eq: researchers ? { visibility:"public", source:"community", self_published:true }
+      : picks ? { status:"published",visibility:"public",source:"community",self_published:true,auto_published:false }
+      : system ? { status:"published",visibility:"public",source:"admin" }
+      : exactSlug ? { visibility: "public", slug: exactSlug } : { status: "published", visibility: "public", ...(collection === "research" ? { source: "research" } : {}) },
+    ...(latest || researchers || picks || system ? { not: [["home_hidden", "is", true], ...(picks ? [["library_published_at","is",null]] : [])] } : {}),
+    or: researchers ? ["status.eq.pending,status.eq.draft", ...filters] : exactSlug ? ["status.eq.published,self_published.eq.true"] : filters,
     order: [...(exactSlug || latest ? [] : CIPHER_LIBRARY_SORT_2029[cipherLibrarySort2029(sort)]), ...(byPublication ? [["library_published_at", false, false]] : []), ["created_at", false, false], ["id", false]],
     offset: exactSlug ? 0 : start, limit: exactSlug ? 2 : size + 1, pageSize: size,
   };
@@ -128,6 +134,7 @@ export function projectPublicCipher2029(row, { detail = false } = {}) {
     };
   }
   if (detail) {
+    if (row.source === "community" && row.self_published === true) result.reviewState = row.status;
     // These are saved calculation annotations, never additional independent sources.
     const seen = new Set();
     result.annotations = (Array.isArray(row.saved_findings) ? row.saved_findings : []).flatMap(finding => {
@@ -213,8 +220,20 @@ export async function fetchPublicLibrary2029(options = {}) {
   rows ??= await rowsFor(spec, options);
   const page = rows.slice(0, spec.pageSize), seen = new Set();
   const items = page.flatMap(row => {
-    const item = options.kind === "books" ? projectPublicBook2029(row) : projectPublicCipher2029(row);
+    const researchers = options.kind === "codes" && options.collection === "researchers";
+    if (options.collection === "system" && (row.source !== "admin" || row.home_hidden)) return [];
+    if (options.collection === "editorial" && (row.source !== "community" || row.self_published !== true ||
+      row.status !== "published" || !row.library_published_at || row.auto_published !== false || row.home_hidden)) return [];
+    if (researchers && (row.source !== "community" || row.self_published !== true ||
+      row.visibility !== "public" || row.home_hidden || !["draft","pending"].includes(row.status))) return [];
+    const item = options.kind === "books" ? projectPublicBook2029(row) : projectPublicCipher2029(row, { detail: researchers });
     if (!item || seen.has(item.id) || options.kind !== "books" && options.collection === "research" && item.sourceCollection !== "research") return [];
+    if (researchers) {
+      item.ownerKey = row.owner_user_id;
+      item.requested = row.status === "pending";
+    } else if (["published","editorial"].includes(options.collection) && row.source === "community" && row.self_published === true) {
+      item.researcherPublication = true;
+    }
     seen.add(item.id);
     return [item];
   });

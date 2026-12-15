@@ -1,3 +1,4 @@
+import CipherResearcherFeed2029, { CipherReviewActions } from "../components/experience2029/CipherResearcherFeed2029.jsx";
 import LatestCipherRowSlot2029 from "../components/experience2029/LatestCipherRowSlot2029.jsx";
 import { CipherCardDate2029, CipherCardImage2029, CipherCardTitle2029 } from "../components/experience2029/CipherCardDetails2029.jsx";
 import ElsSavedPoster2029 from "../components/experience2029/ElsSavedPoster2029.jsx";
@@ -66,7 +67,7 @@ function PublicationImage({ src, title }) {
   return <ElsSavedPoster2029 src={src} alt={`תמונת המטריצה שפורסמה: ${title}`} eager onError={() => setFailed(src)} />;
 }
 
-function LibraryCard({ item, returnTo, preparation }) {
+function LibraryCard({ item, returnTo, preparation, onChanged }) {
   if (item.kind === "books") return <BookCard
     book={{id:item.id,label:item.title,description:item.description,metadata:{slug:item.slug}}}
     preparation={preparation} returnTo={returnTo} readable={false}
@@ -87,6 +88,7 @@ function LibraryCard({ item, returnTo, preparation }) {
         <span className="public-library29-open">{item.kind === "books" && !["source_bound", "ready"].includes(item.readerState) ? "פרטי הספר וזמינות המקור" : "פתיחה לקריאה"}<span aria-hidden="true"> ←</span></span>
       </div>
     </Link>
+    {item.researcherPublication ? <CipherReviewActions id={item.id} title={item.title} featured onChanged={onChanged} /> : null}
   </article>;
 }
 
@@ -106,7 +108,7 @@ function CipherSourcePosts({ item }) {
   )}</ul> : null;
 }
 
-function PublicCipher({ item }) {
+function PublicCipher({ item, onChanged }) {
   const { hash } = useLocation();
   const discussionRef = useRef(null);
   const [sourceOpen, setSourceOpen] = useState(false);
@@ -127,6 +129,8 @@ function PublicCipher({ item }) {
   return <article className="public-library29-detail public-library29-cipher-detail r29" data-public-source-ref={item.sourceRef}>
     <header className="public-library29-source-head r29-card">
       <h1>{item.title}</h1>
+      {item.reviewState && <CipherReviewActions id={item.id} title={item.title}
+        requested={item.reviewState === "pending"} featured={item.reviewState === "published"} onChanged={onChanged} />}
       <div className="public-library29-meta">
         {item.skip != null ? <span>דילוג <bdi>{item.skip}</bdi></span> : null}
         {item.primaryAnchor ? <Link to={`/number/${item.primaryAnchor}`}>עוגן <bdi>{item.primaryAnchor}</bdi></Link> : null}
@@ -255,6 +259,9 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
 
       {kind === "codes" && !slug ? <nav className="public-library29-breadcrumb" aria-label="אוספי צפנים"><Link to={researchCollection ? "/codes" : RESEARCH_PATH}>{researchCollection ? "כל הצפנים שפורסמו" : "פרסומי מחקר בצפנים"}</Link></nav> : null}
       {cipherList ? <SectionPulseSlot2029 weekly section="els" /> : null}
+      {cipherList && !researchCollection && !query && !anchor && page === 0 && data.status === "ready"
+        ? <CipherResearcherFeed2029 onChanged={data.retry} />
+        : null}
       {cipherList && !researchCollection ? <LatestCipherRowSlot2029 layoutReady={data.status !== "loading"} library /> : null}
       {slug ? <nav className="public-library29-breadcrumb" aria-label="חזרה לספרייה"><Link to={returnHref(kind, item?.sourceCollection || selectedCollection, location)}>→ חזרה ל{title}</Link></nav> : <form className="public-library29-search" onSubmit={event => { event.preventDefault(); if (draft.trim()) recordSiteActivity("search"); const next = new URLSearchParams(params); if (draft.trim()) next.set("q", draft.trim()); else next.delete("q"); next.delete("page"); setParams(next); }}><label htmlFor="public-library29-query">חיפוש ב{title}<input id="public-library29-query" type="search" value={draft} maxLength={120} onChange={event => setDraft(event.target.value)} placeholder={kind === "books" ? "שם הספר" : "מילה או שם הצופן"} /></label><button className="sod29-action" type="submit"><NavigationIcon2029 name="search" /> חיפוש</button></form>}
       {cipherList ? <label className="public-library29-sort">מיון הספרייה
@@ -271,10 +278,10 @@ export default function PublicLibraryContinuity2029Page({ kind = "codes", collec
       {data.status === "loading" ? <FrameState kind="loading" title={slug ? "פותח את המקור" : "טוען את הספרייה"} progress={{ onCancel: data.cancel }}>בודק זמינות לקריאה ציבורית.</FrameState>
         : data.status === "failed" ? <FrameState kind="error" title="הטעינה לא הושלמה"><p>המקור לא נטען. אפשר לנסות שוב.</p><button className="sod29-action" type="button" onClick={data.retry}>ניסיון טעינה נוסף</button></FrameState>
           : data.status === "canceled" ? <FrameState title="הטעינה בוטלה"><button className="sod29-action" type="button" onClick={data.retry}>חידוש הטעינה</button></FrameState>
-            : slug ? item ? kind === "books" ? <PublicBook item={item} retry={data.retry} /> : <PublicCipher key={item.id} item={item} />
+            : slug ? item ? kind === "books" ? <PublicBook item={item} retry={data.retry} /> : <PublicCipher key={item.id} item={item} onChanged={data.retry} />
               : <FrameState kind="empty" title="הפריט אינו זמין לציבור בכתובת הזאת"><Link className="sod29-action" to={href}>חזרה ל{title}</Link></FrameState>
               : <>
-                {data.value?.items.length ? <div className={kind === "books" ? "sod29-book-grid" : "public-library29-grid"}>{data.value.items.map(row => <LibraryCard key={row.id} item={row} preparation={data.value.preparation?.[row.slug]} returnTo={location.pathname + location.search + location.hash} />)}</div>
+                {data.value?.items.length ? <div className={kind === "books" ? "sod29-book-grid" : "public-library29-grid"}>{data.value.items.map(row => <LibraryCard onChanged={data.retry} key={row.id} item={row} preparation={data.value.preparation?.[row.slug]} returnTo={location.pathname + location.search + location.hash} />)}</div>
                   : <FrameState kind="empty" title={query ? "לא נמצאו פרסומים לחיפוש הזה" : page ? "אין פרסומים נוספים בעמוד הזה" : "אין כרגע פרסומים זמינים בספרייה הזאת"}>{query ? "אפשר לנסות שם או מילה אחרת." : "הספרייה מציגה מקורות הזמינים לקריאה ציבורית."}</FrameState>}
                 {page > 0 || data.value?.more ? <nav className="public-library29-pagination" aria-label="דפי הספרייה">{page > 0 ? <Link className="sod29-action" rel="prev" to={pageHref(page - 1)}>→ הקודם</Link> : null}<span>עמוד <bdi>{page + 1}</bdi></span>{data.value?.more ? <Link className="sod29-action" rel="next" to={pageHref(page + 1)}>הבא ←</Link> : null}</nav> : null}
               </>}
