@@ -12,7 +12,7 @@ test("only current public admin notices reach the strip, with no private fields 
     assert.deepEqual(projectHaetNotices([{...row,...patch}], now), []);
   }
   assert.deepEqual(projectHaetNotices([{...row, link_url:"https://example.com/", metadata:"private"}, row], now),
-    [{id:"channel:"+row.id, headline:row.text, href:null, expires:null}]);
+    [{id:"channel:"+row.id, headline:row.text, href:null, expires:Date.parse("2026-01-08T00:00:00Z")}]);
   assert.equal(projectHaetNotices([{...row,link_url:"/number/16"}],now)[0].href,"/number/16");
 });
 
@@ -20,8 +20,9 @@ test("one bounded public query for the strip, ordered by priority and scoped to 
   const reads = [];
   const client = createClient("https://example.invalid", "fixture", {global:{fetch:async (url, init)=>{
     if (!String(url).includes("/channel_updates")) return Response.json([]);
+    if (!new URL(url).searchParams.has("ext_msg_id")) return Response.json([]);
     reads.push({url:new URL(url),method:init.method});
-    return Response.json([row]);
+    return Response.json([{...row,created_at:new Date(Date.now()-10000).toISOString()}]);
   }}});
   const result = await fetchSystemFeedPublicSources2029({client,siteUpdatesOnly:true,includeNotices:true});
   assert.equal(result.notices[0].headline,row.text);
@@ -38,4 +39,30 @@ test("one bounded public query for the strip, ordered by priority and scoped to 
   assert.equal(q.get("limit"),"12");
   assert.equal(q.get("order"),"priority.desc,created_at.desc,id.desc");
   assert.doesNotMatch(q.get("select"),/ext_msg_id|metadata|contributor/);
+});
+
+import { weeklyUpdates2029, discoveryScenes2029 } from "../src/components/experience2029/discoveryScenes2029.js";
+import { feedHref } from "../src/lib/systemFeed2029.js";
+
+test("seven days from proof, independent of technical edits and event dates", () => {
+  const now = Date.parse("2026-12-15T12:00Z");
+  const ago = days => new Date(now - days*86400000).toISOString();
+  const post = {kind:"source",id:"post:5112",sourceRef:"posts:5112",label:"טיסה",href:"/post/flight",sourceKind:"post",
+    publicState:"published_source_representation",sourcePublishedAt:ago(6),sourceUpdatedAt:ago(0)};
+  const read = patch => weeklyUpdates2029([{...post,...patch}],feedHref,now);
+  assert.equal(read({}).length,1);
+  for (const days of [7,8,-1]) assert.equal(read({sourcePublishedAt:ago(days)}).length,0);
+  assert.equal(read({sourcePublishedAt:ago(8),sourceUpdate:{at:ago(2)}}).length,1);
+  assert.equal(read({publicState:"private"}).length,0);
+  assert.equal(read({expiresAt:ago(0)}).length,0);
+  assert.equal(weeklyUpdates2029([post,post],feedHref,now).length,1);
+  assert.equal(projectHaetNotices([{...row,created_at:ago(8)}],now).length,0);
+  assert.equal(projectHaetNotices([{...row,created_at:ago(1),expires_at:ago(-1)}],now)[0].expires,Date.parse(ago(-1)));
+  const gallery = {kind:"source",id:"gallery:16",sourceKind:"gallery_update",sourceRef:"gallery_images:9013cfb2-55d0-4513-b971-f30902330f5e",
+    publicState:"published_gallery_update",mediaHref:"/media/a.webp",href:"/world?view=gallery&item=16",primaryValue:16,
+    relatedValues:[16,160,1600],label:"משפחה",streamAddedAt:ago(1),occurredAt:ago(50)};
+  const [family]=discoveryScenes2029({discoveryItems:[gallery]},[],now);
+  assert.equal(family.mediaHref,gallery.mediaHref);
+  assert.ok(family.family);
+  assert.equal(weeklyUpdates2029([gallery],feedHref,now)[0].value,16);
 });

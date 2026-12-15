@@ -6,13 +6,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 // stream, the featured Post, the Now details) waits for the helpers first, so rows exist exactly when they did before; with no data
 // the helpers return empty lists, which is also what the hook returns while they load.
 let systemFeedHelpers2029 = null;
-let projectDiscoveries;
+let projectDiscoveries, projectWeek;
 let systemFeedHelpersLoad2029 = null;
 // Reuse the same promise after success as well as during loading. Only failures need a retry.
 const loadSystemFeedHelpers2029 = () => systemFeedHelpersLoad2029 ||= Promise.all([
   import("../../lib/systemFeed2029.js"), import("./discoveryScenes2029.js"),
 ]).then(([module, scenes]) => {
-  projectDiscoveries = scenes.discoveryScenes2029;
+  projectDiscoveries = scenes.discoveryScenes2029; projectWeek = scenes.weeklyUpdates2029;
   systemFeedHelpers2029 = module;
 }).catch(error => { systemFeedHelpersLoad2029 = null; throw error; });
 // The series-latest seen key lives with the publications model (nowPublications2029.js), which the publications window and the Home strip
@@ -56,6 +56,8 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const streamResults = useRef(0);
   const [nowSources, setNowSources] = useState(EMPTY_SOURCES);
   const [siteUpdateSources, setSiteUpdateSources] = useState(EMPTY_SOURCES);
+  // Admit proof-filtered group arrivals on subsequent watcher passes, after Home paint.
+  if (discoveries && siteUpdateSources.requested && !siteUpdateSources.loading) includeGroups.current = true;
   const detailRequests = useRef({ now: {}, site: {} });
   // One reader and one stream watcher. A bounded site read cannot settle, replace or cancel the panel's full read.
   const loadDetails = useCallback((scope) => {
@@ -172,6 +174,10 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const discoveryRows = useMemo(() => discoveries && projectDiscoveries && !siteUpdateSources.error
     ? projectDiscoveries(siteUpdateSources, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
     [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources]);
+  const weeklyRows = useMemo(() => discoveries && projectWeek && feed
+    ? projectWeek([...(state.postArrivals || []), ...siteUpdateItems, ...(siteUpdateSources.discoveryItems || []),
+        ...(siteUpdateSources.weeklyItems || [])], feed.feedHref)
+    : [], [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources, feed]);
   const badgeItems = nowSources.items.length ? items : siteUpdateItems;
   const rows = useMemo(() => feed ? feed.feedRows(badgeItems, { seen, strongIds }) : [], [feed, badgeItems, seen, strongIds]);
   const expandedRows = useMemo(() => !feed ? [] : feed.feedRows(items, { seen, strongIds, limit: 160,
@@ -189,7 +195,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, []);
   // the Post page marks the same key when it is entered directly (event below), and the hook re-reads the store when Now opens
   useEffect(() => { if (nowOpen) setSeen(readSeen()); }, [nowOpen]);
-  return useMemo(() => ({ ...state, discoveryRows, items, rows, expandedRows, nowSources, refreshNowDetails,
+  return useMemo(() => ({ ...state, discoveryRows, weeklyRows, items, rows, expandedRows, nowSources, refreshNowDetails,
     siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen }),
-    [state, discoveryRows, items, rows, expandedRows, nowSources, refreshNowDetails, siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen]);
+    [state, discoveryRows, weeklyRows, items, rows, expandedRows, nowSources, refreshNowDetails, siteUpdateItems, siteUpdateSources, requestSiteUpdateDetails, newCount, newest, see, seen]);
 }

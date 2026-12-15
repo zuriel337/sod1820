@@ -4,7 +4,7 @@ import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
 import DiscoveryTicker2029 from "./DiscoveryTicker2029.jsx";
 import DiscoveryAxis2029 from "./DiscoveryAxis2029.jsx";
-import { DISCOVERY_POST, DISCOVERY_SCENES } from "./discoveryScenes2029.js";
+import { DISCOVERY_POST, DISCOVERY_UNIT, DISCOVERY_SCENES } from "./discoveryScenes2029.js";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
@@ -52,37 +52,32 @@ function Family({ story }) {
 export default function DiscoverySection2029() {
   const feed = useContext(SystemFeedContext2029);
   const [selected, select] = useState(null);
-  const rows = feed?.discoveryRows || [];
+  const rows = (feed?.discoveryRows || []).filter(row => row.mediaHref || row.code);
+  const post = id => feed?.siteUpdateSources?.datedPosts?.find(row =>
+    row.sourceRef === "posts:" + id && row.publicState === "published_source_representation"
+    && row.postHref && Date.parse(row.sourcePublishedAt) <= Date.now());
+  const election = post(5107);
+  const flight = post(5112);
   const focus = rows.find(r => r.id === selected) || rows.find(r => r.family) || rows[0];
   // A standalone section without a Frame keeps the original single carousel.
   if (!feed) return <><DiscoveryAxis2029 /><DiscoveryTicker2029 /></>;
   return <div className="dt29-majesty" dir="rtl">
     <div className="dt29-crest"><Crown /></div>
-    <p className="dt29-intro">אירועי התקופה, רמזי התורה והקשרים ביניהם</p>
-    {focus ? <div className="dt29-grid">
-      <article className="dt29-feature" id="discovery-focus" aria-live="polite">
-        <div className="dt29-date"><span>✧ {focus.code ? "קוד המציאות" : focus.family ? "משפחת המספרים" : "מוקד הגילוי"}</span>
-          <time dateTime={focus.at}>{fullContentCardDateLabel(focus.at)}</time></div>
-        {focus.value ? <Art n={focus.value} /> : null}
-        <div className="dt29-copy">
-          <h3>{focus.family ? "סוד הזוג והבבואה" : focus.headline}</h3>
-          <div className="dt29-family" dir="ltr">{focus.numbers.map(n => <GemValue2029 key={n} value={n} />)}</div>
-          {focus.family && <Family story={focus.story} />}
-          <Link to={focus.href} className="dt29-open">{focus.family ? "לכל אירועי המשפחה במקור" : "לגילוי במקור"} ←</Link>
-        </div>
-      </article>
-      <section className="dt29-list" aria-label="גילויי העת הזאת">
-        <h3>כל הגילויים <small>{rows.length}</small></h3>
-        <ol>{rows.map(row => <li key={row.id} data-current={row === focus}>
-          {row.value ? <GemValue2029 value={row.value} className="dt29-seal" /> : <span aria-hidden="true">✧</span>}
-          <div><Link to={row.href}>{row.family ? "משפחת המספרים · סוד הזוג והבבואה" : row.headline}</Link>
-            <small>{row.code ? "קוד המציאות · " : ""}{fullContentCardDateLabel(row.at)}</small></div>
-          <button type="button" aria-label={"הצגה במוקד · " + row.headline} aria-controls="discovery-focus" aria-pressed={row === focus}
-            onClick={() => { select(row.id); document.getElementById("discovery-focus")?.scrollIntoView({block:"start"}); }}>←</button>
-        </li>)}</ol>
-      </section>
-    </div> : feed.loading || feed.siteUpdateSources?.loading ? <p role="status">טוען את הגילויים…</p> : null}
-    <div className="dt29-history">
+    <p className="dt29-intro">הבורא מדבר דרך הזמן</p>
+    <div className="dt29-time">
+      {election && <article><small>שתי שנים בפסוק אחד · יניב לוי</small>
+        <h3>השנה העברית והשנה הלועזית</h3>
+        <Reading word={{text:"ימין ושמאול תפרצי",value:2026,method:"מילוי"}} />
+        <Reading word={{text:"תפרצי בתשפז",value:5787,method:"ריבוע"}} />
+        <Link to={publicPostUnitHref(election.postHref, DISCOVERY_UNIT)}>לגילוי בישעיהו נ״ד, ג׳ ←</Link>
+      </article>}
+      {flight && <article><small>רמז באותיות השנה · טיסה 1073</small>
+        <h3><bdi>FZ</bdi> ← פ״ז ← תשפ״ז</h3>
+        <p>בקריאה המוצעת בפוסט, אותיות הטיסה רומזות לפ״ז, שתי האותיות האחרונות של שנת תשפ״ז.</p>
+        <Link to={flight.postHref}>לקריאה בפוסט הטיסה ←</Link>
+      </article>}
+    </div>
+    {election && <div className="dt29-history">
       <DiscoveryAxis2029 />
       <details><summary>גילויי הגימטריה של יניב לוי · <GemValue2029 value={776} /> ו־<GemValue2029 value={1335} /></summary>
         {DISCOVERY_SCENES.map(scene => <div key={scene.id}>
@@ -92,6 +87,34 @@ export default function DiscoverySection2029() {
           <Link to={publicPostUnitHref(DISCOVERY_POST, scene.station)}>לתחנה בפוסט ←</Link>
         </div>)}
       </details>
-    </div>
+    </div>}
+    <h2 className="dt29-reality">זרם המציאות</h2>
+    <div className="dt29-crest"><Crown /></div>
+    <p className="dt29-intro">הבורא מדבר דרך המציאות</p>
+    {focus ? <div className="dt29-grid">
+      <article className="dt29-feature" id="discovery-focus" aria-live="polite">
+        <div className="dt29-date"><span>✧ {focus.code ? "קוד המציאות" : focus.family ? "משפחת המספרים" : "מוקד הגילוי"}</span>
+          <time dateTime={focus.at}>{fullContentCardDateLabel(focus.at)}</time></div>
+        {focus.mediaHref ? <Link to={focus.href} className="dt29-photo">
+          <img src={focus.mediaHref} alt={focus.headline} decoding="async" loading="lazy" />
+        </Link> : focus.value ? <Art n={focus.value} /> : null}
+        <div className="dt29-copy">
+          <h3>{focus.family ? "סוד הזוג והבבואה" : focus.headline}</h3>
+          <div className="dt29-family" dir="ltr">{focus.numbers.map(n => <GemValue2029 key={n} value={n} />)}</div>
+          {focus.family && <Family story={focus.story} />}
+          <Link to={focus.href} className="dt29-open">{focus.family ? "לכל אירועי המשפחה במקור" : "לגילוי במקור"} ←</Link>
+        </div>
+      </article>
+      <section className="dt29-list" aria-label="רמזים ותצפיות">
+        <h3>רמזים ותצפיות <small>{rows.length}</small></h3>
+        <ol>{rows.map(row => <li key={row.id} data-current={row === focus}>
+          {row.value ? <GemValue2029 value={row.value} className="dt29-seal" /> : <span aria-hidden="true">✧</span>}
+          <div><Link to={row.href}>{row.family ? "משפחת המספרים · סוד הזוג והבבואה" : row.headline}</Link>
+            <small>{row.code ? "קוד המציאות · " : ""}{fullContentCardDateLabel(row.at)}</small></div>
+          <button type="button" aria-label={"הצגה במוקד · " + row.headline} aria-controls="discovery-focus" aria-pressed={row === focus}
+            onClick={() => { select(row.id); document.getElementById("discovery-focus")?.scrollIntoView({block:"start"}); }}>←</button>
+        </li>)}</ol>
+      </section>
+    </div> : feed.loading || feed.siteUpdateSources?.loading ? <p role="status">טוען את הגילויים…</p> : null}
   </div>;
 }

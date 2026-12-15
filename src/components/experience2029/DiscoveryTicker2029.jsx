@@ -15,15 +15,14 @@ const reducedMotion = () => typeof window !== "undefined" && typeof window.match
 
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false }) {
   const feed = React.useContext(SystemFeedContext2029);
-  const rows = feed?.discoveryRows;
+  const rows = feed?.weeklyRows;
   const notices = compact && feed?.siteUpdateSources?.notices;
   // A local expiry deadline is independent of rotation, pause and reduced motion.
   const [clock, tick] = useState(0);
   const visible = React.useMemo(() => {
     if (!compact) return scenes;
     const now = Date.now();
-    const active = (notices || []).filter(n => n.expires == null || n.expires > now);
-    return [...active, ...(rows || []), ...scenes];
+    return [...(notices || []), ...(rows || [])].filter(n => n.expires > now);
   }, [compact, rows, scenes, notices, clock]);
   useEffect(() => {
     const due = Math.min(...visible.map(n => n.expires).filter(Number.isFinite));
@@ -53,7 +52,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     const timer = setInterval(() => setCurrent(visible[(index + 1) % count].id), STEP_MS);
     return () => clearInterval(timer);
   }, [paused, stopped, hidden, count, index, visible]);
-  if (!count) return null;
+  if (!count) return compact ? <div className="dt29-strip"><Link className="dt29-brand" to="/#hl29-now">עדכונים</Link></div> : null;
   const scene = visible[index % count];
   const href = scene.href || (scene.station && publicPostUnitHref(post, scene.station));
   const go = step => setCurrent(id => {
@@ -61,7 +60,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     return visible[(previous + step + count) % count].id;
   });
   if (compact) return <div className="dt29-strip" role="group" aria-roledescription="carousel"
-    aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
+    aria-label="עדכוני השבוע" data-discovery-ticker={scene.id}
     onMouseEnter={e => { if (e.nativeEvent?.sourceCapabilities?.firesTouchEvents !== true) setPaused(true); }}
     onMouseLeave={() => setPaused(false)} onFocus={e => { if (e.target.matches(":focus-visible")) setPaused(true); }}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}>
@@ -70,18 +69,18 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
       if (target && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
         event.preventDefault(); target.scrollIntoView({block:"start"});
       }
-    }}>העת הזאת</Link>
+    }}>עדכונים</Link>
     {scene.value ? <GemValue2029 className="dt29-primary" value={scene.value} phrase={scene.words?.[0]?.text} method={scene.words?.[0]?.method}/> : null}
     {href ? <Link className="dt29-link" to={href} title={scene.headline} aria-live="off">
-      {scene.code && <small>קוד המציאות · </small>}{scene.family ? "סוד הזוג והבבואה" : scene.headline}
+      {scene.source && <small>{scene.source} · </small>}{scene.family ? "סוד הזוג והבבואה" : scene.headline}
       {scene.words?.[0]?.method === "מסתתר" && <small> · מסתתר</small>}
     </Link> : <span className="dt29-link" title={scene.headline}>{scene.headline}</span>}
     <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
     <button type="button" className="dt29-stop" onClick={() => { setStopped(!stopped); setPaused(false); }}
-      aria-label={stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped}>{stopped ? "◀" : "Ⅱ"}</button>
+      aria-label={stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped}>{stopped ? "◀" : "❚❚"}</button>
     <button type="button" onClick={() => go(1)} aria-label="הגילוי הבא">‹</button>
   </div>;
-  return <div className="dt29" role="group" aria-roledescription="carousel" aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
+  return <div className="dt29" role="group" aria-roledescription="carousel" aria-label="עדכוני השבוע" data-discovery-ticker={scene.id}
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
     <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
     <div className="dt29-scene" aria-live="off">

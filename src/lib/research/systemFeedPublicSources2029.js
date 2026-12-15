@@ -74,7 +74,7 @@ export function publicChannelToSystemItem(row, { now = Date.now() } = {}) {
   const publication = row.channel === "or-geula" ? orGeulaPublication(row, body, label.slice(0, 160)) : null;
   return { id: `channel:${row.id}`, kind: "source", sourceKind: "channel_update", channel: row.channel,
     sourceLabel: NOW_PUBLIC_CHANNELS_2029[row.channel], label: publication?.title || label.slice(0, 160), fullText: body, mediaHref, thumbUrl: publicNowMediaHref(row.thumb_url),
-    fullTextTruncated: false,
+    fullTextTruncated: false, expiresAt: row.expires_at,
     creator: NOW_PUBLIC_CHANNELS_2029[row.channel], at, arrivalAt: at, recordedAt: at,
     sourceRef: `channel_updates:${row.id}`, publicState: "published_channel_update",
     ...(publication && { publication }), href: publication?.href || publicNowSourceHref(row.link_url), researchCount: 0, numbers: [],
@@ -162,12 +162,47 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
   const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
   // Only the compact ticker opts in. Keep its failure independent of the gallery.
-  const notices = siteUpdatesOnly && includeNotices
+  const weekly = siteUpdatesOnly && includeNotices;
+  const since = new Date(now - 7 * 86400000).toISOString();
+  // The two dated examples and the family story may fall outside the recent window.
+  // Revalidate them with the World reader's public predicates, without loading article HTML.
+  const history = weekly ? read(api.from("posts").select("id,slug,title,link,wp_id,date,source,home_hidden,tags")
+    .in("id",[5107,5112,5164]).eq("home_hidden",false).not("tags","cs","{טיוטה}").not("tags","cs","{פורום}")
+    .in("source",["wordpress","SOD1820","sod1820","source_document","ai","uploaded_file"]).limit(3))
+    .then(async rows => {
+      const {postRowToWorldUpdate} = await import("./worldDiscoveryStream.js");
+      return rows.map(row => postRowToWorldUpdate(row)).filter(item => item?.postHref && Date.parse(item.sourcePublishedAt) <= now);
+    }).catch(() => []) : [];
+  const findings = weekly ? read(api.from("research_objects")
+    .select("id,statement,value,created_at,status,privacy_scope,source_ref,engine_verified,person:meta->ext->personal_scope->>scope")
+    .eq("privacy_scope","public").eq("status","canonical").eq("engine_verified",true)
+    .gte("created_at",since).lte("created_at",new Date(now).toISOString())
+    .order("created_at",{ascending:false}).limit(40))
+    .then(async rows => {
+      const {researchRowToWorldUpdate} = await import("./worldDiscoveryStream.js");
+      return rows.flatMap(row => {
+        if (!UUID.test(row.id) || !row.source_ref || row.person === "person_only" || !row.statement ||
+            row.status !== "canonical" || row.privacy_scope !== "public" || row.engine_verified !== true) return [];
+        const item = researchRowToWorldUpdate(row);
+        return item?.humanGateVerified ? [{...item, label:text(item.label), sourceLabel:"ממצא בעולם",
+          href:"/world?finding="+row.id}] : [];
+      });
+    }).catch(() => []) : [];
+  const updates = weekly ? read(api.from("channel_updates")
+    .select("id,text,channel,status,page_only,expires_at,created_at,link_url,priority,seo_title")
+    .eq("status","live").eq("page_only",false).in("channel",Object.keys(NOW_PUBLIC_CHANNELS_2029))
+    .or("ext_msg_id.is.null,ext_msg_id.not.like.haet337:%")
+    .gte("created_at",since).lte("created_at",new Date(now).toISOString())
+    .or("expires_at.is.null,expires_at.gt."+new Date(now).toISOString())
+    .order("created_at",{ascending:false}).limit(40))
+    .then(rows => Promise.all(rows.map(row => giluiYomiThreadItem(row,{api,now,signal}))))
+    .then(items => items.filter(Boolean)).catch(() => []) : [];
+  const notices = weekly
     ? read(api.from("channel_updates")
       .select("id,channel,source,status,page_only,text,link_url,created_at,expires_at,priority")
       .eq("channel", "site-news").eq("source", "admin").eq("status", "live").eq("page_only", false)
       .contains("topics", ["העת הזאת"]).like("ext_msg_id", "haet337:%")
-      .lte("created_at", new Date(now).toISOString())
+      .gte("created_at", since).lte("created_at", new Date(now).toISOString())
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
       .order("priority", { ascending: false }).order("created_at", { ascending: false })
       .order("id", { ascending: false }).limit(12))
@@ -221,7 +256,9 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
   const discoveryItems = siteUpdatesOnly ? channelItems : [];
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
-  return { notices: await notices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
+  const [channels, activeNotices, datedPosts, research] = await Promise.all([updates, notices, history, findings]);
+  const weeklyItems = [...channels, ...research];
+  return { datedPosts, weeklyItems, notices: activeNotices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }
 
 export function projectHaetNotices(rows, now = Date.now()) {
@@ -230,8 +267,10 @@ export function projectHaetNotices(rows, now = Date.now()) {
     if (row?.channel !== "site-news" || row.source !== "admin" || !row.text) continue;
     const item = publicChannelToSystemItem(row, { now });
     if (!item?.fullText || Date.parse(item.at) > now || unique.has(item.id)) continue;
+    const deadline = Date.parse(item.at) + 7 * 86400000;
+    if (deadline <= now) continue;
     unique.set(item.id, { id: item.id, headline: item.fullText, href: item.href,
-      expires: row.expires_at ? Date.parse(row.expires_at) : null });
+      expires: Math.min(deadline, row.expires_at ? Date.parse(row.expires_at) : Infinity) });
   }
   return [...unique.values()];
 }

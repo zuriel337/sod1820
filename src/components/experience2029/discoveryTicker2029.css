@@ -133,3 +133,15 @@ html[data-theme-2029="dark"] .dt29 { --dt-letters: #FFE23A; } /* the same relati
 .sod29-root:has(.sod29-discovery-slot) .els29-native-classic:not(.is-fullscreen) {
   --els29-controls-clearance: calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px) + 88px);
 }
+
+.dt29-time {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.dt29-time article {display:flex;align-items:center;flex-direction:column;text-align:center;gap:10px;padding:22px 14px;border:1px solid var(--rim);background:radial-gradient(ellipse at top,color-mix(in srgb,var(--s29-brand-gold) 10%,transparent),transparent 75%),var(--s29-panel);border-radius:18px}
+.dt29-time h3,.dt29-time p {margin:0;text-wrap:balance}
+.dt29-time h3 {font-size:clamp(21px,2.3vw,27px)}
+.dt29-time small,.dt29-time a {color:var(--accent);font-weight:700}
+.dt29-time a {margin-top:auto;padding:10px}
+.dt29-majesty .dt29-reality {text-align:center;margin:42px 0 0;font-size:clamp(32px,4vw,48px)}
+.dt29-photo {display:block;background:#081327;border-block:1px solid var(--rim)}
+.dt29-photo img {display:block;inline-size:100%;max-height:540px;object-fit:contain}
+.dt29-strip .dt29-brand {padding-inline-end:9px;border-inline-end:1px solid var(--s29-line);margin-inline-end:8px}
+.dt29-strip .dt29-stop {font:12px Arial,sans-serif}
