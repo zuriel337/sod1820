@@ -72,6 +72,14 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     Promise.all([import("../../lib/research/systemFeedPublicSources2029.js"), loadSystemFeedHelpers2029()])
       .then(([{ fetchSystemFeedPublicSources2029 }]) => !controller.signal.aborted
         && fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly, includeNotices: siteUpdatesOnly && discoveryActive.current }))
+      .then(async result => {
+        if (!result?.datedPostRows?.length || controller.signal.aborted) return result;
+        // Project browser-only history here, outside the HTTP sitemap's public reader.
+        const {postRowToWorldUpdate} = await import("../../lib/research/worldDiscoveryStream.js");
+        const datedPosts = result.datedPostRows.map(row => postRowToWorldUpdate(row))
+          .filter(item => item?.postHref && Date.parse(item.sourcePublishedAt) <= Date.now());
+        return {...result, datedPosts};
+      })
       .then(result => {
         if (controller.signal.aborted) return;
         request.at = Date.now();

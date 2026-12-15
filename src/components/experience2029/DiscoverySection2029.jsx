@@ -2,7 +2,7 @@ import { fullContentCardDateLabel } from "../../lib/research/contentCardDate2029
 // Home shares the exact admitted objects and the frame's only rotating ticker.
 import React, { useContext, useState } from "react";
 import { Link } from "react-router-dom";
-import DiscoveryTicker2029 from "./DiscoveryTicker2029.jsx";
+import DiscoveryTicker2029, { openUpdatesForm } from "./DiscoveryTicker2029.jsx";
 import DiscoveryAxis2029 from "./DiscoveryAxis2029.jsx";
 import { DISCOVERY_POST, DISCOVERY_UNIT, DISCOVERY_SCENES } from "./discoveryScenes2029.js";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
@@ -65,7 +65,7 @@ export default function DiscoverySection2029() {
   return <div className="dt29-majesty" lang={en ? "en" : "he"} dir={en ? "ltr" : "rtl"}>
     <div className="dt29-crest"><Crown /></div>
     <p className="dt29-intro">{en ? "The Creator speaks through time" : "הבורא מדבר דרך הזמן"}</p>
-    <a className="dt29-story" href="#home-newsletter">{en ? "Sign up for updates. Lots of surprises ahead!" : "הירשמו לעדכונים, הרבה הפתעות בדרך!"}</a>
+    <a className="dt29-story" href="#home-newsletter" onClick={openUpdatesForm}>{en ? "Sign up for updates. Lots of surprises ahead!" : "הירשמו לעדכונים, הרבה הפתעות בדרך!"}</a>
     <div className="dt29-time">
       {election && <article><small>{en ? "Two years in one verse · Yaniv Levi" : "שתי שנים בפסוק אחד · יניב לוי"}</small>
         <h3>{en ? "The Hebrew and Gregorian years" : "השנה העברית והשנה הלועזית"}</h3>

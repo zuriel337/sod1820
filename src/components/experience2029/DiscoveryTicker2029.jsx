@@ -23,19 +23,44 @@ function Emblem({ art }) {
 const REGULAR = "רגיל";
 const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+let finishJump;
+export function openUpdatesForm(event) {
+  const target = document.getElementById("home-newsletter");
+  if (!target || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  finishJump?.();
+  const reveal = () => {
+    if (!target.isConnected) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.top < 180 || rect.bottom > window.innerHeight)
+      target.scrollIntoView({block:"center", behavior:"instant"});
+  };
+  reveal();
+  target.querySelector("input, button, a")?.focus({preventScroll:true});
+  // The lazy Home sections above the form may grow after the tap. Yield on first user input.
+  const events = ["wheel","pointerdown","touchstart","keydown","popstate"];
+  const stop = () => {
+    window.clearInterval(timer);
+    events.forEach(name => window.removeEventListener(name,stop,true));
+    finishJump = null;
+  };
+  let remaining = 20;
+  const timer = window.setInterval(() => {
+    if (!target.isConnected) return stop();
+    reveal();
+    if (--remaining === 0) stop();
+  },200);
+  finishJump = stop;
+  events.forEach(name => window.addEventListener(name,stop,{capture:true,passive:true}));
+}
+
 export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false }) {
   const feed = React.useContext(SystemFeedContext2029);
   const rows = feed?.weeklyRows;
   const [localEnglish, setLocalEnglish] = useState(false);
   const english = feed?.english ?? localEnglish;
   const setEnglish = feed?.setEnglish || setLocalEnglish;
-  const invite = <a className="dt29-invite" href="/#home-newsletter" onClick={event=>{
-    const target = document.getElementById("home-newsletter");
-    if (target && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-      event.preventDefault();
-      target.scrollIntoView({block:"center"});
-    }
-  }}>{english ? "Sign up for updates. Lots of surprises ahead!" : "הירשמו לעדכונים, הרבה הפתעות בדרך!"}</a>;
+  const invite = <a className="dt29-invite" href="/#home-newsletter" onClick={openUpdatesForm}>{english ? "Sign up for updates. Lots of surprises ahead!" : "הירשמו לעדכונים, הרבה הפתעות בדרך!"}</a>;
   const locale = <button type="button" className="dt29-language" aria-label={english ? "עברית" : "English"} onClick={()=>setEnglish(value=>!value)}>{english ? "עב" : "EN"}</button>;
   const notices = compact && feed?.siteUpdateSources?.notices;
   // A local expiry deadline is independent of rotation, pause and reduced motion.

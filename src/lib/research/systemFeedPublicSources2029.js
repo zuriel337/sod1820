@@ -169,10 +169,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const history = weekly ? read(api.from("posts").select("id,slug,title,link,wp_id,date,source,home_hidden,tags")
     .in("id",[5107,5112,5164]).eq("home_hidden",false).not("tags","cs","{טיוטה}").not("tags","cs","{פורום}")
     .in("source",["wordpress","SOD1820","sod1820","source_document","ai","uploaded_file"]).limit(3))
-    .then(async rows => {
-      const {postRowToWorldUpdate} = await import("./worldDiscoveryStream.js");
-      return rows.map(row => postRowToWorldUpdate(row)).filter(item => item?.postHref && Date.parse(item.sourcePublishedAt) <= now);
-    }).catch(() => []) : [];
+    .catch(() => []) : [];
   const notices = weekly
     ? read(api.from("channel_updates")
       .select("id,channel,source,status,page_only,text,link_url,created_at,expires_at,priority")
@@ -232,8 +229,8 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
   const discoveryItems = siteUpdatesOnly ? channelItems : [];
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
-  const [activeNotices, datedPosts] = await Promise.all([notices, history]);
-  return { datedPosts, notices: activeNotices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
+  const [activeNotices, datedPostRows] = await Promise.all([notices, history]);
+  return { datedPostRows, notices: activeNotices, discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }
 
 export function projectHaetNotices(rows, now = Date.now()) {
