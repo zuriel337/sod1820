@@ -45,13 +45,10 @@ jobs:
           KIND="manual"
           SKIP="false"
           resolve_latest_production_sha() {
-            local id="" state=""
-            for i in $(gh api "repos/${{ github.repository }}/deployments?environment=Production&per_page=20" --jq '.[].id'); do
-              state=$(gh api "repos/${{ github.repository }}/deployments/$i/statuses?per_page=1" --jq '.[0].state')
-              if [ "$state" = "success" ]; then id="$i"; break; fi
-            done
-            if [ -z "$id" ]; then echo "::error::no successful Production deployment" >&2; return 1; fi
-            gh api "repos/${{ github.repository }}/deployments/$id" --jq '.sha'
+            local identity
+            identity="$(node scripts/release-canary-gate.mjs --resolve-production)" || return 1
+            echo "identity=$identity" >> "$GITHUB_OUTPUT"
+            echo "${identity%% *}"
           }
           if [ "$EVENT" = "deployment_status" ]; then
             SHA="$EVENT_SHA"
@@ -106,22 +103,18 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          EXPECTED_IDENTITY: ${{ steps.target.outputs.identity }}
           EXPECTED_SHA: ${{ steps.target.outputs.sha }}
         run: |
           set -euo pipefail
-          ID=""
-          for i in $(gh api "repos/${{ github.repository }}/deployments?environment=Production&per_page=20" --jq '.[].id'); do
-            S=$(gh api "repos/${{ github.repository }}/deployments/$i/statuses?per_page=1" --jq '.[0].state')
-            if [ "$S" = "success" ]; then ID="$i"; break; fi
-          done
-          if [ -z "$ID" ]; then echo "::error::no successful Production deployment after smoke"; exit 1; fi
-          CURRENT_SHA=$(gh api "repos/${{ github.repository }}/deployments/$ID" --jq '.sha')
-          if [ "$CURRENT_SHA" != "$EXPECTED_SHA" ]; then
+          CURRENT="$(node scripts/release-canary-gate.mjs --resolve-production)"
+          CURRENT_SHA="${CURRENT%% *}"
+          if [ "$CURRENT_SHA" != "$EXPECTED_SHA" ] || [ "$CURRENT" != "$EXPECTED_IDENTITY" ]; then
             echo "::error::Production SHA changed during canary: expected=$EXPECTED_SHA current=$CURRENT_SHA"
             exit 1
           fi
       - name: Record exact-SHA canary status
-        if: always() && steps.target.outputs.skip != 'true'
+        if: always() && steps.target.outcome == 'success' && steps.target.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
