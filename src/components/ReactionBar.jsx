@@ -96,7 +96,10 @@ function LiveReactionBar({ id, reactions = {}, boosts = {}, compact = false, var
     if (!repeatable || variant !== "row") return;
     const node = wrapperRef.current;
     if (!node || typeof IntersectionObserver !== "function") { setInView(true); return; }
-    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { setInView(true); observer.disconnect(); } }, { rootMargin: "200px" });
+    // Keep the same first batch below the public frame, including before the lazy ticker mounts.
+    const slot = node.closest(".sod29-root")?.querySelector(".sod29-discovery-slot.expanded");
+    const extra = slot ? Math.max(0, Math.ceil(parseFloat(getComputedStyle(slot).minHeight) || 0) - 46) : 0;
+    const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { setInView(true); observer.disconnect(); } }, { rootMargin: `200px 200px ${200 + extra}px` });
     // On a phone the row's wrappers are display:contents (they take no box, so nothing would ever "intersect"): watch the first ancestor that has one.
     let target = node;
     while (target.getClientRects().length === 0 && target.parentElement) target = target.parentElement;
