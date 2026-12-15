@@ -67,7 +67,7 @@ export default function River16Story2029({ family, hidden, browse }) {
       <div className="r16-tabs">
         <strong>{label("זרם המציאות","Reality Stream")}</strong>
         <button onClick={browse}>{label("עוד בעת הזאת","More discoveries")}</button>
-        <button className="r16-lang" aria-label={label("English","עברית")} onClick={() => language(!en)}>{label("EN","עב")}</button>
+        <button className="r16-lang r29-btn is-icon is-quiet" aria-label={label("English","עברית")} onClick={() => language(!en)}>{label("EN","עב")}</button>
       </div>
       <div id="r16-tease" onTouchStart={e => start.current=e.touches[0].clientX}
         onTouchEnd={e => { const dx=e.changedTouches[0].clientX-start.current; if(Math.abs(dx)>42) move(dx>0?1:-1); }}>
@@ -82,7 +82,7 @@ export default function River16Story2029({ family, hidden, browse }) {
         <span className="r16-dots">{rows.map((_,i)=><i key={i} className={step===i?"lit":""}/>)}</span>
         <button aria-label={label("הבא","Next")} onClick={()=>move(1)}>{label("←","→")}</button>
         {step===3 ? <Link preventScrollReset state={{river16Return:true}} to={location.search+"#river16"}>{rows[step][2]}</Link> : <a href={sources[step]} target="_blank" rel="noopener noreferrer">{rows[step][2]} ←</a>}
-        <button aria-label={paused?label("המשך","Play"):label("השהיה","Pause")} onClick={()=>stop(!paused)}><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused?"M4 2L14 8L4 14Z":"M3 2H6V14H3ZM10 2H13V14H10Z"}/></svg></span></button>
+        <button className="r29-btn is-icon is-quiet" aria-label={paused?label("המשך","Play"):label("השהיה","Pause")} onClick={()=>stop(!paused)}><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused?"M4 2L14 8L4 14Z":"M3 2H6V14H3ZM10 2H13V14H10Z"}/></svg></span></button>
       </div>
       <div key={step} id="r16-timer" onAnimationEnd={()=>{if(!hold) move(1);}}/>
     </div>

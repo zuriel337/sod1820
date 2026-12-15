@@ -1,7 +1,7 @@
 .river16-story {
 container-type:inline-size;max-width:490px;margin:auto;background:#091629;color:#fff5df;
 font-family:var(--s29-font-body,Arial),sans-serif;
-& button,& a{color:inherit;font:inherit;cursor:pointer;border:none;background:none;text-decoration:none;padding:0}
+& button:where(:not(.r29-btn)),& a{color:inherit;font:inherit;cursor:pointer;border:none;background:none;text-decoration:none;padding:0}
 & :focus-visible{outline:2px solid #ffdb89;outline-offset:-3px}
 #r16-ticker{position:relative;background:radial-gradient(ellipse at right top,#194378,transparent 65%),linear-gradient(127deg,#060d19,#091d37);border-bottom:1px solid #c19658}
 #r16-tease{position:relative;width:100%;min-height:30cqw;text-align:right;display:flex;align-items:center;gap:3.2cqw;padding:4cqw 3.5cqw}
@@ -31,8 +31,8 @@ font-family:var(--s29-font-body,Arial),sans-serif;
   & .r16-tabs strong {line-height:44px;border-bottom:2px solid #ffdb83;background:linear-gradient(120deg,#112644,#214379);padding:0 4cqw}
   & .r16-tabs button,& .r16-tools button,& .r16-tools a {min-width:40px;min-height:42px;display:grid;place-items:center}
   & .r16-tabs button {color:#c3d6eb}
-  & button.r16-lang,& .r16-tools button:last-child span {min-width:32px;min-height:32px;border:1px solid #cfa359;border-radius:50%;display:grid;place-items:center;color:#ffdb89}
-  & .r16-tools button {font-size:19px}
+  & .r29-btn.is-icon {--r29-gold:currentColor;--s29-line:currentColor;color:#ffdb89}
+  & .r16-tools button:not(.r29-btn) {font-size:19px}
   & .r16-tools a {margin-inline-start:auto}
   & .r16-dots {display:flex;gap:5px}
   & .r16-dots i {width:5px;height:5px;background:#788ba7;border-radius:6px}
