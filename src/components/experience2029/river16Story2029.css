@@ -31,7 +31,7 @@ font-family:var(--s29-font-body,Arial),sans-serif;
   & .r16-tabs strong {line-height:44px;border-bottom:2px solid #ffdb83;background:linear-gradient(120deg,#112644,#214379);padding:0 4cqw}
   & .r16-tabs button,& .r16-tools button,& .r16-tools a {min-width:40px;min-height:42px;display:grid;place-items:center}
   & .r16-tabs button {color:#c3d6eb}
-  & .r29-btn.is-icon {--r29-gold:currentColor;--s29-line:currentColor;color:#ffdb89}
+  & .r29-btn.is-icon {--r29-hue:#cfa359;--r29-gold:#cfa359;--s29-line:#cfa359;color:#ffdb89;inline-size:32px;min-width:32px;min-height:32px;align-self:center}
   & .r16-tools button:not(.r29-btn) {font-size:19px}
   & .r16-tools a {margin-inline-start:auto}
   & .r16-dots {display:flex;gap:5px}
