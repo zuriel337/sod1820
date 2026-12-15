@@ -682,6 +682,16 @@ function IntroResearchContext2029({ context, currentHref, pageTitle, onReturnExa
   </details>;
 }
 
+// Follow the reader boundary. Signed unsubscribe is a service, even in the public artifact.
+export function isPublicStoryRoute2029(location, surface) {
+  if (surface === "control") return false;
+  const reading = publicReadingPath(location.pathname, { search: location.search });
+  return (
+    (reading === "public" && !/^\/unsubscribe\/*$/.test(location.pathname)) ||
+    (reading === "post-lookup" && surface === "post")
+  );
+}
+
 // App2029 owns the single session above Routes. A frame hosted by another entry point receives
 // the same bounded mount locally instead of falling back to a second chat implementation.
 export default function SystemFrame2029(props) {
@@ -792,6 +802,7 @@ function SystemFrame2029Body({
   const chatStory = storyStage >= 3 && location.pathname === "/community/chat" && !worldLocked;
   const outsideNowStory = !worldLocked && storyStage >= 2 && surface === "home" ? "home" : chatStory ? "chat" : null;
   const discoveries = surface !== "control" && !worldLocked;
+  const storyRoute = !worldFeature.blocked && isPublicStoryRoute2029(location, surface);
   const feed = useSystemFeed2029({ discoveries, enabled: surface !== "control", nowOpen: transient?.kind === TRANSIENT.ATTENTION, homeStrip: chatStory || (surface === "home" && !(corePublicViewer && worldLocked)), afterContent: surface !== "home" });
   // The logo opens and closes the navigation rail (click, Enter or Space). Hover only highlights; nothing moves.
   const [toolDock, setToolDock] = useState(null);
@@ -1640,8 +1651,8 @@ function SystemFrame2029Body({
             </div>
             </div>
           </header>
-          {surface !== "control" ? <div className="sod29-discovery-slot" aria-label="העת הזאת" role="region">
-            <React.Suspense fallback={null}><DiscoveryTicker2029 compact /></React.Suspense>
+          {surface !== "control" ? <div className={storyRoute ? "sod29-discovery-slot expanded" : "sod29-discovery-slot"} aria-label="העת הזאת" role="region">
+            <React.Suspense fallback={null}><DiscoveryTicker2029 key={location.pathname} compact storyRoute={storyRoute} /></React.Suspense>
           </div> : null}
           {LIVING_RIBBON_VISIBLE_2029 ? <React.Suspense fallback={null}><GlobalLivingRibbon2029 /></React.Suspense> : null}
           </div>

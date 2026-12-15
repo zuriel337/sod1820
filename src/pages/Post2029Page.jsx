@@ -752,7 +752,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       || previewUnitIdsFor(state.projection.post.id).includes(requestedUnit)));
     // River16 is a dialog over this post. Let native dialog focus restoration
     // keep its trigger visible instead of landing on the default article region.
-    const riverDialog = slug === "before-redemption-three-voices-sefirot" && /^#river16(?:-(10|[0-9]))?$/.test(location.hash);
+    const riverDialog = /^#river16(?:-(10|[0-9]))?$/.test(location.hash);
     const riverReturn = riverDialogRef.current && !location.hash;
     riverDialogRef.current = riverDialog;
     const requested = selectedSource || unitLanding || riverDialog || riverReturn ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
@@ -1797,10 +1797,6 @@ export default function Post2029Page({ resolvedSlug = null, sourceReader = null 
     symbol="✦"
     status="פוסט"
   >
-    {/* Reserve the admitted story from the route, before the post and ticker chunks resolve. */}
-    {slug === "before-redemption-three-voices-sefirot" && <style>{`
-      .surface-post .sod29-discovery-slot { min-height: calc(93px + min(35.3vw, 173px)); }
-    `}</style>}
     <PostReadingBody key={slug} resolvedSlug={slug} sourceReader={sourceReader} />
   </Sod2029Shell>;
 }

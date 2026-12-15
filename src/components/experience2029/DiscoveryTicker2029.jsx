@@ -2,7 +2,7 @@
 // Quiet by default: it pauses on hover/focus and never moves under reduced motion. The reserved block size keeps CLS at 0 (scenes are bounded to one fixed size).
 import React, { useEffect, useState } from "react";
 import River16Story2029 from "./River16Story2029.jsx";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { publicPostUnitHref } from "../../lib/publicPostUrls.js";
 import { DISCOVERY_SCENES, DISCOVERY_POST } from "./discoveryScenes2029.js";
 import { GemExpression2029, GemValue2029 } from "./GemOperand2029.jsx";
@@ -14,11 +14,11 @@ const STEP_MS = 7000;
 const REGULAR = "רגיל";
 const reducedMotion = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false }) {
+export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = DISCOVERY_POST, compact = false, storyRoute = false }) {
   const feed = React.useContext(SystemFeedContext2029);
   const rows = feed?.discoveryRows;
-  const { pathname } = useLocation();
-  const storyRoute = compact && ["/", "/post/before-redemption-three-voices-sefirot"].includes(pathname.replace(/\/$/, "") || "/");
+  const sources = feed?.siteUpdateSources;
+  const waiting = storyRoute && (!sources?.requested || sources.loading);
   const family = storyRoute && rows?.find(row => row.family);
   const [browse, setBrowse] = useState(false);
   const river = family && !browse;
@@ -51,7 +51,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     return visible[(previous + step + count) % count].id;
   });
   if (river) return <River16Story2029 family={family} hidden={hidden} browse={() => setBrowse(true)} />;
-  if (compact) return <div className={storyRoute && !browse ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
+  if (compact) return <div className={waiting && !browse ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
     aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
     onMouseEnter={e => { if (e.nativeEvent?.sourceCapabilities?.firesTouchEvents !== true) setPaused(true); }}
     onMouseLeave={() => setPaused(false)} onFocus={e => { if (e.target.matches(":focus-visible")) setPaused(true); }}
