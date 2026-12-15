@@ -273,3 +273,6 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 
 /* The streamed post has the opening bar but no React slot until adoption. */
 #sod29-ssr-article:not([data-ssr-standalone]) > .sod29-main { padding-block-start: 46px; }
+.surface-home .sod29-discovery-slot {
+  min-height:min(60vw,266px);
+}
