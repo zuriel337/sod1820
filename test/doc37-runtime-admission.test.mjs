@@ -156,3 +156,33 @@ test('older edited Post arrivals reuse the same subscription without changing No
   assert.deepEqual(f.latest.postArrivals, []);
   await act(async () => root.unmount());
 });
+
+test('a public frame remount reuses one anonymous window without extending its lifetime or caching denied reads', async t => {
+  const f = fixture();
+  let now = Date.now(), root;
+  const page = () => React.createElement(Probe, { discoveries: true });
+  t.mock.method(Date, 'now', () => now);
+  const prior = globalThis.window;
+  globalThis.window = {};
+  t.after(() => { if (prior === undefined) delete globalThis.window; else globalThis.window = prior; });
+  async function remount() {
+    if (root) await act(async () => root.unmount());
+    await act(async () => { root = Renderer.create(page()); });
+  }
+  await remount();
+  const publicResult = { ...packet('public'), sourceStates: [{ source: 'gallery', status: 'read' }] };
+  await act(async () => f.calls[0].resolve(publicResult));
+  now += 59000;
+  await remount();
+  assert.equal(f.calls.length, 1);
+  assert.equal(f.latest.siteUpdateSources.items[0].id, 'public');
+  assert.deepEqual(f.latest.nowSources.items, []);
+  now += 1001;
+  await remount();
+  assert.equal(f.calls.length, 2);
+  assert.deepEqual(f.latest.siteUpdateSources.items, []);
+  await act(async () => f.calls[1].resolve({ items: [], sourceStates: [{source:'gallery', status:'access_filtered'}] }));
+  await remount();
+  assert.equal(f.calls.length, 3);
+  await act(async () => root.unmount());
+});
