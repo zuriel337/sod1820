@@ -34,6 +34,7 @@ test("public frame presents the four River16 stories from the admitted feed only
     assert.match(html, /לכל נהר הרמזים/);
     assert.match(html, /משפחת 16 · 11 תיעודים/);
     assert.doesNotMatch(html, /class="r16-list"/);
+    assert.doesNotMatch(html, /id="r16-stations"/);
   }
   const { FamilyRecords } = await load("media/river16/Family.jsx");
   const records = renderToStaticMarkup(h(FamilyRecords, { en:false }));
