@@ -416,6 +416,32 @@ export function UserAvatar2029({ user, profile, size = "normal" }) {
 // Feed and research updates do not change the SVG of an unchanged destination.
 const NavigationIcon2029 = React.memo(NavigationIcon);
 
+// Share focus setup. The drawer uses native Tab within its boundaries,
+// while a sidecar cycles across its panel and the separate command dock.
+function bindFocusScope(nav, dock) {
+  const drawer = dock === undefined;
+  const controls = () => [...nav.querySelectorAll(`${FOCUSABLE},summary`)].filter(node =>
+    node.getClientRects().length && (drawer || !node.matches('[role="option"][tabindex="-1"]')));
+  const initial = nav.querySelector("[data-autofocus]") || controls()[0] || nav;
+  requestAnimationFrame(() => initial.focus?.());
+  const trap = event => {
+    if (event.key !== "Tab") return;
+    const current = controls();
+    if (dock) current.push(...[...dock.querySelectorAll(FOCUSABLE)].filter(node => node.getClientRects().length));
+    const index = current.indexOf(document.activeElement);
+    if (drawer && current.length && index !== (event.shiftKey ? 0 : current.length - 1)) return;
+    event.preventDefault();
+    if (!current.length) return nav.focus();
+    current[(index + (event.shiftKey ? -1 : 1) + current.length) % current.length].focus();
+  };
+  nav.addEventListener("keydown", trap);
+  if (dock && !nav.contains(dock)) dock.addEventListener("keydown", trap);
+  return () => {
+    nav.removeEventListener("keydown", trap);
+    dock?.removeEventListener("keydown", trap);
+  };
+}
+
 function useFrameMedia(query) {
   const [media] = useState(() => globalThis.matchMedia?.(query));
   const [matches, setMatches] = useState(!!media?.matches);
@@ -1230,41 +1256,12 @@ function SystemFrame2029Body({
     // A contextual sidecar and its canonical dock form one keyboard scope.
     // Background page controls stay outside; global actions remain usable.
     const dock = transient?.kind === TRANSIENT.NEWSLETTER ? null : panel.closest(".sod29-root")?.querySelector(".sod29-command-island") || document.querySelector(".sod29-command-island");
-    const panelControls = () => [...panel.querySelectorAll(`${FOCUSABLE},summary`)].filter(node => node.getClientRects().length && !node.matches('[role="option"][tabindex="-1"]'));
-    const focusables = panelControls();
-    const initial = panel.querySelector("[data-autofocus]") || focusables[0] || panel;
-    requestAnimationFrame(() => initial.focus?.());
-    const trap = (event) => {
-      if (event.key !== "Tab") return;
-      const current = [...panelControls(), ...(dock ? [...dock.querySelectorAll(FOCUSABLE)].filter(node => node.getClientRects().length) : [])];
-      if (!current.length) { event.preventDefault(); panel.focus(); return; }
-      event.preventDefault();
-      const index = current.indexOf(document.activeElement);
-      current[(index + (event.shiftKey ? -1 : 1) + current.length) % current.length].focus();
-    };
-    panel.addEventListener("keydown", trap);
-    if (dock && !panel.contains(dock)) dock.addEventListener("keydown", trap);
-    return () => { panel.removeEventListener("keydown", trap);dock?.removeEventListener("keydown", trap); };
+    return bindFocusScope(panel, dock);
   }, [transient?.kind]);
 
   useEffect(() => {
     if (!navOpen || !navRef.current) return undefined;
-    const nav = navRef.current;
-    const visibleControls = () => [...nav.querySelectorAll(`${FOCUSABLE},summary`)].filter(node => node.getClientRects().length);
-    const focusables = visibleControls();
-    const initial = nav.querySelector("[data-autofocus]") || focusables[0] || nav;
-    requestAnimationFrame(() => initial.focus?.());
-    const trap = (event) => {
-      if (event.key !== "Tab") return;
-      const current = visibleControls();
-      if (!current.length) { event.preventDefault(); nav.focus(); return; }
-      const first = current[0];
-      const last = current[current.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    nav.addEventListener("keydown", trap);
-    return () => nav.removeEventListener("keydown", trap);
+    return bindFocusScope(navRef.current);
   }, [navOpen]);
 
   useEffect(() => {
@@ -1527,7 +1524,7 @@ function SystemFrame2029Body({
         <MorePanel2029 shareOnly={shareOnly} context={contextTitle}
           onAction={() => openAction(inspectTarget)} onTools={openTools} onSearch={openSiteSearch}
           actionsBuilding={actionsFeature.blocked} toolsBuilding={toolsFeature.blocked}
-          personal={{ signedIn: Boolean(user), name: accountName(user, profile) || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
+          personal={{ signedIn: Boolean(user), name: profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
           onPersonal={openWorkspace}
           onNumber={openGimatria} numberLocked={numberLocked}
           isAdmin={isAdmin} onDestination={(item) => { setTransient(null); go(item.href); }}
