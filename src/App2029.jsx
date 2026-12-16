@@ -26,6 +26,23 @@ import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publ
 const loadPublicPostAddress = () => import("./pages/PublicPostAddress2029Page.jsx");
 const loadHome = () => import("./pages/Home2029Page.jsx");
 const Home2029Page = lazy(loadHome);
+// The opening is already visible during a direct entry. Keep it mounted
+// while the route resolves instead of scheduling another Suspense retry.
+// Only the module is reused, never props, identity or the Home reader.
+let preparedHome, readyHome;
+function PreparedHome(props) {
+  const [Page, setPage] = useState(() => readyHome || (preparedHome ? null : false));
+  React.useLayoutEffect(() => {
+    if (Page !== null) return;
+    let active = true;
+    preparedHome.then(module => {
+      if (active) setPage(() => module?.default || false);
+    });
+    return () => { active = false; };
+  }, [Page]);
+  if (Page === false) return <Home2029Page {...props} />;
+  return Page ? <Page {...props} /> : props.insideFrame ? <div data-first-words-slot /> : <Loading2029 />;
+}
 const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
@@ -96,14 +113,14 @@ function HomeEntry2029() {
     return () => request.cancel();
   }, [location.key, identity, loading]);
   if (!PUBLIC_READING_RELEASE) return new URLSearchParams(location.search).get("preview") === "community"
-    ? <Community2029Page /> : <Home2029Page />;
+    ? <Community2029Page /> : <PreparedHome />;
   // The frame needs neither the Home body nor its principal-owned read.
   // The latter is still cancelled and replaced when the address/identity changes.
   const waiting = <div data-first-words-slot />;
   return <Suspense fallback={<Loading2029 />}><HomeFrame2029>
     <Suspense fallback={waiting}>
       {loading || source?.key !== location.key || source?.identity !== identity
-        ? waiting : <Home2029Page primaryReader={source.read} insideFrame />}
+        ? waiting : <PreparedHome primaryReader={source.read} insideFrame />}
     </Suspense>
   </HomeFrame2029></Suspense>;
 }
@@ -165,7 +182,7 @@ const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW ==
 if (typeof window !== "undefined" && !window.location.search && !window.location.hash &&
     ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
       || window.location.pathname === "/2029")) {
-  void loadHome().catch(() => {});
+  preparedHome = loadHome().then(module => { readyHome = module.default; return module; }, () => null);
   if (PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true") {
     // Plain Home has no layout override. Preload code only. The page still owns layout admission.
     void import("./components/experience2029/HomeLiving2029.jsx").catch(() => {});
