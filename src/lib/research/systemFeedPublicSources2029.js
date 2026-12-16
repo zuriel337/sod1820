@@ -106,7 +106,7 @@ export function publicGalleryToSystemItem(row) {
   const label = text(row.name || row.description), at = date(row.stream_at) || date(row.created_at);
   if (!label || !at) return null;
   return { id: `gallery:${row.id}`, kind: "source", sourceKind: "gallery_update", sourceLabel: "זרם המציאות",
-    label: label.slice(0, 160), fullText: text(row.description || row.name), mediaHref: publicNowMediaHref(row.image_url), creator: "זרם המציאות", at,
+    label: label.slice(0, 160), fullText: text(row.description || row.name), thumbUrl: publicNowMediaHref(row.thumb_url), mediaHref: publicNowMediaHref(row.image_url), creator: "זרם המציאות", at,
     arrivalAt: at, streamAddedAt: date(row.stream_at), recordedAt: date(row.created_at), occurredAt: date(row.occurred_at),
     primaryValue: Number.isSafeInteger(row.primary_value) ? row.primary_value : null,
     relatedValues: Array.isArray(row.all_values) ? row.all_values.filter(Number.isSafeInteger) : [],
@@ -162,7 +162,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
   const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
   const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
-  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id,primary_value,all_values")
+  let galleryQuery = api.from("gallery_images").select("id,image_url,thumb_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id,primary_value,all_values")
     .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
     .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
   if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });

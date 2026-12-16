@@ -24,7 +24,6 @@
 .sod29-root.closed-shell.native-frame[data-frame-theme-preset] {
   --s29-bar-h: 64px;           /* the bar */
   --s29-crown-w: 100px;        /* rendered lockup width */
-  --s29-crown-top: 6px;        /* lockup top, relative to the bar */
   --s29-crown-slot: 150px;     /* the centre column reserved for the lockup */
   --s29-dip-w: 320px;          /* the arc: width and depth below the bar */
   --s29-dip-h: 62px;
@@ -48,7 +47,7 @@
 .sod29-root.native-frame[data-frame-theme-preset="parchment"] .sod29-header.closed-orientation {
   --s29-panel: #17120e; --s29-panel-soft: #211a13; --s29-line-strong: rgb(212 175 55 / .38); --s29-line: rgb(212 175 55 / .18);
   --s29-muted: #c6c6c1; --s29-ink: #f5f5f0; --s29-accent-text: #a8c7ff; --s29-focus-ring: #69ded7; --s29-brand-gold: #f9ba3f;
-  --s29-glass-lift: color-mix(in srgb, #f5f5f0 11%, transparent); --s29-glass-edge: color-mix(in srgb, #f5f5f0 14%, transparent); --s29-glass-shine: color-mix(in srgb, #f5f5f0 12%, transparent);
+  --s29-glass-lift: rgb(245 245 240 / .11); --s29-glass-edge: rgb(245 245 240 / .14); --s29-glass-shine: rgb(245 245 240 / .12);
   color: var(--s29-ink);
 }
 
@@ -115,7 +114,7 @@
   text-decoration: none; -webkit-tap-highlight-color: transparent; border-radius: 12px;
 }
 .sod29-root.closed-shell.native-frame .sod29-header-crown img {
-  position: absolute; left: 50%; right: auto; inset-block-start: var(--s29-crown-top);
+  position: absolute; left: 50%; right: auto; inset-block-start: 6px;
   inline-size: var(--s29-crown-w); block-size: var(--s29-crown-w); max-inline-size: none;
   transform: translateX(-50%); transform-origin: 50% 0; z-index: 3; display: block; object-fit: contain; pointer-events: none; user-select: none;
   /* no bright glow behind the crown (it is already bright: a gold halo only dims it); any halo is dark, so the crown and its verse stand out of the glass */
@@ -130,8 +129,8 @@
   content: ""; position: absolute; left: 50%; right: auto; inset-block-start: calc(var(--s29-bar-h) - 1px); inline-size: var(--s29-dip-w); block-size: var(--s29-dip-h);
   transform: translateX(-50%); transform-origin: 50% 0; pointer-events: none; z-index: 1; background: var(--s29-glass);
   -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20320%2064%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M0%200H320C276%200%20250%2062%20160%2062S44%200%200%200Z%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20320%2064%22%20preserveAspectRatio=%22none%22%3E%3Cpath%20d=%22M0%200H320C276%200%20250%2062%20160%2062S44%200%200%200Z%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 64' preserveAspectRatio='none'><path d='M0 0H320C276 0 250 62 160 62S44 0 0 0Z'/></svg>") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 64' preserveAspectRatio='none'><path d='M0 0H320C276 0 250 62 160 62S44 0 0 0Z'/></svg>") center / 100% 100% no-repeat;
   transition: transform .3s cubic-bezier(.2, .8, .2, 1), opacity .3s;
 }
 .sod29-root.closed-shell.native-frame .sod29-crown-dip {
@@ -176,12 +175,15 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
   .sod29-root[data-frame-theme-preset="parchment"] .sod29-logo-toggle {
     --s29-brand-gold: #f9ba3f; --s29-ink: #f5f5f0; --s29-line-strong: rgb(212 175 55 / .38);
   }
+  /* the collapsed desktop menu button is a true 56px circle on the rail's centre line (it was a 62x56 oval, so the glyph looked off-centre in it);
+     expanded, it is still the rail's head and grows as before */
+  .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-logo-toggle { inline-size: 56px; inset-inline-start: 11px; border-radius: 50%; }
 }
 
 /* ── Phones and tablets: the same three zones, a smaller lockup and arc ───────────────────────────────────────────── */
 @media (max-width: 980px) {
   .sod29-root.closed-shell.native-frame[data-frame-theme-preset] {
-    --s29-crown-w: 84px; --s29-crown-top: 6px; --s29-crown-slot: 116px;
+    --s29-crown-w: 84px; --s29-crown-slot: 116px;
     --s29-dip-w: 250px; --s29-dip-h: 54px; --s29-bar-reserve: calc(var(--s29-dip-h) + 4px);
   }
   .sod29-root.closed-shell.native-frame .sod29-header.closed-orientation { gap: 0; }
@@ -192,6 +194,10 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
   .sod29-root.closed-shell.native-frame .sod29-header-end { gap: 6px; }
   .sod29-root.closed-shell.native-frame .sod29-header-rail { margin-inline: 3px; flex-basis: clamp(20px, 48vw - 321px, 150px); }
   html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-header-crown img { transform: translateX(-50%) translateY(-1px) scale(.7); }
+  .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-header-actions .sod29-header-workspace .sod29-user-avatar.is-header {
+    box-sizing: border-box; inline-size: 44px; block-size: 44px;
+    border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 72%, var(--s29-line-strong));
+  }
 }
 /* ZURIEL 19.11.2026 (Design V2 §14.8): the bar names the theme in Hebrew (יום · קלף · לילה) at every width, the same control on phone and desktop. */
 .sod29-root.closed-shell.native-frame .sod29-header-end .sod29-header-actions .sod29-theme-presets.is-header-control { flex: 0 0 auto; inline-size: auto; }
@@ -216,17 +222,6 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
    The avatar keeps its own fill and glow (identity); only its size and ring change. */
 .sod29-root.closed-shell.native-frame[data-frame-theme-preset] :is(.sod29-mobile-menu-trigger, .sod29-logo-toggle) .sod29-discovery-gate { display: grid; place-items: center; }
 .sod29-root.closed-shell.native-frame[data-frame-theme-preset] :is(.sod29-mobile-menu-trigger, .sod29-logo-toggle) .sod29-gate-menu { margin: 0; }
-@media (min-width: 981px) {
-  /* the collapsed desktop menu button is a true 56px circle on the rail's centre line (it was a 62x56 oval, so the glyph looked off-centre in it);
-     expanded, it is still the rail's head and grows as before */
-  .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-logo-toggle { inline-size: 56px; inset-inline-start: 11px; border-radius: 50%; }
-}
-@media (max-width: 980px) {
-  .sod29-root.closed-shell.native-frame[data-frame-theme-preset] .sod29-header-actions .sod29-header-workspace .sod29-user-avatar.is-header {
-    box-sizing: border-box; inline-size: 44px; block-size: 44px;
-    border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 72%, var(--s29-line-strong));
-  }
-}
 
 /* ── Accessibility and fallbacks ──────────────────────────────────────────────────────────────────────────────────── */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -274,5 +269,8 @@ html[data-crown-scrolled="true"] .sod29-root.closed-shell.native-frame .sod29-he
 /* The streamed post has the opening bar but no React slot until adoption. */
 #sod29-ssr-article:not([data-ssr-standalone]) > .sod29-main { padding-block-start: min(301.4px,125px + 36vw); }
 .sod29-discovery-slot.expanded {
-  min-height: min(301.4px,125px + 36vw);
+  min-height: min(326.4px,150px + 36vw);
 }
+/* Reserve the taller row from first paint, using 25px of the existing post gap.
+   Its net height matches the streamed article padding above. */
+.surface-post .sod29-discovery-slot.expanded { margin-bottom:-25px; }

@@ -55,6 +55,7 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
     const numbers = [...new Set([item.primaryValue, ...(item.relatedValues || [])].filter(n => Number.isSafeInteger(n) && n > 0))];
     const family = item.sourceRef === FAMILY_SOURCE && item.primaryValue === 16 && [16,160,1600].every(n => numbers.includes(n));
     entries.push({id:item.sourceRef, headline:item.label, value:item.primaryValue || numbers[0], numbers,
+      ...(family ? { cover: item.thumbUrl } : {}),
       href:item.href, at:item.streamAddedAt, family, story:family ? serbia?.postHref : null});
   }
   // Keep the distinct dated readings and station links even outside the recent gallery window.

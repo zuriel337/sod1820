@@ -16,7 +16,7 @@ test("public frame presents the four River16 stories from the admitted feed only
   const { isPublicStoryRoute2029 } = await load("SystemFrame2029.jsx");
   const { default: Ticker } = await load("DiscoveryTicker2029.jsx");
   const { SystemFeedContext2029 } = await load("systemFeedContext2029.js");
-  const row = { id: "fixture", family: true, href: "/gallery" };
+  const row = { id: "fixture", family: true, href: "/gallery", cover: "/family.jpg" };
   const h = React.createElement;
   function render(pathname, surface, discoveryRows = [row], requested = true) {
     const storyRoute = isPublicStoryRoute2029({ pathname, search: "" }, surface);
@@ -28,7 +28,18 @@ test("public frame presents the four River16 stories from the admitted feed only
     const html = render(path, "reader");
     assert.equal(html.match(/class="river16-story"/g)?.length, 1, path);
     assert.equal(html.match(/aria-pressed=/g)?.length, 4, path);
+    assert.equal(html.match(/class="river-entry"/g)?.length, 1);
+    assert.match(html, /class="river-entry" aria-expanded="false" aria-controls="r16-river"/);
+    assert.match(html, /src="\/family.jpg"/);
+    assert.match(html, /לכל נהר הרמזים/);
+    assert.match(html, /משפחת 16 · 11 תיעודים/);
+    assert.doesNotMatch(html, /class="r16-list"/);
+    assert.doesNotMatch(html, /id="r16-stations"/);
   }
+  const { FamilyRecords } = await load("media/river16/Family.jsx");
+  const records = renderToStaticMarkup(h(FamilyRecords, { en:false }));
+  assert.equal(records.match(/<details id="hint\d+"/g)?.length, 11);
+  assert.doesNotMatch(records, /<img/);
   assert.match(render("/historical-slug", "post"), /river16-story/);
   assert.doesNotMatch(render("/", "control"), /river16-story/);
   for (const path of ["/login", "/unsubscribe", "/2029/me/profile", "/admin", "/invalid/path"]) {

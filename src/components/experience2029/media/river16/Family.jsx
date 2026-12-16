@@ -1,3 +1,5 @@
+import "./Family.css";
+import { GemValue2029 } from "../../GemOperand2029.jsx";
 import React, { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
@@ -68,6 +70,10 @@ function Note({ index, en, initial }) {
   </details>;
 }
 
+export function FamilyRecords({ en, index = -1 }) {
+  return <div className="r16-list">{notes.map((_,i)=><Note key={i} index={i} en={en} initial={i===index}/>)}</div>;
+}
+
 export default function Family({ index, en, back, href }) {
   const ref = useRef(null);
   useLayoutEffect(()=>{
@@ -85,10 +91,53 @@ export default function Family({ index, en, back, href }) {
     <h2 id="r16-heading">{en?"Number family":"משפחת המספרים"}</h2>
     <div className="nums" dir="ltr">16 · 160 · 1,600</div>
     <p>{en?"Choose a clue to see the evidence and its source.":"בחרו תחנה כדי לראות את התיעוד ואת המקור שלה."}</p>
-    <div className="r16-list">{notes.map((_,i)=><Note key={i} index={i} en={en} initial={i===index}/>)}</div>
+    <FamilyRecords en={en} index={index} />
     <footer><Link className="source" to={href}>{en?"Family in the gallery":"למשפחה בגלריה"}</Link>
       <a className="also" href="https://sod1820.co.il/gallery" {...external}>{en?"Main gallery":"לגלריה הראשית"}</a>
       <button onClick={back}>{en?"Back to the stream":"חזרה לזרם"}</button>
     </footer>
   </dialog>;
+}
+
+const stations = [
+  [
+    ["10 בנובמבר · השבעת הכנסת", "שעת הפתיחה שנקבעה לטקס בכנסת ה־26."],
+    ["7 בדצמבר · משקעים", "כמות המשקעים בישראל הגיעה ל־160% מהממוצע לתקופה."],
+    ["9 בדצמבר · חישוב של עמית סגל", "בחישוב על מתווה הגיוס הופיעה תוספת של 1,600 מתגייסים חרדים."]
+  ],
+  [
+    ["10 November · Knesset", "The opening of the 26th Knesset was set for 16:00."],
+    ["7 December · Rainfall", "Rainfall in Israel reached 160% of the average for the period."],
+    ["9 December · Amit Segal", "Segal calculated an additional 1,600 ultra-Orthodox recruits."]
+  ]
+];
+const icons = [
+  <><circle cx="14" cy="14" r="11"/><path d="M14 5v9l6 3.5"/></>,
+  <path d="M14 2Q5 12 5 17a9 9 0 0 0 18 0Q23 12 14 2M9 17q0 4 4 5"/>,
+  <path d="M6 3h16v22H6zM10 9h8M10 14h8M10 19h5"/>
+];
+
+
+export function RiverContents({ en, label, search, values, showRecords, close }) {
+  const rows = stations[Number(en)];
+  return <>
+    <div id="r16-stations">
+<svg id="r16-water" viewBox="0 0 110 340" preserveAspectRatio="none"><defs><path id="r16-flow" pathLength="1" d="M63 0C63 40 61 63 61 67C61 119 34 135 49 175S72 228 61 278Q55 306 4 339"/><filter id="r16-blur" x="-100%" width="300%" height="160%" y="-30%"><feGaussianBlur stdDeviation="4"/></filter></defs><g fill="none"><use href="#r16-flow" stroke="#3387e9" strokeWidth="9" filter="url(#r16-blur)" opacity=".55"/><use href="#r16-flow" stroke="#76bbf8" strokeWidth=".7" x="5" opacity=".6"/><use href="#r16-flow" stroke="#76bbf8" strokeWidth=".7" x="-5" opacity=".6"/><use id="r16-current" href="#r16-flow" stroke="#dfaf59" strokeWidth="2"/><use id="r16-spark" href="#r16-flow" stroke="#fff6cb" strokeWidth="3" strokeLinecap="round"/></g></svg>        {icons.map((icon,i)=><div className="station" key={values[i]} style={{"--wait":(0.18+i*.42)+"s"}}>
+          <span className="coin"><svg aria-hidden="true" viewBox="0 0 28 28">{icon}</svg></span>
+          <em>{rows[i][0]}</em><h3 dir="ltr"><GemValue2029 value={values[i]}>{["16:00","160%","1,600"][i]}</GemValue2029></h3>
+          <p>{rows[i][1]}</p>
+          <Link className="r16-quick" preventScrollReset state={{river16Return:true}} to={search+"#river16-"+[1,5,6][i]}>{label("למקור ולתיעוד ←","Evidence and source →")}</Link>
+        </div>)}
+      </div>
+      <div id="r16-meaning"><strong>{label("מה מחבר בין התחנות?","What connects the clues?")}</strong>
+        <div id="r16-math" dir="ltr">16 <span>× 10 →</span> 160 <span>× 10 →</span> 1,600</div>
+        <p>{label("בכל צעד המספר גדל פי עשרה. את החזרה הזאת אנחנו קוראים כרמז.","Each step multiplies by ten. We read the pattern as a hint.")}</p>
+        {showRecords && <div className="river16-family river-inline">
+          <h2>{label("כל 11 התיעודים","All 11 records")}</h2>
+          <FamilyRecords en={en} />
+        </div>}
+        <Link id="r16-full" preventScrollReset state={{river16Return:true}} to={search+"#river16"}>{label("לזרם המלא של 16 ←","Full stream of 16 →")}</Link>
+        <button id="r16-close" onClick={close}>{label("סגירת הנהר ⌃","Close stream ⌃")}</button>
+      </div>
+  </>;
 }
