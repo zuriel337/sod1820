@@ -2,7 +2,7 @@ import { fetchWorldPublicFindingsPage } from "./worldPublicFindingReader.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
 import { readWorldPublicPeopleIndex } from "./worldPublicPeopleIndex.js";
 import { fetchPublicWorldMediaPage, readPublicTopicCardsForNumber } from "./entityHubProjection.js";
-import { gallerySourceHref2029 } from "./topicSourceContext.js";
+import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
 import { worldExactSourceHref } from "./worldExactSource2029.js";
 
 const distinct = (rows) => [...new Map(rows.map((row) => [row.id, row])).values()];

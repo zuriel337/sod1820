@@ -117,6 +117,45 @@ export function validateHistory(baseline) {
 
 function gitSha() { try { return execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(); } catch { return null; } }
 
+// Speed Law §9–13. A budget is an upper bound, not permission to grow
+// from the actual base. Both manifests use the same graph traversal.
+export function compareShell(base, candidate) {
+  for (const key of ["eagerJsFiles", "frameJsFiles", "eagerJsGzip", "frameJsGzip", "frameCssGzip"]) {
+    assert.ok([base[key], candidate[key]].every(n => Number.isSafeInteger(n) && n >= 0), "missing " + key);
+    assert.ok(candidate[key] <= base[key], key + " grew from " + base[key] + " to " + candidate[key]);
+  }
+}
+
+export function compareSamples(before, after) {
+  assert.ok(before.length >= 5 && before.length === after.length, "incomplete paired evidence");
+  const regressions = [];
+  const summary = {};
+  for (const key of ["primary_ms", "action_ms", "bytesReady", "bytesWindow", "journeyBytes"]) {
+    const stats = rows => {
+      const a = rows.map(r => r[key]).sort((a,b) => a-b);
+      assert.ok(a.every(n => Number.isFinite(n) && n >= 0), "missing " + key);
+      return { median: (a[Math.floor((a.length-1)/2)] + a[Math.floor(a.length/2)])/2,
+        p75: a[Math.ceil(.75*a.length)-1] };
+    };
+    const a = stats(before), b = stats(after);
+    summary[key] = { before: a, after: b };
+    for (const q of ["median","p75"]) if (b[q] > a[q]) regressions.push(key + "." + q);
+  }
+  return { n: before.length, summary, regressions };
+}
+
+export function verifyRounds(rounds) {
+  assert.ok(rounds.length === 1 || rounds.length === 2);
+  const reports = rounds.map(r => compareSamples(r.before, r.after));
+  const first = reports[0].regressions;
+  if (first.length) {
+    assert.ok(reports[1], "confirmation required: " + first.join(", "));
+    const repeated = first.filter(k => reports[1].regressions.includes(k));
+    assert.equal(repeated.length, 0, "confirmed regression: " + repeated.join(", "));
+  }
+  return reports;
+}
+
 const isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
   const baselineFile = JSON.parse(fs.readFileSync(BASELINE, "utf8"));
@@ -141,6 +180,14 @@ if (isMain) {
     const manifestPath = path.resolve(root, distDir, ".vite/manifest.json");
     assert.ok(fs.existsSync(manifestPath), `${path.relative(root, manifestPath)} missing: run ${profileName === "default" ? "`npm run build`" : "`node scripts/build-public-reading-production.mjs`"} first (or use --imports-only)`);
     metrics = measureBuild(JSON.parse(fs.readFileSync(manifestPath, "utf8")));
+    if (args.has("--base-dist")) {
+      const dir = path.resolve(option("--base-dist", ""));
+      assert.ok(option("--base-dist", "") && dir !== path.resolve(distDir), "independent base build required");
+      const base = measureBuild(JSON.parse(fs.readFileSync(path.join(dir, ".vite/manifest.json"), "utf8")), {
+        sizeOf: file => zlib.gzipSync(fs.readFileSync(path.resolve(dir, file))).length,
+      });
+      compareShell(base, metrics);
+    }
     const rows = [];
     for (const [key, base] of Object.entries(baseline.metrics)) {
       const now = metrics[key];

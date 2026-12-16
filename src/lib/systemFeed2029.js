@@ -3,7 +3,7 @@
 // Updates are chronological. Gold/Diamond is a distinct curated signal shown
 // on a row; it must not conceal a newer, directly relevant source update.
 // Time is shown as relative time (relative_time_display_law); "new" = recent and not yet seen on this browser.
-import { isRecent, recentSource, recentConvergence } from "./homeMotion2029.js";
+import { markSeen, isRecent, recentSource, recentConvergence } from "./homeMotion2029.js";
 import { NUMBER_PAGE_BASE } from "./research/numberPageAddress.js";
 
 const DAY = 86400000;
@@ -159,5 +159,16 @@ export function requestVisibleTiers(items, asked, setStrongIds) {
         if (tiers?.loaded) setStrongIds((current) => ({ ...current, [item.id]: (tiers.diamond || 0) > 0 || (tiers.gold || 0) > 0 }));
       });
     }))
+    .catch(() => {});
+}
+
+// A row can only be entered after this module has loaded. The publications
+// model stays behind that interaction and the browser retains its own keys.
+export function markFeedRowSeen(row, setSeen) {
+  const remember = key => setSeen(current => current[key] ? current : markSeen(key, current));
+  const key = feedSeenKey(row.item);
+  if (key) remember(key);
+  if (row.id) import("./nowPublications2029.js")
+    .then(({ seriesLatestSeenKey }) => remember(seriesLatestSeenKey(row.id)))
     .catch(() => {});
 }

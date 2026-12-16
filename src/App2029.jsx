@@ -26,6 +26,23 @@ import { isHeichalWorkspacePath, PUBLIC_READING_RELEASE, publicReadingPath, publ
 const loadPublicPostAddress = () => import("./pages/PublicPostAddress2029Page.jsx");
 const loadHome = () => import("./pages/Home2029Page.jsx");
 const Home2029Page = lazy(loadHome);
+// The opening is already visible during a direct entry. Keep it mounted
+// while the route resolves instead of scheduling another Suspense retry.
+// Only the module is reused, never props, identity or the Home reader.
+let preparedHome, readyHome;
+function PreparedHome(props) {
+  const [Page, setPage] = useState(() => readyHome || (preparedHome ? null : false));
+  React.useLayoutEffect(() => {
+    if (Page !== null) return;
+    let active = true;
+    preparedHome.then(module => {
+      if (active) setPage(() => module?.default || false);
+    });
+    return () => { active = false; };
+  }, [Page]);
+  if (Page === false) return <Home2029Page {...props} />;
+  return Page ? <Page {...props} /> : <Loading2029 />;
+}
 const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
 // /stats (ZURIEL 21.11.2026): public statistics page, loaded on demand only (Speed Law).
@@ -88,7 +105,7 @@ function HomeEntry2029() {
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
   const [source, setSource] = useState(null);
-  useEffect(() => { if (PUBLIC_READING_RELEASE) void loadHome().catch(() => {}); }, []);
+  useEffect(() => { if (PUBLIC_READING_RELEASE && !preparedHome) void loadHome().catch(() => {}); }, []);
   useEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginHomeReadingSource({ readCards: options => import("./lib/research/homeLaunchPosts2029.js").then(module => module.getHomeLaunchPostCards(options)) });
@@ -96,7 +113,7 @@ function HomeEntry2029() {
     return () => request.cancel();
   }, [location.key, identity, loading]);
   if (!PUBLIC_READING_RELEASE) return new URLSearchParams(location.search).get("preview") === "community"
-    ? <Community2029Page /> : <Home2029Page />;
+    ? <Community2029Page /> : <PreparedHome />;
   // The frame needs neither the Home body nor its principal-owned read.
   // The latter is still cancelled and replaced when the address/identity changes.
   const waiting = <div data-first-words-slot />;
@@ -159,6 +176,23 @@ const kingdomPreviewEnabled = import.meta.env.VITE_KINGDOM_PREVIEW === "true";
 const Kingdom2029Page = kingdomPreviewEnabled
   ? lazy(() => import("./pages/Kingdom2029Page.jsx")) : null;
 const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW === "true";
+// Start the same public Home chunk before providers mount. Never start
+// a data read here. Query-based Post, preview and continuation routes wait
+// for the router as before. React.lazy uses the browser's module cache.
+if (typeof window !== "undefined" && !window.location.search && !window.location.hash &&
+    ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
+      || window.location.pathname === "/2029")) {
+  const route = loadHome();
+  // Resolve both chunks together before mounting the composed route.
+  // Do not suspend an already-mounted frame a second time for its opening.
+  const opening = PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true"
+    ? import("./components/experience2029/HomeLiving2029.jsx").catch(() => null)
+    : null;
+  preparedHome = Promise.all([route, opening]).then(([module]) => {
+    readyHome = module.default;
+    return module;
+  }, () => null);
+}
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
 const integratedPreviewEnabled = import.meta.env.VITE_INTEGRATED_PREVIEW === "true";

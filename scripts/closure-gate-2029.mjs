@@ -914,6 +914,23 @@ function afterOptions(argv, rows) {
   return { rows, rules, fileExists: f => existsSync(join(root, f)) };
 }
 
+// Same Speed Law declaration for all actors. Only the three contracts that
+// are not shipped as application content qualify for the narrow exception.
+export function speedImpact(files, text) {
+  if (files?.length && files.every(f => ["CLAUDE.md","AGENTS.md","SOD1820_DESIGN_CONTRACT_V2.md"].includes(f))) return "docs";
+  const line = String(text || "").split("\n").find(line => line.startsWith("SPEED_2029 "));
+  const impact = JSON.parse(line?.slice("SPEED_2029 ".length) || "{}");
+  for (const key of ["screens", "primary", "action", "reads", "cache", "deferred", "measurement"]) {
+    if (typeof impact[key] !== "string" || !impact[key].trim() || impact[key].trim() === "…") throw Error("SPEED_2029 missing " + key);
+  }
+  if (!files?.length || files.some(f => !/^src\/pages\/[^/]+\.jsx$/.test(f))) {
+    if (impact.screens !== "all") throw Error("SPEED_2029 shared or unknown change requires all");
+  } else if (impact.screens !== "all" && files.some(f => !impact.screens.split(",").map(x=>x.trim()).includes(f))) {
+    throw Error("SPEED_2029 missing affected page");
+  }
+  return impact;
+}
+
 function main(argv) {
   const mode = argv[0];
   if (mode === "--worklog-query") {
@@ -962,8 +979,9 @@ function main(argv) {
     console.log(`שער סגירה: ${v.verdict}`);
     (v.notes || []).forEach(n => console.log(`  ${n}`));
     if (v.exit !== 0) { (v.blocking || []).forEach(b => console.log(`  חוסם: ${b.label} · ${CLASSES[b.cls].he}`)); return v.exit; }
+    const impact = m === "WRITE" && !arg(argv, "--state") ? speedImpact(scope, arg(argv, "--speed")) : null;
     const dir = gateDirs(cwd).task; mkdirSync(dir, { recursive: true });
-    writeFileSync(join(dir, "task.json"), JSON.stringify({ task, actor, mode: m, scope, branch, session, claimId, declaredAt: new Date().toISOString(), verdict: v.verdict }));
+    writeFileSync(join(dir, "task.json"), JSON.stringify({ task, actor, mode: m, scope, branch, session, claimId, impact, declaredAt: new Date().toISOString(), verdict: v.verdict }));
     console.log(`הוכרזה משימה ${task} (${m}) על ${scope.join(", ") || "קריאה בלבד"}${branch ? ` בענף ${branch}` : ""}.`); return 0;
   }
   if (mode === "--package-check") {
@@ -1002,6 +1020,7 @@ function main(argv) {
   if (mode === "--pr") {
     const number = Number(argv[1]); const me = e.items.find(i => i.number === number);
     const v = prGate({ number, body: me?.body || "", items: e.items, contains: it => contains(e.cwd || process.cwd(), me.headFull, it.headFull) });
+    if (me && !arg(argv, "--state") && v.exit === 0) speedImpact(me.files, me.body);
     v.resolved?.forEach(r => console.log(`  ${r}`)); v.problems?.forEach(p => console.log(`  ${p}`));
     if (v.exceptionRef) console.log(`  חריגה מפנה לשורת יומן ${v.exceptionRef}: נבדקת מול היומן לפני המיזוג (ב־CI אין גישה ליומן).`);
     console.log(`שער סגירה ל־PR: ${v.verdict}`); return v.exit;

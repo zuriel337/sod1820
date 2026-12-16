@@ -169,13 +169,14 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
       <button className="r29-btn is-quiet" type="button" aria-expanded={panel === "share"} onClick={() => togglePanel("share")}>
         <NavigationIcon2029 name="share" size={17} />שיתוף
       </button>
-      <button className="r29-btn is-quiet" type="button" aria-expanded={panel === "follow"} onClick={() => togglePanel("follow")}>
+      {/* Channel delivery is pending separate acceptance. Fixture only. */}
+      {review && <button className="r29-btn is-quiet" type="button" aria-expanded={panel === "follow"} onClick={() => togglePanel("follow")}>
         <BellGlyph size={17} />מעקב
-      </button>
+      </button>}
     </div>}
     {panel && <section className="og29-panel" aria-label={panel === "share" ? "שיתוף הפריט" : "מעקב אחרי אור הגאולה"}>
       <Suspense fallback={<p role="status">טוען…</p>}>
-        {panel === "share" ? <StoryShare key={model.item.sourceRef} model={model} /> : <ChannelFollow />}
+        {panel === "share" ? <StoryShare key={model.item.sourceRef} model={model} /> : review ? <ChannelFollow /> : null}
       </Suspense>
     </section>}
     <article hidden={!!panel} onLoadCapture={event => { if (photo && event.target.matches(".sod29-nowpub-image")) setLoaded(index); }}

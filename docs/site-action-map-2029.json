@@ -1576,6 +1576,7 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/river16-public-2029.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
     "test/story-2029-measurement.test.mjs",
@@ -1812,8 +1813,10 @@
     "test/public-reading-release-2029.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
+    "test/river16-public-2029.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/unified-performance-2029.browser.mjs",
     "tests/g4-public-core-release.spec.cjs"
    ]
   },
@@ -2055,6 +2058,7 @@
     "test/public-reading-production-artifact.browser.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
+    "test/river16-public-2029.test.mjs",
     "test/security-probe-log-20261126.test.mjs",
     "test/site-action-routes-2029.test.mjs"
    ]
@@ -4758,7 +4762,6 @@
     "community_thread_updates",
     "delete_my_els_matrix",
     "els_my_strong_ciphers",
-    "fn_method_profile",
     "fn_method_value",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
@@ -5183,7 +5186,6 @@
     "dm_inbox",
     "dm_send",
     "dm_thread",
-    "fn_method_profile",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -5259,7 +5261,6 @@
     "dm_inbox",
     "dm_send",
     "dm_thread",
-    "fn_method_profile",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -5433,7 +5434,6 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
-    "fn_method_profile",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -5621,7 +5621,6 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
-    "fn_method_profile",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -5689,7 +5688,6 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
-    "fn_method_profile",
     "fn_research_path_append_v1",
     "fn_research_path_fork_v1",
     "fn_research_path_resume_v1",
@@ -5865,8 +5863,8 @@
     "test/public-reading-full-account-transport.test.mjs",
     "test/public-reading-release-2029.test.mjs",
     "test/raziel-canonical-navigation-actions.test.mjs",
-    "test/system-feed-public-sources-2029.test.mjs",
-    "test/world-finding-share-og-2029.test.mjs"
+    "test/river16-public-2029.test.mjs",
+    "test/system-feed-public-sources-2029.test.mjs"
    ]
   },
   {
@@ -6855,15 +6853,9 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/code",
     "/heichal",
     "/היכל",
-    "/community/researcher/me",
-    "/2029/me/:module",
-    "/researcher/:slug",
-    "/2029/number/:value",
-    "/entity-hub-preview/:type/:key",
-    "/2029/control"
+    "/2029/number/:value"
    ],
    "tests": [
     "test/auth-2029.browser.py",
@@ -8587,14 +8579,14 @@
   "personal": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 24,
+   "rpcs": 23,
    "tableWrites": 6,
    "buttonLabels": 38
   },
   "admin": {
    "routes": 1,
    "routesWithAnyTest": 1,
-   "rpcs": 28,
+   "rpcs": 27,
    "tableWrites": 31,
    "buttonLabels": 19
   }

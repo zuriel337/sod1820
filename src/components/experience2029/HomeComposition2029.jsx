@@ -298,7 +298,7 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], wi
 // One read of the series catalog serves both Home areas (the flagship region and the other series) AND the shared feed's details
 // (the reader shares one read; each series shows its own explicit count inside the 90-day window: `homeDisplay` in the series identity).
 const HOME_SERIES_REFRESH_MS = 5 * 60 * 1000;
-function useHomeSeries() {
+function useHomeSeries(ready = true) {
   const [state, setState] = useState({ series: [], familyItems: [], loading: true, failed: false });
   const lastRead = useRef(0);
   const read = useCallback(signal => {
@@ -317,6 +317,7 @@ function useHomeSeries() {
     });
   }, []);
   useEffect(() => {
+    if (!ready) return undefined;
     const controller = new AbortController();
     read(controller.signal).catch(() => { if (!controller.signal.aborted) setState(previous => ({ series: previous.series, familyItems: previous.familyItems, loading: false, failed: previous.series.length === 0 })); });
     // ZURIEL 2.12.2026: the map follows new Posts without a manual refresh: coming back to a tab that has been away for five minutes reads it again
@@ -327,7 +328,7 @@ function useHomeSeries() {
     };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
     return () => { controller.abort(); if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible); };
-  }, [read]);
+  }, [read, ready]);
   return state;
 }
 
@@ -518,7 +519,11 @@ export default function HomeComposition2029({
   onNavigate, activity = null, targetImageId = null, living = false,
 }) {
   const feed = useContext(SystemFeedContext2029);
-  const topReady = Boolean(feed && !feed.loading && !feed.detailsPending);
+  // Start observers only once their actual sections are mounted. A ref
+  // inside the lazy body may still be empty while its fallback is visible.
+  const [openingReady, setOpeningReady] = useState(false);
+  const showSections = !living || openingReady || Boolean(typeof window !== "undefined" && window.location.hash);
+  const topReady = Boolean(showSections && feed && !feed.loading && !feed.detailsPending);
   const [heroRef, heroAdmitted] = useApproach2029(topReady);
   const [notableRef, notableAdmitted] = useApproach2029(topReady && !corePublic && worldOpen);
   const [elsRef, elsAdmitted] = useApproach2029(topReady);
@@ -538,14 +543,20 @@ export default function HomeComposition2029({
   const [d5Ref, d5Admitted] = useApproach2029(topReady && !corePublic);
   const [worldRef, worldAdmitted] = useApproach2029(topReady && worldOpen);
   const [storyRef, storyAdmitted] = useApproach2029(topReady && !corePublic && worldOpen, { rootMargin: "0px" });
-  const deferred = useHomeDeferredData({ includeWorld: !corePublic, videosAdmitted: videosAdmitted || (topReady && !corePublic) });
+  // The living layout owns an always-present video slot, even before
+  // the catalog arrives. Do not turn feed readiness into scroll intent.
+  const [livingVideosNear, setLivingVideosNear] = useState(false);
+  const [livingFeaturedNear, setLivingFeaturedNear] = useState(false);
+  const deferred = useHomeDeferredData({ includeWorld: !corePublic, videosAdmitted: living ? topReady && livingVideosNear : videosAdmitted || topReady });
   const { user, isAdmin } = useAuth();
   const adminViewer = isAdmin === true && Boolean(user?.id);
   useEffect(() => { if (summaryAdmitted) onSummaryApproach?.(true); }, [summaryAdmitted, onSummaryApproach]);
   const data = { ...primary, ...deferred };
   // Items already shown elsewhere in the Home post lists are excluded from the standalone list.
-  const seriesState = useHomeSeries();
-  const featured = useHomeFeaturedPost(treasuryAdmitted || (living && topReady));
+  // Do not compete with the lazy opening for bandwidth. The series supplies
+  // the lead, so begin as soon as its host mounts, without waiting for idle.
+  const seriesState = useHomeSeries(!living || openingReady);
+  const featured = useHomeFeaturedPost(living ? topReady && livingFeaturedNear : treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
   // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
   const orGeulaState = publicReadingPath("/or-geula", { isAdmin: adminViewer });
@@ -596,6 +607,7 @@ export default function HomeComposition2029({
   const lead = data.posts[0] || null;
   const [seen, setSeen] = useState(readSeen);
   const see = (key) => setSeen((current) => (current[key] ? current : markSeen(key, current)));
+  const reserve = <div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />;
   return <div className="h29 h29-launch" data-experience-capability="home-composition" onClickCapture={event => {
     const link = event.target.closest?.("a[href]");
     const href = link?.getAttribute("href");
@@ -604,9 +616,9 @@ export default function HomeComposition2029({
     {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
-    {living ? <Suspense fallback={<div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />}>
+    {living ? <Suspense fallback={reserve}>
       <SystemFeedContext2029.Provider value={frontFeed}>
-      <HomeLiving2029 primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <HomeLiving2029 showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
@@ -623,6 +635,7 @@ export default function HomeComposition2029({
       <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
     </div>
     </>}
+    {showSections && <>
     <Section label="כלים וכניסות">
       <div className="h29-portions">
         {living ? null : calculator}
@@ -737,8 +750,13 @@ export default function HomeComposition2029({
     {living ? null : continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
 
+    </>}
+    {/* Mount these consumers with Home so they join its in-flight flag
+        request. Reserve the deferred sections above the map on Back. */}
+    {!showSections && <div aria-hidden="true" style={{ minBlockSize: "200svh" }} />}
     {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}
     <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
+    {showSections && <>
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
       {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
@@ -759,6 +777,7 @@ export default function HomeComposition2029({
       </div>
     </details>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
+    </>}
   </div>;
 }
 

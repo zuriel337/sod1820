@@ -10,7 +10,6 @@ import { useElsResearchOperation } from "./useElsResearchOperation.js";
 import { emit, EVENTS } from "./eventBus.js";
 import { normalizeResearchContext, mergeResearchContext, isResearchWorkspace2029, isPersonalResearchCloudRoute2029 } from "./researchContext.js";
 import { retainTopicSourceReturn, restoreJourneySourceViewport } from "./journeySourceReturn.js";
-import { parseNumberExpressionFocus } from "./numberExpressionFocus.js";
 import {
   contextFromResearchPathSnapshot,
   contextFromResearchPathStep,
@@ -26,7 +25,7 @@ import {
 import { emitJourney2029 } from "./journey2029Telemetry.js";
 import { entityRef, makeResearchOp, principalToken } from "./researchSyncState.js";
 import { createResearchSyncRuntime } from "./researchSyncRuntime.js";
-import { isNumberPagePath, numberPageUsesPublicBase } from "./numberPageAddress.js";
+import { parseNumberExpressionFocus, isNumberPagePath, numberPageUsesPublicBase } from "./numberPageAddress.js";
 
 
 const MODE_ROLLOUT_KEY = "sod_mode_rollout_v1";

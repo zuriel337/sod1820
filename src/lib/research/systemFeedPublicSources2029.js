@@ -4,7 +4,7 @@ import { resolveOrGeulaTitle } from "../orGeulaSourceTitle2029.js";
 import { stripHtml } from "../format.js";
 import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { redactGroupText } from "./worldGroupSource.js";
-import { gallerySourceHref2029 } from "./topicSourceContext.js";
+import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
 import { CONTENT_SERIES_2029 } from "./contentSeries2029Identity.js";
 import { fetchApprovedContentSeriesSources2029, fetchContentSeriesCatalog2029 } from "./contentSeries2029Projection.js";
 

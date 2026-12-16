@@ -77,16 +77,28 @@ jobs:
 
   perf-contracts-2029:
     name: perf-contracts-2029
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
           cache: npm
+      - name: Validate impact against the actual merge tree
+        if: github.event_name == 'pull_request'
+        run: |
+          node --input-type=module <<'JS'
+          import { speedImpact } from './scripts/closure-gate-2029.mjs';
+          import { readFileSync } from 'node:fs';
+          import { execFileSync } from 'node:child_process';
+          const pr = JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH)).pull_request;
+          const files = execFileSync('git', ['diff','--name-only','--no-renames','-z',pr.base.sha,'HEAD'], {encoding:'utf8'}).split('\0').filter(Boolean);
+          speedImpact(files, pr.body);
+          JS
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Production build
@@ -99,6 +111,51 @@ jobs:
         run: node scripts/test-2029-first-load-graph.mjs
       - name: Shell budget ratchet (the entry, the System Frame and its CSS may not grow and their always-loaded files may not gain a static import; a raise is a recorded ZURIEL decision; reads the production build above)
         run: node --test test/shell-budget-2029.test.mjs && SHELL_BUDGET_ENFORCE=1 node scripts/test-2029-shell-budget.mjs
+
+      - name: Exercise shared readers, links, research consumers and request isolation
+        run: >-
+          node --test test/unified-performance-read-policy-2029.test.mjs
+          test/heichal-scripture-capabilities.test.mjs test/raziel-canonical-navigation-actions.test.mjs
+          test/world-gallery-native-links-2029.test.mjs test/gallery-public-expansion-2029.test.mjs
+          test/home-living-337-2029.test.mjs test/home-living-latest-front-2029.test.mjs
+          test/home-treasure-gematria-337-2029.test.mjs test/gilui-yomi-now-discussion-2029.test.mjs
+      - name: Compare the actual merged shell to the exact base, independently of the absolute budget
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .speed-base
+          persist-credentials: false
+      - name: Build the base using the same runtime and compare every shell metric
+        if: github.event_name == 'pull_request'
+        run: |
+          (cd .speed-base && npm ci --no-audit --no-fund && npm run build)
+          SHELL_BUDGET_ENFORCE=1 node scripts/test-2029-shell-budget.mjs --base-dist .speed-base/dist
+      - name: Compare the public reading build in the same deployment profile
+        if: github.event_name == 'pull_request'
+        run: |
+          (cd .speed-base && node scripts/build-public-reading-production.mjs)
+          node scripts/build-public-reading-production.mjs
+          node scripts/test-2029-shell-budget.mjs --profile public-reading --base-dist .speed-base/public-reading-deploy/dist
+      - name: Compare cold entry and same-tab return with synthetic anonymous data
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          VITE_HOME_2029_ENABLED: 'true'
+          VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
+        run: |
+          export BEFORE_DIST="$RUNNER_TEMP/speed-before" AFTER_DIST="$RUNNER_TEMP/speed-after" OUT="$RUNNER_TEMP/speed-results"
+          (cd .speed-base && npx --no-install vite build --outDir "$BEFORE_DIST")
+          npx --no-install vite build --outDir "$AFTER_DIST"
+          npm install --prefix "$RUNNER_TEMP/speed-runtime" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/speed-runtime/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/speed-runtime/node_modules" node test/unified-performance-2029.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'pull_request'
+        with:
+          name: performance-pairs
+          path: ${{ runner.temp }}/speed-results/results.json
+          if-no-files-found: error
 
   release-contracts-2029:
     name: release-contracts-2029

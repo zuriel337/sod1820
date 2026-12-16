@@ -2,7 +2,7 @@
 // (getPublicResearchClient). No write, no RPC of its own, no new table: the rows are admitted by the existing RLS plus the filters the existing readers apply
 // (published, public tier, not hidden, not encrypted). Presentation shaping is in homeLiving2029Model.js.
 import { loadPublicOrGeulaCollection2029 } from "../publicContinuityReaders2029.js";
-import { gallerySourceHref2029 } from "./topicSourceContext.js";
+import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
 
 const client = async () => (await import("./researchViewMode.js")).getPublicResearchClient();
 
