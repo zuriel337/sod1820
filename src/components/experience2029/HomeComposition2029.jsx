@@ -28,14 +28,6 @@ const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50Hom
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living layout is its own lazy chunk and renders only when the Home asks for it (`living`); the default Home is unchanged.
-import { homeLivingRequested } from "../../lib/homeLivingGate2029.js";
-// Start fetching the selected Home body while the Home frame renders.
-// The lazy boundary shares the browser module cache and handles failures.
-if (typeof window !== "undefined" && /^\/(?:2029\/?)?$/.test(window.location.pathname)
-  && (import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" || import.meta.env.VITE_HOME_2029_ENABLED === "true")
-  && homeLivingRequested({ search: window.location.search, build: import.meta.env.VITE_HOME_LIVING_2029 === "true", dev: Boolean(import.meta.env.DEV) })) {
-  void import("./HomeLiving2029.jsx").catch(() => {});
-}
 const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
@@ -546,14 +538,18 @@ export default function HomeComposition2029({
   const [d5Ref, d5Admitted] = useApproach2029(topReady && !corePublic);
   const [worldRef, worldAdmitted] = useApproach2029(topReady && worldOpen);
   const [storyRef, storyAdmitted] = useApproach2029(topReady && !corePublic && worldOpen, { rootMargin: "0px" });
-  const deferred = useHomeDeferredData({ includeWorld: !corePublic, videosAdmitted: videosAdmitted || (topReady && !corePublic) });
+  // The living layout owns an always-present video slot, even before
+  // the catalog arrives. Do not turn feed readiness into scroll intent.
+  const [livingVideosNear, setLivingVideosNear] = useState(false);
+  const [livingFeaturedNear, setLivingFeaturedNear] = useState(false);
+  const deferred = useHomeDeferredData({ includeWorld: !corePublic, videosAdmitted: living ? topReady && livingVideosNear : videosAdmitted || topReady });
   const { user, isAdmin } = useAuth();
   const adminViewer = isAdmin === true && Boolean(user?.id);
   useEffect(() => { if (summaryAdmitted) onSummaryApproach?.(true); }, [summaryAdmitted, onSummaryApproach]);
   const data = { ...primary, ...deferred };
   // Items already shown elsewhere in the Home post lists are excluded from the standalone list.
   const seriesState = useHomeSeries();
-  const featured = useHomeFeaturedPost(treasuryAdmitted || (living && topReady));
+  const featured = useHomeFeaturedPost(living ? topReady && livingFeaturedNear : treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
   // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
   const orGeulaState = publicReadingPath("/or-geula", { isAdmin: adminViewer });
@@ -614,7 +610,7 @@ export default function HomeComposition2029({
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
     {living ? <Suspense fallback={<div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />}>
       <SystemFeedContext2029.Provider value={frontFeed}>
-      <HomeLiving2029 primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <HomeLiving2029 onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}

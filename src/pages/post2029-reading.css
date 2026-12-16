@@ -1910,12 +1910,12 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 .sod29-hero-calc-reserve{box-sizing:border-box;width:100%;max-width:520px;min-height:151px;margin:6px auto 0}
 @media (min-width:900px){.sod29-hero-calc-reserve{max-width:560px;min-height:139px}}
 
-/* Make room for the fixed command bar under a tall discovery strip. Use the
+/* Reserve the same space in the initial article and the hydrated Post. Use the
    existing smaller medallion and keep the 44px targets and full heading. */
 @media (min-width:1024px) and (min-height:781px) and (max-height:960px){
-  .sod29-root:has(.sod29-discovery-slot) .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]){
+  .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]){
     padding-block:10px}
-  .sod29-root:has(.sod29-discovery-slot) .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid{row-gap:6px}
-  .sod29-root:has(.sod29-discovery-slot) .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
+  .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid{row-gap:6px}
+  .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
     inline-size:76px;block-size:76px;width:76px;height:76px}
 }

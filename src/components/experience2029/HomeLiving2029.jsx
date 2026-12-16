@@ -186,10 +186,12 @@ function RealityMap({ items, spec, families }) {
 }
 
 /* ───────────────────────── videos ───────────────────────── */
-function Videos({ videos, href }) {
+function Videos({ videos, href, onNear }) {
+  const [ref, near] = useAdmitted();
+  useEffect(() => { if (near) onNear?.(true); }, [near, onNear]);
   const three = videos.slice(0, 3);
-  if (!three.length) return <section className="hl29-sc hl29-videos is-pending" aria-hidden="true" data-home-living="videos" />;
-  return <section className="hl29-sc hl29-videos" id="hl29-videos" aria-label={T.videosEyebrow} data-home-living="videos">
+  if (!three.length) return <section ref={ref} className="hl29-sc hl29-videos is-pending" id="hl29-videos" aria-hidden="true" data-home-living="videos" />;
+  return <section ref={ref} className="hl29-sc hl29-videos" id="hl29-videos" aria-label={T.videosEyebrow} data-home-living="videos">
     <Head eyebrow={T.videosEyebrow} title={T.videosTitle} />
     <div className="hl29-vr">
       {three.map(video => <article className="hl29-vc" key={video.id}>
@@ -510,18 +512,20 @@ function useHeightMemory(rootRef) {
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
-  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
+  const [featuredRef, featuredNear] = useAdmitted(Boolean(featured));
+  useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
     <ThisTime />
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
-    <Videos videos={videoModels} href={videosHref} />
+    <Videos onNear={onVideosNear} videos={videoModels} href={videosHref} />
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
     <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
@@ -537,7 +541,7 @@ export default function HomeLiving2029({
       <Head eyebrow={T.contEyebrow} title={T.contTitle} />{continuity}{otherSeries}</section> : null}
     <Ciphers elsEntry={elsEntry} />
     <Gate />
-    {featured ? <section className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
+    {featured ? <section ref={featuredRef} className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
     <Contact />
   </div>;
 }

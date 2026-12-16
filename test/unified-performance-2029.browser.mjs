@@ -80,6 +80,7 @@ async function install(context, origin, theme, { failChunk = null } = {}) {
     if (url.pathname.includes("/functions/")) { state.modelCalls.push(url.pathname); return reply({}, 403); }
     if (url.pathname === "/auth/v1/settings") return reply({ external: { email: true } });
     if (name === "site_flags") { state.flagReads++; await new Promise(done => setTimeout(done, 250)); return reply(flags); }
+    if (name === "home_videos") return reply([{ title: "סרטון בדיקה ציבורי", slug: "video-fixture" }]);
     if (name === "posts") return reply(url.searchParams.get("select")?.includes("content") && req.headers().accept?.includes("object") ? post : [post], 200, { "content-range": "0-0/1" });
     if (name === "channel_updates") return reply([{ id: "11111111-1111-4111-8111-111111111111", text: "מקור ציבורי מדומה לסטורי", image_url: "https://public-fixture.invalid/story.png", created_at: "2026-10-31T00:00:00Z", priority: 50, credit: "דוגמת בדיקה" }]);
     if (["link_identity", "track_visit", "ingest_event"].includes(name)) return route.abort();
@@ -193,6 +194,27 @@ try {
     assert.equal(state.modelCalls.length, 0); assert.deepEqual(state.pageErrors, []);
     await page.screenshot({ path: resolve(OUT, `gateway-${theme}.png`) });
     evidence.acceptance.push({ theme, canonicalGatewayOpened: true, zeroPreopenChunks: true, zeroModelCalls: true });
+    await context.close();
+  }
+  // A real scroll must fetch the existing reader once, never during startup.
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+    const state = await install(context, servers.after.origin, "light");
+    const page = await context.newPage();
+    await page.goto(servers.after.origin + "/2029");
+    await page.locator('[data-home-top-updates][aria-busy="false"]').waitFor();
+    await page.waitForLoadState("networkidle");
+    const count = () => state.requests.filter(r => r.path.endsWith("/home_videos") && r.method === "GET").length;
+    assert.equal(count(), 0);
+    const slot = page.locator('[data-home-living="videos"]');
+    await slot.scrollIntoViewIfNeeded();
+    await slot.getByText("סרטון בדיקה ציבורי", { exact: true }).waitFor({timeout:10000});
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await slot.scrollIntoViewIfNeeded();
+    await page.waitForLoadState("networkidle");
+    assert.equal(count(), 1);
+    assert.deepEqual(state.modelCalls, []);
+    evidence.acceptance.push({width, videoReadsBeforeScroll:0, videoReadsAfterSecondScroll:count()});
     await context.close();
   }
   const gatewayContext = await browser.newContext({ viewport: { width: 1440, height: 950 }, serviceWorkers: "block" });
