@@ -411,6 +411,18 @@ export function UserAvatar2029({ user, profile, size = "normal" }) {
   );
 }
 
+function useFrameMedia(query) {
+  const media = useMemo(() => globalThis.matchMedia?.(query), [query]);
+  const [matches, setMatches] = useState(!!media?.matches);
+  useEffect(() => {
+    const sync = () => setMatches(!!media?.matches);
+    media?.addEventListener?.("change", sync);
+    sync();
+    return () => media?.removeEventListener?.("change", sync);
+  }, [media]);
+  return matches;
+}
+
 function FrameNavigation({ home, direct, expanded, ...controls }) {
   const compact = <>
     <NavGroup title="בתים מרכזיים" items={home} {...controls} />
@@ -438,16 +450,17 @@ function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction }) {
           </button>;
         };
         if (locked) return button(<NavigationIcon2029 name={item.symbol} />, label + " · נעול", " is-gated");
+        const title = item.building ? `${label} · בבנייה` : label;
         if (to) return (
           <NavLink
-            key={item.to}
-            to={item.to}
+            key={to}
+            to={to}
             end={item.exact}
-            aria-label={item.building ? `${item.label} · בבנייה` : item.label}
-            title={item.building ? `${item.label} · בבנייה` : item.label}
+            aria-label={title}
+            title={title}
             className={activeClass}
             state={{ sodEntryArrival: "internal" }}
-            onClick={() => { preserveReturnFor(item.to); onNavigate?.(); }}
+            onClick={() => { preserveReturnFor(to); onNavigate?.(); }}
           >
             <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
             <span className="sod29-nav-copy">{item.label}</span>
@@ -828,7 +841,9 @@ function SystemFrame2029Body({
   useEffect(() => setIntroHelpRoute(null), [location.key]);
   const [commandQuery, setCommandQuery] = useState("");
   const [siteSearchQuery, setSiteSearchQuery] = useState("");
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useFrameMedia("(prefers-reduced-motion: reduce)");
+  // Matches the drawer breakpoint. Keep the rail target, skip its hidden descendants.
+  const narrow = useFrameMedia("(max-width:980px)");
   const [surfaceFamiliarity, setSurfaceFamiliarity] = useState(() => getSurfaceFamiliarity(surface));
   const panelRef = useRef(null);
   const navRef = useRef(null);
@@ -940,15 +955,6 @@ function SystemFrame2029Body({
 
   const contextTarget = useMemo(() => targetFromContext(pageContext), [pageContext]);
   const activeTarget = ephemeralSelection || contextTarget;
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(Boolean(query.matches));
-    sync();
-    query.addEventListener?.("change", sync);
-    return () => query.removeEventListener?.("change", sync);
-  }, []);
 
   const preserveReturn = useCallback(() => {
     research.updateResearchContext?.({
@@ -1589,6 +1595,7 @@ function SystemFrame2029Body({
         <aside id="sod29-desktop-navigation" className="sod29-sidebar" aria-label="ניווט SOD1820" data-rail-state={railPeek ? "peek" : sidebarCollapsed ? "slim" : "open"}
           onMouseEnter={() => peekRail(true, 180)} onMouseLeave={() => peekRail(false, 260)} onFocus={() => peekRail(true, 0)}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) peekRail(false, 0); }} onKeyDown={(event) => { if (event.key === "Escape") peekRail(false, 0); }}>
+          {!narrow && <>
           <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
             <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
           </nav>
@@ -1602,6 +1609,7 @@ function SystemFrame2029Body({
             <span aria-hidden="true">{sidebarCollapsed ? "›" : "‹"}</span><b>{sidebarCollapsed ? (PUBLIC_READING_RELEASE ? "כל המדורים" : "נעץ") : "צמצם"}</b>
           </button>
           </div>
+          </>}
         </aside>
 
         <div className="sod29-main" data-royal-intro={hasRoyalIntro || undefined}>
@@ -1650,7 +1658,7 @@ function SystemFrame2029Body({
             </div>
           </header>
           {surface !== "control" ? <div className={storyRoute ? "sod29-discovery-slot expanded" : "sod29-discovery-slot"} aria-label="העת הזאת" role="region">
-            {(surface !== "home" || !feed.loading || feed.discoveryRows.length !== 0) && <React.Suspense fallback={null}><DiscoveryTicker2029 key={location.pathname} compact storyRoute={storyRoute} /></React.Suspense>}
+            <React.Suspense fallback={null}><DiscoveryTicker2029 key={location.pathname} compact storyRoute={storyRoute} /></React.Suspense>
           </div> : null}
           {LIVING_RIBBON_VISIBLE_2029 ? <React.Suspense fallback={null}><GlobalLivingRibbon2029 /></React.Suspense> : null}
           </div>
