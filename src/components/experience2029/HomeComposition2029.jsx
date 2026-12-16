@@ -519,7 +519,11 @@ export default function HomeComposition2029({
   onNavigate, activity = null, targetImageId = null, living = false,
 }) {
   const feed = useContext(SystemFeedContext2029);
-  const topReady = Boolean(feed && !feed.loading && !feed.detailsPending);
+  // Start observers only once their actual sections are mounted. A ref
+  // inside the lazy body may still be empty while its fallback is visible.
+  const [openingReady, setOpeningReady] = useState(false);
+  const showSections = !living || openingReady || Boolean(typeof window !== "undefined" && window.location.hash);
+  const topReady = Boolean(showSections && feed && !feed.loading && !feed.detailsPending);
   const [heroRef, heroAdmitted] = useApproach2029(topReady);
   const [notableRef, notableAdmitted] = useApproach2029(topReady && !corePublic && worldOpen);
   const [elsRef, elsAdmitted] = useApproach2029(topReady);
@@ -551,7 +555,6 @@ export default function HomeComposition2029({
   // Items already shown elsewhere in the Home post lists are excluded from the standalone list.
   // Do not compete with the lazy opening for bandwidth. The series supplies
   // the lead, so begin as soon as its host mounts, without waiting for idle.
-  const [openingReady, setOpeningReady] = useState(false);
   const seriesState = useHomeSeries(!living || openingReady);
   const featured = useHomeFeaturedPost(living ? topReady && livingFeaturedNear : treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
@@ -614,7 +617,7 @@ export default function HomeComposition2029({
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
     {living ? <Suspense fallback={<div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />}>
       <SystemFeedContext2029.Provider value={frontFeed}>
-      <HomeLiving2029 onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <HomeLiving2029 showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
@@ -631,6 +634,7 @@ export default function HomeComposition2029({
       <HomeFlagshipRegion state={seriesState} worldOpen={worldOpen} exclude={updatesShown} admitted={topReady} />
     </div>
     </>}
+    {showSections && <>
     <Section label="כלים וכניסות">
       <div className="h29-portions">
         {living ? null : calculator}
@@ -767,6 +771,7 @@ export default function HomeComposition2029({
       </div>
     </details>
     <section id="home-newsletter" className="h29-launch-card h29-newsletter-end" aria-label="הרשמה לעדכונים במייל" data-home-newsletter="end"><NewsletterSignup2029 /></section>
+    </>}
   </div>;
 }
 

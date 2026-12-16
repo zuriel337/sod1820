@@ -526,17 +526,26 @@ function useHeightMemory(rootRef) {
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
-  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, onOpeningReady = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, showSections = true, onOpeningReady = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
-  useEffect(() => { onOpeningReady?.(true); }, [onOpeningReady]);
-  const [featuredRef, featuredNear] = useAdmitted(Boolean(featured));
+  // Paint the interactive opening and live updates before reconciling
+  // offscreen tools. Fragments must find their targets on the first commit.
+  useEffect(() => {
+    if (!onOpeningReady) return;
+    const frame = requestAnimationFrame(() => {
+      React.startTransition(() => onOpeningReady(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [onOpeningReady]);
+  const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
+    {showSections && <>
     <ThisTime />
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
@@ -558,5 +567,6 @@ export default function HomeLiving2029({
     <Gate />
     {featured ? <section ref={featuredRef} className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
     <Contact />
+    </>}
   </div>;
 }
