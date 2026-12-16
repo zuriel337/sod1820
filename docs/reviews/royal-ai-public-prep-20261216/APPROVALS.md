@@ -1,6 +1,6 @@
 # חבילת האישורים המרוכזת · קריאת השם והבינה המלכותית (ניסיון חודש)
 
-TO=ZURIEL · משימה `royal-ai-public-prep-337-20261216` · סטטוס: **DOCUMENTED. לא התקבל אישור, לא בוצעה פעולה, לא נרשמה שורת `ZURIEL_APPROVAL_RECORDED`.**
+TO=ZURIEL · משימה `royal-ai-public-prep-337-20261216` · סטטוס: **חבילה א׳ FROZEN להצגה (קבצים וגיבובים אמיתיים, `COMMITTED` בענף בלבד); חבילה ב׳ NOT_FROZEN. לא התקבל אישור, לא בוצעה פעולה, לא נרשמה שורת `ZURIEL_APPROVAL_RECORDED`.**
 נוהל: `deploy_on_request` v6 + `inter_agent_coordination_law` v22 (שתיהן פעילות, נקראו חי ב־16.12.2026) ו־[נוהל חבילת האישור](../approval-337-20261214/README.md). בסיס `origin/main` `b9a90ea0cd79d46d3f9edac9897ba0a5afe9f73b`. פריסה חיה נוכחית (alias של `sod1820.co.il`, נקרא חי): `dpl_2A1UJdocSz2EViEyepL44ZDDroy7`.
 
 ## 0. עקרונות
@@ -10,46 +10,33 @@ TO=ZURIEL · משימה `royal-ai-public-prep-337-20261216` · סטטוס: **DOC
 4. **מה שאי אפשר להציג כ"מוכן לאישור" עכשיו.** חבילה אינה ניתנת לאישור עד שכל `hash` בה אמיתי. להלן מה קיים ומה חסר (לא הומצא גיבוב).
 5. שער הסגירה המקומי מצב `COORDINATION_UNVERIFIED` (יומן לא נקרא דרך הייצוא הממוקד). לפני הצגה: `node scripts/closure-gate-2029.mjs --worklog-query --focus --package --task royal-ai-public-prep-337-20261216` וייצוא טרי.
 
-## 1. חבילה א׳ · שיקום קריאת השם (עדיפות ראשונה)
+## 1. חבילה א׳ · שיקום קריאת השם (עדיפות ראשונה) · **FROZEN להצגה (16.12.2026)**
 
-**מטרה:** ארבע קריאות השם (השם כמילה, אופי וייעוד, זוגיות, דרך ופרנסה) עובדות שוב, כרגע למנהל בלבד. `lock_name_reading` נשאר `enabled=true, mode=all`. מכסת `:n` ללא שינוי. אין פתיחה לציבור. אין שינוי בצופן, באתר או ב־Production של הדומיינים.
-**בעיה מאומתת:** ה־Edge החי (v96, תוכן v95, SHA256 `7353b3e4…20fa0`) אינו מכיר את חוזה השמות (0 הופעות), והלקוח בייצור דורש `reading_contract`. ראו `README.md` §1.
+**מטרה:** ארבע קריאות השם (השם כמילה, אופי וייעוד, זוגיות, דרך ופרנסה) עובדות שוב, כרגע למנהל בלבד. `lock_name_reading` נשאר `enabled=true, mode=all`. מכסת `:n` ללא שינוי. אין פתיחה לציבור. אין שינוי בצופן, ברזיאל, בזיכרון, בפרטיות, באתר או ב־Production של הדומיינים.
+**בעיה מאומתת:** ה־Edge החי (v96, תוכן v95, SHA256 `7353b3e4…20fa0`, `verify_jwt=true`) אינו מכיר את חוזה השמות (0 הופעות), והלקוח בייצור דורש `reading_contract`, ולכן ארבע העדשות נדחות לכולם כולל מנהל. גם ב־DB חסרים `name_reading_hold_v1`, `name_reading_finish_v1` והעמודה `ai_usage.name_holds`.
+**קבצים:** `package-a/` · `plan-a.json` (התכנית המלאה) · `SHA256SUMS`.
 
-| צעד | סוג | יעד | מה | מצב המוכנות (16.12.2026) |
+| צעד | סוג | יעד | קובץ ← SHA256 | גיבוב חזרה (rollback) |
 |---|---|---|---|---|
-| א1 | sql | חוקים ב־`nodes` של פרויקט SOD1820 | `ai_quota_law` v5 §6 (החזקה וסגירה לקריאת שם) ו־`ai_analyze_contract` v5 (§I–§P של #1660 עם התיקונים ב־`settlement-337/contract-review.md`). שני החוקים בעסקה אחת: כיבוי הפעיל והוספת הבא, היסטוריה נשמרת | **חסר**: קובצי 01–03 הישנים אסורים להחלה, וקובצי 7.12 נכתבו לפני התיקונים. יש לייצר SQL חדש מול הגרסאות החיות (ai_quota_law v4 md5 `cec7a326…`, ai_analyze_contract v4 md5 `27cfe2da…`, שתיהן נקראו היום ותואמות), לחשב גיבוב וגיבוב חזרה. `NOT_FROZEN` |
-| א2 | sql | DB של SOD1820 | `settlement-337/apply.sql`: עמודת `ai_usage.name_holds` ופונקציות `name_reading_hold_v1` / `name_reading_finish_v1` (service_role בלבד, פקיעה עשר דקות) | **קיים**. `apply.sql` SHA256 `d921a781b34bee5c075c80a969c8cb6976d990a70fdaa1a004802eb145e6dddb`; `rollback.sql` SHA256 `6bc998c884379345d9701fa7e134e30a3c2a051000d4897b0c5d7b1409764bef` (מסרב בנוכחות שריון). אומת חי שהאובייקטים אינם קיימים. נדרש רענון מול `main` לפני הצגה |
-| א3 | edge | `ai-analyze` (פרויקט `linswmnnkjxvweumprav`) | פריסה אחת של הבנדל המשולב (main + תוכן v95 החי) דרך `assemble.mjs`, `verify_jwt=true` נשמר | **חסר**: שלושת ה־pins ב־`assemble.mjs` מיושנים (הפלט הקנוני של main כעת `d3911b206b5d…15de05`, ה־pin `04cede87…`). צריך עדכון pins, הרצה, קריאה חוזרת טרייה של ה־Edge החי, וגיבוב המועמד. ניסוי מיזוג בסביבת בדיקה: 0 קונפליקטים (לא ארטיפקט שחרור). גיבוב חזרה צפוי: `7353b3e4…20fa0` (תוכן החי היום), לאימות מחדש בהצגה |
-| א4 | accept | (ראיות בלבד, ללא שינוי) | קבלה כמנהל: ארבע הקריאות בשני המחשבונים (חיוב ספק אמיתי כארבע קריאות), `reading_contract`/`kind`/`domain` תואמים, עלות נרשמת, `lock_name_reading` ללא שינוי | הגדרה ב־`ACCEPTANCE.md` §B |
+| א1.1 | sql | `nodes` · `ai_quota_law` v4→v5 (§6א–6ג, additive) | `a1-ai-quota-law-v5.sql` ← `7733f3c9e30d3f34a01de60b2eed84b8b92e6620148956e1298d657be796102c` | `a1-ai-quota-law-v5.rollback.sql` ← `b4f2ef159e778b53d19c956f0cff8ee94c384bf0ff280f121b109c911768dbd6` |
+| א1.2 | sql | `nodes` · `ai_analyze_contract` v4→v5 (§H–P עם תיקוני J/M/N/P) | `a1-ai-analyze-contract-v5.sql` ← `951609897ec85e40878b7307933e9bca50cd500c084b49e18768ff13b447cc2a` | `a1-ai-analyze-contract-v5.rollback.sql` ← `8025232714eccc497e3e7fa2b1edd025bc350317760f2223e0e6c04b0f24fc07` |
+| א2 | sql | `ai_usage.name_holds` + `name_reading_hold_v1` + `name_reading_finish_v1` (service_role בלבד, פקיעה עשר דקות) | `settlement-337/apply.sql` ← `d921a781b34bee5c075c80a969c8cb6976d990a70fdaa1a004802eb145e6dddb` | `settlement-337/rollback.sql` ← `6bc998c884379345d9701fa7e134e30a3c2a051000d4897b0c5d7b1409764bef` (מסרב בנוכחות שריון) |
+| א3 | edge | `ai-analyze` (`linswmnnkjxvweumprav`), `verify_jwt=true` | `candidate-ai-analyze.index.ts` ← `d4ba1f32a753285816c3a86cdbf768ba97baeef40fff0fc0ed637418cbea1b26` | `rollback/ai-analyze.v96-live.index.ts` ← `7353b3e42cbdc71f006a55eeb83fc2ccc3c5133d2195f8e4ffc4a864e2b20fa0` (קריאה חוזרת חיה מ־16.12.2026) |
 
-**סדר:** א1 ← א2 ← א3 ← א4. (תיקון לשרת בלבד, בלי SQL, היה מחזיר את המסלול למנהל, כי מסלול מנהל אינו משתמש בהחזקה. אין המלצה לסטות מהסדר המאושר.)
-**תנאי חזרה:** א3 – פריסת התוכן החי הנוכחי. א2 – `rollback.sql`. א1 – גרסה קודמת מופעלת מחדש. `rollbackOn`: `null` (חזרה רק בהחלטה, לא אוטומטית).
+**אין צעד קבלה בתוך התכנית:** `checkPackage` פוסל `accept` בלי `build`/`route`. קבלת א4 נעשית אחרי הפריסה לפי `package-a/ACCEPTANCE-A.md` (גיבוב `2281a68333ffdd4cf1a4220258e967e346968378fb0348002a38505a3aa5f5eb`, הוא שדה `acceptance`), ותוצאתה נרשמת ביומן. כשל ב־A1/A2/A7/B6 = עצירה ודיווח.
+**סדר:** א1.1 ← א1.2 ← א2 ← א3. **`rollbackOn`:** `null`. **`domains`:** `[]` (אין שינוי alias). פריסה חיה נוכחית וגיבוי: `dpl_2A1UJdocSz2EViEyepL44ZDDroy7`. בסיס: `b9a90ea0cd79d46d3f9edac9897ba0a5afe9f73b`.
+**Digest של התכנית** (`sha256(JSON.stringify(plan))` כפי שנבדק ב־`checkPackage`, צעד ראשון, `ok:true`): `e915f8fb933d9e2cb23701e0644c21014d80dbb3e1917448b99a544d0495ac63`. הרשומה ב־`work_log` חייבת לשאת את אותו JSON בסדר המפתחות שב־`plan-a.json`; שינוי כלשהו מחייב חישוב מחדש.
+
+**מה הצעד הזה משנה (גילוי נאות על הבנדל):** א3 הוא מיזוג תלת־כיווני (`git merge-file`: בנייה קנונית של `main` + בסיס v92 + תוכן v96 החי), 0 קונפליקטים, והמיזוג ההפוך משחזר את הבנייה הקנונית. הוא מכניס את קריאת השם **וגם** את שאר השינויים ב־`main` מאז v92 (למשל מודול `numberPageAddress` וחוזה המלחין עם קבועים במקום גרסה קבועה), ושומר מהחי: EXP-27, `ELS_RAZIEL_PLANNING_ACTION`, `gatePersonalContext`, `readPersonalMemoryPolicy`, `fn_capability_execution_gate_v1`, `els_matrix_reading_v1`, `buildReadingPrompt` ו־`claude-fable-5-1`. הפרש מול החי: 166 שורות נמחקו (שינויי שם והזזות), 643 נוספו. **ההחלטה אם לקבל את ההפרשים הנוספים היא שלך.**
 **מה לא נוגע:** מכסות `:f`/`:g`/עמוק, `lock_raziel_site`, `lock_name_reading`, הצופן, מסד התוכן, הדומיינים והמסגרת.
-**סיכון שיורי:** הפרשי שלושה pins; הפריסה משנה את כל פעולות `ai-analyze` ולכן הרגרסיה A1–A6 חובה (בדיקות מקומיות הורצו חלקית, ללא CI וללא ספק חי).
 
-### שלד `plan` לחבילה א׳ (לא לאישור עד מילוי)
-```json
-{
-  "manager": "CLAUDE",
-  "session": "<מזהה הסשן שמבצע>",
-  "scope": "royal-ai-public-prep-337-20261216",
-  "team": "team_vtfWHZfKvdbob8gvynQb5N89",
-  "project": "prj_43q7k7QFAcWnin1tcBjce5xOi7Cq",
-  "base": "<main מלא בהצגה>",
-  "domains": [],
-  "rollback": "dpl_2A1UJdocSz2EViEyepL44ZDDroy7",
-  "rollbackOn": null,
-  "acceptance": "<sha256 של תנאי הקבלה המוקפאים>",
-  "steps": [
-    {"kind":"sql","target":"supabase:linswmnnkjxvweumprav:nodes:ai_quota_law+ai_analyze_contract","version":"v5","hash":"<NOT_FROZEN>","rollbackHash":"<NOT_FROZEN>"},
-    {"kind":"sql","target":"supabase:linswmnnkjxvweumprav:ai_usage:name_reading_hold_finish","version":"settlement-337","hash":"d921a781b34bee5c075c80a969c8cb6976d990a70fdaa1a004802eb145e6dddb","rollbackHash":"6bc998c884379345d9701fa7e134e30a3c2a051000d4897b0c5d7b1409764bef"},
-    {"kind":"edge","target":"supabase:linswmnnkjxvweumprav:functions:ai-analyze","version":"v97","hash":"<NOT_FROZEN>","rollbackHash":"<גיבוב תוכן החי בהצגה, היום 7353b3e4…20fa0>"}
-  ]
-}
-```
-ה־`version` ו־`target` בשלד הם הצעה לשמות; הגרסה האמיתית של ה־Edge נקבעת על ידי הפלטפורמה. אל מלא `NOT_FROZEN` ללא ארטיפקט אמיתי.
+**ראיות מקומיות (16.12.2026, ללא CI וללא ספק חי; הענף הוא docs בלבד מעל `main`):**
+* `name-reading-server-2029`: 34/34 PASS כמשתמש `postgres` (כולל סליקה מקבילית מול PostgreSQL 16); כ־root נכשל רק במבחן אחד בגלל `initdb`.
+* 64 קבצי `*.test.mjs` שאינם דפדפן: 59 PASS ו־5 נכשלים — `name-reading-server-2029` (כאמור, סביבה), `els-guided-discovery`, `personal-continuity-2029`, `public-launch-closure-preview-guards-2029` (הצהרות על קוד לקוח, ללא קשר ל־`ai-analyze`) ו־`public-reading-production-artifact` (חסר `.generated/protected-review-build.js`, ארטיפקט בנייה). הענף אינו משנה קוד לעומת `main`, ולכן אלה נסמכים על המצב הקיים; לא אומת מול `main` נקי בנפרד.
+* קבצי SQL של א1: נבדקו במסד PostgreSQL מקומי עם טבלת `nodes` מדומה: שומר ההתאמה נכשל על שורה שאינה החיה (כמתוכנן), ועם שומר מרוכך — v4 כובה, v5 נוצר פעיל, `rule_guard` לא הועתק, והחזרה הפעילה את v4. **לא** נבדק מול הטריגר האמיתי `trg_rule_compaction_integrity_guard_v1` ולא מול המסד החי.
+* חסר: `npm run build` על העץ הסופי, בדיקות דפדפן, CI וקנרית. הם נדרשים לפני כל מיזוג לקוח, ואינם חלק מחבילה א׳ (אין שינוי לקוח).
 
-**נוסח הבקשה (לאחר ההקפאה):** "מאשר חבילה א׳: שלוש הפעולות לפי הסדר, ההיקף והגיבובים שהוצגו, עד <UTC, עד 72 שעות>, מנהל יחיד CLAUDE, ללא שינוי דגלים, ללא פתיחה לציבור." הציטוט חייב להתחיל במילת אישור.
+**נוסח הבקשה (לאחר הצגת הקבצים):** "מאשר חבילה א׳: ארבע הפעולות לפי הסדר, ההיקף והגיבובים שהוצגו, עד <UTC, עד 72 שעות>, מנהל יחיד CLAUDE, ללא שינוי דגלים, ללא פתיחה לציבור." הציטוט חייב להתחיל במילת אישור. **טרם התקבל אישור, וטרם נרשמה שורה `ZURIEL_APPROVAL_RECORDED`.**
 
 ## 2. חבילה ב׳ · הבינה המלכותית, ניסיון חודש
 
@@ -76,10 +63,8 @@ TO=ZURIEL · משימה `royal-ai-public-prep-337-20261216` · סטטוס: **DOC
 `א1 → א2 → א3 → א4` (קריאת השם) ⟶ `ב1 → ב2 → ב3 → ב4 → ב5` ⟶ פתיחת דגל מדורגת (באישורים נפרדים) ⟶ 30 יום ⟶ סקירה והחלטה. שלב הסקירה הוא קריאה בלבד ואינו חלק מחבילה.
 
 ## 4. החלטות הדורשות את ZURIEL לפני הצגת חבילה לאישור
-1. טבלת "Haiku מספיק" (60%) ומסלול חסכוני (85%) לפי `README.md` §4.
-2. פירוש "100%" כחוסר שריון לבקשה הקטנה (≈93%).
-3. ערוץ ההתראה.
-4. שימור משוב אחרי הסקירה.
+1. (הוכרע 16.12.2026: Haiku לפי מורכבות, Gemini חסכוני במחיר מאומת, עצירה בלי שריון מלא, התראות במנגנון הקיים, שמירת משוב מאומת.) נשאר: הסף המספרי של מחלקת "פשוט", שמכויל בקנרית.
+2. קבלת ההפרשים הנוספים ב־Edge של א׳ (א3), ורישום מלא בצד השרת, סגנון `royal_depth_v1` והפעלת אות ההתנהגות (README §4).
 5. אם חבילה א׳ בבעלות Codex (בעלות קיימת אינה פוקעת): הכרעת בעלות לפי §13, או הסמכה מפורשת.
 6. הוכחת סמכות לסוד החתימה ולהוצאה (כאמור בסעיף 0.3).
 
@@ -87,8 +72,8 @@ TO=ZURIEL · משימה `royal-ai-public-prep-337-20261216` · סטטוס: **DOC
 | פריט | מצב |
 |---|---|
 | ממצא הסיבה לתקלה | `CONFIRMED_BY_CODE`, לא שוחזר חי |
-| נוסחי חוזים (א1, ב1) | `DOCUMENTED` בלבד |
+| נוסחי חוזים (א1) | `COMMITTED` כקבצי SQL קפואים (לא הוחלו); (ב1) `DOCUMENTED` בלבד |
 | `apply.sql`/`rollback.sql` של קריאת השם | קיימים ב־main, `NOT_APPLIED`, נבדקו מקומית (PostgreSQL 16), לא חי |
 | הרחבת ב2 | לא כתובה |
-| Edge | לא נבנה, לא נפרס |
+| Edge | המועמד של א׳ הורכב ונשמר כקובץ (`d4ba1f32…`); לא נפרס |
 | ה־DB והפריסה החיה | לא שונו. נקראו בלבד (`nodes`, `site_flags`, `api_pricing`, `ai_usage`, `feedback`, `auth.users` כספירה, alias) |

@@ -1,0 +1,11 @@
+2281a68333ffdd4cf1a4220258e967e346968378fb0348002a38505a3aa5f5eb  ACCEPTANCE-A.md
+8025232714eccc497e3e7fa2b1edd025bc350317760f2223e0e6c04b0f24fc07  a1-ai-analyze-contract-v5.rollback.sql
+951609897ec85e40878b7307933e9bca50cd500c084b49e18768ff13b447cc2a  a1-ai-analyze-contract-v5.sql
+b4f2ef159e778b53d19c956f0cff8ee94c384bf0ff280f121b109c911768dbd6  a1-ai-quota-law-v5.rollback.sql
+7733f3c9e30d3f34a01de60b2eed84b8b92e6620148956e1298d657be796102c  a1-ai-quota-law-v5.sql
+6fed64c82252a7cdec1223dfb70123a39e0b52941d7bc0eb8fb64563194c1a02  assemble-a.mjs
+d4ba1f32a753285816c3a86cdbf768ba97baeef40fff0fc0ed637418cbea1b26  candidate-ai-analyze.index.ts
+4aa5ab8dc783e23c75bf38b3daa0f152126bfbc7f99dea5e355190aea9fc0f75  plan-a.json
+7353b3e42cbdc71f006a55eeb83fc2ccc3c5133d2195f8e4ffc4a864e2b20fa0  rollback/ai-analyze.v96-live.index.ts
+d921a781b34bee5c075c80a969c8cb6976d990a70fdaa1a004802eb145e6dddb  ../../name-reading-20261204/settlement-337/apply.sql
+6bc998c884379345d9701fa7e134e30a3c2a051000d4897b0c5d7b1409764bef  ../../name-reading-20261204/settlement-337/rollback.sql

@@ -1,0 +1,42 @@
+{
+  "manager": "CLAUDE",
+  "session": "session_01H7739JFaSWMyjmXzGXc8AP",
+  "team": "team_vtfWHZfKvdbob8gvynQb5N89",
+  "project": "prj_43q7k7QFAcWnin1tcBjce5xOi7Cq",
+  "base": "b9a90ea0cd79d46d3f9edac9897ba0a5afe9f73b",
+  "domains": [],
+  "rollback": "dpl_2A1UJdocSz2EViEyepL44ZDDroy7",
+  "rollbackOn": null,
+  "scope": "royal-ai-public-prep-337-20261216",
+  "steps": [
+    {
+      "kind": "sql",
+      "target": "supabase:linswmnnkjxvweumprav:nodes:ai_quota_law",
+      "version": "v5",
+      "hash": "7733f3c9e30d3f34a01de60b2eed84b8b92e6620148956e1298d657be796102c",
+      "rollbackHash": "b4f2ef159e778b53d19c956f0cff8ee94c384bf0ff280f121b109c911768dbd6"
+    },
+    {
+      "kind": "sql",
+      "target": "supabase:linswmnnkjxvweumprav:nodes:ai_analyze_contract",
+      "version": "v5",
+      "hash": "951609897ec85e40878b7307933e9bca50cd500c084b49e18768ff13b447cc2a",
+      "rollbackHash": "8025232714eccc497e3e7fa2b1edd025bc350317760f2223e0e6c04b0f24fc07"
+    },
+    {
+      "kind": "sql",
+      "target": "supabase:linswmnnkjxvweumprav:ai_usage:name_reading_hold_finish",
+      "version": "settlement-337",
+      "hash": "d921a781b34bee5c075c80a969c8cb6976d990a70fdaa1a004802eb145e6dddb",
+      "rollbackHash": "6bc998c884379345d9701fa7e134e30a3c2a051000d4897b0c5d7b1409764bef"
+    },
+    {
+      "kind": "edge",
+      "target": "supabase:linswmnnkjxvweumprav:functions:ai-analyze",
+      "version": "candidate-d4ba1f32",
+      "hash": "d4ba1f32a753285816c3a86cdbf768ba97baeef40fff0fc0ed637418cbea1b26",
+      "rollbackHash": "7353b3e42cbdc71f006a55eeb83fc2ccc3c5133d2195f8e4ffc4a864e2b20fa0"
+    }
+  ],
+  "acceptance": "2281a68333ffdd4cf1a4220258e967e346968378fb0348002a38505a3aa5f5eb"
+}
