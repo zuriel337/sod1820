@@ -110,19 +110,31 @@ try {
         if (profile.net) await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 150, downloadThroughput: 1.6 * 1024 * 1024 / 8, uploadThroughput: 750 * 1024 / 8 });
         let bytes = 0, count = 0, types = {}, start = 0, priorShift = 0;
         const kinds = new Map();
+        let lastNetwork = Date.now(), outboundBytes = 0, outboundRequests = 0;
+        // Playwright's document-level networkidle may already have fired
+        // before an SPA navigation. Require a fresh quiet window on Codes.
+        async function settleDestination() {
+          const deadline = Date.now() + 15000;
+          lastNetwork = Date.now();
+          while (kinds.size || Date.now() - lastNetwork < 500) {
+            assert.ok(Date.now() < deadline, "outbound route did not settle");
+            await page.waitForTimeout(50);
+          }
+        }
         cdp.on("Network.requestWillBeSent", event => {
+          lastNetwork = Date.now();
           count++;
           kinds.set(event.requestId, event.type || "Other");
         });
         cdp.on("Network.loadingFinished", event => {
-          // A slow Codes response belongs to the navigation that started it.
+          lastNetwork = Date.now();
           if (!kinds.has(event.requestId)) return;
           const kind = kinds.get(event.requestId);
           bytes += event.encodedDataLength;
           types[kind] = (types[kind] || 0) + event.encodedDataLength;
           kinds.delete(event.requestId);
         });
-        cdp.on("Network.loadingFailed", event => kinds.delete(event.requestId));
+        cdp.on("Network.loadingFailed", event => { lastNetwork = Date.now(); kinds.delete(event.requestId); });
         for (const phase of ["cold", "return"]) {
           if (phase === "cold") {
             await page.goto(server.origin + "/2029", { waitUntil: "domcontentloaded", timeout: 60000 });
@@ -136,7 +148,11 @@ try {
             // Finish the outbound navigation before starting the return timer.
             await page.waitForLoadState("networkidle");
             await page.waitForFunction(() => !document.querySelector('[data-home-living="opening"], .h29-hero'));
-            kinds.clear();
+            await settleDestination();
+            assert.equal(kinds.size, 0);
+            assert.equal(new URL(page.url()).pathname, destination);
+            outboundBytes = bytes;
+            outboundRequests = count;
             bytes = count = 0;
             types = {};
             priorShift = await page.evaluate(() => window.__perf.cls);
@@ -163,6 +179,7 @@ try {
           if (!(metrics.cls >= 0 && metrics.cls <= 0.1)) (evidence.shifts ||= []).push({label, phase, round, run:i, width:profile.width, cls:metrics.cls});
           assert.equal(state.modelCalls.length, 0); assert.deepEqual(state.pageErrors, []);
           evidence.runs.push({ round, label, phase, run: i, profile, ...metrics, action_ms, bytesReady, bytesWindow: bytes,
+            outboundBytes, outboundRequests, journeyBytes: outboundBytes + bytes,
             requestsReady, requestCount: count, typesReady, typesWindow: {...types}, flagReads: state.flagReads,
             modelCalls: 0, blockedWriteAttempts: state.blockedWrites });
           console.log(JSON.stringify({ label, phase, width: profile.width, run: i, primary_ms: Math.round(metrics.primary_ms), cls: metrics.cls, bytes }));

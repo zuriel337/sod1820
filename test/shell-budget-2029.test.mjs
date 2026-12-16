@@ -87,7 +87,7 @@ test("actual merge base prevents spending unused budget", () => {
 });
 
 test("a second interleaved round distinguishes timing noise from confirmed slowdowns", () => {
-  const before = Array.from({length:5}, () => ({ primary_ms: 50, action_ms: 100, bytesReady: 4, bytesWindow: 5 }));
+  const before = Array.from({length:5}, () => ({ primary_ms: 50, action_ms: 100, bytesReady: 4, bytesWindow: 5, journeyBytes: 7 }));
   const equal = { before, after: before };
   verifyRounds([equal]);
   assert.throws(() => verifyRounds([{ before, after: [] }]), /incomplete/);

@@ -130,7 +130,7 @@ export function compareSamples(before, after) {
   assert.ok(before.length >= 5 && before.length === after.length, "incomplete paired evidence");
   const regressions = [];
   const summary = {};
-  for (const key of ["primary_ms", "action_ms", "bytesReady", "bytesWindow"]) {
+  for (const key of ["primary_ms", "action_ms", "bytesReady", "bytesWindow", "journeyBytes"]) {
     const stats = rows => {
       const a = rows.map(r => r[key]).sort((a,b) => a-b);
       assert.ok(a.every(n => Number.isFinite(n) && n >= 0), "missing " + key);
