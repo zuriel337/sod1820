@@ -116,3 +116,48 @@ export function mergeNowDiscussionItems(streamItems, detailItems) {
   // keeps its unimported content even when it shares one source with the discussion.
   return [...discussions, ...mergeSystemFeedItems(publicStream, otherDetails)];
 }
+
+// Keep feed projections in the existing lazy module. The frame never needs
+// channel caps or arrival normalization until its public data is available.
+export function publicStreamState(result) {
+  return {
+    loading: false,
+    items: Array.isArray(result?.items) ? result.items : [],
+    // Keep the existing public arrivals window for Home only. Old edited Posts
+    // can fall outside the mixed publication window used by Now and its counter.
+    postArrivals: Array.isArray(result?.arrivals) ? result.arrivals.filter(item => item.sourceKind === "post") : [],
+    error: false,
+    unavailableSources: Array.isArray(result?.unavailableSources) ? result.unavailableSources : [],
+    groupArrivals: result?.groupArrivals || null,
+  };
+}
+
+export function systemFeedRows(items, siteUpdateItems, details, seen, strongIds) {
+  const rows = feedRows(details.length ? items : siteUpdateItems, { seen, strongIds });
+  const expandedRows = feedRows(items, { seen, strongIds, limit: 160,
+    caps: { group: 40, post: 40, convergence: 40, finding: 12, gallery: 10,
+      ...Object.fromEntries(details.filter(item => item.channel).map(item => [`channel:${item.channel}`, 12])) },
+  });
+  const fresh = rows.filter(row => row.isNew);
+  const newest = fresh.map(row => row.at).filter(Boolean).sort().reverse()[0] || null;
+  return { rows, expandedRows, newCount: fresh.length, newest };
+}
+
+// Only a loaded stream can provide convergence rows. Keep the nested imports
+// behind the open panel, including when only the public strip is visible.
+export function requestVisibleTiers(items, asked, setStrongIds) {
+  const pending = items.filter((item) => item.kind === "convergence").slice(0, 3).filter((item) => !asked.has(item.id));
+  if (!pending.length) return;
+  // the tier readers load only when a convergence row is there to rate
+  Promise.all([import("./ratings2029.js"), import("./research/numberTierSignals.js")])
+    .then(([{ tierLookupNumbers }, { fetchNumberTierSignals }]) => pending.forEach((item) => {
+      if (asked.has(item.id)) return;
+      asked.add(item.id);
+      const numbers = tierLookupNumbers(item.numbers, item.numbers);
+      if (!numbers.length) return;
+      fetchNumberTierSignals(numbers).then((tiers) => {
+        if (tiers?.loaded) setStrongIds((current) => ({ ...current, [item.id]: (tiers.diamond || 0) > 0 || (tiers.gold || 0) > 0 }));
+      });
+    }))
+    .catch(() => {});
+}

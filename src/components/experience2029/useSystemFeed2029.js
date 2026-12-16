@@ -27,6 +27,12 @@ import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js"
 // `homeStrip`: the shared site list requests bounded gallery/series details. Channel threads and their refresh belong to an open Now panel.
 const DETAILS_FRESH_MS = 60 * 1000;
 const EMPTY_SOURCES = { requested: false, loading: false, items: [], sourceStates: [], error: false };
+// The frame remounts on route changes. Keep its one-minute, anonymous site
+// result for this document only. Never share the Now panel or viewer state.
+let publicSite;
+function freshSite() {
+  return publicSite && Date.now() - publicSite.at < DETAILS_FRESH_MS ? publicSite : null;
+}
 const stopLoading = current => current.loading ? { ...current, loading: false } : current;
 // `afterContent`: readable content first (ZURIEL 16.11.2026). Away from the Home, where the feed is not the page's content, the frame's two
 // background reads (the public stream and the featured Post) start once the page's readable content is on screen (afterReadableContent2029);
@@ -55,7 +61,8 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   nowActive.current = enabled && nowOpen;
   const streamResults = useRef(0);
   const [nowSources, setNowSources] = useState(EMPTY_SOURCES);
-  const [siteUpdateSources, setSiteUpdateSources] = useState(EMPTY_SOURCES);
+  const [siteUpdateSources, setSiteUpdateSources] = useState(() =>
+    (frameEnabled && discoveries && freshSite()?.sources) || EMPTY_SOURCES);
   const detailRequests = useRef({ now: {}, site: {} });
   // One reader and one stream watcher. A bounded site read cannot settle, replace or cancel the panel's full read.
   const loadDetails = useCallback((scope) => {
@@ -63,18 +70,38 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     const siteUpdatesOnly = scope === "site";
     if (request.controller || (siteUpdatesOnly && Date.now() - (request.at ?? -Infinity) < DETAILS_FRESH_MS)) return;
     const setSources = siteUpdatesOnly ? setSiteUpdateSources : setNowSources;
+    const cached = siteUpdatesOnly && freshSite();
+    if (cached) {
+      request.at = cached.at;
+      setSources(cached.sources);
+      return;
+    }
     const controller = new AbortController();
     request.controller = controller;
     setSources(current => ({ ...current, requested: true, loading: true, error: false }));
-    Promise.all([import("../../lib/research/systemFeedPublicSources2029.js"), loadSystemFeedHelpers2029()])
-      .then(([{ fetchSystemFeedPublicSources2029 }]) => !controller.signal.aborted
-        && fetchSystemFeedPublicSources2029({ signal: controller.signal, siteUpdatesOnly }))
-      .then(result => {
-        if (controller.signal.aborted) return;
-        request.at = Date.now();
-        setSources({ ...result, requested: true, loading: false, error: false });
+    const { signal } = controller;
+    const started = Date.now();
+    // Fetch and load the row helpers concurrently. Only rendering depends on both.
+    const helpers = loadSystemFeedHelpers2029();
+    const read = import("../../lib/research/systemFeedPublicSources2029.js")
+      .then(({ fetchSystemFeedPublicSources2029 }) => !signal.aborted &&
+        fetchSystemFeedPublicSources2029({ signal, siteUpdatesOnly,
+          onGallery: discoveryItems => helpers.then(() => {
+            if (!signal.aborted) setSiteUpdateSources(current => ({ ...current, discoveryItems }));
+          }),
+        }));
+    Promise.all([read, helpers])
+      .then(([result]) => {
+        if (signal.aborted) return;
+        const sources = { ...result, requested: true, loading: false, error: false };
+        if (siteUpdatesOnly && !result.sourceStates.some(s => s.status === "failed" || s.status === "access_filtered")) {
+          request.at = started;
+          if (typeof window !== "undefined" && (!publicSite || publicSite.at <= started))
+            publicSite = { at: started, sources };
+        }
+        setSources(sources);
       })
-      .catch(() => { if (!controller.signal.aborted) setSources({ ...EMPTY_SOURCES, requested: true, error: true }); })
+      .catch(() => { if (!signal.aborted) setSources({ ...EMPTY_SOURCES, requested: true, error: true }); })
       .finally(() => { if (request.controller === controller) request.controller = null; });
   }, []);
   const cancelDetails = useCallback(scope => {
@@ -94,8 +121,13 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   }, [enabled, nowOpen, refreshNowDetails, cancelDetails]);
   useEffect(() => {
     if (enabled && homeStrip) requestSiteUpdateDetails();
-    else if (enabled && discoveries) requestSiteUpdateDetails();
-  }, [enabled, homeStrip, discoveries, requestSiteUpdateDetails]);
+    else if (discoveries && frameEnabled) {
+      // The visible ticker needs the existing site window as soon as content is
+      // readable. The stream, featured post and analytics still wait for idle.
+      if (waiting) return afterReadableContent2029(window.location.pathname, requestSiteUpdateDetails, { idle: false });
+      requestSiteUpdateDetails();
+    }
+  }, [enabled, homeStrip, discoveries, frameEnabled, waiting, requestSiteUpdateDetails]);
   useEffect(() => {
     if (frameEnabled) return () => cancelDetails("site");
     setSiteUpdateSources(stopLoading);
@@ -117,16 +149,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
             if (nowActive.current) refreshNowDetails();
             if (discoveryActive.current) requestSiteUpdateDetails();
           }
-          setState({
-            loading: false,
-            items: Array.isArray(result?.items) ? result.items : [],
-            // Keep the existing public arrivals window for Home only. Old edited Posts
-            // can fall outside the mixed publication window used by Now and its counter.
-            postArrivals: Array.isArray(result?.arrivals) ? result.arrivals.filter(item => item.sourceKind === "post") : [],
-            error: false,
-            unavailableSources: Array.isArray(result?.unavailableSources) ? result.unavailableSources : [],
-            groupArrivals: result?.groupArrivals || null,
-          });
+          setState(systemFeedHelpers2029.publicStreamState(result));
         },
         onError: () => { if (live) setState((current) => ({ ...current, loading: false, error: current.items.length === 0 })); },
       });
@@ -137,20 +160,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
 
   useEffect(() => {
     if (!nowOpen) return;
-    const pending = state.items.filter((item) => item.kind === "convergence").slice(0, 3).filter((item) => !asked.current.has(item.id));
-    if (!pending.length) return;
-    // the tier readers load only when a convergence row is there to rate
-    Promise.all([import("../../lib/ratings2029.js"), import("../../lib/research/numberTierSignals.js")])
-      .then(([{ tierLookupNumbers }, { fetchNumberTierSignals }]) => pending.forEach((item) => {
-        if (asked.current.has(item.id)) return;
-        asked.current.add(item.id);
-        const numbers = tierLookupNumbers(item.numbers, item.numbers);
-        if (!numbers.length) return;
-        fetchNumberTierSignals(numbers).then((tiers) => {
-          if (tiers?.loaded) setStrongIds((current) => ({ ...current, [item.id]: (tiers.diamond || 0) > 0 || (tiers.gold || 0) > 0 }));
-        });
-      }))
-      .catch(() => {});
+    systemFeedHelpers2029?.requestVisibleTiers(state.items, asked.current, setStrongIds);
   }, [state.items, nowOpen]);
 
   // The featured Post's whole message (ZURIEL 8.11.2026) is ONE more item of this same feed: identity `post:<id>`, listed first so it is the
@@ -172,14 +182,10 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const discoveryRows = useMemo(() => discoveries && projectDiscoveries && !siteUpdateSources.error
     ? projectDiscoveries(siteUpdateSources, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
     [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources]);
-  const badgeItems = nowSources.items.length ? items : siteUpdateItems;
-  const rows = useMemo(() => feed ? feed.feedRows(badgeItems, { seen, strongIds }) : [], [feed, badgeItems, seen, strongIds]);
-  const expandedRows = useMemo(() => !feed ? [] : feed.feedRows(items, { seen, strongIds, limit: 160,
-    caps: { group: 40, post: 40, convergence: 40, finding: 12, gallery: 10,
-      ...Object.fromEntries(nowSources.items.filter(item => item.channel).map(item => [`channel:${item.channel}`, 12])) },
-  }), [feed, items, seen, strongIds, nowSources.items]);
-  const newCount = rows.filter((row) => row.isNew).length;
-  const newest = rows.filter((row) => row.isNew).map((row) => row.at).filter(Boolean).sort().reverse()[0] || null;
+  const { rows, expandedRows, newCount, newest } = useMemo(() => feed
+    ? feed.systemFeedRows(items, siteUpdateItems, nowSources.items, seen, strongIds)
+    : { rows: [], expandedRows: [], newCount: 0, newest: null },
+    [feed, items, siteUpdateItems, nowSources.items, seen, strongIds]);
   const see = useCallback((row) => {
     // a row exists only once the helpers are loaded
     const key = systemFeedHelpers2029?.feedSeenKey(row.item);

@@ -157,29 +157,36 @@ export function publicCipherToSystemItem(row) {
     href: `/codes/${encodeURIComponent(row.slug)}`, thumbUrl,
     publicState: "published_cipher", researchCount: 0, numbers: [] };
 }
-export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false } = {}) {
+export async function fetchSystemFeedPublicSources2029({ client = null, signal = null, siteUpdatesOnly = false, onGallery = null } = {}) {
   const api = client || (await import("./researchViewMode.js")).getPublicResearchClient();
   const read = async query => { if (signal) query = query.abortSignal(signal); const { data, error } = await query; if (error) throw error; return Array.isArray(data) ? data : []; };
   const now = Date.now(), keys = siteUpdatesOnly ? [] : Object.keys(NOW_PUBLIC_CHANNELS_2029);
   const seriesSpecs = siteUpdatesOnly ? [] : CONTENT_SERIES_2029.filter(spec => spec.approvedSources?.length);
+  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id,primary_value,all_values")
+    .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
+    .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
+  if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
+  // Start the visible window first. Project it once, without waiting for unrelated
+  // series/cipher responses. The open Now panel keeps its separate ten-row query.
+  const galleryRead = read(galleryQuery.limit(siteUpdatesOnly ? 40 : 10));
   const seriesRead = Promise.allSettled(seriesSpecs.map(spec => fetchApprovedContentSeriesSources2029(spec.key, { client: api, signal, now })));
   const catalogRead = fetchContentSeriesCatalog2029({ client: api, limitPerSeries: 4, homeOnly: true, signal }).then(catalog => ({ catalog }), error => ({ error }));
   const cipherRead = read(api.from("els_records").select("id,slug,title,image_url,saved_mini:positions->mediaVariants->>mini,library_published_at,created_at,status,visibility,home_hidden")
     .eq("status", "published").eq("visibility", "public").or("home_hidden.is.null,home_hidden.eq.false").not("slug", "is", null)
     .order("library_published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(6)).then(rows => ({ rows }), error => ({ error }));
-  let galleryQuery = api.from("gallery_images").select("id,image_url,name,description,source,published,min_tier,curator_hidden,stream_at,created_at,occurred_at,wp_gallery_id,primary_value,all_values")
-    .eq("source", "update").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
-    .order("stream_at", { ascending: false, nullsFirst: false }).order("created_at", { ascending: false });
-  if (siteUpdatesOnly) galleryQuery = galleryQuery.not("image_url", "is", null).order("id", { ascending: false });
   const results = await Promise.allSettled([
     ...keys.map(channel => read(api.from("channel_updates")
       .select((channel === "or-geula" ? "seo_title," : "") + "id,text,image_url,thumb_url,channel,status,page_only,expires_at,created_at,link_url,priority")
       .eq("status", "live").eq("page_only", false).eq("channel", channel)
       .or(`expires_at.is.null,expires_at.gt.${new Date(now).toISOString()}`)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(12))),
-    read(galleryQuery.limit(siteUpdatesOnly ? 40 : 10)),
+    galleryRead,
   ]);
+  if (signal?.aborted) throw new DOMException("Now source read canceled", "AbortError");
+  const gallery = results[keys.length];
+  const galleryItems = gallery.status === "fulfilled" ? gallery.value.map(publicGalleryToSystemItem).filter(Boolean) : [];
+  if (siteUpdatesOnly && onGallery) await onGallery(galleryItems);
   const seriesResults = await seriesRead;
   const catalogResult = await catalogRead;
   const cipherResult = await cipherRead;
@@ -193,7 +200,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
       : r.value.sourceStates.some(state => state.state !== "measured") ? "failed" : r.value.items.length ? "read" : "measured_empty" }));
   const channelItems = (await Promise.all(results.map(async (result, i) => {
     if (result.status !== "fulfilled") return [];
-    if (i >= keys.length) return result.value.map(publicGalleryToSystemItem);
+    if (i >= keys.length) return galleryItems;
     return Promise.all(result.value.map(row => giluiYomiThreadItem(row, { api, now, signal }).catch(() => {
       if (!signal?.aborted) sourceStates[i] = { source: keys[i], status: "failed" };
       return null;
@@ -207,7 +214,7 @@ export async function fetchSystemFeedPublicSources2029({ client = null, signal =
   const cipherItems = cipherResult.rows ? cipherResult.rows.map(publicCipherToSystemItem).filter(Boolean) : [];
   const cipherState = { source: "ciphers", status: cipherResult.error ? String(cipherResult.error?.code) === "42501" ? "access_filtered" : "failed" : cipherItems.length ? "read" : "measured_empty" };
   // The frame shares one admitted gallery window. Keep the original ten rows for Now, badges and latest updates.
-  const discoveryItems = siteUpdatesOnly ? channelItems : [];
+  const discoveryItems = siteUpdatesOnly ? galleryItems : [];
   const recent = siteUpdatesOnly ? discoveryItems.slice(0, 10) : channelItems;
   return { discoveryItems, items: [...seriesItems, ...recent.filter(item => !ids.has(item.id)), ...catalogItems, ...cipherItems], sourceStates: [...sourceStates, ...seriesStates, catalogState, cipherState] };
 }

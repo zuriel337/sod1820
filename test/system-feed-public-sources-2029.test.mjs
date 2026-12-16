@@ -126,3 +126,38 @@ test("the same occurrence drives Now and the channel, without a second read or l
   assert.equal(otherChannel.href, null);
   assert.equal(otherChannel.publication, undefined);
 });
+
+test("the ticker can use the single admitted gallery before slow ciphers settle", async () => {
+  const visible = { id, name: "מקור", published: 1, source: "update", min_tier: 0,
+    stream_at: row.created_at, wp_gallery_id: 29, image_url: "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/gallery/test.webp" };
+  let finish;
+  const ciphers = new Promise(resolve => { finish = resolve; });
+  const client = fakeClient({ gallery_images: { data: [visible, { ...visible, id: other, curator_hidden: true }] }, els_records: ciphers });
+  const updates = [];
+  let settled = false;
+  const pending = fetchSystemFeedPublicSources2029({ client, siteUpdatesOnly: true,
+    onGallery: items => updates.push(items) }).then(result => { settled = true; return result; });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(settled, false);
+  assert.deepEqual(updates.map(items => items.map(item => item.id)), [[`gallery:${id}`]]);
+  finish({ data: [] });
+  const final = await pending;
+  assert.equal(final.discoveryItems, updates[0]);
+  assert.equal(client.calls.filter(q => q.table === "gallery_images").length, 1);
+  assert.deepEqual(final.items.map(item => item.id), [`gallery:${id}`]);
+});
+
+test("cancellation, denied reads and Now cannot admit a stale story", async () => {
+  const updates = [];
+  const client = fakeClient({ gallery_images: { error: { code: "42501" } } });
+  const onGallery = items => updates.push(items);
+  const controller = new AbortController();
+  const canceled = fetchSystemFeedPublicSources2029({ client, siteUpdatesOnly: true, signal: controller.signal, onGallery });
+  controller.abort();
+  await assert.rejects(canceled, { name: "AbortError" });
+  await fetchSystemFeedPublicSources2029({ client, onGallery });
+  assert.deepEqual(updates, []);
+  const result = await fetchSystemFeedPublicSources2029({ client, siteUpdatesOnly: true, onGallery });
+  assert.deepEqual(updates, [[]]);
+  assert.equal(result.sourceStates[0].status, "access_filtered");
+});
