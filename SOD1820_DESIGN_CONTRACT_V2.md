@@ -907,3 +907,5 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 > CHANGE-RECORD: 02.12.2026 · #337 · the Home stays royal brown (the opt-in `data-r29-surface="front"` blue role exists and is unused); the Home opening has no tagline line and its search chooses where to look ("פוסטים" · "מספר או גימטריה"). Branch `claude/wonderful-gauss-v0276m`.
 
 > CHANGE-RECORD: 09.12.2026 · #337 · Human Gate ZURIEL (owner decision, 9.12.2026): adds §14.14 item 4a, the single alignment rule by rendered line count for every Post including the reality-map units, with the unit-level artistic choice preserved and no character threshold; the first document and the page share one function. No other rule of this contract changes. Branch `claude/post-display-candidate-20261209`, PR #1702.
+
+> CHANGE-RECORD: 16.12.2026 · Human Gate ZURIEL · #1746 · Speed Law · הפרדה בין קבלה טכנית לחזותית ושימור כל התוכן וההתנהגויות. נוסח מאושר ברשומה 87a82b07-0978-459e-bd2d-631ec985d6fc.

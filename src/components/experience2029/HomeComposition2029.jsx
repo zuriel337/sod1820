@@ -28,6 +28,14 @@ const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50Hom
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living layout is its own lazy chunk and renders only when the Home asks for it (`living`); the default Home is unchanged.
+import { homeLivingRequested } from "../../lib/homeLivingGate2029.js";
+// Start fetching the selected Home body while the Home frame renders.
+// The lazy boundary shares the browser module cache and handles failures.
+if (typeof window !== "undefined" && /^\/(?:2029\/?)?$/.test(window.location.pathname)
+  && (import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" || import.meta.env.VITE_HOME_2029_ENABLED === "true")
+  && homeLivingRequested({ search: window.location.search, build: import.meta.env.VITE_HOME_LIVING_2029 === "true", dev: Boolean(import.meta.env.DEV) })) {
+  void import("./HomeLiving2029.jsx").catch(() => {});
+}
 const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";

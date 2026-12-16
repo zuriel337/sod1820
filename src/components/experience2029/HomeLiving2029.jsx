@@ -476,15 +476,18 @@ function useHeightMemory(rootRef) {
     const live = {};
     const seen = new WeakSet();
     const latest = element => element.hasAttribute("data-home-top-updates");
+    // A width read during the initial layout effect forces style/layout for
+    // the whole page. Only restore when this tab has a settled sample.
+    const hasLatest = Object.keys(memory).some(key => key.startsWith("latest@"));
     const keyOf = element => latest(element) ? `latest@${root.clientWidth}` : `${element.dataset.homeLiving}@${side}`;
-    const observer = new ResizeObserver(entries => { for (const {target} of entries) {
+    const observer = new ResizeObserver(entries => { for (const {target, borderBoxSize} of entries) {
       if (latest(target) && target.getAttribute("aria-busy") !== "false") continue;
-      live[keyOf(target)] = Math.round(target.getBoundingClientRect().height);
+      live[keyOf(target)] = Math.round(borderBoxSize?.[0]?.blockSize ?? target.getBoundingClientRect().height);
     } });
     const adopt = element => {
       if (seen.has(element) || (!latest(element) && !MEMORY_SECTIONS.has(element.dataset.homeLiving))) return;
       seen.add(element);
-      const remembered = Number(memory[keyOf(element)]);
+      const remembered = latest(element) && !hasLatest ? 0 : Number(memory[keyOf(element)]);
       if (remembered >= 120 && remembered <= 6000) {
         if (latest(element)) {
           element.style.setProperty("--latest-reserve", `${remembered}px`);
