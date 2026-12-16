@@ -166,6 +166,10 @@ if (typeof window !== "undefined" && !window.location.search && !window.location
     ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
       || window.location.pathname === "/2029")) {
   void loadHome().catch(() => {});
+  if (PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true") {
+    // Plain Home has no layout override. Preload code only. The page still owns layout admission.
+    void import("./components/experience2029/HomeLiving2029.jsx").catch(() => {});
+  }
 }
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;

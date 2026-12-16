@@ -4,6 +4,7 @@
 // section approaches the screen (Speed Law: this file is its own lazy chunk; no static import joins the shell).
 import React, { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { use2029Shell } from "./Sod2029Shell.jsx";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -270,6 +271,7 @@ function GemGroup({ group }) {
 
 /* ───────────────────────── live stream ───────────────────────── */
 function Stream({ own, external, onOpenNow }) {
+  const { openAttention, experience } = use2029Shell();
   const [ref, admitted] = useAdmitted();
   const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
   const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
@@ -295,7 +297,7 @@ function Stream({ own, external, onOpenNow }) {
       {!list.length ? <li className="hl29-empty">{admitted && (gem.status === "loading" || orGeula.status === "loading") ? T.loading : T.streamEmpty}</li> : null}
     </ol>
     {list.length > shown ? <button type="button" className="hl29-moreb r29-btn is-quiet" onClick={() => setShown(count => count + 8)}>{T.streamMore}</button> : null}
-    {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={onOpenNow}>{T.streamNow}</button> : null}
+    {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={experience ? openAttention : onOpenNow}>{T.streamNow}</button> : null}
     <p className="hl29-note">{T.streamNote}</p>
   </section>;
 }

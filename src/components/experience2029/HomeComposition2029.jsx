@@ -28,15 +28,6 @@ const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50Hom
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living layout is its own lazy chunk and renders only when the Home asks for it (`living`); the default Home is unchanged.
-import { homeLivingRequested } from "../../lib/homeLivingGate2029.js";
-let openingModule;
-// Resolve the same lazy body as the route module evaluates, before Home
-// mounts its readers. Never prefetch on another route or in classic mode.
-if (typeof window !== "undefined" && ["/", "/2029"].includes(window.location.pathname)
-    && !window.location.search && homeLivingRequested({ search: "" })
-    && (import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" || import.meta.env.VITE_HOME_2029_ENABLED === "true")) {
-  openingModule = import("./HomeLiving2029.jsx").then(module => module.default, () => null);
-}
 const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
@@ -530,18 +521,6 @@ export default function HomeComposition2029({
   const feed = useContext(SystemFeedContext2029);
   // Start observers only once their actual sections are mounted. A ref
   // inside the lazy body may still be empty while its fallback is visible.
-  // A second nested Suspense retry can keep the placeholder on screen
-  // after the route and its stylesheet are ready. Commit the preloaded
-  // component directly. Other entrances and recovery use the lazy route.
-  const [Body, setBody] = useState(() => openingModule ? null : HomeLiving2029);
-  useEffect(() => {
-    if (!living || Body || !openingModule) return;
-    let active = true;
-    openingModule.then(component => {
-      if (active) setBody(() => component || HomeLiving2029);
-    });
-    return () => { active = false; };
-  }, [living, Body]);
   const [openingReady, setOpeningReady] = useState(false);
   const showSections = !living || openingReady || Boolean(typeof window !== "undefined" && window.location.hash);
   const topReady = Boolean(showSections && feed && !feed.loading && !feed.detailsPending);
@@ -637,9 +616,9 @@ export default function HomeComposition2029({
     {/* The opening, the live updates and the map card are direct siblings of ONE grid (the release gates read "opening + updates" and "updates + flagship"): the opening spans the row,
         then the updates and the map card stand side by side on a desktop and stack on a phone. */}
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
-    {living ? !Body ? reserve : <Suspense fallback={reserve}>
+    {living ? <Suspense fallback={reserve}>
       <SystemFeedContext2029.Provider value={frontFeed}>
-      <Body showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <HomeLiving2029 showSections={showSections} onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
