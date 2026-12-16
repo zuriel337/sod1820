@@ -32,6 +32,8 @@ function HistoricalForumDiscussions() {
 
 // Reuse the existing rail in the public reader and isolated review only.
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+// Reserve the same mobile row or desktop column throughout both lazy imports.
+import "../components/experience2029/orGeulaStory2029.css";
 const ChatStories = PUBLIC_READING_RELEASE || typeof __OR_GEULA_CHAT_STORY_REVIEW__ !== "undefined" && __OR_GEULA_CHAT_STORY_REVIEW__
   ? React.lazy(() => import("../components/experience2029/HomeOrGeulaStories2029.jsx").then(m => ({ default: m.ChatStories2029 }))) : null;
 
@@ -49,7 +51,7 @@ function Chat({ leadingContent = null, statistics }) {
   const [params] = useSearchParams();
   const showStories = ChatStories && !["thread", "reply", "path", "claim", "member", "memberCard"].some(k => params.has(k));
   return <CommunityLive2029
-    leadingContent={<>{leadingContent}{showStories ? <React.Suspense fallback={null}><ChatStories /></React.Suspense> : null}</>}
+    leadingContent={<>{leadingContent}{showStories ? <React.Suspense fallback={<div className="og29-slot" aria-hidden="true" />}><ChatStories /></React.Suspense> : null}</>}
     statistics={statistics}
     canonicalPath="/community/chat"
     trailingContent={<><HistoricalForumDiscussions /><LegacyOpenWebChat2029 /></>}
