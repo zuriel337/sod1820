@@ -159,6 +159,14 @@ const kingdomPreviewEnabled = import.meta.env.VITE_KINGDOM_PREVIEW === "true";
 const Kingdom2029Page = kingdomPreviewEnabled
   ? lazy(() => import("./pages/Kingdom2029Page.jsx")) : null;
 const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW === "true";
+// Start the same public Home chunk before providers mount. Never start
+// a data read here. Query-based Post, preview and continuation routes wait
+// for the router as before. React.lazy uses the browser's module cache.
+if (typeof window !== "undefined" && !window.location.search && !window.location.hash &&
+    ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
+      || window.location.pathname === "/2029")) {
+  void loadHome().catch(() => {});
+}
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
 const integratedPreviewEnabled = import.meta.env.VITE_INTEGRATED_PREVIEW === "true";
