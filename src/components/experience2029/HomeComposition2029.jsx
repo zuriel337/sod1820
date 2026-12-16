@@ -28,6 +28,14 @@ const SiboniGate50HomeCard2029 = lazy(() => import("../books2029/SiboniGate50Hom
 const ConvergenceRatings2029 = lazy(() => import("./ConvergenceRatings2029.jsx"));
 const HomeHeroMotion2029 = lazy(() => import("./HomeHeroMotion2029.jsx"));
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living layout is its own lazy chunk and renders only when the Home asks for it (`living`); the default Home is unchanged.
+import { homeLivingRequested } from "../../lib/homeLivingGate2029.js";
+// Resolve the same lazy body as the route module evaluates, before Home
+// mounts its readers. Never prefetch on another route or in classic mode.
+if (typeof window !== "undefined" && ["/", "/2029"].includes(window.location.pathname)
+    && !window.location.search && homeLivingRequested({ search: "" })
+    && (import.meta.env.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" || import.meta.env.VITE_HOME_2029_ENABLED === "true")) {
+  void import("./HomeLiving2029.jsx").catch(() => {});
+}
 const HomeLiving2029 = lazy(() => import("./HomeLiving2029.jsx"));
 import { SystemFeedContext2029 } from "./systemFeedContext2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
@@ -749,8 +757,13 @@ export default function HomeComposition2029({
     {living ? null : continuity}
     {nowHero ? <Section label="חיבורים לעת הזאת">{nowHero}</Section> : null}
 
+    </>}
+    {/* Mount these consumers with Home so they join its in-flight flag
+        request. Reserve the deferred sections above the map on Back. */}
+    {!showSections && <div aria-hidden="true" style={{ minBlockSize: "200svh" }} />}
     {/* The availability map is the Home's visible entrance to the open areas (the world, the library, the codes): it stays in view, as before (the release gates read its links). */}
     <HomeAvailabilityMap worldOpen={worldOpen} journeyLocked={journeyLocked} />
+    {showSections && <>
     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
       {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
