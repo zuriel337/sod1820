@@ -149,16 +149,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
             if (nowActive.current) refreshNowDetails();
             if (discoveryActive.current) requestSiteUpdateDetails();
           }
-          setState({
-            loading: false,
-            items: Array.isArray(result?.items) ? result.items : [],
-            // Keep the existing public arrivals window for Home only. Old edited Posts
-            // can fall outside the mixed publication window used by Now and its counter.
-            postArrivals: Array.isArray(result?.arrivals) ? result.arrivals.filter(item => item.sourceKind === "post") : [],
-            error: false,
-            unavailableSources: Array.isArray(result?.unavailableSources) ? result.unavailableSources : [],
-            groupArrivals: result?.groupArrivals || null,
-          });
+          setState(systemFeedHelpers2029.publicStreamState(result));
         },
         onError: () => { if (live) setState((current) => ({ ...current, loading: false, error: current.items.length === 0 })); },
       });
@@ -169,20 +160,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
 
   useEffect(() => {
     if (!nowOpen) return;
-    const pending = state.items.filter((item) => item.kind === "convergence").slice(0, 3).filter((item) => !asked.current.has(item.id));
-    if (!pending.length) return;
-    // the tier readers load only when a convergence row is there to rate
-    Promise.all([import("../../lib/ratings2029.js"), import("../../lib/research/numberTierSignals.js")])
-      .then(([{ tierLookupNumbers }, { fetchNumberTierSignals }]) => pending.forEach((item) => {
-        if (asked.current.has(item.id)) return;
-        asked.current.add(item.id);
-        const numbers = tierLookupNumbers(item.numbers, item.numbers);
-        if (!numbers.length) return;
-        fetchNumberTierSignals(numbers).then((tiers) => {
-          if (tiers?.loaded) setStrongIds((current) => ({ ...current, [item.id]: (tiers.diamond || 0) > 0 || (tiers.gold || 0) > 0 }));
-        });
-      }))
-      .catch(() => {});
+    systemFeedHelpers2029?.requestVisibleTiers(state.items, asked.current, setStrongIds);
   }, [state.items, nowOpen]);
 
   // The featured Post's whole message (ZURIEL 8.11.2026) is ONE more item of this same feed: identity `post:<id>`, listed first so it is the
@@ -204,14 +182,10 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
   const discoveryRows = useMemo(() => discoveries && projectDiscoveries && !siteUpdateSources.error
     ? projectDiscoveries(siteUpdateSources, [...(state.postArrivals || []), ...siteUpdateItems]) : [],
     [discoveries, state.postArrivals, siteUpdateItems, siteUpdateSources]);
-  const badgeItems = nowSources.items.length ? items : siteUpdateItems;
-  const rows = useMemo(() => feed ? feed.feedRows(badgeItems, { seen, strongIds }) : [], [feed, badgeItems, seen, strongIds]);
-  const expandedRows = useMemo(() => !feed ? [] : feed.feedRows(items, { seen, strongIds, limit: 160,
-    caps: { group: 40, post: 40, convergence: 40, finding: 12, gallery: 10,
-      ...Object.fromEntries(nowSources.items.filter(item => item.channel).map(item => [`channel:${item.channel}`, 12])) },
-  }), [feed, items, seen, strongIds, nowSources.items]);
-  const newCount = rows.filter((row) => row.isNew).length;
-  const newest = rows.filter((row) => row.isNew).map((row) => row.at).filter(Boolean).sort().reverse()[0] || null;
+  const { rows, expandedRows, newCount, newest } = useMemo(() => feed
+    ? feed.systemFeedRows(items, siteUpdateItems, nowSources.items, seen, strongIds)
+    : { rows: [], expandedRows: [], newCount: 0, newest: null },
+    [feed, items, siteUpdateItems, nowSources.items, seen, strongIds]);
   const see = useCallback((row) => {
     // a row exists only once the helpers are loaded
     const key = systemFeedHelpers2029?.feedSeenKey(row.item);
