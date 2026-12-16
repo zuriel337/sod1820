@@ -1,4 +1,4 @@
-import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import NavigationIcon from "./NavigationIcon2029.jsx";
 import { createPortal } from "react-dom";
 import React, {
   createContext,
@@ -394,25 +394,30 @@ function ThemePresetControl2029({ compact = false, header = false }) {
   );
 }
 
+function accountName(user, profile) {
+  return profile?.display_name || profile?.full_name || user?.user_metadata?.full_name;
+}
+
 function accountShortName(user, profile) {
-  const full = String(profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "").trim();
-  return full.split(/\s+/)[0] || "האזור שלי";
+  return String(accountName(user, profile) || "").match(/\S+/)?.[0] || "האזור שלי";
 }
 
 export function UserAvatar2029({ user, profile, size = "normal" }) {
   const src = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
-  const name = String(profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || user?.email || "אישי").trim();
-  const fallback = Array.from(name).find((ch) => /[\p{L}\p{N}]/u.test(ch)) || "•";
+
   const signedOut = !user && !profile;
   return (
     <span className={`sod29-user-avatar is-${size}`} aria-hidden="true">
-      {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : signedOut ? <NavigationIcon2029 name="personal" /> : <b>{fallback}</b>}
+      {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : signedOut ? <NavigationIcon2029 name="personal" /> : <b>{String(accountName(user, profile) || user?.email || "אישי").match(/[\p{L}\p{N}]/u)?.[0] || "•"}</b>}
     </span>
   );
 }
 
+// Feed and research updates do not change the SVG of an unchanged destination.
+const NavigationIcon2029 = React.memo(NavigationIcon);
+
 function useFrameMedia(query) {
-  const media = useMemo(() => globalThis.matchMedia?.(query), [query]);
+  const [media] = useState(() => globalThis.matchMedia?.(query));
   const [matches, setMatches] = useState(!!media?.matches);
   useEffect(() => {
     const sync = () => setMatches(!!media?.matches);
@@ -842,7 +847,7 @@ function SystemFrame2029Body({
   const [commandQuery, setCommandQuery] = useState("");
   const [siteSearchQuery, setSiteSearchQuery] = useState("");
   const reducedMotion = useFrameMedia("(prefers-reduced-motion: reduce)");
-  // Matches the drawer breakpoint. Keep the rail target, skip its hidden descendants.
+  // Matches the drawer breakpoint. Only Home skips hidden rail descendants. Other routes retain their deep links.
   const narrow = useFrameMedia("(max-width:980px)");
   const [surfaceFamiliarity, setSurfaceFamiliarity] = useState(() => getSurfaceFamiliarity(surface));
   const panelRef = useRef(null);
@@ -1522,7 +1527,7 @@ function SystemFrame2029Body({
         <MorePanel2029 shareOnly={shareOnly} context={contextTitle}
           onAction={() => openAction(inspectTarget)} onTools={openTools} onSearch={openSiteSearch}
           actionsBuilding={actionsFeature.blocked} toolsBuilding={toolsFeature.blocked}
-          personal={{ signedIn: Boolean(user), name: profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
+          personal={{ signedIn: Boolean(user), name: accountName(user, profile) || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
           onPersonal={openWorkspace}
           onNumber={openGimatria} numberLocked={numberLocked}
           isAdmin={isAdmin} onDestination={(item) => { setTransient(null); go(item.href); }}
@@ -1589,26 +1594,26 @@ function SystemFrame2029Body({
         <div className="sod29-ambient-field" aria-hidden="true"><i /><i /><i /></div>
 
         <button className="sod29-logo-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? "פתח את סרגל הניווט" : "סגור את סרגל הניווט"} title={sidebarCollapsed ? "פתח את סרגל הניווט" : "סגור את סרגל הניווט"}>
-          <DiscoveryGateMark2029 open={!sidebarCollapsed} />
+          {!narrow && <DiscoveryGateMark2029 open={!sidebarCollapsed} />}
         </button>
 
         <aside id="sod29-desktop-navigation" className="sod29-sidebar" aria-label="ניווט SOD1820" data-rail-state={railPeek ? "peek" : sidebarCollapsed ? "slim" : "open"}
           onMouseEnter={() => peekRail(true, 180)} onMouseLeave={() => peekRail(false, 260)} onFocus={() => peekRail(true, 0)}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) peekRail(false, 0); }} onKeyDown={(event) => { if (event.key === "Escape") peekRail(false, 0); }}>
-          {!narrow && <>
-          <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
-            <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
-          </nav>
-          <div className="sod29-rail-foot">
-          <div className="sod29-rail-utilities" aria-label="פעולות נוספות">
-            <button type="button" onClick={returnExact} disabled={!context?.returnTo?.href} aria-label="חזרה מדויקת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="sod29-nav-copy">חזרה מדויקת</span></button>
-            <button type="button" onClick={openIssueReport} aria-label="דווח על בעיה" title="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="sod29-nav-copy">דווח על בעיה</span></button>
-          </div>
-          <button className="sod29-sidebar-workspace" type="button" onClick={openPersonal} aria-label="האזור האישי שלי" title="האזור האישי שלי"><UserAvatar2029 user={user} profile={profile} size="rail" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="sod29-sidebar-workspace-copy">האזור האישי שלי</span></button>
-          <button className="sod29-rail-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"} title={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"}>
-            <span aria-hidden="true">{sidebarCollapsed ? "›" : "‹"}</span><b>{sidebarCollapsed ? (PUBLIC_READING_RELEASE ? "כל המדורים" : "נעץ") : "צמצם"}</b>
-          </button>
-          </div>
+          {(surface !== "home" || !narrow) && <>
+            <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
+              <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
+            </nav>
+            <div className="sod29-rail-foot">
+            <div className="sod29-rail-utilities" aria-label="פעולות נוספות">
+              <button type="button" onClick={returnExact} disabled={!context?.returnTo?.href} aria-label="חזרה מדויקת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="sod29-nav-copy">חזרה מדויקת</span></button>
+              <button type="button" onClick={openIssueReport} aria-label="דווח על בעיה" title="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="sod29-nav-copy">דווח על בעיה</span></button>
+            </div>
+            <button className="sod29-sidebar-workspace" type="button" onClick={openPersonal} aria-label="האזור האישי שלי" title="האזור האישי שלי"><UserAvatar2029 user={user} profile={profile} size="rail" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="sod29-sidebar-workspace-copy">האזור האישי שלי</span></button>
+            <button className="sod29-rail-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"} title={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"}>
+              <span aria-hidden="true">{sidebarCollapsed ? "›" : "‹"}</span><b>{sidebarCollapsed ? (PUBLIC_READING_RELEASE ? "כל המדורים" : "נעץ") : "צמצם"}</b>
+            </button>
+            </div>
           </>}
         </aside>
 
@@ -1617,7 +1622,7 @@ function SystemFrame2029Body({
           <header className="sod29-header closed-orientation">
             <div className="sod29-header-leading">
               <button ref={mobileMenuRef} className="sod29-mobile-menu-trigger sod29-gate-trigger" type="button" onClick={() => navOpen ? closeMobileNav(true) : setNavOpen(true)} aria-label={navOpen ? "סגור ניווט" : "פתח ניווט"} aria-expanded={navOpen} aria-controls="sod29-mobile-navigation">
-                <DiscoveryGateMark2029 open={navOpen} />
+                {narrow && <DiscoveryGateMark2029 open={navOpen} />}
               </button>
               <div className="sod29-orientation" aria-label="איפה אני" title={title || BRAND_LOCKUP_2029.alt}>
                 <span>SOD1820</span><i>/</i><b>{title || BRAND_LOCKUP_2029.alt}</b>
