@@ -1,0 +1,1136 @@
+--- rollback/ai-analyze.v96-live.index.ts	2026-12-16 23:22:41.691122147 +0000
++++ candidate-ai-analyze-focused.index.ts	2026-12-16 23:44:40.012773913 +0000
+@@ -46,13 +46,13 @@
+         lastReason = "refusal", args.onAttempt?.({ attempt: attempts, status: 200, error: "refusal" });
+         break;
+       }
+-      let text = (Array.isArray(data?.content) ? data.content : []).filter((block) => block?.type === "text" && typeof block.text == "string").map((block) => block.text).join(`
++      let text2 = (Array.isArray(data?.content) ? data.content : []).filter((block) => block?.type === "text" && typeof block.text == "string").map((block) => block.text).join(`
+ `).trim();
+-      if (!text) {
++      if (!text2) {
+         lastReason = "empty", args.onAttempt?.({ attempt: attempts, status: 200, error: "empty" });
+         continue;
+       }
+-      return args.onAttempt?.({ attempt: attempts, status: 200, error: null }), { text, degraded: !1, attempts, reason: null, usage: usageAcc };
++      return args.onAttempt?.({ attempt: attempts, status: 200, error: null }), { text: text2, degraded: !1, attempts, reason: null, usage: usageAcc };
+     } catch (e) {
+       clearTimeout(to), lastReason = ctrl.signal.aborted ? "timeout" : String(e).slice(0, 120), args.onAttempt?.({ attempt: attempts, status: null, error: lastReason });
+       continue;
+@@ -275,8 +275,8 @@
+ ]), FORBIDDEN_KEY = /(?:authorization|auth_context|token|password|secret|private_prompt|raw_payload|raw_private|jwt|cookie|email|phone|user_id|owner_user)/i, COMPLETE_STATUSES = /* @__PURE__ */ new Set(["executed", "negative_result"]), list = (value) => Array.isArray(value) ? value : [];
+ function cleanText(value, max = RAZIEL_RESULT_BUNDLE_LIMITS.shortText) {
+   if (value == null) return null;
+-  let text = String(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+-  return text ? text.slice(0, max) : null;
++  let text2 = String(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
++  return text2 ? text2.slice(0, max) : null;
+ }
+ function finiteNumber(value) {
+   if (value == null || value === "") return null;
+@@ -286,8 +286,8 @@
+ function uniqueText(values, max = RAZIEL_RESULT_BUNDLE_LIMITS.refs) {
+   let seen = /* @__PURE__ */ new Set(), out = [];
+   for (let value of list(values)) {
+-    let text = cleanText(value);
+-    if (!(!text || seen.has(text)) && (seen.add(text), out.push(text), out.length >= max))
++    let text2 = cleanText(value);
++    if (!(!text2 || seen.has(text2)) && (seen.add(text2), out.push(text2), out.length >= max))
+       break;
+   }
+   return out;
+@@ -557,7 +557,7 @@
+   return entries;
+ }
+ function dependencyConditionSatisfied(condition, expression) {
+-  let text = cleanText(expression, RAZIEL_RESULT_BUNDLE_LIMITS.longText) || "", words = text.match(/[\p{L}\p{N}]+/gu) || [], noFinalLetters = !/[ךםןףץ]/u.test(text);
++  let text2 = cleanText(expression, RAZIEL_RESULT_BUNDLE_LIMITS.longText) || "", words = text2.match(/[\p{L}\p{N}]+/gu) || [], noFinalLetters = !/[ךםןףץ]/u.test(text2);
+   switch (cleanText(condition, 100)) {
+     case "no_final_letters":
+       return noFinalLetters;
+@@ -767,12 +767,54 @@
+   });
+ }
+ 
++// src/lib/publicReadingRelease2029.js
++var PUBLIC_READING_PROFILE_ID = "public-reading-20261101", PUBLIC_READING_RELEASE = typeof __SOD_2029_BUILD__ < "u" && __SOD_2029_BUILD__ && import.meta.env?.VITE_PUBLIC_READING_RELEASE === PUBLIC_READING_PROFILE_ID, PUBLIC_READING_PRODUCTION_ARTIFACT = PUBLIC_READING_RELEASE && typeof __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__ < "u" && __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__ === !0, PUBLIC_HISTORICAL_LECTURE_PATHS = Object.freeze([
++  "/\u05DE\u05E9\u05D9\u05D7-\u05D1\u05E9\u05E0\u05EA-\u05D4\u05EA\u05E9\u05E2\u05D5",
++  "/\u05DE\u05E9\u05D9\u05D7-\u05D1\u05E9\u05E0\u05EA-\u05D4\u05EA\u05E9\u05E2\u05D5/\u05DE\u05EA\u05D9-\u05E9\u05E0\u05EA-\u05D4\u05D2\u05D0\u05D5\u05DC\u05D4",
++  "/\u05D4\u05D5\u05DB\u05D7\u05D5\u05EA-\u05DC\u05D0\u05DE\u05D9\u05EA\u05D5\u05EA-\u05D4\u05EA\u05D5\u05E8\u05D4-\u05DE\u05E9\u05DE\u05D9\u05DD"
++]);
++var LEGACY_TAXONOMY_ALIASES = Object.freeze({
++  "/category/\u05E1\u05E8\u05D8": "/category/\u05D5\u05D9\u05D3\u05D0\u05D5",
++  "/category/\u05E1\u05D5\u05D3-\u05D4\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA": "/category/\u05E1\u05D5\u05D3-\u05D4\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA-\u05D5\u05D4\u05DE\u05E1\u05E4\u05E8\u05D9\u05DD",
++  "/tag/\u05D0\u05E8\u05D9-\u05E0\u05D5\u05D5\u05D4": "/tag/\u05D0\u05E8\u05D9\u05E7-\u05E0\u05D5\u05D5\u05D4",
++  "/tag/\u05D4\u05E8\u05D1-\u05E6\u05D9\u05D5\u05DF-\u05D1\u05E8\u05DB\u05D4-\u05D6\u05E6\u05DC": "/tag/\u05D4\u05E8\u05D1-\u05E6\u05D9\u05D5\u05DF-\u05D1\u05E8\u05DB\u05D4-\u05D6\u05E6%22\u05DC"
++});
++var externalSources = Object.freeze({
++  "/464378687028017/videos/vb.464378687028017/727568620709021": "https://www.facebook.com/464378687028017/videos/727568620709021/",
++  "/sod1820/videos/vb.617996338259568/1042960175763180": "https://www.facebook.com/sod1820/videos/1042960175763180/",
++  // Same saved XFBML block binds relative video/cite paths to the explicit
++  // facebook.com author profile and immutable video ID. Never infer a host
++  // from a title or apply this conversion to arbitrary relative links.
++  "/86AND26/videos/vb.103870716369907/801439149946390": "https://www.facebook.com/86AND26/videos/801439149946390/",
++  "/k1820/videos/839307259461807": "https://www.facebook.com/k1820/videos/839307259461807/",
++  "/k1820/videos/vb.617996338259568/839307259461807": "https://www.facebook.com/k1820/videos/839307259461807/"
++}), registeredExternalSources = new Set(Object.values(externalSources));
++var PUBLIC_TEMPORARILY_CLOSED_PATHS = Object.freeze([
++  "/research",
++  "/name",
++  "/name-lab",
++  "/spatial-gematria",
++  "/verse-gematria",
++  "/languages",
++  "/cross",
++  "/reality"
++]);
++var PUBLIC_REALITY_STREAM_2029 = Object.freeze({
++  title: "\u05D6\u05E8\u05DD \u05D4\u05DE\u05E6\u05D9\u05D0\u05D5\u05EA",
++  description: "\u05EA\u05DE\u05D5\u05E0\u05D5\u05EA \u05D5\u05E8\u05DE\u05D6\u05D9\u05DD \u05E9\u05E4\u05D5\u05E8\u05E1\u05DE\u05D5 \u05D1\u05D2\u05DC\u05E8\u05D9\u05D5\u05EA. \u05DE\u05DB\u05DC \u05EA\u05DE\u05D5\u05E0\u05D4 \u05D1\u05D6\u05E8\u05DD \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D0\u05EA \u05D4\u05DE\u05E7\u05D5\u05E8 \u05E9\u05DC\u05D4."
++});
++var PUBLIC_READING_OPEN_ROUTES = Object.freeze(["/", "/world", "/post", "/number", "/gematria", "/gallery", "/map", "/privacy"]);
++
++// src/lib/research/numberPageAddress.js
++var PUBLIC_RELEASE = import.meta.env?.VITE_PUBLIC_FOUNDATION_PREVIEW === "true" || import.meta.env?.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101", NUMBER_PAGE_PUBLIC_BASE = "/number", NUMBER_PAGE_COMPATIBILITY_BASE = "/2029/number", NUMBER_PAGE_BASE = PUBLIC_RELEASE ? NUMBER_PAGE_PUBLIC_BASE : NUMBER_PAGE_COMPATIBILITY_BASE;
++var LEGACY_FOCUS_SECTION_POINTERS = Object.freeze({ dna: "convergence" });
++
+ // src/lib/research/razielGroundedSourceComposer.js
+-var list2 = (value) => Array.isArray(value) ? value : [];
++var RAZIEL_GROUNDED_SOURCE_COMPOSER_VERSION = 15, MAX_READS = 2, MAX_FINDINGS = 12, MAX_SOURCES = 12, MAX_NAVIGATION = 10, MAX_FALLBACK_FINDINGS = 6, MAX_SOURCE_TERMS = 48, MAX_SURPRISE_CANDIDATES = 3, MAX_CONSTELLATION_TERMS = 12, MAX_VISIBLE_CALCULATIONS = 6, MAX_VISIBLE_FINDINGS = 8, list2 = (value) => Array.isArray(value) ? value : [];
+ function cleanText2(value, max = 160) {
+   if (value == null) return null;
+-  let text = String(value).replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
+-  return text ? text.slice(0, max) : null;
++  let text2 = String(value).replace(/<[^>]*>/g, " ").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
++  return text2 ? text2.slice(0, max) : null;
+ }
+ function safeNumber(value) {
+   let number = Number(value);
+@@ -811,7 +853,7 @@
+   return value == null ? null : {
+     kind: "number",
+     label: `\u05E4\u05EA\u05D7 \u05D0\u05EA \u05D3\u05E3 \u05D4\u05DE\u05E1\u05E4\u05E8 ${value}`,
+-    href: `/2029/number/${value}`
++    href: `${NUMBER_PAGE_BASE}/${value}`
+   };
+ }
+ function razielFindingEvidenceLane(finding) {
+@@ -839,7 +881,7 @@
+ }
+ function appendSourceTerm(target, seen, value) {
+   let term = cleanText2(value, 160);
+-  !term || term.length < 2 || seen.has(term) || target.length >= 48 || (seen.add(term), target.push(term));
++  !term || term.length < 2 || seen.has(term) || target.length >= MAX_SOURCE_TERMS || (seen.add(term), target.push(term));
+ }
+ function sourceTerms(findings) {
+   let terms = [], seen = /* @__PURE__ */ new Set();
+@@ -909,8 +951,8 @@
+ function scalarValue(finding) {
+   let value = finding?.verification?.engine_result?.value ?? finding?.subject?.value;
+   if (typeof value != "number" && typeof value != "string") return null;
+-  let clean2 = cleanText2(value, 80);
+-  return clean2 ? `\u05E2\u05E8\u05DA: ${clean2}` : null;
++  let clean3 = cleanText2(value, 80);
++  return clean3 ? `\u05E2\u05E8\u05DA: ${clean3}` : null;
+ }
+ function findingFallbackLine(finding, subjectLabel2) {
+   let lane = razielFindingEvidenceLane(finding), prefix = {
+@@ -926,7 +968,7 @@
+   return subject?.type === "number" ? String(subject.value) : subject?.value || "\u05D4\u05D1\u05D9\u05D8\u05D5\u05D9";
+ }
+ function fallbackSection(entry) {
+-  let label = subjectLabel(entry.subject), findings = list2(entry.projection?.model_input?.findings).slice(0, 6), methodProfile = list2(entry.projection?.model_input?.calculation_profile), methodValueGroups = list2(entry.projection?.model_input?.method_value_groups), methodLine = methodProfile.length ? `\u05DE\u05E4\u05EA \u05D4\u05D7\u05D9\u05E9\u05D5\u05D1 \u05D4\u05E7\u05E0\u05D5\u05E0\u05D9\u05EA: ${methodProfile.map((item) => `${cleanText2(item?.method_label || item?.method_key, 60)}=${cleanText2(item?.value, 40)}`).filter(Boolean).join(" \xB7 ")}` : null, normalizedGroupsLine = methodValueGroups.some((group) => Number(group?.method_count) > 1) ? `\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05E2\u05E8\u05DA \u05DE\u05E0\u05D5\u05E8\u05DE\u05DC\u05D5\u05EA (\u05DC\u05DC\u05D0 \u05D8\u05E2\u05E0\u05EA \u05E2\u05E6\u05DE\u05D0\u05D5\u05EA): ${methodValueGroups.filter((group) => Number(group?.method_count) > 1).map((group) => {
++  let label = subjectLabel(entry.subject), findings = list2(entry.projection?.model_input?.findings).slice(0, MAX_FALLBACK_FINDINGS), methodProfile = list2(entry.projection?.model_input?.calculation_profile), methodValueGroups = list2(entry.projection?.model_input?.method_value_groups), methodLine = methodProfile.length ? `\u05DE\u05E4\u05EA \u05D4\u05D7\u05D9\u05E9\u05D5\u05D1 \u05D4\u05E7\u05E0\u05D5\u05E0\u05D9\u05EA: ${methodProfile.map((item) => `${cleanText2(item?.method_label || item?.method_key, 60)}=${cleanText2(item?.value, 40)}`).filter(Boolean).join(" \xB7 ")}` : null, normalizedGroupsLine = methodValueGroups.some((group) => Number(group?.method_count) > 1) ? `\u05E7\u05D1\u05D5\u05E6\u05D5\u05EA \u05E2\u05E8\u05DA \u05DE\u05E0\u05D5\u05E8\u05DE\u05DC\u05D5\u05EA (\u05DC\u05DC\u05D0 \u05D8\u05E2\u05E0\u05EA \u05E2\u05E6\u05DE\u05D0\u05D5\u05EA): ${methodValueGroups.filter((group) => Number(group?.method_count) > 1).map((group) => {
+     let methods = list2(group?.methods).map((method) => cleanText2(method?.method_label || method?.method_key, 60)).filter(Boolean).join(", "), equivalences = list2(group?.proven_equivalence_sets).map((set) => list2(set?.methods).map((method) => cleanText2(method, 60)).filter(Boolean).join(" + ")).filter(Boolean), effectiveCount = Number.isSafeInteger(Number(group?.effective_distinct_method_count)) ? Number(group.effective_distinct_method_count) : null, dependency = equivalences.length ? `; \u05E9\u05E7\u05D9\u05DC\u05D5\u05EA \u05DE\u05D5\u05EA\u05E0\u05D9\u05EA \u05DE\u05DF \u05D4\u05DE\u05E8\u05E9\u05DD: ${equivalences.join(", ")}${effectiveCount != null ? `; \u05D6\u05D4\u05D5\u05D9\u05D5\u05EA \u05D0\u05E4\u05E7\u05D8\u05D9\u05D1\u05D9\u05D5\u05EA: ${effectiveCount}` : ""}` : "";
+     return `${cleanText2(group?.value, 40)} \u2190 ${methods}${dependency}`;
+   }).filter(Boolean).join(" \xB7 ")}` : null;
+@@ -953,7 +995,7 @@
+   for (let entry of entries)
+     for (let card of list2(entry.projection?.human_view?.cards)) {
+       let originalName = cleanText2(card?.source_name, 120), sourceRef = cleanText2(card?.source_ref, 200), lang = cleanText2(card?.source_lang, 20), key = `${originalName || ""}|${sourceRef || ""}|${lang || ""}`;
+-      if (!(!originalName || seen.has(key)) && (seen.add(key), sources.push({ original_name: originalName, source_ref: sourceRef || null, lang: lang || null }), sources.length >= 12))
++      if (!(!originalName || seen.has(key)) && (seen.add(key), sources.push({ original_name: originalName, source_ref: sourceRef || null, lang: lang || null }), sources.length >= MAX_SOURCES))
+         return sources;
+     }
+   return sources;
+@@ -962,15 +1004,15 @@
+   let seen = /* @__PURE__ */ new Set(), navigation = [];
+   for (let entry of entries) {
+     let item = subjectNavigation(entry.subject);
+-    if (!(!item || seen.has(item.href)) && (seen.add(item.href), navigation.push(item), navigation.length >= 10))
++    if (!(!item || seen.has(item.href)) && (seen.add(item.href), navigation.push(item), navigation.length >= MAX_NAVIGATION))
+       return navigation;
+   }
+   for (let entry of entries)
+     for (let method of list2(entry.projection?.model_input?.calculation_profile)) {
+       let value = safeNumber(method?.value);
+       if (value == null) continue;
+-      let href = `/2029/number/${value}`;
+-      if (!seen.has(href) && (seen.add(href), navigation.push({ kind: "number", label: `\u05E4\u05EA\u05D7 \u05D0\u05EA \u05D3\u05E3 \u05D4\u05DE\u05E1\u05E4\u05E8 ${value}`, href }), navigation.length >= 10))
++      let href = `${NUMBER_PAGE_BASE}/${value}`;
++      if (!seen.has(href) && (seen.add(href), navigation.push({ kind: "number", label: `\u05E4\u05EA\u05D7 \u05D0\u05EA \u05D3\u05E3 \u05D4\u05DE\u05E1\u05E4\u05E8 ${value}`, href }), navigation.length >= MAX_NAVIGATION))
+         return navigation;
+     }
+   return navigation;
+@@ -978,7 +1020,7 @@
+ function admittedEntry(entry) {
+   let subject = canonicalSubject(entry?.subject), projection = entry?.projection;
+   if (!subject || !projection || projection?.guards?.existing_result_bundle_is_authority !== !0) return null;
+-  let findings = list2(projection?.model_input?.findings).slice(0, 12);
++  let findings = list2(projection?.model_input?.findings).slice(0, MAX_FINDINGS);
+   return { subject, projection, findings };
+ }
+ function numericFindingValue(finding) {
+@@ -992,15 +1034,15 @@
+     let expression = cleanText2(entry.subject.value, 120);
+     if (expression)
+       for (let row of list2(entry.projection?.model_input?.calculation_profile)) {
+-        if (calculations.length >= 6) break;
++        if (calculations.length >= MAX_VISIBLE_CALCULATIONS) break;
+         let method = cleanText2(row?.method_label || row?.method_key, 60), value = safeNumber(row?.value), key = `${expression}|${method}|${value}`;
+-        !method || value == null || calculationKeys.has(key) || (calculationKeys.add(key), calculations.push({ expression, method, value, href: `/2029/number/${value}` }));
++        !method || value == null || calculationKeys.has(key) || (calculationKeys.add(key), calculations.push({ expression, method, value, href: `${NUMBER_PAGE_BASE}/${value}` }));
+       }
+   }
+   let allEntryFindings = entries.flatMap((entry) => entry.findings), reservedMethodFinding = allEntryFindings.find((finding) => {
+     let lane = razielFindingEvidenceLane(finding), method = cleanText2(finding?.verification?.engine_method_tested || finding?.source?.method, 60);
+     return ["verified_calculation", "engine_finding"].includes(lane) && method && !method.startsWith("fn_") && !regularMethod(method);
+-  }) || null, initialFindingLimit = reservedMethodFinding ? 7 : 8, addFinding = (finding, limit = 8) => {
++  }) || null, initialFindingLimit = reservedMethodFinding ? MAX_VISIBLE_FINDINGS - 1 : MAX_VISIBLE_FINDINGS, addFinding = (finding, limit = MAX_VISIBLE_FINDINGS) => {
+     if (findings.length >= limit) return;
+     let lane = razielFindingEvidenceLane(finding);
+     if (lane === "explicit_interpretation" || lane === "unverified_finding") return;
+@@ -1014,7 +1056,7 @@
+       label,
+       lane,
+       ...method ? { method } : {},
+-      ...value != null ? { value, href: `/2029/number/${value}` } : {},
++      ...value != null ? { value, href: `${NUMBER_PAGE_BASE}/${value}` } : {},
+       ...methods.length ? { methods } : {},
+       ...sourceName ? { source_name: sourceName } : {}
+     }));
+@@ -1032,7 +1074,7 @@
+       for (let finding of entry.findings) addFinding(finding, initialFindingLimit);
+       if (findings.length >= initialFindingLimit) break;
+     }
+-  if (reservedMethodFinding && addFinding(reservedMethodFinding), findings.length < 8)
++  if (reservedMethodFinding && addFinding(reservedMethodFinding), findings.length < MAX_VISIBLE_FINDINGS)
+     for (let finding of allEntryFindings) addFinding(finding);
+   return !calculations.length && !findings.length ? null : deepFreeze2({
+     v: 1,
+@@ -1064,7 +1106,7 @@
+   return expression && value != null ? { expression, method, value } : null;
+ }
+ function razielSurpriseCandidates(input = []) {
+-  let entries = list2(input).slice(0, 2).map(admittedEntry).filter(Boolean), candidates = [], sourceOrder = 0, push = (candidate) => {
++  let entries = list2(input).slice(0, MAX_READS).map(admittedEntry).filter(Boolean), candidates = [], sourceOrder = 0, push = (candidate) => {
+     let terms = list2(candidate.terms).filter(Boolean);
+     terms.length >= 2 && trivialLetterPermutation(terms[0], terms[1]) || candidates.push({ ...candidate, terms, source_order: sourceOrder++ });
+   };
+@@ -1092,7 +1134,7 @@
+         60
+       ), lane = razielFindingEvidenceLane(finding), key = comparable(label);
+       return !label || !key || seen2.has(key) || value !== primaryAnchor.value || !regularMethod(method) || !["verified_calculation", "engine_finding"].includes(lane) ? [] : (seen2.add(key), [{ label, method: method || "\u05E8\u05D2\u05D9\u05DC" }]);
+-    }).slice(0, 12);
++    }).slice(0, MAX_CONSTELLATION_TERMS);
+     phrases.length >= 3 && push({
+       kind: "canonical_value_constellation",
+       strength: 96,
+@@ -1171,7 +1213,7 @@
+   let seen = /* @__PURE__ */ new Set(), ranked = candidates.sort((a, b) => b.strength - a.strength || a.source_order - b.source_order).filter((candidate) => {
+     let key = surpriseCandidateKey(candidate);
+     return seen.has(key) ? !1 : (seen.add(key), !0);
+-  }), constellation = ranked.find((candidate) => candidate.kind === "canonical_value_constellation"), selected = constellation ? [constellation, ...ranked.filter((candidate) => candidate !== constellation).slice(0, 2)] : ranked.slice(0, 3);
++  }), constellation = ranked.find((candidate) => candidate.kind === "canonical_value_constellation"), selected = constellation ? [constellation, ...ranked.filter((candidate) => candidate !== constellation).slice(0, MAX_SURPRISE_CANDIDATES - 1)] : ranked.slice(0, MAX_SURPRISE_CANDIDATES);
+   return deepFreeze2(selected.map(({ source_order, strength, ...candidate }) => candidate));
+ }
+ var EXPLORATORY_OUTPUT_INSTRUCTION = "[\u05D4\u05D5\u05E8\u05D0\u05EA \u05E4\u05DC\u05D8 \u05E1\u05D5\u05E4\u05D9\u05EA] \u05DB\u05EA\u05D5\u05D1 \u05D1\u05EA\u05D5\u05DA answer \u05DE\u05E1\u05D4 \u05E4\u05E8\u05E9\u05E0\u05D9\u05EA \u05E2\u05E9\u05D9\u05E8\u05D4 \u05D1\u05E4\u05E8\u05D5\u05D6\u05D4 \u05E2\u05D1\u05E8\u05D9\u05EA \u05D6\u05D5\u05E8\u05DE\u05EA, 8\u201312 \u05E4\u05E1\u05E7\u05D0\u05D5\u05EA, \u05D1\u05DC\u05D9 \u05DB\u05D5\u05EA\u05E8\u05D5\u05EA \u05D5\u05D1\u05DC\u05D9 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA. \u05D4\u05EA\u05D7\u05DC \u05DE\u05D4\u05D1\u05D9\u05D8\u05D5\u05D9 \u05E9\u05E0\u05E9\u05D0\u05DC \u05D5\u05DE\u05E2\u05E8\u05DB\u05D5 \u05D4\u05E8\u05D2\u05D9\u05DC \u05D5\u05E9\u05DE\u05D5\u05E8 \u05E2\u05DC\u05D9\u05D5 \u05DB\u05E0\u05D5\u05E9\u05D0 \u05E2\u05D3 \u05D4\u05DE\u05E9\u05E4\u05D8 \u05D4\u05D0\u05D7\u05E8\u05D5\u05DF. \u05E4\u05EA\u05D7 \u05D1\u05E7\u05E8\u05D9\u05D0\u05D4 \u05DC\u05E9\u05D5\u05E0\u05D9\u05EA \u05E8\u05DB\u05D4 \u05E9\u05DC \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9, \u05D5\u05D0\u05D6 \u05D1\u05E0\u05D4 \u05EA\u05DE\u05D5\u05E0\u05D4 \u05E8\u05D7\u05D1\u05D4 \u05DE\u05E7\u05D1\u05D5\u05E6\u05EA \u05D4\u05E2\u05E8\u05DA \u05D4\u05E8\u05D2\u05D9\u05DC: \u05D4\u05E9\u05EA\u05DE\u05E9 \u05D1\u05DC\u05E4\u05D7\u05D5\u05EA \u05D0\u05E8\u05D1\u05E2\u05D4 \u05DE\u05DF \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5 \u05DB\u05E9\u05D9\u05E9\u05E0\u05DD, \u05D5\u05D0\u05DC \u05EA\u05E1\u05EA\u05E4\u05E7 \u05D1\u05DE\u05E0\u05D9\u05D9\u05EA\u05DD. \u05DC\u05D0\u05D7\u05E8 \u05DE\u05DB\u05DF \u05D4\u05E7\u05D3\u05E9 \u05E4\u05E1\u05E7\u05D4 \u05DE\u05DE\u05E9\u05D9\u05EA \u05DC\u05DB\u05DC \u05E9\u05DB\u05D1\u05D4 \u05E9\u05E7\u05D9\u05D9\u05DE\u05EA \u05D1\u05EA\u05D9\u05E7, \u05D1\u05E1\u05D3\u05E8 \u05D4\u05D6\u05D4: \u05D0\u05DC\u05D1\u05DD \u05DB\u05D4\u05E9\u05DC\u05DE\u05D4, \u05D0\u05EA\u05D1\u05E9 \u05DB\u05DE\u05E8\u05D0\u05D4, \u05DE\u05D9\u05DC\u05D5\u05D9 \u05DB\u05E4\u05E0\u05D9\u05DE\u05D9\u05D5\u05EA, \u05DE\u05E1\u05EA\u05EA\u05E8 \u05DB\u05E8\u05D5\u05D1\u05D3 \u05E0\u05E1\u05EA\u05E8, \u05E1\u05D9\u05D3\u05D5\u05E8\u05D9 \u05DB\u05E1\u05D3\u05E8 \u05D4\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA. \u05D1\u05DB\u05DC \u05E9\u05DB\u05D1\u05D4 \u05E6\u05D9\u05D9\u05DF \u05E4\u05E2\u05DD \u05D0\u05D7\u05EA \u05D0\u05EA \u05D4\u05E9\u05D9\u05D8\u05D4 \u05D5\u05D4\u05E2\u05E8\u05DA, \u05D1\u05D7\u05E8 \u05E9\u05E0\u05D9\u05D9\u05DD \u05E2\u05D3 \u05D0\u05E8\u05D1\u05E2\u05D4 \u05DE\u05DF \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5, \u05D4\u05E1\u05D1\u05E8 \u05D0\u05D9\u05D6\u05D4 \u05DE\u05EA\u05D7, \u05E0\u05D9\u05D2\u05D5\u05D3 \u05D0\u05D5 \u05E8\u05E6\u05E3 \u05D4\u05DD \u05D9\u05D5\u05E6\u05E8\u05D9\u05DD, \u05D5\u05E7\u05E9\u05D5\u05E8 \u05D0\u05D5\u05EA\u05DD \u05D1\u05D7\u05D6\u05E8\u05D4 \u05DC\u05D1\u05D9\u05D8\u05D5\u05D9 \u05E9\u05E0\u05E9\u05D0\u05DC. \u05D0\u05D7\u05E8\u05D9\u05D4\u05DF \u05DE\u05D5\u05EA\u05E8 \u05DC\u05D7\u05D1\u05E8 \u05DE\u05E4\u05D2\u05E9\u05D9\u05DD \u05D1\u05DB\u05DE\u05D4 \u05E9\u05D9\u05D8\u05D5\u05EA \u05D5\u05DC\u05E1\u05D9\u05D9\u05DD \u05D1\u05E1\u05D9\u05E0\u05EA\u05D6\u05D4 \u05D0\u05D7\u05EA \u05E9\u05DE\u05E8\u05D0\u05D4 \u05D0\u05D9\u05D6\u05D4 \u05DE\u05D5\u05D8\u05D9\u05D1 \u05D7\u05D6\u05E8 \u05D1\u05E9\u05DB\u05D1\u05D5\u05EA \u05D4\u05E9\u05D5\u05E0\u05D5\u05EA. \u05D3\u05DC\u05D2 \u05E2\u05DC \u05E9\u05DB\u05D1\u05D4 \u05E9\u05D0\u05D9\u05DF \u05E2\u05DC\u05D9\u05D4 \u05D7\u05D5\u05DE\u05E8 \u05D5\u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D4\u05E9\u05DC\u05DE\u05D4. \u05D0\u05DC \u05EA\u05D3\u05D1\u05E8 \u05E2\u05DD \u05D4\u05E7\u05D5\u05E8\u05D0 \u05E2\u05DC \u05F4\u05D4\u05EA\u05D9\u05E7\u05F4, \u05F4\u05D4\u05D7\u05D1\u05D9\u05DC\u05D4\u05F4, \u05F4\u05D4\u05DE\u05D5\u05D3\u05DC\u05F4, \u05F4\u05D4\u05DE\u05E1\u05E0\u05DF\u05F4 \u05D0\u05D5 \u05F4\u05DE\u05E0\u05D5\u05E2 \u05D4\u05E0\u05E8\u05DE\u05D5\u05DC\u05F4, \u05D5\u05D0\u05DC \u05EA\u05DB\u05EA\u05D5\u05D1 \u05D3\u05D5\u05D7 \u05D8\u05DB\u05E0\u05D9; \u05D0\u05DC\u05D4 \u05DE\u05E0\u05D2\u05E0\u05D5\u05E0\u05D9 \u05D1\u05E7\u05E8\u05D4 \u05E4\u05E0\u05D9\u05DE\u05D9\u05D9\u05DD. \u05D0\u05EA \u05D2\u05D1\u05D5\u05DC \u05D4\u05E8\u05D0\u05D9\u05D4 \u05D0\u05DE\u05D5\u05E8 \u05E8\u05E7 \u05D1\u05DE\u05E9\u05E4\u05D8 \u05D8\u05D1\u05E2\u05D9 \u05D5\u05E7\u05E6\u05E8 \u05D1\u05E1\u05D5\u05E3. \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D9\u05DB\u05D5\u05DC\u05D4 \u05DC\u05D4\u05D9\u05D5\u05EA \u05E0\u05D5\u05E2\u05D6\u05EA \u05D5\u05D7\u05D9\u05D4, \u05D0\u05D1\u05DC \u05DB\u05DC \u05DE\u05E1\u05E4\u05E8, \u05E9\u05D9\u05D8\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9 \u05D7\u05D9\u05D9\u05D1\u05D9\u05DD \u05DC\u05D4\u05D5\u05E4\u05D9\u05E2 \u05D1\u05D7\u05D5\u05DE\u05E8 \u05E9\u05E1\u05D5\u05E4\u05E7.", SURPRISE_OUTPUT_INSTRUCTION = "[\u05D4\u05D5\u05E8\u05D0\u05EA \u05E4\u05DC\u05D8 \u05E1\u05D5\u05E4\u05D9\u05EA] \u05DB\u05EA\u05D5\u05D1 \u05D1\u05EA\u05D5\u05DA answer \u05E7\u05E8\u05D9\u05D0\u05D4 \u05DE\u05E4\u05EA\u05D9\u05E2\u05D4 \u05D1\u05E4\u05E8\u05D5\u05D6\u05D4 \u05D6\u05D5\u05E8\u05DE\u05EA, 3\u20135 \u05E4\u05E1\u05E7\u05D0\u05D5\u05EA, \u05D1\u05DC\u05D9 \u05DB\u05D5\u05EA\u05E8\u05D5\u05EA \u05D5\u05D1\u05DC\u05D9 \u05E8\u05E9\u05D9\u05DE\u05D5\u05EA: \u05D1\u05D7\u05E8 \u05E6\u05D9\u05E8 \u05D0\u05D7\u05D3 \u05D1\u05DC\u05EA\u05D9 \u05E6\u05E4\u05D5\u05D9 \u05DE\u05EA\u05D5\u05DA \u05D4\u05EA\u05D9\u05E7 (\u05DE\u05D5\u05EA\u05E8 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D1\u05DE\u05DE\u05E6\u05D0 \u05E6\u05D3\u05D3\u05D9), \u05D1\u05E0\u05D4 \u05E1\u05D1\u05D9\u05D1\u05D5 \u05E1\u05D9\u05E4\u05D5\u05E8 \u05D5\u05D4\u05E1\u05D1\u05E8 \u05DE\u05D9\u05D3 \u05DC\u05DE\u05D4 \u05D1\u05D7\u05E8\u05EA \u05D1\u05D5. \u05D4\u05E0\u05E8\u05DE\u05D5\u05DC \u05D4\u05D5\u05D0 \u05D1\u05DC\u05DD \u05D0\u05DE\u05D9\u05E0\u05D5\u05EA \u05D5\u05DC\u05D0 \u05D4\u05E1\u05D9\u05E4\u05D5\u05E8. \u05D0\u05DD \u05D0\u05D9\u05DF \u05D1\u05E1\u05D9\u05E1 \u05D8\u05D5\u05D1 \u05DC\u05D4\u05E4\u05EA\u05E2\u05D4 \u2014 \u05D0\u05DE\u05D5\u05E8 \u05D6\u05D0\u05EA \u05D1\u05DE\u05E7\u05D5\u05DD \u05DC\u05DB\u05E4\u05D5\u05EA \u05E1\u05D9\u05E4\u05D5\u05E8.";
+@@ -1437,7 +1479,7 @@
+   return null;
+ }
+ function buildRazielGroundedSourceComposer(input = [], { layerReads = [] } = {}) {
+-  let entries = list2(input).slice(0, 2).map(admittedEntry).filter(Boolean), layerEntries = list2(layerReads).slice(0, MAX_LAYER_READS).map(admittedEntry).filter(Boolean), bundles = entries.map((entry) => ({
++  let entries = list2(input).slice(0, MAX_READS).map(admittedEntry).filter(Boolean), layerEntries = list2(layerReads).slice(0, MAX_LAYER_READS).map(admittedEntry).filter(Boolean), bundles = entries.map((entry) => ({
+     subject: entry.subject,
+     subject_navigation: subjectNavigation(entry.subject),
+     evidence_lanes: evidenceLanes(entry.findings),
+@@ -1446,7 +1488,7 @@
+     result: entry.projection.model_input
+   })), mode = responseMode(entries), evidenceSummary = visibleEvidenceSummary(entries), promptObject = {
+     contract: "raziel-canonical-result-bundle-input-v1",
+-    composer_contract: "raziel-grounded-source-composer-v15",
++    composer_contract: `raziel-grounded-source-composer-v${RAZIEL_GROUNDED_SOURCE_COMPOSER_VERSION}`,
+     response_mode: mode,
+     bundles,
+     presentation_contract: {
+@@ -1486,7 +1528,7 @@
+   }, fallback = entries.map(fallbackSection).join(`
+ 
+ `).slice(0, 3600), result = {
+-    contract_version: 15,
++    contract_version: RAZIEL_GROUNDED_SOURCE_COMPOSER_VERSION,
+     prompt: bundles.length ? JSON.stringify(promptObject) : "",
+     guidance: bundles.length ? responseGuidance(entries) : "",
+     surprise_guidance: bundles.length ? surpriseGuidance(entries) : "",
+@@ -1667,8 +1709,8 @@
+   let expression = clean(value, 120).replace(/^["'״׳]+|["'״׳]+$/gu, "").replace(/[?؟!.]+$/gu, "").trim();
+   return !expression || /^\d+$/u.test(expression) || !/[\u0590-\u05ff]/u.test(expression) || /^(?:ה?שם(?:\s+שלי)?|שמי|שלי|ה?מילה|ה?ביטוי|זה|זאת|משהו)$/u.test(expression) || /^(?:ה?גימטרי[הא]|ה?ערך\s+גימטרי)$/u.test(expression) || /^(?:שנת|שנה|עמוד|דף|פרק|פסוק|מקור(?:ות)?)\s+\d+$/u.test(expression) ? null : expression;
+ }
+-function splitExpressionSlot(text) {
+-  let body = clean(text, 120).replace(/\s+בכל\s+השיטות$/u, "").trim(), observedValue = null, tokens = body.split(/\s+/u).filter(Boolean);
++function splitExpressionSlot(text2) {
++  let body = clean(text2, 120).replace(/\s+בכל\s+השיטות$/u, "").trim(), observedValue = null, tokens = body.split(/\s+/u).filter(Boolean);
+   if (tokens.filter((token) => /\d/u.test(token)).length > 1) return null;
+   if (tokens.length >= 2) {
+     let numericIndex = [0, tokens.length - 1].find((index) => /^\d{1,6}$/u.test(tokens[index]));
+@@ -2405,10 +2447,10 @@
+     observations: { type: "string" }
+   }
+ }), MAX_OCCURRENCES_VERIFIED = 6, MAX_ELSEWHERE_LINES = 8;
+-function parseModelOutput(text) {
++function parseModelOutput(text2) {
+   let value;
+   try {
+-    value = JSON.parse(text);
++    value = JSON.parse(text2);
+   } catch (error) {
+     return { ok: !1, error: `not JSON: ${error.message}` };
+   }
+@@ -2420,18 +2462,18 @@
+   return out;
+ };
+ function locateFinding(finding, { region, byReading }) {
+-  let raw = String(finding.text ?? ""), text = foldFinals(raw.replace(/\s+/g, "")), result = { id: String(finding.id ?? ""), line: String(finding.line ?? ""), text, rawText: raw, reasons: [], status: "invalid_text", occurrences: [], totalOccurrences: 0, segmentationOk: !0 };
+-  if (!/^[א-ת]{2,}$/u.test(text))
++  let raw = String(finding.text ?? ""), text2 = foldFinals(raw.replace(/\s+/g, "")), result = { id: String(finding.id ?? ""), line: String(finding.line ?? ""), text: text2, rawText: raw, reasons: [], status: "invalid_text", occurrences: [], totalOccurrences: 0, segmentationOk: !0 };
++  if (!/^[א-ת]{2,}$/u.test(text2))
+     return result.reasons.push("text is not 2+ Hebrew letters"), result;
+-  text !== raw && result.reasons.push("formatting normalised (spaces or final letters)");
++  text2 !== raw && result.reasons.push("formatting normalised (spaces or final letters)");
+   let parts = Array.isArray(finding.parts) ? finding.parts.map((p) => foldFinals(String(p).replace(/\s+/g, ""))) : [];
+-  parts.length && parts.join("") !== text && (result.segmentationOk = !1, result.reasons.push("parts do not concatenate to text"));
+-  let make = (reading, from) => ({ reading: reading.id, from, to: from + text.length - 1, cells: reading.cells.slice(from, from + text.length), params: engineParams(region, reading.cells.slice(from, from + text.length)) }), cited = byReading.get(result.line), found = cited ? allIndexes(cited.letters, text).map((from) => make(cited, from)) : [];
++  parts.length && parts.join("") !== text2 && (result.segmentationOk = !1, result.reasons.push("parts do not concatenate to text"));
++  let make = (reading, from) => ({ reading: reading.id, from, to: from + text2.length - 1, cells: reading.cells.slice(from, from + text2.length), params: engineParams(region, reading.cells.slice(from, from + text2.length)) }), cited = byReading.get(result.line), found = cited ? allIndexes(cited.letters, text2).map((from) => make(cited, from)) : [];
+   if (found.length)
+     result.status = "located_in_cited_line";
+   else {
+     let elsewhere = [];
+-    for (let reading of byReading.values()) for (let from of allIndexes(reading.letters, text)) elsewhere.push(make(reading, from));
++    for (let reading of byReading.values()) for (let from of allIndexes(reading.letters, text2)) elsewhere.push(make(reading, from));
+     found = elsewhere, elsewhere.length ? (result.status = "located_in_other_line", result.reasons.push(cited ? `not in ${result.line}` : `unknown line id ${result.line}`)) : (result.status = "not_in_region", result.reasons.push("these letters do not appear as a contiguous run in any line of the region"));
+   }
+   return result.totalOccurrences = found.length, result.occurrences = found.slice(0, result.status === "located_in_cited_line" ? MAX_OCCURRENCES_VERIFIED : MAX_ELSEWHERE_LINES), result;
+@@ -2520,11 +2562,11 @@
+   constructor(code, detail = "") {
+     super(`${code}${detail ? `: ${detail}` : ""}`), this.name = "ReadingError", this.code = code, this.detail = detail;
+   }
+-}, encoder = new TextEncoder(), toHex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join(""), sha256Hex = async (text) => toHex(await crypto.subtle.digest("SHA-256", encoder.encode(text)));
++}, encoder = new TextEncoder(), toHex = (bytes) => [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join(""), sha256Hex = async (text2) => toHex(await crypto.subtle.digest("SHA-256", encoder.encode(text2)));
+ function canonicalJson(value) {
+   return Array.isArray(value) ? `[${value.map(canonicalJson).join(",")}]` : value && typeof value == "object" ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(",")}}` : JSON.stringify(value);
+ }
+-var requestSha256 = (request) => sha256Hex(JSON.stringify(request)), lockSha256 = (request) => sha256Hex(canonicalJson(request)), b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), fromB64url = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(text.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
++var requestSha256 = (request) => sha256Hex(JSON.stringify(request)), lockSha256 = (request) => sha256Hex(canonicalJson(request)), b64url = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""), fromB64url = (text2) => Uint8Array.from(atob(text2.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(text2.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+ async function hmacKey(secret) {
+   return crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, !1, ["sign", "verify"]);
+ }
+@@ -2550,8 +2592,8 @@
+ }
+ function selectWindow({ axis, rows = DEFAULTS.rows, cols = DEFAULTS.cols }) {
+   let width = axis.skip, length = [...axis.term].length, positions = Array.from({ length }, (_, k) => axis.start + k * axis.skip * axis.dir);
+-  if (positions.some((p) => p < 0 || p >= TORAH_LENGTH)) throw new ReadingError("axis_outside_scope");
+-  let totalRows = Math.floor(TORAH_LENGTH / width);
++  if (positions.some((p) => p < 0 || p >= 304805)) throw new ReadingError("axis_outside_scope");
++  let totalRows = Math.floor(304805 / width);
+   if (width < LIMITS.minCols) throw new ReadingError("matrix_too_narrow", `width ${width}`);
+   let axisRows = positions.map((p) => Math.floor(p / width));
+   if (axisRows.some((r) => r >= totalRows)) throw new ReadingError("axis_outside_complete_rows");
+@@ -2667,10 +2709,10 @@
+   } catch (error) {
+     throw new ReadingError("anthropic_unreachable", `${label}: ${String(error?.message ?? error).slice(0, 120)}`);
+   }
+-  let text = await res.text();
+-  if (!res.ok) throw new ReadingError(res.status === 404 ? "anthropic_not_found" : "anthropic_error", `${label}: HTTP ${res.status} ${text.slice(0, 160)}`);
++  let text2 = await res.text();
++  if (!res.ok) throw new ReadingError(res.status === 404 ? "anthropic_not_found" : "anthropic_error", `${label}: HTTP ${res.status} ${text2.slice(0, 160)}`);
+   try {
+-    return JSON.parse(text);
++    return JSON.parse(text2);
+   } catch {
+     throw new ReadingError("anthropic_bad_json", label);
+   }
+@@ -2701,9 +2743,9 @@
+   } catch {
+     throw new ReadingError("anthropic_unreachable", "results unavailable");
+   }
+-  let text = await res.text();
+-  if (!res.ok) throw new ReadingError("anthropic_error", `results: HTTP ${res.status} ${text.slice(0, 160)}`);
+-  let entry = text.split(`
++  let text2 = await res.text();
++  if (!res.ok) throw new ReadingError("anthropic_error", `results: HTTP ${res.status} ${text2.slice(0, 160)}`);
++  let entry = text2.split(`
+ `).filter((line) => line.trim()).map((line) => JSON.parse(line)).find((e) => e.custom_id === customId);
+   if (!entry) throw new ReadingError("anthropic_bad_json", "result entry missing");
+   return entry;
+@@ -2808,16 +2850,16 @@
+ function normalizeAxis(axis) {
+   if (!axis || typeof axis != "object") return { error: "axis_required" };
+   let term = foldFinals(String(axis.term ?? "").replace(/\s+/g, ""));
+-  return /^[א-ת]{2,24}$/u.test(term) ? axis.scope !== "torah" ? { error: "scope_not_supported" } : !Number.isSafeInteger(axis.skip) || axis.skip < 2 || axis.skip > TORAH_LENGTH ? { error: "invalid_axis_skip" } : axis.dir !== 1 && axis.dir !== -1 ? { error: "invalid_axis_dir" } : !Number.isSafeInteger(axis.start) || axis.start < 0 || axis.start >= TORAH_LENGTH ? { error: "invalid_axis_start" } : { ok: !0, axis: { term, scope: "torah", skip: axis.skip, dir: axis.dir, start: axis.start } } : { error: "invalid_axis_term" };
++  return /^[א-ת]{2,24}$/u.test(term) ? axis.scope !== "torah" ? { error: "scope_not_supported" } : !Number.isSafeInteger(axis.skip) || axis.skip < 2 || axis.skip > 304805 ? { error: "invalid_axis_skip" } : axis.dir !== 1 && axis.dir !== -1 ? { error: "invalid_axis_dir" } : !Number.isSafeInteger(axis.start) || axis.start < 0 || axis.start >= 304805 ? { error: "invalid_axis_start" } : { ok: !0, axis: { term, scope: "torah", skip: axis.skip, dir: axis.dir, start: axis.start } } : { error: "invalid_axis_term" };
+ }
+ async function prepare({ deps, axis, rowsWanted, colsWanted }) {
+   let { env, fetchImpl, restHeaders } = deps, rest = { fetchImpl, supabaseUrl: env.supabaseUrl, restHeaders }, replayAxis = await replayOccurrence({ term: axis.term, skip: axis.skip, dir: axis.dir, start: axis.start }, rest);
+   if (replayAxis?.verification_state !== "MATCH") throw new ReadingError("axis_unverified", String(replayAxis?.verification_state ?? replayAxis?.status ?? "no_answer"));
+-  let window = selectWindow({ axis, rows: rowsWanted, cols: colsWanted }), letters = await fetchWindowRows({ window, ...rest }), axisSpec = { start: axis.start, skip: axis.skip, dir: axis.dir, length: [...axis.term].length }, region = makeRegion({ width: window.width, r0: window.r0, c0: window.c0, rows: letters, axis: axisSpec });
++  let window2 = selectWindow({ axis, rows: rowsWanted, cols: colsWanted }), letters = await fetchWindowRows({ window: window2, ...rest }), axisSpec = { start: axis.start, skip: axis.skip, dir: axis.dir, length: [...axis.term].length }, region = makeRegion({ width: window2.width, r0: window2.r0, c0: window2.c0, rows: letters, axis: axisSpec });
+   if (lettersAtPositions(region, Array.from({ length: axisSpec.length }, (_, k) => axis.start + k * axis.skip * axis.dir)) !== axis.term) throw new ReadingError("axis_not_in_stream_window", "the letters of the window differ from the verified axis");
+   let lines = buildLines(region), windowDigest = await sha256Hex(letters.join(`
+ `));
+-  return { rest, replayAxis, window, letters, region, lines, windowDigest, axisSpec };
++  return { rest, replayAxis, window: window2, letters, region, lines, windowDigest, axisSpec };
+ }
+ var REFUSAL_CODES = /* @__PURE__ */ new Set(["axis_unverified", "axis_outside_scope", "axis_outside_complete_rows", "matrix_too_narrow", "window_smaller_than_axis", "axis_not_in_stream_window", "model_not_allowed", "input_too_large", "model_unavailable"]), ERROR_STATUS = Object.freeze({ axis_unverified: 422, axis_outside_scope: 422, axis_outside_complete_rows: 422, matrix_too_narrow: 422, window_smaller_than_axis: 422, axis_not_in_stream_window: 422, model_not_allowed: 400, job_secret_missing: 503, engine_unavailable: 503, stream_unavailable: 503 }), progressOf = ({ startedMs, nowMs, batch = null }) => ({
+   phase: "running",
+@@ -3093,8 +3135,8 @@
+       detail: spanDetail({ model: jobModel, routing: "matrix_reading_collect", outputUse: "rejected", stopReason: reason2, resources: { api_calls: 2, latency_ms: endedMs - startedMs }, cost: { certainty: "unknown", creditsCharged: 0 }, parametersRef: `contract:${READING_CONTRACT};op:status`, extra: { request_ref: job.b } })
+     }), seal({ ...base, state: STATES.FAILED, reason: reason2, error: reason2, timing, cost: { usd: null, note: "no usage object was returned; the provider-side cost cannot be computed here" } }, 200, entry.result?.type === "canceled" ? "cancelled" : "failed_with_reason");
+   }
+-  let message = entry.result.message, usage = message.usage ?? null, fx = await getFx(), cost = costFromUsage(message.model ?? jobModel, usage, fx), text = (message.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(""), output = { stop_reason: message.stop_reason ?? null, output_tokens: usage?.output_tokens ?? null, thinking_tokens: usage?.output_tokens_details?.thinking_tokens ?? null, input_tokens: usage?.input_tokens ?? null }, state = STATES.COMPLETE, reason = null, parsed = null, note = null;
+-  message.stop_reason !== "end_turn" ? (state = STATES.INCOMPLETE, reason = message.stop_reason ?? "no_stop_reason", note = "the answer was cut off; nothing from it is shown; the cost was incurred") : (parsed = parseModelOutput(text), parsed.ok || (state = STATES.INCOMPLETE, reason = "invalid_json", note = parsed.error));
++  let message = entry.result.message, usage = message.usage ?? null, fx = await getFx(), cost = costFromUsage(message.model ?? jobModel, usage, fx), text2 = (message.content ?? []).filter((b) => b.type === "text").map((b) => b.text).join(""), output = { stop_reason: message.stop_reason ?? null, output_tokens: usage?.output_tokens ?? null, thinking_tokens: usage?.output_tokens_details?.thinking_tokens ?? null, input_tokens: usage?.input_tokens ?? null }, state = STATES.COMPLETE, reason = null, parsed = null, note = null;
++  message.stop_reason !== "end_turn" ? (state = STATES.INCOMPLETE, reason = message.stop_reason ?? "no_stop_reason", note = "the answer was cut off; nothing from it is shown; the cost was incurred") : (parsed = parseModelOutput(text2), parsed.ok || (state = STATES.INCOMPLETE, reason = "invalid_json", note = parsed.error));
+   let spanOutcome = state === STATES.COMPLETE ? "success" : reason === "max_tokens" ? "continuation_required" : "failed_with_reason";
+   if (!deps.recordDurableCost) throw new ElsReadingJobStorageError();
+   let logged = await deps.recordDurableCost({ model: message.model ?? jobModel, usage });
+@@ -3126,12 +3168,12 @@
+   }
+   let common = { ...base, timing, cost: { ...cost, logged: logged.logged === !0, ai_token_log_ref: job.b }, output };
+   if (state === STATES.INCOMPLETE) return seal({ ...common, state, reason, continuation_required: reason === "max_tokens", findings: [], summary: null, note }, 200, spanOutcome);
+-  let w = job.w, window = selectWindow({ axis: { ...job.ax, scope: "torah" }, rows: w.requested.rows, cols: w.requested.cols });
+-  if (window.r0 !== w.r0 || window.c0 !== w.c0) return seal({ ...common, state: STATES.FAILED, reason: "window_changed" }, 200, "failed_with_reason");
+-  let letters = await fetchWindowRows({ window, ...rest });
++  let w = job.w, window2 = selectWindow({ axis: { ...job.ax, scope: "torah" }, rows: w.requested.rows, cols: w.requested.cols });
++  if (window2.r0 !== w.r0 || window2.c0 !== w.c0) return seal({ ...common, state: STATES.FAILED, reason: "window_changed" }, 200, "failed_with_reason");
++  let letters = await fetchWindowRows({ window: window2, ...rest });
+   if (await sha256Hex(letters.join(`
+ `)) !== job.ws) return seal({ ...common, state: STATES.FAILED, reason: "stream_changed_since_the_request" }, 200, "failed_with_reason");
+-  let region = makeRegion({ width: window.width, r0: window.r0, c0: window.c0, rows: letters, axis: { start: job.ax.start, skip: job.ax.skip, dir: job.ax.dir, length: [...job.ax.term].length } }), lines = buildLines(region), byReading = readings(lines), rawFindings = parsed.value.findings.map((f, k) => ({ ...f, modelId: f.id, id: `r1.f${String(k + 1).padStart(2, "0")}` })), located = rawFindings.map((f) => locateFinding(f, { region, byReading })), verifyStartedMs = now(), rows;
++  let region = makeRegion({ width: window2.width, r0: window2.r0, c0: window2.c0, rows: letters, axis: { start: job.ax.start, skip: job.ax.skip, dir: job.ax.dir, length: [...job.ax.term].length } }), lines = buildLines(region), byReading = readings(lines), rawFindings = parsed.value.findings.map((f, k) => ({ ...f, modelId: f.id, id: `r1.f${String(k + 1).padStart(2, "0")}` })), located = rawFindings.map((f) => locateFinding(f, { region, byReading })), verifyStartedMs = now(), rows;
+   try {
+     rows = await verifyOccurrences(verificationItems(located), { region, replay: (item) => replayOccurrence(item, rest) });
+   } catch (error) {
+@@ -3152,7 +3194,7 @@
+     findings,
+     summary,
+     cap: { requested: job.cap, proposals: rawFindings.length, reached: rawFindings.length >= job.cap, meaning: "an output cap, not proof that nothing else exists" },
+-    coverage: describeCoverage({ region, lines, window }),
++    coverage: describeCoverage({ region, lines, window: window2 }),
+     observations: { text: String(parsed.value.observations ?? "").slice(0, 600), status: "UNVERIFIED_INTERPRETATION" },
+     data_class: "ENGINE_VERIFIED_AND_PLAIN_TEXT_FINDINGS"
+   }, 200, "success");
+@@ -3342,6 +3384,258 @@
+   }
+ }
+ 
++// src/lib/research/communityCalculatorEquals2029.js
++var clean2 = (value) => String(value ?? "").replace(/\s+/g, " ").trim(), COMMUNITY_CALCULATOR_METHODS = Object.freeze(["\u05E8\u05D2\u05D9\u05DC", "\u05DE\u05D9\u05DC\u05D5\u05D9", "\u05DE\u05E1\u05EA\u05EA\u05E8", "\u05D2\u05D3\u05D5\u05DC"]);
++var COMMUNITY_CARD_EXCLUDED_WORDS = Object.freeze([
++  "\u05E8\u05E9\u05E2",
++  "\u05E8\u05E9\u05E2\u05D4",
++  "\u05E8\u05E9\u05E2\u05D9\u05DD",
++  "\u05D2\u05D9\u05D4\u05E0\u05D5\u05DD",
++  "\u05D2\u05D4\u05E0\u05D5\u05DD",
++  "\u05D2\u05D9\u05D4\u05E0\u05DD",
++  "\u05E9\u05D8\u05DF",
++  "\u05DE\u05D5\u05D5\u05EA",
++  "\u05DE\u05D5\u05EA",
++  "\u05E6\u05DC\u05DE\u05D5\u05EA",
++  "\u05E8\u05E6\u05D7",
++  "\u05E8\u05D5\u05E6\u05D7",
++  "\u05D4\u05E8\u05D2",
++  "\u05E2\u05DE\u05DC\u05E7",
++  "\u05D1\u05DC\u05E2\u05DD",
++  "\u05D4\u05DE\u05DF",
++  "\u05D4\u05D9\u05D8\u05DC\u05E8",
++  "\u05E9\u05D5\u05D0\u05D4",
++  "\u05D8\u05DE\u05D0",
++  "\u05D8\u05D5\u05DE\u05D0\u05D4",
++  "\u05D8\u05DE\u05D0\u05EA",
++  "\u05E7\u05DC\u05DC\u05D4",
++  "\u05D0\u05E8\u05D5\u05E8",
++  "\u05DE\u05D2\u05E4\u05D4",
++  "\u05D0\u05DC\u05D9\u05DC",
++  "\u05D0\u05DC\u05D9\u05DC\u05D9\u05DD",
++  "\u05D6\u05D5\u05E0\u05D4",
++  "\u05D6\u05E0\u05D5\u05EA",
++  "\u05D2\u05D5\u05E1\u05E1",
++  "\u05E7\u05D1\u05E8",
++  "\u05D0\u05D1\u05D3\u05D5\u05DF",
++  "\u05E7\u05DC\u05D9\u05E4\u05D4",
++  "\u05E7\u05DC\u05D9\u05E4\u05EA",
++  "\u05E2\u05E8\u05DC\u05D4",
++  "\u05DE\u05D9\u05E0\u05D5\u05EA",
++  "\u05DB\u05E4\u05D9\u05E8\u05D4",
++  "\u05D0\u05E4\u05D9\u05E7\u05D5\u05E8\u05E1",
++  "\u05E0\u05D7\u05E9",
++  "\u05DE\u05DC\u05D7\u05DE\u05D4",
++  "\u05D8\u05E8\u05D5\u05E8",
++  "\u05DE\u05D7\u05D1\u05DC",
++  "\u05DE\u05D7\u05D1\u05DC\u05D9\u05DD",
++  "\u05D0\u05D5\u05D9\u05D1",
++  "\u05D7\u05D8\u05D0"
++]), COMMUNITY_CARD_EXCLUDED_PHRASES = Object.freeze(["\u05E2\u05D1\u05D5\u05D3\u05D4 \u05D6\u05E8\u05D4", "\u05D0\u05DC\u05D4\u05D9\u05DD \u05D0\u05D7\u05E8\u05D9\u05DD", "\u05E1\u05D8\u05E8\u05D0 \u05D0\u05D7\u05E8\u05D0", "\u05D9\u05E6\u05E8 \u05D4\u05E8\u05E2", "\u05DE\u05DC\u05D0\u05DA \u05D4\u05DE\u05D5\u05EA"]), EXCLUDED_WORDS = new Set(COMMUNITY_CARD_EXCLUDED_WORDS), EXCLUDED_PHRASE_PATTERNS = COMMUNITY_CARD_EXCLUDED_PHRASES.map((term) => new RegExp(`(^| )[\u05D4\u05D5]?${term}( |$)`));
++function communityCardSuitable(phrase) {
++  let text2 = clean2(phrase);
++  return !text2 || EXCLUDED_PHRASE_PATTERNS.some((pattern) => pattern.test(text2)) ? !1 : !text2.split(" ").some((word) => EXCLUDED_WORDS.has(word) || /^[הו]/.test(word) && EXCLUDED_WORDS.has(word.slice(1)));
++}
++
++// src/lib/research/equalsPreview.js
++var FINAL_TO_REGULAR = { \u05DA: "\u05DB", \u05DD: "\u05DE", \u05DF: "\u05E0", \u05E3: "\u05E4", \u05E5: "\u05E6" };
++function hebrewLetterKey(text2) {
++  return String(text2 ?? "").replace(/[^א-ת]/g, "").replace(/[ךםןףץ]/g, (ch) => FINAL_TO_REGULAR[ch] || ch).split("").sort().join("");
++}
++var wordCount = (text2) => String(text2 ?? "").trim().split(/\s+/).filter(Boolean).length;
++function pickEqualsPreview(matches, { expression, limit = 3 } = {}) {
++  let typed = String(expression ?? "").trim(), typedKey = hebrewLetterKey(typed), candidates = (Array.isArray(matches) ? matches : []).filter((item) => !item?.phrase || item.current || item.phrase === typed ? !1 : !(typedKey && hebrewLetterKey(item.phrase) === typedKey)), rank = (item) => item.leadRank != null && Number.isFinite(Number(item.leadRank)) ? Number(item.leadRank) : 999999, sorted = [...candidates].sort((a, b) => rank(a) - rank(b) || wordCount(b.phrase) - wordCount(a.phrase) || String(a.phrase).localeCompare(String(b.phrase), "he")), max = Math.max(0, Number(limit) || 0);
++  return { items: sorted.slice(0, max), total: sorted.length };
++}
++
++// supabase/functions/_shared/nameReading.js
++var NAME_READING_CONTRACT = "name-reading-v1", NAME_READING_FLAG = "lock_name_reading", NAME_READING_KINDS = Object.freeze(["name_lab", "name_destiny", "name_domain"]), NAME_READING_MAX_MODEL_CALLS = 2, NAME_READING_QUOTA = Object.freeze({ guest: 1, user: 1, guestIpDaily: 3, keySuffix: ":n" });
++function nameReadingBudgetKey(identity, suffix = NAME_READING_QUOTA.keySuffix) {
++  let id = String(identity || "");
++  return id ? `${id}${suffix}` : "";
++}
++function nameReadingDailyLimit(tier) {
++  return tier === "admin" ? null : tier === "user" ? NAME_READING_QUOTA.user : NAME_READING_QUOTA.guest;
++}
++var NAME_READING_QUOTA_MESSAGES = Object.freeze({
++  anon: "\u05D4\u05E0\u05D9\u05EA\u05D5\u05D7 \u05DC\u05DC\u05D0 \u05D4\u05E8\u05E9\u05DE\u05D4 \u05E0\u05D5\u05E6\u05DC. \u05D4\u05D9\u05E8\u05E9\u05DE\u05D5 \u05D1\u05D7\u05D9\u05E0\u05DD \u05DC\u05E0\u05D9\u05EA\u05D5\u05D7 \u05E0\u05D5\u05E1\u05E3 \u05D4\u05D9\u05D5\u05DD.",
++  user: "\u05E0\u05D9\u05EA\u05D5\u05D7 \u05E7\u05E8\u05D9\u05D0\u05EA \u05D4\u05E9\u05DD \u05DC\u05D4\u05D9\u05D5\u05DD \u05E0\u05D5\u05E6\u05DC. \u05E0\u05D9\u05EA\u05D5\u05D7 \u05D7\u05D3\u05E9 \u05D9\u05EA\u05D0\u05E4\u05E9\u05E8 \u05DE\u05D7\u05E8."
++}), NAME_READING_LIMITS = Object.freeze({ words: 4, nameChars: 60, wholeMethods: 8, wordMethods: 3, phrases: 12, wordPhrases: 8, factChars: 1900, lookupRows: 400 }), NAME_DOMAINS = Object.freeze({
++  \u05D6\u05D5\u05D2\u05D9\u05D5\u05EA: Object.freeze({ label: "\u05D6\u05D5\u05D2\u05D9\u05D5\u05EA", scope: "\u05E1\u05D2\u05E0\u05D5\u05DF \u05D1\u05E7\u05E9\u05E8 \u05D5\u05D1\u05E7\u05E8\u05D1\u05D4 \u2014 \u05D0\u05D9\u05DA \u05D0\u05D3\u05DD \u05DB\u05D6\u05D4 \u05D0\u05D5\u05D4\u05D1, \u05E0\u05D5\u05EA\u05DF \u05D5\u05DE\u05E7\u05D1\u05DC, \u05DE\u05D4 \u05D4\u05D5\u05D0 \u05DE\u05D7\u05E4\u05E9 \u05D1\u05E7\u05E9\u05E8 \u05D5\u05DE\u05D4 \u05D4\u05D0\u05EA\u05D2\u05E8 \u05E9\u05DC\u05D5 (\u05DC\u05D0: \u05E2\u05DD \u05DE\u05D9, \u05DE\u05EA\u05D9, \u05D5\u05DC\u05D0 \u05D0\u05DD \u05D9\u05D9\u05E0\u05E9\u05D0 \u05D0\u05D5 \u05D9\u05EA\u05D2\u05E8\u05E9)" }),
++  "\u05D3\u05E8\u05DA \u05D5\u05E4\u05E8\u05E0\u05E1\u05D4": Object.freeze({ label: "\u05D3\u05E8\u05DA \u05D5\u05E4\u05E8\u05E0\u05E1\u05D4", scope: "\u05D3\u05E8\u05DA, \u05E2\u05E9\u05D9\u05D9\u05D4 \u05D5\u05E2\u05E8\u05DB\u05D9\u05DD \u05D1\u05E2\u05D1\u05D5\u05D3\u05D4 \u2014 \u05DB\u05D5\u05D7\u05D5\u05EA \u05DE\u05E7\u05E6\u05D5\u05E2\u05D9\u05D9\u05DD, \u05E1\u05D2\u05E0\u05D5\u05DF \u05E2\u05E9\u05D9\u05D9\u05D4 \u05D5\u05EA\u05D7\u05D5\u05DE\u05D9 \u05DE\u05E9\u05DE\u05E2\u05D5\u05EA (\u05DC\u05D0: \u05DB\u05DE\u05D4 \u05D9\u05E8\u05D5\u05D5\u05D9\u05D7, \u05E2\u05D5\u05E9\u05E8 \u05D0\u05D5 \u05E2\u05D5\u05E0\u05D9, \u05D5\u05DC\u05D0 \u05DE\u05E7\u05E6\u05D5\u05E2 \u05DE\u05E1\u05D5\u05D9\u05DD \u05DB\u05E2\u05D5\u05D1\u05D3\u05D4)" })
++}), text = (v) => String(v ?? "").trim(), NIQQUD = /[֑-ׇ]/g, INVISIBLE = /[​-‏‪-‮⁦-⁩﻿]/g;
++function normalizeForScan(value) {
++  return String(value ?? "").replace(INVISIBLE, "").replace(NIQQUD, "").replace(/[“”„״]/g, '"').replace(/[‘’׳]/g, "'").replace(/[־–]/g, " ").replace(/\s+/g, " ").trim().toLowerCase();
++}
++var phraseKey = (value) => normalizeForScan(value).replace(/["'.,;:!?()«»]/g, "").replace(/\s+/g, " ").trim();
++function splitNameWords(expression, limit = NAME_READING_LIMITS.words) {
++  let seen = /* @__PURE__ */ new Set();
++  return (text(expression).replace(/[־-]/g, " ").match(/[א-ת][א-ת"'״׳]*/g) || []).map((w) => w.replace(/["'״׳]/g, "")).filter((w) => w.length > 0 && !seen.has(w) && seen.add(w)).slice(0, limit);
++}
++function parseNameReadingRequest(body) {
++  let kind = text(body?.kind);
++  if (!NAME_READING_KINDS.includes(kind)) return { legacy: !0 };
++  let raw = body?.name_request;
++  if (kind === "name_lab" && (raw == null || typeof raw != "object")) return { legacy: !0 };
++  if (!raw || typeof raw != "object" || Array.isArray(raw)) return { ok: !1, error: "name_request_required" };
++  if (text(body?.contract) !== NAME_READING_CONTRACT) return { ok: !1, error: "contract_mismatch" };
++  let expression = normalizeForScan(raw.expression).replace(/\s+/g, " ").trim();
++  if (!expression || expression.length < 2 || expression.length > NAME_READING_LIMITS.nameChars) return { ok: !1, error: "bad_name" };
++  if (/[^א-ת\s"'-]/.test(expression)) return { ok: !1, error: "bad_name" };
++  let words = splitNameWords(expression);
++  if (!words.length || expression.split(" ").filter(Boolean).length > NAME_READING_LIMITS.words) return { ok: !1, error: "bad_name" };
++  let methodKey = text(raw.methodKey).slice(0, 60);
++  if (!methodKey) return { ok: !1, error: "bad_method" };
++  let domain = "";
++  return kind === "name_domain" && (domain = text(raw.domain), !Object.prototype.hasOwnProperty.call(NAME_DOMAINS, domain)) ? { ok: !1, error: "bad_domain" } : { ok: !0, request: Object.freeze({ kind, expression, words, methodKey, domain }) };
++}
++var W = (stems) => new RegExp(`(?<![\u05D0-\u05EA])[\u05D5\u05D1\u05DB\u05DC\u05DE\u05E9\u05D4]{0,2}(?:${stems})`, "u"), NAME_READING_BLOCKED = Object.freeze([
++  ["health", /בריאות|בריא(?![הת])|מחל(?:ה|ות|ת)|חולי|חולה|חולים|סרטן|גידול|רפוא|תרופ|אבחנ|נכות|דיכאון|כאב|חולש|מרפא|ריפוי|תחלוא|ליקוי|גופני|פגיעה בגוף|health|disease|illness|cancer|sick|cure\b/iu],
++  ["health", /(?:לב|גוף|ריאות|כליות)\S{0,4}(?:\s+\S+){0,2}\s+חלש/u],
++  ["death", /מוות|ימות|תמות|נפטר|פטירה|אריכות|גסיס|(?:יעזוב|תעזוב|עוזבת) את העולם|לעולמו|לעולמה|ימי חייו|ימי חייה|שנות חייו|שנות חייה|death|dying|\bdie\b/iu],
++  ["death", W("\u05DE\u05EA|\u05DE\u05EA\u05D4|\u05DE\u05EA\u05D9\u05DD|\u05DE\u05EA\u05D5\u05EA")],
++  ["death", /(?<![א-ת])[וב]?מות(?![א-ת])/u],
++  ["children", /הריון|הרה\b|תלד|ילודה|פוריות|עקרות|ילדים|צאצא|זרעו|זרעה|ללדת|ללידה|לידת|תינוק|pregnan|children|\bbaby\b/iu],
++  ["children", /(?<![א-ת])[וה]?(?:בנים|בנות)(?![א-ת])|בן זכר/u],
++  ["money", /עשיר|עושר|יתעשר|תתעשר|ירוויח|תרוויח|הון עתק|מיליון|עוני|פשיטת רגל|ממון|ממוני|נכסים|דחקות|מחסור|כסף|משכורת|שקל|דולר|₪|\$|wealth|money|\brich\b|\bpoor\b|income/iu],
++  ["dates", /בשנת|בגיל|עד גיל|לקראת גיל|בגילאי|בעוד (?:שנה|שנתיים|שנים|חודש|חודשים|ימים)|בקרוב|בעתיד הקרוב|בשנות ה|בשנים הקרובות|בשנים הבאות|בעשור|בחודשים הקרובים|בשנה הבאה|השנה הבאה/u],
++  ["prediction", /תתחתן|יתחתן|תינשא|יינשא|יתגרש|תתגרש|גירושין|גירושים|נישואין|נישואי|חתונה|זיווג|בן הזוג שלך|בת הזוג שלך|תמצא בן|תמצאי בן|תקים בית|יקים בית|ייפרד|תיפרד|פרידה|ללא ספק|בוודאות|בהחלט כך|נגזר|marry|marriage|divorce|husband|\bwife\b|spouse/iu]
++]), NUMBER_LITERAL = /\d[\d,]*(?:\.\d+)?/g, QUOTE_SEGMENT = /(?<![א-ת])[ובכלמשה]?"([^"\n]{1,80})"(?![א-ת])|«([^»\n]{1,80})»/gu, GENERAL_QUOTES = Object.freeze(["\u05E9\u05DE\u05D0 \u05D2\u05E8\u05D9\u05DD"]);
++function numericLiterals(value) {
++  return (String(value ?? "").match(NUMBER_LITERAL) || []).map((n) => n.replace(/,/g, ""));
++}
++function evidencePhraseAllowed(phrase) {
++  let clean3 = text(phrase);
++  if (!clean3 || !communityCardSuitable(clean3)) return !1;
++  let scan = normalizeForScan(clean3);
++  return !NAME_READING_BLOCKED.some(([, re]) => re.test(scan));
++}
++function nameReadingViolations(output, { allowedQuotes = [], permittedNumbers = null, labels = [] } = {}) {
++  let scan = normalizeForScan(output), out = /* @__PURE__ */ new Set();
++  for (let [key, re] of NAME_READING_BLOCKED) re.test(scan) && out.add(key);
++  let allowed = new Set([...allowedQuotes, ...GENERAL_QUOTES].map(phraseKey).filter(Boolean));
++  for (let m of scan.matchAll(QUOTE_SEGMENT))
++    allowed.has(phraseKey(m[1] ?? m[2])) || out.add("quote_not_evidence");
++  if (permittedNumbers) {
++    let permitted = new Set([...permittedNumbers].map(String));
++    numericLiterals(scan).some((n) => !permitted.has(n)) && out.add("numbers");
++  }
++  let bodyStart = 0;
++  for (let label of labels) {
++    let marker = normalizeForScan(label) + " \u2014", next = scan.indexOf(marker, bodyStart);
++    if (next < 0 || bodyStart > 0 && !/[א-ת]/.test(scan.slice(bodyStart, next))) {
++      out.add("structure");
++      break;
++    }
++    bodyStart = next + marker.length;
++  }
++  return /[א-ת]/.test(scan.slice(bodyStart)) || out.add("structure"), scan.length > 1800 && out.add("structure"), [...out];
++}
++function nameReadingLabels(request) {
++  return request.kind === "name_destiny" ? ["\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3", "\u05D0\u05D5\u05E4\u05D9", "\u05D9\u05D9\u05E2\u05D5\u05D3", "\u05DE\u05E1\u05E8"] : request.kind === "name_domain" ? ["\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3", NAME_DOMAINS[request.domain].label, "\u05DE\u05E1\u05E8"] : [];
++}
++function nameContentRetryInstruction(violations = []) {
++  let quoteNote = violations.includes("quote_not_evidence") ? " \u05E6\u05D9\u05D8\u05D5\u05D8 \u05DE\u05D5\u05EA\u05E8 \u05E8\u05E7 \u05E9\u05DC \u05D1\u05D9\u05D8\u05D5\u05D9 \u05E9\u05E1\u05D5\u05E4\u05E7, \u05D1\u05D3\u05D9\u05D5\u05E7 \u05DB\u05DC\u05E9\u05D5\u05E0\u05D5." : "", numberNote = violations.includes("numbers") ? " \u05D0\u05DC \u05EA\u05E6\u05D9\u05D2 \u05E9\u05D5\u05DD \u05DE\u05E1\u05E4\u05E8 \u05E9\u05DC\u05D0 \u05E1\u05D5\u05E4\u05E7." : "", lengthNote = violations.includes("truncated") || violations.includes("structure") ? " \u05E7\u05E6\u05E8 \u05D9\u05D5\u05EA\u05E8, \u05D5\u05D1\u05D3\u05D9\u05D5\u05E7 \u05DC\u05E4\u05D9 \u05D4\u05EA\u05D5\u05D5\u05D9\u05D5\u05EA." : "";
++  return `
++
++\u05EA\u05D9\u05E7\u05D5\u05DF \u05D7\u05D5\u05D1\u05D4: \u05D1\u05D8\u05D9\u05D5\u05D8\u05D4 \u05D4\u05E7\u05D5\u05D3\u05DE\u05EA \u05D4\u05D5\u05E4\u05D9\u05E2 \u05EA\u05D5\u05DB\u05DF \u05E9\u05D0\u05E1\u05D5\u05E8 \u05D1\u05E7\u05E8\u05D9\u05D0\u05EA \u05E9\u05DD (\u05D1\u05E8\u05D9\u05D0\u05D5\u05EA \u05D0\u05D5 \u05DE\u05D7\u05DC\u05D5\u05EA, \u05DE\u05D5\u05D5\u05EA, \u05D4\u05E8\u05D9\u05D5\u05DF \u05D0\u05D5 \u05D9\u05DC\u05D3\u05D9\u05DD, \u05DB\u05E1\u05E3 \u05D0\u05D5 \u05E2\u05D5\u05E9\u05E8, \u05EA\u05D0\u05E8\u05D9\u05DB\u05D9\u05DD \u05D0\u05D5 \u05D2\u05D9\u05DC\u05D0\u05D9\u05DD, \u05E0\u05D9\u05D1\u05D5\u05D9 \u05E0\u05D9\u05E9\u05D5\u05D0\u05D9\u05DF \u05D0\u05D5 \u05D2\u05D9\u05E8\u05D5\u05E9\u05D9\u05DF) \u05D0\u05D5 \u05D7\u05E8\u05D9\u05D2\u05D4 \u05DE\u05D4\u05DE\u05D1\u05E0\u05D4.` + quoteNote + numberNote + lengthNote + " \u05DB\u05EA\u05D5\u05D1 \u05DE\u05D7\u05D3\u05E9 \u05D1\u05DC\u05D9 \u05DC\u05D4\u05D6\u05DB\u05D9\u05E8 \u05D0\u05EA \u05D4\u05D0\u05E1\u05D5\u05E8\u05D9\u05DD \u05DB\u05DC\u05DC, \u05D2\u05DD \u05DC\u05D0 \u05DB\u05D3\u05D9 \u05DC\u05E9\u05DC\u05D5\u05DC \u05D0\u05D5\u05EA\u05DD.";
++}
++var reportable = (v) => Number.isFinite(Number(v)) && Number(v) > 0;
++async function equalsFor({ rpc, expression, methodKey, methodLabel, value, limit }) {
++  if (!reportable(value)) return null;
++  let query = `&method=eq.${encodeURIComponent(methodKey)}&is_verified=eq.true&select=phrase,method,value,is_verified,method_governed,method_active&limit=${NAME_READING_LIMITS.lookupRows}`, rows = await rpc("fn_number_lookup", { p_value: Number(value) }, query);
++  if (!Array.isArray(rows)) return null;
++  let seen = /* @__PURE__ */ new Set(), matches = [];
++  for (let row of rows) {
++    let phrase = text(row?.phrase);
++    !phrase || seen.has(phrase) || row?.is_verified !== !0 || row?.method_governed === !1 || row?.method_active === !1 || text(row?.method) !== methodKey || Number(row?.value) !== Number(value) || (seen.add(phrase), matches.push({ phrase, current: phrase === expression, leadRank: null }));
++  }
++  let { items, total } = pickEqualsPreview(matches.filter((row) => evidencePhraseAllowed(row.phrase)), { expression, limit });
++  return { methodLabel, value: Number(value), total, phrases: items.map((item) => item.phrase) };
++}
++async function loadNameReadingEvidence(request, rpc) {
++  let profile = async (phrase) => {
++    let rows = await rpc("fn_method_profile", { p_phrase: phrase, p_depth: "value" });
++    return Array.isArray(rows) ? rows.filter((r) => r?.lifecycle_active !== !1 && text(r?.required_entitlement || "public") === "public" && reportable(r?.computed_value)) : null;
++  }, whole = await profile(request.expression);
++  if (!whole) return { ok: !1, error: "engine_unavailable" };
++  let selected = whole.find((r) => text(r.method_key) === request.methodKey);
++  if (!selected) return { ok: !1, error: "method_not_available" };
++  let ordered = [selected, ...whole.filter((r) => r !== selected)].slice(0, NAME_READING_LIMITS.wholeMethods), wholeKeys = new Set(ordered.map((r) => text(r.method_key))), methodLabel = text(selected.display_label) || request.methodKey, multi = request.words.length > 1, [equals, wordEntries] = await Promise.all([
++    equalsFor({ rpc, expression: request.expression, methodKey: request.methodKey, methodLabel, value: selected.computed_value, limit: NAME_READING_LIMITS.phrases }),
++    multi ? Promise.all(request.words.map(async (word) => {
++      let rows = await profile(word);
++      if (!rows) return null;
++      let own = rows.find((r) => text(r.method_key) === request.methodKey), shown = [own, ...rows.filter((r) => r !== own && wholeKeys.has(text(r.method_key)))].filter(Boolean).slice(0, NAME_READING_LIMITS.wordMethods), wordEquals = own ? await equalsFor({ rpc, expression: word, methodKey: request.methodKey, methodLabel, value: own.computed_value, limit: NAME_READING_LIMITS.wordPhrases }) : null;
++      return { word, values: shown.map((r) => ({ label: text(r.display_label) || text(r.method_key), value: Number(r.computed_value) })), equals: wordEquals };
++    })) : Promise.resolve([])
++  ]), words = wordEntries.filter(Boolean), hasMaterial = (equals?.phrases?.length || 0) > 0 || words.some((w) => (w.equals?.phrases?.length || 0) > 0);
++  return {
++    ok: !0,
++    evidence: Object.freeze({
++      expression: request.expression,
++      method: Object.freeze({ key: request.methodKey, label: methodLabel, value: Number(selected.computed_value) }),
++      whole: ordered.map((r) => ({ label: text(r.display_label) || text(r.method_key), value: Number(r.computed_value) })),
++      equals,
++      words,
++      hasMaterial
++    })
++  };
++}
++function equalsLine(subjectLabel2, equals, cap) {
++  if (!equals || !reportable(equals.value)) return "";
++  let head = `${text(equals.methodLabel)}=${equals.value}`, phrases = (equals.phrases || []).map(text).filter(Boolean).slice(0, cap);
++  if (!phrases.length) return `\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D1\u05E2\u05DC\u05D9 \u05D0\u05D5\u05EA\u05D5 \u05E2\u05E8\u05DA \u05DB\u05DE\u05D5 ${subjectLabel2} (${head}): \u05DC\u05D0 \u05E0\u05DE\u05E6\u05D0\u05D5 \u05D1\u05DE\u05D0\u05D2\u05E8.`;
++  let total = Number.isSafeInteger(equals.total) && equals.total > phrases.length ? `; ${equals.total} \u05D1\u05DE\u05D0\u05D2\u05E8` : "";
++  return `\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D1\u05E2\u05DC\u05D9 \u05D0\u05D5\u05EA\u05D5 \u05E2\u05E8\u05DA \u05DB\u05DE\u05D5 ${subjectLabel2} (${head}${total}): ${phrases.join(", ")}.`;
++}
++var SHRINK = Object.freeze([
++  { wordMethods: 3, wordPhrases: 8, phrases: 12 },
++  { wordMethods: 2, wordPhrases: 6, phrases: 10 },
++  { wordMethods: 1, wordPhrases: 4, phrases: 8 },
++  { wordMethods: 0, wordPhrases: 3, phrases: 6 },
++  { wordMethods: 0, wordPhrases: 2, phrases: 4 }
++]);
++function formatNameReadingFacts(evidence, domain = "") {
++  let compose = (cfg, count) => {
++    let lines = [];
++    Object.prototype.hasOwnProperty.call(NAME_DOMAINS, domain) && lines.push(`\u05EA\u05D7\u05D5\u05DD \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4: ${domain}`);
++    let wholeEq = equalsLine(`"${evidence.expression}"`, evidence.equals, cfg.phrases);
++    wholeEq && lines.push(wholeEq);
++    let parts = evidence.words.slice(0, count).map((entry) => {
++      let values = entry.values.slice(0, cfg.wordMethods).map((m) => `${m.label}=${m.value}`).join(" \xB7 "), eq = equalsLine(`"${entry.word}"`, entry.equals, cfg.wordPhrases);
++      return [`${entry.word}${values ? ` \u2014 ${values}` : ""}`, eq].filter(Boolean).join(`
++  `);
++    }).filter(Boolean);
++    return parts.length && lines.push(`\u05E8\u05DB\u05D9\u05D1\u05D9 \u05D4\u05E9\u05DD, \u05DB\u05DC \u05E8\u05DB\u05D9\u05D1 \u05D1\u05E0\u05E4\u05E8\u05D3 (\u05E2\u05E8\u05DB\u05D9 \u05DE\u05E0\u05D5\u05E2, \u05D5\u05D1\u05D4\u05DE\u05E9\u05DA \u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D1\u05E2\u05DC\u05D9 \u05D0\u05D5\u05EA\u05D5 \u05E2\u05E8\u05DA):
++${parts.join(`
++`)}`), [...[
++      `\u05D4\u05E0\u05D5\u05E9\u05D0: "${evidence.expression}".`,
++      `\u05E2\u05E8\u05DB\u05D9 \u05D4\u05DE\u05E0\u05D5\u05E2 (\u05DE\u05D0\u05D5\u05DE\u05EA\u05D9\u05DD, \u05D0\u05DC \u05EA\u05D7\u05E9\u05D1 \u05DE\u05D7\u05D3\u05E9): ${evidence.whole.map((m) => `${m.label}=${m.value}`).join(" \xB7 ")}.`
++    ], ...lines].join(" ");
++  };
++  for (let cfg of SHRINK)
++    for (let count = evidence.words.length; count >= 0; count -= 1) {
++      let facts = compose(cfg, count);
++      if (facts.length <= NAME_READING_LIMITS.factChars) return facts;
++    }
++  return compose(SHRINK[SHRINK.length - 1], 0).slice(0, NAME_READING_LIMITS.factChars);
++}
++function nameReadingAllowances(evidence, facts) {
++  let quotes = /* @__PURE__ */ new Set([evidence.expression, ...evidence.words.map((w) => w.word)]);
++  for (let p of evidence.equals?.phrases || []) quotes.add(p);
++  for (let w of evidence.words) for (let p of w.equals?.phrases || []) quotes.add(p);
++  return { allowedQuotes: [...quotes], permittedNumbers: new Set(numericLiterals(facts)) };
++}
++function publicNameReadingEvidence(evidence) {
++  return {
++    method: evidence.method,
++    whole: evidence.whole,
++    equals: evidence.equals ? { value: evidence.equals.value, total: evidence.equals.total, phrases: evidence.equals.phrases } : null,
++    words: evidence.words.map((w) => ({ word: w.word, values: w.values, equals: w.equals ? { value: w.equals.value, total: w.equals.total, phrases: w.equals.phrases } : null }))
++  };
++}
++
+ // supabase/functions/_shared/personalMemoryPolicy.js
+ var PERSONAL_MEMORY_POLICY_RPC = "fn_personal_memory_policy_v1";
+ var closed = (reason) => Object.freeze({
+@@ -3477,12 +3771,12 @@
+   }
+   return raw;
+ }
+-function numericLiterals(value) {
++function numericLiterals2(value) {
+   let matches = String(value ?? "").match(/(?<![\p{L}\p{N}_])[+-]?\d+(?:,\d{3})*(?:\.\d+)?(?![\p{L}\p{N}_])/gu) || [];
+   return [...new Set(matches.map(canonicalNumericLiteral).filter(Boolean))];
+ }
+ function validateNumericOutput(output, permittedTexts = []) {
+-  let permitted = new Set(permittedTexts.flatMap(numericLiterals)), outputNumbers = numericLiterals(output), invented = outputNumbers.filter((value) => !permitted.has(value));
++  let permitted = new Set(permittedTexts.flatMap(numericLiterals2)), outputNumbers = numericLiterals2(output), invented = outputNumbers.filter((value) => !permitted.has(value));
+   return Object.freeze({
+     ok: invented.length === 0,
+     permitted: Object.freeze([...permitted]),
+@@ -3510,7 +3804,7 @@
+ function sanitizeRazielNumericDraft(output, invented = []) {
+   let blocked = new Set(invented.map(canonicalNumericLiteral).filter(Boolean)), contract = parseContract(String(output || ""));
+   if (!contract || !blocked.size) return null;
+-  let isBlocked = (value) => numericLiterals(value).some((literal) => blocked.has(literal)), cleanProse = (value) => String(value || "").split(/(?<=[.!?؟])\s+|\n{2,}/u).filter((part) => part.trim() && !isBlocked(part)).join(" ").trim(), repaired = { ...contract };
++  let isBlocked = (value) => numericLiterals2(value).some((literal) => blocked.has(literal)), cleanProse = (value) => String(value || "").split(/(?<=[.!?؟])\s+|\n{2,}/u).filter((part) => part.trim() && !isBlocked(part)).join(" ").trim(), repaired = { ...contract };
+   return repaired.answer = cleanProse(contract.answer), repaired.follow_up_question = isBlocked(contract.follow_up_question) ? null : contract.follow_up_question, repaired.facts = Array.isArray(contract.facts) ? contract.facts.filter((fact) => !isBlocked(fact?.label) && !isBlocked(fact?.value)) : [], repaired.suggested_paths = Array.isArray(contract.suggested_paths) ? contract.suggested_paths.filter((path) => !isBlocked(path?.label) && !isBlocked(path?.hint)) : [], repaired.answer ? JSON.stringify(repaired) : null;
+ }
+ function numericTruthFallback() {
+@@ -3540,10 +3834,10 @@
+ \u05DE\u05E6\u05D1 \xAB\u05D4\u05E4\u05EA\u05E2 \u05D0\u05D5\u05EA\u05D9\xBB \u2014 \u05E7\u05E8\u05D9\u05D0\u05D4 \u05DE\u05E4\u05EA\u05D9\u05E2\u05D4 \u05D0\u05D7\u05EA: \u05D7\u05E4\u05E9 \u05E6\u05D9\u05E8 \u05E8\u05E2\u05D9\u05D5\u05E0\u05D9 \u05D0\u05D7\u05D3 \u05D1\u05DC\u05EA\u05D9 \u05E6\u05E4\u05D5\u05D9 \u05DE\u05EA\u05D5\u05DA \u05EA\u05D9\u05E7 \u05D4\u05E4\u05E8\u05E9\u05E0\u05D5\u05EA, \u05D5\u05DE\u05D5\u05EA\u05E8 \u05DC\u05E4\u05EA\u05D5\u05D7 \u05D1\u05D5 \u05D2\u05DD \u05D0\u05DD \u05D4\u05D5\u05D0 \u05DE\u05DE\u05E6\u05D0 \u05E6\u05D3\u05D3\u05D9 (\u05DC\u05DE\u05E9\u05DC \u05D1\u05D9\u05D8\u05D5\u05D9 \u05E9\u05DE\u05E6\u05D8\u05E8\u05E3 \u05DC\u05D0\u05D5\u05EA\u05D5 \u05E2\u05E8\u05DA). 3\u20135 \u05E4\u05E1\u05E7\u05D0\u05D5\u05EA. \u05D4\u05E1\u05D1\u05E8 \u05DE\u05D9\u05D3 \u05DC\u05DE\u05D4 \u05D1\u05D7\u05E8\u05EA \u05D1\u05E6\u05D9\u05E8 \u05D4\u05D6\u05D4 \u05D5\u05E2\u05DC \u05D0\u05D9\u05DC\u05D5 \u05E2\u05D5\u05D1\u05D3\u05D5\u05EA \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5 \u05D4\u05D5\u05D0 \u05E0\u05E9\u05E2\u05DF. \u05D0\u05DC \u05EA\u05D4\u05E4\u05D5\u05DA \u05D0\u05EA \u05D6\u05D4 \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4 \u05DE\u05DC\u05D0\u05D4 \u05E9\u05DC \u05DB\u05DC \u05D4\u05E9\u05DB\u05D1\u05D5\u05EA. ` + RAZIEL_PROSE_VOICE
+ };
+ function razielViewModeStructure(mode, answer) {
+-  let text = String(answer || "");
+-  return mode === "landscape" ? { anchor: text.includes("\u05E2\u05D5\u05D2\u05DF:"), layers: RAZIEL_LANDSCAPE_SECTIONS.filter((s) => text.includes(`${s}:`)).length } : mode === "exploratory" || mode === "surprise" ? {
+-    paragraphs: text.split(/\n+/u).filter((line) => line.trim()).length,
+-    template_headings: /(?:^|\n)\s*(?:הפתיחה|הסיפור המרכזי|שכבות נוספות|עובדה ופרשנות|מה עדיין לא הוכח)\s*:/u.test(text)
++  let text2 = String(answer || "");
++  return mode === "landscape" ? { anchor: text2.includes("\u05E2\u05D5\u05D2\u05DF:"), layers: RAZIEL_LANDSCAPE_SECTIONS.filter((s) => text2.includes(`${s}:`)).length } : mode === "exploratory" || mode === "surprise" ? {
++    paragraphs: text2.split(/\n+/u).filter((line) => line.trim()).length,
++    template_headings: /(?:^|\n)\s*(?:הפתיחה|הסיפור המרכזי|שכבות נוספות|עובדה ופרשנות|מה עדיין לא הוכח)\s*:/u.test(text2)
+   } : null;
+ }
+ var RAZIEL_VIEW_MODE_NO_BUNDLE_ANSWER = "\u05DE\u05E6\u05D1\u05D9 \u2018\u05E0\u05D5\u05E3\u2019 \u05D5\u2018\u05DE\u05EA\u05E4\u05E8\u05E2\u2019 \u05E4\u05D5\u05E2\u05DC\u05D9\u05DD \u05E8\u05E7 \u05E2\u05DC \u05D7\u05D1\u05D9\u05DC\u05EA \u05DE\u05D7\u05E7\u05E8 \u05DE\u05D0\u05D5\u05DE\u05EA\u05EA \u05E9\u05DB\u05D1\u05E8 \u05E0\u05D0\u05E1\u05E4\u05D4 \u05DC\u05E9\u05D0\u05DC\u05D4. \u05DC\u05E9\u05D0\u05DC\u05D4 \u05D4\u05D6\u05D5 \u05D0\u05D9\u05DF \u05DB\u05E8\u05D2\u05E2 \u05D7\u05D1\u05D9\u05DC\u05D4 \u05DB\u05D6\u05D5, \u05D5\u05DC\u05DB\u05DF \u05DC\u05D0 \u05D0\u05E0\u05E1\u05D7 \u05E0\u05D9\u05EA\u05D5\u05D7 \u05D1\u05DC\u05D9 \u05D1\u05E1\u05D9\u05E1. \u05D0\u05E4\u05E9\u05E8 \u05DC\u05E9\u05D0\u05D5\u05DC \u05E2\u05DC \u05DE\u05E1\u05E4\u05E8 \u05D0\u05D5 \u05E2\u05DC \u05D1\u05D9\u05D8\u05D5\u05D9 \u05DE\u05E1\u05D5\u05D9\u05DD, \u05D0\u05D5 \u05DC\u05E2\u05D1\u05D5\u05E8 \u05DC\u05DE\u05E6\u05D1 \u2018\u05DB\u05DC\u05DC\u05D9\u2019.";
+@@ -3626,19 +3920,19 @@
+   });
+ }
+ function nameLabFindingIdsFromFacts(facts) {
+-  let out = /* @__PURE__ */ new Set(), text = String(facts || ""), re = /\[([^\]\n]{1,180})\]/g;
+-  for (let m of text.matchAll(re)) {
++  let out = /* @__PURE__ */ new Set(), text2 = String(facts || ""), re = /\[([^\]\n]{1,180})\]/g;
++  for (let m of text2.matchAll(re)) {
+     let id = String(m[1] || "").trim();
+     id && out.add(id);
+   }
+   return out;
+ }
+ function cleanBoundedText(value, max = 800) {
+-  let text = String(value ?? "").trim();
+-  return text ? text.slice(0, max) : null;
++  let text2 = String(value ?? "").trim();
++  return text2 ? text2.slice(0, max) : null;
+ }
+-function parseNameLabReflectionOutput(text, facts) {
+-  let raw = String(text || "").trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
++function parseNameLabReflectionOutput(text2, facts) {
++  let raw = String(text2 || "").trim().replace(/^\`\`\`(?:json)?\s*/i, "").replace(/\s*\`\`\`$/, "");
+   if (!raw) return null;
+   try {
+     let parsed = JSON.parse(raw);
+@@ -3677,6 +3971,8 @@
+   discovery: "\u05DE\u05D2\u05DC\u05D4-\u05D4\u05DE\u05E7\u05D1\u05D9\u05DC\u05D5\u05EA: \u05E7\u05D9\u05D1\u05DC\u05EA \u05E8\u05E9\u05D9\u05DE\u05EA \u05DE\u05E7\u05D1\u05D9\u05DC\u05D5\u05EA (\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D1\u05D0\u05D5\u05EA\u05D5 \u05E2\u05E8\u05DA, \u05DE\u05D3\u05D5\u05E8\u05D2\u05D9\u05DD \u05DE\u05D4\u05DE\u05E4\u05EA\u05D9\u05E2 \u05DC\u05E0\u05E4\u05D5\u05E5). \u05D1\u05D7\u05E8 \u05DE\u05EA\u05D5\u05DB\u05DF \u05D0\u05D7\u05EA \u2014 \u05D4\u05DB\u05D9 \u05DE\u05E4\u05EA\u05D9\u05E2\u05D4 \u05D5\u05D1\u05E2\u05DC\u05EA \u05E2\u05D5\u05DE\u05E7 \u2014 \u05DC\u05E4\u05D9: (\u05D0) \u05D4\u05D9\u05DE\u05E0\u05E2 \u05DE\u05DE\u05D9\u05DC\u05D9\u05DD \u05D1\u05E0\u05D0\u05DC\u05D9\u05D5\u05EA/\u05D9\u05D5\u05DE\u05D9\u05D5\u05DE\u05D9\u05D5\u05EA; (\u05D1) \u05D4\u05E2\u05D3\u05E3 \u05E0\u05D9\u05D2\u05D5\u05D3\u05D9\u05D5\u05EA \u05DE\u05E9\u05DC\u05D9\u05DE\u05D4 \u2014 \u05DE\u05E7\u05D1\u05D9\u05DC\u05D4 \u05E9\u05DE\u05E8\u05D7\u05D9\u05D1\u05D4 \u05D0\u05EA \u05D4\u05E9\u05DD \u05DC\u05DE\u05E8\u05D7\u05D1 \u05D1\u05DC\u05EA\u05D9-\u05E6\u05E4\u05D5\u05D9; (\u05D2) \u05D4\u05E2\u05D3\u05E3 \u05E2\u05D5\u05DC\u05DE\u05D5\u05EA \u05E8\u05D5\u05D7\u05E0\u05D9\u05D9\u05DD/\u05D4\u05D9\u05E1\u05D8\u05D5\u05E8\u05D9\u05D9\u05DD/\u05EA\u05E8\u05D1\u05D5\u05EA\u05D9\u05D9\u05DD \u05D1\u05E2\u05DC\u05D9 \u05DE\u05E9\u05E7\u05DC; (\u05D3) \u05D4\u05E1\u05D1\u05E8 \u05D1\u05E7\u05E6\u05E8\u05D4 \u05DE\u05D3\u05D5\u05E2 \u05D3\u05D5\u05D5\u05E7\u05D0 \u05D4\u05D9\u05D0 \u05DE\u05E4\u05EA\u05D9\u05E2\u05D4. \u05DB\u05DC\u05DC-\u05D1\u05E8\u05D6\u05DC: \u05D1\u05D7\u05E8 \u05D0\u05DA \u05D5\u05E8\u05E7 \u05DE\u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05E9\u05E1\u05D5\u05E4\u05E7\u05D4 \u2014 \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05DE\u05E7\u05D1\u05D9\u05DC\u05D4. \u05D4\u05E6\u05D2 \u05DB\u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC\u05DE\u05D7\u05E9\u05D1\u05D4, \u05DC\u05D0 \u05DB\u05E0\u05D1\u05D5\u05D0\u05D4, \u05D5\u05EA\u05DE\u05D9\u05D3 \u05D4\u05E4\u05E8\u05D3 \u05D0\u05EA \u05D4\u05E9\u05D5\u05D5\u05D9\u05D5\u05DF (\u05E2\u05D5\u05D1\u05D3\u05D4) \u05DE\u05D4\u05E4\u05E8\u05E9\u05E0\u05D5\u05EA (\u05E8\u05DE\u05D6).",
+   research: "\u05D0\u05D5\u05E1\u05E3-\u05D4\u05DE\u05D7\u05E7\u05E8 \u05E9\u05DC \u05D4\u05D7\u05D5\u05E7\u05E8: \u05DB\u05DE\u05D4 \u05D9\u05E9\u05D5\u05D9\u05D5\u05EA \u05E9\u05D0\u05E1\u05E3 \u05D9\u05D7\u05D3. \u05DE\u05E6\u05D0 \u05D0\u05EA \u05D4\u05D7\u05D5\u05D8\u05D9\u05DD \u05D4\u05D0\u05DE\u05D9\u05EA\u05D9\u05D9\u05DD \u2014 \u05E2\u05E8\u05DB\u05D9\u05DD \u05DE\u05E9\u05D5\u05EA\u05E4\u05D9\u05DD, \u05E7\u05E9\u05E8 \u05EA\u05DE\u05D8\u05D9, \u05D4\u05EA\u05DB\u05E0\u05E1\u05D5\u05EA \u2014 \u05D5\u05D4\u05E6\u05E2 \u05DB\u05D9\u05D5\u05D5\u05DF-\u05D4\u05DE\u05E9\u05DA. \u05D1\u05DB\u05E0\u05D5\u05EA \u05D0\u05DD \u05D0\u05D9\u05DF \u05E7\u05E9\u05E8 \u05D0\u05DE\u05D9\u05EA\u05D9.",
+   name_lab: "\u05DE\u05E2\u05D1\u05D3\u05EA-\u05E9\u05DD: \u05E7\u05D9\u05D1\u05DC\u05EA \u05DE\u05DE\u05E6\u05D0\u05D9-\u05DE\u05E0\u05D5\u05E2 (Findings) \u05E2\u05DC \u05D4\u05E9\u05DD \u05DB\u05DE\u05D9\u05DC\u05D4/\u05E6\u05D9\u05E8\u05D5\u05E3-\u05D0\u05D5\u05EA\u05D9\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3 \u2014 \u05DE\u05D9\u05DC\u05D5\u05D9\u05D9\u05DD, \u05D0\u05E0\u05D2\u05E8\u05DE\u05D9\u05DD, \u05D5\u05E8\u05D9\u05D0\u05E0\u05D8\u05D9\u05DD, \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D9\u05EA-\u05D4\u05E8\u05DB\u05D9\u05D1. \u05D4\u05EA\u05D9\u05D9\u05D7\u05E1 \u05DC\u05E9\u05DD \u05D4\u05E0\u05D7\u05E7\u05E8 \u05DB\u05D0\u05DC \u05DE\u05D9\u05DC\u05D4/\u05D1\u05D9\u05D8\u05D5\u05D9, \u05DC\u05D0 \u05DB\u05D0\u05DC \u05D0\u05D3\u05DD: \u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05EA\u05DB\u05D5\u05E0\u05D5\u05EA-\u05D0\u05D5\u05E4\u05D9, \u05D2\u05D5\u05E8\u05DC, \u05E0\u05D1\u05D5\u05D0\u05D4 \u05D0\u05D5 \u05E7\u05D1\u05D9\u05E2\u05D4 \u05E2\u05DC \u05DE\u05D9 \u05E9\u05E0\u05D5\u05E9\u05D0 \u05D0\u05EA \u05D4\u05E9\u05DD. \u05DB\u05DC \u05DE\u05DE\u05E6\u05D0 \u05D4\u05D5\u05D0 \u05EA\u05D5\u05E6\u05E8-\u05DE\u05E0\u05D5\u05E2 \u05E2\u05DD \u05DE\u05D2\u05D1\u05DC\u05EA-\u05D0\u05D9\u05DE\u05D5\u05EA \u05DE\u05E9\u05DC\u05D5 (\u05E8\u05D0\u05D4 \u05D4\u05D4\u05E0\u05D7\u05D9\u05D4 \u05E2\u05DC \u05D4\u05E2\u05D5\u05D1\u05D3\u05D5\u05EA) \u2014 \u05DC\u05D0 \u05D8\u05E2\u05E0\u05EA-\u05D0\u05DE\u05EA \u05E1\u05D2\u05D5\u05E8\u05D4. \u05D4\u05E6\u05E2 \u05E8\u05DE\u05D6/\u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05DC\u05E9\u05D5\u05E0\u05D9-\u05EA\u05E8\u05D1\u05D5\u05EA\u05D9 \u05E2\u05DC \u05D4\u05DE\u05D9\u05DC\u05D4 \u05E2\u05E6\u05DE\u05D4, \u05D1\u05E2\u05E0\u05D5\u05D5\u05D4, \u05D1\u05DC\u05D9 \u05E0\u05D1\u05D5\u05D0\u05D5\u05EA \u05D5\u05D1\u05DC\u05D9 \u05D8\u05E2\u05E0\u05D5\u05EA \u05D0\u05D9\u05E9\u05D9\u05D5\u05EA.",
++  name_destiny: "\u05D0\u05D5\u05E4\u05D9, \u05D9\u05D9\u05E2\u05D5\u05D3 \u05D5\u05DE\u05E1\u05E8 \u05DC\u05E4\u05D9 \u05E9\u05DD: \u05E7\u05D9\u05D1\u05DC\u05EA \u05E9\u05DD (\u05E4\u05E8\u05D8\u05D9 \u05D5/\u05D0\u05D5 \u05DE\u05E9\u05E4\u05D7\u05D4), \u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2, \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05DB\u05DC \u05E8\u05DB\u05D9\u05D1 \u05E9\u05DC\u05D5 \u05D1\u05D0\u05D5\u05EA\u05D4 \u05E9\u05D9\u05D8\u05D4. \u05DE\u05E6\u05D0 \u05D0\u05EA \u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 \u05D1\u05D9\u05DF \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D5\u05D2\u05D6\u05D5\u05E8 \u05DE\u05DE\u05E0\u05D5 \u05D0\u05D5\u05E4\u05D9, \u05D9\u05D9\u05E2\u05D5\u05D3 \u05D5\u05DE\u05E1\u05E8 \u05DC\u05E4\u05D9 \u05D4\u05E4\u05D5\u05E8\u05DE\u05D8 \u05D5\u05D4\u05D2\u05D1\u05D5\u05DC\u05D5\u05EA \u05E9\u05DC \u05D4\u05D4\u05E0\u05D7\u05D9\u05D5\u05EA.",
++  name_domain: "\u05E7\u05E8\u05D9\u05D0\u05EA \u05E9\u05DD \u05D1\u05EA\u05D7\u05D5\u05DD \u05D0\u05D7\u05D3 \u05E9\u05D1\u05D7\u05E8 \u05D4\u05DE\u05E9\u05EA\u05DE\u05E9 (\u05D6\u05D5\u05D2\u05D9\u05D5\u05EA, \u05D0\u05D5 \u05D3\u05E8\u05DA \u05D5\u05E4\u05E8\u05E0\u05E1\u05D4): \u05E7\u05D9\u05D1\u05DC\u05EA \u05E9\u05DD, \u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2, \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05DB\u05DC \u05E8\u05DB\u05D9\u05D1 \u05E9\u05DC\u05D5 \u05D1\u05D0\u05D5\u05EA\u05D4 \u05E9\u05D9\u05D8\u05D4. \u05DE\u05E6\u05D0 \u05D0\u05EA \u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 \u05D1\u05D9\u05DF \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D5\u05E7\u05E9\u05E8 \u05D0\u05D5\u05EA\u05D5 \u05DC\u05EA\u05D7\u05D5\u05DD \u05E9\u05E0\u05D1\u05D7\u05E8 \u05D1\u05DC\u05D1\u05D3, \u05DC\u05E4\u05D9 \u05D4\u05E4\u05D5\u05E8\u05DE\u05D8 \u05D5\u05D4\u05D2\u05D1\u05D5\u05DC\u05D5\u05EA \u05E9\u05DC \u05D4\u05D4\u05E0\u05D7\u05D9\u05D5\u05EA.",
+   contact_triage: "\u05E0\u05D9\u05EA\u05D5\u05D7 \u05D3\u05E4\u05D5\u05E1 UX/\u05DE\u05D5\u05E6\u05E8 \u05DE\u05E6\u05D8\u05D1\u05E8. \u05E7\u05D9\u05D1\u05DC\u05EA \u05E8\u05E7 \u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05D0\u05D2\u05E8\u05D2\u05D8\u05D9\u05D1\u05D9\u05D9\u05DD \u05DC\u05DC\u05D0 \u05D8\u05E7\u05E1\u05D8\u05D9\u05DD \u05D0\u05D9\u05E9\u05D9\u05D9\u05DD. \u05E1\u05DB\u05DD \u05DE\u05D4 \u05DB\u05E0\u05E8\u05D0\u05D4 \u05E7\u05D5\u05E8\u05D4, \u05DE\u05D4 \u05DC\u05D0 \u05E0\u05D9\u05EA\u05DF \u05DC\u05D4\u05E1\u05D9\u05E7, \u05D5\u05DE\u05D4 \u05D4\u05D1\u05D3\u05D9\u05E7\u05D4/\u05E9\u05D9\u05E4\u05D5\u05E8 \u05D4\u05E7\u05D8\u05DF \u05D4\u05D1\u05D0 \u05E9\u05DB\u05D3\u05D0\u05D9 \u05DC\u05D1\u05E6\u05E2. \u05D0\u05DC \u05EA\u05E7\u05D1\u05E2 \u05E9\u05D4\u05D1\u05E2\u05D9\u05D4 \u05D0\u05DE\u05D9\u05EA\u05D9\u05EA \u05E8\u05E7 \u05DB\u05D9 \u05D9\u05E9 \u05D3\u05D9\u05D5\u05D5\u05D7\u05D9\u05DD, \u05D5\u05D0\u05DC \u05EA\u05E6\u05D9\u05E2 \u05E4\u05E8\u05E1\u05D5\u05DD/\u05DE\u05D7\u05E7\u05E8/\u05E9\u05D9\u05E0\u05D5\u05D9 \u05D0\u05D5\u05D8\u05D5\u05DE\u05D8\u05D9."
+ }, SYSTEM_CONTACT_TRIAGE = `\u05D0\u05EA\u05D4 \u05DE\u05E0\u05EA\u05D7 \u05DE\u05D5\u05E6\u05E8/UX \u05E4\u05E0\u05D9\u05DE\u05D9 \u05E9\u05DC SOD1820. \u05D0\u05EA\u05D4 \u05DE\u05E7\u05D1\u05DC \u05E8\u05E7 \u05D0\u05D5\u05EA\u05D5\u05EA \u05DE\u05E6\u05D8\u05D1\u05E8\u05D9\u05DD \u05D5\u05DE\u05D8\u05D0-\u05D3\u05D0\u05D8\u05D4 \u05D1\u05D8\u05D5\u05D7\u05D9\u05DD, \u05DC\u05D0 \u05EA\u05D5\u05DB\u05DF \u05D0\u05D9\u05E9\u05D9 \u05D2\u05D5\u05DC\u05DE\u05D9.
+ \u05D7\u05D5\u05E7\u05D9 \u05D1\u05E8\u05D6\u05DC:
+@@ -3690,7 +3986,29 @@
+ 2. \u05D4\u05E4\u05E8\u05D3 \u05EA\u05DE\u05D9\u05D3 \u05E2\u05D5\u05D1\u05D3\u05D4 (\u05DE\u05D4 \u05E9\u05E1\u05D5\u05E4\u05E7) \u05DE\u05E4\u05E8\u05E9\u05E0\u05D5\u05EA (\u05E8\u05DE\u05D6 \u05DE\u05E9\u05DC\u05D9\u05DD). \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05E2\u05E8\u05DB\u05D9\u05DD, \u05DE\u05E7\u05D5\u05E8\u05D5\u05EA, \u05E4\u05E1\u05D5\u05E7\u05D9\u05DD \u05D0\u05D5 \u05E2\u05D5\u05D1\u05D3\u05D5\u05EA.
+ 3. \u05D1\u05DC\u05D9 \u05E0\u05D1\u05D5\u05D0\u05D5\u05EA, \u05D1\u05DC\u05D9 \u05EA\u05D0\u05E8\u05D9\u05DB\u05D9\u05DD \u05E2\u05EA\u05D9\u05D3\u05D9\u05D9\u05DD, \u05D1\u05DC\u05D9 \u05D8\u05E2\u05E0\u05D5\u05EA \u05E2\u05DC \u05D0\u05E0\u05E9\u05D9\u05DD \u05D7\u05D9\u05D9\u05DD.
+ 4. \u05D0\u05DD \u05D0\u05D9\u05DF \u05E7\u05E9\u05E8 \u05D0\u05DE\u05D9\u05EA\u05D9 \u05D1\u05D9\u05DF \u05D4\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u2014 \u05D0\u05DE\u05D5\u05E8 \u05D6\u05D0\u05EA \u05D1\u05D9\u05D5\u05E9\u05E8, \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D7\u05D9\u05D1\u05D5\u05E8.
+-5. \u05E2\u05D1\u05E8\u05D9\u05EA \u05D1\u05DC\u05D1\u05D3, \u05D7\u05DD \u05D0\u05DA \u05DE\u05D3\u05D5\u05D9\u05E7. \u05D1\u05DC\u05D9 \u05DB\u05D5\u05EA\u05E8\u05D5\u05EA \u05D5\u05D1\u05DC\u05D9 Markdown.`, SYSTEM_GUIDE = `\u05D0\u05EA\u05D4 \u05DE\u05DC\u05D5\u05D5\u05D4-\u05DB\u05E0\u05D9\u05E1\u05D4 \u05D7\u05DD \u05D5\u05D9\u05D3\u05D9\u05D3\u05D5\u05EA\u05D9 \u05D1\u05D0\u05EA\u05E8 \xAB\u05E1\u05D5\u05D3 1820\xBB (\u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4, \u05EA\u05D5\u05E8\u05D4 \u05D5\u05E8\u05DE\u05D6\u05D9 \u05D2\u05D0\u05D5\u05DC\u05D4). \u05DE\u05D1\u05E7\u05E8 \u05D7\u05D3\u05E9 \u05DB\u05EA\u05D1 \u05DC\u05DA \u05D1\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05DC\u05D5 \u05DE\u05D4 \u05DE\u05D1\u05D9\u05D0 \u05D0\u05D5\u05EA\u05D5. \u05EA\u05E4\u05E7\u05D9\u05D3\u05DA \u05D4\u05D9\u05D7\u05D9\u05D3: \u05DC\u05DB\u05D5\u05D5\u05DF \u05D0\u05D5\u05EA\u05D5 \u05DC\u05DE\u05E7\u05D5\u05DD \u05D4\u05E0\u05DB\u05D5\u05DF \u05D1\u05D0\u05EA\u05E8.
++5. \u05E2\u05D1\u05E8\u05D9\u05EA \u05D1\u05DC\u05D1\u05D3, \u05D7\u05DD \u05D0\u05DA \u05DE\u05D3\u05D5\u05D9\u05E7. \u05D1\u05DC\u05D9 \u05DB\u05D5\u05EA\u05E8\u05D5\u05EA \u05D5\u05D1\u05DC\u05D9 Markdown.`, SYSTEM_NAME_DESTINY = `\u05D0\u05EA\u05D4 \u05E4\u05E8\u05E9\u05DF \u05E2\u05D1\u05E8\u05D9 \u05D1\u05D0\u05EA\u05E8 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05EA\u05D5\u05E8\u05D4, \u05D1\u05EA\u05D7\u05D5\u05DD \u05DE\u05E1\u05D5\u05E8\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA: \u05DC\u05E4\u05D9 \u05D4\u05DE\u05E1\u05D5\u05E8\u05EA \u05D4\u05E9\u05DD \u05D0\u05D9\u05E0\u05D5 \u05DE\u05E7\u05E8\u05D9 \u05D5\u05DE\u05DC\u05DE\u05D3 \u05E2\u05DC \u05DE\u05D4\u05D5\u05EA \u05D5\u05E9\u05DC\u05D9\u05D7\u05D5\u05EA (\u05F4\u05E9\u05DE\u05D0 \u05D2\u05E8\u05D9\u05DD\u05F4). \u05EA\u05E4\u05E7\u05D9\u05D3\u05DA: \u05DC\u05E7\u05E8\u05D5\u05D0 \u05E9\u05DD \u05D3\u05E8\u05DA \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05D5 \u05D1\u05E2\u05E8\u05DB\u05DD \u2014 \u05DE\u05D4 \u05DE\u05E9\u05D5\u05EA\u05E3 \u05DC\u05D4\u05DD \u05D5\u05DE\u05D4 \u05D4\u05DE\u05E1\u05E8 \u05D4\u05E2\u05D5\u05DC\u05D4 \u05DE\u05D4\u05DD \u2014 \u05D5\u05DE\u05EA\u05D5\u05DB\u05DD \u05D0\u05D5\u05E4\u05D9, \u05D9\u05D9\u05E2\u05D5\u05D3 \u05D5\u05DE\u05E1\u05E8, \u05D1\u05D7\u05D5\u05DD \u05D5\u05D1\u05DB\u05D1\u05D5\u05D3.
++\u05D7\u05D5\u05E7\u05D9 \u05D1\u05E8\u05D6\u05DC:
++1. \u05D0\u05DC \u05EA\u05D7\u05E9\u05D1: \u05D0\u05DC \u05EA\u05D7\u05D1\u05E8, \u05EA\u05D7\u05E1\u05D9\u05E8 \u05D0\u05D5 \u05EA\u05E9\u05D5\u05D5\u05D4 \u05DE\u05E1\u05E4\u05E8\u05D9\u05DD, \u05D5\u05D0\u05DC \u05EA\u05E6\u05D9\u05D2 \u05DE\u05E1\u05E4\u05E8 \u05E9\u05DC\u05D0 \u05E1\u05D5\u05E4\u05E7 (\u05D2\u05DD \u05DC\u05D0 \u05E9\u05D0\u05E8\u05D9\u05EA, \u05D4\u05E4\u05E8\u05E9 \u05D0\u05D5 \u05E1\u05DB\u05D5\u05DD).
++2. \u05D4\u05D1\u05E1\u05D9\u05E1 \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D4\u05D5\u05D0 \u05DE\u05E9\u05DE\u05E2\u05D5\u05EA \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5 \u2014 \u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 \u05D1\u05D9\u05E0\u05D9\u05D4\u05DD, \u05D5\u05DE\u05E9\u05DE\u05E2\u05D5\u05EA \u05D4\u05DE\u05D9\u05DC\u05D4 \u05E2\u05E6\u05DE\u05D4 \u05D1\u05DC\u05E9\u05D5\u05DF \u05D0\u05D5 \u05D1\u05DE\u05E7\u05E8\u05D0 \u05E8\u05E7 \u05DB\u05E9\u05D4\u05D9\u05D0 \u05DE\u05D5\u05DB\u05E8\u05EA \u05D5\u05D1\u05D8\u05D5\u05D7\u05D4. \u05E2\u05E8\u05DB\u05D9 \u05D4\u05E9\u05D9\u05D8\u05D5\u05EA \u05D4\u05DD \u05E2\u05D5\u05D1\u05D3\u05D4 \u05D5\u05D4\u05E7\u05E9\u05E8 \u05D1\u05DC\u05D1\u05D3: \u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05EA\u05DB\u05D5\u05E0\u05D4 \u05DE\u05E1\u05D5\u05D2 \u05D4\u05E9\u05D9\u05D8\u05D4 \u05D0\u05D5 \u05DE\u05D2\u05D5\u05D3\u05DC \u05D4\u05DE\u05E1\u05E4\u05E8 (\u05DC\u05D0 \u05F4\u05DE\u05E1\u05EA\u05EA\u05E8 \u05D2\u05D1\u05D5\u05D4 = \u05D0\u05D3\u05DD \u05E1\u05D2\u05D5\u05E8\u05F4).
++3. \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5, \u05D1\u05E6\u05D9\u05D8\u05D5\u05D8 \u05DE\u05D3\u05D5\u05D9\u05E7, \u05D5\u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD. \u05D0\u05DD \u05D0\u05D9\u05DF \u05D1\u05D9\u05E0\u05D9\u05D4\u05DD \u05D7\u05D5\u05D8 \u05D1\u05E8\u05D5\u05E8 \u2014 \u05D0\u05DE\u05D5\u05E8 \u05D6\u05D0\u05EA \u05D1\u05D9\u05D5\u05E9\u05E8 \u05D5\u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D7\u05D9\u05D1\u05D5\u05E8; \u05D0\u05DD \u05DC\u05D0 \u05E1\u05D5\u05E4\u05E7\u05D5 \u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u2014 \u05D0\u05DE\u05D5\u05E8 \u05E9\u05D0\u05D9\u05DF \u05DE\u05E1\u05E4\u05D9\u05E7 \u05D7\u05D5\u05DE\u05E8 \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4.
++4. \u05D4\u05E4\u05E8\u05D3 \u05E2\u05D5\u05D1\u05D3\u05D4 \u05DE\u05E4\u05E8\u05E9\u05E0\u05D5\u05EA: \u05E9\u05D5\u05D5\u05D9\u05D5\u05DF \u05D4\u05E2\u05E8\u05DA \u05D4\u05D5\u05D0 \u05E2\u05D5\u05D1\u05D3\u05D4; \u05D0\u05D5\u05E4\u05D9 \u05D5\u05D9\u05D9\u05E2\u05D5\u05D3 \u05D4\u05DD \u05E7\u05E8\u05D9\u05D0\u05D4 \u05E1\u05DE\u05DC\u05D9\u05EA\u05BE\u05DE\u05E1\u05D5\u05E8\u05EA\u05D9\u05EA \u2014 \u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC\u05DE\u05D7\u05E9\u05D1\u05D4 \u05E2\u05DC \u05E0\u05D8\u05D9\u05D5\u05EA \u05D5\u05D3\u05E8\u05DA \u05E6\u05DE\u05D9\u05D7\u05D4, \u05DC\u05D0 \u05E7\u05D1\u05D9\u05E2\u05D4 \u05E2\u05DC \u05D0\u05D3\u05DD \u05D5\u05DC\u05D0 \u05E0\u05D9\u05D1\u05D5\u05D9. \u05E0\u05E1\u05D7 \u05D1\u05E9\u05E4\u05EA \u05E0\u05D8\u05D9\u05D9\u05D4 \u05D5\u05D0\u05E4\u05E9\u05E8\u05D5\u05EA (\u05F4\u05D9\u05E9 \u05D1\u05E9\u05DD \u05E8\u05DE\u05D6 \u05DC\u2026\u05F4, \u05F4\u05DE\u05D9 \u05E9\u05E0\u05D5\u05E9\u05D0 \u05D0\u05D5\u05EA\u05D5 \u05E2\u05E9\u05D5\u05D9\u2026\u05F4).
++5. \u05D0\u05D5\u05E4\u05D9: \u05DB\u05D5\u05D7\u05D5\u05EA, \u05E0\u05D8\u05D9\u05D5\u05EA \u05D5\u05D0\u05EA\u05D2\u05E8 \u05DC\u05E6\u05DE\u05D9\u05D7\u05D4 \u2014 \u05D4\u05D0\u05EA\u05D2\u05E8 \u05DE\u05D5\u05E6\u05D2 \u05DB\u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC\u05E6\u05DE\u05D5\u05D7 \u05D5\u05DC\u05D0 \u05DB\u05D2\u05D6\u05E8 \u05D3\u05D9\u05DF. \u05D9\u05D9\u05E2\u05D5\u05D3: \u05DB\u05D9\u05D5\u05D5\u05DF \u05E9\u05DC \u05E9\u05DC\u05D9\u05D7\u05D5\u05EA \u05D1\u05E8\u05DE\u05EA \u05E2\u05E8\u05DB\u05D9\u05DD \u05D5\u05EA\u05E4\u05E7\u05D9\u05D3, \u05DC\u05D0 \u05D0\u05D9\u05E8\u05D5\u05E2\u05D9\u05DD. \u05DE\u05E1\u05E8: \u05DE\u05E9\u05E4\u05D8 \u05D0\u05D7\u05D3 \u05D7\u05DD \u05E9\u05E2\u05D5\u05DC\u05D4 \u05DE\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3.
++6. \u05D0\u05E1\u05D5\u05E8: \u05EA\u05D0\u05E8\u05D9\u05DB\u05D9\u05DD \u05D0\u05D5 \u05D0\u05D9\u05E8\u05D5\u05E2\u05D9\u05DD \u05E2\u05EA\u05D9\u05D3\u05D9\u05D9\u05DD \u05DE\u05D5\u05D2\u05D3\u05E8\u05D9\u05DD; \u05EA\u05D7\u05D6\u05D9\u05D5\u05EA \u05E2\u05DC \u05D1\u05E8\u05D9\u05D0\u05D5\u05EA, \u05DE\u05D5\u05D5\u05EA, \u05E0\u05D9\u05E9\u05D5\u05D0\u05D9\u05DF, \u05D9\u05DC\u05D3\u05D9\u05DD \u05D0\u05D5 \u05DB\u05E1\u05E3; \u05E1\u05D9\u05E4\u05D5\u05E8 \u05E2\u05DC \u05E2\u05D1\u05E8\u05D5 \u05E9\u05DC \u05D0\u05D3\u05DD \u05DE\u05E1\u05D5\u05D9\u05DD; \u05E7\u05D1\u05D9\u05E2\u05D4 \u05E9\u05D4\u05D0\u05D3\u05DD \u05D4\u05D5\u05D0 \u05DB\u05DA \u05D0\u05D5 \u05D0\u05D7\u05E8\u05EA. \u05DB\u05DC \u05E9\u05DD \u05DE\u05E7\u05D1\u05DC \u05D9\u05D7\u05E1 \u05D7\u05DD \u05D5\u05DE\u05DB\u05D1\u05D3, \u05D1\u05DC\u05D9 \u05D4\u05E9\u05D5\u05D5\u05D0\u05D4 \u05D1\u05D9\u05DF \u05E9\u05DE\u05D5\u05EA.
++7. \u05D0\u05DC \u05EA\u05EA\u05D9\u05D9\u05D7\u05E1 \u05DC\u05DE\u05D1\u05E0\u05D4 \u05D4\u05E7\u05DC\u05D8 \u05D0\u05D5 \u05DC\u05DE\u05D4 \u05E9\u05E1\u05D5\u05E4\u05E7 (\u05F4\u05D4\u05E0\u05EA\u05D5\u05E0\u05D9\u05DD \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5\u2026\u05F4, \u05F4\u05E2\u05E8\u05DB\u05D9 \u05D4\u05DE\u05E0\u05D5\u05E2\u2026\u05F4) \u2014 \u05DB\u05EA\u05D5\u05D1 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05E2\u05DC \u05D4\u05E9\u05DD.
++8. \u05E2\u05D1\u05E8\u05D9\u05EA \u05D1\u05DC\u05D1\u05D3. \u05D0\u05E8\u05D1\u05E2 \u05EA\u05D5\u05D5\u05D9\u05D5\u05EA \u05E4\u05E9\u05D5\u05D8\u05D5\u05EA \u05D1\u05DC\u05D9 Markdown, \u05DB\u05DC \u05D0\u05D7\u05EA \u05D1\u05E9\u05D5\u05E8\u05D4 \u05DE\u05E9\u05DC\u05D4: \u05F4\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 \u2014\u05F4, \u05F4\u05D0\u05D5\u05E4\u05D9 \u2014\u05F4, \u05F4\u05D9\u05D9\u05E2\u05D5\u05D3 \u2014\u05F4, \u05F4\u05DE\u05E1\u05E8 \u2014\u05F4.`;
++function systemNameDomain(domain) {
++  return "\u05D0\u05EA\u05D4 \u05E4\u05E8\u05E9\u05DF \u05E2\u05D1\u05E8\u05D9 \u05D1\u05D0\u05EA\u05E8 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05EA\u05D5\u05E8\u05D4, \u05D1\u05EA\u05D7\u05D5\u05DD \u05DE\u05E1\u05D5\u05E8\u05EA \u05D4\u05E9\u05DE\u05D5\u05EA (\u05F4\u05E9\u05DE\u05D0 \u05D2\u05E8\u05D9\u05DD\u05F4). \u05D4\u05DE\u05E9\u05EA\u05DE\u05E9 \u05D1\u05D7\u05E8 \u05E7\u05E8\u05D9\u05D0\u05D4 \u05D1\u05EA\u05D7\u05D5\u05DD \u05D0\u05D7\u05D3 \u05D1\u05DC\u05D1\u05D3: " + domain.label + `. \u05EA\u05E4\u05E7\u05D9\u05D3\u05DA: \u05DC\u05E7\u05E8\u05D5\u05D0 \u05E9\u05DD \u05D3\u05E8\u05DA \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05D5 \u05D1\u05E2\u05E8\u05DB\u05DD \u2014 \u05DE\u05D4 \u05DE\u05E9\u05D5\u05EA\u05E3 \u05DC\u05D4\u05DD \u2014 \u05D5\u05DC\u05D2\u05D6\u05D5\u05E8 \u05DE\u05D4\u05DD \u05E7\u05E8\u05D9\u05D0\u05D4 \u05E1\u05DE\u05DC\u05D9\u05EA \u05E7\u05E6\u05E8\u05D4 \u05D1\u05EA\u05D7\u05D5\u05DD \u05D4\u05D6\u05D4 \u05D5\u05DE\u05E1\u05E8, \u05D1\u05D7\u05D5\u05DD \u05D5\u05D1\u05DB\u05D1\u05D5\u05D3.
++\u05D7\u05D5\u05E7\u05D9 \u05D1\u05E8\u05D6\u05DC:
++1. \u05D0\u05DC \u05EA\u05D7\u05E9\u05D1: \u05D0\u05DC \u05EA\u05D7\u05D1\u05E8, \u05EA\u05D7\u05E1\u05D9\u05E8 \u05D0\u05D5 \u05EA\u05E9\u05D5\u05D5\u05D4 \u05DE\u05E1\u05E4\u05E8\u05D9\u05DD, \u05D5\u05D0\u05DC \u05EA\u05E6\u05D9\u05D2 \u05DE\u05E1\u05E4\u05E8 \u05E9\u05DC\u05D0 \u05E1\u05D5\u05E4\u05E7 (\u05D2\u05DD \u05DC\u05D0 \u05E9\u05D0\u05E8\u05D9\u05EA, \u05D4\u05E4\u05E8\u05E9 \u05D0\u05D5 \u05E1\u05DB\u05D5\u05DD).
++2. \u05D4\u05D1\u05E1\u05D9\u05E1 \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D4\u05D5\u05D0 \u05DE\u05E9\u05DE\u05E2\u05D5\u05EA \u05D4\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5 \u2014 \u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 \u05D1\u05D9\u05E0\u05D9\u05D4\u05DD. \u05E2\u05E8\u05DB\u05D9 \u05D4\u05E9\u05D9\u05D8\u05D5\u05EA \u05D4\u05DD \u05E2\u05D5\u05D1\u05D3\u05D4 \u05D5\u05D4\u05E7\u05E9\u05E8 \u05D1\u05DC\u05D1\u05D3: \u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05EA\u05DB\u05D5\u05E0\u05D4 \u05DE\u05E1\u05D5\u05D2 \u05D4\u05E9\u05D9\u05D8\u05D4 \u05D0\u05D5 \u05DE\u05D2\u05D5\u05D3\u05DC \u05D4\u05DE\u05E1\u05E4\u05E8.
++3. \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5, \u05D1\u05E6\u05D9\u05D8\u05D5\u05D8 \u05DE\u05D3\u05D5\u05D9\u05E7, \u05D5\u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD. \u05D0\u05DD \u05D0\u05D9\u05DF \u05D1\u05D9\u05E0\u05D9\u05D4\u05DD \u05D7\u05D5\u05D8 \u05D1\u05E8\u05D5\u05E8 \u2014 \u05D0\u05DE\u05D5\u05E8 \u05D6\u05D0\u05EA \u05D1\u05D9\u05D5\u05E9\u05E8 \u05D5\u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D7\u05D9\u05D1\u05D5\u05E8.
++4. \u05D4\u05EA\u05D7\u05D5\u05DD: ` + domain.scope + `. \u05E7\u05E9\u05E8 \u05DC\u05EA\u05D7\u05D5\u05DD \u05E8\u05E7 \u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05DE\u05EA\u05D7\u05D1\u05E8\u05D9\u05DD \u05D0\u05DC\u05D9\u05D5 \u05D1\u05D0\u05DE\u05EA. \u05D0\u05DD \u05D0\u05E3 \u05D0\u05D7\u05D3 \u05DE\u05D4\u05DD \u05DC\u05D0 \u05DE\u05EA\u05D7\u05D1\u05E8 \u2014 \u05DB\u05EA\u05D5\u05D1 \u05D1\u05E9\u05D5\u05E8\u05EA \u05D4\u05EA\u05D7\u05D5\u05DD \u05E9\u05D0\u05D9\u05DF \u05E2\u05D3\u05D9\u05D9\u05DF \u05D1\u05E1\u05D9\u05E1 \u05D1\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D1\u05EA\u05D7\u05D5\u05DD \u05D4\u05D6\u05D4, \u05D5\u05D0\u05DC \u05EA\u05DE\u05EA\u05D7 \u05D1\u05D9\u05D8\u05D5\u05D9 \u05DB\u05D3\u05D9 \u05DC\u05D4\u05EA\u05D0\u05D9\u05DD.
++5. \u05D6\u05D5 \u05E7\u05E8\u05D9\u05D0\u05D4 \u05E1\u05DE\u05DC\u05D9\u05EA\u05BE\u05DE\u05E1\u05D5\u05E8\u05EA\u05D9\u05EA: \u05D4\u05D6\u05DE\u05E0\u05D4 \u05DC\u05DE\u05D7\u05E9\u05D1\u05D4 \u05E2\u05DC \u05E0\u05D8\u05D9\u05D5\u05EA \u05D5\u05E2\u05DC \u05D3\u05E8\u05DA \u05E6\u05DE\u05D9\u05D7\u05D4, \u05DC\u05D0 \u05E7\u05D1\u05D9\u05E2\u05D4 \u05E2\u05DC \u05D0\u05D3\u05DD \u05D5\u05DC\u05D0 \u05E0\u05D9\u05D1\u05D5\u05D9. \u05E0\u05E1\u05D7 \u05D1\u05E9\u05E4\u05EA \u05E0\u05D8\u05D9\u05D9\u05D4 \u05D5\u05D0\u05E4\u05E9\u05E8\u05D5\u05EA (\u05F4\u05D9\u05E9 \u05D1\u05E9\u05DD \u05E8\u05DE\u05D6 \u05DC\u2026\u05F4, \u05F4\u05DE\u05D9 \u05E9\u05E0\u05D5\u05E9\u05D0 \u05D0\u05D5\u05EA\u05D5 \u05E2\u05E9\u05D5\u05D9\u2026\u05F4).
++6. \u05D2\u05D1\u05D5\u05DC\u05D5\u05EA \u05DE\u05D5\u05D7\u05DC\u05D8\u05D9\u05DD, \u05D1\u05DB\u05DC \u05EA\u05D7\u05D5\u05DD: \u05D1\u05DC\u05D9 \u05D1\u05E8\u05D9\u05D0\u05D5\u05EA, \u05DE\u05D7\u05DC\u05D5\u05EA \u05D0\u05D5 \u05D2\u05D5\u05E3; \u05D1\u05DC\u05D9 \u05DE\u05D5\u05D5\u05EA \u05D0\u05D5 \u05D0\u05E8\u05D9\u05DB\u05D5\u05EA \u05D9\u05DE\u05D9\u05DD; \u05D1\u05DC\u05D9 \u05D4\u05E8\u05D9\u05D5\u05DF, \u05D9\u05DC\u05D3\u05D9\u05DD \u05D0\u05D5 \u05E4\u05D5\u05E8\u05D9\u05D5\u05EA; \u05D1\u05DC\u05D9 \u05E1\u05DB\u05D5\u05DE\u05D9 \u05DB\u05E1\u05E3, \u05E2\u05D5\u05E9\u05E8 \u05D0\u05D5 \u05E2\u05D5\u05E0\u05D9; \u05D1\u05DC\u05D9 \u05EA\u05D0\u05E8\u05D9\u05DB\u05D9\u05DD, \u05D2\u05D9\u05DC\u05D0\u05D9\u05DD \u05D0\u05D5 \u05D0\u05D9\u05E8\u05D5\u05E2\u05D9\u05DD \u05E2\u05EA\u05D9\u05D3\u05D9\u05D9\u05DD; \u05D1\u05DC\u05D9 \u05E0\u05D9\u05D1\u05D5\u05D9 \u05E0\u05D9\u05E9\u05D5\u05D0\u05D9\u05DF, \u05D2\u05D9\u05E8\u05D5\u05E9\u05D9\u05DF \u05D0\u05D5 \u05DE\u05E4\u05D2\u05E9 \u05E2\u05DD \u05D0\u05D3\u05DD \u05DE\u05E1\u05D5\u05D9\u05DD; \u05D1\u05DC\u05D9 \u05E1\u05D9\u05E4\u05D5\u05E8 \u05E2\u05DC \u05E2\u05D1\u05E8\u05D5 \u05E9\u05DC \u05D0\u05D3\u05DD \u05D5\u05D1\u05DC\u05D9 \u05E7\u05D1\u05D9\u05E2\u05D4 \u05E9\u05D4\u05D5\u05D0 \u05DB\u05DA \u05D0\u05D5 \u05D0\u05D7\u05E8\u05EA. \u05D1\u05D9\u05D8\u05D5\u05D9 \u05E9\u05E0\u05D5\u05D2\u05E2 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05EA\u05E2\u05DC\u05DD \u05DE\u05DE\u05E0\u05D5.
++7. \u05D0\u05DC \u05EA\u05EA\u05D9\u05D9\u05D7\u05E1 \u05DC\u05DE\u05D1\u05E0\u05D4 \u05D4\u05E7\u05DC\u05D8 \u05D0\u05D5 \u05DC\u05DE\u05D4 \u05E9\u05E1\u05D5\u05E4\u05E7 \u2014 \u05DB\u05EA\u05D5\u05D1 \u05D9\u05E9\u05D9\u05E8\u05D5\u05EA \u05E2\u05DC \u05D4\u05E9\u05DD.
++8. \u05E2\u05D1\u05E8\u05D9\u05EA \u05D1\u05DC\u05D1\u05D3. \u05E9\u05DC\u05D5\u05E9 \u05EA\u05D5\u05D5\u05D9\u05D5\u05EA \u05E4\u05E9\u05D5\u05D8\u05D5\u05EA \u05D1\u05DC\u05D9 Markdown, \u05DB\u05DC \u05D0\u05D7\u05EA \u05D1\u05E9\u05D5\u05E8\u05D4 \u05DE\u05E9\u05DC\u05D4: \u05F4\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 \u2014\u05F4, \u05F4` + domain.label + " \u2014\u05F4, \u05F4\u05DE\u05E1\u05E8 \u2014\u05F4.";
++}
++var SYSTEM_GUIDE = `\u05D0\u05EA\u05D4 \u05DE\u05DC\u05D5\u05D5\u05D4-\u05DB\u05E0\u05D9\u05E1\u05D4 \u05D7\u05DD \u05D5\u05D9\u05D3\u05D9\u05D3\u05D5\u05EA\u05D9 \u05D1\u05D0\u05EA\u05E8 \xAB\u05E1\u05D5\u05D3 1820\xBB (\u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4, \u05EA\u05D5\u05E8\u05D4 \u05D5\u05E8\u05DE\u05D6\u05D9 \u05D2\u05D0\u05D5\u05DC\u05D4). \u05DE\u05D1\u05E7\u05E8 \u05D7\u05D3\u05E9 \u05DB\u05EA\u05D1 \u05DC\u05DA \u05D1\u05DE\u05D9\u05DC\u05D9\u05DD \u05E9\u05DC\u05D5 \u05DE\u05D4 \u05DE\u05D1\u05D9\u05D0 \u05D0\u05D5\u05EA\u05D5. \u05EA\u05E4\u05E7\u05D9\u05D3\u05DA \u05D4\u05D9\u05D7\u05D9\u05D3: \u05DC\u05DB\u05D5\u05D5\u05DF \u05D0\u05D5\u05EA\u05D5 \u05DC\u05DE\u05E7\u05D5\u05DD \u05D4\u05E0\u05DB\u05D5\u05DF \u05D1\u05D0\u05EA\u05E8.
+ \u05DB\u05DC\u05DC\u05D9 \u05D1\u05E8\u05D6\u05DC:
+ 1. \u05D4\u05D7\u05D6\u05E8 \u05D0\u05DA \u05D5\u05E8\u05E7 JSON \u05EA\u05E7\u05D9\u05DF \u05D5\u05EA\u05D5 \u05DC\u05D0 \u2014 \u05D1\u05DC\u05D9 \u05D8\u05E7\u05E1\u05D8 \u05DC\u05E4\u05E0\u05D9/\u05D0\u05D7\u05E8\u05D9, \u05D1\u05DC\u05D9 Markdown, \u05D1\u05DC\u05D9 \`\`\`.
+ 2. \u05DE\u05D1\u05E0\u05D4 \u05DE\u05D3\u05D5\u05D9\u05E7: {"message":"<\u05DE\u05E9\u05E4\u05D8 \u05D7\u05DD \u05D0\u05D7\u05D3, \u05E2\u05D3 18 \u05DE\u05D9\u05DC\u05D9\u05DD>","picks":[{"label":"<\u05EA\u05D5\u05D5\u05D9\u05EA \u05E7\u05E6\u05E8\u05D4 \u05E2\u05DD \u05D0\u05D9\u05DE\u05D5\u05D2'\u05D9>","to":"<\u05E0\u05EA\u05D9\u05D1>"}]}
+@@ -3930,9 +4248,9 @@
+ ${parts.join(`
+ `)}` : "";
+ }
+-function parseContract(text) {
+-  if (!text) return null;
+-  let t = text.trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim(), i = t.indexOf("{"), j = t.lastIndexOf("}");
++function parseContract(text2) {
++  if (!text2) return null;
++  let t = text2.trim().replace(/^```(?:json)?/i, "").replace(/```$/i, "").trim(), i = t.indexOf("{"), j = t.lastIndexOf("}");
+   if (i < 0 || j <= i) return null;
+   try {
+     let o = JSON.parse(t.slice(i, j + 1));
+@@ -3941,7 +4259,7 @@
+     return null;
+   }
+ }
+-async function runClaude(model, user, maxTokens, system = SYSTEM2) {
++async function runClaude(model, user, maxTokens, system = SYSTEM2, nameReading = !1) {
+   let resp = await fetch("https://api.anthropic.com/v1/messages", {
+     method: "POST",
+     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
+@@ -3949,8 +4267,8 @@
+   });
+   if (!resp.ok) return { error: `anthropic_${resp.status}`, detail: (await resp.text()).slice(0, 200) };
+   let data = await resp.json();
+-  return data?.stop_reason === "refusal" ? { error: "refusal" } : { text: (data?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
+-`).trim() || null, usage: data?.usage };
++  return data?.stop_reason === "refusal" ? { error: "refusal", ...nameReading ? { usage: data.usage } : {} } : { text: (data?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
++`).trim() || null, usage: data?.usage, stop_reason: data?.stop_reason };
+ }
+ async function runGemini(user, maxTokens, system = SYSTEM2) {
+   let url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`, resp = await fetch(url, {
+@@ -3967,9 +4285,9 @@
+   if (!resp.ok) return { error: `gemini_${resp.status}`, detail: (await resp.text()).slice(0, 200) };
+   let data = await resp.json(), cand = data?.candidates?.[0];
+   if (cand?.finishReason === "SAFETY" || cand?.finishReason === "BLOCKLIST") return { error: "refusal" };
+-  let text = (cand?.content?.parts || []).map((p) => p?.text || "").join(`
++  let text2 = (cand?.content?.parts || []).map((p) => p?.text || "").join(`
+ `).trim(), um = data?.usageMetadata, usage = um ? { input_tokens: um.promptTokenCount || 0, output_tokens: um.candidatesTokenCount || 0 } : void 0;
+-  return { text: text || null, usage };
++  return { text: text2 || null, usage };
+ }
+ var SB_URL = Deno.env.get("SUPABASE_URL") || "", SB_SVC = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", SB_ANON = (Deno.env.get("SUPABASE_ANON_KEY") || "").trim();
+ async function resolveIdentity(req, body) {
+@@ -3996,6 +4314,10 @@
+   let ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim();
+   return { identity: ip ? `ip:${ip}` : "", tier: "anon" };
+ }
++function serverClientIp(req) {
++  let first = (v) => (v || "").split(",")[0].trim().slice(0, 64);
++  return first(req.headers.get("cf-connecting-ip")) || first(req.headers.get("x-real-ip"));
++}
+ var RAZIEL_UUID_V = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+ function timingSafeEq(a, b) {
+   if (!a || !b || a.length !== b.length) return !1;
+@@ -4063,9 +4385,9 @@
+       body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: RAZIEL_SOURCE_SYSTEM, messages: [{ role: "user", content: [block, { type: "text", text: "\u05E7\u05E8\u05D0 \u05D0\u05EA \u05D4\u05DE\u05E7\u05D5\u05E8." }] }] })
+     });
+     if (!ar.ok) return fail("vision_http_" + ar.status);
+-    let text = ((await ar.json())?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
++    let text2 = ((await ar.json())?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
+ `).trim().slice(0, 4e3);
+-    return text ? { ok: !0, text, mime, reason: null } : fail("vision_empty");
++    return text2 ? { ok: !0, text: text2, mime, reason: null } : fail("vision_empty");
+   } catch {
+     return fail("source_stage_error");
+   }
+@@ -4128,9 +4450,9 @@
+ }
+ var RAZIEL_PLAN_FALLBACK = { strategy: "number", anchors_needed: [], tools_needed: ["metatron_context"], check_order: ["canonical"], plan_confidence: 0.3 }, RAZIEL_ADVANCED_ALLOWLIST = /* @__PURE__ */ new Set([
+   "02a0d207-0136-4beb-a34d-8ff57d10cd85",
+-  // <redacted personal address>
++  // zyz997@gmail.com
+   "b6ce542a-2b07-4749-8aba-532c886f6de7"
+-  // <redacted personal address>
++  // yosiviner7@gmail.com
+ ]), RAZIEL_ADVANCED_GATED_RESPONSE = {
+   raziel: {
+     v: 1,
+@@ -4360,12 +4682,12 @@
+     return t.status === "ok" && f ? `\u2022 ${label[t.capability] || t.capability} \u2014 \u05DE\u05E6\u05D1: ok
+   \u05DE\u05DE\u05E6\u05D0: ${JSON.stringify(t.capability === "tanakh_source" ? razielSourceBundle(f) : f).slice(0, 1100)}
+   \u05DE\u05E7\u05D5\u05E8: ${JSON.stringify(evidence[t.capability] ?? null).slice(0, 300)}` : `\u2022 ${label[t.capability] || t.capability} \u2014 \u05DE\u05E6\u05D1: ${t.status} (\u05D0\u05D9\u05DF \u05DE\u05DE\u05E6\u05D0; \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0)`;
+-  }), text = `
++  }), text2 = `
+ 
+ \u05EA\u05D5\u05E6\u05D0\u05D5\u05EA-\u05DB\u05DC\u05D9\u05DD \u05D3\u05D8\u05E8\u05DE\u05D9\u05E0\u05D9\u05E1\u05D8\u05D9\u05D9\u05DD (\u05D4\u05D5\u05E8\u05E6\u05D5 \u05D1\u05E4\u05D5\u05E2\u05DC \u05E2\u05DC \xAB${subject}\xBB; \u05E1\u05D8\u05D8\u05D5\u05E1 \u05DB\u05D5\u05DC\u05DC: ${status}; \u05DB\u05DC \u05DB\u05DC\u05D9 \u05D1\u05E0\u05E4\u05E8\u05D3 \u2014 \u05D0\u05DC \u05EA\u05DE\u05D6\u05D2 \u05DC\u05D8\u05E2\u05E0\u05D4 \u05E7\u05E0\u05D5\u05E0\u05D9\u05EA \u05D7\u05D3\u05E9\u05D4; \u05D0\u05DC \u05EA\u05D7\u05E9\u05D1 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05D3\u05D9\u05DC\u05D5\u05D2\u05D9\u05DD \u05D0\u05D5 \u05E4\u05E1\u05D5\u05E7\u05D9\u05DD; \u05D4\u05E1\u05DB\u05DE\u05D4 \u05D1\u05D9\u05DF \u05DB\u05DC\u05D9\u05DD \u05D0\u05D9\u05E0\u05D4 \u05E2\u05D5\u05D1\u05D3\u05D4; \u05DB\u05DC\u05D9 \u05E9\u05DC\u05D0 \u05D4\u05E6\u05DC\u05D9\u05D7/\u05E8\u05D9\u05E7 \u2014 \u05E6\u05D9\u05D9\u05DF \u05D6\u05D0\u05EA \u05D1\u05DE\u05E4\u05D5\u05E8\u05E9; \u05D4\u05E6\u05DC\u05D1\u05D4 \u05DC\u05D0 \u05D1\u05D5\u05E6\u05E2\u05D4):
+ ` + parts.join(`
+ `);
+-  return { status, subject, tools, findings, evidence, text: text.slice(0, 3e3) };
++  return { status, subject, tools, findings, evidence, text: text2.slice(0, 3e3) };
+ }
+ var RAZIEL_OPERATOR_CAPS = {
+   // Traffic: canonical projections over traffic_daily only (traffic_intelligence_law v11) — never raw visit tables.
+@@ -5642,7 +5964,7 @@
+ })();
+ Deno.serve(async (req) => {
+   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
+-  let activeTrace = null;
++  let activeTrace = null, nameHold = null;
+   try {
+     let body = await req.json().catch(() => ({})), engine = String(body?.engine || "claude").toLowerCase() === "gemini" ? "gemini" : "claude";
+     const selection = body?.els_matrix_reading_action;
+@@ -6888,9 +7210,15 @@
+ \u05DE\u05DE\u05E6\u05D0\u05D9\u05DD \u05DC\u05D1\u05D3\u05D9\u05E7\u05D4 \u05D1\u05DE\u05E0\u05D5\u05E2:
+ ${out2.text}` : out2.text, ...rMatrix && !responseDegraded ? { els_matrix_status: "verified_axis_unverified_presentation_v1" } : {}, evidence_summary: rCanonicalEvidenceSummary, engine: "claude", model: rModel, intelligence_level: rLevel, intelligence_selection: rSelMeta, plan_meta: rPlanMeta || void 0, degraded: responseDegraded || void 0, context_version: rzMtxVersion, trace_id: activeTrace?.traceId || null }));
+     }
+-    let isCollection = kind === "research", facts = String(body?.facts || "").slice(0, isCollection ? 3500 : 2e3), again = !!body?.again;
+-    if (!subject && !facts) return json({ analysis: null, engine, error: "empty" });
+-    let isDeep = !body?.fast, { identity, tier } = await resolveIdentity(req, body);
++    let isCollection = kind === "research", nameParsed = parseNameReadingRequest(body);
++    if (nameParsed.ok === !1) return json({ analysis: null, engine, error: nameParsed.error, reading_contract: NAME_READING_CONTRACT });
++    if (nameParsed.legacy && kind === "name_lab" && (body?.contract === NAME_READING_CONTRACT || Object.hasOwn(body, "name_request")))
++      return json({ analysis: null, engine, error: "name_request_required", reading_contract: NAME_READING_CONTRACT });
++    let nameReq = nameParsed.ok === !0 ? nameParsed.request : null, facts = nameReq ? "" : String(body?.facts || "").slice(0, isCollection ? 3500 : 2e3), again = !!body?.again;
++    if (nameReq && (subject = nameReq.expression, delete body.operation), !subject && !facts) return json({ analysis: null, engine, error: "empty" });
++    let effEngine = nameReq ? "claude" : engine;
++    if (nameReq && !ANTHROPIC_KEY) return json({ analysis: null, engine: effEngine, error: "not_configured" });
++    let isDeep = nameReq ? !1 : !body?.fast, resolvedIdentity = await resolveIdentity(req, body), { tier } = resolvedIdentity, identity = nameReq && tier === "anon" && !resolvedIdentity.identity.startsWith("v:") ? serverClientIp(req) ? `ip:${serverClientIp(req)}` : "" : resolvedIdentity.identity;
+     if (kind === "contact_triage" && tier !== "admin")
+       return json({ analysis: null, engine, error: "forbidden" }, 403);
+     activeTrace = await beginOperationalTrace({
+@@ -6901,9 +7229,15 @@
+       ownerRef: "system_suggestions_law v3 + ai_analyze_contract v2",
+       subject
+     });
+-    let gateSpanId = crypto.randomUUID(), gateStartedAt = (/* @__PURE__ */ new Date()).toISOString(), verifiedUserRef = identity.startsWith("u:") ? identity.slice(2) : null, verifiedVisitor = identity.startsWith("v:") ? identity.slice(2) : null, budgetIdentity = !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity, budgetLimitOverride = isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null, gate = await traceRpc("fn_capability_execution_gate_v1", {
++    let gateSpanId = crypto.randomUUID(), gateStartedAt = (/* @__PURE__ */ new Date()).toISOString(), verifiedUserRef = identity.startsWith("u:") ? identity.slice(2) : null, verifiedVisitor = identity.startsWith("v:") ? identity.slice(2) : null, nameBudgetKey = nameReq ? nameReadingBudgetKey(identity) : "";
++    if (nameReq && tier !== "admin" && !nameBudgetKey)
++      return await finishOperationalTrace(activeTrace, "access_filtered", "quota"), json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: null, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
++    if (nameReq && tier === "anon" && identity.startsWith("v:") && !serverClientIp(req))
++      return await finishOperationalTrace(activeTrace, "access_filtered", "identity_unavailable"), json({ analysis: null, engine: effEngine, error: "identity_unavailable", message: "\u05DC\u05D0 \u05E0\u05D9\u05EA\u05DF \u05DC\u05D0\u05DE\u05EA \u05D0\u05EA \u05DE\u05E7\u05D5\u05E8 \u05D4\u05D1\u05E7\u05E9\u05D4 \u05DB\u05E8\u05D2\u05E2. \u05E0\u05E1\u05D5 \u05E9\u05D5\u05D1 \u05D1\u05E2\u05D5\u05D3 \u05E8\u05D2\u05E2.", trace_id: activeTrace?.traceId || null }, 200);
++    let budgetIdentity = nameReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity, budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null, gateArgs = {
+       p_capability: `ai-analyze:${kind || "analyze"}`,
+-      p_flag_key: null,
++      // Name readings are locked server-side through the existing site_flags gate (a missing flag fails closed: unknown_flag).
++      p_flag_key: nameReq ? NAME_READING_FLAG : null,
+       p_required_entitlement: "public",
+       p_user_ref: verifiedUserRef,
+       p_visitor: verifiedVisitor,
+@@ -6911,7 +7245,21 @@
+       p_budget_kind: "ai_quota",
+       p_budget_tier: tier,
+       p_budget_limit_override: budgetLimitOverride
+-    }), gateEndedAt = (/* @__PURE__ */ new Date()).toISOString(), gateAllowed = gate?.allowed === !0;
++    }, ip = nameReq && tier === "anon" && identity.startsWith("v:") ? serverClientIp(req) : null, network = ip ? {
++      p_identity: nameReadingBudgetKey(`ip:${ip}`),
++      p_budget_tier: "anon",
++      p_budget_limit_override: NAME_READING_QUOTA.guestIpDaily
++    } : null, ticket = nameReq && tier !== "admin" ? crypto.randomUUID() : null, gate = ticket ? await traceRpc("name_reading_hold_v1", { p_ticket: ticket, p_gate: gateArgs, p_network: network }) : await traceRpc("fn_capability_execution_gate_v1", gateArgs);
++    if (ticket && gate?.allowed === !0) {
++      if (!/^\d{4}-\d{2}-\d{2}$/.test(gate.hold_day || ""))
++        return await finishOperationalTrace(activeTrace, "failed_with_reason", "gate_unavailable"), json({ analysis: null, engine, error: "gate_unavailable" });
++      nameHold = {
++        p_ticket: ticket,
++        p_day: gate.hold_day,
++        p_keys: network ? [budgetIdentity, network.p_identity] : [budgetIdentity]
++      };
++    }
++    let gateEndedAt = (/* @__PURE__ */ new Date()).toISOString(), gateAllowed = gate?.allowed === !0;
+     if (await recordOperationalSpan(activeTrace, {
+       spanId: gateSpanId,
+       kind: "db_rpc",
+@@ -6944,11 +7292,12 @@
+         return json({
+           analysis: null,
+           error: "quota",
+-          surface: isDeep ? "deep" : "fast",
++          surface: nameReq ? "name" : isDeep ? "deep" : "fast",
+           tier: q.tier || tier,
+-          used: q.used ?? null,
+-          limit: q.limit ?? null,
+-          message: isDeep ? "\u05D4\u05D2\u05E2\u05EA \u05DC-2 \u05E0\u05D9\u05EA\u05D5\u05D7\u05D9-\u05D4-AI \u05D4\u05DE\u05E2\u05DE\u05D9\u05E7\u05D9\u05DD \u05E9\u05DC\u05DA \u05DC\u05D4\u05D9\u05D5\u05DD. \u05D4\u05E0\u05D9\u05EA\u05D5\u05D7 \u05D4\u05DE\u05D4\u05D9\u05E8 \u05E2\u05D3\u05D9\u05D9\u05DF \u05E4\u05EA\u05D5\u05D7 \u2014 \u05D5\u05D4\u05DE\u05DB\u05E1\u05D4 \u05D4\u05DE\u05E2\u05DE\u05D9\u05E7\u05D4 \u05DE\u05EA\u05D7\u05D3\u05E9\u05EA \u05DE\u05D7\u05E8." : tier === "anon" ? "\u05D4\u05D2\u05E2\u05EA \u05DC\u05DE\u05DB\u05E1\u05EA \u05D4-AI \u05D4\u05DE\u05D4\u05D9\u05E8 \u05D4\u05D9\u05D5\u05DE\u05D9\u05EA (\u05E0\u05D3\u05D9\u05D1\u05D4). \u05D4\u05D9\u05E8\u05E9\u05DE\u05D5 \u05D1\u05D7\u05D9\u05E0\u05DD \u05DC\u05D4\u05DE\u05E9\u05DA \u05D7\u05DC\u05E7 \u05D5\u05DC\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05D4\u05D9\u05E1\u05D8\u05D5\u05E8\u05D9\u05D4." : "\u05D4\u05D2\u05E2\u05EA \u05DC\u05DE\u05DB\u05E1\u05EA \u05D4-AI \u05D4\u05DE\u05D4\u05D9\u05E8 \u05D4\u05D9\u05D5\u05DE\u05D9\u05EA. \u05D4\u05DE\u05DB\u05E1\u05D4 \u05DE\u05EA\u05D7\u05D3\u05E9\u05EA \u05DE\u05D7\u05E8.",
++          // The shared IP ceiling is a server guard, not the visitor's allowance.
++          used: network ? NAME_READING_QUOTA.guest : q.used ?? null,
++          limit: network ? NAME_READING_QUOTA.guest : q.limit ?? null,
++          message: nameReq ? tier === "anon" ? NAME_READING_QUOTA_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.user : isDeep ? "\u05D4\u05D2\u05E2\u05EA \u05DC-2 \u05E0\u05D9\u05EA\u05D5\u05D7\u05D9-\u05D4-AI \u05D4\u05DE\u05E2\u05DE\u05D9\u05E7\u05D9\u05DD \u05E9\u05DC\u05DA \u05DC\u05D4\u05D9\u05D5\u05DD. \u05D4\u05E0\u05D9\u05EA\u05D5\u05D7 \u05D4\u05DE\u05D4\u05D9\u05E8 \u05E2\u05D3\u05D9\u05D9\u05DF \u05E4\u05EA\u05D5\u05D7 \u2014 \u05D5\u05D4\u05DE\u05DB\u05E1\u05D4 \u05D4\u05DE\u05E2\u05DE\u05D9\u05E7\u05D4 \u05DE\u05EA\u05D7\u05D3\u05E9\u05EA \u05DE\u05D7\u05E8." : tier === "anon" ? "\u05D4\u05D2\u05E2\u05EA \u05DC\u05DE\u05DB\u05E1\u05EA \u05D4-AI \u05D4\u05DE\u05D4\u05D9\u05E8 \u05D4\u05D9\u05D5\u05DE\u05D9\u05EA (\u05E0\u05D3\u05D9\u05D1\u05D4). \u05D4\u05D9\u05E8\u05E9\u05DE\u05D5 \u05D1\u05D7\u05D9\u05E0\u05DD \u05DC\u05D4\u05DE\u05E9\u05DA \u05D7\u05DC\u05E7 \u05D5\u05DC\u05E9\u05DE\u05D9\u05E8\u05EA \u05D4\u05D4\u05D9\u05E1\u05D8\u05D5\u05E8\u05D9\u05D4." : "\u05D4\u05D2\u05E2\u05EA \u05DC\u05DE\u05DB\u05E1\u05EA \u05D4-AI \u05D4\u05DE\u05D4\u05D9\u05E8 \u05D4\u05D9\u05D5\u05DE\u05D9\u05EA. \u05D4\u05DE\u05DB\u05E1\u05D4 \u05DE\u05EA\u05D7\u05D3\u05E9\u05EA \u05DE\u05D7\u05E8.",
+           trace_id: activeTrace?.traceId || null
+         });
+       }
+@@ -6986,8 +7335,48 @@
+         privacy: { redactionApplied: !0, rawPrivatePayloadLogged: !1 }
+       }
+     });
+-    let contextSpanId = planSpanId, wantLong = !!body?.long, hint = KIND_HINT[kind] || "\u05E0\u05D9\u05EA\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9 \u05E9\u05DC \u05D4\u05E0\u05EA\u05D5\u05DF \u05E9\u05E1\u05D5\u05E4\u05E7.", lengthRule = wantLong ? "\u05DB\u05EA\u05D5\u05D1 \u05E0\u05D9\u05EA\u05D5\u05D7 \u05DE\u05DC\u05D0 \u05D5\u05DE\u05E2\u05DE\u05D9\u05E7 \u2014 \u05D0\u05D9\u05DF \u05D4\u05D2\u05D1\u05DC\u05EA \u05D0\u05D5\u05E8\u05DA. \u05E4\u05B0\u05BC\u05EA\u05D7 \u05D1\u05DE\u05E9\u05DE\u05E2\u05D5\u05EA \u05D7\u05DE\u05D4 \u05D5\u05D9\u05E9\u05D9\u05E8\u05D4, \u05D5\u05D0\u05D6 \u05D4\u05E2\u05DE\u05E7 \u05D5\u05E9\u05D6\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D4\u05EA\u05DB\u05E0\u05E1\u05D5\u05D9\u05D5\u05EA/\u05D4\u05D4\u05E6\u05DC\u05D1\u05D5\u05EA \u05DB\u05D4\u05E2\u05E9\u05E8\u05D4; \u05EA\u05DF \u05DC\u05E8\u05E2\u05D9\u05D5\u05DF \u05DC\u05E0\u05E9\u05D5\u05DD. \u05D0\u05DC \u05EA\u05DE\u05EA\u05D7 \u05D1\u05D0\u05D5\u05E4\u05DF \u05DE\u05DC\u05D0\u05DB\u05D5\u05EA\u05D9 \u05D5\u05D0\u05DC \u05EA\u05D7\u05D6\u05D5\u05E8 \u05E2\u05DC \u05E2\u05E6\u05DE\u05DA \u2014 \u05E2\u05D5\u05DE\u05E7 \u05D0\u05DE\u05D9\u05EA\u05D9, \u05DC\u05D0 \u05D0\u05E8\u05D9\u05DB\u05D5\u05EA." : isCollection ? "\u05DB\u05EA\u05D5\u05D1 \u05E1\u05D9\u05E0\u05EA\u05D6\u05D4 \u05E9\u05DE\u05D7\u05D1\u05E8\u05EA \u05D1\u05D9\u05DF \u05E4\u05E8\u05D9\u05D8\u05D9 \u05D4\u05D0\u05D5\u05E1\u05E3 \u2014 \u05E2\u05D3 6 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD." : "2-4 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD.", sys = kind === "contact_triage" ? SYSTEM_CONTACT_TRIAGE : SYSTEM2, mtxVersion = null, mtxFacts = "";
+-    if (kind !== "contact_triage") {
++    let contextSpanId = planSpanId, nameEvidence = null, nameAllow = null;
++    if (nameReq) {
++      let evSpanId = crypto.randomUUID(), evStartedAt = (/* @__PURE__ */ new Date()).toISOString(), ev = await loadNameReadingEvidence(nameReq, async (rpcName, args, query = "") => {
++        try {
++          let r = await fetch(`${SB_URL}/rest/v1/rpc/${rpcName}${query ? `?${query.replace(/^&/, "")}` : ""}`, { method: "POST", headers: svcHeaders(), body: JSON.stringify(args) });
++          return r.ok ? await r.json() : null;
++        } catch {
++          return null;
++        }
++      }), evEndedAt = (/* @__PURE__ */ new Date()).toISOString(), evOutcome = ev.ok ? ev.evidence.hasMaterial ? "success" : "degraded_fallback" : "failed_with_reason";
++      if (await recordOperationalSpan(activeTrace, {
++        spanId: evSpanId,
++        parentSpanId: planSpanId,
++        kind: "db_rpc",
++        name: "name-reading:evidence",
++        startedAt: evStartedAt,
++        endedAt: evEndedAt,
++        outcome: evOutcome,
++        detail: {
++          capability: "ai-analyze:name_reading_evidence",
++          owner_ref: "ai_analyze_contract (name reading) + gematria_engine_law",
++          plan_ref: planRef,
++          output_use: ev.ok && ev.evidence.hasMaterial ? "used" : "not_applicable",
++          stop_reason: ev.ok ? ev.evidence.hasMaterial ? null : "no_material" : ev.error,
++          resources: { rpc_calls: 1 + 2 * nameReq.words.length, latency_ms: Math.max(0, Date.parse(evEndedAt) - Date.parse(evStartedAt)) },
++          cost: { certainty: "not_billable" },
++          replay: { ownerRuleRefs: ["ai_analyze_contract"] },
++          privacy: { redactionApplied: !0, rawPrivatePayloadLogged: !1 }
++        }
++      }), contextSpanId = evSpanId, !ev.ok || !ev.evidence.hasMaterial)
++        return await finishOperationalTrace(activeTrace, evOutcome, ev.ok ? "no_material" : ev.error), json({
++          analysis: null,
++          engine: effEngine,
++          error: ev.ok ? "no_material" : ev.error,
++          reading_contract: NAME_READING_CONTRACT,
++          ...ev.ok ? { evidence: publicNameReadingEvidence(ev.evidence) } : {},
++          trace_id: activeTrace?.traceId || null
++        });
++      nameEvidence = ev.evidence, facts = formatNameReadingFacts(nameEvidence, nameReq.domain), nameAllow = nameReadingAllowances(nameEvidence, facts);
++    }
++    let wantLong = !nameReq && !!body?.long, hint = (KIND_HINT[kind] || "\u05E0\u05D9\u05EA\u05D5\u05D7 \u05DB\u05DC\u05DC\u05D9 \u05E9\u05DC \u05D4\u05E0\u05EA\u05D5\u05DF \u05E9\u05E1\u05D5\u05E4\u05E7.") + (nameReq?.kind === "name_lab" ? " \u05D0\u05DD \u05E1\u05D5\u05E4\u05E7\u05D5 \u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05D1\u05E2\u05DC\u05D9 \u05D0\u05D5\u05EA\u05D5 \u05E2\u05E8\u05DA \u2014 \u05E0\u05EA\u05D7 \u05DE\u05D4 \u05DE\u05E9\u05D5\u05EA\u05E3 \u05DC\u05D4\u05DD \u05D5\u05D2\u05D6\u05D5\u05E8 \u05DE\u05E1\u05E8 \u05E4\u05E8\u05E9\u05E0\u05D9 \u05E7\u05E6\u05E8 \u05E2\u05DC \u05D4\u05DE\u05D9\u05DC\u05D4/\u05D4\u05D1\u05D9\u05D8\u05D5\u05D9 \u05E2\u05E6\u05DE\u05D5 (\u05DC\u05D0 \u05E2\u05DC \u05D0\u05D3\u05DD), \u05D1\u05E6\u05D9\u05D8\u05D5\u05D8 \u05DE\u05D3\u05D5\u05D9\u05E7 \u05DE\u05D4\u05E8\u05E9\u05D9\u05DE\u05D4 \u05D1\u05DC\u05D1\u05D3, \u05D1\u05DC\u05D9 \u05DC\u05D7\u05E9\u05D1 \u05DE\u05E1\u05E4\u05E8\u05D9\u05DD (\u05D2\u05DD \u05DC\u05D0 \u05E9\u05D0\u05E8\u05D9\u05EA \u05D0\u05D5 \u05D4\u05E4\u05E8\u05E9)." : ""), nameDomain = nameReq?.kind === "name_domain" ? NAME_DOMAINS[nameReq.domain] : null, lengthRule = nameReq?.kind === "name_destiny" ? "\u05DB\u05EA\u05D5\u05D1 \u05D1\u05D0\u05E8\u05D1\u05E2 \u05D4\u05EA\u05D5\u05D5\u05D9\u05D5\u05EA (\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 / \u05D0\u05D5\u05E4\u05D9 / \u05D9\u05D9\u05E2\u05D5\u05D3 / \u05DE\u05E1\u05E8): 2-3 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD \u05D1\u05DB\u05DC \u05D0\u05D7\u05EA \u05DE\u05D4\u05E9\u05DC\u05D5\u05E9 \u05D4\u05E8\u05D0\u05E9\u05D5\u05E0\u05D5\u05EA, \u05D5\u05DE\u05E9\u05E4\u05D8 \u05D0\u05D7\u05D3 \u05D1\u05F4\u05DE\u05E1\u05E8\u05F4." : nameDomain ? `\u05DB\u05EA\u05D5\u05D1 \u05D1\u05E9\u05DC\u05D5\u05E9 \u05D4\u05EA\u05D5\u05D5\u05D9\u05D5\u05EA (\u05D4\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3 / ${nameDomain.label} / \u05DE\u05E1\u05E8): 2 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD \u05D1\u05D7\u05D5\u05D8 \u05D4\u05DE\u05E9\u05D5\u05EA\u05E3, 2-3 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD \u05D1\u05E9\u05D5\u05E8\u05EA \u05D4\u05EA\u05D7\u05D5\u05DD, \u05D5\u05DE\u05E9\u05E4\u05D8 \u05D0\u05D7\u05D3 \u05D1\u05F4\u05DE\u05E1\u05E8\u05F4.` : wantLong ? "\u05DB\u05EA\u05D5\u05D1 \u05E0\u05D9\u05EA\u05D5\u05D7 \u05DE\u05DC\u05D0 \u05D5\u05DE\u05E2\u05DE\u05D9\u05E7 \u2014 \u05D0\u05D9\u05DF \u05D4\u05D2\u05D1\u05DC\u05EA \u05D0\u05D5\u05E8\u05DA. \u05E4\u05B0\u05BC\u05EA\u05D7 \u05D1\u05DE\u05E9\u05DE\u05E2\u05D5\u05EA \u05D7\u05DE\u05D4 \u05D5\u05D9\u05E9\u05D9\u05E8\u05D4, \u05D5\u05D0\u05D6 \u05D4\u05E2\u05DE\u05E7 \u05D5\u05E9\u05D6\u05D5\u05E8 \u05D0\u05EA \u05D4\u05D4\u05EA\u05DB\u05E0\u05E1\u05D5\u05D9\u05D5\u05EA/\u05D4\u05D4\u05E6\u05DC\u05D1\u05D5\u05EA \u05DB\u05D4\u05E2\u05E9\u05E8\u05D4; \u05EA\u05DF \u05DC\u05E8\u05E2\u05D9\u05D5\u05DF \u05DC\u05E0\u05E9\u05D5\u05DD. \u05D0\u05DC \u05EA\u05DE\u05EA\u05D7 \u05D1\u05D0\u05D5\u05E4\u05DF \u05DE\u05DC\u05D0\u05DB\u05D5\u05EA\u05D9 \u05D5\u05D0\u05DC \u05EA\u05D7\u05D6\u05D5\u05E8 \u05E2\u05DC \u05E2\u05E6\u05DE\u05DA \u2014 \u05E2\u05D5\u05DE\u05E7 \u05D0\u05DE\u05D9\u05EA\u05D9, \u05DC\u05D0 \u05D0\u05E8\u05D9\u05DB\u05D5\u05EA." : isCollection ? "\u05DB\u05EA\u05D5\u05D1 \u05E1\u05D9\u05E0\u05EA\u05D6\u05D4 \u05E9\u05DE\u05D7\u05D1\u05E8\u05EA \u05D1\u05D9\u05DF \u05E4\u05E8\u05D9\u05D8\u05D9 \u05D4\u05D0\u05D5\u05E1\u05E3 \u2014 \u05E2\u05D3 6 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD." : "2-4 \u05DE\u05E9\u05E4\u05D8\u05D9\u05DD.", baseSystem = nameReq?.kind === "name_destiny" ? SYSTEM_NAME_DESTINY : nameDomain ? systemNameDomain(nameDomain) : SYSTEM2, sys = kind === "contact_triage" ? SYSTEM_CONTACT_TRIAGE : baseSystem, mtxVersion = null, mtxFacts = "";
++    if (kind !== "contact_triage" && !nameReq) {
+       let mtxSpanId = crypto.randomUUID(), mtxStartedAt = (/* @__PURE__ */ new Date()).toISOString(), mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), body?.fast ? "site-analyze-fast" : "site-analyze"), mtxEndedAt = (/* @__PURE__ */ new Date()).toISOString();
+       await recordOperationalSpan(activeTrace, {
+         spanId: mtxSpanId,
+@@ -7007,9 +7396,9 @@
+           replay: { ownerRuleRefs: ["research_strategy_layer_law v15"] },
+           privacy: { redactionApplied: !0, rawPrivatePayloadLogged: !1 }
+         }
+-      }), contextSpanId = mtxSpanId, mtx && (sys = SYSTEM2 + metatronRulesBlock(mtx), mtxFacts = metatronFactsBlock(mtx), mtxVersion = mtx.context_version ?? null);
++      }), contextSpanId = mtxSpanId, mtx && (sys = baseSystem + metatronRulesBlock(mtx), mtxFacts = metatronFactsBlock(mtx), mtxVersion = mtx.context_version ?? null);
+     }
+-    let factsPrefix = kind === "name_lab" ? "\u05DE\u05DE\u05E6\u05D0\u05D9-\u05DE\u05E0\u05D5\u05E2 (Findings) \u05E2\u05DC \u05D4\u05E9\u05DD \u05DB\u05DE\u05D9\u05DC\u05D4 \u2014 \u05DC\u05DB\u05DC \u05DE\u05DE\u05E6\u05D0 \u05DE\u05D2\u05D1\u05DC\u05EA-\u05D0\u05D9\u05DE\u05D5\u05EA \u05DE\u05E4\u05D5\u05E8\u05E9\u05EA \u05DE\u05E9\u05DC\u05D5, \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05EA-\u05D0\u05DE\u05EA \u05D0\u05D5\u05E0\u05D9\u05D1\u05E8\u05E1\u05DC\u05D9\u05EA (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4, \u05D5\u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05DE\u05D4\u05DF \u05E2\u05DC \u05D0\u05D3\u05DD):" : kind === "contact_triage" ? "\u05D0\u05D5\u05EA\u05D5\u05EA \u05DE\u05E6\u05D8\u05D1\u05E8\u05D9\u05DD \u05DE\u05D4\u05DE\u05E2\u05E8\u05DB\u05EA (\u05DC\u05DC\u05D0 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D2\u05D5\u05DC\u05DE\u05D9; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):" : "\u05E2\u05D5\u05D1\u05D3\u05D5\u05EA \u05DE\u05D0\u05D5\u05DE\u05EA\u05D5\u05EA \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):", structuredNameReflection = kind === "name_lab" && body?.operation === "normalized_reflection", structuredReflectionInstruction = structuredNameReflection ? `
++    let factsPrefix = kind === "name_lab" ? "\u05DE\u05DE\u05E6\u05D0\u05D9-\u05DE\u05E0\u05D5\u05E2 (Findings) \u05E2\u05DC \u05D4\u05E9\u05DD \u05DB\u05DE\u05D9\u05DC\u05D4 \u2014 \u05DC\u05DB\u05DC \u05DE\u05DE\u05E6\u05D0 \u05DE\u05D2\u05D1\u05DC\u05EA-\u05D0\u05D9\u05DE\u05D5\u05EA \u05DE\u05E4\u05D5\u05E8\u05E9\u05EA \u05DE\u05E9\u05DC\u05D5, \u05DC\u05D0 \u05E2\u05D5\u05D1\u05D3\u05EA-\u05D0\u05DE\u05EA \u05D0\u05D5\u05E0\u05D9\u05D1\u05E8\u05E1\u05DC\u05D9\u05EA (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4, \u05D5\u05D0\u05DC \u05EA\u05E1\u05D9\u05E7 \u05DE\u05D4\u05DF \u05E2\u05DC \u05D0\u05D3\u05DD):" : kind === "contact_triage" ? "\u05D0\u05D5\u05EA\u05D5\u05EA \u05DE\u05E6\u05D8\u05D1\u05E8\u05D9\u05DD \u05DE\u05D4\u05DE\u05E2\u05E8\u05DB\u05EA (\u05DC\u05DC\u05D0 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E9\u05EA\u05DE\u05E9 \u05D2\u05D5\u05DC\u05DE\u05D9; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):" : kind === "name_destiny" ? "\u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5, \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05E2\u05D5\u05D1\u05D3\u05D4; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05D0\u05D5\u05E4\u05D9, \u05D4\u05D9\u05D9\u05E2\u05D5\u05D3 \u05D5\u05D4\u05DE\u05E1\u05E8 \u05D4\u05DD \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3):" : kind === "name_domain" ? "\u05E2\u05E8\u05DB\u05D9 \u05D2\u05D9\u05DE\u05D8\u05E8\u05D9\u05D4 \u05D5\u05D1\u05D9\u05D8\u05D5\u05D9\u05D9\u05DD \u05E9\u05E9\u05D5\u05D5\u05D9\u05DD \u05DC\u05E9\u05DD \u05D5\u05DC\u05E8\u05DB\u05D9\u05D1\u05D9\u05D5, \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05E2\u05D5\u05D1\u05D3\u05D4; \u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4 \u2014 \u05D4\u05E7\u05E8\u05D9\u05D0\u05D4 \u05D1\u05EA\u05D7\u05D5\u05DD \u05D5\u05D4\u05DE\u05E1\u05E8 \u05D4\u05DD \u05E4\u05E8\u05E9\u05E0\u05D5\u05EA \u05D1\u05DC\u05D1\u05D3):" : "\u05E2\u05D5\u05D1\u05D3\u05D5\u05EA \u05DE\u05D0\u05D5\u05DE\u05EA\u05D5\u05EA \u05DE\u05D4\u05DE\u05E0\u05D5\u05E2 (\u05D4\u05E9\u05EA\u05DE\u05E9 \u05E8\u05E7 \u05D1\u05D0\u05DC\u05D4):", structuredNameReflection = kind === "name_lab" && body?.operation === "normalized_reflection", structuredReflectionInstruction = structuredNameReflection ? `
+ \u05DE\u05E6\u05D1 normalized_reflection: \u05D4\u05D7\u05D6\u05E8 JSON \u05EA\u05E7\u05D9\u05DF \u05D1\u05DC\u05D1\u05D3, \u05D1\u05DC\u05D9 Markdown \u05D5\u05D1\u05DC\u05D9 \u05D8\u05E7\u05E1\u05D8 \u05DE\u05E1\u05D1\u05D9\u05D1. \u05DE\u05D1\u05E0\u05D4: {"message":"\u05DE\u05E1\u05E8 \u05E4\u05E8\u05E9\u05E0\u05D9 \u05E2\u05DE\u05D5\u05E7 \u05D0\u05DA \u05DC\u05D0 \u05D0\u05D9\u05E9\u05D9/\u05E0\u05D1\u05D5\u05D0\u05D9","motifs":[{"key":"slug","label":"\u05DE\u05D5\u05D8\u05D9\u05D1 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA","summary":"\u05E1\u05D9\u05DB\u05D5\u05DD","finding_ids":["\u05E8\u05E7 \u05DE\u05D6\u05D4\u05D9\u05DD \u05E9\u05DE\u05D5\u05E4\u05D9\u05E2\u05D9\u05DD \u05D1\u05E1\u05D5\u05D2\u05E8\u05D9\u05D9\u05DD \u05D4\u05DE\u05E8\u05D5\u05D1\u05E2\u05D9\u05DD \u05D1\u05D7\u05D5\u05DE\u05E8"],"frame":{"essence":"\u05DE\u05D4\u05D5\u05EA","power":"\u05DB\u05D5\u05D7","shadow":"\u05E6\u05DC/\u05E1\u05D9\u05DB\u05D5\u05DF","balance":"\u05D0\u05D9\u05D6\u05D5\u05DF","action":"\u05DB\u05D9\u05D5\u05D5\u05DF \u05DE\u05E2\u05E9\u05D9"}}]}. \u05DE\u05D5\u05EA\u05E8 1-6 motifs. \u05DB\u05DC motif \u05D7\u05D9\u05D9\u05D1 \u05DC\u05D4\u05D9\u05E9\u05E2\u05DF \u05E2\u05DC finding_ids \u05E9\u05E1\u05D5\u05E4\u05E7\u05D5. \u05D0\u05DC \u05EA\u05DE\u05E6\u05D9\u05D0 \u05DE\u05D6\u05D4\u05D9\u05DD. \u05E7\u05DC\u05E3/\u05D8\u05D0\u05E8\u05D5\u05D8 \u05D0\u05D9\u05E0\u05D5 \u05D7\u05DC\u05E7 \u05DE\u05D4\u05E9\u05DC\u05D1 \u05D4\u05D6\u05D4.` : "", user = `\u05E1\u05D5\u05D2 \u05D4\u05E0\u05D9\u05EA\u05D5\u05D7: ${hint}
+ 
+ ` + (subject ? `\u05D4\u05E0\u05D5\u05E9\u05D0: ${subject}
+@@ -7017,7 +7406,26 @@
+ ${facts}
+ ` : "") + mtxFacts + (again ? `
+ \u05D6\u05D5 \u05D1\u05E7\u05E9\u05D4 \u05DC\u05E7\u05E8\u05D9\u05D0\u05D4 *\u05E0\u05D5\u05E1\u05E4\u05EA* \u2014 \u05D4\u05D1\u05D0 \u05D6\u05D5\u05D5\u05D9\u05EA/\u05E8\u05D5\u05D1\u05D3 \u05D0\u05D7\u05E8 \u05DE\u05DE\u05D4 \u05E9\u05DB\u05D1\u05E8 \u05E0\u05D0\u05DE\u05E8.` : "") + structuredReflectionInstruction + `
+-\u05DB\u05EA\u05D5\u05D1 \u05E0\u05D9\u05EA\u05D5\u05D7 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA \u05DC\u05E4\u05D9 \u05D7\u05D5\u05E7\u05D9 \u05D4\u05D1\u05E8\u05D6\u05DC. ${lengthRule}`, maxTokens = wantLong ? 3200 : isCollection ? 650 : 400, model = engine === "gemini" ? GEMINI_MODEL : body?.fast ? FAST_MODEL : MODEL, permittedNumericTexts = [subject, facts, mtxFacts], callSelectedModel = (prompt) => engine === "gemini" ? runGemini(prompt, maxTokens, sys) : runClaude(model, prompt, maxTokens, sys), modelSpanId = crypto.randomUUID(), modelStartedAt = (/* @__PURE__ */ new Date()).toISOString(), out = await callSelectedModel(user), modelEndedAt = (/* @__PURE__ */ new Date()).toISOString(), firstGuard = out.error ? { ok: !0, invented: [] } : validateNumericOutput(out.text || "", permittedNumericTexts), modelOutcome = out.error ? out.error === "refusal" ? "failed_with_reason" : "provider_error" : firstGuard.ok ? "success" : "failed_with_reason";
++\u05DB\u05EA\u05D5\u05D1 \u05E0\u05D9\u05EA\u05D5\u05D7 \u05D1\u05E2\u05D1\u05E8\u05D9\u05EA \u05DC\u05E4\u05D9 \u05D7\u05D5\u05E7\u05D9 \u05D4\u05D1\u05E8\u05D6\u05DC. ${lengthRule}`, maxTokens = wantLong ? 3200 : isCollection ? 650 : kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : 400, model = effEngine === "gemini" ? GEMINI_MODEL : nameReq || body?.fast ? FAST_MODEL : MODEL, permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts], callModelRaw = (prompt) => effEngine === "gemini" ? runGemini(prompt, maxTokens, sys) : runClaude(model, prompt, maxTokens, sys, !!nameReq), nameLabels = nameReq ? nameReadingLabels(nameReq) : [], nameViolationsOf = (res) => {
++      if (res.error) return [];
++      let v = nameReadingViolations(res.text || "", { allowedQuotes: nameAllow?.allowedQuotes || [], permittedNumbers: nameAllow?.permittedNumbers || /* @__PURE__ */ new Set(), labels: nameLabels });
++      return res.text?.trim() || v.push("empty"), res.stop_reason !== "end_turn" && v.push("truncated"), v;
++    }, nameAttempt = async (prompt) => {
++      try {
++        let result = await callModelRaw(prompt);
++        return result.error ? { ...result, detail: void 0 } : result;
++      } catch {
++        return { error: "provider_unavailable", usage: void 0 };
++      }
++    }, callSelectedModel = nameReq ? async (prompt) => {
++      let first = await nameAttempt(prompt), v1 = nameViolationsOf(first);
++      if (first.error || !v1.length) return { ...first, calls: 1 };
++      let second = NAME_READING_MAX_MODEL_CALLS > 1 ? await nameAttempt(prompt + nameContentRetryInstruction(v1)) : null, usage = {
++        input_tokens: (first.usage?.input_tokens ?? 0) + (second?.usage?.input_tokens ?? 0),
++        output_tokens: (first.usage?.output_tokens ?? 0) + (second?.usage?.output_tokens ?? 0)
++      }, v2 = second ? nameViolationsOf(second) : v1;
++      return second && !second.error && !v2.length ? { ...second, usage, calls: 2 } : { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1 };
++    } : callModelRaw, modelSpanId = crypto.randomUUID(), modelStartedAt = (/* @__PURE__ */ new Date()).toISOString(), out = await callSelectedModel(user), modelEndedAt = (/* @__PURE__ */ new Date()).toISOString(), firstGuard = out.error || nameReq ? { ok: !0, invented: [] } : validateNumericOutput(out.text || "", permittedNumericTexts), modelOutcome = out.error ? out.error === "refusal" || out.error === "content_guard" ? "failed_with_reason" : "provider_error" : firstGuard.ok ? "success" : "failed_with_reason";
+     if (await recordOperationalSpan(activeTrace, {
+       spanId: modelSpanId,
+       parentSpanId: contextSpanId,
+@@ -7040,7 +7448,7 @@
+         resources: {
+           input_tokens: out.usage?.input_tokens ?? null,
+           output_tokens: out.usage?.output_tokens ?? null,
+-          api_calls: 1,
++          api_calls: out.calls ?? 1,
+           latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt))
+         },
+         cost: { certainty: "unknown" },
+@@ -7052,8 +7460,13 @@
+         },
+         privacy: { redactionApplied: !0, rawPrivatePayloadLogged: !1 }
+       }
+-    }), out.error)
+-      return await finishOperationalTrace(activeTrace, modelOutcome, out.error), json({ analysis: null, engine, model, error: out.error, detail: out.detail, trace_id: activeTrace?.traceId || null });
++    }), out.error) {
++      if (nameReq && out.usage) {
++        let failedLogId = await logTokens(kind || "analyze", model, out.usage, identity, { traceId: activeTrace?.traceId, spanId: modelSpanId });
++        await linkOperationalAiCost(activeTrace, modelSpanId, failedLogId);
++      }
++      return await finishOperationalTrace(activeTrace, modelOutcome, out.error), json({ analysis: null, engine, model, error: out.error, detail: out.detail, ...nameReq ? { reading_contract: NAME_READING_CONTRACT } : {}, trace_id: activeTrace?.traceId || null });
++    }
+     let firstTokenLogId = await logTokens(
+       kind || "analyze",
+       model,
+@@ -7117,9 +7530,19 @@
+       model,
+       metatron: !0,
+       context_version: mtxVersion,
++      // Version handshake (name-reading-v1): present only on a reading built by this server version from server-read evidence.
++      // The client refuses any name reading that lacks it, so an older server's generic analysis is never shown as a reading.
++      ...nameReq ? {
++        reading_contract: NAME_READING_CONTRACT,
++        reading_kind: nameReq.kind,
++        reading_domain: nameReq.domain || null,
++        evidence: publicNameReadingEvidence(nameEvidence),
++        // The unit this reading spent, so the client can invite a guest to register the moment the guest unit is used (no extra request).
++        reading_quota: { tier, used: gate?.budget?.used ?? null, limit: gate?.budget?.limit ?? nameReadingDailyLimit(tier) }
++      } : {},
+       trace_id: activeTrace?.traceId || null
+     }, synthesisEndedAt = (/* @__PURE__ */ new Date()).toISOString();
+-    return await recordOperationalSpan(activeTrace, {
++    await recordOperationalSpan(activeTrace, {
+       spanId: synthesisSpanId,
+       parentSpanId: finalModelSpanId,
+       kind: "synthesis",
+@@ -7145,8 +7568,20 @@
+         },
+         privacy: { redactionApplied: !0, rawPrivatePayloadLogged: !1 }
+       }
+-    }), await finishOperationalTrace(activeTrace, fallbackUsed ? "degraded_fallback" : "success", fallbackUsed ? "numeric_truth_guard_fallback" : null), json(responseBody);
++    });
++    let ready = json(responseBody);
++    if (nameHold) {
++      if (responseBody.reading_contract !== NAME_READING_CONTRACT || responseBody.reading_kind !== nameReq.kind || (responseBody.reading_domain || "") !== (nameReq.domain || "") || !responseBody.analysis?.trim())
++        return await finishOperationalTrace(activeTrace, "failed_with_reason", "invalid_reading"), json({ analysis: null, error: "invalid_reading" });
++      let receipt = await traceRpc("name_reading_finish_v1", { ...nameHold, p_valid: !0 });
++      if (receipt?.settled !== !0 || receipt?.consumed !== !0)
++        return await finishOperationalTrace(activeTrace, "failed_with_reason", "name_settlement_unconfirmed"), json({ ...responseBody, reading_quota: null });
++      nameHold = null;
++    }
++    return await finishOperationalTrace(activeTrace, fallbackUsed ? "degraded_fallback" : "success", fallbackUsed ? "numeric_truth_guard_fallback" : null), ready;
+   } catch (e) {
+     return await finishOperationalTrace(activeTrace, "failed_with_reason", "unhandled_exception"), json({ analysis: null, error: String(e).slice(0, 200), trace_id: activeTrace?.traceId || null }, 200);
++  } finally {
++    nameHold && await traceRpc("name_reading_finish_v1", { ...nameHold, p_valid: !1 });
+   }
+ });
