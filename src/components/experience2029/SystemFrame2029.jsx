@@ -22,7 +22,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 
 import { useFeatureState } from "../MaintenanceLock.jsx";
 import FeatureClosedNotice2029 from "./FeatureClosedNotice2029.jsx";
-import { PUBLIC_READING_RELEASE, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
+import { afterReadableContent2029, PUBLIC_READING_RELEASE, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
 // ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
 // workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
 const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
@@ -426,39 +426,30 @@ function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction }) {
   return (
     <div className="sod29-nav-group">
       {title && <div className="sod29-nav-group-title">{title}</div>}
-      {items.map((item) => item.locked ? (
-        <button className="sod29-nav-link is-gated" key={item.label} type="button" disabled aria-label={`${item.label} · נעול`} title={`${item.label} · נעול`}>
+      {items.map((item) => {
+        const { label, locked, building, status, to, action } = item;
+        const pending = !locked && !to && !action;
+        const title = locked ? label + " · נעול" : pending ? label + " · " + status : to && building ? label + " · בבנייה" : label;
+        const content = <>
           <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label} · נעול</span>
-        </button>
-      ) : item.to ? (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.exact}
-          aria-label={item.building ? `${item.label} · בבנייה` : item.label}
-          title={item.building ? `${item.label} · בבנייה` : item.label}
-          className={activeClass}
-          state={{ sodEntryArrival: "internal" }}
-          onClick={() => { preserveReturnFor(item.to); onNavigate?.(); }}
-        >
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label}</span>
-          {/* Open, and marked as still being built (ZURIEL 18.11.2026: the World and the cipher). */}
-          {item.building ? <span className="sod29-nav-building">בבנייה</span> : null}
-        </NavLink>
-      ) : item.action ? (
-        <button className="sod29-nav-link" key={item.label} aria-label={item.label} title={item.label} type="button" onClick={() => { onAction?.(item.action); onNavigate?.(); }}>
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label}</span>
-        </button>
-      ) : (
-        <button className="sod29-nav-link is-pending" key={item.label} type="button" disabled aria-label={`${item.label} · ${item.status}`} title={`${item.label} · ${item.status}`}>
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label}</span>
-          <span className="sod29-nav-status">{item.status}</span>
-        </button>
-      ))}
+          <span className="sod29-nav-copy">{locked ? title : label}</span>
+          {pending ? <span className="sod29-nav-status">{status}</span>
+            : !locked && to && building ? <span className="sod29-nav-building">בבנייה</span> : null}
+        </>;
+        if (!locked && to) return (
+          <NavLink key={to} to={to} end={item.exact} aria-label={title} title={title} className={activeClass}
+            state={{ sodEntryArrival: "internal" }} onClick={() => { preserveReturnFor(to); onNavigate?.(); }}>
+            {content}
+          </NavLink>
+        );
+        return (
+          <button className={"sod29-nav-link" + (locked ? " is-gated" : pending ? " is-pending" : "")}
+            key={label} type="button" disabled={locked || pending} aria-label={title} title={title}
+            onClick={locked || pending ? undefined : () => { onAction?.(action); onNavigate?.(); }}>
+            {content}
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -801,6 +792,12 @@ function SystemFrame2029Body({
   const chatStory = storyStage >= 3 && location.pathname === "/community/chat" && !worldLocked;
   const outsideNowStory = !worldLocked && storyStage >= 2 && surface === "home" ? "home" : chatStory ? "chat" : null;
   const discoveries = surface !== "control" && !worldLocked;
+  // The Home already owns the feed. Keep the slot reserved, and leave the
+  // first paint to the chronology before mounting the optional ticker.
+  const [homeReady, setHomeReady] = useState(false);
+  useEffect(() => {
+    if (surface === "home") return afterReadableContent2029(location.pathname, () => setHomeReady(true), { idle: false });
+  }, [surface, location.pathname]);
   const storyRoute = !worldFeature.blocked && isPublicStoryRoute2029(location, surface);
   const feed = useSystemFeed2029({ discoveries, enabled: surface !== "control", nowOpen: transient?.kind === TRANSIENT.ATTENTION, homeStrip: chatStory || (surface === "home" && !(corePublicViewer && worldLocked)), afterContent: surface !== "home" });
   // The logo opens and closes the navigation rail (click, Enter or Space). Hover only highlights; nothing moves.
@@ -1651,7 +1648,7 @@ function SystemFrame2029Body({
             </div>
           </header>
           {surface !== "control" ? <div className={storyRoute ? "sod29-discovery-slot expanded" : "sod29-discovery-slot"} aria-label="העת הזאת" role="region">
-            <React.Suspense fallback={null}><DiscoveryTicker2029 key={location.pathname} compact storyRoute={storyRoute} /></React.Suspense>
+            {(surface !== "home" || homeReady) && <React.Suspense fallback={null}><DiscoveryTicker2029 key={location.pathname} compact storyRoute={storyRoute} /></React.Suspense>}
           </div> : null}
           {LIVING_RIBBON_VISIBLE_2029 ? <React.Suspense fallback={null}><GlobalLivingRibbon2029 /></React.Suspense> : null}
           </div>
