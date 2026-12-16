@@ -6,7 +6,7 @@
   overflow-wrap: anywhere;
 }
 .sd-discovery h1, .sd-discovery h2, .sd-discovery h3 {
-  font-family: "Frank Ruhl Libre", "Noto Serif Hebrew", serif;
+  font-family: Rubik,Arial,sans-serif;
   color: var(--s29-hero);
   line-height: 1.15;
   margin: .35em 0;

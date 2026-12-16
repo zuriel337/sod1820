@@ -56,6 +56,8 @@ Exact component mixtures come from the palette owner; page-local copies are forb
 ## 5. Typography V2
 2029 must not use the Legacy “small old-site” visual language.
 
+Owner decision 337 applies across the system, including private previews, charts, SVG, canvas and downloadable review material. Remove Frank Ruhl Libre and Georgia from active typography, font imports, embedded fonts and fallback stacks. Use the semantic families below. Preserve historical records and rollback archives separately.
+
 Semantic typefaces:
 - **UI / controls / navigation / system headings:** Rubik.
 - **Body / long-form Hebrew reading:** Noto Sans Hebrew.

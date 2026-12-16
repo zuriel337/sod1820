@@ -6,7 +6,7 @@
 <title>סוד 1820 · היכל השערים</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&family=Heebo:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
   /* פלטת SOD1820 — זהב / ארגמן / סגול־מלכותי על רקע כהה */
   :root{ --void:#07050E; --gold:#e8c840; --gold-soft:#f6e27a; --ink:#f5f0e8; --mute:#8a7a5e; }
@@ -19,7 +19,7 @@
 
   #brand{position:fixed;top:max(16px,env(safe-area-inset-top));left:0;right:0;z-index:5;
     text-align:center;pointer-events:none;opacity:0;transition:opacity 1.2s ease .3s}
-  #brand .name{font-family:"Frank Ruhl Libre",serif;font-weight:900;
+  #brand .name{font-family:Rubik,Arial,sans-serif;font-weight:900;
     font-size:clamp(20px,4.2vw,32px);letter-spacing:.04em;color:var(--gold);
     text-shadow:0 0 26px rgba(232,200,64,.45)}
   #brand .sub{margin-top:1px;font-size:clamp(10px,2.3vw,12px);font-weight:300;
@@ -35,7 +35,7 @@
     align-items:center;justify-content:center;gap:24px;
     background:radial-gradient(70% 70% at 50% 42%,#140f0c,#07050E 76%);transition:opacity .9s ease}
   #loader.gone{opacity:0;pointer-events:none}
-  #loader .mark{font-family:"Frank Ruhl Libre",serif;font-weight:900;
+  #loader .mark{font-family:Rubik,Arial,sans-serif;font-weight:900;
     font-size:clamp(28px,7vw,50px);color:var(--gold);letter-spacing:.03em;
     text-shadow:0 0 34px rgba(232,200,64,.5)}
   #loader .spinner{width:70px;height:70px;border-radius:50%;
@@ -48,7 +48,7 @@
     opacity:0;pointer-events:none;transition:opacity .55s ease;padding:24px}
   #world.show{opacity:1;pointer-events:auto}
   #world .emoji{font-size:clamp(44px,10vw,76px);filter:drop-shadow(0 0 24px currentColor)}
-  #world .wname{font-family:"Frank Ruhl Libre",serif;font-weight:900;
+  #world .wname{font-family:Rubik,Arial,sans-serif;font-weight:900;
     font-size:clamp(32px,8vw,64px);letter-spacing:.02em;text-shadow:0 0 40px currentColor}
   #world .wsub{font-size:14px;font-weight:300;color:var(--ink);opacity:.78;letter-spacing:.05em;max-width:30ch}
   #world .back{margin-top:6px;border:1px solid rgba(232,200,64,.32);background:rgba(232,200,64,.06);
@@ -63,7 +63,7 @@
     background:rgba(6,4,1,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
     border:1px solid rgba(232,200,64,.42);border-radius:13px;padding:7px 15px;
     box-shadow:0 8px 26px rgba(0,0,0,.55);transition:opacity .25s ease}
-  .glabel .gl-name{font-family:"Frank Ruhl Libre",serif;font-weight:700;font-size:16px;
+  .glabel .gl-name{font-family:Rubik,Arial,sans-serif;font-weight:700;font-size:16px;
     color:#ffe9a8;line-height:1.2;text-shadow:0 1px 3px rgba(0,0,0,.85)}
   .glabel .gl-status{font-family:"Heebo",sans-serif;font-size:12px;font-weight:600;
     letter-spacing:.4px;margin-top:3px;color:#bfa46a}
@@ -189,7 +189,7 @@ async function init(){
   buildLights();
   buildMotes();
 
-  try{ await document.fonts.load('900 80px "Frank Ruhl Libre"'); await document.fonts.ready; }catch(e){}
+  try{ await document.fonts.load('900 80px Rubik'); await document.fonts.ready; }catch(e){}
 
   buildCrown();                       // after fonts (the crown carries Hebrew text)
   gateData.forEach((g,i)=>buildGate(g,i));
@@ -313,7 +313,7 @@ function makeCrownTexture(){
   // centre gem
   x.beginPath();x.arc(256,248,19,0,7);x.fillStyle='#a01f2e';x.fill();x.strokeStyle='#ffe9a8';x.lineWidth=4;x.stroke();
   // text
-  x.font='900 58px "Frank Ruhl Libre", serif';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';
+  x.font='900 58px Rubik,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';
   x.shadowColor='rgba(0,0,0,.6)';x.shadowBlur=8;x.fillStyle='#f3c969';
   x.fillText("כי לה' המלוכה",256,462);
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t;
@@ -386,7 +386,7 @@ function buildCrown(){
     new THREE.MeshBasicMaterial({map:getLogoTex(),transparent:true,side:THREE.DoubleSide,depthWrite:false}));
   group.add(crown);
   // כיתוב "כי לה' המלוכה" מתחת לכתר
-  const sub=makeSprite({text:"כי לה' המלוכה",font:'900 70px "Frank Ruhl Libre"',color:'#ffe9a8',w:760,h:170,plaque:false});
+  const sub=makeSprite({text:"כי לה' המלוכה",font:'900 70px Rubik',color:'#ffe9a8',w:760,h:170,plaque:false});
   sub.sprite.position.set(0,-1.95,0.02);sub.sprite.scale.set(3.6,0.8,1);group.add(sub.sprite);
   // שעון חי מתחת לכיתוב — מתעדכן כל שנייה
   const clk=makeSprite({text:'',font:'700 60px "Heebo"',color:'#f6e27a',w:560,h:170,plaque:true});
@@ -505,7 +505,7 @@ function buildGate(cfg,i){
     const CH=['1','8','2','0','א','ה','ו','ם','ש','ת'];
     const nums=[];
     for(let k=0;k<14;k++){
-      const sp=makeSprite({text:CH[(Math.random()*CH.length)|0],font:'900 90px "Frank Ruhl Libre"',
+      const sp=makeSprite({text:CH[(Math.random()*CH.length)|0],font:'900 90px Rubik',
         color:'#f6e27a',w:96,h:96,plaque:false});
       sp.sprite.scale.set(0.42,0.42,1);
       group.add(sp.sprite);

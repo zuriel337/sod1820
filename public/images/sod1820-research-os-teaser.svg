@@ -27,7 +27,7 @@
   </g>
   <circle cx="600" cy="378" r="128" fill="url(#orb)" stroke="url(#gold)" stroke-width="3" filter="url(#glow)"/>
   <circle cx="600" cy="378" r="102" fill="none" stroke="#6fd3ff" stroke-opacity=".22"/>
-  <text x="600" y="397" fill="url(#gold)" font-family="Georgia, serif" font-size="76" font-weight="700" text-anchor="middle">1820</text>
+  <text x="600" y="397" fill="url(#gold)" font-family="'IBM Plex Mono',monospace" font-size="76" font-weight="700" text-anchor="middle">1820</text>
   <text x="600" y="438" fill="#c9bddf" font-family="Arial, sans-serif" font-size="17" text-anchor="middle" direction="rtl">שורש מחקר · Reality Graph</text>
   <g fill="#070914" stroke="#d4af37" stroke-opacity=".55">
     <rect x="410" y="642" width="380" height="64" rx="32"/>
