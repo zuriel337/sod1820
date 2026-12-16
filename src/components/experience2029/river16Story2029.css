@@ -102,7 +102,16 @@ html:has(.river16-family[open]) {overflow:hidden}
  & .r16-tabs button[aria-pressed=true]{color:#ffda86;background:linear-gradient(120deg,#112644,#214379);border-bottom:2px solid #ffd377;font-weight:700}
  & .r16-tabs .r16-lang{flex:none;margin-inline:3px}
  & .r16-tools a{margin-inline-end:7px}
- & .r16-browse{display:block;min-height:32px;width:100%;font-size:13px;background:#0d2038;color:#ffda86}
+ & .r16-entry-row{display:flex;align-items:stretch;border-block:1px solid #826d46;background:linear-gradient(105deg,#08162a,#183552)}
+ & button.river-entry{display:flex;flex:1;gap:9px;align-items:center;text-align:start;padding:6px 3cqw;color:#ffe3a2}
+ & .river-entry img{object-fit:contain;border:1px solid #b79c64;border-radius:5px;}
+ & .river-entry span>*{display:block}
+ & .river-entry b{font-size:16px;line-height:1.2}
+ & .river-entry small{color:#d9d6c8;font:13px/1.5 Arial}
+ & .river-entry em{margin-inline-start:auto;font-size:20px}
+ & button.r16-browse{width:26%;font-size:13px;color:#ffda86;border-inline-start:1px solid #826d46;padding:3px}
+ & .river16-family.river-inline{text-align:start;background:none;width:100%;height:auto;max-height:none;margin:0}
+ & .river-inline h2{padding:0 4%}
  & .r16-folio #r16-tease{min-height:36cqw;padding:2cqw 4cqw}
  & .r16-folio {
 #pause{z-index:2}.slide{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:3cqw;padding:2cqw 2.6cqw 2cqw 11cqw;background:radial-gradient(ellipse at 80% 120%,#30436a,#08152b 70%)}.slide small,.kicker{font-size:3.35cqw;color:#ffda82;font-weight:500}.slide strong{display:block;margin:.9cqw 0 1.2cqw;font-size:4.6cqw;line-height:1.14;letter-spacing:-.03em}.slide span{display:block;color:#e1eafb;font-size:3.58cqw;line-height:1.27}.slide .crane{width:24cqw;flex:none;filter:drop-shadow(0 0 6px #f9aa363b)}

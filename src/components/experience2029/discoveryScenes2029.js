@@ -1,3 +1,4 @@
+import { galThumb } from "../../lib/img.js";
 // The 6.12.2026 discovery of post 5107 ("עלה בידי — סוד ההיפוך" and the 776/1335 findings), as scenes for the Home's ticker and axis.
 // Pure data, one place, no engine: every value below is a registered finding that was read from the canonical method tables before it was written into the post
 // (the two stations of unit yamin-smol-2026-5787-1237-1158). Nothing is computed in the browser; a value shown here is a quote of the post, with its method named.
@@ -55,6 +56,7 @@ export function discoveryScenes2029(site, posts = [], now = Date.now()) {
     const numbers = [...new Set([item.primaryValue, ...(item.relatedValues || [])].filter(n => Number.isSafeInteger(n) && n > 0))];
     const family = item.sourceRef === FAMILY_SOURCE && item.primaryValue === 16 && [16,160,1600].every(n => numbers.includes(n));
     entries.push({id:item.sourceRef, headline:item.label, value:item.primaryValue || numbers[0], numbers,
+      ...(family ? { cover: galThumb({ thumb_url:item.thumbUrl, image_url:item.mediaHref }, 100) } : {}),
       href:item.href, at:item.streamAddedAt, family, story:family ? serbia?.postHref : null});
   }
   // Keep the distinct dated readings and station links even outside the recent gallery window.

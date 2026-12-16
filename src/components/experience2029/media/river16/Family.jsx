@@ -68,6 +68,10 @@ function Note({ index, en, initial }) {
   </details>;
 }
 
+export function FamilyRecords({ en, index = -1 }) {
+  return <div className="r16-list">{notes.map((_,i)=><Note key={i} index={i} en={en} initial={i===index}/>)}</div>;
+}
+
 export default function Family({ index, en, back, href }) {
   const ref = useRef(null);
   useLayoutEffect(()=>{
@@ -85,7 +89,7 @@ export default function Family({ index, en, back, href }) {
     <h2 id="r16-heading">{en?"Number family":"משפחת המספרים"}</h2>
     <div className="nums" dir="ltr">16 · 160 · 1,600</div>
     <p>{en?"Choose a clue to see the evidence and its source.":"בחרו תחנה כדי לראות את התיעוד ואת המקור שלה."}</p>
-    <div className="r16-list">{notes.map((_,i)=><Note key={i} index={i} en={en} initial={i===index}/>)}</div>
+    <FamilyRecords en={en} index={index} />
     <footer><Link className="source" to={href}>{en?"Family in the gallery":"למשפחה בגלריה"}</Link>
       <a className="also" href="https://sod1820.co.il/gallery" {...external}>{en?"Main gallery":"לגלריה הראשית"}</a>
       <button onClick={back}>{en?"Back to the stream":"חזרה לזרם"}</button>
