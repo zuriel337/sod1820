@@ -387,6 +387,8 @@ Global rail expansion preference may persist locally as a presentation preferenc
 **Current delivery boundary (not a release assertion):** shared-rail implementation lives in PR #1044; compact Post work in PR #1039; source-native fragment update fanout is an outstanding G4 owner-adapter. Human approval here selects the design **only**. The Roadmap/Owner Index point to these existing owners, not to a new Component/Rule engine.
 
 ## 12. Acceptance
+
+קבלה טכנית וקבלה חזותית נדרשות בנפרד. יש להשוות לייחוס המאושר ביום, בקלף ובלילה, ברוחבי 320, 390 ו־1440 ובכל רוחב נוסף שנדרש במקור. יש לבדוק הופעה ראשונה, מצב טעינה, הפעלה, תנועה וחזרה. שיפור זמן אינו מתיר גרסה מצומצמת, הסרת תוכן ציבורי, החלפת אנימציה או פגיעה בנגישות, בקישורים וב־SEO.
 A 2029 visual-foundation change must prove:
 1. same semantics in all three presets;
 2. no horizontal overflow at release mobile widths;

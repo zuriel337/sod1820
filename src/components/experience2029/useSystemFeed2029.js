@@ -15,13 +15,7 @@ const loadSystemFeedHelpers2029 = () => systemFeedHelpersLoad2029 ||= Promise.al
   projectDiscoveries = scenes.discoveryScenes2029;
   systemFeedHelpers2029 = module;
 }).catch(error => { systemFeedHelpersLoad2029 = null; throw error; });
-// The series-latest seen key lives with the publications model (nowPublications2029.js), which the publications window and the Home strip
-// already load. A static import here would put that whole model into the System Frame every page pays for (shell budget, 16.11.2026: +20 KB
-// gzip), so it is read when a row is entered.
-let seriesLatestSeenKeyOf = null;
-const loadSeriesLatestSeenKey = () => seriesLatestSeenKeyOf ? Promise.resolve(seriesLatestSeenKeyOf)
-  : import("../../lib/nowPublications2029.js").then((module) => (seriesLatestSeenKeyOf = module.seriesLatestSeenKey));
-import { readSeen, markSeen } from "../../lib/homeMotion2029.js";
+import { readSeen } from "../../lib/homeMotion2029.js";
 import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
 
 // `homeStrip`: the shared site list requests bounded gallery/series details. Channel threads and their refresh belong to an open Now panel.
@@ -186,13 +180,7 @@ export function useSystemFeed2029({ enabled: frameEnabled = true, nowOpen = fals
     ? feed.systemFeedRows(items, siteUpdateItems, nowSources.items, seen, strongIds)
     : { rows: [], expandedRows: [], newCount: 0, newest: null },
     [feed, items, siteUpdateItems, nowSources.items, seen, strongIds]);
-  const see = useCallback((row) => {
-    // a row exists only once the helpers are loaded
-    const key = systemFeedHelpers2029?.feedSeenKey(row.item);
-    if (key) setSeen((current) => (current[key] ? current : markSeen(key, current)));
-    // entering the row also settles the series-latest dot (per Post and per registered update); the existing per-browser seen state, nothing new
-    if (row?.id) loadSeriesLatestSeenKey().then((keyOf) => setSeen((current) => (current[keyOf(row.id)] ? current : markSeen(keyOf(row.id), current)))).catch(() => {});
-  }, []);
+  const see = useCallback(row => systemFeedHelpers2029?.markFeedRowSeen(row, setSeen), []);
   // the Post page marks the same key when it is entered directly (event below), and the hook re-reads the store when Now opens
   useEffect(() => { if (nowOpen) setSeen(readSeen()); }, [nowOpen]);
   return useMemo(() => ({ ...state, discoveryRows, items, rows, expandedRows, nowSources, refreshNowDetails,

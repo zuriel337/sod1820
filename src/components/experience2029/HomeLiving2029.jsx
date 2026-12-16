@@ -88,7 +88,8 @@ function Bell({ topic, label, source, why, on }) {
 function Head({ eyebrow, title, children }) {
   return <header className="hl29-head">{eyebrow ? <div className="hl29-eyebrow">{eyebrow}</div> : null}<div className="hl29-hrow">{title ? <h2>{title}</h2> : null}{children}</div></header>;
 }
-const useAdmitted = (enabled = true) => useApproach2029(enabled, { rootMargin: "1600px 0px" });
+// Use the shared 256px approach window. Focus, pointer and fragments still admit immediately.
+const useAdmitted = useApproach2029;
 function useReader(admitted, load, deps = []) {
   const [state, setState] = useState({ status: "idle", data: null });
   useEffect(() => {
@@ -474,16 +475,25 @@ function useHeightMemory(rootRef) {
     const memory = readMemory();
     const live = {};
     const seen = new WeakSet();
-    const keyOf = element => `${element.dataset.homeLiving}@${side}`;
-    const observer = new ResizeObserver(entries => { for (const entry of entries) live[keyOf(entry.target)] = Math.round(entry.target.getBoundingClientRect().height); });
+    const latest = element => element.hasAttribute("data-home-top-updates");
+    const keyOf = element => latest(element) ? `latest@${root.clientWidth}` : `${element.dataset.homeLiving}@${side}`;
+    const observer = new ResizeObserver(entries => { for (const {target} of entries) {
+      if (latest(target) && target.getAttribute("aria-busy") !== "false") continue;
+      live[keyOf(target)] = Math.round(target.getBoundingClientRect().height);
+    } });
     const adopt = element => {
-      if (seen.has(element) || !MEMORY_SECTIONS.has(element.dataset.homeLiving)) return;
+      if (seen.has(element) || (!latest(element) && !MEMORY_SECTIONS.has(element.dataset.homeLiving))) return;
       seen.add(element);
       const remembered = Number(memory[keyOf(element)]);
-      if (remembered >= 120 && remembered <= 6000) element.style.minBlockSize = `${remembered}px`;
+      if (remembered >= 120 && remembered <= 6000) {
+        if (latest(element)) {
+          element.style.setProperty("--latest-reserve", `${remembered}px`);
+          element.dataset.reserveWidth = String(root.clientWidth);
+        } else element.style.minBlockSize = `${remembered}px`;
+      }
       observer.observe(element);
     };
-    const scan = () => root.querySelectorAll(":scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
+    const scan = () => root.querySelectorAll(":scope > [data-home-top-updates], :scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
     const children = new MutationObserver(scan);
     scan();
     children.observe(root, { childList: true });
