@@ -41,7 +41,7 @@ function PreparedHome(props) {
     return () => { active = false; };
   }, [Page]);
   if (Page === false) return <Home2029Page {...props} />;
-  return Page ? <Page {...props} /> : props.insideFrame ? <div data-first-words-slot /> : <Loading2029 />;
+  return Page ? <Page {...props} /> : <Loading2029 />;
 }
 const HomeFrame2029 = lazy(() => import("./components/experience2029/HomeFrame2029.jsx"));
 const World2029Page = lazy(() => import("./pages/World2029Page.jsx"));
@@ -105,7 +105,7 @@ function HomeEntry2029() {
   const { user, loading } = useAuth();
   const identity = user?.id || "guest";
   const [source, setSource] = useState(null);
-  useEffect(() => { if (PUBLIC_READING_RELEASE) void loadHome().catch(() => {}); }, []);
+  useEffect(() => { if (PUBLIC_READING_RELEASE && !preparedHome) void loadHome().catch(() => {}); }, []);
   useEffect(() => {
     if (!PUBLIC_READING_RELEASE || loading) return undefined;
     const request = beginHomeReadingSource({ readCards: options => import("./lib/research/homeLaunchPosts2029.js").then(module => module.getHomeLaunchPostCards(options)) });
@@ -120,7 +120,7 @@ function HomeEntry2029() {
   return <Suspense fallback={<Loading2029 />}><HomeFrame2029>
     <Suspense fallback={waiting}>
       {loading || source?.key !== location.key || source?.identity !== identity
-        ? waiting : <PreparedHome primaryReader={source.read} insideFrame />}
+        ? waiting : <Home2029Page primaryReader={source.read} insideFrame />}
     </Suspense>
   </HomeFrame2029></Suspense>;
 }

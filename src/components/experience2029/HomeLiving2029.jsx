@@ -537,10 +537,18 @@ export default function HomeLiving2029({
   // offscreen tools. Fragments must find their targets on the first commit.
   useEffect(() => {
     if (!onOpeningReady) return;
+    let idle;
+    const mount = () => React.startTransition(() => onOpeningReady(true));
+    // Keep the first interactive frame free for hit testing and scroll
+    // restoration. Never wait indefinitely for an idle browser.
     const frame = requestAnimationFrame(() => {
-      React.startTransition(() => onOpeningReady(true));
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(mount, { timeout: 180 });
+      else mount();
     });
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
   }, [onOpeningReady]);
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
