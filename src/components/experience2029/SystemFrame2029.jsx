@@ -875,6 +875,9 @@ function SystemFrame2029Body({
   const reducedMotion = useFrameMedia("(prefers-reduced-motion: reduce)");
   // Matches the drawer breakpoint. Only Home skips hidden rail descendants. Other routes retain their deep links.
   const narrow = useFrameMedia("(max-width:980px)");
+  // Reconcile the secondary Home navigation after the primary commit.
+  // Keep its column reserved and draw it immediately on resize or explicit open.
+  const railReady = React.useDeferredValue(true, surface !== "home" || narrow || !sidebarCollapsed);
   const [surfaceFamiliarity, setSurfaceFamiliarity] = useState(() => getSurfaceFamiliarity(surface));
   const panelRef = useRef(null);
   const navRef = useRef(null);
@@ -1597,7 +1600,7 @@ function SystemFrame2029Body({
         <aside id="sod29-desktop-navigation" className="sod29-sidebar" aria-label="ניווט SOD1820" data-rail-state={railPeek ? "peek" : sidebarCollapsed ? "slim" : "open"}
           onMouseEnter={() => peekRail(true, 180)} onMouseLeave={() => peekRail(false, 260)} onFocus={() => peekRail(true, 0)}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) peekRail(false, 0); }} onKeyDown={(event) => { if (event.key === "Escape") peekRail(false, 0); }}>
-          {(surface !== "home" || !narrow) && <>
+          {(surface !== "home" || (!narrow && railReady)) && <>
             <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
               <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
             </nav>
