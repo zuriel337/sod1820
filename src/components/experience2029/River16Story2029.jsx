@@ -4,8 +4,9 @@ import { GemValue2029 } from "./GemOperand2029.jsx";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
-const Family = React.lazy(() => import("./media/river16/Family.jsx"));
-const FamilyRecords = React.lazy(() => import("./media/river16/Family.jsx").then(m => ({ default: m.FamilyRecords })));
+const loadFamily = () => import("./media/river16/Family.jsx");
+const Family = React.lazy(loadFamily);
+const FamilyRecords = React.lazy(() => loadFamily().then(m => ({ default: m.FamilyRecords })));
 const sources = [
   "https://www.calcalist.co.il/local_news/article/rjetl9xage",
   "https://www.walla.co.il/news/israel/383964988",
