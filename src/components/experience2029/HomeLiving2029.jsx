@@ -478,24 +478,38 @@ function useHeightMemory(rootRef) {
     const live = {};
     const seen = new WeakSet();
     const latest = element => element.hasAttribute("data-home-top-updates");
-    // A width read during the initial layout effect forces style/layout for
-    // the whole page. Only restore when this tab has a settled sample.
-    const hasLatest = Object.keys(memory).some(key => key.startsWith("latest@"));
-    const keyOf = element => latest(element) ? `latest@${root.clientWidth}` : `${element.dataset.homeLiving}@${side}`;
-    const observer = new ResizeObserver(entries => { for (const {target, borderBoxSize} of entries) {
-      if (latest(target) && target.getAttribute("aria-busy") !== "false") continue;
-      live[keyOf(target)] = Math.round(borderBoxSize?.[0]?.blockSize ?? target.getBoundingClientRect().height);
-    } });
+    const keyOf = element => `${element.dataset.homeLiving}@${side}`;
+    // ResizeObserver delivers the real border box before paint. Avoid forcing
+    // a synchronous layout on mount or whenever an earlier write dirties it.
+    const observer = new ResizeObserver(entries => {
+      for (const { target, borderBoxSize, contentRect } of entries) {
+        const box = borderBoxSize?.[0];
+        let key = keyOf(target);
+        if (latest(target)) {
+          const width = Math.round(box?.inlineSize ?? contentRect.width);
+          key = `latest-box@${width}`;
+          if (target.getAttribute("aria-busy") !== "false") {
+            const reserve = Number(memory[key]);
+            if (reserve >= 120 && reserve <= 6000) {
+              if (target.dataset.reserveWidth !== String(width)) {
+                target.style.setProperty("--latest-reserve", `${reserve}px`);
+                target.dataset.reserveWidth = String(width);
+              }
+            } else if (target.hasAttribute("data-reserve-width")) {
+              target.style.removeProperty("--latest-reserve");
+              delete target.dataset.reserveWidth;
+            }
+            continue;
+          }
+        }
+        live[key] = Math.round(box?.blockSize ?? target.getBoundingClientRect().height);
+      }
+    });
     const adopt = element => {
       if (seen.has(element) || (!latest(element) && !MEMORY_SECTIONS.has(element.dataset.homeLiving))) return;
       seen.add(element);
-      const remembered = latest(element) && !hasLatest ? 0 : Number(memory[keyOf(element)]);
-      if (remembered >= 120 && remembered <= 6000) {
-        if (latest(element)) {
-          element.style.setProperty("--latest-reserve", `${remembered}px`);
-          element.dataset.reserveWidth = String(root.clientWidth);
-        } else element.style.minBlockSize = `${remembered}px`;
-      }
+      const remembered = !latest(element) && Number(memory[keyOf(element)]);
+      if (remembered >= 120 && remembered <= 6000) element.style.minBlockSize = `${remembered}px`;
       observer.observe(element);
     };
     const scan = () => root.querySelectorAll(":scope > [data-home-top-updates], :scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
@@ -512,11 +526,12 @@ function useHeightMemory(rootRef) {
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
-  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, onOpeningReady = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
+  useEffect(() => { onOpeningReady?.(true); }, [onOpeningReady]);
   const [featuredRef, featuredNear] = useAdmitted(Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">

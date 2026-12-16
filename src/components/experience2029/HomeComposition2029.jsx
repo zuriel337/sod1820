@@ -298,7 +298,7 @@ function PrimarySeriesCard({ series, spec, teaser, families = [], extra = [], wi
 // One read of the series catalog serves both Home areas (the flagship region and the other series) AND the shared feed's details
 // (the reader shares one read; each series shows its own explicit count inside the 90-day window: `homeDisplay` in the series identity).
 const HOME_SERIES_REFRESH_MS = 5 * 60 * 1000;
-function useHomeSeries() {
+function useHomeSeries(ready = true) {
   const [state, setState] = useState({ series: [], familyItems: [], loading: true, failed: false });
   const lastRead = useRef(0);
   const read = useCallback(signal => {
@@ -317,6 +317,7 @@ function useHomeSeries() {
     });
   }, []);
   useEffect(() => {
+    if (!ready) return undefined;
     const controller = new AbortController();
     read(controller.signal).catch(() => { if (!controller.signal.aborted) setState(previous => ({ series: previous.series, familyItems: previous.familyItems, loading: false, failed: previous.series.length === 0 })); });
     // ZURIEL 2.12.2026: the map follows new Posts without a manual refresh: coming back to a tab that has been away for five minutes reads it again
@@ -327,7 +328,7 @@ function useHomeSeries() {
     };
     if (typeof document !== "undefined") document.addEventListener("visibilitychange", onVisible);
     return () => { controller.abort(); if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onVisible); };
-  }, [read]);
+  }, [read, ready]);
   return state;
 }
 
@@ -548,7 +549,10 @@ export default function HomeComposition2029({
   useEffect(() => { if (summaryAdmitted) onSummaryApproach?.(true); }, [summaryAdmitted, onSummaryApproach]);
   const data = { ...primary, ...deferred };
   // Items already shown elsewhere in the Home post lists are excluded from the standalone list.
-  const seriesState = useHomeSeries();
+  // Do not compete with the lazy opening for bandwidth. The series supplies
+  // the lead, so begin as soon as its host mounts, without waiting for idle.
+  const [openingReady, setOpeningReady] = useState(false);
+  const seriesState = useHomeSeries(!living || openingReady);
   const featured = useHomeFeaturedPost(living ? topReady && livingFeaturedNear : treasuryAdmitted);
   const midrashState = publicReadingPath("/beit-midrash", { isAdmin: adminViewer });
   // Or HaGeula has its own public address: its stories do not wait for the world gate (ZURIEL 2.12.2026).
@@ -610,7 +614,7 @@ export default function HomeComposition2029({
     {/* The living stylesheet is lazy too. Reserve the first viewport before either chunk arrives. */}
     {living ? <Suspense fallback={<div className="h29-living-reserve" style={{ minBlockSize: "100svh" }} aria-hidden="true" />}>
       <SystemFeedContext2029.Provider value={frontFeed}>
-      <HomeLiving2029 onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
+      <HomeLiving2029 onOpeningReady={setOpeningReady} onVideosNear={setLivingVideosNear} onFeaturedNear={setLivingFeaturedNear} primarySeries={primarySeries} primarySpec={primarySpec} families={livingData?.families} videoModels={livingData?.videoModels} videosHref={HOME_VIDEOS_HREF}
         ownModels={livingOwn} externalModels={livingData?.externalModels} systemPulse={pulse} notable={data.notable} notableLoading={data.notableLoading} people={people} onWorldNear={setLivingWorldNear}
         midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} orGeulaOpen={orGeulaOpen} onNavigate={onNavigate} onOpenNow={onOpenNow}
         archiveHref={PUBLIC_READING_RELEASE ? "/archive?tab=cascade" : "/2029/posts"} featured={featured} mediaFor={homeMediaProps2029} elsEntry={elsEntry} continuity={continuity} otherSeries={<HomeOtherSeries state={seriesState} />}
