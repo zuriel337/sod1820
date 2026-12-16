@@ -63,7 +63,6 @@ const InspectProjection = React.lazy(() => import("./InspectProjection2029.jsx")
 const SelectedRoyalItem2029 = React.lazy(() => import("./SelectedRoyalItem2029.jsx"));
 const GlobalLivingRibbon2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx"));
 const DiscoveryTicker2029 = React.lazy(() => import("./DiscoveryTicker2029.jsx"));
-const FrameVideo2029 = React.lazy(() => import("./PostLatestUpdates2029.jsx").then(module => ({ default: module.LeadUpdate })));
 const LivingRibbonDetail2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx").then((module) => ({ default: module.LivingRibbonDetail2029 })));
 // ZURIEL 12.11.2026: the header verse line («הנה אנכי שולח לכם את אליה הנביא…») is hidden on every page. One switch: set true to show it again.
 const LIVING_RIBBON_VISIBLE_2029 = false;
@@ -1709,9 +1708,6 @@ function SystemFrame2029Body({
           <React.Suspense fallback={null}><Footer2029 /></React.Suspense>
         </div>
 
-        {surface !== "control" && feed.siteUpdateItems?.some(item => item.tags?.includes("סרט") && item.categories?.includes("וידאו")) ?
-          <React.Suspense fallback={null}><FrameVideo2029 key={location.key} compact updates={feed}
-            hidden={navOpen || !!transientKind} Close={FrameClose} /></React.Suspense> : null}
         {navOpen ? <>
           <div className="sod29-mobile-drawer-backdrop" onMouseDown={() => closeMobileNav(true)} />
           <aside
