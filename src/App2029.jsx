@@ -182,11 +182,16 @@ const followCenterPreviewEnabled = import.meta.env.VITE_FOLLOW_CENTER_PREVIEW ==
 if (typeof window !== "undefined" && !window.location.search && !window.location.hash &&
     ((publicFoundationPreview && !followCenterPreviewEnabled && window.location.pathname === "/")
       || window.location.pathname === "/2029")) {
-  preparedHome = loadHome().then(module => { readyHome = module.default; return module; }, () => null);
-  if (PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true") {
-    // Plain Home has no layout override. Preload code only. The page still owns layout admission.
-    void import("./components/experience2029/HomeLiving2029.jsx").catch(() => {});
-  }
+  const route = loadHome();
+  // Resolve both chunks together before mounting the composed route.
+  // Do not suspend an already-mounted frame a second time for its opening.
+  const opening = PUBLIC_READING_RELEASE || import.meta.env.VITE_HOME_2029_ENABLED === "true"
+    ? import("./components/experience2029/HomeLiving2029.jsx").catch(() => null)
+    : null;
+  preparedHome = Promise.all([route, opening]).then(([module]) => {
+    readyHome = module.default;
+    return module;
+  }, () => null);
 }
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
