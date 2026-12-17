@@ -79,8 +79,10 @@ needsBase("SEO-bearing lines of the number page and calculator pages are unchang
 test("the approvals file, when present, is exact: file, decision id, ZURIEL", () => {
   for (const a of approvals()) {
     assert.equal(a.approvedBy, "ZURIEL"); assert.match(String(a.decisionId), /^[0-9a-f]{8}/i);
-    // kinds: (default) a file; "token" a lost functional token; "mechanism" a new server call; "control" a runtime control of one probe.
-    const key = { token: "token", mechanism: "token", control: "control" }[a.kind] || "file";
+    // kinds: (default) a file; "token" a lost functional token; "mechanism" a new server call; "control" a runtime control of one probe;
+    // "control-all" one exact control name on every probe; "bar-control" an exact bar control that moved into another one (movedTo).
+    const key = { token: "token", mechanism: "token", control: "control", "control-all": "control", "bar-control": "label" }[a.kind] || "file";
+    if (a.kind === "bar-control") assert.ok(typeof a.movedTo === "string" && a.movedTo, "a moved bar control names where it went");
     assert.ok(typeof a[key] === "string" && a[key] && !a[key].includes("*"), `exact ${key} only, no pattern`);
   }
 });
