@@ -13,6 +13,7 @@ import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/sh
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
 import CalculatorEqualsPreview2029 from "../components/gematria2029/CalculatorEqualsPreview2029.jsx";
 import CalculatorWordsBar2029 from "../components/gematria2029/CalculatorWordsBar2029.jsx";
+import CalculatorRoyalFront2029 from "../components/gematria2029/CalculatorRoyalFront2029.jsx";
 import CalculatorOpening2029 from "../components/gematria2029/CalculatorOpening2029.jsx";
 import CalculatorDuo2029 from "../components/gematria2029/CalculatorDuo2029.jsx";
 import CalculatorLedgerCard2029 from "../components/gematria2029/CalculatorLedgerCard2029.jsx";
@@ -670,6 +671,10 @@ function ProExperience() {
           <i aria-hidden="true">כתיבה ↑</i>
         </button>
       </div> : null}
+      <CalculatorRoyalFront2029
+        numberHref={Number.isFinite(Number(activeValue)) && Number(activeValue) > 0 ? numberExpressionFocusHref(String(activeValue), { expression: info.expression, method: selectedMethod?.methodKey }) : null}
+        numberLabel="דף המספר"
+      />
       <CalculatorWordsBar2029
         trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
         currentExpression={info.expression}
@@ -704,16 +709,9 @@ function ProExperience() {
                 <button type="button" role="tab" aria-selected={effectiveView === "classic"} onClick={() => { setView("classic"); setPanel(null); }} disabled={!info.hebrewApplicable}>קלאסי</button>
                 <button type="button" role="tab" aria-selected={effectiveView === "tiles"} onClick={() => { setView("tiles"); setPanel(null); }}>משפחות</button>
                 <button type="button" role="tab" aria-selected={effectiveView === "ledger"} onClick={() => { setView("ledger"); setPanel(null); }} disabled={!info.hebrewApplicable}>פנקס</button>
-                <button type="button" role="tab" data-special="space" aria-selected={effectiveView === "space"} onClick={() => { setView("space"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>מרחב</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "space"} onClick={() => { setView("space"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>מרחב</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "revelation"} onClick={() => { setView("revelation"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>גילוי</button>
               </div>
-            ) : null}
-            {!wide ? (
-              <details className="sod29-calcpro-views">
-                <summary aria-label="תצוגות נוספות" data-active={effectiveView === "revelation" ? "true" : undefined}>תצוגות</summary>
-                <div className="sod29-calcpro-views-list">
-                  <button type="button" aria-pressed={effectiveView === "revelation"} onClick={() => { setView("revelation"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>גילוי</button>
-                </div>
-              </details>
             ) : null}
             {desktop ? (
               <button type="button" aria-pressed={wide} onClick={() => setWide((value) => !value)}>
