@@ -1,0 +1,4 @@
+{
+  "$comment": "Exact approvals only: file, ZURIEL decision id (8+ hex), approvedBy ZURIEL. Empty = no SEO/engine/test change is approved. See test/royal-parity-337.test.mjs.",
+  "approvals": []
+}
