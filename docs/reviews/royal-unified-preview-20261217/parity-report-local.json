@@ -1,0 +1,171 @@
+{
+  "base": {
+    "label": "main-b9a90ea0c",
+    "at": "2026-12-17T17:19:50.734Z"
+  },
+  "candidate": {
+    "label": "unified-final",
+    "at": "2026-12-17T17:39:22.609Z"
+  },
+  "tolerance": {
+    "requests": 3,
+    "bytesPct": 5,
+    "lcpPct": 15,
+    "cls": 0.01
+  },
+  "blockers": [
+    {
+      "key": "number/358/mobile",
+      "kind": "perf.requests",
+      "base": 212,
+      "candidate": 216
+    },
+    {
+      "key": "number/358/mobile",
+      "kind": "perf.cls",
+      "base": 0.010584112091081767,
+      "candidate": 0.025452530274714787
+    },
+    {
+      "key": "number/358/desktop",
+      "kind": "perf.requests",
+      "base": 212,
+      "candidate": 216
+    },
+    {
+      "key": "number/1088/mobile",
+      "kind": "perf.requests",
+      "base": 202,
+      "candidate": 206
+    },
+    {
+      "key": "number/1088/desktop",
+      "kind": "perf.requests",
+      "base": 202,
+      "candidate": 206
+    },
+    {
+      "key": "number/1820/mobile",
+      "kind": "perf.requests",
+      "base": 212,
+      "candidate": 216
+    },
+    {
+      "key": "number/1820/desktop",
+      "kind": "perf.requests",
+      "base": 212,
+      "candidate": 216
+    }
+  ],
+  "deltas": [
+    {
+      "key": "number/358/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 212,
+        "bytes": 2251715,
+        "lcp": 72,
+        "cls": 0.010584112091081767,
+        "usefulMs": 4438
+      },
+      "candidate": {
+        "requests": 216,
+        "bytes": 2279869,
+        "lcp": 76,
+        "cls": 0.025452530274714787,
+        "usefulMs": 3927
+      }
+    },
+    {
+      "key": "number/358/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 212,
+        "bytes": 2254972,
+        "lcp": 72,
+        "cls": 0.010926202861435292,
+        "usefulMs": 3909
+      },
+      "candidate": {
+        "requests": 216,
+        "bytes": 2283126,
+        "lcp": 72,
+        "cls": 0.007104167813692237,
+        "usefulMs": 3935
+      }
+    },
+    {
+      "key": "number/1088/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 202,
+        "bytes": 2251715,
+        "lcp": 68,
+        "cls": 0.00397778727134098,
+        "usefulMs": 3428
+      },
+      "candidate": {
+        "requests": 206,
+        "bytes": 2279869,
+        "lcp": 60,
+        "cls": 0.007200728730938843,
+        "usefulMs": 3425
+      }
+    },
+    {
+      "key": "number/1088/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 202,
+        "bytes": 2254972,
+        "lcp": 72,
+        "cls": 0.024940485422895765,
+        "usefulMs": 3407
+      },
+      "candidate": {
+        "requests": 206,
+        "bytes": 2283126,
+        "lcp": 72,
+        "cls": 0.026264488356267147,
+        "usefulMs": 3488
+      }
+    },
+    {
+      "key": "number/1820/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 212,
+        "bytes": 2251715,
+        "lcp": 72,
+        "cls": 0.03941089474431973,
+        "usefulMs": 3917
+      },
+      "candidate": {
+        "requests": 216,
+        "bytes": 2279869,
+        "lcp": 68,
+        "cls": 0.03302417012252285,
+        "usefulMs": 3417
+      }
+    },
+    {
+      "key": "number/1820/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 212,
+        "bytes": 2254972,
+        "lcp": 76,
+        "cls": 0.03145251641502432,
+        "usefulMs": 3460
+      },
+      "candidate": {
+        "requests": 216,
+        "bytes": 2283126,
+        "lcp": 76,
+        "cls": 0.032897644294142235,
+        "usefulMs": 3434
+      }
+    }
+  ],
+  "verdict": "BLOCKED"
+}
