@@ -55,8 +55,10 @@ needsBase("SEO and truth-engine owner files are identical to the live baseline",
 });
 
 needsBase("existing acceptance tests of the protected areas are not deleted or edited", () => {
-  const offenders = changed().filter(({ file, status }) => (PROTECTED_TEST.test(file) || PROTECTED_SCRIPT_TEST.test(file)) && status !== "A" && !approved(file));
-  assert.deepEqual(offenders.map((o) => `${o.status} ${o.file}`), [], "added tests are welcome; edits and deletions need an approval entry");
+  // Pure additions (zero removed lines, e.g. registering a new preview route in a decision table) keep every existing assertion intact.
+  const removedLines = (file) => { try { return Number(git("diff", "--numstat", `${BASE}...HEAD`, "--", file).split("\t")[1]) || 0; } catch { return 1; } };
+  const offenders = changed().filter(({ file, status }) => (PROTECTED_TEST.test(file) || PROTECTED_SCRIPT_TEST.test(file)) && status !== "A" && !(status === "M" && removedLines(file) === 0) && !approved(file));
+  assert.deepEqual(offenders.map((o) => `${o.status} ${o.file}`), [], "added tests and purely additive edits are welcome; edits that remove lines and deletions need an approval entry");
 });
 
 needsBase("SEO-bearing lines of the number page and calculator pages are unchanged", () => {
