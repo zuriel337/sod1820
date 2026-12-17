@@ -1529,7 +1529,7 @@ function SystemFrame2029Body({
           actionsBuilding={actionsFeature.blocked} toolsBuilding={toolsFeature.blocked}
           personal={{ signedIn: Boolean(user), name: profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
           onPersonal={openWorkspace}
-          onNumber={openGimatria} numberLocked={numberLocked}
+          onNumber={openGimatria} numberLocked={numberLocked} onShare={openShare}
           isAdmin={isAdmin} onDestination={(item) => { setTransient(null); go(item.href); }}
           toolDockReturn={activeToolDock ? () => { setTransient(null); setSystemDockMode(false); } : null}
           share={transient?.payload?.item || (shareHref ? { href: shareHref, type: surface === "post" ? "post" : "page", surface } : null)} />
@@ -1763,9 +1763,11 @@ function SystemFrame2029Body({
             <NavigationIcon2029 name="layers" /><small>כאן</small>{postNavigationSource || homeMapRail ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
             {!contextLocked && readingProgress ? <span className="sod29-dock-progress" aria-hidden="true">{readingProgress.ids.map((id,i) => <i key={id} className={i < readingProgress.index ? "is-read" : ""} />)}</span> : null}
           </button>
-          {/* ZURIEL 19.11.2026 (preview of the one expanding bar): "שיתוף" takes the gimatria place; gimatria is a direct tile in "עוד". */}
-          <button type="button" className="sod29-dock-share" onClick={openShare} aria-label="שיתוף · מה מוצג כאן" aria-haspopup="dialog"
-            aria-expanded={barExpansion === "share"}><NavigationIcon2029 name="share" /><small>שיתוף</small></button>
+          {/* ZURIEL 17.12.2026 (Design V2 §14.16, canonical_ui_components_law v14 §1): the order is כאן · גימטריה · רזיאל · עכשיו · עוד.
+              Gimatria keeps its own lock_number state and the same opener as its tile in "עוד"; share lives in "עוד" and in the content (v8 §1: one canonical share). */}
+          <button type="button" className="sod29-dock-gimatria" onClick={openGimatria}
+            aria-label={numberLocked ? "גימטריה · נעולה כרגע" : "גימטריה · מספר, ביטוי ושיטות חישוב"}
+            data-lock-state={numberLocked ? "locked" : "open"}><NavigationIcon2029 name="calculator" /><small>גימטריה</small></button>
           <RazielOrb compact active={!razielLocked && transientKind === TRANSIENT.RAZIEL} onClick={openRaziel} locked={razielLocked} />
           <button type="button" onClick={research.elsResearchOperation?.task ? openWorkspace : openAttention} aria-label={research.elsResearchOperation?.task ? `עכשיו · ${research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות"}` : feed.newCount > 0 ? `עכשיו · ${feed.newCount} חדשים` : "עכשיו"} aria-haspopup="dialog" aria-expanded={transientKind === (research.elsResearchOperation?.task ? TRANSIENT.WORKSPACE : TRANSIENT.ATTENTION)}><NavigationIcon2029 name="now" /><small>{research.elsResearchOperation?.task ? research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות" : "עכשיו"}</small>{feed.newCount > 0 ? <span className="sod29-dock-unread" aria-hidden="true">{feed.newCount}</span> : null}</button>
           <button type="button" onClick={openMore} title="עוד · פעולות, כלים, חיפוש ואזור אישי" aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי" aria-haspopup="dialog" aria-expanded={barExpansion === "more"}><NavigationIcon2029 name="tools" /><small>עוד</small></button>

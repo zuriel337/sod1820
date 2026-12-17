@@ -24,6 +24,7 @@ import { runNumberMathProfile } from "../lib/research/numberMathProfileFinding.j
 import { fetchNumberSystemMethods } from "../lib/research/numberSystemMethods.js";
 import {
   buildNumberCoreProjection,
+  deriveCrossings,
   documentedNumberAnchorExpression,
   fetchNumberMethodProfile,
   fetchNumberHiddenCrossings,
@@ -839,7 +840,6 @@ function NumberPageBody({ resolvedAddress = null }) {
   ].reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0);
 
   const stageProjection = useMemo(() => buildNumberCoreProjection({
-    meetingLimit: 40,
     root: stageRoot,
     expression: activeExpression,
     selectedMethodKey,
@@ -858,6 +858,11 @@ function NumberPageBody({ resolvedAddress = null }) {
     journeyAvailable: true,
     heroMedia: stageMedia[0] || null,
   }), [stageRoot, activeExpression, selectedMethodKey, currentMethodRows, stageFamilies, stageTopics, stageRelations, stageSources, stageWorlds, stageFindings, stageTimeline, stageMedia, stageSurface, stageZeroScale, stageActivityCount]);
+  // 337 (17.12.2026): the "more meetings" disclosure reads a wider list from the same existing deriveCrossings; the projection file is unchanged.
+  const stageProjectionWide = useMemo(() => ({
+    ...stageProjection,
+    crossings: deriveCrossings({ families: stageFamilies, expression: activeExpression, root: stageRoot, methodProfile: currentMethodRows, limit: 40 }),
+  }), [stageProjection, stageFamilies, activeExpression, stageRoot, currentMethodRows]);
 
   const deepViewModel = useMemo(() => buildNumberDeepViewProjection({
     root,
@@ -1317,7 +1322,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         curationCatalog={curationState.catalog}
         traceState={traceState}
         traceDetail={trace}
-        stageProjection={stageProjection}
+        stageProjection={stageProjectionWide}
         materialStatus={materialStatus}
         stageLoading={materialStatus === "loading" || methodResultState.loading}
         methodsLoading={methodProfileState.loading}

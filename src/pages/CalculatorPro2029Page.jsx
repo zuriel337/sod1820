@@ -39,11 +39,12 @@ import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
 import { MethodProduct, MethodStrip, MethodSymbol, MethodTabs } from "../components/number2029/RoyalMethods2029.jsx";
+// Static on purpose (337, 17.12.2026): the module already travels in the shell graph; a dynamic edge splits it into its own request on every number page.
+import MethodTraceExplanation2029 from "../components/gematria2029/MethodTraceExplanation2029.jsx";
 import { matchingPanel, panelAt, panelLocation, royalView } from "../lib/research/royalSelection2029.js";
 import { isVerifiedMethodTrace } from "../lib/research/gematriaTracePresentation.js";
 
 const SpatialMethodStage2029 = React.lazy(() => import("../components/gematria2029/SpatialMethodStage2029.jsx"));
-const MethodTraceExplanation2029 = React.lazy(() => import("../components/gematria2029/MethodTraceExplanation2029.jsx"));
 // Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
 const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 
@@ -680,7 +681,7 @@ function ProExperience() {
           <div className="sod29-calcpro-modes">
             {!wide ? (
               <div className="sod29-calcpro-tabs" role="tablist" aria-label="תצוגה">
-                {[["classic", "קלאסי"], ["space", "מרחב"], ["tiles", "איזון"], ["revelation", "גילוי"]].map(([key, label]) => (
+                {[["classic", "קלאסי"], ["tiles", "משפחות"], ["ledger", "פנקס"], ["space", "מרחב"], ["revelation", "גילוי"]].map(([key, label]) => (
                   <button key={key} type="button" role="tab" aria-selected={effectiveView === key}
                     onClick={() => { setView(key); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable && key !== "tiles"}>{label}</button>
                 ))}

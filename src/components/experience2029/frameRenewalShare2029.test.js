@@ -154,7 +154,7 @@ test("global dock opens ShareActions directly with all approved choices and keep
       // "פעולות" and "כלים" closed · בבנייה (ZURIEL 11.11.2026): the frame passes the site_flags state of each to the panel.
       actionsFeature: { blocked: true }, toolsFeature: { blocked: true },
       // the gimatria shortcut and the research indicator of the expanding bar (preview 19.11)
-      openGimatria() {}, numberLocked: false, expansionActivity: null };
+      openGimatria() {}, openShare() {}, numberLocked: false, expansionActivity: null };
     vm.runInNewContext(code, context);
     const tree = context.render(), more = elements(tree).find(node => node.type === "MorePanel2029");
     assert.equal(tree.props.title, shareOnly ? "שיתוף העמוד" : "עוד");
@@ -182,8 +182,9 @@ test("global dock opens ShareActions directly with all approved choices and keep
   assert.match(source, /const chatStory = storyStage >= 3 \&\& location.pathname === "\/community\/chat" \&\& !worldLocked/);
   assert.match(source, /const storyStage = import.meta.env.DEV \? .* : 0/);
   assert.match(source, /data-command-mode="tool"[\s\S]*activeToolDock\.actions\.slice\(0, 2\)[\s\S]*activeToolDock\.actions\.slice\(2, 4\)/);
-  // ZURIEL 19.11.2026 (one expanding bar, preview): sharing has its own bar entry (openShare, the share-only panel above) and "עוד" holds actions,
-  // tools, search, the personal area and the gimatria shortcut; test/dock-more-2029.test.mjs pins the five-control order.
+  // ZURIEL 17.12.2026 (Design V2 §14.16, canonical_ui_components_law v14 §1): the bar is כאן · גימטריה · רזיאל · עכשיו · עוד; sharing is opened
+  // from "עוד" (openShare, the share-only panel above) and from the content; test/dock-more-2029.test.mjs pins the five-control order.
   assert.match(source, /onClick=\{openMore\}[^>]*aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי"/);
-  assert.match(source, /className="sod29-dock-share" onClick=\{openShare\}/);
+  assert.match(source, /className="sod29-dock-gimatria" onClick=\{openGimatria\}/);
+  assert.match(source, /onShare=\{openShare\}/);
 });

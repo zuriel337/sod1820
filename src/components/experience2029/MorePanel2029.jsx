@@ -81,7 +81,7 @@ function shareSubjectPath(href) {
 }
 
 export default function MorePanel2029({ shareOnly = false, context = "", onAction, onTools, onSearch, personal, onPersonal,
-  isAdmin = false, onDestination, onNumber = null, numberLocked = false, toolDockReturn = null, share: given = null, actionsBuilding = false, toolsBuilding = false }) {
+  isAdmin = false, onDestination, onNumber = null, numberLocked = false, onShare = null, toolDockReturn = null, share: given = null, actionsBuilding = false, toolsBuilding = false }) {
   // A page's own share item (barShare2029.js) names its link `url`; the bar's page link names it `href`.
   const share = given && { ...given, href: given.href || given.url };
   const [candidate] = useState(reviewCandidate);
@@ -99,9 +99,11 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
       <section className="pa29-group" data-more-section="main" aria-labelledby="sod29-more-tools">
         {heading("sod29-more-tools", "כלים וחיפוש")}
         <div className="pa29-cards">
-          {/* ZURIEL 19.11.2026: gimatria is a direct shortcut here (it left the bar for "שיתוף"); its own lock_number state, never "כלים". */}
+          {/* ZURIEL 19.11.2026: gimatria is a direct shortcut here (it returned to the bar, 17.12.2026); its own lock_number state, never "כלים". */}
           {onNumber ? <RoyalRow2029 icon="number" title="גימטריה" hint="מספר, ביטוי ושיטות חישוב" state={numberLocked ? "locked" : "live"} reason="נעולה כרגע" kind="site" onPress={onNumber} data={{ "data-royal-tile": "number" }} /> : null}
           <RoyalRow2029 icon="search" title="חיפוש" hint="בכל האתר" kind="site" onPress={onSearch} data={{ "data-royal-tile": "search" }} />
+          {/* Share left the bar (337, 17.12.2026); this row opens the same one canonical share window (ShareActions), no second share system. */}
+          {onShare ? <RoyalRow2029 icon="share" title="שיתוף" hint="מה שמוצג כאן" kind="site" onPress={onShare} data={{ "data-royal-tile": "share" }} /> : null}
           {showPublicHeichal ? <RoyalRow2029 icon="heichal" title="היכל" hint="סביבת המחקר" kind="site" onPress={() => onDestination({ href: "/heichal" })} data={{ "data-royal-tile": "heichal" }} /> : null}
           {/* Closed · בבנייה comes from the frame's useFeatureState (site_flags), never from a local flag; the row opens the closed notice. */}
           <RoyalRow2029 icon="action" title="פעולות" hint={actionsBuilding ? "סגור · בבנייה" : context ? "על מה שמוצג כאן" : "על העמוד הזה"} kind="site" onPress={onAction} data={{ "data-royal-tile": "actions" }} />

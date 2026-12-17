@@ -1,5 +1,5 @@
 // The global command island: one bar that expands upward (preview, ZURIEL 19.11.2026).
-// Order כאן · שיתוף · רזיאל · עכשיו · עוד. "שיתוף" took the gimatria slot; gimatria is a direct tile inside "עוד".
+// Order כאן · גימטריה · רזיאל · עכשיו · עוד (ZURIEL 17.12.2026, Design V2 §14.16). Share lives in עוד and in the content.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -7,20 +7,18 @@ const frame = readFileSync(new URL("../src/components/experience2029/SystemFrame
 const panel = readFileSync(new URL("../src/components/experience2029/MorePanel2029.jsx", import.meta.url), "utf8");
 const global = frame.slice(frame.indexOf("is-single-command-bar"), frame.indexOf("data-command-mode=\"tool\""));
 
-test("global dock: exactly five controls in the order כאן, שיתוף, רזיאל, עכשיו, עוד", () => {
+test("global dock: exactly five controls in the order כאן, גימטריה, רזיאל, עכשיו, עוד", () => {
   const at = (re) => { const m = global.match(re); assert.ok(m, String(re)); return m.index; };
-  const order = [at(/<small>כאן<\/small>/), at(/<small>שיתוף<\/small>/), at(/<RazielOrb/), at(/"עכשיו"/), at(/<small>עוד<\/small>/)];
+  const order = [at(/<small>כאן<\/small>/), at(/<small>גימטריה<\/small>/), at(/<RazielOrb/), at(/"עכשיו"/), at(/<small>עוד<\/small>/)];
   assert.deepEqual([...order].sort((a, b) => a - b), order, "bar order");
-  assert.match(global, /className="sod29-dock-share" onClick=\{openShare\}/);
+  assert.match(global, /onClick=\{openGimatria\}/); assert.doesNotMatch(global, /sod29-dock-share/, "share left the bar for עוד");
   assert.match(global, /aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי"/); assert.match(global, /onClick=\{openMore\}/);
-  assert.doesNotMatch(global, /<small>גימטריה<\/small>/, "gimatria left the bar for a direct tile in עוד");
   assert.equal((global.match(/<button\b/g) || []).length + (global.match(/<RazielOrb/g) || []).length, 5);
 });
 
 test("each bar entry says whether its expansion is open; one expansion at a time", () => {
   assert.match(frame, /const barExpansion = transientKind === TRANSIENT\.MORE \? \(transient\?\.payload\?\.shareOnly \? "share" : "more"\) : transientKind === TRANSIENT\.CONTEXT \? "here" : transientKind === TRANSIENT\.ATTENTION \|\| transientKind === TRANSIENT\.WORKSPACE \? "now" : null;/);
   assert.match(global, /aria-expanded=\{barExpansion === "here"\}/);
-  assert.match(global, /aria-expanded=\{barExpansion === "share"\}/);
   assert.match(global, /aria-expanded=\{barExpansion === "more"\}/);
   assert.match(frame, /expansion="here"/); assert.match(frame, /expansion=\{shareOnly \? "share" : "more"\}/);
 });

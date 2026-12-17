@@ -390,10 +390,9 @@ export function buildNumberCoreProjection({
   activityCount = 0,
   journeyAvailable = false,
   heroMedia = null,
-  meetingLimit = 12,
 } = {}) {
   const selected = methodProfileEntry(methodProfile, selectedMethodKey);
-  const crossings = deriveCrossings({ families, expression, root, methodProfile, limit: meetingLimit });
+  const crossings = deriveCrossings({ families, expression, root, methodProfile, limit: 12 });
   const crossing = crossings[0] || null;
   const zero = deriveZeroScale({ zeroScale, root });
   const relatedNumbers = [];
