@@ -30,7 +30,7 @@ import {
   methodProfileEntry,
   phraseOf,
 } from "../lib/research/numberCoreProjection.js";
-import { RoyalLooks } from "../components/number2029/RoyalMethods2029.jsx";
+import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import NumberCore2029 from "../components/number2029/NumberCore2029.jsx";
 import NumberPathContinuation2029 from "../components/number2029/NumberPathContinuation2029.jsx";
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../lib/research/journeySourceReturn.js";
@@ -224,10 +224,10 @@ function factorizationText(profile) {
 }
 
 function NumberPageBody({ resolvedAddress = null }) {
-  const [royalLook, setRoyalLook] = useState(() => {
-    try { return sessionStorage.getItem("sod29.number.look") === "observatory" ? "observatory" : "sapphire"; }
-    catch { return "sapphire"; }
-  });
+  // Design V2 §12.1.1 / 337 (17.12.2026): the Royal / Observatory experience mode is ONE site-wide preference (experiencePreset2029.js,
+  // chosen in "הארמון שלי"); it replaces this page's local look switch. Presentation only: no calculation, route or request changes.
+  const experience = useExperienceMode();
+  const royalLook = experience === "observatory" ? "observatory" : "sapphire";
   const { value } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -1291,10 +1291,6 @@ function NumberPageBody({ resolvedAddress = null }) {
       {/* ZURIEL 5.11.2026: the Legacy Number page always offered the way back to the gematria calculator; so does this one. */}
       {/* ZURIEL 5.11.2026 (mobile first screen): the way back and the save action share one row on a phone, so the number rises; on wider screens this wrapper is display:contents and nothing moves. */}
       <div className="sod29-number-hero-bar">
-        <RoyalLooks value={royalLook} onChange={value => {
-          setRoyalLook(value);
-          try { sessionStorage.setItem("sod29.number.look", value); } catch { /* In-memory preference. */ }
-        }} />
         <WorldExactReturn2029 href={location.state?.structuredFindingReturn} />
         <nav className="sod29-action-row sod29-number-calculator-return" aria-label="חזרה למחשבון" data-legacy-calculator-method={urlFocus.legacyMethod || undefined}>
           <ContextReturnAction2029

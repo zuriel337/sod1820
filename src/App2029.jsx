@@ -195,6 +195,11 @@ if (typeof window !== "undefined" && !window.location.search && !window.location
 }
 const FollowCenterPreview2029Page = followCenterPreviewEnabled
   ? lazy(() => import("./pages/FollowCenterPreview2029Page.jsx")) : null;
+// Royal Foundation live component library (337, 17.12.2026): a protected-Preview page only, compiled out of every other build.
+const royalFoundationPreviewEnabled = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === "true";
+const RoyalFoundationPreview2029Page = royalFoundationPreviewEnabled
+  ? lazy(() => import("./pages/RoyalFoundationPreview2029Page.jsx"))
+  : null;
 const integratedPreviewEnabled = import.meta.env.VITE_INTEGRATED_PREVIEW === "true";
 const IntegratedPreview2029Page = integratedPreviewEnabled
   ? lazy(() => import("./pages/IntegratedPreview2029Page.jsx")) : null;
@@ -494,6 +499,7 @@ export default function App2029() {
                 {["privacy", "unsubscribe", "updates", "map"].map(kind => <Route key={kind} path={`/${kind}`} element={<PublicServices2029Page kind={kind} />} />)}
                 <Route path="/:slug" element={<PublicPostAddressEntry2029 />} />
               </>}
+              {royalFoundationPreviewEnabled && <Route path="/2029/royal-foundation" element={<RoyalFoundationPreview2029Page />} />}
               {integratedPreviewEnabled && <Route path="/2029/preview" element={<IntegratedPreview2029Page />} />}
               {followCenterPreviewEnabled && <Route path="/2029/preview/follow-center" element={<PublicContributorFrame2029 surface="community" title="מרכז עדכונים" introVariant="none"><FollowCenterPreview2029Page /></PublicContributorFrame2029>} />}
               <Route path="/2029/home-preview" element={<HomePreview2029Page />} />

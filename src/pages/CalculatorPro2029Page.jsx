@@ -1,6 +1,7 @@
 import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { useExperienceMode } from "../lib/experiencePreset2029.js";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -218,6 +219,8 @@ function useIsDesktop(minWidth = 1100) {
 }
 
 function ProExperience() {
+  // The site-wide experience mode (experiencePreset2029.js), the same preference the number page reads: presentation only.
+  const experienceLook = useExperienceMode() === "observatory" ? "observatory" : "sapphire";
   const actionsLocked = publicLaunchActionsLocked(useAuth().isAdmin);
   const navigate = useNavigate();
   const research = useResearch();
@@ -648,7 +651,7 @@ function ProExperience() {
   ) : null;
 
   return (
-    <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
+    <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-rf-look={experienceLook} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
       <CalculatorWordsBar2029
         trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
         currentExpression={info.expression}

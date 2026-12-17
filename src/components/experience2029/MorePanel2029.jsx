@@ -13,6 +13,7 @@ import { BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
 import { requestInstall, subscribeInstallOffer, suppressInstallSuggestion, INSTALL_ACCEPTED_DAYS } from "../../lib/installOffer2029.js";
 import { installBrowser, installManualSteps, installMenuKind } from "../../lib/installMenu2029.js";
 import "./morePanel2029.css";
+import MyPalace2029 from "./MyPalace2029.jsx";
 
 // «שתפו בקהילה» and the QR code: loaded with the share window only.
 const ShareMore2029 = React.lazy(() => import("./ShareMore2029.jsx"));
@@ -115,6 +116,7 @@ export default function MorePanel2029({ shareOnly = false, context = "", onActio
             kind="site" onPress={onPersonal} data={{ "data-royal-tile": "personal" }} />
         </div>
       </section>
+      <MyPalace2029 />
       {destinations.length ? <section className="pa29-group" data-more-section="admin" aria-labelledby="sod29-more-admin">
         {heading("sod29-more-admin", "תפריט מנהל")}
         <div className="pa29-cards">

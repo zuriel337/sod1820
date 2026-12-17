@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from "react";
+// Applies the persisted experience mode (Royal / Observatory) at the same startup moment as the lighting preset. Presentation only.
+import "./experiencePreset2029.js";
 
 // 2029-owned theme preset store. Independent of Legacy src/lib/themeMode.js:
 //  - own storage key (never reads or writes Legacy "sod-theme" except the one-time seed below)
