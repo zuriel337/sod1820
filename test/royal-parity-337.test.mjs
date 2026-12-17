@@ -78,7 +78,10 @@ needsBase("SEO-bearing lines of the number page and calculator pages are unchang
 
 test("the approvals file, when present, is exact: file, decision id, ZURIEL", () => {
   for (const a of approvals()) {
-    assert.equal(a.approvedBy, "ZURIEL"); assert.match(String(a.decisionId), /^[0-9a-f]{8}/i); assert.ok(typeof a.file === "string" && !a.file.includes("*"), "exact file only, no pattern");
+    assert.equal(a.approvedBy, "ZURIEL"); assert.match(String(a.decisionId), /^[0-9a-f]{8}/i);
+    // kinds: (default) a file; "token" a lost functional token; "mechanism" a new server call; "control" a runtime control of one probe.
+    const key = { token: "token", mechanism: "token", control: "control" }[a.kind] || "file";
+    assert.ok(typeof a[key] === "string" && a[key] && !a[key].includes("*"), `exact ${key} only, no pattern`);
   }
 });
 
@@ -87,4 +90,45 @@ test("the runtime parity tool exists and is wired to the existing read-only tran
   assert.match(src, /rpc-read-inventory\.json/);
   assert.match(src, /BLOCKER|BLOCKED/);
   assert.doesNotMatch(src, /method === ["']POST["'][^;]*route\.continue\(\)[^;]*ingest_event/);
+});
+
+// --- census: functional preservation + page families (ZURIEL 337, 17.12.2026). Static, two git refs, no network. -----------------
+import { census, loadFamilies } from "../scripts/royal-parity-census-2029.mjs";
+let censusCache = null;
+const getCensus = () => (censusCache ||= census({ base: BASE, head: "HEAD" }));
+const approvedToken = (kind, token) => approvals().some((a) => a.kind === kind && a.token === token && /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL");
+
+needsBase("every route of the public router belongs to a declared page family, and none was removed", () => {
+  const c = getCensus();
+  assert.deepEqual(c.unmappedRoutes, [], "a new <Route> needs a family in parity-families.json (with probes)");
+  assert.deepEqual(c.routeDiff.removed, [], "a route that existed at the baseline must still exist (addresses are permanent)");
+});
+
+needsBase("every affected page family has probes; a shared change affects all of them", () => {
+  const c = getCensus();
+  assert.deepEqual(c.uncoveredFamilies, [], "an affected family without probes cannot be accepted");
+  for (const f of loadFamilies().families) assert.ok(f.probes.length || f.expect, `family ${f.id}: probes or an explicit expectation`);
+});
+
+needsBase("no functional capability disappeared: server calls, navigation targets, labels, persistence keys, permission gates", () => {
+  const lost = getCensus().lostTokens.filter((t) => !approvedToken("token", t.token));
+  assert.deepEqual(lost.map((t) => t.token), [], "a button, label, link, storage key or gate that existed at the baseline is gone from the whole product: restore it or add an exact ZURIEL approval {kind:'token'}");
+});
+
+needsBase("no parallel mechanism: a server call that did not exist at the baseline is a release blocker", () => {
+  const added = getCensus().newMechanisms.filter((t) => !approvedToken("mechanism", t.token));
+  assert.deepEqual(added.map((t) => t.token), [], "a new rpc/table/function/fetch call in the design change duplicates or replaces an existing mechanism");
+});
+
+needsBase("server, SEO, address and engine surface files are unchanged (sitemaps, robots, canonical, redirects, legitimacy)", () => {
+  const surface = getCensus().surface.filter((l) => !approved(l.slice(2)));
+  assert.deepEqual(surface, [], "api/, vercel.json, route legitimacy, sitemap, number/phrase identity and the engines are the same bytes as the baseline unless approved");
+});
+
+test("the families manifest keeps the guest probes read-only and declares the isolated-QA roles as unverified", () => {
+  const m = loadFamilies();
+  for (const f of m.families) for (const p of f.probes) assert.ok(p.url || p.discover, `${f.id}/${p.id}`);
+  assert.ok(m.families.find((f) => f.id === "account-closed").rolesPending.includes("admin"));
+  const src = fs.readFileSync("scripts/royal-parity-2029.mjs", "utf8");
+  assert.match(src, /probe-not-rendered/, "an unrendered (404) probe must fail closed, not pass as parity");
 });

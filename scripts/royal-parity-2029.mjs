@@ -182,6 +182,143 @@ function compare() {
   process.exit(blockers.length ? 1 : 0);
 }
 
-if (mode === "capture") await capture();
+// --- page families (ZURIEL 337, 17.12.2026): every family of the public router, mobile + desktop, guest, read-only -------------
+// The probes come from docs/reviews/royal-unified-preview-20261217/parity-families.json. Tiers: smoke = the first probe of each family,
+// full = every probe (edge cases included). Only GET navigations on the local origin and the allow-listed read RPCs are ever sent.
+const FAMILIES_FILE = "docs/reviews/royal-unified-preview-20261217/parity-families.json";
+const controlsProbe = () => {
+  const norm = (s) => s.trim().replace(/\s+/g, " ");
+  const visible = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none"; };
+  const labels = [...document.querySelectorAll("button, [role=button], [role=tab], summary, input, select, textarea")].filter(visible)
+    .map((e) => `${e.tagName.toLowerCase()}:${norm(e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || e.getAttribute("name") || "")}`).filter((x) => !x.endsWith(":"));
+  return { controls: [...new Set(labels)].sort(), landmarks: { nav: document.querySelectorAll("nav").length, main: document.querySelectorAll("main").length, form: document.forms.length }, textLength: document.body.innerText.length };
+};
+
+async function familiesCapture() {
+  const origin = opt("origin"); const out = opt("out"); const tier = opt("tier", "smoke"); const label = opt("label", "families");
+  if (!origin || !out) throw new Error("--origin and --out are required");
+  const manifest = JSON.parse(fs.readFileSync(FAMILIES_FILE, "utf8"));
+  const only = opt("only") ? new Set(opt("only").split(",")) : null;
+  const pw = await loadPlaywright(); const chromium = pw.chromium || pw.default?.chromium;
+  const browser = await chromium.launch(); const audit = { blocked: [] };
+  const record = { label, origin, tier, at: new Date().toISOString(), probes: {}, engine: {}, rolesUnverified: {}, audit };
+  const openPage = async (url, viewport) => {
+    const context = await browser.newContext({ viewport, locale: "he-IL" });
+    await context.addInitScript(() => { try { localStorage.setItem("sod2029:theme-preset", "dark"); localStorage.setItem("sod2029:theme-preset-seeded", "1"); } catch {} });
+    await guard(context, origin, audit);
+    const page = await context.newPage(); await observePerf(page);
+    const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
+    const resp = await page.goto(origin + url, { waitUntil: "load", timeout: 60000 }).catch((e) => { errors.push(`goto: ${String(e).slice(0, 100)}`); return null; });
+    await page.waitForSelector("h1, main", { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(2500);
+    return { context, page, errors, status: resp?.status() ?? null };
+  };
+  for (const fam of manifest.families) {
+    if (only && !only.has(fam.id)) continue;
+    if (fam.rolesPending) record.rolesUnverified[fam.id] = fam.rolesPending;
+    const probes = tier === "smoke" ? fam.probes.slice(0, 1) : fam.probes;
+    for (const probe of probes) {
+      let url = probe.url;
+      if (probe.discover) {
+        const { context, page } = await openPage(probe.discover.from, manifest.viewports.desktop);
+        url = await page.evaluate((sel) => document.querySelector(sel)?.getAttribute("href") || null, probe.discover.selector); await context.close();
+        if (!url) { record.probes[`${fam.id}/${probe.id}`] = { discovered: null, optional: Boolean(probe.discover.optional) }; continue; }
+      }
+      for (const [vp, viewport] of Object.entries(manifest.viewports)) {
+        const { context, page, errors, status } = await openPage(url, viewport);
+        const m = await page.evaluate(() => ({ perf: window.__royalPerf, res: performance.getEntriesByType("resource").map((r) => r.decodedBodySize || 0) }));
+        // --runs N: the first load records the content; N-1 more loads add to the performance sample (the median is reported, never one noisy run).
+        const sample = { requests: [m.res.length], bytes: [m.res.reduce((x, y) => x + y, 0)], lcp: [m.perf.lcp], cls: [m.perf.cls] };
+        for (let r = 1; r < Number(opt("runs", "1")); r++) {
+          const again = await openPage(url, viewport);
+          const mm = await again.page.evaluate(() => ({ perf: window.__royalPerf, res: performance.getEntriesByType("resource").map((q) => q.decodedBodySize || 0) }));
+          sample.requests.push(mm.res.length); sample.bytes.push(mm.res.reduce((x, y) => x + y, 0)); sample.lcp.push(mm.perf.lcp); sample.cls.push(mm.perf.cls); await again.context.close();
+        }
+        record.probes[`${fam.id}/${probe.id}/${vp}`] = {
+          url, edge: probe.edge || null, status, finalPath: await page.evaluate(() => location.pathname + location.search),
+          head: await page.evaluate(headProbe), content: await page.evaluate(contentProbe), ui: await page.evaluate(controlsProbe), errors,
+          perf: { requests: median(sample.requests), bytes: median(sample.bytes), lcp: median(sample.lcp), cls: median(sample.cls), n: sample.requests.length },
+        };
+        await context.close();
+      }
+    }
+    if (fam.engine && (tier === "full" || fam.id === "gematria-calculators")) {
+      const list = tier === "smoke" ? fam.engine.slice(0, 4) : fam.engine;
+      for (const expr of list) {
+        const { context, page, errors } = await openPage("/2029/calculator", manifest.viewports.desktop);
+        const input = page.locator(".sod29-calcpro input").first(); await input.waitFor({ timeout: 30000 }).catch(() => {});
+        await input.fill(expr).catch(() => {}); await page.waitForTimeout(5000);
+        record.engine[expr] = { ...(await page.evaluate(contentProbe)), errors }; await context.close();
+      }
+    }
+  }
+  await browser.close();
+  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(record, null, 2));
+  console.log(`families captured (${tier}): ${Object.keys(record.probes).length} probes + ${Object.keys(record.engine).length} expressions -> ${out}; blocked writes: ${audit.blocked.length}`);
+}
+
+function familiesCompare() {
+  const base = JSON.parse(fs.readFileSync(args[1], "utf8")); const cand = JSON.parse(fs.readFileSync(args[2], "utf8")); const out = opt("out");
+  // Live content rotates (carousels, counters, "new" badges). A second capture of the SAME baseline build defines the noise: anything that differs
+  // between the two baseline captures is excluded from the comparison and is listed, so a real change can never hide behind it.
+  const noiseFile = opt("noise"); const base2 = noiseFile ? JSON.parse(fs.readFileSync(noiseFile, "utf8")) : null;
+  const noisy = (key, field, items) => { const o = base2?.probes?.[key]; if (!o || o.discovered === null) return new Set(); const other = field === "links" ? o.content?.links : o.ui?.controls; const d = setDiff(items, other || []); return new Set([...d.removed, ...d.added]); };
+  const noiseLog = [];
+  let approvals = []; try { approvals = JSON.parse(fs.readFileSync("docs/reviews/royal-unified-preview-20261217/parity-approvals.json", "utf8")).approvals || []; } catch {}
+  const approvedControl = (key, what) => approvals.some((a) => a.kind === "control" && a.probe === key && a.control === what && /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL");
+  const blockers = []; const deltas = []; const skipped = [];
+  for (const key of Object.keys(base.probes)) {
+    const a = base.probes[key]; const b = cand.probes[key];
+    if (a.discovered === null) { skipped.push(key); continue; }
+    if (!b) { blockers.push({ key, kind: "probe-missing" }); continue; }
+    // Fail closed: a probe that rendered the not-found page proves nothing (two identical 404 pages are not parity) unless the manifest expects a 404.
+    for (const [side, p] of [["base", a], ["candidate", b]]) if (p.head.h1.some((h) => /העמוד לא נמצא/.test(h)) && !/404|unknown|no such|missing|not a valid|invalid|non numeric/i.test(`${p.edge || ""} ${p.url}`)) blockers.push({ key, kind: "probe-not-rendered", side, url: p.url });
+    for (const f of ["title", "description", "robots", "canonical", "ogTitle", "ogDescription"]) if (a.head[f] !== b.head[f]) blockers.push({ key, kind: `head.${f}`, base: a.head[f], candidate: b.head[f] });
+    if (!same(a.head.jsonLd, b.head.jsonLd)) blockers.push({ key, kind: "head.jsonLd" });
+    if (!same(a.head.h1, b.head.h1)) blockers.push({ key, kind: "head.h1", base: a.head.h1, candidate: b.head.h1 });
+    if (a.finalPath !== b.finalPath) blockers.push({ key, kind: "address.changed", base: a.finalPath, candidate: b.finalPath });
+    const nl = noisy(key, "links", a.content.links); const nc = noisy(key, "controls", a.ui.controls);
+    if (nl.size || nc.size) noiseLog.push({ key, links: [...nl], controls: [...nc] });
+    const links = setDiff(a.content.links, b.content.links); links.removed = links.removed.filter((x) => !nl.has(x)); links.added = links.added.filter((x) => !nl.has(x));
+    if (links.removed.length) blockers.push({ key, kind: "links.removed", removed: links.removed });
+    if (links.added.length) deltas.push({ key, kind: "links.added", added: links.added });
+    const controls = setDiff(a.ui.controls, b.ui.controls);
+    const lostControls = controls.removed.filter((c) => !nc.has(c) && !approvedControl(key, c));
+    if (lostControls.length) blockers.push({ key, kind: "controls.removed", removed: lostControls });
+    if (controls.added.length) deltas.push({ key, kind: "controls.added", added: controls.added });
+    if (b.errors.length > a.errors.length) blockers.push({ key, kind: "pageerrors.increased", base: a.errors, candidate: b.errors });
+    if (a.ui.textLength && b.ui.textLength < a.ui.textLength * 0.6) blockers.push({ key, kind: "public-content.shrank", base: a.ui.textLength, candidate: b.ui.textLength });
+    const reqNoise = base2?.probes?.[key]?.perf ? Math.abs(base2.probes[key].perf.requests - a.perf.requests) : 0;
+    if (b.perf.requests > a.perf.requests + PERF_TOLERANCE.requests + reqNoise) blockers.push({ key, kind: "perf.requests", base: a.perf.requests, candidate: b.perf.requests });
+    if (b.perf.cls > a.perf.cls + PERF_TOLERANCE.cls && b.perf.cls > 0.001) blockers.push({ key, kind: "perf.cls", base: a.perf.cls, candidate: b.perf.cls });
+    deltas.push({ key, kind: "perf", base: a.perf, candidate: b.perf });
+  }
+  for (const expr of Object.keys(base.engine || {})) {
+    const a = base.engine[expr]; const b = cand.engine?.[expr];
+    if (!b) { blockers.push({ key: `engine/${expr}`, kind: "expression-missing" }); continue; }
+    const norm = (tiles) => tiles.map((t) => `${t.method}|${t.text.match(/[\d,]+(?:\.\d+)?|—/g)?.join(" ") || ""}`);
+    const d = setDiff(norm(a.calcTiles), norm(b.calcTiles)); if (d.removed.length || d.added.length) blockers.push({ key: `engine/${expr}`, kind: "calculator-values", ...d });
+    if (a.heroValue !== b.heroValue) blockers.push({ key: `engine/${expr}`, kind: "hero-value", base: a.heroValue, candidate: b.heroValue });
+  }
+  const unverified = { roles: cand.rolesUnverified || {}, note: "registered / admin / write paths: only in the isolated QA environment (site-qa-2029.yml); never against production" };
+  const report = { base: { label: base.label, tier: base.tier }, candidate: { label: cand.label, tier: cand.tier }, probes: Object.keys(base.probes).length, skippedOptionalDiscovery: skipped, noise: noiseLog, noiseSource: noiseFile ? base2.label : null, blockers, deltas, unverified, verdict: blockers.length ? "BLOCKED" : "PARITY (guest, local server)" };
+  if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(report, null, 2)); }
+  console.log(`families verdict: ${report.verdict} · probes ${report.probes} · blockers ${blockers.length} · deltas ${deltas.filter((d) => d.kind !== "perf").length}`);
+  for (const x of blockers.slice(0, 60)) console.log(" BLOCKER", JSON.stringify(x).slice(0, 320));
+  process.exit(blockers.length ? 1 : 0);
+}
+
+if (mode === "census") {
+  // Functional preservation + page families (static, two git refs, no network). See scripts/royal-parity-census-2029.mjs.
+  const { census } = await import("./royal-parity-census-2029.mjs");
+  const result = census({ base: opt("base", "origin/main"), head: opt("head", "HEAD") });
+  const out = opt("out"); if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(result, null, 2)); }
+  const blockers = { lostTokens: result.lostTokens.length, newMechanisms: result.newMechanisms.length, uncoveredFamilies: result.uncoveredFamilies.length, unmappedRoutes: result.unmappedRoutes.length, routeDiff: result.routeDiff.removed.length + result.routeDiff.added.length, surface: result.surface.length };
+  console.log(`census ${result.base}..${result.head}: routes ${result.routesBase}->${result.routesHead} · shared files ${result.sharedFiles} (changed ${result.sharedChanged.length}) · affected families ${result.affectedFamilies.length}`);
+  console.log(JSON.stringify(blockers));
+  process.exit(0);
+} else if (mode === "families-capture") await familiesCapture();
+else if (mode === "families-compare") familiesCompare();
+else if (mode === "capture") await capture();
 else if (mode === "compare") compare();
-else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE"); process.exit(2); }
+else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | census [--base REF --head REF --out FILE]"); process.exit(2); }
