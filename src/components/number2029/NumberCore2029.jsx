@@ -11,6 +11,7 @@ import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.j
 import { numberOrPhrase } from "../../lib/research/royalSelection2029.js";
 import "./numberCore2029.css";
 import { RoyalHeading, MethodProduct, MethodStrip, MethodSymbol, MethodTabs } from "./RoyalMethods2029.jsx";
+import RoyalHeroArt from "./RoyalHeroArt2029.jsx";
 
 const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
 
@@ -408,6 +409,7 @@ export default function NumberCore2029({
         <small>עוגן {root} · {publicMethodLabel(active)}</small>
       </div>
       <div className="sod29-number-v10-root sod29-number-core2029-root">
+        {!compact ? <RoyalHeroArt root={root} look={look} /> : null}
         <small>המספר</small>
         <div className="sod29-number-v10-root-line">
           {!compact && onOpenResult ? <button type="button" className="sod29-number-root-open" onClick={() => onOpenResult(root)} aria-label={`פתח דף מספר ${root}`}
@@ -444,6 +446,12 @@ export default function NumberCore2029({
         <span>חיים</span>
         <small>{materialStatus === "loading" ? "טוען שכבות…" : materialStatus === "failed" ? "לא זמין" : `${Number(rootCoverage.present) || 0} שכבות`}</small>
       </button>}
+      {!compact ? <ul className="rf-hero-stats" aria-label={`עושר המספר ${root}`}>
+        {methods.length > 0 ? <li><b>{methods.length}</b> שיטות</li> : null}
+        {Number(rootCoverage.present) > 0 ? <li><b>{Number(rootCoverage.present)}</b> שכבות חומר</li> : null}
+        {stageRelatedNumbers.length > 0 ? <li><b>{stageRelatedNumbers.length}</b> מספרים קרובים</li> : null}
+        {stageConnections.length > 0 ? <li><b>{stageConnections.length}</b> חיבורים</li> : null}
+      </ul> : null}
     </header>
 
     {onResolveQuery ? <form className="sod29-number-v10-search" onSubmit={submitQuery}>

@@ -32,7 +32,7 @@ export default function NumberAiAnalysis2029({ projection }) {
   };
 
   return <div className="sod29-number-ai-analysis" aria-label="ניתוח AI של העובדות המאומתות">
-    <RoyalHeading />
+    <RoyalHeading label="ניתוח AI · פרשנות חד־פעמית" />
     <p>פרשנות חד־פעמית של העובדות המאומתות שמוצגות עכשיו — לא חישוב. להמשך מחקר והקשר: ✦ שאל את רזיאל. נשלח רק בלחיצה.</p>
     <div className="sod29-number-core2029-raziel-actions">
       <button type="button" disabled={busy !== null} onClick={() => run("claude")}>{busy === "claude" ? "מנתח…" : "ניתוח מהיר"}</button>

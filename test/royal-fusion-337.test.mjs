@@ -77,3 +77,20 @@ test("the frozen artwork is not a method list and the app imports no review snap
     assert.doesNotMatch(file(module),/bioRaw\.json|savedPages|registry846|window\.Shared|calc666/);
   }
 });
+
+test("release 1: the hero art is decoration only, the royal CSS owns no literal colour, and AI labels stay canonical", () => {
+  const art = readFileSync(new URL("../src/components/number2029/RoyalHeroArt2029.jsx", import.meta.url), "utf8");
+  assert.match(art, /aria-hidden="true"/);
+  assert.doesNotMatch(art, /#[0-9a-fA-F]{3,8}\b|<canvas|requestAnimationFrame|<image|href=/);
+  const css = readFileSync(new URL("../src/components/number2029/royalMethods2029.css", import.meta.url), "utf8");
+  assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b/g) || [], [], "no literal hex in the Royal number/calculator stylesheet");
+  const core = readFileSync(new URL("../src/components/number2029/NumberCore2029.jsx", import.meta.url), "utf8");
+  assert.match(core, /\{!compact \? <RoyalHeroArt root=\{root\} look=\{look\} \/> : null\}/, "page mode only; the drawer is unchanged");
+  const calcAi = readFileSync(new URL("../src/components/gematria2029/CalculatorAiAnalysis2029.jsx", import.meta.url), "utf8");
+  const numAi = readFileSync(new URL("../src/components/number2029/NumberAiAnalysis2029.jsx", import.meta.url), "utf8");
+  assert.match(calcAi, /ניתוח AI של השיטה · רזיאל/);
+  assert.match(numAi, /ניתוח AI · פרשנות חד־פעמית/);
+  assert.doesNotMatch(calcAi + numAi, /בינה מלכותית/, "the Royal Intelligence / Raziel naming is deferred by ZURIEL, 17.12.2026");
+  const admission = readFileSync(new URL("../public-reading-deploy/review-admission.js", import.meta.url), "utf8");
+  assert.doesNotMatch(admission, /codex\/337-fusion-review/, "no permanent Preview allowlist entry ships in the candidate");
+});

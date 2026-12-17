@@ -87,9 +87,11 @@ export function RoyalLooks({ value, onChange }) {
 
 
 // Keep the archive's shared mark and name independent from model operation.
-export function RoyalHeading({ en = false }) {
+// The mark is shared art; the label stays whatever canonical name the surface already uses (the final naming of
+// the Royal Intelligence and Raziel is deferred by ZURIEL, 17.12.2026).
+export function RoyalHeading({ label }) {
   return <span className="rf-heading"><svg viewBox="0 0 72 72" width="60" height="60" aria-hidden="true"><g stroke="currentColor" fill="none" strokeWidth=".85"><circle cx="36" cy="36" r="27"/><circle cx="36" cy="36" r="32" strokeDasharray="1 4"/>{[0,45,90,135].map(x=><ellipse key={x} cx="36" cy="36" rx="12" ry="33" transform={'rotate('+x+' 36 36)'}/>)}</g><path fill="currentColor" d="M36 13Q38 34 59 36Q38 38 36 59Q34 38 13 36Q34 34 36 13"/></svg>
-    <b>{en ? "Royal Intelligence" : "בינה מלכותית"}</b>
+    <b>{label}</b>
   </span>;
 }
 

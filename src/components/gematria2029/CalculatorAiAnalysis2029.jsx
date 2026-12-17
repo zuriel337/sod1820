@@ -69,12 +69,12 @@ export default function CalculatorAiAnalysis2029({ selection, ledger = null, sam
   return (
     <section className="sod29-calcpro-ai" data-experience-capability="calculator-ai-analysis" aria-label="ניתוח AI של השיטה">
       <header>
-        <RoyalHeading />
+        <RoyalHeading label="ניתוח AI של השיטה · רזיאל" />
         <small>פרשנות, לא תוצאת חישוב. רץ רק בלחיצה.</small>
       </header>
       {!done ? (
         <button type="button" onClick={() => run(false)} disabled={state.busy} aria-busy={state.busy}>
-          {state.busy ? "הבינה המלכותית מנתחת את התוצאה…" : `✦ נתח את ${selection.methodLabel} על ${selection.expression}`}
+          {state.busy ? "רזיאל מנתח את התוצאה מהמנוע…" : `✦ נתח את ${selection.methodLabel} על ${selection.expression}`}
         </button>
       ) : (
         <>
