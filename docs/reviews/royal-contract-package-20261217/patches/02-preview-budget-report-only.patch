@@ -1,0 +1,147 @@
+diff --git a/public-reading-deploy/review-admission.js b/public-reading-deploy/review-admission.js
+index c3f1d44a0..2bd35fa02 100644
+--- a/public-reading-deploy/review-admission.js
++++ b/public-reading-deploy/review-admission.js
+@@ -81,6 +81,14 @@ export const DISCOVERY_ACCEPTANCE_PREVIEW_BRANCH = "claude/discovery-live-accept
+ // pictures shown with collapsed text). Exact branch only, Preview target only, no alias, never Production; it adds no flag, no SQL and no domain authority.
+ export const COMMUNITY_LIKES_IMAGES_PREVIEW_BRANCH = "claude/eloquent-cerf-po1iqk";
+ export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH, POST_VIDEO_MOBILE_PREVIEW_BRANCH, READING_FLOW_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, USABLE_FIRST_SCREEN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH, DESIGN_LIVE_UNITS_PREVIEW_BRANCH, ELS_CENSUS_PREVIEW_BRANCH, DISCOVERY_ACCEPTANCE_PREVIEW_BRANCH, COMMUNITY_LIKES_IMAGES_PREVIEW_BRANCH]);
++// ZURIEL 17.12.2026 (337): the shell-budget gate runs in REPORT-ONLY mode for an isolated design Preview that can never be merged.
++// This list is EMPTY on main and in every release candidate (test/preview-budget-report-only-337.test.mjs and royal-parity-337 enforce it);
++// an entry exists only on a separate, never-merged Preview branch that is also an exact REVIEW_BRANCHES entry. It does not touch the baseline.
++export const PREVIEW_BUDGET_REPORT_ONLY_BRANCHES = Object.freeze([]);
++export function previewBudgetReportOnly({ identity, env = {}, listed = PREVIEW_BUDGET_REPORT_ONLY_BRANCHES } = {}) {
++  return Boolean(identity) && identity.mode === "protected-preview-review" && identity.target === "preview" && identity.productionAuthorized === false
++    && env.VERCEL_ENV !== "production" && identity.branch !== PRODUCTION_REVIEW_BRANCH && REVIEW_BRANCHES.includes(identity.branch) && listed.includes(identity.branch);
++}
+ // Existing Git-branch alias in the same project, verified through Vercel.
+ // A stable callback avoids a different Auth allowlist entry for every commit.
+ export const REVIEW_AUTH_HOST = "sod1820-git-gpt-2029-public-cutover-f-7ce8ee-sod1820-s-projects.vercel.app";
+diff --git a/scripts/build-public-reading-production.mjs b/scripts/build-public-reading-production.mjs
+index e388edf97..e7c17718e 100644
+--- a/scripts/build-public-reading-production.mjs
++++ b/scripts/build-public-reading-production.mjs
+@@ -7,7 +7,7 @@ import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY
+ import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
+ import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
+ import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
+-import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
++import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, previewBudgetReportOnly, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
+ import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } from "../src/lib/brandAssets2029.js";
+ import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
+ import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
+@@ -268,7 +268,9 @@ await writeFile(resolve(output, "public-reading-artifact.json"), JSON.stringify(
+ // The shell budget guard on the artifact that is really published (scripts/test-2029-shell-budget.mjs, profile "public-reading"): the entry,
+ // the System Frame and its CSS of THIS output may not grow past their recorded baseline, whatever VITE_* values the build carries. A failure
+ // fails the build, so a grown release artifact cannot be deployed.
+-const budget = spawnSync(process.execPath, [resolve(root, "scripts/test-2029-shell-budget.mjs"), "--profile", "public-reading", "--dist", output], { cwd: root, encoding: "utf8" });
++// REPORT-ONLY applies only to an isolated protected Preview whose exact branch is listed (empty on main); the budget script re-checks the artifact itself.
++const budgetReportOnly = !productionReviewMode && !publicCandidateMode && reviewTarget === "preview" && previewBudgetReportOnly({ identity: protectedReview, env: process.env });
++const budget = spawnSync(process.execPath, [resolve(root, "scripts/test-2029-shell-budget.mjs"), "--profile", "public-reading", "--dist", output], { cwd: root, encoding: "utf8", env: { ...process.env, ...(budgetReportOnly ? { SHELL_BUDGET_PREVIEW_REPORT_ONLY: "1" } : {}) } });
+ process.stdout.write(budget.stdout || ""); process.stderr.write(budget.stderr || "");
+ if (budget.status !== 0) throw new Error("public_reading_shell_budget_failed");
+ console.log(publicCandidateMode ? "Public-capable candidate built for protected unrouted acceptance; no traffic switch is authorized." : productionReviewMode ? "Staged Production-target review artifact built. Canonical serving, indexing and cutover remain denied."
+diff --git a/scripts/test-2029-shell-budget.mjs b/scripts/test-2029-shell-budget.mjs
+index c5e62a9bd..de1d74023 100644
+--- a/scripts/test-2029-shell-budget.mjs
++++ b/scripts/test-2029-shell-budget.mjs
+@@ -225,6 +225,18 @@ if (isMain) {
+     console.log(`baseline lowered and recorded (${path.relative(root, BASELINE)})`);
+     process.exit(0);
+   }
++  if (failures.length && (args.has("--preview-report-only") || process.env.SHELL_BUDGET_PREVIEW_REPORT_ONLY === "1")) {
++    // REPORT-ONLY (ZURIEL 17.12.2026): only for the public-reading profile and only when the artifact itself proves an isolated protected Preview.
++    // Never for a Production target, a production candidate, or when the artifact is missing/ambiguous; the baseline is never touched.
++    const artifactPath = path.resolve(root, distDir, "public-reading-artifact.json");
++    const artifact = fs.existsSync(artifactPath) ? JSON.parse(fs.readFileSync(artifactPath, "utf8")) : null;
++    const review = artifact?.protectedReview;
++    const isolated = profileName === "public-reading" && review?.mode === "protected-preview-review" && review?.target === "preview"
++      && review?.productionAuthorized === false && artifact?.productionReviewOnly === false && process.env.VERCEL_ENV !== "production";
++    if (!isolated) { console.error("2029 shell budget: FAIL (preview report-only refused: the artifact is not an isolated protected Preview)\n  " + failures.join("\n  ")); process.exit(1); }
++    console.log("2029 shell budget: REPORT-ONLY (isolated design Preview, NOT mergeable, NOT a release candidate). Every line below is a RELEASE BLOCKER for any mergeable candidate:\n  " + failures.join("\n  "));
++    process.exit(0);
++  }
+   if (failures.length) { console.error("2029 shell budget: FAIL\n  " + failures.join("\n  ")); process.exit(1); }
+   console.log(`2029 shell budget: PASS${importsOnly ? " (static imports only)" : ""}`);
+ }
+diff --git a/test/preview-budget-report-only-337.test.mjs b/test/preview-budget-report-only-337.test.mjs
+new file mode 100644
+index 000000000..a6b702dfb
+--- /dev/null
++++ b/test/preview-budget-report-only-337.test.mjs
+@@ -0,0 +1,75 @@
++// ZURIEL 17.12.2026 (337): the shell budget may run REPORT-ONLY for one isolated, never-merged design Preview, and nowhere else.
++// Main and every release candidate keep the list empty and the gate enforced; the baseline is never touched.
++import test from "node:test";
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import os from "node:os";
++import path from "node:path";
++import { spawnSync } from "node:child_process";
++import crypto from "node:crypto";
++import { fileURLToPath } from "node:url";
++import { PREVIEW_BUDGET_REPORT_ONLY_BRANCHES, previewBudgetReportOnly, REVIEW_BRANCHES, PRODUCTION_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
++
++const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
++const BRANCH = "claude/example-design-preview";
++const preview = (over = {}) => ({ mode: "protected-preview-review", target: "preview", branch: BRANCH, productionAuthorized: false, ...over });
++
++test("the list is empty here: main and release candidates never carry the exemption", () => {
++  assert.deepEqual([...PREVIEW_BUDGET_REPORT_ONLY_BRANCHES], []);
++  assert.ok(Object.isFrozen(PREVIEW_BUDGET_REPORT_ONLY_BRANCHES));
++  assert.equal(previewBudgetReportOnly({ identity: preview() }), false, "an unlisted branch is never report-only");
++});
++
++test("report-only needs: isolated Preview identity + exact REVIEW_BRANCHES entry + exact listing + not production", () => {
++  const listed = [BRANCH];
++  const allowed = [...REVIEW_BRANCHES, BRANCH];
++  assert.equal(previewBudgetReportOnly({ identity: preview(), listed }), false, "listed but not an exact Preview allowlist entry");
++  const real = REVIEW_BRANCHES[1];
++  assert.equal(previewBudgetReportOnly({ identity: preview({ branch: real }), listed: [real] }), true);
++  assert.equal(previewBudgetReportOnly({ identity: preview({ branch: real, mode: "staged-production-review", target: "production" }), listed: [real] }), false);
++  assert.equal(previewBudgetReportOnly({ identity: preview({ branch: real, productionAuthorized: true }), listed: [real] }), false);
++  assert.equal(previewBudgetReportOnly({ identity: preview({ branch: real }), env: { VERCEL_ENV: "production" }, listed: [real] }), false);
++  assert.equal(previewBudgetReportOnly({ identity: preview({ branch: PRODUCTION_REVIEW_BRANCH }), listed: [PRODUCTION_REVIEW_BRANCH] }), false, "main is never exempt");
++  assert.equal(previewBudgetReportOnly({ identity: null, listed: [real] }), false);
++  assert.ok(allowed.length > REVIEW_BRANCHES.length);
++});
++
++function fakeDist(artifact) {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "budget-"));
++  fs.mkdirSync(path.join(dir, ".vite"), { recursive: true }); fs.mkdirSync(path.join(dir, "assets"));
++  fs.writeFileSync(path.join(dir, ".vite/manifest.json"), JSON.stringify({
++    "2029.html": { isEntry: true, file: "assets/entry.js", imports: [] },
++    shell: { name: "Sod2029Shell", file: "assets/shell.js", imports: [], css: ["assets/shell.css"] },
++  }));
++  fs.writeFileSync(path.join(dir, "assets/entry.js"), "x"); fs.writeFileSync(path.join(dir, "assets/shell.js"), "x");
++  fs.writeFileSync(path.join(dir, "assets/shell.css"), crypto.randomBytes(120000));
++  if (artifact) fs.writeFileSync(path.join(dir, "public-reading-artifact.json"), JSON.stringify(artifact));
++  return dir;
++}
++const run = (dir, reportOnly = false, env = {}, profile = "public-reading") => spawnSync(process.execPath, ["scripts/test-2029-shell-budget.mjs", "--profile", profile, "--dist", dir], { cwd: root, encoding: "utf8", env: { ...process.env, ...env, VERCEL_ENV: env.VERCEL_ENV ?? "", SHELL_BUDGET_PREVIEW_REPORT_ONLY: reportOnly ? "1" : "" } });
++const isolated = { protectedReview: { mode: "protected-preview-review", target: "preview", productionAuthorized: false }, productionReviewOnly: false };
++
++test("the budget stays enforced without the signal; growth fails", () => {
++  const r = run(fakeDist(isolated)); assert.equal(r.status, 1, r.stdout + r.stderr); assert.match(r.stderr, /frameCssGzip/);
++});
++test("with the signal and an isolated Preview artifact the growth is reported, not enforced", () => {
++  const r = run(fakeDist(isolated), true); assert.equal(r.status, 0, r.stdout + r.stderr);
++  assert.match(r.stdout, /REPORT-ONLY/); assert.match(r.stdout, /RELEASE BLOCKER/); assert.match(r.stdout, /frameCssGzip/);
++});
++test("the signal is refused for production targets, ambiguous artifacts, VERCEL_ENV=production and other profiles", () => {
++  for (const [name, dir, env, profile] of [
++    ["production review artifact", fakeDist({ protectedReview: { mode: "staged-production-review", target: "production", productionAuthorized: false }, productionReviewOnly: true }), {}, "public-reading"],
++    ["production authorized", fakeDist({ protectedReview: { ...isolated.protectedReview, productionAuthorized: true }, productionReviewOnly: false }), {}, "public-reading"],
++    ["no artifact", fakeDist(null), {}, "public-reading"],
++    ["VERCEL_ENV=production", fakeDist(isolated), { VERCEL_ENV: "production" }, "public-reading"],
++    ["default profile", fakeDist(isolated), {}, "default"],
++  ]) {
++    const r = run(dir, true, env, profile);
++    assert.equal(r.status, 1, name + "\n" + r.stdout + r.stderr);
++    assert.doesNotMatch(r.stdout, /REPORT-ONLY \(isolated/, name);
++  }
++});
++test("the baseline file is not touched by the mechanism", () => {
++  const baseline = fs.readFileSync(path.join(root, "scripts/2029-shell-budget-baseline.json"), "utf8");
++  assert.match(baseline, /"frameCssGzip": 512/);
++});

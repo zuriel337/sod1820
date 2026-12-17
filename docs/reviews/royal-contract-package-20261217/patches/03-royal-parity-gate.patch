@@ -1,0 +1,306 @@
+diff --git a/docs/reviews/royal-unified-preview-20261217/parity-approvals.json b/docs/reviews/royal-unified-preview-20261217/parity-approvals.json
+new file mode 100644
+index 000000000..2aa5f9cbb
+--- /dev/null
++++ b/docs/reviews/royal-unified-preview-20261217/parity-approvals.json
+@@ -0,0 +1,4 @@
++{
++  "$comment": "Exact approvals only: file, ZURIEL decision id (8+ hex), approvedBy ZURIEL. Empty = no SEO/engine/test change is approved. See test/royal-parity-337.test.mjs.",
++  "approvals": []
++}
+diff --git a/scripts/royal-parity-2029.mjs b/scripts/royal-parity-2029.mjs
+new file mode 100644
+index 000000000..28630b0c8
+--- /dev/null
++++ b/scripts/royal-parity-2029.mjs
+@@ -0,0 +1,187 @@
++// Royal Foundation parity gate (ZURIEL 337, 17.12.2026): the live product is the protected baseline for every Royal change.
++// EXTEND_EXISTING: no new rule system. It is a record/compare tool over the existing read-only transport
++// (docs/reviews/public-foundation-20261101/evidence/rpc-read-inventory.json) and the existing page selectors.
++//
++//   node scripts/royal-parity-2029.mjs capture --origin http://127.0.0.1:PORT --out base.json [--runs 3] [--label name]
++//   node scripts/royal-parity-2029.mjs compare base.json candidate.json [--out report.json]
++//
++// What is recorded per probe (never edited, never written to any server: only GET/HEAD and the allow-listed read RPCs):
++//   head      title, description, robots, canonical, og:title / og:description, every JSON-LD block, the H1 list
++//   content   headings, internal link hrefs (nav + content), number-page method cards, calculator method tiles and values
++//   engine    the calculator values for a fixed set of expressions, read from the rendered tiles
++//   perf      request count, transferred decoded bytes, LCP, CLS, time to the first useful element (median of --runs)
++// compare: any difference in head / links / engine is a RELEASE BLOCKER until ZURIEL approves it (exit code 1). Content labels and
++// performance are reported as deltas: a performance regression beyond the stated tolerance is a blocker, a wording change is listed.
++import fs from "node:fs";
++import path from "node:path";
++
++const args = process.argv.slice(2);
++const mode = args[0];
++const opt = (name, fallback = null) => { const i = args.indexOf(`--${name}`); return i >= 0 ? args[i + 1] : fallback; };
++
++const NUMBERS = ["358", "1088", "1820"];
++// engine expressions: a name, a word, a phrase, and an English phrase, so every language path is represented.
++const EXPRESSIONS = ["משיח", "ישראל", "אברהם יצחק ויעקב", "Hello"];
++const PERF_TOLERANCE = { requests: 3, bytesPct: 5, lcpPct: 15, cls: 0.01 };
++
++async function loadPlaywright() {
++  const candidates = [process.env.PLAYWRIGHT_MODULE, "playwright", "@playwright/test", "/opt/node22/lib/node_modules/playwright/index.mjs"].filter(Boolean);
++  for (const c of candidates) { try { return await import(c); } catch { /* try the next */ } }
++  throw new Error("playwright is not available; set PLAYWRIGHT_MODULE");
++}
++
++function readAllowed() {
++  const inv = JSON.parse(fs.readFileSync(new URL("../docs/reviews/public-foundation-20261101/evidence/rpc-read-inventory.json", import.meta.url), "utf8"));
++  const names = new Set(inv.functions.map((f) => f.proname));
++  names.add("convergence_meter"); names.add("is_number_indexable"); names.add("is_phrase_indexable");
++  return names;
++}
++
++async function guard(context, origin, audit) {
++  const allowed = readAllowed();
++  const db = "https://linswmnnkjxvweumprav.supabase.co";
++  await context.route("**/*", (route) => {
++    const req = route.request(); const u = new URL(req.url()); const method = req.method();
++    if (u.origin === origin && method === "GET") return route.continue();
++    if (["data:", "blob:"].includes(u.protocol)) return route.continue();
++    const rpc = u.pathname.match(/^\/rest\/v1\/rpc\/([^/]+)$/)?.[1];
++    const font = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"].includes(u.origin) && method === "GET";
++    const publicImage = method === "GET" && u.origin === db && u.pathname.startsWith("/storage/v1/object/public/") && req.resourceType() === "image";
++    const read = u.origin === db && ((["GET", "HEAD"].includes(method) && u.pathname.startsWith("/rest/v1/") && (!rpc || allowed.has(rpc))) || (method === "POST" && rpc && allowed.has(rpc)));
++    if (font || publicImage || read) return route.continue();
++    audit.blocked.push(`${method} ${u.origin}${u.pathname}`);
++    return route.abort();
++  });
++}
++
++const headProbe = () => {
++  const meta = (sel) => document.querySelector(sel)?.getAttribute("content") || null;
++  const ld = [...document.querySelectorAll('script[type="application/ld+json"]')].map((s) => { try { return JSON.parse(s.textContent); } catch { return s.textContent.trim(); } });
++  return {
++    title: document.title,
++    description: meta('meta[name="description"]'),
++    robots: meta('meta[name="robots"]'),
++    canonical: document.querySelector('link[rel="canonical"]')?.getAttribute("href") || null,
++    ogTitle: meta('meta[property="og:title"]'),
++    ogDescription: meta('meta[property="og:description"]'),
++    jsonLd: ld,
++    h1: [...document.querySelectorAll("h1")].map((e) => e.textContent.trim().replace(/\s+/g, " ")),
++  };
++};
++const contentProbe = () => {
++  const norm = (s) => s.trim().replace(/\s+/g, " ");
++  const links = [...document.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => h && !h.startsWith("#") && !h.startsWith("javascript:"));
++  return {
++    headings: [...document.querySelectorAll("h2,h3")].map((e) => norm(e.textContent)).filter(Boolean),
++    links: [...new Set(links)].sort(),
++    numberMethods: [...document.querySelectorAll(".sod29-number-v10-method-card")].map((e) => norm(e.textContent)),
++    calcTiles: [...document.querySelectorAll(".sod29-calcpro-tile")].map((e) => ({ method: e.getAttribute("data-method"), text: norm(e.textContent) })),
++    heroValue: norm(document.querySelector(".sod29-calcpro-hero-value, .sod29-number-v10-root .sod29-number-value")?.textContent || ""),
++  };
++};
++
++async function observePerf(page) {
++  await page.addInitScript(() => {
++    window.__royalPerf = { lcp: 0, cls: 0 };
++    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__royalPerf.lcp = Math.max(window.__royalPerf.lcp, e.startTime); }).observe({ type: "largest-contentful-paint", buffered: true }); } catch {}
++    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__royalPerf.cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
++  });
++}
++const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
++
++async function capture() {
++  const origin = opt("origin"); const out = opt("out"); const runs = Number(opt("runs", "3")); const label = opt("label", "capture");
++  if (!origin || !out) throw new Error("--origin and --out are required");
++  const pw = await loadPlaywright(); const chromium = pw.chromium || pw.default?.chromium;
++  const browser = await chromium.launch(); const audit = { blocked: [] };
++  const record = { label, origin, at: new Date().toISOString(), runs, probes: {}, engine: {}, audit };
++  const open = async (url, viewport) => {
++    const context = await browser.newContext({ viewport, locale: "he-IL", reducedMotion: "no-preference" });
++    await context.addInitScript(() => { try { localStorage.setItem("sod2029:theme-preset", "dark"); localStorage.setItem("sod2029:theme-preset-seeded", "1"); } catch {} });
++    await guard(context, origin, audit);
++    const page = await context.newPage(); await observePerf(page);
++    const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
++    const started = Date.now(); await page.goto(origin + url, { waitUntil: "load", timeout: 60000 });
++    return { context, page, errors, started };
++  };
++  for (const n of NUMBERS) {
++    for (const [name, viewport] of [["mobile", { width: 390, height: 844 }], ["desktop", { width: 1440, height: 900 }]]) {
++      const perf = { requests: [], bytes: [], lcp: [], cls: [], usefulMs: [] }; let head = null; let content = null; let errs = [];
++      for (let i = 0; i < runs; i++) {
++        const { context, page, errors, started } = await open(`/2029/number/${n}`, viewport);
++        await page.waitForSelector(".sod29-number-v10-method-card", { timeout: 60000 }).catch(() => {});
++        const useful = Date.now() - started; await page.waitForTimeout(4000);
++        if (i === 0) { head = await page.evaluate(headProbe); content = await page.evaluate(contentProbe); errs = errors; }
++        const m = await page.evaluate(() => ({ perf: window.__royalPerf, res: performance.getEntriesByType("resource").map((r) => r.decodedBodySize || 0) }));
++        perf.requests.push(m.res.length); perf.bytes.push(m.res.reduce((a, b) => a + b, 0)); perf.lcp.push(m.perf.lcp); perf.cls.push(m.perf.cls); perf.usefulMs.push(useful);
++        await context.close();
++      }
++      record.probes[`number/${n}/${name}`] = { head, content, errors: errs, perf: Object.fromEntries(Object.entries(perf).map(([k, v]) => [k, median(v)])) };
++    }
++  }
++  for (const expr of EXPRESSIONS) {
++    const { context, page, errors } = await open("/2029/calculator", { width: 1440, height: 900 });
++    const input = page.locator(".sod29-calcpro input").first();
++    await input.waitFor({ timeout: 60000 }).catch(() => {});
++    await input.fill(expr).catch(() => {}); await page.waitForTimeout(6000);
++    record.engine[expr] = { ...(await page.evaluate(contentProbe)), errors };
++    if (expr === EXPRESSIONS[0]) record.probes["calculator/head"] = { head: await page.evaluate(headProbe) };
++    await context.close();
++  }
++  await browser.close();
++  fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });
++  fs.writeFileSync(out, JSON.stringify(record, null, 2));
++  console.log(`captured ${Object.keys(record.probes).length} probes + ${Object.keys(record.engine).length} expressions -> ${out}; blocked writes: ${audit.blocked.length}`);
++}
++
++const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
++const setDiff = (a = [], b = []) => ({ removed: a.filter((x) => !b.includes(x)), added: b.filter((x) => !a.includes(x)) });
++
++function compare() {
++  const baseFile = args[1]; const candFile = args[2]; const out = opt("out");
++  const base = JSON.parse(fs.readFileSync(baseFile, "utf8")); const cand = JSON.parse(fs.readFileSync(candFile, "utf8"));
++  const blockers = []; const deltas = [];
++  for (const key of Object.keys(base.probes)) {
++    const a = base.probes[key]; const b = cand.probes[key];
++    if (!b) { blockers.push({ key, kind: "probe-missing" }); continue; }
++    for (const f of ["title", "description", "robots", "canonical", "ogTitle", "ogDescription"]) if (a.head?.[f] !== b.head?.[f]) blockers.push({ key, kind: `head.${f}`, base: a.head?.[f], candidate: b.head?.[f] });
++    if (!same(a.head?.jsonLd, b.head?.jsonLd)) blockers.push({ key, kind: "head.jsonLd", base: a.head?.jsonLd, candidate: b.head?.jsonLd });
++    if (!same(a.head?.h1, b.head?.h1)) blockers.push({ key, kind: "head.h1", base: a.head?.h1, candidate: b.head?.h1 });
++    if (a.content) {
++      const links = setDiff(a.content.links, b.content?.links);
++      if (links.removed.length) blockers.push({ key, kind: "links.removed", removed: links.removed });
++      if (links.added.length) deltas.push({ key, kind: "links.added", added: links.added });
++      const methods = setDiff(a.content.numberMethods, b.content?.numberMethods);
++      if (methods.removed.length) blockers.push({ key, kind: "numberMethods.removed", removed: methods.removed });
++      const heads = setDiff(a.content.headings, b.content?.headings);
++      if (heads.removed.length || heads.added.length) deltas.push({ key, kind: "headings", ...heads });
++    }
++    if (a.errors?.length !== b.errors?.length) deltas.push({ key, kind: "pageerrors", base: a.errors, candidate: b.errors });
++    const pa = a.perf; const pb = b.perf;
++    if (pa && pb) {
++      if (pb.requests > pa.requests + PERF_TOLERANCE.requests) blockers.push({ key, kind: "perf.requests", base: pa.requests, candidate: pb.requests });
++      if (pa.bytes && pb.bytes > pa.bytes * (1 + PERF_TOLERANCE.bytesPct / 100)) blockers.push({ key, kind: "perf.bytes", base: pa.bytes, candidate: pb.bytes });
++      if (pa.lcp && pb.lcp > pa.lcp * (1 + PERF_TOLERANCE.lcpPct / 100)) blockers.push({ key, kind: "perf.lcp", base: Math.round(pa.lcp), candidate: Math.round(pb.lcp) });
++      if (pb.cls > pa.cls + PERF_TOLERANCE.cls) blockers.push({ key, kind: "perf.cls", base: pa.cls, candidate: pb.cls });
++      deltas.push({ key, kind: "perf", base: pa, candidate: pb });
++    }
++  }
++  for (const expr of Object.keys(base.engine)) {
++    const a = base.engine[expr]; const b = cand.engine[expr];
++    if (!b) { blockers.push({ key: `engine/${expr}`, kind: "expression-missing" }); continue; }
++    const norm = (tiles) => tiles.map((t) => `${t.method}|${t.text.match(/[\d,]+(?:\.\d+)?|—/g)?.join(" ") || ""}`);
++    const d = setDiff(norm(a.calcTiles), norm(b.calcTiles));
++    if (d.removed.length || d.added.length) blockers.push({ key: `engine/${expr}`, kind: "calculator-values", ...d });
++    if (a.heroValue !== b.heroValue) blockers.push({ key: `engine/${expr}`, kind: "hero-value", base: a.heroValue, candidate: b.heroValue });
++    const l = setDiff(a.links, b.links); if (l.removed.length) blockers.push({ key: `engine/${expr}`, kind: "links.removed", removed: l.removed });
++  }
++  const report = { base: { label: base.label, at: base.at }, candidate: { label: cand.label, at: cand.at }, tolerance: PERF_TOLERANCE, blockers, deltas, verdict: blockers.length ? "BLOCKED" : "PARITY" };
++  if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(report, null, 2)); }
++  console.log(`parity verdict: ${report.verdict} · blockers ${blockers.length} · listed deltas ${deltas.filter((d) => d.kind !== "perf").length}`);
++  for (const b of blockers.slice(0, 40)) console.log(" BLOCKER", JSON.stringify(b).slice(0, 300));
++  process.exit(blockers.length ? 1 : 0);
++}
++
++if (mode === "capture") await capture();
++else if (mode === "compare") compare();
++else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE"); process.exit(2); }
+diff --git a/test/royal-parity-337.test.mjs b/test/royal-parity-337.test.mjs
+new file mode 100644
+index 000000000..b30a5fe2f
+--- /dev/null
++++ b/test/royal-parity-337.test.mjs
+@@ -0,0 +1,97 @@
++// Royal Foundation permanent acceptance gate, part "parity" (ZURIEL 337, 17.12.2026).
++// The live product (origin/main = the deployed baseline) is the protected baseline for every design change.
++// A design approval is not an approval to change semantics, SEO or the truth engines.
++// EXTEND_EXISTING: this is a plain node:test in the existing test directory, no second rule system. Its owners are the existing laws:
++//   number_page_law v1, gematria_engine_law v2, gematria_db_first_and_enrich_law v3, canonical_methods_registry_law v6,
++//   canonical_ui_components_law v13, mobile_acceptance_law v1, Design V2 §12.1.1, and the CLAUDE.md "Open Index Law" / "Speed Law".
++// What it enforces, against ROYAL_PARITY_BASE (default origin/main):
++//   1. SEO and truth-engine owner files are byte-identical to the baseline unless parity-approvals.json lists the exact file with a decision id.
++//   2. The SEO-bearing lines of the number page and calculator pages (applySeo, H1, canonical, noindex, JSON-LD) are unchanged.
++//   3. No existing acceptance test of these areas is deleted or weakened (modified/deleted needs an approval entry).
++//   4. The runtime comparison (scripts/royal-parity-2029.mjs) is the second half: any gap there is a release blocker until approved.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { execFileSync } from "node:child_process";
++import fs from "node:fs";
++
++const BASE = process.env.ROYAL_PARITY_BASE || "origin/main";
++const APPROVALS_FILE = "docs/reviews/royal-unified-preview-20261217/parity-approvals.json";
++const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
++
++const PROTECTED_EXACT = [
++  // SEO / indexing / addresses
++  "src/lib/seo.js", "api/og.js", "api/sitemap.js", "api/sitemap-public.js", "route-legitimacy.js", "vercel.json", "scripts/gen-sitemap.mjs",
++  "public-reading-deploy/vercel.json", "public-reading-deploy/middleware.js", "src/lib/publicReadingRelease2029.js", "src/lib/admittedNumbers2029.js",
++  // truth engines, methods and results
++  "src/lib/gematria.js", "src/lib/gematriaCore.js", "src/lib/englishGematria.js",
++  "src/lib/research/canonicalGematria.js", "src/lib/research/canonicalGematriaProjection.js", "src/lib/research/compositeMethods.js",
++  "src/lib/research/gematriaCalculationContract.js", "src/lib/research/gematriaMethodRegistry.js", "src/lib/research/gematriaMathFingerprint.js",
++  "src/lib/research/gematriaRootGate2029.js", "src/lib/research/gematriaOpeningOperation.js", "src/lib/research/eventSystemMethodRuntime.js",
++];
++const PROTECTED_PREFIX = ["public-reading-deploy/api/", "scripts/gematria_calc_functions.sql"];
++// Existing acceptance tests of the areas (SEO, gematria, number page, calculator, sitemap, index): never deleted or edited without approval.
++const PROTECTED_TEST = /^test\/(?:.*(?:seo|canonical|sitemap|robots|index-review|gematria|number-|calculator|community-calculator|admitted-numbers|first-words|title).*)\.(?:mjs|cjs|js|py)$/i;
++const PROTECTED_SCRIPT_TEST = /^scripts\/test-(?:2029-(?:route-seo|server-seo|number|canonical|module)|calculator-2029|number-method|route-legitimacy)[^/]*\.mjs$/;
++// Pages whose SEO-bearing lines must not change (the rest of the page is design and is judged by the runtime comparison).
++const SEO_BEARING_PAGES = ["src/pages/Number2029Page.jsx", "src/pages/CalculatorPro2029Page.jsx", "src/pages/NumberAddress2029Page.jsx", "src/pages/CommunityCalculator2029Page.jsx"];
++const SEO_LINE = /applySeo\(|<h1\b|rel=["']canonical|canonicalUrl|canonicalHref|noindex|ld\+json|jsonLd|JsonLd|og:(?:title|description)|<title\b|document\.title|name=["']robots/;
++
++const baseExists = () => { try { git("rev-parse", "--verify", "-q", BASE); return true; } catch { return false; } };
++const approvals = () => { try { return JSON.parse(fs.readFileSync(APPROVALS_FILE, "utf8")).approvals || []; } catch { return []; } };
++const approved = (file) => approvals().some((a) => a.file === file && /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL");
++const changed = () => git("diff", "--name-status", `${BASE}...HEAD`).split("\n").filter(Boolean).map((l) => { const [s, ...f] = l.split("\t"); return { status: s[0], file: f[f.length - 1], from: f[0] }; });
++
++const needsBase = (name, fn) => test(name, (t) => {
++  if (!baseExists()) {
++    if (process.env.CI) assert.fail(`baseline ref ${BASE} is not available in CI: the parity gate fails closed`);
++    t.skip(`baseline ref ${BASE} not available locally`); return;
++  }
++  fn();
++});
++
++needsBase("SEO and truth-engine owner files are identical to the live baseline", () => {
++  const offenders = changed().filter(({ file }) => (PROTECTED_EXACT.includes(file) || PROTECTED_PREFIX.some((p) => file.startsWith(p))) && !approved(file));
++  assert.deepEqual(offenders.map((o) => `${o.status} ${o.file}`), [], "a change to an SEO or engine owner needs an exact ZURIEL approval entry in " + APPROVALS_FILE);
++});
++
++needsBase("existing acceptance tests of the protected areas are not deleted or edited", () => {
++  // Pure additions (zero removed lines, e.g. registering a new preview route in a decision table) keep every existing assertion intact.
++  const removedLines = (file) => { try { return Number(git("diff", "--numstat", `${BASE}...HEAD`, "--", file).split("\t")[1]) || 0; } catch { return 1; } };
++  const offenders = changed().filter(({ file, status }) => (PROTECTED_TEST.test(file) || PROTECTED_SCRIPT_TEST.test(file)) && status !== "A" && !(status === "M" && removedLines(file) === 0) && !approved(file));
++  assert.deepEqual(offenders.map((o) => `${o.status} ${o.file}`), [], "added tests and purely additive edits are welcome; edits that remove lines and deletions need an approval entry");
++});
++
++needsBase("SEO-bearing lines of the number page and calculator pages are unchanged", () => {
++  const problems = [];
++  for (const file of SEO_BEARING_PAGES) {
++    if (approved(file)) continue;
++    let before = "";
++    try { before = git("show", `${BASE}:${file}`); } catch { continue; }
++    const now = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "";
++    const pick = (s) => s.split("\n").filter((l) => SEO_LINE.test(l)).map((l) => l.trim());
++    const a = pick(before); const b = pick(now);
++    const removed = a.filter((l) => !b.includes(l)); const added = b.filter((l) => !a.includes(l));
++    if (removed.length || added.length) problems.push({ file, removed, added });
++  }
++  assert.deepEqual(problems, [], "SEO-bearing lines differ from the baseline: a gap is a release blocker until ZURIEL approves it");
++});
++
++test("the preview-only shell-budget exemption list is empty in a release candidate (a branch that lists itself cannot merge)", () => {
++  const src = fs.readFileSync("public-reading-deploy/review-admission.js", "utf8");
++  const m = src.match(/PREVIEW_BUDGET_REPORT_ONLY_BRANCHES\s*=\s*Object\.freeze\((\[[^\]]*\])\)/);
++  if (!m) return; // introduced by the contract package; the dedicated test requires it to exist
++  assert.equal(m[1].replace(/\s/g, ""), "[]", "only a never-merged Preview branch may list itself; a release candidate keeps the list empty");
++});
++
++test("the approvals file, when present, is exact: file, decision id, ZURIEL", () => {
++  for (const a of approvals()) {
++    assert.equal(a.approvedBy, "ZURIEL"); assert.match(String(a.decisionId), /^[0-9a-f]{8}/i); assert.ok(typeof a.file === "string" && !a.file.includes("*"), "exact file only, no pattern");
++  }
++});
++
++test("the runtime parity tool exists and is wired to the existing read-only transport inventory", () => {
++  const src = fs.readFileSync("scripts/royal-parity-2029.mjs", "utf8");
++  assert.match(src, /rpc-read-inventory\.json/);
++  assert.match(src, /BLOCKER|BLOCKED/);
++  assert.doesNotMatch(src, /method === ["']POST["'][^;]*route\.continue\(\)[^;]*ingest_event/);
++});
