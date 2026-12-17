@@ -139,3 +139,43 @@ test("the preview-only shell-budget exemption list is empty in a release candida
   assert.ok(m, "the list exists (introduced by the contract package)");
   assert.equal(m[1].replace(/\s/g, ""), "[]", "only a never-merged Preview branch may list itself; a release candidate keeps the list empty");
 });
+
+// ---- DESIGN IN PLACE enforcement (ZURIEL 337, journal cc9a1ef2): release-check ----------------------------------------------------------
+// A capability that is lost, or not proven at the released head, blocks release. The check is the same gate, one more mode (no second system).
+import { releaseCheck } from "../scripts/royal-parity-census-2029.mjs";
+const cleanCensus = () => ({ headSha: "H1", routeDiff: { removed: [], added: [] }, unmappedRoutes: [], uncoveredFamilies: [], lostTokens: [], newMechanisms: [], surface: [], affectedFamilies: ["number-page"] });
+const cleanFamilies = () => ({ blockers: [], covered: ["number-page/number-358/mobile", "number-page/number-358/desktop"] });
+const manifestOf = (rolesPending = []) => ({ families: [{ id: "number-page", rolesPending }] });
+const urlsOk = { kind: "urls", result: "PASS", uncovered: 0, head: "H1" };
+const run = (over = {}) => releaseCheck({ census: cleanCensus(), families: cleanFamilies(), manifest: manifestOf(), approvals: [], evidence: [urlsOk], headSha: "H1", ...over });
+const codes = (r) => r.blockers.map((b) => b.code);
+
+test("release-check: a proven, unchanged capability set passes", () => assert.deepEqual(run().blockers, []));
+test("release-check: a lost capability blocks until ZURIEL approves that exact token", () => {
+  const lost = { ...cleanCensus(), lostTokens: [{ token: "button:ניתוח AI" }] };
+  assert.deepEqual(codes(run({ census: lost })), ["capability-lost"]);
+  const approval = { kind: "token", token: "button:ניתוח AI", decisionId: "e439c3ad", approvedBy: "ZURIEL" };
+  assert.deepEqual(run({ census: lost, approvals: [approval] }).blockers, []);
+  assert.deepEqual(codes(run({ census: lost, approvals: [{ ...approval, approvedBy: "CLAUDE" }] })), ["capability-lost"], "only ZURIEL approves");
+});
+test("release-check: a census older than a product change is stale (design must start from a fresh capability census)", () => {
+  const stale = { ...cleanCensus(), headSha: "OLD" };
+  assert.deepEqual(codes(run({ census: stale, changedSince: () => ["src/components/number2029/NumberCore2029.jsx"] })), ["census-stale"]);
+  assert.deepEqual(run({ census: stale, changedSince: () => ["docs/reviews/x.md"] }).blockers, [], "documentation-only changes keep the census valid");
+});
+test("release-check: a family affected by the change must be probed on mobile and desktop", () => {
+  assert.deepEqual(codes(run({ families: { blockers: [], covered: ["number-page/number-358/mobile"] } })), ["family-not-probed"]);
+  assert.deepEqual(codes(run({ families: { blockers: [{ kind: "controls.removed" }], covered: cleanFamilies().covered } })), ["browser-parity-blocked"]);
+});
+test("release-check: registered/admin roles pending in the manifest need isolated-QA evidence at a fresh head; the URL inventory too", () => {
+  const roles = manifestOf(["registered", "admin"]);
+  assert.deepEqual(codes(run({ manifest: roles })), ["role-unverified", "role-unverified"]);
+  const evidence = [urlsOk, ...["registered", "admin"].map((role) => ({ kind: "role", family: "number-page", role, result: "PASS", head: "H1" }))];
+  assert.deepEqual(run({ manifest: roles, evidence }).blockers, []);
+  assert.deepEqual(codes(run({ evidence: [] })), ["url-inventory-unverified"]);
+  assert.deepEqual(codes(run({ evidence: [{ ...urlsOk, uncovered: 3 }] })), ["url-inventory-unverified"]);
+});
+test("release-check: unmapped, removed or uncovered pages and new server mechanisms block", () => {
+  const c = { ...cleanCensus(), routeDiff: { removed: ["/old"], added: [] }, unmappedRoutes: ["/x"], uncoveredFamilies: ["y"], newMechanisms: [{ token: "rpc:new_thing" }], surface: ["M api/og.js"] };
+  assert.deepEqual(codes(run({ census: c })), ["route-removed", "route-unmapped", "family-uncovered", "mechanism-added", "surface-changed"]);
+});

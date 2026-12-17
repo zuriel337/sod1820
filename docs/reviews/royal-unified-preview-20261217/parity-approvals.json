@@ -1,4 +1,26 @@
 {
-  "$comment": "Exact approvals only: file, ZURIEL decision id (8+ hex), approvedBy ZURIEL. Empty = no SEO/engine/test change is approved. See test/royal-parity-337.test.mjs.",
-  "approvals": []
+  "$comment": "Exact approvals only: kind, token/file/probe+control, ZURIEL decision id (8+ hex), approvedBy ZURIEL. Empty = nothing is approved. See test/royal-parity-337.test.mjs.",
+  "approvals": [
+    {
+      "kind": "token",
+      "token": "button:ניתוח AI",
+      "decisionId": "e439c3ad",
+      "approvedBy": "ZURIEL",
+      "note": "337 decision 2 (journal e439c3ad): number/phrase pages use the approved name 'בינה מלאכותית · רזיאל'; the original AI analysis behavior is kept in full (same toggle, same NumberAiAnalysis2029); the general Raziel is not opened by this change"
+    },
+    {
+      "kind": "token",
+      "token": "button:שיתוף",
+      "decisionId": "e78592c9",
+      "approvedBy": "ZURIEL",
+      "note": "canonical_ui_components_law v14 §1 (approval record e78592c9): the bar order is כאן · גימטריה · רזיאל · עכשיו · עוד; share moves to עוד and the content (one canonical share window, ShareActions)"
+    },
+    {
+      "kind": "token",
+      "token": "label:שיתוף · מה מוצג כאן",
+      "decisionId": "e78592c9",
+      "approvedBy": "ZURIEL",
+      "note": "same: the bar share button's label; the share window is opened from the עוד row 'שיתוף · מה שמוצג כאן'"
+    }
+  ]
 }

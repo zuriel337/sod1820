@@ -681,10 +681,11 @@ function ProExperience() {
           <div className="sod29-calcpro-modes">
             {!wide ? (
               <div className="sod29-calcpro-tabs" role="tablist" aria-label="תצוגה">
-                {[["classic", "קלאסי"], ["tiles", "משפחות"], ["ledger", "פנקס"], ["space", "מרחב"], ["revelation", "גילוי"]].map(([key, label]) => (
-                  <button key={key} type="button" role="tab" aria-selected={effectiveView === key}
-                    onClick={() => { setView(key); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable && key !== "tiles"}>{label}</button>
-                ))}
+                <button type="button" role="tab" aria-selected={effectiveView === "classic"} onClick={() => { setView("classic"); setPanel(null); }} disabled={!info.hebrewApplicable}>קלאסי</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "tiles"} onClick={() => { setView("tiles"); setPanel(null); }}>משפחות</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "ledger"} onClick={() => { setView("ledger"); setPanel(null); }} disabled={!info.hebrewApplicable}>פנקס</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "space"} onClick={() => { setView("space"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>מרחב</button>
+                <button type="button" role="tab" aria-selected={effectiveView === "revelation"} onClick={() => { setView("revelation"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>גילוי</button>
               </div>
             ) : null}
             {desktop ? (

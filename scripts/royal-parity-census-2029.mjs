@@ -198,9 +198,50 @@ export function census({ base = "origin/main", head = "HEAD", root = process.cwd
       return { file: c.file, status: c.status, drives: group(before), lostInFile };
     }).filter((c) => Object.values(c.drives).some((v) => v.length));
     return {
+      baseSha: git(["rev-parse", base]).trim(), headSha: git(["rev-parse", head]).trim(),
       changedComponents, base, head, routesBase: A.routes.length, routesHead: B.routes.length, routeDiff, sharedFiles: B.shared.size, sharedChanged,
       familiesDeclared: [...familyIds], affectedFamilies, uncoveredFamilies: uncovered, unmappedRoutes: unmapped, routes,
       surface: surface.map((s) => `${s.status} ${s.file}`), lostTokens: lost, newMechanisms, addedTokens: added.filter((a) => !newMechanisms.includes(a)),
     };
   } finally { fs.rmSync(baseDir, { recursive: true, force: true }); fs.rmSync(headDir, { recursive: true, force: true }); }
+}
+
+// ---- DESIGN IN PLACE enforcement (ZURIEL 337, journal cc9a1ef2): the release check -------------------------------------------------------
+// One pure function over the artifacts the gate already produces (census, families report, manifest, approvals) plus an evidence file. It answers
+// one question: is every existing capability either proven preserved at THIS head, or removed by an exact ZURIEL approval? Anything unproven blocks.
+const PRODUCT_FILE = /^(?:src|api|public-reading-deploy)\/|^(?:vercel\.json|route-legitimacy\.js)$/;
+const exact = (approvals, test) => approvals.some((a) => test(a) && /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL");
+
+/**
+ * @param census        output of census() (must carry headSha)
+ * @param families      output of families-compare (blockers, covered)
+ * @param manifest      parity-families.json
+ * @param approvals     parity-approvals.json approvals
+ * @param evidence      parity-evidence.json entries: {kind:"role"|"urls", family?, role?, result, head, ref}
+ * @param headSha       the commit being released
+ * @param changedSince  (sha) => files changed between sha and headSha (injected so the check stays pure)
+ */
+export function releaseCheck({ census, families, manifest, approvals = [], evidence = [], headSha, changedSince = () => [] }) {
+  const blockers = []; const add = (code, detail = {}) => blockers.push({ code, ...detail });
+  const fresh = (sha) => Boolean(sha) && (sha === headSha || !changedSince(sha).some((f) => PRODUCT_FILE.test(f)));
+  if (!census) add("census-missing"); else {
+    if (!census.headSha || !fresh(census.headSha)) add("census-stale", { censusHead: census.headSha || null, note: "product files changed after the capability census; run census again" });
+    if (census.routeDiff?.removed?.length) add("route-removed", { routes: census.routeDiff.removed });
+    if (census.unmappedRoutes?.length) add("route-unmapped", { routes: census.unmappedRoutes });
+    if (census.uncoveredFamilies?.length) add("family-uncovered", { families: census.uncoveredFamilies });
+    for (const t of census.lostTokens || []) if (!exact(approvals, (a) => a.kind === "token" && a.token === t.token)) add("capability-lost", { token: t.token });
+    for (const m of census.newMechanisms || []) if (!exact(approvals, (a) => a.kind === "mechanism" && a.token === m.token)) add("mechanism-added", { token: m.token });
+    for (const row of census.surface || []) { const file = String(row).slice(2); if (!exact(approvals, (a) => a.file === file)) add("surface-changed", { file }); }
+  }
+  if (!families) add("families-report-missing"); else {
+    if (families.blockers?.length) add("browser-parity-blocked", { count: families.blockers.length });
+    const covered = new Set((families.covered || []).map((k) => String(k).split("/")[0] + "/" + String(k).split("/")[2]));
+    for (const id of census?.affectedFamilies || []) for (const vp of ["mobile", "desktop"]) if (!covered.has(`${id}/${vp}`)) add("family-not-probed", { family: id, viewport: vp });
+  }
+  for (const f of manifest?.families || []) for (const role of f.rolesPending || []) {
+    const ok = evidence.some((e) => e.kind === "role" && e.family === f.id && e.role === role && e.result === "PASS" && fresh(e.head));
+    if (!ok) add("role-unverified", { family: f.id, role });
+  }
+  if (!evidence.some((e) => e.kind === "urls" && e.result === "PASS" && Number(e.uncovered) === 0 && fresh(e.head))) add("url-inventory-unverified");
+  return { ok: blockers.length === 0, blockers };
 }

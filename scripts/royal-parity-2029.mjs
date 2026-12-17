@@ -345,7 +345,7 @@ function familiesCompare() {
     }
   }
   const unverified = { roles: cand.rolesUnverified || {}, note: "registered / admin / write paths: only in the isolated QA environment (site-qa-2029.yml); never against production" };
-  const report = { base: { label: base.label, tier: base.tier }, candidate: { label: cand.label, tier: cand.tier }, probes: Object.keys(base.probes).length, skippedOptionalDiscovery: skipped, noise: noiseLog, noiseSource: noiseFile ? base2.label : null, blockers, deltas, unverified, verdict: blockers.length ? "BLOCKED" : "PARITY (guest, local server)" };
+  const report = { base: { label: base.label, tier: base.tier }, candidate: { label: cand.label, tier: cand.tier }, probes: Object.keys(base.probes).length, covered: Object.keys(cand.probes), skippedOptionalDiscovery: skipped, noise: noiseLog, noiseSource: noiseFile ? base2.label : null, blockers, deltas, unverified, verdict: blockers.length ? "BLOCKED" : "PARITY (guest, local server)" };
   if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(report, null, 2)); }
   console.log(`families verdict: ${report.verdict} · probes ${report.probes} · blockers ${blockers.length} · deltas ${deltas.filter((d) => d.kind !== "perf").length}`);
   for (const x of blockers.slice(0, 60)) console.log(" BLOCKER", JSON.stringify(x).slice(0, 320));
@@ -361,8 +361,24 @@ if (mode === "census") {
   console.log(`census ${result.base}..${result.head}: routes ${result.routesBase}->${result.routesHead} · shared files ${result.sharedFiles} (changed ${result.sharedChanged.length}) · affected families ${result.affectedFamilies.length}`);
   console.log(JSON.stringify(blockers));
   process.exit(0);
+} else if (mode === "release-check") {
+  // DESIGN IN PLACE (ZURIEL 337, cc9a1ef2): the release verdict. Exit 1 while any existing capability is unproven or lost without an exact approval.
+  const { releaseCheck, loadFamilies } = await import("./royal-parity-census-2029.mjs");
+  const { execFileSync } = await import("node:child_process");
+  const read = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+  const headSha = execFileSync("git", ["rev-parse", opt("head", "HEAD")], { encoding: "utf8" }).trim();
+  const dir = "docs/reviews/royal-unified-preview-20261217";
+  const result = releaseCheck({
+    census: read(opt("census", "docs/reviews/royal-functional-preservation-20261217/census-report.json"), null),
+    families: read(opt("families", "docs/reviews/royal-functional-preservation-20261217/families-report-full.json"), null),
+    manifest: loadFamilies(), approvals: read(`${dir}/parity-approvals.json`, {}).approvals || [], evidence: read(opt("evidence", `${dir}/parity-evidence.json`), {}).evidence || [], headSha,
+    changedSince: (sha) => { try { return execFileSync("git", ["diff", "--name-only", `${sha}..${headSha}`], { encoding: "utf8" }).split("\n").filter(Boolean); } catch { return ["<unreadable>"]; } },
+  });
+  console.log(`release-check @${headSha.slice(0, 9)}: ${result.ok ? "OK" : "BLOCKED"} · ${result.blockers.length} blockers`);
+  for (const b of result.blockers.slice(0, 80)) console.log(" ", JSON.stringify(b).slice(0, 240));
+  process.exit(result.ok ? 0 : 1);
 } else if (mode === "families-capture") await familiesCapture();
 else if (mode === "families-compare") familiesCompare();
 else if (mode === "capture") await capture();
 else if (mode === "compare") compare();
-else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | census [--base REF --head REF --out FILE]"); process.exit(2); }
+else { console.error("usage: capture --origin URL --out FILE | compare BASE CANDIDATE | release-check | census [--base REF --head REF --out FILE]"); process.exit(2); }
