@@ -225,6 +225,18 @@ if (isMain) {
     console.log(`baseline lowered and recorded (${path.relative(root, BASELINE)})`);
     process.exit(0);
   }
+  if (failures.length && (args.has("--preview-report-only") || process.env.SHELL_BUDGET_PREVIEW_REPORT_ONLY === "1")) {
+    // REPORT-ONLY (ZURIEL 17.12.2026): only for the public-reading profile and only when the artifact itself proves an isolated protected Preview.
+    // Never for a Production target, a production candidate, or when the artifact is missing/ambiguous; the baseline is never touched.
+    const artifactPath = path.resolve(root, distDir, "public-reading-artifact.json");
+    const artifact = fs.existsSync(artifactPath) ? JSON.parse(fs.readFileSync(artifactPath, "utf8")) : null;
+    const review = artifact?.protectedReview;
+    const isolated = profileName === "public-reading" && review?.mode === "protected-preview-review" && review?.target === "preview"
+      && review?.productionAuthorized === false && artifact?.productionReviewOnly === false && process.env.VERCEL_ENV !== "production";
+    if (!isolated) { console.error("2029 shell budget: FAIL (preview report-only refused: the artifact is not an isolated protected Preview)\n  " + failures.join("\n  ")); process.exit(1); }
+    console.log("2029 shell budget: REPORT-ONLY (isolated design Preview, NOT mergeable, NOT a release candidate). Every line below is a RELEASE BLOCKER for any mergeable candidate:\n  " + failures.join("\n  "));
+    process.exit(0);
+  }
   if (failures.length) { console.error("2029 shell budget: FAIL\n  " + failures.join("\n  ")); process.exit(1); }
   console.log(`2029 shell budget: PASS${importsOnly ? " (static imports only)" : ""}`);
 }

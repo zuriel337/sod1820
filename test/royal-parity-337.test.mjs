@@ -132,3 +132,10 @@ test("the families manifest keeps the guest probes read-only and declares the is
   const src = fs.readFileSync("scripts/royal-parity-2029.mjs", "utf8");
   assert.match(src, /probe-not-rendered/, "an unrendered (404) probe must fail closed, not pass as parity");
 });
+
+test("the preview-only shell-budget exemption list is empty in a release candidate (a branch that lists itself cannot merge)", () => {
+  const src = fs.readFileSync("public-reading-deploy/review-admission.js", "utf8");
+  const m = src.match(/PREVIEW_BUDGET_REPORT_ONLY_BRANCHES\s*=\s*Object\.freeze\((\[[^\]]*\])\)/);
+  assert.ok(m, "the list exists (introduced by the contract package)");
+  assert.equal(m[1].replace(/\s/g, ""), "[]", "only a never-merged Preview branch may list itself; a release candidate keeps the list empty");
+});

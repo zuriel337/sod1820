@@ -154,6 +154,8 @@ The bottom surface is **context/path/action**, not the permanent product menu.
 
 #### 3.5.3 Living sources, One Companion and contextual Projector · ZURIEL Human Gate 12.10.2026
 
+> **[מוחלף חלקית ב־Design V2 §14.16 סעיף 2 מרגע האישור: הכרטיסייה "עדכונים" יוצאת מההקרנה של העמודה השמאלית ונשארת ב"עכשיו"; "כאן" = הקשר, מחקר והמסע שלי.]**
+
 - This is a **projection assignment inside the existing System Frame**, not another Context/Attention/Projector owner: right navigation remains the unique Global Navigation; the existing desktop **left Companion** has two recoverable modes, **עדכונים | הקשר**, over one authorized World/Source reader and one contextual Inspector. Home favors Updates; selecting a meaningful source may focus Context; manual user choice remains recoverable.
 - The Golden Projector belongs **inside the Contextual Inspector** as optional depth over a currently selected source. Preserve the existing admin-only pilot and RLS; the "ציבור" compare mode is not permission to expose the admin research universe. Shared public source/media, verified calculation and candidate Finding are not interchangeable types.
 - **One bottom Command Island** continues to own Path, actions, Now and Raziel. If real Post/Topic sections and current section are present, a compact page-progress cue may consume its existing context-trail slot and open the same Context sheet. No second fixed progress bar or invented timestamp, percentage, claim or section.
@@ -409,6 +411,8 @@ AI may prioritize which contextual tool/action is most useful for the current se
 Future voice, keyboard, agentic or ambient interfaces should invoke the **same semantic commands**, not introduce a parallel control architecture.
 
 ### 10.12 One bar that expands upward · Human Gate ZURIEL · 19.11.2026
+
+> **[מוחלף חלקית ב־Design V2 §14.16 סעיף 1 מרגע האישור: הכניסות כאן · גימטריה · רזיאל · עכשיו · עוד; השיתוף ב"עוד" ובפעולות התוכן.]**
 
 **Status:** the composition below is APPROVED by ZURIEL (19.11.2026). Exact visual values are
 PENDING PREVIEW (Design V2 §14.7). No merge, deployment, database write or flag change is approved
