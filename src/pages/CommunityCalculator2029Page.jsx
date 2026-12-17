@@ -1,4 +1,3 @@
-import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { MethodSymbol } from "../components/number2029/RoyalMethods2029.jsx";
 import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef } from "react";
@@ -27,6 +26,8 @@ import "../components/experience2029/royal2029.css";
 import "./communityCalculator2029.css";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 
+// Speed Law: the save control is a secondary tool; it loads only when a saved entity exists (337, 17.12.2026).
+const PersonalSaveButton2029 = lazy(() => import("../components/userCenter/PersonalSaveButton2029.jsx"));
 const Continuation = createContext(null);
 // "למי אתם שווים?" loads when there is a result to show it for (Speed Law: the calculator opens without it).
 const CommunityEqualsCard2029 = lazy(() => import("../components/gematria2029/CommunityEqualsCard2029.jsx"));
@@ -306,7 +307,7 @@ function CalculatorExperience({ model, initialState, location }) {
                 row={{ key: "רגיל", value: r1.value + r2.value }} pair={{ first: state.name1.trim(), second: state.name2.trim() }} NumberLink={NumberLink} /></Suspense>}
             </>;
           })()}
-          {savedEntity ? <PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /> : null}
+          {savedEntity ? <Suspense fallback={null}><PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /></Suspense> : null}
           <MethodResults expression={state.name1} result={r1} selectedMethod={selected?.key || state.method} onSelect={model.setSelectedMethod} comparison={r2} />
           {r2 && <RelatedPhrases phrases={model.discoveries} value={r1.value} />}
         </>}

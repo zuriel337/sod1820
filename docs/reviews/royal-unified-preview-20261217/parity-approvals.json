@@ -21,6 +21,20 @@
       "decisionId": "e78592c9",
       "approvedBy": "ZURIEL",
       "note": "same: the bar share button's label; the share window is opened from the עוד row 'שיתוף · מה שמוצג כאן'"
+    },
+    {
+      "kind": "control-all",
+      "control": "button:שיתוף · מה מוצג כאן",
+      "decisionId": "e78592c9",
+      "approvedBy": "ZURIEL",
+      "note": "the bar share control moved to the עוד panel (v14 §1 approval record e78592c9); the share window still opens, proven per side by actions parity 'share-window'"
+    },
+    {
+      "kind": "control-all",
+      "control": "button:◈ ניתוח AI",
+      "decisionId": "e439c3ad",
+      "approvedBy": "ZURIEL",
+      "note": "decision 2 (journal e439c3ad): renamed 'בינה מלאכותית · רזיאל'; same toggle and component, proven by actions 'number-ai-analysis-open/run'"
     }
   ]
 }

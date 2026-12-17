@@ -1,6 +1,6 @@
 {
   "baseSha": "b9a90ea0cd79d46d3f9edac9897ba0a5afe9f73b",
-  "headSha": "c1e067599e7dd3587ac7da73164ad9946fa8fedb",
+  "headSha": "b8c4ada01c47451b5a24440de4c23a1087fe106a",
   "changedComponents": [
     {
       "file": "src/App2029.jsx",
@@ -356,11 +356,7 @@
           "useCalculatorRow"
         ]
       },
-      "lostInFile": [
-        "button:קלאסי",
-        "button:משפחות",
-        "button:פנקס"
-      ]
+      "lostInFile": []
     },
     {
       "file": "src/pages/CommunityCalculator2029Page.jsx",
@@ -2166,21 +2162,6 @@
       "token": "button:ניתוח AI",
       "base": 1,
       "head": 0
-    },
-    {
-      "token": "button:קלאסי",
-      "base": 1,
-      "head": 0
-    },
-    {
-      "token": "button:משפחות",
-      "base": 1,
-      "head": 0
-    },
-    {
-      "token": "button:פנקס",
-      "base": 1,
-      "head": 0
     }
   ],
   "newMechanisms": [],
@@ -2231,6 +2212,14 @@
     },
     {
       "token": "button:דף המספר ←",
+      "head": 1
+    },
+    {
+      "token": "button:מרחב",
+      "head": 1
+    },
+    {
+      "token": "button:גילוי",
       "head": 1
     },
     {

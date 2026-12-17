@@ -1,4 +1,3 @@
-import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
@@ -44,6 +43,8 @@ import MethodTraceExplanation2029 from "../components/gematria2029/MethodTraceEx
 import { matchingPanel, panelAt, panelLocation, royalView } from "../lib/research/royalSelection2029.js";
 import { isVerifiedMethodTrace } from "../lib/research/gematriaTracePresentation.js";
 
+// Speed Law: the calculator's save control is a secondary tool. It loads only when a saved entity exists, never in the opening graph of the page (337, 17.12.2026).
+const PersonalSaveButton2029 = React.lazy(() => import("../components/userCenter/PersonalSaveButton2029.jsx"));
 const SpatialMethodStage2029 = React.lazy(() => import("../components/gematria2029/SpatialMethodStage2029.jsx"));
 // Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
 const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
@@ -769,7 +770,7 @@ function ProExperience() {
               <button type="button" className="sod29-action" onClick={() => {
                 setWide(false); setView(view === "ledger" ? "classic" : "ledger"); setPanel(null);
               }}>{view === "ledger" ? "חזרה לריבועים" : "פנקס שיטות הגימטריה"}</button>
-              {savedEntity ? <PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /> : null}
+              {savedEntity ? <React.Suspense fallback={null}><PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /></React.Suspense> : null}
               <h4>הבחירה שלך · {canonicalSelection.expression} · {canonicalSelection.methodLabel}</h4>
               <div className="sod29-calcpro-actions">
                 <button type="button" className="is-primary" onClick={() => openNumber()}>גלה הכל על {fmt(canonicalSelection.resultValue)} ←</button>

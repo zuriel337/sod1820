@@ -290,7 +290,9 @@ function familiesCompare() {
   const noisy = (key, field, items) => { const o = base2?.probes?.[key]; if (!o || o.discovered === null) return new Set(); const other = field === "links" ? o.content?.links : o.ui?.controls; const d = setDiff(items, other || []); return new Set([...d.removed, ...d.added]); };
   const noiseLog = [];
   let approvals = []; try { approvals = JSON.parse(fs.readFileSync("docs/reviews/royal-unified-preview-20261217/parity-approvals.json", "utf8")).approvals || []; } catch {}
-  const approvedControl = (key, what) => approvals.some((a) => a.kind === "control" && a.probe === key && a.control === what && /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL");
+  const idOk = (a) => /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL";
+  // "control-all": one exact control name approved for every probe (a shared-frame control that moved), never a pattern; the moved capability is proven separately by the actions parity.
+  const approvedControl = (key, what) => approvals.some((a) => idOk(a) && ((a.kind === "control" && a.probe === key && a.control === what) || (a.kind === "control-all" && a.control === what)));
   const blockers = []; const deltas = []; const skipped = [];
   for (const key of Object.keys(base.probes)) {
     const a = base.probes[key]; const b = cand.probes[key];
