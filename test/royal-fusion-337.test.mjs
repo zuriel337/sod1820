@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildMethodProduct, productToInput } from "../src/lib/research/methodProductExpansion2029.js";
-import { buildNumberCoreProjection } from "../src/lib/research/numberCoreProjection.js";
+import { buildNumberCoreProjection, deriveCrossings } from "../src/lib/research/numberCoreProjection.js";
 import { matchingPanel, numberOrPhrase, panelAt, panelLocation, royalView } from "../src/lib/research/royalSelection2029.js";
 import { buildCalculatorNumberNavigation } from "../src/lib/research/calculator2029Model.js";
 
@@ -63,7 +63,8 @@ test("the number page can expand meetings without changing the default or counti
     { method_key:"מילוי", phrases:Array.from({length:51},(_,i)=>"בדיקה"+i) }];
   const args = { expression:"שלום על ישראל", root:1017, families };
   assert.equal(buildNumberCoreProjection(args).crossings.length,12);
-  const rows = buildNumberCoreProjection({...args,meetingLimit:40}).crossings;
+  // 337 decision 5 (17.12.2026): numberCoreProjection.js is unchanged. The wider list comes from the same exported deriveCrossings with a larger limit.
+  const rows = deriveCrossings({ ...args, methodProfile: [], limit: 40 });
   assert.equal(rows.length,40);
   assert.ok(rows.every(r=>r.kind==="cross_method_intersection"));
 });

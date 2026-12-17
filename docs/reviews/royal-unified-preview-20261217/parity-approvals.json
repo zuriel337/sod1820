@@ -35,6 +35,14 @@
       "decisionId": "e439c3ad",
       "approvedBy": "ZURIEL",
       "note": "decision 2 (journal e439c3ad): renamed 'בינה מלאכותית · רזיאל'; same toggle and component, proven by actions 'number-ai-analysis-open/run'"
+    },
+    {
+      "kind": "bar-control",
+      "label": "שיתוף",
+      "movedTo": "עוד",
+      "decisionId": "e78592c9",
+      "approvedBy": "ZURIEL",
+      "note": "v14 §1: the share control left the bar and lives in עוד; compare requires the share row to be listed inside the opened עוד panel of the candidate"
     }
   ]
 }

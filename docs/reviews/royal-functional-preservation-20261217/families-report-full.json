@@ -139,1051 +139,215 @@
   "noise": [
     {
       "key": "home/home/mobile",
-      "links": [
-        "https://www.calcalist.co.il/local_news/article/rjetl9xage",
-        "https://www.walla.co.il/news/israel/383964988"
-      ],
+      "links": [],
       "controls": [
-        "button:עכשיו · 2 חדשים",
-        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
+        "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
-        "span:בדוק את המספר 16",
-        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "button:עכשיו · 4 חדשים",
-        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 44 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 44 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 13 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 14 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 20 דקות · הודעה מקבוצת מקור",
-        "span:בדוק את המספר 160"
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור"
       ]
     },
     {
       "key": "home/home/desktop",
       "links": [],
       "controls": [
-        "button:ייניב לויכתב · חוקר רמזים · 👑 חבר מייסד · ותיק מאז 20151 התכנסויות ציבוריות",
-        "button:ייצחק שחר קנדרוחוקר רמזים · קוד המציאות",
-        "button:עכשיו · 2 חדשים",
-        "button:פתח את העולם ←",
-        "button:צצבי (OPOC)חוקר גימטריה — ציר 102, גאולה ומשיח1 התכנסויות ציבוריות",
-        "button:ששמעון חיימובחוקר רמזים · VIP1 התכנסויות ציבוריות",
+        "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
-        "span:בדוק את הביטוי מפלגה ישר גדי איזנקוט",
-        "span:בדוק את המספר 868",
-        "button:עכשיו · 4 חדשים"
-      ]
-    },
-    {
-      "key": "posts-index/post-index/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "posts-index/post-index/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-new/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-new/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-old-encoded/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-old-encoded/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-slug-root/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-slug-root/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-missing/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "post/post-missing/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-index/number-index/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-index/number-index/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-1/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-1/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור"
       ]
     },
     {
       "key": "number-page/number-358/mobile",
+      "links": [
+        "https://www.calcalist.co.il/local_news/article/rjetl9xage",
+        "https://www.walla.co.il/news/israel/383964988"
+      ],
+      "controls": [
+        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
+        "span:בדוק את המספר 16",
+        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
+        "span:בדוק את המספר 160"
+      ]
+    },
+    {
+      "key": "phrase-page/phrase-long/mobile",
       "links": [
         "https://www.walla.co.il/news/israel/383964988",
         "https://www.calcalist.co.il/local_news/article/rjetl9xage"
       ],
       "controls": [
         "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "button:עכשיו · 6 חדשים",
         "span:בדוק את המספר 160",
-        "button:עכשיו · 8 חדשים",
         "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
         "span:בדוק את המספר 16"
       ]
     },
     {
-      "key": "number-page/number-358/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-878/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-878/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-1820/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-1820/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-large/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-large/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-zero/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-zero/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-invalid/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-invalid/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-compat-prefix/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "number-page/number-compat-prefix/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-letter/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-letter/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-mid/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-mid/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-long/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-long/desktop",
-      "links": [
-        "https://www.calcalist.co.il/local_news/article/rjetl9xage",
-        "https://www.walla.co.il/news/israel/383964988"
-      ],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
-        "span:בדוק את המספר 16",
-        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "button:עכשיו · 8 חדשים",
-        "span:בדוק את המספר 160"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-unpublished/mobile",
-      "links": [
-        "https://www.calcalist.co.il/local_news/article/rjetl9xage",
-        "https://www.walla.co.il/news/israel/383964988"
-      ],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
-        "span:בדוק את המספר 16",
-        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "button:עכשיו · 8 חדשים",
-        "span:בדוק את המספר 160"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-unpublished/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "gematria-calculators/gematria/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "gematria-calculators/gematria/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "gematria-calculators/calculator/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "gematria-calculators/calculator/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "gematria-calculators/community-calculator/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "gematria-calculators/community-calculator/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "codes-els/codes-index/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "codes-els/codes-index/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "codes-els/codes-first-item/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "codes-els/codes-first-item/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/category-1/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/category-1/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/category-2/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/category-2/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/tag-1/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/tag-1/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/tag-latin/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/tag-latin/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/category-missing/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "taxonomy/category-missing/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/verified/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/verified/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/or-geula/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/or-geula/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/gallery/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/gallery/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/findings/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/findings/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/reality/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/reality/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
       "key": "collections-series/world/mobile",
       "links": [
-        "/world?finding=42ee7d01-16be-4469-963c-a7c9a332e678&returnTo=%2Fworld%3Forbit%3D42ee7d01-16be-4469-963c-a7c9a332e678%23world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
-        "/world?orbit=c8dc9f5a-8449-4bca-ac0f-21bf631699d7#world-orbit-finding-c8dc9f5a-8449-4bca-ac0f-21bf631699d7",
-        "/world?view=source-occurrence&sourceRef=channel_updates%3Abce25fc0-934f-4d95-995e-9a0d2b8bff2b#source-occurrence-bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
-        "/number/677?focus=%D7%93%D7%9E%D7%99%D7%A0%D7%95+%D7%90%D7%9C%D7%94%D7%99%D7%9D+%D7%97%D7%A1%D7%93%D7%9A+%D7%91%D7%A7%D7%A8%D7%91+%D7%94%D7%99%D7%9B%D7%9C%D7%9A&method=%D7%A8%D7%92%D7%99%D7%9C",
-        "/world?finding=c8dc9f5a-8449-4bca-ac0f-21bf631699d7&returnTo=%2Fworld%3Forbit%3Dc8dc9f5a-8449-4bca-ac0f-21bf631699d7%23world-orbit-finding-c8dc9f5a-8449-4bca-ac0f-21bf631699d7",
+        "/number/32?focus=%D7%97%D7%99%D7%99%D7%9D&method=%D7%9E%D7%A1%D7%AA%D7%AA%D7%A8",
+        "/number/32?focus=%D7%97%D7%9B%D7%9D&method=%D7%9E%D7%A1%D7%AA%D7%AA%D7%A8",
+        "/number/68?focus=%D7%97%D7%99%D7%99%D7%9D&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/number/68?focus=%D7%97%D7%9B%D7%9D&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/world?finding=def850a5-f5eb-485c-a3c4-45923b16a283&returnTo=%2Fworld%3Forbit%3Ddef850a5-f5eb-485c-a3c4-45923b16a283%23world-orbit-finding-def850a5-f5eb-485c-a3c4-45923b16a283",
         "/world?orbit=42ee7d01-16be-4469-963c-a7c9a332e678#world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
-        "/world?view=source-occurrence&sourceRef=channel_updates%3A30ec9595-ad4e-48e9-8121-3227357bdd18#source-occurrence-30ec9595-ad4e-48e9-8121-3227357bdd18"
+        "/world?view=source-occurrence&sourceRef=channel_updates%3Ad50965ea-23b4-4fc2-a83e-7c9464d03e9a#source-occurrence-d50965ea-23b4-4fc2-a83e-7c9464d03e9a",
+        "/world?finding=42ee7d01-16be-4469-963c-a7c9a332e678&returnTo=%2Fworld%3Forbit%3D42ee7d01-16be-4469-963c-a7c9a332e678%23world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
+        "/world?orbit=def850a5-f5eb-485c-a3c4-45923b16a283#world-orbit-finding-def850a5-f5eb-485c-a3c4-45923b16a283",
+        "/world?view=source-occurrence&sourceRef=channel_updates%3Abce25fc0-934f-4d95-995e-9a0d2b8bff2b#source-occurrence-bce25fc0-934f-4d95-995e-9a0d2b8bff2b"
       ],
       "controls": [
-        "button:עוד מההודעה",
-        "button:עכשיו · 6 חדשים",
-        "button:פתח את דף המספר 1486",
-        "button:עוד מהאצווה",
-        "button:עכשיו · 8 חדשים",
-        "button:פתח את דף המספר 677",
-        "span:בדוק את המספר 677"
+        "button:פתח את דף המספר 68",
+        "span:בדוק את המספר 32",
+        "span:בדוק את המספר 68",
+        "button:פתח את דף המספר 1486"
       ]
     },
     {
       "key": "collections-series/world/desktop",
-      "links": [],
+      "links": [
+        "/world?finding=42ee7d01-16be-4469-963c-a7c9a332e678&returnTo=%2Fworld%3Forbit%3D42ee7d01-16be-4469-963c-a7c9a332e678%23world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
+        "/world?orbit=45a4bd7e-95ef-48ef-982c-5c5dffdbd1df#world-orbit-finding-45a4bd7e-95ef-48ef-982c-5c5dffdbd1df",
+        "/world?view=source-occurrence&sourceRef=channel_updates%3Abce25fc0-934f-4d95-995e-9a0d2b8bff2b#source-occurrence-bce25fc0-934f-4d95-995e-9a0d2b8bff2b",
+        "/number/441?focus=%D7%90%D7%9E%D7%AA&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/number/441?focus=%D7%A9%D7%91%D7%A2%D7%99%D7%9D+%D7%95%D7%90%D7%97%D7%93&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/world?finding=abdf6745-6aeb-4d18-a7c9-022b7c5c8747&returnTo=%2Fworld%3Forbit%3Dabdf6745-6aeb-4d18-a7c9-022b7c5c8747%23world-orbit-finding-abdf6745-6aeb-4d18-a7c9-022b7c5c8747",
+        "/world?orbit=42ee7d01-16be-4469-963c-a7c9a332e678#world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
+        "/world?view=source-occurrence&sourceRef=channel_updates%3A2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874#source-occurrence-2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874"
+      ],
       "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/archive/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/archive/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/timeline/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/timeline/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/broadcasts/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/broadcasts/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/cross/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/cross/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/languages/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/languages/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/research-redirect/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/research-redirect/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/video-bad-id/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "collections-series/video-bad-id/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "books/books/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "books/books/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/community/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/community/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/chat/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/chat/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/researchers/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/researchers/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/comments/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/comments/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/forum-redirect/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/forum-redirect/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/researcher-first/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "community/researcher-first/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "learning/start/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "learning/start/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "learning/beit-midrash/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
+        "button:פתח את דף המספר 1486",
+        "button:פתח את דף המספר 441",
+        "span:בדוק את המספר 441"
       ]
     },
     {
       "key": "learning/beit-midrash/desktop",
       "links": [
-        "https://www.calcalist.co.il/local_news/article/rjetl9xage",
-        "https://www.walla.co.il/news/israel/383964988"
+        "https://www.walla.co.il/news/israel/383964988",
+        "https://www.calcalist.co.il/local_news/article/rjetl9xage"
       ],
       "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
-        "span:בדוק את המספר 16",
         "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "button:עכשיו · 8 חדשים",
-        "span:בדוק את המספר 160"
-      ]
-    },
-    {
-      "key": "account-closed/login/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "account-closed/login/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
+        "span:בדוק את המספר 160",
+        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
+        "span:בדוק את המספר 16"
       ]
     },
     {
       "key": "account-closed/control-guest/mobile",
       "links": [],
       "controls": [
-        "button:עכשיו · 2 חדשים",
+        "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
-        "button:עכשיו · 4 חדשים",
-        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 55 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 56 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 14 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 32 דקות · הודעה מקבוצת מקור"
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור"
       ]
     },
     {
       "key": "account-closed/control-guest/desktop",
       "links": [],
       "controls": [
-        "button:עכשיו · 2 חדשים",
+        "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
-        "button:עכשיו · 4 חדשים",
-        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 55 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 56 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 14 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 32 דקות · הודעה מקבוצת מקור"
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור"
       ]
     },
     {
       "key": "account-closed/admin-guest/mobile",
       "links": [],
       "controls": [
-        "button:עכשיו · 2 חדשים",
+        "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
-        "button:עכשיו · 4 חדשים",
-        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 55 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 56 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 14 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 32 דקות · הודעה מקבוצת מקור"
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור"
       ]
     },
     {
       "key": "account-closed/admin-guest/desktop",
       "links": [],
       "controls": [
-        "button:עכשיו · 2 חדשים",
+        "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 5 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהhttps://youtu.be/FJp4nbnzm_4צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
         "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 3 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור",
-        "button:עכשיו · 4 חדשים",
-        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 55 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 56 דקות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 14 שעות · הודעה מקבוצת מקור",
-        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 32 דקות · הודעה מקבוצת מקור"
-      ]
-    },
-    {
-      "key": "static-misc/contact/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "static-misc/contact/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "static-misc/stats/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "static-misc/stats/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "static-misc/unknown/mobile",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
-      ]
-    },
-    {
-      "key": "static-misc/unknown/desktop",
-      "links": [],
-      "controls": [
-        "button:עכשיו · 6 חדשים",
-        "button:עכשיו · 8 חדשים"
+        "button:✦הודעת מקור · טרם נבדקהתמונה מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני שעתיים · הודעה מקבוצת מקור"
       ]
     }
   ],
-  "noiseSource": "base-full-1",
+  "noiseSource": "families",
   "blockers": [
     {
-      "key": "number-page/number-compat-prefix/mobile",
-      "kind": "perf.cls",
-      "base": 0.010584112091081767,
-      "candidate": 0.025452530274714787
+      "key": "number-page/number-invalid/desktop",
+      "kind": "perf.requests",
+      "base": 195,
+      "candidate": 200
     },
     {
-      "key": "collections-series/world/desktop",
+      "key": "phrase-page/phrase-letter/mobile",
+      "kind": "perf.requests",
+      "base": 205,
+      "candidate": 210
+    },
+    {
+      "key": "phrase-page/phrase-letter/desktop",
+      "kind": "perf.cls",
+      "base": 0.0011575355728630828,
+      "candidate": 0.011930983061195237
+    },
+    {
+      "key": "phrase-page/phrase-mid/desktop",
+      "kind": "perf.requests",
+      "base": 214,
+      "candidate": 219
+    },
+    {
+      "key": "phrase-page/phrase-long/desktop",
+      "kind": "perf.cls",
+      "base": 0.0027024914902424126,
+      "candidate": 0.01571927934811439
+    },
+    {
+      "key": "collections-series/world/mobile",
       "kind": "links.removed",
       "removed": [
-        "/number/441?focus=%D7%90%D7%9E%D7%AA&method=%D7%A8%D7%92%D7%99%D7%9C",
-        "/number/441?focus=%D7%A9%D7%91%D7%A2%D7%99%D7%9D+%D7%95%D7%90%D7%97%D7%93&method=%D7%A8%D7%92%D7%99%D7%9C",
-        "/world?finding=abdf6745-6aeb-4d18-a7c9-022b7c5c8747&returnTo=%2Fworld%3Forbit%3Dabdf6745-6aeb-4d18-a7c9-022b7c5c8747%23world-orbit-finding-abdf6745-6aeb-4d18-a7c9-022b7c5c8747",
-        "/world?orbit=42ee7d01-16be-4469-963c-a7c9a332e678#world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
-        "/world?view=source-occurrence&sourceRef=channel_updates%3A2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874#source-occurrence-2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874"
+        "/world?orbit=45a4bd7e-95ef-48ef-982c-5c5dffdbd1df#world-orbit-finding-45a4bd7e-95ef-48ef-982c-5c5dffdbd1df"
       ]
     },
     {
-      "key": "account-closed/control-guest/desktop",
+      "key": "account-closed/admin-guest/mobile",
       "kind": "links.removed",
       "removed": [
         "https://www.calcalist.co.il/local_news/article/rjetl9xage"
       ]
     },
     {
-      "key": "account-closed/control-guest/desktop",
+      "key": "account-closed/admin-guest/mobile",
       "kind": "controls.removed",
       "removed": [
         "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄"
@@ -1236,14 +400,14 @@
       "base": {
         "requests": 150,
         "bytes": 1845594,
-        "lcp": 80,
-        "cls": 0.00019046545540450806,
+        "lcp": 100,
+        "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 150,
         "bytes": 1847550,
-        "lcp": 76,
+        "lcp": 88,
         "cls": 0,
         "n": 1
       }
@@ -1261,14 +425,14 @@
       "base": {
         "requests": 150,
         "bytes": 1848851,
-        "lcp": 100,
-        "cls": 0.005345262918354552,
+        "lcp": 96,
+        "cls": 0.0008115559393486369,
         "n": 1
       },
       "candidate": {
         "requests": 150,
         "bytes": 1850807,
-        "lcp": 96,
+        "lcp": 64,
         "cls": 0.0008115559393486369,
         "n": 1
       }
@@ -1286,14 +450,14 @@
       "base": {
         "requests": 128,
         "bytes": 1578955,
-        "lcp": 60,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 128,
         "bytes": 1580911,
-        "lcp": 76,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       }
@@ -1309,16 +473,16 @@
       "key": "posts-index/post-index/desktop",
       "kind": "perf",
       "base": {
-        "requests": 143,
+        "requests": 155,
         "bytes": 1601462,
-        "lcp": 68,
+        "lcp": 76,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 143,
         "bytes": 1603418,
-        "lcp": 56,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       }
@@ -1336,15 +500,15 @@
       "base": {
         "requests": 137,
         "bytes": 1993857,
-        "lcp": 116,
-        "cls": 0.00005283154873902779,
+        "lcp": 96,
+        "cls": 0.00002983845827365248,
         "n": 1
       },
       "candidate": {
         "requests": 137,
         "bytes": 1995904,
-        "lcp": 72,
-        "cls": 0.00002983845827365248,
+        "lcp": 56,
+        "cls": 0.000029841551653238834,
         "n": 1
       }
     },
@@ -1361,15 +525,15 @@
       "base": {
         "requests": 137,
         "bytes": 1997114,
-        "lcp": 64,
-        "cls": 0.006675041719915445,
+        "lcp": 100,
+        "cls": 0.006688998509369106,
         "n": 1
       },
       "candidate": {
         "requests": 137,
         "bytes": 1999161,
-        "lcp": 60,
-        "cls": 0.0066750428083338685,
+        "lcp": 68,
+        "cls": 0.006675101415479788,
         "n": 1
       }
     },
@@ -1386,15 +550,15 @@
       "base": {
         "requests": 137,
         "bytes": 1993857,
-        "lcp": 64,
-        "cls": 0.00004026399112864629,
+        "lcp": 48,
+        "cls": 0.00005282086251863857,
         "n": 1
       },
       "candidate": {
         "requests": 137,
         "bytes": 1995904,
-        "lcp": 68,
-        "cls": 0.00005282283103292079,
+        "lcp": 60,
+        "cls": 0.00005281580062476999,
         "n": 1
       }
     },
@@ -1411,15 +575,15 @@
       "base": {
         "requests": 137,
         "bytes": 1997114,
-        "lcp": 96,
-        "cls": 0.0043468268081811555,
+        "lcp": 64,
+        "cls": 0.004360719004187564,
         "n": 1
       },
       "candidate": {
         "requests": 137,
         "bytes": 1999161,
-        "lcp": 116,
-        "cls": 0.004360721139162165,
+        "lcp": 76,
+        "cls": 0.004424216707122342,
         "n": 1
       }
     },
@@ -1434,17 +598,17 @@
       "key": "post/post-slug-root/mobile",
       "kind": "perf",
       "base": {
-        "requests": 139,
+        "requests": 138,
         "bytes": 1996633,
-        "lcp": 52,
-        "cls": 0.0003333439903072247,
+        "lcp": 116,
+        "cls": 0.000029843238951195028,
         "n": 1
       },
       "candidate": {
-        "requests": 138,
+        "requests": 139,
         "bytes": 1998680,
-        "lcp": 80,
-        "cls": 0.00002984380138384709,
+        "lcp": 56,
+        "cls": 0.0000528203000859865,
         "n": 1
       }
     },
@@ -1461,15 +625,15 @@
       "base": {
         "requests": 139,
         "bytes": 1999890,
-        "lcp": 64,
-        "cls": 0.006688996751154728,
+        "lcp": 104,
+        "cls": 0.006689056823479295,
         "n": 1
       },
       "candidate": {
-        "requests": 139,
+        "requests": 138,
         "bytes": 2001937,
-        "lcp": 64,
-        "cls": 0.006689001900211119,
+        "lcp": 72,
+        "cls": 0.00667504393861454,
         "n": 1
       }
     },
@@ -1486,15 +650,15 @@
       "base": {
         "requests": 150,
         "bytes": 2019337,
-        "lcp": 52,
-        "cls": 0.00004026652207558058,
+        "lcp": 68,
+        "cls": 0.00002984858206138964,
         "n": 1
       },
       "candidate": {
         "requests": 150,
         "bytes": 2021340,
-        "lcp": 64,
-        "cls": 0.00004026652207558058,
+        "lcp": 84,
+        "cls": 0.000029834240028761996,
         "n": 1
       }
     },
@@ -1511,15 +675,15 @@
       "base": {
         "requests": 157,
         "bytes": 2022594,
-        "lcp": 72,
-        "cls": 0.00017657227902091906,
+        "lcp": 60,
+        "cls": 0.00005014142741555212,
         "n": 1
       },
       "candidate": {
         "requests": 157,
         "bytes": 2024597,
         "lcp": 76,
-        "cls": 0.000036130844974387004,
+        "cls": 0.000025192323535558125,
         "n": 1
       }
     },
@@ -1536,14 +700,14 @@
       "base": {
         "requests": 117,
         "bytes": 1486778,
-        "lcp": 92,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 117,
         "bytes": 1488739,
-        "lcp": 52,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       }
@@ -1561,14 +725,14 @@
       "base": {
         "requests": 124,
         "bytes": 1490035,
-        "lcp": 100,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 124,
         "bytes": 1491996,
-        "lcp": 56,
+        "lcp": 84,
         "cls": 0,
         "n": 1
       }
@@ -1594,15 +758,15 @@
       "base": {
         "requests": 204,
         "bytes": 2253557,
-        "lcp": 64,
+        "lcp": 68,
         "cls": 0.0002457187829000604,
         "n": 1
       },
       "candidate": {
         "requests": 207,
-        "bytes": 2282246,
-        "lcp": 68,
-        "cls": 0.0022601661524142454,
+        "bytes": 2282287,
+        "lcp": 76,
+        "cls": 0.0038390446411884853,
         "n": 1
       }
     },
@@ -1627,14 +791,14 @@
       "base": {
         "requests": 204,
         "bytes": 2256814,
-        "lcp": 64,
+        "lcp": 60,
         "cls": 0.0000431635182907879,
         "n": 1
       },
       "candidate": {
         "requests": 207,
-        "bytes": 2285503,
-        "lcp": 72,
+        "bytes": 2285544,
+        "lcp": 68,
         "cls": 0.0009577183099440585,
         "n": 1
       }
@@ -1654,9 +818,7 @@
         "button:פתיחת פירוט שיטת רגיל",
         "button:פתיחת פירוט שיטת ריבוע",
         "button:קרב יוםרגיל 358 · סידורי 70",
-        "button:קרוביםרגיל 358 · סידורי 70",
-        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
-        "span:בדוק את המספר 16"
+        "button:קרוביםרגיל 358 · סידורי 70"
       ]
     },
     {
@@ -1665,13 +827,13 @@
       "base": {
         "requests": 215,
         "bytes": 2253557,
-        "lcp": 64,
-        "cls": 0.005400399359579086,
+        "lcp": 56,
+        "cls": 0.005373028237106775,
         "n": 1
       },
       "candidate": {
         "requests": 218,
-        "bytes": 2282246,
+        "bytes": 2282287,
         "lcp": 60,
         "cls": 0.004827149609047215,
         "n": 1
@@ -1701,14 +863,14 @@
       "base": {
         "requests": 215,
         "bytes": 2256814,
-        "lcp": 68,
+        "lcp": 64,
         "cls": 0.001504470745657043,
         "n": 1
       },
       "candidate": {
         "requests": 218,
-        "bytes": 2285503,
-        "lcp": 72,
+        "bytes": 2285544,
+        "lcp": 96,
         "cls": 0.0018258153761038238,
         "n": 1
       }
@@ -1734,13 +896,13 @@
       "base": {
         "requests": 216,
         "bytes": 2253557,
-        "lcp": 76,
+        "lcp": 68,
         "cls": 0.0003508049932068934,
         "n": 1
       },
       "candidate": {
         "requests": 219,
-        "bytes": 2282246,
+        "bytes": 2282287,
         "lcp": 60,
         "cls": 0.00230441942210072,
         "n": 1
@@ -1767,14 +929,14 @@
       "base": {
         "requests": 216,
         "bytes": 2256814,
-        "lcp": 76,
+        "lcp": 60,
         "cls": 0.00006183399676622514,
         "n": 1
       },
       "candidate": {
         "requests": 219,
-        "bytes": 2285503,
-        "lcp": 56,
+        "bytes": 2285544,
+        "lcp": 72,
         "cls": 0.004162888130010073,
         "n": 1
       }
@@ -1806,7 +968,7 @@
       },
       "candidate": {
         "requests": 218,
-        "bytes": 2282246,
+        "bytes": 2282287,
         "lcp": 68,
         "cls": 0.006476947424407612,
         "n": 1
@@ -1833,14 +995,14 @@
       "base": {
         "requests": 215,
         "bytes": 2256814,
-        "lcp": 64,
+        "lcp": 60,
         "cls": 0.003696750660753708,
         "n": 1
       },
       "candidate": {
         "requests": 218,
-        "bytes": 2285503,
-        "lcp": 64,
+        "bytes": 2285544,
+        "lcp": 76,
         "cls": 0.005522302974496849,
         "n": 1
       }
@@ -1859,14 +1021,14 @@
       "base": {
         "requests": 165,
         "bytes": 2086335,
-        "lcp": 60,
+        "lcp": 48,
         "cls": 0.00024876761782037174,
         "n": 1
       },
       "candidate": {
         "requests": 168,
-        "bytes": 2115024,
-        "lcp": 64,
+        "bytes": 2115065,
+        "lcp": 60,
         "cls": 0.00023770569241956692,
         "n": 1
       }
@@ -1885,13 +1047,13 @@
       "base": {
         "requests": 165,
         "bytes": 2089592,
-        "lcp": 56,
+        "lcp": 68,
         "cls": 0.000019312896519204388,
         "n": 1
       },
       "candidate": {
         "requests": 168,
-        "bytes": 2118281,
+        "bytes": 2118322,
         "lcp": 68,
         "cls": 0.000049481569559649345,
         "n": 1
@@ -1911,14 +1073,14 @@
       "base": {
         "requests": 188,
         "bytes": 2253557,
-        "lcp": 68,
+        "lcp": 60,
         "cls": 0.00024238597573372173,
         "n": 1
       },
       "candidate": {
         "requests": 191,
-        "bytes": 2282246,
-        "lcp": 64,
+        "bytes": 2282287,
+        "lcp": 68,
         "cls": 0.00023145228497758766,
         "n": 1
       }
@@ -1937,14 +1099,14 @@
       "base": {
         "requests": 188,
         "bytes": 2256814,
-        "lcp": 68,
+        "lcp": 60,
         "cls": 0.00004328106748060271,
         "n": 1
       },
       "candidate": {
         "requests": 191,
-        "bytes": 2285503,
-        "lcp": 72,
+        "bytes": 2285544,
+        "lcp": 64,
         "cls": 0.0000427560144327632,
         "n": 1
       }
@@ -1969,15 +1131,15 @@
       "base": {
         "requests": 195,
         "bytes": 2253557,
-        "lcp": 56,
-        "cls": 0.000625873367919432,
+        "lcp": 60,
+        "cls": 0.0006258188119521817,
         "n": 1
       },
       "candidate": {
-        "requests": 200,
-        "bytes": 2282246,
-        "lcp": 52,
-        "cls": 0.000568315135172454,
+        "requests": 198,
+        "bytes": 2282287,
+        "lcp": 64,
+        "cls": 0.0006256599247279734,
         "n": 1
       }
     },
@@ -2001,15 +1163,15 @@
       "base": {
         "requests": 195,
         "bytes": 2256814,
-        "lcp": 68,
-        "cls": 0.0007463672025704091,
+        "lcp": 60,
+        "cls": 0.0013960578238195517,
         "n": 1
       },
       "candidate": {
-        "requests": 198,
-        "bytes": 2285503,
-        "lcp": 60,
-        "cls": 0.0007305869187510717,
+        "requests": 200,
+        "bytes": 2285544,
+        "lcp": 64,
+        "cls": 0.0013717759036887,
         "n": 1
       }
     },
@@ -2037,15 +1199,15 @@
       "base": {
         "requests": 214,
         "bytes": 2253557,
-        "lcp": 56,
+        "lcp": 52,
         "cls": 0.010584112091081767,
         "n": 1
       },
       "candidate": {
         "requests": 217,
-        "bytes": 2282246,
-        "lcp": 56,
-        "cls": 0.025452530274714787,
+        "bytes": 2282287,
+        "lcp": 64,
+        "cls": 0.01413658959071605,
         "n": 1
       }
     },
@@ -2073,14 +1235,14 @@
       "base": {
         "requests": 214,
         "bytes": 2256814,
-        "lcp": 64,
-        "cls": 0.010926202861435292,
+        "lcp": 72,
+        "cls": 0.003995607017653142,
         "n": 1
       },
       "candidate": {
         "requests": 217,
-        "bytes": 2285503,
-        "lcp": 68,
+        "bytes": 2285544,
+        "lcp": 60,
         "cls": 0.007104167813692237,
         "n": 1
       }
@@ -2106,149 +1268,151 @@
       "base": {
         "requests": 205,
         "bytes": 2253557,
-        "lcp": 52,
-        "cls": 0.0005899614806524608,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 208,
-        "bytes": 2282246,
-        "lcp": 68,
-        "cls": 0.0005899769475503926,
-        "n": 1
-      }
-    },
-    {
-      "key": "phrase-page/phrase-letter/desktop",
-      "kind": "controls.added",
-      "added": [
-        "button:בינה מלאכותית · רזיאל",
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:עוד מפגשים",
-        "button:פתיחת פירוט שיטת גדול",
-        "button:פתיחת פירוט שיטת מילוי",
-        "button:פתיחת פירוט שיטת מסתתר",
-        "button:פתיחת פירוט שיטת משולש",
-        "button:פתיחת פירוט שיטת רגיל",
-        "button:פתיחת פירוט שיטת ריבוע"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-letter/desktop",
-      "kind": "perf",
-      "base": {
-        "requests": 205,
-        "bytes": 2256814,
-        "lcp": 68,
-        "cls": 0.011939062449765305,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 208,
-        "bytes": 2285503,
-        "lcp": 80,
-        "cls": 0.011466941408594286,
-        "n": 1
-      }
-    },
-    {
-      "key": "phrase-page/phrase-mid/mobile",
-      "kind": "controls.added",
-      "added": [
-        "button:בינה מלאכותית · רזיאל",
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:עוד מפגשים",
-        "button:פתיחת פירוט שיטת גדול",
-        "button:פתיחת פירוט שיטת מילוי",
-        "button:פתיחת פירוט שיטת מסתתר",
-        "button:פתיחת פירוט שיטת משולש",
-        "button:פתיחת פירוט שיטת רגיל",
-        "button:פתיחת פירוט שיטת ריבוע"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-mid/mobile",
-      "kind": "perf",
-      "base": {
-        "requests": 214,
-        "bytes": 2253557,
-        "lcp": 60,
-        "cls": 0.0008869411628673936,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 217,
-        "bytes": 2282246,
-        "lcp": 60,
-        "cls": 0.0008867842441574677,
-        "n": 1
-      }
-    },
-    {
-      "key": "phrase-page/phrase-mid/desktop",
-      "kind": "controls.added",
-      "added": [
-        "button:בינה מלאכותית · רזיאל",
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:עוד מפגשים",
-        "button:פתיחת פירוט שיטת גדול",
-        "button:פתיחת פירוט שיטת מילוי",
-        "button:פתיחת פירוט שיטת מסתתר",
-        "button:פתיחת פירוט שיטת משולש",
-        "button:פתיחת פירוט שיטת רגיל",
-        "button:פתיחת פירוט שיטת ריבוע"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-mid/desktop",
-      "kind": "perf",
-      "base": {
-        "requests": 214,
-        "bytes": 2256814,
-        "lcp": 60,
-        "cls": 0.000810104792925883,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 217,
-        "bytes": 2285503,
-        "lcp": 68,
-        "cls": 0.0007887628165455677,
-        "n": 1
-      }
-    },
-    {
-      "key": "phrase-page/phrase-long/mobile",
-      "kind": "controls.added",
-      "added": [
-        "button:בינה מלאכותית · רזיאל",
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:מי אור העולםרגיל 408 · גדול 968",
-        "button:ספר חייםרגיל 408 · גדול 968",
-        "button:עוד מפגשים",
-        "button:פתיחת פירוט שיטת גדול",
-        "button:פתיחת פירוט שיטת מילוי",
-        "button:פתיחת פירוט שיטת מסתתר",
-        "button:פתיחת פירוט שיטת משולש",
-        "button:פתיחת פירוט שיטת רגיל",
-        "button:פתיחת פירוט שיטת ריבוע"
-      ]
-    },
-    {
-      "key": "phrase-page/phrase-long/mobile",
-      "kind": "perf",
-      "base": {
-        "requests": 215,
-        "bytes": 2253557,
-        "lcp": 68,
-        "cls": 0.0009875875860620947,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 218,
-        "bytes": 2282246,
         "lcp": 64,
-        "cls": 0.000987417168968519,
+        "cls": 0.0005902320107581038,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 210,
+        "bytes": 2282287,
+        "lcp": 60,
+        "cls": 0.0005182968745590528,
+        "n": 1
+      }
+    },
+    {
+      "key": "phrase-page/phrase-letter/desktop",
+      "kind": "controls.added",
+      "added": [
+        "button:בינה מלאכותית · רזיאל",
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:עוד מפגשים",
+        "button:פתיחת פירוט שיטת גדול",
+        "button:פתיחת פירוט שיטת מילוי",
+        "button:פתיחת פירוט שיטת מסתתר",
+        "button:פתיחת פירוט שיטת משולש",
+        "button:פתיחת פירוט שיטת רגיל",
+        "button:פתיחת פירוט שיטת ריבוע"
+      ]
+    },
+    {
+      "key": "phrase-page/phrase-letter/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 207,
+        "bytes": 2256814,
+        "lcp": 64,
+        "cls": 0.0011575355728630828,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 208,
+        "bytes": 2285544,
+        "lcp": 68,
+        "cls": 0.011930983061195237,
+        "n": 1
+      }
+    },
+    {
+      "key": "phrase-page/phrase-mid/mobile",
+      "kind": "controls.added",
+      "added": [
+        "button:בינה מלאכותית · רזיאל",
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:עוד מפגשים",
+        "button:פתיחת פירוט שיטת גדול",
+        "button:פתיחת פירוט שיטת מילוי",
+        "button:פתיחת פירוט שיטת מסתתר",
+        "button:פתיחת פירוט שיטת משולש",
+        "button:פתיחת פירוט שיטת רגיל",
+        "button:פתיחת פירוט שיטת ריבוע"
+      ]
+    },
+    {
+      "key": "phrase-page/phrase-mid/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 214,
+        "bytes": 2253557,
+        "lcp": 52,
+        "cls": 0.0008867825568595114,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 217,
+        "bytes": 2282287,
+        "lcp": 56,
+        "cls": 0.0008869915005897534,
+        "n": 1
+      }
+    },
+    {
+      "key": "phrase-page/phrase-mid/desktop",
+      "kind": "controls.added",
+      "added": [
+        "button:בינה מלאכותית · רזיאל",
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:עוד מפגשים",
+        "button:פתיחת פירוט שיטת גדול",
+        "button:פתיחת פירוט שיטת מילוי",
+        "button:פתיחת פירוט שיטת מסתתר",
+        "button:פתיחת פירוט שיטת משולש",
+        "button:פתיחת פירוט שיטת רגיל",
+        "button:פתיחת פירוט שיטת ריבוע"
+      ]
+    },
+    {
+      "key": "phrase-page/phrase-mid/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 214,
+        "bytes": 2256814,
+        "lcp": 64,
+        "cls": 0.0025692918816711675,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 219,
+        "bytes": 2285544,
+        "lcp": 64,
+        "cls": 0.011808625782991468,
+        "n": 1
+      }
+    },
+    {
+      "key": "phrase-page/phrase-long/mobile",
+      "kind": "controls.added",
+      "added": [
+        "button:בינה מלאכותית · רזיאל",
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:מי אור העולםרגיל 408 · גדול 968",
+        "button:ספר חייםרגיל 408 · גדול 968",
+        "button:עוד מפגשים",
+        "button:פתיחת פירוט שיטת גדול",
+        "button:פתיחת פירוט שיטת מילוי",
+        "button:פתיחת פירוט שיטת מסתתר",
+        "button:פתיחת פירוט שיטת משולש",
+        "button:פתיחת פירוט שיטת רגיל",
+        "button:פתיחת פירוט שיטת ריבוע",
+        "button:שוב ושוב, 16 מופיע במציאותהטקס בכנסת נקבע ל־16:00איפה עוד הופיע 16? ⌄",
+        "span:בדוק את המספר 16"
+      ]
+    },
+    {
+      "key": "phrase-page/phrase-long/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 215,
+        "bytes": 2253557,
+        "lcp": 64,
+        "cls": 0.0010788060631967686,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 218,
+        "bytes": 2282287,
+        "lcp": 72,
+        "cls": 0.0009875946164702456,
         "n": 1
       }
     },
@@ -2276,14 +1440,14 @@
         "requests": 215,
         "bytes": 2256814,
         "lcp": 68,
-        "cls": 0.015732787324044605,
+        "cls": 0.0027024914902424126,
         "n": 1
       },
       "candidate": {
         "requests": 218,
-        "bytes": 2285503,
-        "lcp": 68,
-        "cls": 0.015730670902791174,
+        "bytes": 2285544,
+        "lcp": 64,
+        "cls": 0.01571927934811439,
         "n": 1
       }
     },
@@ -2309,15 +1473,15 @@
       "base": {
         "requests": 212,
         "bytes": 2253557,
-        "lcp": 56,
-        "cls": 0.0008526940200072684,
+        "lcp": 68,
+        "cls": 0.0007807858805755164,
         "n": 1
       },
       "candidate": {
         "requests": 213,
-        "bytes": 2282246,
-        "lcp": 72,
-        "cls": 0.0008524755149219413,
+        "bytes": 2282287,
+        "lcp": 64,
+        "cls": 0.000852648181746125,
         "n": 1
       }
     },
@@ -2341,17 +1505,17 @@
       "key": "phrase-page/phrase-unpublished/desktop",
       "kind": "perf",
       "base": {
-        "requests": 210,
+        "requests": 212,
         "bytes": 2256814,
-        "lcp": 68,
-        "cls": 0.015407038073546276,
+        "lcp": 60,
+        "cls": 0.01629123505852677,
         "n": 1
       },
       "candidate": {
-        "requests": 213,
-        "bytes": 2285503,
+        "requests": 215,
+        "bytes": 2285544,
         "lcp": 72,
-        "cls": 0.002540839477036716,
+        "cls": 0.015398175634899584,
         "n": 1
       }
     },
@@ -2368,16 +1532,16 @@
       "key": "gematria-calculators/gematria/mobile",
       "kind": "perf",
       "base": {
-        "requests": 150,
+        "requests": 149,
         "bytes": 1711758,
-        "lcp": 56,
+        "lcp": 116,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 153,
-        "bytes": 1795404,
-        "lcp": 96,
+        "bytes": 1795445,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       }
@@ -2397,14 +1561,14 @@
       "base": {
         "requests": 157,
         "bytes": 1715015,
-        "lcp": 68,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 160,
-        "bytes": 1798661,
-        "lcp": 96,
+        "bytes": 1798702,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       }
@@ -2424,14 +1588,14 @@
       "base": {
         "requests": 150,
         "bytes": 1711758,
-        "lcp": 56,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 153,
-        "bytes": 1795404,
-        "lcp": 56,
+        "bytes": 1795445,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       }
@@ -2451,14 +1615,14 @@
       "base": {
         "requests": 157,
         "bytes": 1715015,
-        "lcp": 68,
+        "lcp": 56,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 160,
-        "bytes": 1798661,
-        "lcp": 52,
+        "requests": 159,
+        "bytes": 1798702,
+        "lcp": 72,
         "cls": 0,
         "n": 1
       }
@@ -2476,13 +1640,13 @@
       "base": {
         "requests": 99,
         "bytes": 1626278,
-        "lcp": 76,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 101,
-        "bytes": 1651290,
+        "bytes": 1651331,
         "lcp": 96,
         "cls": 0,
         "n": 1
@@ -2501,14 +1665,14 @@
       "base": {
         "requests": 99,
         "bytes": 1629535,
-        "lcp": 64,
+        "lcp": 72,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 101,
-        "bytes": 1654547,
-        "lcp": 60,
+        "bytes": 1654588,
+        "lcp": 76,
         "cls": 0,
         "n": 1
       }
@@ -2520,13 +1684,13 @@
         "requests": 131,
         "bytes": 4956148,
         "lcp": 60,
-        "cls": 0.01315649883820312,
+        "cls": 0.013127727314670433,
         "n": 1
       },
       "candidate": {
         "requests": 131,
         "bytes": 4958096,
-        "lcp": 68,
+        "lcp": 56,
         "cls": 0.013128026810057657,
         "n": 1
       }
@@ -2538,14 +1702,14 @@
         "requests": 132,
         "bytes": 4959405,
         "lcp": 64,
-        "cls": 0.0019846236031405393,
+        "cls": 0.0019401137782385973,
         "n": 1
       },
       "candidate": {
         "requests": 132,
         "bytes": 4961353,
         "lcp": 64,
-        "cls": 0.0019112694341295866,
+        "cls": 0.0019401956189316486,
         "n": 1
       }
     },
@@ -2555,14 +1719,14 @@
       "base": {
         "requests": 135,
         "bytes": 4956148,
-        "lcp": 56,
-        "cls": 0.013117800378361494,
+        "lcp": 64,
+        "cls": 0.013117293345325657,
         "n": 1
       },
       "candidate": {
         "requests": 135,
         "bytes": 4958096,
-        "lcp": 64,
+        "lcp": 52,
         "cls": 0.013117306562492981,
         "n": 1
       }
@@ -2573,15 +1737,15 @@
       "base": {
         "requests": 136,
         "bytes": 4959405,
-        "lcp": 64,
-        "cls": 0.0019239888174216607,
+        "lcp": 60,
+        "cls": 0.0019401193040552126,
         "n": 1
       },
       "candidate": {
         "requests": 136,
         "bytes": 4961353,
-        "lcp": 64,
-        "cls": 0.0019239480854552468,
+        "lcp": 52,
+        "cls": 0.0019239958084169236,
         "n": 1
       }
     },
@@ -2598,14 +1762,14 @@
       "base": {
         "requests": 141,
         "bytes": 1730971,
-        "lcp": 56,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 140,
+        "requests": 141,
         "bytes": 1732927,
-        "lcp": 56,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       }
@@ -2623,14 +1787,14 @@
       "base": {
         "requests": 150,
         "bytes": 1734228,
-        "lcp": 92,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 149,
+        "requests": 150,
         "bytes": 1736184,
-        "lcp": 64,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       }
@@ -2648,14 +1812,14 @@
       "base": {
         "requests": 141,
         "bytes": 1727817,
-        "lcp": 56,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 141,
         "bytes": 1729773,
-        "lcp": 56,
+        "lcp": 84,
         "cls": 0,
         "n": 1
       }
@@ -2673,14 +1837,14 @@
       "base": {
         "requests": 156,
         "bytes": 1731074,
-        "lcp": 68,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 156,
         "bytes": 1733030,
-        "lcp": 96,
+        "lcp": 76,
         "cls": 0,
         "n": 1
       }
@@ -2698,14 +1862,14 @@
       "base": {
         "requests": 126,
         "bytes": 1540586,
-        "lcp": 52,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 126,
         "bytes": 1542542,
-        "lcp": 96,
+        "lcp": 52,
         "cls": 0,
         "n": 1
       }
@@ -2723,14 +1887,14 @@
       "base": {
         "requests": 132,
         "bytes": 1543843,
-        "lcp": 64,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 132,
         "bytes": 1545799,
-        "lcp": 116,
+        "lcp": 76,
         "cls": 0,
         "n": 1
       }
@@ -2748,7 +1912,57 @@
       "base": {
         "requests": 126,
         "bytes": 1540586,
-        "lcp": 52,
+        "lcp": 76,
+        "cls": 0,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 125,
+        "bytes": 1542542,
+        "lcp": 96,
+        "cls": 0,
+        "n": 1
+      }
+    },
+    {
+      "key": "taxonomy/category-2/desktop",
+      "kind": "controls.added",
+      "added": [
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+      ]
+    },
+    {
+      "key": "taxonomy/category-2/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 133,
+        "bytes": 1543843,
+        "lcp": 96,
+        "cls": 0,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 133,
+        "bytes": 1545799,
+        "lcp": 68,
+        "cls": 0,
+        "n": 1
+      }
+    },
+    {
+      "key": "taxonomy/tag-1/mobile",
+      "kind": "controls.added",
+      "added": [
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+      ]
+    },
+    {
+      "key": "taxonomy/tag-1/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 125,
+        "bytes": 1540586,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
@@ -2761,101 +1975,51 @@
       }
     },
     {
-      "key": "taxonomy/category-2/desktop",
+      "key": "taxonomy/tag-1/desktop",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
-      "key": "taxonomy/category-2/desktop",
+      "key": "taxonomy/tag-1/desktop",
       "kind": "perf",
       "base": {
-        "requests": 133,
+        "requests": 131,
         "bytes": 1543843,
-        "lcp": 60,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 133,
+        "requests": 131,
         "bytes": 1545799,
-        "lcp": 64,
+        "lcp": 100,
         "cls": 0,
         "n": 1
       }
     },
     {
-      "key": "taxonomy/tag-1/mobile",
+      "key": "taxonomy/tag-latin/mobile",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
-      "key": "taxonomy/tag-1/mobile",
+      "key": "taxonomy/tag-latin/mobile",
       "kind": "perf",
       "base": {
-        "requests": 125,
+        "requests": 127,
         "bytes": 1540586,
-        "lcp": 60,
-        "cls": 0,
+        "lcp": 64,
+        "cls": 0.00010441269720598576,
         "n": 1
       },
       "candidate": {
-        "requests": 125,
+        "requests": 127,
         "bytes": 1542542,
         "lcp": 56,
-        "cls": 0,
-        "n": 1
-      }
-    },
-    {
-      "key": "taxonomy/tag-1/desktop",
-      "kind": "controls.added",
-      "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
-      ]
-    },
-    {
-      "key": "taxonomy/tag-1/desktop",
-      "kind": "perf",
-      "base": {
-        "requests": 131,
-        "bytes": 1543843,
-        "lcp": 68,
-        "cls": 0,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 131,
-        "bytes": 1545799,
-        "lcp": 72,
-        "cls": 0,
-        "n": 1
-      }
-    },
-    {
-      "key": "taxonomy/tag-latin/mobile",
-      "kind": "controls.added",
-      "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
-      ]
-    },
-    {
-      "key": "taxonomy/tag-latin/mobile",
-      "kind": "perf",
-      "base": {
-        "requests": 127,
-        "bytes": 1540586,
-        "lcp": 60,
-        "cls": 0.00010441269720598576,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 127,
-        "bytes": 1542542,
-        "lcp": 64,
         "cls": 0.00010441269720598576,
         "n": 1
       }
@@ -2873,14 +2037,14 @@
       "base": {
         "requests": 134,
         "bytes": 1543843,
-        "lcp": 60,
+        "lcp": 116,
         "cls": 0.00011212062757201647,
         "n": 1
       },
       "candidate": {
         "requests": 134,
         "bytes": 1545799,
-        "lcp": 68,
+        "lcp": 64,
         "cls": 0.00011212062757201647,
         "n": 1
       }
@@ -2898,14 +2062,14 @@
       "base": {
         "requests": 126,
         "bytes": 1540586,
-        "lcp": 64,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 126,
         "bytes": 1542542,
-        "lcp": 68,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       }
@@ -2948,14 +2112,14 @@
       "base": {
         "requests": 128,
         "bytes": 1539119,
-        "lcp": 60,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 127,
+        "requests": 128,
         "bytes": 1541075,
-        "lcp": 68,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       }
@@ -2973,14 +2137,14 @@
       "base": {
         "requests": 135,
         "bytes": 1542376,
-        "lcp": 76,
+        "lcp": 80,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 135,
         "bytes": 1544332,
-        "lcp": 96,
+        "lcp": 84,
         "cls": 0,
         "n": 1
       }
@@ -2998,14 +2162,14 @@
       "base": {
         "requests": 132,
         "bytes": 1764364,
-        "lcp": 92,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 132,
         "bytes": 1766320,
-        "lcp": 68,
+        "lcp": 52,
         "cls": 0,
         "n": 1
       }
@@ -3023,14 +2187,14 @@
       "base": {
         "requests": 152,
         "bytes": 1767621,
-        "lcp": 68,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 1769577,
-        "lcp": 72,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       }
@@ -3055,7 +2219,7 @@
       "candidate": {
         "requests": 158,
         "bytes": 1955387,
-        "lcp": 68,
+        "lcp": 76,
         "cls": 0.00018257013832135685,
         "n": 1
       }
@@ -3073,14 +2237,14 @@
       "base": {
         "requests": 160,
         "bytes": 1956681,
-        "lcp": 64,
+        "lcp": 76,
         "cls": 0.00003121570644718793,
         "n": 1
       },
       "candidate": {
         "requests": 160,
         "bytes": 1958644,
-        "lcp": 84,
+        "lcp": 72,
         "cls": 0.00003121570644718793,
         "n": 1
       }
@@ -3098,15 +2262,15 @@
       "base": {
         "requests": 125,
         "bytes": 1959101,
-        "lcp": 60,
-        "cls": 0.000040258085585799617,
+        "lcp": 64,
+        "cls": 0.00005283407968596208,
         "n": 1
       },
       "candidate": {
         "requests": 125,
         "bytes": 1961104,
-        "lcp": 84,
-        "cls": 0.00004025724193682152,
+        "lcp": 92,
+        "cls": 0.00006779310093292188,
         "n": 1
       }
     },
@@ -3123,15 +2287,15 @@
       "base": {
         "requests": 125,
         "bytes": 1962358,
-        "lcp": 68,
-        "cls": 0.00003618639617626886,
+        "lcp": 100,
+        "cls": 0.00005014435777284808,
         "n": 1
       },
       "candidate": {
         "requests": 125,
         "bytes": 1964361,
-        "lcp": 76,
-        "cls": 0.00005014435777284808,
+        "lcp": 112,
+        "cls": 0.00002513380011413323,
         "n": 1
       }
     },
@@ -3148,15 +2312,15 @@
       "base": {
         "requests": 152,
         "bytes": 2022113,
-        "lcp": 60,
-        "cls": 0.00004026652207558058,
+        "lcp": 72,
+        "cls": 0.000040259210451103744,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 112,
-        "cls": 0.00004025499220621326,
+        "lcp": 68,
+        "cls": 0.00005282086251863857,
         "n": 1
       }
     },
@@ -3173,26 +2337,35 @@
       "base": {
         "requests": 159,
         "bytes": 2025370,
-        "lcp": 60,
-        "cls": 0.00006738678941347309,
+        "lcp": 72,
+        "cls": 0.00005014971614047496,
         "n": 1
       },
       "candidate": {
         "requests": 158,
         "bytes": 2027373,
-        "lcp": 116,
-        "cls": 0.00002519349567847651,
+        "lcp": 64,
+        "cls": 0.000050094792872299376,
         "n": 1
       }
+    },
+    {
+      "key": "collections-series/world/mobile",
+      "kind": "links.added",
+      "added": [
+        "/number/441?focus=%D7%90%D7%9E%D7%AA&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/number/441?focus=%D7%A9%D7%91%D7%A2%D7%99%D7%9D+%D7%95%D7%90%D7%97%D7%93&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/world?finding=abdf6745-6aeb-4d18-a7c9-022b7c5c8747&returnTo=%2Fworld%3Forbit%3Dabdf6745-6aeb-4d18-a7c9-022b7c5c8747%23world-orbit-finding-abdf6745-6aeb-4d18-a7c9-022b7c5c8747",
+        "/world?view=source-occurrence&sourceRef=channel_updates%3A2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874#source-occurrence-2c0abe32-fcfb-4f05-8d0a-d1e5ac84d874"
+      ]
     },
     {
       "key": "collections-series/world/mobile",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:עוד מהאצווה",
-        "button:פתח את דף המספר 677",
-        "span:בדוק את המספר 677"
+        "button:פתח את דף המספר 441",
+        "span:בדוק את המספר 441"
       ]
     },
     {
@@ -3208,7 +2381,7 @@
       "candidate": {
         "requests": 159,
         "bytes": 2198242,
-        "lcp": 64,
+        "lcp": 52,
         "cls": 0,
         "n": 1
       }
@@ -3217,9 +2390,10 @@
       "key": "collections-series/world/desktop",
       "kind": "links.added",
       "added": [
-        "/world?finding=42ee7d01-16be-4469-963c-a7c9a332e678&returnTo=%2Fworld%3Forbit%3D42ee7d01-16be-4469-963c-a7c9a332e678%23world-orbit-finding-42ee7d01-16be-4469-963c-a7c9a332e678",
-        "/world?orbit=45a4bd7e-95ef-48ef-982c-5c5dffdbd1df#world-orbit-finding-45a4bd7e-95ef-48ef-982c-5c5dffdbd1df",
-        "/world?view=source-occurrence&sourceRef=channel_updates%3Abce25fc0-934f-4d95-995e-9a0d2b8bff2b#source-occurrence-bce25fc0-934f-4d95-995e-9a0d2b8bff2b"
+        "/number/579?focus=%D7%90%D7%97%D7%95%D7%AA+%D7%A7%D7%98%D7%A0%D7%94&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/number/579?focus=%D7%90%D7%9C%D7%99%D7%9A+%D7%99%D7%A9%D7%91%D7%A8%D7%95&method=%D7%A8%D7%92%D7%99%D7%9C",
+        "/world?finding=bc6c3827-688f-4e68-82df-d6beb824093a&returnTo=%2Fworld%3Forbit%3Dbc6c3827-688f-4e68-82df-d6beb824093a%23world-orbit-finding-bc6c3827-688f-4e68-82df-d6beb824093a",
+        "/world?view=source-occurrence&sourceRef=channel_updates%3A448c54d8-94fe-4428-9039-c9b2fbfd2725#source-occurrence-448c54d8-94fe-4428-9039-c9b2fbfd2725"
       ]
     },
     {
@@ -3227,7 +2401,8 @@
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:פתח את דף המספר 1486"
+        "button:פתח את דף המספר 579",
+        "span:בדוק את המספר 579"
       ]
     },
     {
@@ -3236,7 +2411,7 @@
       "base": {
         "requests": 181,
         "bytes": 2239777,
-        "lcp": 68,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
@@ -3261,15 +2436,15 @@
       "base": {
         "requests": 152,
         "bytes": 2022113,
-        "lcp": 96,
-        "cls": 0.00005283154873902779,
+        "lcp": 64,
+        "cls": 0.000052819737653334435,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 116,
-        "cls": 0.00002984576989812932,
+        "lcp": 64,
+        "cls": 0.000021436839317112813,
         "n": 1
       }
     },
@@ -3286,15 +2461,15 @@
       "base": {
         "requests": 159,
         "bytes": 2025370,
-        "lcp": 60,
-        "cls": 0.00006738519864808384,
+        "lcp": 72,
+        "cls": 0.00005014691136992026,
         "n": 1
       },
       "candidate": {
         "requests": 159,
         "bytes": 2027373,
-        "lcp": 80,
-        "cls": 0.00005014435777284808,
+        "lcp": 92,
+        "cls": 0.00005008943450467249,
         "n": 1
       }
     },
@@ -3309,17 +2484,17 @@
       "key": "collections-series/timeline/mobile",
       "kind": "perf",
       "base": {
-        "requests": 151,
+        "requests": 152,
         "bytes": 2022113,
-        "lcp": 64,
-        "cls": 0.00005283014265739763,
+        "lcp": 60,
+        "cls": 0.00002983845827365248,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 64,
-        "cls": 0.00004027045910414503,
+        "lcp": 48,
+        "cls": 0.00002985223787362806,
         "n": 1
       }
     },
@@ -3334,167 +2509,167 @@
       "key": "collections-series/timeline/desktop",
       "kind": "perf",
       "base": {
-        "requests": 159,
-        "bytes": 2025370,
-        "lcp": 56,
-        "cls": 0.00003619175454389575,
-        "n": 1
-      },
-      "candidate": {
         "requests": 158,
-        "bytes": 2027373,
-        "lcp": 116,
-        "cls": 0.00003613147290809328,
-        "n": 1
-      }
-    },
-    {
-      "key": "collections-series/broadcasts/mobile",
-      "kind": "controls.added",
-      "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
-      ]
-    },
-    {
-      "key": "collections-series/broadcasts/mobile",
-      "kind": "perf",
-      "base": {
-        "requests": 152,
-        "bytes": 2022113,
-        "lcp": 100,
-        "cls": 0.00005282283103292079,
-        "n": 1
-      },
-      "candidate": {
-        "requests": 152,
-        "bytes": 2024116,
-        "lcp": 64,
-        "cls": 0.00005283407968596208,
-        "n": 1
-      }
-    },
-    {
-      "key": "collections-series/broadcasts/desktop",
-      "kind": "controls.added",
-      "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
-      ]
-    },
-    {
-      "key": "collections-series/broadcasts/desktop",
-      "kind": "perf",
-      "base": {
-        "requests": 159,
         "bytes": 2025370,
-        "lcp": 68,
-        "cls": 0.00008841118204250258,
+        "lcp": 104,
+        "cls": 0.00006739980857231653,
         "n": 1
       },
       "candidate": {
         "requests": 159,
         "bytes": 2027373,
-        "lcp": 120,
-        "cls": 0.00006739331992401834,
+        "lcp": 60,
+        "cls": 0.00002519349567847651,
         "n": 1
       }
     },
     {
-      "key": "collections-series/cross/mobile",
+      "key": "collections-series/broadcasts/mobile",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
-      "key": "collections-series/cross/mobile",
+      "key": "collections-series/broadcasts/mobile",
       "kind": "perf",
       "base": {
         "requests": 152,
         "bytes": 2022113,
-        "lcp": 60,
+        "lcp": 88,
         "cls": 0.00005281580062476999,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 96,
-        "cls": 0.00005282283103292079,
+        "lcp": 60,
+        "cls": 0.000052811019947227436,
         "n": 1
       }
     },
     {
-      "key": "collections-series/cross/desktop",
+      "key": "collections-series/broadcasts/desktop",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
-      "key": "collections-series/cross/desktop",
+      "key": "collections-series/broadcasts/desktop",
       "kind": "perf",
       "base": {
         "requests": 159,
         "bytes": 2025370,
-        "lcp": 56,
-        "cls": 0.000036185265895597566,
+        "lcp": 60,
+        "cls": 0.00003618639617626886,
         "n": 1
       },
       "candidate": {
         "requests": 159,
         "bytes": 2027373,
-        "lcp": 120,
-        "cls": 0.00003617990752797068,
+        "lcp": 68,
+        "cls": 0.00003618639617626886,
         "n": 1
       }
     },
     {
-      "key": "collections-series/languages/mobile",
+      "key": "collections-series/cross/mobile",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
-      "key": "collections-series/languages/mobile",
+      "key": "collections-series/cross/mobile",
       "kind": "perf",
       "base": {
         "requests": 152,
         "bytes": 2022113,
-        "lcp": 56,
-        "cls": 0.00004026792815721074,
+        "lcp": 68,
+        "cls": 0.00002983845827365248,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 64,
-        "cls": 0.00004026792815721074,
+        "lcp": 92,
+        "cls": 0.00006778691417374918,
         "n": 1
       }
     },
     {
-      "key": "collections-series/languages/desktop",
+      "key": "collections-series/cross/desktop",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
-      "key": "collections-series/languages/desktop",
+      "key": "collections-series/cross/desktop",
       "kind": "perf",
       "base": {
         "requests": 159,
         "bytes": 2025370,
         "lcp": 100,
-        "cls": 0.00005009140203028549,
+        "cls": 0.00006739784104670353,
         "n": 1
       },
       "candidate": {
         "requests": 159,
         "bytes": 2027373,
-        "lcp": 116,
-        "cls": 0.00005008491338198731,
+        "lcp": 76,
+        "cls": 0.00006738762665841479,
+        "n": 1
+      }
+    },
+    {
+      "key": "collections-series/languages/mobile",
+      "kind": "controls.added",
+      "added": [
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+      ]
+    },
+    {
+      "key": "collections-series/languages/mobile",
+      "kind": "perf",
+      "base": {
+        "requests": 152,
+        "bytes": 2022113,
+        "lcp": 52,
+        "cls": 0.0000402693342388409,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 152,
+        "bytes": 2024116,
+        "lcp": 92,
+        "cls": 0.00006778438322681489,
+        "n": 1
+      }
+    },
+    {
+      "key": "collections-series/languages/desktop",
+      "kind": "controls.added",
+      "added": [
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+      ]
+    },
+    {
+      "key": "collections-series/languages/desktop",
+      "kind": "perf",
+      "base": {
+        "requests": 159,
+        "bytes": 2025370,
+        "lcp": 60,
+        "cls": 0.00003612808206607939,
+        "n": 1
+      },
+      "candidate": {
+        "requests": 159,
+        "bytes": 2027373,
+        "lcp": 96,
+        "cls": 0.00005014971614047496,
         "n": 1
       }
     },
@@ -3511,15 +2686,15 @@
       "base": {
         "requests": 152,
         "bytes": 2022113,
-        "lcp": 72,
-        "cls": 0.00022031263138426753,
+        "lcp": 64,
+        "cls": 0.00023073478964334896,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 96,
-        "cls": 0.00025822987227217464,
+        "lcp": 56,
+        "cls": 0.00023071791666378702,
         "n": 1
       }
     },
@@ -3536,15 +2711,15 @@
       "base": {
         "requests": 159,
         "bytes": 2025370,
-        "lcp": 68,
-        "cls": 0.0008509055138942474,
+        "lcp": 116,
+        "cls": 0.0008508381156764404,
         "n": 1
       },
       "candidate": {
         "requests": 158,
         "bytes": 2027373,
-        "lcp": 72,
-        "cls": 0.0008258895560056585,
+        "lcp": 100,
+        "cls": 0.0008368567949459877,
         "n": 1
       }
     },
@@ -3561,7 +2736,7 @@
       "base": {
         "requests": 120,
         "bytes": 1482519,
-        "lcp": 72,
+        "lcp": 92,
         "cls": 0.00009692345649762515,
         "n": 1
       },
@@ -3586,14 +2761,14 @@
       "base": {
         "requests": 127,
         "bytes": 1485776,
-        "lcp": 72,
+        "lcp": 68,
         "cls": 0.00005558904535322359,
         "n": 1
       },
       "candidate": {
         "requests": 127,
         "bytes": 1487732,
-        "lcp": 76,
+        "lcp": 64,
         "cls": 0.00005558904535322359,
         "n": 1
       }
@@ -3611,14 +2786,14 @@
       "base": {
         "requests": 118,
         "bytes": 1701220,
-        "lcp": 72,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 118,
         "bytes": 1703176,
-        "lcp": 56,
+        "lcp": 72,
         "cls": 0,
         "n": 1
       }
@@ -3643,7 +2818,7 @@
       "candidate": {
         "requests": 130,
         "bytes": 1706433,
-        "lcp": 64,
+        "lcp": 76,
         "cls": 0,
         "n": 1
       }
@@ -3661,14 +2836,14 @@
       "base": {
         "requests": 126,
         "bytes": 1804753,
-        "lcp": 68,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 126,
         "bytes": 1806754,
-        "lcp": 64,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       }
@@ -3686,14 +2861,14 @@
       "base": {
         "requests": 126,
         "bytes": 1808010,
-        "lcp": 76,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 126,
+        "requests": 125,
         "bytes": 1810011,
-        "lcp": 112,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       }
@@ -3711,14 +2886,14 @@
       "base": {
         "requests": 142,
         "bytes": 1880072,
-        "lcp": 72,
+        "lcp": 52,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 142,
+        "requests": 141,
         "bytes": 1882073,
-        "lcp": 60,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       }
@@ -3736,12 +2911,12 @@
       "base": {
         "requests": 149,
         "bytes": 1883329,
-        "lcp": 60,
+        "lcp": 88,
         "cls": 0,
         "n": 1
       },
       "candidate": {
-        "requests": 148,
+        "requests": 149,
         "bytes": 1885330,
         "lcp": 68,
         "cls": 0,
@@ -3761,14 +2936,14 @@
       "base": {
         "requests": 127,
         "bytes": 1767497,
-        "lcp": 96,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 127,
         "bytes": 1769453,
-        "lcp": 92,
+        "lcp": 56,
         "cls": 0,
         "n": 1
       }
@@ -3786,14 +2961,14 @@
       "base": {
         "requests": 139,
         "bytes": 1770754,
-        "lcp": 64,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 139,
         "bytes": 1772710,
-        "lcp": 56,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       }
@@ -3811,14 +2986,14 @@
       "base": {
         "requests": 129,
         "bytes": 1764364,
-        "lcp": 96,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 129,
         "bytes": 1766320,
-        "lcp": 56,
+        "lcp": 80,
         "cls": 0,
         "n": 1
       }
@@ -3836,14 +3011,14 @@
       "base": {
         "requests": 136,
         "bytes": 1767621,
-        "lcp": 60,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 136,
         "bytes": 1769577,
-        "lcp": 64,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       }
@@ -3861,14 +3036,14 @@
       "base": {
         "requests": 129,
         "bytes": 1764364,
-        "lcp": 92,
+        "lcp": 52,
         "cls": 0.00019046545540450806,
         "n": 1
       },
       "candidate": {
-        "requests": 129,
+        "requests": 128,
         "bytes": 1766320,
-        "lcp": 60,
+        "lcp": 52,
         "cls": 0.00019046545540450806,
         "n": 1
       }
@@ -3886,14 +3061,14 @@
       "base": {
         "requests": 136,
         "bytes": 1767621,
-        "lcp": 60,
+        "lcp": 100,
         "cls": 0.00080075856066208,
         "n": 1
       },
       "candidate": {
         "requests": 136,
         "bytes": 1769577,
-        "lcp": 68,
+        "lcp": 56,
         "cls": 0.00080075856066208,
         "n": 1
       }
@@ -3911,14 +3086,14 @@
       "base": {
         "requests": 179,
         "bytes": 2114751,
-        "lcp": 64,
+        "lcp": 60,
         "cls": 0.0007533177947139898,
         "n": 1
       },
       "candidate": {
-        "requests": 177,
+        "requests": 179,
         "bytes": 2116752,
-        "lcp": 68,
+        "lcp": 52,
         "cls": 0,
         "n": 1
       }
@@ -3936,14 +3111,14 @@
       "base": {
         "requests": 186,
         "bytes": 2118008,
-        "lcp": 68,
+        "lcp": 96,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 186,
         "bytes": 2120009,
-        "lcp": 72,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       }
@@ -3986,14 +3161,14 @@
       "base": {
         "requests": 88,
         "bytes": 1746071,
-        "lcp": 56,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 88,
         "bytes": 1748027,
-        "lcp": 56,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       }
@@ -4009,16 +3184,16 @@
       "key": "learning/beit-midrash/mobile",
       "kind": "perf",
       "base": {
-        "requests": 110,
+        "requests": 112,
         "bytes": 1650044,
-        "lcp": 56,
+        "lcp": 96,
         "cls": 0.000027371122472310677,
         "n": 1
       },
       "candidate": {
         "requests": 114,
         "bytes": 1653634,
-        "lcp": 96,
+        "lcp": 60,
         "cls": 0.000027371122472310677,
         "n": 1
       }
@@ -4027,19 +3202,17 @@
       "key": "learning/beit-midrash/desktop",
       "kind": "controls.added",
       "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "span:בדוק את המספר 160"
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
       ]
     },
     {
       "key": "learning/beit-midrash/desktop",
       "kind": "perf",
       "base": {
-        "requests": 111,
+        "requests": 112,
         "bytes": 1653301,
-        "lcp": 64,
-        "cls": 0,
+        "lcp": 68,
+        "cls": 0.00000971900720164609,
         "n": 1
       },
       "candidate": {
@@ -4063,14 +3236,14 @@
       "base": {
         "requests": 117,
         "bytes": 1493521,
-        "lcp": 68,
+        "lcp": 80,
         "cls": 0.011488919939520763,
         "n": 1
       },
       "candidate": {
-        "requests": 116,
+        "requests": 117,
         "bytes": 1495477,
-        "lcp": 96,
+        "lcp": 60,
         "cls": 0.011488919939520763,
         "n": 1
       }
@@ -4088,7 +3261,7 @@
       "base": {
         "requests": 125,
         "bytes": 1496778,
-        "lcp": 64,
+        "lcp": 96,
         "cls": 0.005997387209710433,
         "n": 1
       },
@@ -4106,14 +3279,14 @@
       "base": {
         "requests": 31,
         "bytes": 2575603,
-        "lcp": 60,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 31,
         "bytes": 2577150,
-        "lcp": 68,
+        "lcp": 52,
         "cls": 0,
         "n": 1
       }
@@ -4124,14 +3297,14 @@
       "base": {
         "requests": 31,
         "bytes": 2578860,
-        "lcp": 68,
+        "lcp": 72,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 31,
         "bytes": 2580407,
-        "lcp": 60,
+        "lcp": 56,
         "cls": 0,
         "n": 1
       }
@@ -4140,7 +3313,9 @@
       "key": "account-closed/control-guest/mobile",
       "kind": "controls.added",
       "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור"
       ]
     },
     {
@@ -4149,32 +3324,25 @@
       "base": {
         "requests": 152,
         "bytes": 1869251,
-        "lcp": 56,
-        "cls": 0.00019046545540450806,
+        "lcp": 68,
+        "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 1871207,
-        "lcp": 80,
-        "cls": 0.00019046545540450806,
+        "lcp": 72,
+        "cls": 0,
         "n": 1
       }
-    },
-    {
-      "key": "account-closed/control-guest/desktop",
-      "kind": "links.added",
-      "added": [
-        "https://www.walla.co.il/news/israel/383964988"
-      ]
     },
     {
       "key": "account-closed/control-guest/desktop",
       "kind": "controls.added",
       "added": [
         "button:גימטריה · מספר, ביטוי ושיטות חישוב",
-        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
-        "span:בדוק את המספר 160"
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור"
       ]
     },
     {
@@ -4184,22 +3352,33 @@
         "requests": 152,
         "bytes": 1872508,
         "lcp": 60,
-        "cls": 0.0008115559393486369,
+        "cls": 0.005345262918354552,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 1874464,
-        "lcp": 100,
-        "cls": 0.000821274946550283,
+        "lcp": 96,
+        "cls": 0.0008115559393486369,
         "n": 1
       }
     },
     {
       "key": "account-closed/admin-guest/mobile",
+      "kind": "links.added",
+      "added": [
+        "https://www.walla.co.il/news/israel/383964988"
+      ]
+    },
+    {
+      "key": "account-closed/admin-guest/mobile",
       "kind": "controls.added",
       "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:מהשעה אל הגשם160% מהממוצע לתקופהאיפה עוד הופיע 16? ⌄",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "span:בדוק את המספר 160"
       ]
     },
     {
@@ -4208,15 +3387,15 @@
       "base": {
         "requests": 153,
         "bytes": 1939292,
-        "lcp": 56,
+        "lcp": 72,
         "cls": 0.00019046545540450806,
         "n": 1
       },
       "candidate": {
         "requests": 153,
         "bytes": 1941248,
-        "lcp": 60,
-        "cls": 0,
+        "lcp": 56,
+        "cls": 0.00021783657787681875,
         "n": 1
       }
     },
@@ -4224,7 +3403,9 @@
       "key": "account-closed/admin-guest/desktop",
       "kind": "controls.added",
       "added": [
-        "button:גימטריה · מספר, ביטוי ושיטות חישוב"
+        "button:גימטריה · מספר, ביטוי ושיטות חישוב",
+        "button:✦הודעת מקור · טרם נבדקהגדי עזים+גדי עזים=רפ\"ח=288 החשבון מדויק: ​גדי עזים = 144 (2 × 72) ​פעמיים \"גדי עזים\" = 288. ​ובקבלה (ובמיוחד בתורת האר\"י) המספר רפ\"ח (288) ה…צבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור",
+        "button:✦הודעת מקור · טרם נבדקהסרטון מהקבוצהצבי (OPOC) · ז׳ בטבת ה׳תשפ״ז · 17.12.2026 · לפני 4 שעות · הודעה מקבוצת מקור"
       ]
     },
     {
@@ -4233,7 +3414,7 @@
       "base": {
         "requests": 153,
         "bytes": 1942549,
-        "lcp": 56,
+        "lcp": 68,
         "cls": 0.0008115559393486369,
         "n": 1
       },
@@ -4241,7 +3422,7 @@
         "requests": 153,
         "bytes": 1944505,
         "lcp": 68,
-        "cls": 0.005345262918354552,
+        "cls": 0.0008115559393486369,
         "n": 1
       }
     },
@@ -4258,14 +3439,14 @@
       "base": {
         "requests": 129,
         "bytes": 1764364,
-        "lcp": 52,
+        "lcp": 64,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 129,
         "bytes": 1766320,
-        "lcp": 64,
+        "lcp": 60,
         "cls": 0,
         "n": 1
       }
@@ -4283,14 +3464,14 @@
       "base": {
         "requests": 136,
         "bytes": 1767621,
-        "lcp": 80,
+        "lcp": 68,
         "cls": 0,
         "n": 1
       },
       "candidate": {
         "requests": 136,
         "bytes": 1769577,
-        "lcp": 64,
+        "lcp": 56,
         "cls": 0,
         "n": 1
       }
@@ -4308,15 +3489,15 @@
       "base": {
         "requests": 110,
         "bytes": 1646624,
-        "lcp": 64,
-        "cls": 0.0012524461208417062,
+        "lcp": 60,
+        "cls": 0.0012523673802704166,
         "n": 1
       },
       "candidate": {
         "requests": 110,
         "bytes": 1648622,
-        "lcp": 112,
-        "cls": 0.0012523656929724605,
+        "lcp": 80,
+        "cls": 0.0012522526440093959,
         "n": 1
       }
     },
@@ -4333,15 +3514,15 @@
       "base": {
         "requests": 110,
         "bytes": 1649881,
-        "lcp": 56,
-        "cls": 0.001042595238286608,
+        "lcp": 60,
+        "cls": 0.0010425963769397288,
         "n": 1
       },
       "candidate": {
         "requests": 110,
         "bytes": 1651879,
-        "lcp": 68,
-        "cls": 0.0010425675589688355,
+        "lcp": 96,
+        "cls": 0.0010425830480002567,
         "n": 1
       }
     },
@@ -4358,15 +3539,15 @@
       "base": {
         "requests": 152,
         "bytes": 2022113,
-        "lcp": 72,
-        "cls": 0.00005281776913905221,
+        "lcp": 108,
+        "cls": 0.000029841551653238834,
         "n": 1
       },
       "candidate": {
         "requests": 152,
         "bytes": 2024116,
-        "lcp": 92,
-        "cls": 0.000029837333408348353,
+        "lcp": 88,
+        "cls": 0.0000528203000859865,
         "n": 1
       }
     },
@@ -4384,14 +3565,14 @@
         "requests": 159,
         "bytes": 2025370,
         "lcp": 72,
-        "cls": 0.000036193596482767486,
+        "cls": 0.000050726912803283604,
         "n": 1
       },
       "candidate": {
         "requests": 159,
         "bytes": 2027373,
-        "lcp": 96,
-        "cls": 0.00005008943450467249,
+        "lcp": 92,
+        "cls": 0.00006745695053958762,
         "n": 1
       }
     }

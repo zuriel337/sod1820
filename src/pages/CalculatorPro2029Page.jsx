@@ -232,6 +232,15 @@ function ProExperience() {
   const seedExpression = clean(calculatorEntryParams(params.toString()).get("q"));
   const seedMethod = clean(params.get("m") || location.state?.calculatorMethod);
   const inputRef = useRef(null);
+  // 337 (17.12.2026): the writing row stays reachable. When it scrolls out of view a slim dock shows the expression and the active value, and one press returns to writing.
+  const [inputOut, setInputOut] = useState(false);
+  useEffect(() => {
+    const node = inputRef.current;
+    if (!node || typeof IntersectionObserver !== "function") return undefined;
+    const observer = new IntersectionObserver(([entry]) => setInputOut(!entry.isIntersecting && entry.boundingClientRect.top < 0), { threshold: 0 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const row = useCalculatorRow(seedExpression);
   const { info } = row;
   const emptyInput = !info.expression;
@@ -654,6 +663,13 @@ function ProExperience() {
 
   return (
     <section className={`sod29-calcpro r29${wide ? " is-wide" : ""}${!wide && effectiveView === "classic" ? " is-classic" : ""}`} data-rf-look={experienceLook} data-experience-surface="calculator-pro-2029" data-calculator-view={wide ? "wide" : effectiveView} data-input-state={emptyInput ? "empty" : "active"}>
+      {inputOut && info.expression ? <div className="sod29-calcpro-dock" role="group" aria-label="השדה מחוץ לתצוגה">
+        <button type="button" onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); requestAnimationFrame(() => inputRef.current?.focus?.({ preventScroll: true })); }}>
+          <b dir="auto">{info.expression}</b>
+          {canonicalSelection ? <span>{canonicalSelection.methodLabel} · {fmt(activeValue)}</span> : null}
+          <i aria-hidden="true">כתיבה ↑</i>
+        </button>
+      </div> : null}
       <CalculatorWordsBar2029
         trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
         currentExpression={info.expression}
@@ -664,6 +680,7 @@ function ProExperience() {
       />
       <form className="sod29-calcpro-command" onSubmit={(event) => event.preventDefault()}>
         <label htmlFor="calculator-pro-input" className="sod29-calcpro-sr">שם, מילה או ביטוי</label>
+        <div className="sod29-calcpro-field">
         <input
           ref={inputRef}
           id="calculator-pro-input"
@@ -675,6 +692,8 @@ function ProExperience() {
           spellCheck="false"
           aria-describedby="calculator-pro-status"
         />
+        {row.draft ? <button type="button" className="sod29-calcpro-clear" aria-label="ניקוי השדה" onClick={() => { setPanel(null); row.setDraft(""); inputRef.current?.focus?.(); }}>×</button> : null}
+        </div>
         <div className="sod29-calcpro-bar">
           <span id="calculator-pro-status" className={`sod29-calcpro-status is-${status}`} aria-live="polite" role={status === "error" ? "alert" : undefined}>
             {statusText}
@@ -685,9 +704,16 @@ function ProExperience() {
                 <button type="button" role="tab" aria-selected={effectiveView === "classic"} onClick={() => { setView("classic"); setPanel(null); }} disabled={!info.hebrewApplicable}>קלאסי</button>
                 <button type="button" role="tab" aria-selected={effectiveView === "tiles"} onClick={() => { setView("tiles"); setPanel(null); }}>משפחות</button>
                 <button type="button" role="tab" aria-selected={effectiveView === "ledger"} onClick={() => { setView("ledger"); setPanel(null); }} disabled={!info.hebrewApplicable}>פנקס</button>
-                <button type="button" role="tab" aria-selected={effectiveView === "space"} onClick={() => { setView("space"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>מרחב</button>
-                <button type="button" role="tab" aria-selected={effectiveView === "revelation"} onClick={() => { setView("revelation"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>גילוי</button>
+                <button type="button" role="tab" data-special="space" aria-selected={effectiveView === "space"} onClick={() => { setView("space"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>מרחב</button>
               </div>
+            ) : null}
+            {!wide ? (
+              <details className="sod29-calcpro-views">
+                <summary aria-label="תצוגות נוספות" data-active={effectiveView === "revelation" ? "true" : undefined}>תצוגות</summary>
+                <div className="sod29-calcpro-views-list">
+                  <button type="button" aria-pressed={effectiveView === "revelation"} onClick={() => { setView("revelation"); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable}>גילוי</button>
+                </div>
+              </details>
             ) : null}
             {desktop ? (
               <button type="button" aria-pressed={wide} onClick={() => setWide((value) => !value)}>

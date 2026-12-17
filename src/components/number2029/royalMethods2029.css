@@ -37,21 +37,21 @@
 .rf-pair :is(.sod29-number-v10-method-card,.sod29-calcpro-tile) strong {
   font-size:clamp(17px,5vw,23px); color:var(--r29-gold-ink,var(--s29-accent)); max-width:100%;
 }
-:is([data-rf-look=sapphire],.sod29-calcpro.r29,.sod29-community-calc-method) [data-rf-method] > :first-child,
+:is([data-rf-look=sapphire]:not(.sod29-calcpro),.sod29-community-calc-method) [data-rf-method] > :first-child,
 .sod29-community-calc-method[data-rf-method] > button {
   --j:hsl(var(--rf-hue,207) 85% 55%);
   background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--j) 26%,transparent),transparent 73%),color-mix(in srgb,var(--j) 9%,var(--s29-panel));
   border-color:color-mix(in srgb,var(--j) 48%,var(--s29-line));
 }
-[data-frame-theme-preset=dark] :is([data-rf-look=sapphire],.sod29-calcpro.r29) .rf-pair > :first-child,
+[data-frame-theme-preset=dark] [data-rf-look=sapphire]:not(.sod29-calcpro) .rf-pair > :first-child,
 [data-frame-theme-preset=dark] .sod29-community-calc-method[data-rf-method] > button {
   --h:var(--rf-hue,207);
   background:radial-gradient(ellipse at 54% 3%,hsla(var(--h),100%,64%,.38),transparent 61%),linear-gradient(142deg,hsl(var(--h),73%,22%),hsl(var(--h),78%,10%));
   box-shadow:inset 0 1px 1px color-mix(in srgb,white 34%,transparent),inset 0 -6px 17px color-mix(in srgb,black 38%,transparent),0 3px 11px hsla(var(--h),89%,40%,.12);
   color:var(--s29-ink);
 }
-[data-frame-theme-preset=dark] [data-rf-method] :is(.rf-method-symbol,span,small,.rf-strip) {color:hsl(var(--rf-hue,207),100%,87%)}
-[data-frame-theme-preset=dark] [data-rf-method] strong {color:var(--rf-gold-hi,var(--s29-accent-text)); text-shadow:0 0 24px color-mix(in srgb,var(--rf-gold,transparent) 27%,transparent)}
+[data-frame-theme-preset=dark] [data-rf-method]:not(.sod29-calcpro [data-rf-method]) :is(.rf-method-symbol,span,small,.rf-strip) {color:hsl(var(--rf-hue,207),100%,87%)}
+[data-frame-theme-preset=dark] [data-rf-method]:not(.sod29-calcpro [data-rf-method]) strong {color:var(--rf-gold-hi,var(--s29-accent-text)); text-shadow:0 0 24px color-mix(in srgb,var(--rf-gold,transparent) 27%,transparent)}
 .rf-pair > .is-active,.rf-pair:has([aria-expanded=true]) > :first-child,.sod29-community-calc-method.is-selected > button {
   outline:2px solid var(--r29-gold-ink,var(--s29-accent)); outline-offset:-2px;
 }
@@ -181,4 +181,72 @@
   .sod29-number-core2029.is-page .sod29-number-v10-expression { grid-column:1/-1 }
   .sod29-number-core2029.is-page .sod29-number-v10-root { min-width:0; justify-self:center }
   .sod29-number-core2029.is-page .sod29-number-v10-root .sod29-number-value { font-size:clamp(52px,19vw,84px) }
+}
+
+
+/* 337 (17.12.2026) · the calculator keeps today's quiet tiles. The family hue is only a thin top edge; the writing row is the page's single prominent element
+   and shares the number page's night plate with the gold edge. Presentation only: no data, route or request changes. */
+.sod29-calcpro.r29 .rf-pair > :first-child { border-block-start:2px solid hsl(var(--rf-hue,207) 62% 52%) }
+.sod29-calcpro.r29 .rf-method-symbol { color:hsl(var(--rf-hue,207) 70% 62%) }
+.sod29-calcpro.r29 .sod29-calcpro-field { position:relative; inline-size:100%; max-inline-size:760px; margin-inline:auto }
+.sod29-calcpro.r29 .sod29-calcpro-command input {
+  border-color:color-mix(in srgb,var(--rf-gold-src,var(--s29-accent)) 55%,var(--s29-line)); color:var(--rf-on-plate); padding-inline:56px;
+  background:radial-gradient(ellipse at 30% 0%,color-mix(in srgb,var(--rf-sap-hi) 22%,transparent),transparent 62%),linear-gradient(142deg,var(--rf-plate),color-mix(in srgb,var(--rf-plate) 52%,black));
+}
+.sod29-calcpro.r29 .sod29-calcpro-command input::placeholder { color:color-mix(in srgb,var(--rf-on-plate) 66%,transparent) }
+.sod29-calcpro-clear {
+  position:absolute; inset-block:0; inset-inline-start:10px; margin-block:auto; inline-size:44px; block-size:44px; border:0; border-radius:50%;
+  background:transparent; color:var(--rf-on-plate); font-size:26px; line-height:1; cursor:pointer;
+}
+.sod29-calcpro-clear:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--rf-on-plate) 16%,transparent) }
+/* The two views that are new on this page live behind one menu; the views that existed stay one press away. */
+.sod29-calcpro-views { position:relative }
+.sod29-calcpro-views > summary {
+  list-style:none; cursor:pointer; min-height:44px; display:inline-flex; align-items:center; padding:6px 14px; border:1px solid var(--s29-line-strong);
+  border-radius:999px; color:var(--s29-ink); background:transparent; font-size:14px;
+}
+.sod29-calcpro-views > summary::-webkit-details-marker { display:none }
+.sod29-calcpro-views > summary::after { content:"▾"; margin-inline-start:6px; font-size:11px }
+.sod29-calcpro-views[open] > summary,.sod29-calcpro-views > summary[data-active] { border-color:var(--s29-accent) }
+.sod29-calcpro-views-list { position:absolute; z-index:5; inset-block-start:calc(100% + 4px); inset-inline-end:0; display:grid; gap:4px; min-inline-size:120px; padding:6px; border:1px solid var(--s29-line-strong); border-radius:14px; background:var(--s29-panel) }
+.sod29-calcpro-views-list button { min-height:44px; border:0; border-radius:10px; background:transparent; color:var(--s29-ink); text-align:start; padding-inline:12px; cursor:pointer }
+.sod29-calcpro-views-list button[aria-pressed=true] { outline:2px solid var(--s29-accent); outline-offset:-2px }
+.sod29-calcpro-views-list button:disabled { opacity:.5; cursor:default }
+/* The slim dock: appears only when the writing row has scrolled above the screen; fixed, so it never moves the page. */
+.sod29-calcpro-dock { position:fixed; z-index:30; inset-inline:12px; inset-block-start:calc(var(--sod-review-offset,0px) + var(--s29-bar-h,56px) + 6px); display:flex; justify-content:center; pointer-events:none }
+.sod29-calcpro-dock > button {
+  pointer-events:auto; display:inline-flex; align-items:center; gap:10px; max-inline-size:min(560px,100%); min-block-size:44px; padding:6px 16px; border-radius:999px; cursor:pointer;
+  border:1px solid color-mix(in srgb,var(--rf-gold-src,var(--s29-accent)) 55%,var(--s29-line)); color:var(--rf-on-plate);
+  background:linear-gradient(142deg,var(--rf-plate),color-mix(in srgb,var(--rf-plate) 52%,black)); box-shadow:0 8px 22px -12px color-mix(in srgb,black 70%,transparent);
+}
+.sod29-calcpro-dock b { font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-inline-size:0 }
+.sod29-calcpro-dock span { font-size:14px; white-space:nowrap }
+.sod29-calcpro-dock i { font-style:normal; font-size:12.5px; opacity:.8; white-space:nowrap }
+/* Words row: the stat sits beside "word of the day" in the same row, as wide as its content (Dense Row Law). */
+.sod29-calcpro-words-lead { flex-wrap:wrap; justify-content:center }
+.sod29-calcpro-words-lead > .sod29-section-pulse-inline { flex:0 0 auto; min-inline-size:44px; justify-content:center }
+@media (max-width:720px) {
+  .sod29-calcpro.r29 { padding-block-end:92px }
+  /* On a phone the writing row comes first, then the starting words, then the views and the tiles. */
+  .sod29-calcpro.r29 .sod29-calcpro-command { order:-1 }
+  .sod29-calcpro.r29 .sod29-calcpro-command input { min-height:60px }
+}
+
+/* Display modes: one centred row, every control the same height (44px, the touch minimum) and the same style. The status line sits centred under it.
+   "מרחב" is the page's signature view: it is a tab of its own, with a quiet gold edge, and is not hidden behind the menu. */
+.sod29-calcpro.r29 .sod29-calcpro-command .sod29-calcpro-bar { flex-direction:column; align-items:center; justify-content:center; gap:8px }
+.sod29-calcpro.r29 .sod29-calcpro-modes { order:1; inline-size:100%; justify-content:center; align-items:center; flex-wrap:nowrap; gap:8px }
+.sod29-calcpro.r29 .sod29-calcpro-status { order:2; flex:0 0 auto; text-align:center }
+.sod29-calcpro.r29 .sod29-calcpro-tabs { display:flex; flex:0 1 auto; flex-wrap:nowrap; align-items:center }
+.sod29-calcpro.r29 :is(.sod29-calcpro-tabs button,.sod29-calcpro-modes > button,.sod29-calcpro-views > summary) {
+  box-sizing:border-box; block-size:44px; min-block-size:44px; display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1; padding-block:0; padding-inline:14px; font-size:14px;
+}
+.sod29-calcpro.r29 .sod29-calcpro-tabs button { flex:1 1 0; min-inline-size:78px }
+.sod29-calcpro.r29 .sod29-calcpro-modes > button,.sod29-calcpro.r29 .sod29-calcpro-views > summary { flex:none; min-inline-size:84px }
+.sod29-calcpro.r29 .sod29-calcpro-tabs button[data-special]:not([aria-selected=true]) { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rf-gold-src,var(--s29-accent)) 60%,transparent) }
+@media (max-width:720px) {
+  .sod29-calcpro.r29 .sod29-calcpro-modes { gap:6px }
+  .sod29-calcpro.r29 .sod29-calcpro-tabs { flex:1 1 auto }
+  .sod29-calcpro.r29 .sod29-calcpro-tabs button { min-inline-size:0; padding-inline:4px; font-size:13.5px }
+  .sod29-calcpro.r29 .sod29-calcpro-views > summary { min-inline-size:72px; padding-inline:8px }
 }

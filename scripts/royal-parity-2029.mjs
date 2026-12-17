@@ -289,6 +289,9 @@ function familiesCompare() {
   const noiseFile = opt("noise"); const base2 = noiseFile ? JSON.parse(fs.readFileSync(noiseFile, "utf8")) : null;
   const noisy = (key, field, items) => { const o = base2?.probes?.[key]; if (!o || o.discovered === null) return new Set(); const other = field === "links" ? o.content?.links : o.ui?.controls; const d = setDiff(items, other || []); return new Set([...d.removed, ...d.added]); };
   const noiseLog = [];
+  // --also-candidate a.json,b.json: more captures of the SAME candidate. Live items (rotating samples) count as removed only when they are absent in ALL candidate captures; a persistent removal still blocks.
+  const alsoFiles = (opt("also-candidate") || "").split(",").filter(Boolean).map((f) => JSON.parse(fs.readFileSync(f, "utf8")));
+  const seenElsewhere = (key, field, item) => alsoFiles.some((c) => { const q = c.probes?.[key]; const list = field === "links" ? q?.content?.links : q?.ui?.controls; return Array.isArray(list) && list.includes(item); });
   let approvals = []; try { approvals = JSON.parse(fs.readFileSync("docs/reviews/royal-unified-preview-20261217/parity-approvals.json", "utf8")).approvals || []; } catch {}
   const idOk = (a) => /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL";
   // "control-all": one exact control name approved for every probe (a shared-frame control that moved), never a pattern; the moved capability is proven separately by the actions parity.
@@ -306,7 +309,7 @@ function familiesCompare() {
     if (a.finalPath !== b.finalPath) blockers.push({ key, kind: "address.changed", base: a.finalPath, candidate: b.finalPath });
     const nl = noisy(key, "links", a.content.links); const nc = noisy(key, "controls", a.ui.controls);
     if (nl.size || nc.size) noiseLog.push({ key, links: [...nl], controls: [...nc] });
-    const links = setDiff(a.content.links, b.content.links); links.removed = links.removed.filter((x) => !nl.has(x)); links.added = links.added.filter((x) => !nl.has(x));
+    const links = setDiff(a.content.links, b.content.links); links.removed = links.removed.filter((x) => !nl.has(x) && !seenElsewhere(key, "links", x)); links.added = links.added.filter((x) => !nl.has(x));
     if (links.removed.length) blockers.push({ key, kind: "links.removed", removed: links.removed });
     if (links.added.length) deltas.push({ key, kind: "links.added", added: links.added });
     // A control survives a change of its accessible name that only adds/removes digits or separators (e.g. a chip that now also announces its value).
@@ -314,7 +317,7 @@ function familiesCompare() {
     const candSquashed = b.ui.controls.map(squash);
     const controls = setDiff(a.ui.controls, b.ui.controls);
     controls.removed = controls.removed.filter((c) => !candSquashed.some((x) => x === squash(c) || x.includes(squash(c)) || (x.length > 6 && squash(c).includes(x))));
-    const lostControls = controls.removed.filter((c) => !nc.has(c) && !approvedControl(key, c));
+    const lostControls = controls.removed.filter((c) => !nc.has(c) && !approvedControl(key, c) && !seenElsewhere(key, "controls", c));
     if (lostControls.length) blockers.push({ key, kind: "controls.removed", removed: lostControls });
     if (controls.added.length) deltas.push({ key, kind: "controls.added", added: controls.added });
     if (b.errors.length > a.errors.length) blockers.push({ key, kind: "pageerrors.increased", base: a.errors, candidate: b.errors });
@@ -334,7 +337,13 @@ function familiesCompare() {
   for (const key of Object.keys(base.interactions || {})) for (const [label, a] of Object.entries(base.interactions[key])) {
     const b = cand.interactions?.[key]?.[label]; const k = `interaction/${key}/${label}`;
     if (!b) { blockers.push({ key: k, kind: "interaction-missing" }); continue; }
-    if (a.present && !b.present) { blockers.push({ key: k, kind: "bar-control.removed" }); continue; }
+    if (a.present && !b.present) {
+      // An exact approval may move a bar control into another bar control (337, v14 §1: share moved to עוד); the capability must then be listed inside that control's opened panel.
+      const mv = approvals.find((x) => idOk(x) && x.kind === "bar-control" && x.label === label && x.movedTo);
+      const inside = mv ? (cand.interactions?.[key]?.[mv.movedTo]?.opened || []).some((c) => String(c).includes(label)) : false;
+      if (!(mv && inside)) blockers.push({ key: k, kind: "bar-control.removed", ...(mv ? { movedTo: mv.movedTo, foundInside: false } : {}) });
+      continue;
+    }
     if (a.present) {
       if (a.expanded !== b.expanded) blockers.push({ key: k, kind: "expanded.changed", base: a.expanded, candidate: b.expanded });
       // Live items inside an opened panel (findings, arrivals, counters) rotate: only the static controls (short labels, no digits) are compared.
