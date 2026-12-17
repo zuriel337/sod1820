@@ -92,6 +92,7 @@ test("uniform instructions: GPT, Codex, Work and Claude read the SAME block (byt
   assert.match(blocks[0], /EXTEND_EXISTING/);
   assert.match(blocks[0], /אישור מרוכז אחד/);
   assert.match(blocks[0], /6\. \*\*עיצוב:\*\*[\s\S]*§12\.1\.1[\s\S]*אינו אישור שחרור/, "the sixth rule points at Design V2 §12.1.1 and does not duplicate it");
+  assert.match(blocks[0], /7\. \*\*Royal Foundation:\*\*[\s\S]*royal-parity-337[\s\S]*אישור ZURIEL מדויק/, "the seventh rule: the live library first; a design approval is not an approval to change SEO, engines or results");
   assert.equal(spawnSync("node", ["scripts/closure-gate-2029.mjs", "--reuse", "zzqqxx-no-such-topic"], { encoding: "utf8" }).status, 0);
   assert.ok(blocks[0].length < 1500, "short on purpose: it is read at the start of every session");
 });
