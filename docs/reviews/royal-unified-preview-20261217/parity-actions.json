@@ -1,0 +1,323 @@
+{
+  "$comment": "DESIGN IN PLACE (ZURIEL 337, cc9a1ef2): 'prove the original action executes, not only that the control appears'. Each action is performed on the baseline and on the candidate (guest, read-only guard: every write is aborted and listed as an attempt). What is compared is the OUTCOME (what opens, the address, the server calls it tried to make), never the label. Steps may differ per side only where the approved UI moved the control (bar order, approved names). Registered/admin actions are listed under roles and run only in the isolated QA environment.",
+  "viewport": {
+    "width": 1440,
+    "height": 900
+  },
+  "actions": [
+    {
+      "id": "number-method-select",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-method-card",
+            "nth": 1
+          }
+        ]
+      },
+      "observe": {
+        "pressed": ".sod29-number-v10-method-card[aria-pressed=true]"
+      }
+    },
+    {
+      "id": "number-how-we-calculated",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-calculation-card"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-method-inspector"
+        ]
+      }
+    },
+    {
+      "id": "number-zero-how-we-calculated",
+      "path": "/number/0",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-calculation-card"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-v10-calculation-card"
+        ]
+      }
+    },
+    {
+      "id": "number-ai-analysis-open",
+      "path": "/number/358",
+      "steps": {
+        "base": [
+          {
+            "click": "button:has-text('ניתוח AI')"
+          }
+        ],
+        "candidate": [
+          {
+            "click": "button.rf-intelligence"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-ai-analysis"
+        ],
+        "buttons": ".sod29-number-ai-analysis button"
+      }
+    },
+    {
+      "id": "number-ai-analysis-run",
+      "path": "/number/358",
+      "steps": {
+        "base": [
+          {
+            "click": "button:has-text('ניתוח AI')"
+          },
+          {
+            "click": ".sod29-number-ai-analysis button:has-text('ניתוח מהיר')"
+          }
+        ],
+        "candidate": [
+          {
+            "click": "button.rf-intelligence"
+          },
+          {
+            "click": ".sod29-number-ai-analysis button:has-text('ניתוח מהיר')"
+          }
+        ]
+      },
+      "observe": {
+        "attempts": "functions/v1|rpc/"
+      }
+    },
+    {
+      "id": "number-ask-raziel",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": "button:has-text('שאל את רזיאל')"
+          }
+        ]
+      },
+      "observe": {
+        "attempts": "functions/v1|rpc/",
+        "path": true
+      }
+    },
+    {
+      "id": "calculator-families-tab",
+      "path": "/2029/calculator?q=%D7%9E%D7%A9%D7%99%D7%97",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-calcpro-tabs [role=tab]:text-is('משפחות')"
+          }
+        ]
+      },
+      "observe": {
+        "attr": {
+          "sel": "[data-experience-surface=calculator-pro-2029]",
+          "name": "data-calculator-view"
+        },
+        "count": ".sod29-calcpro-tile"
+      }
+    },
+    {
+      "id": "calculator-ledger-tab",
+      "path": "/2029/calculator?q=%D7%9E%D7%A9%D7%99%D7%97",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-calcpro-tabs [role=tab]:text-is('פנקס')"
+          }
+        ]
+      },
+      "observe": {
+        "attr": {
+          "sel": "[data-experience-surface=calculator-pro-2029]",
+          "name": "data-calculator-view"
+        }
+      }
+    },
+    {
+      "id": "bar-gimatria",
+      "path": "/2029",
+      "steps": {
+        "base": [
+          {
+            "click": ".sod29-command-island button[aria-label^='עוד']"
+          },
+          {
+            "click": "[data-royal-tile=number]"
+          }
+        ],
+        "candidate": [
+          {
+            "click": ".sod29-command-island .sod29-dock-gimatria"
+          }
+        ]
+      },
+      "observe": {
+        "path": true,
+        "attempts": "rpc/"
+      }
+    },
+    {
+      "id": "share-window",
+      "path": "/2029/posts",
+      "steps": {
+        "base": [
+          {
+            "click": ".sod29-command-island .sod29-dock-share"
+          }
+        ],
+        "candidate": [
+          {
+            "click": ".sod29-command-island button[aria-label^='עוד']"
+          },
+          {
+            "click": "[data-royal-tile=share]"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          "[data-more-panel=share]"
+        ],
+        "buttons": "[data-more-panel=share] button, [data-more-panel=share] a"
+      }
+    },
+    {
+      "id": "number-method-pane-calc",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-calculation-card"
+          }
+        ],
+        "base": [
+          {
+            "click": ".sod29-number-method-inspector [role=tab]:has-text(\"חישוב\")"
+          }
+        ],
+        "candidate": [
+          {
+            "click": ".rf-tabs [role=tab]:has-text(\"המחשה\")"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-method-inspector-head small",
+          ".sod29-number-method-result-note"
+        ]
+      }
+    },
+    {
+      "id": "number-method-pane-learn",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-calculation-card"
+          }
+        ],
+        "base": [
+          {
+            "click": ".sod29-number-method-inspector [role=tab]:has-text(\"למד\")"
+          }
+        ],
+        "candidate": [
+          {
+            "click": ".rf-tabs [role=tab]:has-text(\"הבנה\")"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-method-learn"
+        ]
+      }
+    },
+    {
+      "id": "number-method-pane-raziel",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-calculation-card"
+          }
+        ],
+        "base": [
+          {
+            "click": ".sod29-number-method-inspector [role=tab]:has-text(\"רזיאל\")"
+          }
+        ],
+        "candidate": [
+          {
+            "click": ".rf-tabs [role=tab]:has-text(\"חיבורים\")"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-method-raziel-mini"
+        ],
+        "buttons": ".sod29-number-core2029-raziel-actions button"
+      }
+    },
+    {
+      "id": "number-method-pane-worlds",
+      "path": "/number/358",
+      "steps": {
+        "both": [
+          {
+            "click": ".sod29-number-v10-calculation-card"
+          }
+        ],
+        "base": [
+          {
+            "click": ".sod29-number-method-inspector [role=tab]:has-text(\"עולמות\")"
+          }
+        ],
+        "candidate": [
+          {
+            "click": ".rf-tabs [role=tab]:has-text(\"חיבורים\")"
+          }
+        ]
+      },
+      "observe": {
+        "visible": [
+          ".sod29-number-core2029-world-grid"
+        ]
+      }
+    }
+  ],
+  "roles": {
+    "registered": [
+      "number-save-unsave",
+      "calculator-save",
+      "comment-post",
+      "like",
+      "notification-open",
+      "profile-edit"
+    ],
+    "admin": [
+      "admin-closed-destinations",
+      "lock-states",
+      "control-console-open"
+    ]
+  },
+  "_note_pane_mapping": "Inspector panes: main has 4 tabs (חישוב/למד/רזיאל/עולמות); the Royal inspector has 3 (המחשה/הבנה/חיבורים) with the Raziel micro folded into חיבורים. Each pane's capability is probed per side; the tab count itself is not an outcome."
+}

@@ -352,6 +352,61 @@ function familiesCompare() {
   process.exit(blockers.length ? 1 : 0);
 }
 
+// ACTIONS parity (ZURIEL 337, cc9a1ef2): the original action must EXECUTE, not only appear. Guest, read-only guard, per side; outcome signature compared.
+async function actionsRun() {
+  const { chromium } = await loadPlaywright(); const origin = opt("origin"); const side = opt("side"); const out = opt("out");
+  const only = opt("only") ? new Set(opt("only").split(",")) : null;
+  const manifest = JSON.parse(fs.readFileSync("docs/reviews/royal-unified-preview-20261217/parity-actions.json", "utf8"));
+  const browser = await chromium.launch(); const record = { side, origin, actions: {} };
+  for (const a of manifest.actions) {
+    if (only && !only.has(a.id)) continue;
+    const audit = { blocked: [] }; const seen = [];
+    const context = await browser.newContext({ viewport: manifest.viewport, locale: "he-IL" });
+    await context.addInitScript(() => { try { localStorage.setItem("sod2029:theme-preset", "dark"); localStorage.setItem("sod2029:theme-preset-seeded", "1"); } catch {} });
+    await guard(context, origin, audit);
+    const page = await context.newPage(); const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 120)));
+    page.on("request", (r) => { const u = new URL(r.url()); if (/\/(?:functions\/v1|rest\/v1\/rpc)\//.test(u.pathname)) seen.push(`${r.method()} ${u.pathname.replace(/^.*?(functions\/v1\/|rest\/v1\/rpc\/)/, "$1")}`); });
+    await page.goto(origin + a.path, { waitUntil: "load", timeout: 60000 }).catch(() => {});
+    await page.waitForSelector("h1, main", { timeout: 15000 }).catch(() => {}); await page.waitForTimeout(6000);
+    const before = seen.length; const result = { steps: [], error: null };
+    for (const st of [...(a.steps.both || []), ...(a.steps[side] || [])]) {
+      try { const loc = page.locator(st.click).nth(st.nth || 0); await loc.waitFor({ state: "visible", timeout: 20000 }); await loc.click({ timeout: 10000 }); await page.waitForTimeout(2500); result.steps.push("ok"); }
+      catch (e) { result.steps.push("fail"); result.error = String(e).split("\n")[0].slice(0, 140); break; }
+    }
+    const o = a.observe || {}; const obs = {};
+    if (o.visible) obs.visible = Object.fromEntries(await Promise.all(o.visible.map(async (sel) => [sel, await page.locator(sel).first().isVisible().catch(() => false)])));
+    if (o.pressed) obs.pressedCount = await page.locator(o.pressed).count();
+    if (o.count) obs.count = (await page.locator(o.count).count()) > 0;
+    if (o.tabs) obs.tabs = await page.locator(o.tabs).count();
+    if (o.buttons) obs.buttons = (await page.locator(o.buttons).evaluateAll((els) => els.map((e) => (e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40)).filter(Boolean))).length;
+    if (o.attr) obs.attr = await page.locator(o.attr.sel).first().getAttribute(o.attr.name).catch(() => null);
+    if (o.path) obs.path = await page.evaluate(() => location.pathname.replace(/^\/2029/, ""));
+    if (o.attempts) { const re = new RegExp(o.attempts); obs.attempts = [...new Set([...seen.slice(before), ...audit.blocked.map((b) => b.replace(/^[A-Z]+ https?:\/\/[^/]+\//, "$&"))].filter((x) => re.test(x) && !/ingest_event|link_identity|track_visit|research_pulse_2029|record_event|page_view/.test(x)).map((x) => x.replace(/^(\w+) https?:\/\/[^/]+\//, "$1 ")))].sort(); }
+    record.actions[a.id] = { ...result, observed: obs, pageErrors: errors };
+    await context.close();
+  }
+  await browser.close();
+  if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(record, null, 2)); }
+  for (const [id, r] of Object.entries(record.actions)) console.log(`${r.steps.every((x) => x === "ok") ? "RAN " : "FAIL"} ${id} ${JSON.stringify(r.observed).slice(0, 200)}${r.error ? " :: " + r.error : ""}`);
+}
+function actionsCompare() {
+  const base = JSON.parse(fs.readFileSync(args[1], "utf8")); const cand = JSON.parse(fs.readFileSync(args[2], "utf8"));
+  const blockers = [];
+  for (const [id, a] of Object.entries(base.actions)) {
+    const b = cand.actions[id];
+    if (!b) { blockers.push({ id, kind: "action-missing" }); continue; }
+    if (!a.steps.every((x) => x === "ok")) { blockers.push({ id, kind: "baseline-action-did-not-run", error: a.error }); continue; }
+    if (!b.steps.every((x) => x === "ok")) { blockers.push({ id, kind: "candidate-action-cannot-run", error: b.error }); continue; }
+    if (JSON.stringify(a.observed) !== JSON.stringify(b.observed)) blockers.push({ id, kind: "outcome-differs", base: a.observed, candidate: b.observed });
+    if (b.pageErrors.length > a.pageErrors.length) blockers.push({ id, kind: "page-errors", candidate: b.pageErrors });
+  }
+  const out = opt("out"); const report = { actions: Object.keys(base.actions).length, blockers, verdict: blockers.length ? "BLOCKED" : "ACTIONS PARITY (guest, local server)" };
+  if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(report, null, 2)); }
+  console.log(`actions verdict: ${report.verdict} · ${report.actions} actions · blockers ${blockers.length}`);
+  for (const x of blockers) console.log(" BLOCKER", JSON.stringify(x).slice(0, 400));
+  process.exit(blockers.length ? 1 : 0);
+}
+
 if (mode === "census") {
   // Functional preservation + page families (static, two git refs, no network). See scripts/royal-parity-census-2029.mjs.
   const { census } = await import("./royal-parity-census-2029.mjs");
@@ -361,7 +416,9 @@ if (mode === "census") {
   console.log(`census ${result.base}..${result.head}: routes ${result.routesBase}->${result.routesHead} · shared files ${result.sharedFiles} (changed ${result.sharedChanged.length}) · affected families ${result.affectedFamilies.length}`);
   console.log(JSON.stringify(blockers));
   process.exit(0);
-} else if (mode === "urls") {
+} else if (mode === "actions") await actionsRun();
+else if (mode === "actions-compare") actionsCompare();
+else if (mode === "urls") {
   // The address inventory (every URL class the sitemaps and redirects publish) against the router and the page families. Static, two git refs.
   const { urlInventory } = await import("./royal-parity-census-2029.mjs");
   const result = urlInventory({ base: opt("base", "origin/main"), head: opt("head", "HEAD") });

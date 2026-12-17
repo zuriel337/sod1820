@@ -108,7 +108,7 @@ function MethodInspector({
 
     {tab === "worlds" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-worlds`} className="sod29-number-method-inspector-pane">
       <MethodLens2029 selection={methodLensSelection} compact onOpenExpression={onMethodLensExpression} />
-      {onRazielAction ? <details>
+      {onRazielAction ? <details open>
         <summary>רזיאל</summary>
       <div className="sod29-number-method-raziel-mini">
         <div className="orb" aria-hidden="true"><i /></div>
