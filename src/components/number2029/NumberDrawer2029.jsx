@@ -1,3 +1,6 @@
+import { buildCalculator2029FastPreview } from "../../lib/research/calculator2029FastPreview.js";
+import { buildEnglishLaneRows } from "../../lib/research/calculator2029English.js";
+import { MethodSymbol } from "./RoyalMethods2029.jsx";
 import { traceNumber, isVerifiedMethodTrace } from "../../lib/research/gematriaTracePresentation.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -104,6 +107,14 @@ function ReaderDrawer({
 
   const [root, setRoot] = useState(initialRoot);
   const [input, setInput] = useState(initialExpression || (targetNumber != null ? String(targetNumber) : ""));
+  // The draft stays local. Only submission or an explicit transfer reaches the reader.
+  const [editing, setEditing] = useState(false);
+  const draftMethods = useMemo(() => {
+    if (!editing || !clean(input)) return [];
+    const info = classifyCalculatorInput(input);
+    if (info.hebrewApplicable) return buildCalculator2029FastPreview(input).methods.slice(0, 6);
+    return info.englishApplicable ? buildEnglishLaneRows(input) : [];
+  }, [editing, input]);
   const [expression, setExpression] = useState(initialExpression);
   const [surfaceMode, setSurfaceMode] = useState(initialExpression ? "focus" : "number");
   const [originFocus, setOriginFocus] = useState(() => initialExpression ? {
@@ -141,6 +152,7 @@ function ReaderDrawer({
     const nextExpression = requestedExpression || (targetNumber == null ? contextExpression : "");
     const nextMethodKey = targetMethodKey || clean(context?.selection?.method);
     setExpression(nextExpression);
+    setEditing(false);
     setInput(nextExpression || (nextRoot != null ? String(nextRoot) : ""));
     setSelectedMethodKey(nextMethodKey);
     setSurfaceMode(nextExpression ? "focus" : "number");
@@ -509,9 +521,10 @@ function ReaderDrawer({
     }
   };
 
-  const resolveInputValue = (rawValue) => {
+  const resolveInputValue = (rawValue, method = "") => {
     const raw = clean(rawValue);
     if (!raw) return;
+    setEditing(false);
     setInput(raw);
     if (/^\d+$/.test(raw) && Number.isSafeInteger(Number(raw))) {
       if (Number.isSafeInteger(root) && Number(raw) !== root) onStep("root_change");
@@ -523,11 +536,11 @@ function ReaderDrawer({
     }
     setExpression(raw);
     setSurfaceMode("focus");
-    setSelectedMethodKey("");
+    setSelectedMethodKey(method);
     // The profile effect owns the request and its cleanup, including
     // resubmission of the same text. No second await can restore an old root.
     setRoot(null);
-    setOriginFocus({ expression: raw, methodKey: null, root: null });
+    setOriginFocus({ expression: raw, methodKey: method || null, root: null });
     setProfileAttempt(attempt => attempt + 1);
   };
 
@@ -651,7 +664,7 @@ function ReaderDrawer({
     return <div className="sod29-number-drawer-empty">
       <strong>מספר / ביטוי</strong>
       <p>בחר מספר או ביטוי בעמוד, או הקלד כאן.</p>
-      <form onSubmit={commitInput}><input value={input} onChange={(event) => setInput(event.target.value)} placeholder="התגלות · 1237" /><button type="submit">פתח</button></form>
+      <form onSubmit={commitInput}><input value={input} onChange={(event) => { setEditing(true); setInput(event.target.value); }} placeholder="התגלות · 1237" /><button type="submit">פתח</button></form>
     </div>;
   }
 
@@ -677,13 +690,20 @@ function ReaderDrawer({
     </div>
 
     <form className="sod29-number-drawer-search" onSubmit={commitInput}>
-      <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" dir="auto" />
+      <input value={input} onChange={(event) => { setEditing(true); setInput(event.target.value); }} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" dir="auto" />
       <button type="submit">פתח</button>
     </form>
 
+    {draftMethods.length ? <div className="rf-draft" aria-label="חישוב מיידי" data-preview-only="true">
+      <small>תצוגה מיידית · לחצו על פתח לבדיקת השיטות</small>
+      {draftMethods.map(method => <span key={method.methodKey}>
+        <MethodSymbol methodKey={method.methodKey} />
+        {method.displayLabel || method.label}<b>{method.computedValue ?? "—"}</b>
+      </span>)}
+    </div> : null}
     {dataState.loading || profileState.loading ? <div className="sod29-number-drawer-status">מחבר את ליבת המספר…</div> : null}
-    {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
-    {profileState.error ? <div className="sod29-number-drawer-status error">השיטות לא נטענו כרגע מהמנוע הקנוני.</div> : null}
+    {dataState.error ? <div className="sod29-number-drawer-status error">המספר לא נטען כרגע. אפשר לנסות שוב.</div> : null}
+    {profileState.error ? <div className="sod29-number-drawer-status error">השיטות לא נטענו כרגע. אפשר לנסות שוב.</div> : null}
 
     {surfaceMode === "focus" && clean(expression) && (traceNumber(activeResult) != null) ? <div role="group" aria-label="מיקוד הביטוי הנבחר" className="sod29-surface-context-expression sod29-number-drawer-identity"><span>{clean(expression)}</span><small>{selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey)}</small><b>{Number(activeResult)}</b></div> : null}
 
@@ -701,12 +721,14 @@ function ReaderDrawer({
       mode="drawer"
       traceState={traceState}
       traceDetail={trace}
-      onExpressionSelect={(phrase) => {
+      onExpressionSelect={(phrase, preferredMethod) => {
+        setEditing(false);
         setExpression(phrase);
         setInput(phrase);
         setSurfaceMode("focus");
-        if (regularProfile?.methodKey) setSelectedMethodKey(regularProfile.methodKey);
+        setSelectedMethodKey(preferredMethod || regularProfile?.methodKey || "רגיל");
       }}
+      onTransfer={resolveInputValue}
       onResolveQuery={resolveInputValue}
       onMethodSelect={selectMethod}
       onOpenCrossing={(crossing) => razielIntent("explain_crossing", { kind: "crossing", partner: crossing?.partner || null, methods: crossing?.methods || [] })}

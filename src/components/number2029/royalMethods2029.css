@@ -1,0 +1,111 @@
+/* e5012821 · 841 family hues and 666 disclosure geometry. Scoped to existing route chunks. */
+.rf-pair, .rf-panel, .rf-inspect, .rf-room { min-inline-size:0; overflow-wrap:anywhere }
+.rf-pair { position:relative; display:grid; grid-template-columns:minmax(0,1fr); --rf-hue:207 }
+[data-rf-family=depth] { --rf-hue:270 }
+[data-rf-family=composite] { --rf-hue:333 }
+:is([data-rf-method^="מילוי"],[data-rf-method="רגיל+מילוי"]) { --rf-hue:174 }
+:is([data-rf-method^="מסתתר"],[data-rf-method="רגיל+מסתתר"]) { --rf-hue:285 }
+:is([data-rf-method="קדמי"],[data-rf-method^="משולש"],[data-rf-method="רגיל+משולש"]) { --rf-hue:222 }
+:is([data-rf-method^="ריבוע"],[data-rf-method="הכפלה"]) { --rf-hue:340 }
+:is([data-rf-method="גדול"],[data-rf-method="אות רבתי"]) { --rf-hue:29 }
+.rf-method-symbol { width:23px; height:23px; color:var(--s29-accent); margin-inline:auto; flex:none }
+.rf-pair .rf-strip {
+  position:absolute; inset:auto 3px 0; min-width:0; height:24px; min-height:24px; padding:0; margin:0;
+  color:var(--s29-muted); background:none; display:flex; align-items:center; justify-content:center; gap:3px;
+  border:0; box-shadow:none; border-radius:0 0 14px 14px; cursor:pointer;
+}
+.rf-strip::before,.rf-strip::after {content:""; width:22%; height:1px; background:linear-gradient(90deg,transparent,currentColor,transparent)}
+.rf-strip[aria-expanded=true] svg { transform:rotate(180deg) }
+.rf-pair .rf-strip:is(:hover,:focus-visible,[aria-expanded=true]) { color:var(--s29-accent); background:linear-gradient(transparent,#66aaff25) }
+.sod29-calcpro .sod29-calcpro-grid.is-classic { grid-auto-flow:row dense; gap:6px }
+.sod29-number-core2029 .sod29-number-v10-more-methods-panel { max-height:none; overflow:visible }
+.sod29-number-core2029 :is(.sod29-number-v10-more-methods-panel,.sod29-number-v10-method-grid),
+.sod29-calcpro .sod29-calcpro-grid.is-classic {
+  grid-template-columns:repeat(auto-fit,minmax(min(104px,31%),1fr));
+}
+.sod29-number-core2029 .rf-pair .sod29-number-v10-method-card,
+.sod29-calcpro .is-classic .rf-pair .sod29-calcpro-tile {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  min-width:0; width:100%; height:auto; min-height:94px; border-radius:15px; gap:2px; padding:6px 3px;
+}
+.sod29-number-core2029 .rf-pair:has(.rf-strip) .sod29-number-v10-method-card,
+.sod29-calcpro .is-classic .rf-pair:has(.rf-strip) .sod29-calcpro-tile { padding-bottom:24px }
+.sod29-calcpro .is-classic .rf-pair .sod29-calcpro-tile span,
+.sod29-number-core2029 .rf-pair .sod29-number-v10-method-card span {
+  font-size:clamp(12px,3.45vw,15px); line-height:1.2; white-space:normal; overflow-wrap:anywhere; max-width:100%;
+}
+.rf-pair :is(.sod29-number-v10-method-card,.sod29-calcpro-tile) strong {
+  font-size:clamp(17px,5vw,23px); color:var(--r29-gold-ink,var(--s29-accent)); max-width:100%;
+}
+:is([data-rf-look=sapphire],.sod29-calcpro.r29,.sod29-community-calc-method) [data-rf-method] > :first-child,
+.sod29-community-calc-method[data-rf-method] > button {
+  --j:hsl(var(--rf-hue,207) 85% 55%);
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--j) 26%,transparent),transparent 73%),color-mix(in srgb,var(--j) 9%,var(--s29-panel));
+  border-color:color-mix(in srgb,var(--j) 48%,var(--s29-line));
+}
+[data-frame-theme-preset=dark] :is([data-rf-look=sapphire],.sod29-calcpro.r29) .rf-pair > :first-child,
+[data-frame-theme-preset=dark] .sod29-community-calc-method[data-rf-method] > button {
+  --h:var(--rf-hue,207);
+  background:radial-gradient(ellipse at 54% 3%,hsla(var(--h),100%,64%,.38),transparent 61%),linear-gradient(142deg,hsl(var(--h),73%,22%),hsl(var(--h),78%,10%));
+  box-shadow:inset 0 1px 1px #ffffff56,inset 0 -6px 17px #06072360,0 3px 11px hsla(var(--h),89%,40%,.12);
+  color:#f5f7ff;
+}
+[data-frame-theme-preset=dark] [data-rf-method] :is(.rf-method-symbol,span,small,.rf-strip) {color:hsl(var(--rf-hue,207),100%,87%)}
+[data-frame-theme-preset=dark] [data-rf-method] strong,
+[data-frame-theme-preset=dark] [data-rf-look=sapphire] .sod29-number-value {color:#ffe09a; text-shadow:0 0 24px #ffbb5144}
+.rf-pair > .is-active,.rf-pair:has([aria-expanded=true]) > :first-child,.sod29-community-calc-method.is-selected > button {
+  outline:2px solid var(--r29-gold-ink,var(--s29-accent)); outline-offset:-2px;
+}
+[data-rf-look=sapphire] :is(.sod29-number-v10-identity,.sod29-number-v10-crossing) {
+  background:radial-gradient(ellipse at 75% 20%,#228bff30,transparent 68%),linear-gradient(130deg,#8846dd20,#04bbd915),var(--s29-panel);
+}
+.rf-looks,.rf-tabs,.rf-panel footer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+.rf-looks { flex:none; max-width:100% }
+.rf-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:6px }
+.rf-tabs button,.rf-panel footer button,.rf-looks button,.rf-panel header button,.rf-room select {
+  display:flex; align-items:center; justify-content:center; text-align:center; color:var(--s29-ink); background:var(--s29-panel);
+  border:1px solid var(--s29-line); border-radius:11px; font:inherit; cursor:pointer; min-width:0; min-height:44px; padding:4px 8px;
+}
+.rf-panel header button { min-width:44px }
+.rf-tabs [aria-selected=true],.rf-looks [aria-pressed=true] { border-color:var(--s29-accent); box-shadow:inset 0 0 16px #388eff36 }
+.rf-panel,.rf-room { grid-column:1/-1; padding:10px; border:1px solid var(--s29-line); border-radius:17px; background:radial-gradient(ellipse at top,#388eff25,transparent 68%),var(--s29-panel); scroll-margin-block:100px }
+.rf-panel > header { display:flex; align-items:center; justify-content:space-between }
+.rf-panel > footer { margin-block-start:10px }
+.rf-panel [role=tabpanel] { min-width:0 }
+.rf-room select { width:100%; margin-bottom:10px }
+.rf-room > small { display:block; text-align:center }
+.sod29-number-core2029 .rf-inspect { grid-column:1/-1 }
+.sod29-number-core2029 .sod29-number-v10-research-grid { grid-template-columns:minmax(0,1fr) }
+.sod29-number-core2029 .rf-intelligence { background:linear-gradient(130deg,#372451,#48286e); border:1px solid #a184cc; color:#f5ebff }
+.sod29-calcpro .sod29-calcpro-tabs { display:flex; flex-wrap:wrap; gap:3px }
+.sod29-calcpro .sod29-calcpro-tabs button { flex:1; padding-inline:6px }
+@media (prefers-reduced-motion:no-preference) {
+  .rf-panel {animation:rf-open .25s ease-out}
+  .rf-strip svg {transition:transform .22s}
+  @keyframes rf-open {from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none}}
+}
+.rf-product { padding:8px; margin-block:10px; border-radius:12px; background:color-mix(in srgb,var(--s29-accent) 8%,transparent); overflow-wrap:anywhere }
+.rf-product label,.rf-product summary { display:inline-flex; align-items:center; gap:8px; padding:6px; cursor:pointer }
+.rf-product select { color:var(--s29-ink); background:var(--s29-panel); border-radius:10px; min-height:40px; padding:4px 8px; border:1px solid var(--s29-line) }
+.rf-product footer { display:grid; gap:5px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.rf-product :is(a,button) { display:flex; align-items:center; justify-content:center; text-align:center; padding:6px; font:inherit; font-weight:600; color:var(--s29-ink); background:var(--s29-panel); border:1px solid var(--s29-line); border-radius:11px; min-height:44px; cursor:pointer }
+.rf-draft { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+.rf-draft > small {grid-column:1/-1}
+.rf-draft > span {display:grid; text-align:center; background:var(--s29-panel); border:1px solid var(--s29-line); border-radius:14px; padding:6px; overflow-wrap:anywhere}
+.rf-draft b {color:var(--s29-accent);font-size:20px}
+.rf-heading { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:17px; color:inherit }
+.rf-heading svg { width:35px; height:35px; color:#cfadff; filter:drop-shadow(0 0 8px #a865ff7a) }
+.sod29-root :is(.sod29-calcpro-ai,.sod29-number-ai-analysis) { background:radial-gradient(ellipse at top right,#8a47e235,transparent 70%),var(--s29-panel); border:1px solid #ab83df80; border-radius:18px; padding:12px }
+.sod29-root[data-frame-theme-preset=dark] .rf-heading {color:#eddbff}
+.sod29-root .rf-panel {scroll-margin-block-start:clamp(118px,42vh,372px)}
+
+.rf-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; grid-column:1/-1 }
+.rf-choices button { min-width:0; overflow-wrap:anywhere; min-height:44px }
+.rf-product button,.rf-product a { min-width:0; overflow-wrap:anywhere }
+.rf-cut { margin-block-start:6px; text-align:center }
+.rf-cut > button { width:100% }
+.sod29-root .rf-panel .sod29-number-method-inspector-head { grid-template-columns:auto minmax(0,1fr) auto }
+.sod29-root .rf-panel .sod29-number-method-inspector-head > :first-child { max-width:40px }
+.sod29-root .rf-panel .sod29-number-method-inspector { border:0; padding:0; background:none }
+.sod29-root .rf-panel .sod29-number-method-inspector-pane { min-width:0; padding:4px }
+.sod29-root .rf-panel .sod29-number-method-inspector-pane > .sod29-number-method-calc-line { display:none }

@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { buildMethodProduct, productToInput } from "../src/lib/research/methodProductExpansion2029.js";
+import { buildNumberCoreProjection } from "../src/lib/research/numberCoreProjection.js";
+import { matchingPanel, numberOrPhrase, panelAt, panelLocation, royalView } from "../src/lib/research/royalSelection2029.js";
+import { buildCalculatorNumberNavigation } from "../src/lib/research/calculator2029Model.js";
+
+test("a pane is scoped to the exact settled selection and carries no input in its fragment", () => {
+  const selection = { expression: "משיח", methodKey: "מילוי", resultValue: 878 };
+  const panel = { ...selection, tab: "learn" };
+  assert.equal(matchingPanel(selection, panel), true);
+  for (const patch of [{ expression:"אור" }, { methodKey:"רגיל" }, { resultValue:123 }, { previewOnly:true }]) {
+    assert.equal(matchingPanel({ ...selection, ...patch }, panel), false);
+  }
+  const here = { pathname:"/gematria", search:"?q=one&m=two&access_token=private" };
+  const nav = buildCalculatorNumberNavigation(selection, panelLocation(here, panel.tab));
+  const target = new URL(nav.context.returnTo.href, "https://sod1820.co.il");
+  assert.equal(target.searchParams.has("access_token"), false);
+  assert.equal(panelAt(target.hash), panel.tab);
+  assert.equal(panelAt("#method-panel-unknown"), null);
+  assert.equal(panelLocation({ ...here, hash:"#old" }, panel.tab).hash, "#old");
+  assert.equal(panelLocation(here, "private").hash, undefined);
+});
+
+test("classic and existing ledger deep links remain addressable", () => {
+  assert.deepEqual(["classic","space","balance","revelation","ledger","tiles","x"].map(royalView),
+    ["classic","space","tiles","revelation","ledger","tiles","classic"]);
+});
+
+test("the public input keeps number and expression separate without a fixture list", () => {
+  assert.deepEqual(numberOrPhrase("אור 519  חדש"), {number:"519", phrase:"אור חדש"});
+  for (const text of ["משיח","1017","א 123 ב 12","א 9007199254740993"]) assert.equal(numberOrPhrase(text), null);
+});
+
+function proof(method_key, input, result, steps) {
+  return { input, method_key, result, steps, verification:{parity:true,canonical_value:result,trace_value:result} };
+}
+
+test("verified per-word square resets; stale/corrupt traces and numerical triangles cannot transfer prefixes", () => {
+  const trace = proof("ריבוע","אב גד",14,[
+    { steps:[{token:"א",prefix_subtotal:1},{token:"ב",prefix_subtotal:3}] },
+    { steps:[{token:"ג",prefix_subtotal:3},{token:"ד",prefix_subtotal:7}] },
+  ]);
+  trace.semantics={per_word_reset:true};
+  const input = { methodKey:"ריבוע",expression:trace.input,value:14,trace };
+  assert.equal(productToInput(buildMethodProduct(input), {rowId:"row-2"}).text,"ג");
+  for(const delta of [{input:"גד אב"},{verification:null},{semantics:null},{steps:trace.steps.slice(1)}]) {
+    assert.equal(productToInput(buildMethodProduct({...input,trace:{...trace,...delta}})),null);
+  }
+  assert.equal(productToInput(buildMethodProduct({methodKey:"קדמי",expression:"משיח",value:1331})),null);
+});
+
+test("a substituted word follows the verified trace and a failed identity is not offered", () => {
+  const trace = proof("אטבח","משיח",202,Array.from("סןצב", (transformed_token,i)=>({token:"משיח"[i],transformed_token})));
+  const input={methodKey:trace.method_key, expression:trace.input,value:trace.result,trace};
+  assert.equal(productToInput(buildMethodProduct(input)).text,"סןצב");
+  assert.equal(productToInput(buildMethodProduct({...input,trace:null})),null);
+});
+
+test("the number page can expand meetings without changing the default or counting them as hidden crossings", () => {
+  const families = [{ method_key:"רגיל", phrases:["שלום על ישראל"] },
+    { method_key:"מילוי", phrases:Array.from({length:51},(_,i)=>"בדיקה"+i) }];
+  const args = { expression:"שלום על ישראל", root:1017, families };
+  assert.equal(buildNumberCoreProjection(args).crossings.length,12);
+  const rows = buildNumberCoreProjection({...args,meetingLimit:40}).crossings;
+  assert.equal(rows.length,40);
+  assert.ok(rows.every(r=>r.kind==="cross_method_intersection"));
+});
+
+test("the frozen artwork is not a method list and the app imports no review snapshots", () => {
+  const file = name => readFileSync(new URL("../src/"+name,import.meta.url),"utf8");
+  const marks=file("components/number2029/RoyalMethods2029.jsx");
+  assert.equal(new Set([...marks.matchAll(/": "(M[^"]+)"/g)].map(m=>m[1])).size,41);
+  for(const module of ["pages/Number2029Page.jsx","pages/CalculatorPro2029Page.jsx","pages/CommunityCalculator2029Page.jsx",
+    "components/number2029/NumberDrawer2029.jsx","components/number2029/NumberCore2029.jsx"]) {
+    assert.doesNotMatch(file(module),/bioRaw\.json|savedPages|registry846|window\.Shared|calc666/);
+  }
+});

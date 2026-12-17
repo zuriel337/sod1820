@@ -8,17 +8,11 @@ import MethodLens2029 from "../gematria2029/MethodLens2029.jsx";
 import { GemExpression2029, GemValue2029, CoverText2029 } from "../experience2029/GemOperand2029.jsx";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.js";
+import { numberOrPhrase } from "../../lib/research/royalSelection2029.js";
 import "./numberCore2029.css";
+import { RoyalHeading, MethodProduct, MethodStrip, MethodSymbol, MethodTabs } from "./RoyalMethods2029.jsx";
 
 const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
-
-// The embedded Number window inherits the same semantic palette as its Frame.
-const TABS = Object.freeze([
-  { key: "calc", label: "חישוב" },
-  { key: "learn", label: "למד" },
-  { key: "raziel", label: "רזיאל" },
-  { key: "worlds", label: "עולמות" },
-]);
 
 function publicMethodLabel(method) {
   return canonicalMethodPublicLabel({
@@ -48,6 +42,8 @@ function MethodInspector({
   onExpandRaziel,
   onOpenHeichal,
   onMethodLensExpression,
+  onTransfer,
+  anchor,
   onOpenMethodLesson,
   onClose,
 }) {
@@ -73,28 +69,7 @@ function MethodInspector({
       <button type="button" className="close" onClick={onClose} aria-label="סגור פירוט שיטה">×</button>
     </div>
 
-    <div className="sod29-number-method-inspector-tabs" role="tablist" aria-label="פירוט השיטה" onKeyDown={(event) => {
-      const current = TABS.findIndex((item) => item.key === tab);
-      const next = event.key === "Home" ? 0 : event.key === "End" ? TABS.length - 1
-        : event.key === "ArrowLeft" ? (current + 1) % TABS.length
-        : event.key === "ArrowRight" ? (current - 1 + TABS.length) % TABS.length : null;
-      if (next == null) return;
-      event.preventDefault();
-      setTab(TABS[next].key);
-      event.currentTarget.querySelectorAll('[role="tab"]')[next]?.focus();
-    }}>
-      {TABS.map((item) => <button
-        type="button"
-        role="tab"
-        id={`${inspectorId}-${item.key}`}
-        aria-controls={`${inspectorId}-panel`}
-        aria-selected={tab === item.key}
-        tabIndex={tab === item.key ? 0 : -1}
-        className={tab === item.key ? "is-active" : ""}
-        key={item.key}
-        onClick={() => setTab(item.key)}
-      >{item.label}</button>)}
-    </div>
+    <MethodTabs id={inspectorId} tab={tab} setTab={setTab} />
 
     {tab === "calc" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-calc`} className="sod29-number-method-inspector-pane">
       <div className="sod29-number-method-calc-line">
@@ -104,11 +79,12 @@ function MethodInspector({
       </div>
       <p>בחרו אות או צעד בהמחשה. בלשונית למד תמצאו הסבר ודוגמה עם הביטוי שלכם.</p>
       <div className="sod29-number-method-inspector-actions">
-        {method.computedValue == null ? <span className="sod29-number-method-result-note">נדרש הקשר לחישוב</span> : Number(method.computedValue) !== Number(projection.root)
+        {method.computedValue == null ? <span className="sod29-number-method-result-note">נדרש הקשר לחישוב</span> : Number(method.computedValue) !== Number(anchor)
           ? <span className="sod29-number-method-result-note">תוצאת השיטה שונה ממספר הדף</span>
           : <span className="sod29-number-method-result-note">תוצאת השיטה זהה למספר הדף</span>}
       </div>
       {traceState?.error ? <div className="sod29-number-core2029-note">פירוט החישוב אינו זמין כרגע.</div> : null}
+      <MethodProduct selection={methodLensSelection} trace={traceDetail} onTransfer={onTransfer} />
       <SpatialMethodStage2029
         expression={projection.expression}
         methodKey={method.methodKey}
@@ -120,7 +96,6 @@ function MethodInspector({
         onRazielAction={onRazielAction}
         onOpenHeichal={onOpenHeichal}
       />
-      <MethodLens2029 selection={methodLensSelection} compact onOpenExpression={onMethodLensExpression} />
     </div> : null}
 
     {tab === "learn" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-learn`} className="sod29-number-method-inspector-pane sod29-number-method-learn">
@@ -130,7 +105,10 @@ function MethodInspector({
       </div> : null}
     </div> : null}
 
-    {tab === "raziel" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-raziel`} className="sod29-number-method-inspector-pane sod29-number-method-raziel">
+    {tab === "worlds" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-worlds`} className="sod29-number-method-inspector-pane">
+      <MethodLens2029 selection={methodLensSelection} compact onOpenExpression={onMethodLensExpression} />
+      {onRazielAction ? <details>
+        <summary>רזיאל</summary>
       <div className="sod29-number-method-raziel-mini">
         <div className="orb" aria-hidden="true"><i /></div>
         <div>
@@ -145,11 +123,9 @@ function MethodInspector({
         <button type="button" onClick={() => onRazielAction?.("next_research_step", { kind: "method", methodKey: method.methodKey, methodLabel: publicMethodLabel(method), resultValue: method.computedValue ?? null })}>מה לבדוק עכשיו?</button>
         <button type="button" className="expand" onClick={() => onExpandRaziel?.()}>הרחב לרזיאל ←</button>
       </div>
-    </div> : null}
-
-    {tab === "worlds" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-worlds`} className="sod29-number-method-inspector-pane">
+      </details> : null}
       {worlds.length ? <>
-        <p>עולמות המחקר המחוברים כרגע ל־Root {projection.root}. הם הקשר/Projection — לא תוצאה של השיטה עצמה.</p>
+        <p>עולמות המחקר סביב {projection.root}</p>
         <div className="sod29-number-core2029-world-grid">
           {worlds.slice(0, 8).map((world) => <article key={world.label}>
             <span>{world.count || 0} פריטים</span>
@@ -157,7 +133,7 @@ function MethodInspector({
             {world.samples?.length ? <small>{world.samples.slice(0, 2).join(" · ")}</small> : null}
           </article>)}
         </div>
-      </> : <div className="sod29-number-core2029-note">אין כרגע עולם מחקר זמין ל־Root הזה.</div>}
+      </> : <div className="sod29-number-core2029-note">אין כרגע עולם מחקר זמין למספר הזה.</div>}
     </div> : null}
   </div>;
 }
@@ -200,9 +176,12 @@ export default function NumberCore2029({
   systemMethods = [],
   systemMethodsLoading = false,
   mode = "page",
+  look = "sapphire",
   traceState = null,
   traceDetail = null,
   onMethodSelect,
+  onInspectMethod = onMethodSelect,
+  onTransfer,
   onOpenCrossing,
   onOpenZero,
   onOpenPage,
@@ -223,9 +202,13 @@ export default function NumberCore2029({
   const [inspectorTab, setInspectorTab] = useState("calc");
   const [showCalculation, setShowCalculation] = useState(false);
   const [showAiAnalysis, setShowAiAnalysis] = useState(false);
+  const panelId = useId();
+  const requested = React.useRef(null);
+  const [allMeetings, setAllMeetings] = useState(false);
   const [showAllCrossings, setShowAllCrossings] = useState(false);
   const [showMoreMethods, setShowMoreMethods] = useState(false);
   const [focusedCrossingPartner, setFocusedCrossingPartner] = useState(null);
+  const [choices, setChoices] = useState(null);
   const [query, setQuery] = useState("");
 
   if (!projection) return null;
@@ -296,25 +279,64 @@ export default function NumberCore2029({
 
   useEffect(() => {
     setInspectorMethodKey(active?.methodKey || primaryMethods[0]?.methodKey || null);
+    setAllMeetings(false);
     setShowAllCrossings(false);
     setFocusedCrossingPartner(null);
   }, [active?.methodKey, root, projection.expression]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
+    requested.current = null;
+    setChoices(null);
     setInspectorTab("calc");
     setShowCalculation(false);
     setShowMoreMethods(false);
   }, [root, projection.expression]);
+
+  useEffect(() => {
+    if (!showCalculation || !requested.current || requested.current !== activeMethodKey) return;
+    const panel = document.getElementById(panelId);
+    if (!panel) return;
+    requested.current = null;
+    panel.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: "start" });
+  }, [activeMethodKey, showCalculation, panelId, materialStatus]);
 
   const selectMethod = (method) => {
     setInspectorMethodKey(method.methodKey);
     onMethodSelect?.(method.methodKey);
   };
 
+  const methodTile = method => {
+    const selected = method.methodKey === activeMethodKey;
+    const expanded = selected && showCalculation;
+    const label = publicMethodLabel(method);
+    return <div key={method.methodKey} data-rf-method={method.methodKey} data-rf-family={method.category} className="rf-pair">
+      <button type="button" className={`sod29-number-v10-method-card sod29-number-v7-method-main${selected ? " is-active" : ""}`}
+        aria-pressed={selected} disabled={methodsLoading} onClick={() => selectMethod(method)}>
+        <MethodSymbol methodKey={method.methodKey} />
+        <span>{label}</span>
+        <strong>{method.computedValue ?? "—"}</strong>
+        {publicMethodMeta(method) ? <small>{publicMethodMeta(method)}</small> : null}
+      </button>
+      {!methodsLoading && hasActivePhrase ? <MethodStrip label={label} expanded={expanded} panelId={panelId}
+        onClick={() => {
+          requested.current = expanded ? null : method.methodKey;
+          if (!selected) {
+            setInspectorMethodKey(method.methodKey);
+            onInspectMethod?.(method.methodKey);
+          }
+          setInspectorTab("calc");
+          setShowCalculation(!expanded);
+        }} /> : null}
+    </div>;
+  };
+
   const submitQuery = (event) => {
     event?.preventDefault?.();
     const raw = query.trim();
     if (!raw) return;
+    const options = numberOrPhrase(raw);
+    if (options) { setChoices(options); return; }
     onResolveQuery?.(raw);
   };
 
@@ -336,7 +358,39 @@ export default function NumberCore2029({
   const lifeCoverageValue = Math.max(0, Math.min(100, Number(rootCoverage.percent) || 0));
   const lifeAria = materialStatus !== "ready" ? (materialStatus === "failed" ? "קריאת החיבורים נכשלה" : "חיבורי המספר עדיין נטענים") : `חיי המספר ${root}: ${Number(rootCoverage.present) || 0} שכבות פעילות, ${lifeChannels.map((item) => `${item.count} ${item.label}`).join(", ")}. זהו כיסוי חומר, לא ציון אמת.`;
 
-  return <section className={`sod29-number-core2029 sod29-number-v10 ${compact ? "is-drawer" : "is-page"}`} data-number-core-root={root} style={{ "--sod29-number-digits": Math.max(4, String(root).length) }}>
+  const inspection = hasActivePhrase && inspectorMethod ? <div className="rf-inspect">
+        <button type="button" className="sod29-number-v10-calculation-card" onClick={() => setShowCalculation((value) => !value)} aria-expanded={showCalculation}>
+          <span>{needsMethodContext ? "פירוט השיטה" : "איך חישבנו?"}</span>
+          <strong>{projection.expression} · {publicMethodLabel(active)}{result != null ? ` = ${result}` : " · לא התקבלה תוצאה"}</strong>
+          <small>{showCalculation ? "סגור פירוט ▲" : "פתח פירוט חישוב ▼"}</small>
+        </button>
+
+        {showCalculation ? <div className="rf-panel" tabIndex={-1} id={panelId} onKeyDown={event => {
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            setShowCalculation(false);
+            event.currentTarget.closest(".sod29-number-core2029")?.querySelector(".rf-strip[aria-expanded=true]")?.focus();
+          }
+        }}><MethodInspector
+          method={inspectorMethod}
+          anchor={root}
+          onTransfer={onTransfer}
+          projection={stage}
+          tab={inspectorTab}
+          setTab={setInspectorTab}
+          traceState={traceState}
+          traceDetail={traceDetail}
+          onRazielAction={onRazielAction}
+          onExpandRaziel={onExpandRaziel}
+          onOpenHeichal={onOpenHeichal}
+          onMethodLensExpression={(item) => onExpressionSelect?.(item?.phrase, inspectorMethod?.methodKey)}
+          onOpenMethodLesson={onOpenMethodLesson}
+          onClose={() => setShowCalculation(false)}
+        /></div> : null}
+
+    </div> : null;
+
+  return <section className={`sod29-number-core2029 sod29-number-v10 ${compact ? "is-drawer" : "is-page"}`} data-rf-look={look} data-number-core-root={root} style={{ "--sod29-number-digits": Math.max(4, String(root).length) }}>
     <header className="sod29-number-v10-identity">
       <div className="sod29-number-v10-expression">
         <span>ביטוי / מספר</span>
@@ -351,7 +405,7 @@ export default function NumberCore2029({
             compact
           /> : null}
         </div>
-        <small>Root {root} · השיטה הפעילה משנה את התוצאה, לא את זהות הביטוי</small>
+        <small>עוגן {root} · {publicMethodLabel(active)}</small>
       </div>
       <div className="sod29-number-v10-root sod29-number-core2029-root">
         <small>המספר</small>
@@ -395,11 +449,17 @@ export default function NumberCore2029({
     {onResolveQuery ? <form className="sod29-number-v10-search" onSubmit={submitQuery}>
       <input
         value={query}
-        onChange={(event) => setQuery(event.target.value)}
+        onChange={(event) => { setChoices(null); setQuery(event.target.value); }}
         placeholder="חפש מילה · ביטוי · מספר"
         aria-label="חפש מילה ביטוי או מספר"
       />
       <button type="submit">חפש ✦</button>
+      {choices && <div className="rf-choices" role="group" aria-label="בחירת מספר או ביטוי">
+        {[choices.number, choices.phrase].map((text, i) => <button key={i} type="button"
+          onClick={() => { setChoices(null); setQuery(text); onResolveQuery(text); }}>
+          {i ? "ביטוי" : "מספר"} · {text}
+        </button>)}
+      </div>}
     </form> : null}
 
     {regularExpressions.length ? <section className={`sod29-number-v11-regular-rail${regularExpressions.length > 1 ? " has-overflow-hint" : ""}`} aria-label={`ביטויים רגילים על ${root}`}>
@@ -466,21 +526,7 @@ export default function NumberCore2029({
       {methodsError ? <p role="alert">לא הצלחנו לקרוא את תוצאות השיטות. {onRetryMethods
         ? <button type="button" className="sod29-action" onClick={onRetryMethods}>נסה שוב את השיטות</button> : null}</p> : null}
       <div className="sod29-number-v10-method-grid" data-experience-capability="number-method-glance">
-        {primaryMethods.map((method) => {
-          const selected = method.methodKey === active?.methodKey;
-          return <button
-            type="button"
-            key={method.methodKey}
-            className={`sod29-number-v10-method-card sod29-number-v7-method-main${selected ? " is-active" : ""}`}
-            aria-pressed={selected}
-            disabled={methodsLoading}
-            onClick={() => selectMethod(method)}
-          >
-            <span>{publicMethodLabel(method)}</span>
-            <strong>{method.computedValue ?? "—"}</strong>
-            {publicMethodMeta(method) ? <small>{publicMethodMeta(method)}</small> : null}
-          </button>;
-        })}
+        {primaryMethods.map(methodTile)}
       </div>
       {remainingMethods.length ? <>
         <button type="button" className="sod29-number-v10-more-methods" data-experience-action="number-more-methods" onClick={() => setShowMoreMethods((value) => !value)} aria-expanded={showMoreMethods}>
@@ -488,25 +534,12 @@ export default function NumberCore2029({
           <small>{showMoreMethods ? "▲" : "▼"}</small>
         </button>
         {showMoreMethods ? <div className="sod29-number-v10-more-methods-panel" aria-label="שיטות נוספות">
-          {remainingMethods.map((method) => {
-            const selected = method.methodKey === active?.methodKey;
-            return <button
-              type="button"
-              key={method.methodKey}
-              className={`sod29-number-v10-method-card sod29-number-v7-method-main${selected ? " is-active" : ""}`}
-              aria-pressed={selected}
-              disabled={methodsLoading}
-              onClick={() => selectMethod(method)}
-            >
-              <span>{publicMethodLabel(method)}</span>
-              <strong>{method.computedValue ?? "—"}</strong>
-              {publicMethodMeta(method) ? <small>{publicMethodMeta(method)}</small> : null}
-            </button>;
-          })}
+          {remainingMethods.map(methodTile)}
         </div> : null}
       </> : <div className="sod29-number-v10-more-methods" aria-hidden="true" />}
     </section>
 
+    {materialStatus !== "ready" || needsMethodContext ? inspection : null}
     {materialStatus !== "ready" ? <section className="sod29-number-v10-stage sod29-number-material-pending" aria-busy={materialStatus === "loading"}>
       <p role={materialStatus === "failed" ? "alert" : "status"}>{materialStatus === "failed" ? "לא הצלחנו לקרוא את החיבורים. החישוב והביטוי נשמרו; אפשר לנסות שוב בהמשך הדף." : "החישוב זמין. המקורות והחיבורים עדיין נטענים…"}</p>
     </section> : <section className="sod29-number-v10-stage" data-stage-root={stageRoot} aria-live="polite">
@@ -583,6 +616,7 @@ export default function NumberCore2029({
             </div> : <div className="sod29-number-core2029-note">{stageLoading ? `מעדכן התכנסויות של ${stageRoot}…` : "אין כרגע התכנסות נוספת להצגה בשיטה הזאת."}</div>}
           </section>
 
+          {inspection}
           {hasActivePhrase ? <section className="sod29-number-v10-crossing" data-experience-capability="number-hidden-crossing">
               <div className="sod29-number-v10-panel-head">
                 <div>
@@ -603,10 +637,9 @@ export default function NumberCore2029({
                   <span>ההצלבה הנסתרת</span>
                   <strong>{exprControl(activeExpressionText || root, stageCrossing.methods[0]?.value, stageCrossing.methods[0]?.methodKey)} <b>=</b> <GemExpression2029 phrase={stageCrossing.partner} value={stageCrossing.methods[0]?.value} method={stageCrossing.methods[0]?.methodKey}>{stageCrossing.partner}</GemExpression2029></strong>
                   <div className="sod29-number-v10-crossing-methods">
-                    {stageCrossing.methods.slice(0, 6).map((method) => <span key={method.methodKey}>
+                    {stageCrossing.methods.map((method) => <span key={method.methodKey}>
                       <CrossingMethodLine expression={projection.expression || root} partner={stageCrossing.partner} method={method} label={publicMethodLabel(method)} phrase={hasActivePhrase} />
                     </span>)}
-                    {stageCrossing.methods.length > 6 ? <span>+{stageCrossing.methods.length - 6}</span> : null}
                   </div>
                   <small>אותן שיטות, אותם ערכים · נמצאה עכשיו מהמאגר המאומת</small>
                 </div>
@@ -619,7 +652,7 @@ export default function NumberCore2029({
                     onClick={() => compact ? setFocusedCrossingPartner(item.partner) : onExpressionSelect?.(item.partner, item.methods.find(method => method.methodKey === active?.methodKey)?.methodKey || item.methods[0]?.methodKey)}
                   >
                     <strong>{item.partner}</strong>
-                    <small>{item.methods.map((method) => publicMethodLabel(method)).join(" · ")}</small>
+                    <small>{item.methods.map(method => `${publicMethodLabel(method)} ${method.value}`).join(" · ")}</small>
                   </button>)}
                 </div> : null}
                 <div className="sod29-number-v10-inline-actions">
@@ -634,11 +667,11 @@ export default function NumberCore2029({
             <div className="sod29-number-v10-panel-head">
               <div>
                 <span>מפגש בין שיטות</span>
-                <div className="sod29-number-v10-title-count"><strong>אותו ערך {stageRoot} משיטות שונות</strong><small>{crossMethodMeetings.length}</small></div>
+                <div className="sod29-number-v10-title-count"><strong>אותו ערך {stageRoot} משיטות שונות</strong><small>{crossMethodMeetings.length === 40 ? "מוצגים עד 40" : crossMethodMeetings.length}</small></div>
               </div>
             </div>
             <div className="sod29-number-v10-crossing-more">
-              {crossMethodMeetings.slice(0, compact ? 4 : 8).map((item, index) => <div className="sod29-number-v10-crossing-card" key={`${item.partner}:${index}`}>
+              {crossMethodMeetings.slice(0, allMeetings ? crossMethodMeetings.length : compact ? 4 : 8).map((item, index) => <div className="sod29-number-v10-crossing-card" key={`${item.partner}:${index}`}>
                 <button
                   type="button"
                   className="sod29-number-v10-crossing-cover"
@@ -648,6 +681,8 @@ export default function NumberCore2029({
                 <strong>{item.methods.map((method, at) => <React.Fragment key={at}>{at ? " ↔ " : null}<GemExpression2029 phrase={method.owner} value={method.value} method={method.methodKey}>{method.owner}</GemExpression2029> · {publicMethodLabel(method)} = <GemValue2029 value={method.value} phrase={method.owner} method={method.methodKey} /></React.Fragment>)}</strong>
               </div>)}
             </div>
+            {crossMethodMeetings.length > (compact ? 4 : 8) ? <button className="sod29-action" type="button" aria-expanded={allMeetings}
+              onClick={() => setAllMeetings(value => !value)}>{allMeetings ? "צמצום" : "עוד מפגשים"}</button> : null}
           </section> : null}
 
           {!compact && (systemMethodsLoading || systemMethods.length) ? <section className="sod29-number-v10-system-methods" data-experience-capability="number-system-methods">
@@ -706,27 +741,6 @@ export default function NumberCore2029({
         </div>
 
       </>}
-        <button type="button" className="sod29-number-v10-calculation-card" onClick={() => setShowCalculation((value) => !value)} aria-expanded={showCalculation}>
-          <span>{needsMethodContext ? "פירוט השיטה" : "איך חישבנו?"}</span>
-          <strong>{projection.expression} · {publicMethodLabel(active)}{result != null ? ` = ${result}` : " · לא התקבלה תוצאה"}</strong>
-          <small>{showCalculation ? "סגור פירוט ▲" : "פתח פירוט חישוב ▼"}</small>
-        </button>
-
-        {showCalculation ? <MethodInspector
-          method={inspectorMethod}
-          projection={stage}
-          tab={inspectorTab}
-          setTab={setInspectorTab}
-          traceState={traceState}
-          traceDetail={traceDetail}
-          onRazielAction={onRazielAction}
-          onExpandRaziel={onExpandRaziel}
-          onOpenHeichal={onOpenHeichal}
-          onMethodLensExpression={(item) => onExpressionSelect?.(item?.phrase, inspectorMethod?.methodKey)}
-          onOpenMethodLesson={onOpenMethodLesson}
-          onClose={() => setShowCalculation(false)}
-        /> : null}
-
         {showAiAnalysis ? <React.Suspense fallback={<p role="status">פותח את אפשרויות הניתוח…</p>}>
           <NumberAiAnalysis2029 projection={projection} />
         </React.Suspense> : null}
@@ -740,7 +754,7 @@ export default function NumberCore2029({
             crossingPartner: crossingFocusActive ? stageCrossing?.partner || null : null,
             crossingMethods: crossingFocusActive ? stageCrossing?.methods || [] : [],
           })}>✦ שאל את רזיאל</button>
-          <button type="button" aria-expanded={showAiAnalysis} title="ניתוח AI: פרשנות חד־פעמית של העובדות המאומתות שמוצגות עכשיו. רזיאל: מלווה מחקרי להמשך." onClick={() => setShowAiAnalysis((v) => !v)}>◈ ניתוח AI</button>
+          <button type="button" aria-expanded={showAiAnalysis} title="◈ ניתוח AI: פרשנות חד־פעמית של העובדות המאומתות שמוצגות עכשיו. רזיאל: מלווה מחקרי להמשך." onClick={() => setShowAiAnalysis((v) => !v)} className="rf-intelligence"><RoyalHeading /></button>
           {onOpenHeichal ? <button type="button" className="primary" onClick={() => onOpenHeichal({
             kind: crossingFocusActive ? "crossing_focus_deep" : "method_result_deep",
             root,

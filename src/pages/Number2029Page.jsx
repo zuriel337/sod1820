@@ -30,6 +30,7 @@ import {
   methodProfileEntry,
   phraseOf,
 } from "../lib/research/numberCoreProjection.js";
+import { RoyalLooks } from "../components/number2029/RoyalMethods2029.jsx";
 import NumberCore2029 from "../components/number2029/NumberCore2029.jsx";
 import NumberPathContinuation2029 from "../components/number2029/NumberPathContinuation2029.jsx";
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../lib/research/journeySourceReturn.js";
@@ -223,6 +224,10 @@ function factorizationText(profile) {
 }
 
 function NumberPageBody({ resolvedAddress = null }) {
+  const [royalLook, setRoyalLook] = useState(() => {
+    try { return sessionStorage.getItem("sod29.number.look") === "observatory" ? "observatory" : "sapphire"; }
+    catch { return "sapphire"; }
+  });
   const { value } = useParams();
   const location = useLocation();
   const navigate = useNavigate();
@@ -834,6 +839,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   ].reduce((sum, n) => sum + (Number.isFinite(n) ? n : 0), 0);
 
   const stageProjection = useMemo(() => buildNumberCoreProjection({
+    meetingLimit: 40,
     root: stageRoot,
     expression: activeExpression,
     selectedMethodKey,
@@ -1258,7 +1264,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   }
   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
     ? "loading" : state.error || !data ? "failed" : "ready";
-  return <div className="sod29-number-page" data-experience-surface="number" data-experience-question="מה זה?" data-number-root={root} data-material-state={materialStatus} data-truth-safe="true">
+  return <div className="sod29-number-page" data-rf-look={royalLook} data-experience-surface="number" data-experience-question="מה זה?" data-number-root={root} data-material-state={materialStatus} data-truth-safe="true">
     {navigationError ? <p role="alert">{navigationError}</p> : null}
     {regularPhraseState.error ? <p role="alert">סדר הביטויים השמור לא נטען כרגע. <button type="button" className="sod29-action" onClick={() => regularPhraseState.rows.length ? loadMoreRegularPhrases() : setRegularReadAttempt(n => n + 1)}>נסה שוב את הסדר השמור</button></p> : null}
     {focusExplicit && focusExpression ? <section className="sod29-number-focus-ribbon" aria-label="מיקוד ביטוי פעיל" data-expression-focus="true">
@@ -1285,6 +1291,10 @@ function NumberPageBody({ resolvedAddress = null }) {
       {/* ZURIEL 5.11.2026: the Legacy Number page always offered the way back to the gematria calculator; so does this one. */}
       {/* ZURIEL 5.11.2026 (mobile first screen): the way back and the save action share one row on a phone, so the number rises; on wider screens this wrapper is display:contents and nothing moves. */}
       <div className="sod29-number-hero-bar">
+        <RoyalLooks value={royalLook} onChange={value => {
+          setRoyalLook(value);
+          try { sessionStorage.setItem("sod29.number.look", value); } catch { /* In-memory preference. */ }
+        }} />
         <WorldExactReturn2029 href={location.state?.structuredFindingReturn} />
         <nav className="sod29-action-row sod29-number-calculator-return" aria-label="חזרה למחשבון" data-legacy-calculator-method={urlFocus.legacyMethod || undefined}>
           <ContextReturnAction2029
@@ -1304,6 +1314,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         <SectionPulseSlot2029 inline section="number" value={root} />
       </div>
       <NumberCore2029
+        look={royalLook}
         projection={coreProjection}
         mode="page"
         curation={numberCuration}
@@ -1322,6 +1333,13 @@ function NumberPageBody({ resolvedAddress = null }) {
         onExpressionSelect={(phrase, method = null, options = {}) => activateExpressionFocus(phrase, method || regularMethodProfile?.methodKey || null, options)}
         onResolveQuery={resolveNumberQuery}
         onMethodSelect={activateMethodFocus}
+        onInspectMethod={key => {
+          if (!currentMethodRows.some(row => row.methodKey === key)) return;
+          navigationRequest.current += 1;
+          setFocusedCrossingPartner(null);
+          setFocusExplicit(true);
+          setSelectedMethodKey(key);
+        }}
         hiddenCrossings={hiddenCrossState.key === hiddenCrossSourceKey ? hiddenCrossState.rows : EMPTY_METHOD_PROFILE_ROWS}
         hiddenCrossingsLoading={hiddenCrossState.key !== hiddenCrossSourceKey || hiddenCrossState.loading}
         hiddenCrossingsError={hiddenCrossState.key === hiddenCrossSourceKey ? hiddenCrossState.error : null}

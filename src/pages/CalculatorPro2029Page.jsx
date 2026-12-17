@@ -1,3 +1,5 @@
+import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
+import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
@@ -35,6 +37,12 @@ import { applySeo } from "../lib/seo.js";
 import { CALCULATOR_PRO_SEO } from "../lib/research/calculatorProSeo2029.js";
 import "../components/experience2029/royal2029.css";
 import "./calculatorPro2029.css";
+import { MethodProduct, MethodStrip, MethodSymbol, MethodTabs } from "../components/number2029/RoyalMethods2029.jsx";
+import { matchingPanel, panelAt, panelLocation, royalView } from "../lib/research/royalSelection2029.js";
+import { isVerifiedMethodTrace } from "../lib/research/gematriaTracePresentation.js";
+
+const SpatialMethodStage2029 = React.lazy(() => import("../components/gematria2029/SpatialMethodStage2029.jsx"));
+const MethodTraceExplanation2029 = React.lazy(() => import("../components/gematria2029/MethodTraceExplanation2029.jsx"));
 // Name analysis (character & destiny) is a capability of the Pro calculator, loaded on demand (Speed Law): never a static import.
 const CalculatorNameAnalysis2029 = React.lazy(() => import("../components/gematria2029/CalculatorNameAnalysis2029.jsx"));
 
@@ -79,9 +87,10 @@ const MethodTile = React.memo(function MethodTile({ method, active, sameCount, o
   const tileClass = `sod29-calcpro-tile${active ? " is-active" : ""}${sameCount > 0 ? " is-same" : ""}${method.previewOnly ? " is-preview" : ""}${equivalentTo ? " is-equivalent" : ""}${idle ? " is-idle" : ""}`;
   const inner = (
     <>
+      <MethodSymbol methodKey={method.methodKey} />
       <span>{method.publicLabel || method.label}</span>
       <strong>{method.computedValue == null ? "—" : fmt(method.computedValue)}</strong>
-      <small>{note || " "}</small>
+      {note ? <small>{note}</small> : null}
     </>
   );
   if (href && !idle) {
@@ -216,7 +225,7 @@ function ProExperience() {
   const [params] = useSearchParams();
   const location = useLocation();
   const seedExpression = clean(calculatorEntryParams(params.toString()).get("q"));
-  const seedMethod = clean(params.get("m"));
+  const seedMethod = clean(params.get("m") || location.state?.calculatorMethod);
   const inputRef = useRef(null);
   const row = useCalculatorRow(seedExpression);
   const { info } = row;
@@ -228,8 +237,12 @@ function ProExperience() {
   // "tiles" = grouped by family (previous default, D4); "ledger" = letter ledger. Old ?tab=ledger links keep working.
   const [view, setView] = useState(() => {
     const tab = params.get("tab");
-    return tab === "ledger" ? "ledger" : tab === "tiles" ? "tiles" : "classic";
+    return royalView(tab);
   });
+  const [panel, setPanel] = useState(null);
+  const panelId = React.useId();
+  const triggerRef = useRef(null);
+  const restoreTab = useRef(panelAt(location.hash));
   const [showAllFamilies, setShowAllFamilies] = useState(false);
   const desktop = useIsDesktop();
   const [wideRequested, setWide] = useState(params.get("view") === "wide");
@@ -258,10 +271,34 @@ function ProExperience() {
   }, [row.canonicalSettled, row.englishRows, methodByKey, reportableRows, selectedKey]);
 
   const selectedMethod = !emptyInput && selectedKey ? methodByKey.get(selectedKey) || null : null;
-  const canonicalSelection = selectedMethod && !selectedMethod.previewOnly && row.canonicalSettled
+  const canonicalSelection = useMemo(() => selectedMethod && !selectedMethod.previewOnly && row.canonicalSettled
     ? buildCalculationSelection(row.profile.expression, selectedMethod)
-    : null;
+    : null, [selectedMethod, row.canonicalSettled, row.profile.expression]);
   const ledgerState = useMethodLedger(canonicalSelection);
+
+  const panelOpen = view === "classic" && !wide && matchingPanel(canonicalSelection, panel);
+  const panelTab = panelOpen ? panel.tab : null;
+  const trace = isVerifiedMethodTrace(ledgerState.trace, {
+    expression: canonicalSelection?.expression, methodKey: selectedKey, expectedValue: canonicalSelection?.resultValue,
+  }) ? ledgerState.trace : null;
+  useEffect(() => {
+    if (!canonicalSelection || !restoreTab.current || view !== "classic" || !seedMethod) return;
+    const tab = restoreTab.current;
+    restoreTab.current = null;
+    if (seedMethod === canonicalSelection.methodKey && seedExpression === canonicalSelection.expression && canonicalSelection.resultValue != null) {
+      setPanel({ ...canonicalSelection, tab });
+    }
+  }, [canonicalSelection, view, seedMethod, seedExpression]);
+  useEffect(() => {
+    if (!panelOpen) return;
+    const el = document.getElementById(panelId);
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: "start" });
+  }, [panelOpen, panelId, selectedKey]);
+  const closePanel = () => {
+    setPanel(null);
+    triggerRef.current?.focus({ preventScroll: true });
+  };
 
   const presentation = useMemo(() => buildGematriaPresentationModel({
     expression: info.expression,
@@ -333,12 +370,14 @@ function ProExperience() {
     else if (selectedKey && isEnglishMethodKey(selectedKey)) next.set("m", selectedKey);
     if (view !== "classic") next.set("tab", view);
     if (wideRequested) next.set("view", "wide");
-    if (next.toString() !== params.toString()) navigate({ pathname: location.pathname, search: next.toString() ? `?${next}` : "", hash: location.hash }, { replace: true });
+    const hash = panelAt(location.hash) && !restoreTab.current && !panelTab ? "" : location.hash;
+    if (next.toString() !== params.toString() || hash !== location.hash) navigate({ pathname: location.pathname, search: next.toString() ? `?${next}` : "", hash }, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [urlExpression, canonicalSelection?.methodKey, selectedKey, view, wideRequested]);
+  }, [urlExpression, canonicalSelection?.methodKey, selectedKey, view, wideRequested, panelTab]);
 
-  const chooseMethod = useCallback((method) => setSelectedKey(method.methodKey), []);
+  const chooseMethod = useCallback((method) => { setPanel(null); setSelectedKey(method.methodKey); }, []);
   const fillExample = (text) => {
+    setPanel(null);
     row.setDraft(text);
     requestAnimationFrame(() => inputRef.current?.focus?.());
   };
@@ -350,7 +389,7 @@ function ProExperience() {
   }, [canonicalSelection, shareDiscovery, shareId]);
 
   const openNumber = (expression = canonicalSelection?.expression) => {
-    const destination = buildCalculatorNumberNavigation({ ...canonicalSelection, expression }, location, research.context);
+    const destination = buildCalculatorNumberNavigation({ ...canonicalSelection, expression }, panelLocation(location, panelTab), research.context);
     if (!destination) return;
     research.setResearchContext?.(destination.context);
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
@@ -462,12 +501,55 @@ function ProExperience() {
   // exactly like the legacy calculator; tiles without a reportable value stay local buttons.
   // Gadol-family methods with no final letters are shown as "≡ identical to base" (locked law), not as a separate finding.
   const classicMethods = useMemo(() => familyGroups.flatMap((group) => group.methods), [familyGroups]);
+  const inSpace = !wide && effectiveView === "space";
+  const inspecting = !wide && effectiveView === "classic" && panelOpen;
+  const lens = canonicalSelection ? (
+    <MethodLens2029 selection={canonicalSelection} compact
+      onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
+      onProjection={handleLensProjection} onOpenExpression={openExpression} />
+  ) : null;
+  const savedEntity = useMemo(() => canonicalSelection && !actionsLocked
+    ? buildCalculatorSavedEntity(canonicalSelection, matchingSavedCalculatorPhrase(canonicalSelection, research.saved))
+    : null, [canonicalSelection, actionsLocked, research.saved]);
+  const stage = canonicalSelection ? <>
+    <MethodProduct selection={canonicalSelection} trace={trace} onTransfer={(text, basis) => {
+      setSelectedKey(basis);
+      setView("classic");
+      fillExample(text);
+    }} />
+    <React.Suspense fallback={<p role="status">פותח המחשה…</p>}>
+    <SpatialMethodStage2029 key={ledgerState.key} expression={canonicalSelection.expression} methodKey={selectedKey}
+      expectedValue={activeValue} trace={trace} loading={ledgerState.loading} depth="S2"
+      contextRequired={selectedMethod.executionKind === "context_activated"} />
+    </React.Suspense>
+  </> : null;
+  const inlineDetails = inspecting ? (
+    <section id={panelId} className="rf-panel" tabIndex={-1} aria-label="פירוט השיטה"
+      onKeyDown={event => { if (event.key === "Escape") closePanel(); }}>
+      <header><strong>{canonicalSelection.methodLabel} · {fmt(activeValue)}</strong>
+        <button type="button" aria-label="סגור פירוט שיטה" onClick={closePanel}>×</button></header>
+      <MethodTabs id={panelId} tab={panelTab} setTab={tab => setPanel({ ...canonicalSelection, tab })} />
+      <div role="tabpanel" id={`${panelId}-panel`} aria-labelledby={`${panelId}-${panelTab}`}>
+        {panelTab === "calc" ? stage : panelTab === "learn" ?
+          <React.Suspense fallback={<p role="status">פותח הסבר…</p>}>
+            <MethodTraceExplanation2029 method={selectedMethod} methods={allMethods}
+              expression={canonicalSelection.expression} trace={trace} loading={ledgerState.loading} showStage={false} />
+            <Link to={"/beit-midrash/" + encodeURIComponent(selectedKey)}>בית המדרש ←</Link>
+          </React.Suspense> : lens}
+      </div>
+      <footer>
+        <button type="button" onClick={() => { setView("space"); setPanel(null); }}>פתח במרחב</button>
+        <button type="button" onClick={() => openNumber()}>דף המספר {fmt(activeValue)} ←</button>
+      </footer>
+    </section>
+  ) : null;
   const classicView = hasAnyResults ? (
     <section className="sod29-calcpro-classic" aria-label="כל השיטות">
       <div className={`sod29-calcpro-grid is-classic${emptyInput ? " is-idle-grid" : ""}`}>
         {classicMethods.map((method) => (
+          <React.Fragment key={method.methodKey}>
+          <div className="rf-pair" data-rf-method={method.methodKey} data-rf-family={method.category}>
           <MethodTile
-            key={method.methodKey}
             method={method}
             active={!emptyInput && method.methodKey === selectedKey}
             idle={emptyInput}
@@ -484,6 +566,18 @@ function ProExperience() {
             }}
             onChoose={chooseMethod}
           />
+          {!emptyInput && !method.previewOnly && row.canonicalSettled && isReportableValue(method.computedValue) ?
+            <MethodStrip label={method.publicLabel || method.label} panelId={panelId}
+              expanded={inspecting && selectedKey === method.methodKey}
+              onClick={event => {
+                if (inspecting && selectedKey === method.methodKey) { closePanel(); return; }
+                triggerRef.current = event.currentTarget;
+                chooseMethod(method);
+                setPanel({ ...buildCalculationSelection(info.expression, method), tab: "calc" });
+              }} /> : null}
+          </div>
+          {selectedKey === method.methodKey ? inlineDetails : null}
+          </React.Fragment>
         ))}
       </div>
     </section>
@@ -569,7 +663,7 @@ function ProExperience() {
           ref={inputRef}
           id="calculator-pro-input"
           value={row.draft}
-          onChange={(event) => row.setDraft(event.target.value)}
+          onChange={(event) => { setPanel(null); row.setDraft(event.target.value); }}
           placeholder={"שם, מילה או ביטוי · עברית או \u2066English\u2069"}
           dir={row.draft ? "auto" : "rtl"}
           autoComplete="off"
@@ -583,9 +677,10 @@ function ProExperience() {
           <div className="sod29-calcpro-modes">
             {!wide ? (
               <div className="sod29-calcpro-tabs" role="tablist" aria-label="תצוגה">
-                <button type="button" role="tab" aria-selected={effectiveView === "classic"} onClick={() => setView("classic")} disabled={!info.hebrewApplicable}>קלאסי</button>
-                <button type="button" role="tab" aria-selected={effectiveView === "tiles"} onClick={() => setView("tiles")}>משפחות</button>
-                <button type="button" role="tab" aria-selected={effectiveView === "ledger"} onClick={() => setView("ledger")} disabled={!info.hebrewApplicable}>פנקס</button>
+                {[["classic", "קלאסי"], ["space", "מרחב"], ["tiles", "איזון"], ["revelation", "גילוי"]].map(([key, label]) => (
+                  <button key={key} type="button" role="tab" aria-selected={effectiveView === key}
+                    onClick={() => { setView(key); setPanel(null); }} disabled={!emptyInput && !info.hebrewApplicable && key !== "tiles"}>{label}</button>
+                ))}
               </div>
             ) : null}
             {desktop ? (
@@ -624,7 +719,18 @@ function ProExperience() {
 
         <div className="sod29-calcpro-main">
           {!wide && (emptyInput || effectiveView === "classic") ? classicView : null}
+          {inSpace && canonicalSelection ? <section className="rf-room">
+            <select aria-label="בחירת שיטה במרחב" value={selectedKey} onChange={event => chooseMethod(methodByKey.get(event.target.value))}>
+              {allMethods.filter(method => !method.previewOnly).map(method => <option key={method.methodKey} value={method.methodKey}>
+                {method.publicLabel || method.label} · {method.computedValue ?? "—"}
+              </option>)}
+            </select>
+            {stage}
+            {selectedKey?.startsWith("מילוי") ? <small>מעבדת המילויים בהיכל · בבנייה</small> : null}
+          </section> : null}
           {hero}
+          {effectiveView === "revelation" && !wide && canonicalSelection ? <MethodBars
+            groups={familyGroups} selectedKey={selectedKey} activeValue={activeValue} onChoose={chooseMethod} /> : null}
           {canonicalSelection ? (
             <CalculatorEqualsPreview2029
               selection={canonicalSelection}
@@ -639,7 +745,7 @@ function ProExperience() {
               onShown={(total) => { import("../lib/calculatorOutcome2029.js").then(m => m.recordEqualsPreview("shown", { method: canonicalSelection.methodKey, count: total }), () => {}); }}
             />
           ) : null}
-          {!emptyInput && (wide || effectiveView === "classic" ? null : (effectiveView === "ledger" ? ledgerView : tilesView))}
+          {!emptyInput && (wide || inSpace || effectiveView === "revelation" || effectiveView === "classic" ? null : (effectiveView === "ledger" ? ledgerView : tilesView))}
           {!wide ? englishBlock : null}
           {showDuo ? (
             <CalculatorDuo2029
@@ -655,6 +761,10 @@ function ProExperience() {
         <aside className="sod29-calcpro-side">
           {canonicalSelection ? (
             <section className="sod29-calcpro-inspector" data-calculation-selection={canonicalSelection.methodKey}>
+              <button type="button" className="sod29-action" onClick={() => {
+                setWide(false); setView(view === "ledger" ? "classic" : "ledger"); setPanel(null);
+              }}>{view === "ledger" ? "חזרה לריבועים" : "פנקס שיטות הגימטריה"}</button>
+              {savedEntity ? <PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /> : null}
               <h4>הבחירה שלך · {canonicalSelection.expression} · {canonicalSelection.methodLabel}</h4>
               <div className="sod29-calcpro-actions">
                 <button type="button" className="is-primary" onClick={() => openNumber()}>גלה הכל על {fmt(canonicalSelection.resultValue)} ←</button>
@@ -683,15 +793,7 @@ function ProExperience() {
             </React.Suspense>
           ) : null}
 
-          {canonicalSelection ? (
-            <MethodLens2029
-              selection={canonicalSelection}
-              compact
-              onOpened={() => emit("calculator_2029", "method_opened", { props: { surface: "professional", expression: canonicalSelection.expression, method: canonicalSelection.methodKey } })}
-              onProjection={handleLensProjection}
-              onOpenExpression={openExpression}
-            />
-          ) : null}
+          {inspecting && panelTab === "worlds" ? null : lens}
 
           {shareUrl ? (
             <section className="sod29-calcpro-share" aria-label="שיתוף התוצאה" data-share-url={shareUrl}>
