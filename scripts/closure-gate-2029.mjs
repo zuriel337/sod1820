@@ -865,6 +865,59 @@ export function evaluate(state, { now = Date.now() } = {}) {
   return { ...state, worklogOk, items, claims, approvals, freeze, exportGap: coverage.ok ? [] : coverage.missing };
 }
 
+// ── Reuse report (ZURIEL 17.12.2026, 62cc7780) ───────────────────────────────────────────────────────────────────
+// ONE read-only look at what already exists on a topic, before significant development: board items (incl. parked branches), remote branch names,
+// the latest work-log row of each matching task (status + open threads: the continuation point), docs/reviews folders and tests. It reads only what the
+// session already holds (the local picture, the focused export if given, local refs, tracked file names): no GitHub read, no branch history, no new store.
+// It informs and never blocks: ownership and overlap stay with --scope. A branch that is parked or old is reported, never imported (CLAUDE.md §0.2).
+const CLAIM_LIKE = /(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)/;
+export function reuseReport({ words = [], items = [], rows = null, refs = [], files = [], cap = 6 } = {}) {
+  const ws = [...new Set(words.map(w => String(w).toLowerCase().trim()).filter(w => w.length >= 2))];
+  if (!ws.length) return { ok: false, lines: ["חסרות מילות מפתח: --reuse <מילה> [<מילה>…]"], found: {} };
+  const score = text => { const t = String(text || "").toLowerCase(); return ws.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0); };
+  const top = (list, key) => list.map(x => ({ x, s: key(x) })).filter(o => o.s > 0).sort((a, b) => b.s - a.s).slice(0, cap).map(o => o.x);
+  const lines = [], found = {};
+  const board = top(items, i => score(`${i.label} ${i.branch} ${(i.reasons || [])[0] || ""} ${i.owner?.taskKey || ""}`));
+  found.board = board.length;
+  const tracked = new Set(items.map(i => i.branch).filter(Boolean));
+  const loose = top(refs.filter(r => !tracked.has(r)), r => score(r));
+  found.refs = loose.length;
+  let tasks = [];
+  if (Array.isArray(rows)) {
+    const latest = new Map();
+    for (const r of rows) { if (!r.task_key || r.task_key === "__EXPORT_META__") continue; const c = latest.get(r.task_key); if (!c || Date.parse(r.created_at) > Date.parse(c.created_at)) latest.set(r.task_key, r); }
+    const hay = new Map(); for (const r of rows) hay.set(r.task_key, `${hay.get(r.task_key) || ""} ${r.task_key} ${r.topic || ""} ${r.open_threads || ""} ${r.assignment_scope || ""}`);
+    tasks = top([...latest.values()], r => score(hay.get(r.task_key)));
+  }
+  found.tasks = tasks.length;
+  const names = [...new Set(files.map(f => { const m = /^(docs\/reviews\/[^/]+)\//.exec(f); return m ? m[1] : f; }))];
+  const docs = top(names.filter(f => f.startsWith("docs/")), f => score(f)), tests = top(names.filter(f => f.startsWith("test/")), f => score(f));
+  found.docs = docs.length; found.tests = tests.length;
+  lines.push(`עבודה קיימת בנושא: ${ws.join(" ")} (עד ${cap} לכל סוג; מידע בלבד, אינו חוסם)`);
+  for (const i of board) lines.push(`  פריט · ${i.label} · ${i.branch || ""} · ${i.cls}${i.owner ? ` · בעלים ${i.owner.actor}/${i.owner.taskKey}` : ""}`);
+  for (const r of loose) lines.push(`  ענף ללא פריט בתמונה · ${r}`);
+  if (!Array.isArray(rows)) lines.push("  יומן: לא נקרא (ללא --worklog); המשכיות המשימה אינה מוצגת (COORDINATION_UNVERIFIED)");
+  for (const r of tasks) lines.push(`  משימה · ${r.task_key} · ${r.from_actor} · ${String(r.id).slice(0, 8)} · ${String(r.status || "").slice(0, 60)}${CLAIM_LIKE.test(r.status || "") && !/^AFTER/.test(r.status || "") ? " · פעילה" : ""} · המשך: ${String(r.open_threads || "").replace(/\s+/g, " ").slice(0, 140)}`);
+  for (const d of docs) lines.push(`  תיעוד · ${d}`);
+  for (const t of tests) lines.push(`  בדיקה · ${t}`);
+  if (!board.length && !loose.length && !tasks.length && !docs.length && !tests.length) lines.push("  לא נמצא דבר: מותר להתחיל (בכפוף ל־--scope).");
+  else lines.push("  הכלל: מרחיבים את הקיים (EXTEND_EXISTING); ענף מושהה או ישן מדווחים ואינם נבחרים או ממוזגים בלי אישור (§0.2); שאלה טכנית נענית מהיומן ולא מהבעלים.");
+  return { ok: true, lines, found };
+}
+function reuseCli(argv) {
+  const words = []; const i0 = argv.indexOf("--reuse");
+  for (let j = i0 + 1; j < argv.length && !argv[j].startsWith("--"); j++) words.push(argv[j]);
+  let root = process.cwd(), items = [], refs = [], files = [], rows = null;
+  try { root = run("git", ["rev-parse", "--show-toplevel"]); } catch { /* keep cwd */ }
+  try { items = JSON.parse(readFileSync(join(gateDirs(root).board, "board.json"), "utf8")).items || []; } catch { /* no picture */ }
+  try { refs = run("git", ["for-each-ref", "refs/remotes/origin", "--format=%(refname:lstrip=3)"], root).split("\n").filter(Boolean); } catch { /* no refs */ }
+  try { files = run("git", ["ls-files", "--", "docs", "test"], root).split("\n").filter(Boolean); } catch { /* no files */ }
+  const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); rows = r.rows || null; }
+  const v = reuseReport({ words, items, rows, refs, files });
+  v.lines.forEach(l => console.log(l));
+  return v.ok ? 0 : 2;
+}
+
 // ── CLI ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 function arg(argv, name, fallback = null) { const i = argv.indexOf(name); return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith("--") ? argv[i + 1] : fallback; }
 function listAfter(argv, name) { const i = argv.indexOf(name); if (i < 0) return []; const out = []; for (let j = i + 1; j < argv.length && !argv[j].startsWith("--"); j++) out.push(argv[j]); return out; }
@@ -874,9 +927,16 @@ function loadState(argv) {
   if (file) { const s = JSON.parse(readFileSync(file, "utf8")); const wl = arg(argv, "--worklog"); if (wl) { const r = readWorklog(wl); s.rows = r.rows; s.worklogAt = r.at || null; s.exportMeta = r.meta || null; s.exportProblem = r.integrity === "mismatch" ? "ייצוא היומן פגום" : null; } else if (!("rows" in s)) s.rows = null; return s; }
   return readLiveState({ worklogFile: arg(argv, "--worklog") });
 }
-function printBoard(e) {
+export function printBoard(e, { brief = false } = {}) {
   console.log(`שער סגירה · main ${e.main} · ייצור ${e.production?.sha?.slice(0, 9) || "לא נקרא"}${e.production ? (e.production.verified ? " (קנרית עברה)" : " (קנרית לא אומתה)") : ""} · ${e.items.length} פריטי עבודה · יומן: ${e.worklogOk ? "נקרא" : "לא נקרא (COORDINATION_UNVERIFIED)"}`);
   if (e.freeze.active) console.log(`הקפאה פעילה מ־${e.freeze.since}: אין פתיחת עבודה חדשה שאינה חיונית.`);
+  if (brief) {
+    // Session-start digest (token saving): the counts per class only. The items are one command away and are shown whenever a decision needs them.
+    const rest = Object.keys(CLASSES).map(k => [k, e.items.filter(i => i.cls === k).length]).filter(([, n]) => n);
+    for (const [k, n] of rest) console.log(`${CLASSES[k].he}: ${n}`);
+    console.log(`פירוט הפריטים: --board · עבודה קיימת בנושא לפני פיתוח: --reuse <מילות מפתח> [--worklog <ייצוא>]`);
+    return;
+  }
   for (const k of Object.keys(CLASSES)) {
     const list = e.items.filter(i => i.cls === k); if (!list.length) continue;
     console.log(`\n${CLASSES[k].he} (${list.length}) → ${CLASSES[k].action}`);
@@ -890,7 +950,7 @@ function printStartTail(worklogOk, e = null) {
   if (!worklogOk) console.log((e?.exportProblem || (e?.exportGap?.length ? `הייצוא הממוקד אינו מכיר עבודה פתוחה חדשה (${e.exportGap.slice(0, 4).join(", ")}): להריץ שוב.` : "היומן לא נקרא: הרץ node scripts/closure-gate-2029.mjs --worklog-query --focus --task <key>, הרץ את ה־SQL בקריאה (Supabase execute_sql) והעבר ל־--worklog את הקובץ שהכלי שומר לתוצאה גדולה (בלי העתקה).")) + ` עד אז: COORDINATION_UNVERIFIED לכתיבה${on ? " (נעצרת)" : " (מדווח, לא נעצרת)"}.`);
 }
 // Session start (--start --cache): a valid picture is shown from the local copy; anything stale falls through to a fresh read.
-function reuseBoard() {
+function reuseBoard(brief = false) {
   let root, board, heads;
   try {
     root = run("git", ["rev-parse", "--show-toplevel"]); board = JSON.parse(readFileSync(join(gateDirs(root).board, "board.json"), "utf8"));
@@ -901,7 +961,7 @@ function reuseBoard() {
   const drift = (board.items || []).filter(i => i.branch && heads.has(i.branch) && !heads.get(i.branch).startsWith(i.head)).map(i => i.branch);
   const v = boardReusable(board, { main, drift });
   if (!v.reuse) return null;
-  printBoard({ main: board.main, production: board.production || null, items: board.items.map(i => ({ ...i, reasons: i.reasons || [] })), worklogOk: board.worklogOk, freeze: board.freeze || { active: null } });
+  printBoard({ main: board.main, production: board.production || null, items: board.items.map(i => ({ ...i, reasons: i.reasons || [] })), worklogOk: board.worklogOk, freeze: board.freeze || { active: null } }, { brief });
   console.log(`\nתמונת מצב קיימת בגיל ${v.ageMin} דקות נמצאה תקפה (אותו main בשרת, נבדק מול השרת) ולכן לא נקראה מחדש; הגיל שלה לא התחדש. לרענון: --start --cache --refresh.`);
   if (v.moved.length) console.log(`אזהרה: ${v.moved.length} ענפים שבתמונה השתנו בשרת מאז (${v.moved.slice(0, 4).join(", ")}${v.moved.length > 4 ? ", …" : ""}). התמונה מוצגת להתמצאות בלבד; לפני ענף, commit או push חובה --start --cache --refresh --worklog <קובץ>.`);
   printStartTail(board.worklogOk === true);
@@ -933,15 +993,16 @@ export function speedImpact(files, text) {
 
 function main(argv) {
   const mode = argv[0];
+  if (mode === "--reuse") return reuseCli(argv);
   if (mode === "--worklog-query") {
     if (argv.includes("--focus")) { console.log(focusedWorklogQuery({ keys: liveKeys(), policy: argv.includes("--package"), taskKey: arg(argv, "--task") })); return 0; }
     console.log(WORKLOG_QUERY); return 0;
   }
   if (mode === "--after" && !arg(argv, "--worklog") && !arg(argv, "--state")) { const v = afterGate(readFileSync(argv[1], "utf8"), null, afterOptions(argv, null)); v.problems.forEach(p => console.log(p)); console.log(v.verdict === "OK" ? "בלוק הסגירה תקין." : "בלוק הסגירה חסר."); return v.exit; }
-  if (mode === "--start" && argv.includes("--cache") && !argv.includes("--refresh") && !arg(argv, "--worklog") && !arg(argv, "--state")) { const r = reuseBoard(); if (r !== null) return r; }
+  if (mode === "--start" && argv.includes("--cache") && !argv.includes("--refresh") && !arg(argv, "--worklog") && !arg(argv, "--state")) { const r = reuseBoard(argv.includes("--brief")); if (r !== null) return r; }
   const e = evaluate(loadState(argv));
   if (mode === "--start") {
-    printBoard(e);
+    printBoard(e, { brief: argv.includes("--brief") });
     if (argv.includes("--cache")) {
       const dir = gateDirs().board; mkdirSync(dir, { recursive: true });
       const items = e.items.map(i => ({ kind: i.kind, label: i.label, number: i.number ?? null, branch: i.branch, head: i.head, cls: i.cls, stage: i.stage, reasons: (i.reasons || []).slice(0, 1), files: i.files || [], owner: i.owner ? { taskKey: i.owner.taskKey, actor: i.owner.actor } : null }));

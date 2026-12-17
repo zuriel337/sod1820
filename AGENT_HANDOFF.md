@@ -39,6 +39,15 @@ Default sequence:
 
 Full Master State, full Roadmap, all rules, all `project_codex`, this file, and broad branch archaeology are loaded only when the task actually requires them.
 
+<!-- work-method:v1 -->
+**שיטת עבודה אחידה (ZURIEL, 17.12.2026 · יומן 62cc7780) — GPT, Codex, Work, Claude.** חוסכת טוקנים ושאלות. אין מנגנון חדש: הכלי הוא שער הסגירה הקיים.
+1. **לפני פיתוח משמעותי** מריצים `node scripts/closure-gate-2029.mjs --reuse <מילות מפתח> [--worklog <ייצוא>]` (קריאה בלבד, בלי GitHub ובלי סריקת ענפים). מרחיבים את הקיים (EXTEND_EXISTING). ענף מושהה או ישן מדווחים; אין לבחור ממנו (cherry-pick) או למזג בלי אישור (§0.2).
+2. **בעלות לפני כתיבה** נבדקת עם `--scope` ו־`--declare`. חפיפה אמיתית עוצרת רק את התחום החופף; אזכור היסטורי או מסירה פסיבית (`NO_CLAIM`) אינם תביעה.
+3. **שאלה טכנית** נענית מהיומן, מהקוד ומהבדיקות. לבעלים מגיעה רק החלטה, חסם מהותי או צורך במשאב חדש.
+4. **אישור מרוכז אחד** לחבילת עבודה (§0.4). אין לבקש שוב אישור שניתן ואין לחזור על בדיקה שתקפה ללא שינוי.
+5. **המשכיות:** ממשיכים מהשורה האחרונה של אותו `task_key` (סטטוס ו־`open_threads`), בלי קריאה חוזרת של ההיסטוריה.
+<!-- /work-method:v1 -->
+
 ## Authority boundaries
 
 - live DB + `origin/main` + relevant Production = live reality/evidence;
