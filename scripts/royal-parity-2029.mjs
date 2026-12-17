@@ -84,7 +84,7 @@ async function observePerf(page) {
   await page.addInitScript(() => {
     window.__royalPerf = { lcp: 0, cls: 0 };
     try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__royalPerf.lcp = Math.max(window.__royalPerf.lcp, e.startTime); }).observe({ type: "largest-contentful-paint", buffered: true }); } catch {}
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__royalPerf.cls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {}
+    try { window.__royalPerf.shifts = []; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__royalPerf.cls += e.value; window.__royalPerf.shifts.push({ t: Math.round(e.startTime), v: +e.value.toFixed(4), n: (e.sources || []).slice(0, 3).map((x) => { const el = x.node && (x.node.nodeType === 1 ? x.node : x.node.parentElement); return el ? el.tagName.toLowerCase() + "." + String(el.className || "").split(" ")[0] + " h" + Math.round(x.previousRect.height) + ">" + Math.round(x.currentRect.height) + " y" + Math.round(x.previousRect.y) + ">" + Math.round(x.currentRect.y) : "?"; }) }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
   });
 }
 const median = (xs) => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.floor(s.length / 2)] : null; };
@@ -242,7 +242,7 @@ async function familiesCapture() {
           sample.requests.push(mm.res.length); sample.bytes.push(mm.res.reduce((x, y) => x + y, 0)); sample.lcp.push(mm.perf.lcp); sample.cls.push(mm.perf.cls); await again.context.close();
         }
         record.probes[`${fam.id}/${probe.id}/${vp}`] = {
-          url, edge: probe.edge || null, status, finalPath: await page.evaluate(() => location.pathname + location.search),
+          shifts: m.perf.shifts || [], url, edge: probe.edge || null, status, finalPath: await page.evaluate(() => location.pathname + location.search),
           head: await page.evaluate(headProbe), content: await page.evaluate(contentProbe), ui: await page.evaluate(controlsProbe), errors,
           perf: { requests: median(sample.requests), bytes: median(sample.bytes), lcp: median(sample.lcp), cls: median(sample.cls), n: sample.requests.length },
         };

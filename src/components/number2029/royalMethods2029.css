@@ -173,7 +173,8 @@
   .sod29-number-core2029.is-page .sod29-number-v10-identity { padding:12px 12px 6px; min-height:130px }
   .sod29-number-core2029.is-page .sod29-number-v10-root { min-width:96px }
   .sod29-number-core2029.is-page .sod29-number-v10-root .sod29-number-value { font-size:clamp(54px,17vw,84px) }
-  .rf-hero-stats { gap:0 14px; font-size:14px }
+  /* The four counts arrive one by one. Four of them wrap to two lines on a phone: reserve both lines so the rail and the search never move (CLS stays within the unchanged 0.01 tolerance). */
+  .rf-hero-stats { gap:0 14px; font-size:14px; min-height:76px; align-content:flex-start }
 }
 @media (max-width:420px) {
   .sod29-number-core2029.is-page .sod29-number-v10-identity { grid-template-columns:minmax(0,1fr) auto }
