@@ -99,6 +99,7 @@ const DECISIONS = {
   "/community/researcher/me": { kind: "account" },
 
   "/entity-hub-preview/:type/:key": { kind: "missing", note: "preview-only route compiled out of the public build" },
+  "/2029/royal-foundation": { kind: "missing", note: "Royal Foundation live component library: preview-only (VITE_ROYAL_FOUNDATION_PREVIEW), compiled out of the public build, noindex in preview" },
 
   "/verified": { kind: "collection" },
   "/or-geula": { kind: "collection" },
