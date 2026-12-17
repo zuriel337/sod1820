@@ -93,7 +93,7 @@ test("the runtime parity tool exists and is wired to the existing read-only tran
 });
 
 // --- census: functional preservation + page families (ZURIEL 337, 17.12.2026). Static, two git refs, no network. -----------------
-import { census, loadFamilies } from "../scripts/royal-parity-census-2029.mjs";
+import { census, loadFamilies, urlInventory } from "../scripts/royal-parity-census-2029.mjs";
 let censusCache = null;
 const getCensus = () => (censusCache ||= census({ base: BASE, head: "HEAD" }));
 const approvedToken = (kind, token) => approvals().some((a) => a.kind === kind && a.token === token && /^[0-9a-f]{8}/i.test(String(a.decisionId || "")) && a.approvedBy === "ZURIEL");
@@ -178,4 +178,13 @@ test("release-check: registered/admin roles pending in the manifest need isolate
 test("release-check: unmapped, removed or uncovered pages and new server mechanisms block", () => {
   const c = { ...cleanCensus(), routeDiff: { removed: ["/old"], added: [] }, unmappedRoutes: ["/x"], uncoveredFamilies: ["y"], newMechanisms: [{ token: "rpc:new_thing" }], surface: ["M api/og.js"] };
   assert.deepEqual(codes(run({ census: c })), ["route-removed", "route-unmapped", "family-uncovered", "mechanism-added", "surface-changed"]);
+});
+
+// The address inventory (ZURIEL 337, decision 8): URL coverage is not the same as page-family coverage. Every class of address the sitemaps and
+// the redirect table publish must still exist, resolve to a route of the router, and belong to a family that is probed.
+needsBase("URL inventory: every sitemap address class is published, routed and probed; none removed; redirects intact", () => {
+  const u = urlInventory({ base: BASE, head: "HEAD" });
+  assert.deepEqual(u.removed, [], "an address class the sitemaps published at the baseline must still be published");
+  assert.deepEqual(u.redirectsRemoved, [], "a redirect/rewrite source of the baseline must remain");
+  assert.deepEqual(u.rows.filter((r) => r.status === "unmatched" || r.status === "route-without-family"), [], "every address class needs a route and a page family");
 });

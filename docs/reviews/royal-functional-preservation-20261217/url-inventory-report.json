@@ -1,0 +1,332 @@
+{
+  "baseSha": "b9a90ea0cd79d46d3f9edac9897ba0a5afe9f73b",
+  "headSha": "55843c82ef2c4e34197ba8c24c167d10b213f3bd",
+  "classesBase": 35,
+  "classesHead": 35,
+  "removed": [],
+  "added": [],
+  "redirectsRemoved": [],
+  "redirectsAdded": [],
+  "rows": [
+    {
+      "class": "/",
+      "route": "/",
+      "families": [
+        "home"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/archive",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/beit-midrash",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/book/:param",
+      "route": "/book/:slug",
+      "families": [
+        "books"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/books",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/broadcasts",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/code",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/codes",
+      "route": "/codes",
+      "families": [
+        "codes-els"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/codes/:param",
+      "route": "/codes/:slug",
+      "families": [
+        "codes-els"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/community/calculator",
+      "route": "/community/calculator",
+      "families": [
+        "gematria-calculators"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/community/chat",
+      "route": "/community/chat",
+      "families": [
+        "community"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/community/researcher/:param",
+      "route": "/community/researcher/:slug",
+      "families": [
+        "community"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/community/researchers",
+      "route": "/community/researchers",
+      "families": [
+        "community"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/contact",
+      "route": "/contact",
+      "families": [
+        "static-misc"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/cross",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/findings",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/forum",
+      "route": "/forum",
+      "families": [
+        "community"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/forum/:param",
+      "route": "/forum/:id",
+      "families": [
+        "community"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/gallery",
+      "route": "/gallery",
+      "families": [
+        "collections-series"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/gematria",
+      "route": "/gematria",
+      "families": [
+        "gematria-calculators"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/journey",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/map",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/name",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/number",
+      "route": "/number",
+      "families": [
+        "number-index"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/number/:param",
+      "route": "/number/:value",
+      "families": [
+        "number-page",
+        "phrase-page"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/or-geula",
+      "route": "/or-geula",
+      "families": [
+        "collections-series"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/post",
+      "route": "/post",
+      "families": [
+        "posts-index"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/privacy",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/reality",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/start",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/sulamot",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/timeline",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/topic/:param",
+      "route": "/topic/:slug",
+      "families": [
+        "taxonomy"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/verified",
+      "route": "/verified",
+      "families": [
+        "collections-series"
+      ],
+      "redirected": true,
+      "status": "covered"
+    },
+    {
+      "class": "/world",
+      "route": "/:slug",
+      "families": [
+        "post"
+      ],
+      "redirected": true,
+      "status": "covered"
+    }
+  ],
+  "uncovered": 0,
+  "byStatus": {
+    "covered": 35
+  }
+}

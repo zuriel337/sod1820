@@ -361,6 +361,14 @@ if (mode === "census") {
   console.log(`census ${result.base}..${result.head}: routes ${result.routesBase}->${result.routesHead} · shared files ${result.sharedFiles} (changed ${result.sharedChanged.length}) · affected families ${result.affectedFamilies.length}`);
   console.log(JSON.stringify(blockers));
   process.exit(0);
+} else if (mode === "urls") {
+  // The address inventory (every URL class the sitemaps and redirects publish) against the router and the page families. Static, two git refs.
+  const { urlInventory } = await import("./royal-parity-census-2029.mjs");
+  const result = urlInventory({ base: opt("base", "origin/main"), head: opt("head", "HEAD") });
+  const out = opt("out"); if (out) { fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(result, null, 2)); }
+  console.log(`url classes ${result.classesBase}->${result.classesHead} · removed ${result.removed.length} · added ${result.added.length} · redirects removed ${result.redirectsRemoved.length} / added ${result.redirectsAdded.length} · ${JSON.stringify(result.byStatus)}`);
+  for (const r of result.rows.filter((x) => x.status === "unmatched" || x.status === "route-without-family")) console.log(" UNCOVERED", JSON.stringify(r));
+  process.exit(0);
 } else if (mode === "release-check") {
   // DESIGN IN PLACE (ZURIEL 337, cc9a1ef2): the release verdict. Exit 1 while any existing capability is unproven or lost without an exact approval.
   const { releaseCheck, loadFamilies } = await import("./royal-parity-census-2029.mjs");
@@ -371,7 +379,10 @@ if (mode === "census") {
   const result = releaseCheck({
     census: read(opt("census", "docs/reviews/royal-functional-preservation-20261217/census-report.json"), null),
     families: read(opt("families", "docs/reviews/royal-functional-preservation-20261217/families-report-full.json"), null),
-    manifest: loadFamilies(), approvals: read(`${dir}/parity-approvals.json`, {}).approvals || [], evidence: read(opt("evidence", `${dir}/parity-evidence.json`), {}).evidence || [], headSha,
+    manifest: loadFamilies(), approvals: read(`${dir}/parity-approvals.json`, {}).approvals || [], headSha,
+    evidence: [...(read(opt("evidence", `${dir}/parity-evidence.json`), {}).evidence || []),
+      // the address inventory is produced by this gate itself (mode "urls"), so it is read from its report, not claimed by hand
+      ...((u) => u ? [{ kind: "urls", head: u.headSha, uncovered: u.uncovered + u.removed.length + u.redirectsRemoved.length, result: "PASS" }] : [])(read(opt("urls", "docs/reviews/royal-functional-preservation-20261217/url-inventory-report.json"), null))],
     changedSince: (sha) => { try { return execFileSync("git", ["diff", "--name-only", `${sha}..${headSha}`], { encoding: "utf8" }).split("\n").filter(Boolean); } catch { return ["<unreadable>"]; } },
   });
   console.log(`release-check @${headSha.slice(0, 9)}: ${result.ok ? "OK" : "BLOCKED"} · ${result.blockers.length} blockers`);

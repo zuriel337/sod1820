@@ -245,3 +245,52 @@ export function releaseCheck({ census, families, manifest, approvals = [], evide
   if (!evidence.some((e) => e.kind === "urls" && e.result === "PASS" && Number(e.uncovered) === 0 && fresh(e.head))) add("url-inventory-unverified");
   return { ok: blockers.length === 0, blockers };
 }
+
+// ---- URL inventory (ZURIEL 337, decision 8): every address class the site publishes, not only the page families --------------------------
+// Read from the canonical sources only (the sitemap generators and the redirect/rewrite table), statically, at a git ref: no request reaches the live
+// site. Each class is matched to the router (route table) and to a page family; a class with neither is reported, never silently ignored.
+const LOC = /loc:\s*((?:'[^']*'|`[^`]*`|"[^"]*")(?:\s*\+\s*(?:'[^']*'|`[^`]*`|"[^"]*"|[A-Za-z_$][\w$.]*(?:\([^)]*\))?))*)/g;
+const toClass = (expr) => {
+  const parts = expr.split(/\s*\+\s*/).map((p) => p.trim()); let out = "";
+  for (const part of parts) { const m = part.match(/^(['`"])(.*)\1$/s); out += m ? m[2].replace(/\$\{[^}]*\}/g, ":param") : ":param"; }
+  return out.replace(/\/+$/, "") || "/";
+};
+export function urlClasses(dir) {
+  const classes = new Set();
+  for (const f of ["api/sitemap.js", "api/sitemap-public.js", "scripts/gen-sitemap.mjs"]) {
+    let code; try { code = fs.readFileSync(path.join(dir, f), "utf8"); } catch { continue; }
+    for (const m of code.matchAll(LOC)) { const c = toClass(m[1]); if (c.startsWith("/")) classes.add(c); }
+  }
+  let vercel = {}; try { vercel = JSON.parse(fs.readFileSync(path.join(dir, "vercel.json"), "utf8")); } catch { /* absent */ }
+  const redirectSources = new Set([...(vercel.redirects || []), ...(vercel.rewrites || [])].map((r) => r.source).filter(Boolean));
+  return { classes: [...classes].sort(), redirectSources: [...redirectSources].sort() };
+}
+const routeRegex = (p) => {
+  // Router patterns (:param, trailing *) and the redirect table's own path-to-regexp patterns; a pattern that cannot be read matches nothing (reported, not guessed).
+  try {
+    const body = String(p).split("/").map((seg) => !seg ? "" : seg === "*" ? ".*" : /^:[A-Za-z_]+[*+]$/.test(seg) ? ".*" : /^:[A-Za-z_]+\??$/.test(seg) ? "[^/]+" : /[()]/.test(seg) ? seg : seg.replace(/[.+?^${}|[\]\\*]/g, "\\$&")).join("/");
+    return new RegExp("^" + body + "/?$");
+  } catch { return /^\b$/; }
+};
+export function urlInventory({ base = "origin/main", head = "HEAD", root = process.cwd() } = {}) {
+  const baseDir = materialize(base); const headDir = materialize(head);
+  try {
+    const A = urlClasses(baseDir); const B = urlClasses(headDir); const fam = loadFamilies(root);
+    const table = routeTable(headDir).routes.filter((r) => r.path !== "*").map((r) => ({ path: r.path, re: routeRegex(r.path) }));
+    const sample = (c) => c.replace(/:param/g, "x");
+    const rows = B.classes.map((c) => {
+      const route = table.find((r) => r.re.test(sample(c)))?.path || null;
+      const families = route ? familiesOf(route, fam) : [];
+      const redirected = B.redirectSources.some((s) => routeRegex(s).test(sample(c)));
+      return { class: c, route, families, redirected, status: families.length ? "covered" : redirected ? "redirect-only" : route ? "route-without-family" : "unmatched" };
+    });
+    const uncovered = rows.filter((r) => r.status === "route-without-family" || r.status === "unmatched");
+    return {
+      baseSha: git(["rev-parse", base]).trim(), headSha: git(["rev-parse", head]).trim(),
+      classesBase: A.classes.length, classesHead: B.classes.length,
+      removed: A.classes.filter((c) => !B.classes.includes(c)), added: B.classes.filter((c) => !A.classes.includes(c)),
+      redirectsRemoved: A.redirectSources.filter((c) => !B.redirectSources.includes(c)), redirectsAdded: B.redirectSources.filter((c) => !A.redirectSources.includes(c)),
+      rows, uncovered: uncovered.length, byStatus: rows.reduce((m, r) => (m[r.status] = (m[r.status] || 0) + 1, m), {}),
+    };
+  } finally { fs.rmSync(baseDir, { recursive: true, force: true }); fs.rmSync(headDir, { recursive: true, force: true }); }
+}
