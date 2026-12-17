@@ -1,6 +1,7 @@
 # חבילת האישורים המרוכזת · קריאת השם והבינה המלכותית (ניסיון חודש)
 
 TO=ZURIEL · משימה `royal-ai-public-prep-337-20261216` · סטטוס: **חבילה א׳ FROZEN להצגה (קבצים וגיבובים אמיתיים, `COMMITTED` בענף בלבד); חבילה ב׳ NOT_FROZEN. לא התקבל אישור, לא בוצעה פעולה, לא נרשמה שורת `ZURIEL_APPROVAL_RECORDED`.**
+**17.12.2026: חבילה א׳ הסופית לאישור אחד מרוכז, עם שער בעלות ורענון מצב חי, ב־[APPROVAL-A-FINAL.md](APPROVAL-A-FINAL.md); המועמד הממוקד `d235492a` הוא הצעד א3.**
 נוהל: `deploy_on_request` v6 + `inter_agent_coordination_law` v22 (שתיהן פעילות, נקראו חי ב־16.12.2026) ו־[נוהל חבילת האישור](../approval-337-20261214/README.md). בסיס `origin/main` `b9a90ea0cd79d46d3f9edac9897ba0a5afe9f73b`. פריסה חיה נוכחית (alias של `sod1820.co.il`, נקרא חי): `dpl_2A1UJdocSz2EViEyepL44ZDDroy7`.
 
 ## 0. עקרונות
