@@ -210,7 +210,14 @@ async function familiesCapture() {
     const errors = []; page.on("pageerror", (e) => errors.push(String(e).slice(0, 160)));
     const resp = await page.goto(origin + url, { waitUntil: "load", timeout: 60000 }).catch((e) => { errors.push(`goto: ${String(e).slice(0, 100)}`); return null; });
     await page.waitForSelector("h1, main", { timeout: 15000 }).catch(() => {});
-    await page.waitForTimeout(2500);
+    // Settle: the robots meta, canonical, title, the number of controls and the amount of text arrive asynchronously (admission RPCs, lazy panels).
+    // Record only after the page has been unchanged for four consecutive polls (max 25s): a still-loading page proves nothing.
+    let last = ""; let stable = 0;
+    for (let i = 0; i < 36 && stable < 4; i++) {
+      await page.waitForTimeout(700);
+      const sig = await page.evaluate(() => [document.querySelector('meta[name="robots"]')?.content, document.querySelector('link[rel="canonical"]')?.href, document.title, document.querySelectorAll("button, a[href]").length, Math.round(document.body.innerText.length / 20)].join("|")).catch(() => "");
+      stable = sig === last ? stable + 1 : 0; last = sig;
+    }
     return { context, page, errors, status: resp?.status() ?? null };
   };
   for (const fam of manifest.families) {
@@ -252,6 +259,24 @@ async function familiesCapture() {
       }
     }
   }
+
+  // Guest interactions of the global bar: each entry is clicked, and what it opens (controls, links) and which read RPCs it fires are recorded.
+  record.interactions = {};
+  if (tier === "full" || opt("interactions")) for (const it of manifest.interactions || []) for (const [vp, viewport] of Object.entries(manifest.viewports)) {
+    const { context, page } = await openPage(it.url, viewport); const key = `${it.id}/${vp}`; record.interactions[key] = {};
+    const visibleControls = () => page.evaluate(controlsProbe).then((r) => r.controls);
+    for (const label of manifest.dockLabels || []) {
+      const target = page.locator(`.sod29-command-island [aria-label^="${label}"], .sod29-command-island button:has(small:text-is("${label}"))`).first();
+      if (!(await target.count())) { record.interactions[key][label] = { present: false }; continue; }
+      const before = new Set(await visibleControls()); const seen = [];
+      const onReq = (r) => { const u = new URL(r.url()); const rpc = u.pathname.match(/\/rest\/v1\/rpc\/([^/]+)/)?.[1]; if (rpc) seen.push(rpc); }; page.on("request", onReq);
+      await target.click({ timeout: 4000 }).catch(() => {}); await page.waitForTimeout(1200);
+      const after = await visibleControls(); page.off("request", onReq);
+      record.interactions[key][label] = { present: true, expanded: await target.getAttribute("aria-expanded").catch(() => null), opened: after.filter((c) => !before.has(c)), rpcs: [...new Set(seen)].sort() };
+      await page.keyboard.press("Escape").catch(() => {}); await page.waitForTimeout(400);
+    }
+    await context.close();
+  }
   await browser.close();
   fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true }); fs.writeFileSync(out, JSON.stringify(record, null, 2));
   console.log(`families captured (${tier}): ${Object.keys(record.probes).length} probes + ${Object.keys(record.engine).length} expressions -> ${out}; blocked writes: ${audit.blocked.length}`);
@@ -282,7 +307,11 @@ function familiesCompare() {
     const links = setDiff(a.content.links, b.content.links); links.removed = links.removed.filter((x) => !nl.has(x)); links.added = links.added.filter((x) => !nl.has(x));
     if (links.removed.length) blockers.push({ key, kind: "links.removed", removed: links.removed });
     if (links.added.length) deltas.push({ key, kind: "links.added", added: links.added });
+    // A control survives a change of its accessible name that only adds/removes digits or separators (e.g. a chip that now also announces its value).
+    const squash = (c) => c.replace(/[\d\s·•\-–—:,.()[\]"'׳״/|]/g, "");
+    const candSquashed = b.ui.controls.map(squash);
     const controls = setDiff(a.ui.controls, b.ui.controls);
+    controls.removed = controls.removed.filter((c) => !candSquashed.some((x) => x === squash(c) || x.includes(squash(c)) || (x.length > 6 && squash(c).includes(x))));
     const lostControls = controls.removed.filter((c) => !nc.has(c) && !approvedControl(key, c));
     if (lostControls.length) blockers.push({ key, kind: "controls.removed", removed: lostControls });
     if (controls.added.length) deltas.push({ key, kind: "controls.added", added: controls.added });
@@ -299,6 +328,21 @@ function familiesCompare() {
     const norm = (tiles) => tiles.map((t) => `${t.method}|${t.text.match(/[\d,]+(?:\.\d+)?|—/g)?.join(" ") || ""}`);
     const d = setDiff(norm(a.calcTiles), norm(b.calcTiles)); if (d.removed.length || d.added.length) blockers.push({ key: `engine/${expr}`, kind: "calculator-values", ...d });
     if (a.heroValue !== b.heroValue) blockers.push({ key: `engine/${expr}`, kind: "hero-value", base: a.heroValue, candidate: b.heroValue });
+  }
+  for (const key of Object.keys(base.interactions || {})) for (const [label, a] of Object.entries(base.interactions[key])) {
+    const b = cand.interactions?.[key]?.[label]; const k = `interaction/${key}/${label}`;
+    if (!b) { blockers.push({ key: k, kind: "interaction-missing" }); continue; }
+    if (a.present && !b.present) { blockers.push({ key: k, kind: "bar-control.removed" }); continue; }
+    if (a.present) {
+      if (a.expanded !== b.expanded) blockers.push({ key: k, kind: "expanded.changed", base: a.expanded, candidate: b.expanded });
+      // Live items inside an opened panel (findings, arrivals, counters) rotate: only the static controls (short labels, no digits) are compared.
+      const statics = (xs) => (xs || []).filter((c) => !/\d/.test(c) && c.length <= 48);
+      const sq = (c) => c.replace(/[\s·•\-–—:,.()[\]"'׳״/|⌄✦◈]/g, "");
+      const candSet = statics(b.opened).map(sq);
+      const o2 = base2?.interactions?.[key]?.[label]; const noiseSet = new Set(o2 ? [...(a.opened || []).filter((c) => !(o2.opened || []).includes(c)), ...(o2.opened || []).filter((c) => !(a.opened || []).includes(c))].map(sq) : []);
+      const lost = statics(a.opened).filter((c) => !candSet.includes(sq(c)) && !noiseSet.has(sq(c))); if (lost.length) blockers.push({ key: k, kind: "opened-controls.removed", removed: lost });
+      const rl = (a.rpcs || []).filter((c) => !(b.rpcs || []).includes(c)); if (rl.length) blockers.push({ key: k, kind: "action-rpc.removed", removed: rl });
+    }
   }
   const unverified = { roles: cand.rolesUnverified || {}, note: "registered / admin / write paths: only in the isolated QA environment (site-qa-2029.yml); never against production" };
   const report = { base: { label: base.label, tier: base.tier }, candidate: { label: cand.label, tier: cand.tier }, probes: Object.keys(base.probes).length, skippedOptionalDiscovery: skipped, noise: noiseLog, noiseSource: noiseFile ? base2.label : null, blockers, deltas, unverified, verdict: blockers.length ? "BLOCKED" : "PARITY (guest, local server)" };

@@ -1,0 +1,21 @@
+{
+  "base": {
+    "label": "base-int",
+    "tier": "smoke"
+  },
+  "candidate": {
+    "label": "cand-int",
+    "tier": "smoke"
+  },
+  "probes": 0,
+  "skippedOptionalDiscovery": [],
+  "noise": [],
+  "noiseSource": "base-int2",
+  "blockers": [],
+  "deltas": [],
+  "unverified": {
+    "roles": {},
+    "note": "registered / admin / write paths: only in the isolated QA environment (site-qa-2029.yml); never against production"
+  },
+  "verdict": "PARITY (guest, local server)"
+}

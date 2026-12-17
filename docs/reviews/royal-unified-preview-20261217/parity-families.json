@@ -509,5 +509,31 @@
    "probes": [],
    "expect": "compiled out of the public build"
   }
+ ],
+ "interactions": [
+  {
+   "id": "post",
+   "url": "/post/mah-kore-indian-paradise-flycatcher-isaiah-51"
+  },
+  {
+   "id": "number-358",
+   "url": "/number/358"
+  },
+  {
+   "id": "calculator",
+   "url": "/2029/calculator"
+  },
+  {
+   "id": "home",
+   "url": "/"
+  }
+ ],
+ "dockLabels": [
+  "כאן",
+  "שיתוף",
+  "גימטריה",
+  "רזיאל",
+  "עכשיו",
+  "עוד"
  ]
 }

@@ -1,0 +1,2094 @@
+{
+  "changedComponents": [
+    {
+      "file": "src/App2029.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [
+          "useAuth",
+          "FeatureClosedNotice",
+          "isAdmin",
+          "lock_books",
+          "lock_number",
+          "lock_world",
+          "lock_life_journey",
+          "lock_els",
+          "lock_heichal"
+        ],
+        "storage": [],
+        "nav": [
+          "world",
+          "findings"
+        ],
+        "button": [],
+        "label": [
+          "מרכז עדכונים",
+          "הרצאות המקור",
+          "מסע החיים",
+          "הצופן התנ״כי",
+          "הדף שלי",
+          "האזור האישי",
+          "דף כותב"
+        ],
+        "comp": [
+          "OAuthCallback2029"
+        ],
+        "hook": [
+          "useAuth"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/components/experience2029/MorePanel2029.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [
+          "isAdmin",
+          "lock_heichal",
+          "lock_number"
+        ],
+        "storage": [],
+        "nav": [],
+        "button": [],
+        "label": [
+          "אפליקציית סוד 1820",
+          "שיתוף העמוד",
+          "מה יישלח",
+          "גימטריה",
+          "חיפוש",
+          "היכל",
+          "פעולות",
+          "כלים",
+          "חזור לכלי הצופן"
+        ],
+        "hook": [
+          "useFeatureState"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/components/gematria2029/CalculatorAiAnalysis2029.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [],
+        "storage": [],
+        "nav": [],
+        "button": [],
+        "label": [
+          "ניתוח AI של השיטה"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/components/number2029/NumberAiAnalysis2029.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [],
+        "storage": [],
+        "nav": [],
+        "button": [
+          "זווית אחרת"
+        ],
+        "label": [
+          "ניתוח AI של העובדות המאומתות"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/components/number2029/NumberCore2029.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [],
+        "storage": [],
+        "nav": [],
+        "button": [
+          "למדו את השיטה בבית המדרש",
+          "הסבר את השיטה",
+          "השווה שיטות",
+          "מה לבדוק עכשיו?",
+          "הרחב לרזיאל ←",
+          "רזיאל",
+          "חיים",
+          "חפש ✦",
+          "רגיל",
+          "נסה שוב את השיטות",
+          "חזור ל־",
+          "חזור למספר",
+          "פתח",
+          "פתח עולם ↗",
+          "שאל את רזיאל",
+          "ניתוח AI",
+          "חקור בהיכל",
+          "עולם",
+          "השווה",
+          "פתח דף מלא ↗",
+          "Zero Scale · →"
+        ],
+        "label": [
+          "סגור פירוט שיטה",
+          "פירוט השיטה",
+          "פתח את רזיאל",
+          "חפש מילה ביטוי או מספר",
+          "כל שיטות הגימטריה הזמינות",
+          "שיטות נוספות",
+          "ניתוח AI: פרשנות חד־פעמית של העובדות המאומתות שמוצגות עכשיו. רזיאל: מלווה מחקרי להמשך."
+        ],
+        "comp": [
+          "SignatureResearchIcon"
+        ]
+      },
+      "lostInFile": [
+        "label:פירוט השיטה",
+        "button:ניתוח AI"
+      ]
+    },
+    {
+      "file": "src/components/number2029/NumberDrawer2029.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [
+          "useAuth",
+          "isAdmin"
+        ],
+        "storage": [],
+        "nav": [],
+        "button": [
+          "פתח",
+          "חזרה ל־"
+        ],
+        "label": [
+          "מצב חלונית המספר",
+          "שם ביטוי או מספר",
+          "מיקוד הביטוי הנבחר"
+        ],
+        "hook": [
+          "useAuth"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/lib/research/numberCoreProjection.js",
+      "status": "M",
+      "drives": {
+        "net": [
+          "fn_method_profile",
+          "gematria_methods.select",
+          "gematria_words.select"
+        ],
+        "gate": [],
+        "storage": [],
+        "nav": [],
+        "button": [],
+        "label": []
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/lib/research/useCalculatorRow.js",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [],
+        "storage": [],
+        "nav": [],
+        "button": [],
+        "label": [],
+        "hook": [
+          "useCalculatorRow"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/pages/CalculatorPro2029Page.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [
+          "useAuth",
+          "isAdmin"
+        ],
+        "storage": [],
+        "nav": [
+          "community/calculator",
+          "heichal"
+        ],
+        "button": [
+          "קלאסי",
+          "משפחות",
+          "פנקס",
+          "גלה הכל על ←",
+          "שאל את רזיאל"
+        ],
+        "label": [
+          "ערכי האותיות מהמנוע",
+          "כל השיטות בסולם לוגריתמי",
+          "רשימת השיטות",
+          "התוצאה הפעילה",
+          "כל השיטות",
+          "אנגלית",
+          "תצוגה",
+          "דוגמאות",
+          "שיתוף התוצאה"
+        ],
+        "hook": [
+          "useAuth",
+          "useResearch",
+          "useSearchParams",
+          "useCalculatorRow"
+        ]
+      },
+      "lostInFile": [
+        "button:קלאסי",
+        "button:משפחות",
+        "button:פנקס"
+      ]
+    },
+    {
+      "file": "src/pages/CommunityCalculator2029Page.jsx",
+      "status": "M",
+      "drives": {
+        "net": [],
+        "gate": [
+          "useAuth",
+          "isAdmin"
+        ],
+        "storage": [],
+        "nav": [
+          "gematria"
+        ],
+        "button": [
+          "הוספת שם להשוואה",
+          "שם משפחה ותאריך לידה",
+          "נסו את המילה ״ ״",
+          "חישוב התאריך בכל השיטות"
+        ],
+        "label": [
+          "ביטויים באותו ערך",
+          "בחירת כלי במחשבון הקהילה",
+          "תוצאת החישוב",
+          "שיתוף המחשבון",
+          "מחשבון הקהילה"
+        ],
+        "hook": [
+          "useResearch",
+          "useAuth"
+        ]
+      },
+      "lostInFile": []
+    },
+    {
+      "file": "src/pages/Number2029Page.jsx",
+      "status": "M",
+      "drives": {
+        "net": [
+          "is_number_indexable",
+          "is_phrase_indexable"
+        ],
+        "gate": [
+          "useAuth",
+          "isAdmin",
+          "lock_heichal"
+        ],
+        "storage": [],
+        "nav": [
+          "gematria",
+          "world"
+        ],
+        "button": [
+          "נסה שוב את הסדר השמור",
+          "חזרה להתכנסות",
+          "הצג את בלי מיקוד",
+          "ניסיון נוסף"
+        ],
+        "label": [
+          "מיקוד ביטוי פעיל",
+          "חזרה למחשבון",
+          "המספר לא תקין"
+        ],
+        "comp": [
+          "FindingShare2029",
+          "PersonalSaveButton2029"
+        ],
+        "hook": [
+          "useResearch",
+          "useAuth",
+          "useFeatureState"
+        ]
+      },
+      "lostInFile": []
+    }
+  ],
+  "base": "origin/main",
+  "head": "HEAD",
+  "routesBase": 70,
+  "routesHead": 71,
+  "routeDiff": {
+    "removed": [],
+    "added": [
+      "/2029/royal-foundation"
+    ]
+  },
+  "sharedFiles": 67,
+  "sharedChanged": [
+    "src/lib/themePreset2029.js",
+    "src/lib/experiencePreset2029.js",
+    "src/App2029.jsx"
+  ],
+  "familiesDeclared": [
+    "home",
+    "posts-index",
+    "post",
+    "number-index",
+    "number-page",
+    "phrase-page",
+    "gematria-calculators",
+    "codes-els",
+    "taxonomy",
+    "collections-series",
+    "books",
+    "community",
+    "learning",
+    "account-closed",
+    "static-misc",
+    "preview-only"
+  ],
+  "affectedFamilies": [
+    "home",
+    "posts-index",
+    "collections-series",
+    "number-index",
+    "number-page",
+    "phrase-page",
+    "gematria-calculators",
+    "taxonomy",
+    "community",
+    "static-misc",
+    "codes-els",
+    "post",
+    "preview-only",
+    "account-closed",
+    "learning",
+    "books"
+  ],
+  "uncoveredFamilies": [],
+  "unmappedRoutes": [],
+  "routes": [
+    {
+      "path": "/2029",
+      "family": [
+        "home"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/",
+      "family": [
+        "home"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/post",
+      "family": [
+        "posts-index"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/verified",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/number",
+      "family": [
+        "number-index"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/number/:value",
+      "family": [
+        "number-page",
+        "phrase-page"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/research/numberCoreProjection.js",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css",
+        "src/pages/Number2029Page.jsx"
+      ]
+    },
+    {
+      "path": "/gallery",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/research/numberCoreProjection.js",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/gematria",
+      "family": [
+        "gematria-calculators"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/tag/:slug",
+      "family": [
+        "taxonomy"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/category/:slug",
+      "family": [
+        "taxonomy"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/community",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/community/calculator",
+      "family": [
+        "gematria-calculators"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/pages/CommunityCalculator2029Page.jsx",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css",
+        "src/lib/research/useCalculatorRow.js",
+        "src/lib/research/calculatorSavedEntity2029.js"
+      ]
+    },
+    {
+      "path": "/community/researchers",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/members",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/community/comments",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/forum",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/forum/:id",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/or-geula",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/or-geula/video/:id",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/contact",
+      "family": [
+        "static-misc"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/codes",
+      "family": [
+        "codes-els"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/codes/:slug",
+      "family": [
+        "codes-els"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/:slug",
+      "family": [
+        "post"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/2029/royal-foundation",
+      "family": [
+        "preview-only"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/2029/preview",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/2029/preview/follow-center",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/home-preview",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/melech-hamisparim/718",
+      "family": [
+        "static-misc"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/early-access",
+      "family": [
+        "static-misc"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/kingdom",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/2029/gematria",
+      "family": [
+        "gematria-calculators"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/2029/gematria/viral",
+      "family": [
+        "gematria-calculators"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/calculator",
+      "family": [
+        "gematria-calculators"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/pages/CalculatorPro2029Page.jsx",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css",
+        "src/lib/research/useCalculatorRow.js",
+        "src/components/gematria2029/CalculatorAiAnalysis2029.jsx",
+        "src/lib/research/calculatorSavedEntity2029.js"
+      ]
+    },
+    {
+      "path": "/stats",
+      "family": [
+        "static-misc"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/start",
+      "family": [
+        "learning"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/beit-midrash",
+      "family": [
+        "learning"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/research/numberCoreProjection.js",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/beit-midrash/:method",
+      "family": [
+        "learning"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/research/numberCoreProjection.js",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/world",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/topic/:slug",
+      "family": [
+        "taxonomy"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/research/numberCoreProjection.js",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/posts",
+      "family": [
+        "posts-index"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/posts",
+      "family": [
+        "posts-index"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/research",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/timeline",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/broadcasts",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/archive",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/reality",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/cross",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/languages",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/login",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/auth/callback",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/community/chat",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/journey",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/post/:slug",
+      "family": [
+        "post"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/video/:assetId",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/books",
+      "family": [
+        "books"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/books/:slug",
+      "family": [
+        "books"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/book/:slug",
+      "family": [
+        "books"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/code",
+      "family": [
+        "codes-els"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/els",
+      "family": [
+        "codes-els"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/findings",
+      "family": [
+        "collections-series"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/heichal",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/היכל",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/community/researcher/me",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/me/:module",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/community/researcher/:slug",
+      "family": [
+        "community"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/researcher/:slug",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/number/:value",
+      "family": [
+        "number-page"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/research/numberCoreProjection.js",
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css",
+        "src/pages/Number2029Page.jsx"
+      ]
+    },
+    {
+      "path": "/entity-hub-preview/:type/:key",
+      "family": [
+        "preview-only"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "/2029/control",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": []
+    },
+    {
+      "path": "/admin",
+      "family": [
+        "account-closed"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    },
+    {
+      "path": "*",
+      "family": [
+        "static-misc"
+      ],
+      "affected": true,
+      "viaShared": true,
+      "changedFiles": [
+        "src/lib/themePreset2029.js",
+        "src/lib/experiencePreset2029.js",
+        "src/components/experience2029/experienceObservatory2029.css",
+        "src/components/number2029/NumberDrawer2029.jsx",
+        "src/lib/research/numberCoreProjection.js",
+        "src/components/number2029/NumberCore2029.jsx",
+        "src/components/number2029/NumberAiAnalysis2029.jsx",
+        "src/components/number2029/RoyalMethods2029.jsx",
+        "src/components/number2029/RoyalProduct2029.jsx",
+        "src/lib/research/methodProductExpansion2029.js",
+        "src/components/number2029/royalMethods2029.css",
+        "src/lib/research/royalSelection2029.js",
+        "src/components/number2029/RoyalHeroArt2029.jsx",
+        "src/components/experience2029/MorePanel2029.jsx",
+        "src/components/experience2029/MyPalace2029.jsx",
+        "src/components/experience2029/myPalace2029.css"
+      ]
+    }
+  ],
+  "surface": [
+    "M src/lib/research/numberCoreProjection.js"
+  ],
+  "lostTokens": [
+    {
+      "token": "button:ניתוח AI",
+      "base": 1,
+      "head": 0
+    },
+    {
+      "token": "button:קלאסי",
+      "base": 1,
+      "head": 0
+    },
+    {
+      "token": "button:משפחות",
+      "base": 1,
+      "head": 0
+    },
+    {
+      "token": "button:פנקס",
+      "base": 1,
+      "head": 0
+    }
+  ],
+  "newMechanisms": [],
+  "addedTokens": [
+    {
+      "token": "label:חוויה",
+      "head": 1
+    },
+    {
+      "token": "label:תאורה",
+      "head": 1
+    },
+    {
+      "token": "label:בחירת מספר או ביטוי",
+      "head": 1
+    },
+    {
+      "token": "label:חישוב מיידי",
+      "head": 1
+    },
+    {
+      "token": "label:תצוגת המספר",
+      "head": 1
+    },
+    {
+      "token": "button:ספיר",
+      "head": 1
+    },
+    {
+      "token": "button:מצפה",
+      "head": 1
+    },
+    {
+      "token": "button:חזרה לנוסח המקורי",
+      "head": 1
+    },
+    {
+      "token": "button:העבר לשורת הקלט",
+      "head": 1
+    },
+    {
+      "token": "label:בחירת שיטה במרחב",
+      "head": 1
+    },
+    {
+      "token": "button:פתח במרחב",
+      "head": 1
+    },
+    {
+      "token": "button:דף המספר ←",
+      "head": 1
+    },
+    {
+      "token": "label:רישום הרכיבים",
+      "head": 1
+    },
+    {
+      "token": "label:Royal Foundation",
+      "head": 1
+    },
+    {
+      "token": "label:מחשבון",
+      "head": 1
+    },
+    {
+      "token": "label:דף המספר",
+      "head": 1
+    },
+    {
+      "token": "button:פעולה ראשית",
+      "head": 1
+    },
+    {
+      "token": "button:משנית",
+      "head": 1
+    },
+    {
+      "token": "button:שקטה",
+      "head": 1
+    }
+  ]
+}
