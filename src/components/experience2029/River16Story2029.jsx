@@ -73,7 +73,7 @@ export default function River16Story2029({ family, hidden, browse }) {
   const [focus, reading] = useState(false);
   const opener = useRef(null);
   const start = useRef(null);
-  const [mode, setMode] = useState(0);
+  const [mode, setMode] = useState(1); // the ticker opens on the Bible code (ZURIEL 18.12.2026)
   const tabs=en?["Reality","Building","Eizenkot","5787"]:["זרם המציאות","הצופן בבנייה","אזנקוט בצופן","תפרצי בתשפ״ז"];
   const rows = mode===0?copy[Number(en)]:editorial[Number(en)][mode-1];
   function choose(i){if (open) setRiver(false); setStep(0);setMode(i)}
