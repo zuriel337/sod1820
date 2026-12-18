@@ -1,0 +1,112 @@
+--- /tmp/claude-0/s/199503399651/scratchpad/live97.ts	2026-12-18 01:40:37.090634352 +0000
++++ /tmp/claude-0/s/199503399651/scratchpad/metered.ts	2026-12-18 01:44:25.086642506 +0000
+@@ -20,6 +20,11 @@
+       let wait = pol.backoffMs[attempt - 1] ?? pol.backoffMs[pol.backoffMs.length - 1] ?? 0;
+       wait > 0 && await new Promise((r) => setTimeout(r, wait));
+     }
++    let h = await svcBudgetHold(args.model, String(args.system ?? "").length + (typeof args.user == "string" ? args.user.length : JSON.stringify(args.user ?? "").length), args.maxTokens);
++    if (!h.allowed) {
++      lastReason = h.error;
++      break;
++    }
+     let ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), pol.timeoutMs);
+     try {
+       let resp = await fetch("https://api.anthropic.com/v1/messages", {
+@@ -38,10 +43,12 @@
+         signal: ctrl.signal
+       });
+       if (clearTimeout(to), !resp.ok) {
++        await svcBudgetSettle(h, args.model, "not_billed");
+         if (lastReason = `http_${resp.status}`, args.onAttempt?.({ attempt: attempts, status: resp.status, error: lastReason }), TRANSIENT_HTTP.has(resp.status)) continue;
+         break;
+       }
+       let data = await resp.json();
++      await svcBudgetSettle(h, args.model, "ok", data?.usage);
+       if (addUsage(data?.usage), data?.stop_reason === "refusal") {
+         lastReason = "refusal", args.onAttempt?.({ attempt: attempts, status: 200, error: "refusal" });
+         break;
+@@ -54,6 +61,7 @@
+       }
+       return args.onAttempt?.({ attempt: attempts, status: 200, error: null }), { text: text2, degraded: !1, attempts, reason: null, usage: usageAcc };
+     } catch (e) {
++      await svcBudgetSettle(h, args.model, "unknown");
+       clearTimeout(to), lastReason = ctrl.signal.aborted ? "timeout" : String(e).slice(0, 120), args.onAttempt?.({ attempt: attempts, status: null, error: lastReason });
+       continue;
+     }
+@@ -4259,7 +4267,46 @@
+     return null;
+   }
+ }
++// ---- service budget (337 · royal-ai-budget-337-20261218): atomic reservation before every provider call, settlement after. DB owns the caps (10 ILS/day, 300 ILS/trial). ----
++async function svcBudgetRpc(name, args) {
++  if (!SB_URL || !SB_SVC) return null;
++  try {
++    let r = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, { method: "POST", headers: svcHeaders(), body: JSON.stringify(args) });
++    return r.ok ? await r.json() : null;
++  } catch {
++    return null;
++  }
++}
++async function svcBudgetHold(model, inputChars, maxTokens) {
++  let ticket = crypto.randomUUID(), g = await svcBudgetRpc("ai_service_budget_hold_v1", { p_ticket: ticket, p_model: String(model || ""), p_input_chars: Math.max(0, Math.ceil(Number(inputChars) || 0)), p_max_tokens: Math.max(1, Math.ceil(Number(maxTokens) || 1)) });
++  return g?.allowed === !0 && /^\d{4}-\d{2}-\d{2}$/.test(g.day || "") ? { allowed: !0, ticket, day: g.day } : { allowed: !1, error: typeof g?.error == "string" ? g.error : "service_budget_unavailable" };
++}
++async function svcBudgetSettle(h, model, outcome, usage) {
++  if (!h?.allowed) return;
++  let i = Number(usage?.input_tokens), o = Number(usage?.output_tokens), ok = outcome === "ok" && Number.isFinite(i) && Number.isFinite(o);
++  await svcBudgetRpc("ai_service_budget_settle_v1", { p_ticket: h.ticket, p_day: h.day, p_model: String(model || ""), p_outcome: ok || outcome !== "ok" ? outcome : "unknown", p_in: ok ? Math.round(i) : null, p_out: ok ? Math.round(o) : null });
++}
+ async function runClaude(model, user, maxTokens, system = SYSTEM2, nameReading = !1) {
++  let h = await svcBudgetHold(model, String(user ?? "").length + String(system ?? "").length, maxTokens);
++  if (!h.allowed) return { error: h.error };
++  try {
++    let out = await runClaudeUnmetered(model, user, maxTokens, system, nameReading);
++    return await svcBudgetSettle(h, model, typeof out?.error == "string" && out.error.startsWith("anthropic_") ? "not_billed" : out?.usage ? "ok" : "unknown", out?.usage), out;
++  } catch (e) {
++    throw await svcBudgetSettle(h, model, "unknown"), e;
++  }
++}
++async function runGemini(user, maxTokens, system = SYSTEM2) {
++  let h = await svcBudgetHold(GEMINI_MODEL, String(user ?? "").length + String(system ?? "").length, maxTokens);
++  if (!h.allowed) return { error: h.error };
++  try {
++    let out = await runGeminiUnmetered(user, maxTokens, system);
++    return await svcBudgetSettle(h, GEMINI_MODEL, typeof out?.error == "string" && out.error.startsWith("gemini_") ? "not_billed" : out?.usage ? "ok" : "unknown", out?.usage), out;
++  } catch (e) {
++    throw await svcBudgetSettle(h, GEMINI_MODEL, "unknown"), e;
++  }
++}
++async function runClaudeUnmetered(model, user, maxTokens, system = SYSTEM2, nameReading = !1) {
+   let resp = await fetch("https://api.anthropic.com/v1/messages", {
+     method: "POST",
+     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
+@@ -4270,7 +4317,7 @@
+   return data?.stop_reason === "refusal" ? { error: "refusal", ...nameReading ? { usage: data.usage } : {} } : { text: (data?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
+ `).trim() || null, usage: data?.usage, stop_reason: data?.stop_reason };
+ }
+-async function runGemini(user, maxTokens, system = SYSTEM2) {
++async function runGeminiUnmetered(user, maxTokens, system = SYSTEM2) {
+   let url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`, resp = await fetch(url, {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+@@ -4378,14 +4425,18 @@
+     if (!fr.ok) return fail("fetch_failed");
+     let bytes = new Uint8Array(await fr.arrayBuffer());
+     if (bytes.byteLength > RAZIEL_SOURCE_MAX_BYTES) return fail("too_large");
++    let vh = await svcBudgetHold(MODEL, isImg ? 3e3 : Math.ceil(bytes.byteLength / 2), 1200);
++    if (!vh.allowed) return fail("service_budget");
+     let block = isImg ? { type: "image", source: { type: "base64", media_type: mime, data: b64(bytes) } } : { type: "document", source: { type: "base64", media_type: "application/pdf", data: b64(bytes) } }, ar = await fetch("https://api.anthropic.com/v1/messages", {
+       method: "POST",
+       signal: AbortSignal.timeout(5e4),
+       headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
+       body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: RAZIEL_SOURCE_SYSTEM, messages: [{ role: "user", content: [block, { type: "text", text: "\u05E7\u05E8\u05D0 \u05D0\u05EA \u05D4\u05DE\u05E7\u05D5\u05E8." }] }] })
+     });
+-    if (!ar.ok) return fail("vision_http_" + ar.status);
+-    let text2 = ((await ar.json())?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
++    if (!ar.ok) return await svcBudgetSettle(vh, MODEL, "not_billed"), fail("vision_http_" + ar.status);
++    let arj = await ar.json();
++    await svcBudgetSettle(vh, MODEL, "ok", arj?.usage);
++    let text2 = (arj?.content || []).filter((c) => c.type === "text").map((c) => c.text).join(`
+ `).trim().slice(0, 4e3);
+     return text2 ? { ok: !0, text: text2, mime, reason: null } : fail("vision_empty");
+   } catch {
