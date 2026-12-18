@@ -130,6 +130,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           (cd .speed-base && npm ci --no-audit --no-fund && npm run build)
           SHELL_BUDGET_ENFORCE=1 node scripts/test-2029-shell-budget.mjs --base-dist .speed-base/dist
@@ -137,6 +139,8 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           (cd .speed-base && node scripts/build-public-reading-production.mjs)
           node scripts/build-public-reading-production.mjs

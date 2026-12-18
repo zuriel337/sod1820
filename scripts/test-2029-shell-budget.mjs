@@ -23,7 +23,7 @@
 //
 //   node scripts/test-2029-shell-budget.mjs --profile public-reading --dist public-reading-deploy/dist     check the release artifact
 //   ... --profile public-reading --dist public-reading-deploy/dist --lower                                  record a reduction
-import { shellByteException } from "./lib/shellByteException2029.mjs";
+import { shellByteException, shellByteAllowance } from "./lib/shellByteException2029.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -190,8 +190,11 @@ if (isMain) {
       const base = measureBuild(JSON.parse(fs.readFileSync(path.join(dir, ".vite/manifest.json"), "utf8")), {
         sizeOf: file => zlib.gzipSync(fs.readFileSync(path.resolve(dir, file))).length,
       });
-      const exception = process.env.GITHUB_EVENT_NAME === "pull_request" ? shellByteException(process.env.PR_BODY) : null;
-      compareShell(base, metrics, { allow: exception?.bytes || 0,
+      const pull = process.env.GITHUB_EVENT_NAME === "pull_request";
+      const exception = pull ? shellByteException(process.env.PR_BODY) : null;
+      const allow = pull ? shellByteAllowance(process.env.PR_BODY, { pr: process.env.PR_NUMBER, head: process.env.PR_HEAD_SHA }) : 0;
+      if (exception && !allow) console.log("  declared exception ignored: it names another PR or head (a new commit voids it)");
+      compareShell(base, metrics, { allow,
         onAllowed: (key, grew, cap) => console.log(`  APPROVED EXCEPTION (${exception.ref.slice(0, 8)}): ${key} +${grew} bytes within the recorded ${cap}; verified against the work log at --merge-check`) });
     }
     const rows = [];

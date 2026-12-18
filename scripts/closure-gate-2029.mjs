@@ -531,6 +531,7 @@ export function mergeCheck({ packageReceipt = null, number, head = null, items, 
   // A byte allowance declared in the PR body (CI reads only its form and ceiling) must rest on a valid recorded approval whose quote names at least that many bytes.
   const byteCap = shellByteException(me.body);
   if (byteCap) {
+    if (byteCap.pr !== number || !head || !head.toLowerCase().startsWith(byteCap.head)) problems.push(`חריגת גודל מוצהרת ל־#${byteCap.pr} ראש ${byteCap.head.slice(0, 9)} ואינה לראש המדויק של #${number}: ראש חדש = הצהרה ואישור חדשים`);
     if (!rel.exceptionRef) problems.push("חריגת גודל מוצהרת בלי מזהה שורת יומן");
     else if (verified?.valid && approvedShellBytes(verified.approval.quote) < byteCap.bytes) problems.push(`האישור ${rel.exceptionRef.slice(0, 8)} אינו נוקב ב־${byteCap.bytes} בתים לפחות: גודל החריגה שהוצהרה לא אושר`);
   } else if (/(^|\n)[^\n]*(?:חריגה מאושרת|approved exception)\s*:[^\n]*(?:עד|up to)\s*\d+\s*(?:בתים|bytes)/i.test(String(me.body || ""))) problems.push(`חריגת גודל מוצהרת אינה תקפה (מעל ${SHELL_EXCEPTION_MAX_BYTES} בתים או בלי מזהה)`);
