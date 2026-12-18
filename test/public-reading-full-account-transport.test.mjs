@@ -831,3 +831,35 @@ test('Or Geula story: only a verified member can change this exact channel throu
   assert.ok(!w.calls.some(req=>req.url===API+rpc));
  }
 });
+test('name reading (name-reading-v1) is the only public ai-analyze shape: guest, registered and admin; the budget and every other body stay closed (ZURIEL 18.12.2026)',async()=>{
+ const site='https://sod1820.co.il',client={type:'window',url:site+'/community/calculator'},anon='anon-synthetic-key';
+ const reading={kind:'name_lab',again:false,contract:'name-reading-v1',subject:'יוסף',visitor_id:'v1',name_request:{expression:'יוסף',methodKey:'רגיל',domain:''},interaction_id:'i1',surface:'community-calculator:name-reading'};
+ const opts=(body,jwt)=>({body,jwt,headers:{'Content-Type':'application/json'}});
+ // guest: only the public key, no session lookup, forwarded with the key
+ let w=worker({site,client,anonKey:anon});
+ let r=await w.request('/functions/v1/ai-analyze',opts(reading,anon));
+ assert.equal(r.status,200);assert.equal(w.calls.length,1);assert.equal(w.calls[0].url,API+'/functions/v1/ai-analyze');assert.equal(w.calls[0].headers.get('authorization'),'Bearer '+anon);
+ assert.equal(w.calls[0].headers.get('apikey'),anon);
+ // registered (verified principal): the account's own token reaches the server, so the server applies the account tier
+ w=worker({site,client,anonKey:anon});
+ r=await w.request('/functions/v1/ai-analyze',opts({...reading,kind:'name_domain',name_request:{...reading.name_request,domain:'זוגיות'}},token()));
+ assert.equal(r.status,200);assert.equal(w.calls[0].url,API+'/auth/v1/user');assert.equal(w.calls.at(-1).url,API+'/functions/v1/ai-analyze');assert.equal(w.calls.at(-1).headers.get('authorization'),'Bearer '+token());
+ // an unverifiable token degrades to the guest key, never to the caller's token
+ w=worker({site,client,anonKey:anon,authError:true});
+ r=await w.request('/functions/v1/ai-analyze',opts(reading,token()));
+ assert.equal(r.status,200);assert.equal(w.calls.at(-1).headers.get('authorization'),'Bearer '+anon);
+ // every other ai-analyze body stays on the admin path: a guest is refused and nothing is forwarded
+ for(const bad of [{...reading,kind:'raziel'},{...reading,facts:{x:1}},{...reading,surface:'calculator-pro-2029:name-reading'},{kind:'compare',subject:'x'},{...reading,persona:'raziel'}]){
+  w=worker({site,client,anonKey:anon});
+  r=await w.request('/functions/v1/ai-analyze',opts(bad,anon));
+  assert.equal(r.status,403,JSON.stringify(bad));assert.equal(w.calls.some(c=>c.url===API+'/functions/v1/ai-analyze'),false);
+ }
+ // outside a live public window of the site, or past the per-window budget, nothing is forwarded
+ w=worker({site:'https://preview.invalid',client,anonKey:anon});
+ assert.equal((await w.request('/functions/v1/ai-analyze',opts(reading,anon))).status,403);
+ w=worker({site,client,anonKey:anon});
+ let last;for(let i=0;i<13;i++)last=await w.request('/functions/v1/ai-analyze',opts(reading,anon));
+ assert.equal(last.status,403);assert.equal(w.calls.filter(c=>c.url===API+'/functions/v1/ai-analyze').length,12);
+ // the other AI functions are not opened by this path
+ for(const fn of ['claude-raziel','raziel-attention','lab-teacher']){w=worker({site,client,anonKey:anon});assert.equal((await w.request('/functions/v1/'+fn,opts(reading,anon))).status,403,fn);}
+});
