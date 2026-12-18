@@ -207,6 +207,7 @@ test("a picture added to the reality stream in the last day leads the living Hom
   assert.equal(old.all.includes("gallery:" + imageId), false);
   const models = postLatestModels2029({ siteUpdateItems: [...posts, gallery(1), gallery(30)] }, null, { living: true });
   assert.equal(homeFrontRows(models)[0].id, "gallery:" + imageId);
+  assert.equal(postLatestModels2029({ siteUpdateItems: [gallery(1)] }, null, { living: true, galleryInHome: true })[0].href, "#reality-image-" + imageId, "it points at its arrival in the river");
   assert.equal(models.filter(m => m.item.sourceKind === "gallery_update").length, 1, "only the fresh one is admitted");
 });
 
