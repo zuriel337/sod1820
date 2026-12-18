@@ -192,8 +192,9 @@ const CommunityHub2029 = React.lazy(() => import("../components/community2029/Co
 
 export default function Community2029Page() {
   const [params] = useSearchParams();
-  // Design preview only (fictional fixtures, never live data): the unified Royal Community hub, behind ?view=hub.
-  if (!PUBLIC_LAUNCH_READ_ONLY_PREVIEW && params.get("data") !== "live" && params.get("view") === "hub")
+  // Design preview only (fictional fixtures, never live data, noindex): the unified Royal Community hub, behind ?view=hub.
+  // This branch is a never-merged Preview; the review artifact is a public-reading build, so the route does not depend on the launch flag.
+  if (params.get("data") !== "live" && params.get("view") === "hub")
     return <Sod2029Shell><React.Suspense fallback={null}><CommunityHub2029 /></React.Suspense></Sod2029Shell>;
   return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }

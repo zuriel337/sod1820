@@ -1,4 +1,5 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { applySeo } from "../../lib/seo.js";
 import { HUB_FILTERS, HUB_KINDS, STREAM_REASONS, hubItem, selectHub, streamCandidate, threadMails } from "../../lib/community/communityHub2029.js";
 import "./communityHub2029.css";
 
@@ -19,6 +20,7 @@ export default function CommunityHub2029() {
   const [query, setQuery] = useState("");
   const [admin, setAdmin] = useState(false);
   const [picked, setPicked] = useState(null);
+  useEffect(() => { applySeo({ title: "מרכז הקהילה — תצוגת עיצוב", description: "תצוגת עיצוב עם נתוני דוגמה בלבד.", path: "/community?view=hub", noindex: true }); }, []);
   const viewer = { admin, member: true };
   const items = useMemo(() => selectHub(FIXTURES, { filter, query, viewer }), [filter, query, admin]);
   const threads = useMemo(() => threadMails(items), [items]);
