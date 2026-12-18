@@ -68,3 +68,7 @@ font-family:var(--s29-font-body,Arial),sans-serif;
  & .r16-loading{min-height:36cqw;display:grid;place-items:center;padding-inline:4cqw;text-align:center}
  & #r16-ticker:has(.r16-loading) #r16-timer{animation-play-state:paused}
 }
+
+/* ZURIEL 18.12.2026: the gold line that grew across the bottom of the river and restarted every 5.5s kept jumping in the eye. It is no longer drawn.
+   The element stays (same height, same animation) because its animationend still advances the ticker; only its paint is removed. No layout change. */
+.river16-story #r16-timer { background: transparent; box-shadow: none; }

@@ -31,3 +31,16 @@
 /* a guest's first reading is also its last: reserve its invitation together with the reading so nothing below moves when both arrive (CLS) */
 .sod29-name-ai-pending.is-reserving.is-guest { min-height: 28rem; }
 @media (min-width: 900px) { .sod29-name-ai-pending.is-reserving.is-guest { min-height: 18rem; } }
+
+/* Prominent name analysis (ZURIEL 18.12.2026): the AI reading of the name is the main action beside the calculator result. CSS only, loaded with the lazy component (no shell or critical-path cost);
+   no button styling (Design V2 §14.4), no new elements, no new request (speed impact declared in the PR as SPEED_2029), no size change after the section has rendered (CLS). */
+.sod29-calcpro-name-ai, .sod29-community-calc-name-ai {
+  border: 2px solid #7c3aed; border-radius: 16px; padding: 18px 18px; gap: 12px;
+  background: color-mix(in srgb, #7c3aed 9%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, #7c3aed 12%, transparent);
+}
+.sod29-calcpro-name-ai > header > b, .sod29-community-calc-name-ai > header > b { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.25; color: var(--s29-ink); }
+.sod29-calcpro-name-ai > header > small, .sod29-community-calc-name-ai > header > small { font-size: 15px; color: var(--s29-muted); }
+.sod29-calcpro-name-ai .sod29-name-ai-actions, .sod29-community-calc-name-ai .sod29-name-ai-actions { gap: 10px; }
+.sod29-calcpro-name-ai .sod29-name-ai-result > b, .sod29-community-calc-name-ai .sod29-name-ai-result > b { font-size: 18px; }
+.sod29-calcpro-name-ai .sod29-name-ai-answer, .sod29-community-calc-name-ai .sod29-name-ai-answer { font-size: 18px; }
+@media (max-width: 600px) { .sod29-calcpro-name-ai, .sod29-community-calc-name-ai { padding: 14px; } }
