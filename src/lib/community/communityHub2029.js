@@ -1,0 +1,107 @@
+// Royal Community hub (337, stage C continuation). A PROJECTION over existing sources only:
+// no store, no identity, no like or reply mechanism of its own. Discussion identity stays the
+// research_contributions message UUID (communityDiscussion2029.js). Nothing here writes.
+import { cipherSubject, findingSubject, sourceSubject, catalogSubject } from "./communityDiscussion2029.js";
+
+export const HUB_KINDS = Object.freeze({
+  group_message: "הודעת קבוצה", channel_update: "עדכון ערוץ", mail_message: "מייל", recording: "הקלטה",
+  transcript: "תמלול", owner_material: "חומר שהוכנס", finding: "ממצא", cipher: "צופן", post: "פוסט",
+});
+export const HUB_FILTERS = Object.freeze([
+  ["all", "הכול"], ["groups", "קבוצות"], ["channels", "ערוצים"], ["mail", "מיילים"],
+  ["recordings", "הקלטות ותמלולים"], ["mine", "החומר שלי"],
+]);
+const FILTER_KINDS = Object.freeze({
+  groups: ["group_message"], channels: ["channel_update"], mail: ["mail_message"],
+  recordings: ["recording", "transcript"], mine: ["owner_material"],
+});
+const VISIBILITY = new Set(["public", "members", "admin"]);
+
+// Source, credit and privacy travel with the item. A row without a source reference is not shown at all.
+export function hubItem(raw) {
+  if (!raw || typeof raw.sourceRef !== "string" || !raw.sourceRef || !HUB_KINDS[raw.kind]) return null;
+  if (raw.state === "private" || raw.state === "held") return null; // never surfaced, not even to admins here
+  const visibility = VISIBILITY.has(raw.visibility) ? raw.visibility : "admin"; // unknown = most restrictive
+  return Object.freeze({
+    id: raw.kind + ":" + raw.sourceRef, kind: raw.kind, sourceRef: raw.sourceRef,
+    title: String(raw.title || "").trim(), text: String(raw.text || ""), credit: String(raw.credit || "").trim(),
+    source: String(raw.source || "").trim(), arrivalAt: Number.isFinite(Date.parse(raw.arrivalAt)) ? new Date(raw.arrivalAt).toISOString() : null,
+    visibility, threadKey: raw.threadKey || null, parentRef: raw.parentRef || null, lang: raw.lang || "he",
+    subject: raw.subject || null, mediaRef: raw.mediaRef || null,
+  });
+}
+
+// Mail threads are grouped only by a proven parent reference, never by subject line or sender.
+export function threadMails(items) {
+  const byRef = new Map(items.filter(i => i.kind === "mail_message").map(i => [i.sourceRef, i]));
+  const rootOf = item => {
+    const seen = new Set();
+    let cur = item;
+    while (cur.parentRef && byRef.has(cur.parentRef) && !seen.has(cur.sourceRef)) { seen.add(cur.sourceRef); cur = byRef.get(cur.parentRef); }
+    return cur.sourceRef;
+  };
+  const threads = new Map();
+  for (const item of byRef.values()) {
+    const root = rootOf(item);
+    (threads.get(root) || threads.set(root, []).get(root)).push(item);
+  }
+  return [...threads.entries()].map(([root, mails]) => ({ root, mails: mails.sort((a, b) => Date.parse(a.arrivalAt) - Date.parse(b.arrivalAt)) }));
+}
+
+// viewer: { admin: boolean, member: boolean }. Permissions only narrow; the server remains authoritative.
+export function hubVisible(items, viewer = {}) {
+  const level = viewer.admin ? 3 : viewer.member ? 2 : 1;
+  const need = { public: 1, members: 2, admin: 3 };
+  return items.filter(i => need[i.visibility] <= level);
+}
+
+export function selectHub(items, { filter = "all", query = "", viewer = {} } = {}) {
+  const kinds = FILTER_KINDS[filter];
+  const term = query.trim().toLowerCase();
+  const seen = new Map();
+  for (const item of hubVisible(items, viewer)) {
+    if (kinds && !kinds.includes(item.kind)) continue;
+    if (term && ![item.title, item.text, item.credit, item.source].some(s => s.toLowerCase().includes(term))) continue;
+    seen.set(item.id, item);
+  }
+  return [...seen.values()].sort((a, b) => (Date.parse(b.arrivalAt) || 0) - (Date.parse(a.arrivalAt) || 0) || a.id.localeCompare(b.id));
+}
+
+// Manual add to the reality stream: the stream entry REFERENCES the existing item. Identity is the
+// source reference (or the media reference), so the same item can never enter twice, and nothing is
+// re-uploaded. This is a dry run: the committed write is a separate, approved server step.
+export function streamCandidate(item, existing = []) {
+  if (!item) return { ok: false, reason: "no-item" };
+  if (item.visibility !== "public") return { ok: false, reason: "not-public" };
+  if (item.kind === "mail_message") return { ok: false, reason: "mail-needs-review" };
+  if (item.kind === "owner_material" && !item.credit) return { ok: false, reason: "credit-missing" };
+  if (!item.sourceRef) return { ok: false, reason: "no-source" };
+  const taken = existing.some(e => e.sourceRef === item.sourceRef || (item.mediaRef && e.mediaRef === item.mediaRef));
+  if (taken) return { ok: false, reason: "already-in-stream" };
+  return { ok: true, entry: Object.freeze({ sourceRef: item.sourceRef, mediaRef: item.mediaRef, kind: item.kind, credit: item.credit, source: item.source, upload: false }) };
+}
+export const STREAM_REASONS = Object.freeze({
+  "not-public": "הפריט אינו ציבורי", "mail-needs-review": "מייל נכנס לזרם רק אחרי בדיקה ידנית", "credit-missing": "חסר קרדיט",
+  "already-in-stream": "כבר בזרם — אין הוספה כפולה", "no-source": "אין מקור", "no-item": "לא נבחר פריט",
+});
+
+// One discussion identity per item, on every surface. Reuses the existing subject builders.
+export function discussionSubject(item) {
+  if (!item) return null;
+  if (item.kind === "finding") return findingSubject(item.subject);
+  if (item.kind === "cipher") return item.subject ? cipherSubject(item.subject.id, item.subject.slug) : null;
+  if (item.kind === "channel_update") return sourceSubject(item.subject) || catalogSubject(item.subject);
+  return null; // other kinds show their thread only through an existing, proven root
+}
+
+// Preparation for the "כאן" panel: which context the user is in, as data. The panel itself is not changed here.
+export function hereContext(pathname = "/", search = "") {
+  const params = new URLSearchParams(search);
+  const seg = pathname.split("/").filter(Boolean);
+  const base = { scope: "site", surface: seg[0] || "home", filter: "all", subjectRef: null };
+  if (seg[0] === "post" && seg[1]) return { ...base, scope: "post", subjectRef: "post:" + decodeURIComponent(seg[1]), filter: "channels" };
+  if (seg[0] === "world" && params.get("finding")) return { ...base, scope: "finding", subjectRef: "finding:" + params.get("finding") };
+  if (seg[0] === "community") return { ...base, scope: "community", filter: params.get("group") ? "groups" : "all" };
+  if (seg[0] === "codes" || seg[0] === "els") return { ...base, scope: "cipher", subjectRef: seg[1] ? "cipher:" + seg[1] : null };
+  return base;
+}

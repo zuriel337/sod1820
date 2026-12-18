@@ -188,7 +188,12 @@ function CommunityDesignPreview() {
   </Sod2029Shell>;
 }
 
+const CommunityHub2029 = React.lazy(() => import("../components/community2029/CommunityHub2029.jsx"));
+
 export default function Community2029Page() {
   const [params] = useSearchParams();
+  // Design preview only (fictional fixtures, never live data): the unified Royal Community hub, behind ?view=hub.
+  if (!PUBLIC_LAUNCH_READ_ONLY_PREVIEW && params.get("data") !== "live" && params.get("view") === "hub")
+    return <Sod2029Shell><React.Suspense fallback={null}><CommunityHub2029 /></React.Suspense></Sod2029Shell>;
   return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }
