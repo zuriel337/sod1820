@@ -20,6 +20,7 @@
 //                                                           still valid (<=30 min, same main, no branch moved) is shown instead of re-read; --refresh forces a read
 //   --declare --task K --actor A --scope <paths> [--mode WRITE|READ_ONLY] [--claim-id id]
 //             passes the scope through the gate and, only if it is open, writes .git/closure-gate/task.json (local) for the hooks
+import { shellByteException, approvedShellBytes, SHELL_EXCEPTION_MAX_BYTES } from "./lib/shellByteException2029.mjs";
 import { checkPackage } from "./release-receipt-2029.mjs";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -527,6 +528,12 @@ export function mergeCheck({ packageReceipt = null, number, head = null, items, 
   problems.push(...(pr.problems || []).filter(p => !/חריגה/.test(p) && !decidedProblems.has(p)));
   if (rel.exceptionRef) { const v = verified; if (!v.valid) problems.push(`חריגה ${rel.exceptionRef.slice(0, 8)} אינה תקפה: ${v.problems[0]}`); else notes.push(`חריגה ${rel.exceptionRef.slice(0, 8)} אומתה ליומן`); }
   else if (rel.exceptionWords) problems.push("נכתבה 'חריגה מאושרת' בלי מזהה שורת יומן: טקסט אינו אישור");
+  // A byte allowance declared in the PR body (CI reads only its form and ceiling) must rest on a valid recorded approval whose quote names at least that many bytes.
+  const byteCap = shellByteException(me.body);
+  if (byteCap) {
+    if (!rel.exceptionRef) problems.push("חריגת גודל מוצהרת בלי מזהה שורת יומן");
+    else if (verified?.valid && approvedShellBytes(verified.approval.quote) < byteCap.bytes) problems.push(`האישור ${rel.exceptionRef.slice(0, 8)} אינו נוקב ב־${byteCap.bytes} בתים לפחות: גודל החריגה שהוצהרה לא אושר`);
+  } else if (/(^|\n)[^\n]*(?:חריגה מאושרת|approved exception)\s*:[^\n]*(?:עד|up to)\s*\d+\s*(?:בתים|bytes)/i.test(String(me.body || ""))) problems.push(`חריגת גודל מוצהרת אינה תקפה (מעל ${SHELL_EXCEPTION_MAX_BYTES} בתים או בלי מזהה)`);
   const contractLines = parseContractLines(me.body);
   if (contractLines.length) { const cg = contractGate(me.body, {}); if (cg.open.length) notes.push(`דרישות חוזה פתוחות ב־PR (${cg.open.length}): ${cg.open.map(c => c.id + " " + c.section).slice(0, 3).join(", ")} — מיזוג עבודה חלקית מותר; אין להכריז עליה שהושלמה`); problems.push(...cg.problems.filter(p => !/הושלם/.test(p))); }
   return { verdict: problems.length ? "APPROVAL_BLOCKED" : "APPROVAL_READY", exit: problems.length ? 3 : 0, problems, notes };

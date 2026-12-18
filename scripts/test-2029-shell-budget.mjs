@@ -23,6 +23,7 @@
 //
 //   node scripts/test-2029-shell-budget.mjs --profile public-reading --dist public-reading-deploy/dist     check the release artifact
 //   ... --profile public-reading --dist public-reading-deploy/dist --lower                                  record a reduction
+import { shellByteException } from "./lib/shellByteException2029.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -119,10 +120,13 @@ function gitSha() { try { return execFileSync("git", ["rev-parse", "--short", "H
 
 // Speed Law §9–13. A budget is an upper bound, not permission to grow
 // from the actual base. Both manifests use the same graph traversal.
-export function compareShell(base, candidate) {
+// `allow` is a recorded, PR-scoped byte allowance (lib/shellByteException2029.mjs): bytes only, never file counts, never the absolute budget.
+export function compareShell(base, candidate, { allow = 0, onAllowed = null } = {}) {
   for (const key of ["eagerJsFiles", "frameJsFiles", "eagerJsGzip", "frameJsGzip", "frameCssGzip"]) {
     assert.ok([base[key], candidate[key]].every(n => Number.isSafeInteger(n) && n >= 0), "missing " + key);
-    assert.ok(candidate[key] <= base[key], key + " grew from " + base[key] + " to " + candidate[key]);
+    const slack = /Files$/.test(key) ? 0 : allow;
+    assert.ok(candidate[key] <= base[key] + slack, key + " grew from " + base[key] + " to " + candidate[key] + (slack ? " (approved allowance " + slack + ")" : ""));
+    if (slack && candidate[key] > base[key]) onAllowed?.(key, candidate[key] - base[key], slack);
   }
 }
 
@@ -186,7 +190,9 @@ if (isMain) {
       const base = measureBuild(JSON.parse(fs.readFileSync(path.join(dir, ".vite/manifest.json"), "utf8")), {
         sizeOf: file => zlib.gzipSync(fs.readFileSync(path.resolve(dir, file))).length,
       });
-      compareShell(base, metrics);
+      const exception = process.env.GITHUB_EVENT_NAME === "pull_request" ? shellByteException(process.env.PR_BODY) : null;
+      compareShell(base, metrics, { allow: exception?.bytes || 0,
+        onAllowed: (key, grew, cap) => console.log(`  APPROVED EXCEPTION (${exception.ref.slice(0, 8)}): ${key} +${grew} bytes within the recorded ${cap}; verified against the work log at --merge-check`) });
     }
     const rows = [];
     for (const [key, base] of Object.entries(baseline.metrics)) {
