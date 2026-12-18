@@ -78,7 +78,7 @@ const NowTabs2029 = React.lazy(() => import("./NowPublications2029.jsx").then(mo
 const ResearchActivity2029 = React.lazy(() => import("./ResearchActivity2029.jsx"));
 const LAB_SIMULATED_RESEARCH = import.meta.env.VITE_LAB_SIMULATED_RESEARCH === "1";
 const MorePanel2029 = React.lazy(() => import("./MorePanel2029.jsx"));
-import { ROYAL_SHELL_PREVIEW, useRoyalShell2029 } from "./royalShellPreview2029.js";
+import { ROYAL_SHELL_PREVIEW, royalShellVariant, useRoyalShell2029 } from "./royalShellPreview2029.js";
 const RoyalShellBar2029 = ROYAL_SHELL_PREVIEW ? React.lazy(() => import("./RoyalShellBar2029.jsx")) : null;
 import { publicContextLabel, contextDisplayTitle, contextNavigationItems2029, surfaceContextForRoute2029, entityTypeNounHe } from "./razielSessionSeam2029.js";
 
@@ -1197,6 +1197,7 @@ function SystemFrame2029Body({
   const openShare = useCallback(() => openTransient(TRANSIENT.MORE, { shareOnly: true }), [openTransient]);
   const openPalace = useCallback(() => { openMore(); setTimeout(() => document.querySelector("[data-more-section=palace]")?.scrollIntoView?.({ block: "start" }), 420); }, [openMore]);
   const royalShell = useRoyalShell2029();
+  const rsVariant = royalShell ? royalShellVariant() : "";
   // One share window (ZURIEL 19.11.2026): a page's share button sends what it shares ("sod29:share", src/lib/share/barShare2029.js) and the bar opens it.
   useEffect(() => {
     const take = (event) => { if (!event.detail?.url) return; event.preventDefault(); openTransient(TRANSIENT.MORE, { shareOnly: true, item: event.detail }); };
@@ -1583,6 +1584,7 @@ function SystemFrame2029Body({
     <SystemToolDockContext2029.Provider value={registerToolDock}>
       <div
         className={`sod29-root closed-shell native-frame surface-${surface}${calmBottomChrome ? " calm-bottom-chrome" : ""}${numberPageRoute ? " number-page-route" : ""}${sidebarCollapsed && !railPeek ? " sidebar-collapsed" : ""}${railPeek ? " rail-peek" : ""}${activeToolDock ? " has-tool-dock" : ""}${royalShell ? " royal-shell" : ""}`}
+        data-rs-variant={rsVariant || undefined}
         dir={direction}
         style={shellStyle}
         data-experience-context={experience.version}
