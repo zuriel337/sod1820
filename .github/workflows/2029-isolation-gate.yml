@@ -129,125 +129,124 @@ jobs:
             node scripts/select-checks-2029.mjs
           fi
       - uses: actions/setup-node@v4
-        if: steps.select.outputs.heavy == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
+        if: steps.select.outputs.heavy == 'true'
       - run: npm ci
         if: steps.select.outputs.heavy == 'true'
       - name: Public full-date and relative-time contract
-        if: steps.select.outputs.heavy == 'true'
         run: node --test test/date-display-rule-2029.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: One Tree content contract acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:one-tree-content
+        if: steps.select.outputs.heavy == 'true'
       - name: Experience Context 2029 acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:experience-context
+        if: steps.select.outputs.heavy == 'true'
       - name: Entry Orientation + Contextual Learn 2029 acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:entry-learn-2029
+        if: steps.select.outputs.heavy == 'true'
       - name: Contact Gateway canonical owner acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:issue-report
+        if: steps.select.outputs.heavy == 'true'
       - name: My Workspace 2029 native home acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:my-workspace-2029
+        if: steps.select.outputs.heavy == 'true'
       - name: No Black Box operational trace acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:operational-trace
+        if: steps.select.outputs.heavy == 'true'
       - name: Web Vitals metric core acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-web-vitals-2029.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Operational Trace Runtime persistence acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:operational-trace-runtime
-      - name: AI-Analyze early paid paths trace coverage acceptance
         if: steps.select.outputs.heavy == 'true'
+      - name: AI-Analyze early paid paths trace coverage acceptance
         run: |
           node test/ai-analyze-early-trace-coverage.test.mjs
           node scripts/test-ai-analyze-service-headers.mjs
           node --test test/raziel-quota-trace.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Replayable Golden No-Black-Box acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:replayable-golden
+        if: steps.select.outputs.heavy == 'true'
       - name: Server capability execution gate acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:server-capability-gate
+        if: steps.select.outputs.heavy == 'true'
       - name: W2 public Number research runtime acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:research-run
+        if: steps.select.outputs.heavy == 'true'
       - name: Package W2 research-run Edge transport
-        if: steps.select.outputs.heavy == 'true'
         run: npm run package:research-run
+        if: steps.select.outputs.heavy == 'true'
       - name: 2029 server SEO / AI metadata parity
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:2029-server-seo-ai
+        if: steps.select.outputs.heavy == 'true'
       - name: Research Path resumability runtime acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:research-path-resume
+        if: steps.select.outputs.heavy == 'true'
       - name: Home 2029 System Pulse acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:home-2029-pulse
+        if: steps.select.outputs.heavy == 'true'
       - name: 2029 cheap route/test/least-privilege hardening
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:2029-cheap-hardening
+        if: steps.select.outputs.heavy == 'true'
       - name: Source isolation regression
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-isolation.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Module-level Legacy/2029 boundary
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-module-boundary.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: G4 source-section update / World / Companion public-read acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node --test src/lib/research/postSourceUpdates2029.test.js src/lib/research/worldDiscoveryStream.test.js src/lib/systemFeed2029.test.js src/lib/heroUpdate2029.test.js
+        if: steps.select.outputs.heavy == 'true'
       - name: Native System Frame acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-system-frame.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Raziel server-gated Result Bundle consumer acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node --test src/lib/research/razielServerGatedConsumer.currentMain.test.js
+        if: steps.select.outputs.heavy == 'true'
       - name: Canonical 2029 contract wiring acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-canonical-contract-wiring.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Person identity bridge foundation acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node test/person-identity-bridge-foundation.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Account Person completeness foundation acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node test/account-person-completeness-foundation.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Person public resolver foundation acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node test/person-public-resolver-foundation.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: People identity projection acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node test/people-identity-review-2029-contract.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Person Profile 2029 projection acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node test/person-profile-2029-projection.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: People Directory 2029 projection acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node test/people-directory-2029-projection.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Native World surface acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-world-surface.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: World Convergence PR591 focused acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: npm run test:world-convergence-pr591
+        if: steps.select.outputs.heavy == 'true'
       - name: Native Topic surface acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-topic-surface.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Native Researcher corpus acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-researcher-corpus.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Native Number preview acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-number-preview.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Native 2029 Control Plane trace drill-down acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-control-plane.mjs
-      - name: A3 real isolated client-to-trace correlation acceptance
         if: steps.select.outputs.heavy == 'true'
+      - name: A3 real isolated client-to-trace correlation acceptance
         run: |
           # The original client assertions run against actual disposable Auth,
           # Edge, PostgREST and PostgreSQL, never the canonical live project.
@@ -263,42 +262,42 @@ jobs:
           NODE
           node --test tests/isolation-a3/client.test.mjs
           node scripts/test-2029-isolation.mjs --with-isolated-a3 --receipt "$RUNNER_TEMP/isolated-a3-receipt.json"
+        if: steps.select.outputs.heavy == 'true'
       - name: Public-reading verified admin screen and closed-action acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node --test test/public-reading-admin-admission.test.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Site check extra pages (input is a site path and stays out of the shell)
-        if: steps.select.outputs.heavy == 'true'
         run: node --test test/site-check-paths-2029.test.mjs
-      - name: Restore locked application dependencies after A3 tooling
         if: steps.select.outputs.heavy == 'true'
+      - name: Restore locked application dependencies after A3 tooling
         # The temporary esbuild install can re-resolve unrelated build packages.
         # The product must be built with its reviewed lockfile, as in other gates.
         run: npm ci
+        if: steps.select.outputs.heavy == 'true'
       - name: Production build
-        if: steps.select.outputs.heavy == 'true'
         run: npm run build
+        if: steps.select.outputs.heavy == 'true'
       - name: Built dependency graph isolation
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-built-graph.mjs
+        if: steps.select.outputs.heavy == 'true'
       - name: Theme/palette isolation (2029 store, Legacy-host adapter)
-        if: steps.select.outputs.heavy == 'true'
         run: node scripts/test-2029-theme-isolation.mjs
-      - name: Verify isolated HTML artifact
         if: steps.select.outputs.heavy == 'true'
+      - name: Verify isolated HTML artifact
         run: |
           test -f dist/2029.html
           ! grep -q "site.webmanifest" dist/2029.html
           ! grep -q "/logo.png" dist/2029.html
-      - name: Install browser acceptance runner
         if: steps.select.outputs.heavy == 'true'
+      - name: Install browser acceptance runner
         run: |
           npm install --no-save --no-package-lock @playwright/test@1.55.0
           npx playwright install --with-deps chromium
+        if: steps.select.outputs.heavy == 'true'
       - name: Theme and Reality Stream browser acceptance
-        if: steps.select.outputs.heavy == 'true'
         run: node --test test/theme-separation-2029.browser.mjs test/reality-river-2029.browser.test.mjs
-      - name: Start isolated 2029 preview
         if: steps.select.outputs.heavy == 'true'
+      - name: Start isolated 2029 preview
         run: |
           cp dist/2029.html dist/index.html
           nohup npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/sod1820-2029-preview.log 2>&1 &
@@ -308,14 +307,15 @@ jobs:
           done
           cat /tmp/sod1820-2029-preview.log
           exit 1
-      - name: Entry Orientation + Contextual Learn browser acceptance
         if: steps.select.outputs.heavy == 'true'
+      - name: Entry Orientation + Contextual Learn browser acceptance
         run: |
           mkdir -p test-results/release-visual
           npx playwright test tests/entry-learn-2029.spec.cjs tests/page-help-behavior-2029.spec.cjs tests/personal-save-full-store-2029.spec.cjs tests/personal-attention-badge-2029.spec.cjs tests/personal-attention-transport-2029.spec.cjs --reporter=line
-      - name: World browser acceptance on pre-cutover preview
         if: steps.select.outputs.heavy == 'true'
+      - name: World browser acceptance on pre-cutover preview
         run: SOD_WORLD_PRE_CUTOVER_FIXTURE=1 npx playwright test tests/world2029-release.spec.cjs --reporter=line
+        if: steps.select.outputs.heavy == 'true'
       - name: Upload native World screenshots
         if: ${{ (always()) && steps.select.outputs.heavy == 'true' }}
         uses: actions/upload-artifact@v4
