@@ -13,10 +13,12 @@ for (const name of ['playwright', '@playwright/test']) { try { pw = require(name
 assert.ok(pw, 'the navigation regression requires the pinned browser; never skip.');
 const executablePath = process.env.CHROMIUM_PATH || process.env.CHROMIUM_EXECUTABLE_PATH;
 
+// The Heichal is locked on purpose in the public reading release: useFeatureState (src/lib/featureState.js) gives a guest the public ceiling for lock_heichal,
+// so a guest lands on /heichal and sees the lock heading. Only an administrator, or a reader the page opens it to, sees the workspace; that state is not covered here.
 // What each registry destination must show: its own heading (h1 contains), after landing on this path. Pinned from the verified production artifact.
 const IDENTITY = {
   posts: ['/post', 'פוסטים'], 'dimension-five': ['/category/', 'מימד חמש'], 'or-geula': ['/or-geula', 'אור הגאולה'], 'community-chat': ['/community/chat', "צ'אט הקהילה"],
-  electricity: ['/category/', 'סוד החשמל'], archive: ['/archive', 'ארכיון'], heichal: ['/heichal', 'ההיכל'], findings: ['/findings', 'ממצאים שפורסמו'], world: ['/world', 'העולם'],
+  electricity: ['/category/', 'סוד החשמל'], archive: ['/archive', 'ארכיון'], heichal: ['/heichal', 'האזור נעול זמנית'], findings: ['/findings', 'ממצאים שפורסמו'], world: ['/world', 'העולם'],
   number: ['/number', 'מספר או ביטוי'], els: ['/code', 'ELS'], 'beit-midrash': ['/beit-midrash', 'לומדים לגלות'], profile: ['/2029/me/profile', 'פרופיל'],
   'my-research': ['/2029/me/research', 'מחקר'], 'research-tools': ['/research', 'פעולות מחקר'], notifications: ['/2029/me/notifications', 'מעקב ועדכונים'],
   start: ['/start', 'כאן מתחילים'], community: ['/community', "צ'אט הקהילה"], contact: ['/contact', 'יצירת קשר'], privacy: ['/privacy', 'פרטיות'], map: ['/map', 'מפת האתר'],
