@@ -19,7 +19,7 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
-  # Daily: every heavy browser gate runs on main whether or not a pull request touched its area (development-period policy, ZURIEL 18.12.2026).
+  # Daily: the whole set runs on main (periodic review). A pull request runs only what its change can affect (scripts/select-checks-2029.mjs).
   schedule:
     - cron: '17 1 * * *'
 
@@ -32,28 +32,6 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Which heavy checks does THIS change need? Always on for schedule, dispatch and the `full-ci` label. For a pull request they run when it touches
-  # sign-in, permissions, storage, the deployed artifact, workflows, dependencies or the measurement and marketing code; the shell-and-frame
-  # comparison against the base browser run also when it touches the shell, the frame, the entry, the build or the dependencies, or carries `perf-compare`.
-  # A skipped job counts as passed for a required check, so nothing is left pending. Security, privacy and permission paths are never skipped.
-  select-heavy:
-    name: select-heavy
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      heavy: ${{ steps.pick.outputs.heavy }}
-      perfcmp: ${{ steps.pick.outputs.perfcmp }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          persist-credentials: false
-          fetch-depth: 0
-      - id: pick
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
-        run: node scripts/select-heavy-checks-2029.mjs
   live-contracts-2029:
     name: live-contracts-2029
     runs-on: ubuntu-latest
@@ -103,7 +81,6 @@ jobs:
 
   perf-contracts-2029:
     name: perf-contracts-2029
-    needs: select-heavy
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -111,6 +88,21 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -165,7 +157,7 @@ jobs:
           node scripts/build-public-reading-production.mjs
           node scripts/test-2029-shell-budget.mjs --profile public-reading --base-dist .speed-base/public-reading-deploy/dist
       - name: Compare cold entry and same-tab return with synthetic anonymous data
-        if: github.event_name == 'pull_request' && needs.select-heavy.outputs.perfcmp == 'true'
+        if: ${{ (github.event_name == 'pull_request') && steps.select.outputs.perfcmp == 'true' }}
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           VITE_HOME_2029_ENABLED: 'true'
@@ -178,7 +170,7 @@ jobs:
           "$RUNNER_TEMP/speed-runtime/node_modules/.bin/playwright" install chromium
           NODE_PATH="$RUNNER_TEMP/speed-runtime/node_modules" node test/unified-performance-2029.browser.mjs
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'pull_request' && needs.select-heavy.outputs.perfcmp == 'true'
+        if: ${{ (always() && github.event_name == 'pull_request') && steps.select.outputs.perfcmp == 'true' }}
         with:
           name: performance-pairs
           path: ${{ runner.temp }}/speed-results/results.json
@@ -588,43 +580,77 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
       - name: DEF-001, DEF-001b, DEF-004 and DEF-005 SQL regression (anon and authenticated cannot read e-mail addresses or visitor ids; proposed Storage policies and RPC grants behave as specified)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-def001-sql-test.sh
       - name: Public repeatable Community dislikes (exact SQL, guards, rollback and concurrent increments; isolated DB)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-community-dislike-sql-test.sh
       - name: Group reply private from its first write (#1514 option 2; v2 reply proof proposal and rollback, the public reader's exact filter checked after every step; isolated DB)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-group-reply-private-sql-test.sh
       - name: Measurement identity (server account attribution, shared-browser boundaries, report and exact rollback; isolated DB)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-measurement-identity-sql-test.sh
       - name: Provider freshness watch proposal (Search Console and GA4 stopped or stale is reported as missing, never as zero; one high recommendation and one admin notice per state; the high notice reads impact and writes the required e-mail; gsc-daily-sync waits 120 s; drift refuses; second apply no-op; exact rollback; isolated DB)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-provider-freshness-sql-test.sh
       - name: Analytics follow-ups proposal (ELS searches admitted as one closed family without the term or an account id; the raziel notice writes the required e-mail; GA 11-15.11 duplicate-view note without changing values; drift refuses; second apply no-op; exact rollback; isolated DB)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-analytics-followups-sql-test.sh
       - name: ELS action telemetry proposal (closed fields, exact live definition, permissions, drift and rollback; disposable local PostgreSQL only)
+        if: steps.select.outputs.sql == 'true'
         run: node --test test/els-action-telemetry-sql.test.mjs
       - name: M0-A permissions regression (12 system functions server-only by exact signature, admin guards, account data, Legacy writes closed, dormant policies, cron; idempotent, drift stop, exact rollback)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-m0a-db-permissions-sql-test.sh
       - name: DEF-004 negative modes (an existing gallery object above 120 MiB stops the proposal; without the proposal the after-assertions fail)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-def004-gallery-sql-test.sh
       - name: «הגילוי היומי» = «תורת הרמז» intake proposal (only admin_only changes; a second run and every changed live state refuse; the rollback restores the exact row)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-gilui-yomi-zvi-parity-sql-test.sh
       - name: M0-D contributor research view admits public candidates (one token, status kept, private and person-only excluded, idempotent re-run, drift and foreign-v2 stops, exact rollback; v1 byte for byte)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-m0d-contributor-view-sql-test.sh
       - name: Kandro in «הגילוי היומי» (the number binding refuses unless one admin sender signed קנדרו and the number is no one else's; old proofs stand; the source rows of the group stay without the 24-hour expiry; both roll back exactly; live functions byte for byte)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-gilui-yomi-kandro-sql-test.sh
       - name: Group images and videos (proposal; text arrivals byte-identical; only a verified, approved, unheld writer's image or video with a recorded public copy at the exact path and of the same type and size; every gate refuses; hold and takedown; grants; the 10.11 backfill; both roll back exactly; live functions byte for byte)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-group-source-media-sql-test.sh
       - name: G1 rule guard (CL-16) proposal lifecycle (25 cases; a missing function, drift, a MISSING or DISABLED trigger stop both files; exact apply, no-op re-apply, exact rollback; the apply plan sha256 values are the files; no other SQL file touches the rule tree unreviewed) and 9 concurrency cases (a trigger change committed by another session is never overwritten, by the apply or by the rollback; clean runs after waiting; atomic lock timeouts)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-g1-rule-guard-sql-test.sh
       - name: G1 rule guard (CL-16) case matrix, live vs applied (72 cases x 2 variants, each with an expected outcome and refusal reason)
+        if: steps.select.outputs.sql == 'true'
         run: bash docs/reviews/contracts-enforcement-20261113/enforcement-proof/run-db-scenarios.sh
       - name: G1 successor of a retired rule, end to end (database row, guard, snapshot reader, G1; 18 checks with expected outcomes)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-g1-laws-snapshot-reader-test.sh
       - name: CL-16 order evidence (the guard against the law v7 supersession and its rollback; 4 cases)
+        if: steps.select.outputs.sql == 'true'
         run: bash docs/reviews/contracts-enforcement-20261113/cl16-order-evidence/run.sh
       - name: Traffic Intelligence v11 -> v12 story_2029 (#1545; exact live copies of the rule guard, law v11 and ingest_event; unmodified migration and rollback with their fingerprint guards; existing measurement byte for byte, one row per story event, session readers unchanged, forward rollback to v13, every re-run refused; isolated DB)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-traffic-v12-story-sql-test.sh
       - name: contribution_links read policy proposal (a link is readable exactly when its message is; guest, owner, other user, administrator, the live import function; drift and every later change refuse; exact rollback; 5 two-session concurrency cases)
+        if: steps.select.outputs.sql == 'true'
         run: bash scripts/run-contribution-links-visible-read-sql-test.sh
 
   # Permanent browser gate for sign-in: a real Chromium, the built public-reading artifact with its real service worker and the real
@@ -634,21 +660,37 @@ jobs:
   # from the Vercel environment at deploy time) and run in a real Chromium with the real worker and the deployment's real CSP.
   marketing-browser-2029:
     name: marketing-browser-2029
-    needs: select-heavy
-    if: needs.select-heavy.outputs.heavy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
       - uses: actions/setup-node@v4
+        if: steps.select.outputs.heavy == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
+        if: steps.select.outputs.heavy == 'true'
         run: npm ci --no-audit --no-fund
       - name: Build the public-reading artifact with test marketing ids
+        if: steps.select.outputs.heavy == 'true'
         run: node scripts/build-public-reading-production.mjs
         env:
           VITE_META_PIXEL_ID: "1234567890123456"
@@ -656,6 +698,7 @@ jobs:
           VITE_ADSENSE_SLOT_POST: "0000000001"
           VITE_ADSENSE_SLOT_LIST: "0000000002"
       - name: Install the pinned browser
+        if: steps.select.outputs.heavy == 'true'
         # Without --no-package-lock: the lockfile keeps every installed dependency at its locked version. With it, npm re-resolved ~40
         # packages (vite 8.3.0 -> 8.3.8) and the rebuild below was no longer the artifact that ships (the release shell budget caught it).
         run: |
@@ -665,28 +708,32 @@ jobs:
           sudo apt-get update
           npx playwright install --with-deps chromium
       - name: Gematria method structure fits the card at 320-430px (no clipped equation, scrollable past the bar)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/method-structure-fit-2029.browser.mjs
       - name: Meta Pixel and AdSense (real CSP header + real worker), bots excluded
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/marketing-browser-2029.browser.mjs
       # Measurement (ZURIEL 12.11.2026, "fix measurement"): one first-party visit per real page view, in-app navigation counted, no duplicates from
       # refresh / StrictMode / tab lifecycle. Same job as the marketing proof because it needs only a browser and the built artifact, takes about
       # three minutes, and adding a job would change the set of pull-request checks. The artifact is rebuilt WITHOUT the test marketing ids so the
       # proof runs on the artifact that ships. The test SKIPS (never passes) when the build or the browser is missing.
       - name: Rebuild the public-reading artifact without the test marketing ids
+        if: steps.select.outputs.heavy == 'true'
         run: node scripts/build-public-reading-production.mjs
       - name: One first-party visit per real page view (real Chromium, the built artifact and its real worker; guest and member, desktop and phone)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/measurement-visit-once-2029.browser.mjs
       # /stats on a phone (28.11.2026): a late block that changes height above the reader must not move the row they are looking at (real Chromium, no network).
       - name: A late block above the reader keeps their row in place (the statistics discovery slot)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/keep-reading-place-2029.browser.mjs
       # Every displayed gematria is two controls (ZURIEL 7.12.2026): in a Post the expression and the number open the Number window with the stated method, and closing returns to the reading place (real Chromium, no network).
       - name: Gematria expression and number open the Number window, keep the stated method and return to the reading place
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/gematria-clickable-browser-2029.browser.mjs
 
   auth-browser-acceptance-2029:
     name: auth-browser-acceptance-2029
-    needs: select-heavy
-    if: needs.select-heavy.outputs.heavy == 'true'
     # Pinned: Playwright 1.55 (pinned below) has no browser build for ubuntu-latest (26.04); the other browser gates use 24.04 too.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -694,18 +741,37 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
       - uses: actions/setup-node@v4
+        if: steps.select.outputs.heavy == 'true'
         with:
           node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
+        if: steps.select.outputs.heavy == 'true'
         run: npm ci --no-audit --no-fund
       - name: Build the public-reading artifact
+        if: steps.select.outputs.heavy == 'true'
         run: node scripts/build-public-reading-production.mjs
         env:
           # Local browser fixtures only; no Google request leaves the fixture.
           VITE_GA_ID: G-TEST
       - name: Install the pinned browser
+        if: steps.select.outputs.heavy == 'true'
         run: |
           npm install --no-save --no-package-lock @playwright/test@1.55.0
           # The runner image already has Chromium's system libraries. --with-deps also pulls font packages from the Ubuntu archive, which
@@ -714,66 +780,87 @@ jobs:
           npx playwright install chromium
           node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
       - name: Sign-in acceptance in a real browser
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/auth-browser-acceptance-2029.browser.mjs test/auth-storage-browser-2029.browser.mjs test/auth-lazy-2029.browser.mjs test/research-reading-admission-2029.browser.mjs
         env:
           AUTH_EVIDENCE_DIR: ${{ runner.temp }}/auth-evidence
       - name: Built artifact admits only its own worker; the preloaded entry is requested once and consumed by the bootstrap (real Chromium)
+        if: steps.select.outputs.heavy == 'true'
         # The artifact test falls back to /usr/bin/chromium when CHROMIUM_PATH is unset; point both at the pinned browser installed above.
         run: |
           CHROMIUM_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") \
             node --test test/public-reading-production-artifact.browser.mjs test/public-reading-entry-preload.browser.mjs
       - name: Mobile keyboard clearance preserves manual scrolling and restores the bottom bar
+        if: steps.select.outputs.heavy == 'true'
         run: node --test --test-name-pattern='keyboard clearance preserves' test/personal-area-browser-2029.browser.mjs
       - name: Google Analytics 4 is not blocked (real CSP header + real worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/ga-measurement-browser-2029.browser.mjs
       - name: Public Post background starts during calculation; GA uses the current public page identity
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/post-speed-page-analytics.browser.mjs
       - name: Readable content first — the Google tag, the visit and the frame's stream start after the article and the load (bounded; ads paused)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/content-first-2029.browser.mjs test/home-first-words-2029.browser.mjs
       - name: Accepted Community behavior survives release (real artifact, worker and reader; guest/member/admin on mobile/desktop)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/community-behavior-continuity-2029.browser.mjs
       - name: Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/pending-release-20261119.browser.mjs
       - name: Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/community-single-emblem-2029.browser.mjs
       - name: Public Post at its original address reads its source while the page code downloads (real worker, request order)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/post-root-address-early-read-20261115.browser.mjs
       - name: Community dislikes beside likes (guest and member, mobile and desktop; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/community-dislike-20261115.browser.mjs
       - name: Community action row — one open action language in a message and in a reply (no boxes, one line, likers beside the thumb or on their own thin line; three palettes; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/community-action-row-20261210.browser.mjs
       - name: Community pictures shown by default (centered, whole, enlarge, real files in three palettes with likes and layout shift; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/community-message-images-20261210.browser.mjs test/community-images-acceptance-20261210.browser.mjs
       - name: Community calculator page for Google (Royal layer, every method open as the classic grid, explanation and questions visible, one H1; phone and desktop; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/community-calculator-google-royal-20261116.browser.mjs
       - name: Guest updates invitation on public pages and original Post addresses (real artifact; no subscriptions)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/guest-newsletter-restoration-20261115.browser.mjs
       # Shell budget 16.11.2026: the personal panel and the Storage client load on demand. Both prove the first opening / first upload, a failed
       # download (one automatic reload of the same address by the existing chunk recovery, nothing sent during the failure) and a second failure
       # in the same build (no reload loop, a visible state, the person's reload recovers).
       - name: Personal panel loads when it opens (live loading state; a failed download recovers; never a blank page; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test --test-concurrency=1 test/personal-panel-lazy-recovery-2029.browser.mjs
       - name: First upload loads the Storage client (Community attachment with the member's own session; a failed download sends nothing and recovers with the draft; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test --test-concurrency=1 test/community-first-upload-lazy-storage-2029.browser.mjs
       # OLD_POST_ARTICLE_FIRST (ZURIEL 16.11.2026): an imported Post on the proven list carries its article in the first document (the real server
       # function and jsdom); the page adopts the same nodes; the reader's paragraph and a named anchor stay; a changed article is replaced once;
       # leaving before adoption removes it; back shows one article.
       - name: Old Posts, article first (readable before the app, adopted not re-rendered, the reader stays, anchors kept, never two articles; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test --test-concurrency=1 test/article-first-browser-2029.browser.mjs
       # NEW_POST_ARTICLE_FIRST (ZURIEL 16.11.2026): a Post written on the site after the proof list was made carries its article at its /post/
       # address when it names nothing a left-out first-paint rule depends on (the build's guard); adopted, the reader stays, nothing shifts;
       # a guarded Post keeps today's document.
       - name: New Posts, article first (not on the list; the build's guard; adopted, no layout shift; real artifact and worker)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test --test-concurrency=1 test/article-first-new-post-2029.browser.mjs
       # SPEED_CENTRE_CONTROL_20261117: the real Control Plane page with a synthetic administrator and stub readers — measurements, a failed
       # source, missing data, the page's refresh reaching the open centre, a failed and a slow refresh, and an account switch; phone and desktop.
       - name: Speed centre in /2029/control (states, real refresh, account boundary; phone and desktop; isolated, no external traffic)
+        if: steps.select.outputs.heavy == 'true'
         run: node test/speed-centre-2029.browser.mjs
         env:
           SPEED_CENTRE_BROWSER_OUT: ${{ runner.temp }}/speed-centre
       # Same built artifact, real worker and fixture: public storage video/audio play and seek (Range/206), images load, with and
       # without a version key or a media start fragment, first load and reload; a signed object never becomes a native load.
       - name: Public storage media through the real worker (play, seek, reload)
+        if: steps.select.outputs.heavy == 'true'
         # Playwright's Chromium build may not decode H.264; the runner's Google Chrome does, and then real playback is required.
         run: |
           if command -v google-chrome >/dev/null 2>&1; then export CHROMIUM_PATH="$(command -v google-chrome)" PUBLIC_MEDIA_REQUIRE_VIDEO_DECODE=1; fi
@@ -787,6 +874,7 @@ jobs:
       # Both proofs must RUN and PASS here: a missing historical build or browser fails the step (PUBLIC_CONTENT_PROOF_REQUIRED), and the
       # TAP summary must be exactly 2 tests, 2 pass, 0 fail, 0 skipped, 0 todo, 0 cancelled.
       - name: Build the tested site and the pinned historical site for the old-client comparison
+        if: steps.select.outputs.heavy == 'true'
         env:
           HISTORICAL_SITE_SHA: 9c4cad1372200759e9afe6e9c38709209d4ee02a
         run: |
@@ -807,6 +895,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/auth-evidence"
           printf 'tested=%s\nhistorical=%s\n' "$TESTED" "$HISTORICAL_SITE_SHA" > "$RUNNER_TEMP/auth-evidence/public-content-proof-commits.txt"
       - name: Public content in a real browser (old tab against the new database view keeps working; the new site shows «טרם אומת» and nothing private; v2 missing falls back to v1)
+        if: steps.select.outputs.heavy == 'true'
         env:
           OLD_DIST: ${{ runner.temp }}/old-site/dist
           NEW_DIST: ${{ github.workspace }}/dist
@@ -817,7 +906,7 @@ jobs:
           node --test --test-reporter=tap test/m0d-contributor-stale-client.browser.mjs test/m0d-world-candidate-visible.browser.mjs | tee "$RUNNER_TEMP/auth-evidence/public-content-proof.tap"
           node scripts/assert-tap-summary.mjs --tests 2 --pass 2 --fail 0 --skipped 0 --todo 0 --cancelled 0 < "$RUNNER_TEMP/auth-evidence/public-content-proof.tap"
       - name: Keep the evidence
-        if: always()
+        if: ${{ (always()) && steps.select.outputs.heavy == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: auth-browser-evidence

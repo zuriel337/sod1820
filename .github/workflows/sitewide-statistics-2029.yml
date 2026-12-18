@@ -1,7 +1,7 @@
 name: Sitewide Statistics 2029
 on:
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened, ready_for_review, labeled]
     branches: [main]
     paths:
       - 'src/**'
@@ -20,6 +20,10 @@ on:
       - 'test/open-activity-2029*'
       - 'test/domain-actions-2029*'
       - '.github/workflows/sitewide-statistics-2029.yml'
+  schedule:
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
@@ -35,12 +39,30 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Select checks (one selector for all agents; unknown or sensitive changes run everything)
+        id: select
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: |
+          # The selector comes from the BASE commit, so a pull request cannot loosen the rule that judges it.
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA" || true
+            git show "$BASE_SHA:scripts/select-checks-2029.mjs" > "$RUNNER_TEMP/select-checks.mjs" 2>/dev/null || { echo "no selector on the base: running everything"; printf 'heavy=true\nsql=true\nperfcmp=false\n' >> "$GITHUB_OUTPUT"; exit 0; }
+            node "$RUNNER_TEMP/select-checks.mjs"
+          else
+            node scripts/select-checks-2029.mjs
+          fi
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: steps.select.outputs.heavy == 'true'
         with:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
+        if: steps.select.outputs.heavy == 'true'
       - name: Isolated test dependencies (no project dependency changes)
+        if: steps.select.outputs.heavy == 'true'
         run: |
           npm install --prefix "$RUNNER_TEMP/statistics-tools" --no-save --ignore-scripts @electric-sql/pglite@0.5.16 playwright@1.55.0
           node "$RUNNER_TEMP/statistics-tools/node_modules/playwright/cli.js" install --with-deps chromium
@@ -51,6 +73,7 @@ jobs:
           echo "CHROMIUM_PATH=$CHROMIUM_PATH" >> "$GITHUB_ENV"
           echo "STATISTICS_SCREENSHOTS=$RUNNER_TEMP/statistics-evidence" >> "$GITHUB_ENV"
       - name: SQL/RLS/cache/replay gates (no network or live database)
+        if: steps.select.outputs.heavy == 'true'
         run: |
           node test/sitewide-statistics-20261120-sql.mjs
           node test/sitewide-statistics-legacy-readers-sql.mjs
@@ -58,6 +81,7 @@ jobs:
           node test/sitewide-statistics-public-floor-nonregression.mjs
           node test/statistics-sections-sql.mjs
       - name: Real PostgreSQL apply/rollback (psql wrappers, partitioned events, md5/grant drift gates)
+        if: steps.select.outputs.heavy == 'true'
         run: |
           curl --fail --location --silent --show-error https://github.com/PostgREST/postgrest/releases/download/v16.6/postgrest-v16.6-linux-static-x86-64.tar.xz -o "$RUNNER_TEMP/postgrest.tar.xz"
           echo "335ea29f00145705fb569b1268b9c8e53d062f8f6f9188192e92ea3781d2dca1  $RUNNER_TEMP/postgrest.tar.xz" | sha256sum -c -
@@ -82,14 +106,18 @@ jobs:
           PG_BIN="$PG_BIN" bash test/measurement-domain-actions-20261127-realpg.sh
           PG_BIN="$PG_BIN" bash test/contract-v14-realpg.sh
       - name: Build and existing shell budget
+        if: steps.select.outputs.heavy == 'true'
         run: |
           npm run build
           node scripts/build-public-reading-production.mjs
       - name: Measurement contracts
+        if: steps.select.outputs.heavy == 'true'
         run: node --test test/sitewide-statistics-20261120.test.mjs test/sitewide-statistics-rollout.test.mjs test/public-reading-action-measurement.test.mjs test/measurement-identity-20261115.test.mjs test/measurement-page-view-once-2029.test.mjs test/measurement-transport-hardening-2029.test.mjs test/public-reading-protected-review.test.mjs test/sitewide-statistics-preview.test.mjs test/search-log-2029.test.mjs test/shell-surface-known-2029.test.mjs
       - name: Measurement closure package (engagement v2, issue reports to the support store, allow-list families, cumulative activity, domain actions)
+        if: steps.select.outputs.heavy == 'true'
         run: node --test src/lib/engagement.test.js src/components/experience2029/frameRenewalShare2029.test.js test/reliability-measurement-20261127.test.mjs test/allowlist-measurement-20261127.test.mjs test/open-activity-2029.test.mjs test/domain-actions-2029.test.mjs test/issue-report-support-store-20261127.test.mjs test/story-2029-measurement.test.mjs test/visible-media-playback-2029.test.mjs
       - name: Public artifact and browser acceptance
+        if: steps.select.outputs.heavy == 'true'
         run: |
           node test/sitewide-statistics-20261120.browser.mjs
           node test/open-activity-2029.browser.mjs
@@ -97,7 +125,7 @@ jobs:
           node --test test/measurement-visit-once-2029.browser.mjs
           node --test test/article-first-new-post-2029.browser.mjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
+        if: ${{ (always()) && steps.select.outputs.heavy == 'true' }}
         with:
           name: statistics-synthetic-browser-evidence
           path: ${{ runner.temp }}/statistics-evidence
