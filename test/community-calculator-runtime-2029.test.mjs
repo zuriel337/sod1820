@@ -74,7 +74,7 @@ test("public calculator mount and typing calculate immediately without wall, AI,
   assert.ok(state.pulseReads.length > 0, "the words bar only reads the approved aggregate reader");
   assert.deepEqual(state.effects, []);
   assert.deepEqual(state.activity, [], "a shared-link arrival is not a new computation");
-  assert.match(output(root), /ניתוח AI ושמירה אינם זמינים/);
+  assert.match(output(root), /ניתוח AI כללי ושמירה אינם זמינים/);
   const numberLink = root.root.findAllByType("a").find(link => link.props.href.includes("/number/643?") && new URL(link.props.href, "https://sod1820.co.il").searchParams.get("focus") === "אור");
   await act(async () => { numberLink.props.onClick({ button: 0 }); });
   assert.equal(state.contexts[0].returnTo.href, state.location.pathname + state.location.search + state.location.hash);

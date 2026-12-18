@@ -147,7 +147,7 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
       {busy === lens ? `${def.busy}…` : done ? `${def.button} ✓` : `✦ ${def.button}`}
     </button>;
   };
-  return <section className={community ? "sod29-community-calc-panel sod29-community-calc-name-ai" : "sod29-calcpro-ai sod29-calcpro-name-ai"} data-experience-capability="calculator-name-analysis" aria-label="ניתוח שם">
+  return <section className={community ? "sod29-community-calc-panel sod29-community-calc-name-ai" : "sod29-calcpro-ai sod29-calcpro-name-ai"} data-experience-capability="calculator-name-analysis" data-tone={community ? "violet" : undefined} aria-label="ניתוח שם">
     <header>
       <b>{community ? "מה השם אומר?" : "ניתוח שם · רזיאל"}</b>
       <small>{community ? "קריאה סמלית לפי הביטויים ששווים לשם. רצה רק בלחיצה." : "פרשנות על ערכי המנוע, לא תוצאת חישוב. רץ רק בלחיצה."}</small>

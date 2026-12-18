@@ -44,3 +44,13 @@
 .sod29-calcpro-name-ai .sod29-name-ai-result > b, .sod29-community-calc-name-ai .sod29-name-ai-result > b { font-size: 18px; }
 .sod29-calcpro-name-ai .sod29-name-ai-answer, .sod29-community-calc-name-ai .sod29-name-ai-answer { font-size: 18px; }
 @media (max-width: 600px) { .sod29-calcpro-name-ai, .sod29-community-calc-name-ai { padding: 14px; } }
+
+/* Community calculator (ZURIEL 18.12.2026): the royal violet frame must beat the page's shared panel frame (.sod29-community-calc.r29 :is(...panel...), specificity 0,3,0),
+   which silently won over the rule above on this page. Theme-aware tokens (light, parchment, dark) instead of a fixed colour; same element, no new request. */
+.sod29-community-calc.r29 section.sod29-community-calc-name-ai {
+  --r29-hue: var(--r29-violet);
+  border: 2px solid var(--r29-violet);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--r29-violet) 14%, var(--s29-panel)), var(--s29-panel));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--r29-violet) 20%, transparent), var(--r29-shadow);
+}
+@media (forced-colors: active) { .sod29-community-calc.r29 section.sod29-community-calc-name-ai { border: 2px solid CanvasText; background: Canvas; box-shadow: none; } }

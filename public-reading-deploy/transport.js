@@ -1,4 +1,4 @@
-import { verifyReadingAdmin, verifyReadingPrincipal } from "./admin-request.js";
+import { verifyReadingAdmin, verifyReadingPrincipal, isPublicNameReadingBody } from "./admin-request.js";
 import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
@@ -100,7 +100,7 @@ function installPublicReadingWorker(policy) {
     const client = await self.clients.get(event.clientId);
     return Boolean(client && client.type === "window" && new URL(client.url).origin === self.location.origin);
   };
-  const visitWindows = new Map(), engagementWindows = new Map();
+  const visitWindows = new Map(), engagementWindows = new Map(), nameReadingWindows = new Map();
   const withinWindowBudget = (windows, clientId, limit) => {
     const now = Date.now();
     for (const [key, value] of windows) if (now - value.at > 600000) windows.delete(key);
@@ -523,6 +523,25 @@ function installPublicReadingWorker(policy) {
           // The function is public (verify_jwt off) and its CORS answer allows only the content-type header, so sending apikey/Authorization
           // makes the browser's preflight fail and the POST never leaves (seen live on 11.11: only OPTIONS reached the function). No key, no session.
           return readFetch(new Request(url.href, { method: "POST", signal: req.signal, headers: { "Content-Type": "application/json" }, body: raw }));
+        })().catch(() => denied()));
+        return;
+      }
+      // Name readings from the community calculator (ZURIEL 18.12.2026): the ONE public ai-analyze shape (isPublicNameReadingBody), a guest, a registered account
+      // or an admin, bounded per window. The server keeps the quota tier, budget and entitlement; every other ai-analyze body stays on the admin path below.
+      if (url.pathname === "/functions/v1/ai-analyze" && req.method === "POST") {
+        event.respondWith((async () => {
+          if (url.search || req.signal.aborted) return denied();
+          const raw = await req.clone().text();
+          let body = null;
+          if (raw.length <= 4096 && /^application\/json/i.test(req.headers.get("Content-Type") || "")) { try { body = JSON.parse(raw); } catch { body = null; } }
+          if (!isPublicNameReadingBody(body)) return adminFetch(req, event);
+          if (!await publicSiteWindow(event) || !withinWindowBudget(nameReadingWindows, event.clientId, 12)) return denied();
+          const key = policy.anonKey || req.headers.get("apikey") || "";
+          const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
+          const uid = token && token !== key ? await verifyReadingPrincipal({ token, apiKey: key, signal: req.signal }) : null;
+          if (req.signal.aborted) return denied();
+          return readFetch(new Request(url.href, { method: "POST", signal: req.signal,
+            headers: { apikey: key, Authorization: "Bearer " + (uid ? token : key), "Content-Type": "application/json" }, body: raw }));
         })().catch(() => denied()));
         return;
       }
