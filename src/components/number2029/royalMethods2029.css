@@ -225,6 +225,99 @@
 }
 
 
+/* OPEN SPACE FIRST · the rest of the 358 page (18.12.2026), transferred from the approved Codex page: the sections sit on the night of the page with a thin gold line,
+   headings are one gold line, the chips and tiles are the only boxes (they are controls), the search button is the gold-outline pill. Presentation only: the same components, data and actions. */
+.sod29-number-page[data-rf-look][data-experience-surface] { --rg-head:var(--rf-gold-hi); --rg-jade:color-mix(in srgb,var(--s29-discovery) 70%,white); --rg-hair:linear-gradient(90deg,transparent,color-mix(in srgb,var(--rf-gold-src) 62%,transparent) 16%,color-mix(in srgb,var(--rf-gold-src) 62%,transparent) 84%,transparent) }
+[data-frame-theme-preset=light] .sod29-number-page[data-rf-look][data-experience-surface],
+[data-frame-theme-preset=parchment] .sod29-number-page[data-rf-look][data-experience-surface] { --rg-head:color-mix(in srgb,var(--rf-gold-src) 52%,black); --rg-jade:color-mix(in srgb,var(--s29-discovery) 50%,black) }
+/* the search row: a quiet field and the gold-outline pill */
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-v10-search input { border-radius:10px; background:color-mix(in srgb,var(--rf-sap-hi) 8%,transparent); border-color:color-mix(in srgb,var(--rf-sap) 30%,var(--s29-line)) }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-v10-search > button[type=submit] {
+  background:color-mix(in srgb,var(--rf-sap-hi) 8%,transparent); color:var(--rg-head); border:1px solid color-mix(in srgb,var(--rf-gold-src) 70%,transparent); border-radius:22px; font-weight:500; box-shadow:none; text-shadow:none;
+}
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-v10-search > button[type=submit]:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--rf-sap-hi) 18%,transparent) }
+/* the equal-expressions rail and the method switcher: no section card */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] :is(.sod29-number-v11-regular-rail,.sod29-number-v10-method-switcher) { border:0; border-radius:0; background:none; box-shadow:none; padding-inline:0 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] :is(.sod29-number-v11-regular-head,.sod29-number-v10-method-head) > div > span { color:var(--rg-head); font-size:17px; font-weight:600; letter-spacing:0 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] :is(.sod29-number-v11-regular-head,.sod29-number-v10-method-head) > div > strong { color:color-mix(in srgb,var(--s29-ink) 74%,transparent); font-size:14px; font-weight:400 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-head > small { font-size:13px; color:color-mix(in srgb,var(--s29-ink) 60%,transparent); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-inline-size:0 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-select {
+  border-radius:14px; background:color-mix(in srgb,var(--rf-sap-hi) 8%,transparent); border:1px solid color-mix(in srgb,var(--rf-sap) 30%,var(--s29-line)); box-shadow:none;
+}
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-select > small { color:color-mix(in srgb,var(--s29-ink) 64%,transparent) }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .is-active > .sod29-number-v11-regular-select,
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-select[aria-pressed=true] {
+  background:linear-gradient(110deg,color-mix(in srgb,var(--rf-sap) 42%,black),color-mix(in srgb,var(--rf-sap) 20%,black)); border-color:color-mix(in srgb,var(--rf-gold-src) 74%,transparent);
+  box-shadow:0 0 12px color-mix(in srgb,var(--rf-sap-hi) 33%,transparent); outline:0;
+}
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .is-active > .sod29-number-v11-regular-select > strong { color:var(--rf-gold-hi) }
+/* the method tiles: the selected one is the gold card of the original; the strip lines go, the chevron stays as the control */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair > .is-active {
+  outline:0; background:linear-gradient(135deg,color-mix(in srgb,var(--rf-gold-src) 38%,white),color-mix(in srgb,var(--rf-gold-src) 82%,black)); border-color:color-mix(in srgb,var(--rf-gold-src) 80%,white);
+  box-shadow:0 0 14px color-mix(in srgb,var(--rf-gold-src) 40%,transparent),inset 0 2px 4px color-mix(in srgb,white 70%,transparent);
+}
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair > .is-active :is(.rf-method-symbol,span,small,strong) { color:color-mix(in srgb,var(--rf-sap) 22%,black); text-shadow:none }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair .rf-strip::before,
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair .rf-strip::after { display:none }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair .rf-strip { inset:auto 0 0; height:22px; min-height:22px; border-radius:0 0 13px 13px }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair .sod29-number-v10-method-card > strong { font-size:clamp(22px,6vw,26px); font-weight:600 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-more-methods { border:0; border-radius:0; background:none; box-shadow:none; justify-content:center; color:var(--rg-head); font-weight:500; min-height:44px }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-more-methods[aria-hidden=true] { min-height:12px; block-size:12px }
+/* sections of the page: on the night, with the thin gold line */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-stage,
+.sod29-number-page[data-rf-look][data-experience-surface] > .sod29-section { position:relative; border:0; border-radius:0; background:none; box-shadow:none; padding-inline:0; padding-block-start:22px }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-stage::before,
+.sod29-number-page[data-rf-look][data-experience-surface] > .sod29-section::before { content:""; position:absolute; inset:0 0 auto; inline-size:auto; block-size:1px; height:1px; border:0; border-radius:0; box-shadow:none; transform:none; opacity:1; background:var(--rg-hair); pointer-events:none }
+.sod29-number-page[data-rf-look][data-experience-surface] > .sod29-section > h2 { color:var(--rg-head); font-size:20px; font-weight:600; line-height:1.3 }
+.sod29-number-page[data-rf-look][data-experience-surface] > .sod29-section :is(.sod29-action.primary) {
+  background:linear-gradient(135deg,color-mix(in srgb,var(--rf-gold-src) 38%,white),color-mix(in srgb,var(--rf-gold-src) 82%,black)); color:color-mix(in srgb,var(--rf-sap) 22%,black); border-color:color-mix(in srgb,var(--rf-gold-src) 80%,white); box-shadow:0 6px 18px -8px color-mix(in srgb,var(--rf-gold-src) 50%,transparent); text-shadow:none
+}
+.sod29-number-page[data-rf-look][data-experience-surface] > .sod29-section :is(.sod29-action:not(.primary)) { background:transparent; border-color:color-mix(in srgb,var(--rf-gold-src) 60%,transparent); color:var(--rg-head) }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress { background:none; box-shadow:none; border-color:color-mix(in srgb,var(--rf-gold-src) 26%,var(--s29-line)) }
+/* waiting for the data: the space stays reserved (CLS), the placeholder reads as a calm skeleton and not as a dead box */
+.sod29-number-v10-stage.sod29-number-material-pending { position:relative }
+.sod29-number-v10-stage.sod29-number-material-pending > p { color:var(--rg-head); font-size:15px; font-weight:500 }
+.sod29-number-v10-stage.sod29-number-material-pending::after {
+  content:""; position:absolute; inset:84px 0 auto; height:92px; pointer-events:none; border-radius:6px;
+  background:
+    linear-gradient(var(--rg-sk),var(--rg-sk)) 0 0/68% 12px no-repeat,
+    linear-gradient(var(--rg-sk),var(--rg-sk)) 0 34px/90% 12px no-repeat,
+    linear-gradient(var(--rg-sk),var(--rg-sk)) 0 68px/52% 12px no-repeat;
+  opacity:.8;
+}
+.sod29-number-page[data-rf-look][data-experience-surface] { --rg-sk:color-mix(in srgb,var(--rf-gold-src) 9%,transparent) }
+@media (prefers-reduced-motion:no-preference) { .sod29-number-v10-stage.sod29-number-material-pending::after { animation:rf-skel 1.8s ease-in-out infinite alternate } @keyframes rf-skel { from { opacity:.35 } to { opacity:.85 } } }
+/* the "system is working" card is an open row with a thin gold top line and a gold meter, not a card */
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress { border:0; border-radius:0; padding-inline:0; background:none; box-shadow:none }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress-explain { border-color:color-mix(in srgb,var(--rf-gold-src) 22%,transparent) }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress-presence { opacity:.7 }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress-meter { block-size:4px; border:0; background:color-mix(in srgb,var(--rf-gold-src) 14%,transparent) }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress-meter > i { background:linear-gradient(90deg,color-mix(in srgb,var(--rf-gold-src) 70%,black),var(--rf-gold-hi)) }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod-canonical-progress-copy > small { color:var(--rg-head) }
+/* the share action wears the active-chip recipe (sapphire with a gold hairline), not electric blue */
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-hero-bar .sod29-finding-share-button.is-prominent {
+  background:linear-gradient(110deg,color-mix(in srgb,var(--rf-sap) 42%,black),color-mix(in srgb,var(--rf-sap) 20%,black)); border-color:color-mix(in srgb,var(--rf-gold-src) 74%,transparent);
+  color:var(--rg-head); box-shadow:0 0 14px color-mix(in srgb,var(--rf-sap-hi) 33%,transparent); text-shadow:none
+}
+/* the page-count chips keep their words (no clipped labels) */
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-section-pulse-inline { flex-wrap:wrap; gap:4px 12px }
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-section-pulse-inline :is(.sectionpulse29,a,span) { white-space:nowrap; text-overflow:clip; max-inline-size:none; overflow:visible; flex:0 0 auto }
+/* chips read centred like the original; the entity star sits at the chip's inline-start corner (still a 44px-high control) */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-item { position:relative }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-select { justify-items:center; text-align:center }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-track .sod29-curation-mark { position:absolute; inset-block-start:50%; inset-inline-start:0; transform:translateY(-50%); z-index:1; min-block-size:44px; opacity:.85 }
+/* tile numerals: white on the jewels, as the original; the chevron that opens the calculation stays, quieter */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair:not(:has(> .is-active)) .sod29-number-v10-method-card > strong { color:color-mix(in srgb,white 96%,var(--rf-sap)); text-shadow:none }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair .rf-strip { opacity:.55 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-pair .rf-strip:is(:hover,:focus-visible,[aria-expanded=true]) { opacity:1 }
+/* the entity mark beside a chip is a small gold star (still a 44px-high control), not a second chip */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-track .sod29-curation-mark { inline-size:30px; min-inline-size:30px; padding:0; background:none; border-color:transparent; box-shadow:none; color:var(--rg-head) }
+/* the page's own counts chip is an open line, as the fact row of the original */
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-section-pulse-inline .sectionpulse29 { background:none; border-color:transparent; box-shadow:none }
+@media (max-width:720px) {
+  .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-head > small { display:none }
+}
+
 /* 337 (17.12.2026) · the calculator keeps today's quiet tiles. The family hue is only a thin top edge; the writing row is the page's single prominent element
    and shares the number page's night plate with the gold edge. Presentation only: no data, route or request changes. */
 .sod29-calcpro.r29 .rf-pair > :first-child { border-block-start:2px solid hsl(var(--rf-hue,207) 62% 52%) }
@@ -288,4 +381,22 @@
   .sod29-calcpro-front-side:last-child { display:none }
   .sod29-calcpro-front-name { font-size:17px; gap:6px; justify-content:flex-end }
   .sod29-calcpro-front-back { padding-inline:10px; font-size:13px }
+}
+
+/* round 3 (independent critic): one family for the top actions, the star becomes a quiet gold dot, the disclosure is an open row, readable micro-type, balanced headings */
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-hero-bar :is(.sod29-number-calculator-return a,.sod29-number-calculator-return button,.sod29-actions > :is(button,a)) {
+  background:color-mix(in srgb,var(--rf-sap) 16%,black); border:1px solid color-mix(in srgb,var(--rf-gold-src) 32%,transparent); border-radius:14px; color:var(--rg-head); box-shadow:none; text-shadow:none
+}
+.sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-hero-bar .sod29-finding-share-button.is-prominent { border-color:color-mix(in srgb,var(--rf-gold-src) 74%,transparent) }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-track .sod29-curation-mark { font-size:0; inline-size:44px; min-inline-size:44px; opacity:1 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-track .sod29-curation-mark::after { content:""; position:absolute; inset-block-start:10px; inset-inline-start:12px; inline-size:6px; block-size:6px; border-radius:50%; background:var(--rg-head); opacity:.8 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-calculation-card { background:none; border:0; border-block-start:1px solid color-mix(in srgb,var(--rf-gold-src) 30%,transparent); border-radius:0; box-shadow:none }
+.sod29-number-page[data-rf-look][data-experience-surface] :is(.sod-canonical-progress-copy small,.sod-canonical-progress small,.sod29-number-v10-method-head small,.sod29-number-v10-calculation-card small) { font-size:12px; color:color-mix(in srgb,white 62%,transparent) }
+.sod29-number-page[data-rf-look][data-experience-surface] :is(h2,h3,.sod29-number-v10-method-head strong,.sod29-number-v10-method-head span) { text-wrap:balance }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-method-head > small { white-space:nowrap }
+/* round 3 · desktop first screen: the action bar keeps one 48px row and the rail hint sits beside its title, so front, chips and the jewel tiles meet in one view as in the original */
+@media (min-width:721px) {
+  .sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-hero-bar { align-items:center; min-block-size:0 }
+  .sod29-number-page[data-rf-look][data-experience-surface] .sod29-number-hero-bar .personal-save-plain { margin-block:0 }
+  .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v11-regular-head { display:flex; align-items:baseline; justify-content:space-between; gap:12px }
 }
