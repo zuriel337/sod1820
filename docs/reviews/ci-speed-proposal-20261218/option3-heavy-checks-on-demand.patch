@@ -1,0 +1,95 @@
+diff --git a/.github/workflows/2029-isolation-gate.yml b/.github/workflows/2029-isolation-gate.yml
+index 1c4149f10..f1819f322 100644
+--- a/.github/workflows/2029-isolation-gate.yml
++++ b/.github/workflows/2029-isolation-gate.yml
+@@ -2,7 +2,7 @@ name: 2029 Isolation Gate
+ 
+ on:
+   pull_request:
+-    types: [opened, synchronize, reopened, ready_for_review]
++    types: [opened, synchronize, reopened, ready_for_review, labeled]
+     paths:
+       - "src/lib/research/**"
+       - "src/components/research/**"
+@@ -96,6 +96,8 @@ on:
+       - "tests/personal-save-full-store-2029.spec.cjs"
+       - "supabase/migrations/20260919231500_g3_2029_web_vitals_acceptance_rum_v1.sql"
+       - ".github/workflows/2029-isolation-gate.yml"
++  schedule:
++    - cron: '17 1 * * *'
+   workflow_dispatch:
+ 
+ # Cancel only superseded PR checks. Manual and push runs retain their own run identity.
+@@ -105,7 +107,7 @@ concurrency:
+ 
+ jobs:
+   hard-isolation:
+-    if: ${{ github.event.pull_request.draft != true }}
++    if: ${{ github.event.pull_request.draft != true && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) }}
+     # Playwright 1.55 supports Ubuntu 24.04; latest can select unsupported 26.04.
+     runs-on: ubuntu-24.04
+     timeout-minutes: 20
+diff --git a/.github/workflows/live-contracts-2029.yml b/.github/workflows/live-contracts-2029.yml
+index 4682ee700..b514e1615 100644
+--- a/.github/workflows/live-contracts-2029.yml
++++ b/.github/workflows/live-contracts-2029.yml
+@@ -17,7 +17,10 @@ name: 2029 Live Contracts
+ on:
+   pull_request:
+     branches: [main]
++    types: [opened, synchronize, reopened, labeled]
+   workflow_dispatch:
++  schedule:
++    - cron: '17 1 * * *'
+ 
+ permissions:
+   contents: read
+@@ -607,6 +610,7 @@ jobs:
+   # from the Vercel environment at deploy time) and run in a real Chromium with the real worker and the deployment's real CSP.
+   marketing-browser-2029:
+     name: marketing-browser-2029
++    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+     steps:
+@@ -656,6 +660,7 @@ jobs:
+ 
+   auth-browser-acceptance-2029:
+     name: auth-browser-acceptance-2029
++    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')
+     # Pinned: Playwright 1.55 (pinned below) has no browser build for ubuntu-latest (26.04); the other browser gates use 24.04 too.
+     runs-on: ubuntu-24.04
+     timeout-minutes: 15
+diff --git a/.github/workflows/sitewide-statistics-2029.yml b/.github/workflows/sitewide-statistics-2029.yml
+index 50fca371a..edf482fa8 100644
+--- a/.github/workflows/sitewide-statistics-2029.yml
++++ b/.github/workflows/sitewide-statistics-2029.yml
+@@ -1,7 +1,7 @@
+ name: Sitewide Statistics 2029
+ on:
+   pull_request:
+-    types: [opened, synchronize, reopened, ready_for_review]
++    types: [opened, synchronize, reopened, ready_for_review, labeled]
+     branches: [main]
+     paths:
+       - 'src/**'
+@@ -20,6 +20,10 @@ on:
+       - 'test/open-activity-2029*'
+       - 'test/domain-actions-2029*'
+       - '.github/workflows/sitewide-statistics-2029.yml'
++  schedule:
++    - cron: '17 1 * * *'
++  workflow_dispatch:
++
+ permissions:
+   contents: read
+ concurrency:
+@@ -27,7 +31,7 @@ concurrency:
+   cancel-in-progress: true
+ jobs:
+   isolated-acceptance:
+-    if: ${{ github.event.pull_request.draft != true }}
++    if: ${{ github.event.pull_request.draft != true && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'full-ci')) }}
+     runs-on: ubuntu-24.04
+     timeout-minutes: 20
+     steps:
