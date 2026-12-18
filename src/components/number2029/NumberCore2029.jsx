@@ -11,7 +11,7 @@ import { numberConnectionLocator } from "../../lib/research/numberReadingOrder.j
 import { numberOrPhrase } from "../../lib/research/royalSelection2029.js";
 import "./numberCore2029.css";
 import { RoyalHeading, MethodProduct, MethodStrip, MethodSymbol, MethodTabs } from "./RoyalMethods2029.jsx";
-import RoyalHeroArt from "./RoyalHeroArt2029.jsx";
+import RoyalHeroStage from "./RoyalHeroArt2029.jsx";
 
 const NumberAiAnalysis2029 = React.lazy(() => import("./NumberAiAnalysis2029.jsx"));
 
@@ -394,6 +394,11 @@ export default function NumberCore2029({
 
   return <section className={`sod29-number-core2029 sod29-number-v10 ${compact ? "is-drawer" : "is-page"}`} data-rf-look={look} data-number-core-root={root} style={{ "--sod29-number-digits": Math.max(4, String(root).length) }}>
     <header className="sod29-number-v10-identity">
+      {/* The central front as in the approved original: the sapphire sky art with the numeral built from the equal phrases (a phrase opens through the same select action as the rail; the numeral keeps the open-root action). */}
+      {!compact ? <RoyalHeroStage root={root} look={look}
+        phrases={(Array.isArray(regularExpressions) ? regularExpressions : []).map((item) => String(item?.phrase || item || "").trim()).filter(Boolean)}
+        onOpenPhrase={onExpressionSelect}
+        onOpenRoot={onOpenResult && rootOpeningState === "ready" ? () => onOpenResult(root) : undefined} /> : null}
       <div className="sod29-number-v10-expression">
         <span>ביטוי / מספר</span>
         <div className="sod29-number-v10-expression-line" data-expression-size={expressionSizeTier(projection.expression || root)}>
@@ -410,7 +415,6 @@ export default function NumberCore2029({
         <small>עוגן {root} · {publicMethodLabel(active)}</small>
       </div>
       <div className="sod29-number-v10-root sod29-number-core2029-root">
-        {!compact ? <RoyalHeroArt root={root} look={look} /> : null}
         <small>המספר</small>
         <div className="sod29-number-v10-root-line">
           {!compact && onOpenResult ? <button type="button" className="sod29-number-root-open" onClick={() => onOpenResult(root)} aria-label={`פתח דף מספר ${root}`}
@@ -447,6 +451,9 @@ export default function NumberCore2029({
         <span>חיים</span>
         <small>{materialStatus === "loading" ? "טוען שכבות…" : materialStatus === "failed" ? "לא זמין" : `${Number(rootCoverage.present) || 0} שכבות`}</small>
       </button>}
+      {!compact && onOpenWorld ? <button type="button" className="rf-world" onClick={() => onOpenWorld()}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.45" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><ellipse cx="12" cy="12" rx="4.6" ry="9.5" /><path d="M3 9h18M3 15h18" /></svg>כניסה לעולם <span aria-hidden="true">←</span>
+      </button> : null}
       {!compact ? <ul className="rf-hero-stats" aria-label={`עושר המספר ${root}`}>
         {methods.length > 0 ? <li><b>{methods.length}</b> שיטות</li> : null}
         {Number(rootCoverage.present) > 0 ? <li><b>{Number(rootCoverage.present)}</b> שכבות חומר</li> : null}

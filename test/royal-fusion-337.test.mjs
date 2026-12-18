@@ -81,12 +81,20 @@ test("the frozen artwork is not a method list and the app imports no review snap
 
 test("release 1: the hero art is decoration only, the royal CSS owns no literal colour, and AI labels stay canonical", () => {
   const art = readFileSync(new URL("../src/components/number2029/RoyalHeroArt2029.jsx", import.meta.url), "utf8");
+  // 337 (18.12.2026): the central front is now the approved Codex original, transferred as it is: the sapphire sky is aria-hidden decoration, and the numeral is the original
+  // canvas engine. Its illustration materials keep their original colours inside this one file; the royal CSS below still owns no literal colour. No raster image, no external
+  // reference; the engine pauses off-screen and under reduced motion; the real numeral control stays in the page (NumberCore2029).
   assert.match(art, /aria-hidden="true"/);
-  assert.doesNotMatch(art, /#[0-9a-fA-F]{3,8}\b|<canvas|requestAnimationFrame|<image|href=/);
+  assert.doesNotMatch(art, /<image|href="(?!#)|src=|fetch\(|XMLHttpRequest/);
+  assert.match(art, /IntersectionObserver/);
+  assert.match(art, /prefers-reduced-motion/);
   const css = readFileSync(new URL("../src/components/number2029/royalMethods2029.css", import.meta.url), "utf8");
   assert.deepEqual(css.match(/#[0-9a-fA-F]{3,8}\b/g) || [], [], "no literal hex in the Royal number/calculator stylesheet");
   const core = readFileSync(new URL("../src/components/number2029/NumberCore2029.jsx", import.meta.url), "utf8");
-  assert.match(core, /\{!compact \? <RoyalHeroArt root=\{root\} look=\{look\} \/> : null\}/, "page mode only; the drawer is unchanged");
+  assert.match(core, /\{!compact \? <RoyalHeroStage root=\{root\} look=\{look\}/, "page mode only; the drawer is unchanged");
+  assert.match(core, /onOpenPhrase=\{onExpressionSelect\}/, "a phrase opens through the existing select action");
+  assert.match(core, /onOpenRoot=\{onOpenResult && rootOpeningState === "ready"/, "the numeral keeps the existing open-root action");
+  assert.match(core, /className="rf-world" onClick=\{\(\) => onOpenWorld\(\)\}/, "the world entrance keeps the existing action");
   const calcAi = readFileSync(new URL("../src/components/gematria2029/CalculatorAiAnalysis2029.jsx", import.meta.url), "utf8");
   const numAi = readFileSync(new URL("../src/components/number2029/NumberAiAnalysis2029.jsx", import.meta.url), "utf8");
   assert.match(calcAi, /ניתוח AI של השיטה · רזיאל/);
