@@ -1,0 +1,65 @@
+name: 2029 Performance Drift (periodic review)
+
+# Development-period test policy (ZURIEL, 18.12.2026). The browser comparison of cold entry and same-tab return against a base is no longer a gate on
+# every pull request (it runs there when the change can move the first load, or with the `perf-compare` label). This is its periodic review: weekly,
+# main today against main seven days ago, same runner, same synthetic data. A confirmed slowdown fails this run, and a failed scheduled run notifies the
+# repository watchers. It changes no budget, baseline or threshold; the absolute budgets and the exact shell comparison still gate every pull request.
+on:
+  schedule:
+    - cron: '43 2 * * 0'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'How many days back to take the base from'
+        default: '7'
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: perf-drift-2029
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Pick the base commit
+        id: base
+        env:
+          DAYS: ${{ github.event.inputs.days || '7' }}
+        run: |
+          BASE=$(git rev-list -1 --before="$DAYS days ago" HEAD)
+          test -n "$BASE"
+          echo "sha=$BASE" >> "$GITHUB_OUTPUT"
+          echo "main $(git rev-parse HEAD) vs base $BASE"
+      - name: Check out the base
+        run: git worktree add .speed-base "${{ steps.base.outputs.sha }}"
+      - name: Install dependencies
+        run: |
+          npm ci --no-audit --no-fund
+          (cd .speed-base && npm ci --no-audit --no-fund)
+      - name: Compare cold entry and same-tab return with synthetic anonymous data
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          VITE_HOME_2029_ENABLED: 'true'
+          VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
+        run: |
+          export BEFORE_DIST="$RUNNER_TEMP/speed-before" AFTER_DIST="$RUNNER_TEMP/speed-after" OUT="$RUNNER_TEMP/speed-results"
+          (cd .speed-base && npx --no-install vite build --outDir "$BEFORE_DIST")
+          npx --no-install vite build --outDir "$AFTER_DIST"
+          npm install --prefix "$RUNNER_TEMP/speed-runtime" --no-audit --no-fund playwright@1.55.0
+          "$RUNNER_TEMP/speed-runtime/node_modules/.bin/playwright" install chromium
+          NODE_PATH="$RUNNER_TEMP/speed-runtime/node_modules" node test/unified-performance-2029.browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: performance-drift
+          path: ${{ runner.temp }}/speed-results/results.json
+          if-no-files-found: warn

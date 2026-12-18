@@ -17,7 +17,11 @@ name: 2029 Live Contracts
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
+  # Daily: every heavy browser gate runs on main whether or not a pull request touched its area (development-period policy, ZURIEL 18.12.2026).
+  schedule:
+    - cron: '17 1 * * *'
 
 permissions:
   contents: read
@@ -28,6 +32,28 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  # Which heavy checks does THIS change need? Always on for schedule, dispatch and the `full-ci` label. For a pull request they run when it touches
+  # sign-in, permissions, storage, the deployed artifact, workflows, dependencies or the measurement and marketing code; the shell-and-frame
+  # comparison against the base browser run also when it touches the shell, the frame, the entry, the build or the dependencies, or carries `perf-compare`.
+  # A skipped job counts as passed for a required check, so nothing is left pending. Security, privacy and permission paths are never skipped.
+  select-heavy:
+    name: select-heavy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      heavy: ${{ steps.pick.outputs.heavy }}
+      perfcmp: ${{ steps.pick.outputs.perfcmp }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: pick
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node scripts/select-heavy-checks-2029.mjs
   live-contracts-2029:
     name: live-contracts-2029
     runs-on: ubuntu-latest
@@ -77,6 +103,7 @@ jobs:
 
   perf-contracts-2029:
     name: perf-contracts-2029
+    needs: select-heavy
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -138,7 +165,7 @@ jobs:
           node scripts/build-public-reading-production.mjs
           node scripts/test-2029-shell-budget.mjs --profile public-reading --base-dist .speed-base/public-reading-deploy/dist
       - name: Compare cold entry and same-tab return with synthetic anonymous data
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && needs.select-heavy.outputs.perfcmp == 'true'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           VITE_HOME_2029_ENABLED: 'true'
@@ -151,7 +178,7 @@ jobs:
           "$RUNNER_TEMP/speed-runtime/node_modules/.bin/playwright" install chromium
           NODE_PATH="$RUNNER_TEMP/speed-runtime/node_modules" node test/unified-performance-2029.browser.mjs
       - uses: actions/upload-artifact@v4
-        if: always() && github.event_name == 'pull_request'
+        if: always() && github.event_name == 'pull_request' && needs.select-heavy.outputs.perfcmp == 'true'
         with:
           name: performance-pairs
           path: ${{ runner.temp }}/speed-results/results.json
@@ -607,6 +634,8 @@ jobs:
   # from the Vercel environment at deploy time) and run in a real Chromium with the real worker and the deployment's real CSP.
   marketing-browser-2029:
     name: marketing-browser-2029
+    needs: select-heavy
+    if: needs.select-heavy.outputs.heavy == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -656,6 +685,8 @@ jobs:
 
   auth-browser-acceptance-2029:
     name: auth-browser-acceptance-2029
+    needs: select-heavy
+    if: needs.select-heavy.outputs.heavy == 'true'
     # Pinned: Playwright 1.55 (pinned below) has no browser build for ubuntu-latest (26.04); the other browser gates use 24.04 too.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
