@@ -26,7 +26,7 @@ await build({ stdin: { contents: `
   const HomeGematriaLine2029 = () => null;
   ${components}
   export { HomeOpening, HomeEntryBand, BuildingSignupNote2029 };
-  export { default as Latest, LeadUpdate, HomeLatestFront2029, postLatestModels2029 } from './src/components/experience2029/PostLatestUpdates2029.jsx';
+  export { default as Latest, LeadUpdate, HomeLatestFront2029, postLatestModels2029, homeFrontRows } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"],
   loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" },
@@ -34,7 +34,7 @@ await build({ stdin: { contents: `
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "link", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to});", loader: "js", resolveDir: process.cwd() }));
   } }] });
-const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029 } = await import(pathToFileURL(outfile));
+const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029, homeFrontRows } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
 
 const NOW = Date.now();
@@ -174,7 +174,7 @@ test("living Home retains seven Posts including one lead plus two distinct libra
     id: "30000000-0000-4000-8000-00000000000" + i, title: "צופן " + i, slug: "cipher-" + i, created_at: iso(90 + i),
     library_published_at: iso(50 + i), visibility: "public", status: "published", home_hidden: false,
   }));
-  const feed = { siteUpdateItems: [videoPost, videoPost, ...posts, gallery(1), ...ciphers, ...ciphers, group(1)] };
+  const feed = { siteUpdateItems: [videoPost, videoPost, ...posts, gallery(30), ...ciphers, ...ciphers, group(1)] };
   const root = await mount(React.createElement(SystemFeedContext2029.Provider, { value: feed }, React.createElement(HomeLatestFront2029)));
   const lead = root.root.findByProps({ "data-home-update-lead": "post:71" });
   assert.equal(lead.findByType("a").props.href, "/post/" + videoSlug + "#eizenkot-cipher-20261212");
@@ -187,6 +187,27 @@ test("living Home retains seven Posts including one lead plus two distinct libra
   assert.equal(ids(root).length, 19);
   assert.equal(new Set(ids(root)).size, 19);
   await act(async () => root.unmount());
+});
+
+test("a picture added to the reality stream in the last day leads the living Home; after a day it returns to time order (ZURIEL 18.12.2026)", async () => {
+  const posts = Array.from({ length: 8 }, (_, i) => post(i + 1, i + 2));
+  const render = async items => {
+    const root = await mount(React.createElement(SystemFeedContext2029.Provider, { value: { siteUpdateItems: items } }, React.createElement(HomeLatestFront2029)));
+    const lead = root.root.findAllByProps({ "data-home-update-lead": "gallery:" + imageId }).length;
+    const all = ids(root);
+    await act(async () => root.unmount());
+    return { lead, all };
+  };
+  const fresh = await render([...posts, gallery(1)]);
+  assert.equal(fresh.lead, 1, "the fresh picture is the large lead");
+  assert.equal(fresh.all.includes("gallery:" + imageId), false, "and is not repeated in the rows");
+  assert.equal(fresh.all.length, 7);
+  const old = await render([...posts, gallery(30)]);
+  assert.equal(old.lead, 0, "after a day the picture no longer leads");
+  assert.equal(old.all.includes("gallery:" + imageId), false);
+  const models = postLatestModels2029({ siteUpdateItems: [...posts, gallery(1), gallery(30)] }, null, { living: true });
+  assert.equal(homeFrontRows(models)[0].id, "gallery:" + imageId);
+  assert.equal(models.filter(m => m.item.sourceKind === "gallery_update").length, 1, "only the fresh one is admitted");
 });
 
 test("the left video link only follows the new public video post, never the old redirect, and accepts the frame close action", async () => {
