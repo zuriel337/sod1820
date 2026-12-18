@@ -83,7 +83,11 @@ test("the release profile: its own baseline and history under the same rules, al
 test("actual merge base prevents spending unused budget", () => {
   const base = { eagerJsFiles: 3, frameJsFiles: 2, eagerJsGzip: 500, frameJsGzip: 400, frameCssGzip: 300 };
   compareShell(base, { ...base, frameJsGzip: 390 });
-  for (const key of Object.keys(base)) assert.throws(() => compareShell(base, { ...base, [key]: base[key]+1 }), /grew/);
+  for (const key of Object.keys(base)) {
+    const slack = /Files$/.test(key) ? 0 : Math.max(64, Math.floor(base[key] * 0.001));
+    compareShell(base, { ...base, [key]: base[key] + slack });
+    assert.throws(() => compareShell(base, { ...base, [key]: base[key] + slack + 1 }), /grew/);
+  }
 });
 
 test("a second interleaved round distinguishes timing noise from confirmed slowdowns", () => {
@@ -108,6 +112,9 @@ test("unclassified changes and shared code require all consumers, independently 
   assert.throws(() => speedImpact(files, impact.replace("all", "home")), /requires all/);
   assert.equal(speedImpact(files, impact).screens, "all");
   assert.equal(speedImpact(["AGENTS.md"], "").toString(), "docs");
+  assert.equal(speedImpact(["docs/x.md", "test/a.test.mjs", ".github/workflows/w.yml", "README.md"], ""), "not-shipped", "nothing shipped: no declaration");
+  assert.throws(() => speedImpact(["docs/x.md", "src/a.jsx"], ""), /missing/, "one shipped file brings the declaration back");
+  assert.throws(() => speedImpact(["scripts/build-public-reading-production.mjs"], ""), /missing/, "build tooling can change the artifact");
 });
 
 test("the frame can parse Number addresses without loading the method resolver", async () => {

@@ -916,8 +916,11 @@ function afterOptions(argv, rows) {
 
 // Same Speed Law declaration for all actors. Only the three contracts that
 // are not shipped as application content qualify for the narrow exception.
+const NON_SHIPPED = /^(docs\/|test\/|tests\/|\.github\/|[^/]+\.md$)/;
 export function speedImpact(files, text) {
   if (files?.length && files.every(f => ["CLAUDE.md","AGENTS.md","SOD1820_DESIGN_CONTRACT_V2.md"].includes(f))) return "docs";
+  // Development-period policy (ZURIEL, 18.12.2026): a change that ships nothing to the browser (documents, tests, workflows, root notes) has no speed impact to declare.
+  if (files?.length && files.every(f => NON_SHIPPED.test(f))) return "not-shipped";
   const line = String(text || "").split("\n").find(line => line.startsWith("SPEED_2029 "));
   const impact = JSON.parse(line?.slice("SPEED_2029 ".length) || "{}");
   for (const key of ["screens", "primary", "action", "reads", "cache", "deferred", "measurement"]) {
