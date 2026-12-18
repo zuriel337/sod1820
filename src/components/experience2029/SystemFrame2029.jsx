@@ -78,6 +78,8 @@ const NowTabs2029 = React.lazy(() => import("./NowPublications2029.jsx").then(mo
 const ResearchActivity2029 = React.lazy(() => import("./ResearchActivity2029.jsx"));
 const LAB_SIMULATED_RESEARCH = import.meta.env.VITE_LAB_SIMULATED_RESEARCH === "1";
 const MorePanel2029 = React.lazy(() => import("./MorePanel2029.jsx"));
+import { ROYAL_SHELL_PREVIEW, useRoyalShell2029 } from "./royalShellPreview2029.js";
+const RoyalShellBar2029 = ROYAL_SHELL_PREVIEW ? React.lazy(() => import("./RoyalShellBar2029.jsx")) : null;
 import { publicContextLabel, contextDisplayTitle, contextNavigationItems2029, surfaceContextForRoute2029, entityTypeNounHe } from "./razielSessionSeam2029.js";
 
 import { publicPageShareUrl, postAddressSlug } from "../../lib/publicPostUrls.js";
@@ -1193,6 +1195,8 @@ function SystemFrame2029Body({
   const openTools = useCallback(() => openTransient(TRANSIENT.TOOLS, { subject: normalizeTarget(activeTarget) }), [openTransient, activeTarget]);
   const openMore = useCallback(() => openTransient(TRANSIENT.MORE, { subject: normalizeTarget(activeTarget) }), [openTransient, activeTarget]);
   const openShare = useCallback(() => openTransient(TRANSIENT.MORE, { shareOnly: true }), [openTransient]);
+  const openPalace = useCallback(() => { openMore(); setTimeout(() => document.querySelector("[data-more-section=palace]")?.scrollIntoView?.({ block: "start" }), 420); }, [openMore]);
+  const royalShell = useRoyalShell2029();
   // One share window (ZURIEL 19.11.2026): a page's share button sends what it shares ("sod29:share", src/lib/share/barShare2029.js) and the bar opens it.
   useEffect(() => {
     const take = (event) => { if (!event.detail?.url) return; event.preventDefault(); openTransient(TRANSIENT.MORE, { shareOnly: true, item: event.detail }); };
@@ -1578,7 +1582,7 @@ function SystemFrame2029Body({
     <SystemFeedContext2029.Provider value={feed}>
     <SystemToolDockContext2029.Provider value={registerToolDock}>
       <div
-        className={`sod29-root closed-shell native-frame surface-${surface}${calmBottomChrome ? " calm-bottom-chrome" : ""}${numberPageRoute ? " number-page-route" : ""}${sidebarCollapsed && !railPeek ? " sidebar-collapsed" : ""}${railPeek ? " rail-peek" : ""}${activeToolDock ? " has-tool-dock" : ""}`}
+        className={`sod29-root closed-shell native-frame surface-${surface}${calmBottomChrome ? " calm-bottom-chrome" : ""}${numberPageRoute ? " number-page-route" : ""}${sidebarCollapsed && !railPeek ? " sidebar-collapsed" : ""}${railPeek ? " rail-peek" : ""}${activeToolDock ? " has-tool-dock" : ""}${royalShell ? " royal-shell" : ""}`}
         dir={direction}
         style={shellStyle}
         data-experience-context={experience.version}
@@ -1648,6 +1652,7 @@ function SystemFrame2029Body({
             </Link>
             <div className="sod29-header-end">
             <i className="sod29-header-rail" aria-hidden="true" />
+            {royalShell && !narrow && RoyalShellBar2029 ? <React.Suspense fallback={null}><RoyalShellBar2029 onOpenPalace={openPalace} /></React.Suspense> : null}
             <button className="sod29-header-search" type="button" onClick={openSiteSearch} aria-label="חיפוש באתר" aria-haspopup="dialog" aria-expanded={transientKind === TRANSIENT.SEARCH}>
               <span className="sod29-search-mobile-icon" aria-hidden="true">⌕</span>
               <span className="sod29-search-pill-icon" aria-hidden="true">⌕</span>
@@ -1738,6 +1743,7 @@ function SystemFrame2029Body({
               </button>
             </div>
             <PreviewTransportDisclosure2029 />
+            {royalShell && RoyalShellBar2029 ? <React.Suspense fallback={null}><RoyalShellBar2029 inDrawer onOpenPalace={() => { closeMobileNav(false); openPalace(); }} /></React.Suspense> : null}
             <FrameNavigation home={homeNav} direct={directNav} expanded preserveReturnFor={preserveReturnFor} onNavigate={() => closeMobileNav(false)} onAction={handleGlobalNavAction} />
             <section className="sod29-mobile-theme-section" aria-label="בחירת מראה">
               <small>מראה</small>

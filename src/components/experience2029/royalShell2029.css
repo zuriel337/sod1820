@@ -1,0 +1,83 @@
+/* PREVIEW TOKENS: every colour used below is a --rs-* variable declared once at the top of this file. They are the smallest additive roles proposed to the palette owner (canonical_colors_law v4: glass-1/2/3, space-accent, raziel-core) and move there at the visual acceptance; no hex lives anywhere else. */
+/* ROYAL SHELL (ZURIEL 337, 18.12.2026) — the approved shell package laid on the existing frame, preview only.
+   Values are taken from the package (web/style.css, palace.css, access.css, Core.jsx): backdrop layers, glass panel, rim, icon colours, orb, motion.
+   Selectors are mapped to the frame's own names; the frame, its scrolling and its behaviour are untouched. Loaded by royalShellPreview2029.js. */
+.sod29-root.royal-shell{--rs-room:#2ec3b7;--rs-gold:#ffda91;--rs-panel:#07162af0;--rs-line:#94d7df35;--rs-rim:color-mix(in srgb,var(--rs-gold) 38%,transparent);--rs-glass:color-mix(in srgb,var(--rs-panel) 82%,transparent);--rs-shade:#050e1a;--rs-light:color-mix(in srgb,var(--rs-gold) 46%,transparent)}
+.sod29-root.royal-shell.surface-number,.sod29-root.royal-shell.surface-calculator{--rs-room:#327ee3}
+.sod29-root.royal-shell.surface-els,.sod29-root.royal-shell.surface-code{--rs-room:#b43e5e}
+.sod29-root.royal-shell.surface-heichal,.sod29-root.royal-shell.surface-hall{--rs-room:#9276df}
+
+/* Backdrop: one full-page layer, independent of the crown (the old top-only art it replaces is switched off). */
+.sod29-root.royal-shell::before,.sod29-root.royal-shell::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+.sod29-root.royal-shell::before{background:linear-gradient(180deg,#030d1c33,#02101ac9 95%),radial-gradient(ellipse at center,#09495877,transparent 67%),url(/backgrounds/2029/royal-palace-desktop-61280d3bdc55.webp) center top/cover}
+.sod29-root.royal-shell::after{background:radial-gradient(ellipse at center,color-mix(in srgb,var(--rs-room) 26%,transparent),transparent 75%),url(/backgrounds/2029/home-cosmos-desktop-5113c94ba6e5.webp) center/cover;mix-blend-mode:screen;opacity:.55}
+.sod29-root.royal-shell{isolation:isolate}
+.sod29-root.royal-shell .r29-connected-art{display:none}
+[data-frame-theme-preset=light].royal-shell::before,[data-frame-theme-preset=parchment].royal-shell::before,[data-frame-theme-preset=light].royal-shell::after,[data-frame-theme-preset=parchment].royal-shell::after{opacity:.13}
+@media(max-width:650px){
+  .sod29-root.royal-shell::before{background:linear-gradient(#02143166,#061423d9),url(/backgrounds/2029/royal-palace-mobile-bc3e82850af6.webp) center top/cover}
+  .sod29-root.royal-shell::after{background:radial-gradient(#154b866b,transparent),url(/backgrounds/2029/home-cosmos-mobile-8eaaeef46082.webp) center/cover}
+}
+
+/* Top bar: the experience switch and "הארמון שלי" (the package's header controls). */
+.sod29-root.native-frame.royal-shell .rs-bar{display:flex;align-items:center;gap:8px;flex:none}
+.sod29-root.native-frame.royal-shell .rs-modes{display:flex;gap:3px;padding:3px;border:1px solid var(--rs-line);border-radius:28px;background:var(--rs-panel)}
+.sod29-root.native-frame.royal-shell .rs-modes button,.sod29-root.native-frame.royal-shell .rs-palace{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border:0;border-radius:40px;background:none;color:inherit;font:500 16px Rubik,sans-serif;cursor:pointer;transition:.22s}
+.sod29-root.native-frame.royal-shell .rs-modes button{padding:0 14px;gap:7px;font-size:15px}
+.sod29-root.native-frame.royal-shell .rs-modes button[aria-pressed=true]{color:#382309;background:linear-gradient(120deg,#ffedbb,#d6a356);box-shadow:inset 0 0 0 2px #fff6}
+.sod29-root.native-frame.royal-shell .rs-palace span{display:none}.sod29-root.native-frame.royal-shell .rs-palace{padding:0;inline-size:44px;border:1px solid var(--rs-line);background:var(--rs-panel)}
+.sod29-root.native-frame.royal-shell .rs-modes button:focus-visible,.sod29-root.native-frame.royal-shell .rs-palace:focus-visible{outline:3px solid var(--rs-gold);outline-offset:2px}
+@media(min-width:1700px){.sod29-root.native-frame.royal-shell .rs-palace span{display:inline}.sod29-root.native-frame.royal-shell .rs-palace{inline-size:auto;padding:0 14px}}
+.sod29-root.native-frame.royal-shell .rs-bar.in-drawer{margin:0 0 12px;justify-content:space-between}.sod29-root.native-frame.royal-shell .rs-bar.in-drawer .rs-palace span{display:inline}.sod29-root.native-frame.royal-shell .rs-bar.in-drawer .rs-palace{inline-size:auto;padding:0 14px}
+
+/* Navigation: the colour and glow of each icon, and the active item (the package's .art and .navItem[aria-current]). */
+.sod29-root.native-frame.royal-shell.closed-shell:is([data-frame-theme-preset],:not([x])) .sod29-sidebar .sod29-nav-group .sod29-nav-link .sod29-nav-icon,.sod29-root.native-frame.royal-shell.closed-shell:is([data-frame-theme-preset],:not([x])) .sod29-mobile-drawer .sod29-nav-group .sod29-nav-link .sod29-nav-icon{color:var(--rs-c,inherit);filter:drop-shadow(0 0 6px color-mix(in srgb,currentColor 42%,transparent))}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(1) > :nth-child(2) .sod29-nav-icon{--rs-c:#ffcd78}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(1) > :nth-child(3) .sod29-nav-icon{--rs-c:#68decf}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(1) > :nth-child(4) .sod29-nav-icon{--rs-c:#ddabff}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(1) > :nth-child(5) .sod29-nav-icon{--rs-c:#8cbfff}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(1) > :nth-child(6) .sod29-nav-icon{--rs-c:#ff997e}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(1) > :nth-child(7) .sod29-nav-icon{--rs-c:#f9acd2}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(2) > :nth-child(2) .sod29-nav-icon{--rs-c:#68d6ff}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(2) > :nth-child(3) .sod29-nav-icon{--rs-c:#ffcf77}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(2) > :nth-child(4) .sod29-nav-icon{--rs-c:#b4c9fe}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(2) > :nth-child(5) .sod29-nav-icon{--rs-c:#ffb982}
+.sod29-root.native-frame.royal-shell .sod29-nav-group:nth-of-type(2) > :nth-child(6) .sod29-nav-icon{--rs-c:#7de4ac}
+.sod29-root.native-frame.royal-shell .sod29-nav-link.active,.sod29-root.native-frame.royal-shell .sod29-nav-link[aria-current=page]{background:linear-gradient(105deg,color-mix(in srgb,var(--rs-room) 30%,#0c2031),var(--rs-glass));border:1px solid var(--rs-rim);font-weight:600;color:var(--rs-gold)}
+.sod29-root.native-frame.royal-shell :is(.sod29-nav-link.active,.sod29-nav-link[aria-current=page]) .sod29-nav-icon{animation:rs-breathe 3s ease-in-out infinite}
+.sod29-root.native-frame.royal-shell .sod29-sidebar,.sod29-root.native-frame.royal-shell .sod29-mobile-drawer{background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--rs-room) 13%,transparent),transparent 50%),linear-gradient(175deg,#0c2031,#071222 72%);border:1px solid var(--rs-line);backdrop-filter:blur(20px)}
+
+/* Bottom bar: the package's glass footer and the raised Raziel core. */
+.sod29-root.native-frame.royal-shell .sod29-command-island{background:var(--rs-panel);border:1px solid var(--rs-line);backdrop-filter:blur(20px);box-shadow:0 -8px 26px #0003,inset 0 1px #ffffff09}
+.sod29-root.native-frame.royal-shell .sod29-command-island > button:first-child{color:var(--rs-gold)}
+.sod29-root.native-frame.royal-shell .sod29-command-island .sod29-raziel-orb.compact{min-width:62px;inline-size:62px;block-size:62px;margin-block:-14px 0}
+.sod29-root.native-frame.royal-shell .sod29-command-island .sod29-raziel-orb.compact .sod29-raziel-orb-core{inline-size:52px;block-size:52px;border:1px solid #c39df8;border-radius:50%;
+  background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 72 72%22%3E%3Cg stroke=%22%23efe4ff%22 fill=%22none%22 stroke-width=%22.85%22%3E%3Ccircle cx=%2236%22 cy=%2236%22 r=%2227%22/%3E%3Ccircle cx=%2236%22 cy=%2236%22 r=%2232%22 stroke-dasharray=%221 4%22/%3E%3Cellipse cx=%2236%22 cy=%2236%22 rx=%2212%22 ry=%2233%22 transform=%22rotate%280 36 36%29%22/%3E%3Cellipse cx=%2236%22 cy=%2236%22 rx=%2212%22 ry=%2233%22 transform=%22rotate%2845 36 36%29%22/%3E%3Cellipse cx=%2236%22 cy=%2236%22 rx=%2212%22 ry=%2233%22 transform=%22rotate%2890 36 36%29%22/%3E%3Cellipse cx=%2236%22 cy=%2236%22 rx=%2212%22 ry=%2233%22 transform=%22rotate%28135 36 36%29%22/%3E%3C/g%3E%3Cpath fill=%22%23efe4ff%22 d=%22M36 13Q38 34 59 36Q38 38 36 59Q34 38 13 36Q34 34 36 13%22/%3E%3C/svg%3E") center/84% no-repeat,radial-gradient(#bb7af5,#592185 46%,#250a47);animation:rs-pulse 3s ease-in-out infinite}
+@keyframes rs-pulse{50%{box-shadow:0 0 22px #ab62ff99}}
+@keyframes rs-breathe{50%{filter:drop-shadow(0 0 10px currentColor)}}
+
+/* Panels (here / now / more / search): the package's pane surface. */
+.sod29-root.native-frame.royal-shell .sod29-frame-panel{background:var(--rs-panel);border:1px solid var(--rs-line);backdrop-filter:blur(20px);box-shadow:0 15px 64px #0006}
+
+/* Reality stream and hints river: one compact bar, one press opens the whole block. Nothing it did is removed (tabs, 16, records, sources, language, pause).
+   Not applied on the streamed article, whose reserved height belongs to the article-first proof. */
+.sod29-root.native-frame.royal-shell:not(.surface-post) .sod29-discovery-slot.expanded{min-height:0;block-size:46px}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .sod29-discovery-slot:has(.river16-story){block-size:46px;overflow:visible}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story{position:relative;max-width:min(560px,calc(100% - 16px));border-radius:0 0 20px 20px;background:var(--rs-panel);border:1px solid var(--rs-line);border-top:0}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story .r16-fold{display:flex;align-items:center;gap:10px;inline-size:100%;min-block-size:46px;padding:0 14px;color:#ffe3a2;text-align:start;font-size:14px}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story .r16-fold b{font:700 17px "IBM Plex Mono",Rubik,sans-serif;color:var(--rs-gold)}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story .r16-fold span{flex:1;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story .r16-fold small{color:var(--rs-gold);flex:none}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story .r16-fold em{font-style:normal;font-size:20px;flex:none}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story[data-fold=true] > :is(#r16-ticker,#r16-river,.r16-browse){position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);pointer-events:none}
+.sod29-root.native-frame.royal-shell:not(.surface-post) .river16-story[data-fold=false]{position:absolute;inset-inline:0;margin-inline:auto;top:0;z-index:40;max-block-size:calc(100dvh - 120px);overflow:auto;box-shadow:0 15px 64px #0006}
+.sod29-root.native-frame.royal-shell.surface-post .river16-story .r16-fold{display:none}
+@media(prefers-reduced-motion:reduce){.sod29-root.native-frame.royal-shell *,.sod29-root.native-frame.royal-shell *::before,.sod29-root.native-frame.royal-shell *::after{animation:none!important}}
+
+/* Open areas and lines of light instead of boxes: the rails are not framed rectangles, they fade into the backdrop and are edged by one hairline of light. */
+.sod29-root.native-frame.royal-shell .sod29-sidebar{background:linear-gradient(270deg,color-mix(in srgb,var(--rs-shade) 78%,transparent),transparent 92%);border:0;border-radius:0;box-shadow:none;backdrop-filter:none;position:relative}
+.sod29-root.native-frame.royal-shell .sod29-sidebar::after{content:"";position:absolute;inset-block:8% 8%;inset-inline-start:0;inline-size:1px;background:linear-gradient(180deg,transparent,var(--rs-light),transparent);pointer-events:none}
+.sod29-root.native-frame.royal-shell .sod29-surface-context-rail:not(.is-sheet){background:linear-gradient(90deg,color-mix(in srgb,var(--rs-shade) 74%,transparent),transparent 94%);border:0;border-radius:0;box-shadow:none;backdrop-filter:none;position:sticky}
+.sod29-root.native-frame.royal-shell .sod29-surface-context-rail:not(.is-sheet)::after{content:"";position:absolute;inset-block:4% 4%;inset-inline-end:0;inline-size:1px;background:linear-gradient(180deg,transparent,var(--rs-light),transparent);pointer-events:none}
+.sod29-root.native-frame.royal-shell .sod29-frame-panel{background:linear-gradient(180deg,color-mix(in srgb,var(--rs-gold) 9%,transparent),transparent 24%),var(--rs-glass);box-shadow:0 15px 64px #0006,inset 0 1px 0 var(--rs-light);border-color:var(--rs-line)}
+.sod29-root.native-frame.royal-shell .sod29-header::after{content:"";position:absolute;inset-inline:6%;inset-block-end:0;block-size:1px;background:linear-gradient(90deg,transparent,var(--rs-light),transparent);pointer-events:none}

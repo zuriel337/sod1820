@@ -1,6 +1,7 @@
 import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GemValue2029 } from "./GemOperand2029.jsx";
+import { ROYAL_SHELL_PREVIEW } from "./royalShellPreview2029.js";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
@@ -65,6 +66,8 @@ const EditorialSlides = React.lazy(() => import("./media/river16/Slides.jsx"));
 
 export default function River16Story2029({ family, hidden, browse }) {
   const [en, language] = useState(false);
+  // Royal shell: the stream is shown as one compact bar; one press opens the whole block, with every control it already had.
+  const [fold, setFold] = useState(ROYAL_SHELL_PREVIEW);
   const [step, setStep] = useState(0);
   // null defers the river until first use. Keep the stations mounted during collapse.
   const [river, setRiver] = useState(null);
@@ -103,11 +106,17 @@ export default function River16Story2029({ family, hidden, browse }) {
     if (mode !== 0) choose(0);
     setRiver(true);
   }
-  return <section className="river16-story" data-discovery-ticker={family.id} lang={en?"en":"he"} dir={en?"ltr":"rtl"}
+  return <section className="river16-story" data-discovery-ticker={family.id} lang={en?"en":"he"} dir={en?"ltr":"rtl"} data-fold={ROYAL_SHELL_PREVIEW ? String(fold && !match) : undefined}
     aria-label={label("זרם המציאות","Reality Stream")}
     onKeyDown={e => { if (!match && open && e.key === "Escape") close(); }}
     onFocus={e => reading(e.target.matches(":focus-visible"))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reading(false); }}>
+    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-controls="r16-ticker" onClick={() => setFold(!fold)}>
+      <b dir="ltr">{value.toLocaleString("en-US")}</b>
+      <span><strong>{label("זרם המציאות","Reality stream")}</strong> · {rows[step][0]}</span>
+      <small>{label("11 תיעודים","11 records")}</small>
+      <em aria-hidden="true">{fold ? "⌄" : "⌃"}</em>
+    </button> : null}
     {match && <React.Suspense fallback={<span role="status">{label("פותח תחנות…","Loading…")}</span>}>
       <Family index={Number(match[1] ?? -1)} en={en} back={back} href={family.href}/>
     </React.Suspense>}
