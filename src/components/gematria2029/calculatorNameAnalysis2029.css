@@ -31,3 +31,23 @@
 /* a guest's first reading is also its last: reserve its invitation together with the reading so nothing below moves when both arrive (CLS) */
 .sod29-name-ai-pending.is-reserving.is-guest { min-height: 28rem; }
 @media (min-width: 900px) { .sod29-name-ai-pending.is-reserving.is-guest { min-height: 18rem; } }
+
+/* Prominent name analysis (ZURIEL 18.12.2026): the AI reading of the name is the main action beside the calculator result. CSS only, loaded with the lazy component (no shell or critical-path cost);
+   content-width buttons that wrap (Dense Row Law), no new elements, no size change after the section has rendered (CLS). */
+.sod29-calcpro-name-ai, .sod29-community-calc-name-ai {
+  border: 2px solid #7c3aed; border-radius: 16px; padding: 16px 18px; gap: 12px;
+  background: color-mix(in srgb, #7c3aed 9%, transparent); box-shadow: 0 0 0 4px color-mix(in srgb, #7c3aed 12%, transparent);
+}
+.sod29-calcpro-name-ai > header > b, .sod29-community-calc-name-ai > header > b { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.25; color: var(--s29-ink); }
+.sod29-calcpro-name-ai > header > small, .sod29-community-calc-name-ai > header > small { font-size: 15px; color: var(--s29-muted); }
+.sod29-calcpro-name-ai .sod29-name-ai-actions, .sod29-community-calc-name-ai .sod29-name-ai-actions { gap: 10px; }
+.sod29-calcpro-name-ai .sod29-name-ai-actions > button, .sod29-community-calc-name-ai .sod29-name-ai-actions > button {
+  min-height: 52px; padding: 0 22px; border: 0; border-radius: 12px; background: #7c3aed; color: #fff; font-size: 18px; font-weight: 700; cursor: pointer;
+}
+.sod29-calcpro-name-ai .sod29-name-ai-actions > button:hover:not(:disabled), .sod29-community-calc-name-ai .sod29-name-ai-actions > button:hover:not(:disabled) { background: #6d28d9; }
+.sod29-calcpro-name-ai .sod29-name-ai-actions > button:focus-visible, .sod29-community-calc-name-ai .sod29-name-ai-actions > button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 5px #7c3aed; }
+.sod29-calcpro-name-ai .sod29-name-ai-actions > button:disabled, .sod29-community-calc-name-ai .sod29-name-ai-actions > button:disabled { opacity: .65; cursor: progress; }
+.sod29-calcpro-name-ai .sod29-name-ai-result > b, .sod29-community-calc-name-ai .sod29-name-ai-result > b { font-size: 18px; }
+.sod29-calcpro-name-ai .sod29-name-ai-answer, .sod29-community-calc-name-ai .sod29-name-ai-answer { font-size: 18px; }
+@media (max-width: 600px) { .sod29-calcpro-name-ai, .sod29-community-calc-name-ai { padding: 14px; } .sod29-calcpro-name-ai .sod29-name-ai-actions > button, .sod29-community-calc-name-ai .sod29-name-ai-actions > button { font-size: 17px; padding: 0 16px; } }
+@media (prefers-reduced-motion: no-preference) { .sod29-name-ai-actions > button { transition: background-color .15s; } }
