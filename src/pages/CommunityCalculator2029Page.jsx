@@ -280,9 +280,11 @@ function CalculatorExperience({ model, initialState, location }) {
               </NumberLink>
             </div>}
           </section>}
-          {!r2 && selected && <Suspense fallback={null}><CommunityEqualsCard2029 key={state.name1.trim() + "::" + selected.key} name={state.name1.trim()} row={selected} NumberLink={NumberLink} /></Suspense>}
-          {mode === "name" && !r2 && selected && !model.actionsLocked && <Suspense fallback={null}><CalculatorNameAnalysis2029 variant="community" surface="community-calculator"
+          {/* Name reading (ZURIEL 18.12.2026): opened to the public on its own, right after the result. It is NOT behind actionsLocked: that lock still closes the
+              general AI analysis and saving. The worker admits only the name-reading request shape; quotas, budget and entitlement stay in ai-analyze. Click-only, zero calls on render. */}
+          {mode === "name" && !r2 && selected && <Suspense fallback={null}><CalculatorNameAnalysis2029 variant="community" surface="community-calculator"
             expression={state.name1.trim()} selection={{ methodKey: selected.key, methodLabel: canonicalMethodPublicLabel(selected.key), resultValue: selected.value }} methods={nameReadingMethods} /></Suspense>}
+          {!r2 && selected && <Suspense fallback={null}><CommunityEqualsCard2029 key={state.name1.trim() + "::" + selected.key} name={state.name1.trim()} row={selected} NumberLink={NumberLink} /></Suspense>}
           {r2 && (() => {
             // Two names: where they meet, counted in the community's four methods from the engine's rows; then what they are worth together.
             const meetings = communityPairMeetings(r1.all, r2.all);
@@ -323,7 +325,7 @@ function CalculatorExperience({ model, initialState, location }) {
           <div><h2>ממשיכים מאותה נקודה</h2><p>הקישור כולל את השמות, השיטה והתאריך שהזנתם.</p></div>
           <ShareActions type="calculator" sourceSurface="community-calculator" url={origin + shareHref} title={shareTitle} channels={["native", "whatsapp", "copy"]} force />
         </section>
-        {model.actionsLocked ? <p className="sod29-community-calc-availability">חישוב ושיתוף זמינים. ניתוח AI ושמירה אינם זמינים כאן כרגע.</p>
+        {model.actionsLocked ? <p className="sod29-community-calc-availability">חישוב, שיתוף וקריאת השם זמינים. ניתוח AI כללי ושמירה אינם זמינים כאן כרגע.</p>
           : r1 && !state.babyMode ? <div className="sod29-community-calc-ai">
             <button type="button" className="sod29-community-calc-button" disabled={model.aiBusy} onClick={() => model.runAi()}>{model.aiBusy ? "מכין ניתוח…" : "ניתוח AI של השם"}</button>
             {model.aiText && <p>{model.aiText}</p>}
