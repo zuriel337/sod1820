@@ -286,7 +286,8 @@ jobs:
               await streamPlaceholder.scrollIntoViewIfNeeded();
               await expect(home.locator('#home-sources')).toHaveCount(1, { timeout: 20_000 });
               const target = `reality-image-${picture.id}`;
-              const riverLink = updates.locator(`a[href$="#${target}"]`);
+              // ZURIEL 18.12.2026: a picture added to the stream in the last day leads "עדכונים אחרונים" and is not repeated in the stream list, so its link to the river is found in either place.
+              const riverLink = home.locator('[data-home-update-lead], [data-home-living="stream"]').locator(`a[href$="#${target}"]`);
               await expect(riverLink).toBeAttached();
               await riverLink.click();
               const selectedPicture = home.locator(`article[id="${target}"]`);
