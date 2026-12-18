@@ -144,17 +144,19 @@
   --rh-gold:color-mix(in srgb,var(--rf-gold-src) 70%,white 30%); --rh-gold2:var(--rf-gold-src);
   --rh-sap:var(--rf-sap); --rh-x:color-mix(in srgb,var(--rf-sap-hi) 55%,white);
   --rh-jade:color-mix(in srgb,var(--s29-discovery) 70%,white);
-  position:relative; isolation:isolate; overflow:clip; display:grid; place-items:center start;
-  grid-template-columns:minmax(0,1fr) 152px; grid-template-areas:"number pulse" "title world" "fact fact"; gap:0 5px; min-height:0; padding:0 14px 12px;
-  border:1px solid color-mix(in srgb,var(--rf-gold-src) 38%,var(--s29-line)); border-radius:20px; color:var(--rh-ink);
-  background:
-    radial-gradient(at 76% 24%,color-mix(in srgb,var(--rf-sap) 70%,transparent),transparent 43%),
-    radial-gradient(at 10% 14%,color-mix(in srgb,color-mix(in oklab,var(--s29-accent-secondary,var(--rf-sap)) 34%,var(--rf-sap)) 62%,transparent),transparent 56%),
-    radial-gradient(at 96% 62%,color-mix(in srgb,color-mix(in srgb,var(--s29-discovery,var(--rf-sap)) 55%,black) 60%,transparent),transparent 50%),
-    linear-gradient(132deg,var(--rh-bg2),var(--rh-bg) 69%,var(--rh-bg));
-  box-shadow:inset 0 1px 1px color-mix(in srgb,white 18%,transparent),0 10px 30px -18px color-mix(in srgb,black 70%,transparent);
+  --rh-text-gold:var(--rh-gold); --rh-text-jade:var(--rh-jade);
+  /* OPEN SPACE FIRST: the front has no frame, no rounded corners, no rectangular background and no shadow. The art and the number stand in the open space of the page. */
+  position:relative; isolation:isolate; display:grid; place-items:center start;
+  grid-template-columns:minmax(0,1fr) 152px; grid-template-areas:"number pulse" "title world" "fact fact"; gap:0 5px; min-height:0; padding:0 0 12px;
+  border:0; border-radius:0; background:none; box-shadow:none; color:var(--rh-ink);
 }
-.sod29-number-core2029.is-page[data-rf-look=observatory][data-number-core-root] .sod29-number-v10-identity { background:linear-gradient(132deg,var(--rh-bg2),var(--rh-bg) 69%,var(--rh-bg)) }
+/* The page is light in Day and Parchment: the art stays as it is, the writing takes the page ink and a deeper gold so it keeps its contrast. */
+[data-frame-theme-preset=light] .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity,
+[data-frame-theme-preset=parchment] .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity {
+  --rh-ink:var(--s29-ink); --rh-text-gold:color-mix(in srgb,var(--rf-gold-src) 52%,black); --rh-text-jade:color-mix(in srgb,var(--s29-discovery) 50%,black);
+}
+/* OPEN SPACE FIRST (the page section): the page core is not one big card either. Its frame, corners, panel fill and shadow are removed; the real functional cards inside it (search, rails, method cards, panels) keep their own boxes. */
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root][data-number-core-root] { border:0; border-radius:0; background:none; box-shadow:none; padding-inline:0 }
 /* The art: the original sapphire sky (aria-hidden) behind the canvas numeral. */
 .rf-stage { grid-area:number; position:relative; justify-self:center; width:min(100%,269px); aspect-ratio:640/366; margin:0 auto; color:var(--rh-gold) }
 .rf-sky { position:absolute; inset:0; inline-size:100%; block-size:100%; overflow:visible; pointer-events:none; color:var(--rh-gold) }
@@ -173,51 +175,51 @@
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-root-open,
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-expression > span,
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-expression > small { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; padding:0; margin:0 }
-.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity:has(.sod29-number-root-open:focus-visible) .rf-stage { outline:2px solid var(--rh-gold); outline-offset:3px; border-radius:12px }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity:has(.sod29-number-root-open:focus-visible) .rf-stage { outline:2px solid var(--rh-text-gold); outline-offset:3px; border-radius:12px }
 /* The title: the expression itself, as the original "משיח" line. */
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-expression { grid-area:title; position:relative; z-index:5; margin:0; min-width:0; display:block }
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-expression-line { justify-content:flex-start }
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-h1,
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-h1 :is(button,a,span) {
-  margin:0; color:var(--rh-gold); font-size:clamp(19px,4.8vw,30px); font-weight:700; line-height:1.25; overflow-wrap:anywhere; text-align:start;
+  margin:0; color:var(--rh-text-gold); font-size:clamp(19px,4.8vw,30px); font-weight:700; line-height:1.25; overflow-wrap:anywhere; text-align:start;
 }
 /* The world entrance: the original gold-edged pill. */
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-world {
   grid-area:world; position:relative; z-index:5; margin:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:42px; padding:5px 11px; white-space:nowrap;
-  font-family:inherit; font-weight:500; font-size:15px; line-height:1.2; color:var(--rh-gold); cursor:pointer; border:1px solid var(--rh-gold2); border-radius:24px;
-  background:color-mix(in srgb,var(--rf-sap-hi) 8%,transparent); box-shadow:inset 0 0 14px color-mix(in srgb,var(--rh-gold) 12.5%,transparent); justify-self:center;
+  font-family:inherit; font-weight:500; font-size:15px; line-height:1.2; color:var(--rh-text-gold); cursor:pointer; border:1px solid var(--rh-text-gold); border-radius:24px;
+  background:color-mix(in srgb,var(--rf-sap-hi) 8%,transparent); box-shadow:inset 0 0 14px color-mix(in srgb,var(--rh-text-gold) 12.5%,transparent); justify-self:center;
 }
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-world svg { pointer-events:none; flex:none }
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-world:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--rf-sap-hi) 18%,transparent) }
 /* The ring: the life seal, as the original ring88. Same button, same action, same data; the coverage shows as the ring's arc. */
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal {
   grid-area:pulse; justify-self:center; position:relative; z-index:4; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-  inline-size:clamp(104px,28vw,137px); block-size:auto; aspect-ratio:1/1; padding:0; border:0; border-radius:50%; color:var(--rh-jade); font-family:inherit; font-size:13px; line-height:1.35;
-  background:radial-gradient(circle,color-mix(in srgb,var(--rh-jade) 14.5%,transparent) 24%,transparent 66%); box-shadow:none;
+  inline-size:clamp(104px,28vw,137px); block-size:auto; aspect-ratio:1/1; padding:0; border:0; border-radius:50%; color:var(--rh-text-jade); font-family:inherit; font-size:13px; line-height:1.35;
+  background:radial-gradient(circle,color-mix(in srgb,var(--rh-text-jade) 14.5%,transparent) 24%,transparent 66%); box-shadow:none;
 }
 .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal::before {
   content:""; position:absolute; inset:6%; border-radius:50%; pointer-events:none;
-  background:conic-gradient(var(--rh-jade) var(--life-coverage),color-mix(in srgb,var(--rh-jade) 18%,transparent) 0);
+  background:conic-gradient(var(--rh-text-jade) var(--life-coverage),color-mix(in srgb,var(--rh-text-jade) 18%,transparent) 0);
   -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 2px)); mask:radial-gradient(farthest-side,transparent calc(100% - 3px),black calc(100% - 2px));
 }
-.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal:hover { background:radial-gradient(circle,color-mix(in srgb,var(--rh-jade) 22%,transparent) 24%,transparent 66%); box-shadow:none }
-.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal:focus-visible { outline:2px solid var(--rh-gold); outline-offset:1px }
-.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal > span:not(.sod29-number-v10-life-ring) { color:var(--rh-gold); font-weight:600; font-size:clamp(18px,5vw,22px); line-height:1.1 }
-.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal > small { color:var(--rh-jade); font-size:clamp(12px,3.3vw,14px); white-space:nowrap; background:none; padding:0; border-radius:0 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal:hover { background:radial-gradient(circle,color-mix(in srgb,var(--rh-text-jade) 22%,transparent) 24%,transparent 66%); box-shadow:none }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal:focus-visible { outline:2px solid var(--rh-text-gold); outline-offset:1px }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal > span:not(.sod29-number-v10-life-ring) { color:var(--rh-text-gold); font-weight:600; font-size:clamp(18px,5vw,22px); line-height:1.1 }
+.sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-life-seal > small { color:var(--rh-text-jade); font-size:clamp(12px,3.3vw,14px); white-space:nowrap; background:none; padding:0; border-radius:0 }
 /* The fact row: the page's counts, as the original pulseFact88 (product data only). */
 .rf-hero-stats {
   grid-area:fact; inline-size:100%; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 12px; margin:0; padding:0; list-style:none; position:relative; z-index:4;
   min-height:25px; font-size:14px; line-height:1.35; color:color-mix(in srgb,var(--rh-ink) 74%,var(--rf-sap-hi));
 }
-.rf-hero-stats b { color:var(--rh-jade); font-size:17px; font-weight:500; margin-inline-end:3px }
+.rf-hero-stats b { color:var(--rh-text-jade); font-size:17px; font-weight:500; margin-inline-end:3px }
 @media (min-width:630px) { .rf-hero-stats { font-size:16px; gap:0 22px } }
 @media (max-width:720px) {
   /* The four counts arrive one by one. Four of them wrap to two lines on a phone: reserve both lines so nothing below moves (CLS within the unchanged 0.01 tolerance). */
   .rf-hero-stats { min-height:52px; align-content:flex-start }
-  .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity { grid-template-columns:minmax(0,1fr) 152px; padding:0 14px 8px; border-radius:16px }
+  .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity { grid-template-columns:minmax(0,1fr) 152px; padding:0 0 8px; border-radius:0 }
 }
 @media (max-width:420px) {
-  .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity { padding-inline:8px; grid-template-columns:minmax(0,1fr) clamp(128px,40vw,152px); gap:0 5px }
+  .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-identity { grid-template-columns:minmax(0,1fr) clamp(128px,40vw,152px); gap:0 5px }
   .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .rf-world { font-size:14px; padding-inline:8px; gap:5px }
   .sod29-number-core2029.is-page[data-rf-look][data-number-core-root] .sod29-number-v10-root { min-width:0 }
 }
