@@ -18,6 +18,7 @@ assert.ok(components.includes("function useHomeSeries") && components.includes("
 const outfile = resolve(`.test-reality-map-home-${process.pid}.mjs`);
 await build({ stdin: { contents: `
   import React, {useState,useEffect,useMemo,useCallback,useRef} from 'react';
+  import {mapItemsByActivity} from './src/lib/nowPublications2029.js';
   import {CONTENT_SERIES_2029} from './src/lib/research/contentSeries2029Identity.js';
   import {seriesHomeTeaser2029, seriesHomeFamilies2029, seriesFamilyRows2029} from './src/lib/research/contentSeries2029Projection.js';
   import {GemExpression2029, GemValue2029} from './src/components/experience2029/GemOperand2029.jsx';

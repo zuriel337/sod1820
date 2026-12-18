@@ -218,6 +218,22 @@ function CalculatorExperience({ model, initialState, location }) {
       <header className="sod29-community-calc-hero">
         <span className="sod29-community-calc-eyebrow">מחשבון הקהילה · שמות ותאריכים</span>
         <h1>{COMMUNITY_CALCULATOR_SEO.heading}</h1>
+        {!state.babyMode && <div className="sod29-community-calc-input-panel">
+          <div className="sod29-community-calc-name-fields">
+            <label htmlFor="community-calculator-name">{state.compare ? "השם הראשון" : "שם, מילה או ביטוי"}
+              <input id="community-calculator-name" value={state.name1} dir="auto" maxLength={500} autoComplete="off" spellCheck="false"
+                placeholder="למשל: אור, אהבה, שלום" onChange={event => model.setName1(event.target.value)} />
+            </label>
+            {state.compare && <label htmlFor="community-calculator-other">השם השני
+              <input id="community-calculator-other" value={state.name2} dir="auto" maxLength={500} autoComplete="off"
+                placeholder="שם נוסף להשוואה" onChange={event => model.setName2(event.target.value)} />
+            </label>}
+          </div>
+          <div className="sod29-community-calc-input-note"><span>החישוב מתעדכן בזמן ההקלדה</span>
+            <button type="button" className="sod29-community-calc-text-button" onClick={() => model.setName1(model.daily.word)}>נסו את המילה ״{model.daily.word}״</button>
+          </div>
+          {state.name1.trim() && !r1 && <p role="status">הזינו אותיות בעברית כדי לחשב גימטריה.</p>}
+        </div>}
         <p className="sod29-community-calc-hook">{COMMUNITY_CALCULATOR_SEO.hook}</p>
         <div className="r29-rule" aria-hidden="true">◆</div>
       </header>
@@ -234,23 +250,6 @@ function CalculatorExperience({ model, initialState, location }) {
         {/* The same words bar as the main calculator (word of the day + words visitors recently calculated), from the one public activity
             reader of #1462; it replaces the activity square on this page (ZURIEL 20.11.2026). A pick fills the first name. */}
         {!state.dateMode && <CalculatorWordsBar2029 currentExpression={state.name1} onPick={word => model.setName1(word)} />}
-        <section className="sod29-community-calc-panel sod29-community-calc-input-panel">
-          <div className="sod29-community-calc-name-fields">
-            <label htmlFor="community-calculator-name">{state.compare ? "השם הראשון" : "שם, מילה או ביטוי"}
-              <input id="community-calculator-name" value={state.name1} dir="auto" maxLength={500} autoComplete="off" spellCheck="false"
-                placeholder="למשל: אור, אהבה, שלום" onChange={event => model.setName1(event.target.value)} />
-            </label>
-            {state.compare && <label htmlFor="community-calculator-other">השם השני
-              <input id="community-calculator-other" value={state.name2} dir="auto" maxLength={500} autoComplete="off"
-                placeholder="שם נוסף להשוואה" onChange={event => model.setName2(event.target.value)} />
-            </label>}
-          </div>
-          <div className="sod29-community-calc-input-note"><span>החישוב מתעדכן בזמן ההקלדה</span>
-            <button type="button" className="sod29-community-calc-text-button" onClick={() => model.setName1(model.daily.word)}>נסו את המילה ״{model.daily.word}״</button>
-          </div>
-          {state.name1.trim() && !r1 && <p role="status">הזינו אותיות בעברית כדי לחשב גימטריה.</p>}
-        </section>
-
         {state.dateMode && <section className="sod29-community-calc-panel sod29-community-calc-date">
           <h2>המספר של התאריך העברי</h2><p>הזינו תאריך לועזי. אחרי השקיעה, התאריך העברי מתקדם ביום אחד.</p>
           <DateField value={state.gDate} onChange={model.setGDate} afterSunset={state.afterSunset} onAfterSunset={model.setAfterSunset} />

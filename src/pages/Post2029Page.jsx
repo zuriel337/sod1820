@@ -177,6 +177,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const recordedContentEntry = useRef(null);
   entryRef.current = { context: research.context, hash: location.hash };
   const restoredRegionRef = useRef(null);
+  const riverDialogRef = useRef(false);
   const [bennettUnitHosts, setBennettUnitHosts] = useState(null);
   const [bennettVideoOpened, setBennettVideoOpened] = useState(false);
   const [state, setState] = useState({ loading: true, projection: null, error: null });
@@ -749,8 +750,13 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const unitLanding = location.state?.puWhole === true || Boolean(requestedUnit && (location.hash
       || postActionUnits2029(state.projection.post, sourceRef.current).some(unit => unit.id === requestedUnit)
       || previewUnitIdsFor(state.projection.post.id).includes(requestedUnit)));
-    const requested = selectedSource || unitLanding ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
-    if(selectedSource||unitLanding)restoredRegionRef.current=null;
+    // River16 is a dialog over this post. Let native dialog focus restoration
+    // keep its trigger visible instead of landing on the default article region.
+    const riverDialog = /^#river16(?:-(10|[0-9]))?$/.test(location.hash);
+    const riverReturn = riverDialogRef.current && !location.hash;
+    riverDialogRef.current = riverDialog;
+    const requested = selectedSource || unitLanding || riverDialog || riverReturn ? null : resolvePostReadingRegion(state.projection, entryRef.current?.context, location.hash);
+    if(selectedSource||unitLanding||riverDialog||riverReturn)restoredRegionRef.current=null;
     const restored = mapped.find(({ region }) => region.id === requested);
     let frame = null;
     // Late source images/fonts can move an already-restored heading. Keep that

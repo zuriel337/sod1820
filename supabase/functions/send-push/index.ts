@@ -1,3 +1,4 @@
+import { runPersonalDigest, summaryText, trustedPushEndpoint } from "../_shared/personalDigest.ts";
 // send-push — שליחת התראת Web Push למנויים (push_subscriptions).
 // מופעל אדמין/שרת עם PUSH_ADMIN_KEY. דורש secrets: VAPID_PUBLIC_KEY,
 // VAPID_PRIVATE_KEY, VAPID_SUBJECT, PUSH_ADMIN_KEY. (SUPABASE_URL/SERVICE_ROLE מוזרקים).
@@ -27,6 +28,26 @@ Deno.serve(async (req) => {
   // ללא הגדרת VAPID — לא שולחים (ולא נשארים פתוחים לכולם).
   if (!VAPID_PUBLIC || !VAPID_PRIVATE) {
     return json({ error: "push not configured (missing VAPID secrets)" }, 503);
+  }
+  if(new URL(req.url).searchParams.get("personal")==="1"){
+    const key=Deno.env.get("FB_ADMIN_KEY");
+    if(req.method!=="POST" || !key || req.headers.get("x-fb-admin-key")!==key) return json({error:"forbidden"},403);
+    const db=createClient(SUPABASE_URL,SERVICE_KEY);
+    return runPersonalDigest(db,"push",false,async ({endpoint,keys,groups})=>{
+      if(!trustedPushEndpoint(endpoint)) return "rejected";
+      try {
+        await webpush.sendNotification({endpoint,keys},JSON.stringify({title:"סוד 1820",body:summaryText(groups),url:"/2029/me/notifications"}),{TTL:3600,timeout:8000});
+        return "accepted";
+      }catch(e){
+        const code=(e as {statusCode?:number}).statusCode;
+        if(code===429) return "throttled";
+        if(code===404 || code===410){
+          await db.from("push_subscriptions").delete().eq("endpoint",endpoint).eq("auth",keys.auth).eq("p256dh",keys.p256dh);
+          return "rejected";
+        }
+        return "uncertain";
+      }
+    });
   }
   try {
     const { title, body, url, topic, admin_key } = await req.json();
@@ -69,6 +90,7 @@ Deno.serve(async (req) => {
 
     // topic ריק → הכל. אחרת: מנויים שסימנו את הנושא, או שלא סימנו נושאים (=הכל). מדלגים על מושתקים.
     const targets = (subs || []).filter((s: { topics?: string[]; user_id?: string; visitor_id?: string }) => {
+      if (s.topics?.includes("personal-digest")) return false;
       if (s.user_id && mutedUsers.has(s.user_id)) return false;
       if (s.visitor_id && mutedVisitors.has(s.visitor_id)) return false;
       return !topic || !Array.isArray(s.topics) || s.topics.length === 0 || s.topics.includes(topic);

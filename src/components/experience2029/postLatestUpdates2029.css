@@ -83,3 +83,17 @@
 .sod29-home-latest .h29-live-lead:has(.h29-lead-pic:empty) .h29-lead-card { min-block-size:196px; }
 .sod29-home-latest[data-living-front] .h29-live-lead.is-skel { block-size:auto; padding-block-end:108px; }
 .sod29-home-latest[data-living-front] .h29-live-lead.is-skel::before { content:""; display:block; aspect-ratio:16/9; }
+
+/* Restore only the busy placeholders. No clipping or fixed height on live rows. */
+.hl29 > [data-home-top-updates][data-reserve-width][aria-busy="true"] {
+  box-sizing: border-box;
+  block-size: var(--latest-reserve);
+  grid-template-rows: auto minmax(0,1fr) auto auto;
+}
+.hl29 > [data-home-top-updates][data-reserve-width][aria-busy="true"] .h29-live-lead.is-skel {
+  display:none;
+}
+.hl29 > [data-home-top-updates][data-reserve-width][aria-busy="true"] .h29-live-list {
+  min-block-size:0;
+  overflow:clip;
+}

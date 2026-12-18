@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { staticImports, validateHistory, measureBuild, GUARDED_SOURCES } from "../scripts/test-2029-shell-budget.mjs";
+import { compareShell, verifyRounds, staticImports, validateHistory, measureBuild, GUARDED_SOURCES } from "../scripts/test-2029-shell-budget.mjs";
 
 // The ratchet itself (scripts/test-2029-shell-budget.mjs): what counts as a static import, how a raise is caught, what is measured.
 test("static imports: default/named/side-effect/CSS/multi-line/export-from count; lazy, dynamic and commented imports do not", () => {
@@ -78,4 +78,95 @@ test("the release profile: its own baseline and history under the same rules, al
   const build = readFileSync(new URL("../scripts/build-public-reading-production.mjs", import.meta.url), "utf8");
   assert.match(build, /spawnSync\(process\.execPath, \[resolve\(root, "scripts\/test-2029-shell-budget\.mjs"\), "--profile", "public-reading", "--dist", output\]/);
   assert.match(build, /if \(budget\.status !== 0\) throw new Error\("public_reading_shell_budget_failed"\)/, "a grown release artifact fails its own build");
+});
+
+test("actual merge base prevents spending unused budget", () => {
+  const base = { eagerJsFiles: 3, frameJsFiles: 2, eagerJsGzip: 500, frameJsGzip: 400, frameCssGzip: 300 };
+  compareShell(base, { ...base, frameJsGzip: 390 });
+  for (const key of Object.keys(base)) {
+    const slack = /Files$/.test(key) ? 0 : Math.max(64, Math.floor(base[key] * 0.001));
+    compareShell(base, { ...base, [key]: base[key] + slack });
+    assert.throws(() => compareShell(base, { ...base, [key]: base[key] + slack + 1 }), /grew/);
+  }
+});
+
+test("a second interleaved round distinguishes timing noise from confirmed slowdowns", () => {
+  const before = Array.from({length:5}, () => ({ primary_ms: 50, action_ms: 100, bytesReady: 4, bytesWindow: 5, journeyBytes: 7 }));
+  const equal = { before, after: before };
+  verifyRounds([equal]);
+  assert.throws(() => verifyRounds([{ before, after: [] }]), /incomplete/);
+  for (const key of Object.keys(before[0])) {
+    const bad = { before, after: before.map((r,i) => i<3 ? r : {...r,[key]: r[key]+1}) };
+    assert.throws(() => verifyRounds([bad]), /confirmation required/);
+    assert.throws(() => verifyRounds([bad,bad]), /confirmed regression/);
+    verifyRounds([bad,equal]);
+    assert.throws(() => verifyRounds([{ before, after: before.map(r => ({...r,[key]:null})) }]), /missing/);
+  }
+});
+
+import { speedImpact } from "../scripts/closure-gate-2029.mjs";
+test("unclassified changes and shared code require all consumers, independently of actor", () => {
+  const files = ["src/lib/readDedupe.js"];
+  const impact = 'SPEED_2029 {"screens":"all","primary":"post","action":"read","reads":"gallery","cache":"public","deferred":"tools","measurement":"cold and return"}';
+  assert.throws(() => speedImpact(files, ""), /missing/);
+  assert.throws(() => speedImpact(files, impact.replace("all", "home")), /requires all/);
+  assert.equal(speedImpact(files, impact).screens, "all");
+  assert.equal(speedImpact(["AGENTS.md"], "").toString(), "docs");
+  assert.equal(speedImpact(["docs/x.md", "test/a.test.mjs", ".github/workflows/w.yml", "README.md"], ""), "not-shipped", "nothing shipped: no declaration");
+  assert.throws(() => speedImpact(["docs/x.md", "src/a.jsx"], ""), /missing/, "one shipped file brings the declaration back");
+  assert.throws(() => speedImpact(["scripts/build-public-reading-production.mjs"], ""), /missing/, "build tooling can change the artifact");
+});
+
+test("the frame can parse Number addresses without loading the method resolver", async () => {
+  const { readFileSync } = await import("node:fs");
+  const provider = readFileSync(new URL("../src/lib/research/ResearchProvider.jsx", import.meta.url), "utf8");
+  assert.ok(!staticImports(provider).includes("./numberExpressionFocus.js"));
+  const address = await import("../src/lib/research/numberPageAddress.js");
+  const focus = await import("../src/lib/research/numberExpressionFocus.js");
+  assert.equal(address.parseNumberExpressionFocus, focus.parseNumberExpressionFocus);
+  assert.deepEqual(address.parseNumberExpressionFocus("?focus=אור&method=רגיל&cross=טוב"),
+    {expression:"אור", method:"רגיל", crossingPartner:"טוב", explicit:true});
+  assert.equal(address.parseNumberExpressionFocus("?focus=dna&method=מילוי").legacySection, "convergence");
+});
+
+test("simple gallery links retain the exact public locator without importing the research graph", async () => {
+  const { readFileSync } = await import("node:fs");
+  const topic = await import("../src/lib/research/topicSourceContext.js");
+  const href = await import("../src/lib/research/gallerySourceHref2029.js");
+  assert.equal(topic.gallerySourceHref2029, href.gallerySourceHref2029);
+  for (const reader of ["systemFeedPublicSources2029","homeLiving2029Readers","homeTreasureGematria2029","numberWorldMaterialReader"]) {
+    const imports = staticImports(readFileSync(new URL("../src/lib/research/" + reader + ".js", import.meta.url), "utf8"));
+    assert.ok(imports.includes("./gallerySourceHref2029.js"));
+    assert.ok(!imports.includes("./topicSourceContext.js"));
+  }
+  const id = "11111111-1111-4111-8111-111111111111";
+  assert.equal(href.gallerySourceHref2029(42, id), `/world?view=gallery&gallery=42&image=${id}#gallery-source-${id}`);
+  assert.equal(href.gallerySourceHref2029(42, "../private"), null);
+});
+
+test("guest capture recovers a missing compositor frame only on the same masked surface", async t => {
+  const { captureGuestEvidence } = await import("../tests/fixtures/check-site-visual-receipt.cjs");
+  const { mkdtemp, rm, readFile } = await import("node:fs/promises");
+  const { tmpdir } = await import("node:os");
+  const dir = await mkdtemp(tmpdir() + "/speed-proof-");
+  t.after(() => rm(dir, { recursive:true, force:true }));
+  const context = {file:"post-opening.png", surface:"/post/example", action:"opening"};
+  const missing = new Error("Protocol error (Page.captureScreenshot): Unable to capture screenshot");
+  let attempts = 0, path = context.surface;
+  const masked = { getAttribute: async () => "light" };
+  const page = { viewportSize: () => ({width:390,height:844}), url: () => "http://127.0.0.1:4173" + path, locator: () => masked,
+    evaluate: async () => {}, screenshot: async ({ mask }) => {
+      assert.equal(mask[0], masked);
+      if (++attempts === 1) throw missing;
+      return Buffer.from("frame");
+    } };
+  await captureGuestEvidence(page, context, dir);
+  assert.equal(JSON.parse(await readFile(dir + "/post-opening.json")).attempts, 2);
+  attempts = 0;
+  page.screenshot = async () => { attempts++; throw missing; };
+  await assert.rejects(captureGuestEvidence(page, context, dir), missing);
+  assert.equal(attempts, 2);
+  page.evaluate = async () => { path = "/another"; };
+  await assert.rejects(captureGuestEvidence(page, context, dir), missing);
+  assert.equal(attempts, 3);
 });

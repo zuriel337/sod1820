@@ -1,4 +1,4 @@
-import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import NavigationIcon from "./NavigationIcon2029.jsx";
 import { createPortal } from "react-dom";
 import React, {
   createContext,
@@ -10,7 +10,7 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { Palette2029Provider, use2029Palette } from "../../lib/palette2029.js";
 import { setThemePreset, useThemePreset } from "../../lib/themePreset2029.js";
 import { BRAND_LOCKUP_2029, BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
@@ -62,7 +62,7 @@ const PublicPostNavigation2029 = React.lazy(loadPostNavigation);
 const InspectProjection = React.lazy(() => import("./InspectProjection2029.jsx"));
 const SelectedRoyalItem2029 = React.lazy(() => import("./SelectedRoyalItem2029.jsx"));
 const GlobalLivingRibbon2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx"));
-const FrameVideo2029 = React.lazy(() => import("./PostLatestUpdates2029.jsx").then(module => ({ default: module.LeadUpdate })));
+const DiscoveryTicker2029 = React.lazy(() => import("./DiscoveryTicker2029.jsx"));
 const LivingRibbonDetail2029 = React.lazy(() => import("./GlobalLivingRibbon2029.jsx").then((module) => ({ default: module.LivingRibbonDetail2029 })));
 // ZURIEL 12.11.2026: the header verse line («הנה אנכי שולח לכם את אליה הנביא…») is hidden on every page. One switch: set true to show it again.
 const LIVING_RIBBON_VISIBLE_2029 = false;
@@ -394,21 +394,64 @@ function ThemePresetControl2029({ compact = false, header = false }) {
   );
 }
 
+function accountName(user, profile) {
+  return profile?.display_name || profile?.full_name || user?.user_metadata?.full_name;
+}
+
 function accountShortName(user, profile) {
-  const full = String(profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "").trim();
-  return full.split(/\s+/)[0] || "האזור שלי";
+  return String(accountName(user, profile) || "").match(/\S+/)?.[0] || "האזור שלי";
 }
 
 export function UserAvatar2029({ user, profile, size = "normal" }) {
   const src = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
-  const name = String(profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || user?.email || "אישי").trim();
-  const fallback = Array.from(name).find((ch) => /[\p{L}\p{N}]/u.test(ch)) || "•";
+
   const signedOut = !user && !profile;
   return (
     <span className={`sod29-user-avatar is-${size}`} aria-hidden="true">
-      {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : signedOut ? <NavigationIcon2029 name="personal" /> : <b>{fallback}</b>}
+      {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : signedOut ? <NavigationIcon2029 name="personal" /> : <b>{String(accountName(user, profile) || user?.email || "אישי").match(/[\p{L}\p{N}]/u)?.[0] || "•"}</b>}
     </span>
   );
+}
+
+// Feed and research updates do not change the SVG of an unchanged destination.
+const NavigationIcon2029 = React.memo(NavigationIcon);
+
+// Share focus setup. The drawer uses native Tab within its boundaries,
+// while a sidecar cycles across its panel and the separate command dock.
+function bindFocusScope(nav, dock) {
+  const drawer = dock === undefined;
+  const controls = () => [...nav.querySelectorAll(`${FOCUSABLE},summary`)].filter(node =>
+    node.getClientRects().length && (drawer || !node.matches('[role="option"][tabindex="-1"]')));
+  const initial = nav.querySelector("[data-autofocus]") || controls()[0] || nav;
+  requestAnimationFrame(() => initial.focus?.());
+  const trap = event => {
+    if (event.key !== "Tab") return;
+    const current = controls();
+    if (dock) current.push(...[...dock.querySelectorAll(FOCUSABLE)].filter(node => node.getClientRects().length));
+    const index = current.indexOf(document.activeElement);
+    if (drawer && current.length && index !== (event.shiftKey ? 0 : current.length - 1)) return;
+    event.preventDefault();
+    if (!current.length) return nav.focus();
+    current[(index + (event.shiftKey ? -1 : 1) + current.length) % current.length].focus();
+  };
+  nav.addEventListener("keydown", trap);
+  if (dock && !nav.contains(dock)) dock.addEventListener("keydown", trap);
+  return () => {
+    nav.removeEventListener("keydown", trap);
+    dock?.removeEventListener("keydown", trap);
+  };
+}
+
+function useFrameMedia(query) {
+  const [media] = useState(() => globalThis.matchMedia?.(query));
+  const [matches, setMatches] = useState(!!media?.matches);
+  useEffect(() => {
+    const sync = () => setMatches(!!media?.matches);
+    media?.addEventListener?.("change", sync);
+    sync();
+    return () => media?.removeEventListener?.("change", sync);
+  }, [media]);
+  return matches;
 }
 
 function FrameNavigation({ home, direct, expanded, ...controls }) {
@@ -426,39 +469,39 @@ function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction }) {
   return (
     <div className="sod29-nav-group">
       {title && <div className="sod29-nav-group-title">{title}</div>}
-      {items.map((item) => item.locked ? (
-        <button className="sod29-nav-link is-gated" key={item.label} type="button" disabled aria-label={`${item.label} · נעול`} title={`${item.label} · נעול`}>
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label} · נעול</span>
-        </button>
-      ) : item.to ? (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end={item.exact}
-          aria-label={item.building ? `${item.label} · בבנייה` : item.label}
-          title={item.building ? `${item.label} · בבנייה` : item.label}
-          className={activeClass}
-          state={{ sodEntryArrival: "internal" }}
-          onClick={() => { preserveReturnFor(item.to); onNavigate?.(); }}
-        >
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label}</span>
-          {/* Open, and marked as still being built (ZURIEL 18.11.2026: the World and the cipher). */}
-          {item.building ? <span className="sod29-nav-building">בבנייה</span> : null}
-        </NavLink>
-      ) : item.action ? (
-        <button className="sod29-nav-link" key={item.label} aria-label={item.label} title={item.label} type="button" onClick={() => { onAction?.(item.action); onNavigate?.(); }}>
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label}</span>
-        </button>
-      ) : (
-        <button className="sod29-nav-link is-pending" key={item.label} type="button" disabled aria-label={`${item.label} · ${item.status}`} title={`${item.label} · ${item.status}`}>
-          <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
-          <span className="sod29-nav-copy">{item.label}</span>
-          <span className="sod29-nav-status">{item.status}</span>
-        </button>
-      ))}
+      {items.map((item) => {
+        const { label, status, action, locked, to } = item;
+        const button = (icon, text, state = "", note) => {
+          const title = note ? `${text} · ${note}` : text;
+          return <button className={"sod29-nav-link" + state} key={label} type="button" disabled={Boolean(state)}
+            aria-label={title} title={title} onClick={state ? undefined : () => { onAction?.(action); onNavigate?.(); }}>
+            <span className="sod29-nav-icon" aria-hidden="true">{icon}</span>
+            <span className="sod29-nav-copy">{text}</span>
+            {note && <span className="sod29-nav-status">{note}</span>}
+          </button>;
+        };
+        if (locked) return button(<NavigationIcon2029 name={item.symbol} />, label + " · נעול", " is-gated");
+        const title = item.building ? `${label} · בבנייה` : label;
+        if (to) return (
+          <NavLink
+            key={to}
+            to={to}
+            end={item.exact}
+            aria-label={title}
+            title={title}
+            className={activeClass}
+            state={{ sodEntryArrival: "internal" }}
+            onClick={() => { preserveReturnFor(to); onNavigate?.(); }}
+          >
+            <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
+            <span className="sod29-nav-copy">{item.label}</span>
+            {/* Open, and marked as still being built (ZURIEL 18.11.2026: the World and the cipher). */}
+            {item.building ? <span className="sod29-nav-building">בבנייה</span> : null}
+          </NavLink>
+        );
+        if (action) return button(<NavigationIcon2029 name={item.symbol} />, label);
+        return button(<NavigationIcon2029 name={item.symbol} />, label, " is-pending", status);
+      })}
     </div>
   );
 }
@@ -681,6 +724,16 @@ function IntroResearchContext2029({ context, currentHref, pageTitle, onReturnExa
   </details>;
 }
 
+// Follow the reader boundary. Signed unsubscribe is a service, even in the public artifact.
+export function isPublicStoryRoute2029(location, surface) {
+  if (surface === "control") return false;
+  const reading = publicReadingPath(location.pathname, { search: location.search });
+  return (
+    (reading === "public" && !/^\/unsubscribe\/*$/.test(location.pathname)) ||
+    (reading === "post-lookup" && surface === "post")
+  );
+}
+
 // App2029 owns the single session above Routes. A frame hosted by another entry point receives
 // the same bounded mount locally instead of falling back to a second chat implementation.
 export default function SystemFrame2029(props) {
@@ -706,6 +759,7 @@ function SystemFrame2029Body({
 }) {
   useKeyboardClearance2029();   // the bottom bar steps aside while the on-screen keyboard is open
   const location = useLocation();
+  const navigationType = useNavigationType();
   const recordTimeMode = surface === "home" ? "relative" : "bilingual";
   const navigate = useNavigate();
   const research = useResearch();
@@ -789,7 +843,9 @@ function SystemFrame2029Body({
   const [transient, setTransient] = useState(null);
   const chatStory = storyStage >= 3 && location.pathname === "/community/chat" && !worldLocked;
   const outsideNowStory = !worldLocked && storyStage >= 2 && surface === "home" ? "home" : chatStory ? "chat" : null;
-  const feed = useSystemFeed2029({ enabled: surface !== "control", nowOpen: transient?.kind === TRANSIENT.ATTENTION, homeStrip: chatStory || (surface === "home" && !(corePublicViewer && worldLocked)), afterContent: surface !== "home" });
+  const discoveries = surface !== "control" && !worldLocked;
+  const storyRoute = !worldFeature.blocked && isPublicStoryRoute2029(location, surface);
+  const feed = useSystemFeed2029({ discoveries, enabled: surface !== "control", nowOpen: transient?.kind === TRANSIENT.ATTENTION, homeStrip: chatStory || (surface === "home" && !(corePublicViewer && worldLocked)), afterContent: surface !== "home" });
   // The logo opens and closes the navigation rail (click, Enter or Space). Hover only highlights; nothing moves.
   const [toolDock, setToolDock] = useState(null);
   const [systemDockMode, setSystemDockMode] = useState(false);
@@ -816,7 +872,12 @@ function SystemFrame2029Body({
   useEffect(() => setIntroHelpRoute(null), [location.key]);
   const [commandQuery, setCommandQuery] = useState("");
   const [siteSearchQuery, setSiteSearchQuery] = useState("");
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const reducedMotion = useFrameMedia("(prefers-reduced-motion: reduce)");
+  // Matches the drawer breakpoint. Only Home skips hidden rail descendants. Other routes retain their deep links.
+  const narrow = useFrameMedia("(max-width:980px)");
+  // Reconcile the secondary Home navigation after the primary commit.
+  // Keep its column reserved and draw it immediately on resize or explicit open.
+  const railReady = React.useDeferredValue(true, surface !== "home" || narrow || !sidebarCollapsed);
   const [surfaceFamiliarity, setSurfaceFamiliarity] = useState(() => getSurfaceFamiliarity(surface));
   const panelRef = useRef(null);
   const navRef = useRef(null);
@@ -929,15 +990,6 @@ function SystemFrame2029Body({
   const contextTarget = useMemo(() => targetFromContext(pageContext), [pageContext]);
   const activeTarget = ephemeralSelection || contextTarget;
 
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(Boolean(query.matches));
-    sync();
-    query.addEventListener?.("change", sync);
-    return () => query.removeEventListener?.("change", sync);
-  }, []);
-
   const preserveReturn = useCallback(() => {
     research.updateResearchContext?.({
       returnTo: {
@@ -1003,21 +1055,25 @@ function SystemFrame2029Body({
   }, [navigate, preserveReturnFor, completeSurfaceEntry]);
 
   useEffect(() => {
-    // The Companion's existing public source shortcuts can arrive before the
-    // lazy World source section mounts. Finish that same anchor navigation once.
-    if (surface !== "world" || location.hash !== "#world-public-content-map") return undefined;
+    // Finish a lazy source jump once. RouteScrollReset owns the saved position on Back.
+    const home = surface === "home" && location.hash === "#hl29-now" && discoveries;
+    if (!home && (surface !== "world" || location.hash !== "#world-public-content-map")) return undefined;
+    if (home && navigationType === "POP" && location.key !== "default") return undefined;
     let frame;
     let observer;
     const revealSourceSection = () => {
-      const section = document.getElementById("world-public-content-map");
+      const section = document.getElementById(home ? "hl29-now" : "world-public-content-map");
       if (!section || !section.getClientRects().length) return false;
+      // Latest posts and ciphers above the target share one busy marker.
+      if (home && section.previousElementSibling?.getAttribute("aria-busy") === "true") return false;
       observer?.disconnect();
       frame = window.requestAnimationFrame(() => section.scrollIntoView({ block: "start", behavior: "instant" }));
       return true;
     };
     if (!revealSourceSection()) {
       observer = new MutationObserver(revealSourceSection);
-      observer.observe(document.body, { childList: true, subtree: true });
+      observer.observe(document.body, { childList: true, subtree: true,
+        ...(home ? { attributeFilter: ["aria-busy"] } : {}) });
     }
     const timeout = window.setTimeout(() => observer?.disconnect(), 5000);
     return () => {
@@ -1025,7 +1081,7 @@ function SystemFrame2029Body({
       window.clearTimeout(timeout);
       if (frame != null) window.cancelAnimationFrame(frame);
     };
-  }, [surface, location.hash, location.key]);
+  }, [surface, location.hash, location.key, discoveries, navigationType]);
 
   const returnExact = useCallback(() => {
     setTransient(null);
@@ -1203,41 +1259,12 @@ function SystemFrame2029Body({
     // A contextual sidecar and its canonical dock form one keyboard scope.
     // Background page controls stay outside; global actions remain usable.
     const dock = transient?.kind === TRANSIENT.NEWSLETTER ? null : panel.closest(".sod29-root")?.querySelector(".sod29-command-island") || document.querySelector(".sod29-command-island");
-    const panelControls = () => [...panel.querySelectorAll(`${FOCUSABLE},summary`)].filter(node => node.getClientRects().length && !node.matches('[role="option"][tabindex="-1"]'));
-    const focusables = panelControls();
-    const initial = panel.querySelector("[data-autofocus]") || focusables[0] || panel;
-    requestAnimationFrame(() => initial.focus?.());
-    const trap = (event) => {
-      if (event.key !== "Tab") return;
-      const current = [...panelControls(), ...(dock ? [...dock.querySelectorAll(FOCUSABLE)].filter(node => node.getClientRects().length) : [])];
-      if (!current.length) { event.preventDefault(); panel.focus(); return; }
-      event.preventDefault();
-      const index = current.indexOf(document.activeElement);
-      current[(index + (event.shiftKey ? -1 : 1) + current.length) % current.length].focus();
-    };
-    panel.addEventListener("keydown", trap);
-    if (dock && !panel.contains(dock)) dock.addEventListener("keydown", trap);
-    return () => { panel.removeEventListener("keydown", trap);dock?.removeEventListener("keydown", trap); };
+    return bindFocusScope(panel, dock);
   }, [transient?.kind]);
 
   useEffect(() => {
     if (!navOpen || !navRef.current) return undefined;
-    const nav = navRef.current;
-    const visibleControls = () => [...nav.querySelectorAll(`${FOCUSABLE},summary`)].filter(node => node.getClientRects().length);
-    const focusables = visibleControls();
-    const initial = nav.querySelector("[data-autofocus]") || focusables[0] || nav;
-    requestAnimationFrame(() => initial.focus?.());
-    const trap = (event) => {
-      if (event.key !== "Tab") return;
-      const current = visibleControls();
-      if (!current.length) { event.preventDefault(); nav.focus(); return; }
-      const first = current[0];
-      const last = current[current.length - 1];
-      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-    };
-    nav.addEventListener("keydown", trap);
-    return () => nav.removeEventListener("keydown", trap);
+    return bindFocusScope(navRef.current);
   }, [navOpen]);
 
   useEffect(() => {
@@ -1567,25 +1594,27 @@ function SystemFrame2029Body({
         <div className="sod29-ambient-field" aria-hidden="true"><i /><i /><i /></div>
 
         <button className="sod29-logo-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? "פתח את סרגל הניווט" : "סגור את סרגל הניווט"} title={sidebarCollapsed ? "פתח את סרגל הניווט" : "סגור את סרגל הניווט"}>
-          <DiscoveryGateMark2029 open={!sidebarCollapsed} />
+          {!narrow && <DiscoveryGateMark2029 open={!sidebarCollapsed} />}
         </button>
 
         <aside id="sod29-desktop-navigation" className="sod29-sidebar" aria-label="ניווט SOD1820" data-rail-state={railPeek ? "peek" : sidebarCollapsed ? "slim" : "open"}
           onMouseEnter={() => peekRail(true, 180)} onMouseLeave={() => peekRail(false, 260)} onFocus={() => peekRail(true, 0)}
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) peekRail(false, 0); }} onKeyDown={(event) => { if (event.key === "Escape") peekRail(false, 0); }}>
-          <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
-            <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
-          </nav>
-          <div className="sod29-rail-foot">
-          <div className="sod29-rail-utilities" aria-label="פעולות נוספות">
-            <button type="button" onClick={returnExact} disabled={!context?.returnTo?.href} aria-label="חזרה מדויקת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="sod29-nav-copy">חזרה מדויקת</span></button>
-            <button type="button" onClick={openIssueReport} aria-label="דווח על בעיה" title="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="sod29-nav-copy">דווח על בעיה</span></button>
-          </div>
-          <button className="sod29-sidebar-workspace" type="button" onClick={openPersonal} aria-label="האזור האישי שלי" title="האזור האישי שלי"><UserAvatar2029 user={user} profile={profile} size="rail" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="sod29-sidebar-workspace-copy">האזור האישי שלי</span></button>
-          <button className="sod29-rail-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"} title={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"}>
-            <span aria-hidden="true">{sidebarCollapsed ? "›" : "‹"}</span><b>{sidebarCollapsed ? (PUBLIC_READING_RELEASE ? "כל המדורים" : "נעץ") : "צמצם"}</b>
-          </button>
-          </div>
+          {(surface !== "home" || (!narrow && railReady)) && <>
+            <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
+              <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
+            </nav>
+            <div className="sod29-rail-foot">
+            <div className="sod29-rail-utilities" aria-label="פעולות נוספות">
+              <button type="button" onClick={returnExact} disabled={!context?.returnTo?.href} aria-label="חזרה מדויקת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="sod29-nav-copy">חזרה מדויקת</span></button>
+              <button type="button" onClick={openIssueReport} aria-label="דווח על בעיה" title="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="sod29-nav-copy">דווח על בעיה</span></button>
+            </div>
+            <button className="sod29-sidebar-workspace" type="button" onClick={openPersonal} aria-label="האזור האישי שלי" title="האזור האישי שלי"><UserAvatar2029 user={user} profile={profile} size="rail" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="sod29-sidebar-workspace-copy">האזור האישי שלי</span></button>
+            <button className="sod29-rail-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"} title={sidebarCollapsed ? openRailLabel : "צמצם את סרגל הניווט"}>
+              <span aria-hidden="true">{sidebarCollapsed ? "›" : "‹"}</span><b>{sidebarCollapsed ? (PUBLIC_READING_RELEASE ? "כל המדורים" : "נעץ") : "צמצם"}</b>
+            </button>
+            </div>
+          </>}
         </aside>
 
         <div className="sod29-main" data-royal-intro={hasRoyalIntro || undefined}>
@@ -1593,7 +1622,7 @@ function SystemFrame2029Body({
           <header className="sod29-header closed-orientation">
             <div className="sod29-header-leading">
               <button ref={mobileMenuRef} className="sod29-mobile-menu-trigger sod29-gate-trigger" type="button" onClick={() => navOpen ? closeMobileNav(true) : setNavOpen(true)} aria-label={navOpen ? "סגור ניווט" : "פתח ניווט"} aria-expanded={navOpen} aria-controls="sod29-mobile-navigation">
-                <DiscoveryGateMark2029 open={navOpen} />
+                {narrow && <DiscoveryGateMark2029 open={navOpen} />}
               </button>
               <div className="sod29-orientation" aria-label="איפה אני" title={title || BRAND_LOCKUP_2029.alt}>
                 <span>SOD1820</span><i>/</i><b>{title || BRAND_LOCKUP_2029.alt}</b>
@@ -1633,6 +1662,9 @@ function SystemFrame2029Body({
             </div>
             </div>
           </header>
+          {surface !== "control" ? <div className={storyRoute ? "sod29-discovery-slot expanded" : "sod29-discovery-slot"} aria-label="העת הזאת" role="region">
+            <React.Suspense fallback={null}><DiscoveryTicker2029 key={location.pathname} compact storyRoute={storyRoute} /></React.Suspense>
+          </div> : null}
           {LIVING_RIBBON_VISIBLE_2029 ? <React.Suspense fallback={null}><GlobalLivingRibbon2029 /></React.Suspense> : null}
           </div>
 
@@ -1688,9 +1720,6 @@ function SystemFrame2029Body({
           <React.Suspense fallback={null}><Footer2029 /></React.Suspense>
         </div>
 
-        {surface !== "control" && feed.siteUpdateItems?.some(item => item.tags?.includes("סרט") && item.categories?.includes("וידאו")) ?
-          <React.Suspense fallback={null}><FrameVideo2029 key={location.key} compact updates={feed}
-            hidden={navOpen || !!transientKind} Close={FrameClose} /></React.Suspense> : null}
         {navOpen ? <>
           <div className="sod29-mobile-drawer-backdrop" onMouseDown={() => closeMobileNav(true)} />
           <aside

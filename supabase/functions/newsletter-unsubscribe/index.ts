@@ -67,7 +67,7 @@ async function process(e: string, t: string): Promise<Result> {
 
 const page = (title: string, body: string, emoji = "✅", status = 200) =>
   new Response(`<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${title} · סוד 1820</title></head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#1a1030,#0d0a16 55%,#080610);font-family:Georgia,serif;color:#ded5c2;text-align:center;padding:20px;">
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 0%,#1a1030,#0d0a16 55%,#080610);font-family:Arial,Helvetica,sans-serif;color:#ded5c2;text-align:center;padding:20px;">
 <div style="max-width:420px;background:linear-gradient(170deg,#141021,#0b0814);border:1px solid rgba(232,200,74,.4);border-radius:22px;padding:40px 28px;box-shadow:0 30px 90px rgba(0,0,0,.7);">
 <div style="font-size:44px;">${emoji}</div>
 <h1 style="color:#f0dc9a;font-size:23px;margin:12px 0;">${title}</h1>

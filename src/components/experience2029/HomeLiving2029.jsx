@@ -4,6 +4,7 @@
 // section approaches the screen (Speed Law: this file is its own lazy chunk; no static import joins the shell).
 import React, { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { use2029Shell } from "./Sod2029Shell.jsx";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -88,7 +89,8 @@ function Bell({ topic, label, source, why, on }) {
 function Head({ eyebrow, title, children }) {
   return <header className="hl29-head">{eyebrow ? <div className="hl29-eyebrow">{eyebrow}</div> : null}<div className="hl29-hrow">{title ? <h2>{title}</h2> : null}{children}</div></header>;
 }
-const useAdmitted = (enabled = true) => useApproach2029(enabled, { rootMargin: "1600px 0px" });
+// Use the shared 256px approach window. Focus, pointer and fragments still admit immediately.
+const useAdmitted = useApproach2029;
 function useReader(admitted, load, deps = []) {
   const [state, setState] = useState({ status: "idle", data: null });
   useEffect(() => {
@@ -185,10 +187,12 @@ function RealityMap({ items, spec, families }) {
 }
 
 /* ───────────────────────── videos ───────────────────────── */
-function Videos({ videos, href }) {
+function Videos({ videos, href, onNear }) {
+  const [ref, near] = useAdmitted();
+  useEffect(() => { if (near) onNear?.(true); }, [near, onNear]);
   const three = videos.slice(0, 3);
-  if (!three.length) return <section className="hl29-sc hl29-videos is-pending" aria-hidden="true" data-home-living="videos" />;
-  return <section className="hl29-sc hl29-videos" id="hl29-videos" aria-label={T.videosEyebrow} data-home-living="videos">
+  if (!three.length) return <section ref={ref} className="hl29-sc hl29-videos is-pending" id="hl29-videos" aria-hidden="true" data-home-living="videos" />;
+  return <section ref={ref} className="hl29-sc hl29-videos" id="hl29-videos" aria-label={T.videosEyebrow} data-home-living="videos">
     <Head eyebrow={T.videosEyebrow} title={T.videosTitle} />
     <div className="hl29-vr">
       {three.map(video => <article className="hl29-vc" key={video.id}>
@@ -267,6 +271,7 @@ function GemGroup({ group }) {
 
 /* ───────────────────────── live stream ───────────────────────── */
 function Stream({ own, external, onOpenNow }) {
+  const { openAttention, experience } = use2029Shell();
   const [ref, admitted] = useAdmitted();
   const gem = useReader(admitted, async signal => gematriaIntakes(await (await import("../../lib/research/homeLiving2029Readers.js")).fetchLatestGematriaWords2029({ signal })));
   const orGeula = useReader(admitted, async signal => (await (await import("../../lib/research/homeLiving2029Readers.js")).fetchProcessedOrGeula2029({ signal })).items);
@@ -292,7 +297,7 @@ function Stream({ own, external, onOpenNow }) {
       {!list.length ? <li className="hl29-empty">{admitted && (gem.status === "loading" || orGeula.status === "loading") ? T.loading : T.streamEmpty}</li> : null}
     </ol>
     {list.length > shown ? <button type="button" className="hl29-moreb r29-btn is-quiet" onClick={() => setShown(count => count + 8)}>{T.streamMore}</button> : null}
-    {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={onOpenNow}>{T.streamNow}</button> : null}
+    {onOpenNow ? <button type="button" className="hl29-moreb r29-btn is-quiet" data-home-open-now="living" onClick={experience ? openAttention : onOpenNow}>{T.streamNow}</button> : null}
     <p className="hl29-note">{T.streamNote}</p>
   </section>;
 }
@@ -474,16 +479,42 @@ function useHeightMemory(rootRef) {
     const memory = readMemory();
     const live = {};
     const seen = new WeakSet();
+    const latest = element => element.hasAttribute("data-home-top-updates");
     const keyOf = element => `${element.dataset.homeLiving}@${side}`;
-    const observer = new ResizeObserver(entries => { for (const entry of entries) live[keyOf(entry.target)] = Math.round(entry.target.getBoundingClientRect().height); });
+    // ResizeObserver delivers the real border box before paint. Avoid forcing
+    // a synchronous layout on mount or whenever an earlier write dirties it.
+    const observer = new ResizeObserver(entries => {
+      for (const { target, borderBoxSize, contentRect } of entries) {
+        const box = borderBoxSize?.[0];
+        let key = keyOf(target);
+        if (latest(target)) {
+          const width = Math.round(box?.inlineSize ?? contentRect.width);
+          key = `latest-box@${width}`;
+          if (target.getAttribute("aria-busy") !== "false") {
+            const reserve = Number(memory[key]);
+            if (reserve >= 120 && reserve <= 6000) {
+              if (target.dataset.reserveWidth !== String(width)) {
+                target.style.setProperty("--latest-reserve", `${reserve}px`);
+                target.dataset.reserveWidth = String(width);
+              }
+            } else if (target.hasAttribute("data-reserve-width")) {
+              target.style.removeProperty("--latest-reserve");
+              delete target.dataset.reserveWidth;
+            }
+            continue;
+          }
+        }
+        live[key] = Math.round(box?.blockSize ?? target.getBoundingClientRect().height);
+      }
+    });
     const adopt = element => {
-      if (seen.has(element) || !MEMORY_SECTIONS.has(element.dataset.homeLiving)) return;
+      if (seen.has(element) || (!latest(element) && !MEMORY_SECTIONS.has(element.dataset.homeLiving))) return;
       seen.add(element);
-      const remembered = Number(memory[keyOf(element)]);
+      const remembered = !latest(element) && Number(memory[keyOf(element)]);
       if (remembered >= 120 && remembered <= 6000) element.style.minBlockSize = `${remembered}px`;
       observer.observe(element);
     };
-    const scan = () => root.querySelectorAll(":scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
+    const scan = () => root.querySelectorAll(":scope > [data-home-top-updates], :scope > [data-home-living], :scope > .hl29-trio > [data-home-living]").forEach(adopt);
     const children = new MutationObserver(scan);
     scan();
     children.observe(root, { childList: true });
@@ -497,18 +528,38 @@ function useHeightMemory(rootRef) {
 export default function HomeLiving2029({
   primarySeries, primarySpec, videoModels = [], videosHref = "/2029/posts?category=וידאו", ownModels = [], externalModels = [], systemPulse = null,
   notable = [], notableLoading = false, people = [], midrashOpen = false, journeyLocked = false, worldOpen = false, corePublic = false, orGeulaOpen = true,
-  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
+  archiveHref = "/archive?tab=cascade", onNavigate, onOpenNow = null, onWorldNear = null, showSections = true, onOpeningReady = null, onVideosNear = null, onFeaturedNear = null, featured = null, mediaFor = null, elsEntry = null, continuity = null, otherSeries = null, buildingNote = null, families = null, latestUpdates = null,
 }) {
   const mapItems = useMemo(() => Array.isArray(primarySeries?.items) ? primarySeries.items : [], [primarySeries]);
   const rootRef = useRef(null);
   useHeightMemory(rootRef);
+  // Paint the interactive opening and live updates before reconciling
+  // offscreen tools. Fragments must find their targets on the first commit.
+  useEffect(() => {
+    if (!onOpeningReady) return;
+    let idle;
+    const mount = () => React.startTransition(() => onOpeningReady(true));
+    // Keep the first interactive frame free for hit testing and scroll
+    // restoration. Never wait indefinitely for an idle browser.
+    const frame = requestAnimationFrame(() => {
+      if (window.requestIdleCallback) idle = window.requestIdleCallback(mount, { timeout: 180 });
+      else mount();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+    };
+  }, [onOpeningReady]);
+  const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
+  useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
     {latestUpdates}
+    {showSections && <>
+    <ThisTime />
     {buildingNote}
     <RealityMap items={mapItems} spec={primarySpec} families={families} />
-    <ThisTime />
-    <Videos videos={videoModels} href={videosHref} />
+    <Videos onNear={onVideosNear} videos={videoModels} href={videosHref} />
     <InlinePlayer />
     <Treasure archiveHref={archiveHref} />
     <Stream own={ownModels} external={externalModels} onOpenNow={onOpenNow} />
@@ -524,7 +575,8 @@ export default function HomeLiving2029({
       <Head eyebrow={T.contEyebrow} title={T.contTitle} />{continuity}{otherSeries}</section> : null}
     <Ciphers elsEntry={elsEntry} />
     <Gate />
-    {featured ? <section className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
+    {featured ? <section ref={featuredRef} className="hl29-sc hl29-featured" aria-label={T.featured} data-home-living="featured"><Suspense fallback={null}><HomeFeaturedPost2029 state={featured} mediaFor={mediaFor} /></Suspense></section> : null}
     <Contact />
+    </>}
   </div>;
 }

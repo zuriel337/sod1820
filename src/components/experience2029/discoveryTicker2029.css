@@ -26,3 +26,110 @@ html[data-theme-2029="dark"] .dt29 { --dt-letters: #FFE23A; } /* the same relati
 .da29-text strong { font-size: 20px; }
 .da29-text small { color: var(--s29-muted); font-size: 13.5px; line-height: 1.55; }
 .da29-line { margin: 0; }
+
+/* The single ticker in the public frame. */
+.dt29-strip {
+  display:flex; align-items:center; justify-content:center; direction:rtl; gap:4px; block-size:46px;
+  border-block:1px solid color-mix(in srgb,var(--s29-brand-gold) 56%,transparent);
+  color:var(--s29-ink); padding-inline:clamp(5px,2vw,26px);
+  background:linear-gradient(105deg,color-mix(in srgb,var(--s29-brand-sapphire) 14%,var(--s29-frame)),var(--s29-frame) 55%,color-mix(in srgb,var(--s29-brand-gold) 9%,var(--s29-frame)));
+  box-shadow:0 5px 12px #0001;
+}
+.dt29-strip a {color:inherit;text-decoration:none}
+.dt29-strip .dt29-brand {font-size:17px;font-weight:800;white-space:nowrap}
+.dt29-brand::before {content:"✧";color:var(--s29-brand-gold);margin-inline-end:7px}
+.dt29-strip .dt29-primary {font:bold 20px/44px var(--s29-font-numeric,system-ui),sans-serif;padding-inline:10px;color:color-mix(in srgb,var(--s29-brand-gold) 74%,var(--s29-ink))}
+.dt29-link {overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-inline-size:55vw;font-size:16px}
+.dt29-strip button,.dt29-list button {border:0;background:transparent;cursor:pointer;color:inherit;font-size:23px;inline-size:44px;block-size:44px;flex:none}
+.dt29-strip .dt29-stop {font:bold 16px var(--s29-font-numeric,system-ui),sans-serif}
+.dt29-strip button:hover,.dt29-list button:hover {background:color-mix(in srgb,var(--s29-brand-gold) 13%,transparent)}
+.dt29-strip a:hover,.dt29-list a:hover {text-decoration:underline}
+@media(max-width:650px){
+  .dt29-strip {gap:0}
+  .dt29-brand::before {display:none}
+  .dt29-strip .dt29-primary {padding-inline:6px;font-size:17px}
+  .dt29-strip .dt29-brand {font-size:14px}
+  .dt29-link {font-size:13.5px;line-height:1.35;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;flex:1;min-inline-size:0}
+  .dt29-strip button {inline-size:clamp(35px,10.6vw,44px)}
+}
+
+/* Home. The illustration retains the reference's metallic gold over sapphire.
+   All surrounding surfaces follow the current Royal preset. */
+.hl29 .hl29-now {display:block;min-block-size:1040px}
+.hl29-now .hl29-head {text-align:center;margin:0}
+.hl29-now .hl29-hrow {justify-content:center}
+.hl29-now .hl29-eyebrow {display:none}
+.hl29-now .hl29-hrow h2 {font-size:clamp(32px,4vw,48px);line-height:1.15}
+.dt29-majesty {--rim:color-mix(in srgb,var(--s29-brand-gold) 45%,var(--s29-line));--accent:color-mix(in srgb,var(--s29-brand-gold) 75%,var(--s29-ink));max-inline-size:1150px;margin:auto}
+.dt29-crest {display:flex;gap:16px;align-items:center;justify-content:center;color:var(--accent);margin-top:8px}
+.dt29-crest svg {width:38px;height:24px}
+.dt29-crest:before,.dt29-crest:after {content:"";width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--rim))}
+.dt29-crest:after {transform:scaleX(-1)}
+.dt29-intro {text-align:center;font-size:16px;color:var(--s29-muted);margin:6px 0 22px}
+.dt29-grid {display:grid;gap:18px;grid-template-columns:minmax(0,1.45fr) minmax(280px,1fr)}
+.dt29-feature,.dt29-list,.dt29-history details {border:1px solid var(--rim);border-radius:18px;background:var(--s29-panel);min-width:0;overflow:hidden;box-shadow:0 12px 38px #0001}
+.dt29-date,.dt29-list h3 {display:flex;align-items:center;justify-content:space-between;padding:12px 18px;font-size:15px;color:var(--accent);font-weight:700;margin:0}
+.dt29-art {container-type:inline-size;isolation:isolate;position:relative;overflow:hidden;background:radial-gradient(ellipse at center,#1e496d,#0b213c 55%,#060f1e);border-block:1px solid var(--rim)}
+.dt29-art::before {position:absolute;inset:0;content:"";background:radial-gradient(1px 1px at 22% 12%,#f6e6b993,transparent),radial-gradient(1.2px 1.2px at 60% 24%,#c0ecff85,transparent);background-size:43px 51px,71px 67px}
+.dt29-art svg {display:block;position:relative;max-height:320px;width:100%;aspect-ratio:8/5;filter:drop-shadow(0 0 9px #ebbe5630)}
+.dt29-number {position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);color:#ffe9a9;font:normal min(calc(46cqi / var(--digits)),14cqi,76px)/1 var(--s29-font-numeric,system-ui),sans-serif;text-shadow:0 2px 1px #553308,0 0 24px #ffd36f94}
+.dt29-number {font-variant-numeric:lining-nums}
+.dt29-copy {text-align:center;padding:18px}
+.dt29-copy h3 {font-size:clamp(22px,2.5vw,29px);line-height:1.3;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.dt29-family,.dt29-gems {display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:12px auto}
+.dt29-family span,.dt29-seal {font:700 19px/1.2 var(--s29-font-numeric,system-ui),sans-serif;color:var(--accent);border:1px solid var(--rim);border-radius:24px;padding:8px 15px;background:color-mix(in srgb,var(--s29-brand-gold) 7%,transparent)}
+.dt29-gems small {width:100%;color:var(--s29-muted)}
+.dt29-reading {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-inline:4px}
+.dt29-reading [role=button] {color:var(--accent);font-weight:700}
+.dt29-meeting {background:color-mix(in srgb,var(--s29-brand-sapphire) 7%,transparent);padding:16px 10px;border:1px solid var(--rim);border-radius:12px}
+.dt29-meeting h4 {font-size:18px;margin:0}
+.dt29-meeting p,.dt29-branches span {font-size:14px;line-height:1.55}
+.dt29-meeting p {margin:6px 0 14px}
+.dt29-branches {display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dt29-branches>div {display:grid;align-content:start;gap:4px}
+.dt29-branches>div:only-child {grid-column:1/-1}
+.dt29-branches>div+div {border-inline-start:1px solid var(--rim)}
+.dt29-branches small {color:var(--accent);font-weight:700}
+.dt29-branches b,.dt29-branches b span {font-size:18px}
+.hl29 .dt29-story,.hl29 .dt29-open {display:block;padding:12px 8px;font-weight:700;font-size:15px;margin:12px auto 0;border-radius:10px}
+.hl29 .dt29-story {border-top:1px solid var(--rim);padding-bottom:0;border-radius:0}
+.hl29 .dt29-open {color:#ffecb1;background:linear-gradient(120deg,#081933,#173b5f,#081933);border:1px solid #b89546}
+.dt29-list {display:flex;flex-direction:column}
+.dt29-list h3 {font-size:20px;padding-block:17px}
+.dt29-list h3 small {font-size:14px}
+.dt29-list ol {margin:0;padding:0;overflow-y:auto;max-height:800px;scrollbar-width:thin;scrollbar-color:var(--rim) transparent;flex:1 1 0}
+.dt29-list li {display:flex;align-items:center;gap:12px;border-top:1px solid var(--s29-line);padding:14px 12px;line-height:1.4}
+.dt29-list li[data-current=true] {background:color-mix(in srgb,var(--s29-brand-gold) 10%,transparent);box-shadow:inset -3px 0 var(--accent)}
+.dt29-list li div {flex:1;min-width:0;overflow-wrap:anywhere}
+.dt29-list li small {display:block;color:var(--s29-muted);font-size:13px;margin-top:4px}
+.dt29-seal {padding:0;min-width:49px;line-height:47px;text-align:center;font-size:16px}
+.dt29-history {margin-top:20px}
+.hl29-now .dt29-history .da29 {display:grid;max-inline-size:none}
+.hl29-now .dt29-history .da29-line {grid-row:auto}
+.dt29-history summary,.dt29-history details>div {padding:15px}
+.dt29-history summary {font-weight:bold;cursor:pointer}
+.dt29-history details>div {border-top:1px solid var(--s29-line)}
+.dt29-history details a {margin-inline-start:12px}
+@media(max-width:800px){
+  .dt29-grid {grid-template-columns:minmax(0,1fr)}
+  .dt29-list ol {flex:auto;max-height:410px}
+  .dt29-copy {padding:14px 10px}
+  .dt29-list li {gap:9px;padding-inline:9px}
+  .dt29-list button {width:36px}
+  .dt29-intro {font-size:14px}
+  .dt29-gems {gap:6px;font-size:14px}
+  .dt29-branches b,.dt29-branches b span {font-size:16px}
+}
+
+/* Clip the panel without trapping its sticky tools in an inner scroll container. */
+.sod29-root:has(.sod29-discovery-slot) [data-els-classic-2029="native-v1"] {
+  overflow: clip;
+  --s29-header-height: var(--s29-discovery-offset);
+}
+.sod29-root:has(.sod29-discovery-slot) .els29-native-classic:not(.is-fullscreen) .els29-native-toolstrip {
+  top: var(--s29-discovery-offset);
+}
+/* Reserve space before the lazy video card can mount over a scrolled selection. */
+.sod29-root:has(.sod29-discovery-slot) .els29-native-classic:not(.is-fullscreen) {
+  --els29-controls-clearance: calc(var(--s29-island-clearance,104px) + env(safe-area-inset-bottom,0px) + 88px);
+}

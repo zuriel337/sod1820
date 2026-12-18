@@ -16,6 +16,7 @@
    "pr_trigger": "paths",
    "pr_branches": null,
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 20,
@@ -308,6 +309,7 @@
     "main"
    ],
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 5,
@@ -327,6 +329,7 @@
     "main"
    ],
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 15,
@@ -346,6 +349,7 @@
     "main"
    ],
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 10,
@@ -365,6 +369,7 @@
     "main"
    ],
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 10,
@@ -384,6 +389,7 @@
     "main"
    ],
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 15,
@@ -403,6 +409,7 @@
     "main"
    ],
    "also_on": [
+    "schedule",
     "workflow_dispatch"
    ],
    "timeout_minutes": 15,
@@ -602,7 +609,10 @@
    ],
    "pr_types": null,
    "path_filter_entries": 5,
-   "also_on": [],
+   "also_on": [
+    "schedule",
+    "workflow_dispatch"
+   ],
    "timeout_minutes": 20,
    "cost_class": "browser",
    "duplicate_name": false,
@@ -611,7 +621,7 @@
     "reason": "Path-filtered isolated statistics SQL, measurement and browser acceptance. No ruleset update or required-now promotion."
    }
   },
-{
+  {
    "check": "community-sql-realpg",
    "workflow_file": "community-sql-gates-2029.yml",
    "workflow_name": "Community SQL gates 2029",

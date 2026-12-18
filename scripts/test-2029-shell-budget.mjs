@@ -117,6 +117,49 @@ export function validateHistory(baseline) {
 
 function gitSha() { try { return execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(); } catch { return null; } }
 
+// Speed Law §9–13. A budget is an upper bound, not permission to grow
+// from the actual base. Both manifests use the same graph traversal.
+export const SHELL_COMPARE_SLACK_BYTES = 64;
+export function compareShell(base, candidate) {
+  for (const key of ["eagerJsFiles", "frameJsFiles", "eagerJsGzip", "frameJsGzip", "frameCssGzip"]) {
+    assert.ok([base[key], candidate[key]].every(n => Number.isSafeInteger(n) && n >= 0), "missing " + key);
+    // Chunk file names carry content hashes: a change that touches no JS can still move the entry's gzip by a few bytes. Counts stay exact; bytes may grow by
+    // max(SHELL_COMPARE_SLACK_BYTES, 0.1%). The absolute budget and its ratchet (baseline + history) are unchanged and still bind.
+    const slack = /Files$/.test(key) ? 0 : Math.max(SHELL_COMPARE_SLACK_BYTES, Math.floor(base[key] * 0.001));
+    assert.ok(candidate[key] <= base[key] + slack, key + " grew from " + base[key] + " to " + candidate[key] + (slack ? " (slack " + slack + ")" : ""));
+  }
+}
+
+export function compareSamples(before, after) {
+  assert.ok(before.length >= 5 && before.length === after.length, "incomplete paired evidence");
+  const regressions = [];
+  const summary = {};
+  for (const key of ["primary_ms", "action_ms", "bytesReady", "bytesWindow", "journeyBytes"]) {
+    const stats = rows => {
+      const a = rows.map(r => r[key]).sort((a,b) => a-b);
+      assert.ok(a.every(n => Number.isFinite(n) && n >= 0), "missing " + key);
+      return { median: (a[Math.floor((a.length-1)/2)] + a[Math.floor(a.length/2)])/2,
+        p75: a[Math.ceil(.75*a.length)-1] };
+    };
+    const a = stats(before), b = stats(after);
+    summary[key] = { before: a, after: b };
+    for (const q of ["median","p75"]) if (b[q] > a[q]) regressions.push(key + "." + q);
+  }
+  return { n: before.length, summary, regressions };
+}
+
+export function verifyRounds(rounds) {
+  assert.ok(rounds.length === 1 || rounds.length === 2);
+  const reports = rounds.map(r => compareSamples(r.before, r.after));
+  const first = reports[0].regressions;
+  if (first.length) {
+    assert.ok(reports[1], "confirmation required: " + first.join(", "));
+    const repeated = first.filter(k => reports[1].regressions.includes(k));
+    assert.equal(repeated.length, 0, "confirmed regression: " + repeated.join(", "));
+  }
+  return reports;
+}
+
 const isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
   const baselineFile = JSON.parse(fs.readFileSync(BASELINE, "utf8"));
@@ -141,6 +184,14 @@ if (isMain) {
     const manifestPath = path.resolve(root, distDir, ".vite/manifest.json");
     assert.ok(fs.existsSync(manifestPath), `${path.relative(root, manifestPath)} missing: run ${profileName === "default" ? "`npm run build`" : "`node scripts/build-public-reading-production.mjs`"} first (or use --imports-only)`);
     metrics = measureBuild(JSON.parse(fs.readFileSync(manifestPath, "utf8")));
+    if (args.has("--base-dist")) {
+      const dir = path.resolve(option("--base-dist", ""));
+      assert.ok(option("--base-dist", "") && dir !== path.resolve(distDir), "independent base build required");
+      const base = measureBuild(JSON.parse(fs.readFileSync(path.join(dir, ".vite/manifest.json"), "utf8")), {
+        sizeOf: file => zlib.gzipSync(fs.readFileSync(path.resolve(dir, file))).length,
+      });
+      compareShell(base, metrics);
+    }
     const rows = [];
     for (const [key, base] of Object.entries(baseline.metrics)) {
       const now = metrics[key];
@@ -176,6 +227,18 @@ if (isMain) {
     }
     fs.writeFileSync(BASELINE, JSON.stringify(baselineFile, null, 2) + "\n");
     console.log(`baseline lowered and recorded (${path.relative(root, BASELINE)})`);
+    process.exit(0);
+  }
+  if (failures.length && (args.has("--preview-report-only") || process.env.SHELL_BUDGET_PREVIEW_REPORT_ONLY === "1")) {
+    // REPORT-ONLY (ZURIEL 17.12.2026): only for the public-reading profile and only when the artifact itself proves an isolated protected Preview.
+    // Never for a Production target, a production candidate, or when the artifact is missing/ambiguous; the baseline is never touched.
+    const artifactPath = path.resolve(root, distDir, "public-reading-artifact.json");
+    const artifact = fs.existsSync(artifactPath) ? JSON.parse(fs.readFileSync(artifactPath, "utf8")) : null;
+    const review = artifact?.protectedReview;
+    const isolated = profileName === "public-reading" && review?.mode === "protected-preview-review" && review?.target === "preview"
+      && review?.productionAuthorized === false && artifact?.productionReviewOnly === false && process.env.VERCEL_ENV !== "production";
+    if (!isolated) { console.error("2029 shell budget: FAIL (preview report-only refused: the artifact is not an isolated protected Preview)\n  " + failures.join("\n  ")); process.exit(1); }
+    console.log("2029 shell budget: REPORT-ONLY (isolated design Preview, NOT mergeable, NOT a release candidate). Every line below is a RELEASE BLOCKER for any mergeable candidate:\n  " + failures.join("\n  "));
     process.exit(0);
   }
   if (failures.length) { console.error("2029 shell budget: FAIL\n  " + failures.join("\n  ")); process.exit(1); }

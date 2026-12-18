@@ -387,6 +387,8 @@ Global rail expansion preference may persist locally as a presentation preferenc
 **Current delivery boundary (not a release assertion):** shared-rail implementation lives in PR #1044; compact Post work in PR #1039; source-native fragment update fanout is an outstanding G4 owner-adapter. Human approval here selects the design **only**. The Roadmap/Owner Index point to these existing owners, not to a new Component/Rule engine.
 
 ## 12. Acceptance
+
+קבלה טכנית וקבלה חזותית נדרשות בנפרד. יש להשוות לייחוס המאושר ביום, בקלף ובלילה, ברוחבי 320, 390 ו־1440 ובכל רוחב נוסף שנדרש במקור. יש לבדוק הופעה ראשונה, מצב טעינה, הפעלה, תנועה וחזרה. שיפור זמן אינו מתיר גרסה מצומצמת, הסרת תוכן ציבורי, החלפת אנימציה או פגיעה בנגישות, בקישורים וב־SEO.
 A 2029 visual-foundation change must prove:
 1. same semantics in all three presets;
 2. no horizontal overflow at release mobile widths;
@@ -412,6 +414,18 @@ A 2029 visual-foundation change must prove:
 הקבלה נסגרת כשההשוואה קובעת שהאיכות נשמרה או השתפרה ומציינת את הראיה ששימשה להחלטה. בשינוי לפריט קיים נבחנים גם היחידות וההמחשות שהפריט כבר מציג. בפריט חדש הייחוס המשפחתי קובע את איכות הקריאה; סוגי ההמחשות, אופן הסידור ומספר היחידות באים מן התוכן. קבלת פוסט משייכת את ההשוואה לגוף ולשער שנבדקו בפועל.
 
 האזור האישי הוא הייחוס לשפת Royal לפי §14.1. ״שינה, שפה וסימטריה״ (5151) הוא מקרה הכיול לעושר המחקרי בפוסטים. חפיפות וניגודיות לא תקינים מסומנים בתצלום הייחוס כליקויים לתיקון. בבית, בעולם, בצפנים ובמספרים בוחרים את הייחוס דרך קבלת משפחת המסכים הקיימת.
+
+#### 12.1.1 נאמנות לייחוס אינטראקטיבי מאושר
+
+לפני מימוש ממפים בעלות, תלויות ויכולות קיימות לפי מסמך 30. לפי הצורך משתמשים ב־Product Design ב־Work לתכנון, לביקורת או להצגת שלוש חלופות, וב־MagicPath לאינטראקציה מורכבת. משתמשים בפרויקט הקיים 481004656454152192 וב־Royal Foundation. הבחירה בכלי תלויה במשימה. אין חובה להשתמש בשניהם.
+
+בעל האתר בוחר ייחוס אחד בפריוויו מבודד. במסירת העיצוב הקיימת שומרים את קוד המקור והנכסים, הגרסה והגיבובים, מזהה הפריוויו, צילומים והקלטה של מחזור מלא, מצבי פעולה, רכיבים לשימוש חוזר, מקורות נתונים והקשר מחקרי. מסמנים נתוני הדגמה בנפרד. אישור הייחוס חל רק על המשטח שנבחר. תחולת סעיפים 14.12–14.15 נשמרת. הרחבה זו אינה משנה את דף המספר, את ההיכל או את מנגנון המספרים הלחיצים.
+
+בעל המימוש משלב את הייחוס ברכיבים הקנוניים לפי Foundation → Projection → Experience ומשתמש בקוד המקור ככל שאפשר לשלבו בבטחה. שומרים על ההיררכיה, העומק, החומריות, התנועה, התזמון, התוכן, המקורות, הקרדיטים והפעולות. התאמות טכניות מותרות כשהתוצאה נשמרת. אין לקבע נתוני הדגמה כמקור מוצר או להקים מנוע, מאגר, גרף, חלונית או פלטה מקבילים. פער מהותי, לרבות החלפת סיפור מונפש בשורת טקסט, או סתירה לחוזה מתועדים עם חלופה ומובאים מראש להכרעת בעל האתר.
+
+בקבלה הטכנית בודקים הרשאות, פרטיות, אמינות המקורות, נגישות, מגע, מקלדת, הפחתת תנועה, השהיה, פתיחה, חזרה מדויקת, תקציב הביצועים ו־CLS עד 0.1. בקבלה החזותית משווים את הייחוס לרכיב המשולב במועמד המדויק, עם נתוני אמת מורשים, באותו מסלול, פריט, רוחב, מצב ושפה. בודקים יום, קלף ולילה ברוחבים 320, 390 ו־1440, לרבות ניגודיות, חיתוך, חפיפה וגלילה. מצרפים את הראיות והפערים במסירת הצילום הקיימת. כשמצב מסוים חסר בייחוס מציינים זאת במפורש. אין דרישה לזהות פיקסל מול פיקסל.
+
+שתי הקבלות נדרשות לפני שחרור. ראיה חסרה או פער מהותי שלא הוכרע עוצרים אותו. אישור עיצוב אינו מתיר כתיבה במוצר, מיזוג או פריסה. לאחר אישור החבילה המדויקת חלים נוהלי השחרור, הקנרית, הקבלה החיה והחזרה הקיימים.
 
 ## 13. Action adjacency — a control and the text beside it · Human Gate ZURIEL · 5.11.2026
 
@@ -893,3 +907,5 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 > CHANGE-RECORD: 02.12.2026 · #337 · the Home stays royal brown (the opt-in `data-r29-surface="front"` blue role exists and is unused); the Home opening has no tagline line and its search chooses where to look ("פוסטים" · "מספר או גימטריה"). Branch `claude/wonderful-gauss-v0276m`.
 
 > CHANGE-RECORD: 09.12.2026 · #337 · Human Gate ZURIEL (owner decision, 9.12.2026): adds §14.14 item 4a, the single alignment rule by rendered line count for every Post including the reality-map units, with the unit-level artistic choice preserved and no character threshold; the first document and the page share one function. No other rule of this contract changes. Branch `claude/post-display-candidate-20261209`, PR #1702.
+
+> CHANGE-RECORD: 16.12.2026 · Human Gate ZURIEL · #1746 · Speed Law · הפרדה בין קבלה טכנית לחזותית ושימור כל התוכן וההתנהגויות. נוסח מאושר ברשומה 87a82b07-0978-459e-bd2d-631ec985d6fc.

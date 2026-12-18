@@ -7,7 +7,7 @@ import { buildPublicReadingWorker, publicReadingBootstrap, PUBLIC_READING_POLICY
 import { SUPABASE_ANON, SUPABASE_URL } from "../src/lib/supabase.js";
 import { PUBLIC_READING_PROFILE_ID } from "../src/lib/publicReadingRelease2029.js";
 import { PUBLIC_READING_DEPLOYMENT_AUTHORIZATION } from "../public-reading-deploy/deployment-policy.js";
-import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
+import { protectedReviewBuildIdentity, publicCandidateBuildIdentity, previewBudgetReportOnly, protectedReviewConfigMaterialization, REALITY_MAP_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
 import { BRAND_APP_ICON_2029, BRAND_LOCKUP_NAV_2029, BRAND_SITE_ICONS_2029 } from "../src/lib/brandAssets2029.js";
 import canonicalMiddleware, { config as canonicalMiddlewareConfig } from "../middleware.js";
 import { articleFirstFingerprint } from "./lib/article-first-fingerprint.mjs";
@@ -268,7 +268,9 @@ await writeFile(resolve(output, "public-reading-artifact.json"), JSON.stringify(
 // The shell budget guard on the artifact that is really published (scripts/test-2029-shell-budget.mjs, profile "public-reading"): the entry,
 // the System Frame and its CSS of THIS output may not grow past their recorded baseline, whatever VITE_* values the build carries. A failure
 // fails the build, so a grown release artifact cannot be deployed.
-const budget = spawnSync(process.execPath, [resolve(root, "scripts/test-2029-shell-budget.mjs"), "--profile", "public-reading", "--dist", output], { cwd: root, encoding: "utf8" });
+// REPORT-ONLY applies only to an isolated protected Preview whose exact branch is listed (empty on main); the budget script re-checks the artifact itself.
+const budgetReportOnly = !productionReviewMode && !publicCandidateMode && reviewTarget === "preview" && previewBudgetReportOnly({ identity: protectedReview, env: process.env });
+const budget = spawnSync(process.execPath, [resolve(root, "scripts/test-2029-shell-budget.mjs"), "--profile", "public-reading", "--dist", output], { cwd: root, encoding: "utf8", env: { ...process.env, ...(budgetReportOnly ? { SHELL_BUDGET_PREVIEW_REPORT_ONLY: "1" } : {}) } });
 process.stdout.write(budget.stdout || ""); process.stderr.write(budget.stderr || "");
 if (budget.status !== 0) throw new Error("public_reading_shell_budget_failed");
 console.log(publicCandidateMode ? "Public-capable candidate built for protected unrouted acceptance; no traffic switch is authorized." : productionReviewMode ? "Staged Production-target review artifact built. Canonical serving, indexing and cutover remain denied."

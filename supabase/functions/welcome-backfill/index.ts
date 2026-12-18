@@ -1,3 +1,4 @@
+import { royalMailFragment } from "../_shared/royalMail.js";
 // ✉️ welcome-backfill — שליחת מייל-הפתיחה (newsletter_welcome) חד-פעמית לרשימה שנרשמה לפני שהאוטומציה עלתה.
 // נשלח *בדיוק כמו שהוא* — כולל השורה «זהו מייל הפתיחה היחיד שתקבלו» (בכוונת צוריאל: מייל מיוחד לשמירה).
 // מצבים: ?mode=test&to=<email> (שליחה בודדת לבדיקה) · ?mode=send (סגמנט «חם»: נרשמי-אתר פעילים שטרם קיבלו).
@@ -62,7 +63,7 @@ Deno.serve(async (req) => {
   const w = (wr.ok ? await wr.json() : [])?.[0];
   if (!w?.html) return json({ error: "no active welcome template" }, 500);
   const subject = w.subject || "ברוכים הבאים לסוד 1820";
-  const tmpl = String(w.html);
+  const tmpl = royalMailFragment(String(w.html));
 
   if (mode === "test") {
     const to = (u.searchParams.get("to") || "").trim().toLowerCase();

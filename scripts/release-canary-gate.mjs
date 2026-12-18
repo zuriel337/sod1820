@@ -3,12 +3,68 @@
 // Exact-SHA canary truth is the latest GitHub commit status with context sod1820/post-deploy-canary.
 // Supabase is read-only here and is consulted only for a bounded Human-Gate override status.
 import { pathToFileURL } from "node:url";
+import { createHash } from "node:crypto";
+import { servedSourceSha } from "./post-deploy-canary.mjs";
+import { REVIEW_PROJECT_ID, PRODUCTION_REVIEW_BRANCH } from "../public-reading-deploy/review-admission.js";
 import { readFileSync } from "node:fs";
 
 export const CANARY_STATUS_CONTEXT = "sod1820/post-deploy-canary";
 const DEFAULT_REPO = "zuriel337/sod1820";
 const DEFAULT_SUPABASE_URL = "https://linswmnnkjxvweumprav.supabase.co";
 const SHA_RE = /^[0-9a-f]{40}$/;
+
+// Deployment history is evidence, not routing truth. A rollback can leave two successes.
+const PUBLIC_HOSTS = ["sod1820.co.il", "www.sod1820.co.il", "sod1820.vercel.app"];
+
+export async function resolveProduction({ fetchImpl = fetch, env = process.env } = {}) {
+  const token = env.GH_TOKEN || env.GITHUB_TOKEN;
+  if (!token || env.GITHUB_REPOSITORY !== DEFAULT_REPO) throw Error("production_repository_invalid");
+  async function get(url, headers = {}) {
+    const res = await fetchImpl(url, {
+      headers, redirect: "error", cache: "no-store", signal: AbortSignal.timeout(10000),
+    });
+    if (res.status !== 200) throw Error("production_read_failed_" + res.status);
+    return res;
+  }
+  const nonce = Date.now();
+  const aliases = await Promise.all(PUBLIC_HOSTS.map(async (host) => {
+    const read = path => get("https://" + host + "/" + path + "?production_identity=" + nonce);
+    const [m, worker] = await Promise.all([
+      read("public-reading-artifact.json").then(r => r.json()),
+      read("sw.js").then(r => r.arrayBuffer()),
+    ]);
+    const p = m.protectedReview;
+    if (m.schema !== 1 || m.applicationSourceDirty !== false || m.buildTarget !== "2029" ||
+        m.releaseProfile !== "public-reading-20261101" || m.publicCandidatePrepared !== true ||
+        p?.schema !== 1 || p.mode !== "public-production-candidate" || p.target !== "production" ||
+        p.projectId !== REVIEW_PROJECT_ID || p.branch !== PRODUCTION_REVIEW_BRANCH ||
+        p.canonicalServingPrepared !== true || p.indexingPrepared !== true ||
+        typeof p.host !== "string" || !/^sod1820-[a-z0-9]+-sod1820-s-projects\.vercel\.app$/.test(p.host) ||
+        typeof p.deploymentId !== "string" || !/^dpl_[A-Za-z0-9]+$/.test(p.deploymentId) ||
+        !SHA_RE.test(p.sourceSha) || p.sourceSha !== m.sourceSha ||
+        servedSourceSha(Buffer.from(worker)) !== p.sourceSha ||
+        createHash("sha256").update(Buffer.from(worker)).digest("hex") !== m.workerSha256)
+      throw Error("invalid_production_receipt_" + host);
+    return p;
+  }));
+  const { sourceSha, deploymentId, host } = aliases[0];
+  if (aliases.some(p => p.sourceSha !== sourceSha || p.deploymentId !== deploymentId || p.host !== host))
+    throw Error("production_aliases_disagree");
+
+  const github = path => get("https://api.github.com/repos/" + DEFAULT_REPO + "/deployments" + path,
+    { Authorization: "Bearer " + token }).then(r => r.json());
+  const rows = await github("?environment=Production&per_page=20");
+  for (const row of rows) {
+    if (row.sha !== sourceSha || row.environment !== "Production" || row.creator?.login !== "vercel[bot]" ||
+        !Number.isSafeInteger(row.id)) continue;
+    const [latest] = await github("/" + row.id + "/statuses?per_page=1");
+    if (latest?.environment_url !== "https://" + host) continue;
+    if (latest.state !== "success" || latest.creator?.login !== "vercel[bot]")
+      throw Error("active_deployment_not_successful");
+    return { sourceSha, deploymentId, githubId: row.id };
+  }
+  throw Error("active_deployment_unconfirmed");
+}
 
 function publicAnon(env) {
   if (env.SUPABASE_ANON_KEY) return env.SUPABASE_ANON_KEY;
@@ -67,10 +123,15 @@ export async function checkGate(productionSha, { fetchImpl = fetch, env = proces
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const i = process.argv.indexOf("--production-sha");
-  const sha = i > 0 ? process.argv[i + 1] : null;
-  const allowBootstrap = process.argv.includes("--allow-bootstrap");
-  const r = await checkGate(sha, { allowBootstrap });
-  console.log(JSON.stringify(r, null, 2));
-  process.exit(r.allowed ? 0 : 1);
+  if (process.argv[2] === "--resolve-production") {
+    const { sourceSha, deploymentId, githubId } = await resolveProduction();
+    console.log(sourceSha, deploymentId, githubId);
+  } else {
+    const i = process.argv.indexOf("--production-sha");
+    const sha = i > 0 ? process.argv[i + 1] : null;
+    const allowBootstrap = process.argv.includes("--allow-bootstrap");
+    const r = await checkGate(sha, { allowBootstrap });
+    console.log(JSON.stringify(r, null, 2));
+    process.exit(r.allowed ? 0 : 1);
+  }
 }

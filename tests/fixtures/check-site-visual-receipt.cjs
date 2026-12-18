@@ -24,11 +24,25 @@ async function captureGuestEvidence(page, { file, surface, action, dataSource = 
     '[autocomplete~="current-password"]', '[autocomplete~="new-password"]',
     '[autocomplete~="username"]', '[autocomplete~="one-time-code"]',
   ].join(', '));
-  const png = await page.screenshot({ fullPage, mask: [privateFields, ...mask] });
+  const capture = () => page.screenshot({ fullPage, mask: [privateFields, ...mask] });
+  let png, attempts = 1;
+  try {
+    png = await capture();
+  } catch (error) {
+    // Chromium occasionally has no composited surface on the first mobile frame.
+    // Never replay interactions, change scale, drop masks or accept missing evidence.
+    if (!error.message?.includes('Protocol error (Page.captureScreenshot): Unable to capture screenshot')) throw error;
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    if (page.url() !== url.href || await page.locator('html').getAttribute('data-theme-2029') !== theme) throw error;
+    attempts++;
+    png = await capture();
+  }
+  if (!png?.length || page.url() !== url.href) throw new Error('Missing or stale visual evidence');
   const row = {
     surface, action, role: 'guest', dataSource,
     viewport: page.viewportSize(),
     theme: ['dark', 'light', 'parchment'].includes(theme) ? theme : null,
+    ...(attempts > 1 ? { attempts } : {}),
     capturedAt: new Date().toISOString(),
     status: 'captured', file, sha256: createHash('sha256').update(png).digest('hex'),
   };

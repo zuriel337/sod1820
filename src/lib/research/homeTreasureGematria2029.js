@@ -1,7 +1,7 @@
 // "אוצר המלוכה" on the Home (ZURIEL 2.12.2026): the latest gematria images of the gallery, as in the old Home's treasures. One bounded read of the gallery's public gematria images (the same
 // public admission as the archive and the world gallery: published, public tier, not hidden by the curator, a real gallery), newest first by the date the finding occurred. A card carries the
 // image's READY thumbnail only (never the original), its value and name, and the exact link to that image in its gallery. Nothing is invented: a row without a thumbnail, a name or a gallery is not shown.
-import { gallerySourceHref2029 } from "./topicSourceContext.js";
+import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
 import { publicMediaTitle } from "../presentation/contentTitle.js";
 
 export const HOME_TREASURE_GEMATRIA_LIMIT = 8;

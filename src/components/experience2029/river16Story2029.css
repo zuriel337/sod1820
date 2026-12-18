@@ -1,0 +1,74 @@
+.river16-story {
+container-type:inline-size;max-width:490px;margin:auto;background:#091629;color:#fff5df;
+font-family:var(--s29-font-body,Arial),sans-serif;
+& button:where(:not(.r29-btn)),& a{color:inherit;font:inherit;cursor:pointer;border:none;background:none;text-decoration:none;padding:0}
+& :focus-visible{outline:2px solid #ffdb89;outline-offset:-3px}
+#r16-ticker{position:relative;background:radial-gradient(ellipse at right top,#194378,transparent 65%),linear-gradient(127deg,#060d19,#091d37);border-bottom:1px solid #c19658}
+#r16-tease{position:relative;width:100%;min-height:30cqw;text-align:right;display:flex;align-items:center;gap:3.2cqw;padding:4cqw 3.5cqw}
+#r16-gem{position:relative;width:19cqw;height:19cqw;flex:none;display:grid;place-items:center;font:bold 9.5cqw Georgia;color:#ffe297;text-shadow:0 2px 4px #070d26;border-radius:50%;padding:.9cqw;background:conic-gradient(#ffe198,#ad701e,#fff2bc,#ba7818,#ffe198);box-shadow:0 0 17px #f2bb5544,0 0 0 3px #081227,0 0 0 4px #cba85b99}
+#r16-gem:before{content:'';position:absolute;inset:.9cqw;border-radius:50%;background:radial-gradient(circle at 34% 25%,#4d99e955,transparent 34%),radial-gradient(circle,#091944 20%,transparent 70%),repeating-conic-gradient(from 20deg,#011640,#235daa 18deg,#031a44 34deg);box-shadow:inset 0 0 7px #0009;animation:r16shine 24s linear infinite}
+#r16-gem:after{content:'✦';font-size:4cqw;position:absolute;top:-.8cqw;left:2.1cqw;filter:drop-shadow(0 0 5px #ffda7a);animation:r16blink 3s infinite}
+#r16-gem b{position:relative}#r16-tease strong{display:block;font-size:4.56cqw;letter-spacing:-.035em;line-height:1.35}#r16-example{display:block;line-height:1.8;font-size:3.94cqw;color:#d4e4f6}#r16-ask{display:flex;align-items:center;gap:2cqw;color:#ffda86;font-size:4cqw;font-weight:600;margin-top:.9cqw}#r16-ask svg{transition:.4s}#r16-tease[aria-expanded=true] #r16-ask svg{transform:rotate(180deg)}
+#r16-timer{position:absolute;bottom:0;right:0;height:2px;background:#ffe396;box-shadow:0 0 10px #f7cc54;width:0}
+#r16-river{display:grid;grid-template-rows:0fr;transition:grid-template-rows .65s cubic-bezier(.23,.9,.25,1);background:radial-gradient(ellipse at 92% 48%,#113053 0%,#091629 54%,#070e1a);overflow:hidden}
+#r16-inside{min-height:0;overflow:hidden}#r16-river.open{grid-template-rows:1fr}
+
+}
+@keyframes r16drift{to{stroke-dashoffset:-1}}@keyframes r16shine{to{transform:rotate(360deg)}}@keyframes r16blink{50%{opacity:.25}}
+.river16-story {
+  & .r16-tabs, & .r16-tools {display:flex;align-items:center;justify-content:space-around;background:#080f20df;color:#ffda86;font-size:max(13px,3.6cqw);min-height:44px;border-block:1px solid #cba85b44}
+  & .r16-tabs strong {line-height:44px;border-bottom:2px solid #ffdb83;background:linear-gradient(120deg,#112644,#214379);padding:0 4cqw}
+  & .r16-tabs button,& .r16-tools button,& .r16-tools a {min-width:40px;min-height:42px;display:grid;place-items:center}
+  & .r16-tabs button {color:#c3d6eb}
+  & .r29-btn.is-icon {--r29-hue:#cfa359;--r29-gold:#cfa359;--s29-line:#cfa359;color:#ffdb89;inline-size:32px;min-width:32px;min-height:32px;align-self:center}
+  & .r16-tools button:not(.r29-btn) {font-size:19px}
+  & .r16-tools a {margin-inline-start:auto}
+  & .r16-dots {display:flex;gap:5px}
+  & .r16-dots i {width:5px;height:5px;background:#788ba7;border-radius:6px}
+  & .r16-dots .lit {width:20px;background:#ffdf8f;box-shadow:0 0 9px gold}
+  & #r16-tease {min-height:35.3cqw}
+  & #r16-tease button {text-align:start;flex:1}
+  & #r16-timer {animation:r16tick 5.5s linear forwards}
+  & .r16-line {display:block;animation:r16enter .46s ease}
+  & .hold *, & .hold #r16-gem::before,& .hold #r16-gem::after {animation-play-state:paused!important}
+  & .hold .r16-line {animation:none}
+  & .station {text-align:right}
+  &[lang=en] .station {text-align:left}
+  & a.r16-quick {display:inline-block;padding-block:9px;color:#ffda86;font-size:max(14px,3.7cqw)}
+}
+@keyframes r16tick {to{width:100%}}
+@keyframes r16enter {from{opacity:0;transform:translateY(8px)}}
+@media(prefers-reduced-motion:reduce){
+  .river16-story *, .river16-story *::before,.river16-story *::after {animation:none!important;transition:none!important}
+}
+
+.sod29-discovery-slot:has(.river16-story) {
+  block-size:auto; position:relative; top:auto; background:linear-gradient(90deg,#060d19,#12294a,#060d19);
+}
+
+.sod29-root .sod29-discovery-slot:has(.dt29-strip:not(.r16-wait)){min-height:46px}
+.river16-story .r16-tools svg {width:16px;height:16px;fill:currentColor}
+.river16-story #r16-tease {min-height:min(173px,35.3vw);box-sizing:border-box}
+.river16-story #r16-tease button {scroll-margin-block-start:135px}
+
+.river16-story {
+ & .r16-tabs button:not(.r16-lang){flex:1;min-height:46px;font-size:max(12px,3.2cqw);line-height:1.18;padding:2px}
+ & .r16-tabs button[aria-pressed=true]{color:#ffda86;background:linear-gradient(120deg,#112644,#214379);border-bottom:2px solid #ffd377;font-weight:700}
+ & .r16-tabs .r16-lang{flex:none;margin-inline:3px}
+ & .r16-tools a{margin-inline-end:7px}
+ & .r16-entry-row{display:flex;align-items:stretch;border-block:1px solid #826d46;background:linear-gradient(105deg,#08162a,#183552)}
+ & button.river-entry{display:flex;flex:1;gap:9px;align-items:center;text-align:start;padding:6px 3cqw;color:#ffe3a2}
+ & .river-entry img{object-fit:contain;border:1px solid #b79c64;border-radius:5px;}
+ & .river-entry span>*{display:block}
+ & .river-entry b{font-size:16px;line-height:1.2}
+ & .river-entry small{color:#d9d6c8;font:13px/1.5 Arial}
+ & .river-entry em{margin-inline-start:auto;font-size:20px}
+ & button.r16-browse{width:26%;font-size:13px;color:#ffda86;border-inline-start:1px solid #826d46;padding:3px}
+ & .r16-folio #r16-tease{min-height:36cqw;padding:2cqw 4cqw}
+ & .r16-loading{min-height:36cqw;display:grid;place-items:center;padding-inline:4cqw;text-align:center}
+ & #r16-ticker:has(.r16-loading) #r16-timer{animation-play-state:paused}
+}
+
+/* ZURIEL 18.12.2026: the gold line that grew across the bottom of the river and restarted every 5.5s kept jumping in the eye. It is no longer drawn.
+   The element stays (same height, same animation) because its animationend still advances the ticker; only its paint is removed. No layout change. */
+.river16-story #r16-timer { background: transparent; box-shadow: none; }

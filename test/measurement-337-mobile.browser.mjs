@@ -11,6 +11,7 @@ wav.write("WAVEfmt ", 8); wav.writeUInt32LE(16,16); wav.writeUInt16LE(1,20);
 wav.writeUInt16LE(1,22); wav.writeUInt32LE(8000,24); wav.writeUInt32LE(8000,28);
 wav.writeUInt16LE(1,32); wav.writeUInt16LE(8,34); wav.write("data",36);
 wav.writeUInt32LE(32000,40); wav.fill(128,44);
+for (const review of [true, false]) {
 const result = await build({
   stdin: { loader: "jsx", resolveDir: process.cwd(), contents: `
     import React from "react";
@@ -36,7 +37,7 @@ const result = await build({
       : <Shortcut entry={entry} feed={{expandedRows:[{id:item.id,title:item.label,item}]}} />}</MemoryRouter>);
   ` },
   bundle: true, write: false, format: "iife", outfile: "bundle.js", loader: { ".css": "empty" },
-  define: { __OR_GEULA_CHAT_STORY_REVIEW__: "true", "import.meta.env": "{}", "process.env.NODE_ENV": "\"production\"" },
+  define: { __OR_GEULA_CHAT_STORY_REVIEW__: String(review), "import.meta.env": "{}", "process.env.NODE_ENV": "\"production\"" },
   plugins: [{ name: "isolated-event-boundary", setup(api) {
     api.onResolve({ filter: /(?:^|\/)events\.js$/ }, () => ({path:"events",namespace:"fixture"}));
     api.onLoad({ filter: /.*/, namespace:"fixture" }, () => ({contents:`
@@ -53,7 +54,7 @@ await new Promise(resolve => server.listen(0,"127.0.0.1",resolve));
 let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium", args:["--no-sandbox"] });
-  const page = await browser.newPage({viewport:{width:390,height:844}, isMobile:true, hasTouch:true});
+  const page = await browser.newPage({viewport:{width:review ? 390 : 1440,height:844}, isMobile:review, hasTouch:true});
   page.on("pageerror", error => console.error(error.message));
   page.setDefaultTimeout(7000);
   let mediaRequests = 0;
@@ -91,7 +92,7 @@ try {
     assert.match(await page.evaluate(() => hashPost("/post/next?q=private#section")), /^[a-f0-9]{40}$/);
     assert.equal(await page.evaluate(() => hashPost("https://external.example/post/next")), null);
     assert.equal(await page.evaluate(() => hashPost("/post/source#footnote")), null);
-    console.log(`PASS mobile ${entry}: public Now item, shared detail, touch open/close and canonical link token`);
+    console.log(`PASS ${review ? "mobile review" : "desktop public"} ${entry}: public Now item, shared detail, touch open/close and canonical link token`);
   }
   const dialog = page.getByRole("dialog");
   const requests = [];
@@ -116,6 +117,7 @@ try {
   assert.equal(await dialog.locator("video").count(), 0);
   const next = dialog.locator("footer button").last();
   const [share, follow] = await dialog.locator(".og29-tools button").all();
+  assert.equal(await dialog.locator(".og29-tools button").count(), review ? 2 : 1);
   const panel = dialog.locator(".og29-panel");
   const checkShare = async (suffix, title) => {
     await share.tap();
@@ -146,13 +148,15 @@ try {
     await next.tap(); // Back to the same story.
   };
   await checkShare("f","סרטון א");
-  await checkFollow(false);
+  if (review) await checkFollow(false);
+  else await next.tap(); // Close the share panel, no follow controls in public.
   await next.tap();
   await dialog.locator("[data-external-video]").waitFor();
   assert.equal(await dialog.locator("header strong").textContent(), "כותרת מהקורא");
   assert.equal(await dialog.locator("iframe").count(), 0);
   await checkShare("d","כותרת מהקורא");
-  await checkFollow(true);
+  if (review) await checkFollow(true);
+  else await next.tap();
   assert.equal(requests.some(url => /watch_toggle|notification_prefs/.test(url)), false);
   await dialog.locator("footer button").first().tap();
   await dialog.locator(".sod29-nowpub-play").waitFor();
@@ -175,8 +179,10 @@ try {
   await page.goBack();
   await dialog.waitFor({state:"hidden"});
   assert.equal(new URL(page.url()).pathname,"/community/chat");
-  console.log("PASS mobile chat story sequence, title, media deferral, unique views, completion and browser back");
+  console.log(review ? "mobile review" : "desktop public", "PASS chat story sequence, title, media deferral, unique views, completion and browser back");
 } finally {
   await browser?.close();
   await new Promise(resolve => server.close(resolve));
+}
+
 }

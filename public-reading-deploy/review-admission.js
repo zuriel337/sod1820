@@ -81,6 +81,14 @@ export const DISCOVERY_ACCEPTANCE_PREVIEW_BRANCH = "claude/discovery-live-accept
 // pictures shown with collapsed text). Exact branch only, Preview target only, no alias, never Production; it adds no flag, no SQL and no domain authority.
 export const COMMUNITY_LIKES_IMAGES_PREVIEW_BRANCH = "claude/eloquent-cerf-po1iqk";
 export const REVIEW_BRANCHES = Object.freeze([REVIEW_BRANCH, ...ADDITIONAL_REVIEW_BRANCHES, TZVI_SOURCE_REVIEW_BRANCH, STATISTICS_REVIEW_BRANCH, STATISTICS_ACCEPTANCE_REVIEW_BRANCH, INDEXING_FIRST_WORDS_PREVIEW_BRANCH, COMMUNITY_SHARE_PREVIEW_BRANCH, ELS_REGISTERED_REVIEW_BRANCH, HOME_NOW_UNIFIED_PREVIEW_BRANCH, SECURITY_EDGE_PREVIEW_BRANCH, COMMUNITY_NET_PROTECTION_PREVIEW_BRANCH, POST_VIDEO_MOBILE_PREVIEW_BRANCH, READING_FLOW_PREVIEW_BRANCH, FOLLOW_CHAIN_PREVIEW_BRANCH, USABLE_FIRST_SCREEN_PREVIEW_BRANCH, WORLD_HEICHAL_PREVIEW_BRANCH, ELS_337_RELEASE_REVIEW_BRANCH, ELS_337_FINDING_PAGE_REVIEW_BRANCH, DESIGN_LIVE_UNITS_PREVIEW_BRANCH, ELS_CENSUS_PREVIEW_BRANCH, DISCOVERY_ACCEPTANCE_PREVIEW_BRANCH, COMMUNITY_LIKES_IMAGES_PREVIEW_BRANCH]);
+// ZURIEL 17.12.2026 (337): the shell-budget gate runs in REPORT-ONLY mode for an isolated design Preview that can never be merged.
+// This list is EMPTY on main and in every release candidate (test/preview-budget-report-only-337.test.mjs and royal-parity-337 enforce it);
+// an entry exists only on a separate, never-merged Preview branch that is also an exact REVIEW_BRANCHES entry. It does not touch the baseline.
+export const PREVIEW_BUDGET_REPORT_ONLY_BRANCHES = Object.freeze([]);
+export function previewBudgetReportOnly({ identity, env = {}, listed = PREVIEW_BUDGET_REPORT_ONLY_BRANCHES } = {}) {
+  return Boolean(identity) && identity.mode === "protected-preview-review" && identity.target === "preview" && identity.productionAuthorized === false
+    && env.VERCEL_ENV !== "production" && identity.branch !== PRODUCTION_REVIEW_BRANCH && REVIEW_BRANCHES.includes(identity.branch) && listed.includes(identity.branch);
+}
 // Existing Git-branch alias in the same project, verified through Vercel.
 // A stable callback avoids a different Auth allowlist entry for every commit.
 export const REVIEW_AUTH_HOST = "sod1820-git-gpt-2029-public-cutover-f-7ce8ee-sod1820-s-projects.vercel.app";

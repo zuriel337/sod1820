@@ -81,15 +81,28 @@ for(const [width,preset] of [[390,'dark'],[390,'light'],[390,'parchment'],[1280,
    await dialog.getByRole('button',{name:'סגור',exact:true}).click();await dialog.waitFor({state:'hidden'});
    // likes beside the picture: a direct like button and a real avatar from the batched summary
    const stack=page.getByRole('button',{name:/^מי סימנו לייק/}).first();
-   await stack.waitFor();await stack.evaluate(el=>el.scrollIntoView({block:'center'}));await page.waitForTimeout(150);
+   await stack.waitFor();await stack.evaluate(el=>el.scrollIntoView({block:'center'}));
    await page.waitForFunction(()=>{const x=document.querySelector('button[aria-label^="מי סימנו לייק"] img');return x&&x.complete&&x.naturalWidth>0;});
+   // Smooth scroll can still be moving when the avatar finishes loading.
+   // Require the actual sampled figure to settle before reading screen coordinates.
+   const figure=stack.locator('span').last();
+   await figure.evaluate(async el => {
+    const start=performance.now(); let last=null, stable=0;
+    while(performance.now()-start<3000){
+     await new Promise(requestAnimationFrame);
+     const r=el.getBoundingClientRect(), pos=[scrollY,r.x,r.y,r.width,r.height].join(',');
+     if(pos===last && r.top>=0 && r.bottom<=innerHeight && Math.abs(r.top+r.height/2-innerHeight/2)<2){if(++stable>=3)return;}else stable=0;
+     last=pos;
+    }
+    throw Error('Unstable or uncentered figure before pixel sampling');
+   });
    const sb=await stack.boundingBox();assert.ok(sb.height>=44&&sb.width>=44,'tap target');
    if(process.env.COMMUNITY_REACTION_SCREENSHOTS)await page.screenshot({path:`${process.env.COMMUNITY_REACTION_SCREENSHOTS}/acceptance-${width}-${preset}.png`,animations:'disabled'});
    // the +N figure and the avatar row are readable in this palette (WCAG AA 4.5:1 against the effective background)
    // measured against the REAL rendered pixels next to the "+N" figure (the surface is translucent, so no CSS ancestor gives the true background)
-   const figure=stack.locator('span').last();
    const fb=await figure.boundingBox();
    const png=await page.screenshot({animations:'disabled'});
+   assert.deepEqual(await figure.boundingBox(),fb,'Figure moved during pixel sampling');
    const {data,info}=await (await import('sharp')).default(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
    const at=(x,y)=>{const o=(Math.round(y)*info.width+Math.round(x))*3;return [data[o],data[o+1],data[o+2]];};
    const bgPixel=at(Math.max(1,fb.x-3),fb.y+fb.height/2);

@@ -851,7 +851,7 @@ test('Golden World 878 release profile preserves public Number, whole images and
   await page.evaluate(() => sessionStorage.clear());
   await openWorldAnchor(page, 878, 390);
   await expect(page.locator('.sod29-world-journey-rail')).toHaveCount(FUNCTIONAL_PREVIEW_FIXTURE ? 1 : 0);
-  await expect(page.getByRole('heading', { name: 'העיקר סביב 878' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'הידע סביב 878' })).toBeVisible();
   const attached = page.locator('.sod29-world-primary-item.has-media .sod29-world-primary-media').first();
   await expect(attached).toBeVisible({ timeout: 30_000 });
   await attached.scrollIntoViewIfNeeded();
@@ -921,11 +921,17 @@ test('RICH 1820 opens human-first before raw research detail', async ({ page }) 
 
   await expect(page.getByRole('heading', { name: 'מה חשוב לדעת על 1820' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'לדף המספר ←' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'העיקר סביב 1820' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'הידע סביב 1820' })).toBeVisible();
   const primaryItems = page.locator('.sod29-world-primary-item');
   const primaryCount = await primaryItems.count();
   expect(primaryCount).toBeGreaterThan(0);
-  expect(primaryCount).toBeLessThanOrEqual(7);
+  // The complete World view keeps every admitted identity. The bounded
+  // default of seven is verified separately in world-access-337.test.mjs.
+  await expect(page.locator('.sod29-world-primary-count')).toHaveText(String(primaryCount));
+  const primaryIds = await primaryItems.evaluateAll(rows => rows.map(row => row.id));
+  expect(primaryIds.every(id => id.startsWith('world-item-') && id.length > 11)).toBe(true);
+  expect(new Set(primaryIds).size).toBe(primaryCount);
+  await expect(primaryItems.last()).toBeVisible();
 
   await selectWorldLane(page, 'גימטריה');
   await expect(page.getByRole('heading', { name: 'כל רשימת הגימטריות של 1820' })).toBeVisible();
@@ -997,7 +1003,7 @@ test('automatic filters, sorting and explain-why work without exposing admin res
   await expect(numberFilter).toBeVisible();
   await numberFilter.click();
   await expect(numberFilter).toHaveAttribute('aria-pressed', 'true');
-  const why = page.getByRole('button', { name: 'למה כאן?' }).first();
+  const why = page.getByRole('button', { name: 'פרטי הקשר' }).first();
   await expect(why).toBeVisible();
   await why.click();
   await expect(page.getByText(/אינו דירוג אמת, אימות או קנוניות/).first()).toBeVisible();
@@ -1042,7 +1048,8 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   // Source rows now open the precise reader directly. Published media still
   // enters the shared generic Inspect; number/phrase targets have their own drawer.
   await selectWorldLane(page, 'תמונות');
-  const inspect = page.locator('.sod29-world-media-card').getByRole('button', { name: 'בדוק', exact: true }).first();
+  await expect(page.locator('.sod29-world-media-card').getByRole('button', { name: 'לתמונה בגלריה', exact: true }).first()).toBeVisible();
+  const inspect = page.locator('.sod29-world-media-card').getByRole('button', { name: 'בדיקה ושיתוף', exact: true }).first();
   await expect(inspect).toBeVisible();
   await inspect.focus();
   await page.keyboard.press('Enter');
@@ -1066,6 +1073,7 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   await mobileNav.getByRole('button', { name: 'סגור ניווט', exact: true }).click();
 
   await selectWorldLane(page, 'קשרים');
+  await expect(page.locator('[data-open-edge]').first()).toBeVisible();
   const deepen = page.locator('.sod29-world-native-projection button').filter({ hasText: 'העמק' }).first();
   await expect(deepen).toBeVisible();
   await deepen.focus();

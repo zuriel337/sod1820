@@ -18,7 +18,7 @@ const REPLY_TO = Deno.env.get("NEWSLETTER_REPLY_TO") ?? "zyz997@gmail.com";
 
 function esc(s: string) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
 function wrap(bodyHtml: string) {
-  return `<div dir="rtl" style="font-family:Georgia,'Times New Roman',serif;color:#1b1420;line-height:1.9;font-size:16px;text-align:right;max-width:600px;">
+  return `<div dir="rtl" style="font-family:Arial,Helvetica,sans-serif;color:#1b1420;line-height:1.9;font-size:16px;text-align:right;max-width:600px;margin:0 auto;">
 ${bodyHtml}
 <div style="border-top:1px solid #ece7dc;margin:20px 0 10px;"></div>
 <div style="font-size:12.5px;color:#8a8580;"><a href="https://sod1820.co.il" style="color:#9a7b1e;text-decoration:none;font-weight:bold;">סוד 1820 · sod1820.co.il</a></div>

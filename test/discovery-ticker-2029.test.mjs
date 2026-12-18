@@ -104,3 +104,27 @@ test("the front card no longer carries the rotating 612/216 orbit (ZURIEL 7.12.2
   assert.doesNotMatch(css, /da29-ring|da29-orbit|da29-turn/);
   assert.match(jsx, /orbit\.headline/);
 });
+
+import { discoveryScenes2029 } from "../src/components/experience2029/discoveryScenes2029.js";
+
+test("only admitted, distinct stream rows with an exact target and publication time reach either discovery surface", () => {
+  const row = {sourceRef:"gallery_images:9013cfb2-55d0-4513-b971-f30902330f5e",sourceKind:"gallery_update",
+    publicState:"published_gallery_update",primaryValue:16,relatedValues:[16,160,1600],label:"משפחה",
+    streamAddedAt:"2026-12-14T10:00:00Z",occurredAt:"2026-12-12",mediaHref:"https://example.org/image",
+    href:"/world?view=gallery&gallery=89&image=9013cfb2-55d0-4513-b971-f30902330f5e#gallery-source-9013cfb2-55d0-4513-b971-f30902330f5e"};
+  const post = {id:"post:5164",sourceRef:"posts:5164",sourceKind:"post",publicState:"published_source_representation",
+    sourcePublishedAt:"2026-12-13",postHref:"/post/serbia-factory-explosion-baric-ezekiel"};
+  const read = (items,posts=[]) => discoveryScenes2029({discoveryItems:items},posts,Date.parse("2026-12-14T15:00:00Z"));
+  const [first] = read([row,row],[post]);
+  assert.equal(first.at,row.streamAddedAt);
+  assert.equal(first.story,post.postHref);
+  assert.deepEqual(first.numbers,[16,160,1600]);
+  assert.equal(first.href,row.href);
+  assert.equal(read([row,row]).length,1);
+  assert.ok(!read([row],[{...post,publicState:"private"}])[0].story);
+  for (const patch of [{sourceKind:"channel_update"},{publicState:"private"},{href:null},{mediaHref:null},{streamAddedAt:null},{streamAddedAt:"2027-01-01"}])
+    assert.deepEqual(read([{...row,...patch}],[post]),[]);
+  const code = {...post,id:"post:123",sourceRef:"posts:123",postHref:"/post/example",label:"קוד",tags:["קוד המציאות","26"]};
+  assert.equal(read([row],[code,code]).length,2);
+  assert.equal(read([row],[code])[1].code,true);
+});
