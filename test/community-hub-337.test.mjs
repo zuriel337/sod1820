@@ -134,5 +134,23 @@ test("final SQL: explicit approval flag (not trusted alone), no public execute, 
   assert.match(sql, /\[דוא״ל\]/);
   assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /from_email\s*(,|\bas\b)|e\.to_email|body_html|e\.meta\b[^;]*returns/);
   assert.match(sql, /update public\.contributors[\s\S]*where slug = 'zion-siboni'/);
-  assert.doesNotMatch(sql, /mail-source-ff2e[^\n]*mail_public_enabled/);
+  assert.equal((sql.match(/"mail_public_enabled":"true"/g) || []).length, 2, "exactly two approved email writers");
+  assert.match(sql, /id = 'ff2e5ab1-7c20-4d58-9c65-3d29e008cde5'[\s\S]*user_id = '2702ccc0-705e-46c7-8455-a26c80fcaf72'/);
+  assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /openweb|r-b6ce542a|merged_into\s*=|delete\s+from|insert\s+into\s+public\.(contributors|users)|update\s+public\.users/i, "no merge, no account creation or deletion, system identity untouched");
+  assert.match(sql, /\(fw\|fwd\)/, "forwarded mail is never published");
+});
+import { creditFor, SYSTEM_CREDIT, SYSTEM_SLUGS } from "../src/lib/community/communityHub2029.js";
+test("identities: system shown as the system, owner's name never shown, quotes trimmed, system mailbox is not an author", () => {
+  assert.equal(creditFor("r-b6ce542a2b0747498aba532c886f6de7", "sod1820"), SYSTEM_CREDIT);
+  assert.equal(creditFor("openweb-u-3kub1womg6wz", "Yosi Viner"), SYSTEM_CREDIT);
+  assert.equal(creditFor(null, "יוסי וינר"), SYSTEM_CREDIT, "the name never appears even without a slug");
+  assert.equal(creditFor("mail-source-ff2e5ab17c204d589c653d29e008cde5", '"סוד החשמל הרב פיש"'), "סוד החשמל הרב פיש");
+  assert.equal(creditFor("zion-siboni", "ציון סיבוני"), "ציון סיבוני");
+  assert.equal(SYSTEM_SLUGS.length, 2);
+  for (const slug of SYSTEM_SLUGS) assert.equal(mailRowToHubRaw(row({ contributor_slug: slug, contributor_name: "Yosi Viner" })), null, "content passing through the system mailbox is never attributed to the system");
+  const g = hubItem({ ...base, kind: "group_message", groupProof: true, sourceRef: "channel_updates:1", creatorSlug: "r-b6ce542a2b0747498aba532c886f6de7", credit: "sod1820" });
+  assert.equal(g.credit, SYSTEM_CREDIT);
+  const rf = hubItem(mailRowToHubRaw(row({ contributor_slug: "mail-source-ff2e5ab17c204d589c653d29e008cde5", contributor_name: '"סוד החשמל הרב פיש"', category: null })));
+  assert.equal(rf.credit, "סוד החשמל הרב פיש");
+  assert.equal(rf.category, null, "other writers keep their existing source attribution; no forced category");
 });

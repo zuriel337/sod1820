@@ -1,24 +1,32 @@
--- FINAL TEXT FOR APPROVAL — NOT APPLIED. Needs ZURIEL's explicit approval for exactly these two statements (CLAUDE.md §0.4).
+-- FINAL TEXT FOR APPROVAL — NOT APPLIED. Needs ZURIEL's explicit approval for exactly these statements: two data updates (1) and one function (2) (CLAUDE.md §0.4).
 -- Task 337 (Remez community). Owner decisions: 12.12 f927f4d9 ("מייל ציון משויך לגילוי יומי לפי זהות הכותב, מקור המייל ושרשור מוכחים"),
 -- 14.10 four mail threads approved (aed2cb09 / 2e88561e), and 19.12 ("כל המיילים המחקריים של הכותבים שכבר אישרתי לפרסום יוצגו אוטומטית
 -- בקהילת תורת הרמז, באותו זרם ובאותם שרשורים"). Category of Zion's mail = "הגילוי היומי" (gilui-yomi): an internal filter inside ONE community.
 --
--- WHO IS APPROVED. Not "trusted=true" alone. The authority is an explicit per-writer publication flag in the EXISTING
--- contributors.dossier_settings (the same pattern as general_feed_enabled): mail_public_enabled = 'true'. It is set only for
--- writers with a recorded owner approval to publish their research mail. Today that is zion-siboni only. NOT approved:
---   * mail-source-ff2e… ("סוד החשמל הרב פיש"): decision_ledger 35dc8055 is PRIVATE_IDENTITY_ONLY, public_permission_changed=false.
---   * openweb-u-3kub… (visibility=private).  * The 56 mails whose sender matches no contributor.
--- Adding a writer later = one data update of that flag (rollback = remove the key); no code change.
--- Sender identity: lower(from_email) = lower(contributors.email) and the mail is webhook-verified (meta.verified_webhook='true')
--- or owner-curated (meta.source_email_v1). Privacy exclusion per mail: meta.privacy_exclude = true always wins.
+-- WHO IS APPROVED (corrected 19.12 after the owner's identity decisions). Not "trusted=true" alone: an explicit per-writer publication flag in the
+-- EXISTING contributors.dossier_settings (same pattern as general_feed_enabled): mail_public_enabled = 'true'. Exactly two identities:
+--   * zion-siboni  (existing approval kept; category gilui-yomi).  36 of 37 mails pass (1 has an empty body).
+--   * mail-source-ff2e… ("סוד החשמל הרב פיש"; account user 2702ccc0…, person ce48388d…; owner approval in principle 19.12, subject to the
+--     existing privacy and publication rules). 1 of 31 mails passes today: 29 are unverified historical Gmail archive (they need the existing
+--     admin-curated archive path, a separate Human Gate step) and forwarded mails (6 of 31) are never published (not authored by the sender).
+-- There is ONE account for "סוד החשמל / הרב פיש"; "סוד החשמל" alone is a publication series (authors registry + posts.author, 7 posts), not
+-- a second account. Nothing is merged and no account is created or deleted; a series label is recorded on the same contributor (no new store).
+-- NEVER admitted: the system identity and its merged alias openweb-u-3kub… (shown as "מערכת SOD1820", never by name; its mailbox is not an
+-- author), the 56 mails whose sender matches no flagged contributor, anyone without the flag.
+-- Sender identity: lower(from_email) = lower(contributors.email) and the mail is webhook-verified (meta.verified_webhook='true') or owner-curated
+-- (meta.source_email_v1). Forwarded mail (Fw:/Fwd:) is excluded. Privacy exclusion per mail: meta.privacy_exclude = true always wins.
 -- Threads: original message_id / in_reply_to only, and only when the parent is itself admitted. Dedup: one row per message_id.
 -- Text scrubbed like world_group_source_arrivals_v2. No sender address, header or raw body is returned. Admin outbound replies are not here.
 
--- (1) Approval of the existing approved email writer (one row; ZURIEL's decisions above).
+-- (1) Publication flags on the two approved email writers (two rows; data only).
 update public.contributors
    set dossier_settings = coalesce(dossier_settings,'{}'::jsonb) || '{"mail_public_enabled":"true","mail_public_category":"gilui-yomi"}'::jsonb
- where slug = 'zion-siboni' and active is true and coalesce(dossier_settings->>'visibility','') <> 'private';
--- ROLLBACK (1): update public.contributors set dossier_settings = dossier_settings - 'mail_public_enabled' - 'mail_public_category' where slug='zion-siboni';
+ where slug = 'zion-siboni' and active is true and merged_into is null and coalesce(dossier_settings->>'visibility','') <> 'private';
+update public.contributors
+   set dossier_settings = coalesce(dossier_settings,'{}'::jsonb) || '{"mail_public_enabled":"true","series":"סוד החשמל"}'::jsonb
+ where id = 'ff2e5ab1-7c20-4d58-9c65-3d29e008cde5' and slug like 'mail-source-%' and user_id = '2702ccc0-705e-46c7-8455-a26c80fcaf72'
+   and active is true and merged_into is null and coalesce(dossier_settings->>'visibility','') = 'public';
+-- ROLLBACK (1): update public.contributors set dossier_settings = dossier_settings - 'mail_public_enabled' - 'mail_public_category' - 'series' where slug in ('zion-siboni') or id = 'ff2e5ab1-7c20-4d58-9c65-3d29e008cde5';
 
 -- (2) Public reader.
 create or replace function public.community_mail_arrivals_v1(p_limit integer default 20, p_before timestamptz default null)
@@ -37,6 +45,7 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
        and coalesce(c.dossier_settings->>'visibility','') <> 'private'
        and ((e.meta->>'verified_webhook') = 'true' or e.meta ? 'source_email_v1')
        and coalesce(e.meta->>'privacy_exclude','false') <> 'true'
+       and coalesce(e.subject,'') !~* '^\s*(fw|fwd)\s*:'
        and e.body_text is not null and length(btrim(e.body_text)) > 0
        and e.body_text !~* '(vcard|wa\.me/|chat\.whatsapp\.com)'
      order by coalesce(e.message_id, e.id::text), e.received_at

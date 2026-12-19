@@ -10,17 +10,28 @@ export const HUB_CATEGORIES = Object.freeze(Object.entries(GROUP_SOURCE_CHANNELS
 export const COMMUNITY_MAIL_READER = "community_mail_arrivals_v1";
 const MAIL_BASES = new Set(["verified_webhook", "owner_curated_source_email"]);
 const clean = v => v == null ? "" : String(v).trim();
+// The site's own identity (contributor "sod1820" and its merged alias, ledger decision 35dc8055) is always shown as "מערכת SOD1820";
+// the owner's personal name is never shown in the community (owner decision 19.12). Content of another writer that merely passed
+// through that mailbox is never attributed to the system: system-slug MAIL is not admitted at all (mailRowToHubRaw).
+export const SYSTEM_SLUGS = Object.freeze(["r-b6ce542a2b0747498aba532c886f6de7", "openweb-u-3kub1womg6wz"]);
+export const SYSTEM_CREDIT = "מערכת SOD1820";
+const PRIVATE_NAME = /yosi\s*viner|יוסי\s*וינר/i;
+export function creditFor(slug, name) {
+  if (SYSTEM_SLUGS.includes(clean(slug))) return SYSTEM_CREDIT;
+  const text = clean(name).replace(/^["'“”״]+|["'“”״]+$/g, "").trim();
+  return PRIVATE_NAME.test(text) ? SYSTEM_CREDIT : text;
+}
 // Second line over the server reader: re-redacts, keeps the original thread identifiers, and drops any row without the
 // server's approved-writer slug and a recognised sender basis. An unknown category keeps the mail in the stream, uncategorised.
 export function mailRowToHubRaw(row) {
-  if (!row?.id || !clean(row.contributor_slug) || !MAIL_BASES.has(clean(row.proof_basis))) return null;
+  if (!row?.id || !clean(row.contributor_slug) || SYSTEM_SLUGS.includes(clean(row.contributor_slug)) || !MAIL_BASES.has(clean(row.proof_basis))) return null;
   const text = redactGroupText(row.body, { maxLength: 4000 });
   if (!text) return null;
   const category = Object.hasOwn(GROUP_SOURCE_CHANNELS, clean(row.category)) ? clean(row.category) : null;
   return {
     kind: "mail_message", mailProof: true, visibility: "public", sourceRef: "inbound_emails:" + row.id,
     parentRef: row.parent_id ? "inbound_emails:" + row.parent_id : null, threadKey: row.thread_root ? "inbound_emails:" + row.thread_root : null,
-    title: redactGroupText(row.subject, { maxLength: 200 }), text, credit: clean(row.contributor_name) || clean(row.contributor_slug),
+    title: redactGroupText(row.subject, { maxLength: 200 }), text, credit: creditFor(row.contributor_slug, row.contributor_name) || clean(row.contributor_slug), creatorSlug: clean(row.contributor_slug),
     source: category ? GROUP_SOURCE_CHANNELS[category] : "מייל", category, arrivalAt: row.created_at,
   };
 }
@@ -62,7 +73,7 @@ export function hubItem(raw) {
   const visibility = mailKind ? (mailProven && raw.visibility === "public" ? "public" : "admin") : VISIBILITY.has(raw.visibility) ? raw.visibility : "admin"; // unknown = most restrictive
   return Object.freeze({
     id: raw.kind + ":" + raw.sourceRef, kind: raw.kind, sourceRef: raw.sourceRef,
-    title: String(raw.title || "").trim(), text: String(raw.text || ""), credit: String(raw.credit || "").trim(),
+    title: String(raw.title || "").trim(), text: String(raw.text || ""), credit: creditFor(raw.creatorSlug, raw.credit),
     source: String(raw.source || "").trim(), arrivalAt: Number.isFinite(Date.parse(raw.arrivalAt)) ? new Date(raw.arrivalAt).toISOString() : null,
     visibility, threadKey: raw.threadKey || null, parentRef: raw.parentRef || null, lang: raw.lang || "he",
     subject: raw.subject || null, mediaRef: raw.mediaRef || null,
