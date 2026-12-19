@@ -6,8 +6,12 @@
 -- then goes through the EXISTING toggle_contribution_reaction ('community-registered-like:on'), and comments become replies to that same root
 -- through the EXISTING add_contribution. No second store, no new reaction mechanism.
 -- Anchor shape: origin community_2029, intent 'תגובה', status approved, parent null, body '' (empty), no author (author_user_id null), media '[]'.
--- OPEN RISK to verify before apply: how community_message_context / community_stream_projection render an empty-body root (the 3,330 + 69 existing
--- empty-body rows suggest it is tolerated). The isolated test cannot replicate those two functions; verify in a read-only SELECT of their definitions first.
+-- FINDING (read-only, 19.12): community_message_context marks a root with an empty body and no media as is_deleted=true, so the existing thread
+-- viewer would show this anchor as a deleted message (replies stay reachable, but the root looks deleted and replying to a deleted parent is refused
+-- by submitDiscussion). community_stream_projection skips empty bodies, so the anchor does NOT leak into the main chat feed (good).
+-- THEREFORE DO NOT APPLY AS IS. Needs one owner decision: (a) view rule: the discussion renders an empty-body, author-less root as a pure reaction
+-- holder (like button + count, replies listed under it; one small change in the view layer, no second store), or (b) a visible marker body.
+-- Recommended: (a). The client already asks for the anchor (ensureLikeAnchor) and shows "not enabled yet" while the function does not exist.
 
 create or replace function public.community_like_anchor_v1(p_target_type text, p_target_id text)
 returns uuid language plpgsql security definer set search_path to 'public','pg_temp' as $$
