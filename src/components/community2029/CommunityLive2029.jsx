@@ -111,7 +111,7 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, portr
   </Link></div>;
 }
 
-function LiveLike({ row, readOnly = false }) {
+export function LiveLike({ row, readOnly = false }) {
   const { isAdmin } = useAuth();
   const chatMessage = row.origin === "openweb" || row.origin === "community_2029";
   const repeatable = PUBLIC_READING_PRODUCTION_ARTIFACT && chatMessage;

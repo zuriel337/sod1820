@@ -99,15 +99,65 @@ test("cipher navigation rechecks the library instead of trusting router state or
       [{...row,status:"pending",self_published:true}],[{...row,slug:"other"}]]) assert.equal(await read(rows),null);
 });
 
-test("like on a message without comments: server anchor through the existing mechanism, missing function writes nothing", async () => {
-  const {ensureLikeAnchor}=await import("../src/lib/community/communityDiscussion2029.js");
+test("like on a message without comments: invisible technical anchor through the existing toggle, missing function writes nothing", async () => {
+  const {ensureLikeAnchor,likeFirstMessage}=await import("../src/lib/community/communityDiscussion2029.js");
   const calls=[]; const anchor="22222222-2222-4222-8222-222222222222";
-  const ok={rpc:async (n,a)=>{calls.push([n,a]);return {data:anchor};}};
-  assert.deepEqual(await ensureLikeAnchor({type:"inbound_email",id:"12"},ok),{id:anchor});
-  assert.deepEqual(calls,[["community_like_anchor_v1",{p_target_type:"inbound_email",p_target_id:"12"}]]);
+  const ok=(anchored=true)=>({rpc:async (n,a)=>{calls.push([n,a]);return n==="community_like_anchor_v1"?{data:{id:anchor,anchor:anchored}}:{data:{community_likes:1}};}});
+  assert.deepEqual(await ensureLikeAnchor({type:"inbound_email",id:"12"},ok()),{id:anchor,anchor:true});
+  assert.deepEqual(await ensureLikeAnchor({type:"inbound_email",id:"12"},ok(false)),{id:anchor,anchor:false});
+  assert.deepEqual(calls[0],["community_like_anchor_v1",{p_target_type:"inbound_email",p_target_id:"12"}]);
   assert.deepEqual(await ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:null,error:{code:"PGRST202"}})}),{missing:true});
   await assert.rejects(()=>ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:"not-a-uuid"})}));
+  await assert.rejects(()=>ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:{id:"x",anchor:true}})}));
   await assert.rejects(()=>ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:null,error:{code:"42501"}})}));
-  await assert.rejects(()=>ensureLikeAnchor({type:"els",id:"12"},ok),/unknown subject/);
-  await assert.rejects(()=>ensureLikeAnchor({type:"channel_update",id:"11111111-1111-4111-8111-111111111111",root:anchor},ok),/unknown subject/);
+  await assert.rejects(()=>ensureLikeAnchor({type:"els",id:"12"},ok()),/unknown subject/);
+  await assert.rejects(()=>ensureLikeAnchor({type:"channel_update",id:"11111111-1111-4111-8111-111111111111",root:anchor},ok()),/unknown subject/);
+  // A single click: create/find the holder, then exactly one named-like "on" through the existing toggle on the SAME row.
+  calls.length=0;
+  assert.deepEqual(await likeFirstMessage({type:"inbound_email",id:"12"},ok()),{id:anchor,anchor:true});
+  assert.deepEqual(calls.map(c=>c[0]),["community_like_anchor_v1","toggle_contribution_reaction"]);
+  assert.deepEqual(calls[1][1],{p_id:anchor,p_emoji:"👍",p_visitor:"community-registered-like:on"});
+  // A real root already exists: the like goes to that root (anchor:false), no second row is made.
+  calls.length=0;
+  assert.equal((await likeFirstMessage({type:"inbound_email",id:"12"},ok(false))).anchor,false);
+  assert.equal(calls[1][1].p_id,anchor);
+  // Missing server function: nothing is toggled. A failed toggle is an error, never reported as a saved like.
+  calls.length=0;
+  assert.deepEqual(await likeFirstMessage({type:"inbound_email",id:"12"},{rpc:async(n)=>{calls.push(n);return {data:null,error:{code:"PGRST202"}};}}),{missing:true});
+  assert.deepEqual(calls,["community_like_anchor_v1"]);
+  await assert.rejects(()=>likeFirstMessage({type:"inbound_email",id:"12"},{rpc:async(n)=>n==="community_like_anchor_v1"?{data:{id:anchor,anchor:true}}:{data:null,error:{code:"42501"}}}));
+  await assert.rejects(()=>likeFirstMessage({type:"inbound_email",id:"12"},{rpc:async()=>({data:null,error:{message:"community_account_required"}})}),/community_account_required|\[object Object\]|undefined/);
+});
+
+test("the technical anchor is never a message, never a deleted message, and merges into the first real root", async () => {
+  const {readDiscussionRoots,readDiscussionAnchor,mergeLikeAnchor}=await import("../src/lib/community/communityDiscussion2029.js");
+  const mail={type:"inbound_email",id:"12"};
+  const mine=extra=>({id:id(7),parent_id:null,status:"approved",deleted_at:null,thread_hidden_at:null,origin:"community_2029",
+    target_type:"inbound_email",target_id:"12",research_state:"like_anchor",reactions:{community_likes:2},...extra});
+  // Roots: the anchor is excluded even if a server filter were missing; a real root with the same target stays.
+  const real=mine({id:id(8),research_state:"idea",body:"תגובה"});
+  assert.deepEqual((await readDiscussionRoots(mail,fixture([mine(),real]))).ids,[id(8)]);
+  assert.deepEqual((await readDiscussionRoots(mail,fixture([mine()]))).ids,[]);
+  // The query itself asks the database to leave anchors out.
+  const seen=[]; const spy=new Proxy({data:[],error:null},{get(v,k){ if(k==="then")return undefined; return k in v?v[k]:(...a)=>{seen.push([k,...a]);return spy;};}});
+  await readDiscussionRoots(mail,{from:()=>spy});
+  assert.ok(seen.some(c=>c[0]==="neq"&&c[1]==="research_state"&&c[2]==="like_anchor"));
+  // The anchor reader returns only the exact live approved holder: id and reactions, nothing else (no body, no author).
+  assert.deepEqual(await readDiscussionAnchor(mail,fixture([mine()])),{id:id(7),reactions:{community_likes:2}});
+  for (const patch of [{research_state:"idea"},{deleted_at:"2026-12-19T00:00:00Z"},{thread_hidden_at:"2026-12-19T00:00:00Z"},
+      {status:"pending"},{parent_id:id(9)},{target_id:"13"},{target_type:"channel_update"},{origin:"openweb"}])
+    assert.equal(await readDiscussionAnchor(mail,fixture([mine(patch)])),null,JSON.stringify(patch));
+  assert.equal(await readDiscussionAnchor(mail,{from:()=>({select:()=>{throw Error("x")}})}).catch(()=>"threw"),"threw");
+  assert.equal(await readDiscussionAnchor({...mail,root:id(3)},fixture([mine()])),null);
+  // A comment can never be threaded under the holder.
+  const target={type:"inbound_email",id:"12"};
+  await assert.rejects(submitDiscussion(target,{text:"x",parent:{id:id(9),isDeleted:false},root:id(7)},{...fixture([mine()]),rpc:async()=>({data:[id(7),id(9)],error:null})}));
+  // Merge: the existing server function with the exact target; a failure or a missing function is quiet and reports false.
+  const calls=[];
+  assert.equal(await mergeLikeAnchor(mail,{rpc:async(n,a)=>{calls.push([n,a]);return {data:true,error:null};}}),true);
+  assert.deepEqual(calls,[["community_anchor_merge_v1",{p_target_type:"inbound_email",p_target_id:"12"}]]);
+  assert.equal(await mergeLikeAnchor(mail,{rpc:async()=>({data:false,error:null})}),false);
+  assert.equal(await mergeLikeAnchor(mail,{rpc:async()=>({data:null,error:{code:"PGRST202"}})}),false);
+  assert.equal(await mergeLikeAnchor(mail,{rpc:async()=>{throw Error("network")}}),false);
+  assert.equal(await mergeLikeAnchor({...mail,root:id(3)},{rpc:async()=>{throw Error("not called")}}),false);
 });

@@ -88,18 +88,52 @@ export async function resolveDiscussion(target, client, signal) {
 }
 
 // A like needs a root row (research_contributions holds every reaction). For a message with no comment yet the server returns, or creates,
-// its single approved root (community_like_anchor_v1, signed-in accounts only); the like itself then uses the existing toggle. Until the
-// function exists in the database the result is {missing:true} and nothing is written.
+// ONE invisible technical anchor (research_state "like_anchor", community_like_anchor_v1, signed-in accounts only) or, when a real root already
+// exists, that root ({anchor:false}). The like itself is the existing toggle. Until the function exists in the database the result is {missing:true}.
+// "client" must be the signed-in session client: the anonymous public reader carries no account.
+export const LIKE_ANCHOR = "like_anchor";
+export const DISCUSSION_ORIGIN = POST_COMMENT_ORIGIN;
 export async function ensureLikeAnchor(target, client) {
   if (!known(target) || target.root) throw Error("unknown subject");
   const {data,error} = await client.rpc("community_like_anchor_v1",{p_target_type:target.type,p_target_id:target.id});
   if (error?.code === "PGRST202") return {missing:true};
-  if (error || !valid(data)) throw error || Error("anchor unavailable");
-  return {id:data};
+  if (error || !valid(data?.id)) throw error || Error("anchor unavailable");
+  return {id:data.id,anchor:data.anchor === true};
+}
+
+// One click: make sure the like-holding row exists, then record the member's like with the existing named-like toggle (idempotent "on").
+export async function likeFirstMessage(target, client) {
+  const held = await ensureLikeAnchor(target,client);
+  if (held.missing) return held;
+  const {error} = await client.rpc("toggle_contribution_reaction",{p_id:held.id,p_emoji:"👍",p_visitor:"community-registered-like:on"});
+  if (error) throw error;
+  return held;
+}
+
+// After the first real comment is published as a root: move the anchor's likes onto that same root. Best effort, idempotent; a failure
+// leaves the anchor in place and is retried the next time the discussion opens (the anchor is never shown as a message).
+export async function mergeLikeAnchor(target, client) {
+  if (!known(target) || target.root) return false;
+  try {
+    const {data,error} = await client.rpc("community_anchor_merge_v1",{p_target_type:target.type,p_target_id:target.id});
+    return !error && data === true;
+  } catch { return false; }
+}
+
+// The anchor exists only to hold likes. Its row is read for the like control, never rendered as a message and never as a deleted one.
+export async function readDiscussionAnchor(target, client) {
+  if (!known(target) || target.root) return null;
+  const {data,error} = await client.from("research_contributions").select("id,reactions,origin,target_type,target_id,parent_id,research_state,status,deleted_at,thread_hidden_at")
+    .eq("origin",POST_COMMENT_ORIGIN).eq("research_state",LIKE_ANCHOR).eq("target_type",target.type).eq("target_id",target.id)
+    .eq("status","approved").is("parent_id",null).is("deleted_at",null).is("thread_hidden_at",null).limit(1);
+  if (error || !Array.isArray(data)) return null;
+  const row = data[0];
+  return row && visible(row) && row.research_state === LIKE_ANCHOR && row.origin === POST_COMMENT_ORIGIN && row.target_type === target.type
+    && row.target_id === target.id && row.parent_id === null ? {id:row.id,reactions:row.reactions && typeof row.reactions === "object" ? row.reactions : {}} : null;
 }
 
 const visible = row => valid(row?.id) && row.status === "approved" && row.deleted_at === null && row.thread_hidden_at === null;
-const fields = "id,parent_id,origin,target_type,target_id,status,deleted_at,thread_hidden_at";
+const fields = "id,parent_id,origin,target_type,target_id,status,deleted_at,thread_hidden_at,research_state";
 function approved(client, target, origin) {
   return client.from("research_contributions")
     .select(fields + (origin === "els" ? ",body,author_name,author_user_id,created_at" : ""))
@@ -113,10 +147,10 @@ export async function readDiscussionRoots(target, client, offset = 0) {
   if (target.root && !valid(target.root)) throw Error("invalid linked thread");
   if (target.root) return { ids:[target.root], more:false };
   const { data, error } = await approved(client,target,POST_COMMENT_ORIGIN)
-    .eq("target_id",target.id).is("parent_id",null)
+    .eq("target_id",target.id).is("parent_id",null).neq("research_state",LIKE_ANCHOR)
     .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+ROOT_PAGE);
   if (error || !Array.isArray(data)) throw error || Error("discussion unavailable");
-  const rows = data.slice(0,ROOT_PAGE).filter(row => visible(row) && row.origin === POST_COMMENT_ORIGIN
+  const rows = data.slice(0,ROOT_PAGE).filter(row => visible(row) && row.research_state !== LIKE_ANCHOR && row.origin === POST_COMMENT_ORIGIN
     && row.target_type === target.type && row.target_id === target.id && row.parent_id === null);
   return { ids:[...new Set(rows.map(row => row.id))], more:data.length > ROOT_PAGE };
 }
@@ -170,7 +204,7 @@ export async function submitDiscussion(target, { text, parent, root }, client) {
       const {data,error} = await approved(client,target,POST_COMMENT_ORIGIN)
         .eq("target_id",target.id).eq("id",root).is("parent_id",null).limit(1);
       const row = data?.[0];
-      if (error || !visible(row) || row.id !== root || row.target_id !== target.id
+      if (error || !visible(row) || row.research_state === LIKE_ANCHOR || row.id !== root || row.target_id !== target.id
           || row.target_type !== target.type || row.origin !== POST_COMMENT_ORIGIN || row.parent_id !== null) throw Error("wrong subject");
     }
     await readDiscussionRoot(root,client);
