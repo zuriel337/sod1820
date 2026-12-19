@@ -1,3 +1,5 @@
+// View only (royal design period): renders view-models from communityGroupStream2029.js with canonical tokens; no data access rules,
+// palette, cards or animation of its own. Class names and data-* attributes are the hooks for the royal visual language.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
@@ -5,7 +7,7 @@ import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { GroupMessageText, GroupSourceCreator, GroupSourceMedia } from "../research/GroupSourceMeta2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
-import { GROUP_REVIEW_ENTRY, groupReviewLocation, REALITY, STREAM_SOURCES, sourceKey, selectGroupRows, groupFocus, loadStreamPage, streamWindow, readCommunityOccurrence, sourceReturnHref } from "../../lib/community/communityGroupStream2029.js";
+import { GROUP_REVIEW_ENTRY, groupReviewLocation, REALITY, STREAM_SOURCES, sourceKey, selectGroupRows, replyContext, groupFocus, loadStreamPage, streamWindow, readCommunityOccurrence, sourceReturnHref } from "../../lib/community/communityGroupStream2029.js";
 import { splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
@@ -97,7 +99,7 @@ function SourceContext({item}) {
   </div>;
 }
 
-function GroupMessage({item, choose, focused, parent}) {
+function GroupMessage({item, choose, focused, reply}) {
   const {openNumber} = use2029Shell();
   const [open,setOpen] = useState(false);
   const ref = useRef(null);
@@ -121,8 +123,7 @@ function GroupMessage({item, choose, focused, parent}) {
         <time dateTime={item.arrivalAt} aria-label={"התקבל בשעה "+clock.format(new Date(item.arrivalAt))}>{clock.format(new Date(item.arrivalAt))}</time>
       </div>
       <button className="group-name" onClick={()=>choose(group)} aria-label={"סינון לפי "+item.sourceGroupLabel}>{item.sourceGroupLabel}</button>
-      {mail && parent && <p className="group-reply" data-reply-to={parent.sourceRef}>בתגובה ל{parent.creator}: <q>{parent.fullText.slice(0,90)}</q></p>}
-      {mail && item.parentRef && !parent && <p className="group-reply">תגובה בשרשור</p>}
+      {reply && <p className="group-reply" data-reply-to={reply.parentRef}>{reply.creator ? <>בתגובה ל{reply.creator}: <q>{reply.excerpt}</q></> : "תגובה בשרשור"}</p>}
       <div className="group-body">
         {mail && item.subject && <strong className="group-subject" dir="auto">{item.subject}</strong>}
         {item.fullText && <p dir="auto">{splitMessageLinks(item.fullText).map((part,index)=>part.link
@@ -272,7 +273,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
       const date=bilingualDateLabel(item.arrivalAt);
       return <React.Fragment key={item.findingRef || item.sourceRef}>
         {(!i || date !== bilingualDateLabel(rows[i-1].arrivalAt)) && <h2 className="group-date">{date}</h2>}
-        <GroupMessage item={item} choose={choose} parent={item.parentRef ? bySource.get(item.parentRef) : undefined}/>
+        <GroupMessage item={item} choose={choose} reply={replyContext(item,bySource)}/>
       </React.Fragment>;
     })}
     <footer className="group-tail" aria-live="polite">

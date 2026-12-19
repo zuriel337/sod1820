@@ -4,6 +4,9 @@ import { NOW_PUBLIC_CHANNELS_2029, publicChannelToSystemItem, publicNowMediaKind
 import { GROUP_SOURCE_CHANNELS, redactGroupText, fetchGroupSourceArrivals } from "../research/worldGroupSource.js";
 import { channelUpdateOccurrenceId } from "../research/worldContributorSourceLocator.js";
 
+// LAYERS (337, royal design period): data = the RPC readers and mappers in this file and communityHub2029.js; logic = eligibility,
+// selection, cursors, reply context, discussion subjects (no markup, no colour); view = CommunityGroupStream2029.jsx, which only
+// renders these view-models with the canonical r29/s29 tokens. A visual language is applied to the view without touching this file.
 // The HTTP return URL from Vercel cannot carry the original fragment by itself.
 // Keep the preview selection in the query, yielding to all chat-specific targets.
 export const GROUP_REVIEW_ENTRY = "?review=groups#groups";
@@ -39,6 +42,14 @@ export function mailRowEligible(item) {
   return item?.sourceKind === "mail_message" && item.publicState === "community_mail_proven"
     && /^inbound_emails:\d{1,12}$/.test(item.sourceRef || "") && Boolean(item.fullText) && Boolean(item.creator)
     && Number.isFinite(Date.parse(item.arrivalAt));
+}
+
+// View-model for a reply (pure data, no markup): the parent's credit and a short excerpt when the parent is among the loaded rows,
+// otherwise only the fact that this is a reply inside a thread. The view renders it; the royal layer styles it.
+export function replyContext(item, loaded) {
+  if (item?.sourceKind !== "mail_message" || !item.parentRef) return null;
+  const parent = loaded.get(item.parentRef);
+  return parent ? {parentRef:item.parentRef, creator:parent.creator, excerpt:parent.fullText.slice(0,90)} : {parentRef:item.parentRef, creator:null, excerpt:null};
 }
 
 export function selectGroupRows(rows, group = "", query = "", oldest = false) {

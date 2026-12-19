@@ -263,3 +263,13 @@ test("a mail row cannot be forged into the stream and opens a discussion only th
     assert.equal(mailRowEligible(bad),false); assert.equal(sourceSubject(bad),null);
   }
 });
+
+test("reply context is a pure view-model: parent excerpt when loaded, thread fact otherwise, nothing for non-mail", async () => {
+  const {replyContext}=await import("../src/lib/community/communityGroupStream2029.js");
+  const parent={sourceRef:"inbound_emails:1",sourceKind:"mail_message",creator:"ציון",fullText:"x".repeat(200)};
+  const reply={sourceKind:"mail_message",parentRef:"inbound_emails:1"};
+  assert.deepEqual(replyContext(reply,new Map([[parent.sourceRef,parent]])),{parentRef:"inbound_emails:1",creator:"ציון",excerpt:"x".repeat(90)});
+  assert.deepEqual(replyContext(reply,new Map()),{parentRef:"inbound_emails:1",creator:null,excerpt:null});
+  assert.equal(replyContext({sourceKind:"group_message"},new Map()),null);
+  assert.equal(replyContext({sourceKind:"mail_message"},new Map()),null);
+});
