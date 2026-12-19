@@ -1,14 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { applySeo } from "../../lib/seo.js";
-import { HUB_FILTERS, HUB_KINDS, STREAM_REASONS, hubItem, selectHub, streamCandidate, threadMails } from "../../lib/community/communityHub2029.js";
+import { HUB_FILTERS, HUB_KINDS, MAIL_BLOCKERS, STREAM_REASONS, mailPublicPath, hubItem, selectHub, streamCandidate, threadMails } from "../../lib/community/communityHub2029.js";
 import "./communityHub2029.css";
 
 // Fictional design fixtures. They are never ingested, persisted or treated as canonical sources.
 const FIXTURES = [
-  { kind: "group_message", sourceRef: "example:g1", title: "קבוצת מחקר", text: "דוגמה: שאלה על קשר בין שני מספרים.", credit: "נועה", source: "קבוצה", arrivalAt: "2026-12-18T09:10:00Z", visibility: "members" },
+  { kind: "group_message", groupProof: true, state: "private", sourceRef: "example:g1", title: "קבוצת מחקר", text: "דוגמה: שאלה על קשר בין שני מספרים.", credit: "נועה", source: "קבוצה", arrivalAt: "2026-12-18T09:10:00Z", visibility: "members" },
   { kind: "channel_update", sourceRef: "example:c1", title: "עדכון ערוץ", text: "דוגמה: עדכון ציבורי מהערוץ.", credit: "הערוץ", source: "ערוץ", arrivalAt: "2026-12-18T08:00:00Z", visibility: "public" },
-  { kind: "mail_message", sourceRef: "example:m1", title: "מייל מחקרי", text: "דוגמה: פתיחת שרשור.", credit: "אורי", source: "מייל", arrivalAt: "2026-12-17T10:00:00Z", visibility: "admin" },
-  { kind: "mail_message", sourceRef: "example:m2", parentRef: "example:m1", title: "תגובה במייל", text: "דוגמה: המשך השרשור, הורה מוכח.", credit: "מאיה", source: "מייל", arrivalAt: "2026-12-17T12:00:00Z", visibility: "admin" },
+  { kind: "mail_message", mailProjection: "source_email_v1", state: "held", sourceRef: "example:m1", title: "מייל מחקרי", text: "דוגמה: פתיחת שרשור.", credit: "אורי", source: "מייל", arrivalAt: "2026-12-17T10:00:00Z", visibility: "admin" },
+  { kind: "mail_message", state: "held", sourceRef: "example:m2", parentRef: "example:m1", title: "תגובה במייל", text: "דוגמה: המשך השרשור, הורה מוכח.", credit: "מאיה", source: "מייל", arrivalAt: "2026-12-17T12:00:00Z", visibility: "admin" },
   { kind: "recording", sourceRef: "example:r1", mediaRef: "example:media1", title: "הקלטה", text: "דוגמה: הקלטה שנשמרה.", credit: "צוריאל", source: "הקלטה", arrivalAt: "2026-12-16T18:00:00Z", visibility: "public" },
   { kind: "transcript", sourceRef: "example:t1", title: "תמלול", text: "דוגמה: תמלול של ההקלטה.", credit: "צוריאל", source: "תמלול", arrivalAt: "2026-12-16T18:30:00Z", visibility: "public" },
   { kind: "owner_material", sourceRef: "example:o1", title: "חומר שהכנסתי", text: "דוגמה: חומר שהוכנס ידנית.", credit: "צוריאל", source: "הוכנס ידנית", arrivalAt: "2026-12-15T07:00:00Z", visibility: "public" },
@@ -36,6 +36,7 @@ export default function CommunityHub2029() {
     <ul className="hub29-list">{items.map(i => <li key={i.id} className="hub29-item" data-kind={i.kind} data-visibility={i.visibility}>
       <div className="hub29-meta"><b>{HUB_KINDS[i.kind]}</b><span>{i.credit}</span>{i.visibility !== "public" && <em>{i.visibility === "admin" ? "מנהל בלבד" : "חברים"}</em>}</div>
       <h3>{i.title}</h3><p>{i.text}</p>
+      {i.kind === "mail_message" && <p className="hub29-note" data-mail-path>מסלול פרסום לציבור (נפרד מהקבוצות): {mailPublicPath(i).map(b => MAIL_BLOCKERS[b]).join(" · ") || "פנוי"}</p>}
       <button type="button" onClick={() => setPicked(i.id)}>הוספה ידנית לזרם המציאות</button>
       {picked === i.id && result && <p role="status" className="hub29-result">{result.ok ? "אפשר להוסיף: הפריט יקושר לזרם לפי המקור, ללא העלאה מחדש." : STREAM_REASONS[result.reason]}</p>}
     </li>)}</ul>

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { hubItem, hubVisible, selectHub, streamCandidate, threadMails, discussionSubject, hereContext } from "../src/lib/community/communityHub2029.js";
+import { mailPublicPath, hubItem, hubVisible, selectHub, streamCandidate, threadMails, discussionSubject, hereContext } from "../src/lib/community/communityHub2029.js";
 
 const base = { kind: "channel_update", sourceRef: "channel_updates:x", title: "t", text: "body", credit: "c", source: "s", arrivalAt: "2026-12-18T00:00:00Z", visibility: "public" };
 const mk = o => hubItem({ ...base, ...o });
@@ -10,6 +10,7 @@ test("an item needs a known kind and a source; private and held never surface", 
   assert.equal(hubItem({ ...base, sourceRef: "" }), null);
   assert.equal(hubItem({ ...base, state: "private" }), null);
   assert.equal(hubItem({ ...base, state: "held" }), null);
+  assert.equal(hubItem({ ...base, kind: "group_message", state: "held", groupProof: true }), null, "a real hold hides even a proven group row");
   assert.equal(mk({ visibility: "weird" }).visibility, "admin", "unknown visibility is the most restrictive");
 });
 test("permissions only narrow: guests, members, admin", () => {
@@ -50,4 +51,24 @@ test("here-context maps the surface to a scope without side effects", () => {
   assert.equal(hereContext("/world", "?finding=x").subjectRef, "finding:x");
   assert.equal(hereContext("/community", "?group=g").filter, "groups");
   assert.equal(hereContext("/").scope, "site");
+});
+
+test("group source rows: status private is operational and shown when the server proof admits them", () => {
+  const g = o => hubItem({ ...base, kind: "group_message", sourceRef: "channel_updates:g", ...o });
+  assert.ok(g({ state: "private", groupProof: true }), "proven private research_first row is shown");
+  assert.equal(g({ state: "private" }), null, "no server proof, no display");
+  assert.equal(g({ state: "private", groupProof: "true" }), null, "proof must be literally true");
+  assert.equal(g({ groupProof: true, worldFeedWriter: false }).worldFeed, false, "community shows writers outside the four world-feed writers");
+  assert.equal(g({ groupProof: true, worldFeedWriter: true }).worldFeed, true);
+});
+test("emails are admin-only now, with a separate public path and visible blockers", () => {
+  const m = o => hubItem({ ...base, kind: "mail_message", sourceRef: "inbound_emails:1", visibility: "public", ...o });
+  const draft = m({ state: "held", mailProjection: "source_email_v1" });
+  assert.equal(draft.visibility, "admin", "a mail can never be public through the item itself");
+  assert.deepEqual(hubVisible([draft], { member: true }), []);
+  assert.deepEqual(hubVisible([draft], { admin: true }).length, 1);
+  assert.deepEqual(mailPublicPath(draft), ["held", "not-publication-ready"]);
+  assert.deepEqual(mailPublicPath(m({ mailProjection: "source_email_v1", publicationReady: true })), []);
+  assert.deepEqual(mailPublicPath(m({})), ["no-projection", "not-publication-ready"]);
+  assert.equal(streamCandidate(draft, []).reason, "mail-needs-review");
 });

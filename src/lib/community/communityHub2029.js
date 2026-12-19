@@ -20,16 +20,39 @@ const VISIBILITY = new Set(["public", "members", "admin"]);
 // Source, credit and privacy travel with the item. A row without a source reference is not shown at all.
 export function hubItem(raw) {
   if (!raw || typeof raw.sourceRef !== "string" || !raw.sourceRef || !HUB_KINDS[raw.kind]) return null;
-  if (raw.state === "private" || raw.state === "held") return null; // never surfaced, not even to admins here
-  const visibility = VISIBILITY.has(raw.visibility) ? raw.visibility : "admin"; // unknown = most restrictive
+  // Owner decisions 6d29b53a / 295ba439 / 7a384e3a: on a group source row, status "private" is the operational
+  // research_first intake state, not privacy. The server proof (groupProof) is what admits it; only a real hold hides it.
+  const proven = raw.kind === "group_message" && raw.groupProof === true;
+  if (raw.state === "held" && raw.kind !== "mail_message") return null;
+  if (raw.state === "private" && !proven && raw.kind !== "mail_message") return null;
+  // Emails stay admin-only until their own public path is cleared (mailPublicPath); they are visible to the admin now.
+  const visibility = raw.kind === "mail_message" ? "admin" : VISIBILITY.has(raw.visibility) ? raw.visibility : "admin"; // unknown = most restrictive
   return Object.freeze({
     id: raw.kind + ":" + raw.sourceRef, kind: raw.kind, sourceRef: raw.sourceRef,
     title: String(raw.title || "").trim(), text: String(raw.text || ""), credit: String(raw.credit || "").trim(),
     source: String(raw.source || "").trim(), arrivalAt: Number.isFinite(Date.parse(raw.arrivalAt)) ? new Date(raw.arrivalAt).toISOString() : null,
     visibility, threadKey: raw.threadKey || null, parentRef: raw.parentRef || null, lang: raw.lang || "he",
     subject: raw.subject || null, mediaRef: raw.mediaRef || null,
+    // Two separate axes: the community shows every proven, authorized group writer; "worldFeed" only marks the
+    // four writers admitted to the general world stream, and is not a community filter.
+    worldFeed: raw.worldFeedWriter === true,
+    mail: raw.kind === "mail_message" ? Object.freeze({ projection: raw.mailProjection || null, publicationReady: raw.publicationReady === true, held: raw.state === "held", parentProven: Boolean(raw.parentRef) }) : null,
   });
 }
+
+// Public path of an email, separate from groups: it needs its own source_email_v1 projection, a proven parent,
+// no hold and publication_ready. Until then the email is shown to admins only. Returns blockers (empty = clear).
+export function mailPublicPath(item) {
+  if (!item || item.kind !== "mail_message" || !item.mail) return ["not-mail"];
+  const blockers = [];
+  if (!item.mail.projection) blockers.push("no-projection");
+  if (item.mail.held) blockers.push("held");
+  if (!item.mail.publicationReady) blockers.push("not-publication-ready");
+  return blockers;
+}
+export const MAIL_BLOCKERS = Object.freeze({
+  "no-projection": "אין הקרנת מקור", held: "מעוכב", "not-publication-ready": "לא מוכן לפרסום", "not-mail": "אינו מייל",
+});
 
 // Mail threads are grouped only by a proven parent reference, never by subject line or sender.
 export function threadMails(items) {
@@ -72,8 +95,8 @@ export function selectHub(items, { filter = "all", query = "", viewer = {} } = {
 // re-uploaded. This is a dry run: the committed write is a separate, approved server step.
 export function streamCandidate(item, existing = []) {
   if (!item) return { ok: false, reason: "no-item" };
-  if (item.visibility !== "public") return { ok: false, reason: "not-public" };
   if (item.kind === "mail_message") return { ok: false, reason: "mail-needs-review" };
+  if (item.visibility !== "public") return { ok: false, reason: "not-public" };
   if (item.kind === "owner_material" && !item.credit) return { ok: false, reason: "credit-missing" };
   if (!item.sourceRef) return { ok: false, reason: "no-source" };
   const taken = existing.some(e => e.sourceRef === item.sourceRef || (item.mediaRef && e.mediaRef === item.mediaRef));
