@@ -12,7 +12,8 @@ const valid = id => typeof id === "string" && UUID.test(id);
 const subject = (type, id, extra) => valid(id) ? { type, id, ...extra } : null;
 const sourceId = ref => typeof ref === "string" && ref.startsWith("channel_updates:") ? ref.slice("channel_updates:".length) : null;
 const kinds = new Set(["channel_update", "research_object", "els", "inbound_email"]);
-const known = target => kinds.has(target?.type) && valid(target.id);
+const mailId = id => typeof id === "string" && /^\d{1,12}$/.test(id);
+const known = target => kinds.has(target?.type) && (target.type === "inbound_email" ? mailId(target.id) : valid(target.id));
 
 export function findingSubject(row) {
   if (row?.humanGateVerified !== true || !RESEARCH_VERIFIED_PUBLIC_STATUSES.includes(row.publicationState)
@@ -46,7 +47,7 @@ export function catalogSubject(item) {
 // add_contribution already take any target type. Only a "inbound_emails:<uuid>" source reference opens a subject.
 export function mailSubject(ref) {
   const id = typeof ref === "string" && ref.startsWith("inbound_emails:") ? ref.slice("inbound_emails:".length) : null;
-  return subject("inbound_email", id);
+  return mailId(id) ? { type: "inbound_email", id } : null; // the mail id is a bigint kept as text in research_contributions.target_id
 }
 
 export function cipherSubject(id, slug) {

@@ -8,7 +8,7 @@ import { GROUP_SOURCE_CHANNELS, redactGroupText } from "../research/worldGroupSo
 // second copy of the material: "all" is one chronological stream. Zion's mail belongs to "gilui-yomi" (owner, 19.12.2026).
 export const HUB_CATEGORIES = Object.freeze(Object.entries(GROUP_SOURCE_CHANNELS));
 export const COMMUNITY_MAIL_READER = "community_mail_arrivals_v1";
-const MAIL_BASES = new Set(["verified_webhook", "owner_curated_source_email"]);
+const MAIL_BASES = new Set(["verified_webhook", "owner_curated_source_email", "owner_attested_archive"]);
 const clean = v => v == null ? "" : String(v).trim();
 // The site's own identity (contributor "sod1820" and its merged alias, ledger decision 35dc8055) is always shown as "מערכת SOD1820";
 // the owner's personal name is never shown in the community (owner decision 19.12). Content of another writer that merely passed
@@ -23,16 +23,24 @@ export function creditFor(slug, name) {
 }
 // Second line over the server reader: re-redacts, keeps the original thread identifiers, and drops any row without the
 // server's approved-writer slug and a recognised sender basis. An unknown category keeps the mail in the stream, uncategorised.
+export const MAIL_BASIS_LABELS = Object.freeze({
+  verified_webhook: "מייל מאומת", owner_curated_source_email: "מייל מארכיון שנבדק",
+  owner_attested_archive: "ארכיון היסטורי · הכותב אושר, חתימת השולח לא נבדקה",
+});
+const MAIL_ID = /^\d{1,12}$/;
 export function mailRowToHubRaw(row) {
-  if (!row?.id || !clean(row.contributor_slug) || SYSTEM_SLUGS.includes(clean(row.contributor_slug)) || !MAIL_BASES.has(clean(row.proof_basis))) return null;
+  if (!row?.id || !MAIL_ID.test(String(row.id)) || !clean(row.contributor_slug) || SYSTEM_SLUGS.includes(clean(row.contributor_slug)) || !MAIL_BASES.has(clean(row.proof_basis))) return null;
   const text = redactGroupText(row.body, { maxLength: 4000 });
   if (!text) return null;
   const category = Object.hasOwn(GROUP_SOURCE_CHANNELS, clean(row.category)) ? clean(row.category) : null;
+  const ref = id => "inbound_emails:" + id;
   return {
-    kind: "mail_message", mailProof: true, visibility: "public", sourceRef: "inbound_emails:" + row.id,
-    parentRef: row.parent_id ? "inbound_emails:" + row.parent_id : null, threadKey: row.thread_root ? "inbound_emails:" + row.thread_root : null,
+    kind: "mail_message", mailProof: true, visibility: "public", sourceRef: ref(row.id),
+    parentRef: row.parent_id != null && MAIL_ID.test(String(row.parent_id)) ? ref(row.parent_id) : null,
+    threadKey: /^[0-9a-f]{32}$/.test(clean(row.thread_key)) ? clean(row.thread_key) : null,
     title: redactGroupText(row.subject, { maxLength: 200 }), text, credit: creditFor(row.contributor_slug, row.contributor_name) || clean(row.contributor_slug), creatorSlug: clean(row.contributor_slug),
     source: category ? GROUP_SOURCE_CHANNELS[category] : "מייל", category, arrivalAt: row.created_at,
+    proofBasis: clean(row.proof_basis), forwardedBy: row.forwarded_by_name ? creditFor(null, row.forwarded_by_name) : null,
   };
 }
 export async function fetchCommunityMailArrivals({ limit = 20, before = null, rpc } = {}) {
@@ -81,6 +89,8 @@ export function hubItem(raw) {
     // four writers admitted to the general world stream, and is not a community filter.
     worldFeed: raw.worldFeedWriter === true,
     category: Object.hasOwn(GROUP_SOURCE_CHANNELS, raw.category || "") ? raw.category : null,
+    proofBasis: mailKind && MAIL_BASES.has(raw.proofBasis) ? raw.proofBasis : null,
+    forwardedBy: mailKind && raw.forwardedBy ? String(raw.forwardedBy).trim() : null,
     mail: mailKind ? Object.freeze({ proof: mailProven, excluded: raw.mailExcluded === true, legacyHeld: raw.state === "held", parentProven: Boolean(raw.parentRef), projection: raw.mailProjection || null }) : null,
   });
 }
@@ -102,6 +112,8 @@ export const MAIL_BLOCKERS = Object.freeze({
 export function threadMails(items) {
   const byRef = new Map(items.filter(i => i.kind === "mail_message").map(i => [i.sourceRef, i]));
   const rootOf = item => {
+    // The server's opaque thread key also groups replies whose parent is not in the mailbox; otherwise only a proven parent links.
+    if (item.threadKey) return "thread:" + item.threadKey;
     const seen = new Set();
     let cur = item;
     while (cur.parentRef && byRef.has(cur.parentRef) && !seen.has(cur.sourceRef)) { seen.add(cur.sourceRef); cur = byRef.get(cur.parentRef); }
