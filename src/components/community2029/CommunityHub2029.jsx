@@ -7,8 +7,9 @@ import "./communityHub2029.css";
 const FIXTURES = [
   { kind: "group_message", groupProof: true, state: "private", sourceRef: "example:g1", title: "קבוצת מחקר", text: "דוגמה: שאלה על קשר בין שני מספרים.", credit: "נועה", source: "קבוצה", arrivalAt: "2026-12-18T09:10:00Z", visibility: "members" },
   { kind: "channel_update", sourceRef: "example:c1", title: "עדכון ערוץ", text: "דוגמה: עדכון ציבורי מהערוץ.", credit: "הערוץ", source: "ערוץ", arrivalAt: "2026-12-18T08:00:00Z", visibility: "public" },
-  { kind: "mail_message", mailProjection: "source_email_v1", state: "held", sourceRef: "example:m1", title: "מייל מחקרי", text: "דוגמה: פתיחת שרשור.", credit: "אורי", source: "מייל", arrivalAt: "2026-12-17T10:00:00Z", visibility: "admin" },
-  { kind: "mail_message", state: "held", sourceRef: "example:m2", parentRef: "example:m1", title: "תגובה במייל", text: "דוגמה: המשך השרשור, הורה מוכח.", credit: "מאיה", source: "מייל", arrivalAt: "2026-12-17T12:00:00Z", visibility: "admin" },
+  { kind: "mail_message", mailProof: true, sourceRef: "example:m1", title: "מייל מחקרי", text: "דוגמה: פתיחת שרשור של כותב מאושר.", credit: "אורי", source: "מייל", arrivalAt: "2026-12-17T10:00:00Z", visibility: "public" },
+  { kind: "mail_message", mailProof: true, sourceRef: "example:m2", parentRef: "example:m1", title: "תגובה במייל", text: "דוגמה: המשך השרשור, הורה מוכח.", credit: "מאיה", source: "מייל", arrivalAt: "2026-12-17T12:00:00Z", visibility: "public" },
+  { kind: "mail_message", mailProof: true, mailExcluded: true, sourceRef: "example:m3", title: "מייל מוחרג", text: "דוגמה: החרגת פרטיות מפורשת — מנהל בלבד.", credit: "אורי", source: "מייל", arrivalAt: "2026-12-17T13:00:00Z", visibility: "public" },
   { kind: "recording", sourceRef: "example:r1", mediaRef: "example:media1", title: "הקלטה", text: "דוגמה: הקלטה שנשמרה.", credit: "צוריאל", source: "הקלטה", arrivalAt: "2026-12-16T18:00:00Z", visibility: "public" },
   { kind: "transcript", sourceRef: "example:t1", title: "תמלול", text: "דוגמה: תמלול של ההקלטה.", credit: "צוריאל", source: "תמלול", arrivalAt: "2026-12-16T18:30:00Z", visibility: "public" },
   { kind: "owner_material", sourceRef: "example:o1", title: "חומר שהכנסתי", text: "דוגמה: חומר שהוכנס ידנית.", credit: "צוריאל", source: "הוכנס ידנית", arrivalAt: "2026-12-15T07:00:00Z", visibility: "public" },

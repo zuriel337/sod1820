@@ -25,8 +25,13 @@ export function hubItem(raw) {
   const proven = raw.kind === "group_message" && raw.groupProof === true;
   if (raw.state === "held" && raw.kind !== "mail_message") return null;
   if (raw.state === "private" && !proven && raw.kind !== "mail_message") return null;
-  // Emails stay admin-only until their own public path is cleared (mailPublicPath); they are visible to the admin now.
-  const visibility = raw.kind === "mail_message" ? "admin" : VISIBILITY.has(raw.visibility) ? raw.visibility : "admin"; // unknown = most restrictive
+  // Owner decision 19.12.2026: research emails of already-approved writers appear in the public community, in the same
+  // stream and threads as group messages, without per-mail approval. The authority is the SERVER proof (mailProof ===
+  // true: approved writer + verified sender, produced by the public reader), never the client. An explicit privacy
+  // exclusion always wins; an old "held" no longer blocks a proven approved-writer mail. Anything else stays admin-only.
+  const mailKind = raw.kind === "mail_message";
+  const mailProven = mailKind && raw.mailProof === true && raw.mailExcluded !== true;
+  const visibility = mailKind ? (mailProven && raw.visibility === "public" ? "public" : "admin") : VISIBILITY.has(raw.visibility) ? raw.visibility : "admin"; // unknown = most restrictive
   return Object.freeze({
     id: raw.kind + ":" + raw.sourceRef, kind: raw.kind, sourceRef: raw.sourceRef,
     title: String(raw.title || "").trim(), text: String(raw.text || ""), credit: String(raw.credit || "").trim(),
@@ -36,22 +41,21 @@ export function hubItem(raw) {
     // Two separate axes: the community shows every proven, authorized group writer; "worldFeed" only marks the
     // four writers admitted to the general world stream, and is not a community filter.
     worldFeed: raw.worldFeedWriter === true,
-    mail: raw.kind === "mail_message" ? Object.freeze({ projection: raw.mailProjection || null, publicationReady: raw.publicationReady === true, held: raw.state === "held", parentProven: Boolean(raw.parentRef) }) : null,
+    mail: mailKind ? Object.freeze({ proof: mailProven, excluded: raw.mailExcluded === true, legacyHeld: raw.state === "held", parentProven: Boolean(raw.parentRef), projection: raw.mailProjection || null }) : null,
   });
 }
 
-// Public path of an email, separate from groups: it needs its own source_email_v1 projection, a proven parent,
-// no hold and publication_ready. Until then the email is shown to admins only. Returns blockers (empty = clear).
+// Public path of an email (same stream and threads as groups): the server must prove an approved writer and a
+// verified sender, and there must be no explicit privacy exclusion. Returns blockers (empty = shown publicly).
 export function mailPublicPath(item) {
   if (!item || item.kind !== "mail_message" || !item.mail) return ["not-mail"];
   const blockers = [];
-  if (!item.mail.projection) blockers.push("no-projection");
-  if (item.mail.held) blockers.push("held");
-  if (!item.mail.publicationReady) blockers.push("not-publication-ready");
+  if (item.mail.excluded) blockers.push("privacy-excluded");
+  else if (!item.mail.proof) blockers.push("not-approved-writer");
   return blockers;
 }
 export const MAIL_BLOCKERS = Object.freeze({
-  "no-projection": "אין הקרנת מקור", held: "מעוכב", "not-publication-ready": "לא מוכן לפרסום", "not-mail": "אינו מייל",
+  "not-approved-writer": "כותב שאינו ברשימת המאושרים או שולח לא מאומת", "privacy-excluded": "החרגת פרטיות מפורשת", "not-mail": "אינו מייל",
 });
 
 // Mail threads are grouped only by a proven parent reference, never by subject line or sender.

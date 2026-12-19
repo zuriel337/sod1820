@@ -61,14 +61,28 @@ test("group source rows: status private is operational and shown when the server
   assert.equal(g({ groupProof: true, worldFeedWriter: false }).worldFeed, false, "community shows writers outside the four world-feed writers");
   assert.equal(g({ groupProof: true, worldFeedWriter: true }).worldFeed, true);
 });
-test("emails are admin-only now, with a separate public path and visible blockers", () => {
+test("approved-writer emails are public only through the server proof; exclusions and unproven mail stay admin-only", () => {
   const m = o => hubItem({ ...base, kind: "mail_message", sourceRef: "inbound_emails:1", visibility: "public", ...o });
-  const draft = m({ state: "held", mailProjection: "source_email_v1" });
-  assert.equal(draft.visibility, "admin", "a mail can never be public through the item itself");
-  assert.deepEqual(hubVisible([draft], { member: true }), []);
-  assert.deepEqual(hubVisible([draft], { admin: true }).length, 1);
-  assert.deepEqual(mailPublicPath(draft), ["held", "not-publication-ready"]);
-  assert.deepEqual(mailPublicPath(m({ mailProjection: "source_email_v1", publicationReady: true })), []);
-  assert.deepEqual(mailPublicPath(m({})), ["no-projection", "not-publication-ready"]);
-  assert.equal(streamCandidate(draft, []).reason, "mail-needs-review");
+  const unproven = m({ state: "held", mailProjection: "source_email_v1" });
+  assert.equal(unproven.visibility, "admin", "a mail is never public through the client flag alone");
+  assert.deepEqual(hubVisible([unproven], { member: true }), []);
+  assert.equal(hubVisible([unproven], { admin: true }).length, 1);
+  assert.deepEqual(mailPublicPath(unproven), ["not-approved-writer"]);
+  assert.equal(m({ mailProof: "true" }).visibility, "admin", "proof must be literally true");
+  const proven = m({ mailProof: true });
+  assert.equal(proven.visibility, "public");
+  assert.equal(hubVisible([proven], {}).length, 1, "visible to a public viewer in the same stream");
+  assert.deepEqual(mailPublicPath(proven), []);
+  assert.equal(m({ mailProof: true, state: "held" }).visibility, "public", "an old held no longer blocks a proven approved-writer mail");
+  const excluded = m({ mailProof: true, mailExcluded: true });
+  assert.equal(excluded.visibility, "admin", "explicit privacy exclusion always wins");
+  assert.deepEqual(mailPublicPath(excluded), ["privacy-excluded"]);
+  assert.equal(m({ mailProof: true, visibility: "admin" }).visibility, "admin", "the server decides the audience");
+  assert.equal(streamCandidate(proven, []).reason, "mail-needs-review", "promotion to the reality stream stays a separate manual step");
+});
+test("proven mails thread with group-style proven parents and dedupe by source reference", () => {
+  const m = (ref, parentRef) => hubItem({ ...base, kind: "mail_message", sourceRef: ref, parentRef, mailProof: true, visibility: "public", arrivalAt: "2026-12-18T0" + ref.slice(-1) + ":00:00Z" });
+  const items = [m("e1", null), m("e2", "e1"), m("e2", "e1")];
+  assert.equal(selectHub(items, { filter: "mail" }).length, 2);
+  assert.equal(threadMails(items).find(t => t.root === "e1").mails.length, 2);
 });
