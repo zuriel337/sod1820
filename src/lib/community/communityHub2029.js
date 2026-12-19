@@ -1,7 +1,35 @@
 // Royal Community hub (337, stage C continuation). A PROJECTION over existing sources only:
 // no store, no identity, no like or reply mechanism of its own. Discussion identity stays the
 // research_contributions message UUID (communityDiscussion2029.js). Nothing here writes.
-import { cipherSubject, findingSubject, sourceSubject, catalogSubject } from "./communityDiscussion2029.js";
+import { cipherSubject, findingSubject, sourceSubject, catalogSubject, mailSubject } from "./communityDiscussion2029.js";
+import { GROUP_SOURCE_CHANNELS, redactGroupText } from "../research/worldGroupSource.js";
+
+// One community. A category is an INTERNAL source filter (the existing public source groups), never a separate space and never a
+// second copy of the material: "all" is one chronological stream. Zion's mail belongs to "gilui-yomi" (owner, 19.12.2026).
+export const HUB_CATEGORIES = Object.freeze(Object.entries(GROUP_SOURCE_CHANNELS));
+export const COMMUNITY_MAIL_READER = "community_mail_arrivals_v1";
+const MAIL_BASES = new Set(["verified_webhook", "owner_curated_source_email"]);
+const clean = v => v == null ? "" : String(v).trim();
+// Second line over the server reader: re-redacts, keeps the original thread identifiers, and drops any row without the
+// server's approved-writer slug and a recognised sender basis. An unknown category keeps the mail in the stream, uncategorised.
+export function mailRowToHubRaw(row) {
+  if (!row?.id || !clean(row.contributor_slug) || !MAIL_BASES.has(clean(row.proof_basis))) return null;
+  const text = redactGroupText(row.body, { maxLength: 4000 });
+  if (!text) return null;
+  const category = Object.hasOwn(GROUP_SOURCE_CHANNELS, clean(row.category)) ? clean(row.category) : null;
+  return {
+    kind: "mail_message", mailProof: true, visibility: "public", sourceRef: "inbound_emails:" + row.id,
+    parentRef: row.parent_id ? "inbound_emails:" + row.parent_id : null, threadKey: row.thread_root ? "inbound_emails:" + row.thread_root : null,
+    title: redactGroupText(row.subject, { maxLength: 200 }), text, credit: clean(row.contributor_name) || clean(row.contributor_slug),
+    source: category ? GROUP_SOURCE_CHANNELS[category] : "מייל", category, arrivalAt: row.created_at,
+  };
+}
+export async function fetchCommunityMailArrivals({ limit = 20, before = null, rpc } = {}) {
+  const call = rpc || (await import("../supabase.js")).supabase.rpc.bind((await import("../supabase.js")).supabase);
+  const { data, error } = await call(COMMUNITY_MAIL_READER, { p_limit: Math.min(40, Math.max(1, Number(limit) || 20)), p_before: before });
+  if (error) throw error;
+  return (Array.isArray(data) ? data : []).map(mailRowToHubRaw).filter(Boolean).map(hubItem).filter(Boolean);
+}
 
 export const HUB_KINDS = Object.freeze({
   group_message: "הודעת קבוצה", channel_update: "עדכון ערוץ", mail_message: "מייל", recording: "הקלטה",
@@ -41,6 +69,7 @@ export function hubItem(raw) {
     // Two separate axes: the community shows every proven, authorized group writer; "worldFeed" only marks the
     // four writers admitted to the general world stream, and is not a community filter.
     worldFeed: raw.worldFeedWriter === true,
+    category: Object.hasOwn(GROUP_SOURCE_CHANNELS, raw.category || "") ? raw.category : null,
     mail: mailKind ? Object.freeze({ proof: mailProven, excluded: raw.mailExcluded === true, legacyHeld: raw.state === "held", parentProven: Boolean(raw.parentRef), projection: raw.mailProjection || null }) : null,
   });
 }
@@ -82,12 +111,13 @@ export function hubVisible(items, viewer = {}) {
   return items.filter(i => need[i.visibility] <= level);
 }
 
-export function selectHub(items, { filter = "all", query = "", viewer = {} } = {}) {
+export function selectHub(items, { filter = "all", query = "", viewer = {}, category = null } = {}) {
   const kinds = FILTER_KINDS[filter];
   const term = query.trim().toLowerCase();
   const seen = new Map();
   for (const item of hubVisible(items, viewer)) {
     if (kinds && !kinds.includes(item.kind)) continue;
+    if (category && item.category !== category) continue; // internal source filter; the same item, never a copy
     if (term && ![item.title, item.text, item.credit, item.source].some(s => s.toLowerCase().includes(term))) continue;
     seen.set(item.id, item);
   }
@@ -118,6 +148,7 @@ export function discussionSubject(item) {
   if (item.kind === "finding") return findingSubject(item.subject);
   if (item.kind === "cipher") return item.subject ? cipherSubject(item.subject.id, item.subject.slug) : null;
   if (item.kind === "channel_update") return sourceSubject(item.subject) || catalogSubject(item.subject);
+  if (item.kind === "mail_message") return item.mail?.proof && item.visibility === "public" ? mailSubject(item.sourceRef) : null;
   return null; // other kinds show their thread only through an existing, proven root
 }
 

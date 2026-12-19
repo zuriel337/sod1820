@@ -11,7 +11,7 @@ import { appendMessageQuote, appendMessageText } from "./messageFormatting.js";
 const valid = id => typeof id === "string" && UUID.test(id);
 const subject = (type, id, extra) => valid(id) ? { type, id, ...extra } : null;
 const sourceId = ref => typeof ref === "string" && ref.startsWith("channel_updates:") ? ref.slice("channel_updates:".length) : null;
-const kinds = new Set(["channel_update", "research_object", "els"]);
+const kinds = new Set(["channel_update", "research_object", "els", "inbound_email"]);
 const known = target => kinds.has(target?.type) && valid(target.id);
 
 export function findingSubject(row) {
@@ -39,6 +39,14 @@ export function catalogSubject(item) {
       || !item.href?.startsWith("/world?")) return null;
   const refs = new URLSearchParams(item.href.split("?")[1].split("#")[0]).getAll("sourceRef");
   return refs.length === 1 && refs[0] === item.sourceRef ? subject("channel_update",id) : null;
+}
+
+// A proven approved-writer mail (public reader community_mail_arrivals_v1) is discussed through the SAME records as every other
+// item: research_contributions rows with target_type "inbound_email" and the mail id. No new store; the server reader and
+// add_contribution already take any target type. Only a "inbound_emails:<uuid>" source reference opens a subject.
+export function mailSubject(ref) {
+  const id = typeof ref === "string" && ref.startsWith("inbound_emails:") ? ref.slice("inbound_emails:".length) : null;
+  return subject("inbound_email", id);
 }
 
 export function cipherSubject(id, slug) {

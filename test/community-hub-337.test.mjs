@@ -86,3 +86,53 @@ test("proven mails thread with group-style proven parents and dedupe by source r
   assert.equal(selectHub(items, { filter: "mail" }).length, 2);
   assert.equal(threadMails(items).find(t => t.root === "e1").mails.length, 2);
 });
+
+import { mailRowToHubRaw, fetchCommunityMailArrivals, COMMUNITY_MAIL_READER, HUB_CATEGORIES } from "../src/lib/community/communityHub2029.js";
+import { readFileSync } from "node:fs";
+const U1 = "11111111-1111-4111-8111-111111111111", U2 = "22222222-2222-4222-8222-222222222222";
+const row = o => ({ id: U1, subject: "נושא", body: "טקסט מחקרי", created_at: "2026-12-18T10:00:00Z", contributor_slug: "zion-siboni", contributor_name: "ציון סיבוני", category: "gilui-yomi", proof_basis: "verified_webhook", parent_id: null, thread_root: U1, ...o });
+test("mail rows: category gilui-yomi inside one stream, filter is internal, no copy", () => {
+  const a = hubItem(mailRowToHubRaw(row())), b = hubItem(mailRowToHubRaw(row({ id: U2, parent_id: U1, thread_root: U1, category: null })));
+  assert.equal(a.category, "gilui-yomi");
+  assert.equal(a.source, "הגילוי היומי");
+  assert.equal(b.category, null);
+  assert.equal(b.parentRef, "inbound_emails:" + U1);
+  const all = selectHub([a, b], { viewer: {} });
+  assert.equal(all.length, 2, "'all' is one chronological stream");
+  assert.deepEqual(selectHub([a, b], { viewer: {}, category: "gilui-yomi" }).map(i => i.sourceRef), ["inbound_emails:" + U1]);
+  assert.ok(HUB_CATEGORIES.some(([k]) => k === "gilui-yomi"));
+});
+test("mail rows are re-redacted and dropped without writer slug or a recognised basis; unknown category stays uncategorised", () => {
+  const r = mailRowToHubRaw(row({ body: "כתבו ל-a@b.co או 050-123-4567 https://x.example/p" }));
+  assert.ok(!/a@b\.co|050-123|x\.example/.test(r.text), "address, number and link are scrubbed");
+  assert.equal(mailRowToHubRaw(row({ contributor_slug: "" })), null);
+  assert.equal(mailRowToHubRaw(row({ proof_basis: "from_header" })), null);
+  assert.equal(mailRowToHubRaw(row({ category: "made-up" })).category, null);
+  assert.equal(mailRowToHubRaw(row({ body: "   " })), null);
+});
+test("mail discussion subject: only a proven public mail, through the existing message records", () => {
+  const a = hubItem(mailRowToHubRaw(row()));
+  assert.deepEqual(discussionSubject(a), { type: "inbound_email", id: U1 });
+  assert.equal(discussionSubject(hubItem({ ...base, kind: "mail_message", sourceRef: "inbound_emails:" + U1 })), null, "unproven mail opens no discussion");
+});
+test("reader: one RPC, original arguments, mapped through the second line", async () => {
+  const calls = [];
+  const rpc = async (name, args) => { calls.push([name, args]); return { data: [row(), row({ id: U2, contributor_slug: "" })], error: null }; };
+  const items = await fetchCommunityMailArrivals({ limit: 99, rpc });
+  assert.deepEqual(calls, [[COMMUNITY_MAIL_READER, { p_limit: 40, p_before: null }]]);
+  assert.equal(items.length, 1);
+  await assert.rejects(() => fetchCommunityMailArrivals({ rpc: async () => ({ data: null, error: new Error("x") }) }));
+});
+test("final SQL: explicit approval flag (not trusted alone), no public execute, scrubbed output, exclusion honoured", () => {
+  const sql = readFileSync(new URL("../supabase/proposed/20261219000100_community_mail_arrivals_v1_PROPOSAL.sql", import.meta.url), "utf8");
+  assert.match(sql, /mail_public_enabled'\s*,\s*'false'\)\s*=\s*'true'/);
+  assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /trusted/);
+  assert.match(sql, /revoke all on function public\.community_mail_arrivals_v1\(integer, timestamptz\) from public/);
+  assert.match(sql, /grant execute[^;]*to anon, authenticated, service_role/);
+  assert.match(sql, /privacy_exclude/);
+  assert.match(sql, /verified_webhook/);
+  assert.match(sql, /\[דוא״ל\]/);
+  assert.doesNotMatch(sql.replace(/--.*$/gm, ""), /from_email\s*(,|\bas\b)|e\.to_email|body_html|e\.meta\b[^;]*returns/);
+  assert.match(sql, /update public\.contributors[\s\S]*where slug = 'zion-siboni'/);
+  assert.doesNotMatch(sql, /mail-source-ff2e[^\n]*mail_public_enabled/);
+});
