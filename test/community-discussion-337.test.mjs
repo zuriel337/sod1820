@@ -98,3 +98,16 @@ test("cipher navigation rechecks the library instead of trusting router state or
   for (const rows of [[],[row,row],[{...row,id:id(9)}],[{...row,visibility:"private"}],
       [{...row,status:"pending",self_published:true}],[{...row,slug:"other"}]]) assert.equal(await read(rows),null);
 });
+
+test("like on a message without comments: server anchor through the existing mechanism, missing function writes nothing", async () => {
+  const {ensureLikeAnchor}=await import("../src/lib/community/communityDiscussion2029.js");
+  const calls=[]; const anchor="22222222-2222-4222-8222-222222222222";
+  const ok={rpc:async (n,a)=>{calls.push([n,a]);return {data:anchor};}};
+  assert.deepEqual(await ensureLikeAnchor({type:"inbound_email",id:"12"},ok),{id:anchor});
+  assert.deepEqual(calls,[["community_like_anchor_v1",{p_target_type:"inbound_email",p_target_id:"12"}]]);
+  assert.deepEqual(await ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:null,error:{code:"PGRST202"}})}),{missing:true});
+  await assert.rejects(()=>ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:"not-a-uuid"})}));
+  await assert.rejects(()=>ensureLikeAnchor({type:"inbound_email",id:"12"},{rpc:async()=>({data:null,error:{code:"42501"}})}));
+  await assert.rejects(()=>ensureLikeAnchor({type:"els",id:"12"},ok),/unknown subject/);
+  await assert.rejects(()=>ensureLikeAnchor({type:"channel_update",id:"11111111-1111-4111-8111-111111111111",root:anchor},ok),/unknown subject/);
+});

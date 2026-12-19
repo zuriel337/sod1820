@@ -87,6 +87,17 @@ export async function resolveDiscussion(target, client, signal) {
   return { ...target, root, allowNew: false };
 }
 
+// A like needs a root row (research_contributions holds every reaction). For a message with no comment yet the server returns, or creates,
+// its single approved root (community_like_anchor_v1, signed-in accounts only); the like itself then uses the existing toggle. Until the
+// function exists in the database the result is {missing:true} and nothing is written.
+export async function ensureLikeAnchor(target, client) {
+  if (!known(target) || target.root) throw Error("unknown subject");
+  const {data,error} = await client.rpc("community_like_anchor_v1",{p_target_type:target.type,p_target_id:target.id});
+  if (error?.code === "PGRST202") return {missing:true};
+  if (error || !valid(data)) throw error || Error("anchor unavailable");
+  return {id:data};
+}
+
 const visible = row => valid(row?.id) && row.status === "approved" && row.deleted_at === null && row.thread_hidden_at === null;
 const fields = "id,parent_id,origin,target_type,target_id,status,deleted_at,thread_hidden_at";
 function approved(client, target, origin) {

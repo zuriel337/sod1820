@@ -5,7 +5,7 @@ import { communityActionsLocked } from "../../lib/publicLaunch2029.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { catalogSubject, cipherSubject, findingSubject, readDiscussionRoot, readDiscussionRoots,
-  resolveDiscussion, ROOT_PAGE, sourceSubject, submitDiscussion } from "../../lib/community/communityDiscussion2029.js";
+  ensureLikeAnchor, resolveDiscussion, ROOT_PAGE, sourceSubject, submitDiscussion } from "../../lib/community/communityDiscussion2029.js";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
 import "./communityDiscussion2029.css";
 
@@ -27,6 +27,15 @@ function Conversation({ subject }) {
   const [selected,setSelected] = useState(null);
   const [saved,setSaved] = useState(false);
   const [focusPath,setFocusPath] = useState([]);
+  const [likeState,setLikeState] = useState("");
+  async function likeFirst() {
+    setLikeState("busy");
+    try {
+      const anchor = await ensureLikeAnchor(state.target,client);
+      if (anchor.missing) { setLikeState("missing"); return; }
+      setLikeState(""); setSelected(anchor.id); refresh(v=>v+1);
+    } catch { setLikeState("failed"); }
+  }
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
@@ -74,8 +83,12 @@ function Conversation({ subject }) {
         </React.Suspense>
       </div>
     </> : <p>אין עדיין שיחה ציבורית מקושרת.</p>}
-    {writable && !edit && !row && !target.root && target.allowNew !== false &&
-      <button type="button" className="r29-btn" onClick={()=>setEdit({})}>תגובה חדשה</button>}
+    {writable && !edit && !row && !target.root && target.allowNew !== false && <>
+      <button type="button" className="r29-btn" onClick={()=>setEdit({})}>תגובה חדשה</button>
+      <button type="button" className="r29-btn" disabled={likeState==="busy"} onClick={likeFirst} data-like-first>אהבתי</button>
+      {likeState==="missing" && <small role="status">אפשרות הלייק להודעה ללא תגובות עדיין לא הופעלה בשרת.</small>}
+      {likeState==="failed" && <small role="alert">הלייק לא נשמר. אפשר לנסות שוב.</small>}
+    </>}
     {!writable && <small>בתצוגה זו אפשר לקרוא בלבד.</small>}
     {writable && edit && <React.Suspense fallback={waiting}>
       {edit.parent && <p>בתגובה להודעה של {edit.parent.authorName}{edit.parent.quote && <> · <q>{edit.parent.quote}</q></>}</p>}
