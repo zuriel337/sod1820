@@ -85,9 +85,9 @@ export default function CommunityGroupReview({Chat}) {
 function SourceContext({item}) {
   // The World reader accepts a timestamp only for a proven group source.
   const channel = item.sourceKind==="channel_update";
-  const href = worldChannelOccurrenceHref(item.sourceRef, channel ? {} : {at:item.arrivalAt});
+  const href = item.sourceKind==="mail_message" ? null : worldChannelOccurrenceHref(item.sourceRef, channel ? {} : {at:item.arrivalAt});
   return <div className="group-context">
-    <span>{item.stateLabel}</span>
+    {item.sourceKind!=="mail_message" && <span>{item.stateLabel}</span>}
     <div className="sod29-action-row">
       {href && <Link className="r29-btn is-quiet" to={href} state={{returnTo:sourceReturnHref(item)}}>למקור המדויק<Icon name="back" size={17}/></Link>}
       {channel && item.href && <Link className="r29-btn" to={item.href}>לפרסום המקושר</Link>}
@@ -97,7 +97,7 @@ function SourceContext({item}) {
   </div>;
 }
 
-function GroupMessage({item, choose, focused}) {
+function GroupMessage({item, choose, focused, parent}) {
   const {openNumber} = use2029Shell();
   const [open,setOpen] = useState(false);
   const ref = useRef(null);
@@ -109,18 +109,22 @@ function GroupMessage({item, choose, focused}) {
   }, [focused]);
   const group = sourceKey(item);
   const finding = group === "research";
+  const mail = item.sourceKind === "mail_message";
   function openValue(href) {
     const id = href.split("/").at(-1);
     openNumber({id,type:"number",label:id,href});
   }
-  return <article ref={ref} tabIndex={-1} className="group-message" data-source-ref={item.sourceRef} data-finding-ref={item.findingRef} data-focused={focused || undefined}>
+  return <article ref={ref} tabIndex={-1} className="group-message" data-source-ref={item.sourceRef} data-thread={item.threadKey || undefined} data-finding-ref={item.findingRef} data-focused={focused || undefined}>
     <div className="r29-medal group-symbol" aria-hidden="true"><Icon name={symbols[group]} size={22}/></div>
     <div className="group-copy">
       <div className="group-meta"><GroupSourceCreator item={item} prefix={group===REALITY ? "קרדיט · " : ""}/>
         <time dateTime={item.arrivalAt} aria-label={"התקבל בשעה "+clock.format(new Date(item.arrivalAt))}>{clock.format(new Date(item.arrivalAt))}</time>
       </div>
       <button className="group-name" onClick={()=>choose(group)} aria-label={"סינון לפי "+item.sourceGroupLabel}>{item.sourceGroupLabel}</button>
+      {mail && parent && <p className="group-reply" data-reply-to={parent.sourceRef}>בתגובה ל{parent.creator}: <q>{parent.fullText.slice(0,90)}</q></p>}
+      {mail && item.parentRef && !parent && <p className="group-reply">תגובה בשרשור</p>}
       <div className="group-body">
+        {mail && item.subject && <strong className="group-subject" dir="auto">{item.subject}</strong>}
         {item.fullText && <p dir="auto">{splitMessageLinks(item.fullText).map((part,index)=>part.link
           ? <a key={index} dir="ltr" href={part.link.href} target="_blank" rel="noreferrer noopener">{part.text}</a>
           : <GroupMessageText key={index} text={part.text} onNumber={openValue}/>)}</p>}
@@ -134,7 +138,7 @@ function GroupMessage({item, choose, focused}) {
           <button className="r29-btn" aria-expanded={open} onClick={()=>setOpen(!open)}>
             <Icon name="graph" size={16}/>{open ? "סגירת ההקשר" : "הקשר ושרשור"}
           </button>
-          <span>מקור · טרם נבדק</span>
+          <span>{mail ? item.stateLabel : "מקור · טרם נבדק"}</span>
         </>}
       </div>
       {finding ? <Discussion finding={item}/> : open && <SourceContext item={item}/>}
@@ -192,7 +196,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
       setPage(await loadStreamPage(getPublicResearchClient(),page,group));
     } finally { busy.current = false; setLoading(false); }
   }
-  useEffect(()=>{ if (!page.groups && !page.channel && !page.research) void load(); }, [page]);
+  useEffect(()=>{ if (!page.groups && !page.channel && !page.research && !page.mail) void load(); }, [page]);
   // A previously admitted item can expire while the stream remains open.
   useEffect(()=>{
     const deadlines = [...(page.channel?.rows || []),focus?.item].map(r=>Date.parse(r?.expiresAt)).filter(Number.isFinite);
@@ -219,6 +223,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
     return ()=>{ active=false; };
   }, [hash]);
   const rows = selectGroupRows(windowed.rows,group,query,oldest).filter(row=>row.findingRef || row.sourceRef !== focus?.item?.sourceRef);
+  const bySource = new Map(rows.map(row => [row.sourceRef,row]));
   function choose(key) {
     setGroup(key); setFilters(true);
     if (focus) navigate(pathname+GROUP_REVIEW_ENTRY,{replace:true});
@@ -230,7 +235,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
     <header className="group-heading">
       <div className="group-eyebrow"><Icon name="community" size={18}/>בית הקהילה</div>
       <h1 style={{fontFamily:TYPEFACE.display}}>קהילת הרמז</h1>
-      <p>הודעות מקור וממצאים מהעולם</p>
+      <p>שיח הקהילה, הודעות מקור, מיילים של הכותבים וממצאים מהעולם</p>
     </header>
     {statistics}
     {hash === "#groups" && typeof cipher?.id === "string" && typeof cipher.slug === "string" &&
@@ -267,7 +272,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
       const date=bilingualDateLabel(item.arrivalAt);
       return <React.Fragment key={item.findingRef || item.sourceRef}>
         {(!i || date !== bilingualDateLabel(rows[i-1].arrivalAt)) && <h2 className="group-date">{date}</h2>}
-        <GroupMessage item={item} choose={choose}/>
+        <GroupMessage item={item} choose={choose} parent={item.parentRef ? bySource.get(item.parentRef) : undefined}/>
       </React.Fragment>;
     })}
     <footer className="group-tail" aria-live="polite">

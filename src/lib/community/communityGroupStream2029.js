@@ -33,12 +33,20 @@ export function groupRowEligible(item) {
     && Date.parse(item.arrivalAt) >= Date.parse("2026-11-24T18:52:39Z"));
 }
 
+// A mail row is admitted only when the server reader (community_mail_arrivals_v1) proved the approved writer and a sender basis,
+// and the mapper kept its numeric id. It is one more source in the same stream, never a chat root of its own.
+export function mailRowEligible(item) {
+  return item?.sourceKind === "mail_message" && item.publicState === "community_mail_proven"
+    && /^inbound_emails:\d{1,12}$/.test(item.sourceRef || "") && Boolean(item.fullText) && Boolean(item.creator)
+    && Number.isFinite(Date.parse(item.arrivalAt));
+}
+
 export function selectGroupRows(rows, group = "", query = "", oldest = false) {
   const unique = new Map();
   const now = Date.now();
   const term = query.trim().toLowerCase();
   for (const row of rows) {
-    if (!(groupRowEligible(row) || channelEligible(row,now) || researchEligible(row)) || (group && sourceKey(row)!==group)) continue;
+    if (!(groupRowEligible(row) || channelEligible(row,now) || researchEligible(row) || mailRowEligible(row)) || (group && sourceKey(row)!==group)) continue;
     if (term && ![row.fullText, row.creator, row.sourceGroupLabel].some(s => s?.toLowerCase().includes(term))) continue;
     unique.set(row.findingRef || row.sourceRef, row);
   }
@@ -66,9 +74,11 @@ export function groupCursor(page, previous) {
 // The channel keeps its Now / World identity. It is never proof of group
 // membership, a verified writer, a chat root, or an additional finding.
 export const REALITY = "reality-code";
-export const STREAM_SOURCES = Object.freeze({...GROUP_SOURCE_CHANNELS, [REALITY]:NOW_PUBLIC_CHANNELS_2029[REALITY], research:"ממצאים מהעולם"});
+export const MAIL_SOURCE = "mail";
+export const STREAM_SOURCES = Object.freeze({...GROUP_SOURCE_CHANNELS, [REALITY]:NOW_PUBLIC_CHANNELS_2029[REALITY], research:"ממצאים מהעולם", [MAIL_SOURCE]:"מיילים של הכותבים"});
+// A mail keeps its internal category (Zion: gilui-yomi) in the one stream; uncategorised mail is filtered as "mail".
 export const sourceKey = item => item?.sourceKind === "world_finding" ? "research"
-  : item?.sourceKind === "channel_update" ? item.channel : item?.sourceGroup?.key;
+  : item?.sourceKind === "channel_update" ? item.channel : item?.sourceKind === "mail_message" ? item.sourceGroup?.key || MAIL_SOURCE : item?.sourceGroup?.key;
 
 export function realityItem(row, now = Date.now()) {
   if (row?.channel !== REALITY || row.group_source_intake_public !== false || row.held_at ||
@@ -144,6 +154,25 @@ async function groupsPage(client,before) {
   return {rows:rows.filter(groupRowEligible),cursor};
 }
 
+// Approved writers' mail: the same stream, same keyset as the groups. Before the reader exists in the database (PGRST202 / 404) the
+// mail source is simply empty; any other failure is reported like every other source.
+async function mailPage(client,before) {
+  const {mailRowToHubRaw,COMMUNITY_MAIL_READER,MAIL_BASIS_LABELS} = await import("./communityHub2029.js");
+  const {data,error} = await client.rpc(COMMUNITY_MAIL_READER,{p_limit:40,p_before:before ?? null});
+  if (error && (error.code === "PGRST202" || error.status === 404)) return {rows:[],cursor:null};
+  if (error || !Array.isArray(data)) throw Error("mail page unavailable");
+  const cursor = groupCursor(data,before);
+  const rows = data.map(mailRowToHubRaw).filter(Boolean).map(raw => ({
+    id:"mail:"+raw.sourceRef.split(":")[1], sourceRef:raw.sourceRef, parentRef:raw.parentRef, threadKey:raw.threadKey,
+    sourceKind:"mail_message", publicState:"community_mail_proven", arrivalAt:raw.arrivalAt,
+    sourceGroup:raw.category ? {key:raw.category} : undefined, sourceGroupLabel:raw.category ? STREAM_SOURCES[raw.category] : STREAM_SOURCES[MAIL_SOURCE],
+    subject:raw.title && raw.title !== raw.text ? raw.title : "", fullText:raw.text, creator:raw.credit, creatorSlug:raw.creatorSlug,
+    forwardedBy:raw.forwardedBy, proofBasis:raw.proofBasis,
+    stateLabel:(MAIL_BASIS_LABELS[raw.proofBasis] || "מייל") + (raw.forwardedBy ? " · הועבר על ידי " + raw.forwardedBy : ""),
+  })).filter(mailRowEligible);
+  return {rows,cursor};
+}
+
 // Only the World reader can admit a finding and its source. A finding is a
 // separate activity with its own existing identity, never a second source message.
 function researchEligible(item) {
@@ -171,9 +200,9 @@ async function researchPage(client, cursor) {
 
 // Publish a continuous chronological prefix. Keep the older tail of the
 // faster reader for the next page, or expose it immediately in its own filter.
-const readers = {groups:groupsPage, channel:realityPage, research:researchPage};
+const readers = {groups:groupsPage, channel:realityPage, research:researchPage, mail:mailPage};
 const readerKeys = group => !group ? Object.keys(readers)
-  : [group === "research" ? "research" : group === REALITY ? "channel" : "groups"];
+  : group === "research" ? ["research"] : group === REALITY ? ["channel"] : group === MAIL_SOURCE ? ["mail"] : ["groups","mail"];
 function boundary(key,part) {
   if (!part?.cursor || part.cursor==="blocked") return -Infinity;
   if (key === "research") return Date.parse(part.cursor.createdAt);

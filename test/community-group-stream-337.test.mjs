@@ -103,9 +103,10 @@ test("channel admission rejects held, private, expired, missing and other source
 });
 
 // No other relation, full Now feed, product action or publication call is available here.
-function reader(pages, groups=[]) {
+function reader(pages, groups=[], mail=[]) {
   const calls=[];
-  return {calls, rpc:async name=>{
+  return {calls, rpc:async (name,args)=>{
+    if (name==="community_mail_arrivals_v1") { calls.mailArgs=[...(calls.mailArgs||[]),args]; return {data:mail.shift() || []}; }
     assert.equal(name,"world_group_source_arrivals_v2");
     return {data:groups.shift() || []};
   },from(table) {
@@ -219,11 +220,46 @@ test("a source and the World's admitted finding retain their own identity and li
 
 test("one chronological prefix respects the World cursor and keeps a failed reader retryable", () => {
   const item = realityItem(channelRow());
-  const page = {groups:{rows:[]}, channel:{rows:[item]}, research:{rows:[],cursor:{createdAt:at}}};
+  const page = {groups:{rows:[]}, channel:{rows:[item]}, mail:{rows:[]}, research:{rows:[],cursor:{createdAt:at}}};
   assert.deepEqual(streamWindow(page).rows,[]);
   assert.deepEqual(streamWindow(page).more,["research"]);
   assert.deepEqual(streamWindow(page,REALITY).rows,[item]);
   assert.deepEqual(streamWindow({...page,research:{failed:true}}).more,["research"]);
   assert.deepEqual(streamWindow({...page,research:{rows:[]}}).rows,[item]);
   assert.equal(groupFocus("#groups/"+id+":bad/"+Date.parse(at)),null);
+});
+
+// Approved writers' mail joins the same stream (owner, 19.12): same keyset, same filters, parents shown from loaded rows.
+const mailRow=(id,o={})=>({id,subject:"נושא",body:"גוף ההודעה",created_at:"2026-12-10T10:00:00.000000Z",contributor_slug:"zion-siboni",contributor_name:"ציון סיבוני",category:"gilui-yomi",parent_id:null,thread_key:"a".repeat(32),proof_basis:"verified_webhook",forwarded_by_name:null,...o});
+test("mail rows join the one stream, keep their category, and thank-you replies are shown with their parent", async () => {
+  const {mailRowEligible,loadStreamPage,streamWindow,selectGroupRows}=await import("../src/lib/community/communityGroupStream2029.js");
+  const client=reader([[]],[[]],[[mailRow(2,{body:"תודה!",parent_id:1,created_at:"2026-12-10T11:00:00.000000Z"}),mailRow(1,{category:null,contributor_slug:"lior-shitrit",contributor_name:"ליאור שטרית"})]]);
+  const page=await loadStreamPage(client,{});
+  const rows=selectGroupRows(streamWindow(page).rows);
+  assert.deepEqual(rows.map(r=>r.sourceRef),["inbound_emails:2","inbound_emails:1"]);
+  assert.ok(rows.every(mailRowEligible));
+  assert.equal(rows[0].parentRef,"inbound_emails:1");
+  assert.equal(rows[0].fullText,"תודה!","a short reply is never filtered by value");
+  assert.equal(selectGroupRows(rows,"gilui-yomi").length,1,"the internal category filter");
+  assert.equal(selectGroupRows(rows,"mail").length,1,"uncategorised mail has its own source filter");
+  assert.deepEqual(client.calls.mailArgs,[{p_limit:40,p_before:null}]);
+});
+test("a missing mail reader (before the SQL is applied) is an empty source, any other failure stays retriable", async () => {
+  const {loadStreamPage,streamWindow}=await import("../src/lib/community/communityGroupStream2029.js");
+  const missing={...reader([[]],[[]]),rpc:async name=>name==="community_mail_arrivals_v1"?{data:null,error:{code:"PGRST202"}}:{data:[]}};
+  const ok=await loadStreamPage(missing,{});
+  assert.equal(ok.mail.failed,undefined);
+  const broken={...reader([[]],[[]]),rpc:async name=>name==="community_mail_arrivals_v1"?{data:null,error:{code:"500"}}:{data:[]}};
+  const bad=await loadStreamPage(broken,{});
+  assert.equal(bad.mail.failed,true);
+  assert.equal(streamWindow(bad).failed,true);
+});
+test("a mail row cannot be forged into the stream and opens a discussion only through its numeric mail id", async () => {
+  const {mailRowEligible}=await import("../src/lib/community/communityGroupStream2029.js");
+  const {sourceSubject}=await import("../src/lib/community/communityDiscussion2029.js");
+  const good={sourceKind:"mail_message",publicState:"community_mail_proven",sourceRef:"inbound_emails:12",fullText:"x",creator:"c",arrivalAt:"2026-12-10T10:00:00Z"};
+  assert.deepEqual(sourceSubject(good),{type:"inbound_email",id:"12"});
+  for (const bad of [{...good,publicState:"group_source_message_unverified"},{...good,sourceRef:"inbound_emails:x"},{...good,sourceRef:"channel_updates:12"},{...good,fullText:""},{...good,arrivalAt:"no"}]) {
+    assert.equal(mailRowEligible(bad),false); assert.equal(sourceSubject(bad),null);
+  }
 });

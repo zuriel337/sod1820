@@ -52,10 +52,16 @@ values ('email_writers_public_publication', 'contributor_set', '337_REMEZ_COMMUN
         'ZURIEL', 'applied',
         '{"writers":["zion-siboni","mail-source-ff2e5ab17c204d589c653d29e008cde5","yaniv-levi","avraham-hirsch","r-ca27556fd9014555a78397b627adc123","lior-shitrit","haim-shitrit-new-profile"],"archive_attested":["mail-source-ff2e5ab17c204d589c653d29e008cde5"]}'::jsonb,
         '{"authorization_scope":"EMAIL_RESEARCH_PUBLICATION","accounts_merged":false,"login_account_created":false,"material_transferred":false,"system_identity":"r-b6ce542a2b0747498aba532c886f6de7","decision_refs":["f927f4d9-948a-40f2-9ec3-b305277de75e","2e88561e-5650-4f2e-bb13-f43b673654ed","35dc8055-907e-461a-9c04-999e932f89ab"]}'::jsonb);
--- ROLLBACK (1)+(2): update public.contributors set dossier_settings = dossier_settings - 'mail_public_enabled' - 'mail_public_category' - 'mail_archive_attested' - 'series'
---   where dossier_settings ? 'mail_public_enabled';  update public.contributors set email = null where slug = 'lior-shitrit';
---   delete from public.contributors where source = 'email-approved-20261219';  -- only the new Haim profile, no material attached
---   update public.decision_ledger set status = 'rejected' where decision_type = 'email_writers_public_publication';
+-- ROLLBACK (1)+(2) — touches ONLY the records this package changed (verified 19.12: none of these keys existed on any contributor before; series did not exist):
+--   update public.contributors set dossier_settings = dossier_settings - 'mail_public_enabled' - 'mail_public_category'
+--    where slug in ('zion-siboni','yaniv-levi','avraham-hirsch','r-ca27556fd9014555a78397b627adc123','lior-shitrit')
+--       or id = 'ff2e5ab1-7c20-4d58-9c65-3d29e008cde5' or (source = 'email-approved-20261219' and slug like 'mail-source-%');
+--   update public.contributors set dossier_settings = dossier_settings - 'mail_archive_attested' - 'series'
+--    where id = 'ff2e5ab1-7c20-4d58-9c65-3d29e008cde5';
+--   update public.contributors set email = null where slug = 'lior-shitrit' and email is not null;   -- it had no address before
+--   delete from public.contributors where source = 'email-approved-20261219' and dossier_settings->>'identity_basis' = 'email_sender_owner_approved_20261219'
+--      and user_id is null;   -- the one new Haim profile; run C-checks first that no material is attached to it
+--   update public.decision_ledger set status = 'rejected' where subject_ref = '337_REMEZ_COMMUNITY_MAIL_20261219' and decision_type = 'email_writers_public_publication';
 
 -- (3) Public reader.
 create or replace function public.community_mail_arrivals_v1(p_limit integer default 20, p_before timestamptz default null)
@@ -92,7 +98,7 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
            case when (a.meta->>'verified_webhook') = 'true' then 'verified_webhook'
                 when a.meta ? 'source_email_v1' then 'owner_curated_source_email'
                 when a.meta ? 'raw_from' and cs.dossier_settings->>'mail_archive_attested' = 'true' then 'owner_attested_archive' end basis,
-           case when a.is_fwd then cs.display_name end fwd_by
+           case when a.is_fwd and a.author_id <> a.sender_id then cs.display_name end fwd_by
       from auth a
       join public.contributors ca on ca.id = a.author_id
       join public.contributors cs on cs.id = a.sender_id

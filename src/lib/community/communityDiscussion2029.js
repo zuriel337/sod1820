@@ -1,6 +1,6 @@
 // Stage C is a projection of research_contributions. Subject identity selects
 // roots only. All descendants and reactions still belong to the message UUID.
-import { groupRowEligible, REALITY } from "./communityGroupStream2029.js";
+import { groupRowEligible, mailRowEligible, REALITY } from "./communityGroupStream2029.js";
 import { COMMUNITY_THREAD_UUID as UUID } from "./communityThreadFocus.js";
 import { fetchCommunityMessagePath, fetchCommunityReply, fetchCommunityThread, publishCommunityMessage } from "./communityArchive.js";
 import { RESEARCH_VERIFIED_PUBLIC_STATUSES } from "../research/researchObjectPresentation.js";
@@ -22,6 +22,7 @@ export function findingSubject(row) {
 }
 
 export function sourceSubject(item) {
+  if (mailRowEligible(item)) return mailSubject(item.sourceRef);
   const id = sourceId(item?.sourceRef);
   if (!valid(id)) return null;
   if (groupRowEligible(item)) return subject("channel_update", id, { group:item.sourceGroup.key });
