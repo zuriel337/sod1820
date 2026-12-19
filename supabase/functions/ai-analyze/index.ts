@@ -4536,18 +4536,27 @@ Deno.serve(async (req: Request) => {
         return { error: "provider_unavailable", usage: undefined };
       }
     };
+    // Diagnostics only (337): the guard's violation KEYS (a closed vocabulary such as death / numbers / structure), the stop reason and the
+    // output size of each attempt are kept for the trace. Never the model text, the name, a quote or an evidence phrase.
+    const guardAttempt = (res: any, v: string[]) => ({
+      v: v.filter((k) => /^[a-z_]{1,24}$/.test(k)).slice(0, 8),
+      stop: /^[a-z_]{1,24}$/.test(String(res?.stop_reason || "")) ? String(res.stop_reason) : (res?.error ? "error" : null),
+      out: Number.isFinite(res?.usage?.output_tokens) ? res.usage.output_tokens : null,
+    });
     const callNameGuarded = async (prompt: string) => {
       const first = await nameAttempt(prompt);
       const v1 = nameViolationsOf(first);
-      if (first.error || !v1.length) return { ...first, calls: 1 };
+      const attempts = [guardAttempt(first, v1)];
+      if (first.error || !v1.length) return { ...first, calls: 1, guard: attempts };
       const second = NAME_READING_MAX_MODEL_CALLS > 1 ? await nameAttempt(prompt + nameContentRetryInstruction(v1)) : null;
       const usage = {
         input_tokens: (first.usage?.input_tokens ?? 0) + (second?.usage?.input_tokens ?? 0),
         output_tokens: (first.usage?.output_tokens ?? 0) + (second?.usage?.output_tokens ?? 0),
       };
       const v2 = second ? nameViolationsOf(second) : v1;
-      if (second && !second.error && !v2.length) return { ...second, usage, calls: 2 };
-      return { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1 };
+      if (second) attempts.push(guardAttempt(second, v2));
+      if (second && !second.error && !v2.length) return { ...second, usage, calls: 2, guard: attempts };
+      return { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1, guard: attempts };
     };
     const callSelectedModel = nameReq ? callNameGuarded : callModelRaw;
 
@@ -4588,6 +4597,7 @@ Deno.serve(async (req: Request) => {
           output_tokens: out.usage?.output_tokens ?? null,
           api_calls: (out as any).calls ?? 1,
           latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt)),
+          ...((out as any).guard ? { guard_attempts: (out as any).guard } : {}),
         },
         cost: { certainty: "unknown" },
         replay: {
