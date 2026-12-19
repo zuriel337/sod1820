@@ -68,8 +68,9 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
            lower((regexp_match(e.body_text, '(?:From|מאת)\s*:[^<\n]*<\s*([^>\s]+@[^>\s]+)\s*>', 'i'))[1]) orig_addr
       from public.inbound_emails e
      where coalesce(e.meta->>'privacy_exclude','false') <> 'true'
-       and e.body_text is not null and length(btrim(e.body_text)) > 0
-       and e.body_text !~* '(vcard|wa\.me/|chat\.whatsapp\.com)'
+       -- No value filter: short replies, thanks and greetings are shown. Only a message with neither text nor subject (nothing to show) is skipped.
+       and (length(btrim(coalesce(e.body_text,''))) > 0 or length(btrim(coalesce(e.subject,''))) > 0)
+       and coalesce(e.body_text,'') !~* '(vcard|wa\.me/|chat\.whatsapp\.com)'
   ), sndr as (
     select c.*, (select s.cid from (
              select ct.id cid, 1 pri from public.contributors ct where lower(ct.email) = lower(c.from_email)
@@ -117,7 +118,9 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
   )
   select t.id,
          left(regexp_replace(regexp_replace(t.subject, '(https?://|www\.)\S+', '[קישור]', 'gi'), '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', '[דוא״ל]', 'g'), 200),
-         left(regexp_replace(regexp_replace(regexp_replace(t.body_text,
+         left(regexp_replace(regexp_replace(regexp_replace(
+           -- image-only mails (the message is its subject) show the subject; embedded images are not published here
+           case when length(btrim(coalesce(t.body_text,''))) > 0 then t.body_text else t.subject end,
            '(https?://|www\.)\S+', '[קישור]', 'gi'),
            '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', '[דוא״ל]', 'g'),
            '(\+?\d[\d\s().-]{7,}\d)', '[מספר]', 'g'), 4000),

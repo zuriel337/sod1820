@@ -30,7 +30,8 @@ export const MAIL_BASIS_LABELS = Object.freeze({
 const MAIL_ID = /^\d{1,12}$/;
 export function mailRowToHubRaw(row) {
   if (!row?.id || !MAIL_ID.test(String(row.id)) || !clean(row.contributor_slug) || SYSTEM_SLUGS.includes(clean(row.contributor_slug)) || !MAIL_BASES.has(clean(row.proof_basis))) return null;
-  const text = redactGroupText(row.body, { maxLength: 4000 });
+  // No value filter: a short reply or an image-only mail (the message is its subject) is still part of the conversation.
+  const text = redactGroupText(row.body, { maxLength: 4000 }) || redactGroupText(row.subject, { maxLength: 200 });
   if (!text) return null;
   const category = Object.hasOwn(GROUP_SOURCE_CHANNELS, clean(row.category)) ? clean(row.category) : null;
   const ref = id => "inbound_emails:" + id;

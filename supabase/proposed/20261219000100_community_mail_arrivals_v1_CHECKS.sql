@@ -1,5 +1,5 @@
 -- READ-ONLY post-apply permission and privacy checks for community_mail_arrivals_v1 (task 337). Each query must return the stated value.
--- Run as normal SQL reads; none of them writes. The reader caps one page at 40 rows, so the checks read three pages (120 >= the expected 93)
+-- Run as normal SQL reads; none of them writes. The reader caps one page at 40 rows, so the checks read three pages (120 >= the expected 102)
 -- through the same keyset argument the client uses. A mail whose created_at equals a page boundary is the only way a row could be missed; C13 shows the totals.
 -- Each query that says "uses pages" carries this CTE in front of it (shown once here):
 --   with p1 as (select * from public.community_mail_arrivals_v1(40, null)),
@@ -62,8 +62,8 @@ select count(*) as c11_bad_basis from a where proof_basis not in ('verified_webh
 -- C12 world rules untouched. Expect the same four slugs as before apply.
 select string_agg(slug, ',' order by slug) as c12_world_feed_writers from public.contributors where dossier_settings->>'general_feed_enabled'='true';
 
--- C13 (uses pages) counts per identity after apply (as of 19.12). Expect zion-siboni 36, mail-source-ff2e… 18, lior-shitrit 11, haim (mail-source-<hex>) 16,
--- r-ca27556fd9014555a78397b627adc123 7, avraham-hirsch 4, yaniv-levi 1 = 93; grows only with new verified mail.
+-- C13 (uses pages) counts per identity after apply (as of 19.12). Expect zion-siboni 37, mail-source-ff2e… 26 (the 9 image-only mails now show their subject: no value filter), lior-shitrit 11, haim (mail-source-<hex>) 16,
+-- r-ca27556fd9014555a78397b627adc123 7, avraham-hirsch 4, yaniv-levi 1 = 102; grows only with new verified mail.
 with p1 as (select * from public.community_mail_arrivals_v1(40, null)), p2 as (select * from public.community_mail_arrivals_v1(40, (select min(created_at) from p1))), p3 as (select * from public.community_mail_arrivals_v1(40, (select min(created_at) from p2))), a as (select * from p1 union all select * from p2 union all select * from p3)
 select contributor_slug, count(*) as c13_mails from a group by 1 order by 1;
 

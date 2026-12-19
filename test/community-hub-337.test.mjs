@@ -116,7 +116,9 @@ test("mail rows are re-redacted and dropped without writer slug, valid id or a r
   assert.equal(mailRowToHubRaw(row({ proof_basis: "from_header" })), null);
   assert.equal(mailRowToHubRaw(row({ id: "not-a-number" })), null);
   assert.equal(mailRowToHubRaw(row({ category: "made-up" })).category, null);
-  assert.equal(mailRowToHubRaw(row({ body: "   " })), null);
+  assert.equal(mailRowToHubRaw(row({ body: "   ", subject: "  " })), null, "nothing to show");
+  assert.equal(mailRowToHubRaw(row({ body: "", subject: "תודה רבה" })).text, "תודה רבה", "an image-only mail shows its subject");
+  assert.equal(mailRowToHubRaw(row({ body: "תודה!" })).text, "תודה!", "short thanks are shown: no value filter");
 });
 test("archive and forwarded rows keep honest provenance and the original author's credit", () => {
   const arch = hubItem(mailRowToHubRaw(row({ proof_basis: "owner_attested_archive", contributor_slug: "mail-source-ff2e5ab17c204d589c653d29e008cde5", contributor_name: '"סוד החשמל הרב פיש"' })));
