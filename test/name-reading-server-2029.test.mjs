@@ -327,12 +327,12 @@ test("source: one owner for the boundary (no inline copy), name readings skip me
   const edge = read("supabase/functions/ai-analyze/index.ts");
   assert.doesNotMatch(edge, /const NAME_READING_BLOCKED|function nameReadingViolations|function nameDomainOf/, "the guard lives only in _shared/nameReading.js");
   assert.match(edge, /from "\.\.\/_shared\/nameReading\.js"/);
-  assert.match(edge, /p_flag_key: nameReq \? NAME_READING_FLAG : null/);
+  assert.match(edge, /p_flag_key: nameReq \? NAME_READING_FLAG : numReq \? NUMBER_READING_FLAG : null/);
   assert.match(edge, /if \(kind !== "contact_triage" && !nameReq\)/);
   assert.match(edge, /\(out\.error \|\| nameReq\)\s*\? \{ ok: true, invented: \[\] \}/);
   assert.match(edge, /if \(nameReq && out\.usage\)/);
   assert.match(edge, /stop_reason: data\?\.stop_reason/);
-  assert.match(edge, /const effEngine = nameReq \? "claude" : engine;/);
+  assert.match(edge, /const effEngine = holdReq \? "claude" : engine;/);
   assert.ok(edge.indexOf("parseNameReadingRequest(body)") < edge.indexOf("p_flag_key: nameReq ? NAME_READING_FLAG"), "shape check precedes the gate");
   const shared = read("supabase/functions/_shared/nameReading.js");
   assert.doesNotMatch(shared.replace(/\/\/.*$/gm, ""), /Deno\.|reduce\(|Math\./, "pure module, nothing computed");
@@ -490,7 +490,7 @@ test("quota: one source for the numbers; the policy runs through the existing ga
   const edge = read("supabase/functions/ai-analyze/index.ts");
   assert.match(edge, /nameReadingBudgetKey\(identity\)/);
   assert.match(edge, /nameReq \? nameReadingDailyLimit\(tier\)/);
-  assert.match(edge, /p_identity: nameReadingBudgetKey\(`ip:\$\{ip\}`\),[\s\S]{0,120}p_budget_limit_override: NAME_READING_QUOTA\.guestIpDaily/);
+  assert.match(edge, /p_identity: numReq \? numberReadingBudgetKey\(`ip:\$\{ip\}`\) : nameReadingBudgetKey\(`ip:\$\{ip\}`\),[\s\S]{0,160}p_budget_limit_override: numReq \? NUMBER_READING_QUOTA\.guestIpDaily : NAME_READING_QUOTA\.guestIpDaily/);
   const gateBlock = edge.slice(edge.indexOf('const isCollection = kind === "research"'), edge.indexOf("const wantLong = !!body?.long"));
   assert.equal(gateBlock.includes("await checkQuota("), false, "no parallel quota decision outside the unified gate (scripts/test-server-capability-gate.mjs)");
   assert.match(edge, /function serverClientIp\(req: Request\)/);

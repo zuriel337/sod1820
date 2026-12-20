@@ -28,14 +28,17 @@ test("fact pack passes projected values verbatim, bounded, deduped, no local ari
 });
 
 test("no provider call on render: analyze only inside click handler", () => {
+  // two call sites, one entry point: the closed number-ai-v1 request (Claude) and the existing admin path (Gemini compare / unfit projection).
   const calls = [...comp.matchAll(/analyze\(/g)].length;
-  assert.equal(calls, 1);
+  assert.equal(calls, 2);
   assert.match(comp, /const run = async/);
   for (const m of comp.matchAll(/useEffect\(\(\) => \{[^\n]*\n?[^\n]*\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(/);
 });
 
 test("quick path = Claude fast=true; Gemini compare uses the same fact pack; again reuses contract", () => {
   assert.match(comp, /kind: "number", engine, fast: true, again, facts: pack\.facts/);
+  assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request \}/);
+  assert.match(comp, /const closed = engine === "claude" && pack\.request;/);
   assert.match(comp, /run\("claude"\)/);
   assert.match(comp, /run\("gemini"\)/);
   assert.match(comp, /run\("claude", true\)/);
@@ -76,9 +79,36 @@ test("long mode (owner 19.12.2026): only a registered account on the Claude path
   assert.match(comp, /const longMode = Boolean\(user\?\.id\);/);
   assert.match(comp, /const long = longMode && engine === "claude";/);
   assert.match(comp, /\.\.\.\(long \? \{ long: true \} : \{\}\)/);
-  assert.equal([...comp.matchAll(/long: true/g)].length, 1, "one place only");
+  assert.equal([...comp.matchAll(/long: true/g)].length, 2, "the closed number-ai-v1 call and the existing admin call, both gated by `long`");
   assert.match(comp, /memoKey = `\$\{engine\}\|\$\{long \? "long" : "short"\}\|\$\{packKey\}`/, "a short answer is never served as a long one");
   const lib = readFileSync(new URL("../src/lib/aiAnalysis.js", import.meta.url), "utf8");
   assert.match(lib, /surface, long \} = \{\}\)/);
   assert.match(lib, /\.\.\.\(long \? \{ long: true \} : \{\}\) \}\);/, "inert unless requested");
+});
+
+test("closed number-ai-v1 request: bounded, Hebrew-only free text, registry method keys, no facts text", () => {
+  const p = buildNumberAiFactPack({
+    ...projection,
+    methods: [{ methodKey: "רגיל+מילוי", computedValue: 26 }, { methodKey: "en_ordinal", computedValue: 5 }, { methodKey: "bad key!", computedValue: 3 }, { methodKey: "standard", computedValue: 26 }],
+    connections: [{ kind: "expression", label: "אברהם" }, { kind: "expression", label: "Abraham" }, { kind: "expression", label: "שם 2" }],
+    crossings: [{ partner: "יה", methods: ["standard"] }, { partner: "x!", methods: [] }],
+  });
+  assert.deepEqual(p.request.methods.map((m) => m.key), ["רגיל+מילוי", "en_ordinal"]);
+  assert.deepEqual(p.request.parallels, ["אברהם"]);
+  assert.deepEqual(p.request.crossings, ["יה"]);
+  assert.equal(p.request.root, 26);
+  assert.equal(p.request.expression, "הויה");
+  assert.equal(Object.hasOwn(p.request, "facts"), false);
+  // an unfit projection falls back (request null), it is never repaired
+  assert.equal(buildNumberAiFactPack({ root: "abc", methods: [{ methodKey: "standard", computedValue: 1 }] }).request, null);
+  assert.equal(buildNumberAiFactPack({ root: 26, methods: [{ methodKey: "!!", computedValue: 1 }] }).request, null);
+  assert.equal(buildNumberAiFactPack({ root: 26, expression: "abc", methods: [{ methodKey: "רגיל", computedValue: 1 }] }).request.expression, undefined);
+});
+
+test("guest quota: the note and the registration invitation reuse the existing wording and login link, no new component", () => {
+  assert.match(comp, /ניתן לקבל קריאה אחת ביום\. שובו מחר לקריאה נוספת\./);
+  assert.match(comp, /NUMBER_GUEST_INVITATION/);
+  assert.match(comp, /\/login\?returnTo=/);
+  assert.match(comp, /הירשם בחינם/);
+  assert.doesNotMatch(comp, /^import .*\.css/m);
 });

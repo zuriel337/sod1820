@@ -13,6 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingWantsLong, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences } from "../_shared/numberReading.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -535,7 +536,7 @@ const SYSTEM_NAME_DESTINY =
   "חוקי ברזל:\n" +
   "1. אל תחשב: אל תחבר, תחסיר או תשווה מספרים, ואל תציג מספר שלא סופק (גם לא שארית, הפרש או סכום).\n" +
   "2. הבסיס לקריאה הוא משמעות הביטויים ששווים לשם ולרכיביו — החוט המשותף ביניהם, ומשמעות המילה עצמה בלשון או במקרא רק כשהיא מוכרת ובטוחה. ערכי השיטות הם עובדה והקשר בלבד: אל תסיק תכונה מסוג השיטה או מגודל המספר (לא ״מסתתר גבוה = אדם סגור״).\n" +
-  "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור; אם לא סופקו ביטויים — אמור שאין מספיק חומר לקריאה.\n" +
+  "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. ציטוט הוא ביטוי שלם כלשונו מהרשימה: אל תקצר ביטוי, אל תחלק אותו, ואל תשים מרכאות סביב מילה או ביטוי שאינם ברשימה. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור; אם לא סופקו ביטויים — אמור שאין מספיק חומר לקריאה.\n" +
   "4. הפרד עובדה מפרשנות: שוויון הערך הוא עובדה; אופי וייעוד הם קריאה סמלית־מסורתית — הזמנה למחשבה על נטיות ודרך צמיחה, לא קביעה על אדם ולא ניבוי. נסח בשפת נטייה ואפשרות (״יש בשם רמז ל…״, ״מי שנושא אותו עשוי…״).\n" +
   "5. אופי: כוחות, נטיות ואתגר לצמיחה — האתגר מוצג כהזמנה לצמוח ולא כגזר דין. ייעוד: כיוון של שליחות ברמת ערכים ותפקיד, לא אירועים. מסר: משפט אחד חם שעולה מהחוט המשותף.\n" +
   "6. אסור: תאריכים או אירועים עתידיים מוגדרים; תחזיות על בריאות, מוות, נישואין, ילדים או כסף; סיפור על עברו של אדם מסוים; קביעה שהאדם הוא כך או אחרת. כל שם מקבל יחס חם ומכבד, בלי השוואה בין שמות.\n" +
@@ -551,7 +552,7 @@ function systemNameDomain(domain: { label: string; scope: string }) {
     "חוקי ברזל:\n" +
     "1. אל תחשב: אל תחבר, תחסיר או תשווה מספרים, ואל תציג מספר שלא סופק (גם לא שארית, הפרש או סכום).\n" +
     "2. הבסיס לקריאה הוא משמעות הביטויים ששווים לשם ולרכיביו — החוט המשותף ביניהם. ערכי השיטות הם עובדה והקשר בלבד: אל תסיק תכונה מסוג השיטה או מגודל המספר.\n" +
-    "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור.\n" +
+    "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. ציטוט הוא ביטוי שלם כלשונו מהרשימה: אל תקצר ביטוי, אל תחלק אותו, ואל תשים מרכאות סביב מילה או ביטוי שאינם ברשימה. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור.\n" +
     "4. התחום: " + domain.scope + ". קשר לתחום רק ביטויים שמתחברים אליו באמת. אם אף אחד מהם לא מתחבר — כתוב בשורת התחום שאין עדיין בסיס בביטויים לקריאה בתחום הזה, ואל תמתח ביטוי כדי להתאים.\n" +
     "5. זו קריאה סמלית־מסורתית: הזמנה למחשבה על נטיות ועל דרך צמיחה, לא קביעה על אדם ולא ניבוי. נסח בשפת נטייה ואפשרות (״יש בשם רמז ל…״, ״מי שנושא אותו עשוי…״).\n" +
     "6. גבולות מוחלטים, בכל תחום: בלי בריאות, מחלות או גוף; בלי מוות או אריכות ימים; בלי הריון, ילדים או פוריות; בלי סכומי כסף, עושר או עוני; בלי תאריכים, גילאים או אירועים עתידיים; בלי ניבוי נישואין, גירושין או מפגש עם אדם מסוים; בלי סיפור על עברו של אדם ובלי קביעה שהוא כך או אחרת. ביטוי שנוגע באלה — התעלם ממנו.\n" +
@@ -4195,24 +4196,31 @@ Deno.serve(async (req: Request) => {
       return json({ analysis: null, engine, error: "name_request_required", reading_contract: NAME_READING_CONTRACT });
     }
     const nameReq = nameParsed.ok === true ? nameParsed.request : null;
-    let facts = nameReq ? "" : String(body?.facts || "").slice(0, isCollection ? 3500 : 2000);
-    const again = !!body?.again;
+    // Number-page readings (number-ai-v1): same rule — the closed request is checked BEFORE the gate; the facts text is built here, never read from the client.
+    const numParsed = nameReq ? { legacy: true } : (parseNumberReadingRequest(body) as any);
+    if (numParsed.ok === false) return json({ analysis: null, engine, error: numParsed.error, reading_contract: NUMBER_READING_CONTRACT });
+    const numReq = numParsed.ok === true ? numParsed.request : null;
+    // One flow for both reading families: the quota hold, the address ceiling and the settlement below are shared; only the counter key differs.
+    const holdReq = nameReq || numReq;
+    let facts = numReq ? numReq.facts : nameReq ? "" : String(body?.facts || "").slice(0, isCollection ? 3500 : 2000);
+    const again = numReq ? numReq.again : !!body?.again;
+    if (numReq) subject = numReq.subject;
     if (nameReq) { subject = nameReq.expression; delete body.operation; }   // the structured normalized_reflection lane is a different, legacy request shape
     if (!subject && !facts) return json({ analysis: null, engine, error: "empty" });
     // Provider, model tier and length are fixed for name readings; a direct caller cannot raise cost with engine / fast / long.
-    const effEngine = nameReq ? "claude" : engine;
-    if (nameReq && !ANTHROPIC_KEY) return json({ analysis: null, engine: effEngine, error: "not_configured" });
+    const effEngine = holdReq ? "claude" : engine;
+    if (holdReq && !ANTHROPIC_KEY) return json({ analysis: null, engine: effEngine, error: "not_configured" });
 
     // 📏 מכסת-AI (ai_quota_law) — רק ה-AI *העמוק* (Sonnet, ברירת-מחדל) תחת מכסת 3/יום.
     // ה-AI המהיר (fast=Haiku, דפי-מספר/מחשבון) = מסלול-חינם נדיב (אנטי-לולאה בלבד).
     // מסר-המסע (journey-message) לא עובר כאן כלל → נשאר חינם.
-    const isDeep = nameReq ? false : !body?.fast;
+    const isDeep = holdReq ? false : !body?.fast;
     const resolvedIdentity = await resolveIdentity(req, body);
     const { tier } = resolvedIdentity;
     // Name readings only: resolveIdentity falls back to the client-writable x-forwarded-for when a guest has no visitor id, which would let a guest mint a
     // fresh identity per request. For a name reading the address identity is rebuilt from the platform-set address only (empty ⇒ fails closed below).
     // resolveIdentity itself is shared by every other AI kind and is deliberately left unchanged (their quotas do not change).
-    const identity = nameReq && tier === "anon" && !resolvedIdentity.identity.startsWith("v:")
+    const identity = holdReq && tier === "anon" && !resolvedIdentity.identity.startsWith("v:")
       ? (serverClientIp(req) ? `ip:${serverClientIp(req)}` : "")
       : resolvedIdentity.identity;
     if (kind === "contact_triage" && tier !== "admin") {
@@ -4235,23 +4243,24 @@ Deno.serve(async (req: Request) => {
     const verifiedUserRef = identity.startsWith("u:") ? identity.slice(2) : null;
     const verifiedVisitor = identity.startsWith("v:") ? identity.slice(2) : null;
     // Name readings spend their own daily budget (one unit per request, shared by all four readings and "another angle"); every other kind is unchanged.
-    const nameBudgetKey = nameReq ? nameReadingBudgetKey(identity) : "";
-    if (nameReq && tier !== "admin" && !nameBudgetKey) {
+    const numLong = numReq ? numberReadingWantsLong(numReq, tier) : false;
+    const nameBudgetKey = nameReq ? nameReadingBudgetKey(identity) : numReq ? numberReadingBudgetKey(identity, numLong) : "";
+    if (holdReq && tier !== "admin" && !nameBudgetKey) {
       // No identity at all (no session, no visitor id, no network address): ai_quota_check would allow an unnamed caller, so a name reading fails closed.
       await finishOperationalTrace(activeTrace, "access_filtered", "quota");
-      return json({ analysis: null, engine: effEngine, error: "quota", surface: "name", tier: "anon", used: null, limit: NAME_READING_QUOTA.guest, message: NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
+      return json({ analysis: null, engine: effEngine, error: "quota", surface: numReq ? "number" : "name", tier: "anon", used: null, limit: NAME_READING_QUOTA.guest, message: numReq ? NUMBER_READING_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
     }
-    if (nameReq && tier === "anon" && identity.startsWith("v:") && !serverClientIp(req)) {
+    if (holdReq && tier === "anon" && identity.startsWith("v:") && !serverClientIp(req)) {
       // A guest with a client-chosen visitor id and no platform-set address cannot be bounded per address: fail closed BEFORE any unit is spent.
       await finishOperationalTrace(activeTrace, "access_filtered", "identity_unavailable");
       return json({ analysis: null, engine: effEngine, error: "identity_unavailable", message: "לא ניתן לאמת את מקור הבקשה כרגע. נסו שוב בעוד רגע.", trace_id: activeTrace?.traceId || null }, 200);
     }
-    const budgetIdentity = nameReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
-    const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
+    const budgetIdentity = holdReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
+    const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : numReq ? numberReadingDailyLimit(tier, numLong) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
     const gateArgs = {
       p_capability: `ai-analyze:${kind || "analyze"}`,
       // Name readings are locked server-side through the existing site_flags gate (a missing flag fails closed: unknown_flag).
-      p_flag_key: nameReq ? NAME_READING_FLAG : null,
+      p_flag_key: nameReq ? NAME_READING_FLAG : numReq ? NUMBER_READING_FLAG : null,
       p_required_entitlement: "public",
       p_user_ref: verifiedUserRef,
       p_visitor: verifiedVisitor,
@@ -4262,13 +4271,13 @@ Deno.serve(async (req: Request) => {
     };
     // The service-only wrapper calls the same gate for both keys in one transaction.
     // No extra counter. Neither a rejected guest nor an invalid answer consumes a unit.
-    const ip = nameReq && tier === "anon" && identity.startsWith("v:") ? serverClientIp(req) : null;
+    const ip = holdReq && tier === "anon" && identity.startsWith("v:") ? serverClientIp(req) : null;
     const network = ip ? {
-      p_identity: nameReadingBudgetKey(`ip:${ip}`),
+      p_identity: numReq ? numberReadingBudgetKey(`ip:${ip}`) : nameReadingBudgetKey(`ip:${ip}`),
       p_budget_tier: "anon",
-      p_budget_limit_override: NAME_READING_QUOTA.guestIpDaily,
+      p_budget_limit_override: numReq ? NUMBER_READING_QUOTA.guestIpDaily : NAME_READING_QUOTA.guestIpDaily,
     } : null;
-    const ticket = nameReq && tier !== "admin" ? crypto.randomUUID() : null;
+    const ticket = holdReq && tier !== "admin" ? crypto.randomUUID() : null;
     const gate = ticket
       ? await traceRpc("name_reading_hold_v1", { p_ticket: ticket, p_gate: gateArgs, p_network: network })
       : await traceRpc("fn_capability_execution_gate_v1", gateArgs);
@@ -4326,13 +4335,15 @@ Deno.serve(async (req: Request) => {
         return json({
           analysis: null,
           error: "quota",
-          surface: nameReq ? "name" : isDeep ? "deep" : "fast",
+          surface: nameReq ? "name" : numReq ? "number" : isDeep ? "deep" : "fast",
           tier: q.tier || tier,
           // The shared IP ceiling is a server guard, not the visitor's allowance.
           used: network ? NAME_READING_QUOTA.guest : q.used ?? null,
           limit: network ? NAME_READING_QUOTA.guest : q.limit ?? null,
           message: nameReq
             ? (tier === "anon" ? NAME_READING_QUOTA_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.user)
+            : numReq
+            ? (tier === "anon" ? NUMBER_READING_MESSAGES.anon : NUMBER_READING_MESSAGES.user)
             : isDeep
             ? "הגעת ל-2 ניתוחי-ה-AI המעמיקים שלך להיום. הניתוח המהיר עדיין פתוח — והמכסה המעמיקה מתחדשת מחר."
             : tier === "anon"
@@ -4426,15 +4437,18 @@ Deno.serve(async (req: Request) => {
 
     // ✨ ניתוח עמוק ממוזג ארוך (החלטת צוריאל 14.7): כשהלקוח שולח long=true — אין תקרת-משפטים,
     //    והתקציב מורם. אינרטי לגמרי בלי הדגל (לקוח ישן → התנהגות זהה להיום).
-    const wantLong = !nameReq && !!body?.long;
+    // A number-page reading honours `long` only for a verified registered account or admin (a guest is always short); the legacy shape is unchanged.
+    const wantLong = numReq ? numberReadingWantsLong(numReq, tier) : (!nameReq && !!body?.long);
     // The extra name_lab instruction belongs to the new name reading only (name_request). The legacy name_lab path keeps its original hint byte for byte.
     const hint = (KIND_HINT[kind] || "ניתוח כללי של הנתון שסופק.")
-      + (nameReq?.kind === "name_lab" ? " אם סופקו ביטויים בעלי אותו ערך — נתח מה משותף להם וגזור מסר פרשני קצר על המילה/הביטוי עצמו (לא על אדם), בציטוט מדויק מהרשימה בלבד, בלי לחשב מספרים (גם לא שארית או הפרש)." : "");
+      + (nameReq?.kind === "name_lab" ? " אם סופקו ביטויים בעלי אותו ערך — נתח מה משותף להם וגזור מסר פרשני קצר על המילה/הביטוי עצמו (לא על אדם), בציטוט מדויק מהרשימה בלבד (ביטוי שלם כלשונו, בלי לקצר ובלי מרכאות סביב מילים אחרות), בלי לחשב מספרים (גם לא שארית או הפרש)." : "");
     const nameDomain = nameReq?.kind === "name_domain" ? NAME_DOMAINS[nameReq.domain] : null;
     const lengthRule = nameReq?.kind === "name_destiny"
       ? "כתוב בארבע התוויות (החוט המשותף / אופי / ייעוד / מסר): 2-3 משפטים בכל אחת מהשלוש הראשונות, ומשפט אחד ב״מסר״."
       : nameDomain
       ? `כתוב בשלוש התוויות (החוט המשותף / ${nameDomain.label} / מסר): 2 משפטים בחוט המשותף, 2-3 משפטים בשורת התחום, ומשפט אחד ב״מסר״.`
+      : ((numReq && !wantLong) || (wantLong && tier === "anon"))
+      ? "כתוב ניתוח מלא ומעמיק אך תמציתי — עד כ־450 מילים, ובלי להיעצר באמצע משפט. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות כהעשרה."
       : wantLong
       ? "כתוב ניתוח מלא ומעמיק — אין הגבלת אורך. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות/ההצלבות כהעשרה; תן לרעיון לנשום. אל תמתח באופן מלאכותי ואל תחזור על עצמך — עומק אמיתי, לא אריכות."
       : (isCollection ? "כתוב סינתזה שמחברת בין פריטי האוסף — עד 6 משפטים." : "2-4 משפטים.");
@@ -4451,7 +4465,7 @@ Deno.serve(async (req: Request) => {
     if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
       const mtxStartedAt = new Date().toISOString();
-      const mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), body?.fast ? "site-analyze-fast" : "site-analyze");
+      const mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), (body?.fast || numReq) ? "site-analyze-fast" : "site-analyze");
       const mtxEndedAt = new Date().toISOString();
       await recordOperationalSpan(activeTrace, {
         spanId: mtxSpanId,
@@ -4507,8 +4521,12 @@ Deno.serve(async (req: Request) => {
       structuredReflectionInstruction +
       `\nכתוב ניתוח בעברית לפי חוקי הברזל. ${lengthRule}`;
 
-    const maxTokens = wantLong ? 3200 : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : 400));
-    const model = effEngine === "gemini" ? GEMINI_MODEL : ((nameReq || body?.fast) ? FAST_MODEL : MODEL);
+    // Caps (ZURIEL 20.12.2026): the number-page reading is 1,200 for a guest and for a short reading, 3,200 for a registered long reading. The legacy `long`
+    // shape keeps 3,200 for a verified account but a guest (anon) caller is held to 1,200 — no anonymous caller can reach the long cap by sending long:true.
+    const maxTokens = numReq ? numberReadingMaxTokens(numReq, tier)
+      : wantLong ? (tier === "anon" ? 1200 : 3200)
+      : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : kind === "number" ? 1200 : 400));
+    const model = effEngine === "gemini" ? GEMINI_MODEL : ((holdReq || body?.fast) ? FAST_MODEL : MODEL);
     // Input-bound provenance guard only: subject/facts may originate at the caller boundary.
     // This guard prevents NEW numeric literals in model output; it does not certify caller facts as true.
     const permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts];
@@ -4536,18 +4554,27 @@ Deno.serve(async (req: Request) => {
         return { error: "provider_unavailable", usage: undefined };
       }
     };
+    // Diagnostics only (337): the guard's violation KEYS (a closed vocabulary such as death / numbers / structure), the stop reason and the
+    // output size of each attempt are kept for the trace. Never the model text, the name, a quote or an evidence phrase.
+    const guardAttempt = (res: any, v: string[]) => ({
+      v: v.filter((k) => /^[a-z_]{1,24}$/.test(k)).slice(0, 8),
+      stop: /^[a-z_]{1,24}$/.test(String(res?.stop_reason || "")) ? String(res.stop_reason) : (res?.error ? "error" : null),
+      out: Number.isFinite(res?.usage?.output_tokens) ? res.usage.output_tokens : null,
+    });
     const callNameGuarded = async (prompt: string) => {
       const first = await nameAttempt(prompt);
       const v1 = nameViolationsOf(first);
-      if (first.error || !v1.length) return { ...first, calls: 1 };
+      const attempts = [guardAttempt(first, v1)];
+      if (first.error || !v1.length) return { ...first, calls: 1, guard: attempts };
       const second = NAME_READING_MAX_MODEL_CALLS > 1 ? await nameAttempt(prompt + nameContentRetryInstruction(v1)) : null;
       const usage = {
         input_tokens: (first.usage?.input_tokens ?? 0) + (second?.usage?.input_tokens ?? 0),
         output_tokens: (first.usage?.output_tokens ?? 0) + (second?.usage?.output_tokens ?? 0),
       };
       const v2 = second ? nameViolationsOf(second) : v1;
-      if (second && !second.error && !v2.length) return { ...second, usage, calls: 2 };
-      return { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1 };
+      if (second) attempts.push(guardAttempt(second, v2));
+      if (second && !second.error && !v2.length) return { ...second, usage, calls: 2, guard: attempts };
+      return { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1, guard: attempts };
     };
     const callSelectedModel = nameReq ? callNameGuarded : callModelRaw;
 
@@ -4588,6 +4615,7 @@ Deno.serve(async (req: Request) => {
           output_tokens: out.usage?.output_tokens ?? null,
           api_calls: (out as any).calls ?? 1,
           latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt)),
+          ...((out as any).guard ? { guard_attempts: (out as any).guard } : {}),
         },
         cost: { certainty: "unknown" },
         replay: {
@@ -4607,7 +4635,7 @@ Deno.serve(async (req: Request) => {
         await linkOperationalAiCost(activeTrace, modelSpanId, failedLogId);
       }
       await finishOperationalTrace(activeTrace, modelOutcome, out.error);
-      return json({ analysis: null, engine, model, error: out.error, detail: out.detail, ...(nameReq ? { reading_contract: NAME_READING_CONTRACT } : {}), trace_id: activeTrace?.traceId || null });
+      return json({ analysis: null, engine, model, error: out.error, detail: out.detail, ...(nameReq ? { reading_contract: NAME_READING_CONTRACT } : numReq ? { reading_contract: NUMBER_READING_CONTRACT } : {}), trace_id: activeTrace?.traceId || null });
     }
 
     const firstTokenLogId = await logTokens(
@@ -4690,6 +4718,16 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // A number reading stopped by the output cap is never shown cut in the middle of a sentence; with no complete sentence it fails (no unit is spent).
+    if (numReq && (finalOut as any).stop_reason === "max_tokens") {
+      const whole = completeSentences((finalOut as any).text);
+      if (!whole) {
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "truncated");
+        return json({ analysis: null, engine, model, error: "truncated", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
+      }
+      finalOut = { ...(finalOut as any), text: whole } as any;
+    }
+
     const synthesisSpanId = crypto.randomUUID();
     const synthesisStartedAt = new Date().toISOString();
     const responseRef = activeTrace ? `trace:${activeTrace.traceId}:response` : null;
@@ -4707,6 +4745,13 @@ Deno.serve(async (req: Request) => {
       context_version: mtxVersion,
       // Version handshake (name-reading-v1): present only on a reading built by this server version from server-read evidence.
       // The client refuses any name reading that lacks it, so an older server's generic analysis is never shown as a reading.
+      ...(numReq ? {
+        reading_contract: NUMBER_READING_CONTRACT,
+        reading_kind: "number",
+        reading_domain: null,
+        // The unit this reading spent: the guest invitation appears the moment the guest unit is used (no extra request).
+        reading_quota: { tier, used: gate?.budget?.used ?? null, limit: gate?.budget?.limit ?? numberReadingDailyLimit(tier, numLong) },
+      } : {}),
       ...(nameReq ? {
         reading_contract: NAME_READING_CONTRACT,
         reading_kind: nameReq.kind,
@@ -4748,8 +4793,10 @@ Deno.serve(async (req: Request) => {
     // Construct the exact client envelope first. Every earlier exit releases both holds.
     const ready = json(responseBody);
     if (nameHold) {
-      if (responseBody.reading_contract !== NAME_READING_CONTRACT || responseBody.reading_kind !== nameReq.kind ||
-          (responseBody.reading_domain || "") !== (nameReq.domain || "") || !responseBody.analysis?.trim()) {
+      const contractOk = numReq
+        ? responseBody.reading_contract === NUMBER_READING_CONTRACT && responseBody.reading_kind === "number"
+        : responseBody.reading_contract === NAME_READING_CONTRACT && responseBody.reading_kind === nameReq.kind && (responseBody.reading_domain || "") === (nameReq.domain || "");
+      if (!contractOk || !responseBody.analysis?.trim()) {
         await finishOperationalTrace(activeTrace, "failed_with_reason", "invalid_reading");
         return json({ analysis: null, error: "invalid_reading" });
       }
