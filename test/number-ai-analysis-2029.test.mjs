@@ -70,15 +70,3 @@ test("Hebrew route boundary migration: token match, new migration only, routing 
   assert.doesNotMatch(sql, /routing_enabled/.source ? /update\s+raziel_config|set\s+.*routing_enabled/i : /x/);
   assert.match(read("tests/sql/raziel_route_token_boundary_v1.sql"), /מספר must not match ספר/);
 });
-
-test("long mode (owner 19.12.2026): only a registered account on the Claude path asks for the existing long reading; the guest path is unchanged", () => {
-  assert.match(comp, /const \{ user \} = useAuth\(\);/);
-  assert.match(comp, /const longMode = Boolean\(user\?\.id\);/);
-  assert.match(comp, /const long = longMode && engine === "claude";/);
-  assert.match(comp, /\.\.\.\(long \? \{ long: true \} : \{\}\)/);
-  assert.equal([...comp.matchAll(/long: true/g)].length, 1, "one place only");
-  assert.match(comp, /memoKey = `\$\{engine\}\|\$\{long \? "long" : "short"\}\|\$\{packKey\}`/, "a short answer is never served as a long one");
-  const lib = readFileSync(new URL("../src/lib/aiAnalysis.js", import.meta.url), "utf8");
-  assert.match(lib, /surface, long \} = \{\}\)/);
-  assert.match(lib, /\.\.\.\(long \? \{ long: true \} : \{\}\) \}\);/, "inert unless requested");
-});

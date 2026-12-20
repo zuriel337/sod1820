@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
 import { analyze } from "../../lib/aiAnalysis.js";
-import { useAuth } from "../../lib/AuthContext.jsx";
 import { buildNumberAiFactPack } from "../../lib/research/numberAiFactPack2029.js";
 
 // AI analysis capability on the Number stage (sibling of Raziel) — NOT a second persona.
@@ -11,9 +10,6 @@ const sessionMemo = new Map();
 const ENGINE_LABEL = Object.freeze({ claude: "Claude · מהיר", gemini: "Gemini · השוואה" });
 
 export default function NumberAiAnalysis2029({ projection }) {
-  // Owner decision 19.12.2026: a registered account gets the existing long, deeper reading (server `long` mode, Claude only); a guest keeps the short one.
-  const { user } = useAuth();
-  const longMode = Boolean(user?.id);
   const pack = buildNumberAiFactPack(projection);
   const packKey = pack ? pack.facts : "";
   const [results, setResults] = useState({});
@@ -21,16 +17,15 @@ export default function NumberAiAnalysis2029({ projection }) {
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
   useEffect(() => {
-    setResults({ claude: sessionMemo.get(`claude|${longMode ? "long" : "short"}|${packKey}`) || null, gemini: sessionMemo.get(`gemini|short|${packKey}`) || null });
-  }, [packKey, longMode]);
+    setResults({ claude: sessionMemo.get(`claude|${packKey}`) || null, gemini: sessionMemo.get(`gemini|${packKey}`) || null });
+  }, [packKey]);
   if (!pack) return null;
 
   const run = async (engine, again = false) => {
-    const long = longMode && engine === "claude";
-    const memoKey = `${engine}|${long ? "long" : "short"}|${packKey}`;
+    const memoKey = `${engine}|${packKey}`;
     if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [engine]: sessionMemo.get(memoKey) })); return; }
     setBusy(engine);
-    const out = await analyze({ subject: pack.subject, kind: "number", engine, fast: true, again, facts: pack.facts, ...(long ? { long: true } : {}) });
+    const out = await analyze({ subject: pack.subject, kind: "number", engine, fast: true, again, facts: pack.facts });
     if (out && typeof out === "string") sessionMemo.set(memoKey, out);
     if (alive.current) { setResults((r) => ({ ...r, [engine]: out || false })); setBusy(null); }
   };
