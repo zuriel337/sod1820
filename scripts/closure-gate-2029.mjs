@@ -700,15 +700,28 @@ export function exportDigest(rows) {
   const parts = rows.map(r => ({ id: String(r.id), h: createHash("md5").update(rowDigestText(r), "utf8").digest("hex") })).sort((x, y) => x.id < y.id ? -1 : x.id > y.id ? 1 : x.h < y.h ? -1 : x.h > y.h ? 1 : 0);
   return createHash("md5").update(parts.map(x => x.h).join(""), "utf8").digest("hex");
 }
+// One reviewed pair. The marker belongs to this focused export, not to an arbitrary journal.
+const PACKAGE_RULES = [
+  { id: "deploy_on_request", version: 7, hash: "683bc685d9422fb77cc56d05055658830b6a8da93e2975f356f5ef3ff306d143" },
+  { id: "inter_agent_coordination_law", version: 24, hash: "552e126435fbdfe56b9121468b24d6ce70d6a07e094e4ce0ac0b87aa7c52f317" },
+];
+const POLICY_TAG = "337-" + PACKAGE_RULES.map(r => "v" + r.version).join("-");
+const POLICY_PREFIX = [POLICY_TAG, ...PACKAGE_RULES.map(r => r.hash), ""].join(":");
+function packageMarker(digest) {
+  return POLICY_TAG + ":" + createHash("sha256").update(POLICY_PREFIX + digest, "utf8").digest("hex");
+}
 export function verifyExport(rows) {
   if (!Array.isArray(rows)) return { rows: null };
   const meta = rows.find(r => r && r.task_key === EXPORT_META_KEY);
   if (!meta) return { rows, meta: null };
+  if (rows.filter(r => r?.task_key === EXPORT_META_KEY).length !== 1) return { rows: null, integrity: "mismatch" };
   const body = rows.filter(r => r !== meta);
   const f = String(meta.what_we_did || ""), n = Number((f.match(/(?:^|;)n=(\d+)/) || [])[1]), digest = (f.match(/(?:^|;)digest=([0-9a-f]{32})/) || [])[1];
   let keys = null; try { keys = JSON.parse(meta.open_threads); if (!Array.isArray(keys)) keys = null; } catch { keys = null; }
   if (!Number.isInteger(n) || n !== body.length || !digest || digest !== exportDigest(body) || !keys) return { rows: null, integrity: "mismatch" };
-  return { rows: body, meta: { mode: (f.match(/(?:^|;)mode=(\w+)/) || [])[1] || "focused", keys: new Set(keys), n, at: meta.created_at, policyActive: meta.assignment_scope === "337-v6-v22" } };
+  const policyActive = meta.status === "EXPORT_META" && meta.from_actor === "GATE" && meta.topic === "focused" &&
+    f === `n=${n};digest=${digest};mode=focused` && meta.assignment_scope === packageMarker(digest);
+  return { rows: body, meta: { mode: (f.match(/(?:^|;)mode=(\w+)/) || [])[1] || "focused", keys: new Set(keys), n, at: meta.created_at, policyActive } };
 }
 // A focused export only holds the rows that mention the open work it was built for: a PR or branch it does not know has an unread owner, not "no owner".
 export function exportCoversItems(meta, items) {
@@ -731,10 +744,13 @@ export function readWorklog(file) {
 //   a row that names an open PR or recent branch (the owner record), the recorded approvals and the freeze. It is a superset of what ownerRecord,
 //   activeClaims and the approval gate read, built from the SAME columns, so no overlap the gate could see is dropped.
 export function focusedWorklogQuery({ keys, taskKey = null, policy = false }) {
-  const pair = policy ? "(select case when count(*)=2 and count(distinct rule_id)=2 and bool_and(coalesce((" +
-    "(rule_id='deploy_on_request' and rule_version=6 and encode(sha256(convert_to(description,'UTF8')),'hex')='de2311d0d76d4b80adb05e1b90ef025cb0d0ad7d0af496d534612e22d207d917') or " +
-    "(rule_id='inter_agent_coordination_law' and rule_version=22 and encode(sha256(convert_to(description,'UTF8')),'hex')='85037d630f3e83920415e15b7da0732e556663e2d084bd6b2d5bd0714b9059c4')" +
-    "),false)) then '337-v6-v22' end from public.nodes where type='rule' and is_active and rule_id in ('deploy_on_request','inter_agent_coordination_law'))" : "null";
+  const pins = PACKAGE_RULES.map(r =>
+    `(rule_id='${r.id}' and rule_version=${r.version} and encode(sha256(convert_to(description,'UTF8')),'hex')='${r.hash}')`
+  ).join(" or ");
+  const ids = PACKAGE_RULES.map(r => `'${r.id}'`).join(",");
+  const pair = policy ? `(select case when count(*)=2 and count(distinct rule_id)=2 and bool_and(coalesce((${pins}),false)) ` +
+    `then '${POLICY_TAG}:' || encode(sha256(convert_to('${POLICY_PREFIX}' || d.digest,'UTF8')),'hex') ` +
+    `end from public.nodes where type='rule' and is_active and rule_id in (${ids}))` : "null";
   const list = [...new Set(keys || [])].filter(Boolean).sort();
   const body = WORKLOG_QUERY.split("\n").filter(l => !l.startsWith("--")).join("\n").trim().replace(/;\s*$/, "");
   const taskCond = taskKey ? "x.task_key = $t$" + String(taskKey).replace(/\$/g, "") + "$t$ or " : "";
