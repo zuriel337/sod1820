@@ -570,7 +570,8 @@ export default function HomeComposition2029({
   const livingOwn = useMemo(() => {
     if (!living) return latest;
     const shown = new Set(homeFrontRows(frontFeed?.homeFront || []).map(model => model.id));
-    return postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }).filter(model => !shown.has(model.id));
+    // A reality-stream picture also stays in its own stream below (ZURIEL 21.12.2026: "גם"), where its link focuses the picture.
+    return postLatestModels2029(feed, null, { postsOnly, galleryInHome: true }).filter(model => !shown.has(model.id) || model.item.sourceKind === "gallery_update");
   }, [living, feed, postsOnly, latest, frontFeed]);
   // What the Home's "עדכונים אחרונים" shows right now (its first rows): nothing below repeats it (the cipher window and shelf leave these out).
   const updatesShown = useMemo(() => living ? homeFrontRows(frontFeed?.homeFront || []) : latest.slice(0, HOME_LATEST_FIRST), [living, frontFeed, latest]);
