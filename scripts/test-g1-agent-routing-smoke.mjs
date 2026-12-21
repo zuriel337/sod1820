@@ -144,7 +144,7 @@ test('337 active routes resolve by identity and keep release and transcription b
   assert.match(release, /מאמתים כל ניסיון. אין הרשאה לייצור או לשינוי הרשאות מכוח הפריוויו/);
   assert.match(release, /מחוץ לחבילה תקפה.*אישור מפורש/);
   for (const text of [adapter, readFileSync(resolve(root, 'AGENTS.md'), 'utf8')]) {
-    assert.match(text, /deploy_on_request.?.v6.*inter_agent_coordination_law.{0,80}v22/);
+    assert.match(text, /deploy_on_request.?.v7 .*inter_agent_coordination_law.?.v24 בלבד.*התאמה מלאה של שני הגיבובים/);
     assert.match(text, /docs\/reviews\/approval-337-20261214\/README.md/);
   }
   assert.match(release, /וכן שינוי דגל/);

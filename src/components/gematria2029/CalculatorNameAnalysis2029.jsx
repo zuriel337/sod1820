@@ -32,9 +32,11 @@ const LENSES = Object.freeze({
 });
 export const NAME_ANALYSIS_LENSES = Object.freeze(Object.keys(LENSES));
 const LABEL_LINE = /^([^—\n]{2,24}?)\s+—\s*(.*)$/u;
+// Owner text (19.12.2026): the same clear sentence for a registered account and for a guest whose unit is spent (the guest also gets the sign-up invitation below).
+const QUOTA_NOTE = "ניתן לקבל קריאה אחת ביום. שובו מחר לקריאה נוספת.";
 const FAILURE_NOTE = Object.freeze({
-  quota: "ניתוח קריאת השם להיום נוצל. ניתוח חדש יתאפשר מחר. החישוב עצמו תקין.",
-  quota_guest: "הניתוח ללא הרשמה כבר נוצל. החישוב עצמו תקין.",
+  quota: QUOTA_NOTE,
+  quota_guest: QUOTA_NOTE,
   no_material: "אין עדיין ביטויים ששווים לשם הזה במאגר, ולכן אין על מה לבסס קריאה.",
   contract: "הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין.",
   availability: "היכולת הזו אינה פתוחה כרגע.",
@@ -147,7 +149,7 @@ export default function CalculatorNameAnalysis2029({ expression, selection = nul
       {busy === lens ? `${def.busy}…` : done ? `${def.button} ✓` : `✦ ${def.button}`}
     </button>;
   };
-  return <section className={community ? "sod29-community-calc-panel sod29-community-calc-name-ai" : "sod29-calcpro-ai sod29-calcpro-name-ai"} data-experience-capability="calculator-name-analysis" aria-label="ניתוח שם">
+  return <section className={community ? "sod29-community-calc-panel sod29-community-calc-name-ai" : "sod29-calcpro-ai sod29-calcpro-name-ai"} data-experience-capability="calculator-name-analysis" data-tone={community ? "violet" : undefined} aria-label="ניתוח שם">
     <header>
       <b>{community ? "מה השם אומר?" : "ניתוח שם · רזיאל"}</b>
       <small>{community ? "קריאה סמלית לפי הביטויים ששווים לשם. רצה רק בלחיצה." : "פרשנות על ערכי המנוע, לא תוצאת חישוב. רץ רק בלחיצה."}</small>

@@ -9,6 +9,26 @@
   ],
   "apply_before_deploy": [
     {
+      "rpc": "writer_rank_self_337",
+      "sql": "supabase/proposed/privacy337.sql",
+      "rollback_sql": "supabase/proposed/suspend337.sql",
+      "callers": [
+        "api/contributor-self.js"
+      ],
+      "introduced_by": "337 privacy review 37db3cdd",
+      "deployed_before_sql": "breaks_until_applied"
+    },
+    {
+      "rpc": "writer_rank_public_337",
+      "sql": "supabase/proposed/privacy337.sql",
+      "rollback_sql": "supabase/proposed/suspend337.sql",
+      "callers": [
+        "api/public-contributor-rank.js"
+      ],
+      "introduced_by": "337 privacy review 37db3cdd",
+      "deployed_before_sql": "breaks_until_applied"
+    },
+    {
       "rpc": "push_subscription_upsert_v1",
       "sql": "supabase/proposed/20261106121000_def001b_visitor_id_exposure_step1.sql",
       "rollback_sql": "supabase/proposed/ROLLBACK_20261106121000_def001b.sql",

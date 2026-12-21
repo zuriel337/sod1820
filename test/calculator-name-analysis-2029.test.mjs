@@ -89,11 +89,13 @@ test("mounted once in the Pro calculator, lazy (Speed Law), behind the same acti
   assert.match(page, /selection=\{canonicalSelection\}/);
 });
 
-test("community calculator: lazy, single-name mode only, behind the same action lock as its AI, all four lenses", () => {
+test("community calculator: lazy, single-name mode only, open to the public on its own (not behind the general AI lock), right after the result, all four lenses", () => {
   assert.equal([...community.matchAll(/<CalculatorNameAnalysis2029 /g)].length, 1);
   assert.match(community, /const CalculatorNameAnalysis2029 = lazy\(\(\) => import\("\.\.\/components\/gematria2029\/CalculatorNameAnalysis2029\.jsx"\)\);/);
   assert.doesNotMatch(community, /^import CalculatorNameAnalysis2029/m);
-  assert.match(community, /mode === "name" && !r2 && selected && !model\.actionsLocked/);
+  assert.match(community, /mode === "name" && !r2 && selected && <Suspense/);
+  assert.doesNotMatch(community, /selected && !model\.actionsLocked && <Suspense fallback=\{null\}><CalculatorNameAnalysis2029/);
+  assert.ok(community.indexOf('id="result"') < community.indexOf("<CalculatorNameAnalysis2029 ") && community.indexOf("<CalculatorNameAnalysis2029 ") < community.indexOf("<CommunityEqualsCard2029 key"), "directly after the result, before the equals card");
   assert.match(community, /variant="community"/);
 });
 
@@ -151,4 +153,43 @@ test("NameMultiSearch (legacy name_lab path): both AI calls skip the style-learn
   for (const keep of ["הצע שם מתאים", "קבל סיכום מחקר", "kind: \"name_lab\"", "fast: true"]) assert.ok(multi.includes(keep), keep);
   // The new readings cannot be reached through the legacy path: the two new kinds refuse a request without the contract.
   assert.match(read("supabase/functions/_shared/nameReading.js"), /if \(!raw \|\| typeof raw !== "object" \|\| Array\.isArray\(raw\)\) return \{ ok: false, error: "name_request_required" \};/);
+});
+
+test("public worker admits ONLY the name-reading request shape on ai-analyze; every other body stays admin-only", async () => {
+  const { isPublicNameReadingBody } = await import("../public-reading-deploy/admin-request.js");
+  const { COMMUNITY_CALCULATOR_METHODS } = await import("../src/lib/research/communityCalculatorEquals2029.js");
+  const ok = { kind: "name_lab", again: false, contract: "name-reading-v1", subject: "יוסף", visitor_id: "v1", name_request: { expression: "יוסף", methodKey: "רגיל", domain: "" }, interaction_id: "i1", surface: "community-calculator:name-reading" };
+  assert.equal(isPublicNameReadingBody(ok), true);
+  assert.equal(isPublicNameReadingBody({ ...ok, kind: "name_domain", name_request: { ...ok.name_request, domain: "זוגיות" } }), true);
+  assert.equal(isPublicNameReadingBody({ ...ok, kind: "name_destiny", visitor_id: null, interaction_id: undefined }), true);
+  // closed: other kinds (Raziel, voice Raziel, research), free facts/prompts, extra keys, other surfaces, other domains/methods, oversize
+  for (const bad of [
+    { ...ok, kind: "raziel" }, { ...ok, kind: "compare" }, { ...ok, persona: "raziel" }, { ...ok, facts: { a: 1 } }, { ...ok, prompt: "x" },
+    { ...ok, surface: "calculator-pro-2029:name-reading" }, { ...ok, surface: "raziel" }, { ...ok, contract: "v0" },
+    { ...ok, kind: "name_domain", name_request: { ...ok.name_request, domain: "בריאות" } }, { ...ok, name_request: { ...ok.name_request, domain: "זוגיות" } },
+    { ...ok, name_request: { ...ok.name_request, methodKey: "אתב״ש" } }, { ...ok, name_request: { ...ok.name_request, extra: 1 } },
+    { ...ok, subject: "אחר" }, { ...ok, subject: "א".repeat(501), name_request: { ...ok.name_request, expression: "א".repeat(501) } },
+    { ...ok, again: "yes" }, { ...ok, visitor_id: "v".repeat(81) }, null, [], "name_lab",
+  ]) assert.equal(isPublicNameReadingBody(bad), false, JSON.stringify(bad)?.slice(0, 80));
+  const { name_request, ...missing } = ok;
+  assert.equal(isPublicNameReadingBody(missing), false);
+  // the method list is the community calculator's own list
+  const worker = read("public-reading-deploy/admin-request.js");
+  for (const key of COMMUNITY_CALCULATOR_METHODS) assert.ok(worker.includes(`"${key}"`), key);
+});
+
+test("transport: name-reading path is window-bound, budgeted, key-or-verified-token only; no other function is opened; ai-analyze stays in the admin set", () => {
+  const worker = read("public-reading-deploy/transport.js");
+  assert.match(worker, /url\.pathname === "\/functions\/v1\/ai-analyze" && req\.method === "POST"/);
+  assert.match(worker, /if \(!isPublicNameReadingBody\(body\)\) return adminFetch\(req, event\)/);
+  assert.match(worker, /publicSiteWindow\(event\) \|\| !withinWindowBudget\(nameReadingWindows, event\.clientId, 12\)/);
+  assert.match(worker, /Authorization: "Bearer " \+ \(uid \? token : key\)/);
+  assert.match(worker, /const adminFunctions = new Set\(\["ai-analyze", "research-run"/, "the general admin set is unchanged");
+  for (const name of ["raziel-attention", "claude-raziel", "lab-teacher", "number-researcher"]) assert.equal(worker.includes(`"/functions/v1/${name}"`), false, name);
+});
+
+test("name-reading frame beats the shared panel frame on the community page and uses theme tokens (light, parchment, dark)", () => {
+  const css = read("src/components/gematria2029/calculatorNameAnalysis2029.css");
+  assert.match(css, /\.sod29-community-calc\.r29 section\.sod29-community-calc-name-ai \{[^}]*border: 2px solid var\(--r29-violet\)/s);
+  assert.match(comp, /data-tone=\{community \? "violet" : undefined\}/);
 });

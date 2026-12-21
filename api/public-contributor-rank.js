@@ -1,19 +1,11 @@
 import { getPublicResearchClient } from "../src/lib/research/researchViewMode.js";
 import { publicContributorRank, validContributorKey } from "../src/components/contributor2029/contributorRank2029Model.js";
 
-// Read-only bridge to the existing public rank function. The canonical account binding stays
-// server-side: no user IDs, activity counts, XP, session JWT or raw RPC payload leave this handler.
+// Visibility and account binding are enforced inside the projected RPC.
 export async function readPublicContributorRank(key, { client = getPublicResearchClient() } = {}) {
   if (!validContributorKey(key)) return { state: "not_found" };
-  const { data: identity, error } = await client.from("contributors")
-    .select("user_id,public_visibility:dossier_settings->>visibility")
-    .eq(/^\d+$/.test(key) ? "code" : "slug", key).eq("active", true).maybeSingle();
-  if (error) return { state: "unavailable" };
-  if (!identity || identity.public_visibility !== "public") return { state: "not_found" };
-  if (!identity.user_id) return { state: "unlinked" };
-  const { data, error: rankError } = await client.rpc("research_level_of", { p_user: identity.user_id });
-  if (rankError) return { state: "unavailable" };
-  return publicContributorRank({ state: "ready", level: data?.level, label: data?.label });
+  const { data, error } = await client.rpc("writer_rank_public_337", { p_key: key });
+  return error ? { state: "unavailable" } : publicContributorRank(data);
 }
 
 export function contributorRankHandler({ reader = readPublicContributorRank } = {}) {
