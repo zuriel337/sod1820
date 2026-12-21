@@ -25,7 +25,7 @@ function setup({rows=[person],user=UID,inbox=[{counterpart:OTHER}],pub=[{...pers
  function builder(table,anon=false){let nameCheck=false;const b={select(fields){calls.push({table,anon,fields});return b;},eq(key,value){calls.push({key,value,table,anon});return b;},in(key,value){calls.push({key,value,table,anon});return b;},ilike(key,value){nameCheck=true;calls.push({key,value,table,anon,operator:"ilike"});return b;},
   then(resolve){return Promise.resolve({data:anon?pub:rows,error:readError}).then(resolve);},limit:async()=>({data:nameCheck?(nameCollision?[person]:[]):anon?pub:rows,error:readError}),maybeSingle:async()=>({data:table==="users"?{avatar_url:photo}:table==="profiles"?{xp:120,credits:4,streak:2,tier:"free"}:pub[0]||null,error:readError})};return b;}
  const client={auth:{getUser:async()=>user?{data:{user:{id:user,user_metadata:{role:"admin"}}}}:{error:true}},from:(table)=>builder(table),
-  rpc:async(name,params)=>{calls.push({rpc:name,params});return {data:name==="research_level_of"?{level:5,label:"חוקר היכל",private_count:999}:name==="dm_inbox"?inbox:{ok:true}};}};
+  rpc:async(name,params)=>{calls.push({rpc:name,params});return {data:name==="writer_rank_self_337"?{level:5,label:"חוקר היכל",private_count:999}:name==="dm_inbox"?inbox:{ok:true}};}};
  const publicClient=()=>({from:(table)=>builder(table,true)});
  return {calls,client,publicClient,handler:contributorSelfHandler({authenticatedClient:()=>client,publicClient,previewReadOnly})};
 }
@@ -35,7 +35,8 @@ test("self GET verifies account and scopes reads, never creates a contributor or
  assert.equal(r.headers["Cache-Control"],"private, no-store");assert.match(r.headers["X-Robots-Tag"],/noindex/);
  assert.ok(calls.some(c=>c.table==="contributors"&&c.key==="user_id"&&c.value===UID));
  assert.ok(calls.some(c=>c.table==="profiles"&&c.key==="user_id"&&c.value===UID));
- assert.deepEqual(calls.filter(c=>c.rpc).map(c=>c.rpc),["research_level_of"]);
+ assert.deepEqual(calls.filter(c=>c.rpc).map(c=>c.rpc),["writer_rank_self_337"]);
+ assert.equal(calls.find(c=>c.rpc).params,undefined);
  assert.doesNotMatch(JSON.stringify(r.body),/11111111|22222222|private_count|999/);
  assert.equal(r.body.writer.avatar,null,"account photo is never implicitly projected publicly");
 });
