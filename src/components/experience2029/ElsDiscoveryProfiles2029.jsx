@@ -34,18 +34,19 @@ function DiscoveryChoices({ rows, axis, busy, pick, normalize }) {
   );
   return (
     <>
-      <button type="button" onClick={() => modal.current.showModal()}>
+      <button className="r29-btn is-quiet" type="button" onClick={() => modal.current.showModal()}>
         כל הגילויים · {rows.length.toLocaleString("en-US")}
       </button>
       <dialog ref={modal} className="els29-profile-list" aria-label="כל הגילויים">
         <div className="els29-profile-bar">
           <strong>מועמדים בחלון · {items.length.toLocaleString("en-US")}</strong>
-          <button type="button" onClick={() => modal.current.close()}>
+          <button className="r29-btn is-quiet" type="button" onClick={() => modal.current.close()}>
             סגור
           </button>
         </div>
         <div className="els29-profile-bar">
           <input
+            className="r29-input"
             placeholder="סינון בתוצאות"
             type="search"
             aria-label="סינון בתוצאות"
@@ -56,6 +57,7 @@ function DiscoveryChoices({ rows, axis, busy, pick, normalize }) {
             }}
           />
           <select
+            className="r29-input"
             aria-label="סוג ממצא"
             value={kind}
             onChange={(e) => {
@@ -78,13 +80,14 @@ function DiscoveryChoices({ rows, axis, busy, pick, normalize }) {
         </div>
         <p>לחיצה מוסיפה את המיקום המדויק למטריצה לאחר אימות. החלוקה למילים היא הצעה.</p>
         {family && (
-          <button type="button" onClick={() => group(null)}>
+          <button className="r29-btn is-quiet" type="button" onClick={() => group(null)}>
             חזרה לכל המשפחות
           </button>
         )}
         {items.slice(0, n).map((x) => (
           <div key={x.term + x.hitId} className="els29-profile-row">
             <button
+              className="r29-btn is-quiet"
               type="button"
               disabled={busy}
               onClick={() => {
@@ -107,6 +110,7 @@ function DiscoveryChoices({ rows, axis, busy, pick, normalize }) {
                 <DiscoveryReadings row={x} />
                 {x.familyId && (
                   <button
+                    className="r29-btn is-quiet"
                     type="button"
                     onClick={() => {
                       search("");
@@ -124,7 +128,7 @@ function DiscoveryChoices({ rows, axis, busy, pick, normalize }) {
           </div>
         ))}
         {items.length > n && (
-          <button type="button" onClick={() => more(n + 24)}>
+          <button className="r29-btn is-quiet" type="button" onClick={() => more(n + 24)}>
             עוד תוצאות
           </button>
         )}
@@ -143,7 +147,7 @@ function DiscoveryReadings({ row }) {
     <p>
       {labels.join(" · ")}{" "}
       {limit < row.readingCount && (
-        <button type="button" onClick={() => more(limit + 12)}>
+        <button className="r29-btn is-quiet" type="button" onClick={() => more(limit + 12)}>
           עוד חלוקות
         </button>
       )}
@@ -383,7 +387,7 @@ export function useElsDiscoveryProfiles({
 
   const selector = (
     <select
-      className="els29-profile-picker"
+      className="els29-profile-picker r29-input"
       disabled={discoveryDisabled && !waiting}
       value={profileId}
       aria-label="שיטת הגילוי"
@@ -410,6 +414,7 @@ export function useElsDiscoveryProfiles({
       {note && <span>{note}</span>}
       {waiting && (
         <button
+          className="r29-btn is-quiet"
           type="button"
           onClick={() => {
             stop();

@@ -1,18 +1,8 @@
-.els29-matrix-discovery .els29-profile-picker,
-.els29-profile-status button,
-.els29-profile-list :is(button, input, select) {
-  font: inherit;
-  font-size: 16px;
-  max-width: 100%;
+.els29-profile-list .r29-input {
   min-width: 0;
-  border: 1px solid var(--s29-line-strong);
-  background: var(--s29-panel);
-  color: var(--s29-ink);
-  border-radius: 12px;
-  padding: 7px 9px;
-  min-height: 44px;
 }
 .els29-matrix-discovery .els29-profile-picker {
+  inline-size: auto;
   max-width: 36vw;
 }
 .els29-profile-list,
