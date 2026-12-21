@@ -5190,7 +5190,8 @@ test('unified saved cipher keeps its Royal search above the matrix and opens its
     await scopeOptions.click();
     assert.equal(await page.evaluate(() => window.__state.axis.hitId), '1820_1_15170');
     assert.equal(await page.evaluate(() => (window.__hostLog || []).filter(row => row.type === 'native-search').length), initialRequests);
-    await discover.click();
+    await page.getByLabel('שיטת הגילוי').selectOption('site');
+    await page.getByRole('button', {name:'גילוי והצגה אוטומטית',exact:true}).click();
     const panel = page.getByRole('region', { name: 'גילוי וקשרים במטריצה' });
     const discoveryPanel = page.getByRole('complementary', { name: 'חלונית גילוי' });
     assert.equal(await discoveryPanel.isVisible(), false);
@@ -5331,7 +5332,8 @@ test('a small phone can swipe inside matrix tools and reach both ends of the fin
     const discover = stage.getByRole('button', { name: 'גלה עוד ממצאים', exact: true });
     await page.waitForFunction(() => document.querySelector('.els29-matrix-discover')?.disabled === false);
     await discover.scrollIntoViewIfNeeded();
-    await discover.tap();
+    await page.getByLabel('שיטת הגילוי').selectOption('site');
+    await page.getByRole('button', {name:'גילוי והצגה אוטומטית',exact:true}).tap();
     await stage.getByRole('status').getByText(/אומת.*במטריצה/).waitFor();
     const cdp = await page.context().newCDPSession(page);
     const strip = page.getByRole('group', { name: 'ממצאי הצופן לפי סדר ההצגה', exact: true });
@@ -5518,6 +5520,64 @@ test('an empty two-word search offers an editable crossing and waits for the gue
   }, { realHost: true, loadGolden: false, researchProfile: false, mobile: true, tier: 'anon' });
 });
 
+test('guest discovery profiles share a verified cross, default to the historical sample and load research only on demand',
+  { skip: !canRun, timeout: 165000 }, async () => {
+  await withNative({ width: 390, height: 844 }, async page => {
+    await page.evaluate(() => {
+      window.__fixtureCompactWorkspace = true;
+      window.__fixtureUnifiedWorkspace = true;
+      window.__forceParentRender();
+    });
+    const search = page.locator('#els29-query');
+    await search.getByRole('textbox', {name:'מילה או ביטוי',exact:true}).fill('צוריאל');
+    await search.getByLabel('אפשרויות חיפוש', {exact:true}).tap();
+    await search.getByRole('button',{name:'הצלבה בין צירים',exact:true}).tap();
+    await search.getByRole('textbox',{name:'מונח שני',exact:true}).fill('פולייס');
+    await search.getByRole('button',{name:'חפש הצלבה',exact:true}).tap();
+    const method = page.getByLabel('שיטת הגילוי');
+    const discover = page.getByRole('button',{name:'גלה עוד ממצאים',exact:true});
+    await discover.waitFor({timeout: 60000});
+    assert.equal(await method.inputValue(),'old');
+    assert.deepEqual(await method.locator('option:enabled').evaluateAll(rows=>rows.map(x=>x.value)), ['old','blend','lab','clean','site']);
+    assert.equal(await page.evaluate(()=>window.__state.axis.hitId), '14870_-1_251278');
+    const moduleCount = () => page.evaluate(()=>performance.getEntriesByType('resource').filter(x=>x.name.includes('elsMatrixResearch.js')).length);
+    const scan = async () => {
+      await discover.tap();
+      await page.waitForFunction(()=>document.querySelector('.els29-profile-status strong')?.innerText.includes('מסומן')
+        && !document.querySelector('.els29-matrix-discover').disabled,null,{timeout:60000});
+      return page.locator('.els29-profile-status').innerText();
+    };
+    assert.match(await scan(), /כתר ירוק · מסומן/);
+    assert(await page.evaluate(()=>window.__state.findings.some(f=>f.t==='כתרירוק'&&f.hits.some(h=>h.hitId==='14870_1_147190'&&h.selected&&h.verified))));
+    assert.equal(await moduleCount(),0);
+    assert.equal(await page.evaluate(()=>window.__lensRuns.length),1);
+    for(const [profile,total] of [['blend','27,911'],['lab','27,911'],['clean','5'],['site','2,326']]){
+      await method.selectOption(profile);
+      assert.equal(await page.locator('.els29-profile-status').count(),0);
+      const outcome=await scan();
+      assert.ok(outcome.includes('כל הגילויים · '+total),outcome);
+      assert.equal(await page.evaluate(()=>window.__state.axis.hitId), '14870_-1_251278');
+      if(profile==='blend'){
+        await page.locator('.els29-profile-status>button').tap();
+        const dialog=page.getByRole('dialog',{name:'כל הגילויים'});
+        await dialog.getByLabel('סוג ממצא').selectOption('alt');
+        assert.ok(await dialog.locator('.els29-profile-row').count()>0);
+        await dialog.getByRole('button',{name:'סגור'}).tap();
+      }
+    }
+    assert.equal(await moduleCount(),1);
+    // Switching profiles aborts the in-flight lens and removes the previous window.
+    await method.selectOption('lab');
+    await discover.tap();
+    await page.getByRole('button',{name:'עצור',exact:true}).waitFor();
+    await method.selectOption('old');
+    await page.waitForFunction(()=>window.__hostLog.some(m=>m.lens==='matrix-lexicon'&&m.target?.cancel===true));
+    assert.equal(await page.locator('.els29-profile-status').count(),0);
+    assert.equal(await method.inputValue(),'old');
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }, {realHost:true,loadGolden:false,researchProfile:false,mobile:true,tier:'anon'});
+});
+
 test('the gold in-matrix discovery shows verified local findings one at a time from fullscreen without research mode',
   { skip: !canRun, timeout: 90000 }, async () => {
   await withNative({ width: 390, height: 844 }, async page => {
@@ -5568,7 +5628,8 @@ test('the gold in-matrix discovery shows verified local findings one at a time f
         return original(options);
       };
     });
-    await discover.click();
+    await page.getByLabel('שיטת הגילוי').selectOption('site');
+    await page.getByRole('button', {name:'גילוי והצגה אוטומטית',exact:true}).click();
     await page.waitForFunction(() => document.querySelector('.els29-matrix-discovery').textContent.includes('עצור תנועה'));
     const verifyOriginal = async () => {
       const marks = await viewport.locator('.is-axis,.is-finding,.is-source-text').evaluateAll(cells => cells.map(cell => cell.dataset.elsIndex));
