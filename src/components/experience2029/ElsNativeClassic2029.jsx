@@ -2390,6 +2390,19 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       if (focusElsPresentationStep(view, { indices: item.positions }, { smooth: !reducedCameraMotion, nearest: true })) {
         view.scrollIntoView({ block: "nearest", behavior: "instant" });
         view.focus({ preventScroll: true });
+        // The frame can reserve a taller sticky strip while its feed loads.
+        // Reveal the marked cells, not the entire (often taller) scroll grid.
+        const strip = !fullscreen && !cameraFullscreen && view.closest(".sod29-main")?.querySelector(".sod29-discovery-slot");
+        if (strip && getComputedStyle(strip).position === "sticky") {
+          const edge = strip.getBoundingClientRect().bottom;
+          const gridTop = view.getBoundingClientRect().top;
+          if (edge > gridTop) {
+            const marks = item.positions.map(i => view.querySelector(`[data-els-index="${i}"]`)).filter(Boolean);
+            const first = Math.min(...marks.map(cell => cell.getBoundingClientRect().top));
+            const delta = Math.max(gridTop, first) - edge - 8;
+            if (delta < 0) window.scrollBy({ top: delta, behavior: "instant" });
+          }
+        }
       }
     });
   };
