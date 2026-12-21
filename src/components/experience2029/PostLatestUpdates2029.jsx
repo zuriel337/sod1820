@@ -30,6 +30,8 @@ export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRS
 export const HOME_LATEST_FIRST = 5;
 // The living Home opens its content front with seven Posts in publication/edit order (ZURIEL 13.12.2026); "פתח עוד" opens the rest.
 export const HOME_LATEST_LIVING = 7;
+// The living Home lists reality-stream pictures among its Posts, in time order, as every Post's own list does (ZURIEL 21.12.2026).
+const homeListed = model => model.item.sourceKind === "post" || model.item.sourceKind === "gallery_update";
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
 
@@ -57,7 +59,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   const eligible = [];
   for (const row of rows) {
     if (row.id === self || (postsOnly && row.item?.sourceKind !== "post")) continue;
-    if (living && row.item?.sourceKind !== "post" && row.item?.sourceKind !== "public_cipher") continue;
+    if (living && !["post", "public_cipher", "gallery_update"].includes(row.item?.sourceKind)) continue;
     const at = siteUpdateDate(row);
     const millis = Date.parse(at);
     if (!Number.isFinite(millis) || millis > now) continue;
@@ -110,14 +112,14 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   if (!living) return unique.slice(0, POST_LATEST_ALL);
   // Pick the two library arrivals before truncating. A busy Post week cannot push them out.
   const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, 2);
-  let posts = 0;
-  return unique.filter(model => model.item.sourceKind === "post" ? ++posts <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
+  let listed = 0;
+  return unique.filter(model => homeListed(model) ? ++listed <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
 }
 
 export function homeFrontRows(models, expanded = false) {
-  let posts = 0;
-  const rows = expanded ? models : models.filter(model => model.item.sourceKind !== "post" || ++posts <= HOME_LATEST_LIVING);
-  const lead = rows.find(model => model.item.sourceKind === "post");
+  let listed = 0;
+  const rows = expanded ? models : models.filter(model => !homeListed(model) || ++listed <= HOME_LATEST_LIVING);
+  const lead = rows.find(homeListed);
   return lead ? [lead, ...rows.filter(model => model !== lead)] : rows;
 }
 
@@ -178,7 +180,7 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const models = useMemo(() => lead && feed?.homeFront ? feed.homeFront : postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home, living: lead }), [feed, postId, postsOnly, home, lead]);
   const first = firstCount;
   const shown = lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
-  const leadModel = home && lead && !loading && shown[0]?.item.sourceKind === "post" ? shown[0] : null;
+  const leadModel = home && lead && !loading && shown[0] && homeListed(shown[0]) ? shown[0] : null;
   const rows = leadModel ? shown.slice(1) : shown;
 
   const ready = !home && !loading && models.length > 0;

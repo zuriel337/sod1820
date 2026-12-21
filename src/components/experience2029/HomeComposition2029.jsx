@@ -566,7 +566,7 @@ export default function HomeComposition2029({
   const latest = useMemo(() => postLatestModels2029(feed, null, { postsOnly }), [feed, postsOnly]);
   // The living stream keeps the classic list's gallery behaviour: a gallery update points at its in-page arrival (#reality-image-…), where the picture takes focus.
   const frontFeed = useMemo(() => living && feed
-    ? { ...feed, homeFront: postLatestModels2029(feed, null, { postsOnly, living: true }) } : feed, [living, feed, postsOnly]);
+    ? { ...feed, homeFront: postLatestModels2029(feed, null, { postsOnly, galleryInHome: true, living: true }) } : feed, [living, feed, postsOnly]);
   const livingOwn = useMemo(() => {
     if (!living) return latest;
     const shown = new Set(homeFrontRows(frontFeed?.homeFront || []).map(model => model.id));
