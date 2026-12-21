@@ -31,8 +31,9 @@ export const HOME_LATEST_FIRST = 5;
 // The living Home opens its content front with seven Posts in publication/edit order (ZURIEL 13.12.2026); "פתח עוד" opens the rest.
 export const HOME_LATEST_LIVING = 7;
 // The living Home lists reality-stream pictures among its Posts, in time order, as every Post's own list does (ZURIEL 21.12.2026).
-const homeListed = model => model.item.sourceKind === "post" || model.item.sourceKind === "gallery_update";
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
+// The living front holds only these three kinds; everything but the two library arrivals is listed in time order.
+const homeListed = model => model.item.sourceKind !== "public_cipher";
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
 
 function siteUpdateDate(row) {
@@ -59,7 +60,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   const eligible = [];
   for (const row of rows) {
     if (row.id === self || (postsOnly && row.item?.sourceKind !== "post")) continue;
-    if (living && !["post", "public_cipher", "gallery_update"].includes(row.item?.sourceKind)) continue;
+    if (living && !TARGETS[row.item?.sourceKind]) continue;
     const at = siteUpdateDate(row);
     const millis = Date.parse(at);
     if (!Number.isFinite(millis) || millis > now) continue;
