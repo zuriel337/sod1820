@@ -29,6 +29,7 @@ import { projectSavedCipherMeaning } from "../../lib/research/cipherPresentation
 import { useSystemToolDock2029 } from "./SystemToolDock2029.jsx";
 import { projectElsAxisWords } from "./elsAxisWords2029.js";
 import { elsOpeningIntersection, elsPresentationZoom, focusElsPresentationStep, projectElsDiscoveryScenes, projectElsFindingOrder, projectElsOpeningWords, projectElsFilm, projectElsMeeting, projectVerseWords, projectPresentation } from "./elsPresentation2029.js";
+import { useElsDiscoveryProfiles } from "./ElsDiscoveryProfiles2029.jsx";
 import { elsLexiconWindowKey } from "../../lib/research/elsLexiconResearch.js";
 import {
   ELS_CIPHER_DISCOVERY_PLAN_CONTRACT,
@@ -2074,7 +2075,7 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const handleLens = (result) => {
     const observed=telemetryOperations.current.lens;
     if(observed && result?.target?.nativeSeq===observed.requestId&&!result.pending)observed.tracker.update(result.ok?'done':'error');
-    if (result?.lens === "matrix-lexicon") { setLexiconResponse(result); return; }
+    if (result?.lens === "matrix-lexicon") { if (!profiles.receive(result)) setLexiconResponse(result); return; }
     if (result?.lens === "matrix-window") {
       if (result.target?.foldSeq == null) setSplitResponse(result);
       else if (foldRequest && result.target.foldWindowId === foldRequest.foldWindowId && result.target.foldSeq === foldRequest.foldSeq) {
@@ -2534,11 +2535,23 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
   const currentDiscoveryResults = discoveryResults?.windowKey === elsLexiconWindowKey(discoveryWindow) ? discoveryResults : null;
   const discoveryStatus = quickDiscovery ? lexiconPhase || "בודק את חלון המטריצה…"
     : discoveryMoving ? currentStep?.label : discoveryNotice?.axis === cameraAxis ? discoveryNotice.message : null;
+  const discoveryDisabled = !presentationReady || matrixBusy || !!lexiconPhase || !!quickDiscovery || foldScanWindow === null;
+  const profiles = useElsDiscoveryProfiles({
+    engineState, discoveryWindow, foldScanWindow, searchRequest, researchWorkspace, setLensRequest,
+    focusEngineDiscovery, requestFindingsChange, palette, discoveryDisabled, matrixBusy,
+    normalize: canonicalHebrew, active: active && unifiedWorkspace && matrixActive, userId: user?.id,
+    resetPresentation: () => {
+      if (cameraFullscreen) keepDiscoveryFullscreen.current = true;
+      closePresentation(); setActiveTool(null); setMatrixPanelExpanded(false);
+      setQuickDiscoveryOpen(false); setDiscoveryNotice(null); setDiscoveryResults(null);
+    },
+  });
   const matrixDiscovery = unifiedWorkspace && matrixActive && !buildingMatrix ? <div className="els29-matrix-discovery r29">
     <div className="els29-matrix-discovery-actions">
       <button type="button" className="r29-btn is-gold els29-matrix-discover"
-        disabled={!presentationReady || matrixBusy || !!lexiconPhase || !!quickDiscovery || foldScanWindow === null}
-        aria-busy={!!quickDiscovery} onClick={startUnifiedDiscovery}><NavigationIcon2029 name="discovery" size={20} />גלה עוד ממצאים</button>
+        disabled={discoveryDisabled || profiles.waiting}
+        aria-busy={!!quickDiscovery || profiles.waiting} onClick={profiles.start}><NavigationIcon2029 name="discovery" size={20} />גלה עוד ממצאים</button>
+      {profiles.selector}
       {!fullscreen && !inlinePlayer ? <button type="button" className="r29-btn is-icon is-quiet"
         aria-label={fullscreen || cameraFullscreen ? "יציאה ממסך מלא" : "מסך מלא"}
         onClick={cameraFullscreen ? toggleCameraFullscreen : toggleFullscreen}>
@@ -2546,6 +2559,9 @@ export default function ElsNativeClassic2029({ initialSeed = "", matrix = null, 
       </button> : null}
       {discoveryMoving ? <button type="button" className="r29-btn is-quiet" onClick={pauseCamera}>עצור תנועה</button> : null}
     </div>
+    {profiles.outcome}
+    {profiles.site && <button type="button" className="r29-btn is-quiet" disabled={discoveryDisabled || profiles.waiting}
+      onClick={event => { profiles.clear(); startUnifiedDiscovery(event); }}>גילוי והצגה אוטומטית</button>}
     <div className="els29-matrix-discovery-outcome" hidden={!discoveryStatus}>
       <span className="els29-matrix-discovery-status" role="status">{discoveryStatus}</span>
       {currentDiscoveryResults?.coverage?.cumulative && !quickDiscovery && !discoveryMoving ? <small>
