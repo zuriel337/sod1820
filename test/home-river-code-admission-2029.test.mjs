@@ -10,6 +10,9 @@ import { pathToFileURL } from "node:url";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const output = await mkdtemp(resolve(".test-home-river-code-"));
 const fixtures = {
+  // This admission test mounts the standard reader. The Home-only hooks
+  // must never run here. Keep the real, pure caption tokenizer.
+  "publicLaunch2029.js": "export const OWNER_REVIEW=false;",
   "Sod2029Shell.jsx": "export const use2029Shell=()=>({});",
   "relativeTime2029.js": "export const recordTimeLabel=v=>v;",
   "supabase.js": "export const getRealityHints=()=>[];",
@@ -23,10 +26,11 @@ const fixtures = {
 await build({ entryPoints: ["src/components/research/RealityRiver2029.jsx"], bundle: true, splitting: true,
   format: "esm", platform: "node", outdir: output, outExtension: { ".js": ".mjs" },
   external: ["react", "react/jsx-runtime"], plugins: [{ name: "controlled-river-boundaries", setup(b) {
+    b.onResolve({ filter: /\/community\/messageNumbers\.js$/ }, args => ({ path: resolve(args.resolveDir, args.path) }));
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "router", namespace: "fixture" }));
     b.onResolve({ filter: /^\.\.?\// }, args => args.kind === "entry-point" ? undefined : ({ path: args.path.split("/").at(-1), namespace: "fixture" }));
     b.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({ loader: "js", contents: args.path === "router"
-      ? "import React from 'react';export const Link=({to,children,...props})=>React.createElement('a',{...props,href:to},children);"
+      ? "import React from 'react';export const useLocation=()=>{throw Error('unexpected Home-only hook')},useNavigate=useLocation;export const Link=({to,children,...props})=>React.createElement('a',{...props,href:to},children);"
       : fixtures[args.path] || "export default function Quiet(){return null;}" }));
   } }] });
 const { default: River } = await import(pathToFileURL(resolve(output, "RealityRiver2029.mjs")));

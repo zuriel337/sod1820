@@ -1,5 +1,7 @@
 import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { splitMessageNumbers } from '../../lib/community/messageNumbers.js';
+import { OWNER_REVIEW } from '../../lib/publicLaunch2029.js';
 import CanonicalMediaImage2029 from '../experience2029/CanonicalMediaImage2029.jsx';
 import RealityStreamFollow2029 from './RealityStreamFollow2029.jsx';
 import { use2029Shell } from '../experience2029/Sod2029Shell.jsx';
@@ -13,7 +15,38 @@ import { treatmentVars, use2029Palette } from '../../lib/palette2029.js';
 import { recordTimeLabel } from '../../lib/relativeTime2029.js';
 import './realityRiver2029.css';
 
-const RiverPicture = memo(function RiverPicture({ item, index, selected, registerCard, roles, compact337=false, onNumber }) {
+// Reuse the admitted occurrence and the existing Number action. A mention in a
+// caption is a link, never a verified calculation or an additional stored tag.
+function StreamDescription({ item, title, caption, date, tag, onNumber }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  const more = [...new Set(item.storedNumbers?.all || [])].filter(n => n !== tag && Number.isSafeInteger(n) && n > 0);
+  const text = caption !== title ? caption : '';
+  const number = (n, label, key) => <Link key={key} to={numberExpressionFocusHref(n)}
+    onClick={event => onNumber(event,n)} aria-label={`פתיחת חלונית המספר ${label}`}><bdi>{label}</bdi></Link>;
+  const gallery = publicMediaCaption(item.legacyPlacement?.galleryName);
+  if (!text && !more.length && !gallery && !date && !item.streamAddedAt) return null;
+  return <div className="stream-caption337" data-open={open}>
+    <div id={id} className="stream-body337" aria-hidden={!open} role="region" aria-label="פירוט התמונה" tabIndex={open ? 0 : undefined}>
+      {text && <p className="r29-picture-detail" dir="auto">{open ? splitMessageNumbers(text).map((part,i) =>
+        part.number == null ? part.text : number(part.number,part.text,i)) : text}</p>}
+      {open && <>
+        {!!more.length && <p className="stream-tags337">מספרים נוספים במקור {more.map(n => number(n,n.toLocaleString('en-US'),n))}</p>}
+        {gallery && <p>מתוך {gallery}</p>}
+        {date && <p>{date.kind} · <time dateTime={date.dateTime}>{date.label}</time></p>}
+        {item.streamAddedAt && date?.dateTime !== item.streamAddedAt && <p>נוסף לזרם · <time dateTime={item.streamAddedAt}>{recordTimeLabel(item.streamAddedAt, 'relative')}</time></p>}
+      </>}
+    </div>
+    <button className="stream-toggle337" type="button" aria-expanded={open} aria-controls={id}
+      onClick={() => setOpen(!open)}>{open ? 'צמצום הפירוט' : 'לכל הפירוט'}
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+    </button>
+  </div>;
+}
+
+const RiverPicture = memo(function RiverPicture({ item, index, selected, registerCard, roles, compact337=false, onNumber, onLeave }) {
+  const [large, setLarge] = useState(false);
+  if (!selected && large) setLarge(false);
   const title = publicMediaTitle(item.legacyPlacement?.originalName) || 'תמונה מתוך הזרם';
   const caption = compact337 ? publicMediaCaption(item.legacyPlacement?.originalCaption) : "";
   const date = realityStreamDatePresentation2029(item);
@@ -22,23 +55,31 @@ const RiverPicture = memo(function RiverPicture({ item, index, selected, registe
   }), [item]);
   const tag = Number.isSafeInteger(item.storedNumbers?.primary) && item.storedNumbers.primary > 0 ? item.storedNumbers.primary : null;
   const cardRef = useCallback(el => registerCard(item.galleryImageId, el), [item.galleryImageId, registerCard]);
-  return <article ref={cardRef} id={`reality-image-${item.galleryImageId}`} tabIndex={-1} className={`r29-picture${selected ? ' is-current' : ''}`} data-river-image={item.galleryImageId}>
-    <Link to={item.streamHref} className="r29-picture-frame" aria-label={`פתיחת המקור: ${title}`}>
+  const Frame = compact337 ? 'button' : Link;
+  const frameProps = compact337
+    ? { type:'button', 'aria-expanded':large, 'aria-label':(large ? 'הקטנת התמונה' : 'הגדלת התמונה') + ' · ' + title, onClick:() => setLarge(!large) }
+    : { to:item.streamHref, 'aria-label':'פתיחת המקור: ' + title };
+  return <article aria-hidden={compact337 && !selected ? true : undefined} ref={cardRef} id={`reality-image-${item.galleryImageId}`} tabIndex={-1} className={`r29-picture${selected ? ' is-current' : ''}`} data-river-image={item.galleryImageId}>
+    <Frame {...frameProps} className="r29-picture-frame" tabIndex={compact337 && !selected ? -1 : undefined}>
       <span className="r29-image-surface"><CanonicalMediaImage2029 item={item} alt={title} primary={compact337 && selected} thumbnail={compact337 && !selected} loading={selected || index < 3 ? 'eager' : 'lazy'} />
         {date ? <span className="r29-image-date" title={date.description} aria-label={`${date.kind}: ${date.label}. ${date.description}`}>
           <time dateTime={date.dateTime}>{recordTimeLabel(date.dateTime, "relative")}</time><span>{date.kind}</span>
         </span> : <span className="r29-image-date">תאריך לא צוין</span>}
       </span>
-    </Link>
-    <div className="r29-picture-meta">
+      {compact337 && <svg className="stream-zoom337" viewBox="0 0 24 24" aria-hidden="true">
+        <path d={large ? 'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5' : 'M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5'}/>
+      </svg>}
+    </Frame>
+    {(!compact337 || selected) && <div className="r29-picture-meta">
+      {compact337 && <Link className="stream-source337" to={item.streamHref} onClick={onLeave}>למקור <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7"/></svg></Link>}
       {tag ? <Link className="r29-num" style={roles.identity} onClick={onNumber ? e => onNumber(e,tag) : undefined} to={numberExpressionFocusHref(tag)} aria-label={onNumber ? `פתיחת חלונית המספר ${tag}` : `לדף המספר ${tag}`}><bdi>{tag.toLocaleString('en-US')}</bdi></Link> : null}
       <div className="r29-picture-copy"><p className="r29-picture-title">{title}</p>
-      {caption && caption !== title ? <p className="r29-picture-detail" dir="auto">{caption}</p> : null}
+      {compact337 ? <StreamDescription item={item} title={title} caption={caption} date={date} tag={tag} onNumber={onNumber}/> : <>
       {item.legacyPlacement?.galleryName ? <p className="r29-gallery-name">מתוך: {publicMediaCaption(item.legacyPlacement.galleryName)}</p> : null}
       {date?.dateTime !== item.streamAddedAt && item.streamAddedAt
-        ? <p className="r29-date">נוסף לזרם · <time dateTime={item.streamAddedAt}>{recordTimeLabel(item.streamAddedAt, "relative")}</time></p> : null}</div>
+        ? <p className="r29-date">נוסף לזרם · <time dateTime={item.streamAddedAt}>{recordTimeLabel(item.streamAddedAt, "relative")}</time></p> : null}</>}</div>
       {share ? <span className="r29-share" style={roles.share}><ShareActions type="image" {...share} title={title} variant="icon" sourceSurface="home_reality_stream_2029" force /></span> : null}
-    </div>
+    </div>}
   </article>;
 });
 
@@ -221,7 +262,16 @@ function Panorama337({items,loading,failed,onRetry,follow,targetImageId}){
  const [details,show]=React.useState(false);
  const [visible,setVisible]=React.useState(false);
  const shell=use2029Shell();
- const list=targetImageId?items:items.slice(0,8);
+ const list=items;
+ const navigate=useNavigate(), location=useLocation();
+ // Snapshot the existing Home anchor before leaving. Keep the destination
+ // canonical and do not create a separate history entry for every swipe.
+ const rememberImage=useCallback(event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
+  const id=ref.current?.querySelector('.is-current')?.id;
+  if(id && location.hash !== '#'+id)navigate({pathname:location.pathname, search:location.search, hash:'#'+id},
+    {replace:true,preventScrollReset:true,state:location.state});
+ },[navigate,location]);
  const [position,setPosition]=useState(0);
  const current=Math.min(position,Math.max(0,list.length-1));
  const strip=useRef(null);
@@ -271,20 +321,20 @@ function Panorama337({items,loading,failed,onRetry,follow,targetImageId}){
   if(targetImageId&&items.length){
    const node=document.getElementById('reality-image-'+targetImageId);if(node){stop(true);setPosition(items.findIndex(item=>item.galleryImageId===targetImageId));node.focus({preventScroll:true});node.scrollIntoView({block:'center',inline:'center',behavior:'instant'})}
   }
- },[targetImageId,items]);
+ },[targetImageId,items,location.key]);
  const manual=()=>stop(true);
  const button=(title,path,action)=>h('button',{type:'button','aria-label':title,title,onClick:action,children:h('svg',{viewBox:'0 0 24 24','aria-hidden':true,children:h('path',{d:path})})});
  return many('section',{id:'reality-stream',className:'stream337',ref:root,'aria-labelledby':'riverName337',children:[
-  many('header',{className:'head337',children:[h('h2',{id:'riverName337',children:'זרם המציאות'}),h(Link,{to:'/reality',children:'לזרם המלא ←'})]}),
+  many('header',{className:'head337',children:[h('h2',{id:'riverName337',children:'זרם המציאות'}),h(Link,{to:'/reality',onClick:rememberImage,children:'לזרם המלא ←'})]}),
   loading?h('p',{role:'status',children:'התמונות בטעינה…'}):failed?h('button',{type:'button',onClick:onRetry,children:'טעינה חוזרת של הזרם'}):!items.length?h('p',{children:'אין כרגע תמונות להצגה'}):
   many(y.Fragment,{children:[
    <div className="stream-stage337">
     <div className="rail337" dir="rtl" ref={ref} role="region" tabIndex={0} aria-label="תמונות מזרם המציאות"
      onPointerDown={manual} onWheel={manual} onFocus={manual} onScroll={sync}
      onMouseEnter={()=>{if(matchMedia('(hover:hover)').matches)manual()}}
-     onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();manual();go(e.key==='ArrowLeft'?1:-1)}}}>
+     onKeyDown={e=>{if(!e.target.closest('.stream-body337')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();manual();go(e.key==='ArrowLeft'?1:-1)}}}>
      {list.map((item,index)=><RiverPicture key={item.galleryImageId} item={item} index={index} roles={roles}
-      selected={index===current} registerCard={register} compact337 onNumber={openNumber}/>)}
+      selected={index===current} registerCard={register} compact337 onNumber={openNumber} onLeave={rememberImage}/>)}
     </div>
     {list.length>1&&<nav className="stream-picks337" aria-label="בחירת תמונה בזרם" ref={strip} dir="rtl">
      {list.map((item,index)=><button type="button" key={item.galleryImageId}
@@ -300,7 +350,8 @@ function Panorama337({items,loading,failed,onRetry,follow,targetImageId}){
     button('לתמונה הקודמת','M9 5l7 7-7 7',()=>{manual();go(-1)}),
     live&&button(pause?'הפעלת התנועה':'עצירת התנועה',pause?'M7 5v14l12-7z':'M9 6v12M15 6v12',()=>stop(!pause)),
     button('לתמונה הבאה','M15 5l-7 7 7 7',()=>{manual();go(1)})]})]}),
-    details&&many('div',{className:'detail337',children:[h('p',{children:'הפריוויו לקריאה בלבד. שינויים במעקב לא יישמרו.'}),follow]})
+    <Link key="galleries" className="stream-all337" to="/world?view=gallery&flow=1" onClick={rememberImage}>לכל הגלריות ←</Link>,
+   details&&many('div',{className:'detail337',children:[OWNER_REVIEW&&h('p',{children:'הפריוויו לקריאה בלבד. שינויים במעקב לא יישמרו.'}),follow]})
   ]})
  ]});
 }
