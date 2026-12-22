@@ -1,7 +1,7 @@
 /* ADMIN_COMMAND_ROOM_337 — חדר המפקדה המלכותי. Loaded with the room chunk only (Speed Law).
    Open Palace (Design V2 §14.17): one open stage, hairlines instead of boxes, gold and sapphire at night, a clean royal page by
    day and on parchment. Colours are the canonical --s29-* / --r29-* roles only. Fonts by role: Rubik headings, Noto Sans Hebrew
-   text, IBM Plex Mono figures. One ambient motion (the astrolabe); none under reduced motion. Buttons that are actions use
+   text, IBM Plex Mono figures. One ambient motion (the sky of the observatory); none under reduced motion. Buttons that are actions use
    the Royal family (.r29-btn/.r29-chip); the pressable surfaces below draw no button look of their own. */
 
 .cr{--cr-display:"Rubik","Noto Sans Hebrew",sans-serif;--cr-text:"Noto Sans Hebrew","Rubik",sans-serif;--cr-num:"IBM Plex Mono","Rubik","Noto Sans Hebrew",monospace;
@@ -28,49 +28,125 @@
 .cr-bar kbd{font:600 12px/1 var(--cr-num);padding:2px 7px;border-radius:6px;border:1px solid color-mix(in srgb,currentColor 45%,transparent)}
 .cr .adm29-reading{top:calc(var(--s29-header-height,64px) + 70px)}
 
-/* ── The open stage: what waits · the astrolabe · the pulse ─────────────────────────────────────────────────── */
-.cr-stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:30px;align-items:start;isolation:isolate}
-.cr-stage::before{content:"";position:absolute;z-index:-1;inset:-40px -4vw -20px;pointer-events:none;
-  background:radial-gradient(46% 52% at 50% 46%,color-mix(in srgb,var(--r29-sapphire) 10%,transparent),transparent 72%),
-    radial-gradient(60% 26% at 50% 0%,color-mix(in srgb,var(--r29-gold) 9%,transparent),transparent 70%)}
-:where(.sod29-root[data-frame-theme-preset="dark"]) .cr-stage::before{
-  background:radial-gradient(40% 50% at 50% 48%,color-mix(in srgb,var(--r29-sapphire) 34%,transparent),transparent 70%),
-    radial-gradient(54% 30% at 50% 0%,color-mix(in srgb,var(--r29-gold) 15%,transparent),transparent 72%),
-    radial-gradient(circle at 12% 22%,color-mix(in srgb,var(--r29-gold) 70%,transparent) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 81% 12%,color-mix(in srgb,var(--r29-azure) 70%,transparent) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 68% 74%,color-mix(in srgb,var(--r29-gold) 50%,transparent) 0 1px,transparent 1.6px),
-    radial-gradient(circle at 27% 86%,color-mix(in srgb,var(--r29-azure) 60%,transparent) 0 1px,transparent 1.6px);
-  background-size:auto,auto,210px 190px,260px 240px,170px 230px,230px 170px}
-@container cr (min-width:760px){
-  .cr-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-  .cr-pulse{grid-column:1/-1}
-}
-@container cr (min-width:1080px){
-  .cr-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr) minmax(0,.64fr);gap:28px}
-  .cr-pulse{grid-column:auto}
+/* ── The observatory: one open space. The canvas paints the light; words and press targets are DOM. ──────────── */
+.cr-obs{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "field" "time";column-gap:24px}
+.cr-sky-canvas{position:absolute;z-index:-1;inset-block-start:-30px;inset-inline-start:-12px;inline-size:calc(100% + 24px);block-size:calc(100% + 38px);pointer-events:none;
+  -webkit-mask-image:linear-gradient(transparent,black 9%,black 94%,transparent),linear-gradient(90deg,transparent,black 7%,black 93%,transparent);
+  mask-image:linear-gradient(transparent,black 9%,black 94%,transparent),linear-gradient(90deg,transparent,black 7%,black 93%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.cr-obs-head{grid-area:head;scroll-margin-block-start:calc(var(--s29-header-height,64px) + 80px);min-width:0;block-size:384px;overflow:auto;overscroll-behavior:contain;text-shadow:0 0 16px var(--s29-page),0 0 5px var(--s29-page)}
+.cr-obs.is-all .cr-obs-head{block-size:auto}
+.cr-field{grid-area:field;position:relative;align-self:start;block-size:500px;direction:ltr}
+
+.cr-lede h3{display:flex;align-items:center;gap:14px;outline-offset:6px;font-size:19px;font-weight:600;line-height:1.25}
+.cr-lede h3 b{text-shadow:none;font:600 84px/.95 var(--cr-num);color:var(--r29-gold-ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.cr-path{position:relative;list-style:none;margin:8px 0 0;padding:0}
+.cr-path::before{content:"";position:absolute;inset-block:14px 30px;inset-inline-start:5px;inline-size:1px;background:linear-gradient(var(--r29-gold),transparent)}
+.cr-path li{position:relative;display:grid;grid-template-columns:minmax(0,max-content) max-content;justify-content:start;align-items:center;column-gap:14px;padding-inline-start:24px;min-block-size:52px}
+.cr-path li::before{content:"";position:absolute;inset-inline-start:2px;inset-block-start:calc(50% - 4px);inline-size:7px;block-size:7px;border-radius:50%;background:var(--r29-gold);
+  box-shadow:0 0 12px 3px color-mix(in srgb,var(--r29-amber) 60%,transparent)}
+.cr-path li.is-critical::before{background:var(--cr-danger);box-shadow:0 0 14px 4px color-mix(in srgb,var(--cr-danger) 55%,transparent)}
+.cr-path li.is-calm::before{background:var(--s29-muted);box-shadow:none}
+.cr .cr-path-main{display:grid;justify-items:start;gap:1px;min-width:0;min-block-size:44px;padding:4px 0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
+.cr-path-title{font:600 15px/1.35 var(--cr-display);overflow-wrap:anywhere}
+.cr-path-why{font-size:12.5px;line-height:1.4;color:var(--s29-muted);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.cr-path li:first-child .cr-path-title{font-size:20px;font-weight:700}
+.cr-path li:first-child .cr-path-why{-webkit-line-clamp:2}
+.cr-path-main:hover .cr-path-title{color:var(--r29-gold-ink)}
+.cr .cr-path-go,.cr .cr-path-more{min-block-size:44px;min-inline-size:44px;padding:0 4px;border:0;background:none;color:var(--r29-gold-ink);font:700 12.5px/1.3 var(--cr-text);cursor:pointer;text-align:start}
+.cr .cr-path-go{white-space:nowrap}
+.cr-path-go::after{content:" ←"}
+.cr .cr-path-more{margin-inline-start:24px}
+.cr-path li.is-pending{grid-template-columns:minmax(0,1fr);align-content:center;gap:6px}
+.cr-path li.is-pending i{display:block;block-size:12px;inline-size:78%;border-radius:8px;background:var(--cr-hair);animation:cr-beat-soft 1.6s ease-in-out infinite}
+.cr-path li.is-pending i+i{inline-size:46%}
+
+/* A chosen domain opens in the same place: type standing in open space, its ring painted around its light. */
+.cr-focus{display:grid;justify-items:start;align-content:start;gap:6px;min-width:0}
+.cr .cr-focus-value{text-shadow:none;font:600 76px/1 var(--cr-num);color:var(--r29-gold-ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.cr-focus h3{font-size:22px;font-weight:800;line-height:1.25}
+.cr-focus-why{font-size:13.5px;line-height:1.55;color:var(--s29-muted)}
+.cr-focus-facts{display:none;margin:6px 0 0;flex-wrap:wrap;gap:8px 26px}
+.cr-focus-facts dt{font-size:12px;color:var(--s29-muted)}
+.cr-focus-facts dd{margin:0;font:600 19px/1.3 var(--cr-num);overflow-wrap:anywhere}
+.cr-focus-src{display:none;font-size:12px;color:var(--s29-muted)}
+.cr-focus-src bdi{font-family:var(--cr-num)}
+.cr-focus-actions{display:flex;flex-wrap:wrap;gap:8px;margin-block-start:6px;text-shadow:none}
+.cr-focus-actions .r29-btn{font:700 13.5px/1.1 var(--cr-text)}
+.cr-brief{font-size:12.5px;color:var(--r29-gold-ink)}
+
+/* Twelve domains in four constellations. Each keeps its place; only its light and words change. */
+.cr-constellation h3{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.cr-constellation ul{list-style:none;margin:0;padding:0}
+.cr-constellation li{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);direction:rtl}
+.cr .cr-orb{display:grid;justify-items:center;align-content:start;inline-size:96px;block-size:106px;padding:0;border:0;background:none;color:var(--s29-ink);cursor:pointer;line-height:1.2;text-align:center;text-shadow:0 0 8px var(--s29-page),0 0 4px var(--s29-page)}
+.cr .cr-orb:disabled{cursor:default}
+.cr-orb-slot{display:block;inline-size:64px;block-size:64px;border-radius:50%}
+.cr .cr-orb:focus-visible{outline:none}
+.cr-orb:focus-visible .cr-orb-slot{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+.cr-orb-value{font:600 15px/1.15 var(--cr-num);font-variant-numeric:tabular-nums}
+.cr-orb-name{font:500 11.5px/1.25 var(--cr-text);color:var(--s29-muted);white-space:nowrap}
+.cr-orb.is-hot .cr-orb-value{font-size:22px;color:var(--r29-gold-ink)}
+.cr-orb.is-hot .cr-orb-name{color:var(--s29-ink);font-weight:700}
+.cr-orb.is-dim{opacity:.45}
+.cr-orb:hover .cr-orb-name,.cr-orb[aria-pressed="true"] .cr-orb-name{color:var(--r29-gold-ink);font-weight:700}
+.cr-obs.has-focus .cr-orb:not([aria-pressed="true"]){opacity:.55}
+.cr-field .cr-astro{direction:rtl;max-inline-size:min(100%,480px)}
+.cr-field>.cr-muted{direction:rtl;text-align:center;padding-block-start:40%}
+
+.cr-at-traffic{--x:83%;--y:11%}.cr-at-researchers{--x:50%;--y:14%}.cr-at-content{--x:17%;--y:11%}
+.cr-at-raziel{--x:83%;--y:36%}.cr-at-agents{--x:50%;--y:40%}.cr-at-tasks{--x:17%;--y:35%}
+.cr-at-journal{--x:83%;--y:61%}.cr-at-releases{--x:50%;--y:65%}.cr-at-costs{--x:17%;--y:60%}
+.cr-at-resources{--x:83%;--y:86%}.cr-at-security{--x:50%;--y:89%}.cr-at-incidents{--x:17%;--y:85%}
+
+/* The time line under the ribbons. */
+.cr-time{grid-area:time;display:grid;gap:0;min-block-size:96px;align-content:end;text-shadow:0 0 8px var(--s29-page),0 0 4px var(--s29-page)}
+.cr-time-read{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;font-size:12.5px;color:var(--s29-muted)}
+.cr-time-read strong{font:700 15px/1.3 var(--cr-display);color:var(--r29-gold-ink)}
+.cr-time-read b{font:600 19px/1.2 var(--cr-num);color:var(--s29-ink);font-variant-numeric:tabular-nums}
+.cr-time-hint{display:none}
+.cr-time input{-webkit-appearance:none;appearance:none;inline-size:100%;block-size:44px;margin:0;background:none;cursor:ew-resize}
+.cr-time input::-webkit-slider-runnable-track{block-size:1px;background:linear-gradient(90deg,transparent,var(--r29-gold))}
+.cr-time input::-moz-range-track{block-size:1px;background:linear-gradient(90deg,transparent,var(--r29-gold))}
+.cr-time input::-webkit-slider-thumb{-webkit-appearance:none;inline-size:18px;block-size:18px;margin-block-start:-8.5px;border-radius:50%;background:var(--r29-gold);box-shadow:0 0 16px 4px color-mix(in srgb,var(--r29-amber) 60%,transparent)}
+.cr-time input::-moz-range-thumb{inline-size:18px;block-size:18px;border:0;border-radius:50%;background:var(--r29-gold)}
+.cr-time-key{display:flex;gap:16px;font-size:11.5px;color:var(--s29-muted)}
+.cr-time-key span{display:inline-flex;align-items:center;gap:6px}
+.cr-time-key span::before{content:"";inline-size:16px;block-size:2px;border-radius:2px;background:var(--r29-teal)}
+.cr-time-key .is-azure::before{background:var(--r29-azure)}
+.cr-time-key .is-violet::before{background:var(--r29-violet)}
+.cr-past-note{font-size:12.5px;color:var(--r29-gold-ink)}
+
+@container cr (min-width:900px){
+  .cr-obs{grid-template-columns:minmax(300px,.8fr) minmax(0,1.4fr);grid-template-areas:"head field" "time time"}
+  .cr-obs-head{block-size:clamp(500px,calc(100dvh - 390px),640px)}
+  .cr-field{block-size:clamp(500px,calc(100dvh - 390px),640px)}
+  .cr-lede h3{font-size:23px}
+  .cr-lede h3 b{font-size:clamp(100px,10cqw,140px)}
+  .cr .cr-focus-value{font-size:clamp(76px,9cqw,132px)}
+  .cr-focus h3{font-size:27px}
+  .cr-focus-facts{display:flex}
+  .cr-focus-src{display:block}
+  .cr .cr-orb{inline-size:108px;block-size:130px}
+  .cr-orb-slot{inline-size:84px;block-size:84px}
+  .cr-orb-value{font-size:17px}
+  .cr-orb-name{font-size:12.5px}
+  .cr-orb.is-hot .cr-orb-value{font-size:26px}
+  .cr-time-hint{display:inline}
+  .cr-at-traffic{--x:89%;--y:13%}.cr-at-researchers{--x:66%;--y:25%}.cr-at-content{--x:88%;--y:41%}
+  .cr-at-raziel{--x:39%;--y:18%}.cr-at-agents{--x:10%;--y:24%}.cr-at-tasks{--x:42%;--y:49%}
+  .cr-at-journal{--x:66%;--y:55%}.cr-at-releases{--x:89%;--y:79%}.cr-at-costs{--x:58%;--y:86%}
+  .cr-at-resources{--x:20%;--y:55%}.cr-at-security{--x:12%;--y:82%}.cr-at-incidents{--x:36%;--y:87%}
 }
 
-/* What needs the owner — an ordered list on hairlines, the level as a bar, a mark and a word. */
-.cr-priorities{min-width:0;outline-offset:8px}
-.cr-priorities h3,.cr-pulse h3{font-size:14px;font-weight:700;color:var(--r29-gold-ink);letter-spacing:.06em;margin-block-end:8px}
-.cr-priorities ol{list-style:none;margin:0;padding:0}
-.cr-prio{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--cr-hair);min-height:72px}
-.cr-prio-rank{font:600 20px/1 var(--cr-num);color:color-mix(in srgb,var(--r29-gold) 70%,var(--s29-muted));text-align:center;align-self:stretch;display:grid;place-items:center;
-  border-inline-start:3px solid color-mix(in srgb,var(--s29-muted) 40%,transparent);padding-inline-start:4px}
-.cr-prio.is-critical .cr-prio-rank{border-color:var(--cr-danger);color:var(--cr-danger)}
-.cr-prio.is-attention .cr-prio-rank{border-color:var(--r29-gold)}
-.cr-prio-main{display:grid;justify-items:start;gap:3px;min-width:0;padding:0;border:0;background:none;text-align:start;cursor:pointer;color:inherit}
-.cr-prio-title{font:700 15.5px/1.35 var(--cr-display);overflow-wrap:anywhere}
-.cr-prio-why{font-size:12.5px;line-height:1.45;color:var(--s29-muted);overflow-wrap:anywhere}
-.cr-prio-main:hover .cr-prio-title{color:var(--r29-gold-ink)}
-.cr-prio .cr-prio-go{font:700 13px/1.1 var(--cr-text);padding-inline:12px;white-space:nowrap}
-.cr-priorities>.r29-btn{margin-block-start:10px}
-.cr-prio.is-pending .cr-prio-main{cursor:default;gap:6px}
-.cr-prio.is-pending i{display:block;block-size:15px;inline-size:84%;border-radius:8px;background:var(--cr-hair);animation:cr-beat-soft 1.6s ease-in-out infinite}
-.cr-prio.is-pending i:first-child{inline-size:64px;block-size:20px}
-.cr-prio.is-pending i:last-child{inline-size:52%;block-size:13px}
-.cr-prio.is-pending .cr-prio-go{inline-size:96px;block-size:44px}
-.cr-prio-more{display:block;block-size:44px;margin-block-start:10px}
+/* The day's figures on one horizon line. */
+.cr-horizon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 14px;padding-block:6px;border-block:1px solid var(--cr-hair)}
+.cr .cr-fact{display:grid;align-content:start;justify-items:start;gap:2px;min-block-size:76px;min-width:0;padding:8px 0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
+.cr-fact b{font:600 28px/1.1 var(--cr-num);font-variant-numeric:tabular-nums}
+.cr-fact>span{font-size:12.5px;line-height:1.35}
+.cr-fact small{font-size:11px;line-height:1.3;color:var(--s29-muted)}
+.cr-fact:hover b{color:var(--r29-gold-ink)}
+@container cr (min-width:900px){.cr-horizon{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
 .cr-progress{position:fixed;z-index:1950;inset-inline:12px;inset-block-end:calc(var(--s29-island-clearance,96px) + 8px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
 .cr-progress .adm29-reading{position:static;align-self:center}
 .cr-rule-note{font-size:12px;line-height:1.6;color:var(--s29-muted);margin-block-start:10px!important}
@@ -129,7 +205,7 @@
 .cr-core-unit{font-size:clamp(10.5px,2.2cqw,12.5px);color:var(--s29-muted);line-height:1.3}
 .cr-core .cr-level{margin-block-start:3px}
 @supports (background-clip:text) or (-webkit-background-clip:text){
-  :where(.sod29-root[data-frame-theme-preset="dark"]) :is(.cr-core-value,.cr-now b){
+  :where(.sod29-root[data-frame-theme-preset="dark"]) :is(.cr-core-value,.cr-lede h3 b,.cr-focus-value){
     background:linear-gradient(180deg,color-mix(in oklab,var(--r29-gold) 55%,var(--s29-ink)),var(--r29-gold) 62%,color-mix(in oklab,var(--r29-gold) 72%,var(--r29-amber)));
     -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px color-mix(in srgb,var(--r29-gold) 30%,transparent))}
 }
@@ -140,57 +216,7 @@
   .cr-astro-group{font-size:11px;letter-spacing:.06em}
 }
 
-/* The pulse: the live figure, large and alone. */
-.cr-pulse{min-width:0;display:flex;flex-direction:column;gap:14px}
-.cr-pulse h3{margin:0}
-.cr-now{display:grid;justify-items:start;gap:2px;padding:0;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
-.cr-now b{font:600 clamp(72px,11cqw,128px)/.92 var(--cr-num);letter-spacing:-.04em;color:var(--r29-gold-ink);font-variant-numeric:tabular-nums}
-.cr-now>span{display:inline-flex;align-items:center;gap:8px;font:700 15px/1.3 var(--cr-display)}
-.cr-live{inline-size:9px;block-size:9px;border-radius:50%;background:var(--r29-teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--r29-teal) 22%,transparent),0 0 12px var(--r29-teal)}
-.cr-pulse-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px}
-.cr-fact{display:grid;align-content:start;justify-items:start;gap:3px;padding:10px 0;border:0;border-top:1px solid var(--cr-hair);background:none;color:inherit;text-align:start;cursor:pointer;min-block-size:78px}
-.cr-fact>span{font-size:12px;color:var(--s29-muted);line-height:1.35}
-.cr-fact b{font:600 26px/1.1 var(--cr-num);font-variant-numeric:tabular-nums}
-.cr-fact small{font-size:11px;line-height:1.3;color:var(--s29-muted)}
-.cr-fact:hover b{color:var(--r29-gold-ink)}
-.cr-pulse-spark{display:grid;gap:4px;font-size:12px;color:var(--s29-muted)}
-.cr-pulse-spark svg{inline-size:100%;block-size:64px}
-@container cr (min-width:760px) and (max-width:1079px){
-  .cr-pulse{display:grid;grid-template-columns:auto minmax(0,1.4fr) minmax(0,1fr);align-items:end;column-gap:28px}
-  .cr-pulse h3{grid-column:1/-1}
-  .cr-pulse-facts{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}
-}
-
-/* ── The sky: twelve domains in four constellations, on hairlines ────────────────────────────────────────────── */
-.cr-sky{display:grid;grid-template-columns:minmax(0,1fr);gap:26px 40px}
-@container cr (min-width:620px){.cr-sky{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@container cr (min-width:1080px){.cr-sky{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cr-group{min-width:0}
-.cr-group h3{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:var(--r29-gold-ink);padding-block-end:6px}
-.cr-group h3::after{content:"";flex:1;block-size:1px;background:linear-gradient(90deg,transparent,var(--r29-gold))}
-.cr-group h3::before{content:"";inline-size:7px;block-size:7px;transform:rotate(45deg);background:var(--r29-gold)}
-.cr-group ul{list-style:none;margin:0;padding:0}
-.cr-group li{border-top:1px solid var(--cr-hair)}
-.cr-group li:first-child{border-top:0}
-.cr-domain{display:grid;align-content:start;gap:5px;inline-size:100%;min-block-size:148px;padding:14px 4px 12px;border:0;background:none;color:inherit;text-align:start;cursor:pointer}
-.cr-domain:disabled{cursor:default}
-.cr-domain:hover{background:radial-gradient(90% 100% at 100% 0%,color-mix(in srgb,var(--r29-gold) 9%,transparent),transparent 70%)}
-.cr-domain-head{display:flex;align-items:center;gap:8px;color:var(--r29-gold-ink)}
-.cr-domain-name{font:700 15px/1.2 var(--cr-display);color:var(--s29-ink)}
-.cr-domain-head .cr-level{margin-inline-start:auto}
-.cr-domain-figure{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
-.cr-domain-figure b{font:600 clamp(34px,4.2cqw,46px)/1.05 var(--cr-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.cr-domain-figure small{font-size:12.5px;color:var(--s29-muted)}
-.cr-domain-note{font-size:12.5px;line-height:1.5;color:var(--s29-muted);overflow-wrap:anywhere}
-.cr-domain-viz{display:block;min-block-size:26px;margin-block-start:4px}
-
-/* ── Small visualisations ────────────────────────────────────────────────────────────────────────────────────── */
-.cr-spark{display:block;max-inline-size:100%}
-.cr-spark-line{fill:none;stroke:var(--cr-series-a);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
-.cr-spark-area{fill:color-mix(in srgb,var(--cr-series-a) 16%,transparent)}
-.cr-spark circle{fill:var(--cr-series-b)}
-.cr-bars{display:flex;align-items:flex-end;gap:2px;inline-size:100%}
-.cr-bars i{flex:1;min-inline-size:2px;border-radius:3px 3px 0 0;background:var(--cr-series-a)}
+/* ── Small visualisations of the source drawer ─────────────────────────────────────────────────────────── */
 .cr-parts{display:grid;gap:6px}
 .cr-parts-bar{display:flex;gap:2px;block-size:8px;border-radius:6px;overflow:hidden}
 .cr-parts-bar i{display:block;min-inline-size:3px}
@@ -360,8 +386,6 @@
   .cr-bar-actions .r29-btn{flex:1 0 auto;padding-inline:10px}
   .cr-bar-actions::-webkit-scrollbar{display:none}
   .cr-bar kbd{display:none}
-  .cr-prio{grid-template-columns:22px minmax(0,1fr) auto;gap:8px;min-height:64px;padding:8px 0}
-  .cr-prio .cr-prio-go{padding-inline:10px;max-inline-size:7.5em;white-space:normal}
 }
 
 @container cr (max-width:640px){
@@ -394,7 +418,9 @@
   .cr *,.cr *::after,.cr *::before{animation:none!important;transition:none!important}
 }
 @media (forced-colors:active){
-  .cr-stage::before,.cr-astro-glow{display:none}
+  .cr-sky-canvas,.cr-astro-glow{display:none}
+  .cr-orb-slot{border:2px solid CanvasText}
+  .cr-orb.is-hot .cr-orb-slot{border-width:4px}
   .cr-level,.cr-house-orb,.cr-core{border:1px solid CanvasText}
   .cr-thread{stroke:CanvasText}
 }

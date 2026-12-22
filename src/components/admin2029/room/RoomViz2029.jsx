@@ -8,31 +8,7 @@ export function Level({ level }) {
   return <span className={`cr-level is-${level}`}><i aria-hidden="true">{MARK[level] || "…"}</i>{LEVELS[level]?.label || "קורא"}</span>;
 }
 
-const finite = list => (list || []).map(row => Number(row?.value)).filter(Number.isFinite);
 export const dayLabel = day => /^\d{4}-\d{2}-\d{2}$/.test(day || "") ? `${Number(day.slice(8, 10))}.${Number(day.slice(5, 7))}` : String(day || "");
-
-export function Spark({ series, width = 160, height = 40, tone = "a" }) {
-  const values = finite(series);
-  if (values.length < 2) return null;
-  const max = Math.max(...values), min = Math.min(...values, 0);
-  const x = i => (i / (values.length - 1)) * (width - 6) + 3;
-  const y = v => height - 3 - ((v - min) / (max - min || 1)) * (height - 8);
-  const line = values.map((v, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join("");
-  return <svg className={`cr-spark is-${tone}`} viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true" preserveAspectRatio="none">
-    <path className="cr-spark-area" d={`${line}L${x(values.length - 1)} ${height}L${x(0)} ${height}Z`} />
-    <path className="cr-spark-line" d={line} />
-    <circle cx={x(values.length - 1)} cy={y(values.at(-1))} r="3" />
-  </svg>;
-}
-
-export function MiniBars({ series, height = 34 }) {
-  const list = (series || []).filter(row => Number.isFinite(Number(row?.value)));
-  if (!list.length) return null;
-  const max = Math.max(1, ...list.map(row => Number(row.value)));
-  return <span className="cr-bars" style={{ height }} aria-hidden="true" dir="ltr">
-    {list.map((row, i) => <i key={`${row.day}-${i}`} style={{ height: `${Math.max(Number(row.value) ? 8 : 3, (Number(row.value) / max) * 100)}%` }} title={`${dayLabel(row.day)} · ${row.value}`} />)}
-  </span>;
-}
 
 export function Parts({ parts }) {
   const list = (parts || []).filter(p => Number(p.value) > 0);
@@ -60,16 +36,6 @@ export function Meter({ ratio, label }) {
     <span className="cr-meter-track" aria-hidden="true"><i style={{ width: `${percent}%` }} /></span>
     <span>{label}: <b>{percent}%</b></span>
   </span>;
-}
-
-export function DomainViz({ domain }) {
-  if (!domain) return null;
-  if (domain.grid) return <JobDots jobs={domain.grid} />;
-  if (domain.parts) return <Parts parts={domain.parts} />;
-  if (domain.series && domain.seriesKind === "bars") return <MiniBars series={domain.series} />;
-  if (domain.series) return <Spark series={domain.series} width={220} height={36} />;
-  if (domain.meter != null) return <Meter ratio={domain.meter} label={domain.meterLabel} />;
-  return null;
 }
 
 const niceMax = v => { if (!v) return 10; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p * 2) / 2 * p; };

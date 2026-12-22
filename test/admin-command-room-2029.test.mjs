@@ -100,3 +100,16 @@ test("the old tools map is complete and honest", () => {
   for (const tool of OLD_TOOLS.filter(t => t.status === "decide")) assert.ok(tool.note || tool.backend, `${tool.key} says what the decision is about`);
   assert.ok(MISSING.length > 0);
 });
+
+test("the time line shows only days that were read: an unread or cut day is absent, never zero", () => {
+  const empty = buildRoom({ front: null, room: null, board: null, now });
+  for (const d of Object.values(empty.domains)) assert.equal(d.history, null, d.id);
+  // The journal read is the latest 100 rows: the day the cut falls on (and before it) is unknown.
+  const rows = Array.from({ length: 100 }, (_, i) => ({ task_key: `T${i}`, status: "DONE", created_at: new Date(now - i * 3600e3 / 2).toISOString() }));
+  const model = buildRoom({ front: { today: "2026-12-22" }, room: { work: ok(rows), posts: ok({ total: 5, dates: ["2026-12-21T09:00:00Z"], recent: [] }) }, board: null, now });
+  const journal = model.domains.journal.history.rows;
+  const cut = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date(rows[99].created_at));
+  assert.ok(journal.every(r => r.day > cut), journal.map(r => r.day).join(","));
+  assert.deepEqual(model.domains.content.history.rows.find(r => r.day === "2026-12-21"), { day: "2026-12-21", value: 1 });
+  assert.equal(model.domains.security.history, null);
+});

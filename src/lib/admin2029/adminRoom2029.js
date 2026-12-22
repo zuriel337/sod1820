@@ -112,7 +112,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
   const users = okData(front, "users");
   const health = okData(front, "health");
   const out = {};
-  const make = (id, row) => { out[id] = { ...domainById(id), level: "unknown", value: null, unit: "", secondary: null, series: null, seriesLabel: "", details: [], actions: [], why: null, ...row }; };
+  const make = (id, row) => { out[id] = { ...domainById(id), level: "unknown", value: null, unit: "", secondary: null, series: null, history: null, seriesLabel: "", details: [], actions: [], why: null, ...row }; };
 
   // traffic
   {
@@ -130,6 +130,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       why: drop ? `אתמול ${n(yesterday)} כניסות, פחות מ־60% מהממוצע של השבוע שלפניו` : null,
       series: days ? range(shiftDay(today, -29), today).map(r => ({ day: r.day, value: num(r.entrances) })) : null, seriesLabel: "כניסות ב־30 יום",
       entrancesToday, entrancesYesterday: yesterday,
+      history: days ? { unit: "כניסות ביום", rows: range(shiftDay(today, -29), today).map(r => ({ day: r.day, value: num(r.entrances) })) } : null,
       details: [
         { label: "באתר ב־5 הדקות האחרונות", value: live ? n(num(live.now_visitors)) : "לא נקרא" },
         { label: "בחצי השעה האחרונה", value: live ? n(num(live.last30_visitors)) : "לא נקרא" },
@@ -179,6 +180,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       level: !posts ? "unknown" : lastAge != null && lastAge > 7 ? "attention" : "calm",
       why: posts && lastAge != null && lastAge > 7 ? `לא פורסם פוסט ${n(lastAge)} ימים` : null,
       series: weeks, seriesLabel: "פוסטים לשבוע, 12 שבועות", seriesKind: "bars",
+      history: posts ? { unit: "פוסטים ביום", rows: perDay(recentDates, 30, today, date => date) } : null,
       details: [
         { label: "פוסטים בסך הכול", value: posts ? n(num(posts.total)) : "לא נקרא" },
         { label: "פוסטים ב־30 יום", value: n(in30) },
@@ -246,11 +248,14 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
   {
     const rows24 = work ? work.filter(r => Date.parse(r.created_at) >= now - 864e5).length : null;
     const last = work?.length ? [...work].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[0] : null;
+    // The read holds the latest 100 rows (and older open ones), so days at or before the cut are unknown, not quiet.
+    const cut = work && work.length >= 100 ? dayKey([...work].sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))[99].created_at) : null;
     make("journal", {
       value: rows24, unit: "רשומות ב־24 שעות", capped: work && work.length >= 100 && rows24 >= 100,
       secondary: last ? `אחרונה: ${last.from_actor || "—"} · ${new Date(last.created_at).toLocaleTimeString("he-IL", { timeZone: "Asia/Jerusalem", hour: "2-digit", minute: "2-digit" })}` : "לא נקרא",
       level: !work ? "unknown" : "calm",
       series: work ? perDay(work, 14, today) : null, seriesLabel: "רשומות ליום (מתוך הרשומות שנקראו)", seriesKind: "bars",
+      history: work ? { unit: "רשומות ביום", rows: perDay(work, 30, today).filter(r => cut ? r.day > cut : r.day >= (dayKey(oldest(work)) || today)) } : null,
       details: (work || []).slice(0, 8).map(r => ({ label: r.topic || r.task_key, value: `${r.from_actor || "—"} · ${dayKey(r.created_at) || "—"}` })),
       actions: [{ label: "יומן ומשימות", tool: "journal" }],
       source: { reader: "get_work_log_current", table: "work_log", law: "inter_agent_coordination_law", readAt: roomAt },
@@ -299,6 +304,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       why: spike ? "העלות היום גבוהה פי 3 ומעלה מהממוצע" : null,
       series: cost ? Array.from({ length: 30 }, (_, i) => { const day = shiftDay(today, i - 29); return { day, value: sum(byDay.filter(r => String(r.day).slice(0, 10) === day), "cost_usd") }; }) : null,
       seriesLabel: "דולר ליום, 30 יום", seriesKind: "bars", spike,
+      history: cost ? { unit: "דולר AI ביום", rows: Array.from({ length: 30 }, (_, i) => { const day = shiftDay(today, i - 29); return { day, value: Math.round(sum(byDay.filter(r => String(r.day).slice(0, 10) === day), "cost_usd") * 100) / 100 }; }) } : null,
       details: (cost?.by_source || []).slice(0, 8).map(r => ({ label: r.source || "—", value: `${usd(num(r.cost_usd))} · ${n(num(r.calls))} קריאות` })),
       actions: [{ label: "עלויות ומודלים", gate: "raziel" }],
       source: { reader: "admin_ai_cost", table: "ai_token_log × _ai_price", law: "raziel_routing_law", readAt: roomAt },
@@ -323,6 +329,7 @@ export function buildDomains({ front, room, board, now = Date.now() }) {
       why: warn || critical ? `המסד ${gb(bytes)} ג׳יגה, מעל סף ${critical ? "קריטי" : "האזהרה"} של שומר הקיבולת` : conn > 0.8 ? "יותר מ־80% מהחיבורים תפוסים" : null,
       meter: conn, meterLabel: "חיבורים תפוסים", growth: num(latest.growth_7d_pct), threshold: gb(latest.size_warning_threshold_bytes),
       series: snapshots.length > 1 ? snapshots : null, seriesLabel: "גודל המסד בג׳יגה",
+      history: snapshots.length > 1 ? { unit: "ג׳יגה במסד", rows: [...new Map(snapshots.map(r => [r.day, r])).values()].sort((a, b) => a.day.localeCompare(b.day)).slice(-30) } : null,
       details: [
         { label: "גודל המסד", value: bytes == null ? "לא נקרא" : `${n(gb(bytes))} ג׳יגה` },
         { label: "סף אזהרה של שומר הקיבולת", value: latest.size_warning_threshold_bytes ? `${n(gb(latest.size_warning_threshold_bytes))} ג׳יגה` : "—" },
