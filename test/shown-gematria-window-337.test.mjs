@@ -25,6 +25,7 @@ test("page links, new tabs, owned dialogs, other origins and the number page its
 test("the frame opens the new calculator by default and keeps the Number window behind its own button", () => {
   const read = name => readFileSync(new URL("../src/components/experience2029/" + name, import.meta.url), "utf8");
   assert.match(read("SystemFrame2029.jsx"), /capability === "number" && QuickCalculator && !transient\.payload\?\.window/);
-  assert.match(read("SystemFrame2029.jsx"), /openCapability\("number", inspectTarget, \{ window: true \}\)/);
+  assert.match(read("SystemFrame2029.jsx"), /target=\{inspectTarget\} open=\{openCapability\}/);
+  assert.match(read("RoyalMotion2029.jsx"), /open\("number", target, \{ window: true \}\)/);
   assert.match(read("RoyalMotion2029.jsx"), /חלונית המספר/);
 });

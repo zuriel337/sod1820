@@ -36,7 +36,7 @@ test("the Home front adds the letters lab and the Hall gates only for an open Ha
   assert.match(block, /hallPublic \? h\(HallGates337/);
   assert.doesNotMatch(home, /hallAdmitted/);
   const frame = read("src/components/experience2029/SystemFrame2029.jsx");
-  assert.match(frame, /if \(!heichalFeature\.loading\) hallSeen = hallAdmitted && heichalFeature\.publicState === "open";\s+const hallPublic = hallSeen;/);
+  assert.match(frame, /if \(ROYAL_SHELL_PREVIEW && !heichalFeature\.loading\) hallSeen = heichalFeature\.publicState === "open";\s+const hallPublic = hallSeen;/);
   assert.match(frame, /^let hallSeen = null;/m);
 });
 

@@ -411,7 +411,8 @@ const CalculatorExperience = React.lazy(() =>
 // ZURIEL 22.12.2026: every gematria on the site opens this one calculator. A clicked expression arrives with its method;
 // a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
 const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
-function QuickCalculator({ payload, target, onNumber }) {
+function QuickCalculator({ payload, target, open }) {
+  const onNumber = () => open("number", target, { window: true });
   const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
   const number = payload.quick || seed ? null : numberOf(target);
   const [lead, setLead] = useState(null);

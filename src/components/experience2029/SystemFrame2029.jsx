@@ -1336,7 +1336,7 @@ function SystemFrame2029Body({
 
   const hallAdmitted = !heichalLocked && heichalFeature.allowed;
   // The Home front shows what a visitor can open: an administrator's bypass never adds a door there. null = the switch is still being read.
-  if (!heichalFeature.loading) hallSeen = hallAdmitted && heichalFeature.publicState === "open";
+  if (ROYAL_SHELL_PREVIEW && !heichalFeature.loading) hallSeen = heichalFeature.publicState === "open";
   const hallPublic = hallSeen; // the last reading of this visit, so a page change never holds and then drops the place of the gates
   const shellApi = useMemo(() => ({
     hallAdmitted,
@@ -1487,7 +1487,7 @@ function SystemFrame2029Body({
       const capability = transient?.payload?.capability || null;
       if (capability === "number" && numberLocked) return <PanelShell {...common} symbol="number" icon="123" kicker="מספר" title="כלי המספר"><FrameState kind="gated" title="כלי המספר נעול כרגע">המספר והמקור נשארים בעמוד; הכלי ייפתח כשיהיה זמין.</FrameState></PanelShell>;
       if (capability === "number" && QuickCalculator && !transient.payload?.window) return <PanelShell {...common} symbol="calculator" icon="◇" kicker="גימטריה" title="מחשבון גימטריה">
-        <QuickCalculator payload={transient.payload} target={inspectTarget} onNumber={() => openCapability("number", inspectTarget, { window: true })} />
+        <QuickCalculator payload={transient.payload} target={inspectTarget} open={openCapability} />
       </PanelShell>;
       if (capability === "number") return <PanelShell {...common} symbol="number" icon="123" kicker="מספר / גימטריה" title="מספר / ביטוי"><React.Suspense fallback={<div role="status">טוען כלי מספרים…</div>}><NumberDrawer2029 target={inspectTarget} context={pageContext} research={research} go={go} rememberDeparture={ROYAL_SHELL_PREVIEW ? rememberDeparture : undefined} openRaziel={openRaziel} /></React.Suspense></PanelShell>;
       return <PanelShell {...common} icon="◇" kicker="כלי" title={capability || "יכולת"}><FrameState kind="unavailable" title="הכלי עדיין לא מחובר כאן">כשהחיבור יהיה מוכן הוא ייפתח באותה חלונית, בלי להעביר אותך למערכת אחרת.</FrameState></PanelShell>;
