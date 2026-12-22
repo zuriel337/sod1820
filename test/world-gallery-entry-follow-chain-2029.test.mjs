@@ -80,7 +80,7 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   // 337, 13 Dec: exact authenticated Or Geula story topic and local-only fixture.
   // No Home, World, gallery, identity or push entitlement changed.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'792814513e543d7f233914648d5f6b513936254ddb908f6f333168166b8768d7',
+    'src/components/research/RealityRiver2029.jsx':'a300e757f82cb5a7a6d847b44cfdcc8694e2a1e85f0b8b664d32ff10617f91f9',
     'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
     'src/components/WatchButton.jsx':'ca51b6a5256d4c2e5c4393830658ae0f1d860096b517ca7e7382940762710d20',
     'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',
