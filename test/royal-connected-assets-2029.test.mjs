@@ -24,7 +24,10 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
  const app=fs.readFileSync("src/App2029.jsx","utf8");
  assert.doesNotMatch(app,/RoyalBackdrop/,'no React mount or client dependency delays the document background');
  assert.match(document,/replace\(\/<body/,'picture belongs to the document outside React root');
- assert.match(fs.readFileSync('vite.config.js','utf8'),/transformIndexHtml: royalBackdropDocument2029/);
+ const config=fs.readFileSync('vite.config.js','utf8');
+ assert.match(config,/transformIndexHtml\(html\) \{\s*const document = royalBackdropDocument2029\(html\)/);
+ assert.match(config,/if \(process.env.VITE_ROYAL_FOUNDATION_PREVIEW !== 'true'\) return document/);
+ assert.match(config,/return document\.replace\('<\/head>',/);
  assert.doesNotMatch(frame,/RoyalBackdrop2029/);
  assert.match(frame,/introVariant === "none" \? "none"/);
  assert.match(frame,/filter\(item => item.key !== "page"\)/);

@@ -42,7 +42,15 @@ test('the way back and the save action share one wrapper; the link, its label an
   // ZURIEL 18.11.2026: the page share button joins the same row (short label on a phone), before the save action.
   assert.match(hero, /<div className="sod29-actions"><FindingShare2029 kind="number" label="שתף את הדף" prominent[\s\S]*?\/><PersonalSaveButton2029 /);
   // The calculator action picks one of two variants (back / open) but is always present; the save control is never conditional.
-  assert.doesNotMatch(hero.slice(hero.indexOf('<div className="sod29-actions">')), /\?\s*<|&&\s*</, 'the save control does not sit behind a condition');
+  const standard = hero.match(/!ROYAL_SHELL_PREVIEW && (<div className="sod29-actions">[\s\S]*?<\/div>)\}/)?.[1];
+  assert.ok(standard);
+  assert.match(standard, /<PersonalSaveButton2029 /);
+  assert.doesNotMatch(standard, /\?\s*<|&&\s*</, 'the save control does not sit behind a condition');
+  // The royal profile uses the shared research row for the current selection instead.
+  assert.match(hero, /ROYAL_SHELL_PREVIEW && <ResearchActions2029\s+key=\{currentNumberHref\} root=\{root\} expression=\{focusExpression\}/);
+  const row = read('src/components/experience2029/ResearchActions2029.jsx');
+  assert.match(row, /role="group" aria-label="פעולות מחקר" dir="rtl">\s*<PersonalSaveButton2029 royal compact entity=\{finding\}\/>/);
+  assert.match(row, /link:link \|\| focused \|\| bare/);
 });
 
 test('above the phone breakpoint the wrapper adds no box (desktop and tablet layout is exactly what it was)', () => {
