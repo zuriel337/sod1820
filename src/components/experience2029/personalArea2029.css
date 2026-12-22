@@ -166,3 +166,24 @@ button.pa29-card,.pa29-more-head{cursor:pointer}
 /* Desktop (ZURIEL 19.11.2026): while the personal area (or "עכשיו") is open from the bar, the bar and its window widen together (up to 980px),
    still one joined bar; phones keep the bar width. Loaded with the personal area only (frame CSS untouched; same rule in nowPublications2029.css). */
 @media (min-width:981px){.sod29-root.native-frame:has(.sod29-frame-panel[data-bar-expansion="now"]){--s29-bar-w:min(980px,calc(100vw - 48px))}}
+
+/* §14.17 — one open reading surface. Retain the identity seal and actionable rows. */
+#root .royal-shell [data-personal-area]{
+ background:radial-gradient(ellipse 100% 240px at 80% 0%,color-mix(in srgb,var(--s29-accent-text) 10%,transparent),transparent);
+ padding:clamp(6px,2vw,18px);gap:20px;
+ & :is(.pa29-hall,.pa29-more,.pa29-note,.pa29-card,.pa29-build,.sod29-workspace-account,.sod29-account-entry){
+   background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;min-width:0}
+ & :is(.pa29-more,.pa29-note,.pa29-build){padding:8px 0}
+ & .pa29-build{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--s29-muted)}
+ & .pa29-id-text strong{font:600 clamp(19px,4vw,23px)/1.35 Rubik,sans-serif}
+ & .pa29-hall{padding:8px 2px 14px}
+ & .pa29-cards{gap:0 18px}
+ & :is(.pa29-card,.pa29-more-head,summary){min-height:48px;white-space:normal;padding-block:12px}
+ & :is(.pa29-card,.pa29-more-head){border-block-end:1px solid var(--s29-line)!important;padding-inline:4px;box-shadow:none}
+ & :is(.pa29-card,.pa29-more-head):is(:hover,:focus-visible){background:var(--s29-hover,var(--s29-line))!important}
+ & :is(.pa29-card,.pa29-more-head) .r29-medal{box-shadow:none;border:0;background:transparent;color:var(--s29-accent-text)}
+ & .pa29-card-text small{font-size:14px;line-height:1.5}
+ & .pa29-h{margin-block:12px 6px;font:600 18px/1.4 Rubik,sans-serif}
+ & .pa29-coins{gap:12px}
+ & .pa29-coin{box-shadow:none}
+}

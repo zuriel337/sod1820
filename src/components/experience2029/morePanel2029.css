@@ -61,3 +61,20 @@
 .sod29-more-share-what>summary::after{content:"▾";font-size:13px;transition:transform var(--s29-motion,180ms) ease}
 .sod29-more-share-what[open]>summary::after{transform:rotate(180deg)}
 .sod29-more-share-what>summary:focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:3px}
+#root .royal-shell [data-royal-tile=share]{
+ grid-column:1/-1;min-height:54px;border-color:var(--s29-accent-text);background:linear-gradient(115deg,#90b1ff29,#c091fc19)}
+#root .royal-shell [data-share-owner=ShareActions]{
+ & [data-share-subject]{
+   display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;
+   padding:8px 4px;background:transparent;border:none;box-shadow:none;
+   & strong{font:600 19px/1.35 Rubik,sans-serif;overflow-wrap:anywhere;white-space:normal}
+   & p{font:400 15px/1.45 Rubik,sans-serif;margin:0;color:var(--s29-muted)}
+   & [dir=ltr]{font:400 13px/1.4 Rubik,sans-serif;max-width:100%;overflow-wrap:anywhere}
+ }
+ & .share-cover337{display:grid;place-items:center;width:clamp(144px,25svh,252px);height:auto;aspect-ratio:1;object-fit:contain;
+   border:1px solid #ccae6c88;border-radius:18px;background:#08162f;box-shadow:0 6px 24px #07193930}
+ & summary{min-height:44px;line-height:44px}
+}
+#root .royal-shell [data-share-owner]:has(.share337) [data-share-subject] [dir=ltr]{display:none}
+#root .royal-shell [data-share-owner] .share337{gap:4px;margin:0}
+#root .royal-shell [data-share-owner] [data-share-subject] p{font-size:14px;line-height:1.35}

@@ -471,7 +471,7 @@ function HomeBody({ primaryReader = null } = {}) {
     navigate(`/researcher/${encodeURIComponent(slug)}`);
   };
 
-  const continuity = (
+  const continuity = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short' && !context?.subject?.href ? null : (
     <section className="sod29-home-continuity" aria-label="רציפות אישית">
       <article className="sod29-home-lane">
         <div className="sod29-kicker">המשך</div>

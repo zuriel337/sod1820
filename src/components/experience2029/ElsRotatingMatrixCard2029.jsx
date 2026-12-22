@@ -1,3 +1,4 @@
+import { useDisplayPreferences } from "../../lib/experiencePreset2029.js";
 // Home entrance to the biblical cipher (ELS): an illustrative, softly rotating letter matrix beside a dark panel.
 // Presentation only. It starts no ELS engine, scan, AI call or result load; the matrix is a deterministic
 // decoration (aria-hidden) and is labelled "illustration" in the live panel. Title, sentence and button are
@@ -128,7 +129,8 @@ export default function ElsRotatingMatrixCard2029() {
   const rootRef = useRef(null);
   const { inView, tabVisible, reduced } = useMatrixMotion(rootRef);
   const [userPaused, setUserPaused] = useState(false);
-  const running = inView && tabVisible && !userPaused && !reduced;
+  const { motion } = useDisplayPreferences();
+  const running = inView && tabVisible && !userPaused && !reduced && !motion;
   const availability = state.loading ? "loading" : state.blocked ? "blocked" : "open";
 
   return <section
@@ -156,7 +158,7 @@ export default function ElsRotatingMatrixCard2029() {
       <i className="els-hm__scrim" />
     </div>
 
-    {!reduced ? <button
+    {!reduced && !motion ? <button
       type="button"
       className="els-hm__pause"
       aria-pressed={userPaused}

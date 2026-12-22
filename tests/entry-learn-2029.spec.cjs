@@ -198,7 +198,7 @@ test('direct Post opens Number; contextual teaching and help retain the same foc
   await page.locator('.sod29-mobile-menu-trigger').click();
   const mobileNav = page.locator('#sod29-mobile-navigation');
   await expect(mobileNav).toBeVisible();
-  const exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
+  const exactReturn = mobileNav.getByRole('button', { name: 'חזרה לתחנה הקודמת', exact: true });
   await expect(exactReturn).toBeEnabled();
   await exactReturn.click();
   await expect(page).toHaveURL(BASE+POST_PATH+'#'+focusAnchor, { timeout: 20_000 });

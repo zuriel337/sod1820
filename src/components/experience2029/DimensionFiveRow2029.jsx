@@ -13,7 +13,7 @@
 // "footer", item_ref "post:<id>" (a public Post), index. The two actions the family has no event for (the full Post, share) stay in entry_2029.
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { fetchContentSeriesMembers2029 } from "../../lib/research/contentSeries2029Projection.js";
+import { fetchContentSeriesMembers2029, fetchContentSubSeriesMembers2029 } from "../../lib/research/contentSeries2029Projection.js";
 import { contentSeriesByKey } from "../../lib/research/contentSeries2029Identity.js";
 import { thumb } from "../../lib/img.js";
 import { postAddressSlug } from "../../lib/publicPostUrls.js";
@@ -49,20 +49,29 @@ function firstImpression(id, surface = "footer") {
 // The actions the story family has no event for (the full Post, share): entry_2029, the action and the position only.
 export const measureDimensionFive2029 = (eventType, props = {}) => emit("entry_2029", eventType, { props: { entry_surface: "footer", action_id: "dimension_five", ...props } });
 
-export default function DimensionFiveRow2029({ surface = "footer", exclude = null }) {
-  const [state, setState] = useState({ loading: true, items: [] });
+export default function DimensionFiveRow2029({ surface = "footer", exclude = null, category337=null }) {
+  const [source, setState] = useState({ loading: true, items: [] });
   const [open, setOpen] = useState(null);   // { index } while the player is open
   const rootRef = useRef(null);
   const spec = contentSeriesByKey(D5_SERIES_KEY);
   const seriesHref = `/2029/posts?series=${encodeURIComponent(D5_SERIES_KEY)}`;
 
+  const home337=category337!==null;
+  const [stars337,tab337]=useState(false), [retry337,reload337]=useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetchContentSeriesMembers2029(D5_SERIES_KEY, { limit: D5_ROW_LIMIT, signal: controller.signal })
-      .then(items => setState({ loading: false, items: exclude && exclude.size ? items.filter(item => !exclude.has(String(postAddressSlug(item.href)))) : items }))
-      .catch(() => { if (!controller.signal.aborted) setState({ loading: false, items: [] }); });
+    if (home337) setState({ loading:true, items:[] });
+    const request = home337 && stars337
+      ? fetchContentSubSeriesMembers2029('beyond-the-stars', { media:true, limit:4, signal:controller.signal })
+      : fetchContentSeriesMembers2029(D5_SERIES_KEY, { media:home337, limit:home337?4:D5_ROW_LIMIT, signal:controller.signal });
+    request
+      .then(items => !controller.signal.aborted && setState({ loading: false, items: exclude && exclude.size ? items.filter(item => !exclude.has(String(postAddressSlug(item.href)))) : items }))
+      .catch(() => { if (!controller.signal.aborted) setState({ loading: false, failed:true, items: [] }); });
     return () => controller.abort();
-  }, []);
+  }, [home337,stars337,retry337]);
+  const entries = home337 && !stars337 && !source.loading ? [...category337,...source.items].sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||Number(a.id)-Number(b.id)) : null;
+  const state=entries ? {...source,items:entries.filter((v,k)=>entries.findIndex(w=>w.id===v.id||w.href===v.href)===k).slice(0,4)} : source;
+  const episodeKeys=home337?state.items.map(x=>x.id).join(','):'';
 
   // Story impressions, one IntersectionObserver for the rail (no polling): a card at least 50% visible for one second, once per session.
   const ready = !state.loading && state.items.length > 0;
@@ -85,15 +94,16 @@ export default function DimensionFiveRow2029({ surface = "footer", exclude = nul
     }, { threshold: [0, 0.5] });
     el.querySelectorAll("[data-story-index]").forEach(card => observer.observe(card));
     return () => { timers.forEach(clearTimeout); observer.disconnect(); };
-  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, episodeKeys]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // The old rail returned nothing once it knew there were no videos; the footer keeps the row's place while it loads (no shift).
-  if (!state.loading && !state.items.length) return null;
+  if (!home337 && !state.loading && !state.items.length) return null;
   const openAt = (event, index) => {
     event.preventDefault();
     measureDimensionFiveStory2029("viewer_open", { item: state.items[index], index: index + 1, surface });
     setOpen({ index });
   };
+  if(home337) return shelf337({n:state,h:rootRef,y:seriesHref,stars337,tab337,reload337,open:openAt,viewer:open,close:setOpen,spec});
   return <section ref={rootRef} className="d5r29 r29" data-tone="violet" aria-label="מימד חמש — סרטונים" aria-busy={state.loading} data-dimension-five-row={state.loading ? "loading" : "ready"} data-dimension-five-surface={surface}>
     <div className="d5r29-head">
       <span className="d5r29-name"><Link className="d5r29-series" to={seriesHref}><span aria-hidden="true">🌀</span> {spec?.label || "מימד חמש"}</Link>
@@ -119,4 +129,30 @@ export default function DimensionFiveRow2029({ surface = "footer", exclude = nul
       <FeedLazy items={state.items} startIndex={open.index} onClose={() => setOpen(null)} surface={surface} />
     </React.Suspense> : null}
   </section>;
+}
+
+import * as p from 'react/jsx-runtime';
+function shelf337({n,h,y,stars337,tab337,reload337,open,viewer,close,spec}){
+ const make=p.jsx,many=p.jsxs,kind={video:'וידאו',audio:'שמע',article:'מאמר'};
+ const star=spec.subSeries.find(x=>x.key==='beyond-the-stars');
+ const tab=(flag,label)=>make('button',{type:'button','aria-pressed':stars337===flag,onClick:()=>tab337(flag),children:label});
+ const episodes=n.items.map((item,j)=>{
+  const external=item.guest337||item.kind337==='article';
+  const title=item.title.replace(/\s*\|\s*מימד חמש\s*$/,'');
+  const media=kind[item.kind337]||kind.article;
+  const cover=many('span',{className:'cover337',children:[
+    item.imageUrl&&make('img',{src:item.imageUrl,loading:'lazy',decoding:'async',alt:'',onError:e=>{e.currentTarget.hidden=true}}),
+    many('span',{className:'media337',children:[make('svg',{'aria-hidden':true,width:13,height:13,viewBox:'0 0 16 16',fill:'currentColor',children:make('path',{d:item.kind337==='video'?'M4 2L14 8L4 14Z':item.kind337==='audio'?'M7 2L14 1V5L9 6V12A3 3 0 1 1 7 9Z':'M2 3h12v2H2zM2 7h12v2H2zM2 11h8v2H2z'})}),media]})
+  ]});
+  return make('li',{'data-story-index':item.guest337?undefined:j,children:many(Link,{className:'episode337',to:item.href,'data-dimension-five-card':item.id,
+    onClick:external?undefined:event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey)open(event,j)},
+    children:[cover,make('strong',{dir:'auto',children:title}),make('small',{dir:'auto',children:item.author})]})},item.id);
+ });
+ return many('section',{ref:h,className:'space337','aria-label':spec.label,'data-dimension-five-row':n.loading?'loading':'ready',children:[
+  many('header',{className:'head337',children:[make('h2',{children:spec.label}),make(Link,{to:y,children:'לסדרה המלאה ←'})]}),
+  many('div',{className:'tabs337',children:[tab(false,'האחרונים'),star&&tab(true,star.label),make(SeriesBell2029,{seriesKey:D5_SERIES_KEY,label:spec.label,source:'home_dimension_five_2029'})]}),
+  n.loading?make('p',{role:'status',children:'הפרקים בטעינה…'}):episodes.length?make('ul',{className:'episodes337',tabIndex:0,'aria-label':stars337?star.label:spec.label,children:episodes}):!n.failed&&make('p',{role:'status',children:'אין כרגע פרקים להצגה'}),
+  n.failed&&make('button',{type:'button',onClick:()=>reload337(x=>x+1),children:'טעינת הפרקים מחדש'}),
+  viewer&&make(React.Suspense,{fallback:make('p',{role:'status',children:'הנגן בטעינה…'}),children:make(FeedLazy,{items:n.items,startIndex:viewer.index,onClose:()=>close(null),surface:'home'})})
+ ]});
 }

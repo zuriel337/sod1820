@@ -481,3 +481,15 @@ export function PostLatestUpdates2029(props) {
 }
 
 export { RowDetail as NowRowDetail2029 };
+
+export function AttentionProjection({ context, onWorkspace, onOpen, feed, timeMode }) {
+  // The mobile Now sheet and left Companion show the SAME authorized public rows.
+  // SystemFrame owns one useSystemFeed2029 watcher; the publications window creates no polling,
+  // independent ordering, research read or seen-state cache (see NowPublications2029).
+  return (
+    <>
+      <NowPublications2029 feed={feed} onOpen={onOpen} timeMode={timeMode} compact />
+      {context?.subject ? <button className="sod29-action primary" type="button" onClick={onWorkspace}>◎ פתח את האזור שלי</button> : null}
+    </>
+  );
+}

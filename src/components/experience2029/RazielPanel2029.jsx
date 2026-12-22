@@ -1,3 +1,4 @@
+import "./myWorkspace2029.css";
 // The Raziel conversation panel of the System Frame, moved unchanged from SystemFrame2029.jsx (SHELL_WEIGHT_REDUCTION_20261118, ZURIEL
 // 18.11.2026): the frame loads it when the Raziel panel opens (React.lazy inside PanelShell's Suspense), so its code, the Raziel context
 // snapshot, the ELS guidance and the saved-session sync helpers are no longer part of the frame every page downloads.

@@ -1,3 +1,5 @@
+
+
 import NavigationIcon from "./NavigationIcon2029.jsx";
 import { createPortal } from "react-dom";
 import React, {
@@ -17,7 +19,7 @@ import { BRAND_LOCKUP_2029, BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2
 import { LAYOUT, RADIUS, RAZIEL_PRESENCE, TYPEFACE, TYPE_SCALE_V2 } from "../../lib/designTokens.js";
 import { resolveExperienceContext } from "../../lib/experienceContext.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
-import { buildExactReturnPatch, researchContextNumber } from "../../lib/research/researchContext.js";
+import { buildExactReturnPatch, researchReturnTargets, researchContextNumber } from "../../lib/research/researchContext.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 
 import { useFeatureState } from "../MaintenanceLock.jsx";
@@ -26,22 +28,19 @@ import { PUBLIC_READING_RELEASE, publicReadingPath } from "../../lib/publicReadi
 // ZURIEL 1.12.2026 (337): Heichal permissions stay as they are in Production until a separate approval. The admin Heichal
 // workspace opens only in the protected World/Heichal review build, the one build that defines VITE_WORLD_DRAFTS_REVIEW "true".
 const HEICHAL_ADMIN_WORKSPACE_2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true";
-import { CORE_PUBLIC_LAUNCH_2029 } from "../../lib/publicLaunch2029.js";
+import { CORE_PUBLIC_LAUNCH_2029, WORLD_MAINTENANCE, OWNER_HALL, OWNER_REVIEW as HERE_REVIEW } from "../../lib/publicLaunch2029.js";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 import { makeEntity } from "../../lib/research/entity.js";
 
-import {
-  CONTEXT_ACTION_KIND,
-  resolveContextActions,
-  resolveContextTools,
-} from "../../lib/research/contextualCapabilities.js";
 import CanonicalProgress from "../CanonicalProgress.jsx";
 import ContactGateway from "./ContactGatewayOnDemand2029.jsx";
 // Fetch the context rail when its existing desktop slot or the administrator’s Here panel first opens.
-const LazyContextRail2029 = React.lazy(() => import("./SurfaceContextRail2029.jsx"));
-function SurfaceContextRail2029(props) {
-  return <React.Suspense fallback={null}><LazyContextRail2029 {...props} /></React.Suspense>;
+function Rose() {
+  const Compass = React.useContext(Extras)?.Compass;
+  return Compass ? <Compass /> : null;
 }
+const SurfaceContextRail2029 = React.lazy(() => import("./SurfaceContextRail2029.jsx"));
+function OutlineBody({children}) { return children; }
 // Preview-only (ZURIEL 12.11.2026): the left Companion returns on a series Post of the protected preview build. Elsewhere it stays unmounted.
 // Shell weight 3/8 (SHELL_WEIGHT_REDUCTION_20261118): parts of the frame that are not needed to draw a page load on demand, each
 // with its own empty Suspense so nothing else waits for it. The footer (with its newsletter form) is requested with the frame and drawn
@@ -55,7 +54,11 @@ export const PUBLIC_EXPANDED_MENU = false;
 const PublicMenuSections2029 = PUBLIC_EXPANDED_MENU && PUBLIC_READING_RELEASE ? React.lazy(() => import("./PublicMenuSections2029.jsx")) : null;
 const RoyalIntro2029 = React.lazy(() => import("./RoyalIntro2029.jsx"));
 const PersonalAttentionBadge2029 = React.lazy(() => import("./PersonalAttentionBadge2029.jsx"));
-const Footer2029 = React.lazy(() => import("./Footer2029.jsx"));
+const FooterLinks = React.lazy(() => import("./Footer2029.jsx"));
+function Footer2029() {
+  const { hallAdmitted } = use2029Shell();
+  return <FooterLinks hallAdmitted={hallAdmitted} />;
+}
 const AccountLinkOffer2029 = React.lazy(() => import("./AccountLinkOffer2029.jsx"));
 const loadPostNavigation = () => import("./PublicPostNavigation2029.jsx");
 const PublicPostNavigation2029 = React.lazy(loadPostNavigation);
@@ -71,13 +74,20 @@ import RazielSessionMount2029, { useOptionalRazielSession2029 } from "./RazielSe
 // an unused React.lazy still ships its preload list in the frame every page loads (Speed Law; the frame budget).
 const OrGeulaStory2029 = import.meta.env.DEV ? React.lazy(() => import("./OrGeulaSourceShortcut2029.jsx")) : null;
 const storyStage = import.meta.env.DEV ? Number(import.meta.env.VITE_OR_GEULA_STORY_STAGE || 0) : 0;
-const NowPublications2029 = React.lazy(() => import("./NowPublications2029.jsx"));
+const AttentionProjection = React.lazy(() => import("./NowPublications2029.jsx").then(module => ({ default: module.AttentionProjection })));
 const NowTabs2029 = React.lazy(() => import("./NowPublications2029.jsx").then(module => ({ default: module.NowTabs2029 })));
 // The research indicator loads only while a research operation exists. LAB_SIMULATED_RESEARCH is set only in a lab build
 // (VITE_LAB_SIMULATED_RESEARCH=1) to show a marked, simulated operation; a normal build drops it entirely.
 const ResearchActivity2029 = React.lazy(() => import("./ResearchActivity2029.jsx"));
 const LAB_SIMULATED_RESEARCH = import.meta.env.VITE_LAB_SIMULATED_RESEARCH === "1";
 const MorePanel2029 = React.lazy(() => import("./MorePanel2029.jsx"));
+const ROYAL_SHELL_PREVIEW = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === "true";
+const Skin = ROYAL_SHELL_PREVIEW ? React.lazy(async () => {
+  const skin = await import("./RoyalMotion2029.jsx");
+  await skin.shellReady;
+  return skin;
+}) : null;
+const Extras = React.createContext(null);
 import { publicContextLabel, contextDisplayTitle, contextNavigationItems2029, surfaceContextForRoute2029, entityTypeNounHe } from "./razielSessionSeam2029.js";
 
 import { publicPageShareUrl, postAddressSlug } from "../../lib/publicPostUrls.js";
@@ -102,7 +112,7 @@ import { SystemToolDockContext2029, SystemToolDockActions2029 } from "./SystemTo
 import "./sod2029.css";
 import "./sod2029-closed.css";
 import "./systemFrame2029.css";
-import "./myWorkspace2029.css";
+
 import "./discoveryGate2029.css";
 import "./systemToolDock2029.css";
 import "./systemFrame2029-unified-bar.css";
@@ -169,6 +179,9 @@ export function framePublicShareHref(location, canonicalHref = null) {
   if (/^\/(?:auth|login|join|welcome|unsubscribe|updates|credits|buy|admin|profile|journey|raziel|community\/researcher\/me|2029\/(?:me|control|journey|raziel))(?:\/|$)/.test(path)) return null;
   const params = new URLSearchParams(location?.search || "");
   if (params.has("claim") || params.has("dm")) return null;
+  // A review-only room or tree has no public permalink. Keep pending cuts local.
+  if (params.has("royal-room") || params.has("previewPath") || (path === "/world" && params.has("tree"))) return null;
+  for (const key of ["study", "compare337", "hall", "sources19"]) params.delete(key);
   params.delete("returnTo"); params.delete("back");
   let canonical = null;
   try {
@@ -185,6 +198,7 @@ const publicFoundationPreview = (import.meta.env.VITE_PUBLIC_FOUNDATION_PREVIEW 
 // picks it: "123" was shared by the calculator and the Number page, "▤" by Books and Beit Midrash, "◌" by the World and the site map,
 // and "◉" / "✉" / "◇" fell back to the generic tools grid. test/navigation-symbols-distinct-2029.test.mjs reads these four lists
 // from this file, renders each item through the real component and fails on a missing, uncatalogued, shared or fallback symbol.
+const PreviewHall = import.meta.env.VITE_ROYAL_HEICHAL_20 === "owner-only" && OWNER_HALL ? React.lazy(() => import("../../pages/Heichal2029Page.jsx").then(m => ({default:m.RoyalHeichalPreview}))) : null;
 const HOME_NAV = [
   { to: publicFoundationPreview ? "/" : "/2029", label: "בית", symbol: "home", exact: true },
   { to: "/world", label: "העולם", symbol: "world" },
@@ -405,10 +419,11 @@ function accountShortName(user, profile) {
 export function UserAvatar2029({ user, profile, size = "normal" }) {
   const src = profile?.avatar_url || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || null;
 
+  const [failedAvatar, setFailedAvatar] = useState(null);
   const signedOut = !user && !profile;
   return (
     <span className={`sod29-user-avatar is-${size}`} aria-hidden="true">
-      {src ? <img src={src} alt="" referrerPolicy="no-referrer" /> : signedOut ? <NavigationIcon2029 name="personal" /> : <b>{String(accountName(user, profile) || user?.email || "אישי").match(/[\p{L}\p{N}]/u)?.[0] || "•"}</b>}
+      {src && failedAvatar !== src ? <img key={src} src={src} alt="" referrerPolicy="no-referrer" onError={() => setFailedAvatar(src)} /> : signedOut ? <NavigationIcon2029 name="personal" /> : <b>{String(accountName(user, profile) || user?.email || "אישי").match(/[\p{L}\p{N}]/u)?.[0] || "•"}</b>}
     </span>
   );
 }
@@ -456,8 +471,8 @@ function useFrameMedia(query) {
 
 function FrameNavigation({ home, direct, expanded, ...controls }) {
   const compact = <>
-    <NavGroup title="בתים מרכזיים" items={home} {...controls} />
-    <NavGroup title="גילוי וכלים" items={direct} {...controls} />
+    <NavGroup title="בתים מרכזיים" items={home} expanded={expanded} {...controls} />
+    <NavGroup title="גילוי וכלים" items={direct} expanded={expanded} {...controls} />
   </>;
   if (!expanded || !PublicMenuSections2029) return compact;
   return <React.Suspense fallback={compact}>
@@ -465,32 +480,39 @@ function FrameNavigation({ home, direct, expanded, ...controls }) {
   </React.Suspense>;
 }
 
-function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction }) {
+function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction, expanded, treeControl }) {
+  const route=useLocation();
+  const Tree=React.useContext(Extras)?.Tree;
+  const atHall=OWNER_HALL && route.pathname === "/" && new URLSearchParams(route.search).get('royal-room')==='heichal';
   return (
     <div className="sod29-nav-group">
       {title && <div className="sod29-nav-group-title">{title}</div>}
       {items.map((item) => {
         const { label, status, action, locked, to } = item;
+        const row = node => Tree ? <Tree key={item.symbol} {...{item,label,preserveReturnFor,onNavigate,expanded,treeControl}}>{node}</Tree> : node;
         const button = (icon, text, state = "", note) => {
           const title = note ? `${text} · ${note}` : text;
-          return <button className={"sod29-nav-link" + state} key={label} type="button" disabled={Boolean(state)}
+          return row(<button className={"sod29-nav-link" + state} key={label} type="button" disabled={Boolean(state)}
             aria-label={title} title={title} onClick={state ? undefined : () => { onAction?.(action); onNavigate?.(); }}>
             <span className="sod29-nav-icon" aria-hidden="true">{icon}</span>
             <span className="sod29-nav-copy">{text}</span>
             {note && <span className="sod29-nav-status">{note}</span>}
-          </button>;
+          </button>);
         };
+        if (ROYAL_SHELL_PREVIEW && item.symbol==="els") return button(<NavigationIcon2029 name={item.symbol} />,label+" · בבנייה"," is-gated");
+        if (item.maintenance) return button(<NavigationIcon2029 name={item.symbol} />, label + " · בשיפוצים", " is-gated");
         if (locked) return button(<NavigationIcon2029 name={item.symbol} />, label + " · נעול", " is-gated");
         const title = item.building ? `${label} · בבנייה` : label;
-        if (to) return (
+        if (to) return row(
           <NavLink
             key={to}
             to={to}
             end={item.exact}
             aria-label={title}
             title={title}
-            className={activeClass}
-            state={{ sodEntryArrival: "internal" }}
+            className={({isActive})=>activeClass({isActive:isActive && (to.startsWith('/?royal-room=') ? atHall : !atHall)})}
+            aria-current={to.startsWith('/?royal-room=') ? (atHall?'page':'false') : atHall?'false':'page'}
+            state={{ sodEntryArrival: "internal", ...(item.symbol==="heichal" && treeControl?.labFrom ? {labFrom:treeControl.labFrom,sodResearchIntent:"continue"}:{}) }}
             onClick={() => { preserveReturnFor(to); onNavigate?.(); }}
           >
             <span className="sod29-nav-icon" aria-hidden="true"><NavigationIcon2029 name={item.symbol} /></span>
@@ -523,6 +545,9 @@ function useElsReadingSelector2029(active) {
 }
 
 export function RazielOrb({ compact = false, active = false, onClick, title = "פתח את רזיאל", locked = false }) {
+  const RazielSeal=React.useContext(Extras)?.RazielSeal;
+  const building = compact && ROYAL_SHELL_PREVIEW;
+  locked = locked || building;
   const session = useOptionalRazielSession2029();
   const selectReading = useElsReadingSelector2029(!locked);
   const reading = locked || !selectReading ? null : selectReading(session);
@@ -532,14 +557,14 @@ export function RazielOrb({ compact = false, active = false, onClick, title = "�
       type="button"
       className={`sod29-raziel-orb${compact ? " compact" : ""}${active ? " active" : ""}${locked ? " is-locked" : ""}`}
       onClick={onClick}
-      aria-label={locked ? "רזיאל · בבנייה · למנהל בלבד" : readingTitle}
-      title={locked ? "רזיאל בבנייה · למנהל בלבד" : `${readingTitle} · גישת מנהל`}
+      aria-label={building ? "רזיאל · בבנייה" : locked ? "רזיאל · בבנייה · למנהל בלבד" : readingTitle}
+      title={building ? "רזיאל · בבנייה" : locked ? "רזיאל בבנייה · למנהל בלבד" : `${readingTitle} · גישת מנהל`}
       data-matrix-reading-status={reading?.phase}
       aria-pressed={active}
       disabled={locked}
     >
-      <span className="sod29-raziel-orb-core" aria-hidden="true" />
-      {compact ? <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span> : null}
+      <span className="sod29-raziel-orb-core" aria-hidden="true">{RazielSeal && <RazielSeal/>}</span>
+      {compact ? <span className="sod29-construction-badge" aria-hidden="true">{building ? <>רזיאל <small>בבנייה</small></> : "בבנייה"}</span> : null}
       {reading ? <span className="sod29-raziel-reading-badge" aria-hidden="true">{reading.active ? "סורק" : "סריקה"}</span> : null}
       {!compact ? <span className="sod29-raziel-orb-label">רזיאל</span> : null}
     </button>
@@ -557,7 +582,10 @@ function FrameClose({ onClose, descriptionId }) {
   return <button type="button" onClick={onClose} aria-label="סגור" aria-describedby={descriptionId}>×</button>;
 }
 
-function PanelShell({ panelRef, icon, kicker, title, children, onClose, panelKind = null, expansion = null, activity = null }) {
+function PanelShell({ panelRef, icon, symbol, kicker, title, children, onClose, panelKind = null, expansion = null, activity = null }) {
+  const { Resize, PanelTitle } = React.useContext(Extras) || {};
+  const decorated = PanelTitle && symbol;
+  const [size,resize] = useState(panelKind === "display" ? 2 : 1);
   return (
     <div className={`sod29-frame-backdrop${expansion ? " is-bar-expansion" : ""}`} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <aside
@@ -569,15 +597,18 @@ function PanelShell({ panelRef, icon, kicker, title, children, onClose, panelKin
         data-experience-capability="contextual-sidecar"
         data-desktop-projection="left-context-sidecar"
         data-mobile-projection="bottom-context-sheet"
+        data-rs-height={Resize ? size : undefined}
+        data-rs-symbol={decorated || undefined}
         data-panel-kind={panelKind || undefined}
         data-bar-expansion={expansion || undefined}
         tabIndex={-1}
       >
         <header className="sod29-frame-panel-head">
-          <div className="sod29-frame-panel-title">
+          {decorated ? <PanelTitle {...{symbol,kicker,title}}/> : <div className="sod29-frame-panel-title">
             <span className="sod29-frame-panel-icon" aria-hidden="true">{icon}</span>
             <div><small>{kicker}</small><strong>{title}</strong></div>
-          </div>
+          </div>}
+          {Resize && <Resize size={size} resize={resize}/>}
           <FrameClose onClose={onClose} />
         </header>
         <div className="sod29-frame-panel-body">{activity}<PreviewTransportDisclosure2029 /><React.Suspense fallback={<div role="status">טוען…</div>}>{children}</React.Suspense></div>
@@ -586,113 +617,13 @@ function PanelShell({ panelRef, icon, kicker, title, children, onClose, panelKin
   );
 }
 
-function CommandProjection({ query, setQuery, onSubmit, onClose }) {
-  return (
-    <>
-      <div className="sod29-panel-lead">
-        <div className="sod29-kicker">חיפוש מכל מקום</div>
-        <h3>פתח מספר, ביטוי או חיבור בלי לאבד את המקום.</h3>
-        <p>כתוב מה מסקרן אותך. המערכת תפתח את הכלי המתאים ותשמור מאיפה הגעת.</p>
-      </div>
-      <form className="sod29-frame-command" onSubmit={onSubmit}>
-        <input
-          data-autofocus
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="358 · משיח · ביטוי לבדיקה"
-          aria-label="חיפוש"
-        />
-        <button className="sod29-action primary" type="submit">בדוק</button>
-      </form>
-      <div className="sod29-frame-hint"><span>מספרים, ביטויים ושיטות חישוב</span><kbd>Esc</kbd><span>חזרה בדיוק למקום</span></div>
-      <button className="sod29-action" type="button" onClick={onClose}>סגור</button>
-    </>
-  );
+function CommandProjection(props) {
+  return <CommandForm {...props} />;
 }
-
-function ContextualActionButtons({ actions, target, onInspect, onCapability, onRaziel, razielLocked, go }) {
-  const elsState = useFeatureState("lock_els");
-  return <div className="sod29-panel-actions-grid">{actions.map((action) => {
-    const className = `sod29-action${action.primary ? " primary" : ""}`;
-    if (action.kind === CONTEXT_ACTION_KIND.INSPECT) {
-      return <button key={action.id} className={className} type="button" onClick={() => onInspect?.(target)}>{action.label}</button>;
-    }
-    if (action.kind === CONTEXT_ACTION_KIND.CAPABILITY) {
-      return <button key={action.id} className={className} type="button" onClick={() => onCapability?.(action.capability, target)}>{action.label}</button>;
-    }
-    if (action.kind === CONTEXT_ACTION_KIND.RAZIEL) {
-      return <button key={action.id} className={className} type="button" onClick={() => onRaziel?.()} disabled={razielLocked} data-capability-state={razielLocked ? "locked" : undefined}>{razielLocked ? `${action.label} · נעול` : action.label}</button>;
-    }
-    if (action.kind === CONTEXT_ACTION_KIND.ROUTE) {
-      const locked = ["/els", "/code"].includes(action.href) && (elsState.loading || elsState.blocked);
-      return <button key={action.id} className={className} type="button" disabled={locked} data-capability-state={locked ? "locked" : undefined} onClick={() => go?.(target && action.href === "/world" ? "/world?focus=context" : action.href, { state: { sodResearchIntent: target ? "continue" : null } })}>{action.label}{locked ? " · למנהל בלבד" : ""}</button>;
-    }
-    return null;
-  })}</div>;
-}
-
-function ActionProjection({
-  surface,
-  target,
-  context,
-  onInspect,
-  onCapability,
-  onRaziel,
-  razielLocked,
-  go,
-}) {
-  const actions = resolveContextActions({ surface, target });
-  if (!target && !actions.length) {
-    return <FrameState kind="empty" title="אין כרגע משהו לפעול עליו">סמן שורה, ביטוי, מספר או פריט. הפעולות יתאימו את עצמן למה שבחרת או למה שאתה רואה עכשיו.</FrameState>;
-  }
-  return (
-    <>
-      <div className="sod29-panel-lead">
-        <div className="sod29-kicker">מה אפשר לעשות כאן</div>
-        <h3>{target ? "מה אפשר לעשות עם הבחירה הזאת?" : "מה אפשר לעשות במשטח הזה?"}</h3>
-        <p>הפעולות משתנות לפי המקום והדבר שבחרת, בלי לאבד את ההקשר.</p>
-      </div>
-      {target ? <div className="sod29-selection-summary">
-        <span>{target.source === "selection" ? "בחירה" : "פוקוס"}</span>
-        <strong>{publicContextLabel(target.label) || entityTypeNounHe(target.type)}</strong>
-        <small>{entityTypeNounHe(target.type)}</small>
-      </div> : null}
-      <ContextualActionButtons actions={actions} target={target} onInspect={onInspect} onCapability={onCapability} onRaziel={onRaziel} razielLocked={razielLocked} go={go} />
-      <div className="sod29-panel-context-card">
-        <b>אותו הקשר</b>
-        <span>{context?.subject ? contextDisplayTitle(context) || "ההקשר הנוכחי" : "אין מוקד פעיל"}</span>
-        <small>מה שבחרת נשאר איתך כשנפתח כלי או עולם.</small>
-      </div>
-    </>
-  );
-}
-
-function AttentionProjection({ context, onWorkspace, onOpen, feed, timeMode }) {
-  // The mobile Now sheet and left Companion show the SAME authorized public rows.
-  // SystemFrame owns one useSystemFeed2029 watcher; the publications window creates no polling,
-  // independent ordering, research read or seen-state cache (see NowPublications2029).
-  return (
-    <>
-      <NowPublications2029 feed={feed} onOpen={onOpen} timeMode={timeMode} compact />
-      {context?.subject ? <button className="sod29-action primary" type="button" onClick={onWorkspace}>◎ פתח את האזור שלי</button> : null}
-    </>
-  );
-}
-
-function ToolsProjection({ surface, target, go, onCapability }) {
-  const tools = resolveContextTools({ surface, target });
-  return (
-    <>
-      <div className="sod29-panel-lead">
-        <div className="sod29-kicker">כלים שמתאימים לכאן</div>
-        <h3>הכלים מגיעים למה שאתה רואה.</h3>
-        <p>הכלים משתנים לפי המקום והדבר שבחרת. אין צורך לחפש אותם במסך אחר.</p>
-      </div>
-      {target ? <div className="sod29-selection-summary"><span>פוקוס</span><strong>{publicContextLabel(target.label) || entityTypeNounHe(target.type)}</strong><small>{entityTypeNounHe(target.type)}</small></div> : null}
-      <ContextualActionButtons actions={tools} target={target} onCapability={onCapability} go={go} />
-    </>
-  );
-}
+const CommandForm = React.lazy(() => contextualPanels().then(m => ({ default: m.CommandProjection })));
+const contextualPanels = () => import("./ContextualPanels2029.jsx");
+const ActionProjection = React.lazy(() => contextualPanels().then(m => ({ default: m.ActionProjection })));
+const ToolsProjection = React.lazy(() => contextualPanels().then(m => ({ default: m.ToolsProjection })));
 
 // The Raziel conversation panel (RazielNativeChat + RazielProjection) loads when the Raziel panel opens, not with the frame on every
 // page (SHELL_WEIGHT_REDUCTION_20261118): for every viewer Raziel is locked for (the public release) it never renders at all.
@@ -766,7 +697,7 @@ function SystemFrame2029Body({
   const { user, profile, isAdmin, loading: authLoading } = useAuth();
   const corePublicViewer = CORE_PUBLIC_LAUNCH_2029 && !isAdmin;
   const worldFeature = useFeatureState("lock_world");
-  const heichalFeature = useFeatureState("lock_heichal", { requireFlag: true });
+  const heichalFeature = useFeatureState("lock_heichal", { requireFlag: true, readPublic: ROYAL_SHELL_PREVIEW });
   const razielFeature = useFeatureState("lock_raziel_site", { requireFlag: true });
   const journeyFeature = useFeatureState("lock_life_journey", { requireFlag: true });
   const booksFeature = useFeatureState("lock_books", { requireFlag: true });
@@ -783,8 +714,12 @@ function SystemFrame2029Body({
   const booksLocked = booksFeature.loading || booksFeature.blocked;
   const numberLocked = numberFeature.loading || numberFeature.blocked;
   const worldLocked = worldFeature.loading || worldFeature.blocked;
-  const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).map((item) => item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE } : item);
-  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
+  const homeNav = (corePublicViewer ? CORE_HOME_NAV : HOME_NAV).filter(item=>!ROYAL_SHELL_PREVIEW || item.to!=="/2029/journey").map((item) => OWNER_HALL && item.to === "/heichal"
+    ? {...item, to:"/?royal-room=heichal"}
+    : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:heichalLocked && !heichalFeature.adminViewAllowed}
+    : item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE } : item);
+  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: ROYAL_SHELL_PREVIEW || elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: ROYAL_SHELL_PREVIEW || !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
+  const [branch,choose] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
 
   // The crown settles into the bar once the page is scrolled, and the bar's line fills with how much of the page was read.
@@ -899,7 +834,14 @@ function SystemFrame2029Body({
     return () => lifetime.abort();
   }, [postPath]);
   const postNavigationSource = postPath && publishedSource?.path === postPath && publishedSource.source.isConnected ? publishedSource.source : null;
-  const hereLocked = contextLocked && !postNavigationSource;
+  const reviewHere = HERE_REVIEW && !authLoading && !user && surface !== "control";
+  const hereLocked = contextLocked && !postNavigationSource && !reviewHere;
+  const viewEntry = location.state?.sodViewEntry || location.key;
+  const rememberDeparture = useCallback((href = currentHref) => {
+    if (ROYAL_SHELL_PREVIEW) research.viewReturn?.departing(viewEntry,href,context?.returnTo,location.key);
+    return viewEntry;
+  },[currentHref,viewEntry,research.viewReturn,context?.returnTo,location.key]);
+  const returns = ROYAL_SHELL_PREVIEW ? researchReturnTargets(context,currentHref,research.viewReturn) : null;
   // The scope the top bar names: the Post, and the ACTIVE unit inside it when the Post holds units (one identity: post > unit > item). It exists only for the route of that Post;
   // a unit left over from another Post is never shown. "כל הפוסט" returns to the Post's own scope from its top (no unit parameter).
   const activeUnitScope = useMemo(() => {
@@ -991,18 +933,26 @@ function SystemFrame2029Body({
   const activeTarget = ephemeralSelection || contextTarget;
 
   const preserveReturn = useCallback(() => {
+    const entry = rememberDeparture();
+    const lab = ROYAL_SHELL_PREVIEW && research.viewReturn?.read("heichal", entry);
+    const prior = context?.returnTo;
+    // A checked Post claim carries its own exact occurrence. The address in
+    // the router can still be the pre-click anchor when its drawer opens.
+    if (ROYAL_SHELL_PREVIEW && surface === "post" && prior?.selection?.entityType === "post_occurrence"
+        && prior.href?.split("#")[0] === currentHref.split("#")[0] && prior.selection.locator
+        && prior.selection.locator === context?.dimensions?.postClaimLocator) return;
     research.updateResearchContext?.({
       returnTo: {
         href: currentHref,
-        label: currentLabel,
+        label: lab ? "מעבדת הגימטריה בהיכל" : currentLabel,
         subject: context?.subject || null,
-        selection: context?.selection || null,
-        lens: context?.lens || null,
-        dimensions: context?.dimensions || {},
+        selection: lab?.selection || context?.selection || null,
+        lens: lab ? "heichal" : context?.lens || null,
+        dimensions: lab || ROYAL_SHELL_PREVIEW ? {...context?.dimensions, viewEntry:entry} : context?.dimensions || {},
         journey: context?.journey || null,
       },
     });
-  }, [research, currentHref, currentLabel, context]);
+  }, [research, currentHref, currentLabel, context, location.key, location.state, surface, rememberDeparture]);
 
   const preserveReturnFor = useCallback((to) => {
     if (to && to !== currentHref) preserveReturn();
@@ -1083,21 +1033,33 @@ function SystemFrame2029Body({
     };
   }, [surface, location.hash, location.key, discoveries, navigationType]);
 
-  const returnExact = useCallback(() => {
+  const returnExact = useCallback((kind) => {
+    const stops = ROYAL_SHELL_PREVIEW && researchReturnTargets(context,currentHref,research.viewReturn);
+    const target = !stops ? context?.returnTo || null : kind === "source" ? stops.source
+      : typeof kind?.station === "string" ? stops.stations?.find(stop=>stop.href===kind.station) : stops.previous;
+    if (ROYAL_SHELL_PREVIEW && !target) return;
     setTransient(null);
-    const target = context?.returnTo || null;
     if (!target?.href) {
       navigate(-1);
       return;
     }
-    research.updateResearchContext?.((current) => buildExactReturnPatch(current, target));
+    const via = ROYAL_SHELL_PREVIEW && research.viewReturn?.read("via",target.dimensions?.viewEntry);
+    research.updateResearchContext?.(current => {
+      const patch = buildExactReturnPatch(current, target);
+      if (patch && via?.href === target.href && via.previous) {
+        patch.returnTo = researchReturnTargets({returnTo:via.previous},target.href).previous;
+      }
+      return patch;
+    });
     emitEntryLearn("exact_return", {
       entrySurface: surface,
       arrival: "exact_return",
       actionId: "return_exact",
     });
-    navigate(target.href, { state: { sodEntryArrival: "exact_return" } });
-  }, [context?.returnTo, navigate, research, surface]);
+    navigate(target.href, { state: { sodEntryArrival: "exact_return",
+      ...(via?.href===target.href && via.locationKey && !["number","heichal"].includes(target.lens) ? {sodScrollEntry:via.locationKey} : {}),
+      ...(ROYAL_SHELL_PREVIEW && target.dimensions?.viewEntry ? {sodViewEntry:target.dimensions.viewEntry} : {}) } });
+  }, [context, currentHref, navigate, research, surface]);
 
   const closeTransient = useCallback(() => {
     if (transient?.kind === TRANSIENT.NEWSLETTER) dismissGuestNewsletterInvite2029();
@@ -1106,7 +1068,9 @@ function SystemFrame2029Body({
     requestAnimationFrame(() => returnFocusRef.current?.focus?.());
   }, [transient?.kind]);
 
+  const closeGate=React.useRef(null);
   const closeMobileNav = useCallback((restoreFocus = true) => {
+    if(restoreFocus && closeGate.current?.(()=>{setNavOpen(false);requestAnimationFrame(()=>mobileMenuRef.current?.focus?.())}))return;
     setNavOpen(false);
     if (restoreFocus) requestAnimationFrame(() => mobileMenuRef.current?.focus?.());
   }, []);
@@ -1193,6 +1157,9 @@ function SystemFrame2029Body({
   const openTools = useCallback(() => openTransient(TRANSIENT.TOOLS, { subject: normalizeTarget(activeTarget) }), [openTransient, activeTarget]);
   const openMore = useCallback(() => openTransient(TRANSIENT.MORE, { subject: normalizeTarget(activeTarget) }), [openTransient, activeTarget]);
   const openShare = useCallback(() => openTransient(TRANSIENT.MORE, { shareOnly: true }), [openTransient]);
+  const openPalace = useCallback(() => openTransient(TRANSIENT.MORE,{palace:true}),[openTransient]);
+  const royalShell = ROYAL_SHELL_PREVIEW;
+
   // One share window (ZURIEL 19.11.2026): a page's share button sends what it shares ("sod29:share", src/lib/share/barShare2029.js) and the bar opens it.
   useEffect(() => {
     const take = (event) => { if (!event.detail?.url) return; event.preventDefault(); openTransient(TRANSIENT.MORE, { shareOnly: true, item: event.detail }); };
@@ -1200,7 +1167,16 @@ function SystemFrame2029Body({
     window.addEventListener("sod29:share", take); mark(true);
     return () => { window.removeEventListener("sod29:share", take); mark(false); };
   }, [openTransient]);
+  const hall = OWNER_HALL && royalShell && location.pathname === "/" && new URLSearchParams(location.search).get("royal-room")==="heichal"
+    || (royalShell && surface==="heichal");
+  const fromNumber = royalShell && surface==="number" && pageContext?.dimensions?.expressionFocusExplicit;
+  const rooms = fromNumber ? homeNav.map(item=>item.to==="/world" ? {...item,to:"/world?focus=context"} : item) : homeNav;
+  const treeControl = {branch,choose,labFrom:fromNumber ? viewEntry : null,rooms:[...rooms,...directNav]};
   const openGimatria = () => {
+    if (royalShell && !numberLocked) {
+      openCapability("number",activeTarget,{ quick:true, seed:pageContext?.selection?.expression || activeTarget?.expression || (hall ? context?.selection?.expression : "") || "", method:pageContext?.selection?.method || (hall ? context?.selection?.method : "") });
+      return;
+    }
     setTransient(null);
     if (activeTarget?.expression && activeTarget?.method && Number.isSafeInteger(activeTarget?.resultValue)) { openNumber(activeTarget); return; }
     const value = researchContextNumber(surfaceFocus?.number ?? (activeTarget?.type === "number" ? activeTarget.id : null));
@@ -1287,6 +1263,16 @@ function SystemFrame2029Body({
     setEphemeralSelection(null);
   }, [location.pathname, location.search]);
 
+  // Only the matching history entry may reopen its own calculator overlay.
+  const restoredDrawer = useRef(null);
+  useEffect(()=>{
+    if(!ROYAL_SHELL_PREVIEW || numberFeature.loading || numberLocked || restoredDrawer.current===location.key)return;
+    restoredDrawer.current=location.key;
+    const point=research.viewReturn?.read("calculator-drawer",viewEntry);
+    if(!point?.quick)return;
+    openCapability("number",null,{quick:true,seed:point.t,method:point.m,point});
+  },[viewEntry,location.key,numberFeature.loading,numberLocked,openCapability,research.viewReturn]);
+
   const inspectTarget = useMemo(() => {
     const payloadTarget = normalizeTarget(transient?.payload?.subject, "requested");
     return payloadTarget || activeTarget;
@@ -1347,7 +1333,10 @@ function SystemFrame2029Body({
     openCapability("number", target, { source: "command" });
   }, [commandQuery, openCapability]);
 
+  const hallAdmitted = !heichalLocked && heichalFeature.allowed;
   const shellApi = useMemo(() => ({
+    hallAdmitted,
+    openPalace: royalShell ? openPalace : undefined,
     experience,
     openCommand,
     openAction,
@@ -1364,10 +1353,10 @@ function SystemFrame2029Body({
     closeWorkspace,
     closeTransient,
     go,
-    returnExact,
+    returnExact, rememberDeparture,
     registerOrientationHost: setOrientationHost,
     registerSelectedItemActions,
-  }), [registerSelectedItemActions, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact]);
+  }), [hallAdmitted, royalShell, openPalace, registerSelectedItemActions, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact, rememberDeparture]);
 
   const shellStyle = useMemo(() => ({
     "--s29-page": palette.pageBg,
@@ -1420,6 +1409,7 @@ function SystemFrame2029Body({
   }), [palette, experience.motion.timing.duration]);
 
   const transientKind = transient?.kind || null;
+
   useEffect(() => {
     if ((razielLocked && transientKind === TRANSIENT.RAZIEL) || (hereLocked && transientKind === TRANSIENT.CONTEXT)) setTransient(null);
   }, [razielLocked, hereLocked, transientKind]);
@@ -1468,78 +1458,76 @@ function SystemFrame2029Body({
     ? { ids: progressSections.map((item) => item.id), index: progressIndex + 1, total: progressSections.length, label: progressSections[progressIndex].label }
     : null;
   // ELS owns its on-demand matrix inspector; avoid a second permanent pageContext column.
-  const showContextRail = (surface !== "home" || homeMapRail) && surface !== "control" && surface !== "els" && surface !== "community"
+  const compass = royalShell && (!contextLocked || reviewHere) ? {
+    review:reviewHere, returns, go, currentLabel, currentHref, surface, rose:<Rose/>,
+    entry:viewEntry, numberAvailable:!numberFeature.loading && !numberFeature.blocked,
+    onNumber:subject => openCapability("number",subject),
+    outline:reviewHere && postNavigationSource ? <PublicPostNavigation2029 source={postNavigationSource} panel={OutlineBody} activeId={pageContext?.dimensions?.activeSectionId} onClose={closeTransient}/> : null,
+    target:surfaceFocus || activeTarget, openWorkspace, openInspect, returnExact, journeyLocked, close:closeTransient
+  } : null;
+  const showContextRail = (surface !== "home" || homeMapRail || (reviewHere && pageContext?.lens === "heichal")) && surface !== "control" && surface !== "els" && surface !== "community"
     && Boolean(activeTarget || pageContext?.subject);
   const shareHref = framePublicShareHref(location, typeof document === "undefined" ? null : document.querySelector('link[rel="canonical"]')?.href);
-  const followContextConnection = (event, finding) => {
-    if (!finding?.href?.startsWith("/") || finding.href.startsWith("//") || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    const locator = pageContext?.selection?.locator || pageContext?.dimensions?.surfaceFocus?.locator || pageContext?.dimensions?.readingFocus?.locator;
-    const href = location.pathname + location.search + (locator?.startsWith("#") ? locator : location.hash);
-    research.updateResearchContext?.(current => ({
-      returnTo: { href, label: currentLabel, subject: current?.subject || null, selection: current?.selection || null, lens: current?.lens || null, dimensions: current?.dimensions || {}, journey: current?.journey || null },
-      dimensions: { surfaceContextHref: null, surfaceFocus: null, readingFocus: null, surfaceFindings: [], surfaceSections: [], bottomTrail: [], activeSectionId: null },
-    }));
-    go(finding.href === "/world" ? "/world?focus=context" : finding.href, { preserve: false, state: { sodResearchIntent: "continue" } });
-  };
   // S4: the open panel is reported to the nav measurement once it is loaded (visits.js loads it after the first page is measured); no import here, so the frame does not grow.
   useEffect(() => { globalThis.sodPanelNav?.(transient?.kind); }, [transient?.kind]);
-  const renderTransient = () => {
+  const renderTransient = (QuickCalculator) => {
     if (!transientKind) return null;
     const common = { panelRef, onClose: closeTransient };
-    if (transientKind === TRANSIENT.NEWSLETTER) return <PanelShell {...common} panelKind="newsletter" icon="✉" kicker="עדכוני האתר" title="הצטרפו לעדכונים"><GuestNewsletterInvite2029 onClose={closeTransient} /></PanelShell>;
-    if (transientKind === TRANSIENT.SEARCH) return <PanelShell {...common} icon="⌕" kicker="תוכן האתר" title="חיפוש באתר"><SiteSearch2029 query={siteSearchQuery} setQuery={setSiteSearchQuery} go={go} /></PanelShell>;
-    if (transientKind === TRANSIENT.COMMAND) return <PanelShell {...common} icon="123" kicker="גימטריה" title="מספר / ביטוי"><CommandProjection query={commandQuery} setQuery={setCommandQuery} onSubmit={submitCommand} onClose={closeTransient} /></PanelShell>;
-    if (transientKind === TRANSIENT.ACTION && actionsFeature.blocked) return <PanelShell {...common} icon="◎" kicker="פעולות" title="פעולות"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><FeatureClosedNotice2029 state={actionsFeature} title="פעולות" compact /></PanelShell>;
-    if (transientKind === TRANSIENT.ACTION) return <PanelShell {...common} icon="◎" kicker="פעולות" title={`פעולה · ${contextDisplayTitle(pageContext, inspectTarget) || "ההקשר הנוכחי"}`}><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><ActionProjection surface={surface} target={inspectTarget} context={pageContext} onInspect={openInspect} onCapability={openCapability} onRaziel={openRaziel} razielLocked={razielLocked} go={go} /></PanelShell>;
+    if (transientKind === TRANSIENT.NEWSLETTER) return <PanelShell {...common} symbol="mail" panelKind="newsletter" icon="✉" kicker="עדכוני האתר" title="הצטרפו לעדכונים"><GuestNewsletterInvite2029 onClose={closeTransient} /></PanelShell>;
+    if (transientKind === TRANSIENT.SEARCH) return <PanelShell {...common} symbol="search" icon="⌕" kicker="תוכן האתר" title="חיפוש באתר"><SiteSearch2029 locale={experience.locale} royal={royalShell} query={siteSearchQuery} setQuery={setSiteSearchQuery} go={go} /></PanelShell>;
+    if (transientKind === TRANSIENT.COMMAND) return <PanelShell {...common} symbol="number" icon="123" kicker="גימטריה" title="מספר / ביטוי"><CommandProjection query={commandQuery} setQuery={setCommandQuery} onSubmit={submitCommand} onClose={closeTransient} /></PanelShell>;
+    if (transientKind === TRANSIENT.ACTION && actionsFeature.blocked) return <PanelShell {...common} symbol="action" icon="◎" kicker="פעולות" title="פעולות"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><FeatureClosedNotice2029 state={actionsFeature} title="פעולות" compact /></PanelShell>;
+    if (transientKind === TRANSIENT.ACTION) return <PanelShell {...common} symbol="action" icon="◎" kicker="פעולות" title={`פעולה · ${contextDisplayTitle(pageContext, inspectTarget) || "ההקשר הנוכחי"}`}><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><ActionProjection FrameState={FrameState} elsState={elsFeature} surface={surface} target={inspectTarget} context={pageContext} onInspect={openInspect} onCapability={openCapability} onRaziel={openRaziel} razielLocked={razielLocked} go={go} /></PanelShell>;
     if (transientKind === TRANSIENT.CAPABILITY) {
       const capability = transient?.payload?.capability || null;
-      if (capability === "number" && numberLocked) return <PanelShell {...common} icon="123" kicker="מספר" title="כלי המספר"><FrameState kind="gated" title="כלי המספר נעול כרגע">המספר והמקור נשארים בעמוד; הכלי ייפתח כשיהיה זמין.</FrameState></PanelShell>;
-      if (capability === "number") return <PanelShell {...common} icon="123" kicker="מספר / גימטריה" title="מספר / ביטוי"><React.Suspense fallback={<div role="status">טוען כלי מספרים…</div>}><NumberDrawer2029 target={inspectTarget} context={pageContext} research={research} go={go} openRaziel={openRaziel} /></React.Suspense></PanelShell>;
+      if (capability === "number" && numberLocked) return <PanelShell {...common} symbol="number" icon="123" kicker="מספר" title="כלי המספר"><FrameState kind="gated" title="כלי המספר נעול כרגע">המספר והמקור נשארים בעמוד; הכלי ייפתח כשיהיה זמין.</FrameState></PanelShell>;
+      if (capability === "number" && QuickCalculator && transient.payload?.quick) return <PanelShell {...common} symbol="calculator" icon="◇" kicker="גימטריה" title="מחשבון גימטריה">
+        <QuickCalculator payload={transient.payload} onNumber={() => openNumber(inspectTarget)} />
+      </PanelShell>;
+      if (capability === "number") return <PanelShell {...common} symbol="number" icon="123" kicker="מספר / גימטריה" title="מספר / ביטוי"><React.Suspense fallback={<div role="status">טוען כלי מספרים…</div>}><NumberDrawer2029 target={inspectTarget} context={pageContext} research={research} go={go} rememberDeparture={ROYAL_SHELL_PREVIEW ? rememberDeparture : undefined} openRaziel={openRaziel} /></React.Suspense></PanelShell>;
       return <PanelShell {...common} icon="◇" kicker="כלי" title={capability || "יכולת"}><FrameState kind="unavailable" title="הכלי עדיין לא מחובר כאן">כשהחיבור יהיה מוכן הוא ייפתח באותה חלונית, בלי להעביר אותך למערכת אחרת.</FrameState></PanelShell>;
     }
     if (transientKind === TRANSIENT.INSPECT) return <PanelShell {...common} icon={inspectTarget?.type === "number" ? "123" : "◎"} kicker="בדיקה" title={contextDisplayTitle(pageContext, inspectTarget) || "בדיקה מהירה"}><React.Suspense fallback={<div role="status">טוען פריט…</div>}><InspectProjection target={inspectTarget} context={pageContext} surface={surface} onSetFocus={setResearchFocus} onSave={saveToLibrary} onAddResearch={addToResearch} isSaved={Boolean(inspectTarget && research.cloudConfirmed === true && (research.saved || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} inResearch={Boolean(inspectTarget && (research.cart || []).some((e) => e.id === inspectTarget.id || e.id === `${inspectTarget.type}:${inspectTarget.id}`))} onOpenNumber={openNumber} onNeedHelp={openIssueReport} shareHref={shareHref} /></React.Suspense></PanelShell>;
-    if (transientKind === TRANSIENT.CONTEXT && contextLocked) {
+    if (transientKind === TRANSIENT.CONTEXT && contextLocked && !reviewHere) {
       if (!postNavigationSource) return null;
       return <React.Suspense fallback={null}><PublicPostNavigation2029 source={postNavigationSource} panel={PanelShell}
         {...common} activeId={pageContext?.dimensions?.activeSectionId} /></React.Suspense>;
     }
-    if (transientKind === TRANSIENT.CONTEXT) return <PanelShell {...common} activity={expansionActivity} expansion="here" icon="✦" kicker="הקשר" title="כאן · מפת העמוד וההקשר">{selectedRoyal("here")}{bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<SurfaceContextRail2029
-      sheet
+    if (transientKind === TRANSIENT.CONTEXT) return <PanelShell {...common} activity={expansionActivity} expansion="here" icon={royalShell ? <Rose/> : "✦"} kicker="הקשר" title="כאן · מפת העמוד וההקשר">{!reviewHere && selectedRoyal("here")}{!reviewHere && bottomTrail.length ? <nav className="sod29-sheet-trail" aria-label="מסלול המחקר הנוכחי">{bottomTrail.filter(item => publicContextLabel(item.label)).map((item, i) => <span key={item.id || i}>{i ? " ‹ " : ""}{publicContextLabel(item.label)}</span>)}</nav> : null}<React.Suspense fallback={<span role="status">טוען את מפת העמוד…</span>}><SurfaceContextRail2029 sheet compass={compass}
       surface={surface}
       context={pageContext}
-      onFollowConnection={followContextConnection}
+      departure={{ location, currentLabel, go }}
       focus={surfaceFocus || activeTarget}
       onOpenNumber={(target) => openNumber(target || activeTarget)}
       onAskRaziel={razielLocked ? null : () => openRaziel(surfaceFocus?.readingFocus ? { readingFocus: surfaceFocus.readingFocus } : null)}
       onOpenContext={() => openInspect(surfaceFocus || activeTarget)}
       onNavigate={closeTransient}
       onNeedHelp={openIssueReport}
-    /></PanelShell>;
-    if (transientKind === TRANSIENT.ATTENTION) return <PanelShell {...common} activity={expansionActivity} panelKind="now" expansion="now" icon="◉" kicker="פרסומי האתר" title="עכשיו">{storyStage >= 1 && !worldLocked ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry="now" onOpen={go} /></React.Suspense> : null}<NowTabs2029 task={researchTask} onWorld={openAttention} onMe={openWorkspace} onRaziel={() => openRaziel()} razielLocked={razielLocked} />{transient?.payload?.ribbonDetail ? <LivingRibbonDetail2029 detail={transient.payload.ribbonDetail} onOpen={go} feed={feed} /> : corePublicViewer ? worldLocked
+    /></React.Suspense></PanelShell>;
+    if (transientKind === TRANSIENT.ATTENTION) return <PanelShell {...common} activity={expansionActivity} panelKind="now" expansion="now" icon="◉" kicker="פרסומי האתר" title="עכשיו">{royalShell && window.RoyalTreeNow337?.()}{storyStage >= 1 && !worldLocked ? <React.Suspense fallback={null}><OrGeulaStory2029 feed={feed} entry="now" onOpen={go} /></React.Suspense> : null}<NowTabs2029 task={researchTask} onWorld={openAttention} onMe={openWorkspace} onRaziel={() => openRaziel()} razielLocked={razielLocked} />{transient?.payload?.ribbonDetail ? <LivingRibbonDetail2029 detail={transient.payload.ribbonDetail} onOpen={go} feed={feed} /> : corePublicViewer ? worldLocked
       ? <FrameState kind="gated" title="העולם ייפתח בהמשך">כעת אפשר לקרוא פוסטים, לחקור ELS ולהשתמש במחשבון הגימטריה.</FrameState>
       : <FrameState title="העולם פתוח"><Link to="/world" onClick={closeTransient}>למקורות ולחיבורים בעולם ←</Link></FrameState>
       : <AttentionProjection context={pageContext} onWorkspace={() => openTransient(TRANSIENT.WORKSPACE)} onOpen={go} feed={feed} timeMode={recordTimeMode} />}</PanelShell>;
     if (transientKind === TRANSIENT.MORE) {
       const shareOnly = Boolean(transient?.payload?.shareOnly);
       const contextTitle = inspectTarget ? (contextDisplayTitle(pageContext, inspectTarget) || publicContextLabel(inspectTarget.label) || entityTypeNounHe(inspectTarget.type)) : "";
-      return <PanelShell {...common} activity={expansionActivity} panelKind="more" expansion={shareOnly ? "share" : "more"} icon={<NavigationIcon2029 name={shareOnly ? "share" : "kingdom"} />} kicker="סוד 1820" title={shareOnly ? `שיתוף ${transient?.payload?.item?.label || "העמוד"}` : "עוד"}>
-        <MorePanel2029 shareOnly={shareOnly} context={contextTitle}
+      return <PanelShell key={transient?.payload?.palace ? "display" : "more"} {...common} activity={transient?.payload?.palace ? null : expansionActivity} panelKind={transient?.payload?.palace ? "display" : "more"} symbol={shareOnly ? "share" : "kingdom"} expansion={shareOnly ? "share" : "more"} icon={<NavigationIcon2029 name={shareOnly ? "share" : "kingdom"} />} kicker={transient?.payload?.palace ? "הארמון שלי" : "סוד 1820"} title={transient?.payload?.palace ? "תצוגה ונגישות" : shareOnly ? `שיתוף ${transient?.payload?.item?.label || "העמוד"}` : "עוד"}>
+        <MorePanel2029 royal={royalShell} onPalace={openPalace} railPinned={!sidebarCollapsed} onPinRail={toggleRail} palaceOnly={transient?.payload?.palace} shareOnly={shareOnly} context={contextTitle}
           onAction={() => openAction(inspectTarget)} onTools={openTools} onSearch={openSiteSearch}
           actionsBuilding={actionsFeature.blocked} toolsBuilding={toolsFeature.blocked}
           personal={{ signedIn: Boolean(user), name: profile?.display_name || profile?.full_name || user?.user_metadata?.full_name || "", avatar: user ? <UserAvatar2029 user={user} profile={profile} /> : null }}
           onPersonal={openWorkspace}
-          onNumber={openGimatria} numberLocked={numberLocked}
+          onNumber={openGimatria} numberLocked={numberLocked} onShare={openShare} hallReview={OWNER_HALL}
           isAdmin={isAdmin} onDestination={(item) => { setTransient(null); go(item.href); }}
           toolDockReturn={activeToolDock ? () => { setTransient(null); setSystemDockMode(false); } : null}
           share={transient?.payload?.item || (shareHref ? { href: shareHref, type: surface === "post" ? "post" : "page", surface } : null)} />
       </PanelShell>;
     }
-    if (transientKind === TRANSIENT.TOOLS && toolsFeature.blocked) return <PanelShell {...common} icon="◇" kicker="כלים" title="כלים"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><FeatureClosedNotice2029 state={toolsFeature} title="כלים" compact /></PanelShell>;
-    if (transientKind === TRANSIENT.TOOLS) return <PanelShell {...common} icon="◇" kicker="כלים" title="כלים"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><button className="sod29-action" type="button" onClick={openSiteSearch}>חיפוש באתר</button><ToolsProjection surface={surface} target={inspectTarget} go={go} onCapability={openCapability} /></PanelShell>;
+    if (transientKind === TRANSIENT.TOOLS && toolsFeature.blocked) return <PanelShell {...common} symbol="tools" icon="◇" kicker="כלים" title="כלים"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><FeatureClosedNotice2029 state={toolsFeature} title="כלים" compact /></PanelShell>;
+    if (transientKind === TRANSIENT.TOOLS) return <PanelShell {...common} symbol="tools" icon="◇" kicker="כלים" title="כלים"><button className="sod29-action" type="button" onClick={openMore}>חזרה לעוד</button><button className="sod29-action" type="button" onClick={openSiteSearch}>חיפוש באתר</button><ToolsProjection elsState={elsFeature} surface={surface} target={inspectTarget} go={go} onCapability={openCapability} /></PanelShell>;
     if (transientKind === TRANSIENT.RAZIEL_LOCKED) return <PanelShell {...common} icon="◇" kicker="רזיאל" title="רזיאל נעול"><FrameState kind="gated" title="רזיאל נעול זמנית">החיבור לרזיאל ייפתח לאחר השלמת ההגדרה והאימות שלו.</FrameState></PanelShell>;
     if (transientKind === TRANSIENT.RAZIEL) return razielLocked ? null : <PanelShell {...common} panelKind="raziel" icon="●" kicker="רזיאל" title="רזיאל"><RazielProjection target={activeTarget} context={pageContext} numberCoreFocus={transient?.payload?.numberCoreFocus || null} microIntent={transient?.payload?.razielMicroIntent || null} readingFocus={transient?.payload?.readingFocus || null} elsSurfaceContext={transient?.payload?.elsSurfaceContext || null} razielRouteAction={transient?.payload?.razielRouteAction || null} onSignup={openWorkspace} /></PanelShell>;
-    if (transientKind === TRANSIENT.ISSUE) return <PanelShell {...common} icon="!" kicker="דיווח / קשר" title="דווחו על בעיה"><ContactGateway
+    if (transientKind === TRANSIENT.ISSUE) return <PanelShell {...common} symbol="issue" icon="!" kicker="דיווח / קשר" title="דווחו על בעיה"><ContactGateway
       pathname={location.pathname}
       sourceHref={transient?.payload?.sourceHref || null}
       surface={surface}
@@ -1552,7 +1540,7 @@ function SystemFrame2029Body({
       onDone={closeTransient}
       onOpenPrivateHints={journeyLocked ? null : openPrivateHints}
     /></PanelShell>;
-    return <PanelShell {...common} activity={expansionActivity} panelKind="workspace" expansion="now" icon="◎" kicker="אישי" title="האזור האישי שלי"><WorkspaceProjection key={authLoading ? "auth-loading" : user?.id || "guest"}
+    return <PanelShell {...common} symbol="personal" activity={expansionActivity} panelKind="workspace" expansion="now" icon="◎" kicker="אישי" title="האזור האישי שלי"><WorkspaceProjection key={authLoading ? "auth-loading" : user?.id || "guest"}
       context={context}
       go={go}
       onRaziel={openRaziel}
@@ -1573,12 +1561,13 @@ function SystemFrame2029Body({
   const hasRoyalIntro = resolvedIntroVariant !== "none" && Boolean(eyebrow || title || description);
   const introHelpTrigger = <button type="button" className="sod29-action" style={{ position: "absolute", top: 14, insetInlineEnd: 16, zIndex: 5, background: "none", border: 0, boxShadow: "none", padding: "0 6px", fontSize: "var(--s29-type-micro,14px)", minHeight: 44 }} disabled={introHelpOpened} aria-expanded="false" onClick={() => setIntroHelpRoute(location.key)}>{introHelpOpened ? "טוען הסבר…" : "? מה זה?"}</button>;
   const introIcon = { post: "posts", topic: "graph", control: "tools", "beit-midrash": "study" }[surface] || surface;
-  const frame = (
+  const renderFrame = (motion={}, {QuickCalculator,RoyalShellBar2029, Wings, GateMark, HomeCrownLight, FocusLine}={}) => (
     <ShellContext.Provider value={shellApi}>
     <SystemFeedContext2029.Provider value={feed}>
     <SystemToolDockContext2029.Provider value={registerToolDock}>
       <div
-        className={`sod29-root closed-shell native-frame surface-${surface}${calmBottomChrome ? " calm-bottom-chrome" : ""}${numberPageRoute ? " number-page-route" : ""}${sidebarCollapsed && !railPeek ? " sidebar-collapsed" : ""}${railPeek ? " rail-peek" : ""}${activeToolDock ? " has-tool-dock" : ""}`}
+        className={`sod29-root closed-shell native-frame surface-${surface}${calmBottomChrome ? " calm-bottom-chrome" : ""}${numberPageRoute ? " number-page-route" : ""}${sidebarCollapsed && !railPeek ? " sidebar-collapsed" : ""}${railPeek ? " rail-peek" : ""}${activeToolDock ? " has-tool-dock" : ""}${royalShell ? " royal-shell" : ""}`}
+        {...motion.attributes}
         dir={direction}
         style={shellStyle}
         data-experience-context={experience.version}
@@ -1587,10 +1576,11 @@ function SystemFrame2029Body({
         data-frame-experience-environment={experience.experience.environmentRole}
         data-frame-experience-spatial={experience.spatial.effectiveLevel}
         data-frame-experience-locale={experience.locale}
-        data-frame-reduced-motion={String(experience.motion.reduced)}
+        data-frame-reduced-motion={String(experience.motion.reduced || !!motion.reduce)}
         data-frame-theme-mode={palette.mode}
         data-frame-theme-preset={palette.preset || palette.mode}
       >
+        {royalShell && <Wings quality={motion.quality} scene={motion.scene} motion={motion.backdrop} />}
         <div className="sod29-ambient-field" aria-hidden="true"><i /><i /><i /></div>
 
         <button className="sod29-logo-toggle" type="button" onClick={toggleRail} aria-expanded={!sidebarCollapsed} aria-controls="sod29-desktop-navigation" aria-label={sidebarCollapsed ? "פתח את סרגל הניווט" : "סגור את סרגל הניווט"} title={sidebarCollapsed ? "פתח את סרגל הניווט" : "סגור את סרגל הניווט"}>
@@ -1602,11 +1592,11 @@ function SystemFrame2029Body({
           onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) peekRail(false, 0); }} onKeyDown={(event) => { if (event.key === "Escape") peekRail(false, 0); }}>
           {(surface !== "home" || (!narrow && railReady)) && <>
             <nav className="sod29-nav" aria-label="יעדים וכלי מחקר">
-              <FrameNavigation home={homeNav} direct={directNav} expanded={!sidebarCollapsed} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
+              <FrameNavigation treeControl={treeControl} home={rooms} direct={directNav} expanded={!sidebarCollapsed || railPeek} preserveReturnFor={preserveReturnFor} onAction={handleGlobalNavAction} />
             </nav>
             <div className="sod29-rail-foot">
             <div className="sod29-rail-utilities" aria-label="פעולות נוספות">
-              <button type="button" onClick={returnExact} disabled={!context?.returnTo?.href} aria-label="חזרה מדויקת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="sod29-nav-copy">חזרה מדויקת</span></button>
+              <button type="button" onClick={returnExact} disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} aria-label="חזרה לתחנה הקודמת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="sod29-nav-copy">חזרה לתחנה הקודמת</span></button>
               <button type="button" onClick={openIssueReport} aria-label="דווח על בעיה" title="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="sod29-nav-copy">דווח על בעיה</span></button>
             </div>
             <button className="sod29-sidebar-workspace" type="button" onClick={openPersonal} aria-label="האזור האישי שלי" title="האזור האישי שלי"><UserAvatar2029 user={user} profile={profile} size="rail" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="sod29-sidebar-workspace-copy">האזור האישי שלי</span></button>
@@ -1622,22 +1612,22 @@ function SystemFrame2029Body({
           <header className="sod29-header closed-orientation">
             <div className="sod29-header-leading">
               <button ref={mobileMenuRef} className="sod29-mobile-menu-trigger sod29-gate-trigger" type="button" onClick={() => navOpen ? closeMobileNav(true) : setNavOpen(true)} aria-label={navOpen ? "סגור ניווט" : "פתח ניווט"} aria-expanded={navOpen} aria-controls="sod29-mobile-navigation">
-                {narrow && <DiscoveryGateMark2029 open={navOpen} />}
+                {narrow && (royalShell ? <GateMark/> : <DiscoveryGateMark2029 open={navOpen} />)}
               </button>
-              <div className="sod29-orientation" aria-label="איפה אני" title={title || BRAND_LOCKUP_2029.alt}>
-                <span>SOD1820</span><i>/</i><b>{title || BRAND_LOCKUP_2029.alt}</b>
+              <div className="sod29-orientation" data-rs-identity={motion.identity} aria-label="איפה אני" title={title || BRAND_LOCKUP_2029.alt}>
+                <span>SOD1820</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{motion.hall ? "היכל המחקר" : royalShell && location.pathname.includes("gematria") ? "מחשבון" : royalShell && surface==="number" ? "דף המספר" : title || BRAND_LOCKUP_2029.alt}</b>
                 {pageContext?.subject ? <span className="sod29-orientation-context"><i>/</i><span className="sod29-context-name">{contextDisplayTitle(pageContext) || "ההקשר הנוכחי"}</span></span> : null}
                 {activeUnitScope ? <span className="sod29-orientation-unit" data-active-unit={activeUnitScope.id}><i>/</i><span className="sod29-orientation-unit-name">{activeUnitScope.label}</span>
                   <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו">← כל הפוסט</button></span> : null}
               </div>
               <i className="sod29-header-rail" aria-hidden="true" />
             </div>
-            <Link to="/2029" state={{ sodEntryArrival: "internal" }} className="sod29-header-crown" onClick={() => preserveReturnFor("/2029")} aria-label="SOD1820 · בית">
+            <Link to="/2029" state={{ sodEntryArrival: "internal" }} ref={motion.seal} className="sod29-header-crown" onClick={() => preserveReturnFor("/2029")} aria-label="SOD1820 · בית">
               <svg className="sod29-crown-dip" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true" focusable="false">
                 <path className="dip-line" d="M0 0C44 0 70 62 160 62S276 0 320 0" />
               </svg>
               <img
-                src={BRAND_LOCKUP_NAV_2029.src}
+                src={royalShell ? "/brand/2029/canonical-lockup-384.webp" : BRAND_LOCKUP_NAV_2029.src}
                 width={BRAND_LOCKUP_NAV_2029.width}
                 height={BRAND_LOCKUP_NAV_2029.height}
                 alt=""
@@ -1645,6 +1635,7 @@ function SystemFrame2029Body({
                 draggable="false"
                 data-brand-asset-state={BRAND_LOCKUP_NAV_2029.state}
               />
+              {royalShell && motion.entry && <HomeCrownLight/>}
             </Link>
             <div className="sod29-header-end">
             <i className="sod29-header-rail" aria-hidden="true" />
@@ -1655,10 +1646,10 @@ function SystemFrame2029Body({
               <kbd>⌘K</kbd>
             </button>
             <div className="sod29-header-actions">
-              <button className="sod29-header-return" type="button" onClick={returnExact} disabled={!context?.returnTo?.href} aria-label="חזרה מדויקת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="return-label"> חזרה מדויקת</span></button>
+              <button className="sod29-header-return" type="button" onClick={returnExact} disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} aria-label="חזרה לתחנה הקודמת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="return-label"> חזרה לתחנה הקודמת</span></button>
               <button type="button" className="sod29-header-issue" onClick={openIssueReport} aria-label="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="issue-label"> דווח על בעיה</span></button>
-              <ThemePresetControl2029 compact header />
-              <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
+              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} /> : <ThemePresetControl2029 compact header />}
+              <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי או הרשמה"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
             </div>
             </div>
           </header>
@@ -1668,6 +1659,7 @@ function SystemFrame2029Body({
           {LIVING_RIBBON_VISIBLE_2029 ? <React.Suspense fallback={null}><GlobalLivingRibbon2029 /></React.Suspense> : null}
           </div>
 
+          {FocusLine && <FocusLine {...{surface,location,context,pageContext,returnExact,returns,hall}} />}
           {(resolvedIntroVariant === "none" || !(eyebrow || title || description)) && orientation.mode !== "hidden" && orientation.manifest ? (() => {
             const mark = <LearnMark2029
               scope={LEARN_SCOPE.SURFACE}
@@ -1693,21 +1685,21 @@ function SystemFrame2029Body({
                 <section className="sod29-page-intro r29 r29-hall" data-intro-variant={hasRoyalIntro ? resolvedIntroVariant : "compact"} data-intro-symbol-only={!hasRoyalIntro || undefined} aria-hidden={!hasRoyalIntro || undefined}>
                   {hasRoyalIntro && (!introHelpOpened ? introHelpTrigger : <React.Suspense fallback={introHelpTrigger}><RoyalIntro2029 key={currentHref} initialOpen surface={surface} title={title} description={description} orientationCopy={orientationCopy} /></React.Suspense>)}
                   <div className="sod29-hero-visual" aria-hidden="true"><span className="sod29-hero-symbol r29-medal">{React.isValidElement(symbol) ? symbol : <NavigationIcon2029 name={introIcon || "home"} />}</span></div>
-                  {hasRoyalIntro && <div className="sod29-hero-copy">
+                  {hasRoyalIntro && <div className="sod29-hero-copy" data-rs-identity={motion.identity}>
                     {eyebrow && eyebrow !== title ? <div className="sod29-eyebrow">{eyebrow}</div> : null}
-                    {title && !contentHeading ? <h1 style={{ fontFamily: TYPEFACE.display }}>{title}</h1> : null}
+                    {title && !contentHeading ? <h1 dir={royalShell ? "auto" : undefined} style={{ fontFamily: TYPEFACE.display }}>{title}</h1> : null}
                     {description ? <p>{description}</p> : null}
                     <IntroResearchContext2029 context={pageContext || {}} currentHref={currentHref} pageTitle={currentLabel} onReturnExact={returnExact} />
                   </div>}
                 </section>
               ) : null}
               {surface === "world" ? selectedRoyal("card") : null}
-              {children}
+              {motion.hall && PreviewHall ? <React.Suspense fallback={<div role="status">פותח את ההיכל…</div>}><PreviewHall key={location.key} /></React.Suspense> : children}
             </main>
-            {showContextRail ? <SurfaceContextRail2029
+            {showContextRail && !(reviewHere && narrow) ? <React.Suspense fallback={null}><SurfaceContextRail2029 compass={compass}
               surface={surface}
               context={pageContext}
-              onFollowConnection={followContextConnection}
+              departure={{ location, currentLabel, go }}
               focus={surfaceFocus || activeTarget}
               onOpenNumber={(target) => openNumber(target || activeTarget)}
               onAskRaziel={razielLocked ? null : () => openRaziel(surfaceFocus?.readingFocus ? { readingFocus: surfaceFocus.readingFocus } : null)}
@@ -1715,7 +1707,7 @@ function SystemFrame2029Body({
               onOpenSheet={() => openTransient(TRANSIENT.CONTEXT)}
               onNeedHelp={openIssueReport}
               suppressLearn={Boolean(transientKind)}
-            /> : null}
+            /></React.Suspense> : null}
           </div>
           <React.Suspense fallback={null}><Footer2029 /></React.Suspense>
         </div>
@@ -1732,19 +1724,18 @@ function SystemFrame2029Body({
             tabIndex={-1}
           >
             <div className="sod29-mobile-drawer-head">
-              <div className="sod29-mobile-drawer-identity"><small>SOD1820</small><strong>{title || BRAND_LOCKUP_2029.alt}</strong></div>
+              <div className="sod29-mobile-drawer-identity"><small>{royalShell ? '✧' : 'SOD1820'}</small><strong>{royalShell ? 'שערי הממלכה' : title || BRAND_LOCKUP_2029.alt}</strong></div>
               <button className="sod29-mobile-close" data-autofocus type="button" onClick={() => closeMobileNav(true)} aria-label="סגור ניווט">
-                <span aria-hidden="true">×</span>
+                <span aria-hidden="true">{royalShell ? <NavigationIcon2029 name="back"/> : "×"}</span>
               </button>
             </div>
             <PreviewTransportDisclosure2029 />
-            <FrameNavigation home={homeNav} direct={directNav} expanded preserveReturnFor={preserveReturnFor} onNavigate={() => closeMobileNav(false)} onAction={handleGlobalNavAction} />
+            <FrameNavigation treeControl={treeControl} home={rooms} direct={directNav} expanded preserveReturnFor={preserveReturnFor} onNavigate={() => closeMobileNav(false)} onAction={handleGlobalNavAction} />
             <section className="sod29-mobile-theme-section" aria-label="בחירת מראה">
-              <small>מראה</small>
-              <ThemePresetControl2029 />
+              {royalShell ? <RoyalShellBar2029 inDrawer onOpenPalace={() => { closeMobileNav(false); openPalace(); }} /> : <ThemePresetControl2029 />}
             </section>
             <div className="sod29-mobile-drawer-utilities" aria-label="פעולות כלליות">
-              <button className="sod29-sidebar-workspace" type="button" disabled={!context?.returnTo?.href} onClick={() => { closeMobileNav(false); returnExact(); }}><span className="sod29-nav-icon"><NavigationIcon2029 name="back" /></span><span>חזרה מדויקת</span></button>
+              <button className="sod29-sidebar-workspace" type="button" disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} onClick={() => { closeMobileNav(false); returnExact(); }}><span className="sod29-nav-icon"><NavigationIcon2029 name="back" /></span><span>חזרה לתחנה הקודמת</span></button>
               <button className="sod29-sidebar-workspace" type="button" onClick={(event) => { closeMobileNav(false); openPersonal(event); }}><UserAvatar2029 user={user} profile={profile} size="rail" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span>האזור האישי שלי</span></button>
               <button className="sod29-sidebar-workspace" type="button" onClick={() => { closeMobileNav(false); openIssueReport(); }}><span className="sod29-nav-icon"><NavigationIcon2029 name="issue" /></span><span>דווח על בעיה</span></button>
             </div>
@@ -1756,16 +1747,18 @@ function SystemFrame2029Body({
         {unifiedGlobalDock ? <div className="sod29-command-island is-unified-bar is-single-command-bar" role="toolbar" aria-label="מסלול המחקר והפעולות הזמינות עכשיו" data-raziel-anchor="center" data-command-mode="global" data-bar-expansion={barExpansion || undefined}>
           {hasActivity && !barExpansion ? <React.Suspense fallback={null}><ResearchActivity2029 task={researchTask} lab={LAB_SIMULATED_RESEARCH} onOpen={openActivity} /></React.Suspense> : null}
           <button type="button" className="sod29-dock-here" disabled={hereLocked}
-            title={postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן בבנייה · למנהל בלבד" : homeMapRail ? "כאן · מפת הבית" : "כאן בבנייה · גישת מנהל"}
-            onClick={() => openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"}
-            aria-label={postNavigationSource ? "כאן · ניווט ביחידות הפוסט" : contextLocked ? "כאן · בבנייה · למנהל בלבד" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"}
+            title={reviewHere ? "כאן · הקשר, מחקר והמסע שלי" : postNavigationSource ? "ניווט ביחידות הפוסט" : contextLocked ? "כאן בבנייה · למנהל בלבד" : homeMapRail ? "כאן · מפת הבית" : royalShell ? "כאן · הקשר, מחקר והמסע שלי" : "כאן בבנייה · גישת מנהל"}
+            onClick={() => barExpansion==="here" ? closeTransient() : openTransient(TRANSIENT.CONTEXT)} aria-expanded={barExpansion === "here"}
+            aria-label={reviewHere ? "כאן · הקשר, מחקר והמסע שלי" : postNavigationSource ? "כאן · ניווט ביחידות הפוסט" : contextLocked ? "כאן · בבנייה · למנהל בלבד" : readingProgress ? `כאן · מפת העמוד: חלק ${readingProgress.index} מתוך ${readingProgress.total}` : "כאן · מפת העמוד וההקשר"}
             aria-haspopup="dialog" data-reading-progress={!contextLocked && readingProgress ? `${readingProgress.index}/${readingProgress.total}` : undefined}>
-            <NavigationIcon2029 name="layers" /><small>כאן</small>{postNavigationSource || homeMapRail ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
+            {royalShell ? <Rose/> : <NavigationIcon2029 name="layers" />}<small>כאן</small>{postNavigationSource || homeMapRail || (royalShell && !hereLocked) ? null : <span className="sod29-construction-badge" aria-hidden="true">בבנייה</span>}
             {!contextLocked && readingProgress ? <span className="sod29-dock-progress" aria-hidden="true">{readingProgress.ids.map((id,i) => <i key={id} className={i < readingProgress.index ? "is-read" : ""} />)}</span> : null}
           </button>
-          {/* ZURIEL 19.11.2026 (preview of the one expanding bar): "שיתוף" takes the gimatria place; gimatria is a direct tile in "עוד". */}
-          <button type="button" className="sod29-dock-share" onClick={openShare} aria-label="שיתוף · מה מוצג כאן" aria-haspopup="dialog"
-            aria-expanded={barExpansion === "share"}><NavigationIcon2029 name="share" /><small>שיתוף</small></button>
+          {/* ZURIEL 17.12.2026 (Design V2 §14.16, canonical_ui_components_law v14 §1): the order is כאן · גימטריה · רזיאל · עכשיו · עוד.
+              Gimatria keeps its own lock_number state and the same opener as its tile in "עוד"; share lives in "עוד" and in the content (v8 §1: one canonical share). */}
+          <button type="button" className="sod29-dock-gimatria" onClick={openGimatria}
+            aria-label={numberLocked ? "גימטריה · נעולה כרגע" : "גימטריה · מספר, ביטוי ושיטות חישוב"}
+            aria-expanded={transientKind === TRANSIENT.CAPABILITY && transient?.payload?.capability === "number"} data-lock-state={numberLocked ? "locked" : "open"}><NavigationIcon2029 name="calculator" /><small>גימטריה</small></button>
           <RazielOrb compact active={!razielLocked && transientKind === TRANSIENT.RAZIEL} onClick={openRaziel} locked={razielLocked} />
           <button type="button" onClick={research.elsResearchOperation?.task ? openWorkspace : openAttention} aria-label={research.elsResearchOperation?.task ? `עכשיו · ${research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות"}` : feed.newCount > 0 ? `עכשיו · ${feed.newCount} חדשים` : "עכשיו"} aria-haspopup="dialog" aria-expanded={transientKind === (research.elsResearchOperation?.task ? TRANSIENT.WORKSPACE : TRANSIENT.ATTENTION)}><NavigationIcon2029 name="now" /><small>{research.elsResearchOperation?.task ? research.elsResearchOperation.task.status === "RUNNING" ? "סורק" : "תוצאות" : "עכשיו"}</small>{feed.newCount > 0 ? <span className="sod29-dock-unread" aria-hidden="true">{feed.newCount}</span> : null}</button>
           <button type="button" onClick={openMore} title="עוד · פעולות, כלים, חיפוש ואזור אישי" aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי" aria-haspopup="dialog" aria-expanded={barExpansion === "more"}><NavigationIcon2029 name="tools" /><small>עוד</small></button>
@@ -1778,11 +1771,16 @@ function SystemFrame2029Body({
           </div>
         </div>}
 
-        {renderTransient()}
+        {renderTransient(QuickCalculator)}
       </div>
     </SystemToolDockContext2029.Provider>
     </SystemFeedContext2029.Provider>
     </ShellContext.Provider>
   );
-  return <Palette2029Provider value={palette}>{frame}</Palette2029Provider>;
+  return <Palette2029Provider value={palette}>{Skin ?
+    <React.Suspense fallback={<div role="status">פותח…</div>}>
+      <Skin {...{location,surface,narrow,navOpen,transientKind,closeGate}}>{(motion,extras)=>
+        <Extras.Provider value={extras}>{renderFrame(motion,extras)}</Extras.Provider>}
+      </Skin>
+    </React.Suspense> : renderFrame()}</Palette2029Provider>;
 }
