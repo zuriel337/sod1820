@@ -72,3 +72,13 @@ font-family:var(--s29-font-body,Arial),sans-serif;
 /* ZURIEL 18.12.2026: the gold line that grew across the bottom of the river and restarted every 5.5s kept jumping in the eye. It is no longer drawn.
    The element stays (same height, same animation) because its animationend still advances the ticker; only its paint is removed. No layout change. */
 .river16-story #r16-timer { background: transparent; box-shadow: none; }
+
+/* Closed bar: a whole verse, at most two lines inside the same 44px, so a change of verse never moves the page. */
+#root .sod29-root.royal-shell .river16-story .r16-fold .r16-verse {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; flex:1; max-width:none; min-width:0;
+  line-height:1.32; text-align:center; text-wrap:balance; animation:r16enter .46s ease;
+}
+.river16-story .r16-verse cite {font-style:normal;font-size:12px;opacity:.86;white-space:nowrap}
+.river16-story .r16-fold :is(small,em) {flex:none}
+/* Wide bar: the verse stands on the axis of the crown; the label keeps its place at the end. */
+@container (min-width:480px) {.river16-story .r16-fold .r16-verse {padding-inline-start:94px}}

@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GemValue2029 } from "./GemOperand2029.jsx";
 import { ROYAL_SHELL_PREVIEW } from "./royalShellPreview2029.js";
+import { VERSE_STEP_MS, versesForHour } from "./tickerVerses2029.js";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
@@ -64,10 +65,24 @@ const editorial=[[[
 // Keep the other three animated panels off the critical path of the first story.
 const EditorialSlides = React.lazy(() => import("./media/river16/Slides.jsx"));
 
+// The closed bar: one verse at a time. It holds while the bar is hovered or focused, the tab is hidden or motion is reduced.
+function FoldVerse({ hold }) {
+  const [verses] = useState(() => versesForHour(new Date().getHours()));
+  const [index, setIndex] = useState(0);
+  React.useEffect(() => {
+    if (hold) return undefined;
+    const timer = setInterval(() => setIndex(i => (i + 1) % verses.length), VERSE_STEP_MS);
+    return () => clearInterval(timer);
+  }, [hold, verses]);
+  const verse = verses[index];
+  return <span className="r16-verse" lang="he" dir="rtl" key={index}>{verse.text} <cite>{verse.ref}</cite></span>;
+}
+
 export default function River16Story2029({ family, hidden, browse }) {
   const [en, language] = useState(false);
   // Royal shell: the stream is shown as one compact bar; one press opens the whole block, with every control it already had.
   const [fold, setFold] = useState(ROYAL_SHELL_PREVIEW);
+  const [over, setOver] = useState(false);
   const [step, setStep] = useState(0);
   // null defers the river until first use. Keep the stations mounted during collapse.
   const [river, setRiver] = useState(null);
@@ -111,10 +126,16 @@ export default function River16Story2029({ family, hidden, browse }) {
     onKeyDown={e => { if (!match && open && e.key === "Escape") close(); }}
     onFocus={e => reading(e.target.matches(":focus-visible"))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reading(false); }}>
-    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-controls="r16-ticker" onClick={() => setFold(!fold)}>
-      <b dir="ltr">{value.toLocaleString("en-US")}</b>
-      <span><strong>{label("זרם המציאות","Reality stream")}</strong> · {rows[step][0]}</span>
-      <small>{label("11 תיעודים","11 records")}</small>
+    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-controls="r16-ticker" onClick={() => setFold(!fold)}
+      onPointerEnter={e => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)}>
+      {fold ? <>
+        <FoldVerse hold={over || focus || hidden || paused} />
+        <small>{label("זרם המציאות","Reality stream")}</small>
+      </> : <>
+        <b dir="ltr">{value.toLocaleString("en-US")}</b>
+        <span><strong>{label("זרם המציאות","Reality stream")}</strong> · {rows[step][0]}</span>
+        <small>{label("11 תיעודים","11 records")}</small>
+      </>}
       <em aria-hidden="true">{fold ? "⌄" : "⌃"}</em>
     </button> : null}
     {match && <React.Suspense fallback={<span role="status">{label("פותח תחנות…","Loading…")}</span>}>
