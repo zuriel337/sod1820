@@ -450,9 +450,10 @@ import foundation from "../components/experience2029/royal2029.css?inline";
 // Keep the lab's own opaque return point only for this tab and history entry.
 // Never put its expression or journey in links, storage or network requests.
 
+import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Hall20 from "../components/heichal/royal20/Hall.jsx";
 import {allRooms as rooms20} from "../components/heichal/royal20/map.js";
-import {activityFor,roomHref,hallBase,wingHref} from "../components/heichal/royal20/destinations.js";
+import {activityFor,labOpen,roomHref,hallBase,wingHref} from "../components/heichal/royal20/destinations.js";
 export function RoyalHeichalPreview({canonical=false}) {
   const v20=OWNER_HALL || canonical;
   const frame = React.useRef(null);
@@ -460,7 +461,7 @@ export function RoyalHeichalPreview({canonical=false}) {
   const mode = useExperienceMode();
   const location = useLocation();
   const id20 = new URLSearchParams(location.search).get("lab");
-  const activity = OWNER_HALL ? activityFor(id20) : null;
+  const activity = v20 && (OWNER_HALL || labOpen(id20)) ? activityFor(id20) : null;
   const lab = v20 ? !!activity : id20==="gematria";
   const labTitle = v20 ? rooms20.find(r=>r.id===id20)?.title || "שערי הספרים" : "מעבדת הגימטריה המלכותית v14";
   const letters = id20==="gematria";
@@ -478,6 +479,7 @@ export function RoyalHeichalPreview({canonical=false}) {
   const gate = hallBase(location.pathname);
   const [selection,select] = useState(null);
   const [notice,setNotice] = useState("");
+  const [arrived,setArrived] = useState(false);
   // Ignore v14's initial example and all intermediate recalculations.
   const transfer = React.useRef(sourceEntry ? cached?.point ? "restore" : "pending" : "open");
   const [ready,setReady] = useState(!sourceEntry);
@@ -592,7 +594,8 @@ export function RoyalHeichalPreview({canonical=false}) {
   const total=ready ? selection?.resultValue : null;
 
   if (lab) return <section className="r29 hall-lab" aria-label={labTitle}>
-    {(notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
+    {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
+    {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
     <div className="r29-btn-group">
       {(!origin||v20) && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={v20?(id20==="sources19"?wingHref({id:"sources"},gate):roomHref({id:id20},gate)):gate}>{v20?"‹ "+(id20==="gatam"?"גת״ם":labTitle):"חזרה להיכל"}</Link>}
 
@@ -604,7 +607,8 @@ export function RoyalHeichalPreview({canonical=false}) {
       method={selection.method} label={methodLabel(selection.method)} result={total}
       root={source?.root} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
     <iframe ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
-      src={v20 ? "/royal337/heichal-v20.html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
+      src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
+        setArrived(true);
         const point=view?.read("heichal",entryKey)?.point;
         sync();
         if(point) frame.current.contentWindow.postMessage({kind:"v14-restore",point},"*");

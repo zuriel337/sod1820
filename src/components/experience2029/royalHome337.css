@@ -29,7 +29,7 @@ html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-
   & .sod29-header.closed-orientation::before{background:var(--pc-surface)!important;mask:var(--pc-lip) center/100% 100% no-repeat!important}
   & .sod29-header.closed-orientation::after{background:var(--pc-rim) center/100% 100% no-repeat!important;mask:none!important}
   & .sod29-header-crown .goldWing,& .sod29-header-crown::after,& .sod29-header-crown::before,& .sod29-header-crown .sod29-crown-dip{display:none!important}
-  & .sod29-mobile-menu-trigger,& .sod29-header-end button{translate:0 -19px;color:var(--q-key)!important}
+  & .sod29-mobile-menu-trigger,& .sod29-header-end button{translate:0 -25px;color:var(--q-key)!important}
   & .sod29-header-crown{overflow:visible!important}
  }
  & .review337{margin:2px auto 18px;max-width:680px;text-align:center}
@@ -42,13 +42,15 @@ html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-
  & .announce337 h2::before,& .announce337 h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--sand337) 97%,var(--q-key))}
  & .announce337 h2::before{transform:rotate(180deg)}
  & .passages337{display:flex;position:relative;isolation:isolate}
- & .passages337::before{content:"";position:absolute;width:1px;height:94%;top:3%;left:50%;background:linear-gradient(transparent,var(--sand337),transparent)}
- & .passages337::after{content:"";position:absolute;top:42%;left:50%;width:5px;height:5px;background:var(--q-key);transform:translate(-40%,-50%) rotate(45deg)}
- & .passages337 .palace-door337{flex:1;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--q-fg);line-height:1.25;padding-block:4px}
+ & .passages337 .palace-door337{position:relative}
+ & .passages337 .palace-door337+.palace-door337::before{content:"";position:absolute;width:1px;height:94%;top:3%;inset-inline-start:0;background:linear-gradient(transparent,var(--sand337),transparent)}
+ & .palace-door337 em{position:absolute;z-index:1;top:-9px;inset-inline-start:4px;font:600 13px/1.6 Rubik,sans-serif;color:var(--q-base);background:var(--q-key);border-radius:12px;padding:0 9px}
+ & .passages337 .palace-door337{flex:1 1 0;min-width:0;padding-inline:4px;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--q-fg);line-height:1.25;padding-block:4px}
  & .palace-door337 strong{font-size:clamp(17px,2vw,22px);font-weight:550}
  & .palace-door337 span{font-size:14px;color:var(--q-mid)}
  & .palace-door337 span b{font-weight:400;color:var(--q-key)}
- & .symbol337{height:54px;width:112px;position:relative;color:var(--q-key);display:grid;place-items:center;isolation:isolate;transition:transform .32s ease}
+ @media(max-width:350px){ & .passages337 .palace-door337 span b{display:none} }
+ & .symbol337{height:54px;width:min(112px,86%);position:relative;color:var(--q-key);display:grid;place-items:center;isolation:isolate;transition:transform .32s ease}
  & .symbol337::before,& .symbol337::after{content:"";position:absolute;inset:6px -4px;z-index:-1;transform:rotate(-12deg);border-radius:50%;border:1px solid var(--sand337);mask-image:linear-gradient(90deg,#000,transparent 42%,transparent 65%,#000)}
  & .symbol337::after{transform:rotate(16deg);inset:9px -6px;opacity:.5}
  & .symbol337>b{font-size:39px;letter-spacing:-.06em;font-weight:750;line-height:1.1;color:var(--q-key)}
@@ -61,7 +63,7 @@ html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-
  & .review337 :is(a,button):focus-visible{outline:2px solid var(--q-key);outline-offset:1px}
  @media (min-width:880px){
   & .sod29-main::before{mask-image:linear-gradient(90deg,transparent,#000 7% 93%,transparent)}
-  &[data-placement=center]:not([data-fold=small],[data-fold=away]) .sod29-header-end button{translate:0 -18px}
+  &[data-placement=center]:not([data-fold=small],[data-fold=away]) .sod29-header-end button{translate:0 -24px}
  }
  @media (prefers-reduced-motion:reduce){ & .symbol337{transition:none!important} }
 }
@@ -452,16 +454,20 @@ html[data-palace337] .royal-shell .gates-loading337 {
 @media(min-width:760px) {
  html[data-palace337] .royal-shell .gates-loading337 {min-block-size:350px}
 }
-#root .royal-shell .hl29 .entry337:has(.secret337) h1{margin-bottom:0!important}
-#root .royal-shell .entry337 a.secret337{
- display:inline-flex;align-items:center;min-height:44px;font:500 18px/1.4 Rubik,sans-serif;
- text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;color:var(--q-key,currentColor);margin-bottom:9px}
-html[data-study=ink] #root .sod29-root.royal-shell[data-light=dark][data-room=community]:has(#community-new-chat) .wings.wings{
- background:
- radial-gradient(ellipse 63% 1px at 50% 32%,#bde9ff94,transparent),
- radial-gradient(ellipse 79% 15% at 50% 32%,#348aff47,transparent),
- radial-gradient(ellipse 57% 65% at 82% 2%,#2e5fc55c,transparent),
- linear-gradient(178deg,#080f29,#122f61 32%,#0b1c40 39%,#070f22 90%)!important}
+/* ZURIEL 22.12.2026: the community meets in the City of the King, the palace's own artwork (palace.webp, sized for this band). The conversation keeps a quiet ground. */
+html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#community-new-chat) .wings.wings{
+ --city:url(/royal337/palace-community.webp);
+ background:radial-gradient(ellipse 34% 210px at 50% 350px,color-mix(in srgb,var(--q-base) 80%,transparent),transparent),
+  linear-gradient(color-mix(in srgb,var(--q-base) var(--city-veil,14%),transparent) 0 250px,var(--q-base) 560px),
+  var(--city) 50% 0/max(100%,var(--city-min,1440px)) auto no-repeat,var(--q-base)!important}
+html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]):has(#community-new-chat) .wings.wings{--city-veil:70%;opacity:1;mix-blend-mode:normal}
+@media(max-width:600px){html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#community-new-chat) .wings.wings{--city:url(/royal337/palace-community-tall.webp);--city-min:0px}}
+
+/* The login control keeps the palace's own ink and ground in every room and light. */
+html[data-palace337][data-study=ink] #root .sod29-root.royal-shell .sod29-header-actions .sod29-header-workspace {
+ & .workspace-label{color:var(--q-fg)!important}
+ & .sod29-user-avatar.is-header{background:var(--pc-deep,var(--q-base))!important}
+}
 
 /* Secondary method values on the pale parchment surfaces. */
 #root .sod29-root.royal-shell[data-frame-theme-preset=parchment] {
@@ -523,3 +529,14 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
  & .stream-toggle337 svg{height:16px;width:16px}
  & .stream-toggle337[aria-expanded=true] svg{transform:rotate(180deg)}
 }
+
+/* The old crown hung into the page and every room kept 56px clear for it, on top of the room's own padding.
+   The palace crown stays inside its bar. The Post reader keeps the geometry of its server article. */
+#root .sod29-root.royal-shell:not(.surface-home,.surface-post) .sod29-content:not(:has(#calculator-page337)),
+#root .sod29-root.royal-shell .sod29-content:has(>.sod29-posts-library){padding-block-start:16px}
+#root .sod29-root.royal-shell .sod29-content>.sod29-posts-library{padding-block-start:0}
+#root .sod29-root.royal-shell .sod29-content>.sod29-midrash{padding-block-start:0}
+#root .sod29-root.royal-shell .bm-hero-frame{padding-block-start:clamp(20px,2.4vw,32px)}
+#root .sod29-root.royal-shell .sod29-posts-library-hero{padding-block-start:clamp(16px,2vw,28px)}
+#root .sod29-root.royal-shell #community-new-chat{padding-block-start:4px}
+@media(min-width:1000px){#root .sod29-root.royal-shell .sod29-content>.og29-slot{margin-block-start:8px}}

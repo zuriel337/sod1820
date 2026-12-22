@@ -1,4 +1,5 @@
 import {allRooms, wings,matchRooms,available,partial} from "./map.js"
+import {live,openLabs} from "./live.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
 import {isHeichalWorkspacePath} from "../../../lib/publicReadingRelease2029.js"
 
@@ -11,9 +12,11 @@ export const wingHref=(w,base=gate)=>destination(base,"wing",w.id)
 export const roomHref=(r,base=gate)=>destination(base,"room",r.id)
 export const labHref=(id,base=gate)=>destination(base,"lab",id)
 
-// Bundled labs are private assets. The public artifact has the catalog and
-// existing research workspace only. Never advertise an absent executable.
-export const roomStatus=r=>!OWNER_HALL && activityFor(r.id) ? partial : r.status
+// The public artifact carries the derived document of the open labs only. A room
+// outside that list keeps its own status. Never advertise an absent executable.
+export const labOpen=id=>OWNER_HALL || openLabs.has(id)
+export const roomLive=r=>OWNER_HALL ? null : live[r.id] || null
+export const roomStatus=r=>roomLive(r)||r.action==="site"||!OWNER_HALL&&openLabs.has(r.id) ? available : !OWNER_HALL && activityFor(r.id) ? partial : r.status
 export const wingOf=r=>wings.find(w=>w.items.includes(r))
 export const clean=s=>s.toLowerCase().replace(/[״׳"'\s־-]/g,'')
 export function activityFor(id){
@@ -34,5 +37,5 @@ export function findRooms(term){
 }
 export function suggestions(term){
  return findRooms(term).slice(0,4)
- .map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title+" · "+r.status,href:roomHref(r)}))
+ .map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title+" · "+roomStatus(r),href:roomHref(r)}))
 }

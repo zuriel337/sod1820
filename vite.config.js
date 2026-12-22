@@ -1,9 +1,10 @@
-import { cpSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { royalBackdropDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
+import { publicLabDocument } from './scripts/lib/royal-lab-document.mjs'
+import { royalBackdropDocument2029, royalPalaceDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 // SOD_BUILD_TARGET is still passed by existing scripts and is ignored: 2029 is the only target.
@@ -24,6 +25,11 @@ const productAssets = {
     const privateAssets = new Set(['tree337', 'royal337/heichal-v14.html', 'royal337/heichal-v20.html']
       .map(file => resolve(publicRoot, file)))
     cpSync(publicRoot, dir, { recursive: true, force: false, filter: file => !privateAssets.has(file) })
+    if (process.env.VITE_ROYAL_FOUNDATION_PREVIEW !== 'true') return
+    for (const [file, bytes] of publicLabDocument(readFileSync(resolve(publicRoot, 'royal337/heichal-v20.html'), 'utf8'))) {
+      mkdirSync(dirname(resolve(dir, file)), { recursive: true })
+      writeFileSync(resolve(dir, file), bytes)
+    }
   },
 }
 
@@ -61,7 +67,8 @@ export default defineConfig({
       #sod29-ssr-article .k29-cats .k29-cat{display:inline-flex;align-items:center;min-height:44px}
       .surface-post .sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details:not([open]){min-block-size:44px;min-inline-size:min(100%,12em)}
     </style></head>`)
-  } }],
+  } }, { name: 'royal-palace-document-2029', transformIndexHtml: html =>
+    process.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' ? royalPalaceDocument2029(html) : html }],
   define: { __SOD_2029_BUILD__: JSON.stringify(is2029) },
   build: {
     copyPublicDir: isolatedReview,
