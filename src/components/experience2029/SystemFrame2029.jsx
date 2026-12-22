@@ -1334,8 +1334,11 @@ function SystemFrame2029Body({
   }, [commandQuery, openCapability]);
 
   const hallAdmitted = !heichalLocked && heichalFeature.allowed;
+  // The Home front shows what a visitor can open: an administrator's bypass never adds a door there.
+  const hallPublic = hallAdmitted && heichalFeature.publicState === "open";
   const shellApi = useMemo(() => ({
     hallAdmitted,
+    hallPublic,
     openPalace: royalShell ? openPalace : undefined,
     experience,
     openCommand,
@@ -1356,7 +1359,7 @@ function SystemFrame2029Body({
     returnExact, rememberDeparture,
     registerOrientationHost: setOrientationHost,
     registerSelectedItemActions,
-  }), [hallAdmitted, royalShell, openPalace, registerSelectedItemActions, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact, rememberDeparture]);
+  }), [hallAdmitted, hallPublic, royalShell, openPalace, registerSelectedItemActions, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact, rememberDeparture]);
 
   const shellStyle = useMemo(() => ({
     "--s29-page": palette.pageBg,
@@ -1649,7 +1652,7 @@ function SystemFrame2029Body({
               <button className="sod29-header-return" type="button" onClick={returnExact} disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} aria-label="חזרה לתחנה הקודמת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="return-label"> חזרה לתחנה הקודמת</span></button>
               <button type="button" className="sod29-header-issue" onClick={openIssueReport} aria-label="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="issue-label"> דווח על בעיה</span></button>
               {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} /> : <ThemePresetControl2029 compact header />}
-              <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי או הרשמה"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
+              <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
             </div>
             </div>
           </header>
@@ -1778,9 +1781,8 @@ function SystemFrame2029Body({
     </ShellContext.Provider>
   );
   return <Palette2029Provider value={palette}>{Skin ?
-    <React.Suspense fallback={<div role="status">פותח…</div>}>
+    /* No boundary here: until the palace skin arrives the route's own fallback (the opening bar) stays on screen, never a bare line of text. */
       <Skin {...{location,surface,narrow,navOpen,transientKind,closeGate}}>{(motion,extras)=>
         <Extras.Provider value={extras}>{renderFrame(motion,extras)}</Extras.Provider>}
-      </Skin>
-    </React.Suspense> : renderFrame()}</Palette2029Provider>;
+      </Skin> : renderFrame()}</Palette2029Provider>;
 }

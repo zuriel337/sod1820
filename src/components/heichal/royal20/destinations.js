@@ -1,4 +1,5 @@
 import {allRooms, wings,matchRooms,available,partial} from "./map.js"
+import {live} from "./live.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
 import {isHeichalWorkspacePath} from "../../../lib/publicReadingRelease2029.js"
 
@@ -13,7 +14,8 @@ export const labHref=(id,base=gate)=>destination(base,"lab",id)
 
 // Bundled labs are private assets. The public artifact has the catalog and
 // existing research workspace only. Never advertise an absent executable.
-export const roomStatus=r=>!OWNER_HALL && activityFor(r.id) ? partial : r.status
+export const roomLive=r=>OWNER_HALL ? null : live[r.id] || null
+export const roomStatus=r=>roomLive(r)||r.action==="site" ? available : !OWNER_HALL && activityFor(r.id) ? partial : r.status
 export const wingOf=r=>wings.find(w=>w.items.includes(r))
 export const clean=s=>s.toLowerCase().replace(/[״׳"'\s־-]/g,'')
 export function activityFor(id){
@@ -34,5 +36,5 @@ export function findRooms(term){
 }
 export function suggestions(term){
  return findRooms(term).slice(0,4)
- .map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title+" · "+r.status,href:roomHref(r)}))
+ .map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title+" · "+roomStatus(r),href:roomHref(r)}))
 }

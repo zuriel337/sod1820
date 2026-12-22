@@ -1,4 +1,5 @@
 import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 // "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
 // opening/updates/flagship band and the sections it replaces, so every other Home capability keeps its own place below it. Nothing here writes, owns a store or
 // invents a number: rows come from the shared Home reads (props) and from the bounded public readers in lib/research/homeLiving2029Readers.js, each admitted when its
@@ -554,7 +555,7 @@ export default function HomeLiving2029({
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   if (gateHome) return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen)}
+    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec)}
   </div>;
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
@@ -587,29 +588,31 @@ export default function HomeLiving2029({
 
 import * as L from 'react/jsx-runtime';
 const HomeStories337 = lazy(() => import("./HomeOrGeulaStories2029.jsx").then(m => ({default:m.ChatStories2029})));
-function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen) {
+function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec) {
   const h = L.jsx, many = L.jsxs;
   const icon = (path,box='0 0 24 24') => h('svg', {viewBox:box, 'aria-hidden':true, fill:'none', stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round',children:h('path',{d:path})});
   const gate = (href,label,path) => many(Link,{to:href, children:[icon(path),label]});
   const known=new Set((feed||[]).flatMap(m=>[m.href,m.title].filter(Boolean)));
-  const pick=series.find(a=>a.href&&a.title&&!known.has(a.href)&&!known.has(a.title));
+  const mapped=series.filter(a=>a.href&&a.title);
+  const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
   const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
     h('h1',{children:h('span',{children:'סוד 1820'})}),
     h('a',{className:'secret337',href:publicPostHref({slug:'סוד-1820'}),children:'מהו הסוד?'}),
     h(HomeSearch2029,{onNavigate:navigate}),
-    many('nav',{className:'doors337','aria-label':T.gates,children:[
+    many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
       gate('/start',T.gateStart,'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M8 20V10a4 4 0 0 1 8 0v10M12 2v2'),
       gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
     ]})
   ]});
-  const chosen=pick&&many(Link,{className:'pick337',to:pick.href,children:[
+  // The reality-map region is always present: until its catalog answers (or if it cannot) it leads to the whole series.
+  const chosen=h('section',{'aria-label':'מפת המציאות','data-home-flagship':'true',children:many(Link,{className:'pick337',to:pick?.href||(spec?'/2029/posts?series='+encodeURIComponent(spec.key):'/post'),children:[
     many('svg',{viewBox:'0 0 120 120',fill:'none',stroke:'currentColor','aria-hidden':true,children:[
       ...[55,50,43,13].map(r=>h('circle',{cx:60,cy:60,r,strokeWidth:.7,strokeDasharray:r===50?'1 3':undefined},r)),
       ...[...Array(12).keys()].map(n=>h('ellipse',{cx:60,cy:60,rx:16,ry:43,transform:'rotate('+n*15+' 60 60)',strokeWidth:.65,opacity:.62},'a'+n)),
       h('path',{d:'M60 43 Q61 59 77 60 Q61 61 60 77 Q59 61 43 60 Q59 59 60 43',fill:'currentColor'})
     ]}),
-    many('span',{children:[h('small',{children:'גילוי נבחר מתוך מפת המציאות'}),h('strong',{children:clean(pick.title)}),h('em',{children:'לקריאה ←'})]})
-  ]});
+    many('span',{children:[h('small',{children:pick?'גילוי נבחר מתוך מפת המציאות':'סדרה מתעדכנת'}),h('strong',{children:pick?clean(pick.title):'מפת המציאות'}),h('em',{children:pick?'לקריאה ←':T.mapMore})]})
+  ]})});
   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, resume,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    updates,
@@ -618,10 +621,11 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    ready?chosen:null]});
 }
 
-// The public catalogue uses the same door component as the isolated owner tour.
-const HallDoors20=lazy(()=>import("../heichal/royal20/Hall.jsx").then(m=>({default:m.HomeGates})));
+// ZURIEL 337, 22.12.2026: exactly two doors on the Home front, only to rooms a visitor can open now. The Hall takes the second
+// door when its public switch is open; until then the calculator does. The four-arch entrance stays in the owner tour and in the Hall.
+const HallDoors20=OWNER_HALL ? lazy(()=>import("../heichal/royal20/Hall.jsx").then(m=>({default:m.HomeGates}))) : null;
 function PalaceReview337() {
- const { hallAdmitted }=use2029Shell();
+ const { hallPublic }=use2029Shell();
  const h=L.jsx, many=L.jsxs, doc=document.documentElement;
  const [variant, select]=React.useState(doc.dataset.palace337);
  const choose=n=>{doc.dataset.palace337=n;select(n)};
@@ -635,14 +639,15 @@ function PalaceReview337() {
    h('strong',{children:label}),many('span',{children:[copy,h('b',{'aria-hidden':true,children:' ←'})]})
  ]});
  return many('div',{className:'review337',children:[
-   (OWNER_HALL || hallAdmitted) ? <Suspense fallback={<Link className="gates-loading337" to={OWNER_HALL ? "/?royal-room=heichal" : "/heichal"}>{T.hallPassage}</Link>}>
+   HallDoors20 ? <Suspense fallback={<Link className="gates-loading337" to="/?royal-room=heichal">{T.hallPassage}</Link>}>
     <HallDoors20/>
     <Link className="number-passage20" to="/number/358?focus=משיח&method=רגיל"><strong>358</strong> {T.numberPassage}</Link>
-   </Suspense> : many('section',{className:'announce337' ,'aria-labelledby':'news337',children:[
-     h('h2',{id:'news337',children:OWNER_HALL ? 'דף המספר וההיכל התחדשו' : 'דף המספר התחדש'}),
+   </Suspense> : many('section',{className:'announce337','aria-labelledby':'news337',children:[
+     h('h2',{id:'news337',children:T.openRooms}),
      many('div',{className:'passages337',children:[
        link('/number/358?focus=משיח&method=רגיל',h('b',{dir:'ltr',children:'358'}),'דף המספר','לחקירת משיח'),
-       OWNER_HALL && link('/?royal-room=heichal',mark,'היכל המחקר','לשער ההיכל')
+       hallPublic ? link('/heichal',mark,'היכל המחקר','לשער ההיכל')
+        : link('/gematria',h(NavigationIcon2029,{name:'calculator',size:44}),'מחשבון הגימטריה','לחישוב שם או ביטוי')
      ]})
    ]}),
    doc.dataset.compare337==='yes'&&h('div',{className:'variants337',role:'group','aria-label':'השוואת פתיחים בפריוויו הפרטי',children:

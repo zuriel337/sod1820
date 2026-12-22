@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { royalBackdropDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
+import { royalBackdropDocument2029, royalPalaceDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 // SOD_BUILD_TARGET is still passed by existing scripts and is ignored: 2029 is the only target.
@@ -61,7 +61,8 @@ export default defineConfig({
       #sod29-ssr-article .k29-cats .k29-cat{display:inline-flex;align-items:center;min-height:44px}
       .surface-post .sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details:not([open]){min-block-size:44px;min-inline-size:min(100%,12em)}
     </style></head>`)
-  } }],
+  } }, { name: 'royal-palace-document-2029', transformIndexHtml: html =>
+    process.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' ? royalPalaceDocument2029(html) : html }],
   define: { __SOD_2029_BUILD__: JSON.stringify(is2029) },
   build: {
     copyPublicDir: isolatedReview,

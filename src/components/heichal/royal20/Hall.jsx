@@ -4,7 +4,7 @@ import {Link,useLocation,useNavigationType} from "react-router-dom"
 import Icon from "../../experience2029/NavigationIcon2029.jsx"
 import {wings,allRooms,partial} from "./map.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
-import {gate,hallBase,labHref,roomStatus,activityFor,wingHref,roomHref,wingOf,clean,findRooms} from "./destinations.js"
+import {gate,hallBase,labHref,roomStatus,activityFor,roomLive,wingHref,roomHref,wingOf,clean,findRooms} from "./destinations.js"
 import "./gates.css"
 const emblem=(name)=><Icon name={name} size={24}/>
 const stamp=r=><small className="stamp21" data-state={roomStatus(r)}>{r.status==="נעול"&&<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/></svg>}{roomStatus(r)}</small>
@@ -22,10 +22,12 @@ function Motif({r}){
  return emblem(r.icon)
 }
 function Detail({r,run}){
- const future=['בקרוב','נעול'].includes(r.status)||r.status===partial&&!r.action
+ const open=roomLive(r)
+ const future=!open&&(['בקרוב','נעול'].includes(r.status)||r.status===partial&&!r.action)
  return <div className="info21">
  <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true"><Motif r={r}/></div>
- <p>{r.summary}</p>
+ <p>{open?.summary||r.summary}</p>
+ {open&&<Link className="enter21" to={open.to}>{open.cta}<span>←</span></Link>}
  {r.action&&(OWNER_HALL||!activityFor(r.id))&&<button className="enter21" onClick={()=>run(r.action)}>{r.cta}<span>←</span></button>}
  <h2>{r.id==='automatic'?'מסלולי חקירה בתכנון':r.id==='families'?'משפחות המקור':future?'בתכנון':r.id==='intelligence'?'כלים בתכנון':'תחומי מחקר'}</h2>
  <ol>{r.parts.map(x=><li key={x}>{x}</li>)}</ol>

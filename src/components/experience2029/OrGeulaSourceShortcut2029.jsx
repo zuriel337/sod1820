@@ -72,7 +72,7 @@ function storyModels(items) {
 
 export function ChatStoryRail2029({ items, entry = "chat" }) {
   const models = useMemo(() => storyModels(items), [items]);
-  if (!items.length) return <div className="og29-slot" role="status">טוען את אור הגאולה…</div>;
+  if (!items.length) return <div className="og29-slot" role="status" data-loading="yes">טוען את אור הגאולה…</div>;
   return models.length ? <Stories models={models} entry={entry} rail /> : null;
 }
 

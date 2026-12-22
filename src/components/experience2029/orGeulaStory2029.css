@@ -1,5 +1,8 @@
 /* The existing chat leading slot. Only its presentation changes between a strip and a side column. */
 .og29-slot{min-inline-size:0;block-size:152px;max-inline-size:100%;color:var(--s29-muted)}
+/* While the stories are on their way the reserved strip shows their medallions, not an empty band above the title. Same pitch and size as the real ones. */
+.og29-slot:is(:empty,[data-loading]){--ring:color-mix(in srgb,var(--r29-gold,var(--s29-brand-gold)) 46%,transparent);padding-inline:12px;line-height:26px;font-size:14px;box-sizing:border-box;
+ background:radial-gradient(circle,color-mix(in srgb,var(--ring) 22%,transparent) 32px,var(--ring) 32.5px 34px,transparent 34.5px) right 3px top 28px/104px 73px repeat-x}
 .og29-rail{min-width:0;text-align:start}
 .og29-rail header,.og29-caption,.og29-viewer footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .og29-rail header{padding-inline:12px;block-size:26px;color:var(--s29-muted);font-size:14px}
@@ -17,6 +20,7 @@
  .sod29-content:has(>.og29-slot){display:grid;grid-template-columns:minmax(0,1fr) 205px;align-items:start}
  .sod29-content:has(>.og29-slot)>:not(.og29-slot){grid-column:1}
  .sod29-content>.og29-slot{grid-column:2;grid-row:1;position:sticky;top:90px;height:auto;align-self:start;margin-block-start:26px}
+ .og29-slot:is(:empty,[data-loading]){block-size:calc(100dvh - 195px);background-size:68px 73px;background-repeat:repeat-y;background-position:right 0 top 28px;background-clip:content-box;padding-inline:0}
  .og29-rail ul{display:grid;gap:10px;overflow:auto;max-block-size:calc(100dvh - 195px);padding:10px 6px}
  .og29-rail .r29-btn{inline-size:100%;grid-template-columns:auto minmax(0,1fr);column-gap:11px;row-gap:1px;text-align:start;justify-items:start}
  .og29-cover{--r29-medal:56px;grid-row:1/3}

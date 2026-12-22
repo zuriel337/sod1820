@@ -43,6 +43,7 @@
 .art21{height:clamp(125px,20vh,218px);background:linear-gradient(90deg,#02071799,transparent 30%,transparent 70%,#02071799),var(--scene) center/cover;border-block:1px solid #cdad73;margin:18px 0;display:grid;place-items:center;mask-image:linear-gradient(90deg,transparent,#000 16% 84%,transparent)}
 #hall21 .art21 svg{width:66px!important;height:66px!important;color:#ffe4a7;filter:drop-shadow(0 1px 4px #000);background:#06152ccd;border-radius:50%;border:1px solid #ecc889;padding:13px}
 #hall21 p{font:400 17px/1.65 var(--s29-font-ui);text-align:center;color:var(--fg);margin:16px auto}
+#hall21 a.enter21{display:flex;width:fit-content;align-items:center;gap:8px;text-decoration:none}
 #hall21 .enter21{margin:18px auto;padding:10px 23px;min-height:48px;background:linear-gradient(130deg,#ffe8b9,#d5a454);color:#121f34;border-radius:36px;font-weight:500}
 #hall21 .return21,#hall21 .root21{margin:13px auto;color:var(--gold)}
 #hall21 h2{font-size:20px;margin:28px auto 10px}
