@@ -319,8 +319,12 @@ async function hallGuest(browser, devices) {
         await page.waitForFunction(() => document.querySelector('section.hall-lab iframe')?.getAttribute('aria-hidden') === 'false', null, { timeout });
         const body = page.frameLocator('section.hall-lab iframe').locator('body');
         await body.waitFor({ timeout });
-        const words = (await body.innerText({ timeout })).trim().length;
+        // The frame reports "ready" before its scene writes the text: wait for the words, up to the same limit as every page, and print how long it took.
+        const from = Date.now();
+        let words = 0;
+        while ((words = (await body.innerText({ timeout })).trim().length) <= 80 && Date.now() - from < timeout) await page.waitForTimeout(100);
         assert.ok(words > 80, `the laboratory is almost empty (${words} characters)`);
+        console.log(`LAB ${profile} ${lab} ${words} characters, ${Date.now() - from}ms after the frame was ready`);
       });
       await check('closed book', async page => {
         await goto(page, production, '/heichal?lab=ahavat');
