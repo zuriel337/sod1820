@@ -19,7 +19,8 @@ export const TICKER_VERSES = Object.freeze([
   { text: "ממזרח שמש עד מבואו מהלל שם ה׳", ref: "תהלים קיג, ג" },
   { text: "גול על ה׳ דרכך ובטח עליו והוא יעשה", ref: "תהלים לז, ה" },
 ]);
-export const VERSE_STEP_MS = 9000;
+// One steady reading pace whatever verses are in the line: about 55 pixels a second.
+export const versesSeconds = verses => Math.round(verses.reduce((sum, v) => sum + v.text.length + v.ref.length + 8, 0) * 0.13);
 
 // The visitor's own clock: morning 05:00–11:59, evening and night 18:00–04:59.
 export function versesForHour(hour) {

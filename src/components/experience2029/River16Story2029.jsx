@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { GemValue2029 } from "./GemOperand2029.jsx";
 import { ROYAL_SHELL_PREVIEW } from "./royalShellPreview2029.js";
-import { VERSE_STEP_MS, versesForHour } from "./tickerVerses2029.js";
+import { versesForHour, versesSeconds } from "./tickerVerses2029.js";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
@@ -65,20 +65,27 @@ const editorial=[[[
 // Keep the other three animated panels off the critical path of the first story.
 const EditorialSlides = React.lazy(() => import("./media/river16/Slides.jsx"));
 
-// The closed bar: one verse at a time. It holds while the bar is hovered or focused, the tab is hidden or motion is reduced.
-function FoldVerse({ hold }) {
+// The closed bar: a running ticker of verses. The line is far longer than the bar, so two copies make a seamless loop. It holds under the mouse or keyboard focus, in a hidden
+// tab and off screen. With reduced motion one whole verse stands still instead.
+function FoldVerses({ hold, still }) {
   const [verses] = useState(() => versesForHour(new Date().getHours()));
-  const [index, setIndex] = useState(0);
+  const [away, setAway] = useState(false);
+  const box = useRef(null);
   React.useEffect(() => {
-    if (hold) return undefined;
-    const timer = setInterval(() => setIndex(i => (i + 1) % verses.length), VERSE_STEP_MS);
-    return () => clearInterval(timer);
-  }, [hold, verses]);
-  const verse = verses[index];
-  return <span className="r16-verse" lang="he" dir="rtl" key={index}>{verse.text} <cite>{verse.ref}</cite></span>;
+    if (still || !box.current || typeof IntersectionObserver === "undefined") return undefined;
+    const watch = new IntersectionObserver(entries => setAway(!entries[entries.length - 1].isIntersecting));
+    watch.observe(box.current);
+    return () => watch.disconnect();
+  }, [still]);
+  const line = verse => <span key={verse.ref} className="r16-verse">{verse.text} <cite>{verse.ref}</cite></span>;
+  return <span ref={box} className={still ? "r16-verses still" : "r16-verses"} lang="he" dir="rtl" aria-hidden="true">
+    {still ? line(verses[0]) : <span className="r16-run" dir="ltr" style={{ animationDuration: `${versesSeconds(verses)}s`, animationPlayState: hold || away ? "paused" : "running" }}>
+      {[0, 1].map(copy => <span key={copy} dir="rtl">{verses.map(line)}</span>)}
+    </span>}
+  </span>;
 }
 
-export default function River16Story2029({ family, hidden, browse }) {
+export default function River16Story2029({ family, hidden, still = false, browse }) {
   const [en, language] = useState(false);
   // Royal shell: the stream is shown as one compact bar; one press opens the whole block, with every control it already had.
   const [fold, setFold] = useState(ROYAL_SHELL_PREVIEW);
@@ -126,12 +133,9 @@ export default function River16Story2029({ family, hidden, browse }) {
     onKeyDown={e => { if (!match && open && e.key === "Escape") close(); }}
     onFocus={e => reading(e.target.matches(":focus-visible"))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reading(false); }}>
-    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-controls="r16-ticker" onClick={() => setFold(!fold)}
+    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-label={fold ? label("פסוקים. פתיחת זרם המציאות","Verses. Open the Reality stream") : undefined} aria-controls="r16-ticker" onClick={() => setFold(!fold)}
       onPointerEnter={e => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)}>
-      {fold ? <>
-        <FoldVerse hold={over || focus || hidden || paused} />
-        <small>{label("זרם המציאות","Reality stream")}</small>
-      </> : <>
+      {fold ? <FoldVerses hold={over || focus || hidden || paused} still={still} /> : <>
         <b dir="ltr">{value.toLocaleString("en-US")}</b>
         <span><strong>{label("זרם המציאות","Reality stream")}</strong> · {rows[step][0]}</span>
         <small>{label("11 תיעודים","11 records")}</small>
