@@ -1068,7 +1068,7 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   await page.locator('.sod29-mobile-menu-trigger').click();
   let mobileNav = page.locator('#sod29-mobile-navigation');
   await expect(mobileNav).toBeVisible();
-  let exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
+  let exactReturn = mobileNav.getByRole('button', { name: 'חזרה לתחנה הקודמת', exact: true });
   await expect(exactReturn).toBeDisabled();
   await mobileNav.getByRole('button', { name: 'סגור ניווט', exact: true }).click();
 
@@ -1082,7 +1082,7 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   await page.locator('.sod29-mobile-menu-trigger').click();
   mobileNav = page.locator('#sod29-mobile-navigation');
   await expect(mobileNav).toBeVisible();
-  exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
+  exactReturn = mobileNav.getByRole('button', { name: 'חזרה לתחנה הקודמת', exact: true });
   await expect(exactReturn).toBeEnabled({ timeout: 30_000 });
   await exactReturn.click();
   await expect(page).toHaveURL(`${BASE}/world?focus=context`);

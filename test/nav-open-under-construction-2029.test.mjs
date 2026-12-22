@@ -12,8 +12,11 @@ test("the menu applies construction badges to preview and respects the World and
   assert.match(frame, /\{ to: "\/world", label: "העולם", symbol: "world" \}/);
   assert.match(frame, /\{ to: "\/els", label: "ELS · הצופן התנ״כי", symbol: "els" \}/);
   assert.match(frame, /\{ to: "\/code", label: "ELS · הצופן התנ״כי", symbol: "els" \}/);
-  assert.ok(frame.includes('item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE }'));
-  assert.ok(frame.includes('(item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE }'));
+  assert.ok(frame.includes('item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE }'));
+  assert.ok(frame.includes('(item.to === "/els" || item.to === "/code") ? { ...item, locked: ROYAL_SHELL_PREVIEW || elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: ROYAL_SHELL_PREVIEW || !PUBLIC_READING_RELEASE }'));
+  assert.match(frame, /const worldLocked = worldFeature\.loading \|\| worldFeature\.blocked;/);
+  assert.match(frame, /if \(item\.maintenance\) return button\([^\n]*בשיפוצים[^\n]*is-gated/);
+  assert.match(frame, /if \(ROYAL_SHELL_PREVIEW && item\.symbol==="els"\) return button\([^\n]*בבנייה[^\n]*is-gated/);
   // The mark is rendered inside the NavLink (still a link), never as the disabled pending button.
   assert.match(frame, /<span className="sod29-nav-copy">\{item\.label\}<\/span>\s*\{\/\*[^*]*\*\/\}\s*\{item\.building \? <span className="sod29-nav-building">בבנייה<\/span> : null\}\s*<\/NavLink>/);
 });
