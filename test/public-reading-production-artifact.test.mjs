@@ -446,7 +446,8 @@ test("sitemap reuses eligible publication owner for both Post families, Numbers,
       "/topic/subject", "/community/researcher/2042", "/video/" + assetId, "/gematria", "/gallery", "/books", "/code", "/codes/published-cipher", "/codes/published-research-cipher", "/codes/" + encodeURIComponent("מחקר"), "/privacy"])
       assert.ok(res.body.includes(`<loc>${SITE}${path}</loc>`), path);
     for (const path of ["/login", "/journey", "/unsubscribe"]) assert.ok(!res.body.includes(`<loc>${SITE}${path}</loc>`), path);
-    assert.ok(!calls.some(url => /site_flags/.test(url)));
+    // The one shared flag the sitemap reads is the Hall's public switch; no other area follows the shared flags.
+    assert.ok(calls.filter(url => /site_flags/.test(url)).every(url => /[?&]key=eq\.lock_heichal(?:&|$)/.test(url)));
     assert.ok(calls.some(url => url.includes("/research_contributions?")));
     assert.match(bodies.join(""), /<loc>https:\/\/sod1820\.co\.il\/forum\/00000000-0000-4000-8000-000000000003<\/loc>/);
   });

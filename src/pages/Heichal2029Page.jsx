@@ -14,6 +14,7 @@ import { getVisitorId } from "../lib/visitorId.js";
 import { newInteractionId } from "../lib/research/interactionCorrelation.js";
 import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
 import { applySeo } from "../lib/seo.js";
+import { HALL_SEO_2029 } from "../lib/research/hallSeo2029.js";
 import GematriaOpeningProjection from "../components/heichal/GematriaOpeningProjection.jsx";
 import { HeichalGraphRelations2029, HeichalSelectedFinding2029, heichalEntityRequest, heichalFindingId } from "../components/heichal/HeichalTreeEvidence2029.jsx";
 import { fetchTanachVerseByOrdinal, TANACH_ORDINAL_SCOPE } from "../lib/research/tanachOrdinalSources.js";
@@ -426,9 +427,12 @@ function ActiveResearchEnvironment() {
 
 export default function Heichal2029Page() {
   const research = useResearch();
-  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal", noindex: true }); }, []);
-  const hasContext = Boolean(research.context?.subject);
   const location = useLocation();
+  // Same decision as the server document (api/og.js): the bare address is indexed, a room or saved research is a variant of it.
+  // This page mounts only after the live switch admitted the viewer.
+  const variant = Boolean(location.search);
+  useEffect(() => { applySeo({ ...HALL_SEO_2029, path: "/heichal", noindex: variant, follow: true }); }, [variant]);
+  const hasContext = Boolean(research.context?.subject);
   const params = new URLSearchParams(location.search);
   const royal = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === "true";
   // Keep existing research handoffs intact, particularly ?from=world.
