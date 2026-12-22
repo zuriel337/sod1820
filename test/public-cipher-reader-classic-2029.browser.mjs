@@ -17,7 +17,7 @@ test("a guest can move from a published cipher to its exact Classic record on re
     const filters = url.searchParams;
     if (filters.get("id") === `eq.${row.id}`) return { body: [row] };
     const publicDetail = filters.get("slug") === `eq.${row.slug}`
-      && filters.get("and") === "(or(status.eq.published,self_published.eq.true))" && filters.get("visibility") === "eq.public";
+      && filters.get("or") === "(status.eq.published,self_published.eq.true)" && filters.get("visibility") === "eq.public";
     return { body: publicDetail ? [row] : [] };
   } });
   t.after(() => fixture.close());
@@ -36,9 +36,9 @@ test("a guest can move from a published cipher to its exact Classic record on re
           if (/Els2029Page-|ElsNativeClassic|\/tzofen\.html$|\/functions\/v1\/els[-_](?:scan|search)/i.test(path)) engineRequests.push(path);
         });
         await page.goto(`${fixture.origin}/codes/${row.slug}`, { waitUntil: "domcontentloaded" });
-        const action = page.getByRole("link", { name: "פתיחת הצופן השמור בכלי הקלאסי" });
+        const action = page.getByRole("link", { name: "כניסה למטריצה", exact: true });
         await action.waitFor();
-        assert.equal(await action.getAttribute("href"), `/code?mode=classic&record=${row.id}`);
+        assert.equal(await action.getAttribute("href"), `/code?record=${row.id}&mode=classic`);
         assert.deepEqual(engineRequests, [], "reading a publication must not load the tool or start a search");
         await action.click();
         const heading = page.locator(".els29-saved-record h2");

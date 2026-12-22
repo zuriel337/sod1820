@@ -4975,7 +4975,16 @@ test('Fable reading uses the shared frame indicator across surfaces, themes, key
   // Main retains the local tool mode; its existing System action opens the new global bar.
   await page.getByRole('button',{name:'פעולות המערכת',exact:true}).click();
   await page.locator('[data-command-mode="global"]').waitFor();
-  for(const label of ['כאן','שיתוף','עכשיו','עוד'])assert.ok((await page.locator('[data-command-mode="global"]').innerText()).includes(label));
+  const globalBar=page.locator('[data-command-mode="global"]');
+  for(const label of ['כאן','גימטריה','עכשיו','עוד'])assert.ok((await globalBar.innerText()).includes(label),label);
+  // The five-button dock keeps sharing in More. Verify the actual action and close it before resuming.
+  await globalBar.getByRole('button',{name:/^עוד/}).click();
+  const share=page.locator('[data-royal-tile="share"]');
+  assert.ok((await share.innerText()).includes('שיתוף'));
+  await share.click();
+  await page.locator('[data-share-owner="ShareActions"]').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('[data-share-owner="ShareActions"]').waitFor({state:'hidden'});
   await page.evaluate(()=>{window.__readingLeft=true;window.__setNativeVisible(false)});
   const shot=async(state,theme)=>{if(process.env.ELS_ACTIVITY_SCREENSHOTS){mkdirSync(process.env.ELS_ACTIVITY_SCREENSHOTS,{recursive:true});await page.screenshot({path:join(process.env.ELS_ACTIVITY_SCREENSHOTS,`fable-${width}-${theme}-${state}.png`)});}};
   for(const theme of ['light','parchment','dark']){

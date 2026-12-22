@@ -1,3 +1,4 @@
+import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
 import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
@@ -185,7 +186,7 @@ function NumberPulse({root,total,projection,pulse,onLife,status,statistics,ancho
  const [open,toggle]=useState(false)
  const record=history?.ledger?.[root]
  const stamp=history?.ts?new Date(history.ts):null
- const dated=stamp&&Number.isFinite(stamp.valueOf())?stamp.toLocaleDateString('he-IL',{timeZone:'UTC'}):null
+ const dated=stamp&&Number.isFinite(stamp.valueOf())?formatFullContentCardDate(stamp.toISOString().slice(0,10))?.gregorian:null
  const known=!!dated&&Number.isSafeInteger(record?.searched)&&Number.isSafeInteger(record?.opened)
  const connections=new Set(anchorRows.filter(c=>c.methodKey&&c.methodKey!=='רגיל'&&c.label).map(c=>c.label)).size
  const amount=known?record.searched:total||projection.coverage?.present

@@ -148,7 +148,7 @@ test("More in the global dock opens ShareActions with all approved choices and k
   const branch = source.slice(begin, source.indexOf("    if (transientKind === TRANSIENT.TOOLS)", begin));
   const { code } = await transformWithOxc(`function render(){${branch}}`, "share-branch.jsx", { jsx: { runtime: "classic" } });
   for (const royalShell of [true, false]) for (const shareOnly of [true, false]) {
-    const context = { React: react, royalShell, OWNER_HALL: royalShell, openShare() {}, transientKind: "more", TRANSIENT: { MORE: "more" }, transient: { payload: { shareOnly } },
+    const context = { React: react, royalShell, OWNER_HALL: royalShell, openShare() {}, openPalace() {}, sidebarCollapsed: false, toggleRail() {}, transientKind: "more", TRANSIENT: { MORE: "more" }, transient: { payload: { shareOnly } },
       common: {}, PanelShell: "PanelShell", MorePanel2029: "MorePanel2029", NavigationIcon2029: "NavigationIcon2029", UserAvatar2029: "UserAvatar2029", inspectTarget: null, pageContext: null,
       activeToolDock: null, shareHref: "https://sod1820.co.il/post/current", surface: "post", title: "Current", openAction() {}, openTools() {}, openSiteSearch() {},
       openWorkspace() {}, setTransient() {}, go() {}, setSystemDockMode() {}, user: null, profile: null,
@@ -164,6 +164,9 @@ test("More in the global dock opens ShareActions with all approved choices and k
     assert.equal(more.props.shareOnly, shareOnly);
     assert.equal(more.props.royal, royalShell);
     assert.equal(more.props.onShare, context.openShare);
+    assert.equal(more.props.onPalace, context.openPalace);
+    assert.equal(more.props.onPinRail, context.toggleRail);
+    assert.equal(more.props.railPinned, true);
     // The branch runs in its own realm: compare plain values.
     // ZURIEL 18.11.2026: the frame no longer hands its static shell title ("Current" here, "פוסט" live) to the share; ShareActions uses the
     // page's own SEO title once that page applied it (src/lib/share.js pageOwnShareTitle), so the words name the same item as the link.

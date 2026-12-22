@@ -1,3 +1,4 @@
+import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 // Existing optional tree exhibit, scoped to the owner review. Normal World paths remain canonical.
 import R from 'react';
 import {use2029Shell as useShell} from './Sod2029Shell.jsx';
@@ -39,7 +40,7 @@ families={
  1120:['הרחבה בעשר','ihud-hashemot-112','112 ו־1120 שייכים לאותו נושא. הקשר ביניהם הוא כפל בעשר.',[],[112]]
 };
 const kinds={'הכול':()=>true,'מראה':s=>s===[...s].reverse().join(''),'חזרה':s=>new Set(s).size===1,'רצף עולה':s=>[...s].every((x,i)=>!i||+x===+s[i-1]+1),'תאריך':s=>['2112','2212','14','16','112'].includes(s),'הרחבה בעשר':s=>[14,16,75,750,112,1120].includes(+s)};
-const date=d=>d?new Date(d).toLocaleDateString('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric'}):'';
+const date=d=>formatFullContentCardDate(d)?.gregorian || '';
 const values=i=>[...new Set([i.primary_value,...(i.all_values||[])].filter(Boolean).map(Number))], rows=i=>i?.ocr_meta?.gematria_rows||[], anchor=i=>+i.primary_value||values(i)[0], image=i=>i.thumb_url||i.image_url;
 function init(){
  let u=new URL(location.href),q=u.searchParams;

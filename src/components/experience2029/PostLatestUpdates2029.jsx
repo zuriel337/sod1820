@@ -240,5 +240,9 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
 
 /** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
 export function HomeLatestFront2029({ media, leadMedia = null, postsOnly = false }) {
-  return <PostLatestUpdates2029 home lead firstCount={import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short' ? 3 : HOME_LATEST_LIVING} postsOnly={postsOnly} media={media} leadMedia={leadMedia} />;
+  const props = { postsOnly, media, leadMedia };
+  if (import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337 === 'short') {
+    return <PostLatestUpdates2029 home lead firstCount={3} {...props} />;
+  }
+  return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} {...props} />;
 }
