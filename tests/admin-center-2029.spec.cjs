@@ -68,13 +68,16 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
     await expect(page.locator('[data-admin-center="true"]')).toBeVisible({ timeout: 45_000 });
     await expect(page.locator('[data-admin-center="true"]')).toHaveAttribute('data-adm-look', 'hall');
     await expect(page.locator('[data-admin-raziel-presence]')).toHaveAttribute('data-admin-raziel-presence', 'oracle');
-    await expect(page.locator('[data-admin-tile="today"] .adm29-tile-value')).toHaveText('154', { timeout: 30_000 });
-    await expect(page.locator('[data-admin-tile="inbox"] .adm29-tile-value')).toHaveText('14');
-    await expect(page.locator('[data-admin-tile="approvals"] .adm29-tile-value')).toHaveText('26');
+    await expect(page.locator('[data-admin-tile="today"] .cr-fact-value')).toHaveText('154', { timeout: 30_000 });
+    await expect(page.locator('[data-admin-tile="inbox"] .cr-fact-value')).toHaveText('14');
+    await expect(page.locator('[data-admin-tile="approvals"] .cr-fact-value')).toHaveText('26');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
     await shot(page, `${label}-1-front`);
 
+    // Every number opens its source first; the source drawer leads on to the existing gate.
     await page.locator('[data-admin-tile="today"]').click();
+    await expect(page.locator('[data-admin-source="today"]')).toBeVisible();
+    await page.locator('[data-admin-source="today"] .cr-panel-actions .r29-btn.is-gold').click();
     await expect(page.locator('[data-admin-analytics="true"]')).toBeVisible({ timeout: 30_000 });
     await page.locator('[data-admin-range="month"]').click();
     await expect(page.locator('[data-admin-range-summary="month"]')).toBeVisible();
@@ -96,7 +99,7 @@ for (const look of ['a']) for (const [vp, viewport] of [['mobile-390', { width: 
     await page.goto(`${BASE}/admin?gate=raziel`, { waitUntil: 'domcontentloaded' });
     await expect(page.locator('[data-admin-ask="true"]')).toBeVisible({ timeout: 45_000 });
     await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('[data-admin-tile="today"] .adm29-tile-value')).toHaveText('154', { timeout: 30_000 });
+    await expect(page.locator('[data-admin-tile="today"] .cr-fact-value')).toHaveText('154', { timeout: 30_000 });
     await page.locator('[data-admin-raziel-presence] .r29-chip').first().click();
     await expect(page.locator('[data-admin-ask="true"] input')).toHaveValue(/מה מצב האתר/);   // the question waits; nothing is sent by itself
     expect(calls.filter(c => c.startsWith('raziel:'))).toEqual([]);

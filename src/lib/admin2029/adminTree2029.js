@@ -109,7 +109,7 @@ export const CAPABILITIES = Object.freeze({
     c("metatron-nightly", "סריקת לילה של מטטרון", "decision", "cron metatron-nightly (כבוי)"),
     c("config", "הגדרות רזיאל: מודלים, מכסות ודגלי ביצוע", "dormant", "raziel_config · raziel_quota · raziel_execution_flags (ללא ממשק)"),
     c("styles", "סגנונות ניתוח AI", "dormant", "rpc admin_ai_style_report · admin_ai_style_save"),
-    c("agents", "סוכנים ועלויות", "dormant", "rpc admin_agents_dashboard"),
+    c("agents", "סוכנים ועלויות", "connected", "rpc admin_agents_dashboard (חדר המפקדה, קריאה בלבד)", "/admin?tool=agents"),
     c("guide", "מערכת ההדרכה האינטראקטיבית", "decision", "עזרה לכל משטח בלבד (ElsModeHelp2029 · LearnMark2029); אין מערכת הדרכה מאוחדת"),
     c("eval", "בדיקות איכות מטטרון", "dormant", "metatron_eval_questions · metatron_eval_runs"),
   ],

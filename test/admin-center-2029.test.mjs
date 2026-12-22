@@ -13,6 +13,7 @@ import { adminDigest, campaignHistory, daysToCover, frontTiles, mailingSummary, 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const app = read("src/App2029.jsx");
 const page = read("src/pages/AdminCenter2029Page.jsx");
+const room = read("src/components/admin2029/room/CommandRoom2029.jsx");   // the front layer (337 Royal command room)
 const gateDir = new URL("../src/components/admin2029/", import.meta.url);
 const gateSources = Object.fromEntries(readdirSync(gateDir).filter(f => f.endsWith(".jsx")).map(f => [f, readFileSync(new URL(f, gateDir), "utf8")]));
 
@@ -23,7 +24,7 @@ test("one entrance: /admin is a lazy admin-only route; /2029/control stays the t
   assert.match(app, /pathname\.startsWith\("\/2029\/control"\) \|\| pathname === "\/admin"\) return undefined/, "admin traffic stays out of product analytics");
   assert.match(page, /if \(authLoading\) return <main role="status"/);
   assert.match(page, /if \(!isAdmin \|\| !principal\) return <Navigate replace to="\/2029" \/>/);
-  assert.match(page, /to="\/2029\/control"/, "the technical depth is linked, not copied");
+  assert.match(room, /to="\/2029\/control"/, "the technical depth is linked, not copied");
   const vercel = JSON.parse(read("vercel.json"));
   assert.ok((vercel.headers || []).find(h => h.source === "/admin")?.headers.some(h => h.key === "X-Robots-Tag" && /noindex/.test(h.value)), "/admin stays noindex");
   assert.doesNotMatch(page, /\/admin\//, "no /admin/* sub-paths (honeypot rewrite); gates use query parameters");
@@ -157,7 +158,8 @@ test("design: the royal hall (ZURIEL chose א׳ 1.12.2026) over one system — e
   assert.equal(new Set(GATES.map(g => g.hue)).size, GATES.length, "each family is distinguishable");
   assert.deepEqual(cssDeviations(css), [], "the admin stylesheet draws no button look (Design V2 §14.4)");
   for (const [file, source] of Object.entries(gateSources)) assert.doesNotMatch(source, /sod29-action|adm29-pill/, `${file}: actions are .r29-btn, choices .r29-chip`);
-  assert.match(page, /data-adm-look="hall"/); assert.match(page, /RazielOracle/);
+  assert.match(page, /data-adm-look="hall"/); assert.match(room, /data-admin-raziel-presence="oracle"/);
+  assert.match(page, /lazy\(\(\) => import\("\.\.\/components\/admin2029\/room\/CommandRoom2029\.jsx"\)\)/, "the room is its own lazy chunk");
   assert.doesNotMatch(page, /FrontLive|RazielDock|adminLook/, "one design: the second alternative is not shipped");
 });
 

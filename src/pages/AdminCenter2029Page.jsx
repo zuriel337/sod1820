@@ -3,10 +3,10 @@
 // where they are; this page composes the existing admin readers and links to the existing owners (adminTree2029.js).
 // Admin only, exactly like the Control Plane: wait for the verified account, then require isAdmin + principal.
 //
-// ADMIN_CENTER_DESIGN_337 (ZURIEL 1.12.2026, second pass): every family has its own identity (a glyph of the existing icon library and an
-// existing Royal hue, adminTree2029.js GATES) and Raziel has a presence of his own. Two genuinely different alternatives over the same
-// data and the same Royal family (royal2029.css). ZURIEL chose א׳ "היכל המלכות" on 1.12.2026; ב׳ "לוח הפיקוד החי" stays in Git history (b9d5ef35).
-// Every action is .r29-btn, every choice .r29-chip, every pressable card .r29-card / .r29-hall — the page stylesheet lays out and tints only.
+// ADMIN_CENTER_DESIGN_337 (ZURIEL 1.12.2026): every family has its own identity (a glyph of the existing icon library and an
+// existing Royal hue, adminTree2029.js GATES); gates keep the Royal family (royal2029.css).
+// ADMIN_COMMAND_ROOM_337 (ZURIEL 22.12.2026): the front layer is the royal command room (components/admin2029/room), which replaced
+// the throne/coins front of א׳ "היכל המלכות" (still in Git history). Actions are .r29-btn, choices .r29-chip.
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -31,6 +31,9 @@ const GATE_VIEWS = {
   settings: lazy(() => import("../components/admin2029/AdminGateSettings2029.jsx")),
 };
 const AdminDepth2029 = lazy(() => import("../components/admin2029/AdminDepth2029.jsx"));
+// The command room (front layer, ADMIN_COMMAND_ROOM_337) is its own chunk as well.
+const CommandRoom2029 = lazy(() => import("../components/admin2029/room/CommandRoom2029.jsx"));
+const ROOM_TOOL = /^(queue|journal|agents|utm|map)$/;
 
 // The existing readers, loaded with this page only (never with the public bundle).
 async function loadFrontApi() {
@@ -43,8 +46,6 @@ async function loadFrontApi() {
 }
 
 const fmt = value => value == null ? "—" : Number(value).toLocaleString("he-IL");
-const todayLabel = () => new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", weekday: "long", day: "numeric", month: "long" }).format(new Date());
-const RAZIEL_PROMPTS = ["מה מצב האתר היום ומה הכי דחוף?", "מה ממתין לאישורי ובאיזה סדר?", "האם יש חריגה בתנועה או בעלויות?"];
 const familyOf = id => gateById(id) || GATES[0];
 
 // Operation Visibility Law: a fixed, visible strip with the real stage and the seconds that passed, also while scrolling.
@@ -100,6 +101,7 @@ function AdminCenterBody({ auth }) {
   const tiles = useMemo(() => front.data ? frontTiles(front.data) : null, [front.data]);
   const go = useCallback(next => navigate(adminHref(next)), [navigate]);
   const askRaziel = useCallback(prompt => navigate(`${adminHref({ gate: "raziel" })}${prompt ? `&q=${encodeURIComponent(prompt)}` : ""}`), [navigate]);
+  const openTool = useCallback((next, source) => navigate(next ? `/admin?tool=${next}${source ? `&source=${encodeURIComponent(source)}` : ""}` : "/admin"), [navigate]);
 
   if (authLoading) return <main role="status" aria-label="אימות חשבון המנהל" dir="rtl" className="sod29-section" style={{ minHeight: "100vh" }}><p>מאמתים את חשבון המנהל…</p></main>;
   if (!isAdmin || !principal) return <Navigate replace to="/2029" />;
@@ -107,7 +109,8 @@ function AdminCenterBody({ auth }) {
   const activeGate = gate ? gateById(gate) : null;
   const GateView = activeGate ? GATE_VIEWS[activeGate.id] : null;
   const name = profile?.display_name || profile?.username || "";
-  const shared = { tiles, front, onGate: id => go({ gate: id }), onRefresh: () => setRefresh(v => v + 1), onAsk: askRaziel, name };
+  const query = new URLSearchParams(location.search);
+  const tool = layer === "front" && ROOM_TOOL.test(query.get("tool") || "") ? query.get("tool") : null;
 
   return <Sod2029Shell
     title="מרכז הניהול"
@@ -116,10 +119,12 @@ function AdminCenterBody({ auth }) {
     status="ADMIN · פרטי"
     surface="control"
     symbol={<NavigationIcon2029 name="kingdom" />}
+    introVariant={layer === "front" ? "none" : "hero"}
+    pageOwnsEmblem={layer === "front"}
     wide
   >
     <div className="adm29 r29" dir="rtl" data-admin-center="true" data-adm-look="hall" data-admin-layer={layer} data-admin-gate={gate || ""}>
-      {front.loading ? <ReadingStrip label="קורא את תמונת המצב" done={front.done} total={FRONT_READS.length} /> : null}
+      {front.loading && layer !== "front" ? <ReadingStrip label="קורא את תמונת המצב" done={front.done} total={FRONT_READS.length} /> : null}
 
       <nav className="adm29-layers" aria-label="שכבות מרכז הניהול">
         {LAYERS.map(row => <button key={row.id} type="button" className="r29-chip adm29-layer" aria-pressed={layer === row.id}
@@ -128,7 +133,10 @@ function AdminCenterBody({ auth }) {
         </button>)}
       </nav>
 
-      {layer === "front" ? <FrontHall {...shared} /> : null}
+      {layer === "front" ? <Suspense fallback={<ReadingStrip label="פותח את חדר המפקדה" />}>
+        <CommandRoom2029 principal={principal} name={name} front={front} frontTotal={FRONT_READS.length} refreshKey={refresh} onRefresh={() => setRefresh(v => v + 1)}
+          onGate={id => go({ gate: id })} onAsk={askRaziel} tool={tool} toolSource={query.get("source")} onTool={openTool} />
+      </Suspense> : null}
 
       {layer === "gates" && !activeGate ? <GateGrid tiles={tiles} onGate={id => go({ gate: id })} /> : null}
 
@@ -181,61 +189,6 @@ const gateStat = (tiles, gateId) => {
   const tile = (tiles || []).find(row => row.id === byGate[gateId]);
   return tile ? `${tile.label} · ${fmt(tile.value)}` : null;
 };
-
-// ── א׳ · היכל המלכות ─────────────────────────────────────────────────────────────────────────────────────────────
-function FrontHall({ tiles, front, onGate, onRefresh, onAsk, name }) {
-  const attention = tiles ? tiles.filter(tile => tile.attention) : [];
-  const unread = front.data ? FRONT_READS.filter(key => !front.data[key]?.ok) : [];
-  return <section className="adm29-front" aria-label="תמונת מצב" data-admin-front="hall">
-    <header className="adm29-throne r29-hall is-feature" data-adm-family="content">
-      <span className="r29-medal adm29-crown" aria-hidden="true"><NavigationIcon2029 name="kingdom" size={34} /></span>
-      <span className="adm29-kicker">{todayLabel()}</span>
-      <h2 className="adm29-throne-title">{name ? `שלום, ${name}` : "תמונת מצב"}</h2>
-      <span className="r29-rule adm29-ornament" aria-hidden="true">◆</span>
-      {attention.length ? <p className="adm29-throne-line" data-admin-attention={attention.length}>
-        דורש את תשומת לבך: {attention.map((tile, i) => <React.Fragment key={tile.id}>{i ? " · " : ""}<button type="button" className="adm29-inline" onClick={() => onGate(tile.gate)}>{tile.label} {fmt(tile.value)}</button></React.Fragment>)}
-      </p> : front.data ? <p className="adm29-throne-line" data-admin-calm="true">אין כרגע דבר שממתין לך במקורות שנקראו.</p> : <p className="adm29-throne-line">קורא את מקורות היום…</p>}
-      <p className="adm29-throne-line" data-admin-closure-line="true">סגירה לפני עבודה חדשה: <button type="button" className="adm29-inline" onClick={() => onGate("settings")}>
-        {fmt(CLOSURE.ready)} מוכנות לאישור · {fmt(CLOSURE.replaced)} הוחלפו (מוכח) · {fmt(CLOSURE.review)} לבדיקת החלפה · {fmt(CLOSURE.decide)} ממתינות להחלטה</button></p>
-      <div className="r29-btn-group adm29-throne-actions">
-        <button type="button" className="r29-btn is-quiet" onClick={onRefresh} disabled={front.loading} data-admin-refresh="true">{front.loading ? "קורא…" : "רענן"}</button>
-        <button type="button" className="r29-btn is-gold" onClick={() => onGate("mail")}>קמפיין חדש</button>
-        <Link className="r29-btn is-quiet" to="/2029/control">חדר הבקרה הטכני</Link>
-      </div>
-    </header>
-
-    <div className="adm29-coins">
-      {(tiles || PLACEHOLDER).map(tile => <button type="button" key={tile.id} className={`r29-card adm29-cointile${tile.attention ? " is-open" : ""}`}
-        data-adm-family={tile.gate} onClick={() => onGate(tile.gate)} data-admin-tile={tile.id}>
-        <Medal family={tile.gate} size={34} />
-        <span className="adm29-cointile-label">{tile.label}</span>
-        <span className="adm29-tile-value" dir="ltr">{tiles ? fmt(tile.value) : "…"}</span>
-        <span className="adm29-tile-note">{tiles ? tile.note : "קורא"}</span>
-      </button>)}
-    </div>
-    {unread.length ? <p className="sod29-muted" data-admin-unread={unread.join(",")}>לא נקראו בקריאה הזו: {unread.length} מקורות. נתון שלא נקרא מוצג כ־"—" ולא כאפס.</p> : null}
-
-    <RazielOracle onAsk={onAsk} />
-
-    <h3 className="adm29-section-title"><span className="r29-rule" aria-hidden="true">◆</span>שערי הממלכה</h3>
-    <GateGrid tiles={tiles} onGate={onGate} />
-  </section>;
-}
-const PLACEHOLDER = ["now", "today", "registered", "mail", "inbox", "approvals", "anomalies"].map((id, i) => ({ id, gate: ["analytics", "analytics", "users", "mail", "inbox", "inbox", "health"][i], label: "", note: "" }));
-
-// Raziel's own presence: the oracle (א׳) — a violet hall with a living halo around his medallion.
-function RazielOracle({ onAsk }) {
-  return <section className="adm29-oracle r29-hall is-feature" data-adm-family="raziel" aria-label="רזיאל" data-admin-raziel-presence="oracle">
-    <span className="adm29-oracle-orb" aria-hidden="true"><span className="adm29-halo" /><Medal family="raziel" size={64} /></span>
-    <div className="adm29-oracle-text">
-      <span className="adm29-kicker">רזיאל · התבונה של הממלכה</span>
-      <strong>רואה את תמונת המצב ועונה עליה</strong>
-      <small>קורא, מנתח וממליץ. אינו משנה דבר.</small>
-    </div>
-    <div className="adm29-oracle-prompts">{RAZIEL_PROMPTS.map(p => <button key={p} type="button" className="r29-chip" data-adm-family="raziel" onClick={() => onAsk(p)}>{p}</button>)}</div>
-    <button type="button" className="r29-btn is-primary adm29-oracle-ask" onClick={() => onAsk("")} data-admin-ask-raziel="true">לשאול את רזיאל</button>
-  </section>;
-}
 
 // ── The gates: halls ───────────────────────────────────────────────────────
 function GateGrid({ tiles, onGate }) {
