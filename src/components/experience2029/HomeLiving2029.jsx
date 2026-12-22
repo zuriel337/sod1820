@@ -597,7 +597,6 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
   const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
     h('h1',{children:h('span',{children:'סוד 1820'})}),
-    h('a',{className:'secret337',href:publicPostHref({slug:'סוד-1820'}),children:'מהו הסוד?'}),
     h(HomeSearch2029,{onNavigate:navigate}),
     many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
       gate('/start',T.gateStart,'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M8 20V10a4 4 0 0 1 8 0v10M12 2v2'),
@@ -621,20 +620,18 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
    ready?chosen:null]});
 }
 
-// ZURIEL 337, 22.12.2026: exactly two doors on the Home front, only to rooms a visitor can open now. The Hall takes the second
-// door when its public switch is open; until then the calculator does. The four-arch entrance stays in the owner tour and in the Hall.
-const HallDoors20=OWNER_HALL ? lazy(()=>import("../heichal/royal20/Hall.jsx").then(m=>({default:m.HomeGates}))) : null;
+// ZURIEL 337, 22.12.2026: the Home front shows only rooms a visitor can open now: the number page, the calculator and, once the Hall's public
+// switch is open, the new letters lab beside them and the Hall's four gates (their
+// place is kept while the switch is read).
+const HallGates337=lazy(()=>import("../heichal/royal20/Hall.jsx").then(m=>({default:m.HomeGates})));
+const HallDoors20=OWNER_HALL ? HallGates337 : null;
 function PalaceReview337() {
  const { hallPublic }=use2029Shell();
  const h=L.jsx, many=L.jsxs, doc=document.documentElement;
  const [variant, select]=React.useState(doc.dataset.palace337);
  const choose=n=>{doc.dataset.palace337=n;select(n)};
- const mark = many('svg',{viewBox:'0 0 90 54','aria-hidden':true,stroke:'currentColor',fill:'none',strokeWidth:1.4,strokeLinecap:'round',strokeLinejoin:'round',children:[
-   h('path',{d:'M18 46H72M14 50H76M23 42H67M24 21V42M29 21V42M61 21V42M66 21V42M20 17H70L45 4Z M23 20H67 M31 17Q45 5 59 17 M35 42V32A10 10 0 0 1 55 32V42M39 42V32A6 6 0 0 1 51 32V42'}),
-   h('path',{opacity:.65,d:'M17 42V25l-5 2V42M73 42V25l5 2V42M7 42H18M72 42H83M45 2V6'}),
-   h('path',{fill:'currentColor',stroke:'none',d:'M45 28 Q46 33 50 34Q46 35 45 40Q44 35 40 34Q44 33 45 28M45 9L48 12L45 15L42 12Z'})
- ]});
- const link=(to,art,label,copy)=>many(Link,{to,className:'palace-door337',children:[
+ const link=(to,art,label,copy,fresh)=>many(to?Link:'div',{...(to?{to}:{style:{visibility:'hidden'},'aria-hidden':true}),className:'palace-door337',children:[
+   fresh&&h('em',{children:fresh}),
    h('div',{className:'symbol337','aria-hidden':true,children:art}),
    h('strong',{children:label}),many('span',{children:[copy,h('b',{'aria-hidden':true,children:' ←'})]})
  ]});
@@ -646,10 +643,11 @@ function PalaceReview337() {
      h('h2',{id:'news337',children:T.openRooms}),
      many('div',{className:'passages337',children:[
        link('/number/358?focus=משיח&method=רגיל',h('b',{dir:'ltr',children:'358'}),'דף המספר','לחקירת משיח'),
-       hallPublic ? link('/heichal',mark,'היכל המחקר','לשער ההיכל')
-        : link('/gematria',h(NavigationIcon2029,{name:'calculator',size:44}),'מחשבון הגימטריה','לחישוב שם או ביטוי')
+       link('/gematria',h(NavigationIcon2029,{name:'calculator',size:44}),'מחשבון גימטריה','לשם או ביטוי'),
+       hallPublic!==false && link(hallPublic?'/heichal?lab=gematria':null,h(NavigationIcon2029,{name:'letters',size:44}),'מעבדת האותיות','מילויים וחתכים',T.fresh)
      ]})
    ]}),
+   !HallDoors20 && hallPublic!==false && h(Suspense,{fallback:h('div',{className:'gates-loading337'}),children:hallPublic ? h(HallGates337,{}) : h('div',{className:'gates-loading337'})}),
    doc.dataset.compare337==='yes'&&h('div',{className:'variants337',role:'group','aria-label':'השוואת פתיחים בפריוויו הפרטי',children:
      ['שער המלך','היכל האור','גן הספיר'].map((title,j)=>{
        const n=String(j+1);

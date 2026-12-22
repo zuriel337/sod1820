@@ -1334,8 +1334,8 @@ function SystemFrame2029Body({
   }, [commandQuery, openCapability]);
 
   const hallAdmitted = !heichalLocked && heichalFeature.allowed;
-  // The Home front shows what a visitor can open: an administrator's bypass never adds a door there.
-  const hallPublic = hallAdmitted && heichalFeature.publicState === "open";
+  // The Home front shows what a visitor can open: an administrator's bypass never adds a door there. null = the switch is still being read.
+  const hallPublic = heichalFeature.loading ? null : hallAdmitted && heichalFeature.publicState === "open";
   const shellApi = useMemo(() => ({
     hallAdmitted,
     hallPublic,
@@ -1484,8 +1484,8 @@ function SystemFrame2029Body({
     if (transientKind === TRANSIENT.CAPABILITY) {
       const capability = transient?.payload?.capability || null;
       if (capability === "number" && numberLocked) return <PanelShell {...common} symbol="number" icon="123" kicker="מספר" title="כלי המספר"><FrameState kind="gated" title="כלי המספר נעול כרגע">המספר והמקור נשארים בעמוד; הכלי ייפתח כשיהיה זמין.</FrameState></PanelShell>;
-      if (capability === "number" && QuickCalculator && transient.payload?.quick) return <PanelShell {...common} symbol="calculator" icon="◇" kicker="גימטריה" title="מחשבון גימטריה">
-        <QuickCalculator payload={transient.payload} onNumber={() => openNumber(inspectTarget)} />
+      if (capability === "number" && QuickCalculator && !transient.payload?.window) return <PanelShell {...common} symbol="calculator" icon="◇" kicker="גימטריה" title="מחשבון גימטריה">
+        <QuickCalculator payload={transient.payload} target={inspectTarget} onNumber={() => openCapability("number", inspectTarget, { window: true })} />
       </PanelShell>;
       if (capability === "number") return <PanelShell {...common} symbol="number" icon="123" kicker="מספר / גימטריה" title="מספר / ביטוי"><React.Suspense fallback={<div role="status">טוען כלי מספרים…</div>}><NumberDrawer2029 target={inspectTarget} context={pageContext} research={research} go={go} rememberDeparture={ROYAL_SHELL_PREVIEW ? rememberDeparture : undefined} openRaziel={openRaziel} /></React.Suspense></PanelShell>;
       return <PanelShell {...common} icon="◇" kicker="כלי" title={capability || "יכולת"}><FrameState kind="unavailable" title="הכלי עדיין לא מחובר כאן">כשהחיבור יהיה מוכן הוא ייפתח באותה חלונית, בלי להעביר אותך למערכת אחרת.</FrameState></PanelShell>;
@@ -1782,7 +1782,7 @@ function SystemFrame2029Body({
   );
   return <Palette2029Provider value={palette}>{Skin ?
     /* No boundary here: until the palace skin arrives the route's own fallback (the opening bar) stays on screen, never a bare line of text. */
-      <Skin {...{location,surface,narrow,navOpen,transientKind,closeGate}}>{(motion,extras)=>
+      <Skin {...{location,surface,narrow,navOpen,transientKind,closeGate,openNumber}}>{(motion,extras)=>
         <Extras.Provider value={extras}>{renderFrame(motion,extras)}</Extras.Provider>}
       </Skin> : renderFrame()}</Palette2029Provider>;
 }

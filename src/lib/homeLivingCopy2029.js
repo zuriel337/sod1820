@@ -3,7 +3,7 @@
 // except values that come from data), `lang`/`dir` sit on the root, and the layout uses logical CSS properties. A future locale layer swaps this object, nothing else.
 export const HOME_LIVING_COPY_HE = Object.freeze({
   lang: "he", dir: "rtl",
-  numberPassage: "חקרו את ״משיח״ בדף המספר ←", hallPassage: "שערי היכל המחקר ←", openRooms: "חדרים פתוחים",
+  numberPassage: "חקרו את ״משיח״ בדף המספר ←", hallPassage: "שערי היכל המחקר ←", openRooms: "חדרים פתוחים", fresh: "חדש",
   openLead: "גלו עולם של רמזים",
   gates: "שערים לתחילת הדרך", gateStart: "כאן מתחילים", gateLanguage: "שבילי שפה",
   entrances: "כניסות", entryMidrash: "בית המדרש", entryJourney: "מסע החיים", entryWorld: "העולם", entryCodes: "הצפנים", entryCommunity: "קהילה",

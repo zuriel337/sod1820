@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { ROYAL_FIRST_FRAME_2029, royalBackdropDocument2029, royalPalaceDocument2029 } from "../scripts/lib/royal-backdrop-document.mjs";
-import { live } from "../src/components/heichal/royal20/live.js";
+import { publicLabDocument, PUBLIC_LAB_PATH } from "../scripts/lib/royal-lab-document.mjs";
+import { also, live, openLabs } from "../src/components/heichal/royal20/live.js";
 import { publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
 const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
 
@@ -26,13 +27,34 @@ test("the frame has no bare-text fallback of its own", () => {
   assert.doesNotMatch(read("src/components/experience2029/SystemFrame2029.jsx"), /role="status">פותח…/);
 });
 
-test("the Home front names two doors and never relies on an administrator bypass", () => {
+test("the Home front adds the letters lab and the Hall gates only for an open Hall, never on an administrator bypass", () => {
   const home = read("src/components/experience2029/HomeLiving2029.jsx");
   const block = home.slice(home.indexOf("className:'passages337'"), home.indexOf("doc.dataset.compare337==='yes'"));
-  assert.equal(block.match(/link\('/g).length, 3, "358, then the Hall or the calculator");
-  assert.match(block, /hallPublic \? link\('\/heichal'/);
+  assert.match(block, /link\('\/number\/358/);
+  assert.match(block, /link\('\/gematria'/);
+  assert.match(block, /hallPublic!==false && link\(hallPublic\?'\/heichal\?lab=gematria':null/);
+  assert.match(block, /hallPublic \? h\(HallGates337/);
   assert.doesNotMatch(home, /hallAdmitted/);
-  assert.match(read("src/components/experience2029/SystemFrame2029.jsx"), /const hallPublic = hallAdmitted && heichalFeature\.publicState === "open"/);
+  assert.match(read("src/components/experience2029/SystemFrame2029.jsx"), /const hallPublic = heichalFeature\.loading \? null : hallAdmitted && heichalFeature\.publicState === "open"/);
+});
+
+test("the public lab document keeps every room's content and stands only inside the Hall", () => {
+  const owner = read("public/royal337/heichal-v20.html");
+  const files = publicLabDocument(owner), lab = files.get(PUBLIC_LAB_PATH).toString();
+  const archives = text => [...text.matchAll(/id="archive17-\d">([^<]+)</g)].map(match => match[1]);
+  assert.deepEqual(archives(lab), archives(owner));
+  assert.equal(archives(lab).length, 9);
+  assert.match(lab, /if\(parent===window\)location\.replace\("\/heichal"\)/);
+  assert.match(lab, /content="connect-src 'none'"/);
+  assert.doesNotMatch(lab, /data:image\/webp;base64,[A-Za-z0-9+/=]{4000}/);
+  for (const path of files.keys()) if (path !== PUBLIC_LAB_PATH) assert.ok(lab.includes("/" + path), path);
+});
+
+test("the open rooms are the working ones; the book that awaits its text check is not named open", () => {
+  assert.deepEqual([...openLabs].sort(), ["cipher", "cross", "gatam", "gematria", "math", "tanakh", "yetzirah", "zvi"]);
+  assert.match(read("src/components/heichal/royal20/map.js"), /room\('ahavat','אהבת תורה','study',partial/);
+  assert.match(read("src/pages/Heichal2029Page.jsx"), /"\/royal337\/heichal-"\+\(OWNER_HALL \? "v20" : "lab"\)/);
+  for (const page of Object.values(also)) assert.equal(publicReadingPath(page.to), "public", page.to);
 });
 
 test("Hall rooms connect only to surfaces every visitor can open", () => {

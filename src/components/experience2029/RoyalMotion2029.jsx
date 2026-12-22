@@ -2,7 +2,7 @@ import "./royal2029.css";
 import RoyalShellBar2029 from "./RoyalShellBar2029.jsx";
 export {shellReady} from "./royalShellPreview2029.js";
 // Original Royal Shell 12 · canvas, lockup and gate. The native frame owns navigation.
-import React,{useEffect,useRef,useLayoutEffect} from 'react'
+import React,{useEffect,useRef,useState,useLayoutEffect} from 'react'
 import {useCrownPlacement,useExperienceMode,useDisplayPreferences} from '../../lib/experiencePreset2029'
 import {useThemePreset} from '../../lib/themePreset2029'
 export function Wings({scene,motion,quality}){
@@ -263,6 +263,7 @@ import { Link, useLocation } from "react-router-dom";
 import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
 import {useRoyalShell2029} from "./royalShellPreview2029.js";
 import NavigationIcon from "./NavigationIcon2029.jsx";
+import { shownGematria } from "../../lib/research/shownGematria2029.js";
 import { STRONG_HINT_CATEGORY_NAME } from "../../lib/postCategoryIdentity.js";
 
 const hues={home:"#ffcd78",world:"#68decf",heichal:"#ddabff",posts:"#8cbfff",journey:"#ff997e",community:"#f9acd2",calculator:"#68d6ff",number:"#ffcf77",books:"#b4c9fe",study:"#ffb982",els:"#7de4ac"};
@@ -407,16 +408,46 @@ function Compass(){return <svg aria-hidden="true" viewBox="-50 -50 100 100" clas
 const CalculatorExperience = React.lazy(() =>
   import("../../pages/CalculatorPro2029Page.jsx").then(module => ({default:module.ProExperience})));
 
-function QuickCalculator({ payload, onNumber }) {
+// ZURIEL 22.12.2026: every gematria on the site opens this one calculator. A clicked expression arrives with its method;
+// a bare number opens on its leading exact expression (the same order the Number window uses), else on the Number window.
+const numberOf = target => Number.isSafeInteger(target?.resultValue) ? target.resultValue : /^\d+$/.test(target?.id || "") ? Number(target.id) : null;
+function QuickCalculator({ payload, target, onNumber }) {
+  const seed = payload.quick ? payload.seed || "" : target?.expression || (target?.type === "phrase" ? target.label : "") || "";
+  const number = payload.quick || seed ? null : numberOf(target);
+  const [lead, setLead] = useState(null);
+  const fallback = useRef(onNumber);
+  fallback.current = onNumber;
+  useEffect(() => {
+    if (!number) return undefined;
+    const controller = new AbortController(), { signal } = controller;
+    import("../../lib/research/leadingNumberExpression2029.js")
+      .then(reader => reader.leadingNumberExpression(number, signal), () => "")
+      .then(text => { if (signal.aborted) return; if (text) setLead({ number, text }); else fallback.current(); });
+    return () => controller.abort();
+  }, [number]);
+  const text = number ? lead?.number === number ? lead.text : null : seed;
+  const method = payload.quick ? payload.method : number ? "רגיל" : target?.method || "";
   return <>
-        <React.Suspense fallback={<div role="status">פותח מחשבון…</div>}>
-          <CalculatorExperience quick initialPoint={payload.point} initialExpression={payload.seed} initialMethod={payload.method} />
-        </React.Suspense>
-        <button type="button" className="r29-btn is-quiet" onClick={onNumber}>חלונית המספר</button>
+        {text == null ? <div role="status">פותח מחשבון…</div> : <React.Suspense fallback={<div role="status">פותח מחשבון…</div>}>
+          <CalculatorExperience key={text + "|" + method} quick initialPoint={payload.point} initialExpression={text} initialMethod={method} />
+        </React.Suspense>}
+        <button type="button" className="r29-btn is-quiet" onClick={onNumber}>חלונית המספר{number ? " " + number : ""}</button>
   </>;
 }
 const extras = {QuickCalculator,Compass,RoyalShellBar2029,Wings,HomeCrownLight,GateMark,RazielSeal,Tree,FocusLine,Resize,PanelTitle};
-export default function RoyalSkin({children,closeGate,...props}){
+export default function RoyalSkin({children,closeGate,openNumber,...props}){
+ const opener=useRef(openNumber)
+ opener.current=openNumber
+ useEffect(()=>{
+  const take=event=>{
+   if(event.defaultPrevented||event.button||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return
+   const subject=shownGematria(event.target.closest?.('a[href*="/number/"]'),location.pathname)
+   if(!subject||!opener.current)return
+   event.preventDefault();event.stopPropagation();opener.current(subject)
+  }
+  document.addEventListener('click',take,true)
+  return ()=>document.removeEventListener('click',take,true)
+ },[])
  const enabled=useRoyalShell2029()
  const motion=useRoyalMotion({...props,enabled})
  useLayoutEffect(()=>{

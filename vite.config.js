@@ -1,8 +1,9 @@
-import { cpSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { publicLabDocument } from './scripts/lib/royal-lab-document.mjs'
 import { royalBackdropDocument2029, royalPalaceDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
@@ -24,6 +25,11 @@ const productAssets = {
     const privateAssets = new Set(['tree337', 'royal337/heichal-v14.html', 'royal337/heichal-v20.html']
       .map(file => resolve(publicRoot, file)))
     cpSync(publicRoot, dir, { recursive: true, force: false, filter: file => !privateAssets.has(file) })
+    if (process.env.VITE_ROYAL_FOUNDATION_PREVIEW !== 'true') return
+    for (const [file, bytes] of publicLabDocument(readFileSync(resolve(publicRoot, 'royal337/heichal-v20.html'), 'utf8'))) {
+      mkdirSync(dirname(resolve(dir, file)), { recursive: true })
+      writeFileSync(resolve(dir, file), bytes)
+    }
   },
 }
 
