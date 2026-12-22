@@ -86,6 +86,7 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
   }, [onRefresh, onTool, onGate]);
   const run = useCallback(action => {
     if (action.domain) setPanel(action.domain);
+    else if (action.fact) setPanel(`fact:${action.fact}`);
     else if (action.to) navigate(action.to);
     else if (action.ask !== undefined) onAsk(action.ask);
     else act(action);
@@ -94,6 +95,9 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
   const stops = useMemo(() => Object.entries(weightsOf(ready ? model.priorities : []))
     .filter(([, row]) => row.weight === "hot").sort((a, b) => b[1].item.score - a[1].item.score).map(([id]) => id), [model, ready]);
   const brief = useBriefing(stops, setFocus);
+  // The direct path lists only what has been read: nothing is offered as waiting before its source answered.
+  const waiting = useMemo(() => ready ? model.priorities : [], [model, ready]);
+  const facts = useMemo(() => front.data ? FACTS.map(id => model.facts[id]) : [], [model, front.data]);
   const opened = !panel ? null : panel.startsWith("fact:") ? (front.data ? model.facts[panel.slice(5)] : null) : visible[panel];
 
   return <section className="cr" aria-labelledby="cr-title" data-admin-front="room" data-admin-attention={ready ? model.urgent : undefined}>
@@ -159,7 +163,7 @@ export default function CommandRoom2029({ principal, name, front, frontTotal = 0
     {/* Outside the measured room and out of the flow: the progress stays in view while scrolling and never moves the page. */}
     {busy ? <div className="cr-progress"><Reading label={`קורא את הממלכה · ${Math.min(front.done, frontTotal) + room.done}/${frontTotal + ROOM_READS.length} מקורות ענו`} /></div> : null}
     {opened ? overlay(<SourcePanel2029 domain={opened} onClose={() => setPanel(null)} onGate={onGate} onTool={onTool} />) : null}
-    {palette ? overlay(<Suspense fallback={null}><CommandPalette2029 onClose={() => setPalette(false)} onRun={run} /></Suspense>) : null}
+    {palette ? overlay(<Suspense fallback={null}><CommandPalette2029 waiting={waiting} facts={facts} onClose={() => setPalette(false)} onRun={run} /></Suspense>) : null}
   </section>;
 }
 

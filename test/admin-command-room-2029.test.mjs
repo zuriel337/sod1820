@@ -113,3 +113,8 @@ test("the time line shows only days that were read: an unread or cut day is abse
   assert.deepEqual(model.domains.content.history.rows.find(r => r.day === "2026-12-21"), { day: "2026-12-21", value: 1 });
   assert.equal(model.domains.security.history, null);
 });
+
+test("the direct path opens with no motion: the list and the source sheet carry no entrance animation", () => {
+  const css = readFileSync(new URL("../src/components/admin2029/room/commandRoom2029.css", import.meta.url), "utf8");
+  for (const block of css.match(/\.cr-(palette|panel|veil|overlay)[^{]*\{[^}]*\}/g) || []) assert.doesNotMatch(block, /animation|transition/, block.slice(0, 80));
+});
