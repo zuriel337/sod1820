@@ -63,7 +63,24 @@ const escapeAttribute = value => String(value ?? "").replace(/[&<>"']/g, char =>
 // the store itself still runs and writes as before). Without scripts the document stays on the default preset, as the CSS defines it.
 export const POST_ARTICLE_THEME_SCRIPT = "<script data-sod-article-first-theme>(function(){var d=document.documentElement,ok=/^(light|parchment|dark)$/,v=null;"
   + "try{var s=localStorage;v=s.getItem(\"sod2029:theme-preset\");if(!ok.test(v||\"\")&&s.getItem(\"sod2029:theme-preset-seeded\")==null)v=s.getItem(\"sod-theme\")}catch(e){}"
-  + "d.setAttribute(\"data-theme-2029\",ok.test(v||\"\")?v:\"dark\")})()</script>";
+  + "try{var a=JSON.parse(s.getItem('sod2029:display'));if(a){"
+  + "if(a.text==='large'||a.text==='larger')d.setAttribute('data-s29-text',a.text);"
+  + "if(a.reading===true||a.layout==='read')d.setAttribute('data-s29-reading','true');"
+  + "if(a.layout==='focus'&&!a.reading)d.setAttribute('data-s29-layout','focus');"
+  + "if(a.contrast===true)d.setAttribute('data-s29-contrast','true')}}catch(e){}"
+  + "d.setAttribute(\"data-theme-2029\",ok.test(v||\"\")?v:\"dark\")})()</script>"
+  // The first document has no React shell yet. Keep its reading metrics in
+  // sync with the hydrated surface, even before the full stylesheet arrives.
+  + `<style data-sod-reading-prefs>
+html[data-s29-text=large]{font-size:115%!important}
+html[data-s29-text=larger]{font-size:130%!important}
+html[data-s29-text] .surface-post .sod29-reading-source :is(p,li,blockquote){font-size:1rem!important;line-height:1.55!important;overflow-wrap:anywhere}
+html[data-s29-reading] .surface-post .sod29-content :is(p,blockquote,article li){max-inline-size:64ch;line-height:1.95!important;letter-spacing:.015em;word-spacing:.08em;margin-inline:auto;overflow-wrap:anywhere}
+html[data-s29-layout=focus] .surface-post .sod29-content{max-inline-size:74ch;margin-inline:auto}
+html[data-s29-contrast] .surface-post .sod29-reading-source{color:#fff!important;background-color:#050915!important}
+html[data-s29-contrast]:not([data-theme-2029=dark]) .surface-post .sod29-reading-source{color:#070d1c!important;background-color:white!important}
+html[data-s29-contrast] .surface-post .sod29-reading-source :is(p,li,a,span){color:inherit!important;background-color:inherit!important}
+</style>`;
 
 // The frame's opening tag and its token style for the preset on <html> (a small script inside the frame; without scripts: the default preset).
 export function postArticleFrameOpen2029(extraAttributes = {}) {

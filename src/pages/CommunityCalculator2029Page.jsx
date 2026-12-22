@@ -1,3 +1,5 @@
+import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
+import { MethodSymbol } from "../components/gematria2029/RoyalMethods2029.jsx";
 import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CommunityCalculatorPage from "./CommunityCalculatorPage.jsx";
@@ -24,6 +26,8 @@ import "../components/experience2029/royal2029.css";
 import "./communityCalculator2029.css";
 import { GemExpression2029, GemValue2029 } from "../components/experience2029/GemOperand2029.jsx";
 
+// Speed Law: the save control is a secondary tool; it loads only when a saved entity exists (337, 17.12.2026).
+const PersonalSaveButton2029 = lazy(() => import("../components/userCenter/PersonalSaveButton2029.jsx"));
 const Continuation = createContext(null);
 // "למי אתם שווים?" loads when there is a result to show it for (Speed Law: the calculator opens without it).
 const CommunityEqualsCard2029 = lazy(() => import("../components/gematria2029/CommunityEqualsCard2029.jsx"));
@@ -67,13 +71,14 @@ function MethodResults({ expression, result, selectedMethod, onSelect, compariso
   return <section className="sod29-community-calc-methods" aria-label={`שיטות החישוב של ${expression}`}>
     <header className="sod29-community-calc-section-heading">
       <h2>ארבע השיטות המרכזיות</h2>
-      <Link className="sod29-community-calc-text-button" to={`/gematria?q=${encodeURIComponent(expression)}`}>כל השיטות במחשבון המקצועי ←</Link>
+      <Link className="sod29-community-calc-text-button" to={`/gematria?q=${encodeURIComponent(expression)}`} state={{ calculatorMethod: selected?.key }}>כל השיטות במחשבון המקצועי ←</Link>
     </header>
     <div className="sod29-community-calc-method-grid">
       {rows.map(row => {
         const other = comparison?.all.find(item => item.key === row.key);
-        return <div key={row.key} className={`sod29-community-calc-method${row === selected ? " is-selected" : ""}`}>
+        return <div key={row.key} data-rf-method={row.key} className={`sod29-community-calc-method${row === selected ? " is-selected" : ""}`}>
           <button type="button" aria-pressed={row === selected} onClick={() => onSelect(row.key)}>
+            <MethodSymbol methodKey={row.key} />
             <span>{canonicalMethodPublicLabel(row.key)}</span>
             <strong className="sod29-community-calc-number">{row.value}</strong>
             {other && <span className="sod29-community-calc-comparison-value">מול <b className="sod29-community-calc-number">{other.value}</b>{other.value === row.value ? " · שווים" : ""}</span>}
@@ -127,6 +132,7 @@ function BabyNames({ model }) {
           <h2>{item.name}</h2>
           <div className="sod29-community-calc-baby-core">
             {item.core.map(row => <NumberLink key={row.key} value={row.value} expression={item.name} method={row.key}>
+              <MethodSymbol methodKey={row.key} />
               <span>{canonicalMethodPublicLabel(row.key)}</span><strong className="sod29-community-calc-number">{row.value}</strong>
             </NumberLink>)}
           </div>
@@ -159,6 +165,11 @@ function CalculatorExperience({ model, initialState, location }) {
   const communityRows = useMemo(() => COMMUNITY_CALCULATOR_METHODS.map(key => (r1?.all || []).find(row => row.key === key)).filter(Boolean), [r1]);
   const selection = selectCommunityCalculatorResult(communityRows, state.method, claimStillApplies ? initialState.resultRaw : "");
   const selected = selection.row;
+  // No comparison, dates, annotations or other private form fields enter the saved expression.
+  const saveSelection = mode === "name" && !model.actionsLocked && selected && !r2 ? {
+    expression: state.name1, methodKey: selected.key, methodLabel: canonicalMethodPublicLabel(selected.key), resultValue: selected.value,
+  } : null;
+  const savedEntity = saveSelection && buildCalculatorSavedEntity(saveSelection, matchingSavedCalculatorPhrase(saveSelection, research.saved));
   const second = r2?.all.find(row => row.key === selected?.key);
   const nameReadingMethods = useMemo(() => communityRows.map(row => ({ methodKey: row.key, label: canonicalMethodPublicLabel(row.key), computedValue: row.value })), [communityRows]);
   const shareHref = communityCalculatorHref(location, state, selected?.value);
@@ -298,6 +309,7 @@ function CalculatorExperience({ model, initialState, location }) {
                 row={{ key: "רגיל", value: r1.value + r2.value }} pair={{ first: state.name1.trim(), second: state.name2.trim() }} NumberLink={NumberLink} /></Suspense>}
             </>;
           })()}
+          {savedEntity ? <Suspense fallback={null}><PersonalSaveButton2029 key={savedEntity.id} entity={savedEntity} /></Suspense> : null}
           <MethodResults expression={state.name1} result={r1} selectedMethod={selected?.key || state.method} onSelect={model.setSelectedMethod} comparison={r2} />
           {r2 && <RelatedPhrases phrases={model.discoveries} value={r1.value} />}
         </>}

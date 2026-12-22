@@ -179,7 +179,8 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => lead && feed?.homeFront ? feed.homeFront : postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home, living: lead }), [feed, postId, postsOnly, home, lead]);
   const first = firstCount;
-  const shown = lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
+  const short = home && lead && !expanded && import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short';
+  const shown = short ? homeFrontRows(models, false).slice(0, 3) : lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
   const leadModel = home && lead && !loading && shown[0]?.item.sourceKind !== "public_cipher" ? shown[0] : null;
   const rows = leadModel ? shown.slice(1) : shown;
 
@@ -239,5 +240,5 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
 
 /** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
 export function HomeLatestFront2029({ media, leadMedia = null, postsOnly = false }) {
-  return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} postsOnly={postsOnly} media={media} leadMedia={leadMedia} />;
+  return <PostLatestUpdates2029 home lead firstCount={import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short' ? 3 : HOME_LATEST_LIVING} postsOnly={postsOnly} media={media} leadMedia={leadMedia} />;
 }

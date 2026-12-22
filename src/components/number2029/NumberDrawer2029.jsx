@@ -82,6 +82,7 @@ function ReaderDrawer({
   context,
   research,
   go,
+  rememberDeparture,
   openRaziel,
   onStep,
 } = {}) {
@@ -626,6 +627,8 @@ function ReaderDrawer({
       selection.sourceRef = current.selection.sourceRef;
     }
     const subjectHref = numberExpressionFocusHref(value, selection);
+    const parentHref = numberReadingReturnHref(location) || current.subject?.href || subjectHref;
+    const viewEntry = rememberDeparture?.(parentHref);
     research?.setResearchContext?.({
       subject: { id: String(value), type: "number", label: String(value), href: subjectHref },
       selection,
@@ -633,12 +636,12 @@ function ReaderDrawer({
       journey: current.journey || null,
       dimensions: { ...(current.dimensions || {}), numberHome: subjectHref, expressionFocusExplicit: focused },
       returnTo: {
-        href: numberReadingReturnHref(location) || current.subject?.href || subjectHref,
+        href: parentHref,
         label: "חזרה למקום הקריאה",
         subject: current?.subject || null,
         selection: current?.selection || null,
         lens: current?.lens || null,
-        dimensions: current?.dimensions || {},
+        dimensions: viewEntry ? {...current?.dimensions,viewEntry} : current?.dimensions || {},
         journey: current?.journey || null,
       },
     });

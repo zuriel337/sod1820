@@ -4,7 +4,7 @@ import { usePersonalSave2029 } from "../../lib/research/usePersonalSave2029.js";
 
 // THE save indicator of the site. All states (idle -> saving -> confirmed | failed with a retry) come from usePersonalSave2029 over the ONE research runtime:
 // "נשמר" appears only on the server's receipt, and a failure names its real cause with the one action that can fix it (retry, reclaim, re-apply after a conflict).
-export default function PersonalSaveButton2029({ entity, royal = false }) {
+export default function PersonalSaveButton2029({ entity, royal = false, compact = false }) {
   const save = usePersonalSave2029(entity);
   const { phase, labelState, notice } = save;
   const label = labelState === "confirmed" ? "✓ ברשימת השמורים" : labelState === "local" ? "נשמר במכשיר · לחצו לסנכרון" : "שמירה לאזור האישי";
@@ -13,7 +13,7 @@ export default function PersonalSaveButton2029({ entity, royal = false }) {
     style={royal ? undefined : { display: "inline-flex", flexDirection: "column", alignItems: "flex-start", maxWidth: "100%", minWidth: 0 }}>
     <button type="button" className={cls} disabled={save.busy} data-save-action="save"
       aria-label={royal ? label : undefined} title={royal ? label : undefined} aria-pressed={save.saved} onClick={save.save}>
-      {royal ? <><NavigationIcon2029 name={labelState === "confirmed" ? "check" : "save"} size={18} /><span>{labelState === "confirmed" ? "נשמר" : labelState === "local" ? "סנכרון" : "שמירה"}</span></> : label}
+      {royal ? <><NavigationIcon2029 name={labelState === "confirmed" ? "check" : "save"} size={18} /><span>{compact && save.busy ? "בהמתנה" : compact && labelState==="local" ? "במכשיר" : labelState === "confirmed" ? "נשמר" : labelState === "local" ? "סנכרון" : "שמירה"}</span></> : label}
     </button>
     {save.reclaim > 0 ? <button type="button" className={cls} data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
     {save.fix ? <button type="button" className={cls} data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}

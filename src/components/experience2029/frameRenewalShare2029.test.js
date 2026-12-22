@@ -136,16 +136,19 @@ test("global share follows the current public destination and suppresses persona
   assert.equal(share({ pathname: "/community/chat", search: "?member=user%3A11111111-1111-4111-8111-111111111111", hash: "" }, "https://sod1820.co.il/community/researcher/another"), "https://sod1820.co.il/community/chat?member=user%3A11111111-1111-4111-8111-111111111111");
   for (const pathname of ["/2029/me/messages", "/community/researcher/me", "/profile", "/admin", "/2029/raziel", "/auth/callback", "/%61uth/callback", "/unsubscribe", "/credits"]) assert.equal(share({ pathname, search: "?code=SECRET", hash: "" }), null);
   assert.equal(share({ pathname: "/community/chat", search: "?claim=account" }), null);
+  assert.equal(share({ pathname: "/", search: "?royal-room=heichal&lab=gematria" }), null);
+  assert.equal(share({ pathname: "/world", search: "?tree=1&event=example" }), null);
+  assert.equal(share({ pathname: "/", search: "?previewPath=/number/136" }), null);
 });
 
-test("global dock opens ShareActions directly with all approved choices and keeps More/tools and Now separate", async () => {
+test("More in the global dock opens ShareActions with all approved choices and keeps More/tools and Now separate", async () => {
   const source = await read("./SystemFrame2029.jsx");
   // The "עוד" branch hands its body to MorePanel2029 (the frame's own openers, the one ShareActions); run the branch as written.
   const begin = source.indexOf("    if (transientKind === TRANSIENT.MORE) {");
   const branch = source.slice(begin, source.indexOf("    if (transientKind === TRANSIENT.TOOLS)", begin));
   const { code } = await transformWithOxc(`function render(){${branch}}`, "share-branch.jsx", { jsx: { runtime: "classic" } });
-  for (const shareOnly of [true, false]) {
-    const context = { React: react, transientKind: "more", TRANSIENT: { MORE: "more" }, transient: { payload: { shareOnly } },
+  for (const royalShell of [true, false]) for (const shareOnly of [true, false]) {
+    const context = { React: react, royalShell, OWNER_HALL: royalShell, openShare() {}, transientKind: "more", TRANSIENT: { MORE: "more" }, transient: { payload: { shareOnly } },
       common: {}, PanelShell: "PanelShell", MorePanel2029: "MorePanel2029", NavigationIcon2029: "NavigationIcon2029", UserAvatar2029: "UserAvatar2029", inspectTarget: null, pageContext: null,
       activeToolDock: null, shareHref: "https://sod1820.co.il/post/current", surface: "post", title: "Current", openAction() {}, openTools() {}, openSiteSearch() {},
       openWorkspace() {}, setTransient() {}, go() {}, setSystemDockMode() {}, user: null, profile: null,
@@ -159,6 +162,8 @@ test("global dock opens ShareActions directly with all approved choices and keep
     const tree = context.render(), more = elements(tree).find(node => node.type === "MorePanel2029");
     assert.equal(tree.props.title, shareOnly ? "שיתוף העמוד" : "עוד");
     assert.equal(more.props.shareOnly, shareOnly);
+    assert.equal(more.props.royal, royalShell);
+    assert.equal(more.props.onShare, context.openShare);
     // The branch runs in its own realm: compare plain values.
     // ZURIEL 18.11.2026: the frame no longer hands its static shell title ("Current" here, "פוסט" live) to the share; ShareActions uses the
     // page's own SEO title once that page applied it (src/lib/share.js pageOwnShareTitle), so the words name the same item as the link.
@@ -182,8 +187,8 @@ test("global dock opens ShareActions directly with all approved choices and keep
   assert.match(source, /const chatStory = storyStage >= 3 \&\& location.pathname === "\/community\/chat" \&\& !worldLocked/);
   assert.match(source, /const storyStage = import.meta.env.DEV \? .* : 0/);
   assert.match(source, /data-command-mode="tool"[\s\S]*activeToolDock\.actions\.slice\(0, 2\)[\s\S]*activeToolDock\.actions\.slice\(2, 4\)/);
-  // ZURIEL 19.11.2026 (one expanding bar, preview): sharing has its own bar entry (openShare, the share-only panel above) and "עוד" holds actions,
+  // ZURIEL 19.11.2026 (one expanding bar, preview): sharing has its own More tile (openShare, the share-only panel above) and "עוד" holds actions,
   // tools, search, the personal area and the gimatria shortcut; test/dock-more-2029.test.mjs pins the five-control order.
   assert.match(source, /onClick=\{openMore\}[^>]*aria-label="עוד · פעולות, כלים, חיפוש ואזור אישי"/);
-  assert.match(source, /className="sod29-dock-share" onClick=\{openShare\}/);
+  assert.match(source, /className="sod29-dock-gimatria" onClick=\{openGimatria\}/);
 });

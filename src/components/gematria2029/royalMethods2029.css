@@ -1,0 +1,164 @@
+/* e5012821 · 841 family hues and 666 disclosure geometry. Scoped to existing route chunks. */
+.rf-pair, .rf-panel, .rf-inspect, .rf-room { min-inline-size:0; overflow-wrap:anywhere }
+.rf-pair { position:relative; display:grid; grid-template-columns:minmax(0,1fr); --rf-hue:207 }
+[data-rf-family=depth] { --rf-hue:270 }
+[data-rf-family=composite] { --rf-hue:333 }
+:is([data-rf-method^="מילוי"],[data-rf-method="רגיל+מילוי"]) { --rf-hue:174 }
+:is([data-rf-method^="מסתתר"],[data-rf-method="רגיל+מסתתר"]) { --rf-hue:285 }
+:is([data-rf-method="קדמי"],[data-rf-method^="משולש"],[data-rf-method="רגיל+משולש"]) { --rf-hue:222 }
+:is([data-rf-method^="ריבוע"],[data-rf-method="הכפלה"]) { --rf-hue:340 }
+:is([data-rf-method="גדול"],[data-rf-method="אות רבתי"]) { --rf-hue:29 }
+.rf-method-symbol { width:23px; height:23px; color:var(--s29-accent); margin-inline:auto; flex:none }
+.rf-pair .rf-strip {
+  position:absolute; inset:auto 3px 0; min-width:0; height:24px; min-height:24px; padding:0; margin:0;
+  color:var(--s29-muted); background:none; display:flex; align-items:center; justify-content:center; gap:3px;
+  border:0; box-shadow:none; border-radius:0 0 14px 14px; cursor:pointer;
+}
+.rf-strip::before,.rf-strip::after {content:""; width:22%; height:1px; background:linear-gradient(90deg,transparent,currentColor,transparent)}
+.rf-strip[aria-expanded=true] svg { transform:rotate(180deg) }
+.rf-pair .rf-strip:is(:hover,:focus-visible,[aria-expanded=true]) { color:var(--s29-accent); background:linear-gradient(transparent,color-mix(in srgb,var(--s29-accent) 15%,transparent)) }
+.sod29-calcpro .sod29-calcpro-grid.is-classic { grid-auto-flow:row dense; gap:6px }
+.sod29-calcpro .sod29-calcpro-grid.is-classic {
+  grid-template-columns:repeat(auto-fit,minmax(min(104px,31%),1fr));
+}
+.sod29-calcpro .is-classic .rf-pair .sod29-calcpro-tile {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+  min-width:0; width:100%; height:auto; min-height:94px; border-radius:15px; gap:2px; padding:6px 3px;
+}
+.sod29-calcpro .is-classic .rf-pair:has(.rf-strip) .sod29-calcpro-tile { padding-bottom:24px }
+.sod29-calcpro .is-classic .rf-pair .sod29-calcpro-tile span {
+  font-size:clamp(12px,3.45vw,15px); line-height:1.2; white-space:normal; overflow-wrap:anywhere; max-width:100%;
+}
+.rf-pair :is(.sod29-calcpro-tile) strong {
+  font-size:clamp(17px,5vw,23px); color:var(--r29-gold-ink,var(--s29-accent)); max-width:100%;
+}
+:is([data-rf-look=sapphire]:not(.sod29-calcpro),.sod29-community-calc-method) [data-rf-method] > :first-child,.sod29-community-calc-method[data-rf-method] > button {
+  --j:hsl(var(--rf-hue,207) 85% 55%);
+  background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--j) 26%,transparent),transparent 73%),color-mix(in srgb,var(--j) 9%,var(--s29-panel));
+  border-color:color-mix(in srgb,var(--j) 48%,var(--s29-line));
+}
+[data-frame-theme-preset=dark] [data-rf-look=sapphire]:not(.sod29-calcpro) .rf-pair > :first-child,
+[data-frame-theme-preset=dark] .sod29-community-calc-method[data-rf-method] > button {
+  --h:var(--rf-hue,207);
+  background:radial-gradient(ellipse at 54% 3%,hsla(var(--h),100%,64%,.38),transparent 61%),linear-gradient(142deg,hsl(var(--h),73%,22%),hsl(var(--h),78%,10%));
+  box-shadow:inset 0 1px 1px color-mix(in srgb,white 34%,transparent),inset 0 -6px 17px color-mix(in srgb,black 38%,transparent),0 3px 11px hsla(var(--h),89%,40%,.12);
+  color:var(--s29-ink);
+}
+[data-frame-theme-preset=dark] [data-rf-method]:not(.sod29-calcpro [data-rf-method]) :is(.rf-method-symbol,span,small,.rf-strip) {color:hsl(var(--rf-hue,207),100%,87%)}
+[data-frame-theme-preset=dark] [data-rf-method]:not(.sod29-calcpro [data-rf-method]) strong {color:var(--rf-gold-hi,var(--s29-accent-text)); text-shadow:0 0 24px color-mix(in srgb,var(--rf-gold,transparent) 27%,transparent)}
+.rf-pair > .is-active,.rf-pair:has([aria-expanded=true]) > :first-child,.sod29-community-calc-method.is-selected > button {
+  outline:2px solid var(--r29-gold-ink,var(--s29-accent)); outline-offset:-2px;
+}
+.rf-tabs,.rf-panel footer { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px }
+.rf-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); margin-block:6px }
+.rf-tabs button,.rf-panel footer button,.rf-panel header button,.rf-room select { min-width:0; min-height:44px; padding-inline:6px }
+.rf-panel header button { min-width:44px }
+.rf-tabs [aria-selected=true] { border-color:var(--s29-accent); box-shadow:inset 0 0 16px color-mix(in srgb,var(--s29-accent) 21%,transparent) }
+.rf-panel,.rf-room { grid-column:1/-1; padding:10px; border:1px solid var(--s29-line); border-radius:17px; background:radial-gradient(ellipse at top,color-mix(in srgb,var(--s29-accent) 15%,transparent),transparent 68%),var(--s29-panel); scroll-margin-block:100px }
+.rf-panel > header { display:flex; align-items:center; justify-content:space-between }
+.rf-panel > footer { margin-block-start:10px }
+.rf-panel [role=tabpanel] { min-width:0 }
+.rf-room select { width:100%; margin-bottom:10px }
+.rf-room > small { display:block; text-align:center }
+.sod29-calcpro .sod29-calcpro-tabs { display:flex; flex-wrap:wrap; gap:3px }
+.sod29-calcpro .sod29-calcpro-tabs button { flex:1; padding-inline:6px }
+@media (prefers-reduced-motion:no-preference) {
+  .rf-panel {animation:rf-open .25s ease-out}
+  .rf-strip svg {transition:transform .22s}
+  @keyframes rf-open {from{opacity:0; transform:translateY(-6px)} to{opacity:1; transform:none}}
+}
+.rf-product { padding:8px; margin-block:10px; border-radius:12px; background:color-mix(in srgb,var(--s29-accent) 8%,transparent); overflow-wrap:anywhere }
+.rf-product label,.rf-product summary { display:inline-flex; align-items:center; gap:8px; padding:6px; cursor:pointer }
+.rf-product select { color:var(--s29-ink); background:var(--s29-panel); border-radius:10px; min-height:40px; padding:4px 8px; border:1px solid var(--s29-line) }
+.rf-product footer { display:grid; gap:5px; grid-template-columns:repeat(2,minmax(0,1fr)) }
+.rf-draft { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px }
+.rf-draft > small {grid-column:1/-1}
+.rf-draft > span {display:grid; text-align:center; background:var(--s29-panel); border:1px solid var(--s29-line); border-radius:14px; padding:6px; overflow-wrap:anywhere}
+.rf-draft b {color:var(--s29-accent);font-size:20px}
+.rf-heading { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:17px; color:inherit }
+.rf-heading svg { width:35px; height:35px; color:color-mix(in srgb,var(--s29-accent-secondary) 55%,white); filter:drop-shadow(0 0 8px color-mix(in srgb,var(--s29-accent-secondary) 48%,transparent)) }
+.sod29-root :is(.sod29-calcpro-ai) { background:radial-gradient(ellipse at top right,color-mix(in srgb,var(--s29-accent-secondary) 21%,transparent),transparent 70%),var(--s29-panel); border:1px solid color-mix(in srgb,var(--s29-accent-secondary) 50%,transparent); border-radius:18px; padding:12px }
+.sod29-root[data-frame-theme-preset=dark] .rf-heading {color:color-mix(in srgb,var(--s29-accent-secondary) 20%,white)}
+.sod29-root .rf-panel {scroll-margin-block-start:clamp(118px,42vh,372px)}
+
+.rf-choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; grid-column:1/-1 }
+.rf-choices button { min-width:0; overflow-wrap:anywhere; min-height:44px }
+.rf-product button,.rf-product a { min-width:0; overflow-wrap:anywhere }
+.rf-cut { margin-block-start:6px; text-align:center }
+.rf-cut > button { width:100% }
+
+/* 337 release 1 · Royal Foundation palette ROLES. Aliases of the existing --s29-brand-* palette (the same formulas as
+   --r29-gold-hi / --r29-gold-lo in royal2029.css), declared once for the Royal number and calculator surfaces. They add no
+   colour value and change no other surface. The method-family hues (--rf-hue) are data, with fixed saturation and lightness. */
+[data-rf-look],.sod29-calcpro.r29 {
+  --rf-gold-src:var(--s29-brand-gold,var(--s29-accent));
+  --rf-gold:var(--rf-gold-src);
+  --rf-gold-hi:color-mix(in srgb,var(--rf-gold) 50%,white);
+  --rf-gold-lo:color-mix(in srgb,var(--rf-gold) 58%,black);
+  --rf-sap:var(--s29-brand-sapphire,var(--s29-accent));
+  --rf-sap-hi:color-mix(in srgb,var(--rf-sap) 55%,white);
+  --rf-plate:color-mix(in srgb,var(--rf-sap) 30%,black);
+  --rf-on-plate:color-mix(in srgb,white 94%,var(--rf-plate));
+}
+[data-rf-look=observatory] { --rf-plate:color-mix(in srgb,var(--rf-sap) 12%,black) }
+
+/* 337 (17.12.2026) · the calculator keeps today's quiet tiles. The family hue is only a thin top edge; the writing row is the page's single prominent element
+   and shares the number page's night plate with the gold edge. Presentation only: no data, route or request changes. */
+.sod29-calcpro.r29 .rf-pair > :first-child { border-block-start:2px solid hsl(var(--rf-hue,207) 62% 52%) }
+.sod29-calcpro.r29 .rf-method-symbol { color:hsl(var(--rf-hue,207) 70% 62%) }
+.sod29-calcpro.r29 .sod29-calcpro-field { position:relative; inline-size:100%; max-inline-size:760px; margin-inline:auto }
+.sod29-calcpro.r29 .sod29-calcpro-command input {
+  border-color:color-mix(in srgb,var(--rf-gold-src,var(--s29-accent)) 55%,var(--s29-line)); color:var(--rf-on-plate); padding-inline:56px;
+  background:radial-gradient(ellipse at 30% 0%,color-mix(in srgb,var(--rf-sap-hi) 22%,transparent),transparent 62%),linear-gradient(142deg,var(--rf-plate),color-mix(in srgb,var(--rf-plate) 52%,black));
+}
+.sod29-calcpro.r29 .sod29-calcpro-command input::placeholder { color:color-mix(in srgb,var(--rf-on-plate) 66%,transparent) }
+.sod29-calcpro-clear {
+  position:absolute; inset-block:0; inset-inline-start:10px; margin-block:auto; inline-size:44px; block-size:44px; border:0; border-radius:50%;
+  background:transparent; color:var(--rf-on-plate); font-size:26px; line-height:1; cursor:pointer;
+}
+.sod29-calcpro-clear:is(:hover,:focus-visible) { background:color-mix(in srgb,var(--rf-on-plate) 16%,transparent) }
+/* The slim dock: appears only when the writing row has scrolled above the screen; fixed, so it never moves the page. */
+.sod29-calcpro-dock { position:fixed; z-index:30; inset-inline:12px; inset-block-start:calc(var(--sod-review-offset,0px) + var(--s29-bar-h,56px) + 6px); display:flex; justify-content:center; pointer-events:none }
+.sod29-calcpro-dock > button { pointer-events:auto; gap:10px; max-inline-size:min(560px,100%) }
+.sod29-calcpro-dock b { font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-inline-size:0 }
+.sod29-calcpro-dock span { font-size:14px; white-space:nowrap }
+.sod29-calcpro-dock i { font-style:normal; font-size:12.5px; opacity:.8; white-space:nowrap }
+/* Words row: the stat sits beside "word of the day" in the same row, as wide as its content (Dense Row Law). */
+.sod29-calcpro-words-lead { flex-wrap:wrap; justify-content:center }
+.sod29-calcpro-words-lead > .sod29-section-pulse-inline { flex:0 0 auto; min-inline-size:44px; justify-content:center }
+@media (max-width:720px) {
+  .sod29-calcpro.r29 { padding-block-end:92px }
+  /* On a phone the writing row comes first, then the starting words, then the views and the tiles. */
+  .sod29-calcpro.r29 .sod29-calcpro-command { order:-1 }
+  .sod29-calcpro.r29 .sod29-calcpro-command input { min-height:60px }
+}
+
+/* Display modes: one centred row, every control the same height (44px, the touch minimum) and the same style. The status line sits centred under it.
+   Every view is a tab of the same size; none is ranked or hidden. */
+.sod29-calcpro.r29 .sod29-calcpro-command .sod29-calcpro-bar { flex-direction:column; align-items:center; justify-content:center; gap:8px }
+.sod29-calcpro.r29 .sod29-calcpro-modes { order:1; inline-size:100%; justify-content:center; align-items:center; flex-wrap:nowrap; gap:8px }
+.sod29-calcpro.r29 .sod29-calcpro-status { order:2; flex:0 0 auto; text-align:center }
+.sod29-calcpro.r29 .sod29-calcpro-tabs { display:flex; flex:0 1 auto; flex-wrap:nowrap; align-items:center }
+.sod29-calcpro.r29 :is(.sod29-calcpro-tabs button,.sod29-calcpro-modes > button) {
+  box-sizing:border-box; block-size:44px; min-block-size:44px; display:inline-flex; align-items:center; justify-content:center; text-align:center; line-height:1; padding-block:0; padding-inline:14px; font-size:14px;
+}
+.sod29-calcpro.r29 .sod29-calcpro-tabs button { flex:1 1 0; min-inline-size:78px }
+.sod29-calcpro.r29 .sod29-calcpro-modes > button { flex:none; min-inline-size:84px }
+@media (max-width:720px) {
+  .sod29-calcpro.r29 .sod29-calcpro-modes { gap:6px }
+  .sod29-calcpro.r29 .sod29-calcpro-tabs { flex:1 1 auto }
+  .sod29-calcpro.r29 .sod29-calcpro-tabs button { min-inline-size:0; padding-inline:4px; font-size:13.5px }
+}
+
+/* The royal front: crown and shared name in the middle, the way back to the number page at the start. One thin row, no extra height beyond the words bar. */
+.sod29-calcpro-front { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; min-block-size:44px; padding-block:6px; border-block-end:1px solid color-mix(in srgb,var(--rf-gold-src,var(--s29-accent)) 45%,var(--s29-line)); position:relative; margin-block-end:10px }
+.sod29-calcpro-front::after { content:""; position:absolute; inset-block-end:-4px; inset-inline-start:calc(50% - 4px); inline-size:8px; block-size:8px; transform:rotate(45deg); background:var(--rf-gold-src,var(--s29-accent)) }
+.sod29-calcpro-front-name { margin:0; display:inline-flex; align-items:center; justify-content:center; gap:10px; color:var(--rf-gold-src,var(--s29-accent)); font:700 clamp(17px,2.6vw,26px)/1.2 Rubik,sans-serif; text-align:center }
+.sod29-calcpro-front-back { white-space:nowrap; display:inline-flex; align-items:center; min-block-size:44px; padding-inline:12px; border:1px solid var(--s29-line-strong); border-radius:999px; color:var(--s29-ink); text-decoration:none; font-size:14px }
+.sod29-calcpro-front-side { display:flex; justify-content:flex-start }
+@media (max-width:720px) {
+  .sod29-calcpro-front { order:-2; grid-template-columns:auto 1fr; min-block-size:44px; margin-block-end:6px }
+  .sod29-calcpro-front-side:last-child { display:none }
+  .sod29-calcpro-front-name { font-size:17px; gap:6px; justify-content:flex-end }
+  .sod29-calcpro-front-back { padding-inline:10px; font-size:13px }
+}

@@ -8,7 +8,7 @@
     --crim:#7a1320; --crimInk:#f6da78;
     --cellBg:#0e0a04; --cellInk:#6f6347;
     --mainBg:linear-gradient(150deg,#7a1320,#480b13); --mainRing:rgba(232,200,74,.22); --mainGlow:rgba(122,19,32,.55);
-    --serif:"Frank Ruhl Libre","David Libre",Georgia,serif;
+    --serif:Rubik, Noto Sans Hebrew, sans-serif;
     --sans:system-ui,"Segoe UI","Arial Hebrew",sans-serif;
   }
   /* ☀️ מראה קלאסי בהיר — נאמן לתוכנת-הצפנים: רקע בהיר, מילה ראשית בצהוב, אותיות כהות */
@@ -5122,7 +5122,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       :{bg:"#f6f7f9",title:"#8a6d1b",sub:"#5b6472",cellBg:"#e6eaf1",cellFg:"#5b6472",leg:"#5b6472",sep:"rgba(160,132,40,.32)",src:"#5b6472",cta:"#8a6d1b",site:"#a08428"};
     x.fillStyle=PP.bg;x.fillRect(0,0,W,H);
     x.textAlign="center";x.textBaseline="middle";
-    x.fillStyle=PP.title;x.font="700 24px Georgia,serif";x.fillText("הצופן התנכי · "+st.raw,W/2,28);
+    x.fillStyle=PP.title;x.font="700 24px Rubik, Noto Sans Hebrew, sans-serif";x.fillText("הצופן התנכי · "+st.raw,W/2,28);
     x.fillStyle=PP.sub;x.font="12px Arial,sans-serif";x.fillText("דילוג "+heb(S)+" · גימטריה "+heb(gem(st.raw))+" · עדות, לא ניבוי",W/2,50);
     const oy=HEAD;
     for(let r=b.r0;r<=b.r1;r++)for(let cc=0;cc<cols;cc++){
@@ -5131,7 +5131,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(idx>=0&&idx<N){const kind=colorMap.get(idx);if(kind==="main"){bg="#7a1220";fg="#ffe0e0";}else if(kind){bg=kind;fg="#0c0c0c";}}
       x.fillStyle=bg;roundRectP(x,gx,gy,CELL,CELL,5);x.fill();
       if(startSet.has(idx)){x.strokeStyle=PP.title;x.lineWidth=2;roundRectP(x,gx+1.5,gy+1.5,CELL-3,CELL-3,4);x.stroke();}
-      if(idx>=0&&idx<N){x.fillStyle=fg;x.font="600 20px Georgia,serif";x.fillText(T[idx],gx+CELL/2,gy+CELL/2+1);}
+      if(idx>=0&&idx<N){x.fillStyle=fg;x.font="600 20px Rubik, Noto Sans Hebrew, sans-serif";x.fillText(T[idx],gx+CELL/2,gy+CELL/2+1);}
     }
     if(st.words.length){x.textAlign="right";x.textBaseline="middle";x.font="14px Arial,sans-serif";
       st.words.forEach((w,i)=>{const rr=Math.floor(i/3),ci=i%3,colW=(W-PAD*2)/3;
@@ -5143,7 +5143,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
     const sepY=srcSpan?H-64:H-56;
     x.strokeStyle=PP.sep;x.lineWidth=1;x.beginPath();x.moveTo(PAD,sepY);x.lineTo(W-PAD,sepY);x.stroke();
     if(srcSpan){x.fillStyle=PP.src;x.font="600 13px Arial,sans-serif";x.fillText("📍 "+srcSpan,W/2,H-48);}
-    x.fillStyle=PP.cta;x.font="700 17px Georgia,serif";x.fillText("חפש את השם שלך בתנ״ך",W/2,H-30);
+    x.fillStyle=PP.cta;x.font="700 17px Rubik, Noto Sans Hebrew, sans-serif";x.fillText("חפש את השם שלך בתנ״ך",W/2,H-30);
     x.fillStyle=PP.site;x.font="600 13px Arial,sans-serif";x.fillText("sod1820.co.il",W/2,H-12);
     return c;
   }
@@ -5161,7 +5161,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       :{bg:"#f6f7f9",title:"#8a6d1b",sub:"#5b6472",cellBg:"#e6eaf1",cellFg:"#5b6472",leg:"#5b6472",cta:"#8a6d1b",site:"#a08428"};
     x.fillStyle=PP.bg;x.fillRect(0,0,W,H);
     x.textAlign="center";x.textBaseline="middle";
-    x.fillStyle=PP.title;x.font="700 40px Georgia,serif";x.fillText("הצופן התנכי · "+st.raw,W/2,52);
+    x.fillStyle=PP.title;x.font="700 40px Rubik, Noto Sans Hebrew, sans-serif";x.fillText("הצופן התנכי · "+st.raw,W/2,52);
     x.fillStyle=PP.sub;x.font="20px Arial,sans-serif";x.fillText("דילוג "+heb(S)+" · גימטריה "+heb(gem(st.raw))+" · עדות, לא ניבוי",W/2,90);
     // המטריצה — משוקללת לתיבה כדי להיכנס תמיד ל-1200×630 (תא ≤40px), ממורכזת. RTL: העמודה הימנית ראשונה.
     const GAP=2,boxTop=116,boxBottom=H-108,boxW=W-96;
@@ -5175,7 +5175,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       if(idx>=0&&idx<N){const kind=colorMap.get(idx);if(kind==="main"){bg="#7a1220";fg="#ffe0e0";}else if(kind){bg=kind;fg="#0c0c0c";}}
       x.fillStyle=bg;roundRectP(x,gx,gy,CELL,CELL,rad);x.fill();
       if(startSet.has(idx)&&CELL>=12){x.strokeStyle=PP.title;x.lineWidth=1.5;roundRectP(x,gx+1,gy+1,CELL-2,CELL-2,rad-1);x.stroke();}
-      if(idx>=0&&idx<N&&CELL>=9){x.fillStyle=fg;x.font="600 "+fs+"px Georgia,serif";x.textAlign="center";x.textBaseline="middle";x.fillText(T[idx],gx+CELL/2,gy+CELL/2+1);}
+      if(idx>=0&&idx<N&&CELL>=9){x.fillStyle=fg;x.font="600 "+fs+"px Rubik, Noto Sans Hebrew, sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(T[idx],gx+CELL/2,gy+CELL/2+1);}
     }
     // מקרא-ממצאים (עד 7, ממורכז) — כדי שיראו מיד מה נמצא בצופן
     if(st.words.length){
@@ -5185,7 +5185,7 @@ function formatTanakhReferenceParts(book, chapterHe, verseHe = "") {
       items.forEach(it=>{x.fillStyle=it.color;roundRectP(x,cx,ly-dot/2,dot,dot,3);x.fill();x.fillStyle=PP.leg;x.fillText(it.t,cx+dot+6,ly);cx+=dot+6+it.tw+padx;});
     }
     x.textAlign="center";x.textBaseline="middle";
-    x.fillStyle=PP.cta;x.font="700 26px Georgia,serif";x.fillText("חפש את השם שלך בתנ״ך",W/2,H-52);
+    x.fillStyle=PP.cta;x.font="700 26px Rubik, Noto Sans Hebrew, sans-serif";x.fillText("חפש את השם שלך בתנ״ך",W/2,H-52);
     x.fillStyle=PP.site;x.font="600 18px Arial,sans-serif";x.fillText("sod1820.co.il",W/2,H-24);
     return c;
   }

@@ -2,6 +2,7 @@ import React, { memo, useCallback, useEffect, useId, useMemo, useRef, useState }
 import { Link } from 'react-router-dom';
 import CanonicalMediaImage2029 from '../experience2029/CanonicalMediaImage2029.jsx';
 import RealityStreamFollow2029 from './RealityStreamFollow2029.jsx';
+import { use2029Shell } from '../experience2029/Sod2029Shell.jsx';
 import ShareActions from '../ShareActions.jsx';
 import { worldMediaPublicShare } from '../../lib/research/worldFindingShare.js';
 import { getRealityHints } from '../../lib/supabase.js';
@@ -12,8 +13,9 @@ import { treatmentVars, use2029Palette } from '../../lib/palette2029.js';
 import { recordTimeLabel } from '../../lib/relativeTime2029.js';
 import './realityRiver2029.css';
 
-const RiverPicture = memo(function RiverPicture({ item, index, selected, registerCard, roles }) {
+const RiverPicture = memo(function RiverPicture({ item, index, selected, registerCard, roles, compact337=false, onNumber }) {
   const title = publicMediaTitle(item.legacyPlacement?.originalName) || 'תמונה מתוך הזרם';
+  const caption = compact337 ? publicMediaCaption(item.legacyPlacement?.originalCaption) : "";
   const date = realityStreamDatePresentation2029(item);
   const share = useMemo(() => worldMediaPublicShare(item, {
     origin: typeof window !== 'undefined' ? window.location.origin : null,
@@ -22,15 +24,16 @@ const RiverPicture = memo(function RiverPicture({ item, index, selected, registe
   const cardRef = useCallback(el => registerCard(item.galleryImageId, el), [item.galleryImageId, registerCard]);
   return <article ref={cardRef} id={`reality-image-${item.galleryImageId}`} tabIndex={-1} className={`r29-picture${selected ? ' is-current' : ''}`} data-river-image={item.galleryImageId}>
     <Link to={item.streamHref} className="r29-picture-frame" aria-label={`פתיחת המקור: ${title}`}>
-      <span className="r29-image-surface"><CanonicalMediaImage2029 item={item} alt={title} loading={index < 3 ? 'eager' : 'lazy'} />
+      <span className="r29-image-surface"><CanonicalMediaImage2029 item={item} alt={title} primary={compact337 && selected} thumbnail={compact337 && !selected} loading={selected || index < 3 ? 'eager' : 'lazy'} />
         {date ? <span className="r29-image-date" title={date.description} aria-label={`${date.kind}: ${date.label}. ${date.description}`}>
           <time dateTime={date.dateTime}>{recordTimeLabel(date.dateTime, "relative")}</time><span>{date.kind}</span>
         </span> : <span className="r29-image-date">תאריך לא צוין</span>}
       </span>
     </Link>
     <div className="r29-picture-meta">
-      {tag ? <Link className="r29-num" style={roles.identity} to={numberExpressionFocusHref(tag)} aria-label={`לדף המספר ${tag}`}><bdi>{tag.toLocaleString('en-US')}</bdi></Link> : null}
+      {tag ? <Link className="r29-num" style={roles.identity} onClick={onNumber ? e => onNumber(e,tag) : undefined} to={numberExpressionFocusHref(tag)} aria-label={onNumber ? `פתיחת חלונית המספר ${tag}` : `לדף המספר ${tag}`}><bdi>{tag.toLocaleString('en-US')}</bdi></Link> : null}
       <div className="r29-picture-copy"><p className="r29-picture-title">{title}</p>
+      {caption && caption !== title ? <p className="r29-picture-detail" dir="auto">{caption}</p> : null}
       {item.legacyPlacement?.galleryName ? <p className="r29-gallery-name">מתוך: {publicMediaCaption(item.legacyPlacement.galleryName)}</p> : null}
       {date?.dateTime !== item.streamAddedAt && item.streamAddedAt
         ? <p className="r29-date">נוסף לזרם · <time dateTime={item.streamAddedAt}>{recordTimeLabel(item.streamAddedAt, "relative")}</time></p> : null}</div>
@@ -191,7 +194,7 @@ export function RealityRiver2029({ items = [], loading = false, failed = false, 
   </section>;
 }
 
-export default function HomeRealityRiver2029({ targetImageId, navigationKey } = {}) {
+export default function HomeRealityRiver2029({ targetImageId, navigationKey, compact337=false } = {}) {
   const [retry, setRetry] = useState(0), [state, setState] = useState({ status: 'loading', items: [] });
   useEffect(() => {
     let alive = true;
@@ -205,6 +208,99 @@ export default function HomeRealityRiver2029({ targetImageId, navigationKey } = 
       .catch(() => { if (alive) setState({ status: 'failed', items: [] }); });
     return () => { alive = false; };
   }, [retry]);
-  return <RealityRiver2029 items={state.items} loading={state.status === 'loading'} failed={state.status === 'failed'}
+  const Presentation = compact337 ? Panorama337 : RealityRiver2029;
+  return <Presentation items={state.items} loading={state.status === 'loading'} failed={state.status === 'failed'}
     targetImageId={targetImageId} navigationKey={navigationKey} onRetry={() => setRetry(n => n + 1)} follow={<RealityStreamFollow2029 source="home_reality_stream_2029" />} />;
+}
+
+import * as y from 'react/jsx-runtime';
+function Panorama337({items,loading,failed,onRetry,follow,targetImageId}){
+ const h=y.jsx,many=y.jsxs,theme=use2029Palette(),roles=React.useMemo(()=>({identity:treatmentVars(theme,{purpose:'identity'}),share:treatmentVars(theme,{purpose:'discovery'})}),[theme]);
+ const ref=React.useRef(null),root=React.useRef(null),register=React.useCallback(()=>{},[]);
+ const [pause,stop]=React.useState(true),[live,setLive]=React.useState(false);
+ const [details,show]=React.useState(false);
+ const [visible,setVisible]=React.useState(false);
+ const shell=use2029Shell();
+ const list=targetImageId?items:items.slice(0,8);
+ const [position,setPosition]=useState(0);
+ const current=Math.min(position,Math.max(0,list.length-1));
+ const strip=useRef(null);
+ const openNumber=useCallback((event,value)=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey||!shell?.openNumber)return;
+  event.preventDefault();
+  stop(true);
+  shell.openNumber({type:'number',id:String(value),label:String(value),href:numberExpressionFocusHref(value)});
+ },[shell?.openNumber]);
+ const move=useCallback((index,animate=true)=>{
+  const el=ref.current,card=el?.children[index];
+  if(!card)return;
+  el.scrollTo({left:card.offsetLeft-el.children[0].offsetLeft,behavior:live&&animate?'smooth':'instant'});
+ },[live]);
+ const go=useCallback(delta=>{
+  if(list.length)move((current+delta+list.length)%list.length, Math.abs(delta)===1 && current+delta>=0 && current+delta<list.length);
+ },[current,list.length,move]);
+ // Keep the selected item aligned with the native scroll-snap viewport, including swipes.
+ const sync=useCallback(()=>{
+  const el=ref.current;
+  if(!el?.children[1])return;
+  const step=el.children[0].offsetLeft-el.children[1].offsetLeft;
+  if(step>0)setPosition(Math.max(0,Math.round(-el.scrollLeft/step)));
+ },[]);
+ React.useEffect(()=>{
+  const el=strip.current,thumb=el?.children[current];
+  if(!thumb)return;
+  const box=thumb.getBoundingClientRect(),viewport=el.getBoundingClientRect();
+  if(box.left<viewport.left||box.right>viewport.right)
+   el.scrollBy({left:(box.left+box.right-viewport.left-viewport.right)/2,behavior:'instant'});
+ },[current,list.length]);
+ React.useEffect(()=>{
+  const shell=root.current.closest('.sod29-root'),motion=matchMedia('(prefers-reduced-motion: reduce)');
+  const read=()=>setLive(!document.hidden&&!motion.matches&&!navigator.connection?.saveData&&shell?.dataset.royalMode==='royal'&&shell?.dataset.frameReducedMotion!=='true');
+  read();const mutation=new MutationObserver(read);
+  if(shell)mutation.observe(shell,{attributes:true,attributeFilter:['data-royal-mode','data-frame-reduced-motion']});
+  const io=window.IntersectionObserver?new IntersectionObserver(([e])=>setVisible(e.isIntersecting&&e.intersectionRatio>=.35),{threshold:[0,.35]}):null;
+  io?.observe(root.current);motion.addEventListener('change',read);document.addEventListener('visibilitychange',read);
+  return ()=>{io?.disconnect();mutation.disconnect();motion.removeEventListener('change',read);document.removeEventListener('visibilitychange',read)};
+ },[]);
+ React.useEffect(()=>{
+  if(!live||pause||!visible||items.length<2)return;
+  const timer=setInterval(()=>{if(!document.querySelector('.sod29-mobile-drawer,[aria-modal="true"]'))go(1)},7600);
+  return ()=>clearInterval(timer);
+ },[go,live,pause,visible,items]);
+ React.useEffect(()=>{
+  if(targetImageId&&items.length){
+   const node=document.getElementById('reality-image-'+targetImageId);if(node){stop(true);setPosition(items.findIndex(item=>item.galleryImageId===targetImageId));node.focus({preventScroll:true});node.scrollIntoView({block:'center',inline:'center',behavior:'instant'})}
+  }
+ },[targetImageId,items]);
+ const manual=()=>stop(true);
+ const button=(title,path,action)=>h('button',{type:'button','aria-label':title,title,onClick:action,children:h('svg',{viewBox:'0 0 24 24','aria-hidden':true,children:h('path',{d:path})})});
+ return many('section',{id:'reality-stream',className:'stream337',ref:root,'aria-labelledby':'riverName337',children:[
+  many('header',{className:'head337',children:[h('h2',{id:'riverName337',children:'זרם המציאות'}),h(Link,{to:'/reality',children:'לזרם המלא ←'})]}),
+  loading?h('p',{role:'status',children:'התמונות בטעינה…'}):failed?h('button',{type:'button',onClick:onRetry,children:'טעינה חוזרת של הזרם'}):!items.length?h('p',{children:'אין כרגע תמונות להצגה'}):
+  many(y.Fragment,{children:[
+   <div className="stream-stage337">
+    <div className="rail337" dir="rtl" ref={ref} role="region" tabIndex={0} aria-label="תמונות מזרם המציאות"
+     onPointerDown={manual} onWheel={manual} onFocus={manual} onScroll={sync}
+     onMouseEnter={()=>{if(matchMedia('(hover:hover)').matches)manual()}}
+     onKeyDown={e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();manual();go(e.key==='ArrowLeft'?1:-1)}}}>
+     {list.map((item,index)=><RiverPicture key={item.galleryImageId} item={item} index={index} roles={roles}
+      selected={index===current} registerCard={register} compact337 onNumber={openNumber}/>)}
+    </div>
+    {list.length>1&&<nav className="stream-picks337" aria-label="בחירת תמונה בזרם" ref={strip} dir="rtl">
+     {list.map((item,index)=><button type="button" key={item.galleryImageId}
+      aria-current={current===index?'true':undefined}
+      aria-label={`תמונה ${index+1} מתוך ${list.length} · ${publicMediaTitle(item.legacyPlacement?.originalName)||'זרם המציאות'}`}
+      onClick={()=>{manual();move(index,Math.abs(current-index)===1)}}>
+      <CanonicalMediaImage2029 item={item} alt="" thumbnail/>
+     </button>)}
+    </nav>}
+   </div>,
+   many('div',{className:'below337',children:[many('button',{type:'button',className:'follow337','aria-expanded':details,onClick:()=>{manual();show(!details)},children:[
+    h('svg',{viewBox:'0 0 24 24',width:17,height:17,fill:'none',stroke:'currentColor',strokeWidth:1.6,'aria-hidden':true,children:h('path',{d:'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5zM12 1v2M10 20q2 3 4 0'})}),'מעקב אחרי הזרם']}),many('div',{className:'step337',children:[
+    button('לתמונה הקודמת','M9 5l7 7-7 7',()=>{manual();go(-1)}),
+    live&&button(pause?'הפעלת התנועה':'עצירת התנועה',pause?'M7 5v14l12-7z':'M9 6v12M15 6v12',()=>stop(!pause)),
+    button('לתמונה הבאה','M15 5l-7 7 7 7',()=>{manual();go(1)})]})]}),
+    details&&many('div',{className:'detail337',children:[h('p',{children:'הפריוויו לקריאה בלבד. שינויים במעקב לא יישמרו.'}),follow]})
+  ]})
+ ]});
 }

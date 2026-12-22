@@ -122,7 +122,7 @@ function Composer({ adminEmail, sources, onSent }) {
       <label>{rawHtml ? "תוכן HTML" : "תוכן (שורה ריקה = פסקה חדשה; קישורים לאתר מקבלים מעקב אוטומטי)"}<textarea className={rawHtml ? "adm29-mono" : undefined} disabled={busy != null} value={text} onChange={e => { setText(e.target.value); setDry(null); setConfirm(""); }} /></label>
     </div>
     {html ? <details open><summary>תצוגה מקדימה</summary><div className="adm29-preview" dir="rtl"><strong>{subject || "(ללא נושא)"}</strong>{rawHtml
-      ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><style>:root{color-scheme:light}body{margin:0;background:#f4f1ea;color:#1b1420}</style><div dir="rtl" style="font-family:Georgia,serif;line-height:1.9;font-size:16px">${html}</div>`} />
+      ? <iframe title="תצוגה מקדימה של ה־HTML" sandbox="" srcDoc={`<meta charset="utf-8"><base target="_blank"><style>:root{color-scheme:light}body{margin:0;background:#f4f1ea;color:#1b1420}</style><div dir="rtl" style="font-family:Rubik, Noto Sans Hebrew, sans-serif;line-height:1.9;font-size:16px">${html}</div>`} />
       : <div dangerouslySetInnerHTML={{ __html: html }} />}</div></details> : null}
     <div className="adm29-row">
       <button type="button" className="r29-btn is-quiet" disabled={busy != null} onClick={() => run("dry", { dryRun: true })} data-admin-dry-run="true">{busy === "dry" ? "סופר…" : "ספירת נמענים"}</button>

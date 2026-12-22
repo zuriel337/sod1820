@@ -10,6 +10,8 @@ import { pathToFileURL } from "node:url";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const output = await mkdtemp(resolve(".test-home-river-code-"));
 const fixtures = {
+  "Sod2029Shell.jsx": "export const use2029Shell=()=>({});",
+  "relativeTime2029.js": "export const recordTimeLabel=v=>v;",
   "supabase.js": "export const getRealityHints=()=>[];",
   "entityHubProjection.js": "await globalThis.__riverAdmission.moduleGate;globalThis.__riverAdmission.moduleReady=true;export const fetchGallerySourceContext=()=>[];",
   "topicSourceContext.js": "export const realityStreamDatePresentation2029=()=>null;export const loadPublicRealityStream2029=args=>globalThis.__riverAdmission.read(args);",

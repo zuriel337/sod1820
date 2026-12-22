@@ -1,3 +1,6 @@
+import ResearchActions2029 from "../components/experience2029/ResearchActions2029.jsx";
+import { OWNER_HALL } from "../lib/publicLaunch2029.js";
+import { ROYAL_SHELL_PREVIEW } from "../components/experience2029/royalShellPreview2029.js";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import { recordSiteActivity } from "../lib/siteActivity2029.js";
@@ -13,6 +16,8 @@ import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { useAuth } from "../lib/AuthContext.jsx";
 import { useFeatureState } from "../lib/featureState.js";
+import { personalActionsLocked } from "../lib/publicLaunch2029.js";
+import { entityIdentity } from "../lib/research/researchSyncState.js";
 import PersonalSaveButton2029 from "../components/userCenter/PersonalSaveButton2029.jsx";
 import { entityFromNumber, entityFromPhrase } from "../lib/research/entity.js";
 import { fetchEntityHubProjection, fetchTopicSourceContext } from "../lib/research/entityHubProjection.js";
@@ -228,21 +233,39 @@ function NumberPageBody({ resolvedAddress = null }) {
   const navigate = useNavigate();
   const shell = use2029Shell();
   const research = useResearch();
-  const { user, isAdmin, loading: authLoading } = useAuth();
-  const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: PUBLIC_READING_RELEASE && isAdmin === true });
-  const openHeichal = !PUBLIC_READING_RELEASE || (isAdmin === true && !authLoading && !heichal.loading && heichal.allowed)
+  const auth = useAuth();
+  const { user, isAdmin, loading: authLoading } = auth;
+  const heichal = useFeatureState("lock_heichal", { requireFlag: true, readPublic: ROYAL_SHELL_PREVIEW, active: PUBLIC_READING_RELEASE && (ROYAL_SHELL_PREVIEW || isAdmin === true) });
+  const openHeichal = !PUBLIC_READING_RELEASE || (ROYAL_SHELL_PREVIEW && !heichal.loading && heichal.publicState==="open") || (isAdmin === true && !authLoading && !heichal.loading && heichal.allowed)
     ? () => shell.go("/heichal") : undefined;
   const readerIdentity = user?.id || "guest";
   const root = resolvedAddress?.root ?? Number(value);
   const cipherAnchor = cipherAnchorNumber(root);
   const urlFocus = useMemo(() => resolvedAddress?.focus || parseNumberExpressionFocus(location.search), [location.search, resolvedAddress]);
 
+  // Ephemeral continuation on browser Back, scoped to the current reader and history entry.
+  const viewEntry = location.state?.sodEntryArrival === "exact_return" && location.state.sodViewEntry || location.key;
+  const entry = ROYAL_SHELL_PREVIEW && research.viewReturn?.read("number",viewEntry);
+  const restoreView = entry?.root === root ? entry : null;
+  // A's research facets are temporary choices, not subscriptions or notifications.
+  const [tracked, setTracked] = useState({ readerIdentity, numbers: {} });
+  const toggleNumberFacet = (facet) => setTracked(previous => {
+    const numbers = previous.readerIdentity === readerIdentity ? previous.numbers : {};
+    const selected = numbers[root] || [];
+    const next = selected.includes(facet) ? selected.filter(id => id !== facet) : [...selected, facet];
+    return { readerIdentity, numbers: { ...numbers, [root]: next } };
+  });
+  useEffect(() => {
+    setTracked(current => current.readerIdentity === readerIdentity ? current : { readerIdentity, numbers: {} });
+  }, [readerIdentity]);
+  const returnKey = readerIdentity + ":" + location.key + ":" + root;
   const focusScope = `${readerIdentity}:${root}:${urlFocus.expression}:${urlFocus.method}:${urlFocus.crossingPartner}:${urlFocus.explicit}`;
   const [appliedFocusScope, setAppliedFocusScope] = useState(null);
   const [projectionAttempt, setProjectionAttempt] = useState(0);
   const [state, setState] = useState({ root, readerIdentity, loading: true, data: null, error: null });
   const [selectedMethodKey, setSelectedMethodKey] = useState("");
   const [activeExpression, setActiveExpression] = useState("");
+  const [localSelection, setLocalSelection] = useState(null);
   const [traceState, setTraceState] = useState({ loading: false, finding: null, error: null });
   const [storedMethodProfileState, setMethodProfileState] = useState({ readerIdentity, loading: false, rows: [], error: null });
   const [methodReadAttempt, setMethodReadAttempt] = useState(0);
@@ -289,12 +312,12 @@ function NumberPageBody({ resolvedAddress = null }) {
     const contextExpression = contextExplicit ? clean(research.context?.selection?.expression) : "";
     const contextMethod = contextExplicit ? clean(research.context?.selection?.method) : "";
     const contextCrossing = contextExplicit ? clean(research.context?.selection?.crossingPartner) : "";
-    const explicit = Boolean(urlFocus.explicit || contextExplicit);
+    const explicit = restoreView?.explicit ?? Boolean(restoreView?.text || urlFocus.explicit || contextExplicit);
     setAppliedFocusScope(focusScope);
     setFocusExplicit(explicit);
-    setSelectedMethodKey(clean(urlFocus.method) || contextMethod);
-    setActiveExpression(clean(urlFocus.expression) || contextExpression);
-    setFocusedCrossingPartner(clean(urlFocus.crossingPartner) || contextCrossing);
+    setSelectedMethodKey(restoreView?.key || clean(urlFocus.method) || contextMethod);
+    setActiveExpression(restoreView?.text || clean(urlFocus.expression) || contextExpression);
+    setFocusedCrossingPartner(restoreView?.partner || clean(urlFocus.crossingPartner) || contextCrossing);
     setDeepRequested(false);
     setExpandedVerseState({
       loading: false,
@@ -337,8 +360,11 @@ function NumberPageBody({ resolvedAddress = null }) {
   }, [root, urlFocus.expression, urlFocus.method, urlFocus.crossingPartner, urlFocus.explicit, resolvedAddress?.publicAddress, readerIdentity, authLoading, projectionAttempt]);
 
   const data = state.root === root && state.readerIdentity === readerIdentity ? state.data : null;
+  // An explicit in-page selection supersedes the incoming link only inside this history entry.
+  const localFocusMatches = ROYAL_SHELL_PREVIEW && appliedFocusScope === focusScope
+    && localSelection?.entry === returnKey && localSelection.expression === clean(activeExpression);
   const currentMethodRows = methodProfileState.expression === clean(activeExpression)
-    && (!urlFocus.expression || clean(urlFocus.expression) === clean(activeExpression))
+    && (!urlFocus.expression || clean(urlFocus.expression) === clean(activeExpression) || localFocusMatches)
       ? methodProfileState.rows : EMPTY_METHOD_PROFILE_ROWS;
   const hiddenCrossSourceKey = `${readerIdentity}:${clean(activeExpression)}::${currentMethodRows.map(row=>`${row.methodKey}:${row.computedValue}:${row.dbColumn}:${row.dependencyVersion ?? ""}`).join("|")}`;
 
@@ -524,7 +550,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       : null;
     const first = anchorFamily || families[0];
     const ordered = regularPhraseState.rows.length ? regularPhraseState.rows : data?.surface?.phrases || [];
-    const phrase = activeExpression || defaultNumberReadingExpression({ rows: ordered,
+    const phrase = activeExpression || (ROYAL_SHELL_PREVIEW && ordered.find(row => phraseOf(row) === anchorPhrase) ? anchorPhrase : null) || defaultNumberReadingExpression({ rows: ordered,
       loading: regularPhraseState.loading, error: regularPhraseState.error,
       fallback: anchorPhrase || phraseOf(first?.phrases?.[0]),
     });
@@ -895,18 +921,40 @@ function NumberPageBody({ resolvedAddress = null }) {
   const focusProfile = methodProfileState.expression === focusExpression ? selectedMethodProfile : null;
   const focusResult = focusTrace?.result ?? focusProfile?.computedValue ?? null;
   const originTopicSlug = clean(research.context?.dimensions?.topicSlug);
-  const currentNumberHref = numberReadingReturnHref(location) || numberExpressionFocusHref(root, {
+  const currentNumberHref = (ROYAL_SHELL_PREVIEW && focusExpression ? numberExpressionFocusHref(root, { expression: focusExpression, method: focusMethodKey, crossingPartner: focusedCrossingPartner }) : numberReadingReturnHref(location)) || numberExpressionFocusHref(root, {
     expression: focusExpression || null,
     method: focusExplicit ? focusMethodKey : null,
     crossingPartner: focusExplicit ? focusedCrossingPartner : null,
   }) || `${NUMBER_PAGE_BASE}/${root}`;
+  // Navigation provenance only. The number profile still owns the active result.
+  const target = research.context?.returnTo;
+  const labReturn = ROYAL_SHELL_PREVIEW && target?.lens === "heichal" && target?.selection?.sourceRef === "heichal-v14";
+  const labPoint = labReturn && research.viewReturn?.read("heichal",target.dimensions?.viewEntry);
+  const labSelection = labPoint?.selection;
+  const labFocus = Boolean(labSelection && labSelection.locator === target.selection.locator
+    && labSelection.resultValue === root && labSelection.expression === focusExpression
+    && labSelection.method === focusMethodKey && !focusedCrossingPartner);
+  const labDims = labFocus && labPoint.point?.context?.dimensions;
+  const labOrigin = labPoint?.origin?.subject;
+  const labWord = labDims && typeof labDims.word8 === "string" && labDims.word8;
+  const labCut = labWord && Array.isArray(labDims.ids8) && labDims.ids8.length
+    ? (typeof labDims.title8 === "string" && labDims.title8 || "בחירה ידנית") : null;
+  const sourceLabel = labWord ? [
+    labOrigin?.type === "number" ? "עוגן " + labOrigin.id : null, labWord,
+    typeof labDims.entryMethod === "string" ? labDims.entryMethod : null,
+    Number.isSafeInteger(labDims.entryValue) ? labDims.entryValue.toLocaleString("he-IL") : null,
+  ].filter(Boolean).join(" · ") : null;
+  const cutLabel = labCut ? "חתך " + labCut + " · " + labDims.ids8.length + " תאים" : null;
+  const focusSource = [sourceLabel, cutLabel].filter(Boolean).join(" · ") || null;
   const focusSelection = (entityId = root) => ({
     ...(research.context?.selection?.entityId === String(entityId)
-      && (research.context.selection.expression || "") === focusExpression ? {
+      && (research.context.selection.expression || "") === focusExpression
+      && (research.context.selection.sourceRef !== "heichal-v14" || labFocus) ? {
         sourceRef: research.context.selection.sourceRef,
         locator: research.context.selection.locator,
         versionRef: research.context.selection.versionRef,
       } : {}),
+    ...(labFocus && Number(entityId) === root ? {sourceRef:labSelection.sourceRef, locator:labSelection.locator} : {}),
     entityId: String(entityId),
     entityType: "number",
     expression: focusExpression || null,
@@ -929,7 +977,9 @@ function NumberPageBody({ resolvedAddress = null }) {
       dimensions: { ...(research.context?.dimensions || {}), expressionFocusExplicit: false },
     });
     // Public addresses stay /number/<root>; the compatibility prefix is only used outside the public release.
-    navigate(numberExpressionFocusHref(root) || `${NUMBER_PAGE_BASE}/${root}`, { replace: true });
+    navigate(numberExpressionFocusHref(root) || `${NUMBER_PAGE_BASE}/${root}`, {
+      replace: true, ...(ROYAL_SHELL_PREVIEW && target?.href ? {state:{sodEntryArrival:"internal"}} : {}),
+    });
   };
 
   const returnToOriginTopic = () => {
@@ -998,6 +1048,14 @@ function NumberPageBody({ resolvedAddress = null }) {
     const key = clean(methodKey);
     if (!key) return;
     if (!clean(activeExpression) || /^\d+$/.test(clean(activeExpression))) return;
+    if (ROYAL_SHELL_PREVIEW) {
+      if (!currentMethodRows.some(row => row.methodKey === key)) return;
+      navigationRequest.current++;
+      setSelectedMethodKey(key);
+      setFocusExplicit(true);
+      setFocusedCrossingPartner("");
+      return;
+    }
     return navigateExpression(activeExpression, key);
   };
 
@@ -1013,8 +1071,14 @@ function NumberPageBody({ resolvedAddress = null }) {
     // Merge against the provider's current snapshot: the route effect may have
     // captured the selected Topic source after this render was scheduled.
     research.updateResearchContext?.({ subject, selection, lens: "number",
-      dimensions: { expressionFocusExplicit: Boolean(focusExplicit) } });
-  }, [root, focusExplicit, activeExpression, focusMethodKey, activeResult, focusResult, focusTrace?.method_version, focusProfile?.definitionVersion, focusedCrossingPartner, currentNumberHref, authLoading, state.root, state.readerIdentity, readerIdentity]); // eslint-disable-line react-hooks/exhaustive-deps
+      dimensions: { expressionFocusExplicit: Boolean(focusExplicit), ...(ROYAL_SHELL_PREVIEW ? {viewEntry, numberFocusSource:focusSource,
+        surfaceContextHref:location.pathname + location.search,
+        surfaceMapLabel:sourceLabel ? "מההיכל לדף המספר" : "בדף המספר",
+        surfaceFocus:null, surfaceSections:[
+        ...(sourceLabel ? [{id:"rf-arrival",label:sourceLabel + (cutLabel ? " · " + cutLabel : "")}] : []),
+        {id:"rf-parts",label:"מבנים וחתכים"},{id:"rf-cross",label:"הצלבות נסתרות"},{id:"rf-thread",label:"החוט המחבר"}
+      ]} : {}) } });
+  }, [root, focusExplicit, activeExpression, focusMethodKey, activeResult, focusResult, focusTrace?.method_version, focusProfile?.definitionVersion, focusedCrossingPartner, currentNumberHref, focusSource, viewEntry, authLoading, state.root, state.readerIdentity, readerIdentity]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [pathError, setPathError] = useState(null);
   const sourceReturnRequest = useRef(0);
@@ -1066,6 +1130,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       href: currentNumberHref,
     };
     const selection = focusSelection(root);
+    shell.rememberDeparture?.(currentNumberHref);
     const returnTo = {
       href: currentNumberHref,
       label: `דף ${root}`,
@@ -1083,12 +1148,13 @@ function NumberPageBody({ resolvedAddress = null }) {
         journey: current.journey || null,
         dimensions: {
           ...(current.dimensions || {}),
+          ...(ROYAL_SHELL_PREVIEW ? {expressionFocusExplicit:Boolean(focusExplicit),viewEntry} : {}),
           numberHome: currentNumberHref,
           ...(meetingSlug ? { meetingSlug } : {}),
         },
         returnTo,
       });
-    navigate("/world?focus=context");
+    navigate("/world?focus=context", ROYAL_SHELL_PREVIEW ? {state:{sodResearchIntent:"continue"}} : undefined);
   };
 
   const openMethodLesson = (method) => {
@@ -1258,35 +1324,45 @@ function NumberPageBody({ resolvedAddress = null }) {
   }
   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
     ? "loading" : state.error || !data ? "failed" : "ready";
-  return <div className="sod29-number-page" data-experience-surface="number" data-experience-question="מה זה?" data-number-root={root} data-material-state={materialStatus} data-truth-safe="true">
-    {navigationError ? <p role="alert">{navigationError}</p> : null}
-    {regularPhraseState.error ? <p role="alert">סדר הביטויים השמור לא נטען כרגע. <button type="button" className="sod29-action" onClick={() => regularPhraseState.rows.length ? loadMoreRegularPhrases() : setRegularReadAttempt(n => n + 1)}>נסה שוב את הסדר השמור</button></p> : null}
-    {focusExplicit && focusExpression ? <section className="sod29-number-focus-ribbon" aria-label="מיקוד ביטוי פעיל" data-expression-focus="true">
-      <div>
-        <span>מיקוד פעיל</span>
-        <strong>{focusedCrossingPartner ? `${focusExpression} ↔ ${focusedCrossingPartner}` : focusExpression}</strong>
-        <small>{activeMethodLabel || focusMethodKey || "שיטה"} {(traceNumber(activeResult) != null) ? `= ${activeResult}` : ""} · הבית המספרי {root}</small>
-      </div>
+  const numberStats = <SectionPulseSlot2029 inline section="number" value={root} />;
+  const focused = focusExplicit && focusExpression;
+  const sourceOnly = ROYAL_SHELL_PREVIEW && !focused && target?.href && !arrivedFromCalculator
+    && target.href !== location.pathname + location.search && location.state?.sodEntryArrival === "internal";
+  const focusRibbon = focused || sourceOnly ? <section id={ROYAL_SHELL_PREVIEW ? "rf-arrival" : undefined} className="sod29-number-focus-ribbon" aria-label={focused ? "מיקוד ביטוי פעיל" : "מקור ההגעה"} data-expression-focus={Boolean(focused)}>
+      {focused && <div>
+        {(!ROYAL_SHELL_PREVIEW || sourceLabel) && <span>{sourceLabel || "מיקוד פעיל"}</span>}
+        {(!ROYAL_SHELL_PREVIEW || focusedCrossingPartner) &&
+          <strong>{focusedCrossingPartner ? `${focusExpression} ↔ ${focusedCrossingPartner}` : focusExpression}</strong>}
+        <small>{cutLabel ? cutLabel + " · " : ""}{activeMethodLabel || focusMethodKey || "שיטה"}
+          {activeResult != null && <> = <bdi>{activeResult}</bdi></>}
+          {(!ROYAL_SHELL_PREVIEW || activeResult !== root) && <> · הבית המספרי {root}</>}
+        </small>
+      </div>}
       <div className="sod29-actions">
         {research.context?.returnTo?.href && !arrivedFromCalculator
-          ? <button className="sod29-action" type="button" onClick={sourceReturn ? returnToSelectedSource : () => shell.returnExact()}>↩ {research.context.returnTo.label || "חזרה מדויקת"}</button>
+          ? <button className="sod29-action" type="button" onClick={sourceReturn ? returnToSelectedSource : () => shell.returnExact()}>{ROYAL_SHELL_PREVIEW ? <NavigationIcon2029 name="back" size={16}/> : "↩ "}{labReturn ? "חזרה להיכל" : research.context.returnTo.label || "חזרה מדויקת"}</button>
           : originTopicSlug
             ? <button className="sod29-action" type="button" onClick={returnToOriginTopic}>↩ חזרה להתכנסות</button>
             : null}
-        <button className="sod29-action" type="button" onClick={clearExpressionFocus}>הצג את {root} בלי מיקוד</button>
+        {focused && <><button className="sod29-action" type="button" onClick={clearExpressionFocus}
+          aria-label={`הצג את ${root} בלי מיקוד`}>{ROYAL_SHELL_PREVIEW ? "ללא מיקוד" : <>הצג את {root} בלי מיקוד</>}</button>
         {/* The focused finding as a link that opens THIS finding (expression, method, crossing) — not a second identity: the page stays /number/N. */}
-        <FindingShare2029 kind="number" label="שתף את הממצא" number={root} expression={focusedCrossingPartner ? `${focusExpression} ↔ ${focusedCrossingPartner}` : focusExpression}
+        {!ROYAL_SHELL_PREVIEW && <FindingShare2029 kind="number" label="שתף את הממצא" number={root} expression={focusedCrossingPartner ? `${focusExpression} ↔ ${focusedCrossingPartner}` : focusExpression}
             value={traceNumber(activeResult)} method={activeMethodLabel || focusMethodKey || ""}
             url={`https://sod1820.co.il${numberExpressionFocusHref(root, { expression: focusExpression, method: focusMethodKey || null, crossingPartner: focusedCrossingPartner || null }) || `/number/${root}`}`}
-            sourceSurface="number-finding-2029" />
+            sourceSurface="number-finding-2029" />}</>}
       </div>
-    </section> : null}
+    </section> : null;
+  return <div data-fusion-page={ROYAL_SHELL_PREVIEW || undefined} className="sod29-number-page" data-experience-surface="number" data-experience-question="מה זה?" data-number-root={root} data-material-state={materialStatus} data-truth-safe="true">
+    {navigationError ? <p role="alert">{navigationError}</p> : null}
+    {regularPhraseState.error ? <p role="alert">סדר הביטויים השמור לא נטען כרגע. <button type="button" className="sod29-action" onClick={() => regularPhraseState.rows.length ? loadMoreRegularPhrases() : setRegularReadAttempt(n => n + 1)}>נסה שוב את הסדר השמור</button></p> : null}
+    {!ROYAL_SHELL_PREVIEW && focusRibbon}
     <section className="sod29-number-hero" id="number-now">
       {/* ZURIEL 5.11.2026: the Legacy Number page always offered the way back to the gematria calculator; so does this one. */}
       {/* ZURIEL 5.11.2026 (mobile first screen): the way back and the save action share one row on a phone, so the number rises; on wider screens this wrapper is display:contents and nothing moves. */}
       <div className="sod29-number-hero-bar">
         <WorldExactReturn2029 href={location.state?.structuredFindingReturn} />
-        <nav className="sod29-action-row sod29-number-calculator-return" aria-label="חזרה למחשבון" data-legacy-calculator-method={urlFocus.legacyMethod || undefined}>
+        {(!ROYAL_SHELL_PREVIEW || arrivedFromCalculator) && <nav className="sod29-action-row sod29-number-calculator-return" aria-label="חזרה למחשבון" data-legacy-calculator-method={urlFocus.legacyMethod || undefined}>
           <ContextReturnAction2029
             returnTo={research.context?.returnTo}
             matches={isCalculatorReturnTarget}
@@ -1295,15 +1371,65 @@ function NumberPageBody({ resolvedAddress = null }) {
             to="/gematria"
             openLabel="למחשבון גימטריה"
             icon="calculator"
-            returnProps={{ "data-number-action": "back-to-calculator" }}
-            openProps={{ "data-number-action": "open-calculator" }}
+            returnProps={{ "data-number-action": "back-to-calculator", "aria-label":"חזרה למחשבון" }}
+            openProps={{ "data-number-action": "open-calculator", "aria-label":"למחשבון גימטריה" }}
           />
-        </nav>
-        <div className="sod29-actions"><FindingShare2029 kind="number" label="שתף את הדף" prominent number={root}
-          url={Number.isSafeInteger(root) ? `https://sod1820.co.il/number/${root}` : null} sourceSurface="number-page-2029" /><PersonalSaveButton2029 entity={{...(activeExpression&&!/^\d+$/.test(activeExpression)?entityFromPhrase(activeExpression,traceNumber(selectedMethodProfile?.computedValue)??root):entityFromNumber(root)),link:location.pathname+location.search+location.hash,metadata:{method:selectedMethodKey||"רגיל",value:traceNumber(selectedMethodProfile?.computedValue)??root}}}/></div>
-        <SectionPulseSlot2029 inline section="number" value={root} />
+        </nav>}
+        {!ROYAL_SHELL_PREVIEW && <div className="sod29-actions"><FindingShare2029 kind="number" label="שתף את הדף" prominent number={root}
+          url={Number.isSafeInteger(root) ? `https://sod1820.co.il/number/${root}` : null} sourceSurface="number-page-2029" /><PersonalSaveButton2029 entity={{...(activeExpression&&!/^\d+$/.test(activeExpression)?entityFromPhrase(activeExpression,traceNumber(selectedMethodProfile?.computedValue)??root):entityFromNumber(root)),link:location.pathname+location.search+location.hash,metadata:{method:selectedMethodKey||"רגיל",value:traceNumber(selectedMethodProfile?.computedValue)??root}}}/></div>}
+        {!ROYAL_SHELL_PREVIEW && numberStats}
       </div>
-      <NumberCore2029
+      {ROYAL_SHELL_PREVIEW && <ResearchActions2029
+        key={currentNumberHref} root={root} expression={focusExpression}
+        method={focused ? focusMethodKey : null} label={activeMethodLabel}
+        result={focused ? focusResult : root} link={currentNumberHref}
+        partial={Boolean(labCut || research.context?.dimensions?.cutCells?.length)} partner={focusedCrossingPartner}/>}
+      <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
+        fusion={ROYAL_SHELL_PREVIEW ? {
+          expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
+          statistics: numberStats,
+          profile: {
+            anchor: anchorRow, catalog: curationState.catalog,
+            signatures: Array.isArray(data?.signatures) ? data.signatures : [],
+            onWorld: openWorld, nodeId: data?.identity?.nodeId,
+          },
+          following: tracked.readerIdentity === readerIdentity ? tracked.numbers[root] || [] : [],
+          toggleFollow: toggleNumberFacet,
+          meetingProfile: currentMethodRows,
+          onCutNumber: next => openNumberRoot(next, { preserveFocus: false }),
+          entry: restoreView, startPartner: focusedCrossingPartner,
+          syncPair: partner => {
+            setFocusedCrossingPartner(partner);
+            if (partner) setFocusExplicit(true);
+          },
+          remember: snapshot => research.viewReturn?.remember("number",viewEntry,snapshot),
+          onCutChange: dimensions => research.updateResearchContext?.({dimensions}),
+          onLab: OWNER_HALL ? (point, dimensions) => {
+            const href = location.pathname + location.search + location.hash;
+            shell.rememberDeparture?.(href);
+            research.viewReturn?.remember("number",viewEntry,point);
+            const selection = {...focusSelection(root),expression:point.text,method:point.key,resultValue:dimensions.sourceResult};
+            research.updateResearchContext?.(current => ({
+              selection, lens:"heichal",
+              dimensions: {...dimensions,viewEntry,labSourceRoot:root},
+              returnTo:{href,label:point.text+" · "+root,subject:{type:"number",id:String(root),label:String(root),href},
+                selection,lens:"number",dimensions:{...current?.dimensions,...dimensions,viewEntry},journey:current?.journey}
+            }));
+            shell.go("/?royal-room=heichal&lab=gematria",{preserve:false,state:{sodResearchIntent:"continue",labFrom:viewEntry}});
+          } : undefined,
+          loadMore: loadMoreRegularPhrases, total: regularPhraseState.count,
+          anchorVerses: verseGematriaRows, anchorLoading: expandedVerseState.loading,
+          anchorError: expandedVerseState.error, verseCount: verseGematriaCount, loadVerses: loadMoreVerseGematria,
+          focusRibbon, focusSource, cutLabel, labFocus, focusExplicit,
+          onSelect: (text, method, explicit = true) => {
+            navigationRequest.current++;
+            setLocalSelection({ entry: returnKey, expression: clean(text) });
+            setActiveExpression(text);
+            setSelectedMethodKey(method || "רגיל");
+            setFocusedCrossingPartner("");
+            setFocusExplicit(explicit);
+          },
+        } : null}
         projection={coreProjection}
         mode="page"
         curation={numberCuration}
@@ -1413,9 +1539,9 @@ function NumberPageBody({ resolvedAddress = null }) {
       relations={relations}
       projectionRelatedNumbers={coreProjection?.relatedNumbers || []}
       sources={sources}
-      verseRows={verseGematriaRows}
+      verseRows={ROYAL_SHELL_PREVIEW ? [] : verseGematriaRows}
       verseCount={verseGematriaCount}
-      versesLoading={expandedVerseState.loading}
+      versesLoading={!ROYAL_SHELL_PREVIEW && expandedVerseState.loading}
       onLoadMoreVerses={loadMoreVerseGematria}
       worlds={worlds}
       researchFindings={researchFindings}

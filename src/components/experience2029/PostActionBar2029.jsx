@@ -37,7 +37,7 @@ export default function PostActionBar2029({ projection }) {
     if (personalActionsLocked(auth) || !auth.user?.id) { shell.openWorkspace?.(); return; }
     setNote(research.addToResearch?.(target.entity) ? "" : "לא ניתן להוסיף למחקר כרגע.");
   };
-  const share = () => setNote(openBarShare({ type: "post", url: target.url, entityId: target.ref, title: target.title, image: projection.post.image_url, sourceSurface: "post_2029", label: "הפוסט" }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
+  const share = () => setNote(openBarShare({ type: "post", url: target.url, entityId: target.ref, title: target.title, image: projection.post.image_url, description: String(projection.post.excerpt||"").replace(/<[^>]*>/g," ").trim().slice(0,135), sourceSurface: "post_2029", label: "הפוסט" }) ? "" : "חלונית השיתוף אינה זמינה כרגע.");
   // Only text explicitly selected by the post editor is available to copy.
   const copyPrayer = async event => {
     const article = event.currentTarget.closest(".sod29-reading-post");
@@ -55,7 +55,7 @@ export default function PostActionBar2029({ projection }) {
     <div className="post-reading-action-row">
       {hasPrayerText && <button type="button" className="r29-btn is-quiet" onClick={copyPrayer}>העתקת נוסח התפילה</button>}
       <PersonalSaveButton2029 entity={target.entity} royal />
-      <button type="button" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
+      <button type="button" data-share-current="true" className="r29-btn is-quiet post-reading-share" aria-haspopup="dialog" aria-label="שיתוף" title="שיתוף" onClick={share}>
         <NavigationIcon2029 name="share" size={18} /> <span>שיתוף</span>
       </button>
       <button type="button" className="r29-btn is-quiet" aria-haspopup="dialog" aria-pressed={following === true} aria-label={following ? "עוקב — ניהול המעקב" : "מעקב"} title={following ? "עוקב" : "מעקב"} onPointerEnter={prepareFollow} onFocus={prepareFollow} onClick={() => { prepareFollow(); openPostFollow(); }}>
