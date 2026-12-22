@@ -487,10 +487,11 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
   border:1px solid color-mix(in srgb,var(--q-key) 58%,var(--q-line));
   background:linear-gradient(142deg,color-mix(in srgb,var(--q-glow) 20%,transparent),transparent 50%,color-mix(in srgb,var(--q-key) 11%,transparent));
   box-shadow:0 5px 25px color-mix(in srgb,var(--q-glow) 17%,transparent),inset 0 0 0 3px color-mix(in srgb,var(--q-fg) 5%,transparent)}
- & .rail337 .r29-picture-frame[aria-expanded=true]{width:100%;height:min(62svh,620px);cursor:zoom-out}
+ & .rail337 .r29-picture-frame[aria-expanded=true]{width:100%;height:min(62svh,620px);padding-bottom:39px;cursor:zoom-out}
+ & .rail337 .r29-picture-frame[aria-expanded=true] .stream-zoom337{inset-inline-end:calc(50% - 15px);bottom:5px}
  & .rail337 .r29-image-surface{overflow:hidden;border-radius:14px;position:relative}
  & .rail337 .r29-picture-frame img{position:absolute;inset:0;object-fit:contain}
- & .stream-zoom337{position:absolute;inset-inline-end:9px;bottom:9px;width:30px;height:30px;border-radius:50%;padding:5px;
+ & .stream-zoom337{position:absolute;inset-inline-end:-39px;bottom:calc(50% - 15px);width:30px;height:30px;border-radius:50%;padding:5px;
   color:var(--q-fg);background:var(--q-base);border:1px solid var(--q-line);box-sizing:border-box;pointer-events:none}
  & :is(.stream-zoom337,.stream-toggle337 svg){fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  & .rail337 .r29-picture.is-current .r29-picture-meta{
