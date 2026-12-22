@@ -88,6 +88,7 @@ const Skin = ROYAL_SHELL_PREVIEW ? React.lazy(async () => {
   return skin;
 }) : null;
 const Extras = React.createContext(null);
+let hallSeen = null;
 import { publicContextLabel, contextDisplayTitle, contextNavigationItems2029, surfaceContextForRoute2029, entityTypeNounHe } from "./razielSessionSeam2029.js";
 
 import { publicPageShareUrl, postAddressSlug } from "../../lib/publicPostUrls.js";
@@ -1335,7 +1336,8 @@ function SystemFrame2029Body({
 
   const hallAdmitted = !heichalLocked && heichalFeature.allowed;
   // The Home front shows what a visitor can open: an administrator's bypass never adds a door there. null = the switch is still being read.
-  const hallPublic = heichalFeature.loading ? null : hallAdmitted && heichalFeature.publicState === "open";
+  if (!heichalFeature.loading) hallSeen = hallAdmitted && heichalFeature.publicState === "open";
+  const hallPublic = hallSeen; // the last reading of this visit, so a page change never holds and then drops the place of the gates
   const shellApi = useMemo(() => ({
     hallAdmitted,
     hallPublic,
