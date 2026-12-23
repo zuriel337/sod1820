@@ -2,7 +2,7 @@
 //
 // It stands outside #root, beside the document's own controls, and is shown only while the opening shell is the content of the root. So the
 // bar, the crown, the discovery strip and the five entries are in their final place from the first paint, and the real System Frame replaces
-// them without a jump. Nothing here enters the application's code: it is markup and CSS of the document (test/royal-first-frame-337.browser.mjs
+// them without a jump. Nothing here enters the application's code: it is markup and CSS of the document (test/home-first-words-2029.browser.mjs
 // compares it with the real frame, so the copy cannot drift silently).
 //
 // An entry is a real link where a page answers it, and a plain drawing where only the application can (the two rooms that are being built and
@@ -11,20 +11,26 @@
 // The palace's own colours, per light. base/tile/fg/key are the ground of royalHome337.css; the rest is what the closed frame paints
 // (royalContinuity2029.css): frame = --bg of the bars, ink = --fg, gold = --gold, tool = the calculator's blue, line, brow = the gold hairline.
 export const ROYAL_FIRST_FRAME_2029 = Object.freeze({
-  dark: { base: '#080f20', tile: '#101c31', fg: '#f2f5ff', key: '#f0d397', frame: '#041325', ink: '#faf9f4', gold: '#ffdc99', tool: '#a8c7ff', line: '#68edf73d', brow: '249 186 63', strip: '#111d37,#10141d 55%,#252320', glow: '55 81 138', chat: '#07040e', hall: '#0a0e28' },
-  light: { base: '#f2f5fa', tile: '#ffffffc4', fg: '#122747', key: '#805a14', frame: '#f6f9ff', ink: '#122546', gold: '#764717', tool: '#2454b8', line: '#17366733', brow: '135 94 19', strip: '#dfe7fa,#fff 55%,#f4f1ea', glow: '197 215 243', chat: '#f2f5fa', hall: '#f6f9ff' },
-  parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', glow: '235 218 188', chat: '#f7f1e4', hall: '#f7e9ce' },
+  dark: { base: '#080f20', tile: '#101c31', fg: '#f2f5ff', key: '#f0d397', frame: '#041325', ink: '#faf9f4', gold: '#ffdc99', tool: '#a8c7ff', line: '#68edf73d', brow: '249 186 63', strip: '#111d37,#10141d 55%,#252320', glow: '55 81 138', chat: '#07040e' },
+  light: { base: '#f2f5fa', tile: '#ffffffc4', fg: '#122747', key: '#805a14', frame: '#f6f9ff', ink: '#122546', gold: '#764717', tool: '#2454b8', line: '#17366733', brow: '135 94 19', strip: '#dfe7fa,#fff 55%,#f4f1ea', glow: '197 215 243', chat: '#f2f5fa' },
+  parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', glow: '235 218 188', chat: '#f7f1e4' },
 });
 
-// The four skies of the rooms (public/royal337/<name>-tall.webp) reduced to 12 by 20 points: about 130 bytes each, in the document itself. A room
-// opens on the light of its own picture and the picture sharpens over it when it arrives, instead of appearing out of a flat ground. Order = the
-// frame's own data-illumination. The veils over a sky are the frame's own (royalShell2029.css .shade5 and .vista), in every light.
-const SKIES = Object.freeze([
+// The grounds of the rooms before their pictures arrive, in the document itself. Order = the frame's own data-illumination.
+// SKIES: the settled ground of a room (picture, veils and light together) in each theme, 12 by 20 points, about 90 bytes each. One small image
+// instead of the frame's five full-screen layers: the first paint is not delayed by drawing them (docs/reviews/royal-first-frame-337-20261223).
+// PICTURES: the same reduction of the picture alone, under the frame's own layers, so the real picture sharpens over its own light.
+const PICTURES = Object.freeze([
   'UklGRlgAAABXRUJQVlA4IEwAAABQAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JYgCdACB9bdVngAD+5fbzJUzPks07NDYDVN9UNtXRFbPwJKyfY6wj6fLVAQeRG63yCAAA', // palace
   'UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoMABQAPu1kqU2ppaQiMAgBMB2JYgAAW/EEZOPFjAUra04AAP7yqTshO9uhzqBT+XmYuo5lKYQrgcg7xr9w4Rymn8GW2qRl/mUV9a94BKX/cbEjt0MwmY47yCwpmtFSURAAAA==', // hall
   'UklGRk4AAABXRUJQVlA4IEIAAABwAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JQBOmUI7gBTaPheAA/uxvqgt1ZZ9+opFSuaWch3Pxg7P+OQKKbtwoAAA=', // soul
   'UklGRk4AAABXRUJQVlA4IEIAAAAQAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JYwCdMoAEccAA/u9WU/+pyzY2RnjxSJX3XVvTMhjIwhTSqnYYKyAmQAA=', // atlas
 ]);
+const SKIES = Object.freeze({
+  dark: ['UklGRlIAAABXRUJQVlA4IEYAAACQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdMoAC/MLVVaFoAP7xGzPqb5nqZxA2cINnQYCay7G1/6T+wpfXhsHp4yAA', 'UklGRkAAAABXRUJQVlA4IDQAAADwAgCdASoMABQAPrVInkmnJCKhMAgA4BaJYwC2yDBsAAD+8ijkPEOjuv7o5/DCjnfpQ8AA', 'UklGRlIAAABXRUJQVlA4IEYAAABwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZQCdMoAC9A25VAAA/u8mfUip4R++l76hr49nGAgX0Mo2yMyNXV4flyXfAAAA', 'UklGRlIAAABXRUJQVlA4IEYAAABQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwC7ABuFx9B+AAD+8RKad7FZTMINX7pvb5BB80eALq0li2OfkdvH/t5M/gAA'],
+  light: ['UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZwDG9CFrtTcKD9nD6AD+6H+MX+1b4KUOteofx4XHJIJYG07/0CwgQAA=', 'UklGRk4AAABXRUJQVlA4IEIAAACwAwCdASoMABQAPrVKnkonJCKhsAgA4BaJZwDE2Bu0vQhlUa1IAAD+1rGsEZzYHqk59PHJnq+Z6DxsrhF0ZfQAAAA=', 'UklGRkgAAABXRUJQVlA4IDwAAACQAwCdASoMABQAPrVKnkonJCKhsAgA4BaJZwC7ACFsn0bVdT2AAP7oRP0S/CIst/Rj3rkeTO/+XRhsAAA=', 'UklGRkwAAABXRUJQVlA4IEAAAABQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJZwC7ACFeWtsMAAD+4TxNnRlrRF8JTl4oUh1a/9CXcs8sdF59QAAA'],
+  parchment: ['UklGRlIAAABXRUJQVlA4IEYAAADwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdACFSlnLKkFtiL+QAAP7XFS7XFTMnbjDrBVdiNepkClqaEFAKkvELzoAA', 'UklGRlIAAABXRUJQVlA4IEYAAADQAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdACFsldD6MjLIywAA/rUVAse+qC6YQ3TN0a+GJZcEWr1c6m21bgddAAAA', 'UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASoMABQAPrVKnkonJCKhsAgA4BaJYwCw7CHfz3auKTp+Ot4AAP7XDuK7Y1cQraRqeABrp1JI2AuDFUQAAAA=', 'UklGRk4AAABXRUJQVlA4IEIAAADwAwCdASoMABQAPrVInkmnJCKhMAgA4BaJYwCdMoADTt0KZordmUsAAP7IJ1iOvi/y5I1ixmJFGp9DYsSk+8xAAAA='],
+});
 
 // Pages whose bar is not the common one: the entrance pages carry the large crown, and the cipher brings its own tool bar.
 const TALL = ':is([data-at="/"],[data-at="/2029"],[data-at="/start"])';
@@ -57,37 +63,34 @@ ${w}:is([data-first-words^=home],[data-first-words^=gematria])::before{display:n
 ${w}[data-first-words^=home] h1{padding-top:8px}${w}[data-first-words^=gematria] h1{padding-top:34px;font-size:clamp(22px,5.6vw,26px)}
 @media(max-width:980px){${w}[data-first-words^=community-chat]{padding-top:168px}}`;
 
+// Two rules worth a word (kept here, so the document does not carry it):
+// ff-crown: the frame's own crown arrives a moment after the frame. The small one stands behind it until then, and leaves so the settled crown is untouched.
+// ff-alive: a waiting page is never frozen (Operation Visibility Law). After a second the strip's lower line breathes, a cue with no invented percentage.
 export function royalFirstFrameStyle2029() {
   const tokens = Object.entries(ROYAL_FIRST_FRAME_2029).map(([preset, t]) =>
-    `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')}}`).join('') + `html{${SKIES.map((sky, i) => `--rf-sky${i}:url(data:image/webp;base64,${sky})`).join(';')}}`;
+    `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')};${SKIES[preset].map((sky, i) => `--rf-sky${i}:url(data:image/webp;base64,${sky})`).join(';')}}`).join('');
   const opening = ':is(html,html[data-theme-2029]) body .sod29-opening';
-  const f = '.sod29-first-frame', day = 'html:is([data-theme-2029="light"],[data-theme-2029="parchment"])', a = 'html body .sod29-opening-actions';
+  const f = '.sod29-first-frame', a = 'html body .sod29-opening-actions';
   return `<style data-royal-first-frame>${tokens}
 html,html body,html .r29-site-backdrop.r29-site-backdrop{background:var(--rf-base)}
 ${opening}{--o-bar:var(--reading-bar);--o-crown:var(--reading-crown);--o-reserve:calc(var(--reading-reserve) - var(--reading-bar));--o-glass:transparent;color:var(--rf-fg)}
 ${opening}${TALL}{--o-bar:106px;--o-crown:92px}
 ${opening}-bar{box-shadow:none;background:linear-gradient(var(--rf-frame),color-mix(in srgb,var(--rf-frame) 82%,transparent))}${opening}-bar::after,${opening}-dip{display:none}
 ${opening}-crown img{inset-block-start:calc((var(--o-bar) - var(--o-crown))/2);filter:drop-shadow(0 2px 5px #09042d80)}
-/* The frame's own crown arrives a moment after the frame: the small one stands behind it until then, and leaves so the settled crown is untouched. */
 html body .sod29-header-crown>img{background:url(/brand/2029/canonical-lockup-128.webp) center/contain no-repeat;animation:ff-crown 0s 6s forwards}@keyframes ff-crown{to{background-image:none}}
-${SKIES.map((_, i) => `html #root .sod29-root.royal-shell[data-illumination="${i}"] .wings .vista{background:var(--sky) center top/100% 100% no-repeat,var(--rf-sky${i}) center top/100% 100% no-repeat}`).join('')}
-${waiting()}{--ff-bg:var(--rf-frame);--ff-veil:color-mix(in srgb,var(--ff-bg) 82%,transparent);--ff-sky:var(--rf-sky3);--ff-shade:linear-gradient(0deg,var(--ff-bg),transparent 76%),radial-gradient(ellipse 26% 43% at 50% 36%,var(--ff-veil),transparent);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}
-${waiting()}>.r29-site-backdrop{background:var(--ff-bg)}
-${waiting()}>.r29-site-backdrop::before{content:"";position:absolute;inset:0;background:var(--ff-shade),linear-gradient(0deg,var(--ff-bg) 1%,transparent 28%),var(--ff-sky) center top/100% 100% no-repeat}
-${day} ${waiting()}>.r29-site-backdrop::before{opacity:.32;mix-blend-mode:multiply;background:var(--ff-shade),radial-gradient(ellipse 49% 81%,color-mix(in srgb,var(--ff-bg) 80%,transparent) 10%,transparent 90%),var(--ff-sky) center top/100% 100% no-repeat}
+${PICTURES.map((picture, i) => `html #root .sod29-root.royal-shell[data-illumination="${i}"] .wings .vista{background:var(--sky) center top/100% 100% no-repeat,url(data:image/webp;base64,${picture}) center top/100% 100% no-repeat}`).join('')}
+${waiting()}{--ff-sky:var(--rf-sky3);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}
+${waiting()}>.r29-site-backdrop{background:var(--ff-sky) center/100% 100% no-repeat}
 ${f}{display:none;color:var(--rf-ink);font:500 13px/15px Rubik,'Sod Rubik Fallback',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 ${waiting()}>${f}{display:block}
-${waiting(TALL)}{--ff-h:106px;--ff-sky:var(--rf-sky0);--ff-shade:radial-gradient(ellipse 35% 59% at 50% 38%,var(--ff-bg),var(--ff-veil) 47%,transparent 92%),linear-gradient(0deg,var(--ff-bg) 1%,transparent 56%,#02091c30)}${waiting(HOME)}{--ff-top:6px}
-${waiting(HALL)}{--ff-sky:var(--rf-sky1);--ff-bg:var(--rf-hall);--ff-shade:radial-gradient(ellipse 36% 67% at 50% 61%,var(--ff-bg) 15%,color-mix(in srgb,var(--ff-bg) 70%,transparent) 62%,transparent),linear-gradient(0deg,var(--ff-bg),#0a0d2877 48%,#09041f22)}
-${waiting(SOUL)}{--ff-sky:var(--rf-sky2);--ff-shade:linear-gradient(0deg,var(--ff-bg),transparent 65%),radial-gradient(ellipse 32% 50% at 50% 37%,color-mix(in srgb,var(--ff-bg) 70%,transparent),transparent)}
-${waiting(QUIET)}>.r29-site-backdrop{background:radial-gradient(ellipse 74% 460px at 50% 0,rgb(var(--rf-glow)/.55),transparent),var(--rf-base)}${waiting(QUIET)}>.r29-site-backdrop::before{display:none}
+${waiting(TALL)}{--ff-h:106px;--ff-sky:var(--rf-sky0)}${waiting(HOME)}{--ff-top:6px}${waiting(HALL)}{--ff-sky:var(--rf-sky1)}${waiting(SOUL)}{--ff-sky:var(--rf-sky2)}
+${waiting(QUIET)}>.r29-site-backdrop{background:radial-gradient(ellipse 74% 460px at 50% 0,rgb(var(--rf-glow)/.55),transparent),var(--rf-base)}
 ${waiting('[data-at="/community/chat"]')}>.r29-site-backdrop{background:var(--rf-chat)}
 ${waiting(OWN_BAR)}>${f} .ff-dock{display:none}
 ${f} :is(a,span){color:inherit;text-decoration:none}
 ${f} svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}
 .ff-strip{inset-block-start:var(--ff-h);left:calc((100% - var(--ff-rail))/2);width:min(100% - var(--ff-rail),760px);height:46px;transform:translateX(-50%);background:linear-gradient(105deg,var(--rf-strip));border-block:1px solid rgb(var(--rf-brow)/.56);box-shadow:0 5px 12px #0001}
-/* A waiting page is never frozen (Operation Visibility Law): after a second the strip's lower line breathes, an honest cue with no invented percentage. */
 .ff-strip::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;background:linear-gradient(90deg,transparent 8%,rgb(var(--rf-brow)),transparent 92%);opacity:0;animation:ff-alive 2.4s ease-in-out 1s infinite}
 @keyframes ff-alive{50%{opacity:1}}@media(prefers-reduced-motion:reduce){.ff-strip::after{animation:none;opacity:.6}}
 .ff-end{left:5px;inset-block-start:var(--ff-top);display:flex;direction:ltr}
