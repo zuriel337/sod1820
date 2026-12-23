@@ -27,3 +27,6 @@ export function versesForHour(hour) {
   const part = hour >= 5 && hour < 12 ? "morning" : hour >= 18 || hour < 5 ? "evening" : null;
   return [...TICKER_VERSES.filter(v => v.part && v.part === part), ...TICKER_VERSES.filter(v => !v.part)];
 }
+
+// One line about the book "Ahavat Torah" among the verses (ZURIEL 23.12.2026). A press on it leads to the taste of the book on Home, or to the book itself.
+export const TICKER_PROMO = Object.freeze({ text: "אהבת תורה · איזו אות חסרה בעמוד 40?", ref: "לגלות", after: 3, anchor: "ahavat-torah", to: "/book/ahavat-torah" });

@@ -614,6 +614,7 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   ]})});
   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, resume,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
+   h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(AhavatPromo337,{})}),
    updates,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
@@ -658,6 +659,7 @@ function PalaceReview337() {
 
 const River337=lazy(()=>import('../research/RealityRiver2029.jsx'));
 const Five337=lazy(()=>import('./DimensionFiveRow2029.jsx'));
+const AhavatPromo337=lazy(()=>import('./HomeAhavatPromo2029.jsx'));
 function Near337({id,force,children}){
  const ref=React.useRef(null),[near,set]=React.useState(!!force);
  React.useEffect(()=>{

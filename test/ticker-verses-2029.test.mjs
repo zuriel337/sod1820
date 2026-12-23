@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import React from "react";
 import Renderer, { act } from "react-test-renderer";
 import { MemoryRouter } from "react-router-dom";
-import { TICKER_VERSES, versesForHour } from "../src/components/experience2029/tickerVerses2029.js";
+import { TICKER_PROMO, TICKER_VERSES, versesForHour } from "../src/components/experience2029/tickerVerses2029.js";
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const outfile = resolve(`.test-ticker-verses-${process.pid}.mjs`);
@@ -56,4 +56,22 @@ test("the closed bar runs the verses, holds when asked, stands still under reduc
   assert.equal(root.root.findAllByProps({ className: "r16-verse" }).length, 0);
   assert.match(JSON.stringify(root.toJSON()), /11 תיעודים/);
   await act(async () => root.unmount());
+});
+
+test("the book's line runs among the verses, and a press on it goes to the book without opening the stream", async () => {
+  let root, scrolled = 0;
+  const old = globalThis.document;
+  globalThis.document = { getElementById: id => id === TICKER_PROMO.anchor ? { scrollIntoView: () => { scrolled += 1; } } : null };
+  try {
+    await act(async () => { root = Renderer.create(tree(false), { createNodeMock: () => ({ getContext: () => null }) }); });
+    const bar = () => root.root.findByProps({ className: "r16-fold" });
+    assert.equal(root.root.findAllByProps({ className: "r16-verse r16-promo" }).length, 2, "once in each copy of the line");
+    await act(async () => bar().props.onClick({ target: { closest: s => s === ".r16-promo" ? {} : null } }));
+    assert.equal(scrolled, 1);
+    assert.equal(bar().props["aria-expanded"], false);
+    await act(async () => bar().props.onClick({ target: { closest: () => null } }));
+    assert.equal(bar().props["aria-expanded"], true);
+    assert.equal(scrolled, 1);
+    await act(async () => root.unmount());
+  } finally { globalThis.document = old; }
 });
