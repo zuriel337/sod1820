@@ -2,7 +2,7 @@
 -- Task 337 (Remez community), ZURIEL 23.12.2026: "the writers updated most recently are always on top, with the date, for any community
 -- activity: a message or reply, a comment on a cipher or a post, a published cipher, and activity from the groups".
 -- Returns one row per PUBLIC writer: when they were last active and in what. Only public, already-visible material counts; no text,
--- no contact detail, no private or held item. The mail part reuses the public mail reader (its latest 40 admitted letters).
+-- no contact detail, no private or held item. The mail part uses the one list of admitted letters (apply 20261222000000 first).
 create or replace function public.community_writer_activity_v1(p_limit integer default 200)
 returns table(contributor_id uuid, contributor_slug text, contributor_name text, last_at timestamptz, last_kind text)
 language sql stable security definer set search_path to 'public','pg_temp' as $$
@@ -39,8 +39,8 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
        and cu.group_source_intake_public is true and cu.status in ('live','private') and cu.page_only is false
        and (cu.expires_at is null or cu.expires_at > now())
     union all
-    select w.id, m.created_at, 'mail'
-      from public.community_mail_arrivals_v1(40, null) m join w on w.slug = m.contributor_slug
+    select w.id, m.received_at, 'mail'
+      from public.community_mail_admitted_v1() m join w on w.slug = m.slug
   )
   select w.id, w.slug, w.display_name, x.at, x.kind
     from (select distinct on (cid) cid, at, kind from acts where at <= now() order by cid, at desc) x
@@ -50,7 +50,6 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
 $$;
 revoke all on function public.community_writer_activity_v1(integer) from public;
 grant execute on function public.community_writer_activity_v1(integer) to anon, authenticated, service_role;
--- ROLLBACK: drop function public.community_writer_activity_v1(integer);
 
 -- ZURIEL 23.12.2026: the community counter is one number of ALL messages, new ones included, with no words. The historic snapshot (134,856,
 -- up to 31.10.2026) is in the client; this counts what came after it and is visible today: messages, replies and comments, the public group
@@ -66,22 +65,26 @@ returns bigint language sql stable security definer set search_path to 'public',
             or (r.origin = 'els' and exists (select 1 from public.els_records e where e.id::text = r.target_id::text
                  and e.visibility = 'public' and (e.status = 'published' or e.self_published is true))))
   ) + (
+    -- the group messages the community readers show: same proof, hold, text and profile rules; a bare media placeholder counts only when its
+    -- picture has a public copy
     select count(*) from public.channel_update_group_proof g
       join public.channel_updates cu on cu.id = g.update_id and cu.channel = g.channel
       join public.channel_ingest_sources s on s.id = g.source_id and s.channel = g.channel and s.enabled is true
            and coalesce(s.intake_mode,'') <> 'off' and s.chat_id = g.group_chat_id and s.chat_id like '%@g.us'
      where s.channel in ('torat-haremez','gilui-yomi','ki-la-hamelucha-gematria')
        and g.held_at is null and g.identity_basis in ('verified_phone_unique','unverified')
+       and cu.source = 'auto' and cu.ext_msg_id = g.ext_msg_id and cu.ext_msg_id !~ '^mail_'
        and cu.group_source_intake_public is true and cu.status in ('live','private') and cu.page_only is false
        and (cu.expires_at is null or cu.expires_at > now()) and length(btrim(coalesce(cu.text,''))) > 0
+       and cu.text !~* '(vcard|begin:vcard|wa\.me/|chat\.whatsapp\.com)'
+       and (btrim(cu.text) not in ('📷 עדכון','🎬 עדכון וידאו')
+            or exists (select 1 from public.group_source_public_media m where m.update_id = g.update_id))
+     and not exists (select 1 from public.contributors h where h.id in (g.identity_contributor_id, cu.contributor_id)
+          and (h.active is not true or h.merged_into is not null or h.locked is true or coalesce(h.dossier_settings->>'visibility','') = 'private'))
   ) + (
-    select count(distinct coalesce(e.message_id, e.id::text)) from public.inbound_emails e
-      join public.contributors c on lower(c.email) = lower(e.from_email)
-     where coalesce(e.meta->>'privacy_exclude','false') <> 'true' and c.active is true and c.merged_into is null
-       and c.locked is not true and coalesce(c.dossier_settings->>'mail_public_enabled','false') = 'true'
-       and coalesce(c.dossier_settings->>'visibility','') <> 'private'
+    select count(*) from public.community_mail_admitted_v1()
   );
 $$;
 revoke all on function public.community_new_message_count_v1() from public;
 grant execute on function public.community_new_message_count_v1() to anon, authenticated, service_role;
--- ROLLBACK: drop function public.community_new_message_count_v1();
+-- ROLLBACK: ROLLBACK_20261223000000_community_writer_activity_v1.sql (both functions).

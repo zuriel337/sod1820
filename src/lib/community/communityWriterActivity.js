@@ -1,6 +1,7 @@
 // Who was active last in the community, for the writers lists. The server reader counts every public activity (messages, replies,
-// cipher and post comments, published ciphers, group messages, mail). Before it exists in the database the lists keep their own order.
-export const WRITER_ACTIVITY_READER = "community_writer_activity_v1";
+// cipher and post comments, published ciphers, group messages, mail). Before it exists in the database
+// (PGRST202) the lists keep their own order.
+export const WRITER_ACTIVITY_READER_RPC = "community_writer_activity_v1";
 export const ACTIVITY_LABELS = Object.freeze({
   message: "הודעה בקהילה", reply: "תגובה", cipher_comment: "תגובה לצופן", post_comment: "תגובה לפוסט",
   cipher: "צופן חדש", group: "הודעה בקבוצה", mail: "מייל", stream: "עדכון",
@@ -18,7 +19,7 @@ export function activityBySlug(rows) {
 
 export async function readWriterActivity(client, { signal } = {}) {
   if (typeof client?.rpc !== "function") return new Map();
-  let query = client.rpc(WRITER_ACTIVITY_READER, { p_limit: 500 });
+  let query = client.rpc(WRITER_ACTIVITY_READER_RPC, { p_limit: 500 });
   if (signal && query.abortSignal) query = query.abortSignal(signal);
   const { data, error } = await query;
   return error ? new Map() : activityBySlug(data);

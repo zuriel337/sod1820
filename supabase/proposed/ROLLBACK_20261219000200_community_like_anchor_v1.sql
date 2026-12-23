@@ -1,5 +1,5 @@
 -- ROLLBACK PROPOSAL ONLY · NOT APPLIED. Needs ZURIEL's explicit approval (CLAUDE.md §0.4). Undoes 20261219000200_community_like_anchor_v1_PROPOSAL.sql.
--- Not run anywhere yet, not even on a fixture.
+-- Run on a throwaway local Postgres on 23.12.2026 (scripts/run-community-package-337-sql-test.sh); never on the live project.
 -- Anchors created meanwhile are kept: retiring them removes likes and is a separate owner decision (the last lines of the proposal).
 begin;
 drop function if exists public.community_anchor_merge_v1(text, text);

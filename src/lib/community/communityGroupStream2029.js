@@ -135,12 +135,12 @@ export function sourceReturnHref(item) {
   return "/community/chat?review=groups&occurrence="+encodeURIComponent(path)+"#groups/"+path;
 }
 
-// The community reader adds, to the World writers, single group messages the owner approved (status live). Before it exists in the
+// The community reader adds, to the World writers, every proven message of the public source groups. Before it exists in the
 // database (PGRST202 / 404) the World reader answers alone.
-export const COMMUNITY_GROUP_READER = "community_group_source_arrivals_v1";
+export const COMMUNITY_GROUP_READER_RPC = "community_group_source_arrivals_v1";
 async function groupsPage(client,before) {
   const args = {p_limit:40,p_before:before ?? null};
-  let response = await client.rpc(COMMUNITY_GROUP_READER,args);
+  let response = await client.rpc(COMMUNITY_GROUP_READER_RPC,args);
   if (response.error && (response.error.code === "PGRST202" || response.status === 404)) response = await client.rpc(WORLD_GROUP_SOURCE_READER,args);
   if (response.error || !Array.isArray(response.data)) throw Error("group page unavailable");
   const cursor = groupCursor(response.data,before);

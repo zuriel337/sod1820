@@ -66,6 +66,8 @@ jobs:
       - name: Public capability metadata and Community reader acceptance
         run: node --test test/public-launch-seo-gates.test.mjs test/post-comments-2029.test.mjs src/lib/community/communityArchive.test.js src/lib/community/communityRefresh.test.js src/lib/reactionMutation.test.js
       - run: node --test src/lib/research/worldGroupSource.test.js
+      - name: Community, Now and treasury contracts (337)
+        run: node --test test/community-group-stream-337.test.mjs test/community-discussion-337.test.mjs test/community-stats-337.test.mjs test/community-sql-package-337.test.mjs test/reality-treasury-2029.test.mjs test/world-realm-2029.test.mjs
       - name: Group source v3 real HTTP role acceptance on disposable fixtures
         run: bash scripts/test-world-group-source-http.sh
       - run: node scripts/test-2029-system-frame.mjs

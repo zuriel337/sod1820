@@ -35,8 +35,9 @@ language sql stable security definer set search_path to 'public','pg_temp' as $$
      and cu.text is not null and length(btrim(cu.text)) > 0
      and btrim(cu.text) not in ('📷 עדכון','🎬 עדכון וידאו')   -- a bare media placeholder says nothing without its picture
      and cu.text !~* '(vcard|begin:vcard|wa\.me/|chat\.whatsapp\.com)'
-     and (c.id is null or (c.active is true and c.merged_into is null and c.locked is not true
-          and coalesce(c.dossier_settings->>'visibility','') <> 'private'))
+     -- a message tied to a private, locked, inactive or merged profile stays out, also when its proof did not verify that writer
+     and not exists (select 1 from public.contributors h where h.id in (g.identity_contributor_id, cu.contributor_id)
+          and (h.active is not true or h.merged_into is not null or h.locked is true or coalesce(h.dossier_settings->>'visibility','') = 'private'))
      -- the rows the World reader already returns are not repeated
      and not coalesce(c.slug in ('tzvi-opoc','yaniv-levi','shachar-kandro','shimon-haimov')
           and c.dossier_settings->>'general_feed_enabled' = 'true' and (g.text_only is true or exists (
@@ -49,4 +50,4 @@ revoke all on function public.community_group_source_arrivals_v1(integer, timest
 grant execute on function public.community_group_source_arrivals_v1(integer, timestamptz) to anon, authenticated, service_role;
 -- Text only here; media for the extra writers needs the same group_source_public_media + publishable gate (follow-up).
 -- Emails: no function needed for the admin view (inbound_emails already has inbound_admin_read, RLS admin only).
--- ROLLBACK: drop function public.community_group_source_arrivals_v1(integer, timestamptz);
+-- ROLLBACK: ROLLBACK_20261219000000_community_group_source_arrivals_v1.sql
