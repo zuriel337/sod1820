@@ -219,14 +219,13 @@
   {
    "id": "nav.els",
    "shown": "ELS · הצופן התנ״כי",
-   "name": "ELS · הצופן התנ״כי · בבנייה",
+   "name": "ELS · הצופן התנ״כי",
    "textKey": "action.nav.els",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "desktop",
    "opens": "page",
    "inside": null,
-   "closed": true,
-   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"els\"])"
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"els\"])"
   },
   {
    "id": "nav.issue",
@@ -4370,7 +4369,8 @@
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/system-feed-public-sources-2029.test.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -4445,7 +4445,8 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
