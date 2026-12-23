@@ -195,17 +195,6 @@
    "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"calculator\"])"
   },
   {
-   "id": "nav.number",
-   "shown": "דף המספר",
-   "name": "דף המספר",
-   "textKey": "action.nav.number",
-   "owner": "src/components/experience2029/SystemFrame2029.jsx",
-   "on": "desktop",
-   "opens": "panel",
-   "inside": null,
-   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"number\"])"
-  },
-  {
    "id": "nav.books",
    "shown": "ספרים ומקורות",
    "name": "ספרים ומקורות · בבנייה",

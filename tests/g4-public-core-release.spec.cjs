@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
-const { expectCalculatorWindow, openNumberWindow, frameAction } = require('./fixtures/palace-number-window.cjs');
+const { expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction } = require('./fixtures/palace-number-window.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 const CLOSED_FLAGS = [
@@ -150,17 +150,9 @@ test('Number navigation requires an explicit value and opens its same full page 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
-    await expect(search).toBeVisible();
-    await expect(search.getByRole('textbox', { name: 'חיפוש' })).toHaveValue('');
-    await expect(page.locator('[data-number-core-root]')).toHaveCount(0);
-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('1820');
-    await search.getByRole('button', { name: 'בדוק', exact: true }).click();
-    // ZURIEL 22.12.2026: a number opens the one calculator window on its leading exact expression; the Number window is one press inside it.
-    await expectCalculatorWindow(page, { value: 1820 });
-    const drawer = await openNumberWindow(page);
+    // ZURIEL 23.12.2026: "דף המספר" is out of the menu until the page is finished; a number is typed through גימטריה in the bottom bar.
+    await expect(page.getByRole('button', { name: 'דף המספר', exact: true })).toHaveCount(0);
+    const drawer = await openNumberFromBar(page, 1820);
     await expect(drawer.locator('[data-number-core-root="1820"]')).toBeVisible({ timeout: 30_000 });
     await drawer.getByRole('button', { name: 'פתח דף מלא ↗', exact: true }).click();
     await expect(page).toHaveURL(/\/2029\/number\/1820$/);
@@ -181,13 +173,7 @@ test('site search stays separate and a phrase in the Number drawer opens its cal
     await expect(siteSearch.getByRole('combobox', { name: 'מה מחפשים?' })).toBeVisible();
     await expect(siteSearch.locator('.sod29-number-drawer2029')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('שלום');
-    await search.getByRole('button', { name: 'בדוק' }).click();
-    await expectCalculatorWindow(page, { value: 376, expression: 'שלום' });
-    const drawer = await openNumberWindow(page);
+    const drawer = await openNumberFromBar(page, 'שלום');
     await expect(drawer.locator('.sod29-number-core2029-root b')).toHaveText('376', { timeout: 30_000 });
     await drawer.getByRole('button', { name: 'פתח דף מלא ↗' }).click();
     const focusedNumber = `${BASE}/2029/number/376?focus=${encodeURIComponent('שלום')}&method=${encodeURIComponent('רגיל')}`;
