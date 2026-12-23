@@ -41,7 +41,7 @@ export async function analyze({ subject, kind = "number", engine, fast = true, a
   // nothing is logged for style learning, and the result is an envelope {ok, analysis, evidence} | {ok:false, error}.
   if (nameReading) return getAiAnalysis({ kind, again, surface, nameReading });
   // numberReading:{subject,request} → the number page ("number-ai-v1"): a closed structured request, the server builds the facts itself; same envelope.
-  if (numberReading) return getAiAnalysis({ kind: "number", again, surface, numberReading, ...(long ? { long: true } : {}) });
+  if (numberReading) return getAiAnalysis({ kind: "number", again, surface, numberReading });
   const factsStr = facts || buildAiFacts({ subject, methods, parallels, pair, userGoal, note });
   // persistAnalysis:false → private surfaces (a person's name) skip the style-learning log; undefined → getAiAnalysis' default (true).
   // long: the existing server mode (full, deeper reading; higher output cap). Sent only when the caller asks for it; inert otherwise.

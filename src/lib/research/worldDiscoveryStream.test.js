@@ -122,7 +122,10 @@ test("2029 World and bottom share the same source reader; legacy WhatsApp/privat
   assert.doesNotMatch(frame, /className="sod29-feed-chip"/);
   assert.match(frame, /<GlobalLivingRibbon2029 \/>/);
   assert.doesNotMatch(frame, /<GlobalLivingRibbon2029[^>]*feed=\{/);
-  assert.match(frame, /<NowPublications2029 feed=\{feed\}/);
+  const now = readFileSync(new URL("../../components/experience2029/NowPublications2029.jsx", import.meta.url), "utf8");
+  assert.match(frame, /import\("\.\/NowPublications2029\.jsx"\)\.then\(module => \(\{ default: module\.AttentionProjection/);
+  assert.match(now, /export function AttentionProjection\(\{[^}]*\bfeed\b[^}]*\}\)[\s\S]*?<NowPublications2029 feed=\{feed\}/);
+  assert.doesNotMatch(now, /watchWorldDiscoveryStream\(|useSystemFeed2029\(/);
   // ZURIEL temporarily hid the source Companion site-wide. The same public
   // reader still serves Now; the approved static renewal notice has no feed
   // dependency. Context is independently mounted.

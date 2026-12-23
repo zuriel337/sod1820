@@ -35,6 +35,7 @@ const SITE = "https://sod1820.co.il";
 //   closed503   a feature area that is closed only until it reopens soon (publicTemporarilyClosed): 503 + Retry-After, X-Robots-Tag "index, follow, max-image-preview:large"
 //               (kept in the index on purpose, #1236); the only kind allowed to be indexable with a non-200 status
 //   account     200, "noindex, nofollow, noarchive", the release table says account, canonical /login
+//   flag        a page that follows its live lock: with no readable "open" row it answers 200, "noindex, follow", canonical as given
 //   missing     404, noindex
 //   redirect    308 to `to`, then the target answers as `then`
 //   item        one item of a collection: no rows -> 404 noindex; source unavailable -> 503 noindex (never an indexable error)
@@ -91,8 +92,8 @@ const DECISIONS = {
   "/languages": { kind: "item" },
   "/research": { kind: "redirect", to: "/findings", then: { kind: "index" } },
   "/findings": { kind: "index" },
-  "/heichal": { kind: "account" },
-  "/היכל": { kind: "account" },
+  "/heichal": { kind: "flag", canonical: "/heichal", note: "open to the public by lock_heichal since 22.12.2026; open is covered by test/hall-search-share-337.test.mjs" },
+  "/היכל": { kind: "flag", canonical: "/heichal", note: "same page, Hebrew address" },
 
   "/login": { kind: "account" },
   "/auth/callback": { kind: "account" },
@@ -190,6 +191,10 @@ function expectDocument(label, a, d, route, mode) {
       check(label, a.title && !NOT_FOUND_TITLE.test(a.title), `title "${a.title}" is empty or a not-found title`);
       break;
     }
+    case "flag":
+      check(label, a.status === 200 && a.robots === "noindex, follow", `lock row missing or unreadable: want 200 "noindex, follow", got ${a.status} "${a.robots}"`);
+      check(label, a.canonical === want, `canonical ${a.canonical} != ${want}`);
+      break;
     case "missing":
       check(label, a.status === 404 && a.robots === NOINDEX_ALL, `want 404 "${NOINDEX_ALL}", got ${a.status} "${a.robots}"`);
       break;

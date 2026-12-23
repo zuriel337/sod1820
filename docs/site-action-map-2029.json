@@ -2,6 +2,436 @@
  "as_of": "2026-11-30",
  "capability_evidence": "docs/system-map-gate.md#capability-check",
  "source": "src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed",
+ "frame_actions": [
+  {
+   "id": "menu.open",
+   "shown": "",
+   "name": "פתח ניווט",
+   "textKey": "action.menu.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "phone",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-mobile-menu-trigger"
+  },
+  {
+   "id": "home.open",
+   "shown": "",
+   "name": "SOD1820 · בית",
+   "textKey": "action.home.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-crown"
+  },
+  {
+   "id": "search.open",
+   "shown": "",
+   "name": "חיפוש באתר",
+   "textKey": "action.search.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-search"
+  },
+  {
+   "id": "display.open",
+   "shown": "תצוגה ונגישות",
+   "name": "תצוגה ונגישות",
+   "textKey": "action.display.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .rs-display"
+  },
+  {
+   "id": "surprise.open",
+   "shown": "",
+   "name": "הפתיעו אותי",
+   "textKey": "action.surprise.open",
+   "owner": "src/components/experience2029/RoyalShellBar2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .rs-die"
+  },
+  {
+   "id": "personal.open",
+   "shown": "התחברות",
+   "name": "התחברות לאזור האישי",
+   "textKey": "action.personal.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-workspace"
+  },
+  {
+   "id": "here.open",
+   "shown": "כאן",
+   "name": "כאן · בבנייה · למנהל בלבד",
+   "textKey": "action.here.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-command-island .sod29-dock-here"
+  },
+  {
+   "id": "gematria.open",
+   "shown": "גימטריה",
+   "name": "גימטריה · מספר, ביטוי ושיטות חישוב",
+   "textKey": "action.gematria.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island .sod29-dock-gimatria"
+  },
+  {
+   "id": "raziel.open",
+   "shown": "רזיאל",
+   "name": "רזיאל · בבנייה",
+   "textKey": "action.raziel.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-command-island .sod29-raziel-orb"
+  },
+  {
+   "id": "now.open",
+   "shown": "עכשיו",
+   "name": "עכשיו",
+   "textKey": "action.now.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island button:has([data-icon-name=\"now\"])"
+  },
+  {
+   "id": "more.open",
+   "shown": "עוד",
+   "name": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+   "textKey": "action.more.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island button:has([data-icon-name=\"tools\"])"
+  },
+  {
+   "id": "nav.home",
+   "shown": "בית",
+   "name": "בית",
+   "textKey": "action.nav.home",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"home\"])"
+  },
+  {
+   "id": "nav.world",
+   "shown": "העולם · בשיפוצים",
+   "name": "העולם · בשיפוצים",
+   "textKey": "action.nav.world",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"world\"])"
+  },
+  {
+   "id": "nav.heichal",
+   "shown": "היכל",
+   "name": "היכל",
+   "textKey": "action.nav.heichal",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": "release",
+   "hook": ".sod29-sidebar .sod29-nav :is(a,button):has([data-icon-name=\"heichal\"])"
+  },
+  {
+   "id": "nav.posts",
+   "shown": "פוסטים",
+   "name": "פוסטים",
+   "textKey": "action.nav.posts",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"posts\"])"
+  },
+  {
+   "id": "nav.community",
+   "shown": "קהילה",
+   "name": "קהילה",
+   "textKey": "action.nav.community",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"community\"])"
+  },
+  {
+   "id": "nav.calculator",
+   "shown": "מחשבון גימטריה",
+   "name": "מחשבון גימטריה",
+   "textKey": "action.nav.calculator",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"calculator\"])"
+  },
+  {
+   "id": "nav.books",
+   "shown": "ספרים ומקורות",
+   "name": "ספרים ומקורות · בבנייה",
+   "textKey": "action.nav.books",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"books\"])"
+  },
+  {
+   "id": "nav.study",
+   "shown": "בית המדרש",
+   "name": "בית המדרש",
+   "textKey": "action.nav.study",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"study\"])"
+  },
+  {
+   "id": "nav.els",
+   "shown": "ELS · הצופן התנ״כי",
+   "name": "ELS · הצופן התנ״כי",
+   "textKey": "action.nav.els",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"els\"])"
+  },
+  {
+   "id": "nav.issue",
+   "shown": "",
+   "name": "דווח על בעיה",
+   "textKey": "action.nav.issue",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-rail-utilities button:has([data-icon-name=\"issue\"])"
+  },
+  {
+   "id": "nav.personal",
+   "shown": "",
+   "name": "האזור האישי שלי",
+   "textKey": "action.nav.personal",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-sidebar-workspace"
+  },
+  {
+   "id": "nav.all",
+   "shown": "",
+   "name": "פתח את כל מדורי האתר",
+   "textKey": "action.nav.all",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": null,
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-rail-toggle"
+  },
+  {
+   "id": "more.share",
+   "shown": "שיתוף מה שמוצג כאן",
+   "name": "שיתוף מה שמוצג כאן",
+   "textKey": "action.more.share",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"share\"]"
+  },
+  {
+   "id": "more.number",
+   "shown": "גימטריה",
+   "name": "גימטריה",
+   "textKey": "action.more.number",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"number\"]"
+  },
+  {
+   "id": "more.search",
+   "shown": "חיפוש בכל האתר",
+   "name": "חיפוש בכל האתר",
+   "textKey": "action.more.search",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"search\"]"
+  },
+  {
+   "id": "more.actions",
+   "shown": "פעולות",
+   "name": "פעולות",
+   "textKey": "action.more.actions",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"actions\"]"
+  },
+  {
+   "id": "more.tools",
+   "shown": "כלים",
+   "name": "כלים",
+   "textKey": "action.more.tools",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"tools\"]"
+  },
+  {
+   "id": "more.personal",
+   "shown": "כניסה",
+   "name": "כניסה",
+   "textKey": "action.more.personal",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"personal\"]"
+  },
+  {
+   "id": "more.display",
+   "shown": "תצוגה ונגישות",
+   "name": "תצוגה ונגישות",
+   "textKey": "action.more.display",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] button:has([data-icon-name=\"settings\"])"
+  },
+  {
+   "id": "now.world",
+   "shown": "בעולם",
+   "name": "עכשיו · בעולם",
+   "textKey": "action.now.world",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "hook": "[role=dialog] .sod29-now-tab.is-world"
+  },
+  {
+   "id": "now.mine",
+   "shown": "בשבילי",
+   "name": "עכשיו · בשבילי",
+   "textKey": "action.now.mine",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "hook": "[role=dialog] .sod29-now-tab.is-me"
+  },
+  {
+   "id": "now.raziel",
+   "shown": "רזיאל · נעול",
+   "name": "עכשיו · רזיאל · נעול",
+   "textKey": "action.now.raziel",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "closed": true,
+   "hook": "[role=dialog] .sod29-now-tab.is-rz"
+  },
+  {
+   "id": "research.save",
+   "shown": "שמירה",
+   "name": "שמירה לאזור האישי",
+   "textKey": "action.research.save",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 [data-save-action=\"save\"]"
+  },
+  {
+   "id": "research.add",
+   "shown": "למחקר",
+   "name": "למחקר",
+   "textKey": "action.research.add",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 button:has([data-icon-name=\"research\"])"
+  },
+  {
+   "id": "research.pin",
+   "shown": "הצמדה",
+   "name": "הצמדה",
+   "textKey": "action.research.pin",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 > button[aria-pressed]:not(:has([data-icon-name]))"
+  },
+  {
+   "id": "research.share",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.research.share",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 .sod29-finding-share-button"
+  },
+  {
+   "id": "research.calculator",
+   "shown": "מחשבון",
+   "name": "מחשבון",
+   "textKey": "action.research.calculator",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 [data-research-calculator]"
+  }
+ ],
  "routes": [
   {
    "path": "/2029",
@@ -121,6 +551,7 @@
     "ביטול",
     "ביטול מעקב",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -324,6 +755,7 @@
     "ביטול ↶",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החזר את המקורות למקומם",
     "החלפת התוכן",
@@ -385,8 +817,7 @@
     "צבע כחול",
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
-    "קו תחתון",
-    "רגיל"
+    "קו תחתון"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -437,8 +868,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -504,8 +961,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -669,19 +1152,33 @@
    ],
    "buttons": [
     "×",
+    "גלילה ימינה",
+    "גלילה שמאלה",
+    "המשך עם החתך בהיכל",
     "הצגת ממצאים למספר",
     "חזרה למקור שנבחר בטופיק",
+    "חלונית המספר",
+    "חפש",
     "חפש ✦",
+    "טעינה חוזרת של השיטות",
+    "טען ביטויים נוספים",
+    "מעבדת הגימטריה בהיכל",
+    "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
     "נסה שוב",
     "נסה שוב את השיטות",
     "סגור פירוט שיטה",
     "סגירה",
     "סנכרון מחדש ושמירה",
+    "עוד ביטויים",
     "פינוי ושמירה",
+    "פסוקים נוספים",
     "פתח דף מלא ↗",
     "שמירה וחידוש",
     "תלת־ממד",
     "↩ חזרה להתכנסות",
+    "▱ שמירת נקודת חזרה",
+    "◉ כניסה לעולם ←",
+    "◎ לעולם ולמחקר",
     "🗺 עולם"
    ],
    "tests": [
@@ -789,6 +1286,7 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הבא",
+    "הגדלת תמונת השיתוף",
     "המשך בהיכל",
     "העתק קישור",
     "הפעל התראות",
@@ -802,6 +1300,7 @@
     "נסו שוב",
     "סגור",
     "סגור תמונה",
+    "סגירה",
     "פתיחת קשרי העץ של הציר",
     "רישום המכשיר הזה",
     "רענון הגלריות",
@@ -899,12 +1398,41 @@
    ],
    "buttons": [
     "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
     "מה מסתתר בשם שלך?",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
     "סגור השוואה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -1068,6 +1596,7 @@
     "אימוג׳ים",
     "איפוס",
     "ביטול",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -1079,6 +1608,7 @@
     "ניקוי הסינון",
     "ניקוי עיצוב",
     "נסו שוב",
+    "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -1182,10 +1712,21 @@
    ],
    "buttons": [
     "+ הוספת שם להשוואה",
+    "×",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזרה לחישוב",
+    "ניקוי השדה",
     "נסה שוב",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "שתף",
     "שתף כתמונה",
+    "תצוגה ונגישות",
+    "✦ שאל את רזיאל",
     "💡 הצע שם מתאים",
     "📸 שתף כתמונה",
     "🔮 קבל סיכום מחקר — בכמה שורות ←"
@@ -1201,8 +1742,8 @@
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-middleware-entry.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs",
+    "test/public-reading-middleware-entry.test.mjs"
    ]
   },
   {
@@ -1233,9 +1774,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1276,9 +1819,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1316,9 +1861,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1357,9 +1904,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1400,9 +1949,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1439,9 +1990,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1481,9 +2034,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1522,9 +2077,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1562,9 +2119,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1611,9 +2170,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1650,9 +2211,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1734,6 +2297,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -1784,6 +2348,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -1801,9 +2366,7 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה",
-    "שמור ופרסם את הצופן",
-    "שתף"
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/first-words-2029.test.mjs",
@@ -1886,6 +2449,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -1936,6 +2500,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -1953,9 +2518,7 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה",
-    "שמור ופרסם את הצופן",
-    "שתף"
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/royal-connected-assets-2029.test.mjs"
@@ -2251,6 +2814,7 @@
     "ביטול ↶",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "החזר את המקורות למקומם",
     "החלפת התוכן",
     "הנוסח המאושר",
@@ -2290,6 +2854,7 @@
     "שתף",
     "שתף כתמונה",
     "← כל הפוסט",
+    "◎ פתח את האזור שלי",
     "✕",
     "✕ סגירה"
    ],
@@ -2601,12 +3166,41 @@
    ],
    "buttons": [
     "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
     "מה מסתתר בשם שלך?",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
     "סגור השוואה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -2695,9 +3289,11 @@
    ],
    "buttons": [
     "×",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "מה מסתתר בשם שלך?",
     "סגור השוואה",
+    "סגירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
@@ -2787,9 +3383,40 @@
     "users.update"
    ],
    "buttons": [
+    "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
+    "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ שאל את רזיאל"
    ],
    "tests": [
@@ -3124,6 +3751,7 @@
     "גימטריה",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "היכנס לתוך הקובייה",
     "המשך בהיכל",
     "העתק קישור",
@@ -3163,6 +3791,7 @@
     "סגור",
     "סגור השוואה",
     "סגור תמונה",
+    "סגירה",
     "סגירת חלונית הפרטים",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
@@ -3290,6 +3919,7 @@
     "78",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "הצגת ממצאים למספר",
     "הקודם",
@@ -3301,6 +3931,7 @@
     "נפתלי בנט",
     "סגור",
     "סגור תמונה",
+    "סגירה",
     "פתיחת קשרי העץ של הציר",
     "רגיל",
     "שתף",
@@ -3358,8 +3989,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -3425,8 +4082,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -3532,12 +4215,41 @@
    ],
    "buttons": [
     "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
     "מה מסתתר בשם שלך?",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
     "סגור השוואה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
@@ -3662,7 +4374,8 @@
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/system-feed-public-sources-2029.test.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -3720,6 +4433,7 @@
    ],
    "buttons": [
     "ביטול מעקב",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "הפעל התראות",
     "למקור ולהקשר",
@@ -3727,6 +4441,7 @@
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "נסו שוב",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -3735,7 +4450,8 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -3881,8 +4597,8 @@
     "test/final-preparation-control-plane.test.mjs",
     "test/final-preparation-newsletter-invite.browser.mjs",
     "test/guest-newsletter-restoration-20261115.browser.mjs",
-    "test/marketing-browser-2029.browser.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs"
+    "test/hall-search-share-337.test.mjs",
+    "test/marketing-browser-2029.browser.mjs"
    ]
   },
   {
@@ -4032,6 +4748,7 @@
     "ביטול",
     "ביטול מעקב",
     "הבא",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -4047,6 +4764,7 @@
     "נסו שוב",
     "סגור",
     "סגור תמונה",
+    "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -4299,6 +5017,7 @@
     "ביטול ↶",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "החזר את המקורות למקומם",
     "החלפת התוכן",
     "הנוסח המאושר",
@@ -4341,6 +5060,7 @@
     "שתף כתמונה",
     "תלת־ממד",
     "← כל הפוסט",
+    "◎ פתח את האזור שלי",
     "✕",
     "✕ סגירה"
    ],
@@ -4466,6 +5186,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -4516,6 +5237,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
@@ -4533,9 +5255,7 @@
     "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
     "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות",
-    "שורות קודמות",
-    "שחזר טיוטה"
+    "שורות הבאות"
    ],
    "tests": [
     "test/ahavat-book-prototype-2029.test.mjs",
@@ -4637,6 +5357,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -4687,6 +5408,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
@@ -4704,9 +5426,7 @@
     "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
     "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות",
-    "שורות קודמות",
-    "שחזר טיוטה"
+    "שורות הבאות"
    ],
    "tests": [
     "test/ahavat-book-prototype-2029.test.mjs",
@@ -5037,6 +5757,10 @@
     "users.update"
    ],
    "buttons": [
+    "×",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "קשרים מצומת המספר המתועד",
     "תלת־ממד",
     "✦ רזיאל",
@@ -5055,7 +5779,7 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/footer-2029.test.mjs",
     "test/g3-client-correlation.test.mjs",
-    "test/heichal-scripture-capabilities.test.mjs"
+    "test/hall-search-share-337.test.mjs"
    ]
   },
   {
@@ -5142,6 +5866,10 @@
     "users.update"
    ],
    "buttons": [
+    "×",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "קשרים מצומת המספר המתועד",
     "תלת־ממד",
     "✦ רזיאל",
@@ -5159,8 +5887,8 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/g3-client-correlation.test.mjs",
-    "test/heichal-scripture-capabilities.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-search-share-337.test.mjs",
+    "test/heichal-scripture-capabilities.test.mjs"
    ]
   },
   {
@@ -5212,6 +5940,7 @@
    "buttons": [
     "אימות זהות",
     "האזור האישי",
+    "הארמון שלי",
     "המשך מהמסלול השמור",
     "התחברות",
     "התחברות לאזור האישי",
@@ -5287,6 +6016,7 @@
    "buttons": [
     "אימות זהות",
     "האזור האישי",
+    "הארמון שלי",
     "המשך מהמסלול השמור",
     "התחברות",
     "התחברות לאזור האישי",
@@ -5376,6 +6106,7 @@
     "אימות חשבון",
     "ביטול",
     "ביטול מעקב",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -5388,6 +6119,7 @@
     "ניסיון נוסף",
     "ניקוי עיצוב",
     "נסו שוב",
+    "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -5563,13 +6295,26 @@
     "&#8249;",
     "&#8250;",
     "×",
+    "גלילה ימינה",
+    "גלילה שמאלה",
     "הבא",
+    "הגדלת תמונת השיתוף",
     "המשך בהיכל",
+    "המשך עם החתך בהיכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "הצגת ממצאים למספר",
     "הקודם",
+    "חזרה לחישוב",
     "חזרה למקור שנבחר בטופיק",
+    "חלונית המספר",
+    "חפש",
     "חפש ✦",
+    "טעינה חוזרת של השיטות",
+    "טען ביטויים נוספים",
+    "מעבדת הגימטריה בהיכל",
+    "ניקוי השדה",
+    "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
     "נסה שוב",
     "נסה שוב את השיטות",
     "סגור",
@@ -5577,15 +6322,22 @@
     "סגור תמונה",
     "סגירה",
     "סנכרון מחדש ושמירה",
+    "עוד ביטויים",
     "פינוי ושמירה",
+    "פסוקים נוספים",
     "פתח דף מלא ↗",
     "שמירה וחידוש",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
     "↩ חזרה להתכנסות",
+    "▱ שמירת נקודת חזרה",
+    "◉ כניסה לעולם ←",
+    "◎ לעולם ולמחקר",
     "✕",
     "✕ סגירה",
+    "✦ שאל את רזיאל",
     "🗺 עולם"
    ],
    "tests": [
@@ -5864,7 +6616,7 @@
     "test/public-reading-release-2029.test.mjs",
     "test/raziel-canonical-navigation-actions.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/royal-integration-337.test.mjs"
    ]
   },
   {
@@ -6864,8 +7616,8 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/name-reading-server-2029.test.mjs"
+    "test/gematria-clickable-browser-2029.browser.mjs",
+    "test/home-preview-binding-hosted-2029.browser.mjs"
    ]
   },
   "fn_method_value": {
@@ -7516,6 +8268,7 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-home-dock-2029.browser.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
@@ -7705,14 +8458,14 @@
     "/2029/me/:module"
    ],
    "tests": [
+    "test/admin-home-dock-2029.browser.mjs",
     "test/community-message-actions-2029.browser.py",
     "test/community-reading-continuity.browser.py",
     "test/follow-center-data-2029.browser.py",
     "test/personal-attention-badge-2029.test.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/personal-replies-community-2029.browser.py",
-    "test/qa-prod-definitions.test.mjs",
-    "test/writer-personal-chain-2029.browser.py"
+    "test/qa-prod-definitions.test.mjs"
    ]
   },
   "push_subscription_delete_v1": {
@@ -8511,49 +9264,49 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 140
+   "buttonLabels": 141
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 33,
    "tableWrites": 31,
-   "buttonLabels": 125
+   "buttonLabels": 127
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 82
+   "buttonLabels": 236
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 148
+   "buttonLabels": 168
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 132
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
    "rpcs": 71,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 110
   },
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 27,
    "tableWrites": 5,
-   "buttonLabels": 11
+   "buttonLabels": 13
   },
   "ciphers": {
    "routes": 4,
@@ -8581,7 +9334,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 23,
    "tableWrites": 6,
-   "buttonLabels": 38
+   "buttonLabels": 40
   },
   "admin": {
    "routes": 1,

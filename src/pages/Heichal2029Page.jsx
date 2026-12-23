@@ -1,16 +1,20 @@
+import ResearchActions2029 from "../components/experience2029/ResearchActions2029.jsx";
+import { OWNER_HALL } from "../lib/publicLaunch2029.js";
+import { methodLabel } from "../lib/gematria.js";
 import { useAuth } from "../lib/AuthContext.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { fetchEntityHubProjection } from "../lib/research/entityHubProjection.js";
-import { resolveExpressionFocus } from "../lib/research/numberExpressionFocus.js";
+import { numberExpressionFocusHref, resolveExpressionFocus } from "../lib/research/numberExpressionFocus.js";
 import { isRazielNextAction } from "../lib/research/razielActionContract.js";
 import { supabase } from "../lib/supabase.js";
 import { getVisitorId } from "../lib/visitorId.js";
 import { newInteractionId } from "../lib/research/interactionCorrelation.js";
 import { publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
 import { applySeo } from "../lib/seo.js";
+import { HALL_SEO_2029 } from "../lib/research/hallSeo2029.js";
 import GematriaOpeningProjection from "../components/heichal/GematriaOpeningProjection.jsx";
 import { HeichalGraphRelations2029, HeichalSelectedFinding2029, heichalEntityRequest, heichalFindingId } from "../components/heichal/HeichalTreeEvidence2029.jsx";
 import { fetchTanachVerseByOrdinal, TANACH_ORDINAL_SCOPE } from "../lib/research/tanachOrdinalSources.js";
@@ -423,7 +427,214 @@ function ActiveResearchEnvironment() {
 
 export default function Heichal2029Page() {
   const research = useResearch();
-  useEffect(() => { applySeo({ title: "היכל", description: "סביבת המחקר העמוקה של SOD1820", path: "/heichal", noindex: true }); }, []);
+  const location = useLocation();
+  // Same decision as the server document (api/og.js): the bare address is indexed, a room or saved research is a variant of it.
+  // This page mounts only after the live switch admitted the viewer.
+  const variant = Boolean(location.search);
+  useEffect(() => { applySeo({ ...HALL_SEO_2029, path: "/heichal", noindex: variant, follow: true }); }, [variant]);
   const hasContext = Boolean(research.context?.subject);
-  return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="מחקר · מקורות · חיבורים" title="היכל" description="חוקרים שאלה, בודקים חישובים ומקורות, וממשיכים מאותו הקשר.">{hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
+  const params = new URLSearchParams(location.search);
+  const royal = import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === "true";
+  // Keep existing research handoffs intact, particularly ?from=world.
+  const workspace = params.get("workspace")==="research" || params.get("mode")==="workspace" || params.get("from")==="world";
+  if (royal && !workspace) return <Sod2029Shell wide surface="heichal" title="היכל המחקר" introVariant="none" pageOwnsEmblem>
+    <RoyalHeichalPreview canonical key={location.key}/>
+  </Sod2029Shell>;
+  return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="מחקר · מקורות · חיבורים" title="היכל" description="חוקרים שאלה, בודקים חישובים ומקורות, וממשיכים מאותו הקשר.">
+    {royal && <Link className="r29-btn is-quiet" to="/heichal" state={{sodResearchIntent:"continue"}}>לשערי ההיכל</Link>}
+    {hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
+}
+
+// The owner review lives inside the existing public frame. It never mounts the
+// gated route, calls its loaders or changes the availability of /heichal.
+import { useThemePreset } from "../lib/themePreset2029.js";
+import { useExperienceMode } from "../lib/experiencePreset2029.js";
+import foundation from "../components/experience2029/royal2029.css?inline";
+
+// Keep the lab's own opaque return point only for this tab and history entry.
+// Never put its expression or journey in links, storage or network requests.
+
+import CanonicalProgress from "../components/CanonicalProgress.jsx";
+import Hall20 from "../components/heichal/royal20/Hall.jsx";
+import {allRooms as rooms20} from "../components/heichal/royal20/map.js";
+import {activityFor,labOpen,roomHref,hallBase,wingHref} from "../components/heichal/royal20/destinations.js";
+export function RoyalHeichalPreview({canonical=false}) {
+  const v20=OWNER_HALL || canonical;
+  const frame = React.useRef(null);
+  const light = useThemePreset();
+  const mode = useExperienceMode();
+  const location = useLocation();
+  const id20 = new URLSearchParams(location.search).get("lab");
+  const activity = v20 && (OWNER_HALL || labOpen(id20)) ? activityFor(id20) : null;
+  const lab = v20 ? !!activity : id20==="gematria";
+  const labTitle = v20 ? rooms20.find(r=>r.id===id20)?.title || "שערי הספרים" : "מעבדת הגימטריה המלכותית v14";
+  const letters = id20==="gematria";
+  const research = useResearch();
+  const shell = use2029Shell();
+  const view = research.viewReturn;
+  const entryKey = location.state?.sodViewEntry || location.key;
+  const cached = view?.read("heichal",entryKey);
+  const sourceEntry = letters && (location.state?.labFrom || cached?.sourceEntry);
+  const source = sourceEntry && view?.read("number",sourceEntry);
+  const target = research.context?.returnTo;
+  const origin = source && target?.dimensions?.viewEntry === sourceEntry && target.subject?.id === String(source.root) ? target : cached?.origin || null;
+  const anchor = React.useRef(origin);
+  anchor.current = origin;
+  const gate = hallBase(location.pathname);
+  const [selection,select] = useState(null);
+  const [notice,setNotice] = useState("");
+  const [arrived,setArrived] = useState(false);
+  // Ignore v14's initial example and all intermediate recalculations.
+  const transfer = React.useRef(sourceEntry ? cached?.point ? "restore" : "pending" : "open");
+  const [ready,setReady] = useState(!sourceEntry);
+  React.useLayoutEffect(()=>{
+    if(lab && sourceEntry)window.scrollTo({top:0,behavior:"instant"});
+  },[lab,sourceEntry]);
+  const openResult = (selected, drawer) => {
+    if (!selected) return;
+    const id = String(selected.resultValue);
+    if (drawer) shell.openNumber({...selected, id, type:"number", label:selected.expression});
+    else shell.go(numberExpressionFocusHref(id, selected));
+  };
+  const open = React.useRef();
+  open.current = openResult;
+  const update = React.useRef();
+  update.current = research.updateResearchContext;
+  const sync = React.useCallback(() => {
+    if (!frame.current) return;
+    const tokens = getComputedStyle(frame.current);
+    const palette = Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k,tokens.getPropertyValue(k)]));
+    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation,palette},"*");
+  }, [light,mode]);
+  useEffect(sync,[sync,lab]);
+  React.useLayoutEffect(()=>{
+    if(!lab)return;
+    let last = "", mappedCells = [];
+    const fail = () => {
+      transfer.current = "failed";
+      setReady(false);
+      select(null);
+      setNotice("לא ניתן לאמת את החישוב במעבדה. אפשר לחזור לבחירה המקורית.");
+    };
+    const timeout = transfer.current==="open" ? null : setTimeout(()=>{if(transfer.current!=="open")fail()},15000);
+    function onTotal(event){
+      if(!frame.current || event.source!==frame.current?.contentWindow || event.origin!=="null")return;
+      const msg=event.data;
+      if(v20 && msg?.kind==="palace-journey")return shell.openWorkspace();
+      if(v20 && msg?.kind==="palace-gate"){
+        const room=rooms20.find(r=>r.id===msg.room);
+        shell.go(room?roomHref(room,gate):gate,{state:{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}});
+        return;
+      }
+      if(!letters && activity!=="space")return;
+      if(transfer.current==="failed")return;
+      if(msg?.kind==="v14-seeded" && transfer.current==="pending") {
+        if(!["exact","region","partial"].includes(msg.message))return fail();
+        mappedCells=msg.ids;
+        transfer.current=msg.message;
+        window.scrollTo({top:0,behavior:"instant"});
+        if(msg.message==="partial")setNotice("הביטוי והשיטה עברו. החתך המקורי נשמר לחזרה בלבד.");
+        return;
+      }
+      if(transfer.current==="pending")return;
+      if (msg?.kind === "v14-open") {
+        if(transfer.current!=="open")return;
+        // The embedded button can select only the current result, never a URL.
+        const selected = view?.read("heichal",entryKey)?.selection;
+        if (selected && selected.locator === msg.locator && selected.resultValue === msg.value
+          && selected.expression === msg.expression && selected.method === msg.method
+          && ["number","drawer"].includes(msg.target)) open.current(selected, msg.target === "drawer");
+        return;
+      }
+      if(msg?.kind!=="v14-return")return;
+      const point=msg.point;
+      const c=point?.context;
+      if(c?.href!=="/heichal" || !Array.isArray(point.trail) || !c.selection) return;
+      const {expression,method,resultValue,locator}=c.selection;
+      if(typeof expression!=="string" || expression.length>500 || typeof method!=="string" ||
+         method.length>100 || typeof locator!=="string" || locator.length>2048 ||
+         !Number.isSafeInteger(resultValue) || resultValue<0 || resultValue>999999999) return;
+      if(transfer.current!=="open"){
+        const d=c.dimensions;
+        const from=anchor.current;
+        if(transfer.current==="restore"){
+          if(locator!==cached?.selection?.locator || resultValue!==cached?.selection?.resultValue)return;
+        }else{
+          if(!from || d?.word8!==source?.text || d?.entryMethod!==source?.key ||
+             d?.entryValue!==from.selection?.resultValue)return fail();
+          if(transfer.current==="region"){
+            const cut=from.dimensions;
+            const ids=mappedCells;
+            if(d.title8!==cut.cutLabel || d.cutContribution!==cut.cutValue ||
+              !Array.isArray(ids) || !ids.length || ids.length!==cut.cutCells?.length ||
+              JSON.stringify(ids)!==JSON.stringify(d.ids8))return fail();
+          }
+        }
+        transfer.current="open";
+        setReady(true);
+        clearTimeout(timeout);
+      }
+      const value=String(resultValue);
+      const id=JSON.stringify([expression,method,resultValue,locator]);
+      // v14 supplies a local focus only. No identity, rights, URLs, findings,
+      // Journey writes or decisions are accepted from the isolated document.
+      const next={entityId:value,entityType:"number",expression,method,resultValue,locator,
+        sourceRef:"heichal-v14",focusKind:"calculation"};
+      // Refresh even on scroll. Keep the complete lab point in the original
+      // ephemeral slot, never in a share address or persistent Journey.
+      view?.remember("heichal",entryKey,{point,sourceEntry,origin:anchor.current,selection:next});
+      if(last===id)return;
+      last=id;
+      select(next);
+      update.current?.({selection:next,lens:"heichal",
+        ...(anchor.current ? {returnTo:anchor.current} : {}),
+        dimensions:{viewEntry:entryKey,labKind:id20,labSelection:locator,
+          surfaceContextHref:location.pathname+location.search,surfaceSections:[],surfaceFocus:null,
+          numberFocusSource:null,cutLabel:null,cutValue:null}});
+    }
+    window.addEventListener("message",onTotal);
+    return ()=>{clearTimeout(timeout);window.removeEventListener("message",onTotal)};
+  },[lab,entryKey,view,sourceEntry]);
+  const total=ready ? selection?.resultValue : null;
+
+  if (lab) return <section className="r29 hall-lab" aria-label={labTitle}>
+    {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
+    {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
+    <div className="r29-btn-group">
+      {(!origin||v20) && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={v20?(id20==="sources19"?wingHref({id:"sources"},gate):roomHref({id:id20},gate)):gate}>{v20?"‹ "+(id20==="gatam"?"גת״ם":labTitle):"חזרה להיכל"}</Link>}
+
+      {total!=null && <button className="r29-btn" type="button" data-lab-drawer
+        onClick={()=>openResult(selection,true)}>חלונית {total}</button>}
+      {total!=null && <button className="r29-btn" type="button" onClick={()=>openResult(selection,false)}>דף {total}</button>}
+    </div>
+    {total!=null && <ResearchActions2029 key={selection.locator} expression={selection.expression}
+      method={selection.method} label={methodLabel(selection.method)} result={total}
+      root={source?.root} partial={Boolean(view?.read("heichal",entryKey)?.point?.context?.dimensions?.ids8?.length)} />}
+    <iframe ref={frame} aria-hidden={!ready} tabIndex={ready ? undefined : -1} style={ready ? undefined : {opacity:0,pointerEvents:"none"}} title={labTitle} sandbox="allow-scripts allow-forms"
+      src={v20 ? "/royal337/heichal-"+(OWNER_HALL ? "v20" : "lab")+".html?activity="+activity : "/royal337/heichal-v14.html"} onLoad={()=>{
+        setArrived(true);
+        const point=view?.read("heichal",entryKey)?.point;
+        sync();
+        if(point) frame.current.contentWindow.postMessage({kind:"v14-restore",point},"*");
+        else if(source) frame.current.contentWindow.postMessage({kind:"royal-seed",
+          expression:source.text,method:source.key,label:methodLabel(source.key),branch:source.choice?.branch,
+          cutLabel:origin?.dimensions?.cutLabel,cells:origin?.dimensions?.cutCells,
+          cut:origin?.dimensions?.cutValue,result:origin?.selection?.resultValue},"*");
+        else frame.current.contentWindow.postMessage({kind:"royal-ready"},"*");
+      }}/>
+  </section>;
+  if(v20)return <Hall20 go={shell.go} openWorkspace={shell.openWorkspace}/>;
+  return <section className="r29 hall-gate">
+    <h1>היכל המחקר</h1>
+    <img alt="" src="/royal337/portal.webp"/>
+    <h2 id="hall-gematria">מעבדת הגימטריה המלכותית</h2>
+    <p>פתיחת אותיות, מילויים, חתכים ומבנים</p>
+    <Link to={gate+"&lab=gematria"} className="r29-btn is-primary" onClick={event=>{
+      if (!OWNER_HALL || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      shell.go(gate+"&lab=gematria");
+    }}>כניסה למעבדה</Link>
+    <h3 id="hall-gates">שערים בבנייה</h3>
+    <ul>{ACTIONS.filter(a=>!a.live).map(a=><li key={a.id}>{a.label}</li>)}</ul>
+  </section>;
 }

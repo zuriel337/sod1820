@@ -271,12 +271,12 @@ export function buildContentSeriesCatalog2029(results = [], { homeOnly = false }
 }
 
 const SERIES_POST_COLUMNS = "id,slug,title,excerpt,author,categories,tags,image_url,thumb_url,date,modified,home_hidden,source,link,wp_id";
-async function fetchSeriesPreview(spec, { client, limit, homeOnly, signal }) {
+async function fetchSeriesPreview(spec, { client, limit, homeOnly, signal, media=false }) {
   const filter = contentSeriesAdmissionFilter(spec);
   if (!client || !filter) return { key: spec.key, rows: [], total: null, failed: true };
   let query = client
     .from("posts")
-    .select(SERIES_POST_COLUMNS, { count: "exact" })
+    .select(media ? SERIES_POST_COLUMNS+",content" : SERIES_POST_COLUMNS, { count: "exact" })
     .or(filter)
     .or(publicPostOnlyFilter());
   if (homeOnly) query = query.eq("home_hidden", false);
@@ -381,27 +381,29 @@ export async function fetchContentSeriesCatalog2029(options = {}) {
 // The newest members of ONE series, for a surface that lists that series alone (ZURIEL 29.11.2026: the footer's "מימד חמש" row, restored
 // from the old footer). The same admission, public boundary, order and projection as the catalog read above (fetchSeriesPreview +
 // projectContentSeriesItems): no second membership rule, no new query shape, nothing written.
-export async function fetchContentSeriesMembers2029(seriesKey, { limit = 12, signal = null, client = null } = {}) {
+export async function fetchContentSeriesMembers2029(seriesKey, { media=false, limit = 12, signal = null, client = null } = {}) {
   const spec = CONTENT_SERIES_2029.find(item => item.key === seriesKey);
   if (!spec) return [];
-  const read = await fetchSeriesPreview(spec, { client: client || getPublicResearchClient(), limit: Math.max(1, Math.min(Number(limit) || 12, 24)), homeOnly: false, signal });
-  return projectContentSeriesItems(read.rows, spec).items;
+  const read = await fetchSeriesPreview(spec, { client: client || getPublicResearchClient(), limit: Math.max(1, Math.min(Number(limit) || 12, 24)), homeOnly: media, media, signal });
+  const items = projectContentSeriesItems(read.rows, spec).items;
+  return media ? withKind337(items, read.rows) : items;
 }
 
 // The members of one SUB-SERIES (ZURIEL 2.12.2026, "מעבר לכוכבים" inside "מימד חמש"): the parent's own admission filter and public boundary, plus the sub-series' exact tag. Same
 // projection, order and bounds as the parent's read; one small read. Never throws: a failure is an empty list.
-export async function fetchContentSubSeriesMembers2029(subKey, { limit = 12, signal = null, client = null } = {}) {
+export async function fetchContentSubSeriesMembers2029(subKey, { media=false, limit = 12, signal = null, client = null } = {}) {
   const sub = contentSubSeriesByKey(subKey);
   const parent = sub ? CONTENT_SERIES_2029.find(item => item.key === sub.parent) : null;
   const filter = parent ? contentSeriesAdmissionFilter(parent) : null;
   const tag = sub?.membership?.find(rule => rule.field === "tags")?.value;
   const reader = client || getPublicResearchClient();
   if (!filter || !tag || !reader) return [];
-  let query = reader.from("posts").select(SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).contains("tags", [tag]);
+  let query = reader.from("posts").select(media ? SERIES_POST_COLUMNS+",content" : SERIES_POST_COLUMNS).or(filter).or(publicPostOnlyFilter()).eq("home_hidden", false).contains("tags", [tag]);
   if (signal) query = query.abortSignal(signal);
   const rows = await Promise.resolve(query.order("date", { ascending: false, nullsFirst: false }).order("id", { ascending: true }).limit(Math.max(1, Math.min(Number(limit) || 12, 24))))
     .then(({ data, error }) => (error ? [] : Array.isArray(data) ? data : []), () => []);
-  return projectContentSeriesItems(rows, parent).items;
+  const items = projectContentSeriesItems(rows, parent).items;
+  return media ? withKind337(items, rows) : items;
 }
 
 // The members of one series that carry a REGISTERED, proven update (a unit or station added to the Post's body). Such a Post can be newer in its own activity than the six
@@ -444,4 +446,9 @@ export async function fetchContentSeriesFamilyMembers2029(seriesKey, { signal = 
   const seen = new Set(), all = [];
   for (const row of [...rows, ...extra.flat()]) if (!seen.has(row?.id)) { seen.add(row?.id); all.push(row); }
   return projectContentSeriesItems(all, spec).items;
+}
+
+async function withKind337(items, rows) {
+ const {dimensionFiveItem2029} = await import('./dimensionFiveSeries2029.js');
+ return items.map(item=>({...item,kind337:dimensionFiveItem2029(rows.find(row=>String(row.id)===item.id))?.kind||'article'}));
 }

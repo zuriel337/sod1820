@@ -1,0 +1,21 @@
+/* Observatory experience mode (ZURIEL 337, 17.12.2026). Loaded only when the visitor chooses "מצפה" in "הארמון שלי"
+   (experiencePreset2029.js imports it on demand), so the shell's eager CSS budget is untouched.
+   The SAME Royal components and the SAME canonical roles: this layer only quiets the material. It sets no new colour, changes no copy,
+   no route, no title and no calculation. Research tools and data come first: flatter surfaces, tighter corners, less light, no decorative motion.
+   Royal (the default) is unchanged and is simply the absence of this file. */
+
+html[data-experience-2029="observatory"] :is(.sod29-root,.r29,.pa29){
+  --r29-wash:3%;--r29-wash-open:7%;--r29-glow:6%;--r29-frame:36%;--r29-hair:24%;
+  --r29-radius:12px;--r29-radius-sm:9px;
+  --r29-shadow:0 0 0 1px color-mix(in srgb,var(--s29-line) 70%,transparent);
+}
+/* Surfaces: the Royal glow gradients fall back to a flat panel with a hairline. */
+html[data-experience-2029="observatory"] :is(.r29-hall,.pa29-card,.pa29-more,.sod29-royal-tile,.sod29-royal-row){
+  background-image:none;box-shadow:var(--r29-shadow);
+}
+html[data-experience-2029="observatory"] :is(.r29-hall,.sod29-royal-tile,.sod29-royal-row)::before{display:none}
+/* Number page and calculator: the hero art and ornaments step back; the numerals and methods stay as they are. */
+html[data-experience-2029="observatory"] :is(.sod29-number-core2029,.sod29-calcpro) :is(.rf-hero-art .rf-hero-halo,.rf-heading svg){opacity:.45}
+html[data-experience-2029="observatory"] :is(.sod29-number-core2029,.sod29-calcpro,.sod29-royal-tile,.r29-hall) *{animation-duration:.01ms !important;animation-iteration-count:1 !important}
+/* Calm tools: no lift on hover, the focus ring stays (it is the accessibility signal). */
+html[data-experience-2029="observatory"] :is(.sod29-calcpro-tile,.sod29-number-v10-method-card):hover{transform:none}

@@ -1,3 +1,4 @@
+import "./myWorkspace2029.css";
 // The personal workspace panel ("האזור האישי שלי") of the System Frame. It opens only from the frame's personal entry, so it loads on that open and
 // not with the frame on every page (shell budget, ZURIEL 16.11.2026). Moved from SystemFrame2029.jsx unchanged and in the same order; the
 // frame keeps the render site and shows a live loading state while this module arrives. Its follow, inbox, profile, personal-card and saved-

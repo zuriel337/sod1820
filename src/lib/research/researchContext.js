@@ -273,6 +273,46 @@ export function createResearchContext(input = {}) {
   return normalized;
 }
 
+// A transient view entry may point back to the preceding canonical target.
+// Never put nested returnTo objects into saved research or share addresses.
+export function researchReturnTargets(context, href, views) {
+  // The World of a context keeps one address for every subject: there the subject tells one station from the next.
+  const moved = target => href === "/world?focus=context" && target === context.returnTo && !!target.subject?.id && !!context.subject?.id
+    && (target.subject.type !== context.subject.type || String(target.subject.id) !== String(context.subject.id));
+  function eligible(target, from) {
+    const path = target?.href;
+    if (typeof path !== "string" || (path === from && !moved(target)) || !/^\/(?![\\/])/.test(path)
+        || /[\\\u0000-\u001f]|^\/%(?:2f|5c)/i.test(path)) return null;
+    try {
+      const url = new URL(path, "https://local.invalid");
+      const canonical = decodeURIComponent(url.pathname);
+      if (url.origin !== "https://local.invalid" || /^\/(?:[\/\\]|(?:2029\/)?(?:control|admin|auth|api)(?:\/|$))/i.test(canonical)
+          || /[\\\u0000-\u001f]|(?:^|\/)\.\.(?:\/|$)/.test(canonical)) return null;
+    } catch { return null; }
+    return target;
+  }
+  const previous = eligible(context?.returnTo, href);
+  const seen = new Set([href, previous?.href]);
+  const upstream = [];
+  let source = null, next = previous;
+  for (let i=0; next && i<12; i++) {
+    const entry = next.dimensions?.viewEntry;
+    const point = entry && views?.read("via",entry);
+    // A missing edge or a cycle cannot prove the identity of the origin.
+    if (!point || point.href !== next.href) return {previous,source:null};
+    if (!point.previous) {
+      // Intermediate stops are a read-only projection, never saved path steps.
+      return upstream.length>1 ? {previous,source,stations:upstream.slice(0,-1)} : {previous,source};
+    }
+    next = eligible(point.previous, next.href);
+    if (!next || seen.has(next.href)) break;
+    source = next;
+    upstream.push(next);
+    seen.add(next.href);
+  }
+  return {previous,source:null};
+}
+
 // Navigation restores the exact source; it is not an implicit Path resume or
 // rollback. The live Path owns identity, revision and pending choices, including
 // a draft started after departure or a replacement/fork. Non-Path snapshots keep

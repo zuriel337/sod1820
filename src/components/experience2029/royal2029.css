@@ -114,7 +114,7 @@
   box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-hue) 40%,transparent),0 6px 18px -8px color-mix(in srgb,var(--r29-hue) 80%,transparent)}
 
 /* Buttons. */
-.r29-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:0 16px;border-radius:999px;cursor:pointer;text-decoration:none;
+.r29-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-block-size:44px;padding:0 16px;border-radius:var(--r29-control-round);cursor:pointer;text-decoration:none;
   font:700 15px/1 var(--s29-font-ui,inherit);color:var(--s29-ink);border:1px solid color-mix(in srgb,var(--r29-hue) 50%,var(--s29-line));background:color-mix(in srgb,var(--r29-hue) 12%,var(--s29-panel))}
 /* Primary = royal blue (Design V2 §14.2, ZURIEL 19.11.2026; formerly violet depth): the palette's accent button fill with onAccent text,
    a thin gold hairline as the brand ornament. Exact tones are pending the preview (§14.7). */
@@ -210,3 +210,178 @@ textarea.r29-input{min-block-size:110px;resize:vertical}
 .r29-share-qr-code{inline-size:min(208px,70vw);aspect-ratio:1;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) 30%,transparent)}
 .r29-share-qr-code svg{display:block;inline-size:100%;block-size:100%}
 .r29-share-qr figcaption,.r29-share-qr p{margin:0;text-align:center;font-size:14px;color:var(--s29-muted)}
+
+/* Fusion A · preserve the four source control rules under the existing
+   Foundation owner. Limited to the owner preview of the Number page. */
+#root .royal-shell [data-fusion-page] {
+ & .rf-number :is(button,a){cursor:pointer;border:1px solid transparent;background:none;padding:6px;min-height:44px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:5px;text-decoration:none}
+ & .rf-work form button{padding-inline:18px;border-color:var(--rf-g);border-radius:24px;color:var(--rf-g)}
+ & .rf-number button.rf-tile{--edge:color-mix(in srgb,var(--family) 68%,var(--rf-edge));display:flex;flex-direction:column;width:100%;height:auto;min-height:98px;padding:8px 2px;font:400 15px/1.15 Rubik,sans-serif;gap:2px;border:1px solid var(--edge);border-radius:14px;color:var(--fg);background:radial-gradient(ellipse at 48% 0,color-mix(in srgb,var(--family) 62%,transparent),transparent 79%),linear-gradient(156deg,color-mix(in srgb,var(--family) 28%,var(--bg)),var(--bg));box-shadow:inset 0 1px 3px color-mix(in srgb,var(--s29-ink) 17%,transparent),0 4px 14px color-mix(in srgb,var(--s29-page) 13%,transparent);white-space:normal}
+ & .sod29-number-hero-bar :is(.r29-btn,.sod29-action,.sod29-finding-share-button){border:1px solid var(--rf-edge)!important;color:var(--fg)!important;background:var(--rf-glass)!important;box-shadow:none!important;border-radius:12px!important;min-height:44px}
+}
+
+/* Royal controls · §14.4. Existing markup retains the readers' and calculator's
+   interaction hooks. Shared shape, surface and focus live with .r29-btn.
+   Room styles own layout and selected states. */
+:root {
+  --r29-control-round: 999px;
+  --r29-control-card: 14px;
+  --r29-control-soft: 12px;
+  --r29-control-compact: 9px;
+}
+:where(.diamond337,#hall21,#rt337,.royal-shell [data-compass],.sod29-site-search-filters,.review337) button:focus-visible {
+  outline: 2px solid var(--s29-accent, currentColor);
+  outline-offset: 2px;
+}
+
+/* search, filters and issue choices */
+#root .sod29-root.royal-shell .sod29-site-search-input button[type=submit] {
+  background:var(--s29-accent-btn,var(--s29-accent));
+  color:var(--s29-on-accent);
+  border-radius:var(--r29-control-round);
+  border:0;
+}
+#root .sod29-root.royal-shell .sod29-site-search-filters button.r29-chip {
+  background:none;
+  border-radius:var(--r29-control-round);
+  box-shadow:none;
+}
+#root .sod29-root.royal-shell [data-rs-symbol="issue"] .sod29-contact-choice-grid button {
+  background:none;
+  border-radius:0;
+  border:0;
+  box-shadow:none;
+}
+
+/* context tabs */
+#root .royal-shell [data-compass="royal"] .sideTabs button {
+  border-radius:var(--r29-control-soft);
+  border:0;
+}
+
+/* home actions and stream selectors */
+html[data-palace337][data-study=ink] #root#root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .variants337 button {
+  background:none;
+  border-radius:var(--r29-control-round);
+  border:1px solid transparent;
+}
+html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .h29-live .rc29-actions button, html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) #home-newsletter .sod29-action-row button {
+  background:var(--glass337)!important;
+  border-radius:var(--r29-control-round)!important;
+  border:1px solid var(--q-line)!important;
+  box-shadow:none!important;
+}
+html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29 .stream-picks337 button {
+  background:var(--q-base);
+  border-radius:var(--r29-control-compact);
+  border:1px solid var(--q-line);
+}
+
+/* discovery links */
+#rt337 :is(button,a),.rtNow button,.rtLoading button {
+  background:none;
+  border-radius:0;
+  border:0;
+  box-shadow:none;
+}
+
+/* calculator actions and method controls */
+.diamond337 .calcBar button,.diamond337 .samples666 button,.diamond337 .routes666>*,.diamond337 .tier666,.diamond337 .links666 button,.diamond337 .lab666 button,.diamond337 .simple666 button,.diamond337 #context666 button {
+  background:linear-gradient(165deg,var(--glow),transparent);
+  border-radius:var(--r29-control-card);
+  border:1px solid var(--ruleR);
+}
+.diamond337 .jewel666 form button {
+  border-radius:var(--r29-control-card);
+  border:0;
+}
+.diamond337 .english666 button {
+  background:var(--glow);
+  border-radius:var(--r29-control-compact);
+}
+.diamond337 .styles666 button {
+  background:none;
+  border-radius:var(--r29-control-soft);
+  border:0;
+}
+.diamond337 .ledger666 button {
+  background:var(--glow);
+  border-radius:var(--r29-control-compact);
+  border:1px solid var(--ruleR);
+}
+.diamond337 .source5018 div button,
+.diamond337 .calc666 :is(.kitBody button,.selected666 button,.kitBody input,.kitBody select,.spelling666 select,.product666 select) {
+  background:var(--bg2);
+  border-radius:var(--r29-control-soft);
+  border:1px solid var(--ruleR);
+}
+.diamond337 .calc666 :is(.classicLegend button,.wide666,.returnList666 button,.equalPanel button,.toSearch666 button,.spaceRail666 select,.spaceRail666 button) {
+  background:var(--glass);
+  border-radius:var(--r29-control-soft);
+  border:1px solid var(--ruleR);
+}
+.diamond337 .calc666 .calcMethods .tile666 button.strip666 {
+  background:none;
+  border-radius:0 0 var(--r29-control-card) var(--r29-control-card);
+  border:0;
+  box-shadow:none;
+}
+.diamond337 .calc666 .inside666 :is(.tabs666,.stripActions,.peer666,.stripExplain) button {
+  background:var(--glow);
+  border-radius:var(--r29-control-soft);
+  border:1px solid var(--ruleR);
+}
+.diamond337 .calc666 :is(.cutRoutes666,.sliceHits666) button,.diamond337 .sc button[data-life-back666] {
+  background:linear-gradient(155deg,var(--glow,transparent),transparent);
+  border-radius:var(--r29-control-soft);
+  border:1px solid var(--ruleR);
+}
+html .diamond337 .calc666[data-style=classic] .classicLegend .styles666 button,html .diamond337 .calc666[data-style=classic] .classicLegend .kitHead {
+  background:none;
+  border-radius:0;
+  border:0;
+  box-shadow:none;
+}
+html .diamond337 .calc666[data-style=classic] .classicLegend .styles666 button[aria-pressed=true]::after {
+  background:var(--gold);
+  border-radius:5px;
+}
+html .diamond337 .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips :is(.tile666,.idlePair) button.chip[data-m][data-calc-cp] {
+  background:var(--paper)!important;
+  border-radius:var(--r29-control-card)!important;
+  border:1px solid var(--edge)!important;
+  box-shadow:none!important;
+}
+html .diamond337 .calc666[data-style=classic] .calcMethods.cp .sc .cpm .chips .tile666 button.strip666 {
+  border-radius:0 0 var(--r29-control-card) var(--r29-control-card);
+  border:0;
+}
+html .diamond337 .calc666 button.reset337 {
+  background:var(--glass);
+  border-radius:var(--r29-control-round);
+  border:1px solid var(--ruleR);
+}
+html .diamond337 .calc666 .sod29-calcpro-word-live button {
+  background:var(--glass);
+  border-radius:var(--r29-control-card);
+  border:1px solid var(--border);
+  box-shadow:none;
+}
+html .diamond337 .calc666 :is(.school337,.link337 button,.prefix337 button) {
+  background:var(--glass);
+  border-radius:var(--r29-control-card);
+  border:1px solid var(--ruleR);
+}
+html .diamond337 .calc666 .jewelPair button,html .diamond337 .calc666 .jewelPair select {
+  background:color-mix(in srgb,var(--ink) 4%,transparent);
+  border-radius:var(--r29-control-soft);
+  border:1px solid var(--lineJ);
+}
+
+/* hall gates */
+#hall21 button,#hall21 .portals21 a,#hall21 input {
+  background:none;
+  border-radius:0;
+  border:0;
+  box-shadow:none;
+}

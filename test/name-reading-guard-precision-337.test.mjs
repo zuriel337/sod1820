@@ -20,3 +20,15 @@ test("the protection stays: death, money (currency) and the other categories sti
   assert.ok(keys(frame("נגזר")).includes("prediction"));
   assert.ok(keys(frame("הבנים")).includes("children"));
 });
+
+test("the deployable bundle carries exactly the same two precision changes as the module", () => {
+  const bundle = readFileSync(new URL("../docs/reviews/name-reading-guard-fix-337-20261219/candidate-ai-analyze-v100.index.ts", import.meta.url), "utf8");
+  assert.equal(bundle.split("{0,2}(?:${stems})(?![\\u05D0-\\u05EA])`").length - 1, 1);
+  assert.equal(bundle.split("|כסף|משכורת|(?<![א-ת])[ובכלשה]{0,2}שקל(?:ים)?(?![א-ת])|דולר|").length - 1, 1);
+  assert.equal(bundle.split("|כסף|משכורת|שקל|דולר|").length - 1, 0);
+  // The bundle's stricter patterns behave like the module's: evaluate the two lines from the bundle itself.
+  const w = bundle.match(/var W = \(stems\) => new RegExp\(`([^`]+)`, "u"\)/)[1].replaceAll("${stems}", "מת|מתה|מתים|מתות");
+  const death = new RegExp(w.replaceAll("\\u05D0", "א").replaceAll("\\u05EA", "ת").replaceAll("\\u05D5", "ו").replaceAll("\\u05D1", "ב").replaceAll("\\u05DB", "כ").replaceAll("\\u05DC", "ל").replaceAll("\\u05DE", "מ").replaceAll("\\u05E9", "ש").replaceAll("\\u05D4", "ה"), "u");
+  for (const t of ["מתוך", "מתי", "מתאים"]) assert.equal(death.test(t), false, t);
+  for (const t of ["מת", "ומתה", "המתים"]) assert.equal(death.test(t), true, t);
+});

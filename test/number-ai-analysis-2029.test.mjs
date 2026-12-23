@@ -35,12 +35,12 @@ test("no provider call on render: analyze only inside click handler", () => {
   for (const m of comp.matchAll(/useEffect\(\(\) => \{[^\n]*\n?[^\n]*\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(/);
 });
 
-test("quick path = Claude fast=true; Gemini compare uses the same fact pack; again reuses contract", () => {
+test("one full Claude reading; the Gemini compare is for an admin only and uses the same fact pack; again reuses contract", () => {
   assert.match(comp, /kind: "number", engine, fast: true, again, facts: pack\.facts/);
   assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request \}/);
   assert.match(comp, /const closed = engine === "claude" && pack\.request;/);
   assert.match(comp, /run\("claude"\)/);
-  assert.match(comp, /run\("gemini"\)/);
+  assert.match(comp, /\{isAdmin \? <button [^\n]*run\("gemini"\)/, "the public worker refuses this path to everyone else, so nobody else is offered it");
   assert.match(comp, /run\("claude", true\)/);
 });
 
@@ -54,12 +54,20 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.equal([...core.matchAll(/<NumberAiAnalysis2029 /g)].length, 1);
   // World/Tzvi release (337, 1.12.2026): the same single instance, now loaded on demand behind a live status (Speed Law).
   assert.match(core, /const NumberAiAnalysis2029 = React\.lazy\(\(\) => import\("\.\/NumberAiAnalysis2029\.jsx"\)\);/);
-  assert.match(core, /\{showAiAnalysis \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null\}/);
+  assert.match(core, /const renderAnalysis = \(visible\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null;/);
   const footer = core.slice(core.indexOf('className="sod29-number-v10-stage-actions"'));
-  assert.ok(footer.indexOf("◈ ניתוח AI") > 0 && footer.indexOf("◈ ניתוח AI") < footer.indexOf("</footer>"));
+  assert.ok(footer.indexOf("◈ ניתוח בינה מלאכותית") > 0 && footer.indexOf("◈ ניתוח בינה מלאכותית") < footer.indexOf("</footer>"));
   assert.ok(core.indexOf("<NumberAiAnalysis2029 ") > core.indexOf("onClose={() => setShowCalculation(false)}"), "not inside MethodInspector");
   assert.match(comp, /פרשנות חד־פעמית/);
-  assert.match(comp, /לא פרסונת רזיאל|שאל את רזיאל/);
+  assert.match(core, /renderAnalysis=\{renderAnalysis\}/);
+  assert.ok(core.includes("{renderAnalysis(showAiAnalysis)}"));
+  const stage = read("src/components/number2029/FusionNumberStage2029.jsx");
+  assert.ok(stage.includes("{props.renderAnalysis(aiOpen)}"));
+  assert.ok(stage.includes("ניתוח בינה מלאכותית"));
+  assert.doesNotMatch(stage, /<NumberAiAnalysis2029 |function runAnalysis/);
+  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") > 0);
+  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") < comp.indexOf("await analyze("));
+  assert.doesNotMatch(comp, /שאל את רזיאל/);
   assert.match(read("docs/RAZIEL_NUMBER_AI_COST_POLICY_V1.md"), /L2_FAST/);
 });
 
@@ -74,16 +82,21 @@ test("Hebrew route boundary migration: token match, new migration only, routing 
   assert.match(read("tests/sql/raziel_route_token_boundary_v1.sql"), /מספר must not match ספר/);
 });
 
-test("long mode (owner 19.12.2026): only a registered account on the Claude path asks for the existing long reading; the guest path is unchanged", () => {
-  assert.match(comp, /const \{ user \} = useAuth\(\);/);
-  assert.match(comp, /const longMode = Boolean\(user\?\.id\);/);
-  assert.match(comp, /const long = longMode && engine === "claude";/);
-  assert.match(comp, /\.\.\.\(long \? \{ long: true \} : \{\}\)/);
-  assert.equal([...comp.matchAll(/long: true/g)].length, 2, "the closed number-ai-v1 call and the existing admin call, both gated by `long`");
-  assert.match(comp, /memoKey = `\$\{engine\}\|\$\{long \? "long" : "short"\}\|\$\{packKey\}`/, "a short answer is never served as a long one");
-  const lib = readFileSync(new URL("../src/lib/aiAnalysis.js", import.meta.url), "utf8");
-  assert.match(lib, /surface, long \} = \{\}\)/);
-  assert.match(lib, /\.\.\.\(long \? \{ long: true \} : \{\}\) \}\);/, "inert unless requested");
+test("one full reading for a guest and for an account alike (owner 22-23.12.2026): no short or long variant in the component", () => {
+  assert.doesNotMatch(comp, /\blong\b|longMode/);
+  assert.match(comp, /const memoKey = `\$\{engine\}\|\$\{packKey\}`;/);
+  assert.match(comp, />\{busy === "claude" \? "מנתח…" : "ניתוח מלא"\}</);
+  assert.match(comp, /<details><summary>הניתוח המלא<\/summary>/, "summary first, the rest of the same answer on demand");
+  assert.match(comp, /ניתוח בינה מלאכותית · רזיאל/);
+  const lib = read("src/lib/aiAnalysis.js");
+  assert.match(lib, /if \(numberReading\) return getAiAnalysis\(\{ kind: "number", again, surface, numberReading \}\);/);
+  assert.match(lib, /\.\.\.\(long \? \{ long: true \} : \{\}\) \}\);/, "the other AI surfaces keep the existing optional mode");
+});
+
+test("a request shows its stage and real seconds, and an answer that arrives after the visitor moved on is not shown on the wrong number", () => {
+  assert.match(comp, /<p role="status">קורא את הנתונים המאומתים וכותב את הניתוח · \{seconds\} שניות<\/p>/);
+  assert.match(comp, /if \(shownPack\.current !== packKey\) return;/);
+  assert.ok(comp.indexOf("sessionMemo.set(memoKey, out)") < comp.indexOf("if (shownPack.current !== packKey) return;"));
 });
 
 test("closed number-ai-v1 request: bounded, Hebrew-only free text, registry method keys, no facts text", () => {
@@ -106,7 +119,8 @@ test("closed number-ai-v1 request: bounded, Hebrew-only free text, registry meth
 });
 
 test("guest quota: the note and the registration invitation reuse the existing wording and login link, no new component", () => {
-  assert.match(comp, /ניתן לקבל קריאה אחת ביום\. שובו מחר לקריאה נוספת\./);
+  assert.match(comp, /ניצלת את הניתוחים להיום\. ניתוח חדש יתאפשר מחר\./);
+  assert.doesNotMatch(comp, /קריאה אחת ביום/, "a guest has 30 a day");
   assert.match(comp, /NUMBER_GUEST_INVITATION/);
   assert.match(comp, /\/login\?returnTo=/);
   assert.match(comp, /הירשם בחינם/);

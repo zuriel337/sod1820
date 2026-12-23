@@ -24,14 +24,8 @@
     padding-block-start:65px;
   }
 }
-/* A large cover can put opening controls behind the fixed Command Island at entry.
-   Give normal scrolling/focus the existing frame clearance, without moving the island or resizing the cover. */
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] :is(h1,.sod29-learn-mark-trigger,.sod29-post-details>summary){
-  scroll-margin-block-end:calc(var(--s29-island-clearance,90px) + env(safe-area-inset-bottom,0px) + 8px);
-}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="letters"]{--hero-accent:var(--lf-3)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="video"]{--hero-accent:var(--lf-4)}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--hero-accent:var(--lf-5)}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="typographic"]{--hero-accent:var(--lf-2)}
 
 /* the large focal numeral / letters: decorative, centred, behind the title; the empty alternative keeps it out of the reading order */
@@ -113,63 +107,8 @@
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .sod29-post-actions-slot{inline-size:100%;display:flex;justify-content:center;order:7}
 .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind] .post-reading-action-row{justify-content:center}
 
-/* the cover: ONE figure, never twice. FINAL DECISION (3.12.2026): the Post's own cover is the opening itself, a large centred stage; it is never a small medallion */
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{
-  inline-size:min(100%,860px);block-size:auto!important;max-block-size:none!important;height:auto!important;aspect-ratio:16/8.4;border-radius:calc(var(--r29-radius) + 2px);overflow:hidden;margin-inline:auto;
-  border:1px solid color-mix(in srgb,var(--hero-accent) 40%,var(--s29-line));
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--hero-accent) 10%,transparent),0 24px 50px -28px color-mix(in srgb,var(--s29-page) 94%,transparent);
-}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover :is(.sod29-canonical-media-figure,.sod29-canonical-media-image){inline-size:100%;block-size:100%}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover .sod29-canonical-media-image.is-primary{object-fit:cover!important;border-radius:0}
-
 @media (max-width:560px){
   /* on a phone the numeral sits behind the title and is quieter, so it never competes with the date and the chips */
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-focal-as="ghost"]::before{inset-block-start:min(33%,12rem);-webkit-text-stroke-width:1.25px}
   .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind]{padding-inline:12px;border-radius:var(--r29-radius)}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{aspect-ratio:16/10}
-}
-
-/* Run 57 / post 5157 (ZURIEL, 6.12.2026): ONE general responsive rule plus a low-screen mode, no per-size bands.
-   The fixed Command Island sits 72px above the viewport bottom. At entry the cover, the title and the details must end above it,
-   so the hero grid is capped to what is left under the header, and the cover is the only part that gives height back
-   (the copy never shrinks); the large stage stays as large as the space allows (up to the 860px stage). The actions row after the details is
-   outside the cap on purpose (--s57-tail). At 900px of height or less the opening trades air for room: tighter gaps and padding, a smaller title,
-   and the category chips on one scrolling line (nothing is removed). The island, the dock and the acceptance gate are untouched.
-   Run 58 (ZURIEL, 9.12.2026): --s57-top now counts the 12px symbol intro that production renders above the hero (the dev render hides it) and 10px of air,
-   and the point at which the stack cannot fit (cover already at its minimum) depends on the title: a long title adds lines the cover cannot pay for.
-   The title size class (data-hero-scale, from the word count, already on the hero) therefore moves the natural-scroll mode up for long titles. */
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:272px;--s57-island:94px;--s57-tail:68px}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{max-block-size:calc(100svh - var(--s57-top) - var(--s57-island) + var(--s57-tail))}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:0 1 auto;min-block-size:var(--s57-cover-min,120px)}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex-shrink:0}
-@media (max-height:900px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"]{--s57-top:242px;--s57-cover-min:96px;padding-block-start:18px}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{gap:8px}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{gap:6px}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1{font-size:clamp(22px,3.1vw,36px);line-height:1.12}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy>h1::after{margin-block-start:8px}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy .k29-cats{max-block-size:34px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
-}
-/* Low screens (ZURIEL, 6.12.2026): the stack cannot fit above the island even with the cover at its minimum, so the page scrolls naturally.
-   The cover stays at its minimum, and the details and the actions move down to start below the island (nothing removed, nothing under the island at entry; 160px = the details, the actions row and their gaps, plus the help control where it sits in the flow).
-   Where the help control sits in the flow (760px wide or less) it starts the part below the island with them. The height at which this starts grows with the title: 640px, and 760px for the long-title class "s" (8 words or more, see Run 58 above). */
-@media (max-height:640px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 160px)}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-hero-copy{flex:1 0 auto}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-reading-cover{flex:none;block-size:var(--s57-cover-min)!important}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-post-details{margin-block-start:auto}
-  @media (max-width:760px){
-    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-orientation-host:not(:empty){margin-block-start:auto}
-    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
-  }
-}
-@media (max-height:760px){
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-reading-hero-grid{min-block-size:calc(100svh - var(--s57-top) + var(--s57-tail) + 160px)}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-reading-hero-copy{flex:1 0 auto}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-reading-cover{flex:none;block-size:var(--s57-cover-min)!important}
-  .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-post-details{margin-block-start:auto}
-  @media (max-width:760px){
-    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-orientation-host:not(:empty){margin-block-start:auto}
-    .sod29-reading-post[data-reality-map] .sod29-reading-hero[data-hero-kind="media"][data-hero-scale="s"] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
-  }
 }

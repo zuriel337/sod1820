@@ -128,7 +128,7 @@ test("unlisted destinations and gated personal actions cannot enter through menu
     const { pathname, search } = new URL(href, "https://sod1820.co.il");
     const state = publicReadingPath(pathname, { search });
     if (href === "/updates") assert.equal(state, "service-closed");
-    else if (href === "/login") assert.equal(state, "account");
+    else if (["/login", "/heichal"].includes(pathname)) assert.equal(state, "account"); // the hall answers for its own live switch
     else assert.ok(["public", "taxonomy-lookup"].includes(state), href + " " + state);
   }
 });

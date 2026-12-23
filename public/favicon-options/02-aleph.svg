@@ -15,6 +15,6 @@
   <circle cx="16" cy="16" r="13.2" fill="none" stroke="url(#g2)" stroke-width="0.6" opacity="0.55"/>
   <!-- Hebrew Aleph -->
   <text x="16" y="24.5" font-size="24" text-anchor="middle"
-        font-family="'Frank Ruhl Libre','David Libre',serif" font-weight="700"
+        font-family="Rubik, Noto Sans Hebrew, sans-serif" font-weight="700"
         fill="url(#g2)">א</text>
 </svg>

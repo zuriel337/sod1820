@@ -1,0 +1,98 @@
+// Adapted from the owner's Royal Heichal v20 handoff, using the product frame and router.
+import React,{useState} from "react"
+import {Link,useLocation,useNavigationType} from "react-router-dom"
+import Icon from "../../experience2029/NavigationIcon2029.jsx"
+import {wings,allRooms,partial} from "./map.js"
+import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
+import {gate,hallBase,labHref,roomStatus,activityFor,roomLive,labOpen,wingHref,roomHref,wingOf,clean,findRooms} from "./destinations.js"
+import {also} from "./live.js"
+import {useAuth} from "../../../lib/AuthContext.jsx"
+import "./gates.css"
+const emblem=(name)=><Icon name={name} size={24}/>
+const stamp=r=><small className="stamp21" data-state={roomStatus(r)}>{r.status==="נעול"&&<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/></svg>}{roomStatus(r)}</small>
+// Illustrations of planned relationships. These never generate a finding.
+function Motif({r}){
+ const words={mirrors:['ש','ל','ו','ם'],cipher:['מ','ג','ל','ת'],math:['1','2','3','5','8','13'],builder:['מילוי','חתך','מילוי']}
+ const tokens=words[r.id]
+ if(tokens)return <div className={'tokens21 '+r.id}>{tokens.map((t,i)=><span key={i}>{t}</span>)}</div>
+ if(['cross','atlas','automatic','life','journeys'].includes(r.id)){
+  const links=r.id==='life'||r.id==='journeys'?'M12 68 Q48 2 88 54T164 49T238 31':'M12 68L52 24L88 54L164 49L202 85L238 31L88 54L12 68M52 24L164 49'
+  return <svg className="network21" viewBox="0 0 250 110" aria-hidden="true">
+   <path d={links}/>{[[12,68],[88,54],[164,49],[238,31],...(!['life','journeys'].includes(r.id)?[[52,24],[202,85]]:[])].map(([x,y],i)=><circle key={x} cx={x} cy={y} r={i===1?8:5}/>)}
+  </svg>
+ }
+ return emblem(r.icon)
+}
+function Detail({r,run}){
+ const open=roomLive(r)
+ const future=!open&&(['בקרוב','נעול'].includes(r.status)||r.status===partial&&!r.action)
+ return <div className="info21">
+ <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true"><Motif r={r}/></div>
+ <p>{open?.summary||r.summary}</p>
+ {open&&<Link className="enter21" to={open.to}>{open.cta}<span>←</span></Link>}
+ {r.action&&(labOpen(r.id)||!activityFor(r.id))&&<button className="enter21" onClick={()=>run(r.action)}>{r.cta}<span>←</span></button>}
+ {!OWNER_HALL&&also[r.id]&&<Link className="also21" to={also[r.id].to}>{also[r.id].cta} ←</Link>}
+ <h2>{r.id==='automatic'?'מסלולי חקירה בתכנון':r.id==='families'?'משפחות המקור':future?'בתכנון':r.id==='intelligence'?'כלים בתכנון':'תחומי מחקר'}</h2>
+ <ol>{r.parts.map(x=><li key={x}>{x}</li>)}</ol>
+ {r.extra.length>0&&<details className="more21"><summary>{r.id==='return'?'מבט אל 44 החיבורים לדף המספר':'מה עוד מתוכנן'}</summary><ol>{r.extra.map((x,i)=><li key={i}>{x}</li>)}</ol></details>}
+ </div>
+}
+
+function Portals(){
+ const location=useLocation()
+ return ( <section className="portals21" aria-label="ארבעת אגפי ההיכל">
+ {wings.map(w=><Link key={w.id} data-wing={w.id} to={wingHref(w,hallBase(location.pathname))} state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} className={'wing21-'+w.id}>
+ <span className="arch21"><span className="skylight21"/><i>✦</i><span className="medal21">{emblem(w.icon)}</span></span>
+ <b>{w.title}</b><small>{{labs:"אותיות, גת״ם והצלבות",sources:"תנ״ך, ספר יצירה ומחקרי צבי",tools:"בונה שיטות ובינה בפיתוח",personal:"מסעות, אטלס ואוספים"}[w.id]}</small></Link>)}
+ </section>
+)
+}
+export function HomeGates(){
+ return <section id="hall21" className="home-gates20" dir="rtl" aria-label="שערי היכל המחקר">
+  <Link className="gate-title20" to={gate}>שערי היכל המחקר <span>←</span></Link>
+  <Portals/>
+ </section>
+}
+export default function Hall({go,openWorkspace}){
+ const location=useLocation(),params=new URLSearchParams(location.search)
+ const base=hallBase(location.pathname)
+ const {isAdmin}=useAuth() // the research environment is still the administrator's
+ const nav=useNavigationType()
+ React.useLayoutEffect(()=>{if(nav==="PUSH")window.scrollTo({top:0,behavior:"instant"})},[location.key,nav])
+ const [query,search]=useState('')
+ const room=allRooms.find(r=>r.id===(params.get('lab')||params.get('room')))
+ const wing=room ? wingOf(room) : wings.find(w=>w.id===params.get('wing'))
+ const state={labFrom:location.state?.labFrom,sodResearchIntent:"continue"}
+ function select(w,r){go(r?roomHref(r,base):w?wingHref(w,base):base,{state})}
+ function run(action){
+   if(action==='journey')return openWorkspace()
+   if(action==='site')return go('/map')
+   if(!labOpen(room?.id))return
+   if(action==='gates')return go(labHref('sources19',base),{state})
+   if(room?.action===action && !['נעול','בקרוב'].includes(room.status))go(labHref(room.id,base),{state})
+ }
+ const found=clean(query)?findRooms(query):null
+ const list=found||wing?.items
+ const row=r=><button key={r.id} className="line21" data-state={roomStatus(r)} data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}</b>{stamp(r)}<span>‹</span></button>
+ return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body">
+ {wing?<div className="crumb21"><button onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&<><span aria-hidden="true">‹</span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
+ {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1>{stamp(room)}<Detail r={room} run={run}/><button className="return21" onClick={()=>select(wing)}>חזרה אל {wing.title}</button></section>:<>
+ <h1>{wing?wing.title:'היכל המחקר'}</h1>
+ {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
+ {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
+ <label className="find21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="חיפוש בהיכל" type="search" placeholder="חיפוש בכל אגפי ההיכל" value={query} onInput={e=>search(e.currentTarget.value)}/></label>
+ {list?<section className="rooms21">
+ {found?<small role="status">{found.length?'תוצאות מכל האגפים · '+found.length:'לא נמצאו חדרים מתאימים'}</small>:null}
+ {list.map(row)}
+ {OWNER_HALL&&!found&&wing.id==='sources'&&<button className="return21" onClick={()=>run('gates')}>פתיחת שערי הספרים</button>}
+ <button className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
+ </section>:<>
+ <Portals/>
+ <div className="divider21">✧</div>
+ <div className="continued21">{base==="/heichal"&&isAdmin&&<button onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button onClick={()=>run('journey')}>המסע שלי</button><button onClick={()=>go('/')}>דף הבית</button></div>
+
+ </>}
+ </>}
+
+ </div></div></section>
+}

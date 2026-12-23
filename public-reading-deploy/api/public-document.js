@@ -236,7 +236,9 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       let metadata = "", metadataLocation = null, status = state === "missing" ? 404 : 200;
       // Closed and unknown addresses never invoke unrelated/private readers.
       // /2029/number/<address> never reaches this point: publicReadingContinuation answers it with a 308 above.
-      const metadataPath = state === "account" ? "/login"
+      // The Hall is not an account page: the metadata owner reads its live switch and decides title, card and indexing.
+      const hall = state === "account" && isHeichalWorkspacePath(path);
+      const metadataPath = state === "account" && !hall ? "/login"
         : ({ "/2029": "/", "/2029/posts": "/post", "/2029/gematria": "/gematria",
           "/2029/gematria/viral": "/gematria", "/2029/calculator": "/gematria" })[path] || path;
       let admittedPost = null, admittedWords = null;
@@ -273,7 +275,7 @@ export function publicReadingDocumentHandler({ authorized = deploymentAuthorized
       if (status >= 500) throw new Error("public_source_unavailable");
       // A feature area closed only until it reopens soon is answered 503 + Retry-After and keeps its indexable state.
       const temporarilyClosed = state === "closed" && !heichalShell && publicTemporarilyClosed(path, search);
-      const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || state === "account" || status !== 200;
+      const noindex = !originalDocument || !indexable(origin) || (closed && !temporarilyClosed) || (state === "account" && !hall) || status !== 200;
       // An imported Post on the proven list carries its article in this document (article-first.js); anything else is exactly as before.
       const firstDocument = await articleFirst(await templateRead, { path, search, status: temporarilyClosed || closed || state === "account" ? 0 : status, post: admittedPost });
       res.setHeader("X-Sod-Article-First", firstDocument.state);

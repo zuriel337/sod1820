@@ -1,0 +1,45 @@
+/* Loaded with the existing context rail, after the first reading screen. */
+#root .royal-shell [data-compass="royal"] {
+  text-align:start;
+  color:var(--fg);
+  font:450 16px/1.55 Rubik,Arial,sans-serif;
+  overflow-wrap:anywhere;
+  min-width:0;
+  --here-ink:color-mix(in srgb,var(--fg) 78%,var(--bg));
+  --here-rule:color-mix(in srgb,var(--gold) 24%,transparent);
+  & .cap {padding:6px 0 12px}
+  & .sideTabs {position:sticky;top:0;z-index:2;display:flex;gap:0;padding:2px;background:var(--glass12);border-bottom:1px solid var(--here-rule)}
+  & .sideTabs button {flex:1 1 auto;padding:4px;white-space:nowrap;font-weight:530;font-size:clamp(14px,3.85vw,16px);color:var(--here-ink)}
+  & .sideTabs button[aria-pressed=true] {color:var(--gold);background:var(--wash7);box-shadow:inset 0 -2px 0 var(--gold)}
+  & .rh-body {padding:12px 5px 18px;overflow:visible;display:block}
+  & .rh-heading {display:flex;justify-content:space-between;gap:7px;align-items:baseline;color:var(--gold);font-size:19px;font-weight:630}
+  & .rh-heading bdi {font-size:24px;font-variant-numeric:tabular-nums}
+  & p,& small {font-size:15px;line-height:1.55;color:var(--here-ink);margin:7px 0}
+  & .rh-source {font-size:16px}
+  & .rh-expression {margin:10px 0 0;font-weight:600;font-size:21px;line-height:1.3}
+  & .rh-identity {margin-bottom:14px}
+  & :is(.rh-link,.rh-primary,.rh-stop) {font:inherit;display:flex;width:100%;align-items:center;gap:8px;text-align:start;border:0;background:none;border-block-start:1px solid var(--here-rule);color:var(--fg);padding:10px 4px;min-height:48px;cursor:pointer}
+  & .rh-primary {background:var(--wash7);border:1px solid var(--here-rule);border-radius:18px;justify-content:center;margin-block:12px;color:var(--gold);font-weight:600}
+  & .rh-stop {justify-content:space-between;margin-top:9px;font-size:14px;color:var(--here-ink)}
+  & .rh-stop strong {display:block;color:var(--fg);font-size:18px;font-weight:550}
+   & .rh-link::after {content:"‹";margin-inline-start:auto;color:var(--gold);font-size:20px}
+  & .rh-note {margin-top:16px;padding-block:12px;border-top:1px solid var(--here-rule);font-size:14px}
+  & .sod29-surface-progress-point {color:var(--here-ink);opacity:1}
+  & .sod29-surface-progress-point small {color:inherit;margin:0}
+  & .sod29-surface-progress-point.is-active {color:var(--gold)}
+  & button:focus-visible {outline:2px solid var(--gold);outline-offset:-2px}
+  & button:disabled {opacity:.65}
+  & button[hidden] {display:none!important}
+}
+#root .royal-shell .sod29-frame-panel:has([data-compass]) .sod29-frame-panel-body {padding-block-start:0;overscroll-behavior:contain}
+#root .royal-shell .sod29-frame-panel:has([data-compass]) .sod29-frame-panel-head {padding-block:10px}
+#root .royal-shell .sod29-frame-panel:has([data-compass]) .sod29-frame-panel-head small {display:none}
+#root .royal-shell [data-compass="royal"] {
+ & .rh-hint {margin-block-start:14px;padding:6px 10px;border-inline-start:2px solid var(--gold);background:linear-gradient(to left,var(--wash7),transparent)}
+ & .rh-hint div {display:flex;flex-wrap:wrap;justify-content:space-between}
+ & .rh-hint div button {color:var(--here-ink);font:inherit;font-size:14px;padding:4px;border:0;background:none;cursor:pointer;min-height:44px}
+ & .rh-hint .rh-link {border:0;color:var(--gold);padding-block:4px;min-height:44px}
+}
+#root .royal-shell .sod29-frame-panel [data-compass="royal"] .rh-body {padding-block-end:42px}
+#root .royal-shell [data-compass="royal"] .rh-body h3 {font:550 17px/1.5 Rubik,Arial,sans-serif;color:var(--gold);margin-block:20px 8px}
+#root .royal-shell [data-compass="royal"] .rh-link {scroll-margin-block:56px 48px}

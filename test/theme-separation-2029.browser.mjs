@@ -53,7 +53,9 @@ try {
   assert.equal(a.theme, null, "2029 sets no global data-theme"); assert.equal(a.preset, null, "2029 sets no data-theme-preset");
   assert.ok(a.keys.includes("sod2029:theme-preset") && a.keys.includes("sod2029:theme-preset-seeded"));
   assert.equal(a.sodTheme, "light", "the old key is never written");
-  await page.evaluate(() => { const b = [...document.querySelectorAll(".sod29-theme-options button")].find((x) => x.getAttribute("aria-pressed") === "false"); b?.click(); });
+  // The palettes live in the display centre of the frame (22.12.2026).
+  await page.locator(".sod29-header .rs-display").click();
+  await page.locator('.sod29-palace-options').first().locator('button[aria-pressed="false"]').first().click();
   await page.waitForTimeout(300);
   const changed = await attrs(page);
   assert.notEqual(changed.t2029, "light", "the 2029 chooser changes the 2029 theme");

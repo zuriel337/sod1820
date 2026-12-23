@@ -714,7 +714,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         <div style={{ textAlign: "center", marginBottom: 4, color: "#f4c84a", fontSize: 34 }}>
           {gate.reason === "cross" ? "🔀" : gate.reason === "tanakh" ? "📜" : "🔓"}
         </div>
-        <div style={{ textAlign: "center", color: "#f4c84a", fontFamily: "'Frank Ruhl Libre', serif", fontSize: 21, fontWeight: 800, marginBottom: 6 }}>
+        <div style={{ textAlign: "center", color: "#f4c84a", fontFamily: "Rubik, Noto Sans Hebrew, sans-serif", fontSize: 21, fontWeight: 800, marginBottom: 6 }}>
           {gateTitle}
         </div>
         <p style={{ textAlign: "center", color: "#c3ac7d", fontSize: 14.5, lineHeight: 1.8, margin: "0 auto 6px", maxWidth: 440 }}>
@@ -789,7 +789,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           style={{
             position: "absolute", top: 10, insetInlineStart: 10, zIndex: 15,
             background: "rgba(15,24,48,0.88)", color: "#f4c84a", border: "1px solid rgba(244,200,74,0.5)",
-            borderRadius: 999, padding: "7px 12px", fontFamily: "'Frank Ruhl Libre',serif",
+            borderRadius: 999, padding: "7px 12px", fontFamily: "Rubik, Noto Sans Hebrew, sans-serif",
             fontSize: 13, fontWeight: 800, cursor: "pointer", minHeight: 36,
           }}
         >
@@ -809,7 +809,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
         <div style={{ position: "absolute", inset: 0, zIndex: 25, display: "flex", alignItems: "center", justifyContent: "center", padding: 18, background: "rgba(6,5,13,0.82)", backdropFilter: "blur(3px)" }}>
           <div style={{ maxWidth: 400, width: "100%", background: "#fff", borderRadius: 18, padding: "26px 24px", textAlign: "center", boxShadow: "0 24px 60px rgba(0,0,0,0.4)" }}>
             <div style={{ fontSize: 40, marginBottom: 8 }}>🎉</div>
-            <div style={{ color: "#1c4bbf", fontFamily: "'Frank Ruhl Libre',serif", fontSize: 21, fontWeight: 800, marginBottom: 8 }}>שמרת את הגילוי הראשון שלך!</div>
+            <div style={{ color: "#1c4bbf", fontFamily: "Rubik, Noto Sans Hebrew, sans-serif", fontSize: 21, fontWeight: 800, marginBottom: 8 }}>שמרת את הגילוי הראשון שלך!</div>
             <div style={{ color: "#5b6472", fontSize: 14.5, lineHeight: 1.7, marginBottom: 20 }}>
               בוא נכין את <b>תיק המחקר שלך</b> — הבית שיציג את הגילויים, הקשרים והיומן שלך לעולם.
             </div>
@@ -831,7 +831,7 @@ export default function TzofenEmbed({ seed = "", full = false, matrix = null, fr
           <div style={{ pointerEvents: "auto", maxWidth: 460, width: "100%", background: "#0f1830", color: "#fff", border: "1px solid #2f6df6", borderRadius: 14, padding: "11px 12px 11px 14px", display: "flex", alignItems: "center", gap: 11, boxShadow: "0 14px 36px rgba(0,0,0,0.5)" }}>
             <span style={{ fontSize: 20, flex: "none" }}>{savedToast.status === "published" ? "✓" : "💾"}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontFamily: "'Frank Ruhl Libre',serif", fontWeight: 800, fontSize: 14.5, lineHeight: 1.3 }}>
+              <div style={{ fontFamily: "Rubik, Noto Sans Hebrew, sans-serif", fontWeight: 800, fontSize: 14.5, lineHeight: 1.3 }}>
                 {savedToast.status === "updated" ? "עודכן בתיק המחקר שלך"
                   : savedToast.status === "draft" ? "נשמר אצלך באופן פרטי — לא נשלח לפרסום"
                   : savedToast.status === "published" ? "הצופן פורסם בספריית הצפנים"

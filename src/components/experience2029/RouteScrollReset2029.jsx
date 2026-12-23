@@ -5,7 +5,8 @@ const position = () => ({ left: window.scrollX, top: window.scrollY });
 // Outside the account-keyed provider: login is not navigation. Positions are
 // ephemeral per history entry; hash/source and same-page query owners stay intact.
 export default function RouteScrollReset2029() {
-  const { key, pathname, hash } = useLocation();
+  const { key, pathname, hash, state } = useLocation();
+  const returnKey = import.meta.env?.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && state?.sodEntryArrival === 'exact_return' ? state.sodScrollEntry : null;
   const navigationType = useNavigationType();
   const previous = useRef({ key, pathname });
   const last = useRef(null);
@@ -36,12 +37,15 @@ export default function RouteScrollReset2029() {
     if (documentArticle) { const same = value => { try { return decodeURIComponent(value).toLowerCase(); } catch { return value; } }; if (same(documentArticle.dataset.ssrPath || "") !== same(pathname)) documentArticle.remove(); }
     if (from.pathname === pathname) return;
     if (hash && navigationType !== "POP") return;
-    if (navigationType !== "POP") {
+    // The frame supplies only the original location key, never a scroll offset.
+    // Preserve native POP and dedicated hash, number and lab restoration.
+    const exact = returnKey && positions.current.get(returnKey);
+    if (navigationType !== "POP" && !exact) {
       window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       last.current = position();
       return;
     }
-    const target = positions.current.get(key);
+    const target = navigationType === "POP" ? positions.current.get(key) : exact;
     if (!target) return; // Initial entry/reload and unknown history use the browser.
 
     // Native POP can clamp to a short loading placeholder after a forward reset.
@@ -69,7 +73,7 @@ export default function RouteScrollReset2029() {
     for (const event of events) window.addEventListener(event, stop, { passive: true });
     frame = requestAnimationFrame(restore);
     return stop;
-  }, [key, pathname, hash, navigationType]);
+  }, [key, pathname, hash, navigationType, returnKey]);
 
   return null;
 }

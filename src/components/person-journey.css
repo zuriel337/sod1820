@@ -841,7 +841,7 @@
 
 /* 3. IBM Plex Mono: numeric sequences, calculation values and progress only. */
 .person-journey.is-2029:not(#pj-v2) :is(.person-journey-numeric,time,bdi,.person-journey-focal strong,.person-journey-fact-grid strong:not(.is-text),.person-journey-capability-summary strong:not(.is-text),.person-journey-section-head small,.person-journey-family-research-grid dd,.person-journey-family-scope footer strong,.person-journey-family-sources article>strong){
-  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","Courier New",monospace);
+  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","IBM Plex Mono",monospace);
   font-variant-numeric:tabular-nums;
   letter-spacing:0;
 }
@@ -886,7 +886,7 @@
 
 /* 9b. Numeric structural slots (counters, dates, progress, ordinals) use the numeric face. */
 .person-journey.is-2029:not(#pj-v2) :is(.person-journey-maps>header>span,.person-journey-expression-matrix>header>span,.person-journey-relation-list>header>span,.life-time-map>header>span,.life-time-words>header>span,.life-time-words>header>div>small,.birth-map-spatial-details>article>b,.person-journey-guide-progress>span,.person-journey-guide-progress>strong,.person-journey-map-overview>article>strong,dl>div>dd,.person-journey-path-map li>i,.person-journey-expression-matrix>div>article>span,.person-journey-creation-triad>article>strong,.person-journey-creation-counts>span>b,.person-journey-creation-map>header>span,.life-time-intervals>div>article>b){
-  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","Courier New",monospace);
+  font-family:var(--s29-font-numeric,"IBM Plex Mono","Roboto Mono","IBM Plex Mono",monospace);
   font-variant-numeric:tabular-nums;
   letter-spacing:0;
 }

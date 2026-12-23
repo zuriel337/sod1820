@@ -64,9 +64,9 @@ test("editorial titles split at a spaced dash or bar into a title and subtitle l
   const t = titleParts2029("א — ב"); assert.equal(t.parts[0] + t.separators[0] + t.parts[1], "א — ב", "the separator text round-trips");
 });
 
-test("scope: the opening is wired only for the reality-map series and its CSS answers only to data-reality-map", () => {
+test("scope: the series' own opening is kept for a Post of it that has no cover; the royal gate opens every other Post, the series included; and its CSS answers only to data-reality-map", () => {
   const page = fs.readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
-  assert.match(page, /const mapHero = protoOn && realityMap\.active \? realityMapHeroFor\(/);
+  assert.match(page, /const mapHero = mapOpening && !coverItem \? realityMapHeroFor\(/);
   assert.match(page, /"data-hero-kind": mapHero\.kind/);
   const css = fs.readFileSync(new URL("../src/pages/post2029-reality-map-hero.css", import.meta.url), "utf8");
   const selectors = css.replace(/\/\*[\s\S]*?\*\//g, "").split("}").map((rule) => rule.split("{")[0].trim()).filter((s) => s && !s.startsWith("@"));
@@ -80,5 +80,5 @@ test("one cover, never two: the cover is the one existing figure and the focal t
   assert.match(css, /content:attr\(data-hero-focal\) \/ ""/, "the numeral carries an empty alternative so a reader never hears them twice");
   const page = fs.readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
   assert.equal((page.match(/<CanonicalMediaFigure2029 item=\{coverItem\}/g) || []).length, 1);
-  assert.match(page, /classification\.credit && !mapHero/, "the credit is shown once: in the opening for this series, not again in the details");
+  assert.match(page, /classification\.credit && !mapOpening/, "the credit is shown once: in the opening for this series, not again in the details");
 });

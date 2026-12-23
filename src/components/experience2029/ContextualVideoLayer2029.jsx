@@ -58,7 +58,7 @@ function queryNodeFrom({ subject, context }) {
 function inlinePlayerFor(src) {
   if (typeof document === "undefined") return null;
   const base = typeof location !== "undefined" ? location.href : undefined;
-  for (const video of document.querySelectorAll(".sod29-reading-source video, [data-sod-unit] video")) {
+  for (const video of document.querySelectorAll(".sod29-reading-source video, .sod29-gate-player video, [data-sod-unit] video")) {
     if (video.closest(".sod29-surface-context-rail, .sod29-context-videos")) continue;
     const candidates = [video.getAttribute("src"), video.currentSrc, ...[...video.querySelectorAll("source")].map((node) => node.getAttribute("src"))];
     if (candidates.some((value) => value && sameMediaAsset(value, src, base))) return video;
