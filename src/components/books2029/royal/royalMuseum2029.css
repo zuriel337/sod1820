@@ -48,7 +48,7 @@
 .arb29-gate{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;align-items:center;gap:10px clamp(20px,3vw,48px)}
 .arb29 .arb29-title{display:block;font:740 clamp(3rem,6.2vw,5.4rem)/1.05 var(--arb-display);letter-spacing:-.02em;white-space:nowrap;color:var(--arb-ink)}
 .arb29-gate>p{max-width:56ch;color:var(--arb-soft)}
-.arb29-gate-tools{display:flex;gap:10px;flex-wrap:wrap}
+.arb29-gate-tools{display:flex;gap:10px;flex-wrap:wrap}.arb29 a.arb29-hall-link{min-height:44px;padding:0 8px;display:inline-flex;align-items:center;color:var(--arb-ink);text-underline-offset:5px}
 .arb29-wave{grid-column:1/-1;height:20px;background:var(--arb-fleck);-webkit-mask:url("/book-data/ahavat-torah.royal-wave.webp") center/auto 100% round;mask:url("/book-data/ahavat-torah.royal-wave.webp") center/auto 100% round;-webkit-mask-repeat:round no-repeat;mask-repeat:round no-repeat}
 .arb29-opening{min-height:900px;display:grid;place-content:center;justify-items:center;gap:14px}
 .arb29-wait{padding:80px 0;text-align:center;color:var(--arb-soft)}

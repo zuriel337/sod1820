@@ -100,7 +100,7 @@ export default function AhavatRoyalBook2029Page() {
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך עשר עדשות על אותה בחירה.</p>
       <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
-        <button type="button" onClick={() => setLeaf(1)}>לפתוח את הספר</button></div>
+        <button type="button" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={{ search: "?surface=books-royal-hall&shelf=ahavat-torah" }}>היכל הספרים</Link></div>
       <span className="arb29-wave" aria-hidden="true" />
     </header>
     {!room ? <div className="arb29-opening" role="status">{failed ? <><p>טקסט התורה לא נטען, ולכן אין מה לספור.</p><button type="button" onClick={open}>לנסות שוב</button></> : <p>פותחים את 304,805 האותיות…</p>}</div> : <>

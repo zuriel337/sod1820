@@ -1,0 +1,56 @@
+// The Hall of Books: order, character and the relations between the eight books. A projection over the existing manifests
+// (bookReader2029.js), internal maps and page texts. It holds no publication decision and nothing here is canonical.
+// Order: who leans on whom, as far as it was seen in the scans. Dates and authorship are not asserted.
+export const LIBRARY_SHELVES = Object.freeze([
+  { id: "root", title: "השורש", line: "הספר שהאחרים מצטטים", books: ["sefer-yetzirah"] },
+  { id: "early", title: "הקדמונים", line: "אותיות, שמות והיכלות", books: ["sefer-habahir", "sefer-raziel-hamalach", "sefer-hapliah"] },
+  { id: "scholars", title: "החוקרים", line: "ספירה, שיחה ודרשה", books: ["ahavat-torah", "daat-tevunot", "maamar-esther"] },
+  { id: "guest", title: "האורח", line: "מסע באנגלית", books: ["bentov-brief-tour-higher-consciousness"] },
+]);
+// What a book looks like when it is itself: one drawn sign, made of its own numbers.
+export const LIBRARY_CHARACTER = Object.freeze({
+  "ahavat-torah": { sign: "tower", line: "1,820 פעמים השם, 26 בשורה ו־70 שורות.", door: "לעלות במגדל" },
+  "sefer-yetzirah": { sign: "gates", line: "22 אותיות. כל זוג הוא שער, ויחד 231 שערים. הלוח השלם בעמוד 203.", door: "להיכנס לשערים", page: 203 },
+  "sefer-habahir": { sign: "lights", line: "90 יחידות קצרות במפת הקריאה: שאלה, משל, מאמר ומהלך. כל אחת נקודת אור.", door: "לקרוא בספר" },
+  "sefer-hapliah": { sign: "palaces", line: "327 עמודים ב־11 שערי קריאה. עובי כל קשת הוא מספר העמודים שלה.", door: "לקרוא בספר" },
+  "sefer-raziel-hamalach": { sign: "names", line: "שמות של 72, של 42 ושל 22, בעמודים 47 עד 58.", door: "לקרוא בספר", page: 48 },
+  "daat-tevunot": { sign: "voices", line: "שיחה בין הנשמה לשכל. כל קו הוא תור אחד, לפי הסדר.", door: "להקשיב לשיחה" },
+  "maamar-esther": { sign: "scroll", line: "מגילה פתוחה: פתיחה ועשרה פרקים, לפי אורכם בספר.", door: "לפתוח את המגילה" },
+  "bentov-brief-tour-higher-consciousness": { sign: "shells", line: "מערכת בתוך מערכת: כל טבעת היא חלק בספר, ועוביה מספר העמודים.", door: "לצאת למסע" },
+});
+// Pages whose printed line was looked at in the scan on 23.12.2026 and carries the subject. Anything else in the index is a candidate.
+const YZ = "sefer-yetzirah", RZ = "sefer-raziel-hamalach", PL = "sefer-hapliah", BH = "sefer-habahir", AT = "ahavat-torah", DT = "daat-tevunot";
+export const LIBRARY_SEEN = Object.freeze({
+  yetzirah: { [AT]: [19, 96], [RZ]: [3, 15, 16, 22, 27], [DT]: [8] },
+  letters: { [AT]: [19], [BH]: [29], [RZ]: [20, 29, 54, 56, 58, 59, 61, 62, 63], [PL]: [18, 54, 203] },
+  paths: { [BH]: [18, 22, 25], [RZ]: [21, 54] },
+  sefirot: { [AT]: [73], [RZ]: [16, 19, 48, 52, 53, 54, 55, 58], [PL]: [113, 131] },
+  names72: { [BH]: [22, 23, 26], [RZ]: [48, 53, 57, 85], [PL]: [177] },
+  name: { [AT]: [17], [BH]: [26], [RZ]: [27, 28, 48, 59, 65, 76, 79], [PL]: [9, 37, 48, 96, 135, 153, 154, 159, 167, 168] },
+  chariot: { [AT]: [11], [BH]: [18, 29, 32, 36, 37, 38], [RZ]: [2, 12, 21, 30, 32, 37, 47, 50, 52, 55, 56, 63, 65, 75, 79, 89], [PL]: [9, 54, 91, 93, 98, 99, 165, 184, 194, 198, 215, 265, 311, 312, 313, 321] },
+  limbs: { [AT]: [16, 69, 70], [BH]: [7], [PL]: [43, 66, 71, 72, 80, 135, 196, 211, 222, 227, 305, 313] },
+  mitzvot: { [AT]: [53], [BH]: [29, 38], [RZ]: [2], [PL]: [43] },
+});
+// Looked at and refused: the letters are there, the subject is not.
+export const LIBRARY_REFUSED = Object.freeze({
+  letters: { [RZ]: { 23: "בדפוס ״ב׳ אותיות״", 89: "שם בן כ״ב אותיות, לא האלף־בית" } },
+  names72: { [AT]: { 11: "בדפוס ״ב׳ שמות״ ומניינים אחרים" }, [RZ]: { 3: "בדפוס ״שמות הקדושים״" }, [PL]: { 210: "בדפוס ״השמות האלו״" } },
+  limbs: { [AT]: { 39: "ספירה בטבלת אותיות", 40: "ספירה בטבלת אותיות", 41: "ספירה בטבלת אותיות" } },
+});
+// What the books say to one another. `sum` is recomputed in the tests; the wording is what the page prints.
+export const LIBRARY_RELATIONS = Object.freeze([
+  { id: "root", title: "שלושה ספרים מצטטים את ספר יצירה בשמו", text: "רזיאל המלאך בחמישה עמודים, אהבת תורה בשניים ודעת תבונות באחד. בעמוד 19 כתב הורוויץ ״כי ידוע מספר יצירה שהצרופים נקראו״.", subject: "yetzirah", pages: [[AT, 19], [RZ, 16], [DT, 8]] },
+  { id: "abraham", title: "אברהם הוא 248 בשני דפוסים", text: "בפליאה ״ואברהם מספרו רמ״ח״, ובפירוש אור הגנוז שעל הבהיר ״ואברהם גימטריא רמ״ח כמנין איבריו של אדם״. החשבון נכון. מי קיבל ממי לא נבדק.", subject: "limbs", pages: [[PL, 313], [BH, 7]], sum: ["אברהם", 248], ask: "אברהם" },
+  { id: "names", title: "72 שמות הם 216 אותיות", text: "כך מונה רזיאל המלאך בעמוד 85: ״ע״ב שמות שהם רי״ו אותיות״, שלוש אותיות בכל שם. 216 הוא גם ערך המילה גבורה.", subject: "names72", pages: [[RZ, 85], [BH, 26], [PL, 177]], sum: ["גבורה", 216], ask: "גבורה" },
+  { id: "paths", title: "ל״ב נתיבות: כאן מלך וחדרים, כאן לב", text: "הבהיר מספר על מלך שישב בחדרי חדרים, ל״ב חדרים ונתיב לכל אחד. רזיאל קורא את הל״ב כלב.", subject: "paths", pages: [[BH, 18], [RZ, 21]], sum: ["לב", 32], ask: "לב" },
+]);
+export const LIBRARY_SOURCE_NOTES = Object.freeze({ [YZ]: "החילוץ מהצילום של ספר יצירה כמעט אינו קריא. נושא שלא נמצא בו עדיין יכול להיות שם." });
+export const pagesOf = (index, slug, subject) => {
+  const refused = LIBRARY_REFUSED[subject]?.[slug] || {}, seen = LIBRARY_SEEN[subject]?.[slug] || [];
+  return { seen, maybe: (index.books[slug]?.at[subject] || []).filter(page => !seen.includes(page) && !refused[page]) };
+};
+export async function loadRoyalLibrary() {
+  const read = async name => { const response = await fetch(`/book-data/${name}`); if (!response.ok) throw new Error(`${name} ${response.status}`); return response.json(); };
+  const [index, lines] = await Promise.all([read("royal-library.index.json"), read("royal-library.lines.json")]);
+  return { ...index, lines };
+}
