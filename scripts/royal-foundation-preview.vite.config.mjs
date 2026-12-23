@@ -20,6 +20,7 @@ const census = JSON.parse(readFileSync(resolve(root, "docs/reviews/royal-foundat
 function packs() {
   const at = {}; for (const [room] of media.night) for (const size of ["d", "m"]) for (const look of ["today", "sapphire"]) at[`night-${room}-${look}-${size}`] = `night-${room}-${size}`;
   for (const item of census) { const own = media.parts[item.id]; for (const name of own ? [...own.today, ...own.alts.map(alt => alt.pic)] : []) if (name) at[name] ??= item.group; }
+  for (const [id, views] of Object.entries(media.remnants || {})) for (const view of views) for (const name of [view.before, view.after]) if (name) at[name] = id.toLowerCase();
   return at;
 }
 
@@ -38,7 +39,7 @@ const libraryPreview = {
     return /^\.\/pages\/.*\.jsx$/.test(source) ? "\0library-other-room" : null;
   },
   load(id) {
-    if (id === "\0library-private") return `export const NIGHT_ROOMS = ${JSON.stringify(media.night)}; export const PART_MEDIA = ${JSON.stringify(media.parts)}; export const PACKS = ${JSON.stringify(packs())};`;
+    if (id === "\0library-private") return `export const NIGHT_ROOMS = ${JSON.stringify(media.night)}; export const PART_MEDIA = ${JSON.stringify(media.parts)}; export const REMNANT_MEDIA = ${JSON.stringify(media.remnants || {})}; export const PACKS = ${JSON.stringify(packs())};`;
     if (id === "\0library-app") return `import { createElement } from "react";
       import App from ${JSON.stringify(resolve(root, "src/App2029.jsx"))};
       import { Palette2029Provider } from ${JSON.stringify(resolve(root, "src/lib/palette2029.js"))};
