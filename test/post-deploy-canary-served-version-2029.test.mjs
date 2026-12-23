@@ -11,7 +11,7 @@ const respond = (status, text) => ({ status, text: async () => text });
 const site = ({ servedSha = SHA, swStatus = 200, swThrows = false } = {}) => async (url) => {
   const path = new URL(url).pathname;
   if (path === "/sw.js") { if (swThrows) throw new Error("network down"); return respond(swStatus, worker(servedSha)); }
-  if (path === "/") return respond(200, '<div id="root"></div><script src="/assets/index-abc.js"></script>');
+  if (path === "/") return respond(200, '<style data-royal-first-frame></style><div id="root"></div><script src="/assets/index-abc.js"></script>');
   if (path === "/robots.txt") return respond(200, "User-agent: *");
   if (path === "/sitemap.xml") return respond(200, "<urlset></urlset>");
   return respond(200, "x".repeat(2000));

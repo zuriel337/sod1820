@@ -1,9 +1,11 @@
 // Site action map (ZURIEL 26.11.2026): every route, the guard that protects it, the role it needs, the writes and RPCs its code can
 // reach, the buttons it renders, and the existing tests that mention it. Static analysis of src/App2029.jsx and the import graph;
-// no runtime, no network, no new infrastructure. Output: docs/site-action-map-2029.json. Usage: node scripts/map-site-actions-2029.mjs [--check]
+// no runtime, no network, no new infrastructure. The fixed identities of the frame's actions come from scripts/lib/frameActions2029.mjs.
+// Output: docs/site-action-map-2029.json. Usage: node scripts/map-site-actions-2029.mjs [--check]
 import { readFileSync, writeFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { readActionRoutes } from './lib/siteActionRoutes2029.mjs';
+import { FRAME_ACTIONS } from './lib/frameActions2029.mjs';
 import { PUBLIC_HISTORICAL_LECTURE_PATHS } from '../src/lib/publicReadingRelease2029.js';
 
 const root = new URL('..', import.meta.url).pathname;
@@ -88,7 +90,7 @@ for (const rpc of Object.keys(rpcIndex)) rpcIndex[rpc].tests = testsMentioning([
 const bySection = {};
 for (const r of routes) { const s = (bySection[r.section] ??= { routes: 0, withTests: 0, rpcs: new Set(), writes: new Set(), buttons: 0 }); s.routes++; if (r.tests.length) s.withTests++; r.rpcs.forEach((x) => s.rpcs.add(x)); r.writes.forEach((x) => s.writes.add(x)); s.buttons += r.buttons.length; }
 const summary = Object.fromEntries(Object.entries(bySection).map(([k, v]) => [k, { routes: v.routes, routesWithAnyTest: v.withTests, rpcs: v.rpcs.size, tableWrites: v.writes.size, buttonLabels: v.buttons }]));
-const map = { as_of: '2026-11-30', capability_evidence: 'docs/system-map-gate.md#capability-check', source: 'src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed', routes, rpcs: rpcIndex, summary,
+const map = { as_of: '2026-11-30', capability_evidence: 'docs/system-map-gate.md#capability-check', source: 'src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed', frame_actions: FRAME_ACTIONS, routes, rpcs: rpcIndex, summary,
   caveat: 'Reachable-by-import is an upper bound of what a route can do (shared components appear on many routes). Button labels are the literal JSX texts and aria-labels. A test listed here only mentions the route, component or RPC; it is not proof the action works end to end.' };
 const json = JSON.stringify(map, null, 1) + '\n';
 // The check compares what the CODE determines (routes, guards, roles, RPCs, writes, buttons). The lists of tests that mention a route change whenever any

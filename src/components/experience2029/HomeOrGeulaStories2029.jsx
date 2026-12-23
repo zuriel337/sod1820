@@ -20,8 +20,9 @@ const ChatRail = React.lazy(() => import("./OrGeulaSourceShortcut2029.jsx").then
 
 export function ChatStories2029({ entry = "chat" } = {}) {
   const state = usePublicStories();
-  if (state.status !== "loading" && !state.items.length) return null;
-  return <ChatRail items={state.items} entry={entry} />;
+  const settled = state.status !== "loading";
+  if (settled && !state.items.length && entry !== "chat") return null;
+  return <ChatRail items={state.items} entry={entry} settled={settled} />;
 }
 
 export default function HomeOrGeulaStories2029() {

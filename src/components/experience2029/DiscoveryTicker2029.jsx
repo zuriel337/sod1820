@@ -54,7 +54,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
     const previous = Math.max(0, visible.findIndex(row => row.id === id));
     return visible[(previous + step + count) % count].id;
   });
-  if (river) return <River16Story2029 family={family} hidden={hidden} browse={() => setBrowse(true)} />;
+  if (river) return <River16Story2029 family={family} hidden={hidden} still={reduce || reducedMotion()} browse={() => setBrowse(true)} />;
   if (compact) return <div className={expandedFallback ? "dt29-strip r16-wait" : "dt29-strip"} role="group" aria-roledescription="carousel"
     style={expandedFallback ? { minHeight: "inherit" } : undefined}
     aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}

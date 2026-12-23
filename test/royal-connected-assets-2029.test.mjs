@@ -26,7 +26,7 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
  assert.match(document,/replace\(\/<body/,'picture belongs to the document outside React root');
  const config=fs.readFileSync('vite.config.js','utf8');
  assert.match(config,/transformIndexHtml\(html\) \{\s*const document = royalBackdropDocument2029\(html\)/);
- assert.match(config,/if \(process.env.VITE_ROYAL_FOUNDATION_PREVIEW !== 'true'\) return document/);
+ assert.doesNotMatch(config,/process\.env\.VITE_ROYAL_FOUNDATION_PREVIEW/,'the palace is the only build; no variable selects it');
  assert.match(config,/return document\.replace\('<\/head>',/);
  assert.doesNotMatch(frame,/RoyalBackdrop2029/);
  assert.match(frame,/introVariant === "none" \? "none"/);

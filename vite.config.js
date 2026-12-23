@@ -4,28 +4,33 @@ import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { publicLabDocument } from './scripts/lib/royal-lab-document.mjs'
-import { royalBackdropDocument2029, royalPalaceDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
+import { assertRoyalPalaceDocument2029, royalBackdropDocument2029, royalPalaceDocument2029 } from './scripts/lib/royal-backdrop-document.mjs'
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url))
 // SOD_BUILD_TARGET is still passed by existing scripts and is ignored: 2029 is the only target.
 const is2029 = true
+// The palace is the only official build (ZURIEL, 23.12.2026, journal 53c696ac). It used to be chosen by the environment variable
+// VITE_ROYAL_FOUNDATION_PREVIEW, so a deploy that forgot it returned the previous design with every gate green. The value the code reads is
+// fixed here for every build; the environment no longer decides it.
+const palaceDefine = { 'import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW': JSON.stringify('true') }
 
 // The HTML labs are standalone documents. A disabled React route alone cannot
 // keep them out of a product build. Filter the original public copy at source.
-const isolatedReview = process.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true'
-  && process.env.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === 'true'
+const isolatedReview = process.env.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === 'true'
   && process.env.VITE_ROYAL_HERE_REVIEW === 'owner-only'
   && process.env.VITE_ROYAL_HEICHAL_20 === 'owner-only'
 const productAssets = {
   name: 'royal-product-assets',
   apply: 'build',
   writeBundle({ dir }) {
-    if (isolatedReview || !dir) return
+    if (!dir) return
+    // The emitted document must be the palace's; without its first-frame mark the build fails instead of shipping the previous design.
+    assertRoyalPalaceDocument2029(readFileSync(resolve(dir, '2029.html'), 'utf8'))
+    if (isolatedReview) return
     const publicRoot = resolve(rootDir, 'public')
     const privateAssets = new Set(['tree337', 'royal337/heichal-v14.html', 'royal337/heichal-v20.html']
       .map(file => resolve(publicRoot, file)))
     cpSync(publicRoot, dir, { recursive: true, force: false, filter: file => !privateAssets.has(file) })
-    if (process.env.VITE_ROYAL_FOUNDATION_PREVIEW !== 'true') return
     for (const [file, bytes] of publicLabDocument(readFileSync(resolve(publicRoot, 'royal337/heichal-v20.html'), 'utf8'))) {
       mkdirSync(dirname(resolve(dir, file)), { recursive: true })
       writeFileSync(resolve(dir, file), bytes)
@@ -48,7 +53,6 @@ export default defineConfig({
   } : undefined,
   plugins: [react(), productAssets, { name: 'royal-backdrop-document-2029', transformIndexHtml(html) {
     const document = royalBackdropDocument2029(html)
-    if (process.env.VITE_ROYAL_FOUNDATION_PREVIEW !== 'true') return document
     // The streamed article precedes the lazy frame CSS. Reserve the same closed
     // crown and one-line discovery slot as RoyalMotion, including without JS.
     return document.replace('</head>', `<style data-royal-reading>
@@ -67,9 +71,8 @@ export default defineConfig({
       #sod29-ssr-article .k29-cats .k29-cat{display:inline-flex;align-items:center;min-height:44px}
       .surface-post .sod29-reading-post .sod29-reading-hero-copy>.sod29-post-details:not([open]){min-block-size:44px;min-inline-size:min(100%,12em)}
     </style></head>`)
-  } }, { name: 'royal-palace-document-2029', transformIndexHtml: html =>
-    process.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' ? royalPalaceDocument2029(html) : html }],
-  define: { __SOD_2029_BUILD__: JSON.stringify(is2029) },
+  } }, { name: 'royal-palace-document-2029', transformIndexHtml: royalPalaceDocument2029 }],
+  define: { __SOD_2029_BUILD__: JSON.stringify(is2029), ...palaceDefine },
   build: {
     copyPublicDir: isolatedReview,
     emptyOutDir: true,
