@@ -23,6 +23,20 @@ export function documentImageFactsFor(postId) {
   return facts;
 }
 
+// The real size of the Post's cover ([width, height]) the first document was built with: its gate has the same window in the page.
+const coverSizeByPost = new Map();
+export function documentCoverSizeFor(postId) {
+  const key = postId == null ? "" : String(postId);
+  if (!key) return undefined;
+  if (coverSizeByPost.has(key)) return coverSizeByPost.get(key);
+  const node = documentArticleFor(key);
+  if (!node) return undefined;
+  const match = /^(\d+)x(\d+)$/.exec(node.dataset.ssrCoverSize || "");
+  const size = match ? [Number(match[1]), Number(match[2])] : null;
+  coverSizeByPost.set(key, size);
+  return size;
+}
+
 // The video images the first document was built with ({ authored src: image }; postArticleDocumentHtml2029), read the same way as the widths.
 const videoPostersByPost = new Map();
 export function documentVideoPostersFor(postId) {
@@ -43,9 +57,9 @@ export function documentVideoPostersFor(postId) {
 export function documentArticleBodyMatches(body, html) {
   if (!body) return false;
   const theirs = body.cloneNode(true);
-  theirs.querySelectorAll("[data-duplicate-cover]").forEach(node => node.removeAttribute("data-duplicate-cover"));
   const mine = document.createElement("template"); mine.innerHTML = String(html || "");
-  for (const root of [theirs, mine.content]) root.querySelectorAll("[data-sod-lines]").forEach(node => node.removeAttribute("data-sod-lines"));
+  // marks about display only, on either side: the copy of the cover (a video Post's article already carries it in its own HTML), and the lines as rendered
+  for (const root of [theirs, mine.content]) for (const mark of ["data-duplicate-cover", "data-sod-lines"]) root.querySelectorAll(`[${mark}]`).forEach(node => node.removeAttribute(mark));
   const a = [...mine.content.childNodes], b = [...theirs.childNodes];
   return a.length === b.length && a.every((node, index) => node.isEqualNode(b[index]));
 }

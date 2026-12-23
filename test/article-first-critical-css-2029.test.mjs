@@ -33,5 +33,8 @@ test("every first-paint rule applies under the temporary class, raised by exactl
   assert.equal(articleFirstBoostSelector(".a p"), "html.sod-af-first .a p");
   assert.equal(articleFirstBoostSelector("html[data-theme-2029=light] .x"), "html.sod-af-first:is(html)[data-theme-2029=light] .x");
   assert.equal(articleFirstBoostSelector(":root"), ":root.sod-af-first:is(html)");
+  // the reader's theme is an attribute of <html> itself, so the raised rule still names it (a rule under a descendant would never match, and the light themes would change colour when the full stylesheets arrive)
+  assert.equal(articleFirstBoostSelector('[data-theme-2029="light"] .x'), 'html.sod-af-first[data-theme-2029="light"] .x');
+  assert.equal(articleFirstBoostSelector(":is([data-theme-2029=light],[data-theme-2029=parchment]) .x"), "html.sod-af-first:is([data-theme-2029=light],[data-theme-2029=parchment]) .x");
   assert.equal(articleFirstBoostSelector("htmlx"), "html.sod-af-first htmlx");
 });
