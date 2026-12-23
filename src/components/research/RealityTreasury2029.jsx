@@ -44,7 +44,7 @@ function Document({ doc, family, sets, side, stage, latest = false, chosen = fal
   const written = Boolean(doc.date.iso || doc.date.label), added = doc.arrived ? formatFullContentCardDate(doc.arrived) : null;
   const full = written ? formatFullContentCardDate(doc.date.iso) : added;
   const when = full ? `${full.hebrew} · ${full.gregorian}` : doc.date.label;
-  const why = chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : latest && written && added && added.gregorian !== full?.gregorian ? `נוסף לזרם ${added.gregorian}` : "";
+  const why = chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : latest && written && added && added.gregorian !== full?.gregorian ? <>נוסף לזרם {added.hebrew} <bdi>{added.gregorian}</bdi></> : "";
   return (
     <figure className="tr29-doc" data-side={side} data-river-stop={side}>
       <Link to={doc.href} id={`treasury-open-${doc.id}`} className="tr29-doc-open" onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}

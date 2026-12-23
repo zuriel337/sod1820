@@ -23,6 +23,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0 10px;min-
 .tools [role=group]{display:flex}
 .tools button{padding:0 7px;color:var(--soft)}
 .tools [aria-pressed=true]{color:var(--gold);font-weight:700}
+.tools button:disabled{opacity:.4;cursor:default}
 .hint a{display:inline-flex;align-items:center;padding:0 6px;margin-block:-11px;color:var(--pale);text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
 .hint{margin:0;padding:7px 14px;text-align:center;color:var(--ink);text-wrap:balance}
 main{flex:1;min-height:0;display:flex;justify-content:center;gap:18px}
@@ -40,7 +41,7 @@ body:not([data-view=both]) h2{display:none}
 <body>
 <nav class="stops" aria-label="תחנות הסיור"></nav>
 <div class="tools">
-  <div role="group" aria-label="גרסה" data-key="view"><button data-value="now">עכשיו</button><button data-value="before">קודם</button><button class="wide" data-value="both">זה מול זה</button></div>
+  <div role="group" aria-label="גרסה" data-key="view"><button data-value="now">עכשיו</button><button data-value="other">קודם</button><button class="wide" data-value="both">זה מול זה</button></div>
   <div role="group" aria-label="אופי" data-key="mode"><button data-value="royal">מלכות</button><button data-value="observatory">מצפה</button></div>
   <div role="group" aria-label="ערכת צבע" data-key="theme"><button data-value="dark">לילה</button><button data-value="light">בהיר</button><button data-value="parchment">קלף</button></div>
   <div role="group" aria-label="מסך" data-key="device" class="wide"><button data-value="desktop">מחשב</button><button data-value="phone">נייד</button></div>
@@ -48,21 +49,28 @@ body:not([data-view=both]) h2{display:none}
 <p class="hint"><span aria-live="polite"></span> <a id="full" target="_blank" href="/reality">לפתיחה במסך מלא</a></p>
 <main></main>
 <script>
-// סיור קבלה בפריוויו המוגן בלבד. "עכשיו" הוא האתר עצמו עם נתוני אמת; "קודם" הן הדוגמאות המלכותיות של הסשן היוצא, כפי שנבנו.
+// סיור קבלה בפריוויו המוגן בלבד. "עכשיו" הוא האתר עצמו עם נתוני אמת. מולו עומד דבר אחד: בתחנות הזרם זו החלופה "אולם", שגם היא
+// האתר עצמו; בשאר התחנות אלה הדוגמאות המלכותיות של הסשן היוצא, כפי שנבנו. דפי ההסבר (page) אינם תלויים במתגים.
 const NIGHT = "הדוגמה הקודמת נבנתה לערכת הלילה בלבד.";
 const STOPS = {
-  river16: ["נהר 16", "/reality#family=16&view=river", "prev/river.html", "המים חיים. גדה אחת לאיורים, מולה תמונות המקור. לחיצה על תמונה פותחת את התיעוד המאושר."],
+  newest: ["החדש ביותר", "/reality", null, "מה שנוסף אחרון מופיע ראשון, גם מספר חדש בלי נהר ובלי נושא. השוו לחלופה, האולם."],
+  chosen: ["הנבחרים", "/reality#important=1", null, "רק תיעודים שקיבלו דירוג מיוחד או צורפו לנושא. הדירוג האוטומטי של תמונה חדשה אינו נחשב בחירה."],
+  compare: ["הקיר מול האולם", "compare.html", null, "חמשת הדברים שביקשת להשוות, עם מדידות והמלצה."],
+  set: ["14 ו־45, מועמד", "/reality#set=14-45&important=1&view=river", null, "הנבחרים של שני המספרים בנהר אחד. בשורה שמעל הנהר: יחד, 14, 45, או רק תמונות שבהן שניהם."],
+  river16: ["נהר 16", "/reality#family=16&view=river", "prev/river.html", "המאושר. גדה אחת לאיורים, מולה תמונות המקור. לחיצה על תמונה פותחת את התיעוד המאושר."],
   home: ["הזרם בדף הבית", "/", null, "החליקו בין התמונות. המספר פותח את חלונית המספר, הקישור למעלה עובר לזרם המלא.", "#arrivals"],
   world: ["העולם", "/world", "prev/map.html", "גוללים בין החדרים. כל מדליון, תמונה ומספר הם כניסה."],
   river14: ["נהר 14, מועמד", "/reality#family=14&view=river", "prev/river.html", "מועמד לאישור שלך. התיעודים מהיום אחורה, לפי התאריך הרשום בתמונה או בכותרת."],
-  lotto: ["נהר הלוטו, מועמד", "/reality#topic=lotto&view=river", "prev/river.html", "מועמד לאישור שלך. שמונה־עשר תיעודים."],
-  treasury: ["אוצר הגלריות", "/reality", "prev/treasury.html", "כל השנים. שערי המשפחות והנושאים למעלה, הסינון המלא בכפתור אחד."],
-  numbers: ["כמה מספרים בתמונה", "/reality#family=14&view=river&doc=a8bf9421-43c5-45e9-ba7c-7ed19c2ac4f7&focus=14", "prev/treasury.html", "לחצו על 140 או 1400. התמונה נשארת במקומה, והקישורים מתחלפים לפי המספר."],
-  topic: ["נושא", "/topic/tzir-bavua", null, "ציר הבבואה, 16. מגיעים לכאן גם ממדליוני האוצר ומתוך תמונה פתוחה."],
+  lotto: ["לוטו, מועמד", "/reality#topic=lotto&view=river", "prev/river.html", "מועמד לאישור שלך. שמונה־עשר תיעודים."],
+  treasury: ["אוצר הגלריות", "/reality#view=years", "prev/treasury.html", "כל השנים. שערי המשפחות והנושאים למעלה, הסינון המלא בכפתור אחד."],
+  numbers: ["כמה מספרים", "/reality#family=14&view=river&doc=a8bf9421-43c5-45e9-ba7c-7ed19c2ac4f7&focus=14", "prev/treasury.html", "לחצו על 140 או 1400. התמונה נשארת במקומה, והקישורים מתחלפים לפי המספר."],
+  topics: ["המלצה לטופיקים", "topics.html", null, "מה מצאתי בטופיקים הקיימים ומה אני ממליץ. הטופיקים עצמם לא שונו."],
+  topic: ["טופיק", "/topic/tzir-bavua", null, "ציר הבבואה, 16. מגיעים לכאן גם ממדליוני האוצר ומתוך תמונה פתוחה."],
   number: ["דף המספר", "/number/16", null, "דף המספר נבנה בסשן נפרד. כאן בודקים את המעבר אליו ובחזרה."],
 };
+const HALL = { newest: "/reality#look=hall", chosen: "/reality#look=hall&important=1" }, PAGES = ["compare", "topics"];
 const KEYS = { mode: "sod2029:experience-mode", theme: "sod2029:theme-preset" };
-const state = { stop: "river16", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
+const state = { stop: "newest", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
 const $ = (query) => document.querySelector(query), main = $("main"), stops = $(".stops");
 let live = null;
 for (const [key, [name]] of Object.entries(STOPS)) {
@@ -73,7 +81,7 @@ for (const group of document.querySelectorAll("[data-key]")) group.onclick = ({ 
   if (!target.dataset.value) return;
   const key = group.dataset.key, here = live?.contentWindow?.location;
   // מתג תצוגה משאיר אותך באותו מקום באתר, גם אם כבר עברת לעמוד אחר
-  const place = key !== "view" && here && here.href !== "about:blank" ? here.pathname + here.search + here.hash : null;
+  const place = key !== "view" && !PAGES.includes(state.stop) && here && here.href !== "about:blank" ? here.pathname + here.search + here.hash : null;
   state[key] = target.dataset.value; draw(place);
 };
 function panel(title, node) {
@@ -82,16 +90,21 @@ function panel(title, node) {
 }
 function frame(src, title) { const node = document.createElement("iframe"); node.src = src; node.title = title; return node; }
 function draw(place) {
-  if (!STOPS[state.stop]) state.stop = "river16";
+  if (!STOPS[state.stop]) state.stop = "newest";
+  const page = PAGES.includes(state.stop), hall = HALL[state.stop];
+  if (page || !["now", "other", "both"].includes(state.view)) state.view = "now";
   if (state.view === "both" && innerWidth < 900) state.view = "now";
   const [name, path, before, hint, seek] = STOPS[state.stop];
   for (const [key, store] of Object.entries(KEYS)) localStorage.setItem(store, state[key]);
   history.replaceState(null, "", "#" + new URLSearchParams(state));
-  document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 ? "desktop" : state.device;
+  document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 || page ? "desktop" : state.device;
+  $('[data-value="other"]').textContent = hall ? "חלופה" : "קודם";
+  for (const button of document.querySelectorAll("[data-key] button")) button.disabled = page;
   for (const button of stops.children) { if (button.dataset.stop === state.stop) { button.setAttribute("aria-current", "true"); button.scrollIntoView({ inline: "center", block: "nearest" }); } else button.removeAttribute("aria-current"); }
   for (const button of document.querySelectorAll("[data-key] button")) button.setAttribute("aria-pressed", state[button.parentNode.dataset.key] === button.dataset.value);
   main.replaceChildren(); live = null;
   const earlier = () => {
+    if (hall) return frame(hall, "האולם, " + name);
     if (before) return frame(before, "העיצוב הקודם, " + name);
     const still = document.createElement("div"); still.className = "still";
     if (state.stop === "home") {
@@ -99,19 +112,19 @@ function draw(place) {
     } else still.textContent = "למסך הזה לא נבנתה דוגמה קודמת.";
     return still;
   };
-  if (state.view !== "now") panel("קודם", earlier());
-  if (state.view !== "before") {
-    live = frame(place || path, name); panel("עכשיו", live);
+  if (state.view !== "now") { const node = earlier(); panel(hall ? "חלופה: האולם" : "קודם", node); if (hall && state.view === "both") node.parentNode.style.order = 1; if (hall && state.view === "other") live = node; }
+  if (state.view !== "other") {
+    live = frame(place || path, name); panel(hall ? "עכשיו: הקיר" : "עכשיו", live);
     if (seek && !place) live.onload = () => { let tries = 0; const view = live; const find = setInterval(() => {
       const node = view.contentDocument?.querySelector(seek);
       if (node) node.scrollIntoView({ block: "start", behavior: "instant" });
       if (++tries > 14 || !view.isConnected) clearInterval(find);
     }, 350); view.contentWindow.addEventListener("wheel", () => { tries = 99; }, { once: true }); view.contentWindow.addEventListener("touchstart", () => { tries = 99; }, { once: true }); };
   }
-  $(".hint span").textContent = state.view === "now" ? hint : before && (state.theme !== "dark" || state.mode !== "royal") ? NIGHT : state.stop === "home" ? "קודם: צילום של הזרם לפני השינוי." : (state.stop === "river14" || state.stop === "lotto") ? "הדוגמה הקודמת נבנתה על משפחת 16." : hint;
+  $(".hint span").textContent = state.view === "now" || page ? hint : hall ? (state.view === "both" ? "הקיר מול האולם, אותם תיעודים. אפשר לגלול ולפתוח בשניהם." : "האולם: מחליקים בין התמונות, והמדליונים מתחת מובילים לדף המספר, לנהר ולטופיק.") : before && (state.theme !== "dark" || state.mode !== "royal") ? NIGHT : state.stop === "home" ? "קודם: צילום של הזרם לפני השינוי." : (state.stop === "river14" || state.stop === "lotto") ? "הדוגמה הקודמת נבנתה על משפחת 16." : hint;
 }
 $("#full").onclick = (event) => { const here = live?.contentWindow?.location; event.currentTarget.href = here ? here.pathname + here.search + here.hash : STOPS[state.stop][2] || STOPS[state.stop][1]; };
-addEventListener("resize", () => { document.body.dataset.device = innerWidth < 900 ? "desktop" : state.device; });
+addEventListener("resize", () => { document.body.dataset.device = innerWidth < 900 || PAGES.includes(state.stop) ? "desktop" : state.device; });
 draw();
 </script>
 </body>

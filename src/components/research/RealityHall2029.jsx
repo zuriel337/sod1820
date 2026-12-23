@@ -3,7 +3,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
-import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { galThumb } from "../../lib/img.js";
 import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, topicShortName2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
@@ -88,7 +87,7 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
   const full = formatFullContentCardDate(doc.date.iso), added = doc.arrived ? formatFullContentCardDate(doc.arrived) : null;
   const title = publicMediaTitle(doc.name);
   const why = lens === "chosen" ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג")
-    : added ? (full ? `נוסף לזרם ${relativeTimeLabel(doc.arrived)}` : <>נוסף לזרם {added.hebrew} <bdi>{added.gregorian}</bdi></>) : "";
+    : added && added.gregorian !== full?.gregorian ? <>נוסף לזרם {added.hebrew} <bdi>{added.gregorian}</bdi></> : "";
   let last = null;
 
   return (
