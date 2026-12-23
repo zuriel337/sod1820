@@ -1,0 +1,66 @@
+// ROYAL FOUNDATION · the registry stays true (package 16, 337). Run: node --test test/royal-foundation-registry-337.test.mjs
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import test from "node:test";
+import { ACTIONS, COLOR_ROLES, FOUNDATION_FAMILIES, FOUNDATION_PARTS, ROOMS, STATES, WORLD_SYSTEMS } from "../src/components/experience2029/royalFoundationRegistry2029.js";
+import { DESIGN_V2_PALETTES } from "../src/lib/paletteTokens2029.js";
+
+const root = fileURLToPath(new URL("..", import.meta.url));
+const read = file => readFileSync(join(root, file), "utf8");
+const files = (dir, out = []) => { for (const item of readdirSync(join(root, dir), { withFileTypes: true })) item.isDirectory() ? files(join(dir, item.name), out) : /\.(jsx?|mjs|css)$/.test(item.name) && out.push(join(dir, item.name)); return out; };
+const HOME = "src/components/foundation2029/", REGISTRY = "src/components/experience2029/royalFoundationRegistry2029.js", PAGE = `${HOME}RoyalFoundationLibrary2029.jsx`;
+const BRANCH = /^(claude|codex)\/[\w.-]+$/;
+const catalogue = [...read("src/components/experience2029/NavigationIcon2029.jsx").match(/ICON_CATALOG = Object\.freeze\(\[([\s\S]*?)\]\.map/)[1].matchAll(/\["([\w-]+)"/g)].map(match => match[1]);
+const rgb = value => value.match(/[\da-f]{2}/gi).slice(0, 3).map(x => parseInt(x, 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+const light = value => rgb(value).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0);
+const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + .05) / (y + .05); };
+
+test("every part has one living owner, or names the branch that still builds it", () => {
+  for (const item of [...FOUNDATION_PARTS, ...WORLD_SYSTEMS]) {
+    if (item.owner == null) { assert.equal(item.on, null, item.id); continue; }
+    if (item.on === "main") assert.ok(existsSync(join(root, item.owner)), `${item.id}: ${item.owner}`);
+    else assert.match(item.on, BRANCH, item.id);
+  }
+  for (const room of ROOMS) assert.ok(room.on === "main" || BRANCH.test(room.on), room.id);
+});
+
+test("ids are unique, families are known, and every part says what it is for and how to extend it", () => {
+  for (const list of [FOUNDATION_PARTS, WORLD_SYSTEMS, ROOMS, ACTIONS, STATES]) assert.equal(new Set(list.map(item => item.id)).size, list.length);
+  const families = new Set(FOUNDATION_FAMILIES.map(item => item.id));
+  for (const item of FOUNDATION_PARTS) {
+    assert.ok(families.has(item.family), item.id); assert.ok(["shared", "room"].includes(item.kind), item.id);
+    assert.ok(item.name && item.use && item.extend, item.id);
+  }
+});
+
+test("one action has one name and one symbol, and every symbol is in the catalogue", () => {
+  assert.equal(new Set(ACTIONS.map(item => item.name)).size, ACTIONS.length);
+  assert.equal(new Set(ACTIONS.map(item => item.icon)).size, ACTIONS.length);
+  for (const item of [...ACTIONS, ...WORLD_SYSTEMS]) assert.ok(catalogue.includes(item.icon), `${item.id}: ${item.icon}`);
+});
+
+test("colour roles that carry words are readable in all three themes, today and in the night proposal", () => {
+  const proposal = Object.fromEntries([...read(`${HOME}nightProposal2029.js`).matchAll(/(\w+): "(#[\dA-F]{6})"/gi)].map(match => match.slice(1)));
+  const themes = { ...DESIGN_V2_PALETTES, proposal: { ...DESIGN_V2_PALETTES.dark, ...proposal } };
+  assert.ok(Object.keys(proposal).length >= 6);
+  for (const [name, palette] of Object.entries(themes)) for (const role of COLOR_ROLES) {
+    assert.ok(palette[role.key], `${name}.${role.key}`);
+    if (role.text) for (const ground of ["pageBg", "card", "cardSoft"]) assert.ok(contrast(palette[role.key], palette[ground]) >= 4.5, `${name}.${role.key} on ${ground}`);
+  }
+});
+
+test("the registry holds no colour value and no component", () => {
+  const source = read(REGISTRY);
+  assert.doesNotMatch(source, /#[\da-f]{3,8}\b/i); assert.doesNotMatch(source, /^\s*import\s/m);
+});
+
+test("the library draws every part, and no product file reaches it", () => {
+  const page = read(PAGE);
+  for (const item of FOUNDATION_PARTS) assert.ok(new RegExp(`["'\\[]${item.id}["'\\]]|PART\\.${item.id}\\b`).test(page), `not drawn: ${item.id}`);
+  for (const file of [...files("src"), "vite.config.js", ...readdirSync(join(root, "scripts")).filter(name => /\.mjs$/.test(name) && name !== "royal-foundation-preview.vite.config.mjs").map(name => `scripts/${name}`)]) {
+    if (file.startsWith(HOME) || file === REGISTRY) continue;
+    assert.doesNotMatch(read(file), /foundation2029\/|royalFoundationRegistry2029|royal-foundation-preview/, relative(root, join(root, file)));
+  }
+});
