@@ -37,7 +37,7 @@ function App() {
   const V = VARIANTS.find(v => v.id === variant);
   const center = CENTER[n];
 
-  useEffect(() => { history.replaceState(null, '', `#${variant}.${n}`); }, [variant, n]);
+  useEffect(() => { try { history.replaceState(null, '', `#${variant}.${n}`); } catch { /* sandboxed viewer */ } }, [variant, n]);
   useEffect(() => { document.documentElement.style.colorScheme = theme === 'dark' ? 'dark' : 'light'; document.body.style.background = DESIGN_V2_PALETTES[theme].pageBg; }, [theme]);
 
   const go = useCallback((value, keep) => {
