@@ -803,15 +803,14 @@ async function getNameReading({ kind, nameReading, again, surface }) {
 // Number page ("number-ai-v1", ZURIEL 20.12.2026): a closed structured request, the server builds the facts. Always returns an envelope, like getNameReading.
 export const NUMBER_READING_CONTRACT = 'number-ai-v1';
 export const NUMBER_READING_SURFACE = 'number-page:ai-reading';
-export const NUMBER_GUEST_INVITATION = 'רוצה קריאה עמוקה יותר על המספר? הירשם בחינם וקבל קריאה ארוכה ומעמיקה, וניתוח חדש בכל יום.';
-async function getNumberReading({ numberReading, again, long }) {
+export const NUMBER_GUEST_INVITATION = 'הירשם בחינם וקבל עוד ניתוחים בכל יום.';
+async function getNumberReading({ numberReading, again }) {
   const refuse = (error) => ({ ok: false, error });
   if (!supabase) return refuse('unavailable');
   try {
     const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
       kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
       number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE,
-      ...(long ? { long: true } : {}),
     } });
     if (error) return refuse('unavailable');
     if (data?.error === 'quota') {
@@ -829,7 +828,7 @@ async function getNumberReading({ numberReading, again, long }) {
 
 export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null, numberReading = null }) {
   if (nameReading) return getNameReading({ kind, nameReading, again, surface });
-  if (numberReading) return getNumberReading({ numberReading, again, long });
+  if (numberReading) return getNumberReading({ numberReading, again });
   if (!supabase) return null;
   try {
     // 📏 platform_tiers_law — visitor_id מאפשר ספירת-מכסה יציבה לאורח (מדויק יותר מ-IP).

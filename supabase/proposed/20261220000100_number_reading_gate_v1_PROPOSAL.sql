@@ -6,6 +6,11 @@
 -- The two families can never touch each other's keys: a name gate with a number key, or a number gate with a name key, is refused.
 begin;
 set local lock_timeout = '3s';
+-- Stop unless the live function is exactly the one this proposal was written and tested against (23.12.2026).
+do $guard$ begin
+  if (select md5(pg_get_functiondef('public.name_reading_hold_v1(uuid,jsonb,jsonb)'::regprocedure))) <> '4e7e2ccd092bddb2b5280a5c576e544e'
+  then raise exception 'name_reading_hold_v1 is not the expected live version'; end if;
+end $guard$;
 
 create or replace function public.name_reading_hold_v1(p_ticket uuid, p_gate jsonb, p_network jsonb)
 returns jsonb language plpgsql security definer set search_path = '' as $$

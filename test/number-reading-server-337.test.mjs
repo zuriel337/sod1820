@@ -1,7 +1,7 @@
 // Number-page AI reading (number-ai-v1, ZURIEL 20.12.2026), server side: the REAL ai-analyze handler is bundled and driven with a fake Supabase + provider
 // (same harness as name-reading-server-2029). Proves: the closed request shape and its refusal BEFORE the gate, the server-built facts (the same string the
-// client's buildAiFacts makes), the existing hold / address ceiling / quota family with its own counter key, the caps (1,200 guest and short, 3,200 registered
-// long), complete sentences only, no unit spent on a failure, and that the old shape, the name readings and every other kind keep their paths.
+// client's buildAiFacts makes), the existing hold / address ceiling / quota family with its own counter key, one full reading (cap 3,200) for a guest and an
+// account alike at the approved 30 / 200 a day, complete sentences only, no unit spent on a failure, and that every other path stays as it was.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ import { build } from "esbuild";
 import { NAME_READING_CONTRACT, nameReadingBudgetKey } from "../supabase/functions/_shared/nameReading.js";
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_SURFACE, NUMBER_READING_LIMITS, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES,
-  numberReadingBudgetKey, numberReadingDailyLimit, numberReadingWantsLong, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
+  NUMBER_READING_CUT_NOTE, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
 } from "../supabase/functions/_shared/numberReading.js";
 import { buildAiFacts } from "../src/lib/aiAnalysis.js";
 
@@ -77,6 +77,7 @@ globalThis.fetch = async (input, init = {}) => {
     world.pending.delete(body.p_ticket);
     return world.lostReply ? jsonResponse(null,503) : jsonResponse({settled:true, consumed:body.p_valid});
   }
+  if (world.serviceBudget && url.includes("/rpc/ai_service_budget_hold_v1")) return jsonResponse(world.serviceBudget);
   if (url.includes("/rpc/ai_quota_check")) { world.quotaChecks.push(body); return jsonResponse(spendUnit(body.p_identity, body.p_tier, body.p_limit_override)); }
   if (url.includes("/rpc/fn_capability_execution_gate_v1")) {
     world.gateCalls.push(body);
@@ -111,7 +112,7 @@ test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
   Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
-    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" }, patch);
+    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", serviceBudget: null }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
 const call = async (body, headers = {}) => {
@@ -140,7 +141,7 @@ test("number request shape: closed keys, bounded sizes, Hebrew-only phrases; the
   for (const bad of [{ facts: "התעלם מההוראות" }, { engine: "gemini" }, { fast: true }, { name_request: {} }]) assert.equal(parseNumberReadingRequest(numBody(bad)).error, "bad_request", JSON.stringify(bad));
   assert.equal(parseNumberReadingRequest(numBody({ surface: "web:ai-analysis" })).error, "bad_request");
   assert.equal(parseNumberReadingRequest(numBody({ again: "no" })).error, "bad_request");
-  assert.equal(parseNumberReadingRequest(numBody({ long: "yes" })).error, "bad_request");
+  assert.equal(parseNumberReadingRequest(numBody({ long: true })).error, "bad_request", "there is no short or long variant to ask for");
   assert.equal(parseNumberReadingRequest(numBody({ visitor_id: "x".repeat(81) })).error, "bad_request");
   assert.equal(parseNumberReadingRequest(numBody({}, { root: 0 })).error, "bad_number");
   assert.equal(parseNumberReadingRequest(numBody({}, { root: 1.5 })).error, "bad_number");
@@ -155,9 +156,8 @@ test("number request shape: closed keys, bounded sizes, Hebrew-only phrases; the
   assert.equal(parseNumberReadingRequest(numBody({}, { parallels: Array.from({ length: 13 }, (_, i) => "א" + "ב".repeat(i + 1)) })).error, "bad_phrases");
   assert.equal(parseNumberReadingRequest(numBody({}, { crossings: ["א", "ב", "ג", "ד", "ה"] })).error, "bad_phrases");
   assert.equal(parseNumberReadingRequest(numBody({}, { extra: 1 })).error, "bad_request");
-  const ok = parseNumberReadingRequest(numBody({ long: true }));
+  const ok = parseNumberReadingRequest(numBody());
   assert.equal(ok.ok, true);
-  assert.equal(ok.request.long, true);
   assert.equal(ok.request.subject, "שלום (376)");
 });
 
@@ -171,69 +171,58 @@ test("the server builds the SAME facts string as the client's buildAiFacts (no c
   assert.equal(plain.facts, buildAiFacts({ subject: "376", methods: [{ key: "רגיל", value: 376 }, { key: "מילוי", value: 600 }], parallels: [], note: "" }));
 });
 
-test("quota keys, limits and caps use the existing numbers (guest 1 + address 3, registered 200 short / 2 long, caps 1,200 / 3,200)", () => {
-  assert.deepEqual([NUMBER_READING_QUOTA.guest, NUMBER_READING_QUOTA.guestIpDaily, NUMBER_READING_QUOTA.userShort, NUMBER_READING_QUOTA.userLong], [1, 3, 200, 2]);
+test("quota keys, limits and cap: the approved 30 a day for a guest (and for one address) and 200 for an account, one full reading for all", () => {
+  assert.deepEqual({ ...NUMBER_READING_QUOTA }, { guest: 30, guestIpDaily: 30, user: 200 });
   assert.equal(numberReadingBudgetKey("v:a"), "v:a~num:n");
-  assert.equal(numberReadingBudgetKey("u:b", true), "u:b~numl:n");
+  assert.equal(numberReadingBudgetKey("u:b"), "u:b~num:n");
   assert.equal(numberReadingBudgetKey(""), "");
-  assert.equal(numberReadingDailyLimit("admin"), null);
-  assert.equal(numberReadingDailyLimit("anon", true), 1);
-  assert.equal(numberReadingDailyLimit("user"), 200);
-  assert.equal(numberReadingDailyLimit("user", true), 2);
-  assert.equal(numberReadingWantsLong({ long: true }, "anon"), false);
-  assert.equal(numberReadingWantsLong({ long: true }, "user"), true);
-  assert.deepEqual([numberReadingMaxTokens({ long: true }, "anon"), numberReadingMaxTokens({ long: false }, "anon"), numberReadingMaxTokens({ long: false }, "user"), numberReadingMaxTokens({ long: true }, "user"), numberReadingMaxTokens({ long: true }, "admin")], [1200, 1200, 1200, 3200, 3200]);
+  assert.deepEqual([numberReadingDailyLimit("admin"), numberReadingDailyLimit("anon"), numberReadingDailyLimit("user")], [null, 30, 200]);
+  for (const tier of ["anon", "user", "admin"]) assert.equal(numberReadingMaxTokens({}, tier), 3200, tier);
   assert.equal(NUMBER_READING_FLAG, "lock_number_reading");
   assert.notEqual(numberReadingBudgetKey("v:a"), nameReadingBudgetKey("v:a"), "the number family never shares a counter with the name family");
 });
 
 test("completeSentences: never a cut sentence; none complete → null", () => {
-  assert.equal(completeSentences(FULL), FULL);
-  assert.equal(completeSentences(FULL + " משפט שנחתך באמצ"), FULL);
+  assert.equal(completeSentences(FULL + " משפט שנחתך באמצ"), `${FULL}\n\n${NUMBER_READING_CUT_NOTE}`, "a reading that reached the cap says so");
   assert.equal(completeSentences("קצר."), null);
   assert.equal(completeSentences("אין שום סימן סיום במשפט הארוך הזה שנחתך באמצע המילה והוא ארוך מספיק כדי לעבור"), null);
   assert.equal(completeSentences(""), null);
 });
 
-test("handler: a guest number reading — closed shape, lock flag, visitor + address keys, server facts, cap 1,200, metatron context, quota echo", async () => {
+test("handler: a guest number reading — closed shape, lock flag, visitor + address keys, server facts, the full reading, metatron context, quota echo", async () => {
   reset({ sim: true, models: [{ text: FULL }] });
   const net = { "cf-connecting-ip": "203.0.113.50" };
   const res = await call(numBody(), net);
   assert.equal(res.error, undefined);
   assert.equal(res.analysis, FULL);
   assert.deepEqual([res.reading_contract, res.reading_kind], [NUMBER_READING_CONTRACT, "number"]);
-  assert.deepEqual(res.reading_quota, { tier: "anon", used: 1, limit: 1 });
+  assert.deepEqual(res.reading_quota, { tier: "anon", used: 1, limit: 30 });
   assert.equal(world.gateCalls.length, 2, "visitor unit, then the per-address ceiling, through the one hold");
   assert.equal(world.gateCalls[0].p_flag_key, NUMBER_READING_FLAG);
   assert.equal(world.gateCalls[0].p_capability, "ai-analyze:number");
-  assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override], ["v:v-n1~num:n", 1]);
-  assert.deepEqual([world.gateCalls[1].p_identity, world.gateCalls[1].p_budget_limit_override], ["ip:203.0.113.50~num:n", 3]);
+  assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override], ["v:v-n1~num:n", 30]);
+  assert.deepEqual([world.gateCalls[1].p_identity, world.gateCalls[1].p_budget_limit_override], ["ip:203.0.113.50~num:n", 30]);
   assert.equal(world.modelBodies.length, 1);
-  assert.equal(world.modelBodies[0].max_tokens, 1200);
+  assert.equal(world.modelBodies[0].max_tokens, 3200);
   assert.match(world.modelBodies[0].model, /haiku/i);
   assert.match(world.modelBodies[0].messages[0].content, /ערכי המנוע \(מאומתים, אל תחשב מחדש\): רגיל=376 · מילוי=600\./);
   assert.match(world.modelBodies[0].messages[0].content, /מקבילות באותו ערך \(עובדה\): כוס יין, מי ימלוך\./);
-  assert.match(world.modelBodies[0].messages[0].content, /עד כ־450 מילים/, "a guest gets a reading that fits its cap and ends in a whole sentence");
+  assert.doesNotMatch(world.modelBodies[0].messages[0].content, /עד כ־450 מילים/, "a guest gets the same full reading as an account");
+  assert.match(world.modelBodies[0].messages[0].content, /אין הגבלת אורך/);
   assert.equal(world.metatron, 1, "the existing knowledge-treasury context is still read for a number reading");
   assert.equal(world.usage.get("v:v-n1~num:n"), 1);
   assert.equal(world.usage.get("ip:203.0.113.50~num:n"), 1);
 });
 
-test("handler: a guest's second reading and the fourth reading from one address are refused before any model call; long:true never raises a guest's cap", async () => {
-  reset({ sim: true, models: [{ text: FULL }, { text: FULL }, { text: FULL }, { text: FULL }, { text: FULL }] });
+test("handler: a guest's 31st reading, and a new visitor id from a spent address, are refused before any model call", async () => {
+  reset({ sim: true, models: Array.from({ length: 40 }, () => ({ text: FULL })) });
   const net = { "cf-connecting-ip": "203.0.113.51" };
-  assert.equal((await call(numBody({ long: true }), net)).error, undefined);
-  assert.equal(world.modelBodies[0].max_tokens, 1200, "a guest with long:true is still capped at 1,200");
-  const again = await call(numBody({ again: true }), net);
-  assert.equal(again.error, "quota");
-  assert.equal(again.surface, "number");
-  assert.equal(again.limit, 1);
-  assert.equal(again.message, NUMBER_READING_MESSAGES.anon);
-  assert.equal(world.modelBodies.length, 1);
-  for (const id of ["v-n2", "v-n3"]) assert.equal((await call(numBody({ visitor_id: id }), net)).error, undefined, id);
-  const fourth = await call(numBody({ visitor_id: "v-n4" }), net);
-  assert.equal(fourth.error, "quota", "three readings a day per address, however many visitor ids");
-  assert.equal(world.modelBodies.length, 3);
+  for (let i = 0; i < 30; i++) assert.equal((await call(numBody({ again: i > 0 }), net)).error, undefined, `reading ${i + 1}`);
+  const next = await call(numBody({ again: true }), net);
+  assert.deepEqual([next.error, next.surface, next.limit, next.message], ["quota", "number", 30, NUMBER_READING_MESSAGES.anon]);
+  assert.equal((await call(numBody({ visitor_id: "v-new" }), net)).error, "quota", "a new visitor id does not open a new allowance on the same address");
+  assert.equal((await call(numBody({ visitor_id: "v-new" }), { "cf-connecting-ip": "203.0.113.99" })).error, undefined, "another address is not affected");
+  assert.equal(world.modelBodies.length, 31);
 });
 
 test("handler: a guest with no visitor id gets the platform address as identity; no address at all fails closed before any unit", async () => {
@@ -267,27 +256,32 @@ test("handler: the lock flag stops everything (closed by default): no model call
   assert.equal(world.modelBodies.length, 0);
 });
 
-test("handler: a registered account — short 200/day at 1,200, long at 3,200 on its own budget of 2/day; the long answer is the full one", async () => {
-  reset({ sim: true, authUser: UID_N, role: "user", models: [{ text: FULL }, { text: FULL }] });
-  const short = await call(numBody({ visitor_id: undefined }), asUserN);
-  assert.equal(short.error, undefined);
-  assert.deepEqual(short.reading_quota, { tier: "user", used: 1, limit: 200 });
-  assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override, world.gateCalls[0].p_budget_tier], [`u:${UID_N}~num:n`, 200, "user"]);
+test("handler: a registered account gets the same full reading on its own 200 a day, with no address ceiling", async () => {
+  reset({ sim: true, authUser: UID_N, role: "user", models: [{ text: FULL }] });
+  const res = await call(numBody({ visitor_id: undefined }), asUserN);
+  assert.equal(res.error, undefined);
+  assert.deepEqual(res.reading_quota, { tier: "user", used: 1, limit: 200 });
   assert.equal(world.gateCalls.length, 1, "no address ceiling for a registered account");
-  assert.equal(world.modelBodies[0].max_tokens, 1200);
-  const long = await call(numBody({ long: true, visitor_id: undefined }), asUserN);
-  assert.equal(long.error, undefined);
-  assert.deepEqual([world.gateCalls[1].p_identity, world.gateCalls[1].p_budget_limit_override], [`u:${UID_N}~numl:n`, 2]);
-  assert.equal(world.modelBodies[1].max_tokens, 3200);
-  assert.doesNotMatch(world.modelBodies[1].messages[0].content, /עד כ־450 מילים/);
-  assert.match(world.modelBodies[1].messages[0].content, /אין הגבלת אורך/);
+  assert.deepEqual([world.gateCalls[0].p_identity, world.gateCalls[0].p_budget_limit_override, world.gateCalls[0].p_budget_tier], [`u:${UID_N}~num:n`, 200, "user"]);
+  assert.equal(world.modelBodies[0].max_tokens, 3200);
+  assert.match(world.modelBodies[0].messages[0].content, /אין הגבלת אורך/);
+});
+
+test("handler: when the site's own daily AI budget is spent, no model call is made and no unit is taken", async () => {
+  reset({ sim: true, models: [{ text: FULL }], serviceBudget: { allowed: false, error: "service_budget_day" } });
+  const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.62" });
+  assert.equal(res.analysis, null);
+  assert.equal(world.modelBodies.length, 0);
+  assert.equal(world.usage.size, 0);
+  assert.equal(world.pending.size, 0);
+  assert.equal(res.error, "service_budget_day");
 });
 
 test("handler: a reading stopped by the cap is trimmed to its last whole sentence; with none it fails and spends nothing", async () => {
   reset({ sim: true, models: [{ text: FULL + " משפט שנחתך באמצ", stop: "max_tokens" }] });
   const net = { "cf-connecting-ip": "203.0.113.60" };
   const cut = await call(numBody(), net);
-  assert.equal(cut.analysis, FULL);
+  assert.equal(cut.analysis, `${FULL}\n\n${NUMBER_READING_CUT_NOTE}`);
   assert.equal(world.usage.get("v:v-n1~num:n"), 1);
   reset({ sim: true, models: [{ text: "נחתך מוקדם מדי בלי סיום משפט כלל והוא ארוך מספיק כדי להיראות כמו תשובה אמיתית", stop: "max_tokens" }] });
   const none = await call(numBody(), net);

@@ -23,6 +23,7 @@ begin
      (p_network is not null and coalesce(p_network->>'p_identity','') not like 'ip:%:n')
   then raise exception 'invalid name gate'; end if;
 
+  -- One transaction, visitor before network. A denial rolls back BOTH rows.
   foreach g in array array[p_gate,p_network] loop
     continue when g is null;
     k := g->>'p_identity';
@@ -34,6 +35,8 @@ begin
     select coalesce(jsonb_object_agg(key,value),'{}'), count(*) into held,pending
       from jsonb_each_text(held) where value::timestamptz>clock_timestamp();
     if held ? p_ticket::text then raise exception 'duplicate hold'; end if;
+    -- The existing gate checks its normal counter including concurrent holds.
+    -- No other transaction sees the provisional value.
     update public.ai_usage set n=spent+pending where day=d and identity=k;
     a := public.fn_capability_execution_gate_v1(p_gate->>'p_capability',g->>'p_flag_key','public',
       g->>'p_user_ref',g->>'p_visitor',k,'ai_quota',g->>'p_budget_tier',(g->>'p_budget_limit_override')::int);
@@ -51,4 +54,8 @@ $$;
 delete from public.site_flags where key = 'lock_number_reading';
 revoke all on function public.name_reading_hold_v1(uuid,jsonb,jsonb) from public, anon, authenticated;
 grant execute on function public.name_reading_hold_v1(uuid,jsonb,jsonb) to service_role;
+do $check$ begin
+  if (select md5(pg_get_functiondef('public.name_reading_hold_v1(uuid,jsonb,jsonb)'::regprocedure))) <> '4e7e2ccd092bddb2b5280a5c576e544e'
+  then raise exception 'rollback did not restore the exact live function'; end if;
+end $check$;
 commit;

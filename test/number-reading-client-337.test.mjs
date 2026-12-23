@@ -22,7 +22,7 @@ test("every fixture projection becomes a request the server parser and the publi
   for (const projection of projections) {
     const pack = buildNumberAiFactPack(projection);
     assert.ok(pack.request, JSON.stringify(projection));
-    for (const body of [bodyFor(pack), bodyFor(pack, { again: true }), bodyFor(pack, { long: true })]) {
+    for (const body of [bodyFor(pack), bodyFor(pack, { again: true })]) {
       assert.equal(parseNumberReadingRequest(body).ok, true, JSON.stringify(parseNumberReadingRequest(body)));
       assert.equal(isPublicNumberReadingBody(body), true);
     }
@@ -37,13 +37,13 @@ test("an unfit projection yields no request (it is dropped, never repaired); the
   assert.equal(buildNumberAiFactPack({ root: 2e12, methods: [{ methodKey: "רגיל", computedValue: 1 }] }).request, null);
 });
 
-test("client transport pins the closed contract: no facts text, fixed surface, long only when asked", () => {
+test("client transport pins the closed contract: no facts text, fixed surface, no short or long variant", () => {
   const api = read("src/lib/supabaseApi2029.js");
   const fn = api.slice(api.indexOf("async function getNumberReading"), api.indexOf("export async function getAiAnalysis"));
   assert.match(fn, /contract: NUMBER_READING_CONTRACT/);
   assert.match(fn, /number_request: numberReading\?\.request/);
   assert.match(fn, /surface: NUMBER_READING_SURFACE/);
-  assert.match(fn, /\.\.\.\(long \? \{ long: true \} : \{\}\)/);
+  assert.doesNotMatch(fn, /\blong\b/);
   assert.doesNotMatch(fn, /\bfacts\b/);
   assert.match(api, /NUMBER_READING_SURFACE = 'number-page:ai-reading'/);
   assert.match(api, /NUMBER_READING_CONTRACT = 'number-ai-v1'/);

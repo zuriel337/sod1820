@@ -8,46 +8,42 @@ export const NUMBER_READING_KIND = "number";
 export const NUMBER_READING_SURFACE = "number-page:ai-reading";
 export const NUMBER_READING_FLAG = "lock_number_reading";
 
-// Guest: one reading a day per visitor, three a day per network address (the same ceiling as the name readings). Registered: the existing AI quota figures
-// (fast 200 a day, long = the existing deep budget of 2 a day). Admin is not metered here.
-export const NUMBER_READING_QUOTA = Object.freeze({ guest: 1, guestIpDaily: 3, userShort: 200, userLong: 2 });
+// Every reading is the full one, for a guest and for a registered account alike (ZURIEL 22-23.12.2026). The daily figures are the approved ones of
+// ai_quota_law for the fast model: 30 for a guest, 200 for a registered account. The address ceiling equals the guest's own figure, so a new visitor id
+// does not open a new allowance. Admin is not metered here. The service-wide budget (ai_service_budget_*) applies on top, unchanged.
+export const NUMBER_READING_QUOTA = Object.freeze({ guest: 30, guestIpDaily: 30, user: 200 });
 export const NUMBER_READING_LIMITS = Object.freeze({ methods: 8, phrases: 12, crossings: 4, textChars: 60, keyChars: 40, factChars: 1900, maxRoot: 1e12, maxValue: 1e12 });
-// Output caps (ZURIEL 20.12.2026): 1,200 for a guest and for every short reading, 3,200 for a registered long reading.
-export const NUMBER_READING_CAPS = Object.freeze({ guest: 1200, short: 1200, long: 3200 });
+// Output caps: `full` is this contract's one cap. `guest`, `short` and `long` belong to the older generic path (admin-only at the public worker) and are not used here.
+export const NUMBER_READING_CAPS = Object.freeze({ full: 3200, guest: 1200, short: 1200, long: 3200 });
 
 export const NUMBER_READING_MESSAGES = Object.freeze({
-  anon: "ניתן לקבל קריאה אחת ביום. שובו מחר לקריאה נוספת.",
-  user: "הגעת למכסת הקריאות להיום. שובו מחר לקריאה נוספת.",
+  anon: "ניצלת את הניתוחים להיום. ניתוח חדש יתאפשר מחר.",
+  user: "ניצלת את הניתוחים להיום. ניתוח חדש יתאפשר מחר.",
 });
 
-const KEYS = ["kind", "again", "contract", "subject", "visitor_id", "number_request", "interaction_id", "surface", "long"];
+const KEYS = ["kind", "again", "contract", "subject", "visitor_id", "number_request", "interaction_id", "surface"];
 const REQUEST_KEYS = ["root", "expression", "methods", "parallels", "crossings"];
 const HEBREW_TEXT = /^[\u05D0-\u05EA][\u05D0-\u05EA\s"'\u05F3\u05F4\-]*$/u;
 // A method key is one of the registry's own names (gematria_methods.method_key): Hebrew words, plus the few registry spellings that carry + _ – or the en_* names.
 export const NUMBER_METHOD_KEY = /^(?:en_[a-z_]{2,30}|[\u05D0-\u05EA][\u05D0-\u05EA\s"'\u05F3\u05F4\-_+\u2013\u05BE]*)$/u;
-const text = (v) => String(v ?? "").trim();
+const plain = (v) => String(v ?? "").trim();
 const exact = (value, allowed, optional = []) => !!value && typeof value === "object" && !Array.isArray(value)
   && Object.keys(value).every((k) => allowed.includes(k)) && allowed.every((k) => k in value || optional.includes(k));
 const safeInt = (v, max) => typeof v === "number" && Number.isSafeInteger(v) && v >= 0 && v <= max;
 const phrase = (v, max) => typeof v === "string" && v.trim().length > 0 && v.trim().length <= max && HEBREW_TEXT.test(v.trim());
 
-// The key of the daily counter in ai_usage. `~num:n` / `~numl:n` end with ":n" like every name-reading key, so the existing hold and finish functions
-// accept them and the number family can never touch a name-reading key (and the other way round).
-export function numberReadingBudgetKey(identity, long = false) {
+// The key of the daily counter in ai_usage. `~num:n` ends with ":n" like every name-reading key, so the existing hold and finish functions
+// accept it and the number family can never touch a name-reading key (and the other way round).
+export function numberReadingBudgetKey(identity) {
   const id = String(identity || "");
-  return id ? `${id}${long ? "~numl:n" : "~num:n"}` : "";
+  return id ? `${id}~num:n` : "";
 }
-export function numberReadingDailyLimit(tier, long = false) {
-  return tier === "admin" ? null : tier === "user" ? (long ? NUMBER_READING_QUOTA.userLong : NUMBER_READING_QUOTA.userShort) : NUMBER_READING_QUOTA.guest;
+export function numberReadingDailyLimit(tier) {
+  return tier === "admin" ? null : tier === "user" ? NUMBER_READING_QUOTA.user : NUMBER_READING_QUOTA.guest;
 }
-// A guest never gets the long mode: it is only honoured for a verified registered account (or admin).
-export function numberReadingWantsLong(request, tier) {
-  return !!request?.long && (tier === "user" || tier === "admin");
-}
-export function numberReadingMaxTokens(request, tier) {
-  if (numberReadingWantsLong(request, tier)) return NUMBER_READING_CAPS.long;
-  return tier === "anon" ? NUMBER_READING_CAPS.guest : NUMBER_READING_CAPS.short;
-}
+// One mode: the full reading, whoever asks (the handler picks its full-length instruction and cap from these two).
+export function numberReadingWantsLong() { return true; }
+export function numberReadingMaxTokens() { return NUMBER_READING_CAPS.full; }
 
 // Mirrors aiAnalysis.buildAiFacts for the number page (subject, methods, parallels, note) — same words, same order.
 export function buildNumberFacts({ subject, methods, parallels, note }) {
@@ -61,11 +57,11 @@ export function buildNumberFacts({ subject, methods, parallels, note }) {
 
 // parse → { legacy:true } (not this contract: the old admin-only shape keeps its path unchanged) | { ok:false, error } | { ok:true, request }
 export function parseNumberReadingRequest(body) {
-  if (text(body?.kind) !== NUMBER_READING_KIND) return { legacy: true };
+  if (plain(body?.kind) !== NUMBER_READING_KIND) return { legacy: true };
   if (body?.contract !== NUMBER_READING_CONTRACT && !Object.hasOwn(body || {}, "number_request")) return { legacy: true };
   if (body.contract !== NUMBER_READING_CONTRACT) return { ok: false, error: "contract_mismatch" };
-  if (!exact(body, KEYS, ["visitor_id", "interaction_id", "long"])) return { ok: false, error: "bad_request" };
-  if (typeof body.again !== "boolean" || (body.long != null && typeof body.long !== "boolean")) return { ok: false, error: "bad_request" };
+  if (!exact(body, KEYS, ["visitor_id", "interaction_id"])) return { ok: false, error: "bad_request" };
+  if (typeof body.again !== "boolean") return { ok: false, error: "bad_request" };
   if (body.surface !== NUMBER_READING_SURFACE) return { ok: false, error: "bad_request" };
   if (typeof body.subject !== "string" || body.subject.length > 120) return { ok: false, error: "bad_request" };
   for (const id of [body.visitor_id, body.interaction_id]) if (id != null && (typeof id !== "string" || id.length > 80)) return { ok: false, error: "bad_request" };
@@ -101,15 +97,16 @@ export function parseNumberReadingRequest(body) {
   const root = String(raw.root);
   const subject = expression && !/^\d+$/.test(expression) ? `${expression} (${root})` : root;
   const note = crossings.length ? `התכנסויות שהוצגו: ${crossings.join(", ")}.` : "";
-  return { ok: true, request: Object.freeze({ subject, facts: buildNumberFacts({ subject, methods, parallels, note }), long: body.long === true, again: body.again }) };
+  return { ok: true, request: Object.freeze({ subject, facts: buildNumberFacts({ subject, methods, parallels, note }), again: body.again }) };
 }
 
-// A reading stopped by the output cap is never shown cut in the middle of a sentence: it is trimmed back to the last complete sentence; with no
-// complete sentence worth showing the caller treats it as a failure (and no unit is spent).
+export const NUMBER_READING_CUT_NOTE = "הניתוח הגיע לאורך המרבי ונעצר בסוף משפט שלם.";
+// A reading stopped by the output cap is never shown cut in the middle of a sentence and never passes for a finished one: it is trimmed back to the last
+// complete sentence and says so; with no complete sentence worth showing the caller treats it as a failure (and no unit is spent).
 export function completeSentences(value, minChars = 60) {
   const t = String(value ?? "").trim();
   const end = Math.max(t.lastIndexOf("."), t.lastIndexOf("!"), t.lastIndexOf("?"), t.lastIndexOf("\u05C3"));
   if (end < minChars - 1) return null;
   const cut = t.slice(0, end + 1).trim();
-  return cut.length >= minChars ? cut : null;
+  return cut.length >= minChars ? `${cut}\n\n${NUMBER_READING_CUT_NOTE}` : null;
 }

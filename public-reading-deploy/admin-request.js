@@ -51,9 +51,9 @@ export function isPublicNumberReadingBody(body) {
   const methodKey = /^(?:en_[a-z_]{2,30}|[\u05D0-\u05EA][\u05D0-\u05EA\s"'\u05F3\u05F4\-_+\u2013\u05BE]*)$/u;
   const phrase = (value, max) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max && hebrew.test(value.trim());
   const int = (value, max) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= max;
-  if (!exact(body, ["kind", "again", "contract", "subject", "visitor_id", "number_request", "interaction_id", "surface", "long"], ["visitor_id", "interaction_id", "long"])) return false;
+  if (!exact(body, ["kind", "again", "contract", "subject", "visitor_id", "number_request", "interaction_id", "surface"], ["visitor_id", "interaction_id"])) return false;
   if (body.kind !== "number" || body.contract !== "number-ai-v1" || body.surface !== "number-page:ai-reading" || typeof body.again !== "boolean") return false;
-  if (typeof body.subject !== "string" || body.subject.length > 120 || (body.long != null && typeof body.long !== "boolean")) return false;
+  if (typeof body.subject !== "string" || body.subject.length > 120) return false;
   for (const id of [body.visitor_id, body.interaction_id]) if (id != null && (typeof id !== "string" || id.length > 80)) return false;
   const request = body.number_request;
   if (!exact(request, ["root", "expression", "methods", "parallels", "crossings"], ["expression", "crossings"])) return false;

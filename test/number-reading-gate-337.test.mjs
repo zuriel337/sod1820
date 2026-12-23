@@ -26,11 +26,11 @@ test("real PostgreSQL: the number family on the existing hold — closed by defa
     const IP = "ip:203.0.113.9~num:n";
     const numberGate = (k, tier, limit, capability = "ai-analyze:number", flag = "lock_number_reading") => ({
       p_identity: k, p_capability: capability, p_flag_key: flag, p_budget_tier: tier, p_budget_limit_override: limit,
-      ...(k.startsWith("u:") ? { p_user_ref: k.slice(2, -(k.endsWith("~numl:n") ? 7 : 6)) } : k.startsWith("v:") ? { p_visitor: k.slice(2, -6) } : {}),
+      ...(k.startsWith("u:") ? { p_user_ref: k.slice(2, -6) } : k.startsWith("v:") ? { p_visitor: k.slice(2, -6) } : {}),
     });
     async function hold(g, network) {
       const t = randomUUID();
-      const net = network === undefined ? (g.p_identity.startsWith("v:") ? { p_identity: IP, p_budget_tier: "anon", p_budget_limit_override: 3 } : null) : network;
+      const net = network === undefined ? (g.p_identity.startsWith("v:") ? { p_identity: IP, p_budget_tier: "anon", p_budget_limit_override: 30 } : null) : network;
       const gate = await once(`name_reading_hold_v1('${t}','${JSON.stringify(g)}',${net ? "'" + JSON.stringify(net) + "'" : "null"})`);
       const keys = net ? [g.p_identity, net.p_identity] : [g.p_identity];
       return { gate, finish: (valid, k = keys) => once(`name_reading_finish_v1('${t}','${gate.hold_day}',array['${k.join("','")}'],${valid})`) };
@@ -50,30 +50,27 @@ test("real PostgreSQL: the number family on the existing hold — closed by defa
     assert.equal(nameOk.gate.allowed, true, "the name family still works exactly as before");
     assert.equal((await nameOk.finish(true)).consumed, true);
 
-    // 3. Open the flag: a guest has ONE reading; the address has THREE; a failed reading spends nothing.
+    // 3. Open the flag: a guest has the approved 30 a day, and one address has 30 whatever the visitor id; a failed reading spends nothing.
     await c.query("update public.site_flags set enabled=false where key='lock_number_reading'");
-    const first = await hold(numberGate("v:a~num:n", "anon", 1));
+    const first = await hold(numberGate("v:a~num:n", "anon", 30));
     assert.equal(first.gate.allowed, true);
     assert.equal(await used("v:a~num:n"), 0, "a hold is not a spend");
     assert.equal((await first.finish(true)).consumed, true);
-    assert.equal(await used("v:a~num:n"), 1);
-    assert.equal(await used(IP), 1);
-    assert.equal((await hold(numberGate("v:a~num:n", "anon", 1))).gate.allowed, false, "the guest's second reading is refused");
-    const second = await hold(numberGate("v:b~num:n", "anon", 1));
-    assert.equal(second.gate.allowed, true);
-    assert.equal((await second.finish(false)).consumed, false);
-    assert.equal(await used("v:b~num:n"), 0, "a failed reading consumes no unit");
-    for (const v of ["v:c~num:n", "v:d~num:n"]) { const h = await hold(numberGate(v, "anon", 1)); assert.equal(h.gate.allowed, true, v); await h.finish(true); }
-    assert.equal(await used(IP), 3);
-    assert.equal((await hold(numberGate("v:e~num:n", "anon", 1))).gate.allowed, false, "three readings a day per address, however many visitor ids");
-    assert.equal(await used("v:e~num:n"), 0, "the refused visitor's row is rolled back with the network row");
+    assert.deepEqual([await used("v:a~num:n"), await used(IP)], [1, 1]);
+    const failed = await hold(numberGate("v:a~num:n", "anon", 30));
+    assert.equal((await failed.finish(false)).consumed, false);
+    assert.equal(await used("v:a~num:n"), 1, "a failed reading consumes no unit");
+    for (let i = 2; i <= 30; i++) { const h = await hold(numberGate("v:a~num:n", "anon", 30)); assert.equal(h.gate.allowed, true, `reading ${i}`); await h.finish(true); }
+    assert.equal((await hold(numberGate("v:a~num:n", "anon", 30))).gate.allowed, false, "the guest's 31st reading is refused");
+    assert.equal((await hold(numberGate("v:b~num:n", "anon", 30))).gate.allowed, false, "a new visitor id does not open a new allowance on the same address");
+    assert.equal(await used("v:b~num:n"), 0, "the refused visitor's row is rolled back with the network row");
+    assert.equal(await used(IP), 30);
 
-    // 4. A registered account: its own keys for short and long; no address ceiling.
+    // 4. A registered account: its own key at 200 a day; no address ceiling.
     const u = "u:99999999-9999-4999-8999-999999999999";
-    for (let i = 0; i < 3; i++) { const h = await hold(numberGate(`${u}~num:n`, "user", 200), null); assert.equal(h.gate.allowed, true, JSON.stringify(h.gate)); await h.finish(true); }
-    assert.equal(await used(`${u}~num:n`), 3);
-    for (let i = 0; i < 2; i++) { const h = await hold(numberGate(`${u}~numl:n`, "user", 2), null); assert.equal(h.gate.allowed, true); await h.finish(true); }
-    assert.equal((await hold(numberGate(`${u}~numl:n`, "user", 2), null)).gate.allowed, false, "the long reading is on its own budget of 2 a day");
+    for (let i = 0; i < 200; i++) { const h = await hold(numberGate(`${u}~num:n`, "user", 200), null); assert.equal(h.gate.allowed, true, `reading ${i + 1}`); await h.finish(true); }
+    assert.equal((await hold(numberGate(`${u}~num:n`, "user", 200), null)).gate.allowed, false, "the 201st is refused");
+    assert.equal(await used(`${u}~num:n`), 200);
 
     // 5. The families never touch each other's keys or capabilities.
     assert.match(await failing(numberGate("v:x:n", "anon", 1)), /invalid name scope/, "number gate with a name key");
