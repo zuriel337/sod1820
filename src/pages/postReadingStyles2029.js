@@ -9,6 +9,7 @@ import "../components/experience2029/royal2029.css";
 import "./post2029-reality-map-royal.css";
 import "./post2029-reality-map-units.css";
 import "./post2029-reality-map-hero.css";
+import "./post2029-royal-gate.css";
 
 export function postReadingClassName(extra = "") {
   return extra ? `sod29-reading-post ${extra}` : "sod29-reading-post";

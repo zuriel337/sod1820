@@ -13,30 +13,10 @@
   --pg-rule:color-mix(in srgb,var(--s29-brand-gold,var(--s29-accent)) 46%,transparent);
   --pg-hair:color-mix(in srgb,var(--s29-accent) 22%,var(--s29-line));
   --pg-lift:0 1px 0 color-mix(in srgb,var(--s29-ink) 5%,transparent),0 18px 46px color-mix(in srgb,var(--s29-page,#000) 34%,transparent);
-  --pg-frame-pad:7px;
 }
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-post-character]{
   --pg-lift:0 1px 0 rgba(255,255,255,.7) inset,0 14px 38px color-mix(in srgb,var(--s29-ink) 12%,transparent);
 }
-
-/* Hero: title with a drawn rule, generous air, balanced wrap. */
-.sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod29-reading-hero{margin-bottom:clamp(28px,4vw,52px)}
-.sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod29-reading-hero h1{
-  font-family:var(--s29-font-display,inherit);
-  font-size:clamp(24px,2.6vw,34px);line-height:1.22;letter-spacing:-.02em;font-weight:760;
-  text-wrap:balance;max-width:26ch;
-  padding-bottom:.55em;
-  background:linear-gradient(to left,var(--pg-rule),transparent 62%) bottom/100% 1px no-repeat;
-}
-
-/* Cover: a whole image held in a precise inner frame — never cropped. */
-.sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod29-reading-cover{
-  padding:var(--pg-frame-pad);border-radius:22px;
-  border:1px solid var(--pg-hair);
-  background:color-mix(in srgb,var(--s29-panel) 80%,transparent);
-  box-shadow:var(--pg-lift);
-}
-.sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod29-reading-cover .sod29-canonical-media-figure{border-radius:0;overflow:hidden}
 
 /* Reading column. */
 .sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod29-reading-source{
@@ -172,8 +152,6 @@ html[data-theme-2029="dark"] .sod29-reading-post[data-post-character]:not([data-
   --post-text:#ede4d3;--post-strong:#fff6e0;--post-title:#f6e27a;--post-heading:#e8c840;
   --post-series:#e8c840;--post-series-glow:rgba(212,175,55,.26);
 }
-.sod29-reading-post[data-post-character]:not([data-post-character="matrix"]) .sod29-reading-hero h1{color:var(--post-title)}
-html[data-theme-2029="dark"] .sod29-reading-post[data-post-character]:not([data-post-character="matrix"]) .sod29-reading-hero h1{text-shadow:0 0 34px rgba(212,175,55,.28)}
 .sod29-reading-post[data-post-character]:not([data-post-character="matrix"]) .sod29-reading-source :is(p,li):not([data-legacy-color]):not([data-legacy-panel] *){color:var(--post-text)}
 .sod29-reading-post[data-post-character]:not([data-post-character="matrix"]) .sod29-reading-source :is(h2,h3,h4):not([data-legacy-color]):not([data-legacy-panel] *){color:var(--post-heading)}
 .sod29-reading-post[data-post-character]:not([data-post-character="matrix"]) .sod29-reading-source :is(b,strong):not([data-legacy-color]):not([data-legacy-panel] *){color:var(--post-strong)}
@@ -363,13 +341,9 @@ html[data-theme-2029="dark"] .sod29-reading-post[data-post-character]:not([data-
 
 /* The App owns the single persistent Royal background; series colours remain below. */
 /* Lighter glass so the photograph reads through the panels (blur keeps text sharp). */
-html[data-theme-2029="dark"] .sod29-reading-post[data-post-character]:not([data-post-character="plain"]) :is(.sod29-reading-source,.sod29-reading-cover,.sod29-post-research){
+html[data-theme-2029="dark"] .sod29-reading-post[data-post-character]:not([data-post-character="plain"]) :is(.sod29-post-research){
   background:color-mix(in srgb,#06040c 60%,transparent);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
 }
-html[data-theme-2029="dark"] .sod29-reading-post[data-post-character]:not([data-post-character="plain"]):not([data-post-character="matrix"]) .sod29-reading-hero{
-  background:color-mix(in srgb,#06040c 60%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-}
-
 /* No-crop law: a post picture or video keeps its corners, also when the post content rounds it inline. */
 .sod29-reading-post .sod29-reading-source :is(img,video){border-radius:0!important}

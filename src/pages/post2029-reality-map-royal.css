@@ -42,11 +42,7 @@
 }
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-reality-map] .sod29-reading-hero h1{text-shadow:none}
 
-/* ───────────── The story column: layered royal light instead of a flat panel ───────────── */
-.sod29-reading-post[data-reality-map] .sod29-reading-source{
-  border:var(--rm-frame)!important;background:var(--rm-hall)!important;box-shadow:var(--r29-shadow),var(--rm-double)!important;
-}
-.sod29-reading-post[data-reality-map] .sod29-reading-source::before{background:linear-gradient(90deg,transparent,var(--r29-gold),transparent);height:1px}
+/* The story column stands on the open ground of every Post (post2029-royal-gate.css), without a frame of its own. */
 
 /* ───────────── "מה התחדש בפוסט": the featured hall of the update layer ───────────── */
 .sod29-reading-post[data-reality-map] .sod29-update-strip{
@@ -300,7 +296,7 @@
 /* the update list is a plain container: its own frame/background/shadow are removed (the unit card inside carries its own sapphire hairline) */
 .sod29-reading-post[data-reality-map] .sod29-reading-source .sod29-update-stack{border:0;box-shadow:none;background:none;padding-inline:0}
 .sod29-reading-post[data-reality-map] .sod29-update-strip{box-shadow:none;border-color:color-mix(in srgb,var(--r29-gold) 24%,transparent);background:color-mix(in srgb,var(--r29-gold) 5%,var(--s29-panel))}
-.sod29-reading-post[data-reality-map] .sod29-reading-hero,.sod29-reading-post[data-reality-map] .sod29-reading-source{box-shadow:none!important}
+.sod29-reading-post[data-reality-map] .sod29-reading-hero{box-shadow:none!important}
 /* inner scopes (older units, source cards): a faint line only where it separates a content scope — no gold frame, no shadow, no glow */
 .sod29-reading-post[data-reality-map] .sod29-reading-source [data-sod-unit]:not(.sod29-pu):is([data-sod-peak="auto"]:not([data-sod-peak-choice="off"]),[data-sod-peak-choice="on"]){
   border:1px solid color-mix(in srgb,var(--s29-line) 80%,transparent);box-shadow:none;

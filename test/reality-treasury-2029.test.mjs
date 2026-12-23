@@ -190,7 +190,7 @@ test("a picture with its focus becomes one station of the existing journeys, and
   const entry = treasuryFocus2029(treasuryNumbers2029(doc), 45), href = `/reality#doc=${doc.id}&focus=45`;
   const context = treasuryResearchContext2029(doc, entry, { href, role: "seen" });
   const step = buildResearchPathStep(context);
-  assert.equal(step.entity_type, "gallery_image"); assert.equal(step.entity_ref, doc.id); assert.equal(step.href, href);
+  assert.equal(step.entity_type, "image"); assert.equal(step.entity_ref, doc.id); assert.equal(step.href, href);
   assert.equal(step.selection.resultValue, 45); assert.equal(step.selection.sourceRef, `gallery_images:${doc.id}`);
   // התחנה מפנה לתמונה ואינה מעתיקה אותה: לא כתובת קובץ, לא טקסט התמונה.
   assert.doesNotMatch(JSON.stringify(step), /x\.test|ocr/);

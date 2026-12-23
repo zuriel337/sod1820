@@ -93,12 +93,13 @@ export function treasuryRoutes2029(doc, value, { cards = [], families = {}, docs
 }
 
 // נקודת החיבור למסעות: אותו Research Context של כל האתר. buildResearchPathStep הקיים הופך אותו לתחנה, בלי מאגר ובלי סוג חדש.
+// תמונה נרשמת בזהות הקיימת של הגלריה ושל הטופיק, image, כדי שאותה תמונה תישאר תחנה אחת בכל האתר.
 // הנושא הוא התמונה עצמה, הבחירה היא המספר שבמוקד, והכתובת מחזירה בדיוק לאותה תמונה ולאותו מוקד.
 export function treasuryResearchContext2029(doc, entry, { href, role = null } = {}) {
   return {
-    subject: { id: doc.id, type: "gallery_image", label: doc.name.trim() || doc.galleries[0]?.name || "תיעוד מהגלריה", href },
+    subject: { id: doc.id, type: "image", label: doc.name.trim() || doc.galleries[0]?.name || "תיעוד מהגלריה", href },
     selection: {
-      entityId: doc.id, entityType: "gallery_image", sourceRef: `gallery_images:${doc.id}`, locator: href.slice(href.indexOf("#")),
+      entityId: doc.id, entityType: "image", sourceRef: `gallery_images:${doc.id}`, locator: href.slice(href.indexOf("#")),
       resultValue: entry?.value ?? null, focusKind: role,
     },
     lens: "sources",
