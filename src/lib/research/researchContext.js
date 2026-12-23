@@ -276,9 +276,12 @@ export function createResearchContext(input = {}) {
 // A transient view entry may point back to the preceding canonical target.
 // Never put nested returnTo objects into saved research or share addresses.
 export function researchReturnTargets(context, href, views) {
+  // The World of a context keeps one address for every subject: there the subject tells one station from the next.
+  const moved = target => href === "/world?focus=context" && target === context.returnTo && !!target.subject?.id && !!context.subject?.id
+    && (target.subject.type !== context.subject.type || String(target.subject.id) !== String(context.subject.id));
   function eligible(target, from) {
     const path = target?.href;
-    if (typeof path !== "string" || path === from || !/^\/(?![\\/])/.test(path)
+    if (typeof path !== "string" || (path === from && !moved(target)) || !/^\/(?![\\/])/.test(path)
         || /[\\\u0000-\u001f]|^\/%(?:2f|5c)/i.test(path)) return null;
     try {
       const url = new URL(path, "https://local.invalid");

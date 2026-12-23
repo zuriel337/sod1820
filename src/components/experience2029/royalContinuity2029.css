@@ -303,8 +303,7 @@
  & .sod29-number-page .sod29-finding-share-button.is-prominent{background:var(--tone7)!important;border-color:var(--metal7)!important}
  & .sod29-number-hero-bar .sectionpulse29-more{background:transparent!important;color:var(--gold)!important;border:0!important}
  & .sod29-number-v10-search input::placeholder,& .h29-royal-search-row input::placeholder{color:var(--weak)!important;opacity:1}
- & .sod29-discovery-slot{min-height:44px!important}
- &.surface-post .sod29-discovery-slot{min-height:46px!important}
+ & .sod29-discovery-slot{min-height:46px!important}
  & .hl29-open-mid{padding:0 4px}
  & .hl29-open-mid .hl29-text{color:var(--fg)!important}
  & .hl29-open-mid .hl29-lead{font-size:clamp(29px,4vw,55px)!important}

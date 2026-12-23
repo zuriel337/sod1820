@@ -92,9 +92,9 @@ test("migration: additive one-tree reliability + narrow public readers; no publi
 
 test("canary: pass / non-200 / network failure", async () => {
   const wrap = (fn) => async (u) => { const r = await fn(u); return { status: r.status, text: async () => r.text }; };
-  const ok = wrap(async (u) => ({ status: 200, text: u.endsWith("/") ? '<div id="root"></div><script src="/assets/index-abc.js"></script>' : u.endsWith("sitemap.xml") ? "<urlset></urlset>" : "x".repeat(2000) }));
+  const ok = wrap(async (u) => ({ status: 200, text: u.endsWith("/") ? '<style data-royal-first-frame></style><div id="root"></div><script src="/assets/index-abc.js"></script>' : u.endsWith("sitemap.xml") ? "<urlset></urlset>" : "x".repeat(2000) }));
   assert.equal((await runCanary("https://e.test/", { fetchImpl: ok })).ok, true);
-  const bad = wrap(async (u) => ({ status: u.endsWith("robots.txt") ? 500 : 200, text: (u.endsWith("/") ? '<div id="root"></div><script src="/assets/i.js"></script>' : "x".repeat(2000)) }));
+  const bad = wrap(async (u) => ({ status: u.endsWith("robots.txt") ? 500 : 200, text: (u.endsWith("/") ? '<style data-royal-first-frame></style><div id="root"></div><script src="/assets/i.js"></script>' : "x".repeat(2000)) }));
   assert.equal((await runCanary("https://e.test", { fetchImpl: bad })).ok, false);
   assert.equal((await runCanary("https://e.test", { fetchImpl: async () => { throw new Error("net"); } })).ok, false);
 });
@@ -106,7 +106,7 @@ test("canary: future feature growth keeps the existing default request deadline 
   });
   const result = await runCanary("https://e.test", {
     fetchImpl: async url => ({ status: 200, text: async () => url.endsWith("/")
-      ? '<div id="root"></div><script src="/assets/index.js"></script>'
+      ? '<style data-royal-first-frame></style><div id="root"></div><script src="/assets/index.js"></script>'
       : url.endsWith("sitemap.xml") ? "<urlset></urlset>" : "x".repeat(2000) }),
   });
   assert.equal(result.ok, true);
