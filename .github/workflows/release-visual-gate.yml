@@ -123,7 +123,6 @@ jobs:
           const { test, expect } = require('@playwright/test');
           const { installStorageEgressGuard } = require('../tests/playwright-storage-egress-guard.cjs');
           const { CANONICAL_API, installReleaseVisualEgress } = require('../tests/fixtures/release-visual-egress.cjs');
-          const { expectCalculatorWindow, openNumberWindow, frameAction } = require('../tests/fixtures/palace-number-window.cjs');
 
           const BASE = 'http://127.0.0.1:4173';
           // FAIL-CLOSED egress. This run drives the plain production build, which sends visit/identity telemetry (track_visit,
@@ -143,6 +142,7 @@ jobs:
             try { await egress.finish(testInfo); } finally { await egress.dispose(); }
           });
           const PATH = '/entity-hub-preview/number/1237';
+          const { expectCalculatorWindow, openNumberWindow, frameAction } = require('../tests/fixtures/palace-number-window.cjs');
           const { captureGuestEvidence } = require('../tests/fixtures/check-site-visual-receipt.cjs');
           const capture = (page, options) => captureGuestEvidence(page, options, 'test-results/release-visual/captures');
           const widths = [320, 360, 390, 1440];
