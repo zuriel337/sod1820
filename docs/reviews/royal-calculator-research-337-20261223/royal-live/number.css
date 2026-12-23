@@ -1,0 +1,68 @@
+/* Preview only. The number page's top in the calculator's language: search, one number, equal words, method tiles. */
+html[data-royal337][data-royal337][data-royal337] #root .sod29-root .n337 {
+  --ink: #161c48; --soft: #4a4f72; --gold: #9a6d1c; --hair: #c79b4573; --paper: #fffaf0;
+  & [data-fam=base] { --jewel: #1c4f9e; --ink-fam: #0d4677; }
+  & [data-fam=fill] { --jewel: #0d7360; --ink-fam: #0b5a4b; }
+  & [data-fam=square] { --jewel: #9c2856; --ink-fam: #8a1f49; }
+  & [data-fam=hidden] { --jewel: #5c3aa0; --ink-fam: #4c2d8a; }
+  & [data-fam=tri] { --jewel: #35509f; --ink-fam: #273f86; }
+  & [data-fam=great] { --jewel: #9a6010; --ink-fam: #744709; }
+  & .rf-top { display: block !important; padding: 0 !important; background: none !important; border: 0 !important; }
+  & button { cursor: pointer; font-family: Rubik, sans-serif; }
+  & button:disabled { cursor: default; opacity: .55; }
+  & .n337-card { display: grid; grid-template-columns: minmax(0, 1fr); box-sizing: border-box; width: 100%; min-width: 0; gap: 10px; padding: 12px 10px; border-radius: 20px; border: 1px solid #c79b45; background: radial-gradient(120% 30% at 50% 0, #fffaee, transparent 70%), #f3e7cc; box-shadow: inset 0 0 0 4px #f3e7cc, inset 0 0 0 5px #c79b4566, 0 18px 40px #0006; color: var(--ink); }
+  & .n337-search { display: flex !important; gap: 6px; margin: 0 !important; padding: 4px !important; background: var(--paper) !important; border: 2px solid #1b2458 !important; border-radius: 10px !important; }
+  & .n337-search input { flex: 1; min-width: 0; min-height: 48px; background: none !important; border: 0 !important; color: var(--ink) !important; font: 600 20px Rubik, sans-serif !important; text-align: center; }
+  & .n337-search button, & .n337-result button:first-of-type { min-height: 44px; padding: 0 18px; border-radius: 8px !important; border: 1px solid #e8b95c !important; background: linear-gradient(180deg, #2b367d, #141a45) !important; color: #ffe6ad !important; font: 600 16px Rubik, sans-serif !important; }
+  & .n337-link { min-height: 44px; background: none !important; border: 1px solid var(--hair) !important; border-radius: 10px !important; color: var(--ink) !important; }
+  & .n337-hero { display: grid; justify-items: center; text-align: center; }
+  & .n337-hero h1 { margin: 0 !important; font: 700 78px/1.05 Rubik, sans-serif !important; font-variant-numeric: lining-nums tabular-nums; background: linear-gradient(180deg, #2a337a 10%, #10164a 55%, #6b1630 95%) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; text-shadow: none !important; }
+  & .n337-phrase { display: grid; justify-items: center; min-height: 48px; padding: 2px 24px; background: none !important; border: 0 !important; }
+  & .n337-phrase strong { color: var(--ink) !important; font: 650 24px/1.3 Rubik, sans-serif !important; }
+  & .n337-phrase small { color: var(--soft) !important; font-size: 13px; }
+  & .n337-words header { display: flex; align-items: center; gap: 8px; margin: 0 2px 6px; }
+  & .n337-words header::after { content: ""; flex: 1; order: 1; height: 1px; background: var(--hair); }
+  & .n337-words h3 { margin: 0 !important; color: #8a1f3f !important; font: 650 16px Rubik, sans-serif !important; }
+  & .n337-words header small { color: var(--soft); }
+  & .n337-words input { width: 100%; min-height: 44px; margin-bottom: 6px; padding: 0 12px; border: 1px solid var(--gold); border-radius: 8px; background: var(--paper) !important; color: var(--ink) !important; font: 500 16px Rubik, sans-serif; box-sizing: border-box; }
+  & .n337-words > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  & .n337-words > div button { flex: 1 0 auto; min-height: 44px; padding: 0 12px; border-radius: 8px !important; border: 1px solid var(--hair) !important; background: var(--paper) !important; color: var(--ink) !important; font: 500 15px Rubik, sans-serif !important; }
+  & .n337-words > div button[aria-pressed=true] { background: #fbe7b4 !important; border: 2px solid var(--gold) !important; font-weight: 700 !important; }
+  & .n337-words > div .n337-more { flex: 0 0 auto; border-style: dashed !important; border-color: var(--gold) !important; color: #6b4506 !important; }
+  & .n337-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--hair); border: 1px solid var(--hair); }
+  @media (min-width: 720px) { & .n337-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+  & .n337-tile { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 8px 3px !important; border: 0 !important; border-radius: 0 !important; background: var(--paper) !important; box-shadow: none !important; }
+  & .n337-tile span { color: #8a1f3f !important; font: 600 13px/1.25 Rubik, sans-serif; }
+  & .n337-tile strong { color: var(--ink) !important; font: 650 22px/1.2 Rubik, sans-serif !important; font-variant-numeric: tabular-nums; }
+  & .n337-tile i { display: grid; place-items: center; width: 46px; height: 46px; margin-top: auto; border-radius: 6px; background: radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--jewel) 75%, white), var(--jewel) 55%, color-mix(in srgb, var(--jewel) 65%, black)); box-shadow: inset 0 0 0 2px #e9bd62, inset 0 0 0 4px color-mix(in srgb, var(--jewel) 60%, black), inset 0 0 0 5px #e9bd6280; }
+  & .n337-tile i svg.rf-method-symbol { width: 28px !important; height: 28px !important; padding: 0 !important; margin: 0 !important; stroke: url(#leaf337) !important; stroke-width: 1.5; fill: none; }
+  & .n337-tile[aria-pressed=true] { background: #fbe7b4 !important; box-shadow: inset 0 0 0 2px var(--gold) !important; }
+  & .n337-result { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  & .n337-result span { flex: 1; color: var(--soft); font-size: 14px; }
+  & .n337-result button:last-of-type, & .n337-extra button { min-height: 44px; padding: 0 10px; border-radius: 8px !important; border: 1px solid var(--gold) !important; background: var(--paper) !important; color: var(--ink) !important; }
+  & .n337-row { display: flex; justify-content: space-between; min-height: 46px; padding: 0 4px; border-radius: 12px; border-top: 3px double #e8b95c; background: linear-gradient(180deg, #232e6b, #151c48); }
+  & .n337-row button { min-height: 46px; padding: 0 9px; white-space: nowrap; background: none !important; border: 0 !important; box-shadow: none !important; color: #f7e6ba !important; font: 600 14px Rubik, sans-serif !important; }
+  & .n337-extra { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  & .rf-intelligence { margin: 10px 0 0 !important; }
+  & .n337-fold { margin: 8px 0 0; border: 1px solid #e8b95c55; border-radius: 12px; background: #0d1634; }
+  & .n337-fold > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; cursor: pointer; list-style: none; color: #fff8e8; font: 600 16px Rubik, sans-serif; }
+  & .n337-fold > summary::-webkit-details-marker { display: none; }
+  & .n337-fold > summary span { flex: 1; }
+  & .n337-fold > summary small { color: #c2cbe4; font-weight: 500; }
+  & .n337-fold > summary::after { content: "⌄"; color: #f0c468; font-size: 18px; }
+  & .n337-fold[open] > summary::after { content: "⌃"; }
+  & .n337-fold > div { padding: 0 8px 10px; }
+}
+/* the page's own toolbar is replaced by the card's bottom row (same buttons, pressed for the viewer) */
+html[data-royal337][data-royal337][data-royal337] #root .sod29-number-page .research337 { display: none !important; }
+html[data-royal337][data-royal337][data-royal337][data-experience-2029=observatory] #root .sod29-root .n337 {
+  & .n337-card { background: #fff; border-color: #c9cede; box-shadow: none; border-radius: 12px; }
+  & .n337-hero h1 { background: none !important; color: var(--ink) !important; font-size: 56px !important; }
+  & .n337-tile { background: #fff !important; }
+  & .n337-tile i { width: 30px; height: 30px; background: none; box-shadow: none; }
+  & .n337-tile i svg.rf-method-symbol { width: 24px !important; height: 24px !important; stroke: var(--ink-fam) !important; }
+  & .n337-row { background: #fff; border: 1px solid #c9cede; }
+  & .n337-row button { color: var(--ink) !important; }
+}
+/* the focus ribbon repeats "רגיל = 358" which the card already says under the phrase */
+html[data-royal337][data-royal337][data-royal337] #root .sod29-root .n337 .sod29-number-focus-ribbon { display: none !important; }

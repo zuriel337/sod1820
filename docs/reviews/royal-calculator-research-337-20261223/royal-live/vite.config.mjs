@@ -9,7 +9,7 @@ export default {
   root: here,
   base: './',
   publicDir: resolve(repo, 'public'),
-  resolve: { alias: [{ find: /^\.\/recorded\.json$/, replacement: process.env.REC || resolve(here, 'recorded.json') }, { find: /^.*\/CalculatorDiamond2029\.jsx$/, replacement: resolve(here, 'CalculatorDiamondRoyal.jsx') }, ...base.resolve.alias] },
+  resolve: { alias: [{ find: /^\.\/recorded\.json$/, replacement: process.env.REC || resolve(here, 'recorded.json') }, { find: /^.*\/FusionNumberStage2029\.jsx$/, replacement: resolve(here, 'FusionNumberStageRoyal.jsx') }, { find: /^.*\/CalculatorDiamond2029\.jsx$/, replacement: resolve(here, 'CalculatorDiamondRoyal.jsx') }, ...base.resolve.alias] },
   plugins: base.plugins.filter(p => !p || Array.isArray(p) || !p.name?.startsWith('royal-')),
   define: { ...base.define, 'import.meta.env.VITE_PUBLIC_READING_RELEASE': JSON.stringify('public-reading-20261101'),
     'import.meta.env.VITE_MAP_READING_RELEASE': JSON.stringify('true'), __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: 'false' },
