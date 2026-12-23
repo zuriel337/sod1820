@@ -17,6 +17,8 @@
 .group-tab svg{flex:none;color:var(--r29-gold-ink)}
 .group-tabs>.group-tab[aria-current]{color:var(--s29-ink);font-weight:700;border-block-end-color:var(--r29-gold)}
 @media(max-width:420px){.group-tabs>.group-tab{flex-direction:column;gap:2px;font-size:12px}}
+/* The Or HaGeula column stands beside the tabs and the chat together; in the tabs row alone it pushed the chat below the first screen. */
+@media(min-width:1000px){.sod29-content:has(>.group-tabs)>.og29-slot{grid-row:1/span 2}}
 .community-groups .r29-btn{min-inline-size:0;font-size:14px;font-weight:500}
 .community-groups .r29-btn[aria-pressed="true"],.community-groups .r29-btn[aria-expanded="true"]{font-weight:700;border-color:var(--r29-gold)}
 .community-groups :is(button,select,input,a):focus-visible,.group-tabs :is(a,button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
