@@ -6,6 +6,9 @@ import { researchPublicStatusPresentation } from "../../lib/research/researchObj
 import ZviFindingOccurrences2029 from "./ZviFindingOccurrences2029.jsx";
 import "./WorldZviApprovedFindings2029.css";
 
+const Discussion = import.meta.env?.ROYAL_GROUP_REVIEW === true
+  ? React.lazy(() => import("../community2029/CommunityDiscussion2029.jsx")) : null;
+
 const HeichalFindingAction = React.lazy(() => import("../heichal/HeichalFindingAction2029.jsx"));
 
 // The same public finding presentation serves the source, World and number
@@ -64,6 +67,8 @@ export default function ZviFindingCards2029({
         <HeichalFindingAction findingId={row.id} title={row.title} sourceRef={row.sourceRef}
           findingHref={row.findingHref} returnHref={exactSourceReturn(row.id)} />
       </React.Suspense> : null}
+      {Discussion && members.length === 1 && readingReturn?.split(/[?#]/,1)[0] === "/world" &&
+        <React.Suspense fallback={null}><Discussion finding={row}/></React.Suspense>}
       {row.zviCluster ? <ZviFindingOccurrences2029 findingId={row.id} members={members} returnTo={readingReturn} sourceAllowed={sourceHrefAllowed} />
         : members.length > 1 ? <details className="zvi-research__note">
         <summary>{members.length} מופעים באותו נוסח מוצג</summary>

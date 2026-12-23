@@ -175,7 +175,7 @@ function PublicCipher({ item }) {
     </div>
     <section ref={discussionRef} tabIndex={-1} id="cipher-research" className="public-library29-capability" aria-label="תגובות לצופן">
       {hash === "#cipher-research" ? <><h2>תגובות לצופן</h2>
-        <Suspense fallback={<p role="status">טוען תגובות…</p>}><CipherComments key={item.id} cipherId={item.id} /></Suspense>
+        <Suspense fallback={<p role="status">טוען תגובות…</p>}><CipherComments key={item.id} cipherId={item.id} cipher={item} /></Suspense>
       </> : <Link className="r29-btn is-quiet" to={discussionHref}>תגובה לצופן</Link>}
     </section>
   </article>;

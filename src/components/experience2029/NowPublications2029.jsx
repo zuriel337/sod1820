@@ -17,6 +17,7 @@ import ShareActions from "../ShareActions.jsx";
 import { SHARE_SITE } from "../../lib/share.js";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
 import "./nowPublications2029.css";
+import { communityStreamHref } from "../../lib/community/communityStreamLocation2029.js";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
@@ -171,8 +172,9 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
   const fullHref = model.item.publication?.href || model.href;
   const open = href => () => { feed?.see?.(model.row); onOpen?.(href); };
   async function openSource() {
-    let href = fullHref;
-    if (model.item.sourceKind === "group_message" && model.item.arrivalAt) {
+    const community = communityStreamHref(model.item);
+    let href = community || fullHref;
+    if (!community && model.item.sourceKind === "group_message" && model.item.arrivalAt) {
       try {
         const { worldChannelOccurrenceHref } = await import("../../lib/research/worldContributorSourceLocator.js");
         href = worldChannelOccurrenceHref(model.item.sourceRef, { at: model.item.arrivalAt, via: "now" }) || href;
@@ -199,7 +201,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}
     {!story && <>
     <div className="sod29-nowpub-actions">
-      {fullHref ? <button type="button" className="sod29-action primary" onClick={openSource}>{model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
+      {fullHref ? <button type="button" className="sod29-action primary" onClick={openSource}>{communityStreamHref(model.item) ? "לקהילה" : model.unverified ? "למקור" : "לפרסום המלא"}</button> : <small>אין קישור מדויק לפריט; הוא מוצג כאן במלואו.</small>}
       {model.seriesKey && model.href && model.href !== fullHref ? <a className="sod29-action" href={model.href} onClick={event => {
         if (!onOpen || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

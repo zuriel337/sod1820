@@ -56,6 +56,11 @@
 .group-actions span{font-size:12px}
 .group-context,.group-arrival{border-inline-start:2px solid var(--r29-gold);padding-inline-start:var(--group-gap);margin-block:var(--group-gap);font-size:14px}
 .group-context>div{margin-top:8px}
+/* Structure only (wrapping, line breaks). No colour, border, card or motion here: the royal visual language owns those. */
+.group-reply,.group-subject,.group-body p{overflow-wrap:anywhere}
+.group-reply{margin:0}
+.group-subject{display:block}
+.group-body p{white-space:pre-line}
 .group-message[data-focused]{background:color-mix(in srgb,var(--r29-sapphire) 12%,transparent)}
 .group-tail{display:grid;justify-items:center;gap:15px;text-align:center;padding-block:20px}
 @media(max-width:420px){
@@ -63,6 +68,8 @@
  .group-message .group-symbol{inline-size:34px;block-size:34px}
  .group-body{padding:10px 12px}
  .group-actions .r29-btn{font-size:13px}
+ .group-actions{flex-wrap:wrap}
+ .group-actions span{flex:1 1 100%;order:2}
 }
 
 /* One fixed-height summary, both Community panes. Only an explicit expansion changes height. */

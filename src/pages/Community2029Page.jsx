@@ -188,7 +188,17 @@ function CommunityDesignPreview() {
   </Sod2029Shell>;
 }
 
+const CommunityHub2029 = React.lazy(() => import("../components/community2029/CommunityHub2029.jsx"));
+const CommunityRoyalPreview2029 = React.lazy(() => import("../components/community2029/CommunityRoyalPreview2029.jsx"));
+
 export default function Community2029Page() {
   const [params] = useSearchParams();
+  // Design preview only (fictional fixtures, never live data, noindex): the unified Royal Community hub, behind ?view=hub.
+  // This branch is a never-merged Preview; the review artifact is a public-reading build, so the route does not depend on the launch flag.
+  if (params.get("data") !== "live" && params.get("view") === "hub")
+    return <Sod2029Shell><React.Suspense fallback={null}><CommunityHub2029 /></React.Suspense></Sod2029Shell>;
+  // Design preview only: the three Royal Community alternatives (river / square / network), ?view=royal&alt=river|square|network. Snapshot + labelled examples, no live data, no writes.
+  if (params.get("data") !== "live" && params.get("view") === "royal")
+    return <Sod2029Shell><React.Suspense fallback={null}><CommunityRoyalPreview2029 /></React.Suspense></Sod2029Shell>;
   return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }
