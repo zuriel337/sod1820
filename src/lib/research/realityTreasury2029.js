@@ -19,6 +19,9 @@ export const TREASURY_TOPICS_2029 = Object.freeze([
 export const TREASURY_RIVERS_2029 = Object.freeze({
   "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ candidate: true }),
 });
+// true בפריוויו העולם, כדי שצוריאל יראה את המועמדים ויקבל אותם. false בחבילת השחרור: לציבור מוצע רק נהר שאושר.
+export const TREASURY_SHOWS_CANDIDATES_2029 = true;
+export const treasuryRiverOffered2029 = (key, candidates = TREASURY_SHOWS_CANDIDATES_2029) => candidates || Boolean(TREASURY_RIVERS_2029[key]?.approved);
 
 // קטגוריה = סוג התיעוד שכבר שמור בגלריות. לא מומצאות קטגוריות חדשות.
 export const TREASURY_KINDS_2029 = Object.freeze([

@@ -10,7 +10,7 @@ import { formatFullContentCardDate } from "../../lib/research/contentCardDate202
 import { publicMediaCaption, publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
 import { holdPlace } from "../../lib/historyEntryMemory2029.js";
-import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029 } from "../../lib/research/realityTreasury2029.js";
+import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
 import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
 import { treasuryFocus2029, treasuryNumbers2029, treasuryResearchContext2029, treasuryRole2029, treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
 
@@ -58,7 +58,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
   const rivers = [
     ...(routes?.families || []).map((base) => ({ key: `family:${base}`, name: `נהר ${base}`, patch: { family: base } })),
     ...(topicMatch2029(doc, lotto) === "core" ? [{ key: "topic:lotto", name: "נהר הלוטו", patch: { topic: "lotto" } }] : []),
-  ];
+  ].filter(({ key }) => treasuryRiverOffered2029(key));
   const title = publicMediaTitle(doc.name), caption = publicMediaCaption(doc.description);
   const related = allRelated ? numbers.related : numbers.related.filter((item, index) => index < RELATED_STEP || item === entry);
 

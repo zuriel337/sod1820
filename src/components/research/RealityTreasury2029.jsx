@@ -11,8 +11,8 @@ import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { galThumb } from "../../lib/img.js";
 import {
-  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, filterTreasury2029, loadTreasury2029, treasuryAdvancedCount2029, treasuryFace2029,
-  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryTopicGates2029, treasuryYears2029,
+  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, filterTreasury2029, loadTreasury2029, treasuryAdvancedCount2029, treasuryFace2029,
+  treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
 import "./realityTreasury2029.css";
 
@@ -22,7 +22,7 @@ const GATES = Object.freeze([
   { key: "f16", label: "16", title: "משפחת 16", field: "family", value: 16 },
   { key: "lotto", label: "לוטו", title: "לוטו", field: "topic", value: "lotto" },
   { key: "aviation", label: "תעופה", title: "תעופה, הצעה", field: "topic", value: "aviation" },
-]);
+].filter((gate) => treasuryRiverOffered2029(`${gate.field}:${gate.value}`)));
 const YEAR_STEP = 8;
 const RIVER_STEP = 24;
 
@@ -246,6 +246,8 @@ export default function RealityTreasury2029() {
   ].filter(Boolean).join(", ") || "אוצר התיעודים";
   const chosen = [filters.family && `family:${filters.family}`, filters.topic && `topic:${filters.topic}`, filters.card && `card:${filters.card}`].filter(Boolean);
   const river = chosen.length === 1 ? TREASURY_RIVERS_2029[chosen[0]] || {} : null;
+  const riverView = TREASURY_SHOWS_CANDIDATES_2029 || Boolean(river?.approved);
+  const inRiver = riverView && filters.view === "river";
   const advanced = treasuryAdvancedCount2029(filters);
   const toggle = (field, value) => change({ [field]: filters[field] === value ? null : value });
   const medal = (key, label, name, field, value) => (
@@ -273,16 +275,16 @@ export default function RealityTreasury2029() {
       <div className="tr29-bar">
         <button type="button" className="r29-btn" aria-haspopup="dialog" disabled={!ready} onClick={() => setFiltering(true)}>סינון{advanced > 0 && <b>{advanced}</b>}</button>
         <div className="tr29-views" role="group" aria-label="תצוגה">
-          <button type="button" aria-pressed={filters.view === "years"} onClick={() => change({ view: null })}>לפי שנים</button>
-          <button type="button" aria-pressed={filters.view === "river"} onClick={() => change({ view: "river" })}>נהר הרמזים</button>
+          <button type="button" aria-pressed={!inRiver} onClick={() => change({ view: null })}>לפי שנים</button>
+          {riverView && <button type="button" aria-pressed={inRiver} onClick={() => change({ view: "river" })}>נהר הרמזים</button>}
         </div>
       </div>
 
-      {ready && (result.family || card || (filters.view === "river" && river)) && (
+      {ready && (result.family || card || (inRiver && river)) && (
         <p className="tr29-paths">
           {result.family?.map((n) => <Link key={n} to={`/number/${n}`} dir="ltr">{n}</Link>)}
           {card && <Link to={`/topic/${card.slug}`}>למחקר המלא של הטופיק</Link>}
-          {filters.view === "river" && river && (river.approved ? <a href={river.approved}>נהר {filters.family} המאושר, עם ההמחשות</a>
+          {inRiver && river && (river.approved ? <a href={river.approved}>נהר {filters.family} המאושר, עם ההמחשות</a>
             : <span>{river.candidate ? "נהר מועמד לאישור" : "נהר מוצע"}</span>)}
         </p>
       )}
@@ -294,7 +296,7 @@ export default function RealityTreasury2029() {
               <>
                 {openDoc && ![...result.items, ...result.suggested].includes(openDoc) && stage.render(openDoc, treasuryFace2029(openDoc, result.family))}
                 {result.items.length === 0 ? <p className="r29-status tr29-status">אין תיעוד שמתאים לכל הבחירות יחד. אפשר להסיר אחת מהן.</p>
-                  : filters.view === "river" ? <River items={result.items} family={result.family} stage={stage} /> : <Years items={result.items} family={result.family} stage={stage} />}
+                  : inRiver ? <River items={result.items} family={result.family} stage={stage} /> : <Years items={result.items} family={result.family} stage={stage} />}
 
                 {result.suggested.length > 0 && (
                   <details className="tr29-suggested" open={result.suggested.includes(openDoc) || undefined}>

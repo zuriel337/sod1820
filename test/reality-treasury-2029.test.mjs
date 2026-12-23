@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  treasuryRiverOffered2029,
   TREASURY_TOPICS_2029, buildTreasuryDocs2029, familyFromEdges2029, familyMatch2029, filterTreasury2029,
   headingDates2029, imageDate2029, topicMatch2029, treasuryAdvancedCount2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029,
   treasuryGate2029, treasuryTopicGates2029, treasuryYears2029,
@@ -199,4 +200,12 @@ test("a picture with its focus becomes one station of the existing journeys, and
   const first = continueResearchPathContext(context), again = continueResearchPathContext(first.context);
   const other = continueResearchPathContext({ ...first.context, ...treasuryResearchContext2029(doc, treasuryFocus2029(treasuryNumbers2029(doc), 14), { href: `/reality#doc=${doc.id}&focus=14` }) });
   assert.equal(first.context.journey.pendingSteps.length, 1); assert.equal(again.context.journey.pendingSteps.length, 1); assert.equal(other.context.journey.pendingSteps.length, 2);
+});
+
+test("a river that was not accepted is offered only where candidates are shown for acceptance", () => {
+  for (const key of ["family:14", "topic:lotto", "topic:aviation"]) {
+    assert.equal(treasuryRiverOffered2029(key, false), false);
+    assert.equal(treasuryRiverOffered2029(key, true), true);
+  }
+  assert.equal(treasuryRiverOffered2029("family:16", false), true);
 });
