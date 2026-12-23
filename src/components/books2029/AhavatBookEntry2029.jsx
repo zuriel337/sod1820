@@ -80,8 +80,7 @@ function SelectionActions({ page, selection, publicReadOnly = false }) {
   const addSelection = () => {
     const sourceRef = dossierSelectionSourceRef(book, { id: selection.id, pdf_page: page }, "id");
     const item = selectionToWorkspaceItem(book, { source_ref: sourceRef, title: selection.title }) || bookToWorkspaceItem(book);
-    research?.addToResearch?.(item);
-    setNote("הבחירה נוספה למחקר.");
+    setNote(research?.addToResearch?.(item) ? "הבחירה נוספה למחקר." : "כדי להוסיף למחקר, התחברו לחשבון ונסו שוב.");
   };
 
   return <div className="ahavat29-selection-actions" aria-label="פעולות לבחירה הנוכחית">
