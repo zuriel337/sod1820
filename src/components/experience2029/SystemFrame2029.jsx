@@ -718,7 +718,8 @@ function SystemFrame2029Body({
     ? {...item, to:"/?royal-room=heichal"}
     : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:heichalLocked && !heichalFeature.adminViewAllowed}
     : item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE } : item);
-  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
+  // "דף המספר" waits outside the menu until the page is finished (ZURIEL 23.12.2026). Its row stays in the lists above, ready to return.
+  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).filter((item) => !ROYAL_SHELL_PREVIEW || item.action !== "number-search").map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
   const [branch,choose] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
 
@@ -1656,7 +1657,7 @@ function SystemFrame2029Body({
             <div className="sod29-header-actions">
               <button className="sod29-header-return" type="button" onClick={returnExact} disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} aria-label="חזרה לתחנה הקודמת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="return-label"> חזרה לתחנה הקודמת</span></button>
               <button type="button" className="sod29-header-issue" onClick={openIssueReport} aria-label="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="issue-label"> דווח על בעיה</span></button>
-              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} hall={hallPublic} onLeave={preserveReturnFor} /> : <ThemePresetControl2029 compact header />}
+              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} onLeave={preserveReturnFor} /> : <ThemePresetControl2029 compact header />}
               <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
             </div>
             </div>
