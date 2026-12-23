@@ -44,3 +44,12 @@ export function adoptGatePlayer2029(documentArticle, pageArticle) {
   if (playing && video.paused) video.play()?.catch(() => {});
   return true;
 }
+
+// A picture whose size nobody told the page (a Post opened from inside the site): its place is kept from the start and it is shown when it arrives, whole and in its own shape,
+// so its thin line of gold is around the picture itself and nothing beside it moves. A picture that could not be read shows its own words in the window.
+export function showGatePicture2029(gate, image) {
+  if (gate?.dataset.gateFit !== "arriving") return;
+  const ratio = image?.naturalWidth / image?.naturalHeight;
+  if (ratio > 0 && Number.isFinite(ratio)) gate.style.setProperty("--gate-shown", String(Math.round(ratio * 1000) / 1000));
+  gate.dataset.gateFit = ratio > 0 && Number.isFinite(ratio) ? "shown" : "within";
+}

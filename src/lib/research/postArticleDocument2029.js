@@ -81,7 +81,7 @@ function gateHtml(gate, { cover, coverSet, title, coverLabel, lead }) {
     ? `<button type="button" class="sod29-gate-play" aria-label="${escapeHtml(`נגן את הסרטון: ${title}`)}"><img class="sod29-canonical-media-image is-primary" alt="" loading="eager" fetchpriority="high"${files}></button><div class="sod29-gate-player">${lead}</div>`
     : `<button type="button" class="sod29-canonical-media-figure" data-media-id="" data-gallery-image-id="" aria-disabled="true" aria-label="${escapeHtml(coverLabel)}"><img alt="${escapeHtml(coverLabel)}" loading="eager" fetchpriority="high"${sizes} class="sod29-canonical-media-image is-primary" data-media-fit="preserve-whole-image"${copies}></button>`;
   return `<img class="sod29-gate-glow" alt="" aria-hidden="true" fetchpriority="high"${files}>`
-    + `<figure class="sod29-reading-cover" data-experience-capability="post-reading-cover" data-gate-shape="${gate.shape}" data-gate-fit="${gate.fit}" data-ssr-cover="true">${window}</figure>`;
+    + `<figure class="sod29-reading-cover" data-experience-capability="post-reading-cover" data-gate-fit="${gate.fit}" data-ssr-cover="true">${window}</figure>`;
 }
 
 // facts: the real widths of the originals (public-reading-deploy/article-image-facts.json); the document carries exactly this Post's ones, so the page

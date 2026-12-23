@@ -1,5 +1,6 @@
-/* שער המלכות · the royal gate: the one opening of every Post (ZURIEL 23.12.2026; Design V2 §14.14 item 9, §14.17). The Post's own cover stands whole inside a golden arch and
-   lights the room around it; a Post that opens with its video has the video in the gate; a Post without a cover has a gate of light over its title. The title is gold and
+/* שער המלכות · the royal gate: the one opening of every Post (ZURIEL 23.12.2026; Design V2 §14.14 item 9, §14.17). The Post's own cover stands whole under a golden arch and
+   lights the room around it: no edge of a picture is ever cut, so the picture keeps its straight corners in one
+   thin line of gold and the arch stands around it, higher by --gate-cap and wider by --gate-side; a Post that opens with its video has the video in the gate; a Post without a cover has a gate of light over its title. The title is gold and
    large, the date, the series and the credit are thin lines, and the article below stands on open ground with no box around it.
    Presentation only: the DOM, the words, the addresses and the actions are the existing ones. Every colour is a role of the palace (--gold, --bg, --fg of royalShell2029.css; the
    first document carries the same roles, postArticleFrame2029.js). The window has its shape before the image arrives (--gate-ratio), so nothing below it moves.
@@ -21,30 +22,36 @@
 .sod29-reading-post[data-post-gate] .sod29-reading-hero-grid{
   /* The gate is as high as the title leaves it above the fixed bar (--gate-room; --gate-rest is the frame above, the lines and the row of controls under the title, and the bar).
      Where that would make it lower than --gate-low, the row of controls starts below the first screen, never under the bar (--gate-over), and the gate takes its place. */
-  --gate-rest:calc(434px + var(--gate-kinds,0px));--gate-low:210px;--gate-most:min(360px,calc(var(--gate-natural,2000px)*1.35/var(--gate-ratio,1.5)));
+  --gate-cap:56px;--gate-side:34px;--gate-arch:100px;--gate-rest:calc(422px + var(--gate-kinds,0px));--gate-low:236px;--gate-most:calc(min(360px,calc(var(--gate-natural,2000px)*1.35/var(--gate-ratio,1.5))) + var(--gate-cap));
   --gate-title:calc(var(--rg-title)*(var(--gate-lines,2)*1.12 + .14) + max(var(--rg-title)*.46,18px)*var(--gate-under,0));
   --gate-room:calc(100svh - var(--gate-rest) - var(--gate-title));--gate-over:clamp(0px,calc((var(--gate-low) - var(--gate-room))*999),110px);
   --gate-h:min(max(var(--gate-low),var(--gate-room) + var(--gate-over)),var(--gate-most));
-  --gate-w:min(100%,calc(var(--gate-h)*var(--gate-ratio,1.5)),calc(var(--gate-natural,2000px)*1.35));
+  --gate-w:min(100%,calc((var(--gate-h) - var(--gate-cap))*var(--gate-ratio,1.5)),calc(var(--gate-natural,2000px)*1.35));
   position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;gap:0;
 }
 .sod29-reading-post[data-post-gate] .sod29-reading-cover{
-  --gate-arc:44%;--gate-shape:50% 50% 12px 12px/var(--gate-arc) var(--gate-arc) 12px 12px;
-  position:relative;flex:none;box-sizing:border-box;inline-size:var(--gate-w);aspect-ratio:var(--gate-ratio,1.5);margin:0 auto;border-radius:var(--gate-shape);
+  position:relative;flex:none;box-sizing:content-box;inline-size:var(--gate-w);aspect-ratio:var(--gate-ratio,1.5);margin:0 auto;padding-block-start:var(--gate-cap);isolation:isolate;
 }
-.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-gate-shape="tall"]{--gate-arc:32%}
-.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-gate-shape="square"]{--gate-arc:38%}
 .sod29-reading-post[data-post-gate] .sod29-reading-cover>:is(.sod29-canonical-media-figure,.sod29-gate-play,.sod29-gate-player){
-  position:absolute;inset:0;inline-size:100%;block-size:100%;overflow:hidden;margin:0;padding:0;border:0;border-radius:inherit;
-  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,steelblue 24%,black),color-mix(in srgb,steelblue 9%,black));box-shadow:0 22px 54px var(--rg-shade);
+  position:absolute;inset:var(--gate-cap) 0 0;inline-size:100%;block-size:calc(100% - var(--gate-cap));overflow:hidden;margin:0;padding:0;border:0;border-radius:0;
+  background:radial-gradient(circle at 50% 40%,color-mix(in srgb,steelblue 24%,black),color-mix(in srgb,steelblue 9%,black));box-shadow:0 0 0 1px var(--rg-metal),0 22px 54px var(--rg-shade);
 }
 .sod29-reading-post[data-post-gate] .sod29-reading-cover .sod29-canonical-media-image.is-primary{
-  display:block;inline-size:100%;block-size:100%;height:100%!important;max-height:none;margin:0;border-radius:0;background:none;
+  display:block;inline-size:100%;block-size:100%;height:100%!important;max-height:none;margin:0;border-radius:0;background:none;object-fit:contain;
 }
-/* two fine gold lines inside the edge of the arch, over the picture */
+/* a picture that arrives inside the site: its window is kept empty, then it stands in the middle of it in its own shape, with the line around the picture itself */
+.sod29-reading-post[data-post-gate] .sod29-reading-cover:is([data-gate-fit="arriving"],[data-gate-fit="shown"])>:is(.sod29-canonical-media-figure,.sod29-gate-play){overflow:visible;background:none;box-shadow:none}
+.sod29-reading-post[data-post-gate] .sod29-reading-cover:is([data-gate-fit="arriving"],[data-gate-fit="shown"]):not([data-playing])>.sod29-gate-player,
+.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-gate-fit="arriving"] .sod29-canonical-media-image.is-primary{visibility:hidden}
+.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-gate-fit="shown"] .sod29-canonical-media-image.is-primary{
+  position:absolute;inset:50% 0 auto;translate:0 -50%;margin-inline:auto;inline-size:min(100%,calc((var(--gate-h) - var(--gate-cap))*var(--gate-shown)));block-size:auto;height:auto!important;aspect-ratio:var(--gate-shown);
+  box-shadow:0 0 0 1px var(--rg-metal),0 22px 54px var(--rg-shade);
+}
+/* the arch behind the picture: one thin line that rises over it and fades down its sides, filled with the light of its gem */
 .sod29-reading-post[data-post-gate] .sod29-reading-cover::after{
-  content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:inset 0 0 0 2px var(--rg-metal),inset 0 0 0 6px color-mix(in srgb,steelblue 10%,black),inset 0 0 0 7px color-mix(in srgb,var(--rg-metal) 82%,transparent),inset 0 0 46px color-mix(in srgb,black 34%,transparent);
+  content:"";position:absolute;z-index:-1;inset:0 calc(var(--gate-side)*-1);border-radius:50% 50% 0 0/var(--gate-arch) var(--gate-arch) 0 0;pointer-events:none;
+  background:radial-gradient(56% 74% at 50% 0,color-mix(in srgb,var(--rg-metal) 30%,transparent),transparent);
+  box-shadow:inset 0 0 0 1.5px var(--rg-metal);-webkit-mask-image:linear-gradient(black 34%,transparent 96%);mask-image:linear-gradient(black 34%,transparent 96%);
 }
 /* the light over the arch, with its one gem */
 .sod29-reading-post[data-post-gate] .sod29-reading-cover::before,
@@ -84,11 +91,11 @@
 .sod29-reading-post[data-post-gate] .sod29-gate-player :is(script,style,template){display:none}
 .sod29-reading-post[data-post-gate] .sod29-gate-player video{object-fit:contain;background:black}
 .sod29-reading-post[data-post-gate] .sod29-reading-cover:not([data-playing]) .sod29-gate-player:has(iframe){display:none}
-.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]{--gate-h:min(72vh,540px);--gate-natural:2000px;--gate-shape:14px;
+.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]{--gate-h:min(72vh,540px);--gate-natural:2000px;--gate-cap:0px;
   inline-size:min(100%,calc(var(--gate-h)*var(--gate-ratio,1.5)))}
 .sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]>.sod29-gate-play,
-.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]::before{display:none}
-.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]::after{box-shadow:0 0 0 2px var(--rg-metal),0 0 60px color-mix(in srgb,var(--rg-metal) 26%,transparent)}
+.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]::before,
+.sod29-reading-post[data-post-gate] .sod29-reading-cover[data-playing]::after{display:none}
 @media(scripting:none){
   .sod29-reading-post[data-post-gate] .sod29-gate-play{display:none}
   .sod29-reading-post[data-post-gate] .sod29-reading-cover:not([data-playing]) .sod29-gate-player:has(iframe){display:block}
@@ -96,7 +103,7 @@
 
 /* ───────────── The words of the opening ───────────── */
 .sod29-reading-post[data-post-gate]:not([data-post-character="matrix"]) .sod29-reading-hero:not([data-hero-kind]){
-  position:relative;z-index:1;inline-size:min(1000px,100%);width:auto;margin:-22px auto 0;padding:19px 0 0;overflow:visible;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  position:relative;z-index:1;inline-size:min(1000px,100%);width:auto;margin:-34px auto 0;padding:19px 0 0;overflow:visible;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
 }
 .sod29-reading-post[data-post-gate]:not([data-post-character="matrix"]) .sod29-reading-hero:not([data-hero-kind])::before{display:none}
 .sod29-reading-post[data-post-gate] .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy{
@@ -164,7 +171,7 @@
 .sod29-reading-post[data-post-gate="title"]:not([data-post-character="matrix"]) .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid::before{
   content:"";position:absolute;z-index:-1;inset-block:0;inset-inline-start:50%;translate:50% 0;inline-size:min(760px,100%);border-radius:50% 50% 0 0/min(240px,60%) min(240px,60%) 0 0;pointer-events:none;
   background:radial-gradient(70% 60% at 50% 0,color-mix(in srgb,var(--rg-metal) 20%,transparent),transparent 78%);
-  box-shadow:inset 0 0 0 2px var(--rg-metal),inset 0 0 0 7px color-mix(in srgb,var(--rg-ground) 60%,transparent),inset 0 0 0 8px color-mix(in srgb,var(--rg-metal) 60%,transparent);
+  box-shadow:inset 0 0 0 1.5px var(--rg-metal);
   -webkit-mask-image:linear-gradient(black,transparent 74%);mask-image:linear-gradient(black,transparent 74%);
 }
 .sod29-reading-post[data-post-gate="title"] .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy{margin-block-start:0}
@@ -178,9 +185,9 @@
 @media(max-width:760px){
   .sod29-reading-post[data-post-gate] .sod29-reading-hero-grid{
     --gate-title:calc(var(--rg-title)*(var(--gate-lines-s,2)*1.12 + .14) + max(var(--rg-title)*.46,18px)*var(--gate-under-s,0));
-    --gate-rest:calc(392px + var(--gate-kinds-s,0px));--gate-low:176px;--gate-most:min(300px,calc((100vw - 44px)/var(--gate-ratio,1.5)),calc(var(--gate-natural,2000px)*1.35/var(--gate-ratio,1.5)));
+    --gate-cap:38px;--gate-side:17px;--gate-arch:64px;--gate-rest:calc(391px + var(--gate-kinds-s,0px));--gate-low:196px;--gate-most:calc(min(300px,calc((100vw - 44px)/var(--gate-ratio,1.5)),calc(var(--gate-natural,2000px)*1.35/var(--gate-ratio,1.5))) + var(--gate-cap));
   }
-  .sod29-reading-post[data-post-gate]:not([data-post-character="matrix"]) .sod29-reading-hero:not([data-hero-kind]){margin-block-start:-12px;padding-block-start:20px}
+  .sod29-reading-post[data-post-gate]:not([data-post-character="matrix"]) .sod29-reading-hero:not([data-hero-kind]){margin-block-start:-24px;padding-block-start:20px}
   .sod29-reading-post[data-post-gate] .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy{gap:0 12px;margin-block-start:16px}
   .sod29-reading-post[data-post-gate] .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy>:is(.sod29-reading-byline,.k29-cats){gap:0 20px}
   .sod29-reading-post[data-post-gate] .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy>.sod29-reading-byline>*+*::before,

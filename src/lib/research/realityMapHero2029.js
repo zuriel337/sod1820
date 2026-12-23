@@ -90,13 +90,12 @@ const GATE_RATIO_MIN = 0.56, GATE_RATIO_MAX = 2, GATE_RATIO_DEFAULT = 1.5;
 
 // size: [width, height] of the original cover when it is known (article-image-facts.json). Unknown: the default window, the whole image inside it.
 export function postGate2029({ hasCover = false, hasLeadVideo = false, size = null } = {}) {
-  if (!hasCover) return { kind: "title", ratio: null, shape: null, fit: null, natural: null };
+  if (!hasCover) return { kind: "title", ratio: null, fit: null, natural: null };
   const width = Number(size?.[0]), height = Number(size?.[1]);
   const known = width > 0 && height > 0;
   const raw = known ? width / height : GATE_RATIO_DEFAULT;
   const ratio = Math.round(Math.min(GATE_RATIO_MAX, Math.max(GATE_RATIO_MIN, raw)) * 1000) / 1000;
-  return { kind: hasLeadVideo ? "video" : "image", ratio, shape: ratio < 0.9 ? "tall" : ratio < 1.2 ? "square" : "wide",
-    fit: known && Math.abs(ratio - raw) < 0.01 ? "exact" : "within", natural: known ? Math.round(width) : null };
+  return { kind: hasLeadVideo ? "video" : "image", ratio, fit: known && Math.abs(ratio - raw) < 0.01 ? "exact" : "within", natural: known ? Math.round(width) : null };
 }
 // The gate's own custom properties and the image width it is really drawn at (the heights are those of post2029-royal-gate.css).
 export const postGateStyle2029 = (gate, title = "", items = []) => ({ ...(gate.ratio ? { "--gate-ratio": String(gate.ratio) } : {}), ...(gate.natural ? { "--gate-natural": `${gate.natural}px` } : {}), ...titleRoom(title), ...kindsRoom(items) });

@@ -27,10 +27,10 @@ export function documentImageFactsFor(postId) {
 const coverSizeByPost = new Map();
 export function documentCoverSizeFor(postId) {
   const key = postId == null ? "" : String(postId);
-  if (!key) return null;
+  if (!key) return undefined;
   if (coverSizeByPost.has(key)) return coverSizeByPost.get(key);
   const node = documentArticleFor(key);
-  if (!node) return null;
+  if (!node) return undefined;
   const match = /^(\d+)x(\d+)$/.exec(node.dataset.ssrCoverSize || "");
   const size = match ? [Number(match[1]), Number(match[2])] : null;
   coverSizeByPost.set(key, size);

@@ -23,7 +23,7 @@ import { provenSourceUpdatesFor, provenUpdateForHash, addedDateLabel } from "../
 import { postVoiceFor } from "../lib/postVoice2029.js";
 import { publicStorageMedia } from "../lib/mediaEgressGuard.js";
 import { postArticleSourceHtml2029, postArticleSourceKey2029 } from "../lib/research/postArticlePipeline2029.js";
-import { adoptGatePlayer2029, playGateVideo2029 } from "../lib/research/postGatePlayer2029.js";
+import { adoptGatePlayer2029, playGateVideo2029, showGatePicture2029 } from "../lib/research/postGatePlayer2029.js";
 import { postImageRenditionSet2029, takeLeadVideo2029 } from "../lib/research/postArticleCore2029.js";
 import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.js";
 import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentCoverSizeFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
@@ -1147,7 +1147,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
   // שער המלכות (ZURIEL 23.12.2026): one opening for every Post, the reality-map series included. The series' own large number or title is kept for a Post of it that has no cover.
   const heroTitleText = humanContentTitle(post.title, { max: 0 });
-  const gate = postGate2029({ hasCover: Boolean(coverItem), hasLeadVideo: Boolean(opening.lead), size: documentCoverSizeFor(post.id) });
+  const coverSize = documentCoverSizeFor(post.id), gate = postGate2029({ hasCover: Boolean(coverItem), hasLeadVideo: Boolean(opening.lead), size: coverSize });
   const mapOpening = protoOn && realityMap.active;
   const mapHero = mapOpening && !coverItem ? realityMapHeroFor({ title: heroTitleText, hasCover: false, hasVideo: passiveSourceHtml.includes('data-lead-video="true"'), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
   // The title of the opening does not use a dash or bar as a separator: the first part is the title and the later parts are subtitle lines (size, colour, line, spacing).
@@ -1568,7 +1568,9 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const coverFiles = coverItem ? { sizes: coverSet ? postGateSizes2029(gate) : undefined, srcSet: coverSet, src: coverItem.imageUrl } : null;
   const cover = coverItem ? <>
     <img className="sod29-gate-glow" alt="" aria-hidden="true" fetchPriority="high" {...coverFiles} />
-    <figure className="sod29-reading-cover" data-experience-capability="post-reading-cover" data-gate-shape={gate.shape} data-gate-fit={gate.fit}>
+    {/* reached inside the site, no document gave the picture's size: it is shown once it is here, in its own shape inside the window already kept for it */}
+    <figure key={post.id} className="sod29-reading-cover" data-experience-capability="post-reading-cover" data-gate-fit={coverSize === undefined ? "arriving" : gate.fit}
+      onLoadCapture={event => showGatePicture2029(event.currentTarget, event.target)} onErrorCapture={event => showGatePicture2029(event.currentTarget, null)}>
       {gate.kind === "video" ? <>
         <button type="button" className="sod29-gate-play" aria-label={`נגן את הסרטון: ${heroTitleText}`} onClick={event => playGateVideo2029(event.currentTarget)}>
           <img className="sod29-canonical-media-image is-primary" alt="" loading="eager" fetchPriority="high" {...coverFiles} />
