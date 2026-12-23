@@ -41,15 +41,21 @@ export const SOURCE_ADDITIONS = Object.freeze({
     letters: Object.freeze([["ז", 28], ["מ", 145], ["ן", 195], null, ["ג", 6], ["א", 1], ["ו", 21], ["ל", 105], ["ת", 1495], ["נ", 195], ["ו", 21]]) }),
 });
 
+/** The documentation picture of the draw: one picture for every surface. It is not kept in the repository; the media address is given at
+ *  build time, and without it no picture is shown. The facts are the ones read in that picture (official site not reachable from here). */
+const PICTURE_SRC = import.meta.env?.VITE_DRAW_787_PICTURE || "";
+export const DRAW_787_PICTURE = PICTURE_SRC ? Object.freeze({ src: PICTURE_SRC, alt: "7 8 7 · 243,600",
+  caption: "123 · הגרלה 8507 · 22.12.2026 · 18:00", credit: "צילום מסך מאתר מפעל הפיס", href: "https://www.pais.co.il/123/" }) : null;
+
 /** A discovery's own development, station by station. It is not part of family 16 and never mixes with it. */
 export const DISCOVERY_SEQUENCES = Object.freeze([Object.freeze({
   id: "seq-787-2212", title: "רצף הגילוי · 22.12", lead: "787", end: "2212", sourceRef: YAAKOV_SOURCE_REF, sourceHref: YAAKOV_HREF,
+  picture: DRAW_787_PICTURE,
   stations: Object.freeze([
-    Object.freeze({ kind: "record", label: "התיעוד", text: "מפעל הפיס · 22.12.2026" }),
-    Object.freeze({ kind: "word", value: 787, phrase: "תשפז", label: "המספר היומי בפיס · שנת תשפ״ז" }),
-    Object.freeze({ kind: "number", value: 243600, label: "סך הפרסים", note: "הקריאה: 243 ו־600 · פרשנות" }),
-    Object.freeze({ kind: "word", value: 243, phrase: "גמר", label: "גמר" }),
-    Object.freeze({ kind: "word", value: 600, phrase: "שקר", label: "שקר" }),
+    Object.freeze({ kind: "record", label: "התיעוד" }),
+    Object.freeze({ kind: "draw", value: 787, phrase: "תשפז", label: "המספר היומי בפיס · שנת תשפ״ז" }),
+    Object.freeze({ kind: "split", value: 243600, label: "סך הפרסים", note: "הקריאה: 243 ו־600 · פרשנות",
+      parts: Object.freeze([Object.freeze({ phrase: "גמר", value: 243 }), Object.freeze({ phrase: "שקר", value: 600 })]) }),
     Object.freeze({ kind: "addition", value: 2212, phrase: "זמן גאולתנו", method: "משולש", label: "22.12", note: "תוספת" }),
   ]),
 })]);

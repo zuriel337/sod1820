@@ -2,7 +2,7 @@
 // shown (ZURIEL 23.12.2026: "I need 2212, not values"). Data: SOURCE_ADDITIONS, verified in the engine before it was written there.
 import React, { useId } from "react";
 import { Link } from "react-router-dom";
-import { SOURCE_ADDITIONS, YAAKOV_HREF, YAAKOV_SOURCE_REF } from "../../lib/research/timeDiscoveries2029.js";
+import { DRAW_787_PICTURE, SOURCE_ADDITIONS, YAAKOV_HREF, YAAKOV_SOURCE_REF } from "../../lib/research/timeDiscoveries2029.js";
 import "./sourceAddition2029.css";
 
 export function Peaks({ letters, width = 320, height = 120, className }) {
@@ -39,14 +39,18 @@ export function Peaks({ letters, width = 320, height = 120, className }) {
 export default function SourceAddition2029({ sourceRef }) {
   const addition = SOURCE_ADDITIONS[sourceRef];
   if (!addition) return null;
-  return <details className="sa29">
+  return <>{DRAW_787_PICTURE && sourceRef === YAAKOV_SOURCE_REF && <details className="sa29 sa29-record">
+    <summary><img src={DRAW_787_PICTURE.src} alt={DRAW_787_PICTURE.alt} loading="lazy" /></summary>
+    <p className="sa29-inside">{DRAW_787_PICTURE.caption} · <a href={DRAW_787_PICTURE.href} target="_blank" rel="noreferrer noopener">{DRAW_787_PICTURE.credit} ←</a></p>
+  </details>}
+  <details className="sa29">
     <summary aria-label={`${addition.phrase} ב${addition.method} ${addition.value}`}>
       <span className="sa29-phrase"><b>{addition.phrase}</b> <small>ב{addition.method}</small></span>
       <Peaks letters={addition.letters} />
       <span className="sa29-result" dir="ltr">{addition.value}</span>
     </summary>
     <p className="sa29-inside">תוספת · {addition.day} · היום שבו נכתבה ההודעה · <Link to={`/number/${addition.value}`}>לדף המספר ←</Link></p>
-  </details>;
+  </details></>;
 }
 
 /** The room's opening hint: the gematria and its value, nothing else; it leads to the message. */

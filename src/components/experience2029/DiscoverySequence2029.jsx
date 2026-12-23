@@ -7,28 +7,59 @@ import { DISCOVERY_SEQUENCES, SOURCE_ADDITIONS } from "../../lib/research/timeDi
 import { Peaks } from "./SourceAddition2029.jsx";
 import "./discoverySequence2029.css";
 
+// Gematria values are written without a separator; the sum of money keeps it.
 // ZURIEL 23.12.2026: the face of a station is the gematria and its value (or the picture) only. The words about it open on entering it.
+const comma = value => value.toLocaleString("en-US");
+const NumberLink = ({ value }) => <Link to={`/number/${value}`}>לדף {value} ←</Link>;
+
+/** The drawn number as three golden spheres that land one by one, and the year they spell. */
+function Draw({ station }) {
+  return <>
+    <span className="seq29-orbs" dir="ltr" aria-hidden="true">{[...String(station.value)].map((digit, index) =>
+      <span key={index} className="seq29-orb" style={{ animationDelay: `${250 + index * 320}ms` }}>{digit}</span>)}</span>
+    <span className="seq29-year">{station.phrase}</span>
+  </>;
+}
+
+/** One sum that opens into the two words it carries. */
+function Split({ station }) {
+  return <>
+    <span className="seq29-sum" dir="ltr">{comma(station.value)} <small>₪</small></span>
+    <svg className="seq29-fork" viewBox="0 0 300 46" aria-hidden="true"><path pathLength="1" d="M150 0C150 24 225 18 225 46" /><path pathLength="1" d="M150 0C150 24 75 18 75 46" /></svg>
+    <span className="seq29-parts">{station.parts.map(part => <span key={part.value}>
+      <span className="seq29-phrase">{part.phrase}</span><span className="seq29-value" dir="ltr">{part.value}</span></span>)}</span>
+  </>;
+}
+
+function face(station, addition) {
+  if (station.kind === "draw") return <Draw station={station} />;
+  if (station.kind === "split") return <Split station={station} />;
+  return <>
+    <span className="seq29-phrase">{addition.phrase}<small> ב{addition.method}</small></span>
+    <Peaks letters={addition.letters} className="sa29-peaks seq29-peaks" />
+    <span className="seq29-value" dir="ltr">{station.value}</span>
+  </>;
+}
+
+const named = (station, addition) => station.kind === "split" ? `${comma(station.value)} · ${station.parts.map(part => `${part.phrase} ${part.value}`).join(" · ")}`
+  : `${addition ? addition.phrase : station.phrase} ${station.value}`;
+
 function Station({ station, sequence, index }) {
+  const picture = sequence.picture;
+  if (station.kind === "record" && !picture) return null;
   const addition = station.kind === "addition" ? SOURCE_ADDITIONS[sequence.sourceRef] : null;
-  const phrase = addition ? addition.phrase : station.kind === "word" ? station.phrase : null;
-  if (station.kind === "record" && !sequence.picture) return null;
   return <li className={`seq29-station is-${station.kind}`} style={{ animationDelay: `${index * 110}ms` }}>
-    <span className="seq29-node" aria-hidden="true" />
     <details>
-      {station.kind === "record" ? <summary><img className="seq29-picture" src={sequence.picture.src} alt={station.text} loading="lazy" /></summary>
-        : <summary aria-label={`${phrase ? phrase + " " : ""}${station.value}`}>
-          {phrase && <span className="seq29-phrase">{phrase}{addition && <small> ב{addition.method}</small>}</span>}
-          {addition && <Peaks letters={addition.letters} className="sa29-peaks seq29-peaks" />}
-          <span className="seq29-value" dir="ltr">{station.value.toLocaleString("en-US")}</span>
-        </summary>}
+      {station.kind === "record"
+        ? <summary><img className="seq29-picture" src={picture.src} alt={picture.alt} loading="lazy" /></summary>
+        : <summary aria-label={named(station, addition)}>{face(station, addition)}</summary>}
       <div className="seq29-inside">
         {station.kind === "record" ? <>
-          <p>{station.label} · {station.text}</p>
-          <p><a href={sequence.picture.href} target="_blank" rel="noreferrer noopener">{sequence.picture.credit}</a></p>
+          <p>{picture.caption}</p>
+          <p><a href={picture.href} target="_blank" rel="noreferrer noopener">{picture.credit} ←</a></p>
         </> : <>
-          {(addition ? [station.note, station.label] : [station.kind === "number" || station.label !== phrase ? station.label : null, station.note]).filter(Boolean)
-            .map(line => <p key={line}>{line}</p>)}
-          <p><Link to={`/number/${station.value}`}>לדף המספר ←</Link></p>
+          {[station.label, station.note].filter(Boolean).map(line => <p key={line}>{line}</p>)}
+          <p className="seq29-links">{(station.parts ? station.parts.map(part => part.value) : [station.value]).map(value => <NumberLink key={value} value={value} />)}</p>
         </>}
       </div>
     </details>
