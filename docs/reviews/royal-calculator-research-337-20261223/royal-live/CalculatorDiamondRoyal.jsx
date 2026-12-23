@@ -15,6 +15,21 @@ import CalculatorEqualsPreview2029 from '../../../../src/components/gematria2029
 
 
 import {traceOf} from '../lab/src/engine.js'
+import {useExperienceMode,setExperienceMode} from '../../../../src/lib/experiencePreset2029.js'
+// The product's own colour families (calculatorDiamond2029.css). קדמי is labelled משולש, so it takes the triangle hue here.
+const famOf=k=>k.startsWith('גדול')?'great':k.includes('משולש')||k==='קדמי'?'tri':k.includes('מסתתר')?'hidden':k.includes('ריבוע')?'square':k.includes('מילוי')?'fill':'base'
+// Preview-only switch between the three design alternatives. It is not part of the design.
+const ALTS=[['a','אוצר'],['b','ויטראז׳'],['c','כתב מואר']]
+const readAlt=()=>{try{return localStorage.getItem('alt337')||'a'}catch{return 'a'}}
+function PreviewBar(){
+ const [alt,setAlt]=useState(()=>document.documentElement.dataset.alt337||readAlt())
+ const mode=useExperienceMode()
+ useLayoutEffect(()=>{document.documentElement.dataset.alt337=alt;try{localStorage.setItem('alt337',alt)}catch{}},[alt])
+ return <div className="previewBar337" role="group" aria-label="תצוגה מקדימה: בחירת חלופה">
+  <div>{ALTS.map(([k,label])=><button type="button" key={k} data-alt={k} aria-pressed={alt===k} onClick={()=>setAlt(k)}>{label}</button>)}</div>
+  <div>{[['royal','מלכות'],['observatory','מצפה']].map(([k,label])=><button type="button" key={k} data-mode337={k} aria-pressed={mode===k} onClick={()=>setExperienceMode(k)}>{label}</button>)}</div>
+ </div>
+}
 const fmt=n=>Number(n).toLocaleString('en-US')
 const title=(m,en)=>en?(m==='משולש מילה'?'Word triangle':'Reverse triangle'):m
 function Mask({half,mask}){
@@ -312,6 +327,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {state.ledger&&ledger}{state.duo&&compare}
  </>}
  {state.book?.map(point=><button className="r29-btn" key={point.t+point.m} onClick={()=>undo({...point,book:state.book})}>{point.t} · {point.m}</button>)}
+ {classic&&<p className="hint337">לחיצה על המספר פותחת את דף המספר · לחיצה על סמל השיטה פותחת את הפירוט</p>}
  <small>הפנקס זמני עד לרענון. אין שמירה בחשבון.</small>
  </div>}</section>
  const itemOf=item=>({id:item.methodKey,name:labelOf(item),value:item.computedValue,glyph:<MethodSymbol methodKey={item.methodKey}/>})
@@ -321,13 +337,14 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   patch({fromMethod:snapshot(),style:'space',wide:false,tools:false})
  }
  const details=expanded&&<div key={m} className="slot666">
-  <section className="focus666 inside666" aria-label={caption} ref={panel} tabIndex={-1}
+  <section className="focus666 inside666" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
    onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}>
     <div className="stripTitle">
     <button type="button" className="spaceLaunch337" onClick={room?()=>patch({wide:!state.wide}):toSpace}>
      <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.65" aria-hidden="true"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg>
      {room?(state.wide?'יציאה ממסך מלא':'מסך מלא'):'פתח במרחב'}
     </button>
+    <span className="sigil337" aria-hidden="true"><MethodSymbol methodKey={m}/></span>
     <strong><bdi>{t}</bdi> · {caption} <b dir="ltr">{fmt(v)}</b></strong>
     <button type="button" className="fold666" aria-label="סגירת הפירוט" onClick={close}>×</button>
    </div>
@@ -357,7 +374,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   </section></div>
  const slot=Math.min(list.length,Math.ceil((list.findIndex(x=>x.methodKey===m)+1)/cols)*cols)
  const gridView=!room&&(!t||info.hebrewApplicable)&&<div className="cp calcMethods">
- {classic&&ready&&!family&&<div className="methodHint337"><span>לחיצה על המספר פותחת את דף המספר</span><span>⌄ פירוט השיטה</span></div>}
+ 
  <div className="sc"><div className="cpm"><div className="chips" ref={grid}>
  {list.map((item,index)=>{
   const {m:key,v:value}=modelOf(item),label=labelOf(item)
@@ -366,7 +383,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const base=GADOL_BASE[key]
   const same=base&&!hasSofiot(t)&&value===methods.find(x=>x.methodKey===base)?.computedValue
   return <React.Fragment key={key}>
-   <div className="tile666" data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
+   <div className="tile666" data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
     <button className="chip" type="button" data-calc-cp="meth" data-m={key} aria-current={key===m} disabled={!available}
      aria-label={label+(value?' '+fmt(value):'')+' · '+(classic&&!state.pick?'פתיחת דף המספר':'בחירת שיטה')+(same?' · זהה ל'+base:'')}
      onClick={()=>classic&&!state.pick?open(key,value):method(key)}>
@@ -389,6 +406,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
+ {!quick&&<PreviewBar/>}
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
  <CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>
  {words}</>}
