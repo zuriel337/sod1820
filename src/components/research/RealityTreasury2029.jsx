@@ -12,7 +12,7 @@ import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { galThumb } from "../../lib/img.js";
 import {
-  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, filterTreasury2029, loadTreasury2029, treasuryAdvancedCount2029, treasuryFace2029,
+  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, filterTreasury2029, loadTreasury2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
   treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
 import "./realityTreasury2029.css";
@@ -20,25 +20,31 @@ import "./realityTreasury2029.css";
 const Stage = lazy(() => import("./RealityTreasuryDocument2029.jsx"));
 const Water = lazy(() => import("./RiverWater2029.jsx"));
 const River16 = lazy(() => import("./River16Records2029.jsx"));
+const Hall = lazy(() => import("./RealityHall2029.jsx"));
 const GATES = Object.freeze([
   { key: "f14", label: "14", title: "משפחת 14", field: "family", value: 14 },
   { key: "f16", label: "16", title: "משפחת 16", field: "family", value: 16 },
+  ...TREASURY_SETS_2029.map((set) => ({ key: set.key, label: set.bases.join(" "), title: `${set.title} יחד`, field: "set", value: set.key })),
   { key: "lotto", label: "לוטו", title: "לוטו", field: "topic", value: "lotto" },
   { key: "aviation", label: "תעופה", title: "תעופה, הצעה", field: "topic", value: "aviation" },
 ].filter((gate) => treasuryRiverOffered2029(`${gate.field}:${gate.value}`)));
 const YEAR_STEP = 10;
-const LEAD_STEP = 13; // השנה הראשונה נפתחת בתמונה גדולה אחת, ולכן יש בה מקום לשורות מלאות אחרות
+const LEAD_STEP = 17; // הקבוצה הראשונה נפתחת בתמונה גדולה אחת, ולכן יש בה מקום לשורות מלאות אחרות, בנייד ובמחשב
 const RIVER_STEP = 24;
 const RIVER16_PICTURE = "9013cfb2-55d0-4513-b971-f30902330f5e"; // תמונת המשפחה של נהר 16 המאושר
 
 const ordinaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
 
 // לחיצה פותחת את התיעוד במקומו; הקישור עצמו מוביל אל מקור הגלריה (לשונית חדשה, שיתוף, קורא בלי סקריפט).
-function Document({ doc, family, side, stage }) {
-  const face = treasuryFace2029(doc, family);
+// latest = בפתיחת "החדש ביותר": כשמועד ההוספה שונה מתאריך התיעוד, נכתב למה הוא כאן. chosen = למה הוא בין הנבחרים.
+function Document({ doc, family, sets, side, stage, latest = false, chosen = false }) {
+  const faces = sets?.length > 1 ? treasuryFaces2029(doc, sets) : [];
+  const face = faces.length ? faces[0].value : treasuryFace2029(doc, family);
   if (stage.openId === doc.id) return stage.render(doc, face);
-  const full = formatFullContentCardDate(doc.date.iso);
+  const written = Boolean(doc.date.iso || doc.date.label), added = doc.arrived ? formatFullContentCardDate(doc.arrived) : null;
+  const full = written ? formatFullContentCardDate(doc.date.iso) : added;
   const when = full ? `${full.hebrew} · ${full.gregorian}` : doc.date.label;
+  const why = chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : latest && written && added && added.gregorian !== full?.gregorian ? `נוסף לזרם ${added.gregorian}` : "";
   return (
     <figure className="tr29-doc" data-side={side} data-river-stop={side}>
       <Link to={doc.href} id={`treasury-open-${doc.id}`} className="tr29-doc-open" onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}
@@ -47,28 +53,34 @@ function Document({ doc, family, side, stage }) {
       </Link>
       <figcaption>
         {face != null && <b dir="ltr">{face}</b>}
+        {faces[1] && <span className="tr29-with">{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<bdi>{faces[1].value}</bdi></span>}
         {when && (
-          <time dateTime={doc.date.iso || undefined} title={doc.date.basis || undefined}>
+          <time dateTime={doc.date.iso || (written ? undefined : doc.arrived)} title={doc.date.basis || undefined}>
+            {!written && "נוסף לזרם "}
             {full ? <><span>{full.hebrew}</span> <span dir="ltr">{full.gregorian}</span></> : <span dir="ltr">{when}</span>}
             {doc.date.inImage && <small>מתוך התמונה</small>}
           </time>
         )}
+        {why && <small className="tr29-why">{why}</small>}
       </figcaption>
     </figure>
   );
 }
 
-function Years({ items, family, stage }) {
+function Years({ items, family, sets, stage, latest = false, chosen = false }) {
   const [open, setOpen] = useState({});
   useEffect(() => setOpen({}), [items]);
-  return treasuryYears2029(items).map(({ year, docs }, order) => {
-    const key = year || "none";
+  // "החדש ביותר": קודם מה שנוסף לזרם, לפי מועד ההוספה בלבד; אחריו האוצר הוותיק לפי שנים. כל תיעוד מופיע פעם אחת.
+  const fresh = latest ? items.filter((doc) => doc.arrived) : [];
+  const groups = [...(fresh.length ? [{ title: "החדש ביותר", docs: fresh }] : []), ...treasuryYears2029(fresh.length ? items.filter((doc) => !doc.arrived) : items)];
+  return groups.map(({ year, title, docs }, order) => {
+    const key = title || year || "none", name = title || year || "בלי תאריך מאומת";
     const lead = order === 0 && docs.length > 5;
     const shown = docs.slice(0, Math.max(open[key] || (lead ? LEAD_STEP : YEAR_STEP), docs.findIndex((doc) => doc.id === stage.openId) + 1));
     return (
-      <section key={key} className="tr29-year" aria-label={year || "בלי תאריך מאומת"}>
-        <h3><span dir={year ? "ltr" : undefined}>{year || "בלי תאריך מאומת"}</span><small>{docs.length}</small></h3>
-        <div className="tr29-wall" data-lead={lead || undefined}>{shown.map((doc) => <Document key={doc.id} doc={doc} family={family} stage={stage} />)}</div>
+      <section key={key} className="tr29-year" aria-label={name}>
+        <h3><span dir={year ? "ltr" : undefined}>{name}</span><small>{docs.length}</small></h3>
+        <div className="tr29-wall" data-lead={lead || undefined}>{shown.map((doc) => <Document key={doc.id} doc={doc} family={family} sets={sets} stage={stage} latest={Boolean(title)} chosen={chosen} />)}</div>
         {shown.length < docs.length && (
           <button type="button" className="r29-btn tr29-more" onClick={() => setOpen((s) => ({ ...s, [key]: shown.length + YEAR_STEP * 3 }))}>
             עוד {docs.length - shown.length} {year ? `מ־${year}` : ""}
@@ -93,9 +105,25 @@ function Source({ label, family }) {
   );
 }
 
-function River({ items, family, label, records, stage }) {
+// סט: שני מקורות, כל אחד עם הכתר ועם המשפחה שלו. שני הנהרות יוצאים מהם ונפגשים במדליון השנה הראשונה.
+function SourcePair({ sets }) {
+  return (
+    <div className="tr29-spring" data-river-stop="fork">
+      {sets.map((family) => (
+        <div key={family[0]} className="tr29-spring-one">
+          <span className="tr29-flank">{family.slice(1).map((n) => <Link key={n} to={`/number/${n}`} className="r29-medal" data-long={n > 999 || undefined} aria-label={`לדף המספר ${n}`}><span dir="ltr">{n}</span></Link>)}</span>
+          <Link className="tr29-source-link" to={`/number/${family[0]}`} aria-label={`לדף המספר ${family[0]}`}>
+            <span className="tr29-source-seat" data-river-mouth=""><i className="tr29-crown" aria-hidden="true" /><span className="r29-medal"><span dir="ltr">{family[0]}</span></span></span>
+          </Link>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function River({ items, family, sets, chosen, label, records, stage }) {
   // מהיום אל המקורות: התיעוד החדש ליד המקור, והשנים הולכות אחורה עם הזרם. תיעודים בלי תאריך מאומת בסוף המסע.
-  const journey = useMemo(() => [...items.filter((d) => d.date.iso), ...items.filter((d) => !d.date.iso)], [items]);
+  const journey = items;
   const [take, setTake] = useState(RIVER_STEP);
   useEffect(() => setTake(RIVER_STEP), [items]);
   const shown = journey.slice(0, Math.max(take, journey.findIndex((doc) => doc.id === stage.openId) + 1));
@@ -104,16 +132,16 @@ function River({ items, family, label, records, stage }) {
     <>
       <div className="tr29-river">
         <Suspense fallback={null}><Water /></Suspense>
-        <Source label={label} family={family} />
+        {sets.length > 1 ? <SourcePair sets={sets} /> : <Source label={label} family={family} />}
         {records && <Suspense fallback={<p className="r29-status" role="status">פותח את תחנות הנהר…</p>}><River16 {...records} /></Suspense>}
         {shown.map((doc, index) => {
-          const year = doc.date.year || "בלי תאריך מאומת";
+          const year = treasuryDay2029(doc).slice(0, 4) || "בלי תאריך מאומת";
           const mark = year !== last ? year : null;
           last = year;
           return (
             <React.Fragment key={doc.id}>
               {mark && <div className="tr29-river-year" data-river-stop="centre"><span className="r29-medal" data-long={mark.length > 4 || undefined}><span dir={mark.length > 4 ? undefined : "ltr"}>{mark}</span></span></div>}
-              <Document doc={doc} family={family} side={index % 2 ? "b" : "a"} stage={stage} />
+              <Document doc={doc} family={family} sets={sets} side={index % 2 ? "b" : "a"} stage={stage} chosen={chosen} />
             </React.Fragment>
           );
         })}
@@ -147,7 +175,6 @@ function Filters({ filters, change, years, galleries, topics, count, advanced, o
   return (
     <RoyalSheet2029 titleId="tr29-filter-title" onClose={onClose} data-sheet="treasury-filter">
       <h2 id="tr29-filter-title">סינון האוצר</h2>
-      {check("רק התיעודים החשובים", filters.important, { important: !filters.important })}
       <label className="r29-field"><span className="r29-field-label">מספר או מילה</span>
         <input key={`${filters.number ?? ""}${filters.q}`} className="r29-input" type="search" defaultValue={filters.q || filters.number || ""}
           onBlur={(e) => saveText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") saveText(e.currentTarget.value); }} />
@@ -163,7 +190,7 @@ function Filters({ filters, change, years, galleries, topics, count, advanced, o
           <HumanDateInput value={filters[key]} onChange={(iso) => change({ [key]: iso })} minYear={2010} />
         </div>
       ))}
-      {filters.family && check("גם כשהמספר רק מוזכר בתיעוד", filters.wide, { wide: !filters.wide })}
+      {(filters.family || filters.set) && check("גם כשהמספר רק מוזכר בתיעוד", filters.wide, { wide: !filters.wide })}
       <div className="r29-btn-group">
         <button type="button" className="r29-btn is-gold tr29-apply" onClick={onClose}>{count ? `הצגת ${count} תיעודים` : "אין תיעוד מתאים"}</button>
         {advanced > 0 && <button type="button" className="r29-btn" onClick={onClear}>ניקוי</button>}
@@ -173,7 +200,7 @@ function Filters({ filters, change, years, galleries, topics, count, advanced, o
 }
 
 const CLOSED = Object.freeze({ doc: null, focus: null, hint: null });
-const CLEAR = Object.freeze({ number: null, q: null, important: null, year: null, kind: null, gallery: null, from: null, to: null, wide: null });
+const CLEAR = Object.freeze({ number: null, q: null, year: null, kind: null, gallery: null, from: null, to: null, wide: null });
 
 export default function RealityTreasury2029({ page = false }) {
   const { pathname, search, hash, state: arrival } = useLocation();
@@ -181,7 +208,7 @@ export default function RealityTreasury2029({ page = false }) {
   const query = hash.replace(/^#/, "");
   const place = useMemo(() => treasuryFilters2029(query), [query]);
   // המקום (תיעוד פתוח ומוקד) נפרד מהסינון: מעבר בין מספרים אינו מחשב מחדש את הזרם ואינו סוגר את מה שכבר נפתח בו.
-  const picked = JSON.stringify({ ...place, ...CLOSED });
+  const picked = JSON.stringify({ ...place, ...CLOSED, at: null });
   const filters = useMemo(() => JSON.parse(picked), [picked]);
   const arrived = useRef(treasuryHasFilter2029(filters));
   const [state, setState] = useState({ status: "idle" });
@@ -211,7 +238,7 @@ export default function RealityTreasury2029({ page = false }) {
   }, [wanted, retry]);
 
   const hashFor = (patch, fresh = false) => {
-    const p = new URLSearchParams(fresh ? "" : query);
+    const p = new URLSearchParams(fresh ? (filters.look ? `look=${filters.look}` : "") : query);
     p.delete("treasury");
     for (const [key, value] of Object.entries(patch)) {
       if (value == null || value === false || value === "") p.delete(key);
@@ -221,7 +248,7 @@ export default function RealityTreasury2029({ page = false }) {
   };
   const hrefFor = (patch, fresh) => `${pathname}${search}${hashFor(patch, fresh)}`;
   // סינון חדש סוגר תיעוד פתוח; פתיחת תיעוד נרשמת בהיסטוריה, ולכן "חזרה" בטלפון סוגרת אותו.
-  const change = (patch, { push = false } = {}) => navigate({ search, hash: hashFor(["doc", "focus", "hint"].some((key) => key in patch) ? patch : { ...patch, ...CLOSED }) },
+  const change = (patch, { push = false } = {}) => navigate({ search, hash: hashFor(["doc", "focus", "hint", "at"].some((key) => key in patch) ? patch : { ...patch, ...CLOSED, at: null }) },
     { replace: !push, preventScrollReset: true });
 
   const ready = state.status === "ready";
@@ -238,6 +265,8 @@ export default function RealityTreasury2029({ page = false }) {
     link?.focus({ preventScroll: true });
     (link || host.current)?.scrollIntoView({ block: link ? "center" : "start", behavior: "instant" });
   }, [place.doc]);
+  const inSet = useMemo(() => (ready && filters.set ? [["יחד", { family: null, meet: null }], ...TREASURY_SETS_2029.find((t) => t.key === filters.set).bases.map((base) => [String(base), { family: base, meet: null }]), ["נפגשים", { family: null, meet: true }]]
+    .map(([name, patch]) => ({ name, patch, count: filterTreasury2029(state.docs, { ...filters, ...patch }, state).items.length, on: filters.family === patch.family && filters.meet === Boolean(patch.meet) })) : []), [ready, state, filters]);
   const read = (patch) => filterTreasury2029(state.docs, { ...filters, ...patch }, state);
   const result = useMemo(() => (ready ? read({}) : null), [ready, state, filters]);
   const gate = useMemo(() => result && treasuryGate2029(result.items, state.cards, result.family || []), [result, state.cards]);
@@ -259,29 +288,37 @@ export default function RealityTreasury2029({ page = false }) {
 
   const topic = TREASURY_TOPICS_2029.find((t) => t.key === filters.topic);
   const card = topics.find((t) => t.slug === filters.card);
-  const familyName = filters.family ? `משפחת ${filters.family}` : "";
+  const set = TREASURY_SETS_2029.find((t) => t.key === filters.set);
+  const familyName = filters.family ? `משפחת ${filters.family}` : set ? (filters.meet ? `${set.title} באותה תמונה` : `${set.title} יחד`) : "";
   const title = [
     topic && familyName ? `${topic.title} ב${familyName}` : topic?.title || familyName, card?.short,
     filters.number != null ? `המספר ${filters.number}` : "", filters.q ? `"${filters.q}"` : "",
     filters.year === "none" ? "בלי תאריך מאומת" : filters.year, TREASURY_KINDS_2029.find((k) => k.key === filters.kind)?.title,
     filters.gallery ? state.docs?.flatMap((d) => d.galleries).find((g) => g.wp === filters.gallery)?.name : "",
-    filters.important ? "החשובים" : "", filters.from || filters.to ? "לפי תאריך" : "",
+    filters.important ? "הנבחרים" : "", filters.from || filters.to ? "לפי תאריך" : "",
   ].filter(Boolean).join(", ") || (page ? "זרם המציאות" : "אוצר התיעודים");
-  const chosen = [filters.family && `family:${filters.family}`, filters.topic && `topic:${filters.topic}`, filters.card && `card:${filters.card}`].filter(Boolean);
+  const chosen = [filters.family ? `family:${filters.family}` : set && `set:${set.key}`, filters.topic && `topic:${filters.topic}`, filters.card && `card:${filters.card}`].filter(Boolean);
   const river = chosen.length === 1 ? TREASURY_RIVERS_2029[chosen[0]] || {} : null;
   const riverView = TREASURY_SHOWS_CANDIDATES_2029 || Boolean(river?.approved);
   const inRiver = riverView && filters.view === "river";
   const advanced = treasuryAdvancedCount2029(filters);
-  const toggle = (field, value) => change({ [field]: filters[field] === value ? null : value });
+  // החלופה לקבלה: אותם תיעודים באולם אחד במקום בקיר. מוצעת רק היכן שמוצגים מועמדים.
+  const inHall = TREASURY_SHOWS_CANDIDATES_2029 && filters.look === "hall" && !inRiver;
+  const leaveYear = inHall ? { year: null } : {}; // באולם השנה נבחרת בשורת השנים של "לפי שנים" בלבד, ולכן יורדת איתה
+  const lens = filters.important ? "chosen" : filters.view === "years" ? "years" : "new";
+  // משפחה וסט הם אותו שער: בחירה באחד מחליפה את השני. סט נפתח בממצאים הנבחרים של שני המספרים, על נהר אחד.
+  const isOn = (field, value) => filters[field] === value && !(field === "family" && set);
+  const toggle = (field, value) => change(field === "set" ? (set ? { set: null, family: null, meet: null, important: null, view: null } : { set: value, family: null, important: true, view: "river" })
+    : { [field]: isOn(field, value) ? null : value, ...(field === "family" ? { set: null, meet: null } : {}) });
   const medal = (key, label, name, field, value) => (
-    <button key={key} type="button" className="tr29-gate" aria-pressed={filters[field] === value} onClick={() => toggle(field, value)}>
+    <button key={key} type="button" className="tr29-gate" aria-pressed={isOn(field, value)} onClick={() => toggle(field, value)}>
       <span className="r29-medal" data-long={String(label).length > 3 || undefined}><span dir={/^\d/.test(label) ? "ltr" : undefined}>{label}</span></span>
       <span className="tr29-gate-name">{name}</span>
     </button>
   );
 
   return (
-    <section ref={host} className="r29 tr29" id="treasury" data-view={inRiver ? "river" : "years"} aria-labelledby="tr29-title">
+    <section ref={host} className="r29 tr29" id="treasury" data-view={inRiver ? "river" : "years"} data-look={inHall ? "hall" : undefined} data-plain={chosen.length || advanced ? undefined : ""} aria-labelledby="tr29-title">
       <header className="tr29-head">
         <h2 id="tr29-title">{title}</h2>
         <p className="tr29-facts">{ready && <>
@@ -298,14 +335,22 @@ export default function RealityTreasury2029({ page = false }) {
       <div className="tr29-bar">
         <button type="button" className="r29-btn" aria-haspopup="dialog" disabled={!ready} onClick={() => setFiltering(true)}>סינון{advanced > 0 && <b>{advanced}</b>}</button>
         <div className="tr29-views" role="group" aria-label="תצוגה">
-          <button type="button" aria-pressed={!inRiver} onClick={() => change({ view: null })}>לפי שנים</button>
-          {riverView && <button type="button" aria-pressed={inRiver} onClick={() => change({ view: "river" })}>נהר הרמזים</button>}
+          <button type="button" aria-pressed={lens === "new"} onClick={() => change({ important: null, view: inRiver ? "river" : null, ...leaveYear })}>החדש ביותר</button>
+          <button type="button" aria-pressed={lens === "chosen"} onClick={() => change({ important: true, view: inRiver ? "river" : null, ...leaveYear })}>הנבחרים</button>
+          <button type="button" aria-pressed={lens === "years"} onClick={() => change({ important: null, view: "years" })}>לפי שנים</button>
         </div>
+        {riverView && (inRiver || chosen.length === 1) && <button type="button" className="r29-btn is-quiet tr29-flow" aria-pressed={inRiver} onClick={() => change({ view: inRiver ? null : "river" })}>נהר</button>}
       </div>
 
-      {ready && (card || (!inRiver && result.family) || (inRiver && river && !river.approved)) && (
+      {inSet.length > 0 && (
+        <div className="tr29-views tr29-set" role="group" aria-label="מה רואים מתוך הסט">
+          {inSet.map(({ name, patch, count, on }) => <button key={name} type="button" aria-pressed={on} onClick={() => change(patch)}>{name}<small>{count}</small></button>)}
+        </div>
+      )}
+
+      {ready && (card || (!inRiver && !inHall && result.family) || (inRiver && river && !river.approved)) && (
         <p className="tr29-paths">
-          {!inRiver && result.family?.map((n) => <Link key={n} to={`/number/${n}`} dir="ltr">{n}</Link>)}
+          {!inRiver && !inHall && result.family?.map((n) => <Link key={n} to={`/number/${n}`} dir="ltr">{n}</Link>)}
           {card && <Link to={`/topic/${card.slug}`}>למחקר המלא של הטופיק</Link>}
           {inRiver && river && !river.approved && <span>{river.candidate ? "נהר מועמד לאישור" : "נהר מוצע"}</span>}
         </p>
@@ -316,11 +361,13 @@ export default function RealityTreasury2029({ page = false }) {
           : state.status === "failed" ? <p className="r29-status tr29-status" role="alert">האוצר לא נטען. <button type="button" className="r29-btn" onClick={() => setRetry((n) => n + 1)}>נסו שוב</button></p>
             : (
               <>
-                {openDoc && ![...result.items, ...result.suggested].includes(openDoc) && stage.render(openDoc, treasuryFace2029(openDoc, result.family))}
+                {openDoc && !inHall && ![...result.items, ...result.suggested].includes(openDoc) && stage.render(openDoc, treasuryFace2029(openDoc, result.family))}
                 {result.items.length === 0 ? <p className="r29-status tr29-status">אין תיעוד שמתאים לכל הבחירות יחד. אפשר להסיר אחת מהן.</p>
-                  : inRiver ? <River items={result.items} family={result.family} stage={stage}
+                  : inHall ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את האולם…</p>}><Hall key={picked} items={result.items} family={result.family} sets={result.sets} state={state} at={place.at} lens={lens} stage={stage}
+                    openDoc={openDoc} years={lens === "years" ? treasuryYears2029(read({ year: null }).items) : null} year={filters.year} hrefFor={hrefFor} change={change} /></Suspense>
+                  : inRiver ? <River items={result.items} family={result.family} sets={result.sets} chosen={lens === "chosen"} stage={stage}
                     label={String(filters.family || topic?.title || card?.value || card?.short || filters.number || result.items[0].date.year || "")}
-                    records={river?.approved ? { open: place.hint, href: state.docs.find((doc) => doc.ids.includes(RIVER16_PICTURE))?.href || "/gallery", onOpen: (hint) => change({ hint }, { push: true }), onClose: () => change({ hint: null }) } : null} /> : <Years items={result.items} family={result.family} stage={stage} />}
+                    records={river?.approved ? { open: place.hint, href: state.docs.find((doc) => doc.ids.includes(RIVER16_PICTURE))?.href || "/gallery", onOpen: (hint) => change({ hint }, { push: true }), onClose: () => change({ hint: null }) } : null} /> : <Years items={result.items} family={result.family} sets={result.sets} latest={lens === "new"} chosen={lens === "chosen"} stage={stage} />}
 
                 {result.suggested.length > 0 && (
                   <details className="tr29-suggested" open={result.suggested.includes(openDoc) || undefined}>

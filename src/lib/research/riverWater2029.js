@@ -30,9 +30,12 @@ export function riverCentre2029(knots, y) {
   return knots.at(-1).x;
 }
 
+/** שני מקורות: עד המפגש כל נהר רחוק מהאמצע, והמרחק נסגר בעקומה רכה. fork = { from, to, reach }. */
+export const riverApart2029 = (fork, y) => (!fork || y >= fork.to ? 0 : fork.reach * (0.5 + 0.5 * Math.cos(Math.PI * Math.max(0, (y - fork.from) / (fork.to - fork.from)))));
+
 /** אותו מהלך כנתיב SVG: הנהר הקבוע שנראה מיד, בלי WebGL ובתנועה מופחתת. */
-export function riverPath2029(knots, from, to, step = 26) {
-  const at = (y) => `${riverCentre2029(knots, y).toFixed(1)} ${y.toFixed(1)}`;
+export function riverPath2029(knots, from, to, { step = 26, fork = null, side = 1 } = {}) {
+  const at = (y) => `${(riverCentre2029(knots, y) + side * riverApart2029(fork, y)).toFixed(1)} ${y.toFixed(1)}`;
   let path = `M${at(from)}`;
   for (let y = from + step; y < to; y += step) path += `L${at(y)}`;
   return `${path}L${at(to)}`;
@@ -51,13 +54,14 @@ export function riverKnotsNear2029(knots, from, to) {
 const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
 // הצבעים מגיעים מתפקידי הערכה (ספיר, תכלת, זהב). כאן רק האור, העומק והזרימה.
 const FRAGMENT = `precision highp float;
-uniform vec2 uR,uK[${RIVER_KNOTS_DRAWN}],uSpan;uniform float uD,uY,uW,uH,uT,uCalm,uDay;uniform int uN;uniform vec3 uSapphire,uAzure,uGold;
+uniform vec2 uR,uK[${RIVER_KNOTS_DRAWN}],uSpan;uniform float uD,uY,uW,uH,uT,uCalm,uDay;uniform int uN;uniform vec3 uSapphire,uAzure,uGold,uFork;
 float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.55;for(int i=0;i<4;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}
 vec2 course(float y){vec2 r=vec2(uK[0].y,0.);for(int i=0;i<${RIVER_KNOTS_DRAWN - 1};i++){if(i>=uN-1)break;vec2 a=uK[i],b=uK[i+1];if(y>=a.x){float L=max(b.x-a.x,1.),t=clamp((y-a.x)/L,0.,1.);r=vec2(mix(a.y,b.y,.5-.5*cos(3.14159*t)),(b.y-a.y)*1.5708/L*sin(3.14159*t));}}return r;}
 void main(){
  float x=gl_FragCoord.x/uD,y=uY+(uR.y-gl_FragCoord.y)/uD;vec2 c=course(y);
+ if(uFork.z>0.&&y<uFork.y){float L=uFork.y-uFork.x,t=clamp((y-uFork.x)/L,0.,1.),s=x<c.x?-1.:1.;c.x+=s*uFork.z*(.5+.5*cos(3.14159*t));c.y-=s*uFork.z*1.5708/L*sin(3.14159*t);}
  float grow=(1.+.09*sin(y*.0061)+.05*sin(y*.0173+1.3))*mix(.5,1.,smoothstep(uSpan.x,uSpan.x+420.,y));
  float d=(x-c.x)/(uH*grow*sqrt(1.+c.y*c.y)),a=abs(d);
  float ends=smoothstep(uSpan.x-8.,uSpan.x+26.,y)*(1.-smoothstep(uSpan.y-190.,uSpan.y,y));
@@ -85,7 +89,7 @@ void main(){
  }
  gl_FragColor=col;}`;
 
-const UNIFORMS = ["uR", "uK", "uSpan", "uD", "uY", "uW", "uH", "uT", "uCalm", "uDay", "uN", "uSapphire", "uAzure", "uGold"];
+const UNIFORMS = ["uR", "uK", "uSpan", "uD", "uY", "uW", "uH", "uT", "uCalm", "uDay", "uN", "uSapphire", "uAzure", "uGold", "uFork"];
 
 /** מצייר אחד לכל נהר. מחזיר null כשאין WebGL, והנהר הקבוע נשאר לבדו. */
 export function riverPainter2029(canvas) {
@@ -120,6 +124,7 @@ export function riverPainter2029(canvas) {
       const flat = new Float32Array(RIVER_KNOTS_DRAWN * 2);
       near.forEach((knot, i) => flat.set([knot.y, knot.x], i * 2));
       gl.uniform2fv(at.uK, flat); gl.uniform1i(at.uN, near.length);
+      gl.uniform3f(at.uFork, scene.fork?.from || 0, scene.fork?.to || 0, scene.fork?.reach || 0);
       gl.uniform2f(at.uR, w, h); gl.uniform2f(at.uSpan, scene.span[0], scene.span[1]);
       gl.uniform1f(at.uD, scene.density); gl.uniform1f(at.uY, scene.top); gl.uniform1f(at.uW, scene.width); gl.uniform1f(at.uH, scene.half);
       gl.uniform1f(at.uT, time); gl.uniform1f(at.uCalm, scene.look.calm ? 1 : 0); gl.uniform1f(at.uDay, scene.look.day ? 1 : 0);

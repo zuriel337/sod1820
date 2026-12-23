@@ -59,6 +59,16 @@
 .tr29-views{display:flex}
 .tr29-views button{min-height:44px;padding:0 12px;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent);color:var(--s29-muted);font:500 15px/1 var(--s29-font-ui);cursor:pointer}
 .tr29-views button[aria-pressed="true"]{color:var(--r29-gold-ink);border-bottom:2px solid var(--r29-gold);font-weight:700}
+.tr29 .tr29-flow[aria-pressed="true"]{border-color:var(--r29-gold);color:var(--r29-gold-ink);font-weight:700;box-shadow:inset 0 0 14px color-mix(in srgb,var(--r29-gold) 26%,transparent)}
+/* מתוך הסט: יחד, כל מספר לבדו, והתמונות שבהן שניהם נפגשים */
+.tr29-set{justify-content:center;margin:2px 0 4px}
+.tr29-set button{display:inline-flex;align-items:center;gap:6px;min-width:44px;font-size:17px}
+.tr29-set small{font:400 12px/1 var(--s29-font-numeric)}
+@media (max-width:479px){
+  .tr29-bar{gap:6px;padding-inline:6px}
+  .tr29-bar .r29-btn{padding-inline:12px;font-size:14px}
+  .tr29-bar .tr29-views button{padding:0 7px;font-size:14px}
+}
 .tr29-paths{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 18px;margin:0;padding:0 12px;font-size:14px;color:var(--s29-muted)}
 .tr29-paths a{display:inline-flex;align-items:center;min-height:44px}
 .tr29-paths a[dir="ltr"]{font:700 18px/1 var(--s29-font-numeric);min-width:32px;justify-content:center}
@@ -98,6 +108,9 @@ button.tr29-doc-open{width:100%;padding:0;border:0;background:none;cursor:pointe
 .tr29-doc time{font-size:13px;line-height:1.45;color:var(--s29-muted)}
 .tr29-doc time span{white-space:nowrap}
 .tr29-doc time small{display:block;font-size:12px}
+.tr29-with{font-size:14px;color:var(--s29-ink)}
+.tr29-with bdi{font:700 17px/1.2 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.tr29-doc .tr29-why{font-size:12.5px;line-height:1.4;color:var(--s29-muted);text-wrap:balance}
 .tr29 .tr29-more{display:flex;margin:14px auto 0}
 .tr29-suggested{margin:18px 12px 0}
 .tr29-suggested summary{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:14px;color:var(--r29-gold-ink)}
@@ -175,6 +188,15 @@ button.tr29-doc-open{width:100%;padding:0;border:0;background:none;cursor:pointe
 .tr29-flank{display:grid;gap:12px;min-width:72px;justify-items:center;padding-bottom:20px}
 .tr29 .tr29-flank .r29-medal{--r29-medal:72px;font-size:22px;box-shadow:0 10px 22px -8px black}
 .tr29 .tr29-flank .r29-medal[data-long]{font-size:18px}
+/* שני מקורות: בחוץ המשפחה, בפנים המספר והכתר שלו, ומתחתיהם מקום למים להיפגש */
+.tr29-spring:has(.tr29-spring-one){display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:end;margin-bottom:96px}
+.tr29-spring-one{display:flex;justify-content:center;align-items:flex-end;gap:6px}
+.tr29-spring-one:last-child{flex-direction:row-reverse}
+.tr29-spring-one .tr29-flank{min-width:44px;gap:8px;padding-bottom:4px}
+.tr29 .tr29-spring-one .tr29-flank .r29-medal{--r29-medal:46px;font-size:15px}
+.tr29 .tr29-spring-one .tr29-flank .r29-medal[data-long]{font-size:12px}
+.tr29 .tr29-spring-one .tr29-source-seat .r29-medal{--r29-medal:112px;font-size:42px}
+.tr29-spring-one .tr29-crown{width:64px;margin-bottom:-12px}
 .tr29-river .tr29-doc{width:46%;min-height:calc(var(--tr29-lap)*2 + 14px)}
 .tr29-river .tr29-doc[data-side="a"]{align-self:flex-start}
 .tr29-river .tr29-doc[data-side="b"]{align-self:flex-end}
@@ -233,6 +255,12 @@ button.tr29-doc-open{width:100%;padding:0;border:0;background:none;cursor:pointe
   .tr29-crown{width:124px;margin-bottom:-24px}
   .tr29 .tr29-source-seat .r29-medal{--r29-medal:226px;font-size:82px}
   .tr29 .tr29-source-seat .r29-medal[data-word]{font-size:40px}
+  .tr29-spring:has(.tr29-spring-one){max-width:860px;width:100%;margin:0 auto 170px}
+  .tr29-spring-one{gap:18px}
+  .tr29-spring-one .tr29-crown{width:96px;margin-bottom:-18px}
+  .tr29 .tr29-spring-one .tr29-source-seat .r29-medal{--r29-medal:176px;font-size:64px}
+  .tr29 .tr29-spring-one .tr29-flank .r29-medal{--r29-medal:70px;font-size:22px}
+  .tr29 .tr29-spring-one .tr29-flank .r29-medal[data-long]{font-size:17px}
   .tr29-flank{padding-bottom:46px;min-width:104px}
   .tr29 .tr29-flank .r29-medal{--r29-medal:104px;font-size:32px}
   .tr29 .tr29-flank .r29-medal[data-long]{font-size:25px}

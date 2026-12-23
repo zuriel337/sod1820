@@ -5,7 +5,12 @@
 import { isPublicSourceImage } from "./topicSourceContext.js";
 import { gallerySourceHref2029 } from "./gallerySourceHref2029.js";
 
-export const TREASURY_FAMILY_BASES_2029 = Object.freeze([14, 16]);
+export const TREASURY_FAMILY_BASES_2029 = Object.freeze([14, 16, 45]);
+
+// סט מחקרי: כמה משפחות שנקראות יחד. אין כאן קשר בעץ ואין טענה: רק קריאה משותפת של אותם תיעודים.
+export const TREASURY_SETS_2029 = Object.freeze([
+  Object.freeze({ key: "14-45", title: "14 ו־45", bases: Object.freeze([14, 45]) }),
+]);
 
 // נושאים שנשענים על תגיות קיימות. "core" = תגית או מילה מפורשת; "maybe" = הצעה לאישור בלבד.
 export const TREASURY_TOPICS_2029 = Object.freeze([
@@ -18,6 +23,7 @@ export const TREASURY_TOPICS_2029 = Object.freeze([
 // נהר 16 מאושר. 14 ולוטו מועמדים לקבלה עד צפייה בפריוויו המשולב. כל נהר אחר הוא הצעה בלבד, עד אישור צוריאל.
 export const TREASURY_RIVERS_2029 = Object.freeze({
   "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ candidate: true }),
+  "family:45": Object.freeze({ candidate: true }), "set:14-45": Object.freeze({ candidate: true }),
 });
 // true בפריוויו העולם, כדי שצוריאל יראה את המועמדים ויקבל אותם. false בחבילת השחרור: לציבור מוצע רק נהר שאושר.
 export const TREASURY_SHOWS_CANDIDATES_2029 = true;
@@ -31,6 +37,9 @@ export const TREASURY_KINDS_2029 = Object.freeze([
 // רק תמונות שאין תאריך בכותרת שלהן ויש תבנית תאריך בטקסט הקיים שלהן. קריאה בלבד, בלי הפעלת OCR.
 const DATE_LIKE = "[0-9] *[./-] *[0-9]{1,2} *[./-] *[0-9]{2}";
 const PUBLIC_EXTRA_FIELDS = "id,tags,importance";
+// "נבחר" = דירוג שאדם נתן (4 ומעלה). 20 הוא ברירת המחדל של המסד לכל תמונה חדשה, ולכן אינו בחירה של איש.
+const CHOSEN_FROM = 4, AUTOMATIC_RATING = 20;
+const ratedByHand = (value) => Number.isFinite(value) && value >= CHOSEN_FROM && value !== AUTOMATIC_RATING;
 const ints = (value) => (Array.isArray(value) ? value : [value]).filter(Number.isSafeInteger);
 const uniq = (list) => [...new Set(list)];
 
@@ -90,12 +99,21 @@ export function headingDates2029(imgs = []) {
   return found;
 }
 
+// מתי התיעוד נוסף לזרם (stream_at). לפי חוק זרם המציאות זהו זמן ההוספה בלבד, ולעולם לא תאריך האירוע: הוא קובע סדר, ומוצג רק כ"נוסף לזרם".
+export function treasuryArrival2029(row) {
+  const time = Date.parse(row?.stream_at || "");
+  return Number.isFinite(time) ? new Date(time).toISOString() : null;
+}
+// המקום על ציר הזמן: התאריך הרשום של התיעוד. תיעוד חדש שעדיין אין לו תאריך עומד ביום שבו נוסף, ולא נעלם בסוף.
+export const treasuryDay2029 = (doc) => doc.date.iso || doc.arrived?.slice(0, 10) || "";
+
 // התאריך שצוריאל רשם קודם לכול: בכותרת, בראש התיאור או בראש התמונה. תאריך תיקיית ההעלאה, מועד הקליטה ומועד
 // ההוספה לזרם אינם תאריך של תיעוד ולעולם לא מוצגים. לכל תאריך נשמר המקור שלו.
 export function treasuryDate2029(row, { ocrText = null, heading = null } = {}) {
   const title = writtenDates2029(row?.name)[0];
   if (title) return dated(title.iso, "התאריך שנרשם בכותרת", 1);
-  const described = writtenDates2029(typeof row?.description === "string" ? row.description.slice(0, 48) : "")[0];
+  // "ראש התיאור" = תאריך שמתחיל ב־48 התווים הראשונים. קוראים את הטקסט השלם: חיתוך באמצע תאריך הפך את 2026 ל־2020.
+  const described = writtenDates2029(row?.description).find((day) => day.start < 48);
   if (described) return dated(described.iso, "התאריך שנרשם בראש התיאור", 2);
   // source=update: occurred_at הוא תאריך האירוע לפי חוק זרם המציאות, אלא אם נגזר מתיקיית ההעלאה.
   const day = typeof row?.occurred_at === "string" ? row.occurred_at.slice(0, 10) : "";
@@ -110,7 +128,7 @@ export function treasuryDate2029(row, { ocrText = null, heading = null } = {}) {
   return NO_DATE;
 }
 
-export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galleryExtras = [], ocr = [] } = {}) {
+export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galleryExtras = [], ocr = [], cards = [] } = {}) {
   const ocrText = new Map(ocr.map((row) => [row.id, row.ocr_text]));
   const headings = headingDates2029(imgs);
   const moreImage = new Map(extras.map((row) => [row.id, row]));
@@ -132,7 +150,7 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
       name, description, source: row.source || null, kind: row.image_type || null,
       primaries: ints(row.primary_value), values: uniq([...ints(row.all_values), ...ints(row.related_values)]),
       tags: Array.isArray(extra.tags) ? extra.tags.filter((t) => typeof t === "string") : [],
-      importance: Number.isFinite(extra.importance) ? extra.importance : 0,
+      rated: ratedByHand(extra.importance), chosenFor: [], arrived: treasuryArrival2029(row),
       galleries: [{ wp: gallery.wp_gallery_id, name: gallery.name, type: meta.gallery_type || null }],
       anchors: uniq([...ints(meta.anchor_number), ...ints(meta.anchor_numbers)]),
       date: treasuryDate2029(row, { ocrText: ocrText.get(row.id), heading: headings.get(row.id) }),
@@ -142,14 +160,22 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
     // אותו קובץ בכמה גלריות = תיעוד אחד, עם כל ההופעות שלו.
     for (const key of ["ids", "primaries", "values", "tags", "anchors"]) seen[key] = uniq([...seen[key], ...next[key]]);
     if (!seen.galleries.some((g) => g.wp === gallery.wp_gallery_id)) seen.galleries.push(next.galleries[0]);
-    seen.importance = Math.max(seen.importance, next.importance);
+    seen.rated = seen.rated || next.rated;
+    if ((next.arrived || "") > (seen.arrived || "")) seen.arrived = next.arrived;
     // המקור החזק יותר קובע; בין שני רישומים שווים נשמר המוקדם, כי הוא המקורי.
     if (next.date.rank < seen.date.rank || (next.date.rank === seen.date.rank && next.date.iso < seen.date.iso)) seen.date = next.date;
     seen.name = seen.name || next.name;
     seen.description = seen.description || next.description;
   }
-  return [...byUrl.values()];
+  const docs = [...byUrl.values()];
+  const chosen = new Map();
+  for (const { slug, title, numbers, image_ids } of cards) for (const id of image_ids || []) chosen.set(id, [...(chosen.get(id) || []), { slug, title: topicShortName2029(title), value: numbers?.[0] ?? null }]);
+  for (const doc of docs) doc.chosenFor = [...new Map(doc.ids.flatMap((id) => chosen.get(id) || []).map((card) => [card.slug, card])).values()];
+  return docs;
 }
+
+// ממצא נבחר: דורג ביד, או צורף ביד לנושא. חדש אינו נבחר, ונבחר אינו קודם לחדש: אלה שתי קריאות נפרדות.
+export const treasuryChosen2029 = (doc) => doc.rated || doc.chosenFor.length > 0;
 
 export function familyMatch2029(doc, family) {
   if (!family?.length) return "core";
@@ -172,6 +198,8 @@ export function treasuryFilters2029(search = "") {
   const day = (key) => (/^\d{4}-\d{2}-\d{2}$/.test(p.get(key) || "") ? p.get(key) : null);
   return {
     family: int("family"),
+    set: TREASURY_SETS_2029.some((t) => t.key === p.get("set")) ? p.get("set") : null,
+    meet: p.get("meet") === "1",
     topic: TREASURY_TOPICS_2029.some((t) => t.key === p.get("topic")) ? p.get("topic") : null,
     card: /^[\p{L}\p{N}_-]{1,120}$/u.test(p.get("card") || "") ? p.get("card") : null,
     number: int("number"),
@@ -183,37 +211,48 @@ export function treasuryFilters2029(search = "") {
     important: p.get("important") === "1",
     wide: p.get("wide") === "1",
     q: (p.get("q") || "").slice(0, 120).trim(),
-    view: p.get("view") === "river" ? "river" : "years",
+    view: ["river", "years"].includes(p.get("view")) ? p.get("view") : "new",
+    // חלופה אחת לאותו זרם, לקבלה בלבד: אולם במקום קיר
+    look: p.get("look") === "hall" ? "hall" : null,
     // התיעוד הפתוח והמספר שבמוקד: מקום בתוך האוצר, לא סינון.
     doc: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("doc") || "") ? p.get("doc") : null,
     focus: int("focus"),
+    // התמונה שעומדת במרכז האולם
+    at: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("at") || "") ? p.get("at") : null,
     // תחנה פתוחה בנהר המאושר (רישום קיים של נהר 16)
     hint: /^\d{1,2}$/.test(p.get("hint") || "") ? Number(p.get("hint")) : null,
   };
 }
 
-// הבחירות שבחלונית המתקדמת. השערים והתצוגה אינם נספרים: הם גלויים תמיד.
-export const treasuryAdvancedCount2029 = (f) => [f.number, f.q, f.important, f.year, f.kind, f.gallery, f.from || f.to, f.family && f.wide].filter(Boolean).length;
-export const treasuryHasFilter2029 = (f) => !!(f.family || f.topic || f.card || f.number || f.year || f.gallery || f.kind || f.from || f.to || f.important || f.q);
+// הבחירות שבחלונית המתקדמת. השערים, הנבחרים והתצוגה אינם נספרים: הם גלויים תמיד.
+export const treasuryAdvancedCount2029 = (f) => [f.number, f.q, f.year, f.kind, f.gallery, f.from || f.to, (f.family || f.set) && f.wide].filter(Boolean).length;
+export const treasuryHasFilter2029 = (f) => !!(f.family || f.set || f.topic || f.card || f.number || f.year || f.gallery || f.kind || f.from || f.to || f.important || f.q);
 
-// תאריך חדש קודם; תיעוד בלי תאריך בסוף.
-const newestFirst = (a, b) => (a.date.iso && b.date.iso ? b.date.iso.localeCompare(a.date.iso) : a.date.iso ? -1 : b.date.iso ? 1 : 0)
-  || a.id.localeCompare(b.id);
+// לפי זמן: היום החדש קודם; תיעוד בלי תאריך ובלי מועד הוספה בסוף.
+const newestFirst = (a, b) => treasuryDay2029(b).localeCompare(treasuryDay2029(a)) || (b.arrived || "").localeCompare(a.arrived || "") || a.id.localeCompare(b.id);
+// החדש ביותר: מה שנוסף לזרם אחרון קודם, בלי קשר לדירוג, למשפחה או לנושא. אחריו האוצר הוותיק לפי תאריך.
+export const latestFirst2029 = (a, b) => (b.arrived || "").localeCompare(a.arrived || "") || newestFirst(a, b);
 
 export function filterTreasury2029(docs, filters, { families = {}, cards = [] } = {}) {
-  const family = filters.family ? families[filters.family] || [filters.family] : null;
+  const group = TREASURY_SETS_2029.find((t) => t.key === filters.set) || null;
+  const sets = (filters.family ? [filters.family] : group?.bases || []).map((base) => families[base] || [base]);
+  const family = sets.length ? sets.flat() : null;
+  const meeting = group && filters.meet ? group.bases.map((base) => families[base] || [base]) : null;
   const topic = TREASURY_TOPICS_2029.find((t) => t.key === filters.topic) || null;
   const card = filters.card ? new Set(cards.find((c) => c.slug === filters.card)?.image_ids || []) : null;
   const needle = filters.q.normalize("NFC").toLocaleLowerCase("he");
   const items = [], suggested = [];
   for (const doc of docs) {
+    // מפגש: שני המספרים רשומים באותה תמונה, גם אם אחד מהם רק מוזכר בה
+    if (meeting && !meeting.every((one) => familyMatch2029(doc, one))) continue;
     const byFamily = familyMatch2029(doc, family);
-    if (!byFamily || (byFamily === "mentioned" && !filters.wide)) continue;
+    const byTopicChoice = filters.important && family && doc.chosenFor.some((card) => family.includes(card.value));
+    if (!byFamily || (byFamily === "mentioned" && !filters.wide && !byTopicChoice)) continue;
     if (card && !doc.ids.some((id) => card.has(id))) continue;
     if (filters.number != null && !familyMatch2029(doc, [filters.number])) continue;
-    if (filters.year && (doc.date.year || "none") !== filters.year) continue;
+    if (filters.year && (treasuryDay2029(doc).slice(0, 4) || "none") !== filters.year) continue;
     if (filters.gallery && !doc.galleries.some((g) => g.wp === filters.gallery)) continue;
-    if (filters.important && doc.importance < 4) continue;
+    if (filters.important && !treasuryChosen2029(doc)) continue;
     if (filters.kind && doc.kind !== filters.kind) continue;
     // טווח תאריכים מחזיר רק תיעודים שיש להם תאריך מאומת.
     if ((filters.from || filters.to) && (!doc.date.iso || (filters.from && doc.date.iso < filters.from) || (filters.to && doc.date.iso > filters.to))) continue;
@@ -223,13 +262,22 @@ export function filterTreasury2029(docs, filters, { families = {}, cards = [] } 
     if (!byTopic) continue;
     (byTopic === "suggested" ? suggested : items).push(doc);
   }
-  return { items: items.sort(newestFirst), suggested: suggested.sort(newestFirst), family };
+  const order = filters.view === "new" && !filters.important ? latestFirst2029 : newestFirst;
+  return { items: items.sort(order), suggested: suggested.sort(newestFirst), family, sets };
+}
+
+// בסט: באיזה מספר מכל משפחה התיעוד עוסק, ומה רק מוזכר בו. כך רואים על כל תמונה אם שני המספרים נפגשים בה.
+export function treasuryFaces2029(doc, sets = []) {
+  return sets.flatMap((family) => {
+    const match = familyMatch2029(doc, family);
+    return match ? [{ value: treasuryFace2029(doc, family) ?? family[0], mentioned: match === "mentioned" }] : [];
+  }).sort((a, b) => Number(a.mentioned) - Number(b.mentioned));
 }
 
 export function treasuryYears2029(items) {
   const years = new Map();
   for (const doc of items) {
-    const key = doc.date.year || "";
+    const key = treasuryDay2029(doc).slice(0, 4);
     if (!years.has(key)) years.set(key, []);
     years.get(key).push(doc);
   }
@@ -308,7 +356,7 @@ export async function loadTreasury2029({ client, readOverview, bases = TREASURY_
   if (extras.error) throw extras.error;
   if (galleryExtras.error) throw galleryExtras.error;
   return {
-    docs: buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [],
+    docs: buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
       ocr: ocr.error ? [] : ocr.data || [] }),
     families,
     cards: cards.error ? [] : cards.data || [],

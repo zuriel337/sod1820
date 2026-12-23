@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  treasuryRiverOffered2029,
+  treasuryRiverOffered2029, treasuryArrival2029, treasuryChosen2029, treasuryDay2029, treasuryFaces2029,
   TREASURY_TOPICS_2029, buildTreasuryDocs2029, familyFromEdges2029, familyMatch2029, filterTreasury2029,
   headingDates2029, imageDate2029, topicMatch2029, treasuryAdvancedCount2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029,
   treasuryGate2029, treasuryTopicGates2029, treasuryYears2029,
@@ -44,6 +44,7 @@ test("the authored date wins; upload folder, arrival and stream times are never 
   assert.equal(on({ name: "תמונה שצולמה ב 28/8/2019" })[0], "28.08.2019");
   assert.equal(on({ name: "עדכון 8/6/2021 נוספה תמונה #הקפצה ב26.1.22" })[0], "08.06.2021");
   assert.equal(on({ description: "11/08/2019 03:45 מסר מספר 279" }, { ocrText: "פורסם: 01.02.19" })[2], "התאריך שנרשם בראש התיאור");
+  assert.equal(on({ description: "צילום מרוטר, אשכול 970555, מאת יוסריאן, 03.11.2026 16:44: קן נמלים" })[0], "03.11.2026");
   assert.equal(on({ source: "update", occurred_at: "2026-12-16" })[2], "תאריך האירוע");
   for (const archive of [{ occurred_at: "2017-07-01" }, { occurred_at: "2017-07-01", date_derived: "path" }, { occurred_at: "2021-03-04", date_derived: "name" },
     { source: "update", occurred_at: "2024-07-01", date_derived: "path" }, { created_at: "2026-06-12T10:00:00Z", stream_at: "2026-06-23T10:00:00Z" }])
@@ -111,7 +112,7 @@ test("topic: tag or explicit word is included, a weak word is only a suggestion"
 });
 
 test("filters combine, order newest first, group by year and show one face value", () => {
-  const docs = buildTreasuryDocs2029({ gals: [gallery], extras: [{ id: uid("new"), tags: ["לוטו"], importance: 20 }], imgs: [
+  const docs = buildTreasuryDocs2029({ gals: [gallery], extras: [{ id: uid("new"), tags: ["לוטו"], importance: 5 }], imgs: [
     row("old", { name: "עדכון 1.1.2018", description: "לוטו", primary_value: 14 }),
     row("new", { name: "עדכון 1.1.2022", primary_value: 54, all_values: [14, 54] }),
     row("other", { name: "עדכון 1.1.2022", primary_value: 14 }),
@@ -124,6 +125,48 @@ test("filters combine, order newest first, group by year and show one face value
   assert.equal(filterTreasury2029(docs, treasuryFilters2029("?important=1")).items.length, 1);
   const gate = treasuryGate2029(result.items, [{ slug: "t", title: "ציר", numbers: [14], image_ids: [uid("new")] }, { slug: "u", title: "אחר", numbers: [9] }], [14]);
   assert.deepEqual([gate.documents, gate.from, gate.to, gate.topics.map((t) => t.slug)], [2, "2018", "2022", ["t"]]);
+});
+
+test("the newest comes first by arrival alone; rating, family, topic and a missing date never push it back", () => {
+  const docs = buildTreasuryDocs2029({ gals: [gallery], extras: [{ id: uid("starred"), importance: 5 }], imgs: [
+    row("archive", { name: "עדכון 1.1.2025", primary_value: 14 }),
+    row("starred", { name: "עדכון 1.1.2026", primary_value: 14, source: "update", stream_at: "2026-11-01T10:00:00Z" }),
+    row("newnumber", { primary_value: 750, source: "update", stream_at: "2026-12-21T10:00:00Z" }),
+    row("oldpicture", { name: "עדכון 1.1.2019", primary_value: 45, source: "update", stream_at: "2026-12-20T10:00:00Z" }),
+  ] });
+  const ids = (q) => filterTreasury2029(docs, treasuryFilters2029(q)).items.map((d) => short(d.id));
+  assert.deepEqual(ids(""), ["newnumber", "oldpicture", "starred", "archive"]);
+  assert.deepEqual(ids("important=1"), ["starred"]);
+  // לפי שנים: תאריך התיעוד קובע. תיעוד חדש בלי תאריך עומד ביום שבו נוסף, ותאריך עצמו לא הומצא לו.
+  assert.deepEqual(ids("view=years"), ["newnumber", "starred", "archive", "oldpicture"]);
+  const fresh = docs.find((d) => short(d.id) === "newnumber");
+  assert.deepEqual([fresh.date.iso, treasuryDay2029(fresh)], ["", "2026-12-21"]);
+  assert.equal(treasuryArrival2029({ created_at: "2026-06-12T10:00:00Z" }), null);
+});
+
+test("chosen means a person chose it: the automatic rating of every new picture is not a choice", () => {
+  const cards = [{ slug: "meron", title: "אסון מירון", numbers: [45], image_ids: [uid("intopic")] }];
+  const docs = buildTreasuryDocs2029({ gals: [gallery], cards, imgs: ["auto", "low", "rated", "top", "intopic"].map((id) => row(id, { primary_value: 14, all_values: [14, 45] })),
+    extras: [["auto", 20], ["low", 3], ["rated", 4], ["top", 30]].map(([id, importance]) => ({ id: uid(id), importance })) });
+  assert.deepEqual(docs.filter(treasuryChosen2029).map((d) => short(d.id)), ["rated", "top", "intopic"]);
+  // תמונה שנבחרה לנושא של 45 היא ממצא נבחר של 45, גם כשהמספר עצמו רק מוזכר בה
+  const chosen = filterTreasury2029(docs, treasuryFilters2029("family=45&important=1"), { families: { 45: [45] } });
+  assert.deepEqual(chosen.items.map((d) => short(d.id)), ["intopic"]);
+});
+
+test("a set reads two families together, each alone, and the pictures where both numbers meet; nothing is counted twice", () => {
+  const families = { 14: [14, 140], 45: [45, 450] };
+  const docs = buildTreasuryDocs2029({ gals: [gallery], imgs: [row("only14", { primary_value: 140 }), row("only45", { primary_value: 45 }),
+    row("both", { primary_value: 14, all_values: [14, 45] }), row("neither", { primary_value: 16 })] });
+  const run = (q) => filterTreasury2029(docs, treasuryFilters2029(q), { families });
+  const ids = (q) => run(q).items.map((d) => short(d.id)).sort();
+  assert.deepEqual(ids("set=14-45"), ["both", "only14", "only45"]);
+  assert.deepEqual(ids("set=14-45&family=14"), ["both", "only14"]);
+  assert.deepEqual(ids("set=14-45&family=45"), ["only45"]);
+  assert.deepEqual(ids("set=14-45&meet=1"), ["both"]);
+  assert.equal(treasuryFilters2029("set=14-99").set, null);
+  const { sets, items } = run("set=14-45");
+  assert.deepEqual(treasuryFaces2029(items.find((d) => short(d.id) === "both"), sets), [{ value: 14, mentioned: false }, { value: 45, mentioned: true }]);
 });
 
 test("category is the stored image type, and a date range keeps only verified dates", () => {
@@ -141,7 +184,7 @@ test("category is the stored image type, and a date range keeps only verified da
 
 test("unknown query values are ignored", () => {
   const f = treasuryFilters2029("?topic=secret&family=abc&year=99&view=x");
-  assert.deepEqual([f.topic, f.family, f.year, f.view], [null, null, null, "years"]);
+  assert.deepEqual([f.topic, f.family, f.year, f.view], [null, null, null, "new"]);
 });
 
 // ── מוקדי המחקר בתוך תיעוד אחד ─────────────────────────────────────────────
@@ -203,7 +246,7 @@ test("a picture with its focus becomes one station of the existing journeys, and
 });
 
 test("a river that was not accepted is offered only where candidates are shown for acceptance", () => {
-  for (const key of ["family:14", "topic:lotto", "topic:aviation"]) {
+  for (const key of ["family:14", "family:45", "set:14-45", "topic:lotto", "topic:aviation"]) {
     assert.equal(treasuryRiverOffered2029(key, false), false);
     assert.equal(treasuryRiverOffered2029(key, true), true);
   }

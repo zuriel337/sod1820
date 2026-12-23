@@ -58,17 +58,20 @@ export default function RiverWater2029() {
       arranged = 0;
       const width = river.clientWidth, total = river.offsetHeight;
       if (!width || !total) return;
+      const mouths = [...river.querySelectorAll("[data-river-mouth]")].map((node) => { const box = node.getBoundingClientRect(), here = river.getBoundingClientRect(); return { x: box.left - here.left + box.width / 2, y: box.bottom - here.top - box.width / 2 }; });
       const stops = [...river.querySelectorAll("[data-river-stop]")].map((node) => {
         const y = node.offsetTop + node.offsetHeight / 2;
+        if (node.dataset.riverStop === "fork") return { y: mouths[0]?.y ?? y, x: width / 2 };
         return node.dataset.riverStop === "centre" ? { y, x: width / 2 } : { y, left: node.offsetLeft, right: node.offsetLeft + node.offsetWidth };
       });
       if (!stops.length) return;
       const half = Math.max(28, Math.min(84, width * (width < 720 ? 0.088 : 0.1))), knots = riverCourse2029(stops, width);
       const span = [knots[0].y, total];
+      const fork = mouths.length === 2 && knots.length > 1 ? { from: mouths[0].y, to: knots[1].y, reach: Math.abs(mouths[0].x - mouths[1].x) / 2 } : null;
       svg.setAttribute("viewBox", `0 0 ${width} ${total}`);
-      const line = riverPath2029(knots, span[0], total - 90);
+      const line = fork ? `${riverPath2029(knots, span[0], fork.to, { fork })}${riverPath2029(knots, span[0], total - 90, { fork, side: -1 })}` : riverPath2029(knots, span[0], total - 90);
       svg.querySelectorAll("path").forEach((path) => { path.setAttribute("d", line); path.setAttribute("stroke-width", (half * Number(path.dataset.wide)).toFixed(1)); });
-      scene = { width, total, height: Math.min(total, Math.round(innerHeight * 1.7)), density: scene?.density ?? Math.min(devicePixelRatio || 1, 1.5), top: null, half, knots, span, look: look() };
+      scene = { width, total, height: Math.min(total, Math.round(innerHeight * 1.7)), density: scene?.density ?? Math.min(devicePixelRatio || 1, 1.5), top: null, half, knots, span, fork, look: look() };
       picture.style.width = `${width}px`; picture.style.height = `${scene.height}px`;
       if (painter === undefined) { painter = riverPainter2029(picture); layer.current.dataset.water = painter ? "live" : "still"; }
       if (!painter) return;
