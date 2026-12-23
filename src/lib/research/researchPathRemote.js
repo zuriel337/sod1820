@@ -3,6 +3,7 @@ import {
   buildResearchPathIdentityMetadata,
   buildResearchPathRepresentation,
   buildResearchPathStep,
+  contextFromResearchPathStep,
   isResearchPathId,
   researchPathOperationKey,
   researchPathStepsForSave,
@@ -41,10 +42,13 @@ export async function saveResearchPathSnapshot({
   pathId = null,
   expectedRevisionNo = null,
   saveKey = null,
+  chosenOnly = false,
 } = {}) {
   if (!supabase) return { ok: false, error: "supabase_unavailable" };
-  const steps = researchPathStepsForSave(context, { href, label, surface });
-  const representation = buildResearchPathRepresentation(context, { href, label, surface });
+  const steps = researchPathStepsForSave(context, { href, label, surface, chosenOnly });
+  // Without an explicit save the path resumes at the last step the reader chose, not at a page that was only open.
+  const place = chosenOnly ? contextFromResearchPathStep(steps.at(-1), context, { position: context?.journey?.position }) : null;
+  const representation = place ? buildResearchPathRepresentation(place, { surface }) : buildResearchPathRepresentation(context, { href, label, surface });
   if (!representation?.context?.subject) return { ok: false, error: "no_research_context" };
   if (pathId != null && !isResearchPathId(pathId)) return { ok: false, error: "invalid_path_id" };
   if (!steps.length && pathId) return getLatestResearchPath(pathId);

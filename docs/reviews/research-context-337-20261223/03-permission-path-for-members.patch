@@ -1,0 +1,268 @@
+diff --git a/src/lib/research/ResearchProvider.jsx b/src/lib/research/ResearchProvider.jsx
+--- a/src/lib/research/ResearchProvider.jsx
++++ b/src/lib/research/ResearchProvider.jsx
+@@ -102,6 +102,11 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+   const actionsLocked = disabled || personalLocked || (!workspaceActive && !personalDemand && !personalLibraryPage);
+   const featureAccess = useRef(false);
+   featureAccess.current = workspaceActive && !disabled && !publicReadingActionsLocked(isAdmin && Boolean(userId));
++  // A private path belongs to any signed-in member (53c696ac, decision 2); research engines stay under featureAccess.
++  // Members read it when they open their own area, not on every research page.
++  const pathAccess = useRef(false);
++  pathAccess.current = Boolean(userId) && !disabled && !personalLocked;
++  const readsLatestPath = pathAccess.current && (featureAccess.current || personalDemand || personalLibraryPage);
+   const access = useRef({ allowed: !actionsLocked, epoch: 0 });
+   // Same-principal revalidation must revoke stale callbacks immediately without
+   // remounting the workspace or throwing away exact-return context.
+@@ -215,6 +220,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+       return runtime.commit([op("context_set", { context })]);
+     }
+     return {
++      admitPersonalAction,
+       addToResearch(entity) {
+         // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
+         if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
+@@ -302,7 +308,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+     let alive = true;
+     const version = pathSession.current.version;
+     const epoch = access.current.epoch;
+-    if (!userId || actionsLocked || !featureAccess.current) {
++    if (!userId || actionsLocked || !readsLatestPath) {
+       setPathResume({ loading: false, latest: null, error: null });
+       return () => { alive = false; };
+     }
+@@ -315,13 +321,13 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+       if (alive && access.current.allowed && epoch === access.current.epoch && version === pathSession.current.version) setPathResume({ loading: false, latest: null, error: error?.message || "research_path_unavailable" });
+     });
+     return () => { alive = false; };
+-  }, [userId, actionsLocked, isAdmin, workspaceActive]);
++  }, [userId, actionsLocked, isAdmin, workspaceActive, readsLatestPath]);
+ 
+   // chosenOnly + saveKey: the autosave below. It saves the chosen steps only, quietly, and keeps its own key for a retry.
+   const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null, chosenOnly = false, saveKey: batchKey = null } = {}) => {
+     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
+-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
+-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
++    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
++    actions.admitPersonalAction();
+     const accessEpoch = access.current.epoch;
+     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
+     if (!userId) return { ok: false, error: "authentication_required" };
+@@ -400,7 +406,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+   const [pathSave, setPathSave] = useState("idle");
+   const chosenSteps = state.context?.journey?.kind === "research_path" ? state.context.journey.pendingSteps : null;
+   const [autosaveOpen, setAutosaveOpen] = useState(false);
+-  const mayAutosave = Boolean(userId) && !actionsLocked && featureAccess.current;
++  const mayAutosave = pathAccess.current;
+   useEffect(() => { if (mayAutosave && chosenSteps?.length) setAutosaveOpen(true); }, [mayAutosave, chosenSteps]);
+   useEffect(() => {
+     if (!autosaveOpen || !mayAutosave) return undefined;
+@@ -420,8 +426,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+ 
+   const resumeResearchPath = useMemo(() => async (pathId = null) => {
+     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
+-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
+-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
++    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
++    actions.admitPersonalAction();
+     const accessEpoch = access.current.epoch;
+     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
+     if (!userId) return { ok: false, error: "authentication_required" };
+@@ -467,8 +473,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
+     branchPointStepIndex = null,
+   } = {}) => {
+     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
+-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
+-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
++    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
++    actions.admitPersonalAction();
+     const accessEpoch = access.current.epoch;
+     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
+     if (!userId) return { ok: false, error: "authentication_required" };
+diff --git a/src/lib/actionAccess2029.js b/src/lib/actionAccess2029.js
+--- a/src/lib/actionAccess2029.js
++++ b/src/lib/actionAccess2029.js
+@@ -25,7 +25,7 @@ export const ACTION_ACCESS_2029 = Object.freeze({
+   "books.save": action("account", "research_state_apply_ops_v1"),
+   "research.add": action("account", "research_state_apply_ops_v1"),
+   "research.collection": action("account", "research_state_apply_ops_v1"),
+-  "research.path": action("administrator", "fn_research_path_append_v1", "account"),
++  "research.path": action("account", "fn_research_path_append_v1"),
+   "research.engine": action("administrator", "els-search-bridge"),
+   "heichal.workspace": action("administrator", "research-run"),
+   "follow.other": action("administrator", "watch_toggle", "account"),
+diff --git a/public-reading-deploy/personal-request.js b/public-reading-deploy/personal-request.js
+--- a/public-reading-deploy/personal-request.js
++++ b/public-reading-deploy/personal-request.js
+@@ -8,7 +8,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
+   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
+   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
+-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1)$/.exec(u.pathname)?.[1] : null;
++  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1|fn_research_path_append_v1|fn_research_path_resume_v1|fn_research_path_fork_v1)$/.exec(u.pathname)?.[1] : null;
+   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
+   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
+   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
+@@ -50,7 +50,9 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
+       return forward();
+     }
+     const raw = watch ?? await req.clone().text();
+-    if (raw.length > 65536) return denied();
++    // A path keeps up to 100 steps; the database holds its own exact limits (262,144 for the steps, 491,520 for all the parts together).
++    const pathRpc = /^fn_research_path_/.test(rpc || "");
++    if (raw.length > (pathRpc ? 491520 : 65536)) return denied();
+     const parsed = watch === null ? JSON.parse(raw) : watchBody, body = Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
+     if (selfApi) return req.method === "POST" && keys(body,["action","ack","publish","url","name","bio","enabled"])
+       && ["create","avatar","portrait"].includes(body.action) && body.ack === true ? forward() : denied();
+@@ -88,6 +90,21 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
+         || ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"].includes(body.p_source)
+           && typeof body.p_on === "boolean" && (body.p_topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(body.p_topic))) ? forward() : denied();
+     const uuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
++    if (pathRpc) {
++      // Private, append-only and owned by the JWT's user inside the database (auth.uid()); no body can name another account.
++      const record = value => value && typeof value === "object" && !Array.isArray(value);
++      const steps = value => Array.isArray(value) && value.length > 0 && value.length <= 100 && value.every(record);
++      const text = value => typeof value === "string" && value.length > 0 && value.length <= 160;
++      const parts = ["p_identity_metadata","p_provenance","p_representation"];
++      if (rpc === "fn_research_path_resume_v1") return keys(body,["p_path_id"]) && (body.p_path_id === null || uuid(body.p_path_id)) ? forward() : denied();
++      if (!parts.every(name => record(body[name]))) return denied();
++      if (rpc === "fn_research_path_append_v1") return keys(body,["p_path_id","p_steps","p_expected_revision_no","p_save_key",...parts])
++        && (body.p_path_id === null || uuid(body.p_path_id)) && steps(body.p_steps) && text(body.p_save_key)
++        && (body.p_expected_revision_no === null || Number.isSafeInteger(body.p_expected_revision_no) && body.p_expected_revision_no > 0) ? forward() : denied();
++      return keys(body,["p_parent_path_id","p_parent_revision_id","p_branch_point_step_index","p_branch_steps","p_fork_key",...parts])
++        && uuid(body.p_parent_path_id) && uuid(body.p_parent_revision_id) && steps(body.p_branch_steps) && text(body.p_fork_key)
++        && Number.isSafeInteger(body.p_branch_point_step_index) && body.p_branch_point_step_index >= 0 ? forward() : denied();
++    }
+     if (rpc === "replies_to_me") return keys(body,["p_limit","p_before"]) && Number.isInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 100
+       && (body.p_before === null || typeof body.p_before === "string" && body.p_before.length <= 64 && Number.isFinite(Date.parse(body.p_before))) ? forward() : denied();
+     if (rpc === "dm_inbox") return keys(body,[]) ? forward() : denied();
+diff --git a/test/action-access-337.test.mjs b/test/action-access-337.test.mjs
+--- a/test/action-access-337.test.mjs
++++ b/test/action-access-337.test.mjs
+@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
+ test("today, on the live build: who may use each action", () => {
+   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
+   assert.deepEqual(may(guest), ["community.write"]);
+-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "community.write"]);
++  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write"]);
+   assert.deepEqual(may(owner), ids);
+ });
+ 
+@@ -70,14 +70,28 @@ test("the server already admits a member to save, pin, add to research and keep
+   }
+ });
+ 
+-test("the saved research path has no member admission yet: opening it is a server step of package 7b", async () => {
+-  for (const rpc of ["fn_research_path_append_v1", "fn_research_path_fork_v1", "fn_research_path_resume_v1"]) assert.equal(await ask(rpc, {}, ID), null, rpc);
+-  assert.doesNotMatch(readFileSync("public-reading-deploy/transport.js", "utf8"), /fn_research_path/);
++test("a member saves, resumes and forks a private path; the body can name neither another account nor an unknown field", async () => {
++  const parts = { p_identity_metadata: {}, p_provenance: {}, p_representation: {} }, step = { entity_type: "number", entity_ref: "424" };
++  const calls = {
++    fn_research_path_append_v1: { ...parts, p_path_id: null, p_steps: [step], p_expected_revision_no: null, p_save_key: "k" },
++    fn_research_path_resume_v1: { p_path_id: null },
++    fn_research_path_fork_v1: { ...parts, p_parent_path_id: ID, p_parent_revision_id: ID, p_branch_point_step_index: 0, p_branch_steps: [step], p_fork_key: "k" },
++  };
++  for (const [rpc, body] of Object.entries(calls)) {
++    assert.equal(await ask(rpc, body, ID), 200, rpc);
++    assert.equal(await ask(rpc, body, null), 403, "guest " + rpc);
++    assert.equal(await ask(rpc, { ...body, p_user_id: ID }, ID), 403, "unknown field " + rpc);
++  }
++  const append = extra => ask("fn_research_path_append_v1", { ...calls.fn_research_path_append_v1, ...extra }, ID);
++  assert.equal(await append({ p_steps: Array(100).fill({ ...step, reason: "x".repeat(2000) }) }), 200, "a long path");
++  for (const bad of [{ p_steps: [] }, { p_steps: Array(101).fill(step) }, { p_steps: [1] }, { p_path_id: "x" }, { p_save_key: "" }, { p_expected_revision_no: 0 }, { p_steps: [{ reason: "x".repeat(500000) }] }])
++    assert.equal(await append(bad), 403, JSON.stringify(bad).slice(0, 60));
++  assert.equal(await ask("research_state_apply_ops_v1", { ...ops({ kind: "collection_add" }), p_ops: [{ kind: "collection_add", op_id: ID, note: "x".repeat(70000) }] }, ID), 403, "the other limits stay");
+ });
+ 
+ test("what ZURIEL decided on 23.12 and is still closed stays on record", () => {
+   const waiting = ids.filter(id => live.ACTION_ACCESS_2029[id].approved !== live.ACTION_ACCESS_2029[id].level);
+-  assert.deepEqual(waiting, ["research.path", "follow.other"]);
++  assert.deepEqual(waiting, ["follow.other"]);
+   for (const id of waiting) assert.equal(live.ACTION_ACCESS_2029[id].approved, "account");
+ });
+ 
+diff --git a/test/research-path-member-337.test.mjs b/test/research-path-member-337.test.mjs
+new file mode 100644
+index 0000000..ba6d3b3
+--- /dev/null
++++ b/test/research-path-member-337.test.mjs
+@@ -0,0 +1,80 @@
++// Package 12.6 on the live build, with the real provider: a member's started path saves itself; reading saves and reads nothing.
++import test, { after } from "node:test";
++import assert from "node:assert/strict";
++import { rm } from "node:fs/promises";
++import { resolve } from "node:path";
++import { pathToFileURL } from "node:url";
++import { build } from "esbuild";
++import React from "react";
++import Renderer, { act } from "react-test-renderer";
++
++globalThis.IS_REACT_ACT_ENVIRONMENT = true;
++const outfile = resolve(`.test-research-path-member-${process.pid}.mjs`);
++const stub = {
++  "react-router-dom": "export const useLocation=()=>globalThis.__member.location;",
++  "AuthContext.jsx": "export const useAuth=()=>globalThis.__member.auth;",
++  "auth.js": "export const getCloudResearch=async()=>({cart:[],saved:[],pinned:[],history:[],collections:[],journeys:[],context:null,revision:0});export const applyCloudResearchOps=async()=>{throw new Error('offline')};",
++  "tracking.js": "export const trackResearch=()=>{};",
++  "supabase.js": "export const SUPABASE_URL='https://fixture.invalid';export const SUPABASE_ANON='x';export const signalAiBehavior=()=>{};export const supabase={rpc:(...a)=>globalThis.__member.rpc(...a)};",
++  "events.js": "export const isBot=()=>false;export const emit=()=>{};",
++  "eventBus.js": "export const EVENTS=new Proxy({}, {get:(_,k)=>k});export const emit=()=>{};",
++  "siteActivity2029.js": "export const recordSiteActivity=()=>{};",
++};
++await build({ entryPoints: ["src/lib/research/ResearchProvider.jsx"], bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react/jsx-runtime"], logLevel: "silent",
++  define: { "import.meta.env": JSON.stringify({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }), __SOD_2029_BUILD__: "true", __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "true" },
++  plugins: [{ name: "boundary", setup(b) {
++    b.onResolve({ filter: /(react-router-dom|AuthContext\.jsx|\/auth\.js|tracking\.js|\/supabase\.js|eventBus\.js|\/events\.js|siteActivity2029\.js)$/ }, args => {
++      const key = args.path === "react-router-dom" ? args.path : args.path.split("/").at(-1);
++      return stub[key] ? { path: key, namespace: "stub" } : null; });
++    b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ contents: stub[args.path], loader: "js" }));
++  } }] });
++const { default: Provider, useResearch } = await import(pathToFileURL(outfile));
++after(async () => { await rm(outfile, { force: true }); delete globalThis.__member; });
++
++class Memory { data = new Map(); getItem(k) { return this.data.get(k) ?? null; } setItem(k, v) { this.data.set(k, String(v)); } removeItem(k) { this.data.delete(k); } }
++const path_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", revision_id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
++const page = n => ({ subject: { id: String(n), type: "number", label: String(n), href: `/number/${n}` }, lens: "number", returnTo: null });
++const wait = ms => act(async () => { await new Promise(done => setTimeout(done, ms)); });
++async function open(auth) {
++  globalThis.localStorage = new Memory(); globalThis.sessionStorage = new Memory();
++  globalThis.window = { addEventListener() {}, removeEventListener() {}, location: { origin: "https://fixture.invalid" } };
++  globalThis.document = { querySelectorAll: () => [] };
++  const f = globalThis.__member = { auth: { loading: false, isAdmin: false, verified: Boolean(auth), user: auth }, location: { pathname: "/number/424", search: "", hash: "" }, calls: [], saved: null,
++    rpc: async (name, args) => { f.calls.push([name, args]);
++      if (name.endsWith("append_v1")) f.saved = { ok: true, path_id, revision_id, revision_no: (f.saved?.revision_no || 0) + 1, steps: [...(f.saved?.steps || []), ...args.p_steps], representation: args.p_representation };
++      return { data: structuredClone(f.saved) || { ok: false, error: "not_found" }, error: null }; } };
++  const Probe = () => { f.latest = useResearch(); return null; };
++  await act(async () => { f.root = Renderer.create(React.createElement(Provider, null, React.createElement(Probe))); });
++  return f;
++}
++
++test("a member: reading calls nothing, a started path saves itself, and resuming keeps the reader's language", async () => {
++  const f = await open({ id: "11111111-1111-4111-8111-111111111111" });
++  await act(async () => { f.latest.setResearchContext(page(424)); });
++  await wait(50);
++  assert.deepEqual(f.calls, [], "no path is read or written by reading a page");
++  await act(async () => { assert.equal(f.latest.continueResearchPath({ surface: "number", stationKey: "studio:424", treeEdge: "edge-1" }).ok, true); });
++  await act(async () => { f.latest.updateResearchContext(page(500)); });
++  assert.notEqual(f.latest.pathSave, "saved");
++  await wait(4400);
++  assert.equal(f.latest.pathSave, "saved");
++  const sent = f.calls.filter(([name]) => name.endsWith("append_v1"));
++  assert.equal(sent.length, 1);
++  assert.deepEqual(sent[0][1].p_steps.map(step => [step.entity_ref, step.station_key, step.tree_edge]), [["424", "studio:424", "edge-1"]], "the page that is only open is not a step");
++  assert.equal(sent[0][1].p_representation.href, "/number/424");
++  assert.equal(f.latest.context.subject.id, "500", "the reader stays where they are");
++  await act(async () => { f.latest.updateResearchContext({ locale: "en" }); });
++  await act(async () => { assert.equal((await f.latest.resumeResearchPath(path_id)).ok, true); });
++  assert.equal(f.latest.context.subject.id, "424");
++  assert.equal(f.latest.context.locale, "en");
++  await act(async () => f.root.unmount());
++});
++
++test("a guest's path stays on the device", async () => {
++  const f = await open(null);
++  await act(async () => { f.latest.setResearchContext(page(424)); f.latest.continueResearchPath({ surface: "number" }); });
++  await wait(4400);
++  assert.deepEqual(f.calls, []);
++  await act(async () => { assert.equal((await f.latest.saveCurrentResearchPath()).error, "authentication_required"); });
++  await act(async () => f.root.unmount());
++});
