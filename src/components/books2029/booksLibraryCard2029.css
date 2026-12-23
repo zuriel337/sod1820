@@ -1,6 +1,6 @@
 /* Ahavat Torah prototype card. Compact image beside the content on phones, spacious card on desktop. */
 .sod29-book-grid .books29-card{display:grid;grid-template-columns:clamp(92px,26vw,150px) minmax(0,1fr);gap:clamp(14px,2.4vw,28px);align-items:start;padding:clamp(14px,2.2vw,26px);grid-column:1/-1;color:var(--s29-ink);text-decoration:none}
-.books29-card-cover{width:100%;height:auto;aspect-ratio:560/704;object-fit:cover;border:1px solid var(--s29-line-strong);border-radius:8px;background:var(--s29-panel);box-shadow:0 12px 28px -18px color-mix(in srgb,var(--s29-ink) 60%,transparent)}
+.books29-card-cover{width:100%;height:auto;aspect-ratio:560/704;object-fit:contain;border:1px solid var(--s29-line-strong);border-radius:0;background:var(--s29-panel);box-shadow:0 12px 28px -18px color-mix(in srgb,var(--s29-ink) 60%,transparent)}
 .books29-card-body{min-width:0;display:grid;gap:8px}
 .books29-card h3{margin:0;font:690 clamp(22px,2.6vw,32px)/1.2 var(--s29-font-display)}
 .books29-card-author{margin:0;color:var(--s29-muted);font:500 var(--s29-type-ui)/1.5 var(--s29-font-ui)}

@@ -30,7 +30,7 @@
   text-decoration: none;
 }
 .cipher-latest-card:focus-visible { outline: 2px solid var(--s29-focus-ring); outline-offset: 1px; }
-.cipher-latest-image { aspect-ratio: 4 / 3; max-block-size: 150px; border-radius: 7px; background: var(--s29-panel-soft); }
+.cipher-latest-image { aspect-ratio: 4 / 3; max-block-size: 150px; border-radius: 0; background: var(--s29-panel-soft); }
 .cipher-latest-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .55rem; color: var(--s29-muted); font-size: .81rem; line-height: 1.35; }
 .cipher-latest-source { min-inline-size: 0; color: var(--s29-muted); font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; }
 .cipher-latest-list.is-compact { grid-auto-columns: minmax(142px, 1fr); gap: 6px; }
