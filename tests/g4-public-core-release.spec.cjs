@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
-const { expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction } = require('./fixtures/palace-number-window.cjs');
+const { expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction, siteAction } = require('./fixtures/palace-number-window.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 const CLOSED_FLAGS = [
@@ -230,17 +230,19 @@ test('posts, ELS, calculator and Number are reachable on mobile', async ({ page 
   await page.goto(`${BASE}/2029/posts`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-experience-surface="posts-index"]')).toBeVisible();
   await page.goto(`${BASE}/els`, { waitUntil: 'domcontentloaded' });
+  // The reading modes are one action, els.mode; data-els-matrix-profile says which.
+  const mode = async (profile) => (await siteAction(page, 'els.mode')).and(page.locator(`[data-els-matrix-profile="${profile}"]`));
   // ZURIEL 6.11: ELS opens in Research for everyone. The existing local query is there at once and the story entry of
   // Guided does not appear by default; Guided stays reachable by explicit request, still with no invented result/matrix.
-  await expect(page.getByRole('button', { name: 'מחקר', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await mode('research')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#els29-query input').first()).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'הסיפור לגילוי מודרך', exact: true })).toHaveCount(0);
   // Guided discovery is hidden for everyone until the AI is connected: no switch entry and no direct URL.
-  await expect(page.getByRole('button', { name: 'גילוי מודרך', exact: true })).toHaveCount(0);
+  await expect(await mode('guided')).toHaveCount(0);
   await page.goto(`${BASE}/els?mode=guided`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('button', { name: 'מחקר', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await mode('research')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('textbox', { name: 'הסיפור לגילוי מודרך', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'קלאסי', exact: true }).click();
+  await (await mode('classic')).click();
   await expect(page.locator('[data-els-native-classic="v4"]')).toBeVisible();
   await expect(page.locator('#els29-query input').first()).toBeVisible();
   await expect(page.locator('[data-els-2029-surface="v1"]')).toBeVisible();

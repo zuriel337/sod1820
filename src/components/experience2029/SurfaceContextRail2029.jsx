@@ -448,9 +448,9 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
   }
   const suggest = review && sameCut && !hint?.off && !(hint?.until>Date.now()) && hint?.locator!==carried.locator;
   const advice = suggest && <aside className="rh-hint">
-    <button type="button" className="rh-link" onClick={()=>{hideHint({locator:carried.locator});setTab(2);}}>הדרך חזרה לחתך בהיכל</button>
+    <button data-action-id="here.hint" type="button" className="rh-link" onClick={()=>{hideHint({locator:carried.locator});setTab(2);}}>הדרך חזרה לחתך בהיכל</button>
     <div>{[["סגירה",{locator:carried.locator}],["עוד חצי שעה",{later:true}],["כיבוי בלשונית",{off:true}]].map(([title,value])=>
-      <button type="button" key={title} onClick={()=>hideHint(value.later ? {until:Date.now()+1800000} : value)}>{title}</button>)}</div>
+      <button data-action-id="here.dismiss" type="button" key={title} onClick={()=>hideHint(value.later ? {until:Date.now()+1800000} : value)}>{title}</button>)}</div>
   </aside>;
   const tabs=["הקשר","מחקר","המסע שלי"];
   const origin = source || (dims.cutLabel && dims.cutValue!=null ? dims.cutLabel+" · "+dims.cutValue : null);
@@ -460,13 +460,13 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
     {expression && <div className="rh-expression"><bdi>{expression}</bdi>{selection.crossingPartner && <> ↔ <bdi>{selection.crossingPartner}</bdi></>}</div>}
     {method && <small>{method}{hasValue && <> · תוצאה <bdi>{number}</bdi></>}</small>}
   </div>;
-  const back = (point,kind,title) => point?.href && <button type="button" className="rh-stop" data-here-return={kind} onClick={async()=>{if(await verified(point))returnExact(kind);}}>
+  const back = (point,kind,title) => point?.href && <button data-action-id="here.return" type="button" className="rh-stop" data-here-return={kind} onClick={async()=>{if(await verified(point))returnExact(kind);}}>
     <span>{title}<strong>{stationName(point)}</strong></span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5v5a5 5 0 0 0 5 5h11m-5-5 5 5-5 5"/></svg>
   </button>;
   return <div className={sheet ? "rf-here" : "rf-here sod29-surface-context-rail"} data-compass="royal">
     {!sheet && <div className="cap">{rose}כאן</div>}
     <div className="sideTabs" role="group" aria-label="כאן">{tabs.map((name,i)=>
-      <button key={name} type="button" className="r29-btn is-quiet" aria-pressed={tab===i} onClick={()=>setTab(i)}>{name}</button>)}</div>
+      <button data-action-id="here.tab" key={name} type="button" className="r29-btn is-quiet" aria-pressed={tab===i} onClick={()=>setTab(i)}>{name}</button>)}</div>
     <section className="rh-body" aria-label={tabs[tab]}>
     {tab===0 ? review ? <>
       {identity}
@@ -476,11 +476,11 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
       {back(previous,"previous","חזרה לתחנה הקודמת")}
     </> : children : tab===1 ? <>
       {identity}
-      {toNumber && !numberHere && <button type="button" className="rh-primary" onClick={()=>go(toNumber)}>פתיחת דף {number}</button>}
-      {toNumber && <button type="button" className="rh-link" onClick={()=>onNumber(active)}>חלונית מספר · {number}</button>}
-      {sections.filter(s=>surface!=="number" || /^rf-(parts|cross|thread)$/.test(s.id)).slice(0,6).map(s=><button type="button" key={s.id} className="rh-link" onClick={()=>visit(s)}>{s.label}</button>)}
+      {toNumber && !numberHere && <button data-action-id="here.page" type="button" className="rh-primary" onClick={()=>go(toNumber)}>פתיחת דף {number}</button>}
+      {toNumber && <button data-action-id="here.number" type="button" className="rh-link" onClick={()=>onNumber(active)}>חלונית מספר · {number}</button>}
+      {sections.filter(s=>surface!=="number" || /^rf-(parts|cross|thread)$/.test(s.id)).slice(0,6).map(s=><button data-action-id="here.section" type="button" key={s.id} className="rh-link" onClick={()=>visit(s)}>{s.label}</button>)}
       {advice}
-      {!review && target && <button className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
+      {!review && target && <button data-action-id="here.inspect" className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
       {review && !toNumber && (outline ? <><p>בחרו יחידה בפוסט כדי לחקור את המקור במקומו.</p>{outline}</>
         : !sections.length && <p>בחירת ביטוי או תוצאה בעמוד תציג כאן את המחקר הפעיל.</p>)}
     </> : <>
@@ -488,15 +488,15 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
       {back(previous,"previous","חזרה לתחנה הקודמת")}
       {back(root,"source","חזרה למקור המחקר")}
       {returns?.stations?.length>0 && <><h3>תחנות בדרך הנוכחית</h3>
-        {returns.stations.map(stop=><button className="rh-link" type="button" data-here-station key={stop.href}
+        {returns.stations.map(stop=><button data-action-id="here.station" className="rh-link" type="button" data-here-station key={stop.href}
           onClick={async()=>{if(await verified(stop))returnExact({station:stop.href});}}>מעבר אל {stationName(stop)}</button>)}</>}
       {!previous && !root && <p>זו התחנה הראשונה בהקשר הנוכחי.</p>}
       {steps.length>0 && <><h3>מעבר לתחנה במסע</h3>{steps.map((step,i)=>
-        <button key={i} className="rh-link" type="button" disabled={!researchPathHref(step.href) || step.href===currentHref} onClick={()=>station(i)}>
+        <button data-action-id="here.step" key={i} className="rh-link" type="button" disabled={!researchPathHref(step.href) || step.href===currentHref} onClick={()=>station(i)}>
            {i+1} · {publicContextLabel(step.selection?.expression || step.label_key) || "תחנה במסע"}</button>)}</>}
 
       {review ? <p className="rh-note">התחנות האחרונות זמינות זמנית בלשונית הזו. רענון הדף מנקה את הדרך. לא נוצר מסע שמור.</p>
-        : <button className="rh-link" type="button" onClick={openWorkspace}>מרחב העבודה שלי</button>}
+        : <button data-action-id="here.workspace" className="rh-link" type="button" onClick={openWorkspace}>מרחב העבודה שלי</button>}
     </>}
     {error && <p role="status">{error}</p>}
     </section>

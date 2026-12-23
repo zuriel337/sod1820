@@ -83,30 +83,30 @@ export default function SiteSearch2029({ locale = "he", royal = false, query, se
     <form onSubmit={event => { event.preventDefault(); if (eligible) telemetry.current?.("search", SITE_SEARCH); if (!eligible) inputRef.current?.focus(); else if (items.length) { setActiveId(items[0].id); inputRef.current?.focus(); } else setAttempt(n => n + 1); }}>
       <label htmlFor={`${listId}-input`}>מה מחפשים?</label>
       <div className="sod29-site-search-input" data-invalid={royal && invalid ? "true" : undefined}>
-        <input id={`${listId}-input`} ref={inputRef} data-autofocus type="search" dir={royal && query ? "auto" : undefined} role="combobox" autoComplete="off"
+        <input data-action-id="search.query" id={`${listId}-input`} ref={inputRef} data-autofocus type="search" dir={royal && query ? "auto" : undefined} role="combobox" autoComplete="off"
           placeholder={royal ? "פוסט, נושא, סדרה או כותב" : "פוסט, נושא, סדרה או כותב…"} value={query} maxLength={120}
           onChange={event => { if (!typing.current) { telemetry.current?.("typing", SITE_SEARCH); typing.current = true; } setQuery(event.target.value); }} onBlur={() => { typing.current = false; }} onKeyDown={keyDown}
           onCompositionStart={() => setComposing(true)} onCompositionEnd={() => setComposing(false)}
           aria-invalid={royal && invalid ? true : undefined} aria-autocomplete="list" aria-expanded={items.length > 0} aria-controls={listId}
           aria-activedescendant={active >= 0 && items[active] ? `${listId}-${active}` : undefined}
           aria-describedby={`${listId}-status`} />
-        {query ? <button type="button" aria-label="ניקוי החיפוש" onClick={() => { setQuery(""); inputRef.current?.focus(); }}>×</button> : null}
-        <button type="submit" className={royal ? "sod29-action r29-btn is-primary" : "sod29-action"}>חפש</button>
+        {query ? <button data-action-id="search.clear" type="button" aria-label="ניקוי החיפוש" onClick={() => { setQuery(""); inputRef.current?.focus(); }}>×</button> : null}
+        <button data-action-id="search.submit" type="submit" className={royal ? "sod29-action r29-btn is-primary" : "sod29-action"}>חפש</button>
       </div>
     </form>
     <div className="sod29-site-search-filters" role="group" aria-label="סוג התוצאות">
-      {[{ key: "all", label: "הכול" }, ...SITE_SEARCH_GROUPS].map(group => <button key={group.key} className={royal ? "r29-chip" : undefined} type="button"
+      {[{ key: "all", label: "הכול" }, ...SITE_SEARCH_GROUPS].map(group => <button data-action-id="search.filter" key={group.key} className={royal ? "r29-chip" : undefined} type="button"
         aria-pressed={filter === group.key} onClick={() => setFilter(group.key)}>{group.label}</button>)}
     </div>
     <p id={`${listId}-status`} role="status" className="sod29-site-search-status">
       {invalid || (!eligible ? "הקלידו לפחות שתי אותיות או ספרות להצעות. אפשר גם להתחיל מסדרה:" : loading ? "מחפש באתר…" : items.length ? `${displayCount} הצעות לפתיחה` : failed.length ? "חלק מהתוצאות אינן זמינות כרגע." : "לא נמצאו תוצאות לחיפוש הזה. נסו מילה קצרה יותר.")}
     </p>
     {!eligible && !invalid ? <div className="sod29-site-search-start" aria-label="סדרות באתר">
-      {siteSearchSeries().map(item => <a key={item.id} href={item.href} onClick={event => onLink(event, item)}>{item.title}</a>)}
+      {siteSearchSeries().map(item => <a data-action-id="search.series" key={item.id} href={item.href} onClick={event => onLink(event, item)}>{item.title}</a>)}
     </div> : null}
     <ul id={listId} role="listbox" aria-label="השלמות ותוצאות מהאתר" aria-busy={loading}>
       {items.map((item, index) => <li role="none" key={item.id}>
-        <a id={`${listId}-${index}`} role="option" aria-selected={active === index} tabIndex={-1}
+        <a data-action-id="search.result" id={`${listId}-${index}`} role="option" aria-selected={active === index} tabIndex={-1}
           href={item.href} onClick={event => onLink(event, item)}>
           <small>{item.kind==="hall"?"היכל המחקר":SITE_SEARCH_GROUPS.find(g => g.key === item.kind)?.label}</small>
           <strong dir={royal ? "auto" : undefined}><Highlight title={item.title} query={term} /></strong>
@@ -116,11 +116,11 @@ export default function SiteSearch2029({ locale = "he", royal = false, query, se
     </ul>
     {failed.length ? <div className="sod29-site-search-failure" role="alert">
       <span>לא ניתן כרגע לקרוא: {failed.map(g => g.label).join(", ")}. התוצאות הזמינות נשארות מוצגות.</span>
-      <button type="button" onClick={() => setAttempt(n => n + 1)}>ניסיון נוסף</button>
+      <button data-action-id="search.retry" type="button" onClick={() => setAttempt(n => n + 1)}>ניסיון נוסף</button>
     </div> : null}
     {eligible ? <div className="sod29-site-search-more">
-      <a href={siteSearchMoreHref("posts", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("posts", term) })}>עוד פוסטים</a>
-      <a href={siteSearchMoreHref("world", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("world", term) })}>המשך חיפוש בעולם</a>
+      <a data-action-id="search.posts" href={siteSearchMoreHref("posts", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("posts", term) })}>עוד פוסטים</a>
+      <a data-action-id="search.world" href={siteSearchMoreHref("world", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("world", term) })}>המשך חיפוש בעולם</a>
       <small>מקורות מוצעים לפי שם הכותב. חיפוש בתוך חומרי המקור זמין בעולם.</small>
     </div> : null}
     <small className="sod29-site-search-help">↑ ↓ לבחירה · Enter לפתיחה · Esc לחזרה. לחישוב מספר או ביטוי השתמשו ב״גימטריה״ בסרגל.</small>

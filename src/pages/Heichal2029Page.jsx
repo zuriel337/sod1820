@@ -180,7 +180,7 @@ function NoContextEntry() {
           <div className="sod29-muted">קבע עוגן או כוונת מחקר. ה־Context Compiler ירכיב סביבם את היכולות המחוברות בלי לפתוח מערכת נפרדת לכל פעולה.</div>
           <form className="sod29-command-bar" onSubmit={start}>
             <input className="sod29-input" disabled={actionsLocked} value={query} onChange={e => setQuery(e.target.value)} placeholder="מספר, ביטוי או שאלה שממנה נתחיל" aria-label="נושא למחקר בהיכל" />
-            <button className="sod29-action primary" type="submit" disabled={actionsLocked}>{actionsLocked ? "פתיחת מחקר אינה זמינה בגרסה זו" : "קבע עוגן מחקר"}</button>
+            <button data-action-id="hall.start" className="sod29-action primary" type="submit" disabled={actionsLocked}>{actionsLocked ? "פתיחת מחקר אינה זמינה בגרסה זו" : "קבע עוגן מחקר"}</button>
           </form>
         </div>
         <div className="sod29-orbit-map" aria-hidden="true">
@@ -441,7 +441,7 @@ export default function Heichal2029Page() {
     <RoyalHeichalPreview canonical key={location.key}/>
   </Sod2029Shell>;
   return <Sod2029Shell wide surface="heichal" symbol="◇" eyebrow="מחקר · מקורות · חיבורים" title="היכל" description="חוקרים שאלה, בודקים חישובים ומקורות, וממשיכים מאותו הקשר.">
-    {royal && <Link className="r29-btn is-quiet" to="/heichal" state={{sodResearchIntent:"continue"}}>לשערי ההיכל</Link>}
+    {royal && <Link data-action-id="hall.gates" className="r29-btn is-quiet" to="/heichal" state={{sodResearchIntent:"continue"}}>לשערי ההיכל</Link>}
     {hasContext ? <ActiveResearchEnvironment /> : <NoContextEntry />}</Sod2029Shell>;
 }
 
