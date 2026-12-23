@@ -693,21 +693,14 @@ html #root .royal-shell[data-light=dark] .hall-lab .research337{--glint:#f8d798}
  border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
  @media(max-width:1250px){&:not(.in-drawer)>span{display:none}}
 }
-/* The die and the two rooms beside it. Every place is fixed before its content: nothing in the bar moves. */
-#root .sod29-root.royal-shell :is(.rs-die,.rs-room) {
+/* The die. Its place is fixed before its content: nothing in the bar moves. */
+#root .sod29-root.royal-shell .rs-die {
  display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-inline-size:44px;min-block-size:44px;
  color:var(--fg);font:500 15px/1.4 Rubik,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;direction:rtl;
  border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
- &[data-pending]{visibility:hidden}
  &:hover{color:var(--gold)}
  &:focus-visible{outline:3px solid var(--fg)!important;outline-offset:2px}
  & svg{flex:none}
-}
-#root .sod29-root.royal-shell .rs-room {
- & svg{inline-size:22px;block-size:22px;color:var(--gold)}
- @media(min-width:1251px){padding-inline:8px!important}
- @media(max-width:1250px){& span:not(:has(svg)){display:none}}
- @media(max-width:1050px){display:none!important}
 }
 @media(max-width:350px){#root .sod29-root.royal-shell[data-entry=yes] .sod29-header .rs-die{display:none}} /* the large crown of the Home needs the whole middle */
 #root .sod29-root.royal-shell .rs-die[data-turning] svg {animation:rsDie .52s cubic-bezier(.22,.68,.23,1)}
