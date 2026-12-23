@@ -118,7 +118,7 @@
   filter:drop-shadow(0 10px 26px color-mix(in srgb,black 42%,transparent));
 }
 :is([data-theme-2029="light"],[data-theme-2029="parchment"]) .sod29-reading-post[data-post-gate]:not([data-post-character="matrix"]) .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy>h1{
-  color:var(--rg-gold);background-image:linear-gradient(180deg,var(--rg-shine) 8%,color-mix(in srgb,var(--rg-gold) 86%,goldenrod) 58%,var(--rg-deep));filter:none;
+  color:color-mix(in srgb,var(--rg-gold) 74%,black);background-image:linear-gradient(180deg,color-mix(in srgb,var(--rg-gold) 86%,black) 8%,color-mix(in srgb,var(--rg-gold) 74%,black) 58%,color-mix(in srgb,var(--rg-gold) 62%,black));filter:none;
 }
 .sod29-reading-post[data-post-gate] .sod29-reading-hero{--rg-title:clamp(29px,2.1vw + 18px,48px)}
 .sod29-reading-post[data-post-gate] .sod29-reading-hero[data-title-scale="xl"]{--rg-title:clamp(40px,2.9vw + 28px,68px)}
