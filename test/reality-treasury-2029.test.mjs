@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   TREASURY_TOPICS_2029, buildTreasuryDocs2029, familyFromEdges2029, familyMatch2029, filterTreasury2029,
-  topicMatch2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029, treasuryGate2029, treasuryYears2029,
+  headingDates2029, imageDate2029, topicMatch2029, treasuryAdvancedCount2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029,
+  treasuryGate2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../src/lib/research/realityTreasury2029.js";
 
 const lotto = TREASURY_TOPICS_2029.find((t) => t.key === "lotto");
@@ -34,14 +35,58 @@ test("hidden, unpublished and paid rows never enter; one file in two galleries i
   assert.deepEqual(docs[0].primaries, [45]);
 });
 
-test("date states its basis; an upload-folder month is never shown as a date", () => {
-  assert.equal(treasuryDate2029(row("a", { name: "עדכון 4.10.2017", occurred_at: "2017-07-01" })).label, "04.10.2017");
-  const archive = treasuryDate2029(row("b", { occurred_at: "2017-07-01", date_derived: "path" }));
-  assert.deepEqual([archive.label, archive.year], ["", null]);
-  assert.equal(treasuryDate2029(row("e", { occurred_at: "2017-07-01" })).year, null);
-  assert.equal(treasuryDate2029(row("f", { occurred_at: "2021-03-04", date_derived: "name" })).label, "04.03.2021");
-  assert.equal(treasuryDate2029(row("c", { source: "update", occurred_at: "2026-12-16" })).basis, "תאריך האירוע");
-  assert.equal(treasuryDate2029(row("d")).year, null);
+test("the authored date wins; upload folder, arrival and stream times are never a date", () => {
+  const on = (extra, more) => { const d = treasuryDate2029(row("a", extra), more); return [d.label, d.year, d.basis]; };
+  assert.deepEqual(on({ name: "עדכון 4.10.2017", occurred_at: "2017-07-01" }), ["04.10.2017", "2017", "התאריך שנרשם בכותרת"]);
+  // כותרת גוברת גם על תאריך האירוע השמור, גם כשהנוסח חופשי וגם כשהיא חוזרת על מועד ההקפצה.
+  assert.equal(on({ name: "עדכון 18-7-24 נוספו 2 תמונות", source: "update", occurred_at: "2024-07-01" })[0], "18.07.2024");
+  assert.equal(on({ name: "תמונה שצולמה ב 28/8/2019" })[0], "28.08.2019");
+  assert.equal(on({ name: "עדכון 8/6/2021 נוספה תמונה #הקפצה ב26.1.22" })[0], "08.06.2021");
+  assert.equal(on({ description: "11/08/2019 03:45 מסר מספר 279" }, { ocrText: "פורסם: 01.02.19" })[2], "התאריך שנרשם בראש התיאור");
+  assert.equal(on({ source: "update", occurred_at: "2026-12-16" })[2], "תאריך האירוע");
+  for (const archive of [{ occurred_at: "2017-07-01" }, { occurred_at: "2017-07-01", date_derived: "path" }, { occurred_at: "2021-03-04", date_derived: "name" },
+    { source: "update", occurred_at: "2024-07-01", date_derived: "path" }, { created_at: "2026-06-12T10:00:00Z", stream_at: "2026-06-23T10:00:00Z" }])
+    assert.deepEqual(on(archive), ["", null, null]);
+  // תאריך שלא קיים בלוח אינו מתוקן, ושנה שלא נרשמה אינה מומצאת.
+  assert.deepEqual(on({ name: "עדכון 20.30.2017" }), ["", null, null]);
+  assert.deepEqual(on({ name: "עדכון 19.6", occurred_at: "2016-06-01" }).slice(0, 2), ["19.06", null]);
+});
+
+test("a date inside the picture counts only when it is single, and never a forum join date", () => {
+  assert.equal(imageDate2029("תוצאות הגרלה מס' 3058\nמתאריך 22/09/2018 | 23:14"), "2018-09-22");
+  assert.equal(imageDate2029("Mr W\nחבר מתאריך 31.1.17\n31879 הודעות, 296 מדרגים"), null);
+  assert.equal(imageDate2029("29.6.13 · 222 נקודות\n25610 הודעות\nפורסם: 30.11.21 , 08:10"), "2021-11-30");
+  assert.equal(imageDate2029("פורסם 20.10.22, עודכן 21.10.22"), null);
+  assert.equal(imageDate2029("זום 14:12 ותוצאה 3-2, מחיר 1.4.5"), null);
+  const date = treasuryDate2029(row("a"), { ocrText: "פורסם: 05.10.20 11:25" });
+  assert.deepEqual([date.label, date.inImage], ["05.10.2020", true]);
+});
+
+test("an update heading dates exactly the pictures it counted, from the same period only", () => {
+  const at = (id, ordering, extra) => row(id, { ordering, occurred_at: "2020-03-01", ...extra });
+  const found = headingDates2029([
+    at("h1", 0, { name: "עדכון 25/3/2020 התקבלו 3 מסרים חדשים" }), at("h2", 1), at("old", 2, { occurred_at: "2015-12-01" }), at("beyond", 3),
+    at("open", 4, { name: "עדכון 20/3/2020" }), at("open2", 5),
+    at("undated", 6, { name: "עדכון ערב פסח נוספו 2 תמונות" }), at("undated2", 7),
+    at("elsewhere", 1, { gallery_id: "g2" }),
+  ]);
+  assert.deepEqual([...found].map(([id, iso]) => [short(id), iso]), [["h2", "2020-03-25"]]);
+});
+
+test("a topic is a gate over its own stored pictures, counted once per document", () => {
+  const docs = buildTreasuryDocs2029({ gals: [gallery, second], imgs: [row("t1"), row("t2"),
+    row("t1copy", { gallery_id: "g2", wp_gallery_id: 8, image_url: "https://x.test/t1.jpg", name: "עדכון 1.2.2020" })] });
+  const cards = [{ slug: "eliyahu", title: "אליהו הנביא — 120", numbers: [120], image_ids: [uid("t1copy"), uid("t1")] },
+    { slug: "empty", title: "424 — משיח בן דוד", numbers: [424], image_ids: [] }];
+  assert.deepEqual(treasuryTopicGates2029(docs, cards), [{ slug: "eliyahu", title: "אליהו הנביא — 120", value: 120, short: "אליהו הנביא", count: 1 }]);
+  const result = filterTreasury2029(docs, treasuryFilters2029("card=eliyahu"), { cards });
+  assert.deepEqual(result.items.map((d) => [short(d.id), d.date.label]), [["t1", "01.02.2020"]]);
+  assert.equal(filterTreasury2029(docs, treasuryFilters2029("card=missing"), { cards }).items.length, 0);
+});
+
+test("the filter button counts only what the panel holds", () => {
+  assert.equal(treasuryAdvancedCount2029(treasuryFilters2029("family=14&topic=lotto&view=river")), 0);
+  assert.equal(treasuryAdvancedCount2029(treasuryFilters2029("family=14&wide=1&year=2024&from=2024-01-01&to=2024-02-01")), 3);
 });
 
 test("core family match is stored value, family gallery or tag; a mere mention needs the wide switch", () => {
