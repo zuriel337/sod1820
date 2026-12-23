@@ -187,13 +187,14 @@
    & .rf-number .rf-emblem h1{font-size:min(17vw,calc(98vw / var(--digits)))!important}
  }
 }
-#root .royal-shell .sod29-content:has(>[data-fusion-page]) {padding-top:0!important}
+/* The address decides, not the content: the page keeps the same width while its number is still loading. */
+#root .royal-shell:is(.number-page-route,:has(.sod29-content>[data-fusion-page])) .sod29-content {padding-top:0!important}
 @media(min-width:1100px){
- #root .royal-shell .sod29-main-stage:has([data-fusion-page]){grid-template-columns:minmax(0,1fr) 286px!important;gap:12px!important}
- #root .royal-shell .sod29-content:has(>[data-fusion-page]){padding-inline:12px!important;margin:0!important;width:100%!important;max-width:100%!important}
+ #root .royal-shell:is(.number-page-route,:has(.sod29-main-stage [data-fusion-page])) .sod29-main-stage{grid-template-columns:minmax(0,1fr) 286px!important;gap:12px!important}
+ #root .royal-shell:is(.number-page-route,:has(.sod29-content>[data-fusion-page])) .sod29-content{padding-inline:12px!important;margin:0!important;width:100%!important;max-width:100%!important}
 }
 @media(min-width:1100px){
- #root .royal-shell.closed-shell .sod29-main-stage:has([data-fusion-page]){padding-inline-start:18px!important}
+ #root .royal-shell.closed-shell:is(.number-page-route,:has(.sod29-main-stage [data-fusion-page])) .sod29-main-stage{padding-inline-start:18px!important}
 }
 #root .royal-shell [data-fusion-page]{
  & .rf-match{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);overflow-wrap:anywhere}

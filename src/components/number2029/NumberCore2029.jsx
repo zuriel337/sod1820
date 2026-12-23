@@ -137,7 +137,7 @@ function MethodInspector({
       <div className="sod29-number-method-raziel-mini">
         <div className="orb" aria-hidden="true"><i /></div>
         <div>
-          <span>RAZIEL MICRO · אותו רזיאל</span>
+          <span>רזיאל</span>
           <strong>✦ <GemExpression2029 phrase={projection.expression} value={method.computedValue} method={method.methodKey} /> · {publicMethodLabel(method)} → <GemValue2029 value={method.computedValue} phrase={projection.expression} method={method.methodKey}>{method.computedValue ?? "—"}</GemValue2029></strong>
           <p>{raziel?.text || "אפשר להסביר את השיטה, להשוות אותה לשיטות אחיות או לבחור את הצעד המחקרי הבא."}</p>
         </div>
@@ -152,7 +152,7 @@ function MethodInspector({
 
     {tab === "worlds" ? <div role="tabpanel" id={`${inspectorId}-panel`} aria-labelledby={`${inspectorId}-worlds`} className="sod29-number-method-inspector-pane">
       {worlds.length ? <>
-        <p>עולמות המחקר המחוברים כרגע ל־Root {projection.root}. הם הקשר/Projection — לא תוצאה של השיטה עצמה.</p>
+        <p>עולמות המחקר המחוברים כרגע למספר {projection.root}. הם הקשר למספר, לא תוצאה של השיטה.</p>
         <div className="sod29-number-core2029-world-grid">
           {worlds.slice(0, 8).map((world) => <article key={world.label}>
             <span>{world.count || 0} פריטים</span>
@@ -160,7 +160,7 @@ function MethodInspector({
             {world.samples?.length ? <small>{world.samples.slice(0, 2).join(" · ")}</small> : null}
           </article>)}
         </div>
-      </> : <div className="sod29-number-core2029-note">אין כרגע עולם מחקר זמין ל־Root הזה.</div>}
+      </> : <div className="sod29-number-core2029-note">אין כרגע עולם מחקר זמין למספר הזה.</div>}
     </div> : null}
   </div>;
 }
@@ -450,7 +450,7 @@ export default function NumberCore2029({
             compact
           /> : null}
         </div>
-        <small>Root {root} · השיטה הפעילה משנה את התוצאה, לא את זהות הביטוי</small>
+        <small>מספר הדף {root} · השיטה הפעילה משנה את התוצאה, לא את הביטוי</small>
       </div>
       <div className="sod29-number-v10-root sod29-number-core2029-root">
         <small>המספר</small>
@@ -627,14 +627,14 @@ export default function NumberCore2029({
       <header className="sod29-number-v10-stage-head">
         <div className={crossingFocusActive ? "is-crossing-focus" : ""} data-experience-state={crossingFocusActive ? "crossing-focus" : "number-result"}>
           {crossingFocusActive && stageCrossing ? <>
-            <span>הצלבה נסתרת · פוקוס פעיל</span>
+            <span>הצלבה נסתרת · הבחירה הפעילה</span>
             <strong>{exprControl(projection.expression || root, stageRoot)} <em>↔</em> <GemExpression2029 phrase={stageCrossing.partner} value={stageRoot} method={activeMethodKey}>{stageCrossing.partner}</GemExpression2029></strong>
             <div className="sod29-number-v10-stage-cross-methods">
               {stageCrossing.methods.slice(0, 4).map((method) => <b key={method.methodKey}>
                 <CrossingMethodLine expression={projection.expression || root} partner={stageCrossing.partner} method={method} label={publicMethodLabel(method)} phrase={hasActivePhrase} />
               </b>)}
             </div>
-            <small>Root {stageRoot} נשאר העוגן · הפוקוס בלבד השתנה</small>
+            <small>המספר {stageRoot} נשאר מספר הדף · רק הבחירה השתנתה</small>
             <button type="button" className="sod29-number-v10-focus-reset" data-experience-action="crossing-focus-reset" onClick={() => setFocusedCrossingPartner(null)}>חזור ל־{stageRoot}</button>
           </> : <>
             <span>{publicMethodLabel(active)} · התוצאה הפעילה</span>

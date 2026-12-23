@@ -685,7 +685,7 @@ function ReaderDrawer({
     </form>
 
     {dataState.loading || profileState.loading ? <div className="sod29-number-drawer-status">מחבר את ליבת המספר…</div> : null}
-    {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
+    {dataState.error ? <div className="sod29-number-drawer-status error">המספר לא נטען כרגע. אפשר לנסות שוב.</div> : null}
     {profileState.error ? <div className="sod29-number-drawer-status error">השיטות לא נטענו כרגע מהמנוע הקנוני.</div> : null}
 
     {surfaceMode === "focus" && clean(expression) && (traceNumber(activeResult) != null) ? <div role="group" aria-label="מיקוד הביטוי הנבחר" className="sod29-surface-context-expression sod29-number-drawer-identity"><span>{clean(expression)}</span><small>{selectedProfile?.displayLabel || selectedProfile?.methodKey || clean(selectedMethodKey)}</small><b>{Number(activeResult)}</b></div> : null}

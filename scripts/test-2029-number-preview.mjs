@@ -92,7 +92,7 @@ assert.match(livingWorld, /sectionLabel: "ציר הזמן"/);
 assert.match(livingWorld, /sourceLabel: "ציר הזמן"/);
 assert.equal(livingWorld.includes("ציר ההתגלות"), false, "Number timeline must describe provenance discovery time, not imply an event timeline");
 assert.match(page, /verseGematriaRows/);
-assert.match(core, /RAZIEL MICRO/);
+assert.doesNotMatch(core, /RAZIEL MICRO|ל־Root|Projection —/, "the number page speaks to its reader, not to a developer");
 assert.match(core, /סולם האפס/);
 assert.match(core, /הצלבה נסתרת/);
 assert.match(core, /השיטה שבחרתם/);
@@ -287,7 +287,7 @@ assert.equal(livingWorld.includes("sod29-lw-search"), false, "Living Number must
 assert.equal(core.includes("Premium runtime"), false, "public NumberCore must not expose implementation entitlement copy");
 assert.match(core, /data-experience-action="crossing-focus"/);
 assert.match(core, /data-experience-action="crossing-focus-reset"/);
-assert.match(core, /Root \{stageRoot\} נשאר העוגן/);
+assert.match(core, /המספר \{stageRoot\} נשאר מספר הדף/);
 assert.match(core, /זהו כיסוי חומר, לא ציון אמת/);
 
 const independentCross = deriveLeadingCrossing({
