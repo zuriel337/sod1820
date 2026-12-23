@@ -1,7 +1,7 @@
 // Owner preview of the Royal Foundation library (337, package 16): the real 2029 app with one ordinary page (/start) replaced by the library.
 // Not used by any product build. The output is self-contained and hash-routed, so it can sit on a static host.
 //   npx vite build --config scripts/royal-foundation-preview.vite.config.mjs
-import { copyFileSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import base from "../vite.config.js";
@@ -11,11 +11,24 @@ const LIBRARY = resolve(root, "src/components/foundation2029/RoyalFoundationLibr
 // Named files only. The private lab documents in public/royal337 (*.html) are never part of it.
 const ASSETS = ["royal337", "brand/2029", "fonts"].flatMap(dir => readdirSync(resolve(root, "public", dir)).filter(name => /\.(webp|svg|png|woff2|ttf)$/.test(name)).map(name => `${dir}/${name}`));
 
+// The owner's private copy adds pictures and links of the sessions' private design pages. They live outside the repository: LIBRARY_PRIVATE=<folder with media.json and pics/*.webp>.
+const PRIVATE = process.env.LIBRARY_PRIVATE ? resolve(process.env.LIBRARY_PRIVATE) : null;
+const media = PRIVATE && existsSync(resolve(PRIVATE, "media.json")) ? JSON.parse(readFileSync(resolve(PRIVATE, "media.json"), "utf8")) : { night: [], parts: {} };
+
+// Pictures travel in a few packs (one for each group of parts), so a visitor to the preview loads only what is on screen.
+const census = JSON.parse(readFileSync(resolve(root, "docs/reviews/royal-foundation-library-337-20261223/census.json"), "utf8"));
+function packs() {
+  const at = {}; for (const [room] of media.night) for (const size of ["d", "m"]) for (const look of ["today", "sapphire"]) at[`night-${room}-${look}-${size}`] = `night-${room}-${size}`;
+  for (const item of census) { const own = media.parts[item.id]; for (const name of own ? [...own.today, ...own.alts.map(alt => alt.pic)] : []) if (name) at[name] ??= item.group; }
+  return at;
+}
+
 const libraryPreview = {
   name: "royal-foundation-preview",
   enforce: "pre",
   transformIndexHtml: { order: "pre", handler: html => html.replace("/src/main2029.jsx", "/src/components/foundation2029/previewEntry.jsx") },
   resolveId(source, importer) {
+    if (source === "virtual:library-private") return "\0library-private";
     // The app inside the site's own palette provider, so the owner can switch the shared parts between today's Night surfaces and the proposal.
     if (source === "./App2029.jsx" && importer?.endsWith("/src/main2029.jsx")) return "\0library-app";
     if (!importer?.endsWith("/src/App2029.jsx")) return null;
@@ -25,6 +38,7 @@ const libraryPreview = {
     return /^\.\/pages\/.*\.jsx$/.test(source) ? "\0library-other-room" : null;
   },
   load(id) {
+    if (id === "\0library-private") return `export const NIGHT_ROOMS = ${JSON.stringify(media.night)}; export const PART_MEDIA = ${JSON.stringify(media.parts)}; export const PACKS = ${JSON.stringify(packs())};`;
     if (id === "\0library-app") return `import { createElement } from "react";
       import App from ${JSON.stringify(resolve(root, "src/App2029.jsx"))};
       import { Palette2029Provider } from ${JSON.stringify(resolve(root, "src/lib/palette2029.js"))};
@@ -38,6 +52,10 @@ const libraryPreview = {
     return id === "\0library-other-room" ? { code: "export default () => null;", syntheticNamedExports: true } : null;
   },
   writeBundle({ dir }) {
+    const at = PRIVATE ? packs() : {}, out = {};
+    for (const [name, pack] of Object.entries(at)) (out[pack] ??= {})[name] = readFileSync(resolve(PRIVATE, "pics", `${name}.webp`)).toString("base64");
+    if (Object.keys(out).length) mkdirSync(resolve(dir, "pics"), { recursive: true });
+    for (const [pack, files] of Object.entries(out)) writeFileSync(resolve(dir, "pics", `${pack}.json`), JSON.stringify(files));
     for (const file of ASSETS) { mkdirSync(dirname(resolve(dir, file)), { recursive: true }); copyFileSync(resolve(root, "public", file), resolve(dir, file)); }
     // A static host serves the folder at an unknown depth: the site's absolute asset addresses become relative ones.
     const relative = (text, prefix) => text.replace(/(["'(`])\/(royal337|brand|fonts)\//g, `$1${prefix}$2/`);

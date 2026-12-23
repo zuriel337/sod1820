@@ -64,3 +64,21 @@ test("the library draws every part, and no product file reaches it", () => {
     assert.doesNotMatch(read(file), /foundation2029\/|royalFoundationRegistry2029|royal-foundation-preview/, relative(root, join(root, file)));
   }
 });
+
+test("the census is complete, neutral text: every part has a verdict and advice, and no private link or picture is in the repository", () => {
+  const census = JSON.parse(read("docs/reviews/royal-foundation-library-337-20261223/census.json")), text = JSON.stringify(census);
+  assert.ok(census.length >= 70); assert.equal(new Set(census.map(item => item.id)).size, census.length);
+  for (const item of census) {
+    assert.ok(["upgrade", "owner-choice", "keep", "retire-candidate"].includes(item.verdict), item.id); assert.ok(item.name && item.room && item.advice && item.group, item.id);
+    if (item.verdict === "retire-candidate") assert.ok(item.keeps, `${item.id}: a retirement says what is kept`);
+  }
+  assert.doesNotMatch(text, /claude\.ai|https?:|"artifact"|@[\w-]+\.\w/);
+  for (const name of ["RoyalCensus2029.jsx", "RoyalNight2029.jsx"]) assert.doesNotMatch(read(HOME + name), /artifact\/\w{20}/);
+});
+
+test("the engine steps shown beside the census add up to their own verified result", () => {
+  for (const [key, item] of Object.entries(JSON.parse(read("docs/reviews/royal-foundation-library-337-20261223/engine-steps.json")))) {
+    const step = item.steps, sum = item.trace_kind === "LETTER_LEDGER" ? step.reduce((total, row) => total + row.contribution, 0) : step.reduce((total, row) => total + (row.pairs ? row.pairs.reduce((a, pair) => a + pair.difference, 0) : row.steps.reduce((a, part) => a + part.prefix_subtotal, 0)), 0);
+    assert.equal(sum, item.result, key); assert.equal(item.verification.parity, true, key);
+  }
+});

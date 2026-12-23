@@ -3,7 +3,7 @@
 /* THE PROPOSAL (nightProposal2029.js), shown only here. Two follow-ups that the new surfaces would need in their owners: a lighter gold wash (royal2029.css),
    and the literal brown that systemFrame2029-topbar-crown.css still writes on the time ribbon. */
 .sod29-root[data-rfl-proposal] .r29{--r29-wash:4%;--r29-wash-open:9%}
-.sod29-root[data-rfl-proposal] .sod29-discovery-ticker{--s29-panel:#0b1b3e!important;--s29-panel-soft:#122650!important}
+.sod29-root[data-rfl-proposal] .sod29-discovery-ticker{--s29-panel:#0a1633!important;--s29-panel-soft:#0f2045!important}
 
 .rfl{--rfl-gold:var(--s29-brand-gold);--rfl-line:color-mix(in srgb,var(--rfl-gold) 34%,transparent);display:grid;gap:clamp(56px,8vw,104px);max-inline-size:1180px;margin-inline:auto;padding-block-end:96px;
   color:var(--s29-ink);font-family:var(--s29-font-body);font-size:17px;line-height:1.65;text-align:start}

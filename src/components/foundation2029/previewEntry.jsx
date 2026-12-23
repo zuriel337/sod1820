@@ -4,7 +4,7 @@ if (!location.hash.startsWith("#/start")) history.replaceState(null, "", "#/star
 try { localStorage.setItem("sod2029:install-offer", "closed"); } catch { /* storage is optional */ }
 window.addEventListener("click", event => {
   const link = event.target.closest?.("a[href]");
-  if (!link || event.defaultPrevented) return;
+  if (!link || event.defaultPrevented || link.href.startsWith("https://claude.ai/artifact/")) return;
   event.preventDefault(); event.stopPropagation();
   let note = document.getElementById("rfl-preview-note");
   if (!note) {

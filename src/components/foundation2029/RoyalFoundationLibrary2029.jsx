@@ -25,15 +25,22 @@ import { MOTION } from "../../lib/designTokens.js";
 import { buildPublicTimeline } from "../../lib/research/timeline2029.js";
 import { ACTIONS, COLOR_ROLES, FOUNDATION_PARTS, ROOMS, STATES, WORLD_SYSTEMS } from "../experience2029/royalFoundationRegistry2029.js";
 import { setNightProposal, useNightProposal } from "./nightProposal2029.js";
+import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
+import { gematriaTraceToFinding } from "../../lib/research/gematriaTrace.js";
+import ENGINE_STEPS from "../../../docs/reviews/royal-foundation-library-337-20261223/engine-steps.json";
+import RoyalCensus2029 from "./RoyalCensus2029.jsx";
+import RoyalNight2029 from "./RoyalNight2029.jsx";
 import "../experience2029/royal2029.css";
 import "../experience2029/personalArea2029.css";
 import "./royalFoundationLibrary2029.css";
+import "./royalCensus2029.css";
 
 const PART = Object.fromEntries(FOUNDATION_PARTS.map(item => [item.id, item]));
 const ART = import.meta.glob("../../../docs/reviews/royal-foundation-library-337-20261223/art/*.webp", { eager: true, query: "?url", import: "default" });
 const art = name => ART[`../../../docs/reviews/royal-foundation-library-337-20261223/art/${name}.webp`] || null;
 
 const SECTIONS = [
+  ["night", "לילה בספיר"], ["census", "מפקד הרכיבים"],
   ["colors", "צבעים"], ["symbols", "סמלים"], ["gems", "אבני חן"], ["actions", "פעולות"], ["parts", "רכיבים"],
   ["materials", "חומרים"], ["windows", "חלוניות"], ["moves", "מעברים"], ["rooms", "החדרים"], ["world", "מערכות העולם"],
 ];
@@ -313,6 +320,26 @@ function World() {
   </Section>;
 }
 
+// ─── the parts of today that can stand alone inside the census. The steps are the engine's own (gematria_method_trace, 23.12.2026), kept in engine-steps.json ───
+const STEPS = Object.fromEntries(Object.entries(ENGINE_STEPS).map(([key, value]) => [key, gematriaTraceToFinding(value, { inputText: "משיח" })?.projection?.dimensions?.trace || null]));
+function MethodStages({ start = "רגיל", keys = Object.keys(ENGINE_STEPS) }) {
+  const [key, setKey] = useState(start);
+  return <><div className="rfl-tabs" role="group" aria-label="שיטה">{keys.map(name => <button key={name} type="button" aria-pressed={key === name} onClick={() => setKey(name)}>{name}</button>)}</div>
+    <SpatialMethodStage2029 key={key} expression="משיח" methodKey={key} trace={STEPS[key]} expectedValue={ENGINE_STEPS[key].result} depth="S2" /></>;
+}
+const Symbols9 = () => <ul className="rfl-methods" aria-label="סמלי השיטות">{METHODS.map(name => <li key={name} data-rf-method={name} className="rf-pair"><i aria-hidden="true"><MethodSymbol methodKey={name} /></i><span>{name}</span></li>)}</ul>;
+const Rings = () => { const [ring, setRing] = useState("פוסטים"); return <ResearchOrbit2029 home={{ label: "העולם", displayLabel: "העולם", current: false }} items={RINGS.map(label => ({ label, key: label, current: ring === label }))} onSelect={item => setRing(item.key || "פוסטים")} />; };
+const LIVE = {
+  "gem-method-symbols": () => <Symbols9 />, "method-stones": () => <Symbols9 />,
+  "gem-method-stage": () => <MethodStages />, "method-display": () => <MethodStages />, "gem-milui": () => <MethodStages start="מילוי" keys={["מילוי"]} />, "gem-triangles": () => <MethodStages start="קדמי" keys={["קדמי", "ריבוע"]} />,
+  "clickable-gematria": () => <GemEquation2029 phrase="משיח" value={358} method="רגיל" />,
+  "number-opening": () => <div className="rfl-sky"><NumberSky number={358} /><b>358</b></div>,
+  "discovery-timeline": () => <Timeline2029 rows={TIMES} surface="number" />,
+  "relation-graph": () => <Rings />, "relations-graph": () => <Rings />,
+  "els-home-entrance": () => <div className="rfl-matrix"><ElsRotatingMatrixCard2029 /></div>,
+  "action-row": () => <ShareActions type="page" url="https://www.sod1820.co.il/" title="SOD1820" variant="icon" force />,
+};
+
 function Library() {
   const [room, setRoom] = useState(null), proposal = useNightProposal(), theme = useThemePreset();
   useRoomLight(room);
@@ -327,6 +354,8 @@ function Library() {
     <div className="rfl-top"><nav className="rfl-nav" aria-label="חלקי הספרייה">{SECTIONS.map(([id, name]) => <button key={id} type="button" onClick={() => goTo(id)}>{name}</button>)}</nav>
       <p>{shared} רכיבים משותפים, {FOUNDATION_PARTS.length - shared} צורות של חדרים</p>
       {theme === "dark" ? <p className="rfl-note">{proposal ? "עכשיו רואים את ההצעה: אותם רכיבים, בחומר הכחול של הארמון. שום דבר לא הוחל באתר." : "הרכיבים המשותפים עדיין צבועים בחום של העיצוב הקודם. אפשר לראות אותם גם בחומר הכחול של הארמון."} <button type="button" className="r29-btn is-quiet" onClick={() => setNightProposal(!proposal)}>{proposal ? "להחזיר את היום" : "להראות את ההצעה"}</button></p> : null}</div>
+    <Section id="night" title="לילה: היום מול ספיר כהה" lead="אותם חדרים, אותו תוכן. גוררים את הקו ורואים מה מתחלף מחום לכחול. אושר עקרונית, ולא הוחל באתר."><RoyalNight2029 theme={theme} /></Section>
+    <Section id="census" title="מפקד הרכיבים" lead="כל רכיב שעוצב: מה יש היום, מה כבר נבנה במקומו, ומה אני ממליץ. עיצובים שנדחו לא מוצגים."><RoyalCensus2029 live={LIVE} theme={theme} /></Section>
     <Colors room={room} proposal={proposal} /><Symbols /><Gems /><Actions /><Parts /><Materials /><Windows /><Moves /><Rooms room={room} setRoom={setRoom} /><World />
   </div>;
 }

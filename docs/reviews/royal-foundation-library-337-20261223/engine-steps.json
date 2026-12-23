@@ -1,0 +1,324 @@
+{
+ "רגיל": {
+  "input": "משיח",
+  "steps": [
+   {
+    "index": 1,
+    "scope": "letter",
+    "token": "מ",
+    "position": 1,
+    "transform": "identity",
+    "base_value": 40,
+    "contribution": 40,
+    "running_subtotal": 40
+   },
+   {
+    "index": 2,
+    "scope": "letter",
+    "token": "ש",
+    "position": 2,
+    "transform": "identity",
+    "base_value": 300,
+    "contribution": 300,
+    "running_subtotal": 340
+   },
+   {
+    "index": 3,
+    "scope": "letter",
+    "token": "י",
+    "position": 3,
+    "transform": "identity",
+    "base_value": 10,
+    "contribution": 10,
+    "running_subtotal": 350
+   },
+   {
+    "index": 4,
+    "scope": "letter",
+    "token": "ח",
+    "position": 4,
+    "transform": "identity",
+    "base_value": 8,
+    "contribution": 8,
+    "running_subtotal": 358
+   }
+  ],
+  "result": 358,
+  "semantics": {
+   "per_word_reset": null,
+   "order_sensitive": false,
+   "final_letter_sensitive": false,
+   "word_boundary_sensitive": false,
+   "full_phrase_continuation": null
+  },
+  "method_key": "רגיל",
+  "provenance": {
+   "engine": "gematria",
+   "function": "fn_ragil",
+   "method_version": 1
+  },
+  "trace_kind": "LETTER_LEDGER",
+  "dependencies": null,
+  "verification": {
+   "parity": true,
+   "trace_value": 358,
+   "canonical_value": 358
+  },
+  "execution_kind": "sql_function",
+  "method_version": 1,
+  "mathematical_family": "base_additive"
+ },
+ "מילוי": {
+  "input": "משיח",
+  "steps": [
+   {
+    "index": 1,
+    "scope": "letter",
+    "token": "מ",
+    "position": 1,
+    "transform": "identity",
+    "base_value": 80,
+    "contribution": 80,
+    "running_subtotal": 80
+   },
+   {
+    "index": 2,
+    "scope": "letter",
+    "token": "ש",
+    "position": 2,
+    "transform": "identity",
+    "base_value": 360,
+    "contribution": 360,
+    "running_subtotal": 440
+   },
+   {
+    "index": 3,
+    "scope": "letter",
+    "token": "י",
+    "position": 3,
+    "transform": "identity",
+    "base_value": 20,
+    "contribution": 20,
+    "running_subtotal": 460
+   },
+   {
+    "index": 4,
+    "scope": "letter",
+    "token": "ח",
+    "position": 4,
+    "transform": "identity",
+    "base_value": 418,
+    "contribution": 418,
+    "running_subtotal": 878
+   }
+  ],
+  "result": 878,
+  "semantics": {
+   "per_word_reset": null,
+   "order_sensitive": false,
+   "final_letter_sensitive": false,
+   "word_boundary_sensitive": false,
+   "full_phrase_continuation": null
+  },
+  "method_key": "מילוי",
+  "provenance": {
+   "engine": "gematria",
+   "function": "fn_miluy",
+   "method_version": 1
+  },
+  "trace_kind": "LETTER_LEDGER",
+  "dependencies": null,
+  "verification": {
+   "parity": true,
+   "trace_value": 878,
+   "canonical_value": 878
+  },
+  "execution_kind": "sql_function",
+  "method_version": 1,
+  "mathematical_family": "base_additive"
+ },
+ "קדמי": {
+  "input": "משיח",
+  "steps": [
+   {
+    "index": 1,
+    "scope": "letter",
+    "token": "מ",
+    "position": 1,
+    "transform": "identity",
+    "base_value": 145,
+    "contribution": 145,
+    "running_subtotal": 145
+   },
+   {
+    "index": 2,
+    "scope": "letter",
+    "token": "ש",
+    "position": 2,
+    "transform": "identity",
+    "base_value": 1095,
+    "contribution": 1095,
+    "running_subtotal": 1240
+   },
+   {
+    "index": 3,
+    "scope": "letter",
+    "token": "י",
+    "position": 3,
+    "transform": "identity",
+    "base_value": 55,
+    "contribution": 55,
+    "running_subtotal": 1295
+   },
+   {
+    "index": 4,
+    "scope": "letter",
+    "token": "ח",
+    "position": 4,
+    "transform": "identity",
+    "base_value": 36,
+    "contribution": 36,
+    "running_subtotal": 1331
+   }
+  ],
+  "result": 1331,
+  "semantics": {
+   "per_word_reset": null,
+   "order_sensitive": false,
+   "final_letter_sensitive": false,
+   "word_boundary_sensitive": false,
+   "full_phrase_continuation": null
+  },
+  "method_key": "קדמי",
+  "provenance": {
+   "engine": "gematria",
+   "function": "kadmi_calc",
+   "method_version": 1
+  },
+  "trace_kind": "LETTER_LEDGER",
+  "dependencies": null,
+  "verification": {
+   "parity": true,
+   "trace_value": 1331,
+   "canonical_value": 1331
+  },
+  "execution_kind": "sql_function",
+  "method_version": 1,
+  "mathematical_family": "base_additive"
+ },
+ "מסתתר": {
+  "input": "משיח",
+  "steps": [
+   {
+    "word": "משיח",
+    "pairs": [
+     {
+      "difference": 260,
+      "left_value": 40,
+      "right_value": 300
+     },
+     {
+      "difference": 290,
+      "left_value": 300,
+      "right_value": 10
+     },
+     {
+      "difference": 2,
+      "left_value": 10,
+      "right_value": 8
+     }
+    ],
+    "letter_values": [
+     40,
+     300,
+     10,
+     8
+    ],
+    "word_subtotal": 552
+   }
+  ],
+  "result": 552,
+  "semantics": {
+   "per_word_reset": true,
+   "order_sensitive": true,
+   "final_letter_sensitive": false,
+   "word_boundary_sensitive": true,
+   "full_phrase_continuation": false
+  },
+  "method_key": "מסתתר",
+  "provenance": {
+   "engine": "gematria",
+   "function": "fn_misratar",
+   "method_version": 1
+  },
+  "trace_kind": "ADJACENT_DIFFERENCE",
+  "dependencies": null,
+  "verification": {
+   "parity": true,
+   "trace_value": 552,
+   "canonical_value": 552
+  },
+  "execution_kind": "sql_function",
+  "method_version": 1,
+  "mathematical_family": "adjacent_difference"
+ },
+ "ריבוע": {
+  "input": "משיח",
+  "steps": [
+   {
+    "word": "משיח",
+    "steps": [
+     {
+      "index": 1,
+      "token": "מ",
+      "base_value": 40,
+      "prefix_subtotal": 40
+     },
+     {
+      "index": 2,
+      "token": "ש",
+      "base_value": 300,
+      "prefix_subtotal": 340
+     },
+     {
+      "index": 3,
+      "token": "י",
+      "base_value": 10,
+      "prefix_subtotal": 350
+     },
+     {
+      "index": 4,
+      "token": "ח",
+      "base_value": 8,
+      "prefix_subtotal": 358
+     }
+    ],
+    "word_subtotal": 1088
+   }
+  ],
+  "result": 1088,
+  "semantics": {
+   "per_word_reset": true,
+   "order_sensitive": true,
+   "final_letter_sensitive": false,
+   "word_boundary_sensitive": true,
+   "full_phrase_continuation": false
+  },
+  "method_key": "ריבוע",
+  "provenance": {
+   "engine": "gematria",
+   "function": "fn_ribua",
+   "method_version": 1
+  },
+  "trace_kind": "CUMULATIVE_PREFIX",
+  "dependencies": null,
+  "verification": {
+   "parity": true,
+   "trace_value": 1088,
+   "canonical_value": 1088
+  },
+  "execution_kind": "sql_function",
+  "method_version": 1,
+  "mathematical_family": "cumulative_prefix_sum"
+ }
+}
