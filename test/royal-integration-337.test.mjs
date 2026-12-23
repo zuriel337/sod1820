@@ -70,6 +70,15 @@ test("Here rejects external, ambiguous, protected and self return addresses",()=
   for (const href of ["/topic/a#topic-source-x","/post/abc#record","/world?focus=context","/gematria?q=משיח","/els"])
     assert.equal(researchReturnTargets({returnTo:{href}},"/number/136").previous.href,href);
 });
+test("the World of a context returns by subject, because all its stations share one address",()=>{
+  const href="/world?focus=context", at=(id,rest)=>({href,label:id,subject:{type:"number",id},...rest});
+  const from=at("1820",{dimensions:{viewEntry:"a"}}), number={href:"/number/358"};
+  const views={read:(k,id)=>k==="via" && id==="a" && {href,previous:number}};
+  assert.deepEqual(researchReturnTargets({subject:{type:"number",id:"26"},returnTo:from},href,views),{previous:from,source:null});
+  assert.equal(researchReturnTargets({subject:{type:"number",id:1820},returnTo:from},href,views).previous,null,"the same subject is not a station back");
+  assert.equal(researchReturnTargets({subject:{type:"number",id:"26"},returnTo:{href}},href).previous,null,"an unknown subject is not guessed");
+  assert.equal(researchReturnTargets({subject:{type:"number",id:"26"},returnTo:{...from,href:"/topic/98"}},"/topic/98").previous,null,"elsewhere the address is the station");
+});
 test("the read-only review is guest-only and has no writing, AI or personal path UI",()=>{
   const shell=read("src/components/experience2029/SystemFrame2029.jsx");
   const here=read("src/components/experience2029/SurfaceContextRail2029.jsx").split("function RoyalHere(")[1];
