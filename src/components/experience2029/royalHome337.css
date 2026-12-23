@@ -461,7 +461,7 @@ html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#com
  background:radial-gradient(ellipse 34% 210px at 50% 350px,color-mix(in srgb,var(--city-ground) var(--city-halo,55%),transparent),transparent),
   linear-gradient(color-mix(in srgb,var(--city-ground) var(--city-veil,0%),transparent) 0 250px,var(--city-ground) 560px),
   var(--city) 50% 0/max(100%,var(--city-min,1440px)) auto no-repeat,var(--city-ground)!important}
-html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]):has(#community-new-chat) .wings.wings{--city-halo:80%;--city-veil:80%;opacity:1;mix-blend-mode:normal}
+html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]):has(#community-new-chat) .wings.wings{--city-halo:80%;--city-veil:94%;opacity:1;mix-blend-mode:normal}
 html[data-palace337][data-study=ink]:has(.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]) #community-new-chat),html[data-palace337][data-study=ink]:has(.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]) #community-new-chat) body{background:#07040e!important}
 html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]) .og29-rail :is(header span,time){color:var(--q-mid)!important}
 @media(max-width:600px){html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(#community-new-chat) .wings.wings{--city:url(/royal337/horizon-community-tall.webp);--city-min:0px}}
