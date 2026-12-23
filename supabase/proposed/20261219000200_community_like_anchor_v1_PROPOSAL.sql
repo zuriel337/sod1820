@@ -36,9 +36,13 @@ begin
     select e.received_at into v_ts from public.inbound_emails e where e.id = p_target_id::bigint;
     v_ok := v_ts is not null and exists (select 1 from public.community_mail_arrivals_v1(40, v_ts + interval '1 microsecond') a where a.id = p_target_id::bigint);
   elsif p_target_type = 'channel_update' and p_target_id ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then
-    v_ok := exists (select 1 from public.channel_updates c where c.id = p_target_id::uuid and c.status = 'live' and coalesce(c.page_only,false) = false
-                    and ((c.group_source_intake_public is true and c.held_at is null)
-                         or (c.channel = 'reality-code' and c.group_source_intake_public is false)));
+    -- Re-prove admission with the same readers the page shows (no second copy of the admission rules): a group message through its public
+    -- reader (which also covers its held/private/expired rules), a reality-code message as the page's own public read of that channel.
+    select c.created_at into v_ts from public.channel_updates c where c.id = p_target_id::uuid;
+    v_ok := v_ts is not null and (
+      exists (select 1 from public.community_group_source_arrivals_v1(40, v_ts + interval '1 microsecond') a where a.id = p_target_id::uuid)
+      or exists (select 1 from public.channel_updates c where c.id = p_target_id::uuid and c.status = 'live' and coalesce(c.page_only,false) = false
+                 and (c.expires_at is null or c.expires_at > now()) and c.channel = 'reality-code' and c.group_source_intake_public is not true));
   end if;
   if not v_ok then raise exception 'not found'; end if;
   perform pg_advisory_xact_lock(hashtextextended('like_anchor:' || p_target_type || ':' || p_target_id, 0));

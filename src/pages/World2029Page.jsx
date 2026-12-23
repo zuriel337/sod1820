@@ -111,6 +111,7 @@ const catalogLink = <Link className="sod29-action" to="/world?view=access">כל 
 
 const WorldNumberMaterial2029 = React.lazy(() => import("../components/research/NumberWorldMaterial2029.jsx"));
 const WorldFlightStory2029 = React.lazy(() => import("../components/research/WorldFlightStory2029.jsx"));
+const WorldRealm2029 = React.lazy(() => import("../components/research/WorldRealm2029.jsx"));
 const WorldPublicUpdates2029 = React.lazy(() => import("../components/research/WorldPublicUpdates2029.jsx"));
 const TopicConvergenceContent = React.lazy(() => import("../components/research/TopicConvergenceContent.jsx"));
 // Shown only in the Sources view; it also carries the elections seed bundle and its result-bundle engine.
@@ -1335,7 +1336,7 @@ function LiveWorldLanding({ research, shell, context }) {
     <WorldPublicSourceSubjects2029 peopleIndex={landing.contributors} filterTarget={filterTarget} />
   </React.Suspense>;
   return <>
-    {catalogLink}
+    {onStart ? <React.Suspense fallback={<div className="sod29-world-realm-hold" role="status">פותח את חדרי העולם…</div>}><WorldRealm2029 onSearch={searchFromOrbit} /></React.Suspense> : catalogLink}
     <nav className="sod29-section sod29-world-main-nav sod29-world-reading-target" id="world-orbit" tabIndex={-1} aria-label="עיון בעולם">
       <WorldOrbitFindings2029 showFindings={onStart || onRealityMap}
         searchOpen={orbitMenuOpen} onSearch={() => setOrbitMenuOpen((open) => !open)}>

@@ -61,6 +61,7 @@ returns bigint language sql stable security definer set search_path to 'public',
     select count(*) from public.research_contributions r
      where r.created_at > timestamptz '2026-10-31T07:40:40.267698+00:00'
        and r.status = 'approved' and r.deleted_at is null and r.thread_hidden_at is null
+       and r.research_state is distinct from 'like_anchor'   -- a technical like anchor (20261219000200) is not a message
        and (r.origin in ('community_2029','openweb','number','community')
             or (r.origin = 'els' and exists (select 1 from public.els_records e where e.id::text = r.target_id::text
                  and e.visibility = 'public' and (e.status = 'published' or e.self_published is true))))

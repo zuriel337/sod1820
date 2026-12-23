@@ -1,5 +1,6 @@
 -- ISOLATED TEST FIXTURE (scratch Postgres 16, synthetic data only, never production) for 20261219000200_community_like_anchor_v1_PROPOSAL.sql.
--- Stubs: auth.uid()/auth.jwt() read GUCs; community_mail_arrivals_v1 returns the ids in admitted_mail; the three counters carry the exact
+-- Stubs: auth.uid()/auth.jwt() read GUCs; community_mail_arrivals_v1 returns the ids in admitted_mail; channel_updates carries the live table's column
+-- names (held_at is a column of channel_update_group_proof, 23.12.2026) and community_group_source_arrivals_v1 returns the ids in admitted_group; the three counters carry the exact
 -- predicates the proposal patches. Load into an empty DB, then apply the proposal, then run the assertions in the review notes.
 create schema auth;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
@@ -12,9 +13,12 @@ create table research_contributions(id uuid primary key default gen_random_uuid(
 create table community_named_likes(contribution_id uuid references research_contributions(id) on delete cascade, user_id uuid references users(id) on delete cascade, primary key (contribution_id, user_id));
 create table inbound_emails(id bigint primary key, received_at timestamptz);
 create table admitted_mail(id bigint primary key);
-create table channel_updates(id uuid primary key, status text, page_only boolean, group_source_intake_public boolean, held_at timestamptz, channel text);
+create table channel_updates(id uuid primary key, status text, page_only boolean, group_source_intake_public boolean, channel text, created_at timestamptz not null default now(), expires_at timestamptz);
+create table admitted_group(id uuid primary key);
 create function community_mail_arrivals_v1(p_limit int default 20, p_before timestamptz default null) returns table(id bigint) language sql stable as $$
   select e.id from inbound_emails e join admitted_mail a on a.id = e.id where p_before is null or e.received_at < p_before order by e.received_at desc limit p_limit $$;
+create function community_group_source_arrivals_v1(p_limit int default 12, p_before timestamptz default null) returns table(id uuid) language sql stable as $$
+  select c.id from channel_updates c join admitted_group a on a.id = c.id where p_before is null or c.created_at < p_before order by c.created_at desc limit p_limit $$;
 create function admin_realtime_now() returns jsonb language sql stable as $$ select jsonb_build_object(
     'community_messages_total', (select count(*) from public.research_contributions c where c.origin in ('openweb','community_2029') and c.status = 'approved' and c.deleted_at is null and c.thread_hidden_at is null),
     'community_messages_last_hour', (select count(*) from public.research_contributions c where c.origin in ('openweb','community_2029') and c.status = 'approved' and c.deleted_at is null and c.thread_hidden_at is null and c.created_at >= now() - interval '1 hour')) $$;
@@ -27,11 +31,15 @@ create function fn_ti_domain_actions2029(t0 timestamptz, t1 timestamptz) returns
 insert into users select ('00000000-0000-0000-0000-00000000000' || n)::uuid from generate_series(1,5) n;
 insert into inbound_emails values (12, now() - interval '1 day'), (13, now() - interval '2 days');
 insert into admitted_mail values (12);   -- 12 admitted, 13 is not
-insert into channel_updates values ('11111111-1111-4111-8111-111111111111','live',false,true,null,'torat-haremez'), ('22222222-2222-4222-8222-222222222222','live',false,true,now(),'torat-haremez');
+-- 1111 admitted (live), 2222 not admitted by the public reader (held), 4444 admitted (status private, as most group rows are), 5555 reality-code live, 6666 reality-code expired
+insert into channel_updates(id,status,page_only,group_source_intake_public,channel,expires_at) values ('11111111-1111-4111-8111-111111111111','live',false,true,'torat-haremez',null), ('22222222-2222-4222-8222-222222222222','live',false,true,'torat-haremez',null),
+  ('44444444-4444-4444-8444-444444444444','private',false,true,'torat-haremez',null), ('55555555-5555-4555-8555-555555555555','live',false,false,'reality-code',null), ('66666666-6666-4666-8666-666666666666','live',false,false,'reality-code',now() - interval '1 day');
+insert into admitted_group values ('11111111-1111-4111-8111-111111111111'), ('44444444-4444-4444-8444-444444444444');
 
 -- ===== SCENARIOS (run after the fixture; psql, superuser; the proposal is applied by the first \i) =====
 -- Parallel check (8 concurrent psql sessions, each: set test.uid=<user 2>; select community_like_anchor_v1('channel_update','3333…')) -> 8x same id, exactly 1 live anchor.
-insert into channel_updates values ('33333333-3333-4333-8333-333333333333','live',false,true,null,'torat-haremez');
+insert into channel_updates(id,status,page_only,group_source_intake_public,channel) values ('33333333-3333-4333-8333-333333333333','live',false,true,'torat-haremez');
+insert into admitted_group values ('33333333-3333-4333-8333-333333333333');
 
 \pset tuples_only on
 set test.uid='00000000-0000-0000-0000-000000000001';
@@ -43,9 +51,12 @@ select community_like_anchor_v1('inbound_email','12');
 select community_like_anchor_v1('inbound_email','12');
 \echo '--- T3 not admitted mail 13 -> not found'
 select community_like_anchor_v1('inbound_email','13');
-\echo '--- T4 channel_update live public ok; held -> not found'
+\echo '--- T4 group message the public reader returns: ok (live, and private-status); one it does not return -> not found; reality-code live ok, expired -> not found'
 select community_like_anchor_v1('channel_update','11111111-1111-4111-8111-111111111111');
+select community_like_anchor_v1('channel_update','44444444-4444-4444-8444-444444444444');
 select community_like_anchor_v1('channel_update','22222222-2222-4222-8222-222222222222');
+select community_like_anchor_v1('channel_update','55555555-5555-4555-8555-555555555555');
+select community_like_anchor_v1('channel_update','66666666-6666-4666-8666-666666666666');
 \echo '--- T5 anonymous / unknown user refused'
 set test.anon='true';
 select community_like_anchor_v1('inbound_email','12');

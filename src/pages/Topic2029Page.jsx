@@ -21,6 +21,9 @@ import { DISCOVERY_TOPIC_SLUGS } from '../lib/research/worldSourceConnections.js
 import { resolveTopicExpressionFocus2029 } from "../lib/research/topicExpressionFocus2029.js";
 import { gatePublicMethodRows, gateSourceSelectionIsCurrent } from "../lib/research/revelation1237Gate2029.js";
 import { applySeo, clearConvergenceJsonLd, setConvergenceJsonLd } from "../lib/seo.js";
+import { worldNodeLocation } from "../lib/research/worldLandingNavigation.js";
+import { worldReturnLinkState } from "../lib/historyEntryMemory2029.js";
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
 import "./topic2029.css";
 import ConvergenceRatings2029 from "../components/experience2029/ConvergenceRatings2029.jsx";
 import TopicNumberResearch2029 from "../components/research/TopicNumberResearch2029.jsx";
@@ -822,7 +825,10 @@ function TopicBody() {
       <div className="sod29-section-head"><div><div className="sod29-kicker">המשך</div><h2>רוצה להעמיק?</h2></div></div>
       <p>אפשר לפתוח את המספר המוביל, לראות את הציר בעולם או לשאול את רזיאל על חיבור מסוים.</p>
       <div className="sod29-actions">
-        <Link className="sod29-action primary" to="/world">פתח בעולם</Link>
+        {/* אל הצומת של הנושא עצמו בעץ האחד, עם כתובת חזרה מדויקת. נושא בלי צומת פותח את העולם. */}
+        <Link className="sod29-action primary" to={worldNodeLocation(clean(projection.entityRef).replace(/^node:/, "")) || "/world"}
+          state={worldReturnLinkState(projection.canonicalPath)}>פתח בעולם</Link>
+        {PUBLIC_READING_RELEASE && projection.imageIds.length ? <Link className="sod29-action" to={`/reality#card=${encodeURIComponent(projection.slug)}`}>התיעודים לפי שנים</Link> : null}
         {primaryNumbers[0] != null ? <Link className="sod29-action" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>פתח מספר מוביל</Link> : null}
         <button className="sod29-action" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ מה כדאי לבדוק עכשיו?"}</button>
       </div>
