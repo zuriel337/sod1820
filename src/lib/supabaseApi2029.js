@@ -803,14 +803,14 @@ async function getNameReading({ kind, nameReading, again, surface }) {
 // Number page ("number-ai-v1", ZURIEL 20.12.2026): a closed structured request, the server builds the facts. Always returns an envelope, like getNameReading.
 export const NUMBER_READING_CONTRACT = 'number-ai-v1';
 export const NUMBER_READING_SURFACE = 'number-page:ai-reading';
-export const NUMBER_GUEST_INVITATION = 'הירשם בחינם וקבל עוד ניתוחים בכל יום.';
+export const NUMBER_GUEST_INVITATION = 'רוצה להמשיך? הרשמה בחינם פותחת 20 ניתוחים ביום, ועוד 3 ניתוחים עמוקים.';
 async function getNumberReading({ numberReading, again }) {
   const refuse = (error) => ({ ok: false, error });
   if (!supabase) return refuse('unavailable');
   try {
     const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
       kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
-      number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE,
+      number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE, mode: numberReading?.mode,
     } });
     if (error) return refuse('unavailable');
     if (data?.error === 'quota') {

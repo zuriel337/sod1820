@@ -28,20 +28,16 @@ test("fact pack passes projected values verbatim, bounded, deduped, no local ari
 });
 
 test("no provider call on render: analyze only inside click handler", () => {
-  // two call sites, one entry point: the closed number-ai-v1 request (Claude) and the existing admin path (Gemini compare / unfit projection).
-  const calls = [...comp.matchAll(/analyze\(/g)].length;
-  assert.equal(calls, 2);
+  assert.equal([...comp.matchAll(/analyze\(/g)].length, 1, "one call site, one entry point: the closed number-ai-v1 request");
   assert.match(comp, /const run = async/);
   for (const m of comp.matchAll(/useEffect\(\(\) => \{[^\n]*\n?[^\n]*\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(/);
 });
 
-test("one full Claude reading; the Gemini compare is for an admin only and uses the same fact pack; again reuses contract", () => {
-  assert.match(comp, /kind: "number", engine, fast: true, again, facts: pack\.facts/);
-  assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request \}/);
-  assert.match(comp, /const closed = engine === "claude" && pack\.request;/);
-  assert.match(comp, /run\("claude"\)/);
-  assert.match(comp, /\{isAdmin \? <button [^\n]*run\("gemini"\)/, "the public worker refuses this path to everyone else, so nobody else is offered it");
-  assert.match(comp, /run\("claude", true\)/);
+test("three modes (owner 23.12.2026): regular and Gemini for everyone, deep for an account only; again reuses the contract", () => {
+  assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request, mode \}/);
+  assert.match(comp, /\{button\("regular"\)\}\{button\("gemini"\)\}\{user\?\.id \? button\("deep"\) : null\}/);
+  assert.match(comp, /run\(mode, true\)/);
+  assert.doesNotMatch(comp, /isAdmin/, "Gemini is not an admin tool any more");
 });
 
 test("no duplicated prompt / no new provider router or store; single entry point reused", () => {
@@ -65,8 +61,8 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.ok(stage.includes("{props.renderAnalysis(aiOpen)}"));
   assert.ok(stage.includes("ניתוח בינה מלאכותית"));
   assert.doesNotMatch(stage, /<NumberAiAnalysis2029 |function runAnalysis/);
-  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") > 0);
-  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") < comp.indexOf("await analyze("));
+  assert.ok(comp.indexOf("if (readOnly || busy !== null || !pack.request) return;") > 0);
+  assert.ok(comp.indexOf("if (readOnly || busy !== null || !pack.request) return;") < comp.indexOf("await analyze("));
   assert.doesNotMatch(comp, /שאל את רזיאל/);
   assert.match(read("docs/RAZIEL_NUMBER_AI_COST_POLICY_V1.md"), /L2_FAST/);
 });
@@ -82,11 +78,10 @@ test("Hebrew route boundary migration: token match, new migration only, routing 
   assert.match(read("tests/sql/raziel_route_token_boundary_v1.sql"), /מספר must not match ספר/);
 });
 
-test("one full reading for a guest and for an account alike (owner 22-23.12.2026): no short or long variant in the component", () => {
+test("every answer is a full one: summary first, the rest of the same answer on demand; no short or long variant", () => {
   assert.doesNotMatch(comp, /\blong\b|longMode/);
-  assert.match(comp, /const memoKey = `\$\{engine\}\|\$\{packKey\}`;/);
-  assert.match(comp, />\{busy === "claude" \? "מנתח…" : "ניתוח מלא"\}</);
-  assert.match(comp, /<details><summary>הניתוח המלא<\/summary>/, "summary first, the rest of the same answer on demand");
+  assert.match(comp, /const memoKey = `\$\{mode\}\|\$\{packKey\}`;/);
+  assert.match(comp, /<details><summary>הניתוח המלא<\/summary>/);
   assert.match(comp, /ניתוח בינה מלאכותית · רזיאל/);
   const lib = read("src/lib/aiAnalysis.js");
   assert.match(lib, /if \(numberReading\) return getAiAnalysis\(\{ kind: "number", again, surface, numberReading \}\);/);
@@ -119,8 +114,9 @@ test("closed number-ai-v1 request: bounded, Hebrew-only free text, registry meth
 });
 
 test("guest quota: the note and the registration invitation reuse the existing wording and login link, no new component", () => {
-  assert.match(comp, /ניצלת את הניתוחים להיום\. ניתוח חדש יתאפשר מחר\./);
-  assert.doesNotMatch(comp, /קריאה אחת ביום/, "a guest has 30 a day");
+  assert.match(comp, /\{spent\.regular && !user\?\.id \?/, "the invitation follows the third reading");
+  assert.match(read("src/lib/supabaseApi2029.js"), /NUMBER_GUEST_INVITATION = 'רוצה להמשיך\? הרשמה בחינם פותחת 20 ניתוחים ביום, ועוד 3 ניתוחים עמוקים\.'/);
+  assert.match(comp, /ניצלת את הניתוחים העמוקים להיום/);
   assert.match(comp, /NUMBER_GUEST_INVITATION/);
   assert.match(comp, /\/login\?returnTo=/);
   assert.match(comp, /הירשם בחינם/);

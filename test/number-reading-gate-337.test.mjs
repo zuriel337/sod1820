@@ -50,27 +50,31 @@ test("real PostgreSQL: the number family on the existing hold — closed by defa
     assert.equal(nameOk.gate.allowed, true, "the name family still works exactly as before");
     assert.equal((await nameOk.finish(true)).consumed, true);
 
-    // 3. Open the flag: a guest has the approved 30 a day, and one address has 30 whatever the visitor id; a failed reading spends nothing.
+    // 3. Open the flag: a guest has 3 a day; one address has 30 whatever the visitor id; a failed reading spends nothing.
     await c.query("update public.site_flags set enabled=false where key='lock_number_reading'");
-    const first = await hold(numberGate("v:a~num:n", "anon", 30));
+    const spend = async (g, network) => { const h = await hold(g, network); if (h.gate.allowed) await h.finish(true); return h.gate.allowed; };
+    const first = await hold(numberGate("v:a~num:n", "anon", 3));
     assert.equal(first.gate.allowed, true);
     assert.equal(await used("v:a~num:n"), 0, "a hold is not a spend");
     assert.equal((await first.finish(true)).consumed, true);
     assert.deepEqual([await used("v:a~num:n"), await used(IP)], [1, 1]);
-    const failed = await hold(numberGate("v:a~num:n", "anon", 30));
+    const failed = await hold(numberGate("v:a~num:n", "anon", 3));
     assert.equal((await failed.finish(false)).consumed, false);
     assert.equal(await used("v:a~num:n"), 1, "a failed reading consumes no unit");
-    for (let i = 2; i <= 30; i++) { const h = await hold(numberGate("v:a~num:n", "anon", 30)); assert.equal(h.gate.allowed, true, `reading ${i}`); await h.finish(true); }
-    assert.equal((await hold(numberGate("v:a~num:n", "anon", 30))).gate.allowed, false, "the guest's 31st reading is refused");
-    assert.equal((await hold(numberGate("v:b~num:n", "anon", 30))).gate.allowed, false, "a new visitor id does not open a new allowance on the same address");
-    assert.equal(await used("v:b~num:n"), 0, "the refused visitor's row is rolled back with the network row");
+    assert.deepEqual([await spend(numberGate("v:a~num:n", "anon", 3)), await spend(numberGate("v:a~num:n", "anon", 3)), await spend(numberGate("v:a~num:n", "anon", 3))], [true, true, false], "the guest's 4th is refused");
+    for (let i = 0; i < 27; i++) assert.equal(await spend(numberGate(`v:g${Math.floor(i / 3)}~num:n`, "anon", 3)), true, `address reading ${i + 4}`);
+    assert.equal(await spend(numberGate("v:late~num:n", "anon", 3)), false, "the address's 31st is refused, however many visitor ids");
+    assert.equal(await used("v:late~num:n"), 0, "the refused visitor's row is rolled back with the network row");
     assert.equal(await used(IP), 30);
 
-    // 4. A registered account: its own key at 200 a day; no address ceiling.
+    // 4. A registered account: 20 a day and, on its own key, 3 deep; no address ceiling.
     const u = "u:99999999-9999-4999-8999-999999999999";
-    for (let i = 0; i < 200; i++) { const h = await hold(numberGate(`${u}~num:n`, "user", 200), null); assert.equal(h.gate.allowed, true, `reading ${i + 1}`); await h.finish(true); }
-    assert.equal((await hold(numberGate(`${u}~num:n`, "user", 200), null)).gate.allowed, false, "the 201st is refused");
-    assert.equal(await used(`${u}~num:n`), 200);
+    const deepGate = { ...numberGate(`${u}~numl:n`, "user", 3), p_user_ref: u.slice(2) };
+    for (let i = 0; i < 20; i++) assert.equal(await spend(numberGate(`${u}~num:n`, "user", 20), null), true, `reading ${i + 1}`);
+    assert.equal(await spend(numberGate(`${u}~num:n`, "user", 20), null), false, "the 21st is refused");
+    for (let i = 0; i < 3; i++) assert.equal(await spend(deepGate, null), true, `deep ${i + 1}, although the regular allowance is spent`);
+    assert.equal(await spend(deepGate, null), false, "the 4th deep reading is refused");
+    assert.deepEqual([await used(`${u}~num:n`), await used(`${u}~numl:n`)], [20, 3]);
 
     // 5. The families never touch each other's keys or capabilities.
     assert.match(await failing(numberGate("v:x:n", "anon", 1)), /invalid name scope/, "number gate with a name key");

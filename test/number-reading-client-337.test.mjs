@@ -16,13 +16,13 @@ const projections = [
   { root: 613, expression: "תורה", methods: [{ methodKey: "רגיל", computedValue: 611 }], connections: [{ kind: "expression", label: "אב ואם" }], crossings: [] },
 ];
 
-const bodyFor = (pack, extra = {}) => ({ kind: "number", again: false, contract: NUMBER_READING_CONTRACT, subject: pack.subject, visitor_id: "v123", number_request: pack.request, interaction_id: "i-1", surface: NUMBER_READING_SURFACE, ...extra });
+const bodyFor = (pack, extra = {}) => ({ kind: "number", again: false, contract: NUMBER_READING_CONTRACT, subject: pack.subject, visitor_id: "v123", number_request: pack.request, interaction_id: "i-1", surface: NUMBER_READING_SURFACE, mode: "regular", ...extra });
 
 test("every fixture projection becomes a request the server parser and the public worker both admit", () => {
   for (const projection of projections) {
     const pack = buildNumberAiFactPack(projection);
     assert.ok(pack.request, JSON.stringify(projection));
-    for (const body of [bodyFor(pack), bodyFor(pack, { again: true })]) {
+    for (const body of [bodyFor(pack), bodyFor(pack, { again: true }), bodyFor(pack, { mode: "gemini" }), bodyFor(pack, { mode: "deep" })]) {
       assert.equal(parseNumberReadingRequest(body).ok, true, JSON.stringify(parseNumberReadingRequest(body)));
       assert.equal(isPublicNumberReadingBody(body), true);
     }
@@ -43,7 +43,8 @@ test("client transport pins the closed contract: no facts text, fixed surface, n
   assert.match(fn, /contract: NUMBER_READING_CONTRACT/);
   assert.match(fn, /number_request: numberReading\?\.request/);
   assert.match(fn, /surface: NUMBER_READING_SURFACE/);
-  assert.doesNotMatch(fn, /\blong\b/);
+  assert.match(fn, /mode: numberReading\?\.mode/);
+  assert.doesNotMatch(fn, /\blong\b|engine/);
   assert.doesNotMatch(fn, /\bfacts\b/);
   assert.match(api, /NUMBER_READING_SURFACE = 'number-page:ai-reading'/);
   assert.match(api, /NUMBER_READING_CONTRACT = 'number-ai-v1'/);
