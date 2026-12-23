@@ -158,7 +158,7 @@ test("[phone] with the originals' real widths: the page reads them from the docu
     const widths = set => String(set).split(", ").map(entry => entry.split(" ")[1]);
     assert.deepEqual(widths(ssr.cover), ["480w", "750w"], "one smaller copy, then the original itself");
     assert.equal(ssr.cover.split(", ").at(-1), `${POSTER} 750w`);
-    assert.equal(ssr.sizes, "(max-width: 760px) 76px, 88px");
+    assert.match(ssr.sizes, /^\(max-width: 760px\) min\(calc\(74vw - 32px\), \d+px\), \d+px$/, "the width of the royal gate");
     assert.deepEqual(widths(ssr.body), ["480w", "750w"]);
     const result = await adopted(page);
     assert.equal(result.result, "adopted", JSON.stringify(result));
@@ -167,7 +167,8 @@ test("[phone] with the originals' real widths: the page reads them from the docu
     const cover = page.locator(".sod29-reading-cover img");
     assert.equal(await cover.getAttribute("sizes"), ssr.sizes);
     await page.waitForFunction(() => document.querySelector(".sod29-reading-cover img")?.naturalWidth > 0);
-    assert.equal(await cover.evaluate(image => new URL(image.currentSrc).searchParams.get("width")), "480");
+    // the gate is 346px wide here: at 2.75 pixels each a phone asks for 0.74 of it, more than the 480px copy holds, so the browser takes the original (750px) itself, and nothing larger exists
+    assert.equal(await cover.evaluate(image => image.currentSrc), POSTER);
     assert.equal(after.body, ssr.body);
     assert.deepEqual(await counts(page), { articles: 1, h1: 1, documentArticle: false, sources: 1 });
     assert.deepEqual(errors, []);
@@ -289,6 +290,7 @@ const CHROME = () => {
   const clone = article.cloneNode(true);
   clone.querySelectorAll(".sod29-reading-layout,.sod29-post-research,[data-tool-on-approach],.sod29-post-next").forEach(node => node.remove());
   clone.querySelectorAll("[aria-disabled],[aria-controls],[data-ssr-cover]").forEach(node => { node.removeAttribute("aria-disabled"); node.removeAttribute("aria-controls"); node.removeAttribute("data-ssr-cover"); });
+  clone.querySelectorAll(".sod29-gate-player").forEach(node => node.removeAttribute("inert"));   // the page keeps the player out of the tab order until it is pressed; in a document without scripts it must stay reachable
   clone.querySelectorAll(".sod29-post-details-body").forEach(node => node.replaceChildren());   // closed: its tools load when opened
   clone.querySelectorAll(".sod29-post-actions-slot").forEach(node => node.replaceChildren());      // the one action row is client-only and lazy; its box is reserved (44px) and measured in the geometry check above
   return clone.innerHTML;
@@ -326,7 +328,11 @@ for (const [profile, theme] of [["phone", "dark"], ["desktop", "dark"], ["phone"
       assert.equal(await page.evaluate(() => document.documentElement.classList.contains("sod-af-first")), false, "after every full stylesheet, the page's own cascade alone");
       const root = await page.evaluate(() => document.querySelector(".sod29-root").getAttribute("style"));
       const tokens = style => Object.fromEntries(String(style).split(";").map(part => part.trim()).filter(Boolean).map(part => [part.slice(0, part.indexOf(":")).trim(), part.slice(part.indexOf(":") + 1).trim().replace(/\s+/g, " ").replace(/["']/g, "").replace(/,\s*/g, ",")]));   // a family list is serialized with either quote
-      assert.deepEqual(tokens(frame.style), tokens(root), "the frame's token style is the System Frame's own");
+      // the palace's three roles (light, ink and gold of this theme) come on the page from the palace shell's stylesheet, and on the document from the frame's own style: the same values
+      const { "--bg": light, "--fg": ink, "--gold": gold, ...own } = tokens(frame.style);
+      const palace = await page.evaluate(() => { const cs = getComputedStyle(document.querySelector(".sod29-root")); return ["--bg", "--fg", "--gold"].map(name => cs.getPropertyValue(name).trim().replace(/,\s*/g, ",")); });
+      assert.deepEqual([light, ink, gold], palace, "the document's royal light is the palace shell's own");
+      assert.deepEqual(own, tokens(root), "the frame's token style is the System Frame's own");
       assert.deepEqual(after.blocks, before.blocks, "every block of the article keeps its place and size");
       assert.deepEqual(after.elements, before.elements, "title, credit, chips, details, body, paragraph, emphasis and link keep their geometry, fonts and colours");
       assert.equal(chromeAfter, chromeBefore, "the page's header is the document's header (its controls become active)");
@@ -334,6 +340,49 @@ for (const [profile, theme] of [["phone", "dark"], ["desktop", "dark"], ["phone"
     });
   });
 }
+
+// שער המלכות (ZURIEL 23.12.2026): a Post that opens with its video has the video in the gate of its opening. The document draws the page's own gate, nothing of the video
+// is asked for before the reader presses, and a press before the application runs plays the very player the page then takes over.
+const VIDEO_ROW = { ...ROW, content: `<p><iframe src="https://www.youtube.com/embed/lS5G_ILn6Pk" title="הסרטון"></iframe></p>${ROW.content}` };
+const videoAsked = async page => { const asked = []; await page.route(/youtube(?:-nocookie)?\.com/, route => { asked.push(route.request().url()); return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>player</title>" }); }); return asked; };
+test("[phone · light] a Post that opens with its video: the document's gate is the page's gate, and nothing of the video is asked for before a press", { timeout: 180000 }, async () => {
+  let release; const hold = new Promise(done => { release = done; });
+  const initScript = `try{localStorage.setItem("sod2029:theme-preset","light");localStorage.setItem("sod2029:theme-preset-seeded","1")}catch(e){}`;
+  await withPage("phone", { row: VIDEO_ROW, holdPostChunk: hold, initScript }, async ({ page, errors }) => {
+    const asked = await videoAsked(page);
+    await page.goto("https://sod1820.co.il" + PATH, { waitUntil: "commit" });
+    await page.waitForSelector("#sod29-ssr-article .sod29-gate-play");
+    await page.evaluate(FACES); await sleep(400);
+    const before = await page.evaluate(SNAPSHOT), chromeBefore = await page.evaluate(CHROME);
+    release();
+    const result = await adopted(page); assert.equal(result.result, "adopted", JSON.stringify(result));
+    await sleep(600);
+    const after = await page.evaluate(SNAPSHOT);
+    assert.deepEqual(after.blocks, before.blocks); assert.deepEqual(after.elements, before.elements);
+    assert.equal(await page.evaluate(CHROME), chromeBefore, "the same gate, poster, play control and player");
+    assert.equal(await page.locator(".sod29-reading-cover .sod29-gate-player iframe").count(), 1); assert.equal(await page.locator(".sod29-reading-source iframe").count(), 0, "the video is shown once, in the gate");
+    assert.deepEqual(asked, []); assert.deepEqual(errors, []);
+  });
+});
+test("[phone] the video pressed before the application runs plays at once, and the page takes over the same player, still playing", { timeout: 180000 }, async () => {
+  let release; const hold = new Promise(done => { release = done; });
+  await withPage("phone", { row: VIDEO_ROW, holdPostChunk: hold }, async ({ page, errors }) => {
+    const asked = await videoAsked(page);
+    await page.goto("https://sod1820.co.il" + PATH, { waitUntil: "commit" });
+    await page.waitForSelector("#sod29-ssr-article .sod29-gate-play"); await page.waitForFunction(() => document.querySelector("script[data-sod-article-first-gate]"));
+    await page.locator("#sod29-ssr-article .sod29-gate-play").click();
+    const seen = () => page.evaluate(() => { const gate = document.querySelector(".sod29-reading-cover"), player = gate.querySelector("iframe"), box = gate.getBoundingClientRect(); window.__player ??= player;
+      return { playing: gate.dataset.playing, src: player.getAttribute("src"), inert: Boolean(player.closest("[inert]")), same: window.__player === player, players: document.querySelectorAll(".sod29-gate-player iframe").length, box: [Math.round(box.width), Math.round(box.height)] }; });
+    const first = await seen();
+    assert.deepEqual({ ...first, box: null }, { playing: "true", src: "https://www.youtube.com/embed/lS5G_ILn6Pk?autoplay=1", inert: false, same: true, players: 1, box: null });
+    assert.equal(asked.length, 1, "asked for once");
+    release();
+    const result = await adopted(page); assert.equal(result.result, "adopted", JSON.stringify(result));
+    await sleep(600);
+    assert.deepEqual(await seen(), first, "the same player in the page's gate, with the video's own shape");
+    assert.deepEqual(errors, []);
+  });
+});
 
 // Historical colours (ZURIEL 16.11.2026): yellow and white from the old site, black panels, a yellow highlight, black text, a gold long heading,
 // an old <font> colour, Hebrew with vowel marks and digits. In dark, light and parchment, before the application runs and after adoption: every

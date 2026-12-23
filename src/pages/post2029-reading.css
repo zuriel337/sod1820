@@ -1459,13 +1459,6 @@ html[data-theme-2029="dark"] .sod29-reading-post{--post-link-a:#FFE23A;--post-li
 .sod29-reading-source .sod29-bennet-section{margin-bottom:28px}
 /* Section tabs duplicate the pinned left context (sections) on wide screens; they stay as the compact selector elsewhere. */
 @media(min-width:1280px){.sod29-main-stage.has-context-rail .sod29-reading-post>.sod29-surface-tabs{display:none}}
-/* Post reading cover: one compact whole image (shared media kit does the contain/lightbox work). */
-.sod29-reading-cover{margin:0 auto 20px;width:min(100%,560px);aspect-ratio:1586/992;max-height:min(46vh,360px)}
-/* Space is reserved (reading derivative is 1586x992) so the late-loading image can never shift the page; whole image stays visible. */
-.sod29-reading-cover .sod29-canonical-media-figure{height:100%}
-.sod29-reading-cover .sod29-canonical-media-image.is-primary{height:100%!important;max-height:none;object-fit:contain!important}
-
-
 /* One metadata row, with help depth below it. Flatten only the existing portal
    wrappers so opening an explanation cannot move its trigger or hide metadata. */
 .sod29-reading-hero-copy{display:grid;grid-template-columns:minmax(0,1fr) fit-content(50%);align-items:center;gap:4px 12px}
@@ -1734,24 +1727,7 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
   }
 }
 
-/* ONE opening for every Post (ZURIEL 25.11.2026): the Post's own image is a round medallion with a fine gold line above the title; without an image
-   the same gold ring carries a document mark. Document and page draw the same box (no jump). The image stays the only media: it is not repeated below. */
-.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
-.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
-  box-sizing:border-box;inline-size:88px;block-size:88px;width:88px;height:88px;max-height:none;aspect-ratio:1;margin:0 auto 4px;border-radius:50%;overflow:hidden;
-  border:1.5px solid color-mix(in srgb,var(--s29-brand-gold,#b8923a) 80%,transparent);box-shadow:0 0 0 4px color-mix(in srgb,var(--s29-brand-gold,#b8923a) 14%,transparent);
-  flex:none;align-self:center}
-.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
-  content:"";background:color-mix(in srgb,var(--s29-brand-gold,#b8923a) 8%,transparent) center/34px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b8923a' stroke-width='1.6'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M14 3v4h4M9.5 12h5M9.5 16h5'/%3E%3C/svg%3E")}
-.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-figure{height:100%;width:100%;border-radius:50%}
-.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover .sod29-canonical-media-image.is-primary{height:100%!important;width:100%!important;object-fit:cover!important;border-radius:50%}
-@media(max-width:760px){.sod29-reading-post .sod29-reading-hero-grid>.sod29-reading-cover,
-.sod29-reading-post .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{inline-size:76px;block-size:76px;width:76px;height:76px}}
-/* A compact source opening leads directly into the authored timeline on mobile. */
-@media(max-width:760px){
-  .sod29-reading-post:has(.sod29-reading-source > .research-post-intro + [data-reading-timeline]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{display:none}
-}
-/* The frame's own ring above a Post is replaced by the medallion inside the opening (one medallion, not two). */
+/* The frame's own ring above a Post is replaced by the opening's own gate (post2029-royal-gate.css). */
 .sod29-root.surface-post .sod29-page-intro .sod29-hero-visual{display:none}
 /* Clean Post (ZURIEL 25.11.2026): no side context column and no "how it works" slot around a Post (the Hall's calm). Elections and Bennett too (ZURIEL 25.11.2026). */
 .sod29-main-stage.has-context-rail:has(.sod29-reading-post){display:contents}
@@ -1841,25 +1817,19 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
     position:static;inline-size:min(100%,520px);box-sizing:border-box;margin-inline:auto
   }
   /* The authored timeline can start sooner when its closed disclosures share one row. */
-  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure)){
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure)){
     display:grid;grid-template-columns:minmax(0,max-content) auto;justify-content:center;column-gap:10px
   }
-  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>*{
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>*{
     grid-column:1 / -1;order:0
   }
-  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-post-details{
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-post-details{
     grid-column:1;grid-row:4
   }
-  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-orientation-host{
+  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero[data-hero-kind] .sod29-reading-hero-copy:not(:has(.sod29-post-details[open],.sod29-learn-mark-disclosure))>.sod29-orientation-host{
     grid-column:2;grid-row:4
   }
 }
-@media(max-width:360px){
-  .sod29-reading-post:has(.research-reading.r29-hall) .sod29-reading-hero-grid>.sod29-reading-cover{
-    inline-size:60px;block-size:60px;width:60px;height:60px
-  }
-}
-
 /* Public connections: one compact row before the continue-reading line, in the Post's own chip language. Every chip is a 44px target and the rows touch without overlapping:
    the pill is drawn 32px high inside it. */
 .post-connections{width:min(790px,100%);margin:14px auto 4px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
@@ -1876,32 +1846,6 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
   .post-connections .k29-cat{flex:none;white-space:nowrap}
 }
 
-/* Run 58 (ZURIEL, 9.12.2026): the classic opening (no data-hero-kind) has no fit rule, so on a low screen the details row can land exactly under the fixed
-   Command Island (post 1160 at 390px). Same principle as the map opening (post2029-reality-map-hero.css): when the stack cannot end above the island,
-   the page scrolls naturally and the part under the title (help control where it sits in the flow, details, actions) starts below the island; nothing is removed.
-   It starts at 640px of height for every title and at 780px for a long title (data-title-long, 8 words or more, set by the page and by the article-first document alike).
-   The island, the dock and the acceptance gate are untouched. */
-@media (max-height:640px){
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid{min-block-size:calc(100svh + 30px)}
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy{display:flex;flex-direction:column;flex:1 0 auto}
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-copy>*{order:0}
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-post-details{margin-block-start:auto}
-  @media (max-width:760px){
-    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-orientation-host:not(:empty){margin-block-start:auto}
-    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
-  }
-}
-@media (max-height:780px){
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-grid{min-block-size:calc(100svh + 30px)}
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-copy{display:flex;flex-direction:column;flex:1 0 auto}
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-reading-hero-copy>*{order:0}
-  .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-post-details{margin-block-start:auto}
-  @media (max-width:760px){
-    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty){margin-block-start:auto}
-    .sod29-reading-post .sod29-reading-hero:not([data-hero-kind])[data-title-long] .sod29-orientation-host:not(:empty)+.sod29-post-details{margin-block-start:0}
-  }
-}
-
 /* Reading counter host (ZURIEL 9.12.2026): a Post that asks for a fixed number of readings places an empty host; the round counter loads when the reader nears it. The host keeps the footprint of the loaded counter (measured 546-585px from 320 to 1440px wide), before and after, so nothing moves. */
 .sod29-reading-source [data-sod-reading-counter]{display:grid;align-content:center;min-block-size:590px;max-inline-size:360px;margin-inline:auto}
 .sod29-reading-source [data-sod-reading-counter] .sod29-reading-counter{margin-block:0}
@@ -1909,16 +1853,6 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
 /* The opening calculator's reserved place (post 1387): the empty state's height, so the lazy code arriving moves nothing. */
 .sod29-hero-calc-reserve{box-sizing:border-box;width:100%;max-width:520px;min-height:151px;margin:6px auto 0}
 @media (min-width:900px){.sod29-hero-calc-reserve{max-width:560px;min-height:139px}}
-
-/* Reserve the same space in the initial article and the hydrated Post. Use the
-   existing smaller medallion and keep the 44px targets and full heading. */
-@media (min-width:1024px) and (min-height:781px) and (max-height:960px){
-  .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]){
-    padding-block:10px}
-  .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid{row-gap:6px}
-  .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
-    inline-size:76px;block-size:76px;width:76px;height:76px}
-}
 
 .sod29-reading-source video:not([width]):not([height]){aspect-ratio:16/9;inline-size:100%;object-fit:contain;background:#030817}
 .sod29-reading-source video:not([width]):not([height])[poster*="/video/"]{aspect-ratio:1/1;max-inline-size:min(100%,76svh)!important}
