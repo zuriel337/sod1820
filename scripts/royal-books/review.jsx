@@ -2,6 +2,7 @@
 import React, { lazy, StrictMode, Suspense, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, MemoryRouter, useLocation, useNavigate } from "react-router-dom";
+import { light as lamp } from "./lamp.js";
 import "./walk/back.css";
 import { AuthProvider } from "../../src/lib/AuthContext.jsx";
 import ResearchProvider from "../../src/lib/research/ResearchProvider.jsx";
@@ -42,8 +43,8 @@ function Rooms() {
   useEffect(() => { const on = event => { const href = event.target.closest?.("a[href^='/']")?.getAttribute("href"); if (!href || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey) return; event.preventDefault(); go(href); }; window.addEventListener("click", on); return () => window.removeEventListener("click", on); }, [go]);
   // Coming from a study to a named lens, the page opens at that lens.
   useEffect(() => { if (!came) return undefined; let tries = 0; const wait = setInterval(() => { const title = document.getElementById("arb29-stage-title"); if (title) { clearInterval(wait); window.scrollTo({ top: title.getBoundingClientRect().top + window.scrollY - 130 }); } else if (++tries > 80) clearInterval(wait); }, 100); return () => clearInterval(wait); }, [surface]); // eslint-disable-line
+  lamp(light);
   if (!inside) return <Outside to={`${pathname}${search}`} from={left.current} />;
-  document.documentElement.dataset.light = light;
   if (Study) return <Suspense fallback={null}><Study {...{ light, setLight: setThemePreset, search }} /></Suspense>;
   return <><Suspense fallback={null}>{surface === "books-royal" ? <Museum /> : <Library />}</Suspense><Back study={study.current} /></>;
 }

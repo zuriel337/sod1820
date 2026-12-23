@@ -1,24 +1,24 @@
 /* אהבת תורה, the living museum. One palette block per light; every colour below it is a variable.
    Night: Podgórze after dusk, stones lit from inside. Day: limestone at dawn with lapis ink. Parchment: vellum and iron-gall ink. */
 .arb29{
-  --arb-ground:#0d1546;--arb-sky:linear-gradient(#0a1238 0,#151b58 46rem,#3a357f 92rem,#1a1d5e 140rem,#0a1238 200rem);
-  --arb-ink:#fff1d0;--arb-soft:#cdd1f3;--arb-fleck:#f2c868;--arb-line:#6e70b8;--arb-face:#1c2370;--arb-face-hover:#2c3490;
-  --arb-pick:#f2c868;--arb-pick-ink:#1a1440;--arb-focus:#fff1d0;--arb-cross:#2a3188;--arb-net:#8f92dc;--arb-print:#ff9d7e;--arb-spell:#9fe0d2;
+  --arb-ground:var(--royal-ground);--arb-sky:linear-gradient(#0a1238 0,#151b58 46rem,#3a357f 92rem,#1a1d5e 140rem,#0a1238 200rem);
+  --arb-ink:#fff1d0;--arb-soft:#cdd1f3;--arb-fleck:var(--royal-gold);--arb-line:#6e70b8;--arb-face:#1c2370;--arb-face-hover:#2c3490;
+  --arb-pick:var(--royal-gold);--arb-pick-ink:var(--royal-on-gold);--arb-focus:#fff1d0;--arb-cross:#2a3188;--arb-net:#8f92dc;--arb-print:#ff9d7e;--arb-spell:#9fe0d2;
   --arb-stone-1:#f3d7a2;--arb-stone-2:#e8ae6c;--arb-stone-3:#dd8f78;--arb-stone-4:#bfa0dc;--arb-stone-5:#93adf4;--arb-stone-shade:#1d2068;--arb-stone-lit:#fffaf0;
   --arb-glow:#ffbe64;--arb-glow-solid:#ffbe64;--arb-label:#fff1d0;--arb-label-soft:#cdd1f3;--arb-hush-high:#aeb4f4;--arb-hush-low:#3d44a6;--arb-glass:#fff8e6;--arb-glass-ink:#141b52;--arb-glass-mark:#b0380f;
   --arb-display:Rubik,"Sod Rubik Fallback",Arial,sans-serif;--arb-read:"Noto Sans Hebrew","Sod Hebrew Fallback",Rubik,Arial,sans-serif;
   position:relative;isolation:isolate;color:var(--arb-ink);font-family:Rubik,Arial,sans-serif;font-size:1.0625rem;line-height:1.6;padding:0 0 80px;min-width:0
 }
 :root[data-theme-2029="light"] .arb29{
-  --arb-ground:#eef2f9;--arb-sky:linear-gradient(#e3eaf7 0,#f3f5fa 40rem,#e6ecf8 120rem,#dbe4f5 200rem);
-  --arb-ink:#14235c;--arb-soft:#465078;--arb-fleck:#a56400;--arb-line:#8b99c4;--arb-face:#fff;--arb-face-hover:#dfe7fa;
+  --arb-sky:linear-gradient(#e3eaf7 0,#f3f5fa 40rem,#e6ecf8 120rem,#dbe4f5 200rem);
+  --arb-ink:#14235c;--arb-soft:#465078;--arb-line:#8b99c4;--arb-face:#fff;--arb-face-hover:#dfe7fa;
   --arb-pick:#1f3fa8;--arb-pick-ink:#fff;--arb-focus:#b0480a;--arb-cross:#d3def6;--arb-net:#8b99c4;--arb-print:#c23a12;--arb-spell:#0c7a68;
   --arb-stone-1:#d9b468;--arb-stone-2:#c98a4a;--arb-stone-3:#bb6a58;--arb-stone-4:#8570c0;--arb-stone-5:#4b72d6;--arb-stone-shade:#838cb4;--arb-stone-lit:#fff;
   --arb-glow:#ffcf7a;--arb-glow-solid:#ffcf7a;--arb-label:#14235c;--arb-label-soft:#465078;--arb-hush-high:#1f3fa8;--arb-hush-low:#a9bdf0;--arb-glass:#fff;--arb-glass-ink:#14235c;--arb-glass-mark:#a53208
 }
 :root[data-theme-2029="parchment"] .arb29{
-  --arb-ground:#f0e0bd;--arb-sky:linear-gradient(#ecd9b0 0,#f4e7c9 40rem,#ecdab3 120rem,#e2cb99 200rem);
-  --arb-ink:#38210f;--arb-soft:#634527;--arb-fleck:#8d4f00;--arb-line:#a98754;--arb-face:#fbf3df;--arb-face-hover:#f0ddb2;
+  --arb-sky:linear-gradient(#ecd9b0 0,#f4e7c9 40rem,#ecdab3 120rem,#e2cb99 200rem);
+  --arb-ink:#38210f;--arb-soft:#634527;--arb-line:#a98754;--arb-face:#fbf3df;--arb-face-hover:#f0ddb2;
   --arb-pick:#1d3f9c;--arb-pick-ink:#fff8e8;--arb-focus:#1d3f9c;--arb-cross:#e2c993;--arb-net:#a98754;--arb-print:#a92a10;--arb-spell:#145f52;
   --arb-stone-1:#cf9f4d;--arb-stone-2:#b9753a;--arb-stone-3:#a24f3b;--arb-stone-4:#745f94;--arb-stone-5:#3a62ae;--arb-stone-shade:#8a6440;--arb-stone-lit:#fffdf2;
   --arb-glow:#ffc566;--arb-glow-solid:#ffc566;--arb-label:#38210f;--arb-label-soft:#634527;--arb-hush-high:#1d3f9c;--arb-hush-low:#c9a970;--arb-glass:#fffaf0;--arb-glass-ink:#38210f;--arb-glass-mark:#a92a10

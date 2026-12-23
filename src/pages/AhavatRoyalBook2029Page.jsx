@@ -4,6 +4,7 @@ import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_JOURNEYS_2029 } from "../data/ahavatTorahMuseum2029.js";
 import { LETTER_PAGES } from "../data/ahavatTorahMethods2029.js";
 import { setExperienceMode, useExperienceMode } from "../lib/experiencePreset2029.js";
+import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { makeEntity } from "../lib/research/entity.js";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
@@ -103,7 +104,7 @@ export default function AhavatRoyalBook2029Page() {
 
   const context = room && marks && { room, marks: state.lens === "tower" || state.lens === "hall" ? stonesOf(marks) : marks, at, parasha, subject: state.subject, detail: state.detail, go, calm, onSource: setLeaf, pageOf, rule, yissachar: rule.perParasha, silent: state.silent, onSilent: silent => go({ silent }) };
   const table = room && marks && <RoyalTable2029 room={room} marks={marks} parasha={parasha} go={go} />;
-  return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29" dir="rtl" data-mode={mode} data-kind={kindOf(state.subject)}>
+  return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29" dir="rtl" style={royalRoomVars(use2029Palette())} data-mode={mode} data-kind={kindOf(state.subject)}>
     <header className="arb29-gate">
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך שתים עשרה עדשות על אותה בחירה.</p>

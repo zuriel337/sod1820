@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { LIBRARY_CHARACTER, LIBRARY_RELATIONS, LIBRARY_SHELVES, LIBRARY_SOURCE_NOTES, loadRoyalLibrary, pagesOf } from "../data/royalLibrary2029.js";
+import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import RoyalBookSign2029 from "../components/books2029/royal/library/RoyalBookSign2029.jsx";
 import RoyalLeaves2029 from "../components/books2029/royal/library/RoyalLeaves2029.jsx";
@@ -38,7 +39,7 @@ export default function RoyalLibrary2029Page() {
   const waiting = hall ? SLUGS.filter(name => here[name].maybe.length) : [];
   let start = 0; const floor = hall ? hall.floor.map(([name, letters], i) => { const from = start; start += letters; return { name, letters, from, i, book: CHUMASH.findIndex(end => i < end) }; }) : [];
 
-  return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl">
+  return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={royalRoomVars(use2029Palette())}>
     <header className="arb29-gate"><h1 className="arb29-title">היכל הספרים</h1><p>שמונה ספרים, {number(PAGES)} עמודים, וכל קו הוא עמוד. בחרו נושא, והעמודים שמדברים עליו יידלקו בכל הספרים יחד.</p></header>
     {!hall ? <div className="arb29-opening" role="status">{failed ? <><p>מפת הספרים לא נטענה.</p><button type="button" onClick={open}>לנסות שוב</button></> : <p>מדליקים את המדפים…</p>}</div> : <>
       <div className="arh29-topics" role="group" aria-label="נושא שמאיר את הספרים">{hall.subjects.map(item => { const count = SLUGS.filter(name => found[item.id][name].seen.length + found[item.id][name].maybe.length).length;

@@ -2,6 +2,7 @@
 import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FOOT, GATES, HEAD, LIGHTS } from "./kit.jsx";
 import { VERDICTS, WAYS, BLENDS, PICK, ROUTE } from "./verdict.js";
+import { light as lamp } from "../lamp.js";
 import "./gates.css";
 const load = { song: () => import("./SongWall.jsx"), letter: () => import("./OpenLetter.jsx"), stand: () => import("./Standpoint.jsx"), lamp: () => import("./LampLight.jsx"), paper: () => import("./PaperPalace.jsx"), wheel: () => import("./LetterWheel.jsx") };
 const Scene = Object.fromEntries(Object.entries(load).map(([id, get]) => [id, lazy(get)]));
@@ -14,7 +15,7 @@ export default function Gallery({ base, search = window.location.search, lights:
   const [way, setWay] = useState(() => pickOf(WAYS, asked.get("way"), (asked.get("route") === "1" && ROUTE.find(([g]) => g === asked.get("gate"))?.[1]) || "song")), [gate, setGate] = useState(() => pickOf(GATES, asked.get("gate"), "section")), own = useState(() => pickOf(LIGHTS, asked.get("light"), "dark")), [light, setLight] = held || own, [open, setOpen] = useState(asked.get("open") === "1"), [view, setView] = useState(asked.get("view") || "stage");
   const [calm, setCalm] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches), stage = useRef(null), [size, setSize] = useState(null), here = WAYS.findIndex(w => w.id === way), [note, setNote] = useState(null), say = WAYS[here].say[light]?.[gate] || WAYS[here].say[gate], [route, setRoute] = useState(asked.get("route") === "1"), step = ROUTE.findIndex(([g]) => g === gate), next = route ? GATES.find(g => g.id === ROUTE[step + 1]?.[0]) : GATES[GATES.findIndex(g => g.id === gate) + 1];
   useEffect(() => { const q = window.matchMedia("(prefers-reduced-motion: reduce)"), on = () => setCalm(q.matches); q.addEventListener("change", on); return () => q.removeEventListener("change", on); }, []);
-  useLayoutEffect(() => { document.documentElement.dataset.light = light; }, [light]);
+  useLayoutEffect(() => lamp(light), [light]);
   useLayoutEffect(() => { if (view !== "stage") return undefined; const el = stage.current, see = () => setSize({ w: el.clientWidth, h: el.clientHeight }); see(); const watch = new ResizeObserver(see); watch.observe(el); return () => watch.disconnect(); }, [view]);
   const go = (to = {}) => { const on = to.route ?? (route && !to.way && !to.view); setRoute(on); setOpen(false); if (to.way) setWay(to.way); if (to.gate) { setGate(to.gate); if (on) setWay(ROUTE.find(([g]) => g === to.gate)[1]); } if (to.light) setLight(to.light); setView(to.view || "stage"); };
   const onBook = () => go({ gate: "book" }), Stage = Scene[way];
