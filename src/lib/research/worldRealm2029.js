@@ -34,3 +34,7 @@ export async function loadWorldRealm2029({ client }) {
   const value = (result) => (result.status === "fulfilled" ? result.value : null);
   return { docs: value(docs), family: value(families)?.[16] || null, topics: value(topics), series: value(series) };
 }
+
+// "מה הקהילה חוקרת" בנוי ומוכן, אבל שכבת הקריאה הציבורית (public-reading-deploy/transport.js, חבילה 7) עוד אינה מתירה את top_collective.
+// עד שהבעלים מאשר שם שורה אחת, הכפתור אינו מוצג, כדי שלא יהיה כפתור שלא עונה.
+export const COLLECTIVE_READ_ADMITTED_2029 = false;

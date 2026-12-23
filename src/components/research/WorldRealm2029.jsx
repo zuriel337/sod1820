@@ -6,7 +6,7 @@ import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
-import { loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
+import { COLLECTIVE_READ_ADMITTED_2029, loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
 import { TIME_DISCOVERIES } from "../../lib/research/timeDiscoveries2029.js";
 import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
@@ -105,10 +105,10 @@ export default function WorldRealm2029({ onSearch }) {
     </Room>
 
     <Room ref={community} id="community" branch="end" icon="community" title="הקהילה" doors={<><Link to="/community/chat">לשיחה</Link><Link to="/community/researchers">לחוקרים</Link></>}>
-      <div className="wr29-researched" aria-live="polite">{researched === undefined ? <button type="button" className="r29-btn is-quiet" onClick={askResearched}>מה הקהילה חוקרת</button>
+      {COLLECTIVE_READ_ADMITTED_2029 && <div className="wr29-researched" aria-live="polite">{researched === undefined ? <button type="button" className="r29-btn is-quiet" onClick={askResearched}>מה הקהילה חוקרת</button>
         : researched === null ? <CanonicalProgress compact title="קורא את המספרים שהקהילה חוקרת" />
           : <ul aria-label="מספרים שהקהילה חוקרת">{show(researched, (rows) => rows.map((row) => <li key={row.entity_ref}><GemValue2029 value={Number(row.entity_ref)} className="r29-medal"
-            data-long={Number(row.entity_ref) > 999 || undefined} /><small>{row.researchers} חוקרים</small></li>), "li")}</ul>}</div>
+            data-long={Number(row.entity_ref) > 999 || undefined} /><small>{row.researchers} חוקרים</small></li>), "li")}</ul>}</div>}
       <ul className="wr29-voices">{show(arrivals, (items) => items.map((item) => <li key={item.id}><Link to={communityStreamHref(item)}>
         <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt)}</small></Link></li>), "li")}</ul>
     </Room>

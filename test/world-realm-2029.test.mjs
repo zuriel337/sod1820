@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { loadWorldRealm2029, realmDocs2029, realmSeries2029, realmTopics2029 } from "../src/lib/research/worldRealm2029.js";
+import vm from "node:vm";
+import { buildPublicReadingWorker, PUBLIC_READING_READ_RPCS } from "../public-reading-deploy/transport.js";
+import { COLLECTIVE_READ_ADMITTED_2029, loadWorldRealm2029, realmDocs2029, realmSeries2029, realmTopics2029 } from "../src/lib/research/worldRealm2029.js";
 import { numberExpressionFocusHref } from "../src/lib/research/numberExpressionFocus.js";
 import { TIME_DISCOVERIES } from "../src/lib/research/timeDiscoveries2029.js";
 
@@ -64,5 +66,19 @@ test("what the community researches is read on a press only (the reader scans ev
   assert.match(view, /onClick=\{askResearched\}>מה הקהילה חוקרת</);
   assert.doesNotMatch(view, /useNear\(readResearched\)/);
   assert.match(view, /getTopCollective\(3, 5\)/);
+  assert.equal(COLLECTIVE_READ_ADMITTED_2029, PUBLIC_READING_READ_RPCS.includes("top_collective"), "the button exists only where the public reader admits its read");
   assert.doesNotMatch(view, /row\.title/, "the reader's free-text title is not shown");
+});
+
+test("a guest's reads for the rooms pass the published site's own worker (the plain local build has none)", async () => {
+  const api = "https://linswmnnkjxvweumprav.supabase.co/rest/v1/";
+  const ask = async (path) => {
+    let listener, reply;
+    vm.runInNewContext(buildPublicReadingWorker("a".repeat(40)), { Request, Response, URL, Set, Map, JSON, atob, fetch: async () => new Response("[]", { status: 200 }), self: { location: { origin: "https://preview.invalid" }, addEventListener: (name, run) => { if (name === "fetch") listener = run; } } });
+    listener({ request: new Request(api + path, { headers: { authorization: "Bearer synthetic.jwt.signature" } }), respondWith(value) { reply = value; } });
+    return reply ? (await reply).status : "browser";
+  };
+  for (const path of ["gallery_images?select=id", "topic_cards_public?select=slug", "number_series?select=id", "nodes?select=id", "edges?select=from_node", "els_records?select=id", "rpc/world_group_source_arrivals_v2?p_limit=40"])
+    assert.notEqual(await ask(path), 403, path);
+  assert.equal((await ask("rpc/top_collective?min_users=3&lim=5")) === 403, !COLLECTIVE_READ_ADMITTED_2029);
 });
