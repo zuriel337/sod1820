@@ -138,7 +138,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
           }}
         >
           {images.length > 1 && (
-            <button onClick={prev} style={navBtnStyle("right")} aria-label="הקודם"><Chevron side="right" /></button>
+            <button onClick={prev} style={navBtnStyle("right")} aria-label="הקודם"><Chevron side="right" /><span className="lb-name">הקודם</span></button>
           )}
           {videoUrl
             ? <video key={fadeKey} src={videoUrl} poster={h?.image_url || h?.thumb_url || undefined}
@@ -149,7 +149,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
               : <div style={{ width: 360, height: 240, background: "#1a1a1a", borderRadius: 10 }} />
           }
           {images.length > 1 && (
-            <button onClick={next} style={navBtnStyle("left")} aria-label="הבא"><Chevron side="left" /></button>
+            <button onClick={next} style={navBtnStyle("left")} aria-label="הבא"><Chevron side="left" /><span className="lb-name">הבא</span></button>
           )}
         </div>
 
@@ -260,6 +260,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
 }
 
 const LB_CSS = `
+  .lb-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @keyframes lb-fade { from { opacity: 0; transform: scale(.975); } to { opacity: 1; transform: scale(1); } }
   .lb-main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .lb-imgpane { flex: 1; display: flex; align-items: center; justify-content: center; position: relative; min-height: 0; padding: 0 6px; }

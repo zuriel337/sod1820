@@ -4,13 +4,13 @@
     {
       "kind": "renamed",
       "token": "button:8249;",
-      "to": "name:הבא",
+      "to": "button:הבא",
       "where": "everywhere"
     },
     {
       "kind": "renamed",
       "token": "button:8250;",
-      "to": "name:הקודם",
+      "to": "button:הקודם",
       "where": "everywhere"
     }
   ]
