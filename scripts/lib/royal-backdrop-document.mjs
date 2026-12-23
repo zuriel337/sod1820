@@ -33,6 +33,11 @@ export function royalPalaceDocument2029(document) {
     .replace(/(<meta name="theme-color" content=")[^"]*/, `$1${ROYAL_FIRST_FRAME_2029.dark.base}`)
     .replace('</head>', `${royalFirstFrameStyle2029()}</head>`);
 }
+// The palace is the only official build. The mark above is what the built document and the served document are checked for.
+export const isRoyalPalaceDocument2029 = document => /<style data-royal-first-frame>/.test(document);
+export function assertRoyalPalaceDocument2029(document) {
+  if (!isRoyalPalaceDocument2029(document)) throw new Error('royal_palace_document_missing: the built document is not the palace');
+}
 export function royalBackdropDocument2029(html) {
   if (!html.includes('id="root"') || html.includes('id="sod29-royal-backdrop"')) return html;
   const palette = ['dark', 'light', 'parchment'].map(preset => {
