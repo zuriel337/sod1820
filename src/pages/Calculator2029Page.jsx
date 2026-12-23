@@ -445,14 +445,12 @@ function CalculatorExperience() {
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
   };
 
-  // The hall opens and closes by its live switch.
-  const hallClosed = PUBLIC_READING_RELEASE && !(shell.hallPublic || shell.hallAdmitted);
   const openHeichal = () => {
-    if (hallClosed) return;
+    if (PUBLIC_READING_RELEASE) return;
     if (!selection) return;
     updateSelectionContext(selection, { focusOrigin: "calculator-2029" });
     research.updateResearchContext?.({ lens: "heichal" });
-    navigate(PUBLIC_READING_RELEASE ? "/heichal?lab=gematria" : "/heichal");
+    navigate("/heichal");
   };
 
   const openRaziel = () => {
@@ -568,7 +566,7 @@ function CalculatorExperience() {
           {showMore ? (
             <div className="sod29-calc2029-actions is-more">
               <Link to={"/beit-midrash/" + encodeURIComponent(selection.methodKey)}>למד את השיטה</Link>
-              <button type="button" disabled={actionsLocked || hallClosed} title={hallClosed ? "ההיכל סגור כרגע" : undefined} onClick={openHeichal}>{PUBLIC_READING_RELEASE ? "מעבדת האותיות בהיכל" : "חקור בהיכל"}</button>
+              <button type="button" disabled={actionsLocked || PUBLIC_READING_RELEASE} onClick={openHeichal}>{PUBLIC_READING_RELEASE ? "מחקר בהיכל · בעתיד" : "חקור בהיכל"}</button>
               <button type="button" onClick={() => setShowCompare((value) => !value)} aria-expanded={showCompare}>
                 {showCompare ? "סגור השוואה" : "השווה"}
               </button>

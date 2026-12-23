@@ -10,7 +10,8 @@ import { FRAME_ACTIONS, frameAction } from '../scripts/lib/frameActions2029.mjs'
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 let fixture, browser;
 before(async () => {
-  fixture = await startFixture({});
+  // The hall is open to the public by its live switch (ZURIEL 22.12.2026). Without the row the frame fails closed and rightly draws no entry to it.
+  fixture = await startFixture({ supabase: ({ url }) => url.pathname.endsWith('/site_flags') ? { body: [{ key: 'lock_heichal', enabled: false, mode: null, message: null }] } : null });
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined, args: fixture.chromiumArgs, env: fixture.browserEnv });
 });
 after(async () => { await browser?.close(); await fixture?.close(); });

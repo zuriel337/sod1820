@@ -331,7 +331,7 @@ export default function NumberLivingWorld2029({
       }));
     }
     if (scrubMode === "sequences") {
-      return [{ key: "pi", title: "π", subtitle: "חיפוש מיקום, לפני ואחרי, והמספר שנגזר", kind: "רצף" }];
+      return [{ key: "pi", title: "π", subtitle: "חיפוש מיקום, לפני/אחרי ו־Derived Numeric Root", kind: "רצף" }];
     }
     return relatedNumbers.map((row) => ({
       key: String(row.value),
