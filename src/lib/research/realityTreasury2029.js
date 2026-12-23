@@ -15,6 +15,11 @@ export const TREASURY_TOPICS_2029 = Object.freeze([
     core: /מטוס|תעופה|טיסה|FZ1073/u, maybe: /נתב.ג|אל.על/u }),
 ]);
 
+// נהר 16 מאושר. 14 ולוטו מועמדים לקבלה עד צפייה בפריוויו המשולב. כל נהר אחר הוא הצעה בלבד, עד אישור צוריאל.
+export const TREASURY_RIVERS_2029 = Object.freeze({
+  "family:16": Object.freeze({ approved: "/#river16" }), "family:14": Object.freeze({ candidate: true }), "topic:lotto": Object.freeze({ candidate: true }),
+});
+
 // קטגוריה = סוג התיעוד שכבר שמור בגלריות. לא מומצאות קטגוריות חדשות.
 export const TREASURY_KINDS_2029 = Object.freeze([
   Object.freeze({ key: "gematria", title: "גימטריות" }),
@@ -176,6 +181,9 @@ export function treasuryFilters2029(search = "") {
     wide: p.get("wide") === "1",
     q: (p.get("q") || "").slice(0, 120).trim(),
     view: p.get("view") === "river" ? "river" : "years",
+    // התיעוד הפתוח והמספר שבמוקד: מקום בתוך האוצר, לא סינון.
+    doc: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("doc") || "") ? p.get("doc") : null,
+    focus: int("focus"),
   };
 }
 
@@ -233,12 +241,15 @@ export function treasuryFace2029(doc, family) {
   return doc.primaries[0] ?? null;
 }
 
+// השם של טופיק בלי המספר שלו: המספר מוצג לבד, על המדליון.
+export const topicShortName2029 = (title) => title.replace(/^\d+\s*[—–]\s*/u, "").replace(/\s*[—–·]\s*\d[\d\s·→]*$/u, "");
+
 // הטופיקים הקיימים שיש להם תיעודים באוצר, לפי הקשרים השמורים בטופיק עצמו. הפנים: המספר של הטופיק והשם בלי המספר.
 export function treasuryTopicGates2029(docs, cards = []) {
   const owner = new Map(docs.flatMap((doc) => doc.ids.map((id) => [id, doc.id])));
   return cards.map((card) => ({
     slug: card.slug, title: card.title, value: card.numbers?.[0] ?? null,
-    short: card.title.replace(/^\d+\s*[—–]\s*/u, "").replace(/\s*[—–·]\s*\d[\d\s·→]*$/u, ""),
+    short: topicShortName2029(card.title),
     count: new Set((card.image_ids || []).map((id) => owner.get(id)).filter(Boolean)).size,
   })).filter((gate) => gate.count > 0).sort((a, b) => b.count - a.count || a.short.localeCompare(b.short, "he"));
 }
@@ -262,7 +273,7 @@ export function treasuryGate2029(items, cards = [], numbers = []) {
   };
 }
 
-async function loadFamilies(client, bases) {
+export async function loadFamilies2029(client, bases) {
   const families = {};
   const numberIds = new Map();
   const { data: nodes, error } = await client.from("nodes").select("id,label").eq("type", "number")
@@ -284,7 +295,7 @@ export async function loadTreasury2029({ client, readOverview, bases = TREASURY_
     client.from("gallery_images").select(PUBLIC_EXTRA_FIELDS).eq("published", 1).eq("min_tier", 0)
       .not("curator_hidden", "is", true).or("importance.gte.4,tags.neq.{}").limit(1000),
     client.from("galleries").select("id,anchor_number,anchor_numbers,gallery_type").limit(1000),
-    loadFamilies(client, bases),
+    loadFamilies2029(client, bases),
     client.from("topic_cards_public").select("slug,title,numbers,image_ids").limit(500),
     client.from("gallery_images").select("id,ocr_text").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
       .filter("ocr_text", "match", DATE_LIKE).or(`name.is.null,name.not.match."${DATE_LIKE}"`).limit(1000),

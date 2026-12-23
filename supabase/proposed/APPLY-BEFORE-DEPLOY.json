@@ -235,6 +235,39 @@
       "introduced_by": "337 · like avatars: one batched read per screen instead of one per message (ZURIEL 10.12.2026)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
+    },
+    {
+      "rpc": "community_new_message_count_v1",
+      "sql": "supabase/proposed/20261223000000_community_writer_activity_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261223000000_community_writer_activity_v1.sql",
+      "callers": [
+        "src/lib/community/communityStats2029.js"
+      ],
+      "introduced_by": "337 · one community message count, new messages included (ZURIEL 23.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-stats-337.test.mjs"
+    },
+    {
+      "rpc": "community_like_anchor_v1",
+      "sql": "supabase/proposed/20261219000200_community_like_anchor_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261219000200_community_like_anchor_v1.sql",
+      "callers": [
+        "src/lib/community/communityDiscussion2029.js"
+      ],
+      "introduced_by": "337 · like before the first comment (ZURIEL 19.12.2026, option א)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-discussion-337.test.mjs"
+    },
+    {
+      "rpc": "community_anchor_merge_v1",
+      "sql": "supabase/proposed/20261219000200_community_like_anchor_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261219000200_community_like_anchor_v1.sql",
+      "callers": [
+        "src/lib/community/communityDiscussion2029.js"
+      ],
+      "introduced_by": "337 · like before the first comment (ZURIEL 19.12.2026, option א)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-discussion-337.test.mjs"
     }
   ],
   "known_missing_dormant": [

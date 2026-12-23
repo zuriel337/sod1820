@@ -86,9 +86,14 @@ test("the preview uses royal tokens only, respects reduced motion, and writes no
   assert.ok(/noindex:\s*true/.test(jsx));
 });
 
-test("the route is preview-only: lazy, never on live data, never default", () => {
+test("the fictional designs open only in the isolated owner-review build; every other address shows the real community", () => {
   const page = read("../src/pages/Community2029Page.jsx");
-  assert.ok(/React\.lazy\(\(\) => import\("\.\.\/components\/community2029\/CommunityRoyalPreview2029\.jsx"\)\)/.test(page));
-  assert.ok(/params\.get\("data"\) !== "live" && params\.get\("view"\) === "royal"/.test(page));
-  assert.equal(/^import .*CommunityRoyalPreview2029/m.test(page), false, "no static import in the shared page");
+  for (const name of ["CommunityHub2029", "CommunityRoyalPreview2029"]) {
+    // the import sits behind the compile-time gate, so a public build does not even carry the chunk
+    assert.ok(page.includes(`const ${name} = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/${name}.jsx")) : null;`), name);
+    assert.equal(new RegExp(`^import .*${name}`, "m").test(page), false, "no static import in the shared page");
+    assert.equal(page.split(`${name}.jsx`).length, 2, "one import only");
+  }
+  assert.ok(page.includes('const DESIGN_REVIEW = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" && OWNER_REVIEW;'));
+  assert.ok(/DESIGN_REVIEW && params\.get\("data"\) !== "live"/.test(page), "never on live data");
 });

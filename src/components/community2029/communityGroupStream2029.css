@@ -17,8 +17,8 @@
 .group-tab svg{flex:none;color:var(--r29-gold-ink)}
 .group-tabs>.group-tab[aria-current]{color:var(--s29-ink);font-weight:700;border-block-end-color:var(--r29-gold)}
 @media(max-width:420px){.group-tabs>.group-tab{flex-direction:column;gap:2px;font-size:12px}}
-.community-groups .r29-btn{background:transparent;color:var(--s29-ink);border:0;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 45%,transparent);border-radius:0;box-shadow:none;font:500 14px/1.35 var(--s29-font-ui);padding:6px 4px;min-inline-size:0;gap:6px;text-decoration:none}
-.community-groups .r29-btn[aria-pressed="true"],.community-groups .r29-btn[aria-expanded="true"]{border-block-end:2px solid var(--r29-gold);font-weight:700}
+.community-groups .r29-btn{min-inline-size:0;font-size:14px;font-weight:500}
+.community-groups .r29-btn[aria-pressed="true"],.community-groups .r29-btn[aria-expanded="true"]{font-weight:700;border-color:var(--r29-gold)}
 .community-groups :is(button,select,input,a):focus-visible,.group-tabs :is(a,button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
 .group-toolbar{padding-block:6px;scroll-margin-block:100px}
 .group-controls,.group-actions,.group-options,.group-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

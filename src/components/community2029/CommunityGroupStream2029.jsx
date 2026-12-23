@@ -33,8 +33,8 @@ function SourceContext({item}) {
     <span>{item.sourceKind==="mail_message" ? item.stateLabel : item.stateLabel || "מקור · טרם נבדק"}</span>
     <div className="sod29-action-row">
       {href && <Link className="r29-btn is-quiet" to={href} state={{returnTo:sourceReturnHref(item)}}>למקור המדויק<Icon name="back" size={17}/></Link>}
-      {channel && item.href && <Link className="r29-btn" to={item.href}>לפרסום המקושר</Link>}
-      {channel && <a className="r29-btn" href="https://whatsapp.com/channel/0029Vb7CqG67Noa2cZUPug1k" target="_blank" rel="noopener noreferrer">לערוץ המקורי</a>}
+      {channel && item.href && <Link className="r29-btn is-quiet" to={item.href}>לפרסום המקושר</Link>}
+      {channel && <a className="r29-btn is-quiet" href="https://whatsapp.com/channel/0029Vb7CqG67Noa2cZUPug1k" target="_blank" rel="noopener noreferrer">לערוץ המקורי</a>}
     </div>
     {item.creator===GROUP_UNKNOWN_WRITER && <span>זהות הכותב לא מאומתת</span>}
     <Discussion source={item} expanded/>
@@ -76,10 +76,10 @@ function GroupMessage({item, choose, focused, reply}) {
       {!finding && <SourceAddition2029 sourceRef={item.sourceRef}/>}
       <div className="group-actions">
         {finding ? <>
-          <Link className="r29-btn" to={item.href}>לממצא בעולם<Icon name="graph" size={16}/></Link>
+          <Link className="r29-btn is-quiet" to={item.href}>לממצא בעולם<Icon name="graph" size={16}/></Link>
           <span>{item.statusLabel}</span>
         </> : <>
-          <button className="r29-btn" aria-expanded={open} onClick={()=>setOpen(!open)}>
+          <button className="r29-btn is-quiet" aria-expanded={open} onClick={()=>setOpen(!open)}>
             <Icon name="graph" size={16}/>{open ? "סגירת ההקשר" : "הקשר ושרשור"}
           </button>
         </>}
@@ -111,7 +111,7 @@ export function CipherConversation({ id, slug }) {
     <React.Suspense fallback={<p role="status">טוען תגובות…</p>}>
       <CipherComments cipherId={item.id} cipher={item} inCommunity/>
     </React.Suspense>
-    <Link className="r29-btn" replace to={"/community/chat"+GROUP_REVIEW_ENTRY}>חזרה לזרם</Link>
+    <Link className="r29-btn is-quiet" replace to={"/community/chat"+GROUP_REVIEW_ENTRY}>חזרה לזרם</Link>
   </aside>;
 }
 
@@ -198,14 +198,14 @@ export default function Stream({hash,pathname,chatHref}) {
     <div className="group-toolbar" ref={toolbar}>
       <div className="group-controls">
         <strong>{STREAM_SOURCES[group] || "כל המקורות"}</strong>
-        <button className="r29-btn" aria-expanded={filters} onClick={()=>{setFilters(!filters);}}>
+        <button className="r29-btn is-quiet" aria-expanded={filters} onClick={()=>{setFilters(!filters);}}>
           <Icon name="filter" size={18}/>סינון{group||query||oldest ? " •" : ""}
         </button>
       </div>
       {filters && <div className="group-filters">
         <div className="group-options" role="group" aria-label="בחירת מקור">
           {Object.entries({"":"כל המקורות", ...STREAM_SOURCES}).map(([key,label])=>
-            <button className="r29-btn" key={key} aria-pressed={group===key} onClick={()=>choose(key)}>{label}</button>)}
+            <button className="r29-btn is-quiet" key={key} aria-pressed={group===key} onClick={()=>choose(key)}>{label}</button>)}
         </div>
         <input className="r29-input" type="search" placeholder="חיפוש הודעה, כותב או מספר" aria-label="חיפוש בהודעות שנטענו" maxLength={160}
           value={query} onChange={event=>setQuery(event.target.value)}/>
@@ -213,7 +213,7 @@ export default function Stream({hash,pathname,chatHref}) {
           <select className="r29-input" aria-label="סדר ההודעות" value={oldest?"old":"new"} onChange={event=>setOldest(event.target.value==="old")}>
             <option value="new">חדשות תחילה</option><option value="old">ישנות תחילה</option>
           </select>
-          <button className="r29-btn" onClick={reset}>איפוס</button>
+          <button className="r29-btn is-quiet" onClick={reset}>איפוס</button>
         </div>
         <small>החיפוש והמיון חלים על ההודעות שנטענו.</small>
       </div>}
@@ -221,7 +221,7 @@ export default function Stream({hash,pathname,chatHref}) {
     {focus && <aside className="group-arrival">
       <p role="status">{focus.loading?"מאתרים את ההודעה…":focus.failed?"הודעת המקור אינה זמינה בזרם הזה.":"הודעת המקור שנבחרה"}</p>
       {focus.item && <><p>{bilingualDateLabel(focus.item.arrivalAt)}</p><GroupMessage item={focus.item} choose={choose} focused/></>}
-      <Link className="r29-btn" to={pathname+GROUP_REVIEW_ENTRY} replace>לכל ההודעות</Link>
+      <Link className="r29-btn is-quiet" to={pathname+GROUP_REVIEW_ENTRY} replace>לכל ההודעות</Link>
     </aside>}
     {rows.map((item,i)=>{
       const date=bilingualDateLabel(item.arrivalAt);
@@ -235,7 +235,7 @@ export default function Stream({hash,pathname,chatHref}) {
       {windowed.failed && <p role="alert">טעינת אחד המקורות נכשלה. ייתכן שחסרות הודעות.</p>}
       {windowed.blocked && <p>הטעינה נעצרה כדי לשמור על סדר ההודעות.</p>}
       {loading ? <p role="status">טוען הודעות…</p> : windowed.more.length > 0 &&
-        <button className="r29-btn" onClick={load}>{windowed.failed?"ניסיון נוסף":"טעינת הודעות קודמות"}</button>}
+        <button className="r29-btn is-quiet" onClick={load}>{windowed.failed?"ניסיון נוסף":"טעינת הודעות קודמות"}</button>}
       <small>לקריאה בלבד · הודעת מקור אינה ממצא מאומת</small>
     </footer>
   </section>;

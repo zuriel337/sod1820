@@ -9,7 +9,7 @@ import ReactionBar from "../components/ReactionBar.jsx";
 import UserBadge from "../components/UserBadge.jsx";
 import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
 import CommunityChatTransition2029Page from "./CommunityChatTransition2029Page.jsx";
-import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../lib/publicLaunch2029.js";
+import { OWNER_REVIEW, PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../lib/publicLaunch2029.js";
 import "./community2029.css";
 
 const personById = new Map(PREVIEW_PEOPLE.map((person) => [person.id, person]));
@@ -188,17 +188,15 @@ function CommunityDesignPreview() {
   </Sod2029Shell>;
 }
 
-const CommunityHub2029 = React.lazy(() => import("../components/community2029/CommunityHub2029.jsx"));
-const CommunityRoyalPreview2029 = React.lazy(() => import("../components/community2029/CommunityRoyalPreview2029.jsx"));
+// Fictional design fixtures (?view=hub, ?view=royal) exist only in the isolated owner-review build, the existing gate of World2029Page.
+// In every other build the import is compiled out and the address opens the real community (ZURIEL, 23.12.2026).
+const DESIGN_REVIEW = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" && OWNER_REVIEW;
+const CommunityHub2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityHub2029.jsx")) : null;
+const CommunityRoyalPreview2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalPreview2029.jsx")) : null;
 
 export default function Community2029Page() {
   const [params] = useSearchParams();
-  // Design preview only (fictional fixtures, never live data, noindex): the unified Royal Community hub, behind ?view=hub.
-  // This branch is a never-merged Preview; the review artifact is a public-reading build, so the route does not depend on the launch flag.
-  if (params.get("data") !== "live" && params.get("view") === "hub")
-    return <Sod2029Shell><React.Suspense fallback={null}><CommunityHub2029 /></React.Suspense></Sod2029Shell>;
-  // Design preview only: the three Royal Community alternatives (river / square / network), ?view=royal&alt=river|square|network. Snapshot + labelled examples, no live data, no writes.
-  if (params.get("data") !== "live" && params.get("view") === "royal")
-    return <Sod2029Shell><React.Suspense fallback={null}><CommunityRoyalPreview2029 /></React.Suspense></Sod2029Shell>;
+  const Design = DESIGN_REVIEW && params.get("data") !== "live" ? { hub: CommunityHub2029, royal: CommunityRoyalPreview2029 }[params.get("view")] : null;
+  if (Design) return <Sod2029Shell><React.Suspense fallback={null}><Design /></React.Suspense></Sod2029Shell>;
   return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }

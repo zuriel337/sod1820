@@ -142,3 +142,61 @@ test("unknown query values are ignored", () => {
   const f = treasuryFilters2029("?topic=secret&family=abc&year=99&view=x");
   assert.deepEqual([f.topic, f.family, f.year, f.view], [null, null, null, "years"]);
 });
+
+// ── מוקדי המחקר בתוך תיעוד אחד ─────────────────────────────────────────────
+const { treasuryNumbers2029, treasuryFocus2029, treasuryRole2029, treasuryRoutes2029, treasuryResearchContext2029 } = await import("../src/lib/research/treasuryNumbers2029.js");
+const { buildResearchPathStep, contextFromResearchPathStep, continueResearchPathContext } = await import("../src/lib/research/researchPathRuntime.js");
+const oneDoc = (extra, more = {}) => buildTreasuryDocs2029({ gals: [gallery], imgs: [row(more.id || "n1", extra)] })[0];
+const roles = (doc, ocrText) => { const n = treasuryNumbers2029(doc, { ocrText }); return { n, primary: n.primary?.value ?? null, related: n.related.map((x) => x.value), mentions: n.mentions.map((x) => x.value), dates: n.dates.map((x) => x.iso) }; };
+
+test("primary, related, mentioned and date stay four different things", () => {
+  const doc = oneDoc({ name: "עדכון 8/8/2019 נוספו 5 תמונות", description: "09/08/2019 00:33 מסר מספר 275", primary_value: 2701, all_values: [2701, 6581, 913, 2019, 8] });
+  const { n, ...got } = roles(doc, "רגיל 2701\nגדול 6581\nבראשית 913\n14:55");
+  assert.deepEqual(got, { primary: 2701, related: [275, 6581], mentions: [913], dates: ["2019-08-09", "2019-08-08"] });
+  assert.equal(n.related.find((x) => x.value === 6581).method, "גדול");
+  // מספר שרק נראה בתמונה נושא את המילים "לא נבדק", ואינו מקבל מעמד אחר.
+  assert.match(treasuryRole2029(n, treasuryFocus2029(n, 913)), /לא נבדק/);
+  assert.match(treasuryRole2029(n, treasuryFocus2029(n, 6581)), /שמופיע בתמונה/);
+});
+
+test("a year saved as the value of a dated picture is a date, but a year the writer wrote as a number stays", () => {
+  assert.deepEqual(roles(oneDoc({ name: "עדכון 5/6/2024", primary_value: 2024, all_values: [2024, 358] })).primary, null);
+  assert.deepEqual(roles(oneDoc({ name: "עדכון 5/6/2024 · 2024 זה הרמז", primary_value: 2024, all_values: [2024] })).primary, 2024);
+  assert.deepEqual(roles(oneDoc({ name: "רמז ב 10.10", description: "10/10/2023", all_values: [10, 45] })).mentions, [45]);
+});
+
+test("switching the focus keeps the document; an unknown focus falls back to the primary", () => {
+  const n = treasuryNumbers2029(oneDoc({ primary_value: 14, all_values: [14, 45] }));
+  assert.equal(treasuryFocus2029(n, 45).value, 45);
+  assert.equal(treasuryFocus2029(n, 999).value, 14);
+  const place = treasuryFilters2029("family=14&doc=" + uid("n1") + "&focus=45");
+  assert.equal(place.doc, uid("n1")); assert.equal(place.focus, 45); assert.equal(place.family, 14);
+  assert.equal(treasuryFilters2029("doc=<script>&focus=-3").doc, null);
+});
+
+test("routes point only at places that exist: number, tree, topics, rivers", () => {
+  const doc = oneDoc({ primary_value: 160, all_values: [160] });
+  const cards = [{ slug: "tzir-bavua", title: "ציר הבבואה", numbers: [16, 160] }, { slug: "x", title: "אחר", numbers: [7], image_ids: [doc.id] }];
+  const routes = treasuryRoutes2029(doc, 160, { cards, families: { 16: [16, 160, 1600], 14: [14, 140] }, docs: [doc] });
+  assert.match(routes.number, /\/number\/160$/);
+  assert.match(routes.tree, /^\/world\?view=number-material&number=160/);
+  assert.deepEqual(routes.topics.map((t) => t.slug), ["tzir-bavua", "x"]);
+  assert.deepEqual(routes.families, [16]); assert.equal(routes.more, 0);
+});
+
+test("a picture with its focus becomes one station of the existing journeys, and comes back to the same place", () => {
+  const doc = oneDoc({ name: "רמז", primary_value: 14, all_values: [14, 45] });
+  const entry = treasuryFocus2029(treasuryNumbers2029(doc), 45), href = `/reality#doc=${doc.id}&focus=45`;
+  const context = treasuryResearchContext2029(doc, entry, { href, role: "seen" });
+  const step = buildResearchPathStep(context);
+  assert.equal(step.entity_type, "gallery_image"); assert.equal(step.entity_ref, doc.id); assert.equal(step.href, href);
+  assert.equal(step.selection.resultValue, 45); assert.equal(step.selection.sourceRef, `gallery_images:${doc.id}`);
+  // התחנה מפנה לתמונה ואינה מעתיקה אותה: לא כתובת קובץ, לא טקסט התמונה.
+  assert.doesNotMatch(JSON.stringify(step), /x\.test|ocr/);
+  const back = contextFromResearchPathStep(step, null);
+  assert.equal(back.subject.href, href); assert.equal(back.selection.resultValue, 45);
+  // שני מוקדים באותה תמונה הם שתי תחנות; אותו מוקד פעמיים הוא אחת.
+  const first = continueResearchPathContext(context), again = continueResearchPathContext(first.context);
+  const other = continueResearchPathContext({ ...first.context, ...treasuryResearchContext2029(doc, treasuryFocus2029(treasuryNumbers2029(doc), 14), { href: `/reality#doc=${doc.id}&focus=14` }) });
+  assert.equal(first.context.journey.pendingSteps.length, 1); assert.equal(again.context.journey.pendingSteps.length, 1); assert.equal(other.context.journey.pendingSteps.length, 2);
+});

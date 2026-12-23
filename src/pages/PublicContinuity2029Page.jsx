@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-r
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { applySeo } from "../lib/seo.js";
-import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import { bilingualDateLabel, recordTimeLabel } from "../lib/relativeTime2029.js";
 import { publicReadingExternalSourceHref, publicTemporarilyClosed } from "../lib/publicReadingRelease2029.js";
 import {
   loadPublicOrGeulaCollection2029, loadPublicOrGeulaOccurrence2029,
@@ -22,7 +22,6 @@ import "./publicContinuity2029.css";
 import { postReadingClassName } from "./postReadingStyles2029.js";
 
 import { ACTIVITY_LABELS } from "../lib/community/communityWriterActivity.js";
-import { relativeTimeLabel } from "../lib/relativeTime2029.js";
 const TITLES = { "or-geula": "אור הגאולה", people: "הכתבים והחוקרים", forum: "פורום המחקר", comments: "תגובות לפוסטים", contact: "יצירת קשר", about: "אודות סוד 1820" };
 
 function usePublicRead(reader) {
@@ -208,7 +207,7 @@ function PeopleContent() {
           {person.avatar ? <img src={person.avatar} alt="" loading="lazy" className="continuity-person-avatar" />
             : <span aria-hidden="true" className="continuity-person-avatar is-placeholder"><NavigationIcon2029 name="personal" /></span>}
           <div><h2>{person.displayName}</h2>{person.role && person.role !== "חוקר וכותב" ? <p>{person.role}</p> : null}
-            {person.activity && <p className="continuity-person-activity"><time dateTime={person.activity.at} title={ACTIVITY_LABELS[person.activity.kind] || ACTIVITY_LABELS.stream}>{relativeTimeLabel(person.activity.at)}</time></p>}
+            {person.activity && <p className="continuity-person-activity"><time dateTime={person.activity.at} title={ACTIVITY_LABELS[person.activity.kind] || ACTIVITY_LABELS.stream}>{recordTimeLabel(person.activity.at, "relative")}</time></p>}
             </div>
         </Link>
       </li>)}</ul> : <StatePanel title="לא נמצאה התאמה"><p>אפשר לנסות שם אחר או להסיר את החיפוש.</p><Link className="continuity-action" to="/community/researchers">לכל הכתבים והחוקרים</Link></StatePanel>}

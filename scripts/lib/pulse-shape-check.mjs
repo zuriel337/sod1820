@@ -71,6 +71,9 @@ export const HISTORICAL_PULSE_SQL = Object.freeze({
 export const REVIEWED_UNVERIFIABLE = Object.freeze({
   "supabase/proposed/page-views-v6-20261129/PROPOSAL.sql": { keys: [], reason: "changes the visitor classifier functions; the pulse function appears only in a comment (read 8.12.2026)" },
   "supabase/proposed/open-activity-20261127/PROPOSAL.sql": { keys: ["content"], reason: "builds the open-activity payload (other RPC); its `content` is a list of items of that payload, not the pulse key (read 8.12.2026)" },
+  "supabase/proposed/20261219000200_community_like_anchor_v1_PROPOSAL.sql": { keys: [], reason: "replaces one predicate in the text of the live pulse function (community_messages stays a count) and asserts the replacement count; no key is added, removed or changes kind (read 23.12.2026)" },
+  "supabase/proposed/20261219000200_community_like_anchor_v1_ISOLATED_TEST.sql": { keys: [], reason: "an isolated fixture: a two-key stand-in of the pulse function for a throwaway database, never applied to the live project (read 23.12.2026)" },
+  "supabase/proposed/ROLLBACK_20261219000200_community_like_anchor_v1.sql": { keys: [], reason: "the same predicate replacement in reverse; no key is added, removed or changes kind (read 23.12.2026)" },
 });
 
 // PASS: every contract key it builds is the contract's kind, and every list/object key it builds could be read.

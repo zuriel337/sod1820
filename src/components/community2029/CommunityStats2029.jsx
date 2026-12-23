@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
-import { communityBaseline } from "../../lib/community/communityStats2029.js";
+import { communityBaseline, readNewMessageCount } from "../../lib/community/communityStats2029.js";
 
 const number = new Intl.NumberFormat("he-IL");
 const format = n => number.format(n);
@@ -16,7 +16,7 @@ function useCommunityTotal(enabled) {
     let active = true;
     function refresh() {
       if (document.hidden) return;
-      readNewMessageCount().then(count => {
+      newMessageCount().then(count => {
         if (active && count !== null) setAdded(count);
       }).catch(() => {});
     }
@@ -33,11 +33,9 @@ function useCommunityTotal(enabled) {
   return communityBaseline.messages + added;
 }
 
-async function readNewMessageCount() {
+async function newMessageCount() {
   const { getPublicResearchClient } = await import("../../lib/research/researchViewMode.js");
-  const { data, error } = await getPublicResearchClient().rpc("community_new_message_count_v1");
-  const count = Number(data);
-  return !error && data != null && Number.isSafeInteger(count) && count >= 0 ? count : null;
+  return readNewMessageCount(getPublicResearchClient());
 }
 
 function Counter({ total }) {
