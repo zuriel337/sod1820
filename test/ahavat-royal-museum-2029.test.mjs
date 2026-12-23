@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 import { AHAVAT_BUILDS, AHAVAT_TEXT_CLAIMS } from "../src/data/ahavatTorahBuilds2029.js";
 import { AUTHOR_SIEVES, LETTER_PAGES, VERIFIED_ROWS_MOSHE } from "../src/data/ahavatTorahMethods2029.js";
 import { AHAVAT_FINDINGS_2029, AHAVAT_JOURNEYS_2029, FINDING_STATES } from "../src/data/ahavatTorahMuseum2029.js";
@@ -103,4 +104,19 @@ test("the royal books speak only in the approved faces", () => {
   const files = [...walk("src/components/books2029/royal"), "src/pages/AhavatRoyalBook2029Page.jsx", "src/pages/RoyalLibrary2029Page.jsx", "scripts/royal-books/review.jsx", "scripts/royal-books/leaf.jsx", "public/heichal.html", "public/preview.html", "public/favicon-options/compare.html", "public/favicon-options/preview.html", "public/kolombia.html"];
   for (const file of files) assert.doesNotMatch(read(file), /Frank ?Ru|David Libre|Georgia|Courier|Noto Serif|(?<!sans-)\bserif\b/i, file);
   assert.deepEqual(readdirSync(new URL("public/fonts/", root)).filter(name => /frank|serif|david/i.test(name)), []);
+});
+
+test("the six gate studies rest on current data, speak at every gate and stay outside the product", async () => {
+  const home = new URL("../scripts/royal-books/gates/", import.meta.url), read = name => readFileSync(new URL(name, home), "utf8");
+  execFileSync(process.execPath, [fileURLToPath(new URL("build-data.mjs", home)), "--check"]);
+  const data = JSON.parse(read("gates.data.json")), sum = list => list.reduce((a, b) => a + b, 0);
+  assert.equal(data.gates.length, 231); assert.equal(sum(data.gates) + data.doubles, data.pairs); assert.equal(data.song.length, 30);
+  assert.equal(data.shin[17], 287); assert.equal(sum(data.namesByBook), 1820); assert.equal(sum(data.parashot.map(p => p.letters)), 304805);
+  const { VERDICTS, WAYS } = await import(new URL("verdict.js", home));
+  assert.deepEqual(WAYS.map(w => w.id), ["song", "letter", "stand", "lamp", "paper", "wheel"]); assert.deepEqual(VERDICTS.map(v => v.id).sort(), WAYS.map(w => w.id).sort());
+  for (const way of WAYS) for (const gate of ["section", "hall", "book", "research"]) assert.equal(way.say[gate].filter(Boolean).length, 3, `${way.id}/${gate}`);
+  assert.match(WAYS[2].say.section[0], new RegExp(sum(data.books.map(b => b.pages)).toLocaleString("en-US")));
+  const code = [...readdirSync(home, { recursive: true }).filter(n => /\.(jsx?|mjs|css)$/.test(n)).map(read), ...["../gates.html", "../gates.jsx"].map(read)].join("\n");
+  assert.doesNotMatch(code, /supabase|Times|Georgia|Frank Ruhl|David Libre|Cinzel|(?<!sans-)serif/i);
+  for (const page of ["App2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.doesNotMatch(readFileSync(new URL(`../src/${page}`, import.meta.url), "utf8"), /royal-books/);
 });
