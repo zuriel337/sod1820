@@ -2,7 +2,7 @@
 // shown (ZURIEL 23.12.2026: "I need 2212, not values"). Data: SOURCE_ADDITIONS, verified in the engine before it was written there.
 import React, { useId } from "react";
 import { Link } from "react-router-dom";
-import { SOURCE_ADDITIONS } from "../../lib/research/timeDiscoveries2029.js";
+import { SOURCE_ADDITIONS, YAAKOV_HREF, YAAKOV_SOURCE_REF } from "../../lib/research/timeDiscoveries2029.js";
 import "./sourceAddition2029.css";
 
 export function Peaks({ letters, width = 320, height = 120, className }) {
@@ -39,11 +39,18 @@ export function Peaks({ letters, width = 320, height = 120, className }) {
 export default function SourceAddition2029({ sourceRef }) {
   const addition = SOURCE_ADDITIONS[sourceRef];
   if (!addition) return null;
-  return <aside className="sa29" aria-label={`תוספת: ${addition.phrase} ב${addition.method} ${addition.value}`}>
-    <p className="sa29-mark"><span>תוספת</span></p>
-    <p className="sa29-phrase"><b>{addition.phrase}</b> <small>ב{addition.method}</small></p>
-    <Peaks letters={addition.letters} />
-    <p className="sa29-result"><Link to={`/number/${addition.value}`} dir="ltr">{addition.value}</Link>
-      <small><b>{addition.day}</b> · היום שבו נכתבה ההודעה</small></p>
-  </aside>;
+  return <details className="sa29">
+    <summary aria-label={`${addition.phrase} ב${addition.method} ${addition.value}`}>
+      <span className="sa29-phrase"><b>{addition.phrase}</b> <small>ב{addition.method}</small></span>
+      <Peaks letters={addition.letters} />
+      <span className="sa29-result" dir="ltr">{addition.value}</span>
+    </summary>
+    <p className="sa29-inside">תוספת · {addition.day} · היום שבו נכתבה ההודעה · <Link to={`/number/${addition.value}`}>לדף המספר ←</Link></p>
+  </details>;
+}
+
+/** The room's opening hint: the gematria and its value, nothing else; it leads to the message. */
+export function CommunityHint2029() {
+  const addition = SOURCE_ADDITIONS[YAAKOV_SOURCE_REF];
+  return <p className="sa29-hint"><Link to={YAAKOV_HREF}><span>{addition.phrase}</span><b dir="ltr">{addition.value}</b></Link></p>;
 }

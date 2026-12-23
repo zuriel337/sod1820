@@ -25,6 +25,15 @@
 .seq29-phrase small { font-size: 12px; letter-spacing: .2em; color: var(--seq29-gold); font-weight: 400; }
 .seq29-peaks { color: var(--seq29-gold); width: min(100%, 340px); margin: 0 auto; }
 .seq29-station.is-addition .seq29-value { font-size: clamp(60px, 18vw, 110px); }
+.seq29-station summary { display: grid; justify-items: center; min-height: 44px; cursor: pointer; list-style: none; }
+.seq29-station summary::-webkit-details-marker { display: none; }
+.seq29-station summary:focus-visible { outline: 2px solid var(--seq29-gold); outline-offset: 4px; }
+.seq29-station summary .seq29-value { color: var(--seq29-gold); display: block; }
+.seq29-station summary .seq29-phrase { display: block; margin: 0; }
+.seq29-inside { padding-top: 6px; font-size: 14px; }
+.seq29-inside p { margin: 2px 0; }
+.seq29-inside a { color: var(--seq29-gold); display: inline-block; min-height: 28px; }
+.seq29-picture { display: block; max-width: 100%; height: auto; }
 .seq29-foot { display: flex; justify-content: center; gap: 20px; margin: 18px 0 0; }
 .seq29-foot a { color: var(--seq29-gold); }
 .seq29-foot button { background: none; border: 0; color: inherit; font: inherit; cursor: pointer; min-height: 44px; }

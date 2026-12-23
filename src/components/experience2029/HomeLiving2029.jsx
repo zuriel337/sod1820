@@ -615,10 +615,12 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   ]})});
   // The year window and the river entry stand right after the search (ZURIEL 23.12.2026, journal 806521a7). Their place is held before they load.
   const thisTime=h('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',style:{minHeight:420},children:h(Suspense,{fallback:null,children:h(TimeWindow337,{})})});
-  const riverEntry=h('div',{className:'seqentry337',style:{minHeight:48},children:h(Near337,{id:'home-river-entry',children:h(DiscoverySequence2029,{})})});
-   return many(L.Fragment,{children:[opening, thisTime, riverEntry, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, resume,
+  const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:null,children:h(DiscoverySequence2029,{})})});
+   // Preview for acceptance (journal 806521a7): year window, river, reality stream, Remez community, then the open rooms.
+   return many(L.Fragment,{children:[opening, thisTime, riverEntry, resume,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    updates,
+   document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
    ready?chosen:null]});

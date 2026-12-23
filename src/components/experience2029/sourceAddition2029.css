@@ -1,17 +1,22 @@
 /* The addition: open, no box. A thin gold line separates it from the writer's words. */
 .sa29 { margin: 14px 0 6px; color: var(--sa29-gold, #c99b3f); max-width: 420px; }
-.sa29-mark { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; }
-.sa29-mark::before, .sa29-mark::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, currentColor, transparent); opacity: .55; }
-.sa29-phrase { margin: 0; text-align: center; font-size: 22px; line-height: 1.3; }
+.sa29 > summary { display: block; cursor: pointer; list-style: none; }
+.sa29 > summary::before { content: ""; display: block; height: 1px; margin: 0 0 10px; background: linear-gradient(90deg, transparent, currentColor, transparent); opacity: .55; }
+.sa29 > summary::-webkit-details-marker { display: none; }
+.sa29 > summary:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.sa29-phrase { display: block; margin: 0; text-align: center; font-size: 22px; line-height: 1.3; }
 .sa29-phrase b { font-weight: 700; }
 .sa29-phrase small { font-size: 12px; opacity: .8; letter-spacing: .2em; }
 .sa29-peaks, .sa29-peaks text { overflow: visible; }
 .sa29-peaks { display: block; width: 100%; height: auto; }
 .sa29-peaks circle { fill: #fff1bd; }
 .sa29-peaks text { fill: currentColor; font-size: 15px; font-weight: 600; text-anchor: middle; }
-.sa29-result { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0 12px; margin: 2px 0 0; }
-.sa29-result a { font-size: 44px; line-height: 1.1; font-weight: 800; color: inherit; text-decoration: none; font-variant-numeric: tabular-nums; }
-.sa29-result small { font-size: 13px; opacity: .85; }
+.sa29-result { display: block; margin: 2px 0 0; text-align: center; font-size: 44px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+.sa29-inside { margin: 6px 0 0; text-align: center; font-size: 13px; opacity: .9; }
+.sa29-inside a { color: inherit; }
+.sa29-hint { margin: 6px 0 0; text-align: center; }
+.sa29-hint a { display: inline-flex; align-items: baseline; gap: 10px; min-height: 44px; color: #c99b3f; text-decoration: none; font-size: 18px; }
+.sa29-hint b { font-size: 30px; font-variant-numeric: tabular-nums; }
 .sa29-peak { animation: sa29-rise .6s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes sa29-rise { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: reduce) { .sa29-peak { animation: none; } }

@@ -4,7 +4,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { networkView } from "../../lib/community/communityRoyal2029.js";
-import { ACTIVITY_LABELS, writerKey } from "../../lib/community/communityWriterActivity.js";
+import { writerKey } from "../../lib/community/communityWriterActivity.js";
 import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
 import { groupWriterProfileHref } from "../../lib/research/worldGroupSource.js";
 
@@ -21,7 +21,6 @@ export default function CommunitySquare2029({ seats, rows, selected, onWriter, o
         <span className="group-seat-medal" aria-hidden="true">{initial(seat.name)}</span>
         <b>{seat.name}</b>
         <time dateTime={seat.at}>{relativeTimeLabel(seat.at)}</time>
-        <small>{ACTIVITY_LABELS[seat.kind] || ACTIVITY_LABELS.stream}</small>
       </button></li>)}</ul>
     {chosen && <p className="group-chosen" role="status">מציגים את {chosen.name}
       {chosen.slug && groupWriterProfileHref(chosen.slug) && <> · <Link to={groupWriterProfileHref(chosen.slug)}>לדף הכתב</Link></>}
@@ -54,6 +53,5 @@ function Network({ rows, onWriter, onValue, selected }) {
         <text x={node.x} y={node.type === "writer" ? node.y + 8 : node.y + 1}>{node.label}</text>
       </g>)}
     </svg>
-    <figcaption className="group-network-note">קווים רק ממספרים שהכותבים כתבו אחרי ״=״ ומתגובות מוכחות. המספרים הם טקסט הכותבים, לא חושבו כאן.</figcaption>
   </figure>;
 }

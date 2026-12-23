@@ -22,14 +22,14 @@ import "./communityGroupStream2029.css";
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
 const symbols = {research:"graph",[REALITY]:"community","torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
 import { communityStreamStyle as style } from "./communityStreamStyle2029.js";
-import SourceAddition2029 from "../experience2029/SourceAddition2029.jsx";
+import SourceAddition2029, { CommunityHint2029 } from "../experience2029/SourceAddition2029.jsx";
 
 function SourceContext({item}) {
   // The World reader accepts a timestamp only for a proven group source.
   const channel = item.sourceKind==="channel_update";
   const href = item.sourceKind==="mail_message" ? null : worldChannelOccurrenceHref(item.sourceRef, channel ? {} : {at:item.arrivalAt});
   return <div className="group-context">
-    {item.sourceKind!=="mail_message" && <span>{item.stateLabel}</span>}
+    <span>{item.sourceKind==="mail_message" ? item.stateLabel : item.stateLabel || "מקור · טרם נבדק"}</span>
     <div className="sod29-action-row">
       {href && <Link className="r29-btn is-quiet" to={href} state={{returnTo:sourceReturnHref(item)}}>למקור המדויק<Icon name="back" size={17}/></Link>}
       {channel && item.href && <Link className="r29-btn" to={item.href}>לפרסום המקושר</Link>}
@@ -80,7 +80,6 @@ function GroupMessage({item, choose, focused, reply}) {
           <button className="r29-btn" aria-expanded={open} onClick={()=>setOpen(!open)}>
             <Icon name="graph" size={16}/>{open ? "סגירת ההקשר" : "הקשר ושרשור"}
           </button>
-          <span>{mail ? item.stateLabel : "מקור · טרם נבדק"}</span>
         </>}
       </div>
       {finding ? <Discussion finding={item}/> : open && <SourceContext item={item}/>}
@@ -184,9 +183,8 @@ export default function Stream({hash,pathname,chatHref}) {
   return <section className="r29 community-groups" style={style} dir="rtl" aria-label="קהילת הרמז">
     <CommunityEntry pathname={pathname} chatHref={chatHref} groups/>
     <header className="group-heading">
-      <div className="group-eyebrow"><Icon name="community" size={18}/>בית הקהילה</div>
       <h1 style={{fontFamily:TYPEFACE.display}}>קהילת הרמז</h1>
-      <p>שיח הקהילה, הודעות מקור, מיילים של הכותבים וממצאים מהעולם</p>
+      <CommunityHint2029/>
     </header>
     <CommunitySquare2029 seats={writerSeats(windowed.rows,activity)} rows={windowed.rows} selected={writer}
       onWriter={key=>{setWriter(key); if (focus && key) navigate(pathname+GROUP_REVIEW_ENTRY,{replace:true});}}

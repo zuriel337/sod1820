@@ -51,3 +51,36 @@ $$;
 revoke all on function public.community_writer_activity_v1(integer) from public;
 grant execute on function public.community_writer_activity_v1(integer) to anon, authenticated, service_role;
 -- ROLLBACK: drop function public.community_writer_activity_v1(integer);
+
+-- ZURIEL 23.12.2026: the community counter is one number of ALL messages, new ones included, with no words. The historic snapshot (134,856,
+-- up to 31.10.2026) is in the client; this counts what came after it and is visible today: messages, replies and comments, the public group
+-- messages and the admitted mail. Same visibility rules as the readers above; a count only, no rows.
+create or replace function public.community_new_message_count_v1()
+returns bigint language sql stable security definer set search_path to 'public','pg_temp' as $$
+  select (
+    select count(*) from public.research_contributions r
+     where r.created_at > timestamptz '2026-10-31T07:40:40.267698+00:00'
+       and r.status = 'approved' and r.deleted_at is null and r.thread_hidden_at is null
+       and (r.origin in ('community_2029','openweb','number','community')
+            or (r.origin = 'els' and exists (select 1 from public.els_records e where e.id::text = r.target_id::text
+                 and e.visibility = 'public' and (e.status = 'published' or e.self_published is true))))
+  ) + (
+    select count(*) from public.channel_update_group_proof g
+      join public.channel_updates cu on cu.id = g.update_id and cu.channel = g.channel
+      join public.channel_ingest_sources s on s.id = g.source_id and s.channel = g.channel and s.enabled is true
+           and coalesce(s.intake_mode,'') <> 'off' and s.chat_id = g.group_chat_id and s.chat_id like '%@g.us'
+     where s.channel in ('torat-haremez','gilui-yomi','ki-la-hamelucha-gematria')
+       and g.held_at is null and g.identity_basis in ('verified_phone_unique','unverified')
+       and cu.group_source_intake_public is true and cu.status in ('live','private') and cu.page_only is false
+       and (cu.expires_at is null or cu.expires_at > now()) and length(btrim(coalesce(cu.text,''))) > 0
+  ) + (
+    select count(distinct coalesce(e.message_id, e.id::text)) from public.inbound_emails e
+      join public.contributors c on lower(c.email) = lower(e.from_email)
+     where coalesce(e.meta->>'privacy_exclude','false') <> 'true' and c.active is true and c.merged_into is null
+       and c.locked is not true and coalesce(c.dossier_settings->>'mail_public_enabled','false') = 'true'
+       and coalesce(c.dossier_settings->>'visibility','') <> 'private'
+  );
+$$;
+revoke all on function public.community_new_message_count_v1() from public;
+grant execute on function public.community_new_message_count_v1() to anon, authenticated, service_role;
+-- ROLLBACK: drop function public.community_new_message_count_v1();

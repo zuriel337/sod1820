@@ -9,14 +9,14 @@ const POST_5110 = "/post/remzei-geula-ai-sod-hashir";
 const POST_5112 = "/post/flydubai-fz1073-363-14000-remzei-geula";
 export const YAAKOV_SOURCE_REF = "channel_updates:808af881-ea80-4be6-9c6a-c4323cf6b963";
 // The community locator of that message; it opens once the community package is released.
-const YAAKOV_HREF = "/community/chat#groups/808af881-ea80-4be6-9c6a-c4323cf6b963/1797968932000";
+export const YAAKOV_HREF = "/community/chat#groups/808af881-ea80-4be6-9c6a-c4323cf6b963/1797968932000";
 
 export const YEAR_ANCHORS = Object.freeze(["תשפ״ז · 787", "5787", "2026 / 2027"]);
 
 /** Order: the newest time link first. `verse` is shown whole under the phrase; `reading` marks an interpretive context. */
 export const TIME_DISCOVERIES = Object.freeze([
   Object.freeze({ id: "zman-geulatenu", phrase: "זמן גאולתנו", value: 2212, method: "משולש", date: "2026-12-22",
-    why: "22.12 · היום שבו נכתבה ההודעה בגילוי היומי", addition: true, href: YAAKOV_HREF, source: "להודעה בקהילה" }),
+    why: "היום שבו נכתבה ההודעה בגילוי היומי", day: "22.12", addition: true, href: YAAKOV_HREF, source: "להודעה בקהילה" }),
   Object.freeze({ id: "hishbati", phrase: "השבעתי", value: 787, method: "רגיל", date: "2026-09-24",
     why: "787 = תשפ״ז. הגר״א רמז במילה ״השבעתי״ לשנה הזאת", reading: true,
     verse: "״השבעתי אתכם בנות ירושלם בצבאות או באילות השדה אם תעירו ואם תעוררו את האהבה עד שתחפץ״ · שיר השירים ב׳, ז׳",
@@ -45,9 +45,8 @@ export const SOURCE_ADDITIONS = Object.freeze({
 export const DISCOVERY_SEQUENCES = Object.freeze([Object.freeze({
   id: "seq-787-2212", title: "רצף הגילוי · 22.12", lead: "787", end: "2212", sourceRef: YAAKOV_SOURCE_REF, sourceHref: YAAKOV_HREF,
   stations: Object.freeze([
-    Object.freeze({ kind: "record", label: "התיעוד", text: "תוצאת ההגרלה במפעל הפיס, 22.12.2026", pending: "צילום המקור והנתונים ממתינים לאימות" }),
-    Object.freeze({ kind: "number", value: 787, label: "המספר היומי", note: "מתוך ההודעה" }),
-    Object.freeze({ kind: "word", value: 787, phrase: "תשפז", label: "שנת תשפ״ז" }),
+    Object.freeze({ kind: "record", label: "התיעוד", text: "מפעל הפיס · 22.12.2026" }),
+    Object.freeze({ kind: "word", value: 787, phrase: "תשפז", label: "המספר היומי בפיס · שנת תשפ״ז" }),
     Object.freeze({ kind: "number", value: 243600, label: "סך הפרסים", note: "הקריאה: 243 ו־600 · פרשנות" }),
     Object.freeze({ kind: "word", value: 243, phrase: "גמר", label: "גמר" }),
     Object.freeze({ kind: "word", value: 600, phrase: "שקר", label: "שקר" }),
