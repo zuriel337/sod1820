@@ -47,7 +47,7 @@ eq("ריבוע(פולייס) — ribua_definition", ribua("פולייס"), 740);
 eq("ריבוע(צוריאל) — ribua_definition", ribua("צוריאל"), 1432);
 eq("ריבוע(צוריאל פולייס) — ribua_definition multiword", ribua("צוריאל פולייס"), 2172);
 eq("אלבם(רב) — albam_def", byKey["אלבם"].fn("רב"), 49);
-eq("אטבח(יום משיח) — christina/atbach JS map (own consistency, see DRIFT note vs SQL fn_atbach)", byKey["אטבח"].fn("יום משיח"), 506);
+eq("אטבח(יום משיח) — same table as SQL fn_atbach (package 11, 23.12.2026)", byKey["אטבח"].fn("יום משיח"), 696);
 eq("אותיות אחרי(רזיאל) — otiot_shift_methods", byKey["אותיות אחרי"].fn("רזיאל"), 370);
 ok("methodLabel(קדמי) exposes the public משולש alias while preserving the internal key", methodLabel("קדמי") === "משולש");
 
