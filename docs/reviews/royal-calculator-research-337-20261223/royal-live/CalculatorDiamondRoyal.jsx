@@ -1,5 +1,5 @@
 import NavigationIcon2029 from "../../../../src/components/experience2029/NavigationIcon2029.jsx"
-// ROYAL PREVIEW COPY of src/components/gematria2029/CalculatorDiamond2029.jsx: adds the crown block and folds the long grid.
+// ROYAL PREVIEW COPY of src/components/gematria2029/CalculatorDiamond2029.jsx: a clean window (search, squares, one row below) and a folded long grid.
 // Original Source A facets, layout and interaction controls. No HTML injection or global lab.
 import React,{useLayoutEffect,useState,useRef,useEffect,useMemo} from 'react'
 import {diamondKey,diamondView,diamondCommand} from '../../../../src/lib/research/calculatorDiamond2029.js'
@@ -10,25 +10,17 @@ import {MethodSymbol,MethodTabs,RoyalHeading} from '../../../../src/components/g
 import Orbit from '../../../../src/components/gematria2029/CalculatorOrbit2029.jsx'
 import '../../../../src/components/gematria2029/calculatorDiamond2029.css'
 import {SectionCrossings} from '../../../../src/components/gematria2029/RoyalProduct2029.jsx'
-import CalculatorRoyalFront2029 from '../../../../src/components/gematria2029/CalculatorRoyalFront2029.jsx'
 import CalculatorEqualsPreview2029 from '../../../../src/components/gematria2029/CalculatorEqualsPreview2029.jsx'
 
 
-import {traceOf} from '../lab/src/engine.js'
-import {useExperienceMode,setExperienceMode} from '../../../../src/lib/experiencePreset2029.js'
 // The product's own colour families (calculatorDiamond2029.css). קדמי is labelled משולש, so it takes the triangle hue here.
 const famOf=k=>k.startsWith('גדול')?'great':k.includes('משולש')||k==='קדמי'?'tri':k.includes('מסתתר')?'hidden':k.includes('ריבוע')?'square':k.includes('מילוי')?'fill':'base'
-// Preview-only switch between the three design alternatives. It is not part of the design.
-const ALTS=[['a','אוצר'],['b','ויטראז׳'],['c','כתב מואר']]
-const readAlt=()=>{try{return localStorage.getItem('alt337')||'a'}catch{return 'a'}}
-function PreviewBar(){
- const [alt,setAlt]=useState(()=>document.documentElement.dataset.alt337||readAlt())
- const mode=useExperienceMode()
- useLayoutEffect(()=>{document.documentElement.dataset.alt337=alt;try{localStorage.setItem('alt337',alt)}catch{}},[alt])
- return <div className="previewBar337" role="group" aria-label="תצוגה מקדימה: בחירת חלופה">
-  <div>{ALTS.map(([k,label])=><button type="button" key={k} data-alt={k} aria-pressed={alt===k} onClick={()=>setAlt(k)}>{label}</button>)}</div>
-  <div>{[['royal','מלכות'],['observatory','מצפה']].map(([k,label])=><button type="button" key={k} data-mode337={k} aria-pressed={mode===k} onClick={()=>setExperienceMode(k)}>{label}</button>)}</div>
- </div>
+// Two board sizes, chosen by the viewer and kept on the device. A phone starts dense, a wide screen starts roomy.
+const SIZE_KEY='sod2029:calculator-size'
+const SIZE_NAME={dense:'צפוף',wide:'מרווח'}
+const readSize=()=>{
+ try{const saved=localStorage.getItem(SIZE_KEY);if(SIZE_NAME[saved])return saved}catch{}
+ return window.matchMedia('(min-width:720px)').matches?'wide':'dense'
 }
 const fmt=n=>Number(n).toLocaleString('en-US')
 const title=(m,en)=>en?(m==='משולש מילה'?'Word triangle':'Reverse triangle'):m
@@ -203,6 +195,8 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  useLayoutEffect(()=>{register.current=snapshot;return ()=>{register.current=null}})
  const restore=useRef(initial)
  const [cols,setCols]=useState(3)
+ const [size,setSize]=useState(readSize)
+ const resize=()=>{const next=size==='dense'?'wide':'dense';setSize(next);try{localStorage.setItem(SIZE_KEY,next)}catch{}}
  useLayoutEffect(()=>{
   if(!grid.current)return
   const node=grid.current
@@ -211,7 +205,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const watcher=new ResizeObserver(measure)
   watcher.observe(node)
   return ()=>watcher.disconnect()
- },[room,info.kind])
+ },[room,info.kind,size])
  useLayoutEffect(()=>{
   if(!restore.current||(!ready&&t)||!root.current)return
   const prior=restore.current
@@ -239,7 +233,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  },[state.wide])
  function moveStyle(next){
   if(next==='classic'&&state.fromMethod){undo(state.fromMethod);return}
-  patch({style:next,strip:false,tab:'calc',wide:false,fromMethod:null,pick:false})
+  patch({style:next,strip:false,tab:'calc',wide:false,fromMethod:null,pick:false,tools:false})
  }
  function undo(point){
   restore.current=point
@@ -280,26 +274,24 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const [all,setAll]=useState(false)
  const shown=current&&visible.indexOf(current)>=12
  const list=all||shown||family||state.pick?visible:visible.slice(0,12)
- const crownValue=ready?v:t&&info.hebrewApplicable?cards.find(item=>item.methodKey===m)?.computedValue:null
- const trace=t&&crownValue&&info.hebrewApplicable?traceOf(t,m):null
- const parts=trace?.parts?.length&&trace.parts.reduce((sum,p)=>sum+p.value,0)===Number(crownValue)?trace.parts:null
- const crown=classic&&<div className="crown337" data-empty={!crownValue}>
-  <button type="button" className="crownNum337" disabled={!ready} onClick={()=>open()} aria-label={'דף המספר '+(crownValue?fmt(crownValue):'')}><bdi>{crownValue?fmt(crownValue):'·'}</bdi></button>
-  <span className="crownCap337">{crownValue?caption:'כתבו מילה ותראו את ערכה'}</span>
-  <ol className="crownLetters337" aria-label="ערכי האותיות">{parts?.map((p,i)=><li key={i} data-gap={i>0&&p.word!==parts[i-1].word||undefined}><b>{p.ch?(p.to||p.ch):'–'}</b><small>{fmt(p.value)}</small></li>)}</ol>
-  <div className="crownActs337">
-   <button type="button" className="discover337" disabled={!ready} onClick={()=>open()}>{ready?'גלה הכל על '+fmt(v):'גלה הכל'}</button>
-   <button type="button" className="share337" data-share-current="true" aria-haspopup="dialog" disabled={!(onShare&&ready)} onClick={onShare||undefined}><NavigationIcon2029 name="share" size={18}/> שיתוף</button>
-  </div>
- </div>
  const switcher=<nav className="styles666" aria-label="תצוגת המחשבון">
- {styles.map((key,i)=><button key={key} type="button" aria-pressed={style===key} data-style666={key} onClick={()=>moveStyle(key)}>
- <span aria-hidden="true">{['▦','✧','◇','✧'][i]}</span> {['קלאסי','מרחב','איזון','גילוי'][i]}</button>)}</nav>
+ {styles.filter(key=>key!=='classic').map(key=>{const i=styles.indexOf(key);return <button key={key} type="button" aria-pressed={style===key} data-style666={key} onClick={()=>moveStyle(key)}>
+ <span aria-hidden="true">{['▦','✧','◇','✧'][i]}</span> {['קלאסי','מרחב','איזון','גילוי'][i]}</button>})}</nav>
  const toolkit=<section className="kit666">
- <div className="classicLegend">{switcher}
+ <div className="classicLegend">
+ {!classic&&<button type="button" className="toClassic337" data-style666="classic" onClick={()=>moveStyle('classic')}>▦ קלאסי</button>}
+ <button type="button" className="size337" onClick={resize} aria-label={'גודל התצוגה: '+SIZE_NAME[size]+'. לעבור ל'+SIZE_NAME[size==='dense'?'wide':'dense']}>{SIZE_NAME[size]} ⇄</button>
+ {classic&&<button type="button" className="share337" data-share-current="true" aria-haspopup="dialog" disabled={!(onShare&&ready)} onClick={onShare||undefined}><NavigationIcon2029 name="share" size={18}/> שיתוף</button>}
+ {classic&&!room&&!family&&!state.pick&&visible.length>12&&<button type="button" className="allMethods337" aria-expanded={all||!!shown} onClick={()=>{if(all||shown){setAll(false);if(shown){patch({strip:false,m:'רגיל'});choose('רגיל')}}else setAll(true)}}>{all||shown?'לצמצם ל־12 שיטות':'עוד '+(visible.length-12)+' שיטות'}</button>}
  <button type="button" className="kitHead" aria-label="פנקס, השוואה ולימוד" onClick={()=>patch({tools:!state.tools})} aria-expanded={!!state.tools}>פנקס {state.tools?'⌃':'⌄'}</button></div>
  {state.pick&&<button className="spacePick337" onClick={()=>patch({pick:false})}>בחרו שיטה לפתיחה במרחב · ביטול</button>}
- {state.tools&&<div className="kitBody">
+ {state.tools&&<div className="kitBody" ref={node=>node&&!node.dataset.shown&&(node.dataset.shown='1',node.scrollIntoView({block:'nearest',behavior:'auto'}))}>
+ {switcher}
+ {!quick&&<div className="kitButtons">
+ <button type="button" disabled={!ready} onClick={()=>open()}>דף המספר{ready?' '+fmt(v):''}</button>
+ <button type="button" onClick={()=>changeMode(snapshot())}>מחשבון בחלונית</button>
+ </div>}
+ {!quick&&words}
  <label className="filter337"><span>משפחת שיטות</span>
  <select value={family?.key||''} onChange={e=>{
    const group=families.find(g=>g.key===e.target.value)
@@ -399,17 +391,13 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   </React.Fragment>
  })}
  </div></div></div>
- {!family&&!state.pick&&visible.length>12&&<button type="button" className="allMethods337" aria-expanded={all||!!shown} onClick={()=>{if(all||shown){setAll(false);if(shown){patch({strip:false,m:'רגיל'});choose('רגיל')}}else setAll(true)}}>{all||shown?'לצמצם ל־12 שיטות':'עוד '+(visible.length-12)+' שיטות'}</button>}
  </div>
  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
  const en=info.englishApplicable
- return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
+ return <div data-size337={size} className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
- {!quick&&<PreviewBar/>}
- {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
- <CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>
- {words}</>}
+ {quick&&<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>}
  {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}>↶ חזרה לחתך · {state.prior.t}</button>}
  {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}>↶ חזרה לפירוט · {m}</button>}
  <div className="board666"><div className="input666">
@@ -420,13 +408,13 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {draft&&<button className="erase666" type="button" aria-label="ניקוי" onClick={()=>{edit('');input.current.focus()}}>×</button>}
  {!classic&&<button className="go666" type="submit" disabled={!ready}>שוות</button>}</form>
  </section>
- {!draft&&<div className="classicNames">{names}</div>}
- {crown}
- {toolkit}
+ {!classic&&toolkit}
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>
  {visible.map(item=><option key={item.methodKey} value={item.methodKey} disabled={!item.computedValue}>{labelOf(item)} · {fmt(item.computedValue)}</option>)}</select></div>}
  {gridView}
+ {classic&&toolkit}
+ {!draft&&<div className="classicNames">{names}</div>}
  {en&&englishBlock}
  <small role="status" className="note666">{row.profile.error?'לא ניתן לאמת את השיטות כעת':canonicalSettled?'לפי מרשם השיטות':t?'חישוב מיידי':''}</small>
  </div>
