@@ -147,11 +147,17 @@ jobs:
           persist-credentials: false
       - name: Build the base using the same runtime and compare every shell metric
         if: github.event_name == 'pull_request'
+        # The live base is the palace, built with this switch. The head builds the palace without it, so both sides are the same design.
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           (cd .speed-base && npm ci --no-audit --no-fund && npm run build)
           SHELL_BUDGET_ENFORCE=1 node scripts/test-2029-shell-budget.mjs --base-dist .speed-base/dist
       - name: Compare the public reading build in the same deployment profile
         if: github.event_name == 'pull_request'
+        # The live base is the palace, built with this switch. The head builds the palace without it, so both sides are the same design.
+        env:
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           (cd .speed-base && node scripts/build-public-reading-production.mjs)
           node scripts/build-public-reading-production.mjs
@@ -162,6 +168,7 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           VITE_HOME_2029_ENABLED: 'true'
           VITE_PUBLIC_FOUNDATION_PREVIEW: 'true'
+          VITE_ROYAL_FOUNDATION_PREVIEW: 'true'
         run: |
           export BEFORE_DIST="$RUNNER_TEMP/speed-before" AFTER_DIST="$RUNNER_TEMP/speed-after" OUT="$RUNNER_TEMP/speed-results"
           (cd .speed-base && npx --no-install vite build --outDir "$BEFORE_DIST")
@@ -192,7 +199,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: G1 capability sources, generated actions and existing surface regressions
         run: |
-          node --test test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
+          node --test test/frame-action-identity-2029.test.mjs test/royal-palace-default-2029.test.mjs test/site-action-routes-2029.test.mjs test/site-e2e-map.test.mjs test/els-capability-register.test.mjs test/system-self-model-2029.test.mjs test/site-link-registry.test.mjs test/raziel-site-links.test.mjs test/world-group-source-link-privacy.test.mjs test/community-calculator-continuity-2029.test.mjs test/discovery-center-2029.test.mjs test/writer-discovery-continuity-2029.test.mjs
       - name: Server document metadata parity (crawler, AI and social documents for public routes, including the Beit Midrash learning area)
         run: node scripts/test-2029-server-seo-ai-parity.mjs
       - name: Beit Midrash strips move only themselves, never the page
@@ -807,6 +814,9 @@ jobs:
         if: steps.select.outputs.heavy == 'true'
       - name: Combined pending release (theme glyph, responsive Home media, late Community updates; real worker and CSP, isolated)
         run: node --test test/pending-release-20261119.browser.mjs
+        if: steps.select.outputs.heavy == 'true'
+      - name: Every action of the palace frame is found by its fixed identity
+        run: node --test --test-concurrency=1 test/frame-action-identity-2029.browser.mjs
         if: steps.select.outputs.heavy == 'true'
       - name: Community chat keeps one emblem under the shared frame intro (real artifact, mobile/desktop)
         run: node --test test/community-single-emblem-2029.browser.mjs
