@@ -58,3 +58,11 @@ test("a topic and a picture lead on to their own place, and the topic's way back
   assert.match(topic, /\/reality#card=/);
   assert.match(pictures, /\/reality#doc=/);
 });
+
+test("what the community researches is read on a press only (the reader scans every collection), says how many researchers and never who", () => {
+  const view = read("src/components/research/WorldRealm2029.jsx");
+  assert.match(view, /onClick=\{askResearched\}>מה הקהילה חוקרת</);
+  assert.doesNotMatch(view, /useNear\(readResearched\)/);
+  assert.match(view, /getTopCollective\(3, 5\)/);
+  assert.doesNotMatch(view, /row\.title/, "the reader's free-text title is not shown");
+});

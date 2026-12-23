@@ -2,6 +2,7 @@
 // אין כאן מנוע, מאגר או ניווט חדש: כל קישור מוביל לכתובת שכבר קיימת, וחזרה אחורה מחזירה לאותו מקום.
 import React, { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
@@ -32,6 +33,9 @@ function useNear(read) {
 
 const readArrivals = () => import("../../lib/research/worldGroupSource.js").then((m) => m.fetchGroupSourceArrivals({ limit: 6 }))
   .then((items) => items.filter((item) => item.fullText && communityStreamHref(item)).slice(0, 2));
+// "נחקר": כמה חוקרים שונים נגעו במספר. הקורא הקיים מחזיר רק מספר שלושה חוקרים ומעלה, בלי שמות.
+// הוא סורק את כל האוספים (2.3 שניות במסד, 23.12.2026), ולכן נקרא רק בלחיצה ולא בכל כניסה לעולם.
+const readResearched = () => import("../../lib/supabaseApi2029.js").then((m) => m.getTopCollective(3, 5));
 const readCiphers = () => import("../../lib/research/publicLibraryContinuity2029.js").then((m) => m.fetchPublicLibrary2029({ kind: "codes", collection: "latest", limit: 12 }))
   .then(({ items }) => items.filter((item, i) => items.findIndex((other) => other.title === item.title) === i).slice(0, 3));
 
@@ -56,6 +60,8 @@ function Picture({ doc }) {
 export default function WorldRealm2029({ onSearch }) {
   const [realm, setRealm] = useState(null);
   const [community, arrivals] = useNear(readArrivals);
+  const [researched, setResearched] = useState();
+  const askResearched = () => { setResearched(null); readResearched().then(setResearched, () => setResearched([])); };
   const [library, ciphers] = useNear(readCiphers);
   useEffect(() => {
     let alive = true;
@@ -99,8 +105,12 @@ export default function WorldRealm2029({ onSearch }) {
     </Room>
 
     <Room ref={community} id="community" branch="end" icon="community" title="הקהילה" doors={<><Link to="/community/chat">לשיחה</Link><Link to="/community/researchers">לחוקרים</Link></>}>
+      <div className="wr29-researched" aria-live="polite">{researched === undefined ? <button type="button" className="r29-btn is-quiet" onClick={askResearched}>מה הקהילה חוקרת</button>
+        : researched === null ? <CanonicalProgress compact title="קורא את המספרים שהקהילה חוקרת" />
+          : <ul aria-label="מספרים שהקהילה חוקרת">{show(researched, (rows) => rows.map((row) => <li key={row.entity_ref}><GemValue2029 value={Number(row.entity_ref)} className="r29-medal"
+            data-long={Number(row.entity_ref) > 999 || undefined} /><small>{row.researchers} חוקרים</small></li>), "li")}</ul>}</div>
       <ul className="wr29-voices">{show(arrivals, (items) => items.map((item) => <li key={item.id}><Link to={communityStreamHref(item)}>
-        <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt, "relative")}</small></Link></li>), "li")}</ul>
+        <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt)}</small></Link></li>), "li")}</ul>
     </Room>
 
     <Room id="journeys" icon="journey" title="מסעות" wide doors={<Link to="/world?view=explore&kind=spatial">מסע במרחב</Link>}>

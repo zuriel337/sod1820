@@ -50,6 +50,10 @@
 .wr29-names{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px;margin:8px 0 0;min-height:44px}
 
 /* הקהילה: קולות, לא כרטיסים */
+.wr29-researched{display:grid;justify-items:center;align-content:center;margin:0 0 22px;min-height:112px}
+.wr29-researched ul{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 12px;margin:0;padding:0;list-style:none}
+.wr29-researched li{display:grid;justify-items:center;gap:8px;min-width:58px}
+.wr29-researched small{font-size:14px;color:var(--s29-muted)}
 .wr29-voices{display:grid;gap:16px;margin:0;padding:0;list-style:none;min-height:148px;align-content:start}
 .wr29 .wr29-voices a{display:grid;gap:4px;color:var(--s29-ink);min-height:44px}
 .wr29 .wr29-voices a:hover{text-decoration:none}
