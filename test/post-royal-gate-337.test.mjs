@@ -1,0 +1,114 @@
+// The royal gate (שער המלכות, ZURIEL 23.12.2026: "שער המלכות לפוסטים"): one opening for every Post. The Post's own cover stands whole in the gate; a Post that opens with its
+// video has that very player in the gate, with the cover as its poster and nothing loaded before play; a Post without a cover has a gate of light over its title.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { JSDOM } from "jsdom";
+import { POST_GATE_KINDS_2029, postGate2029, postGateSizes2029, postGateStyle2029, postTitleScale2029 } from "../src/lib/research/realityMapHero2029.js";
+import { LEAD_VIDEO_TEXT_2029, postReadingHtml2029, takeLeadVideo2029 } from "../src/lib/research/postArticleCore2029.js";
+import { adoptGatePlayer2029, playGateVideo2029, postGatePlayerScript2029 } from "../src/lib/research/postGatePlayer2029.js";
+import { POST_ARTICLE_ROYAL_LIGHT_2029 } from "../src/lib/research/postArticleFrame2029.js";
+
+const read = path => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const css = read("src/pages/post2029-royal-gate.css"), rules = css.replace(/\/\*[\s\S]*?\*\//g, "");
+const withDom = run => { const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: "https://sod1820.co.il/", runScripts: "outside-only" }); const previous = globalThis.document, place = globalThis.location;
+  globalThis.document = dom.window.document; globalThis.location = dom.window.location;
+  try { return run(dom.window); } finally { if (previous) globalThis.document = previous; else delete globalThis.document; if (place) globalThis.location = place; else delete globalThis.location; dom.window.close(); } };
+const FRAME = '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk" style="aspect-ratio: 9 / 16"></iframe>';
+const lead = html => takeLeadVideo2029(postReadingHtml2029(html));
+
+test("three kinds of gate and no fourth: the cover, the opening video with the cover as its poster, or the title itself", () => {
+  assert.deepEqual([...POST_GATE_KINDS_2029], ["image", "video", "title"]);
+  assert.equal(postGate2029({ hasCover: true }).kind, "image");
+  assert.equal(postGate2029({ hasCover: true, hasLeadVideo: true }).kind, "video");
+  assert.deepEqual(postGate2029({}), { kind: "title", ratio: null, shape: null, fit: null, natural: null });
+});
+
+test("the window has its shape before the image arrives: the cover's own shape when it is known, the common one otherwise, never a crop", () => {
+  assert.deepEqual(postGate2029({ hasCover: true, size: [1070, 1506] }), { kind: "image", ratio: 0.71, shape: "tall", fit: "exact", natural: 1070 });
+  assert.deepEqual(postGate2029({ hasCover: true, size: [1200, 1200] }).shape, "square");
+  assert.deepEqual(postGate2029({ hasCover: true }), { kind: "image", ratio: 1.5, shape: "wide", fit: "within", natural: null });
+  assert.equal(postGate2029({ hasCover: true, size: [4000, 500] }).ratio, 2); assert.equal(postGate2029({ hasCover: true, size: [300, 3000] }).ratio, 0.56);
+  const style = postGateStyle2029(postGate2029({ hasCover: true, size: [600, 400] }), "x");
+  assert.deepEqual([style["--gate-ratio"], style["--gate-natural"]], ["1.5", "600px"]);
+  assert.equal(postGateSizes2029(postGate2029({ hasCover: true })), "(max-width: 760px) min(calc(74vw - 32px), 333px), 540px");
+  assert.doesNotMatch(rules.replace(/\.sod29-gate-glow\{[^}]*\}/g, ""), /object-fit:\s*cover/, "only the light behind the gate is cropped");
+});
+
+test("the gate leaves the title its room, so the row of controls stands above the fixed bar or below the first screen, never under it", () => {
+  const room = (title, items) => { const { "--gate-ratio": ratio, "--gate-natural": natural, ...rest } = postGateStyle2029(postGate2029({ hasCover: true }), title, items); return rest; };
+  assert.deepEqual(room("ישראל וישמעאל — סוד השפה והשכינה"), { "--gate-lines": "1", "--gate-under": "1.76", "--gate-lines-s": "1", "--gate-under-s": "1.76" });
+  assert.deepEqual(room("בולענים במצרים בפרשת המכות 424"), { "--gate-lines": "2", "--gate-under": "0", "--gate-lines-s": "2", "--gate-under-s": "0" });
+  assert.equal(postGateStyle2029(postGate2029({}), "כותרת")["--gate-ratio"], undefined, "a Post without a cover keeps the title's room and has no window");
+  const kind = (name, role = "category") => ({ role, prefix: role === "series" ? "סדרה" : "קטגוריה", name });
+  assert.equal(room("x", [kind("תיעוד אירועים")])["--gate-kinds-s"], undefined);
+  const wrapped = room("x", [kind("מפת המציאות", "series"), kind("רמזים חזקים"), kind("תיעוד אירועים"), kind("בחירות"), kind("צפונות בתורה")]);
+  assert.deepEqual([wrapped["--gate-kinds"], wrapped["--gate-gem"], wrapped["--gate-kinds-s"]], ["44px", "none", "44px"], "a line that breaks takes its row into account and starts with no gem");
+  assert.match(rules, /--gate-room:calc\(100svh - var\(--gate-rest\) - var\(--gate-title\)\)/); assert.match(rules, /--gate-over:/);
+  assert.doesNotMatch(rules, /max-height:\s*\d+px\)/, "one rule for every screen, no height bands");
+});
+
+test("the title is as large as its own first part allows, and one that needs too many lines with its subtitles steps down", () => {
+  assert.equal(postTitleScale2029("ראשית — " + "כותרת משנה ארוכה מאוד של הפוסט הזה — ".repeat(5) + "סוף"), "xs");
+  assert.deepEqual(["בנט — לשון המאזניים? 14, 1,400 ו־14,000", "בולענים במצרים בפרשת המכות 424", "x".repeat(70), "x".repeat(120), "x".repeat(200)].map(postTitleScale2029), ["xl", "l", "m", "s", "xs"]);
+  for (const scale of ["xl", "l", "s", "xs"]) assert.match(rules, new RegExp(`data-title-scale="${scale}"`));
+});
+
+test("the video a Post opens with is taken into the gate once; a video deeper in the story, after a picture or inside a live unit stays where its author put it", () => withDom(() => {
+  const opening = lead(`<p>שורת פתיחה</p><div>${FRAME}</div><p>המאמר</p>`);
+  assert.match(opening.lead, /youtube-nocookie\.com\/embed\/abcdefghijk/); assert.doesNotMatch(opening.body, /iframe/); assert.match(opening.body, /שורת פתיחה[\s\S]*המאמר/, "the words stay");
+  assert.match(lead('<div><video src="https://x.test/a.mp4" preload="none"></video></div><p>המאמר</p>').lead, /<video/);
+  const posters = '<video src="https://x.test/a.mp4" poster="https://x.test/p.jpg"></video><p>המאמר</p><video src="https://x.test/b.mp4" poster="https://x.test/q.jpg"></video>';
+  assert.doesNotMatch(lead(posters).lead, /poster=/, "in the gate the cover is the poster: no second picture is loaded behind it"); assert.match(lead(posters).body, /poster="https:\/\/x\.test\/q\.jpg"/, "a video in the story keeps its own");
+  assert.equal(lead(`<p>${"מילה ".repeat(LEAD_VIDEO_TEXT_2029 / 4)}</p>${FRAME}`).lead, "", "after the story began");
+  assert.equal(lead(`<p><img src="https://x.test/a.jpg"></p>${FRAME}`).lead, "", "after a picture");
+  assert.equal(lead(`<section data-sod-unit="u1">${FRAME}</section>`).lead, "", "a unit keeps its own video");
+  assert.equal(lead('<iframe src="https://maps.example.test/x"></iframe><p>א</p>').lead, "", "not a video");
+  assert.equal(lead("<p>א</p>").body, postReadingHtml2029("<p>א</p>"), "a Post without a video is unchanged");
+}));
+
+const GATE = player => `<article id="a"><figure class="sod29-reading-cover"><button class="sod29-gate-play"><img src="https://x.test/cover.jpg"></button><div class="sod29-gate-player" inert>${player}</div></figure></article>`;
+test("play: the player takes its own shape, starts with sound allowed by the press, and a second press changes nothing", () => withDom(window => {
+  document.body.innerHTML = GATE(FRAME);
+  const button = document.querySelector("button"), gate = document.querySelector("figure"), frame = playGateVideo2029(button);
+  assert.equal(new URL(frame.src).searchParams.get("autoplay"), "1"); assert.equal(gate.style.getPropertyValue("--gate-ratio"), "0.563"); assert.equal(gate.dataset.playing, "true");
+  assert.equal(document.querySelector(".sod29-gate-player").hasAttribute("inert"), false); assert.equal(playGateVideo2029(button), null);
+  document.body.innerHTML = GATE('<video src="https://x.test/a.mp4" preload="none"></video>');
+  let played = 0; window.HTMLMediaElement.prototype.play = function () { played += 1; return Promise.resolve(); };
+  const video = playGateVideo2029(document.querySelector("button"));
+  assert.equal(played, 1); assert.equal(video.controls, true); assert.equal(video.poster, "https://x.test/cover.jpg");
+}));
+
+test("before the application starts the document's own script plays the same way, and the page then takes over that very player", () => withDom(window => {
+  document.body.innerHTML = GATE(FRAME) + GATE("<p>הנגן של הדף</p>").replace('id="a"', 'id="page"');
+  const script = postGatePlayerScript2029("a"); assert.match(script, /^<script data-sod-article-first-gate>/);
+  window.eval(script.replace(/^<script[^>]*>|<\/script>$/g, ""));
+  document.querySelector("#a button").click();
+  const frame = document.querySelector("#a iframe"); assert.match(frame.src, /autoplay=1/);
+  assert.equal(adoptGatePlayer2029(document.getElementById("a"), document.getElementById("page")), true);
+  assert.equal(document.querySelector("#page iframe"), frame, "the same node, not a second player"); assert.equal(document.querySelector("#page figure").dataset.playing, "true"); assert.equal(document.querySelectorAll("iframe").length, 1);
+  document.body.innerHTML = GATE(FRAME) + GATE(FRAME).replace('id="a"', 'id="page"');
+  assert.equal(adoptGatePlayer2029(document.getElementById("a"), document.getElementById("page")), false, "a video that was not started is the page's own");
+}));
+
+test("the page and the first document draw one gate: the same kinds, one picture inside it, and the light outside it", () => {
+  const page = read("src/pages/Post2029Page.jsx"), served = read("src/lib/research/postArticleDocument2029.js");
+  for (const source of [page, served]) { assert.match(source, /postGate2029\(/); assert.match(source, /takeLeadVideo2029\(/); assert.match(source, /sod29-gate-play/); assert.match(source, /sod29-gate-player/); }
+  assert.ok(page.indexOf('className="sod29-gate-glow"') < page.indexOf('<figure className="sod29-reading-cover"')); assert.ok(served.indexOf('class="sod29-gate-glow"') < served.indexOf('<figure class="sod29-reading-cover"'));
+  assert.equal([...read("src/pages/postReadingStyles2029.js").matchAll(/^import "\.\/([^"]+\.css)";/gm)].at(-1)[1], "post2029-royal-gate.css", "the gate is the last word on the opening");
+});
+
+test("the first document carries the palace's own light in each theme, so nothing changes colour when the page arrives", () => {
+  const shell = read("src/components/experience2029/royalShell2029.css"), room = shell.match(/\[data-illumination="3"\]\{[^}]*--ink-deep:(#[0-9a-f]{6})/)[1];
+  const base = shell.match(/--bg:(color-mix\(in srgb,var\(--ink-deep\) 9%,#030a1b\))/)[1].replace("var(--ink-deep)", room);
+  assert.deepEqual(POST_ARTICLE_ROYAL_LIGHT_2029.dark, { "--bg": base, "--fg": shell.match(/--fg:(#[0-9a-f]{6});--weak/)[1], "--gold": shell.match(/--weak:#[0-9a-f]{6};--gold:(#[0-9a-f]{6})/)[1] });
+  for (const theme of ["light", "parchment"]) { const rule = shell.match(new RegExp(`\\[data-light=${theme}\\]\\{([^}]*)`))[1];
+    assert.deepEqual([POST_ARTICLE_ROYAL_LIGHT_2029[theme]["--bg"], POST_ARTICLE_ROYAL_LIGHT_2029[theme]["--gold"]], [rule.match(/--bg:(#[0-9a-f]{6})/)[1], rule.match(/--gold:(#[0-9a-f]{6})/)[1]], theme); }
+  assert.match(read("src/components/experience2029/royalContinuity2029.css"), /&:not\(\[data-light=dark\]\)\{--fg:#122546\}/); assert.equal(POST_ARTICLE_ROYAL_LIGHT_2029.light["--fg"], "#122546");
+});
+
+test("open ground: no box around the opening or the article, every colour a role of the palace, and a quiet gate for reduced motion and forced colours", () => {
+  assert.doesNotMatch(rules, /#[0-9a-f]{3,8}\b/i); assert.doesNotMatch(rules, /z-index:\s*[1-9]\d/, "nothing of the opening rises over the frame");
+  assert.match(rules, /\.sod29-reading-layout>\.sod29-reading-source\{[^}]*border:0;/); assert.match(rules, /\.sod29-reading-hero:not\(\[data-hero-kind\]\)\{[^}]*border:0;[^}]*background:none;/);
+  assert.match(rules, /prefers-reduced-motion:reduce/); assert.match(rules, /forced-colors:active/); assert.match(rules, /scripting:none/);
+});
