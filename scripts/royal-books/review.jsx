@@ -1,12 +1,15 @@
 // The review of the royal books: the real pages on the real frame, without a route in the product. Never imported by a product entry point.
 import React, { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Link, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, MemoryRouter, useLocation } from "react-router-dom";
 import { AuthProvider } from "../../src/lib/AuthContext.jsx";
 import ResearchProvider from "../../src/lib/research/ResearchProvider.jsx";
 
 const Museum = lazy(() => import("../../src/pages/AhavatRoyalBook2029Page.jsx")), Library = lazy(() => import("../../src/pages/RoyalLibrary2029Page.jsx"));
 const home = window.location.pathname;
+// A frame that refuses address changes gets the same rooms on a router that keeps the address to itself.
+const moves = (() => { const { state } = window.history, { href, search } = window.location; try { window.history.replaceState(state, "", `${home}?surface=books-royal-hall`); const ok = window.location.search === "?surface=books-royal-hall"; window.history.replaceState(state, "", href); return ok && window.location.search === search; } catch { return false; } })();
+const Router = moves ? BrowserRouter : ({ children }) => <MemoryRouter initialEntries={[`${home}${window.location.search}`]}>{children}</MemoryRouter>;
 // A published review is served from a folder and may refuse history writes; the data stays beside the page.
 if (import.meta.env.PROD) {
   const real = window.fetch.bind(window);
@@ -23,4 +26,4 @@ function Rooms() {
   if (pathname !== home || (surface && !surface.startsWith("books-royal"))) return <Outside to={`${pathname}${search}`} />;
   return <Suspense fallback={null}>{surface === "books-royal" ? <Museum /> : <Library />}</Suspense>;
 }
-createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><BrowserRouter><ResearchProvider><Rooms /></ResearchProvider></BrowserRouter></AuthProvider></StrictMode>);
+createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><Router><ResearchProvider><Rooms /></ResearchProvider></Router></AuthProvider></StrictMode>);

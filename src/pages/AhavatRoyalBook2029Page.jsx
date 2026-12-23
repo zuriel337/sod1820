@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_JOURNEYS_2029 } from "../data/ahavatTorahMuseum2029.js";
 import { LETTER_PAGES } from "../data/ahavatTorahMethods2029.js";
@@ -34,8 +34,8 @@ const ROOMS = {
 const RoyalSource2029 = lazy(() => import("../components/books2029/royal/RoyalSource2029.jsx"));
 const ACTS = [...new Set(LENSES.map(lens => lens.act))], FIRST = [0, 2, 4];
 
-function fromAddress() {
-  const q = new URLSearchParams(window.location.search), lens = q.get("lens"), at = Number(q.get("at"));
+function fromAddress(search) {
+  const q = new URLSearchParams(search), lens = q.get("lens"), at = Number(q.get("at"));
   const journey = AHAVAT_JOURNEYS_2029.find(item => item.id === q.get("j")), step = Number(q.get("step")) || 0;
   return { lens: ROOMS[lens] ? lens : "tower", subject: normalizeSubject(q.get("s")), at: q.has("at") && Number.isInteger(at) && at >= 0 ? at : null, detail: q.get("d") || null, journey: journey ? journey.id : null, step: journey?.steps[step] ? step : 0, silent: q.get("shin") !== "text" };
 }
@@ -46,7 +46,7 @@ function toAddress(state) {
 }
 
 export default function AhavatRoyalBook2029Page() {
-  const [room, setRoom] = useState(null), [failed, setFailed] = useState(false), [state, setState] = useState(fromAddress), [leaf, setLeaf] = useState(null);
+  const { search } = useLocation(), [room, setRoom] = useState(null), [failed, setFailed] = useState(false), [state, setState] = useState(() => fromAddress(search)), [leaf, setLeaf] = useState(null);
   const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null);
   const open = useCallback(() => { setFailed(false); loadTorahRoom().then(setRoom, () => setFailed(true)); }, []);
   useEffect(open, [open]);
@@ -72,7 +72,7 @@ export default function AhavatRoyalBook2029Page() {
     return () => clearTimeout(wait);
   }, [room, state]);
   useEffect(() => {
-    const back = () => { const next = fromAddress(); stop.current = `${next.lens}|${next.journey}|${next.step}`; setLeaf(null); setState(next); };
+    const back = () => { const next = fromAddress(window.location.search); stop.current = `${next.lens}|${next.journey}|${next.step}`; setLeaf(null); setState(next); };
     window.addEventListener("popstate", back);
     return () => window.removeEventListener("popstate", back);
   }, []);

@@ -28,7 +28,7 @@ export default function RoyalLibrary2029Page() {
   useEffect(() => { applySeo({ title: "היכל הספרים", description: "שמונה ספרים על מדף אחד: כל קו הוא עמוד, ונושא אחד מאיר את כולם.", path: "/2029/control", noindex: true }); }, []);
   useEffect(() => { const url = new URL(window.location.href); url.searchParams.set("shelf", slug); url.searchParams.set("subject", subject); window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`); }, [slug, subject]);
   const found = useMemo(() => (hall ? Object.fromEntries(hall.subjects.map(item => [item.id, Object.fromEntries(SLUGS.map(book => [book, pagesOf(hall, book, item.id)]))])) : null), [hall]);
-  const lines = useMemo(() => hall && { ...hall.lines, url: id => `${import.meta.env.BASE_URL === "./" ? "./" : "/"}book-data/royal-lines.${id}.webp` }, [hall]);
+  const lines = useMemo(() => hall && { ...hall.lines, url: id => new URL(`${import.meta.env.BASE_URL === "./" ? "./" : "/"}book-data/royal-lines.${id}.webp`, document.baseURI).href }, [hall]);
   const topic = hall?.subjects.find(item => item.id === subject) || hall?.subjects[0], here = found?.[topic.id], book = BOOK[slug], nature = LIBRARY_CHARACTER[slug];
   const show = (name, page) => { setSlug(name); setLeaf([name, page]); };
   const rows = hall ? (lines.rows[topic.id] || []).map(([name, page], row) => ({ name, page, row })) : [], mine = rows.filter(r => r.name === slug), rest = rows.filter(r => r.name !== slug);

@@ -184,7 +184,7 @@
   .arb29-verse{min-height:72px}.arb29-step p{min-width:0;flex:1}
   .arb29-tower canvas,.arb29-hall-view{height:min(104vw,66vh)}
   .arb29-roll-books{font-size:.94rem}.arb29-lens{width:236px;height:236px;margin:-118px 0 0 -118px;font-size:1.4rem}
-  .arb29-bars{height:150px;gap:1px}.arb29-sieve-now{align-items:start;gap:14px}.arb29-seal-wall{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .arb29-case{height:clamp(580px,82vh,720px)}.arb29-bars{height:150px;gap:1px}.arb29-sieve-now{align-items:start;gap:14px}.arb29-seal-wall{grid-template-columns:repeat(4,minmax(0,1fr))}
   .arb29-source{width:100vw;height:100dvh;border-radius:0}.arb29-leaf[data-near]>div{width:240%}
 }
 @media(prefers-reduced-motion:reduce){.arb29 *,.arb29 *::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
