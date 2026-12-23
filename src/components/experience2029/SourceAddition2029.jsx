@@ -1,0 +1,49 @@
+// An approved addition beside a source message: clearly ours, never the writer's words. Each letter rises as a peak and only the result is
+// shown (ZURIEL 23.12.2026: "I need 2212, not values"). Data: SOURCE_ADDITIONS, verified in the engine before it was written there.
+import React, { useId } from "react";
+import { Link } from "react-router-dom";
+import { SOURCE_ADDITIONS } from "../../lib/research/timeDiscoveries2029.js";
+import "./sourceAddition2029.css";
+
+export function Peaks({ letters, width = 320, height = 120, className }) {
+  const id = useId().replace(/:/g, "");
+  const slots = letters.reduce((sum, letter) => sum + (letter ? 1 : 0.55), 0);
+  const step = (width - 24) / slots;
+  const top = Math.max(...letters.filter(Boolean).map(letter => letter[1]));
+  const base = height - 22;
+  let x = width - 12;
+  const peaks = [], names = [];
+  letters.forEach((letter, index) => {
+    if (!letter) { x -= step * 0.55; return; }
+    const [char, value] = letter;
+    const at = x - step / 2;
+    x -= step;
+    const rise = 6 + Math.sqrt(value / top) * (base - 14);
+    const half = step * (0.6 + 0.5 * Math.sqrt(value / top));
+    const delay = { animationDelay: `${index * 90}ms` };
+    peaks.push({ rise, node: <g key={index} className="sa29-peak" style={delay}>
+      <path d={`M${at - half} ${base}L${at} ${base - rise}L${at + half} ${base}Z`} fill={`url(#${id}f)`} />
+      <path d={`M${at - half} ${base}L${at} ${base - rise}L${at + half} ${base}`} fill="none" stroke="currentColor" strokeOpacity=".75" />
+      <circle cx={at} cy={base - rise} r="2.4" />
+    </g> });
+    names.push(<text key={index} x={at} y={base + 17} className="sa29-peak" style={delay}>{char}</text>);
+  });
+  return <svg className={className || "sa29-peaks"} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+    <defs><linearGradient id={`${id}f`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".3" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient></defs>
+    {peaks.sort((a, b) => b.rise - a.rise).map(peak => peak.node)}
+    <line x1="0" x2={width} y1={base} y2={base} stroke="currentColor" strokeOpacity=".3" />
+    {names}
+  </svg>;
+}
+
+export default function SourceAddition2029({ sourceRef }) {
+  const addition = SOURCE_ADDITIONS[sourceRef];
+  if (!addition) return null;
+  return <aside className="sa29" aria-label={`תוספת: ${addition.phrase} ב${addition.method} ${addition.value}`}>
+    <p className="sa29-mark"><span>תוספת</span></p>
+    <p className="sa29-phrase"><b>{addition.phrase}</b> <small>ב{addition.method}</small></p>
+    <Peaks letters={addition.letters} />
+    <p className="sa29-result"><Link to={`/number/${addition.value}`} dir="ltr">{addition.value}</Link>
+      <small><b>{addition.day}</b> · היום שבו נכתבה ההודעה</small></p>
+  </aside>;
+}

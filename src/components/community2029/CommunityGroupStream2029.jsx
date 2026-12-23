@@ -15,11 +15,14 @@ import { TYPEFACE } from "../../lib/designTokens.js";
 import "../experience2029/royal2029.css";
 import Discussion from "./CommunityDiscussion2029.jsx";
 import CommunityStats2029 from "./CommunityStats2029.jsx";
+import CommunitySquare2029 from "./CommunitySquare2029.jsx";
+import { readWriterActivity, writerKey, writerSeats } from "../../lib/community/communityWriterActivity.js";
 import "./communityGroupStream2029.css";
 
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
 const symbols = {research:"graph",[REALITY]:"community","torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
 import { communityStreamStyle as style } from "./communityStreamStyle2029.js";
+import SourceAddition2029 from "../experience2029/SourceAddition2029.jsx";
 
 function SourceContext({item}) {
   // The World reader accepts a timestamp only for a proven group source.
@@ -68,6 +71,7 @@ function GroupMessage({item, choose, focused, reply}) {
           : <GroupMessageText key={index} text={part.text} onNumber={openValue}/>)}</p>}
         <GroupSourceMedia item={item}/>
       </div>
+      {!finding && <SourceAddition2029 sourceRef={item.sourceRef}/>}
       <div className="group-actions">
         {finding ? <>
           <Link className="r29-btn" to={item.href}>לממצא בעולם<Icon name="graph" size={16}/></Link>
@@ -120,6 +124,13 @@ export default function Stream({hash,pathname,chatHref}) {
   const [group,setGroup] = useState("");
   const [query,setQuery] = useState("");
   const [oldest,setOldest] = useState(false);
+  const [writer,setWriter] = useState("");
+  const [activity,setActivity] = useState(() => new Map());
+  useEffect(()=>{
+    let active=true;
+    readWriterActivity(getPublicResearchClient()).then(map=>{ if (active) setActivity(map); }).catch(()=>{});
+    return ()=>{ active=false; };
+  }, []);
   const busy = useRef(false);
   const scroll = useRef(0);
   const toolbar = useRef(null);
@@ -161,14 +172,15 @@ export default function Stream({hash,pathname,chatHref}) {
       .catch(()=>{ if (active) setFocus({failed:true}); });
     return ()=>{ active=false; };
   }, [hash]);
-  const rows = selectGroupRows(windowed.rows,group,query,oldest).filter(row=>row.findingRef || row.sourceRef !== focus?.item?.sourceRef);
+  const loaded = selectGroupRows(windowed.rows,group,query,oldest).filter(row=>row.findingRef || row.sourceRef !== focus?.item?.sourceRef);
+  const rows = writer ? loaded.filter(row=>writerKey(row) === writer) : loaded;
   const bySource = new Map(rows.map(row => [row.sourceRef,row]));
   function choose(key) {
     setGroup(key); setFilters(true);
     if (focus) navigate(pathname+GROUP_REVIEW_ENTRY,{replace:true});
     toolbar.current?.scrollIntoView({block:"center"});
   }
-  function reset() {setGroup("");setQuery("");setOldest(false);}
+  function reset() {setGroup("");setQuery("");setOldest(false);setWriter("");}
   return <section className="r29 community-groups" style={style} dir="rtl" aria-label="קהילת הרמז">
     <CommunityEntry pathname={pathname} chatHref={chatHref} groups/>
     <header className="group-heading">
@@ -176,6 +188,9 @@ export default function Stream({hash,pathname,chatHref}) {
       <h1 style={{fontFamily:TYPEFACE.display}}>קהילת הרמז</h1>
       <p>שיח הקהילה, הודעות מקור, מיילים של הכותבים וממצאים מהעולם</p>
     </header>
+    <CommunitySquare2029 seats={writerSeats(windowed.rows,activity)} rows={windowed.rows} selected={writer}
+      onWriter={key=>{setWriter(key); if (focus && key) navigate(pathname+GROUP_REVIEW_ENTRY,{replace:true});}}
+      onValue={value=>{setWriter(""); setQuery(value); setFilters(true);}}/>
     <div className="community-stats-slot" ref={setStatsSlot}/>
     <CommunityStats2029 enabled slot={statsSlot}/>
     {hash === "#groups" && typeof cipher?.id === "string" && typeof cipher.slug === "string" &&

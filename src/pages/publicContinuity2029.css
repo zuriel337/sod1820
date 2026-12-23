@@ -70,3 +70,5 @@
 @media(max-width:900px){.public-continuity-2029 .continuity-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.public-continuity-2029{padding:16px 12px}.public-continuity-2029 .continuity-source-grid,.public-continuity-2029 .continuity-people-grid{grid-template-columns:minmax(0,1fr)}.public-continuity-2029 .continuity-state{gap:12px;padding:20px 16px}.public-continuity-2029 .continuity-state-symbol{width:36px;height:36px}.public-continuity-2029 .continuity-person-card{padding:20px 16px}.public-continuity-2029 .continuity-pager{gap:8px}.public-continuity-2029 .continuity-pager .continuity-action{padding:8px 10px}.public-continuity-2029 .continuity-source-cover{aspect-ratio:16/9}}
 @media(prefers-reduced-motion:reduce){.public-continuity-2029 .continuity-loading>span{animation:none}.public-continuity-2029 :is(a,button){transition:none}}
+
+.continuity-person-activity { margin: 4px 0; font-size: 13px; color: var(--r29-gold-ink, #b8892e); }

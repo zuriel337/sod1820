@@ -12,23 +12,15 @@
 .group-eyebrow:before,.group-eyebrow:after{max-width:48px}
 .group-heading h1{margin:5px 0 2px;font-size:clamp(28px,7vw,38px);line-height:1.25;color:var(--s29-ink)}
 .group-heading p,.group-tail small,.group-toolbar small,.group-actions span{margin:0;color:var(--s29-muted);font-size:14px}
-.group-tabs{margin-block:8px 12px}
-.group-entry>.r29-btn{min-inline-size:0;padding-inline:8px;min-block-size:46px}
-.group-entry .group-toggle svg{color:var(--r29-gold-ink)}
-.group-toggle>span:last-child{margin-inline-start:auto;width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
-.group-toggle[aria-expanded=true]>span:last-child{transform:rotate(225deg)}
-.group-tabs nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:6px;margin-block-start:8px}
-.group-tabs nav>a.r29-btn,.community-groups .r29-btn{
-  background:color-mix(in srgb,var(--r29-sapphire) 20%,var(--s29-panel));
-  color:var(--s29-ink);border:1px solid color-mix(in srgb,var(--r29-sapphire) 45%,var(--s29-line));
-  box-shadow:none;font:500 14px/1.35 var(--s29-font-ui);padding:6px 12px;min-inline-size:0;gap:6px;text-decoration:none
-}
-.group-tabs nav>a.r29-btn{min-block-size:46px;padding-inline:4px;white-space:normal;text-align:center}
-.group-tabs nav>a[aria-current],.community-groups .r29-btn[aria-pressed="true"],.community-groups .r29-btn[aria-expanded="true"]{
-  background:color-mix(in srgb,var(--r29-sapphire) 46%,var(--s29-panel));border-color:var(--r29-azure);font-weight:700
-}
+.group-tabs{display:flex;justify-content:center;gap:2px;margin-block:8px 12px;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+.group-tabs>.group-tab{flex:1 1 0;min-inline-size:0;display:flex;align-items:center;justify-content:center;gap:6px;min-block-size:46px;padding:4px 2px;color:var(--s29-muted);font:500 13.5px/1.25 var(--s29-font-ui);text-align:center;text-decoration:none;border-block-end:2px solid transparent;margin-block-end:-1px}
+.group-tab svg{flex:none;color:var(--r29-gold-ink)}
+.group-tabs>.group-tab[aria-current]{color:var(--s29-ink);font-weight:700;border-block-end-color:var(--r29-gold)}
+@media(max-width:420px){.group-tabs>.group-tab{flex-direction:column;gap:2px;font-size:12px}}
+.community-groups .r29-btn{background:transparent;color:var(--s29-ink);border:0;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 45%,transparent);border-radius:0;box-shadow:none;font:500 14px/1.35 var(--s29-font-ui);padding:6px 4px;min-inline-size:0;gap:6px;text-decoration:none}
+.community-groups .r29-btn[aria-pressed="true"],.community-groups .r29-btn[aria-expanded="true"]{border-block-end:2px solid var(--r29-gold);font-weight:700}
 .community-groups :is(button,select,input,a):focus-visible,.group-tabs :is(a,button):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
-.group-toolbar{border-block:1px solid var(--s29-line);padding-block:10px;scroll-margin-block:100px}
+.group-toolbar{padding-block:6px;scroll-margin-block:100px}
 .group-controls,.group-actions,.group-options,.group-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .group-controls strong{font:600 15px/1.4 var(--s29-font-ui);margin-inline-end:auto;flex:1 1 86px}
 .group-controls .r29-btn,.group-actions .r29-btn{padding-inline:10px}
@@ -37,15 +29,15 @@
 .group-filters{display:grid;gap:12px;margin-top:12px}
 .group-filters .r29-input{font-size:16px;max-inline-size:100%}
 .group-filters .group-options button{flex:1 1 auto}
-.group-date{margin:20px 0 4px;font-size:13px;text-align:center}
-.group-message{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--group-gap);padding-block:14px;scroll-margin-top:100px}
-.group-message+.group-message{border-block-start:1px solid var(--s29-line)}
+.group-date{margin:30px 0 6px;font-size:16px;text-align:center;letter-spacing:.04em}
+.group-message{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--group-gap);padding-block:16px 10px;scroll-margin-top:100px}
+.group-message+.group-message{border-block-start:1px solid transparent;border-image:linear-gradient(to left,transparent,color-mix(in srgb,var(--r29-gold) 38%,transparent) 30% 70%,transparent) 1}
 .group-message .group-symbol{--r29-hue:var(--r29-gold);inline-size:40px;block-size:40px;margin-top:4px}
 .group-meta{justify-content:space-between}
 .group-meta .sod29-group-creator{font:700 17px/1.3 var(--s29-font-ui);color:var(--s29-ink);min-height:44px;text-decoration:none}
 .group-meta time{color:var(--s29-muted);font-variant-numeric:tabular-nums;font-size:14px;direction:ltr}
 .group-name{display:block;min-height:44px;background:none;border:none;padding:0;color:var(--r29-azure);font:500 14px/1.4 var(--s29-font-ui);cursor:pointer;text-align:start}
-.group-body{margin:5px 0 8px;padding:12px 15px;border-radius:18px 4px 18px 18px;background:color-mix(in srgb,var(--r29-sapphire) 11%,var(--s29-panel-soft))}
+.group-body{margin:6px 0 8px}
 .group-copy,.group-body,.group-body p,.group-body a{max-inline-size:100%;overflow-wrap:anywhere}
 .group-body p{margin:0;white-space:pre-wrap;font-size:17px;line-height:1.75}
 .group-body p+.sod29-group-media{margin-top:10px}
@@ -66,7 +58,6 @@
 @media(max-width:420px){
  .group-message{column-gap:8px}
  .group-message .group-symbol{inline-size:34px;block-size:34px}
- .group-body{padding:10px 12px}
  .group-actions .r29-btn{font-size:13px}
  .group-actions{flex-wrap:wrap}
  .group-actions span{flex:1 1 100%;order:2}
@@ -74,7 +65,7 @@
 
 /* One fixed-height summary, both Community panes. Only an explicit expansion changes height. */
 .community-stats-slot{width:100%;min-width:0}
-.community-stats.r29{align-self:center;box-sizing:border-box;width:100%;max-width:38rem;margin:0 auto 12px;overflow:hidden;border-radius:16px;border:1px solid color-mix(in srgb,var(--r29-gold) 42%,var(--s29-line));background:linear-gradient(115deg,color-mix(in srgb,var(--r29-sapphire) 24%,var(--s29-panel)),var(--s29-panel));font:500 14px/1.45 var(--s29-font-ui);color:var(--s29-ink);text-align:start;container-type:inline-size}
+.community-stats.r29{align-self:center;box-sizing:border-box;width:100%;max-width:38rem;margin:0 auto 8px;overflow:hidden;border:0;border-radius:0;background:none;box-shadow:none;font:500 14px/1.45 var(--s29-font-ui);color:var(--s29-ink);text-align:start;container-type:inline-size}
 .community-stats .community-stats-toggle{cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-evenly;gap:6px;height:52px;border:0;padding:3px 8px;color:inherit;background:none;font:inherit}
 .community-stats-toggle span{flex:1;display:flex;gap:7px;align-items:center;justify-content:center;white-space:nowrap}
 .community-stats-toggle span+span{border-inline-start:1px solid var(--s29-line)}
@@ -99,3 +90,52 @@
   .community-stats-toggle svg{display:none}
   .community-stats-toggle span+span{flex:1.25}
 }
+
+/* "כיכר החוקרים": medallions in open space, most recently active first. */
+.group-square{margin-block:4px 14px}
+.group-square-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.group-square-head>span{font:600 13px/1.4 var(--s29-font-ui);letter-spacing:.1em;color:var(--r29-gold-ink)}
+.group-square-toggle,.group-chosen button{background:none;border:0;color:var(--s29-ink);font:500 14px/1.4 var(--s29-font-ui);min-block-size:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--r29-gold) 60%,transparent)}
+.group-seats{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;list-style:none;margin:0;padding:6px 2px 10px;scrollbar-width:thin}
+.group-seats li{flex:0 0 92px;scroll-snap-align:start}
+.group-seats button{display:grid;justify-items:center;gap:2px;inline-size:100%;background:none;border:0;color:var(--s29-ink);font:inherit;cursor:pointer;padding:0;text-align:center}
+.group-seat-medal{display:grid;place-items:center;inline-size:58px;block-size:58px;border-radius:50%;border:1.5px solid var(--r29-gold);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--r29-gold) 34%,var(--s29-panel)),var(--s29-panel) 70%);font:700 24px/1 var(--s29-font-display,var(--s29-font-ui));color:var(--r29-gold-ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--r29-gold) 10%,transparent)}
+.group-seats button[aria-pressed="true"] .group-seat-medal{box-shadow:0 0 0 4px color-mix(in srgb,var(--r29-gold) 55%,transparent),0 0 22px color-mix(in srgb,var(--r29-gold) 45%,transparent)}
+.group-seats b{font:600 13px/1.25 var(--s29-font-ui);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.group-seats time{font-size:11.5px;color:var(--r29-gold-ink)}
+.group-seats small{font-size:11px;color:var(--s29-muted)}
+.group-chosen{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;margin:0;font-size:14px}
+.group-chosen a{color:var(--r29-azure)}
+/* The royal network: a constellation, not a card. */
+.group-network{margin:4px auto 0;max-inline-size:520px}
+.group-network svg{display:block;inline-size:100%;block-size:auto;overflow:visible}
+.group-network line{stroke:var(--r29-gold);stroke-opacity:.34;stroke-width:.35}
+.group-network line[data-type="reply"]{stroke:var(--r29-azure);stroke-opacity:.7;stroke-width:.5}
+.group-network [data-lit="false"]{opacity:.16}
+.group-network g{cursor:pointer}
+.group-network circle{fill:var(--s29-panel);stroke:var(--r29-gold);stroke-width:.7}
+.group-network g[data-type="value"] circle{stroke:var(--r29-azure)}
+.group-network text{font-size:3.4px;fill:var(--s29-ink);text-anchor:middle;font-family:var(--s29-font-ui)}
+.group-network g:focus-visible circle{stroke-width:1.6}
+.group-network-note{font-size:12px;color:var(--s29-muted);text-align:center;margin:4px 0 0}
+/* The golden horizon (ZURIEL 23.12.2026, #1772) also stands behind the discovery stream, with the same assets and grounds as the chat. */
+html[data-study=ink] #root#root .sod29-root.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]):has(.community-groups){--q-base:#07040e;--pc-base:#07040e}
+html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(.community-groups) .wings.wings{
+ --city:url(/royal337/horizon-community.webp);--city-ground:var(--q-base);
+ background:radial-gradient(ellipse 34% 210px at 50% 350px,color-mix(in srgb,var(--city-ground) var(--city-halo,55%),transparent),transparent),
+  linear-gradient(color-mix(in srgb,var(--city-ground) var(--city-veil,0%),transparent) 0 250px,var(--city-ground) 560px),
+  var(--city) 50% 0/max(100%,var(--city-min,1440px)) auto no-repeat,var(--city-ground)!important}
+html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:is([data-light=light],[data-light=parchment]):has(.community-groups) .wings.wings{--city-halo:80%;--city-veil:94%;opacity:1;mix-blend-mode:normal}
+html[data-palace337][data-study=ink]:has(.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]) .community-groups),html[data-palace337][data-study=ink]:has(.royal-shell[data-room=community]:not([data-light=light],[data-light=parchment]) .community-groups) body{background:#07040e!important}
+@media(max-width:600px){html[data-study=ink] #root .sod29-root.royal-shell[data-room=community]:has(.community-groups) .wings.wings{--city:url(/royal337/horizon-community-tall.webp);--city-min:0px}}
+.community-groups .r29-input{background:transparent;border:0;border-block-end:1px solid color-mix(in srgb,var(--r29-gold) 45%,transparent);border-radius:0;box-shadow:none}
+.community-groups .group-symbol{box-shadow:none}
+.community-groups .group-arrival,.community-groups .group-context{background:none}
+/* The same quiet ground as the chat (royalHome337): no other sky or ornament over the horizon. */
+html #root .sod29-root.royal-shell[data-room=community]:has(.community-groups){background-color:var(--q-base)!important;
+ & .wings>*{display:none!important;background:none!important}
+ & .wings::before,& .wings::after{display:none}
+ & .sod29-header.closed-orientation{background:linear-gradient(var(--q-base) 10%,color-mix(in srgb,var(--q-base) 94%,transparent))!important}
+ & .sod29-discovery-slot{background:var(--q-base)!important;border-block:1px solid var(--q-line)!important;box-sizing:content-box!important}
+}
+.community-groups{background:none}

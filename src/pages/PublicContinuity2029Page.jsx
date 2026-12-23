@@ -21,6 +21,8 @@ import { messageLinkPreviews, splitMessageLinks } from "../lib/community/message
 import "./publicContinuity2029.css";
 import { postReadingClassName } from "./postReadingStyles2029.js";
 
+import { ACTIVITY_LABELS } from "../lib/community/communityWriterActivity.js";
+import { relativeTimeLabel } from "../lib/relativeTime2029.js";
 const TITLES = { "or-geula": "אור הגאולה", people: "הכתבים והחוקרים", forum: "פורום המחקר", comments: "תגובות לפוסטים", contact: "יצירת קשר", about: "אודות סוד 1820" };
 
 function usePublicRead(reader) {
@@ -205,7 +207,9 @@ function PeopleContent() {
         <Link to={person.href} className="continuity-person-card">
           {person.avatar ? <img src={person.avatar} alt="" loading="lazy" className="continuity-person-avatar" />
             : <span aria-hidden="true" className="continuity-person-avatar is-placeholder"><NavigationIcon2029 name="personal" /></span>}
-          <div><h2>{person.displayName}</h2><p>{person.role}</p><span className="continuity-card-open">לדף הציבורי ←</span></div>
+          <div><h2>{person.displayName}</h2><p>{person.role}</p>
+            {person.activity && <p className="continuity-person-activity">עודכן <time dateTime={person.activity.at}>{relativeTimeLabel(person.activity.at)}</time> · {ACTIVITY_LABELS[person.activity.kind] || ACTIVITY_LABELS.stream}</p>}
+            <span className="continuity-card-open">לדף הציבורי ←</span></div>
         </Link>
       </li>)}</ul> : <StatePanel title="לא נמצאה התאמה"><p>אפשר לנסות שם אחר או להסיר את החיפוש.</p><Link className="continuity-action" to="/community/researchers">לכל הכתבים והחוקרים</Link></StatePanel>}
       <Pager page={page} hasMore={hasMore} location={location} />

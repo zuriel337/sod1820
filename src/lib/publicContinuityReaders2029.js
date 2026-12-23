@@ -217,14 +217,22 @@ export function publicPeopleSlice2029(people, page, query) {
   return { visible: filtered.slice((page - 1) * 20, page * 20), hasMore: filtered.length > page * 20 };
 }
 
-export async function loadPublicPeopleContinuation2029({ peopleReader, signal } = {}) {
+// Writers active most recently come first, with when and how (ZURIEL 23.12.2026). Read together so the list never jumps; if the
+// activity reader fails or does not exist yet, the list keeps its own order.
+export async function loadPublicPeopleContinuation2029({ peopleReader, activityReader, signal } = {}) {
   canceled(signal);
   const reader = peopleReader || (await import("./research/worldPublicPeopleIndex.js")).fetchWorldPublicPeopleIndex;
   canceled(signal);
-  const index = await reader({ signal });
+  const [index, activity] = await Promise.all([reader({ signal }), (async () => {
+    if (!activityReader && peopleReader) return new Map();
+    const { readWriterActivity } = await import("./community/communityWriterActivity.js");
+    const read = activityReader || (async options => readWriterActivity((await import("./research/researchViewMode.js")).getPublicResearchClient(), options));
+    return read({ signal });
+  })().catch(() => new Map())]);
   canceled(signal);
   if (!index || !Array.isArray(index.people)) throw new Error("invalid_public_people_response");
-  return { status: index.people.length ? "ready" : "empty", people: index.people, total: index.total };
+  const { byActivity } = await import("./community/communityWriterActivity.js");
+  return { status: index.people.length ? "ready" : "empty", people: byActivity(index.people, activity), total: index.total };
 }
 
 const forumMembershipFields = "id,parent_id,origin,status,deleted_at,thread_hidden_at,target_type,target_id";
