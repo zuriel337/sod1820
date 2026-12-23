@@ -9,11 +9,11 @@
 
 | חלק | קבצים | מה הוא נותן |
 |---|---|---|
-| מוזיאון אהבת תורה | `src/pages/AhavatRoyalBook2029Page.jsx`, `src/components/books2029/royal/` | עשר עדשות על בחירה אחת (מה סופרים, איפה בתורה), מגילת ניווט, מסעות, ממצאים, מקור |
+| מוזיאון אהבת תורה | `src/pages/AhavatRoyalBook2029Page.jsx`, `src/components/books2029/royal/` | שתים־עשרה עדשות על בחירה אחת (מה סופרים, איפה בתורה), מגילת ניווט, מסעות, ממצאים, מקור |
 | היכל הספרים | `src/pages/RoyalLibrary2029Page.jsx`, `royal/library/` | שמונה ספרים על מדפים, 12 נושאים, שורות כפי שנדפסו, ארבעה קשרים, רצפת 54 הפרשות |
-| נתונים | `src/data/ahavatTorah{Methods,Builds,Museum,SecondReading,Voices}2029.js`, `src/data/royalLibrary2029.js`, `public/book-data/` | היטלים מחושבים מהמקורות הקיימים, קריאה שנייה נוספת ליד הראשונה |
+| נתונים | `src/data/ahavatTorah{Methods,Builds,Museum,SecondReading,Voices,MegillotSecond,Novellae}2029.js`, `src/data/royalLibrary2029.js`, `public/book-data/` | היטלים מחושבים מהמקורות הקיימים, קריאה שנייה נוספת ליד הראשונה |
 | בניית נתונים | `scripts/build-ahavat-census-2029.mjs`, `scripts/build-royal-library-2029.mjs`, `scripts/royal-books/build-lines.py` | משחזרים את הקבצים. לשני הראשונים יש `--check` |
-| בדיקות | `test/ahavat-royal-museum-2029.test.mjs` | 17 בדיקות: כל מספר שהעמודים מציגים מחושב מחדש |
+| בדיקות | `test/ahavat-royal-museum-2029.test.mjs` | 26 בדיקות: כל מספר שהעמודים מציגים מחושב מחדש |
 
 ארבע התצוגות הקודמות נשמרו כעדשות: המגדל 26×70, המגדל בטבעות לפי פרשה (מתג בתוך עדשת המגדל), תיבת הסדר, לבנת הספיר. זו פרשנות של ״ארבע התצוגות הקיימות״ וממתינה לאישור הבעלים.
 

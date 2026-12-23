@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { BOOKS, number } from "./torahRoom2029.js";
 import { demanded, proofSummary } from "./museumModel2029.js";
+import { AHAVAT_MEGILLOT } from "../../../data/ahavatTorahMegillot2029.js";
+import { MEGILLOT_PRINT_ERRORS } from "../../../data/ahavatTorahMegillotSecond2029.js";
 
+const NAMES = Object.fromEntries(AHAVAT_MEGILLOT.map(item => [item.id, item.title]));
 const WHY = {
   print: ["טעות סדר", "הסכומים שהמחבר עצמו הדפיס דורשים את המספר שבטקסט. האות או הספרה בתא הזה הוחלפו בדפוס."],
   yissachar: ["כלל יששכר", "המחבר מנה את השי״ן השותקת של יששכר כשי״ן שמאלית. לפי הכלל הזה התא מדויק."],
@@ -50,5 +53,9 @@ export default function RoyalProof2029({ room, subject, parasha, go, yissachar, 
         <p>{level ? "המאזניים מתיישרות." : `יש הפרש של ${number(Math.abs(pan - wants.byLetter))}.`} סיכום {form} עד סוף {BOOKS[p.book]} הוא {number(wants.printedTotal)}, ובניכוי שאר התאים נשארים לתא הזה {number(wants.byLetter)}. {wants.byParasha === wants.byLetter ? "גם סך אותיות הפרשה דורש אותו מספר." : `סך אותיות הפרשה דורש ${number(wants.byParasha)}.`}</p>
         <button type="button" onClick={() => onSource(pageOf(form))}>לראות את התא בספר</button></div>
     </section>
+    <details className="arb29-megillot"><summary>חמש המגילות על אותו שולחן, עמ׳ 42–43</summary>
+      <p className="arb29-note">המחבר ספר גם את אותיות המגילות. מתוך 130 שורות, 114 זהות לטקסט. בחמישה מקומות הסכומים שלו עצמו מגלים טעות סדר.</p>
+      <ul className="arb29-rows">{MEGILLOT_PRINT_ERRORS.map(item => <li key={`${item.megillah}${item.form}`}><b>{NAMES[item.megillah]}, {item.form}</b> <span>נדפס {number(item.printed)}, בטקסט {number(item.text)}. {item.why}</span></li>)}</ul>
+      <button type="button" onClick={() => onSource(42)}>הלוחות בספר</button></details>
   </div>;
 }

@@ -9,7 +9,7 @@ import { build, createServer, mergeConfig } from "vite";
 process.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW = "true";
 const { default: product } = await import("../../vite.config.js");
 const root = fileURLToPath(new URL("../../", import.meta.url)), here = p => resolve(root, "scripts/royal-books", p);
-const SEARCH = "מוזיאון מחקר לספרים עתיקים בעברית. היכל הספרים מציג שמונה ספרים כמדפים של עמודים שנדלקים לפי נושא, עם השורות כפי שנדפסו. ספר אהבת תורה נפתח כעשר עדשות על אותיות התורה, התיבות והשמות, עם מסעות, ממצאים וצילום העמודים.";
+const SEARCH = "מוזיאון מחקר לספרים עתיקים בעברית. היכל הספרים מציג שמונה ספרים כמדפים של עמודים שנדלקים לפי נושא, עם השורות כפי שנדפסו. ספר אהבת תורה נפתח כשתים־עשרה עדשות על אותיות התורה, התיבות והשמות, עם מסעות, ממצאים וצילום העמודים.";
 const paper = {
   name: "royal-books-document", transformIndexHtml: { order: "pre", handler: () => readFileSync(join(root, "2029.html"), "utf8")
     .replace("/src/main2029.jsx", "/scripts/royal-books/review.jsx").replace(/<title>[^<]*<\/title>/, `<title>היכל הספרים</title><meta name="claude:search" content="${SEARCH}" />`)

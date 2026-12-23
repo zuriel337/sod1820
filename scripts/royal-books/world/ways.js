@@ -1,7 +1,6 @@
 // The ways out of a book. A finding has one identity: its book, its page, its number and its place in the Torah.
 // Everything here is read from relations that already exist; no way is written by hand, and a direction with no relation does not appear.
 // Pure: no database, no clock, no storage. The addresses are the ones the site already answers.
-import { AHAVAT_FINDINGS_2029, FINDING_STATES } from "../../../src/data/ahavatTorahMuseum2029.js";
 import { LIBRARY_RELATIONS, LIBRARY_SEEN } from "../../../src/data/royalLibrary2029.js";
 import { calcGem } from "../../../src/lib/gematriaCore.js";
 import { publicPostHref } from "../../../src/lib/publicPostUrls.js";
@@ -10,6 +9,7 @@ import { numberExpressionFocusHref } from "../../../src/lib/research/numberExpre
 import { verseIdentity } from "../../../src/lib/research/tanakhVerseIdentity.js";
 import { worldNodeLocation, worldVerseLocation } from "../../../src/lib/research/worldLandingNavigation.js";
 import { FACTS } from "./facts.js";
+import { START_STATES } from "./starts.js";
 
 export const he = n => Number(n).toLocaleString("he-IL");
 // What a relation is, and what it is not.
@@ -24,6 +24,8 @@ export const RELATIONS = Object.freeze({
   skip: { name: "אותו מספר, כאן כדילוג", means: "הטקסט והדילוג נבדקו. משמעות הצופן היא פרשנות." },
   tens: { name: "אותן ספרות, פי עשרה", means: "קרבה של ספרות, לא שוויון של מספר." },
   wrote: { name: "מי שרשם את זה", means: "השם שחתום על הפריט באתר." },
+  part: { name: "חלק מן הבניין", means: "אחד המספרים שמהם המחבר בונה 1,820." },
+  chapter: { name: "אותו פרק", means: "שני הממצאים עומדים על אותו פרק. זה לא אומר שהם קשורים." },
 });
 export const PLACES = Object.freeze([
   { id: "tree", name: "העץ האחד", short: "העץ", ask: "מה מתחבר?" }, { id: "number", name: "דף המספר", short: "המספר", ask: "מהו המספר הזה?" },
@@ -31,35 +33,46 @@ export const PLACES = Object.freeze([
   { id: "people", name: "החוקרים", short: "חוקרים", ask: "מי עוד חקר?" }, { id: "time", name: "ציר הזמן", short: "הזמן", ask: "מתי זה עלה?" },
   { id: "verse", name: "הפסוק", short: "הפסוק", ask: "איפה זה בתורה?" },
 ]);
-// The number a finding is about. A count of checks (27 misprints, 14 of 14, 37 of 54) measures the work, so it is not one.
-const ABOUT = { print: [287], yissachar: [18], asah: [248], moshe: [647], silence: [17120], eight: [1820], sotah: [1820], seventy: [1820, 26, 70], place: [], voices: [] };
-const COUNTED = ["print", "yissachar", "asah", "moshe", "silence"], kindOf = (finding, n, facts) => (facts.book.records.includes(n) ? "registered" : COUNTED.includes(finding.id) && numbersOf(finding).includes(n) ? "count" : "calc");
+const kindOf = (finding, n, facts) => (facts.book.records.includes(n) ? "registered" : finding.kinds[n] || (finding.parts.includes(n) ? "part" : "calc"));
 const SUBJECT_NUMBER = { limbs: 248, mitzvot: 613, names72: 72, letters: 22, paths: 32, gates: 231 }, BOOK = "ahavat-torah", BOOKS = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים"];
 const compact = text => String(text).replace(/[^א-ת]/g, "");
-export const findingOf = id => AHAVAT_FINDINGS_2029.find(f => f.id === id) || null;
-export const numbersOf = finding => ABOUT[finding.id] || [];
+// The turns a reader took, as they stand in the address: the step, and the tie chosen for it.
+export const readTurns = text => Object.fromEntries(String(text || "").split("|").map(t => /^(\d{1,2}):(.{1,120})$/.exec(t)).filter(Boolean).map(m => [m[1], m[2]]));
+export const writeTurns = turns => Object.entries(turns).map(([i, key]) => `${i}:${key}`).join("|");
 export const identityOf = finding => `book:hebrewbooks:5635#p${finding.page}:${finding.id}`;
-export const stateOf = finding => FINDING_STATES[finding.state];
+export const stateOf = finding => START_STATES[finding.state];
 // The exact place inside the museum, so that every way out is also a way back.
 export const homeOf = (finding, at) => { const q = new URLSearchParams({ lens: finding.go.lens }); if (finding.go.subject !== "השם") q.set("s", finding.go.subject); if (finding.go.detail) q.set("d", finding.go.detail); if (at != null) q.set("at", at); return q.toString(); };
 // Topics that list the number: first the ones that open with it, then the rest in the order the site gives.
-export const topicsOf = (n, facts = FACTS) => Object.entries(facts.topics).filter(([, t]) => t.numbers.includes(n)).map(([slug, t]) => ({ slug, ...t, own: t.numbers[0] === n })).sort((a, b) => b.own - a.own);
+export const topicsOf = (n, facts = FACTS) => Object.entries(facts.topics).filter(([, t]) => t.numbers.includes(n)).map(([slug, t]) => ({ slug, ...t, own: t.numbers[0] === n })).sort((a, b) => b.own - a.own || b.rank - a.rank);
 export const ciphersOf = (n, facts = FACTS) => Object.entries(facts.ciphers).filter(([, c]) => Math.abs(c.skip) === n).map(([slug, c]) => ({ slug, ...c, value: calcGem(compact(c.term)) }));
 // The subject a finding shares with other books: its number, the Name, or a single letter.
 export function subjectOf(finding) {
-  const n = numbersOf(finding).find(v => Object.values(SUBJECT_NUMBER).includes(v)); if (n) return { id: Object.keys(SUBJECT_NUMBER).find(k => SUBJECT_NUMBER[k] === n), by: "number", n };
-  if (finding.go.subject === "השם") return finding.go.lens === "voices" ? null : { id: "name", by: "name" };
+  const n = finding.numbers.find(v => Object.values(SUBJECT_NUMBER).includes(v)); if (n) return { id: Object.keys(SUBJECT_NUMBER).find(k => SUBJECT_NUMBER[k] === n), by: "number", n };
+  // The Name is the subject of a finding that counts it. A finding that only stands on a verse with the Name in it is not about the Name.
+  if (finding.go.subject === "השם") return finding.numbers.includes(1820) || ["seventy", "silence", "place", "four-names"].includes(finding.id) ? { id: "name", by: "name" } : null;
   return compact(finding.go.subject).length === 1 ? { id: "letters", by: "letter" } : null;
 }
 const postsOf = (n, facts) => { const f = facts.numbers[n] || {}; return [...(f.documents || []).map(id => ({ id, relation: "registered", ...facts.posts[id] })), ...(f.mentions || []).map(id => ({ id, relation: "mentions", ...facts.posts[id] }))]; };
 const verseAddress = ([bookIdx, chapter, verse]) => { try { return worldVerseLocation(verseIdentity({ bookIdx, chapter, verse })); } catch { return null; } };
 const treeAddress = node => { try { return worldNodeLocation(node); } catch { return null; } };
 
-// `numbers` lets a journey ask the same question about the number it has reached.
-export function waysOut(finding, facts = FACTS, numbers = numbersOf(finding)) {
+// Where a registered cipher stands in the text: the recorded letter when the term is really read from it. Some records hold no place (letter 0),
+// and then the term is looked for at the recorded skip and direction. It is shown only if it stands there exactly once.
+const FINAL = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" }, sameLetter = letter => FINAL[letter] || letter;
+export function cipherAt(room, { term, skip, start }) {
+  const want = [...compact(term)].map(sameLetter), reads = at => want.every((letter, i) => { const c = room.letters[at + skip * i]; return c !== undefined && sameLetter(c) === letter; });
+  if (reads(start)) return { start, sought: false }; const found = []; for (let at = 0; at < room.letters.length && found.length < 2; at++) if (reads(at)) found.push(at);
+  return found.length === 1 ? { start: found[0], sought: true } : null;
+}
+// What the site holds on a number, beyond its digits. Without any of it a number is a page with nothing on it yet.
+export const holds = (n, facts = FACTS) => { const f = facts.numbers[n]; return Boolean(f && (f.equals.length || f.related.length || f.documents.length || f.mentions.length || Object.keys(f.years).length || topicsOf(n, facts).length || ciphersOf(n, facts).length)); };
+const partsOf = (finding, facts) => finding.parts.filter(n => holds(n, facts));
+// `numbers` lets a journey ask the same question about the number it has reached; `starts` are the other findings of the book.
+export function waysOut(finding, facts = FACTS, numbers = [...finding.numbers, ...partsOf(finding, facts)], starts = []) {
   const known = numbers.filter(n => facts.numbers[n]), ways = [], add = (id, items, more = {}) => { const list = items.filter(Boolean); if (list.length) ways.push({ ...PLACES.find(p => p.id === id), items: list, ...more }); };
-  add("verse", [{ id: finding.go.ref.join("-"), relation: "verse", title: BOOKS[finding.go.ref[0]], why: "הממצא נשען על הפסוק הזה", ref: finding.go.ref, href: verseAddress(finding.go.ref) }]);
-  add("number", numbers.map(n => ({ id: `n${n}`, relation: kindOf(finding, n, facts), n, title: he(n), why: facts.book.records.includes(n) ? `הספר עצמו רשום בעץ על ${he(n)}` : "זה המספר שהממצא עומד עליו", href: numberPageHref(n), node: treeAddress(facts.numbers[n]?.node),
+  const ref = finding.go.ref; if (ref) add("verse", [{ id: ref.join("-"), relation: "verse", title: BOOKS[ref[0]], why: "הממצא נשען על הפסוק הזה", ref, href: verseAddress(ref) }, ...starts.filter(s => s.id !== finding.id && s.go.ref && s.go.ref[0] === ref[0] && s.go.ref[1] === ref[1]).map(s => ({ id: `s-${s.id}`, relation: "chapter", title: s.title, line: `עמוד ${s.page} בספר`, why: "גם הוא עומד על הפרק הזה", finding: s.id, ref: s.go.ref }))]);
+  add("number", numbers.map(n => ({ id: `n${n}`, relation: kindOf(finding, n, facts), n, title: he(n), why: facts.book.records.includes(n) ? `הספר עצמו רשום בעץ על ${he(n)}` : finding.parts.includes(n) ? "אחד החלקים שהמחבר מחבר" : "זה המספר שהממצא עומד עליו", href: numberPageHref(n), node: treeAddress(facts.numbers[n]?.node),
     equals: (facts.numbers[n]?.equals || []).filter(p => calcGem(compact(p)) === n).map(p => ({ text: p, href: numberExpressionFocusHref(n, { expression: p, method: "ragil" }) })), tens: (facts.numbers[n]?.tens || []).map(m => ({ n: m, href: numberPageHref(m) })) })));
   const seen = new Set(), topics = known.flatMap(n => topicsOf(n, facts).filter(t => !seen.has(t.slug) && seen.add(t.slug)).map(t => ({ id: t.slug, relation: "same", n, own: t.own, title: t.title, line: t.sub, why: t.own ? `הנושא הזה פותח במספר ${he(n)}` : `${he(n)} הוא אחד המספרים של הנושא`, href: `/topic/${encodeURIComponent(t.slug)}`, numbers: t.numbers, node: treeAddress(t.node), by: t.by })));
   const kin = known.flatMap(n => facts.numbers[n].related.filter(m => !numbers.includes(m)).map(m => ({ id: `r${m}`, relation: "registered", n: m, title: he(m), why: `${he(n)} ו־${he(m)} קשורים בעץ`, href: numberPageHref(m) })));
@@ -76,29 +89,44 @@ export function waysOut(finding, facts = FACTS, numbers = numbersOf(finding)) {
   return PLACES.map(p => ways.find(w => w.id === p.id)).filter(Boolean);
 }
 
-// A journey that nobody wrote: from one relation to the next, never twice through the same place, and every step says why it was taken.
-// `from` is the step it grew out of. The last step is always the page it started from.
-export function journeyFrom(finding, facts = FACTS, most = 9) {
-  const steps = [], went = new Set(), step = item => { steps.push(item); went.add(item.key); return steps.length - 1; };
-  const page = step({ key: "page", place: "home", title: `עמוד ${finding.page}`, line: finding.title, why: "כאן הממצא כתוב." });
-  step({ key: "verse", place: "verse", from: page, title: "הפסוק", ref: finding.go.ref, relation: "verse", why: "הממצא נשען על פסוק אחד, אז קודם קוראים אותו." });
-  let at = numbersOf(finding).find(n => facts.numbers[n]), from = page; const first = numbersOf(finding)[0];
-  if (first == null) { step({ key: "end", place: "home", from: 1, title: `חזרה לעמוד ${finding.page}`, why: "לממצא הזה אין מספר, ולכן המסע נגמר בפסוק." }); return steps; }
-  if (at == null) { step({ key: `n${first}`, place: "number", n: first, item: `n${first}`, from: page, relation: kindOf(finding, first, facts), title: he(first), why: "זה המספר שהממצא עומד עליו." }); step({ key: "end", place: "home", from: 2, title: `חזרה לעמוד ${finding.page}`, why: `באתר עוד אין חומר על ${he(first)}. מי שיוסיף אותו, המסע ימשיך מכאן מעצמו.` }); return steps; }
-  let why = facts.book.records.includes(at) ? `הספר רשום בעץ על המספר ${he(at)}.` : "זה המספר שהממצא עומד עליו.", relation = kindOf(finding, at, facts);
-  while (steps.length < most) {
-    const n = at, here = step({ key: `n${n}`, place: "number", n, item: `n${n}`, from, relation, title: he(n), why }); let next = null, after = here;
-    const cipher = ciphersOf(n, facts).find(c => !went.has(c.slug) && facts.numbers[c.value]);
-    if (cipher && steps.length < most) { after = step({ key: cipher.slug, place: "cipher", from: here, relation: "skip", n, item: cipher.slug, title: cipher.term, why: `${he(n)} הוא גם דילוג: כך נמצא בתורה ״${cipher.term}״.` }); if (!went.has(`n${cipher.value}`)) next = [cipher.value, `״${cipher.term}״ הוא ${he(cipher.value)} בגימטריה רגילה.`, "calc"]; }
-    const subject = Object.keys(SUBJECT_NUMBER).find(k => SUBJECT_NUMBER[k] === n), other = subject && Object.entries(LIBRARY_SEEN[subject]).find(([slug]) => slug !== BOOK);
-    if (other && steps.length < most) step({ key: `b${n}`, place: "books", from: here, relation: "subject", n, item: other[0], title: other[0], why: `${he(n)} הוא גם נושא בספר אחר, והשורה נראתה בצילום.` });
-    if (!next) {
-      const topics = topicsOf(n, facts).filter(t => !went.has(t.slug)), onward = t => t.numbers.find(m => m !== n && !went.has(`n${m}`) && facts.numbers[m] && topicsOf(m, facts).some(x => x.slug !== t.slug && !went.has(x.slug))), topic = topics.find(onward) || topics[0];
-      if (topic && steps.length < most) { after = step({ key: topic.slug, place: "tree", from: here, relation: "same", n, item: topic.slug, title: topic.title, why: `${he(n)} רשום בין המספרים של הנושא הזה.` }); const m = onward(topic); if (m != null) next = [m, `גם ${he(m)} רשום באותו נושא.`, "same"]; }
-      const post = !next && postsOf(n, facts).find(p => !went.has(`p${p.id}`)); if (post && steps.length < most) after = step({ key: `p${post.id}`, place: "time", from: here, relation: post.relation, n, item: `p${post.id}`, title: post.title, why: post.relation === "registered" ? `הפוסט רשום בעץ על ${he(n)}.` : `${he(n)} נזכר גם בפוסט הזה.` });
-    }
-    if (!next) { from = after; break; } [at, why, relation] = next; from = after;
+// A journey that nobody wrote. From every place it asks what the place is tied to, takes the strongest tie to a kind of place it has not seen yet,
+// and says why. `turns` holds the steps where the reader chose another tie: { stepIndex: key }. Everything after a turn is built again.
+// `from` is the step a step grew out of. The last step is always the page it started from.
+const STRENGTH = { registered: 3, skip: 3, wrote: 2.5, subject: 2.5, count: 2.5, calc: 2, same: 1.5, part: 3.2, mentions: 1, tens: 0 }, REST = 6;
+const numberStep = (n, relation, why) => ({ key: `n${n}`, place: "number", n, item: `n${n}`, relation, title: he(n), why });
+function tiesOf(step, finding, facts) {
+  const { place, n } = step, by = (slug, what) => (slug && facts.people[slug] ? [{ key: `by-${slug}`, place: "people", n, item: slug, relation: "wrote", title: facts.people[slug].name, why: `${facts.people[slug].name} חתום על ${what}.` }] : []);
+  if (step.key === "page") return [...finding.numbers, ...partsOf(finding, facts)].filter(m => holds(m, facts)).map(m => numberStep(m, kindOf(finding, m, facts), facts.book.records.includes(m) ? `הספר רשום בעץ על המספר ${he(m)}.` : finding.parts.includes(m) ? `${he(m)} הוא אחד החלקים בבניין של המחבר.` : "זה המספר שהממצא עומד עליו."));
+  if (place === "number") {
+    const subject = Object.keys(SUBJECT_NUMBER).find(k => SUBJECT_NUMBER[k] === n), other = subject && Object.keys(LIBRARY_SEEN[subject]).find(slug => slug !== BOOK);
+    return [...(finding.parts.includes(n) ? [numberStep(1820, "part", `${he(n)} הוא חלק מבניין שסכומו 1,820.`)] : []), ...ciphersOf(n, facts).map(c => ({ key: c.slug, place: "cipher", relation: "skip", n, item: c.slug, title: c.term, why: `${he(n)} הוא גם דילוג: כך נמצא בתורה ״${c.term}״.` })),
+      ...facts.numbers[n].related.filter(m => facts.numbers[m]).map(m => numberStep(m, "registered", `${he(n)} ו־${he(m)} קשורים בעץ.`)),
+      ...(other ? [{ key: `b${n}`, place: "books", relation: "subject", n, item: other, title: other, why: `${he(n)} הוא גם נושא בספר אחר, והשורה נראתה בצילום.` }] : []),
+      ...topicsOf(n, facts).map(t => ({ key: t.slug, place: "tree", relation: "same", n, item: t.slug, title: t.title, own: t.own, why: `${he(n)} רשום בין המספרים של הנושא הזה.` })),
+      ...postsOf(n, facts).map(p => ({ key: `p${p.id}`, place: "time", relation: p.relation, n, item: `p${p.id}`, title: p.title, why: p.relation === "registered" ? `הפוסט רשום בעץ על ${he(n)}.` : `${he(n)} נזכר גם בפוסט הזה.` })),
+      ...facts.numbers[n].tens.filter(m => holds(m, facts)).map(m => numberStep(m, "tens", `${he(m)} הוא ${he(n)} ${m > n ? "כפול" : "חלקי"} עשר. קרבה של ספרות בלבד.`))];
   }
-  step({ key: "end", place: "home", from: steps.length - 1, title: `חזרה לעמוד ${finding.page}`, why: "כאן נגמרים הקשרים הרשומים, וחוזרים בדיוק למקום שממנו יצאנו." });
-  return steps;
+  if (place === "cipher") { const c = ciphersOf(n, facts).find(x => x.slug === step.item); return [...(facts.numbers[c.value] ? [numberStep(c.value, "calc", `״${c.term}״ הוא ${he(c.value)} בגימטריה רגילה.`)] : []), ...by(c.by, "הצופן הזה")]; }
+  if (place === "tree") { const t = facts.topics[step.item]; return [...t.numbers.filter(m => m !== n && facts.numbers[m]).map(m => numberStep(m, "same", `גם ${he(m)} רשום באותו נושא.`)), ...by(t.by, "הנושא הזה")]; }
+  if (place === "time") { const id = Number(step.item.slice(1)); return ["documents", "mentions"].flatMap(kind => Object.keys(facts.numbers).map(Number).filter(m => m !== n && facts.numbers[m][kind].includes(id)).map(m => numberStep(m, kind === "documents" ? "registered" : "mentions", kind === "documents" ? `אותו פוסט רשום בעץ גם על ${he(m)}.` : `גם ${he(m)} נזכר באותו פוסט.`))); }
+  if (place === "people") return [...Object.entries(facts.ciphers).filter(([, c]) => c.by === step.item && facts.numbers[Math.abs(c.skip)]).map(([slug, c]) => ({ key: slug, place: "cipher", relation: "wrote", n: Math.abs(c.skip), item: slug, title: c.term, why: `גם הצופן הזה חתום בשם ${step.title}.` })),
+    ...Object.entries(facts.topics).filter(([, t]) => t.by === step.item && t.numbers.some(m => facts.numbers[m])).map(([slug, t]) => ({ key: slug, place: "tree", relation: "wrote", n: t.numbers.find(m => facts.numbers[m]), item: slug, title: t.title, why: `גם הנושא הזה חתום בשם ${step.title}.` }))];
+  return [];
+}
+export function journeyFrom(finding, facts = FACTS, { most = 9, turns = {} } = {}) {
+  const steps = [], went = new Set(), places = new Set(), take = (tie, from) => { steps.push(from == null ? tie : { ...tie, from }); went.add(tie.key); if (tie.place !== "home" && tie.place !== "number") places.add(tie.place); };
+  const open = step => { const seen = new Set(went); return tiesOf(step, finding, facts).filter(t => !seen.has(t.key) && seen.add(t.key)); }, asHome = (from, why, more) => { steps.push({ key: "end", place: "home", from, title: `חזרה לעמוד ${finding.page}`, why, ...more }); return steps; };
+  const weigh = (tie, i) => STRENGTH[tie.relation] + (tie.place === "number" ? Math.min(2, open(tie).length * .4) - (steps.at(-1).place === "number" ? 2 : 0) : places.has(tie.place) ? 0 : 3) + (tie.own ? 1 : 0) - i * .01;
+  take({ key: "page", place: "home", title: `עמוד ${finding.page}`, line: finding.title, why: "כאן הממצא כתוב." }); let at = 0, forked = false;
+  if (finding.go.ref) take({ key: "verse", place: "verse", title: "הפסוק", ref: finding.go.ref, relation: "verse", why: "הממצא נשען על פסוק אחד, אז קודם קוראים אותו." }, 0);
+  if (!finding.numbers.length) return asHome(at, "לממצא הזה אין מספר, ולכן המסע נגמר בפסוק.", { left: 0 });
+  if (!open(steps[0]).length) { const n = finding.numbers[0]; take(numberStep(n, kindOf(finding, n, facts), "זה המספר שהממצא עומד עליו."), 0); return asHome(steps.length - 1, `באתר עוד אין חומר על ${finding.numbers.slice(0, 3).map(he).join(", ")}. מי שיוסיף אותו, המסע ימשיך מכאן מעצמו.`, { left: 0 }); }
+  while (steps.length < most) {
+    // Where nothing new is tied to the last place, the journey goes back to the nearest place that still has somewhere to go.
+    let ties = open(steps[at]); if (!ties.length) { at = steps.findLastIndex(s => open(s).length); if (at < 0) break; ties = open(steps[at]); }
+    const ranked = ties.map((tie, i) => [tie, weigh(tie, i)]).sort((a, b) => b[1] - a[1]).map(([tie]) => tie), fork = steps[at].n === finding.numbers[0] && !forked && steps[at].place === "number", chosen = ranked.find(t => t.key === turns[steps.length]) || ranked[fork ? finding.turn % ranked.length : 0], turned = chosen.key === turns[steps.length];
+    if (fork) forked = true; steps[at].next = steps.length; take({ ...chosen, others: ranked.filter(t => t !== chosen).slice(0, REST), ...(turned && { turned }) }, at); at = steps.length - 1;
+  }
+  const left = steps.reduce((sum, s) => sum + open(s).length, 0);
+  return asHome(steps.length - 1, left ? `כאן עוצרים, וחוזרים בדיוק למקום שממנו יצאנו. ${left === 1 ? "קשר אחד עוד מחכה" : `${he(left)} קשרים עוד מחכים`} בדרך הזאת.` : "כאן נגמרים הקשרים הרשומים, וחוזרים בדיוק למקום שממנו יצאנו.", { left });
 }

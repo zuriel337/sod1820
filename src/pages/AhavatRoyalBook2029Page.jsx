@@ -27,6 +27,8 @@ const ROOMS = {
   sieve: lazy(() => import("../components/books2029/royal/RoyalSieve2029.jsx")),
   proof: lazy(() => import("../components/books2029/royal/RoyalProof2029.jsx")),
   builds: lazy(() => import("../components/books2029/royal/RoyalBuilds2029.jsx")),
+  scribe: lazy(() => import("../components/books2029/royal/RoyalScribe2029.jsx")),
+  molad: lazy(() => import("../components/books2029/royal/RoyalMolad2029.jsx")),
   silence: lazy(() => import("../components/books2029/royal/RoyalSilence2029.jsx")),
   voices: lazy(() => import("../components/books2029/royal/RoyalVoices2029.jsx")),
   seals: lazy(() => import("../components/books2029/royal/RoyalSeals2029.jsx")),
@@ -50,7 +52,7 @@ export default function AhavatRoyalBook2029Page() {
   const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null);
   const open = useCallback(() => { setFailed(false); loadTorahRoom().then(setRoom, () => setFailed(true)); }, []);
   useEffect(open, [open]);
-  useEffect(() => { applySeo({ title: "אהבת תורה, מוזיאון המחקר", description: "ספר אהבת תורה כמוזיאון מחקר חי: תורה אחת, בחירה אחת ועשר עדשות.", path: "/2029/control", noindex: true }); }, []);
+  useEffect(() => { applySeo({ title: "אהבת תורה, מוזיאון המחקר", description: "ספר אהבת תורה כמוזיאון מחקר חי: תורה אחת, בחירה אחת ושתים עשרה עדשות.", path: "/2029/control", noindex: true }); }, []);
 
   const go = useCallback(patch => setState(old => {
     const next = { ...old, ...patch };
@@ -104,7 +106,7 @@ export default function AhavatRoyalBook2029Page() {
   return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29" dir="rtl" data-mode={mode} data-kind={kindOf(state.subject)}>
     <header className="arb29-gate">
       <h1 className="arb29-title">אהבת תורה</h1>
-      <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך עשר עדשות על אותה בחירה.</p>
+      <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך שתים עשרה עדשות על אותה בחירה.</p>
       <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
         <button type="button" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={{ search: "?surface=books-royal-hall&shelf=ahavat-torah" }}>היכל הספרים</Link></div>
       <span className="arb29-wave" aria-hidden="true" />
