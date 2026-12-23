@@ -6,8 +6,10 @@ import CENSUS from "../../../docs/reviews/royal-foundation-library-337-20261223/
 import { PART_MEDIA } from "virtual:library-private";
 import Picture from "./LibraryPicture.jsx";
 
-const GROUPS = [["gematria", "המחשות גימטריה"], ["gems", "אבנים ומדליונים"], ["calc", "מחשבון"], ["trees", "עצים וגרפים"], ["meters", "מדים ותרשימים"], ["journeys", "מסעות ומעברים"], ["research", "מחקר"], ["books", "ספרים והדרכה"], ["people", "חלונות וקהילה"]];
+const GROUPS = [["gematria", "המחשות גימטריה"], ["gems", "סמלים ומדליונים"], ["calc", "מחשבון"], ["trees", "עצים וגרפים"], ["meters", "מדים ותרשימים"], ["journeys", "מסעות ומעברים"], ["research", "מחקר"], ["books", "ספרים והדרכה"], ["people", "חלונות וקהילה"]];
 const VERDICT = { upgrade: "לשדרג", "owner-choice": "לבחירתך", keep: "להשאיר", "retire-candidate": "מועמד לפרישה" };
+// ZURIEL, 23.12.2026: stones stay designed and kept, and appear nowhere for now.
+const ASIDE = "בצד כרגע";
 const STATE = { built: "בנוי", partial: "בנוי חלקית", idea: "רעיון" };
 const KEY = "sod2029:library-choice";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -43,7 +45,7 @@ function Instead({ item, theme }) {
   const [at, setAt] = useState(0), [open, setOpen] = useState(false), alt = item.alts[at], media = PART_MEDIA[item.id]?.alts?.[at] || {};
   if (!alt) return <figure className="rfl-side"><figcaption><b>חלופות</b></figcaption><p className="rfl-empty">לא נבנתה חלופה, ואין בה צורך כרגע.</p></figure>;
   return <><figure className="rfl-side is-new">
-    <figcaption><b>חלופות</b><span className="rfl-tabs" role="group" aria-label="חלופות שנבנו">{item.alts.map((entry, i) => <button key={entry.name} type="button" aria-pressed={i === at} onClick={() => { setAt(i); setOpen(false); }}>{entry.name}</button>)}</span></figcaption>
+    <figcaption><b>חלופות</b><span className="rfl-tabs" role="group" aria-label="חלופות שנבנו">{item.alts.map((entry, i) => <button key={entry.name} type="button" aria-pressed={i === at} onClick={() => { setAt(i); setOpen(false); }}>{entry.name}{entry.aside ? <small>{ASIDE}</small> : null}</button>)}</span></figcaption>
     {media.pic ? <Picture name={media.pic} alt={alt.name} /> : <p className="rfl-empty">{media.page ? "אין תמונה. הדף עצמו נפתח כאן למטה." : "קיים כקוד בענף של הסשן, בלי תמונה."}</p>}
     <p>{alt.good}</p><p className="rfl-measure">{alt.weak}</p>
     <p className="rfl-measure">{[STATE[alt.state], alt.source, alt.by].filter(Boolean).join(" · ")}</p>
@@ -64,9 +66,10 @@ export default function RoyalCensus2029({ live = {}, theme }) {
       <button key={key} type="button" data-verdict={key} aria-pressed={verdict === key} onClick={() => setVerdict(verdict === key ? null : key)}><i aria-hidden="true" />{label} <bdi>{count[key]}</bdi></button>)}</div>
     <div className="rfl-tabs" role="group" aria-label="משפחות">{GROUPS.map(([key, label]) =>
       <button key={key} type="button" aria-pressed={!verdict && group === key} onClick={() => { setVerdict(null); setGroup(key); }}>{label}</button>)}</div>
-    <ul className="rfl-names">{list.map(entry => <li key={entry.id}><button type="button" data-verdict={entry.verdict} aria-pressed={item.id === entry.id} onClick={() => setId(entry.id)}><i aria-hidden="true" />{entry.name}{mine[entry.id] ? <small>נבחר</small> : null}</button></li>)}</ul>
+    <ul className="rfl-names">{list.map(entry => <li key={entry.id}><button type="button" data-verdict={entry.verdict} aria-pressed={item.id === entry.id} onClick={() => setId(entry.id)}><i aria-hidden="true" />{entry.name}{entry.aside === "all" ? <small>{ASIDE}</small> : null}{mine[entry.id] ? <small>נבחר</small> : null}</button></li>)}</ul>
     <article className="rfl-item" key={item.id} data-census={item.id}>
       <header><h3>{item.name}</h3><p className="rfl-measure">{item.room}</p></header>
+      {item.aside ? <p className="rfl-aside"><b>{ASIDE}.</b> {item.aside === "all" ? "האבנים שמורות ואינן מופיעות באתר עד שתחליט." : "האבנים שמורות ואינן מופיעות. שאר ההמלצה בתוקף."}</p> : null}
       <p className="rfl-advice" data-verdict={item.verdict}><b><i aria-hidden="true" />{VERDICT[item.verdict]}.</b> {item.advice}</p>
       <div className="rfl-versus"><Today item={item} live={live[item.id]} /><Instead item={item} theme={theme} /></div>
       <div className="rfl-kept">

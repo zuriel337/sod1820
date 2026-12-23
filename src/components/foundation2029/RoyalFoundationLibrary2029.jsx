@@ -30,6 +30,7 @@ import { gematriaTraceToFinding } from "../../lib/research/gematriaTrace.js";
 import ENGINE_STEPS from "../../../docs/reviews/royal-foundation-library-337-20261223/engine-steps.json";
 import RoyalCensus2029 from "./RoyalCensus2029.jsx";
 import RoyalNight2029 from "./RoyalNight2029.jsx";
+import RoyalLanguage2029 from "./RoyalLanguage2029.jsx";
 import "../experience2029/royal2029.css";
 import "../experience2029/personalArea2029.css";
 import "./royalFoundationLibrary2029.css";
@@ -40,8 +41,8 @@ const ART = import.meta.glob("../../../docs/reviews/royal-foundation-library-337
 const art = name => ART[`../../../docs/reviews/royal-foundation-library-337-20261223/art/${name}.webp`] || null;
 
 const SECTIONS = [
-  ["night", "לילה בספיר"], ["census", "מפקד הרכיבים"],
-  ["colors", "צבעים"], ["symbols", "סמלים"], ["gems", "אבני חן"], ["actions", "פעולות"], ["parts", "רכיבים"],
+  ["language", "שפה אחת, חמישה חדרים"], ["night", "לילה בספיר"], ["census", "מפקד הרכיבים"],
+  ["colors", "צבעים"], ["symbols", "סמלים"], ["gems", "ביטוי ומספר"], ["actions", "פעולות"], ["parts", "רכיבים"],
   ["materials", "חומרים"], ["windows", "חלוניות"], ["moves", "מעברים"], ["rooms", "החדרים"], ["world", "מערכות העולם"],
 ];
 const THEMES = [["dark", "לילה"], ["light", "יום"], ["parchment", "קלף"]];
@@ -175,7 +176,7 @@ function Symbols() {
 // ─── 3 · gems: number, expression and the method families ──────────────────────────────────────────────────────────────────────────────────
 const METHODS = ["רגיל", "סידורי", "אתבש", "אלבם", "גדול", "מילוי", "ריבוע", "משולש", "מסתתר"];
 function Gems() {
-  return <Section id="gems" title="אבני חן" lead="בכל מקום שיש גימטריה, הביטוי והמספר הם שני פקדים נפרדים, ושניהם פותחים את אותה חלונית.">
+  return <Section id="gems" title="ביטוי ומספר" lead="בכל מקום שיש גימטריה, הביטוי והמספר הם שני פקדים נפרדים, ושניהם פותחים את אותה חלונית.">
     <div className="rfl-equation" data-part="gem"><GemEquation2029 phrase="משיח" value={358} method="רגיל" /></div>
     <p className="rfl-inline">ככה זה נראה בתוך משפט: <GemExpression2029 phrase="נחש" value={358} method="רגיל">נחש</GemExpression2029> שווה <GemValue2029 value={358} phrase="נחש" method="רגיל">358</GemValue2029>, כמו משיח.</p>
     <ul className="rfl-methods" data-part="method-symbol" aria-label="סמלי השיטות">{METHODS.map(name =>
@@ -341,7 +342,7 @@ const LIVE = {
 };
 
 function Library() {
-  const [room, setRoom] = useState(null), proposal = useNightProposal(), theme = useThemePreset();
+  const [room, setRoom] = useState(null), proposal = useNightProposal(), theme = useThemePreset(), mode = useExperienceMode();
   useRoomLight(room);
   useEffect(() => {
     const root = document.querySelector(".sod29-root");
@@ -354,6 +355,7 @@ function Library() {
     <div className="rfl-top"><nav className="rfl-nav" aria-label="חלקי הספרייה">{SECTIONS.map(([id, name]) => <button key={id} type="button" onClick={() => goTo(id)}>{name}</button>)}</nav>
       <p>{shared} רכיבים משותפים, {FOUNDATION_PARTS.length - shared} צורות של חדרים</p>
       {theme === "dark" ? <p className="rfl-note">{proposal ? "עכשיו רואים את ההצעה: אותם רכיבים, בחומר הכחול של הארמון. שום דבר לא הוחל באתר." : "הרכיבים המשותפים עדיין צבועים בחום של העיצוב הקודם. אפשר לראות אותם גם בחומר הכחול של הארמון."} <button type="button" className="r29-btn is-quiet" onClick={() => setNightProposal(!proposal)}>{proposal ? "להחזיר את היום" : "להראות את ההצעה"}</button></p> : null}</div>
+    <Section id="language" title="שפה אחת, חמישה חדרים" lead="מסע אחד, מ־358 אל 878. אותם רכיבים מתנהגים אותו דבר בכל חדר, ולכל חדר אור וחומר משלו."><RoyalLanguage2029 theme={theme} mode={mode} /></Section>
     <Section id="night" title="לילה: היום מול ספיר כהה" lead="אותם חדרים, אותו תוכן. גוררים את הקו ורואים מה מתחלף מחום לכחול. אושר עקרונית, ולא הוחל באתר."><RoyalNight2029 theme={theme} /></Section>
     <Section id="census" title="מפקד הרכיבים" lead="כל רכיב שעוצב: מה יש היום, מה כבר נבנה במקומו, ומה אני ממליץ. עיצובים שנדחו לא מוצגים."><RoyalCensus2029 live={LIVE} theme={theme} /></Section>
     <Colors room={room} proposal={proposal} /><Symbols /><Gems /><Actions /><Parts /><Materials /><Windows /><Moves /><Rooms room={room} setRoom={setRoom} /><World />

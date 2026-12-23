@@ -65,7 +65,7 @@ const libraryPreview = {
     }
     // The page's own head: a preview for the owner, never a page of the site. The fonts are the local ones, so no third party is contacted for them.
     const page = readFileSync(resolve(dir, "2029.html"), "utf8")
-      .replace(/<title>[^<]*<\/title>/, '<title>ספריית הארמון · Royal Foundation</title>\n    <meta name="claude:search" content="ספריית העיצוב המשותפת של SOD1820: צבעים, סמלים, אבני חן, פעולות, רכיבים, חומרים, חלוניות, מעברים וחדרים" />')
+      .replace(/<title>[^<]*<\/title>/, '<title>ספריית הארמון · Royal Foundation</title>\n    <meta name="claude:search" content="ספריית העיצוב המשותפת של SOD1820: שפה אחת בחמישה חדרים, צבעים, סמלים, ביטוי ומספר, פעולות, רכיבים, חומרים, חלוניות, מעברים וחדרים" />')
       .replace('content="index, follow"', 'content="noindex, nofollow"')
       .replace(/<noscript><link href="https:\/\/fonts[^>]*><\/noscript>|<link [^>]*https:\/\/[^>]*>/g, "");
     writeFileSync(resolve(dir, "2029.html"), relative(page, "./"));
