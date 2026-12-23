@@ -16,14 +16,14 @@ export const ROYAL_FIRST_FRAME_2029 = Object.freeze({
   parchment: { base: '#f7f1e4', tile: '#fffaf0', fg: '#27273b', key: '#745013', frame: '#f7e9ce', ink: '#122546', gold: '#744411', tool: '#284e9f', line: '#7548123d', brow: '128 87 14', strip: '#dfe2eb,#fff9ee 55%,#f4eada', glow: '235 218 188', chat: '#f7f1e4', hall: '#f7e9ce' },
 });
 
-// The four skies of the rooms (public/royal337/<name>-tall.webp) reduced to 12 by 20 points: about 150 bytes each, in the document itself. A room
+// The four skies of the rooms (public/royal337/<name>-tall.webp) reduced to 12 by 20 points: about 130 bytes each, in the document itself. A room
 // opens on the light of its own picture and the picture sharpens over it when it arrives, instead of appearing out of a flat ground. Order = the
-// frame's own data-illumination. Only the dark palace: the day grounds are light by themselves.
+// frame's own data-illumination. The veils over a sky are the frame's own (royalShell2029.css .shade5 and .vista), in every light.
 const SKIES = Object.freeze([
-  'UklGRpIAAABXRUJQVlA4WAoAAAAQAAAACwAAEwAAQUxQSCQAAAARJyAQSPEkCxUR0YBCRpKYUziFV3iF96fqBSCi/2lv1ImjwxBWUDggSAAAAFADAJ0BKgwAFAA/EXCwUCwmJKKwCAGAIgliAJ0ygAL4BuAAAP7c4/Qy54S13So704GIwcdYyrk2vOmxwvPLMHM8Ok+2vT+gAA==', // palace
-  'UklGRq4AAABXRUJQVlA4WAoAAAAQAAAACwAAEwAAQUxQSCQAAAARJyAQSPEkCxUR0YBCRpKYUziFV3iF96fqBSCi/2lv1ImjwxBWUDggZAAAANADAJ0BKgwAFAA/EXKwUCwmpKKwCAGAIglkAAvgAX+vpsvSOLd7AAD+69Fvqu1z9c1g02wJ39ypQtTgBGjqLM6f9WksD05f4l+pY1aGSTwJJur2QZ4GvihAIHmUNW1lSRYAAAA=', // hall
-  'UklGRooAAABXRUJQVlA4WAoAAAAQAAAACwAAEwAAQUxQSCQAAAARJyAQSPEkCxUR0YBCRpKYUziFV3iF96fqBSCi/2lv1ImjwxBWUDggQAAAAHADAJ0BKgwAFAA/EXKwUCwmpKKwCAGAIglAE6ZQAGmsDYgYAAD+4yVs6jvTXC97ktCFMoP3tuGufIDBfWDwAAA=', // soul
-  'UklGRooAAABXRUJQVlA4WAoAAAAQAAAACwAAEwAAQUxQSCQAAAARJyAQSPEkCxUR0YBCRpKYUziFV3iF96fqBSCi/2lv1ImjwxBWUDggQAAAABADAJ0BKgwAFAA/EXKwUKwmpKKwCAGAIgljAJ0ygARqAAD+7dT/76ggeY0PmIkbNZjFIJeGNZ59yvMkNk8AAAA=', // atlas
+  'UklGRlgAAABXRUJQVlA4IEwAAABQAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JYgCdACB9bdVngAD+5fbzJUzPks07NDYDVN9UNtXRFbPwJKyfY6wj6fLVAQeRG63yCAAA', // palace
+  'UklGRnQAAABXRUJQVlA4IGgAAADwAwCdASoMABQAPu1kqU2ppaQiMAgBMB2JYgAAW/EEZOPFjAUra04AAP7yqTshO9uhzqBT+XmYuo5lKYQrgcg7xr9w4Rymn8GW2qRl/mUV9a94BKX/cbEjt0MwmY47yCwpmtFSURAAAA==', // hall
+  'UklGRk4AAABXRUJQVlA4IEIAAABwAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JQBOmUI7gBTaPheAA/uxvqgt1ZZ9+opFSuaWch3Pxg7P+OQKKbtwoAAA=', // soul
+  'UklGRk4AAABXRUJQVlA4IEIAAAAQAwCdASoMABQAPu1iqU2ppaQiMAgBMB2JYwCdMoAEccAA/u9WU/+pyzY2RnjxSJX3XVvTMhjIwhTSqnYYKyAmQAA=', // atlas
 ]);
 
 // Pages whose bar is not the common one: the entrance pages carry the large crown, and the cipher brings its own tool bar.
@@ -36,32 +36,60 @@ const QUIET = ':is([data-at="/"],[data-at="/2029"],[data-at="/gematria"],[data-a
 const HOME = ':is([data-at="/"],[data-at="/2029"])';
 const waiting = at => `body:has(#root>.sod29-opening${at || ''})`;
 
+// The page's own first words (public-reading-deploy/first-words.js), dressed as the head of a room. The words themselves, their markup and their
+// links are the server's and are not touched here: the same text is read by a person and by a search engine, only drawn like the room it opens.
+// The selectors use ^= on purpose: a document that contains data-first-words= already has its words, and the server would add none.
+// Rows keep one fixed height and the grid its columns, so a font that arrives later moves nothing. The emblem is a mask over the theme's gold.
+const EMBLEM = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 64' fill='none' stroke='%23000'%3E%3Ccircle cx='150' cy='34' r='27'/%3E%3Ccircle cx='150' cy='34' r='22.5' stroke-dasharray='1 3.7' opacity='.6'/%3E%3Cpath d='M112 34H20M188 34H280' opacity='.35'/%3E%3Cpath fill='%23000' stroke='none' d='M150 0l2.4 4.6L157 7l-4.6 2.4L150 14l-2.4-4.6L143 7l4.6-2.4ZM150 20q1.6 12.4 14 14-12.4 1.6-14 14-1.6-12.4-14-14 12.4-1.6 14-14Z'/%3E%3C/svg%3E")`;
+const wordsStyle = w => `${w}{--ff-emblem:${EMBLEM} center/300px 64px no-repeat;max-width:46rem;padding:0 18px 128px;text-align:center;font-size:16px;line-height:1.7}
+${w}::before{content:"";display:block;height:64px;margin:9px auto 24px;background:var(--rf-gold);-webkit-mask:var(--ff-emblem);mask:var(--ff-emblem)}
+${w} h1{margin:0 auto 14px;font:700 clamp(27px,7.4vw,36px)/1.25 Rubik,'Sod Rubik Fallback',Arial,sans-serif;color:var(--rf-ink)}
+${w} h2{display:flex;align-items:center;gap:14px;margin:26px 0 10px;font:600 17px/1.4 Rubik,'Sod Rubik Fallback',Arial,sans-serif;color:var(--rf-gold)}
+${w} h2::before,${w} h2::after{content:"";flex:1;height:1px;background:linear-gradient(to left,rgb(var(--rf-brow)/.6),transparent)}${w} h2::before{transform:scaleX(-1)}
+${w} h3{color:var(--rf-gold)}
+${w}>p{max-width:36rem;margin:0 auto 12px}
+${w} a{color:var(--rf-gold);text-decoration-color:rgb(var(--rf-brow)/.45);text-underline-offset:5px}
+${w} ul{gap:0 14px;margin-bottom:18px;grid-template-columns:repeat(auto-fit,minmax(9.6rem,1fr))}${w} ul.w{grid-template-columns:1fr}
+${w} li{padding:0;background:linear-gradient(90deg,transparent,var(--rf-line) 30% 70%,transparent) bottom/100% 1px no-repeat}
+${w} li a{display:inline-block;padding:9px 4px;color:var(--rf-ink);text-decoration:none}
+${w}:is([data-first-words^=number],[data-first-words^=phrase]) h1{color:var(--rf-gold);font-weight:800}${w}[data-first-words^=number] h1{font-size:clamp(34px,9.4vw,52px)}
+${w}:is([data-first-words^=home],[data-first-words^=gematria])::before{display:none}
+${w}[data-first-words^=home] h1{padding-top:8px}${w}[data-first-words^=gematria] h1{padding-top:34px;font-size:clamp(22px,5.6vw,26px)}
+@media(max-width:980px){${w}[data-first-words^=community-chat]{padding-top:168px}}`;
+
 export function royalFirstFrameStyle2029() {
   const tokens = Object.entries(ROYAL_FIRST_FRAME_2029).map(([preset, t]) =>
-    `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')};${SKIES.map((sky, i) => `--rf-sky${i}:${preset === 'dark' ? `url(data:image/webp;base64,${sky})` : 'linear-gradient(transparent,transparent)'}`).join(';')}}`).join('');
+    `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')}}`).join('') + `html{${SKIES.map((sky, i) => `--rf-sky${i}:url(data:image/webp;base64,${sky})`).join(';')}}`;
   const opening = ':is(html,html[data-theme-2029]) body .sod29-opening';
-  const f = '.sod29-first-frame', a = 'html body .sod29-opening-actions';
+  const f = '.sod29-first-frame', day = 'html:is([data-theme-2029="light"],[data-theme-2029="parchment"])', a = 'html body .sod29-opening-actions';
   return `<style data-royal-first-frame>${tokens}
 html,html body,html .r29-site-backdrop.r29-site-backdrop{background:var(--rf-base)}
 ${opening}{--o-bar:var(--reading-bar);--o-crown:var(--reading-crown);--o-reserve:calc(var(--reading-reserve) - var(--reading-bar));--o-glass:transparent;color:var(--rf-fg)}
 ${opening}${TALL}{--o-bar:106px;--o-crown:92px}
 ${opening}-bar{box-shadow:none;background:linear-gradient(var(--rf-frame),color-mix(in srgb,var(--rf-frame) 82%,transparent))}${opening}-bar::after,${opening}-dip{display:none}
 ${opening}-crown img{inset-block-start:calc((var(--o-bar) - var(--o-crown))/2);filter:drop-shadow(0 2px 5px #09042d80)}
-html body .sod29-header-crown>img{background:url(/brand/2029/canonical-lockup-128.webp) center/contain no-repeat}
-${SKIES.map((_, i) => `html .sod29-root.royal-shell[data-illumination="${i}"] .wings{background:var(--rf-sky${i}) center top/100% 100% no-repeat}`).join('')}
-${waiting()}{--ff-shade:linear-gradient(transparent,transparent);--ff-sky:var(--rf-sky3);--ff-ground:var(--rf-frame);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}
-${waiting()}>.r29-site-backdrop::before{content:"";position:absolute;inset:0;background:var(--ff-shade),var(--ff-sky) center top/100% 100% no-repeat,var(--ff-ground)}
+/* The frame's own crown arrives a moment after the frame: the small one stands behind it until then, and leaves so the settled crown is untouched. */
+html body .sod29-header-crown>img{background:url(/brand/2029/canonical-lockup-128.webp) center/contain no-repeat;animation:ff-crown 0s 6s forwards}@keyframes ff-crown{to{background-image:none}}
+${SKIES.map((_, i) => `html #root .sod29-root.royal-shell[data-illumination="${i}"] .wings .vista{background:var(--sky) center top/100% 100% no-repeat,var(--rf-sky${i}) center top/100% 100% no-repeat}`).join('')}
+${waiting()}{--ff-bg:var(--rf-frame);--ff-veil:color-mix(in srgb,var(--ff-bg) 82%,transparent);--ff-sky:var(--rf-sky3);--ff-shade:linear-gradient(0deg,var(--ff-bg),transparent 76%),radial-gradient(ellipse 26% 43% at 50% 36%,var(--ff-veil),transparent);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}
+${waiting()}>.r29-site-backdrop{background:var(--ff-bg)}
+${waiting()}>.r29-site-backdrop::before{content:"";position:absolute;inset:0;background:var(--ff-shade),linear-gradient(0deg,var(--ff-bg) 1%,transparent 28%),var(--ff-sky) center top/100% 100% no-repeat}
+${day} ${waiting()}>.r29-site-backdrop::before{opacity:.32;mix-blend-mode:multiply;background:var(--ff-shade),radial-gradient(ellipse 49% 81%,color-mix(in srgb,var(--ff-bg) 80%,transparent) 10%,transparent 90%),var(--ff-sky) center top/100% 100% no-repeat}
 ${f}{display:none;color:var(--rf-ink);font:500 13px/15px Rubik,'Sod Rubik Fallback',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
 ${waiting()}>${f}{display:block}
-${waiting(TALL)}{--ff-h:106px;--ff-sky:var(--rf-sky0);--ff-shade:radial-gradient(ellipse 35% 59% at 50% 38%,color-mix(in srgb,var(--rf-frame) 82%,transparent) 30%,transparent 92%)}${waiting(HOME)}{--ff-top:6px}
-${waiting(HALL)}{--ff-sky:var(--rf-sky1);--ff-ground:var(--rf-hall);--ff-shade:radial-gradient(ellipse 42% 67% at 50% 61%,var(--rf-hall) 25%,transparent 100%)}${waiting(SOUL)}{--ff-sky:var(--rf-sky2)}
-${waiting(QUIET)}{--ff-sky:linear-gradient(transparent,transparent);--ff-shade:linear-gradient(transparent,transparent);--ff-ground:radial-gradient(ellipse 74% 460px at 50% 0,rgb(var(--rf-glow)/.55),transparent),var(--rf-base)}
-${waiting('[data-at="/community/chat"]')}{--ff-ground:var(--rf-chat)}
+${waiting(TALL)}{--ff-h:106px;--ff-sky:var(--rf-sky0);--ff-shade:radial-gradient(ellipse 35% 59% at 50% 38%,var(--ff-bg),var(--ff-veil) 47%,transparent 92%),linear-gradient(0deg,var(--ff-bg) 1%,transparent 56%,#02091c30)}${waiting(HOME)}{--ff-top:6px}
+${waiting(HALL)}{--ff-sky:var(--rf-sky1);--ff-bg:var(--rf-hall);--ff-shade:radial-gradient(ellipse 36% 67% at 50% 61%,var(--ff-bg) 15%,color-mix(in srgb,var(--ff-bg) 70%,transparent) 62%,transparent),linear-gradient(0deg,var(--ff-bg),#0a0d2877 48%,#09041f22)}
+${waiting(SOUL)}{--ff-sky:var(--rf-sky2);--ff-shade:linear-gradient(0deg,var(--ff-bg),transparent 65%),radial-gradient(ellipse 32% 50% at 50% 37%,color-mix(in srgb,var(--ff-bg) 70%,transparent),transparent)}
+${waiting(QUIET)}>.r29-site-backdrop{background:radial-gradient(ellipse 74% 460px at 50% 0,rgb(var(--rf-glow)/.55),transparent),var(--rf-base)}${waiting(QUIET)}>.r29-site-backdrop::before{display:none}
+${waiting('[data-at="/community/chat"]')}>.r29-site-backdrop{background:var(--rf-chat)}
 ${waiting(OWN_BAR)}>${f} .ff-dock{display:none}
 ${f} :is(a,span){color:inherit;text-decoration:none}
 ${f} svg{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 ${f} :is(.ff-strip,.ff-end,.ff-rail,.ff-dock){position:absolute;z-index:50}
 .ff-strip{inset-block-start:var(--ff-h);left:calc((100% - var(--ff-rail))/2);width:min(100% - var(--ff-rail),760px);height:46px;transform:translateX(-50%);background:linear-gradient(105deg,var(--rf-strip));border-block:1px solid rgb(var(--rf-brow)/.56);box-shadow:0 5px 12px #0001}
+/* A waiting page is never frozen (Operation Visibility Law): after a second the strip's lower line breathes, an honest cue with no invented percentage. */
+.ff-strip::after{content:"";position:absolute;inset:auto 0 -2px;height:3px;background:linear-gradient(90deg,transparent 8%,rgb(var(--rf-brow)),transparent 92%);opacity:0;animation:ff-alive 2.4s ease-in-out 1s infinite}
+@keyframes ff-alive{50%{opacity:1}}@media(prefers-reduced-motion:reduce){.ff-strip::after{animation:none;opacity:.6}}
 .ff-end{left:5px;inset-block-start:var(--ff-top);display:flex;direction:ltr}
 .ff-end>*{display:grid;place-items:center;width:44px;height:44px;font-size:15px}
 .ff-end .ff-g{color:var(--rf-gold)}
@@ -87,10 +115,11 @@ ${a} .ff-panel :is(nav,form){position:static;inline-size:auto;padding:0;border:0
 ${a} .ff-panel nav{display:grid;grid-template-columns:1fr 1fr;margin-block-end:8px}
 ${a} input{background:var(--rf-tile);border-color:var(--rf-line)}${a} button{border:1px solid rgb(var(--rf-brow)/.56);border-radius:12px;padding-inline:14px;background:none;color:var(--rf-gold);font:inherit;cursor:pointer}
 @media(min-width:621px){.ff-end .ff-find{display:grid}}
-@media(min-width:981px){${waiting()}{--ff-rail:72px}.ff-rail{display:block}${a} details{top:4px!important;right:11px}${a} summary{min-inline-size:56px;min-block-size:56px;border:1px solid var(--rf-line);border-radius:50%;color:rgb(var(--rf-brow))}}
+@media(min-width:981px){${waiting()}{--ff-rail:72px}.ff-rail{display:block}${a} details{top:4px!important;right:11px}${a} summary{min-inline-size:56px;min-block-size:56px;border-radius:50%;color:rgb(var(--rf-brow))}html:not([data-theme-2029="light"],[data-theme-2029="parchment"]) body .sod29-opening-actions summary{background:color-mix(in srgb,var(--rf-tool) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rf-line)}}
 @media(min-width:1051px){${waiting(HOME)}{--ff-top:11px}.ff-strip{left:50%}.ff-end{left:12px;gap:4px}.ff-end .ff-login{width:131px;border-radius:99px;border:1px solid #d4af3761;background:#f9ba3f1f;justify-items:start;padding-inline-start:77px}.ff-login .ff-face{width:38px;height:38px;border-color:#d4af3761}.ff-end .ff-find{margin-inline-start:2px}}
 @media(min-width:1251px){.ff-end .ff-show{display:flex;align-items:center;gap:6px;width:auto}.ff-show em{display:inline!important}}
 .ff-show em{display:none;font-style:normal}
+${wordsStyle('html body .sod29-first-words')}
 </style>`;
 }
 
@@ -114,6 +143,7 @@ export const ROYAL_FIRST_FRAME_MARKUP_2029 = `<div class="sod29-first-frame" dir
   + `<a class="ff-tool" href="/gematria">${CALCULATOR}<span>גימטריה</span></a>`
   + `<span class="ff-orb"><b aria-hidden="true">${SEAL}</b><span>רזיאל <small>בבנייה</small></span></span>`
   + `<a href="/2029/posts">${NOW}<span>עכשיו</span></a><a href="/map">${MORE}<span>עוד</span></a>`
-  + `</nav></div>`
-  // The shell learns which page it opens, for the two pages whose bar differs. Without scripts the common bar is drawn.
-  + `<script>(function(o){if(o)o.setAttribute("data-at",location.pathname.replace(/(.)\\/$/,"$1"))})(document.querySelector("#root>.sod29-opening"))</script>`;
+  + `</nav></div>`;
+
+// The shell learns which page it opens before anything of it is painted. Without scripts the common bar is drawn.
+export const ROYAL_FIRST_FRAME_ADDRESS_2029 = `<script>document.currentScript.parentNode.setAttribute("data-at",location.pathname.replace(/(.)\\/$/,"$1"))</script>`;

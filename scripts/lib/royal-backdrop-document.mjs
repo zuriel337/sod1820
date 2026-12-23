@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { ROYAL_CONNECTED_ATMOSPHERE_2029 as art } from '../../src/lib/brandAssets2029.js';
 import { resolve2029Palette } from '../../src/lib/paletteTokens2029.js';
 import { POST_ARTICLE_THEME_SCRIPT } from '../../src/lib/research/postArticleFrame2029.js';
-import { ROYAL_FIRST_FRAME_2029, ROYAL_FIRST_FRAME_MARKUP_2029, royalFirstFrameStyle2029 } from './royal-first-frame.mjs';
+import { ROYAL_FIRST_FRAME_2029, ROYAL_FIRST_FRAME_MARKUP_2029, ROYAL_FIRST_FRAME_ADDRESS_2029, royalFirstFrameStyle2029 } from './royal-first-frame.mjs';
 export { ROYAL_FIRST_FRAME_2029, royalFirstFrameStyle2029 };
 // The decorative picture is the Largest Contentful Paint element of the phone's first screen on every page type measured (29.11.2026, 25 of 25 direct entries: post, number, world):
 // with the low fetch priority it finished 65-85 ms later than at the browser's own priority (lab, same artifact, Slow 4G, n=5 per page and variant), so no priority attribute is written (the browser decides).
@@ -14,7 +14,9 @@ export function royalPalaceDocument2029(document) {
   return document.replace(/(<div id="sod29-royal-backdrop"[^>]*>)[\s\S]*?<\/picture>/, '$1')
     .replace(/(<meta name="theme-color" content=")[^"]*/, `$1${ROYAL_FIRST_FRAME_2029.dark.base}`)
     .replace('</head>', `${royalFirstFrameStyle2029()}</head>`)
-    .replace('<div class="sod29-opening-actions"', controls => ROYAL_FIRST_FRAME_MARKUP_2029 + controls);
+    // Before the root, so the frame is parsed with the first bytes of the body and is there at the first paint.
+    .replace('<div id="root">', root => ROYAL_FIRST_FRAME_MARKUP_2029 + root)
+    .replace(/<div class="sod29-opening"[^>]*>/, shell => shell + ROYAL_FIRST_FRAME_ADDRESS_2029);
 }
 // The palace is the only official build. The mark above is what the built document and the served document are checked for.
 export const isRoyalPalaceDocument2029 = document => /<style data-royal-first-frame>/.test(document);
