@@ -12,9 +12,9 @@ import { NUMBER_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
 const readOnly = import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === "true";
 const sessionMemo = new Map();
 const MODES = Object.freeze({
-  regular: { button: "ניתוח", busy: "מנתח…", label: "ניתוח בינה מלאכותית · רזיאל" },
-  gemini: { button: "ניתוח Gemini", busy: "מנתח…", label: "ניתוח בינה מלאכותית · Gemini" },
-  deep: { button: "ניתוח עמוק", busy: "מעמיק…", label: "ניתוח עמוק · רזיאל" },
+  regular: { label: "ניתוח בינה מלאכותית · רזיאל" },
+  gemini: { label: "ניתוח בינה מלאכותית · Gemini" },
+  deep: { label: "ניתוח עמוק · רזיאל" },
 });
 const GUEST_NOTE = "הניתוחים החינמיים להיום נוצלו.";
 const QUOTA_NOTE = "ניצלת את הניתוחים להיום. ניתוח חדש יתאפשר מחר.";
@@ -81,7 +81,7 @@ export default function NumberAiAnalysis2029({ projection }) {
     if (out) setResults((r) => ({ ...r, [mode]: out }));
     else if (raw?.error !== "quota") setMiss(MISS[raw?.error] || "אין תשובה כרגע. אפשר לנסות שוב.");
   };
-  const button = (mode) => <button key={mode} type="button" disabled={readOnly || busy !== null || !pack.request} onClick={() => run(mode)}>{busy === mode ? MODES[mode].busy : MODES[mode].button}</button>;
+  const ask = (mode) => ({ type: "button", disabled: readOnly || busy !== null || !pack.request, onClick: () => run(mode) });
 
   return <div className="sod29-number-ai-analysis" aria-label="ניתוח בינה מלאכותית של העובדות המאומתות" aria-busy={busy !== null}>
     <span>פרשנות חד־פעמית</span>
@@ -89,7 +89,9 @@ export default function NumberAiAnalysis2029({ projection }) {
       : pack.request ? "הניתוח מתבסס על הנתונים המאומתים בדף. הנתונים נשלחים רק בלחיצה."
         : "אין עדיין מספיק נתונים מאומתים לניתוח של המספר הזה."}</p>
     <div className="sod29-number-core2029-raziel-actions">
-      {button("regular")}{button("gemini")}{user?.id ? button("deep") : null}
+      <button {...ask("regular")}>{busy === "regular" ? "מנתח…" : "ניתוח"}</button>
+      <button {...ask("gemini")}>{busy === "gemini" ? "מנתח…" : "ניתוח Gemini"}</button>
+      {user?.id ? <button {...ask("deep")}>{busy === "deep" ? "מעמיק…" : "ניתוח עמוק"}</button> : null}
     </div>
     {busy ? <p role="status">קורא את הנתונים המאומתים וכותב את הניתוח · {seconds} שניות</p> : null}
     {miss ? <p role="status" className="sod29-number-ai-analysis-miss">{miss}</p> : null}

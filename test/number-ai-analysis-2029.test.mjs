@@ -35,7 +35,9 @@ test("no provider call on render: analyze only inside click handler", () => {
 
 test("three modes (owner 23.12.2026): regular and Gemini for everyone, deep for an account only; again reuses the contract", () => {
   assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request, mode \}/);
-  assert.match(comp, /\{button\("regular"\)\}\{button\("gemini"\)\}\{user\?\.id \? button\("deep"\) : null\}/);
+  assert.match(comp, /<button \{\.\.\.ask\("regular"\)\}>\{busy === "regular" \? "מנתח…" : "ניתוח"\}<\/button>\s*<button \{\.\.\.ask\("gemini"\)\}>\{busy === "gemini" \? "מנתח…" : "ניתוח Gemini"\}<\/button>/, "both are offered to everyone");
+  assert.match(comp, /\{user\?\.id \? <button \{\.\.\.ask\("deep"\)\}>\{busy === "deep" \? "מעמיק…" : "ניתוח עמוק"\}<\/button> : null\}/, "deep is for an account only");
+  assert.equal([...comp.matchAll(/ask\("(?:regular|gemini|deep)"\)/g)].length, 3, "three modes and no fourth");
   assert.match(comp, /run\(mode, true\)/);
   assert.doesNotMatch(comp, /isAdmin/, "Gemini is not an admin tool any more");
 });
