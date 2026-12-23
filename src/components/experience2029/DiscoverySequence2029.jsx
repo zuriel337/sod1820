@@ -44,11 +44,11 @@ function face(station, addition) {
 const named = (station, addition) => station.kind === "split" ? `${comma(station.value)} · ${station.parts.map(part => `${part.phrase} ${part.value}`).join(" · ")}`
   : `${addition ? addition.phrase : station.phrase} ${station.value}`;
 
-function Station({ station, sequence, index }) {
+function Station({ station, sequence }) {
   const picture = sequence.picture;
   if (station.kind === "record" && !picture) return null;
   const addition = station.kind === "addition" ? SOURCE_ADDITIONS[sequence.sourceRef] : null;
-  return <li className={`seq29-station is-${station.kind}`} style={{ animationDelay: `${index * 110}ms` }}>
+  return <li className={`seq29-station is-${station.kind}`}>
     <details>
       {station.kind === "record"
         ? <summary><img className="seq29-picture" src={picture.src} alt={picture.alt} loading="lazy" /></summary>
@@ -84,7 +84,7 @@ export default function DiscoverySequence2029({ sequences = DISCOVERY_SEQUENCES 
         <b dir="ltr">{item.lead} → {item.end}</b></button>)}
     </div>
     {sequence && <section className="seq29-river" aria-label={sequence.title}>
-      <ol>{sequence.stations.map((station, index) => <Station key={index} station={station} sequence={sequence} index={index} />)}</ol>
+      <ol>{sequence.stations.map((station, index) => <Station key={index} station={station} sequence={sequence} />)}</ol>
       <p className="seq29-foot"><Link to={sequence.sourceHref}>להודעת המקור בקהילה ←</Link>
         <button type="button" onClick={close}>סגירה ⌃</button></p>
     </section>}

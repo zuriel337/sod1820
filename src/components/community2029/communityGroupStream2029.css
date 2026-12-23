@@ -70,7 +70,7 @@
 /* "כיכר החוקרים": medallions in open space, most recently active first. */
 .group-square{margin-block:4px 14px}
 .group-square-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.group-square-head>span{font:600 13px/1.4 var(--s29-font-ui);letter-spacing:.1em;color:var(--r29-gold-ink)}
+.group-square-head>span{font:600 15px/1.4 var(--s29-font-ui);color:var(--r29-gold-ink)}
 .group-square-toggle,.group-chosen button{background:none;border:0;color:var(--s29-ink);font:500 14px/1.4 var(--s29-font-ui);min-block-size:44px;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:color-mix(in srgb,var(--r29-gold) 60%,transparent)}
 .group-seats{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;list-style:none;margin:0;padding:6px 2px 10px;scrollbar-width:thin}
 .group-seats li{flex:0 0 92px;scroll-snap-align:start}
