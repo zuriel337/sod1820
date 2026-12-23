@@ -159,7 +159,7 @@ assert.match(frame, /בחירה זמנית/);
 assert.match(frame, /selectionchange/);
 assert.match(frame, /בחירה זמנית אינה הופכת חיבור לעובדה/);
 assert.match(frame, /מספר \/ ביטוי · בדיקה מהירה/);
-assert.match(frame, /המעקב המלא יחובר בהמשך/);
+assert.match(frame, /למעקב בדף המספר/);
 
 // Cross-cutting actions consume canonical capability seams where they already exist.
 assert.match(frame, /makeEntity/);

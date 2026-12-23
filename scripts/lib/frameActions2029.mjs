@@ -14,6 +14,7 @@
 // This is not a second list of actions: scripts/map-site-actions-2029.mjs writes it into docs/site-action-map-2029.json, the one action map.
 
 const FRAME = 'src/components/experience2029/SystemFrame2029.jsx';
+const TOPBAR = 'src/components/experience2029/RoyalShellBar2029.jsx';
 const RESEARCH = 'src/components/experience2029/ResearchActions2029.jsx';
 const MORE = 'src/components/experience2029/MorePanel2029.jsx';
 const bar = '.sod29-command-island';
@@ -27,6 +28,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('home.open', '', 'SOD1820 · בית', FRAME, '.sod29-header .sod29-header-crown', { opens: 'page' }),
   action('search.open', '', 'חיפוש באתר', FRAME, '.sod29-header .sod29-header-search', { on: 'desktop', opens: 'panel' }),
   action('display.open', 'תצוגה ונגישות', 'תצוגה ונגישות', FRAME, '.sod29-header .rs-display', { opens: 'panel' }),
+  action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),
   action('personal.open', 'התחברות', 'התחברות לאזור האישי', FRAME, '.sod29-header .sod29-header-workspace', { opens: 'panel' }),
   // the bottom bar
   action('here.open', 'כאן', 'כאן · בבנייה · למנהל בלבד', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel', closed: true }),
@@ -41,7 +43,6 @@ export const FRAME_ACTIONS = Object.freeze([
   action('nav.posts', 'פוסטים', 'פוסטים', FRAME, icon(nav, 'posts', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.community', 'קהילה', 'קהילה', FRAME, icon(nav, 'community', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.calculator', 'מחשבון גימטריה', 'מחשבון גימטריה', FRAME, icon(nav, 'calculator', 'a'), { on: 'desktop', opens: 'page' }),
-  action('nav.number', 'דף המספר', 'דף המספר', FRAME, icon(nav, 'number'), { on: 'desktop', opens: 'panel' }),
   action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות · בבנייה', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.study', 'בית המדרש', 'בית המדרש', FRAME, icon(nav, 'study', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי', FRAME, icon(nav, 'els', 'a'), { on: 'desktop', opens: 'page' }),
