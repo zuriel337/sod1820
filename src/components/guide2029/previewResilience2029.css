@@ -1,0 +1,30 @@
+/* PREVIEW ONLY: the resilience lab and its screen-only «future changes». */
+.g29-lab {
+  position: fixed;
+  z-index: 70;
+  inset-block-start: 68px;
+  inset-inline: 8px;
+  margin-inline: auto;
+  max-inline-size: 560px;
+  max-block-size: 46vh;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--s29-line);
+  border-radius: 14px;
+  background: var(--s29-surface);
+  color: var(--s29-ink);
+  box-shadow: 0 12px 34px rgb(0 0 0 / 28%);
+  font-family: var(--s29-font-ui);
+}
+.g29-lab header { display: flex; align-items: center; gap: 8px; }
+.g29-lab header strong { margin-inline-end: auto; color: var(--s29-ink); }
+.g29-lab .r29-btn-group { margin-block: 8px 0; }
+.g29-lab p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--s29-ink); }
+.g29-lab ul { margin: 6px 0 0; padding-inline-start: 18px; font-size: 14px; color: var(--s29-ink); }
+
+.g29-lab-door ul { list-style: none; padding: 0; margin: 12px auto 0; display: grid; gap: 10px; max-inline-size: 420px; }
+
+html.g29-sim-move .sod29-command-island .sod29-dock-gimatria { translate: 0 -52vh; scale: 1.15; z-index: 3; }
+
+html.g29-sim-redesign .sod29-command-island { border: 2px solid var(--s29-gold, #c9a24a); border-radius: 4px; background: #3b2410; }
+html.g29-sim-redesign [data-action-id="gematria.open"] { outline: 2px dashed var(--s29-gold, #c9a24a); outline-offset: -4px; border-radius: 4px; }
