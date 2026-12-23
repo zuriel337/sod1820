@@ -5,7 +5,7 @@
 #rt337 :is(button,a):hover,#rt337 .on{color:var(--gold);background:#bc954317}
 #rt337 :focus-visible{outline:2px solid var(--aqua);outline-offset:1px}
 #rt337 bdi{color:var(--gold);font-weight:650;font-variant-numeric:tabular-nums}
-#rt337 :is(h1,h2){font-family:"Noto Serif Hebrew","Times New Roman",serif;color:var(--ink);font-weight:600;line-height:1.14;text-wrap:balance;margin:.32em 0 .45em}
+#rt337 :is(h1,h2){font-family:Rubik,"Sod Rubik Fallback",Arial,sans-serif;color:var(--ink);font-weight:600;line-height:1.14;text-wrap:balance;margin:.32em 0 .45em}
 #rt337 h1{font-size:clamp(28px,3vw,46px)}
 #rt337 h2{font-size:clamp(24px,2.2vw,33px);margin-top:22px}
 #rt337 p{color:var(--muted);font-size:1em;line-height:1.65;margin:10px 0 15px;max-width:62ch;white-space:pre-line}

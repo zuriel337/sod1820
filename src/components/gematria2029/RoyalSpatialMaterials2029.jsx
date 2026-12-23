@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import { useThree } from "@react-three/fiber";
 import { CanvasTexture, Color, DoubleSide, MeshPhysicalMaterial, PMREMGenerator, SRGBColorSpace } from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { TYPEFACE } from "../../lib/designTokens.js";
 import { FALLBACK_COLORS as MISTATER_COLORS, resolveTokenColors as resolveMistaterColors } from "./MistaterScene3D2029.jsx";
 
 export const FALLBACK_COLORS = Object.freeze({...MISTATER_COLORS, gold: "#F9BA3F", sapphire: "#1957D9"});
@@ -100,7 +101,7 @@ export function useBadgeTexture(text, { color, border, fill, width = 256, height
     ctx.fillStyle = fill; ctx.globalAlpha = 0.92; ctx.fill(); ctx.globalAlpha = 1;
     ctx.lineWidth = 3; ctx.strokeStyle = border; ctx.stroke();
     ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `700 ${size}px serif`;
+    ctx.font = `700 ${size}px ${TYPEFACE.ui}`;
     ctx.fillText(text, width / 2, height / 2 + 3);
     const tex = new CanvasTexture(canvas);
     tex.colorSpace = SRGBColorSpace;

@@ -13,6 +13,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { CanvasTexture, Color, CubicBezierCurve3, DoubleSide, ExtrudeGeometry, SRGBColorSpace, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { TYPEFACE } from "../../lib/designTokens.js";
 import { glyphPlacement, resolveGlyphAssetRef } from "../../lib/spatial/hebrewGlyphAssets.js";
 import { prefersReducedMotion } from "../../lib/spatial/gpuCapability.js";
 import { resolveSceneConnectorCurve, resolveSceneTraceValue } from "../../lib/spatial/semanticSceneCompiler.js";
@@ -49,7 +50,7 @@ export function useTextTexture(lines, { width = 128, height = 160, fonts = [] } 
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     lines.forEach((line, i) => {
       ctx.fillStyle = line.color;
-      ctx.font = `${line.weight || 600} ${line.size}px ${fonts[i] || "serif"}`;
+      ctx.font = `${line.weight || 600} ${line.size}px ${fonts[i] || TYPEFACE.ui}`;
       ctx.fillText(line.text, width / 2, line.y);
     });
     const tex = new CanvasTexture(canvas);

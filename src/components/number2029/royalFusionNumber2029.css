@@ -109,7 +109,7 @@
  & .rf-verses h4{margin-bottom:7px}
  & .rf-verses .sod29-canonical-verse-grid{grid-template-columns:1fr}
  & .rf-verses article{border-inline-start:3px solid var(--rf-g);background:linear-gradient(115deg,var(--rf-pane),transparent);text-align:right}
- & .rf-verses .sod29-canonical-verse-text{font-family:"Noto Serif Hebrew",serif;font-size:22px}
+ & .rf-verses .sod29-canonical-verse-text{font-family:"Noto Sans Hebrew","Sod Hebrew Fallback",Rubik,Arial,sans-serif;font-size:22px}
  & .rf-number .rf-ref,.rf-number .rf-back{color:var(--rf-g)}
  & .rf-deep{margin-top:12px}
  & .rf-deep>.rf-ops{margin-bottom:18px}
