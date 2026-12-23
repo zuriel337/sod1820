@@ -19,6 +19,7 @@ import CommunitySquare2029 from "./CommunitySquare2029.jsx";
 import { readWriterActivity, writerKey, writerSeats } from "../../lib/community/communityWriterActivity.js";
 import "./communityGroupStream2029.css";
 
+import { GROUP_UNKNOWN_WRITER } from "../../lib/research/worldGroupSource.js";
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
 const symbols = {research:"graph",[REALITY]:"community","torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
 import { communityStreamStyle as style } from "./communityStreamStyle2029.js";
@@ -35,6 +36,7 @@ function SourceContext({item}) {
       {channel && item.href && <Link className="r29-btn" to={item.href}>לפרסום המקושר</Link>}
       {channel && <a className="r29-btn" href="https://whatsapp.com/channel/0029Vb7CqG67Noa2cZUPug1k" target="_blank" rel="noopener noreferrer">לערוץ המקורי</a>}
     </div>
+    {item.creator===GROUP_UNKNOWN_WRITER && <span>זהות הכותב לא מאומתת</span>}
     <Discussion source={item} expanded/>
   </div>;
 }
@@ -59,7 +61,7 @@ function GroupMessage({item, choose, focused, reply}) {
   return <article ref={ref} tabIndex={-1} className="group-message" data-source-ref={item.sourceRef} data-thread={item.threadKey || undefined} data-finding-ref={item.findingRef} data-focused={focused || undefined}>
     <div className="r29-medal group-symbol" aria-hidden="true"><Icon name={symbols[group]} size={22}/></div>
     <div className="group-copy">
-      <div className="group-meta"><GroupSourceCreator item={item} prefix={group===REALITY ? "קרדיט · " : ""}/>
+      <div className="group-meta"><GroupSourceCreator item={item.creator===GROUP_UNKNOWN_WRITER ? {...item,creator:"כותב בקבוצה"} : item} prefix={group===REALITY ? "קרדיט · " : ""}/>
         <time dateTime={item.arrivalAt} aria-label={"התקבל בשעה "+clock.format(new Date(item.arrivalAt))}>{clock.format(new Date(item.arrivalAt))}</time>
       </div>
       <button className="group-name" onClick={()=>choose(group)} aria-label={"סינון לפי "+item.sourceGroupLabel}>{item.sourceGroupLabel}</button>

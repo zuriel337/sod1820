@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import { networkView } from "../../lib/community/communityRoyal2029.js";
 import { writerKey } from "../../lib/community/communityWriterActivity.js";
 import { relativeTimeLabel } from "../../lib/relativeTime2029.js";
-import { groupWriterProfileHref } from "../../lib/research/worldGroupSource.js";
+import { GROUP_UNKNOWN_WRITER, groupWriterProfileHref } from "../../lib/research/worldGroupSource.js";
 
 const initial = name => [...String(name).replace(/[^\p{L}]/gu, "")][0] || "·";
 
@@ -31,7 +31,7 @@ export default function CommunitySquare2029({ seats, rows, selected, onWriter, o
 
 function Network({ rows, onWriter, onValue, selected }) {
   const view = useMemo(() => {
-    const items = rows.filter(item => item.sourceKind !== "channel_update" && writerKey(item)).map(item => ({
+    const items = rows.filter(item => item.sourceKind !== "channel_update" && writerKey(item) && item.creator !== GROUP_UNKNOWN_WRITER).map(item => ({
       id: item.sourceRef, sourceRef: item.sourceRef, parentRef: item.parentRef || null, credit: item.creator, text: item.fullText || "",
       arrivalAt: item.arrivalAt, key: writerKey(item),
     }));

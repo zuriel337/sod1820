@@ -105,7 +105,10 @@ export function networkView(items, { size = 100 } = {}) {
   const values = [...valueMap.values()].sort((a, b) => b.items.length - a.items.length || Number(a.value) - Number(b.value));
   const c = size / 2;
   const ring = (n, r, offset) => i => { const a = offset + (2 * Math.PI * i) / Math.max(n, 1); return { x: +(c + r * Math.cos(a)).toFixed(2), y: +(c + r * Math.sin(a)).toFixed(2) }; };
-  const outer = ring(writers.length, c * 0.82, -Math.PI / 2), inner = ring(values.length, c * 0.4, -Math.PI / 2 + Math.PI / Math.max(values.length, 1));
+  const turn = -Math.PI / 2 + Math.PI / Math.max(values.length, 1), crowded = values.length > 10;
+  const outer = ring(writers.length, c * 0.82, -Math.PI / 2);
+  // Many numbers alternate between two rings, so no two of them cover each other on a phone.
+  const inner = i => ring(values.length, c * (crowded ? (i % 2 ? 0.34 : 0.58) : 0.4), turn)(i);
   const nodes = [
     ...writers.map((w, i) => ({ id: "w:" + w.name, type: "writer", label: w.name, weight: w.count, example: w.example, ...outer(i) })),
     ...values.map((v, i) => ({ id: "v:" + v.value, type: "value", label: v.value, weight: v.items.length, ...inner(i) })),
