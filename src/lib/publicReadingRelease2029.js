@@ -240,8 +240,8 @@ export function publicReadingCapability(pathname, search = "") {
   const experiments={"/cheder/400":"חדר 400","/ניסיון":"תצוגת החוויה","/experience":"תצוגת החוויה","/חישוב":"מחשבון ההתגלות","/reveal":"מחשבון ההתגלות","/meaning-lab":"מעבדת המשמעות","/מעבדת-משמעות":"מעבדת המשמעות","/galaxy":"תצוגת הגלקסיה","/lab":"מעבדת הניסויים","/enter":"שער הכניסה","/community-shadow-preview-2029":"תצוגת הקהילה הניסיונית","/entity-hub-preview":"תצוגת הישויות הניסיונית","/entity-hub-preview/number/1237":"תצוגת הישויות הניסיונית","/explorer-preview":"תצוגת החוקר הניסיונית","/theme-preview":"תצוגת העיצוב הניסיונית","/2029/home-preview":"תצוגת הבית הניסיונית","/2029/kingdom":"תצוגת הממלכה הניסיונית","/2029/preview":"תצוגת המערכות הניסיונית","/2029/preview/follow-center":"תצוגת המעקב הניסיונית","/dev/torah-occurrence-scene":"תצוגת המקור הניסיונית"};
   if(experiments[path]||/^\/sulamot(?:[2-9]|10|11)?$/.test(path||""))return {title:experiments[path]||"ניסוי הסולמות",description:"תצוגה ניסיונית שנשמרת להמשך ואינה פתוחה בגרסת האתר הזאת.",links:[["/map","למפת הזמינות"]]};
   const item = ({
-    "/heichal": ["ההיכל", "ההיכל וסביבת העבודה שלו טרם נבנו. אפשר לעיין בממצאים שכבר פורסמו.", "/findings", "לממצאים שפורסמו"],
-    "/היכל": ["ההיכל", "ההיכל וסביבת העבודה שלו טרם נבנו. אפשר לעיין בממצאים שכבר פורסמו.", "/findings", "לממצאים שפורסמו"],
+    "/heichal": ["ההיכל", "ההיכל סגור כרגע. אפשר לעיין בממצאים שכבר פורסמו.", "/findings", "לממצאים שפורסמו"],
+    "/היכל": ["ההיכל", "ההיכל סגור כרגע. אפשר לעיין בממצאים שכבר פורסמו.", "/findings", "לממצאים שפורסמו"],
     "/journey": ["מסע החיים", "מסע החיים אינו פתוח לציבור עדיין. המידע האישי הקיים נשמר.", "/login", "כניסה לחשבון"],
     "/2029/journey": ["מסע החיים", "מסע החיים אינו פתוח לציבור עדיין. המידע האישי הקיים נשמר.", "/login", "כניסה לחשבון"],
     "/raziel": ["רזיאל", "רזיאל נמצא בבנייה ואינו מופעל בכניסה לדף. אפשר להשתמש בחיפוש ובמחשבון הקיימים.", "/gematria", "למחשבון"],
@@ -294,9 +294,12 @@ export function publicReadingPath(pathname, { isAdmin = false, search = "" } = {
 export function publicReadingLinkState2029(href, { isAdmin = false } = {}) {
   const address = String(href || "").split("#")[0];
   const i = address.indexOf("?");
-  // Static link lists have no live flag read. Keep their public projection
-  // closed; the interactive site menu consumes the live canonical state.
-  if (isHeichalWorkspacePath(i < 0 ? address : address.slice(0, i))) return isAdmin === true ? "admin-view" : "closed";
+  // The research environment inside the hall is the administrator's. The hall itself is open; a surface that can read the live switch
+  // (menu, footer, Home) shows its state, and the address answers for itself when the switch is off.
+  if (isHeichalWorkspacePath(i < 0 ? address : address.slice(0, i))) {
+    const query = new URLSearchParams(i < 0 ? "" : address.slice(i + 1));
+    return query.get("mode") !== "workspace" && query.get("workspace") !== "research" ? "public" : isAdmin === true ? "admin-view" : "closed";
+  }
   return i < 0 ? publicReadingPath(address, { isAdmin })
     : publicReadingPath(address.slice(0, i), { isAdmin, search: address.slice(i + 1) });
 }

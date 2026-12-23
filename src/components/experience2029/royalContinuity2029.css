@@ -57,6 +57,7 @@
  &[data-placement=right] .sod29-orientation{right:150px}
  & .sod29-orientation>span:first-child,& .sod29-orientation>i,&[data-entry=yes] .sod29-orientation{display:none!important}
  & .sod29-orientation b{color:var(--gold)!important}
+ & .sod29-orientation .sod29-context-name{color:var(--fg)!important}
  & .sod29-discovery-slot{margin:0 auto!important;min-height:0!important;height:auto!important;width:min(100%,760px)!important;max-width:100%!important;position:relative!important;top:0!important;z-index:3!important;box-shadow:none!important;border:0!important;background:transparent!important}
  & .river16-story[data-fold=true]{display:block!important;min-height:0!important;border:0!important;background:transparent!important}
  & .river16-story[data-fold=true]>:not(.r16-fold){display:none!important}
@@ -128,7 +129,7 @@
  & .hall-gate h1{font-size:clamp(32px,5vw,54px);color:var(--gold)}
  & .hall-gate h3{margin-top:22px;color:var(--weak)}
  & .hall-gate ul{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;list-style:none;padding:0}
- & .hall-lab iframe{border:0;width:100%;height:calc(100dvh - var(--rs-h) - 130px);min-height:420px}
+ & .hall-lab iframe{border:0;width:100%}
  & .sod29-number-v10.is-page .sod29-number-v10-identity{display:flex!important;flex-direction:column!important;align-items:center!important;position:relative!important;gap:6px!important;background:none!important;border:0!important;box-shadow:none!important}
  & .is-page .sod29-number-v10-root{order:-1!important;width:100%!important;text-align:center;background:none!important;border:0!important;padding:0!important}
  & .is-page .sod29-number-v10-root>small{display:none}
@@ -381,9 +382,14 @@
  & [data-rf-quick] .sod29-calcpro-command {position:static!important}
  & [data-rf-quick] .sod29-calcpro-grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,92px),1fr))!important}
 
- & .hall-lab {display:flex;flex-direction:column}
- & .hall-lab iframe {min-block-size:340px;flex:none;height:max(340px,calc(100dvh - var(--rs-h) - 235px))}
- & .hall-lab .r29-btn-group {flex:none}
+ /* One scroll in a lab: the room takes exactly the screen between the bar with its ribbon (62px) and the bottom bar, and the lab
+    fills what is left. The page itself moves only after the lab ends, so the row of the room stays in view. */
+ & .hall-lab {display:flex;flex-direction:column;block-size:calc(100dvh - var(--rs-h) - 62px - 74px - env(safe-area-inset-bottom,0px))}
+ & .hall-lab:has(iframe){min-block-size:max-content}
+ & .hall-lab iframe {min-block-size:340px;flex:1 0 340px;
+  mask-image:linear-gradient(90deg,transparent,#000 8px,#000 calc(100% - 8px),transparent)}
+ & .hall-lab>:not(iframe) {flex:none}
+ & .hall-lab .r29-btn-group {position:sticky;inset-block-start:var(--rs-h);z-index:3}
  & .hall-lab .r29-btn-group .r29-btn {line-height:1.35;white-space:normal}
  & .lab-context {display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.25rem .8rem;color:var(--fg);margin:0 0 .45rem;font-size:1rem}
  & .lab-context strong {color:var(--gold)}
@@ -687,6 +693,25 @@ html #root .royal-shell[data-light=dark] .hall-lab .research337{--glint:#f8d798}
  border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
  @media(max-width:1250px){&:not(.in-drawer)>span{display:none}}
 }
+/* The die and the two rooms beside it. Every place is fixed before its content: nothing in the bar moves. */
+#root .sod29-root.royal-shell :is(.rs-die,.rs-room) {
+ display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-inline-size:44px;min-block-size:44px;
+ color:var(--fg);font:500 15px/1.4 Rubik,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;direction:rtl;
+ border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+ &[data-pending]{visibility:hidden}
+ &:hover{color:var(--gold)}
+ &:focus-visible{outline:3px solid var(--fg)!important;outline-offset:2px}
+ & svg{flex:none}
+}
+#root .sod29-root.royal-shell .rs-room {
+ & svg{inline-size:22px;block-size:22px;color:var(--gold)}
+ @media(min-width:1251px){padding-inline:8px!important}
+ @media(max-width:1250px){& span:not(:has(svg)){display:none}}
+ @media(max-width:1050px){display:none!important}
+}
+@media(max-width:350px){#root .sod29-root.royal-shell[data-entry=yes] .sod29-header .rs-die{display:none}} /* the large crown of the Home needs the whole middle */
+#root .sod29-root.royal-shell .rs-die[data-turning] svg {animation:rsDie .52s cubic-bezier(.22,.68,.23,1)}
+@keyframes rsDie{40%{transform:translateY(-5px) rotate(200deg)}to{transform:rotate(360deg)}}
 #root .sod29-root.royal-shell :is(.rs-display,.sod29-palace button,.sod29-palace summary):focus-visible {outline:3px solid var(--fg)!important;outline-offset:2px}
 html[data-s29-motion],html[data-s29-motion] *,html[data-s29-motion] *::before,html[data-s29-motion] *::after {
  scroll-behavior:auto!important;animation:none!important;transition:none!important
