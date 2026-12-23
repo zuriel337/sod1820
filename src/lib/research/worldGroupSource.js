@@ -146,8 +146,11 @@ export function redactGroupText(text, { maxLength = 1200 } = {}) {
     .slice(0, maxLength);
 }
 
-export function groupRowToWorldUpdate(row) {
-  if (!row?.id || row.group_proof !== true || row.proof_basis !== "verified_phone_unique" || !APPROVED_GROUP_WRITERS.includes(clean(row.contributor_slug))) return null; // unproved / unverified author => excluded
+// `community: true` (the community stream only) also admits a row its reader marked world_feed === false: a proven writer outside the
+// World list whose single message the owner approved on the server. World and Now never pass it.
+export function groupRowToWorldUpdate(row, { community = false } = {}) {
+  const listed = APPROVED_GROUP_WRITERS.includes(clean(row?.contributor_slug)) || (community === true && row?.world_feed === false && clean(row?.contributor_slug) !== "");
+  if (!row?.id || row.group_proof !== true || row.proof_basis !== "verified_phone_unique" || !listed) return null; // unproved / unverified author => excluded
   const channel = clean(row.group_channel);
   if (channel && !Object.hasOwn(GROUP_SOURCE_CHANNELS, channel)) return null; // not a public source group
   const group = channel ? { key: channel, label: GROUP_SOURCE_CHANNELS[channel] } : { key: null, label: GROUP_SOURCE_NEUTRAL_LABEL };

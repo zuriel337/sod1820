@@ -2,15 +2,16 @@
 // palette, cards or animation of its own. Class names and data-* attributes are the hooks for the royal visual language.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import Sod2029Shell, { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { CommunityEntry } from "./CommunityWithStream2029.jsx";
+import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { GroupMessageText, GroupSourceCreator, GroupSourceMedia } from "../research/GroupSourceMeta2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
-import { GROUP_REVIEW_ENTRY, groupReviewLocation, REALITY, STREAM_SOURCES, sourceKey, selectGroupRows, replyContext, groupFocus, loadStreamPage, streamWindow, readCommunityOccurrence, sourceReturnHref } from "../../lib/community/communityGroupStream2029.js";
+import { GROUP_REVIEW_ENTRY, REALITY, STREAM_SOURCES, sourceKey, selectGroupRows, replyContext, groupFocus, loadStreamPage, streamWindow, readCommunityOccurrence, sourceReturnHref } from "../../lib/community/communityGroupStream2029.js";
 import { splitMessageLinks } from "../../lib/community/messageLinks.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
-import { LAYOUT, SPACE, TYPEFACE } from "../../lib/designTokens.js";
+import { TYPEFACE } from "../../lib/designTokens.js";
 import "../experience2029/royal2029.css";
 import Discussion from "./CommunityDiscussion2029.jsx";
 import CommunityStats2029 from "./CommunityStats2029.jsx";
@@ -18,71 +19,7 @@ import "./communityGroupStream2029.css";
 
 const clock = new Intl.DateTimeFormat("he-IL", {timeZone:"Asia/Jerusalem", hourCycle:"h23", hour:"2-digit", minute:"2-digit"});
 const symbols = {research:"graph",[REALITY]:"community","torat-haremez":"books", "gilui-yomi":"discovery", "ki-la-hamelucha-gematria":"kingdom"};
-const style = {maxWidth:LAYOUT.readingMax, "--group-gap":SPACE[3]+"px", "--group-pad":SPACE[4]+"px", fontFamily:TYPEFACE.body};
-
-function CommunityEntry({groups = false, pathname, chatHref = pathname}) {
-  const [menu, setMenu] = useState(false);
-  const button = useRef(null);
-  const navigate = useNavigate();
-  const stream = pathname + GROUP_REVIEW_ENTRY;
-  const links = [
-    [chatHref, "conversation", "צ׳אט הקהילה"],
-    [stream, "layers", "קהילת הרמז"],
-    ["/codes", "cipher", "צפני הקהילה"],
-    ["/community/researchers", "books", "הכתבים"],
-  ];
-  return <div className="r29 group-tabs" style={style} dir="rtl"
-    onKeyDown={event => {
-      if (menu && event.key === "Escape") { setMenu(false); button.current.focus(); }
-    }}>
-    <div className="r29-btn-group group-entry">
-      <button type="button" className="r29-btn is-quiet group-toggle" aria-expanded={groups}
-        onClick={() => { setMenu(false); navigate(groups ? chatHref : stream); }}>
-        <Icon name="layers" size={21}/>קהילת הרמז<span aria-hidden="true"/>
-      </button>
-      <button type="button" className="r29-btn is-quiet group-menu" ref={button} aria-expanded={menu}
-        onClick={() => setMenu(!menu)}>תפריט הקהילה</button>
-    </div>
-    {menu && <nav aria-label="אזורי הקהילה">
-      {links.map(([href, icon, label]) => <Link className="r29-btn" key={href} to={href}
-        aria-current={href === (groups ? stream : chatHref) ? "page" : undefined}
-        onClick={() => setMenu(false)}><Icon name={icon} size={19}/>{label}</Link>)}
-    </nav>}
-  </div>;
-}
-
-export default function CommunityGroupReview({Chat}) {
-  const {hash, search, pathname} = useLocation();
-  const navigate = useNavigate();
-  const {groups, showTabs, restoreHash, streamHash} = groupReviewLocation({search, hash});
-  useEffect(() => {
-    if (restoreHash) navigate({pathname, search, hash:streamHash}, {replace:true, preventScrollReset:true});
-  }, [restoreHash, streamHash, pathname, search, navigate]);
-  // Keep the current chat search and ordering when collapsing the review.
-  // Only remember an in-app chat location; never accept a return URL from a query.
-  const lastChat = useRef(pathname);
-  useEffect(() => {
-    if (!groups && showTabs) lastChat.current = pathname + search;
-  }, [groups, showTabs, pathname, search]);
-  // Activity can retain hidden DOM until the next idle render. Mount the strip only once.
-  const [chatSlot, setChatSlot] = useState(null);
-  const [groupSlot, setGroupSlot] = useState(null);
-  const slot = groups ? groupSlot : showTabs ? chatSlot : null;
-  const [seen, setSeen] = useState(groups);
-  const [chatSeen, setChatSeen] = useState(!groups);
-  useEffect(() => { if (groups) setSeen(true); else setChatSeen(true); }, [groups]);
-  return <>
-    <CommunityStats2029 enabled={groups || showTabs} slot={slot}/>
-    {(chatSeen || !groups) && <React.Activity mode={groups ? "hidden" : "visible"}>
-      <Chat statistics={showTabs ? <div className="community-stats-slot" ref={setChatSlot}/> : undefined} leadingContent={showTabs ? <CommunityEntry pathname={pathname} /> : null} />
-    </React.Activity>}
-    {(seen || groups) && <React.Activity mode={groups ? "visible" : "hidden"}>
-      <Sod2029Shell surface="community" title="קהילה" introVariant="none" pageOwnsEmblem>
-        <Stream statistics={<div className="community-stats-slot" ref={setGroupSlot}/>} hash={streamHash} pathname={pathname} chatHref={lastChat.current}/>
-      </Sod2029Shell>
-    </React.Activity>}
-  </>;
-}
+import { communityStreamStyle as style } from "./communityStreamStyle2029.js";
 
 function SourceContext({item}) {
   // The World reader accepts a timestamp only for a proven group source.
@@ -173,7 +110,8 @@ export function CipherConversation({ id, slug }) {
   </aside>;
 }
 
-function Stream({hash,pathname,chatHref,statistics}) {
+export default function Stream({hash,pathname,chatHref}) {
+  const [statsSlot,setStatsSlot] = useState(null);
   const cipher = useLocation().state?.communityCipher;
   const [page,setPage] = useState({});
   const [loading,setLoading] = useState(true);
@@ -238,7 +176,8 @@ function Stream({hash,pathname,chatHref,statistics}) {
       <h1 style={{fontFamily:TYPEFACE.display}}>קהילת הרמז</h1>
       <p>שיח הקהילה, הודעות מקור, מיילים של הכותבים וממצאים מהעולם</p>
     </header>
-    {statistics}
+    <div className="community-stats-slot" ref={setStatsSlot}/>
+    <CommunityStats2029 enabled slot={statsSlot}/>
     {hash === "#groups" && typeof cipher?.id === "string" && typeof cipher.slug === "string" &&
       <CipherConversation key={cipher.id+"/"+cipher.slug} id={cipher.id} slug={cipher.slug}/>}
     <div className="group-toolbar" ref={toolbar}>
@@ -282,7 +221,7 @@ function Stream({hash,pathname,chatHref,statistics}) {
       {windowed.blocked && <p>הטעינה נעצרה כדי לשמור על סדר ההודעות.</p>}
       {loading ? <p role="status">טוען הודעות…</p> : windowed.more.length > 0 &&
         <button className="r29-btn" onClick={load}>{windowed.failed?"ניסיון נוסף":"טעינת הודעות קודמות"}</button>}
-      <small>תצוגה פרטית לקריאה · הודעת מקור אינה ממצא מאומת</small>
+      <small>לקריאה בלבד · הודעת מקור אינה ממצא מאומת</small>
     </footer>
   </section>;
 }
