@@ -136,7 +136,7 @@ test("a cold instance answers exactly as today and loads the server DOM in the b
   assert.match(article.querySelector(".sod29-reading-byline").textContent, /ייחוס במקור: מזכה הרבים/);
   assert.equal(article.querySelector("article.sod29-reading-post").querySelectorAll("script").length, 0, "no script of the Post survives");
   assert.deepEqual([...article.querySelectorAll("script")].map(node => Object.keys(node.dataset)), [["sodArticleFirstFrame"], ["sodArticleFirstAlign"]], "the frame's own theme script and the one shared alignment script (Design V2 §14.14 item 4a), nothing else");
-  // inside the page's frame, with the page's header: the medallion (the cover, inside the hero), chips, details and the action slot, then the text (ZURIEL 25.11.2026: no legend, no section tabs)
+  // inside the page's frame, with the page's header: the royal gate (the cover, inside the hero), chips, details and the action slot, then the text (ZURIEL 25.11.2026: no legend, no section tabs)
   assert.equal(article.className, "sod29-root closed-shell native-frame surface-post sidebar-collapsed");
   assert.ok(article.querySelector(".sod29-main > .sod29-main-stage.has-context-rail > main.sod29-content > article.sod29-reading-post"));
   assert.deepEqual([...article.querySelector("article.sod29-reading-post").children].map(node => node.className),
@@ -339,7 +339,10 @@ test("with the originals' real widths, the cover and the article offer only smal
   const widths = set => set.split(", ").map(entry => entry.split(" ")[1]);
   const coverImage = doc.querySelector("[data-ssr-cover] img");
   assert.deepEqual(widths(coverImage.getAttribute("srcset")), ["480w", "768w", "1070w"]);
-  assert.equal(coverImage.getAttribute("sizes"), "(max-width: 760px) 76px, 88px");
+  // the royal gate takes the cover's own shape (1070 × 1506) and asks for a copy of the width it is really drawn at
+  assert.equal(coverImage.getAttribute("sizes"), "(max-width: 760px) min(calc(74vw - 32px), 158px), 256px");
+  assert.equal(doc.querySelector(".sod29-reading-hero-grid").getAttribute("style"), "--gate-ratio: 0.71; --gate-natural: 1070px; --gate-lines: 1; --gate-under: 1.76; --gate-lines-s: 1; --gate-under-s: 1.76;");
+  assert.equal(frame.dataset.ssrCoverSize, "1070x1506", "the page draws the same window (postArticleAdoption2029 documentCoverSizeFor)");
   assert.equal(coverImage.getAttribute("srcset").split(", ").at(-1), `${cover} 1070w`, "the widest candidate is the original itself");
   const body = doc.querySelector('[data-ssr-body] img');
   assert.deepEqual(widths(body.getAttribute("srcset")), ["480w", "768w", "1070w"]);

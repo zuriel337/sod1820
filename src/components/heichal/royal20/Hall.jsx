@@ -6,6 +6,7 @@ import {wings,allRooms,partial} from "./map.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
 import {gate,hallBase,labHref,roomStatus,activityFor,roomLive,labOpen,wingHref,roomHref,wingOf,clean,findRooms} from "./destinations.js"
 import {also} from "./live.js"
+import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
 const emblem=(name)=><Icon name={name} size={24}/>
 const stamp=r=><small className="stamp21" data-state={roomStatus(r)}>{r.status==="נעול"&&<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/></svg>}{roomStatus(r)}</small>
@@ -55,6 +56,7 @@ export function HomeGates(){
 export default function Hall({go,openWorkspace}){
  const location=useLocation(),params=new URLSearchParams(location.search)
  const base=hallBase(location.pathname)
+ const {isAdmin}=useAuth() // the research environment is still the administrator's
  const nav=useNavigationType()
  React.useLayoutEffect(()=>{if(nav==="PUSH")window.scrollTo({top:0,behavior:"instant"})},[location.key,nav])
  const [query,search]=useState('')
@@ -87,7 +89,7 @@ export default function Hall({go,openWorkspace}){
  </section>:<>
  <Portals/>
  <div className="divider21">✧</div>
- <div className="continued21">{base==="/heichal"&&<button onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button onClick={()=>run('journey')}>המסע שלי</button><button onClick={()=>go('/')}>דף הבית</button></div>
+ <div className="continued21">{base==="/heichal"&&isAdmin&&<button onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button onClick={()=>run('journey')}>המסע שלי</button><button onClick={()=>go('/')}>דף הבית</button></div>
 
  </>}
  </>}
