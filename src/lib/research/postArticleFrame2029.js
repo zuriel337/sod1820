@@ -27,6 +27,14 @@ export const POST_ARTICLE_FRAME_ATTRIBUTES = Object.freeze({
   "data-frame-reduced-motion": "false",
 });
 
+// The palace's own light in the room of a Post (royalShell2029.css: --bg, --fg and --gold of each theme, room light 3). The first document has no palace shell yet, so its
+// opening and its ground (post2029-royal-gate.css) read the same three roles from here; test/post-royal-gate-337.test.mjs holds the two together.
+export const POST_ARTICLE_ROYAL_LIGHT_2029 = Object.freeze({
+  dark: Object.freeze({ "--bg": "color-mix(in srgb,#0b698f 9%,#030a1b)", "--fg": "#faf9f4", "--gold": "#ffdc99" }),
+  light: Object.freeze({ "--bg": "#f6f9ff", "--fg": "#122546", "--gold": "#764717" }),
+  parchment: Object.freeze({ "--bg": "#f7e9ce", "--fg": "#122546", "--gold": "#744411" }),
+});
+
 // The palette part of the frame's token style for a preset (SystemFrame2029 shellStyle, same names, same order).
 export function postArticleFramePaletteStyle2029(preset) {
   const palette = resolve2029Palette(preset, ENVIRONMENT);
@@ -38,6 +46,7 @@ export function postArticleFramePaletteStyle2029(preset) {
     ["--s29-warm-accent", palette.warmAccent], ["--s29-brand-sapphire", palette.brandSapphire], ["--s29-brand-gold", palette.brandGold],
     ["--s29-brand-glow", palette.brandGlow], ["--s29-hero", palette.heroNum], ["--s29-ink", palette.ink], ["--s29-muted", palette.inkSoft],
     ["--s29-glow", palette.glow], ["--s29-on-accent", palette.onAccent], ["--s29-accent-btn", palette.accentBtn],
+    ...Object.entries(POST_ARTICLE_ROYAL_LIGHT_2029[preset] || POST_ARTICLE_ROYAL_LIGHT_2029.dark),
   ].map(([name, value]) => `${name}: ${value};`).join(" ");
 }
 

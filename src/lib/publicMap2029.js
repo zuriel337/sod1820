@@ -19,7 +19,7 @@ export function publicMapGroups2029(production) {
       registered("gallery", "גלריות ותמונות"),
     ] },
     { title: "העולם והממצאים", links: [
-      registered("world"), registered("findings"), ...(production ? [
+      registered("world"), registered("heichal"), registered("findings"), ...(production ? [
         ["/world?view=connections", "נושאים וחיבורים"], ["/world?view=sources", "אנשים ומקורות"],
         ["/world?view=explore", "גילוי לפי סוג הידע"], ["/world?view=live", "מה חדש בעולם"],
         ["/world?view=reality-map", "מפת המציאות"], ["/reality", "זרם המציאות"],
