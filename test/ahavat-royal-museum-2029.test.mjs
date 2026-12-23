@@ -144,3 +144,16 @@ test("the six gate studies rest on current data, speak at every gate and stay ou
   assert.doesNotMatch(code, /supabase|Times|Georgia|Frank Ruhl|David Libre|Cinzel|(?<!sans-)serif/i);
   for (const page of ["App2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.doesNotMatch(readFileSync(new URL(`../src/${page}`, import.meta.url), "utf8"), /royal-books/);
 });
+
+test("the walk and its models hold the counted numbers and stay outside the product", async () => {
+  const home = new URL("../scripts/royal-books/walk/", import.meta.url), read = name => readFileSync(new URL(name, home), "utf8");
+  const { STOPS, PLACES } = await import(new URL("words.js", home)), { AHAVAT_VOICE_BOOKS, AHAVAT_VOICE_PORTIONS, AHAVAT_VOICE_THIRDS } = await import(new URL("../src/data/ahavatTorahVoices2029.js", import.meta.url));
+  assert.equal(STOPS.length, 13); assert.ok(PLACES.every(([, stop]) => STOPS[stop])); assert.deepEqual([...new Set(STOPS.map(s => s.gate).filter(Boolean))], ["hall", "section", "book", "research"]);
+  // The book comes apart into divisions that cover its 99 pages once.
+  const parts = [...read("models.js").matchAll(/from: (\d+), to: (\d+), leaf: (\d+)/g)].map(m => m.slice(1).map(Number)); assert.equal(parts.length, 7); assert.equal(parts[0][0], 1); assert.equal(parts.at(-1)[1], 99);
+  parts.forEach(([from, to, leaf], i) => { assert.ok(leaf >= from && leaf <= to); if (i) assert.equal(from, parts[i - 1][1] + 1); assert.ok(readdirSync(new URL("art/", home)).includes(`leaf-${leaf}.webp`)); });
+  // Three voices by book: the whole Torah, and the three words that move between his own sums.
+  const of = name => AHAVAT_VOICE_BOOKS.reduce((n, u) => n + u.rows.filter(r => r.speaker === name).reduce((m, r) => m + r.words, 0), 0), all = AHAVAT_VOICE_BOOKS.reduce((n, u) => n + u.rows.reduce((m, r) => m + r.words, 0), 0);
+  assert.deepEqual([all, of("השם"), of("תורה")], [79976, 26155, 27264]); assert.equal(of("תורה") - AHAVAT_VOICE_THIRDS.torah, 3); assert.equal(AHAVAT_VOICE_THIRDS.people - (all - of("השם") - of("תורה")), 3); assert.equal(AHAVAT_VOICE_PORTIONS.length, 42);
+  const code = readdirSync(home).filter(n => /\.(jsx?|css)$/.test(n)).map(read).join("\n"); assert.doesNotMatch(code, /supabase|https?:|Times|Georgia|Frank Ruhl|David Libre|(?<!sans-)serif(?!\w)/i);
+});

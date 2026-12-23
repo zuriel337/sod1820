@@ -1,0 +1,2 @@
+/* the way back, over the museum's own pages */
+.rw-back{position:fixed;z-index:60;inset-inline-start:10px;bottom:calc(env(safe-area-inset-bottom) + 84px);min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:0 14px 0 10px;border-radius:22px;background:#f2c868;color:#1a1440;font:600 1rem/1 Rubik,Arial,sans-serif;text-decoration:none;box-shadow:0 4px 16px #0007}@media(min-width:900px){.rw-back{inset-inline:auto 18px;bottom:18px}}.rw-back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}

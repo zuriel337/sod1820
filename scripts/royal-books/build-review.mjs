@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The royal books without a product route: the product's own document and frame, with the two pages as the entry.
 //   node scripts/royal-books/build-review.mjs --serve [port]          live, for work and for test/ahavat-royal-museum walks
-//   node scripts/royal-books/build-review.mjs <out> [<leaves folder>]  a folder of static files that can be published as a private review
+//   node scripts/royal-books/build-review.mjs <out> [<leaves folder> [<shots folder>]]  a folder of static files that can be published as a private review
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,9 +29,9 @@ if (process.argv[2] === "--serve") {
   const run = (more = {}) => build(mergeConfig({ ...shared, build: {} }, { base: "./", plugins: [leaves, faces, apart], logLevel: "error", build: { outDir: out, emptyOutDir: true, copyPublicDir: false, rollupOptions: { input: here("index.html"), ...more } } }));
   // Everything the frame opens later (drawers, menus, search) travels as one file; what the books and the first paint need stays as the product splits it.
   const { output } = await run(), chunk = new Map(output.filter(o => o.type === "chunk").map(o => [o.fileName, o])), near = new Set();
-  const take = (name, deep) => { const c = chunk.get(name); if (!c || near.has(name)) return; near.add(name); c.imports.forEach(n => take(n, false)); if (deep) c.dynamicImports.forEach(n => take(n, chunk.get(n)?.moduleIds.some(id => /books2029\/royal|RoyalLibrary|AhavatRoyal/.test(id)))); };
+  const take = (name, deep) => { const c = chunk.get(name); if (!c || near.has(name)) return; near.add(name); c.imports.forEach(n => take(n, false)); if (deep) c.dynamicImports.forEach(n => take(n, chunk.get(n)?.moduleIds.some(id => /books2029\/royal|RoyalLibrary|AhavatRoyal|royal-books\/(walk|gates)/.test(id)))); };
   const first = [...chunk.values()].find(c => c.isEntry); take(first.fileName, false);
-  for (const c of chunk.values()) if (c.moduleIds.some(id => /books2029\/royal\/|RoyalLibrary2029Page|AhavatRoyalBook2029Page/.test(id))) take(c.fileName, false);
+  for (const c of chunk.values()) if (c.moduleIds.some(id => /books2029\/royal\/|RoyalLibrary2029Page|AhavatRoyalBook2029Page|royal-books\/(walk|gates)\//.test(id))) take(c.fileName, false);
   // These the frame opens by itself, right after the first paint (read from the requests of a real opening).
   const opens = /^(SystemFrame2029|Sod2029Shell|RoyalMotion2029|royalShellPreview2029|DiscoveryTicker2029|discoveryScenes2029|Footer2029|StayUpdatedCTA|DimensionFiveRow2029|WatchButton|auth|emailOtp|push|postsCatalog2029Projection|postSourceUpdates2029|worldDiscoveryStream|topicConvergence|sourceBundleProjection|worldGroupSource|systemFeed2029|homeFeaturedPost2029|postSemanticDesign2029|writerPersonal2029|measurementFamilies2029|module|razielViewMode2029|siteLinkRegistry|PersonalSaveButton2029|gpuCapability)$/;
   for (const c of chunk.values()) if (opens.test(c.name)) take(c.fileName, false);
@@ -39,7 +39,7 @@ if (process.argv[2] === "--serve") {
   await run({ output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: "later", test: id => later.has(id) }] } } });
   // Only the public files the review names travel with it.
   const page = join(out, "scripts/royal-books/index.html"), walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
-  const html = readFileSync(page, "utf8").replace(/\s*<link rel="preconnect"[^>]*>/g, "").replaceAll("../../", "./").replace(/(["'(])\/brand\//g, "$1./brand/"); writeFileSync(join(out, "index.html"), html); rmSync(join(out, "scripts"), { recursive: true });
+  const html = readFileSync(page, "utf8").replace(/\s*<link rel="preconnect"[^>]*>/g, "").replace(/\s*(<noscript>)?<link href="https:\/\/fonts\.googleapis[^>]*>(<\/noscript>)?/g, "").replaceAll("../../", "./").replace(/(["'(])\/brand\//g, "$1./brand/"); writeFileSync(join(out, "index.html"), html); rmSync(join(out, "scripts"), { recursive: true });
   const files = walk(out).filter(f => /\.(js|css|html)$/.test(f)), names = new Set(["book-data/ahavat-torah.census.json", "book-data/ahavat-torah.torah-words.txt", "book-data/royal-library.index.json", "book-data/royal-library.lines.json", "royal337/soul.webp", "royal337/soul-tall.webp", ...readdirSync(join(root, "public/book-data")).filter(f => f.startsWith("royal-lines.")).map(f => `book-data/${f}`)]);
   for (const file of files) for (const [, name] of readFileSync(file, "utf8").matchAll(/((?:fonts|book-data|legal|brand\/2029(?:\/source-logos)?)\/[\w.-]+\.(?:woff2|ttf|webp|png|svg))/g)) names.add(name);
   for (const name of names) if (!name.includes("app-icon") && existsSync(join(root, "public", name))) { mkdirSync(dirname(join(out, name)), { recursive: true }); cpSync(join(root, "public", name), join(out, name)); }
@@ -50,5 +50,6 @@ if (process.argv[2] === "--serve") {
     for (const [slug, pages] of Object.entries(books)) { pages.sort((a, b) => a - b); for (let i = 0; i < pages.length; i += 8) { const name = `${slug}-${i / 8 + 1}.json`, pack = {}; for (const page of pages.slice(i, i + 8)) { pack[page] = readFileSync(join(from, `${slug}-${page}.webp`)).toString("base64"); (list[slug] ??= {})[page] = name; } writeFileSync(join(out, "leaves", name), JSON.stringify(pack)); } }
     writeFileSync(join(out, "leaves", "list.json"), JSON.stringify(list));
   }
+  if (process.argv[4]) cpSync(resolve(process.argv[4]), join(out, "shots"), { recursive: true });
   const all = walk(out); console.log(`${all.length} files, ${(all.reduce((a, f) => a + statSync(f).size, 0) / 1e6).toFixed(1)} MB in ${out}`);
 }
