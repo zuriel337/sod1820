@@ -1,4 +1,4 @@
-// Package 7a: one table for who may act. It must equal today's behaviour, agree with the server's own admission, and stay the only place.
+// Packages 7a and 7b: one table for who may act. It must equal the behaviour of the live build, agree with the server's own admission, and stay the only place.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
 test("today, on the live build: who may use each action", () => {
   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
   assert.deepEqual(may(guest), ["community.write"]);
-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "community.write"]);
+  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "community.write"]);
   assert.deepEqual(may(owner), ids);
 });
 
@@ -62,7 +62,7 @@ const ask = async (rpc, body, uid) => {
 };
 const ops = op => ({ p_expected_user_id: ID, p_batch_id: ID, p_expected_revision: 0, p_ops: [{ op_id: ID, ...op }] });
 
-test("the server already admits a member to save, pin, add to research and keep a collection; only the screens hold them back", async () => {
+test("the server already admits a member to save, pin, add to research and keep a collection, and refuses everyone else", async () => {
   for (const op of [{ kind: "item_upsert", bucket: "library" }, { kind: "item_upsert", bucket: "pinned" }, { kind: "item_upsert", bucket: "cart" }, { kind: "collection_add" }, { kind: "collection_assign" }]) {
     assert.equal(await ask("research_state_apply_ops_v1", ops(op), ID), 200, op.kind);
     assert.equal(await ask("research_state_apply_ops_v1", ops(op), null), 403, op.kind);
@@ -75,9 +75,9 @@ test("the saved research path has no member admission yet: opening it is a serve
   assert.doesNotMatch(readFileSync("public-reading-deploy/transport.js", "utf8"), /fn_research_path/);
 });
 
-test("ZURIEL's decision of 23.12 is on record next to the present state", () => {
+test("what ZURIEL decided on 23.12 and is still closed stays on record", () => {
   const waiting = ids.filter(id => live.ACTION_ACCESS_2029[id].approved !== live.ACTION_ACCESS_2029[id].level);
-  assert.deepEqual(waiting, ["books.save", "research.add", "research.collection", "research.path", "follow.other"]);
+  assert.deepEqual(waiting, ["research.path", "follow.other"]);
   for (const id of waiting) assert.equal(live.ACTION_ACCESS_2029[id].approved, "account");
 });
 
@@ -87,7 +87,7 @@ const OWN_RULE = [
   "src/components/community2029/CommunityLive2029.jsx", "src/components/community2029/LegacyOpenWebChat2029.jsx",
   "src/components/contributor2029/ContributorActionsController2029.jsx", "src/components/contributor2029/ContributorReadingController2029.jsx",
   "src/components/contributor2029/QuickProfileAvatar2029.jsx", "src/lib/research/ResearchProvider.jsx", "src/lib/research/postFollowOpenStore2029.js",
-  "src/pages/Books2029Page.jsx", "src/pages/Calculator2029Page.jsx", "src/pages/CalculatorPro2029Page.jsx", "src/pages/CommunityCalculator2029Page.jsx",
+  "src/pages/Calculator2029Page.jsx", "src/pages/CalculatorPro2029Page.jsx", "src/pages/CommunityCalculator2029Page.jsx",
   "src/pages/Els2029Page.jsx", "src/pages/Heichal2029Page.jsx", "src/pages/World2029Page.jsx",
 ];
 test("no new screen decides for itself who may act", () => {

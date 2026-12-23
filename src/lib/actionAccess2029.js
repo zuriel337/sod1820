@@ -1,6 +1,6 @@
 // One table for who may use each action (package 7a; site_flags_lock_law v3 §NO LOCAL STATUS).
 // Availability of a whole area stays with featureState.js. This table answers the next question: the area is open, may this viewer act?
-// Every level delegates to the existing owners, so the table changes nothing by itself. A screen asks actionAccess2029("research.add", auth)
+// Every level delegates to the existing owners. A screen asks actionAccess2029("research.add", auth)
 // instead of writing its own rule, and shows `next` instead of a dead button.
 // The server decides in the end: `server` names the operation that must admit the same people (test/action-access-337.test.mjs compares them).
 import { publicReadingActionsLocked } from "./publicReadingRelease2029.js";
@@ -15,16 +15,16 @@ const LEVELS = Object.freeze({
   administrator: auth => publicReadingActionsLocked(admin(auth)),
 });
 
-// level: who may act today. approved: ZURIEL's decision of 23.12.2026 where it differs (53c696ac, decision 2), waiting for package 7b.
+// level: who may act today. approved: ZURIEL's decision of 23.12.2026 (53c696ac, decision 2) where it is still closed.
 const action = (level, server, approved = level) => Object.freeze({ level, server, approved });
 export const ACTION_ACCESS_2029 = Object.freeze({
   "personal.save": action("account", "research_state_apply_ops_v1"),
   "personal.pin": action("account", "research_state_apply_ops_v1"),
   "personal.notes": action("account", "user_notes"),
   "personal.profile": action("account", "users"),
-  "books.save": action("administrator", "research_state_apply_ops_v1", "account"),
-  "research.add": action("administrator", "research_state_apply_ops_v1", "account"),
-  "research.collection": action("administrator", "research_state_apply_ops_v1", "account"),
+  "books.save": action("account", "research_state_apply_ops_v1"),
+  "research.add": action("account", "research_state_apply_ops_v1"),
+  "research.collection": action("account", "research_state_apply_ops_v1"),
   "research.path": action("administrator", "fn_research_path_append_v1", "account"),
   "research.engine": action("administrator", "els-search-bridge"),
   "heichal.workspace": action("administrator", "research-run"),
