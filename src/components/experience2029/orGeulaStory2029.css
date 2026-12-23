@@ -3,6 +3,8 @@
 /* While the stories are on their way the reserved strip shows their medallions, not an empty band above the title. Same pitch and size as the real ones. */
 .og29-slot:is(:empty,[data-loading]){--ring:color-mix(in srgb,var(--r29-gold,var(--s29-brand-gold)) 46%,transparent);padding-inline:12px;line-height:26px;font-size:14px;box-sizing:border-box;
  background:radial-gradient(circle,color-mix(in srgb,var(--ring) 22%,transparent) 32px,var(--ring) 32.5px 34px,transparent 34.5px) right 3px top 28px/104px 73px repeat-x}
+.og29-rest{display:flex;flex-wrap:wrap;align-content:center;align-items:center;justify-content:center;gap:0 10px;font-size:16px}
+.og29-rest a{color:var(--r29-gold-ink);min-block-size:44px;display:inline-flex;align-items:center}
 .og29-rail{min-width:0;text-align:start}
 .og29-rail header,.og29-caption,.og29-viewer footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .og29-rail header{padding-inline:12px;block-size:26px;color:var(--s29-muted);font-size:14px}

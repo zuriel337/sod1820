@@ -117,7 +117,7 @@ html[data-study=ink] #root .sod29-root.royal-shell {
   & .wings{background:radial-gradient(ellipse 84% 55% at 50% -16%,color-mix(in srgb,var(--q-glow) 46%,transparent),transparent),var(--q-base)!important}
   & .wings>*{display:none!important;background:none!important}
   & .sod29-header.closed-orientation{background:linear-gradient(var(--q-base) 10%,color-mix(in srgb,var(--q-base) 94%,transparent))!important}
-  & .sod29-discovery-slot{background:var(--q-base)!important;border-block:1px solid var(--q-line)!important}
+  & .sod29-discovery-slot{background:var(--q-base)!important;border-block:1px solid var(--q-line)!important;box-sizing:content-box!important}
   & .r16-fold{background:none!important;color:var(--q-mid)!important}
   & .r16-fold :is(strong,b,small,em){color:var(--q-mid)!important}
  }
