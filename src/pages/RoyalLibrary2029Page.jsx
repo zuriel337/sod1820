@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { LIBRARY_CHARACTER, LIBRARY_RELATIONS, LIBRARY_SHELVES, LIBRARY_SOURCE_NOTES, loadRoyalLibrary, pagesOf } from "../data/royalLibrary2029.js";
@@ -21,12 +21,13 @@ function Printed({ lines, subject, label, slug, page, row, onOpen }) {
 }
 
 export default function RoyalLibrary2029Page() {
-  const { search } = useLocation(), [hall, setHall] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [all, setAll] = useState(false);
+  const location = useLocation(), navigate = useNavigate(), { search } = location, [hall, setHall] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [all, setAll] = useState(false);
   const first = new URLSearchParams(search), [slug, setSlug] = useState(BOOK[first.get("shelf")] ? first.get("shelf") : "ahavat-torah"), [subject, setSubject] = useState(first.get("subject") || "chariot");
   const open = useCallback(() => { setFailed(false); loadRoyalLibrary().then(setHall, () => setFailed(true)); }, []);
   useEffect(open, [open]);
   useEffect(() => { applySeo({ title: "היכל הספרים", description: "שמונה ספרים על מדף אחד: כל קו הוא עמוד, ונושא אחד מאיר את כולם.", path: "/2029/control", noindex: true }); }, []);
-  useEffect(() => { const url = new URL(window.location.href); url.searchParams.set("shelf", slug); url.searchParams.set("subject", subject); window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`); }, [slug, subject]);
+  // Through the router, so that the frame knows which book and which subject to come back to.
+  useEffect(() => { const q = new URLSearchParams(search); if (q.get("shelf") === slug && q.get("subject") === subject) return; q.set("shelf", slug); q.set("subject", subject); navigate(`${location.pathname}?${q}${location.hash}`, { replace: true, state: location.state, preventScrollReset: true }); }, [slug, subject]); // eslint-disable-line react-hooks/exhaustive-deps
   const found = useMemo(() => (hall ? Object.fromEntries(hall.subjects.map(item => [item.id, Object.fromEntries(SLUGS.map(book => [book, pagesOf(hall, book, item.id)]))])) : null), [hall]);
   const lines = useMemo(() => hall && { ...hall.lines, url: id => new URL(`${import.meta.env.BASE_URL === "./" ? "./" : "/"}book-data/royal-lines.${id}.webp`, document.baseURI).href }, [hall]);
   const topic = hall?.subjects.find(item => item.id === subject) || hall?.subjects[0], here = found?.[topic.id], book = BOOK[slug], nature = LIBRARY_CHARACTER[slug];

@@ -1,16 +1,16 @@
 /* The gates gallery. One block per light; everything below it is a variable. */
 :root{
-  --g-ground:#0d1546;--g-deep:#070b2c;--g-ink:#fff1d0;--g-soft:#cdd1f3;--g-gold:#f2c868;--g-on-gold:#1a1440;--g-line:#6e70b8;--g-net:#a3a6ee;--g-glow:#ffbe6488;--g-glow-solid:#ffbe64;--g-inside:#2a1c3e;--g-inside-ink:#fff1d0;--g-beyond:radial-gradient(ellipse 75% 60% at 50% 52%,#fff0c4,#ffd68a 55%,#e79a4a);--g-beyond-ink:#231246;--g-b1:#fff0c4;--g-b2:#ffd68a;--g-b3:#e79a4a;
+  --g-ground:#0d1546;--g-focus:#69ded7;--g-deep:#070b2c;--g-ink:#fff1d0;--g-soft:#cdd1f3;--g-gold:#f2c868;--g-on-gold:#1a1440;--g-line:#6e70b8;--g-net:#a3a6ee;--g-glow:#ffbe6488;--g-glow-solid:#ffbe64;--g-inside:#2a1c3e;--g-inside-ink:#fff1d0;--g-beyond:radial-gradient(ellipse 75% 60% at 50% 52%,#fff0c4,#ffd68a 55%,#e79a4a);--g-beyond-ink:#231246;--g-b1:#fff0c4;--g-b2:#ffd68a;--g-b3:#e79a4a;
   --g-stone-1:#f3d7a2;--g-stone-2:#e8ae6c;--g-stone-3:#e59a83;--g-stone-4:#c6a9e2;--g-stone-5:#9db4f7;--g-face:#1c2370;--g-pick:#f2c868;--g-pick-ink:#1a1440;--g-hall:none;
   --g-letter:#f3d7a2;--g-letter-deep:#3a2360;--g-within:#141c5c;--g-paper:#f4e6c6;--g-paper-ink:#1c1433;--g-brick:#4350c4;--g-brick-ink:#ffe3a6;--g-paper-tint:#0000;--g-table:radial-gradient(ellipse 120% 70% at 50% 30%,#27307e,#0d1546 60%,#070b2c)
 }
 :root[data-light=parchment]{
-  --g-ground:#efdfba;--g-deep:#d9c08c;--g-ink:#38210f;--g-soft:#5d4023;--g-gold:#8d4f00;--g-on-gold:#fff8e8;--g-line:#a98754;--g-net:#8a5f2c;--g-glow:#ffb74a99;--g-glow-solid:#ffb03c;--g-inside:#fff6df;--g-inside-ink:#38210f;--g-beyond:radial-gradient(ellipse 75% 60% at 50% 52%,#fffaf0,#ffe6b0 60%,#f2bd69);--g-beyond-ink:#38210f;--g-b1:#fffaf0;--g-b2:#ffe6b0;--g-b3:#f2bd69;
+  --g-ground:#efdfba;--g-focus:#086c70;--g-deep:#d9c08c;--g-ink:#38210f;--g-soft:#5d4023;--g-gold:#8d4f00;--g-on-gold:#fff8e8;--g-line:#a98754;--g-net:#8a5f2c;--g-glow:#ffb74a99;--g-glow-solid:#ffb03c;--g-inside:#fff6df;--g-inside-ink:#38210f;--g-beyond:radial-gradient(ellipse 75% 60% at 50% 52%,#fffaf0,#ffe6b0 60%,#f2bd69);--g-beyond-ink:#38210f;--g-b1:#fffaf0;--g-b2:#ffe6b0;--g-b3:#f2bd69;
   --g-stone-1:#96641c;--g-stone-2:#a85c2a;--g-stone-3:#9c4432;--g-stone-4:#6d5690;--g-stone-5:#2f57a6;--g-face:#fbf3df;--g-pick:#1d3f9c;--g-pick-ink:#fff8e8;--g-hall:sepia(.5) saturate(1.25) brightness(.97);
   --g-letter:#4a2a12;--g-letter-deep:#d8a24e;--g-within:#fbecc6;--g-paper:#fdf5e1;--g-paper-ink:#2c190b;--g-brick:#fff;--g-brick-ink:#38210f;--g-table:radial-gradient(ellipse 120% 70% at 50% 30%,#f7e9c8,#e2c792 65%,#cba765)
 }
 :root[data-light=light]{
-  --g-ground:#eaf0fa;--g-deep:#cfdbf2;--g-ink:#14235c;--g-soft:#3f4a74;--g-gold:#955600;--g-on-gold:#fff;--g-line:#8b99c4;--g-net:#4a62b4;--g-glow:#ffd27aaa;--g-glow-solid:#ffcf6e;--g-inside:#fffaf0;--g-inside-ink:#14235c;--g-beyond:radial-gradient(ellipse 75% 60% at 50% 52%,#fff,#fff6dc 60%,#ffdf9a);--g-beyond-ink:#14235c;--g-b1:#fff;--g-b2:#fff6dc;--g-b3:#ffdf9a;
+  --g-ground:#eaf0fa;--g-focus:#176965;--g-deep:#cfdbf2;--g-ink:#14235c;--g-soft:#3f4a74;--g-gold:#955600;--g-on-gold:#fff;--g-line:#8b99c4;--g-net:#4a62b4;--g-glow:#ffd27aaa;--g-glow-solid:#ffcf6e;--g-inside:#fffaf0;--g-inside-ink:#14235c;--g-beyond:radial-gradient(ellipse 75% 60% at 50% 52%,#fff,#fff6dc 60%,#ffdf9a);--g-beyond-ink:#14235c;--g-b1:#fff;--g-b2:#fff6dc;--g-b3:#ffdf9a;
   --g-stone-1:#9c6f16;--g-stone-2:#bb6f2c;--g-stone-3:#ae5442;--g-stone-4:#7058b4;--g-stone-5:#2b56c4;--g-face:#fff;--g-pick:#1f3fa8;--g-pick-ink:#fff;--g-hall:none;
   --g-letter:#1f3fa8;--g-letter-deep:#a9c0f4;--g-within:#fff;--g-paper:#fff;--g-paper-ink:#14235c;--g-brick:#fbf7ee;--g-brick-ink:#1b2f7c;--g-table:radial-gradient(ellipse 120% 70% at 50% 30%,#fff,#e3ebf9 62%,#c6d5f1)
 }
@@ -18,7 +18,7 @@
 .rg29{position:fixed;inset:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);color:var(--g-ink);background:var(--g-ground);font:400 1.0625rem/1.5 Rubik,Arial,sans-serif;overflow:hidden}
 .rg29 :is(h1,h2,h3,p,ul,ol,dl,dd){margin:0;padding:0}.rg29 :is(ul,ol){list-style:none}.rg29 b,.rg29 em{font-style:normal}
 .rg29 button,.rg29 a,.rg29 input{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.rg29 button{background:none;border:0;padding:0}
-.rg29 :focus-visible{outline:3px solid var(--g-ink);outline-offset:2px;box-shadow:0 0 0 6px var(--g-ground)}
+.rg29 :focus-visible{outline:3px solid var(--g-focus);outline-offset:2px;box-shadow:0 0 0 6px var(--g-ground)}
 .rg-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* frame */
 .rg-top{position:absolute;z-index:6;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:max(8px,env(safe-area-inset-top)) 14px 14px;background:linear-gradient(var(--g-ground) 74%,transparent);pointer-events:none}

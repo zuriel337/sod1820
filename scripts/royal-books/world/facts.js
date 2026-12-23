@@ -1,0 +1,51 @@
+// What the site already holds about the numbers of the book, as an anonymous visitor could read it on 23 December 2026.
+// Read-only copy for a preview that has no database. In the product the same shape comes from the existing public readers
+// (topic_cards_public, nodes and edges, els_records, gallery_images). Nothing here is a decision and nothing was added by hand to a path.
+export const FACTS = {
+  taken: "2026-12-23",
+  book: { slug: "ahavat-torah", node: "18fdaa95-86cd-4100-82ad-59ee8c690b9a", records: [1820] },
+  numbers: {
+    1820: { node: "9cd22c3e-be5c-4283-ba6d-f974530d4dbc", equals: ["התגלות השם המפורש", "שמחת הבית השלישי", "כתל שריד בית מקדש", "תורתי אמת המשיח", "פרשת תלדות", "בשתי שבתות"], tens: [182, 18200], related: [26, 776, 2212], years: { 2013: 5, 2015: 2, 2018: 1, 2019: 4, 2020: 2, 2021: 2, 2023: 1 }, documents: [5107], mentions: [233] },
+    287: { node: "162c0e13-fd2c-46dc-bf9e-f7ae738fd2f2", equals: [], tens: [], related: [], years: {}, mentions: [1074] },
+    248: { node: "53b4741d-bdc2-41ca-9d14-69be066f7f23", equals: ["אברהם", "רזיאל", "במדבר", "רחם", "כי מלאכיו יצוה"], tens: [2480], related: [], years: {}, mentions: [1017, 1185] },
+    647: { node: "6615b3ee-f949-4fed-97ed-5befa0af8546", equals: [], tens: [], related: [], years: {} },
+    26: { node: "ea54fec9-15bd-4f22-b06a-1f3387884244", equals: ["יהוה", "והיה", "חוזה", "ודוי"], tens: [260], related: [1820], years: { 2016: 2, 2019: 5, 2020: 1, 2021: 1, 2023: 1, 2024: 9, 2025: 1, 2026: 1 }, documents: [5107] },
+    182: { node: "2fa46cdf-977a-4b0a-abdd-8fcbb5eb1765", equals: [], tens: [1820], related: [], years: {} },
+    776: { node: "9e59d335-0e40-4646-817f-f683d30d6619", equals: [], tens: [], related: [1820], years: { 2013: 2, 2015: 59, 2016: 19, 2017: 2, 2019: 4, 2023: 1, 2024: 5, 2025: 2 } },
+    2212: { node: "9d1f698b-3f01-47c8-b7ce-c6236e3cf013", equals: [], tens: [], related: [1820], years: { 2015: 24, 2016: 1, 2021: 1 } },
+    1359: { node: "11f8035b-b2f4-41b4-b15a-6b3c4b8a7c39", equals: ["משיח טבת עשירי", "שמחת תורה"], tens: [], related: [], years: {} },
+    70: { node: "3b7f9a26-0a0c-498d-853a-8ea554d8df95", equals: ["סוד", "גוג ומגוג", "בוא היום"], tens: [7, 700], related: [], years: { 2019: 1, 2020: 3, 2021: 2, 2023: 1 } },
+    18: { node: "69ba76c5-0faf-42bc-b63f-57ab3f456390", equals: [], tens: [], related: [], years: { 2015: 1, 2019: 3 } },
+    216: { node: "dd6f5c1a-7368-401b-bfd5-bf439103d701", equals: ["גבורה", "יראה"], tens: [2160], related: [], years: { 2019: 2 } },
+  },
+  topics: {
+    "1820": { title: "1820, קוד האתר", sub: "הציר שסביבו נסוב הכול", numbers: [1820, 474, 111], node: "d8efeea1-2639-4725-acc7-99a3ed3e351a" },
+    "ateret-tiferetchem-1820": { title: "עטרת תפארתכם", sub: "הופעות שם הוי״ה בתורה", numbers: [1820, 786], node: "37451e1b-a0f3-4dc3-919c-a64ffcf906a2" },
+    "tevet-asiri-hitgalut": { title: "עשרה בטבת, יום התגלות המשיח", sub: "הצופן ״משיח טבת עשירי״ בדילוג 1820", numbers: [1820, 2212, 1359, 776, 1237, 604, 1202, 988], node: "bfd31fbe-9c10-4b4d-9b25-340ba833e7c8" },
+    "השגחה-פרטית-1020": { title: "השגחה פרטית ותורה", sub: "השגחה פרטית + קשת = 1820 = סוד × יהוה", numbers: [1020, 1820, 102], by: "tzvi-opoc", node: "8a709eca-e729-4364-8de3-63cdadb8648d" },
+    "360-tzirei-geula": { title: "360, צירי הגאולה", sub: "עזר כנגדו, ומתחבר ל־1820", numbers: [360, 1820], node: "4a86face-5558-4beb-a9f8-81abdc2b55bc" },
+    "india-axis": { title: "הציר ההודי", sub: "פסל בגובה 182, ומכאן 1820", numbers: [450, 424, 1237, 182, 1820], node: "44352fda-6a13-4841-b0b1-fa4141113ebc" },
+    "meron": { title: "אסון מירון", sub: "ל״ג בעומר תשפ״א", numbers: [14, 18, 45, 149, 150, 450, 1820, 4240], node: "5e842e6b-d60c-485a-b15c-a7c3baca2a67" },
+    "aher-287": { title: "טוב רע, בצל הכסף", sub: "287", numbers: [287], node: "63ddffa9-bf4c-423d-ad0d-492aa144dcca" },
+    "gapfill-248": { title: "248, התכנסות מאגר", sub: "25 ביטויים", numbers: [248], node: "746b0b07-8ff9-4ab8-90e8-dc6120fd603c" },
+    "ציר-המצור-2212": { title: "ציר המצור", sub: "2212, י׳ בטבת", numbers: [2212, 669, 663, 666] },
+    "shnat-hageula-776": { title: "776, הכול מתחבר כאן", sub: "ביאת המשיח = שנת הויה", numbers: [776, 358, 424, 137, 37, 786, 781, 376, 76], node: "bf751092-d76b-4c54-80d8-87ab1fbded57" },
+    "atzirut-hageula": { title: "עצירות, העיכוב שהוא הריון הגאולה", sub: "עצירות = 776", numbers: [776, 254, 878, 1202, 361, 666] },
+    "hodu": { title: "הודו, נקודת היראה", sub: "יראה = 216", numbers: [216, 2160], node: "5d066cd6-8ef2-489e-9e5f-3e67f8e5eee8" },
+    "tzir-bavua": { title: "ציר הבבואה", sub: "יראה = גבורה = ראיה = 216", numbers: [16, 160, 1600, 216, 36, 17], node: "04f3e749-daff-45dc-99e3-b57c67bc2b3f" },
+    "ihud-hashemot-112": { title: "איחוד השמות", sub: "אלהים 86 ועוד יהוה 26, יחד 112", numbers: [112, 86, 26, 358, 1120], node: "65de5339-a3ee-4948-9b46-295819251718" },
+  },
+  ciphers: {
+    "משיח-טבת-עשירי-1820": { term: "משיח טבת עשירי", skip: 1820, start: 15170 },
+    "בןיוסף-1820": { term: "בן יוסף", skip: -1820, start: 72077, by: "yaniv-levi" },
+  },
+  people: { "tzvi-opoc": { name: "צבי (OPOC)" }, "yaniv-levi": { name: "יניב לוי" } },
+  posts: {
+    5107: { title: "הבחירות לכנסת ה־26, תחילת הרמזים", date: "2026-09-30", slug: "sharshar-elections-redemption-hints-draft", source: "ai" },
+    233: { title: "רמזי מלחמת חרבות ברזל שהתחילה בשעה 6:30", date: "2022-12-18", slug: "רמזי-גאולה-חנוכה-תשפג-רמזי-טראמפ-חדש", source: "wordpress" },
+    1074: { title: "פתיחת סכר דגניה והזרמת המים לירדן", date: "2020-02-26", slug: "פתיחת-סכר-דגניה-והמשמעות-הרוחנית-הגא", source: "wordpress" },
+    1017: { title: "משפחות החטופים עולים לירושלים, רמזי אברהם אבינו", date: "2020-07-16", slug: "מדוע-ביבי-חילק-לכל-אזרח-750-שח-רמזים-חזקים", source: "wordpress" },
+    1185: { title: "המשך הרמזים בעניין התאגיד החדש ״כאן״", date: "2017-05-15", slug: "המשך-הרמזים-בעניין-התאגיד-החדש-כאן-וסג", source: "wordpress" },
+    5156: { title: "אלהים = מי אלה", series: "מימד חמש", date: "2026-12-02", slug: "elohim-mi-ele-dim5-20261202", source: "ai" },
+  },
+};

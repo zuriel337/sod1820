@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_JOURNEYS_2029 } from "../data/ahavatTorahMuseum2029.js";
 import { LETTER_PAGES } from "../data/ahavatTorahMethods2029.js";
@@ -39,14 +39,14 @@ function fromAddress(search) {
   const journey = AHAVAT_JOURNEYS_2029.find(item => item.id === q.get("j")), step = Number(q.get("step")) || 0;
   return { lens: ROOMS[lens] ? lens : "tower", subject: normalizeSubject(q.get("s")), at: q.has("at") && Number.isInteger(at) && at >= 0 ? at : null, detail: q.get("d") || null, journey: journey ? journey.id : null, step: journey?.steps[step] ? step : 0, silent: q.get("shin") !== "text" };
 }
-function toAddress(state) {
-  const url = new URL(window.location.href), put = (key, value) => (value == null || value === "" ? url.searchParams.delete(key) : url.searchParams.set(key, value));
+function toAddress(state, { pathname, search, hash }) {
+  const q = new URLSearchParams(search), put = (key, value) => (value == null || value === "" ? q.delete(key) : q.set(key, value));
   put("lens", state.lens); put("s", state.subject === THE_NAME ? null : state.subject); put("at", state.at); put("d", state.detail); put("j", state.journey); put("step", state.journey ? state.step : null); put("shin", state.silent ? null : "text");
-  return `${url.pathname}${url.search}${url.hash}`;
+  return `${pathname}?${q}${hash}`;
 }
 
 export default function AhavatRoyalBook2029Page() {
-  const { search } = useLocation(), [room, setRoom] = useState(null), [failed, setFailed] = useState(false), [state, setState] = useState(() => fromAddress(search)), [leaf, setLeaf] = useState(null);
+  const location = useLocation(), navigate = useNavigate(), { search } = location, [room, setRoom] = useState(null), [failed, setFailed] = useState(false), [state, setState] = useState(() => fromAddress(search)), [leaf, setLeaf] = useState(null);
   const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null);
   const open = useCallback(() => { setFailed(false); loadTorahRoom().then(setRoom, () => setFailed(true)); }, []);
   useEffect(open, [open]);
@@ -62,20 +62,22 @@ export default function AhavatRoyalBook2029Page() {
   // At the start we stand on the first occurrence of what is counted.
   useEffect(() => { if (room && state.at == null) setState(old => ({ ...old, at: old.subject === THE_NAME ? placeOf(room, THE_NAME, FIRST) : occurrences(room, old.subject).at[0] ?? 0 })); }, [room, state.at]);
   // A new lens or a new step of a journey is a place the back button returns to; moving inside a lens only updates the address.
-  const stop = useRef(null);
+  // The address goes through the router, so the frame and every way back know exactly where the reader stands.
+  const stop = useRef(null), written = useRef(null);
   useEffect(() => {
     if (!room || state.at == null) return undefined;
-    const here = `${state.lens}|${state.journey}|${state.step}`, address = toAddress(state), fresh = stop.current != null && stop.current !== here;
+    const here = `${state.lens}|${state.journey}|${state.step}`, address = toAddress(state, location), fresh = stop.current != null && stop.current !== here;
     stop.current = here;
-    if (fresh) { window.history.pushState(window.history.state, "", address); return undefined; }
-    const wait = setTimeout(() => window.history.replaceState(window.history.state, "", address), 200);
+    const write = replace => { written.current = address.slice(address.indexOf("?")).split("#")[0]; if (address !== `${location.pathname}${search}${location.hash}`) navigate(address, { replace, state: location.state, preventScrollReset: true }); };
+    if (fresh) { write(false); return undefined; }
+    const wait = setTimeout(() => write(true), 200);
     return () => clearTimeout(wait);
-  }, [room, state]);
+  }, [room, state]); // eslint-disable-line react-hooks/exhaustive-deps
+  // An address this page did not write came from the back button, a journey or a link: the page follows it.
   useEffect(() => {
-    const back = () => { const next = fromAddress(window.location.search); stop.current = `${next.lens}|${next.journey}|${next.step}`; setLeaf(null); setState(next); };
-    window.addEventListener("popstate", back);
-    return () => window.removeEventListener("popstate", back);
-  }, []);
+    if (written.current == null || written.current === search) return;
+    const next = fromAddress(search); written.current = search; stop.current = `${next.lens}|${next.journey}|${next.step}`; setLeaf(null); setState(next);
+  }, [search]);
 
   const marks = useMemo(() => (room ? occurrences(room, state.subject) : null), [room, state.subject]);
   const rule = useMemo(() => (room ? yissacharRule(room, room.parashot.map(p => p.author.counts)) : null), [room]);
@@ -87,10 +89,14 @@ export default function AhavatRoyalBook2029Page() {
   const pageOf = form => LETTER_PAGES[form] || 35;
 
   // Everything that leaves the museum carries the same selection into the existing research system.
-  const verse = room ? verseAt(room, at) : 0, place = room ? reference(room, verse) : "", address = room ? toAddress(state) : "";
-  const addressOf = target => toAddress({ ...state, journey: null, step: 0, lens: target.lens, subject: normalizeSubject(target.subject), detail: target.detail || null, at: placeOf(room, normalizeSubject(target.subject), target.ref) });
+  const verse = room ? verseAt(room, at) : 0, place = room ? reference(room, verse) : "", address = room ? toAddress(state, location) : "";
+  const addressOf = target => toAddress({ ...state, journey: null, step: 0, lens: target.lens, subject: normalizeSubject(target.subject), detail: target.detail || null, at: placeOf(room, normalizeSubject(target.subject), target.ref) }, location);
   const heldPlace = useMemo(() => (room && marks ? makeEntity({ type: "verse", title: `${label(state.subject)}, ${place}`, ref: `ahavat-torah:${state.lens}:${state.subject}:${at}`, link: address, metadata: { text: room.verses[verse].join(" "), book: "book:ahavat-torah", lens: state.lens, subject: state.subject, letter: at, total: marks.total } }) : null), [room, marks, address, place, verse, at, state.lens, state.subject]);
-  const carry = lensName => research.updateResearchContext?.(() => ({ subject: { id: "book:ahavat-torah", type: "book", label: "אהבת תורה" }, selection: { expression: state.subject === THE_NAME ? "יהוה" : state.subject, resultValue: marks.total, sourceRef: `book:hebrewbooks:5635#p6:${state.subject === THE_NAME ? "DS-01" : "museum"}`, locator: place }, lens: lensName }));
+  // The way back is this lens, this selection and this letter, not the door of the book.
+  const carry = lensName => {
+    const subject = { id: "book:ahavat-torah", type: "book", label: "אהבת תורה", href: address }, selection = { expression: state.subject === THE_NAME ? "יהוה" : state.subject, resultValue: marks.total, sourceRef: `book:hebrewbooks:5635#p6:${state.subject === THE_NAME ? "DS-01" : "museum"}`, locator: place }, dimensions = { surfaceContextHref: address };
+    research.updateResearchContext?.(() => ({ subject, selection, lens: lensName, dimensions, returnTo: { href: address, label: `אהבת תורה, ${lens.title}`, subject, selection, lens: state.lens, dimensions } }));
+  };
   const term = state.subject === THE_NAME ? "יהוה" : state.subject.replace(/[\u05c1\u05c2]/g, "");
 
   const context = room && marks && { room, marks: state.lens === "tower" || state.lens === "hall" ? stonesOf(marks) : marks, at, parasha, subject: state.subject, detail: state.detail, go, calm, onSource: setLeaf, pageOf, rule, yissachar: rule.perParasha, silent: state.silent, onSilent: silent => go({ silent }) };
@@ -116,7 +122,7 @@ export default function AhavatRoyalBook2029Page() {
       </div>
       <section className="arb29-carry" aria-labelledby="arb29-carry-title"><h2 id="arb29-carry-title" className="arb29-display">{label(state.subject)} ממשיך מכאן</h2>
         <div><PersonalSaveButton2029 entity={heldPlace} />
-          <Link to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>המספר {number(marks.total)}</Link>
+          <Link to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
           <Link to={`/gematria?q=${encodeURIComponent(term)}`} onClick={() => carry("gematria")}>{kindOf(state.subject) === "letter" ? "האות" : "התיבה"} במחשבון</Link>
           {term.length > 1 && <Link to={`/code?mode=classic&term=${encodeURIComponent(term)}`} onClick={() => carry("els")}>בצופן התנ״כי</Link>}
           <Link to="/world?focus=context" onClick={() => carry("tree")}>בעץ האחד</Link></div>

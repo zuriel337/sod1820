@@ -14,6 +14,8 @@ import { LIBRARY_CHARACTER, LIBRARY_REFUSED, LIBRARY_RELATIONS, LIBRARY_SEEN, LI
 import { LENSES, carriers, occurrences, placeOf, proofSummary, runSieve, stonesOf, verseIndex } from "../src/components/books2029/royal/museumModel2029.js";
 import { countWord, nameSilences, openTorah, yissacharRule } from "../src/components/books2029/royal/torahRoom2029.js";
 import { calcGem } from "../src/lib/gematriaCore.js";
+import { FACTS } from "../scripts/royal-books/world/facts.js";
+import { PLACES, RELATIONS, homeOf, journeyFrom, numbersOf, waysOut } from "../scripts/royal-books/world/ways.js";
 
 const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8"), json = path => JSON.parse(read(path));
 const room = openTorah(read("public/book-data/ahavat-torah.torah-words.txt"), json("public/book-data/ahavat-torah.census.json"));
@@ -156,4 +158,38 @@ test("the walk and its models hold the counted numbers and stay outside the prod
   const of = name => AHAVAT_VOICE_BOOKS.reduce((n, u) => n + u.rows.filter(r => r.speaker === name).reduce((m, r) => m + r.words, 0), 0), all = AHAVAT_VOICE_BOOKS.reduce((n, u) => n + u.rows.reduce((m, r) => m + r.words, 0), 0);
   assert.deepEqual([all, of("השם"), of("תורה")], [79976, 26155, 27264]); assert.equal(of("תורה") - AHAVAT_VOICE_THIRDS.torah, 3); assert.equal(AHAVAT_VOICE_THIRDS.people - (all - of("השם") - of("תורה")), 3); assert.equal(AHAVAT_VOICE_PORTIONS.length, 42);
   const code = readdirSync(home).filter(n => /\.(jsx?|css)$/.test(n)).map(read).join("\n"); assert.doesNotMatch(code, /supabase|https?:|Times|Georgia|Frank Ruhl|David Libre|(?<!sans-)serif(?!\w)/i);
+});
+
+test("a way out of the book exists only where a relation exists, and says which", () => {
+  const plain = text => text.replace(/[^א-ת]/g, ""), fold = text => text.replace(/[ךםןףץ]/g, c => ({ ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" })[c]);
+  for (const finding of AHAVAT_FINDINGS_2029) {
+    const ways = waysOut(finding), numbers = numbersOf(finding), places = ways.map(w => w.id); assert.ok(places.includes("verse"), finding.id); assert.equal(new Set(places).size, places.length);
+    if (!numbers.length) assert.ok(!places.some(id => ["number", "cipher", "tree", "people", "time"].includes(id)), `${finding.id} has no number, so nothing may hang on one`);
+    for (const way of ways) for (const item of way.items) {
+      assert.ok(RELATIONS[item.relation], `${finding.id} ${way.id}`); assert.ok(item.why?.length > 3 && item.title, `${finding.id} ${way.id} ${item.id}`); if (way.id !== "books") assert.match(item.href, /^\/(topic|number|2029\/number|codes|community\/researcher|post|world|reality|[^/]+)/); assert.doesNotMatch(JSON.stringify(item), /undefined|NaN/);
+      if (way.id === "tree" && item.relation === "same") assert.ok(FACTS.topics[item.id].numbers.includes(item.n)); if (way.id === "books") for (const page of item.pages) assert.ok(LIBRARY_SEEN[item.subject][item.slug].includes(page) && !(page in (LIBRARY_REFUSED[item.subject]?.[item.slug] || {})), `${item.slug} ${page}`);
+      if (way.id === "time" && item.relation !== "same") assert.ok(FACTS.numbers[item.n][item.relation === "registered" ? "documents" : "mentions"].includes(Number(item.id.slice(1))), `${item.id} is told as ${item.relation}`); if (way.id === "people") assert.ok(FACTS.people[item.id]);
+    }
+    assert.equal(new URLSearchParams(homeOf(finding)).get("lens"), finding.go.lens);
+  }
+  // Take the relations away and the way disappears by itself; add one and it is there.
+  const sotah = AHAVAT_FINDINGS_2029.find(f => f.id === "sotah"), bare = { ...FACTS, topics: {}, ciphers: {}, numbers: { 1820: { ...FACTS.numbers[1820], related: [], years: {}, documents: [], mentions: [] } } };
+  assert.deepEqual(waysOut(sotah, bare).map(w => w.id), ["number", "books", "verse"]); assert.ok(waysOut(sotah, { ...bare, ciphers: FACTS.ciphers }).some(w => w.id === "cipher")); assert.equal(PLACES.length, 7);
+  // The arithmetic and the skips are made again here.
+  for (const [n, fact] of Object.entries(FACTS.numbers)) { for (const text of fact.equals || []) assert.equal(calcGem(plain(text)), Number(n), text); for (const m of fact.tens || []) assert.ok(m === n * 10 || m * 10 === Number(n), `${n} ${m}`); }
+  for (const [slug, c] of Object.entries(FACTS.ciphers)) { const term = plain(c.term); assert.equal(Math.abs(c.skip), 1820); assert.equal(fold([...term].map((_, i) => room.letters[c.start + c.skip * i]).join("")), fold(term), slug); }
+});
+
+test("a journey builds itself from the relations, tells why at every step and ends where it began", () => {
+  for (const finding of AHAVAT_FINDINGS_2029) {
+    const steps = journeyFrom(finding), keys = steps.map(s => s.key), last = steps.at(-1); assert.deepEqual([steps[0].place, last.place, keys[1]], ["home", "home", "verse"], finding.id); assert.equal(new Set(keys).size, keys.length, finding.id); assert.ok(last.title.includes(String(finding.page))); assert.ok(steps.length <= 10);
+    for (const [i, s] of steps.entries()) { assert.ok(s.why.length > 8, `${finding.id} ${i}`); if (!i) continue; assert.ok(s.from < i && steps[s.from], `${finding.id} ${i}`); if (s.n == null) continue; const item = waysOut(finding, FACTS, [s.n]).find(w => w.id === s.place)?.items.find(x => x.id === s.item); assert.ok(item, `${finding.id} ${s.key} opens a real item`); }
+  }
+  const empty = journeyFrom(AHAVAT_FINDINGS_2029.find(f => f.id === "silence")).at(-1).why; assert.match(empty, /עוד אין חומר/);
+});
+
+test("the way back is the exact place, and the world of the review stays outside the product", () => {
+  const museum = read("src/pages/AhavatRoyalBook2029Page.jsx"), library = read("src/pages/RoyalLibrary2029Page.jsx"); for (const page of [museum, library]) { assert.doesNotMatch(page, /history\.(push|replace)State/); assert.match(page, /navigate\(/); } assert.match(museum, /returnTo: \{ href: address/);
+  const home = new URL("scripts/royal-books/world/", root), code = readdirSync(home).filter(n => /\.(jsx?|css)$/.test(n)).map(n => readFileSync(new URL(n, home), "utf8")).join("\n"); assert.doesNotMatch(code, /supabase|https?:|localStorage|sessionStorage|Times|Georgia|Frank Ruhl|serif;/i);
+  for (const page of ["App2029.jsx", "main2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"].filter(name => existsSync(new URL(`src/${name}`, root)))) assert.doesNotMatch(read(`src/${page}`), /royal-books/);
 });
