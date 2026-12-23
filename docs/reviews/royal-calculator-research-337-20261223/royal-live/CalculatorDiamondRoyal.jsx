@@ -281,7 +281,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <div className="classicLegend">
  {!classic&&<button type="button" className="toClassic337" data-style666="classic" onClick={()=>moveStyle('classic')}>▦ קלאסי</button>}
  <button type="button" className="size337" onClick={resize} aria-label={'גודל התצוגה: '+SIZE_NAME[size]+'. לעבור ל'+SIZE_NAME[size==='dense'?'wide':'dense']}>{SIZE_NAME[size]} ⇄</button>
- {classic&&<button type="button" className="share337" data-share-current="true" aria-haspopup="dialog" disabled={!(onShare&&ready)} onClick={onShare||undefined}><NavigationIcon2029 name="share" size={18}/> שיתוף</button>}
+ {classic&&<button type="button" className="share337" data-pending={(!!t&&!canonicalSettled&&!row.profile.error)||undefined} data-share-current="true" aria-haspopup="dialog" disabled={!(onShare&&ready)} onClick={onShare||undefined}><NavigationIcon2029 name="share" size={18}/> שיתוף</button>}
  {classic&&!room&&!family&&!state.pick&&visible.length>12&&<button type="button" className="allMethods337" aria-expanded={all||!!shown} onClick={()=>{if(all||shown){setAll(false);if(shown){patch({strip:false,m:'רגיל'});choose('רגיל')}}else setAll(true)}}>{all||shown?'לצמצם ל־12 שיטות':'עוד '+(visible.length-12)+' שיטות'}</button>}
  <button type="button" className="kitHead" aria-label="פנקס, השוואה ולימוד" onClick={()=>patch({tools:!state.tools})} aria-expanded={!!state.tools}>פנקס {state.tools?'⌃':'⌄'}</button></div>
  {state.pick&&<button className="spacePick337" onClick={()=>patch({pick:false})}>בחרו שיטה לפתיחה במרחב · ביטול</button>}
@@ -375,7 +375,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const base=GADOL_BASE[key]
   const same=base&&!hasSofiot(t)&&value===methods.find(x=>x.methodKey===base)?.computedValue
   return <React.Fragment key={key}>
-   <div className="tile666" data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
+   <div className="tile666" data-pending={(!!t&&!canonicalSettled&&!row.profile.error)||undefined} data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
     <button className="chip" type="button" data-calc-cp="meth" data-m={key} aria-current={key===m} disabled={!available}
      aria-label={label+(value?' '+fmt(value):'')+' · '+(classic&&!state.pick?'פתיחת דף המספר':'בחירת שיטה')+(same?' · זהה ל'+base:'')}
      onClick={()=>classic&&!state.pick?open(key,value):method(key)}>

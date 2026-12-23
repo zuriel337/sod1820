@@ -168,3 +168,10 @@ html[data-royal337][data-royal337][data-royal337][data-experience-2029=observato
 
 /* The owner asked for no "גלה הכל" button. The number page still opens by tapping a value, and from the notebook. */
 html[data-royal337][data-royal337][data-royal337] #root .sod29-calcpro-inspector .sod29-calcpro-actions > button.is-primary { display: none !important; }
+
+/* While the server is still verifying typed text the values are already on screen: keep them at full colour.
+   The buttons stay disabled until verified; a method that is really unavailable is still dimmed. */
+html[data-royal337][data-royal337][data-royal337] #root .sod29-root.royal-shell #calculator-page337 {
+  & .calc666 .sc .cpm .chips .tile666[data-pending] :is(.chip, .strip666):disabled { opacity: 1 !important; cursor: progress; }
+  & .calc666 .kit666 .classicLegend .share337[data-pending]:disabled { opacity: 1; cursor: progress; }
+}
