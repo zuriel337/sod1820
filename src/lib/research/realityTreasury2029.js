@@ -187,6 +187,8 @@ export function treasuryFilters2029(search = "") {
     // התיעוד הפתוח והמספר שבמוקד: מקום בתוך האוצר, לא סינון.
     doc: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("doc") || "") ? p.get("doc") : null,
     focus: int("focus"),
+    // תחנה פתוחה בנהר המאושר (רישום קיים של נהר 16)
+    hint: /^\d{1,2}$/.test(p.get("hint") || "") ? Number(p.get("hint")) : null,
   };
 }
 

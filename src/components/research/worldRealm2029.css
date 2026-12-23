@@ -20,9 +20,15 @@
 
 /* נהר הרמזים: המשפחה גדלה פי עשרה, והזרם מתרחב איתה */
 .wr29-river{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(22px,7vw,44px);min-height:128px}
-.wr29-river::before{content:"";position:absolute;z-index:-1;inset:50% -4% auto;height:84px;transform:translateY(-50%);
-  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--r29-azure) 46%,transparent) 34%,color-mix(in srgb,var(--r29-sapphire) 78%,transparent) 62%,transparent);clip-path:polygon(0 0,0 100%,100% 56%,100% 44%);
-  -webkit-mask:linear-gradient(90deg,transparent,#000 34%,#000 74%,transparent);mask:linear-gradient(90deg,transparent,#000 34%,#000 74%,transparent)}
+.wr29-river svg{position:absolute;z-index:-1;inset:0 -4%;width:108%;height:100%;overflow:visible;fill:none;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22% 78%,transparent)}
+.wr29-river path{vector-effect:non-scaling-stroke;stroke:color-mix(in oklab,var(--r29-sapphire) 70%,black);stroke-width:46px}
+.wr29-river .is-glow{stroke:var(--r29-sapphire);stroke-width:84px;opacity:.2}
+.wr29-river .is-bank{stroke:var(--r29-gold);stroke-width:52px}
+.wr29-river .is-light{stroke:color-mix(in oklab,var(--r29-azure) 60%,var(--r29-shine));stroke-width:3px;stroke-dasharray:26 60;opacity:.5;animation:wr29-flow 9s linear infinite}
+.wr29-river .is-light+.is-light{stroke-width:1.5px;stroke-dasharray:60 40;opacity:.35;animation-duration:14s;transform:translateY(9px)}
+@keyframes wr29-flow{to{stroke-dashoffset:-344}}
+html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
 .wr29 .wr29-river .r29-medal{--r29-medal:calc(58px + var(--i)*12px);font-size:calc(21px + var(--i)*1px)}
 
 /* העת הזאת: מספר השנה הוא האולם */
@@ -42,7 +48,7 @@
 .wr29-gates{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;min-height:240px;align-content:start}
 .wr29 .wr29-gates a{display:grid;justify-items:center;align-content:start;gap:11px;padding-top:6px;color:var(--s29-ink);font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 .wr29 .wr29-gates a:hover{color:var(--r29-gold-ink);text-decoration:none}
-.wr29 .wr29-gates a:is(:hover,:focus-visible) .r29-medal::before{transform:rotate(130deg)}
+.wr29 .wr29-gates a:is(:hover,:focus-visible) .r29-medal::before{filter:brightness(1.18) saturate(1.1)}
 
 /* מספרים וצפנים */
 .wr29-ask{display:flex;gap:8px;width:min(100%,440px);margin:0 auto}
@@ -85,4 +91,4 @@
   .wr29-gates{grid-template-columns:repeat(8,minmax(0,1fr));min-height:130px}
   .wr29-voices{min-height:180px}
 }
-@media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}}
+@media (prefers-reduced-motion:reduce){.wr29 .r29-medal::before{transition:none}.wr29-river .is-light{animation:none}}

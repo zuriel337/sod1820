@@ -491,16 +491,16 @@ html[data-palace337][data-study=ink] #root .sod29-root.royal-shell .sod29-header
 html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .stream337{
  & .rail337{align-items:flex-start;touch-action:auto;padding-block:6px 10px}
  & .rail337 .r29-picture-frame{
-  width:min(64cqi,270px);height:min(64cqi,270px);margin-inline:auto;cursor:zoom-in;
-  position:relative;display:grid;place-items:center;border-radius:20px;padding:6px;
-  border:1px solid color-mix(in srgb,var(--q-key) 58%,var(--q-line));
-  background:linear-gradient(142deg,color-mix(in srgb,var(--q-glow) 20%,transparent),transparent 50%,color-mix(in srgb,var(--q-key) 11%,transparent));
-  box-shadow:0 5px 25px color-mix(in srgb,var(--q-glow) 17%,transparent),inset 0 0 0 3px color-mix(in srgb,var(--q-fg) 5%,transparent)}
- & .rail337 .r29-picture-frame[aria-expanded=true]{width:100%;height:min(62svh,620px);padding-bottom:39px;cursor:zoom-out}
- & .rail337 .r29-picture-frame[aria-expanded=true] .stream-zoom337{inset-inline-end:calc(50% - 15px);bottom:5px}
- & .rail337 .r29-image-surface{overflow:hidden;border-radius:0;position:relative}
- & .rail337 .r29-picture-frame img{position:absolute;inset:0;object-fit:contain}
- & .stream-zoom337{position:absolute;inset-inline-end:-39px;bottom:calc(50% - 15px);width:30px;height:30px;border-radius:50%;padding:5px;
+  width:100%;height:min(82cqi,54svh,430px);margin-inline:auto;cursor:zoom-in;
+  position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;box-shadow:none;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--q-glow) 44%,transparent),transparent)}
+ & .rail337 .r29-picture-frame[aria-expanded=true]{height:min(72svh,720px);cursor:zoom-out}
+ & .rail337 .r29-image-surface{overflow:visible;border-radius:0;position:relative}
+ /* The thin gold frame wraps the whole picture from outside (ZURIEL 23.12.2026, journal eaf1a790): nothing is cut and nothing covers it. */
+ & .rail337 .r29-picture-frame img{position:absolute;inset:0;margin:auto;box-sizing:border-box;width:auto;height:auto!important;max-width:100%;max-height:100%;object-fit:contain;
+  border:8px solid transparent;border-image:url("../research/media/treasury/frame.webp") 40/8px round;filter:drop-shadow(0 14px 16px color-mix(in srgb,black 52%,transparent))}
+ html[data-experience-2029="observatory"] & .rail337 .r29-picture-frame img{border:1px solid var(--q-key);border-image:none}
+ & .stream-zoom337{position:absolute;inset-inline-end:0;bottom:0;width:30px;height:30px;border-radius:50%;padding:5px;
   color:var(--q-fg);background:var(--q-base);border:1px solid var(--q-line);box-sizing:border-box;pointer-events:none}
  & :is(.stream-zoom337,.stream-toggle337 svg){fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
  & .rail337 .r29-picture.is-current .r29-picture-meta{
@@ -517,8 +517,16 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
   padding:0 4px;color:var(--q-key);background:none;border:0;cursor:pointer;text-decoration:none;font:inherit;font-size:.94rem;font-weight:560}
  & .stream-source337{grid-column:1;grid-row:1;justify-self:start}
  & .stream-all337{display:flex;width:fit-content;margin:auto}
- & .stream-caption337{border-radius:18px;background:linear-gradient(115deg,color-mix(in srgb,var(--q-glow) 9%,transparent),color-mix(in srgb,var(--q-fg) 4%,transparent));
-  border:1px solid var(--q-line);padding:10px 12px 0}
+ &::before{inset:0;-webkit-mask:linear-gradient(transparent,#000 30% 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);-webkit-mask-composite:source-in;
+  mask:linear-gradient(transparent,#000 30% 66%,transparent),linear-gradient(90deg,transparent,#000 24% 76%,transparent);mask-composite:intersect}
+ & .stream-caption337{padding:0 6px}
+ & .rail337 .r29-num bdi{font-weight:800}
+ & .stream-picks337{gap:12px;align-items:flex-end}
+ & .stream-picks337 button{border:0;border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible;opacity:.72;transition:opacity .25s}
+ & .stream-picks337 img{inset:0;margin:auto;box-sizing:border-box;width:auto;height:auto;max-width:100%;max-height:100%;border:1px solid color-mix(in srgb,var(--q-key) 62%,transparent)}
+ & .stream-picks337 button:is(:hover,[aria-current=true]){opacity:1}
+ & .stream-picks337 button[aria-current=true] img{border:2px solid var(--q-key);box-shadow:0 0 18px color-mix(in srgb,var(--q-key) 46%,transparent)}
+ & .stream-picks337 button[aria-current=true]{box-shadow:none}
  & .stream-body337{line-height:1.65;max-height:3.3em;overflow:hidden;text-align:center;color:var(--q-fg);overflow-wrap:anywhere}
  & .stream-body337 p{font-size:1rem;line-height:1.65;white-space:pre-line;margin:0}
  & .stream-body337 p+p{margin-top:.7em}
@@ -531,6 +539,18 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
  & .stream-toggle337{width:100%}
  & .stream-toggle337 svg{height:16px;width:16px}
  & .stream-toggle337[aria-expanded=true] svg{transform:rotate(180deg)}
+}
+
+/* On a wide screen the words stand beside the picture, so neither side of the room is empty. */
+@media (min-width:900px){
+ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .stream337{
+  & .rail337 .r29-picture{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:40px;padding-inline:4%}
+  & .rail337 .r29-picture-frame{height:min(58svh,520px)}
+  & .rail337 .r29-num bdi{font-size:2.7rem;line-height:1.1}
+  & .rail337 .r29-num::before,& .rail337 .r29-num::after{width:26px}
+  & .rail337 .r29-picture-title{font-size:1.4rem}
+  & .stream-caption337[data-open=false] .stream-body337{max-height:6.6em}
+ }
 }
 
 /* The old crown hung into the page and every room kept 56px clear for it, on top of the room's own padding.

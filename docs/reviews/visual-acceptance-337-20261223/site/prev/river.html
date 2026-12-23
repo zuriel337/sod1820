@@ -1,0 +1,103 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>נהר הרמזים</title><style>@font-face{font-family:FRL;font-weight:300 900;src:url(acdf9ed0a3.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:FRL;font-weight:300 900;src:url(b8081e5e9a.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}*{box-sizing:border-box}html,body{margin:0;background:#05071a;color:#fbeec6;font-family:FRL,serif;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gold{background:linear-gradient(180deg,#fff8dc 8%,#f2c766 46%,#b07c26 62%,#ffe9ad 92%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;direction:ltr;unicode-bidi:isolate;line-height:1.1;filter:drop-shadow(0 2px 2px #000c) drop-shadow(0 0 14px #ffb94040)}
+.card{margin:0;text-align:center;cursor:pointer}.card figcaption{font-size:clamp(34px,10vw,52px);margin-top:2px}
+.fr{border:var(--fw) solid transparent;border-image:url(63544c3e1c.webp) 80 / var(--fw) round;line-height:0;filter:drop-shadow(0 14px 18px #000b)}
+.fr img{display:block;width:100%;height:auto}
+:root{--fw:10px}
+.crownimg{background:url(ff0e166ef1.webp) center/contain no-repeat;filter:drop-shadow(0 10px 18px #000a) drop-shadow(0 0 30px #ffb94033)}
+.medal{background:url(0ba1c333b7.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;border:0;padding:0;font-family:FRL,serif;filter:drop-shadow(0 16px 20px #000b)}
+.medal span{font-size:clamp(44px,15vw,88px);margin-top:4%}
+:focus-visible{outline:2px solid #9db8ff;outline-offset:4px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:34px 22px calc(24px + env(safe-area-inset-bottom));text-align:center;transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,transparent,#04061af2 30%);font-size:21px;line-height:1.55}#sheet.on{transform:none}#sheet p{margin:0}#sheet .d{opacity:.75;font-size:17px}
+#water{position:fixed;inset:0;width:100vw;height:100vh;display:block}#stage{position:relative;max-width:1180px;margin:0 auto;overflow:hidden}
+.crown{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center}.crown .crownimg{width:min(46vw,250px);aspect-ratio:1;margin-bottom:6px}.crown .hero{width:min(64vw,330px)}
+.station,.medal{position:absolute}</style><body><canvas id="water" aria-hidden="true"></canvas><h1>נהר הרמזים</h1><main id="stage"></main><script>const DATA=[{"id": "lemon", "n": 750, "vals": [750, 75], "d": "2026-12-21", "title": "כשהחיים נותנים לך לימון", "w": 900, "h": 1362, "art": false, "src": "41a0f639d8.jpg"}, {"id": "challah", "n": 140, "vals": [140, 1146], "d": "2026-12-18", "title": "כ־140 חלות לשכנים · חלות שבת = 1146", "w": 900, "h": 1112, "art": false, "src": "122708aa73.jpg"}, {"id": "david14", "n": 14, "vals": [14, 140, 1400, 14000, 1400000000], "d": "2026-12-16", "title": "רמזי דוד המלך · משפחת 14", "w": 900, "h": 1125, "art": true, "src": "65a71f2e5c.jpg"}, {"id": "nova16", "n": 16, "vals": [16, 16000000, 111, 110], "d": "2026-12-16", "title": "16 מיליון ביום ה־16", "w": 900, "h": 1268, "art": false, "src": "1d1d9a3981.jpg"}, {"id": "fam16", "n": 16, "vals": [16, 160, 1600], "d": "2026-12-14", "title": "משפחת המספרים 16–160–1600", "w": 900, "h": 951, "art": false, "src": "8f710ec2ba.jpg"}, {"id": "trial24", "n": 24, "vals": [2000, 4000, 24, 1000], "d": "2026-11-25", "title": "תיקים 2000 ו־4000 · 24", "w": 900, "h": 1295, "art": false, "src": "59a73b0d66.jpg"}, {"id": "rebbe36", "n": 36, "vals": [36, 119, 911], "d": "2026-11-19", "title": "לפני 36 שנה", "w": 576, "h": 1024, "art": false, "src": "6633703dc6.jpg"}, {"id": "voyager26", "n": 26, "vals": [26, 61, 49], "d": "2026-11-18", "title": "וויאג׳ר 1 · יום אור", "w": 900, "h": 506, "art": false, "src": "c42a927cf3.jpg"}, {"id": "eilat45", "n": 45, "vals": [45], "d": "2026-11-11", "title": "רעידת אדמה 4.5 באילת", "w": 900, "h": 830, "art": false, "src": "83139ab690.jpg"}, {"id": "train14", "n": 14, "vals": [14, 140, 140000, 16, 45, 622], "d": "2026-11-02", "title": "הרכבת לירושלים · 14, 140, 16", "w": 900, "h": 559, "art": false, "src": "531c9e94a5.jpg"}, {"id": "plane14", "n": 14, "vals": [14, 75], "d": "2026-10-01", "title": "המטוס מדובאי · 14,000", "w": 576, "h": 1024, "art": false, "src": "c5e3d640bb.jpg"}, {"id": "ai222", "n": 222, "vals": [14, 222, 974], "d": "2026-08-27", "title": "בינה מלאכותית · 222", "w": 900, "h": 1262, "art": false, "src": "422df4b402.jpg"}, {"id": "metro65", "n": 65, "vals": [65, 109, 150, 15, 138, 38], "d": "2026-08-27", "title": "המטרו · 65", "w": 900, "h": 1352, "art": false, "src": "6df3cdaf7d.jpg"}, {"id": "iran14", "n": 14, "vals": [14, 41, 410, 333], "d": "2026-07-14", "title": "י״ד ביולי 04:10", "w": 900, "h": 506, "art": false, "src": "cadfcabb25.jpg"}, {"id": "iran78", "n": 14, "vals": [14, 78], "d": "2026-07-09", "title": "14 · 78", "w": 900, "h": 401, "art": false, "src": "95f34b5831.jpg"}];</script><script>// The one automatic hierarchy all three examples share: rules over stored fields only, no AI.
+const fam = v => { const s = String(v).replace(/0+$/, ''); return s.length >= 2 ? s : null; };
+const valueIn = (it, f) => [it.n, ...it.vals].find(v => fam(v) === f) ?? it.n;
+function hierarchy(items) {
+  const byDate = [...items].sort((a, b) => b.d.localeCompare(a.d));
+  const crown = byDate[0], rest = byDate.slice(1), groups = {};
+  for (const it of rest) for (const f of new Set([it.n, ...it.vals].map(fam).filter(Boolean))) (groups[f] ||= []).push(it);
+  const rivers = Object.entries(groups).filter(([, l]) => l.length >= 3).sort((a, b) => b[1].length - a[1].length).map(([f, list]) => ({ f: +f, list }));
+  const inRiver = new Set(rivers.flatMap(r => r.list.map(x => x.id))), loose = rest.filter(x => !inRiver.has(x.id));
+  return { crown, stations: loose.slice(0, 4), rivers, drops: loose.slice(4) };
+}
+const H = hierarchy(DATA);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const sheet = el('div'); sheet.id = 'sheet'; document.body.append(sheet);
+function open(it) { sheet.innerHTML = `<p>${it.title}</p>${it.art ? '<p class="d">איור להמחשה</p>' : ''}<p class="d">${it.d.split('-').reverse().join('.')}</p>`; sheet.classList.add('on'); }
+addEventListener('click', e => { if (!e.target.closest('[data-open]')) sheet.classList.remove('on'); });
+addEventListener('scroll', () => sheet.classList.remove('on'), { passive: true });
+const pressable = (node, it, label) => { node.dataset.open = 1; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', label); node.onclick = () => open(it); node.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(it); } }; return node; };
+// a thin frame that wraps the picture at its own proportions: nothing is cropped and nothing covers it
+function framed(it, value = it.n, cls = '') {
+  const box = el('figure', `card ${cls}`), fr = el('div', 'fr'), img = el('img'); img.width = it.w; img.height = it.h; img.src = it.src; img.alt = ''; fr.append(img);
+  box.append(fr, el('figcaption', 'gold', String(value)));
+  return pressable(box, it, `${value}, פתיחת הפרטים`);
+}
+const stage = document.getElementById('stage'), cv = document.getElementById('water');
+const slots = [{ type: 'crown' }, ...H.stations.map(it => ({ type: 'station', it, value: it.n }))];
+for (const r of H.rivers) { slots.push({ type: 'medal', f: r.f }); for (const it of r.list) slots.push({ type: 'station', it, value: valueIn(it, String(r.f)) }); }
+for (const it of H.drops) slots.push({ type: 'station', it, value: it.n });
+let W = 0, knots = [], amp = 0, half = 0;
+function layout() {
+  stage.innerHTML = ''; W = stage.clientWidth; const wide = W > 800;
+  amp = wide ? 330 : W * 0.27; half = wide ? 92 : W * 0.115; const cardW = wide ? 320 : W * 0.46, step = wide ? 400 : W * 0.86;
+  let y = 0, side = 1; knots = [[0, 0]]; const low = { '-1': 0, '1': 0 };
+  for (const s of slots) {
+    if (s.type === 'crown') {
+      const box = el('div', 'crown'); const c = el('div', 'crownimg'); c.setAttribute('aria-hidden', 'true'); box.append(c, framed(H.crown, H.crown.n, 'hero')); stage.append(box);
+      box.style.top = '10px'; y = 10 + box.offsetHeight + 24; low['-1'] = low['1'] = y; knots.push([y - 140, 0]);
+    } else if (s.type === 'medal') {
+      const m = el('div', 'medal', `<span class="gold">${s.f}</span>`); m.setAttribute('aria-label', 'נהר ' + s.f); stage.append(m);
+      const size = wide ? 230 : W * 0.5; y = Math.max(y, low['-1'] + 10, low['1'] + 10); m.style.width = m.style.height = size + 'px'; m.style.top = y + 'px'; m.style.left = (W - size) / 2 + 'px'; knots.push([y + size / 2, 0]); y += size + 20; low['-1'] = low['1'] = y;
+    } else {
+      const node = framed(s.it, s.value, 'station'); node.style.width = cardW + 'px'; stage.append(node);
+      const h = node.offsetHeight; side = -side; y = Math.max(y, low[side] + 16); node.style.top = y + 'px'; low[side] = y + h;
+      const cx = W / 2 + side * Math.min(amp * 0.93, W / 2 - cardW / 2 - 6); node.style.left = cx - cardW / 2 + 'px';
+      knots.push([y + h / 2, -side * amp * 0.82]); y += Math.max(h * 0.66, step * 0.45);
+    }
+  }
+  stage.style.height = Math.max(y, low['-1'], low['1']) + 80 + 'px'; knots.push([y + 400, 0]); upload();
+}
+// live water: deep sapphire with gold banks, flowing along the same curve the stations sit beside
+const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: location.hash === '#film' });
+const FS = `precision highp float; uniform vec2 uR; uniform float uS,uT,uH,uD,uW; uniform vec2 uK[40]; uniform int uN;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.55;for(int i=0;i<4;i++){v+=a*noise(p);p*=2.03;a*=.5;}return v;}
+float center(float y){float c=0.;for(int i=0;i<39;i++){if(i>=uN-1)break;vec2 a=uK[i],b=uK[i+1];if(y>=a.x&&y<b.x)c=mix(a.y,b.y,.5-.5*cos(3.14159*(y-a.x)/(b.x-a.x)));}return uW*.5+c;}
+void main(){vec2 p=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y)/uD;float y=p.y+uS;
+ float cx=center(y),slope=(center(y+6.)-center(y-6.))/12.;float grow=1.+.1*sin(y*.006)+smoothstep(420.,0.,y)*-.55;
+ float d=(p.x-cx)/(uH*grow*sqrt(1.+slope*slope));float a=abs(d);
+ vec3 night=mix(vec3(.022,.028,.085),vec3(.008,.01,.035),clamp(abs(p.x/uW-.5)*1.7,0.,1.));
+ night+=vec3(.05,.09,.33)*exp(-max(a-1.,0.)*1.5)*.75;
+ float star=hash(floor(vec2(p.x,y)/3.));night+=vec3(.9,.75,.45)*step(.9975,star)*(.35+.35*sin(uT*1.7+star*40.));
+ vec3 col=night;
+ if(a<1.){float flow=y-uT*55.;vec2 q=vec2(d*2.3+fbm(vec2(d*1.4,flow*.006))*1.8,flow*.011);
+  float n=fbm(q),r=fbm(q*2.1+vec2(3.,-uT*.25));
+  vec3 water=mix(vec3(.008,.03,.17),vec3(.04,.19,.66),smoothstep(.32,.75,n));
+  water=mix(water,vec3(.2,.55,1.),pow(max(0.,1.-abs(r-.5)*7.),3.)*.55);
+  water+=vec3(1.,.85,.5)*pow(max(0.,1.-abs(n-.62)*16.),4.)*.55;
+  float g=hash(floor(vec2(d*46.,flow/4.)));water+=vec3(1.,.93,.72)*step(.988,g)*pow(.5+.5*sin(uT*4.+g*90.),6.);
+  water*=1.-.55*smoothstep(.55,1.,a);col=water;}
+ float bank=smoothstep(.955,.995,a)*(1.-smoothstep(1.085,1.13,a));
+ if(bank>0.){float t=(a-.955)/.175;float l=.5+.5*sin(t*13.+1.2);float grain=noise(vec2(d*90.,y*.35));
+  float sweep=pow(.5+.5*sin(y*.012-uT*.9+d),10.);
+  vec3 gold=mix(vec3(.26,.14,.02),vec3(.97,.72,.27),l)+vec3(1.,.93,.68)*(sweep*.6+step(.86,grain)*.18);
+  col=mix(col,gold,bank);}
+ gl_FragColor=vec4(col,1.);}`;
+const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(o)); return o; };
+const prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, 'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}')); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(prog); gl.useProgram(prog);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const U = n => gl.getUniformLocation(prog, n); const D = Math.min(devicePixelRatio, 1.5);
+function upload() { cv.width = innerWidth * D; cv.height = innerHeight * D; gl.viewport(0, 0, cv.width, cv.height); const flat = new Float32Array(80); knots.slice(0, 40).forEach((k, i) => flat.set(k, i * 2)); gl.uniform2fv(U('uK'), flat); gl.uniform1i(U('uN'), Math.min(40, knots.length)); gl.uniform2f(U('uR'), cv.width, cv.height); gl.uniform1f(U('uH'), half); gl.uniform1f(U('uD'), D); gl.uniform1f(U('uW'), W); }
+function paint(t, s = scrollY) { gl.uniform1f(U('uT'), t); gl.uniform1f(U('uS'), s); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+document.fonts.load('900 60px FRL', '1400').then(() => Promise.all(DATA.map(d => { const i = new Image(); i.src = d.src; return i.decode(); }))).then(() => {
+  layout(); addEventListener('resize', layout);
+  if (location.hash === '#film') { window.__film = (p, t) => { const s = p * (document.documentElement.scrollHeight - innerHeight); scrollTo(0, s); paint(t, s); }; document.body.dataset.ready = 1; return; }
+  const loop = ms => { paint(reduce ? 0 : ms / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+});
+</script></body></html>
