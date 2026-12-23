@@ -253,14 +253,13 @@
   {
    "id": "nav.els",
    "shown": "ELS · הצופן התנ״כי",
-   "name": "ELS · הצופן התנ״כי · בבנייה",
+   "name": "ELS · הצופן התנ״כי",
    "textKey": "action.nav.els",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "desktop",
    "opens": "page",
    "inside": null,
-   "closed": true,
-   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"els\"])"
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"els\"])"
   },
   {
    "id": "nav.issue",
