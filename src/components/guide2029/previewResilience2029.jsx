@@ -33,11 +33,11 @@ export const SCENARIOS = [
     },
   },
   {
-    id: "redesign", name: "החלפת עיצוב", at: "/2029", lesson: () => GEMATRIA,
-    views: [["before", "לפני"], ["after", "אחרי העיצוב"]],
+    id: "redesign", name: "עיצוב חדר מחדש", at: "/2029/calculator", lesson: () => LESSONS.gematria,
+    views: [["before", "החדר היום"], ["after", "אחרי עיצוב מחדש"]],
     note: {
-      before: "העיצוב הנוכחי של הסרגל.",
-      after: "הסרגל קיבל צורה אחרת, הסגנון הישן הוסר והכפתור נקרא עכשיו ״מחשבון״. סימן התפקיד נשאר, ולכן ההדרכה מוצאת אותו וקוראת לו בשמו החדש. אין מה לעדכן.",
+      before: "חדר המחשבון כמו שהוא. עברו על הצעדים בכפתור ״הבא״.",
+      after: "החדר קיבל אור אחר, לוח השיטות עלה מעל שדה הכתיבה, השורות נפרסו אחרת, ולשדה ולשיטה יש מבנה חדש. ההדרכה נשארה על אותם שני תפקידים, ולבשה את אור החדר. אין צעד שצריך לכתוב מחדש.",
     },
   },
   {
@@ -66,25 +66,33 @@ export const SCENARIOS = [
 const textNode = (node, text) => [...node.childNodes].find(n => n.nodeType === 3 && n.nodeValue.trim() === text)
   || [...node.children].map(child => textNode(child, text)).find(Boolean);
 
-// A screen-only redesign: new shape, the old styling hook removed, a new word on the button, the identity mark kept.
+// A screen-only redesign of one room: another palace light, another layout, and two controls rebuilt (new id, the old
+// styling hooks gone) that keep only their role mark. Everything is restored when the scenario closes.
+const REBUILT = [
+  ["calculator.input", "#calculator-pro-input", "id"],
+  ["calculator.method.regular", "button.chip[data-calc-cp='meth'][data-m='רגיל']", "data-calc-cp"],
+];
 function redesign() {
-  let undo = null;
+  const undo = new Map();
   const apply = () => {
-    const button = document.querySelector(".sod29-command-island .sod29-dock-gimatria");
-    if (!button) return;
-    const words = textNode(button, "גימטריה");
-    button.setAttribute("data-action-id", "gematria.open");
-    button.classList.remove("sod29-dock-gimatria");
-    if (words) words.nodeValue = "מחשבון";
-    undo = () => {
-      button.removeAttribute("data-action-id");
-      button.classList.add("sod29-dock-gimatria");
-      if (words) words.nodeValue = "גימטריה";
-    };
+    for (const [role, selector, hook] of REBUILT) {
+      const node = document.querySelector(selector);
+      if (!node) continue;
+      const value = node.getAttribute(hook);
+      node.setAttribute("data-action-id", role);
+      node.removeAttribute(hook);
+      undo.set(node, () => { node.setAttribute(hook, value); node.removeAttribute("data-action-id"); });
+    }
+    const frame = document.querySelector(".sod29-root");
+    if (frame && frame.dataset.room !== "study") {
+      const was = frame.dataset.room;
+      frame.dataset.room = "study"; // a room light that already exists in the palace
+      undo.set(frame, () => { if (was) frame.dataset.room = was; else delete frame.dataset.room; });
+    }
   };
   apply();
   const timer = window.setInterval(apply, 300);
-  return () => { window.clearInterval(timer); undo?.(); };
+  return () => { window.clearInterval(timer); undo.forEach(restore => restore()); };
 }
 
 export function useResilienceLab(initial) {
@@ -123,6 +131,8 @@ export function useResilienceLab(initial) {
 export function ResilienceLab({ lab }) {
   const { scenario, view } = lab;
   const [open, setOpen] = useState(true);
+  const [step, setStep] = useState(0);
+  useEffect(() => setStep(0), [scenario?.id, view]);
   const [host, setHost] = useState(null);
   // every screen has its own frame root (it carries the theme), so follow it across navigation
   useEffect(() => {
@@ -142,7 +152,7 @@ export function ResilienceLab({ lab }) {
         <button type="button" className="r29-btn is-icon is-quiet" aria-label="סיום ההדמיה" onClick={lab.close}>✕</button>
       </header>
       <div className="r29-btn-group" role="group" aria-label="מצב ההדמיה">
-        {scenario.views.map(([id, label]) => <button key={id} type="button" className={`r29-btn ${id === view ? "is-primary" : "is-quiet"}`}
+        {scenario.views.map(([id, label]) => <button key={id} type="button" className={`r29-btn ${id === view ? "is-gold" : "is-quiet"}`}
           aria-pressed={id === view} onClick={() => lab.setView(id)}>{label}</button>)}
       </div>
       {open ? <div role="status">
@@ -151,8 +161,8 @@ export function ResilienceLab({ lab }) {
         {scenario.done?.(view) ? <p>{scenario.done(view)}</p> : null}
       </div> : null}
     </section>
-    <Companion2029 key={`${scenario.id}-${view}`} lesson={scenario.lesson(view)} index={0} paused={false}
-      onIndex={() => {}} onGo={() => {}} onPause={lab.close} onResume={() => {}} onClose={lab.close} onDone={lab.close} />
+    <Companion2029 key={`${scenario.id}-${view}`} lesson={scenario.lesson(view)} index={Math.min(step, scenario.lesson(view).steps.length - 1)} paused={false}
+      onIndex={setStep} onGo={() => {}} onPause={lab.close} onResume={() => {}} onClose={lab.close} onDone={lab.close} />
   </>, host);
 }
 

@@ -1,5 +1,15 @@
-/* Royal knowledge & guidance (337). Semantic 2029 tokens only (--s29-*, --r29-*): Day, Parchment and Night follow the frame.
-   One signature: letter stones whose threads meet in the number. Everything around it stays open and quiet. */
+/* Royal knowledge & guidance (337). One signature: letter stones whose threads meet in the number; everything around it stays open and quiet.
+   The guidance owns NO colour, material or button look. It reads the royal shell (royalShell2029 / royalContinuity2029): --bg --panel --fg
+   --weak --gold --line, the room light --ink-light / --ink-deep and the material --paper12 --wash7 --metal7. So the theme (Night, Day,
+   Parchment), the room and Kingdom / Observatory reach it without a line here. The --s29 fallbacks serve only a frame without that shell. */
+.sod29-root{
+  --g29-bg:var(--bg,var(--s29-page));--g29-panel:var(--panel,var(--s29-panel));--g29-weak:var(--weak,var(--s29-muted));--g29-line:var(--line,var(--s29-line));
+  --g29-gold:var(--gold,var(--s29-brand-gold));--g29-room:var(--ink-deep,var(--s29-accent));--g29-light:var(--ink-light,var(--s29-accent-text));
+  --g29-metal:var(--metal7,color-mix(in srgb,var(--s29-brand-gold) 38%,transparent));--g29-material:var(--paper12,var(--s29-panel));
+  --g29-tone:var(--tone7,var(--s29-page));--g29-wash:var(--wash7,transparent);
+}
+/* the shared Royal family used inside the guidance (buttons, inputs, medals) takes the palace panel, muted ink and line */
+.sod29-root :is(.g29-gate,.g29-daf,.g29-companion,.g29-pill,.g29-more-section){--s29-panel:var(--g29-panel);--s29-panel-soft:var(--g29-panel);--s29-muted:var(--g29-weak);--s29-line:var(--g29-line)}
 
 .g29-has-gate>.start29-opening,.g29-has-gate>.start29-explain{display:none!important}
 .g29-host-root{position:static}
@@ -7,12 +17,12 @@
 .g29-gate,.g29-daf,.g29-companion,.g29-more-section{font-family:var(--s29-font-body,"Noto Sans Hebrew",sans-serif);color:var(--s29-ink)}
 .g29-gate{max-inline-size:980px;margin-inline:auto;padding:10px 4px 36px;position:relative;isolation:isolate}
 /* a reading veil over the palace backdrop, feathered on every side: open space, not a box */
-.g29-gate::before{content:"";position:absolute;z-index:-1;inset:-20px -48px 0;background:color-mix(in srgb,var(--s29-page) 84%,transparent);
+.g29-gate::before{content:"";position:absolute;z-index:-1;inset:-20px -48px 0;background:color-mix(in srgb,var(--g29-tone,var(--s29-page)) 80%,transparent);
   mask-image:linear-gradient(90deg,transparent,black 14%,black 86%,transparent),linear-gradient(180deg,transparent,black 160px,black calc(100% - 80px),transparent);mask-composite:intersect}
 @media (max-width:760px){.g29-gate::before{inset-inline:-32px;mask-image:linear-gradient(180deg,transparent,black 110px,black calc(100% - 60px),transparent);mask-composite:add}}
 .g29-gate h2,.g29-companion h2,.g29-more-section h2{font-family:var(--s29-font-display,Rubik,sans-serif);text-wrap:balance}
-.g29-gate a,.g29-daf a{color:var(--s29-accent-text)}
-.g29-gate :is(button,a,summary):focus-visible,.g29-companion button:focus-visible,.g29-daf :is(button,a):focus-visible,.g29-pill button:focus-visible{outline:2px solid var(--s29-raziel-violet,var(--s29-accent));outline-offset:3px;border-radius:10px}
+.g29-gate a:not(.r29-btn),.g29-daf a:not(.r29-btn){color:var(--g29-light,var(--s29-accent-text))}
+.g29-gate :is(button,a,summary):focus-visible,.g29-companion button:focus-visible,.g29-daf :is(button,a):focus-visible,.g29-pill button:focus-visible{outline:2px solid var(--s29-focus-ring,var(--g29-gold,var(--s29-accent)));outline-offset:3px;border-radius:10px}
 .g29-hint{font-size:var(--s29-type-small,14px);color:var(--s29-muted);text-align:center;margin-block:8px}
 .g29-center{text-align:center}
 .g29-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-block:12px}
@@ -26,6 +36,8 @@
 .g29-doors{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin-block:4px 14px}
 .g29-doors a{display:grid;justify-items:center;align-content:start;gap:2px;min-block-size:52px;padding:14px 6px 8px;text-decoration:none;color:var(--s29-ink)!important;border-block-start:2px solid color-mix(in srgb,var(--r29-gold) 30%,transparent);border-radius:46% 46% 0 0/26px 26px 0 0;transition:background .25s,border-color .25s}
 .g29-doors b{font:700 var(--s29-type-ui,16px)/1.3 var(--s29-font-display,Rubik,sans-serif)}
+.g29-doors .r29-medal{--r29-medal:34px;--r29-hue:var(--r29-gold);margin-block-end:4px}
+.g29-doors a[aria-current="page"] .r29-medal{--r29-hue:var(--g29-light,var(--r29-sapphire))}
 .g29-doors span{font-size:var(--s29-type-micro,13px);color:var(--s29-muted);line-height:1.4;text-align:center}
 .g29-doors a[aria-current="page"]{border-block-start-color:var(--r29-gold);background:radial-gradient(90% 100% at 50% 0,color-mix(in srgb,var(--r29-gold) 20%,transparent),transparent 72%)}
 .g29-doors a[aria-current="page"] b{color:var(--r29-gold-ink)}
@@ -38,7 +50,7 @@
 .g29-letter{fill:var(--s29-ink);font:700 24px var(--s29-font-display,Rubik,sans-serif)}
 .g29-phrase{fill:var(--s29-ink);font:700 22px var(--s29-font-display,Rubik,sans-serif);direction:rtl;unicode-bidi:plaintext}
 .g29-value{fill:var(--r29-gold-ink);font:600 13px var(--s29-font-numeric,"IBM Plex Mono",monospace)}
-.g29-thread{fill:none;stroke:color-mix(in srgb,var(--r29-azure) 58%,transparent);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
+.g29-thread{fill:none;stroke:color-mix(in srgb,var(--g29-light,var(--r29-azure)) 62%,transparent);stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0}
 .g29-thread.is-bottom{stroke:color-mix(in srgb,var(--r29-teal) 62%,transparent)}
 .g29-sum circle{fill:color-mix(in srgb,var(--r29-gold) 18%,var(--s29-panel));stroke:var(--r29-gold);stroke-width:1.8;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--r29-gold) 60%,transparent))}
 .g29-sum text{fill:var(--r29-gold-ink);font:700 34px var(--s29-font-numeric,"IBM Plex Mono",monospace)}
@@ -103,9 +115,9 @@
 
 /* lenses: five words, one at a time */
 .g29-lens-row{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 6px}
-.g29-lens{min-block-size:44px;padding:0 12px;background:none;border:0;border-block-end:2px solid color-mix(in srgb,var(--r29-azure) 34%,transparent);color:var(--s29-ink);font:700 var(--s29-type-ui,15px) var(--s29-font-ui,inherit);cursor:pointer}
+.g29-lens{min-block-size:44px;padding:0 12px;background:none;border:0;border-block-end:2px solid var(--g29-metal,color-mix(in srgb,var(--r29-gold) 34%,transparent));color:var(--s29-ink);font:700 var(--s29-type-ui,15px) var(--s29-font-ui,inherit);cursor:pointer}
 .g29-lens[aria-expanded="true"]{border-block-end-color:var(--r29-gold);color:var(--r29-gold-ink);background:radial-gradient(80% 100% at 50% 100%,color-mix(in srgb,var(--r29-gold) 22%,transparent),transparent 80%)}
-.g29-lens-text{margin:10px auto;max-inline-size:32rem;padding-inline-start:14px;border-inline-start:3px solid var(--r29-azure);font-size:var(--s29-type-small,15px);line-height:1.65;text-align:start}
+.g29-lens-text{margin:10px auto;max-inline-size:32rem;padding-inline-start:14px;border-inline-start:3px solid var(--g29-light,var(--r29-azure));font-size:var(--s29-type-small,15px);line-height:1.65;text-align:start}
 .g29-lens-text p{margin:4px 0}
 .g29-quote{color:var(--r29-gold-ink);font-weight:700}
 .g29-lens-text a{display:inline-flex;align-items:center;min-block-size:44px}
@@ -115,7 +127,7 @@
 .g29-raziel-halo{display:grid;place-items:center;block-size:170px;background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--s29-raziel-violet) 42%,transparent),transparent 100%)}
 .g29-raziel-say{font:700 clamp(1.4rem,5.4vw,2rem)/1.45 var(--s29-font-display,Rubik,sans-serif);margin:4px 0 16px}
 .g29-raziel-choices{display:grid;gap:8px;max-inline-size:26rem;margin-inline:auto}
-.g29-raziel-reply{margin-block-start:18px;padding-block-start:14px;border-block-start:1px solid color-mix(in srgb,var(--s29-raziel-violet) 45%,transparent);line-height:1.7}
+.g29-raziel-reply{margin-block-start:18px;padding-block-start:14px;border-block-start:1px solid var(--g29-metal,color-mix(in srgb,var(--r29-gold) 38%,transparent));line-height:1.7}
 @media (prefers-reduced-motion:no-preference){.g29-raziel-reply{animation:g29-turn .4s ease both}}
 .g29-presence{overflow:visible}
 .g29-presence-ring{fill:none;stroke:color-mix(in srgb,var(--s29-raziel-violet) 80%,transparent);stroke-width:1.2;stroke-dasharray:3 5}
@@ -130,21 +142,21 @@
 .g29-threads ellipse,.g29-threads line{fill:none;stroke:color-mix(in srgb,var(--r29-gold) 30%,transparent);stroke-width:1;vector-effect:non-scaling-stroke}
 .g29-threads ellipse{stroke-dasharray:2 6}
 .g29-threads line[data-lit="true"]{stroke:var(--r29-gold);stroke-width:2.2}
-.g29-heart{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;display:grid;place-items:center;align-content:center;gap:2px;inline-size:clamp(108px,19%,156px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--r29-gold) 34%,var(--s29-page)),var(--s29-page) 72%);text-align:center}
+.g29-heart{position:absolute;inset:50% auto auto 50%;translate:-50% -50%;display:grid;place-items:center;align-content:center;gap:2px;inline-size:clamp(108px,19%,156px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--r29-gold) 30%,var(--g29-bg,var(--s29-page))),var(--g29-bg,var(--s29-page)) 72%);box-shadow:0 0 0 1px var(--g29-metal,transparent);text-align:center}
 .g29-heart b{font:700 clamp(1.9rem,4vw,2.8rem)/1 var(--s29-font-numeric,"IBM Plex Mono",monospace);color:var(--r29-gold-ink)}
 .g29-heart span{font-size:var(--s29-type-micro,13px);color:var(--s29-ink)}
 .g29-sky ul{list-style:none;margin:0;padding:0}
 .g29-sky li{position:absolute;translate:-50% -50%}
-.g29-sky button{--g29-hue:var(--r29-gold);display:grid;justify-items:center;gap:3px;min-block-size:44px;min-inline-size:132px;padding:4px 6px;background:none;border:0;cursor:pointer;color:var(--s29-ink);font-family:var(--s29-font-display,Rubik,sans-serif)}
+.g29-sky button{--g29-hue:var(--g29-gold,var(--r29-gold));display:grid;justify-items:center;gap:3px;min-block-size:44px;min-inline-size:132px;padding:4px 6px;background:none;border:0;cursor:pointer;color:var(--s29-ink);font-family:var(--s29-font-display,Rubik,sans-serif)}
 .g29-sky button[data-hue="teal"]{--g29-hue:var(--r29-teal)}
 .g29-sky button[data-hue="violet"]{--g29-hue:var(--r29-violet)}
 .g29-sky button[data-hue="amber"]{--g29-hue:var(--r29-amber)}
 .g29-sky button[data-hue="azure"]{--g29-hue:var(--r29-azure)}
 .g29-sky button[data-hue="rose"]{--g29-hue:var(--r29-rose)}
 .g29-sky button[data-hue="sapphire"]{--g29-hue:var(--r29-sapphire)}
-.g29-sky i{inline-size:22px;block-size:22px;border-radius:50%;border:2px solid var(--g29-hue);background:radial-gradient(circle,color-mix(in srgb,var(--g29-hue) 30%,transparent),var(--s29-page) 70%);box-shadow:0 0 14px color-mix(in srgb,var(--g29-hue) 55%,transparent);transition:scale .2s}
-.g29-sky button[data-seen="true"] i{background:var(--g29-hue)}
-.g29-sky button:hover i,.g29-sky button[aria-expanded="true"] i{scale:1.3}
+.g29-sky .r29-medal{--r29-medal:38px;--r29-hue:var(--g29-hue);transition:scale .2s}
+.g29-sky button[data-seen="true"] .r29-medal{color:var(--g29-fg-on,var(--s29-ink));background:radial-gradient(circle at 50% 28%,color-mix(in srgb,var(--g29-hue) 62%,var(--s29-panel)),color-mix(in srgb,var(--g29-hue) 26%,var(--s29-panel)) 72%)}
+.g29-sky button:hover .r29-medal,.g29-sky button[aria-expanded="true"] .r29-medal{scale:1.18}
 .g29-sky button[aria-expanded="true"] span{color:var(--r29-gold-ink)}
 .g29-sky span{font-weight:700;font-size:var(--s29-type-ui,16px);white-space:nowrap}
 .g29-sky small{font:400 var(--s29-type-micro,13px)/1.35 var(--s29-font-body,sans-serif);color:var(--s29-muted)}
@@ -162,7 +174,7 @@
   .g29-sky ul::before{content:"";position:absolute;inset-block:22px;inset-inline-start:14px;inline-size:2px;background:linear-gradient(var(--r29-gold),var(--r29-violet),var(--r29-teal),var(--r29-sapphire));opacity:.55}
   .g29-sky li{position:static;translate:none}
   .g29-sky button{grid-template-columns:auto 1fr;justify-items:start;align-items:center;column-gap:14px;inline-size:100%;min-block-size:52px;text-align:start;padding-inline:0}
-  .g29-sky i{grid-row:span 2;position:relative;z-index:1}
+  .g29-sky .r29-medal{grid-row:span 2;position:relative;z-index:1}
 }
 
 /* FAQ, glossary, collection */
@@ -189,36 +201,41 @@
 .g29-daf{margin-block:8px;border-block-start:1px solid color-mix(in srgb,var(--r29-gold,var(--s29-brand-gold)) 40%,transparent);padding-block-start:8px;font-size:var(--s29-type-small,15px);line-height:1.6}
 .g29-daf h3{margin:10px 0 4px;font:700 var(--s29-type-ui,15px) var(--s29-font-display,Rubik,sans-serif);color:var(--s29-ink)}
 .g29-daf ul{margin:0;padding-inline-start:18px}
-.g29-daf-what{margin:0;font-weight:600}
+.g29-daf-what{display:flex;align-items:center;gap:12px;margin:0;font-weight:600}
+.g29-daf .r29-medal{--r29-medal:38px;--r29-hue:var(--g29-light,var(--r29-sapphire))}
 .g29-daf .g29-lens-row{justify-content:flex-start}
 .g29-note{margin:8px 0;color:var(--s29-muted)}
 .g29-daf-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-block-start:10px}
 .g29-more{display:inline-flex;align-items:center;min-block-size:44px;font-weight:600}
 
 /* lessons list (עוד, רזיאל) */
-.g29-more-section{margin-block:12px;padding-block-start:10px;border-block-start:1px solid color-mix(in srgb,var(--s29-raziel-violet) 45%,transparent)}
+.g29-more-section{margin-block:12px;padding-block-start:10px;border-block-start:1px solid var(--g29-metal,color-mix(in srgb,var(--r29-gold) 38%,transparent))}
 .g29-more-section h2{display:flex;align-items:center;gap:8px;margin:0;font-size:var(--s29-type-lead,19px)}
 .g29-more-section p{margin:4px 0 8px;color:var(--s29-muted);font-size:var(--s29-type-small,14px)}
+.g29-more-room>summary{display:flex;align-items:center;min-block-size:44px;cursor:pointer;font-weight:700}
+.g29-more-room .g29-daf{margin-block:0 8px}
 .g29-lesson-list{list-style:none;margin:0;padding:0;text-align:start}
-.g29-lesson-list li{border-block-end:1px solid color-mix(in srgb,var(--s29-raziel-violet) 28%,transparent)}
+.g29-lesson-list li{border-block-end:1px solid var(--g29-metal,color-mix(in srgb,var(--r29-gold) 28%,transparent))}
 .g29-lesson{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;inline-size:100%;min-block-size:52px;padding:6px 2px;background:none;border:0;color:var(--s29-ink);text-align:start;cursor:pointer}
-.g29-lesson::before{content:"";grid-row:span 2;inline-size:10px;block-size:10px;rotate:45deg;border:1.5px solid var(--s29-raziel-violet)}
-.g29-lesson[data-status="done"]::before{background:var(--s29-raziel-violet)}
-.g29-lesson[data-status="active"]::before,.g29-lesson[data-status="paused"]::before{background:var(--s29-brand-gold);border-color:var(--s29-brand-gold)}
+.g29-lesson .r29-medal{grid-row:span 2;--r29-medal:36px;--r29-hue:var(--r29-sapphire)}
+.g29-lesson[data-status="done"] .r29-medal{--r29-hue:var(--r29-teal)}
+.g29-lesson[data-status="active"] .r29-medal,.g29-lesson[data-status="paused"] .r29-medal{--r29-hue:var(--r29-gold)}
+.g29-lesson:disabled{cursor:default;opacity:.62}
 .g29-lesson-name{font:700 var(--s29-type-ui,16px) var(--s29-font-display,Rubik,sans-serif)}
 .g29-lesson-about{font-size:var(--s29-type-micro,13px);color:var(--s29-muted)}
 
 /* the companion: a light on the screen and a small guide, never a blocker */
 .g29-probe{position:fixed;inset-block-start:0;left:0;inline-size:0;block-size:0;pointer-events:none}
-.g29-light{position:fixed;z-index:58;pointer-events:none;border-radius:16px;border:2px solid var(--s29-raziel-violet);box-shadow:0 0 0 200vmax color-mix(in srgb,var(--s29-raziel-indigo) 26%,transparent),0 0 26px 6px color-mix(in srgb,var(--s29-raziel-violet) 60%,transparent),inset 0 0 18px color-mix(in srgb,var(--s29-raziel-blue) 36%,transparent)}
+.g29-light{position:fixed;z-index:58;pointer-events:none;border-radius:16px;border:2px solid var(--g29-gold,var(--s29-brand-gold));box-shadow:0 0 0 200vmax color-mix(in srgb,var(--g29-bg,var(--s29-page)) 46%,transparent),0 0 24px 5px color-mix(in srgb,var(--g29-light,var(--s29-accent)) 58%,transparent),inset 0 0 14px color-mix(in srgb,var(--g29-gold,var(--s29-brand-gold)) 34%,transparent)}
 /* on day and parchment the veil stays faint, so the rest of the screen remains readable */
-.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .g29-light{box-shadow:0 0 0 200vmax color-mix(in srgb,var(--s29-raziel-indigo) 10%,transparent),0 0 22px 5px color-mix(in srgb,var(--s29-raziel-violet) 45%,transparent)}
+.sod29-root:is([data-frame-theme-preset="light"],[data-frame-theme-preset="parchment"]) .g29-light{box-shadow:0 0 0 200vmax color-mix(in srgb,var(--g29-room,var(--s29-accent)) 12%,transparent),0 0 20px 4px color-mix(in srgb,var(--g29-gold,var(--s29-brand-gold)) 46%,transparent)}
 @media (prefers-reduced-motion:no-preference){.g29-light{transition:inset-block-start .25s,left .25s,inline-size .25s,block-size .25s}}
-.g29-companion{position:fixed;z-index:60;inset-block-end:18px;inset-inline-start:18px;inline-size:min(370px,calc(100vw - 16px));max-block-size:min(70vh,560px);overflow:auto;padding:10px 16px 14px;border-radius:22px;background:linear-gradient(170deg,color-mix(in srgb,var(--s29-raziel-indigo) 30%,var(--s29-panel)),var(--s29-panel) 62%);border:1px solid color-mix(in srgb,var(--s29-raziel-violet) 60%,transparent);box-shadow:0 18px 50px -14px color-mix(in srgb,var(--s29-page) 70%,transparent),0 0 30px -8px color-mix(in srgb,var(--s29-raziel-violet) 80%,transparent)}
+.g29-companion{position:fixed;z-index:60;inset-block-end:18px;inset-inline-start:18px;inline-size:min(370px,calc(100vw - 16px));max-block-size:min(70vh,560px);overflow:auto;padding:10px 16px 14px;border-radius:22px;background:linear-gradient(155deg,var(--g29-wash,transparent),transparent 34%),var(--g29-material,var(--s29-panel));border:1px solid var(--g29-metal,color-mix(in srgb,var(--s29-brand-gold) 38%,transparent));box-shadow:0 18px 50px -14px color-mix(in srgb,var(--g29-bg,var(--s29-page)) 70%,transparent),0 0 30px -10px color-mix(in srgb,var(--g29-light,var(--s29-accent)) 62%,transparent)}
 .g29-companion header{display:flex;align-items:center;gap:8px}
-.g29-companion-lesson{flex:1;font-size:var(--s29-type-micro,13px);color:var(--s29-ink)}
+.g29-companion-lesson{flex:1;display:flex;align-items:center;gap:6px;font-size:var(--s29-type-micro,13px);color:var(--s29-ink)}
+.g29-companion-lesson .sod29-ui-icon{flex:none;inline-size:18px;block-size:18px;color:var(--g29-gold,var(--s29-brand-gold))}
 .g29-companion-x,.g29-pill-close{inline-size:44px;block-size:44px;background:none;border:0;color:var(--s29-muted);cursor:pointer;font-size:16px}
-.g29-companion h2{margin:2px 0;font-size:var(--s29-type-lead,19px);line-height:1.3}
+.g29-companion h2{margin:2px 0;font-size:var(--s29-type-lead,19px);line-height:1.3;color:var(--s29-ink)}
 .g29-companion p{margin:4px 0 8px;line-height:1.6;font-size:var(--s29-type-small,15px)}
 .g29-companion-ok{color:var(--s29-discovery);font-weight:700}
 .g29-companion-wait{color:var(--s29-muted)}
@@ -226,13 +243,13 @@
 .g29-beads li{flex:1}
 .g29-beads button{display:block;inline-size:100%;block-size:44px;margin-block:-8px;padding:0;background:none;border:0;cursor:pointer;position:relative}
 .g29-beads i{position:absolute;inset-inline:2px;inset-block-start:20px;block-size:4px;border-radius:4px;background:color-mix(in srgb,var(--s29-ink) 16%,transparent)}
-.g29-beads [data-done="true"]>i{background:var(--s29-raziel-violet)}
-.g29-beads [aria-current="step"]>i{background:var(--s29-brand-gold)}
+.g29-beads [data-done="true"]>i{background:color-mix(in srgb,var(--g29-gold,var(--s29-brand-gold)) 56%,transparent)}
+.g29-beads [aria-current="step"]>i{background:var(--g29-gold,var(--s29-brand-gold));block-size:6px;inset-block-start:19px}
 .g29-companion-actions{display:flex;flex-wrap:wrap;gap:6px}
 .g29-companion-actions .r29-btn{padding:0 14px}
-.g29-companion-actions .is-primary{flex:1 1 5rem}
+.g29-companion-actions .is-gold{flex:1 1 5rem}
 .g29-companion-actions .r29-btn{font-size:14px}
-.g29-pill{position:fixed;z-index:60;inset-block-end:18px;inset-inline-start:12px;display:flex;align-items:center;max-inline-size:calc(100vw - 24px);border-radius:999px;background:var(--s29-panel);border:1px solid color-mix(in srgb,var(--s29-raziel-violet) 60%,transparent);box-shadow:0 12px 30px -12px color-mix(in srgb,var(--s29-page) 80%,transparent)}
+.g29-pill{position:fixed;z-index:60;inset-block-end:18px;inset-inline-start:12px;display:flex;align-items:center;max-inline-size:calc(100vw - 24px);border-radius:999px;background:linear-gradient(155deg,var(--g29-wash,transparent),transparent 50%),var(--g29-material,var(--s29-panel));border:1px solid var(--g29-metal,color-mix(in srgb,var(--s29-brand-gold) 38%,transparent));box-shadow:0 12px 30px -12px color-mix(in srgb,var(--g29-bg,var(--s29-page)) 80%,transparent)}
 .g29-pill-resume{display:flex;align-items:center;gap:8px;min-block-size:48px;padding:0 14px;background:none;border:0;color:var(--s29-ink);font:600 var(--s29-type-small,14px) var(--s29-font-ui,inherit);cursor:pointer;text-align:start}
 @media (max-width:980px){
   .g29-companion,.g29-pill{inset-block-end:var(--s29-island-clearance,96px)}
@@ -243,6 +260,17 @@
   .g29-ribbon span{font-size:0}
   .g29-ribbon [aria-current="page"] span{font-size:var(--s29-type-micro,13px);white-space:nowrap}
 }
+/* Observatory (מצפה): the same roles, quieter material. No glow, flat surfaces, tighter corners. */
+html[data-experience-2029="observatory"] :is(.g29-companion,.g29-pill){background:var(--g29-panel,var(--s29-panel));box-shadow:var(--r29-shadow,none)}
+html[data-experience-2029="observatory"] .g29-companion{border-radius:var(--r29-radius,12px)}
+html[data-experience-2029="observatory"] .sod29-root .g29-light{box-shadow:0 0 0 200vmax color-mix(in srgb,var(--g29-bg,var(--s29-page)) 30%,transparent)}
+html[data-experience-2029="observatory"] :is(.g29-sum circle,.g29-equation strong){filter:none;text-shadow:none}
+html[data-experience-2029="observatory"] :is(.g29-raziel-halo,.g29-doors a[aria-current="page"],.g29-layers li[data-lit="true"]){background:none}
+html[data-experience-2029="observatory"] .g29-ribbon [aria-current="page"] i{box-shadow:none}
+/* «ניגודיות» / «משטחים אטומים» of the palace */
+html:is([data-s29-opaque],[data-s29-contrast]) :is(.g29-companion,.g29-pill){background:var(--g29-bg,var(--s29-page))}
+html:is([data-s29-opaque],[data-s29-contrast]) .g29-gate::before{background:var(--g29-bg,var(--s29-page));mask-image:none}
+
 @media (forced-colors:active){
   .g29-stone,.g29-sum circle{stroke:CanvasText;fill:Canvas}
   .g29-letter,.g29-value,.g29-sum text,.g29-phrase{fill:CanvasText}
@@ -267,6 +295,11 @@
 .g29-shots figcaption{text-align:center;font-size:var(--s29-type-micro,13px);color:var(--s29-muted);margin-block-end:4px}
 .g29-shot{block-size:70vh;overflow:auto;border:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent);border-radius:14px}
 .g29-shot img{display:block;inline-size:100%;block-size:auto}
+
+/* «מה זה?» is one of the three entrances, so the panel that carries the daf wears the same palace material. */
+.sod29-root .r29-palace-disclosure[data-open="true"]:has(.g29-daf),.sod29-root .sod29-learn-mark-disclosure:has(.g29-daf){
+  --s29-panel:var(--g29-panel);--s29-panel-soft:var(--g29-panel);--s29-muted:var(--g29-weak);--s29-line:var(--g29-line);
+  background:linear-gradient(155deg,var(--g29-wash,transparent),transparent 34%),var(--g29-material,var(--s29-panel));border-color:var(--g29-metal,var(--s29-line))}
 
 /* The product sizes «מה זה?» from its heading row (height: calc(100% - 50px)), which collapses it on short headings.
    Scoped to panels that carry the guidance page; the one-line fix in royalIntro2029.css is in the integration package. */

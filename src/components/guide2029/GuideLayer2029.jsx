@@ -142,6 +142,8 @@ export default function GuideLayer2029({ extraDoors, muted = false }) {
     {hosts.daf && room ? createPortal(<Daf2029 room={room} start={start} />, hosts.daf) : null}
     {hosts.more ? createPortal(<section className="r29 g29-more-section" dir="rtl" aria-labelledby="g29-more-title">
       <h2 id="g29-more-title"><Presence size={24} /> הדרכה</h2>
+      {/* rooms without their own «מה זה?» button (the community, the life journey) still get the same daf here */}
+      {room ? <details className="g29-more-room"><summary>מה זה? {room.name}</summary><Daf2029 room={room} start={start} /></details> : null}
       <p>בחרו מה תרצו ללמוד. אאיר לכם את המקום על המסך.</p>
       <LessonList2029 start={start} />
       <a className="g29-more" href="/start" data-guide-link>כאן מתחילים</a>

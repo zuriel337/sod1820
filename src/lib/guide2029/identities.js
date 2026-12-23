@@ -36,6 +36,7 @@ const LIBRARY = `${P}/PublicLibraryContinuity2029Page.jsx`;
 const ELS = `${X}/ElsNativeClassic2029.jsx`;
 const HALL = "src/components/heichal/royal20/Hall.jsx";
 const GATE = "src/components/guide2029/Gate2029.jsx";
+const COMMUNITY = "src/components/community2029/CommunityLive2029.jsx";
 
 const CONTENT = [
   content("frame.island", "סרגל הארמון", [`${X}/SystemFrame2029.jsx`], [".sod29-command-island"]),
@@ -59,6 +60,10 @@ const CONTENT = [
   content("books.card.ahavat", "אהבת תורה", ["src/components/books2029/BooksLibraryCards2029.jsx"], ["#books29-card-ahavat-title"], { flag: "lock_books" }),
   content("heichal.wings", "אגפי ההיכל", [HALL], ["#hall21", "[data-wing]"], { flag: "lock_heichal" }),
   content("heichal.search", "חיפוש בהיכל", [HALL], [".find21 input"], { flag: "lock_heichal" }),
+  content("community.stories", "סטורי אור הגאולה", [`${X}/OrGeulaSourceShortcut2029.jsx`], [".og29-rail"]),
+  content("community.search", "חיפוש בשיחות", [COMMUNITY], [".sod29-community-search"]),
+  content("community.sort", "סדר השיחות", [COMMUNITY], [".sod29-community-stream-sort"]),
+  content("community.feed", "השיחות", [COMMUNITY], [".sod29-community-feed-controls", ".sod29-community-main"]),
   content("world.findings", "אוצר המלוכה", ["src/components/research/WorldOrbitFindings2029.jsx"], [".sod29-treasury-title"], { flag: "lock_world" }),
 ];
 

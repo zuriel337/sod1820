@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { cleanHebrew } from "../../lib/guide2029/letters.js";
 import { parseRef } from "../../lib/guide2029/identities.js";
 import { findTarget, labelOf, placeholdersOf, renderCopy } from "../../lib/guide2029/resolve.js";
@@ -156,7 +157,7 @@ export default function Companion2029({ lesson, index, paused, onGo, onIndex, on
     <section ref={panel} className="r29 g29-companion" data-guide-layer dir="rtl" role="region" aria-label="הדרכה עם רזיאל">
       <header>
         <Presence />
-        <span className="g29-companion-lesson">רזיאל מדריך: {lesson.name}</span>
+        <span className="g29-companion-lesson"><NavigationIcon2029 name={lesson.icon} size={18} />רזיאל מדריך: {lesson.name}</span>
         <button type="button" className="g29-companion-x" onClick={onClose} aria-label="סגירת ההדרכה">✕</button>
       </header>
       <ol className="g29-beads" aria-label={`צעד ${index + 1} מתוך ${lesson.steps.length}`}>
@@ -174,7 +175,7 @@ export default function Companion2029({ lesson, index, paused, onGo, onIndex, on
         {!shut && step.target && !node ? <p className="g29-companion-wait">המקום שאאיר עדיין נטען, או שהוא אינו במסך הזה. אפשר להמשיך.</p> : null}
       </div>
       <div className="g29-companion-actions">
-        <button type="button" className="r29-btn is-primary" onClick={next}>
+        <button type="button" className="r29-btn is-gold" onClick={next}>
           {shut ? "דלגו על הצעד" : step.go ? "לשם" : last ? "סיום" : step.ready && !ready ? "דלגו על הצעד" : "הבא"}
         </button>
         {node && !shut ? <button type="button" className="r29-btn is-quiet" onClick={point}>הראו לי</button> : null}

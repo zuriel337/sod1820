@@ -70,21 +70,21 @@ const KNOWN = ["start", "2029", "gematria", "number", "community", "research", "
 
 export const ROOMS = Object.freeze([
   {
-    id: "start", name: "שער ההיכרות", match: p => p === "/start",
+    id: "start", icon: "door", name: "שער ההיכרות", match: p => p === "/start",
     whatIs: "כאן מתחילים. מסע קצר מהשאלה הראשונה ועד לגילוי הראשון שלכם.",
     do: ["לעבור על המסע בקצב שלכם", "לדלג לשער שמסקרן אתכם", "לנסות מילה משלכם"],
     lesson: "first", lenses: ["gematria"],
     next: [["מחשבון הגימטריה", "/2029/calculator"], ["דף המספר 1820", "/number/1820"]],
   },
   {
-    id: "home", name: "דף הבית", match: p => p === "/" || p === "/2029",
+    id: "home", icon: "home", name: "דף הבית", match: p => p === "/" || p === "/2029",
     whatIs: "החזית של סוד 1820: מה חדש, מה נגלה, ושערים לכל אגפי הארמון.",
     do: ["לחפש מילה או מספר", "לקרוא את הגילויים האחרונים", "להיכנס לאחד השערים"],
     lesson: "first", lenses: ["fact", "reading"],
     next: [["כאן מתחילים", "/start"], ["זרם המציאות", "/reality"]],
   },
   {
-    id: "calculator", name: "מחשבון הגימטריה", match: p => ["/2029/calculator", "/gematria", "/2029/gematria", "/research", "/community/calculator", "/2029/gematria/viral"].includes(p),
+    id: "calculator", icon: "calculator", name: "מחשבון הגימטריה", match: p => ["/2029/calculator", "/gematria", "/2029/gematria", "/research", "/community/calculator", "/2029/gematria/viral"].includes(p),
     whatIs: "כותבים מילה, שם או ביטוי ורואים את ערכו. לצד הערך מוצגים ביטויים ששווים לו.",
     do: ["לכתוב את השם שלכם", "להחליף שיטת חישוב", "לעבור לדף המספר של התוצאה"],
     lesson: "gematria", lenses: ["gematria", "parallel"],
@@ -92,7 +92,7 @@ export const ROOMS = Object.freeze([
     next: [["מה זה שיטת חישוב", POSTS.methods.href], ["בית המדרש לשיטות", "/beit-midrash"]],
   },
   {
-    id: "number", flag: "lock_number", name: "דף המספר", match: p => /^\/(2029\/)?number\/\d+$/.test(p),
+    id: "number", flag: "lock_number", icon: "number", name: "דף המספר", match: p => /^\/(2029\/)?number\/\d+$/.test(p),
     whatIs: "כל מה שהאתר יודע על מספר אחד: ביטויים שווים, שיטות חישוב, פסוקים, פוסטים וקשרים.",
     do: ["לבחור ביטוי מתוך הרשימה", "לפתוח את כל שיטות החישוב", "לקרוא את הפוסטים שעוסקים במספר"],
     lesson: "number", lenses: ["gematria", "fact", "reading"],
@@ -100,7 +100,7 @@ export const ROOMS = Object.freeze([
     next: [["מחשבון הגימטריה", "/2029/calculator"], ["הפוסט על 1820", POSTS.boundary.href]],
   },
   {
-    id: "code", flag: "lock_els", name: "הצופן התנ״כי", match: under("/code"),
+    id: "code", flag: "lock_els", icon: "cipher", name: "הצופן התנ״כי", match: under("/code"),
     whatIs: "חיפוש מילים בדילוג קבוע של אותיות בתורה. התוצאה מוצגת כמטריצה: טבלת אותיות שבה המילה מתיישרת.",
     do: ["לחפש מונח", "לעבור בין המופעים", "לקרוא את הפסוקים שבתוך המטריצה"],
     lesson: "cipher", lenses: ["cipher", "reading"],
@@ -108,42 +108,42 @@ export const ROOMS = Object.freeze([
     next: [["מהו צופן", POSTS.cipher.href], ["ספריית הצפנים", "/codes"]],
   },
   {
-    id: "codes", name: "ספריית הצפנים", match: under("/codes"),
+    id: "codes", icon: "cipher", name: "ספריית הצפנים", match: under("/codes"),
     whatIs: "צפנים שנשמרו ופורסמו, כל אחד עם המטריצה וההסבר שלו.",
     do: ["לפתוח צופן ולקרוא את ההסבר", "לחפש את אותו מונח בעצמכם"],
     lesson: "cipher", lenses: ["cipher", "reading"],
     next: [["הצופן התנ״כי", "/code"]],
   },
   {
-    id: "books", flag: "lock_books", name: "הספרים", match: p => under("/books")(p) || under("/book")(p),
+    id: "books", flag: "lock_books", icon: "books", name: "הספרים", match: p => under("/books")(p) || under("/book")(p),
     whatIs: "ספרי המקור, לקריאה בתוך הארמון, עם מדריך פרקים.",
     do: ["לפתוח ספר", "להמשיך מהמקום שבו עצרתם"],
     lesson: "books", lenses: ["fact"],
     next: [["אהבת תורה", "/book/ahavat-torah"]],
   },
   {
-    id: "heichal", flag: "lock_heichal", name: "ההיכל", match: p => under("/heichal")(p) || under("/היכל")(p),
+    id: "heichal", flag: "lock_heichal", icon: "heichal", name: "ההיכל", match: p => under("/heichal")(p) || under("/היכל")(p),
     whatIs: "אגף המחקר: מעבדות, מקורות, כלים והאוסף שלכם, במקום אחד.",
     do: ["לבחור אגף", "לחפש בתוך ההיכל"],
     lesson: "halls", lenses: ["fact", "gematria"],
     next: [["העולם", "/world"]],
   },
   {
-    id: "world", flag: "lock_world", name: "העולם", match: under("/world"),
+    id: "world", flag: "lock_world", icon: "world", name: "העולם", match: under("/world"),
     whatIs: "מפה של נושאים, אנשים, מספרים ומקורות. כל קשר מוביל חזרה למקור שלו.",
     do: ["לבחור נקודה במפה", "לפתוח ממצא ואת המקור שלו"],
     lesson: "halls", lenses: ["fact", "parallel", "reading"],
     next: [["ממצאים שפורסמו", "/findings"]],
   },
   {
-    id: "topic", name: "דף נושא", match: under("/topic"),
+    id: "topic", icon: "graph", name: "דף נושא", match: under("/topic"),
     whatIs: "נושא אחד, וכל המספרים, הפוסטים והמקורות שקשורים אליו.",
     do: ["לקרוא את הסקירה", "לעבור למספרים הקשורים"],
     lesson: "number", lenses: ["fact", "reading"],
     next: [["העולם", "/world"]],
   },
   {
-    id: "reality", name: "זרם המציאות", match: p => under("/reality")(p),
+    id: "reality", icon: "signal", name: "זרם המציאות", match: p => under("/reality")(p),
     whatIs: "רגעים, מספרים וסיפורים מהמציאות. כל פריט מוביל אל המקור.",
     do: ["לגלול בתמונות", "לפתוח את המקור כדי להעמיק"],
     lesson: "first", lenses: ["fact", "parallel", "reading"],
@@ -151,35 +151,50 @@ export const ROOMS = Object.freeze([
     next: [["מפת המציאות", "/2029/posts?series=reality-map"]],
   },
   {
-    id: "findings", name: "ממצאים שפורסמו", match: under("/findings"),
+    id: "findings", icon: "discovery", name: "ממצאים שפורסמו", match: under("/findings"),
     whatIs: "גילויים שפורסמו, עם המקור ומצב הבדיקה של כל אחד.",
     do: ["לבחור ממצא", "לפתוח את המקור"],
     lesson: "halls", lenses: ["fact", "reading"],
     next: [["העולם", "/world"]],
   },
   {
-    id: "beit", name: "בית המדרש", match: under("/beit-midrash"),
+    id: "community", icon: "community", name: "הקהילה", match: under("/community"),
+    whatIs: "מקום לשיחה: שאלות, גילויים ותגובות של אנשים, פתוח לכולם.",
+    do: ["לחפש בשיחות ובארכיון", "לקרוא שיחה ואת התגובות עליה", "להצטרף ולכתוב, עם מקור כשיש"],
+    lesson: "community", lenses: ["reading", "fact"],
+    note: "לא כותבים בשיחה סיסמה, טלפון או פרטים אישיים.",
+    next: [["מחשבון הגימטריה", "/2029/calculator"], ["כאן מתחילים", "/start"]],
+  },
+  {
+    id: "journey", icon: "journey", flag: "lock_life_journey", name: "מסע החיים", match: p => p === "/2029/journey",
+    whatIs: "מסע החיים הוא המרחב הפרטי שלכם. הוא אינו ציבורי ואינו נאסף לדפים הפתוחים.",
+    do: ["להתחבר לחשבון", "לקרוא את מה שכבר שמרתם, כשהמרחב פתוח"],
+    lenses: ["fact"],
+    next: [["כאן מתחילים", "/start"]],
+  },
+  {
+    id: "beit", icon: "study", name: "בית המדרש", match: under("/beit-midrash"),
     whatIs: "לימוד שיטות החישוב, אחת אחת, עם דוגמאות.",
     do: ["לבחור שיטה", "לתרגל על מילה משלכם"],
     lesson: "gematria", lenses: ["gematria"],
     next: [["מחשבון הגימטריה", "/2029/calculator"]],
   },
   {
-    id: "orgeula", name: "אור הגאולה", match: under("/or-geula"),
+    id: "orgeula", icon: "video", name: "אור הגאולה", match: under("/or-geula"),
     whatIs: "סרטונים, תמונות ומסרים מתוך ערוץ אור הגאולה, עם המקור והקרדיט שלהם.",
     do: ["לצפות ולקרוא", "לפתוח את המקור"],
     lenses: ["fact", "reading"], lesson: "first",
     next: [["זרם המציאות", "/reality"]],
   },
   {
-    id: "lists", name: "מדף הפוסטים", match: p => ["/post", "/2029/posts", "/posts", "/verified"].includes(p) || under("/category")(p) || under("/tag")(p),
+    id: "lists", icon: "posts", name: "מדף הפוסטים", match: p => ["/post", "/2029/posts", "/posts", "/verified"].includes(p) || under("/category")(p) || under("/tag")(p),
     whatIs: "מאמרים, גילויים וסרטונים, לפי נושא וסדרה.",
     do: ["לבחור פוסט", "לסנן לפי סדרה"],
     lesson: "first", lenses: ["fact", "reading"],
     next: [["כאן מתחילים", "/start"]],
   },
   {
-    id: "post", name: "פוסט", match: p => under("/post")(p) && p !== "/post" || (/^\/[^/]+$/.test(p) && !KNOWN.includes(p.slice(1))),
+    id: "post", icon: "posts", name: "פוסט", match: p => under("/post")(p) && p !== "/post" || (/^\/[^/]+$/.test(p) && !KNOWN.includes(p.slice(1))),
     whatIs: "מאמר או גילוי מתוך סוד 1820. כדאי לשים לב מה בו חישוב, מה מקור ומה פרשנות.",
     do: ["ללחוץ על מספר כדי לפתוח את דף המספר", "לבדוק את החישוב בעצמכם"],
     lesson: "first", lenses: ["gematria", "fact", "reading"],
@@ -199,7 +214,7 @@ export function roomFor(pathname) {
 // live name; «ready» names an observation in Companion2029.
 export const LESSONS = Object.freeze({
   first: {
-    name: "כניסה ראשונה", about: "להכיר את הארמון בדקה", at: "/2029",
+    icon: "kingdom", name: "כניסה ראשונה", about: "להכיר את הארמון בדקה", at: "/2029",
     steps: [
       { title: "ברוכים הבאים", text: "זהו הארמון של סוד 1820. אני אאיר לכם רק מה שצריך, ואפשר לעצור בכל רגע." },
       { title: "הסרגל המלווה", text: "{gematria.open} פותחת את המחשבון. {now.open} מראה מה חדש. {more.open} פותחת את כל השערים. בסרגל נמצאים גם {here.open} ו־{raziel.open}. עכשיו ניגש יחד למחשבון.", target: "frame.island@1", go: "/2029/calculator" },
@@ -208,7 +223,7 @@ export const LESSONS = Object.freeze({
     ],
   },
   gematria: {
-    name: "מחשבון הגימטריה", about: "להפוך מילה למספר, ולמצוא למי היא שווה", at: "/2029/calculator",
+    icon: "calculator", name: "מחשבון הגימטריה", about: "להפוך מילה למספר, ולמצוא למי היא שווה", at: "/2029/calculator",
     steps: [
       { title: "כתבו מילה", text: "כתבו ״אלף״ בשדה. אפשר גם את השם שלכם.", target: "calculator.input@1", ready: "typedHebrew" },
       { title: "הערך מופיע מיד", text: "זה סכום ערכי האותיות בשיטה הרגילה. לחיצה על המספר פותחת את דף המספר, עם הביטויים ששווים לו.", target: "calculator.method.regular@1" },
@@ -217,7 +232,7 @@ export const LESSONS = Object.freeze({
     ],
   },
   number: {
-    name: "דף המספר ושיטות החישוב", about: "מה מסתתר מאחורי 1820", at: "/number/1820", flag: "lock_number",
+    icon: "number", name: "דף המספר ושיטות החישוב", about: "מה מסתתר מאחורי 1820", at: "/number/1820", flag: "lock_number",
     steps: [
       { title: "מספר אחד, הרבה שערים", text: "הגעתם לדף של 1820. בראשו המספר עצמו, ומתחתיו מה שמתחבר אליו.", target: "number.head@1" },
       { title: "כל שיטות החישוב", text: "כאן פותחים את כל שיטות החישוב של המספר. כל שיטה היא קריאה אחרת.", target: "number.methods@1" },
@@ -226,7 +241,7 @@ export const LESSONS = Object.freeze({
     ],
   },
   cipher: {
-    name: "הצופן התנ״כי והמטריצה", about: "לקרוא טבלת דילוגים אמיתית, ואז לחפש מילה", at: encodeURI("/codes/תורה-50"),
+    icon: "cipher", name: "הצופן התנ״כי והמטריצה", about: "לקרוא טבלת דילוגים אמיתית, ואז לחפש מילה", at: encodeURI("/codes/תורה-50"),
     steps: [
       { title: "צופן שפורסם", text: "התחילו באות ת׳ שבסוף המילה ״בראשית״, וקחו כל אות חמישים: ת, ו, ר, ה. אפשר לספור ולבדוק.", target: "cipher.matrix@1" },
       { title: "מה מסומן בטבלה", text: "המילה ״תורה״ מסומנת בעמודה באדום. בשורה, בירוק, נמצאה לצדה ״קודים אמת״.", target: "cipher.matrix@1" },
@@ -236,7 +251,7 @@ export const LESSONS = Object.freeze({
     ],
   },
   keep: {
-    name: "שמירת ממצאים והמשך", about: "לאסוף, לחזור ולהמשיך", at: "/start?door=book&leaf=7",
+    icon: "save", name: "שמירת ממצאים והמשך", about: "לאסוף, לחזור ולהמשיך", at: "/start?door=book&leaf=7",
     steps: [
       { title: "האוסף שלי", text: "כתבו מילה. {own.save} שומרת אותה במכשיר הזה בלבד, ורק כשלוחצים.", target: "own.field@1", go: "/number/1820" },
       { title: "שמירה בחשבון", text: "בדף המספר, {research.save} שומרת בחשבון שלכם. היא דורשת כניסה, ורק אתם רואים אותה.", target: "research.save@1" },
@@ -244,15 +259,40 @@ export const LESSONS = Object.freeze({
     ],
   },
   books: {
-    name: "הספרים והמסעות", about: "לקרוא במקור ולהמשיך ממקום העצירה", at: "/books", flag: "lock_books",
+    icon: "books", name: "הספרים והמסעות", about: "לקרוא במקור ולהמשיך ממקום העצירה", at: "/books", flag: "lock_books",
     steps: [
       { title: "מדף הספרים", text: "ספרי המקור פתוחים לקריאה בתוך האתר.", target: "books.shelf@1" },
       { title: "אהבת תורה", text: "בספר יש מדריך פרקים, והוא מזכיר את משפחת 1820.", target: "books.card.ahavat@1", go: "/book/ahavat-torah" },
       { title: "המסעות", text: "מסעות מודרכים נבנים עכשיו. עד אז, סדרות כמו ״מפת המציאות״ ו״שבילי שפה״ הן הדרך ללכת צעד אחר צעד." },
     ],
   },
+  community: {
+    icon: "community", name: "הקהילה", about: "לקרוא, למצוא ולהצטרף לשיחה", at: "/community",
+    steps: [
+      { title: "סטורי אור הגאולה", text: "בראש הקהילה נמצאים פריטים מאור הגאולה. לחיצה על עיגול פותחת אותו.", target: "community.stories@1" },
+      { title: "לחפש בשיחות", text: "כאן מחפשים בכל השיחות והתגובות.", target: "community.search@1" },
+      { title: "לסדר", text: "אפשר לראות את החדש ביותר, את הישן ביותר או את הכי אהוב.", target: "community.sort@1" },
+      { title: "להצטרף", text: "כותבים בעדינות, ועם מקור כשיש. לא כותבים בשיחה סיסמה, טלפון או פרטים אישיים.", target: "community.feed@1" },
+    ],
+  },
+  world: {
+    icon: "world", name: "העולם והקשרים", about: "איך קוראים קשר, ואיפה המקור שלו", at: "/world", flag: "lock_world",
+    steps: [
+      { title: "אוצר המלוכה", text: "בעולם אוספים גילויים, וכל אחד מוביל אל המקור שלו.", target: "world.findings@1" },
+      { title: "חישוב, מקור ופרשנות", text: "את החישוב אפשר לבדוק. את המקור אפשר לפתוח. הקשר ביניהם הוא פרשנות של מי שהציע אותו.", target: "world.findings@1" },
+      { title: "להמשיך", text: "מכאן אפשר לעבור לדף המספר, לנושא או לחזור אל כאן מתחילים." },
+    ],
+  },
+  journeys: {
+    icon: "journey", name: "מסעות צעד אחר צעד", about: "מה אפשר ללכת בו כבר היום", at: "/category/שבילי-שפה",
+    steps: [
+      { title: "שבילי שפה", text: "סדרת פוסטים על חיבורים בין שפות. קוראים אחד אחד, בקצב שלכם.", go: "/2029/posts?series=reality-map" },
+      { title: "מפת המציאות", text: "סדרה שמתחילה ברגע או בסיפור ומובילה אל המקור.", go: "/book/ahavat-torah" },
+      { title: "ספר עם מדריך פרקים", text: "באהבת תורה יש מדריך פרקים. מסעות מודרכים נבנים עכשיו, וכשייפתחו הם יופיעו כאן." },
+    ],
+  },
   halls: {
-    name: "ההיכל והעולם", about: "איפה נמצאים הכלים ואיפה הקשרים", at: "/heichal", flag: "lock_heichal",
+    icon: "heichal", name: "ההיכל והעולם", about: "איפה נמצאים הכלים ואיפה הקשרים", at: "/heichal", flag: "lock_heichal",
     steps: [
       { title: "ההיכל", text: "אגף המחקר. ארבעה אגפים: מעבדות, מקורות, כלים והמרחב האישי.", target: "heichal.wings@1" },
       { title: "חיפוש בהיכל", text: "אפשר לחפש כלי או מקור בשמו.", target: "heichal.search@1" },
@@ -264,19 +304,19 @@ export const LESSONS = Object.freeze({
 
 // ── Discovery gates: existing content only. Each item opens a real page. ─────────────────────────
 export const GATES = Object.freeze([
-  { id: "story", name: "הסיפור של סוד 1820", ask: "איך התחיל השם הזה?", line: POSTS.story.quote, hue: "gold",
+  { id: "story", icon: "kingdom", name: "הסיפור של סוד 1820", ask: "איך התחיל השם הזה?", line: POSTS.story.quote, hue: "gold",
     items: [["הסרטון: סוד ה׳, מספר הפלא", "/start?door=book&leaf=1"], [POSTS.story.title, POSTS.story.href], [POSTS.boundary.title, POSTS.boundary.href]] },
-  { id: "first", name: "הרמז הראשון שלי", ask: "מה קורה כשמחברים אותיות?", line: "אלף = פלא = 111", hue: "teal",
+  { id: "first", icon: "spark", name: "הרמז הראשון שלי", ask: "מה קורה כשמחברים אותיות?", line: "אלף = פלא = 111", hue: "teal",
     items: [["מחשבון לשמות", "/community/calculator"], ["מחשבון הגימטריה", "/2029/calculator"], [POSTS.geula.title, POSTS.geula.href]] },
-  { id: "language", name: "שפת הרמזים", ask: "איך קוראים רמז?", line: "אל תחפש תשובות. חפש קשרים.", hue: "violet",
+  { id: "language", icon: "letters", name: "שפת הרמזים", ask: "איך קוראים רמז?", line: "אל תחפש תשובות. חפש קשרים.", hue: "violet",
     items: [[POSTS.remez.title, POSTS.remez.href], [POSTS.layers.title, POSTS.layers.href], [POSTS.languages.title, POSTS.languages.href], [POSTS.methods.title, POSTS.methods.href]] },
-  { id: "numbers", name: "המספרים שמספרים סיפור", ask: "למה אותם מספרים חוזרים?", line: "1820 = 70 × 26", hue: "amber",
+  { id: "numbers", icon: "number", name: "המספרים שמספרים סיפור", ask: "למה אותם מספרים חוזרים?", line: "1820 = 70 × 26", hue: "amber",
     items: [["1820", "/number/1820"], ["26, שם ההוויה", "/number/26"], ["111, פלא", "/number/111"], ["358", "/number/358"], ["611, תורה", "/number/611"], ["נושא: 1820 קוד האתר", "/topic/1820"]] },
-  { id: "reality", name: "המציאות מדברת", ask: "מה קורה סביבנו?", line: "רגעים, מספרים וסיפורים.", hue: "azure",
+  { id: "reality", icon: "signal", name: "המציאות מדברת", ask: "מה קורה סביבנו?", line: "רגעים, מספרים וסיפורים.", hue: "azure",
     items: [["זרם המציאות", "/reality"], ["מפת המציאות", "/2029/posts?series=reality-map"], ["אור הגאולה", "/or-geula"]] },
-  { id: "found", name: "תגליות נבחרות", ask: "מה כבר נמצא?", line: "כל ממצא עם המקור שלו.", hue: "rose",
+  { id: "found", icon: "discovery", name: "תגליות נבחרות", ask: "מה כבר נמצא?", line: "כל ממצא עם המקור שלו.", hue: "rose",
     items: [["ממצאים שפורסמו", "/findings"], ["ספריית הצפנים", "/codes"], ["העולם", "/world"]] },
-  { id: "journeys", name: "מסעות למתחילים", ask: "מאיפה ממשיכים?", line: "צעד אחר צעד, בקצב שלכם.", hue: "sapphire",
+  { id: "journeys", icon: "journey", name: "מסעות למתחילים", ask: "מאיפה ממשיכים?", line: "צעד אחר צעד, בקצב שלכם.", hue: "sapphire",
     items: [["שבילי שפה", "/category/שבילי-שפה"], ["אהבת תורה", "/book/ahavat-torah"], ["הספרים", "/books"], ["ההיכל", "/heichal"]] },
-  { id: "faq", name: "שאלות ותשובות", ask: "מה שואלים בדרך כלל?", line: "תשובות קצרות, עם מקור.", hue: "gold", faq: true, items: [] },
+  { id: "faq", icon: "help", name: "שאלות ותשובות", ask: "מה שואלים בדרך כלל?", line: "תשובות קצרות, עם מקור.", hue: "gold", faq: true, items: [] },
 ]);

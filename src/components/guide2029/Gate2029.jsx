@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import ExternalVideoFacade2029 from "../experience2029/ExternalVideoFacade2029.jsx";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { describeMessageLink } from "../../lib/community/messageLinks.js";
 import Stones2029 from "./Stones2029.jsx";
 import { Faq2029, Lenses2029, LessonList2029 } from "./Daf2029.jsx";
@@ -11,9 +12,9 @@ import { goTo, withParam } from "../../lib/guide2029/nav.js";
 
 // «כאן מתחילים»: one content source, three ways in. The same letters, quotes and doors; only the way of walking differs.
 export const DOORS = Object.freeze([
-  { id: "book", name: "הספר החי", about: "דף אחר דף, מהשאלה הראשונה לגילוי שלכם" },
-  { id: "raziel", name: "עם רזיאל", about: "שאלה אחת, ומשם מלווים אתכם על המסך" },
-  { id: "map", name: "מפת השערים", about: "רואים את כל הארמון ובוחרים" },
+  { id: "book", icon: "books", name: "הספר החי", about: "דף אחר דף, מהשאלה הראשונה לגילוי שלכם" },
+  { id: "raziel", icon: "raziel", name: "עם רזיאל", about: "שאלה אחת, ומשם מלווים אתכם על המסך" },
+  { id: "map", icon: "map", name: "מפת השערים", about: "רואים את כל הארמון ובוחרים" },
 ]);
 
 const flagship = () => ({ ...describeMessageLink(`https://www.youtube.com/watch?v=${FLAGSHIP_VIDEO.id}`), thumbnail: FLAGSHIP_VIDEO.poster });
@@ -57,7 +58,7 @@ export function OwnWord2029({ placeholder = "שם, מילה או ביטוי" }) 
       <Stones2029 words={[word]} />
       {friends.length ? <p className="g29-friend">גם <b>{friends.join(", ")}</b> {friends.length > 1 ? "שווים" : "שווה"} {value}.</p> : null}
       <div className="g29-own-actions">
-        <a className="r29-btn is-primary" href={`/number/${value}`} data-guide-link>מי עוד שווה {value}?</a>
+        <a className="r29-btn is-gold" href={`/number/${value}`} data-guide-link>מי עוד שווה {value}?</a>
         <a className="r29-btn is-quiet" href={`/community/calculator?q=${encodeURIComponent(word)}`} data-guide-link>למחשבון</a>
       </div>
       <Keep2029 word={word} value={value} />
@@ -157,7 +158,7 @@ function LeafOnward({ start }) {
       <li><a href="/book/ahavat-torah" data-guide-link><b>שער המקורות</b><span>״אהבת תורה״ וספרים נוספים.</span></a></li>
     </ul>
     <div className="g29-row">
-      <button type="button" className="r29-btn is-primary" onClick={() => start("gematria", 0)}>תרגלו איתי במחשבון</button>
+      <button type="button" className="r29-btn is-gold" onClick={() => start("gematria", 0)}>תרגלו איתי במחשבון</button>
       <button type="button" className="r29-btn is-quiet" onClick={() => goTo(withParam("/start", "door", "map"))}>כל השערים</button>
     </div>
   </>;
@@ -200,7 +201,7 @@ function Book({ leaf, start }) {
     </article>
     <nav className="g29-turn" aria-label="מעבר בין דפים">
       {index > 0 ? <button type="button" className="r29-btn is-quiet" onClick={() => turn(index - 1)}>הדף הקודם</button> : <span />}
-      {index < LEAVES.length - 1 ? <button type="button" className="r29-btn is-primary" onClick={() => turn(index + 1)}>הלאה: {LEAVES[index + 1].short}</button> : null}
+      {index < LEAVES.length - 1 ? <button type="button" className="r29-btn is-gold" onClick={() => turn(index + 1)}>הלאה: {LEAVES[index + 1].short}</button> : null}
     </nav>
   </div>;
 }
@@ -218,7 +219,7 @@ function Reply({ id, start }) {
     <p>סוד 1820 מתבונן בחיבורים בשפת המספרים. נתחיל ממילה אחת, כי ככה הכי קל להבין.</p>
     <Stones2029 words={["אלף", "פלא"]} />
     <div className="g29-row">
-      <button type="button" className="r29-btn is-primary" onClick={() => start("gematria", 0)}>נסו יחד איתי במחשבון</button>
+      <button type="button" className="r29-btn is-gold" onClick={() => start("gematria", 0)}>נסו יחד איתי במחשבון</button>
       <button type="button" className="r29-btn is-quiet" onClick={() => goTo(withParam("/start", "door", "book"))}>לקרוא את הספר</button>
     </div>
   </>;
@@ -234,7 +235,7 @@ function Reply({ id, start }) {
   </>;
   return <>
     <p>בחרו אגף. אלך אתכם צעד אחר צעד, ואפשר לעצור בכל רגע.</p>
-    <LessonList2029 start={start} only={["gematria", "number", "cipher", "keep", "books", "halls"]} />
+    <LessonList2029 start={start} only={["gematria", "number", "cipher", "keep", "books", "halls", "community", "world", "journeys"]} />
   </>;
 }
 
@@ -275,7 +276,7 @@ function GateMap({ gate, start }) {
       <div className="g29-heart"><b>1820</b><span>סוד 1820</span></div>
       <ul>{GATES.map((g, i) => <li key={g.id} style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%` }}>
         <button type="button" data-hue={g.hue} data-seen={Boolean(guide.seen["gate:" + g.id])} aria-expanded={gate === g.id} aria-controls="g29-gate" onClick={() => pick(g.id)}>
-          <i aria-hidden="true" />
+          <i className="r29-medal" aria-hidden="true"><NavigationIcon2029 name={g.icon} /></i>
           <span>{g.name}</span>
           <small>{g.ask}</small>
         </button>
@@ -287,7 +288,7 @@ function GateMap({ gate, start }) {
         <p className="g29-gate-line">{open.line}</p>
         {open.faq ? <Faq2029 /> : <ul className="g29-gate-items">{open.items.map(([label, href]) => <li key={href}><a href={href} data-guide-link>{label}</a></li>)}</ul>}
         {open.id === "first" ? <OwnWord2029 /> : null}
-        {open.id === "journeys" ? <><p className="g29-hint">מסעות מודרכים בבנייה. בינתיים אפשר להתחיל מאלה, או ללכת איתי בהדרכה.</p><LessonList2029 start={start} only={["books", "halls"]} /></> : null}
+        {open.id === "journeys" ? <><p className="g29-hint">מסעות מודרכים בבנייה. בינתיים אפשר להתחיל מאלה, או ללכת איתי בהדרכה.</p><LessonList2029 start={start} only={["journeys", "books", "halls"]} /></> : null}
       </> : <p className="g29-gate-empty">בחרו שער. שער שנפתח נשאר מואר, כדי שתדעו איפה כבר הייתם.</p>}
     </section>
   </div>;
@@ -314,6 +315,7 @@ export default function Gate2029({ search, start, extraDoors = [] }) {
       <p>רמזי הגאולה בשפת המספרים. בחרו איך להיכנס.</p>
       <nav className="g29-doors" aria-label="שלוש דרכים להיכנס">
         {doors.map(d => <a key={d.id} href={withParam("/start", "door", d.id)} data-guide-link aria-current={door === d.id ? "page" : undefined}>
+          <i className="r29-medal" aria-hidden="true"><NavigationIcon2029 name={d.icon || "portal"} /></i>
           <b>{d.name}</b><span>{d.about}</span>
         </a>)}
       </nav>

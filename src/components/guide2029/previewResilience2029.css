@@ -9,13 +9,14 @@
   max-block-size: 46vh;
   overflow: auto;
   padding: 10px 12px;
-  border: 1px solid var(--s29-line);
-  border-radius: 14px;
-  background: var(--s29-surface);
+  border: 1px solid var(--g29-metal, var(--s29-line));
+  border-radius: 18px;
+  background: linear-gradient(155deg, var(--g29-wash, transparent), transparent 40%), var(--g29-material, var(--s29-panel));
   color: var(--s29-ink);
-  box-shadow: 0 12px 34px rgb(0 0 0 / 28%);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--g29-bg, var(--s29-page)) 72%, transparent);
   font-family: var(--s29-font-ui);
 }
+.sod29-root .g29-lab { --s29-panel: var(--g29-panel); --s29-muted: var(--g29-weak); --s29-line: var(--g29-line); }
 .g29-lab header { display: flex; align-items: center; gap: 8px; }
 .g29-lab header strong { margin-inline-end: auto; color: var(--s29-ink); }
 .g29-lab .r29-btn-group { margin-block: 8px 0; }
@@ -26,5 +27,8 @@
 
 html.g29-sim-move .sod29-command-island .sod29-dock-gimatria { translate: 0 -52vh; scale: 1.15; z-index: 3; }
 
-html.g29-sim-redesign .sod29-command-island { border: 2px solid var(--s29-gold, #c9a24a); border-radius: 4px; background: #3b2410; }
-html.g29-sim-redesign [data-action-id="gematria.open"] { outline: 2px dashed var(--s29-gold, #c9a24a); outline-offset: -4px; border-radius: 4px; }
+/* the redesigned calculator room (screen only): another layout and material from the same palace roles */
+html.g29-sim-redesign .sod29-calcpro .board666 { display: flex; flex-direction: column; gap: 12px; padding: 8px; border: 1px solid var(--g29-metal, var(--s29-line)); border-radius: 30px 30px 10px 10px; background: linear-gradient(180deg, var(--g29-wash, transparent), transparent 46%), var(--g29-material, var(--s29-panel)); }
+html.g29-sim-redesign .sod29-calcpro .calcMethods { order: 1; }
+html.g29-sim-redesign .sod29-calcpro .jewel666 { order: 2; }
+html.g29-sim-redesign .sod29-calcpro .calcMethods .chips { grid-template-columns: 1fr 1fr !important; }

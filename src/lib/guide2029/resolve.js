@@ -13,9 +13,10 @@ export function findTarget(target, { doc = document, shown = shownOnScreen } = {
   return null;
 }
 
-// The live words of a control (short ones only), then its spoken name, then the registry's name.
+// The live words of a control (short ones only), then its spoken name, then the registry's name. A «בבנייה» badge beside
+// the word is the control's state, not its name (renderCopy says the state).
 export function labelOf(node, target) {
-  const visible = (node?.textContent || "").replace(/\s+/g, " ").replace(/\s*\d+$/, "").trim();
+  const visible = (node?.textContent || "").replace(/\s*בבנייה\s*/g, " ").replace(/\s+/g, " ").replace(/\s*\d+$/, "").trim();
   if (visible && visible.length <= 24) return visible;
   const spoken = node?.getAttribute?.("aria-label")?.split(" · ")[0].trim();
   return spoken || target?.shown || target?.name || "";
