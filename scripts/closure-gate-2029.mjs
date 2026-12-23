@@ -107,6 +107,36 @@ export function readyGates(checks, requiredList) {
 // A branch name matches as a whole name: "ccr-x" is not named by a row that names "ccr-x-b1-export" (a longer sibling), or the shorter branch inherits the sibling's claims.
 export const branchNamed = (text, name) => { let i = String(text).indexOf(name); while (i >= 0) { const after = text[i + name.length] || "", next = text[i + name.length + 1] || ""; if (!/[A-Za-z0-9_-]/.test(after) && !(after === "." && /[A-Za-z0-9]/.test(next))) return true; i = text.indexOf(name, i + 1); } return false; };
 
+// A mention is not ownership. A clause that reserves, reviews, depends on or compares with a branch or a PR never grants it; rows
+// written from OWNERSHIP_DECLARED_FROM on must also DECLARE it ("ענף <name>", "branch: <name>", "owns #N", "בעלות על #N"), a bare PR
+// number never does, and a reading role never does. Older rows keep the earlier rule with the exclusions, so no recorded owner is rewritten.
+export const OWNERSHIP_DECLARED_FROM = "2027-01-01T00:00:00Z";   // a fixed start: rows written before it keep the earlier reading
+const NOT_MINE = /לא נוג|אין לגעת|לא שלי|אינו בבעלות|אינה בבעלות|אין בעלות|אין העברת בעלות|do[_ -]?not[_ -]?touch|not (?:mine|owned)/i;   // anywhere in the clause
+const OTHERS_WORK = /ביקורת|סקירה|נסקר|נקרא בלבד|קריאה בלבד|תלוי|תלות|חוסם|ממתין ל|אחרי מיזוג|לאחר מיזוג|מול |לעומת|בהשוואה|של קודקס|\breview(?![s\/])|read[_ -]?only|depends on|blocked by|\bafter merg/i;   // before a branch name; anywhere beside a PR number
+const OWN_LABEL = /(?:(?:^|[\s(:])[בה]{0,2}ענף(?:\s+(?:ה?מבודד|ה?עבודה|שלי))?|(?:^|[\s(])(?:branch|owns)|בעלות על)\s*[:=]?\s*$/i;
+const PR_LABEL = /(?:(?:^|[\s(])owns|בעלות על)\s*[:=]?\s*$/i;
+const OLD_PR_LABEL = /(?:(?:^|[\s(])(?:PR|owns)|בעלות על)\s*[:=]?\s*$/;   // older rows: a PR number counts only as "PR #N"
+const READING_ROLE = /READ_ONLY(?![_A-Z])|REVIEW|AUDIT/i;
+const clausesOf = text => String(text || "").split(/\n| ¦ |[;·•|,]|\.(?=\s|$)/);
+export function grantsOwnership(row, item) {
+  const strict = Date.parse(row.created_at) >= Date.parse(OWNERSHIP_DECLARED_FROM);
+  if (strict && READING_ROLE.test(row.status || "")) return false;
+  const all = [row.topic, row.what_we_did, row.open_threads, row.assignment_scope].map(x => String(x || "")).join("\n");
+  // An export aggregate lists every mention under "branches:" / "prs:" without its sentence; when it carries the sentences
+  // themselves ("ev:" lines) only they are judged.
+  const agg = String(row.what_we_did || ""), hasSentences = /^ev: /m.test(agg), evidence = hasSentences ? agg.split("\n").filter(l => l.startsWith("ev: ")).map(l => l.slice(4)).join("\n") : all;
+  const wanted = [item.branch && { key: item.branch, label: OWN_LABEL }, item.number && { key: `#${item.number}`, label: PR_LABEL }].filter(Boolean);
+  return clausesOf(evidence).some(clause => !NOT_MINE.test(clause) && wanted.some(({ key, label }) => {
+    for (let i = clause.indexOf(key); i >= 0; i = clause.indexOf(key, i + 1)) {
+      const next = clause[i + key.length] || "", before = clause.slice(0, i);
+      // A branch is excluded by what comes before its name; a PR number (a mention far more often than a name of one's work) by the whole clause. Paths are not words.
+      if (/[A-Za-z0-9_-]/.test(next) || OTHERS_WORK.test((key.startsWith("#") ? clause : before).replace(/\S*\/\S*/g, " "))) continue;
+      if (strict ? label.test(before) : !key.startsWith("#") || OLD_PR_LABEL.test(before) || (!hasSentences && /^prs: [#0-9 ]*$/.test(before))) return true;
+    }
+    return false;
+  }));
+}
+
 // Owner record for a work item: the latest work-log row that names its branch or PR number (the canonical log; no new field).
 export function ownerRecord(item, rows) {
   const keys = [item.branch, item.number ? `#${item.number}` : null].filter(Boolean);
@@ -121,22 +151,25 @@ export function ownerRecord(item, rows) {
   // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
   const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
   // Equal time: the full row (a recorded park or an approval exported on its own) outranks the aggregate of its group.
-  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || String(b.what_we_did || "").length - String(a.what_we_did || "").length;
+  // Finding (World, 23.12.2026): a short park was hidden by its own group's aggregate, which is longer but carries no reason, owner or return condition. The aggregate is known by its shape, not by its length.
+  const aggregate = r => /^paths: /.test(String(r.what_we_did || "")) ? 1 : 0;
+  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || aggregate(a) - aggregate(b) || String(b.what_we_did || "").length - String(a.what_we_did || "").length;
   // v19 finding (World, 2.12.2026): a finished task's AFTER summary that merely names a branch (its group once held a claim) must not outrank the row that PARKED that branch.
   // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
   // A park decides only for a branch item: a parked row that names an open PR in passing (the reason of a branch it parked) is not a statement about that PR.
   const parkedRow = r => item.kind !== "pr" && /PARKED|מושה/i.test(r.status || "");
   // v19 finding (2.12.2026, again): an export aggregate carries a group's claim FLAG while its status is the group's LATEST row. A group that once claimed and then filed an AFTER summary naming another work item's PR
   // is a historical claimant, not a live one; it must not outrank a live claim (or a recorded park) on that PR. Live statements decide first, historical claim groups only when no live statement exists.
-  const live = r => CLAIM_RE.test(r.status || "") || parkedRow(r);
-  const liveStatements = mentions.filter(live).sort(byTime), historical = mentions.filter(r => !live(r) && claimed(r)).sort(byTime);
+  const owns = r => claimed(r) && grantsOwnership(r, item);
+  const live = r => parkedRow(r) || (CLAIM_RE.test(r.status || "") && owns(r));
+  const liveStatements = mentions.filter(live).sort(byTime), historical = mentions.filter(r => !live(r) && owns(r)).sort(byTime);
   const statements = liveStatements.length ? liveStatements : historical, hit = statements[0] || mentions.sort(byTime)[0];
   if (!hit) return null;
   const text = `${hit.status || ""}\n${hit.what_we_did || ""}\n${hit.open_threads || ""}`;
   const parked = /PARKED|מושה/i.test(hit.status || "") ? {
     reason: (text.match(/סיבה\s*:\s*([^\n]+)/) || [])[1] || null, owner: (text.match(/בעלים\s*:\s*([^\n]+)/) || [])[1] || hit.from_actor || null,
     returnWhen: (text.match(/תנאי חזרה\s*:\s*([^\n]+)/) || [])[1] || null } : null;
-  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked, claim: claimed(hit) };
+  return { id: hit.id, taskKey: hit.task_key, actor: hit.from_actor, at: hit.created_at, status: String(hit.status || ""), next: String(hit.open_threads || "").trim(), parked, claim: owns(hit) };
 }
 
 export function stageOf(item) {
@@ -283,7 +316,7 @@ export function scopeGate({ scope, taskKey, actor, mode = "WRITE", items, claims
   const earlierForeign = foreignKey.filter(c => Date.parse(c.firstAt) < myFirst || (Date.parse(c.firstAt) === myFirst && c.id < mineClaims[0]?.id));
   if (earlierForeign.length) return { verdict: "DUPLICATE_OWNERSHIP", exit: 3, rivalClaims: earlierForeign, blocking: [], continuing: [],
     notes: [`המפתח ${taskKey} כבר מוחזק בידי ${earlierForeign.map(c => `${c.actor}${c.session ? "/" + c.session : ""}`).join(", ")}. ${mineClaims.length ? "הטענה שלי מאוחרת: לרשום WITHDRAWN" : "כדי להמשיך את עבודתו מציגים --claim-id או --session של הטענה שלו; אחרת משימה אחרת עם מפתח אחר"}`] };
-  const mineItem = it => (it.owner && it.owner.taskKey === taskKey && (!actor || !it.owner.actor || it.owner.actor === actor)) || (it.branch && claims.some(c => holdsClaim(c, who) && c.branches.includes(it.branch)));
+  const mineItem = it => (it.owner && it.owner.claim !== false && it.owner.taskKey === taskKey && (!actor || !it.owner.actor || it.owner.actor === actor)) || (it.branch && claims.some(c => holdsClaim(c, who) && c.branches.includes(it.branch)));
   const blocking = [], notes = [], continuing = [];
   for (const it of items) {
     const by = relatedBy(scope, it.kind === "branch" ? realFiles(it) : (it.files || []), { imports, surfaces });
@@ -545,11 +578,12 @@ t as (select task_key, from_actor, coalesce(topic,'')||' '||coalesce(what_we_did
 m as (select task_key, from_actor, string_agg(distinct v[1], ' ') paths from t, regexp_matches(x, '((?:src|scripts|test|tests|docs|supabase|public-reading-deploy|api|qa|\.github|\.claude)/[A-Za-z0-9_.@/-]*[A-Za-z0-9_-]/?|(?:CLAUDE|AGENTS|AGENT_HANDOFF)\.md|vercel\.json|package\.json)', 'g') v group by task_key, from_actor),
 b as (select task_key, from_actor, string_agg(distinct v[1], ' ') br from t, regexp_matches(x, '((?:claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6}(?:-[A-Za-z0-9_-]+)?)', 'g') v group by task_key, from_actor),
 p as (select task_key, from_actor, string_agg(distinct '#'||v[1], ' ') prs from t, regexp_matches(x, '#([0-9]{3,5})', 'g') v group by task_key, from_actor),
+e as (select task_key, from_actor, string_agg(distinct btrim(c), ' ¦ ') ev from t, regexp_split_to_table(x, '\\n|[;·•|,]|\\.(\\s|$)') c where c ~ '((PR|owns|בעלות על) *:? *#[0-9]{3,5}|(claude|codex|gpt|preview|release|perf|feat|fix)/[A-Za-z0-9_.-]+|ccr-[a-z0-9]{8}-[a-z0-9]{6})' group by task_key, from_actor),
 a as (select task_key, from_actor, min(created_at) first_at, array_agg(id) row_ids, max(dispatch_session_id) dispatch_session_id, bool_or(status ~* '(^|[^A-Za-z_])(IN_PROGRESS|BEFORE|CLAIM|WORKING)') had_claim from r group by task_key, from_actor),
 l as (select distinct on (task_key, from_actor) id, task_key, from_actor, created_at, status, left(topic,160) topic, left(open_threads::text,400) open_threads, left(assignment_scope,300) assignment_scope from r order by task_key, from_actor, created_at desc)
 select l.id, l.task_key, l.from_actor, l.created_at, a.first_at, a.row_ids, a.dispatch_session_id, a.had_claim, left(l.status,120) status, l.topic,
-  'paths: '||coalesce(m.paths,'')||E'\nbranches: '||coalesce(b.br,'')||E'\nprs: '||coalesce(p.prs,'') what_we_did, l.open_threads, l.assignment_scope
-from l join a using (task_key, from_actor) left join m using (task_key, from_actor) left join b using (task_key, from_actor) left join p using (task_key, from_actor)
+  'paths: '||coalesce(m.paths,'')||E'\nbranches: '||coalesce(b.br,'')||E'\nprs: '||coalesce(p.prs,'')||case when a.had_claim then E'\\nev: '||replace(coalesce(e.ev,''), E'\\n', ' ') else '' end what_we_did, l.open_threads, l.assignment_scope
+from l join a using (task_key, from_actor) left join m using (task_key, from_actor) left join b using (task_key, from_actor) left join p using (task_key, from_actor) left join e using (task_key, from_actor)
 union all
 select id, task_key, from_actor, created_at, created_at, array[id], null, null::boolean, status, left(topic,160), what_we_did, left(open_threads::text,400), assignment_scope from lg
 where status = '${APPROVAL_STATUS}' and created_at > now() - interval '30 days'
