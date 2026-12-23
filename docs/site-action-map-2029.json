@@ -48,6 +48,17 @@
    "hook": ".sod29-header .rs-display"
   },
   {
+   "id": "surprise.open",
+   "shown": "",
+   "name": "הפתיעו אותי",
+   "textKey": "action.surprise.open",
+   "owner": "src/components/experience2029/RoyalShellBar2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .rs-die"
+  },
+  {
    "id": "personal.open",
    "shown": "התחברות",
    "name": "התחברות לאזור האישי",
@@ -184,17 +195,6 @@
    "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"calculator\"])"
   },
   {
-   "id": "nav.number",
-   "shown": "דף המספר",
-   "name": "דף המספר",
-   "textKey": "action.nav.number",
-   "owner": "src/components/experience2029/SystemFrame2029.jsx",
-   "on": "desktop",
-   "opens": "panel",
-   "inside": null,
-   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"number\"])"
-  },
-  {
    "id": "nav.books",
    "shown": "ספרים ומקורות",
    "name": "ספרים ומקורות · בבנייה",
@@ -219,14 +219,13 @@
   {
    "id": "nav.els",
    "shown": "ELS · הצופן התנ״כי",
-   "name": "ELS · הצופן התנ״כי · בבנייה",
+   "name": "ELS · הצופן התנ״כי",
    "textKey": "action.nav.els",
    "owner": "src/components/experience2029/SystemFrame2029.jsx",
    "on": "desktop",
    "opens": "page",
    "inside": null,
-   "closed": true,
-   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"els\"])"
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"els\"])"
   },
   {
    "id": "nav.issue",
@@ -1405,6 +1404,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -1715,6 +1715,7 @@
     "×",
     "הגדלת תמונת השיתוף",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזרה לחישוב",
     "ניקוי השדה",
     "נסה שוב",
@@ -3171,6 +3172,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -3388,6 +3390,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -4218,6 +4221,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -4370,7 +4374,8 @@
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/system-feed-public-sources-2029.test.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -4445,7 +4450,8 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -6296,6 +6302,7 @@
     "המשך בהיכל",
     "המשך עם החתך בהיכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "הצגת ממצאים למספר",
     "הקודם",
     "חזרה לחישוב",
@@ -9271,7 +9278,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 231
+   "buttonLabels": 236
   },
   "world-library": {
    "routes": 13,
@@ -9285,7 +9292,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 158
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,

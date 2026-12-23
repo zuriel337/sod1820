@@ -53,8 +53,13 @@ export const SITE_LINKS = Object.freeze([
   entry({ id: "archive", label: "ארכיון", href: "/archive", defaultState: "public", aliases: ["ארכיון", "הארכיון"],
     footer: { group: "discover", order: 6 } }),
   // ── לחקור ──
-  entry({ id: "heichal", label: "היכל", href: "/heichal?mode=workspace", defaultState: "closed", aliases: ["היכל", "ההיכל", "חדר המחקר"], legacyHrefs: ["/heichal", "/היכל"],
-    closed: { message: "סביבת העבודה בהיכל טרם נבנתה. אפשר לקרוא את הממצאים שפורסמו.", alt: "findings" }, footer: { group: "research", order: 1 } }),
+  // The hall is open to the public (ZURIEL 22.12.2026) behind the live switch lock_heichal: the footer reads the switch itself, and a
+  // hall that is switched off again answers at its own address. The `closed` block is only the honest fallback for a caller that knows.
+  entry({ id: "heichal", label: "היכל", href: "/heichal", defaultState: "public", aliases: ["היכל", "ההיכל", "חדר המחקר"], legacyHrefs: ["/heichal", "/היכל"],
+    closed: { message: "ההיכל אינו זמין כרגע לציבור. אפשר לקרוא את הממצאים שפורסמו.", alt: "findings" }, footer: { group: "research", order: 1 } }),
+  // The research environment inside the hall stays with the administrator (ZURIEL 22.12.2026).
+  entry({ id: "heichal-workspace", label: "סביבת המחקר", href: "/heichal?mode=workspace", defaultState: "closed", raziel: false,
+    closed: { message: "סביבת המחקר בהיכל עדיין אינה פתוחה לציבור. שערי ההיכל פתוחים.", alt: "heichal" } }),
   entry({ id: "findings", label: "ממצאים שפורסמו", href: "/findings", defaultState: "public", aliases: ["ממצאים שפורסמו", "הממצאים שפורסמו"], footer: { group: "discover", order: 7 } }),
   // raziel:false — owner decision: "/world" opens from Raziel only through the existing explicit "open the world" grammar,
   // never from a "where is" question, so the site-link answers do not index this entry.
