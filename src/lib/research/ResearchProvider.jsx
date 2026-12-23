@@ -216,8 +216,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     }
     return {
       addToResearch(entity) {
-        if (!workspace.current) return false;
-        if (!entity?.id || !entity?.type) return false;
+        // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
+        if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
         const ok = commitAction([op("item_upsert", { bucket: "cart", entity }), history(entity)]);
         if (ok) { emit(EVENTS.RESEARCH_ADD, entity); if (!PUBLIC_READING_RELEASE) signalAiBehavior("research"); }
         return ok;
@@ -236,7 +236,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       },
       removeSaved: (id) => remove("library", "saved", id),
       togglePin(entity) {
-        if (!entity?.id || !entity?.type) return false;
+        if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
         const on = now().pinned.some((e) => e.id === entity.id);
         const ok = on ? remove("pinned", "pinned", entity.id) : commitAction([op("item_upsert", { bucket: "pinned", entity })]);
         if (ok) emit(on ? EVENTS.PIN_REMOVE : EVENTS.PIN_ADD, entity);
@@ -246,6 +246,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       logHistory: (entity) => (workspace.current && entity?.id ? commitAction([history(entity)]) : false),
       clearHistory: () => commitAction([op("history_clear")]),
       addCollection(name, meta = {}) {
+        if (!admitPersonalAction()) return null;
         const id = `c${crypto.randomUUID()}`;
         const collection = {
           id, name: (name || "אוסף").trim(), topic: meta.topic || null, world: meta.world || null,
@@ -256,6 +257,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       updateCollection: (id, patch) => commitAction([op("collection_update", { id, patch })]),
       removeCollection: (id) => commitAction([op("collection_remove", { id })]),
       assignCollection(itemId, collId) {
+        if (!admitPersonalAction()) return false;
         const e = now().saved.find((x) => x.id === itemId);
         return e ? commitAction([op("collection_assign", { entity_type: e.type, entity_ref: entityRef(e), coll_id: collId || null })]) : false;
       },
