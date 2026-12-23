@@ -1101,8 +1101,8 @@ function SystemFrame2029Body({
     if (authLoading || user) setTransient(current => current?.kind === TRANSIENT.NEWSLETTER ? null : current);
   }, [authLoading, user?.id]);
 
-  // "דף המספר" in the menu and "גימטריה" in the World open the same calculator as the bottom bar. The older number panel stays
-  // only for a frame that cannot open it.
+  // "גימטריה" in the World opens the same calculator as the bottom bar. "דף המספר" in the menu asks for a number, which the calculator
+  // does not take, so it keeps the number window; what is typed there opens the same calculator.
   const calculator = useRef(null);
   const openCommand = useCallback(() => calculator.current ? calculator.current() : openTransient(TRANSIENT.COMMAND), [openTransient]);
   // Keep the existing numeric entry used by World/menu callers; only global
@@ -1110,8 +1110,8 @@ function SystemFrame2029Body({
   const openSiteSearch = useCallback(() => openTransient(TRANSIENT.SEARCH), [openTransient]);
   const handleGlobalNavAction = useCallback((action) => {
     if (action === "workspace") openTransient(TRANSIENT.WORKSPACE);
-    if (action === "number-search") openCommand();
-  }, [openTransient, openCommand]);
+    if (action === "number-search") openTransient(TRANSIENT.COMMAND);
+  }, [openTransient]);
 
   const openAction = useCallback((subject = null) => openTransient(TRANSIENT.ACTION, { subject: normalizeTarget(subject) }), [openTransient]);
   const openCapability = useCallback((capability, subject = null, payload = {}) => {
