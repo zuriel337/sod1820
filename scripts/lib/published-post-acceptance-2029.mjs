@@ -378,7 +378,7 @@ async function readResearchContrast(stack) {
   return samples;
 }
 
-function readContrast(root, selectors) {
+export function readContrast(root, selectors) {
   return root.evaluate((element, selectors) => {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = 1;
@@ -394,14 +394,14 @@ function readContrast(root, selectors) {
       .map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4)
       .reduce((sum, channel, index) => sum + channel * [.2126, .7152, .0722][index], 0);
     const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    const gradientStops = style => (style.backgroundImage.match(/(?:rgba?|color|oklab|oklch)\([^()]+\)/g) || []).map(rgba).filter(color => color[3] === 255);
     const background = node => {
       for (let parent = node; parent; parent = parent.parentElement) {
         const style = getComputedStyle(parent);
         const solid = rgba(style.backgroundColor);
         if (solid[3] === 255) return [solid];
         // Authored gradients without a solid base were the Day regression.
-        const stops = style.backgroundImage.match(/(?:rgba?|color|oklab|oklch)\([^()]+\)/g) || [];
-        const opaque = stops.map(rgba).filter(color => color[3] === 255);
+        const opaque = gradientStops(style);
         if (opaque.length) return opaque;
       }
       return [rgba('white')];
@@ -410,8 +410,13 @@ function readContrast(root, selectors) {
       const node = element.querySelector(selector);
       if (!node || !node.getClientRects().length) return [];
       const style = getComputedStyle(node);
-      const ink = rgba(style.webkitTextFillColor || style.color);
-      return [{ selector, ratio: ink[3] === 255 ? Math.min(...background(node).map(bg => ratio(luminance(ink), luminance(bg)))) : 0 }];
+      const fill = rgba(style.webkitTextFillColor || style.color);
+      // Letters filled by their own gradient (background-clip: text, the title of the royal gate): every stop is an ink, and the ground is behind the
+      // letters, not in them. A transparent fill with no opaque stop of its own stays a failure.
+      const clipped = fill[3] === 0 && [style.webkitBackgroundClip, style.backgroundClip].includes('text');
+      const inks = fill[3] === 255 ? [fill] : clipped ? gradientStops(style) : [];
+      const grounds = background(clipped ? node.parentElement : node);
+      return [{ selector, ratio: inks.length ? Math.min(...inks.flatMap(ink => grounds.map(bg => ratio(luminance(ink), luminance(bg))))) : 0 }];
     });
   }, selectors);
 }
