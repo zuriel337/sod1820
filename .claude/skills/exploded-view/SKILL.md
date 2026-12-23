@@ -8,7 +8,7 @@ metadata:
   upstream-version: 1.1.0
 ---
 
-> **SOD1820: read `docs/agent-workflows/shared-skills.md` (repository root) first.** Its adaptation section overrides this text wherever they differ: extend `src/lib/spatial` and the existing scenes, do not create a standalone app, add no dependency and load nothing from a CDN. Everything below this line is the unmodified upstream text.
+> **SOD1820: read `docs/agent-workflows/shared-skills.md` (repository root) first.** If your branch does not have it yet, run `git show origin/main:docs/agent-workflows/shared-skills.md`. Its adaptation section overrides this text wherever they differ: extend `src/lib/spatial` and the existing scenes, do not create a standalone app, add no dependency and load nothing from a CDN. Everything below this line is the unmodified upstream text.
 
 # Exploded view
 
