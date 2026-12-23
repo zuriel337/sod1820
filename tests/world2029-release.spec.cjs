@@ -467,8 +467,13 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
   await expect(heichalAction).toBeVisible();
   await expect(heichalAction).toBeEnabled();
   const heichalLinks = 'a[href="/heichal"], a[href="/היכל"]';
-  await expect(page.locator('footer').locator(heichalLinks)).toHaveCount(0);
-  await expect(page.locator(heichalLinks)).toHaveCount(1);
+  // The hall is open here, so the footer names it once, beside the menu's own entry and the bar's; on a phone those two wait inside the menu.
+  // A closed hall has no link anywhere (g4-public-core-release.spec.cjs).
+  await expect(page.locator('footer').locator(heichalLinks)).toHaveCount(1);
+  await expect(page.locator('.sod29-nav-link').and(page.locator(heichalLinks))).toHaveCount(1);
+  await expect(page.locator('.rs-room').and(page.locator(heichalLinks))).toHaveCount(1);
+  await expect(page.locator(heichalLinks)).toHaveCount(3);
+  await expect(page.locator(heichalLinks).filter({ visible: true })).toHaveCount(1);
   await assertNoHorizontalOverflow(page);
   await page.screenshot({ path: 'test-results/release-visual/expression-focus-chinam-98-390.png', fullPage: true });
   await heichalAction.click();

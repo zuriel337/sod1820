@@ -112,5 +112,6 @@ test("top search is lazy and distinct from existing numeric callers and the bott
   assert.match(frame, /if \(action === "number-search"\) openCommand\(\)/);
   // ZURIEL 19.11.2026 (one expanding bar): the bottom gimatria button became a direct "עוד" tile; the top search stays separate.
   assert.match(frame, /onNumber=\{openGimatria\} numberLocked=\{numberLocked\}/);
-  assert.match(frame, /const openCommand = useCallback\(\(\) => openTransient\(TRANSIENT.COMMAND\)/);
+  // ZURIEL 22.12.2026: every gematria entry opens the new calculator; the older panel is only the fallback while the bar is not mounted.
+  assert.match(frame, /const openCommand = useCallback\(\(\) => calculator\.current \? calculator\.current\(\) : openTransient\(TRANSIENT.COMMAND\)/);
 });
