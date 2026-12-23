@@ -72,3 +72,22 @@ font-family:var(--s29-font-body,Arial),sans-serif;
 /* ZURIEL 18.12.2026: the gold line that grew across the bottom of the river and restarted every 5.5s kept jumping in the eye. It is no longer drawn.
    The element stays (same height, same animation) because its animationend still advances the ticker; only its paint is removed. No layout change. */
 .river16-story #r16-timer { background: transparent; box-shadow: none; }
+
+/* Closed bar: verses run to the right, so a Hebrew verse enters with its first word. The line hangs from the right edge
+   (rtl), rests two seconds on the first verse and then runs half its width: exactly one copy. Equal room on both sides keeps the strip on
+   the axis of the crown; one line in a fixed 44px. */
+#root .sod29-root.royal-shell .river16-story .r16-fold[aria-expanded=false] {position:relative;height:44px;padding-inline:34px}
+.river16-story .r16-fold[aria-expanded=false] em {position:absolute;inset-inline-end:10px;inset-block-start:50%;translate:0 -50%}
+#root .sod29-root.royal-shell .river16-story .r16-fold .r16-verses {
+  flex:1; min-width:0; max-width:none; overflow:hidden; text-align:center;
+  mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);
+}
+#root .sod29-root.royal-shell .river16-story .r16-verses span {max-width:none;overflow:visible}
+.river16-story .r16-run {display:inline-flex;white-space:nowrap;animation:r16run linear 2s infinite;will-change:transform}
+.river16-story .r16-run > span {flex:none}
+@keyframes r16run {from{transform:none}to{transform:translateX(50%)}}
+.river16-story .r16-verse {white-space:nowrap}
+.river16-story .r16-verse::after {content:"✦";margin-inline:22px;color:var(--gold,#d4af37);font-size:11px}
+.river16-story .r16-verse cite {font-style:normal;font-size:12px;opacity:.86}
+#root .sod29-root.royal-shell .river16-story .r16-verses.still .r16-verse {display:inline-block;white-space:normal;line-height:1.32;text-wrap:balance}
+.river16-story .still .r16-verse::after {content:none}
