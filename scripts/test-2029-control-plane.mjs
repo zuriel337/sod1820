@@ -103,7 +103,15 @@ assert.match(articlePipeline, /const hardened = hardenPassiveMediaHtml\(postRead
 // (3.12.2026: the reality-map series alone gets the shared live-unit presentation after the same pipeline, in the display copy only; every other Post returns `arranged` unchanged)
 assert.match(post2029, /const passiveSourceHtml = useMemo\(\(\) => \{[^}]*const html = postArticleSourceHtml2029\(state\.projection\?\.post\?\.content \|\| "", \{ postId: state\.projection\?\.post\?\.id, voice: postVoice, annotate: protoOn, cover: state\.projection\?\.post\?\.image_url \|\| "", facts: imageFacts, videoPosters \}\);\s*const arranged = mapReadingLayout \? \(readingPostId === mapLeadId \? electionsUnitTimelineHtml2029\(html\) : bennettUnitTimelineHtml2029\(html\)\) : html;[^;]*;?\s*(?:\/\/[^\n]*\n\s*)*return protoOn && realityMap\.active \? realityMapLiveUnitsHtml2029\(arranged\) : arranged;/);
 // the sink renders that HTML, except when it adopted the first document's nodes, which are exactly that HTML (documentArticleBodyMatches)
-assert.match(post2029, /\{\.\.\.\(documentArticle \? \{\} : \{ dangerouslySetInnerHTML: \{ __html: passiveSourceHtml \} \}\)\}/);
+// (23.12.2026: the royal gate shows the lead video beside the title, so the page writes that one hardened HTML in two pieces; both pieces come from it and from nothing else)
+const postCore = readFileSync(new URL("../src/lib/research/postArticleCore2029.js", import.meta.url), "utf8");
+assert.match(post2029, /const opening = useMemo\(\(\) => [^\n]*? \? takeLeadVideo2029\(passiveSourceHtml\) : \{ lead: "", body: passiveSourceHtml \},/);
+assert.match(postCore, /export function takeLeadVideo2029\(html\) \{[^]*?template\.innerHTML = html;[^]*?const lead = block\.outerHTML; block\.remove\(\);\s*return \{ lead, body: template\.innerHTML \};\s*\}/);
+assert.match(post2029, /\{\.\.\.\(documentArticle \? \{\} : \{ dangerouslySetInnerHTML: \{ __html: opening\.body \} \}\)\}/);
+assert.match(post2029, /<GatePlayer2029 html=\{opening\.lead\} \/>/);
+assert.equal(post2029.match(/<GatePlayer2029\b/g).length, 1);
+assert.match(post2029, /documentArticleBodyMatches\(node\.querySelector\('\[data-ssr-body="true"\]'\), opening\.body\)/);
+assert.deepEqual(post2029.match(/__html: ?[^ }]+/g).map((sink) => sink.replace(/ /g, "")).sort(), ["__html:html", "__html:opening.body"]);
 
 
 

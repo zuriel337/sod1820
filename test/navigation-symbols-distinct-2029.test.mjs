@@ -183,9 +183,8 @@ test("the whole icon family stays distinct, on the 24px grid and in theme colour
 
 test("the frame draws the named symbol and keeps it when a destination is shown as under construction", () => {
   for (const [name, items] of Object.entries(realRails())) assert.ok(items.every(item => !Object.hasOwn(item, "icon")), `${name}: no item picks its picture from a text glyph`);
-  assert.equal((frameSource.match(/<NavigationIcon2029 name=\{item\.symbol\} \/>/g) || []).length, 6, "locked, link, action, pending, gated cipher and maintenance rows draw item.symbol");
+  assert.equal((frameSource.match(/<NavigationIcon2029 name=\{item\.symbol\} \/>/g) || []).length, 5, "locked, link, action, pending and maintenance rows draw item.symbol");
   assert.match(frameSource, /if \(item\.maintenance\) return button\(<NavigationIcon2029 name=\{item\.symbol\} \/>/);
-  assert.match(frameSource, /if \(ROYAL_SHELL_PREVIEW && item\.symbol==="els"\) return button\(<NavigationIcon2029 name=\{item\.symbol\} \/>/);
   assert.ok(!/<NavigationIcon2029 glyph=\{item\.icon\}/.test(frameSource), "no row picks its picture from a text glyph");
   assert.match(frameSource, /\{ label: item\.label, symbol: item\.symbol, status: "בבנייה" \}/, "the under-construction state keeps the symbol");
 });
