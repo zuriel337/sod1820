@@ -59,3 +59,11 @@ test("real journal sentences (22.12.2026): a dependency named after the PR does 
 test("real journal sentence (22.12.2026): 'it is not in main nor in #N' is a mention, in older rows too", () => {
   assert.equal(grantsOwnership(row("עיקר: /2029/royal-foundation אינו ב-main ואינו ב-#1765", { created_at: before }), item), false);
 });
+
+test("at the same time a recorded park decides over the aggregate of its own group, however long the aggregate is", () => {
+  const branch = { kind: "branch", branch: BRANCH }, status = "PARKED · AWAITING_VISUAL_ACCEPTANCE";
+  const aggregate = row(`paths: ${"src/pages/Example2029Page.jsx ".repeat(60)}\nbranches: ${BRANCH}\nprs: `, { id: "same", status });
+  const park = row(`ענף: ${BRANCH}\nסיבה: ממתין לקבלה\nבעלים: CLAUDE\nתנאי חזרה: קבלה של צוריאל`, { id: "same", status, had_claim: null });
+  for (const rows of [[aggregate, park], [park, aggregate]]) assert.deepEqual(ownerRecord(branch, rows).parked, { reason: "ממתין לקבלה", owner: "CLAUDE", returnWhen: "קבלה של צוריאל" });
+  assert.equal(ownerRecord(branch, [park, row(`ענף ${BRANCH}`, { id: "later", created_at: "2027-01-05 11:00:00+00" })]).parked, null, "a later claim still reopens it");
+});

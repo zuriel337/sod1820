@@ -151,7 +151,9 @@ export function ownerRecord(item, rows) {
   // or handoff of another task that merely mentions the PR or the branch is not. Mentions decide only when no task claimed it.
   const claimed = r => r.had_claim === true || CLAIM_RE.test(r.status || "");
   // Equal time: the full row (a recorded park or an approval exported on its own) outranks the aggregate of its group.
-  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || String(b.what_we_did || "").length - String(a.what_we_did || "").length;
+  // Finding (World, 23.12.2026): a short park was hidden by its own group's aggregate, which is longer but carries no reason, owner or return condition. The aggregate is known by its shape, not by its length.
+  const aggregate = r => /^paths: /.test(String(r.what_we_did || "")) ? 1 : 0;
+  const byTime = (a, b) => Date.parse(b.created_at) - Date.parse(a.created_at) || aggregate(a) - aggregate(b) || String(b.what_we_did || "").length - String(a.what_we_did || "").length;
   // v19 finding (World, 2.12.2026): a finished task's AFTER summary that merely names a branch (its group once held a claim) must not outrank the row that PARKED that branch.
   // A recorded park (PARKED / מושה: a row of its own) is as much a statement about the branch as a claim, so the most recent of the two decides; mentions decide only when neither exists.
   // A park decides only for a branch item: a parked row that names an open PR in passing (the reason of a branch it parked) is not a statement about that PR.
