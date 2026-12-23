@@ -1,7 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { descriptionLines2029, sharedExpressions2029, treasuryCredit2029, treasuryRecord2029 } from "../src/lib/research/treasuryRecord2029.js";
+import { riverFallsNear2029 } from "../src/lib/research/riverWater2029.js";
 import {
-  treasuryRiverOffered2029, treasuryArrival2029, treasuryChosen2029, treasuryDay2029, treasuryFaces2029,
+  parseCombination2029, treasuryCompanions2029, treasuryPairs2029, treasuryRiverOffered2029, treasuryArrival2029, treasuryChosen2029, treasuryDay2029, treasuryFaces2029,
   TREASURY_TOPICS_2029, buildTreasuryDocs2029, familyFromEdges2029, familyMatch2029, filterTreasury2029,
   headingDates2029, imageDate2029, topicMatch2029, treasuryAdvancedCount2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029,
   treasuryGate2029, treasuryTopicGates2029, treasuryYears2029,
@@ -251,4 +253,46 @@ test("a river that was not accepted is offered only where candidates are shown f
     assert.equal(treasuryRiverOffered2029(key, true), true);
   }
   assert.equal(treasuryRiverOffered2029("family:16", false), true);
+});
+
+test("a combination of numbers follows the gallery filter: at least one, or all in one picture", () => {
+  const docs = buildTreasuryDocs2029({ gals: [gallery], galleryExtras: [{ id: "g1", anchor_number: 36 }], imgs: [
+    row("both", { primary_value: 14, all_values: [36, 360] }), row("one", { primary_value: 36 }), row("other", { primary_value: 360, all_values: [45] }), row("none", { primary_value: 36000 })] });
+  const read = (search) => filterTreasury2029(docs, treasuryFilters2029(search)).items.map((d) => short(d.id)).sort();
+  assert.deepEqual(read("nums=36,360"), ["both", "one", "other"]);
+  // עוגן הגלריה (36) אינו הופך כל תמונה בה לחיתוך
+  assert.deepEqual(read("nums=36,360&mode=and"), ["both"]);
+  assert.deepEqual(read("nums=36,360&primary=1"), ["one", "other"]);
+  assert.deepEqual(read("nums=36"), ["both", "one"]);
+  const result = filterTreasury2029(docs, treasuryFilters2029("nums=36,360"));
+  assert.deepEqual(result.sets, [[36], [360]]);
+  assert.equal(new Set(result.items.map((d) => d.id)).size, result.items.length);
+  assert.deepEqual(treasuryPairs2029(docs, [36, 360, 45]), [{ nums: [36, 360], count: 1 }, { nums: [360, 45], count: 1 }]);
+});
+
+test("numbers typed together are a combination, words stay a search", () => {
+  for (const text of ["36 360", "36, 360", "36 ו־360", "36+360"]) assert.deepEqual(parseCombination2029(text), { nums: [36, 360], q: "" });
+  assert.deepEqual(parseCombination2029("משיח 358"), { nums: [], q: "משיח 358" });
+  assert.deepEqual(parseCombination2029(""), { nums: [], q: "" });
+  assert.deepEqual(treasuryCompanions2029([{ primaries: [14], values: [36, 2023, 7] }, { primaries: [], values: [14, 36, 2023, 7] }], [36]), [{ value: 14, count: 2 }]);
+});
+
+test("the original description is kept word for word, and nothing is invented for a missing credit", () => {
+  const text = "פתיחה\n\nדוד = 14\nצמח = 75 · אתבש\n108 = חק\nסוף";
+  assert.equal(descriptionLines2029(text).map((line) => line.text).join("\n"), text);
+  assert.deepEqual(descriptionLines2029(text).filter((line) => line.value != null).map((line) => line.value), [14, 75, 108]);
+  assert.equal(treasuryCredit2029({ description: "תיאור" }, { ocr_text: "כתבה" }), null);
+  assert.deepEqual(treasuryCredit2029({ description: "" }, { ocr_text: "כותרת\nצילום: ראובן קסטרו | בארץ" }), { name: "ראובן קסטרו", basis: "כפי שנקרא מהתמונה" });
+  assert.deepEqual(treasuryCredit2029({ description: "רמז\nמאת דוד כהן" }, {}), { name: "דוד כהן", basis: "כפי שנכתב בתיאור" });
+  assert.equal(treasuryRecord2029({ name: "", description: "", primaries: [], values: [], tags: [], date: {}, ids: ["x"] }, { source: "user_screenshot_comments", source_url: "javascript:alert(1)" }).source, "");
+});
+
+test("a draft topic quotes bounded expressions from the descriptions only", () => {
+  const docs = [{ id: "1", description: 'רמזי ה36 "עזר כנגדו = 360" ועוד' }, { id: "2", description: "עזר כנגדו = 360" }, { id: "3", description: "משפט ארוך בלי גבול ברור = 360 ועוד" }];
+  assert.deepEqual(sharedExpressions2029(docs, [360]), [{ expression: "עזר כנגדו", value: 360, docs: ["1", "2"] }]);
+});
+
+test("only the falls near the drawn part of the river are painted", () => {
+  const falls = [{ from: 0, to: 200 }, { from: 2000, to: 2200 }, { from: 9000, to: 9200 }];
+  assert.deepEqual(riverFallsNear2029(falls, 1500, 3000), [falls[1]]);
 });

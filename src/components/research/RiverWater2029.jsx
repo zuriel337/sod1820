@@ -59,7 +59,16 @@ export default function RiverWater2029() {
       const width = river.clientWidth, total = river.offsetHeight;
       if (!width || !total) return;
       const mouths = [...river.querySelectorAll("[data-river-mouth]")].map((node) => { const box = node.getBoundingClientRect(), here = river.getBoundingClientRect(); return { x: box.left - here.left + box.width / 2, y: box.bottom - here.top - box.width / 2 }; });
-      const stops = [...river.querySelectorAll("[data-river-stop]")].map((node) => {
+      const origin = river.getBoundingClientRect(), falls = [];
+      const stops = [...river.querySelectorAll("[data-river-stop]")].flatMap((node) => {
+        // gap = המעבר שבין התמונה לטקסט שלה. לאורך תחנה גבוהה המים יורדים ישר, ולכן יש לו ראש וסוף.
+        if (["gap", "fall"].includes(node.dataset.riverStop)) {
+          const box = node.getBoundingClientRect(), x = box.left - origin.left + box.width / 2, top = box.top - origin.top, end = top + box.height;
+          if (node.dataset.riverStop === "fall") falls.push({ from: top, to: end });
+          else if (box.height < 240) return { y: (top + end) / 2, x };
+          const inset = node.dataset.riverStop === "fall" ? 0 : 60;
+          return [{ y: top + inset, x }, { y: end - inset, x }];
+        }
         const y = node.offsetTop + node.offsetHeight / 2;
         if (node.dataset.riverStop === "fork") return { y: mouths[0]?.y ?? y, x: width / 2 };
         return node.dataset.riverStop === "centre" ? { y, x: width / 2 } : { y, left: node.offsetLeft, right: node.offsetLeft + node.offsetWidth };
@@ -71,7 +80,9 @@ export default function RiverWater2029() {
       svg.setAttribute("viewBox", `0 0 ${width} ${total}`);
       const line = fork ? `${riverPath2029(knots, span[0], fork.to, { fork })}${riverPath2029(knots, span[0], total - 90, { fork, side: -1 })}` : riverPath2029(knots, span[0], total - 90);
       svg.querySelectorAll("path").forEach((path) => { path.setAttribute("d", line); path.setAttribute("stroke-width", (half * Number(path.dataset.wide)).toFixed(1)); });
-      scene = { width, total, height: Math.min(total, Math.round(innerHeight * 1.7)), density: scene?.density ?? Math.min(devicePixelRatio || 1, 1.5), top: null, half, knots, span, fork, look: look() };
+      const drops = falls.map((fall) => riverPath2029(knots, fall.from, fall.to)).join("");
+      svg.querySelectorAll("path[data-fall]").forEach((path) => path.setAttribute("d", drops || "M0 0"));
+      scene = { width, total, height: Math.min(total, Math.round(innerHeight * 1.7)), density: scene?.density ?? Math.min(devicePixelRatio || 1, 1.5), top: null, half, knots, span, fork, falls, look: look() };
       picture.style.width = `${width}px`; picture.style.height = `${scene.height}px`;
       if (painter === undefined) { painter = riverPainter2029(picture); layer.current.dataset.water = painter ? "live" : "still"; }
       if (!painter) return;
@@ -103,6 +114,7 @@ export default function RiverWater2029() {
     <div ref={layer} className="tr29-water" aria-hidden="true">
       <svg ref={drawing} preserveAspectRatio="none" fill="none" strokeLinejoin="round" strokeLinecap="round">
         <path data-wide="3.3" className="is-glow" /><path data-wide="2.2" className="is-bank" /><path data-wide="1.92" className="is-water" /><path data-wide=".5" className="is-light" />
+        <path data-wide="2.5" data-fall="" className="is-water" /><path data-wide="1.1" data-fall="" className="is-light" />
       </svg>
       <canvas ref={canvas} /><i ref={probe} />
     </div>

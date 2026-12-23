@@ -49,13 +49,18 @@ body:not([data-view=both]) h2{display:none}
 <p class="hint"><span aria-live="polite"></span> <a id="full" target="_blank" href="/reality">לפתיחה במסך מלא</a></p>
 <main></main>
 <script>
-// סיור קבלה בפריוויו המוגן בלבד. "עכשיו" הוא האתר עצמו עם נתוני אמת. מולו עומד דבר אחד: בתחנות הזרם זו החלופה "אולם", שגם היא
+// סיור קבלה בפריוויו המוגן בלבד. "עכשיו" הוא האתר עצמו עם נתוני אמת. מולו עומד דבר אחד: בתחנות הזרם, הספר והנהר זו חלופה שגם היא
 // האתר עצמו; בשאר התחנות אלה הדוגמאות המלכותיות של הסשן היוצא, כפי שנבנו. דפי ההסבר (page) אינם תלויים במתגים.
 const NIGHT = "הדוגמה הקודמת נבנתה לערכת הלילה בלבד.";
 const STOPS = {
+  book: ["ספר המציאות", "/reality#look=book", null, "הופכים דף בחצים, בהחלקה או מפס התמונות. תמונה שלמה, ולידה כל מה שכתבת: גימטריות, תאריך, מקור וקרדיט."],
+  combo: ["36 עם 360", "/reality#look=book&view=years&nums=36,360&mode=and", null, "הקלידו כמה מספרים בשדה, בחרו ״לפחות אחד״ או ״כולם באותה תמונה״, והסירו מספר בלחיצה על המדליון שלו."],
+  falls: ["נהר ומפל", "/reality#look=book&view=river&nums=36,360&mode=and", null, "אותן שבע תמונות מהאוצר, כסיפור מתמשך. בתחילת כל שנה הנהר נופל במפל, והטקסט עובר מצד לצד."],
+  gate: ["מצירוף לטופיק", "/reality#look=book&view=topic&nums=36,360&mode=and", null, "הצירוף כטיוטה של טופיק: מה נכתב בתיאורים, התמונות מאותו מקור, ומה עוד מופיע איתן. שום דבר לא נשמר."],
+  axis: ["ציר הבבואה", "/reality#look=book&view=topic&card=tzir-bavua", null, "הטופיק הקיים, מחובר לאוצר, לנהר, לצירופים ולטופיקים שכנים. דף הטופיק עצמו לא שונה."],
   newest: ["החדש ביותר", "/reality", null, "מה שנוסף אחרון מופיע ראשון, גם מספר חדש בלי נהר ובלי נושא. השוו לחלופה, האולם."],
   chosen: ["הנבחרים", "/reality#important=1", null, "רק תיעודים שקיבלו דירוג מיוחד או צורפו לנושא. הדירוג האוטומטי של תמונה חדשה אינו נחשב בחירה."],
-  compare: ["הקיר מול האולם", "compare.html", null, "חמשת הדברים שביקשת להשוות, עם מדידות והמלצה."],
+  compare: ["השוואה", "compare.html", null, "הקיר, האולם והספר לפי חמשת הדברים שביקשת להשוות, עם מדידות והמלצה."],
   set: ["14 ו־45, מועמד", "/reality#set=14-45&important=1&view=river", null, "הנבחרים של שני המספרים בנהר אחד. בשורה שמעל הנהר: יחד, 14, 45, או רק תמונות שבהן שניהם."],
   river16: ["נהר 16", "/reality#family=16&view=river", "prev/river.html", "המאושר. גדה אחת לאיורים, מולה תמונות המקור. לחיצה על תמונה פותחת את התיעוד המאושר."],
   home: ["הזרם בדף הבית", "/", null, "החליקו בין התמונות. המספר פותח את חלונית המספר, הקישור למעלה עובר לזרם המלא.", "#arrivals"],
@@ -68,9 +73,18 @@ const STOPS = {
   topic: ["טופיק", "/topic/tzir-bavua", null, "ציר הבבואה, 16. מגיעים לכאן גם ממדליוני האוצר ומתוך תמונה פתוחה."],
   number: ["דף המספר", "/number/16", null, "דף המספר נבנה בסשן נפרד. כאן בודקים את המעבר אליו ובחזרה."],
 };
-const HALL = { newest: "/reality#look=hall", chosen: "/reality#look=hall&important=1" }, PAGES = ["compare", "topics"];
+// בתחנות האלה עומדות זו מול זו שתי דרכים חיות על אותם תיעודים: [כתובת החלופה, שם הראשונה, שם החלופה, רמז]
+const HALL_HINT = "האולם: מחליקים בין התמונות, והמדליונים מתחת מובילים לדף המספר, לנהר ולטופיק.";
+const ALT = {
+  newest: ["/reality#look=hall", "עכשיו: הקיר", "חלופה: האולם", HALL_HINT], chosen: ["/reality#look=hall&important=1", "עכשיו: הקיר", "חלופה: האולם", HALL_HINT],
+  book: ["/reality#look=hall", "הספר", "האולם", HALL_HINT],
+  combo: ["/reality#view=years&nums=36,360&mode=and", "האוצר החדש", "הקיר", "אותו צירוף ואותן תמונות בקיר, בלי הטקסט לצדן."],
+  falls: ["/reality#view=river&nums=36,360&mode=and", "הנהר עם המפל", "הנהר הקודם", "אותן תמונות בנהר הקודם, בלי מפל ובלי התיאורים."],
+  axis: ["/topic/tzir-bavua", "כשער", "דף הטופיק היום", "דף הטופיק כפי שהוא באתר, ללא שינוי."],
+};
+const PAGES = ["compare", "topics"];
 const KEYS = { mode: "sod2029:experience-mode", theme: "sod2029:theme-preset" };
-const state = { stop: "newest", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
+const state = { stop: "book", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
 const $ = (query) => document.querySelector(query), main = $("main"), stops = $(".stops");
 let live = null;
 for (const [key, [name]] of Object.entries(STOPS)) {
@@ -90,21 +104,22 @@ function panel(title, node) {
 }
 function frame(src, title) { const node = document.createElement("iframe"); node.src = src; node.title = title; return node; }
 function draw(place) {
-  if (!STOPS[state.stop]) state.stop = "newest";
-  const page = PAGES.includes(state.stop), hall = HALL[state.stop];
+  if (!STOPS[state.stop]) state.stop = "book";
+  const page = PAGES.includes(state.stop), alt = ALT[state.stop];
   if (page || !["now", "other", "both"].includes(state.view)) state.view = "now";
   if (state.view === "both" && innerWidth < 900) state.view = "now";
   const [name, path, before, hint, seek] = STOPS[state.stop];
   for (const [key, store] of Object.entries(KEYS)) localStorage.setItem(store, state[key]);
   history.replaceState(null, "", "#" + new URLSearchParams(state));
   document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 || page ? "desktop" : state.device;
-  $('[data-value="other"]').textContent = hall ? "חלופה" : "קודם";
+  $('[data-value="other"]').textContent = alt ? "חלופה" : "קודם";
+  $('[data-value="now"]').textContent = ["book", "combo", "falls", "gate", "axis"].includes(state.stop) ? "החדש" : "עכשיו";
   for (const button of document.querySelectorAll("[data-key] button")) button.disabled = page;
   for (const button of stops.children) { if (button.dataset.stop === state.stop) { button.setAttribute("aria-current", "true"); button.scrollIntoView({ inline: "center", block: "nearest" }); } else button.removeAttribute("aria-current"); }
   for (const button of document.querySelectorAll("[data-key] button")) button.setAttribute("aria-pressed", state[button.parentNode.dataset.key] === button.dataset.value);
   main.replaceChildren(); live = null;
   const earlier = () => {
-    if (hall) return frame(hall, "האולם, " + name);
+    if (alt) return frame(alt[0], alt[2] + ", " + name);
     if (before) return frame(before, "העיצוב הקודם, " + name);
     const still = document.createElement("div"); still.className = "still";
     if (state.stop === "home") {
@@ -112,16 +127,16 @@ function draw(place) {
     } else still.textContent = "למסך הזה לא נבנתה דוגמה קודמת.";
     return still;
   };
-  if (state.view !== "now") { const node = earlier(); panel(hall ? "חלופה: האולם" : "קודם", node); if (hall && state.view === "both") node.parentNode.style.order = 1; if (hall && state.view === "other") live = node; }
+  if (state.view !== "now") { const node = earlier(); panel(alt ? alt[2] : "קודם", node); if (alt && state.view === "both") node.parentNode.style.order = 1; if (alt && state.view === "other") live = node; }
   if (state.view !== "other") {
-    live = frame(place || path, name); panel(hall ? "עכשיו: הקיר" : "עכשיו", live);
+    live = frame(place || path, name); panel(alt ? alt[1] : "עכשיו", live);
     if (seek && !place) live.onload = () => { let tries = 0; const view = live; const find = setInterval(() => {
       const node = view.contentDocument?.querySelector(seek);
       if (node) node.scrollIntoView({ block: "start", behavior: "instant" });
       if (++tries > 14 || !view.isConnected) clearInterval(find);
     }, 350); view.contentWindow.addEventListener("wheel", () => { tries = 99; }, { once: true }); view.contentWindow.addEventListener("touchstart", () => { tries = 99; }, { once: true }); };
   }
-  $(".hint span").textContent = state.view === "now" || page ? hint : hall ? (state.view === "both" ? "הקיר מול האולם, אותם תיעודים. אפשר לגלול ולפתוח בשניהם." : "האולם: מחליקים בין התמונות, והמדליונים מתחת מובילים לדף המספר, לנהר ולטופיק.") : before && (state.theme !== "dark" || state.mode !== "royal") ? NIGHT : state.stop === "home" ? "קודם: צילום של הזרם לפני השינוי." : (state.stop === "river14" || state.stop === "lotto") ? "הדוגמה הקודמת נבנתה על משפחת 16." : hint;
+  $(".hint span").textContent = state.view === "now" || page ? hint : alt ? (state.view === "both" ? "אותם תיעודים בשתי הדרכים. אפשר לגלול וללחוץ בשתיהן." : alt[3]) : before && (state.theme !== "dark" || state.mode !== "royal") ? NIGHT : state.stop === "home" ? "קודם: צילום של הזרם לפני השינוי." : (state.stop === "river14" || state.stop === "lotto") ? "הדוגמה הקודמת נבנתה על משפחת 16." : hint;
 }
 $("#full").onclick = (event) => { const here = live?.contentWindow?.location; event.currentTarget.href = here ? here.pathname + here.search + here.hash : STOPS[state.stop][2] || STOPS[state.stop][1]; };
 addEventListener("resize", () => { document.body.dataset.device = innerWidth < 900 || PAGES.includes(state.stop) ? "desktop" : state.device; });

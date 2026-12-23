@@ -1,35 +1,14 @@
 // 337 · אולם התיעודים: החלופה העיצובית היחידה לזרם, לקבלה בלבד. אותם תיעודים, אותו סדר ואותה תמונה פתוחה כמו בקיר.
 // תמונה אחת שלמה במרכז האולם, השכנות נסוגות לעומק משני צדיה, ומתחתיה השערים שלה: דף המספר, הנהר והנושא.
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
-import { galThumb } from "../../lib/img.js";
-import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, topicShortName2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
-import { treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
+import { treasuryFace2029, treasuryFaces2029 } from "../../lib/research/realityTreasury2029.js";
+import { Doors, Strip, centre, ordinaryClick, picture } from "./RealityHallParts2029.jsx";
 import "./realityHall2029.css";
 
 const STEP = 24, AHEAD = 8, SETTLE_MS = 260;
-const ordinaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
-const picture = (doc, width) => galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, width);
-// מקום בתוך גלילה אופקית, בלי להזיז את הדף עצמו
-function centre(box, node, behavior = "instant") {
-  if (!box || !node) return;
-  const a = box.getBoundingClientRect(), b = node.getBoundingClientRect();
-  // יעד מוחלט ולא יחסי: בגלילה יחסית הדפדפן נצמד לתמונה הבאה בכיוון התנועה
-  box.scrollTo({ left: box.scrollLeft + b.left + b.width / 2 - (a.left + a.width / 2), behavior });
-}
-
-function Door({ to, state, label, name }) {
-  const text = String(label);
-  return (
-    <Link className="th29-door" to={to} state={state}>
-      <span className="r29-medal" data-long={text.length > 3 || undefined}><span dir={/^\d/.test(text) ? "ltr" : undefined}>{text}</span></span>
-      <span className="tr29-gate-name">{name}</span>
-    </Link>
-  );
-}
-
 export default function RealityHall2029({ items, family, sets, state, at, lens, stage, openDoc, years, year, hrefFor, change }) {
   const start = Math.max(0, at ? items.findIndex((doc) => doc.ids.includes(at)) : 0);
   const [index, setIndex] = useState(start);
@@ -76,19 +55,10 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
 
   const faces = sets?.length > 1 ? treasuryFaces2029(doc, sets) : [];
   const face = faces[0]?.value ?? treasuryFace2029(doc, family);
-  const routes = useMemo(() => treasuryRoutes2029(doc, face, state), [doc, face, state]);
-  const rivers = [
-    ...routes.families.map((base) => ({ key: `family:${base}`, label: base, name: `נהר ${base}`, patch: { family: base } })),
-    ...TREASURY_TOPICS_2029.filter((topic) => topicMatch2029(doc, topic) === "core").map((topic) => ({ key: `topic:${topic.key}`, label: topic.title, name: `נהר ה${topic.title}`, patch: { topic: topic.key } })),
-  ].filter(({ key }) => treasuryRiverOffered2029(key));
-  // שורה אחת של שערים: קודם הנושא שהתמונה נבחרה אליו, אחריו נושאים שנושאים את אותו מספר
-  const picked = new Set(doc.chosenFor.map((card) => card.slug));
-  const topics = [...routes.topics].sort((a, b) => picked.has(b.slug) - picked.has(a.slug)).slice(0, Math.max(1, 3 - rivers.length)).map((topic) => ({ ...topic, value: state.cards.find((card) => card.slug === topic.slug)?.numbers?.[0], short: topicShortName2029(topic.title) }));
   const full = formatFullContentCardDate(doc.date.iso), added = doc.arrived ? formatFullContentCardDate(doc.arrived) : null;
   const title = publicMediaTitle(doc.name);
   const why = lens === "chosen" ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג")
     : added && added.gregorian !== full?.gregorian ? <>נוסף לזרם {added.hebrew} <bdi>{added.gregorian}</bdi></> : "";
-  let last = null;
 
   return (
     <div className="th29" data-open={stage.openId ? "" : undefined}>
@@ -114,30 +84,18 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
       </div>
 
       <div className="th29-face">
-        <button type="button" className="r29-btn is-quiet is-icon" disabled={index === 0} onClick={() => go(index - 1)} aria-label="לתיעוד החדש יותר">›</button>
+        <button type="button" className="r29-btn is-quiet is-icon" disabled={index === 0} onClick={() => go(index - 1)} aria-label="לתיעוד החדש יותר"><span dir="ltr">›</span></button>
         <div className="th29-words" aria-live="polite">
           <p className="th29-number">{face != null && <b dir="ltr">{face}</b>}{faces[1] && <span>{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<bdi>{faces[1].value}</bdi></span>}</p>
           {title && <h3>{title}</h3>}
           <p className="th29-when">{full && <time dateTime={doc.date.iso}>{full.hebrew} <bdi>{full.gregorian}</bdi></time>}{why && <span>{why}</span>}</p>
         </div>
-        <button type="button" className="r29-btn is-quiet is-icon" disabled={index >= items.length - 1} onClick={() => go(index + 1)} aria-label="לתיעוד הבא">‹</button>
+        <button type="button" className="r29-btn is-quiet is-icon" disabled={index >= items.length - 1} onClick={() => go(index + 1)} aria-label="לתיעוד הבא"><span dir="ltr">‹</span></button>
       </div>
 
-      <nav className="th29-doors" aria-label="לאן ממשיכים מהתמונה הזאת">
-        {face != null && <Door to={routes.number} label={face} name="דף המספר" />}
-        {rivers.map(({ key, label, name, patch }) => { const river = TREASURY_RIVERS_2029[key] || {};
-          return <Door key={key} to={river.approved || hrefFor({ ...patch, view: "river" }, true)} state={river.approved ? undefined : { treasury: "top" }} label={label} name={name} />; })}
-        {topics.map((topic) => <Door key={topic.slug} to={`/topic/${topic.slug}`} label={topic.value ?? topic.short.slice(0, 2)} name={topic.short} />)}
-        {!rivers.length && !topics.length && <p>{face != null ? "המספר הזה עדיין בלי נהר ובלי נושא." : "לתיעוד הזה עדיין לא נרשם מספר."}</p>}
-      </nav>
+      <Doors doc={doc} face={face} state={state} hrefFor={hrefFor} />
 
-      <div ref={strip} className="th29-strip" role="group" aria-label="מעבר מהיר בין התיעודים">
-        {shown.map((item, n) => {
-          const mark = treasuryDay2029(item).slice(0, 4) || "—", turn = mark !== last; last = mark;
-          return <React.Fragment key={item.id}>{turn && <span className="th29-mark" dir="ltr">{mark}</span>}
-            <button type="button" data-index={n} aria-current={n === index || undefined} aria-label={`תיעוד ${n + 1}, ${treasuryFace2029(item, family) ?? publicMediaTitle(item.name)}`} onClick={() => go(n)}><img src={picture(item, 160)} alt="" loading="lazy" decoding="async" /></button></React.Fragment>;
-        })}
-      </div>
+      <Strip box={strip} items={shown} index={index} family={family} go={go} />
       <p className="th29-count"><bdi>{index + 1}</bdi> מתוך <bdi>{items.length}</bdi></p>
     </div>
   );

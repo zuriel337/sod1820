@@ -177,6 +177,37 @@ export function buildTreasuryDocs2029({ gals = [], imgs = [], extras = [], galle
 // ממצא נבחר: דורג ביד, או צורף ביד לנושא. חדש אינו נבחר, ונבחר אינו קודם לחדש: אלה שתי קריאות נפרדות.
 export const treasuryChosen2029 = (doc) => doc.rated || doc.chosenFor.length > 0;
 
+// צירוף מספרים: רק מספר שרשום על התמונה עצמה (ראשי, ערכים או תגית), כמו בסינון הקיים של דף הגלריות. עוגן של גלריה אינו נחשב, אחרת כל תמונה בה הייתה "חיתוך".
+export const carries2029 = (doc, n) => doc.primaries.includes(n) || doc.values.includes(n) || doc.tags.some((tag) => Number(tag) === n);
+export const combinationMatch2029 = (doc, { nums = [], mode, primary }) => !nums.length
+  || (mode === "and" ? nums.every((n) => (primary ? doc.primaries.includes(n) : carries2029(doc, n))) : nums.some((n) => (primary ? doc.primaries.includes(n) : carries2029(doc, n))));
+
+// "36, 360" או "36 ו־360" הם צירוף מספרים; כל דבר אחר הוא מילות חיפוש.
+export function parseCombination2029(text) {
+  const value = String(text ?? "").trim();
+  if (!/\d/.test(value) || !/^(?:\d{1,9}|[\s,+;/&]|ו[־-]?(?=\d))+$/u.test(value)) return { nums: [], q: value };
+  return { nums: uniq([...value.matchAll(/\d+/g)].map((m) => Number(m[0]))).slice(0, 12), q: "" };
+}
+
+// המספרים שמופיעים יחד עם הבחירה, באותן תמונות. שנים וספרות בודדות אינן מוצעות. ספירה בלבד, בלי טענה על קשר.
+export function treasuryCompanions2029(items, chosen = [], limit = 10) {
+  const counts = new Map();
+  for (const doc of items) for (const n of new Set([...doc.primaries, ...doc.values])) {
+    if (n > 9 && n < 1e7 && !(n >= 1990 && n <= 2040) && !chosen.includes(n)) counts.set(n, (counts.get(n) || 0) + 1);
+  }
+  return [...counts].filter(([, count]) => count > 1).sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, limit).map(([value, count]) => ({ value, count }));
+}
+
+// אילו צירופים מתוך המספרים של נושא כבר נפגשים בתמונות
+export function treasuryPairs2029(docs, numbers = []) {
+  const out = [];
+  numbers.forEach((a, i) => numbers.slice(i + 1).forEach((b) => {
+    const count = docs.filter((doc) => carries2029(doc, a) && carries2029(doc, b)).length;
+    if (count) out.push({ nums: [a, b], count });
+  }));
+  return out.sort((x, y) => y.count - x.count);
+}
+
 export function familyMatch2029(doc, family) {
   if (!family?.length) return "core";
   const set = new Set(family);
@@ -203,6 +234,11 @@ export function treasuryFilters2029(search = "") {
     topic: TREASURY_TOPICS_2029.some((t) => t.key === p.get("topic")) ? p.get("topic") : null,
     card: /^[\p{L}\p{N}_-]{1,120}$/u.test(p.get("card") || "") ? p.get("card") : null,
     number: int("number"),
+    // אותם שמות ואותה משמעות כמו בדף הגלריות: כמה מספרים, לפחות אחד (or) או כולם באותה תמונה (and)
+    nums: uniq((p.get("nums") || "").split(/[,\s]+/).filter((v) => /^\d{1,9}$/.test(v)).map(Number)).slice(0, 12),
+    mode: p.get("mode") === "and" ? "and" : "or",
+    primary: p.get("primary") === "1",
+    layout: p.get("layout") === "compact" ? "compact" : "reading",
     year: /^(\d{4}|none)$/.test(p.get("year") || "") ? p.get("year") : null,
     gallery: int("gallery"),
     kind: TREASURY_KINDS_2029.some((k) => k.key === p.get("kind")) ? p.get("kind") : null,
@@ -211,9 +247,9 @@ export function treasuryFilters2029(search = "") {
     important: p.get("important") === "1",
     wide: p.get("wide") === "1",
     q: (p.get("q") || "").slice(0, 120).trim(),
-    view: ["river", "years"].includes(p.get("view")) ? p.get("view") : "new",
-    // חלופה אחת לאותו זרם, לקבלה בלבד: אולם במקום קיר
-    look: p.get("look") === "hall" ? "hall" : null,
+    view: ["river", "years", "topic"].includes(p.get("view")) ? p.get("view") : "new",
+    // חלופות לאותו זרם, לקבלה בלבד: אולם, או ספר מציאות פתוח באולם
+    look: ["hall", "book"].includes(p.get("look")) ? p.get("look") : null,
     // התיעוד הפתוח והמספר שבמוקד: מקום בתוך האוצר, לא סינון.
     doc: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("doc") || "") ? p.get("doc") : null,
     focus: int("focus"),
@@ -225,8 +261,8 @@ export function treasuryFilters2029(search = "") {
 }
 
 // הבחירות שבחלונית המתקדמת. השערים, הנבחרים והתצוגה אינם נספרים: הם גלויים תמיד.
-export const treasuryAdvancedCount2029 = (f) => [f.number, f.q, f.year, f.kind, f.gallery, f.from || f.to, (f.family || f.set) && f.wide].filter(Boolean).length;
-export const treasuryHasFilter2029 = (f) => !!(f.family || f.set || f.topic || f.card || f.number || f.year || f.gallery || f.kind || f.from || f.to || f.important || f.q);
+export const treasuryAdvancedCount2029 = (f) => [f.number, f.nums?.length, f.nums?.length && f.primary, f.q, f.year, f.kind, f.gallery, f.from || f.to, (f.family || f.set) && f.wide].filter(Boolean).length;
+export const treasuryHasFilter2029 = (f) => !!(f.family || f.set || f.topic || f.card || f.number || f.nums?.length || f.year || f.gallery || f.kind || f.from || f.to || f.important || f.q);
 
 // לפי זמן: היום החדש קודם; תיעוד בלי תאריך ובלי מועד הוספה בסוף.
 const newestFirst = (a, b) => treasuryDay2029(b).localeCompare(treasuryDay2029(a)) || (b.arrived || "").localeCompare(a.arrived || "") || a.id.localeCompare(b.id);
@@ -250,6 +286,7 @@ export function filterTreasury2029(docs, filters, { families = {}, cards = [] } 
     if (!byFamily || (byFamily === "mentioned" && !filters.wide && !byTopicChoice)) continue;
     if (card && !doc.ids.some((id) => card.has(id))) continue;
     if (filters.number != null && !familyMatch2029(doc, [filters.number])) continue;
+    if (!combinationMatch2029(doc, filters)) continue;
     if (filters.year && (treasuryDay2029(doc).slice(0, 4) || "none") !== filters.year) continue;
     if (filters.gallery && !doc.galleries.some((g) => g.wp === filters.gallery)) continue;
     if (filters.important && !treasuryChosen2029(doc)) continue;
@@ -263,7 +300,9 @@ export function filterTreasury2029(docs, filters, { families = {}, cards = [] } 
     (byTopic === "suggested" ? suggested : items).push(doc);
   }
   const order = filters.view === "new" && !filters.important ? latestFirst2029 : newestFirst;
-  return { items: items.sort(order), suggested: suggested.sort(newestFirst), family, sets };
+  // צירוף שנבחר לבדו נקרא כמו סט: על כל תמונה רואים אילו מהמספרים שלו רשומים בה
+  const nums = family ? [] : filters.nums || [];
+  return { items: items.sort(order), suggested: suggested.sort(newestFirst), family: family || (nums.length ? nums : null), sets: nums.length > 1 ? nums.map((n) => [n]) : sets };
 }
 
 // בסט: באיזה מספר מכל משפחה התיעוד עוסק, ומה רק מוזכר בו. כך רואים על כל תמונה אם שני המספרים נפגשים בה.
