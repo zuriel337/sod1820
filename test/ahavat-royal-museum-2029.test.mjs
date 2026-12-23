@@ -8,6 +8,7 @@ import { AHAVAT_BUILDS, AHAVAT_TEXT_CLAIMS } from "../src/data/ahavatTorahBuilds
 import { AUTHOR_SIEVES, LETTER_PAGES, VERIFIED_ROWS_MOSHE } from "../src/data/ahavatTorahMethods2029.js";
 import { AHAVAT_FINDINGS_2029, AHAVAT_JOURNEYS_2029, FINDING_STATES } from "../src/data/ahavatTorahMuseum2029.js";
 import { AHAVAT_SECOND_LETTER_CELLS } from "../src/data/ahavatTorahSecondReading2029.js";
+import { AHAVAT_VOICE_BOOKS, AHAVAT_VOICE_FIXES, AHAVAT_VOICE_PORTIONS, AHAVAT_VOICE_THIRDS, voicePortion } from "../src/data/ahavatTorahVoices2029.js";
 import { getBookReaderManifest } from "../src/data/bookReader2029.js";
 import { LIBRARY_CHARACTER, LIBRARY_REFUSED, LIBRARY_RELATIONS, LIBRARY_SEEN, LIBRARY_SHELVES, pagesOf } from "../src/data/royalLibrary2029.js";
 import { LENSES, carriers, occurrences, placeOf, proofSummary, runSieve, stonesOf, verseIndex } from "../src/components/books2029/royal/museumModel2029.js";
@@ -67,6 +68,29 @@ test("findings and journeys point at real lenses, places, pages and a stated con
     if (stop.detail) assert.ok(builds.has(stop.detail), stop.id);
   }
   for (const finding of AHAVAT_FINDINGS_2029) assert.ok(FINDING_STATES[finding.state] && finding.control.length > 20 && finding.page, finding.id);
+});
+
+test("the author's voices add up to the text of every portion, and the short speeches are counted again from the verses", () => {
+  const sum = (rows, key) => rows.reduce((all, row) => all + row[key], 0), text = unit => sum(room.parashot.filter((p, i) => voicePortion(i) === unit), "words");
+  assert.equal(AHAVAT_VOICE_PORTIONS.length, 42);
+  for (const unit of AHAVAT_VOICE_PORTIONS) { assert.equal(sum(unit.rows, "words"), text(unit), unit.name); if (unit.total) assert.equal(unit.total, text(unit), unit.name); }
+  assert.deepEqual(AHAVAT_VOICE_PORTIONS.filter(unit => sum(unit.rows, "printed") !== text(unit)).map(unit => unit.name), ["ויצא", "מטות"]);
+  for (const unit of AHAVAT_VOICE_BOOKS) assert.equal(sum(unit.rows, "words"), unit.total, unit.name);
+  assert.equal(AHAVAT_VOICE_FIXES.length, AHAVAT_VOICE_PORTIONS.concat(AHAVAT_VOICE_BOOKS).flatMap(unit => unit.rows).filter(row => row.fix && row.fix[2] === row.printed).length);
+  const { god, torah, people, total } = AHAVAT_VOICE_THIRDS;
+  assert.deepEqual([god + torah + people, sum(AHAVAT_VOICE_BOOKS, "total"), sum(AHAVAT_VOICE_BOOKS.map(b => b.rows[0]), "words")], [total, total, god]);
+  // [portion, speaker, words, spans]: a span is book, chapter, verse, first word, word after the last.
+  const spoken = [
+    ["בראשית", "קין", 25, [0, 4, 9, 8, 13], [0, 4, 13, 4, 7], [0, 4, 14, 0, 17]], ["בראשית", "למך", 21, [0, 4, 23, 3, 17], [0, 4, 24, 0, 7]], ["בראשית", "למך אבי נח", 11, [0, 5, 29, 3, 4], [0, 5, 29, 5, 15]],
+    ["בראשית", "נחש", 26, [0, 3, 1, 13, 22], [0, 3, 4, 4, 7], [0, 3, 5, 0, 14]], ["נח", "נח", 24, [0, 9, 25, 1, 7], [0, 9, 26, 1, 9], [0, 9, 27, 0, 10]], ["לך לך", "מלכי צדק", 14, [0, 14, 19, 2, 9], [0, 14, 20, 0, 7]],
+    ["לך לך", "מלך סדום", 6, [0, 14, 21, 5, 11]], ["חיי שרה", "בני חת", 20, [0, 23, 6]], ["תולדות", "עבדי יצחק", 2, [0, 26, 32, -2]], ["תולדות", "רועי גרר", 2, [0, 26, 20, 7, 9]], ["שמות", "יתרו", 2, [1, 4, 18, -2]], ["ויצא", "שלשה עדרי צאן", 25, [0, 29, 4, -2], [0, 29, 5, -1], [0, 29, 6, -7], [0, 29, 8, 1]],
+    ["שמות", "רעואל", 14, [1, 2, 18, 5, 9], [1, 2, 20, 3, 13]], ["בשלח", "מרים", 9, [1, 15, 21, 3, 12]], ["מטות", "אלעזר", 49, [3, 31, 21, 8, 16], [3, 31, 22], [3, 31, 23], [3, 31, 24]],
+    ["מסעי", "ראשי האבות", 59, [3, 36, 2, 1], [3, 36, 3], [3, 36, 4]], ["פנחס", "בנות צלפחד", 36, [3, 27, 3], [3, 27, 4]],
+  ];
+  for (const [portion, speaker, count, ...spans] of spoken) {
+    assert.equal(spans.reduce((all, [b, c, v, from, to]) => all + room.verses[verseIndex(room, [b, c, v])].slice(from, to).length, 0), count, speaker);
+    assert.equal(AHAVAT_VOICE_PORTIONS.find(unit => unit.name === portion).rows.find(row => row.speaker === speaker).words, count, speaker);
+  }
 });
 
 test("the second reading is additive and a heavy letter still reaches the tower as stones", () => {
