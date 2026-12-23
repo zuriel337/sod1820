@@ -45,15 +45,21 @@ test("where are community / Number / privacy / newsletter: exact internal regist
 });
 
 test("a closed route is never offered as open: honest reason plus the registry's open alternative", () => {
+  // The hall is open to the public since the owner's 22.12.2026 decision, so "where is the hall" gets the real link.
+  const hall = ask("איפה ההיכל");
+  assert.equal(hall.type, "navigate");
+  assert.equal(hall.href, "/heichal");
+  assert.equal(hall.closed_target, undefined);
+  // The same guarantee stays for a hall that the live router closes again: the honest reason and the open alternative.
   for (const [text, closedId, altHref] of [
     ["איפה ההיכל", "heichal", "/findings"],
   ]) {
-    const action = ask(text);
+    const action = ask(text, { linkState: (item) => (item.id === closedId ? "closed" : "open") });
     assert.equal(action.type, "navigate", text);
     assert.equal(action.closed_target, closedId, text);
     assert.equal(action.href, altHref, text);
     assert.equal(action.message, siteLinkById(closedId).closed.message, text);
-    assert.match(action.message, /בבנייה|בתהליך התאמה|טרם נבנתה/u, text);
+    assert.match(action.message, /אינו זמין כרגע/u, text);
   }
   // The Bible code (/code) is open to the public since the owner's 5.11 decision (Classic and Research open to everyone since 6.11),
   // so the registry's own state is open and Raziel answers with the real link, not with the "under construction" alternative that
@@ -83,11 +89,11 @@ test("a closed route is never offered as open: honest reason plus the registry's
 
 test("the web adapter's live route state agrees with every registry entry", () => {
   // "els": the Bible code is public since ZURIEL's 5.11 decision (Classic and Research open to everyone since 6.11), so the web adapter reports it open (router flag lock_els).
-  for (const id of ["archive", "findings", "posts", "or-geula", "community", "privacy", "number", "map", "els", "whatsapp", "instagram", "updates", "start"]) {
+  for (const id of ["archive", "findings", "posts", "or-geula", "community", "privacy", "number", "map", "els", "whatsapp", "instagram", "updates", "start", "heichal"]) {
     assert.equal(razielSiteLinkState(siteLinkById(id)), "open", id);
   }
   assert.equal(razielSiteLinkState(siteLinkById("my-research")), "open");
-  for (const id of ["heichal", "research-tools"]) {
+  for (const id of ["heichal-workspace", "research-tools"]) {
     assert.equal(razielSiteLinkState(siteLinkById(id)), "closed", id);
   }
 });

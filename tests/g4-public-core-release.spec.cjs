@@ -417,6 +417,10 @@ test('Heichal and the other unopened areas stay closed', async ({ page }) => {
       await expect(page.locator('.sod29-command-island')).toBeVisible();
     } else await expect(page.locator('.mlock'), route).toBeVisible();
   }
+  // and no menu, bar or footer leads to the closed hall
+  await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('footer a[href]').first()).toBeAttached();
+  await expect(page.locator('a[href="/heichal"], a[href="/היכל"]')).toHaveCount(0);
   expect(privateReads).toEqual([]);
 });
 
