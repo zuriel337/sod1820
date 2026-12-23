@@ -135,3 +135,13 @@ test("open ground: no box around the opening or the article, every colour a role
   assert.match(rules, /\.sod29-reading-layout>\.sod29-reading-source\{[^}]*border:0;/); assert.match(rules, /\.sod29-reading-hero:not\(\[data-hero-kind\]\)\{[^}]*border:0;[^}]*background:none;/);
   assert.match(rules, /prefers-reduced-motion:reduce/); assert.match(rules, /forced-colors:active/); assert.match(rules, /scripting:none/);
 });
+
+test("the gold of the title reads in Day and in Parchment: every stop of its gradient keeps 6 to the open ground, so the light of the cover behind it still leaves 4.5", () => {
+  const rule = rules.match(/:is\(\[data-theme-2029="light"\],\[data-theme-2029="parchment"\]\)[^{}]*>h1\{([^}]*)\}/)[1];
+  const stops = [...rule.match(/background-image:([^;]*)/)[1].matchAll(/color-mix\(in srgb,var\(--rg-gold\) (\d+)%,black\)/g)].map(match => Number(match[1]) / 100);
+  assert.equal(stops.length, 3); assert.equal((rule.match(/background-image:([^;]*)/)[1].match(/color-mix/g) || []).length, 3, "no other colour in the letters");
+  const channels = hex => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const light = rgb => rgb.map(c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4).reduce((sum, c, i) => sum + c * [.2126, .7152, .0722][i], 0);
+  for (const theme of ["light", "parchment"]) { const role = POST_ARTICLE_ROYAL_LIGHT_2029[theme], ground = light(channels(role["--bg"]));
+    for (const stop of stops) { const ratio = (ground + .05) / (light(channels(role["--gold"]).map(c => c * stop)) + .05); assert.ok(ratio >= 6, `${theme} ${stop}: ${ratio.toFixed(2)}`); } }
+});

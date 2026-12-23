@@ -392,6 +392,7 @@ jobs:
         run: >
           node --test
           test/admin-open-destinations-2029.test.mjs
+          test/action-access-337.test.mjs
           test/footer-2029.test.mjs
           test/profile-notifications-hash-2029.test.mjs
           test/unlocked-2029-preview-boundary.test.mjs

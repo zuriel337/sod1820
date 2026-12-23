@@ -1,0 +1,129 @@
+{
+ "about": "Read-only transcription, 23.12.2026: values that the source gematria software printed for its two Atbach methods (gallery screenshots, OCR) and values published in Posts. x5 = the software's 'times five' mode. `ocr` marks a line whose text was corrected by one letter, proven by the regular value printed in the same screenshot.",
+ "tables": {
+  "hananel": "אט בח גז דו הנ יצ כפ לע מס קת רש",
+  "rashi": "אט בח גז דו יצ כפ לע מס קץ רף שן תם",
+  "rashiCycle": "הנך"
+ },
+ "screenshots": [
+  {
+   "image": "f0de9d2d",
+   "phrase": "סוף יצר הרע",
+   "regular": 721,
+   "hananel": 844,
+   "rashi": 2024
+  },
+  {
+   "image": "d00462da",
+   "phrase": "המשיח פועל בימינו",
+   "regular": 667,
+   "hananel": 783,
+   "rashi": 1778
+  },
+  {
+   "image": "f49fb8f2",
+   "phrase": "אבא אתה חייב להתגלות",
+   "regular": 1314,
+   "hananel": 776,
+   "rashi": 2276
+  },
+  {
+   "image": "91aec8d7",
+   "phrase": "מלך המשיח: אנחנו קרובים להתגלותך",
+   "regular": 1820,
+   "rashi": 5660
+  },
+  {
+   "image": "993945c9",
+   "phrase": "מפלת דמשק בזמן הזה",
+   "times": 5,
+   "regular": 5550,
+   "hananel": 5475,
+   "rashi": 14450
+  },
+  {
+   "image": "6d3086c0",
+   "phrase": "ביאת המשיח בהיסח הדעת ב י' טבת חמשת אלפים שבע מאות שבעים ושש",
+   "regular": 4519,
+   "hananel": 3006,
+   "rashi": 9186
+  },
+  {
+   "image": "17d00f98",
+   "phrase": "יהוה יודע בגוים בזמן הזה",
+   "times": 5,
+   "regular": 1465,
+   "hananel": 3360,
+   "rashi": 6535,
+   "ocr": "בגויים → בגוים"
+  }
+ ],
+ "posts": [
+  {
+   "post": 1342,
+   "phrase": "יהוה ומשיח ילחמו",
+   "value": 776,
+   "method": "hananel"
+  },
+  {
+   "post": 1348,
+   "phrase": "משיח בן יוסף בימינו",
+   "value": 776,
+   "method": "hananel"
+  },
+  {
+   "post": 1348,
+   "phrase": "מקדש אדני",
+   "value": 776,
+   "method": "hananel"
+  },
+  {
+   "post": 1325,
+   "phrase": "סוד יעקב שנת התגלות המשיח האמיתי",
+   "value": 2015,
+   "method": "hananel"
+  },
+  {
+   "post": 1325,
+   "phrase": "מלכות דויד תחזור לירושלם בהתשעו",
+   "value": 2015,
+   "method": "hananel"
+  },
+  {
+   "post": 1325,
+   "phrase": "יהוה יוכתר למלך מלכי המלכים בימינו",
+   "value": 2015,
+   "method": "hananel"
+  },
+  {
+   "post": 1325,
+   "phrase": "סוד המקדש השלישי האחרון בזמן הזה",
+   "value": 2015,
+   "method": "hananel"
+  },
+  {
+   "post": 1325,
+   "phrase": "משה גואל אחרון",
+   "value": 2015,
+   "method": "rashi"
+  },
+  {
+   "post": 1325,
+   "phrase": "השליח האמיתי מיהו",
+   "value": 2015,
+   "method": "rashi"
+  },
+  {
+   "post": 1325,
+   "phrase": "גלוי אור יהוה בעת ההיא",
+   "value": 2015,
+   "method": "rashi"
+  },
+  {
+   "post": 1342,
+   "phrase": "המשיח בכי לה המלוכה",
+   "value": 1514,
+   "method": "rashi"
+  }
+ ]
+}
