@@ -15,26 +15,34 @@ async function openFixture(supabase,run){
 }
 const contextOptions=width=>({ignoreHTTPSErrors:true,viewport:{width,height:900},locale:'he-IL',reducedMotion:'reduce'});
 
-for(const theme of ['dark','light','parchment']) test(`combined top bar: ${theme}, glyph at nine widths and paired rails`,{timeout:90000},async()=>{
+// The palace header (22.12.2026): one display centre holds the three palettes, the crown is the centre of the window.
+for(const theme of ['dark','light','parchment']) test(`combined top bar: ${theme}, display centre at nine widths and a centred crown`,{timeout:90000},async()=>{
  await openFixture(null,async(fixture,browser)=>{
   const context=await browser.newContext(contextOptions(390));
   await context.addInitScript(theme=>localStorage.setItem('sod2029:theme-preset',theme),theme);
   const page=await context.newPage();await page.goto(fixture.origin+'/community/chat');
-  const trigger=page.locator('.sod29-header .sod29-theme-trigger');await trigger.waitFor();
+  const trigger=page.locator('.sod29-header .rs-display');await trigger.waitFor();
   await page.evaluate(()=>document.fonts.ready);
   for(const width of [360,375,390,414,480,600,768,1024,1440]){
    await page.setViewportSize({width,height:900});
    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-   const glyph=trigger.locator(':scope > span');assert.equal(await glyph.isVisible(),true,`${width}: theme glyph`);
-   const sizes=await page.locator('.sod29-header-rail').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
-   assert.equal(sizes.length,2);
-   // Existing guest login crowding at 480px was measured in the preceding public
-   // artifact: rails 20/6. This release measures 17/6 and does not claim its repair.
-   if(width===480)assert.ok(Math.abs(sizes[0]-sizes[1])<=14&&sizes.every(n=>n>=6),`${width}: no worsening of recorded guest crowding ${sizes}`);
-   else assert.ok(Math.abs(sizes[0]-sizes[1])<=1,`${width}: equal rails ${sizes}`);
-   const box=await trigger.boundingBox();assert.ok(box.height>=44&&box.width>=44);
-   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   assert.equal(await trigger.locator(':scope > svg').isVisible(),true,`${width}: display glyph`);
+   const box=await trigger.boundingBox();assert.ok(box.height>=44&&box.width>=44,`${width}: display target ${box.width}x${box.height}`);
+   const head=await page.evaluate(()=>{
+    const middle=el=>{const r=el.getBoundingClientRect();return (r.left+r.right)/2;};
+    const shown=[...document.querySelectorAll('.sod29-header :is(a,button)')].map(el=>el.getBoundingClientRect()).filter(r=>r.width>0).sort((x,y)=>x.left-y.left);
+    return {crown:middle(document.querySelector('.sod29-header-crown'))-middle(document.documentElement),
+     overlap:shown.some((r,i)=>i>0&&r.left<shown[i-1].right-1&&r.top<shown[i-1].bottom&&r.bottom>shown[i-1].top),fits:document.documentElement.scrollWidth<=innerWidth};
+   });
+   assert.ok(Math.abs(head.crown)<=1,`${width}: the crown is centred (${head.crown})`);
+   assert.equal(head.overlap,false,`${width}: no header control covers another`);
+   assert.equal(head.fits,true,`${width}: no sideways scroll`);
   }
+  await trigger.click();
+  const palettes=page.getByRole('dialog',{name:'תצוגה ונגישות'}).locator('.sod29-palace-options').first().getByRole('button');
+  await palettes.first().waitFor();
+  assert.deepEqual(await palettes.evaluateAll(all=>all.map(b=>[b.textContent.trim(),b.getAttribute('aria-pressed')])),
+   [['יום',String(theme==='light')],['קלף',String(theme==='parchment')],['לילה',String(theme==='dark')]]);
   await context.close();
  });
 });
@@ -115,55 +123,29 @@ for(const width of [390,1440]) test(`combined Home ${width}: responsive media st
   page.on('pageerror',e=>errors.push(e.message));
   // The Home is the living layout (HOME_LIVING_DEFAULT): the same behaviours are checked on its own sections (ZURIEL 4.12.2026; the default layout's assertions are not weakened, they move with the markup).
   await page.goto(fixture.origin+'/');await page.locator('.hl29').waitFor();
-  for(const selector of ['[data-home-living="reality-map"]','[data-home-living="stream"]','[data-home-living="videos"]']){
-   const section=page.locator(selector).first();if(await section.count())await section.scrollIntoViewIfNeeded();
-   await page.waitForTimeout(400);
-  }
-  for(const slot of ['compact','series']){
-   const img=page.locator(`img[data-home-media="${slot}"]`).first();await img.waitFor();await img.scrollIntoViewIfNeeded();
+  // The palace Home (22.12.2026): the newest post leads, the newest approved ciphers follow, and "פתח עוד" opens the rest of the posts in place.
+  const latest=page.locator('[data-living-front="true"]');
+  const ids=()=>latest.locator('[data-home-update-item]').evaluateAll(items=>items.map(el=>el.dataset.homeUpdateItem));
+  await latest.scrollIntoViewIfNeeded();await latest.locator('[data-home-update-item^="cipher:"]').first().waitFor();
+  assert.deepEqual(await ids(),['post:'+rows[0].id,...arrivals.map(row=>'cipher:'+row.id)]);
+  for(const [selector,expected] of [['.h29-lead-img',[320,480]],['.h29-live-thumb',[96,160]]]){
+   const img=latest.locator('img'+selector).first();await img.waitFor();
    const props=await img.evaluate(e=>({src:e.getAttribute('src'),srcset:e.getAttribute('srcset'),sizes:e.getAttribute('sizes')}));
-   const expected={compact:[96,160],series:[240,480]}[slot];
    assert.match(props.src,/\/render\/image\/public\//);assert.equal(new URL(props.src).searchParams.get('resize'),'contain');
-   for(const n of expected)assert.ok(props.srcset.includes(`width=${n}&`)&&props.srcset.includes(` ${n}w`));
+   for(const n of expected)assert.ok(props.srcset.includes(`width=${n}&`)&&props.srcset.includes(` ${n}w`),`${selector}: ${n} in ${props.srcset}`);
    assert.ok(props.sizes);
   }
-  const latest=page.locator('[data-living-front="true"]');
-  await latest.locator('[data-home-update-item^="cipher:"]').first().waitFor();
-  const itemIds=await latest.locator('[data-home-update-item]').evaluateAll(items=>items.map(el=>el.dataset.homeUpdateItem));
-  assert.deepEqual(itemIds.filter(id=>id.startsWith('post:')),rows.slice(0,7).map(row=>'post:'+row.id));
-  assert.deepEqual(itemIds.filter(id=>id.startsWith('cipher:')),arrivals.map(row=>'cipher:'+row.id));
-  const stream=page.locator('[data-home-living="stream"]');
-  const streamPosts=stream.locator('[data-home-living-stream-kind="post"] a');
-  await streamPosts.first().waitFor();
-  assert.deepEqual(await streamPosts.evaluateAll(links=>links.map(a=>a.pathname)),rows.slice(7).map(row=>'/'+row.slug));
-  for(const arrival of arrivals)assert.equal(await stream.locator(`a[href="/codes/${arrival.slug}"]`).count(),0);
-  await page.locator('.hl29-cipher').scrollIntoViewIfNeeded();
-  const cipherCard=page.locator('.hl29-cipher [data-latest-ciphers]').getByRole('link',{name:/צופן בדיקה/});
-  await cipherCard.waitFor();
-  const shelf=page.locator('.hl29-cipher [data-latest-ciphers] [data-public-source-ref]');
-  assert.deepEqual(await shelf.evaluateAll(cards=>cards.map(card=>card.dataset.publicSourceRef)),['els_records:'+cipher.id]);
-  await cipherCard.scrollIntoViewIfNeeded();
-  const cipherImage=cipherCard.locator('.cipher-latest-image img');
-  await cipherImage.waitFor();
-  assert.match(await cipherImage.getAttribute('src'),/\/render\/image\/public\/gallery\/fixture\/poster\.png\?/);
-  assert.equal(await cipherCard.locator('time').getAttribute('datetime'),savedAt);
-
-  // The inline player stays explicit (ZURIEL 4.12.2026): inside the living layout, a thumbnail button first, the player and the file request only after a click.
-  const videoCard=page.locator('.hl29 .h29-stream-video');
-  assert.equal(await page.locator('.h29-stream-slot').count(),1,'one player slot: the living layout owns it, the default slot is not rendered twice');
-  await page.locator('.h29-stream-slot').first().scrollIntoViewIfNeeded();
-  const play=videoCard.getByRole('button',{name:/הפעלת הסרטון · סרטון בדיקה/});
-  await play.waitFor();
-  assert.ok(await videoCard.getByRole('link',{name:/לפריט בזרם המציאות/}).getAttribute('href'),'the direct link to the item stays');
-  assert.equal(await videoCard.locator('video').count(),0,'the stream card has no player before a deliberate click');
+  await latest.getByRole('button',{name:'פתח עוד'}).click();
+  await latest.locator(`[data-home-update-item="post:${rows.at(-1).id}"]`).waitFor();
+  const opened=await ids();
+  assert.deepEqual(opened.filter(id=>id.startsWith('post:')),rows.map(row=>'post:'+row.id));
+  assert.deepEqual(opened.filter(id=>id.startsWith('cipher:')),arrivals.map(row=>'cipher:'+row.id));
+  for(const arrival of arrivals)assert.equal(await page.locator(`.hl29 a[href="/codes/${arrival.slug}"]`).count(),1,'a cipher is listed once');
+  for(const section of ['#reality-stream','#home-dimension-five','#home-or-geula'])await page.locator(section).scrollIntoViewIfNeeded();
+  await page.waitForTimeout(600);
+  // No film file is asked for before a deliberate press (ZURIEL 4.12.2026).
   assert.equal(await page.locator('video').evaluateAll(nodes=>nodes.every(v=>v.preload==='none'&&v.paused)),true);
   assert.equal(fixture.state.storage.some(r=>r.path.endsWith('/clip.mp4')),false);
-  const videoRequest=page.waitForRequest(request=>request.url()===streamVideo);
-  await play.click();
-  const player=videoCard.locator('video[controls][preload="none"]');
-  await player.waitFor();
-  assert.equal(await player.getAttribute('src'),streamVideo);
-  await videoRequest;
   assert.ok(fixture.state.storage.some(r=>r.path.includes('/render/image/public/')),'transformed media requests reached the fixture');
   assert.equal(fixture.state.functions.filter(r=>r.path.endsWith('/ai-analyze')).length,0);assert.deepEqual(errors,[]);
   await context.close();

@@ -121,7 +121,7 @@ self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(u.pathname.s
         return send(url.pathname.startsWith('/rest/v1/') ? 200 : 404, 'application/json', url.pathname.startsWith('/rest/v1/') ? '[]' : '{}', cors);
       }
       if (url.pathname === '/sw.js') { state.workerFetches++; return send(200, 'application/javascript', state.worker === 'good' ? goodWorker : staleWorker, { 'service-worker-allowed': '/' }); }
-      if (/^\/(assets|fonts|brand|backgrounds|cards|cipher-cards)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
+      if (/^\/(assets|fonts|brand|backgrounds|royal337|cards|cipher-cards)\//.test(url.pathname) || url.pathname === '/site.webmanifest' || url.pathname === '/favicon.ico') {
         const file = resolve(dist, '.' + url.pathname);
         if (!file.startsWith(dist + '/')) return send(400, 'text/plain', 'bad');
         const customStatic = staticAsset ? await staticAsset({ url, path: url.pathname }) : null;
