@@ -20,8 +20,10 @@ test('reading has no research cloud work; workspace admission preserves return c
  await p.evaluate(()=>researchProbe().setResearchContext({subject:{id:'26',type:'number',label:'26',href:'/number/26'},returnTo:{href:'/world?focus=26',label:'העולם'}}));
  await nav('/post/fixture-absent');await p.waitForFunction(()=>researchProbe()?.researchWorkspaceActive===false&&researchProbe()?.syncStatus==='local_only');
  assert.equal(await p.evaluate(()=>researchProbe().context?.returnTo?.href),'/world?focus=26');const before=snapshots;await p.waitForTimeout(500);assert.equal(snapshots,before);assert.equal(writes,0);
- assert.equal(await p.evaluate(()=>researchProbe().addToResearch({id:'26',type:'number'})),false);
  assert.equal(await p.evaluate(()=>researchProbe().saveItem({id:'26',type:'number',title:'26',href:'/number/26'})),true);
  await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.ok(writes>0);assert.equal(await p.evaluate(()=>researchProbe().saved.length),1);
+ // Package 7b (53c696ac, decision 2): adding to research is an explicit personal action too, so it works on a reading page.
+ assert.equal(await p.evaluate(()=>researchProbe().addToResearch({id:'26',type:'number'})),true);
+ await p.waitForFunction(()=>researchProbe()?.syncStatus==='synced'&&researchProbe()?.syncPending===0);assert.equal(state.cart.length,1);assert.equal(await p.evaluate(()=>researchProbe().cart.length),1);
  }finally{await browser.close();await fx.close();}
 });

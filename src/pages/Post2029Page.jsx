@@ -23,12 +23,13 @@ import { provenSourceUpdatesFor, provenUpdateForHash, addedDateLabel } from "../
 import { postVoiceFor } from "../lib/postVoice2029.js";
 import { publicStorageMedia } from "../lib/mediaEgressGuard.js";
 import { postArticleSourceHtml2029, postArticleSourceKey2029 } from "../lib/research/postArticlePipeline2029.js";
-import { postImageRenditionSet2029, postReadingCoverYieldsToVideo2029, POST_COVER_IMAGE_SIZES } from "../lib/research/postArticleCore2029.js";
+import { adoptGatePlayer2029, playGateVideo2029, showGatePicture2029 } from "../lib/research/postGatePlayer2029.js";
+import { postImageRenditionSet2029, takeLeadVideo2029 } from "../lib/research/postArticleCore2029.js";
 import { postArticleByline2029 } from "../lib/research/postArticleDocument2029.js";
-import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
+import { POST_ARTICLE_DOCUMENT_ID, documentArticleFor, documentImageFactsFor, documentCoverSizeFor, documentVideoPostersFor, documentArticleBodyMatches, readingPlace2029, samePlaceInPage2029, keepReaderInPlace2029, suspendScrollAnchoring2029 } from "../lib/research/postArticleAdoption2029.js";
 import { resolveUnitMessage, subscribeUnitChoices } from "../lib/research/postSemanticDesign2029.js";
 import { realityMapExperienceFor, realityMapPreviewEnabled } from "../lib/research/realityMap2029.js";
-import { declaredNumbersFromHtml2029, realityMapHeroFor, titleIsLong2029, titleParts2029 } from "../lib/research/realityMapHero2029.js";
+import { declaredNumbersFromHtml2029, postGate2029, postGateSizes2029, postGateStyle2029, postTitleScale2029, realityMapHeroFor, titleParts2029 } from "../lib/research/realityMapHero2029.js";
 import { realityMapLiveUnitsHtml2029 } from "../lib/research/realityMapLiveUnits2029.js";
 import { usePostOutline2029 } from "../lib/research/postOutlineDom2029.js";
 import { markSeen } from "../lib/homeMotion2029.js";
@@ -77,6 +78,10 @@ export function postReadingCoverItem(post) {
   };
 }
 
+// The Post's own player, as its author wrote it, in the gate of the opening. Memoized: a render of the page never rebuilds a player that is playing.
+const GatePlayer2029 = React.memo(function GatePlayer2029({ html }) {
+  return <div className="sod29-gate-player" inert dangerouslySetInnerHTML={{ __html: html }} />;
+});
 function revealReadingAnchor(node) {
   // An authored timeline uses the same disclosure as the existing map units.
   // A unit permalink targets the unit itself, outside its closed details.
@@ -215,6 +220,10 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     return protoOn && realityMap.active ? realityMapLiveUnitsHtml2029(arranged) : arranged;
   }, [mapReadingLayout, realityMap.active, readingPostId, state.projection?.post?.content, state.projection?.post?.id, state.projection?.post?.image_url, postVoice, protoOn, imageFacts, videoPosters]);
 
+  // שער המלכות: the video a Post opens with stands in the gate of its opening, over the cover as its poster; the article below continues without it.
+  const opening = useMemo(() => postReadingCoverItem(state.projection?.post) && !mapReadingLayout ? takeLeadVideo2029(passiveSourceHtml) : { lead: "", body: passiveSourceHtml },
+    [passiveSourceHtml, mapReadingLayout, state.projection?.post?.image_url]);
+
   // A Post that asks for a fixed number of readings places an empty host [data-sod-reading-counter="7"]; the round counter is portalled into it (local only).
   const [counterHosts, setCounterHosts] = useState([]);
   useLayoutEffect(() => {
@@ -247,20 +256,21 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const projection = state.projection;
     if (!projection?.post) return null;
     const adopted = adoptionRef.current;
-    if (adopted) return adopted.id === String(projection.post.id) && adopted.html === passiveSourceHtml ? adopted.node : null;
+    if (adopted) return adopted.id === String(projection.post.id) && adopted.html === opening.body ? adopted.node : null;
     const node = documentArticleFor(projection.post.id);
     if (!node) return null;
     if (node.dataset.ssrSource !== postArticleSourceKey2029(projection.sourcePost?.content)) { node.dataset.ssrResult = "source-differs"; return null; }
-    if (!documentArticleBodyMatches(node.querySelector('[data-ssr-body="true"]'), passiveSourceHtml)) { node.dataset.ssrResult = "output-differs"; return null; }
+    if (!documentArticleBodyMatches(node.querySelector('[data-ssr-body="true"]'), opening.body)) { node.dataset.ssrResult = "output-differs"; return null; }
     return node;
-  }, [state.projection, passiveSourceHtml]);
+  }, [state.projection, opening.body]);
   useLayoutEffect(() => {
     const node = documentArticle, target = sourceRef.current;
     if (!node || !node.isConnected || !target || target.childNodes.length) return;
     const place = readingPlace2029(node, location.hash);
     const resume = suspendScrollAnchoring2029();
-    adoptionRef.current = { id: node.dataset.ssrPost, html: passiveSourceHtml, node };
+    adoptionRef.current = { id: node.dataset.ssrPost, html: opening.body, node };
     target.append(...node.querySelector('[data-ssr-body="true"]').childNodes);
+    adoptGatePlayer2029(node, target.closest("article"));
     node.remove();   // the app root's height hold ends with it (CSS :has)
     target.dataset.articleFirst = "adopted";
     const report = window.__sodArticleFirst = { result: "adopted", at: Math.round(performance.now()), place: place?.kind || null, compensated: null };
@@ -273,6 +283,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     const place = readingPlace2029(leftover, location.hash);
     const result = leftover.dataset.ssrResult || "not-adopted";
     const resume = suspendScrollAnchoring2029();
+    adoptGatePlayer2029(leftover, target.closest("article"));
     leftover.remove();
     const report = window.__sodArticleFirst = { result: "replaced", reason: result, at: Math.round(performance.now()), place: place?.kind || null, compensated: null };
     keepReaderInPlace2029(place, samePlaceInPage2029(place, target.closest("article"), target), { resume, settled: moved => { report.compensated = moved; } });
@@ -283,7 +294,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   // never a second asset URL. A sibling is offered only for a public original.
   useLayoutEffect(() => {
     if (!passiveSourceHtml.includes("data-sod-playback")) return;
-    for (const video of sourceRef.current?.querySelectorAll('video[data-sod-playback="h264"]:not([src])') || []) {
+    for (const video of sourceRef.current?.closest("article")?.querySelectorAll('video[data-sod-playback="h264"]:not([src])') || []) {
       const original = video.querySelector(":scope > source:only-of-type");
       const media = publicStorageMedia(original?.getAttribute("src"));
       if (media?.bucket !== "media" || media.canonical !== media.href || video.currentTime || !video.paused
@@ -1109,7 +1120,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
   const worldSelection = location.state?.mapWorldUnit || (flightMapLink || readingUnits.some(unit => unit.id === requestedUnit) ? requestedUnit : null);
   const worldReturn = (mapReadingLayout || flightMapLink) && typeof worldSelection === "string" && /^[a-z0-9-]+$/.test(worldSelection)
     ? mapWorldHref(worldSelection, location.state?.mapWorldSearch) : null;
-  const sourceCover = postReadingCoverYieldsToVideo2029(post) ? null : postReadingCoverItem(post);
+  const sourceCover = postReadingCoverItem(post);
   const coverItem = mapReadingLayout && previewPostMedia2029(post).duplicateCover ? null : sourceCover;
   const character = postCharacterFor(post);
   const matrixOpening = matrixOpeningFor(post);
@@ -1134,11 +1145,14 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       ? "2026-09-30"
       : String(post.date || post.modified || "").slice(0, 10);
   // The opening of a reality-map Post is drawn from what the Post carries (Design V2 §10): the same header, a content-led projection, never a new media owner.
-  const mapHero = protoOn && realityMap.active ? realityMapHeroFor({ title: humanContentTitle(post.title, { max: 0 }), hasCover: Boolean(coverItem), hasVideo: postReadingCoverYieldsToVideo2029(post), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
-  // The title of a reality-map opening does not use a dash or bar as a separator: the first part is the title and the later parts are subtitle lines (size, colour, line, spacing).
-  // The separator text stays in the h1 (hidden from display and assistive technology), so the live title text is unchanged.
+  // שער המלכות (ZURIEL 23.12.2026): one opening for every Post, the reality-map series included. The series' own large number or title is kept for a Post of it that has no cover.
   const heroTitleText = humanContentTitle(post.title, { max: 0 });
-  const heroTitle = mapHero ? titleParts2029(heroTitleText) : { parts: [heroTitleText], separators: [] };
+  const coverSize = documentCoverSizeFor(post.id), gate = postGate2029({ hasCover: Boolean(coverItem), hasLeadVideo: Boolean(opening.lead), size: coverSize });
+  const mapOpening = protoOn && realityMap.active;
+  const mapHero = mapOpening && !coverItem ? realityMapHeroFor({ title: heroTitleText, hasCover: false, hasVideo: passiveSourceHtml.includes('data-lead-video="true"'), numbers: [...heroNumbers, ...declaredNumbersFromHtml2029(passiveSourceHtml)] }) : null;
+  // The title of the opening does not use a dash or bar as a separator: the first part is the title and the later parts are subtitle lines (size, colour, line, spacing).
+  // The separator text stays in the h1 (hidden from display and assistive technology), so the live title text is unchanged.
+  const heroTitle = titleParts2029(heroTitleText);
   const heroTitleNodes = heroTitle.parts.length > 1
     ? heroTitle.parts.map((part, index) => index === 0 ? part : <React.Fragment key={index}><span className="sod29-title-sep" aria-hidden="true">{heroTitle.separators[index - 1]}</span><span className="sod29-title-sub">{part}</span></React.Fragment>)
     : heroTitleText;
@@ -1549,12 +1563,23 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     });
   };
 
-  const cover = coverItem ? <figure className="sod29-reading-cover" data-experience-capability="post-reading-cover">
-    <CanonicalMediaFigure2029 item={coverItem} primary loading="eager" fetchPriority="high"
-      srcSet={postImageRenditionSet2029(coverItem.imageUrl, documentImageFactsFor(post.id)) || undefined}
-      sizes={mapHero?.kind === "media" ? "(max-width: 760px) 92vw, 860px" : mapReadingLayout ? "(max-width: 760px) 40px, 128px" : POST_COVER_IMAGE_SIZES}
-      alt={`פתח את תמונת הפוסט: ${coverItem.label}`} contextNote={null} />
-  </figure> : null;
+  // The gate: one cover, whole, and the light around it is the same picture (the same file, decorative, hidden from assistive technology).
+  const coverSet = coverItem ? postImageRenditionSet2029(coverItem.imageUrl, documentImageFactsFor(post.id)) || undefined : undefined;
+  const coverFiles = coverItem ? { sizes: coverSet ? postGateSizes2029(gate) : undefined, srcSet: coverSet, src: coverItem.imageUrl } : null;
+  const cover = coverItem ? <>
+    <img className="sod29-gate-glow" alt="" aria-hidden="true" fetchPriority="high" {...coverFiles} />
+    {/* reached inside the site, no document gave the picture's size: it is shown once it is here, in its own shape inside the window already kept for it */}
+    <figure key={post.id} className="sod29-reading-cover" data-experience-capability="post-reading-cover" data-gate-fit={coverSize === undefined ? "arriving" : gate.fit}
+      onLoadCapture={event => showGatePicture2029(event.currentTarget, event.target)} onErrorCapture={event => showGatePicture2029(event.currentTarget, null)}>
+      {gate.kind === "video" ? <>
+        <button type="button" className="sod29-gate-play" aria-label={`נגן את הסרטון: ${heroTitleText}`} onClick={event => playGateVideo2029(event.currentTarget)}>
+          <img className="sod29-canonical-media-image is-primary" alt="" loading="eager" fetchPriority="high" {...coverFiles} />
+        </button>
+        <GatePlayer2029 html={opening.lead} />
+      </> : <CanonicalMediaFigure2029 item={coverItem} primary loading="eager" fetchPriority="high" srcSet={coverSet} sizes={postGateSizes2029(gate)}
+        alt={`פתח את תמונת הפוסט: ${coverItem.label}`} contextNote={null} />}
+    </figure>
+  </> : null;
 
   const researchDisclosure = <details ref={researchRef} open={researchOpen} className="sod29-post-research" id="post-research"
       data-experience-capability="post-sources-and-connections"
@@ -1643,6 +1668,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     data-architecture-wireframe={experience.wireframe ? "true" : undefined}
     data-post-slug={post.slug}
     data-post-character={character}
+    data-post-gate={gate.kind}
     data-post-voice={protoOn ? postVoice : undefined}
     data-reality-map={protoOn && realityMap.active ? realityMap.basis : undefined}
     data-prefs-tick={prefsTick}
@@ -1658,17 +1684,16 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
       <span>עכשיו בודקים רק איפה כל דבר חי: ניווט · תוכן · בדיקה מהירה · ציר זמן · חיבורים · רזיאל.</span>
     </section> : null}
 
-    <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero"
-      {...(titleIsLong2029(heroTitleText) ? { "data-title-long": "true" } : {})}
+    <header id="post-story" className="sod29-reading-hero" data-experience-capability="post-master-hero" data-title-scale={postTitleScale2029(heroTitleText)}
       {...(mapHero ? { "data-hero-kind": mapHero.kind, "data-hero-scale": mapHero.scale, "data-hero-medal": mapHero.medal, ...(mapHero.focal ? { "data-hero-focal": mapHero.focal, "data-hero-focal-as": mapHero.focalAs } : {}) } : {})}>
       {matrixOpening ? <div className="sod29-post-opening" aria-hidden="true">
         <MatrixRain color={matrixOpening.color} headColor={matrixOpening.headColor} featured={matrixOpening.featured} />
       </div> : null}
-      <div className="sod29-reading-hero-grid" {...(mapHero?.focal ? { "data-hero-focal": mapHero.focal } : {})}>
+      <div className="sod29-reading-hero-grid" style={postGateStyle2029(gate, heroTitleText, classification.items)} {...(mapHero?.focal ? { "data-hero-focal": mapHero.focal } : {})}>
         {cover}
         <div className="sod29-reading-hero-copy">
           <h1>{heroTitleNodes}</h1>
-          {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{mapHero && classification.credit ? <span className="sod29-reading-credit">{classification.credit.prefix}: {classification.credit.name}</span> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
+          {post.source !== "wordpress" && heroDate ? (() => { const byline = postArticleByline2029(post); return <p className="sod29-reading-byline"><time dateTime={heroDate}>{bilingualDateLabel(heroDate, heroDate)}</time>{mapOpening && classification.credit ? <span className="sod29-reading-credit">{classification.credit.prefix}: {classification.credit.name}</span> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p>; })() : null}
           {post.source === "wordpress" ? (() => { const byline = postArticleByline2029(post); return byline.credit || byline.date ? <p className="sod29-reading-byline">{byline.credit ? <span>{byline.credit}</span> : null}{byline.date ? <time dateTime={byline.date}>{byline.dateLabel}</time> : null}{byline.modified ? <time className="sod29-reading-modified" dateTime={byline.modified}>עודכן: {byline.modifiedLabel}</time> : null}</p> : null; })() : null}
           <PostCategories2029 post={projection.sourcePost} compact max={Infinity} />
           {postHasHeroCalculator2029(post) ? <PostHeroCalculator2029 /> : null}
@@ -1681,7 +1706,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
               <span className="sod29-post-details-label">פרטי הפוסט <span aria-hidden="true">⌄</span></span>
             </summary>
             <div className="sod29-post-details-body">
-              {classification.credit && !mapHero ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
+              {classification.credit && !mapOpening ? <p>{classification.credit.prefix}: {classification.credit.name}</p> : null}
               {projection.sourceLine && projection.sourceLine !== visibleSourceLabel && projection.sourceLine !== classification.credit?.name ? <p className="sod29-reading-source-line">{projection.sourceLine}</p> : null}
               {postTags.length ? <div className="sod29-post-tag-group">
                 <span className="post-connections-kicker">תגיות</span>
@@ -1743,7 +1768,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
             handleSourceContextualFocus(event);
           }
         }}
-        {...(documentArticle ? {} : { dangerouslySetInnerHTML: { __html: passiveSourceHtml } })}
+        {...(documentArticle ? {} : { dangerouslySetInnerHTML: { __html: opening.body } })}
       />
       {protoOn && realityMap.active ? <PostUnitEditors2029 rootRef={sourceRef} postId={post.id} postHref={publicPostHref(post)} htmlKey={passiveSourceHtml.length} editable={editorEnabled} /> : null}
       {protoOn && realityMap.active ? <PreviewUnitExtras2029 rootRef={sourceRef} post={post} htmlKey={passiveSourceHtml.length} /> : null}

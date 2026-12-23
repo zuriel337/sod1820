@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+import { useNavigate } from "react-router-dom";
 import { SURPRISE_DESTINATIONS_2029, nextSurprise2029 } from "../../lib/surprise2029.js";
 
 const TURN_MS = 520;
@@ -37,17 +36,9 @@ function Surprise({ onLeave }) {
   </button>;
 }
 
-// A room the owner keeps in the bar itself on a wide screen. On a phone both stay in the menu.
-function Room({ to, name, label, pending, onLeave }) {
-  return <Link className="rs-room" data-room-entry={name} to={to} state={{ sodEntryArrival: "internal" }} title={label} aria-label={label}
-    data-pending={pending || undefined} tabIndex={pending ? -1 : undefined} onClick={() => onLeave?.(to)}>
-    <NavigationIcon2029 name={name}/><span>{label}</span>
-  </Link>;
-}
-
-// One entry to the More panel's existing personal display centre, and beside it in the top bar the die and the two rooms.
-// `hall`: true = open to the public, false = closed, null = the switch is still being read (its place is kept).
-export default function RoyalShellBar2029({ onOpenPalace, inDrawer = false, hall = false, onLeave }) {
+// One entry to the More panel's existing personal display centre, and beside it in the top bar the die.
+// The Hall and the community have no button here until both are finished (ZURIEL 23.12.2026); the side menu leads to them.
+export default function RoyalShellBar2029({ onOpenPalace, inDrawer = false, onLeave }) {
   const display = <button type="button" data-royal-shell-bar className={inDrawer ? "rs-display in-drawer" : "rs-display"}
     title="תצוגה ונגישות" aria-label="תצוגה ונגישות" aria-haspopup="dialog" onClick={onOpenPalace}>
     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
@@ -61,8 +52,5 @@ export default function RoyalShellBar2029({ onOpenPalace, inDrawer = false, hall
     <span>תצוגה ונגישות</span>
   </button>;
   if (inDrawer) return display;
-  return <>{display}<Surprise onLeave={onLeave}/>
-    <Room to="/community/chat" name="community" label="קהילה" onLeave={onLeave}/>
-    {hall !== false && <Room to="/heichal" name="heichal" label="היכל" pending={hall === null} onLeave={onLeave}/>}
-  </>;
+  return <>{display}<Surprise onLeave={onLeave}/></>;
 }
