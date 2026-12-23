@@ -8,8 +8,9 @@ import Picture from "./LibraryPicture.jsx";
 
 const GROUPS = [["gematria", "המחשות גימטריה"], ["gems", "סמלים ומדליונים"], ["calc", "מחשבון"], ["trees", "עצים וגרפים"], ["meters", "מדים ותרשימים"], ["journeys", "מסעות ומעברים"], ["research", "מחקר"], ["books", "ספרים והדרכה"], ["people", "חלונות וקהילה"]];
 const VERDICT = { upgrade: "לשדרג", "owner-choice": "לבחירתך", keep: "להשאיר", "retire-candidate": "מועמד לפרישה" };
-// ZURIEL, 23.12.2026: stones stay designed and kept, and appear nowhere for now.
-const ASIDE = "בצד כרגע";
+// ZURIEL, 23.12.2026: stones stay designed and kept, and appear nowhere for now. They show only behind one button at the end.
+const ASIDE = "בצד כרגע", AT_REST = CENSUS.reduce((sum, item) => sum + item.alts.filter(alt => alt.aside).length, 0);
+const seen = (item, aside) => item.alts.map((alt, at) => ({ ...alt, at })).filter(alt => aside || !alt.aside);
 const STATE = { built: "בנוי", partial: "בנוי חלקית", idea: "רעיון" };
 const KEY = "sod2029:library-choice";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -41,11 +42,11 @@ function Today({ item, live }) {
   </figure>;
 }
 
-function Instead({ item, theme }) {
-  const [at, setAt] = useState(0), [open, setOpen] = useState(false), alt = item.alts[at], media = PART_MEDIA[item.id]?.alts?.[at] || {};
-  if (!alt) return <figure className="rfl-side"><figcaption><b>חלופות</b></figcaption><p className="rfl-empty">לא נבנתה חלופה, ואין בה צורך כרגע.</p></figure>;
+function Instead({ item, theme, aside }) {
+  const alts = seen(item, aside), [at, setAt] = useState(0), [open, setOpen] = useState(false), alt = alts[at] || alts[0], media = alt ? PART_MEDIA[item.id]?.alts?.[alt.at] || {} : {};
+  if (!alt) return <figure className="rfl-side"><figcaption><b>חלופות</b></figcaption><p className="rfl-empty">{item.alts.length ? "החלופות שנבנו שמורות בצד כרגע." : "לא נבנתה חלופה, ואין בה צורך כרגע."}</p></figure>;
   return <><figure className="rfl-side is-new">
-    <figcaption><b>חלופות</b><span className="rfl-tabs" role="group" aria-label="חלופות שנבנו">{item.alts.map((entry, i) => <button key={entry.name} type="button" aria-pressed={i === at} onClick={() => { setAt(i); setOpen(false); }}>{entry.name}{entry.aside ? <small>{ASIDE}</small> : null}</button>)}</span></figcaption>
+    <figcaption><b>חלופות</b><span className="rfl-tabs" role="group" aria-label="חלופות שנבנו">{alts.map((entry, i) => <button key={entry.name} type="button" aria-pressed={entry === alt} onClick={() => { setAt(i); setOpen(false); }}>{entry.name}{entry.aside ? <small>{ASIDE}</small> : null}</button>)}</span></figcaption>
     {media.pic ? <Picture name={media.pic} alt={alt.name} /> : <p className="rfl-empty">{media.page ? "אין תמונה. הדף עצמו נפתח כאן למטה." : "קיים כקוד בענף של הסשן, בלי תמונה."}</p>}
     <p>{alt.good}</p><p className="rfl-measure">{alt.weak}</p>
     <p className="rfl-measure">{[STATE[alt.state], alt.source, alt.by].filter(Boolean).join(" · ")}</p>
@@ -55,9 +56,10 @@ function Instead({ item, theme }) {
 }
 
 export default function RoyalCensus2029({ live = {}, theme }) {
-  const [group, setGroup] = useState("gematria"), [verdict, setVerdict] = useState(null), [id, setId] = useState(null), [mine, setMine] = useState(load), [said, setSaid] = useState("");
-  const count = useMemo(() => Object.fromEntries(Object.keys(VERDICT).map(key => [key, CENSUS.filter(item => item.verdict === key).length])), []);
-  const list = CENSUS.filter(item => verdict ? item.verdict === verdict : item.group === group), item = list.find(entry => entry.id === id) || list[0];
+  const [group, setGroup] = useState("gematria"), [verdict, setVerdict] = useState(null), [id, setId] = useState(null), [mine, setMine] = useState(load), [said, setSaid] = useState(""), [aside, setAside] = useState(false);
+  const all = useMemo(() => CENSUS.filter(entry => aside || entry.aside !== "all"), [aside]);
+  const count = useMemo(() => Object.fromEntries(Object.keys(VERDICT).map(key => [key, all.filter(item => item.verdict === key).length])), [all]);
+  const list = all.filter(item => verdict ? item.verdict === verdict : item.group === group), item = list.find(entry => entry.id === id) || list[0];
   const choose = value => setMine(old => { const next = { ...old }; if (next[item.id] === value) delete next[item.id]; else next[item.id] = value; try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage is optional */ } return next; });
   const copy = async () => { try { await navigator.clipboard.writeText(CENSUS.filter(entry => mine[entry.id]).map(entry => `${entry.name}: ${mine[entry.id]}`).join("\n")); setSaid("הועתק. אפשר להדביק לי בשיחה."); } catch { setSaid("ההעתקה נחסמה בדפדפן הזה."); } };
   const total = Object.keys(mine).length;
@@ -69,17 +71,18 @@ export default function RoyalCensus2029({ live = {}, theme }) {
     <ul className="rfl-names">{list.map(entry => <li key={entry.id}><button type="button" data-verdict={entry.verdict} aria-pressed={item.id === entry.id} onClick={() => setId(entry.id)}><i aria-hidden="true" />{entry.name}{entry.aside === "all" ? <small>{ASIDE}</small> : null}{mine[entry.id] ? <small>נבחר</small> : null}</button></li>)}</ul>
     <article className="rfl-item" key={item.id} data-census={item.id}>
       <header><h3>{item.name}</h3><p className="rfl-measure">{item.room}</p></header>
-      {item.aside ? <p className="rfl-aside"><b>{ASIDE}.</b> {item.aside === "all" ? "האבנים שמורות ואינן מופיעות באתר עד שתחליט." : "האבנים שמורות ואינן מופיעות. שאר ההמלצה בתוקף."}</p> : null}
-      <p className="rfl-advice" data-verdict={item.verdict}><b><i aria-hidden="true" />{VERDICT[item.verdict]}.</b> {item.advice}</p>
-      <div className="rfl-versus"><Today item={item} live={live[item.id]} /><Instead item={item} theme={theme} /></div>
+      {aside && item.aside ? <p className="rfl-aside"><b>{ASIDE}.</b> {item.aside === "all" ? "האבנים שמורות ואינן מופיעות באתר עד שתחליט." : "האבנים שמורות ואינן מופיעות. שאר ההמלצה בתוקף."}</p> : null}
+      <p className="rfl-advice" data-verdict={item.verdict}><b><i aria-hidden="true" />{VERDICT[item.verdict]}.</b> {aside ? item.advice : item.now || item.advice}</p>
+      <div className="rfl-versus"><Today item={item} live={live[item.id]} /><Instead key={String(aside)} item={item} theme={theme} aside={aside} /></div>
       <div className="rfl-kept">
         {item.abilities.length ? <div><h4>מה הוא יודע היום</h4><ul>{item.abilities.map(text => <li key={text}>{text}</li>)}</ul></div> : null}
         {item.keeps ? <div><h4>מה נשמר בכל מקרה</h4><p>{item.keeps}</p></div> : null}
         {item.said ? <div><h4>מה כבר הוחלט</h4><p>{item.said}</p></div> : null}
       </div>
       <div className="rfl-pick" role="group" aria-label={`הבחירה שלך: ${item.name}`}><span>הבחירה שלך:</span>
-        {["להשאיר את של היום", ...item.alts.map(entry => entry.name), "אף אחת מאלה"].map(value => <button key={value} type="button" className="r29-btn is-quiet" aria-pressed={mine[item.id] === value} onClick={() => choose(value)}>{value}</button>)}</div>
+        {["להשאיר את של היום", ...seen(item, aside).map(entry => entry.name), "אף אחת מאלה"].map(value => <button key={value} type="button" className="r29-btn is-quiet" aria-pressed={mine[item.id] === value} onClick={() => choose(value)}>{value}</button>)}</div>
     </article>
+    <p className="rfl-line is-start"><button type="button" className="r29-btn is-quiet" aria-pressed={aside} onClick={() => setAside(value => !value)}>{aside ? "להסתיר את מה שבצד" : `להציג את מה שבצד (${AT_REST})`}</button></p>
     {total ? <p className="rfl-line is-start" role="status"><span>{total === 1 ? "בחרת רכיב אחד" : `בחרת ${total} רכיבים`}</span><button type="button" className="r29-btn is-primary" onClick={copy}>להעתיק את הבחירות</button><span>{said}</span></p> : null}
   </div>;
 }

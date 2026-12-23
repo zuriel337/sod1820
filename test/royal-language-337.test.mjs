@@ -43,4 +43,6 @@ test("the census keeps every stone and marks it as aside", () => {
   const census = JSON.parse(read(`${DOCS}census.json`)), stones = census.flatMap(item => item.alts.filter(alt => /(^|\s)(אבן|אבני)(\s|$)/.test(alt.name)).map(alt => [item, alt]));
   assert.ok(stones.length >= 7); for (const [item, alt] of stones) assert.equal(alt.aside, true, `${item.id}: ${alt.name}`);
   assert.equal(census.find(item => item.id === "method-stones").aside, "all");
+  // Nothing about a stone is shown until the owner presses the one button: neither an alternative, nor a recommendation that leans on one.
+  for (const item of census.filter(entry => entry.aside !== "all")) assert.doesNotMatch([item.name, item.now || item.advice, item.keeps, ...item.alts.filter(alt => !alt.aside).map(alt => alt.name)].join(" ").replace("היכל האבן והאור", ""), /(^|[^א-ת])[ובלמה]{0,2}(אבן|אבני|אבנים)([^א-ת]|$)/, item.id);
 });
