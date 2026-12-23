@@ -1656,7 +1656,7 @@ function SystemFrame2029Body({
             <div className="sod29-header-actions">
               <button className="sod29-header-return" type="button" onClick={returnExact} disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} aria-label="חזרה לתחנה הקודמת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="return-label"> חזרה לתחנה הקודמת</span></button>
               <button type="button" className="sod29-header-issue" onClick={openIssueReport} aria-label="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="issue-label"> דווח על בעיה</span></button>
-              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} hall={hallPublic} onLeave={preserveReturnFor} /> : <ThemePresetControl2029 compact header />}
+              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} onLeave={preserveReturnFor} /> : <ThemePresetControl2029 compact header />}
               <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
             </div>
             </div>

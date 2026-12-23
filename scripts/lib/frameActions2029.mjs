@@ -29,8 +29,6 @@ export const FRAME_ACTIONS = Object.freeze([
   action('search.open', '', 'חיפוש באתר', FRAME, '.sod29-header .sod29-header-search', { on: 'desktop', opens: 'panel' }),
   action('display.open', 'תצוגה ונגישות', 'תצוגה ונגישות', FRAME, '.sod29-header .rs-display', { opens: 'panel' }),
   action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),
-  action('chat.open', 'קהילה', 'קהילה', TOPBAR, '.sod29-header [data-room-entry="community"]', { on: 'desktop', opens: 'page' }),
-  action('heichal.open', 'היכל', 'היכל', TOPBAR, '.sod29-header [data-room-entry="heichal"]', { on: 'desktop', opens: 'page', closed: 'release' }),
   action('personal.open', 'התחברות', 'התחברות לאזור האישי', FRAME, '.sod29-header .sod29-header-workspace', { opens: 'panel' }),
   // the bottom bar
   action('here.open', 'כאן', 'כאן · בבנייה · למנהל בלבד', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel', closed: true }),
