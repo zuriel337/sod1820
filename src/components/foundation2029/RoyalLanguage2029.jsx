@@ -175,12 +175,12 @@ function World({ go, theme, royal, calm }) {
       <button type="button" className="rl-turn is-a" onClick={() => near(-1)}>היישור הקודם</button><button type="button" className="rl-turn is-b" onClick={() => near(1)}>היישור הבא</button></div>
     <div ref={ref} className="rl-under"><p className="rl-say" aria-live="polite">{names.length > 1 ? <><b>{names.length} ביטויים</b> על קו אחד, {he(value)}</> : names.length ? <><b>{names[0]}</b> {he(value)}</> : <>אין כאן ביטוי מהמסע. אפשר לסובב עוד</>}</p>
     {w ? <>
-      <svg width={w} height={small ? 150 : 186} viewBox={`0 0 ${w} ${small ? 150 : 186}`} role="group" aria-label="סובב עולם, אותו ביטוי בארבע שיטות" data-piece="series">
+      <svg width={w} height={small ? 150 : 186} viewBox={`0 0 ${w} ${small ? 150 : 186}`} role="group" aria-label="סובב עולם, אותו ביטוי בשלוש שיטות" data-piece="series">
         <path d={`M${w - step / 2},${small ? 62 : 84}Q${w / 2},${small ? 30 : 26} ${step / 2},${small ? 62 : 84}`} fill="none" className="rl-thread is-glow" /><path d={`M${w - step / 2},${small ? 62 : 84}Q${w / 2},${small ? 30 : 26} ${step / 2},${small ? 62 : 84}`} fill="none" className="rl-thread" />
-        {series.steps.map(([n, m], i) => { const x = w - step * (i + .5), y = (small ? 62 : 84) - ([0, 1, 1, 0][i]) * (small ? 14 : 26), r = small ? [30, 27, 34, 32][i] : [46, 38, 54, 48][i]; return <g key={n} className="rl-press rl-door" {...pressable(`${n}, ${IN[m]}. לסובב את השמיים`, () => turn(n), value === n)}>
+        {series.steps.map(([n, m], i) => { const x = w - step * (i + .5), y = (small ? 62 : 84) - ([0, 1, 0][i]) * (small ? 14 : 26), r = small ? [30, 34, 32][i] : [46, 54, 48][i]; return <g key={n} className="rl-press rl-door" {...pressable(`${n}, ${IN[m]}. לסובב את השמיים`, () => turn(n), value === n)}>
           {value === n ? <circle cx={x} cy={y} r={r + 7} fill="none" stroke="var(--rl-metal)" strokeWidth="2" strokeDasharray="1 6" strokeLinecap="round" /> : null}<Medal x={x} y={y} r={r} value={n} royal={royal} /><Text x={x} y={y + r + 24} s={small ? 15 : 17} halo>{IN[m]}</Text></g>; })}
       </svg>
-      <p className="rl-say"><b>סובב עולם</b> ביטוי אחד, ארבע שיטות</p>
+      <p className="rl-say"><b>סובב עולם</b> ביטוי אחד, שלוש שיטות</p>
       <svg width={w} height={rh + 34} viewBox={`0 0 ${w} ${rh + 34}`} role="group" aria-label="נהר המספרים, 2015 עד 2026" className="rl-river" onClick={event => { const box = event.currentTarget.getBoundingClientRect(), key = riverPick(bands, event.clientX - box.left, event.clientY - box.top); setStream(key === stream ? null : key); }}>
         <rect width={w} height={rh} fill="transparent" />
         {bands.map(b => <path key={b.key} d={b.d} data-river={b.key} data-dim={stream && stream !== b.key ? true : undefined} {...pressable(`${b.key}, הרבה פורסם ב־${years[b.peak]}`, () => setStream(stream === b.key ? null : b.key), stream === b.key)} onClick={undefined} />)}

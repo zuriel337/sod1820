@@ -13,12 +13,12 @@ export const ease = t => 1 - (1 - clamp(t, 0, 1)) ** 3;
 
 // One plain colour for each method, as in the journeys studio. Points of light and metal, no stones (ZURIEL 23.12.2026, journal 36d875b0).
 // The site's owner of method colour stays RoyalMethods2029.jsx; the two sets still have to be reconciled there.
-export const CODE = { "רגיל": "ragil", "מילוי": "miluy", "מסתתר": "mist", "אתבש": "atbash", "ריבוע": "ribua", "גדול": "gadol", "קדמי": "mesh", "משולש": "mesh", "אטבח": "atbash" };
+export const CODE = { "רגיל": "ragil", "מילוי": "miluy", "מסתתר": "mist", "אתבש": "atbash", "ריבוע": "ribua", "גדול": "gadol", "קדמי": "mesh", "משולש": "mesh" };
 const NIGHT = { ragil: "#5f86ff", miluy: "#1fb37c", mist: "#b27bff", atbash: "#dfe8ff", ribua: "#ff5286", gadol: "#d97f1e", mesh: "#22a7cf", lamp: "#ffcf6b" };
 const DAY = { ragil: "#2458c8", miluy: "#007f66", mist: "#8a4fd6", atbash: "#46516d", ribua: "#c21f55", gadol: "#a86200", mesh: "#007aa8", lamp: "#b06f0a" };
 export const hues = theme => (theme === "dark" ? NIGHT : DAY);
 export const LABEL = { "קדמי": "משולש" };
-export const IN = { "רגיל": "ברגיל", "מילוי": "במילוי", "מסתתר": "במסתתר", "אתבש": "באתב״ש", "ריבוע": "בריבוע", "גדול": "בגדול", "קדמי": "במשולש", "משולש": "במשולש", "אטבח": "באטב״ח" };
+export const IN = { "רגיל": "ברגיל", "מילוי": "במילוי", "מסתתר": "במסתתר", "אתבש": "באתב״ש", "ריבוע": "בריבוע", "גדול": "בגדול", "קדמי": "במשולש", "משולש": "במשולש" };
 
 const FN = Object.fromEntries(METHODS.map(item => [item.key, item.fn]));
 export const valueOf = (phrase, method = "רגיל") => FN[method === "משולש" ? "קדמי" : method](phrase);

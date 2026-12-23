@@ -119,7 +119,7 @@ export function ValueWheel({ cx, cy, ri, ro, letters, total, sum, method, royal,
     <circle r={(ri + ro) / 2} fill="none" stroke="var(--rl-seat)" strokeWidth={ro - ri + 4} />
     {letters.map((l, i) => { const { a, b } = spans[i]; if (!l.base) return seg(i, a, b, code, l.on, l.at); const cut = a + l.base / total; return <React.Fragment key={i}>{seg(`${i}a`, a, cut, "ragil", true, l.at)}{seg(`${i}b`, cut, b, code, l.on, l.at)}</React.Fragment>; })}
     <circle r={ro + 5} fill="none" stroke={royal ? "url(#rl-gold)" : "var(--rl-ink)"} strokeOpacity={royal ? 1 : .4} strokeWidth="1.6" />
-    {letters.map((l, i) => { const { a, b, mid } = spans[i], long = (b - a) * TAU * (ri + ro) / 2; return long > 20 && letters.length > 1 ? <Text key={`t${i}`} x={Math.cos(mid) * (ri + ro) / 2} y={Math.sin(mid) * (ri + ro) / 2 + 1} s={Math.min(22, (ro - ri) * .62)} w={600} c={l.on || l.base ? "#fff" : "var(--rl-weak)"}>{l.c}</Text> : null; })}
+    {letters.map((l, i) => { const { a, b } = spans[i], cut = l.base ? a + l.base / total : a, [from, to] = cut - a > b - cut ? [a, cut] : [cut, b], mid = top - (from + to) / 2 * TAU, long = (to - from) * TAU * (ri + ro) / 2; return long > 20 && letters.length > 1 ? <Text key={`t${i}`} x={Math.cos(mid) * (ri + ro) / 2} y={Math.sin(mid) * (ri + ro) / 2 + 1} s={Math.min(22, (ro - ri) * .62)} w={600} c={l.on || l.base ? "#fff" : "var(--rl-weak)"}>{l.c}</Text> : null; })}
     <path d={`M0,${-ro - 15}L8,${-ro - 5}L0,${-ro + 5}L-8,${-ro - 5}Z`} fill={closed ? "url(#rl-gold)" : "var(--rl-seat)"} stroke="var(--rl-metal)" />
     <Medal x={0} y={0} r={ri - 7} value={now} royal={royal} size={Math.min((ri - 7) * .72, (ri - 7) * 2.2 / String(total).length)} />
   </g>;

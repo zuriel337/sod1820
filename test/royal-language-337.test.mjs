@@ -19,6 +19,8 @@ test("every expression really has the value it is shown with, by the site's own 
   for (const word of ["משיח", "חשים", "שם חי"]) { assert.equal(value(word, "רגיל"), 358, word); assert.equal(value(word, "מילוי"), 878, word); }
   for (const [word, method] of [["משיח", "רגיל"], ["נחש", "רגיל"], ["סולם", "ריבוע"], ["צינור", "מסתתר"], ["טבעת", "אתבש"]]) { assert.equal(value(word, method), 358, word); assert.ok(PAGE.includes(`["${word}", "${method}"`), word); }
   assert.equal(value("סולם יעקב", "גדול"), 878);
+  // Atbach differs between the browser and the server until the owner decides (package 11): no example may lean on it.
+  assert.ok(!JSON.stringify(data).includes("אטבח"));
 });
 
 test("five rooms, one behaviour: the pieces are written once and the rooms use them", () => {
