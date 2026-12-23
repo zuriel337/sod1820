@@ -1,0 +1,214 @@
+diff --git a/scripts/lib/frameActions2029.mjs b/scripts/lib/frameActions2029.mjs
+index 085836e552..ed05627586 100644
+--- a/scripts/lib/frameActions2029.mjs
++++ b/scripts/lib/frameActions2029.mjs
+@@ -29,8 +29,6 @@ export const FRAME_ACTIONS = Object.freeze([
+   action('search.open', '', 'חיפוש באתר', FRAME, '.sod29-header .sod29-header-search', { on: 'desktop', opens: 'panel' }),
+   action('display.open', 'תצוגה ונגישות', 'תצוגה ונגישות', FRAME, '.sod29-header .rs-display', { opens: 'panel' }),
+   action('surprise.open', '', 'הפתיעו אותי', TOPBAR, '.sod29-header .rs-die', { opens: 'page' }),
+-  action('chat.open', 'קהילה', 'קהילה', TOPBAR, '.sod29-header [data-room-entry="community"]', { on: 'desktop', opens: 'page' }),
+-  action('heichal.open', 'היכל', 'היכל', TOPBAR, '.sod29-header [data-room-entry="heichal"]', { on: 'desktop', opens: 'page', closed: 'release' }),
+   action('personal.open', 'התחברות', 'התחברות לאזור האישי', FRAME, '.sod29-header .sod29-header-workspace', { opens: 'panel' }),
+   // the bottom bar
+   action('here.open', 'כאן', 'כאן · בבנייה · למנהל בלבד', FRAME, `${bar} .sod29-dock-here`, { opens: 'panel', closed: true }),
+@@ -45,7 +43,6 @@ export const FRAME_ACTIONS = Object.freeze([
+   action('nav.posts', 'פוסטים', 'פוסטים', FRAME, icon(nav, 'posts', 'a'), { on: 'desktop', opens: 'page' }),
+   action('nav.community', 'קהילה', 'קהילה', FRAME, icon(nav, 'community', 'a'), { on: 'desktop', opens: 'page' }),
+   action('nav.calculator', 'מחשבון גימטריה', 'מחשבון גימטריה', FRAME, icon(nav, 'calculator', 'a'), { on: 'desktop', opens: 'page' }),
+-  action('nav.number', 'דף המספר', 'דף המספר', FRAME, icon(nav, 'number'), { on: 'desktop', opens: 'panel' }),
+   action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות · בבנייה', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
+   action('nav.study', 'בית המדרש', 'בית המדרש', FRAME, icon(nav, 'study', 'a'), { on: 'desktop', opens: 'page' }),
+   action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי', FRAME, icon(nav, 'els', 'a'), { on: 'desktop', opens: 'page' }),
+diff --git a/src/components/experience2029/RoyalShellBar2029.jsx b/src/components/experience2029/RoyalShellBar2029.jsx
+index 77d6e1be9c..ddf278b883 100644
+--- a/src/components/experience2029/RoyalShellBar2029.jsx
++++ b/src/components/experience2029/RoyalShellBar2029.jsx
+@@ -1,6 +1,5 @@
+ import React, { useEffect, useRef, useState } from "react";
+-import { Link, useNavigate } from "react-router-dom";
+-import NavigationIcon2029 from "./NavigationIcon2029.jsx";
++import { useNavigate } from "react-router-dom";
+ import { SURPRISE_DESTINATIONS_2029, nextSurprise2029 } from "../../lib/surprise2029.js";
+ 
+ const TURN_MS = 520;
+@@ -37,17 +36,9 @@ function Surprise({ onLeave }) {
+   </button>;
+ }
+ 
+-// A room the owner keeps in the bar itself on a wide screen. On a phone both stay in the menu.
+-function Room({ to, name, label, pending, onLeave }) {
+-  return <Link className="rs-room" data-room-entry={name} to={to} state={{ sodEntryArrival: "internal" }} title={label} aria-label={label}
+-    data-pending={pending || undefined} tabIndex={pending ? -1 : undefined} onClick={() => onLeave?.(to)}>
+-    <NavigationIcon2029 name={name}/><span>{label}</span>
+-  </Link>;
+-}
+-
+-// One entry to the More panel's existing personal display centre, and beside it in the top bar the die and the two rooms.
+-// `hall`: true = open to the public, false = closed, null = the switch is still being read (its place is kept).
+-export default function RoyalShellBar2029({ onOpenPalace, inDrawer = false, hall = false, onLeave }) {
++// One entry to the More panel's existing personal display centre, and beside it in the top bar the die.
++// The Hall and the community have no button here until both are finished (ZURIEL 23.12.2026); the side menu leads to them.
++export default function RoyalShellBar2029({ onOpenPalace, inDrawer = false, onLeave }) {
+   const display = <button type="button" data-royal-shell-bar className={inDrawer ? "rs-display in-drawer" : "rs-display"}
+     title="תצוגה ונגישות" aria-label="תצוגה ונגישות" aria-haspopup="dialog" onClick={onOpenPalace}>
+     <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+@@ -61,8 +52,5 @@ export default function RoyalShellBar2029({ onOpenPalace, inDrawer = false, hall
+     <span>תצוגה ונגישות</span>
+   </button>;
+   if (inDrawer) return display;
+-  return <>{display}<Surprise onLeave={onLeave}/>
+-    <Room to="/community/chat" name="community" label="קהילה" onLeave={onLeave}/>
+-    {hall !== false && <Room to="/heichal" name="heichal" label="היכל" pending={hall === null} onLeave={onLeave}/>}
+-  </>;
++  return <>{display}<Surprise onLeave={onLeave}/></>;
+ }
+diff --git a/src/components/experience2029/SystemFrame2029.jsx b/src/components/experience2029/SystemFrame2029.jsx
+index 351bcc1d2b..c8ce338de7 100644
+--- a/src/components/experience2029/SystemFrame2029.jsx
++++ b/src/components/experience2029/SystemFrame2029.jsx
+@@ -718,7 +718,8 @@ function SystemFrame2029Body({
+     ? {...item, to:"/?royal-room=heichal"}
+     : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:heichalLocked && !heichalFeature.adminViewAllowed}
+     : item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE } : item);
+-  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
++  // "דף המספר" waits outside the menu until the page is finished (ZURIEL 23.12.2026). Its row stays in the lists above, ready to return.
++  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).filter((item) => !ROYAL_SHELL_PREVIEW || item.action !== "number-search").map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
+   const [branch,choose] = useState(null);
+   const [navOpen, setNavOpen] = useState(false);
+ 
+@@ -1656,7 +1657,7 @@ function SystemFrame2029Body({
+             <div className="sod29-header-actions">
+               <button className="sod29-header-return" type="button" onClick={returnExact} disabled={ROYAL_SHELL_PREVIEW ? !returns.previous : !context?.returnTo?.href} aria-label="חזרה לתחנה הקודמת" title={context?.returnTo?.label || "אין יעד חזרה שמור"}><span aria-hidden="true"><NavigationIcon2029 name="back" /></span><span className="return-label"> חזרה לתחנה הקודמת</span></button>
+               <button type="button" className="sod29-header-issue" onClick={openIssueReport} aria-label="דווח על בעיה"><span aria-hidden="true"><NavigationIcon2029 name="issue" /></span><span className="issue-label"> דווח על בעיה</span></button>
+-              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} hall={hallPublic} onLeave={preserveReturnFor} /> : <ThemePresetControl2029 compact header />}
++              {royalShell ? <RoyalShellBar2029 onOpenPalace={openPalace} onLeave={preserveReturnFor} /> : <ThemePresetControl2029 compact header />}
+               <button type="button" className={`sod29-header-workspace${user ? "" : " is-signed-out"}`} onClick={openPersonal} aria-label={user ? "האזור האישי שלי" : "התחברות לאזור האישי"} title={user ? "האזור האישי שלי" : "התחברות או הרשמה"}><UserAvatar2029 user={user} profile={profile} size="header" />{user ? <React.Suspense fallback={null}><PersonalAttentionBadge2029 userId={user.id} /></React.Suspense> : null}<span className="workspace-label">{user ? accountShortName(user, profile) : "התחברות"}</span></button>
+             </div>
+             </div>
+diff --git a/src/components/experience2029/royalContinuity2029.css b/src/components/experience2029/royalContinuity2029.css
+index 3ecb6f9ac7..6d564bb30a 100644
+--- a/src/components/experience2029/royalContinuity2029.css
++++ b/src/components/experience2029/royalContinuity2029.css
+@@ -693,22 +693,15 @@ html #root .royal-shell[data-light=dark] .hall-lab .research337{--glint:#f8d798}
+  border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+  @media(max-width:1250px){&:not(.in-drawer)>span{display:none}}
+ }
+-/* The die and the two rooms beside it. Every place is fixed before its content: nothing in the bar moves. */
+-#root .sod29-root.royal-shell :is(.rs-die,.rs-room) {
++/* The die. Its place is fixed before its content: nothing in the bar moves. */
++#root .sod29-root.royal-shell .rs-die {
+  display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;min-inline-size:44px;min-block-size:44px;
+  color:var(--fg);font:500 15px/1.4 Rubik,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap;direction:rtl;
+  border:0!important;background:none!important;box-shadow:none!important;padding:0!important;
+- &[data-pending]{visibility:hidden}
+  &:hover{color:var(--gold)}
+  &:focus-visible{outline:3px solid var(--fg)!important;outline-offset:2px}
+  & svg{flex:none}
+ }
+-#root .sod29-root.royal-shell .rs-room {
+- & svg{inline-size:22px;block-size:22px;color:var(--gold)}
+- @media(min-width:1251px){padding-inline:8px!important}
+- @media(max-width:1250px){& span:not(:has(svg)){display:none}}
+- @media(max-width:1050px){display:none!important}
+-}
+ @media(max-width:350px){#root .sod29-root.royal-shell[data-entry=yes] .sod29-header .rs-die{display:none}} /* the large crown of the Home needs the whole middle */
+ #root .sod29-root.royal-shell .rs-die[data-turning] svg {animation:rsDie .52s cubic-bezier(.22,.68,.23,1)}
+ @keyframes rsDie{40%{transform:translateY(-5px) rotate(200deg)}to{transform:rotate(360deg)}}
+diff --git a/tests/fixtures/palace-number-window.cjs b/tests/fixtures/palace-number-window.cjs
+index 493eaf71e5..6393c50f54 100644
+--- a/tests/fixtures/palace-number-window.cjs
++++ b/tests/fixtures/palace-number-window.cjs
+@@ -20,9 +20,23 @@ async function openNumberWindow(page) {
+   return drawer;
+ }
+ 
++/** A number or a phrase from any page: גימטריה in the bottom bar, then the empty Number window inside it, which asks for the value. */
++async function openNumberFromBar(page, value) {
++  await (await frameAction(page, 'gematria.open')).click();
++  await calculatorWindow(page).getByRole('button', { name: /^חלונית המספר/ }).click();
++  const entry = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
++  await expect(entry.getByRole('textbox')).toHaveValue('', { timeout: 30_000 });
++  await expect(page.locator('[data-number-core-root]')).toHaveCount(0);
++  await entry.getByRole('textbox').fill(String(value));
++  await entry.getByRole('button', { name: 'פתח', exact: true }).click();
++  const drawer = page.locator('.sod29-number-drawer2029');
++  await expect(drawer).toBeVisible({ timeout: 30_000 });
++  return drawer;
++}
++
+ /** An action of the frame by its fixed identity (scripts/lib/frameActions2029.mjs), not by its wording. */
+ async function frameAction(page, id) {
+   return (await import('../../scripts/lib/frameActions2029.mjs')).frameAction(page, id);
+ }
+ 
+-module.exports = { calculatorWindow, expectCalculatorWindow, openNumberWindow, frameAction };
++module.exports = { calculatorWindow, expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction };
+diff --git a/tests/g4-public-core-release.spec.cjs b/tests/g4-public-core-release.spec.cjs
+index f7daf1fe06..cfcff07703 100644
+--- a/tests/g4-public-core-release.spec.cjs
++++ b/tests/g4-public-core-release.spec.cjs
+@@ -1,6 +1,6 @@
+ const { test, expect } = require('@playwright/test');
+ const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
+-const { expectCalculatorWindow, openNumberWindow, frameAction } = require('./fixtures/palace-number-window.cjs');
++const { expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction } = require('./fixtures/palace-number-window.cjs');
+ 
+ const BASE = 'http://127.0.0.1:4173';
+ const CLOSED_FLAGS = [
+@@ -150,17 +150,9 @@ test('Number navigation requires an explicit value and opens its same full page
+   for (const width of [390, 1440]) {
+     await page.setViewportSize({ width, height: 844 });
+     await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
+-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
+-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
+-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
+-    await expect(search).toBeVisible();
+-    await expect(search.getByRole('textbox', { name: 'חיפוש' })).toHaveValue('');
+-    await expect(page.locator('[data-number-core-root]')).toHaveCount(0);
+-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('1820');
+-    await search.getByRole('button', { name: 'בדוק', exact: true }).click();
+-    // ZURIEL 22.12.2026: a number opens the one calculator window on its leading exact expression; the Number window is one press inside it.
+-    await expectCalculatorWindow(page, { value: 1820 });
+-    const drawer = await openNumberWindow(page);
++    // ZURIEL 23.12.2026: "דף המספר" is out of the menu until the page is finished; a number is typed through גימטריה in the bottom bar.
++    await expect(page.getByRole('button', { name: 'דף המספר', exact: true })).toHaveCount(0);
++    const drawer = await openNumberFromBar(page, 1820);
+     await expect(drawer.locator('[data-number-core-root="1820"]')).toBeVisible({ timeout: 30_000 });
+     await drawer.getByRole('button', { name: 'פתח דף מלא ↗', exact: true }).click();
+     await expect(page).toHaveURL(/\/2029\/number\/1820$/);
+@@ -181,13 +173,7 @@ test('site search stays separate and a phrase in the Number drawer opens its cal
+     await expect(siteSearch.getByRole('combobox', { name: 'מה מחפשים?' })).toBeVisible();
+     await expect(siteSearch.locator('.sod29-number-drawer2029')).toHaveCount(0);
+     await page.keyboard.press('Escape');
+-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
+-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
+-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
+-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('שלום');
+-    await search.getByRole('button', { name: 'בדוק' }).click();
+-    await expectCalculatorWindow(page, { value: 376, expression: 'שלום' });
+-    const drawer = await openNumberWindow(page);
++    const drawer = await openNumberFromBar(page, 'שלום');
+     await expect(drawer.locator('.sod29-number-core2029-root b')).toHaveText('376', { timeout: 30_000 });
+     await drawer.getByRole('button', { name: 'פתח דף מלא ↗' }).click();
+     const focusedNumber = `${BASE}/2029/number/376?focus=${encodeURIComponent('שלום')}&method=${encodeURIComponent('רגיל')}`;
+diff --git a/tests/world2029-release.spec.cjs b/tests/world2029-release.spec.cjs
+index f831d63efc..19731e091c 100644
+--- a/tests/world2029-release.spec.cjs
++++ b/tests/world2029-release.spec.cjs
+@@ -467,12 +467,13 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
+   await expect(heichalAction).toBeVisible();
+   await expect(heichalAction).toBeEnabled();
+   const heichalLinks = 'a[href="/heichal"], a[href="/היכל"]';
+-  // The hall is open here, so the footer names it once, beside the menu's own entry and the bar's; on a phone those two wait inside the menu.
++  // The hall is open here, so the footer names it once, beside the menu's own entry, which on a phone waits inside the menu.
++  // The top bar has no Hall button until the Hall is finished (ZURIEL 23.12.2026).
+   // A closed hall has no link anywhere (g4-public-core-release.spec.cjs).
+   await expect(page.locator('footer').locator(heichalLinks)).toHaveCount(1);
+   await expect(page.locator('.sod29-nav-link').and(page.locator(heichalLinks))).toHaveCount(1);
+-  await expect(page.locator('.rs-room').and(page.locator(heichalLinks))).toHaveCount(1);
+-  await expect(page.locator(heichalLinks)).toHaveCount(3);
++  await expect(page.locator('.sod29-header').locator(heichalLinks)).toHaveCount(0);
++  await expect(page.locator(heichalLinks)).toHaveCount(2);
+   await expect(page.locator(heichalLinks).filter({ visible: true })).toHaveCount(1);
+   await assertNoHorizontalOverflow(page);
+   await page.screenshot({ path: 'test-results/release-visual/expression-focus-chinam-98-390.png', fullPage: true });
