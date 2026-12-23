@@ -238,7 +238,7 @@ function PostsMediaLibrary2029({ media }) {
   return <Sod2029Shell surface="post" title={view === "videos" ? "כל הסרטונים" : "פוסטים עם וידאו"} introVariant="none" pageOwnsEmblem symbol={<NavigationIcon2029 name="posts" />} status="פוסטים">
     <main className="sod29-posts-library" data-experience-surface="posts-index" data-posts-media={view}>
       <header className="sod29-posts-library-hero">
-        <Link className="sod29-posts-library-back" to="/2029/posts">לכל הפוסטים <span aria-hidden="true">←</span></Link>
+        <Link className="sod29-posts-library-back" to="/2029/posts"><span aria-hidden="true">→</span> לכל הפוסטים</Link>
         <h1>{view === "videos" ? "כל הסרטונים" : "פוסטים עם וידאו"}</h1>
         <p className="sod29-posts-library-intro">{view === "videos"
           ? "סרטונים שמופיעים בפוסטים, כל סרטון פעם אחת, עם הפוסטים שבהם הוא מופיע."
@@ -513,7 +513,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
       data-posts-taxonomy={isTaxonomy ? scope.kind : undefined} data-taxonomy-state={isTaxonomy ? loading ? "loading" : error ? "unavailable" : state.taxonomy?.state : undefined}
       onClickCapture={event => capturePostsCatalogDeparture2029(event, { entryKey: location.key, href: currentHref })}>
       <header className="sod29-posts-library-hero" data-experience-capability="posts-index-hero">
-        {scope.kind !== "all" ? <Link className="sod29-posts-library-back" to={allPostsHref}>לכל הפוסטים <span aria-hidden="true">←</span></Link> : null}
+        {scope.kind !== "all" ? <Link className="sod29-posts-library-back" to={allPostsHref}><span aria-hidden="true">→</span> לכל הפוסטים</Link> : null}
         <div className="sod29-posts-library-hero-grid">
           <div>
             {isTaxonomy && scope.kind !== "invalid" ? <p className="sod29-posts-taxonomy-label"><NavigationIcon2029 name="layers" size={20} />{taxonomyLabel}</p> : null}

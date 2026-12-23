@@ -7,6 +7,7 @@ import { cleanName } from "../lib/galleryName.js";
 import { shortDate, domNum, hintNums } from "../lib/reality.js";
 import { trackShare } from "../lib/tracking.js";
 import { shareOrCopy } from "../lib/share.js";
+import NavigationIcon2029 from "./experience2029/NavigationIcon2029.jsx";
 
 // onEdit(image) — אם מסופק, מציג כפתור ✏️ (למנהלים בלבד).
 // לייטבוקס מועשר: תמונה + פאנל-מידע (צד בדסקטופ, מתחת במובייל) עם כל המספרים
@@ -56,8 +57,8 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
   useEffect(() => {
     const fn = e => {
       if (e.key === "Escape") onClose();
-      else if (e.key === "ArrowLeft") prev();
-      else if (e.key === "ArrowRight") next();
+      else if (e.key === "ArrowLeft") next();   // Hebrew: "הבא" is on the left, as its button shows
+      else if (e.key === "ArrowRight") prev();
     };
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
@@ -105,16 +106,16 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
 
         {(videoUrl || h?.image_url) && (
           <a href={videoUrl || h.image_url} target="_blank" rel="noopener noreferrer" onClick={e => e.stopPropagation()}
-            style={{ ...closeBtn, fontSize: 17, textDecoration: "none", display: "flex", alignItems: "center", justifyContent: "center", color: "#ffffffbb" }}
-            title="פתח מקור" aria-label="פתח מקור">⤢</a>
+            style={{ ...closeBtn, textDecoration: "none" }}
+            title="פתח מקור" aria-label="פתח מקור"><NavigationIcon2029 name="expand" size={20} /></a>
         )}
         <button onClick={e => { e.stopPropagation(); handleShare(h); }}
-          style={{ ...closeBtn, fontSize: 15, color: shared ? "#5ef0a0" : "#ffffffbb", transition: "color .3s" }}
-          title={shared ? "הועתק!" : "שתף תמונה"} aria-label="שתף">{shared ? "✓" : "🔗"}</button>
+          style={{ ...closeBtn, color: shared ? "#5ef0a0" : closeBtn.color, transition: "color .3s" }}
+          title={shared ? "הועתק!" : "שתף תמונה"} aria-label="שתף"><NavigationIcon2029 name={shared ? "check" : "share"} size={20} /></button>
         {onEdit && (
           <button onClick={e => { e.stopPropagation(); onEdit(images[idx]); }}
-            style={{ ...closeBtn, fontSize: 16, background: "rgba(212,175,55,0.12)", border: "1px solid rgba(212,175,55,0.35)", color: "#d4af37" }}
-            aria-label="עריכת תמונה">✏️</button>
+            style={closeBtn}
+            aria-label="עריכת תמונה"><NavigationIcon2029 name="edit" size={20} /></button>
         )}
         {v != null && (
           <Link to={`/number/${v}`} onClick={onClose}
@@ -133,11 +134,11 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
             const dx = e.changedTouches[0].clientX - touchStart.current;
             touchStart.current = null;
             if (Math.abs(dx) < 40) return;
-            dx < 0 ? next() : prev();
+            dx > 0 ? next() : prev();   // the same direction as the buttons and the story viewer
           }}
         >
           {images.length > 1 && (
-            <button onClick={prev} style={navBtnStyle("right")} aria-label="הקודם">&#8250;</button>
+            <button onClick={prev} style={navBtnStyle("right")} aria-label="הקודם"><Chevron side="right" /></button>
           )}
           {videoUrl
             ? <video key={fadeKey} src={videoUrl} poster={h?.image_url || h?.thumb_url || undefined}
@@ -148,7 +149,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
               : <div style={{ width: 360, height: 240, background: "#1a1a1a", borderRadius: 10 }} />
           }
           {images.length > 1 && (
-            <button onClick={next} style={navBtnStyle("left")} aria-label="הבא">&#8249;</button>
+            <button onClick={next} style={navBtnStyle("left")} aria-label="הבא"><Chevron side="left" /></button>
           )}
         </div>
 
@@ -164,7 +165,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
               : h?.name ? <div style={{ color: "#ffffffcc", fontFamily: TYPEFACE.body, fontSize: 15, marginBottom: 6 }}>{h.name}</div> : null}
 
             {date && (
-              <div style={{ color: "#ffffff77", fontFamily: TYPEFACE.ui, fontSize: 12.5, fontWeight: 700, marginBottom: 12 }}>🗓️ {date}</div>
+              <div style={{ color: "#ffffff77", fontFamily: TYPEFACE.ui, fontSize: 12.5, fontWeight: 700, marginBottom: 12 }}>{date}</div>
             )}
 
             {research && (
@@ -196,7 +197,7 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
                       <Link key={n} to={`/number/${n}`} onClick={onClose} className={`lb-num${dom ? " dom" : ""}`}>
                         <span className="lb-num-v">{n}</span>
                         {meaning && <span className="lb-num-m">{meaning}</span>}
-                        <span className="lb-num-go">→</span>
+                        <span className="lb-num-go" aria-hidden="true">←</span>
                       </Link>
                     );
                   })}
@@ -222,13 +223,13 @@ export default function Lightbox({ images = [], initialIndex = 0, onClose, onEdi
 
             {v != null && (
               <Link to={`/number/${v}`} onClick={onClose} className="lb-cta">
-                כל הרמזים וההקשרים של {v} →
+                כל הרמזים וההקשרים של {v} <span aria-hidden="true">←</span>
               </Link>
             )}
 
             {onEdit && (
               <button onClick={e => { e.stopPropagation(); onEdit(images[idx]); }} className="lb-edit" aria-label="עריכת תמונה">
-                ✏️ עריכת תמונה — משפיע בכל מקום
+                עריכת תמונה — משפיע בכל מקום
               </button>
             )}
           </aside>
@@ -300,13 +301,18 @@ const LB_CSS = `
   }
 `;
 
+// Drawn, not typed: a "‹" or "›" character is mirrored inside Hebrew text and ends up pointing at the picture.
+const Chevron = ({ side }) => <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <path d={side === "left" ? "m15 5-7 7 7 7" : "m9 5 7 7-7 7"} /></svg>;
+
+// The gold circle of the palace's own arrows (זרם המציאות), on the dark ground of the viewer in every light.
 const closeBtn = {
   background: "rgba(0,0,0,0.6)",
-  border: "2px solid rgba(255,255,255,0.7)",
-  color: "#fff",
-  fontSize: 22,
+  border: "1px solid rgba(212,175,55,0.75)",
+  color: "#f6dd92",
+  fontSize: 19,
   cursor: "pointer",
-  borderRadius: 12,
+  borderRadius: "50%",
   width: 46, height: 46,
   display: "flex", alignItems: "center", justifyContent: "center",
   lineHeight: 1,
@@ -320,9 +326,9 @@ const navBtnStyle = side => ({
   [side]: 10,
   top: "50%", transform: "translateY(-50%)",
   background: "rgba(0,0,0,0.55)",
-  border: "1px solid rgba(255,255,255,0.2)",
-  color: "#fff",
-  fontSize: 34, width: 50, height: 50,
+  border: "1px solid rgba(212,175,55,0.75)",
+  color: "#f6dd92",
+  width: 50, height: 50,
   borderRadius: "50%", cursor: "pointer",
   display: "flex", alignItems: "center", justifyContent: "center",
   zIndex: 2, transition: "background .2s",
