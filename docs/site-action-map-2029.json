@@ -48,6 +48,40 @@
    "hook": ".sod29-header .rs-display"
   },
   {
+   "id": "surprise.open",
+   "shown": "",
+   "name": "הפתיעו אותי",
+   "textKey": "action.surprise.open",
+   "owner": "src/components/experience2029/RoyalShellBar2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .rs-die"
+  },
+  {
+   "id": "chat.open",
+   "shown": "קהילה",
+   "name": "קהילה",
+   "textKey": "action.chat.open",
+   "owner": "src/components/experience2029/RoyalShellBar2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header [data-room-entry=\"community\"]"
+  },
+  {
+   "id": "heichal.open",
+   "shown": "היכל",
+   "name": "היכל",
+   "textKey": "action.heichal.open",
+   "owner": "src/components/experience2029/RoyalShellBar2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": "release",
+   "hook": ".sod29-header [data-room-entry=\"heichal\"]"
+  },
+  {
    "id": "personal.open",
    "shown": "התחברות",
    "name": "התחברות לאזור האישי",
@@ -1404,6 +1438,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -1714,6 +1749,7 @@
     "×",
     "הגדלת תמונת השיתוף",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזרה לחישוב",
     "ניקוי השדה",
     "נסה שוב",
@@ -3170,6 +3206,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -3387,6 +3424,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -4217,6 +4255,7 @@
     "הגדלת תמונת השיתוף",
     "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "חזור לכלי הצופן",
     "חזרה לחישוב",
     "חיפוש",
@@ -6297,6 +6336,7 @@
     "המשך בהיכל",
     "המשך עם החתך בהיכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "הצגת ממצאים למספר",
     "הקודם",
     "חזרה לחישוב",
@@ -9272,7 +9312,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 231
+   "buttonLabels": 236
   },
   "world-library": {
    "routes": 13,
@@ -9286,7 +9326,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 158
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,
