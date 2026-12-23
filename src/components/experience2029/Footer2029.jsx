@@ -44,7 +44,7 @@ function DimensionFiveSlot2029() {
 const ACTIVE_STATES = new Set(["public", "continuation", "account", "service-closed", "post-lookup"]);
 
 export function footerLinkState(item, { isAdmin = false, hallAdmitted = false } = {}) {
-  if (item.id === "heichal" && hallAdmitted) return "active";
+  if (item.id === "heichal") return hallAdmitted ? "active" : "closed"; // the live switch, not the static address
   if (item.external) return "active";
   const state = publicReadingLinkState2029(item.href, { isAdmin });
   if (state === "admin-view") return isAdmin ? "admin" : "closed";

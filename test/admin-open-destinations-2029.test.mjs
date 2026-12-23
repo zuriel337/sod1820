@@ -8,7 +8,8 @@ test("the public never gets the admin list; an admin gets every closed destinati
   for (const viewer of [false, null, undefined, "true", 1]) assert.deepEqual(adminOpenClosedDestinations(viewer), []);
   const list = adminOpenClosedDestinations(true);
   const labels = list.map((item) => item.label);
-  assert.ok(list.some(({ id, href }) => id === "heichal" && href === "/heichal?mode=workspace"));
+  assert.ok(list.some(({ id, href }) => id === "heichal-workspace" && href === "/heichal?mode=workspace"));
+  assert.ok(!list.some(({ id }) => id === "heichal"), "the hall itself is open to the public (ZURIEL 22.12.2026)");
   for (const future of ["המחקר שלי", "פעולות מחקר"]) assert.ok(!labels.includes(future), future);
   // ZURIEL opened the Bible code (Classic) and the Beit Midrash to everyone (5.11.2026): they are not "still closed", so the administrator list must not offer them.
   for (const opened of ["דילוגי אותיות", "בית המדרש"]) assert.ok(!labels.includes(opened), `${opened} is open to the public and is not offered as a closed destination`);
