@@ -1,0 +1,4 @@
+{
+  "$comment": "One entry per exact change. removed: {kind, token | route, where, decisionId, approvedBy: \"ZURIEL\"}. renamed (same action, other words): {kind, token, to, where}. where = the addresses, or \"everywhere\". An entry counts only in the change that adds it. See scripts/royal-parity-census-2029.mjs.",
+  "approvals": []
+}
