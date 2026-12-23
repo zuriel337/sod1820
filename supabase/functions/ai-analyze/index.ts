@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingWantsLong, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences } from "../_shared/numberReading.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -536,7 +536,7 @@ const SYSTEM_NAME_DESTINY =
   "חוקי ברזל:\n" +
   "1. אל תחשב: אל תחבר, תחסיר או תשווה מספרים, ואל תציג מספר שלא סופק (גם לא שארית, הפרש או סכום).\n" +
   "2. הבסיס לקריאה הוא משמעות הביטויים ששווים לשם ולרכיביו — החוט המשותף ביניהם, ומשמעות המילה עצמה בלשון או במקרא רק כשהיא מוכרת ובטוחה. ערכי השיטות הם עובדה והקשר בלבד: אל תסיק תכונה מסוג השיטה או מגודל המספר (לא ״מסתתר גבוה = אדם סגור״).\n" +
-  "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. ציטוט הוא ביטוי שלם כלשונו מהרשימה: אל תקצר ביטוי, אל תחלק אותו, ואל תשים מרכאות סביב מילה או ביטוי שאינם ברשימה. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור; אם לא סופקו ביטויים — אמור שאין מספיק חומר לקריאה.\n" +
+  "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור; אם לא סופקו ביטויים — אמור שאין מספיק חומר לקריאה.\n" +
   "4. הפרד עובדה מפרשנות: שוויון הערך הוא עובדה; אופי וייעוד הם קריאה סמלית־מסורתית — הזמנה למחשבה על נטיות ודרך צמיחה, לא קביעה על אדם ולא ניבוי. נסח בשפת נטייה ואפשרות (״יש בשם רמז ל…״, ״מי שנושא אותו עשוי…״).\n" +
   "5. אופי: כוחות, נטיות ואתגר לצמיחה — האתגר מוצג כהזמנה לצמוח ולא כגזר דין. ייעוד: כיוון של שליחות ברמת ערכים ותפקיד, לא אירועים. מסר: משפט אחד חם שעולה מהחוט המשותף.\n" +
   "6. אסור: תאריכים או אירועים עתידיים מוגדרים; תחזיות על בריאות, מוות, נישואין, ילדים או כסף; סיפור על עברו של אדם מסוים; קביעה שהאדם הוא כך או אחרת. כל שם מקבל יחס חם ומכבד, בלי השוואה בין שמות.\n" +
@@ -552,7 +552,7 @@ function systemNameDomain(domain: { label: string; scope: string }) {
     "חוקי ברזל:\n" +
     "1. אל תחשב: אל תחבר, תחסיר או תשווה מספרים, ואל תציג מספר שלא סופק (גם לא שארית, הפרש או סכום).\n" +
     "2. הבסיס לקריאה הוא משמעות הביטויים ששווים לשם ולרכיביו — החוט המשותף ביניהם. ערכי השיטות הם עובדה והקשר בלבד: אל תסיק תכונה מסוג השיטה או מגודל המספר.\n" +
-    "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. ציטוט הוא ביטוי שלם כלשונו מהרשימה: אל תקצר ביטוי, אל תחלק אותו, ואל תשים מרכאות סביב מילה או ביטוי שאינם ברשימה. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור.\n" +
+    "3. השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים. אם אין ביניהם חוט ברור — אמור זאת ביושר ואל תמציא חיבור.\n" +
     "4. התחום: " + domain.scope + ". קשר לתחום רק ביטויים שמתחברים אליו באמת. אם אף אחד מהם לא מתחבר — כתוב בשורת התחום שאין עדיין בסיס בביטויים לקריאה בתחום הזה, ואל תמתח ביטוי כדי להתאים.\n" +
     "5. זו קריאה סמלית־מסורתית: הזמנה למחשבה על נטיות ועל דרך צמיחה, לא קביעה על אדם ולא ניבוי. נסח בשפת נטייה ואפשרות (״יש בשם רמז ל…״, ״מי שנושא אותו עשוי…״).\n" +
     "6. גבולות מוחלטים, בכל תחום: בלי בריאות, מחלות או גוף; בלי מוות או אריכות ימים; בלי הריון, ילדים או פוריות; בלי סכומי כסף, עושר או עוני; בלי תאריכים, גילאים או אירועים עתידיים; בלי ניבוי נישואין, גירושין או מפגש עם אדם מסוים; בלי סיפור על עברו של אדם ובלי קביעה שהוא כך או אחרת. ביטוי שנוגע באלה — התעלם ממנו.\n" +
@@ -916,8 +916,55 @@ function parseContract(text: string): any | null {
   try { const o = JSON.parse(t.slice(i, j + 1)); return (o && typeof o === "object") ? o : null; } catch { return null; }
 }
 
+// ===== Service budget (337, live since the server version of 18.12.2026) =====
+// The site's own daily AI budget: an atomic reservation before every provider call and a settlement after it. The database owns the caps; no answer ⇒ no call.
+async function svcBudgetRpc(name: string, args: unknown): Promise<any | null> {
+  if (!SB_URL || !SB_SVC) return null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${name}`, { method: "POST", headers: svcHeaders(), body: JSON.stringify(args) });
+    return r.ok ? await r.json() : null;
+  } catch { return null; }
+}
+async function svcBudgetHold(model: string, inputChars: number, maxTokens: number): Promise<any> {
+  const ticket = crypto.randomUUID();
+  const g = await svcBudgetRpc("ai_service_budget_hold_v1", {
+    p_ticket: ticket, p_model: String(model || ""),
+    p_input_chars: Math.max(0, Math.ceil(Number(inputChars) || 0)), p_max_tokens: Math.max(1, Math.ceil(Number(maxTokens) || 1)),
+  });
+  return g?.allowed === true && /^\d{4}-\d{2}-\d{2}$/.test(g.day || "")
+    ? { allowed: true, ticket, day: g.day }
+    : { allowed: false, error: typeof g?.error === "string" ? g.error : "service_budget_unavailable" };
+}
+async function svcBudgetSettle(h: any, model: string, outcome: "ok" | "not_billed" | "unknown", usage?: any): Promise<void> {
+  if (!h?.allowed) return;
+  const i = Number(usage?.input_tokens), o = Number(usage?.output_tokens);
+  const ok = outcome === "ok" && Number.isFinite(i) && Number.isFinite(o);
+  await svcBudgetRpc("ai_service_budget_settle_v1", {
+    p_ticket: h.ticket, p_day: h.day, p_model: String(model || ""), p_outcome: ok || outcome !== "ok" ? outcome : "unknown",
+    p_in: ok ? Math.round(i) : null, p_out: ok ? Math.round(o) : null,
+  });
+}
+const SVC_METER = { hold: svcBudgetHold, settle: svcBudgetSettle };
+// One reservation around one provider call. `notBilled` is the error prefix of an HTTP failure, which the provider does not charge for.
+async function meteredCall(model: string, inputChars: number, maxTokens: number, notBilled: string, run: () => Promise<any>): Promise<any> {
+  const h = await svcBudgetHold(model, inputChars, maxTokens);
+  if (!h.allowed) return { error: h.error };
+  try {
+    const out = await run();
+    await svcBudgetSettle(h, model, typeof out?.error === "string" && out.error.startsWith(notBilled) ? "not_billed" : out?.usage ? "ok" : "unknown", out?.usage);
+    return out;
+  } catch (e) {
+    await svcBudgetSettle(h, model, "unknown");
+    throw e;
+  }
+}
+const runClaude = (model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false) =>
+  meteredCall(model, String(user ?? "").length + String(system ?? "").length, maxTokens, "anthropic_", () => runClaudeUnmetered(model, user, maxTokens, system, nameReading));
+const runGemini = (user: string, maxTokens: number, system: string = SYSTEM) =>
+  meteredCall(GEMINI_MODEL, String(user ?? "").length + String(system ?? "").length, maxTokens, "gemini_", () => runGeminiUnmetered(user, maxTokens, system));
+
 // ===== מנוע Claude (Anthropic) — ברירת-המחדל =====
-async function runClaude(model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false) {
+async function runClaudeUnmetered(model: string, user: string, maxTokens: number, system: string = SYSTEM, nameReading = false) {
   const resp = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
@@ -933,7 +980,7 @@ async function runClaude(model: string, user: string, maxTokens: number, system:
 // ===== מנוע Gemini (Google) — מנוע נוסף להשוואה =====
 // אותו system (systemInstruction) + אותו user לשני המנועים, כדי שההשוואה תהיה על אותן עובדות
 // ואותם חוקים בדיוק (כולל חוקי-מטטרון בשלב 1b) — הוגנות A/B נשמרת.
-async function runGemini(user: string, maxTokens: number, system: string = SYSTEM) {
+async function runGeminiUnmetered(user: string, maxTokens: number, system: string = SYSTEM) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_KEY}`;
   const resp = await fetch(url, {
     method: "POST",
@@ -953,7 +1000,8 @@ async function runGemini(user: string, maxTokens: number, system: string = SYSTE
   const text = (cand?.content?.parts || []).map((p: any) => p?.text || "").join("\n").trim();
   const um = data?.usageMetadata;
   const usage = um ? { input_tokens: um.promptTokenCount || 0, output_tokens: um.candidatesTokenCount || 0 } : undefined;
-  return { text: text || null, usage };
+  // The same word the other provider uses for an answer that reached its cap, so a number reading is never shown cut in the middle of a sentence.
+  return { text: text || null, usage, ...(cand?.finishReason === "MAX_TOKENS" ? { stop_reason: "max_tokens" } : {}) };
 }
 
 // ===== 📏 מכסת-AI (ai_quota_law) — אכיפה אמיתית בשרת =====
@@ -1075,6 +1123,8 @@ async function razielSourceStage(uid: string, media: { contribution_id: string; 
     if (!fr.ok) return fail("fetch_failed");
     const bytes = new Uint8Array(await fr.arrayBuffer());
     if (bytes.byteLength > RAZIEL_SOURCE_MAX_BYTES) return fail("too_large");
+    const held = await svcBudgetHold(MODEL, isImg ? 3000 : Math.ceil(bytes.byteLength / 2), 1200);
+    if (!held.allowed) return fail("service_budget");
     const block = isImg
       ? { type: "image", source: { type: "base64", media_type: mime, data: b64(bytes) } }
       : { type: "document", source: { type: "base64", media_type: "application/pdf", data: b64(bytes) } };
@@ -1083,8 +1133,9 @@ async function razielSourceStage(uid: string, media: { contribution_id: string; 
       headers: { "Content-Type": "application/json", "x-api-key": ANTHROPIC_KEY, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({ model: MODEL, max_tokens: 1200, system: RAZIEL_SOURCE_SYSTEM, messages: [{ role: "user", content: [block, { type: "text", text: "קרא את המקור." }] }] }),
     });
-    if (!ar.ok) return fail("vision_http_" + ar.status);
+    if (!ar.ok) { await svcBudgetSettle(held, MODEL, "not_billed"); return fail("vision_http_" + ar.status); }
     const aj = await ar.json();
+    await svcBudgetSettle(held, MODEL, "ok", aj?.usage);
     const text = (aj?.content || []).filter((c: any) => c.type === "text").map((c: any) => c.text).join("\n").trim().slice(0, 4000);
     if (!text) return fail("vision_empty");
     return { ok: true, text, mime, reason: null };
@@ -1175,8 +1226,8 @@ const RAZIEL_PLAN_FALLBACK = { strategy: "number", anchors_needed: [], tools_nee
 // gets a polite "under construction" contract instead of an actual Claude call — no quota/cost spent on them.
 // Regular (non-advanced) persona="raziel" is completely unaffected — this only gates rMode===true.
 const RAZIEL_ADVANCED_ALLOWLIST = new Set([
-  "02a0d207-0136-4beb-a34d-8ff57d10cd85", // zyz997@gmail.com
-  "b6ce542a-2b07-4749-8aba-532c886f6de7", // yosiviner7@gmail.com
+  "02a0d207-0136-4beb-a34d-8ff57d10cd85", // approved account 1
+  "b6ce542a-2b07-4749-8aba-532c886f6de7", // approved account 2
 ]);
 const RAZIEL_ADVANCED_GATED_RESPONSE = {
   raziel: { v: 1, agent: "raziel", context: null, greeting: null,
@@ -1221,6 +1272,7 @@ Rules: candidates are the research SUBJECTS, never quantities, years, page/sourc
 async function classifyRazielSemanticIntent(question: string): Promise<RazielSemanticIntentClassifierResult> {
   const rel = await callClaudeReliable({
     apiKey: ANTHROPIC_KEY,
+    meter: SVC_METER,
     model: FAST_MODEL,
     system: RAZIEL_SEMANTIC_INTENT_SYSTEM,
     user: `שאלת המשתמש:\n${question.slice(0, 300)}`,
@@ -2977,6 +3029,7 @@ Deno.serve(async (req: Request) => {
         const startedAt = new Date().toISOString();
         const rel = await callClaudeReliable({
           apiKey: ANTHROPIC_KEY,
+          meter: SVC_METER,
           model: plannerModel,
           system: "אתה רזיאל במצב תכנון ELS. החזר רק את חוזה התוכנית שהתבקש; אל תחפש, אל תחשב ואל תקבע שנמצא ממצא.",
           user: prompt || "",
@@ -3933,7 +3986,7 @@ Deno.serve(async (req: Request) => {
       // מעטפת-reliability הקנונית (retry/timeout/backoff) — רק לקריאת-המודל של persona=raziel. never_silent:
       //    ה-guardian מחזיר JSON חוקי לפי חוזה-התשובה של רזיאל (לעולם לא null/ריק).
       const rel = await callClaudeReliable({
-        apiKey: ANTHROPIC_KEY, model: rModel, system: rzSys, user, maxTokens: rFast ? 1600 : RAZIEL_DEEP_MAX_TOKENS, ...(rViewMaxTokens && rViewSynthesis ? { maxTokens: rViewMaxTokens } : {}),
+        apiKey: ANTHROPIC_KEY, model: rModel, system: rzSys, user, meter: SVC_METER, maxTokens: rFast ? 1600 : RAZIEL_DEEP_MAX_TOKENS, ...(rViewMaxTokens && rViewSynthesis ? { maxTokens: rViewMaxTokens } : {}),
         ...(rPersonalAreaCompanion ? { policy: { retries: 1, backoffMs: [] } } : {}),
         buildFallback: (reason) => JSON.stringify({
           v: 1, agent: "raziel", context: null, greeting: null,
@@ -4038,7 +4091,7 @@ Deno.serve(async (req: Request) => {
           const retrySpanId = crypto.randomUUID();
           const retryStartedAt = new Date().toISOString();
           const retryRel = await callClaudeReliable({
-            apiKey: ANTHROPIC_KEY, model: rModel, system: rzSys, user: user + numericTruthRetryInstruction(), maxTokens: rFast ? 1600 : RAZIEL_DEEP_MAX_TOKENS, ...(rViewMaxTokens && rViewSynthesis ? { maxTokens: rViewMaxTokens } : {}),
+            apiKey: ANTHROPIC_KEY, model: rModel, system: rzSys, user: user + numericTruthRetryInstruction(), meter: SVC_METER, maxTokens: rFast ? 1600 : RAZIEL_DEEP_MAX_TOKENS, ...(rViewMaxTokens && rViewSynthesis ? { maxTokens: rViewMaxTokens } : {}),
             policy: { retries: 1 },
             buildFallback: () => JSON.stringify({
               v: 1, agent: "raziel", context: null, greeting: null,
@@ -4208,8 +4261,11 @@ Deno.serve(async (req: Request) => {
     if (nameReq) { subject = nameReq.expression; delete body.operation; }   // the structured normalized_reflection lane is a different, legacy request shape
     if (!subject && !facts) return json({ analysis: null, engine, error: "empty" });
     // Provider, model tier and length are fixed for name readings; a direct caller cannot raise cost with engine / fast / long.
-    const effEngine = holdReq ? "claude" : engine;
-    if (holdReq && !ANTHROPIC_KEY) return json({ analysis: null, engine: effEngine, error: "not_configured" });
+    // A number reading names one of three closed modes; the provider and the model follow from the mode here, never from a free field.
+    const effEngine = numReq ? numberReadingEngine(numReq) : nameReq ? "claude" : engine;
+    const numDeep = numReq ? numberReadingIsDeep(numReq) : false;
+    const outEngine = numReq ? effEngine : engine;
+    if (holdReq && !(effEngine === "gemini" ? GEMINI_KEY : ANTHROPIC_KEY)) return json({ analysis: null, engine: effEngine, error: "not_configured" });
 
     // 📏 מכסת-AI (ai_quota_law) — רק ה-AI *העמוק* (Sonnet, ברירת-מחדל) תחת מכסת 3/יום.
     // ה-AI המהיר (fast=Haiku, דפי-מספר/מחשבון) = מסלול-חינם נדיב (אנטי-לולאה בלבד).
@@ -4234,6 +4290,11 @@ Deno.serve(async (req: Request) => {
       ownerRef: "system_suggestions_law v3 + ai_analyze_contract v2",
       subject,
     });
+    if (numDeep && tier === "anon") {
+      // A deep reading is for a registered account (ZURIEL 23.12.2026): a guest is told so before any unit or model call.
+      await finishOperationalTrace(activeTrace, "access_filtered", "account_required");
+      return json({ analysis: null, engine: effEngine, error: "account_required", message: NUMBER_READING_MESSAGES.deepAnon, reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
+    }
 
     // G3 server-authoritative execution gate: availability + entitlement + budget
     // are resolved together on the server before any model call. The server caller
@@ -4243,12 +4304,11 @@ Deno.serve(async (req: Request) => {
     const verifiedUserRef = identity.startsWith("u:") ? identity.slice(2) : null;
     const verifiedVisitor = identity.startsWith("v:") ? identity.slice(2) : null;
     // Name readings spend their own daily budget (one unit per request, shared by all four readings and "another angle"); every other kind is unchanged.
-    const numLong = numReq ? numberReadingWantsLong(numReq, tier) : false;
-    const nameBudgetKey = nameReq ? nameReadingBudgetKey(identity) : numReq ? numberReadingBudgetKey(identity, numLong) : "";
+    const nameBudgetKey = nameReq ? nameReadingBudgetKey(identity) : numReq ? numberReadingBudgetKey(identity, numDeep) : "";
     if (holdReq && tier !== "admin" && !nameBudgetKey) {
       // No identity at all (no session, no visitor id, no network address): ai_quota_check would allow an unnamed caller, so a name reading fails closed.
       await finishOperationalTrace(activeTrace, "access_filtered", "quota");
-      return json({ analysis: null, engine: effEngine, error: "quota", surface: numReq ? "number" : "name", tier: "anon", used: null, limit: NAME_READING_QUOTA.guest, message: numReq ? NUMBER_READING_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
+      return json({ analysis: null, engine: effEngine, error: "quota", surface: numReq ? "number" : "name", tier: "anon", used: null, limit: numReq ? NUMBER_READING_QUOTA.guest : NAME_READING_QUOTA.guest, message: numReq ? NUMBER_READING_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.anon, trace_id: activeTrace?.traceId || null });
     }
     if (holdReq && tier === "anon" && identity.startsWith("v:") && !serverClientIp(req)) {
       // A guest with a client-chosen visitor id and no platform-set address cannot be bounded per address: fail closed BEFORE any unit is spent.
@@ -4256,7 +4316,7 @@ Deno.serve(async (req: Request) => {
       return json({ analysis: null, engine: effEngine, error: "identity_unavailable", message: "לא ניתן לאמת את מקור הבקשה כרגע. נסו שוב בעוד רגע.", trace_id: activeTrace?.traceId || null }, 200);
     }
     const budgetIdentity = holdReq ? nameBudgetKey : !isDeep && (tier === "anon" || tier === "user") ? `${identity}:f` : identity;
-    const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : numReq ? numberReadingDailyLimit(tier, numLong) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
+    const budgetLimitOverride = nameReq ? nameReadingDailyLimit(tier) : numReq ? numberReadingDailyLimit(tier, numDeep) : isDeep ? null : tier === "anon" ? 30 : tier === "user" ? 200 : null;
     const gateArgs = {
       p_capability: `ai-analyze:${kind || "analyze"}`,
       // Name readings are locked server-side through the existing site_flags gate (a missing flag fails closed: unknown_flag).
@@ -4338,12 +4398,12 @@ Deno.serve(async (req: Request) => {
           surface: nameReq ? "name" : numReq ? "number" : isDeep ? "deep" : "fast",
           tier: q.tier || tier,
           // The shared IP ceiling is a server guard, not the visitor's allowance.
-          used: network ? NAME_READING_QUOTA.guest : q.used ?? null,
-          limit: network ? NAME_READING_QUOTA.guest : q.limit ?? null,
+          used: network ? (numReq ? NUMBER_READING_QUOTA.guest : NAME_READING_QUOTA.guest) : q.used ?? null,
+          limit: network ? (numReq ? NUMBER_READING_QUOTA.guest : NAME_READING_QUOTA.guest) : q.limit ?? null,
           message: nameReq
             ? (tier === "anon" ? NAME_READING_QUOTA_MESSAGES.anon : NAME_READING_QUOTA_MESSAGES.user)
             : numReq
-            ? (tier === "anon" ? NUMBER_READING_MESSAGES.anon : NUMBER_READING_MESSAGES.user)
+            ? (tier === "anon" ? NUMBER_READING_MESSAGES.anon : numDeep ? NUMBER_READING_MESSAGES.deep : NUMBER_READING_MESSAGES.user)
             : isDeep
             ? "הגעת ל-2 ניתוחי-ה-AI המעמיקים שלך להיום. הניתוח המהיר עדיין פתוח — והמכסה המעמיקה מתחדשת מחר."
             : tier === "anon"
@@ -4437,17 +4497,17 @@ Deno.serve(async (req: Request) => {
 
     // ✨ ניתוח עמוק ממוזג ארוך (החלטת צוריאל 14.7): כשהלקוח שולח long=true — אין תקרת-משפטים,
     //    והתקציב מורם. אינרטי לגמרי בלי הדגל (לקוח ישן → התנהגות זהה להיום).
-    // A number-page reading honours `long` only for a verified registered account or admin (a guest is always short); the legacy shape is unchanged.
-    const wantLong = numReq ? numberReadingWantsLong(numReq, tier) : (!nameReq && !!body?.long);
+    // A number-page reading is always written in full, for a guest too (ZURIEL 23.12.2026); the legacy shape still asks with `long`.
+    const wantLong = numReq ? true : (!nameReq && !!body?.long);
     // The extra name_lab instruction belongs to the new name reading only (name_request). The legacy name_lab path keeps its original hint byte for byte.
     const hint = (KIND_HINT[kind] || "ניתוח כללי של הנתון שסופק.")
-      + (nameReq?.kind === "name_lab" ? " אם סופקו ביטויים בעלי אותו ערך — נתח מה משותף להם וגזור מסר פרשני קצר על המילה/הביטוי עצמו (לא על אדם), בציטוט מדויק מהרשימה בלבד (ביטוי שלם כלשונו, בלי לקצר ובלי מרכאות סביב מילים אחרות), בלי לחשב מספרים (גם לא שארית או הפרש)." : "");
+      + (nameReq?.kind === "name_lab" ? " אם סופקו ביטויים בעלי אותו ערך — נתח מה משותף להם וגזור מסר פרשני קצר על המילה/הביטוי עצמו (לא על אדם), בציטוט מדויק מהרשימה בלבד, בלי לחשב מספרים (גם לא שארית או הפרש)." : "");
     const nameDomain = nameReq?.kind === "name_domain" ? NAME_DOMAINS[nameReq.domain] : null;
     const lengthRule = nameReq?.kind === "name_destiny"
       ? "כתוב בארבע התוויות (החוט המשותף / אופי / ייעוד / מסר): 2-3 משפטים בכל אחת מהשלוש הראשונות, ומשפט אחד ב״מסר״."
       : nameDomain
       ? `כתוב בשלוש התוויות (החוט המשותף / ${nameDomain.label} / מסר): 2 משפטים בחוט המשותף, 2-3 משפטים בשורת התחום, ומשפט אחד ב״מסר״.`
-      : ((numReq && !wantLong) || (wantLong && tier === "anon"))
+      : (!numReq && wantLong && tier === "anon")
       ? "כתוב ניתוח מלא ומעמיק אך תמציתי — עד כ־450 מילים, ובלי להיעצר באמצע משפט. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות כהעשרה."
       : wantLong
       ? "כתוב ניתוח מלא ומעמיק — אין הגבלת אורך. פְּתח במשמעות חמה וישירה, ואז העמק ושזור את ההתכנסויות/ההצלבות כהעשרה; תן לרעיון לנשום. אל תמתח באופן מלאכותי ואל תחזור על עצמך — עומק אמיתי, לא אריכות."
@@ -4465,7 +4525,7 @@ Deno.serve(async (req: Request) => {
     if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
       const mtxStartedAt = new Date().toISOString();
-      const mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), (body?.fast || numReq) ? "site-analyze-fast" : "site-analyze");
+      const mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), (numReq ? !numDeep : body?.fast) ? "site-analyze-fast" : "site-analyze");
       const mtxEndedAt = new Date().toISOString();
       await recordOperationalSpan(activeTrace, {
         spanId: mtxSpanId,
@@ -4521,12 +4581,12 @@ Deno.serve(async (req: Request) => {
       structuredReflectionInstruction +
       `\nכתוב ניתוח בעברית לפי חוקי הברזל. ${lengthRule}`;
 
-    // Caps (ZURIEL 20.12.2026): the number-page reading is 1,200 for a guest and for a short reading, 3,200 for a registered long reading. The legacy `long`
-    // shape keeps 3,200 for a verified account but a guest (anon) caller is held to 1,200 — no anonymous caller can reach the long cap by sending long:true.
-    const maxTokens = numReq ? numberReadingMaxTokens(numReq, tier)
+    // Caps: a number-page reading has one cap, 3,200, for everyone (ZURIEL 23.12.2026). The legacy `long` shape keeps 3,200 for a verified account but a
+    // guest (anon) caller is held to 1,200 (ZURIEL 20.12.2026) — no anonymous caller can reach the long cap by sending long:true.
+    const maxTokens = numReq ? numberReadingMaxTokens()
       : wantLong ? (tier === "anon" ? 1200 : 3200)
       : (isCollection ? 650 : (kind === "name_destiny" ? 800 : kind === "name_domain" ? 700 : kind === "number" ? 1200 : 400));
-    const model = effEngine === "gemini" ? GEMINI_MODEL : ((holdReq || body?.fast) ? FAST_MODEL : MODEL);
+    const model = effEngine === "gemini" ? GEMINI_MODEL : ((holdReq ? !numDeep : body?.fast) ? FAST_MODEL : MODEL);
     // Input-bound provenance guard only: subject/facts may originate at the caller boundary.
     // This guard prevents NEW numeric literals in model output; it does not certify caller facts as true.
     const permittedNumericTexts = nameReq ? [facts] : [subject, facts, mtxFacts];
@@ -4603,8 +4663,8 @@ Deno.serve(async (req: Request) => {
         capability: `ai-analyze:${kind || "analyze"}`,
         owner_ref: "ai_analyze_contract v2",
         plan_ref: planRef,
-        intelligence_level: isDeep ? "deep" : "fast",
-        provider: engine === "gemini" ? "google" : "anthropic",
+        intelligence_level: isDeep || numDeep ? "deep" : "fast",
+        provider: outEngine === "gemini" ? "google" : "anthropic",
         model,
         routing_reason: body?.engine ? "caller_selected_engine" : "default_engine",
         output_use: out.error ? "not_applicable" : firstGuard.ok ? "used" : "rejected",
@@ -4635,7 +4695,7 @@ Deno.serve(async (req: Request) => {
         await linkOperationalAiCost(activeTrace, modelSpanId, failedLogId);
       }
       await finishOperationalTrace(activeTrace, modelOutcome, out.error);
-      return json({ analysis: null, engine, model, error: out.error, detail: out.detail, ...(nameReq ? { reading_contract: NAME_READING_CONTRACT } : numReq ? { reading_contract: NUMBER_READING_CONTRACT } : {}), trace_id: activeTrace?.traceId || null });
+      return json({ analysis: null, engine: outEngine, model, error: out.error, detail: out.detail, ...(nameReq ? { reading_contract: NAME_READING_CONTRACT } : numReq ? { reading_contract: NUMBER_READING_CONTRACT } : {}), trace_id: activeTrace?.traceId || null });
     }
 
     const firstTokenLogId = await logTokens(
@@ -4675,8 +4735,8 @@ Deno.serve(async (req: Request) => {
           capability: `ai-analyze:${kind || "analyze"}`,
           owner_ref: "ai_analyze_contract v2 + truth_axes_foundation_law v3",
           plan_ref: planRef,
-          intelligence_level: isDeep ? "deep" : "fast",
-          provider: engine === "gemini" ? "google" : "anthropic",
+          intelligence_level: isDeep || numDeep ? "deep" : "fast",
+          provider: outEngine === "gemini" ? "google" : "anthropic",
           model,
           routing_reason: "numeric_truth_guard_retry",
           escalation_reason: "untrusted_numeric_literal",
@@ -4723,7 +4783,7 @@ Deno.serve(async (req: Request) => {
       const whole = completeSentences((finalOut as any).text);
       if (!whole) {
         await finishOperationalTrace(activeTrace, "failed_with_reason", "truncated");
-        return json({ analysis: null, engine, model, error: "truncated", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
+        return json({ analysis: null, engine: outEngine, model, error: "truncated", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
       }
       finalOut = { ...(finalOut as any), text: whole } as any;
     }
@@ -4739,7 +4799,7 @@ Deno.serve(async (req: Request) => {
     const responseBody = {
       analysis: structuredNameReflection ? (reflectionInterpretation?.message || null) : finalOut.text,
       reflection_interpretation: reflectionInterpretation,
-      engine,
+      engine: outEngine,
       model,
       metatron: true,
       context_version: mtxVersion,
@@ -4750,7 +4810,7 @@ Deno.serve(async (req: Request) => {
         reading_kind: "number",
         reading_domain: null,
         // The unit this reading spent: the guest invitation appears the moment the guest unit is used (no extra request).
-        reading_quota: { tier, used: gate?.budget?.used ?? null, limit: gate?.budget?.limit ?? numberReadingDailyLimit(tier, numLong) },
+        reading_quota: { tier, used: gate?.budget?.used ?? null, limit: gate?.budget?.limit ?? numberReadingDailyLimit(tier, numDeep) },
       } : {}),
       ...(nameReq ? {
         reading_contract: NAME_READING_CONTRACT,

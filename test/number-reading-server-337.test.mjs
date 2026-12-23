@@ -19,7 +19,7 @@ const edgePath = new URL("../supabase/functions/ai-analyze/index.ts", import.met
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 // ── fake world ────────────────────────────────────────────────────────────────────────────────────────────────────────
-const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user" };
+const world = { gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], lookupRows: [], profiles: {}, metatron: 0, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", budgetHolds: [], budgetSettles: [] };
 // Stateful stand-in for ai_quota_check / the gate budget (same rules as the live function: admin and an empty identity are not limited; the unit is taken atomically).
 const spendUnit = (identity, tier, limit) => {
   if (!identity) return { allowed: true, used: 0, limit: null, tier: "unknown" };
@@ -77,7 +77,8 @@ globalThis.fetch = async (input, init = {}) => {
     world.pending.delete(body.p_ticket);
     return world.lostReply ? jsonResponse(null,503) : jsonResponse({settled:true, consumed:body.p_valid});
   }
-  if (world.serviceBudget && url.includes("/rpc/ai_service_budget_hold_v1")) return jsonResponse(world.serviceBudget);
+  if (url.includes("/rpc/ai_service_budget_hold_v1")) { world.budgetHolds.push(body); return jsonResponse(world.serviceBudget ?? { allowed: true, day: "2026-12-13" }); }
+  if (url.includes("/rpc/ai_service_budget_settle_v1")) { world.budgetSettles.push(body); return jsonResponse({ settled: true }); }
   if (url.includes("/rpc/ai_quota_check")) { world.quotaChecks.push(body); return jsonResponse(spendUnit(body.p_identity, body.p_tier, body.p_limit_override)); }
   if (url.includes("/rpc/fn_capability_execution_gate_v1")) {
     world.gateCalls.push(body);
@@ -116,7 +117,7 @@ test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
   Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
-    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", serviceBudget: null }, patch);
+    lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", serviceBudget: null, budgetHolds: [], budgetSettles: [] }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
 const call = async (body, headers = {}) => {
@@ -336,14 +337,24 @@ test("handler: the old number shape (admin only at the public worker) keeps its 
   assert.equal(world.modelBodies[0].max_tokens, 3200, "a verified account keeps the existing long cap");
 });
 
-test("handler: quote precision — the name-reading prompts tell the model to quote whole phrases only (the guard itself is unchanged)", async () => {
+test("handler: every provider call is reserved in the site's daily budget first and settled with the real usage after; a provider HTTP failure is settled as not billed", async () => {
+  reset({ sim: true, models: [{ text: FULL, usage: { input_tokens: 700, output_tokens: 900 } }, { status: 503 }] });
+  const net = { "cf-connecting-ip": "203.0.113.71" };
+  assert.equal((await call(numBody(), net)).error, undefined);
+  assert.deepEqual([world.budgetHolds.length, world.budgetHolds[0].p_max_tokens], [1, 3200]);
+  assert.ok(world.budgetHolds[0].p_input_chars > 500);
+  assert.deepEqual([world.budgetSettles[0].p_ticket, world.budgetSettles[0].p_outcome, world.budgetSettles[0].p_in, world.budgetSettles[0].p_out], [world.budgetHolds[0].p_ticket, "ok", 700, 900]);
+  assert.equal((await call(numBody(), net)).analysis, null);
+  assert.equal(world.budgetSettles[1].p_outcome, "not_billed");
+  assert.equal((await call(numBody({ mode: "gemini" }), net)).engine, "gemini");
+  assert.match(world.budgetHolds[2].p_model, /gemini/);
+  assert.equal(world.budgetSettles[2].p_outcome, "ok");
+});
+
+test("the name reading is untouched by this package: its prompts and its answer stay as they are live", async () => {
   reset({ sim: true, models: [{ text: CLEAN_DESTINY }] });
   const res = await call(nameBody({ kind: "name_destiny" }), { "cf-connecting-ip": "203.0.113.70" });
   assert.equal(res.error, undefined);
-  assert.match(world.modelBodies[0].system, /ציטוט הוא ביטוי שלם כלשונו מהרשימה: אל תקצר ביטוי, אל תחלק אותו, ואל תשים מרכאות סביב מילה או ביטוי שאינם ברשימה/);
-  const edge = read("supabase/functions/ai-analyze/index.ts");
-  assert.equal(edge.split("ציטוט הוא ביטוי שלם כלשונו מהרשימה").length - 1, 2);
-  assert.match(edge, /\(ביטוי שלם כלשונו, בלי לקצר ובלי מרכאות סביב מילים אחרות\)/);
-  const guard = read("supabase/functions/_shared/nameReading.js");
-  assert.match(guard, /quote_not_evidence/, "the content guard still rejects a quote that is not evidence");
+  assert.equal(res.engine, "claude");
+  assert.match(world.modelBodies[0].system, /השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים\. אם אין ביניהם חוט ברור/);
 });

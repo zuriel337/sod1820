@@ -76,6 +76,9 @@ globalThis.fetch = async (input, init = {}) => {
     world.pending.delete(body.p_ticket);
     return world.lostReply ? jsonResponse(null,503) : jsonResponse({settled:true, consumed:body.p_valid});
   }
+  // The site's daily AI budget (live since 18.12.2026): every provider call is reserved first and settled after.
+  if (url.includes("/rpc/ai_service_budget_hold_v1")) return jsonResponse({ allowed: true, day: "2026-12-13" });
+  if (url.includes("/rpc/ai_service_budget_settle_v1")) return jsonResponse({ settled: true });
   if (url.includes("/rpc/ai_quota_check")) { world.quotaChecks.push(body); return jsonResponse(spendUnit(body.p_identity, body.p_tier, body.p_limit_override)); }
   if (url.includes("/rpc/fn_capability_execution_gate_v1")) {
     world.gateCalls.push(body);
@@ -332,7 +335,7 @@ test("source: one owner for the boundary (no inline copy), name readings skip me
   assert.match(edge, /\(out\.error \|\| nameReq\)\s*\? \{ ok: true, invented: \[\] \}/);
   assert.match(edge, /if \(nameReq && out\.usage\)/);
   assert.match(edge, /stop_reason: data\?\.stop_reason/);
-  assert.match(edge, /const effEngine = holdReq \? "claude" : engine;/);
+  assert.match(edge, /const effEngine = numReq \? numberReadingEngine\(numReq\) : nameReq \? "claude" : engine;/);
   assert.ok(edge.indexOf("parseNameReadingRequest(body)") < edge.indexOf("p_flag_key: nameReq ? NAME_READING_FLAG"), "shape check precedes the gate");
   const shared = read("supabase/functions/_shared/nameReading.js");
   assert.doesNotMatch(shared.replace(/\/\/.*$/gm, ""), /Deno\.|reduce\(|Math\./, "pure module, nothing computed");

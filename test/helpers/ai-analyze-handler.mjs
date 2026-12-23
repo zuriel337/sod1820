@@ -34,7 +34,7 @@ import {
 } from "../../supabase/functions/_shared/nameReading.js";
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
-  numberReadingWantsLong, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
+  numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
 } from "../../supabase/functions/_shared/numberReading.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
@@ -149,6 +149,9 @@ export async function runAiAnalyze({
             numberContextByNumber[payload?.n]?.map ? 200 : 404);
           case "number_dossier_json": return response(numberContextByNumber[payload?.n]?.dossier ?? null,
             numberContextByNumber[payload?.n]?.dossier ? 200 : 404);
+          // The site's daily AI budget (live since 18.12.2026): every provider call is reserved first and settled after.
+          case "ai_service_budget_hold_v1": return response({ allowed: true, day: "2026-12-13" });
+          case "ai_service_budget_settle_v1": return response({ settled: true });
           case "ai_quota_check": return response({ allowed, used: 15, limit: 15, tier: payload.p_tier });
           case "research_state_snapshot_v1": return response(snapshot);
           case "fn_raziel_identity": return response({ linked: !!trustedUid, user_id: trustedUid });
@@ -230,7 +233,7 @@ export async function runAiAnalyze({
     NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence,
     formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
     NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
-    numberReadingWantsLong, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
+    numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
     callClaudeReliable: async (options) => {
       models.push(options);
       const sequence = Array.isArray(modelResults) ? modelResults : null;
