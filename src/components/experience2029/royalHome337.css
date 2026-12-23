@@ -522,7 +522,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home .hl29 #arrivals .s
  & .stream-caption337{padding:0 6px}
  & .rail337 .r29-num bdi{font-weight:800}
  & .stream-picks337{gap:12px;align-items:flex-end}
- & .stream-picks337 button{border:0;border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible;opacity:.72;transition:opacity .25s}
+ & .stream-picks337 button{border:0;background:none;box-shadow:none;padding:0;overflow:visible;opacity:.72;transition:opacity .25s}
  & .stream-picks337 img{inset:0;margin:auto;box-sizing:border-box;width:auto;height:auto;max-width:100%;max-height:100%;border:1px solid color-mix(in srgb,var(--q-key) 62%,transparent)}
  & .stream-picks337 button:is(:hover,[aria-current=true]){opacity:1}
  & .stream-picks337 button[aria-current=true] img{border:2px solid var(--q-key);box-shadow:0 0 18px color-mix(in srgb,var(--q-key) 46%,transparent)}

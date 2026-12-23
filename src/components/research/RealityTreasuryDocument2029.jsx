@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { useFeatureState } from "../MaintenanceLock.jsx";
+import ShareActions from "../ShareActions.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { publicMediaCaption, publicMediaTitle } from "../../lib/presentation/contentTitle.js";
@@ -12,6 +13,7 @@ import { thumb } from "../../lib/img.js";
 import { holdPlace } from "../../lib/historyEntryMemory2029.js";
 import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
 import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
+import { worldMediaPublicShare } from "../../lib/research/worldFindingShare.js";
 import { treasuryFocus2029, treasuryNumbers2029, treasuryResearchContext2029, treasuryRole2029, treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
 
 const RELATED_STEP = 8;
@@ -60,6 +62,9 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
     ...(topicMatch2029(doc, lotto) === "core" ? [{ key: "topic:lotto", name: "נהר הלוטו", patch: { topic: "lotto" } }] : []),
   ].filter(({ key }) => treasuryRiverOffered2029(key));
   const title = publicMediaTitle(doc.name), caption = publicMediaCaption(doc.description);
+  // אותו שיתוף ציבורי של תמונות הזרם, עם אותן בדיקות: קישור למקום התמונה בגלריה ולא לכתובת הקובץ
+  const share = useMemo(() => worldMediaPublicShare({ galleryImageId: doc.id, sourceRef: `gallery_images:${doc.id}`, imageUrl: doc.url, label: title,
+    access: { scope: "public" }, legacyPlacement: { galleryImageId: doc.id, wpGalleryId: doc.galleries[0]?.wp } }, { origin: window.location.origin }), [doc, title]);
   const related = allRelated ? numbers.related : numbers.related.filter((item, index) => index < RELATED_STEP || item === entry);
 
   // נקודת החיבור: ההקשר המשותף של האתר. ממנו קוראים החלונית, דף המספר, העולם והמסעות הקיימים.
@@ -143,6 +148,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
         )}
 
         <div className="tr29-source">
+          {share && <ShareActions type="image" {...share} title={share.title} variant="icon" sourceSurface="reality_treasury_2029" force />}
           {title && <strong>{title}</strong>}
           {caption && <p>{caption}</p>}
           <p>{doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)}>{g.name}</Link>)}</p>
