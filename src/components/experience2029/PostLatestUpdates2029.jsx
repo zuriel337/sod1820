@@ -30,7 +30,9 @@ export const POST_LATEST_FIRST = 10, POST_LATEST_FIRST_NARROW = POST_LATEST_FIRS
 export const HOME_LATEST_FIRST = 5;
 // The living Home opens its content front with seven Posts in publication/edit order (ZURIEL 13.12.2026); "פתח עוד" opens the rest.
 export const HOME_LATEST_LIVING = 7;
+// The living Home lists reality-stream pictures among its Posts, in time order, as every Post's own list does (ZURIEL 21.12.2026).
 const TARGETS = Object.freeze({ post: "post", gallery_update: "gallery", public_cipher: "cipher" });
+// The living front holds only these three kinds; everything but the two library arrivals (ciphers) is listed in time order.
 export const postLatestTarget2029 = model => TARGETS[model?.item?.sourceKind] || model?.item?.kind || "other";
 
 function siteUpdateDate(row) {
@@ -57,7 +59,7 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   const eligible = [];
   for (const row of rows) {
     if (row.id === self || (postsOnly && row.item?.sourceKind !== "post")) continue;
-    if (living && row.item?.sourceKind !== "post" && row.item?.sourceKind !== "public_cipher") continue;
+    if (living && !TARGETS[row.item?.sourceKind]) continue;
     const at = siteUpdateDate(row);
     const millis = Date.parse(at);
     if (!Number.isFinite(millis) || millis > now) continue;
@@ -111,13 +113,13 @@ export function postLatestModels2029(feed, postId, { postsOnly = false, galleryI
   // Pick the two library arrivals before truncating. A busy Post week cannot push them out.
   const arrivals = unique.filter(model => model.item.sourceKind === "public_cipher").slice(0, 2);
   let posts = 0;
-  return unique.filter(model => model.item.sourceKind === "post" ? ++posts <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
+  return unique.filter(model => model.item.sourceKind !== "public_cipher" ? ++posts <= POST_LATEST_ALL - arrivals.length : arrivals.includes(model));
 }
 
 export function homeFrontRows(models, expanded = false) {
   let posts = 0;
-  const rows = expanded ? models : models.filter(model => model.item.sourceKind !== "post" || ++posts <= HOME_LATEST_LIVING);
-  const lead = rows.find(model => model.item.sourceKind === "post");
+  const rows = expanded ? models : models.filter(model => model.item.sourceKind === "public_cipher" || ++posts <= HOME_LATEST_LIVING);
+  const lead = rows.find(model => model.item.sourceKind !== "public_cipher");
   return lead ? [lead, ...rows.filter(model => model !== lead)] : rows;
 }
 
@@ -177,8 +179,9 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
   const loading = !feed || Boolean(feed.loading || waitingForDetails);
   const models = useMemo(() => lead && feed?.homeFront ? feed.homeFront : postLatestModels2029(feed, postId, { postsOnly, galleryInHome: home, living: lead }), [feed, postId, postsOnly, home, lead]);
   const first = firstCount;
-  const shown = lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
-  const leadModel = home && lead && !loading && shown[0]?.item.sourceKind === "post" ? shown[0] : null;
+  const short = home && lead && !expanded && import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337==='short';
+  const shown = short ? homeFrontRows(models, false).slice(0, 3) : lead ? homeFrontRows(models, expanded) : expanded ? models : models.slice(0, first);
+  const leadModel = home && lead && !loading && shown[0]?.item.sourceKind !== "public_cipher" ? shown[0] : null;
   const rows = leadModel ? shown.slice(1) : shown;
 
   const ready = !home && !loading && models.length > 0;
@@ -237,5 +240,9 @@ export default function PostLatestUpdates2029({ postId, home = false, postsOnly:
 
 /** Seven distinct Posts including the lead, plus the latest approved library arrivals. */
 export function HomeLatestFront2029({ media, leadMedia = null, postsOnly = false }) {
-  return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} postsOnly={postsOnly} media={media} leadMedia={leadMedia} />;
+  const props = { postsOnly, media, leadMedia };
+  if (import.meta.env.VITE_ROYAL_FOUNDATION_PREVIEW === 'true' && document.documentElement.dataset.home337 === 'short') {
+    return <PostLatestUpdates2029 home lead firstCount={3} {...props} />;
+  }
+  return <PostLatestUpdates2029 home lead firstCount={HOME_LATEST_LIVING} {...props} />;
 }

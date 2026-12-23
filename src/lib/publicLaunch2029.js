@@ -27,3 +27,15 @@ export function personalActionsLocked(auth = {}) {
 export function communityActionsLocked(isAdmin) {
   return PUBLIC_READING_PRODUCTION_ARTIFACT ? false : publicLaunchActionsLocked(isAdmin);
 }
+
+// Review is an isolated read-only build. URL parameters never opt a product build in.
+export const OWNER_REVIEW = import.meta.env?.VITE_ROYAL_FOUNDATION_PREVIEW === "true"
+  && import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === "true"
+  && import.meta.env?.VITE_ROYAL_HERE_REVIEW === "owner-only"
+  && typeof window !== "undefined"
+  && ["127.0.0.1", "localhost", "royal-product-337.yosiviner7.chatgpt.site",
+    import.meta.env?.VITE_ROYAL_REVIEW_HOST].filter(Boolean).includes(window.location.hostname);
+export const OWNER_HALL = OWNER_REVIEW && import.meta.env?.VITE_ROYAL_HEICHAL_20 === "owner-only";
+
+// Owner's temporary presentation state. Feature flags and access checks stay independent.
+export const WORLD_MAINTENANCE = import.meta.env?.VITE_ROYAL_FOUNDATION_PREVIEW === "true";

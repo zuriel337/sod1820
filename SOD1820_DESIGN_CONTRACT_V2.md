@@ -1,6 +1,6 @@
 # SOD1820 DESIGN CONTRACT V2
 
-**Human Gate:** ZURIEL · 4.10.2026; selected color/density refinement approved 11.10.2026; Night Number research-blue scope approved 13.10.2026; desktop readability and mixed Hebrew/numeric typography approved 23.10.2026; shared icon color resolution and state precedence approved 25.10.2026; balanced RTL composition approved 26.10.2026; content visible before entry and public research findings labelled «טרם אומת» approved 12.11.2026; the Personal Area as the shared visual reference, royal blue for primary actions and share, consistent centering, one button family and the one upward-expanding bar approved 19.11.2026 (§14)
+**Human Gate:** ZURIEL · 4.10.2026; the open Royal Palace (open artistic space and broad artistic freedom by default, §14.17) approved in direction 21.12.2026; selected color/density refinement approved 11.10.2026; Night Number research-blue scope approved 13.10.2026; desktop readability and mixed Hebrew/numeric typography approved 23.10.2026; shared icon color resolution and state precedence approved 25.10.2026; balanced RTL composition approved 26.10.2026; content visible before entry and public research findings labelled «טרם אומת» approved 12.11.2026; the Personal Area as the shared visual reference, royal blue for primary actions and share, consistent centering, one button family and the one upward-expanding bar approved 19.11.2026 (§14)
 **Owner:** experience_governance_foundation_v1_law (active version; v9 when written) → canonical_colors_law / canonical_ui_components_law / Brand Core
 **Verdict:** SUPERSEDE_EXISTING for the 2029 web product visual foundation. V1 remains historical/Legacy provenance.
 
@@ -182,7 +182,7 @@ Global Chrome placement and mobile projection are locked in §11. Desktop Adapti
 
 - Keep the author's original material in its natural reading order. The presentation may distinguish meaningful **living sections** (e.g. Elections → Netanyahu 77, Sharshar and source video, Bennett 631; FZ1073 → Oct 7), using genuine source-native locators and separately governed links; do not auto-create entities, Topics, claims, publication status or research scores from typography.
 - At the start of a source, prefer **option A, one slim actionable anchored update strip**: newest real, authorized section revision in one line, with a bounded "+N" disclosure for other updates and a full historical list downstream under existing source/connections depth. On activation, focus/jump to exactly the changed section, briefly outline it without flashing and preserve Research Context / Exact Return after reload. Option B (updates hidden behind a single "what changed" button) is not the selected default.
-- The source section itself is compact authored prose and media, **not a stack of oversized standalone cards**. Depth is progressive and context-aware: source/claim, proven calculation and method, Finding, Topic link, video/image and provenance remain visibly distinct. Gold/Diamond, quality, strength and contextual relevance are separate axes. Show directly relevant source connections even when their strength score is lower; never label unmeasured zero as measured weak or a candidate as verified.
+- The source section itself is compact authored prose and media, **not a stack of oversized standalone cards**. *(21.12.2026: §14.17 מרחיב זאת לכל האתר — מרחב פתוח כברירת מחדל.)* Depth is progressive and context-aware: source/claim, proven calculation and method, Finding, Topic link, video/image and provenance remain visibly distinct. Gold/Diamond, quality, strength and contextual relevance are separate axes. Show directly relevant source connections even when their strength score is lower; never label unmeasured zero as measured weak or a candidate as verified.
 - An update is visible as "new" only when the canonical source/segment identity, meaningful change and allowed revision/version are supported by the proper owner and access rules. posts.modified alone, a cover derivative or a heading ID alone never certifies **which** unit changed. Seen state must distinguish later revisions of the same section. Missing history → honest fallback, not fabricated news. A second projection on Home, World, Topic or Number links to the **same** authorized source fragment, not a duplicate research object; never expose restricted/candidate research through a public preview. *(Superseded in part 12.11.2026 by §8.3: a candidate whose `privacy_scope` is `public` is shown, labelled «טרם אומת»; restricted research — private, `public_candidate` outside its dossier policy, `person_only` — stays hidden.)*
 - On mobile and desktop use concise semantic headings, thin borders, readable text and controls ≥44×44px. A subtle ≤2s focus outline after an explicit jump may be used; reduced-motion removes nonessential movement. Do not append updated units mechanically to the bottom of the source and do not displace the reader's active position.
 
@@ -378,7 +378,7 @@ Global rail expansion preference may persist locally as a presentation preferenc
 
 ### 11.8 One Companion, contextual Projector, one bottom Command Island · Human Gate ZURIEL · 12.10.2026
 
-- **Right side (RTL):** one existing global navigation rail. **Left side (desktop):** the existing CompanionPanel2029 is one capsule with **עדכונים | הקשר** (Updates | Context), compact/peek/pinned; Home favors Updates and a focused source favors Context, without forcing away a manually chosen tab.
+- **Right side (RTL):** one existing global navigation rail. **Left side (desktop):** the existing CompanionPanel2029 is one capsule with **עדכונים | הקשר** (Updates | Context), compact/peek/pinned **[מוחלף חלקית ב־§14.16 סעיף 2 מרגע האישור: עדכונים יוצאים מההקרנה השמאלית ונשארים ב"עכשיו"]**; Home favors Updates and a focused source favors Context, without forcing away a manually chosen tab.
 - The **Golden Projector** is contextual depth **inside** the existing SurfaceContextRail2029/Contextual Inspector, not another rail, map, store or independently owned source reader. Public viewers see only authorized public projections. The current experimental "מנהל / ציבור" compare layer is admin-only and scoped to its governed pilot (Posts 5112/92); approving this composition does **not** authorize expanding its reader or public access.
 - The existing authorized World/source-arrival projection is shared across the desktop Updates tab and the mobile Now/Attention sheet; one frame-level reader and one seen/arrival identity, not two differently sorted "what's new" feeds. New authorized source events are not proof/quality/strength; editorial Gold/Diamond and research candidates remain distinguishable and private/candidate material never enters public feed or persistent shared Research Context.
 - **Bottom:** keep exactly one SystemFrame2029 Command Island for Path, context/actions, Now and Raziel (center). *(19.11.2026: the island is one bar that expands upward with entries כאן · שיתוף · רזיאל · עכשיו · עוד — §14.5 and System Frame addendum §10.12.)* Where actual Post/Topic sections and the active section are available, an optional slender progress cue belongs **within its existing context trail**, opening the existing Page Map/Context sheet; never add a competing fixed floating bar. With no real sections, omit semantic progress/markers rather than guess. Do not replace global navigation with the bottom trail.
@@ -601,6 +601,7 @@ Components of the reference, all from the shared layer:
 - `.r29-chip` — a choice with a medallion; `.r29-rule` — the gold diamond divider;
 - `ProviderMark2029` — the real platform marks inside buttons (Google, Facebook).
 
+*[מוחלף חלקית ב־§14.17]* הרכיבים האלה הם ארגז כלים. `.r29-hall` ו־`.r29-card` אינם מיכל חובה לכל משטח: ברירת המחדל לתוכן היא מרחב פתוח, וקופסה משמשת רק כשיש לה תפקיד.
 The Royal layer stays the one implementation. Surfaces adopt it on purpose (`.r29` scope),
 surface by surface; they do not copy its rules into a page stylesheet.
 
@@ -661,7 +662,7 @@ a variant prop (one component, props select the presentation), with the platform
 
 ### 14.5 One bar that expands upward
 
-The bottom Command Island is one bar with the entries **כאן · שיתוף · רזיאל · עכשיו · עוד**.
+The bottom Command Island is one bar with the entries **כאן · שיתוף · רזיאל · עכשיו · עוד**. **[מוחלף חלקית ב־§14.16 סעיף 1 מרגע האישור: כאן · גימטריה · רזיאל · עכשיו · עוד; השיתוף ב"עוד" ובפעולות התוכן.]**
 “עוד”, “שיתוף” and “כאן” open an expansion that rests on the bar, in the same visual language
 (hall surface, centered heading with the diamond rule, cards and buttons of §14.1/§14.4). One
 expansion is open at a time; the bar's row stays reachable; switching keeps the research state.
@@ -767,13 +768,13 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 **The decision (ZURIEL's words, kept):** «האזור האישי הקיים והמאושר הוא תקן הייחוס החזותי לכל אתר 2029. אני רוצה שכל האתר ייראה מלכותי, יפה, עשיר, מעודן וקומפקטי, באותה שפה עיצובית של האזור האישי. חזית האתר — רויאל כחול וזהב. פנים האתר — רויאל חום וזהב. הסרגלים — שומרים על זהותם האחידה. השתמש ברכיבי Royal 2029 הקיימים, בעיטורים, במסגרות, בכותרות ובכפתורים של האזור האישי. אין להמציא שפה עיצובית נוספת. עושר חזותי ללא עומס, תוך שמירה על מהירות מקסימלית.»
 
 1. **Reference standard.** The Personal Area 2029 (§14.1: PR #1314, `PersonalHome2029.jsx` + `personalArea2029.css`, over the shared Royal layer `royal2029.css`) is the visual reference for **every** 2029 surface. The reference is the **language**: its medallions, ornaments and hairline frames, headings, rows and buttons (`.r29-hall`, `.r29-card`, `.r29-medal`, `.r29-coin`, `.r29-badge`, `.r29-chip`, `.r29-btn`, `.r29-rule`, and the `.pa29-*` row parts where a surface needs them). A surface adopts these on purpose (`.r29` scope) and does not copy their rules into a page stylesheet (§14.1).
-2. **Character.** Royal, beautiful, rich, refined and **compact**. Richness comes from the shared stack of layers (light, double hairline frame, gold sheen, medallion rings, the diamond rule), never from extra decoration, extra blur/3D/animation or gold floods. Compactness follows §8 and the Dense Row Law.
+2. **Character.** Royal, beautiful, rich, refined and **compact**. Richness comes from the shared stack of layers (light, double hairline frame, gold sheen, medallion rings, the diamond rule), never from extra decoration, extra blur/3D/animation or gold floods. Compactness follows §8 and the Dense Row Law. *[מוחלף חלקית ב־§14.17: טשטוש, עומק, תאורה, תלת־ממד, תנועה ואינטראקטיביות מותרים לפי §14.17 סעיפים 1 ו־6; האיסור על הצפת זהב ועל עיטור שאין לו תפקיד נשאר.]*
 3. **Surface roles under one language.**
    - **Front of the site — Royal brown and gold with royal-blue actions** *(amended 25.11.2026, see point A below; the first wording was "Royal blue and gold")*. The Home as it is today: warm surfaces, gold as measured ornament, royal blue for the primary actions (§14.2).
    - **Interior of the site — Royal brown and gold.** The warm surfaces of pages and posts (§14.9: `pageBg`, `card`, `cardSoft`) carrying the same Royal components, with gold as the dominant ornament.
-   - **Rails and bars — keep their unified identity.** The top bar, the side rails, the bottom bar, the panels that open from the bar and the drawer keep the frame identity of §14.9, §11 and §14.5 unchanged. This decision does not restyle them.
+   - **Rails and bars — keep their unified identity.** **[מוחלף חלקית ב־§14.16 סעיפים 3 ו־6 מרגע האישור: הכתר, הרקע והחומריות של המעטפת נקבעים בהחלטות הסעיף.]** The top bar, the side rails, the bottom bar, the panels that open from the bar and the drawer keep the frame identity of §14.9, §11 and §14.5 unchanged. This decision does not restyle them.
 4. **No second language.** No new hex colour, gradient recipe, border/shadow scale, button or icon family and no per-route theme. A difference between front and interior is expressed as a **semantic role resolved by the shared owner** (a data attribute or token on the existing Royal layer), never as a copied page stylesheet. If a role cannot be expressed with the approved tokens, the **smallest additive role** is proposed to the palette/Royal owner after a preview, with three-preset contrast tests (as §14.11.3 item 3 of the draft in PR #1475 already requires).
-5. **Speed is part of the decision.** "Maximum speed" is binding together with the Speed Law (`CLAUDE.md`): the Royal layer loads **with the surface that uses it** (each surface imports `royal2029.css` itself, as `PersonalHome2029`, `NowRoyalCenter2029` and the post reading do today), never through the System Frame; the frame CSS and the always-loaded entry do not grow (`scripts/test-2029-shell-budget.mjs`, measured 25.11.2026 on `97fc9de`: `frameCssGzip` 34,355 of a 34,362 limit, i.e. **7 bytes** of headroom, so no Royal rule may be added to the frame); no new webfont, image, preload or heavy layer to create richness; CLS stays ≤ 0.1; no threshold is raised to pass.
+5. **Speed is part of the decision.** **[מוסף ב־§14.16 סעיף 8: החלפה נטו־אפס ופריוויו מבודד בדיווח בלבד.]** "Maximum speed" is binding together with the Speed Law (`CLAUDE.md`): the Royal layer loads **with the surface that uses it** (each surface imports `royal2029.css` itself, as `PersonalHome2029`, `NowRoyalCenter2029` and the post reading do today), never through the System Frame; the frame CSS and the always-loaded entry do not grow (`scripts/test-2029-shell-budget.mjs`, measured 25.11.2026 on `97fc9de`: `frameCssGzip` 34,355 of a 34,362 limit, i.e. **7 bytes** of headroom, so no Royal rule may be added to the frame); no new webfont, image, preload or heavy layer to create richness; CLS stays ≤ 0.1; no threshold is raised to pass.
 
 **Relation to existing text.** This section **extends** §14.1, §14.2, §14.9 and §14.10 (series colour stays a small identity accent, never a second palette) and **settles, in direction only**, the front/interior part of the *proposal* "§14.11 One Royal Design Family" carried by draft PR #1475 (**not on `main`**; it is not edited here). Where #1475's proposed matrix (Editorial warm / Research blue / Frame) differs from the front-blue and interior-brown roles above, **this section governs** the roles; the rest of that proposal stays a proposal. When #1475 is reconciled, its numbering and text must be aligned with this section.
 
@@ -786,6 +787,7 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 | | Front (Home, entrance pages) — brown and gold, blue actions | Interior (inner content pages) — brown and gold, blue actions |
 |---|---|---|
 | Surface | `.r29-hall` as it is today (its default gold hue) over the warm `--s29-panel` | `.r29-hall` with the gold hue (`data-tone="gold"`) over the page's warm `--s29-panel` |
+| Surface · *[§14.17]* | מרחב פתוח כברירת מחדל; `.r29-hall` רק כשיש לקופסה תפקיד | the same |
 | Light and wash | the layer as it is (`--r29-wash` 10% Night / 6% Day, Parchment; `--r29-glow` 34% / 16%) | the same layer, **quieter**: `--r29-wash` 8%, `--r29-glow` 22% at Night (16% → 12% Day, Parchment): the violet and sapphire corner lights recede, the gold top sheen stays |
 | Frame | double hairline, hue 46% (the layer as it is) | the same double hairline in gold |
 | Rows | `.r29-card` / `.pa29-card`; **the edge is the one gold hue** | the same rows; the edge is gold unless the row carries a semantic hue |
@@ -818,7 +820,7 @@ carries. Presentation only — no stored source, wording, claim, calculation or 
 | Dialog | `.r29-sheet-backdrop` > `.r29-sheet` (`h2` title, helper text, content, one `.r29-btn-group`) | `role="dialog"`, `aria-modal`, `aria-labelledby` the one title; compact (max 400px, 80vh), centered title and group; **closes** on Escape, backdrop press and its one close/primary button; focus moves in and returns to the opener; no second heading repeating the opener's text. |
 | Action feedback | `.r29-status[data-state="loading" \| "success" \| "error"]`, with `aria-busy` on the busy control | Loading: `role="status"` and `aria-busy`, the action disabled meanwhile; success: `role="status"`, short and factual; error: `role="alert"`, says what happened and offers a retry, keeps the user's input. Never an invented percentage (Operation Visibility Law). |
 
-**One action, one look: page help · Human Gate ZURIEL · 26.11.2026 (extends this §14.13; no new component).** The action "what is this page" is `? מה זה?` everywhere (`PAGE_HELP_LABEL`; Hall intro `RoyalIntro2029` and `LearnMark2029` surface scope): a quiet text button (no border, no fill), 44px high, 14px, at the inline-end corner of the page's opening (14px from the top and 16px from the side; 13/15px inside the Post's 1px border), opening one disclosure box with the gold line over the page (no layout push), closed by Escape (wherever the focus is) or "סגירת ההסבר" with focus returned to the button, on every surface. It explains the **page** only. "Why is this finding shown" is another action, drawn beside the finding (inline "למה?" / ⓘ, 44px hit area) and never uses the page-help label. Public connections of a Post use the rail's "חיבורים נוספים" in the Post's own chip language (`k29-cat`), only when real, lazy, each with its own address so an exact return lands on it. They come from the canonical Reality Graph for any Post (one reader, one admission resolver; a graph edge is structure, never "verified"), show four chips and "עוד N", every target is 44px and targets do not overlap, and the public block never shares an id with the admin tool (`#post-public-connections` vs `#post-connections`). Guard: `test/post-connections-page-help-2029.test.mjs`.
+**One action, one look: page help · Human Gate ZURIEL · 26.11.2026 (extends this §14.13; no new component).** **[מוחלף חלקית ב־§14.16 סעיף 4 מרגע האישור: "מה זה" צמוד לכותרת התוכן ולא לפינת הפתיחה.]** The action "what is this page" is `? מה זה?` everywhere (`PAGE_HELP_LABEL`; Hall intro `RoyalIntro2029` and `LearnMark2029` surface scope): a quiet text button (no border, no fill), 44px high, 14px, at the inline-end corner of the page's opening (14px from the top and 16px from the side; 13/15px inside the Post's 1px border), opening one disclosure box with the gold line over the page (no layout push), closed by Escape (wherever the focus is) or "סגירת ההסבר" with focus returned to the button, on every surface. It explains the **page** only. "Why is this finding shown" is another action, drawn beside the finding (inline "למה?" / ⓘ, 44px hit area) and never uses the page-help label. Public connections of a Post use the rail's "חיבורים נוספים" in the Post's own chip language (`k29-cat`), only when real, lazy, each with its own address so an exact return lands on it. They come from the canonical Reality Graph for any Post (one reader, one admission resolver; a graph edge is structure, never "verified"), show four chips and "עוד N", every target is 44px and targets do not overlap, and the public block never shares an id with the admin tool (`#post-public-connections` vs `#post-connections`). Guard: `test/post-connections-page-help-2029.test.mjs`.
 
 Type, spacing and centering inside these components follow §5 (UI type 14–16px, text never shrunk to fit), §8 and §14.3 (action groups centered, equal widths in a row). A new component **adopts these classes instead of drawing its own**; the warning scan `scripts/report-design-families-2029.mjs` lists candidates (warning only, never fails), and only the button family is a ratchet (`test/button-family-guard-2029.test.mjs`). The static preview of the canonical components in the three presets is `docs/reviews/design-language-gap-map-20261125/canonical-components-preview.html`. **Not decided here:** applying `.r29` to the whole site shell (impact and speed analysis first: `docs/reviews/design-language-gap-map-20261125/README.md`, "r29 ברמת המעטפת"); adopting these classes across the existing surfaces (gradual, each stage approved).
 
@@ -881,6 +883,94 @@ Type, spacing and centering inside these components follow §5 (UI type 14–16p
 > CHANGE-RECORD: 07.12.2026 · #337 · Human Gate ZURIEL (anchor the advanced design as the future product target) · adds §14.15 (PROPOSED: takes force only when merged on ZURIEL's exact approval) and updates the two §14.14 banners from BRANCH-ONLY to IN MAIN (#1657); no other rule of this contract changes. Branch `claude/design-anchor-20261207`, PR #1680.
 > CHANGE-RECORD: 07.12.2026 · #337 · Human Gate ZURIEL (binding rule for the whole site: every displayed gematria is clickable, expression and number separately) · adds §14.15 item 11, widens §14.15 item 1 with (ח) so the rule is not limited to the live-grid surfaces and takes force immediately on merge on ZURIEL's exact approval; no other rule of this contract changes. Branch `claude/gematria-clickable-everywhere-20261207`. 07.12.2026 (order 337, continuation): item 11(ד) reduced to the ONE exemption ZURIEL approved (an internal arithmetic step that is not a stated gematria), the four other earlier exemptions are settled through the shared mechanism, historical gematria in a registered non-regular method keeps its stated method (closed wording table, never guessed), and item 11(ה) adds the functional click test; no design change.
 
+### 14.16 מעטפת Royal 2029 · החלטות כיוון מאושרות · Human Gate ZURIEL · 17.12.2026
+
+**סטטוס (17.12.2026).** אושר בתנאים (רישום `work_log:e78592c9-8d87-47cd-8731-24823b0a9609`) והוחל במסד: `canonical_ui_components_law` v14 ו־`canonical_colors_law` v4. **תחולה מבוקרת:** הסעיף מחייב את פיתוח Royal, את משטחי הפריוויו המבודדים ואת בדיקות הקבלה של מועמד שחרור; עד אישור מיזוג מפורש של ZURIEL `main` והייצור נשארים כפי שהם ואין לשחרר מועמד שאינו עומד ב־royal-parity-337 (מפקד פונקציונלי ומשפחות דפים כלולים). אין כאן תקופת ביניים בלתי מבוקרת: כל סטייה נבדקת בשער. אישור הנוסח אינו אישור כתיבה במוצר, מיזוג, שחרור, שינוי נעילה, הפעלת AI או שינוי דגל. הסעיף **מחליף חלקית** רק את הניסוחים המסומנים [מוחלף חלקית ב־§14.16] ב־§11.8, §14.5, §14.12 (סעיפים 3–5), §14.13 (עזרת עמוד) ובנספח המסגרת §3.5.3 ו־§10.12. כל שאר הסעיפים נשארים.
+
+**רישום ב־`main` (21.12.2026).** הנוסח של סעיפים 1–11 נרשם ב־`main` כפי שאושר ב־17.12.2026, מהענף `claude/royal-integration-337-20261217` @19629bbe2, כדי ליישב את ההפניות לסעיף מהחוקים הפעילים `canonical_ui_components_law` v14 ו־`canonical_colors_law` v4. הרישום אינו אישור מיזוג לחבילת 337, ואינו משנה את התחולה המבוקרת שלמעלה. הסימונים בנספח המסגרת (§3.5.3, §10.12) נשארים בענף עד ליישור הנספח.
+
+1. **סרגל תחתון.** סרגל אחד בחמש כניסות. הסדר הפיזי בעברית משמאל לימין: **כאן · גימטריה · רזיאל · עכשיו · עוד**. גימטריה פותחת את חלונית המספר והמחשבון הקנונית בהקשר הבחירה, או בקלט פתוח, ושומרת את מצב הנעילה הקנוני שלה. רזיאל פותח את החלונית הסגולה האחת. השיתוף נשאר ShareActions הקנוני, נגיש מתוך "עוד" ומפעולות התוכן, בלי אובדן יכולת, כתובת, OG, מדידה ונגישות. אין כפתור שישי ואין כפתור שיתוף קבוע נוסף. הסדר הפיזי באנגלית ייבחן בפריוויו ואינו הכרעה משתמעת.
+2. **כאן, עכשיו ואזור שמאל.** "כאן" הוא מצפן זהוב: הקשר, מחקר והמסע שלי, עם מסלול חזרה מדויק. עדכונים יוצאים מההקרנה של הסרגל השמאלי ונשארים ב"עכשיו" (אותו קורא משותף, טיקר ונהר נשמרים; לא נמחק מידע ולא נבנה פיד מתחרה). כאן ורזיאל נפתחים בנפרד או זה לצד זה ברוחב מתאים. ResearchProvider נשאר הבעלים היחיד של עוגן, ביטוי, שיטה, תוצאה, מקור, חתך, כתובת וחזרה. הודעות קצרות מוגבלות ל־24 שעות ממקור מורשה; שער גילוי עתידי נשמר בלי מנגנון הטלה.
+3. **כתר ורקע.** כתר דינמי: במרכז בכניסה, קומפקטי ליד הניווט במרחבי מחקר, שלם גם בצמצום, בלי קפיצות ועם מקום קבוע לכותרת, למקור ולחזרה גם במעבר שפה. הרקע שייך למרחב, עצמאי מהכתר, ואינו מזיז תוכן.
+4. **מה זה.** צמוד לכותרת התוכן בהקשרה. נשמרים שם נגיש, יעד מגע 44px, סגירה ב־Escape והחזרת מיקוד.
+5. **רזיאל.** בסרגל: רזיאל. בכותרת: רזיאל — הבינה המלכותית. במוקד תוכן: בינה מלאכותית · רזיאל. באנגלית: Raziel · Royal Intelligence. אותו רזיאל משותף לניתוח, הבנה, תרגום ושיחה. פתיחת ניתוח שמור מרחיבה אותו באותה חלונית ושומרת ספק, מקור והקשר, בלי בקשת מודל חדשה ובלי הרצה כפולה או אוטומטית.
+6. **חומריות, פלטה ומצבים.** הצבעים והחומריות נקבעים **לפי תפקיד סמנטי** מתוך הטוקנים הקיימים, ובמשפחה משותפת אחת: מעטפת, תוכן, נתונים, גילוי, בינה ועזרה הם וריאציות. מצבי חוויה (מלכות, מצפה) ושלוש ערכות תאורה (יום, קלף, לילה) עצמאיים זה מזה ומהפריסה. ארבעה מצבי פריסה (גלישה, קריאה, מחקר, מיקוד) הם התאמה של אותה מעטפת לפי `workspace_layout_standard` v2, עם התאמה אוטומטית כברירת מחדל ובחירה ידנית עדיפה. **הפלטה האמנותית הסופית אינה נקבעת בסעיף זה**: היא תיקבע רק לאחר הקבלה החזותית של בעל האתר בפריוויו, ותתווסף אז לבעל הפלטה (`canonical_colors_law` v4). אין hex או גרדיאנט מקומי ברכיב.
+7. **שימור ללא נסיגה (קבוע).** SEO וכתובות, מנועי אמת ותוצאות, פונקציונליות ויכולות קיימות, הרשאות ונעילות (רק דרך ה־resolver הקנוני), פרטיות, נגישות (44px, מקלדת, מופחת תנועה, שלוש ערכות, RTL/LTR, 320/360/390/1440), ביצועים (CLS עד 0.1). אישור עיצוב אינו אישור לשנות סמנטיקה, SEO או מנועי אמת. כל פער מהמוצר החי חוסם שחרור עד אישור מדויק (`royal-parity-337`).
+8. **ביצועים.** שינוי במסגרת הוא **החלפה נטו־אפס**: מה שהוחלף מוסר, ו־`frameCssGzip`/`frameJsGzip`/`eagerJsGzip` אינם גדלים. אין העלאת baseline ואין החלשת שער ב־main. פריוויו מבודד שאינו ניתן למיזוג רשאי להריץ את שער התקציב במצב דיווח (CLAUDE.md, חוק מהירות סעיף 14); **מועמד לשחרור חייב לעבור את השער במלואו**, לאחר החלפה נטו־אפס.
+9. **Royal Foundation** היא הספרייה הקנונית והמחייבת לכל הסוכנים ולכל משטח עתידי (`canonical_ui_components_law` v14).
+10. **קבלה.** שתי הקבלות של §12.1.1 (טכנית וחזותית) נדרשות לפני שחרור, והפלטה נבחרת בקבלה החזותית.
+11. **DESIGN IN PLACE · חוק עבודה רוחבי לכל הסוכנים, Codex וClaude (ZURIEL, 17.12.2026 · יומן `cc9a1ef2-354a-43a6-8842-9828a9168779`).** בקשת עיצוב מתחילה מקוד מוצר אמיתי בענף מבודד ומרכיב קיים בספריית Royal Foundation; אין פירוק מנגנון, החלפה מקבילה, הסרת יכולת או אב טיפוס עצמאי בלי הצדקה ואישור נפרד. **לפני שינוי:** מפקד יכולות ופעולות במשטחים המושפעים מול בסיס SHA מאומת (`node scripts/royal-parity-2029.mjs census`, ו־`urls` למפקד הכתובות), עם מיפוי רכיב · פעולה · הרשאה · מקור · תוצאה. **אחרי שינוי:** השוואה סטטית ובדיקות התנהגות בפועל (אורח, רשום ומנהל בסביבת QA מבודדת בלבד; משפחות דפים ומקרי קצה; SEO ומנועי אמת; ללא כתיבות ניסוי בייצור), ו־`node scripts/royal-parity-2029.mjs release-check`. יכולת חסרה או לא מאומתת מהותית חוסמת קבלה ושחרור; חריג רק באישור מדויק של ZURIEL ב־`parity-approvals.json`. אין להתאים בדיקה כדי להסתיר נסיגה — התאמת ציפייה רק להחלטה מאושרת. ביקורת עצמאית לפני שחרור. האכיפה היא הרחבת `royal-parity-337`, לא מערכת מקבילה.
+12. **חופש עיצובי ומרחב פתוח — הוחלפו ב־§14.17 (21.12.2026).** הנוסחים של 18.12.2026 לסעיפים 12 ו־13 הוצעו ולא הוחלו, ותחולתם הייתה משטח אחרי משטח. הם נשמרים בהיסטוריה של הענף `claude/royal-integration-337-20261217` @19629bbe2, ובמקומם חל §14.17 על כל האתר.
+
+### 14.17 הארמון המלכותי הפתוח · חופש אמנותי ומרחב פתוח כברירת מחדל · Human Gate ZURIEL · 21.12.2026
+
+**סטטוס.** כיוון אושר על ידי ZURIEL ב־21.12.2026: «מאשר את כיוון הארמון המלכותי הפתוח … הדגש הוא חופש אמנותי רחב, לא רק הסרת מסגרות … אחידות משמעות ופעולות אינה מחייבת אחידות חזותית בכל המרחבים. אפשר לכל חדר בארמון לקבל אופי אמנותי ייחודי, במסגרת Royal Foundation». הסעיף נכנס לתוקף עם המיזוג שלו ל־`main` ועם החלת `canonical_ui_components_law` v15, כחבילה אחת ובאישור מפורש של ZURIEL. הוא מרחיב את §14.12–14.16 (EXTEND_EXISTING). אין בו חוזה, בעלים, ספרייה או שער בדיקות חדשים. הוא אינו משנה דבר בייצור מעצמו, ואינו אישור לפריסה.
+
+תקופת העיצוב המלכותי המבוססת על כרטיסים מסתיימת. מתחילה תקופת **הארמון המלכותי הפתוח**: האתר הוא ארמון, וכל מרחב בו הוא חדר.
+
+1. **חופש אמנותי רחב לכל הסוכנים.** מותר להמציא צורות הצגה חדשות, ולא רק לשנות או להסיר מסגרות. מותרים קומפוזיציה, טיפוגרפיה, חומריות, זכוכית (glass-1/2/3), עומק, תאורה, קווי אור, הילות, תנועה, תלת־ממד ואינטראקטיביות. הבחירה נעשית לפי התוכן, הצורך והייחוס. אין תבנית פריסה, צורת מיכל או סגנון אחד שמחויבים בכל המרחבים. אין צורך בהחלטה נפרדת לכל משטח: כל עבודת עיצוב רשאית להחיל את הסעיף על המשטח שהיא נוגעת בו, לפי DESIGN IN PLACE (§14.16 סעיף 11).
+2. **כל חדר והאופי שלו.**
+   - כל מרחב רשאי לקבל אופי אמנותי ייחודי משלו: חומר, אור, תנועה, קצב וצורת הצגה. דוגמאות למרחבים: הבית, העולם, הפוסטים, דף המספר, ההיכל, המחשבון, הצופן, הקהילה, רזיאל והאזור האישי.
+   - **מה שמאחד את הארמון** הוא Royal Foundation, תפקידי הצבע, הכתר והמעטפת האחת. **אחידות חזותית בין החדרים אינה נדרשת.**
+   - עיצובים מקומיים שכבר אושרו נשארים אופי החדר שלהם, עד שבעל האתר פותח אותם מחדש: המספר בכחול מחקר (§6.1), צבעי מטריצת הצופן, ההיכל, רזיאל ובית המדרש.
+3. **אחידות משמעות ופעולות.**
+   - אותה פעולה נושאת אותו שם, אותה התנהגות ואותה תוצאה בכל חדר: למשל שיתוף, שמירה, פתיחת מספר, חזרה, «מה זה» ורזיאל.
+   - אותו מצב נושא אותה משמעות: למשל נבחר, נעול, בבנייה, טרם אומת, פרטי וציבורי.
+   - מכאן שהאחידות נדרשת במשמעות, בשם, בהתנהגות ובנגישות. אין חובה שהצורה החזותית תהיה אחידה, כל עוד המשתמש מזהה את הפעולה ואינו מתבלבל.
+4. **מרחב פתוח כברירת מחדל.**
+   - בכל משטח 2029, התוכן, האמנות, הכותרת, המספר, התמונה והסרטון עומדים במרחב הפתוח של הדף.
+   - אין צורך במסגרת, במילוי מלבני, בצל מעטפת או בפינות מעוגלות כתבנית.
+   - «כרטיס דף» שעוטף משטח שלם אינו נדרש.
+5. **קופסה היא כלי ולא תבנית.** קופסה (מסגרת, מילוי, צל או רדיוס) מותרת כשיש לה תפקיד:
+   - שדה קלט או בקר;
+   - פריט שהוא עצמו פעולה, בחירה או פריט נבחר;
+   - חלונית או גיליון שנפתחים מעל התוכן;
+   - אזור גלילה מוגדר;
+   - קבוצת נתונים שנקראת יחד;
+   - הפרדה שנדרשת לניגודיות או לקריאות.
+
+   אין להסיר רכיב, פעולה או חיבור לוגי רק כדי להסיר את המסגרת שלו.
+6. **רצפה קבועה שאינה נפתחת לחופש:**
+   - (א) **Royal Foundation** היא הספרייה האחת (`canonical_ui_components_law`). המשפחות שלה מאורגנות לפי תפקיד: מעטפת, תוכן, נתונים וגילוי. המשפחות הן וריאציות ולא תבניות קשיחות.
+     - צורת הצגה חדשה נכנסת כווריאציה של רכיב קיים או כהרחבה שלו, אחרי סריקת בעלים (EXTEND_EXISTING).
+     - אין רכיב, ספרייה או דף רכיבים מקבילים.
+     - צורה שהומצאה בחדר אחד ונמצאה שימושית נרשמת ב־Royal Foundation, ואינה מועתקת בין חדרים.
+   - (ב) **צבע וחומר** נקבעים לפי תפקיד סמנטי ומטוקנים בלבד (`canonical_colors_law`).
+     - ערך פריוויו חדש נשמר כמשתנה אחד.
+     - צבע, גרדיאנט או צל שאינם בפלטה עוברים לבעל הפלטה בקבלה החזותית.
+     - במועמד לשחרור אין hex או גרדיאנט מקומי ברכיב.
+   - (ג) **שימור יכולות ללא נסיגה:** פעולות, הרשאות ונעילות, מנועי אמת, SEO, כתובות ונתונים (§14.16 סעיפים 7 ו־11, `royal-parity-337`).
+   - (ד) **נגישות:**
+     - יעד מגע ≥ 44px, מקלדת ומוקד גלוי, וקורא מסך.
+     - תנועה מופחתת: כל תנועה, תלת־ממד ואינטראקציה אמביינטית נעצרים או מוחלפים במצב סטטי. גם `forced-colors` נשמר.
+     - ניגודיות 4.5:1 (3:1 לטקסט גדול), נמדדת מול הרקע בפועל, כולל אמנות ותאורה שמאחורי הטקסט.
+     - שלוש ערכות תאורה, RTL ו־LTR, וברוחבים 320/360/390/1440.
+     - אינטראקטיביות זמינה גם במקלדת ובמגע, ואינה התנאי היחיד להגעה לתוכן או לפעולה.
+   - (ה) **מהירות** לפי חוק המהירות (`CLAUDE.md`):
+     - החלפה נטו־אפס במסגרת (§14.16 סעיף 8), בלי העלאת סף ובלי החלשת שער.
+     - CLS ≤ 0.1, ו־0 במאמר השרת.
+     - אמנות, תלת־ממד, תנועה ואינטראקטיביות נטענים לפי התקרבות או פעולה, ומושהים מחוץ לתצוגה. התוכן המרכזי והפעולה הראשית מקבלים קדימות.
+     - מוקד תנועה אמביינטי אחד לכל היותר בתצוגה (§14.15 סעיף 8).
+   - (ו) **פרטיות:** אין מידע אישי באמנות, בכתובת או בטלמטריה, ותוכן פרטי אינו מוצג כאמנות ציבורית.
+   - (ז) **ארכיטקטורה אחת:** מעטפת אחת, סרגל אחד, `ResearchProvider` אחד ומקור עדכונים אחד. עיצוב של חדר אינו יוצר בעלים, מאגר או מנגנון מקבילים.
+   - (ח) **מה נשמר ללא שינוי:** חוק שורה מלאה, §8.3 (תוכן גלוי לפני כניסה), חוק אינדוקס פתוח, שמות, §14.2 (פעולה ראשית בכחול מלכותי), §14.14 סעיף 5 והסרגלים (§14.9, §11, §14.5, §14.16).
+7. **מרחב פתוח אינו ריק.**
+   - חוק שורה מלאה ממשיך לחול על פריטים קצרים: שורות סטטיסטיקה, תגיות, חיוויים וקישורים.
+   - המרחב הפתוח חל על הבמה האמנותית ועל התוכן.
+   - שורה רחבה שרובה ריקה עדיין אסורה.
+8. **קבלה.**
+   - שתי הקבלות של §12.1.1 (טכנית וחזותית) נשארות.
+   - הייחוס החזותי הוא החדר המאושר בפריוויו. הייחוס נבחר חדר אחרי חדר, ואינו מוחל אוטומטית על חדרים אחרים.
+   - האזור האישי נשאר ייחוס לשפה: מדליונים, כפתורים, קווי זהב וצבעי פעולה. הוא אינו ייחוס לצורת המיכל.
+   - בייצור אין שינוי גורף מכוח הסעיף. משטח חי משתנה רק בעבודה שעוברת פריוויו, שימור, מהירות וקבלה, ומשוחרר באישור לפי §0.4.
+9. **מה מוחלף.** הסימון [מוחלף חלקית ב־§14.17] נוסף רק במקומות האלה:
+   - §14.1: `.r29-hall` כמיכל חובה.
+   - §14.12 סעיף 2: האיסור על טשטוש, תלת־ממד ותנועה.
+   - §14.12 טבלה D: שורת Surface.
+   - §14.16 סעיפים 12–13: הוחלפו בסעיף זה.
+
+   כל שאר הסעיפים נשארים.
+
 ## Naming / product language law — carried from V1 · 11.11.2026
 
 Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) so that public naming is owned by the active 2029 contract (Owner Index: «visual language / typography / public naming» → V2). V1 keeps its copy as history; where they differ, this section governs. The bullets are V1's wording; one factual correction is marked inline.
@@ -909,3 +999,5 @@ Carried from `SOD1820_DESIGN_CONTRACT_V1.md` (§ Naming / product language law) 
 > CHANGE-RECORD: 09.12.2026 · #337 · Human Gate ZURIEL (owner decision, 9.12.2026): adds §14.14 item 4a, the single alignment rule by rendered line count for every Post including the reality-map units, with the unit-level artistic choice preserved and no character threshold; the first document and the page share one function. No other rule of this contract changes. Branch `claude/post-display-candidate-20261209`, PR #1702.
 
 > CHANGE-RECORD: 16.12.2026 · Human Gate ZURIEL · #1746 · Speed Law · הפרדה בין קבלה טכנית לחזותית ושימור כל התוכן וההתנהגויות. נוסח מאושר ברשומה 87a82b07-0978-459e-bd2d-631ec985d6fc.
+
+> CHANGE-RECORD: 21.12.2026 · #337 · Human Gate ZURIEL (כיוון הארמון המלכותי הפתוח, 21.12.2026) · records §14.16 items 1–11 on `main` as approved on 17.12.2026 (from `claude/royal-integration-337-20261217` @19629bbe2, with its §11.8, §14.5, §14.12 and §14.13 markers) to resolve references from the active rules; replaces the unapplied §14.16 items 12–13 with §14.17; adds §14.17 and the [§14.17] markers in §8.1, §14.1, §14.12 item 2 and table D. Takes force with the merge and the DB application of `canonical_ui_components_law` v15 as one package on ZURIEL's exact approval. No other rule changes.

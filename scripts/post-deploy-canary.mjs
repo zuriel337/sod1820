@@ -18,6 +18,11 @@ export function servedSourceSha(workerText) {
   return match ? match[1] : null;
 }
 
+// The palace is the only official build (ZURIEL, 23.12.2026, journal 53c696ac). Its document carries this mark in the head; a deployment without it
+// serves the previous design and is not a release. The same mark is checked at build time (assertRoyalPalaceDocument2029, vite.config.js); this
+// script runs without installed packages, so the pattern is repeated here and test/royal-palace-default-2029.test.mjs keeps the two equal.
+export const PALACE_DOCUMENT_MARK = /<style data-royal-first-frame>/;
+
 // Run summary (ZURIEL 1.12.2026): one readable table of the same checks the JSON log already carries, so the release evidence
 // is read from one run. It never changes a check, a threshold, the exit code or the commit status.
 const summaryCell = (value) => String(value ?? "").replace(/\|/g, "\\|").replace(/[\r\n]+/g, " ");
@@ -78,6 +83,7 @@ export async function runCanary(base, { fetchImpl = fetch, timeoutMs = 15000, se
     const home = await get("/");
     add("home_200", home.status === 200, `status=${home.status} ${home.ms}ms`);
     add("home_has_root", /id=["']root["']/.test(home.text));
+    add("home_is_palace", PALACE_DOCUMENT_MARK.test(home.text));
     const entry = home.text.match(/\/assets\/[\w./-]+\.js/);
     add("home_has_entry_bundle", !!entry);
     if (entry) {

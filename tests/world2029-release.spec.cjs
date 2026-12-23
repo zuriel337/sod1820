@@ -3,6 +3,7 @@ const { installPublicTopicFixture, installSyntheticWorldCatalogFixture } = requi
 const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
 const { installPublicReadOnlyEgress, disposePublicReadOnlyEgress, installSyntheticPublicLanguageFixture } = require('./fixtures/public-readonly-egress.cjs');
 const { installSyntheticAdmin } = require('./fixtures/synthetic-admin-session.cjs');
+const { expectCalculatorWindow, openNumberWindow } = require('./fixtures/palace-number-window.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 const WORLD = '/world';
@@ -266,6 +267,21 @@ async function openNumberCapabilityFromIsland(page) {
   const number = page.getByRole('dialog', { name: 'עוד', exact: true }).getByRole('button', { name: /^גימטריה/ });
   await expect(number).toBeVisible();
   await number.click();
+  // ZURIEL 22.12.2026: the calculator window opens first; the Number window is one press inside it.
+  return openNumberWindow(page);
+}
+
+// The number page of the palace (the only build since package 1): one identity, the equal expressions, the methods, the opening of the letters,
+// the crossings and the verses. The living world and the journey below it are the same components as before.
+function palaceNumber(page, root) {
+  return page.locator(`[data-experience-surface="number"] .rf-number[data-number-core-root="${root}"]`);
+}
+const palaceMethods = (core) => core.locator('[data-experience-capability="number-method-glance"] > button');
+async function palaceMethod(core, name) {
+  const tile = core.locator('.rf-tile').filter({ has: core.page().locator('span', { hasText: new RegExp(`^${name}$`) }) }).first();
+  if (!await tile.count()) await core.locator('.rf-more').click();
+  await expect(tile).toBeVisible({ timeout: 15_000 });
+  return tile;
 }
 
 async function selectWorldLane(page, label) {
@@ -416,7 +432,9 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
   // Approved behavior opens the contextual Number tool in place. Full-page
   // navigation is a separate deliberate action, with the same expression/method.
   await expect(page).toHaveURL(`${BASE}/topic/98-ikuv-geula`);
-  const drawer=page.locator('[data-contextual-number-surface="v1"]');
+  // ZURIEL 22.12.2026: the tool that opens in place is the calculator window, on the clicked expression; its Number window keeps the focus.
+  await expectCalculatorWindow(page, { value: 98, expression: 'חנם' });
+  const drawer = await openNumberWindow(page);
   await expect(drawer).toBeVisible({timeout:30000});
   await expect(drawer.getByRole('group',{name:'מיקוד הביטוי הנבחר',exact:true})).toContainText('חנם');
   await expect(drawer.getByRole('group',{name:'מיקוד הביטוי הנבחר',exact:true})).toContainText('98');
@@ -427,7 +445,8 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
   const focusRibbon = numberPage.locator('[data-expression-focus="true"]');
   await expect(focusRibbon).toBeVisible();
-  await expect(focusRibbon).toContainText('חנם');
+  // The palace states the expression once, in the identity of the number; the ribbon under it carries the method and the value.
+  await expect(palaceNumber(page, 98).locator('.rf-bio-link strong')).toHaveText('חנם');
   await expect(focusRibbon).toContainText('98');
 
   const worldButton = numberPage.getByRole('button', { name: /עולם/ }).first();
@@ -441,9 +460,10 @@ test('Topic expression focus opens Number 2029 and survives World + Heichal tran
 
   await worldFocus.getByRole('button', { name: 'חזרה לחישוב' }).click();
   await expect(page).toHaveURL(/\/2029\/number\/98\?focus=.*method=/, { timeout: 20_000 });
-  await expect(page.locator('[data-expression-focus="true"]')).toContainText('חנם');
+  await expect(numberPage.locator('[data-expression-focus="true"]')).toContainText('98');
+  await expect(palaceNumber(page, 98).locator('.rf-bio-link strong')).toHaveText('חנם');
 
-  const heichalAction = numberPage.locator('[data-number-core-root="98"] [data-stage-root="98"]').getByRole('button', { name: /חקור בהיכל/ });
+  const heichalAction = numberPage.locator('[data-experience-capability="number-deep-research-gate"]').getByRole('button', { name: 'פתח בהיכל', exact: true });
   await expect(heichalAction).toBeVisible();
   await expect(heichalAction).toBeEnabled();
   const heichalLinks = 'a[href="/heichal"], a[href="/היכל"]';
@@ -462,32 +482,30 @@ test('Number 2029 preview opens 1237 with all available methods visible in one w
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
   await expect(numberPage).toHaveAttribute('data-number-root', '1237');
-  await expect(numberPage.locator('.sod29-number-value')).toHaveText('1237');
-
-  const core = numberPage.locator('.sod29-number-core2029');
-  await expect(core).toBeVisible();
-  await expect(core.locator('.sod29-number-v10-method-switcher')).toBeVisible();
-  await expect(core.locator('.sod29-number-v10-stage')).toBeVisible();
-  await expect(core.locator('[data-experience-action="number-life-seal"]')).toBeVisible();
+  const core = palaceNumber(page, 1237);
+  await expect(core.getByRole('heading', { level: 1 })).toHaveText('1237');
+  await expect(core).toHaveAttribute('data-fusion-value', '1237');
   // Canonical primary content is usable before the existing material reader.
   // Keep every material assertion, but wait for its explicit ready boundary.
   await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
-  await expect(core.locator('[data-experience-capability="number-result-summary"]')).toBeVisible();
-  await expect(core.locator('[data-experience-capability="number-result-summary"]')).toContainText('שכבות');
+  // The pulse of the number holds the layers count and the door to the life of the number.
+  const pulse = core.getByRole('button', { name: /^דופק 1237 · / });
+  await pulse.click();
+  await expect(core.getByRole('button', { name: /שכבות · חיי המספר/ })).toBeVisible();
+  await pulse.click();
 
-  await expect.poll(
-    () => core.locator('.sod29-number-v10-method-card').count(),
-    { timeout: 15_000 },
-  ).toBeGreaterThan(3);
-  await expect(core.locator('.sod29-number-v10-method-switcher')).toContainText('שש שיטות ראשיות');
-  const triangleCard = core.locator('.sod29-number-v10-method-card').filter({ hasText: 'משולש' }).first();
-  await expect(triangleCard).toBeVisible();
-  await expect(core.locator('.sod29-number-v10-method-switcher')).not.toContainText('קדמי · משולש');
+  await expect(palaceMethods(core)).toHaveCount(6, { timeout: 15_000 });
+  const everyMethod = core.getByRole('button', { name: /^כל \d+ השיטות$/ });
+  await everyMethod.click();
+  await expect(core.getByRole('button', { name: 'שש שיטות ראשיות', exact: true })).toBeVisible();
+  expect(await core.locator('.rf-tile').count()).toBeGreaterThan(6);
+  await expect(core.locator('.rf-tile').filter({ hasText: 'משולש' }).first()).toBeVisible();
+  await expect(core.locator('.rf-tile').filter({ hasText: 'קדמי · משולש' })).toHaveCount(0);
 
-  const firstMethod = core.locator('.sod29-number-v10-method-card').first();
+  const firstMethod = palaceMethods(core).first();
   await firstMethod.click();
   await expect(firstMethod).toHaveAttribute('aria-pressed', 'true');
-  await expect(core.locator('.sod29-number-v10-stage')).toBeVisible();
+  await expect(core.locator('#rf-parts')).toBeVisible();
 
   await core.getByRole('button', { name: /איך חישבנו/ }).click();
   const inspector = core.locator('.sod29-number-method-inspector');
@@ -517,56 +535,46 @@ test('Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
-  const core = numberPage.locator('.sod29-number-core2029');
+  const core = palaceNumber(page, 596);
   await expect(core).toBeVisible();
 
-  await expect.poll(
-    () => core.locator('[data-experience-capability="number-method-glance"] > button').count(),
-    { timeout: 15_000 },
-  ).toBe(6);
-  await expect(core.locator('[data-experience-action="number-more-methods"]')).toContainText(/עוד \d+ שיטות/);
+  await expect(palaceMethods(core)).toHaveCount(6, { timeout: 15_000 });
+  await expect(core.locator('.rf-more')).toContainText(/עוד \d+ שיטות/);
 
-  const jerusalem = core.locator('[data-experience-capability="number-regular-expressions"] button').filter({ hasText: 'ירושלים' }).first();
+  const jerusalem = core.locator('.rf-reel button').filter({ hasText: 'ירושלים' }).first();
   await expect(jerusalem).toBeVisible({ timeout: 15_000 });
   await jerusalem.click();
+  const expression = core.locator('.rf-bio-link strong');
+  await expect(expression).toHaveText('ירושלים');
 
-  const crossing = core.locator('[data-experience-capability="number-hidden-crossing"]');
-  await expect(crossing).toContainText('שומרים', { timeout: 20_000 });
-  await expect(crossing).toContainText('הצלבה נסתרת');
+  const crossing = core.locator('#rf-cross');
+  await expect(crossing).toContainText('הצלבות נסתרות');
+  const shomrim = crossing.locator('.rf-peer').filter({ hasText: 'שומרים' }).first();
+  await expect(shomrim).toBeVisible({ timeout: 20_000 });
   const jerusalemHref = page.url();
 
-  const shomrimFocus = crossing.locator('[data-experience-action="crossing-focus"], [data-experience-action="crossing-focus-secondary"]').filter({ hasText: 'שומרים' }).first();
-  await expect(shomrimFocus).toBeVisible();
-  await shomrimFocus.click();
-  // Full Page opens a replayable expression address. Only compact Drawer keeps
-  // internal crossing-focus state; do not require Drawer behavior on the Page.
-  await expect.poll(() => {
-    const url = new URL(page.url());
-    return [url.pathname, url.searchParams.get('focus'), url.searchParams.get('method')];
-  }, { timeout: 20_000 }).toEqual(['/2029/number/596', 'שומרים', 'רגיל']);
+  // The pair is examined in place, then the partner becomes the focus of the same page. The way back is one press and returns the whole station.
+  await shomrim.locator('button').first().click();
+  await expect(numberPage.getByRole('region', { name: 'מיקוד ביטוי פעיל' })).toContainText('ירושלים ↔ שומרים');
+  await crossing.getByRole('button', { name: /^חקירת שומרים/ }).click();
+  await expect(expression).toHaveText('שומרים');
   await expect(numberPage).toHaveAttribute('data-number-root', '596');
-  await expect(core.locator('.sod29-number-v10-expression > div > :is(h1,strong)')).toHaveText('שומרים');
-  await expect(numberPage.getByRole('region', { name: 'מיקוד ביטוי פעיל' })).toContainText('שומרים');
-  await expect(numberPage.getByRole('button', { name: '↩ ירושלים · 596', exact: true })).toBeVisible();
-  const typedReturn = await page.evaluate(() => JSON.parse(sessionStorage.getItem('sod_research_context_v2:guest') || 'null')?.returnTo);
-  const previous = new URL(jerusalemHref);
-  expect(typedReturn?.href).toBe(previous.pathname + previous.search + previous.hash);
-  expect(typedReturn?.selection?.expression).toBe('ירושלים');
-  expect(typedReturn?.selection?.method).toBe('רגיל');
-  expect(Number(typedReturn?.selection?.resultValue)).toBe(596);
+  await expect.poll(() => page.evaluate(() => {
+    const selection = JSON.parse(sessionStorage.getItem('sod_research_context_v2:guest') || 'null')?.selection;
+    return [selection?.expression, selection?.method, Number(selection?.resultValue)];
+  })).toEqual(['שומרים', 'רגיל', 596]);
   await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
-  const reverseCrossing = core.locator('[data-experience-capability="number-hidden-crossing"]');
-  await expect(reverseCrossing).toContainText('ירושלים');
-  for (const value of ['596', '2650', '1156', '3210']) await expect(reverseCrossing).toContainText(value);
-  await page.goBack();
+  const back = crossing.locator('.rf-peer').filter({ hasText: 'ירושלים' }).first();
+  await expect(back).toBeVisible({ timeout: 20_000 });
+  for (const value of ['596', '2,650', '1,156', '3,210']) await expect(back).toContainText(value);
+  await core.getByRole('button', { name: /חזרה אל ירושלים · רגיל/ }).first().click();
   await expect(page).toHaveURL(jerusalemHref);
-  await expect(core.locator('.sod29-number-v10-expression > div > :is(h1,strong)')).toHaveText('ירושלים');
-  await expect(core.locator('.sod29-number-v10-method-card').filter({ hasText: 'רגיל' }).first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(expression).toHaveText('ירושלים');
+  await expect(core).toHaveAttribute('data-fusion-method', 'רגיל');
   await expect(numberPage).toHaveAttribute('data-number-root', '596');
   await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
-  await expect(core.locator('[data-experience-state="number-result"]')).toBeVisible();
-  await expect(crossing).toContainText('רגיל = 596');
-  await expect(crossing).toContainText('ריבוע = 2650');
+  await expect(shomrim).toContainText('596');
+  await expect(shomrim).toContainText('2,650');
 
   // Preserve the original internal-focus/reset contract on its actual owner:
   // the compact Number Drawer. Page navigation above must remain unchanged.
@@ -590,7 +598,10 @@ test('Number 2029 596 keeps six methods visible and finds Jerusalem↔Shomrim as
   await expect(drawer).toHaveCount(0);
 
   // 596 has no whole-verse gematria hits in the canonical verse-value engine.
-  await expect(numberPage.locator('[data-experience-capability="number-verses"]')).toHaveCount(0);
+  // The palace keeps the place of the verses and says so plainly, with no verse invented.
+  const noVerses = numberPage.locator('[data-experience-capability="number-verses"]');
+  await expect(noVerses).toContainText('אין פסוק שלם בערך זה בגימטריה רגילה.');
+  await expect(noVerses.locator('.rf-ref')).toHaveCount(0);
 
   await assertNoHorizontalOverflow(page);
 });
@@ -603,7 +614,8 @@ test('Number 2029 1118 uses canonical Hebrew verse refs and appends the gematria
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
   const verses = numberPage.locator('[data-experience-capability="number-verses"]');
   await expect(verses).toBeVisible({ timeout: 20_000 });
-  await expect(verses).toContainText('פסוקים בגימטריה של 1118');
+  await expect(verses.getByRole('heading', { name: 'פסוקים בגימטריה', exact: true })).toBeVisible();
+  await expect(verses).toContainText('1,118');
   await expect(verses).toContainText('דברים ו׳, ד׳');
   await expect(verses).toContainText('שמע ישראל יהוה אלהינו יהוה אחד');
   await expect(verses).toContainText(/=\s*1,?118/);
@@ -714,39 +726,35 @@ test('Number 2029 Miluy switches the whole stage to 878 with language bridges an
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(`${BASE}/2029/number/358`, { waitUntil: 'domcontentloaded' });
 
-  const core = page.locator('.sod29-number-core2029');
-  await expect(core).toBeVisible({ timeout: 30_000 });
-  await expect(core.locator('.sod29-number-v10-method-switcher')).toBeVisible();
+  const start = palaceNumber(page, 358);
+  await expect(start).toBeVisible({ timeout: 30_000 });
+  await start.getByRole('textbox', { name: 'חיפוש מספר או ביטוי', exact: true }).fill('משיח');
+  await start.getByRole('button', { name: 'חפש', exact: true }).click();
+  await expect(start.locator('.rf-bio-link strong')).toHaveText('משיח', { timeout: 15_000 });
 
-  const search = core.getByLabel('חפש מילה ביטוי או מספר');
-  await search.fill('משיח');
-  await core.getByRole('button', { name: 'חפש ✦' }).click();
-  await expect(core.locator('.sod29-number-v10-expression')).toContainText('משיח', { timeout: 15_000 });
-
-  const miluy = core.locator('.sod29-number-v10-method-card').filter({ hasText: 'מילוי' }).first();
-  await expect(miluy).toBeVisible({ timeout: 15_000 });
+  const miluy = await palaceMethod(start, 'מילוי');
   await expect(miluy).toContainText('878', { timeout: 15_000 });
   await expect(miluy).toBeEnabled();
   await miluy.click();
+  // The method changes the result in place (the anchor stays 358); the page of the result is one deliberate press.
+  await expect(start).toHaveAttribute('data-fusion-method', 'מילוי');
+  await expect(start).toHaveAttribute('data-fusion-value', '878');
+  await start.getByRole('button', { name: 'פתח דף מספר 878', exact: true }).click();
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect.poll(() => page.evaluate(() => {
     const number = document.querySelector('[data-experience-surface="number"]');
-    const selected = number?.querySelector('.sod29-number-v10-method-card[aria-pressed="true"]');
+    const stage = number?.querySelector('.rf-number');
     const url = new URL(location.href);
-    return { root: number?.getAttribute('data-number-root'),
-      expression: number?.querySelector('.sod29-number-v10-expression > div > :is(h1,strong)')?.textContent?.trim(),
+    return { root: number?.getAttribute('data-number-root'), expression: stage?.querySelector('.rf-bio-link strong')?.textContent?.trim(),
       method: url.searchParams.get('method'), focus: url.searchParams.get('focus'), pathname: url.pathname,
-      selected: selected?.querySelector('span')?.textContent?.trim(), value: number?.querySelector('.sod29-number-value')?.textContent?.trim(),
+      selected: stage?.dataset.fusionMethod, value: stage?.dataset.fusionValue,
       drawers: document.querySelectorAll('.sod29-number-drawer2029').length };
-  }), { timeout: 1_500 }).toEqual({ root: '878', expression: 'משיח', method: 'מילוי', focus: 'משיח',
+  }), { timeout: 10_000 }).toEqual({ root: '878', expression: 'משיח', method: 'מילוי', focus: 'משיח',
     pathname: '/2029/number/878', selected: 'מילוי', value: '878', drawers: 0 });
   await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
-  const stage = core.locator('.sod29-number-v10-stage');
-  await expect(stage).toHaveAttribute('data-stage-root', '878');
-  await expect(stage).toContainText('משיח');
-  await expect(stage.locator('.sod29-number-v10-calculation-card')).toContainText('878');
-  await expect(stage.locator('[data-experience-capability="number-result-summary"]')).toBeVisible();
+  const stage = palaceNumber(page, 878);
+  await expect(stage.getByRole('button', { name: /איך חישבנו/ })).toContainText('878');
 
   const language = stage.locator('.sod29-number-v10-languages');
   await expect(language).toBeVisible({ timeout: 15_000 });
@@ -773,7 +781,7 @@ test('Number 2029 878 follows the approved release profile and preserves its jou
 
   const numberPage = page.locator('[data-experience-surface="number"]');
   await expect(numberPage).toBeVisible({ timeout: 30_000 });
-  await expect(numberPage.locator('.sod29-number-value')).toHaveText('878');
+  await expect(palaceNumber(page, 878).getByRole('heading', { level: 1 })).toHaveText('878');
   await expect(numberPage).toHaveAttribute('data-material-state', 'ready', { timeout: 30_000 });
   const journeyGate = numberPage.locator('[data-experience-capability="number-journey-gate"]');
   await expect(journeyGate).toBeVisible();
@@ -808,8 +816,8 @@ test('Number 2029 golden visual calibration covers 878, 358 and the 1326 visual 
 
     const numberPage = page.locator('[data-experience-surface="number"]');
     await expect(numberPage).toBeVisible({ timeout: 30_000 });
-    await expect(numberPage.locator('.sod29-number-value')).toHaveText(String(root));
-    await expect(numberPage.locator('.sod29-number-core2029')).toBeVisible();
+    await expect(palaceNumber(page, root).getByRole('heading', { level: 1 })).toHaveText(String(root));
+    await expect(palaceMethods(palaceNumber(page, root))).toHaveCount(6, { timeout: 15_000 });
     await assertNoHorizontalOverflow(page);
     await page.screenshot({ path: `test-results/release-visual/number-2029-preview-${root}-390.png`, fullPage: true });
 
@@ -1068,7 +1076,7 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   await page.locator('.sod29-mobile-menu-trigger').click();
   let mobileNav = page.locator('#sod29-mobile-navigation');
   await expect(mobileNav).toBeVisible();
-  let exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
+  let exactReturn = mobileNav.getByRole('button', { name: 'חזרה לתחנה הקודמת', exact: true });
   await expect(exactReturn).toBeDisabled();
   await mobileNav.getByRole('button', { name: 'סגור ניווט', exact: true }).click();
 
@@ -1082,7 +1090,7 @@ test('World uses the shared Command, Inspect, Share and exact-return seams', asy
   await page.locator('.sod29-mobile-menu-trigger').click();
   mobileNav = page.locator('#sod29-mobile-navigation');
   await expect(mobileNav).toBeVisible();
-  exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
+  exactReturn = mobileNav.getByRole('button', { name: 'חזרה לתחנה הקודמת', exact: true });
   await expect(exactReturn).toBeEnabled({ timeout: 30_000 });
   await exactReturn.click();
   await expect(page).toHaveURL(`${BASE}/world?focus=context`);

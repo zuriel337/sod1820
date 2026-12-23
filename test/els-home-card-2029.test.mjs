@@ -80,7 +80,10 @@ test("availability is the existing feature state - nothing is enabled locally", 
 
 test("no ELS engine, scan, AI, Supabase or result reader is imported by the card", () => {
   const imports = [...code.matchAll(/^import .* from "([^"]+)"/gm)].map((m) => m[1]);
-  assert.deepEqual(imports.sort(), ["../../lib/palette2029.js", "../MaintenanceLock.jsx", "react", "react-router-dom"].sort());
+  assert.match(code, /const running = inView && tabVisible && !userPaused && !reduced && !motion;/);
+  const preferences = fs.readFileSync(new URL("../src/lib/experiencePreset2029.js", import.meta.url), "utf8");
+  assert.deepEqual([...preferences.matchAll(/^import .* from "([^"]+)"/gm)].map(m => m[1]), ["react"]);
+  assert.deepEqual(imports.sort(), ["../../lib/experiencePreset2029.js", "../../lib/palette2029.js", "../MaintenanceLock.jsx", "react", "react-router-dom"].sort());
   assert.match(code, /import "\.\/elsRotatingMatrixCard2029\.css";/);
 });
 

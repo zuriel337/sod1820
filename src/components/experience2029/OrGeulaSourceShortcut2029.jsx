@@ -70,10 +70,12 @@ function storyModels(items) {
   return models;
 }
 
-export function ChatStoryRail2029({ items }) {
+export function ChatStoryRail2029({ items, entry = "chat", settled = false }) {
   const models = useMemo(() => storyModels(items), [items]);
-  if (!items.length) return <div className="og29-slot" role="status">טוען את אור הגאולה…</div>;
-  return models.length ? <Stories models={models} entry="chat" rail /> : null;
+  if (!items.length && !settled) return <div className="og29-slot" role="status" data-loading="yes">טוען את אור הגאולה…</div>;
+  if (models.length) return <Stories models={models} entry={entry} rail />;
+  // In the chat the strip keeps the place it reserved: taking it back would move the conversation under the reader's finger.
+  return entry === "chat" ? <div className="og29-slot og29-rest"><span>אין כרגע סטורי להצגה.</span> <a href="/or-geula">לדף אור הגאולה</a></div> : null;
 }
 
 export default function OrGeulaSourceShortcut2029({ feed, entry, onOpen }) {

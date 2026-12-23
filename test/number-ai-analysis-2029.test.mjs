@@ -51,12 +51,20 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.equal([...core.matchAll(/<NumberAiAnalysis2029 /g)].length, 1);
   // World/Tzvi release (337, 1.12.2026): the same single instance, now loaded on demand behind a live status (Speed Law).
   assert.match(core, /const NumberAiAnalysis2029 = React\.lazy\(\(\) => import\("\.\/NumberAiAnalysis2029\.jsx"\)\);/);
-  assert.match(core, /\{showAiAnalysis \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null\}/);
+  assert.match(core, /const renderAnalysis = \(visible\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null;/);
   const footer = core.slice(core.indexOf('className="sod29-number-v10-stage-actions"'));
-  assert.ok(footer.indexOf("◈ ניתוח AI") > 0 && footer.indexOf("◈ ניתוח AI") < footer.indexOf("</footer>"));
+  assert.ok(footer.indexOf("◈ ניתוח בינה מלאכותית") > 0 && footer.indexOf("◈ ניתוח בינה מלאכותית") < footer.indexOf("</footer>"));
   assert.ok(core.indexOf("<NumberAiAnalysis2029 ") > core.indexOf("onClose={() => setShowCalculation(false)}"), "not inside MethodInspector");
   assert.match(comp, /פרשנות חד־פעמית/);
-  assert.match(comp, /לא פרסונת רזיאל|שאל את רזיאל/);
+  assert.match(core, /renderAnalysis=\{renderAnalysis\}/);
+  assert.ok(core.includes("{renderAnalysis(showAiAnalysis)}"));
+  const stage = read("src/components/number2029/FusionNumberStage2029.jsx");
+  assert.ok(stage.includes("{props.renderAnalysis(aiOpen)}"));
+  assert.ok(stage.includes("ניתוח בינה מלאכותית"));
+  assert.doesNotMatch(stage, /<NumberAiAnalysis2029 |function runAnalysis/);
+  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") > 0);
+  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") < comp.indexOf("await analyze("));
+  assert.doesNotMatch(comp, /שאל את רזיאל/);
   assert.match(read("docs/RAZIEL_NUMBER_AI_COST_POLICY_V1.md"), /L2_FAST/);
 });
 

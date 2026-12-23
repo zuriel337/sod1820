@@ -36,14 +36,14 @@ export const F = {
   ui:      "'Assistant', Arial, sans-serif",
   body:    "'Assistant', Arial, sans-serif",
   display: "'Assistant', Arial, sans-serif",
-  numeric: "'Courier New', monospace",
+  numeric: "'IBM Plex Mono', monospace",
 
   // legacy aliases — לא להשתמש בקוד חדש.
   royal:   "Arial, 'Noto Sans Hebrew', sans-serif",
   regal:   "'Assistant', Arial, sans-serif",
   cinzel:  "'Assistant', Arial, sans-serif",
   heading: "'Assistant', Arial, sans-serif",
-  mono:    "'Courier New', monospace",
+  mono:    "'IBM Plex Mono', monospace",
 };
 
 // ===== טוקני טיפוגרפיה — "רצפת קריאוּת" מערכתית (העץ הראשון) =====
@@ -217,7 +217,7 @@ export const POST_CONTENT_CSS = `
     color: ${C.goldLight};
     padding: 2px 6px;
     border-radius: 2px;
-    font-family: 'Courier New', monospace;
+    font-family: 'IBM Plex Mono', monospace;
     font-size: 13px;
   }
   .sod-post-content pre {

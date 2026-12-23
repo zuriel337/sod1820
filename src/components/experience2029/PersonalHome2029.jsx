@@ -1,3 +1,4 @@
+import { use2029Shell } from "./Sod2029Shell.jsx";
 import React, { Suspense, useEffect, useRef, useState } from "react";
 import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import RoyalRow2029 from "./RoyalRow2029.jsx";
@@ -39,6 +40,7 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
   slots = {}, focusSection = null, onSectionHandled, guestLists = false, onReport }) {
   const [open, setOpen] = useState({});
   const accountRef = useRef(null);
+  const { openPalace } = use2029Shell();
   const toggle = id => setOpen(value => ({ ...value, [id]: !value[id] }));
   const reveal = id => {
     setOpen(value => ({ ...value, [id]: true }));
@@ -95,6 +97,7 @@ export default function PersonalHome2029({ signedIn, name, email, avatar, stats,
       <div className="pa29-account" data-pa29-account ref={accountRef}>{slots.account}</div>
     </section>
 
+    {openPalace && <RoyalRow2029 icon="settings" title="הארמון שלי" hint="תצוגה ונגישות" kind="site" onPress={openPalace} />}
     <aside className="pa29-build r29-card" data-r29-kind="ember" data-pa29-build aria-label="האזור האישי בבנייה">
       <span className="r29-badge pa29-build-badge" aria-hidden="true">בבנייה</span>
       <p><strong>האזור האישי בבנייה.</strong> חלק מהכרטיסים עדיין נסגרים בכוונה, וכל כרטיס כזה אומר מה חסר.</p>

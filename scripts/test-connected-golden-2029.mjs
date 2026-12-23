@@ -19,7 +19,7 @@ assert.match(app,/path="\/post\/:slug"/);
 assert.match(home,/Home2029/);
 assert.equal(/SurfaceSectionNav2029|PostSemanticLegend2029/.test(post),false,"the Post carries no section tabs and no legend (ZURIEL 25.11.2026)");
 assert.equal(/<ReadingContextRail2029/.test(post),false);
-assert.match(frame,/showContextRail \? <SurfaceContextRail2029[\s\S]{0,600}?onAskRaziel=\{razielLocked \? null :/);
+assert.match(frame,/showContextRail && !\(reviewHere && narrow\) \? <React\.Suspense fallback=\{null\}><SurfaceContextRail2029[\s\S]{0,600}?onAskRaziel=\{razielLocked \? null :/);
 // The in-page rail and the mobile context sheet both honour the Raziel lock.
 assert.ok((frame.match(/<SurfaceContextRail2029[\s\S]{0,900}?onAskRaziel=\{razielLocked \? null :/g) || []).length >= 2);
 assert.match(rail,/שאל את רזיאל/);

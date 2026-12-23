@@ -60,7 +60,7 @@ export async function get2029Analytics({hours,signal,expectedUserId}={}){const f
 const { outputFiles } = await build({ entryPoints: ['docs/reviews/speed-centre-20261117/browser-fixture.jsx'],
   bundle: true, write: false, outfile: '/tmp/speed-centre-fixture.js', format: 'esm', platform: 'browser',
   define: { 'process.env.NODE_ENV': '"production"', '__SOD_2029_BUILD__': 'true', 'import.meta.env': '{"DEV":false,"VITE_PUBLIC_READING_RELEASE":"public-reading-20261101","VITE_INTEGRATED_PREVIEW":"false"}' },
-  loader: { '.woff2': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl' },
+  loader: { '.webp': 'dataurl', '.woff2': 'dataurl', '.png': 'dataurl', '.jpg': 'dataurl', '.svg': 'dataurl' },
   plugins: [{ name: 'isolated-identity-and-readers', setup(b) {
     b.onResolve({ filter: /(?:^fixture-auth$|AuthContext\.jsx$|\/supabase\.js$|\/supabaseApi2029\.js$|\/auth\.js$|\/visits\.js$|\/analytics2029\.js$)/ }, args => ({ path: /AuthContext\.jsx$|^fixture-auth$/.test(args.path) ? 'fixture-auth' : args.path.split('/').at(-1), namespace: 'fixture' }));
     b.onResolve({ filter: /^\// }, args => args.kind === 'url-token' ? { path: args.path, external: true } : null);

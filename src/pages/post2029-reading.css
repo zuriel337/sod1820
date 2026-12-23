@@ -1919,3 +1919,6 @@ html[data-theme-2029="parchment"] .sod29-reading-source [data-legacy-low~="parch
   .sod29-root.surface-post .sod29-reading-post .sod29-reading-hero:not([data-hero-kind]) .sod29-reading-hero-grid:not(:has(>.sod29-reading-cover))::before{
     inline-size:76px;block-size:76px;width:76px;height:76px}
 }
+
+.sod29-reading-source video:not([width]):not([height]){aspect-ratio:16/9;inline-size:100%;object-fit:contain;background:#030817}
+.sod29-reading-source video:not([width]):not([height])[poster*="/video/"]{aspect-ratio:1/1;max-inline-size:min(100%,76svh)!important}

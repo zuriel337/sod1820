@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
-import { access } from 'node:fs/promises';
+import { access, mkdir } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { parseSiteCheckPaths } from './site-check-paths-2029.mjs';
 import { acceptPublishedPost, acceptPublishedPostSources, measurePostLineAlignment, parsePublishedPostSources, watchPostAudio } from './lib/published-post-acceptance-2029.mjs';
@@ -275,6 +275,72 @@ async function homeGatesGuest(browser, devices) {
   return failed;
 }
 
+// The Hall (/heichal) as a guest. A locked Hall also shows a page with its own h1, so the generic page check cannot tell it from an open one: this check
+// asks for the Hall's own heading, no lock screen, every open laboratory with real content in its frame, the closed book still closed, and the private
+// laboratory documents absent. Read-only; runs only when the requested pages include a /heichal path.
+const hallLabs = ['gematria', 'gatam', 'cross', 'math', 'cipher', 'tanakh', 'yetzirah', 'zvi'];
+async function hallGuest(browser, devices) {
+  let failed = false;
+  for (const [profile, options] of [
+    ['desktop-1440', { viewport: { width: 1440, height: 900 } }],
+    ['Pixel 7', devices['Pixel 7']],
+  ]) {
+    const context = await browser.newContext({ ...options, locale: 'he-IL' });
+    const check = async (name, run) => {
+      const page = await context.newPage();
+      try {
+        await run(page);
+        console.log(`PASS Hall ${profile} ${name}`);
+      } catch (error) {
+        failed = true;
+        console.log(`FAIL Hall ${profile} ${name} (${String(error.message || error.name).split('\n')[0]})`);
+      } finally {
+        await mkdir('published-post-acceptance', { recursive: true });
+        await page.screenshot({ path: `published-post-acceptance/hall-${profile.replaceAll(' ', '-')}-${name.replace(/[^a-z0-9]+/gi, '-')}.png` }).catch(() => {});
+        await page.close();
+      }
+    };
+    try {
+      await check('gate', async page => {
+        await goto(page, production, '/heichal');
+        await page.getByRole('heading', { level: 1, name: 'היכל המחקר', exact: true }).waitFor({ timeout });
+        assert.equal(await page.locator('.mlock').count(), 0, 'lock screen');
+      });
+      await check('home link', async page => {
+        await goto(page, production, '/');
+        await page.getByRole('region', { name: /מפת המציאות/ }).first().waitFor({ timeout });
+        await page.locator('a[href="/heichal?lab=gematria"]').filter({ hasText: 'מעבדת האותיות' }).first().waitFor({ state: 'attached', timeout });
+      });
+      for (const lab of hallLabs) await check(`lab ${lab}`, async page => {
+        await goto(page, production, `/heichal?lab=${lab}`);
+        const frame = page.locator('section.hall-lab iframe');
+        await frame.waitFor({ timeout });
+        assert.match(await frame.getAttribute('src'), /^\/royal337\/heichal-lab\.html\?activity=/);
+        await page.waitForFunction(() => document.querySelector('section.hall-lab iframe')?.getAttribute('aria-hidden') === 'false', null, { timeout });
+        const body = page.frameLocator('section.hall-lab iframe').locator('body');
+        await body.waitFor({ timeout });
+        // The frame reports "ready" before its scene writes the text: wait for the words, up to the same limit as every page, and print how long it took.
+        const from = Date.now();
+        let words = 0;
+        while ((words = (await body.innerText({ timeout })).trim().length) <= 80 && Date.now() - from < timeout) await page.waitForTimeout(100);
+        assert.ok(words > 80, `the laboratory is almost empty (${words} characters)`);
+        console.log(`LAB ${profile} ${lab} ${words} characters, ${Date.now() - from}ms after the frame was ready`);
+      });
+      await check('closed book', async page => {
+        await goto(page, production, '/heichal?lab=ahavat');
+        await page.getByRole('main').getByRole('heading', { level: 1 }).first().waitFor({ timeout });
+        assert.equal(await page.locator('section.hall-lab').count(), 0, 'the book under review opened');
+      });
+      await check('private documents', async page => {
+        for (const path of ['/royal337/heichal-v20.html', '/royal337/heichal-v14.html']) await goto(page, production, path, 404);
+      });
+    } finally {
+      await context.close();
+    }
+  }
+  return failed;
+}
+
 async function sitemapExamples(context) {
   const getLocations = async (url) => {
     const response = await context.request.get(url, { timeout, maxRedirects: 0 });
@@ -389,6 +455,7 @@ try {
       // visual gate even when nothing changed in the repository.
       if (postPaths.length && await publishedPostGuest(browser, devices, postPaths, sourceExpectations)) process.exitCode = 1;
       if (extraPaths.includes('/') && await homeGatesGuest(browser, devices)) process.exitCode = 1;
+      if (extraPaths.some(path => /^\/heichal(?:\?|$)/.test(path)) && await hallGuest(browser, devices)) process.exitCode = 1;
       if (extraPaths.length !== postPaths.length || !postPaths.length) {
         if (await guest(browser, devices, extraPaths)) process.exitCode = 1;
       }

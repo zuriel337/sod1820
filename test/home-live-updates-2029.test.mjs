@@ -26,7 +26,7 @@ await build({ stdin: { contents: `
   const HomeGematriaLine2029 = () => null;
   ${components}
   export { HomeOpening, HomeEntryBand, BuildingSignupNote2029 };
-  export { default as Latest, LeadUpdate, HomeLatestFront2029, postLatestModels2029 } from './src/components/experience2029/PostLatestUpdates2029.jsx';
+  export { default as Latest, LeadUpdate, HomeLatestFront2029, postLatestModels2029, homeFrontRows } from './src/components/experience2029/PostLatestUpdates2029.jsx';
   export { SystemFeedContext2029 } from './src/components/experience2029/systemFeedContext2029.js';
 `, loader: "jsx", resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", outfile, external: ["react"],
   loader: { ".css": "empty", ".js": "jsx" }, define: { "import.meta.env": "{}" },
@@ -34,7 +34,7 @@ await build({ stdin: { contents: `
     b.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "link", namespace: "stub" }));
     b.onLoad({ filter: /.*/, namespace: "stub" }, () => ({ contents: "import React from 'react'; export const Link = ({to, ...props}) => React.createElement('a', {...props, href:to});", loader: "js", resolveDir: process.cwd() }));
   } }] });
-const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029 } = await import(pathToFileURL(outfile));
+const { HomeOpening, HomeEntryBand, Latest, LeadUpdate, HomeLatestFront2029, SystemFeedContext2029, BuildingSignupNote2029, postLatestModels2029, homeFrontRows } = await import(pathToFileURL(outfile));
 after(async () => { await rm(outfile, { force: true }); });
 
 const NOW = Date.now();
@@ -168,19 +168,21 @@ const videoSlug = "government-38-sworn-in-hints-20261210";
 const videoPost = post(71, 1, { slug: videoSlug, tags: ["סרט"], categories: ["וידאו"], image_url: "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/cover.jpg" });
 const sourcePost = post(5107, 50, { slug: "sharshar-elections-redemption-hints-draft", tags: ["סרט"], categories: ["וידאו"] });
 
-test("living Home retains seven Posts including one lead plus two distinct library publications even after a busy week", async () => {
+test("living Home retains seven Posts and stream pictures in time order, one lead, plus two distinct library publications even after a busy week", async () => {
   const posts = Array.from({ length: 24 }, (_, i) => post(i + 1, i + 2));
   const ciphers = [1, 2, 3].map(i => publicCipherToSystemItem({
     id: "30000000-0000-4000-8000-00000000000" + i, title: "צופן " + i, slug: "cipher-" + i, created_at: iso(90 + i),
     library_published_at: iso(50 + i), visibility: "public", status: "published", home_hidden: false,
   }));
-  const feed = { siteUpdateItems: [videoPost, videoPost, ...posts, gallery(1), ...ciphers, ...ciphers, group(1)] };
+  const feed = { siteUpdateItems: [videoPost, videoPost, ...posts, gallery(3.5), ...ciphers, ...ciphers, group(1)] };
   const root = await mount(React.createElement(SystemFeedContext2029.Provider, { value: feed }, React.createElement(HomeLatestFront2029)));
   const lead = root.root.findByProps({ "data-home-update-lead": "post:71" });
   assert.equal(lead.findByType("a").props.href, "/post/" + videoSlug + "#eizenkot-cipher-20261212");
   assert.equal(root.root.findAllByType("video").length, 0);
   assert.equal(root.root.findAllByProps({ "data-home-update-item": "post:71" }).length, 1);
-  assert.deepEqual(ids(root), [...posts.slice(0, 6), ...ciphers.slice(0, 2)].map(item => item.id));
+  // As at the end of every Post: the reality-stream picture stands among the Posts by its own time (ZURIEL 21.12.2026).
+  assert.deepEqual(ids(root), [...posts.slice(0, 2), gallery(3.5), ...posts.slice(2, 5), ...ciphers.slice(0, 2)].map(item => item.id));
+  assert.equal(root.root.findByProps({ "data-home-update-item": gallery(3.5).id }).findByType("a").props.href, `#reality-image-${imageId}`);
   assert.equal(entries(root).at(-1).findByType("img").props.src, "/brand/2029/source-logos/els.webp");
   assert.equal(entries(root).at(-1).findByType("a").props.href, "/codes/cipher-2");
   await act(async () => root.root.findByProps({ "data-post-latest-more": "true" }).props.onClick());
@@ -269,4 +271,15 @@ test("Home distinguishes a later edit from a verified source fragment and never 
   assert.equal(post(15, 100, { home_hidden: true, modified: iso(0.2) }), null);
   assert.equal(post(16, 100, { tags: ["טיוטה"], modified: iso(0.2) }), null);
   assert.equal(rank({ ...item, sourcePublishedAt: iso(-1) }), undefined);
+});
+
+test("a reality-stream picture leads the living Home when it is the newest update, with no one-day limit", () => {
+  const old = gallery(72);
+  const feed = { siteUpdateItems: [post(1, 80), old, post(2, 90)] };
+  const models = postLatestModels2029(feed, null, { living: true, galleryInHome: true });
+  assert.deepEqual(models.map(model => model.id), [old.id, "post:1", "post:2"]);
+  assert.equal(models[0].typeLabel, "נוסף לזרם");
+  assert.deepEqual(homeFrontRows(models).map(model => model.id), [old.id, "post:1", "post:2"]);
+  const newer = postLatestModels2029({ siteUpdateItems: [post(3, 1), old] }, null, { living: true });
+  assert.deepEqual(homeFrontRows(newer).map(model => model.id), ["post:3", old.id]);
 });

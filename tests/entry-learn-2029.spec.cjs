@@ -3,6 +3,7 @@ const { installStorageEgressGuard } = require('./playwright-storage-egress-guard
 const { installPublicReadOnlyEgress, disposePublicReadOnlyEgress } = require('./fixtures/public-readonly-egress.cjs');
 
 const { installSyntheticAdmin } = require('./fixtures/synthetic-admin-session.cjs');
+const { expectCalculatorWindow, openNumberWindow } = require('./fixtures/palace-number-window.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 
@@ -101,9 +102,11 @@ test('direct Post opens Number; contextual teaching and help retain the same foc
   await expect(sidecar).toHaveAttribute('data-mobile-projection', 'bottom-context-sheet');
   await expect(sidecar).toContainText('נפתלי בנט');
 
-  // Explicit expression intent opens Number directly. Teaching is still available
-  // from the existing context sheet; it must not require a duplicate renderer.
+  // Explicit expression intent opens the one calculator window on that expression, in its method (ZURIEL 22.12.2026),
+  // and its Number window keeps the same focus. Teaching is still available from the existing context sheet; it must not require a duplicate renderer.
+  await expectCalculatorWindow(page, { value: 631, expression: 'נפתלי בנט' });
   const directDrawer = sidecar.locator('.sod29-number-drawer2029');
+  await openNumberWindow(page);
   await expect(directDrawer).toBeVisible();
   await expect(directDrawer).toHaveAttribute('data-contextual-number-mode', 'focus');
   await expect(directDrawer.locator('.sod29-number-v10-expression strong')).toHaveText('נפתלי בנט', { timeout: 20_000 });
@@ -148,6 +151,8 @@ test('direct Post opens Number; contextual teaching and help retain the same foc
 
   // TRY uses the existing Number drawer / canonical trace path. Learn never calculates locally.
   await learnAfterAsk.getByRole('button', { name: 'ראה את החישוב' }).click();
+  await expectCalculatorWindow(page, { value: 631, expression: 'נפתלי בנט' });
+  await openNumberWindow(page);
   const drawer = sidecar.locator('.sod29-number-drawer2029');
   await expect(drawer).toBeVisible({ timeout: 30_000 });
   await expect(drawer.locator('.sod29-number-v10-expression strong')).toHaveText('נפתלי בנט', { timeout: 20_000 });
@@ -198,7 +203,7 @@ test('direct Post opens Number; contextual teaching and help retain the same foc
   await page.locator('.sod29-mobile-menu-trigger').click();
   const mobileNav = page.locator('#sod29-mobile-navigation');
   await expect(mobileNav).toBeVisible();
-  const exactReturn = mobileNav.getByRole('button', { name: /חזרה מדויקת/ });
+  const exactReturn = mobileNav.getByRole('button', { name: 'חזרה לתחנה הקודמת', exact: true });
   await expect(exactReturn).toBeEnabled();
   await exactReturn.click();
   await expect(page).toHaveURL(BASE+POST_PATH+'#'+focusAnchor, { timeout: 20_000 });
