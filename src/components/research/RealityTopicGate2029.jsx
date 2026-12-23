@@ -8,6 +8,7 @@ import { carries2029, latestFirst2029, topicShortName2029, treasuryChosen2029, t
 import { sharedExpressions2029 } from "../../lib/research/treasuryRecord2029.js";
 import { Door } from "./RealityHallParts2029.jsx";
 import { RecordPicture } from "./RealityRecord2029.jsx";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 
 const PICTURES = 6;
 const line = (value) => (typeof value === "string" ? value.trim() : "");
@@ -51,7 +52,7 @@ export default function RealityTopicGate2029({ items, nums, sets, state, slug, t
       ))}
       {said.length > 0 && (
         <section className="tt29-said" aria-label="מה נכתב בתיאורים על המספרים האלה"><h4>נכתב בתיאורים</h4>
-          <ul>{said.map((one) => <li key={`${one.value}${one.expression}`}><Link to={hrefFor({ doc: one.docs[0] })}><span>{one.expression}</span><b dir="ltr">{one.value}</b>{one.docs.length > 1 && <small>ב־{one.docs.length} תיעודים</small>}</Link></li>)}</ul>
+          <ul>{said.map((one) => <li key={`${one.value}${one.expression}`}><GemExpression2029 phrase={one.expression} value={one.value} /><GemValue2029 value={one.value} phrase={one.expression} /><Link to={hrefFor({ doc: one.docs[0] })} aria-label={`לתיעוד שבו נכתב ${one.expression}`}>{one.docs.length > 1 ? `ב־${one.docs.length} תיעודים` : "לתיעוד"}</Link></li>)}</ul>
         </section>
       )}
 

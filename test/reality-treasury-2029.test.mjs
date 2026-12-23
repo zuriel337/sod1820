@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { descriptionLines2029, sharedExpressions2029, treasuryCredit2029, treasuryRecord2029 } from "../src/lib/research/treasuryRecord2029.js";
+import { descriptionLines2029, sharedExpressions2029, sumParts2029, treasuryCredit2029, treasuryRecord2029 } from "../src/lib/research/treasuryRecord2029.js";
 import { riverFallsNear2029 } from "../src/lib/research/riverWater2029.js";
 import {
   parseCombination2029, treasuryCompanions2029, treasuryPairs2029, treasuryRiverOffered2029, treasuryArrival2029, treasuryChosen2029, treasuryDay2029, treasuryFaces2029,
@@ -295,4 +295,14 @@ test("a draft topic quotes bounded expressions from the descriptions only", () =
 test("only the falls near the drawn part of the river are painted", () => {
   const falls = [{ from: 0, to: 200 }, { from: 2000, to: 2200 }, { from: 9000, to: 9200 }];
   assert.deepEqual(riverFallsNear2029(falls, 1500, 3000), [falls[1]]);
+});
+
+test("in a written sum the expression and the number are separate, and the wording is untouched", () => {
+  const parts = (text) => sumParts2029(descriptionLines2029(text)[0]);
+  assert.deepEqual(parts("דוד = 14").filter((p) => p.phrase || p.value != null).map((p) => p.phrase ?? p.value), ["דוד", 14]);
+  assert.deepEqual(parts("יראה = גבורה = 216").filter((p) => p.phrase || p.value != null).map((p) => p.phrase ?? p.value), ["יראה", "גבורה", 216]);
+  assert.deepEqual(parts("108 = חק").filter((p) => p.phrase || p.value != null).map((p) => p.phrase ?? p.value), [108, "חק"]);
+  // משפט שלם אינו ביטוי: רק המספר נלחץ
+  assert.deepEqual(parts("היום, בשעה 6:30, ראינו: עזר כנגדו = 360").filter((p) => p.phrase || p.value != null).map((p) => p.phrase ?? p.value), [360]);
+  for (const text of ["דוד = 14", "צמח = 75 · אתבש", "108 = חק", "יראה = גבורה = 216 (רגיל)"]) assert.equal(parts(text).map((p) => p.text).join(""), text);
 });

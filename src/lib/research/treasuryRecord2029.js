@@ -47,6 +47,17 @@ export function descriptionLines2029(description) {
   });
 }
 
+/** שורת גימטריה כחלקים, מילה במילה: ביטוי ומספר נלחצים בנפרד. משפט ארוך או מפוסק אינו ביטוי מוגדר, ולכן בו רק המספר נלחץ. */
+export function sumParts2029(line) {
+  const head = line.note ? line.text.slice(0, -line.note.length) : line.text;
+  const parts = head.split(/(\s*=\s*)/).filter(Boolean).map((raw) => {
+    const number = /^\s*(\d[\d,]*)\s*$/u.exec(raw), phrase = raw.trim();
+    if (number) return { text: raw, value: whole(number[1]) };
+    return /\p{L}/u.test(raw) && phrase.length <= 48 && !/[\d.:;!?]/u.test(phrase) ? { text: raw, phrase } : { text: raw };
+  });
+  return line.note ? [...parts, { text: line.note }] : parts;
+}
+
 const LETTERS = /\p{L}{2,}/u;
 const clean = (name) => name.replace(/[\s"״',.:|\-–—/\\]+$/u, "").trim();
 /** הקרדיט: קודם מה שנשמר, אחר כך מה שנכתב בתיאור או בתמונה עצמה. בלי ניחוש; המקור של כל קרדיט נכתב לידו. */

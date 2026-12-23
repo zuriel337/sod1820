@@ -8,7 +8,8 @@ import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
 import { treasuryFace2029, treasuryFaces2029 } from "../../lib/research/realityTreasury2029.js";
-import { readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
+import { readTreasuryRecords2029, sumParts2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
+import { GemEquation2029, GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { ordinaryClick } from "./RealityHallParts2029.jsx";
 
 const NUMBERS_SHOWN = 14;
@@ -45,6 +46,13 @@ const When = ({ doc, why }) => {
   );
 };
 
+// שורה כמו "דוד = 14": הביטוי והמספר נפתחים בחלונית המספר הקיימת, כל אחד לחוד, והכתוב נשאר כלשונו
+function Sum({ line }) {
+  const parts = sumParts2029(line), only = parts.findLast((part) => part.phrase)?.phrase;
+  return <p className="is-sum">{parts.map((part, i) => (part.phrase ? <GemExpression2029 key={i} phrase={part.phrase} value={line.value}>{part.text}</GemExpression2029>
+    : part.value != null ? <GemValue2029 key={i} value={part.value} phrase={part.value === line.value ? only : null}>{part.text}</GemValue2029> : <React.Fragment key={i}>{part.text}</React.Fragment>))}</p>;
+}
+
 // thread = המספרים שנמשכים מהתחנה הקודמת בנהר
 export function RecordText({ doc, family, sets, chosen = false, thread = null, linked = true }) {
   const row = treasuryRecordRow2029(doc);
@@ -68,9 +76,9 @@ export function RecordText({ doc, family, sets, chosen = false, thread = null, l
       </header>
       {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {thread.map((n, i) => <React.Fragment key={n}>{i > 0 && ", "}<bdi>{n}</bdi></React.Fragment>)}</p>}
       {record.lines.length ? (
-        <div className="tp29-words">{record.lines.map((line, i) => (line.text ? <p key={i} className={line.value != null ? "is-sum" : undefined}>{line.text}</p> : <br key={i} />))}</div>
+        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : line.value == null ? <p key={i}>{line.text}</p> : linked ? <Sum key={i} line={line} /> : <p key={i} className="is-sum">{line.text}</p>))}</div>
       ) : row && <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>}
-      {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <p key={entry.expression + entry.value} className="is-sum">{entry.expression} = {entry.value}{entry.method && entry.method !== "רגיל" && ` · ${entry.method}`}</p>)}</div>}
+      {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <p key={entry.expression + entry.value} className="is-sum"><GemEquation2029 phrase={entry.expression} value={entry.value} method={entry.method || null} />{entry.method && entry.method !== "רגיל" && ` · ${entry.method}`}</p>)}</div>}
       {!row ? <p className="tp29-none" role="status">קורא את הגימטריות והמקור…</p> : (
         <>
           {numbers.length > 0 && (
