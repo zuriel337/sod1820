@@ -2,7 +2,7 @@ import { RESEARCH_VERIFIED_PUBLIC_STATUSES } from "../research/researchObjectPre
 import { stripHtml } from "../format.js";
 import { NOW_PUBLIC_CHANNELS_2029, publicChannelToSystemItem, publicNowMediaKind } from "../research/systemFeedPublicSources2029.js";
 import { GROUP_SOURCE_CHANNELS, redactGroupText, groupRowToWorldUpdate, WORLD_GROUP_SOURCE_READER } from "../research/worldGroupSource.js";
-import { GROUP_REVIEW_ENTRY, REALITY, communityGroupAdmits, groupReviewLocation, groupFocus } from "./communityStreamLocation2029.js";
+import { GROUP_REVIEW_ENTRY, REALITY, groupReviewLocation, groupFocus } from "./communityStreamLocation2029.js";
 import { channelUpdateOccurrenceId } from "../research/worldContributorSourceLocator.js";
 
 // LAYERS (337, royal design period): data = the RPC readers and mappers in this file and communityHub2029.js; logic = eligibility,
@@ -10,14 +10,15 @@ import { channelUpdateOccurrenceId } from "../research/worldContributorSourceLoc
 // renders these view-models with the canonical r29/s29 tokens. A visual language is applied to the view without touching this file.
 export { GROUP_REVIEW_ENTRY, REALITY, groupReviewLocation, groupFocus };
 
-// Render only an existing public, redacted occurrence. Never turn an arrival into a chat root.
+// Render only an existing public, redacted occurrence. Never turn an arrival into a chat root. Every proven message of the public
+// source groups belongs to the community (ZURIEL 23.12.2026, after 14.12.2026); the narrower §45 rule governs chat threads only.
 export function groupRowEligible(item) {
   const group = item?.sourceGroup?.key;
   const id = channelUpdateOccurrenceId(item?.sourceRef);
   if (!id || item.sourceRef !== "channel_updates:" + id || item.sourceKind !== "group_message"
     || item.publicState !== "group_source_message_unverified" || !Object.hasOwn(GROUP_SOURCE_CHANNELS, group)
     || !Number.isFinite(Date.parse(item.arrivalAt))) return false;
-  return communityGroupAdmits(group, item.creatorSlug, item.arrivalAt);
+  return true;
 }
 
 // A mail row is admitted only when the server reader (community_mail_arrivals_v1) proved the approved writer and a sender basis,

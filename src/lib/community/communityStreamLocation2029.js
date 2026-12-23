@@ -6,12 +6,6 @@ export const REALITY = "reality-code";
 // Keep the preview selection in the query, yielding to all chat-specific targets.
 export const GROUP_REVIEW_ENTRY = "?review=groups#groups";
 
-// writer_material_home_law v7 §45 narrows Torat HaRemez further than World's public list.
-export function communityGroupAdmits(group, creatorSlug, arrivalAt) {
-  return group !== "torat-haremez" || (["shimon-haimov","sod1820"].includes(creatorSlug)
-    && Date.parse(arrivalAt) >= Date.parse("2026-11-24T18:52:39Z"));
-}
-
 export function groupReviewLocation({search, hash}) {
   const params = new URLSearchParams(search);
   const reviews = params.getAll("review");
@@ -40,7 +34,6 @@ export function communityStreamHref(item) {
   const stamp = Date.parse(item?.arrivalAt);
   if (!id || item.sourceRef !== "channel_updates:" + id || !Number.isFinite(stamp)) return null;
   if (item.sourceKind === "channel_update" && item.channel === REALITY && !item.href) return "/community/chat#groups/" + REALITY + "/" + id + "/" + stamp;
-  if (item.sourceKind === "group_message" && item.sourceGroup?.key
-    && communityGroupAdmits(item.sourceGroup.key, item.creatorSlug, item.arrivalAt)) return "/community/chat#groups/" + id + "/" + stamp;
+  if (item.sourceKind === "group_message" && item.sourceGroup?.key) return "/community/chat#groups/" + id + "/" + stamp;
   return null;
 }
