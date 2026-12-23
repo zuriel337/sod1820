@@ -44,7 +44,7 @@ export const FRAME_ACTIONS = Object.freeze([
   action('nav.number', 'דף המספר', 'דף המספר', FRAME, icon(nav, 'number'), { on: 'desktop', opens: 'panel' }),
   action('nav.books', 'ספרים ומקורות', 'ספרים ומקורות · בבנייה', FRAME, icon(nav, 'books', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.study', 'בית המדרש', 'בית המדרש', FRAME, icon(nav, 'study', 'a'), { on: 'desktop', opens: 'page' }),
-  action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי · בבנייה', FRAME, icon(nav, 'els'), { on: 'desktop', opens: 'page', closed: true }),
+  action('nav.els', 'ELS · הצופן התנ״כי', 'ELS · הצופן התנ״כי', FRAME, icon(nav, 'els', 'a'), { on: 'desktop', opens: 'page' }),
   action('nav.issue', '', 'דווח על בעיה', FRAME, icon('.sod29-sidebar .sod29-rail-utilities', 'issue'), { on: 'desktop', opens: 'panel' }),
   action('nav.personal', '', 'האזור האישי שלי', FRAME, '.sod29-sidebar .sod29-sidebar-workspace', { on: 'desktop', opens: 'panel' }),
   action('nav.all', '', 'פתח את כל מדורי האתר', FRAME, '.sod29-sidebar .sod29-rail-toggle', { on: 'desktop' }),

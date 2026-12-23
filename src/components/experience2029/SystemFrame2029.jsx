@@ -500,7 +500,6 @@ function NavGroup({ title, items, preserveReturnFor, onNavigate, onAction, expan
             {note && <span className="sod29-nav-status">{note}</span>}
           </button>);
         };
-        if (ROYAL_SHELL_PREVIEW && item.symbol==="els") return button(<NavigationIcon2029 name={item.symbol} />,label+" · בבנייה"," is-gated");
         if (item.maintenance) return button(<NavigationIcon2029 name={item.symbol} />, label + " · בשיפוצים", " is-gated");
         if (locked) return button(<NavigationIcon2029 name={item.symbol} />, label + " · נעול", " is-gated");
         const title = item.building ? `${label} · בבנייה` : label;
@@ -719,7 +718,7 @@ function SystemFrame2029Body({
     ? {...item, to:"/?royal-room=heichal"}
     : ROYAL_SHELL_PREVIEW && item.to==="/heichal" ? {...item,locked:heichalLocked && !heichalFeature.adminViewAllowed}
     : item.to === "/heichal" && (contextLocked || !HEICHAL_ADMIN_WORKSPACE_2029) ? (PUBLIC_READING_RELEASE ? { ...item, to: "/findings", label: "ממצאים שפורסמו" } : { ...item, locked: heichalLocked && !heichalFeature.adminViewAllowed }) : item.to === "/2029/journey" ? { ...item, locked: journeyLocked && !journeyFeature.adminViewAllowed } : item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE } : item);
-  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: ROYAL_SHELL_PREVIEW || elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: ROYAL_SHELL_PREVIEW || !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
+  const directNav = (corePublicViewer ? CORE_DIRECT_NAV : DIRECT_NAV).map((item) => (item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE } : item.to === "/books" ? { ...item, building:ROYAL_SHELL_PREVIEW, locked: booksLocked && !booksFeature.adminViewAllowed } : item.to === "/beit-midrash" ? beitMidrashNavItem(item, isAdmin) : item.action === "number-search" || isNumberPagePath(item.to) ? { ...item, locked: numberLocked } : item);
   const [branch,choose] = useState(null);
   const [navOpen, setNavOpen] = useState(false);
 
