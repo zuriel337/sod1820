@@ -2,6 +2,437 @@
  "as_of": "2026-11-30",
  "capability_evidence": "docs/system-map-gate.md#capability-check",
  "source": "src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed",
+ "frame_actions": [
+  {
+   "id": "menu.open",
+   "shown": "",
+   "name": "פתח ניווט",
+   "textKey": "action.menu.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "phone",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-mobile-menu-trigger"
+  },
+  {
+   "id": "home.open",
+   "shown": "",
+   "name": "SOD1820 · בית",
+   "textKey": "action.home.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-crown"
+  },
+  {
+   "id": "search.open",
+   "shown": "",
+   "name": "חיפוש באתר",
+   "textKey": "action.search.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-search"
+  },
+  {
+   "id": "display.open",
+   "shown": "תצוגה ונגישות",
+   "name": "תצוגה ונגישות",
+   "textKey": "action.display.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .rs-display"
+  },
+  {
+   "id": "personal.open",
+   "shown": "התחברות",
+   "name": "התחברות לאזור האישי",
+   "textKey": "action.personal.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-workspace"
+  },
+  {
+   "id": "here.open",
+   "shown": "כאן",
+   "name": "כאן · בבנייה · למנהל בלבד",
+   "textKey": "action.here.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-command-island .sod29-dock-here"
+  },
+  {
+   "id": "gematria.open",
+   "shown": "גימטריה",
+   "name": "גימטריה · מספר, ביטוי ושיטות חישוב",
+   "textKey": "action.gematria.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island .sod29-dock-gimatria"
+  },
+  {
+   "id": "raziel.open",
+   "shown": "רזיאל",
+   "name": "רזיאל · בבנייה",
+   "textKey": "action.raziel.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-command-island .sod29-raziel-orb"
+  },
+  {
+   "id": "now.open",
+   "shown": "עכשיו",
+   "name": "עכשיו",
+   "textKey": "action.now.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island button:has([data-icon-name=\"now\"])"
+  },
+  {
+   "id": "more.open",
+   "shown": "עוד",
+   "name": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+   "textKey": "action.more.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island button:has([data-icon-name=\"tools\"])"
+  },
+  {
+   "id": "nav.home",
+   "shown": "בית",
+   "name": "בית",
+   "textKey": "action.nav.home",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"home\"])"
+  },
+  {
+   "id": "nav.world",
+   "shown": "העולם · בשיפוצים",
+   "name": "העולם · בשיפוצים",
+   "textKey": "action.nav.world",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"world\"])"
+  },
+  {
+   "id": "nav.heichal",
+   "shown": "היכל",
+   "name": "היכל",
+   "textKey": "action.nav.heichal",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": "release",
+   "hook": ".sod29-sidebar .sod29-nav :is(a,button):has([data-icon-name=\"heichal\"])"
+  },
+  {
+   "id": "nav.posts",
+   "shown": "פוסטים",
+   "name": "פוסטים",
+   "textKey": "action.nav.posts",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"posts\"])"
+  },
+  {
+   "id": "nav.community",
+   "shown": "קהילה",
+   "name": "קהילה",
+   "textKey": "action.nav.community",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"community\"])"
+  },
+  {
+   "id": "nav.calculator",
+   "shown": "מחשבון גימטריה",
+   "name": "מחשבון גימטריה",
+   "textKey": "action.nav.calculator",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"calculator\"])"
+  },
+  {
+   "id": "nav.number",
+   "shown": "דף המספר",
+   "name": "דף המספר",
+   "textKey": "action.nav.number",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"number\"])"
+  },
+  {
+   "id": "nav.books",
+   "shown": "ספרים ומקורות",
+   "name": "ספרים ומקורות · בבנייה",
+   "textKey": "action.nav.books",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"books\"])"
+  },
+  {
+   "id": "nav.study",
+   "shown": "בית המדרש",
+   "name": "בית המדרש",
+   "textKey": "action.nav.study",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"study\"])"
+  },
+  {
+   "id": "nav.els",
+   "shown": "ELS · הצופן התנ״כי",
+   "name": "ELS · הצופן התנ״כי · בבנייה",
+   "textKey": "action.nav.els",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"els\"])"
+  },
+  {
+   "id": "nav.issue",
+   "shown": "",
+   "name": "דווח על בעיה",
+   "textKey": "action.nav.issue",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-rail-utilities button:has([data-icon-name=\"issue\"])"
+  },
+  {
+   "id": "nav.personal",
+   "shown": "",
+   "name": "האזור האישי שלי",
+   "textKey": "action.nav.personal",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-sidebar-workspace"
+  },
+  {
+   "id": "nav.all",
+   "shown": "",
+   "name": "פתח את כל מדורי האתר",
+   "textKey": "action.nav.all",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": null,
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-rail-toggle"
+  },
+  {
+   "id": "more.share",
+   "shown": "שיתוף מה שמוצג כאן",
+   "name": "שיתוף מה שמוצג כאן",
+   "textKey": "action.more.share",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"share\"]"
+  },
+  {
+   "id": "more.number",
+   "shown": "גימטריה",
+   "name": "גימטריה",
+   "textKey": "action.more.number",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"number\"]"
+  },
+  {
+   "id": "more.search",
+   "shown": "חיפוש בכל האתר",
+   "name": "חיפוש בכל האתר",
+   "textKey": "action.more.search",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"search\"]"
+  },
+  {
+   "id": "more.actions",
+   "shown": "פעולות",
+   "name": "פעולות",
+   "textKey": "action.more.actions",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"actions\"]"
+  },
+  {
+   "id": "more.tools",
+   "shown": "כלים",
+   "name": "כלים",
+   "textKey": "action.more.tools",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"tools\"]"
+  },
+  {
+   "id": "more.personal",
+   "shown": "כניסה",
+   "name": "כניסה",
+   "textKey": "action.more.personal",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"personal\"]"
+  },
+  {
+   "id": "more.display",
+   "shown": "תצוגה ונגישות",
+   "name": "תצוגה ונגישות",
+   "textKey": "action.more.display",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] button:has([data-icon-name=\"settings\"])"
+  },
+  {
+   "id": "now.world",
+   "shown": "בעולם",
+   "name": "עכשיו · בעולם",
+   "textKey": "action.now.world",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "hook": "[role=dialog] .sod29-now-tab.is-world"
+  },
+  {
+   "id": "now.mine",
+   "shown": "בשבילי",
+   "name": "עכשיו · בשבילי",
+   "textKey": "action.now.mine",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "hook": "[role=dialog] .sod29-now-tab.is-me"
+  },
+  {
+   "id": "now.raziel",
+   "shown": "רזיאל · נעול",
+   "name": "עכשיו · רזיאל · נעול",
+   "textKey": "action.now.raziel",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "closed": true,
+   "hook": "[role=dialog] .sod29-now-tab.is-rz"
+  },
+  {
+   "id": "research.save",
+   "shown": "שמירה",
+   "name": "שמירה לאזור האישי",
+   "textKey": "action.research.save",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 [data-save-action=\"save\"]"
+  },
+  {
+   "id": "research.add",
+   "shown": "למחקר",
+   "name": "למחקר",
+   "textKey": "action.research.add",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 button:has([data-icon-name=\"research\"])"
+  },
+  {
+   "id": "research.pin",
+   "shown": "הצמדה",
+   "name": "הצמדה",
+   "textKey": "action.research.pin",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 > button[aria-pressed]:not(:has([data-icon-name]))"
+  },
+  {
+   "id": "research.share",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.research.share",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 .sod29-finding-share-button"
+  },
+  {
+   "id": "research.calculator",
+   "shown": "מחשבון",
+   "name": "מחשבון",
+   "textKey": "action.research.calculator",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 [data-research-calculator]"
+  }
+ ],
  "routes": [
   {
    "path": "/2029",
@@ -4160,8 +4591,8 @@
     "test/final-preparation-control-plane.test.mjs",
     "test/final-preparation-newsletter-invite.browser.mjs",
     "test/guest-newsletter-restoration-20261115.browser.mjs",
-    "test/marketing-browser-2029.browser.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs"
+    "test/hall-search-share-337.test.mjs",
+    "test/marketing-browser-2029.browser.mjs"
    ]
   },
   {
@@ -5342,7 +5773,7 @@
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/footer-2029.test.mjs",
     "test/g3-client-correlation.test.mjs",
-    "test/heichal-scripture-capabilities.test.mjs"
+    "test/hall-search-share-337.test.mjs"
    ]
   },
   {
@@ -5450,8 +5881,8 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/g3-client-correlation.test.mjs",
-    "test/heichal-scripture-capabilities.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-search-share-337.test.mjs",
+    "test/heichal-scripture-capabilities.test.mjs"
    ]
   },
   {
@@ -7178,8 +7609,8 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/name-reading-server-2029.test.mjs"
+    "test/gematria-clickable-browser-2029.browser.mjs",
+    "test/home-preview-binding-hosted-2029.browser.mjs"
    ]
   },
   "fn_method_value": {
