@@ -8,7 +8,8 @@
 .t4-masthead{position:relative;display:grid;justify-items:center;gap:4px;padding-block:14px 0;text-align:center}
 .t4-masthead h1{font:800 clamp(1.7rem,7vw,2.8rem)/1.05 var(--s29-font-display,var(--s29-font-ui,inherit));text-wrap:balance;color:var(--rt-ink)}
 .t4-alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:12px 4px}
-.t4-alts button{display:grid;place-items:center;min-block-size:48px;padding:8px 6px;border:1px solid var(--rt-hair);border-radius:16px;background:transparent;color:var(--rt-soft);cursor:pointer;text-align:center;transition:border-color .25s,background .25s,color .25s}
+.t4-alts .r29-chip{justify-content:center;text-align:center;inline-size:100%}
+.t3-looks .r29-chip{flex:none}
 .t4-alts b{font:750 .98rem/1.15 var(--s29-font-ui,inherit)}
 .t4-ask{margin:2px 0 0;text-align:center;color:var(--rt-faint);font:500 .86rem/1.4 var(--s29-font-ui,inherit)}
 .t4-rooms{margin-block:4px 6px}

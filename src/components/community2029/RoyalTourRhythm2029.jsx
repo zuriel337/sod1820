@@ -49,7 +49,7 @@ export function Observatory({ metrics, children }) {
   return <div className="rt-obs">
     {children}
     <div className="rt-obs-tabs" role="tablist" aria-label="ציורי המצפה">
-      {Object.values(FIGURES).map(f => <button key={f.id} type="button" role="tab" aria-selected={id === f.id} onClick={() => setId(f.id)}>{f.label}</button>)}
+      {Object.values(FIGURES).map(f => <button key={f.id} type="button" className="r29-chip" role="tab" aria-selected={id === f.id} onClick={() => setId(f.id)}>{f.label}</button>)}
     </div>
     <div className="rt-obs-stage" role="tabpanel"><Figure id={id} /></div>
   </div>;

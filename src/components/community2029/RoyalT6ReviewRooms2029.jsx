@@ -33,8 +33,8 @@ export default function ReviewRooms({ room, ctx: { patch, params, setRoom } }) {
     <p className="t6-depth-note">רשימות המחקר: לפי מספר, לפי חוקר ולפי נושא. הן להעמקה, ואינן חלק מזרם ההודעות.</p>
     <Findings number={depthNumber} onNumber={n => patch(nx => nx.set("num", String(n)))} viewer={{}} />
     <h2 className="t6-depth-h">לפי חוקר</h2>
-    <p className="t6-chips">{researchers(people).map(r => <button key={r.slug} type="button" onClick={() => patch(n => { n.set("room", "researcher"); n.set("r", r.slug); })}>{r.name}</button>)}</p>
+    <p className="t6-chips">{researchers(people).map(r => <button key={r.slug} type="button" className="r29-chip" onClick={() => patch(n => { n.set("room", "researcher"); n.set("r", r.slug); })}>{r.name}</button>)}</p>
     <h2 className="t6-depth-h">לפי נושא</h2>
-    <p className="t6-chips">{all.filter(e => e.source === "convergence" && e.link).map(e => <a key={e.id} href={e.link}>{e.title}</a>)}</p>
+    <p className="t6-chips">{all.filter(e => e.source === "convergence" && e.link).map(e => <a key={e.id} className="r29-btn" href={e.link}>{e.title}</a>)}</p>
   </main>;
 }

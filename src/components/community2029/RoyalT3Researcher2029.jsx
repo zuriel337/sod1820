@@ -43,7 +43,7 @@ export default function Researcher({ entries, viewer, slug, look, onPick, onSqua
   return <div className="t3-researcher" data-look={look}>
     <nav className="t3-hop" aria-label="מעבר בין חוקרים">
       <button type="button" onClick={onSquare} className="rt-go">הכיכר</button>
-      <span><button type="button" onClick={() => onPick(rs[(i + rs.length - 1) % rs.length].slug)} aria-label="החוקר הקודם">‹</button><button type="button" onClick={() => onPick(rs[(i + 1) % rs.length].slug)} aria-label="החוקר הבא">›</button></span>
+      <span><button type="button" className="r29-btn is-icon" onClick={() => onPick(rs[(i + rs.length - 1) % rs.length].slug)} aria-label="החוקר הקודם">‹</button><button type="button" className="r29-btn is-icon" onClick={() => onPick(rs[(i + 1) % rs.length].slug)} aria-label="החוקר הבא">›</button></span>
     </nav>
     <header className="rt-hero">
       <span className="rt-initial is-hero" aria-hidden="true">{initialOf(r.name)}</span>

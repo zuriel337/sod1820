@@ -63,7 +63,7 @@ export function ResearcherPage({ entries, viewer, slug, onPick, metrics = null, 
   if (!r) return null;
   const parts = MEASURES.filter(m => r.parts[m.id]);
   return <div className="rt-researcher">
-    <nav className="rt-voices" aria-label="בחירת חוקר">{rs.map(x => <button key={x.slug} type="button" aria-pressed={x.slug === r.slug} onClick={() => onPick(x.slug)}>{x.name}</button>)}</nav>
+    <nav className="rt-voices" aria-label="בחירת חוקר">{rs.map(x => <button key={x.slug} type="button" className="r29-chip" aria-pressed={x.slug === r.slug} onClick={() => onPick(x.slug)}>{x.name}</button>)}</nav>
     <header className="rt-hero">
       <span className="rt-initial is-hero" aria-hidden="true">{initialOf(r.name)}</span>
       <h2>{r.name}</h2>

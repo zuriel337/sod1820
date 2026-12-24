@@ -64,24 +64,24 @@ export default function CommunityRoyalTour5() {
       <p className="t5-lead">ההודעות כפי שנכנסו. הממצאים המאושרים בעץ הם מקום אחר.</p>
     </header>
     <nav className="t4-alts t5-alts" aria-label="שתי חלופות">
-      {ALTS5.map(a => <button key={a.id} type="button" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
+      {ALTS5.map(a => <button key={a.id} type="button" className="r29-chip" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
     </nav>
     <p className="t4-ask">{ALTS5.find(a => a.id === alt).ask}</p>
     <div className="t3-site t4-site">
-      <button type="button" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
+      <button type="button" className="r29-chip" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
     </div>
     {alt === "chat" && <p className="t5-live"><Link to="/community/chat">לצ׳אט החי עם תגובות ולייקים בזמן אמת</Link></p>}
     <div className="t5-layout">
       <main className="t5-main" id="rt-main">
-        {who && <p className="t5-filter" role="status">מוצגות הודעות של {writers.find(w => w.slug === who)?.name} <button type="button" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button></p>}
+        {who && <p className="t5-filter" role="status">מוצגות הודעות של {writers.find(w => w.slug === who)?.name} <button type="button" className="r29-btn" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button></p>}
         <Messages entries={visible} alt={alt} />
-        {list.length > shown && <p className="t5-more"><button type="button" onClick={() => patch(n => n.set("n", String(shown + PAGE5)))}>עוד הודעות</button></p>}
+        {list.length > shown && <p className="t5-more"><button type="button" className="r29-btn" onClick={() => patch(n => n.set("n", String(shown + PAGE5)))}>עוד הודעות</button></p>}
         {list.length === 0 && <p className="t4-empty">אין הודעות להצגה.</p>}
       </main>
       {alt === "stream" && <aside className="t5-aside" aria-label="חוקרים ושעות">
         <div className="t5-writers" role="group" aria-label="סינון לפי כותב">
-          <button type="button" aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
-          {writers.map(w => <button key={w.slug} type="button" aria-pressed={who === w.slug} onClick={() => patch(n => { n.set("who", w.slug); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
+          <button type="button" className="r29-chip" aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
+          {writers.map(w => <button key={w.slug} type="button" className="r29-chip" aria-pressed={who === w.slug} onClick={() => patch(n => { n.set("who", w.slug); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
         </div>
         <div className="t5-clock"><WeekClock quiet /></div>
       </aside>}

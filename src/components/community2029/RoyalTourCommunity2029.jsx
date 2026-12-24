@@ -22,14 +22,14 @@ export function River({ entries, viewer, stat = "crown" }) {
   const part = list.slice(0, shown);
   return <div className="rt-river">
     <nav className="rt-voices" aria-label="סינון לפי מקור">
-      <button type="button" aria-pressed={voice === "all"} onClick={() => { setVoice("all"); setShown(16); }}>הכול</button>
-      {voices.map(v => <button key={v.id} type="button" data-hue={v.hue} aria-pressed={voice === v.id} onClick={() => { setVoice(v.id); setShown(16); }}><i aria-hidden="true" />{v.label}</button>)}
+      <button type="button" className="r29-chip" aria-pressed={voice === "all"} onClick={() => { setVoice("all"); setShown(16); }}>הכול</button>
+      {voices.map(v => <button key={v.id} type="button" className="r29-chip" data-hue={v.hue} aria-pressed={voice === v.id} onClick={() => { setVoice(v.id); setShown(16); }}><i className="rt-dot" aria-hidden="true" />{v.label}</button>)}
     </nav>
     {(groups => groups.map((d, gi) => <React.Fragment key={d.key}><section className="rt-day">
       <h2 className="rt-dayname"><span>{dayLabel(d.key)}</span></h2>
       <ol className="rt-thread">{d.list.map((e, i) => <li key={e.id}><Scene entry={e} entries={entries} viewer={viewer} lead={i === 0 && (e.image || e.numbers.length > 0)} /></li>)}</ol>
     </section>{stat === "plates" && voice === "all" && PLATES.map((p, k) => (Math.min(k * 2, groups.length - 1) === gi ? <Plate key={p} id={p} /> : null))}</React.Fragment>))(days(part))}
-    {shown < list.length && <p className="rt-moreline"><button type="button" onClick={() => setShown(n => n + 16)}>עוד {Math.min(16, list.length - shown)} ממצאים</button></p>}
+    {shown < list.length && <p className="rt-moreline"><button type="button" className="r29-btn is-primary" onClick={() => setShown(n => n + 16)}>עוד {Math.min(16, list.length - shown)} ממצאים</button></p>}
     {list.length === 0 && <p className="rt-empty">אין כרגע ממצאים מהמקור הזה.</p>}
   </div>;
 }

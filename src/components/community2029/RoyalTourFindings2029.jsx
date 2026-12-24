@@ -47,7 +47,7 @@ export default function Findings({ number, onNumber, viewer = {} }) {
   const view = findingsFor(number, { count });
   return <div className="rt-findings">
     <nav className="rt-fnums" aria-label="מספרים">
-      {FINDINGS_NUMBERS.map(n => <button key={n} type="button" aria-pressed={n === view.number} onClick={() => { setCount(PAGE_SIZE); onNumber(n); }}><b>{n}</b></button>)}
+      {FINDINGS_NUMBERS.map(n => <button key={n} type="button" className="r29-chip" aria-pressed={n === view.number} onClick={() => { setCount(PAGE_SIZE); onNumber(n); }}><b>{n}</b></button>)}
     </nav>
     <header className="rt-fhead">
       <Num n={view.number} size="xl" />

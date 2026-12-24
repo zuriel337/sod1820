@@ -114,9 +114,9 @@ export default function CommunityTour2029() {
       </header>
 
       <nav className="ct-rail" aria-label="פרקי הסיור">
-        {TOUR_CHAPTERS.map(c => <button key={c.id} type="button" aria-current={here === c.id ? "true" : undefined} onClick={() => go(c.id)}>
-          <Icon name={c.icon} size={16} /><span>{c.short}</span>{picks[c.id] && <i aria-label="נבחר" />}</button>)}
-        <button type="button" aria-current={here === "kept" ? "true" : undefined} onClick={() => go("kept")}><Icon name="layers" size={16} /><span>שמורות</span></button>
+        {TOUR_CHAPTERS.map(c => <button key={c.id} type="button" className="r29-chip" aria-current={here === c.id ? "true" : undefined} onClick={() => go(c.id)}>
+          <Icon name={c.icon} size={16} /><span>{c.short}</span>{picks[c.id] && <i className="ct-dot" aria-label="נבחר" />}</button>)}
+        <button type="button" className="r29-chip" aria-current={here === "kept" ? "true" : undefined} onClick={() => go("kept")}><Icon name="layers" size={16} /><span>שמורות</span></button>
       </nav>
 
       <main className="ct-main">

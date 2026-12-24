@@ -26,7 +26,6 @@
 .t3[data-look="hall"] .t3-crown::after{content:"";display:block;inline-size:min(260px,60%);block-size:1px;margin:10px auto 0;background:linear-gradient(90deg,transparent,var(--rt-gold),transparent)}
 .t3-looks{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;padding-block:6px}
 .t3-looks::-webkit-scrollbar{display:none}
-.t3-looks button{flex:none;min-block-size:44px;padding-inline:18px;border:1px solid var(--rt-hair);border-radius:999px;background:transparent;color:var(--rt-soft);cursor:pointer;font:650 .95rem/1 var(--s29-font-ui,inherit);transition:background .25s,border-color .25s,color .25s}
 .t3-looks button[aria-pressed="true"]{border-color:var(--rt-gold-line);background:linear-gradient(180deg,var(--rt-gold-soft),transparent);color:var(--rt-ink);box-shadow:0 0 18px -6px var(--rt-gold)}
 .t3-rooms{margin-block-start:2px}
 .t3-admin{text-align:center;padding-block:14px}
@@ -34,7 +33,6 @@
 
 /* ── the site switch and the site's own lane ─────────────────────────────────── */
 .t3-site{display:flex;justify-content:center;padding-block:4px 2px}
-.t3-site button{display:inline-flex;gap:10px;align-items:center;min-block-size:44px;padding-inline:14px;border:1px solid var(--rt-hair);border-radius:999px;background:transparent;color:var(--rt-soft);cursor:pointer;font:650 .92rem/1 var(--s29-font-ui,inherit)}
 .t3-site i{position:relative;inline-size:34px;block-size:20px;border-radius:999px;background:var(--rt-glass-strong);box-shadow:inset 0 0 0 1px var(--rt-hair);transition:background .25s}
 .t3-site i::after{content:"";position:absolute;inset-block:3px;inset-inline-start:3px;inline-size:14px;border-radius:50%;background:var(--rt-faint);transition:transform .25s,background .25s}
 .t3-site button[aria-checked="true"] i{background:color-mix(in oklab,var(--t3-cool) 36%,transparent)}
@@ -100,7 +98,6 @@
 .t3-researcher{display:grid;gap:14px}
 .t3-hop{display:flex;justify-content:space-between;align-items:center}
 .t3-hop span{display:inline-flex;gap:6px}
-.t3-hop span button{min-inline-size:44px;min-block-size:44px;border:1px solid var(--rt-hair);border-radius:50%;background:transparent;color:var(--rt-ink);cursor:pointer;font:700 1.3rem/1 var(--s29-font-ui,inherit)}
 .t3-hop .rt-go{border:0;background:transparent;cursor:pointer}
 .t3-researcher h2{display:inline-flex;gap:8px;align-items:center;justify-content:center}
 .t3-field{color:var(--rt-gold-text);font:600 .98rem/1.3 var(--s29-font-ui,inherit);text-align:center}

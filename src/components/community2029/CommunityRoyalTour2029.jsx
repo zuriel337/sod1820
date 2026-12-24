@@ -57,18 +57,18 @@ export default function CommunityRoyalTour2029() {
       <div className="rt-review-body">
         <div className="rt-preview-bar" role="group" aria-label="תצוגה">
           <span>תצוגה</span>
-          <button type="button" aria-pressed={!manager} onClick={() => patch(n => n.delete("v"))}>מבקר</button>
-          <button type="button" aria-pressed={manager} onClick={() => patch(n => n.set("v", "admin"))}>מנהל</button>
-          {manager && <button type="button" aria-pressed={params.get("m") === "sample"} onClick={() => patch(n => (n.get("m") === "sample" ? n.delete("m") : n.set("m", "sample")))}>מדדים מחוברים (הדגמה)</button>}
+          <button type="button" className="r29-chip" aria-pressed={!manager} onClick={() => patch(n => n.delete("v"))}>מבקר</button>
+          <button type="button" className="r29-chip" aria-pressed={manager} onClick={() => patch(n => n.set("v", "admin"))}>מנהל</button>
+          {manager && <button type="button" className="r29-chip" aria-pressed={params.get("m") === "sample"} onClick={() => patch(n => (n.get("m") === "sample" ? n.delete("m") : n.set("m", "sample")))}>מדדים מחוברים (הדגמה)</button>}
         </div>
         {chapter === "community" && <div className="rt-alts" role="group" aria-label="שלוש חלופות לקהילה">
-          {ALTERNATIVES.map(a => <button key={a.id} type="button" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
+          {ALTERNATIVES.map(a => <button key={a.id} type="button" className="r29-chip" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
         </div>}
         <div className="rt-alts is-stat" role="group" aria-label="שילוב הסטטיסטיקה">
           <span>סטטיסטיקה</span>
-          {STAT_MODES.map(m => <button key={m.id} type="button" aria-pressed={m.id === stat} onClick={() => patch(n => n.set("st", m.id))}><b>{m.label}</b></button>)}
+          {STAT_MODES.map(m => <button key={m.id} type="button" className="r29-chip" aria-pressed={m.id === stat} onClick={() => patch(n => n.set("st", m.id))}><b>{m.label}</b></button>)}
         </div>
-        <div className="rt-alts is-stat" role="group" aria-label="פרסומי האתר בזרם"><span>פרסומי האתר</span><button type="button" aria-pressed={!withSite} onClick={() => patch(n => n.delete("site"))}><b>בנפרד</b></button><button type="button" aria-pressed={withSite} onClick={() => patch(n => n.set("site", "1"))}><b>בתוך הזרם</b></button></div>
+        <div className="rt-alts is-stat" role="group" aria-label="פרסומי האתר בזרם"><span>פרסומי האתר</span><button type="button" className="r29-chip" aria-pressed={!withSite} onClick={() => patch(n => n.delete("site"))}><b>בנפרד</b></button><button type="button" className="r29-chip" aria-pressed={withSite} onClick={() => patch(n => n.set("site", "1"))}><b>בתוך הזרם</b></button></div>
         <Link to="/community?view=tour" className="rt-prev">הסיור הקודם להשוואה</Link>
       </div>
     </details>

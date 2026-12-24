@@ -13,7 +13,6 @@
 .t5[data-alt=stream] .t5-layout{grid-template-columns:minmax(0,1fr) clamp(200px,24vw,260px)}
 .t5-main{min-inline-size:0;min-block-size:50vh}
 .t5-filter{margin:0 0 8px;color:var(--rt-soft);font-size:.9rem}
-.t5-filter button,.t5-more button{border:1px solid var(--rt-hair);border-radius:999px;background:transparent;color:var(--rt-soft);min-block-size:44px;padding:6px 16px;cursor:pointer}
 .t5-more{margin:14px 0 0;text-align:center}
 
 /* day heads: a chat's date line */
@@ -39,7 +38,6 @@
 /* the writers' column (alternative ב): a quiet list, a count of THESE messages */
 .t5-aside{position:sticky;inset-block-start:84px;display:grid;gap:18px}
 .t5-writers{display:flex;flex-wrap:wrap;gap:6px}
-.t5-writers button{display:inline-flex;align-items:center;gap:6px;min-block-size:40px;padding:4px 12px;border:1px solid var(--rt-hair);border-radius:999px;background:transparent;color:var(--rt-soft);cursor:pointer;font-size:.86rem}
 .t5-writers button[aria-pressed=true]{border-color:var(--rt-gold-line);color:var(--rt-ink)}
 .t5-writers small{color:var(--rt-faint)}
 .t5-clock{max-inline-size:240px}

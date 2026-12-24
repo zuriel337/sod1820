@@ -14,7 +14,35 @@ const subject = (type, id, extra) => valid(id) ? { type, id, ...extra } : null;
 const sourceId = ref => typeof ref === "string" && ref.startsWith("channel_updates:") ? ref.slice("channel_updates:".length) : null;
 const kinds = new Set(["channel_update", "research_object", "els", "inbound_email"]);
 const mailId = id => typeof id === "string" && /^\d{1,12}$/.test(id);
-const known = target => kinds.has(target?.type) && (target.type === "inbound_email" ? mailId(target.id) : valid(target.id));
+
+// ── Places of the site (ZURIEL 24.12.2026, one comment system for the whole palace; packages 12, 14, 18) ─────────────────────────────
+// A PLACE is a public page (a number, a post, a topic, a book, a journey or one of its stations), not one source message: its room holds many threads, rows keep
+// target_type/target_id, and every public comment reaches the community through the same research_contributions row, one identity, one thread, shared likes.
+// Three separate questions, never one:
+//   known(target)       RECOGNITION: is this a subject the readers may look up? (read only)
+//   mayAnchor(target)   an invisible like-holding row may be created only for a SOURCE MESSAGE; a place has none (its likes sit on the real comments)
+//   placeWritable(type) WRITING into a place is allowed only where this table says so, and the server guard must exist first (see PLACE_WRITE)
+// Adding a place type to PLACE_ID therefore grants nothing but reading. The server is the real boundary (transport worker + the proposed row guard); this table
+// only keeps an honest client from offering what the server will refuse.
+const slugId = id => typeof id === "string" && /^[^/\\?#\s,()"\u0000-\u001f]{1,200}$/.test(id);
+const PLACE_ID = Object.freeze({
+  __proto__: null,   // a type named "constructor" or "toString" must never resolve to an inherited function
+  number: id => typeof id === "string" && /^[1-9]\d{0,6}$/.test(id),
+  post: id => typeof id === "string" && /^[1-9]\d{0,9}$/.test(id),
+  topic: slugId,
+  book: slugId,
+  // slug, or slug#station_key (the shape the journeys package fixed); `#` is allowed nowhere else. Replace by parseJourneyCommentTarget once it is in main.
+  journey: id => typeof id === "string" && id.split("#").length < 3 && id.split("#").every(slugId),
+});
+export const PLACE_TYPES = Object.freeze(Object.keys(PLACE_ID));
+export const placeSubject = (type, id) => PLACE_ID[type]?.(String(id)) ? { type, id: String(id) } : null;
+// Writing: every type is OFF until its server guard is applied and verified (transport.js allowlist + supabase/proposed/.../place-comment-guard). Flipping one is a reviewed commit.
+export const PLACE_WRITE = Object.freeze({ __proto__: null, number: false, post: false, topic: false, book: false, journey: false });
+export const placeWritable = type => PLACE_WRITE[type] === true;
+const isPlace = target => Boolean(PLACE_ID[target?.type]);
+const known = target => isPlace(target) ? PLACE_ID[target.type](target.id) === true
+  : kinds.has(target?.type) && (target.type === "inbound_email" ? mailId(target.id) : valid(target.id));
+const mayAnchor = target => !isPlace(target) && known(target);
 
 export function findingSubject(row) {
   if (row?.humanGateVerified !== true || !RESEARCH_VERIFIED_PUBLIC_STATUSES.includes(row.publicationState)
@@ -95,7 +123,7 @@ export async function resolveDiscussion(target, client, signal) {
 export const LIKE_ANCHOR = "like_anchor";
 export const DISCUSSION_ORIGIN = POST_COMMENT_ORIGIN;
 export async function ensureLikeAnchor(target, client) {
-  if (!known(target) || target.root) throw Error("unknown subject");
+  if (!mayAnchor(target) || target.root) throw Error("unknown subject");
   const {data,error} = await client.rpc("community_like_anchor_v1",{p_target_type:target.type,p_target_id:target.id});
   if (error?.code === "PGRST202") return {missing:true};
   if (error || !valid(data?.id)) throw error || Error("anchor unavailable");
@@ -114,7 +142,7 @@ export async function likeFirstMessage(target, client) {
 // After the first real comment is published as a root: move the anchor's likes onto that same root. Best effort, idempotent; a failure
 // leaves the anchor in place and is retried the next time the discussion opens (the anchor is never shown as a message).
 export async function mergeLikeAnchor(target, client) {
-  if (!known(target) || target.root) return false;
+  if (!mayAnchor(target) || target.root) return false;
   try {
     const {data,error} = await client.rpc("community_anchor_merge_v1",{p_target_type:target.type,p_target_id:target.id});
     return !error && data === true;
@@ -123,7 +151,7 @@ export async function mergeLikeAnchor(target, client) {
 
 // The anchor exists only to hold likes. Its row is read for the like control, never rendered as a message and never as a deleted one.
 export async function readDiscussionAnchor(target, client) {
-  if (!known(target) || target.root) return null;
+  if (!mayAnchor(target) || target.root) return null;
   const {data,error} = await client.from("research_contributions").select("id,reactions,origin,target_type,target_id,parent_id,research_state,status,deleted_at,thread_hidden_at")
     .eq("origin",POST_COMMENT_ORIGIN).eq("research_state",LIKE_ANCHOR).eq("target_type",target.type).eq("target_id",target.id)
     .eq("status","approved").is("parent_id",null).is("deleted_at",null).is("thread_hidden_at",null).limit(1);
@@ -193,6 +221,7 @@ export async function readDiscussionRoot(id, client) {
 // remain authoritative. Never send a second request on failure or mint a mirror.
 export async function submitDiscussion(target, { text, parent, root }, client) {
   if (!known(target)) throw Error("unknown subject");
+  if (isPlace(target) && !placeWritable(target.type)) throw Error("place writing is not enabled");
   const body = parent?.quote ? appendMessageText(appendMessageQuote("",parent.quote), text.trim()) : text.trim();
   if (!text.trim() || body.length > POST_COMMENT_MAX) throw Error("invalid message");
   if (parent) {
@@ -216,6 +245,7 @@ export async function submitDiscussion(target, { text, parent, root }, client) {
     return publishCommunityMessage({body,parentId:parent.id});
   }
   if (target.root || target.allowNew === false) throw Error("reply only");
-  if ((await readDiscussionRoots(target,client)).ids.length) throw Error("thread already started");
+  // A source message has one discussion; a place holds many conversations.
+  if (!isPlace(target) && (await readDiscussionRoots(target,client)).ids.length) throw Error("thread already started");
   return addContribution({intent:"תגובה",origin:POST_COMMENT_ORIGIN,body,targetType:target.type,targetId:target.id});
 }

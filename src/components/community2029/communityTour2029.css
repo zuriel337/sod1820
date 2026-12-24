@@ -32,9 +32,9 @@
   background:linear-gradient(180deg,color-mix(in srgb,var(--s29-page) 94%,transparent),color-mix(in srgb,var(--s29-page) 80%,transparent));backdrop-filter:blur(10px);
   border-block-end:1px solid color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent)}
 .ct-rail::-webkit-scrollbar{display:none}
-.ct-rail button{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;min-block-size:44px;padding-inline:12px;border:0;border-radius:999px;background:transparent;cursor:pointer;color:var(--s29-muted);font:650 .9rem/1 var(--s29-font-ui,inherit)}
+.ct-rail .r29-chip{position:relative;flex:none}
 .ct-rail button[aria-current="true"]{color:var(--s29-ink);background:color-mix(in srgb,var(--r29-gold) var(--r29-wash-open),transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--r29-gold) var(--r29-hair),transparent)}
-.ct-rail button i{position:absolute;inset-block-start:7px;inset-inline-end:7px;inline-size:7px;block-size:7px;border-radius:50%;background:var(--r29-gold);box-shadow:0 0 8px var(--r29-gold)}
+.ct-rail .ct-dot{position:absolute;inset-block-start:7px;inset-inline-end:7px;inline-size:7px;block-size:7px;border-radius:50%;background:var(--r29-gold);box-shadow:0 0 8px var(--r29-gold)}
 
 /* ── chapters ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────── */
 .ct-main{display:grid;gap:var(--ct-gap)}

@@ -142,17 +142,17 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
       {classic && <Link className="t6-classic" to={targetHref(returnStore(), "classic")} onClick={leave}>לצ׳אט הקלאסי: חיפוש, לייקים ועמודי כותבים</Link>}
       {room === "front" && <div className="t6-mode" role="group" aria-label="צורת תצוגה" data-on={mode}>
         <i aria-hidden="true" />
-        {MODES6.map(m => <button key={m.id} type="button" aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
+        {MODES6.map(m => <button key={m.id} type="button" className="r29-btn" aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
       </div>}
     </div>
 
     {room === "front" && <>
       <div className="t3-site t4-site">
-        <button type="button" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
+        <button type="button" className="r29-chip" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
       </div>
       <div className="t6-layout">
         <main className="t6-main" id="rt-main">
-          {who && <p className="t6-filter" role="status">שיחות של {who} <button type="button" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button></p>}
+          {who && <p className="t6-filter" role="status">שיחות של {who} <button type="button" className="r29-btn" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button></p>}
           {days.map(d => <section key={d.key} className="t6-day-block" aria-label={dayLabel(d.key)}>
             <h2 className="t6-day"><span>{dayLabel(d.key)}</span></h2>
             {d.list.map(u => <Unit key={u.id} unit={u} mode={mode} onOpen={openThread} onNumber={openNumber} findings={findings} />)}
@@ -160,13 +160,13 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
           {notice && <p className="t6-notice" role="status">{notice} {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>}</p>}
           {status === "loading" && <Loading6 />}
           {status === "error" && <p className="t4-empty" role="alert">לא הצלחנו לטעון את השיחות כרגע. {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>} {classic && <Link to={targetHref(returnStore(), "classic")} onClick={leave}>אפשר לעבור לצ׳אט הקלאסי.</Link>}</p>}
-          {(list.length > shown || (hasMore && status !== "loading")) && <p className="t6-more" ref={sentinel}><button type="button" onClick={() => wantMore.current?.()}>עוד שיחות</button></p>}
+          {(list.length > shown || (hasMore && status !== "loading")) && <p className="t6-more" ref={sentinel}><button type="button" className="r29-btn" onClick={() => wantMore.current?.()}>עוד שיחות</button></p>}
           {list.length === 0 && status === "ready" && <p className="t4-empty">אין הודעות להצגה.</p>}
         </main>
         <aside className="t6-aside" aria-label="כותבים ושעות">
           <div className="t6-writerlist" role="group" aria-label="סינון לפי כותב">
-            <button type="button" aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
-            {writers.slice(0, 14).map(w => <button key={w.key} type="button" aria-pressed={who === w.name} onClick={() => patch(n => { n.set("who", w.name); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
+            <button type="button" className="r29-chip" aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
+            {writers.slice(0, 14).map(w => <button key={w.key} type="button" className="r29-chip" aria-pressed={who === w.name} onClick={() => patch(n => { n.set("who", w.name); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
           </div>
           {asideExtra && <div className="t6-clock">{asideExtra}</div>}
         </aside>

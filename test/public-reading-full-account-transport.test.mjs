@@ -728,6 +728,17 @@ test('a signed-in member comments on a verified public post through the existing
  assert.equal(await write.clone().text(),JSON.stringify(postBody));
  assert.equal(write.headers.get('authorization'),'Bearer '+token());
 });
+// ZURIEL 24.12.2026 (one comment system for the whole palace): the place list is closed and default-deny. Only a verified public post is listed; every other place type,
+// and every inherited name, is refused before anything is read or written, until that type has its own public probe and server guard.
+test('a place type that has no public probe takes no comment: refused before any lookup or write',async()=>{
+ for(const [type,id] of [['number','358'],['topic','1237'],['book','ahavat-torah'],['journey','x#st-1'],['constructor','1'],['toString','1'],['__proto__','1'],['life','1'],['post','0'],['post','51 47'],['post','12345678901']]){
+  const w=worker({role:'user',fetchAction:postsFetch([{id:Number(id)||1}])});
+  const r=await w.request('/rest/v1/rpc/add_contribution',{body:{...communityBody,p_target_type:type,p_target_id:id}});
+  assert.equal(r.status,403,type+':'+id);
+  assert.ok(!w.calls.some(req=>req.url.endsWith('/add_contribution')),'no write for '+type);
+  assert.ok(!w.calls.some(req=>req.url.startsWith(API+'/rest/v1/posts?')),'no lookup for '+type);
+ }
+});
 test('a post that is not public, missing or ambiguous takes no comment, and nothing is written',async()=>{
  for(const rows of [[],[{id:5144},{id:5144}],[{id:7}]]){
   const w=worker({role:'user',fetchAction:postsFetch(rows)});

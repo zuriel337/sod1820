@@ -47,7 +47,7 @@ export default function CommunityRoyalTour4() {
     </header>
 
     <nav className="t4-alts" aria-label="שלוש חלופות עיצוב">
-      {ALTS.map(a => <button key={a.id} type="button" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
+      {ALTS.map(a => <button key={a.id} type="button" className="r29-chip" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
     </nav>
     <p className="t4-ask">{ALTS.find(a => a.id === alt).ask}</p>
 
@@ -56,7 +56,7 @@ export default function CommunityRoyalTour4() {
     </nav>
 
     {room === "front" && <div className="t3-site t4-site">
-      <button type="button" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
+      <button type="button" className="r29-chip" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
     </div>}
 
     <main className="t4-main" id="rt-main" key={alt + room}>

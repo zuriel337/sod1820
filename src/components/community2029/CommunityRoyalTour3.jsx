@@ -56,7 +56,7 @@ export default function CommunityRoyalTour3() {
     </header>
 
     <nav className="t3-looks" aria-label="שלוש חלופות עיצוב">
-      {LOOKS.map(l => <button key={l.id} type="button" aria-pressed={l.id === look} onClick={() => patch(n => n.set("look", l.id))}><b>{l.label}</b></button>)}
+      {LOOKS.map(l => <button key={l.id} type="button" className="r29-chip" aria-pressed={l.id === look} onClick={() => patch(n => n.set("look", l.id))}><b>{l.label}</b></button>)}
     </nav>
 
     <nav className="rt-chapters t3-rooms" aria-label="חדרי הקהילה">
@@ -64,7 +64,7 @@ export default function CommunityRoyalTour3() {
     </nav>
 
     {hasSiteRoom && <div className="t3-site">
-      <button type="button" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
+      <button type="button" className="r29-chip" role="switch" aria-checked={showSite} onClick={() => patch(n => (showSite ? n.set("site", "0") : n.delete("site")))}><i aria-hidden="true" /><span>פרסומי האתר</span><b>{showSite ? "מוצגים" : "מוסתרים"}</b></button>
     </div>}
 
     {(room === "community" || room === "square" || room === "researcher") && <Crown place={room} metrics={metrics} slug={slug} onOpen={() => setSheet("rhythm")} />}
