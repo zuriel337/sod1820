@@ -121,7 +121,7 @@ await build({ entryPoints: ["src/components/experience2029/MorePanel2029.jsx"], 
     name: "resolved-feature-state-fixture",
     setup(plugin) {
       plugin.onResolve({ filter: /featureState\.js$/ }, () => ({ path: "feature-state", namespace: "fixture" }));
-      plugin.onLoad({ filter: /feature-state/, namespace: "fixture" }, () => ({ contents: "export const useFeatureState = () => ({ loading: false, allowed: true, publicState: 'closed' }); export const useSiteFlag = useFeatureState; export const useLiveLocks = () => null; export const resolveFeatureState = useFeatureState;" }));
+      plugin.onLoad({ filter: /feature-state/, namespace: "fixture" }, () => ({ contents: "export const learnSiteFlags = () => {}; export const useFeatureState = () => ({ loading: false, allowed: true, publicState: 'closed' }); export const useSiteFlag = useFeatureState; export const useLiveLocks = () => null; export const resolveFeatureState = useFeatureState;" }));
     },
   }] });
 const { default: MorePanel2029 } = await import(pathToFileURL(royalOut));

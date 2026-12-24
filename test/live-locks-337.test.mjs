@@ -18,7 +18,8 @@ await build({
   stdin: { contents: `
     import React from "react";
     import { useFeatureState, learnSiteFlags } from "./src/lib/featureState.js";
-    import { closedAreaFlag, publicReleaseLock, useLockRefreshOnReturn } from "./src/lib/closedAreas2029.js";
+    import { closedAreaFlag, publicReleaseLock } from "./src/lib/closedAreas2029.js";
+    import { useLockRefreshOnReturn } from "./src/lib/lockRefresh2029.js";
     import { razielSiteLinkState } from "./src/lib/research/razielSessionRequest2029.js";
     export { learnSiteFlags, publicReleaseLock, closedAreaFlag, razielSiteLinkState, useFeatureState, useLockRefreshOnReturn, React };
     export { createRoot } from "react-dom/client";
