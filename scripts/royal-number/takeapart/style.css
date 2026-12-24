@@ -1,0 +1,41 @@
+/* the drafting bench of forms/style.css, with six take-aparts instead of three worlds */
+.methods{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.methods button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 6px}
+.methods b{font:800 19px/1.25 Rubik,sans-serif}
+.methods span{font-size:14px;line-height:1.35}
+main{min-height:860px}
+.ex-num.long{font-size:34px!important}
+.play{min-height:44px}
+.stage{height:600px}
+.tags{pointer-events:none}
+button.tag{pointer-events:auto;cursor:pointer;min-height:44px;min-width:44px;border:0}
+.tag.slab{background:transparent;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:2px 6px;min-width:96px;min-height:46px}
+.tag.slab[hidden]{display:none}
+.tag.slab small{font-size:14px;font-weight:600}
+.tag.slab b{font:800 20px/1.2 Rubik,sans-serif}
+.tag.slab.amber{color:#2a1a00}
+.tag.up{border-color:#c47d14;border-width:2px}
+.tag.down{border-color:#10848c;border-width:2px}
+.tag.total{font-size:18px;background:#16294f;color:#fff;border-color:#16294f}
+.chip.gone{opacity:.45;text-decoration:line-through;border-style:dashed}
+.sum.gold{color:#8a5a00}.sum.sea{color:#0b6a70}
+.ledger:empty{display:none}
+@media(max-width:900px){.methods{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.methods span{display:none}.methods b{font-size:16px}}
+
+/* fixed rows: nothing above the model may move when a number, a label or a font changes */
+.methods button{height:64px;overflow:hidden}
+.methods b{white-space:nowrap}
+.ex-head{display:grid;grid-template-columns:320px minmax(0,auto) auto minmax(180px,1fr);grid-template-areas:"big seg play slide";align-items:center;gap:8px 16px;min-height:96px}
+.ex-head .big{grid-area:big;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;height:96px;overflow:hidden}
+.ex-head .big output{font-size:52px;line-height:1.15;white-space:nowrap}
+.ex-head .big span{font-size:15px;line-height:1.3;white-space:normal}
+.ex-head .seg{grid-area:seg;min-height:44px}
+.ex-head .play{grid-area:play;white-space:nowrap}
+.ex-head .slide{grid-area:slide}
+.stage{contain:layout}
+@media(max-width:1100px){
+  .ex-head{grid-template-columns:auto 1fr;grid-template-areas:"big big" "seg seg" "play slide"}
+  .ex-head .seg{min-height:94px;align-content:flex-start}
+  .methods button{height:48px}
+}

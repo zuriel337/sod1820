@@ -19,7 +19,7 @@ export function canvasSize(renderer, stage, camera) {
 export function tags(host) {
   const v = new THREE.Vector3();
   return {
-    add(cls) { const el = document.createElement("span"); el.className = cls; host.appendChild(el); return el; },
+    add(cls, tag = "span") { const el = document.createElement(tag); el.className = cls; if (tag === "button") el.type = "button"; host.appendChild(el); return el; },
     clear() { host.textContent = ""; },
     place(el, point, camera, W, H) {
       v.copy(point).project(camera);
