@@ -40,7 +40,9 @@ const from = (...paths) => `:is(${paths.map(path => `[data-at^="${path}"]`).join
 const HALL = from('/heichal', '/2029/heichal'), SOUL = from('/books', '/login', '/map', '/community', '/study', '/2029/community', '/2029/books');
 const QUIET = ':is([data-at="/"],[data-at="/2029"],[data-at="/gematria"],[data-at="/community/chat"])';
 const HOME = ':is([data-at="/"],[data-at="/2029"])';
-const waiting = at => `body:has(#root>.sod29-opening${at || ''})`;
+// The frame waits for the page's address: a paint that falls between the opening shell and its address used to draw the common bar first and
+// then move the strip to the tall one (measured 0.0079 at 320). Without scripts no address ever comes, and the common bar is drawn at once.
+const waiting = at => `body:has(#root>.sod29-opening${at || '[data-at]'})`;
 
 // The page's own first words (public-reading-deploy/first-words.js), dressed as the head of a room. The words themselves, their markup and their
 // links are the server's and are not touched here: the same text is read by a person and by a search engine, only drawn like the room it opens.
@@ -71,6 +73,7 @@ export function royalFirstFrameStyle2029() {
     `${preset === 'dark' ? 'html' : `html[data-theme-2029="${preset}"]`}{${Object.entries(t).map(([name, value]) => `--rf-${name}:${value}`).join(';')};${SKIES[preset].map((sky, i) => `--rf-sky${i}:url(data:image/webp;base64,${sky})`).join(';')}}`).join('');
   const opening = ':is(html,html[data-theme-2029]) body .sod29-opening';
   const f = '.sod29-first-frame', a = 'html body .sod29-opening-actions';
+  const common = page => `${page}{--ff-sky:var(--rf-sky3);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}${page}>.r29-site-backdrop{background:var(--ff-sky) center/100% 100% no-repeat}${page}>${f}{display:block}@media(min-width:981px){${page}{--ff-rail:72px}}`;
   return `<style data-royal-first-frame>${tokens}
 html,html body,html .r29-site-backdrop.r29-site-backdrop{background:var(--rf-base)}
 ${opening}{--o-bar:var(--reading-bar);--o-crown:var(--reading-crown);--o-reserve:calc(var(--reading-reserve) - var(--reading-bar));--o-glass:transparent;color:var(--rf-fg)}
@@ -79,10 +82,8 @@ ${opening}-bar{box-shadow:none;background:linear-gradient(var(--rf-frame),color-
 ${opening}-crown img{inset-block-start:calc((var(--o-bar) - var(--o-crown))/2);filter:drop-shadow(0 2px 5px #09042d80)}
 html body .sod29-header-crown>img{background:url(/brand/2029/canonical-lockup-128.webp) center/contain no-repeat;animation:ff-crown 0s 6s forwards}@keyframes ff-crown{to{background-image:none}}
 ${PICTURES.map((picture, i) => `html #root .sod29-root.royal-shell[data-illumination="${i}"] .wings .vista{background:var(--sky) center top/100% 100% no-repeat,url(data:image/webp;base64,${picture}) center top/100% 100% no-repeat}`).join('')}
-${waiting()}{--ff-sky:var(--rf-sky3);--ff-h:var(--reading-bar);--ff-top:calc((var(--ff-h) - 44px)/2);--ff-rail:0px}
-${waiting()}>.r29-site-backdrop{background:var(--ff-sky) center/100% 100% no-repeat}
 ${f}{display:none;color:var(--rf-ink);font:500 13px/15px Rubik,'Sod Rubik Fallback',Arial,sans-serif;-webkit-tap-highlight-color:transparent}
-${waiting()}>${f}{display:block}
+${common(waiting())}@media(scripting:none){${common('body:has(#root>.sod29-opening)')}}
 ${waiting(TALL)}{--ff-h:106px;--ff-sky:var(--rf-sky0)}${waiting(HOME)}{--ff-top:6px}${waiting(HALL)}{--ff-sky:var(--rf-sky1)}${waiting(SOUL)}{--ff-sky:var(--rf-sky2)}
 ${waiting(QUIET)}>.r29-site-backdrop{background:radial-gradient(ellipse 74% 460px at 50% 0,rgb(var(--rf-glow)/.55),transparent),var(--rf-base)}
 ${waiting('[data-at="/community/chat"]')}>.r29-site-backdrop{background:var(--rf-chat)}
@@ -118,7 +119,7 @@ ${a} .ff-panel :is(nav,form){position:static;inline-size:auto;padding:0;border:0
 ${a} .ff-panel nav{display:grid;grid-template-columns:1fr 1fr;margin-block-end:8px}
 ${a} input{background:var(--rf-tile);border-color:var(--rf-line)}${a} button{border:1px solid rgb(var(--rf-brow)/.56);border-radius:12px;padding-inline:14px;background:none;color:var(--rf-gold);font:inherit;cursor:pointer}
 @media(min-width:621px){.ff-end .ff-find{display:grid}}
-@media(min-width:981px){${waiting()}{--ff-rail:72px}.ff-rail{display:block}${a} details{top:4px!important;right:11px}${a} summary{min-inline-size:56px;min-block-size:56px;border-radius:50%;color:rgb(var(--rf-brow))}html:not([data-theme-2029="light"],[data-theme-2029="parchment"]) body .sod29-opening-actions summary{background:color-mix(in srgb,var(--rf-tool) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rf-line)}}
+@media(min-width:981px){.ff-rail{display:block}${a} details{top:4px!important;right:11px}${a} summary{min-inline-size:56px;min-block-size:56px;border-radius:50%;color:rgb(var(--rf-brow))}html:not([data-theme-2029="light"],[data-theme-2029="parchment"]) body .sod29-opening-actions summary{background:color-mix(in srgb,var(--rf-tool) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rf-line)}}
 @media(min-width:1051px){${waiting(HOME)}{--ff-top:11px}.ff-strip{left:50%}.ff-end{left:12px;gap:4px}.ff-end .ff-login{width:131px;border-radius:99px;border:1px solid #d4af3761;background:#f9ba3f1f;justify-items:start;padding-inline-start:77px}.ff-login .ff-face{width:38px;height:38px;border-color:#d4af3761}.ff-end .ff-find{margin-inline-start:2px}}
 @media(min-width:1251px){.ff-end .ff-show{display:flex;align-items:center;gap:6px;width:auto}.ff-show em{display:inline!important}}
 .ff-show em{display:none;font-style:normal}
