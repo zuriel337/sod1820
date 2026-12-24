@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { DESIGN_V2_PALETTES } from "../src/lib/palette2029.js";
+import { DESIGN_V2_PALETTES, royalRoomVars } from "../src/lib/palette2029.js";
 import { findingColorChoices, projectFindingColor } from "../src/components/experience2029/elsFindingColors2029.js";
 
 // Design V2 §4: the same semantic roles in Day, Parchment and Night.
@@ -27,6 +27,15 @@ const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 for (const role of ["accentText", "accentSecondary", "accentDiscovery", "ink", "inkSoft"]) assert.ok(ratio(night[role], night.card) >= 4.5, `${role} on Night card`);
 assert.ok(ratio(night.onAccent, "#315DD5") >= 4.5, "white on the royal-blue action fill");
+
+// The royal room roles (ZURIEL 23.12.2026): the books' night blue and lamp gold, one value per preset, readable as text in all three.
+const ROOM = { light: ["#EEF2F9", "#955600", "#FFFFFF"], parchment: ["#F0E0BD", "#8D4F00", "#FFF8E8"], dark: ["#0D1546", "#F2C868", "#1A1440"] };
+for (const [preset, [ground, gold, onGold]] of Object.entries(ROOM)) {
+  const p = DESIGN_V2_PALETTES[preset]; assert.deepEqual([p.royalGround, p.royalGold, p.onRoyalGold], [ground, gold, onGold], preset);
+  assert.deepEqual(royalRoomVars(p), { "--royal-ground": ground, "--royal-gold": gold, "--royal-on-gold": onGold });
+  assert.ok(ratio(gold, ground) >= 4.5, `${preset}: gold on the royal ground`); assert.ok(ratio(onGold, gold) >= 4.5, `${preset}: text on the royal gold`);
+  for (const role of ["ink", "inkSoft", "accentText", "accentDiscovery", "focusRing"]) assert.ok(ratio(p[role], ground) >= 4.5, `${preset}: ${role} on the royal ground`);
+}
 
 // Finding colors saved with the former Night role values keep exactly the slots they had.
 const choices = findingColorChoices(night);
