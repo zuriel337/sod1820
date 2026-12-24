@@ -19,7 +19,7 @@ function Picks({ docs, view, stage, first = FIRST }) {
 }
 
 /** עלות השחר: קריאה אחת מלמעלה למטה. מתחילים בלילה, במה שמוסתר בין האותיות, והדף מאיר ככל שמתקדמים בו.
- *  שלושה זמנים נפרדים: האסנס (פרקים וגימטריות בלי שנה), העת הזאת, והאוצר ההיסטורי. טופיק שעוד לא נכתבו לו פרקים מוצג עם הנבחרים שלו. */
+ *  נפרדים זה מזה: האסנס (פרקים וגימטריות בלי שנה), העת הזאת, אוצר התיעודים, וגימטריות של שנים אחרות. טופיק שעוד לא נכתבו לו פרקים מוצג עם הנבחרים שלו. */
 export function TopicDawn2029({ view, stage, hrefFor, year, change }) {
   const { essence, now, history } = view.places;
   if (!essence.length) return <DawnPlain view={view} stage={stage} hrefFor={hrefFor} year={year} change={change} />;
@@ -36,12 +36,15 @@ export function TopicDawn2029({ view, stage, hrefFor, year, change }) {
         {now.length > 0 && <Picks docs={now} view={view} stage={stage} first={2} />}
         {view.thisTime.length > 0 ? <Newest view={view} stage={stage} items={view.thisTime} limit={8} anchor={(doc) => fresh.includes(doc)} /> : <p className="tl29-none">השנה עוד לא נוסף כאן חומר. מה שיאושר יופיע לבד.</p>}
       </Part>
-      <Part name="history" title="האוצר ההיסטורי">
-        <p className="tl29-note">תיעודים וגימטריות של שנים אחרות, כפי שנכתבו בזמנם.</p>
+      {history.length > 0 && <Part name="history" title="אוצר התיעודים">
+        <p className="tl29-note">התאריך הוא של התיעוד. הוא אינו הופך את הגימטריה שבו לשייכת לאותה שנה.</p>
         <Picks docs={history} view={view} stage={stage} first={2} />
+      </Part>}
+      {(view.years.length > 0 || view.written.other.length > 0) && <Part name="years" title="גימטריות של שנים אחרות">
+        <p className="tl29-note">ביטויים שתלויים בשנה מסוימת, בעבר או בעתיד.</p>
         <YearPhrases view={view} year={year} change={change} open />
         {(view.written.other.length > 0 || view.card.findings.caveat) && <div className="tl29-findings"><OlderFindings view={view} />{view.card.findings.caveat && <p className="tl29-note">{view.card.findings.caveat}</p>}</div>}
-      </Part>
+      </Part>}
       <Part name="records" title="כל התיעודים"><Records view={view} stage={stage} hrefFor={hrefFor} skip={[...view.chosen, ...fresh]} /></Part>
       <DawnEnd view={view} stage={stage} hrefFor={hrefFor} />
     </div>

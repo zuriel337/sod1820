@@ -119,6 +119,13 @@
 .tl29-ways li>span{font-size:14px;color:var(--s29-muted)}
 .tl29-ways .tl29-value{display:grid;place-items:center;min-height:44px;min-width:44px;font:700 clamp(21px,5.4vw,34px)/1 var(--s29-font-numeric)}
 .tl29-ways b{font:600 clamp(14px,3.8vw,18px)/1.3 var(--s29-font-ui);color:var(--s29-ink)}
+.tl29-ways li small{padding:2px 5px 0;font:400 14px/1.35 var(--s29-font-body);color:var(--s29-muted)}
+.tl29-meet{display:grid;gap:16px;margin:26px auto 14px;text-align:center}
+.tl29-meet dt{font:600 clamp(17px,2.2vw,20px)/1.4 var(--s29-font-ui)}
+.tl29-meet dt small{display:block;margin-bottom:6px;font:400 14px/1.4 var(--s29-font-body);color:var(--s29-muted)}
+.tl29-meet dt [data-gem-operand]{display:inline-block;padding-block:9px}
+.tl29-meet dt .tl29-value{display:inline-block;min-height:0;padding-block:9px;font:inherit}
+.tl29-meet dd{margin:0 auto;max-width:34ch;font-size:clamp(16px,1.8vw,17.5px);line-height:1.6;text-wrap:balance}
 /* פרק באסנס: חישוב, קריאה ותיעוד, זה אחר זה ובשמם */
 .tl29-part h4{margin:0 0 4px;font:600 14.5px/1.4 var(--s29-font-ui);color:var(--s29-muted);text-align:center}
 .tl29-chapter>h4{margin:26px 0 14px}
@@ -130,6 +137,7 @@
 .tl29-sums li{font:600 clamp(17px,2.2vw,20px)/1.4 var(--s29-font-ui)}
 .tl29-sums :is([data-gem-operand],.tl29-value){display:inline-block;padding-block:9px}
 .tl29-sums small{font:400 14px/1.4 var(--s29-font-body);color:var(--s29-muted)}
+.tl29-said .tl29-sums small{display:block;margin:-6px 0 8px}
 .tl29-sums.is-now{margin-bottom:12px}
 .tl29-next{margin:20px 0 0;text-align:center;color:var(--s29-muted);font-size:15px}
 .tl29-next .tl29-value{display:inline-block;padding:11px 4px;font:700 20px/1 var(--s29-font-numeric)}
@@ -210,7 +218,6 @@
 .tl29-chips label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
 .tl29-chips input{width:20px;height:20px;accent-color:var(--r29-gold)}
 .tl29-link{display:flex;gap:8px;max-width:340px}
-.tl29-link.is-year{display:grid;grid-template-columns:minmax(0,1fr) 118px auto;max-width:none}
 .tl29-dated{margin:0;padding:0;list-style:none}
 .tl29-dated li{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:44px;font-size:15px}
 .tl29-dated span{color:var(--s29-muted)}
@@ -223,6 +230,7 @@
   .tl29-part{margin-top:76px}
   .tl29-uploaded{grid-column:1/-1;margin-top:-26px;text-align:center}
   .tl29-second{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+  .tl29-meet{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
   .tl29-said{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start}
   .tl29-wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 28px}
   .tl29-wall figure{min-height:260px}

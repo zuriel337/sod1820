@@ -32,13 +32,13 @@ export default function TopicLive2029({ slug, filters, at, hrefFor, change, stag
   const view = useMemo(() => {
     if (!card) return null;
     // נצחי והעת הזאת בתצוגה המרכזית, שנים אחרות בנפרד. אותה חלוקה לביטויים ולממצאים הכתובים של הכרטיס.
-    const now = currentYears2029(), { mode, assigned } = card.findings.years || {}, options = { mode, assigned, now };
-    const phrases = shownByTime2029(live.phrases, options), lead = new Set(phrases.main.filter(({ time }) => time.kind === "now").map(({ phrase }) => phrase)), written = shownByTime2029((card.findings.bullets || []).map((text) => ({ text, phrase: text.split(" = ")[0] })), options);
+    const now = currentYears2029(), { mode } = card.findings.years || {}, options = { mode, now };
+    const phrases = shownByTime2029(live.phrases, options), written = shownByTime2029((card.findings.bullets || []).map((text) => ({ text, phrase: text.split(" = ")[0] })), options);
     const chosen = topicChosen2029(records, card.image_ids), newest = topicNewest2029({ ...live, phrases: phrases.main });
     return { ...live, card, name: topicShortName2029(card.title), opening: card.findings.opening || null, journey: proposal?.journey, chosen, newest, now, all: live.phrases,
       phrases: phrases.main, years: phrases.years, held: phrases.held, written: { main: written.main, other: written.years.flatMap((one) => one.items) },
       thisYear: phrases.main.filter((one, i, list) => one.time.kind === "now" && list.findIndex(({ phrase }) => phrase === one.phrase) === i), // ביטוי פעם אחת, בשיטה הראשונה שלו
-      thisTime: newest.filter(({ kind, item, date }) => dateIsNow2029(date, now) && !(kind === "phrase" && lead.has(item.phrase))), places: topicPlaces2029(chosen, card.findings.chapters, (iso) => dateIsNow2029(iso, now)),
+      thisTime: newest.filter(({ kind, date }) => kind !== "phrase" && dateIsNow2029(date, now)) /* ביטוי שייך לעת הזאת לפי השנה שלו, ולא לפי יום הרישום */, places: topicPlaces2029(chosen, card.findings.chapters, (iso) => dateIsNow2029(iso, now)),
       people: topicResearchers2029({ phrases: live.phrases, profiles: live.profiles, records }) };
   }, [live, card, records, rows, proposal]);
   if (!live) return <p className="r29-status tr29-status" role="status" data-world-return-pending>קורא את הטופיק ואת כל מה שקשור אליו…</p>;

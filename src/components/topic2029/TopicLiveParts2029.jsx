@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { topicHref2029, treasuryChosen2029 } from "../../lib/research/realityTreasury2029.js";
-import { methodLabel } from "../../lib/gematria.js";
+import { METHODS, methodLabel } from "../../lib/gematria.js";
 import { publicAuthorName } from "../../lib/publicIdentity.js";
 import { topicLetters2029, topicPhraseGroups2029, topicRecordTitle2029, topicUploaded2029 } from "../../lib/research/topicLive2029.js";
 import { GemExpression2029 } from "../experience2029/GemOperand2029.jsx";
@@ -59,29 +59,36 @@ export function Findings({ view }) {
 /** הממצאים הכתובים של הכרטיס שתלויים בשנה אחרת */
 export const OlderFindings = ({ view }) => view.written.other.length > 0 && <ul className="is-older" aria-label="ממצאים כתובים משנים אחרות">{view.written.other.map(({ text, time }) => <li key={text}><ResearchText2029 text={text} numbers={view.card.numbers || []} sum /> <YearMark2029 time={time} /></li>)}</ul>;
 
+const HOW = (method) => METHODS.find(({ key }) => methodLabel(key) === method)?.sub; // הגדרת החישוב, מהמנוע הקיים
 /** משמעות השיטות: חישוב מאומת, ומתחתיו המשמעות, שהיא פרשנות וחתומה בשם */
 export function Methods({ view }) {
   const { methods } = view.card.findings;
   if (!methods?.rows?.length) return null;
   return (
     <section className="tl29-ways" aria-label="משמעות השיטות">
-      <ul>{methods.rows.map(([method, value, means]) => <li key={method}><span>{method}</span><NumberLink2029 className="tl29-value" value={value} phrase={methods.phrase} method={method} /><b>{means}</b></li>)}</ul>
-      <p className="tl29-note">ארבע שיטות על המילה {methods.phrase}. המספרים חושבו במנוע. המשמעות היא קריאה מחקרית של {publicAuthorName(methods.by)}.</p>
+      <ul>{methods.rows.map(([method, value, means]) => <li key={method}><span>{method}</span><NumberLink2029 className="tl29-value" value={value} phrase={methods.phrase} method={method} /><b>{means}</b><small>{HOW(method)}</small></li>)}</ul>
+      {methods.meet?.length > 0 && <dl className="tl29-meet">{methods.meet.map((one) => <div key={one.phrase}><dt><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{one.method}, שורש {one.root}</small></dt><dd>{one.says}</dd></div>)}</dl>}
+      <p className="tl29-note">המספרים חושבו במנוע. משמעות השיטות היא תיאוריה מחקרית של {publicAuthorName(methods.by)}, ולא חוק מתמטי מוכח.</p>
     </section>
   );
 }
 
-const Sum = ({ one }) => <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{[one.method, one.credit, one.draft && "טיוטה פנימית, טרם אושר"].filter(Boolean).join(", ")}</small></li>;
+// הקרדיט והמצב נקראים מהמאגר: ביטוי שהתפרסם מאבד את הסימון "ממתין" בלי עריכה
+const Sum = ({ one, view }) => {
+  const known = view.all.find(({ phrase, method }) => phrase === one.phrase && methodLabel(method) === one.method);
+  const small = [one.method, one.credit || known?.credit, !known && (one.from || "ממתין לפרסום"), one.by && publicAuthorName(one.by)].filter(Boolean).join(", ");
+  return <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{small}</small></li>;
+};
 /** פרק באסנס: החישוב, הקריאה והתיעודים, כל אחד בנפרד ובשמו */
 export const Chapter = ({ chapter, view, stage, eager }) => (
   <Part name={chapter.key} title={chapter.title} className="tl29-chapter">
     {chapter.verse && <p className="tl29-verse">{chapter.verse.text}<small>{chapter.verse.ref}</small></p>}
     <div className="tl29-said">
-      {chapter.calcs?.length > 0 && <div><h4>החישוב</h4><ul className="tl29-sums">{chapter.calcs.map((one) => <Sum key={one.phrase} one={one} />)}</ul></div>}
+      {chapter.calcs?.length > 0 && <div><h4>החישוב</h4><ul className="tl29-sums">{chapter.calcs.map((one) => <Sum key={one.phrase} one={one} view={view} />)}</ul></div>}
       {chapter.reading && <div><h4>הקריאה</h4><p>{chapter.reading}</p></div>}
     </div>
     {chapter.docs.length > 0 && <><h4>{chapter.docs.length === 1 ? "התיעוד" : "התיעודים"}</h4>{chapter.docs.map((doc, i) => <Chosen key={doc.id} doc={doc} view={view} stage={stage} eager={eager && i === 0} />)}</>}
-    {chapter.next && <p className="tl29-next">השער הבא: <NumberLink2029 className="tl29-value" value={chapter.next.value} phrase={chapter.next.phrase} method={chapter.next.method} />, ה{chapter.next.method} של אותו ביטוי</p>}
+    {chapter.next && <p className="tl29-next">שער המשך: <GemExpression2029 phrase={chapter.next.phrase} value={chapter.next.value} method={chapter.next.method} /> = <NumberLink2029 className="tl29-value" value={chapter.next.value} phrase={chapter.next.phrase} method={chapter.next.method} /> <small>{chapter.next.method}</small></p>}
   </Part>
 );
 
@@ -139,7 +146,7 @@ const PhraseRow = ({ one, method = false }) => {
   return <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /><NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} />{(small || marked) && <small>{small}{small && marked && " "}<YearMark2029 time={one.time} /></small>}</li>;
 };
 
-/** גימטריות משנים אחרות. open = הרשימה פתוחה גם לפני שבחרו שנה (באוצר ההיסטורי); במקום אחר היא נפתחת בבחירה. */
+/** גימטריות משנים אחרות. open = הרשימה פתוחה גם לפני שבחרו שנה (בחלק של השנים האחרות); במקום אחר היא נפתחת בבחירה. */
 export function YearPhrases({ view, year, change, open = false, step = 8 }) {
   const [all, setAll] = useState(false), group = view.years.find((one) => one.key === year), items = group ? group.items : open ? view.years.flatMap((one) => one.items) : [];
   if (!view.years.length) return null;

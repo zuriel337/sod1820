@@ -42,12 +42,13 @@ test("the group moves by itself when the year turns, each calendar by its own ye
   assert.deepEqual([kind("יבוא בהתשפז", newYear), kind("יבוא בהתשפח", newYear), gematriaTime2029("יבוא בהתשפז", { now: newYear }).ahead], ["other", "now", false]);
 });
 
-test("an editor may date a phrase that has no written year; the choice is a year, so it ages by itself", () => {
-  const assigned = { [phraseKey2029("אתר הגרעין בפורדו")]: { calendar: "gregorian", year: 2025, source: "פוסט, 13.6.2025" }, [phraseKey2029("מבצע ״שאגת הארי״")]: { calendar: "gregorian", year: 2026 }, [phraseKey2029("סוד תשפד")]: "timeless" };
-  assert.deepEqual(gematriaTime2029("אתר הגרעין בפורדו", { now: NOW, assigned }), { kind: "other", year: assigned[phraseKey2029("אתר הגרעין בפורדו")], label: "2025", ahead: false, source: "פוסט, 13.6.2025" });
-  assert.equal(gematriaTime2029("מבצע שאגת הארי", { now: NOW, assigned }).kind, "now");
-  assert.equal(gematriaTime2029("מבצע שאגת הארי", { now: { hebrew: 5787, gregorian: 2027 }, assigned }).kind, "other");
-  assert.equal(gematriaTime2029("סוד תשפד", { now: NOW, assigned }).kind, "timeless");
+test("an event phrase ages by itself, and only the phrase decides: no topic, editor or picture date may set its year", () => {
+  assert.deepEqual([gematriaTime2029("אתר הגרעין בפורדו", { now: NOW }).kind, gematriaTime2029("אתר הגרעין בפורדו", { now: NOW }).label], ["other", "2025"]);
+  assert.equal(gematriaTime2029("מבצע ״שאגת הארי״", { now: NOW }).kind, "now");
+  assert.equal(gematriaTime2029("מבצע שאגת הארי", { now: { hebrew: 5787, gregorian: 2027 } }).kind, "other");
+  const old = [{ phrase: "התגלות", date: "2020-05-24", occurred_at: "2020-05-24" }];
+  assert.equal(splitByTime2029(old, { now: NOW }).timeless.length, 1);
+  assert.equal(gematriaTime2029("התגלות", { now: NOW, assigned: { [phraseKey2029("התגלות")]: { calendar: "gregorian", year: 2020 } } }).kind, "timeless");
 });
 
 test("split: timeless and this time stay in front, every other year is kept, newest first, and no item is lost", () => {

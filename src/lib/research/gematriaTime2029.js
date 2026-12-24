@@ -80,31 +80,31 @@ export function writtenYears2029(phrase) {
   return found.filter((one, i) => found.findIndex((other) => other.year === one.year) === i);
 }
 
-/** מפתח של ביטוי לשיוך ידני: בלי ניקוד, פיסוק וסימנים */
+/** מפתח של ביטוי: בלי ניקוד, פיסוק וסימנים */
 export const phraseKey2029 = (phrase) => String(phrase ?? "").normalize("NFKD").replace(/[\u0591-\u05C7]/gu, "").replace(/[^\p{L}\d ]/gu, "").replace(/\s+/gu, " ").trim();
 
-// ביטויים על אירוע שאין בהם שנה כתובה, אבל יש תיעוד שמתארך אותם. השנה היא של המקור, והיא כתובה לידו. אחרי אישור מקומה ברשומת הביטוי עצמה.
+// ביטויים שמדברים על אירוע של שנה אחת, בלי שהשנה כתובה בהם. התלות היא באירוע שהביטוי מתאר, ולעולם לא בשנה שבה צולמה או הועלתה תמונה.
+// הרשימה אחת לכל האתר, ולא לטופיק. אחרי אישור מקומה ברשומת הביטוי עצמה.
 const dated = (rows) => Object.freeze(Object.fromEntries(rows.map(([phrase, calendar, year, source]) => [phraseKey2029(phrase), Object.freeze({ phrase, calendar, year, source })])));
 export const DOCUMENTED_YEARS_2029 = dated([
-  ["נגיף קורונה תשובה דוד", "gregorian", 2020, "התיעוד מ־24.5.2020"],
-  ["אלוסטרה", "gregorian", 2020, "התיעוד מ־1.10.2020"],
-  ["אתר הגרעין בפורדו", "gregorian", 2025, "הפוסט מ־13.6.2025"],
-  ["גדעון איזנקוט ראש הממשלה", "gregorian", 2026, "הפוסט מ־12.12.2026"],
-  ["מבצע שאגת הארי", "gregorian", 2026, "הפוסט על שנת 2026"],
+  ["נגיף קורונה תשובה דוד", "gregorian", 2020, "מגפת הקורונה, 2020"],
+  ["אלוסטרה", "gregorian", 2020, "תרופה מימי הקורונה, 2020"],
+  ["אתר הגרעין בפורדו", "gregorian", 2025, "האירוע בפורדו, יוני 2025"],
+  ["גדעון איזנקוט ראש הממשלה", "gregorian", 2026, "אירועי דצמבר 2026"],
+  ["מבצע שאגת הארי", "gregorian", 2026, "המבצע משנת 2026"],
 ]);
 
-/** הזמן של ביטוי אחד. assigned = שיוך של עורך לביטוי שלא נכתבה בו שנה (או שנכתבה בטעות): "timeless", או שנה בלוח שלה.
- *  גם "העת הזאת" נשמרת כשנה, ולכן השיוך מתיישן מעצמו. */
-export function gematriaTime2029(phrase, { now = currentYears2029(), assigned = null } = {}) {
-  const key = phraseKey2029(phrase), choice = assigned?.[key] || DOCUMENTED_YEARS_2029[key], years = choice === "timeless" ? [] : choice?.year ? [choice] : writtenYears2029(phrase);
+/** הזמן של ביטוי אחד, מתוך הביטוי בלבד. טופיק, דף או תאריך של תמונה אינם קובעים אותו. גם "העת הזאת" היא שנה, ולכן היא מתחלפת מעצמה. */
+export function gematriaTime2029(phrase, { now = currentYears2029() } = {}) {
+  const choice = DOCUMENTED_YEARS_2029[phraseKey2029(phrase)], years = choice ? [choice] : writtenYears2029(phrase);
   if (!years.length) return { kind: "timeless", year: null };
   const current = years.find(({ calendar, year }) => year === now[calendar]), year = current || years[0];
   return { kind: current ? "now" : "other", year, label: yearLabel2029(year), ahead: !current && year.year > now[year.calendar], ...(choice?.source ? { source: choice.source } : {}) };
 }
 
 /** פיצול רשימה: מה שמוצג תמיד (נצחי והעת הזאת), והשאר לפי שנה, מהחדשה לישנה. כל פריט מקבל time, ושום פריט אינו נעלם. */
-export function splitByTime2029(items = [], { phraseOf = (one) => one.phrase, now = currentYears2029(), assigned = null } = {}) {
-  const all = items.map((item) => ({ item, time: gematriaTime2029(phraseOf(item), { now, assigned }) })), groups = new Map();
+export function splitByTime2029(items = [], { phraseOf = (one) => one.phrase, now = currentYears2029() } = {}) {
+  const all = items.map((item) => ({ item, time: gematriaTime2029(phraseOf(item), { now }) })), groups = new Map();
   for (const one of all) if (one.time.kind === "other") groups.set(one.time.year.year, [...(groups.get(one.time.year.year) || []), one]);
   const common = (year) => (year.calendar === "hebrew" ? year.year - 3760 : year.year); // סדר בלבד: שני לוחות על ציר אחד
   return {

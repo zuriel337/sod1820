@@ -87,7 +87,13 @@ test("proposal 1237, dawn: the methods and every chapter sum are exact, each of 
   for (const [method, stated] of findings.methods.rows) assert.equal(value(findings.methods.phrase, key(method)), stated, method);
   for (const chapter of findings.chapters) for (const one of [...chapter.calcs, chapter.next].filter(Boolean)) assert.equal(value(one.phrase, key(one.method)), one.value, one.phrase);
   for (const chapter of findings.chapters) for (const one of chapter.calcs) assert.equal(one.value, 1237, "הציר הוא 1237 בלבד");
-  assert.deepEqual(findings.chapters.flatMap(({ calcs }) => calcs).filter((one) => one.draft).map((one) => one.phrase), ["יהוה הנה מקום", "מתוקן בעץ הדעת"]);
+  const sums = findings.chapters.flatMap(({ calcs }) => calcs), by = (method) => sums.filter((one) => one.method === method).map((one) => one.phrase).sort();
+  assert.deepEqual(by("מסתתר"), ["התגלות", "מסרים של המשיח", "עלות השחר", "התחלת הגאולה"].sort());
+  assert.deepEqual(by("משולש"), ["יהוה הנה מקום", "הנה מקום יהוה"].sort());
+  assert.deepEqual(by("רגיל"), ["וראית את אחרי", "תיקון כל התיקונים", "מתוקן בעץ הדעת", "תורת הצופן", "משיח מוצפן בתורה", "יתנו לך כתר מלוכה"].sort());
+  for (const one of findings.methods.meet) assert.equal(value(one.phrase, key(one.method)), 1237, one.phrase);
+  assert.match(sums.find((one) => one.phrase === "הנה מקום יהוה").from, /לא סדר המילים בפסוק/u);
+  assert.equal(findings.chapters.at(-1).next.phrase, "התגלות משיח");
   assert.deepEqual(findings.chapters.map((one) => one.next?.value ?? null), [null, null, null, 1789]);
   assert.equal(value("מסרים של המשיח", "מילוי"), 2137);
   assert.deepEqual([numbers, findings.links.map((one) => one.value)], [[1237, 450], [450, 2137]]);

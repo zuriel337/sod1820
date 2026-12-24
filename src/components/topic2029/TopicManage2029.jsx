@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { parseCombination2029 } from "../../lib/research/realityTreasury2029.js";
 import { applyTopicDraft2029, moveTopicItem2029, topicDraftChanges2029 } from "../../lib/research/topicDraft2029.js";
-import { DOCUMENTED_YEARS_2029, gematriaTime2029, phraseKey2029, yearLabel2029 } from "../../lib/research/gematriaTime2029.js";
+import { gematriaTime2029 } from "../../lib/research/gematriaTime2029.js";
 import { topicRecordTitle2029 } from "../../lib/research/topicLive2029.js";
 import { picture } from "../research/RealityHallParts2029.jsx";
 import { topicLinks2029 } from "./TopicLiveParts2029.jsx";
@@ -10,25 +10,14 @@ import { topicLinks2029 } from "./TopicLiveParts2029.jsx";
 const MORE = 12;
 const MODES = [["apart", "בנפרד, לפי שנים"], ["together", "יחד עם כל הגימטריות"], ["hidden", "לא מוצגות בדף"]];
 
-/** שנים: איך מוצגות גימטריות של שנים אחרות, ושיוך של ביטוי שלא כתובה בו שנה. שום ביטוי אינו נמחק, ומי שהוסתר נשאר בחלונית המספר ובמאגר. */
+/** שנים: איך מוצגות גימטריות של שנים אחרות. השנה עצמה מגיעה מהמנגנון המשותף ואינה נקבעת בטופיק. שום ביטוי אינו נמחק, ומי שהוסתר נשאר בחלונית המספר ובמאגר. */
 function Years({ view, choices, findings }) {
-  const years = view.card.findings.years || {}, assigned = years.assigned || {}, [phrase, setPhrase] = useState(""), [year, setYear] = useState("");
-  const names = [...new Set(choices.map((one) => one.phrase))], time = (one) => gematriaTime2029(one, { now: view.now, assigned });
-  const set = (patch) => findings({ years: { ...years, ...patch } }), other = names.filter((one) => time(one).kind === "other").length;
-  const told = [...names.filter((one) => assigned[phraseKey2029(one)] || DOCUMENTED_YEARS_2029[phraseKey2029(one)])], n = Number(year);
-  const calendar = n >= 1900 && n < 2100 ? "gregorian" : n >= 5700 && n < 5900 ? "hebrew" : null;
-  const add = (event) => { event.preventDefault(); if (!phrase || (year && !calendar)) return; set({ assigned: { ...assigned, [phraseKey2029(phrase)]: year ? { phrase, calendar, year: n, source: "שיוך של מנהל" } : "timeless" } }); setPhrase(""); setYear(""); };
-  const drop = (one) => { const next = { ...assigned }; delete next[phraseKey2029(one)]; set({ assigned: next }); };
+  const years = view.card.findings.years || {}, other = [...new Set(choices.map((one) => one.phrase))].map((phrase) => ({ phrase, time: gematriaTime2029(phrase, { now: view.now }) })).filter(({ time }) => time.kind === "other");
   return (
     <fieldset><legend>שנים</legend>
-      <p className="tl29-note">השנה נקראת מהביטוי עצמו, והמעבר משנה לשנה קורה לבד. כרגע {other === 1 ? "ביטוי אחד שייך" : `${other} ביטויים שייכים`} לשנים אחרות.</p>
-      <div className="tl29-chips" role="radiogroup" aria-label="גימטריות משנים אחרות">{MODES.map(([key, name]) => <label key={key}><input type="radio" name="topic-years" checked={(years.mode || "apart") === key} onChange={() => set({ mode: key })} />{name}</label>)}</div>
-      {told.length > 0 && <ul className="tl29-dated">{told.map((one) => { const own = assigned[phraseKey2029(one)], at = time(one); return <li key={one}><b>{one}</b><span>{at.year ? yearLabel2029(at.year) : "בלי שנה"}, {own ? "שיוך שלך בטיוטה" : at.source}</span>{own && <button type="button" className="r29-btn is-quiet" onClick={() => drop(one)}>ביטול</button>}</li>; })}</ul>}
-      <form className="tl29-link is-year" onSubmit={add}>
-        <select className="r29-input" aria-label="ביטוי לשיוך" value={phrase} onChange={(event) => setPhrase(event.target.value)}><option value="">ביטוי שלא כתובה בו שנה</option>{names.map((one) => <option key={one} value={one}>{one}</option>)}</select>
-        <input className="r29-input" inputMode="numeric" value={year} onChange={(event) => setYear(event.target.value.trim())} placeholder="2025 או 5785" aria-label="שנה. שדה ריק פירושו בלי שנה" />
-        <button type="submit" className="r29-btn">שיוך</button>
-      </form>
+      <p className="tl29-note">השנה נקראת מהביטוי במנגנון אחד לכל האתר, ומתחלפת לבד. כאן בוחרים רק איך להציג. כרגע {other.length === 1 ? "ביטוי אחד שייך" : `${other.length} ביטויים שייכים`} לשנים אחרות.</p>
+      <div className="tl29-chips" role="radiogroup" aria-label="גימטריות משנים אחרות">{MODES.map(([key, name]) => <label key={key}><input type="radio" name="topic-years" checked={(years.mode || "apart") === key} onChange={() => findings({ years: { mode: key } })} />{name}</label>)}</div>
+      {other.length > 0 && <details><summary>אילו ביטויים</summary><ul className="tl29-dated">{other.map(({ phrase, time }) => <li key={phrase}><b>{phrase}</b><span>{time.source || time.label}</span></li>)}</ul></details>}
     </fieldset>
   );
 }
