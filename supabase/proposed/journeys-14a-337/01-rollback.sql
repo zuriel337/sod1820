@@ -20,6 +20,7 @@ drop function public.fn_research_path_restore_v1(uuid,integer,integer,text);
 drop function public.fn_research_path_save_revision_v1(uuid,jsonb,integer,text,jsonb,jsonb);
 drop function public.fn_research_path_write_v1(uuid,jsonb,integer,text,jsonb,jsonb);
 drop function public.fn_research_path_unpublish_v1(uuid,jsonb);
+drop function public.fn_research_path_look_v1(uuid,integer);
 drop function public.fn_research_path_place_v1(jsonb);
 drop function public.fn_research_path_public_open_v1();
 drop function public.fn_research_path_reused_key_v1(uuid,jsonb);

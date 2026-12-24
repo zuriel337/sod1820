@@ -6,6 +6,7 @@
 // This file is the second line: it never trusts a row without slug + group proof and re-redacts.
 import { publicPageShareUrl } from "../publicPostUrls.js";
 import { publicReadingPath } from "../publicReadingRelease2029.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 
 const clean = (v) => v == null ? "" : String(v).trim();
 export const APPROVED_GROUP_WRITERS = Object.freeze(['tzvi-opoc', 'yaniv-levi', 'shachar-kandro', 'shimon-haimov']);
@@ -194,7 +195,7 @@ export function groupRowToWorldUpdate(row, { community = false } = {}) {
     creatorHref: groupWriterProfileHref(slug),
     summary: null,
     stateLabel: GROUP_SOURCE_LABEL,
-    creator: clean(row.contributor_name) || clean(row.contributor_slug) || GROUP_UNKNOWN_WRITER,
+    creator: publicSpeakerName(clean(row.contributor_name) || clean(row.contributor_slug)) || GROUP_UNKNOWN_WRITER,
     creatorSlug: clean(row.contributor_slug),
     at: arrivalAt,
     arrivalAt,

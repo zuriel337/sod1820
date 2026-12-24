@@ -1,0 +1,5 @@
+-- Removes the runner only. Saved private candidates and scan_runs rows stay for review.
+\set ON_ERROR_STOP on
+begin;
+drop function if exists public.fn_research_bounded_scan_v1(boolean,integer[]);
+commit;

@@ -4,6 +4,7 @@ import { NOW_PUBLIC_CHANNELS_2029, publicChannelToSystemItem, publicNowMediaKind
 import { GROUP_SOURCE_CHANNELS, redactGroupText, groupRowToWorldUpdate, WORLD_GROUP_SOURCE_READER } from "../research/worldGroupSource.js";
 import { GROUP_REVIEW_ENTRY, REALITY, groupReviewLocation, groupFocus } from "./communityStreamLocation2029.js";
 import { channelUpdateOccurrenceId } from "../research/worldContributorSourceLocator.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // LAYERS (337, royal design period): data = the RPC readers and mappers in this file and communityHub2029.js; logic = eligibility,
 // selection, cursors, reply context, discussion subjects (no markup, no colour); view = CommunityGroupStream2029.jsx, which only
@@ -78,7 +79,7 @@ export function realityItem(row, now = Date.now()) {
   const media = kind ? {kind,url:item.mediaHref,thumbUrl:item.thumbUrl} : null;
   if (!media && !item.fullText) return null;
   // Published credit is a label, never a contributor lookup or a guessed signature.
-  const credit = redactGroupText(stripHtml(String(row.credit || row.speaker || "")),{maxLength:160});
+  const credit = redactGroupText(publicCreditName(stripHtml(String(row.credit || row.speaker || ""))),{maxLength:160});
   return {...item, media, creator:credit || item.sourceLabel, sourceGroupLabel:item.sourceLabel,
     stateLabel:"הודעת מקור מערוץ ציבורי · הקרדיט כפי שפורסם", expiresAt:row.expires_at || null};
 }

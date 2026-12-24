@@ -787,6 +787,7 @@ export default function HomeComposition2029({
 
 
 import {contentSeriesByKey as series337,contentSeriesKeysForPost as identities337} from '../../lib/research/contentSeries2029Identity.js';
+import { publicCreditName } from "../../lib/publicIdentity.js";
 function separate337(rows, gateHome) {
  if(!gateHome)return {homeFront:rows};
  const category=series337('dimension-five').membership.find(rule=>rule.field==='categories').value;
@@ -796,7 +797,7 @@ function separate337(rows, gateHome) {
   const id=String(row.id).replace(/^post:/,'');
   const official=row.seriesKey==='dimension-five'||identities337({...post,id}).includes('dimension-five');
   if(post.sourceKind!=='post'||(!official&&!post.categories?.includes(category)))homeFront.push(row);
-  else if(!official)category337.push({id,href:post.postHref||row.href,title:post.label||row.title,author:post.author,
+  else if(!official)category337.push({id,href:post.postHref||row.href,title:post.label||row.title,author:publicCreditName(post.author),
    publishedAt:post.sourcePublishedAt,imageUrl:post.thumbUrl,kind337:row.isVideo||post.categories.includes('וידאו')?'video':post.categories.includes('שמע')?'audio':'article',guest337:true});
  }
  return {homeFront,category337};

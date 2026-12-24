@@ -2,6 +2,7 @@ import { contributorHref } from "../supabase.js";
 import { getPublicResearchClient } from "../research/researchViewMode.js";
 import { approvedReturnHref } from "../../components/contributor2029/contributorLinkPolicy2029.js";
 import { publicWriterVisible } from "../userCenter/writerPersonal2029.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -33,7 +34,7 @@ export async function resolveCommunityWriter(authorKey, { client = getPublicRese
   if (visible.length !== 1) return null;
   const row = visible[0];
   const href = contributorHref(row);
-  return href ? { name: row.display_name || null, href, kind: row.kind || null, isWriter: WRITER_KINDS.includes(row.kind) } : null;
+  return href ? { name: publicSpeakerName(row.display_name) || null, href, kind: row.kind || null, isWriter: WRITER_KINDS.includes(row.kind) } : null;
 }
 
 // Writer-page link carrying an approved return target, so the writer page can offer a way back.

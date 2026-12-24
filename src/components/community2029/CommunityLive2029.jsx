@@ -56,6 +56,7 @@ import publicStats from "../../lib/community/communityPublicStats2029.json";
 import ShareActions from "../ShareActions.jsx";
 import { ReplyIcon2029, QuoteIcon2029 } from "./CommunityActionIcons2029.jsx";
 import { communityMessageShareUrl } from "../../lib/community/communityMessageShare.js";
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
 
 const sinceFormat = new Intl.DateTimeFormat("he-IL", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Jerusalem" });
 const compactMessages = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(publicStats.messages);
@@ -95,7 +96,7 @@ function LiveAuthor({ row, accountProfiles, formatDate, linkAuthor = true, portr
   const account = accountId ? accountProfiles[accountId] : null;
   // An account without a display name shows the reviewed name of its historical person (not its login name).
   const archiveProfile = accountId ? VERIFIED_ARCHIVE_PROFILES[`user:${accountId}`] : null;
-  const name = (archiveProfile?.preferredPublicName && archiveProfile.name) || account?.display_name || archiveProfile?.name || account?.username || row.authorName;
+  const name = publicSpeakerName((archiveProfile?.preferredPublicName && archiveProfile.name) || account?.display_name || archiveProfile?.name || account?.username || row.authorName);
   const isOnline = Boolean(accountId) && onlinePresenceHolder.current.has(accountId);
   const isStaff = Boolean(accountId) && staffIdsHolder.current.has(accountId) && archiveProfile?.showStaffBadge !== false;
   const isVerified = Boolean(accountId) && verifiedIdsHolder.current.has(accountId);
@@ -949,7 +950,7 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
     [publicWriterCard.contributions, "תרומות"],
     [publicWriterCard.signedPassages, "פרסומים עם קטע חתום"],
   ].filter(([count]) => count > 0).map(([count, label]) => `${countLabel(count)} ${label}`).join(" · ") : "";
-  const memberName = (baseline?.preferredPublicName && baseline.name) || publicWriterCard?.name || linkedAccount?.display_name || baseline?.name || linkedAccount?.username || profileRows[0]?.authorName || "חבר הקהילה";
+  const memberName = publicSpeakerName((baseline?.preferredPublicName && baseline.name) || publicWriterCard?.name || linkedAccount?.display_name || baseline?.name || linkedAccount?.username || profileRows[0]?.authorName || "חבר הקהילה");
   const isOwner = Boolean(user?.id && (linkedAccountId === user.id || selectedAuthorId === `user:${user.id}`));
 
   const closeProfile = () => setParams((current) => {

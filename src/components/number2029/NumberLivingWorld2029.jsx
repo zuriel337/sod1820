@@ -20,6 +20,7 @@ import { publicNumberSourceCards } from "../../lib/research/numberSourceCards.js
 import { numberReadingReturnHref } from "../../lib/research/numberExpressionFocus.js";
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import "./numberLivingWorld2029.css";
+import { publicCreditName, publicLabelText } from "../../lib/publicIdentity.js";
 
 const NumberZviPublicResearch2029 = React.lazy(() => import("./NumberZviPublicResearch2029.jsx"));
 const ZviFindingCards2029 = React.lazy(() => import("../research/ZviFindingCards2029.jsx"));
@@ -73,7 +74,7 @@ function sourceLabel(row) {
     const text = clean(row?.text);
     return [ref, text].filter(Boolean).join(" — ") || "מקור מקראי";
   }
-  const label = clean(row?.label || row?.display_name || row?.title || row?.name || row?.source_label);
+  const label = clean(publicLabelText(row?.label || row?.display_name || row?.title || row?.name || row?.source_label));
   if (label && !technicalSourceText(label)) return humanContentTitle(label, { max: 120 }) || label;
   if (type.includes("book")) return "ספר / מקור";
   return "מקור מחקר";
@@ -147,7 +148,7 @@ function findingReason(item) {
 }
 
 function personName(row) {
-  return clean(
+  return publicCreditName(
     row?.person_name || row?.researcher_name || row?.contributor_name ||
     row?.author_name || row?.author || row?.contributor?.display_name ||
     row?.researcher?.display_name

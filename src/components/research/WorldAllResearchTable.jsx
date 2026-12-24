@@ -5,6 +5,7 @@ import { fetchWorldFindingReviewPage, fetchWorldGematriaReviewPage, fetchWorldIn
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import ConvergenceRatings2029 from "../experience2029/ConvergenceRatings2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { isOwnerName, publicCreditName } from "../../lib/publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const PAGE = 40;
@@ -366,8 +367,8 @@ function humanLabel(map, value, fallback = "אחר") {
 function contributorLabel(value) {
   const text = clean(value);
   if (!text) return "ייחוס לא צוין";
-  if (/[א-ת]/.test(text)) return text;
-  if (/^ZURIEL$/i.test(text)) return "צוריאל";
+  if (isOwnerName(text)) return "ממצא המערכת";
+  if (/[א-ת]/.test(text)) return publicCreditName(text);
   if (/^(?:GPT|CLAUDE)$/i.test(text)) return "מערכת המחקר";
   return "תווית ייחוס לא פתורה";
 }

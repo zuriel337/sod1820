@@ -45,7 +45,7 @@ test("public library opens Ahavat independently of completion and keeps other un
         assert.doesNotMatch(await page.locator("body").innerText(), /CORPUS PROJECTION|Library Group|Foundation|PERSONAL SOURCE INTAKE|runtime pending|Private Source/);
         assert.equal(await page.getByRole("heading", { name: "ספרי התנ״ך", exact: true }).count(), 1);
         assert.equal(await page.getByRole("button", { name: /העלאת ספר פרטי/ }).count(), 0);
-        assert.match(await page.locator('[data-book-slug="unknown-book"]').innerText(), /טרם נמדד/);
+        assert.match(await page.locator('[data-book-slug="unknown-book"]').innerText(), /טרם נקבע אחוז השלמה/);
         await ahavat.locator("summary").focus(); await page.keyboard.press("Enter");
         assert.equal(await ahavat.locator("details").evaluate(el => el.open), true);
         assert.match(await ahavat.locator("details").innerText(), /99\/99/);

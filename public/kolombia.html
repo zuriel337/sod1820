@@ -76,7 +76,7 @@ document.getElementById('zin').onclick=()=>zoomBtn(1.25);document.getElementById
 function zoomBtn(f){const w=stage.clientWidth/2,h=stage.clientHeight/2;const ns=Math.max(fitScale*0.6,Math.min(6,scale*f));tx=w-(w-tx)*(ns/scale);ty=h-(h-ty)*(ns/scale);scale=ns;draw();}
 document.getElementById('reset').onclick=reset;
 document.getElementById('dl').onclick=()=>{const ex=document.createElement('canvas');const S=2;ex.width=gridW*S;ex.height=gridH*S;const g=ex.getContext('2d');g.fillStyle='#0a0700';g.fillRect(0,0,ex.width,ex.height);g.scale(S,S);const hm=hmapNow();
-  for(let r=0;r<DATA.nrows;r++)for(let c=0;c<DATA.cols;c++){const ch=DATA.rows[r][c]||'';const R=cellRect(r,c);const hit=hm[r+'_'+c];g.fillStyle=hit?hit.bg:'#0d0900';g.fillRect(R.x,R.y,R.w,R.h);if(!hit){g.strokeStyle='#241a08';g.strokeRect(R.x,R.y,R.w,R.h);}g.fillStyle=hit?hit.fg:'#6f6244';g.font=(hit?'800 ':'400 ')+'19px serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,R.x+R.w/2,R.y+R.h/2+1);}
+  for(let r=0;r<DATA.nrows;r++)for(let c=0;c<DATA.cols;c++){const ch=DATA.rows[r][c]||'';const R=cellRect(r,c);const hit=hm[r+'_'+c];g.fillStyle=hit?hit.bg:'#0d0900';g.fillRect(R.x,R.y,R.w,R.h);if(!hit){g.strokeStyle='#241a08';g.strokeRect(R.x,R.y,R.w,R.h);}g.fillStyle=hit?hit.fg:'#6f6244';g.font=(hit?'800 ':'400 ')+'19px Rubik, Noto Sans Hebrew, sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(ch,R.x+R.w/2,R.y+R.h/2+1);}
   const a=document.createElement('a');a.download='kolombia-ship-4545.png';a.href=ex.toDataURL('image/png');a.click();};
 window.addEventListener('resize',()=>{resize();reset();});
 resize();reset();

@@ -8,6 +8,7 @@ import { COMMUNITY_THREAD_UUID as UUID_PATTERN, normalizeCommunityThreadFocus } 
 import { MESSAGE_FORMAT_PREFIX } from "./messageFormatting.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { publicPostOnlyFilter } from "../research/publicPostBoundary.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 export { normalizeCommunityThreadFocus } from "./communityThreadFocus.js";
 
 // Public reading never borrows the current account or admin session.
@@ -223,7 +224,7 @@ export function normalizeCommunityRow(row) {
   const contributor = Array.isArray(row?.contributor) ? row.contributor[0] : row?.contributor;
   const contributorId = contributor?.id || row.author_contributor_id || null;
   const accountProfile = VERIFIED_ARCHIVE_PROFILES[`user:${row.author_user_id}`];
-  const authorName = String((accountProfile?.preferredPublicName && accountProfile.name) || VERIFIED_ARCHIVE_PROFILES[contributorId]?.name || row?.author_name || contributor?.display_name || "חבר הקהילה").trim();
+  const authorName = publicSpeakerName((accountProfile?.preferredPublicName && accountProfile.name) || VERIFIED_ARCHIVE_PROFILES[contributorId]?.name || row?.author_name || contributor?.display_name || "חבר הקהילה");
   return {
     id: row.id,
     parentId: row.parent_id || null,

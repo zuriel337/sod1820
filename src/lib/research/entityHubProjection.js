@@ -13,6 +13,7 @@ import { normalizeResearchDisplayText } from "./researchObjectPresentation.js";
 import { fetchScriptureDiscoveryForFindings } from "./scriptureDiscoveryProjection.js";
 import { fetchScriptureTermDiscoveryForFindings } from "./scriptureTermDiscoveryProjection.js";
 import { buildTopicSourceContext, buildGallerySourceContext, INDIA_CAPTAIN_SOURCE, isPublicSourceImage, TOPIC_SOURCE_LIMIT, TOPIC_OCCURRENCE_LIMIT } from "./topicSourceContext.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const NODE_FIELDS = "id,type,label,description,metadata,identity_key,is_active,created_at";
 const ENTITY_TYPE_FIELDS = "type,label,parent,icon,tabs,relations,stats,route_pattern";
@@ -339,7 +340,7 @@ export async function fetchResearchSourceOccurrences(rows = [], { limit = 120, a
       const originalText = row?.text == null ? null : String(row.text);
       occurrences[ref] = {
         contributorId: clean(row?.contributor_id) || null,
-        contributorName: clean(row?.credit) || clean(row?.speaker) || null,
+        contributorName: publicCreditName(clean(row?.credit) || clean(row?.speaker)) || null,
         channel: clean(row?.channel) || null,
         status: clean(row?.status) || null,
         createdAt: clean(row?.created_at) || null,

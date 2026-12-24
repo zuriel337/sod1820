@@ -88,6 +88,9 @@ font-family:var(--s29-font-body,Arial),sans-serif;
 @keyframes r16run {from{transform:none}to{transform:translateX(50%)}}
 .river16-story .r16-verse {white-space:nowrap}
 .river16-story .r16-verse::after {content:"✦";margin-inline:22px;color:var(--gold,#d4af37);font-size:11px}
+/* The one line about the book: gold, with its invitation underlined, so it reads as something to press. */
+.river16-story .r16-promo {color:var(--gold,#d4af37);font-weight:640}
+.river16-story .r16-promo b {font-weight:640;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;margin-inline-start:4px}
 .river16-story .r16-verse cite {font-style:normal;font-size:12px;opacity:.86}
 #root .sod29-root.royal-shell .river16-story .r16-verses.still .r16-verse {display:inline-block;white-space:normal;line-height:1.32;text-wrap:balance}
 .river16-story .still .r16-verse::after {content:none}
