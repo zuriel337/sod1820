@@ -399,7 +399,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
  const en=info.englishApplicable
  return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:paperCard?WHITE_CARD:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look} data-card={paperCard?'light':'site'}>
- <section className="calc666" data-columns={columns} data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
+ <section className="calc666" data-columns={columns} data-mode={quick?'drawer':'full'} data-sky={paperCard?'paper':'royal'} data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
  <CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>
@@ -415,9 +415,10 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {!classic&&<button className="go666" type="submit" disabled={!ready}>שוות</button>}</form>
  </section>
  {!draft&&<div className="classicNames">{names}</div>}
- {(()=>{const share=onShare&&ready?<button type="button" className="calc-share337" data-share-current="true" aria-haspopup="dialog" onClick={onShare}>
- <NavigationIcon2029 name="share" size={18}/> שיתוף · {caption} <bdi>{fmt(v)}</bdi></button>:null
- return classic&&t&&info.hebrewApplicable?<CalculatorLetters2029 text={t} methodKey={m} label={caption} value={cards.find(x=>x.methodKey===m)?.computedValue} onOpen={ready?()=>open():undefined} share={share}/>:share})()}
+ {(()=>{const head=classic&&t&&info.hebrewApplicable
+ const share=onShare&&ready?<button type="button" className="calc-share337" data-share-current="true" aria-haspopup="dialog" aria-label={'שיתוף · '+caption+' '+fmt(v)} onClick={onShare}>
+ <NavigationIcon2029 name="share" size={18}/> {head?'שיתוף':<>שיתוף · {caption} <bdi>{fmt(v)}</bdi></>}</button>:null
+ return head?<CalculatorLetters2029 text={t} methodKey={m} label={caption} value={cards.find(x=>x.methodKey===m)?.computedValue} onOpen={ready?()=>open():undefined} share={share}/>:share})()}
  {toolkit}
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>

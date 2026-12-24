@@ -1,24 +1,33 @@
 /* ZURIEL 24.12.2026: white calculator card, result and letters at the head, calm top row. Extends calculatorDiamond2029.css. */
 
-/* The card carries its own light colours, so the page behind it keeps the site theme. */
+/* The card carries its own light colours, so the page behind it keeps the site theme. The dark "sky" rules key on
+   data-sky=royal, which the white card does not carry; the two dark rules keyed on the theme alone are answered here. */
 .diamond337[data-card=light] .calc666 .calcInner{background:var(--bg);color:var(--ink);border-radius:18px;padding:10px 8px}
+.sod29-root[data-frame-theme-preset] .diamond337[data-card=light] .jewel666{background:var(--bg2);border-color:var(--line)}
+.sod29-root[data-frame-theme-preset] .diamond337[data-card=light] .calc666 .jewel666 input{color:var(--ink)}
+.sod29-root[data-frame-theme-preset] .diamond337[data-card=light] .halo666 strong{background:none;color:var(--s29-hero);filter:none}
+.diamond337[data-card=light] .calc666 .sc .cpm .chips .tile666 .chip{color:var(--ink)}
+.diamond337[data-card=light] .calc666 .sc .cpm .chips .tile666 .chip b{color:var(--s29-hero)}
 
 /* Values already on screen stay at full colour while the server verifies them. The button waits, quietly. */
 .diamond337 .calc666 .sc .cpm .chips .tile666[data-pending] :is(.chip,.strip666):disabled{opacity:1!important;cursor:progress}
 
-.diamond337 .result337{display:grid;gap:8px;justify-items:center;margin:8px auto 4px;width:100%}
-.diamond337 .calc666 .resultValue337{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:56px;padding:2px 14px;background:none;border:0;color:var(--ink);cursor:pointer}
+.diamond337 .result337{display:grid;gap:5px;justify-items:center;margin:4px auto 2px;width:100%}
+.diamond337 .resultRow337{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px}
+.diamond337 .calc666 .resultRow337 .calc-share337{width:auto;margin:0;min-height:44px;padding:6px 12px;font-size:14px}
+.diamond337 .calc666 .result337 .resultValue337{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:44px;padding:0 6px;background:none!important;box-shadow:none!important;border:0!important;color:var(--ink);cursor:pointer}
 .diamond337 .resultValue337:disabled{cursor:progress}
-.diamond337 .resultValue337 b{font:800 clamp(40px,13cqw,64px)/1 var(--s29-font-ui,sans-serif);color:var(--s29-hero,var(--cyanR));font-variant-numeric:tabular-nums}
+.diamond337 .resultValue337 b{font:800 clamp(38px,12cqw,58px)/1.05 var(--s29-font-ui,sans-serif);color:var(--s29-hero,var(--cyanR));font-variant-numeric:tabular-nums}
 .diamond337 .resultValue337 span{font-size:16px;font-weight:600}
 .diamond337 .resultValue337 small{font-size:13px;color:var(--s29-accent-text)}
 .diamond337 .resultLetters337{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;list-style:none;margin:0;padding:0;direction:rtl}
 .diamond337 .resultLetters337 li{display:flex;gap:4px}
-.diamond337 .resultLetters337 span{display:grid;justify-items:center;min-width:34px;padding:3px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
-.diamond337 .resultLetters337 b{font-size:20px;line-height:1.2}
+.diamond337 .resultLetters337 span{display:grid;justify-items:center;min-width:32px;padding:1px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
+.diamond337 .resultLetters337 b{font-size:18px;line-height:1.15}
 .diamond337 .resultLetters337 bdi{font-size:12px;color:var(--s29-muted);font-variant-numeric:tabular-nums}
 
-.diamond337 .calc666 .classicLegend{justify-content:center;gap:6px}
+.diamond337 .calc666 .classicLegend{justify-content:center;flex-wrap:nowrap;gap:6px;margin:4px auto!important}
+.diamond337 .calc666 .classicLegend button{flex:0 0 auto!important;width:auto!important;min-height:44px;border-inline-start:0!important;margin:0}
 .diamond337 .calc666 .classicLegend .styles666{width:auto;margin:0}
 .diamond337 .calc666 .kitBody .views337{margin-block:4px 10px}
 .diamond337 .calc666 .tile666 .also337{display:block;font-size:11px;line-height:1.25;color:var(--mist);text-wrap:balance}

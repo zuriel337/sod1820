@@ -18,12 +18,14 @@ const fmt=n=>Number(n).toLocaleString('en-US')
 export default function CalculatorLetters2029({text,methodKey,label,value,onOpen,share}){
  const words=letterRows(text,methodKey,value)
  return <div className="result337">
-  <button type="button" className="resultValue337" disabled={!onOpen} onClick={onOpen} aria-label={value?label+' '+fmt(value)+' · לדף המספר':label}>
-   <b dir="ltr">{value?fmt(value):'—'}</b><span>{label}</span><small>לדף המספר ←</small>
-  </button>
+  <div className="resultRow337">
+   <button type="button" className="resultValue337" disabled={!onOpen} onClick={onOpen} aria-label={value?label+' '+fmt(value)+' · לדף המספר':label}>
+    <b dir="ltr">{value?fmt(value):'—'}</b><span>{label}</span><small>לדף המספר ←</small>
+   </button>
+   {share}
+  </div>
   {words&&<ol className="resultLetters337" aria-label={'ערך כל אות · '+label}>
    {words.map((word,i)=><li key={i}>{word.map((item,j)=><span key={j}><b>{item.letter}</b><bdi>{fmt(item.value)}</bdi></span>)}</li>)}
   </ol>}
-  {share}
  </div>
 }
