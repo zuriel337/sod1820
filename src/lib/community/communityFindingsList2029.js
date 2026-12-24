@@ -31,6 +31,8 @@ export const researchLabel = f => (f.r ? "אושר במחקר" : "גילוי צ�
 export const STATE_LABEL = Object.freeze({ approved: "אושר", partial: "אושר חלקית", pending: "ממתין", none: "ללא החלטה רשומה" });
 export const cardLabel = c => (c.state === "none" ? "" : STATE_LABEL[c.state]);
 export const evidenceLabel = e => STATE_LABEL[e.status];
+// The finding's place in the one tree is the world's own number material (findings), not the number page.
+export const treeHref = n => numberWorldHref({ value: Number(n), kind: "findings" });
 
 // One card = the evidences that share the canonical claim identity (fn_research_claim_uid) and the calculation method, at this number.
 // Every source, researcher and credit is kept. The approval of one evidence is never carried to another: each evidence keeps its own state.
