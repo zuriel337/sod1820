@@ -1,4 +1,4 @@
-// Preview only: the current "hidden crossings" block and three graphical alternatives, on real 358/878 data (crossings.json).
+// Preview only: the current "hidden crossings" block, and the owner's choice (dot table + thread), on real 358/878 data (crossings.json).
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MethodSymbol } from '../../../../src/components/gematria2029/RoyalMethods2029.jsx';
 import DATA from './crossings.json';
@@ -54,7 +54,7 @@ function Beam({ text, partner, method }) {
 }
 function Today({ set, say }) {
   const [open, setOpen] = useState(null);
-  const pick = open ? { partner: open.partner, k: open.m.k } : { partner: set.crossings[0].partner };
+  const pick = open ? { partner: open.partner, k: open.m.label } : { partner: set.crossings[0].partner };
   return <section className="rf-section x-today"><Head set={set} />
     {set.crossings.map(c => <div key={c.partner} className="rf-peer" data-rank={Math.min(4, c.methods.length)}>
       <button type="button" aria-pressed={pick.partner === c.partner} onClick={() => setOpen(open?.partner === c.partner ? null : { partner: c.partner, m: c.methods[0] })}>{c.partner}<small>{strength(c.methods.length)} · {c.methods.length}</small></button>
@@ -70,96 +70,84 @@ function shape(set) {
   const count = new Map(), value = new Map(), label = new Map();
   for (const c of set.crossings) for (const m of c.methods) { count.set(m.k, (count.get(m.k) || 0) + 1); value.set(m.k, m.value); label.set(m.k, m.label); }
   const cols = [...count.keys()].sort((a, b) => (b === 'רגיל') - (a === 'רגיל') || count.get(b) - count.get(a)).map(k => ({ k, label: label.get(k), value: value.get(k), count: count.get(k) }));
-  const rows = [...set.crossings].sort((a, b) => b.methods.length - a.methods.length);
-  const groups = new Map();
-  for (const c of rows) {
-    const keys = cols.filter(col => c.methods.some(m => m.k === col.k));
-    const id = keys.map(col => col.k).join('|');
-    if (!groups.has(id)) groups.set(id, { id, methods: keys, partners: [] });
-    groups.get(id).partners.push(c.partner);
-  }
-  return { cols, rows, groups: [...groups.values()].sort((a, b) => b.methods.length - a.methods.length || b.partners.length - a.partners.length) };
+  return { cols, rows: [...set.crossings].sort((a, b) => b.methods.length - a.methods.length) };
 }
 
-/* ---------- A: dot table. Each shared value is written once, at the top of its column. ---------- */
-function Dots({ set, say }) {
+/* ---------- the thread: one pair, one strand for every shared method ---------- */
+const H = 208;
+function Lens({ text, row, k, onK }) {
+  const n = row.methods.length;
+  const x = i => 360 * (n - i - .5) / n; // the first method stands on the right
+  return <div className="xc" style={{ height: H }}>
+    <svg className="xc-arcs" viewBox={'0 0 360 ' + H} preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="xc-beam" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="162"><stop stopColor="#d4af37" /><stop offset="1" stopColor="#75dcff" /></linearGradient></defs>
+      {row.methods.map((m, i) => <path key={m.k} className="xc-arc" d={`M180 44 C180 72 ${x(i)} 40 ${x(i)} 104 C${x(i)} 168 180 136 180 164`} fill="none" stroke="url(#xc-beam)" strokeWidth={k === m.k ? 4.5 : 2.5} vectorEffect="non-scaling-stroke" />)}
+    </svg>
+    <strong className="xc-word xc-top">{text}</strong>
+    <strong className="xc-word xc-bottom">{row.partner}</strong>
+    {row.methods.map((m, i) => <button type="button" key={m.k} className="xc-bead" style={{ ...family(m.k), left: (x(i) / 3.6) + '%', width: `min(112px, ${Math.floor(100 / n) - 3}%)` }} aria-pressed={k === m.k} onClick={() => onK(k === m.k ? undefined : m.k)}>
+      <MethodSymbol methodKey={m.k} /><span>{m.label}</span><b>{fmt(m.value)}</b></button>)}
+  </div>;
+}
+
+/* ---------- the choice: the dot table is the list; a tap opens the thread right under that row ---------- */
+function Both({ set, say }) {
   const { cols, rows } = useMemo(() => shape(set), [set]);
   const wide = useWide();
   const [pick, setPick] = useState(null), [only, setOnly] = useState(null);
+  const hold = useRef(null);
   const shown = only ? rows.filter(r => r.methods.some(m => m.k === only)) : rows;
   const size = Math.ceil(shown.length / Math.min(wide, shown.length || 1));
   const tables = Array.from({ length: Math.ceil(shown.length / size) }, (_, i) => shown.slice(i * size, (i + 1) * size));
+  const keep = el => { const row = el.closest('.xa-row') || el.closest('.xa-open').previousElementSibling; hold.current = { row, top: row.getBoundingClientRect().top }; };
+  const tap = (el, partner, k) => { keep(el); setPick(p => (p?.partner === partner && (!k || p.k === k) ? null : { partner, k })); };
+  // the tapped row stays where it was (an open thread above may have closed), and its thread is scrolled into view
+  useLayoutEffect(() => {
+    const h = hold.current;
+    if (!h) return;
+    hold.current = null;
+    window.scrollBy(0, h.row.getBoundingClientRect().top - h.top);
+    const panel = h.row.nextElementSibling;
+    if (panel?.classList.contains('xa-open')) {
+      const over = panel.getBoundingClientRect().bottom - window.innerHeight;
+      if (over > 0) window.scrollBy(0, Math.min(over, h.row.getBoundingClientRect().top));
+    }
+  }, [pick]);
   return <section className="rf-section"><Head set={set} />
     <div className="xa-tables">{tables.map((part, t) => <div key={t} className="xa" style={{ '--cols': cols.length }}>
-      <div className="xa-row xa-head"><span className="xa-corner">{strength(rows[0].methods.length) === 'בינונית' ? 'נפגשים עם' : 'מהחזקה לחלשה'}</span>
-        {cols.map(col => <button type="button" key={col.k} style={family(col.k)} aria-pressed={only === col.k} onClick={() => setOnly(only === col.k ? null : col.k)} aria-label={'רק ' + col.label + ' ' + col.value}>
+      <div className="xa-row xa-head"><span className="xa-corner">{rows[0].methods.length > 2 ? 'מהחזקה לחלשה' : 'נפגשים עם'}</span>
+        {cols.map(col => <button type="button" key={col.k} style={family(col.k)} aria-pressed={only === col.k} onClick={() => { setPick(null); setOnly(only === col.k ? null : col.k); }} aria-label={'רק ' + col.label + ' ' + col.value}>
           <MethodSymbol methodKey={col.k} /><small>{col.label}</small><b>{fmt(col.value)}</b></button>)}</div>
       {part.map(r => {
         const at = cols.map((col, i) => (r.methods.some(m => m.k === col.k) ? i : -1)).filter(i => i >= 0);
-        return <div key={r.partner} data-rank={Math.min(4, r.methods.length)} className={'xa-row' + (pick?.partner === r.partner ? ' on' : '')}>
-          <button type="button" className="xa-name" aria-pressed={pick?.partner === r.partner} onClick={() => setPick({ partner: r.partner })}>{r.partner}</button>
-          <i className="xa-line" aria-hidden="true" style={{ gridColumn: (at[0] + 2) + ' / ' + (at[at.length - 1] + 3), '--span': at[at.length - 1] - at[0] + 1 }} />
-          {cols.map((col, i) => (at.includes(i)
-            ? <button type="button" key={col.k} className="xa-dot" style={{ ...family(col.k), gridColumn: i + 2 }} aria-pressed={pick?.partner === r.partner && pick.k === col.k} aria-label={r.partner + ' · ' + col.label + ' ' + fmt(col.value)} onClick={() => setPick({ partner: r.partner, k: col.k })}><i /></button>
-            : <span key={col.k} style={{ gridColumn: i + 2 }} />))}
-        </div>;
+        const open = pick?.partner === r.partner;
+        return <React.Fragment key={r.partner}>
+          <div data-rank={Math.min(4, r.methods.length)} className={'xa-row' + (open ? ' on' : '')}>
+            <button type="button" className="xa-name" aria-expanded={open} onClick={e => tap(e.currentTarget, r.partner)}>{r.partner}</button>
+            <i className="xa-line" aria-hidden="true" style={{ gridColumn: (at[0] + 2) + ' / ' + (at[at.length - 1] + 3), '--span': at[at.length - 1] - at[0] + 1 }} />
+            {cols.map((col, i) => (at.includes(i)
+              ? <button type="button" key={col.k} className="xa-dot" style={{ ...family(col.k), gridColumn: i + 2 }} aria-pressed={open && pick.k === col.k} aria-label={r.partner + ' · ' + col.label + ' ' + fmt(col.value)} onClick={e => tap(e.currentTarget, r.partner, col.k)}><i /></button>
+              : <span key={col.k} style={{ gridColumn: i + 2 }} />))}
+          </div>
+          {open && <div className="xa-open">
+            <button type="button" className="xa-close" aria-label="סגירת החוט" onClick={e => tap(e.currentTarget, r.partner)}>✕</button>
+            <Lens text={set.text} row={r} k={pick.k} onK={k => setPick({ partner: r.partner, k })} />
+            <Ops pick={{ partner: r.partner, k: r.methods.find(m => m.k === pick.k)?.label }} say={say} />
+          </div>}
+        </React.Fragment>;
       })}
     </div>)}</div>
-    <Ops pick={pick} say={say} /><Seven say={say} />
-  </section>;
-}
-
-/* ---------- B: bridges. Partners that share the same values stand under one bridge. ---------- */
-function Bridges({ set, say }) {
-  const { groups } = useMemo(() => shape(set), [set]);
-  const [pick, setPick] = useState(null);
-  return <section className="rf-section"><Head set={set} />
-    <div className="xb">{groups.map(g => <div key={g.id} className="xb-group" data-rank={Math.min(4, g.methods.length)}>
-      <div className="xb-bridge">
-        <span className="xb-count"><b>{g.partners.length}</b><small>{strength(g.methods.length)}</small></span>
-        <div className="xb-chain">{g.methods.map(m => <button type="button" key={m.k} style={family(m.k)} aria-pressed={!!pick && pick.group === g.id && pick.k === m.k} onClick={() => setPick({ group: g.id, partner: pick?.group === g.id ? pick.partner : g.partners[0], k: m.k })}>
-          <MethodSymbol methodKey={m.k} /><small>{m.label}</small><b>{fmt(m.value)}</b></button>)}</div>
-      </div>
-      <div className="xb-chips">{g.partners.map(p => <button type="button" key={p} aria-pressed={pick?.partner === p} onClick={() => setPick({ group: g.id, partner: p })}>{p}</button>)}</div>
-    </div>)}</div>
-    <Ops pick={pick} say={say} /><Seven say={say} />
-  </section>;
-}
-
-/* ---------- C: the thread. One large drawing of the chosen pair; the others are one tap away. ---------- */
-const H = 208;
-function Thread({ set, say }) {
-  const { rows } = useMemo(() => shape(set), [set]);
-  const [at, setAt] = useState(0), [k, setK] = useState(null);
-  const row = rows[at], n = row.methods.length;
-  const go = i => { setAt((i + rows.length) % rows.length); setK(null); };
-  const x = i => 360 * (n - i - .5) / n; // the first method stands on the right
-  return <section className="rf-section"><Head set={set} />
-    <div className="xc" style={{ height: H }}>
-      <svg className="xc-arcs" viewBox={'0 0 360 ' + H} preserveAspectRatio="none" aria-hidden="true">
-        <defs><linearGradient id="xc-beam" gradientUnits="userSpaceOnUse" x1="0" y1="46" x2="0" y2="162"><stop stopColor="#d4af37" /><stop offset="1" stopColor="#75dcff" /></linearGradient></defs>
-        {row.methods.map((m, i) => <path key={row.partner + m.k} className="xc-arc" d={`M180 44 C180 72 ${x(i)} 40 ${x(i)} 104 C${x(i)} 168 180 136 180 164`} fill="none" stroke="url(#xc-beam)" strokeWidth={k === m.k ? 4.5 : 2.5} vectorEffect="non-scaling-stroke" />)}
-      </svg>
-      <strong className="xc-word xc-top">{set.text}</strong>
-      <strong className="xc-word xc-bottom" aria-live="polite">{row.partner}</strong>
-      {row.methods.map((m, i) => <button type="button" key={m.k} className="xc-bead" style={{ ...family(m.k), left: (x(i) / 3.6) + '%', width: `min(112px, ${Math.floor(100 / n) - 3}%)` }} aria-pressed={k === m.k} onClick={() => setK(k === m.k ? null : m.k)}>
-        <MethodSymbol methodKey={m.k} /><span>{m.label}</span><b>{fmt(m.value)}</b></button>)}
-    </div>
-    <div className="xc-step"><button type="button" onClick={() => go(at - 1)} aria-label="ההצלבה הקודמת">→</button><span>{at + 1} מתוך {rows.length} · {strength(n)}</span><button type="button" onClick={() => go(at + 1)} aria-label="ההצלבה הבאה">←</button></div>
-    <div className="xc-pick">{rows.map((r, i) => <button type="button" key={r.partner} aria-pressed={i === at} onClick={() => go(i)}>{r.partner}<i aria-label={r.methods.length + ' שיטות'}>{'•'.repeat(r.methods.length)}</i></button>)}</div>
-    <Ops pick={{ partner: row.partner, k }} say={say} /><Seven say={say} />
+    <Seven say={say} />
   </section>;
 }
 
 const VIEWS = [
+  ['both', 'א + חוט', Both, 'לחיצה על שם או על נקודה פותחת את החוט מתחת לשורה. לחיצה נוספת סוגרת.'],
   ['today', 'היום', Today, 'שורה לכל שותף, והערכים נכתבים שוב בכל שורה.'],
-  ['a', 'א · נקודות', Dots, 'כל ערך משותף נכתב פעם אחת בראש העמודה. נקודות מחוברות מראות מה נפגש. טוב להשוואה בין כולם.'],
-  ['b', 'ב · גשרים', Bridges, 'מי שחולקים את אותם ערכים עומדים תחת גשר אחד, והחזקים ראשונים. קצר מאוד כשרבים חולקים אותו צמד.'],
-  ['c', 'ג · חוט', Thread, 'ציור של זוג אחד: חוט לכל שיטה משותפת, מהביטוי אל השותף. הגובה כמעט קבוע.'],
 ];
 
 export default function App() {
-  const [view, setView] = useState('a'), [i, setI] = useState(0), [note, setNote] = useState('');
+  const [view, setView] = useState('both'), [i, setI] = useState(0), [note, setNote] = useState('');
   const set = DATA[i];
   const [, name, View, about] = VIEWS.find(v => v[0] === view);
   const shown = useRef(), today = useRef(), [h, setH] = useState([0, 0]);
