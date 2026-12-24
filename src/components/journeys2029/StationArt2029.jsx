@@ -145,7 +145,7 @@ function Stars({ station, engine }) {
 function Frame({ station, engine }) {
   const img = useAsync(async () => engine.media(station.entity_ref), [station.entity_ref]);
   return <div className="j29-art j29-frame"><div className="j29-frame-inner">
-    {img.value?.src ? <img src={img.value.src} alt={station.label_key} loading="lazy" decoding="async" width={img.value.width || undefined} height={img.value.height || undefined} />
+    {img.value?.src ? <img src={img.value.src} alt={img.value.alt || station.label_key} loading="lazy" decoding="async" width={img.value.width || undefined} height={img.value.height || undefined} />
       : <div><b style={{ font: "700 18px var(--j29-display)" }}>{station.label_key}</b><br /><small className="j29-note">{station.entity_type === "video" ? "סרטון" : "תמונה"} במקור באתר</small></div>}
   </div></div>;
 }

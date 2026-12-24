@@ -1,6 +1,6 @@
 // Royal Journeys · the site's existing engine and readers, bound for the proposal (337).
 // Nothing new is read here: the canonical method profile (fn_method_profile), the number lookup (fn_number_lookup)
-// and the World's public number material. Loaded only when the studio asks for a proposal.
+// and the World's public number material. Loaded only when the studio asks for a proposal or a station shows a picture.
 
 const decodeSlug = (href) => {
   const m = /^\/topic\/([^/?#]+)/.exec(href || "");
@@ -33,6 +33,16 @@ export function createSiteJourneySources({ client = null } = {}) {
         media: (m.media || []).map((x) => ({ id: x.id, title: x.title, href: x.href, date: day(x.createdAt), kind: "image" })),
         posts: (m.imprecisePosts || []).map((p) => ({ slug: p.id, title: p.title, href: p.href })),
       };
+    },
+    // One public gallery picture for a frame station: the existing reader (published, open to guests), nothing new.
+    async media(ref) {
+      const id = String(ref || "").replace(/^gallery_images:/, "");
+      if (!/^[a-f0-9-]{36}$/i.test(id)) return null;
+      const { fetchGallerySourceContext } = await import("../research/entityHubProjection.js");
+      const { items } = await fetchGallerySourceContext({ imageIds: [id], ...(client && { client }) });
+      const item = (items || []).find((x) => x.galleryImageId === id) || items?.[0];
+      const src = item?.imageUrl || item?.thumbUrl;
+      return src ? { src, alt: item.label || "" } : null;
     },
   };
 }

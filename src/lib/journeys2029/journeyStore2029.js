@@ -6,7 +6,7 @@
 //   local:  the same contract in this browser only, for the private preview. It never touches the server and never
 //           claims to be the site: every answer carries `sandbox: true`.
 // No third store, no copy of the tables, no parallel revision logic on the server.
-import { cleanTitle, hasLifeTrace, isStationKey, mintStationKey, publicStations, publishCheck, publicationCheck } from "./journeyModel2029.js";
+import { HOUSES, cleanTitle, hasLifeTrace, isStationKey, mintStationKey, publicStations, publishCheck, publicationCheck } from "./journeyModel2029.js";
 
 const uuid = () => (globalThis.crypto?.randomUUID?.() || `00000000-0000-4000-8000-${Date.now().toString(16).padStart(12, "0").slice(-12)}`);
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -45,9 +45,11 @@ export function createRemoteJourneyStore({ client }) {
       p_path_id: pathId, p_revision_no: revisionNo, p_expected_revision_no: expectedRevisionNo, p_save_key: opKey("journey-restore"),
     }),
     // A branch of my own journey: the existing fork_v1, up to and including one station, with exact provenance.
-    fork: (pathId, revisionId, stationIndex) => call("fn_research_path_fork_v1", {
+    // The branch carries the journey's kind and house, so a personal journey stays personal in its fork.
+    fork: (pathId, revisionId, stationIndex, { title = null, kind = "research", house = "royal" } = {}) => call("fn_research_path_fork_v1", {
       p_parent_path_id: pathId, p_parent_revision_id: revisionId, p_branch_point_step_index: stationIndex,
-      p_branch_steps: [], p_identity_metadata: {}, p_provenance: { source: "journeys-studio-2029" }, p_representation: {}, p_fork_key: opKey("journey-fork"),
+      p_branch_steps: [], p_identity_metadata: title ? { root_label: cleanTitle(title).slice(0, 240) } : {}, p_provenance: { source: "journeys-studio-2029" },
+      p_representation: { schema: "research-context-v1", ...(title && { label: cleanTitle(title).slice(0, 240) }), journey: { kind, house } }, p_fork_key: opKey("journey-fork"),
     }),
     publish: (pathId, revisionNo, { title, summary = null, showName = false, library = false, preview = false }) => call("fn_research_path_publish_v1", {
       p_path_id: pathId, p_revision_no: revisionNo, p_title: title, p_summary: summary, p_show_name: showName, p_library: library, p_preview: preview,
@@ -104,6 +106,9 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
     write(db);
     return r;
   }
+
+  // As 14a: the journey's house is the one the latest revision that named one said.
+  const houseOfPath = (p) => [...p.revisions].reverse().map((r) => r.representation?.journey?.house).find((h) => HOUSES.some((x) => x.id === h)) || "royal";
 
   const api = {
     mode: "local",
@@ -164,7 +169,7 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
       const r = addRevision(db, p, clone(old.steps), old.representation, { writer: "restore", restored_from_revision_no: revisionNo });
       return out(p, r);
     },
-    async fork(pathId, revisionId, stationIndex, { title } = {}) {
+    async fork(pathId, revisionId, stationIndex, { title, kind = null, house = null } = {}) {
       const db = read(), parent = db.paths[pathId];
       const rev = parent?.revisions.find((r) => r.id === revisionId);
       if (!rev || stationIndex < 0 || stationIndex >= rev.steps.length) return { ok: false, sandbox: true, error: "not_found" };
@@ -172,7 +177,8 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
         identity_metadata: { ...parent.identity_metadata, root_label: cleanTitle(title) || `${parent.identity_metadata?.root_label || "מסע"} · הסתעפות` }, revisions: [] };
       db.paths[p.id] = p;
       const steps = clone(rev.steps.slice(0, stationIndex + 1));   // keys stay with the copied stations
-      const r = addRevision(db, p, steps, { ...rev.representation, label: p.identity_metadata.root_label }, { writer: "fork", parent_path_id: parent.id, parent_revision_id: rev.id, branch_point_step_index: stationIndex });
+      const journey = { ...(rev.representation?.journey || {}), ...(kind && { kind }), ...(house && { house }) };
+      const r = addRevision(db, p, steps, { ...rev.representation, label: p.identity_metadata.root_label, journey }, { writer: "fork", parent_path_id: parent.id, parent_revision_id: rev.id, branch_point_step_index: stationIndex });
       return out(p, r, { parent_path_id: parent.id, branch_point_revision_id: rev.id, branch_point_step_index: stationIndex });
     },
     async publish(pathId, revisionNo, { title, summary = null, showName = false, library = false, preview = false }) {
@@ -191,7 +197,7 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
       if (!check.ok) return { ok: false, sandbox: true, error: check.reason, station_index: check.index };
       const reused = normalizeSteps(p, rev.steps);
       if (reused.error) return { ok: false, sandbox: true, error: reused.error, station_index: reused.station_index };
-      if (preview) return { ok: true, sandbox: true, preview: true, slug: p.public_slug, title: card.title, summary: card.summary, stations: publicStations(rev.steps) };
+      if (preview) return { ok: true, sandbox: true, preview: true, slug: p.public_slug, title: card.title, summary: card.summary, house: houseOfPath(p), stations: publicStations(rev.steps) };
       if (!p.public_slug) p.public_slug = slugFromTitle(card.title, new Set(Object.values(db.paths).map((x) => x.public_slug).filter(Boolean)));
       // The replaced public revision goes back to private and remembers that it was public (was_public). No reader returns it.
       for (const r of p.revisions) if (r.access_scope === "public") {
@@ -223,7 +229,7 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
       const parent = p.parent_path_id && db.paths[p.parent_path_id];
       const parentPublic = parent?.revisions.find((x) => x.access_scope === "public");
       return { ok: true, sandbox: true, slug: p.public_slug, title: r.representation.publication.title, summary: r.representation.publication.summary,
-        author_name: null, published_at: r.published_at, in_library: r.representation.publication.library === "approved",
+        author_name: null, published_at: r.published_at, house: houseOfPath(p), in_library: r.representation.publication.library === "approved",
         forked_from: parentPublic ? { slug: parent.public_slug, title: parentPublic.representation.publication.title } : null,
         stations: publicStations(r.steps) };
     },
@@ -239,7 +245,7 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
       const total = items.length;
       return { ok: true, sandbox: true, sort, total, items: items.slice(offset, offset + limit).map(({ p, r }) => ({
         slug: p.public_slug, title: r.representation.publication.title, summary: r.representation.publication.summary, published_at: r.published_at,
-        station_count: r.steps.length, first: (({ step_index: _i, ...rest }) => rest)(publicStations([r.steps[0]])[0]),
+        station_count: r.steps.length, house: houseOfPath(p), first: (({ step_index: _i, ...rest }) => rest)(publicStations([r.steps[0]])[0]),
         station_key: entityType ? r.steps.find((s) => s.entity_type === entityType && s.entity_ref === entityRef)?.station_key : undefined })) };
     },
     async forkPublic(slug, stationKey = null) {
@@ -248,11 +254,12 @@ export function createLocalJourneyStore({ storage = globalThis.localStorage || m
       const db = read(), src = Object.values(db.paths).find((x) => x.public_slug === slug), rev = src.revisions.find((x) => x.access_scope === "public");
       const last = stationKey == null ? pub.stations.length - 1 : pub.stations.findIndex((s) => s.station_key === stationKey);
       if (last < 0) return { ok: false, sandbox: true, error: "station_not_found" };
-      const steps = pub.stations.slice(0, last + 1);   // only what a guest already sees
+      // Only what a guest already sees, without the author's public notes (the fork is the reader's own journey).
+      const steps = pub.stations.slice(0, last + 1).map(({ public_note: _n, ...st }) => st);
       const p = { id: uuid(), created_at: now(), parent_path_id: src.id, branch_point_revision_id: rev.id, branch_point_step_index: last, public_slug: null,
         identity_metadata: { root_type: steps[0].entity_type, root_ref: steps[0].entity_ref, root_label: `${pub.title} · ההמשך שלי`, forked_from_slug: slug }, revisions: [] };
       db.paths[p.id] = p;
-      const r = addRevision(db, p, clone(steps), { schema: "research-context-v1", label: p.identity_metadata.root_label, journey: { kind: "research", house: steps[0]?.representation?.house || "royal" } }, { writer: "fork_public", forked_from_slug: slug });
+      const r = addRevision(db, p, clone(steps), { schema: "research-context-v1", label: p.identity_metadata.root_label, journey: { kind: "research", house: pub.house } }, { writer: "fork_public", forked_from_slug: slug });
       return out(p, r, { parent_path_id: src.id, branch_point_step_index: last });
     },
     reset() { storage.removeItem(LOCAL_KEY); },

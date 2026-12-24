@@ -78,6 +78,8 @@
 .j29-link{display:inline-flex;align-items:center;min-height:36px;padding:0;border:0;background:none;color:var(--j29-accent);font:600 14px var(--j29-body);
   text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--j29-accent) 40%,transparent);text-underline-offset:4px;cursor:pointer}
 .j29-note{margin:8px 0 0;color:var(--j29-soft);font-size:14.5px;max-width:62ch}
+.j29-public-note{color:var(--j29-ink);font-size:16px;line-height:1.7;white-space:pre-line}
+.j29-private-note{font-style:italic;font-size:13.5px}
 
 /* ---- station arts: each picks its own form; tone tints it */
 .j29-art-host{--t:var(--j29-accent);min-width:0}

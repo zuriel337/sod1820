@@ -177,3 +177,46 @@ test("the studio offers only arts the station can really draw", async () => {
   assert.equal(artFits("frame", phrase), false);
   assert.equal(artFits("page", img), true);
 });
+
+test("14a gaps: a public note travels to guests as text, the private reason never does", async () => {
+  const { cleanNote, editStation } = await import("../src/lib/journeys2029/journeyModel2029.js");
+  const s = makeStation({ type: "number", ref: "1237", publicNote: " קריאה\u200F  לציבור ", reason: "פרטי" });
+  assert.equal(s.public_note, "קריאה לציבור");
+  const [pub] = publicStations([s]);
+  assert.equal(pub.public_note, "קריאה לציבור");
+  assert.equal(pub.reason, undefined);
+  assert.equal(cleanNote("<b>x</b>"), "<b>x</b>", "kept as text; the page renders it as text, never as markup");
+  const long = editStation([s, two()[1]], 0, { publicNote: "א".repeat(700) });
+  assert.equal(long[0].public_note.length, 600, "the editor holds the limit");
+  const bad = [{ ...s, public_note: "א".repeat(601) }, two()[1]];
+  assert.equal(publishCheck(bad).reason, "station_note_invalid");
+  assert.equal(editStation([s], 0, { publicNote: "  " })[0].public_note, undefined, "an emptied note is removed");
+});
+
+test("14a gaps: an exact gallery address passes whole; other queries are cut", () => {
+  const id = "467caeeb-85d9-40f8-acc5-3cb25c6ba873";
+  const exact = `/world?view=gallery&gallery=12&image=${id}#gallery-source-${id}`;
+  assert.equal(publicStations([makeStation({ type: "image", ref: id, href: exact })])[0].href, exact);
+  assert.equal(publicStations([makeStation({ type: "image", ref: id, href: `/world?view=gallery&gallery=12&image=${id}#other` })])[0].href, "/world");
+  assert.equal(publicStations([makeStation({ type: "image", ref: id, href: "/world?view=gallery&gallery=12&x=1" })])[0].href, "/world");
+});
+
+test("14a gaps: the house comes from the journey; a fork keeps kind and house; a public fork drops public notes", async () => {
+  const { journeyHouse } = await import("../src/lib/journeys2029/journeyModel2029.js");
+  const store = createLocalJourneyStore({ storage: memory() });
+  const stations = two().map((s, i) => (i === 0 ? { ...s, public_note: "הערה לקוראים" } : s));
+  const j = await store.create({ title: "בית הספיר", house: "sapphire", stations });
+  const pub = await store.publish(j.path_id, 1, { title: "בית הספיר", library: true });
+  assert.equal(pub.ok, true);
+  const view = await store.publicJourney(pub.slug);
+  assert.equal(view.house, "sapphire");
+  assert.equal(journeyHouse(view, view.stations), "sapphire");
+  assert.equal(view.stations[0].public_note, "הערה לקוראים");
+  assert.equal((await store.library()).items[0].house, "sapphire");
+  const f = await store.forkPublic(pub.slug);
+  assert.ok(f.steps.every((s) => s.public_note === undefined), "the reader's fork starts without the author's notes");
+  const personal = await store.create({ title: "שלי", kind: "personal", house: "night", stations: two() });
+  const branch = await store.fork(personal.path_id, personal.revision_id, 1, { kind: "personal", house: "night" });
+  assert.equal(branch.representation.journey.kind, "personal");
+  assert.equal((await store.publish(branch.path_id, 1, { title: "שלי" })).error, "personal_journey");
+});

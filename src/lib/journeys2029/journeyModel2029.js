@@ -115,7 +115,7 @@ export function stationRepresentation({ art, house, tone, size, mark, motion } =
 // A new station in the existing step envelope. Values are never stored as a result: a number station
 // names its number, a phrase station names its expression and method; the engine computes on view.
 export function makeStation({ type, ref, label, href = null, selection = null, lens = null, reason = null,
-  art, tone, size, mark, motion, house, stationKey, treeEdge = null, transition = null } = {}) {
+  art, tone, size, mark, motion, house, stationKey, treeEdge = null, transition = null, publicNote = null } = {}) {
   const step = normalizeResearchPathStep({
     entity_type: type,
     entity_ref: ref == null ? null : String(ref),
@@ -129,7 +129,17 @@ export function makeStation({ type, ref, label, href = null, selection = null, l
     transition: isToken(transition) ? transition : undefined,
     representation: stationRepresentation({ art: art || defaultArt(type), tone, size, mark, motion, house }),
   });
-  return step;
+  // The site's step envelope drops fields it does not know; the public note joins after it (14a: public_note).
+  const note = cleanNote(publicNote);
+  return note ? { ...step, public_note: note } : step;
+}
+
+// The one station text meant for readers (fn_research_path_public_steps_v1: public_note, text only, up to 600).
+// The private reason never takes its place. Shown as text, never as markup.
+export const PUBLIC_NOTE_MAX = 600;
+export function cleanNote(value) {
+  if (typeof value !== "string") return null;
+  return value.slice(0, PUBLIC_NOTE_MAX).replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "").replace(/[\s\u0000-\u001f]+/g, " ").trim() || null;
 }
 
 export const stationArt = (station) => station?.representation?.art || defaultArt(station?.entity_type);
@@ -162,11 +172,20 @@ export function moveStation(stations, from, to) {
   return reindex(next);
 }
 export const removeStation = (stations, index) => reindex(stations.filter((_, i) => i !== index));
-export function editStation(stations, index, { label, reason } = {}) {
-  return stations.map((station, i) => i !== index ? station : {
-    ...station,
-    ...(label != null && { label_key: String(label).trim().slice(0, 240) || station.entity_ref }),
-    ...(reason != null && { reason: String(reason).trim().slice(0, 240) || null }),
+export function editStation(stations, index, { label, reason, publicNote } = {}) {
+  return stations.map((station, i) => {
+    if (i !== index) return station;
+    const next = {
+      ...station,
+      ...(label != null && { label_key: String(label).trim().slice(0, 240) || station.entity_ref }),
+      ...(reason != null && { reason: String(reason).trim().slice(0, 240) || null }),
+    };
+    if (publicNote != null) {
+      // While typing the note keeps its spaces; the server trims on publication. The limit holds here already.
+      const raw = String(publicNote).slice(0, PUBLIC_NOTE_MAX);
+      if (raw.trim()) next.public_note = raw; else delete next.public_note;
+    }
+    return next;
   });
 }
 
@@ -188,6 +207,7 @@ export const PUBLISH_REASONS = Object.freeze({
   station_key_invalid: "מפתח התחנה אינו תקין.",
   station_key_duplicate: "שתי תחנות נושאות אותו מפתח.",
   station_key_reused: "מפתח של תחנה שימש קודם לתחנה אחרת במסע הזה.",
+  station_note_invalid: "ההערה הציבורית של התחנה צריכה להיות טקסט של עד 600 תווים.",
   personal_journey: "זה מסע אישי. כדי לפרסם, הופכים אותו קודם למסע מחקרי.",
   title_invalid: "הכותרת צריכה 2 עד 120 תווים.",
   summary_too_long: "התקציר מוגבל ל־600 תווים.",
@@ -212,6 +232,7 @@ export function publishCheck(stations, representation = null) {
     if (!isStationKey(s.station_key)) return { ok: false, reason: "station_key_invalid", index: i };
     if (keys.has(s.station_key)) return { ok: false, reason: "station_key_duplicate", index: i };
     keys.add(s.station_key);
+    if (s.public_note != null && (typeof s.public_note !== "string" || s.public_note.length > PUBLIC_NOTE_MAX)) return { ok: false, reason: "station_note_invalid", index: i };
   }
   if (hasLifeTrace(representation)) return { ok: false, reason: "life_journey_private" };
   return { ok: true };
@@ -228,11 +249,14 @@ export function publicationCheck({ title, summary }) {
 
 // What a guest receives: the closed field list of fn_research_path_public_steps_v1.
 const PUBLIC_HREF = /^\/((2029\/)?number|post|topic|world|verse|books?|beit-midrash|gematria|or-geula|findings|timeline|languages|reality|gallery|video|tag|category)(\/[^/\\\s\u0000-\u001f]+)*$/;
+// One picture in the gallery keeps its exact address (gallerySourceHref2029); any other query is cut.
+const GALLERY_HREF = /^\/world\?view=gallery&gallery=[1-9][0-9]{0,8}(&image=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})(#gallery-source-\2)?)?$/;
 const SELECTION_KEYS = ["expression", "method", "methodVersion", "resultValue", "focusKind", "crossingPartner"];
 export function publicStation(step, index) {
   const pathOnly = typeof step.href === "string" ? step.href.split("#")[0].split("?")[0] : null;
   const unit = typeof step.href === "string" ? (step.href.match(/\?unit=[A-Za-z0-9][A-Za-z0-9_-]{0,120}(?:#[A-Za-z0-9_-]{1,121})?$/) || [""])[0] : "";
-  const href = pathOnly && PUBLIC_HREF.test(pathOnly) && step.href.length <= 1200 && !/\.\.|%2f|%5c/i.test(step.href) ? pathOnly + unit : undefined;
+  const href = typeof step.href === "string" && GALLERY_HREF.test(step.href) ? step.href
+    : pathOnly && PUBLIC_HREF.test(pathOnly) && step.href.length <= 1200 && !/\.\.|%2f|%5c/i.test(step.href) ? pathOnly + unit : undefined;
   const selection = step.selection && typeof step.selection === "object"
     ? Object.fromEntries(SELECTION_KEYS.filter((k) => typeof step.selection[k] === "string" || typeof step.selection[k] === "number")
       .map((k) => [k, typeof step.selection[k] === "string" ? step.selection[k].slice(0, 240) : step.selection[k]]))
@@ -247,6 +271,7 @@ export function publicStation(step, index) {
     label_key: String(step.label_key || step.entity_ref || "").trim().slice(0, 240) || step.entity_ref,
     href,
     lens: isToken(step.lens) ? step.lens : undefined,
+    public_note: cleanNote(step.public_note) || undefined,
     locator: typeof step.locator === "string" ? step.locator.slice(0, 240) : undefined,
     selection: selection && Object.keys(selection).length ? selection : undefined,
     transition: isToken(step.transition) ? step.transition : undefined,
@@ -256,6 +281,12 @@ export function publicStation(step, index) {
   return Object.fromEntries(Object.entries(out).filter(([, v]) => v !== undefined && v !== null));
 }
 export const publicStations = (steps) => (steps || []).map(publicStation);
+
+// The journey's house style: from the journey (14a returns `house` on the journey), else from its stations.
+export function journeyHouse(journey, stations = []) {
+  const h = journey?.house || journey?.representation?.journey?.house || stations.find((s) => s?.representation?.house)?.representation?.house;
+  return HOUSE_IDS.has(h) ? h : "royal";
+}
 
 // ---- addresses
 export const JOURNEYS_BASE = "/journeys";

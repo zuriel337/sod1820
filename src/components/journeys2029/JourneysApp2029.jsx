@@ -4,7 +4,7 @@ import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
 import StationArt2029 from "./StationArt2029.jsx";
 import {
   ARTS, HOUSES, artFits, JOURNEY_KINDS, MARKS, PUBLISH_REASONS, STATION_TYPES, TONES, editStation, journeyHref, makeStation, moveStation,
-  myJourneysHref, parseJourneysPath, publishCheck, removeStation, setHouse, setStationStyle, stationHref, studioHref,
+  journeyHouse, myJourneysHref, parseJourneysPath, publishCheck, removeStation, setHouse, setStationStyle, stationHref, studioHref,
 } from "../../lib/journeys2029/journeyModel2029.js";
 import { proposeJourney } from "../../lib/journeys2029/journeyProposal2029.js";
 import { FLAGSHIP_1237, flagship1237Stations } from "../../lib/journeys2029/journey1237Draft2029.js";
@@ -36,7 +36,7 @@ function SandboxNote({ sandbox }) {
 }
 
 // ---------------------------------------------------------------- the journey itself (the reading)
-function Chamber({ station, index, engine, current, onContinue }) {
+function Chamber({ station, index, engine, current, onContinue, showPrivate = false }) {
   return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined} id={`station-${station.station_key}`}>
     <div className="j29-chamber-head">
       <h3 className="j29-chamber-title">{station.label_key}</h3>
@@ -44,7 +44,8 @@ function Chamber({ station, index, engine, current, onContinue }) {
       <Mark mark={station.representation?.mark} />
     </div>
     <StationArt2029 station={station} engine={engine} />
-    {station.reason ? <p className="j29-note">{station.reason}</p> : null}
+    {station.public_note ? <p className="j29-note j29-public-note">{station.public_note}</p> : null}
+    {showPrivate && station.reason ? <p className="j29-note j29-private-note"><span className="j29-chip">פרטי</span> {station.reason}</p> : null}
     <div className="j29-chamber-foot">
       {station.href ? <a className="j29-link" href={station.href}>לפתוח במקום באתר</a> : null}
       {onContinue ? <button type="button" className="j29-link" onClick={() => onContinue(station)}>להמשיך מכאן במסע שלי</button> : null}
@@ -52,7 +53,7 @@ function Chamber({ station, index, engine, current, onContinue }) {
   </li>;
 }
 
-export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null }) {
+export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false }) {
   return <article className="j29-house" data-house={house || houseOf(stations)}>
     <header className="j29-head">
       <h1 className="j29-title">{title}</h1>
@@ -61,7 +62,7 @@ export function JourneyReading({ title, summary, stations, engine, house, meta =
       {actions ? <div className="j29-actions">{actions}</div> : null}
     </header>
     <ol className="j29-thread" aria-label="תחנות המסע">
-      {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} />)}
+      {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} showPrivate={showPrivate} />)}
     </ol>
   </article>;
 }
@@ -78,7 +79,7 @@ function PublicJourney({ slug, store, engine, go, signedIn }) {
   };
   return <>
     <ElsOperationMeter2029 phase={phase} />
-    <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine}
+    <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine} house={journeyHouse(state, state.stations)}
       meta={<>{state.author_name ? <span>מאת {state.author_name}</span> : null}<span>{state.stations.length} תחנות</span>
         {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
         {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
@@ -102,7 +103,7 @@ function Spine({ item, go }) {
   // The cover is typographic: the journey's title on its house, and its stations as beads on the golden thread.
   const n = Math.min(item.station_count || 0, 14);
   return <li><a className="j29-spine" href={journeyHref(item.slug)} onClick={(e) => { e.preventDefault(); go(journeyHref(item.slug)); }}>
-    <div className="j29-house j29-spine-cover" data-house={item.first?.representation?.house || "royal"}>
+    <div className="j29-house j29-spine-cover" data-house={journeyHouse(item, item.first ? [item.first] : [])}>
       <span className="j29-spine-title">{item.title}</span>
       <span className="j29-beads" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>
     </div>
@@ -283,7 +284,8 @@ function StationEditor({ station, index, count, onChange, onMove, onRemove, onFo
     {open ? <div className="j29-row-body">
       <div className="j29-house" data-house={rep.house || "royal"} style={{ padding: 12, borderRadius: 16 }}><StationArt2029 station={station} engine={engine} /></div>
       <label className="j29-field">כותרת התחנה<input value={station.label_key || ""} maxLength={240} onChange={(e) => onChange(editStation, { label: e.target.value })} /></label>
-      <label className="j29-field">הערה פרטית (אינה מתפרסמת)<textarea value={station.reason || ""} maxLength={240} onChange={(e) => onChange(editStation, { reason: e.target.value })} /></label>
+      <label className="j29-field">הערה לקוראים (מתפרסמת עם המסע, עד 600 תווים)<textarea value={station.public_note || ""} maxLength={600} onChange={(e) => onChange(editStation, { publicNote: e.target.value })} /></label>
+      <label className="j29-field">הערה פרטית (נשארת אצלך)<textarea value={station.reason || ""} maxLength={240} onChange={(e) => onChange(editStation, { reason: e.target.value })} /></label>
       <div className="j29-field">צורת התחנה<div className="j29-picks">{ARTS.filter((a) => artFits(a.id, station)).map((a) => <button key={a.id} type="button" className="j29-pick" aria-pressed={rep.art === a.id} onClick={() => onChange(setStationStyle, { art: a.id })}>{a.label}</button>)}</div></div>
       <div className="j29-field">גוון<div className="j29-picks">{TONES.map((t) => <button key={t.id} type="button" className="j29-tone j29-art-host" data-tone={t.id} aria-pressed={(rep.tone || "gold") === t.id} aria-label={t.label}
         style={{ background: "var(--t)" }} onClick={() => onChange(setStationStyle, { tone: t.id })} />)}</div></div>
@@ -327,13 +329,14 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
       const list = await store.list();
       const meta = (list.items || []).find((x) => x.path_id === id) || {};
       setDoc({ pathId: id, revisionNo: r.revision_no, revisionId: r.revision_id, slug: meta.slug || r.slug || null, published: Boolean(meta.published_revision_no),
-        title: meta.title || r.representation?.label || "מסע", kind: r.representation?.journey?.kind || meta.kind || "research", stations: r.steps, dirty: false });
+        title: meta.title || r.representation?.label || "מסע", kind: r.representation?.journey?.kind || meta.kind || "research",
+        house: r.representation?.journey?.house || meta.house || null, stations: r.steps, dirty: false });
     })();
     return () => { live = false; };
   }, [id, store, run, go]);
 
   const update = useCallback((fn) => setDoc((d) => ({ ...d, ...fn(d), dirty: true })), []);
-  const house = doc ? houseOf(doc.stations, doc.house || "royal") : "royal";
+  const house = doc ? (doc.house || houseOf(doc.stations)) : "royal";
 
   const save = useCallback(async () => {
     if (!doc || saving.current) return;
@@ -361,7 +364,7 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
   const check = doc.kind === "research" ? publishCheck(doc.stations, null) : { ok: false, reason: "personal_journey" };
   const fork = async (index) => {
     if (doc.dirty) await save();
-    const r = await run("יוצר הסתעפות", () => store.fork(doc.pathId, doc.revisionId, index, { title: `${doc.title} · הסתעפות` }));
+    const r = await run("יוצר הסתעפות", () => store.fork(doc.pathId, doc.revisionId, index, { title: `${doc.title} · הסתעפות`, kind: doc.kind, house }));
     if (r?.ok) go(studioHref(r.path_id)); else setMsg(reasonText(r));
   };
   const restore = async (no) => {
@@ -408,7 +411,7 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
     {doc.dirty ? <div className="j29-savebar" role="status"><span>יש שינויים שלא נשמרו</span>
       <button type="button" className="j29-btn" data-kind="primary" onClick={save}>שמירה</button></div> : null}
     <aside className="j29-studio-aside">
-      {doc.stations.length ? <JourneyReading title={doc.title} stations={doc.stations.slice(0, 3)} engine={engine} house={house}
+      {doc.stations.length ? <JourneyReading title={doc.title} stations={doc.stations.slice(0, 3)} engine={engine} house={house} showPrivate
         meta={<span>תצוגה מקדימה · {doc.stations.length} תחנות</span>} /> : null}
     </aside>
     {sheet === "add" ? <AddStation house={house} onClose={() => setSheet(null)} onAdd={(s) => update((d) => ({ stations: [...d.stations, s].map((x, k) => ({ ...x, step_index: k })) }))} /> : null}
@@ -419,7 +422,7 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
       onDone={(r) => setDoc((d) => ({ ...d, slug: r.slug || d.slug, published: r.state !== "private" }))} onClose={() => setSheet(null)} /> : null}
     {sheet === "view" ? <RoyalSheet2029 titleId="j29-view-title" onClose={() => setSheet(null)}><div className="j29" style={{ padding: 0 }}>
       <h2 id="j29-view-title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>צפייה במסע</h2>
-      <JourneyReading title={doc.title} stations={doc.stations} engine={engine} house={house} actions={<button type="button" className="j29-btn" onClick={() => setSheet(null)}>חזרה לאולפן</button>} />
+      <JourneyReading title={doc.title} stations={doc.stations} engine={engine} house={house} showPrivate actions={<button type="button" className="j29-btn" onClick={() => setSheet(null)}>חזרה לאולפן</button>} />
     </div></RoyalSheet2029> : null}
   </section>;
 }
