@@ -3,6 +3,7 @@ import { stripHtml } from "../format.js";
 import { NOW_PUBLIC_CHANNELS_2029, publicChannelToSystemItem, publicNowMediaKind } from "../research/systemFeedPublicSources2029.js";
 import { GROUP_SOURCE_CHANNELS, redactGroupText, fetchGroupSourceArrivals } from "../research/worldGroupSource.js";
 import { channelUpdateOccurrenceId } from "../research/worldContributorSourceLocator.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // The HTTP return URL from Vercel cannot carry the original fragment by itself.
 // Keep the preview selection in the query, yielding to all chat-specific targets.
@@ -80,7 +81,7 @@ export function realityItem(row, now = Date.now()) {
   const media = kind ? {kind,url:item.mediaHref,thumbUrl:item.thumbUrl} : null;
   if (!media && !item.fullText) return null;
   // Published credit is a label, never a contributor lookup or a guessed signature.
-  const credit = redactGroupText(stripHtml(String(row.credit || row.speaker || "")),{maxLength:160});
+  const credit = redactGroupText(publicCreditName(stripHtml(String(row.credit || row.speaker || ""))),{maxLength:160});
   return {...item, media, creator:credit || item.sourceLabel, sourceGroupLabel:item.sourceLabel,
     stateLabel:"הודעת מקור מערוץ ציבורי · הקרדיט כפי שפורסם", expiresAt:row.expires_at || null};
 }

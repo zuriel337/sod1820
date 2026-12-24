@@ -1,6 +1,5 @@
 -- 337 · Journeys 14a · ADDENDUM: the station gate. PROPOSAL ONLY — NOT APPLIED. Needs ZURIEL's exact approval (CLAUDE.md §0.4).
--- Runs after supabase/proposed/journeys-14a-337/01-journeys.sql (owned by the release manager, #1803) together with the three
--- small edits that README.md lists. It adds nothing to the IMMUTABLE check used by the table constraint: a table lookup cannot
+-- Runs BEFORE supabase/proposed/journeys-14a-337/01-journeys.sql, which calls it. It adds nothing to the IMMUTABLE check used by the table constraint: a table lookup cannot
 -- live there. The gate is STABLE and is called (1) by the publish request and (2) by every public read, so a cipher that turns
 -- private, a researcher who withdraws consent or a method whose definition changes leaves the public journey at once.
 --
@@ -14,7 +13,7 @@
 --             accepted as text.
 -- The gate uses the existing site_flags lock convention, like lock_journeys: the row 'lock_journeys_station_gate' with
 -- enabled = false opens it; a missing row, or enabled = true, keeps it closed. Applying this file changes nothing by itself.
--- Order: this file depends only on the source tables, so it is applied BEFORE the three edits in 01-journeys.sql that call it.
+-- Order: this file depends only on the source tables.
 
 create or replace function public.fn_research_path_station_gate_open_v1()
 returns boolean language sql stable set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$

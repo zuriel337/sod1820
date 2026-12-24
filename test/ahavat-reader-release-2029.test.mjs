@@ -1,4 +1,5 @@
 import test from "node:test";
+import { ahavatBeforePageReview } from "./fixtures/ahavat-page-review-baseline-2029.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -45,7 +46,9 @@ test("new readings are additive: reversing only the five witnessed cells exactly
 });
 test("original research, all OCR pages and all 267 companion units remain byte-for-byte unchanged", () => {
   for (const [suffix, expected] of [["tables", "70b487b51ec7a61a0864563da03d063107441853c8716e4f4eb1247a546c0e53"], ["page-text", "5dfa0a866c71fd983e8f2f6fe45c8713e65155bacfbb6344ac7dbbcd6ae236d0"], ["commentary", "8de1457e77938ba77d3a600ed40e5fc5fc4d43b0001eb9f0d0e05f4a6167c84c"]]) {
-    assert.equal(hash(read(`public/book-data/ahavat-torah.${suffix}.json`)), expected);
+    const text = read(`public/book-data/ahavat-torah.${suffix}.json`), before = value => ({ ...value, pages: value.pages.map(ahavatBeforePageReview) });
+    // The commentary was corrected against the scan on 24.12.2026; taking those recorded corrections back gives the same bytes as before.
+    assert.equal(hash(suffix === "commentary" ? `${JSON.stringify(before(JSON.parse(text)), null, 2)}\n` : text), expected);
   }
 });
 test("all dataset and finding semantics are unchanged; only public prose is edited", () => {

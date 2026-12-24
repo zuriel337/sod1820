@@ -12,6 +12,7 @@ import {
   contributorPublicationRecordTime,
   contributorPublicationRecordTimeKind,
 } from "../../lib/research/contributorPublicationCatalog.js";
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
 // Re-exported unchanged: the link-admission helpers now live in the dependency-free contributorLinkPolicy2029.js.
 export { safePublicUrl, approvedReturnHref };
 export const SECTIONS = Object.freeze([
@@ -154,7 +155,7 @@ export function buildPublicContributorView(projection, identity) {
   const unique = [...new Map(items.map((item) => [item.id, item])).values()];
   return {
     noindex: automaticContributorSlug2029(identity.slug),
-    profile: { name: text(identity.display_name) || "כותב", bio: text(identity.bio),
+    profile: { name: publicSpeakerName(text(identity.display_name)) || "כותב", bio: text(identity.bio),
       avatar: publicContributorAvatar(identity), role: ({ researcher: "חוקר", writer: "כותב", rabbi: "רב" })[identity.role]
         || (/[א-ת]/.test(text(identity.role)) && !/בעל האתר|מנהל|triage|admin|@/i.test(identity.role) ? text(identity.role) : "") },
     items: unique, sourceGroups, availability, communityAuthorKey: identity.id,

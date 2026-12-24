@@ -3,6 +3,7 @@
 // access policy, or Human-Curation state. It composes already-authorized governed reader outputs.
 
 import { canonicalMediaPublicLabel } from "../presentation/canonicalPresentation.js";
+import { publicCreditName, publicLabelText } from "../publicIdentity.js";
 
 const NEGATIVE_TOKENS = [
   "MISMATCH",
@@ -67,7 +68,7 @@ function presentationForRow(row) {
   return {
     title: clean(he.title) || clean(row?.statement) || `Research object ${row?.id || ""}`.trim(),
     summary: clean(he.summary),
-    sourceLabel: clean(he.source_label),
+    sourceLabel: clean(publicLabelText(he.source_label)),
   };
 }
 
@@ -301,7 +302,7 @@ function researchCandidates(data, inputs) {
       temporal: { occurredAt: null, researchAddedAt: row.created_at || null },
       signals: {
         confidence: finiteOrNull(row.confidence),
-        contributor: clean(row.contributor),
+        contributor: clean(publicCreditName(row.contributor)),
         ownerPersonId: clean(row.owner_person_id),
         legacyEngineVerified: row.engine_verified === true ? true : row.engine_verified === false ? false : null,
       },

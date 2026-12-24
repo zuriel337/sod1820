@@ -16,6 +16,7 @@ const NEGATIVE_TOKENS = [
 
 import { normalizeWorldNumber, classifyWorldVerificationStrength } from "./worldContextualProminence.js";
 import { canonicalTopicSlug } from "./topicCanonicalSlugAliases.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const asArray = (value) => Array.isArray(value) ? value : [];
@@ -185,7 +186,7 @@ function resolveSourceOccurrences(refs, sourceIndex) {
       ref, baseRef: base, resolved: Boolean(source), family: source?.family || null,
       statement: source ? clean(source.statement) : null,
       body,
-      contributor: source ? clean(source.contributor) || null : null,
+      contributor: source ? publicCreditName(clean(source.contributor)) || null : null,
       createdAt: source?.createdAt || null,
       mediaUrl: mediaIsClickable ? rawMedia : null,
       mediaRef: rawMedia && !mediaIsClickable ? rawMedia : null,
@@ -230,7 +231,7 @@ function makeTopicRow(row) {
     label: clean(row.statement) || "Topic", summary: clean(row.secondary) || null,
     value, values, terms: asArray(row.terms), relates: asArray(row.relates),
     status: clean(row.status) || "לא צוין", verification: clean(row.verification) || "not_applicable",
-    contributor: clean(row.contributor) || null, sourceRef: clean(row.sourceRef) || null,
+    contributor: publicCreditName(clean(row.contributor)) || null, sourceRef: clean(row.sourceRef) || null,
     sourceRefs: refs, provenanceCount: refs.length, meterScore: finite(row.meterScore),
     quality: finite(row.quality), confidence: null, batchKey: null, parentId: null,
     // Independence is a candidate-native signal (why.independent_group_count); a Topic
@@ -388,7 +389,7 @@ function makeRelationRow(row) {
     summary: clean(row.secondary) || null, value: finite(row.value),
     values: asArray(row.values).map(Number).filter(Number.isFinite), terms: asArray(row.terms),
     relates: asArray(row.relates), status: clean(row.status) || "לא צוין",
-    verification: clean(row.verification) || "not_tested", contributor: clean(row.contributor) || null,
+    verification: clean(row.verification) || "not_tested", contributor: publicCreditName(clean(row.contributor)) || null,
     sourceRef: clean(row.sourceRef) || null, sourceRefs: refs, provenanceCount: refs.length,
     meterScore: null, quality: null, confidence: finite(row.confidence), batchKey: clean(row.batchKey) || null,
     parentId: clean(row.parentId) || null, operationalState: clean(row.operationalState) || null,

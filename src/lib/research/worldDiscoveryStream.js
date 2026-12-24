@@ -6,6 +6,7 @@ import { researchSourceOccurrenceKey } from "./sourceBundleProjection.js";
 import { fetchGroupSourceArrivals, GROUP_ARRIVALS_CONNECTED } from "./worldGroupSource.js";
 import { publicProvenPostSourceUpdate, PROVEN_POST_SOURCE_UPDATES } from "./postSourceUpdates2029.js";
 import { RESEARCH_VERIFIED_PUBLIC_STATUSES, researchPublicStatusPresentation } from "./researchObjectPresentation.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 export const GROUP_ARRIVALS_AVAILABILITY = Object.freeze({
@@ -77,7 +78,7 @@ export function postRowToWorldUpdate(row, { publicPeople = [] } = {}) {
     sourceLabel: "פוסט מקור באתר",
     label,
     summary: summary ? summary.slice(0, 240) : null,
-    creator: person?.displayName || author || "יצירה באתר",
+    creator: person?.displayName || publicCreditName(author) || "יצירה באתר",
     creatorSlug: person?.slug || null,
     // Exact public classification evidence for presentation lenses (Now); never an admission or ranking signal.
     author,
