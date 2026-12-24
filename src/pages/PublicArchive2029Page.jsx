@@ -46,7 +46,7 @@ function ArchiveReader({ search }) {
         <p>{description}</p>
         <form key={search} className="sod29-input-row" action="/archive" method="get">
           {imageTab && <input type="hidden" name="tab" value={imageTab} />}
-          <label>שנת התיעוד <input name="year" type="number" min="1000" max="9998" required
+          <label>שנת התיעוד <input className="sod29-input" name="year" type="number" min="1000" max="9998" required
             placeholder="2025" defaultValue={new URLSearchParams(search).get("year") || ""} /></label>
           <button data-action-id="archive.year" className="sod29-action" type="submit">הצגת השנה</button>
         </form>

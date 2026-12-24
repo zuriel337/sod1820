@@ -204,7 +204,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
     fontFamily: TYPEFACE.ui, fontSize: 13.5, fontWeight: 800, whiteSpace: "nowrap",
     border: `1px solid ${outline ? P.accent : "transparent"}`,
     background: following ? soft : (ghost ? "transparent" : P.accentBtn),
-    color: outline ? gold : (P.onAccent || "#1a0e00"),
+    color: outline ? gold : P.onAccentBtn,
   };
 
   // ☑️ וריאנט צ'קבוקס — «דשבורד מעקב» קטן: שורה עם וי לכל נושא (קטגוריה/כתב), בלי פוש.
@@ -253,7 +253,7 @@ function WatchButtonOpen({ topic, source = "unknown", explainer = "", label = "�
         <>
           <div style={{ color: gold, fontFamily: TYPEFACE.ui, fontSize: 13.5, fontWeight: 800 }}>🔑 שמור את המעקב שלך</div>
           <div style={{ color: P.inkSoft, fontFamily: TYPEFACE.body, fontSize: 12.5, margin: "3px 0 9px" }}>אמת את החשבון כדי לקשור את המעקב לזהות שלך. ערוצי מייל/Push נבחרים בנפרד ורק בהסכמה.</div>
-          <button onClick={() => typeof onVerifyIdentity === "function" ? onVerifyIdentity() : patch(scopeKey, { showReg: true })} style={{ ...btn, background: P.accentBtn, color: P.onAccent || "#1a0e00", border: "1px solid transparent" }}>✉️ אימות חשבון</button>
+          <button onClick={() => typeof onVerifyIdentity === "function" ? onVerifyIdentity() : patch(scopeKey, { showReg: true })} style={{ ...btn, background: P.accentBtn, color: P.onAccentBtn, border: "1px solid transparent" }}>✉️ אימות חשבון</button>
         </>
       ) : (
         <EmailVerify source={`follow:${source}`} cta="שלחו לי קוד" onVerified={() => patch(scopeKey, { showReg: false, justFollowed: false })} />

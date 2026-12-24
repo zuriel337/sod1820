@@ -1069,7 +1069,7 @@
 .sod29-golden-mode{display:grid;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--s29-line)}
 .sod29-golden-mode-toggle{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--s29-line);border-radius:999px;justify-self:start}
 .sod29-golden-mode-toggle button{border:0;border-radius:999px;padding:5px 12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
-.sod29-golden-mode-toggle button[aria-pressed="true"]{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent)}
+.sod29-golden-mode-toggle button[aria-pressed="true"]{background:var(--s29-accent);color:var(--s29-on-accent)}
 .sod29-golden-mode-note{margin:0;font-size:.82em;line-height:1.5;color:var(--s29-muted)}
 .sod29-golden-admin{display:grid;gap:8px;max-height:min(60vh,640px);overflow:auto;overscroll-behavior:contain}
 .sod29-golden-admin-layer>summary{cursor:pointer;font-weight:800;font-size:.86em}

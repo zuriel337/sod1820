@@ -8,7 +8,7 @@
   --pj-accent:var(--s29-accent,var(--accent,var(--ink)));
   --pj-accent-text:var(--s29-accent-text,var(--pj-accent));
   --pj-accent-btn:var(--s29-accent-btn,var(--pj-accent));
-  --pj-on-accent:var(--s29-on-accent,var(--bg));
+  --pj-on-accent:var(--s29-on-accent-btn,var(--bg));
   --pj-glow:var(--s29-glow,var(--pj-accent));
   --pj-gold:var(--pj-accent-text);
   display:grid;

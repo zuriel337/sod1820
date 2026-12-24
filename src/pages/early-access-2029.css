@@ -58,8 +58,8 @@
 }
 .sod29-early-access-signup input:focus{border-color:var(--c-focus);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-focus) 18%,transparent)}
 .sod29-early-access-signup button,.sod29-early-access-whatsapp>a{
-  min-height:58px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--c-primary),var(--c-secondary));
-  color:var(--c-on-primary);font:900 15px "Rubik",sans-serif;padding:12px 20px;cursor:pointer;text-decoration:none
+  min-height:58px;border:0;border-radius:16px;background:var(--c-action);
+  color:var(--c-on-action);font:900 15px "Rubik",sans-serif;padding:12px 20px;cursor:pointer;text-decoration:none
 }
 .sod29-early-access-signup button:disabled{opacity:.65;cursor:wait}
 .sod29-early-access-signup>small{display:block;color:var(--c-text-soft);font-size:13px;margin-top:10px}

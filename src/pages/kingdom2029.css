@@ -9,7 +9,7 @@
 .kingdom button:hover:not(:disabled) { border-color: var(--s29-accent); transform: translateY(-2px); }
 .kingdom button:focus-visible, .kingdom input:focus-visible, .kingdom summary:focus-visible { outline: 3px solid var(--s29-focus-ring); outline-offset: 4px; }
 .kingdom button:disabled { cursor: default; color: var(--s29-muted); background: var(--s29-panel-soft); }
-.kingdom .kingdom-primary { background: var(--s29-accent); color: var(--s29-on-accent); border-color: var(--s29-accent); }
+.kingdom .kingdom-primary { background: var(--s29-accent-btn); color: var(--s29-on-accent-btn); border-color: var(--s29-accent); }
 .kingdom .kingdom-primary:disabled { background: var(--s29-panel-soft); border-color: var(--s29-line); color: var(--s29-muted); }
 .kingdom .sod29-ui-icon { color: inherit; background: none; border: 0; flex-shrink: 0; vertical-align: middle; }
 .kingdom-intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 24px; }

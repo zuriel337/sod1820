@@ -222,7 +222,7 @@
 .bm-button.is-primary{
   border-color:transparent;
   background:var(--s29-accent-btn,var(--s29-accent));
-  color:var(--s29-on-accent);
+  color:var(--s29-on-accent-btn);
 }
 .bm-button.is-pending{cursor:default;color:var(--s29-muted);border-style:dashed}
 .bm-button:disabled{cursor:not-allowed;opacity:.56}
@@ -678,7 +678,7 @@ centred title. */
 }
 .bm-source-trail a:hover .bm-trail-node{border-color:var(--bm-gold)}
 .bm-source-trail a[aria-current="step"] .bm-trail-node{
-  background:var(--s29-accent-btn,var(--s29-accent));
+  background:var(--s29-accent);
   border-color:var(--bm-gold);
   color:var(--s29-on-accent);
 }

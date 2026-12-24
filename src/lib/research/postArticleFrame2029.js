@@ -45,7 +45,7 @@ export function postArticleFramePaletteStyle2029(preset) {
     ["--s29-accent-secondary", palette.accentSecondary], ["--s29-discovery", palette.accentDiscovery], ["--s29-focus-ring", palette.focusRing],
     ["--s29-warm-accent", palette.warmAccent], ["--s29-brand-sapphire", palette.brandSapphire], ["--s29-brand-gold", palette.brandGold],
     ["--s29-brand-glow", palette.brandGlow], ["--s29-hero", palette.heroNum], ["--s29-ink", palette.ink], ["--s29-muted", palette.inkSoft],
-    ["--s29-glow", palette.glow], ["--s29-on-accent", palette.onAccent], ["--s29-accent-btn", palette.accentBtn],
+    ["--s29-glow", palette.glow], ["--s29-on-accent", palette.onAccent], ["--s29-accent-btn", palette.accentBtn], ["--s29-on-accent-btn", palette.onAccentBtn],
     ...Object.entries(POST_ARTICLE_ROYAL_LIGHT_2029[preset] || POST_ARTICLE_ROYAL_LIGHT_2029.dark),
   ].map(([name, value]) => `${name}: ${value};`).join(" ");
 }

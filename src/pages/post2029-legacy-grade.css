@@ -113,14 +113,14 @@
 .sod29-reading-post .sod29-reading-source .sod-calc-unit .cu-text{margin-top:.8em;max-inline-size:28rem;line-height:1.85;color:var(--s29-muted,var(--s29-ink))}
 .sod29-reading-post .sod29-reading-source .sod-calc-unit a.cu-go{
   display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:1.1em;padding:0 1.6em;border-radius:999px;font-weight:800;text-decoration:none;
-  background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent,#1a0e00);box-shadow:0 10px 26px color-mix(in srgb,var(--s29-accent) 28%,transparent);
+  background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent-btn);box-shadow:0 10px 26px color-mix(in srgb,var(--s29-brand-gold) 28%,transparent);
 }
 .sod29-reading-post .sod29-reading-source .sod-calc-unit a.cu-go:focus-visible{outline:2px solid var(--s29-accent-text);outline-offset:3px}
 /* End-of-post call to action. */
 .sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod-post-cta{
   display:inline-flex;align-items:center;min-height:44px;padding:0 1.5em;border-radius:999px;font-weight:800;text-decoration:none;
-  background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent,#1a0e00);
-  box-shadow:0 10px 26px color-mix(in srgb,var(--s29-accent) 28%,transparent);
+  background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent-btn);
+  box-shadow:0 10px 26px color-mix(in srgb,var(--s29-brand-gold) 28%,transparent);
   transition:transform .25s ease,box-shadow .25s ease;
 }
 .sod29-reading-post[data-post-character]:not([data-post-character="plain"]) .sod-post-cta:hover{transform:translateY(-2px)}

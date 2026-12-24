@@ -22,7 +22,7 @@ const otherPublic = [
   ['/archive', /ארכיון/],
   ['/gallery', /גלריות/],
   ['/timeline', /ציר הזמן/],
-  ['/books', /ספרים ומקורות/],
+  ['/books', /^היכל הספרים$/],
   ['/beit-midrash', /לומדים לגלות/],
   ['/findings', /ממצאים שפורסמו/],
   ['/community/calculator', /מחשבון גימטריה לשמות/],
@@ -59,10 +59,24 @@ async function goto(page, origin, path, status = 200) {
   return response;
 }
 
+// The book on Home (ZURIEL 24.12.2026) loads as the reader approaches it: scroll like a reader until its door is on the page.
+async function homeBook(page) {
+  const door = page.getByRole('region', { name: 'אהבת תורה', exact: true }).getByRole('link', { name: 'להיכנס לספר', exact: true });
+  const from = Date.now();
+  while (!await door.isVisible() && Date.now() - from < timeout) {
+    await page.evaluate(() => window.scrollBy({ top: 500, behavior: 'instant' }));
+    await page.waitForTimeout(150);
+  }
+  assert.equal(await door.getAttribute('href', { timeout: 1000 }), '/book/ahavat-torah');
+}
+
 async function publicPage(page, path, heading) {
   await goto(page, production, path);
   await page.getByRole('button', { name: 'התחברות לאזור האישי', exact: true }).first().waitFor({ timeout });
-  if (path === '/') await page.getByRole('region', { name: /מפת המציאות/ }).first().waitFor({ timeout });
+  if (path === '/') {
+    await page.getByRole('region', { name: /מפת המציאות/ }).first().waitFor({ timeout });
+    await homeBook(page);
+  }
   else if (heading) await page.getByRole('heading', { name: heading }).first().waitFor({ timeout });
   else await page.getByRole('main').getByRole('heading', { level: 1 })
     .filter({ hasNotText: /טוען|לא נמצא|לא זמין|צריך להתחבר/ }).first().waitFor({ timeout });

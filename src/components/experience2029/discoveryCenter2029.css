@@ -12,7 +12,7 @@
 .dc29-sub{margin:-8px 0 0;font:400 14px/1.5 var(--s29-font-ui);color:var(--s29-muted)}
 .dc29 h3,.dc29-card h3{margin:0 0 6px;font:600 15px/1.4 var(--s29-font-ui);color:var(--s29-accent-text)}
 .dc29 a,.dc29-card a,.dc29-featured a,.dc29-totals a{color:inherit;text-decoration:none}
-.dc29-card .r29-btn,.dc29-featured .r29-btn{color:var(--s29-ink)}.dc29-featured .r29-btn.is-primary{color:var(--s29-on-accent)}
+.dc29-card .r29-btn,.dc29-featured .r29-btn{color:var(--s29-ink)}.dc29-featured .r29-btn.is-primary{color:var(--s29-on-accent-btn)}
 
 .dc29-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .dc29-totals li>*{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 6px;min-block-size:44px;padding:4px 14px;border-radius:999px;border:1px solid var(--s29-line);background:var(--s29-panel-soft);text-align:center}
