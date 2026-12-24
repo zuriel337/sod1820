@@ -14,7 +14,7 @@
  --rail-halo:var(--edge7);
 }
 #root .sod29-root.royal-shell[data-light=dark]{
- --bg:color-mix(in srgb,var(--ink-deep) 9%,#030a1b);
+ --bg:color-mix(in srgb,var(--ink-deep) 9%,#030a1b);--r29-own:36%;
  --panel:color-mix(in srgb,var(--ink-deep) 12%,#061327f7);
  --fg:#faf9f4;--weak:#c8d6e6;--gold:#ffdc99;--a:color-mix(in srgb,var(--ink-deep) 32%,#091628);
  --line:color-mix(in srgb,var(--ink-light) 24%,transparent);

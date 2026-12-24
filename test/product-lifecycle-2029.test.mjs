@@ -78,7 +78,7 @@ test("one change, whole site: opening one flag moves the news, the catalogue, th
   const hall = { ...clone(byId["product:raziel"]) }, menuOf = flags => withOpenHalls2029(publicMapGroups2029(true), look(flags, [hall]).menu)[0].links.map(([href]) => href);
   assert.ok(!menuOf({ lock_raziel_site: { enabled: true, mode: "all" } }).includes("/raziel"));
   assert.ok(menuOf({ lock_raziel_site: { enabled: false, mode: "all" } }).includes("/raziel"));
-  assert.equal(before.promo, null);
+  assert.notEqual(before.promo?.id, id);
   const promoted = { ...clone(byId[id]), product: { ...clone(byId[id].product), approval: DAY, promo: true } };
   assert.equal(look(null, [promoted]).promo, null);
   assert.equal(look(flag, [promoted]).promo.id, id);

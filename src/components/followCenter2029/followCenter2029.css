@@ -55,7 +55,7 @@ a.fc-name{color:var(--s29-accent-text);text-decoration:underline;text-underline-
 .fc-chip{border:1px solid var(--s29-line-strong);border-radius:999px;padding:4px 12px;font-size:var(--s29-type-micro,14px);font-weight:700;color:var(--s29-muted);white-space:nowrap}
 .fc-link{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;padding:8px 16px;border-radius:999px;border:1px solid var(--s29-line-strong);background:transparent;color:var(--s29-ink);font:inherit;font-size:var(--s29-type-ui,16px);font-weight:700;cursor:pointer}
 .fc-link{border:0;color:var(--s29-accent-text);text-decoration:underline;text-underline-offset:4px;padding-inline:4px}
-.fc-primary{background:var(--s29-accent-btn,var(--s29-accent));border-color:transparent;color:var(--s29-on-accent,#fff)}
+.fc-primary{background:var(--s29-accent-btn,var(--s29-accent));border-color:transparent;color:var(--s29-on-accent-btn)}
 .fc a:focus-visible,.fc button:focus-visible{outline:3px solid var(--s29-focus-ring);outline-offset:3px}
 @media(max-width:900px){.fc-grid{grid-template-columns:minmax(0,1fr)}.fc-life{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.fc-inputs{grid-template-columns:minmax(0,1fr)}.fc-card{padding:14px;border-radius:18px}.fc-channel{grid-template-columns:auto minmax(0,1fr)}.fc-channel .fc-chip{grid-column:2;justify-self:start}.fc-guest .fc-actions{width:100%}.fc-guest .fc-btn{flex:1 1 140px}}

@@ -349,7 +349,8 @@ it("what a reader gets beyond the stations: the journey's style, a public note, 
   const image = "0a1b2c3d-4e5f-4a6b-8c7d-0123456789ab", exact = gallerySourceHref2029(81, image), secret = "הסיבה הפרטית שלי";
   const picture = (href, n) => ({ entity_type: "image", entity_ref: image, label_key: "תמונה", href, station_key: `pic-${n}` });
   const hrefs = [exact, gallerySourceHref2029(81), "/number/5", `/world?view=gallery&gallery=81&image=${image}#gallery-source-${image.replace("0a", "ff")}`, `${exact}&back=/2029/me`,
-    `/world?view=gallery&gallery=81&image=${image}&member=1`, `/world?view=lab&gallery=81&image=${image}`, "/world?view=gallery&gallery=81&image=x", `//evil.example${exact}`];
+    `/world?view=gallery&gallery=81&image=${image}&member=1`, `/world?view=lab&gallery=81&image=${image}`, "/world?view=gallery&gallery=81&image=x", `//evil.example${exact}`,
+    "/book/ahavat-torah/part-2#p12-abc_1", "/book/ahavat-torah/part-2#p12-<b>", "/book/ahavat-torah/part-2?x=1#p12", "/book/other/part-2#p12"];
   const steps = [number(1, { reason: secret, public_note: "  כאן מתחילים.\n\tהמספר\u202E הזה  חוזר " }), number(2, { public_note: "   " }), number(3, { public_note: null, reason: secret }),
     ...hrefs.map(picture)];
   const journey = (kind, house) => ({ representation: { schema: "research-context-v1", journey: { kind, house } } });
@@ -360,7 +361,8 @@ it("what a reader gets beyond the stations: the journey's style, a public note, 
   const page = await guest("public", { slug });
   assert.deepEqual([page.house, preview.house, page.stations], ["sapphire", "sapphire", preview.stations]);
   assert.deepEqual(page.stations.slice(0, 3).map(s => s.public_note), ["כאן מתחילים. המספר הזה חוזר", undefined, undefined], "the note as one clean line; an empty one is no note");
-  assert.deepEqual(page.stations.slice(3).map(s => s.href), [exact, gallerySourceHref2029(81), "/number/5", "/world", "/world", "/world", "/world", "/world", undefined], "the site's own address of one picture, and nothing added to it");
+  assert.deepEqual(page.stations.slice(3).map(s => s.href), [exact, gallerySourceHref2029(81), "/number/5", "/world", "/world", "/world", "/world", "/world", undefined,
+    "/book/ahavat-torah/part-2#p12-abc_1", "/book/ahavat-torah/part-2", "/book/ahavat-torah/part-2", "/book/other/part-2"], "the site's own address of one picture or one book passage, and nothing added to it");
   assert.ok(!JSON.stringify([page, preview]).includes(secret), "the private reason never stands in for a public note");
   await boss("moderate", { slug, action: "approve", revision_id: (await db.query("select observed->>'revision_id' from public.system_suggestions"))[0][0] });
   const [item] = (await guest("library")).items;

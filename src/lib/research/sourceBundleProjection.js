@@ -36,7 +36,7 @@ const SOURCE_METHOD_PATTERNS = Object.freeze([
   { token: "מסתתר", methodKey: "מסתתר", re: /(?:גימטר(?:יא|יה)|שיטת?)\s+מסתתר/u },
   { token: "אתבש", methodKey: "אתבש", re: /אתב["״']?ש/u },
   { token: "אלבם", methodKey: "אלבם", re: /אלב["״']?ם/u },
-  { token: "אטבח", methodKey: "אטבח", re: /אטב["״']?ח/u },
+  { token: "אטב״ח", methodKey: "אטבח_רבנו_חנאל", re: /אטב["״']?ח/u },
   { token: "איק בכר", methodKey: "איק בכר", re: /אי["״']?ק\s+בכ["״']?ר/u },
   { token: "אות רבתי", methodKey: "אות רבתי", re: /אות\s+רבתי/u },
   { token: "מיקום האות", methodKey: "מיקום האות", re: /מיקום\s+האות/u },

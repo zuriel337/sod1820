@@ -126,13 +126,13 @@
 .sod29-unit-editor-backdrop{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:12px;background:rgba(0,0,0,.55)}
 .sod29-unit-editor{
   width:min(560px,100%);max-height:min(92vh,860px);overflow:auto;padding:16px;border-radius:18px;text-align:start;
-  background:var(--s29-panel,#17120e);color:var(--s29-ink,#f5f0e6);border:1px solid var(--s29-line-strong,var(--s29-line));box-shadow:0 24px 64px rgba(0,0,0,.5);font-size:.95rem;line-height:1.55;
+  background:var(--s29-panel,#0a1530);color:var(--s29-ink,#f5f0e6);border:1px solid var(--s29-line-strong,var(--s29-line));box-shadow:0 24px 64px rgba(0,0,0,.5);font-size:.95rem;line-height:1.55;
 }
 .sod29-unit-editor header{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin-bottom:8px}
 .sod29-unit-editor header small{color:var(--s29-muted);font-size:.8rem;overflow-wrap:anywhere}
 .sod29-unit-editor-tabs{display:flex;gap:6px;margin-bottom:10px}
 .sod29-unit-editor-tabs button{flex:1}
-.sod29-unit-editor-tabs button.is-on{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent,#fff);border-color:transparent}
+.sod29-unit-editor-tabs button.is-on{background:var(--s29-accent);color:var(--s29-on-accent,#fff);border-color:transparent}
 .sod29-unit-editor fieldset{border:0;margin:0 0 8px;padding:0}
 .sod29-unit-editor legend{font-weight:700;margin-bottom:2px;padding:0}
 .sod29-unit-editor label{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-inline-end:10px;cursor:pointer}
@@ -142,7 +142,7 @@
 .sod29-unit-editor .sod29-unit-editor-row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:flex-end}
 .sod29-unit-editor button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--s29-line-strong,var(--s29-line));background:var(--s29-panel-soft,var(--s29-panel));color:var(--s29-ink);font:inherit;cursor:pointer}
 .sod29-unit-editor button[disabled]{opacity:.5;cursor:not-allowed}
-.sod29-unit-editor button.is-primary{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent,#fff);border-color:transparent}
+.sod29-unit-editor button.is-primary{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent-btn);border-color:transparent}
 .sod29-unit-editor button.sod29-unit-chip{min-height:44px;margin-inline-start:6px}
 .sod29-unit-editor small,.sod29-unit-editor-note{display:block;color:var(--s29-muted);margin:6px 0;font-size:.86rem}
 .sod29-unit-editor :focus-visible{outline:2px solid var(--s29-focus-ring,var(--s29-accent));outline-offset:2px}

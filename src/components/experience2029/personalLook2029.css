@@ -120,7 +120,7 @@
 .wp-layout[data-pa29-look] .wp-field{color:var(--pa29-gold-ink)}
 .wp-layout[data-pa29-look] .wp-input{border-radius:12px;border-color:color-mix(in srgb,var(--pa29-gold) 38%,var(--s29-line));
   background:linear-gradient(180deg,color-mix(in srgb,var(--pa29-hue) 8%,var(--s29-panel)),color-mix(in srgb,var(--s29-page) 30%,var(--s29-panel)))}
-/* Buttons are the Royal family in the markup (.r29-btn is-primary / is-gold / is-quiet, royal2029.css): the main action royal blue (§14.2), the rest gold.
+/* Buttons are the Royal family in the markup (.r29-btn is-primary / is-gold / is-quiet, royal2029.css): the main action filled gold (§14.18), the rest a gold line.
    The frame reset ".sod29-root button{font:inherit}" (0,1,1) beats .r29-btn's font (0,1,0); inside the area the family's own font wins again. */
 .wp-layout[data-pa29-look] .r29-btn{font:700 15px/1.1 var(--s29-font-ui,inherit);text-decoration:none}
 .wp-layout[data-pa29-look] .r29-btn.is-gold,.wp-layout[data-pa29-look] .r29-btn.is-quiet{color:var(--pa29-gold-ink)}
