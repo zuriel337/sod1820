@@ -24,6 +24,7 @@ import { defaultNumberReadingExpression } from "../../lib/research/numberReading
 import "./numberDrawer2029.css";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
 
+const NumberWays2029 = React.lazy(() => import("../topic2029/NumberWays2029.jsx"));
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
 const clean = (value) => value == null ? "" : String(value).trim();
 const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_/]/g, "");
@@ -617,6 +618,12 @@ function ReaderDrawer({
     go?.(href);
   };
 
+  // The same departure as the full page: the way back returns to this window's record.
+  const openWay = (href) => {
+    updateContext();
+    rememberCalculator(rememberDeparture?.());
+    go?.(href);
+  };
   const openWorld = () => {
     const focused = surfaceMode === "focus" && Boolean(clean(expression));
     const value = (focused ? traceNumber(selectedProfile?.computedValue) : null) ?? traceNumber(root);
@@ -693,6 +700,7 @@ function ReaderDrawer({
       <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" dir="auto" />
       <button type="submit">פתח</button>
     </form>
+    {root ? <React.Suspense fallback={null}><NumberWays2029 value={(named ? traceNumber(activeResult) : null) ?? root} go={openWay} page={openPage}/></React.Suspense> : null}
 
     {dataState.loading || profileState.loading ? <div className="sod29-number-drawer-status">מחבר את ליבת המספר…</div> : null}
     {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
@@ -727,9 +735,9 @@ function ReaderDrawer({
       onOpenResult={openExplicitRoot}
       onOpenPage={openPage}
       onOpenWorld={openWorld}
-      personalActions={named
+      personalActions={<>{named
         ? (activeResult != null ? <ResearchActions2029 key={`${expression}|${selectedMethodKey}`} personalOnly root={root} expression={clean(expression)} method={selectedProfile?.methodKey || clean(selectedMethodKey)} label={selectedProfile?.displayLabel} result={activeResult}/> : null)
-        : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}
+        : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}</>}
       onRazielAction={razielIntent}
       onExpandRaziel={() => razielIntent("expand_panel")}
     /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לפתוח את ה־Root.</div> : null}

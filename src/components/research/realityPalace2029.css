@@ -19,11 +19,32 @@
 .tp29-record{min-width:0;text-align:start}
 .tp29-record header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .tp29-record header>div{min-width:0}
-.tr29 .tp29-record header .r29-medal{--r29-medal:72px;font-size:26px}
-.tr29 .tp29-record header .r29-medal[data-long]{font-size:18px}
-.tr29 .tp29-record header .r29-medal[data-huge]{font-size:12px}
-.tr29 .tp29-record header .r29-medal+.r29-medal{--r29-medal:56px;margin-inline-start:-14px;font-size:19px}
-.tr29 .tp29-record a.r29-medal:hover{text-decoration:none}
+/* העיגולים של תיעוד. מרכזי: מדליון גדול ומואר. נבחר: אותו מדליון, קטן ושקט. נוסף: טבעת זהב דקה. התפקיד כתוב מתחת לכל אחד */
+.tp29-record header{flex-wrap:wrap}
+.tp29-record header>div{flex:1 1 220px}
+.tp29-circles{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;margin:0;padding:4px 2px 0;list-style:none}
+.tp29-circles li{display:grid;justify-items:center;gap:7px;width:74px}
+.tp29-circles small{font-size:12px;line-height:1.25;text-align:center;color:var(--s29-muted)}
+.tp29-circles [data-role="central"] small{color:var(--r29-gold-ink);font-weight:700}
+.tr29 .tp29-circles .r29-medal{--r29-medal:70px;font-size:25px}
+.tr29 .tp29-circles .r29-medal[data-long]{font-size:18px}
+.tr29 .tp29-circles .r29-medal[data-huge]{font-size:12px}
+.tr29 .tp29-circles [data-role="central"] .r29-medal{box-shadow:0 0 22px color-mix(in srgb,var(--r29-gold) 46%,transparent)}
+.tp29-circles [data-role="chosen"]{padding-top:14px}
+.tr29 .tp29-circles [data-role="chosen"] .r29-medal{--r29-medal:56px;font-size:20px}
+.tr29 .tp29-circles [data-role="chosen"] .r29-medal[data-long]{font-size:15px}
+.tr29 .tp29-circles a.r29-medal:hover{text-decoration:none}
+.tp29-role{flex-basis:100%;margin:0;font-size:13px;line-height:1.5;color:var(--s29-muted)}
+.tp29-more{display:flex;flex-wrap:wrap;gap:8px 6px;margin:12px 0 0;padding:12px 0 0;list-style:none;border-top:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+.tr29 .tp29-more :is(a,button){display:grid;justify-items:center;gap:4px;min-width:48px;min-height:46px;padding:0;background:none;border:0;color:var(--s29-muted);font:600 13px/1.25 var(--s29-font-ui);cursor:pointer}
+.tr29 .tp29-more a:hover{text-decoration:none}
+.tp29-more b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid color-mix(in srgb,var(--r29-gold) 62%,transparent);font:700 16px/1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
+.tp29-more b[data-long]{font-size:13px}
+.tp29-more b[data-huge]{font-size:10px}
+.tp29-more a:is(:hover,:focus-visible) b{background:color-mix(in srgb,var(--r29-gold) 16%,transparent)}
+.tp29-more small{max-width:64px;font-size:12px;text-align:center}
+.tp29-more button{align-content:center}
+.th29-circles{display:grid;justify-items:center;min-height:104px}
 .tp29-record h3{margin:0 0 2px;font:700 19px/1.35 var(--s29-font-ui);color:var(--s29-ink);overflow-wrap:anywhere}
 .tp29-when{display:flex;flex-wrap:wrap;gap:0 14px;margin:0;font-size:14px;line-height:1.5;color:var(--s29-muted)}
 .tp29-when time{color:var(--r29-gold-ink);font-weight:600}
@@ -37,11 +58,6 @@
 .tp29-words [data-gem-operand]{white-space:pre-wrap;padding-block:5px;border-radius:6px}
 .tp29-words [data-gem-operand]:is(:hover,:focus-visible){text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:5px}
 .tp29-none{margin:4px 0;font-size:14px;color:var(--s29-muted)}
-.tp29-sums{display:flex;flex-wrap:wrap;gap:0 4px;margin:10px 0 0;padding:6px 0 0;list-style:none;border-top:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent)}
-.tr29 .tp29-sums :is(a,button){display:inline-flex;align-items:baseline;gap:5px;min-width:44px;min-height:44px;padding:11px 7px 0;background:none;border:0;color:var(--s29-muted);font:inherit;cursor:pointer}
-.tp29-sums li:first-child a{padding-inline-start:0;min-width:36px}
-.tp29-sums b{font:700 19px/1.1 var(--s29-font-numeric);color:var(--r29-gold-ink)}
-.tp29-sums small{font-size:13px}
 .tp29-seen{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--s29-muted)}
 .tp29-origin{display:grid;gap:0;margin:8px 0 0;font-size:14px;color:var(--s29-ink)}
 .tp29-origin div{display:flex;align-items:baseline;gap:10px}

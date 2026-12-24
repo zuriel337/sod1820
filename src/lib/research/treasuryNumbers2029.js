@@ -3,7 +3,7 @@
 import { numberExpressionFocusHref } from "./numberExpressionFocus.js";
 import { numberWorldHref } from "./numberWorldMaterial2029.js";
 import { TEXT_QUANTITY_2029, TEXT_SHORT_DATE_2029 } from "./researchTextNumbers2029.js";
-import { imageDate2029, writtenDates2029 } from "./realityTreasury2029.js";
+import { TREASURY_FAMILY_BASES_2029, imageDate2029, writtenDates2029 } from "./realityTreasury2029.js";
 
 const plain = (value) => (typeof value === "string" ? value.replace(/\\n|\r/g, "\n").replace(/\\t|\t/g, " ").replace(/\\+(?=")/g, "") : "");
 const CLOCK = /(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)/gu;
@@ -68,6 +68,24 @@ export const TREASURY_ROLE_TEXT_2029 = Object.freeze({
   primary: "המספר הראשי של התיעוד", tag: "קשור לתיעוד", stored: "קשור לתיעוד", authored: "נכתב עם התיעוד",
   calculated: "חישוב שמופיע בתמונה", seen: "מוזכר בתמונה, לא נבדק",
 });
+
+// העיגולים של תיעוד. מרכזי = כל מספר שנשמר כמספר הראשי שלו. נבחר = מספר שצופים בו עכשיו, מספר של משפחה (14, 16, 45) או של הנושא שהתמונה נבחרה אליו, ורק כשהוא רשום בתיעוד.
+// נוסף = שאר המספרים של התיעוד. seen = מה שרק מוזכר. through = מספרים שצופים בהם והתיעוד הגיע אליהם דרך הגלריה, בלי שהם רשומים בו: זה נאמר ואינו מוצג כמספר שלו.
+// dated = מספר שצופים בו ונקלט מהתמונה רק משום שהוא יום, חודש או שנה בתאריך: נאמר כתאריך, ואינו עיגול.
+const CENTRAL_MOST = 4, CHOSEN_MOST = 4;
+export function treasuryCircles2029(doc, numbers, { watched = [] } = {}) {
+  const kept = [numbers.primary, ...numbers.related].filter(Boolean), all = [...kept, ...numbers.mentions];
+  let central = kept.filter((entry) => entry.basis === "stored").slice(0, CENTRAL_MOST);
+  if (!central.length) central = all.filter((entry) => doc.anchors.includes(entry.value)).slice(0, 2).map((entry) => ({ ...entry, basis: "gallery" }));
+  const middle = new Set(central.map((entry) => entry.value)), look = new Set(watched);
+  const picked = new Set([...look, ...TREASURY_FAMILY_BASES_2029, ...doc.chosenFor.map((card) => card.value)]);
+  const chosen = all.filter((entry) => !middle.has(entry.value) && (look.has(entry.value) || (picked.has(entry.value) && entry.basis !== "seen")))
+    .sort((a, b) => Number(look.has(b.value)) - Number(look.has(a.value))).slice(0, CHOSEN_MOST);
+  const shown = new Set([...middle, ...chosen.map((entry) => entry.value)]), rest = (entry) => !shown.has(entry.value);
+  const absent = [...look].filter((value) => !all.some((entry) => entry.value === value));
+  const dated = absent.filter((value) => doc.values.includes(value)), through = absent.filter((value) => doc.anchors.includes(value) && !dated.includes(value));
+  return { central, chosen, more: kept.filter(rest), seen: numbers.mentions.filter(rest), through, dated };
+}
 
 export function treasuryFocus2029(numbers, wanted) {
   const all = [numbers.primary, ...numbers.related, ...numbers.mentions].filter(Boolean);

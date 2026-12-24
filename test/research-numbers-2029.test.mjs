@@ -56,7 +56,10 @@ test("878 opens the Number window from both World entries, and the ways on sit i
   assert.doesNotMatch(read("src/pages/CalculatorPro2029Page.jsx") + read("src/components/gematria2029/CalculatorDiamond2029.jsx"), /ResearchActions2029|number\.window\./);
   assert.equal((drawer.match(/<ResearchActions2029 [^>]*personalOnly/g) || []).length, 2, "an expression with its method, or the number alone");
   assert.match(core, /\{compact \? personalActions : null\}\s*\{compact \? <footer/);
-  assert.equal((drawer.match(/rememberCalculator\(rememberDeparture\?\.\(/g) || []).length, 2, "Back from the page and from the World reopens the calculator at the exact place");
+  assert.equal((drawer.match(/rememberCalculator\(rememberDeparture\?\.\(/g) || []).length, 3, "Back from the page, from the World and from a topic or a river reopens the calculator at the exact place");
+  // ZURIEL 24.12.2026 (message 21): a pressed number opens the number window itself; the page, the topics and the rivers of the number are its first line
+  assert.match(drawer, /<\/form>\s*\{root \? <React\.Suspense fallback=\{null\}><NumberWays2029 /);
+  assert.match(read("src/components/research/ResearchNumbers2029.jsx"), /openCapability\("number", subject, \{ window: true \}\)/);
   assert.match(actions, /\{!personalOnly && <>\s*<FindingShare2029/);
   assert.match(actions, /research\.addToResearch/);
   const topic = read("src/pages/Topic2029Page.jsx");

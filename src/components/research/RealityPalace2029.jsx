@@ -11,6 +11,7 @@ import "./realityPalace2029.css";
 
 const Book = lazy(() => import("./RealityBook2029.jsx"));
 const Journey = lazy(() => import("./RealityJourney2029.jsx"));
+const TopicLive = lazy(() => import("../topic2029/TopicLive2029.jsx"));
 const TopicGate = lazy(() => import("./RealityTopicGate2029.jsx"));
 const TO_TOP = Object.freeze({ treasury: "top" });
 const ROWS = 8;
@@ -97,6 +98,16 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
       <Link data-world-return-control="onward-topics" to={hrefFor({ view: "topic" }, true)} state={TO_TOP} aria-current={view === "topic" && !picked ? "page" : undefined}>הטופיקים</Link>
       {roots.length ? roots.map((n) => <Link key={n} data-world-return-control={`onward-${n}`} to={numberWorldHref({ value: n, kind: "findings" })}><bdi>{n}</bdi> בעץ האחד</Link>) : <Link data-world-return-control="onward-tree" to="/world">עץ האחד</Link>}
     </nav>
+  );
+
+  // דף טופיק חי: עומד לבדו, כמו שיעמוד בכתובת של הטופיק. החדרים נשארים בסופו.
+  if (view === "topic" && card && filters.page) return (
+    <div className="tp29" data-room="topic-page">
+      {openDoc ? stage.render(openDoc, null) : <Suspense fallback={<p className="r29-status tr29-status" role="status" data-world-return-pending>פותח את הטופיק…</p>}>
+        <TopicLive key={filters.card} slug={filters.card} filters={filters} at={place.at} hrefFor={hrefFor} change={change} stage={stage} /></Suspense>}
+      <nav className="tp29-rooms" aria-label="שלוש התצוגות של התיעודים">{rooms.map((room) => <Link key={room.key} to={room.to}><b>{room.name}</b><small>{room.what}</small></Link>)}</nav>
+      {onward}
+    </div>
   );
 
   return (

@@ -1,0 +1,80 @@
+// 337 · ניהול טופיק: טיוטה בלשונית של הדפדפן בלבד. שום דבר לא נכתב למסד ולא מתפרסם.
+// הטיוטה נוגעת רק במה שעורך קובע: מהות, נבחרים, סדר, תמונת שער וקשרים. כל השאר נכנס לדף מעצמו, ולכן אינו נשמר בטיוטה.
+// השדות הם השדות הקיימים של כרטיס הטופיק (title, subtitle, numbers, image_ids, findings), כך ששמירה עתידית אינה דורשת מבנה חדש.
+const KEY = (slug) => `sod:topic-draft:${slug}`;
+const FIELDS = ["title", "subtitle", "numbers", "image_ids", "findings"];
+
+/** ההצעה ל־1237 לפי המחקר המרוכז (TOPIC-1237.md). כל שש התמונות של הכרטיס נשמרות, ולפניהן ארבע התמונות החזקות שחסרו. */
+export const TOPIC_PROPOSALS_2029 = Object.freeze({
+  1237: {
+    title: "1237 — התגלות",
+    subtitle: "מה שהיה מוסתר בין האותיות יוצא לאור",
+    numbers: [1237],
+    image_ids: ["40932f91-85e4-4879-a7eb-f20130d6fd7e", "afa1be5c-6e2f-45d8-b84a-5cc91d542b89", "6596f584-90dd-418a-80c8-6557213e52dc", "c22b5594-0e1d-4f9a-ba38-d30f598fec1d",
+      "467caeeb-85d9-40f8-acc5-3cb25c6ba873", "98d32015-00e3-46ea-8260-5b72bd124301", "c63c64fa-944b-4e4d-884a-8f9fc806b903", "84d4f578-0269-4b96-b0c0-1b1810d6847e", "5579cca1-ff12-4a9a-87ee-e32e89ca9af3", "3fbb81ba-002f-417b-be1b-6eed1feba3c8"],
+    findings: {
+      opening: { phrase: "התגלות", method: "מסתתר", value: 1237 },
+      bullets: ["וראית את אחרי = 1237 (רגיל)", "עלות השחר = 1237 (מסתתר)", "התחלת הגאולה = 1237 (מסתתר)", "נגיף קורונה תשובה דוד = 1237 (רגיל)", "נתב״ג תשפ״ב = 1237 (רגיל)", "ווריאנט הודי אלפים עשרים ואחד = 1237 (מסתתר)", "אלוסטרה = 1237 (משולש)"],
+      caveat: "\"1237 חיילים בבידוד\" הוא נתון מהחדשות ולא גימטריה. הקשר בין החדשות לביטויים הוא פרשנות.",
+    },
+    ciphers: ["e230e283-1f92-49ab-b8c3-4d156672269f"],
+    // מסע: הצעה בלבד. הסדר ממתין לאישור, והקריאה תעבור לספריית המסעות כשתיפתח.
+    journey: [
+      { title: "המספר שמסתתר", what: "התגלות", number: { value: 1237, phrase: "התגלות", method: "מסתתר" } },
+      { title: "וראית את אחרי", what: "ההתגלות מאחור", doc: "afa1be5c-6e2f-45d8-b84a-5cc91d542b89" },
+      { title: "התיעוד המוקדם", what: "29.7.2015", wp: 1302 },
+      { title: "קורונה, תשובה, דוד", what: "24.5.2020", doc: "467caeeb-85d9-40f8-acc5-3cb25c6ba873" },
+      { title: "עלות השחר", what: "6.8.2022", doc: "40932f91-85e4-4879-a7eb-f20130d6fd7e" },
+      { title: "שלש מאות כסף", what: "ציון סיבוני", number: { value: 1237, phrase: "שלש מאות כסף", method: "רגיל" } },
+      { title: "בזמן אמת", what: "דצמבר 2026", wp: 37082 },
+      { title: "חזרה לדוד", what: "14 ו־1237", doc: "43426325-d4d2-4ca2-8905-deb7b8b00096" },
+    ],
+  },
+});
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/** הכרטיס כפי שיוצג: מה שבטיוטה גובר, וכל שדה שלא נגעו בו נשאר של הכרטיס */
+export function applyTopicDraft2029(card, draft) {
+  if (!draft) return { ...card, findings: card.findings || {}, hidden: [], added: [] };
+  const out = { ...card };
+  for (const key of FIELDS) if (draft[key] !== undefined) out[key] = key === "findings" ? { ...card.findings, ...draft.findings } : draft[key];
+  return { ...out, findings: out.findings || {}, hidden: draft.hidden || [], added: draft.added || [] };
+}
+
+export const topicCover2029 = (card) => (card.image_ids || [])[0] || null; // שער = הנבחר הראשון. אין שדה נוסף ואין עותק.
+
+export function moveTopicItem2029(list, from, to) {
+  if (from < 0 || from >= list.length || to < 0 || to >= list.length) return list;
+  const next = [...list], [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+/** מה ישתנה בכרטיס אם הטיוטה תאושר, במילים */
+export function topicDraftChanges2029(card, view) {
+  const was = card.image_ids || [], now = view.image_ids || [], added = now.filter((id) => !was.includes(id)).length, gone = was.filter((id) => !now.includes(id)).length;
+  const numbersGone = (card.numbers || []).filter((n) => !view.numbers.includes(n)), numbersNew = view.numbers.filter((n) => !(card.numbers || []).includes(n));
+  return [
+    card.title !== view.title && `הכותרת: "${card.title}" תהפוך ל"${view.title}"`,
+    card.subtitle !== view.subtitle && "משפט הפתיחה ישתנה",
+    !same(card.findings?.opening, view.findings.opening) && view.findings.opening?.phrase && `הביטוי הפותח: ${view.findings.opening.phrase}`,
+    !same(card.findings?.bullets, view.findings.bullets) && "רשימת הממצאים הכתובים תשתנה",
+    !same(card.findings?.caveat, view.findings.caveat) && "ההסתייגות תנוסח מחדש",
+    added > 0 && (added === 1 ? "נבחר אחד יתווסף" : `${added} נבחרים יתווספו`),
+    gone > 0 && (gone === 1 ? "נבחר אחד יוסר מהכרטיס, והתמונה תישאר בגלריה" : `${gone} נבחרים יוסרו מהכרטיס, והתמונות יישארו בגלריה`),
+    !added && !gone && !same(was, now) && "סדר הנבחרים ישתנה",
+    was[0] !== now[0] && now.length > 0 && "תמונת השער תתחלף",
+    numbersGone.length > 0 && `יוסר ממספרי הטופיק: ${numbersGone.join(", ")}`,
+    numbersNew.length > 0 && `יתווסף למספרי הטופיק: ${numbersNew.join(", ")}`,
+    view.hidden.length > 0 && (view.hidden.length === 1 ? "קשר אחד לא יוצג בדף" : `${view.hidden.length} קשרים לא יוצגו בדף`),
+    view.added.length > 0 && `קשרים חדשים למספרים: ${view.added.join(", ")}`,
+  ].filter(Boolean);
+}
+
+export function readTopicDraft2029(slug, store = globalThis.sessionStorage) {
+  try { const saved = JSON.parse(store.getItem(KEY(slug)) || "null"); return saved && typeof saved === "object" && !Array.isArray(saved) ? saved : null; } catch { return null; }
+}
+export function writeTopicDraft2029(slug, draft, store = globalThis.sessionStorage) {
+  try { if (draft) store.setItem(KEY(slug), JSON.stringify(draft)); else store.removeItem(KEY(slug)); return true; } catch { return false; }
+}

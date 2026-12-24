@@ -3,7 +3,7 @@ import React, { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { galThumb } from "../../lib/img.js";
-import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, topicShortName2029, treasuryDay2029, treasuryFace2029, treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
+import { TREASURY_RIVERS_2029, TREASURY_TOPICS_2029, topicMatch2029, topicShortName2029, treasuryDay2029, treasuryFace2029, treasuryRiverOffered2029, topicHref2029 } from "../../lib/research/realityTreasury2029.js";
 import { treasuryRoutes2029 } from "../../lib/research/treasuryNumbers2029.js";
 
 export const ordinaryClick = (event) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey;
@@ -26,10 +26,13 @@ export function Door({ to, state, label, name }) {
   );
 }
 
-export function Doors({ doc, face, state, hrefFor }) {
-  const routes = useMemo(() => treasuryRoutes2029(doc, face, state), [doc, face, state]);
+// numbers = כל המספרים המרכזיים והנבחרים של התיעוד: הנהרות נפתחים לכל אחד מהם, ולא רק לראשון
+export function Doors({ doc, numbers, state, hrefFor }) {
+  const face = numbers[0] ?? null, key = numbers.join();
+  const routes = useMemo(() => treasuryRoutes2029(doc, face, state), [doc, key, state]);
+  const families = useMemo(() => [...new Set(numbers.flatMap((value) => treasuryRoutes2029(doc, value, state).families))], [doc, key, state]);
   const rivers = [
-    ...routes.families.map((base) => ({ key: `family:${base}`, label: base, name: `נהר ${base}`, patch: { family: base } })),
+    ...families.map((base) => ({ key: `family:${base}`, label: base, name: `נהר ${base}`, patch: { family: base } })),
     ...TREASURY_TOPICS_2029.filter((topic) => topicMatch2029(doc, topic) === "core").map((topic) => ({ key: `topic:${topic.key}`, label: topic.title, name: `נהר ה${topic.title}`, patch: { topic: topic.key } })),
   ].filter(({ key }) => treasuryRiverOffered2029(key));
   // שורה אחת של שערים: קודם הנושא שהתמונה נבחרה אליו, אחריו נושאים שנושאים את אותו מספר
@@ -40,7 +43,7 @@ export function Doors({ doc, face, state, hrefFor }) {
       {face != null && <Door to={routes.number} label={face} name="דף המספר" />}
       {rivers.map(({ key, label, name, patch }) => { const river = TREASURY_RIVERS_2029[key] || {};
         return <Door key={key} to={river.approved || hrefFor({ ...patch, view: "river" }, true)} state={river.approved ? undefined : { treasury: "top" }} label={label} name={name} />; })}
-      {topics.map((topic) => <Door key={topic.slug} to={`/topic/${topic.slug}`} label={topic.value ?? topic.short.slice(0, 2)} name={topic.short} />)}
+      {topics.map((topic) => <Door key={topic.slug} to={topicHref2029(topic.slug)} label={topic.value ?? topic.short.slice(0, 2)} name={topic.short} />)}
       {!rivers.length && !topics.length && <p>{face != null ? "המספר הזה עדיין בלי נהר ובלי נושא." : "לתיעוד הזה עדיין לא נרשם מספר."}</p>}
     </nav>
   );

@@ -16,10 +16,16 @@ export function useReturnPlace({ active = true, ready, entryKey }) {
     const entry = historyEntryKey();
     const { returning, top: savedTop, anchor: savedAnchor } = returnDecision(entry);
     markReturnedEntry(entry, returning);
-    let lastTop = window.scrollY, lastAnchor = null, timer = 0, pressedAt = -1e9;
+    // Opening a window from a control may replace the address of the same history entry; the place of that press stays with the entry.
+    const step = window.history.state?.idx ?? null, kept = state.current.press?.step === step ? state.current.press : null;
+    let lastTop = kept?.top ?? window.scrollY, lastAnchor = kept?.anchor ?? null, timer = 0, pressedAt = kept?.at ?? -1e9;
     const record = target => {
+      // A press inside an open window (the number window) leaves from the control in the page that opened it. On a wide screen the window narrows the
+      // page behind it, so what is on screen by then is not where the reader was.
+      if (target?.closest?.('[role="dialog"]') && state.current.press?.step === step) return;
       if (target) pressedAt = performance.now(); else if (performance.now() - pressedAt < 3000) return;   // the press is the last word
       lastTop = window.scrollY; lastAnchor = readAnchor(target);
+      if (target) state.current.press = { step, at: pressedAt, top: lastTop, anchor: lastAnchor };
     };
     const onScroll = () => { window.clearTimeout(timer); timer = window.setTimeout(() => record(null), 120); };
     const onPress = (event) => {

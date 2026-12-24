@@ -2,9 +2,8 @@
 // אותם תיעודים ואותו סדר כמו בקיר ובאולם. בטלפון זה עמוד אחד: התמונה, ומתחתיה הפרטים.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { thumb } from "../../lib/img.js";
-import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
 import { Doors, Strip, centre } from "./RealityHallParts2029.jsx";
-import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.jsx";
+import { RecordPicture, RecordText, circlesOf2029, useRecords2029 } from "./RealityRecord2029.jsx";
 
 const STEP = 24, SETTLE_MS = 300, SWIPE = 46;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.querySelector(".sod29-root")?.dataset.frameReducedMotion === "true";
@@ -18,7 +17,7 @@ export default function RealityBook2029({ items, family, sets, state, at, lens, 
   const [take, setTake] = useState(start + STEP);
   const strip = useRef(null), book = useRef(null), touch = useRef(null), settling = useRef(0);
   const doc = items[index], around = useMemo(() => items.slice(Math.max(0, index - 1), index + 4), [items, index]);
-  useRecords2029(around);
+  const read = useRecords2029(around);
 
   const go = useCallback((next) => {
     if (next < 0 || next >= items.length || next === index) return;
@@ -48,7 +47,7 @@ export default function RealityBook2029({ items, family, sets, state, at, lens, 
   // בספר פתוח מתהפך חצי: התמונה הישנה נשארת עד שהדף מכסה אותה. בעמוד יחיד מתהפך העמוד כולו: קדימה הישן נפתח החוצה, אחורה החדש חוזר ונסגר.
   const old = turn && items[turn.from], forward = turn?.dir === 1;
   const left = turn && (turn.wide ? forward : !forward) ? old : doc, words = turn && !forward ? old : doc;
-  const face = treasuryFace2029(doc, family);
+  const numbers = useMemo(() => { const { central, chosen } = circlesOf2029(doc, { family, sets }); return [...central, ...chosen].map((entry) => entry.value); }, [doc, family, sets, read]);
 
   return (
     <div className="tb29">
@@ -79,7 +78,7 @@ export default function RealityBook2029({ items, family, sets, state, at, lens, 
         <button type="button" className="r29-btn is-quiet is-icon tb29-turn" data-to="next" disabled={index >= items.length - 1} onClick={() => go(index + 1)} aria-label="דף קדימה, לתיעוד הבא"><span dir="ltr">‹</span></button>
       </div>
       <Strip box={strip} items={items.slice(0, take)} index={index} family={family} go={go} />
-      <Doors doc={doc} face={face} state={state} hrefFor={hrefFor} />
+      <Doors doc={doc} numbers={numbers} state={state} hrefFor={hrefFor} />
     </div>
   );
 }

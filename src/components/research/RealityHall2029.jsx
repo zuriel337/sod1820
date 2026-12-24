@@ -1,11 +1,12 @@
 // 337 · אולם התיעודים: החלופה העיצובית היחידה לזרם, לקבלה בלבד. אותם תיעודים, אותו סדר ואותה תמונה פתוחה כמו בקיר.
 // תמונה אחת שלמה במרכז האולם, השכנות נסוגות לעומק משני צדיה, ומתחתיה השערים שלה: דף המספר, הנהר והנושא.
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
-import { treasuryFace2029, treasuryFaces2029 } from "../../lib/research/realityTreasury2029.js";
-import { NumberLink2029, NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
+import { treasuryFace2029 } from "../../lib/research/realityTreasury2029.js";
+import { NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
+import { RecordCircles, circlesOf2029 } from "./RealityRecord2029.jsx";
 import { Doors, Strip, centre, ordinaryClick, picture } from "./RealityHallParts2029.jsx";
 import "./realityHall2029.css";
 
@@ -54,8 +55,8 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
   const go = (next, behavior = "smooth") => centre(track.current, track.current?.children[next], matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : behavior);
   useLayoutEffect(() => { if (!stage.openId) go(index, "instant"); }, [stage.openId]);
 
-  const faces = sets?.length > 1 ? treasuryFaces2029(doc, sets) : [];
-  const face = faces[0]?.value ?? treasuryFace2029(doc, family);
+  const circles = useMemo(() => circlesOf2029(doc, { family, sets }), [doc, family, sets]);
+  const numbers = [...circles.central, ...circles.chosen].map((entry) => entry.value);
   const full = formatFullContentCardDate(doc.date.iso), added = doc.arrived ? formatFullContentCardDate(doc.arrived) : null;
   const title = publicMediaTitle(doc.name);
   const why = lens === "chosen" ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג")
@@ -88,7 +89,7 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
         <button type="button" className="r29-btn is-quiet is-icon" disabled={index === 0} onClick={() => go(index - 1)} aria-label="לתיעוד החדש יותר"><span dir="ltr">›</span></button>
         <div className="th29-words" aria-live="polite">
           <NumberOrigin2029.Provider value={stage.origin(doc)}>
-            <p className="th29-number">{face != null && <NumberLink2029 value={face}><b dir="ltr">{face}</b></NumberLink2029>}{faces[1] && <span>{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<NumberLink2029 value={faces[1].value} className="rn29"><bdi>{faces[1].value}</bdi></NumberLink2029></span>}</p>
+            <div className="th29-circles"><RecordCircles circles={circles} /></div>
             {title && <h3><ResearchText2029 text={title} numbers={[...doc.primaries, ...doc.values]} /></h3>}
           </NumberOrigin2029.Provider>
           <p className="th29-when">{full && <time dateTime={doc.date.iso}>{full.hebrew} <bdi>{full.gregorian}</bdi></time>}{why && <span>{why}</span>}</p>
@@ -96,7 +97,7 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
         <button type="button" className="r29-btn is-quiet is-icon" disabled={index >= items.length - 1} onClick={() => go(index + 1)} aria-label="לתיעוד הבא"><span dir="ltr">‹</span></button>
       </div>
 
-      <Doors doc={doc} face={face} state={state} hrefFor={hrefFor} />
+      <Doors doc={doc} numbers={numbers} state={state} hrefFor={hrefFor} />
 
       <Strip box={strip} items={shown} index={index} family={family} go={go} />
       <p className="th29-count"><bdi>{index + 1}</bdi> מתוך <bdi>{items.length}</bdi></p>

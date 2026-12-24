@@ -255,6 +255,11 @@ export function treasuryFilters2029(search = "") {
     focus: int("focus"),
     // התמונה שעומדת במרכז האולם
     at: /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(p.get("at") || "") ? p.get("at") : null,
+    // דף טופיק חי: שלוש חלופות לקבלה, השער הפתוח בתוכו, הכרטיס כמו שהוא היום, ומסך הניהול
+    page: ["dawn", "clock", "veil"].includes(p.get("page")) ? p.get("page") : null,
+    part: /^[a-z]{2,12}$/.test(p.get("part") || "") ? p.get("part") : null,
+    asis: p.get("asis") === "1",
+    manage: p.get("manage") === "1",
     // תחנה פתוחה בנהר המאושר (רישום קיים של נהר 16)
     hint: /^\d{1,2}$/.test(p.get("hint") || "") ? Number(p.get("hint")) : null,
   };
@@ -305,12 +310,16 @@ export function filterTreasury2029(docs, filters, { families = {}, cards = [] } 
   return { items: items.sort(order), suggested: suggested.sort(newestFirst), family: family || (nums.length ? nums : null), sets: nums.length > 1 ? nums.map((n) => [n]) : sets };
 }
 
-// בסט: באיזה מספר מכל משפחה התיעוד עוסק, ומה רק מוזכר בו. כך רואים על כל תמונה אם שני המספרים נפגשים בה.
+// בסט: קודם המספר המרכזי של התיעוד עצמו, ואחריו מה שמכל משפחה רשום או מוזכר בו. כך רואים על כל תמונה אם המספרים נפגשים בה.
 export function treasuryFaces2029(doc, sets = []) {
-  return sets.flatMap((family) => {
+  const own = treasuryFace2029(doc), faces = new Map(own == null ? [] : [[own, false]]);
+  for (const family of sets) {
     const match = familyMatch2029(doc, family);
-    return match ? [{ value: treasuryFace2029(doc, family) ?? family[0], mentioned: match === "mentioned" }] : [];
-  }).sort((a, b) => Number(a.mentioned) - Number(b.mentioned));
+    if (match !== "core" && match !== "mentioned") continue;
+    const value = family.find((n) => doc.primaries.includes(n)) ?? family.find((n) => carries2029(doc, n));
+    if (value != null && !faces.has(value)) faces.set(value, !doc.primaries.includes(value));
+  }
+  return [...faces].map(([value, mentioned]) => ({ value, mentioned })).sort((a, b) => Number(a.mentioned) - Number(b.mentioned));
 }
 
 export function treasuryYears2029(items) {
@@ -324,16 +333,15 @@ export function treasuryYears2029(items) {
     .sort((a, b) => (a.year && b.year ? b.year.localeCompare(a.year) : a.year ? -1 : 1));
 }
 
-// הפנים של תיעוד: ערך אחד בלבד. בתוך משפחה — ערך מהמשפחה; אחרת הערך הראשי השמור.
+// הפנים של תיעוד: המספר המרכזי שנרשם לו. המשפחה שבה צופים רק בוחרת בין כמה מספרים מרכזיים, ואינה מחליפה אותם.
+// בלי מספר מרכזי: מספר הגלריה, ורק כשהוא רשום גם בתיעוד עצמו.
 export function treasuryFace2029(doc, family) {
-  if (family?.length) {
-    const hit = family.find((n) => doc.primaries.includes(n)) ?? family.find((n) => doc.values.includes(n)) ?? family.find((n) => doc.anchors.includes(n));
-    if (hit != null) return hit;
-  }
-  return doc.primaries[0] ?? null;
+  return family?.find((n) => doc.primaries.includes(n)) ?? doc.primaries[0] ?? doc.anchors.find((n) => carries2029(doc, n)) ?? null;
 }
 
 // השם של טופיק בלי המספר שלו: המספר מוצג לבד, על המדליון.
+/** דף הטופיק. בפריוויו נפתח הדף החי שמוצע לקבלה; עד הקבלה, בחבילת השחרור, הכתובת היא דף הטופיק הקיים. */
+export const topicHref2029 = (slug, live = TREASURY_SHOWS_CANDIDATES_2029) => (live ? `/reality#look=book&view=topic&card=${encodeURIComponent(slug)}&page=dawn` : `/topic/${encodeURIComponent(slug)}`);
 export const topicShortName2029 = (title) => title.replace(/^\d+\s*[—–]\s*/u, "").replace(/\s*[—–·]\s*\d[\d\s·→]*$/u, "");
 
 // הטופיקים הקיימים שיש להם תיעודים באוצר, לפי הקשרים השמורים בטופיק עצמו. הפנים: המספר של הטופיק והשם בלי המספר.

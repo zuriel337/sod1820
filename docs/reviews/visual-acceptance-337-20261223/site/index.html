@@ -64,11 +64,15 @@ body:not([data-view=both]) h2{display:none}
 // האתר עצמו; בשאר התחנות אלה הדוגמאות המלכותיות של הסשן היוצא, כפי שנבנו. דפי ההסבר (page) אינם תלויים במתגים.
 const NIGHT = "הדוגמה הקודמת נבנתה לערכת הלילה בלבד.";
 const STOPS = {
-  book: ["1. הזרם", "", null, "הזרם: ספר או אולם?"],
-  river: ["2. הנהרות", "", null, "נהר עם מפל, או הנהר הקיים?"],
-  axis: ["3. הטופיקים", "", null, "האם השער הוא הכיוון לטופיקים?"],
-  world: ["4. העולם", "/world", null, "האם סדר החדרים מתאים?"],
-  map: ["5. מפת העולם", "map.html", null, "ההיררכיה והמעברים. לחצו על מרחב, ואז על הקישור אליו. ״חזרה״ בדפדפן מביאה אתכם שוב למפה, לאותו מרחב."],
+  live: ["1. טופיק חי: 1237", "", null, "שלוש חלופות לאותו דף, על אותם נתוני אמת. כל מספר נפתח, וכל תמונה מובילה לתיעוד ובחזרה."],
+  circles: ["2. עיגולי המספרים", "", null, "ליד כל תמונה המספרים הרשומים בה: מרכזי במדליון גדול, נבחר במדליון קטן, נוסף בטבעת. לחיצה פותחת את חלונית המספר."],
+  manage: ["3. ניהול הטופיק", "/reality#look=book&view=topic&card=1237&page=dawn&manage=1", null, "הדגמה: כותרת, מהות, נבחרים, סדר, תמונת שער וקשרים. השינוי נראה מיד בדף, נשמר רק בלשונית הזאת, ולא נכתב באתר."],
+  errors: ["4. שגיאות ותיקונים", "errors.html", null, "מה שגוי, מה המנוע נותן ומה אני ממליץ. שום דבר לא תוקן."],
+  book: ["הזרם", "", null, "הזרם: ספר או אולם?"],
+  river: ["הנהרות", "", null, "נהר עם מפל, או הנהר הקיים?"],
+  axis: ["שער הטופיק", "", null, "האם השער הוא הכיוון לטופיקים?"],
+  world: ["העולם", "/world", null, "האם סדר החדרים מתאים?"],
+  map: ["מפת העולם", "map.html", null, "ההיררכיה והמעברים. לחצו על מרחב, ואז על הקישור אליו. ״חזרה״ בדפדפן מביאה אתכם שוב למפה, לאותו מרחב."],
   links: ["כל מספר נפתח", "/reality#look=book&view=river&nums=36,360&mode=and", null, "לחצו על כל מספר או ביטוי מסומן בקו: נפתחת חלונית המספר הקיימת, ובתחתיתה הכפתור ״חלונית המספר״ עם כל ההמשכים. סגירה או חזרה מחזירות לאותה שורה."],
   combo: ["36 עם 360", "/reality#look=book&view=years&nums=36,360&mode=and", null, "הקלידו כמה מספרים בשדה, בחרו ״לפחות אחד״ או ״כולם באותה תמונה״, והסירו מספר בלחיצה על המדליון שלו."],
   falls: ["נהר ומפל", "/reality#look=book&view=river&nums=36,360&mode=and", null, "אותן שבע תמונות מהאוצר, כסיפור מתמשך. בתחילת כל שנה הנהר נופל במפל, והטקסט עובר מצד לצד."],
@@ -101,7 +105,13 @@ const LENS = { new: ["החדשים ביותר", ""], chosen: ["הנבחרים", 
 const SOURCE = { "14-45": ["14 עם 45", "set=14-45"], 14: ["14", "family=14"], 45: ["45", "family=45"], lotto: ["לוטו", "topic=lotto"], 16: ["16", "family=16"] };
 const TOPIC = { "tzir-bavua": ["ציר הבבואה, 16"], meron: ["אסון מירון, 14"], 1237: ["1237"] };
 const at = (path, ...parts) => path + (parts.filter(Boolean).length ? "#" + parts.filter(Boolean).join("&") : "");
+const PAGE = { dawn: ["עלות השחר", "dawn"], clock: ["השעון", "clock"], veil: ["הפרגוד", "veil"] };
+const ROOM = { duo: ["14 עם 16", "look=book&view=river&nums=14,16&mode=and"], feed: ["הזרם", "look=book"], both: ["נהר 14 עם 45", "look=book&set=14-45&important=1&view=river"], wall: ["נהר 16", "look=book&family=16&view=river"] };
 const DECIDE = {
+  live: { picks: { page: PAGE }, names: ["ההצעה", "הדף שבאתר היום"], paths: ({ page }) => ["/reality#look=book&view=topic&card=1237&page=" + PAGE[page][1], "/topic/1237"],
+    advice: ["ההמלצה שלי: עלות השחר", ["הדף נפתח במה שנותן לטופיק את שמו: 1237 הוא מה שמסתתר בין האותיות של התגלות. משם קוראים ברצף, מהנבחרים ועד המסע.", "אותו מבנה מתאים לכל טופיק: כשאין ביטוי פותח, נפתחים במספר ובתמונת השער.", "השעון נוח יותר למי שיודע מה לחפש: שמונה שערים במסך אחד. המחיר: קשה יותר לקרוא אותו כסיפור.", "הפרגוד הקצר מכולם ומגיע מהר לתמונה. המחיר: רואים נבחר אחד בכל פעם."]] },
+  circles: { picks: { room: ROOM }, names: ["עם כל המספרים", "הגרסה הקודמת של הנהר"], paths: ({ room }) => ["/reality#" + ROOM[room][1], "/reality#" + ROOM[room][1].replace("look=book&", "").replace("look=book", "")],
+    advice: ["מה השתנה", ["קודם הופיע רק מספר הנהר. עכשיו מופיעים המספרים שרשומים על התיעוד עצמו.", "כשנבחרו כמה מספרים, כמו 14 ו־16, שניהם עומדים זה לצד זה, באותו צבע ובאותה צורה.", "תיעוד שהגיע לנהר רק דרך הגלריה שלו, בלי שהמספר רשום עליו, מסומן כך במפורש."]] },
   book: { picks: { lens: LENS }, names: ["מומלץ: הספר", "חלופה: האולם"],
     paths: ({ lens }) => [at("/reality", "look=book", LENS[lens][1]), at("/reality", "look=hall", LENS[lens][1])],
     advice: ["ההמלצה שלי: הספר", ["התמונה השלמה ולידה כל מה שכתבת: התיאור, הגימטריות, התאריך, המקור והקרדיט. באולם צריך לפתוח את התמונה כדי לקרוא.", "שלוש לשוניות מפרידות בין זרם, אוצר ונהר, ומכל אחת ממשיכים לטופיקים ולעץ האחד.", "המחיר: בנייד התמונה מתחילה נמוך יותר מאשר באולם, ובמחשב היא מעט קטנה יותר.", "הקיר נשאר בתוך האוצר, לסריקה מהירה."]] },
@@ -114,12 +124,12 @@ const DECIDE = {
   world: { still: "today", names: ["מומלץ: עולם החדרים", "חלופה: העולם שבאתר היום"], paths: () => ["/world", null],
     advice: ["ההמלצה שלי: סדר החדרים המוצע, בשינוי אחד", ["פותחים בתמונות, ואחריהן הנהר והעת הזאת. היום נפתח קודם ריבוע של ממצא אחד, ואחריו רשימות.", "כל הממצאים, החיפוש והאינדקס נשמרו, מתחת לחדרים.", "השינוי שאני מציע: להעלות את שערי הנושאים אל לפני הסדרות. נושא מובן למבקר חדש מהר יותר מרשימת מספרים.", "הספרים והמסעות המלאים יקבלו חדר כשהחבילות שלהם ישולבו."]] },
 };
-const ORDER = ["14-45", "14", "45", "lotto", "16", "all", "new", "chosen", "tzir-bavua", "meron", "1237"];
+const ORDER = ["dawn", "clock", "veil", "duo", "feed", "both", "wall", "14-45", "14", "45", "lotto", "16", "all", "new", "chosen", "tzir-bavua", "meron", "1237"];
 const chosen = (stop) => Object.fromEntries(Object.entries(DECIDE[stop]?.picks || {}).map(([key, options]) => [key, options[state[key]] ? state[key] : ORDER.find((one) => options[one])]));
-const MAIN = ["book", "river", "axis", "world", "map"]; // ארבע ההחלטות ומפת העולם. כל שאר התחנות נשמרות מאחורי "עוד"
-const PAGES = ["compare", "topics", "map"];
+const MAIN = ["live", "circles", "manage", "errors"]; // הסבב הנוכחי. ארבע ההחלטות הקודמות, ומפת העולם וכל שאר התחנות נשמרות מאחורי "עוד"
+const PAGES = ["compare", "topics", "map", "errors"];
 const KEYS = { mode: "sod2029:experience-mode", theme: "sod2029:theme-preset" };
-const state = { stop: "book", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
+const state = { stop: "live", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
 const $ = (query) => document.querySelector(query), main = $("main"), stops = $(".stops");
 let live = null, opened = false;
 for (const [key, [name]] of Object.entries(STOPS)) {
@@ -145,7 +155,7 @@ function panel(title, node) {
 }
 function frame(src, title) { const node = document.createElement("iframe"); node.src = src; node.title = title; return node; }
 function draw(place) {
-  if (!STOPS[state.stop]) state.stop = "book";
+  if (!STOPS[state.stop]) state.stop = "live";
   const page = PAGES.includes(state.stop), decide = DECIDE[state.stop];
   if (page || !["now", "other", "both"].includes(state.view)) state.view = "now";
   if (state.view === "both" && innerWidth < 900) state.view = "now";
@@ -153,7 +163,7 @@ function draw(place) {
   if (decide) { const [first, second] = decide.paths(chosen(state.stop)); path = first; alt = [second, ...decide.names, hint]; }
   $(".why").hidden = !decide; if (decide) { $(".why summary").textContent = decide.advice[0]; $(".why ul").replaceChildren(...decide.advice[1].map((text) => Object.assign(document.createElement("li"), { textContent: text }))); }
   $(".picks").replaceChildren(...Object.entries(decide?.picks || {}).map(([key, options]) => {
-    const group = document.createElement("div"); group.setAttribute("role", "group"); group.setAttribute("aria-label", { lens: "מה מציגים", source: "איזה נהר", topic: "איזה נושא" }[key]);
+    const group = document.createElement("div"); group.setAttribute("role", "group"); group.setAttribute("aria-label", { lens: "מה מציגים", source: "איזה נהר", topic: "איזה נושא", page: "איזו חלופה", room: "איפה" }[key]);
     for (const [value, [text]] of Object.entries(options).sort(([a], [b]) => ORDER.indexOf(a) - ORDER.indexOf(b))) {
       const button = document.createElement("button"); button.textContent = text; button.setAttribute("aria-pressed", chosen(state.stop)[key] === value);
       button.onclick = () => { state[key] = value; draw(); }; group.append(button);
@@ -164,7 +174,7 @@ function draw(place) {
   history.replaceState(null, "", "#" + new URLSearchParams(state));
   document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 || page ? "desktop" : state.device;
   $('[data-value="other"]').textContent = alt ? "חלופה" : "קודם";
-  $('[data-value="now"]').textContent = alt && MAIN.includes(state.stop) ? "מומלץ" : ["links", "combo", "falls", "gate"].includes(state.stop) ? "החדש" : "עכשיו";
+  $('[data-value="now"]').textContent = alt && DECIDE[state.stop] ? "מומלץ" : ["links", "combo", "falls", "gate"].includes(state.stop) ? "החדש" : "עכשיו";
   reveal();
   for (const button of document.querySelectorAll("[data-key] button")) button.disabled = page;
   for (const button of stops.children) { if (button.dataset.stop === state.stop) { button.setAttribute("aria-current", "true"); button.scrollIntoView({ inline: "center", block: "nearest" }); } else button.removeAttribute("aria-current"); }

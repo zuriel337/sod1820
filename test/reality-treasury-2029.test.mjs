@@ -122,7 +122,8 @@ test("filters combine, order newest first, group by year and show one face value
   const result = filterTreasury2029(docs, treasuryFilters2029("?topic=lotto&family=14&wide=1"), { families: { 14: [14] } });
   assert.deepEqual(result.items.map((d) => short(d.id)), ["new", "old"]);
   assert.deepEqual(treasuryYears2029(result.items).map((y) => y.year), ["2022", "2018"]);
-  assert.equal(treasuryFace2029(result.items[0], [14]), 14);
+  // המספר המרכזי של התיעוד הוא 54 גם בתוך נהר 14: הנהר אינו מחליף את מה שנרשם
+  assert.equal(treasuryFace2029(result.items[0], [14]), 54);
   assert.equal(treasuryFace2029(result.items[0], null), 54);
   assert.equal(filterTreasury2029(docs, treasuryFilters2029("?important=1")).items.length, 1);
   const gate = treasuryGate2029(result.items, [{ slug: "t", title: "ציר", numbers: [14], image_ids: [uid("new")] }, { slug: "u", title: "אחר", numbers: [9] }], [14]);
@@ -171,6 +172,24 @@ test("a set reads two families together, each alone, and the pictures where both
   assert.deepEqual(treasuryFaces2029(items.find((d) => short(d.id) === "both"), sets), [{ value: 14, mentioned: false }, { value: 45, mentioned: true }]);
 });
 
+test("circles: every stored central number, the chosen ones recorded beside it, and never a river number the record does not carry", () => {
+  const docs = buildTreasuryDocs2029({ gals: [gallery], galleryExtras: [{ id: "g1", anchor_number: 14 }], imgs: [row("two", { primary_value: 14, all_values: [14, 1237, 1472] }), row("other", { primary_value: 360, all_values: [360] }),
+    row("anchor", { all_values: [14, 77] }), row("tagged", { primary_value: 1472, all_values: [1472] })], extras: [{ id: uid("tagged"), tags: ["16", "14"] }] });
+  const at = (id, watched = []) => { const doc = docs.find((d) => short(d.id) === id); return treasuryCircles2029(doc, treasuryNumbers2029(doc), { watched }); };
+  const values = (list) => list.map((entry) => entry.value);
+  docs.find((d) => short(d.id) === "two").primaries.push(1237); // אותו קובץ נשמר בשתי גלריות, עם מספר מרכזי בכל אחת
+  assert.deepEqual(values(at("two").central), [14, 1237]);
+  const far = at("other", [14]);
+  assert.deepEqual([values(far.central), values(far.chosen), far.through], [[360], [], [14]]);
+  const day = { ...docs.find((d) => short(d.id) === "other"), name: "עדכון 16.1.2018", description: "", primaries: [14], values: [14, 16], tags: [], anchors: [14] };
+  const dayAt = treasuryCircles2029(day, treasuryNumbers2029(day), { watched: [14, 16] });
+  assert.deepEqual([values(dayAt.central), values(dayAt.chosen), dayAt.through, dayAt.dated], [[14], [], [], [16]], "a day of the month is told as a date and never becomes a circle");
+  assert.deepEqual(at("anchor").central.map((e) => [e.value, e.basis]), [[14, "gallery"]]);
+  assert.deepEqual([values(at("tagged").central), values(at("tagged").chosen).sort()], [[1472], [14, 16]]);
+  assert.deepEqual(values(at("two", [1472]).chosen), [1472]);
+  assert.deepEqual(values(at("two").seen), [1472]);
+});
+
 test("category is the stored image type, and a date range keeps only verified dates", () => {
   const docs = buildTreasuryDocs2029({ gals: [gallery], imgs: [
     row("g", { name: "עדכון 5.5.2022", image_type: "gematria" }),
@@ -190,7 +209,7 @@ test("unknown query values are ignored", () => {
 });
 
 // ── מוקדי המחקר בתוך תיעוד אחד ─────────────────────────────────────────────
-const { treasuryNumbers2029, treasuryFocus2029, treasuryRole2029, treasuryRoutes2029, treasuryResearchContext2029 } = await import("../src/lib/research/treasuryNumbers2029.js");
+const { treasuryCircles2029, treasuryNumbers2029, treasuryFocus2029, treasuryRole2029, treasuryRoutes2029, treasuryResearchContext2029 } = await import("../src/lib/research/treasuryNumbers2029.js");
 const { buildResearchPathStep, contextFromResearchPathStep, continueResearchPathContext } = await import("../src/lib/research/researchPathRuntime.js");
 const oneDoc = (extra, more = {}) => buildTreasuryDocs2029({ gals: [gallery], imgs: [row(more.id || "n1", extra)] })[0];
 const roles = (doc, ocrText) => { const n = treasuryNumbers2029(doc, { ocrText }); return { n, primary: n.primary?.value ?? null, related: n.related.map((x) => x.value), mentions: n.mentions.map((x) => x.value), dates: n.dates.map((x) => x.iso) }; };
