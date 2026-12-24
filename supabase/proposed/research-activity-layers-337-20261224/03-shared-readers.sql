@@ -75,38 +75,6 @@ begin
     select p.id, lower(btrim(x)) as nm from pubw p, lateral unnest(array[p.display_name, 'contributor:' || p.slug] || coalesce(p.wa_names, '{}')) x where nullif(btrim(x), '') is not null
   ), uq as (
     select nm, (array_agg(id))[1] as cid from names group by nm having count(distinct id) = 1
-  ), ro as materialized (
-    select r.id, r.created_at, r.statement, r.kind, r.value, r.engine_verified, r.status, r.promoted_node_id,
-           nullif(btrim(r.engine_detail->>'claimed_expression'), '') as expression,
-           coalesce(r.meta #>> '{governance,published}', '') = 'true' as published,
-           coalesce(owner.id, uq.cid) as cid
-      from public.research_objects r
-      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text
-      left join pubw owner on owner.id = cu.contributor_id
-      left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
-     where r.privacy_scope = 'public' and r.status in ('approved', 'canonical', 'candidate')
-       and coalesce(r.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
-       and (split_part(coalesce(r.source_ref, ''), '#', 1) not like 'channel_updates:%' or cu.id is not null)
-       and (v_number is null or r.value = v_number)
-  ), gw as materialized (   -- expressions a named researcher brought; filtered by name before the eligibility function
-    select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution
-      from public.gematria_words g   -- the three ways an administrator admits a researcher's expression: from a contribution, the wizard, the researcher page
-      join uq on uq.nm = lower(btrim(regexp_replace(coalesce(g.source, ''), '^(contribution|wizard):', '')))
-     where g.is_verified and g.is_published and not coalesce(g.is_encrypted, false) and lower(btrim(g.source)) <> 'sod1820'
-       and (v_number is null or v_number = any(g.all_values))   -- a cheap prefilter; the exact value is checked below
-  ), base as materialized (
-    select 'research'::text as source, 'research:' || ro.id as rid, null::text as contribution, ro.created_at as at, ro.cid,
-           coalesce(nullif(public.fn_research_claim_uid(case when ro.expression is not null and ro.value is not null
-             then ro.expression || '=' || ro.value else ro.statement end), ''), 'row:' || ro.id) as k,
-           ro.kind = 'relation' as relation, coalesce(ro.engine_verified, false) as calc, ro.status in ('approved', 'canonical') as research,
-           ro.promoted_node_id is not null as tree, ro.published as promo
-      from ro
-    union all
-    -- An approved expression: the engine writes its values on every save, is_verified is ZURIEL's approval (word_approval_required_law).
-    select 'words', 'words:' || gw.id, gw.contribution, gw.created_at, gw.cid, coalesce(nullif(public.fn_research_claim_uid(gw.phrase || '=' || mv.value), ''), 'row:' || gw.id),
-           false, true, true, gw.node_id is not null, true
-      from gw cross join lateral public.gematria_word_method_value_v1(gw.id, null) mv
-     where v_number is null or mv.value = v_number
   ), co as materialized (
     -- A finding written as a contribution. Comments, replies and the automatic mirror of posts are discussion or source, not findings.
     select r.id, r.created_at, coalesce(author.id, uq.cid) as cid, coalesce(r.body, r.title) as body,
@@ -122,41 +90,73 @@ begin
        and r.intent in ('gematria', 'חידוש', 'תצפית', 'interpretation')
        and r.origin in ('whatsapp_group', 'whatsapp_dm', 'beit_midrash', 'number', 'els', 'community', 'forum')
        and (v_number is null or r.gematria_claim->>'value' = v_number::text or (r.target_type = 'number' and r.target_id = v_number::text))
-  ), parts as (   -- "א = ב = 358" states א=358 and ב=358: the same split as promote_finding_to_dict, kept only for expressions with a number in the claim
-    select co.id, seg.ord, public.fn_research_claim_uid(seg.t || '=' || n.m[1]) as k
+  ), parts as materialized (   -- "א = ב = 358" states א=358 and ב=358: the same split as promote_finding_to_dict, kept only for expressions with a number in the claim
+    select co.id, seg.ord, public.fn_research_claim_uid(seg.t) as phrase, public.fn_research_claim_uid(seg.t || '=' || n.m[1]) as k
       from co cross join lateral (
         select x.ord, btrim(regexp_replace(regexp_replace(x.t, '[^א-ת ]', '', 'g'), ' +', ' ', 'g')) as t
           from unnest(regexp_split_to_array(co.claim, '[=×xX*+()\[\]{}<>,;./\\\n–—-]')) with ordinality x(t, ord)) seg
         cross join lateral regexp_matches(co.digits, '(\d+)', 'g') n(m)
      where char_length(replace(seg.t, ' ', '')) >= 2 and co.pair is null
+  ), ro as materialized (
+    select r.id, r.created_at, r.statement, r.kind, r.value, r.engine_verified, r.status, r.promoted_node_id,
+           nullif(btrim(r.engine_detail->>'claimed_expression'), '') as expression,
+           coalesce(r.meta #>> '{governance,published}', '') = 'true' as published,
+           coalesce(owner.id, uq.cid) as cid
+      from public.research_objects r
+      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text
+      left join pubw owner on owner.id = cu.contributor_id
+      left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
+     where r.privacy_scope = 'public' and r.status in ('approved', 'canonical', 'candidate')
+       and coalesce(r.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
+       and (split_part(coalesce(r.source_ref, ''), '#', 1) not like 'channel_updates:%' or cu.id is not null)
+       and (v_number is null or r.value = v_number
+         or public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))   -- the other numbers of a message that has several
+  ), gw as materialized (   -- expressions a named researcher brought; filtered by name before the eligibility function
+    select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution
+      from public.gematria_words g   -- the three ways an administrator admits a researcher's expression: from a contribution, the wizard, the researcher page
+      join uq on uq.nm = lower(btrim(regexp_replace(coalesce(g.source, ''), '^(contribution|wizard):', '')))
+     where g.is_verified and g.is_published and not coalesce(g.is_encrypted, false) and lower(btrim(g.source)) <> 'sod1820'
+       and (v_number is null or v_number = any(g.all_values) or public.fn_research_claim_uid(g.phrase) in (select phrase from parts))   -- a cheap prefilter
+  ), base as materialized (
+    select 'research'::text as source, 'research:' || ro.id as rid, null::text as contribution, ro.created_at as at, ro.cid,
+           coalesce(nullif(public.fn_research_claim_uid(case when ro.expression is not null and ro.value is not null
+             then ro.expression || '=' || ro.value else ro.statement end), ''), 'row:' || ro.id) as k,
+           ro.kind = 'relation' as relation, coalesce(ro.engine_verified, false) as calc, ro.status in ('approved', 'canonical') as research,
+           ro.promoted_node_id is not null as tree, ro.published as promo, v_number is null or ro.value is not distinct from v_number as here
+      from ro
+    union all
+    -- An approved expression: the engine writes its values on every save, is_verified is ZURIEL's approval (word_approval_required_law).
+    select 'words', 'words:' || gw.id, gw.contribution, gw.created_at, gw.cid, coalesce(nullif(public.fn_research_claim_uid(gw.phrase || '=' || mv.value), ''), 'row:' || gw.id),
+           false, true, true, gw.node_id is not null, true, v_number is null or mv.value = v_number
+      from gw cross join lateral public.gematria_word_method_value_v1(gw.id, null) mv
   ), known as (   -- the findings a contribution already became: by the recorded link, or because every one of its expressions is a finding
     select co.id, b.k from co join base b on b.contribution = co.id::text
     union
     select p.id, b.k from parts p join base b on b.k = p.k
      where not exists (select 1 from (select q.ord, bool_or(q.k in (select k from base)) as ok from parts q where q.id = p.id group by q.ord) o where not o.ok)
   ), records as (
-    select source, rid, at, cid, k, relation, calc, research, tree, promo from base
+    select source, rid, at, cid, k, relation, calc, research, tree, promo, here from base
     union all
     -- A library cipher. Its publication by its writer is not a research approval, so no such approval is claimed here.
     select 'ciphers', 'ciphers:' || c.id, c.created_at, uq.cid,
            case when c.corpus_id is not null and c.term_norm is not null and c.start_index is not null
              then concat_ws(':', 'cipher', c.corpus_id, c.term_norm, c.skip_distance, c.start_index) else 'cipher-row:' || c.id end,
-           false, c.start_index is not null, false, false, true
+           false, c.start_index is not null, false, false, true, true
       from public.els_records c left join uq on uq.nm = lower(btrim(c.author_name))
      where c.status = 'published' and c.visibility = 'public' and c.created_at <= now()
        and (v_number is null or c.primary_number = v_number or v_number = any(c.anchor_numbers))
     union all
     select 'contributions', 'contributions:' || co.id, co.created_at, co.cid,
            coalesce(known.k, nullif(public.fn_research_claim_uid(coalesce(co.pair, one.pair, co.body)), ''), 'row:' || co.id),
-           false, co.calc, co.research, co.tree, true
+           false, co.calc, co.research, co.tree, true, known.k is null
       from co left join known on known.id = co.id
       left join lateral (select case when count(*) = 1 then min(p.k) end as pair from parts p where p.id = co.id) one on true
   ), findings as materialized (
     select k, min(at) as at, array_agg(distinct source) as sources, array_agg(distinct cid) filter (where cid is not null) as cids,
-           bool_or(relation) as relation, bool_or(calc) as calc, bool_or(research) as research, bool_or(tree) as tree, bool_or(promo) as promo
+           bool_or(relation) as relation, bool_or(calc) as calc, bool_or(research) as research, bool_or(tree) as tree, bool_or(promo) as promo, bool_or(here) as here
       from records group by k
   ), selected as materialized (   -- the only place a cut is made
-    select * from findings where v_cid is null or v_cid = any(cids)
+    select * from findings where here and (v_cid is null or v_cid = any(cids))
   )
   select jsonb_build_object(
     'version', 1, 'scope', p_scope, 'ref', p_ref, 'generated_at', now(),

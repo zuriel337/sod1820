@@ -146,16 +146,23 @@ Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('גבו
 is "$(N 617)" '2 2' 'one of the two enters the corpus: the message still says something more'
 Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('ברכות',617,'{617}','contributor:bet')"
 is "$(N 617)" '3 2' 'both are findings now: the message is their evidence, not a third finding'
+# a message about two numbers: אבא=4, אמא=42. Each number gets its own finding, and the message is not a second one in either
+Q -c "insert into research_contributions(id,origin,intent,status,research_state,author_contributor_id,body,gematria_claim,target_type,target_id,created_at) values ('20000000-0000-0000-0000-000000000003','beit_midrash','חידוש','approved','raw','00000000-0000-0000-0000-00000000000a','אבא ואמא','{\"claim\":\"אבא = 4, אמא = 42\"}','number','4',now())"
+is "$(N 4)|$(N 42)" '1 1|0 0' 'a message about two numbers starts as one finding, at the number it was written on'
+Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('אבא',4,'{4}','חוקר א')"
+is "$(N 4)|$(N 42)" '2 2|0 0' 'one of its expressions enters the corpus: the message still says something more'
+Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('אמא',42,'{42}','חוקר א')"
+is "$(N 4)|$(N 42)" '2 1|1 1' 'both expressions are findings: the number page counts what the total counts'
 Q -c "delete from analytics_cache where producer='research_findings_v1'"
 is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
 # --- a future cut is one condition on the one list: a throwaway copy, cut by source, period and researcher together
 Q <<'S'
 do $x$ declare f text := pg_get_functiondef('research_findings_v1(text,text)'::regprocedure); g text; begin
  f := replace(f,'research_findings_v1','slice_probe');
- g := replace(f,'where v_cid is null or v_cid = any(cids)',$q$where (v_cid is null or v_cid = any(cids)) and 'words' = any(sources) and at >= now() - interval '12 hours'$q$);
+ g := replace(f,'where here and (v_cid is null or v_cid = any(cids))',$q$where here and (v_cid is null or v_cid = any(cids)) and 'words' = any(sources) and at >= now() - interval '12 hours'$q$);
  if g = f then raise exception 'the cut point moved'; end if; execute g; end $x$;
 S
-is "$(Q -c "select (a->>'findings')||' '||(a->'sources'->>'words')||' '||(b->>'findings') from (select slice_probe('all') a, slice_probe('researcher','aleph') b) x")" '4 4 4' 'a cut by source, period and researcher together stays consistent'
+is "$(Q -c "select (a->>'findings')||' '||(a->'sources'->>'words')||' '||(b->>'findings') from (select slice_probe('all') a, slice_probe('researcher','aleph') b) x")" '6 6 6' 'a cut by source, period and researcher together stays consistent'
 Q -c "drop function slice_probe(text,text); delete from analytics_cache where producer='slice_probe' or producer='research_findings_v1'; update contributors set dossier_settings='{\"visibility\":\"private\"}' where slug='bet'"
 is "$(Q -c "select has_function_privilege('anon','research_findings_v1(text,text)','execute')::text||has_function_privilege('authenticated','community_rhythm_v1(date)','execute')::text||(select bool_or(a.grantee=0) from pg_proc p, aclexplode(p.proacl) a where p.proname in ('research_findings_v1','community_rhythm_v1'))::text")" truetruefalse 'the two proposed grants, and none to PUBLIC'
 Q <<'S'
