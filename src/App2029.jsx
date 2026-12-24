@@ -352,11 +352,14 @@ function CanonicalBookAlias2029() {
   return <Navigate replace to={`${slug ? `/book/${encodeURIComponent(slug)}` : "/books"}${location.search}${location.hash}`} />;
 }
 
+// The royal library and the first finished book are one page for everyone, behind the same lock; the admin desk keeps its own address.
+const isRoyalBooks = (slug, search) => (slug ? slug === "ahavat-torah" : search !== "?view=desk");
+const royalBooks = <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
 function BooksEntry2029() {
-  const { isAdmin, loading } = useAuth(), { slug } = useParams(), desk = useLocation().search === "?view=desk";
-  if (PUBLIC_READING_RELEASE && (!isAdmin || loading) && (slug ? slug !== "ahavat-torah" : desk)) return <Locked flag="lock_books" homeHref="/2029"><PublicLibraryContinuity2029Page kind="books" /></Locked>;
-  // The royal library and the first finished book are one page for everyone; the admin desk keeps its own address.
-  if (slug ? slug === "ahavat-torah" : !desk) return <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
+  const { isAdmin, loading } = useAuth();
+  const { slug } = useParams(), { search } = useLocation();
+  if (isRoyalBooks(slug, search)) return royalBooks;
+  if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <Locked flag="lock_books" homeHref="/2029"><PublicLibraryContinuity2029Page kind="books" /></Locked>;
   return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><Books2029Page /></Locked>;
 }
 
