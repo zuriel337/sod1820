@@ -1,0 +1,49 @@
+-- PROPOSAL ONLY. NOT APPLIED. Needs explicit ZURIEL approval for this exact file and SHA (CLAUDE.md 0.4).
+-- Package 20, stage 1: the two existing readers learn the agent layer and the honest findings count.
+--   fn_ti_activity_pulse2029   + 'agents' {materials, findings, verified}. Nothing existing changes.
+--   discovery_center_stats_v1  + 'findings_approved', 'findings_pending'. 'research_public' keeps its value (their sum).
+-- No new measurement, event, table, cache key or grant. The pulse cache is versioned by the function text
+-- (analytics_cache_producer_version_v1), so rows written before the change are not served after it.
+\set ON_ERROR_STOP on
+begin;
+do $patch$
+declare
+  src text; anchor text; added text;
+begin
+  -- 1. pulse
+  src := pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure);
+  if md5(src) <> 'cf1e629dbf849dff1e7f7fe19c43c174' then raise exception 'preimage drift: fn_ti_activity_pulse2029'; end if;
+  if has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute') then raise exception 'producer must stay server-only'; end if;
+  anchor := '     ''word_refs'',coalesce(';
+  if (length(src)-length(replace(src,anchor,''))) <> length(anchor) then raise exception 'pulse anchor is not unique'; end if;
+  added := $txt$     -- Agent layer (traffic_intelligence_law, RESEARCH ACTIVITY THREE LAYERS): one unit = one source material an agent finished
+     -- reading, however many findings came out of it. Never added to human totals here; the surface shows the split beside any sum.
+     'agents',(select jsonb_build_object(
+         'materials',count(distinct split_part(o.source_ref,'#',1)),
+         'findings',count(*) filter (where o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'),
+         'verified',count(*) filter (where o.engine_verified and o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'))
+       from public.research_objects o where o.source='channel_updates' and o.source_ref is not null and o.created_at>=now()-make_interval(hours=>h)),
+$txt$;
+  execute replace(src,anchor,added||anchor);
+
+  -- 2. discovery centre
+  src := pg_get_functiondef('public.discovery_center_stats_v1()'::regprocedure);
+  if md5(src) <> '9a78bf9b7d291f6053823951be91d57a' then raise exception 'preimage drift: discovery_center_stats_v1'; end if;
+  anchor := '  ''updates_live'', (SELECT';
+  if (length(src)-length(replace(src,anchor,''))) <> length(anchor) then raise exception 'stats anchor is not unique'; end if;
+  added := $txt$  'findings_approved', (SELECT count(*) FROM public.research_objects o LEFT JOIN public.channel_updates cu ON split_part(coalesce(o.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text
+      WHERE o.privacy_scope = 'public' AND o.status IN ('approved', 'canonical') AND coalesce(o.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
+        AND (split_part(coalesce(o.source_ref, ''), '#', 1) NOT LIKE 'channel_updates:%' OR cu.id IS NOT NULL)),
+  'findings_pending', (SELECT count(*) FROM public.research_objects o LEFT JOIN public.channel_updates cu ON split_part(coalesce(o.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text
+      WHERE o.privacy_scope = 'public' AND o.status = 'candidate' AND coalesce(o.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
+        AND (split_part(coalesce(o.source_ref, ''), '#', 1) NOT LIKE 'channel_updates:%' OR cu.id IS NOT NULL)),
+$txt$;
+  execute replace(src,anchor,added||anchor);
+
+  if has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute')
+     or not has_function_privilege('anon','public.research_pulse_2029(integer)','execute')
+     or not has_function_privilege('anon','public.discovery_center_stats_v1()','execute') then
+    raise exception 'grant drift after apply';
+  end if;
+end $patch$;
+commit;
