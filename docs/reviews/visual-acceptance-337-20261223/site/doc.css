@@ -18,6 +18,7 @@ table{width:100%;border-collapse:collapse;margin:10px 0 6px}
 th,td{text-align:start;vertical-align:top;padding:14px 0 14px 22px;border-top:1px solid var(--rule)}
 thead :is(th,td){border:0;padding-block:0 8px;font-size:15px;font-weight:700;color:var(--gold)}
 tbody th{font-weight:700;color:var(--pale);width:21%}
+tbody th small{display:block;font-size:14px;font-weight:700;color:var(--gold)}
 .better::after{content:"עדיף כאן";display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--gold)}
 .pair{display:flex;justify-content:center;gap:34px;margin:26px 0 4px}
 .pair figure{margin:0;flex:0 1 300px;min-width:0}
