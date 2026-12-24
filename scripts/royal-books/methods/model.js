@@ -59,6 +59,8 @@ export function passage(text, written) {
   const c2 = end.length > 1 ? end[0] : c, v2 = end.length > 1 ? end[1] : end[0], find = (ch, vs) => text.refs.findIndex(r => r[0] === book && r[1] === ch && r[2] === vs), last = ch => text.refs.findLastIndex(r => r[0] === book && r[1] === ch);
   const from = find(c, v || 1), to = v2 ? find(c2, v2) : v ? from : last(c); return from >= 0 && to >= from ? verses(text, from, to) : null;
 }
+/** The piece an address names: a piece of the text by its id, or "v:" and a passage as it is written. */
+export const scopeFrom = (text, s = "torah") => (String(s).startsWith("v:") ? passage(text, s.slice(2)) || scopeOf(text) : scopeOf(text, s));
 export const lettersIn = (text, scope) => text.starts[scope.to + 1] - text.starts[scope.from];
 export const wordsIn = (text, scope) => { let n = 0; for (let v = scope.from; v <= scope.to; v++) n += text.verses[v].length; return n; };
 const startOf = (text, hit) => { let at = text.starts[hit.verse]; for (let i = 0; i < hit.index; i++) at += text.verses[hit.verse][i].length; return at; };
@@ -191,9 +193,13 @@ export function verseOfLetter(text, at) { let low = 0, high = text.verses.length
 
 // 7. The odd one out (pp.69, 72, 74, 82): in a list that repeats a formula, which item says it differently.
 // The items are verses, or the pieces that open with given words. Control: how many items must share a word before its absence says anything.
-export function formula(text, scope, opener = "", share = .6) {
+/** How far an item goes, as the address writes it. */
+export const REACH = { 1: "verse", 2: "next" };
+export function formula(text, scope, opener = "", share = .6, reach = "") {
   const open = String(opener || "").replace(/[^א-ת ]/g, " ").trim().split(/\s+/).filter(Boolean), items = [];
-  for (let v = scope.from; v <= scope.to; v++) {
+  // A fixed expression, and where it breaks: an item is one occurrence of the opening words, to the end of its verse ("verse") or with the one word after it ("next").
+  if (reach && open.length) for (let v = scope.from; v <= scope.to; v++) text.verses[v].forEach((_, i, words) => { if (open.every((o, k) => words[i + k] === o)) items.push({ from: v, to: v, words: words.slice(i, reach === "next" ? i + open.length + 1 : undefined), rest: words.slice(i + open.length, i + open.length + 4) }); });
+  else for (let v = scope.from; v <= scope.to; v++) {
     const words = text.verses[v], starts = !open.length || words.some((_, i) => open.every((o, k) => words[i + k] === o));
     if (starts) items.push({ from: v, to: v, words: [...words] }); else if (items.length) { items.at(-1).to = v; items.at(-1).words.push(...words); }
   }

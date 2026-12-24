@@ -81,3 +81,4 @@
 .rg29.mt .rg-sheet[data-view=findings]>:is(.pa-findings,.pa-tabs){width:min(100%,1000px)}.mt-study dd ol{display:grid;gap:4px;padding-inline-start:1.3em;list-style:decimal}
 .pa-mark{display:flex;flex-wrap:wrap;gap:4px 16px}.rg29 .pa-mark span{font-size:.95rem;font-weight:600;color:var(--g-gold)}.pa-mark:empty{display:none}.pa-findings [data-level=nothing] .pa-mark span{color:var(--g-soft)}
 .pa-findings details>summary{min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--g-soft);list-style:none}.pa-findings summary::-webkit-details-marker{display:none}.pa-findings summary::before{content:"";width:8px;height:8px;border-inline-start:2px solid var(--g-gold);border-block-end:2px solid var(--g-gold);transform:rotate(45deg);transition:transform .2s}.pa-findings details[open]>summary::before{transform:rotate(-45deg)}.pa-findings details>p{padding-block-end:6px}
+.mt-grid .mt-reads{white-space:nowrap;text-align:start;padding:5px 9px}

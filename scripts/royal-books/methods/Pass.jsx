@@ -23,7 +23,7 @@ function Out({ title, say, go, place, number, word, level, method }) {
     <div className="pa-acts">{number > 0 && <a href={`${SITE}/2029/number/${number}`} target="_blank" rel="noreferrer">המספר {fmt(number)}</a>}{word && <a href={`${SITE}/els?q=${encodeURIComponent(word)}`} target="_blank" rel="noreferrer">המילה בצופן</a>}<Link to={to("world")}>העולם שמחוץ לספר</Link></div></div>;
 }
 
-const scopeName = q => q.s || (!q.t || q.t === "torah" ? "כל התורה" : `כל ספר ${q.t}`);
+const scopeName = q => q.s?.replace(/^v:/, "") || (!q.t || q.t === "torah" ? "כל התורה" : `כל ספר ${q.t}`);
 export function Journey() {
   const { open, journey, setJourney } = useContext(JourneyDesk), [again, setAgain] = useState({}); if (!journey.length) return null;
   const check = async s => { const { method, q } = parse(s.go); setAgain(a => ({ ...a, [s.key]: "מחשב" })); let now = null; try { now = await methodStation({ method, q, open }); } catch { /* said below */ } setAgain(a => ({ ...a, [s.key]: !now ? "אין לשיטה הזאת מספר אחד להשוות. התחנה מפנה אל ההרצה עצמה." : now.selection.resultValue === s.station.selection.resultValue ? `חושב שוב: ${fmt(now.selection.resultValue)}. זהה.` : `חושב שוב ויצא ${fmt(now.selection.resultValue)}. התחנה לא תעבור.` })); };
