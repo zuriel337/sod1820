@@ -18,7 +18,7 @@ import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { galThumb } from "../../lib/img.js";
 import {
-  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, filterTreasury2029, loadTreasury2029, parseCombination2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
+  TREASURY_KINDS_2029, TREASURY_RIVERS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, filterTreasury2029, loadTreasury2029, parseCombination2029, treasuryAdvancedCount2029, treasuryDay2029, treasuryFace2029, treasuryFaces2029,
   treasuryFilters2029, treasuryGate2029, treasuryHasFilter2029, treasuryRiverOffered2029, treasuryTopicGates2029, treasuryYears2029,
 } from "../../lib/research/realityTreasury2029.js";
 import "./realityTreasury2029.css";
@@ -197,7 +197,7 @@ export default function RealityTreasury2029({ page = false }) {
   const picked = JSON.stringify({ ...place, ...CLOSED, at: null });
   const asked = useMemo(() => JSON.parse(picked), [picked]);
   // נהר בלי בחירה נפתח בנהר המאושר, 16
-  const filters = useMemo(() => (asked.look === "book" && asked.view === "river" && !treasuryHasFilter2029(asked) ? { ...asked, family: 16 } : asked), [asked]);
+  const filters = useMemo(() => admittedView2029(asked.look === "book" && asked.view === "river" && !treasuryHasFilter2029(asked) ? { ...asked, family: 16 } : asked), [asked]);
   // חזרה לדף שכבר נקרא: המסגרת מחזיקה את המקום המדויק, ולכן שום הגעה ראשונה לא מזיזה אותו. עד שהאוצר נטען הוא מסומן כממתין.
   const back = useRef(null);
   back.current ??= returnDecision().returning;
@@ -359,7 +359,7 @@ export default function RealityTreasury2029({ page = false }) {
   );
 
   // החלופה השלישית לקבלה: ספר מציאות פתוח באולם, עם שלושה חדרים נפרדים
-  if (TREASURY_SHOWS_CANDIDATES_2029 && filters.look === "book") return (
+  if (filters.look === "book") return (
     <section ref={host} className="r29 tr29" id="treasury" data-world-return-pending={state.status === "loading" ? "treasury" : undefined} data-look="book" data-view={inRiver ? "river" : "years"} aria-label="ספר המציאות">
       {status || <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את האולם…</p>}>
         <Palace state={state} filters={filters} chosenFilters={asked} place={place} result={result} count={(patch) => read({ ...patch, mode: patch.mode || "or" }).items.length} topics={topics} title={title} change={change} hrefFor={hrefFor}

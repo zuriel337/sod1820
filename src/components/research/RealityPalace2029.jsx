@@ -3,7 +3,7 @@
 // הבחירה כולה נשארת בכתובת, ולכן צירוף שנמצא באוצר נפתח כנהר או כטופיק בלי לשמור ובלי לשכפל דבר.
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_TOPICS_2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
+import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_SHOWS_CANDIDATES_2029, TREASURY_TOPICS_2029, admittedView2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.jsx";
 import "./realityHall2029.css";
@@ -39,11 +39,12 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
   const [draft, setDraft] = useState("");
   const nums = filters.nums, picked = treasuryHasFilter2029(chosenFilters);
   const card = topics.find((one) => one.slug === filters.card);
+  const flows = admittedView2029({ ...filters, view: "river" }).view === "river"; // לבחירה הזאת יש נהר שמוצע כאן. אחרת הכניסה לנהר היא הנהר המאושר.
   // מה שנבחר באוצר נשאר גם בנהר ובטופיק; הזרם תמיד מתחיל נקי, מהחדש ביותר
   const rooms = [
     { key: "stream", name: "זרם המציאות", what: "החדש והנבחרים", to: hrefFor({}, true) },
     { key: "treasury", name: "אוצר הגלריות", what: "חיפוש וצירופי מספרים", to: view === "stream" ? hrefFor({ view: "years" }, true) : hrefFor({ view: "years", important: null, doc: null, at: null, hint: null }) },
-    { key: "river", name: "נהר הרמזים", what: "סיפור מחקרי מתמשך", to: view === "stream" ? hrefFor({ view: "river" }, true) : hrefFor({ view: "river", doc: null, at: null }) },
+    { key: "river", name: "נהר הרמזים", what: "סיפור מחקרי מתמשך", to: view === "stream" || !flows ? hrefFor({ view: "river" }, true) : hrefFor({ view: "river", doc: null, at: null }) },
   ];
   // מכל תצוגה ממשיכים גם אל הטופיקים ואל המקום של הבחירה בעץ האחד. בלי בחירה נפתח העולם עצמו.
   const roots = [...new Set([...(filters.family ? [filters.family] : filters.set ? TREASURY_SETS_2029.find((t) => t.key === filters.set).bases : []), ...nums, filters.number, card?.value].filter(Number.isSafeInteger))].slice(0, 2);
@@ -84,8 +85,8 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
   const empty = <p className="r29-status tr29-status">{combined && nums.length > 1 && filters.mode === "and" ? <>אין תמונה שבה רשומים כל המספרים יחד. <button type="button" className="r29-btn" onClick={() => change({ mode: null })}>להציג תמונות עם לפחות אחד</button></> : "אין תיעוד שמתאים לכל הבחירות יחד. אפשר להסיר אחת מהן."}</p>;
   const next = picked && items.length > 0 && (
     <div className="tp29-next" role="group" aria-label="מה עושים עם הבחירה">
-      {view !== "river" && <Link className="r29-btn is-gold" to={hrefFor({ view: "river", doc: null, at: null })} state={TO_TOP}>{combined ? `נהר ${and(nums)}` : "לנהר של הבחירה"}</Link>}
-      {(combined || card || filters.family || filters.set) && <Link className="r29-btn" to={hrefFor({ view: "topic", doc: null, at: null })} state={TO_TOP}>{card ? "כשער של הטופיק" : `${and(combined ? nums : roots)} כטופיק`}</Link>}
+      {view !== "river" && flows && <Link className="r29-btn is-gold" to={hrefFor({ view: "river", doc: null, at: null })} state={TO_TOP}>{combined ? `נהר ${and(nums)}` : "לנהר של הבחירה"}</Link>}
+      {(card || (TREASURY_SHOWS_CANDIDATES_2029 && (combined || filters.family || filters.set))) && <Link className="r29-btn" to={hrefFor({ view: "topic", doc: null, at: null })} state={TO_TOP}>{card ? "כשער של הטופיק" : `${and(combined ? nums : roots)} כטופיק`}</Link>}
       {view === "river" && <Link className="r29-btn is-quiet" to={hrefFor({ view: "years", important: null, doc: null })} state={TO_TOP}>חזרה לאוצר</Link>}
       {view === "treasury" && suits[0] && <Link className="r29-btn is-quiet" to={hrefFor({ card: suits[0].slug, view: "topic" }, true)} state={TO_TOP}>טופיק קיים: {topicShortName2029(suits[0].title)}</Link>}
     </div>

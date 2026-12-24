@@ -28,6 +28,15 @@ export const TREASURY_RIVERS_2029 = Object.freeze({
 // true בפריוויו העולם, כדי שצוריאל יראה את המועמדים ויקבל אותם. false בחבילת השחרור: לציבור מוצע רק נהר שאושר.
 export const TREASURY_SHOWS_CANDIDATES_2029 = true;
 export const treasuryRiverOffered2029 = (key, candidates = TREASURY_SHOWS_CANDIDATES_2029) => candidates || Boolean(TREASURY_RIVERS_2029[key]?.approved);
+// מה כתובת פותחת לציבור: הספר, האוצר ונהר שאושר. כתובת של מועמד נפתחת על אותה בחירה באוצר, ושער של נושא קיים נפתח בלי הדף החי שעוד לא עבר לכתובת שלו.
+export function admittedView2029(filters, candidates = TREASURY_SHOWS_CANDIDATES_2029) {
+  if (candidates) return filters;
+  const picked = [filters.family && `family:${filters.family}`, filters.set && `set:${filters.set}`, filters.topic && `topic:${filters.topic}`, filters.card && `card:${filters.card}`,
+    filters.nums?.length && "nums", filters.number != null && "number"].filter(Boolean);
+  const river = filters.view === "river" && !(picked.length === 1 && treasuryRiverOffered2029(picked[0], false));
+  const gate = filters.view === "topic" && picked.length > 0 && !filters.card;
+  return { ...filters, look: filters.look === "hall" ? null : filters.look, page: null, manage: false, asis: false, view: river || gate ? "years" : filters.view };
+}
 
 // קטגוריה = סוג התיעוד שכבר שמור בגלריות. לא מומצאות קטגוריות חדשות.
 export const TREASURY_KINDS_2029 = Object.freeze([

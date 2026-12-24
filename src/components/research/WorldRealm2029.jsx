@@ -6,11 +6,13 @@ import CanonicalProgress from "../CanonicalProgress.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
-import { COLLECTIVE_READ_ADMITTED_2029, loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
+import { COLLECTIVE_READ_ADMITTED_2029, COMMUNITY_STREAM_ADMITTED_2029, loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
 import { currentYears2029, yearLabel2029 } from "../../lib/research/gematriaTime2029.js";
 import { NumberLink2029 } from "./ResearchNumbers2029.jsx";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { communityStreamHref } from "../../lib/community/communityStreamLocation2029.js";
+import { worldChannelOccurrenceHref } from "../../lib/research/worldContributorSourceLocator.js";
+import { treasuryRiverOffered2029 } from "../../lib/research/realityTreasury2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { galThumb } from "../../lib/img.js";
 import "../experience2029/royal2029.css";
@@ -42,6 +44,8 @@ const readResearched = () => import("../../lib/supabaseApi2029.js").then(async (
 });
 const readCiphers = () => import("../../lib/research/publicLibraryContinuity2029.js").then((m) => m.fetchPublicLibrary2029({ kind: "codes", collection: "latest", limit: 12 }))
   .then(({ items }) => items.filter((item, i) => items.findIndex((other) => other.title === item.title) === i).slice(0, 3));
+
+const messageHref = (item) => (COMMUNITY_STREAM_ADMITTED_2029 ? communityStreamHref(item) : worldChannelOccurrenceHref(item.sourceRef, { at: item.arrivalAt }));
 
 const Room = React.forwardRef(function Room({ id, icon, title, wide = false, branch = null, children, doors }, ref) {
   return <section ref={ref} id={`world-room-${id}`} className="wr29-room" data-room={id} data-wide={wide || undefined} data-branch={branch || undefined} aria-labelledby={`world-room-${id}-name`}>
@@ -82,7 +86,7 @@ export default function WorldRealm2029({ onSearch }) {
     </Room>
 
     <Room id="river" branch="start" icon="signal" title="נהר הרמזים" doors={<><Link to="/reality#family=16&view=river">לתיעודי משפחת 16</Link>
-      <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link><Link to="/reality#topic=lotto&view=river">נהר הלוטו, מועמד</Link></>}>
+      {treasuryRiverOffered2029("family:14") && <Link to="/reality#family=14&view=river">נהר 14, מועמד</Link>}{treasuryRiverOffered2029("topic:lotto") && <Link to="/reality#topic=lotto&view=river">נהר הלוטו, מועמד</Link>}</>}>
       <div className="wr29-river"><svg viewBox="0 0 300 100" preserveAspectRatio="none" aria-hidden="true">{["is-glow", "is-bank", "is-water", "is-light", "is-light "].map((line) => <path key={line} className={line.trim()} d="M0 62C40 62 50 36 90 40S150 66 190 56S250 34 300 44" />)}</svg>
         {part("family", (family) => family.map((n, i) => <span key={n} style={{ "--i": i }}>
         <GemValue2029 value={n} className="r29-medal" data-long={n > 999 || undefined} /></span>))}</div>
@@ -115,7 +119,7 @@ export default function WorldRealm2029({ onSearch }) {
         : researched === null ? <CanonicalProgress compact title="קורא את המספרים שהקהילה חוקרת" />
           : <ul aria-label="מספרים שהקהילה חוקרת">{show(researched, (rows) => rows.map((row) => <li key={row.entity_ref}><GemValue2029 value={Number(row.entity_ref)} className="r29-medal"
             data-long={Number(row.entity_ref) > 999 || undefined} /><small>{row.researchers} חוקרים</small></li>), "li")}</ul>}</div>}
-      <ul className="wr29-voices">{show(arrivals, (items) => items.map((item) => <li key={item.id}><Link to={communityStreamHref(item)}>
+      <ul className="wr29-voices">{show(arrivals, (items) => items.map((item) => <li key={item.id}><Link to={messageHref(item)}>
         <span>{item.label}</span><small><b>{item.creator}</b> {recordTimeLabel(item.arrivalAt)}</small></Link></li>), "li")}</ul>
     </Room>
 

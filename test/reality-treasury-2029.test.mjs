@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { descriptionLines2029, sharedExpressions2029, treasuryCredit2029, treasuryRecord2029 } from "../src/lib/research/treasuryRecord2029.js";
 import { riverFallsNear2029 } from "../src/lib/research/riverWater2029.js";
 import {
-  parseCombination2029, treasuryCompanions2029, treasuryPairs2029, treasuryRiverOffered2029, treasuryArrival2029, treasuryChosen2029, treasuryDay2029, treasuryFaces2029,
+  admittedView2029, parseCombination2029, treasuryCompanions2029, treasuryPairs2029, treasuryRiverOffered2029, treasuryArrival2029, treasuryChosen2029, treasuryDay2029, treasuryFaces2029,
   TREASURY_TOPICS_2029, buildTreasuryDocs2029, familyFromEdges2029, familyMatch2029, filterTreasury2029,
   headingDates2029, imageDate2029, topicMatch2029, treasuryAdvancedCount2029, treasuryDate2029, treasuryFace2029, treasuryFilters2029,
   treasuryGate2029, treasuryTopicGates2029, treasuryYears2029,
@@ -336,4 +336,17 @@ test("the rooms lead on to the topics and to the tree, and coming back knows whi
   assert.match(row, /numberWorldHref\(\{ value: n, kind: "findings" \}\)/);
   assert.match(row, /view: "topic"/);
   assert.match(await read("components/research/RealityTopicGate2029.jsx"), /numberWorldHref\(\{ value: n, kind: "findings" \}\)/);
+});
+
+test("a public address opens the book, the treasury and the accepted river; a candidate opens the same choice in the treasury", () => {
+  const open = (hash) => admittedView2029(treasuryFilters2029(hash.slice(1)), false);
+  assert.equal(open("#look=book").look, "book");
+  assert.equal(open("#look=book&family=16&view=river").view, "river");
+  for (const hash of ["family=14", "family=45", "set=14-45", "topic=lotto", "nums=36,360&mode=and", "family=16&nums=14", "card=1237"]) assert.equal(open(`#look=book&view=river&${hash}`).view, "years", hash);
+  assert.equal(open("#look=book&view=river&family=14").family, 14);
+  assert.equal(open("#look=hall").look, null);
+  const topic = open("#look=book&view=topic&card=1237&page=dawn&manage=1");
+  assert.deepEqual([topic.view, topic.card, topic.page, topic.manage], ["topic", "1237", null, false]);
+  assert.equal(open("#look=book&view=topic&nums=36,360").view, "years");
+  const all = treasuryFilters2029("look=hall&view=river&family=14"); assert.equal(admittedView2029(all, true), all);
 });

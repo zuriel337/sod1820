@@ -58,6 +58,9 @@ export async function loadWorldRealm2029({ client }) {
   return { docs: stream, family: value(families)?.[16] || null, topics: value(topics), series: value(series), time: value(time) };
 }
 
+// הודעה מהקהילה נפתחת בזרם של דף הקהילה. עד שהקהילה המלכותית משתחררת, בחבילת העולם הערך false וההודעה נפתחת במקום הקריאה שלה בעולם, כמו באתר היום.
+export const COMMUNITY_STREAM_ADMITTED_2029 = true;
+
 // "מה הקהילה חוקרת" בנוי ומוכן: top_collective נותן את רשימת המספרים, ומספר החוקרים נקרא מ־entity_collective_count, המקור הקנוני. אבל שכבת הקריאה הציבורית (public-reading-deploy/transport.js, חבילה 7) עוד אינה מתירה אותם.
 // עד שהבעלים מאשר שם את שתי הקריאות, הכפתור אינו מוצג, כדי שלא יהיה כפתור שלא עונה.
 export const COLLECTIVE_READ_ADMITTED_2029 = false;
