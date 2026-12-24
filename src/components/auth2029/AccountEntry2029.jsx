@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from "react";
+import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { requestEmailOtp, requestPasswordReset, signInWithConfiguredProvider, signInWithPassword, verifyEmailOtp } from "../../lib/auth.js";
@@ -121,7 +122,7 @@ export default function AccountEntry2029({ returnHref = "/2029", inline = false,
     } catch { if (mounted.current) setError("לא הצלחנו לצאת מהחשבון. נסו שוב."); }
     finally { if (mounted.current) setBusy(false); }
   }
-  if (PUBLIC_LAUNCH_READ_ONLY_PREVIEW && !PUBLIC_READING_RELEASE) return <section className="sod29-auth-card sod29-account-entry" data-auth-state="acceptance-pending"><h2>החשבון ייפתח בהמשך</h2><p>כרגע אפשר לקרוא ולגלות את התוכן הציבורי. כניסה ופעולות אישיות עדיין אינן זמינות בגרסה זו.</p><Link to={target}>חזרה לגלישה ←</Link></section>;
+  if (PUBLIC_LAUNCH_READ_ONLY_PREVIEW && !PUBLIC_READING_RELEASE) return <section className="sod29-auth-card sod29-account-entry" data-auth-state="acceptance-pending"><h2>החשבון ייפתח בהמשך</h2><p>כרגע אפשר לקרוא ולגלות את התוכן הציבורי. כניסה ופעולות אישיות עדיין אינן זמינות בגרסה זו.</p><Link to={target}><NavigationIcon2029 name="back" size={18} /> חזרה לגלישה</Link></section>;
   return <section className="sod29-auth-card sod29-account-entry" data-auth-state={loading ? "loading" : user ? "signed-in" : "guest"} style={{ "--auth29-danger": palette.dangerText }} aria-labelledby={`${fieldId}-title`}>
         {loading ? <p role="status">בודקים את החיבור לחשבון…</p> : user ? <>
           {!inline ? <span className="sod29-auth-eyebrow">החשבון מחובר</span> : null}

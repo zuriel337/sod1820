@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../lib/supabase.js";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
@@ -97,7 +98,7 @@ export default function LifeJourneyDate2029({ user, profile, personRef, memberRe
         <span>פרטי · ללא ELS</span>
       </div>
       <div className="person-journey-capability-nav">
-        <button type="button" onClick={onReturn}>חזרה מדויקת למסע החיים</button>
+        <button type="button" onClick={onReturn}><NavigationIcon2029 name="back" size={18} /> חזרה מדויקת למסע החיים</button>
         <p>השם והתאריך נשלחים בגוף הקריאה המורשה בלבד. הם אינם נכנסים לכתובת או לטלמטריה.</p>
       </div>
 

@@ -1628,7 +1628,7 @@ function SystemFrame2029Body({
                 <span>SOD1820</span><i>/</i><b dir={royalShell ? "auto" : undefined}>{motion.hall ? "היכל המחקר" : royalShell && location.pathname.includes("gematria") ? "מחשבון" : royalShell && surface==="number" ? "דף המספר" : title || BRAND_LOCKUP_2029.alt}</b>
                 {pageContext?.subject ? <span className="sod29-orientation-context"><i>/</i><span className="sod29-context-name">{contextDisplayTitle(pageContext) || "ההקשר הנוכחי"}</span></span> : null}
                 {activeUnitScope ? <span className="sod29-orientation-unit" data-active-unit={activeUnitScope.id}><i>/</i><span className="sod29-orientation-unit-name">{activeUnitScope.label}</span>
-                  <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו">← כל הפוסט</button></span> : null}
+                  <button type="button" className="sod29-orientation-back" onClick={backToPostScope} aria-label="חזרה להיקף הפוסט כולו"><NavigationIcon2029 name="back" size={18} /> כל הפוסט</button></span> : null}
               </div>
               <i className="sod29-header-rail" aria-hidden="true" />
             </div>

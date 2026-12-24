@@ -1,4 +1,5 @@
 import React, { useRef, useState } from "react";
+import StepArrow2029 from "./StepArrow2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useFeatureState } from "../../lib/featureState.js";
 import { GemValue2029 } from "./GemOperand2029.jsx";
@@ -173,9 +174,9 @@ export default function River16Story2029({ family, hidden, still = false, browse
       </div>}
       </div>
       <div className="r16-tools">
-        <button aria-label={label("הקודם","Previous")} onClick={()=>move(-1)}>{label("→","←")}</button>
+        <button aria-label={label("הקודם","Previous")} onClick={()=>move(-1)}><StepArrow2029 to="previous" ltr={Boolean(en)} /></button>
         <span className="r16-dots">{rows.map((_,i)=><i key={i} className={step===i?"lit":""}/>)}</span>
-        <button aria-label={label("הבא","Next")} onClick={()=>move(1)}>{label("←","→")}</button>
+        <button aria-label={label("הבא","Next")} onClick={()=>move(1)}><StepArrow2029 to="next" ltr={Boolean(en)} /></button>
         {mode===1?<a href="/#home-newsletter">{label("הרשמה לעדכונים","Subscribe")}</a>:mode>1?<a href={rows[step][4]} target="_blank" rel="noopener noreferrer">{rows[step][3]} ←</a>:step===3 ? <Link preventScrollReset state={{river16Return:true}} to={location.search+"#river16"}>{rows[step][2]}</Link> : <a href={sources[step]} target="_blank" rel="noopener noreferrer">{rows[step][2]} ←</a>}
         <button className="r29-btn is-icon is-quiet" aria-label={paused?label("המשך","Play"):label("השהיה","Pause")} onClick={()=>stop(!paused)}><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused?"M4 2L14 8L4 14Z":"M3 2H6V14H3ZM10 2H13V14H10Z"}/></svg></span></button>
       </div>

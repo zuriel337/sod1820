@@ -230,7 +230,7 @@ function BookDetail({ slug, previewOnly = false }) {
 
   if (state.loading) return <section className="sod29-section"><div className="sod29-state">טוען את הספר ואת המחקר המקושר אליו…</div></section>;
   if (state.error) return <section className="sod29-section"><div className="sod29-state error">לא ניתן לפתוח את הספר: {String(state.error?.message || state.error)}</div></section>;
-  if (!book) return <section className="sod29-section"><div className="sod29-state warn">הספר אינו פעיל/נגיש כרגע. לא מציגים snapshot קשיח במקום זהות חיה.</div><div className="sod29-actions"><Link className="sod29-action" to="/books">חזרה לספרייה</Link></div></section>;
+  if (!book) return <section className="sod29-section"><div className="sod29-state warn">הספר אינו פעיל/נגיש כרגע. לא מציגים snapshot קשיח במקום זהות חיה.</div><div className="sod29-actions"><Link className="sod29-action" to="/books"><NavigationIcon2029 name="back" size={18} /> חזרה לספרייה</Link></div></section>;
 
   const addBook = () => {
     if (!addAccess.allowed) { setAddNote(addAccess.message); if (addAccess.next === "sign_in") shell.openWorkspace?.(); return; }
