@@ -50,7 +50,7 @@ test("the way is one-way: the stream links to the chat at its plain address, the
   const front = read("src/components/community2029/RoyalT6Front2029.jsx");
   assert.ok(!/targetHref\(returnStore\(\), "classic"\)/.test(front), "no return marker is added to the chat's address");
   assert.ok(front.includes('to="/community"') || read("src/components/community2029/RoyalT6Menu2029.jsx").includes('chatHref = "/community"'));
-  for (const p of ["src/components/community2029/CommunityLive2029.jsx", "src/components/community2029/CommunityWithStream2029.jsx", "src/pages/Community2029Page.jsx"]) assert.ok(!/view=stream/.test(read(p).replace(/\/\/.*$/gm, "")), p + " has no way into the stream");
+  for (const p of ["src/components/community2029/CommunityLive2029.jsx", "src/components/community2029/CommunityGroupStream2029.jsx", "src/pages/Community2029Page.jsx"]) assert.ok(!/view=stream/.test(read(p).replace(/\/\/.*$/gm, "")), p + " has no way into the stream");
 });
 
 const at = (min, source = "chat") => ({ source, at: new Date(Date.UTC(2026, 11, 24, 12, 0) + min * 60000).toISOString() });

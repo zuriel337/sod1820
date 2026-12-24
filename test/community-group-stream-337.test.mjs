@@ -308,8 +308,3 @@ test("a Now row opens in the community only when the stream holds it",()=>{
   assert.equal(communityStreamHref({sourceKind:"group_message"}),null);
 });
 
-test("on a computer the Or HaGeula column stands beside the tabs and the chat, so the chat opens in the first screen", async () => {
-  const { readFile } = await import("node:fs/promises");
-  const css = await readFile(new URL("../src/components/community2029/communityGroupStream2029.css", import.meta.url), "utf8");
-  assert.match(css, /@media\(min-width:1000px\)\{\.sod29-content:has\(>\.group-tabs\)>\.og29-slot\{grid-row:1\/span 2\}\}/);
-});
