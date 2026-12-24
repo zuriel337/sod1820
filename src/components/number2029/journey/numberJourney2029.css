@@ -1,0 +1,89 @@
+/* The journey of a number. Loads with the journey only. It keeps its own night in every lighting preset, because the drawings are light on dark. */
+.nj29 { --nj-pale: #f7e8c6; --nj-ink: #cdb68a; --nj-dots: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.4px, #a56a1c 2.2px, transparent 2.6px) 0 0 / 5px 5px repeat-x;
+  position: relative; isolation: isolate; box-sizing: border-box; min-width: 0; contain: inline-size; color: var(--nj-pale); font: 400 16px/1.45 Rubik, Arial, sans-serif; color-scheme: dark; direction: rtl; text-align: right;
+  padding: 6px 20px 28px; background: radial-gradient(120% 620px at 50% 90px, #1d1209, #0b0705 55%, #070504); }
+.nj29 :is(h2, h3, p, ul, ol) { margin: 0; padding: 0; }
+.nj29 :is(ul, ol) { list-style: none; }
+/* The number page paints every button with its own panel (royal foundation, !important). In the journey the drawing is the ground, so its buttons stay bare. */
+.nj29 :is(button:not(.r29-btn), input):not(#nj#nj) { font: inherit; background-color: transparent !important; border: 0; cursor: pointer; color: var(--nj-c, var(--nj-pale)) !important; }
+.nj29 :is(button, a, input):focus-visible { outline: 2px solid #ffe2a0; outline-offset: 2px; border-radius: 8px; }
+.nj29 h2 { font-weight: 600; font-size: clamp(25px, 6.4vw, 38px); line-height: 1.2; color: #ffe8b8; text-wrap: balance; overflow-wrap: anywhere; }
+.nj29 h2 [data-gem-operand] { display: inline-block; min-height: 44px; line-height: 44px; margin-block: -7px; border-radius: 8px; }
+.nj29 h2 [data-gem-operand]:is(:hover, :focus-visible) { color: #fff; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
+.nj29 h2:focus { outline: 0; }
+.nj29 h3 { font-size: 18px; font-weight: 600; color: #ffe8b8; }
+
+.nj-rail { display: flex; overflow-x: auto; scrollbar-width: none; margin: 0 -20px; padding: 0 12px; position: relative; min-height: 64px; }
+.nj-rail::-webkit-scrollbar { display: none; }
+.nj-rail li { flex: 1 0 76px; position: relative; }
+.nj-rail li + li::before { content: ""; position: absolute; top: 19px; right: calc(-50% + 13px); left: calc(50% + 13px); height: 5px; background: radial-gradient(circle at 2.5px 2.5px, #7d5a26 0 1.3px, transparent 1.9px) 0 0 / 7px 5px repeat-x; }
+.nj-rail .past + li::before { background-image: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.4px, #a56a1c 2.2px, transparent 2.6px); }
+.nj-rail button { width: 100%; min-height: 64px; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 11px 0 4px; --nj-c: var(--nj-ink); }
+.nj-rail button:hover { --nj-c: #fff1cd; }
+.nj-rail i { width: 20px; height: 20px; border-radius: 50%; background: #150c05; box-shadow: inset 0 0 0 2px #7d5a26; }
+.nj-rail .past i { background: radial-gradient(circle at 38% 32%, #e9bd6c, #8a5a1c 70%); box-shadow: none; }
+.nj-rail .now i { background: radial-gradient(circle at 38% 32%, #fffbe9, #ffd98a 30%, #b9771f 72%); box-shadow: 0 0 0 4px #0c0703, 0 0 0 6px #e6b35c, 0 0 18px 4px rgba(230, 165, 68, .5); }
+.nj-rail .now button { --nj-c: #fff1cd; font-weight: 600; }
+
+.nj-stage { position: relative; overflow: hidden; height: clamp(340px, 46svh, 460px); margin: 6px -20px 0; }
+.nj-host, .nj-host > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.nj-host canvas { touch-action: pan-y; }
+.nj-wait { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: var(--nj-ink); padding: 30px; pointer-events: none; animation: nj-late 0s .3s both; }
+@keyframes nj-late { from { visibility: hidden; } to { visibility: visible; } }
+.nj-stage .scrubbox { position: absolute; inset: auto 0 0; height: 46px; max-width: 420px; margin-inline: auto; display: grid; place-items: center; pointer-events: none; }
+.nj-stage .scrub { pointer-events: auto; width: min(62%, 300px); height: 44px; margin: 0; background: none; appearance: none; -webkit-appearance: none; direction: rtl; cursor: grab; touch-action: pan-y; }
+.nj-stage .scrub::-webkit-slider-runnable-track { height: 5px; background: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.2px, #8f5a18 2px, transparent 2.4px) 0 0 / 7px 5px repeat-x; }
+.nj-stage .scrub::-moz-range-track { height: 5px; background: radial-gradient(circle at 2.5px 2.5px, #ffdf9a 0 1.2px, #8f5a18 2px, transparent 2.4px) 0 0 / 7px 5px repeat-x; }
+.nj-stage .scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10.5px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fffbe9, #ffd98a 26%, #b9771f 66%, #3d2106); box-shadow: 0 2px 8px #000; }
+.nj-stage .scrub::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fffbe9, #ffd98a 26%, #b9771f 66%, #3d2106); }
+.nj-stage .over { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.nj-stage .turn { position: absolute; bottom: 4px; min-height: 44px; padding: 0 14px; --nj-c: #f3dfb4; font-size: 15px; text-shadow: 0 0 6px #000, 0 0 6px #000; }
+.nj-stage .turn.a { right: 0; } .nj-stage .turn.b { left: 0; } .nj-stage .turn:disabled { opacity: .35; }
+.nj-stage .leaflabel { position: absolute; transform: translateY(-50%); min-height: 44px; display: flex; align-items: center; padding: 0; pointer-events: auto; font-size: 15px; line-height: 1.2; --nj-c: #fbeac4; text-shadow: 0 0 5px #000, 0 0 5px #000; }
+.nj-stage .leaflabel.r { justify-content: flex-end; text-align: left; } .nj-stage .leaflabel.l { justify-content: flex-start; text-align: right; }
+
+.nj-stage .spread { height: 100%; box-sizing: border-box; display: grid; grid-template-columns: 36% 64%; max-width: 860px; margin: 0 auto; padding: 0 12px; }
+.nj-stage :is(.lp, .lt) { background: linear-gradient(100deg, #1b1420, #120d18 60%, #0a070d); box-shadow: inset 0 0 0 1px #8a5d26, inset 0 0 0 7px #0d0910, inset 0 0 0 8px rgba(230, 179, 92, .3); min-width: 0; }
+.nj-stage .lp { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border-radius: 0 7px 7px 0; padding: 14px; }
+.nj-stage .lt { border-radius: 7px 0 0 7px; padding: 14px 12px; display: flex; flex-direction: column; justify-content: center; transform-origin: 100% 50%; transition: transform .9s cubic-bezier(.2, .7, .2, 1), opacity .5s; }
+.nj-stage .shut .lt { transform: perspective(1200px) rotateY(76deg); opacity: 0; }
+.nj-stage .big { font-weight: 700; font-size: clamp(96px, 30vw, 210px); line-height: 1; background: linear-gradient(#fff3cf 12%, #f0c56b 48%, #b87a26 62%, #f3cd7c); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.nj-stage .big.nm { font-size: clamp(38px, 11vw, 84px); }
+.nj-stage .lp small { font-size: 15px; color: var(--nj-ink); margin-top: 8px; }
+.nj-stage .lt li { display: grid; grid-template-columns: 1fr auto 3.4em; gap: 10px; align-items: baseline; padding: 4px 6px; color: var(--nj-ink); }
+.nj-stage .lt li b { font-weight: 500; } .nj-stage .lt li i { font-style: normal; text-align: left; font-variant-numeric: tabular-nums; }
+.nj-stage .lt .on { color: #fff1cd; font-weight: 600; background: linear-gradient(90deg, transparent, rgba(240, 197, 107, .2) 30% 70%, transparent); }
+.nj-stage .sumr { display: flex; align-items: flex-end; gap: 5px; margin-top: 12px; color: #e9d2a0; }
+.nj-stage .sumr span { display: grid; justify-items: center; line-height: 1.15; } .nj-stage .sumr b { font-size: 23px; font-weight: 600; color: #ffe2a6; }
+.nj-stage .sumr :is(i, u) { font-style: normal; text-decoration: none; font-size: 14px; } .nj-stage .sumr u { align-self: center; } .nj-stage .sumr strong { font-size: 24px; color: #fff1cd; line-height: 1.3; }
+
+/* Design V2 §14.3: titles, short words, choices and actions stand in the centre; a ledger keeps its rows at the start. */
+.nj-text { padding-top: 12px; min-height: 250px; text-align: center; }
+.nj-say { min-height: 3.2em; color: #ddc79c; margin: 6px auto 0 !important; max-width: 40em; text-wrap: pretty; overflow-wrap: anywhere; }
+.nj-methods { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 4px; margin: 8px -8px 0; }
+.nj-methods button { min-height: 44px; min-width: 44px; padding: 0 9px; position: relative; --nj-c: #f3dfb4; }
+.nj-methods [aria-pressed="true"] { --nj-c: #fff; }
+.nj-methods [aria-pressed="true"]::after { content: ""; position: absolute; inset: auto 9px 5px; height: 5px; background: var(--nj-dots); }
+/* The two forms of a drawing sit beside its total, so choosing one never moves the page. */
+.nj-stage .nj-forms { position: absolute; inset: auto 0 5px; max-width: 460px; margin: 0 auto; padding: 0 6px; flex-wrap: nowrap; justify-content: space-between; }
+.nj-facts { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 22px; color: #f3dfb4; margin-top: 6px !important; }
+.nj29 .nj-step { max-width: 400px; margin: 14px auto 0; }
+.nj29 .nj-step > .r29-btn { flex: 1 1 0; min-inline-size: 0; max-inline-size: 190px; padding-inline: 10px; }
+.nj29.nj29 .nj-link { display: inline-flex; align-items: center; min-height: 44px; color: #ffd98c; text-decoration: underline; text-underline-offset: 4px; margin-top: 4px; }
+.nj-ledger { margin: 18px auto 0; max-width: 420px; text-align: start; }
+.nj-ledger h3 { text-align: center; }
+.nj-ledger li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; padding: 5px 0; border-top: 1px solid #33220f; }
+.nj-ledger b { font-weight: 500; } .nj-ledger span { color: #b9a47a; overflow-wrap: anywhere; text-align: left; direction: ltr; } .nj-ledger i { font-style: normal; color: #ffd98c; }
+.nj-none { padding-block: 40px; }
+
+@media (max-width: 359px) { .nj-stage .lt { padding: 12px 8px; } .nj-stage .lt li { gap: 6px; padding: 4px 2px; } }
+@media (min-width: 900px) {
+  .nj29 { padding-inline: 40px; display: grid; grid-template-columns: 1.55fr 1fr; gap: 0 48px; align-items: center; }
+  .nj-rail { grid-column: 1 / -1; margin: 0; padding: 0; overflow: visible; }
+  .nj-stage { height: min(62svh, 600px); margin: 10px 0 0; }
+  .nj-stage:not(.nj-river) .nj-host > canvas { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12% 88%, transparent); }
+  .nj-stage .spread { grid-template-columns: 42% 58%; } .nj-stage .lt { padding: 16px 18px; }
+  .nj-stage .sumr { gap: 9px; } .nj-stage .sumr :is(b, strong) { font-size: 30px; }
+  .nj-text { min-height: 360px; display: flow-root; } .nj-say { min-height: 4.5em; }
+}
+@media (prefers-reduced-motion: reduce) { .nj-stage .lt { transition: none; } }
