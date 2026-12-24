@@ -167,6 +167,7 @@ begin
       from public.contributors c
      where c.active and c.merged_into is null and not coalesce(c.locked, false) and not coalesce(c.building, false)
        and coalesce(c.dossier_settings->>'visibility', 'public') = 'public';
+    if p_scope = 'all' then v_sig := v_sig || (select md5(coalesce(string_agg(t.slug, ',' order by t.slug), '')) from public.topic_cards_public t); end if;   -- and of public topics
     v_sig := v_sig || v_day::text;
     v_out := public.analytics_cache_get_v1(v_key, 'research_findings_v1');
     if v_out is not null and v_out->>'_sig' = v_sig then return v_out - '_sig'; end if;
@@ -213,6 +214,12 @@ begin
     'researchers', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'name', w.display_name, 'findings', w.n, 'research', w.r, 'partly', w.h, 'promo', w.p) order by w.n desc, w.slug)
       from (select p.slug, p.display_name, count(*) as n, count(*) filter (where f.state = 'approved') as r, count(*) filter (where f.state = 'partly') as h, count(*) filter (where f.promo) as p
               from selected f cross join lateral unnest(f.cids) c join pubw p on p.id = c group by p.id, p.slug, p.display_name) w), '[]'::jsonb),
+    -- by the one tree only: the finding's node and a public topic joined by the tree's own two links, "converges_on" and "contains". Not by tag, text or guess. A finding under
+    -- two topics is one finding in each and one in the total, so these are never summed.
+    'by_topic', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'findings', w.n, 'research', w.r, 'partly', w.h) order by w.n desc, w.slug)
+      from (select l.slug, count(*) as n, count(*) filter (where l.state = 'approved') as r, count(*) filter (where l.state = 'partly') as h
+              from (select distinct t.slug, f.k, f.state from selected f cross join lateral unnest(f.nodes) x(node)
+                      join public.edges e on e.to_node = x.node and e.relation_type in ('converges_on', 'contains') join public.topic_cards_public t on t.node_id = e.from_node) l group by l.slug) w), '[]'::jsonb),
     'documents', (select count(distinct g.image_url) from public.gallery_images g where g.published = 1 and coalesce(g.min_tier, 0) = 0 and not coalesce(g.curator_hidden, false)),
     'topics', (select count(*) from public.topic_cards_public)) end
   into v_out from selected;

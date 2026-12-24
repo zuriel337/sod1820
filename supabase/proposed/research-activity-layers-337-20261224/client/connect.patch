@@ -1,0 +1,535 @@
+diff --git a/public-reading-deploy/transport.js b/public-reading-deploy/transport.js
+index 856282e203..13ea02266a 100644
+--- a/public-reading-deploy/transport.js
++++ b/public-reading-deploy/transport.js
+@@ -626,6 +626,23 @@ function installPublicReadingWorker(policy) {
+           const body = await jsonBody(req);
+           return Object.keys(body).join(",") === "p_hours" && [24,168,720].includes(body.p_hours) ? readFetch(req) : denied();
+         }
++        // Package 20A: the findings total, the findings list of one number and the community's days. Exactly the questions researchMetrics2029.js asks.
++        if (rpc === "research_findings_v1" && !url.search) {
++          const body = await jsonBody(req);
++          return Object.keys(body).sort().join(",") === "p_ref,p_scope" && (body.p_scope === "all" && body.p_ref === null
++            || body.p_scope === "number" && typeof body.p_ref === "string" && /^[1-9]\d{0,9}$/.test(body.p_ref)
++            || body.p_scope === "researcher" && typeof body.p_ref === "string" && /^[^\s/?#]{1,120}$/u.test(body.p_ref)) ? readFetch(req) : denied();
++        }
++        if (rpc === "research_findings_list_v1" && !url.search) {
++          const body = await jsonBody(req);
++          return Object.keys(body).sort().join(",") === "p_after,p_limit,p_number" && Number.isSafeInteger(body.p_number) && body.p_number >= 1 && body.p_number <= 2147483647
++            && Number.isSafeInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 40
++            && (body.p_after === null || typeof body.p_after === "string" && /^\d{1,17}\|[0-9a-f]{32}$/.test(body.p_after)) ? readFetch(req) : denied();
++        }
++        if (rpc === "community_rhythm_v1" && !url.search) {
++          const body = await jsonBody(req);
++          return Object.keys(body).join(",") === "p_after" && typeof body.p_after === "string" && /^\d{4}-\d\d-\d\d$/.test(body.p_after) ? readFetch(req) : denied();
++        }
+         if (rpc === "community_like_accounts_v1" && !url.search) {
+           const body = await jsonBody(req);
+           return Object.keys(body).sort().join(",") === "p_id,p_page" && uuid(body.p_id)
+diff --git a/src/components/admin2029/AdminGateContent2029.jsx b/src/components/admin2029/AdminGateContent2029.jsx
+index 969700a167..b100f85dc3 100644
+--- a/src/components/admin2029/AdminGateContent2029.jsx
++++ b/src/components/admin2029/AdminGateContent2029.jsx
+@@ -1,13 +1,26 @@
+ // Gate: ניהול תוכן. Quick access only (ZURIEL 1.12.2026: "אין להציג את כל עולם המחקר בתוך מרכז הניהול. רק פעולות ניהול
+ // וקישורים למקומות המתאימים"). Editing happens where the content lives (the admin unit editor inside the post, the World review,
+ // the Heichal); this gate lists what was published lately and opens the right place.
+-import React, { lazy, Suspense } from "react";
++import React, { lazy, Suspense, useState } from "react";
+ import { Link } from "react-router-dom";
+-import { getPostsFromSupabase } from "../../lib/supabaseApi2029.js";
++import { getPostsFromSupabase, supabase } from "../../lib/supabaseApi2029.js";
+ import { ReadState, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+ 
+ const AdminCipherMediaBatch2029 = lazy(() => import("./AdminCipherMediaBatch2029.jsx"));
+ 
++const AdminMaterialDesk2029 = lazy(() => import("./AdminMaterialDesk2029.jsx"));
++
++// The command room (337): read only when it is opened. The topics are the public ones, for "לשייך לטופיק".
++function CommandRoom() {
++  const [open, setOpen] = useState(false);
++  const topics = useAdminRead(() => open ? supabase.from("topic_cards_public").select("slug,title").order("title").then(({ data, error }) => { if (error) throw error; return data; }) : Promise.resolve([]), [open]);
++  return <section className="adm29-panel" aria-label="חדר המפקדה">
++    <h3>חדר המפקדה: כל חומר המחקר</h3>
++    {open ? <Suspense fallback={<p role="status">פותח את חדר המפקדה…</p>}><AdminMaterialDesk2029 supabase={supabase} topics={Array.isArray(topics.data) ? topics.data : []} /></Suspense>
++      : <button className="r29-btn" type="button" data-command-room="open" onClick={() => setOpen(true)}>פתיחת חדר המפקדה</button>}
++  </section>;
++}
++
+ const PLACES = [
+   { to: "/2029/posts", label: "כל הפוסטים", note: "עריכה בתוך הפוסט: כלי היחידה למנהל" },
+   { to: "/", label: "דף הבית", note: "נעוץ, מוסתר ותגלית מובחרת, מתוך הבית" },
+@@ -28,6 +41,7 @@ export default function AdminGateContent2029() {
+         <span className="adm29-gate-name">{p.label}</span><span className="adm29-gate-meta">{p.note}</span>
+       </Link>)}</div>
+     </section>
++    <CommandRoom />
+     <section className="adm29-panel" aria-label="פורסם לאחרונה">
+       <h3>פורסם לאחרונה</h3>
+       <ReadState state={posts} label="פוסטים אחרונים">{d => <>
+diff --git a/supabase/proposed/world-classification-337-20261224/client/AdminMaterialDesk2029.jsx b/src/components/admin2029/AdminMaterialDesk2029.jsx
+similarity index 96%
+rename from supabase/proposed/world-classification-337-20261224/client/AdminMaterialDesk2029.jsx
+rename to src/components/admin2029/AdminMaterialDesk2029.jsx
+index 18981639ff..5cb1a63cb2 100644
+--- a/supabase/proposed/world-classification-337-20261224/client/AdminMaterialDesk2029.jsx
++++ b/src/components/admin2029/AdminMaterialDesk2029.jsx
+@@ -1,8 +1,8 @@
+-// PROPOSAL, not wired. Target: src/components/admin2029/AdminMaterialDesk2029.jsx, one lazy section of the existing "ניהול תוכן" gate.
++// One section of the existing "ניהול תוכן" gate, loaded when the administrator opens it.
+ // The command room: all research material in one place. See, filter, process, approve, attach to a number or a topic, open or mark private,
+ // one row or up to 500 at a time. Every decision is first shown (what will happen and what will be refused) and can be undone.
+ import React, { useCallback, useEffect, useRef, useState } from "react";
+-import { ACCESS, ACTIONS, CHANNELS, REASONS, REFUSALS, STATES, TYPES, UNDECIDED_GROUPS, decide, readIds, readQueue } from "./materialDeskClient2029.js";
++import { ACCESS, ACTIONS, CHANNELS, REASONS, REFUSALS, STATES, TYPES, UNDECIDED_GROUPS, decide, notReady, readIds, readQueue } from "./materialDeskClient2029.js";
+ import "./adminMaterialDesk2029.css";
+ 
+ const fmt = value => Number(value || 0).toLocaleString("he-IL");
+@@ -46,7 +46,7 @@ export default function AdminMaterialDesk2029({ supabase, topics = [] }) {
+       const next = await readQueue(supabase, filter, after);
+       if (version.current !== mine) return;
+       setData(next); setItems(current => after ? [...current, ...next.items] : next.items);
+-    } catch { if (version.current === mine) setFailed("הקריאה נכשלה. מה שמוצג אינו מעודכן."); }
++    } catch (error) { if (version.current === mine) setFailed(notReady(error) ? "חדר המפקדה עוד לא הופעל בשרת." : "הקריאה נכשלה. מה שמוצג אינו מעודכן."); }
+     finally { if (version.current === mine) setBusy(null); }
+   }, [supabase, filter]);
+   useEffect(() => { setPicked(new Set()); setPlan(null); const id = setTimeout(load, filter.q ? 350 : 0); return () => clearTimeout(id); }, [load, filter.q]);
+diff --git a/supabase/proposed/world-classification-337-20261224/client/adminMaterialDesk2029.css b/src/components/admin2029/adminMaterialDesk2029.css
+similarity index 100%
+rename from supabase/proposed/world-classification-337-20261224/client/adminMaterialDesk2029.css
+rename to src/components/admin2029/adminMaterialDesk2029.css
+diff --git a/supabase/proposed/world-classification-337-20261224/client/materialDeskClient2029.js b/src/components/admin2029/materialDeskClient2029.js
+similarity index 81%
+rename from supabase/proposed/world-classification-337-20261224/client/materialDeskClient2029.js
+rename to src/components/admin2029/materialDeskClient2029.js
+index 324665e239..fd18223258 100644
+--- a/supabase/proposed/world-classification-337-20261224/client/materialDeskClient2029.js
++++ b/src/components/admin2029/materialDeskClient2029.js
+@@ -1,4 +1,4 @@
+-// PROPOSAL, not wired. Target: src/lib/admin2029/materialDesk2029.js. Client of the two admin-only functions of 03-desk.sql.
++// The command room (337). Client of the two admin-only functions of supabase/proposed/world-classification-337-20261224/03-desk.sql.
+ // It decides nothing and computes nothing: the queue, the counts, the refusals and the receipts all come from the server.
+ export const STATES = { waiting: "ממתין לעיבוד", processed: "עובד", candidate: "ממתין לאישור", approved: "אושר למחקר", canonical: "קנוני", rejected: "נדחה", draft: "טיוטה", hidden: "מוסתר מהספרייה", raw: "טרם נאצר", curated: "נאצר" };
+ export const ACCESS = { open: "גלוי לציבור", closed: "טרם נפתח", private: "פרטי" };
+@@ -25,7 +25,9 @@ export const REFUSALS = {
+   number_not_in_tree: "המספר אינו בעץ", another_number: "הממצא על מספר אחר", existing_tree_target_conflict: "כבר משויכים למקום אחר", extraction_incomplete: "החילוץ חלקי", partial_extraction_blocked: "החילוץ חלקי", action_is_for_findings: "הודעות שטרם עובדו",
+   action_is_for_messages: "ממצאים ולא הודעות", not_withheld: "אינם מסומנים פרטיים", rejected: "נדחו", not_found: "לא נמצאו", changed_later: "השתנו אחר כך", refused_by_the_database: "נחסמו במסד",
+ };
+-const call = async (supabase, name, args) => { const { data, error } = await supabase.rpc(name, args); if (error) throw error; return data; };
+-export const readQueue = (supabase, filter, after = null, limit = 40) => call(supabase, "admin_material_queue_v1", { p_filter: filter, p_limit: limit, p_after: after });
+-export const readIds = (supabase, filter) => call(supabase, "admin_material_queue_v1", { p_filter: { ...filter, ids_only: "true" }, p_limit: 500 });
+-export const decide = (supabase, action, ids, args = {}, code = null) => call(supabase, "admin_material_bulk_v1", { p_action: action, p_ids: ids, p_args: args, p_code: code });
++// PGRST202 / 404: the server functions are not applied yet. The room says so; it never shows an empty queue instead.
++export const notReady = error => error?.code === "PGRST202" || error?.status === 404;
++const answer = async request => { const { data, error } = await request; if (error) throw error; return data; };
++export const readQueue = (supabase, filter, after = null, limit = 40) => answer(supabase.rpc("admin_material_queue_v1", { p_filter: filter, p_limit: limit, p_after: after }));
++export const readIds = (supabase, filter) => answer(supabase.rpc("admin_material_queue_v1", { p_filter: { ...filter, ids_only: "true" }, p_limit: 500 }));
++export const decide = (supabase, action, ids, args = {}, code = null) => answer(supabase.rpc("admin_material_bulk_v1", { p_action: action, p_ids: ids, p_args: args, p_code: code }));
+diff --git a/src/components/research/FindingsLine2029.jsx b/src/components/research/FindingsLine2029.jsx
+new file mode 100644
+index 0000000000..3508f59731
+--- /dev/null
++++ b/src/components/research/FindingsLine2029.jsx
+@@ -0,0 +1,35 @@
++import React, { useEffect, useState } from "react";
++import { readFindings, findingsModel } from "../../lib/research/researchMetrics2029.js";
++import "./findingsLine2029.css";
++
++// One quiet line of findings for a surface (package 20A): the whole site, a number, a public researcher or a topic. One reader, one count, for every surface.
++// The four states are the total and are shown apart; a state with nothing in it is left out. No answer (the reader is not applied, or failed): nothing is drawn.
++const n = value => value.toLocaleString("he-IL");
++const LABEL = { all: "ממצאי חוקרים", number: "ממצאים במספר", researcher: "ממצאים", topic: "ממצאים שקושרו לטופיק" };
++
++/** What the line says, or null. A topic is read from the one answer of the whole site, by the links of the tree. */
++export function findingsLineModel(scope, value, model) {
++  if (!model) return null;
++  if (scope === "topic") {
++    const topic = model.byTopic.find(t => t.slug === value);
++    return topic ? { total: topic.findings, parts: [["approved", "אושרו", topic.approved], ["partly", "אושרו חלקית", topic.partly]].filter(p => p[2] > 0) } : null;
++  }
++  if (!model.findings) return null;
++  const approved = model.stages.find(s => s.id === "research").count;
++  return { total: model.findings, parts: [["approved", "אושרו", approved], ["partly", "אושרו חלקית", model.partly], ["awaiting", "ממתינים", model.awaiting], ["none", "ללא החלטה רשומה", model.noReview]].filter(p => p[2] > 0) };
++}
++
++export default function FindingsLine2029({ scope = "all", value = null, read = readFindings }) {
++  const [line, setLine] = useState(null);
++  useEffect(() => {
++    let live = true;
++    setLine(null);
++    read(scope === "topic" ? "all" : scope, scope === "topic" ? null : value).then(data => { if (live) setLine(findingsLineModel(scope, value, findingsModel(data))); }, () => {});
++    return () => { live = false; };
++  }, [scope, value, read]);
++  if (!line) return null;
++  return <p className="findline29" dir="rtl" data-findings-line={scope}>
++    <span>{LABEL[scope]} <b>{n(line.total)}</b></span>
++    {line.parts.map(([key, label, count]) => <span key={key} data-state={key}>{label} <b>{n(count)}</b></span>)}
++  </p>;
++}
+diff --git a/src/components/research/WorldEvidence2029.jsx b/src/components/research/WorldEvidence2029.jsx
+index 8e2ed34976..71b33b329a 100644
+--- a/src/components/research/WorldEvidence2029.jsx
++++ b/src/components/research/WorldEvidence2029.jsx
+@@ -399,7 +399,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
+       <h3>הודעת המקור</h3>
+       <div>{publicCreditName(source.credit || source.speaker) || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
+       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
+-      <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
++      <small>{{ private: "מקור פרטי", intake: "ממתין לעיבוד" }[source.status] || "מעמד המקור · " + source.status}</small>
+       {(source.image_url || source.thumb_url) && <SourceEvidence source={{
+         media:publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url),
+         mediaUnavailable:!(publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url)),
+diff --git a/src/components/research/findingsLine2029.css b/src/components/research/findingsLine2029.css
+new file mode 100644
+index 0000000000..1323c349b1
+--- /dev/null
++++ b/src/components/research/findingsLine2029.css
+@@ -0,0 +1,3 @@
++/* One line, as wide as its words (Dense Row Law). Canonical --s29-* roles only; on the public writer page, which has its own palette, the text inherits. */
++.findline29{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;max-inline-size:100%;margin:0 0 12px;color:var(--s29-muted,inherit);font:500 14px/1.6 var(--s29-font-ui,inherit)}
++.findline29 b{color:var(--s29-accent-text,inherit);font-weight:700;font-variant-numeric:tabular-nums}
+diff --git a/supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js b/src/lib/research/researchMetrics2029.js
+similarity index 98%
+rename from supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js
+rename to src/lib/research/researchMetrics2029.js
+index 3d768f6d43..ba702895f3 100644
+--- a/supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js
++++ b/src/lib/research/researchMetrics2029.js
+@@ -2,10 +2,10 @@
+ // number pages and the researcher pages. A data module only: it draws nothing, stores nothing and measures nothing. It reads the existing public readers
+ // and three readers that are still a proposal (03-shared-readers.sql and 04-findings-list.sql in supabase/proposed/research-activity-layers-337-20261224). Until they are applied, a call
+ // answers PGRST202 / 404 and every model here is null: the surface keeps what it shows today and never draws an invented zero.
+-import { supabase } from "../../../../src/lib/supabase.js";
+-import { pulseUsable } from "../../../../src/lib/researchPulse2029.js";
+-import { publicCreditName } from "../../../../src/lib/publicIdentity.js";
+-import { readThrough, writerHref, DISCOVERY_STATS_TTL_MS } from "../../../../src/lib/research/discoveryCenter2029.js";
++import { supabase } from "../supabase.js";
++import { pulseUsable } from "../researchPulse2029.js";
++import { publicCreditName } from "../publicIdentity.js";
++import { readThrough, writerHref, DISCOVERY_STATS_TTL_MS } from "./discoveryCenter2029.js";
+ 
+ // Five separate questions, with the same ids the community gateway uses. A count of one stage says nothing about the next, and stages are never added.
+ export const RESEARCH_STAGES = Object.freeze([
+diff --git a/src/pages/Number2029Page.jsx b/src/pages/Number2029Page.jsx
+index a593a534f2..8762e13ad3 100644
+--- a/src/pages/Number2029Page.jsx
++++ b/src/pages/Number2029Page.jsx
+@@ -54,6 +54,7 @@ import "./number2029.css";
+ import { publicLabelText } from "../lib/publicIdentity.js";
+ // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
+ const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
++const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
+ const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
+ const NumberLivingWorld2029 = React.lazy(() => import("../components/number2029/NumberLivingWorld2029.jsx"));
+ 
+@@ -1346,7 +1347,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+   }
+   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
+     ? "loading" : state.error || !data ? "failed" : "ready";
+-  const numberStats = <SectionPulseSlot2029 inline section="number" value={root} />;
++  const numberStats = <><SectionPulseSlot2029 inline section="number" value={root} /><React.Suspense fallback={null}><FindingsLine2029 scope="number" value={root} /></React.Suspense></>;
+   const focused = focusExplicit && focusExpression;
+   const sourceOnly = ROYAL_SHELL_PREVIEW && !focused && target?.href && !arrivedFromCalculator
+     && target.href !== location.pathname + location.search && location.state?.sodEntryArrival === "internal";
+diff --git a/src/pages/PublicContributor2029Page.jsx b/src/pages/PublicContributor2029Page.jsx
+index a05596cdfc..366142d755 100644
+--- a/src/pages/PublicContributor2029Page.jsx
++++ b/src/pages/PublicContributor2029Page.jsx
+@@ -22,6 +22,7 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+ import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
+ 
+ const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
++const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
+ const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
+ const VERIFICATION = { match: "טענה אומתה מול המנוע", mismatch: "טענה נסתרה במנוע", not_tested: "לא נבדקה טענה מול המנוע", method_unknown: "השיטה לא זוהתה" };
+ const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
+@@ -88,6 +89,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
+           links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" }]} avatarAction={avatarAction} />
+       </header>
+       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
++      {view.canonicalHref?.startsWith("/community/researcher/") ? <React.Suspense fallback={null}><FindingsLine2029 scope="researcher" value={decodeURIComponent(view.canonicalHref.slice("/community/researcher/".length))} /></React.Suspense> : null}
+       {reading.header}
+       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
+       {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
+diff --git a/src/pages/Topic2029Page.jsx b/src/pages/Topic2029Page.jsx
+index e593163dad..8ad070ce08 100644
+--- a/src/pages/Topic2029Page.jsx
++++ b/src/pages/Topic2029Page.jsx
+@@ -46,6 +46,7 @@ const EXPRESSION_ERRORS = Object.freeze({
+   source_selection_changed: "המקור אינו זמין או שהטקסט השמור השתנה. רעננו את המקור ובחרו את הביטוי מחדש.",
+ });
+ // Preview-only gate for topic:1237. It consumes existing readers only (see revelation1237Gate2029.js).
++const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
+ const Revelation1237Gate2029 = React.lazy(() => import("../components/research/Revelation1237Gate2029.jsx"));
+ const REVELATION_GATE_READERS = Object.freeze({
+   fetchMethodProfile: fetchNumberMethodProfile,
+@@ -756,6 +757,7 @@ function TopicBody() {
+       <TopicPhrases rows={projection.phrases} onOpenExpression={openExpressionFocus} openingKey={expressionOpenState.key} />
+       {expressionOpenState.error && !/^rv-(?:method|source)-/.test(expressionOpenState.errorKey || "") ? <div className="sod29-topic-focus-error" role="status">{expressionOpenState.error}</div> : null}
+       <TopicFindings projection={projection} onOpenExpression={openExpressionFocus} openingKey={expressionOpenState.key} />
++      <React.Suspense fallback={null}><FindingsLine2029 scope="topic" value={projection.slug} /></React.Suspense>
+       <TopicNumberResearch2029 key={projection.slug} projection={projection} />
+       <StoryTreeSequence2029 anchorNodeId={storyNodeId} anchorLabel={projection.displayTitle || projection.title} research={research} />
+       <TopicAuthoredConnections projection={projection} />
+@@ -807,6 +809,7 @@ function TopicBody() {
+       <TopicPhrases rows={projection.phrases} onOpenExpression={openExpressionFocus} openingKey={expressionOpenState.key} />
+       {expressionOpenState.error ? <div className="sod29-topic-focus-error" role="status">{expressionOpenState.error}</div> : null}
+       <TopicFindings projection={projection} onOpenExpression={openExpressionFocus} openingKey={expressionOpenState.key} />
++      <React.Suspense fallback={null}><FindingsLine2029 scope="topic" value={projection.slug} /></React.Suspense>
+       <TopicNumberResearch2029 key={projection.slug} projection={projection} />
+       <TopicPosts projection={projection} />
+       <StoryTreeSequence2029 anchorNodeId={projection.entityRef?.replace(/^node:/, '')} anchorLabel={projection.displayTitle || projection.title} research={research} />
+diff --git a/src/pages/World2029Page.jsx b/src/pages/World2029Page.jsx
+index b4aae72425..ca28822f77 100644
+--- a/src/pages/World2029Page.jsx
++++ b/src/pages/World2029Page.jsx
+@@ -92,6 +92,7 @@ import {
+ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+ 
+ const MapTimeline = import.meta.env.VITE_MAP_READING_RELEASE === "true" ? React.lazy(() => import("../components/research/MapUnitTimeline2029.jsx")) : null;
++const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
+ const WorldAllResearchTable = React.lazy(() => import("../components/research/WorldAllResearchTable.jsx"));
+ const WorldTzviConvergenceDrafts2029 = import.meta.env.VITE_WORLD_DRAFTS_REVIEW === "true"
+   ? React.lazy(() => import("../components/research/WorldTzviConvergenceDrafts2029.jsx")) : null;
+@@ -1434,6 +1435,7 @@ function LiveWorldLanding({ research, shell, context }) {
+         <button className="sod29-action" type="submit">חיפוש ממצאים</button>
+       </form>
+       </WorldFilterGroup2029>
++      <React.Suspense fallback={null}><FindingsLine2029 /></React.Suspense>
+       <React.Suspense fallback={<p role="status">טוען ממצאים…</p>}>
+         <WorldPublicFindingList key={findingQuery + ":" + findingTier} scope="all" query={findingQuery} tier={findingTier} autoOpen />
+       </React.Suspense>
+diff --git a/supabase/proposed/APPLY-BEFORE-DEPLOY.json b/supabase/proposed/APPLY-BEFORE-DEPLOY.json
+index 98993ecb56..17559bc847 100644
+--- a/supabase/proposed/APPLY-BEFORE-DEPLOY.json
++++ b/supabase/proposed/APPLY-BEFORE-DEPLOY.json
+@@ -235,6 +235,63 @@
+       "introduced_by": "337 · like avatars: one batched read per screen instead of one per message (ZURIEL 10.12.2026)",
+       "deployed_before_sql": "degrades_gracefully",
+       "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
++    },
++    {
++      "rpc": "research_findings_v1",
++      "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
++      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
++      "callers": [
++        "src/lib/research/researchMetrics2029.js"
++      ],
++      "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
++      "deployed_before_sql": "degrades_gracefully",
++      "degradation_test": "test/research-metrics-2029.test.mjs"
++    },
++    {
++      "rpc": "community_rhythm_v1",
++      "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
++      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
++      "callers": [
++        "src/lib/research/researchMetrics2029.js"
++      ],
++      "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
++      "deployed_before_sql": "degrades_gracefully",
++      "degradation_test": "test/research-metrics-2029.test.mjs"
++    },
++    {
++      "rpc": "research_findings_list_v1",
++      "sql": "supabase/proposed/research-activity-layers-337-20261224/04-findings-list.sql",
++      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/04-findings-list.rollback.sql",
++      "callers": [
++        "src/lib/research/researchMetrics2029.js"
++      ],
++      "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
++      "deployed_before_sql": "degrades_gracefully",
++      "degradation_test": "test/research-metrics-2029.test.mjs"
++    },
++    {
++      "rpc": "admin_material_queue_v1",
++      "sql": "supabase/proposed/world-classification-337-20261224/03-desk.sql",
++      "rollback_sql": "supabase/proposed/world-classification-337-20261224/03-desk.rollback.sql",
++      "callers": [
++        "src/components/admin2029/materialDeskClient2029.js"
++      ],
++      "introduced_by": "337 · the administrator's command room (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
++      "deployed_before_sql": "degrades_gracefully",
++      "degradation_test": "test/admin-material-desk-2029.test.mjs",
++      "rollout_note": "Admin console only, read when opened. Before the SQL the room shows a read error; no other surface reads it."
++    },
++    {
++      "rpc": "admin_material_bulk_v1",
++      "sql": "supabase/proposed/world-classification-337-20261224/03-desk.sql",
++      "rollback_sql": "supabase/proposed/world-classification-337-20261224/03-desk.rollback.sql",
++      "callers": [
++        "src/components/admin2029/materialDeskClient2029.js"
++      ],
++      "introduced_by": "337 · the administrator's command room (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
++      "deployed_before_sql": "degrades_gracefully",
++      "degradation_test": "test/admin-material-desk-2029.test.mjs",
++      "rollout_note": "Admin console only, read when opened. Before the SQL the room shows a read error; no other surface reads it."
+     }
+   ],
+   "known_missing_dormant": [
+diff --git a/supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json b/supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json
+deleted file mode 100644
+index 3f3bc9624a..0000000000
+--- a/supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json
++++ /dev/null
+@@ -1,35 +0,0 @@
+-[
+-  {
+-    "rpc": "research_findings_v1",
+-    "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
+-    "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
+-    "callers": [
+-      "src/lib/research/researchMetrics2029.js"
+-    ],
+-    "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
+-    "deployed_before_sql": "degrades_gracefully",
+-    "degradation_test": "test/research-metrics-2029.test.mjs"
+-  },
+-  {
+-    "rpc": "community_rhythm_v1",
+-    "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
+-    "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
+-    "callers": [
+-      "src/lib/research/researchMetrics2029.js"
+-    ],
+-    "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
+-    "deployed_before_sql": "degrades_gracefully",
+-    "degradation_test": "test/research-metrics-2029.test.mjs"
+-  },
+-  {
+-    "rpc": "research_findings_list_v1",
+-    "sql": "supabase/proposed/research-activity-layers-337-20261224/04-findings-list.sql",
+-    "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/04-findings-list.rollback.sql",
+-    "callers": [
+-      "src/lib/research/researchMetrics2029.js"
+-    ],
+-    "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
+-    "deployed_before_sql": "degrades_gracefully",
+-    "degradation_test": "test/research-metrics-2029.test.mjs"
+-  }
+-]
+diff --git a/test/admin-material-desk-2029.test.mjs b/test/admin-material-desk-2029.test.mjs
+new file mode 100644
+index 0000000000..b42fe19e21
+--- /dev/null
++++ b/test/admin-material-desk-2029.test.mjs
+@@ -0,0 +1,29 @@
++// The administrator's command room (337): it decides nothing by itself, loads only when opened, and before its SQL is applied it says so and changes nothing.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { readFileSync } from "node:fs";
++import { ACTIONS, REASONS, REFUSALS, UNDECIDED_GROUPS, decide, notReady, readIds, readQueue } from "../src/components/admin2029/materialDeskClient2029.js";
++
++const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
++const sql = read("supabase/proposed/world-classification-337-20261224/03-desk.sql");
++
++test("before the SQL is applied (PGRST202) every call fails aloud, for the room to show; nothing is invented", async () => {
++  const calls = [], client = { rpc: async (name, args) => { calls.push([name, args]); return { data: null, error: { code: "PGRST202" } }; } };
++  for (const ask of [() => readQueue(client, {}), () => readIds(client, {}), () => decide(client, "approve", ["x"])]) await assert.rejects(ask, e => notReady(e));
++  assert.equal(notReady({ code: "42501" }), false, "a refused visitor is not an unapplied function");
++  assert.deepEqual(calls.map(c => c[0]), ["admin_material_queue_v1", "admin_material_queue_v1", "admin_material_bulk_v1"]);
++  assert.equal(calls[2][1].p_code, null, "without a code the server only shows what would happen");
++});
++
++test("every action and every reason of the room exists on the server, and the two functions are for the administrator only", () => {
++  for (const a of ACTIONS) assert.ok(sql.includes(`'${a.id}'`), a.id);
++  for (const r of Object.keys(REASONS)) assert.ok(sql.includes(`'${r}'`) || read("supabase/proposed/world-classification-337-20261224/01-states.sql").includes(`'${r}'`), r);
++  for (const group of UNDECIDED_GROUPS) assert.ok(sql.includes(`'${group}'`), group);
++  assert.ok(REFUSALS.group_not_decided && REFUSALS.private_reason);
++  assert.doesNotMatch(sql, /grant execute[^;]*\bto[^;]*\banon\b/i);
++});
++
++test("the room is loaded when the administrator opens it", () => {
++  const gate = read("src/components/admin2029/AdminGateContent2029.jsx");
++  assert.match(gate, /lazy\(\(\) => import\("\.\/AdminMaterialDesk2029\.jsx"\)\)/); assert.match(gate, /\{open \? <Suspense/); assert.match(gate, /data-command-room="open"/);
++});
+diff --git a/test/research-metrics-2029.test.mjs b/test/research-metrics-2029.test.mjs
+index 34e13a9f4f..77c31c8dde 100644
+--- a/test/research-metrics-2029.test.mjs
++++ b/test/research-metrics-2029.test.mjs
+@@ -2,9 +2,11 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import { readFileSync } from "node:fs";
++import vm from "node:vm";
++import { buildPublicReadingWorker } from "../public-reading-deploy/transport.js";
+ import {
+   RESEARCH_STAGES, RESEARCH_METRICS, RESEARCH_SOURCES, readFindings, readCommunityRhythm, forgetResearchMetrics, findingsModel, activityLayers, continueRhythm, readFindingsList, findingsListModel, FINDING_STATES,
+-} from "../supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js";
++} from "../src/lib/research/researchMetrics2029.js";
+ 
+ const sql = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql", import.meta.url), "utf8");
+ const answer = (over = {}) => ({ version: 1, scope: "all", ref: null, generated_at: "2026-12-24T08:00:00Z", latest_at: "2026-12-23T08:00:00Z", records: 12, findings: 8,
+@@ -101,9 +103,9 @@ test("an answer that does not continue exactly this snapshot leaves the snapshot
+     live({ threads: { "2026-12-24": "1;0" } }), live({ hours: grid({ "0:9": 1 }) }), live({ hours: [] })]) assert.equal(continueRhythm(snapshot, bad), snapshot);
+ });
+ 
+-test("the deploy-order entries that wait for the first connected screen name real files", () => {
++test("the deploy-order entries name real files", () => {
+   const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
+-  const entries = JSON.parse(read("supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json"));
++  const entries = JSON.parse(read("supabase/proposed/APPLY-BEFORE-DEPLOY.json")).apply_before_deploy.filter(e => e.degradation_test === "test/research-metrics-2029.test.mjs");
+   assert.deepEqual(entries.map(e => e.rpc), ["research_findings_v1", "community_rhythm_v1", "research_findings_list_v1"]);
+   for (const e of entries) {
+     assert.match(read(e.sql), new RegExp("create function public\\." + e.rpc + "\\(", "i"));
+@@ -148,3 +150,34 @@ test("the list asks only a well-formed question, stores nothing, and answers nul
+   assert.equal(findingsListModel(await readFindingsList(376, {}, c)), null); await readFindingsList(376, { limit: 40, after: "1798000000000000|" + K("a") }, c);
+   assert.deepEqual(c.calls, [["research_findings_list_v1", { p_number: 376, p_limit: 12, p_after: null }], ["research_findings_list_v1", { p_number: 376, p_limit: 40, p_after: "1798000000000000|" + K("a") }]]);
+ });
++
++test("the public worker lets through exactly the questions this module asks, and nothing beside them", async () => {
++  const listeners = {}, sent = [];
++  vm.runInNewContext(buildPublicReadingWorker("a".repeat(40), { anonKey: "synthetic" }), { self: { location: { origin: "https://sod1820.co.il" }, skipWaiting() {}, clients: { claim: async () => {}, get: async () => ({ type: "window", url: "https://sod1820.co.il/world" }) },
++    addEventListener: (name, handler) => { listeners[name] = handler; } }, URL, Response, Request, Set, Map, JSON, Date, fetch: async (...a) => { sent.push(a); return new Response("{}", { status: 200 }); } });
++  const ask = async (rpc, body) => { let pending; const request = new Request("https://linswmnnkjxvweumprav.supabase.co/rest/v1/rpc/" + rpc, { method: "POST", body: JSON.stringify(body) });
++    Object.defineProperty(request, "destination", { value: "" }); listeners.fetch({ request, clientId: "window", respondWith(v) { pending = v; } }); return (await pending).status; };
++  forgetResearchMetrics();
++  const asked = []; const c = { rpc: async (name, args) => { asked.push([name, args]); return { data: null, error: { status: 404 } }; } };
++  await readFindings("all", null, c); await readFindings("number", 358, c); await readFindings("researcher", "חוקר-א", c); await readCommunityRhythm("2026-12-23", c); await readFindingsList(358, {}, c); await readFindingsList(358, { limit: 40, after: "1|" + K("a") }, c);
++  assert.equal(asked.length, 6);
++  for (const [rpc, body] of asked) assert.equal(await ask(rpc, body), 200, rpc);
++  for (const [rpc, body] of [["research_findings_v1", {}], ["research_findings_v1", { p_scope: "all", p_ref: "x" }], ["research_findings_v1", { p_scope: "number", p_ref: 358 }], ["research_findings_v1", { p_scope: "number", p_ref: "1;x" }], ["research_findings_v1", { p_scope: "all", p_ref: null, x: 1 }],
++    ["research_findings_list_v1", { p_number: 358, p_limit: 41, p_after: null }], ["research_findings_list_v1", { p_number: 358 }], ["research_findings_list_v1", { p_number: 0, p_limit: 1, p_after: null }], ["community_rhythm_v1", { p_after: null }],
++    ["fn_research_finding_records_v1", { p_number: 358 }], ["fn_research_open_findings_v1", {}]]) assert.equal(await ask(rpc, body), 403, rpc + JSON.stringify(body));
++  assert.equal(sent.length, 6);
++});
++
++test("one line for every surface: what it says, and nothing when there is no answer", async () => {
++  const source = readFileSync(new URL("../src/components/research/FindingsLine2029.jsx", import.meta.url), "utf8");
++  const body = source.slice(source.indexOf("export function findingsLineModel"), source.indexOf("export default")).replace("export ", "");
++  const line = vm.runInNewContext(body + ";findingsLineModel", {});
++  const model = findingsModel(answer({ by_topic: [{ slug: "t", findings: 3, research: 2, partly: 0 }] })), plain = v => JSON.parse(JSON.stringify(v));
++  assert.deepEqual(plain(line("all", null, model)), { total: 8, parts: [["approved", "אושרו", 4], ["partly", "אושרו חלקית", 1], ["awaiting", "ממתינים", 1], ["none", "ללא החלטה רשומה", 2]] });
++  assert.deepEqual(plain(line("topic", "t", model)), { total: 3, parts: [["approved", "אושרו", 2]] });
++  assert.equal(line("topic", "other", model), null); assert.equal(line("all", null, null), null);
++  for (const page of ["World2029Page", "Topic2029Page", "PublicContributor2029Page", "Number2029Page"]) {
++    const text = readFileSync(new URL(`../src/pages/${page}.jsx`, import.meta.url), "utf8");
++    assert.match(text, /const FindingsLine2029 = React\.lazy\(/); assert.doesNotMatch(text, /researchMetrics2029/);
++  }
++});
+diff --git a/test/rpc-deploy-order-contract.test.mjs b/test/rpc-deploy-order-contract.test.mjs
+index b44493d23e..5d2965955b 100644
+--- a/test/rpc-deploy-order-contract.test.mjs
++++ b/test/rpc-deploy-order-contract.test.mjs
+@@ -11,7 +11,7 @@ import test from "node:test";
+ import assert from "node:assert/strict";
+ import fs from "node:fs";
+ import path from "node:path";
+-import "./research-metrics-2029.test.mjs"; // package 20A: the client of two proposed readers waits outside src; its contract runs here until a screen connects it
++import "./research-metrics-2029.test.mjs"; // package 20A: the readers that are still a proposal and their degradation
+ 
+ const root = path.resolve(new URL("..", import.meta.url).pathname);
+ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
+diff --git a/test/wa-channel-world-2029-contract.test.mjs b/test/wa-channel-world-2029-contract.test.mjs
+index 56c8c13023..7b462cb572 100644
+--- a/test/wa-channel-world-2029-contract.test.mjs
++++ b/test/wa-channel-world-2029-contract.test.mjs
+@@ -16,6 +16,8 @@ assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gil
+ assert.match(ingest, /STORY_LIVE_CHANNELS = new Set\(\["or-geula"\]\)/);
+ assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "intake"/);
+ assert.match(ingest, /status: channelStatus\(src\.channel\)/);
++const evidence = fs.readFileSync("src/components/research/WorldEvidence2029.jsx", "utf8");
++assert.match(evidence, /\{ private: "מקור פרטי", intake: "ממתין לעיבוד" \}\[source\.status\]/, "waiting and private are two different words to the administrator");
+ assert.match(ingest, /waAdmin\("getStateInstance", \{\}, "GET"\)/);
+ assert.match(ingest, /providerState !== "authorized"/);
+ assert.match(ingest, /error: "green_not_authorized"/);
