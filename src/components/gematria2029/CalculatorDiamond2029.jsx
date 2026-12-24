@@ -420,8 +420,8 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <small role="status" className="note666">{row.profile.error?'לא ניתן לאמת את השיטות כעת':canonicalSettled?'לפי מרשם השיטות':t?'חישוב מיידי':''}</small>
  </div>
  {!classic&&details}
- {/* the word of the day and the research meter stay in view, under the board */}
- {words}
  </div></div></section>
+ {/* the word of the day and the research meter stay in view, under the board, in today's colours */}
+ {words}
  </div>
 }
