@@ -1,0 +1,47 @@
+// Package 16, first scope: old-design remnants. Each check holds one owner-visible rule, not a layout.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), "utf8");
+
+test("the image viewer points and moves in the Hebrew direction: next is on the left", () => {
+  const viewer = read("src/components/Lightbox.jsx");
+  assert.match(viewer, /onClick=\{prev\} style=\{navBtnStyle\("right"\)\} aria-label="הקודם"><Chevron side="right" \/>/);
+  assert.match(viewer, /onClick=\{next\} style=\{navBtnStyle\("left"\)\} aria-label="הבא"><Chevron side="left" \/>/);
+  assert.match(viewer, /"ArrowLeft"\) next\(\);/); assert.match(viewer, /"ArrowRight"\) prev\(\);/);
+  assert.match(viewer, /dx > 0 \? next\(\) : prev\(\);/, "a swipe agrees with the buttons");
+  assert.doesNotMatch(viewer, /&#8249;|&#8250;|<span className="lb-num-go">→/, "a typed chevron is mirrored inside Hebrew text");
+});
+
+test("the image viewer keeps every action, drawn by the one icon owner", () => {
+  const viewer = read("src/components/Lightbox.jsx");
+  for (const label of ["סגור", "פתח מקור", "שתף", "עריכת תמונה", "הקודם", "הבא", "סגור תמונה"]) assert.ok(viewer.includes(`aria-label="${label}"`), label);
+  for (const name of ["expand", "edit"]) assert.ok(viewer.includes(`<NavigationIcon2029 name="${name}"`), name);
+  assert.doesNotMatch(viewer.replace(/\{?\/\*[\s\S]*?\*\/\}?|\/\/.*$/gm, ""), /🔗|⤢|✏️|🗓️/u);
+});
+
+test("a way back points right in Hebrew", () => {
+  const posts = read("src/pages/Posts2029Page.jsx");
+  assert.equal([...posts.matchAll(/<span aria-hidden="true">→<\/span> לכל הפוסטים/g)].length, 2);
+  assert.doesNotMatch(posts, /לכל הפוסטים <span aria-hidden="true">←/);
+});
+
+test("the palace focus ring covers every control the keyboard can reach", () => {
+  const rule = read("src/components/experience2029/systemFrame2029.css").match(/\.sod29-root\.native-frame :where\(([^)]*)\):focus-visible\{([^}]*)\}/);
+  assert.ok(rule); assert.match(rule[2], /var\(--s29-focus-ring\)/);
+  for (const tag of ["button", "a", "input", "select", "textarea", "summary", "video", "[tabindex]"]) assert.ok(rule[1].split(",").includes(tag), tag);
+});
+
+test("the unsubscribe page keeps its four states in the royal language, with one main heading and no box", () => {
+  const page = read("src/pages/UnsubscribePage.jsx");
+  for (const text of ["מעבד את הבקשה…", "הוסרת מרשימת התפוצה", "הבקשה לא הושלמה", "קישור לא תקין", "לנסות שוב", "לאתר סוד 1820"]) assert.ok(page.includes(text), text);
+  assert.match(page, /newsletter-unsubscribe\?e=\$\{encodeURIComponent\(e\)\}&t=\$\{encodeURIComponent\(t\)\}&format=json/);
+  assert.match(page, /className="r29-btn is-primary"/); assert.doesNotMatch(page, /cardGrad|boxShadow|👋|✋|⏳/u);
+  assert.doesNotMatch(page, /<main/, "the frame already owns the main landmark");
+});
+
+test("the footer's e-mail button is the palace button; the card form is not touched here", () => {
+  const signup = read("src/components/StayUpdatedCTA.jsx");
+  assert.match(signup, /className=\{compact \? "r29-btn is-quiet" : "sod29-action"\}/); assert.match(signup, /className=\{compact \? "r29-btn is-primary" : "sod29-action"\}/);
+  assert.match(signup, /className="r29 sod29-site-updates sod29-site-updates--compact"/, "the palace variables reach the button");
+});

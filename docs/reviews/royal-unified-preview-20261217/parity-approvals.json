@@ -12,6 +12,18 @@
       "token": "button:משווה… השווה עם Gemini",
       "to": "button:מנתח… ניתוח Gemini",
       "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:8249;",
+      "to": "button:הבא",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:8250;",
+      "to": "button:הקודם",
+      "where": "everywhere"
     }
   ]
 }

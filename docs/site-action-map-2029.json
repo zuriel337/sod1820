@@ -2742,8 +2742,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -2821,7 +2819,9 @@
     "צבע כחול",
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
-    "קו תחתון"
+    "קו תחתון",
+    "רגיל",
+    "רישום המכשיר הזה"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -3021,7 +3021,7 @@
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
     "test/public-url-exceptions-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/royal-remnants-337.test.mjs"
    ]
   },
   {
@@ -3285,8 +3285,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "אימות חשבון",
     "ביטול מעקב",
     "הבא",
@@ -4721,6 +4719,7 @@
    ],
    "tests": [
     "test/footer-2029.test.mjs",
+    "test/home-first-words-2029.browser.mjs",
     "test/index-review-20261118.test.mjs",
     "test/measurement-visit-once-2029.browser.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
@@ -4730,8 +4729,7 @@
     "test/public-reading-service-capabilities.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-action-routes-2029.test.mjs",
-    "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-link-registry.test.mjs"
    ]
   },
   {
@@ -4808,8 +4806,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -5537,6 +5533,7 @@
    "tests": [
     "test/admin-open-destinations-2029.test.mjs",
     "test/footer-2029.test.mjs",
+    "test/home-first-words-2029.browser.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
@@ -5746,8 +5743,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "×",
@@ -5920,8 +5915,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "הבא",
@@ -6749,8 +6742,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "×",
     "אימוג׳ים",
     "איפוס",
@@ -7013,8 +7004,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -8302,8 +8291,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "×",
     "גלילה ימינה",
     "גלילה שמאלה",
@@ -11285,35 +11272,35 @@
    "routesWithAnyTest": 9,
    "rpcs": 33,
    "tableWrites": 31,
-   "buttonLabels": 127
+   "buttonLabels": 125
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 236
+   "buttonLabels": 234
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 168
+   "buttonLabels": 162
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 159
+   "buttonLabels": 157
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
    "rpcs": 71,
    "tableWrites": 36,
-   "buttonLabels": 110
+   "buttonLabels": 108
   },
   "services": {
    "routes": 9,
