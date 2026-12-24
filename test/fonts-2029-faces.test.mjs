@@ -61,3 +61,17 @@ test("every text stack goes from Rubik to its own stand-in, never to another fam
   assert.match(readFileSync(new URL("../src/components/experience2029/opening2029.css", import.meta.url), "utf8"), /'Noto Sans Hebrew','Sod Hebrew Fallback',Rubik,'Sod Rubik Fallback',Arial,sans-serif/);
   assert.equal(/Sod Latin Fallback/.test(html), false);
 });
+
+test("the opening words use the page's own Hebrew files and ranges, and never swap a line after it is on screen", async () => {
+  const { firstWordsHtml2029 } = await import("../public-reading-deploy/first-words.js");
+  const words = firstWordsHtml2029({ kind: "home" });
+  const own = [...words.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, body]) => Object.fromEntries(body.split(/;(?=[a-z-]+:)/).map(part => [part.slice(0, part.indexOf(":")), part.slice(part.indexOf(":") + 1).replace(/;$/, "")])));
+  assert.equal(own.length, 3);
+  const file = face => face.src.match(/\/fonts\/[\w-]+\.woff2/)[0];
+  for (const face of own) {
+    assert.equal(face["font-display"], "optional");
+    const page = faces.find(item => item.src.includes(file(face)) && item["font-weight"].split(" ")[0] === face["font-weight"].split(" ")[0]);
+    assert.ok(page, `${file(face)} ${face["font-weight"]} is a file of the page itself, so nothing more is downloaded`);
+    if (face["unicode-range"]) assert.ok(same(chars(face["unicode-range"]), chars(page["unicode-range"])), `${file(face)} answers for the same characters`);
+  }
+});
