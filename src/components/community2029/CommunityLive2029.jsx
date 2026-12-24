@@ -25,6 +25,7 @@ import Sod2029Shell, { FrameState } from "../experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../experience2029/NavigationIcon2029.jsx";
 import CommunityMessageContent, { MessageNumbersText } from "./CommunityMessageContent.jsx";
 import CommunityMessageImages2029 from "./CommunityMessageImages2029.jsx";
+import { GroupSourceMedia } from "../research/GroupSourceMeta2029.jsx";
 import CommunityMessageTime2029 from "./CommunityMessageTime2029.jsx";
 import CommunityRichText2029 from "./CommunityRichText2029.jsx";
 import CommunityPersonalActions2029 from "./CommunityPersonalActions2029.jsx";
@@ -192,7 +193,8 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
   const open = mode => setSelection({ principalKey: actor, mode });
   const close = () => { open(null); requestAnimationFrame(() => editButton.current?.focus()); };
   const canReply = !actionsLocked && typeof onReply === "function" && (row.origin === "openweb" || row.origin === "community_2029");
-  const shareUrl = communityMessageShareUrl(window.location.href, sharePath);
+  // A source message (post, channel update, cipher) is shared at its own public address (`shareHref`, a path on this site); a chat message keeps its thread link.
+  const shareUrl = typeof row.shareHref === "string" && /^\/(?!\/)/.test(row.shareHref) ? new URL(row.shareHref, window.location.origin).href : communityMessageShareUrl(window.location.href, sharePath);
   const target = row.targetType === "number" && row.targetId ? `/number/${encodeURIComponent(row.targetId)}`
     : row.targetType === "els" && row.targetId && row.origin !== "community_2029" ? `/codes/${encodeURIComponent(row.targetId)}`
     : row.targetType === "topic" && row.targetId ? `/topic/${encodeURIComponent(row.targetId)}` : null;
@@ -213,7 +215,9 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
         ? <div ref={messageBodyRef} className="sod29-community-body" dir="auto"><MessageNumbersText text={preview} /></div>
         : <CommunityMessageContent text={row.body} bodyRef={messageBodyRef} skipImages />}</div>
         <CommunityMessageImages2029 text={plainMessageText(row.body)} />
-        {preview && !focused ? <button ref={messageToggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={fullBody} aria-controls={messageContentId} onClick={() => { restoreMessageToggle.current = fullBody; setShowFullBody(!fullBody); }}>{fullBody ? "צמצום ההודעה" : "קריאת ההודעה המלאה"}</button> : null}</> : <p className="sod29-community-missing-parent">תוכן הודעת המקור אינו זמין; התגובות הציבוריות נשמרו בשרשור.</p>}
+        {preview && !focused ? <button ref={messageToggleRef} type="button" className="sod29-community-replies-toggle" aria-expanded={fullBody} aria-controls={messageContentId} onClick={() => { restoreMessageToggle.current = fullBody; setShowFullBody(!fullBody); }}>{fullBody ? "צמצום ההודעה" : "קריאת ההודעה המלאה"}</button> : null}</> : row.media ? null : <p className="sod29-community-missing-parent">תוכן הודעת המקור אינו זמין; התגובות הציבוריות נשמרו בשרשור.</p>}
+    {/* a message that carries its own picture or video (a source message: group, channel): shown whole, the same player the group stream uses */}
+    {row.media && mode !== "edit" ? <GroupSourceMedia item={{ media: row.media, sourceGroupLabel: row.sourceLabel }} /> : null}
     <div className="sod29-community-thread-actions">
       {canReply ? <button type="button" className="sod29-community-action sod29-community-reply-action" onClick={() => onReply(row)}><ReplyIcon2029 /><span className="sod29-community-action-label">השב</span></button> : null}
       {canReply && mode !== "edit" && row.body ? <button type="button" className="sod29-community-action" aria-label="ציטוט מההודעה" title="ציטוט מההודעה" onPointerDown={event => event.preventDefault()} onMouseDown={event => event.preventDefault()} onClick={() => {

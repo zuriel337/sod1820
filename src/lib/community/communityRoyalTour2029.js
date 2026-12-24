@@ -79,7 +79,9 @@ function fromNow(r) {
     source: src.label, arrivalAt: r.at, visibility: "public", proofBasis: r.kind === "group" ? "verified_phone_unique" : null, discoveryUnrecorded: !r.occurredAt });
   const gate = gatewayItem(hub, { stages: { intake: { state: "done", at: r.at, note: "מועד הקליטה" }, calc: { state: "none" } }, numbers: r.numbers || [], contributor: slug ? people[slug] : null, contributorSlug: slug });
   return Object.freeze({ id: r.id, source: r.source, kind: kindOf(r.source), title, body, credit, slug, at: r.at, occurredAt: r.occurredAt || null, image: r.image || null, video: r.video || null,
-    link: r.link || null, numbers: Object.freeze([...(r.numbers || [])]), sealed: false, published: false, replies: null, tree: null, pinned: r.pinned === true, gate });
+    link: r.link || null, numbers: Object.freeze([...(r.numbers || [])]), sealed: false, published: false, replies: null, tree: null, pinned: r.pinned === true, gate,
+    // the message as it arrived (tour 5: the chat shows it as sent; `title`/`body` above are the tour's own split of it)
+    text: String(r.text || ""), rawTitle: r.title ? String(r.title) : null });
 }
 const V1_SOURCE = { mail: "mail", researcher: "gematria", community: "community" };
 function fromV1(i) {
@@ -87,7 +89,8 @@ function fromV1(i) {
   const slug = i.identity?.slug || null;
   const tree = i.id === "gm-1237" ? Object.freeze({ example: true, place: v1.journey.tree.path.join(" › "), href: v1.journey.tree.href, note: v1.journey.tree.note }) : null;
   return Object.freeze({ id: i.id, source, kind: kindOf(source), title: i.title, body: i.text && i.text !== i.title ? i.text : "", credit: i.credit, slug, at: i.arrivalAt, occurredAt: null, image: null, video: null,
-    link: null, numbers: Object.freeze([...i.numbers]), sealed: i.stages.calc.state === "done", published: i.published === true, replies: i.replies, tree, pinned: false, gate: i });
+    link: null, numbers: Object.freeze([...i.numbers]), sealed: i.stages.calc.state === "done", published: i.published === true, replies: i.replies, tree, pinned: false, gate: i,
+    text: i.text && i.text !== i.title ? String(i.text) : "", rawTitle: i.title ? String(i.title) : null });
 }
 const at = e => Date.parse(e.at) || 0;
 let cache = null;
