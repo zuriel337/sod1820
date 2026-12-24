@@ -2927,8 +2927,8 @@
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/home-video-window-337-2029.test.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs",
-    "test/measurement-page-view-once-2029.test.mjs"
+    "test/live-locks-337.test.mjs",
+    "test/measurement-hebrew-path-20261118.test.mjs"
    ]
   },
   {
@@ -3066,13 +3066,13 @@
     "test/footer-2029.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
+    "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
     "test/old-journey-410-2029.test.mjs",
     "test/public-canonical-parity-repair.test.mjs",
     "test/public-launch-seo-gates.test.mjs",
-    "test/public-reading-service-capabilities.test.mjs",
-    "test/raziel-site-links.test.mjs"
+    "test/public-reading-service-capabilities.test.mjs"
    ]
   },
   {
@@ -4381,6 +4381,7 @@
    "tests": [
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
+    "test/live-locks-337.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
@@ -4389,8 +4390,7 @@
     "test/raziel-site-links.test.mjs",
     "test/river16-public-2029.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/unified-performance-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs"
    ]
   },
   {
@@ -4534,6 +4534,7 @@
     "שחזר טיוטה"
    ],
    "tests": [
+    "test/live-locks-337.test.mjs",
     "test/royal-connected-assets-2029.test.mjs"
    ]
   },
@@ -7138,13 +7139,13 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
-    "PublicLibraryContinuity2029Page",
     "Locked",
+    "PublicLibraryContinuity2029Page",
     "Books2029Page"
    ],
    "files": [
-    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
+    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/pages/Books2029Page.jsx"
    ],
    "rpcs": [
@@ -7309,13 +7310,13 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
-    "PublicLibraryContinuity2029Page",
     "Locked",
+    "PublicLibraryContinuity2029Page",
     "Books2029Page"
    ],
    "files": [
-    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
+    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/pages/Books2029Page.jsx"
    ],
    "rpcs": [
@@ -7683,6 +7684,7 @@
    "tests": [
     "test/footer-2029.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
+    "test/live-locks-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",

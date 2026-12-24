@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./footer2029.css";
 import { useAuth } from "../../lib/AuthContext.jsx";
+import { closedAreaFlag } from "../../lib/closedAreas2029.js";
+import { useLockRefreshOnReturn } from "../../lib/lockRefresh2029.js";
+import { useLiveLocks } from "../../lib/featureState.js";
 import { trackWhatsappJoin } from "../../lib/tracking.js";
 import { PUBLIC_READING_RELEASE, publicReadingLinkState2029, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
 import { BRAND_LOCKUP_NAV_2029 } from "../../lib/brandAssets2029.js";
@@ -43,9 +46,10 @@ function DimensionFiveSlot2029() {
 // States in which a link is a real, working destination for the viewer.
 const ACTIVE_STATES = new Set(["public", "continuation", "account", "service-closed", "post-lookup"]);
 
-export function footerLinkState(item, { isAdmin = false, hallAdmitted = false } = {}) {
+export function footerLinkState(item, { isAdmin = false, hallAdmitted = false, areaClosed = null } = {}) {
   if (item.id === "heichal") return hallAdmitted ? "active" : "closed"; // the live switch, not the static address
   if (item.external) return "active";
+  if (areaClosed?.(item.href)) return isAdmin ? "admin" : "closed"; // the same live switch the menu and the page itself follow
   const state = publicReadingLinkState2029(item.href, { isAdmin });
   if (state === "admin-view") return isAdmin ? "admin" : "closed";
   return ACTIVE_STATES.has(state) ? "active" : "closed";
@@ -95,7 +99,9 @@ function WhatsappJoin({ item }) {
 export default function Footer2029({ hallAdmitted = false } = {}) {
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
-  const options = { isAdmin: isAdmin === true, hallAdmitted };
+  useLockRefreshOnReturn();
+  const locks = useLiveLocks();
+  const options = { isAdmin: isAdmin === true, hallAdmitted, areaClosed: (href) => closedAreaFlag(href, locks) !== null };
   const isHome = pathname === "/" || pathname === "/2029";
   // ZURIEL 2.12.2026: the mailing-list and WhatsApp-group sign-up strip is hidden inside the personal area. A member's own channels are set
   // there (the channel row, explicit consent, cancel); a strip of sign-up buttons looked like that setting and is not.

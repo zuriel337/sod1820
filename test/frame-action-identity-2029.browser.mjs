@@ -1,6 +1,7 @@
 // Fixed identity for the frame's actions (package 15, first scope), on the built palace.
 // 1. Every action is found by its id on the phone and on the computer, and the open ones open what they say. No wording is used here.
 // 2. Separately: every control of the frame has a name, and no two controls of one area share a name.
+import './live-locks-337.browser.mjs'; // the same built frame when the owner closes an area (package 7)
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
