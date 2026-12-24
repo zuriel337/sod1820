@@ -19,9 +19,11 @@ begin
      -- reading, however many findings came out of it. One finding written twice is one finding. Never added to human totals here; the surface shows the split beside any sum.
      'agents',(select jsonb_build_object(
          'materials',count(distinct split_part(o.source_ref,'#',1)),
-         'findings',count(distinct public.fn_research_claim_uid(o.statement)) filter (where o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'),
-         'verified',count(distinct public.fn_research_claim_uid(o.statement)) filter (where o.engine_verified and o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'))
-       from public.research_objects o where o.source='channel_updates' and o.source_ref is not null and o.created_at>=now()-make_interval(hours=>h)),
+         'findings',count(distinct public.fn_research_claim_uid(o.statement)) filter (where cu.id is not null and o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'),
+         'verified',count(distinct public.fn_research_claim_uid(o.statement)) filter (where cu.id is not null and o.engine_verified and o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'))
+       from public.research_objects o
+       left join public.channel_updates cu on 'channel_updates:'||cu.id::text=split_part(o.source_ref,'#',1) and cu.status='live' and (cu.expires_at is null or cu.expires_at>now())   -- a finding is named only while its source is open
+       where o.source='channel_updates' and o.source_ref is not null and o.created_at>=now()-make_interval(hours=>h)),
 $txt$;
   execute replace(src,anchor,added||anchor);
 

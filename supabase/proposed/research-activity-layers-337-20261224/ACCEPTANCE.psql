@@ -1,13 +1,26 @@
 -- Read-only acceptance after an approved apply of 01-readers and 03-shared-readers. It changes no research data; research_findings_v1 writes its own memo row,
 -- so the block is rolled back.
 begin;
-with a as materialized (select public.research_findings_v1() j), p as materialized (select public.fn_ti_activity_pulse2029(24) j)
+with a as materialized (select public.research_findings_v1() j), p as materialized (select public.fn_ti_activity_pulse2029(24) j),
+-- bound: per public profile, every record whose source a visitor may open; findings can only be fewer
+bound as materialized (
+  with who as (select c.id, c.slug, lower(btrim(x)) as nm from public.contributors c, lateral unnest(array[c.display_name,'contributor:'||c.slug]||coalesce(c.wa_names,'{}')) x where nullif(btrim(x),'') is not null),
+  rec as (
+    select cu.contributor_id as id, case when cu.contributor_id is null then lower(btrim(o.contributor)) end as nm, count(*) as n from public.research_objects o
+      join public.channel_updates cu on cu.id::text = substring(split_part(coalesce(o.source_ref,''),'#',1) from '^channel_updates:(.+)$')
+     where o.privacy_scope='public' and o.status in ('approved','canonical','candidate') and cu.status='live' and (cu.expires_at is null or cu.expires_at>now()) group by 1,2
+    union all select null, lower(btrim(o.contributor)), count(*) from public.research_objects o where coalesce(o.source_ref,'') ~ '^(posts|gallery_images):' and o.privacy_scope='public' group by 2
+    union all select null, lower(btrim(regexp_replace(coalesce(g.source,''),'^(contribution|wizard):',''))), count(*) from public.gematria_words g where g.is_verified and g.is_published group by 2
+    union all select null, lower(btrim(e.author_name)), count(*) from public.els_records e where e.status='published' and e.visibility='public' group by 2
+    union all select x.author_contributor_id, case when x.author_contributor_id is null then lower(btrim(x.author_name)) end, count(*) from public.research_contributions x where x.status in ('approved','published') and x.deleted_at is null and x.thread_hidden_at is null group by 1,2)
+  select w.slug, sum(rec.n) as n from (select distinct id, slug, nm from who union select id, slug, null from who) w join rec on rec.id = w.id and w.nm is null or rec.id is null and rec.nm = w.nm group by w.slug)
 select 'findings never exceed records' as check, (j->>'findings')::int <= (j->>'records')::int as ok from a
 union all select 'no stage exceeds the findings', (select bool_and(v::int <= (j->>'findings')::int) from jsonb_each_text(j->'stages') t(k,v)) from a
 union all select 'approved, awaiting and never reviewed are every finding', (j->'stages'->>'research')::int + (j->>'awaiting_research')::int + (j->>'no_review')::int = (j->>'findings')::int from a
 union all select 'the research records agree with the live reader', (select count(*) from public.research_objects o left join public.channel_updates cu on split_part(coalesce(o.source_ref,''),'#',1)='channel_updates:'||cu.id::text
     where o.privacy_scope='public' and o.status in ('approved','canonical','candidate') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'
       and (split_part(coalesce(o.source_ref,''),'#',1) not like 'channel_updates:%' or cu.id is not null)) >= (j->'sources'->>'research')::int from a
+union all select 'no researcher counts more than their open sources', (select coalesce(bool_and((r->>'findings')::int <= coalesce(b.n,0)),true) from jsonb_array_elements(j->'researchers') r left join bound b on b.slug=r->>'slug') from a
 union all select 'only public profiles are named', not exists (select 1 from jsonb_array_elements(j->'researchers') r where not exists (select 1 from public.contributors c where c.slug=r->>'slug' and c.active and c.merged_into is null
     and not coalesce(c.locked,false) and not coalesce(c.building,false) and coalesce(c.dossier_settings->>'visibility','public')='public')) from a
 union all select 'a researcher counts the same alone and in the list', coalesce((public.research_findings_v1('researcher', j->'researchers'->0->>'slug')->>'findings') = (j->'researchers'->0->>'findings'), true) from a

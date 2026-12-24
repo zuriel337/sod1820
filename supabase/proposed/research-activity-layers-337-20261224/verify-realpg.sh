@@ -15,9 +15,10 @@ create role anon; create role authenticated; create role service_role; set check
 create table events(ts timestamptz,surface text,event_type text,session_id text,sod_id text,is_bot boolean default false,props jsonb default '{}');
 create table crawl_daily(day date,bot text,bucket text,hits int,blocked boolean);
 create table research_contributions(id uuid default gen_random_uuid(),origin text,intent text,research_state text,target_type text,target_id text,title text,gematria_claim jsonb,graph_node_id uuid,thread_hidden_at timestamptz,status text,created_at timestamptz default now(),deleted_at timestamptz,parent_id uuid,body text,author_contributor_id uuid,author_user_id uuid,author_name text);
-create table posts(slug text,title text,tags text[],created_at timestamptz default now());
+create table posts(id serial,slug text,title text,tags text[],created_at timestamptz default now(),date timestamptz default now(),source text,home_hidden boolean);
 create table els_records(id uuid primary key default gen_random_uuid(),status text,visibility text,home_hidden boolean,created_at timestamptz default now(),author_name text,corpus_id text,term_norm text,skip_distance int,start_index int,primary_number int,anchor_numbers int[]);
-create table gallery_images(image_url text,published smallint,min_tier smallint,curator_hidden boolean);
+create table gallery_images(id uuid default gen_random_uuid(),image_url text,published smallint,min_tier smallint,curator_hidden boolean,wp_gallery_id int default 1);
+create table edges(from_node uuid,to_node uuid);
 create table page_views(kind text); create table search_log(created_at timestamptz default now()); create table traffic_history(source text,granularity text,views bigint);
 create table topic_cards_public(id int);
 create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz);
@@ -42,20 +43,21 @@ Q -c "create unique index ro_uid on research_objects (fn_research_source_uid(sou
 { echo "set check_function_bodies=off;"; cat "$D/fn_ti_activity_pulse2029.before.sql"; echo ";"
   echo "revoke all on function fn_ti_activity_pulse2029(integer) from public; create function research_pulse_2029(p_hours integer default 24) returns jsonb language sql security definer as 'select public.fn_ti_activity_pulse2029(p_hours)'; grant execute on function research_pulse_2029(integer) to anon;"; } | Q
 Q <<'S'
-insert into channel_updates(id) values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
+insert into channel_updates(id,status) values ('00000000-0000-0000-0000-000000000001','live'),('00000000-0000-0000-0000-000000000002','live'),('00000000-0000-0000-0000-000000000003','private');
 insert into research_objects(kind,statement,source,source_ref,status,privacy_scope,engine_verified,created_at,meta) values
  ('claim','a','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#a1','approved','public',true,now()-interval '1 hour','{}'),
  ('claim','b','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#a2','approved','public',false,now()-interval '1 hour','{}'),
  ('claim','c','channel_updates','channel_updates:00000000-0000-0000-0000-000000000002#a1','candidate','public',true,now()-interval '1 hour','{}'),
  ('claim','d','channel_updates','channel_updates:00000000-0000-0000-0000-000000000002#a2','approved','private',true,now()-interval '1 hour','{}'),
  ('claim','e','channel_updates','channel_updates:00000000-0000-0000-0000-000000000002#a3','approved','public',true,now()-interval '1 hour','{"ext":{"personal_scope":{"scope":"person_only"}}}'),
+ ('claim','g','channel_updates','channel_updates:00000000-0000-0000-0000-000000000003#a1','approved','public',true,now()-interval '1 hour','{}'),
  ('claim','f','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#a4','canonical','public',true,now()-interval '60 days','{}');
 S
 run() { (cd "$D" && Q -f "$1" >/dev/null); }
 B=$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to')::text")
 is "$(Q -c "select fn_ti_activity_pulse2029(24) ? 'agents'")" f 'before: the pulse has no agent layer'
 run 01-readers.apply.psql
-is "$(Q -c "select fn_ti_activity_pulse2029(24)->'agents'")" '{"findings": 2, "verified": 1, "materials": 2}' 'two materials read, two approved public findings, one verified; private, waiting and person-only rows are not findings; the old cached row is not served'
+is "$(Q -c "select fn_ti_activity_pulse2029(24)->'agents'")" '{"findings": 2, "verified": 1, "materials": 3}' 'three materials read, two approved public findings, one verified; private, closed-source, waiting and person-only rows are not findings; the old cached row is not served'
 is "$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to'-'agents')::text")" "$B" 'every existing pulse key is unchanged'
 is "$(Q -c "select has_function_privilege('anon','fn_ti_activity_pulse2029(integer)','execute')::text||has_function_privilege('anon','research_pulse_2029(integer)','execute')::text")" falsetrue 'grants unchanged'
 if run 01-readers.apply.psql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply stops at the version gate'; fi
@@ -93,7 +95,7 @@ insert into research_contributions(origin,intent,status,research_state,author_co
  ('openweb','תצפית','approved','idea',null,'שיחה','{}',null,null,null,null,null,now()),('auto-post','מקור','published','published','00000000-0000-0000-0000-00000000000a','מראה','{"phrase":"x","value":"358"}',null,null,null,null,null,now()),
  ('number','חידוש','hidden','validated','00000000-0000-0000-0000-00000000000b','מוסתר','{}','number','358',null,null,null,now()),('number','חידוש','approved','validated','00000000-0000-0000-0000-00000000000b','נמחק','{}','number','358',null,now(),null,now()),
  ('number','חידוש','approved','validated','00000000-0000-0000-0000-00000000000b','שרשור מוסתר','{}','number','358',null,null,now(),now());
-insert into gallery_images values ('a',1,0,false),('a',1,0,false),('b',1,0,null),('c',0,0,false),('d',1,2,false),('e',1,0,true);
+insert into gallery_images(image_url,published,min_tier,curator_hidden) values ('a',1,0,false),('a',1,0,false),('b',1,0,null),('c',0,0,false),('d',1,2,false),('e',1,0,true);
 S
 run 03-shared-readers.sql
 J() { Q -c "select $2 from (select research_findings_v1($1) j) x"; }
@@ -153,6 +155,35 @@ Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('אבא
 is "$(N 4)|$(N 42)" '2 2|0 0' 'one of its expressions enters the corpus: the message still says something more'
 Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('אמא',42,'{42}','חוקר א')"
 is "$(N 4)|$(N 42)" '2 1|1 1' 'both expressions are findings: the number page counts what the total counts'
+# --- only what a visitor may open is counted (number 613). Every row below is marked public and approved; the source decides
+Q <<'X'
+insert into channel_updates(id,contributor_id,status,expires_at) values ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-00000000000a','live',null),('00000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-00000000000a','private',null),
+ ('00000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-00000000000a','off',null),('00000000-0000-0000-0000-000000000014','00000000-0000-0000-0000-00000000000a','hidden',null),('00000000-0000-0000-0000-000000000015','00000000-0000-0000-0000-00000000000a','live',now()-interval '1 hour');
+insert into posts(id,slug,tags) values (901,'open','{}'),(902,'draft','{טיוטה}');
+insert into gallery_images(id,image_url,published,min_tier,curator_hidden) values ('00000000-0000-0000-0000-000000000021','p',1,0,false),('00000000-0000-0000-0000-000000000022','q',1,2,false);
+insert into research_objects(kind,statement,value,source_ref,status,privacy_scope,contributor) select 'fact','מקור '||x,613,x,'approved','public','חוקר א' from unnest(array['channel_updates:00000000-0000-0000-0000-000000000011#p','channel_updates:00000000-0000-0000-0000-000000000012#p',
+ 'channel_updates:00000000-0000-0000-0000-000000000013#p','channel_updates:00000000-0000-0000-0000-000000000014#p','channel_updates:00000000-0000-0000-0000-000000000015#p','posts:901','posts:902','gallery_images:00000000-0000-0000-0000-000000000021','gallery_images:00000000-0000-0000-0000-000000000022','conversation:1','wa_bot_log:1']) x;
+insert into research_objects(kind,statement,value,source_ref,status,privacy_scope,contributor) values ('fact','פרטי לגמרי',613,'channel_updates:00000000-0000-0000-0000-000000000011#q','approved','private','חוקר א');
+insert into research_contributions(origin,intent,status,research_state,author_contributor_id,body,target_type,target_id) values ('whatsapp_dm','חידוש','published','validated','00000000-0000-0000-0000-00000000000a','הודעה פרטית','number','613');
+delete from analytics_cache where producer='research_findings_v1';
+X
+is "$(N 613)" '3 3' 'an open message, post and image count; private, off, hidden, expired, draft, closed image, chat, a private message and private research do not'
+A0=$(J "'researcher','aleph'" "j->>'findings'"); Q -c "update channel_updates set status='private' where id='00000000-0000-0000-0000-000000000011'; delete from analytics_cache where producer='research_findings_v1'"
+is "$((A0-$(J "'researcher','aleph'" "j->>'findings'")))|$(N 613)" '1|2 2' 'a message that turns private leaves the researcher count and the total'
+Q -c "update channel_updates set status='live' where id='00000000-0000-0000-0000-000000000011'"
+# --- a future cut by topic reads the one tree: a finding under two topics is one finding in the total
+Q <<'X'
+update research_objects set promoted_node_id='00000000-0000-0000-0000-0000000000e1' where source_ref='posts:901'; update research_objects set promoted_node_id='00000000-0000-0000-0000-0000000000e2' where source_ref='gallery_images:00000000-0000-0000-0000-000000000021';
+insert into edges values ('00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000f1'),('00000000-0000-0000-0000-0000000000f2','00000000-0000-0000-0000-0000000000e1'),('00000000-0000-0000-0000-0000000000e2','00000000-0000-0000-0000-0000000000f2');
+do $x$ declare f text; g text; t text; begin
+ foreach t in array array['f1','f2','f1f2'] loop
+  f := replace(pg_get_functiondef('research_findings_v1(text,text)'::regprocedure),'research_findings_v1','topic_probe_'||t);
+  g := replace(f,'where here and (v_cid is null or v_cid = any(cids))',format($q$where here and exists (select 1 from edges e where (e.from_node = any(nodes) and right(e.to_node::text,2) = any(%1$L)) or (e.to_node = any(nodes) and right(e.from_node::text,2) = any(%1$L)))$q$, case when t='f1f2' then '{f1,f2}' else '{'||t||'}' end::text[]));
+  if g = f then raise exception 'the cut point moved'; end if; execute g;
+ end loop; end $x$;
+X
+is "$(Q -c "select string_agg(j->>'findings',' ') from (values (topic_probe_f1('number','613')),(topic_probe_f2('number','613')),(topic_probe_f1f2('number','613')),(research_findings_v1('number','613'))) v(j)")" '1 2 2 3' 'topics through the one tree: one and two findings, two together and not three, and the total does not move'
+Q -c "drop function topic_probe_f1(text,text); drop function topic_probe_f2(text,text); drop function topic_probe_f1f2(text,text); delete from research_objects where value=613; delete from analytics_cache where producer='research_findings_v1'"
 Q -c "delete from analytics_cache where producer='research_findings_v1'"
 is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
 # --- a future cut is one condition on the one list: a throwaway copy, cut by source, period and researcher together
@@ -175,7 +206,7 @@ insert into research_contributions(id,parent_id,status,created_at,deleted_at) se
 S
 is "$(Q -c "with d as (select (now() at time zone 'Asia/Jerusalem')::date t), j as (select community_rhythm_v1(t-3) j,t from d) select (j->>'total')||' '||(j->'cal'->>(t-2)::text)||' '||(j->'cal'->>(t-1)::text)||' '||(j->'threads'->>(t-2)::text)||' '||(j->'threads'->>(t-1)::text)||' '||(select sum(n::int) from jsonb_array_elements(j->'hours') r, jsonb_array_elements_text(r) n)||' '||((j->>'through')::date=t-1) from j")" '4 1 3 2 0 4 true' 'whole days only; a reply to a reply stays in its thread; hidden, deleted, today and earlier days are out'
 is "$(Q -c "select count(*) from (values (community_rhythm_v1(null)),(community_rhythm_v1(current_date-900)),(community_rhythm_v1(current_date+2))) v(x) where x is null")" 3 'an unbounded or future question answers nothing'
-is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 10/10 'the read-only acceptance file passes'
+is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 11/11 'the read-only acceptance file passes'
 if run 03-shared-readers.sql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply is refused'; fi
 run 03-shared-readers.rollback.sql
 is "$(Q -c "select to_regprocedure('research_findings_v1(text,text)') is null and to_regprocedure('community_rhythm_v1(date)') is null and not exists(select 1 from analytics_cache where producer='research_findings_v1')")" t 'rollback leaves nothing behind'
