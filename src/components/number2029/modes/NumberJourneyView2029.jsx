@@ -53,16 +53,16 @@ export default function NumberJourneyView2029({ root, expression, methodKey, val
       <h2 id="nm-journey-title">מסע {fmt(root)}</h2>
       <p>{waiting ? "אוסף את התחנות מהחומר של הדף…" : stations.length >= 4 ? `${stations.length} תחנות מתוך החומר שנמצא` : `יש כרגע מעט חומר על ${fmt(root)}, ולכן ${stations.length === 1 ? "רק תחנה אחת" : `רק ${stations.length} תחנות`}`}</p>
     </header>
+    <div className="nm-answer"><h3>{answer ? answer.label : "ניתוח בינה מלאכותית · רזיאל"}</h3>{answer ? <p>{answer.text.split(/\n+/)[0]}</p> : null}
+      <button type="button" onClick={() => onOpenSection("rf-ai")}>{answer ? "לניתוח המלא" : "פתיחת הניתוח"}</button>
+      {answer ? <button type="button" className="nm-raziel" onClick={() => openRazielWithAnalysis(shell, research, { root, expression, method: methodKey, value, answer })}>המשך עם רזיאל{shell?.razielLocked ? " · בבנייה" : ""}</button> : null}</div>
     <ol className="nm-path">{stations.map((s, i) => <li key={s.id} data-station={s.id}>
       <span className="nm-node" aria-hidden="true">{i + 1}</span>
       <div><h3>{s.name}</h3>{s.body}<button type="button" className="nm-go" onClick={s.action[1]}>{s.action[0]} ←</button></div>
     </li>)}</ol>
-    {answer ? <div className="nm-answer"><h3>{answer.label}</h3><p>{answer.text.split(/\n+/)[0]}</p>
-      <button type="button" className="nm-raziel" onClick={() => openRazielWithAnalysis(shell, research, { root, expression, method: methodKey, value, answer })}>המשך עם רזיאל{shell?.razielLocked ? " · בבנייה" : ""}</button></div> : null}
     <div className="nm-next">
       <button type="button" className="nm-primary" onClick={onContinue}>{journeyActive ? "המשך במסע" : "צא למסע"}</button>
       <button type="button" onClick={() => onOpenCipher?.()}>חיפוש בצופן התנ״כי</button>
-      <button type="button" onClick={() => onOpenSection("rf-ai")}>ניתוח בינה מלאכותית · רזיאל</button>
     </div>
   </section>;
 }
