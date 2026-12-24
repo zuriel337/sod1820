@@ -9,6 +9,9 @@ import {
 } from "../../lib/journeys2029/journeyModel2029.js";
 import { proposeJourney } from "../../lib/journeys2029/journeyProposal2029.js";
 import { continueFromRoyal } from "../../lib/journeys2029/journeyWorld2029.js";
+import { journeyReturnFromState, stationFromHash, STATION_ANCHOR } from "../../lib/journeys2029/journeyLinks2029.js";
+import { useReturnPlace } from "../../lib/returnPlace2029.js";
+import { holdPlace } from "../../lib/historyEntryMemory2029.js";
 import "./journeys2029.css";
 
 // The Grove (research and composition from the living World) loads when the studio opens it, never with the library.
@@ -50,7 +53,8 @@ function SandboxNote({ sandbox }) {
 
 // ---------------------------------------------------------------- the journey itself (the reading)
 function Chamber({ station, index, engine, current, onContinue, showPrivate = false }) {
-  return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined} id={`station-${station.station_key}`}>
+  return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined}
+    id={`${STATION_ANCHOR}${station.station_key}`} tabIndex={current ? -1 : undefined} aria-current={current ? "location" : undefined}>
     <div className="j29-chamber-head">
       <h3 className="j29-chamber-title">{station.label_key}</h3>
       <span className="j29-chip">{STATION_TYPES[station.entity_type]?.label || station.entity_type}</span>
@@ -66,8 +70,9 @@ function Chamber({ station, index, engine, current, onContinue, showPrivate = fa
   </li>;
 }
 
-export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false }) {
+export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null, showPrivate = false, currentKey = null, before = null }) {
   return <article className="j29-house" data-house={house || houseOf(stations)}>
+    {before}
     <header className="j29-head">
       <h1 className="j29-title">{title}</h1>
       {summary ? <p className="j29-summary">{summary}</p> : null}
@@ -75,15 +80,49 @@ export function JourneyReading({ title, summary, stations, engine, house, meta =
       {actions ? <div className="j29-actions">{actions}</div> : null}
     </header>
     <ol className="j29-thread" aria-label="תחנות המסע">
-      {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} showPrivate={showPrivate} />)}
+      {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} showPrivate={showPrivate}
+        current={Boolean(currentKey) && s.station_key === currentKey} />)}
     </ol>
   </article>;
 }
 
-function PublicJourney({ slug, store, engine, go, signedIn }) {
+// The return row: back to the exact place the reader came from (journeyLinks2029). Back when that entry is directly
+// behind (its own page restores the reader's place); otherwise the same address as a link. A shared link has none.
+function ReturnRow({ back, go }) {
+  if (!back) return null;
+  return <nav className="j29-return" aria-label="חזרה"><a className="j29-link" href={back.href} onClick={(event) => {
+    if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    if (back.canPop) go(-1); else go(back.href);
+  }}>{back.text}</a></nav>;
+}
+
+function PublicJourney({ slug, store, engine, go, signedIn, hash = "", navState = null }) {
   const [state, setState] = useState({ loading: true });
   const [phase, run] = useOperation();
   useEffect(() => { let live = true; store.publicJourney(slug).then((r) => live && setState({ loading: false, ...r })); return () => { live = false; }; }, [slug, store]);
+  // Opened at a station: only one the public reading holds. A station that was removed or became private opens the journey from its start.
+  const wanted = stationFromHash(hash);
+  const currentKey = state.ok && wanted && state.stations.some((s) => s.station_key === wanted) ? wanted : null;
+  const back = useMemo(() => journeyReturnFromState(navState), [navState]);
+  // The reader's place on this journey when they come back to it (the site's existing continuity); the station is brought
+  // to view on first arrival only, and focused for keyboard and screen-reader readers.
+  useReturnPlace({ active: Boolean(state.ok), ready: !state.loading, entryKey: slug });
+  useEffect(() => {
+    if (!currentKey) return undefined;
+    let stop = () => {};
+    const frame = window.requestAnimationFrame(() => {
+      const id = `${STATION_ANCHOR}${currentKey}`, el = document.getElementById(id);
+      if (!el || document.documentElement.dataset.worldReturnEntry) return;   // a return keeps the reader's own place
+      el.focus({ preventScroll: true });
+      // The stations above draw their art late and push this one down; the site's existing hold keeps it at the top
+      // until they are in, and lets go at the reader's first touch, wheel or key.
+      const top = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      el.scrollIntoView({ block: "start" });
+      stop = holdPlace(NaN, { anchor: { id, path: [], offset: top, base: top }, ms: 8000 });
+    });
+    return () => { window.cancelAnimationFrame(frame); stop(); };
+  }, [currentKey]);
   if (state.loading) return <ElsOperationMeter2029 phase="פותח את המסע" />;
   if (!state.ok) return <NotFound go={go} />;   // hidden, withheld and never-existing answer the same: 404
   const fork = async (station = null) => {
@@ -93,6 +132,7 @@ function PublicJourney({ slug, store, engine, go, signedIn }) {
   return <>
     <ElsOperationMeter2029 phase={phase} />
     <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine} house={journeyHouse(state, state.stations)}
+      currentKey={currentKey} before={<ReturnRow back={back} go={go} />}
       meta={<>{state.author_name ? <span>מאת {state.author_name}</span> : null}<span>{state.stations.length} תחנות</span>
         {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
         {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
@@ -489,11 +529,11 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
 }
 
 // ---------------------------------------------------------------- the router of the surface
-export default function JourneysApp2029({ pathname, go, store, engine, sources, signedIn = false, sandbox = false }) {
+export default function JourneysApp2029({ pathname, hash = "", navState = null, go, store, engine, sources, signedIn = false, sandbox = false }) {
   const route = useMemo(() => parseJourneysPath(pathname), [pathname]);
   let body;
   if (route.view === "library") body = <Library store={store} engine={engine} sources={sources} go={go} signedIn={signedIn} sandbox={sandbox} />;
-  else if (route.view === "journey") body = <PublicJourney key={route.slug} slug={route.slug} store={store} engine={engine} go={go} signedIn={signedIn} />;
+  else if (route.view === "journey") body = <PublicJourney key={route.slug} slug={route.slug} store={store} engine={engine} go={go} signedIn={signedIn} hash={hash} navState={navState} />;
   else if (route.view === "mine") body = signedIn ? <Mine store={store} go={go} sandbox={sandbox} /> : <SignIn />;
   else if (route.view === "studio") body = signedIn ? <Studio key={route.id || "new"} id={route.id || "new"} store={store} engine={engine} sources={sources} go={go} sandbox={sandbox} /> : <SignIn />;
   else body = <NotFound go={go} />;

@@ -11,6 +11,12 @@ const decodeSlug = (href) => {
   if (!m) return null;
   try { return decodeURIComponent(m[1]); } catch { return m[1]; }
 };
+// One royal work as the shelf shows it: approved, with a title and slug, opening at its own page on this site only.
+const ROYAL_HREF = /^\/(?!\/)[^\s\\]{1,300}$/;
+export function royalItem(r) {
+  if (!r || r.status !== "published" || typeof r.slug !== "string" || !r.slug.trim() || typeof r.title !== "string" || !r.title.trim()) return null;
+  return { ...r, href: typeof r.href === "string" && ROYAL_HREF.test(r.href) && !/\.\.|%2f|%5c/i.test(r.href) ? r.href : null };
+}
 const day = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value) ? value.slice(0, 10) : null);
 
 // `topicLive` is the World's living topic reader (loadTopicLive2029). It is passed in, not imported, until it is on main;
@@ -22,12 +28,13 @@ const day = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(v
 export function createSiteJourneySources({ client = null, topicLive = null, library = null, videos = null, books = null, timeOf = null, gateOpen = false,
   royal = null } = {}) {
   const sources = {
-    // The royal journeys: the owner's official journeys, made with the agents in their own form. Read-only and separate from
-    // what members publish (the library). Injected by their owner; without one the shelf is simply not shown.
+    // The royal journeys: the owner's official journeys, made with the agents in their own form and approved by him for
+    // publication. Read-only and separate from what members publish (the library). Injected by their owner; without one the
+    // shelf is simply not shown. Only an approved work ("published") reaches the site; a draft never does.
     async royalJourneys() {
       if (typeof royal !== "function") return { items: [] };
       const page = await royal();
-      return { items: (page?.items || []).filter((r) => r && r.slug && r.title) };
+      return { items: (page?.items || []).map(royalItem).filter(Boolean) };
     },
     async profile(phrase) {
       const { fetchNumberMethodProfile } = await import("../research/numberCoreProjection.js");

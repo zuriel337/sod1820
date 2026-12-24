@@ -36,7 +36,7 @@ export default function Journeys2029Page() {
   }, [route.view, location.pathname]);
   return <Locked flag="lock_journeys" requireFlag allowAdminView>
     <Sod2029Shell surface="journeys" symbol={<NavigationIcon2029 name="journey" />} title="מסעות" description="מסעות מחקר מלכותיים">
-      <JourneysApp2029 pathname={location.pathname} go={go} store={store} engine={engine} sources={sources} signedIn={Boolean(user)} />
+      <JourneysApp2029 pathname={location.pathname} hash={location.hash} navState={location.state} go={go} store={store} engine={engine} sources={sources} signedIn={Boolean(user)} />
     </Sod2029Shell>
   </Locked>;
 }

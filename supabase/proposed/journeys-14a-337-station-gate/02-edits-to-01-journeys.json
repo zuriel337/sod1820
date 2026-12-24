@@ -1,4 +1,14 @@
 {
+  "status": "SUPERSEDED",
+  "superseded_by": {
+    "commit": "cc6b33b52eb1c0fc5e8f1fc3d60cde7abaad4ce3",
+    "pr": 1803,
+    "files": {
+      "supabase/proposed/journeys-14a-337/01-journeys.sql": "87af18930f4a999edcc8ec6c7ab804d2ecb0efeff419d398b31badbe038ff121",
+      "test/journeys-14a-db-337.test.mjs": "5602ce028224141b8bebbb6a8aa066a4a331e2591d1f85d49550eae1922ab670"
+    }
+  },
+  "superseded_note": "Kept for history only; do not apply. Verified 24.12.2026 that each of the 5 edits and 2 test edits appears in the files above on main (new text present exactly once; for the two insertion edits the old text is part of the new one).",
   "base": "supabase/proposed/journeys-14a-337/01-journeys.sql",
   "base_sha256": "49ec5e21b649d60ce5736be75a74fe71730eb593920df5ad540172cee3c9032e",
   "note": "PROPOSAL, NOT APPLIED. Each old text occurs exactly once in the base; apply in order. Owned by the release manager (#1803); this file only describes the edits.",

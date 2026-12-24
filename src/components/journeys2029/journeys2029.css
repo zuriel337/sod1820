@@ -260,3 +260,10 @@ button.j29-spine{width:100%;padding:0;margin:0;font:inherit;color:inherit;text-a
 button.j29-spine:focus-visible{outline:2px solid var(--j29-accent);outline-offset:3px}
 .j29-royal-stations{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 .j29-royal-stations li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}
+
+/* Opened at a station from elsewhere on the site, and the way back to where the reader was (journeyLinks2029). */
+.j29-return{display:inline-flex;max-width:100%;margin:0 0 10px}
+.j29-chamber{scroll-margin-top:84px}
+.j29-chamber[data-current="true"]{box-shadow:0 0 0 2px var(--j29-accent)}
+.j29-chamber:focus{outline:none}
+.j29-chamber:focus-visible{outline:2px solid var(--j29-accent);outline-offset:4px}

@@ -364,8 +364,14 @@ test("a royal journey is continued, never edited: its own id, its own shelf, not
 
   const { createSiteJourneySources } = await import("../src/lib/journeys2029/journeySources2029.js");
   assert.deepEqual(await createSiteJourneySources({}).royalJourneys(), { items: [] }, "without the owner's reader the shelf is not shown");
-  const shelf = await createSiteJourneySources({ royal: async () => ({ items: [{ slug: "1237", title: "מסע 1237" }, { title: "no slug" }, null] }) }).royalJourneys();
-  assert.deepEqual(shelf.items.map((r) => r.slug), ["1237"]);
+  const shelf = await createSiteJourneySources({ royal: async () => ({ items: [
+    { slug: "1237", title: "מסע 1237", status: "published", href: "/journeys/royal/1237" },
+    { slug: "draft", title: "טיוטה", status: "draft" },            // not approved: never on the site
+    { slug: "out", title: "החוצה", status: "published", href: "https://example.com/x" },
+    { title: "no slug", status: "published" }, null] }) }).royalJourneys();
+  assert.deepEqual(shelf.items.map((r) => r.slug), ["1237", "out"], "only works approved for publication");
+  assert.equal(shelf.items[0].href, "/journeys/royal/1237");
+  assert.equal(shelf.items[1].href, null, "a royal work opens on this site only");
 
   const { readFileSync } = await import("node:fs");
   const app = readFileSync(new URL("../src/components/journeys2029/JourneysApp2029.jsx", import.meta.url), "utf8");
@@ -395,4 +401,70 @@ test("the Grove in the preview reads the same grouping as the product, and propo
   assert.ok(buds.every((m) => !proposed.some((s) => `${s.entity_type}:${s.entity_ref}` === `${m.type === "journey" ? "source" : m.type}:${m.ref}`)), "a bud is never what the journey already holds");
   const royal = await src.royalJourneys();
   assert.equal(royal.items[0].status, "draft");
+});
+
+test("one address for a station of a public journey, and an exact return that never enters the address", async () => {
+  const { journeyStationHref, stationFromHash, journeyStationLink, journeyReturnFromState, journeyReturnOrigin } = await import("../src/lib/journeys2029/journeyLinks2029.js");
+  const key = "st-1237:turn.2";
+  const href = journeyStationHref("מסע-1237", key);
+  assert.equal(href, `/journeys/${encodeURIComponent("מסע-1237")}#station-${encodeURIComponent(key)}`);
+  assert.equal(stationFromHash(new URL(href, "https://x.test").hash), key);
+  assert.equal(journeyStationHref("מסע-1237", "123"), `/journeys/${encodeURIComponent("מסע-1237")}`, "a number is never a station key");
+  assert.equal(stationFromHash("#station-%E0%A4"), null);
+  assert.equal(journeyStationHref("", key), null);
+
+  // every public surface may send a reader, and be returned to exactly
+  for (const from of ["/number/1237#number-deep-view", "/2029/number/776", "/heichal", "/book/ahavat-torah/museum?unit=p12#p12", "/books",
+    "/world?finding=6f1c0c5e-0000-4000-8000-000000000000", "/community/chat?member=user%3Ax", "/topic/%D7%AA", "/post/x", "/codes/abc"]) {
+    assert.ok(journeyReturnOrigin(from), from);
+  }
+  // never: private areas, the studio, admin, outside or odd addresses
+  for (const from of ["/2029/me/journey", "/journeys/studio/6f1c", "/2029/control", "/community/researcher/me", "//evil.test/x", "https://evil.test",
+    "/number/1/../../2029/me", "/world\\x", "/number/1237 x", null]) {
+    assert.equal(journeyReturnOrigin(from), null, String(from));
+  }
+
+  const link = journeyStationLink("מסע-1237", key, { from: "/number/1237#number-deep-view", label: "1237\u200F" });
+  assert.equal(link.to, href);
+  assert.doesNotMatch(link.to, /number|return/, "where the reader came from is not in the address");
+  assert.equal(link.state.returnTo, "/number/1237#number-deep-view");
+  assert.equal(link.state.journeyReturnLabel, "1237");
+  assert.deepEqual(journeyStationLink("מסע-1237", key, { from: "/2029/me/x" }), { to: href, state: null });
+
+  const back = journeyReturnFromState({ ...link.state, worldReturnIndex: 4 }, 5);
+  assert.deepEqual(back, { href: "/number/1237#number-deep-view", kind: "number", text: "חזרה לדף המספר · 1237", canPop: true });
+  assert.equal(journeyReturnFromState({ ...link.state, worldReturnIndex: 4 }, 9).canPop, false, "not directly behind: a plain link");
+  assert.equal(journeyReturnFromState({ returnTo: "/2029/me" }), null);
+  assert.equal(journeyReturnFromState(null), null);
+
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../src/components/journeys2029/JourneysApp2029.jsx", import.meta.url), "utf8");
+  assert.match(app, /useReturnPlace\(/, "the journey page keeps the reader's place through the existing continuity");
+  assert.match(app, /state\.stations\.some\(\(s\) => s\.station_key === wanted\)/, "only a station the public reading holds is opened");
+});
+
+test("a journey comment is the community's own message; a removed station keeps its discussion without a link, a hidden journey hides it", async () => {
+  const { journeyCommentTarget, parseJourneyCommentTarget, placeJourneyComments, journeyDiscussionVisible, journeyCommentHref } = await import("../src/lib/journeys2029/journeyComments2029.js");
+  const slug = "מסע-1237";
+  assert.deepEqual(journeyCommentTarget(slug), { targetType: "journey", targetId: slug });
+  assert.deepEqual(journeyCommentTarget(slug, "st-a"), { targetType: "journey", targetId: `${slug}#st-a` });
+  assert.equal(journeyCommentTarget(slug, "12"), null);
+  assert.equal(journeyCommentTarget("a#b"), null);
+  assert.deepEqual(parseJourneyCommentTarget(`${slug}#st-a`), { slug, stationKey: "st-a" });
+
+  const journey = { ok: true, slug, stations: [{ station_key: "st-a", label_key: "התגלות" }] };
+  const placed = placeJourneyComments([
+    { id: "c:1", targetId: slug, text: "על המסע" },
+    { id: "c:2", targetId: `${slug}#st-a`, text: "על תחנה" },
+    { id: "c:3", targetId: `${slug}#st-private-now`, text: "על תחנה שהוסרה" },
+    { id: "c:4", targetId: "אחר#st-a", text: "מסע אחר" },
+  ], journey);
+  assert.deepEqual(placed.map((c) => c.about), ["journey", "station", "gone"]);
+  assert.equal(placed[1].stationHref, `/journeys/${encodeURIComponent(slug)}#station-st-a`);
+  assert.equal(placed[2].text, "על תחנה שהוסרה", "the discussion is kept");
+  assert.ok(!("stationHref" in placed[2]) && !("stationLabel" in placed[2]), "no link and nothing of a station that may now be private");
+
+  assert.equal(journeyDiscussionVisible({ ok: false }), false, "a hidden journey (404) takes its discussion out of the public view");
+  assert.equal(journeyCommentHref(`${slug}#st-a`, { ok: false, slug }), null);
+  assert.equal(journeyCommentHref(`${slug}#st-gone`, journey), `/journeys/${encodeURIComponent(slug)}`, "a removed station points to the journey, not a broken anchor");
 });
