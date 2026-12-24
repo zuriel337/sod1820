@@ -11,20 +11,28 @@ const addDays = (day, n) => new Date(Date.parse(day + "T00:00:00Z") + n * 864e5)
 export const DAY_NAMES = Object.freeze(["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"]);
 export const MONTH_NAMES = Object.freeze(["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני", "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]);
 
-/** What people did on the site in the last seven days. Events, never people; under the privacy floor there is no figure at all. */
+/** What people did on the site in the last seven days (or the last 24 hours). Every compute event comes from one of the calculators, so it is a search in a calculator. Events, never people; under the privacy floor there is no figure at all. */
 const ACTIVITY = Object.freeze({
-  computes: { label: "חישובי גימטריה", trend: "compute" },
-  els_searches: { label: "חיפושי צופן", trend: null },
+  computes: { label: "חיפושים במחשבונים", trend: "compute" },
+  els_searches: { label: "חיפושים בצופן", trend: null },
 });
-export function activityFacts(pulse, key = "computes") {
+export function activityFacts(pulse, key = "computes", hours = 168) {
   const spec = ACTIVITY[key];
-  if (!spec || !pulseUsable(pulse) || pulse.hours !== 168) return null;
+  if (!spec || !pulseUsable(pulse) || pulse.hours !== hours) return null;
   const floor = whole(pulse.threshold?.events) || BEHAVIOUR_FLOOR, value = whole(pulse.totals?.human?.[key]);
   if (value === null || value < floor) return null;
   // The server's own two halves of the same week. They must add up to the figure beside them, otherwise they are about something else.
   const halves = spec.trend ? halfWeekTrends(pulse).find(t => t.key === spec.trend) : null;
   const same = halves && halves.recent + halves.earlier === value ? { recent: halves.recent, earlier: halves.earlier, dir: halves.dir, pct: halves.pct } : null;
   return { key, label: spec.label, value, halves: same, latestAt: Number.isFinite(Date.parse(pulse.latest_event)) ? pulse.latest_event : null };
+}
+
+/** The searches of the week, the main figure of the site (ZURIEL 337, 24.12.2026): the calculators and the cipher, side by side. Both are whole and separate, so they share one arc. */
+export function searchFacts(pulse, today = null) {
+  const calc = activityFacts(pulse, "computes"), els = activityFacts(pulse, "els_searches");
+  if (!calc || !els) return null;
+  const day = key => activityFacts(today, key, 24)?.value ?? null;
+  return { total: calc.value + els.value, calc: { value: calc.value, today: day("computes") }, els: { value: els.value, today: day("els_searches") } };
 }
 
 /** The findings of the site, of one number or of one researcher, from findingsModel(). Five stages (independent) and four approval states (exclusive). */
@@ -75,6 +83,7 @@ export const monthLabel = key => `${MONTH_NAMES[Number(key.slice(5)) - 1]} ${key
 
 /** Which gauges have something true to show, in the order the screen asks for them (its own gauge first). */
 export const GAUGE_FORMS = Object.freeze([
+  { id: "searches", name: "חיפושים", needs: f => f.searches },
   { id: "ring", name: "מד טבעתי", needs: f => f.findings },
   { id: "pulse", name: "דופק חי", needs: f => f.days },
   { id: "trend", name: "מגמה", needs: f => f.months || f.activity?.halves },
@@ -86,13 +95,14 @@ export const GAUGE_FORMS = Object.freeze([
 ]);
 export const formsFor = (facts, allowed = GAUGE_FORMS.map(g => g.id)) => [...new Set(allowed)].map(id => GAUGE_FORMS.find(g => g.id === id)).filter(g => g && Boolean(g.needs(facts)));
 
-/** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. */
+/** The canonical seat of every gauge: what stands at the top of a screen, and what opens behind it. `reads` answer the top line; `more` is read only when it is opened.
+ *  The site as a whole speaks first about its searches. The rhythm of the community leads only in the community. */
 export const GAUGE_SCREENS = Object.freeze({
-  calculator: { top: "figure", deep: ["trend"], activity: "computes", reads: ["pulse"] },
+  calculator: { top: "figure", deep: ["trend", "searches"], activity: "computes", reads: ["pulse"], more: ["today"] },
   number: { top: "ring", deep: ["stages", "states", "trend"], reads: ["findings", "list"], scope: "number" },
-  els: { top: "figure", deep: [], activity: "els_searches", reads: ["pulse"] },
-  home: { top: "pulse", deep: ["week", "clock", "trend", "stages"], activity: "computes", reads: ["pulse", "rhythm", "findings"], scope: "all" },
-  now: { top: "pulse", deep: ["week", "clock"], activity: "computes", reads: ["pulse", "rhythm"] },
+  els: { top: "figure", deep: ["searches"], activity: "els_searches", reads: ["pulse"], more: ["today"] },
+  home: { top: "searches", deep: ["trend", "stages", "pulse"], activity: "computes", reads: ["pulse"], more: ["today", "findings", "rhythm"], scope: "all" },
+  now: { top: "searches", deep: ["trend", "pulse"], activity: "computes", reads: ["pulse"], more: ["today", "rhythm"] },
   world: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "all" },
   community: { top: "clock", deep: ["week", "pulse"], reads: ["rhythm"] },
   researcher: { top: "stages", deep: ["states", "ring"], reads: ["findings"], scope: "researcher" },
@@ -102,11 +112,11 @@ export const GAUGE_SCREENS = Object.freeze({
 export function pulseAside(pulse) {
   if (!pulseUsable(pulse)) return null;
   const numbers = recentNumbers2029(Array.isArray(pulse.numbers) ? pulse.numbers : []).map(x => x?.n).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6), els = activityFacts(pulse, "els_searches");
-  return numbers.length || els ? { numbers, els } : null;
+  return numbers.length || els ? { numbers, els: searchFacts(pulse) ? null : els } : null;
 }
-export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, now = null }) {
+export function gaugeFacts({ screen, pulse = null, findings = null, list = null, rhythm = null, today = null, now = null }) {
   const spec = GAUGE_SCREENS[screen], days = dayFacts(rhythm);
-  return { activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
+  return { searches: searchFacts(pulse, today), activity: spec?.activity ? activityFacts(pulse, spec.activity) : null, findings: findingFacts(findings), days, week: weekFacts(days), clock: clockFacts(rhythm), months: monthFacts(list, now),
     aside: spec?.reads.includes("pulse") && spec.activity === "computes" ? pulseAside(pulse) : null };
 }
 
@@ -114,6 +124,7 @@ const pct = (a, b) => Math.round(a / b * 100);
 /** One plain sentence per gauge: what a screen reader hears, and what stands under the drawing. */
 export function gaugeSentence(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "searches") return `${he(f.searches.total)} חיפושים ב־7 הימים האחרונים: ${he(f.searches.calc.value)} במחשבונים ו־${he(f.searches.els.value)} בצופן`;
   if (form === "ring") return `${he(x.approved)} מתוך ${he(x.total)} ממצאים אושרו מחקרית`;
   if (form === "stages") { const [all, calc, research, tree, promo] = x.stages.map(s => he(s.count)); return `נקלטו ${all} ממצאים. החישוב אומת ב־${calc}, אושרו מחקרית ${research}, שולבו בעץ ${tree} ופורסמו ${promo}`; }
   if (form === "states") return x.states.filter(s => s.count).map(s => `${he(s.count)} ${s.label}`).join(", ");
@@ -126,6 +137,7 @@ export function gaugeSentence(form, f) {
 }
 /** What is counted, in the reader's words. It stands in the open panel, beside the drawing it explains. */
 export function gaugeNote(form, f) {
+  if (form === "searches") return "כל חישוב במחשבונים וכל חיפוש בצופן נספרים פעם אחת. נספרות פעולות, לא אנשים.";
   if (form === "ring") return f.findings.states[1].count ? `הקשת המלאה היא ממצאים שאושרו. הקשת הדקה היא ${he(f.findings.states[1].count)} ממצאים שרק חלק מהראיות שלהם אושרו.` : `הקשת המלאה היא ממצאים שאושרו, ${pct(f.findings.approved, f.findings.total)}% מהם.`;
   if (form === "stages") return "כל עמוד נמדד לבדו מול כל מה שנקלט, ולכן אין לחבר ביניהם.";
   if (form === "states") return "כל ממצא נספר פעם אחת, במצב אחד.";

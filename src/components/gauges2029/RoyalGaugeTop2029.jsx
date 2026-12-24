@@ -8,9 +8,10 @@ import "./royalGauges2029.css";
 const Depth = lazy(() => import("./RoyalGaugeDepth2029.jsx"));
 export const israelHour = (now = new Date()) => Number(new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hourCycle: "h23", timeZone: "Asia/Jerusalem" }).format(now));
 
-/** The few words beside the drawing: [figure, words]. Two at most, so the line keeps its height on a phone. */
+/** The few words beside the drawing: [figure, words, and a word before or after them that a narrow phone leaves out]. Two at most, so the line keeps its height on a phone. */
 export function gaugeWords(form, f) {
   const x = f.findings, a = f.activity;
+  if (form === "searches") return [[he(f.searches.calc.value), "במחשבונים", "חיפושים "], [he(f.searches.els.value), "בצופן", "", " השבוע"]];
   if (form === "ring" || form === "stages") return [[he(x.total), "ממצאים"], [he(x.approved), "אושרו"]];
   if (form === "states") return [[he(x.approved), "אושרו"], [he(x.states[2].count), "ממתינים"]].filter(([n]) => n !== "0");
   if (form === "figure") return [["", `${a.label} השבוע`]];
@@ -21,17 +22,25 @@ export function gaugeWords(form, f) {
   return a.halves.pct === null ? [[he(a.halves.recent), "בחצי השבוע האחרון"]] : [[`${a.halves.dir === "down" ? "−" : a.halves.dir === "up" ? "+" : ""}${he(Math.abs(a.halves.pct))}%`, "בחצי השבוע האחרון"]];
 }
 
+const readAll = async (readers, keys, scope, value) => Object.fromEntries(await Promise.all(keys.map(async key => [key, await Promise.resolve().then(() => readers[key]?.({ scope, value })).catch(() => null) ?? null])));
+
 /** `readers` is the canonical set (gaugeReaders2029.js). A read that fails or is not applied leaves its gauge out; when nothing is left, the seat stays quiet. */
 export default function RoyalGaugeTop2029({ screen, value = null, readers, form = null, onOpen = null }) {
   const spec = GAUGE_SCREENS[screen], [parts, setParts] = useState(null), [open, setOpen] = useState(false), close = useCallback(() => setOpen(false), []);
   useEffect(() => {
     if (!spec || !readers) return undefined;
     let live = true; setParts(null);
-    Promise.all(spec.reads.map(key => Promise.resolve().then(() => readers[key]?.({ scope: spec.scope, value })).catch(() => null))).then(got => {
-      if (live) setParts({ screen, now: new Date().toISOString().slice(0, 7), ...Object.fromEntries(spec.reads.map((key, i) => [key, got[i] ?? null])) });
-    });
+    readAll(readers, spec.reads, spec.scope, value).then(got => { if (live) setParts({ screen, now: new Date().toISOString().slice(0, 7), ...got }); });
     return () => { live = false; };
   }, [spec, readers, screen, value]);
+  // What only the open panel shows is read when it is opened, so the top of a screen costs one read.
+  const ready = Boolean(parts);
+  useEffect(() => {
+    if (!open || !ready || !spec?.more) return undefined;
+    let live = true;
+    readAll(readers, spec.more, spec.scope, value).then(got => { if (live) setParts(now => now && { ...now, ...got }); });
+    return () => { live = false; };
+  }, [open, ready, spec, readers, value]);
   const facts = useMemo(() => (parts ? gaugeFacts(parts) : null), [parts]);
   if (!facts) return null;
   const forms = formsFor(facts, [spec.top, ...spec.deep, ...(form ? [form] : [])]), top = forms.find(g => g.id === (form || spec.top)) || forms[0];
@@ -40,7 +49,7 @@ export default function RoyalGaugeTop2029({ screen, value = null, readers, form 
   return <>
     <button type="button" className="rg29 rg29-top" data-gauge={top.id} data-gauge-screen={screen} aria-haspopup="dialog" aria-label={`${gaugeSentence(top.id, facts)}. לפתיחת הנתונים`} onClick={() => { setOpen(true); onOpen?.(top.id); }}>
       <RoyalGauge2029 form={top.id} facts={facts} size="line" hour={top.id === "clock" ? israelHour() : null} />
-      <span className="rg29-words">{words.map(([n, w], i) => <span key={i}>{n ? <bdi>{n}</bdi> : null}{w ? <small>{w}</small> : null}</span>)}</span>
+      <span className="rg29-words">{words.map(([n, w, before, after], i) => <span key={i}>{n ? <bdi>{n}</bdi> : null}{w ? <small>{before ? <i className="rg29-roomy">{before}</i> : null}{w}{after ? <i className="rg29-wide">{after}</i> : null}</small> : null}</span>)}</span>
     </button>
     {open ? <Suspense fallback={null}><Depth screen={screen} facts={facts} forms={forms} first={top.id} onClose={close} /></Suspense> : null}
   </>;

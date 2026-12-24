@@ -18,6 +18,7 @@
 .rg29-channel{fill:none;stroke:var(--rg-channel)}
 .rg29-hair{fill:none;stroke:color-mix(in srgb,var(--rg-gold) 38%,transparent);stroke-width:1}
 .rg29-arc,.rg29-partly{fill:none;stroke-linecap:round}
+.rg29-gold,.rg29-cipher{fill:none}.rg29-cipher{stroke:var(--s29-accent-text)}.rg29-key-gold{fill:var(--rg-gold)}.rg29-key-cipher{fill:var(--s29-accent-text)}
 .rg29-partly{stroke:color-mix(in srgb,var(--rg-gold) 62%,transparent);stroke-linecap:butt}
 .rg29-tick{stroke:color-mix(in srgb,var(--rg-blue) 60%,transparent);stroke-width:1.4}.rg29-tick.is-lit{stroke:var(--rg-gold)}
 .rg29-light{fill:var(--rg-flare)}.rg29-halo{fill:var(--rg-flare);opacity:.2}
@@ -96,4 +97,5 @@
 @keyframes rg29-draw{from{stroke-dashoffset:1}}
 @keyframes rg29-rise{from{transform:scaleY(0)}}
 @keyframes rg29-beat{0%,60%,100%{opacity:.16}20%{opacity:.62}}
-@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}
+.rg29-words i{font-style:normal;white-space:pre}@media (max-width:359px){.rg29-roomy{display:none}}@media (max-width:480px){.rg29-wide{display:none}}
+@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-gold{stroke:Highlight}.rg29-svg .rg29-key-gold{fill:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}

@@ -11,6 +11,23 @@ const Svg = ({ w, h, children, className = "" }) => <svg className={`rg29-svg ${
 const Bead = ({ x, y, r = 3, beat = false }) => <g className={beat ? "rg29-bead is-beat" : "rg29-bead"} style={{ transformOrigin: `${x}px ${y}px` }}><circle cx={x} cy={y} r={r * 2.5} className="rg29-halo" /><circle cx={x} cy={y} r={r} className="rg29-light" /></g>;
 const Gold = ({ id, across = false }) => <defs><linearGradient id={id} x1="0" y1={across ? "0" : "1"} x2={across ? "1" : "0"} y2="0"><stop offset="0" className="rg29-g0" /><stop offset="1" className="rg29-g1" /></linearGradient></defs>;
 
+/** 0 · The arc of the searches: gold for the calculators, sapphire for the cipher, one half circle for the week. It is read from the right, like the page. */
+export function SearchesGauge({ facts, size, wide }) {
+  const id = useId(), line = size === "line", { calc, els, total } = facts.searches, W = line ? 62 : Math.min(wide, 460), w = line ? 5.5 : 20, r = line ? 27 : W / 2 - 34, c = W / 2, base = line ? 33 : r + 26, H = line ? 36 : base + 112;
+  const a = share(calc.value, total), gap = line ? .03 : .012, d = `M${c + r},${base}A${r},${r} 0 0 0 ${c - r},${base}`, on = t => [c + Math.cos(t * Math.PI) * r, base - Math.sin(t * Math.PI) * r], [bx, by] = on(a);
+  const side = (x, q, word, tone) => <g><circle cx={x} cy={base + 24} r="5" className={tone} /><text x={x} y={base + 58} className="rg29-num" fontSize="30">{he(q.value)}</text><text x={x} y={base + 81} className="rg29-word" fontSize="16">{word}</text>
+    {q.today === null ? null : <text x={x} y={base + 103} className="rg29-word" fontSize="14" style={{ direction: "rtl" }}>{he(q.today)} ביממה האחרונה</text>}</g>;
+  return <Svg w={W} h={H}><Gold id={id} across />
+    <path d={d} className="rg29-channel" strokeWidth={w} />
+    {line ? null : Array.from({ length: 41 }, (_, i) => { const t = i / 40 * Math.PI, k = r - w / 2 - 6, l = i % 5 ? 5 : 11; return <line key={i} x1={c + Math.cos(t) * k} y1={base - Math.sin(t) * k} x2={c + Math.cos(t) * (k - l)} y2={base - Math.sin(t) * (k - l)} className={i / 40 <= a ? "rg29-tick is-lit" : "rg29-tick"} />; })}
+    <path d={d} pathLength="1" className="rg29-cipher" strokeWidth={w} strokeDasharray={`0 ${a + gap} ${Math.max(0, 1 - a - gap)} 1`} />
+    <path d={d} pathLength="1" className="rg29-gold" stroke={`url(#${id})`} strokeWidth={w} strokeDasharray={`${Math.max(0, a - gap)} 1`} />
+    <Bead x={bx} y={by} r={line ? 1.6 : 4.5} />
+    {line ? null : <><text x={c} y={base - 26} className="rg29-num" fontSize={Math.min(68, r * .4)}>{he(total)}</text><text x={c} y={base} className="rg29-word" fontSize="17">חיפושים השבוע</text>
+      {side(c + r - 34, calc, "במחשבונים", "rg29-key-gold")}{side(c - r + 34, els, "בצופן", "rg29-key-cipher")}</>}
+  </Svg>;
+}
+
 /** 1 · A ring: how much of the whole. The bead stands where the measure ends; a thin second arc holds what was approved in part. */
 export function RingGauge({ facts, size }) {
   const id = useId(), line = size === "line", x = facts.findings, S = line ? 36 : 220, c = S / 2, w = line ? 4.5 : 15, r = c - (line ? 5 : 20), a = share(x.approved, x.total), p = share(x.states[1].count, x.total), [bx, by] = at(c, c, r, a);
@@ -113,7 +130,7 @@ export function StatesGauge({ facts, size }) {
     {size === "line" ? null : <span className="rg29-keys">{seen.map(s => <span key={s.id}><i data-state={s.id} /><bdi>{he(s.count)}</bdi> {s.label}</span>)}</span>}</span>;
 }
 
-const FORMS = { ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
+const FORMS = { searches: SearchesGauge, ring: RingGauge, pulse: PulseGauge, trend: TrendGauge, clock: ClockGauge, stages: StagesGauge, figure: FigureGauge, week: WeekGauge, states: StatesGauge };
 export default function RoyalGauge2029({ form, facts, size = "panel", hour = null }) {
   const Form = FORMS[form], ref = useRef(null), [wide, setWide] = useState(0), panel = size === "panel";
   useLayoutEffect(() => {

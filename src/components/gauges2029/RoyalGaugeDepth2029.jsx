@@ -1,4 +1,4 @@
-// The depth behind a gauge: the same facts, one drawing at a time, in the one dialog of the Royal layer (RoyalSheet2029). No second read is made here.
+// The depth behind a gauge: the same facts, one drawing at a time, in the one dialog of the Royal layer (RoyalSheet2029). What it needs beyond the top line is read by the seat when it opens.
 import React, { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
@@ -10,7 +10,7 @@ import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
 import "./royalGauges2029.css";
 
 const Hall = lazy(() => import("./StagesHall3D2029.jsx"));
-const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "דופק האתר", now: "דופק האתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
+const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "החיפושים באתר", now: "החיפושים באתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
 
 export default function RoyalGaugeDepth2029({ screen, facts, forms, first, onClose }) {
   const [form, setForm] = useState(first), [hall, setHall] = useState(false), can3D = form === "stages" && evaluateS4Capability().ok;
