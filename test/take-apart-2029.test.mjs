@@ -56,3 +56,12 @@ test("no second calculator, and three is loaded only when asked", () => {
   assert.match(entry, /lazy\(\(\) => import\("\.\/TakeApart2029\.jsx"\)\)/);
   assert.doesNotMatch(entry, /from "three"|from "\.\/TakeApart2029\.jsx"|from "\.\/takeApartScene/);
 });
+
+test("after the first step no two letters of the word stand on each other", () => {
+  const plan = buildTakeApartPlan({ trace: { ...ledger, method_key: "מילוי" }, expression: "משיח", methodKey: "מילוי", narrow: true });
+  const letters = plan.parts.filter(part => part.look === "letter");
+  for (let beat = 1; beat < plan.beats.length; beat++) {
+    const xs = letters.map(part => stateAt(part.keys, beat).p[0]).sort((a, b) => a - b);
+    xs.slice(1).forEach((x, i) => assert.ok(x - xs[i] >= 1.2, `beat ${beat}: ${xs.join(",")}`));
+  }
+});
