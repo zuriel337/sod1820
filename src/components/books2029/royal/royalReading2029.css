@@ -33,7 +33,7 @@
 .arr29-turn{display:flex;justify-content:space-between;gap:20px;border-top:2px solid var(--arb-fleck);padding-top:18px}.arb29 .arr29-turn a{display:grid;gap:2px;min-height:64px;color:var(--arb-ink);text-decoration:none}.arr29-turn small{font-size:1rem;color:var(--arb-soft)}.arr29-turn b{font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.25}.arr29-turn [rel=next]{margin-inline-start:auto;text-align:end}
 @media(max-width:900px){
   .arr29-two,.arr29-about,.arr29-body{grid-template-columns:minmax(0,1fr)}.arr29-body>:is(.arr29-head,.arr29-side,.arr29-text){grid-area:auto}.arr29-head{margin-bottom:18px}
-  .arr29-side{position:static;max-height:none;margin-bottom:26px;border-bottom:1px solid var(--arb-line)}.arr29-chumash>div{grid-template-columns:minmax(0,1fr)}.arr29-chumash dt{line-height:1.3}.arr29-chumash dd{margin-inline-start:-9px}
+  .arr29-side{position:static;max-height:none;min-height:45px;margin-bottom:26px;border-bottom:1px solid var(--arb-line)}.arr29-chumash>div{grid-template-columns:minmax(0,1fr)}.arr29-chumash dt{line-height:1.3}.arr29-chumash dd{margin-inline-start:-9px}
 }
 /* On a phone the name of a passage takes the whole line, and the page and the sharing stand below it. */
 @media(max-width:560px){.arr29-text article header{grid-template-columns:auto minmax(0,1fr);justify-items:start}.arr29-text article header>:first-child{grid-column:1/-1}.arb29 .arr29-page{padding-inline-start:0}}

@@ -9,7 +9,7 @@ import { useAuth } from "../lib/AuthContext.jsx";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { useProducts2029 } from "../lib/useProducts2029.js";
-import ProductProgress2029 from "../components/products2029/ProductProgress2029.jsx";
+import ProductProgress2029, { progressWords } from "../components/products2029/ProductProgress2029.jsx";
 import RoyalBookSign2029 from "../components/books2029/royal/library/RoyalBookSign2029.jsx";
 import RoyalLeaves2029 from "../components/books2029/royal/library/RoyalLeaves2029.jsx";
 import RoyalGate2029 from "../components/books2029/royal/walk/RoyalGate2029.jsx";
@@ -33,7 +33,7 @@ function Printed({ lines, subject, label, slug, page, row, onOpen }) {
 }
 
 export default function RoyalLibrary2029Page() {
-  const location = useLocation(), navigate = useNavigate(), arrived = useNavigationType(), asked = new URLSearchParams(location.search), narrow = useNarrow(), { isAdmin } = useAuth(), { products } = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true });
+  const location = useLocation(), navigate = useNavigate(), arrived = useNavigationType(), asked = new URLSearchParams(location.search), narrow = useNarrow(), { isAdmin } = useAuth(), { products, loading: reading } = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true });
   const [hall, setHall] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [all, setAll] = useState(false);
   const slug = BOOK[asked.get("shelf")] ? asked.get("shelf") : START.shelf, state = useMemo(() => Object.fromEntries(products.map(item => [item.id, item])), [products]), of = name => state[bookProductId(name)];
   // A book opens for reading by its own state. Its place on the shelf, its preparation and the pages that were found in it are shown before that.
@@ -62,7 +62,7 @@ export default function RoyalLibrary2029Page() {
     return <section className="arh29-stage" aria-label={short(name)} key={name}>
       <span className="arh29-sign-place">{hall && <RoyalBookSign2029 sign={nature.sign} signs={hall.signs} chapters={book.chapters} label={`הסימן של ${short(name)}: ${nature.line}`} />}</span>
       {!narrow && <h2 className="arb29-display">{short(name)}</h2>}<p className="arh29-who">{book.author}</p><p>{nature.line}</p>
-      {product && <ProductProgress2029 state={product} title={short(name)} size="stage" />}
+      {product && <ProductProgress2029 state={product} title={short(name)} size="stage" waiting={reading} />}
       {may ? <div className="arb29-actions"><Link className="r29-btn is-primary arh29-door" to={flagship ? AHAVAT_BOOK_PATH : book.experience?.href || `/book/${name}`}>{flagship ? "לפתוח את הספר" : nature.door}</Link>
         {flagship && <Link className="arh29-quiet" to={AHAVAT_MUSEUM_PATH}>{nature.door}</Link>}<button type="button" className="r29-btn" onClick={() => show(name, nature.page || 1)}>לראות את הצילום</button></div>
         : <p className="arh29-soon">הספר בהכנה. הקריאה בו תיפתח כשההכנה תושלם.</p>}
@@ -82,7 +82,7 @@ export default function RoyalLibrary2029Page() {
     <div className="arh29-hall">
       {!narrow && stage(slug)}
       <div className="arh29-shelves"><h2 className="arh29-unseen">המדפים</h2>{SHELVES.map(shelf => <section key={shelf.id} aria-label={shelf.title}><h3>{shelf.title}<small>{shelf.line}</small></h3><ul>{shelf.books.map(name => { const { seen, maybe } = here?.[name] || NONE, count = seen.length + maybe.length, own = topic?.own.includes(name), product = of(name), chosen = name === slug, may = readable(name);
-        return <li key={name} data-chosen={chosen || undefined} data-open={product?.open || undefined} style={product?.work.percent != null ? { "--done": product.work.percent / 100 } : undefined}><button type="button" aria-pressed={chosen} onClick={event => press(name, event.currentTarget)}><b>{short(name)}</b><small className="arh29-state">{product?.label}</small>{topic && <small>{own ? "זה הספר עצמו" : count ? `${topic.label}: ${pages(count)}` : pages(BOOK[name].pdfPages)}</small>}</button>
+        return <li key={name} data-chosen={chosen || undefined} data-open={product?.open || undefined} style={product?.work.percent != null ? { "--done": product.work.percent / 100 } : undefined}><button type="button" aria-pressed={chosen} onClick={event => press(name, event.currentTarget)}><b>{short(name)}</b><small className="arh29-state">{progressWords(product, reading)}</small><small>{own ? "זה הספר עצמו" : count ? `${topic.label}: ${pages(count)}` : pages(BOOK[name].pdfPages)}</small></button>
           <RoyalLeaves2029 manifest={BOOK[name]} seen={own ? [] : seen} maybe={own ? [] : maybe} longest={LONGEST} onPage={may ? page => show(name, page) : null} label={topic ? `${short(name)}: ${topic.label} ב־${count} מתוך ${BOOK[name].pdfPages} עמודים` : `${short(name)}: ${BOOK[name].pdfPages} עמודים`} />
           {narrow && chosen && stage(name)}</li>; })}</ul></section>)}
         {tanakh && <section id="tanakh" aria-label="המקרא"><h3>המקרא<small>{tanakh.line}</small></h3><ul><li><div className="arh29-coming"><b>{tanakh.title}</b><small className="arh29-state">{tanakh.label}</small></div>

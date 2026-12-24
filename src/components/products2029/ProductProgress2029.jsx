@@ -4,10 +4,14 @@ import React, { useId, useState } from "react";
 import { UNMEASURED } from "../../lib/productLifecycle2029.js";
 import "./productProgress2029.css";
 
+/** The words beside a product. Until the count has been read, only what is already known is said. */
+export const progressWords = (state, waiting) => (waiting && state?.label === UNMEASURED ? "בהכנה" : state?.label);
 const amount = step => (step.completed === null ? "טרם נבדק" : step.total === 1 ? (step.completed ? "הושלם" : "בהכנה") : `${step.completed} מתוך ${step.total}`);
 
-export default function ProductProgress2029({ state, title, size = "row" }) {
+// `waiting`: the count is still being read. It is not said to be missing, and its place is already kept, so nothing below it moves when it arrives.
+export default function ProductProgress2029({ state, title, size = "row", waiting = false }) {
   const id = useId(), [open, setOpen] = useState(false), { work, label } = state;
+  if (work.percent === null && waiting) return <div className="pp29" data-size={size} aria-busy="true"><div className="pp29-line"><span className="pp29-say"><b>{progressWords(state, true)}</b></span><span className="pp29-track" aria-hidden="true" /></div></div>;
   if (work.percent === null) return state.open ? null : <p className="pp29-none">{UNMEASURED}</p>;
   return <div className="pp29" data-size={size} data-ready={work.ready || undefined}>
     <button type="button" className="pp29-line" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)} aria-label={`${title}: ${label}. מה מוכן ומה בהכנה`}>

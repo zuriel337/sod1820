@@ -5,7 +5,7 @@
 .pp29-say b{font-weight:600}.pp29-say i{font-style:normal;color:var(--pp-soft);text-decoration:underline;text-underline-offset:5px;font-size:1rem}
 .pp29-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}
 .pp29-track>span{height:4px;border-radius:2px;background:linear-gradient(var(--pp-gold),var(--pp-gold)) right/calc(var(--done)*100%) 100% no-repeat,var(--pp-rest);transition:background-size .6s ease-out}
-.pp29[data-size=stage] .pp29-track>span{height:6px;border-radius:3px}
+.pp29[data-size=stage] .pp29-track>span{height:6px;border-radius:3px}.pp29-track:empty{height:4px}.pp29[data-size=stage] .pp29-track:empty{height:6px}.pp29 div.pp29-line{cursor:default}
 .pp29-more{padding:6px 0 4px;animation:pp29-in .3s ease-out}.pp29-more h4{margin:8px 0 2px;font-size:1rem;font-weight:600;color:var(--pp-soft)}
 .pp29-more ul{list-style:none;margin:0;padding:0;display:grid}.pp29-more li{display:flex;justify-content:space-between;gap:16px;padding:5px 0;border-bottom:1px solid var(--pp-rest);line-height:1.4}
 .pp29-more li>span::before{content:"";display:inline-block;width:9px;height:9px;margin-inline-end:10px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--pp-soft)}.pp29-more li[data-done]>span::before{background:var(--pp-gold);box-shadow:none}

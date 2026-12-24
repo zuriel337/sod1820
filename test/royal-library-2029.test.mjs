@@ -49,6 +49,14 @@ test("a book that is not open shows its preparation, and its scan is not offered
   assert.match(read("src/components/books2029/royal/walk/RoyalGate2029.jsx"), /const atBook = bookOpen && stop === 4/);
 });
 
+// Before this, a book named by its address (/book/<a book in preparation>) moved the whole shelf under the reader when its count arrived: 0.12 to 0.20 on a phone.
+test("the place of the count and of the pages is kept before they are read, and a count still being read is not said to be missing", () => {
+  const page = read("src/pages/RoyalLibrary2029Page.jsx"), line = read("src/components/products2029/ProductProgress2029.jsx");
+  assert.match(page, /size="stage" waiting=\{reading\}/); assert.match(page, /\{progressWords\(product, reading\)\}/); assert.doesNotMatch(page, /\{topic && <small>/);
+  assert.match(line, /waiting && state\?\.label === UNMEASURED \? "בהכנה"/); assert.match(line, /work\.percent === null && waiting\) return <div className="pp29"[^>]*aria-busy="true"/);
+  assert.match(read("src/components/books2029/royal/royalReading2029.css"), /\.arr29-side\{position:static;max-height:none;min-height:45px;/);
+});
+
 test("each part is read from its own file, every passage has an address, and the one share component carries it", () => {
   const page = read("src/pages/AhavatPart2029Page.jsx"); assert.match(page, /import ShareActions from "\.\.\/components\/ShareActions\.jsx"/); assert.doesNotMatch(page, /commentary\.json|navigator\.share/);
   for (const part of AHAVAT_PARTS) { const data = JSON.parse(read(`public/book-data/ahavat-torah/${part.id}.json`)); assert.equal(data.part, part.id); const ids = (data.items || data.pages).map(item => item.id || `p${item.page}`); assert.equal(new Set(ids).size, ids.length, part.id); assert.ok(ids.length, part.id); }
