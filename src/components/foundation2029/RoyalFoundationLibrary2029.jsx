@@ -28,6 +28,7 @@ import { setNightProposal, useNightProposal } from "./nightProposal2029.js";
 import SpatialMethodStage2029 from "../gematria2029/SpatialMethodStage2029.jsx";
 import { gematriaTraceToFinding } from "../../lib/research/gematriaTrace.js";
 import ENGINE_STEPS from "../../../docs/reviews/royal-foundation-library-337-20261223/engine-steps.json";
+import RoyalBehaviours2029 from "./RoyalBehaviours2029.jsx";
 import RoyalCensus2029 from "./RoyalCensus2029.jsx";
 import RoyalNight2029 from "./RoyalNight2029.jsx";
 import RoyalLanguage2029 from "./RoyalLanguage2029.jsx";
@@ -43,7 +44,7 @@ const ART = import.meta.glob("../../../docs/reviews/royal-foundation-library-337
 const art = name => ART[`../../../docs/reviews/royal-foundation-library-337-20261223/art/${name}.webp`] || null;
 
 const SECTIONS = [
-  ["story", "חלון הסטורי"], ["remnants", "שרידי העיצוב הישן"], ["language", "שפה אחת, חמישה חדרים"], ["night", "לילה בספיר"], ["census", "מפקד הרכיבים"],
+  ["behaviours", "התנהגויות"], ["story", "חלון הסטורי"], ["remnants", "שרידי העיצוב הישן"], ["language", "שפה אחת, חמישה חדרים"], ["night", "לילה בספיר"], ["census", "מפקד הרכיבים"],
   ["colors", "צבעים"], ["symbols", "סמלים"], ["gems", "ביטוי ומספר"], ["actions", "פעולות"], ["parts", "רכיבים"],
   ["materials", "חומרים"], ["windows", "חלוניות"], ["moves", "מעברים"], ["rooms", "החדרים"], ["world", "מערכות העולם"],
 ];
@@ -357,6 +358,7 @@ function Library() {
     <div className="rfl-top"><nav className="rfl-nav" aria-label="חלקי הספרייה">{SECTIONS.map(([id, name]) => <button key={id} type="button" onClick={() => goTo(id)}>{name}</button>)}</nav>
       <p>{shared} רכיבים משותפים, {FOUNDATION_PARTS.length - shared} צורות של חדרים</p>
       {theme === "dark" ? <p className="rfl-note">{proposal ? "עכשיו רואים את ההצעה: אותם רכיבים, בחומר הכחול של הארמון. שום דבר לא הוחל באתר." : "הרכיבים המשותפים עדיין צבועים בחום של העיצוב הקודם. אפשר לראות אותם גם בחומר הכחול של הארמון."} <button type="button" className="r29-btn is-quiet" onClick={() => setNightProposal(!proposal)}>{proposal ? "להחזיר את היום" : "להראות את ההצעה"}</button></p> : null}</div>
+    <Section id="behaviours" title="התנהגויות" lead="עשר פעולות שחוזרות בכל הארמון. מה שקורה קבוע, והצורה חופשית: מנסים, מחליפים צורה ובוחרים."><RoyalBehaviours2029 /></Section>
     <Section id="story" title="חלון הסטורי, מחדש" lead="הסטורי של אור הגאולה בשפת הארמון. לוחצים על עגול ורואים אותו חי. באתר עדיין לא השתנה דבר."><RoyalStoryRoom2029 theme={theme} /></Section>
     <Section id="remnants" title="שרידי העיצוב הישן" lead="כל מה שנשאר מהעיצוב הקודם, לפני ואחרי. היכולת נשמרת תמיד, ורק המראה מוחלף. עיגול מלא מסמן ממצא בולט."><RoyalRemnants2029 onStory={() => goTo("story")} /></Section>
     <Section id="language" title="שפה אחת, חמישה חדרים" lead="מסע אחד, מ־358 אל 878. אותם רכיבים מתנהגים אותו דבר בכל חדר, ולכל חדר אור וחומר משלו."><RoyalLanguage2029 theme={theme} mode={mode} /></Section>

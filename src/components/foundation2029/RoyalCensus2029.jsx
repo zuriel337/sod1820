@@ -5,6 +5,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import CENSUS from "../../../docs/reviews/royal-foundation-library-337-20261223/census.json";
 import { PART_MEDIA } from "virtual:library-private";
 import Picture from "./LibraryPicture.jsx";
+import { choose as pick, copyChoices, useChoices } from "./libraryChoice2029.js";
 
 const GROUPS = [["gematria", "המחשות גימטריה"], ["gems", "סמלים ומדליונים"], ["calc", "מחשבון"], ["trees", "עצים וגרפים"], ["meters", "מדים ותרשימים"], ["journeys", "מסעות ומעברים"], ["research", "מחקר"], ["books", "ספרים והדרכה"], ["people", "חלונות וקהילה"]];
 const VERDICT = { upgrade: "לשדרג", "owner-choice": "לבחירתך", keep: "להשאיר", "retire-candidate": "מועמד לפרישה" };
@@ -12,8 +13,6 @@ const VERDICT = { upgrade: "לשדרג", "owner-choice": "לבחירתך", keep:
 const ASIDE = "בצד כרגע", AT_REST = CENSUS.reduce((sum, item) => sum + item.alts.filter(alt => alt.aside).length, 0);
 const seen = (item, aside) => item.alts.map((alt, at) => ({ ...alt, at })).filter(alt => aside || !alt.aside);
 const STATE = { built: "בנוי", partial: "בנוי חלקית", idea: "רעיון" };
-const KEY = "sod2029:library-choice";
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
 // One live page of another session, only when asked for. The page keeps its own code and its own access.
 function LivePage({ page, name, height, theme }) {
@@ -56,12 +55,12 @@ function Instead({ item, theme, aside }) {
 }
 
 export default function RoyalCensus2029({ live = {}, theme }) {
-  const [group, setGroup] = useState("gematria"), [verdict, setVerdict] = useState(null), [id, setId] = useState(null), [mine, setMine] = useState(load), [said, setSaid] = useState(""), [aside, setAside] = useState(false);
+  const mine = useChoices();
+  const [group, setGroup] = useState("gematria"), [verdict, setVerdict] = useState(null), [id, setId] = useState(null), [said, setSaid] = useState(""), [aside, setAside] = useState(false);
   const all = useMemo(() => CENSUS.filter(entry => aside || entry.aside !== "all"), [aside]);
   const count = useMemo(() => Object.fromEntries(Object.keys(VERDICT).map(key => [key, all.filter(item => item.verdict === key).length])), [all]);
   const list = all.filter(item => verdict ? item.verdict === verdict : item.group === group), item = list.find(entry => entry.id === id) || list[0];
-  const choose = value => setMine(old => { const next = { ...old }; if (next[item.id] === value) delete next[item.id]; else next[item.id] = value; try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* storage is optional */ } return next; });
-  const copy = async () => { try { await navigator.clipboard.writeText(CENSUS.filter(entry => mine[entry.id]).map(entry => `${entry.name}: ${mine[entry.id]}`).join("\n")); setSaid("הועתק. אפשר להדביק לי בשיחה."); } catch { setSaid("ההעתקה נחסמה בדפדפן הזה."); } };
+  const choose = value => pick(item.id, value), copy = async () => setSaid(await copyChoices());
   const total = Object.keys(mine).length;
   return <div className="rfl-census">
     <div className="rfl-tabs is-verdicts" role="group" aria-label="לפי המלצה">{Object.entries(VERDICT).map(([key, label]) =>
@@ -83,6 +82,6 @@ export default function RoyalCensus2029({ live = {}, theme }) {
         {["להשאיר את של היום", ...seen(item, aside).map(entry => entry.name), "אף אחת מאלה"].map(value => <button key={value} type="button" className="r29-btn is-quiet" aria-pressed={mine[item.id] === value} onClick={() => choose(value)}>{value}</button>)}</div>
     </article>
     <p className="rfl-line is-start"><button type="button" className="r29-btn is-quiet" aria-pressed={aside} onClick={() => setAside(value => !value)}>{aside ? "להסתיר את מה שבצד" : `להציג את מה שבצד (${AT_REST})`}</button></p>
-    {total ? <p className="rfl-line is-start" role="status"><span>{total === 1 ? "בחרת רכיב אחד" : `בחרת ${total} רכיבים`}</span><button type="button" className="r29-btn is-primary" onClick={copy}>להעתיק את הבחירות</button><span>{said}</span></p> : null}
+    {total ? <p className="rfl-line is-start" role="status"><span>{total === 1 ? "בחרת אחד" : `בחרת ${total}`}</span><button type="button" className="r29-btn is-primary" onClick={copy}>להעתיק את הבחירות</button><span>{said}</span></p> : null}
   </div>;
 }

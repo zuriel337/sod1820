@@ -66,6 +66,32 @@ export const STATES = Object.freeze([
   ["empty", "ריק", "אין עדיין חומר, ומה אפשר לעשות במקום"],
 ].map(([id, name, rule]) => Object.freeze({ id, name, rule })));
 
+// BEHAVIOURS (ZURIEL 337, 24.12.2026): what a person does in every room of the palace. The logic, the words, the keys and the way out are one; the form is free.
+//   owner null: no shared owner yet. The rooms keep what they have until one is accepted; nothing is copied from here into a room.
+//   Which room already uses the owner is docs/reviews/royal-foundation-library-337-20261223/behaviours.json (read from the code, not from a browser).
+export const BEHAVIOURS = Object.freeze([
+  ["focus", "focus", "מיקוד במספר", "בוחרים ביטוי אחד, וכל הדף מדבר עליו", "src/lib/research/numberExpressionFocus.js",
+    ["המספר נשאר. רק ההקשר מתחלף", "לחיצה נוספת או Esc מבטלות", "המיקוד נשמר במעבר ובחזרה"]],
+  ["select", "combinations", "בחירה", "בוחרים אחד מתוך כמה, והתוצאה מתחלפת מיד", "src/components/gematria2029/RoyalMethods2029.jsx",
+    ["תמיד יש בחירה אחת פעילה", "חיצים במקלדת מחליפים", "הבחירה מסומנת גם בלי צבע"]],
+  ["step", "journey", "קדימה ואחורה", "עוברים בין תחנות באותה סדרה", null,
+    ["אחורה מימין, קדימה משמאל", "רואים איפה עומדים וכמה נשאר", "בקצה אומרים שזה הקצה"]],
+  ["return", "back", "חזרה מדויקת", "חוזרים בדיוק למקום שממנו יצאנו", "src/components/experience2029/ContextReturnAction2029.jsx",
+    ["אותה גלילה ואותו פריט", "הכפתור אומר לאן חוזרים", "המיקוד חוזר לשורה שנפתחה"]],
+  ["learn", "help", "מה זה?", "מקבלים הסבר קצר בלי לצאת מהדף", "src/components/experience2029/LearnMark2029.jsx",
+    ["אותו שם בכל חדר: מה זה?", "Esc סוגר ומחזיר למקום", "משפט או שניים, ואז דרך להעמיק"]],
+  ["guide", "discovery", "הדרכה", "מלווים אדם חדש, תחנה אחר תחנה", null,
+    ["לא נפתחת מעצמה", "יוצאים בכל רגע", "זוכרת איפה עצרנו"]],
+  ["share", "share", "שיתוף", "רואים מה יישלח, ובוחרים לאן", "src/components/ShareActions.jsx",
+    ["רואים את ההודעה לפני ששולחים", "הקישור פותח את אותו מצב", "אומרים כשהועתק"]],
+  ["save", "save", "שמירה", "שומרים לאזור האישי, ויודעים אם הצליח", "src/lib/research/usePersonalSave2029.js",
+    ["״נשמר״ רק אחרי שהשרת אישר", "נכשל? אומרים, ואותו כפתור מנסה שוב", "גם לאורח נשמר, במכשיר שלו"]],
+  ["research", "journal", "מחקר", "לוקחים ממצא להמשך: למסע, להצמדה או להעמקה", "src/components/experience2029/ResearchActions2029.jsx",
+    ["שלושה יעדים, אותם שמות", "אומרים לאן זה נכנס", "אפשר לבטל את הפעולה האחרונה"]],
+  ["dimension", "depth", "מעבר בין מימדים", "אותו ביטוי, ממבט אחר", "src/components/experience2029/SurfaceMapBar2029.jsx",
+    ["הביטוי שנבחר נשאר", "רואים באיזה מימד נמצאים", "חוזרים לאותו מימד"]],
+].map(([id, icon, name, does, owner, same]) => Object.freeze({ id, icon, name, does, owner, same: Object.freeze(same) })));
+
 const X = "src/components/experience2029/";
 const part = (id, family, kind, name, owner, use, extend, more = {}) =>
   Object.freeze({ id, family, kind, name, owner, on: "main", use, extend, ...more });

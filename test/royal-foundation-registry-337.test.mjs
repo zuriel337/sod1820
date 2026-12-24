@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
-import { ACTIONS, COLOR_ROLES, FOUNDATION_FAMILIES, FOUNDATION_PARTS, ROOMS, STATES, WORLD_SYSTEMS } from "../src/components/experience2029/royalFoundationRegistry2029.js";
+import { ACTIONS, BEHAVIOURS, COLOR_ROLES, FOUNDATION_FAMILIES, FOUNDATION_PARTS, ROOMS, STATES, WORLD_SYSTEMS } from "../src/components/experience2029/royalFoundationRegistry2029.js";
 import { DESIGN_V2_PALETTES } from "../src/lib/paletteTokens2029.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
@@ -81,4 +81,20 @@ test("the engine steps shown beside the census add up to their own verified resu
     const step = item.steps, sum = item.trace_kind === "LETTER_LEDGER" ? step.reduce((total, row) => total + row.contribution, 0) : step.reduce((total, row) => total + (row.pairs ? row.pairs.reduce((a, pair) => a + pair.difference, 0) : row.steps.reduce((a, part) => a + part.prefix_subtotal, 0)), 0);
     assert.equal(sum, item.result, key); assert.equal(item.verification.parity, true, key);
   }
+});
+
+test("ten behaviours: each has a living owner or says there is none, three rules, room marks, and three forms that draw one hook", () => {
+  const where = JSON.parse(read("docs/reviews/royal-foundation-library-337-20261223/behaviours.json")), page = read(`${HOME}RoyalBehaviours2029.jsx`), logic = read(`${HOME}royalBehaviourLogic2029.js`);
+  const rooms = new Set(ROOMS.map(room => room.id));
+  assert.equal(BEHAVIOURS.length, 10); assert.equal(new Set(BEHAVIOURS.map(item => item.id)).size, 10); assert.equal(new Set(BEHAVIOURS.map(item => item.icon)).size, 10);
+  for (const item of BEHAVIOURS) {
+    assert.ok(catalogue.includes(item.icon), item.id); assert.equal(item.same.length, 3, item.id); assert.ok(item.name && item.does, item.id);
+    if (item.owner) assert.ok(existsSync(join(root, item.owner)), item.owner);
+    for (const [room, mark] of Object.entries(where[item.id].rooms)) { assert.ok(rooms.has(room), `${item.id}: ${room}`); assert.ok(["one", "own", "none"].includes(mark)); if (!item.owner) assert.notEqual(mark, "one", `${item.id}: no shared owner, so no room can use it`); }
+    const demo = page.match(new RegExp(`\\n  ${item.id}: \\[(use\\w+), \\[(.+)\\]\\],`));
+    assert.ok(demo, item.id); assert.ok(logic.includes(`export function ${demo[1]}`) || logic.includes(`export const ${demo[1]}`), demo[1]); assert.equal(demo[2].match(/\["/g).length, 3, item.id);
+  }
+  // The rule of direction, in one place: on is left, back is right.
+  assert.match(logic, /ArrowLeft: 1/); assert.match(logic, /ArrowRight: -1/);
+  assert.doesNotMatch(page + logic, /fetch\(|supabase|usePersonalSave2029\(|personalSaveIndicator/, "a demo writes nothing and asks no server");
 });
