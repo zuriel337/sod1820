@@ -1,42 +1,45 @@
 #!/usr/bin/env bash
 # Runs the real apply/rollback files on a throwaway local PostgreSQL 16. No live address, no credentials, no production data.
-# Real here: the two readers, fn_persist_discovery, the cache reader and versioner, the uid functions.
-# Stand-ins: the letter calculators (read from a tiny bidim table) and fn_relation_candidate (counts shared methods).
+# Real here (fixtures/, exact live texts of 24.12.2026): the pulse, fn_persist_discovery, the cache reader and versioner, the uid functions,
+# the word value and word eligibility functions. Stand-ins: the letter calculators (read from a tiny bidim table) and fn_relation_candidate.
 set -euo pipefail
-D=$(cd "$(dirname "$0")" && pwd); FN=${FN_DIR:?folder with the real engine function texts}
-PG=${PG_BIN:-/usr/lib/postgresql/16/bin}; T=$(mktemp -d); chmod 755 "$T"; chown postgres "$T"
-as() { su postgres -s /bin/bash -c "$1"; }
+SRC=$(cd "$(dirname "$0")" && pwd); D=$(mktemp -d); cp -R "$SRC/." "$D/"; chmod -R a+rX "$D"; FN=$D/fixtures
+PG=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}; T=$(mktemp -d); chmod 755 "$T"; [ "$(id -u)" != 0 ] || chown postgres "$T"
+as() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$1"; else bash -c "$1"; fi; }
 as "$PG/initdb -D $T/data -A trust -U postgres >/dev/null"; as "$PG/pg_ctl -D $T/data -o '-k $T -p 54411 -c listen_addresses=' -l $T/log -w start >/dev/null"
-trap 'as "$PG/pg_ctl -D $T/data -m immediate stop >/dev/null" || true; rm -rf "$T"' EXIT
+trap 'as "$PG/pg_ctl -D $T/data -m immediate stop >/dev/null" || true; rm -rf "$T" "$D"' EXIT
 Q() { "$PG/psql" -h "$T" -p 54411 -U postgres -v ON_ERROR_STOP=1 -qtAX "$@"; }
 n=0; is() { if [ "$1" = "$2" ]; then n=$((n+1)); echo "PASS $3"; else echo "FAIL $3 (got '$1', want '$2')"; exit 1; fi; }
 Q <<'S'
 create role anon; create role authenticated; create role service_role; set check_function_bodies=off;
 create table events(ts timestamptz,surface text,event_type text,session_id text,sod_id text,is_bot boolean default false,props jsonb default '{}');
 create table crawl_daily(day date,bot text,bucket text,hits int,blocked boolean);
-create table research_contributions(id uuid default gen_random_uuid(),origin text,status text,created_at timestamptz default now(),deleted_at timestamptz,parent_id uuid,body text,author_contributor_id uuid,author_user_id uuid,author_name text);
+create table research_contributions(id uuid default gen_random_uuid(),origin text,intent text,research_state text,target_type text,target_id text,title text,gematria_claim jsonb,graph_node_id uuid,thread_hidden_at timestamptz,status text,created_at timestamptz default now(),deleted_at timestamptz,parent_id uuid,body text,author_contributor_id uuid,author_user_id uuid,author_name text);
 create table posts(slug text,title text,tags text[],created_at timestamptz default now());
-create table els_records(status text,visibility text,home_hidden boolean,created_at timestamptz default now());
+create table els_records(id uuid primary key default gen_random_uuid(),status text,visibility text,home_hidden boolean,created_at timestamptz default now(),author_name text,corpus_id text,term_norm text,skip_distance int,start_index int,primary_number int,anchor_numbers int[]);
+create table gallery_images(image_url text,published smallint,min_tier smallint,curator_hidden boolean);
 create table page_views(kind text); create table search_log(created_at timestamptz default now()); create table traffic_history(source text,granularity text,views bigint);
 create table topic_cards_public(id int);
 create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz);
-create table contributors(id uuid default gen_random_uuid(),display_name text,wa_names text[],active boolean default true,merged_into uuid,locked boolean,building boolean,dossier_settings jsonb);
-create table gematria_words(id uuid primary key default gen_random_uuid(),phrase text,ragil int,created_at timestamptz default now(),is_verified boolean default true,is_published boolean default true,is_encrypted boolean default false,source text,public_trend_approved boolean default false);
+create table contributors(id uuid default gen_random_uuid(),slug text,display_name text,wa_names text[],active boolean default true,merged_into uuid,locked boolean,building boolean,dossier_settings jsonb);
+create table gematria_words(id uuid primary key default gen_random_uuid(),phrase text,ragil int,created_at timestamptz default now(),is_verified boolean default true,is_published boolean default true,is_encrypted boolean default false,source text,public_trend_approved boolean default false,node_id uuid,all_values int[],other_method text,visibility_tier smallint default 3);
+create table gematria_blocklist(pattern text);
+create table gematria_methods(method_key text,db_column text,display_label text,active boolean,in_engine boolean);
+insert into gematria_methods values ('רגיל','ragil','רגיל',true,true);
 create table bidim(word_id uuid,phrase text,method text,value bigint);
 create table scan_runs(id bigserial,run_id text unique,scan_type text,params jsonb,items_scanned int,candidates_found int,diamonds_found int,notes text,created_at timestamptz default now());
-create table analytics_cache(cache_key text primary key,payload jsonb,computed_at timestamptz,cache_kind text,producer text,producer_version text,input_identity text,expires_at timestamptz,billable_state text,invalidated_at timestamptz,hit_count int default 0,last_hit_at timestamptz);
+create table analytics_cache(cache_key text primary key,payload jsonb,computed_at timestamptz,cache_kind text,producer text,producer_version text,input_identity text,expires_at timestamptz,billable_state text,invalidated_at timestamptz,invalidation_reason text,hit_count int default 0,last_hit_at timestamptz);
 create table research_objects(id uuid primary key default gen_random_uuid(),created_at timestamptz not null default now(),kind text not null,statement text not null,terms text[] default '{}',value int,relates text[] default '{}',source text,source_ref text,contributor text,confidence int,engine_verified boolean,engine_detail jsonb,evidence text,status text not null default 'candidate',promoted_node_id uuid,parent_id uuid,meta jsonb default '{}',owner_person_id uuid,privacy_scope text not null default 'private');
 create function fn_ti_clean_classification(a date,b date) returns table(session_id text,clean_classification text) language sql stable as $$ select distinct session_id,'human' from events $$;
 create function fn_ti_surface2029(p text) returns text language sql immutable as $$ select 'page' $$;
-create function gematria_public_word_eligible(p_id uuid) returns boolean language sql stable as $$ select exists(select 1 from gematria_words where id=p_id and is_verified and is_published) $$;
 create function heb_letter_key(t text) returns text language sql immutable as $$ select coalesce(string_agg(c,'' order by c),'') from regexp_split_to_table(translate(coalesce(t,''),'ךםןףץ','כמנפצ'),'') c where c between 'א' and 'ת' $$;
 create function fn_method_version_snapshot(m text[]) returns jsonb language sql as $$ select null::jsonb $$;
 do $$ declare r record; begin for r in select * from (values ('fn_ragil','רגיל'),('fn_miluy','מילוי'),('fn_misratar','מסתתר'),('kadmi_calc','קדמי'),('fn_gadol','גדול'),('fn_siduri','סידורי'),('atbash_calc','אתבש'),('fn_albam','אלבם'),('fn_ribua','ריבוע')) x(f,m) loop execute format('create function %I(p text) returns int language sql stable as $f$ select value::int from bidim where phrase=p and method=%L limit 1 $f$',r.f,r.m); end loop; end $$;
 create function fn_relation_candidate(p_a text,p_b text) returns jsonb language sql stable as $$ select jsonb_build_object('noise_flags',case when p_a||p_b like '%רעש%' then '["x"]'::jsonb else '[]'::jsonb end,'engine_evidence',jsonb_agg(jsonb_build_object('method',x.method,'value',x.value,'normalized_rarity',0.001*length(x.method))),'engine_signal_components',jsonb_build_object('effective_independent_group_count',count(*))) from bidim x join bidim y on y.method=x.method and y.value=x.value where x.phrase=p_a and y.phrase=p_b $$;
 S
-for f in fn_research_source_uid fn_research_claim_uid analytics_cache_producer_version_v1 analytics_cache_get_v1 fn_persist_discovery; do { echo "set check_function_bodies=off;"; cat "$FN/$f.sql"; echo ";"; } | Q; done
+for f in gematria_public_word_eligible gematria_word_method_value_v1 fn_research_source_uid fn_research_claim_uid analytics_cache_producer_version_v1 analytics_cache_get_v1 fn_persist_discovery; do { echo "set check_function_bodies=off;"; cat "$FN/$f.sql"; echo ";"; } | Q; done
 Q -c "create unique index ro_uid on research_objects (fn_research_source_uid(source_ref), fn_research_claim_uid(statement)) where created_at >= '2026-08-29 21:00:00+00'::timestamptz"
-{ echo "set check_function_bodies=off;"; cat "$D/fn_ti_activity_pulse2029.before.sql"; echo ";"; cat "$D/discovery_center_stats_v1.before.sql"; echo ";"
+{ echo "set check_function_bodies=off;"; cat "$D/fn_ti_activity_pulse2029.before.sql"; echo ";"
   echo "revoke all on function fn_ti_activity_pulse2029(integer) from public; create function research_pulse_2029(p_hours integer default 24) returns jsonb language sql security definer as 'select public.fn_ti_activity_pulse2029(p_hours)'; grant execute on function research_pulse_2029(integer) to anon;"; } | Q
 Q <<'S'
 insert into channel_updates(id) values ('00000000-0000-0000-0000-000000000001'),('00000000-0000-0000-0000-000000000002');
@@ -49,18 +52,85 @@ insert into research_objects(kind,statement,source,source_ref,status,privacy_sco
  ('claim','f','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#a4','canonical','public',true,now()-interval '60 days','{}');
 S
 run() { (cd "$D" && Q -f "$1" >/dev/null); }
-B=$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to')::text"); BS=$(Q -c "select (discovery_center_stats_v1()-'generated_at')::text")
+B=$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to')::text")
 is "$(Q -c "select fn_ti_activity_pulse2029(24) ? 'agents'")" f 'before: the pulse has no agent layer'
 run 01-readers.apply.psql
 is "$(Q -c "select fn_ti_activity_pulse2029(24)->'agents'")" '{"findings": 2, "verified": 1, "materials": 2}' 'two materials read, two approved public findings, one verified; private, waiting and person-only rows are not findings; the old cached row is not served'
 is "$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to'-'agents')::text")" "$B" 'every existing pulse key is unchanged'
-is "$(Q -c "select (discovery_center_stats_v1()-'generated_at'-'findings_approved'-'findings_pending')::text")" "$BS" 'every existing discovery key is unchanged'
-is "$(Q -c "select (s->>'findings_approved')||'+'||(s->>'findings_pending')||'='||(s->>'research_public') from (select discovery_center_stats_v1() s) x")" '3+1=4' 'approved and waiting add up to the old number'
 is "$(Q -c "select has_function_privilege('anon','fn_ti_activity_pulse2029(integer)','execute')::text||has_function_privilege('anon','research_pulse_2029(integer)','execute')::text")" falsetrue 'grants unchanged'
-is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')" 4 'the read-only acceptance file passes'
 if run 01-readers.apply.psql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply stops at the version gate'; fi
+# --- shared readers: every case is one finding, so an expected count can be read off this list
+Q <<'S'
+delete from research_objects; delete from channel_updates; delete from contributors;
+insert into contributors(id,slug,display_name,wa_names,dossier_settings) values
+ ('00000000-0000-0000-0000-00000000000a','aleph','חוקר א','{}','{}'),('00000000-0000-0000-0000-00000000000b','bet','חוקר ב','{}','{}'),
+ ('00000000-0000-0000-0000-00000000000c','hidden','חוקר נסתר','{}','{"visibility":"private"}');
+insert into channel_updates(id,contributor_id) values ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-00000000000a'),('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-00000000000b'),('00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-00000000000c');
+insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,engine_verified,promoted_node_id,created_at,contributor,engine_detail,meta)
+select 'fact',v.s,v.n,'channel_updates','channel_updates:00000000-0000-0000-0000-00000000000'||v.u,v.st,v.p,v.ev,v.node::uuid,now()-v.age::interval,'חוקר א',v.ed::jsonb,v.m::jsonb from (values
+ ('שלום = 376',376,'1#a1','approved','public',true,null,'1 day','{}','{}'),            -- 1  א, also a word of ב
+ ('שלום  =  376',376,'2#a1','candidate','public',null,null,'2 days','{}','{}'),        --    the same finding from ב, waiting: approved wins
+ ('ניסוח אחר לגמרי',358,'1#a2','canonical','public',true,'00000000-0000-0000-0000-0000000000ff','3 days','{"claimed_expression":"משיח"}','{"governance":{"published":true}}'),  -- 2
+ ('רעיון שממתין',null,'2#a2','candidate','public',null,null,'60 days','{}','{}'),       -- 3  waiting
+ ('של חוקר נסתר',358,'3#a1','approved','public',false,null,'1 day','{}','{}'),          -- 4  counted, never named, even though the free text names א
+ ('פרטי',358,'1#a3','approved','private',true,null,'1 day','{}','{}'),
+ ('אישי',358,'1#a4','approved','public',true,null,'1 day','{}','{"ext":{"personal_scope":{"scope":"person_only"}}}'),
+ ('נדחה',358,'1#a5','rejected','public',true,null,'1 day','{}','{}'),
+ ('מקור שנמחק',358,'9#a1','approved','public',true,null,'1 day','{}','{}')) v(s,n,u,st,p,ev,node,age,ed,m);
+delete from gematria_words;
+insert into gematria_words(phrase,ragil,all_values,source,is_verified,is_published,is_encrypted,created_at) values
+ ('שלום',376,'{376}','חוקר ב',true,true,false,now()),('משיח',358,'{358}','contribution:חוקר א',true,true,false,now()),
+ ('נחש',358,'{358}','חוקר א',true,true,false,now()),        -- 5
+ ('ממתין',500,'{500}','חוקר א',false,false,false,now()),('מוצפן',501,'{501}','חוקר א',true,true,true,now()),('חסום',502,'{502}','חוקר א',true,true,false,now()),
+ ('בסיס',72,'{72}','excel_import',true,true,false,now()),('נסתר',710,'{710}','חוקר נסתר',true,true,false,now());
+insert into gematria_blocklist values ('חסום');
+insert into els_records(status,visibility,author_name,corpus_id,term_norm,skip_distance,start_index,primary_number,anchor_numbers) values
+ ('published','public','חוקר ב','torah','משיח',50,7,358,'{}'),('published','public','חוקר א','torah','משיח',50,7,358,'{}'),  -- 6 one cipher, two rows
+ ('published','public','חוקר א',null,null,50,null,1,'{358}'),                                                              -- 7 no exact position recorded
+ ('hidden','public','חוקר א',null,null,1,null,358,'{}'),('published','private','חוקר א',null,null,1,null,358,'{}');
+insert into research_contributions(origin,intent,status,research_state,author_contributor_id,body,gematria_claim,target_type,target_id,parent_id,deleted_at,thread_hidden_at,created_at) values
+ ('number','חידוש','approved','validated','00000000-0000-0000-0000-00000000000b','תרומה','{}','number','358',null,null,null,now()),  -- 8
+ ('openweb','תצפית','approved','idea',null,'שיחה','{}',null,null,null,null,null,now()),('auto-post','מקור','published','published','00000000-0000-0000-0000-00000000000a','מראה','{"phrase":"x","value":"358"}',null,null,null,null,null,now()),
+ ('number','חידוש','hidden','validated','00000000-0000-0000-0000-00000000000b','מוסתר','{}','number','358',null,null,null,now()),('number','חידוש','approved','validated','00000000-0000-0000-0000-00000000000b','נמחק','{}','number','358',null,now(),null,now()),
+ ('number','חידוש','approved','validated','00000000-0000-0000-0000-00000000000b','שרשור מוסתר','{}','number','358',null,null,now(),now());
+insert into gallery_images values ('a',1,0,false),('a',1,0,false),('b',1,0,null),('c',0,0,false),('d',1,2,false),('e',1,0,true);
+S
+run 03-shared-readers.sql
+J() { Q -c "select $2 from (select research_findings_v1($1) j) x"; }
+is "$(J "" "(j->>'records')||' '||(j->>'findings')")" '12 8' 'twelve public records are eight findings; private, person-only, rejected, orphan, waiting word, encrypted, blocked, base corpus, discussion, mirror, hidden and deleted never enter'
+is "$(J "" "j->'stages'")" '{"calc": 4, "tree": 1, "promo": 6, "intake": 8, "research": 5}' 'each stage is counted from its own evidence'
+is "$(J "" "(j->>'awaiting_research')||' '||(j->>'in_several_sources')")" '1 2' 'one finding waits; the two kept by two sources are counted once'
+is "$(J "" "j->'sources'")" '{"words": 3, "ciphers": 2, "research": 4, "contributions": 1}' 'a shared finding is listed under both of its sources'
+is "$(J "" "(select string_agg((r->>'slug')||':'||(r->>'findings'),',') from jsonb_array_elements(j->'researchers') r)")" 'aleph:5,bet:4' 'a finding of two researchers belongs to both; the private profile is not named, by its link or by its free text'
+is "$(J "" "(j->>'credited')||' '||(j->>'documents')")" '7 2' 'credited findings and distinct public documents'
+is "$(J "" "((j->'added'->>'month')::int <= (j->>'findings')::int)")" t 'a period never exceeds the total'
+is "$(J "'number','358'" "(j->>'findings')||' '||(j->'stages'->>'research')||' '||(j ? 'researchers')")" '6 4 false' 'one number: only its own findings, and no researcher list'
+is "$(J "'number','376'" "(j->>'records')||' '||(j->>'findings')")" '3 1' 'one number: three records of one finding'
+is "$(J "'researcher','aleph'" "(j->>'findings')")/$(J "'researcher','bet'" "(j->>'findings')")" 5/4 'one researcher: the same count as in the list'
+is "$(Q -c "select count(*) from (values (research_findings_v1('researcher','hidden')),(research_findings_v1('researcher','nobody')),(research_findings_v1('number','0')),(research_findings_v1('number','9999999999')),(research_findings_v1('number','1;x')),(research_findings_v1('all','x')),(research_findings_v1('other','1')),(research_findings_v1(null,null))) v(x) where x is null")" 8 'a private profile answers like an unknown one; malformed questions answer nothing'
+is "$(Q -c "select count(*)||' '||count(*) filter (where cache_key like '%number%') from analytics_cache where producer='research_findings_v1'")" '3 0' 'the existing memo holds the whole and the two researchers, never a number'
+Q -c "update research_objects set status='approved' where status='candidate'"
+is "$(J "" "j->>'awaiting_research'")" 1 'within ten minutes the stored answer is served'
+Q -c "update contributors set dossier_settings='{\"visibility\":\"private\"}' where slug='bet'"
+is "$(J "" "(select string_agg(r->>'slug',',') from jsonb_array_elements(j->'researchers') r)")" aleph 'a profile that turns private leaves the stored answer at once'
+is "$(Q -c "select has_function_privilege('anon','research_findings_v1(text,text)','execute')::text||has_function_privilege('authenticated','community_rhythm_v1(date)','execute')::text||(select bool_or(a.grantee=0) from pg_proc p, aclexplode(p.proacl) a where p.proname in ('research_findings_v1','community_rhythm_v1'))::text")" truetruefalse 'the two proposed grants, and none to PUBLIC'
+Q <<'S'
+delete from research_contributions;
+insert into research_contributions(id,parent_id,status,created_at,deleted_at) select v.i::uuid,v.p::uuid,v.s,(((now() at time zone 'Asia/Jerusalem')::date-v.d)+v.h) at time zone 'Asia/Jerusalem',case when v.x then now() end from (values
+ ('10000000-0000-0000-0000-000000000001',null,'approved',2,time '09:30',false),('10000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001','approved',1,time '10:00',false),
+ ('10000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000002','approved',1,time '23:59',false),('10000000-0000-0000-0000-000000000004',null,'approved',1,time '00:00',false),
+ ('10000000-0000-0000-0000-000000000005',null,'hidden',1,time '11:00',false),('10000000-0000-0000-0000-000000000006',null,'approved',1,time '11:00',true),
+ ('10000000-0000-0000-0000-000000000007',null,'approved',0,time '00:00',false),('10000000-0000-0000-0000-000000000008',null,'approved',5,time '12:00',false)) v(i,p,s,d,h,x);
+S
+is "$(Q -c "with d as (select (now() at time zone 'Asia/Jerusalem')::date t), j as (select community_rhythm_v1(t-3) j,t from d) select (j->>'total')||' '||(j->'cal'->>(t-2)::text)||' '||(j->'cal'->>(t-1)::text)||' '||(j->'threads'->>(t-2)::text)||' '||(j->'threads'->>(t-1)::text)||' '||(select sum(n::int) from jsonb_array_elements(j->'hours') r, jsonb_array_elements_text(r) n)||' '||((j->>'through')::date=t-1) from j")" '4 1 3 2 0 4 true' 'whole days only; a reply to a reply stays in its thread; hidden, deleted, today and earlier days are out'
+is "$(Q -c "select count(*) from (values (community_rhythm_v1(null)),(community_rhythm_v1(current_date-900)),(community_rhythm_v1(current_date+2))) v(x) where x is null")" 3 'an unbounded or future question answers nothing'
+is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 9/9 'the read-only acceptance file passes'
+if run 03-shared-readers.sql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply is refused'; fi
+run 03-shared-readers.rollback.sql
+is "$(Q -c "select to_regprocedure('research_findings_v1(text,text)') is null and to_regprocedure('community_rhythm_v1(date)') is null and not exists(select 1 from analytics_cache where producer='research_findings_v1')")" t 'rollback leaves nothing behind'
+Q -c "delete from research_objects; delete from gematria_words; delete from gematria_blocklist; delete from contributors"
 run 01-readers.rollback.psql
-is "$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to')::text")" "$B" 'rollback restores the exact pulse'
+is "$(Q -c "select md5(pg_get_functiondef('fn_ti_activity_pulse2029(integer)'::regprocedure))")" cf1e629dbf849dff1e7f7fe19c43c174 'rollback restores the exact live pulse'
 # --- bounded scan
 Q <<'S'
 insert into contributors(display_name) values ('פלוני אלמוני');

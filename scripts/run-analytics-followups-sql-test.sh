@@ -38,3 +38,5 @@ while read -r file expect; do
   fi
 done < "$T/steps.txt"
 grep -q '^ *ANALYTICS FOLLOWUPS ALL PASS' "$W/out"
+# Package 20A shared research metrics (proposal, not applied): the pulse agent layer and the two shared readers on their own throwaway cluster.
+bash "$ROOT/supabase/proposed/research-activity-layers-337-20261224/verify-realpg.sh"

@@ -1,13 +1,10 @@
--- Exact revert of 01-readers.apply.psql to the live preimages read on 24.12.2026.
+-- Exact revert of 01-readers.apply.psql to the live preimage read on 24.12.2026.
 \set ON_ERROR_STOP on
 begin;
 \ir fn_ti_activity_pulse2029.before.sql
 ;
-\ir discovery_center_stats_v1.before.sql
-;
 do $chk$ begin
-  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) <> 'cf1e629dbf849dff1e7f7fe19c43c174'
-     or md5(pg_get_functiondef('public.discovery_center_stats_v1()'::regprocedure)) <> '9a78bf9b7d291f6053823951be91d57a' then
+  if md5(pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure)) <> 'cf1e629dbf849dff1e7f7fe19c43c174' then
     raise exception 'rollback did not restore the exact preimage';
   end if;
 end $chk$;

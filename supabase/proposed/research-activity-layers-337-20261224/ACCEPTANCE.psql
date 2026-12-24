@@ -1,13 +1,18 @@
--- Read-only acceptance after an approved apply of 01-readers. Runs inside a read-only transaction, changes nothing.
-begin transaction read only;
-select 'findings add up' as check, (s->>'findings_approved')::int+(s->>'findings_pending')::int=(s->>'research_public')::int as ok from (select public.discovery_center_stats_v1() s) x
-union all select 'findings can be recounted', (s->>'findings_approved')::int = (select count(*) from public.research_objects o
-    left join public.channel_updates cu on split_part(coalesce(o.source_ref,''),'#',1)='channel_updates:'||cu.id::text
-    where o.privacy_scope='public' and o.status in ('approved','canonical') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'
-      and (split_part(coalesce(o.source_ref,''),'#',1) not like 'channel_updates:%' or cu.id is not null)) from (select public.discovery_center_stats_v1() s) x
-union all select 'producer server-only', not has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute')
-union all select 'public wrapper open', has_function_privilege('anon','public.research_pulse_2029(integer)','execute');
+-- Read-only acceptance after an approved apply of 01-readers and 03-shared-readers. It changes no research data; research_findings_v1 writes its own memo row,
+-- so the block is rolled back.
+begin;
+with a as materialized (select public.research_findings_v1() j), p as materialized (select public.fn_ti_activity_pulse2029(24) j)
+select 'findings never exceed records' as check, (j->>'findings')::int <= (j->>'records')::int as ok from a
+union all select 'no stage exceeds the findings', (select bool_and(v::int <= (j->>'findings')::int) from jsonb_each_text(j->'stages') t(k,v)) from a
+union all select 'the research records agree with the live reader', (select count(*) from public.research_objects o left join public.channel_updates cu on split_part(coalesce(o.source_ref,''),'#',1)='channel_updates:'||cu.id::text
+    where o.privacy_scope='public' and o.status in ('approved','canonical','candidate') and coalesce(o.meta #>> '{ext,personal_scope,scope}','')<>'person_only'
+      and (split_part(coalesce(o.source_ref,''),'#',1) not like 'channel_updates:%' or cu.id is not null)) >= (j->'sources'->>'research')::int from a
+union all select 'only public profiles are named', not exists (select 1 from jsonb_array_elements(j->'researchers') r where not exists (select 1 from public.contributors c where c.slug=r->>'slug' and c.active and c.merged_into is null
+    and not coalesce(c.locked,false) and not coalesce(c.building,false) and coalesce(c.dossier_settings->>'visibility','public')='public')) from a
+union all select 'a researcher counts the same alone and in the list', coalesce((public.research_findings_v1('researcher', j->'researchers'->0->>'slug')->>'findings') = (j->'researchers'->0->>'findings'), true) from a
+union all select 'the agent layer is there', (j->'agents'->>'materials')::int >= 0 and (j->'agents'->>'findings')::int >= (j->'agents'->>'verified')::int from p
+union all select 'the pulse producer is server-only', not has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute')
+union all select 'the public pulse wrapper is open', has_function_privilege('anon','public.research_pulse_2029(integer)','execute')
+union all select 'the two approved readers are open', has_function_privilege('anon','public.research_findings_v1(text,text)','execute') and has_function_privilege('anon','public.community_rhythm_v1(date)','execute');
 rollback;
--- Then, as a visitor (the pulse writes its own 60 second cache row, so it is not part of the read-only block):
---   select public.research_pulse_2029(168)->'agents';   -- three numbers; materials >= 0; findings >= verified
--- Save that full answer and run: node scripts/check-pulse-shape-before-sql-2029.mjs --live <file> <sql>
+-- Then save a full answer of research_pulse_2029(168) and run: node scripts/check-pulse-shape-before-sql-2029.mjs --live <file> <sql>

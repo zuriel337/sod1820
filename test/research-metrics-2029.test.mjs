@@ -1,0 +1,99 @@
+// Package 20A: the shared research metrics. One count per finding, five separate stages, people and agents apart, and nothing drawn from a reader that is not applied.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import {
+  RESEARCH_STAGES, RESEARCH_METRICS, RESEARCH_SOURCES, readFindings, readCommunityRhythm, forgetResearchMetrics, findingsModel, activityLayers, continueRhythm,
+} from "../src/lib/research/researchMetrics2029.js";
+
+const sql = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql", import.meta.url), "utf8");
+const answer = (over = {}) => ({ version: 1, scope: "all", ref: null, generated_at: "2026-12-24T08:00:00Z", latest_at: "2026-12-23T08:00:00Z", records: 12, findings: 8,
+  stages: { intake: 8, calc: 4, research: 5, tree: 1, promo: 6 }, awaiting_research: 1, relations: 1, in_several_sources: 2,
+  sources: { research: 4, words: 3, ciphers: 2, contributions: 1 }, added: { day: 1, week: 2, month: 5 }, credited: 7, documents: 2, topics: 3,
+  researchers: [{ slug: "aleph", name: "חוקר א", findings: 5, research: 4, promo: 4 }], ...over });
+const client = (reply, calls = []) => ({ calls, rpc: async (name, args) => { calls.push([name, args]); return reply; } });
+
+test("the stages are the community gateway's five ids in its order, and the server sends exactly them", () => {
+  assert.deepEqual(RESEARCH_STAGES.map(s => s.id), ["intake", "calc", "research", "tree", "promo"]);
+  const sent = (key, next) => [...sql.slice(sql.indexOf(`'${key}', jsonb_build_object(`), sql.indexOf(`'${next}'`)).matchAll(/'(\w+)', count/g)].map(m => m[1]);
+  assert.deepEqual(sent("stages", "awaiting_research"), RESEARCH_STAGES.map(s => s.id));
+  assert.deepEqual(sent("sources", "added"), Object.keys(RESEARCH_SOURCES));
+});
+
+test("one source per metric, and every metric belongs to one of the three layers", () => {
+  const seen = new Set();
+  for (const [key, m] of Object.entries(RESEARCH_METRICS)) {
+    assert.ok(["human", "agents", "wealth"].includes(m.layer), key);
+    assert.ok(m.label && m.unit && m.reader, key);
+    const place = m.reader + "|" + m.path; assert.ok(!seen.has(place), key + " repeats a source"); seen.add(place);
+  }
+  assert.equal(RESEARCH_METRICS.researchersOf.reader, "entity_collective_count");
+});
+
+test("the model keeps stages apart and never sums the overlapping sources", () => {
+  const m = findingsModel(answer());
+  assert.equal(m.findings, 8);
+  assert.deepEqual(m.stages.map(s => s.count), [8, 4, 5, 1, 6]);
+  assert.equal(m.sources.reduce((n, s) => n + s.count, 0), 10); // more than the 8 findings: two are kept by two sources
+  assert.deepEqual(m.researchers, [{ slug: "aleph", name: "חוקר א", href: "/community/researcher/aleph", findings: 5, approved: 4, published: 4 }]);
+  const empty = findingsModel(answer({ scope: "number", ref: "7", records: 0, findings: 0, stages: { intake: 0, calc: 0, research: 0, tree: 0, promo: 0 }, researchers: undefined }));
+  assert.equal(empty.findings, 0); assert.deepEqual(empty.researchers, []);
+});
+
+test("an answer that does not add up is refused whole", () => {
+  for (const bad of [null, {}, answer({ version: 2 }), answer({ scope: "x" }), answer({ findings: -1 }), answer({ findings: 9 }), answer({ records: 7 }),
+    answer({ stages: { intake: 8, calc: 9, research: 5, tree: 1, promo: 6 } }), answer({ stages: { intake: 8, calc: 4, research: 5, tree: 1 } }),
+    answer({ sources: { research: 4 } }), answer({ awaiting_research: "1" }), answer({ added: { day: 1 } })]) assert.equal(findingsModel(bad), null);
+  assert.deepEqual(findingsModel(answer({ researchers: [{ slug: "a/b", name: "x", findings: 1, research: 1, promo: 1 }, { slug: "ok", name: " ", findings: 1, research: 1, promo: 1 }] })).researchers, []);
+});
+
+test("before the SQL is applied (PGRST202 / 404) or on any failure: null, no invented zero, and the next call asks again", async () => {
+  for (const reply of [{ data: null, error: { code: "PGRST202" } }, { data: null, error: { status: 404 } }, { data: null, error: { code: "42501" } }]) {
+    forgetResearchMetrics();
+    const c = client(reply);
+    assert.equal(findingsModel(await readFindings("all", null, c)), null);
+    assert.equal(await readCommunityRhythm("2026-12-23", c), null);
+    await readFindings("all", null, c);
+    assert.deepEqual(c.calls.map(x => x[0]), ["research_findings_v1", "community_rhythm_v1", "research_findings_v1"]);
+  }
+});
+
+test("equal questions share one request; each scope is its own; a malformed question never leaves the browser", async () => {
+  forgetResearchMetrics();
+  const c = client({ data: answer(), error: null });
+  await Promise.all([readFindings("all", null, c), readFindings("all", null, c), readFindings("number", 358, c), readFindings("number", "358", c), readFindings("researcher", "aleph", c)]);
+  assert.deepEqual(c.calls.map(x => x[1]), [{ p_scope: "all", p_ref: null }, { p_scope: "number", p_ref: "358" }, { p_scope: "researcher", p_ref: "aleph" }]);
+  for (const [scope, ref] of [["all", "1"], ["number", null], ["number", "0"], ["number", "3.5"], ["number", "9999999999"], ["researcher", ""], ["researcher", "a/b"], ["researcher", null], ["people", "1"]]) {
+    assert.equal(await readFindings(scope, ref, c), null);
+  }
+  assert.equal(await readCommunityRhythm("yesterday", c), null);
+  assert.equal(c.calls.length, 3);
+});
+
+const pulse = over => ({ version: 1, state: "measured", hours: 168, from: "a", to: "b", threshold: { events: 10, sessions: 5 }, totals: { human: { computes: 40, els_searches: 9 }, unknown: { computes: 500 } }, ...over });
+test("people and agents stay two layers; the floor holds; unknown visitors are not people", () => {
+  assert.deepEqual(activityLayers(pulse()), { hours: 168, from: "a", to: "b", human: { computes: 40, searches: null }, agents: null });
+  assert.deepEqual(activityLayers(pulse({ agents: { materials: 3, findings: 2, verified: 1 } })).agents, { materials: 3, findings: 2, verified: 1 });
+  assert.equal(activityLayers(pulse({ agents: { materials: 0, findings: 0, verified: 0 } })).agents, null);
+  assert.equal(activityLayers(pulse({ totals: { human: { computes: 9, els_searches: 0 } } })).human, null);
+  assert.equal(activityLayers({ version: 1, state: "refreshing" }), null);
+});
+
+const grid = (cells = {}) => Array.from({ length: 7 }, (_, d) => Array.from({ length: 24 }, (_, h) => cells[d + ":" + h] || 0));
+const snapshot = { provenance: { frozenAt: "2026-12-23", total: 5, kind: "real" }, hours: grid({ "0:9": 5 }), cal: { "2026-12-23": 5 }, threadsByDay: { "2026-12-23": "4" } };
+const live = over => ({ version: 1, after: "2026-12-23", through: "2026-12-25", total: 3, hours: grid({ "0:9": 1, "4:10": 2 }), cal: { "2026-12-24": 2, "2026-12-25": 1 }, threads: { "2026-12-24": "1,0" }, ...over });
+test("the frozen figures continue with live days in the same shape", () => {
+  const next = continueRhythm(snapshot, live());
+  assert.deepEqual(Object.keys(next).sort(), Object.keys(snapshot).sort());
+  assert.equal(next.provenance.frozenAt, "2026-12-25"); assert.equal(next.provenance.total, 8);
+  assert.equal(next.hours[0][9], 6); assert.equal(next.hours[4][10], 2);
+  assert.equal(next.hours.flat().reduce((a, b) => a + b, 0), 8);
+  assert.deepEqual(next.cal, { "2026-12-23": 5, "2026-12-24": 2, "2026-12-25": 1 });
+  assert.equal(next.threadsByDay["2026-12-24"], "1,0");
+  assert.equal(snapshot.hours[0][9], 5, "the snapshot itself is not changed");
+});
+
+test("an answer that does not continue exactly this snapshot leaves the snapshot as it is, so no day is counted twice", () => {
+  for (const bad of [null, live({ after: "2026-12-22" }), live({ total: 4 }), live({ cal: { "2026-12-23": 2, "2026-12-25": 1 } }), live({ cal: { "2026-12-24": 2, "2026-12-26": 1 } }),
+    live({ threads: { "2026-12-24": "1;0" } }), live({ hours: grid({ "0:9": 1 }) }), live({ hours: [] })]) assert.equal(continueRhythm(snapshot, bad), snapshot);
+});
