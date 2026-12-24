@@ -2,7 +2,7 @@
 // Clean face: the number, the claim, who and where. Research state is one quiet word. Everything else (other wordings, method, date, source) opens on a click.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FINDINGS_NUMBERS, PAGE_SIZE, PROVENANCE, findingsFor, researchLabel, treeHref } from "../../lib/community/communityFindingsList2029.js";
+import { FINDINGS_NUMBERS, PAGE_SIZE, PROVENANCE, findingsFor, cardLabel, treeHref } from "../../lib/community/communityFindingsList2029.js";
 import { Num, Verified, initialOf, when } from "./RoyalTourParts2029.jsx";
 import { VerifiedSeal } from "./RoyalT3Square2029.jsx";
 import { factsOf } from "../../lib/community/communityRoyalTour3.js";
@@ -15,14 +15,14 @@ const TreeSeal = ({ n }) => <a className="rt-tree" href={treeHref(n)} title="ה�
 function Finding({ card, number }) {
   const [open, setOpen] = useState(false);
   const f = card.lead;
-  return <article className="rt-find" data-state={card.approved ? "approved" : "open"} data-art={card.image ? "yes" : undefined}>
+  return <article className="rt-find" data-state={card.state} data-art={card.image ? "yes" : undefined}>
     {card.image && <figure className="rt-art"><img src={card.image} alt="" loading="lazy" decoding="async" width="96" height="96" /></figure>}
     <div className="rt-find-main">
       <h3 className="rt-title">{f.t}</h3>
       <p className="rt-foot">
         {card.names.map(p => p.slug ? <Link key={p.slug} className="rt-credit" to={"/community/researcher/" + p.slug}><span className="rt-initial" aria-hidden="true">{initialOf(p.name)}</span><span>{p.name}</span><VerifiedSeal on={factsOf(p.slug).verified} size={12} /></Link> : <span key={p.name} className="rt-credit"><span>{p.name}</span></span>)}
         <span className="rt-where">{card.sources.map(s => s.label).join(" · ")}{card.sources.some(s => s.site) && <small className="rt-kind">פרסום האתר</small>}</span>
-        <span className="rt-research" data-state={card.approved ? "approved" : "open"}>{researchLabel({ r: card.approved })}</span>
+        <span className="rt-research" data-state={card.state}>{cardLabel(card)}</span>
         {card.verified && <Verified />}
         {card.tree && <TreeSeal n={number} />}
         <button type="button" className="rt-more" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "פחות" : "פרטי מחקר"}</button>
@@ -30,11 +30,13 @@ function Finding({ card, number }) {
       {open && <div className="rt-margin">
         <dl className="rt-facts">
           <dt>שיטת החישוב</dt><dd>{f.m || "לא נרשמה"}</dd>
-          <dt>החישוב</dt><dd>{card.verified ? "אומת במנוע" : "טרם אומת במנוע"}</dd>
-          <dt>אישור מחקרי</dt><dd>{card.approved ? "אושר" : "טרם אושר"}</dd>
-          <dt>נקלט במקור</dt><dd>{when(f.d)}</dd>
+                    <dt>נקלט במקור</dt><dd>{when(f.d)}</dd>
         </dl>
-        {card.wordings.length > 1 && <div><h4>אותו ממצא, בניסוחים נוספים</h4><ul>{card.more.map(w => <li key={w}><span>{w}</span></li>)}</ul></div>}
+        <div><h4>{card.evidences.length > 1 ? "הראיות, כל אחת במצבה" : "הראיה"}</h4>
+          <ul className="rt-evid">{card.evidences.map(e => <li key={e.sid + e.d} data-state={e.approved ? "approved" : "open"}>
+            <span>{e.source}{e.who ? " · " + e.who : ""}</span><b>{e.approved ? "אושר" : "טרם אושר"}</b><small>{e.verified ? "אומת במנוע" : "טרם אומת"}{e.method ? " · " + e.method : ""}</small>
+          </li>)}</ul></div>
+        {card.more.length > 0 && <div><h4>ניסוחים נוספים</h4><ul>{card.more.map(w => <li key={w}><span>{w}</span></li>)}</ul></div>}
       </div>}
     </div>
   </article>;
@@ -53,6 +55,6 @@ export default function Findings({ number, onNumber, viewer = {} }) {
     </header>
     <div className="rt-flist">{view.cards.map(c => <Finding key={c.lead.sid + c.lead.t} card={c} number={view.number} />)}</div>
     {view.hasMore && <button type="button" className="rt-fmore" onClick={() => setCount(c => c + PAGE_SIZE)}>עוד ממצאים</button>}
-    {viewer.admin && <p className="rt-fine">{PROVENANCE.note} הקיבוץ לפי זהות הממצא (קבוצת הביטויים), לא לפי הגימטריה.</p>}
+    {viewer.admin && <p className="rt-fine">{PROVENANCE.note} הקיבוץ לפי הזהות הקנונית של 20א (fn_research_claim_uid) ושיטת החישוב; אישור נשמר לכל ראיה בנפרד.</p>}
   </div>;
 }

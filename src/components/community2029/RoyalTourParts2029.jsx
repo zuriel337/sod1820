@@ -4,6 +4,7 @@
 // with an exact link. Stages, readers and queues belong to the manager view alone (AdminStrip) and never reach the visitor.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { NumberLink2029 } from "../research/ResearchNumbers2029.jsx";
 import { Ago } from "./RoyalT3Ago2029.jsx";
 import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { numberHref, GATEWAY_STAGES } from "../../lib/community/communityGateway2029.js";
@@ -19,8 +20,8 @@ const trimBody = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n)
 
 // A number is a plain link whose whole text is the number: the site's one number window opens it.
 export function Num({ n, size = "m" }) {
-  const href = numberHref(n);
-  return href ? <a className="rt-num" data-size={size} href={href}><b>{n}</b></a> : <span className="rt-num" data-size={size}><b>{n}</b></span>;
+  // The canonical number control (337): a real link to the number page; an ordinary click opens the one number window in place.
+  return numberHref(n) ? <NumberLink2029 value={n} className="rt-num" data-size={size}><b>{n}</b></NumberLink2029> : <span className="rt-num" data-size={size}><b>{n}</b></span>;
 }
 export const Voice = ({ id }) => { const s = sourceOf(id), k = kindOf(id); return <span className="rt-voice" data-hue={s.hue} data-kind={k}><i aria-hidden="true" />{s.label}{k === "site" && <small className="rt-kind">{KINDS.site.label}</small>}</span>; };
 export function Credit({ entry }) {

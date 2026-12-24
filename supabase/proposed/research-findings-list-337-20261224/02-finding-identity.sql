@@ -1,3 +1,7 @@
+-- SUPERSEDED (24.12.2026). DO NOT APPLY. Replaced by the canonical identity of package 20A (fn_research_claim_uid) and the shared eligibility core (fn_research_open_findings_v1).
+-- Reason (package 20A, read-only audit of 10,292 public research rows): this rule merged findings with a different numeric value (124 groups) and mixed approved with pending (98 groups).
+-- ZURIEL, 24.12.2026: no competing identity; evidence approval is per evidence; different values and calculation methods stay different findings.
+-- Kept only as history. Any change of the identity belongs to 20A and goes to the owner as a separate decision with before/after counts.
 -- PROPOSAL ONLY. NOT APPLIED. Needs ZURIEL's explicit approval for this exact file and SHA (CLAUDE.md 0.4). Task 337, 24.12.2026.
 -- ZURIEL, 24.12.2026: the same finding in different wordings is ONE finding; keep every wording, source, researcher and credit; never merge two
 -- findings only because they share a gematria value. Identity owner: package 20A (fn_research_claim_uid). This file is the rule proposed to 20A.

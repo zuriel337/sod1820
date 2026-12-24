@@ -1,5 +1,8 @@
 -- PROPOSAL ONLY. NOT APPLIED. Needs ZURIEL's explicit approval for this exact file and SHA (CLAUDE.md 0.4). Task 337, 24.12.2026.
--- Depends on package 20A, file 03 (research_findings_v1): same identity (fn_research_claim_uid), same eligibility, same five states.
+-- Depends on package 20A: file 01 (fn_research_open_findings_v1, THE one eligibility rule) and file 03 (research_findings_v1): same identity (fn_research_claim_uid), same eligibility, same states.
+-- 24.12.2026 (ZURIEL: use 20A's canonical identity and the shared eligibility core; no competing identity): the research rows now come from
+--   fn_research_open_findings_v1() and no eligibility condition is copied here. Approval is per evidence: bool_or over an identity never approves a pending evidence
+--   in the client; the item carries each evidence's own state (the item carries research_n of records_n: a client says "approved" only when they are equal, "partial" otherwise).
 -- research_findings_list_v1(p_number, p_limit, p_after): the LIST behind the totals of research_findings_v1('number', n).
 --   One row per finding. A finding is one identity wherever it appears; a message that holds several findings is evidence of each, and a finding that
 --   appears in several messages is one row that keeps every message as evidence (the message id is evidence, never the identity).
@@ -9,11 +12,11 @@
 --   Name and link of a researcher only when the profile is public; otherwise no name (the free text of a row is never used as a name).
 --   Reads only. Adds no table, store, counter or write path. community_tree_hints_by_number and the manual hints are untouched; a hinted message that is
 --   evidence of a finding is flagged "hinted" so a client shows it once.
--- DUPLICATION WARNING: the eligibility block below is a copy of research_findings_v1's. Before apply, both must call ONE internal core (owner: package 20A).
---   Until then the acceptance file asserts that count(list) = research_findings_v1('number', n).findings for every probed number.
+-- The eligibility block that used to be copied here is gone: the list and the count read the same function, so they cannot disagree.
 begin;
 do $gate$ begin
   if to_regprocedure('public.research_findings_v1(text,text)') is null then raise exception 'research_findings_v1 is missing: package 20A first'; end if;
+  if to_regprocedure('public.fn_research_open_findings_v1()') is null then raise exception 'fn_research_open_findings_v1 is missing: package 20A file 01 first'; end if;
   if to_regprocedure('public.research_findings_list_v1(integer,integer,text)') is not null then raise exception 'research_findings_list_v1 already exists'; end if;
 end $gate$;
 
@@ -77,18 +80,13 @@ begin
                 else jsonb_build_object('kind', 'gallery_images', 'id', image.id) end as src,
            case when cu.id is not null and (cu.image_url is not null or cu.thumb_url is not null) then jsonb_build_object('image', cu.image_url, 'thumb', cu.thumb_url)
                 when image.id is not null then jsonb_build_object('image', image.image_url) end as media
-      from public.research_objects r
+      from public.fn_research_open_findings_v1() r   -- the ONE eligibility rule (package 20A); what is below only describes where a row came from
       left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text
-       and cu.status = 'live' and (cu.expires_at is null or cu.expires_at > now())
-      left join public.posts post on split_part(coalesce(r.source_ref, ''), '#', 1) = 'posts:' || post.id::text and nullif(btrim(post.slug), '') is not null
-       and not coalesce(post.home_hidden, false) and not coalesce(post.tags, '{}') && array['טיוטה', 'פורום'] and coalesce(lower(post.source), '') not in ('gpt-draft', 'web') and post.date <= now()
-      left join public.gallery_images image on split_part(coalesce(r.source_ref, ''), '#', 1) = 'gallery_images:' || image.id::text and image.wp_gallery_id is not null
-       and image.published::text in ('1', 'true') and image.min_tier = 0 and not coalesce(image.curator_hidden, false)
+      left join public.posts post on split_part(coalesce(r.source_ref, ''), '#', 1) = 'posts:' || post.id::text
+      left join public.gallery_images image on split_part(coalesce(r.source_ref, ''), '#', 1) = 'gallery_images:' || image.id::text
       left join pubw owner on owner.id = cu.contributor_id
       left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
-     where r.privacy_scope = 'public' and r.status in ('approved', 'canonical', 'candidate')
-       and coalesce(r.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
-       and (cu.id is not null or post.id is not null or image.id is not null)
+     where (cu.id is not null or post.id is not null or image.id is not null)
        and (r.value = v_number or public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))
   ), gw as materialized (
     select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution
@@ -139,7 +137,7 @@ begin
     select known.k, known.id from known
   ), findings as materialized (
     select k, md5(k) as kk, min(at) as at, array_agg(distinct source) as sources, array_agg(distinct cid) filter (where cid is not null) as cids,
-           bool_or(calc) as calc, bool_or(research) as research, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here,
+           bool_or(calc) as calc, bool_or(research) as research, count(*) filter (where research) as research_n, count(*) as records_n, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here,
            (array_agg(rep order by (rep->>'prio')::int, at desc))[1] as rep,
            (array_agg(rep->'media' order by (rep->>'prio')::int) filter (where jsonb_typeof(rep->'media') = 'object'))[1] as media
       from records group by k
@@ -154,7 +152,7 @@ begin
     'version', 1, 'number', v_number,
     'items', coalesce((select jsonb_agg(jsonb_build_object(
         'key', p.kk, 'text', p.rep->>'text', 'value', p.rep->'value', 'method', p.rep->'method', 'source', p.rep->'src', 'media', coalesce(p.media, 'null'::jsonb),
-        'calc', p.calc, 'research', p.research, 'published', p.promo, 'tree', to_jsonb(p.nodes[1]), 'sources', to_jsonb(p.sources), 'at', p.at,
+        'calc', p.calc, 'research', p.research, 'research_n', p.research_n, 'records_n', p.records_n, 'published', p.promo, 'tree', to_jsonb(p.nodes[1]), 'sources', to_jsonb(p.sources), 'at', p.at,
         'researchers', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'name', w.display_name) order by w.slug) from pubw w where w.id = any(p.cids)), '[]'::jsonb),
         'evidence', to_jsonb(p.evidence),
         'hinted', exists (select 1 from public.community_tree_hints h where h.contribution_id = any(p.evidence))) order by p.rn) from page p where p.rn <= v_limit), '[]'::jsonb),

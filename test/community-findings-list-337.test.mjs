@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findingsFor, cards, FINDINGS_NUMBERS, PAGE_SIZE, researchLabel, sourceOfFinding } from "../src/lib/community/communityFindingsList2029.js";
+import { findingsFor, cards, cardLabel, FINDINGS_NUMBERS, PAGE_SIZE, researchLabel, sourceOfFinding } from "../src/lib/community/communityFindingsList2029.js";
 import { fetchResearchFindingsListForEntity } from "../src/lib/research/entityHubProjection.js";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -23,15 +23,22 @@ test("mobile starts at 12 findings and the rest comes in steps", () => {
   assert.equal(all.hasMore, false);
 });
 
-test("one finding is one set of expressions: every wording is kept, different findings are never merged by gematria", () => {
-  const v = findingsFor(358, { count: 40 });
-  assert.equal(v.total, 8);
-  assert.equal(v.cards.reduce((n, c) => n + c.group.length, 0), 13);
-  assert.equal(findingsFor(1237, { count: 40 }).total, 11);
-  const pair = v.cards.find(c => c.wordings.length > 2 && c.lead.t.includes("שבנו"));
-  assert.ok(pair && pair.names.length >= 1 && pair.sources.length >= 1);
-  const t = v.cards.map(c => c.lead.t);
-  assert.ok(t.some(x => x.includes("הגשמי")) && t.some(x => x.includes("מפלגה")), "different findings that share 358 stay apart");
+test("one card = one canonical claim identity and one method at one number; each evidence keeps its own approval", async () => {
+  const { claimUid, findingKey } = await import("../src/lib/community/communityFindingIdentity2029.js");
+  assert.equal(claimUid('"שבנו"  =  358'), claimUid("שבנו = 358"));     // spacing and quotes only: the twin of fn_research_claim_uid
+  assert.notEqual(claimUid("שבנו = 358"), claimUid("משיח = 358"));      // a different statement is a different finding
+  assert.notEqual(findingKey({ t: "x", m: "מספר הכרחי" }), findingKey({ t: "x", m: "מילוי" }));   // a different method is a different finding
+  for (const n of [1237, 358, 14, 45, 16]) {
+    const v = findingsFor(n, { count: 40 });
+    assert.equal(v.cards.reduce((a, c) => a + c.group.length, 0), v.cards.reduce((a, c) => a + c.evidences.length, 0));
+    for (const c of v.cards) {
+      assert.equal(c.approvedCount, c.evidences.filter(e => e.approved).length);
+      assert.equal(c.state, c.approvedCount === 0 ? "open" : c.approvedCount === c.evidences.length ? "approved" : "partial");
+    }
+  }
+  assert.equal(cardLabel({ state: "partial", approvedCount: 1, evidences: [1, 2] }), "אושר חלקית · 1 מתוך 2");
+  assert.equal(findingsFor(1237, { count: 40 }).total, 12);
+  assert.equal(findingsFor(358, { count: 40 }).total, 13);
 });
 
 test("a finding that is not yet approved is public material, not private: its own word", () => {
@@ -70,9 +77,10 @@ test("the client reader: the list reader when it exists, the old rows reader whe
 test("the proposal: reads only, no write, anon may read, one rule with the totals, privacy by scope and source", () => {
   assert.match(SQL, /language plpgsql\s+stable\s+security definer/);
   assert.match(SQL, /grant execute on function public\.research_findings_list_v1\(integer, integer, text\) to anon, authenticated/);
-  assert.match(SQL, /r\.privacy_scope = 'public' and r\.status in \('approved', 'canonical', 'candidate'\)/);
-  assert.match(SQL, /<> 'person_only'/);
-  assert.match(SQL, /cu\.status = 'live'/);
+  // one eligibility rule: the list reads package 20A's function and copies none of its conditions
+  assert.match(SQL, /from public\.fn_research_open_findings_v1\(\) r/);
+  assert.ok(!/privacy_scope = 'public' and r\.status in/.test(SQL) && !/cu\.status = 'live'/.test(SQL), "no copied eligibility condition");
+  assert.match(SQL, /'research_n'.*'records_n'/);
   assert.match(SQL, /fn_research_claim_uid/);
   assert.ok(!/promoted_node_id is not null/i.test(SQL), "no place in the tree is required");
   assert.ok(!/community_tree_hints\s+(set|where)|insert into public\.community_tree_hints/i.test(SQL));

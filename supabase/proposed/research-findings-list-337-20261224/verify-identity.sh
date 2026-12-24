@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Throwaway local PostgreSQL 16: no live address, no credentials, no production data. Applies 02-finding-identity.sql, then checks every frozen statement of the
 # preview against the JS twin (exact string parity) and the counts of one finding per rule. Run from the repository root.
+echo "SUPERSEDED: 02-finding-identity.sql is withdrawn (see its header). Nothing was run."; exit 0
 set -euo pipefail
 ROOT=$(git rev-parse --show-toplevel); HERE=$ROOT/supabase/proposed/research-findings-list-337-20261224
 PG=${PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}; T=$(mktemp -d); chmod 755 "$T"; [ "$(id -u)" != 0 ] || chown postgres "$T"

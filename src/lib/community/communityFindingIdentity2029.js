@@ -1,19 +1,10 @@
-// One finding, however it is worded (337, 24.12.2026). PREVIEW-side twin of the proposed SQL function fn_finding_identity_v1
-// (supabase/proposed/research-findings-list-337-20261224/02-finding-identity.sql). Keep the two in step; the isolated-database test asserts the same counts.
-// The rule: a finding is the SET of expressions it speaks about. «שבנו ↔ משיח» in three wordings, in two messages, is one finding.
-// Never merged: two findings that merely share a gematria value, a number or a message; a single expression and a pair of expressions;
-// a statement that quotes no expression (kept as its own normalized text).
-const NIQQUD = /[\u0591-\u05C7]/g;
-const FINAL = { ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" };
-export const normalizeTerm = s => String(s || "").replace(NIQQUD, "").replace(/[ךםןףץ]/g, c => FINAL[c]).replace(/[^א-ת0-9a-z ]/gi, " ").replace(/\s+/g, " ").trim();
-// Quotes are « » and “ ”, or a pair of plain quotes standing on word edges (a Hebrew abbreviation such as תנ"ך or ל״ג is never a quote).
-export function findingTerms(text) {
-  const src = String(text || "");
-  const quoted = [...src.matchAll(/[«“]([^»”]{1,80})[»”]/g), ...src.matchAll(/(?:^|[\s(])"([^"]{1,80})"(?=$|[\s.,;:)])/g)].map(m => normalizeTerm(m[1])).filter(Boolean);
-  if (quoted.length) return [...new Set(quoted)].sort();
-  // An unquoted relation "A ↔ B (note)" still names its two expressions.
-  if (src.includes("↔")) return [...new Set(src.split("↔").map(p => normalizeTerm(p.replace(/\([^)]*\)/g, ""))).filter(Boolean))].sort();
-  return [];
-}
-// The identity is the sorted set of quoted terms, or the whole normalized statement when it quotes none.
-export const findingIdentity = text => { const t = findingTerms(text); return t.length ? "set:" + t.join("|") : "text:" + normalizeTerm(text); };
+// The canonical finding identity of the research layer (337, 24.12.2026). This is the JS twin of fn_research_claim_uid (package 20A, owner of finding identity):
+//   lower-case, dash variants → "-", quotes/geresh/gershayim removed, all whitespace removed.
+// The community defines NO identity of its own. A card holds the evidences that share one claim_uid AND one calculation method, at one number:
+// a different number, a different method or a different statement is a different finding. Wording that differs only in spacing, quotes or dashes is one finding;
+// every source, researcher and credit of those evidences is kept, and the approval of one evidence never carries to another.
+// The earlier set-of-expressions rule (02-finding-identity.sql) is SUPERSEDED: it merged findings across numbers and mixed approved with pending (20A, 24.12.2026).
+const DASHES = /[־–—‒‑]/g;
+const DROPPED = /["'״׳`‚„“”‘’]/g;
+export const claimUid = text => String(text ?? "").toLowerCase().replace(DASHES, "-").replace(DROPPED, "").replace(/\s+/g, "");
+export const findingKey = item => claimUid(item.t) + "|" + String(item.m || "");
