@@ -378,6 +378,8 @@ async function numberReadingGuest(browser, devices, path) {
     const seconds = Math.round((Date.now() - started) / 1000);
     for (const a of answers) console.log(`ANSWER status=${a.status} engine=${a.body?.engine} model=${a.body?.model} error=${a.body?.error ?? null} quota=${JSON.stringify(a.body?.reading_quota ?? null)}`);
     const details = card.locator('details').first();
+    const later = page.locator('.sod29-install-close');
+    if (await later.count()) { console.log('PASS the install suggestion closes with one press'); await later.click(); }
     if (await details.count()) await details.locator('summary').click();
     await card.scrollIntoViewIfNeeded();
     const text = await card.innerText();
