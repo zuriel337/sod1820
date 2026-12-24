@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import "./methods-trace-scanner-337.test.mjs";
 import { METHODS, DEPTH_METHODS, methodLabel, methodLetters } from "../src/lib/gematria.js";
+import { buildMethodProduct } from "../src/lib/research/methodProductExpansion2029.js";
 import { canonicalMethodPublicLabel } from "../src/lib/presentation/canonicalPresentation.js";
 
 const { methods, values } = JSON.parse(readFileSync(new URL("./fixtures/one-engine-method-values-20261223.json", import.meta.url), "utf8"));
@@ -35,6 +36,13 @@ test("the letter tables cover the whole alphabet, finals included", () => {
     assert.equal(segs.length, letters.length);
     assert.ok(segs.every(s => s.to !== "?" && s.val > 0), key);
   }
+});
+
+test("a method that exchanges letters shows the exchanged letters, worth the server's value, and never the word it was given", () => {
+  const word = "משיח", product = methodKey => buildMethodProduct({ methodKey, expression: word, value: local.find(m => m.key === methodKey).fn(word) });
+  const shown = Object.fromEntries(["אתבש", "אלבם", ATBACH].map(key => [key, product(key)]));
+  assert.deepEqual(Object.values(shown).map(p => p.phrase), ["יבמס", "בישק", "סרצב"]);
+  for (const [key, p] of Object.entries(shown)) assert.ok(p.kind === "text" && p.transferable && p.copyText === p.phrase && p.ledger.length === 4, key);
 });
 
 test("Atbach is Rabenu Hananel under one public name; the historical table is no longer calculated in the browser", () => {

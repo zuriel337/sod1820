@@ -232,6 +232,7 @@ export function methodResultText(key, word) {
   if (!Ls.length) return "";
   if (key === "אתבש") return Ls.map(c => ATBASH_L[c] || "").join("");
   if (key === "אלבם") return Ls.map(c => ALBAM_L[c] || "").join("");
+  if (key === ATBACH_KEY) return Ls.map(c => ATBACH_L[c] || "").join("");
   if (key === "אותיות אחרי") return Ls.map(c => SHIFT_AFTER_L[c] || "").join("");
   if (key === "אותיות לפני") return Ls.map(c => SHIFT_BEFORE_L[c] || "").join("");
   if (key === "מילוי") return miluiTextV(word, MILUI_VAR_DEFAULT);
