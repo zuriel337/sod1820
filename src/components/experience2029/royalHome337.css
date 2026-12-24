@@ -405,6 +405,7 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
  /* The held place is the frame of the picture plus the rows under it, so the stream never pushes what stands below when it loads. */
  & #arrivals:not(:has(#reality-stream>button)){min-height:calc(min(82vw - 38px,54svh,430px) + clamp(414px,360px + 15vw,451px))}
  @media (min-width:900px){& #arrivals:not(:has(#reality-stream>button)){min-height:calc(min(58svh,520px) + 295px)}}
+ & .fallgate337{--hfg-place:430px;min-height:var(--hfg-place);margin-block-end:26px}
  /* The new-gematria row: its height is known before its chunk and its reader arrive. */
  & .newgem337{--hng-place:306px;min-height:var(--hng-place)}
  @media(max-width:660px){& .newgem337{--hng-place:396px}}

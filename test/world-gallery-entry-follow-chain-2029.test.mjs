@@ -62,6 +62,7 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   //  - WatchButton.jsx again on the Posts branch (ZURIEL 25.11–26.11.2026, Design V2 §14.4/§14.13 and the separate follow activation package): ONE added presentation variant
   //    `check2029` (a multiple choice is a checkbox row of the Royal family, same engine/state/requests) and the dormant `postPanelFollowAllowed` allowance (false while
   //    POST_FOLLOW_PUBLIC_2029 is false: no behaviour change, the public lock is untouched). Re-pinned here on purpose; flagged for ZURIEL's confirmation on the PR.
+  //  - RealityRiver2029.jsx again (ZURIEL 24.12.2026 "תפנה את הזרם המלא לספר"): only the address of "לזרם המלא", /reality to /reality#look=book;
   //  - WatchControl2029.jsx 42276956 (palette2029); watchControl2029.css unchanged since fba5cf57;
   //  - WatchControl2029.jsx + watchControl2029.css e46e08be (S-59, ZURIEL 25.11.2026 "טפל בקפיצות התצוגה ... באמצעות תיקון ממוקד"): the live check line
   //    and the explainer share one slot so the box does not grow 24 px; no colour, type, wording or control change.
@@ -82,7 +83,7 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   // - realityRiver2029.css, no-crop law (ZURIEL 23.12.2026, "בלי לחתוך אף תמונה", preview branch): corner radius 0 on the river pictures and
   //   their frames, nothing else. Re-pinned on purpose; flagged for ZURIEL's confirmation before any merge.
   const pins={
-    'src/components/research/RealityRiver2029.jsx':'35e602db1635d5195515643c4bf70d369e083bd5812d2f98c3dd1b4a1797f2b3',
+    'src/components/research/RealityRiver2029.jsx':'3e1bd49f9983d430d7517e86d0075d72adf231f9f45b241bba64c96dc01b8240',
     'src/components/research/realityRiver2029.css':'80d32baa552ac2325042ab25eeea585e99878ab2cb8c77279b4d04ec04936f3b',
     'src/components/WatchButton.jsx':'ca51b6a5256d4c2e5c4393830658ae0f1d860096b517ca7e7382940762710d20',
     'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',

@@ -325,7 +325,7 @@ function Panorama337({items,loading,failed,onRetry,follow,targetImageId}){
  const manual=()=>stop(true);
  const button=(title,path,action)=>h('button',{type:'button','aria-label':title,title,onClick:action,children:h('svg',{viewBox:'0 0 24 24','aria-hidden':true,children:h('path',{d:path})})});
  return many('section',{id:'reality-stream',className:'stream337',ref:root,'aria-labelledby':'riverName337',children:[
-  many('header',{className:'head337',children:[h('h2',{id:'riverName337',children:'זרם המציאות'}),h(Link,{to:'/reality',onClick:rememberImage,children:'לזרם המלא ←'})]}),
+  many('header',{className:'head337',children:[h('h2',{id:'riverName337',children:'זרם המציאות'}),h(Link,{to:'/reality#look=book',onClick:rememberImage,children:'לזרם המלא ←'})]}),
   loading?h('p',{role:'status',children:'התמונות בטעינה…'}):failed?h('button',{type:'button',onClick:onRetry,children:'טעינה חוזרת של הזרם'}):!items.length?h('p',{children:'אין כרגע תמונות להצגה'}):
   many(y.Fragment,{children:[
    <div className="stream-stage337">
