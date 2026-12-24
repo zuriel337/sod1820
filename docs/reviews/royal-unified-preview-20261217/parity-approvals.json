@@ -3,6 +3,18 @@
   "approvals": [
     {
       "kind": "renamed",
+      "token": "button:מנתח… ניתוח מהיר",
+      "to": "button:מנתח… ניתוח",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
+      "token": "button:משווה… השווה עם Gemini",
+      "to": "button:מנתח… ניתוח Gemini",
+      "where": "everywhere"
+    },
+    {
+      "kind": "renamed",
       "token": "button:8249;",
       "to": "button:הבא",
       "where": "everywhere"

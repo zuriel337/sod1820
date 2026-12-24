@@ -1,4 +1,5 @@
-// Fixed identity for the actions of the palace frame and the research row (package 15, first scope).
+// Fixed identity for the actions of the palace frame and the research row (package 15, first scope). The actions of the pages are in
+// pageActions2029.mjs, in the same shape (second scope).
 //
 // One action, five separate fields:
 //   id      - never changes when a word, an icon or a colour changes
@@ -20,7 +21,7 @@ const MORE = 'src/components/experience2029/MorePanel2029.jsx';
 const bar = '.sod29-command-island';
 const nav = '.sod29-sidebar .sod29-nav';
 const icon = (scope, name, tag = 'button') => `${scope} ${tag}:has([data-icon-name="${name}"])`;
-const action = (id, shown, name, owner, hook, more = {}) => Object.freeze({ id, shown, name, textKey: `action.${id}`, owner, on: 'both', opens: null, inside: null, ...more, hook });
+export const action = (id, shown, name, owner, hook, more = {}) => Object.freeze({ id, shown, name, textKey: `action.${id}`, owner, on: 'both', opens: null, inside: null, ...more, hook });
 
 export const FRAME_ACTIONS = Object.freeze([
   // the top bar

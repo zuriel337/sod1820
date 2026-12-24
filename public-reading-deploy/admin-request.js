@@ -40,6 +40,34 @@ export async function verifyReadingAdmin({ token, apiKey, signal, fetchImpl = fe
 // admin alike. Exact keys, closed kinds and domains, bounded sizes; the server (ai-analyze) still owns the quota tier, budget and entitlement checks and
 // reads every value itself, so nothing here carries facts or free prompts. Any other ai-analyze body (Raziel, voice Raziel, research kinds) is not this shape.
 // Self-contained on purpose: the worker inlines this function by toString(), so it may not reference anything outside its own body.
+// The SECOND public ai-analyze shape (ZURIEL 20.12.2026): the number page's reading ("number-ai-v1"), for a guest, a registered account or an admin alike.
+// Same rules as the name reading: exact keys, bounded sizes, no free text — the facts are built by the server from this closed structure (the client sends
+// no `facts`), and the server owns the lock flag, the quota tier and the address ceiling. It mirrors parseNumberReadingRequest in the server (pinned by test).
+// Self-contained on purpose (inlined by toString).
+export function isPublicNumberReadingBody(body) {
+  const exact = (value, keys, optional) => !!value && typeof value === "object" && !Array.isArray(value)
+    && Object.keys(value).every(key => keys.includes(key)) && keys.every(key => key in value || optional.includes(key));
+  const hebrew = /^[\u05D0-\u05EA][\u05D0-\u05EA\s"'\u05F3\u05F4\-]*$/u;
+  const methodKey = /^(?:en_[a-z_]{2,30}|[\u05D0-\u05EA][\u05D0-\u05EA\s"'\u05F3\u05F4\-_+\u2013\u05BE]*)$/u;
+  const phrase = (value, max) => typeof value === "string" && value.trim().length > 0 && value.trim().length <= max && hebrew.test(value.trim());
+  const int = (value, max) => typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= max;
+  if (!exact(body, ["kind", "again", "contract", "subject", "visitor_id", "number_request", "interaction_id", "surface", "mode"], ["visitor_id", "interaction_id"])) return false;
+  if (body.kind !== "number" || body.contract !== "number-ai-v1" || body.surface !== "number-page:ai-reading" || !["regular", "gemini", "deep"].includes(body.mode) || typeof body.again !== "boolean") return false;
+  if (typeof body.subject !== "string" || body.subject.length > 120) return false;
+  for (const id of [body.visitor_id, body.interaction_id]) if (id != null && (typeof id !== "string" || id.length > 80)) return false;
+  const request = body.number_request;
+  if (!exact(request, ["root", "expression", "methods", "parallels", "crossings"], ["expression", "crossings"])) return false;
+  if (!int(request.root, 1e12) || request.root < 1) return false;
+  if (request.expression != null && request.expression !== "" && !phrase(request.expression, 60)) return false;
+  if (!Array.isArray(request.methods) || request.methods.length < 1 || request.methods.length > 8) return false;
+  for (const method of request.methods) if (!exact(method, ["key", "value"], []) || typeof method.key !== "string" || method.key.trim().length > 40 || !methodKey.test(method.key.trim()) || !int(method.value, 1e12)) return false;
+  for (const [list, max] of [[request.parallels, 12], [request.crossings, 4]]) {
+    if (list == null) continue;
+    if (!Array.isArray(list) || list.length > max || !list.every(item => phrase(item, 60))) return false;
+  }
+  return true;
+}
+
 export function isPublicNameReadingBody(body) {
   const kinds = ["name_lab", "name_destiny", "name_domain"], domains = ["זוגיות", "דרך ופרנסה"], methods = ["רגיל", "מילוי", "מסתתר", "גדול"]; // methods = COMMUNITY_CALCULATOR_METHODS (pinned by test)
   const exact = (value, keys, optional) => !!value && typeof value === "object" && !Array.isArray(value)
