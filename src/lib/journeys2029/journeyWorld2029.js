@@ -3,17 +3,20 @@
 // at the moment it is read, into material a person can pick and into stations. Nothing here is a list or a copy:
 // a topic, finding, picture or researcher that the World adds tomorrow arrives through the same reader tomorrow.
 import { makeStation, stationHref, isPublicStationType } from "./journeyModel2029.js";
+import { isGatedStationType } from "./journeyGate2029.js";
 
 // The groups a person sees when a topic opens, in this order. `source` names who feeds the group; `waits` names
 // the package it still depends on, so the studio can say plainly what is not connected yet instead of hiding it.
 export const MATERIAL_GROUPS = Object.freeze([
   { id: "findings", label: "ממצאים", source: "world-findings" },
-  { id: "media", label: "תמונות וסרטונים", source: "world-media" },
+  { id: "media", label: "תמונות", source: "world-media" },
+  { id: "videos", label: "סרטונים", source: "videos", waits: "קורא סרטונים ציבוריים לפי מספר (בעל הווידאו)" },
   { id: "gematria", label: "גימטריות", source: "number-lookup" },
-  { id: "ciphers", label: "צפנים", source: "world-topic-live", waits: "topicLive2029 (סשן העולם)" },
+  { id: "ciphers", label: "צפנים", source: "public-ciphers" },
   { id: "posts", label: "פוסטים", source: "world-findings" },
-  { id: "books", label: "ספרים", source: null, waits: "קשר טופיק לספר (אין עדיין קורא)" },
+  { id: "books", label: "ספרים", source: "books", waits: "קורא קטעי ספר ציבוריים לפי מספר (סשן הספרים)" },
   { id: "researchers", label: "חוקרים ותרומות", source: "world-people" },
+  { id: "events", label: "אירועים", source: "world-topic-live", waits: "topicLive2029 (סשן העולם)" },
   { id: "tree", label: "העץ האחד", source: "world-topic-live", waits: "topicLive2029 (סשן העולם)" },
   { id: "journeys", label: "מסעות קיימים", source: "journeys-library", waits: "14א (library_v1)" },
   { id: "topics", label: "טופיקים קשורים", source: "world-topics" },
@@ -29,11 +32,24 @@ const stationTypeOf = (type) => (type === "journey" ? "source" : type);
 const isNewDate = (date, now) => Boolean(date) && (now - Date.parse(date)) / 864e5 <= NEW_DAYS;
 
 // One item of material. `key` is the station identity (type + ref), so the same thing never enters a journey twice.
+// `gated`: a cipher or a researcher. It enters a personal journey now, and a public one only through the source gate
+// (journeyGate2029), once the owner approves that gate. `privateOnly`: a type that never enters a public journey.
 function item(group, { type, ref, title, href = null, date = null, mark, chosen = false, credit = null, extra = null, privateOnly = false }, now) {
   const r = text(ref);
   if (!r) return null;
+  const t = stationTypeOf(type), gated = isGatedStationType(t);
   return { group, key: `${type}:${r}`, type, ref: r, title: text(title) || r, href, date: day(date), mark, chosen: Boolean(chosen),
-    isNew: isNewDate(day(date), now), credit: text(credit) || null, extra, privateOnly: privateOnly || !isPublicStationType(stationTypeOf(type)) };
+    isNew: isNewDate(day(date), now), credit: text(credit) || null, extra, gated, privateOnly: privateOnly || (!gated && !isPublicStationType(t)) };
+}
+
+// The shared time of a gematria (World's gematriaTime2029, injected): timeless, "now" (this year) or another year. It is a
+// mark, never a filter: a journey about the past keeps its old gematrias, marked with their year.
+function timeMark(timeOf, phrase) {
+  if (typeof timeOf !== "function") return null;
+  try {
+    const t = timeOf(phrase);
+    return t && t.kind ? { kind: t.kind, label: t.label || null, ahead: Boolean(t.ahead) } : null;
+  } catch { return null; }
 }
 
 /**
@@ -41,7 +57,8 @@ function item(group, { type, ref, title, href = null, date = null, mark, chosen 
  * `world` is readNumberWorldMaterial's result, `phrases` the canonical lookup, `live` the World's topic reader when it is on main.
  * Every group carries its coverage: "live" (read now from its owner), "waiting" (its owner's package is not on main) or "empty".
  */
-export function buildTopicMaterial({ topic = null, root = null, world = null, phrases = [], live = null, journeys = null, now = Date.now() } = {}) {
+export function buildTopicMaterial({ topic = null, root = null, world = null, phrases = [], live = null, journeys = null, ciphers = null,
+  videos = null, books = null, timeOf = null, now = Date.now() } = {}) {
   const chosenFindings = new Set((Array.isArray(topic?.findings) ? topic.findings : []).map((f) => text(f?.id ?? f)));
   const people = new Map((world?.people || []).map((p) => [p.slug, p]));
   const groups = Object.fromEntries(MATERIAL_GROUPS.map((g) => [g.id, []]));
@@ -50,14 +67,18 @@ export function buildTopicMaterial({ topic = null, root = null, world = null, ph
   for (const f of world?.findings || []) add("findings", { type: "source", ref: f.sourceRef || f.id, title: f.title, href: f.sourceHref || null,
     date: f.sourceCreatedAt || f.createdAt, mark: "research", chosen: chosenFindings.has(text(f.id)), credit: people.get(f.researcher)?.name });
   for (const m of world?.media || []) add("media", { type: "image", ref: uuidOf(m.id) || m.id, title: m.title, href: m.href, date: m.createdAt, mark: "source" });
-  for (const r of live?.records || []) if (r?.kind === "video" || r?.video) add("media", { type: "video", ref: r.id, title: r.title, href: r.href, date: r.date, mark: "source" });
+  for (const v of videos?.items || []) add("videos", { type: "video", ref: v.public_id || v.id, title: v.title, href: v.href || null, date: v.first_seen_at || v.date, mark: "source", credit: v.credit });
   for (const p of phrases || []) add("gematria", { type: "phrase", ref: p.phrase, title: p.phrase, mark: "verified", credit: p.credit,
-    extra: { expression: p.phrase, method: p.method || "רגיל", value: Number(p.value ?? root) || null } });
-  for (const c of live?.ciphers || []) add("ciphers", { type: "cipher", ref: c.slug || c.id, title: c.title || c.search_term, href: c.slug ? `/code/${encodeURIComponent(c.slug)}` : null,
-    date: c.created_at, mark: "source", credit: c.author_name });
+    extra: { expression: p.phrase, method: p.method || "רגיל", value: Number(p.value ?? root) || null, time: timeMark(timeOf, p.phrase) } });
+  // Public ciphers by number (fetchPublicLibrary2029 codes, anchor), and the World's living topic when it is on main.
+  // The guest address of a cipher is /codes/<slug>; the credit is the public one the library already computed.
+  for (const c of [...(ciphers?.items || []), ...(live?.ciphers || [])]) add("ciphers", { type: "cipher", ref: c.slug || c.id, title: c.title || c.term || c.search_term,
+    href: c.href || (c.slug ? `/codes/${encodeURIComponent(c.slug)}` : null), date: c.publishedAt || c.created_at, mark: "source", credit: c.author ?? c.author_name });
+  for (const b of books?.items || []) add("books", { type: "book", ref: b.ref || b.id, title: b.title, href: b.href || null, date: b.date, mark: "source", credit: b.credit });
   for (const p of [...(live?.posts || []), ...(world?.imprecisePosts || [])]) add("posts", { type: "post", ref: p.slug || p.id, title: p.title, href: p.href || null, date: p.date, mark: "source" });
   for (const p of world?.people || []) add("researchers", { type: "person", ref: p.slug, title: p.name || p.displayName || p.slug, href: p.href || null, mark: "source" });
-  for (const n of live?.tree || []) add("tree", { type: "node", ref: n.id, title: n.label, mark: "source", extra: { relation: n.relation, nodeType: n.type } });
+  for (const n of live?.tree || []) add(n.type === "event" ? "events" : "tree", { type: n.type === "event" ? "event" : "node", ref: n.id, title: n.label,
+    date: n.date || null, mark: "source", extra: { relation: n.relation, nodeType: n.type, hebrewDate: n.hebrew_date || null } });
   for (const j of journeys?.items || []) add("journeys", { type: "journey", ref: j.slug, title: j.title, href: `/journeys/${encodeURIComponent(j.slug)}${j.station_key ? `#station-${j.station_key}` : ""}`,
     date: j.published_at, mark: "research", extra: { stationKey: j.station_key || null, stations: j.station_count } });
   for (const t of [...(world?.topics || []), ...(world?.ordinaryTopics || []), ...(live?.topics || [])]) {
@@ -69,6 +90,7 @@ export function buildTopicMaterial({ topic = null, root = null, world = null, ph
 
   const coverage = Object.fromEntries(MATERIAL_GROUPS.map((g) => {
     const fed = g.source === "world-topic-live" ? Boolean(live) : g.source === "journeys-library" ? Boolean(journeys) : g.source === "world-media" ? Boolean(world) || Boolean(live)
+      : g.source === "public-ciphers" ? Boolean(ciphers) || Boolean(live) : g.source === "videos" ? Boolean(videos) : g.source === "books" ? Boolean(books)
       : g.source === "number-lookup" ? Array.isArray(phrases) : g.source ? Boolean(world) : false;
     return [g.id, !fed ? "waiting" : groups[g.id].length ? "live" : "empty"];
   }));
@@ -83,7 +105,8 @@ export function materialToStation(m, { house } = {}) {
   if (m.type === "phrase") return makeStation({ ...base, type: "phrase", ref: m.ref, label: m.title,
     selection: { expression: m.extra?.expression || m.ref, method: m.extra?.method || "רגיל", ...(m.extra?.value && { resultValue: m.extra.value }), focusKind: "expression" },
     href: stationHref({ type: "phrase", ref: m.ref, value: m.extra?.value }), art: "letters" });
-  const art = { image: "frame", video: "frame", source: "stars", post: "page", topic: "page", node: "stars", journey: "gate", number: "gate" }[m.type];
+  const art = { image: "frame", video: "frame", source: "stars", post: "page", topic: "page", node: "stars", journey: "gate", number: "gate",
+    cipher: "stars", person: "page", book: "page", event: "page" }[m.type];
   return makeStation({ ...base, type: stationTypeOf(m.type), ref: m.ref, label: m.title, href: m.href || stationHref({ type: m.type, ref: m.ref }), art });
 }
 
@@ -97,10 +120,14 @@ export function composeFromPicks(picks = [], { numbers = [], house } = {}) {
 }
 
 /** A whole journey proposed from the material: a few of each kind, chosen and new first. The person keeps or drops each one. */
-export function proposeFromMaterial(materials = [], { numbers = [], house, perGroup = { findings: 2, media: 2, gematria: 2, posts: 1, tree: 1, topics: 1 }, publicOnly = true } = {}) {
+export function proposeFromMaterial(materials = [], { numbers = [], house, perGroup = { findings: 2, media: 2, videos: 1, gematria: 2, ciphers: 1, posts: 1, books: 1, events: 1, tree: 1, topics: 1 },
+  publicOnly = true, gatedOpen = false } = {}) {
   const picks = [], seen = new Set();
+  const fits = (x) => !(publicOnly && (x.privateOnly || (x.gated && !gatedOpen)));
+  // A timeless gematria or one of this year comes before one tied to another year; nothing is dropped for its year.
+  const byTime = (a, b) => (a.extra?.time?.kind === "other") - (b.extra?.time?.kind === "other");
   for (const mat of materials) for (const [group, n] of Object.entries(perGroup)) {
-    for (const m of (mat?.groups?.[group] || []).filter((x) => !(publicOnly && x.privateOnly)).slice(0, n)) if (!seen.has(m.key)) { seen.add(m.key); picks.push(m); }
+    for (const m of [...(mat?.groups?.[group] || [])].filter(fits).sort(byTime).slice(0, n)) if (!seen.has(m.key)) { seen.add(m.key); picks.push(m); }
   }
   return composeFromPicks(picks, { numbers, house });
 }
@@ -114,6 +141,7 @@ export function suggestExtensions({ stations = [], material, since = null, limit
   const after = day(since);
   return Object.values(material?.groups || {}).flat()
     .filter((m) => !have.has(`${stationTypeOf(m.type)}:${m.ref}`) && !m.privateOnly)
+    // A cipher or researcher is suggested too: it carries `gated`, and the studio says where it can go.
     .map((m) => ({ ...m, sinceSaved: Boolean(after && m.date && m.date > after) }))
     .sort((a, b) => (b.sinceSaved - a.sinceSaved) || (b.chosen - a.chosen) || String(b.date || "").localeCompare(String(a.date || "")))
     .slice(0, limit);

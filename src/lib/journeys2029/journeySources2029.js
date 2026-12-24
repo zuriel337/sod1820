@@ -4,6 +4,7 @@
 // material (findings, pictures, researchers, topics) and, once it is on main, the World's living topic reader.
 // Every call reads its owner at that moment, so what the World adds appears here on the next read. Loaded on demand only.
 import { buildTopicMaterial } from "./journeyWorld2029.js";
+import { createTraceMethodReader } from "./journeyGate2029.js";
 
 const decodeSlug = (href) => {
   const m = /^\/topic\/([^/?#]+)/.exec(href || "");
@@ -15,12 +16,17 @@ const day = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(v
 // `topicLive` is the World's living topic reader (loadTopicLive2029). It is passed in, not imported, until it is on main;
 // without it the cipher and tree groups say "waiting" instead of pretending to be empty.
 // `library` is the journeys library reader (14a); without it the "existing journeys" group waits as well.
-export function createSiteJourneySources({ client = null, topicLive = null, library = null } = {}) {
+// `videos` and `books` are by-number readers their owners have not published yet; `timeOf` is the World's shared gematria
+// time (gematriaTime2029). All three are passed in when they exist, never rebuilt here.
+// `gateOpen` mirrors the server's station gate (14a station-gate proposal, not applied): false until the owner approves it.
+export function createSiteJourneySources({ client = null, topicLive = null, library = null, videos = null, books = null, timeOf = null, gateOpen = false } = {}) {
   const sources = {
     async profile(phrase) {
       const { fetchNumberMethodProfile } = await import("../research/numberCoreProjection.js");
       const rows = await fetchNumberMethodProfile(phrase, { client });
-      return rows.map((row) => ({ methodKey: row.methodKey, label: row.displayLabel || row.methodKey, value: row.computedValue }));
+      // version and active travel on so a method station can be checked against the registry (journeyGate2029).
+      return rows.map((row) => ({ methodKey: row.methodKey, label: row.displayLabel || row.methodKey, value: row.computedValue,
+        version: row.definitionVersion ?? null, active: row.lifecycleActive !== false }));
     },
     async lookup(value) {
       const { getNumberLookup } = await import("../supabaseApi2029.js");
@@ -52,13 +58,45 @@ export function createSiteJourneySources({ client = null, topicLive = null, libr
     async topicMaterial({ slug = null, number = null, topic = null } = {}) {
       const root = Number.isSafeInteger(number) ? number : (topic?.highlight?.[0] ?? topic?.numbers?.[0] ?? null);
       const settle = (p) => p.then((v) => v, () => null);
-      const [world, phrases, live, journeys] = await Promise.all([
+      const [world, phrases, live, journeys, ciphers, videoPage, bookPage] = await Promise.all([
         root == null ? null : settle(sources.material(root, { raw: true })),
         root == null ? [] : settle(sources.lookup(root).then((rows) => rows.map((r) => ({ ...r, value: root })))),
         slug && topicLive ? settle(topicLive({ client, slug })) : null,
         library && (slug || root != null) ? settle(library({ entityType: slug ? "topic" : "number", entityRef: slug || String(root), limit: 12 })) : null,
+        root == null ? null : settle(sources.ciphers(root)),
+        videos && root != null ? settle(videos({ client, value: root, limit: 8 })) : null,
+        books && root != null ? settle(books({ client, value: root, limit: 8 })) : null,
       ]);
-      return buildTopicMaterial({ topic: topic || (slug ? { slug, title: live?.card?.title || slug, findings: live?.card?.findings } : null), root, world, phrases, live, journeys });
+      return buildTopicMaterial({ topic: topic || (slug ? { slug, title: live?.card?.title || slug, findings: live?.card?.findings } : null), root, world, phrases, live, journeys,
+        ciphers, videos: videoPage, books: bookPage, timeOf });
+    },
+    // Public ciphers of a number: the public library's own query (published and public, primary or anchor number).
+    async ciphers(value, { limit = 12 } = {}) {
+      const { fetchPublicLibrary2029 } = await import("../research/publicLibraryContinuity2029.js");
+      return fetchPublicLibrary2029({ kind: "codes", anchor: value, sort: "quality", limit });
+    },
+    // The readers journeyGate2029.stationGate asks before a public journey. Each one is an existing public reader.
+    gateReaders() {
+      return {
+        gateOpen,
+        async cipher(slug) {
+          const { fetchPublicLibrary2029 } = await import("../research/publicLibraryContinuity2029.js");
+          const page = await fetchPublicLibrary2029({ kind: "codes", slug });
+          return { public: (page.items || []).some((c) => c.slug === slug) };
+        },
+        async person(slug) {
+          const { readWorldPublicPeopleIndex } = await import("../research/worldPublicPeopleIndex.js");
+          const people = await (client ? readWorldPublicPeopleIndex(client) : readWorldPublicPeopleIndex());
+          // The server rule is stricter (visibility exactly public, not merged) and holds the consent (opt-in). This early
+          // answer knows no consent, so it never says yes on its own: the server's answer decides.
+          return { public: (people || []).some((p) => p.slug === slug), consent: undefined };
+        },
+        method: createTraceMethodReader(async (key, expression) => {
+          const { fetchGematriaMethodTrace } = await import("../research/gematriaTrace.js");
+          return fetchGematriaMethodTrace(key, expression, client ? { client } : undefined);
+        }),
+      };
+    },
     },
     // One public gallery picture for a frame station: the existing reader (published, open to guests), nothing new.
     async media(ref) {

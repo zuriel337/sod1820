@@ -43,7 +43,7 @@ test("publication check mirrors publishable_v1: closed types, keys, life journey
   assert.deepEqual(publishCheck([two()[0]]), { ok: false, reason: "too_few_stations" });
   assert.deepEqual(publishCheck(two()), { ok: true });
   const person = [...two(), makeStation({ type: "person", ref: "x" })];
-  assert.deepEqual(publishCheck(person), { ok: false, reason: "station_type_not_public", index: 2 });
+  assert.deepEqual(publishCheck(person), { ok: false, reason: "station_type_gated", index: 2 });
   const life = [...two(), makeStation({ type: "number", ref: "7", href: "/journey" })];
   assert.equal(publishCheck(life).reason, "life_journey_private");
   const dup = two(); dup[1] = { ...dup[1], station_key: dup[0].station_key };
@@ -235,7 +235,8 @@ test("living World: material is grouped from what the readers return now, and ea
   assert.equal(mat.groups.findings[0].credit, "דנה");
   assert.equal(mat.groups.findings[1].isNew, true);
   assert.equal(mat.groups.media[0].ref, "467caeeb-85d9-40f8-acc5-3cb25c6ba873");
-  assert.equal(mat.groups.researchers[0].privateOnly, true, "a person is credit, not a public station");
+  assert.equal(mat.groups.researchers[0].gated, true, "a researcher enters a public journey only through the source gate");
+  assert.equal(mat.groups.researchers[0].privateOnly, false);
   assert.equal(mat.coverage.findings, "live");
   assert.equal(mat.coverage.ciphers, "waiting", "no living topic reader yet: say so");
   assert.equal(mat.coverage.journeys, "waiting");
@@ -285,4 +286,68 @@ test("royal journeys stay the owner's own work; a reader continues from a statio
   assert.ok(c.stations.every((s) => s.public_note === undefined && s.reason === undefined));
   assert.equal(manifest.stations[1].public_note, "הערת המחבר", "the royal journey is not changed");
   assert.equal(continueFromRoyal(manifest, "st-nope-x").ok, false);
+});
+
+test("station gate: cipher and researcher stations wait for the gate, then need an open public source; nothing else changes", async () => {
+  const { stationGate, GATED_STATION_TYPES } = await import("../src/lib/journeys2029/journeyGate2029.js");
+  assert.deepEqual([...GATED_STATION_TYPES], ["cipher", "person"]);
+  const cipher = makeStation({ type: "cipher", ref: "els-1", label: "צופן" });
+  const person = makeStation({ type: "person", ref: "dana", label: "דנה" });
+  const plain = makeStation({ type: "number", ref: "1237" });
+  // Structural check: closed until the server says its gate is in force.
+  assert.equal(publishCheck([plain, cipher]).reason, "station_type_gated");
+  assert.equal(publishCheck([plain, cipher], null, { gatedTypesOpen: true }).ok, true);
+  assert.equal(publishCheck([plain, makeStation({ type: "name", ref: "x" })], null, { gatedTypesOpen: true }).reason, "station_type_not_public");
+  const closed = await stationGate([plain, cipher, person], {});
+  assert.deepEqual(closed.stations.map((r) => [r.index, r.state]), [[1, "pending_gate"], [2, "pending_gate"]]);
+  const readers = { gateOpen: true, cipher: async (ref) => ({ public: ref === "els-1" }),
+    person: async (ref) => ({ dana: { public: true }, avi: { public: true, consent: true }, gil: { public: false, consent: true } })[ref] || null };
+  const open = await stationGate([plain, cipher, person, makeStation({ type: "cipher", ref: "hidden" }), makeStation({ type: "person", ref: "avi" }),
+    makeStation({ type: "person", ref: "gil" })], readers);
+  assert.deepEqual(open.stations.map((r) => r.reason || r.state), ["ok", "person_no_consent", "cipher_not_public", "ok", "person_not_public"],
+    "consent is opt-in: a public page alone is not consent");
+  assert.equal(open.ok, false);
+  const failing = await stationGate([cipher], { gateOpen: true, cipher: async () => { throw new Error("down"); } });
+  assert.equal(failing.stations[0].state, "unchecked", "a reader that fails never passes a station");
+});
+
+test("method stations: the registry resolves the method, the version matches, and recomputing gives the stored result", async () => {
+  const { stationGate, createTraceMethodReader, createProfileMethodReader } = await import("../src/lib/journeys2029/journeyGate2029.js");
+  const trace = async (key, expression) => (key === "רגיל" ? { identity: { sourceIdentity: { methodKey: key, expression, value: expression === "משיח" ? 358 : 1, methodVersion: 1 } } } : null);
+  const method = createTraceMethodReader(trace);
+  const st = (sel, type = "phrase", ref = "משיח") => makeStation({ type, ref, selection: sel });
+  const run = async (s) => (await stationGate([s], { method })).stations[0];
+  assert.equal((await run(st({ expression: "משיח", method: "רגיל", resultValue: 358, methodVersion: 1 }))).state, "ok");
+  assert.equal((await run(st({ expression: "משיח", method: "רגיל", resultValue: 359 }))).reason, "method_mismatch");
+  assert.equal((await run(st({ expression: "משיח", method: "רגיל", resultValue: 358, methodVersion: 2 }))).reason, "method_version");
+  assert.equal((await run(st({ expression: "משיח", method: "מומצא", resultValue: 358 }))).reason, "method_unknown", "an arbitrary id is never accepted");
+  const book = await run(st({ expression: "בראשית", resultValue: 7 }, "method", "ahavat:sieve:prefixed"));
+  assert.deepEqual([book.state, book.reason], ["pending_gate", "method_pending_registry"]);
+  assert.equal((await run(st({ method: "רגיל" }))).reason, "method_input_missing");
+  const profile = createProfileMethodReader(async () => [{ methodKey: "רגיל", definitionVersion: 1, lifecycleActive: false, computedValue: 358 }]);
+  assert.equal((await stationGate([st({ expression: "משיח", method: "רגיל", resultValue: 358 })], { method: profile })).stations[0].reason, "method_inactive");
+});
+
+test("living World: public ciphers by number, shared time marks, events from the tree, and the gate in proposals", async () => {
+  const { buildTopicMaterial, proposeFromMaterial, suggestExtensions } = await import("../src/lib/journeys2029/journeyWorld2029.js");
+  const timeOf = (p) => (p.includes("תשפ״ו") ? { kind: "other", label: "תשפ״ו" } : { kind: "timeless" });
+  const mat = buildTopicMaterial({ root: 776, timeOf,
+    world: { findings: [], media: [], people: [], topics: [], ordinaryTopics: [], imprecisePosts: [] },
+    phrases: [{ phrase: "שנת תשפ״ו גאולה", value: 776 }, { phrase: "הישועה השלמה", value: 776 }],
+    ciphers: { items: [{ slug: "mashiach-1820", title: "משיח", author: "סוד 1820", publishedAt: "2026-07-21" }] },
+    live: { tree: [{ id: "e1", label: "י׳ בטבת", type: "event" }, { id: "n1", label: "1237", type: "number" }], posts: [], records: [], ciphers: [] } });
+  assert.equal(mat.groups.ciphers[0].href, "/codes/mashiach-1820", "the guest address of a cipher");
+  assert.equal(mat.groups.ciphers[0].credit, "סוד 1820");
+  assert.equal(mat.coverage.ciphers, "live");
+  assert.equal(mat.groups.gematria.find((g) => g.ref.includes("תשפ״ו")).extra.time.kind, "other", "a mark, not a filter");
+  assert.equal(mat.groups.gematria.length, 2);
+  assert.equal(mat.groups.events[0].title, "י׳ בטבת");
+  assert.equal(mat.groups.tree.length, 1);
+  assert.equal(mat.coverage.videos, "waiting");
+  const shut = proposeFromMaterial([mat], { numbers: [776] });
+  assert.ok(!shut.some((s) => s.entity_type === "cipher"), "gate closed: no cipher in a public proposal");
+  assert.equal(shut.find((s) => s.entity_type === "phrase").entity_ref, "הישועה השלמה", "timeless first");
+  const open = proposeFromMaterial([mat], { numbers: [776], gatedOpen: true });
+  assert.ok(open.some((s) => s.entity_type === "cipher" && s.href === "/codes/mashiach-1820"));
+  assert.ok(suggestExtensions({ stations: shut, material: mat }).some((m) => m.gated), "suggested, marked as gated");
 });

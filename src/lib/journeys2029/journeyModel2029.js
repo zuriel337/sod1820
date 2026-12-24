@@ -36,6 +36,8 @@ export const STATION_TYPES = Object.freeze({
   world: { label: "הקשר בעולם", art: "stars" },
 });
 export const isPublicStationType = (type) => PUBLIC_STATION_TYPES.includes(type);
+// Cipher and person stations may stand in a public journey only through the source gate (journeyGate2029).
+const GATED_TYPES = Object.freeze(["cipher", "person"]);
 
 // ---- style: one house per journey, free art and tone per station (decision 4: no uniform frame)
 export const HOUSES = Object.freeze([
@@ -201,7 +203,8 @@ export const PUBLISH_REASONS = Object.freeze({
   too_few_stations: "מסע ציבורי צריך לפחות שתי תחנות.",
   too_many_stations: "מסע ציבורי מוגבל ל־300 תחנות.",
   life_journey_private: "יש במסע סימן של מסע החיים, ולכן הוא נשאר פרטי כולו. להמשך פותחים מסע חדש.",
-  station_type_not_public: "סוג התחנה הזה נשאר פרטי (אדם, שם, צופן או סוג לא מוכר).",
+  station_type_not_public: "סוג התחנה הזה נשאר פרטי (שם או סוג לא מוכר).",
+  station_type_gated: "תחנת צופן או חוקר ממתינה לשער האישור לפרסום ציבורי. במסע אישי אפשר כבר עכשיו.",
   station_ref_invalid: "לתחנה חסר מזהה תקין.",
   station_key_missing: "לתחנה חסר מפתח.",
   station_key_invalid: "מפתח התחנה אינו תקין.",
@@ -217,7 +220,9 @@ export const PUBLISH_REASONS = Object.freeze({
   not_found: "המסע לא נמצא.",
   revision_conflict: "המסע נשמר בינתיים ממכשיר אחר. טוענים את הגרסה האחרונה וממשיכים ממנה.",
 });
-export function publishCheck(stations, representation = null) {
+// `gatedTypesOpen` is true only when the server says its station gate is in force (proposal 14a-station-gate, not applied).
+// Then a cipher or person station passes this structural check, and journeyGate2029.stationGate checks its source.
+export function publishCheck(stations, representation = null, { gatedTypesOpen = false } = {}) {
   const steps = Array.isArray(stations) ? stations : [];
   if (steps.length < 2) return { ok: false, reason: "too_few_stations" };
   if (steps.length > 300) return { ok: false, reason: "too_many_stations" };
@@ -225,7 +230,9 @@ export function publishCheck(stations, representation = null) {
   for (let i = 0; i < steps.length; i += 1) {
     const s = steps[i];
     if (hasLifeTrace(s)) return { ok: false, reason: "life_journey_private", index: i };
-    if (!isPublicStationType(s?.entity_type)) return { ok: false, reason: "station_type_not_public", index: i };
+    if (GATED_TYPES.includes(s?.entity_type)) {
+      if (!gatedTypesOpen) return { ok: false, reason: "station_type_gated", index: i };
+    } else if (!isPublicStationType(s?.entity_type)) return { ok: false, reason: "station_type_not_public", index: i };
     const ref = typeof s.entity_ref === "string" ? s.entity_ref.trim() : "";
     if (!ref || ref.length > 240) return { ok: false, reason: "station_ref_invalid", index: i };
     if (s.station_key == null) return { ok: false, reason: "station_key_missing", index: i };
@@ -313,5 +320,6 @@ export function stationHref({ type, ref, value }) {
   if (type === "topic") return `/topic/${enc(ref)}`;
   if (type === "post") return `/post/${enc(ref)}`;
   if (type === "video") return `/video/${enc(ref)}`;
+  if (type === "cipher") return `/codes/${enc(ref)}`;
   return null;
 }
