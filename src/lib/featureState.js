@@ -32,9 +32,10 @@ export function learnSiteFlags(flags, now = Date.now()) {
   liveLocks.flags = flags; liveLocks.at = now;
   liveLockListeners.forEach(listener => listener());
 }
-// The whole live table for a surface that lists many areas, with closedAreaFlag (src/lib/closedAreas2029.js). No request of its own.
+// The live table for a surface that lists many areas, with closedAreaFlag (src/lib/closedAreas2029.js), or the part of it that `read` picks: the
+// surface renders again only when that part changes. No request of its own.
 const subscribeLiveLocks = listener => { liveLockListeners.add(listener); return () => { liveLockListeners.delete(listener); }; };
-export const useLiveLocks = () => useSyncExternalStore(subscribeLiveLocks, () => liveLocks.flags, () => null);
+export const useLiveLocks = (read = flags => flags) => useSyncExternalStore(subscribeLiveLocks, () => read(liveLocks.flags), () => null);
 
 // hook בסיסי לשליפת דגל בודד. זהו reader בלבד; סמנטיקת-הגישה נפתרת ב-useFeatureState.
 export function useSiteFlag(flag, { pendingScope = null, enabled = true } = {}) {
@@ -134,9 +135,10 @@ export function useFeatureState(flag, { requireFlag = false, active = true, read
   // includes the history key), "locked" while it was in flight, and closed for good when the flag row did not come back, because requireFlag fails
   // closed even for the administrator. So the one person who can open everything could see Books and the Number page locked while a visitor saw them open.
   // Package 7: that is the first answer. A live row that closes the area closes it for the public everywhere at once; the administrator keeps the bypass.
-  const liveTable = useLiveLocks();
+  // Only that area's own closed row is followed here. Following the whole table rendered every gate again after each read, and the Hall's gate then
+  // asked for its flag again and took the open room off the page while it waited.
   const openToEveryone = PUBLIC_READING_RELEASE && publicReadingFeatureLock(flag).enabled === false;
-  const live = openToEveryone && liveTable?.[flag]?.enabled ? liveTable[flag] : null;
+  const live = useLiveLocks(flags => openToEveryone && flags?.[flag]?.enabled ? flags[flag] : null);
   const liveHeichal = PUBLIC_READING_RELEASE && flag === "lock_heichal" && (isAdmin || readPublic);
   const { loading, lock } = useSiteFlag(flag, { pendingScope, enabled: active && (!PUBLIC_READING_RELEASE || isAdmin || liveHeichal) && !openToEveryone });
   return useMemo(() => {
