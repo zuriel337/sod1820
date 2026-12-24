@@ -1,0 +1,100 @@
+@font-face{font-family:Rubik;src:url(../../../public/fonts/Rubik-Hebrew.woff2) format("woff2");font-weight:300 900;unicode-range:U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F;font-display:swap}
+@font-face{font-family:Rubik;src:url(../../../public/fonts/Rubik-Latin.woff2) format("woff2");font-weight:300 900;unicode-range:U+0000-00FF,U+2000-206F,U+2212;font-display:swap}
+@font-face{font-family:"Noto Sans Hebrew";src:url(../../../public/fonts/NotoSansHebrew-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Noto Sans Hebrew";src:url(../../../public/fonts/NotoSansHebrew-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+
+/* three worlds, three palettes: drafting paper, evening ridge, the seal cabinet */
+body{margin:0;--ground:#e6edf4;--ink:#132347;--soft:#46597f;--line:#b9c6d8;--card:#fff;--accent:#2b5be0;--on:#fff;background:var(--ground);color:var(--ink);font:16px/1.6 "Noto Sans Hebrew",Rubik,sans-serif;overflow-x:hidden}
+body[data-world=explode]{background:linear-gradient(rgb(43 91 224/.08) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgb(43 91 224/.08) 1px,transparent 1px) 0 0/28px 28px,var(--ground)}
+body[data-world=ridge]{--ground:#241a3a;--ink:#fff1e4;--soft:#e4c3cf;--line:#6a4a72;--card:#3a2752;--accent:#ffc85a;--on:#2a1600;background:var(--ground)}
+body[data-world=seal]{--ground:#f4f1fb;--ink:#2a1650;--soft:#5d4b84;--line:#cdc2e6;--card:#fff;--accent:#5b2bbd;--on:#fff}
+*{box-sizing:border-box}
+header,main,footer{max-width:1200px;margin-inline:auto;padding-inline:16px}
+header{padding-block:12px 4px}
+.worlds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+button,select,input{font:inherit;color:inherit}
+button{min-height:44px;min-width:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;cursor:pointer;padding:4px 14px}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.worlds button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px}
+.worlds b{font:800 22px/1.2 Rubik,sans-serif}
+.worlds span{font-size:14px;line-height:1.35}
+.words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+.words button{font-family:Rubik,sans-serif;font-weight:600;padding-inline:12px}
+main{min-height:860px}
+footer{padding-block:24px 40px;color:var(--soft);font-size:14px}
+.big{display:flex;align-items:baseline;gap:12px;margin:0;min-height:74px}
+.big output{font:800 62px/1.1 Rubik,sans-serif;font-variant-numeric:tabular-nums}
+.big span{font-size:18px;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.act{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;padding-inline:24px}
+.slide{display:flex;align-items:center;gap:10px;flex:1 1 220px;font-size:14px}
+.slide input{flex:1;min-height:44px;accent-color:var(--accent);direction:rtl}
+.ex-head,.ri-head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:12px}
+.stage{position:relative;height:560px;margin-top:8px;overflow:hidden}
+.stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}
+.tags{position:absolute;inset:0;pointer-events:none;direction:rtl}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font:600 14px/1.5 Rubik,"Noto Sans Hebrew",sans-serif;padding:1px 8px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.tag[hidden]{display:none}
+.caption{min-height:52px;margin:8px 0;text-align:center;max-width:70ch;margin-inline:auto}
+.ledger{list-style:none;padding:0;margin:8px auto;display:grid;gap:8px;max-width:760px}
+.ledger li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px;border-bottom:1px solid var(--line);padding-block:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;gap:6px;align-items:center;border-radius:8px;padding:2px 10px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.chip.c0{background:#16294f;color:#fff;font:700 20px/1.5 Rubik,sans-serif;border-color:#16294f}
+.chip.c1{border-color:#2b5be0;border-width:2px}
+.chip.c2{border-color:#c47d14;border-width:2px}
+.sum{margin-inline-start:auto;font:800 20px/1.4 Rubik,sans-serif}
+
+/* ridge */
+.ri-stage{border-radius:18px;background:linear-gradient(#2c2560 0%,#6b3f7e 34%,#c9728a 60%,#f3a873 74%,#c9728a 100%)}
+.ri-stage .tag{background:rgb(36 20 52/.88);color:#fff1e4;border-color:#8a5f86}
+.ri-stage .step.up{border-color:#ffc85a;color:#ffd98f}
+.ri-stage .step.down{border-color:#6fd6ff;color:#a5e6ff}
+.ri-stage .total{font-size:18px;background:#ffc85a;color:#2a1600;border-color:#ffc85a}
+.ri-ledger li{opacity:.55}
+.ri-ledger li.done{opacity:1}
+.to{font-size:14px;color:var(--soft)}
+.sum.up{color:#ffc85a}.sum.down{color:#8fe0ff}
+
+/* seal */
+.se-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:center;margin-top:12px}
+.se-word{font:700 34px/1.4 Rubik,sans-serif;margin:0 0 8px;min-height:96px}
+.se-word span{font-size:16px;font-weight:400;color:var(--soft)}
+.se-side .caption{text-align:start;min-height:104px;margin-inline:0}
+.over{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding-inline:12px}
+.se-wheel svg{display:block;width:100%;aspect-ratio:1;max-width:640px;margin-inline:auto}
+.ring{fill:none;stroke:var(--line);stroke-width:.8}
+.ring.thin{stroke-dasharray:1 3}
+.guide line{stroke:var(--accent);stroke-width:1;stroke-dasharray:4 4}
+.guide path{fill:none;stroke:var(--accent);stroke-width:1.4}
+.trace{fill:none;stroke:var(--accent);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}
+.other{fill:none;stroke:#e0457b;stroke-width:2.2;stroke-linejoin:round;opacity:.85}
+.start{fill:none;stroke:#e59b12;stroke-width:2.4;transform:none}
+circle.start{r:11px}
+.dots circle{fill:var(--accent)}
+.dots text{fill:#fff;font:700 10.3px Rubik,sans-serif;text-anchor:middle;dominant-baseline:central}
+.alef text{fill:var(--soft);font:500 11px Rubik,"Noto Sans Hebrew",sans-serif;text-anchor:middle;dominant-baseline:central}
+.alef text.on{fill:var(--ink);font-weight:800;font-size:14px}
+.se-h{font:800 26px/1.3 Rubik,sans-serif;margin:32px 0 0;text-align:center}
+.gallery{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gallery button{width:100%;display:flex;flex-direction:column;align-items:center;padding:10px}
+.gallery svg{width:96px;height:96px}
+.gallery circle{fill:none;stroke:currentColor;stroke-width:.6;opacity:.35}
+.gallery path{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.gallery b{font:700 18px/1.4 Rubik,sans-serif}
+
+@media(max-width:700px){
+  header,main,footer{padding-inline:12px}
+  .worlds span{display:none}
+  .words{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-block-end:6px}
+  .words button{flex:0 0 auto}
+  .big output{font-size:48px}
+  .se-grid{grid-template-columns:1fr;gap:8px}
+  .se-wheel{order:-1}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .alef text{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(forced-colors:active){button[aria-pressed=true]{outline:3px solid Highlight}}
