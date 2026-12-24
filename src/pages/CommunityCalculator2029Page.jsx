@@ -1,5 +1,6 @@
 import { buildCalculatorSavedEntity, matchingSavedCalculatorPhrase } from "../lib/research/calculatorSavedEntity2029.js";
 import { MethodSymbol } from "../components/gematria2029/RoyalMethods2029.jsx";
+import TakeApartEntry2029 from "../components/gematria2029/TakeApartEntry2029.jsx";
 import React, { createContext, lazy, Suspense, useContext, useEffect, useMemo, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import CommunityCalculatorPage from "./CommunityCalculatorPage.jsx";
@@ -88,6 +89,7 @@ function MethodResults({ expression, result, selectedMethod, onSelect, compariso
         </div>;
       })}
     </div>
+    {rows.length ? <TakeApartEntry2029 expression={expression} methodKey={(selected ?? rows[0]).key} /> : null}
   </section>;
 }
 
