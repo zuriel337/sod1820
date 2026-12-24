@@ -13,8 +13,8 @@ if (admitted.ok !== true || admitted.claims?.length) trace.push({ msgId, step: "
 - `admitMessage` מגיע מ־`src/lib/research/gematriaIntake2029.js`. נדרש bundle כמו זה של `expression-extract`, עם בדיקת זהות למקור.
 - לתגובות: `ins` של תגובה נשמר פרטי, והשער ידחה אותו. זו ההתנהגות הרצויה.
 
-**`wa-process`, `wa-webhook`** · להעביר ל־`wa_add_word` גם `p_value` ו־`p_method` כשנכתבו בהודעה. בלעדיהם הקריאה ממשיכה לעבוד והשיטה נשארת ריקה.
+**`wa-process`, `wa-webhook`** · להעביר ל־`wa_add_word` גם `p_value` ו־`p_method` כשנכתבו בהודעה. בלעדיהם הקריאה ממשיכה לעבוד, והמילה ממתינה בלי שיטה ואינה מתפרסמת.
 
-**`src/lib/supabaseApi2029.js`** · `adminReviewWord(id, action, method, value)` ו־`adminAddWord(phrase, vals, method, value)`. תשובה שמתחילה ב־`method_check:` צריכה להופיע למנהל כסיבה, לא כהצלחה.
+**`src/lib/supabaseApi2029.js`** · `adminReviewWord(id, action, method, value)` ו־`adminAddWord(phrase, vals, method, value)`. תשובה שמתחילה ב־`method_check:`, ותשובת `method_missing`, צריכות להופיע למנהל כסיבה ולבקש שיטה, לא כהצלחה. לפני החיבור הזה מנהל יכול לאשר רק מילה שהשיטה שלה כבר רשומה.
 
 `expression-extract`: `analysisFlow.js` השתנה (קריאת שיטה שנכתבה אחרי המספר). הפונקציה החיה לא תשתנה עד בנייה ופריסה נפרדות.
