@@ -8,7 +8,7 @@ import { CLOSURE_BOARD } from "../../lib/admin2029/closureBoard2029.js";
 import { WORK_BUCKETS, boardSummary, freezeState, workClosure } from "../../lib/admin2029/closure2029.js";
 import { getSystemHealth } from "../../lib/visits.js";
 import { serviceEvidence } from "../../lib/admin2029/serviceEvidence2029.js";
-import { publicReleaseLock } from "../../lib/featureState.js";
+import { publicReleaseLock } from "../../lib/closedAreas2029.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 // Open work from the existing admin-only reader of the work log (get_work_log_current checks role=admin in its body); columns and

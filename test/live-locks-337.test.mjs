@@ -17,8 +17,8 @@ await writeFile(join(scratch, "supabase.js"), "export const getSiteFlags = optio
 await build({
   stdin: { contents: `
     import React from "react";
-    import { useFeatureState, learnSiteFlags, publicReleaseLock } from "./src/lib/featureState.js";
-    import { closedAreaFlag } from "./src/lib/closedAreas2029.js";
+    import { useFeatureState, learnSiteFlags } from "./src/lib/featureState.js";
+    import { closedAreaFlag, publicReleaseLock } from "./src/lib/closedAreas2029.js";
     import { razielSiteLinkState } from "./src/lib/research/razielSessionRequest2029.js";
     export { learnSiteFlags, publicReleaseLock, closedAreaFlag, razielSiteLinkState, useFeatureState, React };
     export { createRoot } from "react-dom/client";
@@ -113,6 +113,17 @@ test("what the release keeps closed is not opened by a row alone", async () => {
     assert.equal(m.publicReleaseLock(flag, { enabled: false, mode: "all" }).enabled, true, flag);
   assert.equal(m.publicReleaseLock("lock_heichal", null).enabled, true);
   assert.equal(m.publicReleaseLock("lock_heichal", { enabled: false, mode: null }).enabled, false);
+});
+
+test("the admin center's answer and the page's answer are the same, for every open area and every row", async () => {
+  for (const flag of OPEN) for (const enabled of [true, false]) for (const mode of ["all", "anon", null]) {
+    const m = await fresh(); globalThis.__read = async () => ({});
+    const page = await mount(m, [[flag, {}]], "visitor"), table = row(flag, enabled, mode);
+    m.learnSiteFlags(table); await settle();
+    assert.equal(m.publicReleaseLock(flag, table[flag]).enabled, page.seen[flag].enabled, `${flag} ${enabled} ${mode}`);
+    assert.equal(m.publicReleaseLock(flag, table[flag]).mode, page.seen[flag].mode, `${flag} ${enabled} ${mode}`);
+    await page.end();
+  }
 });
 
 const app = readFileSync(join(root, "src/App2029.jsx"), "utf8");
