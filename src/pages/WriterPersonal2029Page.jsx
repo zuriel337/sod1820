@@ -89,7 +89,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
   const writer = data.writer || { state: "unavailable" };
   const communityHref = user?.id ? communityPersonHref(`user:${user.id}`) : null;
   // The personal-area look (personalLook2029.css) warms the secondary text and gold inside the reused inline modules too; the canonical value is the fallback.
-  const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: `var(--pa29-muted, ${P.inkSoft})`, line: P.border, acc: P.accentText, accBg: P.accentBtn, onAcc: P.onAccent,
+  const T = { bg: P.pageBg, card: P.card, ink: P.ink, sub: `var(--pa29-muted, ${P.inkSoft})`, line: P.border, acc: P.accentText, accBg: P.accentBtn, onAcc: P.onAccentBtn,
     accSoft: P.cardSoft, gold: `var(--pa29-gold-ink, ${P.brandGold})`, goldSoft: P.cardSoft };
   const setActive = (next, payload) => navigate(writerPersonalHref(next, { returnTo: returnHref, dm: payload?.dm }));
   const goto = (href) => { if (typeof href === "string" && href.startsWith("/") && !href.startsWith("//")) navigate(href); };
@@ -135,7 +135,7 @@ function WriterPersonalController2029({ module, user, authLoading }) {
         {writer.publicVisible ? <a className="pc-open" href={writer.href}>בחירת כתבים והקדמה בדף שלי</a> : null}
       </> : null}
       {selected === "profile" ? <>
-        <ProfileSettings key={user.id} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: `var(--pa29-muted, ${P.inkSoft})`, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccent }} onDone={()=>reload(true)} showSignOut onSignOut={()=>navigate(returnHref||"/")} />
+        <ProfileSettings key={user.id} t={{ fieldBg: P.cardSoft, ink: P.ink, line: P.border, sub: `var(--pa29-muted, ${P.inkSoft})`, acc: P.accentText, danger: P.dangerText, btnBg: P.accentBtn, btnText: P.onAccentBtn }} onDone={()=>reload(true)} showSignOut onSignOut={()=>navigate(returnHref||"/")} />
         {writer.state === "ready" ? <WriterPublicPortrait2029 principalKey={user.id} accountAvatar={data.accountAvatar} publicAvatar={writer.avatar} state={mutation} onRetry={reload}
           onApply={() => mutate("portrait", { enabled: true })} onHide={() => mutate("portrait", { enabled: false })} />
           : <a className="pc-open" href={writerPersonalHref("public-page", { returnTo: returnHref })}>פתיחת הדף הציבורי שלי</a>}

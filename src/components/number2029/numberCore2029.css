@@ -752,8 +752,8 @@
   justify-content:flex-end;
 }
 .sod29-number-core2029-foot button.primary{
-  background:var(--s29-accent);
-  color:var(--s29-on-accent,#120d04);
+  background:var(--s29-accent-btn);
+  color:var(--s29-on-accent-btn);
   border-color:transparent;
 }
 @keyframes sod29-core-heart{
@@ -1139,8 +1139,8 @@
   background:color-mix(in srgb,var(--s29-panel) 90%,transparent);
 }
 .sod29-number-dashboard-actions button.primary{
-  background:color-mix(in srgb,var(--s29-accent) 85%,#10234d);
-  color:var(--s29-on-accent,#fff);
+  background:var(--s29-accent-btn);
+  color:var(--s29-on-accent-btn);
 }
 .sod29-number-dashboard-method-deck{
   margin-top:2px;
@@ -1830,7 +1830,7 @@
   border:1px solid color-mix(in srgb,var(--s29-accent) 52%,var(--s29-line));
   border-radius:999px;
   background:var(--s29-accent-btn);
-  color:var(--s29-on-accent);
+  color:var(--s29-on-accent-btn);
   font:inherit;
   font-size:var(--sod29-number-ui,14px);
   font-weight:900;
@@ -2498,7 +2498,7 @@
 }
 .sod29-number-v10-stage-actions button.primary{
   background:var(--s29-accent-btn);
-  color:var(--s29-on-accent);
+  color:var(--s29-on-accent-btn);
 }
 .sod29-number-v10-premium-ready{
   display:flex;

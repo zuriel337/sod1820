@@ -212,7 +212,7 @@
  & .is-page .sod29-number-v10-life-seal{position:absolute!important;bottom:6px;right:0;transform:scale(.78);transform-origin:right bottom}
  & .is-page .sod29-number-v10-expression-line{max-width:calc(100% - 116px);justify-content:center;min-height:60px}
  & .is-page .sod29-number-v10-stage-actions button[title^="ניתוח"] svg{width:26px;height:26px;color:#bb72ed;vertical-align:middle}
- & :is(.sod29-number-page,.sod29-calcpro,.hall-lab) :is(button,a.r29-btn,input):not(.sod29-number-root-open,.sod29-number-v10-life-seal,[aria-pressed=true],.is-active,.is-primary,.rf-ai-header,.rf-bio-link,:where(.rf-number .sod29-number-focus-ribbon button)){background-color:var(--panel)!important;border-color:var(--line)!important;color:var(--fg)!important}
+ & :is(.sod29-number-page,.sod29-calcpro,.hall-lab) :is(button,a.r29-btn,input):not(.sod29-number-root-open,.sod29-number-v10-life-seal,[aria-pressed=true],.is-active,.is-primary,.primary,.rf-ai-header,.rf-bio-link,:where(.rf-number .sod29-number-focus-ribbon button)){background-color:var(--panel)!important;border-color:var(--line)!important;color:var(--fg)!important}
  & .sod29-number-hero-bar{margin-bottom:0!important;padding:0!important;gap:4px!important}
  & .sod29-number-hero-bar :is(button,a){font:450 13px Rubik!important;min-height:44px;padding-inline:7px!important}
  @media(max-width:1050px){
@@ -336,7 +336,7 @@
  & .sod29-frame-panel-body .sod29-palace .sod29-palace-option{padding-inline:4px!important}
  & .hall-lab .r29-btn-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(82px,1fr));gap:5px;margin-bottom:5px}
  & .hall-lab .r29-btn-group .r29-btn{font:500 14px Rubik;min-width:0!important;min-inline-size:0;padding-inline:3px}
- & .sod29-number-page .sod29-number-v10-search button[type=submit]{background:var(--s29-accent)!important;color:var(--s29-on-accent)!important}
+ & .sod29-number-page .sod29-number-v10-search button[type=submit]{background:var(--s29-accent-btn)!important;color:var(--s29-on-accent-btn)!important}
  & .is-page .stats{min-height:45px}
  & .sod29-number-page .sod29-number-v10-root-line .sod29-number-value{font-size:clamp(18px,calc(36vw / var(--sod29-number-digits)),64px)!important}
  & .is-page .sod29-number-v10-identity .sod29-number-v10-expression-line{max-width:calc(100% - 122px)}
@@ -514,7 +514,7 @@
  & .sod29-site-search-input[data-invalid]{border-color:var(--s29-danger,currentColor)}
  & .sod29-site-search-input input[type=search]::placeholder{text-align:start}
  & .sod29-site-search-input input[type=search]{outline:none!important;background:none!important;border:0!important;box-shadow:none!important;padding-inline:13px 2px}
- & .sod29-site-search-input button[type=submit]{min-width:68px;color:var(--s29-on-accent,#fff);padding-inline:15px;font-weight:600}
+ & .sod29-site-search-input button[type=submit]{min-width:68px;color:var(--s29-on-accent-btn);padding-inline:15px;font-weight:600}
  & .sod29-site-search-input button[type=button]{background:none;border:0;color:var(--weak);font-size:20px}
  & .sod29-site-search-filters{gap:3px 5px;justify-content:flex-start}
  & .sod29-site-search-filters button.r29-chip{

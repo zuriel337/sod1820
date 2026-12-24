@@ -22,6 +22,10 @@ const MATRIX_HIGHLIGHTS = Object.freeze({
   ].map(Object.freeze)),
 });
 
+// The main action of a screen (ZURIEL 24.12.2026): one gold in Day, Parchment and Night, with one dark ink on it. It replaces the blue fill of Design V2 §14.2.
+// A chosen tab, switch or checkbox stays on `accent`, so an action and a state never look the same. Text on this fill uses onAccentBtn, never onAccent.
+const PRIMARY_FILL = "linear-gradient(180deg, #FFE3A0, #F2C868 46%, #D9A441)", PRIMARY_INK = "#1A1440";
+
 // Royal projection: same semantic roles in Day, Parchment and Night.
 // royalGround / royalGold / onRoyalGold (ZURIEL 23.12.2026): the night blue and the lamp gold of the royal books, shared by any royal room.
 // The ground is a room's own sky, not the page surface (pageBg); the gold is the light on it, not the Crown (brandGold); text on that gold uses onRoyalGold.
@@ -46,8 +50,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     accentDiscovery: "#086C70",
     accentDim: "#647797",
     heroNum: "#2454B8",
-    accentBtn: "linear-gradient(135deg, #315DD5, #2454B8)",
+    accentBtn: PRIMARY_FILL,
     onAccent: "#FFFFFF",
+    onAccentBtn: PRIMARY_INK,
     glow: "rgba(49,93,213,0.10)",
     focusRing: "#086C70",
     warmAccent: "#80601D",
@@ -78,8 +83,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     accentDiscovery: "#176965",
     accentDim: "#76694F",
     heroNum: "#284E9F",
-    accentBtn: "linear-gradient(135deg, #315DD5, #284E9F)",
+    accentBtn: PRIMARY_FILL,
     onAccent: "#FFFFFF",
+    onAccentBtn: PRIMARY_INK,
     glow: "rgba(40,78,159,0.10)",
     focusRing: "#176965",
     warmAccent: "#80601D",
@@ -116,8 +122,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     accentDiscovery: "#69DED7",
     accentDim: "#BCA57F",
     heroNum: "#F6E27A",
-    accentBtn: "linear-gradient(135deg, #3A6BEE, #2858DE)",  // ZURIEL 19.11.2026 (Design V2 §14.2, §14.9): a stronger royal blue for primary actions at Night; white text >= 4.5:1 on both stops
+    accentBtn: PRIMARY_FILL,
     onAccent: "#FFFFFF",
+    onAccentBtn: PRIMARY_INK,
     glow: "rgba(49,93,213,0.28)",
     focusRing: "#69DED7",
     warmAccent: "#DEBD77",

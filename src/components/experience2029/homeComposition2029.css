@@ -15,7 +15,7 @@
   border: 1px solid var(--s29-line); background: var(--s29-panel); color: var(--s29-accent-text);
   font: 500 15px var(--s29-font-ui); cursor: pointer; white-space: nowrap;
 }
-.h29-btn.is-primary { background: var(--s29-accent-btn); border-color: transparent; color: var(--s29-on-accent); }
+.h29-btn.is-primary { background: var(--s29-accent-btn); border-color: transparent; color: var(--s29-on-accent-btn); }
 .h29-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
 .h29-hero {

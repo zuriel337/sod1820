@@ -179,7 +179,7 @@
 .sod29-lw-btn.is-primary{
   border-color:var(--s29-line-strong);
   background:var(--s29-accent-btn);
-  color:var(--s29-on-accent);
+  color:var(--s29-on-accent-btn);
   box-shadow:0 10px 24px color-mix(in srgb,var(--s29-glow) 32%,transparent);
 }
 .sod29-lw-summits-head{
