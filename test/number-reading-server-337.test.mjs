@@ -12,6 +12,7 @@ import { NAME_READING_CONTRACT, nameReadingBudgetKey } from "../supabase/functio
 import {
   NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_SURFACE, NUMBER_READING_LIMITS, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES,
   NUMBER_READING_CUT_NOTE, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
+  cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE,
 } from "../supabase/functions/_shared/numberReading.js";
 import { buildAiFacts } from "../src/lib/aiAnalysis.js";
 
@@ -87,7 +88,11 @@ globalThis.fetch = async (input, init = {}) => {
   }
   if (url.includes("/rpc/fn_method_profile")) { world.rpcCalls.push(["profile", body.p_phrase]); return jsonResponse(world.profiles[body.p_phrase] ?? profileRows(156)); }
   if (url.includes("/rpc/fn_number_lookup")) { world.rpcCalls.push(["lookup", body.p_value, url]); return jsonResponse(world.lookupRows[body.p_value] ?? world.lookupRows.default ?? []); }
-  if (url.includes("/rpc/metatron_context")) { world.metatron += 1; return jsonResponse({}); }
+  if (url.includes("/rpc/metatron_context")) { world.metatron += 1; return jsonResponse(world.context || {}); }
+  if (url.includes("/rest/v1/gematria_words")) {
+    world.countReads.push(url);
+    return new Response("[]", { status: world.phraseCount === null ? 500 : 206, headers: world.phraseCount === null ? {} : { "content-range": `0-0/${world.phraseCount}` } });
+  }
   if (url.includes("/rest/v1/ai_token_log")) { world.tokenRows.push(body); return jsonResponse([{ id: world.tokenRows.length }]); }
   if (url.includes("/rpc/op_trace_")) return jsonResponse({ trace_id: "00000000-0000-4000-8000-000000000001", root_span_id: "00000000-0000-4000-8000-000000000002" });
   if (url.includes("generativelanguage.googleapis.com")) {
@@ -116,7 +121,7 @@ test.before(async () => {
 test.after(() => { globalThis.fetch = realFetch; });
 
 const reset = (patch = {}) => {
-  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0,
+  Object.assign(world, { nameRpc:null, noHold:false, lostReply:false, pending:new Map(), gate: null, gateCalls: [], rpcCalls: [], models: [], modelBodies: [], tokenRows: [], metatron: 0, context: null, phraseCount: 49, countReads: [],
     lookupRows: { default: lookup("כוס יין", "מי ימלוך", "ליקוי", "יוסף", "המלכה ליהוה") }, profiles: {}, sim: false, usage: new Map(), quotaChecks: [], authUser: null, role: "user", serviceBudget: null, budgetHolds: [], budgetSettles: [] }, patch);
 };
 // The platform sets cf-connecting-ip on every request (live logs, 6,170/6,170); a test passes null to simulate its absence.
@@ -357,4 +362,61 @@ test("the name reading is untouched by this package: its prompts and its answer 
   assert.equal(res.error, undefined);
   assert.equal(res.engine, "claude");
   assert.match(world.modelBodies[0].system, /השתמש רק בביטויים שסופקו, בציטוט מדויק, ואל תמציא ביטויים\. אם אין ביניהם חוט ברור/);
+});
+
+// ── Answer quality (ZURIEL 24.12.2026): the live acceptance found a count frozen in an old definition, definitions of other numbers, and raw headings / foreign letters ──
+const DEFS = [
+  { content: "הגדרת צוריאל — הגאולה = 50 (רגיל). «גאולה» לבדה = 45." },
+  { content: "הגדרת צוריאל — עוגן 376:\nעובדה: שלום=376 (רגיל). במאגר 46 ביטויים מאומתים בערך 376.\nכלל-הצגה: 376 הוא צומת." },
+];
+
+test("context of one number: only its own definitions, no count frozen in a text, the live count of the number page", () => {
+  const text = numberContextFacts({ canonical: { definitions: DEFS, convergences: [{ value: 376, group_size: 48 }], graph: [{ label: "376", type: "number" }, { label: "שלום ↔ Peace", type: "language_bridge" }] } }, 376, 49);
+  assert.match(text, /ספירת המאגר \(חיה\): 49 ביטויים מאומתים שפורסמו וערכם הרגיל 376\./);
+  assert.match(text, /שלום=376 \(רגיל\)\./);
+  assert.match(text, /כלל-הצגה: 376 הוא צומת\./);
+  assert.match(text, /קשרים בעץ: שלום ↔ Peace/);
+  assert.doesNotMatch(text, /46|48|הגאולה|language_bridge/);
+  assert.equal(numberContextFacts({ canonical: { definitions: DEFS } }, 37, null), "", "37 is not 376, and an unread count is not stated");
+  assert.match(numberContextFacts(null, 7, 0), /אין עדיין ביטוי מאומת שפורסם וערכו הרגיל 7\./);
+});
+
+test("the shown text: plain Hebrew paragraphs; a sentence with a foreign letter, an unsupplied number or a statement about the reader is dropped whole", () => {
+  const raw = "# 376 — צומת\n\n## המשמעות\n\n**שלום** הוא ערך מאומת. המספר מזמין להת\u10D7ות אחריו.\n\n- צ = 90\n---\nבדרך זו אתה משיח-פוטנציאלי. כאשר אתה מתקרב, אתה מוצא את משיח ישראל. Peace הוא גשר לשפה אחרת.";
+  assert.equal(cleanNumberReading(raw, { supplied: "שלום ↔ Peace" }), "שלום הוא ערך מאומת.\n\nצ = 90\n\nכאשר אתה מתקרב, אתה מוצא את משיח ישראל. Peace הוא גשר לשפה אחרת.");
+  assert.equal(cleanNumberReading("זה 376. וזה 999 מומצא. והסוף טוב.", { blocked: (s) => s.includes("999") }), "זה 376. והסוף טוב.");
+  assert.equal(cleanNumberReading("נون נון נון נון נון. טוב."), null, "too little is left");
+  assert.equal(cleanNumberReading("כתיב עם \u05E9\u05B8\u05C1לום מנוקד. וגם \"מרכאות\", ו־376!"), "כתיב עם \u05E9\u05B8\u05C1לום מנוקד. וגם \"מרכאות\", ו־376!", "vowel points are Hebrew");
+});
+
+test("handler: the prompt carries the live count and this number's definitions only, and the reader gets the cleaned text from one model call", async () => {
+  reset({ sim: true, context: { rules: "כלל חי", canonical: { definitions: DEFS } }, models: [{ text: `# כותרת\n\n${FULL}\n\nהמספר גם רומז ל־999 דברים. ובדרך זו אתה משיח.` }] });
+  const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.61" });
+  assert.equal(res.analysis, FULL);
+  assert.equal(world.modelBodies.length, 1, "a repaired sentence does not cost a second model call");
+  assert.match(world.countReads[0], /ragil=eq\.376&is_verified=eq\.true&is_published=eq\.true/);
+  const prompt = world.modelBodies[0].messages[0].content, system = JSON.stringify(world.modelBodies[0].system);
+  assert.match(prompt, /49 ביטויים מאומתים/);
+  assert.doesNotMatch(prompt, /46 ביטויים|הגאולה = 50/);
+  assert.match(system, /סגנון חובה לניתוח מספר/);
+  assert.match(system, /כלל חי/, "the live system rules still apply");
+  assert.ok(NUMBER_READING_STYLE.length < 900);
+});
+
+test("handler: an answer that breaks the rules twice is not shown, no stock sentence replaces it, and no unit is spent", async () => {
+  const bad = "המספר רומז ל־999 דברים. והוא גם 888 ועוד 777.";
+  reset({ sim: true, models: [{ text: bad }, { text: bad }] });
+  const res = await call(numBody(), { "cf-connecting-ip": "203.0.113.62" });
+  assert.deepEqual([res.analysis, res.error], [null, "truncated"]);
+  assert.equal(world.modelBodies.length, 2);
+  assert.equal(world.tokenRows.length, 2, "both calls stay in the cost log");
+  assert.equal(world.usage.get("v:v-n1~num:n") || 0, 0);
+  reset({ sim: true, models: [{ text: bad }, { text: FULL }] });
+  assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.63" })).analysis, FULL, "the second attempt can still succeed");
+});
+
+test("handler: a failed count read says nothing about a count and does not stop the reading", async () => {
+  reset({ sim: true, phraseCount: null, models: [{ text: FULL }] });
+  assert.equal((await call(numBody(), { "cf-connecting-ip": "203.0.113.64" })).analysis, FULL);
+  assert.doesNotMatch(world.modelBodies[0].messages[0].content, /ספירת המאגר/);
 });
