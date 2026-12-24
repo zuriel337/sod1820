@@ -28,8 +28,8 @@ export default function IntegratedPreview2029Page() {
       </section>
 
       <section className="integrated-preview__connection" aria-label="עומק החיבור 787">
-        <div><p className="integrated-preview__eyebrow">סיפור המטוס · קריאת צוריאל</p><h2>787 · השנה, החג וההודיה</h2></div>
-        <p>לפי קריאת צוריאל, העומק נוצר מהמפגש בין השנה המסוימת, חג השמחה וסיפור ההצלה: הביטויים מאירים אותו מכמה רבדים.</p>
+        <div><p className="integrated-preview__eyebrow">סיפור המטוס · קריאת המערכת</p><h2>787 · השנה, החג וההודיה</h2></div>
+        <p>לפי קריאת המערכת, העומק נוצר מהמפגש בין השנה המסוימת, חג השמחה וסיפור ההצלה: הביטויים מאירים אותו מכמה רבדים.</p>
         <div className="integrated-preview__layers">
           <div><strong>תשפ״ז</strong><span>השנה · 787</span></div>
           <div><strong>ושמחת בחגך</strong><span>החג והשמחה · 787</span></div>

@@ -1,5 +1,6 @@
 import { contributorHref } from "../supabase.js";
 import { getPublicResearchClient } from "./researchViewMode.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const PAGE_READ_SIZE = 100;
@@ -47,7 +48,7 @@ export function buildWorldPublicPeopleIndex(rows = []) {
       id: clean(row.id),
       slug: clean(row.slug),
       code: clean(row.code) || null,
-      displayName: clean(row.display_name),
+      displayName: publicSpeakerName(clean(row.display_name)),
       role: clean(row.role) || "חוקר וכותב",
       avatar: publicAvatar(row),
       updatedAt: row.updated_at || row.created_at || null,

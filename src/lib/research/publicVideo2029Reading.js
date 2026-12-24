@@ -6,6 +6,7 @@ import { hasSuppressedPublicPostTag, publicPostOnlyFilter } from "./publicPostBo
 import { publicNowMediaHref } from "./systemFeedPublicSources2029.js";
 import { isMeaningfulTitle } from "../orGeulaSourceTitle2029.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const clean = value => stripHtml(String(value || "")).trim();
 const validTime = value => Number.isFinite(Date.parse(value || ""));
@@ -98,7 +99,7 @@ export async function fetchPublicVideo2029(assetId, { readRows = readPublicVideo
     // #1448: a URL or placeholder seo_title ("https://youtu", "🙏") is not a title; the caption is read instead.
     sourceTitle = isMeaningfulTitle(source.seo_title) ? source.seo_title : source.text || source.seo_title;
     sourceMedia = source.image_url; sourceTime = source.created_at;
-    credit = clean(source.credit); author = clean(source.speaker);
+    credit = publicCreditName(clean(source.credit)); author = publicCreditName(clean(source.speaker));
   } else if (kind === "home_video") {
     source = await readSource();
     if (!source || String(source.id) !== id || source.is_active !== true) return null;

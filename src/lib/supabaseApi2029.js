@@ -4,6 +4,7 @@ import { isReadable } from './nameMask.js';
 import { stripHtml } from './format.js';
 import { postCategoryFilterNames } from './postCategoryIdentity.js';
 import supabase, { SUPABASE_URL, logActivity, subscribeEmail } from "./supabase.js";
+import { publicCreditName } from "./publicIdentity.js";
 
 // The rest of the database API (admin, research, statistics, AI), moved unchanged from ./supabase.js (SHELL_WEIGHT_REDUCTION_20261118):
 // ./supabase.js keeps the shared client and the reads every page needs; this module re-exports it, so a file that needs both imports
@@ -72,7 +73,7 @@ export async function getCategoryVideos(category = "וידאו", { limit = 60 } 
       video_url: r.video_url || null,
       poster_url: r.poster_url || (r.yt ? `https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg` : null),
       uploaded_at: r.uploaded_at || null,
-      author: r.author || null,
+      author: publicCreditName(r.author) || null,
       featured: false, pinned: false, cipher_slug: null,
       is_cipher: !!r.is_cipher,
       post_only: !!r.post_only,
@@ -96,7 +97,7 @@ export async function getRealityVideos({ limit = 40 } = {}) {
       video_url: r.video_url || null,
       poster_url: r.poster_url || (r.yt ? `https://i.ytimg.com/vi/${r.yt}/hqdefault.jpg` : null),
       uploaded_at: r.uploaded_at || null,
-      author: r.author || null,
+      author: publicCreditName(r.author) || null,
       featured: false, pinned: false, cipher_slug: null,
       is_cipher: !!r.is_cipher,
       post_only: !!r.post_only,

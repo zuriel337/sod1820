@@ -1,4 +1,5 @@
 import { supabase } from "../supabase.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 
 // "Online now" — a heartbeat, not a realtime socket channel. A signed-in member
 // pings while this page is open and visible; a member counts as online for ~2
@@ -27,7 +28,7 @@ export function normalizeCommunityPresence(data) {
       || (typeof item.username === "string" && item.username.trim()) || "";
     if (!name) continue;
     seen.add(id);
-    people.push({ id, name, avatarUrl: typeof item.avatar_url === "string" ? item.avatar_url : null });
+    people.push({ id, name: publicSpeakerName(name), avatarUrl: typeof item.avatar_url === "string" ? item.avatar_url : null });
   }
   return people;
 }

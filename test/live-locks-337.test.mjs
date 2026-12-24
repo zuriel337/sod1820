@@ -151,8 +151,11 @@ test("Raziel and the site search follow the same live table", async () => {
   m.learnSiteFlags({ ...row("lock_world", true), ...row("lock_books", false) });
   assert.equal(m.razielSiteLinkState({ href: "/world" }), "closed"); assert.equal(m.razielSiteLinkState({ href: "/books" }), "open");
   m.learnSiteFlags(row("lock_world", false)); assert.equal(m.razielSiteLinkState({ href: "/world" }), "open");
-  const search = readFileSync(join(root, "src/components/experience2029/SiteSearch2029.jsx"), "utf8");
-  assert.match(search, /closedAreaFlag\(href, locks\) === null/); assert.match(search, /\.filter\(item => offered\(item\.href\)\), \[/); assert.match(search, /offered\("\/world"\) \?/);
+  // The one search of the site (package 17): the header panel, the Home field and the Hall field read their results from this hook.
+  const results = readFileSync(join(root, "src/components/experience2029/useSiteSearch2029.js"), "utf8"), search = readFileSync(join(root, "src/components/experience2029/SiteSearch2029.jsx"), "utf8");
+  assert.match(results, /closedAreaFlag\(href, locks\) === null/); assert.match(results, /\.filter\(item => offered\(item\.href\)\);/);
+  assert.match(results, /HALL\.test\(href\) && publicReleaseLock\("lock_heichal", locks\?\.lock_heichal\)\.enabled/); assert.equal(search.match(/useSiteSearch2029\(query/g).length, 2);
+  assert.match(search, /offered\("\/world"\) \?/);
 });
 
 test("the admin center lists the same flags the screens ask for, through the same rule", () => {
