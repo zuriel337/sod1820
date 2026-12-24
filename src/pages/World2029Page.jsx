@@ -9,7 +9,7 @@ import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.js
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
 import WorldReadingSelection2029 from "../components/research/WorldReadingSelection2029.jsx";
-import { NumbersInPlace2029, ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
+import { NumberLink2029, NumbersInPlace2029, ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
 import { PUBLIC_READING_RELEASE, publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
@@ -1546,8 +1546,8 @@ function LiveWorldLanding({ research, shell, context }) {
       {goldenJourneySection}
       <section className="sod29-home-review-entry sod29-world-journey-doors" id="world-journey-entry" aria-label="להמשיך למסע">
         <h2>מסעות מחקר</h2>
-        <div className="sod29-actions"><Link className="sod29-action primary"
-          to={numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" })}>878 · לתוך המילוי של משיח</Link></div>
+        <div className="sod29-actions"><NumberLink2029 className="sod29-action primary"
+          value={878} phrase="משיח" method="מילוי">878 · לתוך המילוי של משיח</NumberLink2029></div>
         <details><summary>אפשרויות המסע</summary>
           <p>אפשר לשמור נקודות ורצף ביניהן. אפשר לבחור מספר או ביטוי אחר דרך ״חיפוש בעולם״. המסע הערוך של 878 עדיין בבנייה. מסע החיים הוא מרחב אישי ופרטי.</p>
         </details>

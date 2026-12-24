@@ -46,3 +46,18 @@ test("no competing window: the controls and the pages only call the shell's numb
   assert.doesNotMatch(source, /role="dialog"|createPortal|PanelShell/);
   for (const page of ["Topic", "World", "Gallery"]) assert.match(readFileSync(new URL(`../src/pages/${page}2029Page.jsx`, import.meta.url), "utf8"), /<NumbersInPlace2029/);
 });
+
+test("878 opens the Number window from both World entries, and the window itself leads on to the page, the World and the research", () => {
+  const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
+  for (const file of ["src/components/research/WorldRealm2029.jsx", "src/pages/World2029Page.jsx"])
+    assert.match(read(file), /<NumberLink2029[^>]*value=\{878\} phrase="משיח" method="מילוי"/, file);
+  const page = read("src/pages/CalculatorPro2029Page.jsx"), actions = read("src/components/experience2029/ResearchActions2029.jsx");
+  assert.match(page, /onward=\{quick && canonicalSelection/);
+  assert.match(page, /data-action-id="number\.window\.page" onClick=\{\(\) => openNumber\(\)\}/);
+  assert.match(page, /data-action-id="number\.window\.world" onClick=\{openWorld\}/);
+  assert.match(page, /shell\.go\?\.\("\/world\?focus=context"/);
+  assert.match(actions, /research\.addToResearch/);
+  const topic = read("src/pages/Topic2029Page.jsx");
+  assert.match(topic, /resolved\.status === "needs_method" && !fromSource && shell\.openNumber\) \{\s*shell\.openNumber/); // no method in the source: open the expression, attribute none
+  assert.match(read("src/components/research/WorldAccess2029.jsx"), /family === "number" && item\.title \? <GemValue2029/);
+});

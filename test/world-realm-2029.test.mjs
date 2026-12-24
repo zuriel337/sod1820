@@ -24,8 +24,8 @@ test("a series shows its recorded name and numbers only; its unverified reading 
   assert.doesNotMatch(read("src/lib/research/worldRealm2029.js"), /select\([^)]*(narrative|related_phrases|reading_rule)/);
 });
 
-test("a topic is a gate only with stored pictures, and carries its own number", () => {
-  assert.deepEqual(realmTopics2029([{ slug: "a", title: "358 — משיח", numbers: [358], image_ids: ["1", "1"] }, { slug: "b", title: "16 — ציר", numbers: [], image_ids: ["1", "2"] }, { slug: "c", title: "ריק", image_ids: [] }]),
+test("a topic is a gate only with pictures the reader may see, ordered by them, and carries its own number", () => {
+  assert.deepEqual(realmTopics2029([{ slug: "a", title: "358 — משיח", numbers: [358], image_ids: ["1", "1"] }, { slug: "b", title: "16 — ציר", numbers: [], image_ids: ["1", "2"] }, { slug: "c", title: "ריק", image_ids: [] }, { slug: "d", title: "1820 — קוד", numbers: [1820], image_ids: ["7", "8", "9"] }], new Set(["1", "2"])),
     [{ slug: "b", value: null, name: "ציר", count: 2 }, { slug: "a", value: 358, name: "משיח", count: 1 }]);
 });
 
@@ -45,6 +45,7 @@ test("the rooms own no store, write, engine or journey: every door is an address
   assert.match(view, /נהר 14, מועמד/); assert.match(view, /נהר הלוטו, מועמד/);
   assert.equal(TIME_DISCOVERIES.filter((item) => item.value === 787)[0].phrase, "השבעתי");
   assert.ok(numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" }));
+  assert.match(view, /m\.getCollectiveCount\("number", row\.entity_ref\)/); // the canonical count, never the ranking's own
 });
 
 test("the World loads its rooms only on the opening view and only on demand", () => {

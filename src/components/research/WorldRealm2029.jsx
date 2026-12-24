@@ -8,7 +8,7 @@ import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand202
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { COLLECTIVE_READ_ADMITTED_2029, loadWorldRealm2029 } from "../../lib/research/worldRealm2029.js";
 import { TIME_DISCOVERIES } from "../../lib/research/timeDiscoveries2029.js";
-import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
+import { NumberLink2029 } from "./ResearchNumbers2029.jsx";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { communityStreamHref } from "../../lib/community/communityStreamLocation2029.js";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
@@ -35,7 +35,11 @@ const readArrivals = () => import("../../lib/research/worldGroupSource.js").then
   .then((items) => items.filter((item) => item.fullText && communityStreamHref(item)).slice(0, 2));
 // "נחקר": כמה חוקרים שונים נגעו במספר. הקורא הקיים מחזיר רק מספר שלושה חוקרים ומעלה, בלי שמות.
 // הוא סורק את כל האוספים (2.3 שניות במסד, 23.12.2026), ולכן נקרא רק בלחיצה ולא בכל כניסה לעולם.
-const readResearched = () => import("../../lib/supabaseApi2029.js").then((m) => m.getTopCollective(3, 5));
+const readResearched = () => import("../../lib/supabaseApi2029.js").then(async (m) => {
+  const found = await m.getTopCollective(3, 5);
+  const counts = await Promise.all(found.map((row) => m.getCollectiveCount("number", row.entity_ref)));
+  return found.map((row, i) => ({ ...row, researchers: counts[i] })).filter((row) => row.researchers);
+});
 const readCiphers = () => import("../../lib/research/publicLibraryContinuity2029.js").then((m) => m.fetchPublicLibrary2029({ kind: "codes", collection: "latest", limit: 12 }))
   .then(({ items }) => items.filter((item, i) => items.findIndex((other) => other.title === item.title) === i).slice(0, 3));
 
@@ -115,7 +119,7 @@ export default function WorldRealm2029({ onSearch }) {
     </Room>
 
     <Room id="journeys" icon="journey" title="מסעות" wide doors={<Link to="/world?view=explore&kind=spatial">מסע במרחב</Link>}>
-      <p className="wr29-path"><Link to={numberExpressionFocusHref(878, { expression: "משיח", method: "מילוי" })}><b dir="ltr">878</b><span>לתוך המילוי של משיח</span></Link></p>
+      <p className="wr29-path"><NumberLink2029 value={878} phrase="משיח" method="מילוי"><b dir="ltr">878</b><span>לתוך המילוי של משיח</span></NumberLink2029></p>
     </Room>
   </div>;
 }

@@ -122,7 +122,7 @@ function TopicFindings({ projection, onOpenExpression, openingKey = null }) {
               ? <button data-action-id="topic.equation" type="button" className="sod29-topic-equation-phrase" disabled={opening} onClick={open}>{phrase}</button>
               : <span className="sod29-topic-equation-phrase">{phrase || "חיבור מספרי"}</span>}
             {value != null ? <span className="sod29-topic-equation-equals">=</span> : null}
-            {value != null ? <Link data-action-id="topic.value" className="sod29-topic-equation-value" to={NUMBER_PAGE_BASE + "/" + value} onClick={(event) => {
+            {value != null ? <Link data-action-id="topic.value" className="sod29-topic-equation-value" to={NUMBER_PAGE_BASE + "/" + value} aria-haspopup={phrase && onOpenExpression ? "dialog" : undefined} onClick={(event) => {
               if (!phrase || !onOpenExpression || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               if (!opening) open();
@@ -621,6 +621,12 @@ function TopicBody() {
       const resolved = await resolveTopicExpressionFocus2029(row);
       if (!isCurrentRequest()) return false;
       const focus = resolved.focus;
+      // No method in the source: the window still opens on the author's own expression, with every engine method; none is attributed to the source.
+      if (resolved.status === "needs_method" && !fromSource && shell.openNumber) {
+        shell.openNumber({ type: "phrase", id: resolved.expression, label: resolved.expression, expression: resolved.expression });
+        setExpressionOpenState({ key: null, error: null });
+        return true;
+      }
       if (resolved.status !== "ready" || !focus?.method) {
         setExpressionOpenState({ key: null, error: EXPRESSION_ERRORS[resolved.status] || EXPRESSION_ERRORS.profile_unavailable, errorKey: origin.key });
         return false;

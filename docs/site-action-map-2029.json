@@ -1489,6 +1489,30 @@
    "hook": "[data-action-id=\"els.mode\"]"
   },
   {
+   "id": "number.window.page",
+   "shown": "דף המספר {number}",
+   "name": "דף המספר {number}",
+   "textKey": "action.number.window.page",
+   "owner": "src/pages/CalculatorPro2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "hook": "[data-action-id=\"number.window.page\"]"
+  },
+  {
+   "id": "number.window.world",
+   "shown": "קשרים בעולם",
+   "name": "קשרים בעולם",
+   "textKey": "action.number.window.world",
+   "owner": "src/pages/CalculatorPro2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/world",
+   "hook": "[data-action-id=\"number.window.world\"]"
+  },
+  {
    "id": "search.query",
    "shown": "",
    "name": "מה מחפשים?",
@@ -5451,9 +5475,9 @@
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs"
    ]
   },
   {
