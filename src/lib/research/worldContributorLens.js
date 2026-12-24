@@ -1,4 +1,5 @@
 import { canonicalResearchPublicLabel } from "../presentation/canonicalPresentation.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 const clean = (value) => value == null ? "" : String(value).trim();
 
 export const WORLD_LEGACY_CURATED_CONTRIBUTOR_SLUGS = Object.freeze([
@@ -149,7 +150,7 @@ export function buildWorldContributorLens({
     .map((row) => ({
       id: String(row.id),
       slug: row.slug,
-      displayName: row.display_name,
+      displayName: publicSpeakerName(row.display_name),
       role: row.role || null,
       kind: row.kind || null,
       aliases: contributorAliases(row),
@@ -207,7 +208,7 @@ export function buildWorldLandingContributorProjection({
       summary: clean(row?.gematria_claim?.claim) || null,
       method: clean(row?.gematria_claim?.method) || null,
       authorSlug: contributor.slug,
-      authorName: contributor.display_name,
+      authorName: publicSpeakerName(contributor.display_name),
       source: "research_contributions:approved",
     });
   }
@@ -215,7 +216,7 @@ export function buildWorldLandingContributorProjection({
   const people = approved.map((row) => ({
     id: String(row.id),
     slug: row.slug,
-    displayName: row.display_name,
+    displayName: publicSpeakerName(row.display_name),
     role: row.role || null,
     kind: row.kind || null,
     aliases: contributorAliases(row),

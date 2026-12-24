@@ -87,6 +87,9 @@ export default defineConfig({
             name: 'publicReadingRelease2029',
             test: /(?:node_modules\/tslib\/tslib\.es6\.\w+|\/src\/lib\/(publicReadingRelease2029|publicLaunch2029|themePreset2029|paletteTokens2029|format|publicPostUrls|elsJourney|research\/elsResearchReturnSnapshot)\.js)$/,
             includeDependenciesRecursively: false,
+          }, {
+            // The Home's words, its search field and the field's rule stay one file, also now that the site search reads the rule.
+            name: 'homePublicWords2029', test: /\/src\/(?:lib\/home(?:PublicWords|Search)2029\.js|components\/experience2029\/HomeSearch2029\.jsx)$/, includeDependenciesRecursively: false,
           }],
         },
       },

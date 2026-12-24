@@ -1,6 +1,8 @@
 // "Someone is typing": ephemeral broadcast only. Nothing is stored. A signed-in
 // member sends the public display name they already show in the community; a
 // guest sends nothing and appears as "אנונימי". Each tab has a random key.
+import { publicSpeakerName } from "../publicIdentity.js";
+
 export const TYPING_TTL_MS = 6000;
 export const TYPING_SEND_EVERY_MS = 3000;
 export const TYPING_MAX_KEYS = 50;
@@ -9,7 +11,7 @@ export const TYPING_NAME_MAX = 40;
 export function cleanTypingName(value) {
   if (typeof value !== "string") return null;
   const name = value.replace(/[\u0000-\u001f\u007f‎‏‪-‮⁦-⁩]/g, "").replace(/\s+/g, " ").trim().slice(0, TYPING_NAME_MAX);
-  return name || null;
+  return publicSpeakerName(name) || null;
 }
 
 export function createTypingTracker() {

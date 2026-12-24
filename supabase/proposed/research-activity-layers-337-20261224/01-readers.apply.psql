@@ -1,0 +1,66 @@
+-- PROPOSAL ONLY. NOT APPLIED. Needs explicit ZURIEL approval for this exact file and SHA (CLAUDE.md 0.4).
+-- Package 20A, file 1: the existing public pulse learns the agent layer. No new permission.
+--   fn_ti_activity_pulse2029   + 'agents' {materials, findings, verified}. Nothing existing changes.
+--   fn_research_open_findings_v1   the ONE rule of which research findings are counted (internal, executable by no visitor). The pulse, research_findings_v1
+--   and any later list or world reader call it, so a count and a list can never disagree.
+--   The rule (ZURIEL 24.12.2026): the finding itself was opened to the public, it is not personal, and its source was not withheld. Waiting for processing,
+--   verification or approval is a work state, not privacy. The end of a message's time in the "now" panel does not end the finding.
+--   Not counted: a source with a privacy reason, held, switched off or hidden on purpose; a group whose opening was not decided; an unknown source.
+-- No new measurement, event, table, cache key or grant. The pulse cache is versioned by the function text
+-- (analytics_cache_producer_version_v1), so rows written before the change are not served after it.
+\set ON_ERROR_STOP on
+begin;
+do $new$ begin
+  if to_regprocedure('public.fn_research_open_findings_v1()') is not null then raise exception 'fn_research_open_findings_v1 already exists'; end if;
+end $new$;
+create function public.fn_research_open_findings_v1()
+returns setof public.research_objects
+language sql
+stable
+as $function$   -- plain SQL without settings, so the planner reads it as part of the calling query
+  select r.* from public.research_objects r
+   where r.privacy_scope = 'public' and r.status in ('approved', 'canonical', 'candidate')
+     and coalesce(r.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
+     and (split_part(coalesce(r.source_ref, ''), '#', 1) in (
+            select 'channel_updates:' || cu.id::text from public.channel_updates cu
+             where case when cu.status in ('live', 'merged') then true   -- 'merged': the picture row of a message whose text row carries it
+                        when cu.status in ('private', 'intake') then cu.channel in ('torat-haremez', 'gilui-yomi')   -- waiting for processing, in the two groups ZURIEL opened on 8.10.2026
+                          and to_jsonb(cu) ->> 'private_reason' is null
+                        else false end
+               and not exists (select 1 from public.channel_update_group_proof g where g.update_id = cu.id and g.held_at is not null))
+       or split_part(coalesce(r.source_ref, ''), '#', 1) in (
+            select 'posts:' || post.id::text from public.posts post
+             where nullif(btrim(post.slug), '') is not null and not coalesce(post.home_hidden, false) and not coalesce(post.tags, '{}') && array['טיוטה', 'פורום']
+               and coalesce(lower(post.source), '') not in ('gpt-draft', 'web') and post.date <= now())
+       or split_part(coalesce(r.source_ref, ''), '#', 1) in (
+            select 'gallery_images:' || image.id::text from public.gallery_images image
+             where image.wp_gallery_id is not null and image.published::text in ('1', 'true') and image.min_tier = 0 and not coalesce(image.curator_hidden, false)))
+$function$;
+revoke all on function public.fn_research_open_findings_v1() from public, anon, authenticated;
+do $patch$
+declare
+  src text; anchor text; added text;
+begin
+  -- 1. pulse
+  src := pg_get_functiondef('public.fn_ti_activity_pulse2029(integer)'::regprocedure);
+  if md5(src) <> 'cf1e629dbf849dff1e7f7fe19c43c174' then raise exception 'preimage drift: fn_ti_activity_pulse2029'; end if;
+  if has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute') then raise exception 'producer must stay server-only'; end if;
+  anchor := '     ''word_refs'',coalesce(';
+  if (length(src)-length(replace(src,anchor,''))) <> length(anchor) then raise exception 'pulse anchor is not unique'; end if;
+  added := $txt$     -- Agent layer (traffic_intelligence_law, RESEARCH ACTIVITY THREE LAYERS): one unit = one source material an agent finished
+     -- reading, however many findings came out of it. One finding written twice is one finding. Never added to human totals here; the surface shows the split beside any sum.
+     'agents',(select jsonb_build_object(
+         'materials',count(distinct split_part(o.source_ref,'#',1)),
+         'findings',count(distinct public.fn_research_claim_uid(o.statement)) filter (where o.status in ('approved','canonical')),
+         'verified',count(distinct public.fn_research_claim_uid(o.statement)) filter (where o.engine_verified and o.status in ('approved','canonical')))
+       from public.fn_research_open_findings_v1() o   -- private research is not counted and not hinted at
+       where o.source='channel_updates' and o.created_at>=now()-make_interval(hours=>h)),
+$txt$;
+  execute replace(src,anchor,added||anchor);
+
+  if has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute')
+     or not has_function_privilege('anon','public.research_pulse_2029(integer)','execute') then
+    raise exception 'grant drift after apply';
+  end if;
+end $patch$;
+commit;

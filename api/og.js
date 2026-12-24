@@ -35,6 +35,7 @@ import { createVideoAssetReader, createVideoAssetSource, VIDEO_ASSET_MV } from "
 import { resolveResearchObjectPresentation } from '../src/lib/research/researchObjectPresentation.js';
 import { worldFindingShareCard } from '../src/lib/research/worldFindingShare.js';
 import { worldPreviewMaterialExclusion } from '../src/lib/research/worldPreviewMaterialScope.js';
+import { publicCreditName, publicSpeakerName } from '../src/lib/publicIdentity.js';
 import { publicResearchPresentationEligible, researchRowDisplayPolicyOk } from '../src/lib/research/worldZviApprovedFindings2029.js';
 // רובוטים של פייסבוק/וואטסאפ/טלגרם לא מריצים JS, ולכן הם מנותבים לכאן (לפי User-Agent
 // ב-vercel.json) ומקבלים HTML עם הכותרת/התיאור/התמונה הנכונים של אותו פוסט. משתמשים
@@ -752,7 +753,7 @@ export default async function handler(req, res) {
       documentStatus = item ? 200 : 404;
       if (kind === 'codes' && item) cipherLd = { '@context': 'https://schema.org', '@type': 'Article', headline: String(item.title).slice(0, 110), name: item.title, description: cleanDesc(meta.description, 300), url: canonical,
         inLanguage: 'he-IL', mainEntityOfPage: canonical, ...(item.createdAt ? { datePublished: item.createdAt } : {}), ...(meta.image ? { image: [meta.image] } : {}),
-        author: { '@type': 'Person', name: item.author || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
+        author: { '@type': 'Person', name: publicCreditName(item.author) || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
       title = `${meta.title} · ${SITE_NAME}`; desc = cleanDesc(meta.description, 180);
       robots = meta.noindex ? 'noindex, follow' : 'index, follow';
       image = meta.image || cardUrl({ w: meta.title, sub: kind === 'books' ? 'ספר ומקור' : 'פרסום צופן שמור' });
@@ -1283,7 +1284,7 @@ export default async function handler(req, res) {
         const c = Array.isArray(rows) && rows[0];
         if (productionReading && !c?.display_name) { documentStatus = 404; robots = 'noindex, follow'; }
         if (c && c.display_name) {
-          const nm = stripHtml(c.display_name);
+          const nm = publicSpeakerName(stripHtml(c.display_name));
           const roleTxt = stripHtml(c.role || 'חוקר');
           title = `${nm} — דף חוקר · ${SITE_NAME}`;
           desc = cleanDesc(`הגילויים, האוצרות והרמזים של ${nm} · ${roleTxt} · סוד 1820`, 180) || DEFAULT_DESC;
@@ -1357,7 +1358,7 @@ export default async function handler(req, res) {
   let articleMeta = '';
   let jsonLd = '';
   if (type === 'article' && post) {
-    const author = stripHtml(post.author || '') || SITE_NAME;
+    const author = publicCreditName(stripHtml(post.author || '')) || SITE_NAME;
     const section = Array.isArray(post.categories) && post.categories[0] ? esc(post.categories[0]) : '';
     const tagMeta = (Array.isArray(post.tags) ? post.tags : []).slice(0, 8)
       .map(t => `<meta property="article:tag" content="${esc(t)}"/>`).join('');

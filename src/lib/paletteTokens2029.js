@@ -182,9 +182,6 @@ export function resolveTreatment(palette, { purpose = "ordinary", state = "activ
     selected: mix(role.accent, TREATMENT_MIX.selected, palette.cardSoft), glow: p === "identity" ? `0 0 22px ${mix(palette.brandSapphire, TREATMENT_MIX.glow)}` : "none" };
 }
 
-// The royal room roles as CSS custom properties, for the element that is the room.
-export const royalRoomVars = palette => ({ "--royal-ground": palette.royalGround, "--royal-gold": palette.royalGold, "--royal-on-gold": palette.onRoyalGold });
-
 // CSS custom properties for a consumer to spread on an element; surface CSS only reads these.
 export function treatmentVars(palette, spec) {
   const t = resolveTreatment(palette, spec);

@@ -1,0 +1,34 @@
+-- Read-only acceptance after an approved apply of 01-readers and 03-shared-readers. It changes no research data; research_findings_v1 writes its own memo row,
+-- so the block is rolled back.
+begin;
+with a as materialized (select public.research_findings_v1() j), p as materialized (select public.fn_ti_activity_pulse2029(24) j),
+-- bound: per public profile, every record whose source a visitor may open; findings can only be fewer
+bound as materialized (
+  with who as (select c.id, c.slug, lower(btrim(x)) as nm from public.contributors c, lateral unnest(array[c.display_name,'contributor:'||c.slug]||coalesce(c.wa_names,'{}')) x where nullif(btrim(x),'') is not null),
+  rec as (
+    select cu.contributor_id as id, case when cu.contributor_id is null then lower(btrim(o.contributor)) end as nm, count(*) as n from public.fn_research_open_findings_v1() o
+      join public.channel_updates cu on cu.id::text = substring(split_part(coalesce(o.source_ref,''),'#',1) from '^channel_updates:(.+)$')
+     group by 1,2
+    union all select null, lower(btrim(o.contributor)), count(*) from public.research_objects o where coalesce(o.source_ref,'') ~ '^(posts|gallery_images):' and o.privacy_scope='public' group by 2
+    union all select null, lower(btrim(regexp_replace(coalesce(g.source,''),'^(contribution|wizard):',''))), count(*) from public.gematria_words g where g.is_verified and g.is_published group by 2
+    union all select null, lower(btrim(e.author_name)), count(*) from public.els_records e where e.status='published' and e.visibility='public' group by 2
+    union all select x.author_contributor_id, case when x.author_contributor_id is null then lower(btrim(x.author_name)) end, count(*) from public.research_contributions x where x.status in ('approved','published') and x.deleted_at is null and x.thread_hidden_at is null group by 1,2)
+  select w.slug, sum(rec.n) as n from (select distinct id, slug, nm from who union select id, slug, null from who) w join rec on rec.id = w.id and w.nm is null or rec.id is null and rec.nm = w.nm group by w.slug)
+select 'findings never exceed records' as check, (j->>'findings')::int <= (j->>'records')::int as ok from a
+union all select 'no stage exceeds the findings', (select bool_and(v::int <= (j->>'findings')::int) from jsonb_each_text(j->'stages') t(k,v)) from a
+union all select 'approved, partly approved, awaiting and never reviewed are every finding', (j->'stages'->>'research')::int + (j->>'partly_approved')::int + (j->>'awaiting_research')::int + (j->>'no_review')::int = (j->>'findings')::int from a
+union all select 'every record keeps one state of its own', (j->'evidence'->>'approved')::int + (j->'evidence'->>'awaiting')::int + (j->'evidence'->>'no_review')::int = (j->>'records')::int from a
+union all select 'the research records agree with the one rule', (select count(*) from public.fn_research_open_findings_v1()) >= (j->'sources'->>'research')::int from a
+union all select 'no counted source is withheld', not exists (select 1 from public.fn_research_open_findings_v1() o join public.channel_updates cu on split_part(coalesce(o.source_ref,''),'#',1)='channel_updates:'||cu.id::text
+    where cu.status in ('off','hidden') or to_jsonb(cu)->>'private_reason' is not null or cu.status in ('private','intake') and cu.channel not in ('torat-haremez','gilui-yomi'))
+union all select 'the rules themselves are server-only', not exists (select 1 from unnest(array['public.fn_research_open_findings_v1()','public.fn_research_finding_records_v1(integer)','public.fn_research_finding_state_v1(boolean,boolean)']) f, unnest(array['anon','authenticated']) g where has_function_privilege(g, f, 'execute'))
+union all select 'no researcher counts more than their open sources', (select coalesce(bool_and((r->>'findings')::int <= coalesce(b.n,0)),true) from jsonb_array_elements(j->'researchers') r left join bound b on b.slug=r->>'slug') from a
+union all select 'only public profiles are named', not exists (select 1 from jsonb_array_elements(j->'researchers') r where not exists (select 1 from public.contributors c where c.slug=r->>'slug' and c.active and c.merged_into is null
+    and not coalesce(c.locked,false) and not coalesce(c.building,false) and coalesce(c.dossier_settings->>'visibility','public')='public')) from a
+union all select 'a researcher counts the same alone and in the list', coalesce((public.research_findings_v1('researcher', j->'researchers'->0->>'slug')->>'findings') = (j->'researchers'->0->>'findings'), true) from a
+union all select 'the agent layer is there', (j->'agents'->>'materials')::int >= 0 and (j->'agents'->>'findings')::int >= (j->'agents'->>'verified')::int from p
+union all select 'the pulse producer is server-only', not has_function_privilege('anon','public.fn_ti_activity_pulse2029(integer)','execute')
+union all select 'the public pulse wrapper is open', has_function_privilege('anon','public.research_pulse_2029(integer)','execute')
+union all select 'the two approved readers are open', has_function_privilege('anon','public.research_findings_v1(text,text)','execute') and has_function_privilege('anon','public.community_rhythm_v1(date)','execute');
+rollback;
+-- Then save a full answer of research_pulse_2029(168) and run: node scripts/check-pulse-shape-before-sql-2029.mjs --live <file> <sql>

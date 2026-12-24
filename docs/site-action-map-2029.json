@@ -2563,6 +2563,7 @@
     "השהיית תנועת המטריצה",
     "חזרה לשיחה",
     "חיפוש",
+    "חפש",
     "כל ההודעות בקהילה ←",
     "לכל המקורות ב״עכשיו״ ←",
     "לכל הפעילות ב״עכשיו״ ←",
@@ -2576,6 +2577,7 @@
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
+    "ניקוי החיפוש",
     "ניקוי הסינון",
     "ניקוי עיצוב",
     "נסו שוב",
@@ -2792,6 +2794,7 @@
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "ניסיון נוסף",
+    "ניקוי החיפוש",
     "ניקוי הסינון",
     "ניקוי טקסט העריכה",
     "ניקוי עיצוב",
@@ -2820,8 +2823,7 @@
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
     "קו תחתון",
-    "רגיל",
-    "רישום המכשיר הזה"
+    "רגיל"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -3071,8 +3073,8 @@
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
     "test/old-journey-410-2029.test.mjs",
-    "test/public-canonical-parity-repair.test.mjs",
-    "test/public-launch-seo-gates.test.mjs"
+    "test/one-search-337.test.mjs",
+    "test/public-canonical-parity-repair.test.mjs"
    ]
   },
   {
@@ -3635,12 +3637,12 @@
     "test/footer-2029.test.mjs",
     "test/gilui-yomi-now-discussion-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
+    "test/owner-name-337.browser.mjs",
     "test/post-document-cdn-cache.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/royal-parity-337.test.mjs",
-    "test/site-link-registry.test.mjs"
+    "test/royal-parity-337.test.mjs"
    ]
   },
   {
@@ -3789,6 +3791,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
@@ -3835,6 +3838,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/writer-public-documents-20261122.test.mjs"
    ]
@@ -3877,6 +3881,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs"
@@ -3921,6 +3926,7 @@
    "tests": [
     "test/index-review-20261118.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-document-status-edge-2029.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-continuity-closure-2029.test.mjs",
@@ -3965,6 +3971,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs"
    ]
   },
@@ -4006,6 +4013,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-continuity-closure-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
@@ -4051,6 +4059,7 @@
    "tests": [
     "test/measurement-hebrew-path-20261118.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs"
    ]
@@ -4093,6 +4102,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs"
    ]
@@ -4137,15 +4147,15 @@
     "test/footer-2029.test.mjs",
     "test/now-publications-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.browser.mjs",
+    "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs",
-    "test/story-2029-measurement.test.mjs"
+    "test/site-link-registry.test.mjs"
    ]
   },
   {
@@ -4186,6 +4196,7 @@
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/post-reading-style-graph-2029.test.mjs"
    ]
   },
@@ -4228,6 +4239,7 @@
    "tests": [
     "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-middleware-entry.test.mjs",
@@ -4383,14 +4395,14 @@
     "test/footer-2029.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/one-search-337.browser.mjs",
+    "test/one-search-337.test.mjs",
+    "test/owner-name-337.browser.mjs",
+    "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-release-2029.test.mjs",
-    "test/public-url-continuity-2029.test.mjs",
-    "test/raziel-site-links.test.mjs",
-    "test/river16-public-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/royal-library-2029.test.mjs"
+    "test/public-url-continuity-2029.test.mjs"
    ]
   },
   {
@@ -4535,6 +4547,7 @@
    ],
    "tests": [
     "test/live-locks-337.test.mjs",
+    "test/owner-name-337.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
     "test/royal-library-2029.test.mjs"
    ]
@@ -4582,12 +4595,12 @@
     "test/index-review-20261118.test.mjs",
     "test/measurement-page-view-once-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/one-search-337.test.mjs",
     "test/public-frame-context-2029.browser.cjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-reading-service-capabilities.test.mjs",
-    "test/raziel-site-links.test.mjs",
-    "test/research-reading-admission-2029.test.mjs"
+    "test/raziel-site-links.test.mjs"
    ]
   },
   {
@@ -5020,7 +5033,8 @@
    ],
    "tests": [
     "test/date-display-rule-2029.test.mjs",
-    "test/home-preview-2029-route.test.mjs"
+    "test/home-preview-2029-route.test.mjs",
+    "test/owner-name-337.test.mjs"
    ]
   },
   {
@@ -6471,6 +6485,7 @@
    ],
    "tests": [
     "test/gallery-shared-reading-position-2029.test.mjs",
+    "test/one-search-337.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -7132,6 +7147,7 @@
     "להודעת המקור בעולם"
    ],
    "tests": [
+    "test/owner-name-337.test.mjs",
     "test/public-internal-year-copy.test.mjs",
     "test/public-video-source-2029.test.mjs"
    ]
@@ -7948,6 +7964,9 @@
    ],
    "buttons": [
     "×",
+    "חפש",
+    "ניסיון נוסף",
+    "ניקוי החיפוש",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
@@ -8057,6 +8076,9 @@
    ],
    "buttons": [
     "×",
+    "חפש",
+    "ניסיון נוסף",
+    "ניקוי החיפוש",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
@@ -11522,7 +11544,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 141
+   "buttonLabels": 143
   },
   "posts": {
    "routes": 9,
@@ -11543,7 +11565,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 162
+   "buttonLabels": 168
   },
   "community": {
    "routes": 9,

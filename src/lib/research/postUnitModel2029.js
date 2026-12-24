@@ -8,6 +8,7 @@
 import { PROVEN_POST_SOURCE_UPDATES, addedDateLabel, plainDayLabel } from "./postSourceUpdates2029.js";
 import { resolveUnitMessage, readLocalUnitChoices } from "./postSemanticDesign2029.js";
 import { videoRefBySrc } from "./postVideoReferences2029.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 export function classifyLink(href) {
   const h = String(href || "");
@@ -28,7 +29,7 @@ export function buildPostUnitModels(root, { post, postHref = "", seriesKey = "re
   const postId = Number(post.id);
   const proven = Object.fromEntries((PROVEN_POST_SOURCE_UPDATES[postId] || []).map((entry) => [entry.targetId, entry]));
   const choices = readLocalUnitChoices(postId);
-  const authors = [...new Set([...(Array.isArray(post.authors) ? post.authors : []), ...(post.author ? [post.author] : [])].map((v) => String(v).trim()).filter(Boolean))];
+  const authors = [...new Set([...(Array.isArray(post.authors) ? post.authors : []), ...(post.author ? [post.author] : [])].map((v) => publicCreditName(v)).filter(Boolean))];
   const seen = new Set();
   const out = [];
   for (const unit of root.querySelectorAll("[data-sod-unit]")) {

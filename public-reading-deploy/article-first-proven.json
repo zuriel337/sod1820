@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-24T12:49:48.954Z",
- "base": "51bfa6a4d2c4b34dff337a876739212b42f726a6",
- "fingerprint": "e53050cf09b77d2edb17",
+ "generated": "2026-12-24T16:35:23.281Z",
+ "base": "8f471932fe4064cc228a6d84733a9a6ff577856a",
+ "fingerprint": "7040dd46c1ff7a0758d1",
  "jsdom": "25.0.1",
  "pipeline": [
   "src/components/experience2029/postIconPath2029.js",
@@ -14,6 +14,7 @@
   "src/lib/postCategoryIdentity.js",
   "src/lib/postVoice2029.js",
   "src/lib/presentation/contentTitle.js",
+  "src/lib/publicIdentity.js",
   "src/lib/publicPostUrls.js",
   "src/lib/relativeTime2029.js",
   "src/lib/research/contentCardDate2029.js",
@@ -1367,6 +1368,6 @@
   "5170": "435eb992:4283:unspecified",
   "5171": "12d89906:17684:unspecified",
   "5172": "ba0af747:2616:unspecified",
-  "5173": "37dd56ca:395:unspecified"
+  "5173": "40960318:1950:unspecified"
  }
 }

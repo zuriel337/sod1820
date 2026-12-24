@@ -46,6 +46,7 @@ export function postContentEntry2029({ post = null, scope = null } = {}) {
 // The classification of a Post lives in its own leaf module (shared with the first-document article on the server); re-exported here unchanged.
 export { postHasVideoMedia2029, postClassification2029 } from "./postClassification2029.js";
 import { postClassification2029 } from "./postClassification2029.js";
+import { isOwnerName } from "../publicIdentity.js";
 
 // Explicit reading focus in the SAME Research Context / Raziel session. PLAN37
 // ENTITY_SERIES and ENTITY_CHANNEL describe different roles, not a parent-child
@@ -123,7 +124,7 @@ export function postFollowCandidates2029({ post = null, scope = null } = {}) {
   for (const name of [...new Set(categories)].filter(name => !CONTENT_SERIES_2029.some(spec => seriesShadowedCategories(spec).includes(name))).slice(0, 16)) candidates.push({ entityType: "category", stableId: name, topic: `cat:${name}`, label: name, kind: "קטגוריה", icon: "layers" });
   const author = typeof post?.author === "string" ? post.author : "";
   const publisher = series.some(item => contentSeriesByKey(item.key)?.publisherLabel === author);
-  if (author && author === author.trim() && author !== "המערכת" && !publisher) candidates.push({ entityType: "author", stableId: author, topic: `author:${author}`, label: author, kind: "ייחוס במקור", icon: "posts" });
+  if (author && author === author.trim() && author !== "המערכת" && !isOwnerName(author) && !publisher) candidates.push({ entityType: "author", stableId: author, topic: `author:${author}`, label: author, kind: "ייחוס במקור", icon: "posts" });
   return candidates;
 }
 

@@ -13,7 +13,7 @@ const SHOES_SRC = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/pu
 
 export const OCCURRENCE_NATURE = Object.freeze({
   on_screen_count: "מספר שמופיע בצילום הסרטון — ספירה, לא חישוב גימטרי",
-  unit_caption: "כיתוב שבחר צוריאל ליחידה — טענה גימטרית שטרם נבדקה במנוע עד שנבדקה",
+  unit_caption: "כיתוב שנבחר ליחידה — טענה גימטרית שטרם נבדקה במנוע עד שנבדקה",
   spoken: "נאמר בסרטון",
 });
 

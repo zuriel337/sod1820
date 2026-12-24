@@ -8,6 +8,7 @@ import { orGeulaOccurrencePath, publicChannelToSystemItem, publicNowMediaHref, p
 import { redactGroupText } from "./research/worldGroupSource.js";
 import { captionDescription } from "./orGeulaSourceTitle2029.js";
 import historicalLecturePages from "../data/publicLegacyLecturePages2029.json" with { type: "json" };
+import { publicCreditName } from "./publicIdentity.js";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const clean = value => String(value ?? "").trim();
@@ -174,7 +175,7 @@ export function publicOrGeulaItem2029(row, { now = Date.now() } = {}) {
     text: admitted.fullText, textTruncated: admitted.fullTextTruncated,
     sourceRef: admitted.sourceRef, occurrenceRef: admitted.sourceRef,
     sourceLabel: admitted.sourceLabel, at: admitted.at,
-    credit: publicText(row.credit) || null, speaker: publicText(row.speaker) || null,
+    credit: publicCreditName(publicText(row.credit)) || null, speaker: publicCreditName(publicText(row.speaker)) || null,
     mediaHref: admitted.mediaHref,
     mediaKind: admitted.mediaHref ? ["video", "audio"].includes(publicNowMediaKind(admitted.mediaHref)) ? publicNowMediaKind(admitted.mediaHref) : "image" : null,
     posterHref: publicNowMediaHref(row.thumb_url),
