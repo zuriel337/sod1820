@@ -24,7 +24,7 @@ test("two gematria of one number and one writer are two lines, each with its cre
 test("the owner sees every record that entered, once, with its true state; a rejected one stays out", () => {
   const listed = newestGematria({ latest_groups: [row(1237, "2026-12-24T17:00:00Z", true)] });
   const entered = (id, extra) => ({ id, phrase: id, ragil: 573, source: "חוקר", created_at: "2026-12-24T07:00:00Z", is_verified: false, state: "pending_wa", ...extra });
-  const items = ownerGematria(listed, [entered("1237"), entered("w"), entered("p", { is_verified: true, source: "admin_curated" }), entered("q", { is_verified: true, source: "פוסט 5112" }), entered("r", { state: "rejected_by_admin" })], ["p"], engine);
+  const items = ownerGematria(listed, [entered("1237"), entered("w"), entered("p", { is_verified: true, source: "admin_curated" }), entered("q", { is_verified: true, source: "פוסט 5112" }), entered("r", { state: "rejected_by_admin" })], [{ id: "p", other_method: null }], engine);
   assert.deepEqual(items.map(item => [item.id, item.state, item.creditName]), [["1237", "public", "חוקר"], ["w", "waiting", "חוקר"], ["p", "public", null], ["q", "private", null]]);
 });
 
@@ -35,6 +35,9 @@ test("a gematria is shown by the method it was entered by, never by an assumed r
   const hidden = "רוסיה איראן סין ארהב", value = engine.METHODS.find(item => item.key === "מסתתר").fn(hidden);
   assert.deepEqual(statedMethod(word(hidden, "מקור: פוסט 5107; שיטת המקור: מסתתר; אימות במנוע הקנוני", [871, value], 871), engine), { method: "מסתתר", methodLabel: "מסתתר", value });
   assert.deepEqual(statedMethod(word("הפגנת קפלן כביש איילון", "contributor: x. גימטריה רגילה 1237.", [1237], 1237), engine), { method: "רגיל", methodLabel: "רגיל", value: 1237 });
+  const sides = "הימין נגד השמאל", apart = engine.METHODS.find(item => item.key === "מסתתר").fn(sides);
+  const [field] = ownerGematria([], [word(sides, "גילוי מאת חוקר", [548, apart], 548)], [{ id: sides, other_method: "מסתתר" }], engine);
+  assert.deepEqual([field.value, field.method, field.methodUnstated, field.state], [apart, "מסתתר", undefined, "public"], "the register's method field leads");
   assert.equal(statedMethod({ ...place, notes: "משולש 1238." }, engine), null, "a value the engine does not give is not accepted");
   assert.equal(statedMethod({ ...place, notes: "משולש גדול 1237." }, engine), null, "one method's name inside another is not a match");
   const [shown] = ownerGematria([], [{ ...place, notes: "" }], [], engine);

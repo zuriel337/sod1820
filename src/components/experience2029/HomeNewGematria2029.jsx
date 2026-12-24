@@ -47,7 +47,7 @@ export default function HomeNewGematria2029() {
     Promise.all([readDiscoveryFeed(), isAdmin ? readOwnerRegister().catch(() => null) : undefined]).then(([feed, register]) => {
       if (!live) return;
       const listed = newestGematria(feed);
-      setState(register ? { status: "ready", register: "ready", items: ownerGematria(listed, register.rows, register.publishedIds, register.engine) }
+      setState(register ? { status: "ready", register: "ready", items: ownerGematria(listed, register.rows, register.publicRows, register.engine) }
         : { status: feed ? "ready" : "failed", register: isAdmin ? "failed" : null, items: listed });
     });
     return () => { live = false; };
