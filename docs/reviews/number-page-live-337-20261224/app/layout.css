@@ -1,0 +1,178 @@
+/* Full-screen board for the live number page. Same parts and hierarchy; only placement and density change. */
+html, body { margin: 0; background: #061024; }
+body { font-family: Rubik, system-ui, sans-serif; }
+#root .lv-root { min-height: 100vh; margin: 0; padding: 0; width: 100%; max-width: none; display: block; overflow-x: clip; }
+#root .lv-root :is(.sod29-main, .sod29-main-stage, .sod29-content) { display: block; width: 100%; max-width: none; margin: 0; padding: 0; min-width: 0; }
+
+#root .royal-shell.lv-root [data-fusion-page] { max-width: none; padding: 0; margin: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-number { border-radius: 0; padding: 0 10px 24px; background: none; }
+
+.lv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; direction: rtl; color: var(--fg, #eef3ff); }
+.lv-head strong { color: var(--gold, #f3cd7c); font-size: 16px; }
+.lv-head nav, .lv-actions { display: flex; gap: 6px; }
+.lv-actions { margin-inline-start: auto; }
+#root .lv-head button { min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 11px; border: 1px solid #ffffff2b; background: #ffffff0d; color: inherit; font: 500 14px/1.2 Rubik, sans-serif; cursor: pointer; }
+#root .lv-head nav button[aria-pressed=true] { background: #f3cd7c; border-color: #f3cd7c; color: #0c2449; font-weight: 700; }
+#root .lv-note { margin: 0; padding: 6px 12px; font: 400 14px/1.4 Rubik, sans-serif; color: #ffe2a6; background: #7a520026; direction: rtl; }
+
+/* ---------- the board ---------- */
+.lv-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
+.lv-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-number .lv-col > * { margin-block: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-a .rf-identity { margin: 0; border-radius: 16px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-a .rf-intelligence { position: static; grid-column: auto; grid-row: auto; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-work { grid-column: auto; min-width: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-line { min-height: 44px; }
+
+/* equal gematrias: every phrase visible, as a dense wrapped field */
+#root .royal-shell.lv-root [data-fusion-page] .lv-eq-head input { width: 130px; min-height: 44px; font-size: 14px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-eq-head h3 small { display: inline; margin-inline-start: 6px; }
+.lv-equal { display: flex; flex-wrap: wrap; gap: 5px; max-height: 191px; overflow: hidden auto; scrollbar-width: thin; align-content: flex-start; }
+.lv-equal.all { max-height: none; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-equal button { flex: 1 0 auto; min-height: 44px; min-width: 56px; padding: 6px 10px; border-radius: 11px; border: 1px solid var(--rf-edge); background: var(--rf-pane); font-size: 15px; cursor: pointer; }
+.lv-equal::after { content: ""; flex: 20 0 0; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-equal-more { width: 100%; min-height: 44px; margin-top: 5px; border: 0; background: none; color: var(--rf-g); font-size: 14px; cursor: pointer; }
+
+/* method squares, and directly under them the box that shows what changes */
+#root .royal-shell.lv-root [data-fusion-page] .rf-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-number button.rf-tile { min-height: 76px; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-extended { margin: 6px 0 0; }
+.lv-box { border: 1px solid #ffd38d59; border-radius: 18px; padding: 0 10px 10px; background: linear-gradient(165deg, #1a3b6c59, transparent 70%); }
+#root .royal-shell.lv-root [data-fusion-page] .lv-box .rf-result { border-block-start: 0; padding-block: 8px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-box .rf-result strong { font-size: 22px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-box .rf-parts { border: 0; padding: 6px 0 0; margin: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-box .rf-tree { margin: 8px 0; padding: 14px 6px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-box .sod29-number-v10-calculation-card { margin-top: 8px; min-height: 44px; }
+
+/* hidden crossings: the same rows, packed */
+#root .royal-shell.lv-root [data-fusion-page] .lv-d #rf-cross { padding: 0; border: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-c .rf-around { padding: 0; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer { grid-template-columns: minmax(96px, 1fr) minmax(0, 1.5fr); padding: 4px 0; gap: 4px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer > div { gap: 4px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer > button { padding: 4px; gap: 0; min-height: 48px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer > div button { padding: 4px; gap: 0; min-height: 48px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer > button small { font-size: 12px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer b { font-size: 17px; line-height: 1.1; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer small { font-size: 12px; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-peer > div.rf-beam { grid-column: 1 / -1; grid-template-columns: 1fr auto 1fr; padding: 6px 0; }
+
+/* ---------- the living strip ---------- */
+.lv-live { border: 1px solid #56d9d54d; border-radius: 16px; padding: 8px 12px; background: linear-gradient(150deg, #0c6a6638, #1a2a5a40); direction: rtl; font: 400 14px/1.35 Rubik, sans-serif; color: #e8f2ff; }
+.lv-live b { color: #7ff0e6; font-weight: 700; }
+#root .lv-live p { margin: 0; padding: 0; color: inherit; line-height: 1.35; }
+#root .lv-people { display: flex; align-items: center; gap: 10px; }
+.lv-people i { width: 9px; height: 9px; border-radius: 50%; background: #4ff0c4; flex: none; }
+#root .lv-live .lv-people b { font-size: 34px; line-height: 1; color: #ffe09a; }
+.lv-people span { font-weight: 600; }
+.lv-people small { display: block; font-weight: 400; font-size: 12.5px; opacity: .75; }
+.lv-facts, .lv-recent { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin-top: 6px; }
+.lv-demo { border: 1px dashed #ffd38d99; border-radius: 20px; padding: 0 9px; font-size: 13px; color: #ffe2a6; }
+.lv-recent { gap: 5px; }
+.lv-chip { border-radius: 20px; padding: 2px 10px; background: #ffffff12; direction: ltr; font-weight: 600; }
+.lv-chip.is-4 { background: #56d9d54d; }
+.lv-chip.is-3 { background: #56d9d533; }
+.lv-chip.is-2 { background: #56d9d521; }
+#root .lv-site { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 6px; font-size: 13px; opacity: .85; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lv-people i { animation: lv-beat 1.8s ease-in-out infinite; }
+  @keyframes lv-beat { 50% { box-shadow: 0 0 0 6px #4ff0c400; } 0%, 100% { box-shadow: 0 0 0 0 #4ff0c499; } }
+}
+
+/* ---------- the rest of the page: verses and deep research, spread across the width ---------- */
+#root .royal-shell.lv-root [data-fusion-page] .rf-number .rf-verses .sod29-canonical-verse-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 8px; }
+#root .royal-shell.lv-root [data-fusion-page] .rf-deep { margin-top: 0; }
+.lv-supplements > * { margin-block: 8px; }
+.lv-equal-more[hidden] { display: none !important; }
+#root .royal-shell.lv-root [data-fusion-page] .lv-c .rf-results:not(.expanded) { -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+
+@media (min-width: 780px) {
+  .lv-board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 1200px) {
+  .lv-board { grid-template-columns: minmax(0, .9fr) minmax(0, 1.05fr) minmax(0, 1.05fr); gap: 10px 12px; align-items: stretch; }
+  .lv-board > .lv-live, .lv-d { grid-column: 1 / -1; }
+  /* the living strip on one line */
+  #root .lv-live { display: flex; flex-wrap: wrap; align-items: center; column-gap: 20px; row-gap: 4px; }
+  .lv-live .lv-facts, .lv-live .lv-recent { margin: 0; }
+  #root .lv-live .lv-site { margin: 0; width: 100%; }
+  /* the two long lists take exactly the height the method column needs, and scroll inside */
+  .lv-a > #rf-expressions { flex: 1 1 auto; display: flex; flex-direction: column; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-a .lv-equal:not(.all) { flex: 1 1 0; min-height: 240px; max-height: none; contain: size; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-c > .rf-around { flex: 1 1 auto; display: flex; flex-direction: column; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-c .rf-results:not(.expanded) { flex: 1 1 0; min-height: 252px; max-height: none; contain: size; grid-auto-rows: max-content; }
+  #root .royal-shell.lv-root [data-fusion-page] .rf-number { padding-inline: 14px; }
+  /* hidden crossings: the same rows, three across */
+  #root .royal-shell.lv-root [data-fusion-page] .lv-d .rf-section#rf-cross { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-d #rf-cross > :not(.rf-peer) { grid-column: 1 / -1; }
+  /* the crossing actions, the collect actions and the seven ways share one row */
+  #root .royal-shell.lv-root [data-fusion-page] .lv-d #rf-cross > :is(.rf-ops, .rf-seven) { grid-column: auto; margin: 8px 0 0; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-d #rf-cross > .rf-peer + .rf-ops { grid-column-start: 1; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-a .lv-equal:not(.all) { -webkit-mask-image: linear-gradient(#000 90%, transparent); mask-image: linear-gradient(#000 90%, transparent); }
+  /* biography: cards on one side, the timeline beside them */
+  #root .royal-shell.lv-root [data-fusion-page] .rf-deep .rf-bio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; grid-auto-flow: row dense; }
+  #root .royal-shell.lv-root [data-fusion-page] .rf-deep .rf-bio > * { grid-column: 1; margin-block: 4px; }
+  #root .royal-shell.lv-root [data-fusion-page] .rf-deep .rf-bio > .rf-timeline { grid-column: 2; grid-row: 1 / span 6; }
+}
+@media (max-width: 779px) {
+  #root .lv-live .lv-people b { font-size: 28px; }
+  .lv-facts, .lv-recent { margin-top: 4px; }
+  #root .lv-site { font-size: 12.5px; margin-top: 4px; }
+}
+
+/* phone: one column; the method squares come early and the AI panel sits after the box */
+@media (max-width: 779px) {
+  .lv-board { display: flex; flex-direction: column; align-items: stretch; }
+  .lv-col { display: contents; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-col > * { order: 8; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-a > .rf-identity { order: 1; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-board > .lv-live { order: 2; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-a > #rf-expressions { order: 3; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-b > .rf-work { order: 4; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-b > .lv-box { order: 6; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-a > .rf-intelligence { order: 7; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-d > * { order: 10; }
+  #root .royal-shell.lv-root [data-fusion-page] .lv-equal:not(.all) { max-height: 142px; }
+  .lv-head { gap: 4px; }
+  .lv-actions { width: 100%; justify-content: space-between; margin: 0; }
+  #root .lv-head button { padding: 0 9px; }
+  .lv-live { padding: 6px 10px; }
+  .lv-people small { font-size: 12px; }
+  .lv-recent > span:first-child { display: none; }
+}
+#root .sod29-root.royal-shell.lv-root.surface-number.number-page-route main.sod29-content.sod29-content.sod29-content { padding-bottom: 0 !important; }
+@media (min-width: 780px) and (max-width: 1199px) { .lv-board > .lv-live, .lv-d { grid-column: 1 / -1; } }
+
+/* ---------- the rest of the live page, as a still picture, packed across the width ---------- */
+.lv-still { direction: rtl; padding: 0 10px 24px; color: var(--fg); }
+#root .lv-still-note { margin: 0 0 8px; padding: 8px 10px; border-block: 1px solid #ffffff1f; font: 400 14px/1.4 Rubik, sans-serif; color: #ffe2a6; }
+#root .royal-shell.lv-root .lv-still-body { min-width: 0; }
+@media (min-width: 780px) {
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw { display: block; columns: 2; column-gap: 14px; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw > * { break-inside: avoid; margin-block: 0 12px; }
+}
+@media (min-width: 1200px) {
+  .lv-still { padding-inline: 26px; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw { columns: 3; }
+}
+#root .royal-shell.lv-root .lv-still-body .sod29-surface-map { display: none; }
+/* the opening card of the lower part was drawn for a full-width page; in a narrow column it stacks */
+@media (min-width: 780px) {
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw-crown { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw-crown h2 { font-size: 26px; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw-crown-orbit { display: none; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw-actions > * { flex: 1 1 140px; width: auto; }
+  #root .royal-shell.lv-root .lv-still-body .sod29-lw-summits { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* the journey invitation is short: one wrapping row instead of a tall box */
+@media (min-width: 780px) {
+  #root .royal-shell.lv-root .lv-still-body > .sod29-section { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 14px; margin: 0 0 12px; min-height: 0; }
+  #root .royal-shell.lv-root .lv-still-body > .sod29-section > * { margin: 0; width: auto; flex: 0 0 auto; }
+}
+#root .royal-shell.lv-root .lv-still-body .sod29-lw-summits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row; overflow: visible; }
+#root .royal-shell.lv-root .lv-still-body :is(button, a, summary) { min-height: 44px; min-width: 44px; }
+/* narrow three-column desktops: one result per row, so no word breaks in the middle */
+@media (min-width: 1200px) and (max-width: 1399px) {
+  #root .royal-shell.lv-root [data-fusion-page] .lv-c .rf-results { grid-template-columns: minmax(0, 1fr); }
+}
