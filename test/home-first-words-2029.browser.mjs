@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
+import {createServer} from 'node:http';
 import {mkdir, readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {dist, startFixture} from './helpers/authBrowserFixture.mjs';
@@ -204,6 +205,45 @@ for (const [theme, ground] of Object.entries({dark:['#080f20','#041325','#07040e
       })));
     } finally { await browser?.close(); await fixture.close(); }
   });
+
+// The document can reach the browser in pieces, and a paint can fall between the opening shell and the script that writes the page's address.
+// The drawn frame may stand only where it stays: it waits for the address, and without scripts (no address ever comes) it is there at once.
+test('a paint before the page knows its address moves nothing, and without scripts the frame is still drawn', {timeout:60000}, async () => {
+  const html = withFirstWords2029(await readFile(new URL('../public-reading-deploy/.generated/2029.html', import.meta.url), 'utf8'), firstWordsHtml2029({kind:'home'})).html;
+  const cut = html.indexOf('<script>document.currentScript.parentNode');
+  assert.ok(cut > 0, 'the opening shell carries its address script');
+  const server = createServer((request, response) => {
+    if (request.url !== '/') { response.writeHead(404); response.end(); return; }
+    response.writeHead(200, {'content-type':'text/html; charset=utf-8'});
+    response.write(html.slice(0, cut)); setTimeout(() => response.end(html.slice(cut)), 500);
+  });
+  await new Promise(done => server.listen(0, '127.0.0.1', done));
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium'});
+    const address = `http://127.0.0.1:${server.address().port}/`;
+    await Promise.all([320, 390, 1440].flatMap(width => [true, false].map(async javaScriptEnabled => {
+      const context = await browser.newContext({viewport:{width,height:844}, reducedMotion:'reduce', javaScriptEnabled});
+      if (javaScriptEnabled) await context.addInitScript(() => {
+        window.shifts = 0; window.tops = [];
+        new PerformanceObserver(list => { for (const entry of list.getEntries()) window.shifts += entry.value; }).observe({type:'layout-shift', buffered:true});
+        const look = () => { const strip = document.querySelector('.ff-strip'); if (strip?.getClientRects().length) { const top = strip.getBoundingClientRect().top; if (window.tops.at(-1) !== top) window.tops.push(top); } requestAnimationFrame(look); };
+        requestAnimationFrame(look);
+      });
+      const page = await context.newPage();
+      await page.goto(address, {waitUntil:'domcontentloaded'});
+      await page.locator('.ff-strip').waitFor();
+      if (javaScriptEnabled) {
+        await page.waitForTimeout(700);
+        const seen = await page.evaluate(() => ({shifts:window.shifts, tops:window.tops, at:document.querySelector('#root>.sod29-opening')?.getAttribute('data-at')}));
+        assert.equal(seen.at, '/', `${width}: the address arrived`);
+        assert.equal(seen.tops.length, 1, `${width}: the strip is drawn once, in its place (${seen.tops})`);
+        assert.ok(seen.shifts < .001, `${width}: nothing moves (${seen.shifts})`);
+      }
+      await context.close();
+    })));
+  } finally { await browser?.close(); await new Promise(done => server.close(done)); }
+});
 
 test('a move between rooms keeps the palace on the screen while the next room loads', {timeout:60000}, async () => {
   const fixture = await startFixture({supabase: ({url}) => url.pathname.endsWith('/site_flags') ? {body:[{key:'lock_heichal', enabled:false, mode:null, message:null}]} : null});

@@ -51,6 +51,7 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
 import { readNumberCut, withNumberCut } from "../lib/research/numberCutAddress2029.js";
 import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./number2029.css";
+import { publicLabelText } from "../lib/publicIdentity.js";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
@@ -145,7 +146,7 @@ function technicalSourceText(value) {
 }
 
 function sourceLabel(row) {
-  const label = clean(row?.label || row?.display_name || row?.title || row?.name || row?.source_label);
+  const label = clean(publicLabelText(row?.label || row?.display_name || row?.title || row?.name || row?.source_label));
   if (label && !technicalSourceText(label)) return label;
   const type = clean(row?.type || row?.kind);
   if (type === "verse") return "מקור מקראי";

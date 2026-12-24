@@ -15,6 +15,8 @@ import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetada
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
+import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
+import { bookFlagQuery, bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
@@ -33,6 +35,7 @@ import { createVideoAssetReader, createVideoAssetSource, VIDEO_ASSET_MV } from "
 import { resolveResearchObjectPresentation } from '../src/lib/research/researchObjectPresentation.js';
 import { worldFindingShareCard } from '../src/lib/research/worldFindingShare.js';
 import { worldPreviewMaterialExclusion } from '../src/lib/research/worldPreviewMaterialScope.js';
+import { publicCreditName, publicSpeakerName } from '../src/lib/publicIdentity.js';
 import { publicResearchPresentationEligible, researchRowDisplayPolicyOk } from '../src/lib/research/worldZviApprovedFindings2029.js';
 // רובוטים של פייסבוק/וואטסאפ/טלגרם לא מריצים JS, ולכן הם מנותבים לכאן (לפי User-Agent
 // ב-vercel.json) ומקבלים HTML עם הכותרת/התיאור/התמונה הנכונים של אותו פוסט. משתמשים
@@ -179,10 +182,10 @@ function waSafeImage(url) {
   if (!m) return url;
   return `${m[1]}/storage/v1/render/image/public/${m[2]}?width=1200&quality=82`;
 }
-// ממדי התמונה ל-og:image:width/height — רק לכרטיס הדינמי (/api/card), שתמיד 1200×630.
+// ממדי התמונה ל-og:image:width/height — לכרטיס הדינמי (/api/card) ולתמונות השיתוף של הספרים, שתמיד 1200×630.
 // תמונות render/raw (webp→jpeg, תמונת פוסט) — היחס נשמר והגובה משתנה, ולכן לא מצהירים
 // ממדים קבועים (הצהרה שגויה גרועה מהיעדר הצהרה: הרובוט חותך/מותח).
-const ogImageDims = (url = '') => /\/api\/card/.test(url) ? { w: 1200, h: 630 } : null;
+const ogImageDims = (url = '') => /\/api\/card|\/book-data\/[a-z-]+\.share\.jpg$/.test(url) ? { w: 1200, h: 630 } : null;
 // סוג התמונה ל-og:image:type — עוזר לרובוטים להציג מיד בלי לנחש.
 const ogImageType = (url = '') =>
   /\/api\/card/.test(url) ? 'image/png'
@@ -288,6 +291,7 @@ export default async function handler(req, res) {
   let writerProfile = null;
   let convergenceLd = null;
   let documentStatus = 200;
+  let royalBook = null;   // the library of the books and the pages of Ahavat Torah (royalBookDocument2029.js)
   let cipherLd = null;   // schema.org for a public cipher (library or the owner's page): set only for a real, public row
   let postLookupFailed = false;
   let post = null;  // נתוני הפוסט (לתגיות article ו-JSON-LD)
@@ -724,6 +728,18 @@ export default async function handler(req, res) {
         else { documentStatus = 503; robots = 'noindex, follow'; }
       }
     }
+  } else if (productionReading && (decodedKey === '/books' || decodedKey.startsWith('/book/ahavat-torah')) && (royalBook = await royalBookDocument2029(decodedKey, continuitySearch, SITE))) {
+    title = `${royalBook.title} · ${SITE_NAME}`; desc = royalBook.description; image = royalBook.image; canonical = SITE + royalBook.path;
+    if (royalBook.missing) { documentStatus = 404; robots = 'noindex, follow'; }
+    else {
+      robots = 'index, follow';
+      // The book is withdrawn or closed at its existing owners (its node, its flag). A source that did not answer never hides a page that needs no source.
+      if (decodedKey !== '/books') try {
+        const [item, open] = await Promise.all([fetchPublicLibraryItem2029('books', 'ahavat-torah', { readRows: readLibraryRows, checkBookSource: async () => true }), bookIsOpen2029('ahavat-torah', key => readLibraryRows(bookFlagQuery(key)))]);
+        if (!item) { documentStatus = 404; robots = 'noindex, follow'; } else if (!open) robots = 'noindex, follow';
+      } catch { /* the page is served as it is */ }
+      if (robots === 'index, follow') req.publicReadingFirstWords?.(royalBook.words);
+    }
   } else if (productionReading && (/^\/book\/[^/]+$/.test(decodedKey) || /^\/codes\/[^/]+$/.test(decodedKey) && decodedKey !== '/codes/מחקר')) {
     const kind = decodedKey.startsWith('/book/') ? 'books' : 'codes';
     const slug = decodedKey.slice(decodedKey.indexOf('/', 1) + 1);
@@ -737,7 +753,7 @@ export default async function handler(req, res) {
       documentStatus = item ? 200 : 404;
       if (kind === 'codes' && item) cipherLd = { '@context': 'https://schema.org', '@type': 'Article', headline: String(item.title).slice(0, 110), name: item.title, description: cleanDesc(meta.description, 300), url: canonical,
         inLanguage: 'he-IL', mainEntityOfPage: canonical, ...(item.createdAt ? { datePublished: item.createdAt } : {}), ...(meta.image ? { image: [meta.image] } : {}),
-        author: { '@type': 'Person', name: item.author || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
+        author: { '@type': 'Person', name: publicCreditName(item.author) || SITE_NAME }, publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } } };
       title = `${meta.title} · ${SITE_NAME}`; desc = cleanDesc(meta.description, 180);
       robots = meta.noindex ? 'noindex, follow' : 'index, follow';
       image = meta.image || cardUrl({ w: meta.title, sub: kind === 'books' ? 'ספר ומקור' : 'פרסום צופן שמור' });
@@ -1268,7 +1284,7 @@ export default async function handler(req, res) {
         const c = Array.isArray(rows) && rows[0];
         if (productionReading && !c?.display_name) { documentStatus = 404; robots = 'noindex, follow'; }
         if (c && c.display_name) {
-          const nm = stripHtml(c.display_name);
+          const nm = publicSpeakerName(stripHtml(c.display_name));
           const roleTxt = stripHtml(c.role || 'חוקר');
           title = `${nm} — דף חוקר · ${SITE_NAME}`;
           desc = cleanDesc(`הגילויים, האוצרות והרמזים של ${nm} · ${roleTxt} · סוד 1820`, 180) || DEFAULT_DESC;
@@ -1342,7 +1358,7 @@ export default async function handler(req, res) {
   let articleMeta = '';
   let jsonLd = '';
   if (type === 'article' && post) {
-    const author = stripHtml(post.author || '') || SITE_NAME;
+    const author = publicCreditName(stripHtml(post.author || '')) || SITE_NAME;
     const section = Array.isArray(post.categories) && post.categories[0] ? esc(post.categories[0]) : '';
     const tagMeta = (Array.isArray(post.tags) ? post.tags : []).slice(0, 8)
       .map(t => `<meta property="article:tag" content="${esc(t)}"/>`).join('');
@@ -1416,6 +1432,8 @@ export default async function handler(req, res) {
       publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
     };
     jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  } else if (royalBook?.ld && documentStatus === 200) {
+    jsonLd = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': royalBook.ld }).replace(/</g, '\\u003c')}</script>`;
   } else if (cipherLd && documentStatus === 200) {
     jsonLd = `<script type="application/ld+json">${JSON.stringify(cipherLd).replace(/</g, '\\u003c')}</script>`;
   } else if (homeIdentity) {

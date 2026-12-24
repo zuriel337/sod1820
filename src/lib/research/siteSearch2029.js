@@ -2,6 +2,7 @@ import { CONTENT_SERIES_2029 } from "./contentSeries2029Identity.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { stripHtml } from "../format.js";
 import { contributorSourceLibraryHref } from "./worldContributorSourceLocator.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // A bounded presentation of existing public readers, not a search index, store
 // or research operation. Reader modules are loaded only after an actual query.
@@ -40,7 +41,7 @@ const defaultReaders = {
   posts: async (term, options) => {
     const { fetchPostSearchSuggestions2029 } = await import("./postsCatalog2029Projection.js");
     const result = await fetchPostSearchSuggestions2029({ search: term, ...options });
-    return { ...result, items: result.posts.map(row => suggestion(`posts:${row.id}`, "posts", row.title, publicPostHref(row), row.author || "")) };
+    return { ...result, items: result.posts.map(row => suggestion(`posts:${row.id}`, "posts", row.title, publicPostHref(row), publicCreditName(row.author))) };
   },
   topics: async (term, options) => {
     const [{ fetchTopicCardList }, { getPublicResearchClient }] = await Promise.all([

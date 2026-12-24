@@ -40,8 +40,8 @@ test('authorial closing remarks and editor notes retain attribution and an unans
  assert.match(last.companion_units[1].explanation,/ר׳ יהושע ברי״צ ליימן/);
  assert.match(last.companion_units[1].explanation,/לא המשך בלתי מסומן של דברי המחבר/);
  assert.match(last.companion_units[2].explanation,/בצריך עיון ואינה מציעה פתרון/);
- assert.match(closing[1].companion_explanation,/נקודת מעבר בתוך אותו עמוד PDF/);
- assert.match(closing[5].companion_explanation,/אינו טבלת מניינים/);
+ assert.match(closing[1].companion_explanation,/מתחת לקו מפריד ולכותרת ״השמטות״/);
+ assert.match(closing[5].companion_explanation,/ערי המקלט/);
  assert.doesNotMatch(JSON.stringify(closing),/מאומת במנוע/);
  const reader=readFileSync(new URL('../src/pages/AhavatTorahSystem2029Page.jsx',import.meta.url),'utf8');
  assert.match(reader,/<b>מהלך הקריאה:<\/b>/);
@@ -89,14 +89,14 @@ test('nine Migdal pages add 27 distinct identities while all unrelated page reco
 
 test('Migdal explanations retain source-specific operations and do not invent cross-book geometry or verification',()=>{
  const units=page=>bundle.pages[page-1].companion_units;
- assert.match(units(17)[0].explanation,/הנחה בתוך דרשתו/);
- assert.match(units(17)[2].explanation,/מתוך חכמת הטבע בזמנו/);
- assert.match(units(18)[0].explanation,/אי־התאמות/);
- assert.match(units(18)[1].explanation,/חופפים/);
- assert.match(units(19)[2].explanation,/אין כאן טבלה המצמידה כל אות לשנה/);
- assert.match(units(20)[1].explanation,/אין להשלים ממדים/);
- assert.match(units(23)[1].explanation,/פער מן היעד/);
- assert.match(units(24)[1].explanation,/לא להחיל בלי בירור מילון שורשים מודרני/);
+ assert.match(units(17)[0].explanation,/המחבר מציע מהיכן בא השליש/);
+ assert.match(units(17)[2].explanation,/לפי חכמת הטבע של זמנו/);
+ assert.match(units(18)[0].explanation,/וביחד 1,820/);
+ assert.match(units(18)[1].explanation,/541 שנה.*1,279 שנים, וביחד 1,820/);
+ assert.match(units(19)[2].explanation,/אין כאן התאמה של אות מסוימת לשנה מסוימת/);
+ assert.match(units(20)[1].explanation,/נשארות 7,280 אמות, שהן ארבע פעמים 1,820/);
+ assert.match(units(23)[1].explanation,/חסרות שמונה ל־1,820/);
+ assert.match(units(24)[1].explanation,/והכלל לא ישונה/);
  assert.doesNotMatch(JSON.stringify(bundle.pages.filter(p=>p.pdf_page>=16&&p.pdf_page<=24)),/מאומת במנוע/);
 });
 

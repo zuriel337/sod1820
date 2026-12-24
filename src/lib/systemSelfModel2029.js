@@ -7,6 +7,8 @@
 // decisions. The compiler only makes the resulting contract inspectable and
 // testable across surfaces.
 
+import { inspectProduct } from "./productAcceptance2029.js";
+
 export const SYSTEM_SELF_MODEL_VERSION = "sod1820.surface-launch.v1";
 
 export const SYSTEM_RAIL_OWNER = Object.freeze({
@@ -110,6 +112,8 @@ const ALLOWED_TOP_LEVEL_FIELDS = new Set([
   "attentionOwner",
   "acceptanceFixtures",
   "evidenceRefs",
+  // Optional: the product that this surface is (living product, ZURIEL 24.12.2026). Owned by productAcceptance2029.js.
+  "product",
 ]);
 
 const FORBIDDEN_PAYLOAD_FIELDS = new Set([
@@ -311,6 +315,8 @@ export function inspectSurfaceRegistration(registration) {
   if (!isUniqueStringArray(registration.evidenceRefs)) {
     errors.push("evidenceRefs must identify the owner-qualified evidence for this registration");
   }
+
+  if (registration.product !== undefined) errors.push(...inspectProduct(registration.product));
 
   if (registration.availability?.state === SURFACE_AVAILABILITY.OPEN) {
     if (registration.observability?.telemetry !== SURFACE_OBSERVABILITY.REQUIRED) {

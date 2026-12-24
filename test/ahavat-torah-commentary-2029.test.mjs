@@ -40,7 +40,7 @@ test("the source-anchored Ahavat Torah companion covers every PDF page", async (
   assert.match(commentary.pages[24].title, /אוריין תליתאי/);
   assert.equal(commentary.pages[44].source_basis, "visual_blank_page");
   assert.match(commentary.pages[44].technical_note, /אין טקסט/);
-  assert.match(commentary.pages[98].title, /תיקונים/);
+  assert.match(commentary.pages[98].title, /ההשמטות והערות ר׳ יהושע/);
   assert.equal(commentary.pages[41].source_basis, "visual_source_p42_total_and_table_boundaries");
   assert.match(commentary.pages[41].companion_explanation, /ש״ד אלף תתי״ב — 304,812/);
   assert.doesNotMatch(JSON.stringify(commentary), /מאומת במנוע/);

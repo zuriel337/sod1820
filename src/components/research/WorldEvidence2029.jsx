@@ -20,6 +20,7 @@ import { applicableClaimCheck } from "../../lib/research/worldFindingClusters.js
 import { recordedFindingCalculation } from "../../lib/research/zviFindingEvidence.js";
 import { researchPublicStatusPresentation } from "../../lib/research/researchObjectPresentation.js";
 import { publicStorageMedia } from "../../lib/mediaEgressGuard.js";
+import { publicCreditName } from "../../lib/publicIdentity.js";
 
 const sourceClock = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", timeStyle: "medium" });
 function sourceTimestamp(value) {
@@ -173,7 +174,7 @@ function StudyMember({ member, study, selected, Handoff }) {
       <StudyJump id="study-source">להודעת המקור</StudyJump>
       <StudyJump id="study-members">לכל הממצאים והקשרים</StudyJump>
     </div>}
-    <p>{ai ? "חילוץ AI · " + ai : "דרך החילוץ לא תועדה כאן"}{item.contributor && " · " + item.contributor}</p>
+    <p>{ai ? "חילוץ AI · " + ai : "דרך החילוץ לא תועדה כאן"}{publicCreditName(item.contributor) && " · " + publicCreditName(item.contributor)}</p>
     {item.evidence && <div>ראיה שנשמרה בחילוץ · <q>{item.evidence}</q></div>}
     <div>אימות שמור · {mismatch ? "אי־התאמה בבירור" : item.engine_verified ? "מסומן כמאומת" : "טרם אומת במלואו"}</div>
     {item.value != null && <div>ערך רשום · <GemValue2029 value={item.value}/></div>}
@@ -297,10 +298,10 @@ function ClaimSource({ entry, current, comparison = false }) {
   const media = publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url);
   return <li id={"claim-source-"+row.id} data-world-return-anchor="" data-claim-item={row.id}>
     <details open={open} onToggle={toggle}>
-      <summary>{source.credit || source.speaker || "ללא קרדיט במקור"} · {time} · פתיחת הודעת המקור</summary>
+      <summary>{publicCreditName(source.credit || source.speaker) || "ללא קרדיט במקור"} · {time} · פתיחת הודעת המקור</summary>
       <div style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "אין טקסט בהודעה"}</div>
       {(source.image_url || source.thumb_url) && <SourceEvidence source={{media,mediaUnavailable:!media}}/>}
-      <small>נוסח הרשומה · {row.statement} · {row.contributor} · {status}</small>
+      <small>נוסח הרשומה · {row.statement} · {publicCreditName(row.contributor) || "ממצא המערכת"} · {status}</small>
     </details>
     {comparison && <p>{row.statement} · {reason === "method" ? "שיטת חישוב אחרת" :
       reason === "extension" ? "הרחבה לפי הפניית המקור" : "הבדל בין הרשומות דורש בירור"}
@@ -396,7 +397,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
       attachment={selected.projection.documentedTreeAttachment?.targetNodeId}/>}
     {source ? <article className="sod29-card" id="study-source" data-study-source="" tabIndex={-1} style={{scrollMarginTop:115}}>
       <h3>הודעת המקור</h3>
-      <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
+      <div>{publicCreditName(source.credit || source.speaker) || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
       <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
       {(source.image_url || source.thumb_url) && <SourceEvidence source={{
