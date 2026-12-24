@@ -58,6 +58,7 @@ const STOPS = {
   river: ["2. הנהרות", "/reality#look=book&family=16&view=river", null, "להחלטה: נהר עם מפל, או הנהר הקיים? המדליונים למעלה עוברים לנהרות המועמדים: 14, לוטו, ו־14 עם 45."],
   axis: ["3. הטופיקים", "/reality#look=book&view=topic&card=tzir-bavua", null, "להחלטה: האם השער הזה הוא הכיוון לטופיקים? ציר הבבואה הוא הדוגמה. הדף הקיים לא שונה."],
   world: ["4. העולם", "/world", "prev/map.html", "להחלטה: האם סדר החדרים והכניסות מתאים? כל מדליון, תמונה ומספר נפתחים."],
+  map: ["5. מפת העולם", "map.html", null, "ההיררכיה והמעברים. לחצו על מרחב, ואז על הקישור אליו. ״חזרה״ בדפדפן מביאה אתכם שוב למפה, לאותו מרחב."],
   links: ["כל מספר נפתח", "/reality#look=book&view=river&nums=36,360&mode=and", null, "לחצו על כל מספר או ביטוי מסומן בקו: נפתחת חלונית המספר הקיימת, ובתחתיתה הכפתור ״חלונית המספר״ עם כל ההמשכים. סגירה או חזרה מחזירות לאותה שורה."],
   combo: ["36 עם 360", "/reality#look=book&view=years&nums=36,360&mode=and", null, "הקלידו כמה מספרים בשדה, בחרו ״לפחות אחד״ או ״כולם באותה תמונה״, והסירו מספר בלחיצה על המדליון שלו."],
   falls: ["נהר ומפל", "/reality#look=book&view=river&nums=36,360&mode=and", null, "אותן שבע תמונות מהאוצר, כסיפור מתמשך. בתחילת כל שנה הנהר נופל במפל, והטקסט עובר מצד לצד."],
@@ -86,8 +87,8 @@ const ALT = {
   falls: ["/reality#view=river&nums=36,360&mode=and", "הנהר עם המפל", "הנהר הקודם", "אותן תמונות בנהר הקודם, בלי מפל ובלי התיאורים."],
   axis: ["/topic/tzir-bavua", "מומלץ: כשער", "דף הטופיק היום", "דף הטופיק כפי שהוא באתר, ללא שינוי."],
 };
-const MAIN = ["book", "river", "axis", "world"]; // ארבע ההחלטות. כל שאר התחנות נשמרות מאחורי "עוד"
-const PAGES = ["compare", "topics"];
+const MAIN = ["book", "river", "axis", "world", "map"]; // ארבע ההחלטות ומפת העולם. כל שאר התחנות נשמרות מאחורי "עוד"
+const PAGES = ["compare", "topics", "map"];
 const KEYS = { mode: "sod2029:experience-mode", theme: "sod2029:theme-preset" };
 const state = { stop: "book", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
 const $ = (query) => document.querySelector(query), main = $("main"), stops = $(".stops");

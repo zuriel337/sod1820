@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>מפת העולם והמעברים</title>
+<link rel="stylesheet" href="doc.css">
+<style>
+main{max-width:1320px;padding-top:22px}
+.lead{max-width:none;margin-bottom:4px}
+.key{display:flex;flex-wrap:wrap;gap:2px 26px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--soft);max-width:none}
+.key li{display:flex;align-items:center;gap:9px;margin:0}
+.key svg{width:44px;height:8px;flex:none}
+.world{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0 46px;align-items:start;margin-top:6px}
+.tree{position:relative;height:var(--h,690px)}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tree path{fill:none;stroke-linecap:round;transition:opacity .35s}
+.wide{stroke:#f0b545;stroke-width:13;opacity:.09;filter:blur(5px)}
+.thin{stroke:#c9973c;stroke-width:1.7;opacity:.42}
+.wait{stroke:#b6c1e4;stroke-width:1.6;stroke-dasharray:2 9;opacity:.42}
+g:not(.branch,.lit){opacity:0}g{transition:opacity .35s}
+.lit .wide{opacity:.5}.lit .thin{stroke:#ffe6a6;stroke-width:3;opacity:1}.lit .wait{stroke:#fff;stroke-width:3;opacity:.95}
+.lit .run{stroke:#fffbe9;stroke-width:3;stroke-dasharray:3 46;opacity:.9;animation:run 2.6s linear infinite}
+.run{opacity:0}
+@keyframes run{to{stroke-dashoffset:-98}}
+@media (prefers-reduced-motion:reduce){.lit .run{animation:none;opacity:0}}
+.rung{position:absolute;inset-inline-start:0;transform:translateY(-50%);font-size:14px;line-height:1.35;color:var(--soft);max-width:96px}
+.node{--s:106px;position:absolute;width:var(--s);height:var(--s);transform:translate(50%,-50%);display:grid;place-items:center;border:0;border-radius:50%;padding:0;white-space:pre-line;cursor:pointer;color:var(--pale);font-family:inherit;font-weight:700;font-size:19px;line-height:1.15;
+  background:radial-gradient(circle at 50% 34%,#2a4fc4,#0f2270 46%,#070d33 76%);box-shadow:0 16px 28px -10px #000;transition:box-shadow .3s,color .3s}
+.node::before{content:"";position:absolute;inset:-7%;background:url(map/ring.webp) center/contain no-repeat;pointer-events:none}
+.node[data-key=tree]{--s:166px;font-size:27px}.node[data-key=tree]::before{background-image:url(map/seat.webp)}
+.node[data-key=tree]::after{content:"";position:absolute;bottom:94%;width:84px;aspect-ratio:1;background:url(map/crown.webp) center/contain no-repeat}
+.node[data-later]{color:#ccd5f1;background:radial-gradient(circle at 50% 34%,#1b2c66,#0b1540 60%,#070d2b)}
+.node[data-later]::before{filter:saturate(.25) brightness(.72)}
+.node:hover{color:#fff}
+.node[aria-pressed=true]{color:#fff;box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 30%,transparent),0 0 60px 8px color-mix(in srgb,var(--gold) 60%,transparent)}
+:focus-visible{outline:3px solid #fff;outline-offset:6px}
+.here{padding-top:20px;scroll-margin-top:30vh}
+.here h2{margin:0;font-size:34px;line-height:1.2;font-weight:800;color:var(--gold)}
+.here>p{margin:4px 0 10px}
+.go{display:flex;flex-wrap:wrap;gap:0 26px}
+.go :is(a,button){display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--pale);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px;cursor:pointer}
+.ways{max-width:none;margin:8px 0 0;padding:0;list-style:none}
+.ways li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:0 16px;margin:0;padding:9px 0;border-top:1px solid var(--rule)}
+.ways button{align-self:start;min-height:44px;margin:-9px 0;padding:0;border:0;background:none;font:inherit;font-weight:700;font-size:18px;color:var(--pale);text-align:start;cursor:pointer}
+.ways li[data-state=wait]{border-top-style:dashed;border-top-color:color-mix(in srgb,var(--soft) 45%,transparent)}
+.ways li[data-state=wait] button{color:var(--soft)}
+.ways span{display:block}
+.ways small{display:block;font-size:15px;font-weight:700;color:var(--gold)}
+.ways [data-state=near] small{color:#ffd9b0}.ways [data-state=wait] small{color:var(--soft)}
+.below{display:grid;grid-template-columns:1fr 1fr;gap:0 60px;margin-top:20px}
+.below h2{margin-top:26px}
+@media (max-width:899px){
+  main{padding-top:14px}
+  .world,.below{display:block}
+  .node{--s:88px;font-size:16px}.node[data-key=tree]{--s:132px;font-size:21px}.node[data-key=tree]::after{width:62px}
+  .rung{font-size:13px}
+  .here h2{font-size:28px;margin:0}
+  .ways li{grid-template-columns:88px minmax(0,1fr);gap:0 12px}
+  .key{gap:2px 18px;font-size:14px}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>מפת העולם</h1>
+<p class="lead">עץ האחד הוא השורש. התיעודים, המחקר, הספרים, המסעות והקהילה יוצאים ממנו וחוזרים אליו. לחצו על מרחב כדי לראות לאן ממשיכים ממנו.</p>
+<ul class="key">
+  <li><svg viewBox="0 0 44 8" aria-hidden="true"><path d="M2 4H42" stroke="#ffe6a6" stroke-width="3" stroke-linecap="round"/></svg>מחובר ונבדק</li>
+  <li><svg viewBox="0 0 44 8" aria-hidden="true"><path d="M2 4H42" stroke="#dbe3ff" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/></svg>ממתין לחבילה</li>
+</ul>
+<div class="world">
+  <div class="tree"><svg aria-hidden="true"></svg></div>
+  <section class="here" aria-live="polite"></section>
+</div>
+<div class="below">
+  <section>
+    <h2>מה ממתין, ולמה</h2>
+    <dl class="facts">
+      <dt>18</dt><dd><b>הקהילה, ואחריה ״עכשיו״.</b> כבר החלטת ש״עכשיו״ תתבסס על הקהילה. נבנה אותה אחרי שתקבל את הקהילה.</dd>
+      <dt>14א</dt><dd><b>ספריית המסעות, שמירה ופרסום.</b> אחרי חבילה <bdi>12</bdi> וההרשאות.</dd>
+      <dt>14ב</dt><dd><b>תחנות צופן ומעבדות במסע.</b> אחרי חבילה <bdi>13</bdi>.</dd>
+      <dt>19</dt><dd><b>הרחבת העולם:</b> הקישורים החסרים אל הנהרות, התמונות, הספרים והמסעות. אחרי חבילה <bdi>12</bdi>.</dd>
+    </dl>
+    <p>הספרייה המלכותית וספר אהבת תורה נבנים בסשן הספרים, ועוד לא שולבו כאן.</p>
+  </section>
+  <section>
+    <h2>איפה החזרה עוד לא מדויקת</h2>
+    <ul>
+      <li><b>מדף הבית לזרם:</b> חוזרים לאותה תמונה, אבל כ־<bdi>280</bdi> עד <bdi>300</bdi> פיקסלים ממקומה.</li>
+      <li><b>מחלונית המספר לדף מלא או לעולם:</b> החלונית נפתחת שוב, והעמוד שמאחוריה זז עד כ־<bdi>140</bdi> פיקסלים.</li>
+      <li><b>כשחלונית המספר פתוחה:</b> סגירה מחזירה בדיוק. כפתור ״חזרה״ של הדפדפן יוצא מהעמוד כולו.</li>
+      <li><b>מטופיק לעץ:</b> במחשב המסך קופץ לרגע ומתיישר. פעם אחת מתוך תשע, בנייד, הוא נשאר רחוק יותר.</li>
+    </ul>
+    <p>שני הסעיפים של חלונית המספר שייכים לשדרוג אזור הגימטריה. לא שיניתי כאן דבר.</p>
+  </section>
+</div>
+<p class="quiet">נבדק כאורח ב־24.12.2026, ברוחב נייד ומחשב, על הבנייה הזאת. לא נבדק בחשבון מחובר או במכשיר אמיתי.</p>
+</main>
+<script>
+// מפה להצגה בלבד. כל שורה מתארת מעבר שקיים היום באתר ונבדק בלחיצה וחזרה, או מעבר חסר והחבילה שלו.
+// מעבר: [אל, איך, מצב: exact | near | wait, הערת חזרה או חבילה]
+const EXACT = "חזרה מדויקת", IN14 = "חבילה 14א", IN19 = "חבילה 19", IN18 = "חבילה 18";
+const SPACES = {
+  tree: { name: "עץ האחד", at: [50, 0, 50, 0], url: "/world", open: "לעולם", next: "treasury",
+    text: "דף העולם. מכאן יוצאים אל כל המרחבים, ולכל נושא יש מקום קבוע בעץ.",
+    ways: [["stream", "״לכל התיעודים״", "exact"], ["treasury", "אחת מארבע התמונות האחרונות", "exact"], ["river", "מדליוני המשפחות והסדרות", "exact"], ["topic", "מדליון של טופיק", "exact"], ["number", "כל מספר, חיפוש, ו־878", "exact"], ["codes", "הצפנים האחרונים", "exact"], ["time", "״ציר האירועים והשנים״", "exact"], ["community", "הודעה מהקהילה", "exact"], ["journeys", "המסע במרחב", "exact"],
+      ["books", "היום יש כניסה רק מתוך המקורות של נושא. חסרה כניסה מפתיחת העולם", "wait", IN19]],
+    note: "מתוך נושא בעץ מגיעים למספרים שלו. עוד אין משם קישור לדף הטופיק ולתמונות שלו, וזה בחבילה 19." },
+  stream: { name: "הזרם", at: [82, 1, 83, 1], url: "/reality#look=book", open: "לזרם", next: "river",
+    text: "מה חדש, ומה נבחר. כאן המבקר מתחיל.",
+    ways: [["river", "הלשונית ״נהר הרמזים״", "exact"], ["treasury", "הלשונית ״אוצר הגלריות״", "exact"], ["topic", "שם הטופיק שליד התמונה", "exact"], ["number", "כל מספר או ביטוי בתיאור", "exact"], ["tree", "פותחים תמונה, ואז ״מה מחובר בעץ״", "exact"],
+      ["journeys", "תמונה כתחנה במסע", "wait", IN14]] },
+  treasury: { name: "האוצר", at: [50, 1, 50, 1], url: "/reality#look=book&view=years&nums=36,360&mode=and", open: "לאוצר", next: "books",
+    text: "כל התמונות מ־2015, במקום אחד. הזרם, הנהר והטופיק מציגים את אותן תמונות, בלי עותקים.",
+    ways: [["river", "אותו צירוף מספרים, כנהר", "exact"], ["topic", "אותו צירוף, כטיוטה של טופיק", "exact"], ["stream", "הלשונית ״זרם המציאות״", "exact"], ["number", "כל מספר או ביטוי", "exact"], ["tree", "שם הגלריה שליד התמונה", "exact"],
+      ["journeys", "תמונה כתחנה במסע", "wait", IN14]] },
+  river: { name: "הנהרות", at: [18, 1, 17, 1], url: "/reality#look=book&family=16&view=river", open: "לנהר 16", next: "topic",
+    text: "אותן תמונות, כסיפור אחד לאורך השנים. 16 מאושר. 14, לוטו, ו־14 עם 45 מחכים להחלטה שלך.",
+    ways: [["topic", "שם הטופיק שליד התמונה", "exact"], ["number", "כל מספר או ביטוי", "exact"], ["treasury", "הלשונית ״אוצר הגלריות״", "exact"], ["tree", "פותחים תמונה, ואז ״מה מחובר בעץ״", "exact"],
+      ["journeys", "נהר שלם או תמונה, כתחנה במסע", "wait", IN14]] },
+  topic: { name: "טופיקים", at: [82, 2, 83, 2], url: "/reality#look=book&view=topic&card=tzir-bavua", open: "לשער של ציר הבבואה", next: "tree",
+    text: "נושא אחד: המספר שלו, הממצאים והתמונות. השער הוא ההצעה החדשה, והדף הקיים נשאר כמו שהוא.",
+    ways: [["treasury", "״התיעודים לפי שנים״", "exact"], ["tree", "״פתח בעולם״, אל המקום שלו בעץ", "near", "חזרה לאותו מקום, עם קפיצה קצרה"], ["number", "כל מספר או ביטוי", "exact"], ["river", "מהשער החדש: הלשונית ״נהר הרמזים״", "exact"],
+      ["journeys", "״מסעות שעוברים כאן״", "wait", "חבילה 14א, ואז 19"]],
+    note: "מהדף הקיים עוד אין קישור ישיר לנהר. הוא יגיע אם תקבל את השער." },
+  number: { name: "המספר", at: [50, 2, 50, 2], url: "/number/16", open: "לדף של 16",
+    text: "כל מספר, בכל מרחב, פותח את אותה חלונית. סגירה מחזירה לאותה שורה.",
+    ways: [["tree", "״עולם״ בתחתית החלונית", "near", "החלונית נפתחת שוב, העמוד זז מעט"],
+      ["treasury", "התמונות של המספר והנהר שלו", "wait", IN19], ["topic", "הטופיקים של המספר, ליד התמונות", "wait", IN19], ["journeys", "״מסעות שעוברים במספר״. המקום בחלונית כבר מוכן", "wait", "חבילה 14א, ואז 19"]] },
+  codes: { name: "הצפנים", at: [18, 2, 17, 2], url: "/codes", open: "לספריית הצפנים",
+    text: "ספריית הצפנים, עם כניסה ישירה ומתוך העולם. צופן שנפתח חוזר לאותו מקום בספרייה.",
+    ways: [["tree", "מהצופן אל המקום שלו בעולם", "wait", IN19], ["journeys", "צופן כתחנה במסע", "wait", "חבילה 14ב, אחרי 13"]] },
+  books: { name: "הספרים", later: 1, at: [82, 3, 83, 3], url: "/books", open: "לספרים שבאתר היום", next: "journeys",
+    text: "באתר פתוח היום ספר אחד, אהבת תורה, והחזרה ממנו לספרייה מדויקת. הספרייה המלכותית בנויה בסשן הספרים.",
+    ways: [["tree", "מממצא בספר אל הנושא שלו בעץ", "wait", "בנוי בסשן הספרים, לא שולב"], ["number", "כל סכום בספר לחיץ", "wait", "בנוי בסשן הספרים, לא שולב"], ["codes", "מממצא בספר אל הצופן", "wait", "בנוי בסשן הספרים, לא שולב"], ["journeys", "ממצא מהספר כתחנה", "wait", IN14]] },
+  journeys: { name: "המסעות", later: 1, at: [50, 3, 50, 3], url: "/world?view=explore&kind=spatial", open: "למסע במרחב",
+    text: "היום יש בעולם שתי כניסות: המסע במרחב, ו־878. עוד לא פורסם אף מסע. הראשון יהיה 1237.",
+    ways: [["tree", "״חזרה לעיגול״", "exact"],
+      ["number", "תחנת מספר תיפתח באותה חלונית", "wait", IN14], ["treasury", "תחנת תמונה, וחזרה אליה", "wait", IN14], ["codes", "תחנת צופן", "wait", "חבילה 14ב, אחרי 13"]],
+    note: "לספרייה תהיה כתובת משלה וכניסה ישירה, בלי לעבור דרך העולם." },
+  time: { name: "העת הזאת", at: [18, 3, 17, 3], url: "/timeline", open: "לציר האירועים",
+    text: "גילויי השנה, 787, וציר האירועים.",
+    ways: [["topic", "טופיק שמופיע בציר", "exact"], ["treasury", "התמונות של אותה תקופה", "wait", IN19]] },
+  community: { name: "הקהילה", later: 1, at: [66, 4, 70, 4], url: "/community", open: "לקהילה שבאתר היום",
+    text: "הקהילה הקיימת מחוברת לעולם. הקהילה המלכותית מחכה לקבלה שלך.",
+    ways: [["number", "מספר בהודעה", "exact"],
+      ["now", "הודעה שהתקבלה מופיעה גם ב״עכשיו״", "wait", IN18], ["treasury", "תמונה מהקהילה נכנסת לזרם פעם אחת", "wait", IN18]] },
+  now: { name: "עכשיו", later: 1, at: [34, 4, 30, 4],
+    text: "ההחלטה התקבלה: ״עכשיו״ תתבסס על הקהילה. הבנייה מחכה לקבלת הקהילה. עד אז החלונית נשארת כמו שהיא.",
+    ways: [["community", "כל עדכון יוביל לדיון שלו", "wait", IN18], ["stream", "תמונה חדשה תוביל לזרם", "wait", IN18]] },
+};
+const RUNGS = ["", "התיעודים", "המחקר", "ההמשך", "האנשים"];
+const tree = document.querySelector(".tree"), svg = tree.querySelector("svg"), here = document.querySelector(".here");
+const make = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids); return node; };
+const nodes = {};
+for (const [key, space] of Object.entries(SPACES)) {
+  const node = make("button", { className: "node", type: "button", textContent: space.name.replace(/^(עץ|העת) /, "$1\n"), onclick: () => choose(key, true) });
+  node.dataset.key = key; if (space.later) node.dataset.later = ""; nodes[key] = node; tree.append(node);
+}
+const rungs = RUNGS.map((text) => { const node = make("span", { className: "rung", textContent: text }); if (text) tree.append(node); return node; });
+// קו אחד לכל זוג מרחבים. ענפי העץ נראים תמיד, והשאר רק כשבוחרים מרחב. הקו מלא אם יש ביניהם מעבר שעובד לפחות בכיוון אחד
+const links = new Map();
+for (const [from, space] of Object.entries(SPACES)) for (const [to, , state] of space.ways) {
+  const id = [from, to].sort().join("-"); links.set(id, links.get(id) === "on" || state !== "wait" ? "on" : "wait");
+}
+let chosen = null;
+function place() {
+  const phone = matchMedia("(max-width:899px)").matches, width = tree.clientWidth;
+  const rows = phone ? [118, 262, 392, 522, 652] : [140, 296, 416, 536, 656], shift = phone ? 0 : 5;
+  tree.style.setProperty("--h", (phone ? 706 : 722) + "px");
+  const spot = {};
+  for (const [key, { at }] of Object.entries(SPACES)) {
+    const x = phone ? at[2] : at[0] - shift * (at[0] / 50), y = rows[at[1]];
+    spot[key] = [x / 100 * width, y]; nodes[key].style.right = (100 - x) + "%"; nodes[key].style.top = y + "px";
+  }
+  rungs.forEach((node, index) => { node.style.top = (phone ? rows[index] - 65 : rows[index]) + "px"; });
+  svg.setAttribute("viewBox", `0 0 ${width} ${phone ? 706 : 722}`);
+  svg.replaceChildren(...[...links].map(([id, state]) => {
+    const [a, b] = id.split("-").map((key) => spot[key]).sort((p, q) => p[1] - q[1]);
+    const flat = Math.abs(a[1] - b[1]) < 5, far = flat && Math.abs(a[0] - b[0]) > width * .5, straight = Math.abs(a[0] - b[0]) < 5 && b[1] - a[1] > 200;
+    const bend = far ? 66 : 14, side = width * (id.length % 2 ? .13 : -.13);
+    const d = flat ? `M${a}C${a[0]} ${a[1] + bend} ${b[0]} ${b[1] + bend} ${b}`
+      : straight ? `M${a}C${a[0] + side} ${a[1] + 90} ${b[0] + side} ${b[1] - 90} ${b}`
+      : `M${a}C${a[0]} ${(a[1] + b[1]) / 2 + 20} ${b[0]} ${(a[1] + b[1]) / 2 - 20} ${b}`;
+    const group = document.createElementNS(svg.namespaceURI, "g"); group.dataset.id = id; if (id.includes("tree")) group.classList.add("branch");
+    for (const name of state === "on" ? ["wide", "thin", "run"] : ["wait"]) { const path = document.createElementNS(svg.namespaceURI, "path"); path.setAttribute("d", d); path.setAttribute("class", name); group.append(path); }
+    return group;
+  }));
+  light();
+}
+function light() { for (const group of svg.children) group.classList.toggle("lit", group.dataset.id.split("-").includes(chosen)); }
+function choose(key, move) {
+  if (!SPACES[key]) key = "stream";
+  chosen = key; const space = SPACES[key];
+  history.replaceState(history.state, "", "#" + key);
+  for (const [name, node] of Object.entries(nodes)) node.setAttribute("aria-pressed", name === key);
+  const go = make("div", { className: "go" });
+  if (space.url) go.append(make("a", { href: space.url, textContent: space.open }));
+  if (space.next) go.append(make("button", { type: "button", textContent: "הבא במסלול: " + SPACES[space.next].name, onclick: () => choose(space.next, true) }));
+  const ways = make("ul", { className: "ways" });
+  for (const [to, how, state, back] of space.ways) {
+    const row = make("li", {}, make("button", { type: "button", textContent: SPACES[to].name, onclick: () => choose(to, true) }),
+      make("div", {}, make("span", { textContent: how }), make("small", { textContent: state === "wait" ? (/^חבילה/.test(back) ? "ממתין ל" + back.replace(/^חבילה/, "חבילה") : back) : back || EXACT })));
+    row.dataset.state = state; ways.append(row);
+  }
+  here.replaceChildren(make("h2", { textContent: space.name }), make("p", { textContent: space.text }), go, ways);
+  if (space.note) here.append(make("p", { className: "quiet", textContent: space.note }));
+  light();
+  if (move && matchMedia("(max-width:899px)").matches) scrollTo({ top: here.offsetTop + here.offsetParent.offsetTop - innerHeight * .32, behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+}
+place(); choose(location.hash.slice(1) || "stream");
+addEventListener("resize", place); document.fonts?.ready.then(place);
+</script>
+</body>
+</html>
