@@ -126,12 +126,12 @@ test("fork of a published journey copies only what a guest sees, up to a station
   const store = createLocalJourneyStore({ storage: memory() });
   const j = await store.create({ title: "מקור", stations: flagship1237Stations() });
   await store.publish(j.path_id, 1, { title: "מקור", library: true });
-  const f = await store.forkPublic("מקור", "st-1237-turn");
-  assert.equal(f.steps.length, 4);
+  const f = await store.forkPublic("מקור", "st-1237-behind");
+  assert.equal(f.steps.length, 3);
   assert.ok(f.steps.every((s) => s.reason === undefined && s.context === undefined));
-  assert.equal(f.branch_point_step_index, 3);
+  assert.equal(f.branch_point_step_index, 2);
   const lib = await store.library({ entityType: "phrase", entityRef: "התגלות" });
-  assert.equal(lib.items[0].station_key, "st-1237-turn", "journeys that pass here name the station to open");
+  assert.equal(lib.items[0].station_key, "st-1237-revealed", "journeys that pass here name the station to open");
 });
 
 test("slugs: Hebrew kept, reserved words prefixed, collisions numbered", () => {
@@ -160,10 +160,9 @@ test("the proposal takes every value from the engine and marks each station", as
 test("the 1237 flagship is a draft with stable keys and passes the publication rules", () => {
   const s = flagship1237Stations();
   assert.equal(s.length, 8);
-  assert.equal(FLAGSHIP_1237.status, "draft-pending-world-research");
+  assert.equal(FLAGSHIP_1237.status, "draft", "the topic is accepted; the order and publishing are not");
   assert.deepEqual(publishCheck(s), { ok: true });
   assert.equal(new Set(s.map((x) => x.station_key)).size, 8);
-  assert.equal(s[7].tree_edge, "f102e96b-9eac-4e76-a4d5-e73fea7b650d");
 });
 
 test("the studio offers only arts the station can really draw", async () => {
@@ -494,4 +493,26 @@ test("a public journey names itself for search and sharing (Open Index Law); a m
   assert.deepEqual(journeySeo({ title: "מסע 1237", summary: "קורונה, תשובה ודוד", stations: [] }), { title: "מסע 1237", description: "קורונה, תשובה ודוד" });
   assert.equal(journeySeo({ title: "מסע", stations: ["א", "ב", "ג", "ד", "ה"].map((l) => ({ label_key: l })) }).description, "מסע של 5 תחנות: א · ב · ג · ד ועוד");
   assert.equal(journeySeo({ title: " ", stations: [] }).title, "מסע");
+});
+
+test("the 1237 draft follows the accepted topic (a0653c554f): eight stations, public images at their place, calculations named not written", async () => {
+  const { publicStations, publishCheck } = await import("../src/lib/journeys2029/journeyModel2029.js");
+  const st = flagship1237Stations();
+  assert.equal(FLAGSHIP_1237.status, "draft"); assert.equal(FLAGSHIP_1237.orderApproved, false, "the order is a proposal");
+  assert.equal(FLAGSHIP_1237.title, "1237 — התגלות");
+  assert.equal(st.length, 8);
+  assert.equal(new Set(st.map((s) => s.station_key)).size, 8);
+  assert.deepEqual(st.map((s) => s.entity_type), ["phrase", ...Array(7).fill("image")]);
+  const images = st.slice(1).map((s) => s.entity_ref);
+  assert.equal(new Set(images).size, 7, "each file is shown once");
+  for (const s of st.slice(1)) assert.match(s.href, /^\/world\?view=gallery&gallery=\d+&image=[0-9a-f-]{36}#gallery-source-[0-9a-f-]{36}$/);
+  assert.ok(st.every((s) => s.selection?.resultValue == null), "no value stored as a result");
+  assert.equal(st.find((s) => s.station_key === "st-1237-depth").selection.method, "קדמי", "משולש is read in the engine as קדמי");
+  assert.equal(st.find((s) => s.station_key === "st-1237-corona").selection, null, "corona rests on the document only: not a registered phrase");
+  const text = JSON.stringify(st);
+  for (const banned of ["הנה מקום יהוה", "אלקטור", "לראשונה", "חיילים בבידוד"]) assert.ok(!text.includes(banned), `not in the journey: ${banned}`);
+  assert.ok(!st.some((s) => /1789/.test(s.entity_ref || "")), "1789 is a continuation gate, not a station");
+  const pub = publicStations(st);
+  assert.equal(pub.length, 8); assert.equal(pub[1].href, st[1].href, "a gallery image keeps its exact place in public");
+  assert.deepEqual(publishCheck(st), { ok: true });
 });

@@ -1,40 +1,57 @@
-// Royal Journeys · the first flagship journey, 1237, as a DRAFT (337).
-// ZURIEL (24.12.2026): the composition of 1237 is set after the World session completes its research.
-// So this is a proposal the studio opens, not a published journey: the stations follow the studio prototype
-// (topic 1237, eight stations) and reference existing public material only. No value is written as a result:
-// each phrase names its expression and method, and the engine computes on view.
-import { makeStation, stationHref } from "./journeyModel2029.js";
+// Royal Journeys · the first flagship journey, 1237 "התגלות", as a DRAFT (337).
+// Content: the topic ZURIEL accepted on 24.12.2026 and had the World session hand over
+// (docs/reviews/royal-world-337-20261223/TOPIC-1237-ACCEPTED.md, commit a0653c554f, sha256 472a6ed1599a59c8; journal 2b28c616).
+// Accepted: the content and its handover. NOT approved: the order of the eight stations (a proposal), publishing, 14a.
+// No value is written as a result: each calculation names its expression and method and the engine computes it on view.
+// The readings are interpretation and say so; the images are the site's own public gallery records, opened at their place.
+import { makeStation } from "./journeyModel2029.js";
+import { gallerySourceHref2029 } from "../research/gallerySourceHref2029.js";
 
 export const FLAGSHIP_1237 = Object.freeze({
-  title: "מסע 1237",
-  summary: "קורונה, תשובה ודוד, מתוך הטופיק הקיים. המספרים שבידיעות הם עובדות, ערכי הביטויים הם חישוב, והחיבור ביניהם הוא פירוש.",
+  title: "1237 — התגלות",
+  summary: "מה שהיה מוסתר בין האותיות יוצא לאור. ההתגלות בתוך ההסתרה, כאן ועכשיו; ההתגלות והתיקון הפנימי; ושפת הרמזים דרך המקורות והתיעודים.",
   house: "royal",
-  status: "draft-pending-world-research",
+  status: "draft",
+  source: Object.freeze({ commit: "a0653c554f1ff8500212b68932460733df13499b", sha256: "472a6ed1599a59c8", journal: "2b28c616-71ef-4686-b1dd-43c5ea1b8fb6" }),
+  orderApproved: false,
+});
+
+// The ten source records of the accepted topic; each is shown once. wp gallery ids as stored (read 24.12.2026).
+const IMAGE = Object.freeze({
+  hiding: ["5f64f048-1b0b-40af-a763-52a97de565b5", 29],
+  behind: ["afa1be5c-6e2f-45d8-b84a-5cc91d542b89", 29],
+  depth: ["ecbcf5dd-978c-4ee9-a8e0-5a03e52f0557", 92],
+  corona: ["467caeeb-85d9-40f8-acc5-3cb25c6ba873", 29],
+  dawn: ["40932f91-85e4-4879-a7eb-f20130d6fd7e", 29],
+  redemption: ["6596f584-90dd-418a-80c8-6557213e52dc", 29],
+  seal: ["9c58b475-7c10-4766-9a65-fe0bffb20363", 81],
 });
 
 export function flagship1237Stations() {
   const house = FLAGSHIP_1237.house;
   const s = (key, args) => makeStation({ ...args, house, stationKey: `st-1237-${key}` });
+  const image = (key, label, calc, publicNote, mark = "source") => {
+    const [id, gallery] = IMAGE[key];
+    return s(key, { type: "image", ref: id, label, href: gallerySourceHref2029(gallery, id), art: "frame", mark,
+      selection: calc ? { expression: calc[0], method: calc[1], focusKind: "expression" } : null, publicNote });
+  };
   return [
-    s("open", { type: "image", ref: "467caeeb-85d9-40f8-acc5-3cb25c6ba873", label: "המסמך הראשון", href: "/topic/1237", mark: "source", art: "frame",
-      reason: "כאן הטופיק מתחיל: תמונה מיום 24.5.2020." }),
-    s("phrase", { type: "phrase", ref: "נגיף קורונה תשובה דוד", label: "נגיף קורונה תשובה דוד", href: stationHref({ type: "phrase", value: 1237 }),
-      selection: { expression: "נגיף קורונה תשובה דוד", method: "רגיל", resultValue: 1237, focusKind: "expression" }, mark: "verified", art: "letters",
-      reason: "ארבע מילים נבנות זו לצד זו. נגיעה באות מראה את חלקה." }),
-    s("equal", { type: "convergence", ref: "1237", label: "אותו גובה", href: "/number/1237", selection: { resultValue: 1237, focusKind: "convergence" },
-      mark: "verified", art: "towers", reason: "כל מגדל בנוי מאותיות אחרות, וכולם נעצרים באותו גג." }),
-    s("turn", { type: "phrase", ref: "התגלות", label: "התגלות", href: stationHref({ type: "phrase", value: 1237 }),
-      selection: { expression: "התגלות", method: "מסתתר", resultValue: 1237, focusKind: "expression" }, mark: "verified", art: "prism",
-      reason: "מילה אחת, כמה דרכי קריאה. מסתתר נוחת על 1237." }),
-    s("time", { type: "event", ref: "topic:1237", label: "נהר הזמן", href: "/topic/1237", mark: "source", art: "river",
-      reason: "המסמכים לפי סדר הזמן." }),
-    s("verse", { type: "verse", ref: "שמות 1:20", label: "שמות א, כ", href: "/number/1237",
-      selection: { expression: "וייטב אלהים למילדת וירב העם ויעצמו מאד", method: "רגיל", resultValue: 1237, focusKind: "verse" }, mark: "verified", art: "scroll",
-      reason: "וייטב אלהים למילדת וירב העם ויעצמו מאד" }),
-    s("map", { type: "topic", ref: "1237", label: "הממצא, 1237", href: "/topic/1237", mark: "research", art: "stars",
-      reason: "כל ענף הוא קשר ששמור כבר בעץ." }),
-    s("bridge", { type: "number", ref: "776", label: "המעבר אל 776", href: "/number/776", treeEdge: "f102e96b-9eac-4e76-a4d5-e73fea7b650d",
-      selection: { expression: "מלכות דויד לעולם ועד", method: "רגיל", resultValue: 776, crossingPartner: "1237", focusKind: "crossing" },
-      mark: "interpretation", art: "gate", reason: "״מלכות דויד לעולם ועד״ הוא 776 ברגיל ו־1237 באלבם. החוט הזה שמור בעץ; הקריאה בו היא פירוש." }),
+    s("revealed", { type: "phrase", ref: "התגלות", label: "המספר שמסתתר", href: "/number/1237", art: "prism", mark: "verified",
+      selection: { expression: "התגלות", method: "מסתתר", focusKind: "expression" },
+      publicNote: "התגלות בשיטת מסתתר. השיטה הנסתרת נושאת את המספר, והנגלית (רגיל) נושאת אחר." }),
+    image("hiding", "בתוך ההסתרה", ["מסרים של המשיח", "מסתתר"],
+      "קריאה: ההתגלות אינה מחכה לסוף ההסתרה. היא כבר נמצאת בתוכה, בין האותיות, כאן ועכשיו."),
+    image("behind", "וראית את אחרי", ["וראית את אחרי", "רגיל"],
+      "שמות ל״ג, כ״א וכ״ג: ״הנה מקום אתי… וראית את אחרי״. קריאה: משה מבקש לראות ומקבל מקום לעמוד בו; את ההתגלות רואים מאחור, אחרי שעברה, ולכן היא גם תיקון פנימי של מי שמביט."),
+    image("depth", "תמיד יש עוד עומק", ["יהוה הנה מקום", "קדמי"],
+      "שיטת משולש, שבמנוע שמה קדמי: שלמות המושג. משמעות השיטות היא תיאוריה מחקרית של בעל האתר, לא חוק מוכח."),
+    image("corona", "קורונה, תשובה, דוד", null,
+      "התחנה נשענת על התיעוד בלבד: ״נגיף קורונה תשובה דוד״ אינו רשום כביטוי במאגר. קרדיט לפי הכיתוב: עמיחי."),
+    image("dawn", "עלות השחר", ["עלות השחר", "מסתתר"],
+      "קריאה: השעה שבה עדיין חשוך והאור כבר התחיל."),
+    image("redemption", "התחלת הגאולה", ["התחלת הגאולה", "מסתתר"],
+      "קריאה: עלות השחר והתחלת הגאולה נושאות את המספר בנסתר, כמו ההתגלות עצמה, והכתר כבר ניתן בנגלה."),
+    image("seal", "תיקון כל התיקונים, החתימה", ["תיקון כל התיקונים", "רגיל"],
+      "ולצדו ״מתוקן בעץ הדעת״, רגיל. מאת סלי מור. קריאה: מה שהיה נסתר מופיע כאן ברגיל, בנגלה. זאת החתימה. המשך: התגלות משיח, 1789."),
   ];
 }

@@ -142,9 +142,15 @@ function Stars({ station, engine }) {
   </svg></div>;
 }
 
+// The calculation a document carries, computed by the engine on view (never a stored result).
+function FrameCalc({ station, engine }) {
+  const v = useStationValue(station, engine);
+  return <p className="j29-frame-calc">{sel(station).expression} · {methodOf(station)} = <b>{v.value ?? "…"}</b></p>;
+}
+
 function Frame({ station, engine }) {
   const img = useAsync(async () => engine.media(station.entity_ref), [station.entity_ref]);
-  return <div className="j29-art j29-frame"><div className="j29-frame-inner">
+  return <div className="j29-art j29-frame">{sel(station).expression ? <FrameCalc station={station} engine={engine} /> : null}<div className="j29-frame-inner">
     {img.value?.src ? <img src={img.value.src} alt={img.value.alt || station.label_key} loading="lazy" decoding="async" width={img.value.width || undefined} height={img.value.height || undefined} />
       : <div><b style={{ font: "700 18px var(--j29-display)" }}>{station.label_key}</b><br /><small className="j29-note">{station.entity_type === "video" ? "סרטון" : "תמונה"} במקור באתר</small></div>}
   </div></div>;

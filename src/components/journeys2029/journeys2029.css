@@ -267,3 +267,5 @@ button.j29-spine:focus-visible{outline:2px solid var(--j29-accent);outline-offse
 .j29-chamber[data-current="true"]{box-shadow:0 0 0 2px var(--j29-accent)}
 .j29-chamber:focus{outline:none}
 .j29-chamber:focus-visible{outline:2px solid var(--j29-accent);outline-offset:4px}
+.j29-frame-calc{margin:0 0 8px;font:600 15px/1.4 var(--j29-display,inherit);color:var(--j29-ink,inherit)}
+.j29-frame-calc b{color:var(--j29-gold,#e3c26b)}
