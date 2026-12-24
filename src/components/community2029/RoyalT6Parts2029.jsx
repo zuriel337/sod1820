@@ -5,6 +5,7 @@ import { sourceOf } from "../../lib/community/communityRoyalSources2029.js";
 import { kindOf, KINDS } from "../../lib/community/siteVsCommunity2029.js";
 import { rowOf, replyTrace } from "../../lib/community/communityRoyalTour6.js";
 import { useReply6 } from "./RoyalT6Reply2029.jsx";
+import GematriaEntry6 from "./RoyalT6Gematria2029.jsx";
 
 const NO_PROFILES = Object.freeze({});
 // A chat message is shared through its thread path (root … itself); a mail has no public page of its own.
@@ -21,6 +22,8 @@ export function Msg6({ unit, item, index = 0, trace = true }) {
   const { msg, replyTo } = item;
   const t = trace ? replyTrace(replyTo) : null;
   const reply = useReply6();
+  // Gematria a member added to the library: its own entry (numeral and phrases), not a chat message.
+  if (msg.source === "gematria") return <GematriaEntry6 msg={msg} />;
   const row = rowOf(msg);
   // Only a community message can be answered here (as in the chat); a mail is answered by mail and a group message in its group.
   const canReply = Boolean(reply) && msg.source === "chat";

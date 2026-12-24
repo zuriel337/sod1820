@@ -8,6 +8,7 @@ import { loadStreamPage, streamWindow, REALITY, MAIL_SOURCE } from "../../lib/co
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { admitChat } from "../../lib/community/communityRoyalTour6.js";
 import { liveStreamMessage } from "../../lib/community/communityRoyalTour6Live.js";
+import { gematriaMessages, readGematria } from "../../lib/community/communityRoyalTour6Gematria.js";
 
 const CHAT_PAGE = 24, FIRST_DEPTH = 2, same = row => row;
 // Budget of one opened thread: mail pages, chat levels and requests. Beyond it the thread says it is partial.
@@ -43,14 +44,14 @@ export function useLiveStream6(enabled = true) {
   const [state, setState] = useState({ messages: [], status: "loading", hasMore: false, notice: "" });
   const [threadState, setThreadState] = useState(null);
   const chat = useRef({ offset: 0, done: false, rows: [] }), stream = useRef({ pages: { groups: {}, [REALITY]: {} }, rows: [] });
-  const extra = useRef({ chat: [], mail: [], mailPage: {} }), fetched = useRef(new Set()), threads = useRef(new Map());
+  const gem = useRef({ asked: false, rows: [] }), extra = useRef({ chat: [], mail: [], mailPage: {} }), fetched = useRef(new Set()), threads = useRef(new Map());
   const busy = useRef(false), alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   // All rows read so far, each admitted on its own, without duplicates.
   const collect = useCallback(() => {
     const seen = new Set(), messages = [];
-    const all = [...chat.current.rows, ...extra.current.chat].map(r => admitChat(r, same)).concat([...stream.current.rows, ...extra.current.mail].map(liveStreamMessage));
+    const all = [...chat.current.rows, ...extra.current.chat].map(r => admitChat(r, same)).concat([...stream.current.rows, ...extra.current.mail].map(liveStreamMessage), gematriaMessages(gem.current.rows));
     for (const m of all) if (m && !seen.has(m.id)) { seen.add(m.id); messages.push(m); }
     return messages;
   }, []);
@@ -60,6 +61,8 @@ export function useLiveStream6(enabled = true) {
     busy.current = true;
     setState(s => ({ ...s, status: s.messages.length ? s.status : "loading", notice: "" }));
     let chatFailed = false, streamFailed = false;
+    // Gematria that members added (published and verified only): one read, once, never a reason for the stream to fail.
+    const gematria = gem.current.asked ? null : (gem.current.asked = true, readGematria(getPublicResearchClient()).then(rows => { gem.current.rows = rows; }, () => {}));
     try {
       if (!chat.current.done) {
         try { const got = await readChat(chat.current.offset, fetched.current); chat.current = { offset: got.nextOffset, done: got.done, rows: [...chat.current.rows, ...got.rows] }; } catch { chatFailed = true; }
@@ -74,6 +77,7 @@ export function useLiveStream6(enabled = true) {
         }));
         stream.current = { pages, rows: KEYS.flatMap(k => streamWindow(pages[k], k).rows) };
       }
+      if (gematria) await gematria;
       const messages = collect();
       const hasMore = !chat.current.done || KEYS.some(k => streamWindow(stream.current.pages[k], k).more.length > 0);
       if (alive.current) setState({ messages, hasMore, status: !messages.length && (chatFailed || streamFailed) ? "error" : "ready",

@@ -6,6 +6,8 @@ import { tourEntries } from "../../lib/community/communityRoyalTour2029.js";
 import { normalizeCommunityRow } from "../../lib/community/communityArchive.js";
 import streamSnapshot from "../../lib/community/communityStreamSnapshot2029.json" with { type: "json" };
 import { admitMail, admitChat, fromEntry } from "../../lib/community/communityRoyalTour6.js";
+import gematriaSample from "../../lib/community/communityRoyalTour6GematriaSample.json" with { type: "json" };
+import { gematriaMessages } from "../../lib/community/communityRoyalTour6Gematria.js";
 import Front6 from "./RoyalT6Front2029.jsx";
 import { FindingLine6, numbersOfUnit } from "./RoyalT6FindingLine2029.jsx";
 import ReviewRooms, { ReviewClock } from "./RoyalT6ReviewRooms2029.jsx";
@@ -21,7 +23,8 @@ function useStream() {
     const mail = streamSnapshot.mail.map(admitMail);
     const chat = [...streamSnapshot.chat, ...streamSnapshot.chatReplies].map(r => admitChat(r, normalizeCommunityRow));
     const now = tourEntries().filter(e => !/^(ml|gm|cm)-/.test(e.id) && e.source !== "mail").map(fromEntry);
-    return [...mail, ...chat, ...now].filter(Boolean);
+    // Gematria members added to the library (published rows of the public reader, frozen here for review).
+    return [...mail, ...chat, ...now, ...gematriaMessages(gematriaSample)].filter(Boolean);
   }, []);
 }
 
