@@ -47,7 +47,7 @@ eq("ריבוע(פולייס) — ribua_definition", ribua("פולייס"), 740);
 eq("ריבוע(צוריאל) — ribua_definition", ribua("צוריאל"), 1432);
 eq("ריבוע(צוריאל פולייס) — ribua_definition multiword", ribua("צוריאל פולייס"), 2172);
 eq("אלבם(רב) — albam_def", byKey["אלבם"].fn("רב"), 49);
-eq("אטבח(יום משיח) — christina/atbach JS map (own consistency, see DRIFT note vs SQL fn_atbach)", byKey["אטבח"].fn("יום משיח"), 506);
+eq("אטב״ח(משיח) — Rabenu Hananel, equal to fn_atbach_rabenu_hananel", byKey["אטבח_רבנו_חנאל"].fn("משיח"), 352);
 eq("אותיות אחרי(רזיאל) — otiot_shift_methods", byKey["אותיות אחרי"].fn("רזיאל"), 370);
 ok("methodLabel(קדמי) exposes the public משולש alias while preserving the internal key", methodLabel("קדמי") === "משולש");
 
@@ -96,7 +96,7 @@ const EXPECTED_DB_COLS = {
   "ריבוע גדול": "ribua_gadol",
 };
 for (const [k, v] of Object.entries(EXPECTED_DB_COLS)) eq(`METHOD_DB_COLS['${k}']`, METHOD_DB_COLS[k], v);
-ok("METHOD_DB_COLS has no entry for dispatch-only methods (אטבח)", METHOD_DB_COLS["אטבח"] === undefined);
+ok("METHOD_DB_COLS has no entry for dispatch-only methods (אטב״ח)", METHOD_DB_COLS["אטבח_רבנו_חנאל"] === undefined);
 ok("METHOD_DB_COLS has no entry for candidate depth methods (משולש מילה)", METHOD_DB_COLS["משולש מילה"] === undefined);
 
 // ---------- 7) src/lib/supabase.js GEM_METHOD_COL refactor — behavior-preservation proxy check ----------

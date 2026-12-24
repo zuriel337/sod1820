@@ -5,6 +5,7 @@ const METHOD_PUBLIC_LABEL_OVERRIDES = Object.freeze({
   "קדמי": "משולש",
   "משולש גדול": "משולש גדול",
   "רגיל+משולש": "רגיל + משולש",
+  "אטבח_רבנו_חנאל": "אטב״ח",
 });
 
 const LEGACY_PUBLIC_LABEL_OVERRIDES = Object.freeze({
