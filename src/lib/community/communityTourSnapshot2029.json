@@ -1,0 +1,136 @@
+{
+  "provenance": {
+    "readAt": "2026-12-24",
+    "mode": "read-only. Public readers only, run under the anonymous database role (the same rows a guest sees): community_mail_arrivals_v1, world_group_source_arrivals_v2, channel_updates (status live, not expired), discovery_center_feed_v1 / discovery_center_stats_v1, research_pulse_2029, community_feed_page_v2. Nothing is written; nothing here is live.",
+    "shortened": "Each text is the writer's own opening words, shortened; wording is never changed. Only the typographic quotation marks were normalised. Numbers shown as coins are the writer's own text unless an item says its calculation was verified.",
+    "dates": "at = the moment the community recorded the item (the public row's own time). The original discovery date is shown only where the source itself states one; none of these rows does, so it reads 'not recorded'.",
+    "counts": "per-researcher counts: published gematria rows credited by name, public ciphers, public posts, public mails, live WhatsApp channel updates and proven group messages, as a guest reads them on 24.12.2026. A count is a reader result, not a measurement; the measurement owner is the statistics library (packages 7 and 20)."
+  },
+  "items": [
+    {
+      "id": "wa-0619", "family": "wa-group", "ref": "world_group_source:9e97bdaa", "slug": "tzvi-opoc", "credit": "צבי (OPOC)", "source": "קבוצת וואטסאפ · תורת הרמז",
+      "title": "יוסף קשור לכתר — חלק ג", "at": "2026-12-24T06:19:55Z", "numbers": [696],
+      "text": "על יוסף נאמר בספר בראשית: ׳יפה תאר׳ בגימטריא 696 או גם ׳עתיק יומין׳ 696. היופי הרוחני של יוסף מגיע מהאור הרוחני של הכתר שנקרא ״עתיק יומין״! וזה רמז למשיח בן יוסף.",
+      "basis": "קבוצה · טלפון מאומת"
+    },
+    {
+      "id": "wa-1336", "family": "wa-group", "ref": "world_group_source:da831702", "slug": "tzvi-opoc", "credit": "צבי (OPOC)", "source": "קבוצת וואטסאפ · תורת הרמז",
+      "title": "ערכין והרמז לסיום המסכת", "at": "2026-12-23T13:36:52Z", "numbers": [350],
+      "text": "״ערכין״ גימטריא 350. ״ודבר י-ה-ו-ה בפיך״=ערכין=350. ״בקול דברו״=ערכין=350. הגימטריא של ״מחשב״ זה ״ערכין״. בדיוק: 350.",
+      "basis": "קבוצה · טלפון מאומת"
+    },
+    {
+      "id": "wa-1845", "family": "wa-group", "ref": "world_group_source:801a3113", "slug": "tzvi-opoc", "credit": "צבי (OPOC)", "source": "קבוצת וואטסאפ · תורת הרמז",
+      "title": "מהות השם ״אסנת״", "at": "2026-12-22T18:45:17Z", "numbers": [511],
+      "text": "״יש לי כל״=400 בגימטריא. ״בני אל חי״=111 (מנשה ואפרים). סה״כ: 400+111=511=אסנת גימטריה.",
+      "basis": "קבוצה · טלפון מאומת"
+    },
+    {
+      "id": "ch-0746", "family": "wa-channel", "ref": "channel_updates:d39018b7", "slug": null, "credit": "אבני רונן", "source": "ערוץ וואטסאפ · קוד המציאות",
+      "title": "קוד המציאות = 662", "at": "2026-12-24T05:46:45Z", "numbers": [662],
+      "text": "הרמזים שמסתתרים מאחורי קוד המציאות: קוד המציאות = 662 בגימטריה. גימטריה שפה = 662. האירועים האחרונים = 662. למעשה, דרך קוד המציאות אנו לומדים להבין את האירועים האחרונים."
+    },
+    {
+      "id": "ch-1216", "family": "wa-channel", "ref": "channel_updates:58730c71", "slug": null, "credit": "אור הגאולה", "source": "ערוץ וואטסאפ · אור הגאולה",
+      "title": "787 = תשפ״ז", "at": "2026-12-23T10:16:34Z", "numbers": [787],
+      "text": "המספר היומי שיצא היום בפיס אתמול 22.12: 787 = תשפ״ז. סך הפרסים 243,600: גמר = 243, שקר = 600. כלומר, תשפ״ז שנת גמר השקר. (כמובן על פי המספרים כאן)"
+    },
+    {
+      "id": "ch-1735", "family": "wa-channel", "ref": "channel_updates:54ca1341", "slug": null, "credit": "קוד המציאות", "source": "ערוץ וואטסאפ · קוד המציאות",
+      "title": "שפת האור = 992", "at": "2026-12-21T15:35:00Z", "numbers": [992],
+      "text": "שפת האור = 992. ישראל ישמעאל = 992. כדי להבין את המציאות החדשה צריך לחבר את כל הקצוות: ימין שמאל, למעלה למטה, הפוך וישר."
+    },
+    {
+      "id": "ml-161", "family": "mail", "ref": "inbound_emails:161", "slug": "zion-siboni", "credit": "ציון סיבוני", "source": "מייל · הגילוי היומי",
+      "title": "הספר ״המסע לשער החמשים״", "at": "2026-12-23T20:34:13Z", "numbers": [],
+      "text": "בשעה טובה הספר הודפס ומופץ. רצ״ב הקובץ המעודכן.",
+      "basis": "מייל · אימות שולח"
+    },
+    {
+      "id": "ml-160", "family": "mail", "ref": "inbound_emails:160", "slug": "mail-source-5ba054ed0f004eceb82b37dd91653f39", "credit": "חיים שטרית", "source": "מייל · הפגנות הימין והקשר לחנוכה",
+      "title": "הפגנות הימין טבת התשפ״ז", "at": "2026-12-18T13:01:00Z", "numbers": [1862],
+      "text": "הפגנות הימין טבת התשפ״ז 1862. תהילים פרק לז פסוק כ: ״כי רשעים יאבדו ואיבי יהו״ה כיקר כרים כלו בעשן כלו״ 1862.",
+      "basis": "מייל · אימות שולח"
+    },
+    {
+      "id": "ml-159", "family": "mail", "ref": "inbound_emails:159", "slug": "zion-siboni", "credit": "ציון סיבוני", "source": "מייל · הפגנות הימין והקשר לחנוכה",
+      "title": "בהפגנות הימין = 661", "at": "2026-12-18T10:04:00Z", "numbers": [661, 673],
+      "text": "בהפגנות הימין=661. תיקון הכללי=661. אסתר=661. לשון הרע=661. גפן ממצרים תסיע בארץ מצרים=673. בנימן נתניהו=673.",
+      "basis": "מייל · אימות שולח"
+    },
+    {
+      "id": "ml-155", "family": "mail", "ref": "inbound_emails:155", "slug": "lior-shitrit", "credit": "ליאור שטרית", "source": "מייל · התפשטות ישמעאל — 9 חודשים או 6?",
+      "title": "השלמת ימי ההריון = 1,111", "at": "2026-12-13T22:15:00Z", "numbers": [1111],
+      "text": "׳השלמת ימי ההריון׳ גימטריה 1,111, גימטריה ׳קץ (גדולה) פלא׳ — הוא שאמר המלאך לדניאל: ״עד מתי קץ הפלאות״.",
+      "basis": "מייל · אימות שולח"
+    },
+    {
+      "id": "gm-358", "family": "researcher", "ref": "gematria_words:ab6e4de7", "slug": "shachar-kandro", "credit": "יצחק שחר קנדרו", "source": "מרכז הגילויים",
+      "title": "מפלגה גדי איזנקוט", "at": "2026-12-10T12:08:20Z", "numbers": [358], "verified": true, "published": true,
+      "text": "מפלגה גדי איזנקוט = 358 (גימטריה רגילה)."
+    },
+    {
+      "id": "gm-1186", "family": "researcher", "ref": "gematria_words:3bad6694", "slug": "shachar-kandro", "credit": "יצחק שחר קנדרו", "source": "מרכז הגילויים",
+      "title": "בחירות לכנסת", "at": "2026-12-09T00:46:40Z", "numbers": [1186], "verified": true, "published": true,
+      "text": "בחירות לכנסת = 1186 (גימטריה רגילה)."
+    },
+    {
+      "id": "gm-1237", "family": "researcher", "ref": "gematria_words:828c3cbb", "slug": "shachar-kandro", "credit": "יצחק שחר קנדרו", "source": "מרכז הגילויים",
+      "title": "גדעון איזנקוט ראש הממשלה", "at": "2026-11-26T15:14:15Z", "numbers": [1237], "verified": true, "published": true, "featured": true,
+      "text": "גדעון איזנקוט ראש הממשלה = 1237 (גימטריה רגילה). הממצא המודגש כרגע במרכז הגילויים."
+    },
+    {
+      "id": "gm-776", "family": "researcher", "ref": "gematria_words:a21543e3", "slug": "yaniv-levi", "credit": "יניב לוי", "source": "מרכז הגילויים",
+      "title": "הימין נגד השמאל", "at": "2026-12-06T17:29:03Z", "numbers": [776], "verified": true, "published": true,
+      "text": "הימין נגד השמאל = 776 (שיטת מסתתר)."
+    },
+    {
+      "id": "gm-2368", "family": "researcher", "ref": "gematria_words:36acbdee", "slug": "sali-mor", "credit": "סלי מור", "source": "מרכז הגילויים",
+      "title": "המחדש בטובו בכל יום תמיד מעשה בראשית", "at": "2026-12-10T10:29:47Z", "numbers": [2368], "verified": true, "published": true,
+      "text": "המחדש בטובו בכל יום תמיד מעשה בראשית סוד יהוה = 2368 (גימטריה רגילה)."
+    },
+    {
+      "id": "ow-pearls", "family": "owner", "ref": "channel_updates:6670ff3c", "slug": null, "credit": "סוד 1820", "source": "בעל האתר · ערוץ חדשות האתר",
+      "title": "פנינים מהגילוי היומי — 1237 ו־566", "at": "2026-12-03T12:01:57Z", "numbers": [1237, 566], "highlight": true,
+      "text": "👑 פנינים מהגילוי היומי — 1237 ו־566. 1237 • ״גדעון איזנקוט ראש הממשלה״ = 1237 — שחר יצחק קנדרו • ״מעבדות לחירות היום״ = 1237 • ״השמאל גנבו הבחירות מיד הימין״ = 1237 — יניב לוי. 566 = משיח בן יוסף • ״מתן כהנא״ = 566."
+    },
+    {
+      "id": "ow-book", "family": "owner", "ref": "channel_updates:0bca6afe", "slug": null, "credit": "סוד 1820", "source": "בעל האתר · ערוץ חדשות האתר",
+      "title": "חדש בספרייה: המסע לשער החמישים", "at": "2026-11-23T07:19:00Z", "numbers": [],
+      "text": "חדש בספרייה: המסע לשער החמישים — מהבינה המלאכותית לבינה המלכותית, מאת ציון דוד סיבוני. ספר מקור בן 110 עמודים, עם שמונה שערים ונספחים."
+    },
+    {
+      "id": "cm-0033", "family": "community", "ref": "community_feed:public", "slug": null, "credit": "תורה תמימה 2", "source": "צ׳אט הקהילה", "replies": 2,
+      "title": "משנה תורה לרמב״ם והבינה המלאכותית", "at": "2026-12-24T00:33:54Z", "numbers": [],
+      "text": "חשבתי על מה שהוא אמר בראיון, וזה הזכיר לי ממש את מה שכתוב במשנה תורה לרמב״ם: ״ובאותו הזמן לא יהיה שם לא רעב ולא מלחמה ולא קנאה ותחרות…״"
+    }
+  ],
+  "researchers": {
+    "shachar-kandro": { "gematria": 14, "posts": 0, "mails": 0, "ciphers": 0, "whatsapp": 1, "firstAt": "2026-11-26", "lastAt": "2026-12-10", "queued": 4 },
+    "zion-siboni": { "gematria": 2, "posts": 21, "mails": 23, "ciphers": 0, "whatsapp": 20, "firstAt": "2026-07-23", "lastAt": "2026-12-23",
+      "book": { "title": "המסע לשער החמשים — מהבינה המלאכותית לבינה המלכותית", "note": "ספר מקור בן 110 עמודים, שמונה שערים ונספחים · הוכרז בספרייה ב־23.11.2026 · הודפס ומופץ (מייל 23.12.2026)" } },
+    "mail-source-5ba054ed0f004eceb82b37dd91653f39": { "gematria": 0, "posts": 0, "mails": 8, "ciphers": 0, "whatsapp": 0, "firstAt": null, "lastAt": "2026-12-18" },
+    "lior-shitrit": { "gematria": 0, "posts": 2, "mails": 4, "ciphers": 0, "whatsapp": 0, "firstAt": null, "lastAt": "2026-12-13" },
+    "yaniv-levi": { "gematria": 4, "posts": 6, "mails": 0, "ciphers": 35, "whatsapp": 13, "firstAt": "2026-11-26", "lastAt": "2026-12-06" },
+    "sali-mor": { "gematria": 12, "posts": 2, "mails": 0, "ciphers": 0, "whatsapp": 1, "firstAt": "2026-07-23", "lastAt": "2026-12-10" },
+    "tzvi-opoc": { "gematria": 15, "posts": 0, "mails": 0, "ciphers": 0, "whatsapp": 728, "firstAt": "2026-07-23", "lastAt": "2026-12-24", "channelUpdates": 688, "groupMessages": 40 }
+  },
+  "stats": {
+    "discovery": { "generatedAt": "2026-12-24T08:25:08Z", "replies": 17834, "updatesLive": 2599, "contributions": 5257, "ciphersPublic": 92, "gematriaPublic": 12604, "researchPublic": 10292, "writersWithPublicMaterial": 16,
+      "caution": "research_public מערבב ממצאים שאושרו עם ממצאים שממתינים: אין להציג אותו כ״אומת״ (חבילה 20)." },
+    "pulse": { "from": "2026-11-24", "to": "2026-12-24", "hours": 720, "added": { "posts": 28, "codes": 6, "communityMessages": 182, "contributions": 0 },
+      "trend": [{ "name": "חישובים", "recent": 3320, "earlier": 2229 }, { "name": "חיפושים", "recent": 246, "earlier": 356 }],
+      "numbers": [{ "n": 345, "events": 90 }, { "n": 1237, "events": 39 }, { "n": 358, "events": 29 }, { "n": 631, "events": 29 }],
+      "content": [
+        { "href": "/post/government-38-sworn-in-hints-20261210", "title": "צופן התורה על אייזנקוט והקשר לאירועי השבוע בהשבעת הממשלה ה־38", "events": 178 },
+        { "href": "/post/sharshar-elections-redemption-hints-draft", "title": "הבחירות לכנסת ה־26 — כשהמספרים מתחילים להתחבר", "events": 121 },
+        { "href": "/post/bennett-balance-14-1400-14000-20261203", "title": "בנט — לשון המאזניים? 14, 1,400 ו־14,000", "events": 73 }
+      ],
+      "note": "אירועי שימוש אנושיים לפי הקורא של הדופק (research_pulse_2029), 30 יום מול 30 יום קודמים לפי הקורא. זה אינו ממצא ואינו מדד אימות."
+    }
+  },
+  "journey": {
+    "tree": { "example": true, "href": "/number/1237", "path": ["העץ האחד", "מספרים", "1237", "גדעון איזנקוט ראש הממשלה"],
+      "note": "דוגמה לעיצוב בלבד: דף המספר 1237 קיים, אבל שום ממצא חדש לא שולב בעץ בפועל. מיקום מדויק = קישור אמיתי באתר." }
+  }
+}

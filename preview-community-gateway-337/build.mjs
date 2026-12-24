@@ -36,8 +36,14 @@ await build({ define: {
   __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "false",
   "import.meta.env.VITE_PUBLIC_READING_RELEASE": JSON.stringify(PUBLIC_READING_PROFILE_ID),
   ...Object.fromEntries(["INTEGRATED_PREVIEW","UNLOCKED_2029_PREVIEW","FUNCTIONAL_UNIFIED_PREVIEW","KINGDOM_PREVIEW",
-    "BOOK_PUBLICATION_REVIEW_PREVIEW","PUBLIC_FRAME_PREVIEW","PUBLIC_FOUNDATION_PREVIEW","PUBLIC_LAUNCH_READ_ONLY_PREVIEW"]
+    "BOOK_PUBLICATION_REVIEW_PREVIEW","PUBLIC_FRAME_PREVIEW","PUBLIC_FOUNDATION_PREVIEW"]
     .map(k => ["import.meta.env.VITE_" + k, '"false"'])),
+  // The owner-review gate (publicLaunch2029.js OWNER_REVIEW), through its own documented switches: an isolated, read-only, guest-only build whose ONE host
+  // is this deployment's own SSO-protected host (VERCEL_URL, already validated above). Without these three the acceptance tour (?view=tour) and the royal
+  // alternatives (?view=royal) are compiled out and the address opens the real community. No shared setting, no URL parameter opts a product build in.
+  "import.meta.env.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW": '"true"',
+  "import.meta.env.VITE_ROYAL_HERE_REVIEW": '"owner-only"',
+  "import.meta.env.VITE_ROYAL_REVIEW_HOST": JSON.stringify(env.VERCEL_URL || ""),
   "import.meta.env.VITE_GA_ID": '""',
 }, build: { outDir:"dist", emptyOutDir:true, manifest:true } });
 execFileSync(process.execPath, ["scripts/test-2029-shell-budget.mjs","--profile","public-reading","--dist","dist"], {stdio:"inherit"});

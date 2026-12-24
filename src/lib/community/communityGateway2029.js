@@ -127,7 +127,8 @@ export const gatewayChoices = items => Object.freeze({
 // recorded it (null when the source does not say — never filled in). Verification, research approval, publication approval and the tree mark are
 // separate fields. Only public items are ever returned, whatever the viewer: a protected-queue or non-public item cannot enter this view.
 export function findingView(item) {
-  const st = item.stages, tree = treeMark(item), mail = item.kind === "mail_message";
+  // A source that states no discovery date of its own (a mail, or an item flagged discoveryUnrecorded) is never given its arrival time as one.
+  const st = item.stages, tree = treeMark(item), mail = item.kind === "mail_message" || item.discoveryUnrecorded === true;
   const approvedFor = st.promo.state === "done" ? (st.promo.destinations || []) : [];
   // Two dates, never merged. INTAKE = when the community recorded it: the stage record's own time, or, for a mail, the moment the mail row was created
   // (its arrival). DISCOVERY = the original date the source states; a mail does not state one, so it stays "not recorded" rather than borrowing the arrival.

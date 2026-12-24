@@ -308,6 +308,18 @@
    "shachar-kandro": {
     "displayName": "יצחק שחר קנדרו",
     "kind": "community"
+   },
+   "yaniv-levi": {
+    "displayName": "יניב לוי",
+    "kind": "author"
+   },
+   "sali-mor": {
+    "displayName": "סלי מור",
+    "kind": "vip"
+   },
+   "tzvi-opoc": {
+    "displayName": "צבי (OPOC)",
+    "kind": "contributor"
    }
   }
  }
