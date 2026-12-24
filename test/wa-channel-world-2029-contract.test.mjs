@@ -11,17 +11,17 @@ const syntax = spawnSync(process.execPath, ["--check", "supabase/functions/wa-ch
 });
 assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "wa-channel-ingest TypeScript syntax check failed");
 
-// Or-Geula stays story/live; heavy research channels become private source ingress.
+// Or-Geula stays story/live; heavy research channels wait for processing ('intake'): shown to no visitor, and not called private.
 assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gilui-yomi", "sfot-vheker"\]\)/);
 assert.match(ingest, /STORY_LIVE_CHANNELS = new Set\(\["or-geula"\]\)/);
-assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "private"/);
+assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "intake"/);
 assert.match(ingest, /status: channelStatus\(src\.channel\)/);
 assert.match(ingest, /waAdmin\("getStateInstance", \{\}, "GET"\)/);
 assert.match(ingest, /providerState !== "authorized"/);
 assert.match(ingest, /error: "green_not_authorized"/);
 assert.match(ingest, /status: 503/);
 assert.match(ingest, /storage\.from\("submission-inbox"\)\.upload/);
-assert.match(ingest, /channelStatus\(src\.channel\) === "private"/);
+assert.match(ingest, /channelStatus\(src\.channel\) !== "live"/);
 assert.match(ingest, /return \`storage-object:\$\{up\.data\.id\}\`/);
 assert.match(ingest, /function normalizeProviderMediaUrl/);
 assert.match(ingest, /candidate = `https:\/\/\$\{v\}`/);
