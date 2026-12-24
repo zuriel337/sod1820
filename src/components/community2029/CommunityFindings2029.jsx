@@ -33,7 +33,7 @@ function Marks({ f }) {
 
 function Dates({ f }) {
   const found = dateOf(f.discoveredAt), taken = dateOf(f.intakeAt);
-  return <p className="cf-dates"><span>תאריך הגילוי <time dateTime={f.discoveredAt || undefined}>{found || "לא נרשם"}</time></span><span>תאריך הקליטה <time dateTime={f.intakeAt || undefined}>{taken || "לא נרשם"}</time></span></p>;
+  return <p className="cf-dates"><span>תאריך הקליטה <time dateTime={f.intakeAt || undefined}>{taken || "לא נרשם"}</time></span><span>תאריך הגילוי (מקורי) <time dateTime={f.discoveredAt || undefined}>{found || "לא נרשם"}</time></span></p>;
 }
 
 export default function CommunityFindings2029({ items, variant = "full", limit, heading = true }) {
@@ -45,7 +45,7 @@ export default function CommunityFindings2029({ items, variant = "full", limit, 
       <ul>{rows.map(f => <li key={f.id} data-state={f.state} data-r29-kind={HUE[f.kind]} data-example={f.example || undefined}>
         <span className="r29-medal cf-medal" aria-hidden="true">{initialOf(f.researcher)}</span>
         <div><b className="cf-title">{f.title}</b>
-          <small>{f.researcher}{f.example ? " · דוגמה" : ""} · גילוי {dateOf(f.discoveredAt) || "לא נרשם"} · {f.verification.research === "done" ? "אושר" : f.verification.calc === "done" ? "החישוב אומת" : "נקלט"}{f.publication.approved ? " · אושר לפרסום" : ""}</small></div>
+          <small>{f.researcher}{f.example ? " · דוגמה" : ""} · נקלט {dateOf(f.intakeAt) || "לא נרשם"} · גילוי {dateOf(f.discoveredAt) || "לא נרשם"} · {f.verification.research === "done" ? "אושר" : f.verification.calc === "done" ? "החישוב אומת" : "נקלט"}{f.publication.approved ? " · אושר לפרסום" : ""}</small></div>
         {f.tree && <Link className="r29-badge is-pinned cf-seal" to={f.tree.href} aria-label={`שולב בעץ: ${f.tree.place}`}>בעץ</Link>}
       </li>)}</ul>
     </section>;
@@ -55,7 +55,7 @@ export default function CommunityFindings2029({ items, variant = "full", limit, 
     <ol>{rows.map((f, i) => <li key={f.id} className={i === 0 ? "is-lead" : ""} data-state={f.state} data-r29-kind={HUE[f.kind]} data-example={f.example || undefined}>
       <span className="r29-medal cf-medal" aria-hidden="true">{initialOf(f.researcher)}</span>
       <article>
-        <header><b className="cf-researcher">{f.researcher}</b>{f.example && <span className="r29-badge">דוגמה</span>}<small>{f.source}</small></header>
+        <header><b className="cf-researcher">{f.researcher}</b>{f.example && <span className="r29-badge">דוגמה</span>}{!f.researcherCanonical && !f.example && <span className="r29-badge" title="השם אינו מזהות קנונית ב־contributors">זהות לא אומתה</span>}<small>{f.source}</small></header>
         <h3 className="cf-title">{f.title}</h3>
         <p className="cf-excerpt">{f.excerpt}</p>
         {f.numbers.length > 0 && <p className="cf-numbers" aria-label="מספרים בממצא">{f.numbers.map(n => <NumberLink key={n} value={n} />)}</p>}

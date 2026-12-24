@@ -1,286 +1,314 @@
 {
-  "provenance": {
-    "readAt": "2026-12-24",
-    "mode": "design preview only; nothing here is read live and nothing is written",
-    "realRows": "the six public mail rows of communityRoyalSnapshot2029.json, stage meta limited to what the source itself proves (intake)",
-    "examples": "every extra item below is a labelled example (example:true); none is a finding, a claim or a decision",
-    "acceptanceCase": "the Kandro 573 / 1237 case is modelled as a PRIVATE intake-queue example: it carries no expression text, no verified result and no publication; real rows stay in the protected intake queue until the owner approves"
+ "provenance": {
+  "readAt": "2026-12-24",
+  "mode": "design preview only; nothing here is read live and nothing is written",
+  "realRows": "the six public mail rows of communityRoyalSnapshot2029.json, stage meta limited to what the source itself proves (intake)",
+  "examples": "every extra item below is a labelled example (example:true); none is a finding, a claim or a decision",
+  "acceptanceCase": "Kandro 573 / 1237: PRIVATE intake-queue fixtures with no expression text. Engine re-check (src/lib/gematria.js, 24.12.2026, read-only): five phrases = 573 as stated, except the exact spelling 'הנחש הקדמוני' = 578; the sixth = 1237. Nothing is written to the database, nothing is verified/published by this."
+ },
+ "stages": {
+  "inbound_emails:147": {
+   "intake": {
+    "state": "done",
+    "at": null,
+    "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
+   }
   },
-  "stages": {
-    "inbound_emails:147": {
-      "intake": {
-        "state": "done",
-        "at": null,
-        "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
-      }
-    },
-    "inbound_emails:148": {
-      "intake": {
-        "state": "done",
-        "at": null,
-        "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
-      }
-    },
-    "inbound_emails:129": {
-      "intake": {
-        "state": "done",
-        "at": null,
-        "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
-      }
-    },
-    "inbound_emails:130": {
-      "intake": {
-        "state": "done",
-        "at": null,
-        "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
-      }
-    },
-    "inbound_emails:133": {
-      "intake": {
-        "state": "done",
-        "at": null,
-        "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
-      }
-    },
-    "inbound_emails:151": {
-      "intake": {
-        "state": "done",
-        "at": null,
-        "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
-      }
-    },
-    "example:g1": {
-      "intake": {
-        "state": "done",
-        "at": "2026-12-14T09:10:00Z",
-        "note": "הודעת קבוצה"
-      }
-    },
-    "example:c1": {
-      "intake": {
-        "state": "done",
-        "at": "2026-12-14T08:00:00Z",
-        "note": "עדכון ערוץ"
-      }
-    },
-    "example:r1": {
-      "intake": {
-        "state": "done",
-        "at": "2026-12-12T20:00:00Z",
-        "note": "הקלטה"
-      }
-    },
-    "example:t1": {
-      "intake": {
-        "state": "done",
-        "at": "2026-12-12T20:30:00Z",
-        "note": "תמלול"
-      }
-    },
-    "example:o1": {
-      "intake": {
-        "state": "done",
-        "at": "2026-12-10T09:00:00Z",
-        "note": "הוכנס ידנית"
-      }
-    }
+  "inbound_emails:148": {
+   "intake": {
+    "state": "done",
+    "at": null,
+    "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
+   }
   },
-  "extraItems": [
-    {
-      "item": {
-        "kind": "channel_update",
-        "sourceRef": "example:kandro-573",
-        "title": "573 — דוגמת קבלה",
-        "text": "דוגמת קבלה: הודעה שנקלטה בקהילה ב־14.12.2026, עם ביטויים סביב הערך 573. הביטויים נקלטו להמתנה ואינם ציבוריים.",
-        "credit": "יצחק שחר קנדרו (דוגמת קבלה)",
-        "source": "הודעת ערוץ",
-        "arrivalAt": "2026-12-14T15:04:00Z",
-        "visibility": "admin"
-      },
-      "stages": {
-        "intake": {
-          "state": "done",
-          "at": "2026-12-24T07:44:00Z",
-          "note": "נשמרו מקור, קרדיט ותאריך ההודעה; השעה שנרשמה במקור שונה מזו שנמסרה בעל פה — ממתין להכרעה"
-        },
-        "calc": {
-          "state": "pending",
-          "note": "אימות במנוע הקיים טרם הורץ לכל ארבעת הביטויים"
-        },
-        "research": {
-          "state": "none"
-        },
-        "tree": {
-          "state": "none"
-        },
-        "promo": {
-          "state": "none"
-        }
-      },
-      "numbers": [
-        573
-      ],
-      "queue": "protected-intake",
-      "openQuestions": [
-        "כתיב הביטוי הראשון בין 568, 573 ו־578 — הכרעת צוריאל"
-      ]
+  "inbound_emails:129": {
+   "intake": {
+    "state": "done",
+    "at": null,
+    "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
+   }
+  },
+  "inbound_emails:130": {
+   "intake": {
+    "state": "done",
+    "at": null,
+    "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
+   }
+  },
+  "inbound_emails:133": {
+   "intake": {
+    "state": "done",
+    "at": null,
+    "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
+   }
+  },
+  "inbound_emails:151": {
+   "intake": {
+    "state": "done",
+    "at": null,
+    "note": "נקלט כמייל מאומת של כותב מאושר; מועד הקליטה אינו במקור הקריאה"
+   }
+  },
+  "example:g1": {
+   "intake": {
+    "state": "done",
+    "at": "2026-12-14T09:10:00Z",
+    "note": "הודעת קבוצה"
+   }
+  },
+  "example:c1": {
+   "intake": {
+    "state": "done",
+    "at": "2026-12-14T08:00:00Z",
+    "note": "עדכון ערוץ"
+   }
+  },
+  "example:r1": {
+   "intake": {
+    "state": "done",
+    "at": "2026-12-12T20:00:00Z",
+    "note": "הקלטה"
+   }
+  },
+  "example:t1": {
+   "intake": {
+    "state": "done",
+    "at": "2026-12-12T20:30:00Z",
+    "note": "תמלול"
+   }
+  },
+  "example:o1": {
+   "intake": {
+    "state": "done",
+    "at": "2026-12-10T09:00:00Z",
+    "note": "הוכנס ידנית"
+   }
+  }
+ },
+ "extraItems": [
+  {
+   "item": {
+    "kind": "channel_update",
+    "sourceRef": "example:kandro-573",
+    "title": "573 — חמישה ביטויים (דוגמת קבלה)",
+    "text": "דוגמת קבלה: חמישה ביטויים בערך 573 מהודעות וואטסאפ שמסר בעל האתר מ־14.12.2026, 15:17–15:18. אחד מהם כבר קיים ציבורי במאגר. הטקסט המדויק שמור בתור הקליטה המוגן בלבד.",
+    "credit": "יצחק שחר קנדרו",
+    "source": "וואטסאפ · הודעות שמסר בעל האתר",
+    "arrivalAt": "2026-12-14T15:17:00Z",
+    "visibility": "admin",
+    "creatorSlug": "shachar-kandro"
+   },
+   "stages": {
+    "intake": {
+     "state": "done",
+     "at": "2026-12-24T07:44:00Z",
+     "note": "נשמרו מקור, קרדיט וכתיב מדויק בתור הקליטה המוגן; בדיקת כפילות: ביטוי אחד כבר קיים וציבורי"
     },
-    {
-      "item": {
-        "kind": "channel_update",
-        "sourceRef": "example:kandro-1237",
-        "title": "1237 — דוגמת קבלה",
-        "text": "דוגמת קבלה: ביטוי בערך 1237 שנקלט להמתנה. הודעת המקור שלו לא נמצאה, ולכן התאריך הוא מועד הקליטה בלבד.",
-        "credit": "יצחק שחר קנדרו (דוגמת קבלה)",
-        "source": "מקור חסר",
-        "arrivalAt": "2026-12-24T07:44:00Z",
-        "visibility": "admin"
-      },
-      "stages": {
-        "intake": {
-          "state": "pending",
-          "note": "חסר מקור להודעה; הקליטה אינה נחשבת שלמה"
-        },
-        "calc": {
-          "state": "none"
-        },
-        "research": {
-          "state": "none"
-        },
-        "tree": {
-          "state": "pending",
-          "note": "כרטיס נושא מאושר קיים לערך זה, אך הצומת שלו אינו פעיל — נבדק, לא נוצר ולא שונה"
-        },
-        "promo": {
-          "state": "none"
-        }
-      },
-      "numbers": [
-        1237
-      ],
-      "queue": "protected-intake",
-      "openQuestions": [
-        "מקור להודעת 1237"
-      ]
+    "calc": {
+     "state": "done",
+     "at": "2026-12-24T08:20:00Z",
+     "note": "חישוב מחדש במנוע הקנוני (קריאה בלבד): ארבעה ביטויים = 573; 'הנחש הקדמוני' = 578. לא נכתב למסד; אימות חשבוני אינו אישור פרשנות או פרסום"
     },
-    {
-      "item": {
-        "kind": "finding",
-        "sourceRef": "example:f-verified",
-        "title": "ממצא שאומת, טרם שולב (דוגמה)",
-        "text": "דוגמה: ממצא סביב הערך 787 שהחישוב שלו אומת במנוע ושאושר מחקרית. הוא עדיין לא שולב בעץ, ולכן אינו מוצג כחלק ממנו.",
-        "credit": "מאיה (דוגמה)",
-        "source": "קבוצה",
-        "arrivalAt": "2026-12-23T18:20:00Z",
-        "visibility": "public"
-      },
-      "stages": {
-        "intake": {
-          "state": "done",
-          "at": "2026-12-23T18:20:00Z"
-        },
-        "calc": {
-          "state": "done",
-          "at": "2026-12-23T19:00:00Z",
-          "note": "אומת במנוע הרשום"
-        },
-        "research": {
-          "state": "done",
-          "at": "2026-12-23T20:00:00Z",
-          "note": "אישור מחקרי של בעל האתר"
-        },
-        "tree": {
-          "state": "none"
-        },
-        "promo": {
-          "state": "none"
-        }
-      },
-      "numbers": [
-        787
-      ]
+    "research": {
+     "state": "none"
     },
-    {
-      "item": {
-        "kind": "finding",
-        "sourceRef": "example:f-tree",
-        "title": "ממצא ששולב בעץ (דוגמה)",
-        "text": "דוגמה: ממצא סביב הערך 358 שאומת, אושר ושולב בעץ. הקהילה מציגה חותם ברור וקישור למיקום המדויק בעץ.",
-        "credit": "אורי (דוגמה)",
-        "source": "מייל",
-        "arrivalAt": "2026-12-22T12:00:00Z",
-        "visibility": "public"
-      },
-      "stages": {
-        "intake": {
-          "state": "done",
-          "at": "2026-12-22T12:00:00Z"
-        },
-        "calc": {
-          "state": "done",
-          "at": "2026-12-22T13:00:00Z"
-        },
-        "research": {
-          "state": "done",
-          "at": "2026-12-22T14:00:00Z"
-        },
-        "tree": {
-          "state": "done",
-          "at": "2026-12-22T15:00:00Z",
-          "href": "/number/358",
-          "place": "דף המספר 358 · נושא (דוגמה)"
-        },
-        "promo": {
-          "state": "none"
-        }
-      },
-      "numbers": [
-        358
-      ]
+    "tree": {
+     "state": "none"
     },
-    {
-      "item": {
-        "kind": "finding",
-        "sourceRef": "example:f-promoted",
-        "title": "ממצא שהובלט (דוגמה)",
-        "text": "דוגמה: ממצא ששולב בעץ ושבעל האתר בחר להבליט בנפרד בעת הזאת. הבלטה היא החלטה נפרדת מהשילוב.",
-        "credit": "הרב (דוגמה)",
-        "source": "הוכנס ידנית",
-        "arrivalAt": "2026-12-21T09:00:00Z",
-        "visibility": "public"
-      },
-      "stages": {
-        "intake": {
-          "state": "done",
-          "at": "2026-12-21T09:00:00Z"
-        },
-        "calc": {
-          "state": "done",
-          "at": "2026-12-21T10:00:00Z"
-        },
-        "research": {
-          "state": "done",
-          "at": "2026-12-21T11:00:00Z"
-        },
-        "tree": {
-          "state": "done",
-          "at": "2026-12-21T12:00:00Z",
-          "href": "/number/787",
-          "place": "דף המספר 787 (דוגמה)"
-        },
-        "promo": {
-          "state": "done",
-          "at": "2026-12-21T13:00:00Z",
-          "destinations": [
-            "now"
-          ],
-          "note": "אושר בנפרד ליעד אחד"
-        }
-      },
-      "numbers": [
-        787,
-        358
-      ]
+    "promo": {
+     "state": "none"
     }
-  ]
+   },
+   "numbers": [
+    573
+   ],
+   "queue": "protected-intake",
+   "openQuestions": [
+    "'הנחש הקדמוני' במנוע הוא 578, לא 573; 'נחש הקדמוני' ו'הנחש קדמוני' הם 573 — הכרעת כתיב של בעל האתר",
+    "שעת הרישום בערוץ (14.12, 17:04 לפי ישראל) מאוחרת משעת ההודעות שנמסרה (15:17–15:18) — תיעוד בלבד"
+   ]
+  },
+  {
+   "item": {
+    "kind": "channel_update",
+    "sourceRef": "example:kandro-1237",
+    "title": "1237 — ביטוי אחד (דוגמת קבלה)",
+    "text": "דוגמת קבלה: ביטוי אחד בערך 1237 מהודעת וואטסאפ שמסר בעל האתר מ־20.12.2026 בשעה 22:00. הטקסט המדויק שמור בתור הקליטה המוגן בלבד.",
+    "credit": "יצחק שחר קנדרו",
+    "source": "וואטסאפ · הודעה שמסר בעל האתר",
+    "arrivalAt": "2026-12-20T22:00:00Z",
+    "visibility": "admin",
+    "creatorSlug": "shachar-kandro"
+   },
+   "stages": {
+    "intake": {
+     "state": "done",
+     "at": "2026-12-24T07:44:00Z",
+     "note": "המקור הוא הודעה שמסר בעל האתר; לא אותר ערוץ עצמאי"
+    },
+    "calc": {
+     "state": "done",
+     "at": "2026-12-24T08:20:00Z",
+     "note": "חישוב מחדש במנוע הקנוני (קריאה בלבד): 1237. לא נכתב למסד"
+    },
+    "research": {
+     "state": "none"
+    },
+    "tree": {
+     "state": "pending",
+     "note": "כרטיס נושא מאושר קיים לערך זה, אך הצומת שלו אינו פעיל — נבדק, לא נוצר ולא שונה"
+    },
+    "promo": {
+     "state": "none"
+    }
+   },
+   "numbers": [
+    1237
+   ],
+   "queue": "protected-intake",
+   "openQuestions": [
+    "כרטיס נושא 1237 מאושר קיים, אך הצומת שלו אינו פעיל — לא שונה"
+   ]
+  },
+  {
+   "item": {
+    "kind": "finding",
+    "sourceRef": "example:f-verified",
+    "title": "ממצא שאומת, טרם שולב (דוגמה)",
+    "text": "דוגמה: ממצא סביב הערך 787 שהחישוב שלו אומת במנוע ושאושר מחקרית. הוא עדיין לא שולב בעץ, ולכן אינו מוצג כחלק ממנו.",
+    "credit": "מאיה (דוגמה)",
+    "source": "קבוצה",
+    "arrivalAt": "2026-12-23T18:20:00Z",
+    "visibility": "public"
+   },
+   "stages": {
+    "intake": {
+     "state": "done",
+     "at": "2026-12-23T18:20:00Z"
+    },
+    "calc": {
+     "state": "done",
+     "at": "2026-12-23T19:00:00Z",
+     "note": "אומת במנוע הרשום"
+    },
+    "research": {
+     "state": "done",
+     "at": "2026-12-23T20:00:00Z",
+     "note": "אישור מחקרי של בעל האתר"
+    },
+    "tree": {
+     "state": "none"
+    },
+    "promo": {
+     "state": "none"
+    }
+   },
+   "numbers": [
+    787
+   ]
+  },
+  {
+   "item": {
+    "kind": "finding",
+    "sourceRef": "example:f-tree",
+    "title": "ממצא ששולב בעץ (דוגמה)",
+    "text": "דוגמה: ממצא סביב הערך 358 שאומת, אושר ושולב בעץ. הקהילה מציגה חותם ברור וקישור למיקום המדויק בעץ.",
+    "credit": "אורי (דוגמה)",
+    "source": "מייל",
+    "arrivalAt": "2026-12-22T12:00:00Z",
+    "visibility": "public"
+   },
+   "stages": {
+    "intake": {
+     "state": "done",
+     "at": "2026-12-22T12:00:00Z"
+    },
+    "calc": {
+     "state": "done",
+     "at": "2026-12-22T13:00:00Z"
+    },
+    "research": {
+     "state": "done",
+     "at": "2026-12-22T14:00:00Z"
+    },
+    "tree": {
+     "state": "done",
+     "at": "2026-12-22T15:00:00Z",
+     "href": "/number/358",
+     "place": "דף המספר 358 · נושא (דוגמה)"
+    },
+    "promo": {
+     "state": "none"
+    }
+   },
+   "numbers": [
+    358
+   ]
+  },
+  {
+   "item": {
+    "kind": "finding",
+    "sourceRef": "example:f-promoted",
+    "title": "ממצא שהובלט (דוגמה)",
+    "text": "דוגמה: ממצא ששולב בעץ ושבעל האתר בחר להבליט בנפרד בעת הזאת. הבלטה היא החלטה נפרדת מהשילוב.",
+    "credit": "הרב (דוגמה)",
+    "source": "הוכנס ידנית",
+    "arrivalAt": "2026-12-21T09:00:00Z",
+    "visibility": "public"
+   },
+   "stages": {
+    "intake": {
+     "state": "done",
+     "at": "2026-12-21T09:00:00Z"
+    },
+    "calc": {
+     "state": "done",
+     "at": "2026-12-21T10:00:00Z"
+    },
+    "research": {
+     "state": "done",
+     "at": "2026-12-21T11:00:00Z"
+    },
+    "tree": {
+     "state": "done",
+     "at": "2026-12-21T12:00:00Z",
+     "href": "/number/787",
+     "place": "דף המספר 787 (דוגמה)"
+    },
+    "promo": {
+     "state": "done",
+     "at": "2026-12-21T13:00:00Z",
+     "destinations": [
+      "now"
+     ],
+     "note": "אושר בנפרד ליעד אחד"
+    }
+   },
+   "numbers": [
+    787,
+    358
+   ]
+  }
+ ],
+ "contributors": {
+  "provenance": "public identity fields only (slug, display_name, kind, active), read from public.contributors on 24.12.2026; frozen for the preview. In the live surface the reader supplies this.",
+  "bySlug": {
+   "zion-siboni": {
+    "displayName": "ציון סיבוני",
+    "kind": "author"
+   },
+   "mail-source-5ba054ed0f004eceb82b37dd91653f39": {
+    "displayName": "חיים שטרית",
+    "kind": "contributor"
+   },
+   "lior-shitrit": {
+    "displayName": "ליאור שטרית",
+    "kind": "author"
+   },
+   "shachar-kandro": {
+    "displayName": "יצחק שחר קנדרו",
+    "kind": "community"
+   }
+  }
+ }
 }

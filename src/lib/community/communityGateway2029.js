@@ -51,7 +51,11 @@ export function gatewayItem(hub, meta = {}) {
   }
   const declared = Array.isArray(meta.numbers) ? meta.numbers : null;
   const numbers = (declared || mentionedValues(hub.text).map(Number)).filter(n => Number.isSafeInteger(n) && n > 0).slice(0, 6);
-  return Object.freeze({ ...hub, stages: Object.freeze(stages), numbers: Object.freeze(numbers), numbersFrom: declared ? "declared" : "extracted-from-text",
+  // The researcher's name is the canonical public identity in `contributors` (slug -> display_name), never free text. No slug, or a slug the
+  // reader did not return, keeps the source's own credit and is marked as not canonical.
+  const who = meta.contributor && typeof meta.contributor.displayName === "string" ? meta.contributor : null;
+  return Object.freeze({ ...hub, credit: who ? who.displayName : hub.credit, identity: Object.freeze({ canonical: Boolean(who), slug: who ? meta.contributorSlug : null }),
+    stages: Object.freeze(stages), numbers: Object.freeze(numbers), numbersFrom: declared ? "declared" : "extracted-from-text",
     queue: meta.queue || null, openQuestions: Object.freeze(meta.openQuestions || []), example: Boolean(hub.example || meta.example) });
 }
 
@@ -85,7 +89,10 @@ export function gatewayItems(snapshot, gatewaySnapshot, { viewer = { member: tru
     const hub = itemsFromSnapshot({ exampleItems: [x.item] })[0];
     return hub ? { hub, meta: { ...x, example: true } } : null;
   }).filter(Boolean);
-  const all = [...base.map(h => ({ hub: h, meta: metaFor.get(h.sourceRef) || {} })), ...extras]
+  const people = gatewaySnapshot?.contributors?.bySlug || {};
+  const slugOf = new Map((snapshot?.mailRows || []).map(r => ["inbound_emails:" + r.id, String(r.contributor_slug || "").trim()]));
+  const withWho = (m, slug) => ({ ...m, contributorSlug: slug || null, contributor: slug && Object.hasOwn(people, slug) ? people[slug] : null });
+  const all = [...base.map(h => ({ hub: h, meta: withWho(metaFor.get(h.sourceRef) || {}, slugOf.get(h.sourceRef)) })), ...extras.map(e => ({ hub: e.hub, meta: withWho(e.meta, e.meta.item?.creatorSlug) }))]
     .map(({ hub, meta }) => gatewayItem(hub, meta)).filter(Boolean);
   const visible = new Set(hubVisible(all, viewer).map(i => i.id));
   return all.filter(i => visible.has(i.id));
@@ -100,7 +107,8 @@ export function gatewayFilter(items, { researcher = "", number = "", source = ""
     if (researcher && i.credit !== researcher) return false;
     if (n && !i.numbers.includes(Number(n))) return false;
     if (source && i.source !== source) return false;
-    const key = i.arrivalAt ? dayKey(i.arrivalAt) : "";
+    // the date filter follows the ordering date: intake, or (no intake recorded) the discovery date
+    const f = findingView(i), when = f.intakeAt || f.discoveredAt, key = when ? dayKey(when) : "";
     if (from && (!key || key < from)) return false;
     if (to && (!key || key > to)) return false;
     if (state !== "all" && researchState(i) !== state) return false;
@@ -119,21 +127,27 @@ export const gatewayChoices = items => Object.freeze({
 // recorded it (null when the source does not say — never filled in). Verification, research approval, publication approval and the tree mark are
 // separate fields. Only public items are ever returned, whatever the viewer: a protected-queue or non-public item cannot enter this view.
 export function findingView(item) {
-  const st = item.stages, tree = treeMark(item);
+  const st = item.stages, tree = treeMark(item), mail = item.kind === "mail_message";
   const approvedFor = st.promo.state === "done" ? (st.promo.destinations || []) : [];
+  // Two dates, never merged. INTAKE = when the community recorded it: the stage record's own time, or, for a mail, the moment the mail row was created
+  // (its arrival). DISCOVERY = the original date the source states; a mail does not state one, so it stays "not recorded" rather than borrowing the arrival.
+  const intakeAt = st.intake.state === "done" ? (st.intake.at || (mail ? item.arrivalAt : null)) : null;
   return Object.freeze({
-    id: item.id, title: item.title || item.text.slice(0, 70), excerpt: item.text, researcher: item.credit,
-    discoveredAt: item.arrivalAt, intakeAt: st.intake.state === "done" ? st.intake.at : null,
+    id: item.id, title: item.title || item.text.slice(0, 70), excerpt: item.text, researcher: item.credit, researcherCanonical: item.identity?.canonical === true,
+    discoveredAt: mail ? null : item.arrivalAt, intakeAt,
     verification: Object.freeze({ calc: st.calc.state, research: st.research.state }),
     publication: Object.freeze({ approved: approvedFor.length > 0, destinations: Object.freeze(approvedFor.map(d => PROMOTION_DESTINATIONS.find(p => p.id === d)?.label || d)) }),
     tree: tree ? Object.freeze(tree) : null, numbers: item.numbers, example: item.example === true, source: item.source, kind: item.kind,
     state: researchState(item), stages: st,
   });
 }
+// "New" is ordered by INTAKE (ZURIEL 24.12.2026): newest recorded first; an item with no recorded intake time follows, by its discovery date. The
+// discovery date is shown beside it, never used to push an item up.
 export function latestFindings(items, { limit = 4 } = {}) {
-  return items.filter(i => i.visibility === "public" && !i.queue && Number.isFinite(Date.parse(i.arrivalAt)))
-    .sort((a, b) => (Date.parse(b.arrivalAt) || 0) - (Date.parse(a.arrivalAt) || 0) || a.id.localeCompare(b.id))
-    .slice(0, Math.max(0, limit)).map(findingView);
+  const t = v => { const n = Date.parse(v); return Number.isFinite(n) ? n : -Infinity; };
+  return items.filter(i => i.visibility === "public" && !i.queue).map(findingView).filter(f => Number.isFinite(t(f.intakeAt)) || Number.isFinite(t(f.discoveredAt)))
+    .sort((a, b) => (t(b.intakeAt) - t(a.intakeAt)) || (t(b.discoveredAt) - t(a.discoveredAt)) || a.id.localeCompare(b.id))
+    .slice(0, Math.max(0, limit));
 }
 
 // ── The three figures from the Royal Statistics library (people-nights, people-spiral, pulse-week), as pure geometry. ───────────────────────────

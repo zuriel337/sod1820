@@ -33,7 +33,14 @@ test("no stage is inferred: a stage is done only when its own record says so, an
   const kandro = by(items, "example:kandro-573");
   assert.equal(kandro.stages.promo.state, "none");
   assert.equal(kandro.stages.tree.state, "none");
-  assert.equal(G.researchState(by(items, "example:kandro-1237")), "none");
+  // the engine re-check moved calc to done; it did NOT move research, tree or promotion (a calculation is not an interpretation or a publication)
+  for (const ref of ["example:kandro-573", "example:kandro-1237"]) {
+    const k = by(items, ref);
+    assert.equal(G.researchState(k), "calc");
+    for (const id of ["research", "tree", "promo"]) assert.notEqual(k.stages[id].state, "done", ref + " " + id);
+    assert.equal(k.stages.research.state, "none"); assert.equal(k.stages.promo.state, "none");
+    assert.equal(k.queue, "protected-intake");
+  }
 });
 
 test("the tree mark needs a real in-site link", () => {
@@ -66,25 +73,47 @@ test("filters only narrow; they never add items", () => {
   assert.ok(G.gatewayFilter(items, { number: "358" }).every(i => i.numbers.includes(358)));
 });
 
-test("latest findings: public only, newest first, dates and states kept apart", () => {
+test("latest findings: public only, ordered by INTAKE, the discovery date kept beside it", () => {
   const items = G.gatewayItems(snapshot, gw, { viewer: admin });
   const rows = G.latestFindings(items, { limit: 50 });
   assert.ok(rows.length > 0);
   const ids = new Set(rows.map(r => r.id));
   for (const i of items.filter(i => i.visibility !== "public" || i.queue)) assert.ok(!ids.has(i.id), i.id);
-  for (let k = 1; k < rows.length; k++) assert.ok(Date.parse(rows[k - 1].discoveredAt) >= Date.parse(rows[k].discoveredAt));
+  const t = v => (v ? Date.parse(v) : -Infinity);
+  for (let k = 1; k < rows.length; k++) {
+    const a = rows[k - 1], b = rows[k];
+    assert.ok(t(a.intakeAt) >= t(b.intakeAt), "intake order: " + a.id + " before " + b.id);
+    if (t(a.intakeAt) === t(b.intakeAt)) assert.ok(t(a.discoveredAt) >= t(b.discoveredAt));
+  }
   const r = rows.find(r => r.id.endsWith("example:f-promoted"));
   assert.ok(r.example && r.publication.approved && r.tree && r.verification.research === "done");
-  assert.equal(r.discoveredAt !== r.intakeAt, true);
+  assert.notEqual(r.discoveredAt, r.intakeAt);
   for (const row of rows) assert.ok(!("queue" in row) && !("openQuestions" in row));
   assert.equal(G.latestFindings(items, { limit: 0 }).length, 0);
 });
 
-test("an unknown intake date stays null, never filled in", () => {
+test("dates: a mail's intake is its arrival, and it states no discovery date, so none is shown; nothing is borrowed", () => {
   const rows = G.latestFindings(G.gatewayItems(snapshot, gw, { viewer: member }), { limit: 50 });
   const real = rows.filter(r => !r.example && r.id.includes("inbound_emails"));
   assert.ok(real.length > 0);
-  for (const r of real) assert.equal(r.intakeAt, null);
+  for (const r of real) {
+    assert.equal(r.discoveredAt, null);
+    assert.ok(Number.isFinite(Date.parse(r.intakeAt)));
+  }
+  const first = rows[0];
+  assert.ok(Number.isFinite(Date.parse(first.intakeAt)), "the newest by intake");
+});
+
+test("researcher identity: the canonical name from contributors, never free text", () => {
+  const items = G.gatewayItems(snapshot, gw, { viewer: admin });
+  const names = Object.values(gw.contributors.bySlug).map(p => p.displayName);
+  for (const i of items.filter(i => !i.example)) { assert.equal(i.identity.canonical, true, i.id); assert.ok(names.includes(i.credit), i.credit); }
+  const k = by(items, "example:kandro-573");
+  assert.equal(k.credit, "יצחק שחר קנדרו");
+  assert.equal(k.identity.slug, "shachar-kandro");
+  const loose = G.gatewayItem({ id: "x", text: "t", credit: "free text", source: "s", kind: "finding", visibility: "public", arrivalAt: "2026-12-01T00:00:00Z", title: "" }, { contributorSlug: "nobody", contributor: null });
+  assert.equal(loose.identity.canonical, false);
+  assert.equal(G.findingView(loose).researcherCanonical, false);
 });
 
 test("numbers are plain /number/N links", () => {

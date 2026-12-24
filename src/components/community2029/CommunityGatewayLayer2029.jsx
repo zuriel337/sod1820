@@ -53,8 +53,8 @@ export function GatewayHeader({ all, filters, onFilters }) {
       <label>חוקר<select className="r29-input" value={filters.researcher} onChange={e => set({ researcher: e.target.value })}><option value="">כולם</option>{choices.researchers.map(r => <option key={r}>{r}</option>)}</select></label>
       <label>מספר<input className="r29-input" inputMode="numeric" list="cg-numbers" value={filters.number} onChange={e => set({ number: e.target.value })} placeholder="הקלידו מספר" /><datalist id="cg-numbers">{choices.numbers.map(n => <option key={n} value={n} />)}</datalist></label>
       <label>מקור<select className="r29-input" value={filters.source} onChange={e => set({ source: e.target.value })}><option value="">כל המקורות</option>{choices.sources.map(s => <option key={s}>{s}</option>)}</select></label>
-      <label>מתאריך הגילוי<input className="r29-input" type="date" value={filters.from} onChange={e => set({ from: e.target.value })} /></label>
-      <label>עד תאריך הגילוי<input className="r29-input" type="date" value={filters.to} onChange={e => set({ to: e.target.value })} /></label>
+      <label title="לפי מועד הקליטה; בלעדיו, תאריך הגילוי">מתאריך<input className="r29-input" type="date" value={filters.from} onChange={e => set({ from: e.target.value })} /></label>
+      <label title="לפי מועד הקליטה; בלעדיו, תאריך הגילוי">עד תאריך<input className="r29-input" type="date" value={filters.to} onChange={e => set({ to: e.target.value })} /></label>
       <label>מצב מחקרי<select className="r29-input" value={filters.state} onChange={e => set({ state: e.target.value })}>{RESEARCH_STATE_FILTERS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
       {dirty && <button type="button" className="cg-clear" onClick={() => onFilters(NO_FILTERS)}>נקה סינון</button>}
     </div>
