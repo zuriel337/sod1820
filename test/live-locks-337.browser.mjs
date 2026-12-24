@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startFixture } from './helpers/authBrowserFixture.mjs';
 import { frameAction } from '../scripts/lib/frameActions2029.mjs';
+import { siteAction } from '../scripts/lib/pageActions2029.mjs';
 
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 let fixture, browser, closed = [], reads = 0, broken = false;
@@ -61,4 +62,26 @@ test('an unreadable table closes no reading page, and the hall stays closed', as
   assert.equal(await footerState(page), 'open');
   assert.equal(await page.locator('[data-footer-2029] .f29-nav li').filter({ hasText: 'היכל' }).first().locator('a').count(), 0);
   await context.close(); broken = false;
+});
+
+// Each move inside the Hall makes the frame read the table again. The page that is open must stay the same one: a gate that starts over takes
+// the room off the screen, with whatever was typed in it.
+test('moving between the rooms of the Hall keeps the page in place', async () => {
+  closed = []; broken = false;
+  const { context, page } = await open(1440, 900, '/heichal?wing=labs');
+  const area = page.locator('main.sod29-content');
+  await siteAction(area, 'hall.room').first().waitFor({ timeout: 15000 });
+  await area.evaluate((element) => {
+    window.hallPage = element; window.hallLeft = 0;
+    new MutationObserver(() => { if (!element.isConnected) window.hallLeft++; }).observe(document, { subtree: true, childList: true });
+  });
+  for (const [press, shown] of [['hall.room', 'hall.return'], ['hall.return', 'hall.room'], ['hall.room', 'hall.return']]) {
+    const before = reads;
+    await siteAction(area, press).first().click();
+    await siteAction(area, shown).first().waitFor({ timeout: 15000 });
+    assert.equal(await until(async () => reads > before, true), true, 'the frame read the table again');
+    await page.waitForTimeout(400);
+    assert.deepEqual(await page.evaluate(() => [window.hallPage.isConnected, window.hallLeft]), [true, 0], `${press}: the page stayed in place`);
+  }
+  await context.close();
 });
