@@ -18,13 +18,13 @@ const and = (nums) => (nums.length > 1 ? `${nums.slice(0, -1).join(", ")} ו־${
 function Rows({ items, family, sets, stage }) {
   const [take, setTake] = useState(ROWS);
   useEffect(() => setTake(ROWS), [items]);
-  const shown = useMemo(() => items.slice(0, Math.max(take, items.findIndex((doc) => doc.id === stage.openId) + 1)), [items, take, stage.openId]);
+  const shown = useMemo(() => items.slice(0, Math.max(take, items.findIndex((doc) => stage.keeps(doc)) + 1)), [items, take, stage.openId]);
   useRecords2029(shown);
   return (
     <>
       <div className="tp29-rows">
         {shown.map((doc, index) => (stage.openId === doc.id ? stage.render(doc, null) : (
-          <article key={doc.id} className="tp29-row"><RecordPicture doc={doc} family={family} stage={stage} eager={index === 0} /><RecordText doc={doc} family={family} sets={sets} /></article>
+          <article key={doc.id} className="tp29-row"><RecordPicture doc={doc} family={family} stage={stage} eager={index === 0} /><RecordText doc={doc} family={family} sets={sets} origin={stage.origin} /></article>
         )))}
       </div>
       {shown.length < items.length && <p className="tp29-end"><button type="button" className="r29-btn" onClick={() => setTake(shown.length + ROWS * 2)}>עוד {items.length - shown.length} תיעודים</button></p>}

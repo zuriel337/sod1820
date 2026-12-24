@@ -54,6 +54,7 @@ body:not([data-view=both]) h2{display:none}
 const NIGHT = "הדוגמה הקודמת נבנתה לערכת הלילה בלבד.";
 const STOPS = {
   book: ["ספר המציאות", "/reality#look=book", null, "הופכים דף בחצים, בהחלקה או מפס התמונות. תמונה שלמה, ולידה כל מה שכתבת: גימטריות, תאריך, מקור וקרדיט."],
+  links: ["כל מספר נפתח", "/reality#look=book&view=river&nums=36,360&mode=and", null, "לחצו על כל מספר או ביטוי מסומן בקו: נפתחת חלונית המספר הקיימת. סגירה מחזירה לאותה שורה, וגם חזרה מדף המספר."],
   combo: ["36 עם 360", "/reality#look=book&view=years&nums=36,360&mode=and", null, "הקלידו כמה מספרים בשדה, בחרו ״לפחות אחד״ או ״כולם באותה תמונה״, והסירו מספר בלחיצה על המדליון שלו."],
   falls: ["נהר ומפל", "/reality#look=book&view=river&nums=36,360&mode=and", null, "אותן שבע תמונות מהאוצר, כסיפור מתמשך. בתחילת כל שנה הנהר נופל במפל, והטקסט עובר מצד לצד."],
   gate: ["מצירוף לטופיק", "/reality#look=book&view=topic&nums=36,360&mode=and", null, "הצירוף כטיוטה של טופיק: מה נכתב בתיאורים, התמונות מאותו מקור, ומה עוד מופיע איתן. שום דבר לא נשמר."],
@@ -113,7 +114,7 @@ function draw(place) {
   history.replaceState(null, "", "#" + new URLSearchParams(state));
   document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 || page ? "desktop" : state.device;
   $('[data-value="other"]').textContent = alt ? "חלופה" : "קודם";
-  $('[data-value="now"]').textContent = ["book", "combo", "falls", "gate", "axis"].includes(state.stop) ? "החדש" : "עכשיו";
+  $('[data-value="now"]').textContent = ["book", "links", "combo", "falls", "gate", "axis"].includes(state.stop) ? "החדש" : "עכשיו";
   for (const button of document.querySelectorAll("[data-key] button")) button.disabled = page;
   for (const button of stops.children) { if (button.dataset.stop === state.stop) { button.setAttribute("aria-current", "true"); button.scrollIntoView({ inline: "center", block: "nearest" }); } else button.removeAttribute("aria-current"); }
   for (const button of document.querySelectorAll("[data-key] button")) button.setAttribute("aria-pressed", state[button.parentNode.dataset.key] === button.dataset.value);

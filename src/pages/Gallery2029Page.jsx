@@ -2,6 +2,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
 import { GALLERY_CATALOG_INTRO } from "../lib/galleryCatalogIntro2029.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { NumbersInPlace2029 } from "../components/research/ResearchNumbers2029.jsx";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import CanonicalMediaImage2029 from "../components/experience2029/CanonicalMediaImage2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
@@ -516,5 +517,5 @@ export default function Gallery2029Page() {
   const params = new URLSearchParams(location.search);
   const image = params.get("image") ?? galleryImageFragment2029(location.hash);
   return <Sod2029Shell surface="world" symbol={<NavigationIcon2029 name="gallery" />} title="גלריות" introVariant="none" pageOwnsEmblem>{params.has("gallery") ? <GalleryBody />
-    : image ? <GalleryImageLocation key={image} imageId={image} /> : <GalleryCatalogBody />}</Sod2029Shell>;
+    : image ? <GalleryImageLocation key={image} imageId={image} /> : <GalleryCatalogBody />}<NumbersInPlace2029 /></Sod2029Shell>;
 }

@@ -2,13 +2,11 @@
 // אין כאן חישוב, אימות או כתיבה: מספר שמופיע בתמונה הוא הזמנה לבדיקה ואינו ממצא. הבדיקה נעשית בחלונית המספר, במנועים הקנוניים.
 import { numberExpressionFocusHref } from "./numberExpressionFocus.js";
 import { numberWorldHref } from "./numberWorldMaterial2029.js";
+import { TEXT_QUANTITY_2029, TEXT_SHORT_DATE_2029 } from "./researchTextNumbers2029.js";
 import { imageDate2029, writtenDates2029 } from "./realityTreasury2029.js";
 
 const plain = (value) => (typeof value === "string" ? value.replace(/\\n|\r/g, "\n").replace(/\\t|\t/g, " ").replace(/\\+(?=")/g, "") : "");
 const CLOCK = /(?<!\d)\d{1,2}:\d{2}(?::\d{2})?(?!\d)/gu;
-const SHORT_DATE = /(?:עדכון|עודכן|תאריך)[^\d\n]{0,14}\d{1,2}\s*[./-]\s*\d{1,2}(?![\d./-])/gu;
-// "4 תמונות", "מס' 6468", "אשכול 846359": כמות או מזהה, לא מספר שהכותב הדגיש.
-const COUNT = /(?<!\d)\d[\d,]*\s*(?:תמונות|תמונה|מסרים|מסר|רמזים|סרטונים|הודעות|תגובות|דקות|שעות|ימים)|(?:אשכול(?: מספר)?|עמוד|טלפון)\s*:?\s*\d[\d,]*/gu;
 const WHOLE = /(?<![\d.,/:-])(\d{1,3}(?:,\d{3})+|\d{1,9})(?![\d/:-]|[.,]\d)/gu;
 // שורות הפלט של תוכנת הגימטריה כפי שנקראו מהתמונה: "רגיל 1127", "מסתתר גדול 5780".
 const METHOD_LINE = /^\s*((?:רגיל|גדול|קטן|משולש|ריבוע|מילוי|מסתתר|הכפלה|לפני|אחרי|מיקום האות|ראשי תיבות|סופי תיבות|ר["״]ת|א["״][תל]|אי["״]ק|אח["״]ס)[^\d\n:=]{0,26}?)[\s:=]+(\d[\d,]*)\s*$/u;
@@ -18,10 +16,10 @@ const number = (text) => Number(text.replace(/,/g, ""));
 function withoutDates(text, days) {
   let rest = text;
   for (const { start, end } of writtenDates2029(text).reverse()) rest = `${rest.slice(0, start)} · ${rest.slice(end)}`;
-  return rest.replace(SHORT_DATE, " · ").replace(CLOCK, " · ")
+  return rest.replace(TEXT_SHORT_DATE_2029, " · ").replace(CLOCK, " · ")
     .replace(/(?<![\d./-])(\d{1,2})[./-](\d{1,2})(?![\d./-]\d)/gu, (all, day, month) => (days.has(`${+day}.${+month}`) ? " · " : all));
 }
-const written = (text, days) => [...withoutDates(text, days).replace(COUNT, " · ").matchAll(WHOLE)].map((m) => number(m[1]));
+const written = (text, days) => [...withoutDates(text, days).replace(TEXT_QUANTITY_2029, " · ").matchAll(WHOLE)].map((m) => number(m[1]));
 
 export function treasuryNumbers2029(doc, { ocrText = "" } = {}) {
   const inside = plain(ocrText).split(/\n\s*תיאור:/u)[0], name = plain(doc.name), description = plain(doc.description);

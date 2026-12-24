@@ -9,6 +9,7 @@ import SourceRepeatInfo2029 from '../components/research/SourceRepeatInfo2029.js
 import CanonicalMediaFigure2029 from "../components/experience2029/CanonicalMediaFigure2029.jsx";
 import WorldFilterGroup2029 from "../components/research/WorldFilterGroup2029.jsx";
 import WorldReadingSelection2029 from "../components/research/WorldReadingSelection2029.jsx";
+import { NumbersInPlace2029, ResearchText2029 } from "../components/research/ResearchNumbers2029.jsx";
 import { WorldExactReturn2029 } from "../components/research/WorldExactReturn2029.jsx";
 import ContextReturnAction2029 from "../components/experience2029/ContextReturnAction2029.jsx";
 import { PUBLIC_READING_RELEASE, publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
@@ -1222,11 +1223,11 @@ function LiveWorldLanding({ research, shell, context }) {
     <div className="sod29-world-catalog-item" key={card.id}>
       <Link className="sod29-world-catalog-card" to={card.href} data-world-topic={card.refId}>
         <div className="sod29-world-catalog-meta"><span>{CONVERGENCE_LABEL}</span>{publicCreator(card.creator) ? <span>{publicCreator(card.creator).displayName}</span> : null}</div>
-        <strong>{card.label}</strong>{card.sub ? <p>{card.sub}</p> : null}
+        <strong><ResearchText2029 text={card.label} numbers={card.numbers} /></strong>{card.sub ? <p><ResearchText2029 text={card.sub} numbers={card.numbers} /></p> : null}
         <ContentCardDate2029 label="אושר לפרסום" value={card.approvedAt} />
         {!card.approvedAt && card.createdAt ? <ContentCardDate2029 label="נוסף לקטלוג" value={card.createdAt} /> : null}
         {card.occurredAt ? <ContentCardDate2029 label="מועד האירוע" value={card.occurredAt} /> : null}
-        {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <span key={n} className={`k29-num is-l${level}`}>{n}</span>)}</div> : null}
+        {card.numbers?.length ? <div className="sod29-world-catalog-numbers" aria-label="מספרי הכרטיס: בולטים קודם">{levelNumbers(card.numbers, card.highlightNumbers, 5).map(({ n, level }) => <GemValue2029 key={n} value={n} className={`k29-num is-l${level}`} />)}</div> : null}
         <small>לגלות את החיבורים ←</small>
       </Link>
       <ConvergenceRatings2029 quality={card.quality} meterScore={card.meterScore} highlightNumbers={card.highlightNumbers} numbers={card.numbers} autoTiers={cardIndex < 8} popover />
@@ -2666,6 +2667,7 @@ function CanonicalWorld() {
       {CipherWorldContinuation2029 && new URLSearchParams(search).get("focus") === "context" ? <React.Suspense fallback={null}><CipherWorldContinuation2029 /></React.Suspense> : null}
       <WorldBody />
       <WorldReadingSelection2029 />
+      <NumbersInPlace2029 />
     </Sod2029Shell>
   );
 }

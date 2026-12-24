@@ -8,8 +8,10 @@ import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { thumb } from "../../lib/img.js";
 import { treasuryFace2029, treasuryFaces2029 } from "../../lib/research/realityTreasury2029.js";
-import { readTreasuryRecords2029, sumParts2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
-import { GemEquation2029, GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { readTreasuryRecords2029, treasuryRecord2029, treasuryRecordRow2029 } from "../../lib/research/treasuryRecord2029.js";
+import { researchTextParts2029 } from "../../lib/research/researchTextNumbers2029.js";
+import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { NumberLink2029, NumberOrigin2029, ResearchText2029, useOpenNumber2029 } from "./ResearchNumbers2029.jsx";
 import { ordinaryClick } from "./RealityHallParts2029.jsx";
 
 const NUMBERS_SHOWN = 14;
@@ -46,15 +48,26 @@ const When = ({ doc, why }) => {
   );
 };
 
-// שורה כמו "דוד = 14": הביטוי והמספר נפתחים בחלונית המספר הקיימת, כל אחד לחוד, והכתוב נשאר כלשונו
-function Sum({ line }) {
-  const parts = sumParts2029(line), only = parts.findLast((part) => part.phrase)?.phrase;
-  return <p className="is-sum">{parts.map((part, i) => (part.phrase ? <GemExpression2029 key={i} phrase={part.phrase} value={line.value}>{part.text}</GemExpression2029>
-    : part.value != null ? <GemValue2029 key={i} value={part.value} phrase={part.value === line.value ? only : null}>{part.text}</GemValue2029> : <React.Fragment key={i}>{part.text}</React.Fragment>))}</p>;
+// הביטוי שנכתב על כל מספר של התיעוד. רק כשנכתב ביטוי אחד: כשיש כמה, המספר נפתח לבדו והביטויים נלחצים בתיאור.
+function writtenFor(record) {
+  const found = new Map();
+  const add = (value, phrase, method) => { const was = found.get(value); found.set(value, was && was.phrase !== phrase ? { phrase: null } : { phrase, method: method || was?.method || null }); };
+  for (const line of record.lines) for (const part of researchTextParts2029(line.text, { sum: line.value != null })) if (part.expression) add(part.value, part.phrase, part.method);
+  for (const row of record.rows) add(row.value, row.expression, row.method);
+  return found;
 }
 
-// thread = המספרים שנמשכים מהתחנה הקודמת בנהר
-export function RecordText({ doc, family, sets, chosen = false, thread = null, linked = true }) {
+const Row = ({ entry }) => {
+  const open = useOpenNumber2029(), go = () => open({ value: entry.value, phrase: entry.expression, method: entry.method || null });
+  return <p className="is-sum"><GemExpression2029 phrase={entry.expression} value={entry.value} onOpen={go} className="rn29" /> = <GemValue2029 value={entry.value} onOpen={go} className="rn29" />{entry.method && entry.method !== "רגיל" && ` · ${entry.method}`}</p>;
+};
+
+// thread = המספרים שנמשכים מהתחנה הקודמת בנהר. origin = איך חוזרים בדיוק לתיעוד הזה אחרי חלונית המספר או דף המספר.
+export function RecordText({ origin, ...rest }) {
+  return <NumberOrigin2029.Provider value={origin ? origin(rest.doc) : null}><Text {...rest} /></NumberOrigin2029.Provider>;
+}
+
+function Text({ doc, family, sets, chosen = false, thread = null, linked = true }) {
   const row = treasuryRecordRow2029(doc);
   const record = useMemo(() => treasuryRecord2029(doc, row), [doc, row]);
   const [all, setAll] = useState(false);
@@ -64,30 +77,34 @@ export function RecordText({ doc, family, sets, chosen = false, thread = null, l
   const numbers = [primary, ...related].filter((entry) => entry && !(seats.includes(entry.value) && !entry.method));
   const shown = all || numbers.length <= NUMBERS_SHOWN + 2 ? numbers : numbers.slice(0, NUMBERS_SHOWN);
   const others = mentions.filter((entry) => !seats.includes(entry.value));
+  const known = useMemo(() => new Set([primary, ...related, ...mentions].filter(Boolean).map((entry) => entry.value)), [record]);
+  const written = useMemo(() => writtenFor(record), [record]);
+  const words = (text, sum) => <ResearchText2029 text={text} numbers={known} sum={sum} live={linked} />;
+  const list = (entries) => entries.map((value, i) => <React.Fragment key={value}>{i > 0 && ", "}<NumberLink2029 value={value} live={linked} className="rn29"><bdi>{value}</bdi></NumberLink2029></React.Fragment>);
   const more = dates.filter(({ iso }) => iso !== doc.date.iso).slice(0, 3);
   return (
     <div className="tp29-record">
       <header>
-        {seats.slice(0, 3).map((value) => <Link key={value} className="r29-medal" data-long={value > 999 || undefined} data-huge={value > 99999 || undefined} to={`/number/${value}`} tabIndex={linked ? undefined : -1} aria-label={`לדף המספר ${value}`}><span dir="ltr">{value}</span></Link>)}
+        {seats.slice(0, 3).map((value) => <NumberLink2029 key={value} value={value} {...written.get(value)} live={linked} className="r29-medal" data-long={value > 999 || undefined} data-huge={value > 99999 || undefined} />)}
         <div>
-          {record.title && <h3>{record.title}</h3>}
+          {record.title && <h3>{words(record.title)}</h3>}
           <When doc={doc} why={chosen ? (doc.chosenFor[0] ? `נבחר לנושא ${doc.chosenFor[0].title}` : "נבחר בדירוג") : ""} />
         </div>
       </header>
-      {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {thread.map((n, i) => <React.Fragment key={n}>{i > 0 && ", "}<bdi>{n}</bdi></React.Fragment>)}</p>}
+      {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {list(thread)}</p>}
       {record.lines.length ? (
-        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : line.value == null ? <p key={i}>{line.text}</p> : linked ? <Sum key={i} line={line} /> : <p key={i} className="is-sum">{line.text}</p>))}</div>
+        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value == null ? undefined : "is-sum"}>{words(line.text, line.value != null)}</p>))}</div>
       ) : row && <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>}
-      {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <p key={entry.expression + entry.value} className="is-sum"><GemEquation2029 phrase={entry.expression} value={entry.value} method={entry.method || null} />{entry.method && entry.method !== "רגיל" && ` · ${entry.method}`}</p>)}</div>}
+      {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
       {!row ? <p className="tp29-none" role="status">קורא את הגימטריות והמקור…</p> : (
         <>
           {numbers.length > 0 && (
             <ul className="tp29-sums" aria-label="גימטריות ומספרים של התיעוד">
-              {shown.map((entry) => <li key={entry.value}><Link to={`/number/${entry.value}`} tabIndex={linked ? undefined : -1}><b dir="ltr">{entry.value}</b>{entry.method && <small>{entry.method}</small>}</Link></li>)}
+              {shown.map((entry) => <li key={entry.value}><NumberLink2029 value={entry.value} {...written.get(entry.value)} live={linked}><b dir="ltr">{entry.value}</b>{entry.method && <small>{entry.method}</small>}</NumberLink2029></li>)}
               {shown.length < numbers.length && <li><button type="button" onClick={() => setAll(true)}>עוד {numbers.length - shown.length}</button></li>}
             </ul>
           )}
-          {others.length > 0 && <p className="tp29-seen">מוזכרים בתמונה ולא נבדקו: {others.slice(0, 12).map((entry, i) => <React.Fragment key={entry.value}>{i > 0 && ", "}<bdi>{entry.value}</bdi></React.Fragment>)}{others.length > 12 && ` ועוד ${others.length - 12}`}</p>}
+          {others.length > 0 && <p className="tp29-seen">מוזכרים בתמונה ולא נבדקו: {list(others.slice(0, 12).map((entry) => entry.value))}{others.length > 12 && ` ועוד ${others.length - 12}`}</p>}
           <dl className="tp29-origin">
             {more.length > 0 && <div><dt>תאריכים נוספים</dt><dd>{more.map(({ iso }) => { const day = formatFullContentCardDate(iso); return <time key={iso} dateTime={iso}>{day ? <>{day.hebrew} <bdi>{day.gregorian}</bdi></> : iso}</time>; })}</dd></div>}
             <div><dt>מקור</dt><dd>

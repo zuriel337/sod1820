@@ -9,6 +9,7 @@ import { sharedExpressions2029 } from "../../lib/research/treasuryRecord2029.js"
 import { Door } from "./RealityHallParts2029.jsx";
 import { RecordPicture } from "./RealityRecord2029.jsx";
 import { GemExpression2029, GemValue2029 } from "../experience2029/GemOperand2029.jsx";
+import { NumberLink2029, NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
 
 const PICTURES = 6;
 const line = (value) => (typeof value === "string" ? value.trim() : "");
@@ -38,16 +39,16 @@ export default function RealityTopicGate2029({ items, nums, sets, state, slug, t
     <div className="tt29">
       <div className="tt29-crown">
         <i className="tr29-crown" aria-hidden="true" />
-        <div>{numbers.slice(0, 4).map((n) => <Link key={n} to={`/number/${n}`} className="r29-medal" data-long={n > 999 || undefined} aria-label={`לדף המספר ${n}`}><span dir="ltr">{n}</span></Link>)}</div>
+        <div>{numbers.slice(0, 4).map((n) => <NumberLink2029 key={n} value={n} className="r29-medal" data-long={n > 999 || undefined} />)}</div>
         <h3>{card ? topicShortName2029(card.title) : title}</h3>
         <p>{card ? "טופיק קיים, כפי שהוא מתחבר לאוצר" : "טיוטה לעיון. שום דבר לא נשמר, והתמונות נשארות במקומן בגלריות."}</p>
       </div>
 
       {card && (findings === null ? <p className="r29-status" role="status">קורא את הממצאים של הטופיק…</p> : findings.failed ? <p className="r29-status">הממצאים לא נטענו. אפשר לקרוא אותם <Link to={`/topic/${slug}`}>בדף הטופיק</Link>.</p> : (
         <section className="tt29-findings" aria-label="הממצאים שנרשמו בטופיק">
-          {line(findings.hint) && <p className="is-lead">{findings.hint}</p>}
-          {bullets.length > 0 && <ul>{bullets.map((one) => <li key={one}>{one}</li>)}</ul>}
-          {line(findings.caveat) && <p className="tp29-seen">{findings.caveat}</p>}
+          {line(findings.hint) && <p className="is-lead"><ResearchText2029 text={findings.hint} numbers={numbers} /></p>}
+          {bullets.length > 0 && <ul>{bullets.map((one) => <li key={one}><ResearchText2029 text={one} numbers={numbers} /></li>)}</ul>}
+          {line(findings.caveat) && <p className="tp29-seen"><ResearchText2029 text={findings.caveat} numbers={numbers} /></p>}
         </section>
       ))}
       {said.length > 0 && (
@@ -59,7 +60,7 @@ export default function RealityTopicGate2029({ items, nums, sets, state, slug, t
       <section className="tt29-pictures" aria-label="תיעודים">
         {pictures.map((doc) => { const full = formatFullContentCardDate(doc.date.iso);
           return <figure key={doc.id}><RecordPicture doc={doc} family={numbers} stage={stage} width={640} />
-            <figcaption>{numbers.filter((n) => carries2029(doc, n)).slice(0, 4).map((n) => <b key={n} dir="ltr">{n}</b>)}{full && <time dateTime={doc.date.iso}>{full.hebrew} <bdi>{full.gregorian}</bdi></time>}</figcaption></figure>; })}
+            <figcaption>{numbers.filter((n) => carries2029(doc, n)).slice(0, 4).map((n) => <NumberOrigin2029.Provider key={n} value={stage.origin(doc)}><NumberLink2029 value={n}><b dir="ltr">{n}</b></NumberLink2029></NumberOrigin2029.Provider>)}{full && <time dateTime={doc.date.iso}>{full.hebrew} <bdi>{full.gregorian}</bdi></time>}</figcaption></figure>; })}
       </section>
       {items.length > pictures.length && <p className="tp29-end"><Link className="r29-btn" to={hrefFor({ view: "years" })}>כל {items.length} התיעודים באוצר</Link></p>}
 

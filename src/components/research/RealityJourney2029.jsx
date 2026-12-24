@@ -14,7 +14,7 @@ const threadOf = (doc, before, carried) => { if (!before) return []; const was =
 export default function RealityJourney2029({ items, family, sets, label, chosen, records, stage, end }) {
   const [take, setTake] = useState(STEP);
   useEffect(() => setTake(STEP), [items]);
-  const shown = useMemo(() => items.slice(0, Math.max(take, items.findIndex((doc) => doc.id === stage.openId) + 1)), [items, take, stage.openId]);
+  const shown = useMemo(() => items.slice(0, Math.max(take, items.findIndex((doc) => stage.keeps(doc)) + 1)), [items, take, stage.openId]);
   useRecords2029(shown);
   const carried = useMemo(() => new Set([...(family || []), ...sets.flat()]), [family, sets]);
   let last = null;
@@ -40,7 +40,7 @@ export default function RealityJourney2029({ items, family, sets, label, chosen,
                 <article className="tj29-station" data-side={index % 2 ? "b" : "a"}>
                   <RecordPicture doc={doc} family={family} stage={stage} eager={index === 0} />
                   <i className="tj29-gap" data-river-stop="gap" aria-hidden="true" />
-                  <RecordText doc={doc} family={family} sets={sets} chosen={chosen} thread={threadOf(doc, shown[index - 1], carried)} />
+                  <RecordText doc={doc} family={family} sets={sets} chosen={chosen} origin={stage.origin} thread={threadOf(doc, shown[index - 1], carried)} />
                 </article>
               )}
             </React.Fragment>

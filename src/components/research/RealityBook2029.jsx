@@ -44,7 +44,7 @@ export default function RealityBook2029({ items, family, sets, state, at, lens, 
   const keys = (event) => { const step = { ArrowLeft: 1, ArrowRight: -1, PageDown: 1, PageUp: -1 }[event.key]; if (step) { event.preventDefault(); go(index + step); } };
   const page = (one, side, linked) => (side === "picture"
     ? <div className="tb29-page is-picture"><RecordPicture doc={one} family={family} stage={stage} eager linked={linked} /></div>
-    : <div className="tb29-page is-text"><RecordText doc={one} family={family} sets={sets} chosen={lens === "chosen"} linked={linked} /></div>);
+    : <div className="tb29-page is-text"><RecordText doc={one} family={family} sets={sets} chosen={lens === "chosen"} linked={linked} origin={linked ? stage.origin : null} /></div>);
   // בספר פתוח מתהפך חצי: התמונה הישנה נשארת עד שהדף מכסה אותה. בעמוד יחיד מתהפך העמוד כולו: קדימה הישן נפתח החוצה, אחורה החדש חוזר ונסגר.
   const old = turn && items[turn.from], forward = turn?.dir === 1;
   const left = turn && (turn.wide ? forward : !forward) ? old : doc, words = turn && !forward ? old : doc;

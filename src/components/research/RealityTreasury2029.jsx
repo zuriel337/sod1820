@@ -6,7 +6,12 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import HumanDateInput from "../HumanDateInput.jsx";
 import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
 import RealityStreamFollow2029 from "./RealityStreamFollow2029.jsx";
+import { returnDecision } from "../../lib/historyEntryMemory2029.js";
+import { useReturnPlace } from "../../lib/returnPlace2029.js";
 import { Source, SourcePair } from "./RiverSource2029.jsx";
+import { NumberLink2029, NumberOrigin2029 } from "./ResearchNumbers2029.jsx";
+import { useResearch } from "../../lib/research/ResearchProvider.jsx";
+import { treasuryResearchContext2029 } from "../../lib/research/treasuryNumbers2029.js";
 import { getGalleriesOverview } from "../../lib/supabaseApi2029.js";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { gallerySourceHref2029 } from "../../lib/research/gallerySourceHref2029.js";
@@ -54,8 +59,10 @@ function Document({ doc, family, sets, side, stage, latest = false, chosen = fal
         <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" />
       </Link>
       <figcaption>
-        {face != null && <b dir="ltr">{face}</b>}
-        {faces[1] && <span className="tr29-with">{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<bdi>{faces[1].value}</bdi></span>}
+        <NumberOrigin2029.Provider value={stage.origin(doc)}>
+          {face != null && <NumberLink2029 value={face}><b dir="ltr">{face}</b></NumberLink2029>}
+          {faces[1] && <span className="tr29-with">{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<NumberLink2029 value={faces[1].value}><bdi>{faces[1].value}</bdi></NumberLink2029></span>}
+        </NumberOrigin2029.Provider>
         {when && (
           <time dateTime={doc.date.iso || (written ? undefined : doc.arrived)} title={doc.date.basis || undefined}>
             {!written && "נוסף לזרם "}
@@ -78,7 +85,7 @@ function Years({ items, family, sets, stage, latest = false, chosen = false }) {
   return groups.map(({ year, title, docs }, order) => {
     const key = title || year || "none", name = title || year || "בלי תאריך מאומת";
     const lead = order === 0 && docs.length > 5;
-    const shown = docs.slice(0, Math.max(open[key] || (lead ? LEAD_STEP : YEAR_STEP), docs.findIndex((doc) => doc.id === stage.openId) + 1));
+    const shown = docs.slice(0, Math.max(open[key] || (lead ? LEAD_STEP : YEAR_STEP), docs.findIndex((doc) => stage.keeps(doc)) + 1));
     return (
       <section key={key} className="tr29-year" aria-label={name}>
         <h3><span dir={year ? "ltr" : undefined}>{name}</span><small>{docs.length}</small></h3>
@@ -98,7 +105,7 @@ function River({ items, family, sets, chosen, label, records, stage }) {
   const journey = items;
   const [take, setTake] = useState(RIVER_STEP);
   useEffect(() => setTake(RIVER_STEP), [items]);
-  const shown = journey.slice(0, Math.max(take, journey.findIndex((doc) => doc.id === stage.openId) + 1));
+  const shown = journey.slice(0, Math.max(take, journey.findIndex((doc) => stage.keeps(doc)) + 1));
   let last = null;
   return (
     <>
@@ -181,8 +188,9 @@ const CLOSED = Object.freeze({ doc: null, focus: null, hint: null });
 const CLEAR = Object.freeze({ number: null, nums: null, mode: null, primary: null, q: null, year: null, kind: null, gallery: null, from: null, to: null, wide: null });
 
 export default function RealityTreasury2029({ page = false }) {
-  const { pathname, search, hash, state: arrival } = useLocation();
+  const { pathname, search, hash, key: entryKey, state: arrival } = useLocation();
   const navigate = useNavigate();
+  const research = useResearch();
   const query = hash.replace(/^#/, "");
   const place = useMemo(() => treasuryFilters2029(query), [query]);
   // המקום (תיעוד פתוח ומוקד) נפרד מהסינון: מעבר בין מספרים אינו מחשב מחדש את הזרם ואינו סוגר את מה שכבר נפתח בו.
@@ -190,7 +198,11 @@ export default function RealityTreasury2029({ page = false }) {
   const asked = useMemo(() => JSON.parse(picked), [picked]);
   // נהר בלי בחירה נפתח בנהר המאושר, 16
   const filters = useMemo(() => (asked.look === "book" && asked.view === "river" && !treasuryHasFilter2029(asked) ? { ...asked, family: 16 } : asked), [asked]);
-  const arrived = useRef(treasuryHasFilter2029(asked));
+  // חזרה לדף שכבר נקרא: המסגרת מחזיקה את המקום המדויק, ולכן שום הגעה ראשונה לא מזיזה אותו. עד שהאוצר נטען הוא מסומן כממתין.
+  const back = useRef(null);
+  back.current ??= returnDecision().returning;
+  const arrived = useRef(!back.current && treasuryHasFilter2029(asked));
+  const landed = useRef(place.at);
   const [state, setState] = useState({ status: "idle" });
   const [near, setNear] = useState(page);
   const [retry, setRetry] = useState(0);
@@ -232,8 +244,18 @@ export default function RealityTreasury2029({ page = false }) {
     { replace: !push, preventScrollReset: true });
 
   const ready = state.status === "ready";
+  useReturnPlace({ active: page, ready, entryKey });
   // קישור ישיר לבחירה מגיע אל האוצר עצמו, פעם אחת.
   useEffect(() => { if (ready && arrived.current) { arrived.current = false; if (!place.doc) host.current?.scrollIntoView?.(); } }, [ready]);
+  // חזרה אל תיעוד בנהר, בקיר או ברשימה: אם המקום המדויק לא שוחזר כבר, התמונה עצמה מובאת למסך.
+  useEffect(() => {
+    if (!ready || back.current || !landed.current || place.doc) return undefined;
+    const seek = setTimeout(() => {
+      const doc = state.docs.find((one) => one.ids.includes(landed.current)), node = doc && document.getElementById(`treasury-open-${doc.id}`), box = node?.getBoundingClientRect();
+      if (box && (box.bottom < 0 || box.top > window.innerHeight)) node.scrollIntoView({ block: "center", behavior: "instant" });
+    }, 600);
+    return () => clearTimeout(seek);
+  }, [ready]);
   useEffect(() => { if (arrival?.treasury === "top") host.current?.scrollIntoView?.({ behavior: "instant" }); }, [arrival, hash]);
   // סגירה מחזירה את המוקד ואת המקום אל אותה תמונה בזרם.
   const lastOpen = useRef(place.doc);
@@ -255,8 +277,18 @@ export default function RealityTreasury2029({ page = false }) {
   const galleryOptions = useMemo(() => (ready && filtering ? treasuryGate2029(read({ gallery: null }).items).galleries : []), [ready, filtering, state, filters]);
 
   const openDoc = ready && place.doc ? state.docs.find((doc) => doc.ids.includes(place.doc)) || null : null;
+  // מספר שנפתח מתוך תיעוד: המקור נכנס להקשר המחקר הקיים, והכתובת זוכרת את התיעוד. כך סגירה, חזרה וקישור מגיעים בדיוק אליו.
+  const origin = (doc) => ({ value }) => {
+    const href = hrefFor({ at: doc.id }), context = treasuryResearchContext2029(doc, { value }, { href });
+    research.updateResearchContext?.((current) => ({ ...context,
+      returnTo: { href, label: "חזרה לתיעוד", subject: current?.subject, selection: current?.selection, lens: current?.lens, dimensions: current?.dimensions, journey: current?.journey } }));
+    if (!doc.ids.includes(place.at)) change({ at: doc.id });
+    return { locator: context.selection.locator, source: context.selection.sourceRef, sourceLabel: context.subject.label };
+  };
   const stage = {
     openId: openDoc?.id || null,
+    origin,
+    keeps: (doc) => doc.id === openDoc?.id || doc.ids.includes(landed.current), // תיעוד שהגיעו אליו בכתובת מוצג גם כשהוא מעבר לקבוצה הראשונה
     open: (id) => change({ doc: id, focus: null }, { push: true }),
     render: (doc, face) => (
       <Suspense key={doc.id} fallback={<div className="tr29-stage" aria-busy="true"><p className="r29-status" role="status">פותח את התיעוד…</p></div>}>
@@ -322,7 +354,7 @@ export default function RealityTreasury2029({ page = false }) {
 
   // החלופה השלישית לקבלה: ספר מציאות פתוח באולם, עם שלושה חדרים נפרדים
   if (TREASURY_SHOWS_CANDIDATES_2029 && filters.look === "book") return (
-    <section ref={host} className="r29 tr29" id="treasury" data-look="book" data-view={inRiver ? "river" : "years"} aria-label="ספר המציאות">
+    <section ref={host} className="r29 tr29" id="treasury" data-world-return-pending={state.status === "loading" ? "treasury" : undefined} data-look="book" data-view={inRiver ? "river" : "years"} aria-label="ספר המציאות">
       {status || <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את האולם…</p>}>
         <Palace state={state} filters={filters} chosenFilters={asked} place={place} result={result} count={(patch) => read({ ...patch, mode: patch.mode || "or" }).items.length} topics={topics} title={title} change={change} hrefFor={hrefFor}
           stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} wall={filters.view === "years" ? years() : null} />
@@ -333,7 +365,7 @@ export default function RealityTreasury2029({ page = false }) {
   );
 
   return (
-    <section ref={host} className="r29 tr29" id="treasury" data-view={inRiver ? "river" : "years"} data-look={inHall ? "hall" : undefined} data-plain={chosen.length || advanced ? undefined : ""} aria-labelledby="tr29-title">
+    <section ref={host} className="r29 tr29" id="treasury" data-world-return-pending={state.status === "loading" ? "treasury" : undefined} data-view={inRiver ? "river" : "years"} data-look={inHall ? "hall" : undefined} data-plain={chosen.length || advanced ? undefined : ""} aria-labelledby="tr29-title">
       <header className="tr29-head">
         <h2 id="tr29-title">{title}</h2>
         <p className="tr29-facts">{ready && <>
@@ -364,7 +396,7 @@ export default function RealityTreasury2029({ page = false }) {
 
       {ready && (card || (!inRiver && !inHall && result.family) || (inRiver && river && !river.approved)) && (
         <p className="tr29-paths">
-          {!inRiver && !inHall && result.family?.map((n) => <Link key={n} to={`/number/${n}`} dir="ltr">{n}</Link>)}
+          {!inRiver && !inHall && result.family?.map((n) => <NumberLink2029 key={n} value={n} dir="ltr">{n}</NumberLink2029>)}
           {card && <Link to={`/topic/${card.slug}`}>למחקר המלא של הטופיק</Link>}
           {inRiver && river && !river.approved && <span>{river.candidate ? "נהר מועמד לאישור" : "נהר מוצע"}</span>}
         </p>

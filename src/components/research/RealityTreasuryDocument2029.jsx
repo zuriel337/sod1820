@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { use2029Shell } from "../experience2029/Sod2029Shell.jsx";
+import { NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import { useResearch } from "../../lib/research/ResearchProvider.jsx";
 import { useFeatureState } from "../MaintenanceLock.jsx";
 import ShareActions from "../ShareActions.jsx";
@@ -53,7 +54,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
   }, [doc.id]);
 
   const numbers = useMemo(() => treasuryNumbers2029(doc, { ocrText: text || "" }), [doc, text]);
-  const entry = treasuryFocus2029(numbers, focus ?? face);
+  const entry = treasuryFocus2029(numbers, focus ?? face), focused = entry;
   const role = treasuryRole2029(numbers, entry);
   const routes = useMemo(() => (entry ? treasuryRoutes2029(doc, entry.value, state) : null), [doc, entry?.value, state]);
   const lotto = TREASURY_TOPICS_2029.find((t) => t.key === "lotto");
@@ -68,8 +69,10 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
   const related = allRelated ? numbers.related : numbers.related.filter((item, index) => index < RELATED_STEP || item === entry);
 
   // נקודת החיבור: ההקשר המשותף של האתר. ממנו קוראים החלונית, דף המספר, העולם והמסעות הקיימים.
-  const remember = () => {
-    const href = hrefFor({ focus: entry.value });
+  const all = [numbers.primary, ...numbers.related, ...numbers.mentions].filter(Boolean), known = all.map((one) => one.value);
+  const find = (value) => all.find((one) => one.value === value) || { value, basis: "authored" };
+  const remember = (chosen) => {
+    const entry = chosen?.value ? chosen : focused, href = hrefFor({ focus: entry.value });
     research.updateResearchContext?.((current) => ({
       ...treasuryResearchContext2029(doc, entry, { href, role: entry === numbers.primary ? "primary" : entry.basis }),
       returnTo: { href, label: "חזרה לתיעוד", subject: current?.subject, selection: current?.selection, lens: current?.lens, dimensions: current?.dimensions, journey: current?.journey },
@@ -149,8 +152,10 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
 
         <div className="tr29-source">
           {share && <ShareActions type="image" {...share} title={share.title} variant="icon" sourceSurface="reality_treasury_2029" force />}
-          {title && <strong>{title}</strong>}
-          {caption && <p>{caption}</p>}
+          <NumberOrigin2029.Provider value={({ value }) => { remember(find(value)); return { source: `gallery_images:${doc.id}`, sourceLabel: title }; }}>
+            {title && <strong><ResearchText2029 text={title} numbers={known} /></strong>}
+            {caption && <p>{caption.split("\n").map((one, i) => <React.Fragment key={i}>{i > 0 && "\n"}<ResearchText2029 text={one} numbers={known} /></React.Fragment>)}</p>}
+          </NumberOrigin2029.Provider>
           <p>{doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)}>{g.name}</Link>)}</p>
         </div>
       </div>

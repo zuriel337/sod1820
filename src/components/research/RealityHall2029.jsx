@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { publicMediaTitle } from "../../lib/presentation/contentTitle.js";
 import { treasuryFace2029, treasuryFaces2029 } from "../../lib/research/realityTreasury2029.js";
+import { NumberLink2029, NumberOrigin2029, ResearchText2029 } from "./ResearchNumbers2029.jsx";
 import { Doors, Strip, centre, ordinaryClick, picture } from "./RealityHallParts2029.jsx";
 import "./realityHall2029.css";
 
@@ -86,8 +87,10 @@ export default function RealityHall2029({ items, family, sets, state, at, lens, 
       <div className="th29-face">
         <button type="button" className="r29-btn is-quiet is-icon" disabled={index === 0} onClick={() => go(index - 1)} aria-label="לתיעוד החדש יותר"><span dir="ltr">›</span></button>
         <div className="th29-words" aria-live="polite">
-          <p className="th29-number">{face != null && <b dir="ltr">{face}</b>}{faces[1] && <span>{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<bdi>{faces[1].value}</bdi></span>}</p>
-          {title && <h3>{title}</h3>}
+          <NumberOrigin2029.Provider value={stage.origin(doc)}>
+            <p className="th29-number">{face != null && <NumberLink2029 value={face}><b dir="ltr">{face}</b></NumberLink2029>}{faces[1] && <span>{faces[1].mentioned ? "מוזכר בה גם " : "וגם "}<NumberLink2029 value={faces[1].value} className="rn29"><bdi>{faces[1].value}</bdi></NumberLink2029></span>}</p>
+            {title && <h3><ResearchText2029 text={title} numbers={[...doc.primaries, ...doc.values]} /></h3>}
+          </NumberOrigin2029.Provider>
           <p className="th29-when">{full && <time dateTime={doc.date.iso}>{full.hebrew} <bdi>{full.gregorian}</bdi></time>}{why && <span>{why}</span>}</p>
         </div>
         <button type="button" className="r29-btn is-quiet is-icon" disabled={index >= items.length - 1} onClick={() => go(index + 1)} aria-label="לתיעוד הבא"><span dir="ltr">‹</span></button>
