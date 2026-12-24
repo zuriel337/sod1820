@@ -29,7 +29,8 @@ const AGENT_NAMES = new Set([
 // ההתאמה היא לשם השלם בלבד, כדי לא לפגוע באדם אחר שזה שם משפחתו או חלק משמו.
 // השם המלא מזוהה לפי טביעה (FNV-1a) ולא נכתב כאן: קובץ זה נשלח לדפדפן, ושם המשפחה אסור באתר (zuriel_surname_privacy_law).
 const OWNER_NAMES = new Set(["צוריאל", "zuriel", "zuriel337"]);
-const OWNER_FULL_NAMES = new Set([1607712695, 1330561707, 936918611]);
+// שתי הטביעות האחרונות: פרופיל ארכיון ישן שהבעלים אישר שהוא שלו (פנקס ההחלטות 35dc8055; השם הפרטי אינו מוצג בקהילה, 19.12.2026).
+const OWNER_FULL_NAMES = new Set([1607712695, 1330561707, 936918611, 2785043127, 4252503389]);
 const fingerprint = text => {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193) >>> 0;

@@ -42,6 +42,12 @@ test("the resolver never names the owner and leaves every other credit as it is 
   assert.equal(publicCreditName(`${full} · יניב לוי`), "יניב לוי");
   assert.equal(publicLabelText(`מחקר בהכוונת ${full} וצוות`), "מחקר בהכוונת המערכת וצוות");
   assert.equal(publicLabelText(`${OWNER} כתב`), "המערכת כתב");
+  // The old archive profile the owner confirmed as their own is the same person; a bare first name stays another person's.
+  for (const alias of ["eW9zaSB2aW5lcg==", "15nXldeh15kg15XXmdeg16g="].map(code => Buffer.from(code, "base64").toString("utf8"))) {
+    assert.equal(publicSpeakerName(alias), SYSTEM_BYLINE);
+    assert.equal(publicSpeakerName(alias.toUpperCase()), SYSTEM_BYLINE);
+    assert.equal(publicSpeakerName(alias.split(" ")[0]), alias.split(" ")[0]);
+  }
   const post = Object.freeze({ author: OWNER, authors: Object.freeze([OWNER, "יניב לוי"]) });
   assert.deepEqual(publicPostCredit(post), { author: null, authors: ["יניב לוי"] });
   assert.equal(post.author, OWNER, "the stored ownership is untouched");
