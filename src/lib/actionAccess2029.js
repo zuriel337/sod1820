@@ -25,7 +25,7 @@ export const ACTION_ACCESS_2029 = Object.freeze({
   "books.save": action("account", "research_state_apply_ops_v1"),
   "research.add": action("account", "research_state_apply_ops_v1"),
   "research.collection": action("account", "research_state_apply_ops_v1"),
-  "research.path": action("administrator", "fn_research_path_append_v1", "account"),
+  "research.path": action("account", "fn_research_path_append_v1"),
   "research.engine": action("administrator", "els-search-bridge"),
   "heichal.workspace": action("administrator", "research-run"),
   "follow.other": action("administrator", "watch_toggle", "account"),

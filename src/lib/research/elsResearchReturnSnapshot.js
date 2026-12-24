@@ -36,7 +36,8 @@ export function captureElsResearchReturn(state, projection = null) {
   snapshot.hideMain = ui.hideMain === true;
   const matrixProjection = normalizeElsReturnProjection(projection, snapshot.axis);
   if (matrixProjection) snapshot.matrixProjection = matrixProjection;
-  snapshot.searchWindow = { ctxR: ui.ctxR, windowColumns: state.geometry?.cw,
+  // The chosen window, not the drawn width: a short skip draws fewer columns, and the next occurrence needs the whole window.
+  snapshot.searchWindow = { ctxR: ui.ctxR, windowColumns: state.searchWindow?.windowColumns ?? state.geometry?.cw,
     windowSize: ui.windowSize, windowRequested: ui.windowRequested };
   // Freeze recursively so a subsequent state notification/page cannot rewrite the origin.
   const freeze = value => {

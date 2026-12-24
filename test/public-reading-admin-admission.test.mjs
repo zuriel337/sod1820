@@ -1,3 +1,4 @@
+import "./live-locks-337.test.mjs"; // one live row closes an area everywhere (package 7)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -121,7 +122,7 @@ async function featureState({admin=false,member=false,lock=null,authLoading=fals
  let source=read('src/lib/featureState.js').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
  const context={React:{},PUBLIC_READING_RELEASE:profile,publicReadingFeatureLock,useAuth:()=>({user:admin||member?{id:'verified'}:null,isAdmin:admin,loading:authLoading}),
-  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin||flag==='lock_heichal'},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),Set,JSON};
+  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin||flag==='lock_heichal'},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useSyncExternalStore:(_subscribe,read)=>read(),liveLocks:{flags:null,at:0},Set,JSON};
  vm.createContext(context);vm.runInContext(compiled+';globalThis.feature=useFeatureState;',context);
  return context.feature(flag,{requireFlag:true,readPublic:true});
 }
@@ -226,7 +227,7 @@ test('admin Book save uses the existing explicit operation and ELS operational s
 test('role revoke/regrant cannot reuse cached flags before the fresh policy read',async()=>{
  let state, effect, cleanup, reads=[];
  const context={React:{},useState:initial=>{state??=initial;return[state,value=>{state=value;}];},
-  useEffect:fn=>{effect=fn;},useMemo:fn=>fn(),useAuth:()=>({}),PUBLIC_READING_RELEASE:true,publicReadingFeatureLock,
+  useEffect:fn=>{effect=fn;},useMemo:fn=>fn(),useSyncExternalStore:(_subscribe,read)=>read(),liveLocks:{flags:null,at:0},useAuth:()=>({}),PUBLIC_READING_RELEASE:true,publicReadingFeatureLock,
   getSiteFlags:()=>new Promise(resolve=>reads.push(resolve)),Set,JSON};
  let source=read('src/lib/featureState.js').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
  vm.createContext(context);vm.runInContext((await transform(source,{loader:'jsx',format:'cjs'})).code+';globalThis.reader=useSiteFlag;',context);

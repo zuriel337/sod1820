@@ -45,3 +45,23 @@ test("the footer's e-mail button is the palace button; the card form is not touc
   assert.match(signup, /className=\{compact \? "r29-btn is-quiet" : "sod29-action"\}/); assert.match(signup, /className=\{compact \? "r29-btn is-primary" : "sod29-action"\}/);
   assert.match(signup, /className="r29 sod29-site-updates sod29-site-updates--compact"/, "the palace variables reach the button");
 });
+
+// Third scope.
+test("a chevron typed inside Hebrew text is isolated, so it points where the action goes", () => {
+  const ticker = read("src/components/experience2029/DiscoveryTicker2029.jsx"), hall = read("src/components/heichal/royal20/Hall.jsx");
+  assert.equal([...ticker.matchAll(/aria-label="הגילוי הקודם"><bdi dir="ltr">›<\/bdi>/g)].length, 2, "previous points right");
+  assert.equal([...ticker.matchAll(/aria-label="הגילוי הבא"><bdi dir="ltr">‹<\/bdi>/g)].length, 2, "next points left");
+  assert.equal([...hall.matchAll(/<bdi dir="ltr">‹<\/bdi>/g)].length, 2);
+  for (const source of [ticker, hall]) assert.doesNotMatch(source.replace(/<bdi dir="ltr">[‹›]<\/bdi>/g, ""), /[‹›]/);
+});
+
+test("the one icon owner draws the way back to the right, and its number in the site font", () => {
+  const icons = read("src/components/experience2029/NavigationIcon2029.jsx");
+  assert.match(icons, /back: <><path d="m15 4 6 6-6 6M21 10H10/); assert.doesNotMatch(icons, /Arial/);
+});
+
+test("no browser-default button or typed play sign: a failed post, the Dimension Five row and the cipher library", () => {
+  assert.match(read("src/pages/Post2029Page.jsx"), /<button type="button" className="r29 r29-btn is-quiet" onClick=\{\(\) => setReloadTick\(n => n \+ 1\)\}>ניסיון קריאה נוסף/);
+  assert.doesNotMatch(read("src/components/experience2029/DimensionFiveRow2029.jsx"), /▶/);
+  assert.match(read("src/components/experience2029/LatestCipherRowSlot2029.jsx"), /library \? "cipher-latest r29" : "cipher-latest r29 r29-hall"/, "the library row stands open; the Home row keeps its place");
+});
