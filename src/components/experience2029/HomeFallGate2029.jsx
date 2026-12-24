@@ -1,4 +1,4 @@
-// The Home's entrance to the waterfall of hints (ZURIEL 24.12.2026): the crown and the medallion the waterfall itself opens with, and its water falling from them.
+// The Home's entrance to the river of hints, drawn as a waterfall (ZURIEL 24.12.2026): the crown and the medallion the river of hints itself opens with, and its water falling from them.
 // It is one door and nothing else: no data, no river of its own. The water is the river's existing painter, which stops off screen and in reduced motion.
 import React, { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
@@ -13,7 +13,7 @@ export default function HomeFallGate2029() {
   return <Link ref={ref} className="hfg29" to={HOME_FALL_PATH} data-home-fall="">
     {near ? <Suspense fallback={null}><RiverWater2029 /></Suspense> : null}
     <i className="hfg29-crown" aria-hidden="true" />
-    <strong className="hfg29-seat" data-river-stop="centre"><span>מפל הרמזים</span></strong>
+    <strong className="hfg29-seat" data-river-stop="centre"><span>נהר הרמזים</span></strong>
     <i className="hfg29-fall" data-river-stop="fall" aria-hidden="true" />
     <span className="hfg29-words">משפחת 16 בתמונות, משנה לשנה</span>
   </Link>;

@@ -1,31 +1,37 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newestGematriaGroups } from "../src/lib/research/homeNewGematria2029.js";
+import { newestGematria, ownerGematria } from "../src/lib/research/homeNewGematria2029.js";
 
 const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 const row = (value, at, anchor, extra = {}) => ({ value, latest_at: at, is_anchor: anchor, credit_name: "חוקר", credit_slug: "writer", total_count: 1,
   members: [{ id: `${value}`, phrase: `ביטוי ${value}`, value, method: "רגיל", created_at: at }], ...extra });
 
 test("a new number that is not an anchor is not placed behind an older anchor", () => {
-  const groups = newestGematriaGroups({ latest_groups: [row(358, "2026-12-10T12:00:00Z", true), row(573, "2026-12-24T12:00:00Z", false), row(1237, "2026-12-20T12:00:00Z", true)] });
-  assert.deepEqual(groups.map(group => group.value), [573, 1237, 358]);
+  const items = newestGematria({ latest_groups: [row(358, "2026-12-10T12:00:00Z", true), row(573, "2026-12-24T12:00:00Z", false), row(1237, "2026-12-20T12:00:00Z", true)] });
+  assert.deepEqual(items.map(item => item.value), [573, 1237, 358]);
 });
 
-test("the credit, the method and the date arrive as recorded; a broken row is dropped and a failed reader gives nothing", () => {
-  const [group] = newestGematriaGroups({ latest_groups: [row(1237, "2026-12-24T17:31:56Z", true, { members: [{ id: "a", phrase: "התגלות", value: 1237, method: "מסתתר", method_label: "מסתתר", created_at: "2026-12-24T17:31:56Z" }] })] });
-  assert.equal(group.creditName, "חוקר");
-  assert.equal(group.creditSlug, "writer");
-  assert.equal(group.members[0].method, "מסתתר");
-  assert.equal(group.latestAt, "2026-12-24T17:31:56Z");
-  assert.deepEqual(newestGematriaGroups({ latest_groups: [{ value: 5, members: [] }, null] }), []);
-  assert.deepEqual(newestGematriaGroups(null), []);
+test("two gematria of one number and one writer are two lines, each with its credit and method", () => {
+  const at = "2026-12-24T17:31:56Z", member = (id, method) => ({ id, phrase: id, value: 1237, method, method_label: method, created_at: at });
+  const items = newestGematria({ latest_groups: [row(1237, at, true, { members: [member("a", "מסתתר"), member("b", "רגיל")] })] });
+  assert.deepEqual(items.map(item => [item.phrase, item.method, item.creditName, item.creditSlug]), [["a", "מסתתר", "חוקר", "writer"], ["b", "רגיל", "חוקר", "writer"]]);
+  assert.deepEqual(newestGematria({ latest_groups: [{ value: 5, members: [] }, null] }), []);
+  assert.deepEqual(newestGematria(null), []);
+});
+
+test("the owner sees every record that entered, once, with its true state; a rejected one stays out", () => {
+  const listed = newestGematria({ latest_groups: [row(1237, "2026-12-24T17:00:00Z", true)] }).map(item => ({ ...item, state: "public" }));
+  const entered = (id, extra) => ({ id, phrase: id, ragil: 573, source: "חוקר", created_at: "2026-12-24T07:00:00Z", is_verified: false, state: "pending_wa", ...extra });
+  const items = ownerGematria(listed, [entered("1237"), entered("w"), entered("p", { is_verified: true, source: "admin_curated" }), entered("q", { is_verified: true, source: "פוסט 5112" }), entered("r", { state: "rejected_by_admin" })], ["p"]);
+  assert.deepEqual(items.map(item => [item.id, item.state, item.creditName]), [["1237", "public", "חוקר"], ["w", "waiting", "חוקר"], ["p", "public", null], ["q", "private", null]]);
 });
 
 test("the Home row reuses the one reader and the one Number window, and loads lazily in a held place", () => {
   const rowSource = read("components/experience2029/HomeNewGematria2029.jsx");
   const home = read("components/experience2029/HomeLiving2029.jsx");
   assert.doesNotMatch(rowSource, /supabase|\.rpc\(|\.from\(/, "no reader of its own");
+  assert.match(rowSource, /isAdmin \? readOwnerRegister\(\)/, "the register is asked for the owner only");
   assert.match(rowSource, /GemExpression2029/);
   assert.match(rowSource, /GemValue2029/);
   assert.match(home, /lazy\(\(\) => import\("\.\/HomeNewGematria2029\.jsx"\)\)/);
