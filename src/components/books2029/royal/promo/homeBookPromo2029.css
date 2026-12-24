@@ -53,10 +53,10 @@
 .hbp-books{position:absolute;inset:auto 0 0;z-index:4;display:flex;justify-content:center;gap:2px;opacity:0;visibility:hidden;transition:opacity .7s ease 1.6s,visibility 0s linear 1.6s}
 .hbp-books:not([data-on]){transition:opacity .2s,visibility 0s linear .2s}
 .hbp-books[data-on]{opacity:1;visibility:visible}
-.hbp-books button{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:6px;min-height:48px;padding:3px 5px;border:0;border-radius:14px;background:none;color:var(--hbp-mid);font-size:15px;line-height:1.25;cursor:pointer}
+.hbp-books button{display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:6px;min-height:48px;padding:3px 5px;border:0;background:none;color:var(--hbp-mid);font-size:15px;line-height:1.25;cursor:pointer}
 .hbp-books i{width:9px;height:9px;border-radius:2px;background:var(--stone)}
 .hbp-books bdi{grid-column:2;text-align:start;color:var(--hbp-fg);font-weight:640;font-variant-numeric:tabular-nums}
-.hbp-books button[aria-pressed=true]{color:var(--hbp-fg);background:color-mix(in srgb,var(--stone,#fff) 20%,transparent)}
+.hbp-books button[aria-pressed=true]{color:var(--hbp-fg);box-shadow:inset 0 -2px var(--stone,#fff)}
 .hbp-books button:nth-child(1){--stone:#f7d58a}.hbp-books button:nth-child(2){--stone:#f0963a}.hbp-books button:nth-child(3){--stone:#e0564f}.hbp-books button:nth-child(4){--stone:#a06ff0}.hbp-books button:nth-child(5){--stone:#4f86ff}
 .hbp[data-light=parchment] .hbp-books button:nth-child(1){--stone:#a8701c}.hbp[data-light=parchment] .hbp-books button:nth-child(2){--stone:#bd6426}.hbp[data-light=parchment] .hbp-books button:nth-child(3){--stone:#a5412f}.hbp[data-light=parchment] .hbp-books button:nth-child(4){--stone:#6b4d95}.hbp[data-light=parchment] .hbp-books button:nth-child(5){--stone:#2a57ab}
 .hbp[data-light=light] .hbp-books button:nth-child(1){--stone:#c2902a}.hbp[data-light=light] .hbp-books button:nth-child(2){--stone:#d47c2c}.hbp[data-light=light] .hbp-books button:nth-child(3){--stone:#c25741}.hbp[data-light=light] .hbp-books button:nth-child(4){--stone:#6f55bb}.hbp[data-light=light] .hbp-books button:nth-child(5){--stone:#2658cc}
