@@ -1,0 +1,9 @@
+-- 337 · read only, after 01-apply. Every row must be true.
+select 'grants: two researchers, three groups' as check, count(*) = 6 or count(*) filter (where contributor_id in ('e4fc2c19-9669-49e5-9564-d27cc3558f67','d0fe09cd-ccc2-4f37-9c94-0de9e75e2b86')) = 6 as ok from public.researcher_publish_grants where effective_from <= now()
+union all select 'grants are closed to visitors and accounts', not has_table_privilege('anon','public.researcher_publish_grants','select') and not has_table_privilege('authenticated','public.researcher_publish_grants','select,insert,update')
+union all select 'the automatic path is server only', not has_function_privilege('anon','public.gematria_intake_message_v1(uuid,jsonb,jsonb)','execute') and not has_function_privilege('authenticated','public.gematria_intake_message_v1(uuid,jsonb,jsonb)','execute') and has_function_privilege('service_role','public.gematria_intake_message_v1(uuid,jsonb,jsonb)','execute')
+union all select 'visitors cannot add or approve', not has_function_privilege('anon','public.admin_add_word(text,jsonb,text,bigint)','execute') and not has_function_privilege('anon','public.wa_word_review(uuid,text,text,bigint)','execute')
+union all select 'one version of each function', (select count(*) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.proname in ('wa_add_word','admin_add_word','wa_word_review','admin_promote_contrib_card')) = 4
+union all select 'התגלות = 1237 במסתתר', public.gematria_method_resolve_v1('התגלות', 1237, null)->>'method' = 'מסתתר'
+union all select 'a named method is not replaced', public.gematria_method_resolve_v1('התגלות', 1237, 'רגיל')->>'state' = 'mismatch'
+union all select 'automatic findings all carry a method', not exists (select 1 from public.gematria_words where visibility_reason = 'standing_grant' and nullif(btrim(other_method), '') is null);

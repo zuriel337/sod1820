@@ -1,0 +1,20 @@
+# חיבור לקליטה · הצעה לבעלי הקבצים
+
+הקבצים האלה שייכים לחבילות אחרות ולא נערכו כאן. ה־SQL חייב לחול קודם. עד החיבור, החלת ה־SQL לבדה אינה מפעילה פרסום אוטומטי.
+
+**`supabase/functions/wa-channel-ingest/index.ts`** · אחרי `record_channel_update_group_proof_v1/v2` שהחזיר `ok`, ואחרי `waProveAndPublishGroupMedia`:
+
+```ts
+const admitted = await admitMessage((n, a) => sb.rpc(n, a), ins.data.id, text);
+if (admitted.ok !== true || admitted.claims?.length) trace.push({ msgId, step: "gematria-intake", ok: admitted.ok, reason: admitted.reason, results: admitted.claims?.map((c) => c.result) });
+```
+
+- `text` חייב להיות הטקסט שנשמר בשורה. כשל כאן אינו מפיל את הקליטה.
+- `admitMessage` מגיע מ־`src/lib/research/gematriaIntake2029.js`. נדרש bundle כמו זה של `expression-extract`, עם בדיקת זהות למקור.
+- לתגובות: `ins` של תגובה נשמר פרטי, והשער ידחה אותו. זו ההתנהגות הרצויה.
+
+**`wa-process`, `wa-webhook`** · להעביר ל־`wa_add_word` גם `p_value` ו־`p_method` כשנכתבו בהודעה. בלעדיהם הקריאה ממשיכה לעבוד והשיטה נשארת ריקה.
+
+**`src/lib/supabaseApi2029.js`** · `adminReviewWord(id, action, method, value)` ו־`adminAddWord(phrase, vals, method, value)`. תשובה שמתחילה ב־`method_check:` צריכה להופיע למנהל כסיבה, לא כהצלחה.
+
+`expression-extract`: `analysisFlow.js` השתנה (קריאת שיטה שנכתבה אחרי המספר). הפונקציה החיה לא תשתנה עד בנייה ופריסה נפרדות.
