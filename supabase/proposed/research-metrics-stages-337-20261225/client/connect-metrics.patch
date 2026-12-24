@@ -1,0 +1,227 @@
+diff --git a/src/components/admin2029/AdminGateContent2029.jsx b/src/components/admin2029/AdminGateContent2029.jsx
+index b100f85dc3..7f5bcf3740 100644
+--- a/src/components/admin2029/AdminGateContent2029.jsx
++++ b/src/components/admin2029/AdminGateContent2029.jsx
+@@ -9,6 +9,7 @@ import { ReadState, fmt, useAdminRead, when } from "./adminShared2029.jsx";
+ const AdminCipherMediaBatch2029 = lazy(() => import("./AdminCipherMediaBatch2029.jsx"));
+ 
+ const AdminMaterialDesk2029 = lazy(() => import("./AdminMaterialDesk2029.jsx"));
++const AdminResearchMetrics2029 = lazy(() => import("./AdminResearchMetrics2029.jsx"));
+ 
+ // The command room (337): read only when it is opened. The topics are the public ones, for "לשייך לטופיק".
+ function CommandRoom() {
+@@ -16,7 +17,7 @@ function CommandRoom() {
+   const topics = useAdminRead(() => open ? supabase.from("topic_cards_public").select("slug,title").order("title").then(({ data, error }) => { if (error) throw error; return data; }) : Promise.resolve([]), [open]);
+   return <section className="adm29-panel" aria-label="חדר המפקדה">
+     <h3>חדר המפקדה: כל חומר המחקר</h3>
+-    {open ? <Suspense fallback={<p role="status">פותח את חדר המפקדה…</p>}><AdminMaterialDesk2029 supabase={supabase} topics={Array.isArray(topics.data) ? topics.data : []} /></Suspense>
++    {open ? <Suspense fallback={<p role="status">פותח את חדר המפקדה…</p>}><AdminResearchMetrics2029 supabase={supabase} /><AdminMaterialDesk2029 supabase={supabase} topics={Array.isArray(topics.data) ? topics.data : []} /></Suspense>
+       : <button className="r29-btn" type="button" data-command-room="open" onClick={() => setOpen(true)}>פתיחת חדר המפקדה</button>}
+   </section>;
+ }
+diff --git a/src/components/admin2029/AdminResearchMetrics2029.jsx b/src/components/admin2029/AdminResearchMetrics2029.jsx
+new file mode 100644
+index 0000000000..811ff5f820
+--- /dev/null
++++ b/src/components/admin2029/AdminResearchMetrics2029.jsx
+@@ -0,0 +1,42 @@
++// The figures above the command room (337): material that was received, findings that were checked, approved and published, kept apart; each researcher's own way through
++// them; and the expressions whose method was not registered. Read by itself: slow or missing figures never hold up the list of material below.
++import React, { useCallback, useEffect, useState } from "react";
++import { metricsModel, notReady, readMetrics } from "./materialDeskClient2029.js";
++
++const fmt = value => Number(value).toLocaleString("he-IL");
++function Reading() {
++  const [s, setS] = useState(0);
++  useEffect(() => { const id = setInterval(() => setS(v => v + 1), 1000); return () => clearInterval(id); }, []);
++  return <div className="adm29-reading" role="status" aria-live="polite"><span className="adm29-reading-bar" aria-hidden="true" /><span>קורא את המדדים · {s} שניות</span></div>;
++}
++
++export default function AdminResearchMetrics2029({ supabase, read = readMetrics }) {
++  const [state, setState] = useState({ busy: true });
++  const load = useCallback(() => {
++    let live = true;
++    setState(current => ({ ...current, busy: true, failed: null }));
++    read(supabase).then(data => { if (!live) return; const model = metricsModel(data); setState(model ? { model } : { failed: "המדדים שהתקבלו אינם מסתדרים זה עם זה, ולכן אינם מוצגים." }); },
++      error => { if (live) setState({ failed: notReady(error) ? "המדדים עוד לא הופעלו בשרת." : "קריאת המדדים נכשלה." }); });
++    return () => { live = false; };
++  }, [supabase, read]);
++  useEffect(() => load(), [load]);
++  const m = state.model;
++  return <section className="adm29-panel mfig" aria-label="מדדי המחקר" data-research-metrics="true">
++    <div className="adm29-panel-head"><h3>מה נקלט, מה אומת, מה אושר ומה פורסם</h3></div>
++    {state.busy ? <Reading /> : null}
++    {state.failed ? <p className="adm29-warn" role="alert">{state.failed} <button type="button" className="adm29-inline" onClick={load}>לנסות שוב</button></p> : null}
++    {m ? <>
++      <dl className="mfig-row" aria-label="חומר שנקלט">{m.material.map(x => <div key={x.id}><dt>{x.label}</dt><dd><b>{fmt(x.all)}</b><small>{x.waiting ? `${fmt(x.waiting)} ממתינים` : "אין ממתינים"}</small></dd></div>)}</dl>
++      <dl className="mfig-row is-steps" aria-label="ממצאים">{m.steps.map(x => <div key={x.id} data-step={x.id}><dt>{x.label}</dt><dd><b>{fmt(x.count)}</b><small>{x.note}</small></dd></div>)}</dl>
++      <p className="adm29-note">ממצא נספר פעם אחת, גם אם הוא מופיע בכמה מקומות. {m.closed ? `עוד ${fmt(m.closed)} רשומות סגורות אינן נכללות.` : ""}</p>
++      <details className="mfig-more" open><summary>לפי חוקר</summary><div className="mfig-scroll" tabIndex={0} role="region" aria-label="טבלת חוקרים"><table>
++        <thead><tr>{["חוקר", "הודעות", "ממצאים", "אומתו", "אושרו", "פורסמו", "מוכנים לאישור", "חסרה שיטה", "טרם אומתו", "בלי ערך", "סגורים"].map(h => <th key={h} scope="col">{h}</th>)}</tr></thead>
++        <tbody>{m.writers.map(w => <tr key={w.slug}><th scope="row">{w.name}</th>{w.cells.map((n, i) => <td key={i} data-zero={!n || undefined}>{fmt(n)}</td>)}</tr>)}</tbody></table></div></details>
++      {m.noMethod.total ? <details className="mfig-more"><summary>{fmt(m.noMethod.total)} ביטויים של חוקרים בלי שיטה רשומה</summary>
++        <p className="adm29-note">{fmt(m.noMethod.stated)} מהם נתמכים במקור שמציין את הערך. {fmt(m.noMethod.withoutNumber)} אינם נספרים תחת אף מספר עד שתירשם שיטה.</p>
++        <ul className="mfig-list">{m.noMethod.items.map(x => <li key={x.id}><p><b>{x.phrase}</b>{x.who ? <span> {x.who}</span> : null}{x.registered ? <span> נרשם ״{x.registered}״, שם שאינו מוכר</span> : null}</p>
++          <p className="mfig-values">{x.values.map(v => <span key={v.method} data-stated={v.stated || undefined}>{v.label} <b dir="ltr">{fmt(v.value)}</b>{v.stated ? " · כך במקור" : ""}</span>)}</p></li>)}</ul>
++        {m.noMethod.total > m.noMethod.items.length ? <p className="adm29-note">מוצגים {fmt(m.noMethod.items.length)} האחרונים.</p> : null}</details> : null}
++    </> : null}
++  </section>;
++}
+diff --git a/src/components/admin2029/adminMaterialDesk2029.css b/src/components/admin2029/adminMaterialDesk2029.css
+index 561cd0653a..bfd3728b95 100644
+--- a/src/components/admin2029/adminMaterialDesk2029.css
++++ b/src/components/admin2029/adminMaterialDesk2029.css
+@@ -35,3 +35,27 @@
+ .mdesk-plan p.adm29-note{font-size:13px}
+ @media (min-width:900px){.mdesk-actions{flex-wrap:wrap;overflow:visible}.mdesk-plan{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 20px}}
+ @media (min-width:1200px){.mdesk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.mdesk-plan .r29-btn-group{inline-size:320px}}   /* no wide row that is mostly empty */
++/* The figures above the list. */
++.mfig-row{display:flex;flex-wrap:wrap;gap:10px 28px;margin:0 0 14px}
++.mfig-row>div{display:grid;gap:1px}
++.mfig-row dt{font-size:13px;color:var(--s29-muted)}
++.mfig-row dd{margin:0;display:flex;align-items:baseline;gap:8px}
++.mfig-row dd b{font-size:21px;font-variant-numeric:tabular-nums}
++.mfig-row dd small{font-size:12.5px;color:var(--s29-muted)}
++.mfig-row.is-steps{padding-block:12px;border-block:1px solid color-mix(in srgb,var(--r29-gold) 35%,var(--s29-line))}
++.mfig-row.is-steps dd b{font-size:28px;color:var(--r29-gold-ink)}
++.mfig-more{margin-block-start:10px}
++.mfig-more>summary{min-block-size:44px;display:flex;align-items:center;inline-size:fit-content;cursor:pointer;font-weight:700}
++.mfig-scroll{overflow-x:auto;max-inline-size:100%}
++.mfig-scroll table{border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
++.mfig-scroll th,.mfig-scroll td{padding:8px 12px;text-align:start;white-space:nowrap;border-block-end:1px solid color-mix(in srgb,var(--s29-line) 70%,transparent)}
++.mfig-scroll thead th{font-size:12.5px;font-weight:600;color:var(--s29-muted)}
++.mfig-scroll tbody th{position:sticky;inset-inline-start:0;background:var(--s29-panel)}
++.mfig-scroll td[data-zero]{color:var(--s29-muted)}
++.mfig-list{list-style:none;margin:0;padding:0}
++.mfig-list li{padding:10px 0;border-block-end:1px solid color-mix(in srgb,var(--s29-line) 70%,transparent)}
++.mfig-list p{margin:0;line-height:1.6}
++.mfig-list p>span{color:var(--s29-muted);font-size:13px}
++.mfig-values{display:flex;flex-wrap:wrap;gap:2px 16px;font-variant-numeric:tabular-nums}
++.mfig-values [data-stated]{color:var(--r29-gold-ink)!important;font-weight:700}
++@media (max-width:640px){.mfig-row{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;align-items:start}.mfig-row dd{flex-direction:column;align-items:flex-start;gap:0}}
+diff --git a/src/components/admin2029/materialDeskClient2029.js b/src/components/admin2029/materialDeskClient2029.js
+index fd18223258..dc632cd63c 100644
+--- a/src/components/admin2029/materialDeskClient2029.js
++++ b/src/components/admin2029/materialDeskClient2029.js
+@@ -31,3 +31,21 @@ const answer = async request => { const { data, error } = await request; if (err
+ export const readQueue = (supabase, filter, after = null, limit = 40) => answer(supabase.rpc("admin_material_queue_v1", { p_filter: filter, p_limit: limit, p_after: after }));
+ export const readIds = (supabase, filter) => answer(supabase.rpc("admin_material_queue_v1", { p_filter: { ...filter, ids_only: "true" }, p_limit: 500 }));
+ export const decide = (supabase, action, ids, args = {}, code = null) => answer(supabase.rpc("admin_material_bulk_v1", { p_action: action, p_ids: ids, p_args: args, p_code: code }));
++
++// The figures (supabase/proposed/research-metrics-stages-337-20261225/02-command-room-metrics.sql). Material is never added to findings, and no step stands for another.
++export const readMetrics = (supabase, list = 60) => answer(supabase.rpc("admin_research_metrics_v1", { p_list: list }));
++const whole = n => Number.isSafeInteger(n) && n >= 0;
++/** What the panel draws, or null when the figures contradict each other: nothing is better than a number that is not true. */
++export function metricsModel(d) {
++  const f = d?.findings, b = d?.no_method;
++  if (d?.version !== 1 || !f || !b || !d.material || !Array.isArray(d.writers) || !Object.values(f).every(whole) || f.approved + f.partly + f.awaiting + f.none !== f.all || b.stated + b.without_number !== b.researchers) return null;
++  const material = [["messages", "הודעות"], ["contributions", "תרומות"], ["expressions", "ביטויים במאגר"], ["ciphers", "צפנים"]].map(([id, label]) => ({ id, label, all: d.material[id]?.all, waiting: d.material[id]?.waiting }));
++  if (!material.every(x => whole(x.all) && whole(x.waiting) && x.waiting <= x.all)) return null;
++  const writers = d.writers.map(w => ({ slug: w.slug, name: w.name, waiting: w.waiting, cells: [w.messages, w.findings, w.calc, w.approved, w.published, w.waiting?.ready, w.waiting?.no_method, w.waiting?.not_checked, w.waiting?.no_value, w.waiting?.closed] }));
++  if (!writers.every(w => w.cells.every(whole) && w.waiting.ready + w.waiting.no_method + w.waiting.not_checked + w.waiting.no_value + w.waiting.closed === w.waiting.all)) return null;
++  const n = v => v.toLocaleString("he-IL");
++  return { at: d.generated_at, closed: d.closed_records, material, writers,
++    steps: [{ id: "found", label: "ממצאים שנרשמו", count: f.all, note: `${n(f.awaiting)} ממתינים להחלטה` }, { id: "calc", label: "החישוב אומת", count: f.calc, note: `${n(f.checked_waiting)} מהם ממתינים לאישור` },
++      { id: "approved", label: "אושרו", count: f.approved, note: `${n(f.partly)} נוספים אושרו חלקית` }, { id: "published", label: "פורסמו", count: f.published, note: `${n(f.ready)} אומתו ואושרו וטרם פורסמו` }],
++    noMethod: { total: b.researchers, stated: b.stated, withoutNumber: b.without_number, items: (b.items || []).map(x => ({ id: x.id, phrase: x.phrase, who: x.who, registered: x.registered, values: (x.values || []).map(v => ({ ...v, stated: (x.stated || []).includes(v.value) })) })) } };
++}
+diff --git a/src/lib/research/researchMetrics2029.js b/src/lib/research/researchMetrics2029.js
+index ba702895f3..4e08957c14 100644
+--- a/src/lib/research/researchMetrics2029.js
++++ b/src/lib/research/researchMetrics2029.js
+@@ -7,9 +7,10 @@ import { pulseUsable } from "../researchPulse2029.js";
+ import { publicCreditName } from "../publicIdentity.js";
+ import { readThrough, writerHref, DISCOVERY_STATS_TTL_MS } from "./discoveryCenter2029.js";
+ 
++// "intake" is a finding that was recorded, not material that was received: how much material arrived, and how much still waits, is only in the command room.
+ // Five separate questions, with the same ids the community gateway uses. A count of one stage says nothing about the next, and stages are never added.
+ export const RESEARCH_STAGES = Object.freeze([
+-  Object.freeze({ id: "intake", label: "נקלטו" }),
++  Object.freeze({ id: "intake", label: "ממצאים שנרשמו" }),
+   Object.freeze({ id: "calc", label: "החישוב אומת" }),
+   Object.freeze({ id: "research", label: "אושרו מחקרית" }),
+   Object.freeze({ id: "tree", label: "שולבו בעץ" }),
+@@ -122,7 +123,7 @@ export function findingsListModel(data) {
+     keys.add(i.key);
+     items.push(Object.freeze({ key: i.key, text: String(i.text || ""), method: i.method || null, image: /^https:\/\//.test(i.image || "") ? i.image : null, at: i.at || null, state: i.state, label: FINDING_STATES[i.state],
+       calc: i.calc === true, tree: i.tree || null, published: i.published === true, researchers: Object.freeze((i.researchers || []).map(who).filter(Boolean)),
+-      evidence: Object.freeze(evidence.map(e => Object.freeze({ source: e.source, sourceLabel: RESEARCH_SOURCES[e.source], state: e.state, label: FINDING_STATES[e.state], calc: e.calc === true, at: e.at || null, text: String(e.text || ""), origin: Object.freeze({ ...(e.origin || {}) }), who: who(e.who) }))) }));
++      evidence: Object.freeze(evidence.map(e => Object.freeze({ source: e.source, sourceLabel: RESEARCH_SOURCES[e.source], state: e.state, label: FINDING_STATES[e.state], calc: e.calc === true, method: e.method || null, at: e.at || null, text: String(e.text || ""), origin: Object.freeze({ ...(e.origin || {}) }), who: who(e.who) }))) }));
+   }
+   return Object.freeze({ number: data.number, findings: data.findings, items: Object.freeze(items), next: data.next });
+ }
+diff --git a/supabase/proposed/APPLY-BEFORE-DEPLOY.json b/supabase/proposed/APPLY-BEFORE-DEPLOY.json
+index 17559bc847..62151533ec 100644
+--- a/supabase/proposed/APPLY-BEFORE-DEPLOY.json
++++ b/supabase/proposed/APPLY-BEFORE-DEPLOY.json
+@@ -269,6 +269,18 @@
+       "deployed_before_sql": "degrades_gracefully",
+       "degradation_test": "test/research-metrics-2029.test.mjs"
+     },
++    {
++      "rpc": "admin_research_metrics_v1",
++      "sql": "supabase/proposed/research-metrics-stages-337-20261225/02-command-room-metrics.sql",
++      "rollback_sql": "supabase/proposed/research-metrics-stages-337-20261225/02-command-room-metrics.rollback.sql",
++      "callers": [
++        "src/components/admin2029/materialDeskClient2029.js"
++      ],
++      "introduced_by": "337 · the figures of the command room (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
++      "deployed_before_sql": "degrades_gracefully",
++      "degradation_test": "test/admin-material-desk-2029.test.mjs",
++      "rollout_note": "Admin console only, read when the room is opened. Before the SQL the panel says the figures are not active; the list of material below it does not wait for them."
++    },
+     {
+       "rpc": "admin_material_queue_v1",
+       "sql": "supabase/proposed/world-classification-337-20261224/03-desk.sql",
+diff --git a/test/admin-material-desk-2029.test.mjs b/test/admin-material-desk-2029.test.mjs
+index b42fe19e21..6e12da8511 100644
+--- a/test/admin-material-desk-2029.test.mjs
++++ b/test/admin-material-desk-2029.test.mjs
+@@ -2,16 +2,16 @@
+ import test from "node:test";
+ import assert from "node:assert/strict";
+ import { readFileSync } from "node:fs";
+-import { ACTIONS, REASONS, REFUSALS, UNDECIDED_GROUPS, decide, notReady, readIds, readQueue } from "../src/components/admin2029/materialDeskClient2029.js";
++import { ACTIONS, REASONS, REFUSALS, UNDECIDED_GROUPS, decide, metricsModel, notReady, readIds, readMetrics, readQueue } from "../src/components/admin2029/materialDeskClient2029.js";
+ 
+ const read = path => readFileSync(new URL("../" + path, import.meta.url), "utf8");
+ const sql = read("supabase/proposed/world-classification-337-20261224/03-desk.sql");
+ 
+ test("before the SQL is applied (PGRST202) every call fails aloud, for the room to show; nothing is invented", async () => {
+   const calls = [], client = { rpc: async (name, args) => { calls.push([name, args]); return { data: null, error: { code: "PGRST202" } }; } };
+-  for (const ask of [() => readQueue(client, {}), () => readIds(client, {}), () => decide(client, "approve", ["x"])]) await assert.rejects(ask, e => notReady(e));
++  for (const ask of [() => readQueue(client, {}), () => readIds(client, {}), () => decide(client, "approve", ["x"]), () => readMetrics(client)]) await assert.rejects(ask, e => notReady(e));
+   assert.equal(notReady({ code: "42501" }), false, "a refused visitor is not an unapplied function");
+-  assert.deepEqual(calls.map(c => c[0]), ["admin_material_queue_v1", "admin_material_queue_v1", "admin_material_bulk_v1"]);
++  assert.deepEqual(calls.map(c => c[0]), ["admin_material_queue_v1", "admin_material_queue_v1", "admin_material_bulk_v1", "admin_research_metrics_v1"]);
+   assert.equal(calls[2][1].p_code, null, "without a code the server only shows what would happen");
+ });
+ 
+@@ -27,3 +27,27 @@ test("the room is loaded when the administrator opens it", () => {
+   const gate = read("src/components/admin2029/AdminGateContent2029.jsx");
+   assert.match(gate, /lazy\(\(\) => import\("\.\/AdminMaterialDesk2029\.jsx"\)\)/); assert.match(gate, /\{open \? <Suspense/); assert.match(gate, /data-command-room="open"/);
+ });
++
++const figures = (over = {}) => ({ version: 1, generated_at: "2026-12-25T06:00:00Z", closed_records: 4, material: { messages: { all: 9, waiting: 3 }, contributions: { all: 2, waiting: 0 }, expressions: { all: 5, waiting: 1 }, ciphers: { all: 1, waiting: 0 } },
++  findings: { all: 7, calc: 5, approved: 3, partly: 1, awaiting: 2, none: 1, tree: 1, published: 2, ready: 1, checked_waiting: 1, published_unapproved: 0 },
++  no_method: { researchers: 1, stated: 1, without_number: 0, items: [{ id: "a", phrase: "הנה מקום", who: "x", registered: null, stated: [1237], values: [{ method: "רגיל", label: "רגיל", value: 272 }, { method: "קדמי", label: "משולש", value: 1237 }] }] },
++  writers: [{ slug: "x", name: "חוקר", messages: 4, messages_waiting: 1, findings: 3, calc: 2, approved: 1, published: 1, waiting: { all: 3, closed: 0, no_value: 1, not_checked: 0, no_method: 1, ready: 1 } }], ...over });
++
++test("received, checked, approved and published are four figures; a missing method shows every value and marks only what a source states", () => {
++  const m = metricsModel(figures());
++  assert.deepEqual(m.steps.map(s => [s.id, s.count]), [["found", 7], ["calc", 5], ["approved", 3], ["published", 2]]);
++  assert.equal(m.material[0].all, 9, "material is its own row, never a step of the findings");
++  assert.deepEqual(m.noMethod.items[0].values.map(v => [v.value, v.stated]), [[272, false], [1237, true]]);
++});
++
++test("figures that contradict each other are not drawn at all", () => {
++  const f = figures();
++  for (const bad of [null, { ...f, version: 2 }, figures({ findings: { ...f.findings, approved: 4 } }), figures({ no_method: { ...f.no_method, stated: 0 } }), figures({ material: { ...f.material, ciphers: { all: 1, waiting: 2 } } }),
++    figures({ writers: [{ ...f.writers[0], waiting: { ...f.writers[0].waiting, ready: 2 } }] })]) assert.equal(metricsModel(bad), null);
++});
++
++test("the figures are the administrator's only, and no value is ever assumed for a word without a method", () => {
++  const metrics = read("supabase/proposed/research-metrics-stages-337-20261225/02-command-room-metrics.sql"), rule = read("supabase/proposed/research-metrics-stages-337-20261225/01-method-and-freshness.sql");
++  assert.match(metrics, /if not coalesce\(public\.rd_is_admin\(\), false\) then raise exception 'admin only'/); assert.doesNotMatch(metrics, /grant execute[^;]*\bto[^;]*\banon\b/i);
++  assert.match(rule, /gematria_word_method_value_v1\(gw\.id, null\) mv where gw\.method is not null/);
++});
