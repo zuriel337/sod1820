@@ -51,14 +51,14 @@ export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני 
   }
   const label = submitLabel;
   const saved = state === "new" || state === "exists";
-  const askButton = <button type="button" className="sod29-action" onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
+  const askButton = <button type="button" className={compact ? "r29-btn is-quiet" : "sod29-action"} onClick={prepareForm} disabled={availability === "checking"} aria-busy={availability === "checking"}>{availability === "checking" ? "בודקים זמינות…" : availability === "unavailable" ? "בדיקת זמינות מחדש" : label}</button>;
   // Contract: a control and the text/link next to it always sit in one `sod29-action-row` (gap owned by the primitive),
   // never as bare siblings that rely on whitespace.
   const privacyLink = <a href="/privacy">פרטיות</a>;
   const form = <form onSubmit={submit} className={compact ? "sod29-actions sod29-updates-form" : "sod29-actions"} aria-busy={state === "loading"}>
     <label>כתובת דוא״ל <input type="email" autoComplete="email" dir="ltr" required maxLength={120} value={email} onChange={e => setEmail(e.target.value)} disabled={state === "loading"} /></label>
     <label><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} disabled={state === "loading"} style={{ width: "auto", minHeight: "auto", accentColor: "var(--s29-accent)" }} /> אני רוצה לקבל במייל את עדכוני האתר.</label>
-    <button type="submit" className="sod29-action" disabled={!consent || state === "loading"}>{state === "loading" ? "רושמים…" : label}</button>
+    <button type="submit" className={compact ? "r29-btn is-primary" : "sod29-action"} disabled={!consent || state === "loading"}>{state === "loading" ? "רושמים…" : label}</button>
   </form>;
   const notices = <>
     {state === "verification-required" ? <p role="alert">נדרש אימות בעלות על הכתובת לפני שינוי העדפות הרשמה קיימות.</p> : null}
@@ -67,7 +67,7 @@ export function NewsletterSignup2029({ submitLabel = "הרשמה לעדכוני 
   </>;
   if (compact) {
     // Footer strip: one line on desktop, two short lines on a phone. No heading block, no card.
-    return <section className="sod29-site-updates sod29-site-updates--compact" aria-label="עדכוני האתר">
+    return <section className="r29 sod29-site-updates sod29-site-updates--compact" aria-label="עדכוני האתר">
       <strong className="sod29-updates-title">עדכונים</strong>
       {availability === "ready" && !saved ? form : null}
       <div className="sod29-action-row">
