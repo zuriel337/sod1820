@@ -1,5 +1,6 @@
 import { canonicalResearchPublicLabel } from "../presentation/canonicalPresentation.js";
 import { traceNumber } from "./gematriaTracePresentation.js";
+import { classifyCalculatorInput, isEnglishMethodKey } from "./calculator2029Input.js";
 const clean = (value) => value == null ? "" : String(value).trim();
 
 export const GOLDEN_878_JOURNEY_ID = "golden:878:v1";
@@ -57,7 +58,11 @@ export async function fetchNumberMethodProfile(expression, { client = null, regi
     p_depth: "value",
   });
   if (error) throw error;
-  const rows = (Array.isArray(data) ? data : []).map(projectNumberMethodProfileRow).filter((row) => row.methodKey);
+  // The engine runs every active method on any text. An English method counts only A–Z, so without one its 0 is not a result
+  // and must not reach a page, a comparison or a shared-value finding (package 11).
+  const { englishApplicable } = classifyCalculatorInput(phrase);
+  const rows = (Array.isArray(data) ? data : []).map(projectNumberMethodProfileRow)
+    .filter((row) => row.methodKey && (englishApplicable || !isEnglishMethodKey(row.methodKey)));
 
   const keys = rows.map((row) => row.methodKey);
   if (!keys.length) return rows;
