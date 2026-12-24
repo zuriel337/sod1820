@@ -61,7 +61,9 @@ async function install(context, origin, theme, { failChunk = null } = {}) {
     const observer = new MutationObserver(() => {
       if (window.__perf.primary_ms === null && (document.querySelector(".h29-hero")?.textContent.includes(title) ||
           document.querySelector('[data-home-living="opening"] h1')?.textContent.trim() &&
-          document.querySelector('[data-home-living="opening"] a[href="/codes"]'))) window.__perf.primary_ms = performance.now();
+          document.querySelector('[data-home-living="opening"] a[href="/codes"]') ||
+          // The royal Home: its own title and its first action, inside the page (not the still first frame before the page).
+          document.querySelector("main .entry337 h1")?.textContent.trim() && document.querySelector('main .entry337 a[href="/start"]'))) window.__perf.primary_ms = performance.now();
     });
     observer.observe(document, { subtree: true, childList: true });
   }, { theme, title: TITLE });
@@ -92,6 +94,8 @@ async function install(context, origin, theme, { failChunk = null } = {}) {
   return state;
 }
 
+// The first action of Home, in each of its forms; the royal one leads to /start.
+const FIRST_ACTION = '[data-home-living="opening"] a[href="/codes"], main .entry337 a[href="/start"], .h29-hero ';
 const servers = { before: await serve(BEFORE), after: await serve(AFTER) };
 const browser = await chromium.launch({ executablePath: process.env.CI ? chromium.executablePath() : "/usr/bin/chromium", args: ["--no-sandbox"] });
 const evidence = { scope: "local_lab_synthetic_API_not_field_p75", base: process.env.BASE_SHA || BEFORE, runs: [], acceptance: [] };
@@ -139,15 +143,16 @@ try {
           if (phase === "cold") {
             await page.goto(server.origin + "/2029", { waitUntil: "domcontentloaded", timeout: 60000 });
           } else {
-            const link = page.locator('[data-home-living="opening"] a[href="/codes"], .h29-hero a[href*="performance-public-fixture"]').first();
+            const link = page.locator(FIRST_ACTION + 'a[href*="performance-public-fixture"]').first();
             const destination = new URL(await link.getAttribute("href"), page.url()).pathname;
             await link.click();
             await page.waitForURL(url => url.pathname === destination);
             if (destination === "/codes") await page.getByRole("heading", { level: 1, name: "ספריית הצפנים", exact: true }).waitFor();
+            else if (destination === "/start") await page.locator("main h1").filter({ visible: true }).filter({ hasNotText: "סוד 1820" }).first().waitFor();
             else await page.locator("h1").filter({ hasText: TITLE }).first().waitFor();
             // Finish the outbound navigation before starting the return timer.
             await page.waitForLoadState("networkidle");
-            await page.waitForFunction(() => !document.querySelector('[data-home-living="opening"], .h29-hero'));
+            await page.waitForFunction(() => !document.querySelector('[data-home-living="opening"], .h29-hero, main .entry337'));
             await settleDestination();
             assert.equal(kinds.size, 0);
             assert.equal(new URL(page.url()).pathname, destination);
@@ -163,7 +168,7 @@ try {
             await page.goBack();
           }
           await page.waitForFunction(() => window.__perf.primary_ms !== null, null, { timeout: 45000 });
-          const action = page.locator('[data-home-living="opening"] a[href="/codes"], .h29-hero a[href]').first();
+          const action = page.locator(FIRST_ACTION + 'a[href]').first();
           await action.waitFor();
           assert.ok(await action.isEnabled());
           const action_ms = await page.evaluate(() => performance.now()) - start;
@@ -224,6 +229,17 @@ try {
     const count = () => state.requests.filter(r => r.path.endsWith("/home_videos") && r.method === "GET").length;
     assert.equal(count(), 0);
     const slot = page.locator('[data-home-living="videos"]');
+    if (await page.locator("main .entry337").count()) {
+      // The royal Home has no videos strip (the videos are in the reality stream): a visitor who reads it to its end never pays for that read.
+      assert.equal(await slot.count(), 0);
+      await page.locator("[data-home-newsletter]").scrollIntoViewIfNeeded();
+      await page.waitForLoadState("networkidle");
+      assert.equal(count(), 0);
+      assert.deepEqual(state.modelCalls, []);
+      evidence.acceptance.push({ width, videoReadsBeforeScroll: 0, videoReadsToTheEnd: 0 });
+      await context.close();
+      continue;
+    }
     await slot.scrollIntoViewIfNeeded();
     await slot.getByText("סרטון בדיקה ציבורי", { exact: true }).waitFor({timeout:10000});
     await page.evaluate(() => window.scrollTo(0, 0));
