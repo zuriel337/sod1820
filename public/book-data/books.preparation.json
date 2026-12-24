@@ -32,7 +32,7 @@
         {
           "id": "reader",
           "label": "בדיקות קבלה של הספר",
-          "completed": null,
+          "completed": 10,
           "total": 10
         }
       ],

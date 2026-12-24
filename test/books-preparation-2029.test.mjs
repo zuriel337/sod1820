@@ -18,6 +18,10 @@ test("the review of the pages and the acceptance checks are counted from their r
     assert.equal(editorial.completed, existsSync(review) ? JSON.parse(readFileSync(review)).pages.filter(page => page.closed).length : null, slug);
     assert.equal(reader.completed, Object.keys(BOOK_ACCEPTANCE[slug]?.acceptance || {}).length || null, slug);
     assert.equal(status.ready, entry.steps.every(step => step.completed === step.total), slug);
+    for (const [id, record] of Object.entries(BOOK_ACCEPTANCE[slug]?.acceptance || {})) {
+      const [file, anchor] = record.evidence.split("#"); assert.equal(anchor, id);
+      assert.ok(readFileSync(new URL(`../${file}`, import.meta.url), "utf8").includes(`<a id="${id}"></a>`), `${slug}: ${id} has no evidence`);
+    }
     if (slug !== "ahavat-torah") { assert.deepEqual([editorial.completed, reader.completed], [null, null]); assert.ok(status.percent < 100); }
     assert.ok(entry.inputs.length >= 1);
   }
@@ -30,7 +34,7 @@ test("unknown, incomplete and corrupt preparation evidence fails closed without 
 });
 test("100 percent requires all five identified preparation steps, never an active DB flag or engine label", () => {
   const entry = structuredClone(bundle.books["ahavat-torah"]);
-  entry.is_active = true; entry.engine = "verified";
+  entry.steps[4].completed = entry.steps[4].total - 1; entry.is_active = true; entry.engine = "verified";
   assert.equal(bookPreparation(entry).ready, false);
   entry.steps.forEach(s => { s.completed = s.total; });
   assert.deepEqual({ percent: bookPreparation(entry).percent, ready: bookPreparation(entry).ready }, { percent: 100, ready: true });

@@ -2,6 +2,10 @@
 // preparation (scripts/build-book-preparation-2029.mjs): the step "acceptance checks" is the number of records here, never an estimate.
 // `open` is today's reading admission (publicLibraryContinuity2029.js) and the fallback until the book has its own row in site_flags.
 // `approval` stays empty until ZURIEL accepts the book: the work, the acceptance and the opening are three separate facts.
+const RECORD = "docs/reviews/royal-books-lab-20261223/ACCEPTANCE.md";
+const passed = (on, ids) => Object.freeze(Object.fromEntries(ids.map(id => [id, Object.freeze({ on, evidence: `${RECORD}#${id}` })])));
 export const BOOK_ACCEPTANCE = Object.freeze({
-  "ahavat-torah": Object.freeze({ open: true, promo: true, line: "ספר אחד שסופר את התורה: 1,820 פעמים השם, אותיות לפי פרשה וחידושים על כל הסדר.", acceptance: Object.freeze({}), approval: null, opened: null }),
+  "ahavat-torah": Object.freeze({ open: true, promo: true, line: "ספר אחד שסופר את התורה: 1,820 פעמים השם, אותיות לפי פרשה וחידושים על כל הסדר.", 
+    acceptance: passed("2026-12-24", ["content", "function", "design", "accessibility", "privacy", "security", "performance", "navigation", "sharing", "recovery"]),
+    approval: null, opened: null }),
 });

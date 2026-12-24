@@ -5,7 +5,9 @@
 .pn29-views{display:flex;flex-wrap:wrap;gap:4px 8px}
 .pn29 .pn29-views button{min-height:44px;padding:4px 14px;border:0;border-bottom:3px solid var(--s29-line);background:transparent;color:inherit;font:500 1rem/1.3 var(--s29-font-ui);display:inline-flex;align-items:baseline;gap:8px;cursor:pointer}
 .pn29 .pn29-views button[aria-pressed=true]{border-color:var(--s29-accent);color:var(--s29-accent-text);font-weight:600}.pn29-views small{font-size:.94rem;color:var(--s29-muted)}
-.pn29-part{display:grid;gap:14px;animation:pn29-in .35s ease-out}
+.pn29-part{display:grid;gap:14px}
+/* The motion answers a choice of the reader. The first arrival is still: it is painted together with the picture of the page. */
+.pn29-views:has(button:first-child[aria-pressed=false])~.pn29-part{animation:pn29-in .35s ease-out}
 /* What is still below the screen is laid out when the reader comes near it. */
 .pn29-part:nth-of-type(n+3){content-visibility:auto;contain-intrinsic-block-size:auto 640px}
 /* The dates come with the flags: their room is kept until then, so what is below does not move under the reader. */
@@ -25,4 +27,4 @@
 .pn29-group>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 44px;align-items:start}
 @keyframes pn29-in{from{opacity:.2}}
 @media(max-width:560px){.pn29-thread{--x:0em}.pn29-thread::before{inset-inline-start:9px}.pn29-thread li{grid-template-columns:20px minmax(0,1fr)}.pn29-thread li::before{grid-column:1}.pn29-thread time{grid-column:2;grid-row:1;text-align:start}.pn29-thread li>div{grid-column:2;grid-row:2}}
-@media(prefers-reduced-motion:reduce){.pn29-part{animation:none}}
+@media(prefers-reduced-motion:reduce){.pn29 .pn29-views~.pn29-part{animation:none}}
