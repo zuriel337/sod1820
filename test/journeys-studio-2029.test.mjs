@@ -1,0 +1,179 @@
+// Royal Journeys studio (337, package 14a): the model, the sandbox store and the proposal, without a browser or a server.
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  makeStation, mintStationKey, isStationKey, publishCheck, publicStations, hasLifeTrace, moveStation, removeStation,
+  setHouse, setStationStyle, stationRepresentation, parseJourneysPath, PUBLIC_STATION_TYPES,
+} from "../src/lib/journeys2029/journeyModel2029.js";
+import { createLocalJourneyStore, slugFromTitle } from "../src/lib/journeys2029/journeyStore2029.js";
+import { proposeJourney } from "../src/lib/journeys2029/journeyProposal2029.js";
+import { flagship1237Stations, FLAGSHIP_1237 } from "../src/lib/journeys2029/journey1237Draft2029.js";
+
+const memory = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) }; };
+const two = () => [makeStation({ type: "number", ref: "1237", label: "1237" }), makeStation({ type: "phrase", ref: "התגלות", label: "התגלות", selection: { expression: "התגלות", method: "מסתתר" } })];
+
+test("a station key is minted at creation, matches the server rule and never looks like a number", () => {
+  for (let i = 0; i < 200; i += 1) {
+    const k = mintStationKey();
+    assert.ok(isStationKey(k), k);
+    assert.match(k, /^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$/);
+  }
+  assert.equal(isStationKey("12345"), false);
+  const s = makeStation({ type: "number", ref: 878 });
+  assert.ok(isStationKey(s.station_key));
+  assert.equal(s.entity_ref, "878");
+});
+
+test("the key stays with its station through move, edit, style and house changes", () => {
+  const [a, b] = two();
+  const moved = moveStation([a, b], 0, 1);
+  assert.deepEqual(moved.map((s) => s.station_key), [b.station_key, a.station_key]);
+  const styled = setHouse(setStationStyle(moved, 0, { art: "towers", tone: "ember" }), "night");
+  assert.equal(styled[0].station_key, b.station_key);
+  assert.deepEqual(styled[0].representation, { art: "towers", house: "night", tone: "ember" });
+  assert.equal(removeStation(styled, 0)[0].station_key, a.station_key);
+});
+
+test("a representation keeps only neutral tokens, at most eight", () => {
+  assert.deepEqual(stationRepresentation({ art: "letters", house: "x y", tone: "<b>", mark: "verified", size: "wide", motion: "calm" }),
+    { art: "letters", mark: "verified", size: "wide", motion: "calm" });
+});
+
+test("publication check mirrors publishable_v1: closed types, keys, life journey refused whole", () => {
+  assert.deepEqual(publishCheck([two()[0]]), { ok: false, reason: "too_few_stations" });
+  assert.deepEqual(publishCheck(two()), { ok: true });
+  const person = [...two(), makeStation({ type: "person", ref: "x" })];
+  assert.deepEqual(publishCheck(person), { ok: false, reason: "station_type_not_public", index: 2 });
+  const life = [...two(), makeStation({ type: "number", ref: "7", href: "/journey" })];
+  assert.equal(publishCheck(life).reason, "life_journey_private");
+  const dup = two(); dup[1] = { ...dup[1], station_key: dup[0].station_key };
+  assert.equal(publishCheck(dup).reason, "station_key_duplicate");
+  assert.equal(hasLifeTrace({ href: "/journeys/abc" }), false, "the public library is not a trace");
+  assert.equal(hasLifeTrace({ href: "/2029/journey" }), true);
+  for (const t of ["image", "video", "event", "world"]) assert.ok(PUBLIC_STATION_TYPES.includes(t));
+});
+
+test("a guest sees only the closed field list: no reason, no context, no private query", () => {
+  const s = makeStation({ type: "image", ref: "abc", label: "תמונה", href: "/world?view=gallery&image=1#x", reason: "הערה פרטית" });
+  const [pub] = publicStations([s]);
+  assert.equal(pub.reason, undefined);
+  assert.equal(pub.context, undefined);
+  assert.equal(pub.href, "/world");
+  assert.equal(pub.station_key, s.station_key);
+});
+
+test("addresses: library, journey, mine, studio; anything deeper is missing", () => {
+  assert.deepEqual(parseJourneysPath("/journeys"), { view: "library" });
+  assert.deepEqual(parseJourneysPath("/journeys/%D7%9E%D7%A1%D7%A2-1237"), { view: "journey", slug: "מסע-1237" });
+  assert.deepEqual(parseJourneysPath("/journeys/mine"), { view: "mine" });
+  assert.deepEqual(parseJourneysPath("/journeys/studio/x1"), { view: "studio", id: "x1" });
+  assert.deepEqual(parseJourneysPath("/journeys/a/b"), { view: "missing" });
+});
+
+test("sandbox store: revisions, conflict, restore as a new revision, fork with provenance", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const created = await store.create({ title: "בדיקה", stations: two() });
+  assert.equal(created.revision_no, 1);
+  const keys = created.steps.map((s) => s.station_key);
+  const saved = await store.save(created.path_id, { stations: [...created.steps, makeStation({ type: "number", ref: "776" })], expectedRevisionNo: 1 });
+  assert.equal(saved.revision_no, 2);
+  assert.deepEqual(saved.steps.slice(0, 2).map((s) => s.station_key), keys, "keys survive a save");
+  const stale = await store.save(created.path_id, { stations: created.steps, expectedRevisionNo: 1 });
+  assert.equal(stale.error, "revision_conflict");
+  const restored = await store.restore(created.path_id, 1, 2);
+  assert.equal(restored.revision_no, 3);
+  assert.equal(restored.steps.length, 2);
+  const reused = await store.save(created.path_id, { stations: [{ ...restored.steps[0], entity_ref: "999" }, restored.steps[1]], expectedRevisionNo: 3 });
+  assert.equal(reused.error, "station_key_reused", "a key belongs to the station that carried it first");
+  const fork = await store.fork(created.path_id, saved.revision_id, 1);
+  assert.equal(fork.parent_path_id, created.path_id);
+  assert.equal(fork.branch_point_step_index, 1);
+  assert.deepEqual(fork.steps.map((s) => s.station_key), keys);
+});
+
+test("sandbox store: publish keeps the old version private (was_public), hidden answers not_found (404)", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const j = await store.create({ title: "מסע 1237", stations: flagship1237Stations() });
+  const preview = await store.publish(j.path_id, 1, { title: "מסע 1237", preview: true });
+  assert.equal(preview.preview, true);
+  assert.ok(preview.stations.every((s) => s.reason === undefined));
+  const first = await store.publish(j.path_id, 1, { title: "מסע 1237", library: true });
+  assert.equal(first.slug, "מסע-1237");
+  const edit = await store.save(j.path_id, { stations: j.steps.slice(0, 5), expectedRevisionNo: 1 });
+  let pub = await store.publicJourney("מסע-1237");
+  assert.equal(pub.stations.length, 8, "an edit after publication stays private until published again");
+  await store.publish(j.path_id, edit.revision_no, { title: "מסע 1237 · קצר" });
+  pub = await store.publicJourney("מסע-1237");
+  assert.equal(pub.stations.length, 5);
+  const revs = await store.revisions(j.path_id);
+  assert.ok(revs.items.find((r) => r.revision_no === 1).was_public, "the replaced version is kept, privately");
+  assert.equal(revs.items.filter((r) => r.public).length, 1);
+  await store.hide(j.path_id);
+  assert.equal((await store.publicJourney("מסע-1237")).error, "not_found");
+  assert.equal((await store.publicJourney("never-was")).error, "not_found");
+});
+
+test("a personal journey has no publication; a life-journey trace refuses the whole journey", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const p = await store.create({ title: "שלי", kind: "personal", stations: two() });
+  assert.equal((await store.publish(p.path_id, 1, { title: "שלי" })).error, "personal_journey");
+  const life = await store.create({ title: "x", stations: [...two(), makeStation({ type: "number", ref: "3", href: "/journey" })] });
+  const cleaned = await store.save(life.path_id, { stations: life.steps.slice(0, 2), expectedRevisionNo: 1 });
+  assert.equal((await store.publish(life.path_id, cleaned.revision_no, { title: "נקי" })).error, "life_journey_private", "a later edit does not open it");
+});
+
+test("fork of a published journey copies only what a guest sees, up to a station", async () => {
+  const store = createLocalJourneyStore({ storage: memory() });
+  const j = await store.create({ title: "מקור", stations: flagship1237Stations() });
+  await store.publish(j.path_id, 1, { title: "מקור", library: true });
+  const f = await store.forkPublic("מקור", "st-1237-turn");
+  assert.equal(f.steps.length, 4);
+  assert.ok(f.steps.every((s) => s.reason === undefined && s.context === undefined));
+  assert.equal(f.branch_point_step_index, 3);
+  const lib = await store.library({ entityType: "phrase", entityRef: "התגלות" });
+  assert.equal(lib.items[0].station_key, "st-1237-turn", "journeys that pass here name the station to open");
+});
+
+test("slugs: Hebrew kept, reserved words prefixed, collisions numbered", () => {
+  assert.equal(slugFromTitle("מסע 1237", new Set()), "מסע-1237");
+  assert.equal(slugFromTitle("Mine", new Set()), "journey-mine");
+  assert.equal(slugFromTitle("מסע 1237", new Set(["מסע-1237"])), "מסע-1237-2");
+});
+
+test("the proposal takes every value from the engine and marks each station", async () => {
+  const sources = {
+    profile: async (p) => [{ methodKey: "רגיל", label: "רגיל", value: p === "התגלות" ? 844 : 1237 }],
+    lookup: async () => [{ phrase: "נתבג תשפב", method: "רגיל" }, { phrase: "התגלות", method: "מסתתר" }, { phrase: "וראית את אחרי", method: "רגיל" }],
+    material: async () => ({ topics: [{ slug: "1237", title: "1237" }], findings: [], media: [{ id: "a", title: "תמונה", date: "2020-05-24", kind: "image" }, { id: "b", date: "2021-01-01", kind: "image" }], posts: [] }),
+  };
+  const r = await proposeJourney("נגיף קורונה תשובה דוד", sources);
+  assert.equal(r.ok, true);
+  assert.equal(r.value, 1237);
+  assert.ok(r.stations.length >= 5);
+  assert.ok(r.stations.every((s) => ["source", "verified", "research", "interpretation"].includes(s.representation.mark)));
+  assert.ok(!r.stations.some((s) => s.representation.mark === "interpretation"), "interpretation is the member's, never proposed");
+  const down = await proposeJourney("שלום", { ...sources, profile: async () => { throw new Error("down"); } });
+  assert.equal(down.ok, false);
+  assert.equal(down.error, "engine_unavailable", "no verified value, no station");
+});
+
+test("the 1237 flagship is a draft with stable keys and passes the publication rules", () => {
+  const s = flagship1237Stations();
+  assert.equal(s.length, 8);
+  assert.equal(FLAGSHIP_1237.status, "draft-pending-world-research");
+  assert.deepEqual(publishCheck(s), { ok: true });
+  assert.equal(new Set(s.map((x) => x.station_key)).size, 8);
+  assert.equal(s[7].tree_edge, "f102e96b-9eac-4e76-a4d5-e73fea7b650d");
+});
+
+test("the studio offers only arts the station can really draw", async () => {
+  const { artFits } = await import("../src/lib/journeys2029/journeyModel2029.js");
+  const img = makeStation({ type: "image", ref: "x", label: "תמונה" });
+  assert.equal(artFits("frame", img), true);
+  assert.equal(artFits("letters", img), false, "an image has no expression to open");
+  assert.equal(artFits("gate", img), false);
+  const phrase = two()[1];
+  assert.equal(artFits("letters", phrase), true);
+  assert.equal(artFits("frame", phrase), false);
+  assert.equal(artFits("page", img), true);
+});

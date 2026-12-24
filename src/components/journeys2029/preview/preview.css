@@ -1,0 +1,20 @@
+/* Private preview frame only: the site tokens the product inherits from SystemFrame2029, set once here. */
+:root{--s29-page:#120d08;--s29-panel:#1c150e;--s29-panel-soft:#241b12;--s29-surface:#1d1610;--s29-ink:#f1e6cc;--s29-muted:#bfae8c;--s29-line:#f1e6cc26;
+  --s29-accent:#d9b25c;--s29-accent-btn:#d9b25c;--s29-on-accent:#1a120a;--s29-brand-gold:#d9b25c;--s29-brand-sapphire:#3d5cb8;--s29-focus-ring:#f3d488;
+  --s29-font-ui:"Noto Sans Hebrew",system-ui,sans-serif;--s29-font-heading:"Rubik",system-ui,sans-serif;--s29-danger:#e0574a;--s29-success:#3fae7a;
+  color-scheme:dark}
+html,body{margin:0;background:var(--s29-page);color:var(--s29-ink);font-family:"Noto Sans Hebrew",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.jp{min-height:100vh}
+.jp-top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:10px 14px;
+  background:color-mix(in oklab,var(--s29-page) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--s29-line);direction:rtl}
+.jp-brand{font:700 15px "Rubik",sans-serif;color:var(--s29-accent)}
+.jp-nav{display:inline-flex;gap:4px;flex-wrap:wrap}
+.jp-nav button{border:0;background:transparent;color:var(--s29-muted);font:600 14px "Noto Sans Hebrew",sans-serif;padding:8px 10px;border-radius:999px;min-height:40px;cursor:pointer}
+.jp-nav button[aria-current="page"]{color:var(--s29-ink);background:#ffffff12}
+.jp-foot{direction:rtl;max-width:1120px;margin:0 auto;padding:12px 14px 48px;display:grid;gap:10px;justify-items:start;color:var(--s29-muted);font-size:12.5px}
+.jp-foot p{margin:0;max-width:70ch}
+@media (min-width:900px){.jp .j29-studio-top{top:61px}}
+
+.jp-notice{position:fixed;inset-inline:12px;top:70px;z-index:40;direction:rtl;display:flex;gap:10px;align-items:center;justify-content:space-between;margin:0;padding:8px 8px 8px 14px;
+  border-radius:16px;background:#2a2014;border:1px solid #d9b25c66;color:var(--s29-ink);font-size:14px;box-shadow:0 10px 30px #0008}
+.jp-top{padding-top:max(10px,env(safe-area-inset-top))}

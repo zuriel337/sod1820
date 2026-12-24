@@ -1,0 +1,442 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
+import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
+import StationArt2029 from "./StationArt2029.jsx";
+import {
+  ARTS, HOUSES, artFits, JOURNEY_KINDS, MARKS, PUBLISH_REASONS, STATION_TYPES, TONES, editStation, journeyHref, makeStation, moveStation,
+  myJourneysHref, parseJourneysPath, publishCheck, removeStation, setHouse, setStationStyle, stationHref, studioHref,
+} from "../../lib/journeys2029/journeyModel2029.js";
+import { proposeJourney } from "../../lib/journeys2029/journeyProposal2029.js";
+import { FLAGSHIP_1237, flagship1237Stations } from "../../lib/journeys2029/journey1237Draft2029.js";
+import "./journeys2029.css";
+
+// Royal Journeys 2029 (337, package 14a): the public library, a journey's page, my journeys and the studio.
+// The component knows one store interface (journeyStore2029.js) and one engine interface (journeyEngine2029.js);
+// the page decides which (the site behind lock_journeys, or the private sandbox preview).
+
+const reasonText = (r) => PUBLISH_REASONS[r?.error || r?.reason] || (r?.error === "not_applied" ? "פונקציות המסד של 14א עדיין לא הוחלו." : "הפעולה לא הצליחה. נסו שוב.");
+const houseOf = (stations, fallback = "royal") => stations?.find((s) => s.representation?.house)?.representation?.house || fallback;
+const firstValue = (stations) => { const s = (stations || []).find((x) => x.entity_type === "number" || x.selection?.resultValue); return s ? (Number(s.entity_type === "number" ? s.entity_ref : s.selection.resultValue) || null) : null; };
+const dayText = (iso) => (iso ? new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "");
+
+function useOperation() {
+  const [phase, setPhase] = useState(null);
+  const run = useCallback(async (label, task) => { setPhase(label); try { return await task(); } finally { setPhase(null); } }, []);
+  return [phase, run, setPhase];
+}
+
+function Mark({ mark }) {
+  if (!MARKS[mark]) return null;
+  return <span className="j29-chip" data-mark={mark} title={MARKS[mark].label}>{MARKS[mark].short}</span>;
+}
+
+function SandboxNote({ sandbox }) {
+  if (!sandbox) return null;
+  return <p className="j29-sandbox" role="note"><b>פריוויו פרטי.</b> הכול נשמר במכשיר הזה בלבד. המסד של 14א טרם הוחל, ושום דבר אינו מתפרסם באתר.</p>;
+}
+
+// ---------------------------------------------------------------- the journey itself (the reading)
+function Chamber({ station, index, engine, current, onContinue }) {
+  return <li className="j29-chamber" data-n={index + 1} data-size={station.representation?.size || "normal"} data-current={current || undefined} id={`station-${station.station_key}`}>
+    <div className="j29-chamber-head">
+      <h3 className="j29-chamber-title">{station.label_key}</h3>
+      <span className="j29-chip">{STATION_TYPES[station.entity_type]?.label || station.entity_type}</span>
+      <Mark mark={station.representation?.mark} />
+    </div>
+    <StationArt2029 station={station} engine={engine} />
+    {station.reason ? <p className="j29-note">{station.reason}</p> : null}
+    <div className="j29-chamber-foot">
+      {station.href ? <a className="j29-link" href={station.href}>לפתוח במקום באתר</a> : null}
+      {onContinue ? <button type="button" className="j29-link" onClick={() => onContinue(station)}>להמשיך מכאן במסע שלי</button> : null}
+    </div>
+  </li>;
+}
+
+export function JourneyReading({ title, summary, stations, engine, house, meta = null, actions = null, onContinue = null }) {
+  return <article className="j29-house" data-house={house || houseOf(stations)}>
+    <header className="j29-head">
+      <h1 className="j29-title">{title}</h1>
+      {summary ? <p className="j29-summary">{summary}</p> : null}
+      {meta ? <div className="j29-meta">{meta}</div> : null}
+      {actions ? <div className="j29-actions">{actions}</div> : null}
+    </header>
+    <ol className="j29-thread" aria-label="תחנות המסע">
+      {stations.map((s, i) => <Chamber key={s.station_key || i} station={s} index={i} engine={engine} onContinue={onContinue} />)}
+    </ol>
+  </article>;
+}
+
+function PublicJourney({ slug, store, engine, go, signedIn }) {
+  const [state, setState] = useState({ loading: true });
+  const [phase, run] = useOperation();
+  useEffect(() => { let live = true; store.publicJourney(slug).then((r) => live && setState({ loading: false, ...r })); return () => { live = false; }; }, [slug, store]);
+  if (state.loading) return <ElsOperationMeter2029 phase="פותח את המסע" />;
+  if (!state.ok) return <NotFound go={go} />;   // hidden, withheld and never-existing answer the same: 404
+  const fork = async (station = null) => {
+    const r = await run("מכין עותק פרטי", () => store.forkPublic(slug, station?.station_key || null));
+    if (r?.ok) go(studioHref(r.path_id));
+  };
+  return <>
+    <ElsOperationMeter2029 phase={phase} />
+    <JourneyReading title={state.title} summary={state.summary} stations={state.stations} engine={engine}
+      meta={<>{state.author_name ? <span>מאת {state.author_name}</span> : null}<span>{state.stations.length} תחנות</span>
+        {state.published_at ? <span>פורסם {dayText(state.published_at)}</span> : null}
+        {state.forked_from ? <a href={journeyHref(state.forked_from.slug)}>הסתעף מ״{state.forked_from.title}״</a> : null}
+        {state.in_library ? <span className="j29-chip" data-state="library">בספרייה</span> : null}</>}
+      actions={<>{signedIn ? <button type="button" className="j29-btn" data-kind="primary" onClick={() => fork(null)}>להמשיך את כל המסע אצלי</button> : null}
+        <a className="j29-btn" href="/journeys">לספרייה</a></>}
+      onContinue={signedIn ? fork : null} />
+  </>;
+}
+
+function NotFound({ go }) {
+  return <section className="j29-404" data-journeys-404="true">
+    <h1>404</h1>
+    <p>המסע הזה אינו זמין בכתובת הזו.</p>
+    <button type="button" className="j29-btn" data-kind="primary" onClick={() => go("/journeys")}>לספריית המסעות</button>
+  </section>;
+}
+
+// ---------------------------------------------------------------- the library
+function Spine({ item, go }) {
+  // The cover is typographic: the journey's title on its house, and its stations as beads on the golden thread.
+  const n = Math.min(item.station_count || 0, 14);
+  return <li><a className="j29-spine" href={journeyHref(item.slug)} onClick={(e) => { e.preventDefault(); go(journeyHref(item.slug)); }}>
+    <div className="j29-house j29-spine-cover" data-house={item.first?.representation?.house || "royal"}>
+      <span className="j29-spine-title">{item.title}</span>
+      <span className="j29-beads" aria-hidden="true">{Array.from({ length: n }, (_, k) => <i key={k} />)}</span>
+    </div>
+    <div className="j29-spine-body">{item.summary ? <p>{item.summary}</p> : null}
+      <span className="j29-meta"><span>{item.station_count} תחנות</span>{item.author_name ? <span>מאת {item.author_name}</span> : null}
+        {item.published_at ? <span>{dayText(item.published_at)}</span> : null}</span></div>
+  </a></li>;
+}
+
+function Library({ store, engine, go, signedIn, sandbox }) {
+  const [query, setQuery] = useState(""), [sort, setSort] = useState("new"), [res, setRes] = useState(null);
+  useEffect(() => { let live = true; const t = setTimeout(() => store.library({ sort, query: query || null }).then((r) => live && setRes(r)), query ? 250 : 0);
+    return () => { live = false; clearTimeout(t); }; }, [store, sort, query]);
+  return <section>
+    <SandboxNote sandbox={sandbox} />
+    <header className="j29-hero">
+      <h1>ספריית המסעות</h1>
+      <p>מסעות מחקר שחוקרים פרסמו: כל מסע עובר מתחנה לתחנה, בין מספרים, ביטויים, פסוקים, ממצאים ומסמכים. המנוע מחשב כל ערך מחדש בזמן הצפייה.</p>
+      <div className="j29-bar">
+        <input className="j29-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש לפי כותרת או תקציר" aria-label="חיפוש מסעות" />
+        <span className="j29-seg" role="group" aria-label="מיון">
+          {[["new", "חדשים"], ["old", "ותיקים"], ["title", "א״ב"]].map(([k, l]) => <button key={k} type="button" aria-pressed={sort === k} onClick={() => setSort(k)}>{l}</button>)}
+        </span>
+        {signedIn ? <button type="button" className="j29-btn" onClick={() => go(myJourneysHref())}>המסעות שלי</button> : null}
+        {signedIn ? <button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("new"))}>מסע חדש</button> : null}
+      </div>
+    </header>
+    {!res ? <ElsOperationMeter2029 phase="טוען את הספרייה" /> : res.ok === false ? <p className="j29-error">{reasonText(res)}</p>
+      : res.items.length ? <ul className="j29-shelf">{res.items.map((it) => <Spine key={it.slug} item={it} go={go} />)}</ul>
+      : <div className="j29-empty"><b>{query ? "לא נמצא מסע בשם הזה." : "הספרייה עוד ריקה."}</b>
+        <span className="j29-note">{query ? "נסו מילה אחרת מהכותרת." : "מסע הדגל 1237 נמצא בהכנה. אפשר לפתוח אותו באולפן, לערוך ולפרסם."}</span>
+        {signedIn && !query ? <button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("flagship-1237"))}>לפתוח את טיוטת 1237</button> : null}</div>}
+  </section>;
+}
+
+// ---------------------------------------------------------------- my journeys
+const STATE_LABEL = { private: "פרטי", address: "פורסם בכתובת", library: "בספרייה", library_requested: "ממתין לספרייה", withheld: "הורד בידי מנהל" };
+function Mine({ store, go, sandbox }) {
+  const [res, setRes] = useState(null);
+  useEffect(() => { let live = true; store.list().then((r) => live && setRes(r)); return () => { live = false; }; }, [store]);
+  return <section>
+    <SandboxNote sandbox={sandbox} />
+    <header className="j29-hero"><h1>המסעות שלי</h1>
+      <p>כל מסע פרטי כברירת מחדל. מסע אישי נשאר שלך בלבד; מסע מחקרי נפתח לציבור רק כשתפרסם אותו. מסע החיים נפרד ואינו מופיע כאן.</p>
+      <div className="j29-bar"><button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("new"))}>מסע חדש</button>
+        <button type="button" className="j29-btn" onClick={() => go(studioHref("flagship-1237"))}>טיוטת 1237</button>
+        <button type="button" className="j29-btn" data-kind="quiet" onClick={() => go("/journeys")}>לספרייה</button></div>
+    </header>
+    {!res ? <ElsOperationMeter2029 phase="טוען את המסעות שלך" /> : res.ok === false ? <p className="j29-error">{reasonText(res)}</p>
+      : !res.items.length ? <div className="j29-empty"><b>עוד אין לך מסעות.</b><span className="j29-note">התחילו ממספר או מביטוי, והאולפן יציע תחנות מתוך הממצאים הקיימים.</span></div>
+      : <ul className="j29-stations">{res.items.filter((it) => !it.life_journey).map((it) => <li key={it.path_id} className="j29-row">
+        <button type="button" className="j29-row-head" onClick={() => go(studioHref(it.path_id))}>
+          <span className="j29-row-n">{it.station_count}</span>
+          <span className="j29-row-label"><b>{it.title}</b><span>
+            <span className="j29-chip" data-state={it.state}>{it.kind === "personal" ? "אישי" : STATE_LABEL[it.state] || it.state}</span>
+            <span>גרסה {it.revision_no}</span>{it.parent_path_id || it.forked_from ? <span>הסתעפות</span> : null}<span>{dayText(it.updated_at)}</span></span></span>
+          <span aria-hidden="true">‹</span>
+        </button></li>)}</ul>}
+  </section>;
+}
+
+// ---------------------------------------------------------------- the studio
+const ADDABLE = ["number", "phrase", "verse", "topic", "post", "image", "video", "event", "world", "node", "book", "source"];
+
+function AddStation({ onAdd, onClose, house }) {
+  const [type, setType] = useState("number"), [ref, setRef] = useState(""), [label, setLabel] = useState(""), [method, setMethod] = useState("רגיל");
+  const isPhrase = type === "phrase";
+  const add = () => {
+    const r = ref.trim(); if (!r) return;
+    const value = type === "number" ? Number(r) : null;
+    onAdd(makeStation({ type, ref: r, label: label.trim() || r, house, href: stationHref({ type, ref: r, value }),
+      selection: isPhrase ? { expression: r, method, focusKind: "expression" } : null, mark: type === "number" || isPhrase ? "verified" : "source" }));
+    onClose();
+  };
+  return <RoyalSheet2029 titleId="j29-add-title" onClose={onClose}><div className="j29 j29-sheet-body" style={{ padding: 0 }}>
+    <h2 id="j29-add-title">תחנה חדשה</h2>
+    <div className="j29-picks" role="group" aria-label="סוג התחנה">{ADDABLE.map((t) => <button key={t} type="button" className="j29-pick" aria-pressed={type === t} onClick={() => setType(t)}>{STATION_TYPES[t].label}</button>)}</div>
+    <label className="j29-field">{type === "number" ? "המספר" : isPhrase ? "הביטוי" : type === "verse" ? "הפסוק (ספר פרק:פסוק)" : "מזהה או כתובת במקור"}
+      <input value={ref} onChange={(e) => setRef(e.target.value)} inputMode={type === "number" ? "numeric" : "text"} autoFocus /></label>
+    {isPhrase ? <label className="j29-field">שיטה<select value={method} onChange={(e) => setMethod(e.target.value)}>
+      {["רגיל", "מילוי", "מסתתר", "קדמי", "ריבוע", "גדול", "אתבש", "אלבם", "סידורי"].map((m) => <option key={m} value={m}>{m === "קדמי" ? "משולש" : m}</option>)}</select></label> : null}
+    <label className="j29-field">כותרת התחנה (אופציונלי)<input value={label} onChange={(e) => setLabel(e.target.value)} maxLength={240} /></label>
+    <div className="j29-actions"><button type="button" className="j29-btn" data-kind="primary" onClick={add} disabled={!ref.trim()}>להוסיף</button>
+      <button type="button" className="j29-btn" data-kind="quiet" onClick={onClose}>ביטול</button></div>
+  </div></RoyalSheet2029>;
+}
+
+function Proposal({ sources, house, onAdd, onClose, seed: initialSeed = "" }) {
+  const [seed, setSeed] = useState(initialSeed), [res, setRes] = useState(null), [pick, setPick] = useState({});
+  const [phase, run] = useOperation();
+  const PH = { engine: "מחשב במנוע", material: "קורא ממצאים, טופיקים ומדיה", compose: "מרכיב תחנות" };
+  const go = async () => {
+    const r = await run("מכין הצעה", () => proposeJourney(seed, sources, { house, onPhase: (p) => PH[p] && setPhaseLabel(PH[p]) }));
+    setRes(r); setPick(Object.fromEntries((r.stations || []).map((s) => [s.station_key, true])));
+  };
+  const [phaseLabel, setPhaseLabel] = useState(null);
+  return <RoyalSheet2029 titleId="j29-prop-title" onClose={onClose}><div className="j29 j29-sheet-body" style={{ padding: 0 }}>
+    <ElsOperationMeter2029 phase={phase ? (phaseLabel || phase) : null} />
+    <h2 id="j29-prop-title">הצעת מסע אוטומטית</h2>
+    <p className="j29-note" style={{ margin: 0 }}>מתחילים ממספר או מביטוי. כל ערך מגיע מהמנוע, וכל קשר מממצא שכבר שמור. כל תחנה מסומנת: מקור, מאומת או מחקר. פרשנות כותבים בעצמכם.</p>
+    <div className="j29-bar"><input className="j29-search" value={seed} onChange={(e) => setSeed(e.target.value)} placeholder="למשל 1237, או נגיף קורונה תשובה דוד" aria-label="נקודת התחלה" />
+      <button type="button" className="j29-btn" data-kind="primary" onClick={go} disabled={!seed.trim() || Boolean(phase)}>להציע</button></div>
+    {res && !res.ok ? <p className="j29-error">{res.notes?.[0]}</p> : null}
+    {res?.ok ? <>
+      <div className="j29-proposal">{res.stations.map((s) => <label key={s.station_key}>
+        <input type="checkbox" checked={Boolean(pick[s.station_key])} onChange={(e) => setPick({ ...pick, [s.station_key]: e.target.checked })} />
+        <span><b>{s.label_key}</b> <span className="j29-chip">{STATION_TYPES[s.entity_type]?.label}</span> <Mark mark={s.representation?.mark} />
+          {s.reason ? <><br /><small className="j29-note">{s.reason}</small></> : null}</span></label>)}</div>
+      {res.notes.map((n) => <p key={n} className="j29-note" style={{ margin: 0 }}>{n}</p>)}
+      <div className="j29-actions"><button type="button" className="j29-btn" data-kind="primary" onClick={() => { onAdd(res.stations.filter((s) => pick[s.station_key])); onClose(); }}
+        disabled={!res.stations.some((s) => pick[s.station_key])}>להוסיף את המסומנות</button>
+        <button type="button" className="j29-btn" data-kind="quiet" onClick={onClose}>סגירה</button></div>
+    </> : null}
+  </div></RoyalSheet2029>;
+}
+
+function Versions({ store, pathId, current, onRestore, onClose }) {
+  const [res, setRes] = useState(null), [look, setLook] = useState(null);
+  useEffect(() => { store.revisions(pathId).then(setRes); }, [store, pathId]);
+  const view = async (no) => { const r = await store.revisions(pathId, { revisionNo: no }); setLook(r.items?.[0] || null); };
+  return <RoyalSheet2029 titleId="j29-rev-title" onClose={onClose}><div className="j29 j29-sheet-body" style={{ padding: 0 }}>
+    <h2 id="j29-rev-title">גרסאות</h2>
+    <p className="j29-note" style={{ margin: 0 }}>כל שמירה היא גרסה. שחזור יוצר גרסה חדשה ואינו מוחק דבר. גרסה שפורסמה והוחלפה נשמרת אצלך, ואינה מוצגת לציבור.</p>
+    {!res ? <ElsOperationMeter2029 phase="טוען גרסאות" /> : <ul className="j29-revs">{(res.items || []).map((r) => <li key={r.revision_no}>
+      <span><b>גרסה {r.revision_no}</b> · {r.station_count} תחנות · {dayText(r.created_at)}
+        {r.public ? <> · <span className="j29-chip" data-state="address">ציבורית</span></> : null}
+        {r.was_public ? <> · <span className="j29-chip">הייתה ציבורית</span></> : null}
+        {r.restored_from_revision_no ? <> · שוחזרה מגרסה {r.restored_from_revision_no}</> : null}</span>
+      <span className="j29-actions"><button type="button" className="j29-btn" data-kind="quiet" onClick={() => view(r.revision_no)}>הצצה</button>
+        <button type="button" className="j29-btn" disabled={r.revision_no === current} onClick={() => onRestore(r.revision_no)}>שחזור</button></span>
+    </li>)}</ul>}
+    {look ? <div className="j29-empty"><b>גרסה {look.revision_no}</b><ol style={{ margin: 0, paddingInlineStart: 20 }}>{(look.steps || []).map((s) => <li key={s.station_key}>{s.label_key}</li>)}</ol></div> : null}
+  </div></RoyalSheet2029>;
+}
+
+function Publish({ store, pathId, revisionNo, kind, defaultTitle, published, onDone, onClose, go }) {
+  const [title, setTitle] = useState(defaultTitle || ""), [summary, setSummary] = useState(""), [showName, setShowName] = useState(false), [library, setLibrary] = useState(true);
+  const [preview, setPreview] = useState(null), [result, setResult] = useState(null);
+  const [phase, run] = useOperation();
+  const args = { title, summary: summary || null, showName, library };
+  const doPreview = async () => setPreview(await run("בודק כמו אורח", () => store.publish(pathId, revisionNo, { ...args, preview: true })));
+  const doPublish = async () => { const r = await run("מפרסם", () => store.publish(pathId, revisionNo, args)); setResult(r); if (r.ok) onDone(r); };
+  const doHide = async () => { const r = await run("מסתיר", () => store.hide(pathId)); setResult({ ...r, hidden: true }); if (r.ok) onDone(r); };
+  return <RoyalSheet2029 titleId="j29-pub-title" onClose={onClose}><div className="j29 j29-sheet-body" style={{ padding: 0 }}>
+    <ElsOperationMeter2029 phase={phase} />
+    <h2 id="j29-pub-title">פרסום המסע</h2>
+    {kind === "personal" ? <p className="j29-error">{PUBLISH_REASONS.personal_journey}</p> : <>
+      <p className="j29-note" style={{ margin: 0 }}>מפרסמים גרסה {revisionNo} בדיוק. הכתובת נקבעת בפרסום הראשון ונשארת. עריכה אחרי הפרסום נשארת פרטית עד פרסום נוסף. אורחים רואים רק את התחנות, בלי ההערות הפרטיות שלך.</p>
+      <label className="j29-field">כותרת ציבורית<input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} /></label>
+      <label className="j29-field">תקציר (עד 600 תווים)<textarea value={summary} onChange={(e) => setSummary(e.target.value)} maxLength={600} /></label>
+      <label style={{ display: "flex", gap: 8 }}><input type="checkbox" checked={showName} onChange={(e) => setShowName(e.target.checked)} />להציג את שמי</label>
+      <label style={{ display: "flex", gap: 8 }}><input type="checkbox" checked={library} onChange={(e) => setLibrary(e.target.checked)} />לבקש להופיע בספרייה ובדפי המספרים (באישור מנהל)</label>
+      <div className="j29-actions">
+        <button type="button" className="j29-btn" onClick={doPreview}>לראות כמו אורח</button>
+        <button type="button" className="j29-btn" data-kind="primary" onClick={doPublish}>פרסום</button>
+        {published ? <button type="button" className="j29-btn" data-kind="quiet" onClick={doHide}>הסתרה מהציבור</button> : null}
+      </div>
+      {preview && !preview.ok ? <p className="j29-error">{reasonText(preview)}{Number.isInteger(preview.station_index) ? ` (תחנה ${preview.station_index + 1})` : ""}</p> : null}
+      {preview?.ok ? <div className="j29-empty"><b>{preview.title}</b><span className="j29-note">{preview.stations.length} תחנות. אלה השדות היחידים שאורח מקבל.</span>
+        <ol style={{ margin: 0, paddingInlineStart: 20 }}>{preview.stations.map((s) => <li key={s.station_key}>{s.label_key}</li>)}</ol></div> : null}
+      {result && !result.ok ? <p className="j29-error">{reasonText(result)}{Number.isInteger(result.station_index) ? ` (תחנה ${result.station_index + 1})` : ""}</p> : null}
+      {result?.ok && result.hidden ? <p className="j29-ok">המסע הוסתר. הכתובת שלו מחזירה עכשיו 404, והמסע נשאר אצלך.</p> : null}
+      {result?.ok && result.slug && !result.hidden ? <p className="j29-ok">פורסם. <a href={journeyHref(result.slug)} onClick={(e) => { e.preventDefault(); go(journeyHref(result.slug)); }}>לפתוח את המסע</a></p> : null}
+    </>}
+  </div></RoyalSheet2029>;
+}
+
+function StationEditor({ station, index, count, onChange, onMove, onRemove, onFork, engine, error }) {
+  const [open, setOpen] = useState(false);
+  const rep = station.representation || {};
+  return <li className="j29-row" data-error={error || undefined}>
+    <button type="button" className="j29-row-head" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <span className="j29-row-n">{index + 1}</span>
+      <span className="j29-row-label"><b>{station.label_key}</b><span><span>{STATION_TYPES[station.entity_type]?.label || station.entity_type}</span>
+        <span>{ARTS.find((a) => a.id === rep.art)?.label}</span><Mark mark={rep.mark} /></span></span>
+      <span aria-hidden="true">{open ? "▾" : "◂"}</span>
+    </button>
+    {open ? <div className="j29-row-body">
+      <div className="j29-house" data-house={rep.house || "royal"} style={{ padding: 12, borderRadius: 16 }}><StationArt2029 station={station} engine={engine} /></div>
+      <label className="j29-field">כותרת התחנה<input value={station.label_key || ""} maxLength={240} onChange={(e) => onChange(editStation, { label: e.target.value })} /></label>
+      <label className="j29-field">הערה פרטית (אינה מתפרסמת)<textarea value={station.reason || ""} maxLength={240} onChange={(e) => onChange(editStation, { reason: e.target.value })} /></label>
+      <div className="j29-field">צורת התחנה<div className="j29-picks">{ARTS.filter((a) => artFits(a.id, station)).map((a) => <button key={a.id} type="button" className="j29-pick" aria-pressed={rep.art === a.id} onClick={() => onChange(setStationStyle, { art: a.id })}>{a.label}</button>)}</div></div>
+      <div className="j29-field">גוון<div className="j29-picks">{TONES.map((t) => <button key={t.id} type="button" className="j29-tone j29-art-host" data-tone={t.id} aria-pressed={(rep.tone || "gold") === t.id} aria-label={t.label}
+        style={{ background: "var(--t)" }} onClick={() => onChange(setStationStyle, { tone: t.id })} />)}</div></div>
+      <div className="j29-picks">
+        <button type="button" className="j29-pick" aria-pressed={rep.size === "wide"} onClick={() => onChange(setStationStyle, { size: rep.size === "wide" ? "normal" : "wide" })}>תחנה רחבה</button>
+        <button type="button" className="j29-pick" aria-pressed={rep.motion === "calm"} onClick={() => onChange(setStationStyle, { motion: rep.motion === "calm" ? null : "calm" })}>בלי תנועה</button>
+        {Object.entries(MARKS).map(([k, m]) => <button key={k} type="button" className="j29-pick" aria-pressed={rep.mark === k} onClick={() => onChange(setStationStyle, { mark: k })}>{m.short}</button>)}
+      </div>
+      <div className="j29-actions">
+        <button type="button" className="j29-btn" disabled={index === 0} onClick={() => onMove(index, index - 1)}>למעלה</button>
+        <button type="button" className="j29-btn" disabled={index === count - 1} onClick={() => onMove(index, index + 1)}>למטה</button>
+        {onFork ? <button type="button" className="j29-btn" onClick={() => onFork(index)}>פיצול מכאן</button> : null}
+        <button type="button" className="j29-btn" data-kind="quiet" onClick={() => onRemove(index)}>הסרה</button>
+      </div>
+      <small className="j29-note">מפתח התחנה: <code dir="ltr">{station.station_key}</code> · נשמר מהיצירה ועד הפרסום.</small>
+    </div> : null}
+  </li>;
+}
+
+function Studio({ id, store, engine, sources, go, sandbox }) {
+  const [doc, setDoc] = useState(null);           // { pathId, revisionNo, revisionId, slug, title, kind, stations, dirty }
+  const [phase, run] = useOperation();
+  const [sheet, setSheet] = useState(null), [msg, setMsg] = useState(null), [errIndex, setErrIndex] = useState(null);
+  const saving = useRef(false);
+
+  useEffect(() => {
+    let live = true;
+    (async () => {
+      if (id === "new") { setDoc({ pathId: null, revisionNo: null, title: "מסע חדש", kind: "research", stations: [], dirty: false }); setSheet("propose"); return; }
+      if (id === "flagship-1237") {
+        const list = await store.list();
+        const existing = (list.items || []).find((x) => x.title === FLAGSHIP_1237.title && !x.parent_path_id);
+        if (existing) { go(studioHref(existing.path_id), { replace: true }); return; }
+        const r = await run("פותח את טיוטת 1237", () => store.create({ title: FLAGSHIP_1237.title, kind: "research", house: FLAGSHIP_1237.house, stations: flagship1237Stations() }));
+        if (live && r?.ok) go(studioHref(r.path_id), { replace: true }); else if (live) setMsg(reasonText(r));
+        return;
+      }
+      const r = await run("טוען את המסע", () => store.latest(id));
+      if (!live) return;
+      if (!r?.ok) { setMsg(reasonText(r)); return; }
+      const list = await store.list();
+      const meta = (list.items || []).find((x) => x.path_id === id) || {};
+      setDoc({ pathId: id, revisionNo: r.revision_no, revisionId: r.revision_id, slug: meta.slug || r.slug || null, published: Boolean(meta.published_revision_no),
+        title: meta.title || r.representation?.label || "מסע", kind: r.representation?.journey?.kind || meta.kind || "research", stations: r.steps, dirty: false });
+    })();
+    return () => { live = false; };
+  }, [id, store, run, go]);
+
+  const update = useCallback((fn) => setDoc((d) => ({ ...d, ...fn(d), dirty: true })), []);
+  const house = doc ? houseOf(doc.stations, doc.house || "royal") : "royal";
+
+  const save = useCallback(async () => {
+    if (!doc || saving.current) return;
+    if (!doc.stations.length) { setMsg("מסע צריך לפחות תחנה אחת."); return; }
+    saving.current = true;
+    try {
+      const representation = { schema: "research-context-v1", label: doc.title, journey: { kind: doc.kind, house } };
+      const r = await run("שומר גרסה", () => (doc.pathId
+        ? store.save(doc.pathId, { stations: doc.stations, expectedRevisionNo: doc.revisionNo, representation })
+        : store.create({ title: doc.title, kind: doc.kind, house, stations: doc.stations })));
+      if (r?.ok) {
+        setMsg(null);
+        if (!doc.pathId) go(studioHref(r.path_id), { replace: true });
+        setDoc((d) => ({ ...d, pathId: r.path_id, revisionNo: r.revision_no, revisionId: r.revision_id, stations: r.steps, dirty: false }));
+      } else setMsg(reasonText(r));
+    } finally { saving.current = false; }
+  }, [doc, house, run, store, go]);
+
+  // Quiet autosave: a few seconds after the last change, as a new revision (package 12 pattern: nothing is overwritten).
+  useEffect(() => { if (!doc?.dirty || !doc.pathId) return undefined; const t = setTimeout(save, 6000); return () => clearTimeout(t); }, [doc, save]);
+
+  if (msg && !doc) return <section><p className="j29-error">{msg}</p><button type="button" className="j29-btn" onClick={() => go(myJourneysHref())}>למסעות שלי</button></section>;
+  if (!doc) return <ElsOperationMeter2029 phase={phase || "פותח את האולפן"} />;
+
+  const check = doc.kind === "research" ? publishCheck(doc.stations, null) : { ok: false, reason: "personal_journey" };
+  const fork = async (index) => {
+    if (doc.dirty) await save();
+    const r = await run("יוצר הסתעפות", () => store.fork(doc.pathId, doc.revisionId, index, { title: `${doc.title} · הסתעפות` }));
+    if (r?.ok) go(studioHref(r.path_id)); else setMsg(reasonText(r));
+  };
+  const restore = async (no) => {
+    const r = await run("משחזר", () => store.restore(doc.pathId, no, doc.revisionNo));
+    if (r?.ok) { setDoc((d) => ({ ...d, revisionNo: r.revision_no, revisionId: r.revision_id, stations: r.steps, dirty: false })); setSheet(null); setMsg(`שוחזרה גרסה ${no} כגרסה ${r.revision_no}.`); }
+    else setMsg(reasonText(r));
+  };
+
+  return <section className="j29-studio" data-house={house}>
+    <ElsOperationMeter2029 phase={phase} />
+    <div className="j29-studio-top">
+      <SandboxNote sandbox={sandbox} />
+      <input className="j29-title-input" value={doc.title} aria-label="שם המסע" maxLength={120} onChange={(e) => update(() => ({ title: e.target.value }))} />
+      <div className="j29-bar">
+        <span className="j29-seg" role="group" aria-label="סוג המסע">{Object.entries(JOURNEY_KINDS).map(([k, v]) => <button key={k} type="button" aria-pressed={doc.kind === k} title={v.note}
+          onClick={() => update(() => ({ kind: k }))}>{v.label}</button>)}</span>
+        <span className="j29-swatches" role="group" aria-label="סגנון הבית של המסע">{HOUSES.map((h) => <button key={h.id} type="button" className="j29-swatch" data-house={h.id} aria-pressed={house === h.id}
+          aria-label={`${h.label}: ${h.note}`} title={h.label} onClick={() => update((d) => ({ house: h.id, stations: setHouse(d.stations, h.id) }))} />)}</span>
+        <span className="j29-save" data-dirty={doc.dirty} role="status">{doc.dirty ? "יש שינויים שלא נשמרו" : doc.revisionNo ? `נשמר · גרסה ${doc.revisionNo}` : "טיוטה חדשה"}</span>
+      </div>
+      <div className="j29-actions">
+        <button type="button" className="j29-btn" data-kind="primary" onClick={save} disabled={!doc.dirty && Boolean(doc.pathId)}>שמירה</button>
+        <button type="button" className="j29-btn" onClick={() => setSheet("add")}>תחנה חדשה</button>
+        <button type="button" className="j29-btn" onClick={() => setSheet("propose")}>הצעה אוטומטית</button>
+        <button type="button" className="j29-btn" disabled={!doc.pathId} onClick={() => setSheet("versions")}>גרסאות</button>
+        <button type="button" className="j29-btn" disabled={!doc.pathId || doc.dirty} onClick={() => { const c = publishCheck(doc.stations); setErrIndex(c.ok ? null : c.index ?? null); setSheet("publish"); }}>פרסום</button>
+        <button type="button" className="j29-btn" data-kind="quiet" onClick={() => setSheet("view")}>צפייה כמסע</button>
+        {doc.slug && doc.published ? <a className="j29-btn" data-kind="quiet" href={journeyHref(doc.slug)} onClick={(e) => { e.preventDefault(); go(journeyHref(doc.slug)); }}>הכתובת הציבורית</a> : null}
+      </div>
+      {msg ? <p className={msg.startsWith("שוחזרה") ? "j29-ok" : "j29-error"} role="alert">{msg}</p> : null}
+      {doc.kind === "research" && !check.ok && doc.stations.length ? <p className="j29-note" style={{ margin: 0 }}>לפני פרסום: {PUBLISH_REASONS[check.reason]}{Number.isInteger(check.index) ? ` (תחנה ${check.index + 1})` : ""}</p> : null}
+    </div>
+    <div>
+      {doc.stations.length ? <ol className="j29-stations">{doc.stations.map((s, i) => <StationEditor key={s.station_key} station={s} index={i} count={doc.stations.length} engine={engine}
+        error={errIndex === i || (!check.ok && check.index === i)}
+        onChange={(fn, patch) => update((d) => ({ stations: fn === editStation ? editStation(d.stations, i, patch) : fn(d.stations, i, patch) }))}
+        onMove={(a, b) => update((d) => ({ stations: moveStation(d.stations, a, b) }))}
+        onRemove={(k) => update((d) => ({ stations: removeStation(d.stations, k) }))}
+        onFork={doc.pathId && !doc.dirty ? fork : null} />)}</ol>
+        : <div className="j29-empty"><b>המסע עוד ריק.</b><span className="j29-note">הוסיפו תחנה, או בקשו הצעה ממספר או מביטוי.</span>
+          <div className="j29-actions"><button type="button" className="j29-btn" data-kind="primary" onClick={() => setSheet("propose")}>הצעה אוטומטית</button>
+            <button type="button" className="j29-btn" onClick={() => setSheet("add")}>תחנה חדשה</button></div></div>}
+    </div>
+    {doc.dirty ? <div className="j29-savebar" role="status"><span>יש שינויים שלא נשמרו</span>
+      <button type="button" className="j29-btn" data-kind="primary" onClick={save}>שמירה</button></div> : null}
+    <aside className="j29-studio-aside">
+      {doc.stations.length ? <JourneyReading title={doc.title} stations={doc.stations.slice(0, 3)} engine={engine} house={house}
+        meta={<span>תצוגה מקדימה · {doc.stations.length} תחנות</span>} /> : null}
+    </aside>
+    {sheet === "add" ? <AddStation house={house} onClose={() => setSheet(null)} onAdd={(s) => update((d) => ({ stations: [...d.stations, s].map((x, k) => ({ ...x, step_index: k })) }))} /> : null}
+    {sheet === "propose" ? <Proposal sources={sources} house={house} onClose={() => setSheet(null)}
+      onAdd={(list) => update((d) => ({ stations: [...d.stations, ...list].map((x, k) => ({ ...x, step_index: k })), title: d.title === "מסע חדש" && list[0] ? `מסע ${list.find((x) => x.entity_type === "number")?.entity_ref || list[0].label_key}` : d.title }))} /> : null}
+    {sheet === "versions" ? <Versions store={store} pathId={doc.pathId} current={doc.revisionNo} onRestore={restore} onClose={() => setSheet(null)} /> : null}
+    {sheet === "publish" ? <Publish store={store} pathId={doc.pathId} revisionNo={doc.revisionNo} kind={doc.kind} defaultTitle={doc.title} published={doc.published} go={go}
+      onDone={(r) => setDoc((d) => ({ ...d, slug: r.slug || d.slug, published: r.state !== "private" }))} onClose={() => setSheet(null)} /> : null}
+    {sheet === "view" ? <RoyalSheet2029 titleId="j29-view-title" onClose={() => setSheet(null)}><div className="j29" style={{ padding: 0 }}>
+      <h2 id="j29-view-title" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>צפייה במסע</h2>
+      <JourneyReading title={doc.title} stations={doc.stations} engine={engine} house={house} actions={<button type="button" className="j29-btn" onClick={() => setSheet(null)}>חזרה לאולפן</button>} />
+    </div></RoyalSheet2029> : null}
+  </section>;
+}
+
+// ---------------------------------------------------------------- the router of the surface
+export default function JourneysApp2029({ pathname, go, store, engine, sources, signedIn = false, sandbox = false }) {
+  const route = useMemo(() => parseJourneysPath(pathname), [pathname]);
+  let body;
+  if (route.view === "library") body = <Library store={store} engine={engine} go={go} signedIn={signedIn} sandbox={sandbox} />;
+  else if (route.view === "journey") body = <PublicJourney key={route.slug} slug={route.slug} store={store} engine={engine} go={go} signedIn={signedIn} />;
+  else if (route.view === "mine") body = signedIn ? <Mine store={store} go={go} sandbox={sandbox} /> : <SignIn />;
+  else if (route.view === "studio") body = signedIn ? <Studio key={route.id || "new"} id={route.id || "new"} store={store} engine={engine} sources={sources} go={go} sandbox={sandbox} /> : <SignIn />;
+  else body = <NotFound go={go} />;
+  return <div className="j29" data-journeys-2029={route.view} data-journeys-store={store.mode}>{body}</div>;
+}
+
+function SignIn() {
+  return <section className="j29-empty"><b>האולפן פתוח לחשבונות רשומים.</b><span className="j29-note">המסעות שלך פרטיים כברירת מחדל. התחברו כדי ליצור ולשמור.</span>
+    <a className="j29-btn" data-kind="primary" href="/login">כניסה</a></section>;
+}
