@@ -1,13 +1,11 @@
 import { supabase } from "../supabase.js";
-import {
-  buildResearchPathIdentityMetadata,
-  buildResearchPathRepresentation,
-  buildResearchPathStep,
-  contextFromResearchPathStep,
-  isResearchPathId,
-  researchPathOperationKey,
-  researchPathStepsForSave,
-} from "./researchPathRuntime.js";
+import { normalizeResearchContext } from "./researchContext.js";
+import { buildResearchPathStep, contextFromResearchPathStep, isResearchPathId, researchPathOperationKey, researchPathStepKey } from "./researchPathRuntime.js";
+import { buildResearchPathIdentityMetadata, buildResearchPathRepresentation, researchPathStepsForSave } from "./researchPathSave2029.js";
+
+// One file for everything that starts with a save or a resume: the frame knows one address and loads nothing before it.
+export { contextFromResearchPathSnapshot, resumeHrefFromResearchPath } from "./researchPathSave2029.js";
+export { startResearchPathAutosave } from "./researchPathAutosave2029.js";
 
 function cleanText(value, max = 240) {
   if (value == null) return null;
@@ -34,7 +32,7 @@ export async function getLatestResearchPath(pathId = null) {
   return data || { ok: false, error: "not_found" };
 }
 
-export async function saveResearchPathSnapshot({
+async function appendResearchPath({
   context,
   href = null,
   label = null,
@@ -68,6 +66,37 @@ export async function saveResearchPathSnapshot({
   });
   if (error) return rpcError(error);
   return data || { ok: false, error: "save_failed" };
+}
+
+// The steps that were sent are done; what the reader chose meanwhile stays pending.
+function journeyAfterSave(current, result) {
+  return now => {
+    const latest = normalizeResearchContext(now);
+    if (!latest?.subject || latest.journey?.id !== current.journey?.id) return null;
+    const captured = current.journey?.pendingSteps || [];
+    const pending = latest.journey?.pendingSteps || [];
+    const acknowledged = captured.every((step, index) => researchPathStepKey(step) === researchPathStepKey(pending[index]));
+    const remaining = acknowledged ? pending.slice(captured.length) : pending;
+    const position = Math.max(0, (Array.isArray(result.steps) ? result.steps.length : 1) - 1);
+    return { ...latest.journey, root: current.journey?.root || current.subject,
+      id: result.path_id, kind: "research_path", position: position + remaining.length,
+      revisionId: result.revision_id, revisionNo: result.revision_no,
+      pendingSteps: remaining, lastSavedStep: result.steps?.at(-1) || null };
+  };
+}
+
+export async function saveResearchPathSnapshot({ stillOpen = () => true, ...options } = {}) {
+  let result = await appendResearchPath(options);
+  // One bounded recovery pass: a second tab/device may have appended after
+  // this Context was loaded. Refresh the latest revision and retry with the
+  // SAME operation key so a network-uncertain first write remains idempotent.
+  if (stillOpen() && options.pathId && result?.error === "revision_conflict") {
+    const latest = await getLatestResearchPath(options.pathId);
+    if (stillOpen() && latest?.ok && Number.isInteger(latest.revision_no)) {
+      result = await appendResearchPath({ ...options, expectedRevisionNo: latest.revision_no });
+    }
+  }
+  return result?.ok ? { ...result, journeyAfter: journeyAfterSave(options.context, result) } : result;
 }
 
 export async function forkResearchPathSnapshot({

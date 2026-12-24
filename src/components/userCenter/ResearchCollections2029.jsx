@@ -1,5 +1,6 @@
 // Collections of the personal library (12.5): create one, and put a saved item in it. ResearchProvider owns the data and its sync;
 // this only calls addCollection and assignCollection, which had no caller. An item is in one collection, as in the data today.
+// `empty` is what the page shows when there are none.
 import React, { useId, useState } from "react";
 
 const NAME_MAX = 80;
@@ -20,7 +21,7 @@ export function CollectionPicker2029({ item, research }) {
   </select>{failed ? <small role="status">השיוך לא נשמר. נסו שוב.</small> : null}</>;
 }
 
-export default function ResearchCollections2029({ research, onOpen }) {
+export default function ResearchCollections2029({ research, onOpen, empty = null }) {
   const id = useId();
   const [name, setName] = useState(""), [result, setResult] = useState(null);
   const collections = Array.isArray(research?.collections) ? research.collections : [];
@@ -54,6 +55,6 @@ export default function ResearchCollections2029({ research, onOpen }) {
             : <small>האוסף ריק. בוחרים אוסף ליד כל פריט שמור.</small>}
         </details></li>;
       })}
-    </ul> : <small>אין עדיין אוספים. כותבים שם ויוצרים את הראשון.</small>}
+    </ul> : empty}
   </section>;
 }

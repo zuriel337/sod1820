@@ -11,15 +11,12 @@ import { emit, EVENTS } from "./eventBus.js";
 import { normalizeResearchContext, mergeResearchContext, isResearchWorkspace2029, isPersonalResearchCloudRoute2029 } from "./researchContext.js";
 import { retainTopicSourceReturn, restoreJourneySourceViewport } from "./journeySourceReturn.js";
 import {
-  contextFromResearchPathSnapshot,
   contextFromResearchPathStep,
   continueResearchPathContext,
   forkResearchPathSnapshot,
   getLatestResearchPath,
   isResearchPathId,
   researchPathOperationKey,
-  researchPathStepKey,
-  resumeHrefFromResearchPath,
   saveResearchPathSnapshot,
 } from "./researchPathRuntime.js";
 import { emitJourney2029 } from "./journey2029Telemetry.js";
@@ -346,20 +343,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     let result;
     try {
       result = await saveResearchPathSnapshot({
-        context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo, saveKey,
+        context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo, saveKey, stillOpen: sessionCurrent,
       });
-
-      // One bounded recovery pass: a second tab/device may have appended after
-      // this Context was loaded. Refresh the latest revision and retry with the
-      // SAME operation key so a network-uncertain first write remains idempotent.
-      if (sessionCurrent() && activePathId && result?.error === "revision_conflict") {
-        const latest = await getLatestResearchPath(activePathId);
-        if (sessionCurrent() && latest?.ok && Number.isInteger(latest.revision_no)) {
-          result = await saveResearchPathSnapshot({
-            context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo: latest.revision_no, saveKey,
-          });
-        }
-      }
     } catch (error) {
       result = { ok: false, error: error?.message || "save_failed" };
     }
@@ -371,21 +356,11 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       return result;
     }
 
-    const position = Math.max(0, (Array.isArray(result.steps) ? result.steps.length : 1) - 1);
     pathSession.current.retry = null;
-    const latestContext = normalizeResearchContext(runtime.getSnapshot().context);
-    if (latestContext?.subject && latestContext.journey?.id === current.journey?.id) {
-      const captured = current.journey?.pendingSteps || [];
-      const pending = latestContext.journey?.pendingSteps || [];
-      const acknowledged = captured.every((step, index) => researchPathStepKey(step) === researchPathStepKey(pending[index]));
-      const remaining = acknowledged ? pending.slice(captured.length) : pending;
-      actions.updateResearchContext({
-        journey: { ...latestContext.journey, root: current.journey?.root || current.subject,
-          id: result.path_id, kind: "research_path", position: position + remaining.length,
-          revisionId: result.revision_id, revisionNo: result.revision_no,
-          pendingSteps: remaining, lastSavedStep: result.steps?.at(-1) || null },
-      });
-    }
+    const { journeyAfter, ...saved } = result;
+    const journey = journeyAfter?.(runtime.getSnapshot().context);
+    if (journey) actions.updateResearchContext({ journey });
+    result = saved;
     setPathResume({ loading: false, latest: result, error: null });
     if (!PUBLIC_READING_RELEASE) {
       emitJourney2029("save", { context: current, sourceSurface: surface, pathId: result.path_id });
@@ -393,30 +368,19 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     return result;
   }, [userId, runtime, actions]);
 
-  // 12.6: a path the reader started saves itself. The controller loads with the first chosen step, never with the shell.
-  const latestSave = useRef(null);
-  latestSave.current = saveCurrentResearchPath;
-  const autosave = useRef(null);
+  // 12.6: a path the reader started saves itself. All of it loads with the first chosen step, never with the shell.
+  const autosave = useRef({});
+  autosave.current.save = saveCurrentResearchPath;
+  if (state.context?.journey?.pendingSteps?.length) autosave.current.wanted = true;
+  const autosaves = Boolean(userId) && !actionsLocked && featureAccess.current && autosave.current.wanted;
   const [pathSave, setPathSave] = useState("idle");
-  const chosenSteps = state.context?.journey?.kind === "research_path" ? state.context.journey.pendingSteps : null;
-  const [autosaveOpen, setAutosaveOpen] = useState(false);
-  const mayAutosave = Boolean(userId) && !actionsLocked && featureAccess.current;
-  useEffect(() => { if (mayAutosave && chosenSteps?.length) setAutosaveOpen(true); }, [mayAutosave, chosenSteps]);
   useEffect(() => {
-    if (!autosaveOpen || !mayAutosave) return undefined;
-    let live = true;
-    const online = () => { if (autosave.current?.phase === "waiting") void autosave.current.retry(); };
-    import("./researchPathAutosave2029.js").then(({ createResearchPathAutosave }) => {
-      if (!live) return;
-      autosave.current = createResearchPathAutosave({ read: () => runtime.getSnapshot().context,
-        save: (options) => latestSave.current(options), online: () => globalThis.navigator?.onLine !== false, onChange: setPathSave });
-      autosave.current.changed();
-    }, () => { /* The explicit save stays available. */ });
-    window.addEventListener("online", online);
-    return () => { live = false; window.removeEventListener("online", online); autosave.current?.close(); autosave.current = null; };
-  }, [autosaveOpen, mayAutosave, runtime]);
-  useEffect(() => { autosave.current?.changed(); }, [chosenSteps, state.context?.dimensions?.journey2029Active]);
-  const retryPathSave = useMemo(() => () => autosave.current?.retry(), []);
+    if (!autosaves) return undefined;
+    let stop = null, live = true;
+    import("./researchPathRemote.js").then(m => { if (live) stop = m.startResearchPathAutosave(runtime, autosave.current, setPathSave); }, () => {});
+    return () => { live = false; stop?.(); };
+  }, [autosaves, runtime]);
+  const retryPathSave = useMemo(() => () => autosave.current.retry?.(), []);
 
   const resumeResearchPath = useMemo(() => async (pathId = null) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
@@ -429,9 +393,9 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     pathSession.current.busy = true;
     pathSession.current.version += 1;
     setPathResume((prev) => ({ ...prev, loading: true, error: null }));
-    let snapshot;
+    let snapshot, saved;
     try {
-      snapshot = await getLatestResearchPath(pathId || pathResume.latest?.path_id || null);
+      [snapshot, saved] = await Promise.all([getLatestResearchPath(pathId || pathResume.latest?.path_id || null), import("./researchPathRemote.js")]);
     } catch (error) {
       snapshot = { ok: false, error: error?.message || "resume_failed" };
     }
@@ -441,8 +405,9 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       setPathResume((prev) => ({ ...prev, loading: false, error: snapshot?.error || "not_found" }));
       return snapshot;
     }
-    const next = contextFromResearchPathSnapshot(snapshot, runtime.getSnapshot().context);
-    if (!next?.subject || !resumeHrefFromResearchPath(snapshot)) {
+    const next = saved.contextFromResearchPathSnapshot(snapshot, runtime.getSnapshot().context);
+    const href = saved.resumeHrefFromResearchPath(snapshot);
+    if (!next?.subject || !href) {
       const failure = { ok: false, error: "resume_context_unavailable", path_id: snapshot.path_id };
       setPathResume({ loading: false, latest: snapshot, error: failure.error });
       return failure;
@@ -456,7 +421,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     if (!PUBLIC_READING_RELEASE) {
       emitJourney2029("resume", { context: next, pathId: snapshot.path_id });
     }
-    return { ...snapshot, href: resumeHrefFromResearchPath(snapshot), context: next };
+    return { ...snapshot, href, context: next };
   }, [userId, pathResume.latest?.path_id, actions]);
 
   const forkResearchPath = useMemo(() => async ({

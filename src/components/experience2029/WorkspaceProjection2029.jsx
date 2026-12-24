@@ -25,7 +25,7 @@ const AccountEntry2029 = React.lazy(() => import("../auth2029/AccountEntry2029.j
 const RazielCenter2029 = React.lazy(() => import("./RazielCenter2029.jsx"));
 const ElsResearchActivity2029 = React.lazy(() => import("./ElsResearchActivity2029.jsx"));
 import ResearchCollections2029, { CollectionPicker2029 } from "../userCenter/ResearchCollections2029.jsx";
-import { PATH_AUTOSAVE_TEXT } from "../../lib/research/researchPathAutosave2029.js";
+import { PATH_AUTOSAVE_TEXT } from "../../lib/research/pathSaveText2029.js";
 
 // Native personal routes have one existing source. An unbuilt module never falls back to another product runtime.
 const PERSONAL_2029_MODULES = new Set(WRITER_PERSONAL_MODULES.map(([id]) => id));
@@ -98,7 +98,8 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
           </section>
         );
       })}
-      <ResearchCollections2029 research={research} onOpen={openRow}/>
+      <ResearchCollections2029 research={research} onOpen={openRow}
+        empty={<FrameState kind="empty" title="אין אוספים">כותבים שם ויוצרים את הראשון.</FrameState>}/>
     </div>
   );
 }

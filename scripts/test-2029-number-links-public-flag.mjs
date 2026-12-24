@@ -134,7 +134,7 @@ async function runMode(publicRelease) {
     // ── Life Journey: a private finding opens the number page, saves as a research path and returns exactly ─────────────────
     const journey = await load("/src/lib/research/lifeJourneyPersonContext.js");
     const context = await load("/src/lib/research/researchContext.js");
-    const pathRuntime = await load("/src/lib/research/researchPathRuntime.js");
+    const pathSave = await load("/src/lib/research/researchPathSave2029.js");
     check(`${label}: a Life Journey finding opens ${base}/73, saves as a path, restores and returns exactly; both spellings are valid receipts`, () => {
       const person = journey.buildLifeJourneyPersonContext(PERSON_REF);
       const findingId = "uf1:date_cross:gregorian%3A1990-02-15:private-input";
@@ -145,11 +145,11 @@ async function runMode(publicRelease) {
       assert.equal(journey.lifeJourneyViewFromContext(finding, PERSON_REF), "finding");
       for (const href of [`${base}/73`, "/2029/number/73", "/number/73"]) {
         const asSaved = context.normalizeResearchContext({ ...finding, subject: { ...finding.subject, href } });
-        const representation = pathRuntime.buildResearchPathRepresentation(asSaved);
+        const representation = pathSave.buildResearchPathRepresentation(asSaved);
         const receipt = { ok: true, path_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", revision_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
           revision_no: 1, access_scope: "private", representation, steps: [] };
         assert.equal(journey.isLifeJourneyPathReceipt(receipt, PERSON_REF), true, `${href} is a valid saved-path receipt`);
-        const restored = pathRuntime.contextFromResearchPathSnapshot(receipt);
+        const restored = pathSave.contextFromResearchPathSnapshot(receipt);
         assert.equal(restored.subject.href, href, "the saved address is restored exactly");
         assert.equal(restored.returnTo?.subject?.id, PERSON_REF, "the exact-return pointer to the Person is kept");
       }
@@ -161,7 +161,7 @@ async function runMode(publicRelease) {
       // one 308). The new spelling must behave exactly like the old one for every address, forged or not.
       const receiptFor = (href) => ({ ok: true, path_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", revision_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
         revision_no: 1, access_scope: "private", steps: [],
-        representation: pathRuntime.buildResearchPathRepresentation(context.normalizeResearchContext({ ...finding, subject: { ...finding.subject, href } })) });
+        representation: pathSave.buildResearchPathRepresentation(context.normalizeResearchContext({ ...finding, subject: { ...finding.subject, href } })) });
       for (const tail of ["73", "073", "0", "x", "73/", "73?x=1", ""]) {
         assert.equal(journey.isLifeJourneyPathReceipt(receiptFor(`/number/${tail}`), PERSON_REF),
           journey.isLifeJourneyPathReceipt(receiptFor(`/2029/number/${tail}`), PERSON_REF), `/number/${tail} behaves like /2029/number/${tail}`);

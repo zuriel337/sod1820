@@ -1,6 +1,5 @@
 // Autosave of a path the reader started (12.6). It decides WHEN to save and what may be said about it. The save itself stays
 // ResearchProvider.saveCurrentResearchPath -> fn_research_path_append_v1; there is no second store, queue or path here.
-// Not wired yet: ResearchProvider.jsx is held by another branch, see docs/reviews/research-context-337-20261223/README.md.
 import { journey2029StateFromContext } from "./journey2029Telemetry.js";
 import { researchPathOperationKey, researchPathStepKey } from "./researchPathRuntime.js";
 
@@ -9,14 +8,14 @@ const RETRY_MS = [15000, 60000, 300000];
 // A new attempt cannot help until the reader or the account changes, so there is none.
 const FINAL = new Set(["feature_locked", "authentication_required", "session_unavailable", "invalid_path_id", "save_required", "42501"]);
 
-export const PATH_AUTOSAVE_TEXT = Object.freeze({
-  idle: "", pending: "שינויים במסלול ממתינים לשמירה", saving: "שומר את המסלול…", saved: "המסלול נשמר בחשבון ✓",
-  waiting: "ממתין לסנכרון", stopped: "המסלול לא נשמר. אפשר לנסות שוב.",
-});
+// The life journey is private and separate: one trace of it anywhere in the path (root, a step, a person it was opened with) and
+// nothing is saved by itself. An explicit press on save stays what it was. "/journeys" is the public library, not this.
+const LIFE_JOURNEY = /lifeJourney|life_journey|person_life|\/journey(?![\w-])/;
 
 // Only steps the reader chose, in a path the reader started. Reading pages, or a path that ended, gives nothing to save.
 export function pathAutosaveWork(context) {
   const journey = context?.journey;
+  if (journey?.pendingSteps?.length && LIFE_JOURNEY.test(JSON.stringify([journey, context.dimensions?.journey2029Kind]))) return null;
   if (journey?.kind !== "research_path" || !journey.pendingSteps?.length || !journey2029StateFromContext(context)) return null;
   return JSON.stringify([journey.id || null, ...journey.pendingSteps.map(step => [step.step_index, researchPathStepKey(step)])]);
 }
@@ -63,4 +62,16 @@ export function createResearchPathAutosave({ read, save, online = () => true, on
     retry() { if (closed || busy) return undefined; cancel(timer); failures = 0; if (phase === "stopped") show("pending"); return run(); },
     close() { closed = true; cancel(timer); },
   };
+}
+
+// The provider's one call: follow the Context while the reader may save, and give back what stops it. slot.save is always the latest save.
+export function startResearchPathAutosave(runtime, slot, onChange) {
+  const auto = createResearchPathAutosave({ read: () => runtime.getSnapshot().context, save: options => slot.save(options),
+    online: () => globalThis.navigator?.onLine !== false, onChange });
+  const online = () => { if (auto.phase === "waiting") void auto.retry(); };
+  slot.retry = auto.retry;
+  const unfollow = runtime.subscribe(auto.changed);
+  globalThis.addEventListener?.("online", online);
+  auto.changed();
+  return () => { unfollow(); globalThis.removeEventListener?.("online", online); auto.close(); slot.retry = null; };
 }

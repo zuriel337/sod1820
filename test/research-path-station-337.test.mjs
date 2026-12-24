@@ -2,10 +2,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { normalizeResearchPathStep } from "../src/lib/research/researchContext.js";
-import {
-  buildResearchPathRepresentation, buildResearchPathStep, contextFromResearchPathSnapshot, contextFromResearchPathStep,
-  continueResearchPathContext, researchPathStepKey, researchPathStepsForSave, sameResearchPathStep,
-} from "../src/lib/research/researchPathRuntime.js";
+import { buildResearchPathStep, contextFromResearchPathStep, continueResearchPathContext, researchPathStepKey, sameResearchPathStep } from "../src/lib/research/researchPathRuntime.js";
+import { contextFromResearchPathSnapshot, buildResearchPathRepresentation, researchPathStepsForSave } from "../src/lib/research/researchPathSave2029.js";
 
 const at = (href, extra = {}) => ({ subject: { id: "424", type: "number", label: "424", href }, lens: "number",
   selection: { entityType: "number", entityId: "424", expression: "משיח בן דוד", method: "רגיל", methodVersion: "1" }, ...extra });

@@ -29,7 +29,7 @@ async function open({ refuse = false, syncStatus = "synced" } = {}) {
     assignCollection: (itemId, coll) => { const item = box.state.saved.find(row => row.id === itemId);
       return !refuse && !!item && commit(makeResearchOp("collection_assign", { entity_type: item.type, entity_ref: entityRef(item), coll_id: coll })); } });
   box.draw = () => React.act(async () => root.render(React.createElement(React.Fragment, null,
-    React.createElement(Collections, { research: research(), onOpen: item => opened.push(item.id) }),
+    React.createElement(Collections, { research: research(), onOpen: item => opened.push(item.id), empty: "אין אוספים" }),
     box.state.saved.map(item => React.createElement(Picker, { key: item.id, item, research: research() })))));
   box.type = async text => { const input = host.querySelector("input");
     await React.act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, text); input.dispatchEvent(new window.Event("input", { bubbles: true })); }); };
@@ -44,7 +44,7 @@ test("with no collections there is a name field and no empty choice beside the i
   const { host } = await open();
   assert.equal(host.querySelectorAll("select").length, 0);
   assert.equal(host.querySelector("button[type=submit]").disabled, true);
-  assert.match(host.textContent, /אין עדיין אוספים/);
+  assert.match(host.textContent, /אין אוספים/);
 });
 
 test("create, add, move out: the item stays saved and is in one collection", async () => {

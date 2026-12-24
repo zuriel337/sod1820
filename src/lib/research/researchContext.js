@@ -77,18 +77,17 @@ function normalizeSelection(value) {
 
 // The parts of a station that are kept by reference only: its fixed key, and how the reader came to it.
 // Neutral short refs; a display text or a bare position is not a key. A step without them keeps its exact older shape.
-const neutralRef = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value) ? value : null;
+const neutralRef = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value);
 
-function stationFields(value) {
-  const out = {};
-  for (const name of ["station_key", "transition", "tree_edge", "representation"]) {
-    const item = value[name];
-    if (name === "representation" && isObject(item)) {
-      const refs = Object.entries(item).filter(([key, ref]) => neutralRef(key) && neutralRef(ref)).slice(0, 8);
-      if (refs.length) out[name] = Object.fromEntries(refs);
-    } else if (neutralRef(item) && !(name === "station_key" && /^\d+$/.test(item))) out[name] = item;
-  }
-  return out;
+function stationFields({ station_key, transition, tree_edge, representation }) {
+  const parts = isObject(representation)
+    ? Object.entries(representation).filter((pair) => pair.every(neutralRef)).slice(0, 8) : [];
+  return {
+    ...(neutralRef(station_key) && !/^\d+$/.test(station_key) && { station_key }),
+    ...(neutralRef(transition) && { transition }),
+    ...(neutralRef(tree_edge) && { tree_edge }),
+    ...(parts.length ? { representation: Object.fromEntries(parts) } : neutralRef(representation) && { representation }),
+  };
 }
 
 // A pending step is a bounded navigation snapshot in the existing Context.

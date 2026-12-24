@@ -1,8 +1,10 @@
 // Package 12.6: autosave saves only a path the reader started, and says "saved" only after the server's receipt.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createResearchPathAutosave, pathAutosaveWork, PATH_AUTOSAVE_QUIET_MS, PATH_AUTOSAVE_TEXT } from "../src/lib/research/researchPathAutosave2029.js";
-import { continueResearchPathContext, researchPathStepsForSave } from "../src/lib/research/researchPathRuntime.js";
+import { createResearchPathAutosave, startResearchPathAutosave, pathAutosaveWork, PATH_AUTOSAVE_QUIET_MS } from "../src/lib/research/researchPathAutosave2029.js";
+import { PATH_AUTOSAVE_TEXT } from "../src/lib/research/pathSaveText2029.js";
+import { continueResearchPathContext } from "../src/lib/research/researchPathRuntime.js";
+import { researchPathStepsForSave } from "../src/lib/research/researchPathSave2029.js";
 
 const page = n => ({ subject: { id: String(n), type: "number", label: String(n), href: `/number/${n}` }, lens: "number" });
 const start = n => continueResearchPathContext(page(n), { surface: "number" }).context;
@@ -99,4 +101,39 @@ test("a closed controller neither saves nor reports", async () => {
   assert.equal(r.timers.size, 0);
   await r.auto.retry(); r.auto.changed();
   assert.equal(r.calls.length, 0);
+});
+
+test("a path that touched the life journey is never saved by itself", async () => {
+  const person = { subject: { id: "person:1", type: "person", label: "אדם", href: "/2029/journey" }, lens: "person",
+    dimensions: { lifeJourneyView: "finding", lifeJourneyPersonRef: "person:1" } };
+  const life = continueResearchPathContext(person, { kind: "person_life", surface: "life_journey_2029", href: "/2029/journey" }).context;
+  const joined = continueResearchPathContext({ ...start(1), ...person }, { surface: "life_journey_2029", href: "/2029/journey" }).context;
+  const from = continueResearchPathContext({ ...page(5), returnTo: { subject: person.subject, href: "/2029/journey", label: "אדם" } }, { surface: "number" }).context;
+  for (const [name, context] of Object.entries({ life, joined, from, after: add(life, 7) })) {
+    assert.ok(context.journey.pendingSteps.length, name);
+    const r = rig(context);
+    r.auto.changed(); assert.equal(r.timers.size, 0, name); assert.equal(pathAutosaveWork(context), null, name);
+    await r.auto.retry(); assert.equal(r.calls.length, 0, name);
+  }
+  // The public journeys library is an ordinary place.
+  assert.ok(pathAutosaveWork(continueResearchPathContext({ subject: { id: "1237", type: "topic", label: "1237", href: "/journeys/1237" }, lens: "topic" }, { surface: "journeys" }).context));
+});
+
+test("the provider's start follows the Context, uses the latest save, and stops completely", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const followers = new Set(), calls = [], phases = [], slot = { save: async () => calls.push("old") };
+  let context = page(1);
+  const runtime = { getSnapshot: () => ({ context }), subscribe: fn => { followers.add(fn); return () => followers.delete(fn); } };
+  const move = next => { context = next; followers.forEach(fn => fn()); };
+  const stop = startResearchPathAutosave(runtime, slot, phase => phases.push(phase));
+  move(page(2)); t.mock.timers.tick(PATH_AUTOSAVE_QUIET_MS);
+  assert.deepEqual(phases, [], "reading only");
+  slot.save = async options => { calls.push(options.chosenOnly); return { ok: true, path_id: id }; };
+  move(start(3)); assert.deepEqual(phases, ["pending"]);
+  t.mock.timers.tick(PATH_AUTOSAVE_QUIET_MS); await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(calls, [true]); assert.equal(phases.at(-1), "saved");
+  stop();
+  assert.equal(followers.size, 0); assert.equal(slot.retry, null);
+  move(start(4)); t.mock.timers.tick(PATH_AUTOSAVE_QUIET_MS);
+  assert.deepEqual(calls, [true]);
 });
