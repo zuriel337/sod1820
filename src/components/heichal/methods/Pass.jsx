@@ -1,13 +1,14 @@
 // A result does not end on its card: it opens in its method, joins a journey, or goes toward the world. The three ways are the same for every result.
 // The journey lives in this page only. A method is a station like a verse or a number, and it is run again before it is trusted.
+import { CANONICAL_SAYS } from "../../../lib/research/textMethods2029/canonical.js";
 import React, { createContext, useContext, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { to } from "../walk/frame.jsx";
-import { fmt } from "./model.js";
-import { METHODS } from "./study.js";
-import { candidateFinding } from "./handoff.js";
-import { methodStation, stationMethod } from "./station.js";
-import { FINDINGS, LEVELS } from "./findings.js";
+import { to } from "./address.js";
+import { fmt } from "../../../lib/research/textMethods2029/model.js";
+import { METHODS } from "../../../lib/research/textMethods2029/study.js";
+import { candidateFinding } from "../../../lib/research/textMethods2029/handoff.js";
+import { methodStation, stationMethod } from "../../../lib/research/textMethods2029/station.js";
+import { FINDINGS, LEVELS } from "../../../lib/research/textMethods2029/findings.js";
 const SITE = "https://sod1820.co.il", parse = go => { const { m, ...q } = Object.fromEntries(new URLSearchParams(go || "")); return { method: METHODS.find(x => x.id === m), q }; };
 
 export const JourneyDesk = createContext(null);
@@ -37,7 +38,7 @@ export function Journey() {
 const ORDER = ["stands", "exact", "candidate", "nothing"], LEAD = { stands: "עברו ביקורת מקריות ותיקון על כל מה שחיפשנו.", exact: "ספירה מדויקת, ומקום אחד או שניים שיוצאים מהכלל. ההסבר פתוח.", candidate: "מעניינים, אבל לא אושרו.", nothing: "נבדקו ונפלו. נשארים כאן כדי שלא נחפש אותם שוב." };
 const palaceAt = (f, p) => to("methods", new URLSearchParams({ v: "palace", on: f.with.join(","), at: p }).toString());
 export function Findings() {
-  return <div className="pa-findings"><h2>מה מצאו השיטות</h2><p className="mt-ask">סרקנו את כל התנ״ך ואת המשנה. חלק עמד, חלק נפל.</p>{ORDER.map(level => <section key={level} data-level={level}><h3>{LEVELS[level]}</h3><p>{LEAD[level]}</p><ul>{FINDINGS.filter(f => f.level === level).map(f => <li key={f.id}><h4>{f.title}</h4><p>{f.say}</p><p className="pa-mark">{[f.again && (f.again.startsWith("לא נכלל") ? "" : "שוחזר בנפרד"), f.known?.startsWith("לא מצאנו") ? "לא מצאנו אותו כתוב" : f.known?.startsWith("לא נבדק") ? "" : f.known ? "ידוע, כולו או חלקו" : ""].filter(Boolean).map(x => <span key={x}>{x}</span>)}</p>
-    <details><summary>איך נבדק</summary><p>{f.check}</p>{f.again && <p><b>שחזור עצמאי. </b>{f.again}</p>}{f.known && <p><b>מה ידוע. </b>{f.known}</p>}{f.places.length > 0 && f.with[0] !== "word" && <p className="pa-seen">{f.places.slice(0, 6).map(p => <Link key={p} to={palaceAt(f, p)}>{p}</Link>)}</p>}</details>
+  return <div className="pa-findings"><h2>מה מצאו השיטות</h2><p className="mt-ask">סרקנו את כל התנ״ך ואת המשנה. חלק עמד, חלק נפל. המספרים נספרו בלי סימני פרשה וכפלי קרי וכתיב. במקום שהנוסח הקנוני נותן מספר אחר, הוא כתוב תחת ״איך נבדק״.</p>{ORDER.map(level => <section key={level} data-level={level}><h3>{LEVELS[level]}</h3><p>{LEAD[level]}</p><ul>{FINDINGS.filter(f => f.level === level).map(f => <li key={f.id}><h4>{f.title}</h4><p>{f.say}</p><p className="pa-mark">{[f.again && (f.again.startsWith("לא נכלל") ? "" : "שוחזר בנפרד"), f.known?.startsWith("לא מצאנו") ? "לא מצאנו אותו כתוב" : f.known?.startsWith("לא נבדק") ? "" : f.known ? "ידוע, כולו או חלקו" : ""].filter(Boolean).map(x => <span key={x}>{x}</span>)}</p>
+    <details><summary>איך נבדק</summary><p>{f.check}</p>{f.again && <p><b>שחזור עצמאי. </b>{f.again}</p>}{f.known && <p><b>מה ידוע. </b>{f.known}</p>}{CANONICAL_SAYS[f.id] && <p><b>בנוסח הקנוני. </b>{CANONICAL_SAYS[f.id]}</p>}{f.places.length > 0 && f.with[0] !== "word" && <p className="pa-seen">{f.places.slice(0, 6).map(p => <Link key={p} to={palaceAt(f, p)}>{p}</Link>)}</p>}</details>
     <Actions title={f.title} say={f.say} go={f.go} place={f.places[0] || ""} number={f.number || 0} level={f.level} /></li>)}</ul></section>)}</div>;
 }

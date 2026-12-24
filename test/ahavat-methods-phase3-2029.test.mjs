@@ -9,6 +9,7 @@ import test from "node:test";
 registerHooks({ load(url, context, next) { return url.endsWith(".json") && url.startsWith("file:") ? { format: "module", shortCircuit: true, source: `export default ${readFileSync(new URL(url), "utf8")}` } : next(url, context); } });
 const at = name => import(new URL(`../scripts/royal-books/methods/${name}`, import.meta.url)), json = name => JSON.parse(readFileSync(new URL(`../scripts/royal-books/methods/${name}`, import.meta.url), "utf8"));
 const T = await at("tools.js"), { open, LIMIT } = await at("run-tool.mjs"), { readNumbers } = await at("numbers.js"), { METHODS } = await at("study.js"), { SOURCE } = await at("cards.js"), P3 = await at("phase3.mjs"), C = await at("clean-stream.mjs");
+const { secondReading } = await import("../src/lib/research/textMethods2029/tanakh.js");
 const SESSIONS = json("sessions.json"), RECORDS = json("records.json"), PHASE3 = json("phase3.json"), CLEAN = json("clean-stream.json");
 
 test("the tools carry every one of the sixteen methods, and say what each is not for", () => {
@@ -16,10 +17,11 @@ test("the tools carry every one of the sixteen methods, and say what each is not
   for (const t of T.definitions()) { assert.ok(t.title && t.description.length > 30, t.name); assert.deepEqual(Object.keys(t).sort(), ["description", "input_schema", "name", "title"]); }
   for (const t of T.TOOLS.filter(t => t.method)) assert.match(t.description, /לא מתאים: /, t.name);
 });
+// The four researches were done on the reading without paragraph marks. On the canonical text their answers may differ, and the page shows where.
 test("a run answers the same as it was recorded, except where the research found the tool at fault", async () => {
-  const other = []; assert.equal(SESSIONS.sessions.length, 4);
-  for (const s of SESSIONS.sessions) { assert.ok(s.runs.length <= LIMIT); for (const r of s.runs) { const now = await T.runTool(r.tool, r.args, open); if (!r.answer) { assert.ok(!now.answer, `${s.id} ${r.n}`); continue; } if (JSON.stringify(now.answer) !== JSON.stringify(r.answer)) other.push(`${s.id} ${r.n}`); } for (const a of s.after) assert.deepEqual((await T.runTool(a.tool, a.args, open)).answer, a.answer); }
-  assert.deepEqual(other, ["light 2", "light 3"]);
+  const second = async id => { const t = await open(id); return t && secondReading(t); }, other = [], marks = []; assert.equal(SESSIONS.sessions.length, 4);
+  for (const s of SESSIONS.sessions) { assert.ok(s.runs.length <= LIMIT); for (const r of s.runs) { const now = await T.runTool(r.tool, r.args, second); if (!r.answer) { assert.ok(!now.answer, `${s.id} ${r.n}`); continue; } if (JSON.stringify(now.answer) !== JSON.stringify(r.answer)) other.push(`${s.id} ${r.n}`); else if (JSON.stringify((await T.runTool(r.tool, r.args, open)).answer) !== JSON.stringify(r.answer)) marks.push(`${s.id} ${r.n}`); } for (const a of s.after) assert.deepEqual((await T.runTool(a.tool, a.args, second)).answer, a.answer); }
+  assert.deepEqual(other, ["light 2", "light 3"]); assert.deepEqual(marks, ["jonah 1", "jonah 3", "jonah 9", "wall 1", "wall 2", "wall 4", "wall 5", "wall 7"]);
 });
 test("no sentence of the researches carries a number that no run gave", () => {
   for (const s of SESSIONS.sessions) {

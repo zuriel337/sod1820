@@ -4,10 +4,11 @@
 //   node scripts/royal-books/build-review.mjs <out> [<leaves folder> [<shots folder>]]  a folder of static files that can be published as a private review
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, createServer, mergeConfig } from "vite";
-process.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW = "true";
+process.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW = "true"; process.env.VITE_ROYAL_METHODS_LAB = "owner-only";
 const { default: product } = await import("../../vite.config.js");
 const root = fileURLToPath(new URL("../../", import.meta.url)), here = p => resolve(root, "scripts/royal-books", p);
 const SEARCH = "מוזיאון מחקר לספרים עתיקים בעברית. היכל הספרים מציג שמונה ספרים כמדפים של עמודים שנדלקים לפי נושא, עם השורות כפי שנדפסו. ספר אהבת תורה נפתח כשתים־עשרה עדשות על אותיות התורה, התיבות והשמות, עם מסעות, ממצאים וצילום העמודים.";
@@ -23,9 +24,11 @@ const leaves = { name: "royal-books-leaf", enforce: "pre", resolveId: (id, from)
 const faces = { name: "royal-books-faces", generateBundle(_, bundle) { for (const item of Object.values(bundle)) for (const key of ["code", "source"]) if (typeof item[key] === "string" && /\.(css|js)$/.test(item.fileName)) item[key] = item[key].replace(/Noto Serif Hebrew,serif/g, "Noto Sans Hebrew,sans-serif").replace(/(["'`])serif\1/g, "$1sans-serif$1").replace(/(["'`(])\/brand\//g, item.fileName.endsWith(".css") ? "$1../brand/" : "$1./brand/"); } };
 // A review never talks to the live database: the address and the public key are taken out of the bundle.
 const apart = { name: "royal-books-apart", generateBundle(_, bundle) { for (const item of Object.values(bundle)) if (typeof item.code === "string") item.code = item.code.replace(/\b[a-z]{20}\.supabase\.co/g, "review.invalid").replace(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g, "review"); } };
+// The live review serves the packs of the laboratory from a temporary folder; the built review carries them as files.
+const packs = { name: "royal-books-packs", configureServer(server) { const folder = join(tmpdir(), "royal-methods-packs"); execFileSync(process.execPath, [here("methods/build-texts.mjs"), folder]); server.middlewares.use("/book-data/methods", (req, res, next) => { const file = join(folder, (req.url || "").split("?")[0].replace(/[^\w.-]/g, "")); if (!existsSync(file)) return next(); res.setHeader("content-type", "application/json"); return res.end(readFileSync(file)); }); } };
 const shared = { ...product, root, configFile: false, plugins: [paper, ...product.plugins.filter(p => p?.name !== "royal-product-assets")] };
 if (process.argv[2] === "--serve") {
-  const server = await createServer(mergeConfig(shared, { server: { port: Number(process.argv[3]) || 5201, host: "127.0.0.1", strictPort: true } }));
+  const server = await createServer(mergeConfig(shared, { plugins: [packs], server: { port: Number(process.argv[3]) || 5201, host: "127.0.0.1", strictPort: true } }));
   await server.listen(); console.log(`http://127.0.0.1:${server.config.server.port}/scripts/royal-books/index.html`);
 } else {
   const out = resolve(process.argv[2]);
@@ -34,7 +37,7 @@ if (process.argv[2] === "--serve") {
   const { output } = await run(), chunk = new Map(output.filter(o => o.type === "chunk").map(o => [o.fileName, o])), near = new Set();
   const take = (name, deep) => { const c = chunk.get(name); if (!c || near.has(name)) return; near.add(name); c.imports.forEach(n => take(n, false)); if (deep) c.dynamicImports.forEach(n => take(n, chunk.get(n)?.moduleIds.some(id => /books2029\/royal|(RoyalLibrary|RoyalBooks|AhavatRoyalBook|AhavatEntrance|AhavatPart|PublicServices)2029Page|royal-books/.test(id)))); };
   const first = [...chunk.values()].find(c => c.isEntry); take(first.fileName, false);
-  for (const c of chunk.values()) if (c.moduleIds.some(id => /books2029\/royal\/|products2029\/|(RoyalLibrary|RoyalBooks|AhavatRoyalBook|AhavatEntrance|AhavatPart|PublicServices)2029Page|royal-books\/(walk|gates|world|stages)\//.test(id))) take(c.fileName, false);
+  for (const c of chunk.values()) if (c.moduleIds.some(id => /books2029\/royal\/|products2029\/|(RoyalLibrary|RoyalBooks|AhavatRoyalBook|AhavatEntrance|AhavatPart|PublicServices)2029Page|royal-books\/(walk|gates|world|stages|hall)\/|heichal\/(methods|royal20)\//.test(id))) take(c.fileName, false);
   // These the frame opens by itself, right after the first paint (read from the requests of a real opening).
   const opens = /^(SystemFrame2029|Sod2029Shell|RoyalMotion2029|royalShellPreview2029|DiscoveryTicker2029|discoveryScenes2029|Footer2029|StayUpdatedCTA|DimensionFiveRow2029|WatchButton|auth|emailOtp|push|postsCatalog2029Projection|postSourceUpdates2029|worldDiscoveryStream|topicConvergence|sourceBundleProjection|worldGroupSource|systemFeed2029|homeFeaturedPost2029|postSemanticDesign2029|writerPersonal2029|measurementFamilies2029|module|razielViewMode2029|siteLinkRegistry|PersonalSaveButton2029|gpuCapability)$/;
   for (const c of chunk.values()) if (opens.test(c.name)) take(c.fileName, false);

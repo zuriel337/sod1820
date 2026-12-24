@@ -1,6 +1,6 @@
 // The palace in space, opened only on request. The drawing stays the first view, and the list under it reaches every lit chapter without 3D.
 import React, { useEffect, useRef, useState } from "react";
-import { detectWebGLSupport } from "../../../src/lib/spatial/gpuCapability.js";
+import { detectWebGLSupport } from "../../../lib/spatial/gpuCapability.js";
 import { createPalace } from "./palaceScene.js";
 export default function PalaceScene({ light, lit, both, at, pick }) {
   const host = useRef(null), palace = useRef(null), act = useRef(pick), [fault, setFault] = useState(() => !detectWebGLSupport()), [ready, setReady] = useState(false); act.current = pick;

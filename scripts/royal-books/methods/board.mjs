@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 // The board of the 929 chapters: where each of the six deep methods has something to say, in one line, with the address that opens the same run in the
 // laboratory. Everything is taken from the scans (deep.mjs, deep-join.mjs); nothing is judged again here. Writes board.json.
-//   node scripts/royal-books/methods/board.mjs
-import { writeFileSync } from "node:fs";
+//   node scripts/royal-books/methods/board.mjs                           the board of the canonical text
+//   METHODS_READING=clean node scripts/royal-books/methods/board.mjs     only `clean`: the chapters each method lights when the marks are read aside
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { TORAH, WRITINGS, inSet } from "./corpus.mjs";
+import { READING, TORAH, WRITINGS, inSet } from "./corpus.mjs";
 import { LETTERS, chronicles, closures, listsIn, numbersOf, oddOnes, boundedOdd, parallels, placedSwaps } from "./deep.mjs";
 import { breaks } from "./deep-join.mjs";
 import { compare, fmt, fold, numeral } from "./model.js";
@@ -29,5 +30,7 @@ for (const { p, r } of pairs.values()) { const say = (b, c) => `מקביל ל${b
 // Every word that Samuel and Kings write in one way and Chronicles in another, at a place where the sentences around it are the same.
 const swaps = new Map(); for (const s of [...placedSwaps(chronicles("דברי הימים א")), ...placedSwaps(chronicles("דברי הימים ב"))]) { const key = `${s.from} ${s.to}`; swaps.set(key, (swaps.get(key) || 0) + 1); }
 const book = b => [b.title, b.chapters.length, torah(b.title) ? 0 : WRITINGS.includes(b.title) ? 2 : 1], out = { books: list.map(book), layers, swaps: [...swaps].sort((a, b) => b[1] - a[1]).map(([k, n]) => [...k.split(" "), n]) };
-writeFileSync(fileURLToPath(new URL("board.json", import.meta.url)), `{"books":${JSON.stringify(out.books)},\n"layers":{\n${Object.entries(layers).map(([k, v]) => `"${k}":${JSON.stringify(v.sort((a, b) => a[0] - b[0] || a[1] - b[1]))}`).join(",\n")}},\n"swaps":${JSON.stringify(out.swaps)}}\n`);
+const file = fileURLToPath(new URL("../../../src/lib/research/textMethods2029/board.json", import.meta.url)), old = JSON.parse(readFileSync(file, "utf8")), begins = out.books.map((_, i) => out.books.slice(0, i).reduce((n, b) => n + b[1], 0));
+const sorted = Object.fromEntries(Object.entries(layers).map(([k, v]) => [k, v.sort((a, b) => a[0] - b[0] || a[1] - b[1])])), save = READING === "clean" ? { ...old, clean: Object.fromEntries(Object.entries(sorted).map(([k, v]) => [k, v.map(r => begins[r[0]] + r[1] - 1)])) } : { ...out, layers: sorted, clean: old.clean };
+writeFileSync(file, `{"books":${JSON.stringify(save.books)},\n"layers":{\n${Object.entries(save.layers).map(([k, v]) => `"${k}":${JSON.stringify(v)}`).join(",\n")}},\n"swaps":${JSON.stringify(save.swaps)},\n"clean":${JSON.stringify(save.clean)}}\n`);
 console.log(Object.fromEntries(Object.entries(layers).map(([k, v]) => [k, v.length])), "swaps", out.swaps.length, "chapters", out.books.reduce((n, b) => n + b[1], 0));

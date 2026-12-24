@@ -21,6 +21,7 @@
   "src/components/research/WorldConvergenceLens.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/components/research/WorldSourceDepth.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
   "src/data/ahavatTorahSecondReading2029.js": "מקור הקריאה השנייה של אהבת תורה, שממנו נבנים קובצי הנתונים (scripts/build-ahavat-census-2029.mjs). אינו נטען בדפדפן בכוונה. נשמר",
+  "src/lib/bookPassages2029.js": "קורא קטעי הספר למסעות. ממתין לחיבור במסעות באישור בעלים",
   "src/lib/aiProviderRouter.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
   "src/lib/experienceCapabilities.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
   "src/lib/followSubject.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",

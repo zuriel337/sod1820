@@ -10,6 +10,8 @@ const here = name => fileURLToPath(new URL(name, import.meta.url)), read = name 
 export const TORAH = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים"];
 export const WRITINGS = ["תהלים", "משלי", "איוב", "שיר השירים", "רות", "איכה", "קהלת", "אסתר", "דניאל", "עזרא", "נחמיה", "דברי הימים א", "דברי הימים ב"];
 export const decode = word => [...word].map(c => ALPHABET[c.charCodeAt(0) - 97]).join("");
+/** Which reading of the Prophets and Writings a run stands on: the canonical text, or (only when it is asked for by name) the same words without marks and doubled readings. */
+export const READING = process.env.METHODS_READING === "clean" ? "clean" : "canonical";
 const plain = text => text.replace(/<[^>]*>/g, " ").replace(/[֑-ׇ]/g, "").replace(/[^א-ת]+/g, " ").trim().split(" ").filter(Boolean);
 let kept;
 // A book is { title, set, chapters: [[words of a verse], …][] }.
@@ -17,7 +19,7 @@ export function books() {
   if (kept) return kept;
   const room = openTorah(read("ahavat-torah.torah-words.txt"), JSON.parse(read("ahavat-torah.census.json"))), list = TORAH.map(title => ({ title, set: "A", chapters: [] }));
   room.verses.forEach((words, v) => { const [b, c] = room.refs[v]; (list[b].chapters[c - 1] ??= []).push(words); });
-  for (const title of NAKH) { const { chapters, verses } = nakhText(title); let at = 0; list.push({ title, set: WRITINGS.includes(title) ? "B" : "A", chapters: chapters.map(n => verses.slice(at, at += n)) }); }
+  for (const title of NAKH) { const { chapters, verses, aside } = nakhText(title, READING); let at = 0; list.push({ title, set: WRITINGS.includes(title) ? "B" : "A", chapters: chapters.map(n => verses.slice(at, at += n)), aside }); }
   const pack = gunzipSync(readFileSync(here("mishnah-romm-1913.txt.gz"))).toString("utf8");
   for (const part of pack.split("\n\n\n")) { const [title, ...rest] = part.split("\n\n"); list.push({ title, set: "C", chapters: rest.map(ch => ch.split("\n").map(line => line.split(" ").map(decode))) }); }
   return kept = list;

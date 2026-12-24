@@ -8,9 +8,10 @@ import * as M from "../scripts/royal-books/methods/model.js";
 import { ELSEWHERE, GROUPS, METHODS, STATES } from "../scripts/royal-books/methods/study.js";
 import { NAKH, encode, nakhText } from "../scripts/royal-books/methods/build-texts.mjs";
 import { experiments } from "../scripts/royal-books/methods/experiments.mjs";
+import { secondReading } from "../src/lib/research/textMethods2029/tanakh.js";
 import { findingOf, stationsOf } from "../scripts/royal-books/methods/handoff.js";
 
-const read = name => readFileSync(new URL(`../public/book-data/${name}`, import.meta.url), "utf8"), here = name => readFileSync(new URL(`../scripts/royal-books/methods/${name}`, import.meta.url), "utf8");
+const read = name => readFileSync(new URL(`../public/book-data/${name}`, import.meta.url), "utf8");
 const torah = M.torahText(openTorah(read("ahavat-torah.torah-words.txt"), JSON.parse(read("ahavat-torah.census.json")))), all = M.scopeOf(torah);
 const open = title => { const b = nakhText(title); return M.packText({ title, chapters: b.chapters, text: b.verses.map(v => v.map(encode).join(" ")).join("\n") }); };
 
@@ -37,11 +38,12 @@ test("the author's other numbers come back from the same text", () => {
   assert.deepEqual(M.absence(torah, P("במדבר לג, א–מט")).missing.map(r => r.letter), ["ז"]);
   assert.equal(M.census(torah, P("במדבר א, כ–מג"), 603550).gap, 0);
 });
-test("the Prophets and Writings are the site's own text, without paragraph marks and doubled readings", () => {
+test("the Prophets and Writings are the canonical text letter for letter, and its paragraph marks leave only in the second reading", async () => {
+  const { open: packed } = await import("../scripts/royal-books/methods/run-tool.mjs");
   const words = NAKH.reduce((n, t) => n + nakhText(t).verses.reduce((k, v) => k + v.length, 0), 0);
-  assert.equal(words, 225454);
+  assert.equal(words, 230040);
   assert.equal(nakhText("תהלים").verses.length, 2527);
-  for (const t of ["ישעיהו", "איוב"]) assert.ok(!nakhText(t).verses.flat().some(w => w === "פ" || w === "ס"), t);
+  for (const t of ["ישעיהו", "איוב"]) { const text = await packed(t); const marks = text => text.verses.flat().filter(w => w === "פ" || w === "ס").length; assert.ok(marks(text) > 0, t); assert.equal(marks(secondReading(text)), 0, t); }
 });
 test("the methods run on a text the author did not use, and on one the reader pastes", () => {
   const amos = open("עמוס"), s = M.passage(amos, "א ג – ב טז"), f = M.formula(amos, s, "כה אמר יהוה"), fire = f.words.find(w => w.word === "אש");
@@ -53,7 +55,7 @@ test("the methods run on a text the author did not use, and on one the reader pa
 });
 test("every experiment on the page is what the code gives now, and the negative ones stay", () => {
   const now = experiments();
-  assert.deepEqual(JSON.parse(here("experiments.json")), JSON.parse(JSON.stringify(now)), "run node scripts/royal-books/methods/experiments.mjs");
+  assert.deepEqual(JSON.parse(readFileSync(new URL("../src/lib/research/textMethods2029/experiments.json", import.meta.url), "utf8")), JSON.parse(JSON.stringify(now)), "run node scripts/royal-books/methods/experiments.mjs");
   for (const id of ["nth", "span", "building"]) assert.ok(now.rows.some(r => r.method === id && r.verdict === "chance"), id);
   for (const m of METHODS) assert.ok(now.rows.some(r => r.method === m.id), `${m.id} was never tried on a new example`);
 });
@@ -63,7 +65,7 @@ test("each method says what it is, where it comes from and where it would be wri
   for (const m of METHODS) {
     for (const k of ["title", "ask", "page", "kind", "did", "needs", "does", "gives", "limit", "parallel", "home"]) assert.ok(m[k], `${m.id}.${k}`);
     assert.ok(STATES[m.state] && m.sheet >= 1 && m.sheet <= 100 && m.book.length && m.fresh.length, m.id);
-    assert.ok(new RegExp(`\\n  ${m.id}\\(`).test(here("runs.jsx")), `${m.id} has no run`);
+    assert.ok(new RegExp(`\\n  ${m.id}\\(`).test(readFileSync(new URL("../src/components/heichal/methods/runs.jsx", import.meta.url), "utf8")), `${m.id} has no run`);
     assert.ok(!/gematria_methods|type=rule/.test(m.home), m.id);
   }
   assert.ok(ELSEWHERE.length >= 5);
@@ -79,7 +81,7 @@ test("a result travels only in the shapes the product has: known stations, and a
   assert.equal(f.verification.verification_state, "not_tested");
 });
 test("the laboratory saves nothing, and a pasted text never reaches the address or the network", () => {
-  const files = ["Methods.jsx", "runs.jsx", "uses.jsx", "handoff.js", "model.js", "study.js"].map(here).join("\n");
+  const files = [...["MethodsLab2029.jsx", "Topic.jsx", "Entrance.jsx", "useResearch.js", "runs.jsx", "uses.jsx"].map(f => `components/heichal/methods/${f}`), ...["handoff.js", "model.js", "study.js", "topic.js", "executor.js"].map(f => `lib/research/textMethods2029/${f}`)].map(f => readFileSync(new URL(`../src/${f}`, import.meta.url), "utf8")).join("\n");
   assert.ok(!/localStorage|sessionStorage|supabase|\.insert\(|\.upsert\(|method:\s*"POST"/i.test(files));
   assert.ok(!/put\(\{[^}]*\bown\b/.test(files) && !/fetch\([^)]*own/.test(files));
 });

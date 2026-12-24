@@ -1,8 +1,8 @@
 // The same run, as each of the five surfaces would use it. They take a finished result; none of them counts again.
 // The journey step and the world envelope are made by the product's own functions, so what is shown is what those surfaces would really receive.
 import React, { useMemo, useState } from "react";
-import * as M from "./model.js";
-import { findingOf, stationsOf, uniq } from "./handoff.js";
+import * as M from "../../../lib/research/textMethods2029/model.js";
+import { findingOf, stationsOf, uniq } from "../../../lib/research/textMethods2029/handoff.js";
 import { Verse } from "./runs.jsx";
 
 const hide = t => String(t).replace(/יהוה/g, "ידו״ד");

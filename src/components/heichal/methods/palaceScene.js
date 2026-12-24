@@ -1,8 +1,8 @@
 // The palace of 929 windows in space: the same plan as the drawing, as three terraces of stone under one light. Lit windows shine from inside.
 import * as THREE from "three";
-import grainArt from "../../../src/components/books2029/royal/walk/art/wall.webp";
-import { LAMPS, airOf, canvasOf, clamp, lit, masonry, pictureOf, raw, release, sheet } from "../walk/matter.js";
-import { SIZE, plan } from "./palace.js";
+import grainArt from "../../books2029/royal/walk/art/wall.webp";
+import { LAMPS, airOf, canvasOf, clamp, lit, masonry, pictureOf, raw, release, sheet } from "../../books2029/royal/walk/matter.js";
+import { SIZE, plan } from "../../../lib/research/textMethods2029/palace.js";
 const TONE = {
   dark: { sky: ["#070b2b", "#1a2a7c", "#4a3f86"], stone: "#8a86c4", glass: "#141c55", lit: "#e9a848", both: "#fff0c2", glow: "#ffbd5e", star: .9 },
   parchment: { sky: ["#c79a52", "#e6c585", "#f6e2b4"], stone: "#fff0cc", glass: "#6b4a20", lit: "#ffd37a", both: "#ff7a00", glow: "#ff9a2e", star: 0 },

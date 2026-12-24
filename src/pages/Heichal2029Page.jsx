@@ -458,6 +458,8 @@ import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Hall20 from "../components/heichal/royal20/Hall.jsx";
 import {allRooms as rooms20} from "../components/heichal/royal20/map.js";
 import {activityFor,labOpen,roomHref,hallBase,wingHref} from "../components/heichal/royal20/destinations.js";
+// The same private switch as textMethods2029/gate.js, written in place: only this form leaves the files of the laboratory out of the product.
+const MethodsLab = import.meta.env.VITE_ROYAL_METHODS_LAB === "owner-only" && import.meta.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW === "true" ? React.lazy(() => import("../components/heichal/methods/MethodsLab2029.jsx")) : null;
 export function RoyalHeichalPreview({canonical=false}) {
   const v20=OWNER_HALL || canonical;
   const frame = React.useRef(null);
@@ -597,6 +599,7 @@ export function RoyalHeichalPreview({canonical=false}) {
   },[lab,entryKey,view,sourceEntry]);
   const total=ready ? selection?.resultValue : null;
 
+  if (MethodsLab && v20 && id20 === "methods") return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את שיטות המחקר" />}><MethodsLab /></React.Suspense>;
   if (lab) return <section className="r29 hall-lab" aria-label={labTitle}>
     {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
     {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}

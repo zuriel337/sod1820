@@ -1,6 +1,7 @@
 import {allRooms, wings,matchRooms,available,partial} from "./map.js"
 import {live,openLabs} from "./live.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
+import {METHODS_LAB} from "../../../lib/research/textMethods2029/gate.js"
 import {isHeichalWorkspacePath} from "../../../lib/publicReadingRelease2029.js"
 
 // A private tour may stay on its own entry. An admitted visit never leaves
@@ -14,7 +15,8 @@ export const labHref=(id,base=gate)=>destination(base,"lab",id)
 
 // The public artifact carries the derived document of the open labs only. A room
 // outside that list keeps its own status. Never advertise an absent executable.
-export const labOpen=id=>OWNER_HALL || openLabs.has(id)
+// The room of the methods has no document of its own: it is a page of the product, and it exists only in the private review.
+export const labOpen=id=>OWNER_HALL || openLabs.has(id) || METHODS_LAB && id==="methods"
 export const roomLive=r=>OWNER_HALL ? null : live[r.id] || null
 export const roomStatus=r=>roomLive(r)||r.action==="site"||!OWNER_HALL&&openLabs.has(r.id) ? available : !OWNER_HALL && activityFor(r.id) ? partial : r.status
 export const wingOf=r=>wings.find(w=>w.items.includes(r))

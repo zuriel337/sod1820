@@ -44,7 +44,7 @@ test("a finding says how it stands, and what fell stays on the page", () => {
   assert.equal(JOIN.C1b.A.seen, 44); assert.ok(LOCAL.C8.p <= .001 && JOIN.C7.p === 1);
 });
 test("the palace has a window for every chapter and one plan for the drawing and the space", () => {
-  assert.equal(P.BOOKS.reduce((n, b) => n + b.chapters, 0), P.SIZE); assert.ok(TANAKH.list.every(c => c.length)); assert.equal(TANAKH.words, 305432);
+  assert.equal(P.BOOKS.reduce((n, b) => n + b.chapters, 0), P.SIZE); assert.ok(TANAKH.list.every(c => c.length)); assert.equal(TANAKH.words, 310018);
   for (let i = 0; i < P.SIZE; i++) assert.equal(P.placeOf(P.chapterOf(i).name), i);
   for (const wide of [true, false]) { const p = P.plan(wide); assert.equal(new Set(p.spots.map(s => s.map(x => x.toFixed(2)).join())).size, P.SIZE); assert.ok(p.spots.every(([x, y]) => x > 0 && x < p.W && y > 0 && y < p.H)); }
   for (const [id] of P.LIGHTS) for (const [, x] of P.lightsOf(id)) { assert.ok(x.says.length && METHODS.some(m => m.id === new URLSearchParams(x.go).get("m"))); }
@@ -59,8 +59,10 @@ test("every light and every finding opens the run it speaks of", async () => {
 });
 test("a meeting of methods is held against every meeting that could have been chosen", () => {
   assert.deepEqual([P.waysOf(2), P.waysOf(3), P.waysOf(1, 1), P.waysOf(1, 4)], [15, 20, 6, 24]);
-  const ids = P.LIGHTS.map(l => l[0]); let least = 1; for (const a of ids) for (const b of ids) if (a < b) least = Math.min(least, P.meeting([[...P.lightsOf(a).keys()], [...P.lightsOf(b).keys()]]).p * P.waysOf(2));
-  assert.ok(least > .05, `no pair of methods stands after the correction, and the page says so (${least})`);
+  const ids = P.LIGHTS.map(l => l[0]); let least = 1; const p = (light, a, b) => P.meeting([light(a), light(b)]).p * P.waysOf(2), lit = id => [...P.lightsOf(id).keys()];
+  // A pair stands only when it stands in both readings: with the paragraph marks of the canonical text, and without them.
+  for (const a of ids) for (const b of ids) if (a < b) least = Math.min(least, Math.max(p(lit, a, b), p(P.cleanLights, a, b)));
+  assert.ok(least > .05, `no pair of methods stands in both readings after the correction, and the page says so (${least})`);
   assert.equal(P.meeting([[1, 2, 3], [1, 2, 3]]).where.length, 3); assert.ok(P.meeting([[5], [900]]).p > .9);
 });
 test("one word is asked of every method, and a refusal is an answer", () => {

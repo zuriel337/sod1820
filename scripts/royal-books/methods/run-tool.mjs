@@ -4,7 +4,7 @@
 //   node scripts/royal-books/methods/run-tool.mjs <log.json> <tool> '<arguments as JSON>'   one run, added to the log (at most 12)
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { books, inSet } from "./corpus.mjs";
+import { READING, books, inSet } from "./corpus.mjs";
 import { openTorah } from "../../../src/components/books2029/royal/torahRoom2029.js";
 import * as M from "./model.js";
 import { definitions, joined, runTool } from "./tools.js";
@@ -14,7 +14,7 @@ export async function open(title) {
   if (!kept.has(title)) {
     if (title === "torah") kept.set(title, M.torahText(openTorah(read("ahavat-torah.torah-words.txt"), JSON.parse(read("ahavat-torah.census.json")))));
     else if (title === "tanakh") kept.set(title, joined(await Promise.all(["torah", ...[...inSet("A").slice(5), ...inSet("B")].map(b => b.title)].map(open))));
-    else { const b = books().find(x => x.title === title && !inSet("A").slice(0, 5).includes(x)); if (!b) return null; let from = 0; const units = b.chapters.map((c, i) => { const u = { name: `פרק ${M.numeral(i + 1)}`, from }; from += c.length; return u; }), t = M.openText({ id: title, title, unit: "פרק", units, verses: b.chapters.flat(), note: b.set === "C" ? "משנה, דפוס וילנא תרע״ג" : "טקסט האתר, בלי סימני פרשה וכפלי קרי", label: v => `${title} ${M.numeral(t.parashaOf[v] + 1)}, ${M.numeral(v - units[t.parashaOf[v]].from + 1)}` }); kept.set(title, t); }
+    else { const b = books().find(x => x.title === title && !inSet("A").slice(0, 5).includes(x)); if (!b) return null; let from = 0; const units = b.chapters.map((c, i) => { const u = { name: `פרק ${M.numeral(i + 1)}`, from }; from += c.length; return u; }), t = M.openText({ id: title, title, unit: "פרק", units, verses: b.chapters.flat(), note: b.set === "C" ? "משנה, דפוס וילנא תרע״ג" : READING === "clean" ? "בלי סימני פרשה וכפלי קרי וכתיב" : "הנוסח הקנוני של האתר", label: v => `${title} ${M.numeral(t.parashaOf[v] + 1)}, ${M.numeral(v - units[t.parashaOf[v]].from + 1)}` }); kept.set(title, Object.assign(t, b.aside && READING === "canonical" && { aside: b.aside })); }
   } return kept.get(title);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -1,8 +1,8 @@
 // One run of one method: the choices the reader makes, the picture of the result, and the words every other surface may take from it.
 // run = { n, big, what, say, check, not, strength: "count" | "beyond" | "usual", places: [verse], number, note }
 import React, { useMemo, useState } from "react";
-import { COUNT_RULES } from "../../../src/components/books2029/royal/torahRoom2029.js";
-import * as M from "./model.js";
+import { COUNT_RULES } from "../../books2029/royal/torahRoom2029.js";
+import * as M from "../../../lib/research/textMethods2029/model.js";
 
 const fmt = M.fmt, RULES = COUNT_RULES.map(r => [r.id, r.label]), hide = s => s.replace(/יהוה/g, "ידו״ד"), pct = x => (x < .001 ? "פחות מ־0.1%" : `${+(x * 100).toFixed(x < .1 ? 1 : 0)}%`);
 const inPct = x => (x < .001 ? "בפחות מ־0.1%" : `ב־${pct(x)}`);

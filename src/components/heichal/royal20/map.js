@@ -1,6 +1,7 @@
 // A presentation projection only. An action points at an existing preview handler, never a feature flag.
 import {families} from './plan.js'
 import capabilities from './capabilities.json'
+import {METHODS_LAB} from '../../../lib/research/textMethods2029/gate.js'
 export const available='זמין',partial='בבנייה',future='בקרוב'
 function room(id,title,icon,status,summary,parts,action='',cta='',extra=[]){
  return {id,title,icon,status,summary,parts,action,cta,extra}
@@ -22,7 +23,9 @@ export const wings=[
  lab('mirrors','שפות והיכל המראות','world',future,'הכתיב המקורי נשמר לצד התעתיק. לכל שפה שיטה כשירה משלה.',
  ['עברית ואנגלית','גשרי שפה ותעתיק','מראה, כיוון והמרה','מנסרת שפות','פירוק והרכבת מילים','שבילי שפה']),
  lab('cipher','מעבדת הצופן','els',partial,'אפשר לעיין בממצא אחד. חיפוש במטריצה ופענוח מונחה בהיכל עדיין בבנייה.',
- ['מגלתאסתר · דילוג 424'],'cipher','קריאת הממצא',['מטריצה וקואורדינטות מקור','סימון רצף וחתכים','חיפוש בשני הכיוונים','השוואת מטריצות ומתכונים','פענוח מונחה ובדיקת נדירות'])
+ ['מגלתאסתר · דילוג 424'],'cipher','קריאת הממצא',['מטריצה וקואורדינטות מקור','סימון רצף וחתכים','חיפוש בשני הכיוונים','השוואת מטריצות ומתכונים','פענוח מונחה ובדיקת נדירות']),
+ ...(METHODS_LAB?[lab('methods','שיטות המחקר','study',available,'נותנים נושא, בוחרים שיטות מתוך ״אהבת תורה״, ורואים מה יצא ואיך זה נבדק.',
+ ['נושא חופשי: מילה, ביטוי, פרק או מספר','16 שיטות, לבד או בשרשרת','ארמון של 929 חלונות','שבעה שלבי אימות','מה נמצא, וגם מה שלא','כרטיס לכל שיטה'],'methods','פתיחת המעבדה')]:[]),
  ]},
  {id:'sources',title:'שערי המקורות',icon:'books',hint:'תנ״ך, ספרים ומחקרי צבי',items:[
  room('tanakh','התנ״ך','books',available,'בחירת פסוק או טווח, חיפוש והמשך למחקר באותיות ובמבנים.',['ספרים, פרקים ופסוקים','חיפוש ביטוי, ערך וחתך'],'tanakh','פתיחת התנ״ך'),

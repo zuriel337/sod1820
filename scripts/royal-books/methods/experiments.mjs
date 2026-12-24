@@ -44,4 +44,4 @@ export function experiments() {
   { const w = M.ways(torah, "verses", 1820); put("building", "כמה דרכים יש אל 1,820", "chance", `${f(Math.round(w.ways / 1e9))} מיליארד בחירות של פרשות מגיעות ל־1,820 פסוקים.`, `למספר שכן: ${f(Math.round(w.usual / 1e9))} מיליארד. אין ל־1,820 שום יתרון.`); }
   return { version: M.VERSION, texts: "התורה: טקסט האתר. נביאים וכתובים: אותו טקסט, בלי סימני פרשה וכפלי קרי.", rows };
 }
-if (process.argv[1] === fileURLToPath(import.meta.url)) { const out = experiments(); writeFileSync(fileURLToPath(new URL("experiments.json", import.meta.url)), `${JSON.stringify(out, null, 1)}\n`); for (const r of out.rows) console.log(r.method, "|", r.title, "|", r.verdict, "|", r.found, "|", r.chance); }
+if (process.argv[1] === fileURLToPath(import.meta.url)) { const out = experiments(); writeFileSync(fileURLToPath(new URL("../../../src/lib/research/textMethods2029/experiments.json", import.meta.url)), `${JSON.stringify(out, null, 1)}\n`); for (const r of out.rows) console.log(r.method, "|", r.title, "|", r.verdict, "|", r.found, "|", r.chance); }
