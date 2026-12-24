@@ -795,7 +795,7 @@ jobs:
           node -e "require('@playwright/test').chromium.launch().then((b) => b.close())" || npx playwright install-deps chromium
         if: steps.select.outputs.heavy == 'true'
       - name: Sign-in acceptance in a real browser
-        run: node --test test/auth-browser-acceptance-2029.browser.mjs test/auth-storage-browser-2029.browser.mjs test/auth-lazy-2029.browser.mjs test/research-reading-admission-2029.browser.mjs test/guest-keep-337.browser.mjs
+        run: node --test test/auth-browser-acceptance-2029.browser.mjs test/auth-storage-browser-2029.browser.mjs test/auth-lazy-2029.browser.mjs test/research-reading-admission-2029.browser.mjs test/guest-keep-337.browser.mjs test/soft-offer-337.browser.mjs
         env:
           AUTH_EVIDENCE_DIR: ${{ runner.temp }}/auth-evidence
         if: steps.select.outputs.heavy == 'true'
