@@ -140,3 +140,22 @@
 .t6[data-community-mode="stream-live"] .t6-bar{position:sticky;inset-block-start:108px;z-index:20;padding-block:4px;background:linear-gradient(to bottom,var(--rt-deep) 70%,transparent)}
 
 @media (max-width:720px){.sod29-t6-entry{inset-block-start:64px}}
+
+/* The royal stream's own media look (337): square, whole pictures. Scoped to the stream so the classic chat keeps its own rules untouched (ZURIEL, 24.12.2026). */
+.t6 .sod29-community-video-card{border:1px solid var(--s29-line-strong);border-radius:0;overflow:hidden;background:var(--s29-panel-soft)}
+.t6 .sod29-community-video-cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.t6 .sod29-community-attachment-image{display:block;width:min(100%,520px);overflow:hidden;border:1px solid var(--s29-line);border-radius:0;background:var(--s29-panel-soft)}
+.t6 .sod29-community-media-item{display:block;min-width:0;max-width:100%;padding:0;border:1px solid var(--s29-line);border-radius:0;overflow:hidden;background:var(--s29-panel-soft);cursor:zoom-in;line-height:0}
+.t6 .sod29-community-video-card video{display:block;width:100%;max-height:520px;border-radius:0}
+.t6 .sod29-community--full .sod29-community-video-card,.t6 .sod29-community--full .sod29-community-link-card{border-radius:0}
+.t6 .sod29-community-attachment-list .sod29-community-draft-image{display:grid;gap:0;width:min(400px,100%);padding:0;overflow:hidden;border-radius:0}
+.t6 .sod29-community-link-og-image{display:block;width:100%;max-height:220px;object-fit:contain;background:var(--s29-panel)}
+
+/* The two community areas of the menu, each with its mark (337, 24.12.2026): quiet chips, a mark only where something new came in. */
+.t6 .t6-menu{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px;max-inline-size:100%}
+.t6 .t6-menu-item{text-decoration:none;padding-inline:14px}
+.t6 .t6-mark{margin-inline-start:2px;min-inline-size:22px;justify-content:center;box-shadow:none}
+@media (max-width:720px){
+  .t6 .t6-menu{display:flex;flex-wrap:nowrap;inline-size:100%;gap:6px}
+  .t6 .t6-menu-item{flex:1 1 0;min-inline-size:0;justify-content:center;padding-inline:8px;font-size:.95rem}
+}

@@ -119,8 +119,15 @@ export function byDay6(units, dayKey) {
   }
   return out;
 }
+// The writers rail. Those who write only through the community's other doors (mail, groups, channels: the people who bring us information) come first, by how much
+// they wrote; the people who also write in the regular chat follow (ZURIEL, 24.12.2026). `chat` says which group a writer is in.
 export const writersOf6 = units => {
-  const m = new Map();
-  for (const u of units) for (const x of u.msgs) { const w = x.msg; if (!w.writer) continue; const k = w.slug || w.writer; const r = m.get(k) || { key: k, name: w.writer, n: 0 }; r.n += 1; m.set(k, r); }
-  return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "he"));
+  const m = new Map(), chatNames = new Set();
+  for (const u of units) for (const x of u.msgs) {
+    const w = x.msg; if (!w.writer) continue;
+    const k = w.slug || w.writer; const r = m.get(k) || { key: k, name: w.writer, n: 0, chat: false };
+    r.n += 1; if (w.source === "chat") { r.chat = true; chatNames.add(w.writer); } m.set(k, r);
+  }
+  for (const r of m.values()) if (chatNames.has(r.name)) r.chat = true;
+  return [...m.values()].sort((a, b) => Number(a.chat) - Number(b.chat) || b.n - a.n || a.name.localeCompare(b.name, "he"));
 };

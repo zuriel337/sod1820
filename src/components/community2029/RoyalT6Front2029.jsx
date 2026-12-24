@@ -6,10 +6,12 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { applySeo } from "../../lib/seo.js";
 import { dayKey, dayLabel } from "../../lib/community/communityRoyal2029.js";
 import { showSitePublications } from "../../lib/community/siteVsCommunity2029.js";
-import { saveReturn, readReturn, targetHref, communityHrefOf, returnStore } from "../../lib/community/communityRoyalTour6Return.js";
+import { saveReturn, readReturn, communityHrefOf, returnStore } from "../../lib/community/communityRoyalTour6Return.js";
 import { publicSpeakerName } from "../../lib/publicIdentity.js";
 import { MODES6, DEFAULT_MODE6, isMode6, ROOMS6, isRoom6, PAGE6, buildUnits, byDay6, streamWindow6, writersOf6 } from "../../lib/community/communityRoyalTour6.js";
+import { newestByArea, readSeen, writeSeen, unseenCounts, markSeen, firstVisit, seenStore } from "../../lib/community/communityRoyalTour6Seen.js";
 import { Msg6, ThreadHead6 } from "./RoyalT6Parts2029.jsx";
+import Menu6 from "./RoyalT6Menu2029.jsx";
 import Thread6 from "./RoyalT6Thread2029.jsx";
 import { Reply6Context, ReplyHost6 } from "./RoyalT6Reply2029.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
@@ -75,6 +77,21 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
 
   const units = useMemo(() => buildUnits(showSite ? messages : messages.filter(m => m.kind !== "site")), [messages, showSite]);
   const writers = useMemo(() => writersOf6(units), [units]);
+  // The marks of the two areas: what came in since the reader last looked. The seen times live in this device's storage; the first visit marks nothing.
+  const visible = useMemo(() => (showSite ? messages : messages.filter(m => m.kind !== "site")), [messages, showSite]);
+  const newest = useMemo(() => newestByArea(visible), [visible]);
+  const [seen, setSeen] = useState(() => readSeen(seenStore()));
+  useEffect(() => { if (status !== "ready" || seen || (newest.chat == null && newest.remez == null)) return; const first = firstVisit(newest); writeSeen(seenStore(), first); setSeen(first); }, [status, seen, newest]);
+  const marks = useMemo(() => unseenCounts(visible, seen, { hasMore }), [visible, seen, hasMore]);
+  const looked = useCallback(areas => setSeen(cur => { const next = markSeen(cur, newest, areas); writeSeen(seenStore(), next); return next; }), [newest]);
+  // Leaving the page counts as having looked at the stream; the chat's mark stays until its entry is opened.
+  const newestRef = useRef(newest); newestRef.current = newest;
+  useEffect(() => {
+    const keep = () => { const cur = readSeen(seenStore()); if (cur) writeSeen(seenStore(), markSeen(cur, newestRef.current, ["remez"])); };
+    const hide = () => { if (document.visibilityState === "hidden") keep(); };
+    document.addEventListener("visibilitychange", hide); window.addEventListener("pagehide", keep);
+    return () => { document.removeEventListener("visibilitychange", hide); window.removeEventListener("pagehide", keep); keep(); };
+  }, []);
   const list = useMemo(() => (who ? units.filter(u => u.msgs.some(x => x.msg.writer === who)) : units), [units, who]);
   const days = useMemo(() => byDay6(list.slice(0, shown), dayKey), [list, shown]);
   const threadId = params.get("thread");
@@ -139,7 +156,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
       {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
         {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
       </nav>}
-      {classic && <Link className="t6-classic" to={targetHref(returnStore(), "classic")} onClick={leave}>לצ׳אט הקלאסי: חיפוש, לייקים ועמודי כותבים</Link>}
+      {classic && <Menu6 marks={marks} onChat={() => { leave(); looked(["chat"]); }} onRemez={() => { looked(["remez"]); window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }} />}
       {room === "front" && <div className="t6-mode" role="group" aria-label="צורת תצוגה" data-on={mode}>
         <i aria-hidden="true" />
         {MODES6.map(m => <button key={m.id} type="button" className="r29-btn" aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
@@ -159,7 +176,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
           </section>)}
           {notice && <p className="t6-notice" role="status">{notice} {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>}</p>}
           {status === "loading" && <Loading6 />}
-          {status === "error" && <p className="t4-empty" role="alert">לא הצלחנו לטעון את השיחות כרגע. {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>} {classic && <Link to={targetHref(returnStore(), "classic")} onClick={leave}>אפשר לעבור לצ׳אט הקלאסי.</Link>}</p>}
+          {status === "error" && <p className="t4-empty" role="alert">לא הצלחנו לטעון את השיחות כרגע. {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>} {classic && <Link to="/community" onClick={leave}>אפשר לעבור לצ׳אט הקלאסי.</Link>}</p>}
           {(list.length > shown || (hasMore && status !== "loading")) && <p className="t6-more" ref={sentinel}><button type="button" className="r29-btn" onClick={() => wantMore.current?.()}>עוד שיחות</button></p>}
           {list.length === 0 && status === "ready" && <p className="t4-empty">אין הודעות להצגה.</p>}
         </main>

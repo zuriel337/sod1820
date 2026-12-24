@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Sod2029Shell, { FrameState } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { PREVIEW_PEOPLE, PREVIEW_THREADS } from "../components/community2029/communityPreviewData.js";
@@ -10,7 +10,6 @@ import UserBadge from "../components/UserBadge.jsx";
 import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
 import CommunityChatTransition2029Page from "./CommunityChatTransition2029Page.jsx";
 import { OWNER_REVIEW, PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../lib/publicLaunch2029.js";
-import { saveReturn, readReturn, targetHref, communityHrefOf, returnStore } from "../lib/community/communityRoyalTour6Return.js";
 import "./community2029.css";
 
 const personById = new Map(PREVIEW_PEOPLE.map((person) => [person.id, person]));
@@ -200,48 +199,7 @@ const CommunityRoyalTour4 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-on
 const CommunityRoyalTour5 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour5.jsx")) : null;
 const CommunityRoyalTour6 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour6.jsx")) : null;
 const CommentsJourneyReview = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommentsJourneyReview2029.jsx")) : null;
-// The classic chat, with one touch to the royal stream and an exact return: where the reader was (address with its filters, scroll) is kept when leaving and restored on coming back.
-// It wraps the chat without touching it; the chat keeps every capability (search, likes, replies, sharing, writer pages, attachments).
-function ClassicWithStreamEntry() {
-  const loc = useLocation();
-  const [params, setParams] = useSearchParams();
-  const spot = useRef(params.get("ret") === "1" ? readReturn(returnStore(), "classic") : null);
-  // The entry rests ABOVE the frame (its own height is reserved, so nothing moves) and rides under the frame header once the page scrolls past it.
-  const [stuck, setStuck] = useState(false);
-  useEffect(() => { const on = () => setStuck(window.scrollY > 48); on(); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
-  useEffect(() => {
-    const saved = spot.current;
-    if (!saved) return undefined;
-    if (params.get("ret") === "1") { const next = new URLSearchParams(params); next.delete("ret"); setParams(next, { replace: true, preventScrollReset: true }); }
-    // The chat loads its rows after the first paint, and pictures above the place keep changing the height: keep anchoring on the message that was in sight (or, without one, on the old
-    // offset) for a few seconds, and stop at the first touch of the reader.
-    let stop = false, tries = 0, held = 0, loads = 0;
-    const cancel = () => { stop = true; };
-    window.addEventListener("wheel", cancel, { once: true, passive: true }); window.addEventListener("touchstart", cancel, { once: true, passive: true });
-    const go = () => {
-      if (stop || tries++ > 90) { spot.current = null; return; }
-      const el = saved.anchor && document.getElementById(saved.anchor.id);
-      if (el) { const d = el.getBoundingClientRect().top - saved.anchor.top; if (Math.abs(d) > 1) window.scrollBy(0, d); held += 1; if (held > 12) { spot.current = null; return; } }
-      // the place was deeper than the first page: ask for the next pages the way the reader would, with the chat's own button, until the message is back
-      else if (saved.anchor && loads < 5) { const more = document.querySelector("button.sod29-community-load:not([disabled])"); if (more) { loads += 1; more.click(); } }
-      // the message did not come back within a few pages: settle for the old offset instead of loading the whole archive
-      else if ((!saved.anchor || loads >= 5) && document.documentElement.scrollHeight - innerHeight >= saved.y - 4) { window.scrollTo(0, saved.y); held += 1; if (held > 8) { spot.current = null; return; } }
-      setTimeout(go, 250);
-    };
-    go();
-    return () => { stop = true; window.removeEventListener("wheel", cancel); window.removeEventListener("touchstart", cancel); };
-  }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-  const leave = () => {
-    const seen = [...document.querySelectorAll("article.sod29-community-thread[id]")].find(r => r.getBoundingClientRect().bottom > 120);
-    saveReturn(returnStore(), "classic", { href: communityHrefOf(loc.pathname, loc.search), y: window.scrollY, anchor: seen ? { id: seen.id, top: seen.getBoundingClientRect().top } : null });
-  };
-  return <>
-    <p className={`sod29-t6-entry${stuck ? " is-stuck" : ""}`}><Link to={targetHref(returnStore(), "stream")} onClick={leave}><b>זרם מלכותי</b><span>אותן שיחות, בזמן אמת, עם שרשורי מיילים והודעות הקבוצות</span></Link></p>
-    <CommunityChatTransition2029Page />
-  </>;
-}
-
-// The live royal stream (tour 6's front over the live readers) is in every build, as its own lazy chunk, and only at ?view=stream; the classic chat is the default and stays whole.
+// The live royal stream (tour 6's front over the live readers) is in every build, as its own lazy chunk, and only at ?view=stream. The classic chat is the default and is NOT touched: no entry to the stream is added to it (ZURIEL, 24.12.2026); the way is only from the stream to the chat.
 const CommunityRoyalStream6 = React.lazy(() => import("../components/community2029/CommunityRoyalStream6.jsx"));
 const CommunityRoyalTour2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour2029.jsx")) : null;
 
@@ -250,5 +208,5 @@ export default function Community2029Page() {
   const Design = DESIGN_REVIEW && params.get("data") !== "live" ? { hub: CommunityHub2029, royal: CommunityRoyalPreview2029, tour: CommunityTour2029, tour2: CommunityRoyalTour2029, tour3: CommunityRoyalTour3, tour4: CommunityRoyalTour4, tour5: CommunityRoyalTour5, tour6: CommunityRoyalTour6, comments: CommentsJourneyReview }[params.get("view")] : null;
   if (!Design && params.get("view") === "stream") return <Sod2029Shell><React.Suspense fallback={null}><CommunityRoyalStream6 /></React.Suspense></Sod2029Shell>;
   if (Design) return <Sod2029Shell surface={params.get("view") === "comments" ? "community" : undefined}><React.Suspense fallback={null}><Design /></React.Suspense></Sod2029Shell>;
-  return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <ClassicWithStreamEntry /> : <CommunityDesignPreview />;
+  return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }
