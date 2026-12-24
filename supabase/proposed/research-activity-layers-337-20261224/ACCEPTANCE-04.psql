@@ -1,0 +1,16 @@
+-- Read-only acceptance after an approved apply of 04-findings-list. It changes nothing: the block is rolled back.
+\timing on
+begin;
+-- the 25 numbers with the most open findings, 1237, and one that has none
+create temp view pick as select value as n from public.fn_research_open_findings_v1() where value > 0 group by 1 order by count(*) desc, 1 limit 25;
+with n as (select n from pick union select 1237 union select 2147483000), a as materialized (select n, public.research_findings_list_v1(n, 40) l, public.research_findings_v1('number', n::text) t from n), i as materialized (select a.n, x.i from a, jsonb_array_elements(l->'items') x(i))
+select 'the list and the total say the same number' as check, bool_and(l->>'findings' = t->>'findings') as ok from a
+union all select 'a page is full, or it is the whole list', bool_and(jsonb_array_length(l->'items') = least(40, (t->>'findings')::int) and (l->'next' = 'null'::jsonb) = ((t->>'findings')::int <= 40)) from a
+union all select 'where one page holds everything, all four states agree', bool_and((t->>'findings')::int > 40 or ((select count(*) from i where i.n = a.n and i.i->>'state' = 'approved') = (t->'stages'->>'research')::int and (select count(*) from i where i.n = a.n and i.i->>'state' = 'partly') = (t->>'partly_approved')::int
+   and (select count(*) from i where i.n = a.n and i.i->>'state' = 'awaiting') = (t->>'awaiting_research')::int and (select count(*) from i where i.n = a.n and i.i->>'state' = 'none') = (t->>'no_review')::int)) from a
+union all select 'no key repeats in a page', (select count(*) = count(distinct (n, i->>'key')) from i)
+union all select 'every finding has its wording and its evidence', (select bool_and(coalesce(i->>'text', '') <> '' and jsonb_array_length(i->'evidence') > 0) from i)
+union all select 'only public profiles are named', not exists (select 1 from i, jsonb_array_elements(i->'researchers') r where not exists (select 1 from public.contributors c where c.slug = r->>'slug' and c.active and c.merged_into is null and not coalesce(c.locked, false) and not coalesce(c.building, false) and coalesce(c.dossier_settings->>'visibility', 'public') = 'public'))
+union all select 'a message id is given only when the message is open', not exists (select 1 from i, jsonb_array_elements(i->'evidence') e join public.channel_updates cu on cu.id::text = e->'origin'->>'id' where e->'origin'->>'kind' = 'message' and cu.status <> 'live')
+union all select 'visitors may run the list and not the core', has_function_privilege('anon', 'public.research_findings_list_v1(integer,integer,text)', 'execute') and not has_function_privilege('anon', 'public.fn_research_finding_records_v1(integer)', 'execute');
+rollback;

@@ -1,9 +1,10 @@
 // The shared research metrics (package 20A): one definition, one source and one privacy rule per number, for the community, the Home, the world, the
 // number pages and the researcher pages. A data module only: it draws nothing, stores nothing and measures nothing. It reads the existing public readers
-// and two readers that are still a proposal (supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql). Until they are applied, a call
+// and three readers that are still a proposal (03-shared-readers.sql and 04-findings-list.sql in supabase/proposed/research-activity-layers-337-20261224). Until they are applied, a call
 // answers PGRST202 / 404 and every model here is null: the surface keeps what it shows today and never draws an invented zero.
 import { supabase } from "../../../../src/lib/supabase.js";
 import { pulseUsable } from "../../../../src/lib/researchPulse2029.js";
+import { publicCreditName } from "../../../../src/lib/publicIdentity.js";
 import { readThrough, writerHref, DISCOVERY_STATS_TTL_MS } from "../../../../src/lib/research/discoveryCenter2029.js";
 
 // Five separate questions, with the same ids the community gateway uses. A count of one stage says nothing about the next, and stages are never added.
@@ -36,6 +37,7 @@ export const RESEARCH_METRICS = Object.freeze({
 });
 
 const SLUG = /^[^\s/?#]{1,120}$/u;
+const CURSOR = /^\d{1,17}\|[0-9a-f]{32}$/;
 const DAY = /^\d{4}-\d\d-\d\d$/;
 const reads = new Map();
 const cached = (key, load) => {
@@ -85,10 +87,44 @@ export function findingsModel(data) {
     // A finding kept by two sources appears under both, so the sources may add up to more than the findings. Do not sum them.
     sources: Object.freeze(Object.entries(RESEARCH_SOURCES).map(([key, label]) => Object.freeze({ key, label, count: sources[key] }))), shared: data.in_several_sources,
     researchers: Object.freeze((Array.isArray(data.researchers) ? data.researchers : [])
-      .filter(r => SLUG.test(r?.slug || "") && typeof r.name === "string" && r.name.trim() && allWhole([r.findings, r.research, r.partly, r.promo]))
-      .map(r => Object.freeze({ slug: r.slug, name: r.name, href: writerHref(r.slug), findings: r.findings, approved: r.research, partly: r.partly, published: r.promo }))),
+      .filter(r => SLUG.test(r?.slug || "") && typeof r.name === "string" && publicCreditName(r.name) && allWhole([r.findings, r.research, r.partly, r.promo]))
+      .map(r => Object.freeze({ slug: r.slug, name: publicCreditName(r.name), href: writerHref(r.slug), findings: r.findings, approved: r.research, partly: r.partly, published: r.promo }))),
+    // By the links of the one tree. A finding under two topics is in both, so topics are never summed.
+    byTopic: Object.freeze((Array.isArray(data.by_topic) ? data.by_topic : []).filter(t => SLUG.test(t?.slug || "") && allWhole([t.findings, t.research, t.partly]) && t.findings <= total)
+      .map(t => Object.freeze({ slug: t.slug, findings: t.findings, approved: t.research, partly: t.partly }))),
     credited: whole(data.credited), documents: whole(data.documents), topics: whole(data.topics),
   });
+}
+
+/** The findings of one number, by pages, from the same records and the same state rule as the total (04-findings-list.sql). A page is not stored. */
+export function readFindingsList(number, { limit = 12, after = null } = {}, client = supabase) {
+  const value = String(number ?? "");
+  if (!/^[1-9]\d{0,9}$/.test(value) || Number(value) > 2147483647 || !Number.isInteger(limit) || limit < 1 || limit > 40 || !(after === null || CURSOR.test(after))) return Promise.resolve(null);
+  return readThrough(() => client.rpc("research_findings_list_v1", { p_number: Number(value), p_limit: limit, p_after: after }));
+}
+
+/** One finding, one of four states; every evidence beside it with its own. A finding never lends its approval to an evidence, and an evidence never to another. */
+export const FINDING_STATES = Object.freeze({ approved: "אושר", partly: "אושר חלקית", awaiting: "ממתין", none: "ללא החלטה רשומה" });
+const stateOf = evidence => {
+  const has = state => evidence.some(e => e.state === state);
+  return has("approved") ? (has("awaiting") ? "partly" : "approved") : has("awaiting") ? "awaiting" : "none";
+};
+const who = w => (w && SLUG.test(w.slug || "") && typeof w.name === "string" && publicCreditName(w.name) ? Object.freeze({ slug: w.slug, name: publicCreditName(w.name), href: writerHref(w.slug) }) : null);
+
+/** A page of findings. If one item contradicts its own evidence, the whole page is null: a list that disagrees with the total is worse than no list. */
+export function findingsListModel(data) {
+  if (data?.version !== 1 || whole(data.number) === null || whole(data.findings) === null || !Array.isArray(data.items) || data.items.length > data.findings) return null;
+  if (!(data.next === null || CURSOR.test(data.next || ""))) return null;
+  const keys = new Set(), items = [];
+  for (const i of data.items) {
+    const evidence = Array.isArray(i?.evidence) ? i.evidence : [];
+    if (!/^[0-9a-f]{32}$/.test(i?.key || "") || keys.has(i.key) || !evidence.length || !evidence.every(e => e && RESEARCH_SOURCES[e.source] && ["approved", "awaiting", "none"].includes(e.state)) || stateOf(evidence) !== i.state) return null;
+    keys.add(i.key);
+    items.push(Object.freeze({ key: i.key, text: String(i.text || ""), method: i.method || null, image: /^https:\/\//.test(i.image || "") ? i.image : null, at: i.at || null, state: i.state, label: FINDING_STATES[i.state],
+      calc: i.calc === true, tree: i.tree || null, published: i.published === true, researchers: Object.freeze((i.researchers || []).map(who).filter(Boolean)),
+      evidence: Object.freeze(evidence.map(e => Object.freeze({ source: e.source, sourceLabel: RESEARCH_SOURCES[e.source], state: e.state, label: FINDING_STATES[e.state], calc: e.calc === true, at: e.at || null, text: String(e.text || ""), origin: Object.freeze({ ...(e.origin || {}) }), who: who(e.who) }))) }));
+  }
+  return Object.freeze({ number: data.number, findings: data.findings, items: Object.freeze(items), next: data.next });
 }
 
 /** People and agents in one window, always as two separate layers. A layer the server does not send yet, or holds back under its floor, is null. */
