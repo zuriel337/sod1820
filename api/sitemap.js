@@ -2,6 +2,7 @@ import { loadPublicForumIndexPage2029, loadPublicOrGeulaCollection2029 } from ".
 import { automaticContributorSlug2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL_LECTURE_PATHS } from "../src/lib/publicReadingRelease2029.js";
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
+import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
 import { postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
 import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publicPostUrls.js";
@@ -521,14 +522,14 @@ export default async function handler(req, res) {
         // Closed preparation cards remain reachable, but are not open readers.
         let sourceError;
         const reader = await fetchPublicLibraryItem2029('books', item.slug, {
-          readRows: async spec => (spec.table === 'site_flags' ? bookFlags.filter(row => row.key === spec.eq.key) : books.filter(row => row.book_slug === item.slug)),
+          readRows: async () => books.filter(row => row.book_slug === item.slug),
           checkBookSource: async manifest => {
             try { return await publicBookSourceAvailable2029(manifest); }
             catch (error) { sourceError = error; throw error; }
           },
         });
         if (sourceError) throw sourceError;
-        if (reader?.readerState !== 'ready') continue;
+        if (reader?.readerState !== 'ready' || !(await bookIsOpen2029(item.slug, async key => bookFlags.filter(row => row.key === key)))) continue;
       }
       const slug = productionReading ? item?.slug : b?.metadata?.slug;
       if (!slug) continue;

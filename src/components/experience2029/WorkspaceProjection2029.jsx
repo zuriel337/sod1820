@@ -24,6 +24,8 @@ import { personalCards, personalPrimaryAction, personalCardHref } from "../../li
 const AccountEntry2029 = React.lazy(() => import("../auth2029/AccountEntry2029.jsx"));
 const RazielCenter2029 = React.lazy(() => import("./RazielCenter2029.jsx"));
 const ElsResearchActivity2029 = React.lazy(() => import("./ElsResearchActivity2029.jsx"));
+import ResearchCollections2029, { CollectionPicker2029 } from "../userCenter/ResearchCollections2029.jsx";
+import { PATH_AUTOSAVE_TEXT } from "../../lib/research/pathSaveText2029.js";
 
 // Native personal routes have one existing source. An unbuilt module never falls back to another product runtime.
 const PERSONAL_2029_MODULES = new Set(WRITER_PERSONAL_MODULES.map(([id]) => id));
@@ -87,23 +89,17 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
             {rows.length ? <ul className="sod29-workspace-list">
               {rows.map((e) => (
                 <li key={`${sec.key}:${e.id}`} className="sod29-workspace-follow-row">
-                  <button type="button" className="sod29-workspace-follow-open" onClick={() => openRow(e)}><strong>{e.title || e.id}</strong><small>{e.type === "raziel_session" ? "שיחה שמורה" : e.type}</small></button>
+                  <button type="button" className="sod29-workspace-follow-open" onClick={() => openRow(e)}><strong>{e.title || e.id}</strong><small>{e.type === "raziel_session" ? "שיחה שמורה" : entityTypeNounHe(e.type)}</small></button>
                   {sec.remove ? <button type="button" className="sod29-workspace-unfollow" aria-label={`הסר: ${e.title || e.id}`} onClick={() => research?.[sec.remove]?.(sec.removeWithEntity ? e : e.id)}>הסר</button> : null}
-                  {sec.key === "saved" && e.type !== "raziel_session" ? <SavedItemEditor2029 key={e.id} item={e} research={research}/> : null}
+                  {sec.key === "saved" && e.type !== "raziel_session" ? <><CollectionPicker2029 item={e} research={research}/><SavedItemEditor2029 key={e.id} item={e} research={research}/></> : null}
                 </li>
               ))}
             </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "לחץ ＋ שמור בבדיקה מהירה כדי לשמור פריט לספרייה." : "אין כאן עדיין פריטים."}</FrameState>}
           </section>
         );
       })}
-      <section className="sod29-workspace-research-bucket" data-research-bucket="collections">
-        <div className="sod29-workspace-section-head"><strong>אוספים</strong><small>{collections.length}</small></div>
-        {collections.length ? <ul className="sod29-workspace-list">
-          {collections.map((c) => <li key={c.id}><details className="sod29-raziel-center-reading"><summary>{c.name} · {saved.filter(e => e.coll === c.id).length} שמורים</summary>
-            <ul className="sod29-workspace-list">{saved.filter(e => e.coll === c.id).map(e => <li key={e.id}><button type="button" className="sod29-workspace-follow-open" onClick={() => openRow(e)}>{e.title || "פתח פריט שמור"}</button></li>)}</ul>
-          </details></li>)}
-        </ul> : <FrameState kind="empty" title="אין אוספים">אוספים מוצגים כאן כשהם קיימים.</FrameState>}
-      </section>
+      <ResearchCollections2029 research={research} onOpen={openRow}
+        empty={<FrameState kind="empty" title="אין אוספים">כותבים שם ויוצרים את הראשון.</FrameState>}/>
     </div>
   );
 }
@@ -316,6 +312,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
       <FrameState kind="empty" title="אין כרגע מסלול פעיל">פתח גילוי, מספר, מקור או עולם — ומשם אפשר לשמור ולהמשיך.</FrameState>
     ) : null}
     <ResearchStateSections research={research} go={go} onInspect={onInspect} onOpenNumber={onOpenNumber} onOpenSavedConversation={openSavedConversation} />
+    {PATH_AUTOSAVE_TEXT[research?.pathSave] ? <small role="status">{PATH_AUTOSAVE_TEXT[research.pathSave]}
+      {["waiting", "stopped"].includes(research.pathSave) ? <button type="button" className="sod29-workspace-unfollow" onClick={research.retryPathSave}>ניסיון נוסף</button> : null}</small> : null}
     {pathResume?.loading ? <FrameState kind="loading" title="מסנכרן את המסלול">המקום שבו אתה נמצא נשמר בזמן הסנכרון.</FrameState> : null}
     {actionState?.kind === "saved" ? <FrameState title="המסלול נשמר">המסלול נשמר פרטי. המקור והפרסום לא משתנים.</FrameState> : null}
     {actionState?.kind === "error" ? <FrameState kind="error" title="המסלול לא עודכן">{actionState.message}</FrameState> : null}

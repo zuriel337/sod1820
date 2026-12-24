@@ -6,7 +6,8 @@ import { AHAVAT_BOOK_METADATA, AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA, AHAVAT_
 import { AHAVAT_PART_WORDS } from "../src/data/ahavatPartsWords2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
 import { characterOf, LIBRARY_METADATA, LIBRARY_NEW_SHELF, shelvesFor } from "../src/data/royalLibrary2029.js";
-import { fetchPublicLibraryItem2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
+import { bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
+import { BOOK_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
 
 const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
@@ -77,14 +78,22 @@ test("a link that was shared before leads where it led, an unknown part is not f
   assert.equal((await documentOf(AHAVAT_BOOK_PATH, { rows: [] })).status, 404); const down = await documentOf(AHAVAT_BOOK_PATH, { broken: true }); assert.deepEqual([down.status, /^index/.test(down.robots)], [200, true]);
 });
 
-test("one flag opens and closes the reading of a book, for the page, the reader and the server alike", async () => {
-  const other = { ...BOOK_ROW, label: "ספר הבהיר", book_slug: "sefer-habahir" }, read = (row, flag) => fetchPublicLibraryItem2029("books", row.book_slug, { readRows: async spec => (spec.table === "site_flags" ? flag : [row]), checkBookSource: async () => true });
-  assert.equal((await read(other, [])).readerState, "preparation_closed"); assert.notEqual((await read(other, [{ key: "lock_book_sefer_habahir", enabled: false, mode: "all" }])).readerState, "preparation_closed");
-  assert.notEqual((await read(BOOK_ROW, [])).readerState, "preparation_closed"); const shut = [{ key: "lock_book_ahavat_torah", enabled: true, mode: "all" }]; assert.equal((await read(BOOK_ROW, shut)).readerState, "preparation_closed");
+test("one flag opens and closes the reading of a book, for the page and the server alike", async () => {
+  const flag = (key, enabled) => [{ key, enabled, mode: "all" }], open = (slug, rows) => bookIsOpen2029(slug, async () => rows);
+  assert.deepEqual(await Promise.all(BOOK_REGISTRATIONS.map(async item => ((await open(item.surfaceId.slice("product:book:".length), [])) ? item.surfaceId : null))).then(list => list.filter(Boolean)), ["product:book:ahavat-torah"], "without an answer only the released book is open");
+  assert.equal(await bookIsOpen2029("ahavat-torah", async () => { throw new Error("down"); }), true); assert.equal(await open("no-such-book", []), false);
+  assert.equal(await open("sefer-habahir", flag("lock_book_sefer_habahir", false)), true); assert.equal(await open("sefer-habahir", flag("lock_book_ahavat_torah", false)), false);
+  const shut = flag("lock_book_ahavat_torah", true); assert.equal(await open("ahavat-torah", shut), false);
   const page = await documentOf(AHAVAT_BOOK_PATH, { flags: shut }); assert.match(page.robots, /^noindex/); assert.equal(page.words, "");
+  assert.match(read("src/pages/RoyalBooks2029Page.jsx"), /!isAdmin && !state\?\.open\) return <Navigate replace to="\/books\?shelf=ahavat-torah" \/>/);
 });
 
 test("the words of the server are the words of the parts, and no page carries them", () => {
   for (const part of AHAVAT_PARTS) { const data = JSON.parse(read(`public/book-data/ahavat-torah/${part.id}.json`)); assert.deepEqual(AHAVAT_PART_WORDS[part.id].map(([id]) => id), (data.items || data.pages).map(item => item.id || `p${item.page}`)); }
   const users = readdirSync(new URL("src/", root), { recursive: true }).filter(name => /\.jsx?$/.test(name) && /ahavatPartsWords2029/.test(read(`src/${name}`))); assert.deepEqual(users, ["lib/royalBookDocument2029.js"]);
+});
+
+test("the books read the shared colours from their one owner and keep no copy of them", () => {
+  for (const file of ["src/components/books2029/royal/royalMuseum2029.css", "src/components/books2029/royal/royalReading2029.css", "src/components/books2029/royal/library/royalLibrary2029.css", "scripts/royal-books/gates/gates.css", "scripts/royal-books/walk/back.css"])
+    assert.ok(!/#(0d1546|f2c868)\b/i.test(read(file)), `${file} keeps its own copy of a shared colour`);
 });

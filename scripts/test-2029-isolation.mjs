@@ -82,7 +82,7 @@ for (const source of expected) {
 // The plural detail path survives only as a compatibility alias and must never become a second canonical.
 assert.equal(app2029.includes('path="/book/:slug" element={<BooksEntry2029 />}' ), true, "canonical Book detail must use the shared current reader admission");
 assert.equal(app2029.includes('path="/books" element={<BooksEntry2029 />}' ), true, "Book library must share the same current reader admission");
-assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(PUBLIC_READING_RELEASE && \(!isAdmin \|\| loading \|\| slug === "ahavat-torah"\)\) return <PublicLibraryContinuity2029Page kind="books" \/>;/, "unresolved and ordinary identities must only enter the bounded public reader, including the approved Ahavat prototype");
+assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(PUBLIC_READING_RELEASE && \(!isAdmin \|\| loading \|\| slug === "ahavat-torah"\)\) return <Locked flag="lock_books" homeHref="\/2029"><PublicLibraryContinuity2029Page kind="books" \/><\/Locked>;/, "unresolved and ordinary identities must only enter the bounded public reader, including the approved Ahavat prototype");
 assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?return <Locked flag="lock_books" requireFlag allowAdminView homeHref="\/2029"><Books2029Page \/><\/Locked>;/, "full Book screens retain their existing gate and explicit authenticated admin screen admission");
 for (const route of ["/books", "/book/existing", "/books/existing"]) {
   const expected = route.startsWith("/books/") ? "continuation" : "public";
@@ -92,13 +92,7 @@ for (const route of ["/books", "/book/existing", "/books/existing"]) {
 }
 assert.equal(publicReadingFeatureLock("lock_books").enabled, false, "approved public library entry remains open; individual readers require their separate source admission");
 const publicLibrary = read("src/lib/research/publicLibraryContinuity2029.js");
-assert.match(publicLibrary, /if \(!open\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \}/, "other unfinished books must remain closed before PDF loading");
-{ // One owner for "open": the registered product and its own flag. Without an answering flag only the approved Ahavat Torah is open, and a flag that closes it closes it.
-  const [{ BOOK_REGISTRATIONS, bookFlag }, { productState }] = await Promise.all([import("../src/data/bookRegistrations2029.js"), import("../src/lib/productLifecycle2029.js")]);
-  assert.deepEqual(BOOK_REGISTRATIONS.filter((book) => productState(book, { flags: null }).open).map((book) => book.surfaceId), ["product:book:ahavat-torah"], "no unfinished book opens by a guess");
-  const closed = bookFlag("ahavat-torah");
-  assert.equal(productState(BOOK_REGISTRATIONS.find((book) => book.surfaceId === "product:book:ahavat-torah"), { flags: { [closed]: { key: closed, enabled: true, mode: "all" } } }).open, false, "the book's own flag closes it");
-}
+assert.match(publicLibrary, /kind === "books" && item\.slug !== "ahavat-torah"\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \}/, "other unfinished books must remain closed before PDF loading");
 assert.match(publicLibrary, /publicBookSourceAvailable2029/, "Ahavat reading still requires the current public source check");
 const featureState = read("src/lib/featureState.js");
 const maintenanceLock = read("src/components/MaintenanceLock.jsx");

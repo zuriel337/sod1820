@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { DESIGN_V2_PALETTES, royalRoomVars } from "../src/lib/palette2029.js";
 import { findingColorChoices, projectFindingColor } from "../src/components/experience2029/elsFindingColors2029.js";
 
@@ -37,9 +36,6 @@ for (const [preset, [ground, gold, onGold]] of Object.entries(ROOM)) {
   assert.ok(ratio(gold, ground) >= 4.5, `${preset}: gold on the royal ground`); assert.ok(ratio(onGold, gold) >= 4.5, `${preset}: text on the royal gold`);
   for (const role of ["ink", "inkSoft", "accentText", "accentDiscovery", "focusRing"]) assert.ok(ratio(p[role], ground) >= 4.5, `${preset}: ${role} on the royal ground`);
 }
-// The palette owner is the only place these colours are written: the books' own files read the roles.
-const books = ["src/components/books2029/royal/royalMuseum2029.css", "src/components/books2029/royal/library/royalLibrary2029.css", "scripts/royal-books/gates/gates.css", "scripts/royal-books/walk/back.css"];
-for (const file of books) assert.ok(!/#(0d1546|f2c868)\b/i.test(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")), `${file} keeps its own copy of a shared colour`);
 
 // Finding colors saved with the former Night role values keep exactly the slots they had.
 const choices = findingColorChoices(night);

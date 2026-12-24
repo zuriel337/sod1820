@@ -8,7 +8,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1)$/.exec(u.pathname)?.[1] : null;
+  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1|fn_research_path_append_v1|fn_research_path_resume_v1|fn_research_path_fork_v1)$/.exec(u.pathname)?.[1] : null;
   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
@@ -50,7 +50,9 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
       return forward();
     }
     const raw = watch ?? await req.clone().text();
-    if (raw.length > 65536) return denied();
+    // A path keeps up to 100 steps; the database holds its own exact limits (262,144 for the steps, 491,520 for all the parts together).
+    const pathRpc = /^fn_research_path_/.test(rpc || "");
+    if (raw.length > (pathRpc ? 491520 : 65536)) return denied();
     const parsed = watch === null ? JSON.parse(raw) : watchBody, body = Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
     if (selfApi) return req.method === "POST" && keys(body,["action","ack","publish","url","name","bio","enabled"])
       && ["create","avatar","portrait"].includes(body.action) && body.ack === true ? forward() : denied();
@@ -88,6 +90,21 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
         || ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"].includes(body.p_source)
           && typeof body.p_on === "boolean" && (body.p_topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(body.p_topic))) ? forward() : denied();
     const uuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+    if (pathRpc) {
+      // Private, append-only and owned by the JWT's user inside the database (auth.uid()); no body can name another account.
+      const record = value => value && typeof value === "object" && !Array.isArray(value);
+      const steps = value => Array.isArray(value) && value.length > 0 && value.length <= 100 && value.every(record);
+      const text = value => typeof value === "string" && value.length > 0 && value.length <= 160;
+      const parts = ["p_identity_metadata","p_provenance","p_representation"];
+      if (rpc === "fn_research_path_resume_v1") return keys(body,["p_path_id"]) && (body.p_path_id === null || uuid(body.p_path_id)) ? forward() : denied();
+      if (!parts.every(name => record(body[name]))) return denied();
+      if (rpc === "fn_research_path_append_v1") return keys(body,["p_path_id","p_steps","p_expected_revision_no","p_save_key",...parts])
+        && (body.p_path_id === null || uuid(body.p_path_id)) && steps(body.p_steps) && text(body.p_save_key)
+        && (body.p_expected_revision_no === null || Number.isSafeInteger(body.p_expected_revision_no) && body.p_expected_revision_no > 0) ? forward() : denied();
+      return keys(body,["p_parent_path_id","p_parent_revision_id","p_branch_point_step_index","p_branch_steps","p_fork_key",...parts])
+        && uuid(body.p_parent_path_id) && uuid(body.p_parent_revision_id) && steps(body.p_branch_steps) && text(body.p_fork_key)
+        && Number.isSafeInteger(body.p_branch_point_step_index) && body.p_branch_point_step_index >= 0 ? forward() : denied();
+    }
     if (rpc === "replies_to_me") return keys(body,["p_limit","p_before"]) && Number.isInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 100
       && (body.p_before === null || typeof body.p_before === "string" && body.p_before.length <= 64 && Number.isFinite(Date.parse(body.p_before))) ? forward() : denied();
     if (rpc === "dm_inbox") return keys(body,[]) ? forward() : denied();

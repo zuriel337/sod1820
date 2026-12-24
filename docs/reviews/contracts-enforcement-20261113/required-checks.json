@@ -198,6 +198,23 @@
    }
   },
   {
+   "check": "els-cipher-save",
+   "workflow_file": "els-core-compatibility-gate.yml",
+   "job_id": "els-cipher-save",
+   "pr_trigger": "paths",
+   "pr_branches": null,
+   "also_on": [
+    "workflow_dispatch"
+   ],
+   "timeout_minutes": 15,
+   "cost_class": "browser",
+   "duplicate_name": false,
+   "proposal": {
+    "tier": "advisory-path-filtered",
+    "reason": "Internal ELS child job; the existing els-core-compatibility final check requires its success. Not proposed as a separate required ruleset check."
+   }
+  },
+  {
    "check": "els-core-compatibility",
    "workflow_file": "els-core-compatibility-gate.yml",
    "job_id": "els-core-compatibility",

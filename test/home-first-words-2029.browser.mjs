@@ -222,3 +222,34 @@ test('a move between rooms keeps the palace on the screen while the next room lo
     assert.equal(frames.includes('none'), false, `every painted frame carries the palace: ${frames}`);
   } finally { await browser?.close(); await fixture.close(); }
 });
+
+// The site's font files are held back on purpose, each kind by a different time: the words are already on screen in the measured stand-ins, and a file that
+// arrives late must not move the line being read. Same limit as above (.001). Before the words had their own `optional` faces this moved up to .05.
+test('a font file that arrives after the public words are on screen moves nothing', {timeout:60000}, async () => {
+  const fixture = await startFixture({documentFor: ({path, template}) => WORDS_FACTS[path] ? withFirstWords2029(template, firstWordsHtml2029(WORDS_FACTS[path])).html : null});
+  let browser;
+  try {
+    browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium', args:fixture.chromiumArgs, env:fixture.browserEnv});
+    for (const [regular, bold, rubik] of [[300, 300, 900], [900, 300, 300], [900, 900, 900]])
+      await Promise.all(Object.keys(WORDS_FACTS).flatMap(path => [320, 390].map(async width => {
+        const context = await browser.newContext({viewport:{width,height:844}, ignoreHTTPSErrors:true, reducedMotion:'reduce'});
+        await context.addInitScript(() => { localStorage.setItem('sod2029:theme-preset', 'light'); window.shifts = 0; new PerformanceObserver(list => { for (const entry of list.getEntries()) window.shifts += entry.value; }).observe({type:'layout-shift', buffered:true}); });
+        const page = await context.newPage(), held = [];
+        await page.route(/\/assets\/.*\.js/, () => {});
+        await page.route(/\.woff2/, async route => {
+          const url = route.request().url(); held.push(url);
+          await new Promise(done => setTimeout(done, /NotoSansHebrew-Regular/.test(url) ? regular : /NotoSansHebrew-Bold/.test(url) ? bold : rubik));
+          await route.continue().catch(() => {});
+        });
+        await page.goto(fixture.origin+path, {waitUntil:'commit'});
+        await page.locator('[data-first-words] h1').waitFor();
+        await page.waitForTimeout(1300);
+        await page.evaluate(() => document.fonts.ready);
+        const at = `${path} ${width}, fonts after ${regular}/${bold}/${rubik} ms`;
+        assert.ok(held.some(url => /NotoSansHebrew-Regular/.test(url)) && held.some(url => /Rubik-Hebrew-Common/.test(url)), `${at}: both files were really held back`);
+        const shifts = await page.evaluate(() => window.shifts);
+        assert.ok(shifts < .001, `${at}: nothing moves (${shifts})`);
+        await context.close();
+      })));
+  } finally { await browser?.close(); await fixture.close(); }
+});

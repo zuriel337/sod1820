@@ -16,6 +16,7 @@ import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThr
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
 import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
+import { bookFlagQuery, bookIsOpen2029 } from "../src/lib/bookOpen2029.js";
 import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
@@ -733,8 +734,8 @@ export default async function handler(req, res) {
       robots = 'index, follow';
       // The book is withdrawn or closed at its existing owners (its node, its flag). A source that did not answer never hides a page that needs no source.
       if (decodedKey !== '/books') try {
-        const item = await fetchPublicLibraryItem2029('books', 'ahavat-torah', { readRows: readLibraryRows, checkBookSource: async () => true });
-        if (!item) { documentStatus = 404; robots = 'noindex, follow'; } else if (item.readerState === 'preparation_closed') robots = 'noindex, follow';
+        const [item, open] = await Promise.all([fetchPublicLibraryItem2029('books', 'ahavat-torah', { readRows: readLibraryRows, checkBookSource: async () => true }), bookIsOpen2029('ahavat-torah', key => readLibraryRows(bookFlagQuery(key)))]);
+        if (!item) { documentStatus = 404; robots = 'noindex, follow'; } else if (!open) robots = 'noindex, follow';
       } catch { /* the page is served as it is */ }
       if (robots === 'index, follow') req.publicReadingFirstWords?.(royalBook.words);
     }
