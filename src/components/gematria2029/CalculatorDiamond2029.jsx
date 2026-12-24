@@ -11,6 +11,7 @@ import './calculatorDiamond2029.css'
 import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
+import './calculatorSquares337.css'
 
 
 const fmt=n=>Number(n).toLocaleString('en-US')
