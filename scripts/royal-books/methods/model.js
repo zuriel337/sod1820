@@ -25,7 +25,7 @@ export function packText(pack) {
   const verses = pack.text.split("\n").map(decode);
   if (pack.units) { const units = pack.units.map(([name, from]) => ({ name, from })); const t = openText({ id: pack.title, title: pack.title, unit: "עמוד", units, verses, note: "קריאת מכונה, לא הוגהה", label: v => t.parashot[t.parashaOf[v]].name }); return t; }
   let from = 0; const units = pack.chapters.map((n, c) => { const x = { name: `פרק ${numeral(c + 1)}`, from }; from += n; return x; });
-  const t = openText({ id: pack.title, title: pack.title, unit: "פרק", units, verses, note: "טקסט האתר, בלי סימני פרשה וכפלי קרי", label: v => `${pack.title} ${numeral(t.parashaOf[v] + 1)}, ${numeral(v - units[t.parashaOf[v]].from + 1)}` });
+  const t = openText({ id: pack.title, title: pack.title, unit: "פרק", units, verses, note: pack.note || "טקסט האתר, בלי סימני פרשה וכפלי קרי", label: v => `${pack.title} ${numeral(t.parashaOf[v] + 1)}, ${numeral(v - units[t.parashaOf[v]].from + 1)}` });
   return t;
 }
 // The reader's own text: every line is a verse; there is one unit.

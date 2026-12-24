@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The other texts of the methods study: the Prophets and Writings, and two books of the hall. One more projection of the corpus the site already
+// The other texts of the methods study: the Prophets and Writings, two books of the hall and three tractates. One more projection of the corpus the site already
 // has (tools/els/data), never a second one: the display text minus what is not text. For the private review only; the product reads none of this.
 //   node scripts/royal-books/methods/build-texts.mjs <out folder>                       write the packs
 //   node scripts/royal-books/methods/build-texts.mjs --skips <folder with book files>    rebuild nakh-skips.json against a plain public-domain text
@@ -26,7 +26,7 @@ export function hallBook(slug, title) {
   for (const page of pages) { const list = page.text.split(/[.:\n]/).map(t => t.replace(/["״'׳]/g, "").replace(/[^א-ת]+/g, " ").trim().split(" ").filter(Boolean)).filter(l => l.length); if (!list.length) continue; units.push([`עמוד ${page.pdf_page}`, verses.length]); verses.push(...list); }
   return { title, units, verses };
 }
-const pack = book => ({ title: book.title, ...(book.chapters ? { chapters: book.chapters } : { units: book.units }), text: book.verses.map(v => v.map(encode).join(" ")).join("\n") });
+const pack = book => ({ title: book.title, ...(book.note && { note: book.note }), ...(book.chapters ? { chapters: book.chapters } : { units: book.units }), text: book.verses.map(v => v.map(encode).join(" ")).join("\n") });
 
 // Longest common order of two word lists; what the first has and the second does not is a place to skip.
 function extra(a, b) {
@@ -45,5 +45,8 @@ if (process.argv[2] === "--skips") {
   writeFileSync(here("nakh-skips.json"), `${JSON.stringify({ compared: "Tanach with Text Only (public domain), www.sefaria.org, read 2026-12-24", books }, null, 0)}\n`); console.log(`${n} words skipped`);
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const out = process.argv[2], books = NAKH.map(nakhText); mkdirSync(out, { recursive: true });
-  for (const [name, list] of [["1", books.slice(0, 6)], ["2", books.slice(6, 21)], ["3", books.slice(21)], ["4", [hallBook("daat-tevunot", "דעת תבונות"), hallBook("sefer-habahir", "ספר הבהיר")]]]) { const text = JSON.stringify(list.map(pack)); writeFileSync(join(out, `texts-${name}.json`), text); console.log(name, list.map(b => b.title).join(" "), (text.length / 1e3).toFixed(0), "KB"); }
+  const write = (name, list) => { const text = JSON.stringify(list.map(pack)); writeFileSync(join(out, `texts-${name}.json`), text); console.log(name, list.map(b => b.title).join(" "), (text.length / 1e3).toFixed(0), "KB"); };
+  for (const [name, list] of [["1", books.slice(0, 6)], ["2", books.slice(6, 21)], ["3", books.slice(21)], ["4", [hallBook("daat-tevunot", "דעת תבונות"), hallBook("sefer-habahir", "ספר הבהיר")]]]) write(name, list);
+  // Three tractates of the Mishnah, so that a research on it can be computed again on the page. corpus.mjs reads this file too, so it is opened after it.
+  import("./corpus.mjs").then(({ inSet }) => write("5", ["עדיות", "יבמות", "ברכות"].map(title => { const b = inSet("C").find(x => x.title === title); return { title, note: "משנה, דפוס וילנא תרע״ג", chapters: b.chapters.map(c => c.length), verses: b.chapters.flat() }; })));
 }
