@@ -32,6 +32,10 @@ import {
   NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence,
   formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
 } from "../../supabase/functions/_shared/nameReading.js";
+import {
+  NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
+  numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
+} from "../../supabase/functions/_shared/numberReading.js";
 import { verifyFunctionalPreviewIdentity } from "../../supabase/functions/_shared/functionalPreviewIdentity.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../../supabase/functions/_shared/personalMemoryPolicy.js";
 import { PAUSED_POLICY, POLICY_FUNCTION_MISSING } from "./personal-memory-policy-fixture.mjs";
@@ -145,6 +149,9 @@ export async function runAiAnalyze({
             numberContextByNumber[payload?.n]?.map ? 200 : 404);
           case "number_dossier_json": return response(numberContextByNumber[payload?.n]?.dossier ?? null,
             numberContextByNumber[payload?.n]?.dossier ? 200 : 404);
+          // The site's daily AI budget (live since 18.12.2026): every provider call is reserved first and settled after.
+          case "ai_service_budget_hold_v1": return response({ allowed: true, day: "2026-12-13" });
+          case "ai_service_budget_settle_v1": return response({ settled: true });
           case "ai_quota_check": return response({ allowed, used: 15, limit: 15, tier: payload.p_tier });
           case "research_state_snapshot_v1": return response(snapshot);
           case "fn_raziel_identity": return response({ linked: !!trustedUid, user_id: trustedUid });
@@ -171,7 +178,7 @@ export async function runAiAnalyze({
     ...envOverrides,
   };
   const imports = [...source.matchAll(/^import .*;$/gm)].map(([line]) => line);
-  assert.equal(imports.length, 15, "review any new handler dependency before mocking it");
+  assert.equal(imports.length, 16, "review any new handler dependency before mocking it");
   assert.ok(imports[0].includes('import { callClaudeReliable }'));
   assert.ok(imports[1].includes('import { selectRazielIntelligence, RAZIEL_LEVELS }'));
   assert.ok(imports[2].includes('import { whatsappSurfaceProfileText, continuationHrefFromSurface }'));
@@ -195,6 +202,8 @@ export async function runAiAnalyze({
   assert.ok(imports[13].includes('from "../_shared/nameReading.js"') && imports[13].includes('parseNameReadingRequest'));
   // CL-13: the Edge half of the personal-memory policy (pure; its only I/O is the RPC the handler passes in). The real module runs.
   assert.equal(imports[14], 'import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";');
+  // Number readings (number-ai-v1): the real shared module (pure, no I/O) - reviewed here, not mocked.
+  assert.ok(imports[15].includes('from "../_shared/numberReading.js"') && imports[15].includes('parseNumberReadingRequest'));
   let handler;
   runInNewContext(stripTypeScriptTypes(source.replace(/^import .*;\n/gm, "")), {
     Deno: { env: { get: (key) => env[key] }, serve: (fn) => { handler = fn; } },
@@ -223,6 +232,8 @@ export async function runAiAnalyze({
     ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence, readElsRazielReadingContext, elsRazielReadingText,
     NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence,
     formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction,
+    NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit,
+    numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences,
     callClaudeReliable: async (options) => {
       models.push(options);
       const sequence = Array.isArray(modelResults) ? modelResults : null;

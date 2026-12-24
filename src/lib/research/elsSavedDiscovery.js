@@ -54,7 +54,7 @@ function packLanguageCandidate(item) {
     item.language.tokens.map(token => [token.letters, token.baseTerm, token.relation])];
 }
 
-function unpackLanguageCandidate(row) {
+export function unpackLanguageCandidate(row) {
   if (!Array.isArray(row) || row.length !== 10) return null;
   const [term, label, start, skip, dir, distance, orientation, lexiconSources, relation, tokens] = row;
   if (typeof term !== "string" || term.length > 16 || !int(start) || !int(skip)

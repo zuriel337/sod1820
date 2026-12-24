@@ -12,6 +12,9 @@ import Renderer, { act } from "react-test-renderer";
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const outfile = resolve(`.test-community-calculator-${process.pid}.mjs`);
 const fixtures = {
+  // Keep the real method symbols. The optional seal and account storage are separate boundaries.
+  "RoyalMotion2029.jsx": "export const RazielSeal=()=>null;",
+  "PersonalSaveButton2029.jsx": "import React from 'react'; export default ({entity})=>React.createElement('save-finding',{entity});",
   "palette.js": "export const usePalette=()=>({});",
   "themeMode.js": "export const setForcedMode=(...args)=>globalThis.__communityCalc.effects.push(['theme',...args]);",
   "engine.js": "import {METHODS} from './src/lib/gematria.js';export const resolve=name=>({value:METHODS[0].fn(name)});",
@@ -43,7 +46,7 @@ await build({ entryPoints: ["src/pages/CommunityCalculator2029Page.jsx"], bundle
   external: ["react"], define: { __SOD_2029_BUILD__: "true", "import.meta.env": JSON.stringify({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }) },
   plugins: [{ name: "community-calculator-boundaries", setup(builder) {
     builder.onResolve({ filter: /^react-router-dom$/ }, () => ({ path: "router", namespace: "fixture" }));
-    builder.onResolve({ filter: /\/(palette\.js|themeMode\.js|engine\.js|siteActivity2029\.js|supabase\.js|supabaseApi2029\.js|gematriaMethodRegistry\.js|tracking\.js|numberMessage\.js|seo\.js|AuthContext\.jsx|ResearchProvider\.jsx|Sod2029Shell\.jsx|NavigationIcon2029\.jsx|ShareActions\.jsx|CommunityEqualsCard2029\.jsx|CalculatorNameAnalysis2029\.jsx|VisitorSearchesBox\.jsx|NameMultiSearch\.jsx)$/ }, // the database boundary is one fixture whether the page reads the shared core or the API file (shell weight 1/8)
+    builder.onResolve({ filter: /\/(PersonalSaveButton2029\.jsx|RoyalMotion2029\.jsx|palette\.js|themeMode\.js|engine\.js|siteActivity2029\.js|supabase\.js|supabaseApi2029\.js|gematriaMethodRegistry\.js|tracking\.js|numberMessage\.js|seo\.js|AuthContext\.jsx|ResearchProvider\.jsx|Sod2029Shell\.jsx|NavigationIcon2029\.jsx|ShareActions\.jsx|CommunityEqualsCard2029\.jsx|CalculatorNameAnalysis2029\.jsx|VisitorSearchesBox\.jsx|NameMultiSearch\.jsx)$/ }, // the database boundary is one fixture whether the page reads the shared core or the API file (shell weight 1/8)
     args => ({ path: args.path.split("/").at(-1).replace("supabaseApi2029.js", "supabase.js"), namespace: "fixture" }));
     builder.onResolve({ filter: /\.css$/ }, args => ({ path: args.path, namespace: "css-fixture" }));
     builder.onLoad({ filter: /.*/, namespace: "fixture" }, args => ({ contents: fixtures[args.path], loader: "js", resolveDir: process.cwd() }));

@@ -30,7 +30,7 @@ import {
 
 const CONTEXT_TYPE_LABEL = Object.freeze({ post: "פוסט", number: "מספר", topic: "נושא", world: "עולם", phrase: "ביטוי", researcher: "כותב", book: "ספר" });
 
-export default function SurfaceContextRail2029({
+function ContextContents({
   focus,
   context,
   surface = "world",
@@ -40,7 +40,8 @@ export default function SurfaceContextRail2029({
   onOpenContext,
   onOpenSheet,
   onNavigate,
-  onFollowConnection,
+  onFollowConnection: follow,
+  departure,
   sheet = false,
   onNeedHelp,
   compact = false,
@@ -78,6 +79,18 @@ export default function SurfaceContextRail2029({
   const conceptKey = restMode ? null : hasMethodContext ? "method" : hasNumber ? "anchor" : null;
   const fragment = conceptKey && isEntryLearnSurfaceActive(surface) && !suppressLearn ? getLearnFragment(conceptKey) : null;
   const research = useResearch();
+  const onFollowConnection = follow || (departure && ((event, finding) => {
+    const { location, currentLabel, go } = departure;
+    if (!finding?.href?.startsWith("/") || finding.href.startsWith("//") || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const locator = context?.selection?.locator || context?.dimensions?.surfaceFocus?.locator || context?.dimensions?.readingFocus?.locator;
+    const href = location.pathname + location.search + (locator?.startsWith("#") ? locator : location.hash);
+    research.updateResearchContext?.(current => ({
+      returnTo: { href, label: currentLabel, subject: current?.subject || null, selection: current?.selection || null, lens: current?.lens || null, dimensions: current?.dimensions || {}, journey: current?.journey || null },
+      dimensions: { surfaceContextHref: null, surfaceFocus: null, readingFocus: null, surfaceFindings: [], surfaceSections: [], bottomTrail: [], activeSectionId: null },
+    }));
+    go(finding.href === "/world" ? "/world?focus=context" : finding.href, { preserve: false, state: { sodResearchIntent: "continue" } });
+  }));
   const { isAdmin, loading: identityLoading } = useAuth();
   const findings = Array.isArray(context?.dimensions?.surfaceFindings) ? context.dimensions.surfaceFindings : [];
   const focusedFinding = subject?.type === "finding";
@@ -306,4 +319,186 @@ export default function SurfaceContextRail2029({
       <span className="sod29-surface-context-mobile-cue-value">{hasNumber ? number : "פתח"}</span>
     </button>}
   </>;
+}
+
+
+// The compass is a projection of the shared frame and the current research
+// selection. Keep the existing inspector, reading spine and path owner.
+import "./royalHere2029.css";
+import { resolveContextActions } from "../../lib/research/contextualCapabilities.js";
+import { numberExpressionFocusHref } from "../../lib/research/numberExpressionFocus.js";
+
+export default function SurfaceContextRail2029({compass, ...props}) {
+  if (!compass) return <ContextContents {...props}/>;
+  return <RoyalHere key={compass.entry} {...compass} context={props.context} sheet={props.sheet}>
+    <ContextContents {...props}/>
+  </RoyalHere>;
+}
+
+import { researchPathHref } from "../../lib/research/researchPathRuntime.js";
+import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../../lib/research/journeySourceReturn.js";
+
+function stationName(point) {
+  if (point.href?.includes("royal-room=heichal")) return point.href.includes("lab=") ? "מעבדת הגימטריה בהיכל" : "שער ההיכל";
+  if (/^\/(2029\/)?gematria(?:[?#/]|$)/.test(point.href)) return "מחשבון הגימטריה";
+  if (/^\/world(?:[?#/]|$)/.test(point.href)) return "העולם";
+  if (/^\/(2029\/)?number\//.test(point.href)) return "דף " + point.href.split(/[?#]/)[0].split("/").pop();
+  return publicContextLabel(point.label || point.subject?.label) || "המקום הקודם";
+}
+
+function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref,returns,returnExact,go,
+    target,close,onNumber,numberAvailable,openInspect,openWorkspace,journeyLocked,outline,rose,surface}) {
+  const research = useResearch();
+  const [tab, setTab] = useState(0);
+  const [error,setError] = useState("");
+  const request = React.useRef(0);
+  useEffect(()=>()=>{request.current++;},[entry,tab,currentHref,research.researchPathSteps]);
+  const views = research.viewReturn;
+  const [hint,setHint] = useState(()=>views?.read("here","hint"));
+  const dims = context?.dimensions || {};
+  const live = currentHref.includes("royal-room=heichal") && research.viewReturn?.read("heichal",entry);
+  const selection = live?.selection || context?.selection;
+  const lab = live && live.point?.context?.dimensions;
+  const hall = currentHref.includes("royal-room=heichal");
+  const calculator = /^\/(2029\/)?gematria(?:[?#/]|$)/.test(currentHref);
+  const label = hall ? (currentHref.includes("lab=") ? "מעבדת הגימטריה בהיכל" : "שער ההיכל")
+    : calculator ? "מחשבון הגימטריה" : surface === "number" && context?.subject?.id
+    ? "דף " + context.subject.id : publicContextLabel(currentLabel) || "העמוד הנוכחי";
+  const from = returns?.previous;
+  const carried = dims.numberFocusSource && from?.lens === "heichal" && views?.read("heichal",from.dimensions?.viewEntry)?.selection;
+  const sameCut = carried && carried.locator && carried.locator===selection?.locator && carried.locator===from.selection?.locator
+    && carried.expression===selection.expression && carried.method===selection.method
+    && String(carried.resultValue)===String(context.subject?.id) && !selection.crossingPartner;
+  const number = selection?.resultValue ?? (sameCut ? carried.resultValue : null);
+  const hasValue = Number.isSafeInteger(number) && number >= 0;
+  const expression = selection?.expression;
+  const method = selection?.method;
+  const source = lab ? [live.origin?.subject?.id ? "עוגן "+live.origin.subject.id : "",lab.word8,lab.entryMethod,
+    Number.isSafeInteger(lab.entryValue) ? lab.entryValue.toLocaleString("he-IL") : "",
+    lab.title8 ? "חתך "+lab.title8 : "",lab.ids8?.length ? lab.ids8.length+" תאים" : ""].filter(Boolean).join(" · ")
+    : dims.numberFocusSource;
+  const active = hasValue ? {type:"number",id:String(number),label:String(number),expression,method,resultValue:number,locator:selection.locator} : null;
+  const previous = returns ? returns.previous : context?.returnTo;
+  const root = returns?.source;
+  const canJump = !review && !journeyLocked && research.researchActionsAvailable
+    && context?.journey?.kind==="research_path" && dims.journey2029Active!==false;
+  const steps = canJump ? research.researchPathSteps || [] : [];
+  const [sections, setSections] = useState([]);
+  useEffect(()=>{
+    if (!review || outline) {setSections([]);return;}
+    // The post outline and authenticated map remain with their owners.
+    // Read only published headings of mounted, visible sections. No new readers.
+    const main = document.querySelector("main");
+    const local = (dims.surfaceSections || []).filter(s=>s?.id && s.label && s.id!=="rf-arrival");
+    function bind() {
+      let rows = local;
+      if (hall) rows = [{id:"hall-gematria",label:"מעבדת הגימטריה"},{id:"hall-gates",label:"שערים בבנייה"}];
+      else if (calculator) rows = [{id:"calculator-pro-input",label:"שדה החישוב"}];
+      else if (surface==="home" || surface==="world") {
+        const selector = surface==="home" ? "section[data-home-living][id][aria-label]" : "#world-orbit,#world-public-updates,#world-plane-story";
+        rows=Array.from(main?.querySelectorAll(selector) || [],node=>({
+          id:node.id,label:node.getAttribute("aria-label") || node.querySelector("h2,h3")?.textContent
+        }));
+      }
+      const visible=rows.filter(s=>s.label && document.getElementById(s.targetId || s.id)?.getClientRects().length);
+      setSections(last=>last.length===visible.length && last.every((r,i)=>r.id===visible[i].id && r.label===visible[i].label && r.targetId===visible[i].targetId) ? last : visible);
+      return rows.length && visible.length===rows.length;
+    }
+    const ready=bind();
+    if (!main || (ready && surface!=="home") || (!local.length && surface!=="home" && surface!=="world" && !calculator)) return;
+    let raf;
+    const observer = new MutationObserver(()=>{
+      if (!raf) raf=requestAnimationFrame(()=>{raf=0;if(bind() && surface!=="home") observer.disconnect();});
+    });
+    observer.observe(main,{childList:true,subtree:true});
+    const timeout=setTimeout(()=>observer.disconnect(),8000);
+    return ()=>{observer.disconnect();clearTimeout(timeout);cancelAnimationFrame(raf);};
+  },[dims.surfaceSections,tab,currentHref,surface,review,hall,calculator,Boolean(outline)]);
+  const actions = resolveContextActions({surface,target:active});
+  const toNumber = active && numberAvailable && actions.some(a=>a.id==="number")
+    ? numberExpressionFocusHref(number, {expression,method,crossingPartner:selection.crossingPartner}) : null;
+  const numberHere = !calculator && surface==="number" && String(context?.subject?.id)===String(number);
+  const visit = item=>{
+    const id=item.targetId || item.id;
+    if (!document.getElementById(id)) return;
+    if(sheet) close();
+    requestAnimationFrame(()=>revealAndScrollTo(id,{block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}));
+  };
+  async function verified(point) {
+    const token=++request.current;
+    if (!selectedTopicSourceReturn(point)) return true;
+    const result=await resolveJourneySourceReturn(point, async args=>{
+      const {fetchTopicSourceContext}=await import("../../lib/research/entityHubProjection.js");
+      return fetchTopicSourceContext(args);
+    });
+    if (token!==request.current) return false;
+    if(!result.ok) setError("המקור אינו זמין כעת. הבחירה נשמרה.");
+    return result.ok;
+  }
+  async function station(index) {
+    const step=steps[index];
+    if (!canJump || !researchPathHref(step?.href) || !await verified(step.context)) return;
+    const result=research.openResearchPathStep?.(index);
+    if (!result?.ok) {setError("התחנה אינה זמינה כעת. הבחירה נשמרה.");return;}
+    go(result.href,{preserve:false,state:{sodResearchIntent:"continue"}});
+  }
+  function hideHint(value) {
+    views?.remember("here","hint",value);
+    setHint(value);
+  }
+  const suggest = review && sameCut && !hint?.off && !(hint?.until>Date.now()) && hint?.locator!==carried.locator;
+  const advice = suggest && <aside className="rh-hint">
+    <button data-action-id="here.hint" type="button" className="rh-link" onClick={()=>{hideHint({locator:carried.locator});setTab(2);}}>הדרך חזרה לחתך בהיכל</button>
+    <div>{[["סגירה",{locator:carried.locator}],["עוד חצי שעה",{later:true}],["כיבוי בלשונית",{off:true}]].map(([title,value])=>
+      <button data-action-id="here.dismiss" type="button" key={title} onClick={()=>hideHint(value.later ? {until:Date.now()+1800000} : value)}>{title}</button>)}</div>
+  </aside>;
+  const tabs=["הקשר","מחקר","המסע שלי"];
+  const origin = source || (dims.cutLabel && dims.cutValue!=null ? dims.cutLabel+" · "+dims.cutValue : null);
+  const identity = <div className="rh-identity">
+    <div className="rh-heading"><span>{label}</span>{hasValue && !numberHere && <bdi>{number.toLocaleString("he-IL")}</bdi>}</div>
+    {origin && <p className="rh-source">{origin}</p>}
+    {expression && <div className="rh-expression"><bdi>{expression}</bdi>{selection.crossingPartner && <> ↔ <bdi>{selection.crossingPartner}</bdi></>}</div>}
+    {method && <small>{method}{hasValue && <> · תוצאה <bdi>{number}</bdi></>}</small>}
+  </div>;
+  const back = (point,kind,title) => point?.href && <button data-action-id="here.return" type="button" className="rh-stop" data-here-return={kind} onClick={async()=>{if(await verified(point))returnExact(kind);}}>
+    <span>{title}<strong>{stationName(point)}</strong></span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M4 5v5a5 5 0 0 0 5 5h11m-5-5 5 5-5 5"/></svg>
+  </button>;
+  return <div className={sheet ? "rf-here" : "rf-here sod29-surface-context-rail"} data-compass="royal">
+    {!sheet && <div className="cap">{rose}כאן</div>}
+    <div className="sideTabs" role="group" aria-label="כאן">{tabs.map((name,i)=>
+      <button data-action-id="here.tab" key={name} type="button" className="r29-btn is-quiet" aria-pressed={tab===i} onClick={()=>setTab(i)}>{name}</button>)}</div>
+    <section className="rh-body" aria-label={tabs[tab]}>
+    {tab===0 ? review ? <>
+      {identity}
+      {outline || (sections.length ? <SurfaceProgressSpine2029 items={sections} activeId={sections.some(s=>s.id===dims.activeSectionId) ? dims.activeSectionId : null}
+        interactive onSelect={sheet ? close : undefined} ariaLabel="מפת העמוד"/> : null)}
+      {!sections.length && !outline && !expression && <p>{publicContextLabel(context?.subject?.label) || "כאן מוצגת הבחירה הפעילה בעמוד."}</p>}
+      {back(previous,"previous","חזרה לתחנה הקודמת")}
+    </> : children : tab===1 ? <>
+      {identity}
+      {toNumber && !numberHere && <button data-action-id="here.page" type="button" className="rh-primary" onClick={()=>go(toNumber)}>פתיחת דף {number}</button>}
+      {toNumber && <button data-action-id="here.number" type="button" className="rh-link" onClick={()=>onNumber(active)}>חלונית מספר · {number}</button>}
+      {sections.filter(s=>surface!=="number" || /^rf-(parts|cross|thread)$/.test(s.id)).slice(0,6).map(s=><button data-action-id="here.section" type="button" key={s.id} className="rh-link" onClick={()=>visit(s)}>{s.label}</button>)}
+      {advice}
+      {!review && target && <button data-action-id="here.inspect" className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
+      {review && !toNumber && (outline ? <><p>בחרו יחידה בפוסט כדי לחקור את המקור במקומו.</p>{outline}</>
+        : !sections.length && <p>בחירת ביטוי או תוצאה בעמוד תציג כאן את המחקר הפעיל.</p>)}
+    </> : <>
+      <div className="rh-heading">כעת · {label}</div>
+      {back(previous,"previous","חזרה לתחנה הקודמת")}
+      {back(root,"source","חזרה למקור המחקר")}
+      {returns?.stations?.length>0 && <><h3>תחנות בדרך הנוכחית</h3>
+        {returns.stations.map(stop=><button data-action-id="here.station" className="rh-link" type="button" data-here-station key={stop.href}
+          onClick={async()=>{if(await verified(stop))returnExact({station:stop.href});}}>מעבר אל {stationName(stop)}</button>)}</>}
+      {!previous && !root && <p>זו התחנה הראשונה בהקשר הנוכחי.</p>}
+      {steps.length>0 && <><h3>מעבר לתחנה במסע</h3>{steps.map((step,i)=>
+        <button data-action-id="here.step" key={i} className="rh-link" type="button" disabled={!researchPathHref(step.href) || step.href===currentHref} onClick={()=>station(i)}>
+           {i+1} · {publicContextLabel(step.selection?.expression || step.label_key) || "תחנה במסע"}</button>)}</>}
+
+      {review ? <p className="rh-note">התחנות האחרונות זמינות זמנית בלשונית הזו. רענון הדף מנקה את הדרך. לא נוצר מסע שמור.</p>
+        : <button data-action-id="here.workspace" className="rh-link" type="button" onClick={openWorkspace}>מרחב העבודה שלי</button>}
+    </>}
+    {error && <p role="status">{error}</p>}
+    </section>
+  </div>;
 }

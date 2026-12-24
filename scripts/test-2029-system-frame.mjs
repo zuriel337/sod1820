@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import { mergeResearchContext, normalizeResearchContext } from "../src/lib/research/researchContext.js";
+import { buildExactReturnPatch, researchReturnTargets, mergeResearchContext, normalizeResearchContext } from "../src/lib/research/researchContext.js";
 import { resolveContextActions, resolveContextTools } from "../src/lib/research/contextualCapabilities.js";
 import { isRazielNextAction } from "../src/lib/research/razielActionContract.js";
 
@@ -10,6 +10,8 @@ const read = (p) => fs.readFileSync(path.join(root, p), "utf8");
 
 const compat = read("src/components/experience2029/Sod2029Shell.jsx");
 const frame = read("src/components/experience2029/SystemFrame2029.jsx") + "\n" + read("src/components/experience2029/WorkspaceProjection2029.jsx") // the personal workspace panel moved to its own lazy module (shell budget, 16.11.2026)
+  + "\n" + read("src/components/experience2029/ContextualPanels2029.jsx")
+  + "\n" + read("src/components/experience2029/SurfaceContextRail2029.jsx")
   + "\n" + read("src/components/experience2029/RazielPanel2029.jsx")
   + "\n" + read("src/components/experience2029/InspectProjection2029.jsx"); // on-demand conversation and inspect projections retain the same assertions
 const css = read("src/components/experience2029/systemFrame2029.css");
@@ -134,14 +136,30 @@ assert.equal(restored.selection.locator, "chapter:2:verse:4");
 assert.equal(restored.lens, "reading");
 assert.equal(restored.journey.position, 4);
 assert.equal(restored.returnTo, null);
-assert.match(frame, /updateResearchContext\?\.\(\(current\) => buildExactReturnPatch\(current, target\)\)/, "Frame must reconcile against the live runtime context");
+// Run the actual updater against live state. Verify both the exact patch and the optional previous hop.
+const reconcile = frame.match(/research\.updateResearchContext\?\.\(current => \{[\s\S]*?const patch = buildExactReturnPatch\(current, target\);[\s\S]*?return patch;\s*\}\);/)?.[0];
+assert.ok(reconcile, "Frame must reconcile against the live runtime context");
+const applyFrame = new Function("research", "target", "via", "buildExactReturnPatch", "researchReturnTargets", reconcile);
+const previous = { href: "/number/358", label: "משיח" };
+for (const via of [null, { href: "/unexpected", previous }, { href: exact.returnTo.href, previous },
+    { href: exact.returnTo.href, previous: { href: "//external.invalid" } }]) {
+  let actual;
+  const research = { updateResearchContext(update) { actual = update(exact); } };
+  applyFrame(research, exact.returnTo, via, (live, target) => {
+    assert.equal(live, exact);
+    assert.equal(target, exact.returnTo);
+    return buildExactReturnPatch(live, target);
+  }, researchReturnTargets);
+  assert.deepEqual(actual, { ...buildExactReturnPatch(exact, exact.returnTo),
+    returnTo: via?.href === exact.returnTo.href && via.previous === previous ? previous : null });
+}
 
 // Quick Inspect and Selection Intelligence stay temporary context projections. The native NumberDrawer2029 may be mounted as a 2029 projection, but the Legacy NumberDrawer/numberDrawer owners remain forbidden above.
 assert.match(frame, /בחירה זמנית/);
 assert.match(frame, /selectionchange/);
 assert.match(frame, /בחירה זמנית אינה הופכת חיבור לעובדה/);
 assert.match(frame, /מספר \/ ביטוי · בדיקה מהירה/);
-assert.match(frame, /המעקב המלא יחובר בהמשך/);
+assert.match(frame, /למעקב בדף המספר/);
 
 // Cross-cutting actions consume canonical capability seams where they already exist.
 assert.match(frame, /makeEntity/);
@@ -152,12 +170,18 @@ assert.match(frame, /force/);
 
 // Main navigation and opened updates remain ordinary World entries. The two
 // approved user-invoked contextual actions explicitly mark their continuation.
-const worldLiteralCount = [...frame.matchAll(/"\/world"/g)].length;
+// Only two predicates compare a path without opening a new destination.
+const comparisons = ['path === "/world" && params.has("tree")', 'item.to==="/world" ? {...item,to:"/world?focus=context"} : item'];
+const worldRoutes = comparisons.reduce((source, predicate) => {
+  assert.ok(source.includes(predicate), predicate);
+  return source.replace(predicate, "");
+}, frame);
+const worldLiteralCount = [...worldRoutes.matchAll(/"\/world"/g)].length;
 // 4 here + the Now publications window's own "all updates in the World" link (asserted next to AttentionProjection).
 assert.equal(worldLiteralCount, 4, "World destinations stay limited to navigation, opened updates and explicit contextual actions");
 assert.match(frame, /target && action\.href === "\/world" \? "\/world\?focus=context" : action\.href/);
 assert.match(frame, /go\(finding\.href === "\/world" \? "\/world\?focus=context" : finding\.href, \{ preserve: false, state: \{ sodResearchIntent: "continue" \} \}\)/);
-assert.match(frame, /function AttentionProjection[\s\S]*<NowPublications2029 feed=\{feed\} onOpen=\{onOpen\}/);
+assert.match(read("src/components/experience2029/NowPublications2029.jsx"), /function AttentionProjection[\s\S]*<NowPublications2029 feed=\{feed\} onOpen=\{onOpen\}/);
 assert.match(fs.readFileSync(path.resolve("src/components/experience2029/NowPublications2029.jsx"), "utf8"), /onOpen\?\.\("\/world"\)/);
 
 // Raziel route-action consumer is fail-closed and presentation-only.
@@ -254,8 +278,8 @@ for (const preferredPublicCopy of [
 assert.match(frame, /sod29-command-island/);
 assert.match(frame, /role="toolbar"/);
 assert.match(frame, /aria-label="מסלול המחקר והפעולות הזמינות עכשיו"/);
-assert.match(frame, /<ActionProjection surface=\{surface\} target=\{inspectTarget\}/);
-assert.match(frame, /<ToolsProjection surface=\{surface\} target=\{inspectTarget\}/);
+assert.match(frame, /<ActionProjection FrameState=\{FrameState\} elsState=\{elsFeature\} surface=\{surface\} target=\{inspectTarget\}/);
+assert.match(frame, /<ToolsProjection elsState=\{elsFeature\} surface=\{surface\} target=\{inspectTarget\}/);
 // ZURIEL 29.10 approved the five-entry shared launcher; Number still uses the existing capability.
 // ZURIEL 19.11.2026 (preview): "שיתוף" takes the bar slot and gimatria is a direct "עוד" tile with its own lock_number state.
 assert.match(frame, /onNumber=\{openGimatria\} numberLocked=\{numberLocked\}/);

@@ -42,6 +42,7 @@ const TOOLS = [
   ["beit-midrash", "בית המדרש", "study"],
   ["els", "הצופן התנ״כי", "els"],
   ["codes", "ספריית הצפנים", "video"],
+  ["heichal", "ההיכל", "heichal"],
   ["world", "העולם", "world"],
   ["community-chat", "צ׳אט הקהילה", "community"],
 ];
@@ -134,7 +135,9 @@ export default function Start2029Page() {
   const numberIsPublic = usePublicCapability("lock_number");
   const worldIsPublic = usePublicCapability("lock_world");
   const elsIsPublic = usePublicCapability("lock_els");
-  const visibleTools = TOOLS.filter(([id]) => (id !== "world" || worldIsPublic) && (id !== "els" || elsIsPublic));
+  const hall = useFeatureState("lock_heichal", { requireFlag: true, readPublic: true });
+  const hallIsPublic = !hall.loading && hall.publicState === "open";
+  const visibleTools = TOOLS.filter(([id]) => (id !== "world" || worldIsPublic) && (id !== "els" || elsIsPublic) && (id !== "heichal" || hallIsPublic));
   const [codes, setCodes] = useState({ loading: true, items: [] });
   useEffect(() => {
     applySeo({ title: "כאן מתחילים", path: "/start",

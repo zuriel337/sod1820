@@ -23,6 +23,8 @@ const MATRIX_HIGHLIGHTS = Object.freeze({
 });
 
 // Royal projection: same semantic roles in Day, Parchment and Night.
+// royalGround / royalGold / onRoyalGold (ZURIEL 23.12.2026): the night blue and the lamp gold of the royal books, shared by any royal room.
+// The ground is a room's own sky, not the page surface (pageBg); the gold is the light on it, not the Crown (brandGold); text on that gold uses onRoyalGold.
 export const DESIGN_V2_PALETTES = Object.freeze({
   light: Object.freeze({
     preset: "light", mode: "light",
@@ -52,6 +54,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     brandSapphire: "#1957D9",
     brandGold: "#875E13",
     brandGlow: "rgba(25,87,217,0.12)",
+    royalGround: "#EEF2F9",
+    royalGold: "#955600",
+    onRoyalGold: "#FFFFFF",
   }),
   parchment: Object.freeze({
     preset: "parchment", mode: "light",
@@ -81,6 +86,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     brandSapphire: "#1957D9",
     brandGold: "#80570E",
     brandGlow: "rgba(128,87,14,0.12)",
+    royalGround: "#F0E0BD",
+    royalGold: "#8D4F00",
+    onRoyalGold: "#FFF8E8",
   }),
   dark: Object.freeze({
     preset: "dark", mode: "dark",
@@ -116,6 +124,9 @@ export const DESIGN_V2_PALETTES = Object.freeze({
     brandSapphire: "#1957D9",
     brandGold: "#F9BA3F",
     brandGlow: "rgba(212,175,55,0.18)",
+    royalGround: "#0D1546",
+    royalGold: "#F2C868",
+    onRoyalGold: "#1A1440",
   }),
 });
 
@@ -170,6 +181,9 @@ export function resolveTreatment(palette, { purpose = "ordinary", state = "activ
   return { purpose: p, state: s, muted: false, fg: role.fg, bg, border: mix(role.accent, TREATMENT_MIX.border), line: role.accent,
     selected: mix(role.accent, TREATMENT_MIX.selected, palette.cardSoft), glow: p === "identity" ? `0 0 22px ${mix(palette.brandSapphire, TREATMENT_MIX.glow)}` : "none" };
 }
+
+// The royal room roles as CSS custom properties, for the element that is the room.
+export const royalRoomVars = palette => ({ "--royal-ground": palette.royalGround, "--royal-gold": palette.royalGold, "--royal-on-gold": palette.onRoyalGold });
 
 // CSS custom properties for a consumer to spread on an element; surface CSS only reads these.
 export function treatmentVars(palette, spec) {

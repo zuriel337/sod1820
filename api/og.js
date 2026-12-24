@@ -19,6 +19,7 @@ import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
 import { CALCULATOR_PRO_SEO } from "../src/lib/research/calculatorProSeo2029.js";
+import { HALL_SEO_2029 } from "../src/lib/research/hallSeo2029.js";
 import { communityCardSuitable } from "../src/lib/research/communityCalculatorEquals2029.js";
 import { publicPostLinkedMedia } from "../src/lib/research/publicPostSourceLinks2029.js";
 import { publicPostUrl } from "../src/lib/publicPostUrls.js";
@@ -101,12 +102,12 @@ const STATIC = {
   '/els': { title: "ELS · SOD1820",
     desc: "חיפוש צפנים בתנ״ך, מטריצות וממצאים שמורים",
     card: { w: 'ELS', sub: 'הצופן התנ״כי · מנוע אחד', cap: 'דילוגים · הקשר · מחקר', sig: 'els' } },
-  '/heichal': { title: "היכל · SOD1820",
-    desc: "סביבת המחקר העמוקה של SOD1820 — כלים, Evidence, Findings ורזיאל סביב אותו Research Context.",
-    card: { w: 'היכל', sub: 'איך בודקים?', cap: 'מחקר עמוק · כלים · ראיות' } },
-  '/היכל': { title: "היכל · SOD1820",
-    desc: "סביבת המחקר העמוקה של SOD1820 — כלים, Evidence, Findings ורזיאל סביב אותו Research Context.",
-    card: { w: 'היכל', sub: 'איך בודקים?', cap: 'מחקר עמוק · כלים · ראיות' } },
+  '/heichal': { title: HALL_SEO_2029.title + " · SOD1820",
+    desc: HALL_SEO_2029.description,
+    card: { w: 'היכל המחקר', sub: 'מעבדות המחקר', cap: 'אותיות · גימטריה · תנ״ך · ספר יצירה' } },
+  '/היכל': { title: HALL_SEO_2029.title + " · SOD1820",
+    desc: HALL_SEO_2029.description,
+    card: { w: 'היכל המחקר', sub: 'מעבדות המחקר', cap: 'אותיות · גימטריה · תנ״ך · ספר יצירה' } },
   '/journey': { title: "המסע — כל מספר פותח עולם · " + SITE_NAME,
     desc: "צא למסע במפת המספרים — כל צעד פותח סוד חדש, וכל מספר מתחבר לבא אחריו. לא תאמין לאן זה מוביל. פלא פלאים.",
     card: { w: 'המסע', sub: 'מספר → מספר → סוד', cap: 'לאן זה יוביל אותך?' } },
@@ -323,7 +324,9 @@ export default async function handler(req, res) {
   const flagKeys = launchGate ? [launchGate.key] : key === '/code' || key === '/els' ? ['lock_els'] : [];
   const legacyNumbersAlias = /^\/numbers(?:\/|$)/.test(decodedKey);
   if (legacyNumbersAlias) flagKeys.push('lock_convergence_tree');
-  const flagState = req.publicReadingRelease === PUBLIC_READING_PROFILE_ID
+  // The Hall is the one area the public release opens by its live switch (useFeatureState reads the same row in the browser), so its
+  // metadata reads that row too: open is indexed, closed, malformed or unreadable is not.
+  const flagState = req.publicReadingRelease === PUBLIC_READING_PROFILE_ID && launchGate?.key !== 'lock_heichal'
     ? { failed: false, flags: new Map(flagKeys.map(key => [key, { ...publicReadingFeatureLock(key), found: true }])) }
     : flagKeys.length ? await publicSiteFlags(flagKeys, ogHeaders) : null;
   const routeFlag = flagKeys.length ? flagState.flags.get(flagKeys[0]) : null;
@@ -1079,6 +1082,8 @@ export default async function handler(req, res) {
   } else if (STATIC[staticKey] && !wpId) {
     if (["/unsubscribe", "/updates", "/login", "/auth/callback"].includes(key)) robots = "noindex, nofollow";
     if (key === "/posts") canonical = SITE + "/post";
+    // The Hall's rooms and saved research are query variants of one page: only the bare address is indexed.
+    if (productionReading && launchGate?.key === 'lock_heichal' && continuityParams.size) robots = 'noindex, follow';
     if (productionReading && key === '/post') {
       const page = Number(continuityParams.get('page') || 1);
       if (continuityParams.get('q') || continuityParams.get('series')

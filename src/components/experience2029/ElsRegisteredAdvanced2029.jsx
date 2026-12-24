@@ -53,7 +53,8 @@ export default function ElsRegisteredAdvanced2029({ active = true, searchDraft =
       }
       setPages(current => more ? [...current, page] : [page]);
       setCursor(page.cursor);
-      if (!page.projection.occurrences.length && !more) setNotice(page.cursor
+      const found = page.projection.occurrences.length || (more && previous.length);
+      if (!found && (!more || !page.cursor)) setNotice(page.cursor
         ? "לא נמצאו מופעים בדף הראשון; חלק מהטווח טרם נבדק."
         : "לא נמצאו מופעים בטווח שנבדק. אפשר לשנות את המונח או את הדילוגים.");
     } catch (error) {

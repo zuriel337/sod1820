@@ -12,8 +12,13 @@ test("the menu applies construction badges to preview and respects the World and
   assert.match(frame, /\{ to: "\/world", label: "העולם", symbol: "world" \}/);
   assert.match(frame, /\{ to: "\/els", label: "ELS · הצופן התנ״כי", symbol: "els" \}/);
   assert.match(frame, /\{ to: "\/code", label: "ELS · הצופן התנ״כי", symbol: "els" \}/);
-  assert.ok(frame.includes('item.label === "העולם" ? { ...item, locked: worldLocked, building: !PUBLIC_READING_RELEASE }'));
+  assert.ok(frame.includes('item.label === "העולם" ? { ...item, locked: worldLocked || WORLD_MAINTENANCE, maintenance: WORLD_MAINTENANCE, building: !PUBLIC_READING_RELEASE }'));
   assert.ok(frame.includes('(item.to === "/els" || item.to === "/code") ? { ...item, locked: elsFeature.loading || (elsFeature.blocked && !elsFeature.adminViewAllowed), building: !PUBLIC_READING_RELEASE }'));
+  assert.match(frame, /const worldLocked = worldFeature\.loading \|\| worldFeature\.blocked;/);
+  assert.match(frame, /if \(item\.maintenance\) return button\([^\n]*בשיפוצים[^\n]*is-gated/);
+  // The cipher follows its own live lock (lock_els) and nothing else: no build may close its menu row (ZURIEL 23.12.2026).
+  assert.doesNotMatch(frame, /ROYAL_SHELL_PREVIEW[^\n]*item\.symbol\s*===\s*"els"/);
+  assert.doesNotMatch(frame, /item\.to === "\/code"\) \? \{[^}]*ROYAL_SHELL_PREVIEW[^}]*\}/);
   // The mark is rendered inside the NavLink (still a link), never as the disabled pending button.
   assert.match(frame, /<span className="sod29-nav-copy">\{item\.label\}<\/span>\s*\{\/\*[^*]*\*\/\}\s*\{item\.building \? <span className="sod29-nav-building">בבנייה<\/span> : null\}\s*<\/NavLink>/);
 });

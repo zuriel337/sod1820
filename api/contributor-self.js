@@ -71,7 +71,7 @@ export function contributorSelfHandler({ authenticatedClient = privateClient, pu
       if (req.method === "GET") {
         const [account, rank, stats] = await Promise.allSettled([
           client.from("users").select("avatar_url").eq("id", uid).maybeSingle(),
-          client.rpc("research_level_of", { p_user: uid }),
+          client.rpc("writer_rank_self_337"),
           client.from("profiles").select("xp,credits,streak,tier").eq("user_id", uid).maybeSingle(),
         ]);
         const value = (result) => result.status === "fulfilled" && !result.value.error ? result.value.data : null;

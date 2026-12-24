@@ -32,9 +32,11 @@ const LENSES = Object.freeze({
 });
 export const NAME_ANALYSIS_LENSES = Object.freeze(Object.keys(LENSES));
 const LABEL_LINE = /^([^—\n]{2,24}?)\s+—\s*(.*)$/u;
+// Owner text (19.12.2026): the same clear sentence for a registered account and for a guest whose unit is spent (the guest also gets the sign-up invitation below).
+const QUOTA_NOTE = "ניתן לקבל קריאה אחת ביום. שובו מחר לקריאה נוספת.";
 const FAILURE_NOTE = Object.freeze({
-  quota: "ניתוח קריאת השם להיום נוצל. ניתוח חדש יתאפשר מחר. החישוב עצמו תקין.",
-  quota_guest: "הניתוח ללא הרשמה כבר נוצל. החישוב עצמו תקין.",
+  quota: QUOTA_NOTE,
+  quota_guest: QUOTA_NOTE,
   no_material: "אין עדיין ביטויים ששווים לשם הזה במאגר, ולכן אין על מה לבסס קריאה.",
   contract: "הקריאה אינה זמינה כרגע — גרסת השרת עדיין אינה תואמת. החישוב עצמו תקין.",
   availability: "היכולת הזו אינה פתוחה כרגע.",

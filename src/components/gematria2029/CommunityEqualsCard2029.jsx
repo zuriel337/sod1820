@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import ShareActions from "../ShareActions.jsx";
+import ShareActions, { SquareSharePreview } from "../ShareActions.jsx";
 import { canonicalMethodPublicLabel } from "../../lib/presentation/canonicalPresentation.js";
 import { communityEqualsSelection, communityEqualsChosen, communityEqualsShareText, communityPairShareText } from "../../lib/research/communityCalculatorEquals2029.js";
 import { FINDING_NOT_SENT, findingCardUrl } from "../../lib/share.js";
@@ -50,14 +50,16 @@ export default function CommunityEqualsCard2029({ name, row, NumberLink, pair = 
   const shown = showMore ? [...selection.top, ...selection.more] : chosen && !selection.top.includes(chosen) ? [...selection.top, chosen] : selection.top;
   const ledger = useMethodLedger(matches.ready && !selection.total ? { expression: name, methodKey } : null);
   const steps = ledger?.ledger?.steps || [];
+  const [cardFor,setCardFor] = React.useState(null);
   const shareId = useMemo(() => makeCalculatorShareId(), [name, methodKey, value, chosen?.phrase]); // eslint-disable-line react-hooks/exhaustive-deps
-  const origin = typeof window === "undefined" ? "https://sod1820.co.il" : window.location.origin;
+  const origin = "https://sod1820.co.il";
   const shareUrl = buildCalculatorShareUrl({ expression: name, methodKey, resultValue: value },
     { discovery: chosen ? { phrase: chosen.phrase, value } : null, shareId,
       baseUrl: origin + (import.meta.env?.VITE_PUBLIC_READING_RELEASE === "public-reading-20261101" ? "/gematria" : "/2029/gematria/viral") });
   const text = pair ? communityPairShareText({ first: pair.first, second: pair.second, value, phrase: chosen?.phrase })
     : communityEqualsShareText({ name, value, phrase: chosen?.phrase, methodKey, methodLabel });
   if (!text || !shareUrl) return null;
+  const square=findingCardUrl({ kind: "calc", expression: name, value, method: methodKey === "רגיל" ? "גימטריה רגילה" : `שיטה: ${methodLabel}`, context: chosen ? `כמו ${chosen.phrase}` : "" })+"&format=square";
   let shownUrl = shareUrl; try { shownUrl = decodeURI(shareUrl).replace(/^https?:\/\//, ""); } catch { /* keep the encoded form */ }
   return <section className="sod29-community-calc-panel sod29-community-calc-equals" aria-labelledby="community-calculator-equals"
     data-community-equals={matches.ready ? selection.total : "loading"} data-equals-method={methodKey} aria-busy={!matches.ready}>
@@ -85,8 +87,10 @@ export default function CommunityEqualsCard2029({ name, row, NumberLink, pair = 
       <blockquote className="sod29-community-calc-equals-preview" data-share-preview dir="auto" aria-label="כך זה יישלח">
         <span>{text}</span><small dir="ltr">{shownUrl}</small>
       </blockquote>
+      <button className="r29-btn" type="button" aria-expanded={cardFor===shareId} onClick={()=>setCardFor(cardFor===shareId?null:shareId)}>תמונת השיתוף</button>
+      {cardFor===shareId && <SquareSharePreview key={square} image={square} alt={text}/>}
       <ShareActions variant="royal" type="gematria_result" sourceSurface="community-calculator" url={shareUrl} title={text} channels={["whatsapp", "native", "copy"]} force
-        image={findingCardUrl({ kind: "calc", expression: name, value, method: methodKey === "רגיל" ? "גימטריה רגילה" : `שיטה: ${methodLabel}`, context: chosen ? `כמו ${chosen.phrase}` : "" })}
+        image={square}
         onShare={channel => emit("calculator_2029", "share_created", { props: { surface: "community", method: methodKey, share_id: shareId, channel, has_match: Boolean(chosen), mode: pair ? "pair" : "single", expression_length: name.length } })} />
       <p className="sod29-community-calc-equals-sent" data-share-disclosure="community-equals">יישלח: {pair ? "שני השמות שהקלדתם, הסכום" : "השם שהקלדתם, השיטה, הערך"}{chosen ? " וההתאמה שבחרתם" : ""}, וקישור שפותח אותם. {FINDING_NOT_SENT}</p>
     </div>

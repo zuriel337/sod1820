@@ -109,7 +109,7 @@ test("the viewport centres the public Post and Community emblems while either de
     asset: ({ path }) => path === entry ? heldEntry.promise : null,
   }, async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1000 });
-    // One medallion for every Post (ZURIEL 25.11.2026): the frame ring above a Post is hidden and the Post's own opening (medallion, title) is the emblem.
+    // One medallion for every Post (ZURIEL 25.11.2026): the frame ring above a Post is hidden and the Post's own opening (the royal gate and the title) is the emblem.
     const medal = ".sod29-reading-post .sod29-reading-hero";
     const centred = async (selectors) => {
       await page.waitForFunction((selectors) => selectors.every(selector => {

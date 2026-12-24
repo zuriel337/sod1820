@@ -344,7 +344,7 @@
   direction:rtl;
   user-select:none;
 }
-.els29-native-matrix.is-classic-glyphs .els29-native-cell{font-family:"Frank Ruhl Libre","David Libre",Georgia,serif;font-size:min(22px,calc(var(--els29-cell) - 2px))}
+.els29-native-matrix.is-classic-glyphs .els29-native-cell{font-family:Rubik, Noto Sans Hebrew, sans-serif;font-size:min(22px,calc(var(--els29-cell) - 2px))}
 .els29-native-matrix.is-niqqud .els29-native-cell{height:calc(var(--els29-cell) + 8px);padding-block:2px;line-height:1.35}
 
 .els29-native-cell.is-axis{

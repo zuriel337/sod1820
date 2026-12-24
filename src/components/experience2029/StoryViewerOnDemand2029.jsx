@@ -1,3 +1,4 @@
+import { useDisplayPreferences } from "../../lib/experiencePreset2029.js";
 import React, { useEffect, useLayoutEffect, useRef, useState, Suspense } from "react";
 import { recordTimeLabel } from "../../lib/relativeTime2029.js";
 import { SHARE_SITE } from "../../lib/share.js";
@@ -46,7 +47,8 @@ export default function StoryViewerOnDemand2029({ opening, report, entry, rail, 
   const { models } = opening;
   const [panel, setPanel] = useState(null);
   const [index, setIndex] = useState(opening.index);
-  const [paused, setPaused] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const { motion } = useDisplayPreferences();
+  const [paused, setPaused] = useState(() => motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(!document.hidden);
   const [loaded, setLoaded] = useState(null);
   const dialog = useRef(null), touch = useRef(null), timeLeft = useRef(PHOTO_MS);

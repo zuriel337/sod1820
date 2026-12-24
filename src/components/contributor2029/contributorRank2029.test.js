@@ -4,18 +4,6 @@ import { contributorRankHandler, readPublicContributorRank } from "../../../api/
 import { fetchPublicContributorRank, publicContributorRank } from "./contributorRank2029Model.js";
 
 const account = "22222222-2222-4222-8222-222222222222";
-function clientFor(identity, rpcResult, calls = []) {
-  return {
-    from(table) {
-      calls.push({ table });
-      const builder = { select(fields) { calls.push({ fields }); return builder; },
-        eq(key, value) { calls.push({ key, value }); return builder; },
-        maybeSingle: async () => ({ data: identity }) };
-      return builder;
-    },
-    async rpc(name, params) { calls.push({ name, params }); return rpcResult; },
-  };
-}
 function response() {
   return { code: 200, headers: {}, setHeader(key, value) { this.headers[key] = value; },
     status(code) { this.code = code; return this; }, json(value) { this.body = value; return this; } };
@@ -23,22 +11,21 @@ function response() {
 
 test("rank comes from canonical account binding/RPC; public response contains no IDs, XP, or activity", async () => {
   const calls = [];
-  const client = clientFor({ user_id: account, public_visibility: "public" },
-    { data: { level: 5, label: "חוקר היכל", xp: 7800, posts: 99, whatsapp: 45, user_id: account, private_note: "SECRET" } }, calls);
+  const client = { async rpc(name, params) {
+    calls.push({ name, params });
+    return { data: { state: "ready", level: 5, label: "חוקר היכל", xp: 7800, posts: 99, whatsapp: 45, user_id: account, private_note: "SECRET" } };
+  } };
   const rank = await readPublicContributorRank("tzvi-opoc", { client });
   assert.deepEqual(rank, { state: "ready", level: 5, label: "חוקר היכל" });
-  assert.deepEqual(calls.find((c) => c.name), { name: "research_level_of", params: { p_user: account } });
-  assert.ok(calls.some((c) => c.key === "slug" && c.value === "tzvi-opoc"));
+  assert.deepEqual(calls, [{ name: "writer_rank_public_337", params: { p_key: "tzvi-opoc" } }]);
   assert.doesNotMatch(JSON.stringify(rank), /SECRET|user_id|xp|posts|whatsapp|22222222/);
 });
 
-test("private/inactive/unknown profiles do not trigger rank RPC; no linked account does not become level 1", async () => {
-  for (const identity of [null, { user_id: account, public_visibility: "private" }, { user_id: account }]) {
-    const calls = [];
-    assert.deepEqual(await readPublicContributorRank("writer", { client: clientFor(identity, { data: { level: 5, label: "חוקר היכל" } }, calls) }), { state: "not_found" });
-    assert.equal(calls.some((c) => c.name), false);
+test("projection states and failures never synthesize rank or echo metadata", async () => {
+  for (const state of ["not_found", "unlinked", "unavailable"]) {
+    const client = { rpc: async () => ({ data: { state, user_id: account }, error: state === "unavailable" ? account : null }) };
+    assert.deepEqual(await readPublicContributorRank("2042", { client }), { state });
   }
-  assert.deepEqual(await readPublicContributorRank("2042", { client: clientFor({ public_visibility: "public", user_id: null }) }), { state: "unlinked" });
 });
 
 test("invalid or unavailable rank never becomes zero/a default rank", () => {

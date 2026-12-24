@@ -14,7 +14,11 @@ test("hover opens the slim rail over the page with a delay, focus opens it, Esca
   assert.match(frame, /\(hover: hover\) and \(min-width: 981px\)/);
   assert.match(frame, /\$\{sidebarCollapsed && !railPeek \? " sidebar-collapsed" : ""\}\$\{railPeek \? " rail-peek" : ""\}/);
   assert.match(frame, /<b>\{sidebarCollapsed \? \(PUBLIC_READING_RELEASE \? "כל המדורים" : "נעץ"\) : "צמצם"\}<\/b>/);
-  assert.match(frame, /<FrameNavigation home=\{homeNav\} direct=\{directNav\} expanded=\{!sidebarCollapsed\}/,
+  // Peek expands the branch controls, never the alternate menu that would replace the focused node.
+  assert.match(frame, /const PUBLIC_EXPANDED_MENU = false;/);
+  assert.match(frame, /const PublicMenuSections2029 = PUBLIC_EXPANDED_MENU && PUBLIC_READING_RELEASE \? React\.lazy\([^\n]*: null;/);
+  assert.match(frame, /if \(!expanded \|\| !PublicMenuSections2029\) return compact;/);
+  assert.match(frame, /<FrameNavigation treeControl=\{treeControl\} home=\{rooms\} direct=\{directNav\} expanded=\{!sidebarCollapsed \|\| railPeek\}/,
     "peeking must keep the keyboard-focused shortcut mounted");
   // a peek keeps the slim page column, so the content does not move
   assert.match(bar, /\.sod29-root\.closed-shell\.native-frame\.rail-peek \{ grid-template-columns: 72px minmax\(0, 1fr\); \}/);

@@ -171,7 +171,7 @@ test("quota presentation: guest invitation after the one reading, reopen is free
     await click("אופי וייעוד");
     await click("זווית אחרת", ".sod29-name-ai-result footer button");
     assert.equal(calls.length, 1, "no request once the guest unit is spent");
-    assert.ok(text().includes("הניתוח ללא הרשמה כבר נוצל"));
+    assert.ok(text().includes("ניתן לקבל קריאה אחת ביום. שובו מחר לקריאה נוספת."));
     // 3) re-opening the finished reading costs nothing
     await click("ניתוח השם");
     assert.equal(calls.length, 1, "re-opening an existing result is served from memory");
@@ -197,7 +197,7 @@ test("quota presentation: guest invitation after the one reading, reopen is free
     next = { ok: false, error: "quota", quota: { tier: "user", used: 1, limit: 1 } };
     await click("אופי וייעוד");
     assert.equal(calls.length, 4);
-    assert.ok(text().includes("ניתוח חדש יתאפשר מחר"));
+    assert.ok(text().includes("ניתן לקבל קריאה אחת ביום. שובו מחר לקריאה נוספת."));
     assert.equal(host.querySelector(".sod29-name-ai-invite"), null);
     await unmount();
   } finally {

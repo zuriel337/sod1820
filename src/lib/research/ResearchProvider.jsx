@@ -11,15 +11,12 @@ import { emit, EVENTS } from "./eventBus.js";
 import { normalizeResearchContext, mergeResearchContext, isResearchWorkspace2029, isPersonalResearchCloudRoute2029 } from "./researchContext.js";
 import { retainTopicSourceReturn, restoreJourneySourceViewport } from "./journeySourceReturn.js";
 import {
-  contextFromResearchPathSnapshot,
   contextFromResearchPathStep,
   continueResearchPathContext,
   forkResearchPathSnapshot,
   getLatestResearchPath,
   isResearchPathId,
   researchPathOperationKey,
-  researchPathStepKey,
-  resumeHrefFromResearchPath,
   saveResearchPathSnapshot,
 } from "./researchPathRuntime.js";
 import { emitJourney2029 } from "./journey2029Telemetry.js";
@@ -102,6 +99,11 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
   const actionsLocked = disabled || personalLocked || (!workspaceActive && !personalDemand && !personalLibraryPage);
   const featureAccess = useRef(false);
   featureAccess.current = workspaceActive && !disabled && !publicReadingActionsLocked(isAdmin && Boolean(userId));
+  // A private path belongs to any signed-in member (53c696ac, decision 2); research engines stay under featureAccess.
+  // Members read it when they open their own area, not on every research page.
+  const pathAccess = useRef(false);
+  pathAccess.current = Boolean(userId) && !disabled && !personalLocked;
+  const readsLatestPath = pathAccess.current && (featureAccess.current || personalDemand || personalLibraryPage);
   const access = useRef({ allowed: !actionsLocked, epoch: 0 });
   // Same-principal revalidation must revoke stale callbacks immediately without
   // remounting the workspace or throwing away exact-return context.
@@ -215,9 +217,10 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       return runtime.commit([op("context_set", { context })]);
     }
     return {
+      admitPersonalAction,
       addToResearch(entity) {
-        if (!workspace.current) return false;
-        if (!entity?.id || !entity?.type) return false;
+        // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
+        if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
         const ok = commitAction([op("item_upsert", { bucket: "cart", entity }), history(entity)]);
         if (ok) { emit(EVENTS.RESEARCH_ADD, entity); if (!PUBLIC_READING_RELEASE) signalAiBehavior("research"); }
         return ok;
@@ -236,7 +239,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       },
       removeSaved: (id) => remove("library", "saved", id),
       togglePin(entity) {
-        if (!entity?.id || !entity?.type) return false;
+        if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
         const on = now().pinned.some((e) => e.id === entity.id);
         const ok = on ? remove("pinned", "pinned", entity.id) : commitAction([op("item_upsert", { bucket: "pinned", entity })]);
         if (ok) emit(on ? EVENTS.PIN_REMOVE : EVENTS.PIN_ADD, entity);
@@ -246,6 +249,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       logHistory: (entity) => (workspace.current && entity?.id ? commitAction([history(entity)]) : false),
       clearHistory: () => commitAction([op("history_clear")]),
       addCollection(name, meta = {}) {
+        if (!admitPersonalAction()) return null;
         const id = `c${crypto.randomUUID()}`;
         const collection = {
           id, name: (name || "אוסף").trim(), topic: meta.topic || null, world: meta.world || null,
@@ -256,6 +260,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       updateCollection: (id, patch) => commitAction([op("collection_update", { id, patch })]),
       removeCollection: (id) => commitAction([op("collection_remove", { id })]),
       assignCollection(itemId, collId) {
+        if (!admitPersonalAction()) return false;
         const e = now().saved.find((x) => x.id === itemId);
         return e ? commitAction([op("collection_assign", { entity_type: e.type, entity_ref: entityRef(e), coll_id: collId || null })]) : false;
       },
@@ -300,7 +305,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     let alive = true;
     const version = pathSession.current.version;
     const epoch = access.current.epoch;
-    if (!userId || actionsLocked || !featureAccess.current) {
+    if (!userId || actionsLocked || !readsLatestPath) {
       setPathResume({ loading: false, latest: null, error: null });
       return () => { alive = false; };
     }
@@ -313,12 +318,13 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       if (alive && access.current.allowed && epoch === access.current.epoch && version === pathSession.current.version) setPathResume({ loading: false, latest: null, error: error?.message || "research_path_unavailable" });
     });
     return () => { alive = false; };
-  }, [userId, actionsLocked, isAdmin, workspaceActive]);
+  }, [userId, actionsLocked, isAdmin, workspaceActive, readsLatestPath]);
 
-  const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null } = {}) => {
+  // chosenOnly + saveKey: the autosave below. It saves the chosen steps only, quietly, and keeps its own key for a retry.
+  const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null, chosenOnly = false, saveKey: batchKey = null } = {}) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+    actions.admitPersonalAction();
     const accessEpoch = access.current.epoch;
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };
@@ -335,28 +341,16 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
 
     pathSession.current.busy = true;
     pathSession.current.version += 1;
-    setPathResume((prev) => ({ ...prev, loading: true, error: null }));
+    if (!chosenOnly) setPathResume((prev) => ({ ...prev, loading: true, error: null }));
     const signature = JSON.stringify([current, href, label, surface]);
-    const saveKey = pathSession.current.retry?.signature === signature
-      ? pathSession.current.retry.key : researchPathOperationKey("save");
-    pathSession.current.retry = { signature, key: saveKey };
+    const saveKey = batchKey || (pathSession.current.retry?.signature === signature
+      ? pathSession.current.retry.key : researchPathOperationKey("save"));
+    if (!batchKey) pathSession.current.retry = { signature, key: saveKey };
     let result;
     try {
       result = await saveResearchPathSnapshot({
-        context: current, href, label, surface, pathId: activePathId, expectedRevisionNo, saveKey,
+        context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo, saveKey, stillOpen: sessionCurrent,
       });
-
-      // One bounded recovery pass: a second tab/device may have appended after
-      // this Context was loaded. Refresh the latest revision and retry with the
-      // SAME operation key so a network-uncertain first write remains idempotent.
-      if (sessionCurrent() && activePathId && result?.error === "revision_conflict") {
-        const latest = await getLatestResearchPath(activePathId);
-        if (sessionCurrent() && latest?.ok && Number.isInteger(latest.revision_no)) {
-          result = await saveResearchPathSnapshot({
-            context: current, href, label, surface, pathId: activePathId, expectedRevisionNo: latest.revision_no, saveKey,
-          });
-        }
-      }
     } catch (error) {
       result = { ok: false, error: error?.message || "save_failed" };
     }
@@ -364,25 +358,15 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     if (!sessionCurrent()) return { ok: false, error: "session_unavailable" };
 
     if (!result?.ok) {
-      setPathResume((prev) => ({ ...prev, loading: false, error: result?.error || "save_failed" }));
+      if (!chosenOnly) setPathResume((prev) => ({ ...prev, loading: false, error: result?.error || "save_failed" }));
       return result;
     }
 
-    const position = Math.max(0, (Array.isArray(result.steps) ? result.steps.length : 1) - 1);
     pathSession.current.retry = null;
-    const latestContext = normalizeResearchContext(runtime.getSnapshot().context);
-    if (latestContext?.subject && latestContext.journey?.id === current.journey?.id) {
-      const captured = current.journey?.pendingSteps || [];
-      const pending = latestContext.journey?.pendingSteps || [];
-      const acknowledged = captured.every((step, index) => researchPathStepKey(step) === researchPathStepKey(pending[index]));
-      const remaining = acknowledged ? pending.slice(captured.length) : pending;
-      actions.updateResearchContext({
-        journey: { ...latestContext.journey, root: current.journey?.root || current.subject,
-          id: result.path_id, kind: "research_path", position: position + remaining.length,
-          revisionId: result.revision_id, revisionNo: result.revision_no,
-          pendingSteps: remaining, lastSavedStep: result.steps?.at(-1) || null },
-      });
-    }
+    const { journeyAfter, ...saved } = result;
+    const journey = journeyAfter?.(runtime.getSnapshot().context);
+    if (journey) actions.updateResearchContext({ journey });
+    result = saved;
     setPathResume({ loading: false, latest: result, error: null });
     if (!PUBLIC_READING_RELEASE) {
       emitJourney2029("save", { context: current, sourceSurface: surface, pathId: result.path_id });
@@ -390,10 +374,24 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     return result;
   }, [userId, runtime, actions]);
 
+  // 12.6: a path the reader started saves itself. All of it loads with the first chosen step, never with the shell.
+  const autosave = useRef({});
+  autosave.current.save = saveCurrentResearchPath;
+  if (state.context?.journey?.pendingSteps?.length) autosave.current.wanted = true;
+  const autosaves = pathAccess.current && autosave.current.wanted;
+  const [pathSave, setPathSave] = useState("idle");
+  useEffect(() => {
+    if (!autosaves) return undefined;
+    let stop = null, live = true;
+    import("./researchPathRemote.js").then(m => { if (live) stop = m.startResearchPathAutosave(runtime, autosave.current, setPathSave); }, () => {});
+    return () => { live = false; stop?.(); };
+  }, [autosaves, runtime]);
+  const retryPathSave = useMemo(() => () => autosave.current.retry?.(), []);
+
   const resumeResearchPath = useMemo(() => async (pathId = null) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+    actions.admitPersonalAction();
     const accessEpoch = access.current.epoch;
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };
@@ -401,9 +399,9 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     pathSession.current.busy = true;
     pathSession.current.version += 1;
     setPathResume((prev) => ({ ...prev, loading: true, error: null }));
-    let snapshot;
+    let snapshot, saved;
     try {
-      snapshot = await getLatestResearchPath(pathId || pathResume.latest?.path_id || null);
+      [snapshot, saved] = await Promise.all([getLatestResearchPath(pathId || pathResume.latest?.path_id || null), import("./researchPathRemote.js")]);
     } catch (error) {
       snapshot = { ok: false, error: error?.message || "resume_failed" };
     }
@@ -413,8 +411,9 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       setPathResume((prev) => ({ ...prev, loading: false, error: snapshot?.error || "not_found" }));
       return snapshot;
     }
-    const next = contextFromResearchPathSnapshot(snapshot);
-    if (!next?.subject || !resumeHrefFromResearchPath(snapshot)) {
+    const next = saved.contextFromResearchPathSnapshot(snapshot, runtime.getSnapshot().context);
+    const href = saved.resumeHrefFromResearchPath(snapshot);
+    if (!next?.subject || !href) {
       const failure = { ok: false, error: "resume_context_unavailable", path_id: snapshot.path_id };
       setPathResume({ loading: false, latest: snapshot, error: failure.error });
       return failure;
@@ -428,7 +427,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     if (!PUBLIC_READING_RELEASE) {
       emitJourney2029("resume", { context: next, pathId: snapshot.path_id });
     }
-    return { ...snapshot, href: resumeHrefFromResearchPath(snapshot), context: next };
+    return { ...snapshot, href, context: next };
   }, [userId, pathResume.latest?.path_id, actions]);
 
   const forkResearchPath = useMemo(() => async ({
@@ -439,8 +438,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     branchPointStepIndex = null,
   } = {}) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+    actions.admitPersonalAction();
     const accessEpoch = access.current.epoch;
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };
@@ -615,7 +614,35 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     if (!actions.setResearchContext(next)) return { ok: false, error: "session_unavailable" };
     return { ok: true, context: next, href: next.subject.href };
   }, [runtime, actions, researchPathSteps]);
-  const value = useMemo(() => ({ ...state, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, ...actions }),
-    [state, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, actions]);
+  // Replaces the per-page Fusion and v14 maps. Opaque visual details live
+  // only for this principal and history entry. No persistence, path or truth.
+  const viewReturn = useMemo(() => {
+    if (import.meta.env?.VITE_ROYAL_FOUNDATION_PREVIEW !== "true") return undefined;
+    const points = new Map();
+    return {
+      read(surface, entry) { return points.get(surface + ":" + entry); },
+      // The same bounded, principal-scoped cache holds return provenance.
+      // Keep one upstream reference per departure, never a second path.
+      departing(entry, href, previous, locationKey) {
+        if (!entry || !href || disabled) return;
+        this.remember("via",entry,{href, previous: previous?.href !== href ? previous : null,
+          locationKey});
+      },
+      remember(surface, entry, point) {
+        if (disabled || !entry || !point) return;
+        const key = surface + ":" + entry;
+        points.delete(key);
+        points.set(key, point);
+        // Dismissing suggestions lasts for this principal, even after navigation.
+        if (points.size > 12) {
+          const first = points.keys();
+          const oldest = first.next().value;
+          points.delete(oldest==="here:hint" ? first.next().value : oldest);
+        }
+      },
+    };
+  }, [disabled]);
+  const value = useMemo(() => ({ ...state, viewReturn, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, pathSave, retryPathSave, resumeResearchPath, forkResearchPath, ...actions }),
+    [state, viewReturn, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, pathSave, retryPathSave, resumeResearchPath, forkResearchPath, actions]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

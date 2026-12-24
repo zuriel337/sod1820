@@ -145,7 +145,7 @@ test("end to end: the gate CLI writes the receipt on every --merge-check and the
 });
 
 import { createHash } from "node:crypto";
-import { packageProof, mapOnly, APPROVAL_STATUS, focusedWorklogQuery } from "../scripts/closure-gate-2029.mjs";
+import { packageProof, mapOnly, APPROVAL_STATUS, focusedWorklogQuery, verifyExport, exportDigest, EXPORT_META_KEY } from "../scripts/closure-gate-2029.mjs";
 
 test("release decision requires paired contracts, live evidence, one current recorded quote and an unexpired decision", () => {
   const now = Date.now(), iso = offset => new Date(now+offset).toISOString();
@@ -169,7 +169,36 @@ test("release decision requires paired contracts, live evidence, one current rec
   assert.ok(!packageProof(e,id,evidence,now+60000).ok);
   for (const patch of [{ownerVerified:false},{decision:"wrong"},{digest:"wrong"},{approvalId:"wrong"}])
     assert.ok(!packageProof(e,id,{...evidence,...patch},now).ok);
-  assert.match(focusedWorklogQuery({keys:["job"],policy:true}),/rule_version=6.*rule_version=22/);
+  // Pin the independently reviewed values, not constants imported from the generator.
+  const release = "683bc685d9422fb77cc56d05055658830b6a8da93e2975f356f5ef3ff306d143";
+  const coordination = "552e126435fbdfe56b9121468b24d6ce70d6a07e094e4ce0ac0b87aa7c52f317";
+  const sql = focusedWorklogQuery({keys:["job"],policy:true});
+  assert.match(sql,/count\(\*\)=2 and count\(distinct rule_id\)=2 and bool_and\(coalesce/);
+  assert.match(sql,/type='rule' and is_active/);
+  assert.equal((sql.match(/rule_version=/g)||[]).length,2);
+  for (const [id,version,hash] of [["deploy_on_request",7,release],["inter_agent_coordination_law",24,coordination]])
+    assert.ok(sql.includes(`rule_id='${id}' and rule_version=${version} and encode(sha256(convert_to(description,'UTF8')),'hex')='${hash}'`));
+  assert.doesNotMatch(focusedWorklogQuery({keys:["job"]}),/337-v7-v24|public\.nodes/);
+  const tag = "337-v7-v24";
+  const prefix = [tag,release,coordination,""].join(":");
+  assert.ok(sql.includes(`'${prefix}' || d.digest`));
+  const digest = exportDigest([row]);
+  const marker = tag + ":" + createHash("sha256").update(prefix+digest).digest("hex");
+  const meta = {task_key:EXPORT_META_KEY,status:"EXPORT_META",topic:"focused",from_actor:"GATE",created_at:iso(0),
+    open_threads:'["job"]',what_we_did:`n=1;digest=${digest};mode=focused`,assignment_scope:marker};
+  const pass = rows => {
+    const checked = verifyExport(rows);
+    return packageProof({...e,worklogOk:!!checked.rows,rows:checked.rows,exportMeta:checked.meta},id,evidence,now).ok;
+  };
+  assert.ok(pass([row,meta]));
+  for (const scope of [null,"337-v6-v22","337-v6-v23",tag,marker+"x",marker.replace("v24","v25"),marker.replace("v7","v8")])
+    assert.equal(pass([row,{...meta,assignment_scope:scope}]),false);
+  for (const patch of [{topic:"other"},{from_actor:"GPT"},{status:"other"},{what_we_did:meta.what_we_did+";mode=other"}])
+    assert.equal(pass([row,{...meta,...patch}]),false);
+  assert.equal(pass([row]),false);
+  assert.equal(pass([row,meta,meta]),false);
+  const changed = {...row,topic:"different"};
+  assert.equal(pass([changed,{...meta,what_we_did:`n=1;digest=${exportDigest([changed])};mode=focused`}]),false);
 });
 
 test("map ordering stops at any source, dependency, meaning or peer drift", () => {

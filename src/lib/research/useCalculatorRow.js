@@ -111,7 +111,7 @@ export function useMethodLedger(selection) {
     const key = expression + "::" + methodKey;
     const cached = ledgerCache.get(key);
     if (cached) {
-      setState({ key, loading: false, ledger: cached, error: null });
+      setState({ key, loading: false, ...cached, error: null });
       return undefined;
     }
     let alive = true;
@@ -120,8 +120,10 @@ export function useMethodLedger(selection) {
       .then((finding) => {
         if (!alive) return;
         const ledger = ledgerFromFinding(finding);
-        remember(ledgerCache, key, ledger);
-        setState({ key, loading: false, ledger, error: null });
+        // Keep the existing public trace with its ledger for the active illustration.
+        const trace = finding?.projection?.dimensions?.trace || null;
+        remember(ledgerCache, key, { ledger, trace });
+        setState({ key, loading: false, ledger, trace, error: null });
       })
       .catch((error) => {
         if (alive) setState({ key, loading: false, ledger: null, error });
@@ -129,5 +131,7 @@ export function useMethodLedger(selection) {
     return () => { alive = false; };
   }, [expression, methodKey]);
 
-  return state;
+  // Effects run after render. Never paint a previous expression for one frame.
+  return state.key === (expression && methodKey ? expression + "::" + methodKey : null)
+    ? state : { loading: Boolean(expression && methodKey), ledger: null, trace: null, error: null };
 }
