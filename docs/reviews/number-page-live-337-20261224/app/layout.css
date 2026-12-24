@@ -176,3 +176,18 @@ body { font-family: Rubik, system-ui, sans-serif; }
 @media (min-width: 1200px) and (max-width: 1399px) {
   #root .royal-shell.lv-root [data-fusion-page] .lv-c .rf-results { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------- "what else is in this value", right under the squares ---------- */
+#root .royal-shell.lv-root [data-fusion-page] .lv-peek { grid-column: 1 / -1; margin: 6px 0 0; padding: 4px 8px 8px; border: 1px solid #ffd38d8c; border-radius: 14px; background: #0f2a52; direction: rtl; }
+#root .lv-peek header { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+#root .lv-peek h4 { margin: 0; font: 600 15px/1.2 Rubik, sans-serif; color: #e8f2ff; }
+#root .lv-peek h4 b { color: #ffe09a; font-size: 20px; }
+#root .lv-peek header span { font: 400 12.5px/1.2 Rubik, sans-serif; color: #b7c8e4; margin-inline-end: auto; }
+#root .lv-peek header button { min-height: 44px; min-width: 44px; padding: 0 10px; border: 0; background: none; color: #ffe09a; font: 500 13.5px/1.2 Rubik, sans-serif; cursor: pointer; }
+#root .lv-peek > div { display: flex; flex-wrap: wrap; gap: 5px; max-height: 144px; overflow: hidden auto; scrollbar-width: thin; align-content: flex-start; }
+#root .lv-peek > div button { flex: 1 0 auto; min-height: 44px; min-width: 56px; max-width: 100%; padding: 4px 10px; border-radius: 11px; border: 1px solid #ffffff2b; background: #ffffff0f; color: #f4f8ff; font: 500 15px/1.15 Rubik, sans-serif; cursor: pointer; }
+#root .lv-peek > div button strong { display: block; font-weight: 600; }
+#root .lv-peek > div button small { display: block; margin: 0; font-size: 11.5px; color: #9fd8ff; }
+#root .lv-peek > div::after { content: ""; flex: 20 0 0; }
+#root .lv-peek p { margin: 4px 0; font: 400 14px/1.4 Rubik, sans-serif; color: #cfdcf2; }
+#root .lv-toast { position: fixed; z-index: 90; inset-inline: 10px; bottom: 12px; margin: 0; padding: 10px 14px; border-radius: 12px; background: #3b2c06; border: 1px solid #ffd38d8c; color: #ffe2a6; font: 500 14px/1.4 Rubik, sans-serif; direction: rtl; }

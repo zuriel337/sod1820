@@ -1,10 +1,11 @@
 // Preview shell: feeds the copied number-page component with data captured from the real page (data.json).
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Stage from './Stage.jsx';
 import Live from './Live.jsx';
 import data from './data.json';
 import verses from './verses.json';
 import lower from './lower-parts.json';
+import lookup from './lookup.json';
 import { canonicalMethodPublicLabel } from '../../../../src/lib/presentation/canonicalPresentation.js';
 
 const NUMBERS = [358, 878];
@@ -42,6 +43,7 @@ function Page({ n, go }) {
   const get = useMemo(() => read(n), [n]);
   const [sel, setSel] = useState(() => ({ expression: set.first.split('|')[0], method: set.first.split('|')[1] }));
   const [note, setNote] = useState('');
+  useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(''), 3500); return () => clearTimeout(t); }, [note]);
   const { state, partial } = stateFor(get, set, sel.expression, sel.method);
   const methods = state.methods;
   const method = methods.find(m => m.methodKey === state.key);
@@ -71,14 +73,15 @@ function Page({ n, go }) {
     following: [], toggleFollow: noop, remember: () => {}, syncPair: () => {}, onCutChange: () => {}, entry: null,
     focusRibbon: null, focusSource: null, cutLabel: null, labFocus: false, focusExplicit: false, startCut: null,
     renderAnalysis: open => open ? <p>הניתוח לא מחובר בפריוויו.</p> : null,
-    statistics: null,
+    statistics: null, partial, valueList: lookup[state.value],
     live: <Live n={n} />,
     inspector: <button type="button" className="sod29-number-v10-calculation-card" onClick={noop}>
       <span>איך חישבנו?</span><strong>{sel.expression} · {label(method)} = {state.value?.toLocaleString('en-US') ?? '—'}</strong><small>פתח פירוט חישוב ▼</small></button>,
     supplements: <div className="lv-supplements" dangerouslySetInnerHTML={{ __html: set.supplements }} />,
   };
   return <>
-    {(note || partial) && <p className="lv-note" role="status">{note || 'בפריוויו נטענו כל השיטות לששת הביטויים הראשונים. לביטוי הזה מוצגים הערך, פתיחת האותיות וההצלבות; באתר הכול נטען.'}</p>}
+    {partial && <p className="lv-note">בפריוויו נטענו כל השיטות לששת הביטויים הראשונים. לביטוי הזה מוצגים הערך, פתיחת האותיות וההצלבות; באתר הכול נטען.</p>}
+    {note && <p className="lv-toast" role="status">{note}</p>}
     <Stage {...props} />
     <section className="lv-still" aria-label="המשך דף המספר" onClick={e => { if (e.target.closest('a,button,input')) { e.preventDefault(); noop(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }}>
       <p className="lv-still-note">מכאן: צילום מצב של המשך הדף הקיים. הקישורים והכפתורים בחלק הזה לא מחוברים בפריוויו.</p>

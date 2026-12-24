@@ -14,6 +14,13 @@
 - מה ששונה הוא הסידור: במחשב שלוש עמודות באותו גובה, ומתחתן ההצלבות והפסוקים לכל הרוחב.
 - המשך הדף (מהזמנת המסע ועד "רזיאל והמחקר העמוק") הוא **צילום מצב** של הדף הקיים, מסודר בטורים. הקישורים והכפתורים שם כבויים.
 
+### חלון "עוד ב־<ערך>" (סבב שני, 24.12)
+
+לחיצה על ריבוע שיטה פותחת מיד מתחת לריבועים חלון קטן עם הביטויים שערכם שווה לתוצאה. לחיצה נוספת על אותו ריבוע, או ✕, סוגרת. בשיטות הנוספות החלון נפתח מתחת לשורה שנלחצה.
+
+- לביטוי שכל השיטות שלו נטענו, הרשימה זהה למקור של הדף (עד 12 לכל שיטה). לשאר הביטויים היא באה מ־`app/values.py` (אותה קריאה ציבורית, `fn_number_lookup`), עד 8 לשיטה ו־60 בסך הכול. `+` אחרי המספר פירושו שהרשימה קוצרה.
+- ביטוי מהחלון נפתח רק אם הוא ברשימת הגימטריות השוות של 358 או 878. לאחרים מופיעה הודעה; באתר כל ביטוי נפתח.
+
 ### הבדלים מהדף הקיים
 
 1. נוספה למעלה רצועת "חי" (בנייד: אחרי כרטיס המספר).
@@ -63,8 +70,8 @@
 git worktree add --detach <dir> 2331de23da && git -C <dir> apply <כאן>/app/instrument.patch
 # בונים (build-public-reading-production.mjs), מעתיקים .generated/2029.html ל־dist/_shell.html ומגישים בפורט 4620
 CAPTURE_DIR=<dir> node app/capture.mjs && CAPTURE_DIR=<dir> node app/capture-lower.mjs
-python3 -I app/prepare.py <dir>
+python3 -I app/prepare.py <dir> && python3 -I app/values.py
 BUILT=<dist>/assets npx vite build --config docs/reviews/number-page-live-337-20261224/app/vite.config.mjs
 ```
 
-`data.json`, ‏`verses.json`, ‏`lower-parts.json` ו־`dist/` אינם נשמרים ב־Git.
+`data.json`, ‏`verses.json`, ‏`lower-parts.json`, ‏`lookup.json` ו־`dist/` אינם נשמרים ב־Git.
