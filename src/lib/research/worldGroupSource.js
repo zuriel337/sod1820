@@ -11,7 +11,6 @@ import { publicSpeakerName } from "../publicIdentity.js";
 const clean = (v) => v == null ? "" : String(v).trim();
 export const APPROVED_GROUP_WRITERS = Object.freeze(['tzvi-opoc', 'yaniv-levi', 'shachar-kandro', 'shimon-haimov']);
 export const GROUP_SOURCE_LABEL = "הודעת מקור · טרם נבדקה";
-export const GROUP_UNKNOWN_WRITER = "כותב בקבוצה · זהות לא מאומתת";
 export const WORLD_GROUP_SOURCE_READER = "world_group_source_arrivals_v2";
 
 // Tzvi's catalog consumes the same server-proved public mappings as the group
@@ -148,12 +147,8 @@ export function redactGroupText(text, { maxLength = 1200 } = {}) {
     .slice(0, maxLength);
 }
 
-// `community: true` (the community stream only) also admits a row its reader marked world_feed === false: any other message the server
-// proved came from a public source group, whether or not the writer's identity is verified. World and Now never pass it.
-export function groupRowToWorldUpdate(row, { community = false } = {}) {
-  const communityRow = community === true && row?.world_feed === false && ["verified_phone_unique", "unverified"].includes(row.proof_basis);
-  const worldRow = row?.proof_basis === "verified_phone_unique" && APPROVED_GROUP_WRITERS.includes(clean(row.contributor_slug));
-  if (!row?.id || row.group_proof !== true || !(worldRow || communityRow)) return null; // unproved source, or (outside the community) unverified author
+export function groupRowToWorldUpdate(row) {
+  if (!row?.id || row.group_proof !== true || row.proof_basis !== "verified_phone_unique" || !APPROVED_GROUP_WRITERS.includes(clean(row.contributor_slug))) return null; // unproved / unverified author => excluded
   const channel = clean(row.group_channel);
   if (channel && !Object.hasOwn(GROUP_SOURCE_CHANNELS, channel)) return null; // not a public source group
   const group = channel ? { key: channel, label: GROUP_SOURCE_CHANNELS[channel] } : { key: null, label: GROUP_SOURCE_NEUTRAL_LABEL };
@@ -195,7 +190,7 @@ export function groupRowToWorldUpdate(row, { community = false } = {}) {
     creatorHref: groupWriterProfileHref(slug),
     summary: null,
     stateLabel: GROUP_SOURCE_LABEL,
-    creator: publicSpeakerName(clean(row.contributor_name) || clean(row.contributor_slug)) || GROUP_UNKNOWN_WRITER,
+    creator: publicSpeakerName(clean(row.contributor_name) || clean(row.contributor_slug)),
     creatorSlug: clean(row.contributor_slug),
     at: arrivalAt,
     arrivalAt,
