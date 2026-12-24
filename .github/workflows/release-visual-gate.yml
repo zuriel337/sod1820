@@ -224,7 +224,9 @@ jobs:
               localStorage.setItem('sod2029:theme-preset', theme);
               localStorage.setItem('sod2029:theme-preset-seeded', '1');
             });
+            const quiet = trackPageQuiet(page);
             for (const [width, preset] of [[320, 'light'], [390, 'parchment'], [1440, 'dark']]) {
+              await quiet.whenQuiet();
               await page.setViewportSize({ width, height: 900 });
               await page.goto(`${BASE}/2029`, { waitUntil: 'networkidle' });
               const home = page.locator('[data-experience-capability="home-composition"]');
@@ -883,16 +885,20 @@ jobs:
             context.on('request', onRequest);
             context.on('response', onResponse);
             context.on('requestfailed', onDone);
+            const whenQuiet = async () => {
+              const end = Date.now() + timeoutMs;
+              while (pending.size || Date.now() - last < quietMs) {
+                if (Date.now() > end) throw new Error(`release_visual_close_not_quiet: ${pending.size} request(s) of this page were still pending`);
+                await new Promise((resolve) => setTimeout(resolve, 25));
+              }
+              await egressByContext.get(context).settle();
+            };
             return {
+              // Leaving a document is the same race as closing a page: a picture asked for a moment before the next goto is aborted by the
+              // browser before the guard can answer it, and the audit reports that as a leak. Same wait, same guard, nothing is excused.
+              whenQuiet,
               async closeWhenQuiet() {
-                try {
-                  const end = Date.now() + timeoutMs;
-                  while (pending.size || Date.now() - last < quietMs) {
-                    if (Date.now() > end) throw new Error(`release_visual_close_not_quiet: ${pending.size} request(s) of this page were still pending`);
-                    await new Promise((resolve) => setTimeout(resolve, 25));
-                  }
-                  await egressByContext.get(context).settle();
-                } finally {
+                try { await whenQuiet(); } finally {
                   context.off('request', onRequest);
                   context.off('response', onResponse);
                   context.off('requestfailed', onDone);
