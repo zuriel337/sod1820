@@ -4,6 +4,15 @@ import { TYPEFACE } from "../lib/designTokens.js";
 import { use2029Palette } from "../lib/palette2029.js";
 import { applySeo } from "../lib/seo.js";
 import { SUPABASE_URL, SUPABASE_ANON } from "../lib/supabase.js";
+import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+import "../components/experience2029/royal2029.css";
+
+const VIEWS = {
+  loading: { icon: "mail", title: "", text: "מעבד את הבקשה…" },
+  done: { icon: "check", title: "הוסרת מרשימת התפוצה", text: "" },
+  error: { icon: "issue", title: "הבקשה לא הושלמה", text: "לא התקבל אישור הסרה. אפשר לנסות שוב כשהחיבור זמין." },
+  invalid: { icon: "issue", title: "קישור לא תקין", text: "הקישור אינו תקין או פג תוקפו. אם התכוונת להסיר את עצמך — פנה אלינו ונדאג לכך." },
+};
 
 // 🚫 עמוד ההסרה מרשימת התפוצה (/unsubscribe) — מוגש מהאתר (Vercel) כדי שיירנדר כ-HTML אמיתי
 // בעברית תקינה. Supabase דורס HTML מפונקציות ל-text/plain (אנטי-פישינג), לכן העמוד האנושי כאן,
@@ -32,46 +41,18 @@ export default function UnsubscribePage() {
     return () => controller.abort();
   }, [sp, attempt]);
 
-  const wrap = { direction: "rtl", minHeight: "70vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "40px 18px", position: "relative", zIndex: 1 };
-  const cardS = { maxWidth: 440, width: "100%", background: P.cardGrad, border: `1px solid ${P.borderStrong}`, borderRadius: 20, padding: "40px 30px", textAlign: "center", boxShadow: "0 24px 70px rgba(0,0,0,0.28)" };
-
+  const view = VIEWS[state];
   return (
-    <div style={wrap}>
-      <div style={cardS}>
-        {state === "loading" && (
-          <>
-            <div style={{ fontSize: 42, marginBottom: 10, opacity: 0.85 }}>⏳</div>
-            <div style={{ color: P.accentDim, fontFamily: TYPEFACE.body, fontSize: 15 }}>מעבד את הבקשה…</div>
-          </>
-        )}
-        {state === "done" && (
-          <>
-            <div style={{ fontSize: 46, marginBottom: 12 }}>👋</div>
-            <h1 style={{ color: P.accentText, fontFamily: TYPEFACE.display, fontSize: 24, fontWeight: 800, margin: "0 0 10px" }}>הוסרת מרשימת התפוצה</h1>
-            <p style={{ color: P.inkSoft, fontFamily: TYPEFACE.body, fontSize: 15, lineHeight: 1.9, margin: "0 0 6px" }}>
-              {email ? <>הכתובת <b dir="ltr" style={{ color: P.accentText }}>{email}</b> </> : "הכתובת שלך "}
-              לא תקבל עוד עדכונים. תמיד אפשר לחזור ולהירשם.
-            </p>
-          </>
-        )}
-        {state === "error" && <>
-          <h1 style={{ color: P.accentText }}>הבקשה לא הושלמה</h1>
-          <p style={{ color: P.inkSoft }}>לא התקבל אישור הסרה. אפשר לנסות שוב כשהחיבור זמין.</p>
-          <button type="button" onClick={() => setAttempt(n => n + 1)}>לנסות שוב</button>
-        </>}
-        {state === "invalid" && (
-          <>
-            <div style={{ fontSize: 46, marginBottom: 12 }}>✋</div>
-            <h1 style={{ color: P.accentText, fontFamily: TYPEFACE.display, fontSize: 24, fontWeight: 800, margin: "0 0 10px" }}>קישור לא תקין</h1>
-            <p style={{ color: P.inkSoft, fontFamily: TYPEFACE.body, fontSize: 15, lineHeight: 1.9, margin: "0 0 6px" }}>
-              הקישור אינו תקין או פג תוקפו. אם התכוונת להסיר את עצמך — פנה אלינו ונדאג לכך.
-            </p>
-          </>
-        )}
-        <Link to="/" style={{ display: "inline-block", marginTop: 20, background: P.accentBtn, color: P.onAccent || "#1a0e00", fontFamily: TYPEFACE.ui, fontSize: 14, fontWeight: 800, textDecoration: "none", borderRadius: 999, padding: "11px 28px" }}>
-          ← לאתר סוד 1820
-        </Link>
+    <section className="r29 unsub29" dir="rtl" style={{ minHeight: "60vh", display: "grid", placeContent: "center", justifyItems: "center", gap: 14, padding: "40px 18px", textAlign: "center", color: P.ink }}>
+      <span className="r29-medal" style={{ "--r29-medal": "64px" }} aria-hidden="true"><NavigationIcon2029 name={view.icon} size={30} /></span>
+      {view.title ? <h1 style={{ color: P.accentText, fontFamily: TYPEFACE.display, fontSize: 26, fontWeight: 800, lineHeight: 1.35, margin: 0 }}>{view.title}</h1> : null}
+      <p role={state === "error" ? "alert" : "status"} style={{ color: P.inkSoft, fontFamily: TYPEFACE.body, fontSize: 16, lineHeight: 1.8, margin: 0, maxWidth: "34em" }}>
+        {state === "done" ? <>{email ? <>הכתובת <b dir="ltr" style={{ color: P.accentText }}>{email}</b> </> : "הכתובת שלך "}לא תקבל עוד עדכונים. תמיד אפשר לחזור ולהירשם.</> : view.text}
+      </p>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 8 }}>
+        {state === "error" ? <button type="button" className="r29-btn is-primary" onClick={() => setAttempt(n => n + 1)}>לנסות שוב</button> : null}
+        <Link className={`r29-btn ${state === "error" ? "is-quiet" : "is-primary"}`} to="/">לאתר סוד 1820 <span aria-hidden="true">←</span></Link>
       </div>
-    </div>
+    </section>
   );
 }
