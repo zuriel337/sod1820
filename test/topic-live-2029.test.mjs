@@ -1,4 +1,5 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { METHODS } from "../src/lib/gematria.js";
 import { DOCUMENTED_YEARS_2029, phraseKey2029, shownByTime2029 } from "../src/lib/research/gematriaTime2029.js";
@@ -110,4 +111,11 @@ test("years: the editor may keep other years apart, show them together or hide t
   assert.deepEqual([names(as("together").main), as("together").years], [names(rows), []]);
   assert.deepEqual([names(as("hidden").main), as("hidden").held, rows.length], [["התגלות", "משיח בן דוד יבוא בהתשפז"], 1, 3]);
   for (const [key, one] of Object.entries(DOCUMENTED_YEARS_2029)) { assert.equal(key, phraseKey2029(one.phrase)); assert.ok(one.source); }
+});
+
+test("the site owner's private name is never a credit on a phrase, and a researcher's name stays", () => {
+  const row = (word_id, phrase, vip_source) => ({ word_id, phrase, vip_source, method: "רגיל", value: 1237, computed_at: "2026-01-01" });
+  const credits = Object.fromEntries(topicPhrases2029([row("a", "ביטוי ראשון", "צוריאל"), row("b", "ביטוי שני", "צוריאל פולייס"), row("c", "ביטוי שלישי", "סלי מור")]).map(({ phrase, credit }) => [phrase, credit]));
+  assert.deepEqual(credits, { "ביטוי ראשון": null, "ביטוי שני": null, "ביטוי שלישי": "סלי מור" });
+  assert.match(readFileSync(new URL("../src/components/topic2029/TopicLiveParts2029.jsx", import.meta.url), "utf8"), /publicAuthorName\(methods\.by\)/u);
 });

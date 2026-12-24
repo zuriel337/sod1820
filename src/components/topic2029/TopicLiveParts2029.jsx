@@ -5,6 +5,7 @@ import { formatFullContentCardDate } from "../../lib/research/contentCardDate202
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { topicHref2029, treasuryChosen2029 } from "../../lib/research/realityTreasury2029.js";
 import { methodLabel } from "../../lib/gematria.js";
+import { publicAuthorName } from "../../lib/publicIdentity.js";
 import { topicLetters2029, topicPhraseGroups2029, topicRecordTitle2029, topicUploaded2029 } from "../../lib/research/topicLive2029.js";
 import { GemExpression2029 } from "../experience2029/GemOperand2029.jsx";
 import { Door, ordinaryClick, picture } from "../research/RealityHallParts2029.jsx";
@@ -65,7 +66,7 @@ export function Methods({ view }) {
   return (
     <section className="tl29-ways" aria-label="משמעות השיטות">
       <ul>{methods.rows.map(([method, value, means]) => <li key={method}><span>{method}</span><NumberLink2029 className="tl29-value" value={value} phrase={methods.phrase} method={method} /><b>{means}</b></li>)}</ul>
-      <p className="tl29-note">ארבע שיטות על המילה {methods.phrase}. המספרים חושבו במנוע. המשמעות היא קריאה מחקרית של {methods.by}.</p>
+      <p className="tl29-note">ארבע שיטות על המילה {methods.phrase}. המספרים חושבו במנוע. המשמעות היא קריאה מחקרית של {publicAuthorName(methods.by)}.</p>
     </section>
   );
 }

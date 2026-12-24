@@ -3,6 +3,7 @@
 // מה שלא אושר אינו נכנס: ממצאי מחקר שממתינים לבדיקה נספרים בלבד, וביטוי שהצומת שלו כבוי בעץ אינו מוצג.
 import { buildTreasuryDocs2029, latestFirst2029, topicShortName2029, treasuryDay2029 } from "./realityTreasury2029.js";
 import { methodLetters } from "../gematria.js";
+import { publicIdentity, SYSTEM_BYLINE } from "../publicIdentity.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { buildContributorAuthorCoverage, resolveContributorAuthorCredit } from "./contributorAuthorAttribution.js";
 import { decodePublicEntities, publicMediaTitle } from "../presentation/contentTitle.js";
@@ -13,8 +14,8 @@ const METHODS_FIRST = ["רגיל", "מסתתר", "גדול", "משולש", "מי
 const SAME_DAY_IMPORT = 6; // יום שבו נרשמו ביטויים רבים יחד הוא יום ייבוא, ולא תאריך של ממצא
 const line = (value) => (typeof value === "string" ? value.trim() : "");
 const letters = (value) => line(value).normalize("NFKD").replace(/[\u0591-\u05C7]/gu, "").replace(/[^\p{L}\d ]/gu, "").replace(/\s+/g, " ").trim();
-// שם של אדם ברשומת הביטוי. תיאור של ייבוא ("גלריית…", "וואטסאפ…") אינו קרדיט.
-const person = (value) => { const name = line(value); return /^[\u0590-\u05EA"״'׳ -]{4,40}$/u.test(name) && name.split(/\s+/).length <= 4 && !/גלרי|ווא?טסאפ|מאגר|עדכון|תיעוד|אתר|סוד/u.test(name) ? name : ""; };
+// שם של אדם ברשומת הביטוי, דרך מפענח הזהות הציבורית: שם פרטי של בעל האתר או שם של המערכת אינו קרדיט. תיאור של ייבוא ("גלריית…", "וואטסאפ…") אינו קרדיט.
+const person = (value) => { const name = line(value); return /^[\u0590-\u05EA"״'׳ -]{4,40}$/u.test(name) && name.split(/\s+/).length <= 4 && !/גלרי|ווא?טסאפ|מאגר|עדכון|תיעוד|אתר|סוד/u.test(name) && publicIdentity(name).author !== SYSTEM_BYLINE ? name : ""; };
 
 /** הביטויים הציבוריים של המספר: כל ביטוי פעם אחת בכל שיטה, עם הקרדיט והפוסט שממנו נקלט כשהם רשומים */
 export function topicPhrases2029(rows = [], { posts = [], offNodes = [] } = {}) {
