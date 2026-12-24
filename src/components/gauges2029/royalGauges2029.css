@@ -1,0 +1,99 @@
+/* The family of royal gauges (ZURIEL 337, 24.12.2026). Every colour is a role of the one palette (--s29-*); nothing here has a box, a border or a shadow of its own.
+   Gold is never mixed with sapphire and never lies half clear over a ground: both turn brown, and brown is not a colour of the palace (Design V2 §14.18). */
+.rg29{
+  --rg-gold:var(--s29-brand-gold);--rg-ink:var(--s29-ink);--rg-soft:var(--s29-muted);
+  --rg-blue:color-mix(in oklab,var(--s29-brand-sapphire) 74%,var(--s29-accent-text));
+  --rg-flare:color-mix(in oklab,var(--rg-gold) 58%,var(--s29-ink));
+  --rg-channel:color-mix(in srgb,var(--rg-blue) 46%,transparent);
+  font-family:var(--s29-font-ui,inherit);color:var(--rg-ink);
+}
+:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .rg29{--rg-blue:var(--s29-brand-sapphire);--rg-flare:color-mix(in oklab,var(--rg-gold) 82%,var(--s29-page));--rg-channel:color-mix(in srgb,var(--rg-blue) 24%,transparent)}
+.rg29-svg{display:block;max-inline-size:100%;overflow:visible;direction:ltr}
+.rg29-svg text{text-anchor:middle;font-family:var(--s29-font-ui,inherit)}
+.rg29-svg text[text-anchor=start]{text-anchor:end}.rg29-svg text[text-anchor=end]{text-anchor:start}
+.rg29-num{fill:var(--rg-ink);font-weight:650;font-variant-numeric:tabular-nums lining-nums}
+.rg29-word{fill:var(--rg-soft);font-weight:450}
+.rg29-g0{stop-color:var(--rg-deep,var(--rg-gold))}.rg29-g1{stop-color:var(--rg-flare)}
+.rg29-d0{stop-color:var(--rg-blue);stop-opacity:.5}.rg29-d1{stop-color:var(--rg-blue);stop-opacity:.04}
+.rg29-channel{fill:none;stroke:var(--rg-channel)}
+.rg29-hair{fill:none;stroke:color-mix(in srgb,var(--rg-gold) 38%,transparent);stroke-width:1}
+.rg29-arc,.rg29-partly{fill:none;stroke-linecap:round}
+.rg29-partly{stroke:color-mix(in srgb,var(--rg-gold) 62%,transparent);stroke-linecap:butt}
+.rg29-tick{stroke:color-mix(in srgb,var(--rg-blue) 60%,transparent);stroke-width:1.4}.rg29-tick.is-lit{stroke:var(--rg-gold)}
+.rg29-light{fill:var(--rg-flare)}.rg29-halo{fill:var(--rg-flare);opacity:.2}
+.rg29-pulse{fill:none;stroke-linejoin:round;stroke-linecap:round}
+.rg29-pulse-shade{fill:none;stroke:var(--rg-blue);opacity:.26;stroke-linejoin:round}
+.rg29-dot{fill:var(--rg-gold)}
+.rg29-ray{stroke:var(--rg-blue);stroke-opacity:calc(.35 + var(--k) * .65);stroke-linecap:round}.rg29-ray.is-peak{stroke:var(--rg-flare)}
+.rg29-star{fill:var(--rg-blue);fill-opacity:calc(.4 + var(--k) * .6)}.rg29-star.is-peak{fill:var(--rg-flare);fill-opacity:1}
+.rg29-hand{stroke:var(--rg-ink)}
+.rg29-shaft{fill:var(--rg-channel)}
+.rg29-flute{stroke:color-mix(in srgb,var(--s29-page) 34%,transparent);stroke-width:1.5}
+.rg29-level{stroke:var(--rg-flare);stroke-width:2.5}
+.rg29-capital{fill:var(--rg-gold)}.rg29-cap{stroke:var(--rg-gold);stroke-width:1.4}
+.rg29-branch{fill:none;stroke:var(--rg-gold);stroke-width:1.2;stroke-linecap:round}
+.is-panel .rg29-branch{stroke-width:4}
+.rg29-flame{fill:var(--rg-gold)}.rg29-flame.is-today{fill:var(--rg-flare)}
+
+/* 6 · the figure: only a number and the light under it */
+.rg29-figure{display:inline-grid;justify-items:stretch;gap:3px}
+.rg29-figure bdi{font-weight:700;font-variant-numeric:tabular-nums lining-nums;line-height:1;text-align:center}
+.rg29-figure.is-line bdi{font-size:21px}.rg29-figure.is-panel{gap:16px;padding-block:26px 12px}.rg29-figure.is-panel bdi{font-size:clamp(64px,17vw,104px);letter-spacing:-.02em}
+.rg29-lean{position:relative;display:block;block-size:1px;min-inline-size:44px;background:linear-gradient(90deg,transparent,var(--rg-gold) 22% 78%,transparent)}
+.is-panel>.rg29-lean{block-size:2px}
+.rg29-lean[data-lean]::after{content:"";position:absolute;inset-inline-end:calc(var(--lean) * 100%);inset-block-start:50%;inline-size:6px;block-size:6px;margin:-3px;border-radius:50%;background:var(--rg-flare);box-shadow:0 0 0 3px color-mix(in srgb,var(--rg-gold) 26%,transparent)}
+.is-panel>.rg29-lean[data-lean]::after{inline-size:12px;block-size:12px;margin:-6px;box-shadow:0 0 0 7px color-mix(in srgb,var(--rg-gold) 24%,transparent)}
+
+/* 8 · one beam of four states */
+.rg29-states{display:grid;gap:18px;inline-size:100%}.rg29-states.is-line{inline-size:96px;gap:0}
+.rg29-beam{display:flex;gap:2px;block-size:26px}.is-line>.rg29-beam{block-size:9px}
+.rg29-beam i{flex:1 1 0;min-inline-size:3px}.rg29-beam i:first-child{border-start-start-radius:99px;border-end-start-radius:99px}.rg29-beam i:last-child{border-start-end-radius:99px;border-end-end-radius:99px}
+.rg29-states [data-state=approved]{background:linear-gradient(var(--rg-flare),var(--rg-gold))}
+.rg29-states [data-state=partly]{background:repeating-linear-gradient(115deg,var(--rg-gold) 0 3px,var(--rg-channel) 3px 7px)}
+.rg29-states [data-state=awaiting]{background:var(--rg-blue)}
+.rg29-states [data-state=none]{background:var(--rg-channel)}
+.rg29-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;font-size:15px;color:var(--rg-soft)}
+.rg29-keys>span{display:inline-flex;align-items:center;gap:7px}.rg29-keys i{inline-size:14px;block-size:14px;border-radius:4px}.rg29-keys bdi{color:var(--rg-ink);font-size:19px;font-weight:650}
+
+.rg29-form{display:inline-flex;justify-content:center;align-items:center}.rg29-form.is-panel{inline-size:100%}
+/* the seat at the top of a screen: one line, as wide as its words. The ids in :is() never exist: they only lift the seat above the button rules of the screen it sits in
+   (the number page frames every button with !important), so the same gauge has no frame on every screen. */
+:is(#rg29 #rg29-seat,.rg29-top){display:inline-flex;align-items:center;gap:11px;max-inline-size:100%;block-size:44px;margin:0;padding:0 4px;border:0!important;background:none!important;box-shadow:none!important;font-family:var(--s29-font-ui,inherit);letter-spacing:normal;color:var(--rg-ink);cursor:pointer;text-align:start;white-space:nowrap}
+/* When there is no room for the second figure it leaves whole (it wraps out of the line); a figure is never cut. */
+.rg29-words{display:inline-flex;flex-wrap:wrap;align-items:baseline;gap:20px 13px;block-size:25px;min-inline-size:0;overflow:hidden}
+.rg29-words>span{flex:none;display:inline-flex;align-items:baseline;gap:5px}
+.rg29-words bdi{font-size:18px;font-weight:680;font-variant-numeric:tabular-nums lining-nums}
+.rg29-words small{font-size:14px;color:var(--rg-soft)}
+.rg29-top:hover small{color:var(--rg-ink)}
+.rg29-words.rg29-words bdi{color:var(--rg-ink)}
+:is(#rg29 #rg29-seat,.rg29-top):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
+/* On a light ground the text gold is a brown. A gauge is light, not text, so there it takes the bright gold of the main action (§14.18, 6). Every measure is also written as a number. */
+@supports (color:oklch(from red l c h)){:where(.sod29-root[data-frame-theme-preset="light"],.sod29-root[data-frame-theme-preset="parchment"]) .rg29{--rg-gold:oklch(from var(--s29-brand-gold) .72 .145 84);--rg-deep:oklch(from var(--s29-brand-gold) .68 .145 80);--rg-flare:oklch(from var(--s29-brand-gold) .81 .14 88)}}
+/* the open sheet: a sapphire night, not a box of its own colour */
+.r29-sheet[data-sheet=gauge]{background:radial-gradient(130% 90% at 50% 0,color-mix(in oklab,var(--s29-brand-sapphire) 20%,var(--s29-page)),var(--s29-page));inline-size:min(720px,100%);gap:14px;padding:20px clamp(14px,4vw,34px)}
+[data-frame-theme-preset="parchment"] .r29-sheet[data-sheet=gauge]{background:var(--s29-page)}
+.rg29-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.rg29-tab{min-block-size:44px;margin:0;padding:0 2px;border:0;background:none;cursor:pointer;font:500 15px/1 var(--s29-font-ui,inherit);color:var(--rg-soft)}
+.rg29-tab[aria-pressed=true]{color:var(--rg-ink);font-weight:650;background:linear-gradient(var(--rg-gold),var(--rg-gold)) center calc(50% + 14px)/100% 2px no-repeat}
+.rg29-tab:focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:1px}
+.rg29-panel .sr-only{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)}
+.rg29-panel{position:relative;display:grid;justify-items:center;gap:16px;margin:0;min-block-size:330px;align-content:center}
+.rg29-panel figcaption{display:grid;gap:5px;max-inline-size:56ch;font-size:15px;line-height:1.55;color:var(--rg-soft)}
+.rg29-panel figcaption b{color:var(--rg-ink);font-weight:600;font-size:16px}
+.r29-sheet .rg29-aside{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px;font-size:15px;color:var(--rg-soft)}.rg29-aside bdi{color:var(--rg-ink);font-weight:650}.rg29-aside a{display:inline-flex;align-items:center;min-block-size:44px;padding-inline:7px;color:var(--s29-accent-text)}
+.rg29-doors{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.rg29-hall-room{inline-size:100%}.rg29-hall{inline-size:100%;block-size:min(320px,36vh);touch-action:pan-y}
+.rg29-hall-names{display:grid;grid-template-columns:repeat(5,1fr);padding-inline:4%;font-size:13px;line-height:1.3;text-align:center;color:var(--rg-soft)}.rg29-hall-names span{padding-inline:3px}.rg29-hall-names b{display:block;font-size:17px;color:var(--rg-ink)}
+
+@media (max-width:480px){.r29-sheet[data-sheet=gauge]{gap:8px;padding-block:14px}.rg29-tabs{gap:0 16px}.rg29-panel{gap:10px;min-block-size:310px}.rg29-doors{gap:6px 8px}.rg29-hall{block-size:min(250px,31vh)}}
+
+/* motion: the measure arrives once; the only thing that keeps moving is the light of a living pulse, while it is on screen */
+@media (prefers-reduced-motion:no-preference){
+  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-pulse{stroke-dasharray:1;animation:rg29-draw 900ms cubic-bezier(.3,.7,.2,1) backwards}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-fill{animation:rg29-rise 700ms cubic-bezier(.3,.7,.2,1) backwards}
+  .sod29-root:not([data-frame-reduced-motion="true"]) .rg29-bead.is-beat .rg29-halo{animation:rg29-beat 2.4s ease-in-out infinite;transform-origin:inherit}
+}
+@keyframes rg29-draw{from{stroke-dashoffset:1}}
+@keyframes rg29-rise{from{transform:scaleY(0)}}
+@keyframes rg29-beat{0%,60%,100%{opacity:.16}20%{opacity:.62}}
+@media (forced-colors:active){.rg29-svg *{stroke:CanvasText}.rg29-svg .rg29-channel{stroke:GrayText}.rg29-svg .rg29-arc{stroke:Highlight}.rg29-svg .rg29-level{fill:Highlight}.rg29-svg text{stroke:none;fill:CanvasText}.rg29-beam i,.rg29-keys i{forced-color-adjust:none}}
