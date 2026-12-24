@@ -8,6 +8,7 @@ import { personalMessagesReturnHref, writerPersonalHref } from "../../lib/userCe
 import { bilingualDateLabel } from "../../lib/relativeTime2029.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
 import "./personalPanels2029.css";
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
 
 const PERSONAL_REPLY_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PERSONAL_REPLY_COMMUNITY_ORIGINS = new Set(["openweb", "community_2029"]);
@@ -132,7 +133,7 @@ function RepliesPanel({ T, goto, messageNavigation = null }) {
         const inner = (<>
           <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 2, flexWrap: "wrap" }}>
             <span style={{ color: T.acc, border: `1px solid ${T.line}`, borderRadius: 999, padding: "1px 8px", fontSize: 11, fontWeight: 800 }}>{context.label}</span>
-            <span style={{ fontWeight: 800, fontSize: 13, color: T.ink }}>{r.author_name || "משתמש"}</span>
+            <span style={{ fontWeight: 800, fontSize: 13, color: T.ink }}>{publicSpeakerName(r.author_name) || "משתמש"}</span>
             <span style={{ color: T.sub, fontSize: 11 }}>הגיב/ה</span>
             {r.parent_title ? <span style={{ color: T.sub, fontSize: 11, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>· על «{r.parent_title}»</span>
               : context.kind === "community" ? <span style={{ color: T.sub, fontSize: 11 }}>· תגובה בשיחה בקהילה</span> : null}

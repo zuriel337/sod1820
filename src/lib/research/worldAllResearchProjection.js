@@ -16,6 +16,7 @@ import { isGeneralResearchProjectionEligible } from "./researchObjectFinding.js"
 import { clusterWorldResearchRows } from "./worldFindingClusters.js";
 import { scopeWorldPreviewMaterial } from "./worldPreviewMaterialScope.js";
 import { NUMBER_PAGE_BASE } from "./numberPageAddress.js";
+import { isOwnerName, publicCreditName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const PAGE_SIZE = 500;
@@ -54,8 +55,8 @@ function publicFindingHref(sourceId) {
 function humanContributor(value) {
   const text = clean(value);
   if (!text) return null;
-  if (/[א-ת]/.test(text)) return text;
-  if (/^ZURIEL$/i.test(text)) return "צוריאל";
+  if (isOwnerName(text)) return null;
+  if (/[א-ת]/.test(text)) return publicCreditName(text);
   if (/^(?:GPT|CLAUDE)$/i.test(text)) return "מערכת המחקר";
   return "תווית ייחוס לא פתורה";
 }
@@ -400,8 +401,8 @@ export function normalizeWorldAllResearchRow(row, family = "research_object") {
       sourceLabel: "הודעות מקור",
       sourceRef,
       sourceRefs: [sourceRef],
-      contributor: clean(row.credit || row.speaker) || null,
-      attributionLabel: clean(row.credit || row.speaker)
+      contributor: publicCreditName(clean(row.credit || row.speaker)) || null,
+      attributionLabel: humanContributor(row.credit || row.speaker)
         ? `תווית שולח במקור: ${humanContributor(row.credit || row.speaker)} · זהות מחבר התוכן לא הוכרעה`
         : "זהות השולח לא צוינה",
       status: clean(row.status) || "לא צוין",
@@ -445,7 +446,7 @@ export function normalizeWorldAllResearchRow(row, family = "research_object") {
       sourceLabel: "תרומת מחקר",
       sourceRef: "research_contributions:" + row.id,
       sourceRefs: ["research_contributions:" + row.id],
-      contributor: clean(row.author_name) || null,
+      contributor: publicCreditName(clean(row.author_name)) || null,
       status: clean(row.status || row.research_state) || "לא צוין",
       access: null,
       verification: "not_tested",
@@ -478,7 +479,7 @@ export function normalizeWorldAllResearchRow(row, family = "research_object") {
       sourceLabel: "נושא",
       sourceRef: "topic_cards:" + row.id,
       sourceRefs: ["topic_cards:" + row.id],
-      contributor: clean(row.created_by) || null,
+      contributor: publicCreditName(clean(row.created_by)) || null,
       status: clean(row.status) || "לא צוין",
       approvedAt: row.approved_at || null,
       meterScore: finite(row.meter_score),
@@ -526,7 +527,7 @@ export function normalizeWorldAllResearchRow(row, family = "research_object") {
     sourceLabel: presentation.sourceLabel || humanizeResearchSource(row.source, sourceRef),
     sourceRef,
     sourceRefs: [...new Set([sourceRef, ...metaSourceRefs].filter(Boolean))],
-    contributor: clean(row.contributor) || null,
+    contributor: publicCreditName(clean(row.contributor)) || null,
     sourceContributorId: clean(row.source_contributor_id) || null,
     confidence: Number.isFinite(Number(row.confidence)) ? Number(row.confidence) : null,
     status: clean(row.status) || "לא צוין",

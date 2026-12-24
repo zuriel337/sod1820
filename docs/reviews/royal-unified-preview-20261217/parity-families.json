@@ -346,12 +346,17 @@
    "routes": [
     "/books",
     "/books/:slug",
-    "/book/:slug"
+    "/book/:slug",
+    "/book/:slug/*"
    ],
    "probes": [
     {
      "id": "books",
      "url": "/books"
+    },
+    {
+     "id": "book-part",
+     "url": "/book/ahavat-torah/noach"
     },
     {
      "id": "book-first",

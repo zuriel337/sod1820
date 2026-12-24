@@ -35,7 +35,10 @@ export function findRooms(term){
  }
  return options.sort((a,b)=>Number(clean(b.title).includes(q))-Number(clean(a.title).includes(q)))
 }
+// The rooms that a visitor can enter, for the one search of the site (package 17). A room that is not open yet, or whose match is only a plan for
+// later, is not offered there; the Hall's own list still shows it with its status.
 export function suggestions(term){
- return findRooms(term).slice(0,4)
+ const q=clean(term)
+ return findRooms(term).filter(r=>(labOpen(r.id)||roomLive(r))&&[r.title,...r.parts].some(text=>clean(text).includes(q)))
  .map(r=>({id:"heichal-"+r.id,title:r.title,kind:"hall",detail:wingOf(r).title+" · "+roomStatus(r),href:roomHref(r)}))
 }

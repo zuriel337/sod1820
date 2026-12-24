@@ -1,3 +1,4 @@
+import { ahavatBeforePageReview } from "./ahavat-page-review-baseline-2029.mjs";
 // Test-only exact editorial receipt. Runtime never imports this historical prose.
 // Reverse only the eight reviewed companion fields; all old digest assertions stay intact.
 export const AHAVAT_PUBLIC_READING_BASE_DIGEST = "dda06058e309d38e60eb742bab7535abe86d250f0e241bbf32aa91aa6666e292";
@@ -61,6 +62,7 @@ export const AHAVAT_PUBLIC_READING_EDITS = Object.freeze([
 ]);
 
 export function ahavatBeforePublicReading(page) {
+  page = ahavatBeforePageReview(page); // the later review of 24.12.2026 is taken back first, by its own evidence file
   const edits = AHAVAT_PUBLIC_READING_EDITS.filter(edit => edit.page === page.pdf_page);
   if (!edits.length) return page;
   return { ...page, companion_units: page.companion_units?.map(unit => {

@@ -60,4 +60,4 @@ export function detectNumbersAndExpressions(text) {
 }
 
 // Spelling is NOT decided here (decision 5.2): it is a separate step that needs Raziel and Zuriel's approval, item by item.
-export const SPELLING_NEEDS_APPROVAL = Object.freeze({ producedHere: false, how: "בקשה מפורשת מרזיאל; כל תיקון בנפרד ובאישור צוריאל" });
+export const SPELLING_NEEDS_APPROVAL = Object.freeze({ producedHere: false, how: "בקשה מפורשת מרזיאל; כל תיקון בנפרד ובאישור בעל האתר" });

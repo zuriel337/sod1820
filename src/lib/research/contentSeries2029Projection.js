@@ -8,6 +8,7 @@ const clean = (value) => value == null ? "" : String(value).trim();
 
 // Adopted from 780db978a9dce428aef31d9b68cf5437170b1677; shared exact compatibility descriptors keep Home/World and Follow in step.
 import { CONTENT_SERIES_2029, contentSeriesAdmissionFilter, contentSeriesByKey, contentSubSeriesByKey, contentSeriesExclusionReason } from "./contentSeries2029Identity.js";
+import { publicCreditName } from "../publicIdentity.js";
 export { CONTENT_SERIES_2029, contentSeriesMembershipFilter } from "./contentSeries2029Identity.js";
 
 function isSuppressedPost(row) {
@@ -113,8 +114,8 @@ export async function projectApprovedContentSeriesSource(row, asset, seriesKey, 
   if (!title) return null;
   return {
     id: approval.sourceRef, sourceRef: approval.sourceRef, kind: "channel_update", title,
-    excerpt: stripHtml(clean(row.text)) || null, author: stripHtml(clean(row.speaker)) || null,
-    credit: stripHtml(clean(row.credit)) || null, channel: row.channel,
+    excerpt: stripHtml(clean(row.text)) || null, author: publicCreditName(stripHtml(clean(row.speaker))) || null,
+    credit: publicCreditName(stripHtml(clean(row.credit))) || null, channel: row.channel,
     publishedAt: row.created_at, updatedAt: row.created_at,
     imageUrl: publicNowMediaHref(row.thumb_url) || publicNowMediaHref(asset.thumb_url || asset.poster_url),
     href: `/video/${asset.public_id}`, assetKey: asset.asset_key,
@@ -197,7 +198,7 @@ export function projectContentSeriesItems(rows = [], spec = {}) {
       slug,
       title,
       excerpt: stripHtml(clean(row?.excerpt)) || null,
-      author: clean(row?.author) || null,
+      author: publicCreditName(row?.author) || null,
       imageUrl: clean(row?.thumb_url || row?.image_url) || null,
       // The Post's own cover (not its thumbnail), for a card drawn large: the Home's pinned lead (ZURIEL 17.11.2026).
       coverUrl: clean(row?.image_url) || null,
