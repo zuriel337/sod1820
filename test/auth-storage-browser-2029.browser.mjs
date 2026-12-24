@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { startFixture, dist } from './helpers/authBrowserFixture.mjs';
+import { siteAction } from '../scripts/lib/pageActions2029.mjs';
 
 const req = createRequire(import.meta.url);
 let pw; for (const name of ['playwright', '@playwright/test']) { try { pw = req(name); break; } catch { /* optional tooling */ } }
@@ -50,12 +51,12 @@ for (const profile of Object.keys(PROFILES)) for (const state of ['healthy', 'fu
     const email = `${state}.${profile}@example.invalid`; fixture.auth.newUser(email, true);
     const { context, page, problems } = await open(browser, profile, state);
     await page.goto(fixture.origin + '/login?returnTo=%2Fworld', { waitUntil: 'domcontentloaded' }); await ready(page);
-    await page.getByRole('textbox', { name: 'כתובת מייל' }).fill(email);
-    await page.getByRole('button', { name: 'שלחו לי קוד כניסה' }).click();
-    await page.getByRole('textbox', { name: 'קוד כניסה מהמייל' }).waitFor({ timeout: 15000 });
+    await siteAction(page, 'signin.email').fill(email);
+    await siteAction(page, 'signin.submit').click();
+    await siteAction(page, 'signin.code').waitFor({ timeout: 15000 });
     assert.equal(fixture.auth.log.filter(line => line.path === '/otp').length, 1, 'the code request leaves the browser even with failing storage');
-    await page.getByRole('textbox', { name: 'קוד כניסה מהמייל' }).fill(fixture.auth.lastCode(email));
-    await page.getByRole('button', { name: /כניסה לחשבון/ }).click();
+    await siteAction(page, 'signin.code').fill(fixture.auth.lastCode(email));
+    await siteAction(page, 'signin.submit').click();
     await page.waitForURL(url => url.pathname === '/world', { timeout: 20000 });
     await shot(page, `storage-${profile}-${state}-1-signed-in`);
     await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' });   // a new page load in the same tab
@@ -69,7 +70,7 @@ for (const profile of Object.keys(PROFILES)) for (const state of ['healthy', 'fu
   test(`[${profile} / ${state} localStorage] Google: the redirect round trip completes the session and the session is there on the next page load`, { skip, timeout: 120000 }, () => withBrowser(async ({ fixture, browser }) => {
     const { context, page } = await open(browser, profile, state);
     await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' }); await ready(page);
-    await page.getByRole('button', { name: /המשך עם Google/ }).click();
+    await siteAction(page, 'signin.provider').and(page.locator('[data-auth-provider="google"]')).click();
     await page.waitForURL(url => url.origin === fixture.origin && url.pathname !== '/login' && url.pathname !== '/auth/callback', { timeout: 20000 });   // the callback finished and moved on
     await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' });   // the session must also be there on a later page load of the same tab
     await page.locator('[data-auth-state="signed-in"]').waitFor({ timeout: 20000 });
