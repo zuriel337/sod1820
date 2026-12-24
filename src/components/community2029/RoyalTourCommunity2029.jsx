@@ -73,7 +73,7 @@ export function Scroll({ entries, viewer, stat = "crown" }) {
     </ol>
     <div className="rt-scroll-nav">
       <button type="button" className="rt-step" onClick={() => go(at - 1)} disabled={at === 0} aria-label="הדף הקודם"><Icon name="back" size={18} /></button>
-      <ol className="rt-beads" aria-hidden="true">{pages.map((e, i) => <li key={e.id}><button type="button" tabIndex={-1} data-hue={e.plate ? "gold" : sourceOf(e.source).hue} aria-current={i === at ? "true" : undefined} onClick={() => go(i)} /></li>)}</ol>
+      <ol className="rt-beads" aria-hidden="true">{pages.map((e, i) => <li key={e.id}><i data-hue={e.plate ? "gold" : sourceOf(e.source).hue} aria-current={i === at ? "true" : undefined} onClick={() => go(i)} /></li>)}</ol>
       <button type="button" className="rt-step" onClick={() => go(at + 1)} disabled={at === pages.length - 1} aria-label="הדף הבא"><span style={{ display: "inline-flex", transform: "scaleX(-1)" }}><Icon name="back" size={18} /></span></button>
     </div>
     <p className="rt-scroll-count">{at + 1} מתוך {pages.length}{cur && <> · <button type="button" className="rt-more" aria-expanded={margin} onClick={() => setMargin(v => !v)}>הערות בשוליים</button></>}</p>

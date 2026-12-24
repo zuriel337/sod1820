@@ -63,8 +63,7 @@
 .rt-chapters{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;justify-content:safe center;margin-block:10px 8px;border-block-end:1px solid var(--rt-hair)}
 .rt-chapters::-webkit-scrollbar{display:none}
 .rt-chapters button{position:relative;flex:none;min-block-size:48px;padding-inline:14px;border:0;background:transparent;cursor:pointer;color:var(--rt-faint);font:650 .98rem/1 var(--s29-font-ui,inherit)}
-.rt-chapters button[aria-current="true"]{color:var(--rt-ink)}
-.rt-chapters button[aria-current="true"]::after{content:"";position:absolute;inset-inline:12px;inset-block-end:-1px;block-size:2px;border-radius:2px;background:var(--rt-gold);box-shadow:0 0 12px var(--rt-gold)}
+.rt-chapters button[aria-current="true"]{color:var(--rt-ink);text-decoration:underline;text-decoration-color:var(--rt-gold);text-decoration-thickness:2px;text-underline-offset:8px}
 .rt-alts .r29-chip{justify-content:center;inline-size:100%}
 .rt-alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-block:12px 4px;justify-items:center}
 .rt-alts button[aria-pressed="true"]{color:var(--rt-ink);border-color:var(--rt-gold-line);background:var(--rt-glass-strong);box-shadow:0 8px 24px -14px var(--rt-gold)}
@@ -156,8 +155,8 @@ a.rt-credit:hover span:last-child{text-decoration:underline;text-decoration-colo
 .rt-step:disabled{opacity:.35;cursor:default}
 .rt-beads{display:flex;gap:7px;align-items:center;overflow-x:auto;scrollbar-width:none;max-inline-size:calc(100% - 110px);padding-block:14px}
 .rt-beads::-webkit-scrollbar{display:none}
-.rt-beads button{display:block;inline-size:9px;block-size:9px;padding:0;border:0;border-radius:50%;background:color-mix(in oklab,var(--h) 55%,transparent);cursor:pointer}
-.rt-beads button[aria-current="true"]{inline-size:13px;block-size:13px;background:var(--h);box-shadow:0 0 0 2px var(--rt-deep),0 0 0 3px var(--rt-gold),0 0 14px var(--rt-gold-soft)}
+.rt-beads i{display:block;inline-size:9px;block-size:9px;padding:0;border:0;border-radius:50%;background:color-mix(in oklab,var(--h) 55%,transparent);cursor:pointer}
+.rt-beads i[aria-current="true"]{inline-size:13px;block-size:13px;background:var(--h);box-shadow:0 0 0 2px var(--rt-deep),0 0 0 3px var(--rt-gold),0 0 14px var(--rt-gold-soft)}
 .rt-scroll-count{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--rt-faint);font:600 .88rem/1 var(--s29-font-ui,inherit);font-variant-numeric:tabular-nums}
 .rt-sheet{display:grid;gap:10px;margin:8px auto 0;max-inline-size:560px;padding:20px 22px;border-radius:22px;background:var(--rt-glass-strong);box-shadow:inset 0 0 0 1px var(--rt-gold-soft)}
 .rt-sheet h4{font:750 1.05rem/1.4 var(--s29-font-display,inherit)}
