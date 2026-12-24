@@ -70,6 +70,9 @@ const brief = r => r.claims.map(c => `${c.phrase}=${c.value} ${c.method || c.rea
 test("end to end on the real findings of both researchers", { skip: !bin, timeout: 90000 }, async t => {
   const { pg, db, val, as, rpc, send, msg } = await open();
   try {
+    // Order decided by ZURIEL: package #1808 first. Without its reader the proposal stops and changes nothing.
+    await assert.rejects(db.query(file("01-apply.PROPOSAL.sql")), /install #1808/);
+    await db.query("rollback; create function public.fn_research_finding_records_v1() returns int language sql as 'select 1'");
     await db.query(file("01-apply.PROPOSAL.sql"));
 
     await t.test("each real message: what is published, what is linked, what goes to review", async () => {
@@ -96,7 +99,7 @@ test("end to end on the real findings of both researchers", { skip: !bin, timeou
       assert.deepEqual(map["מתן כהנא"], ["יצחק שחר קנדרו", "רגיל", "566", "רגיל"]);
       assert.equal(await val(`select count(*) from (select fn_normalize_for_calc(phrase) from public.gematria_words group by 1 having count(*) > 1) d`), "0", "no phrase twice");
       assert.equal(await val(`select count(*) from public.gematria_words g, public.gematria_word_method_value_v1(g.id, null) m where fn_normalize_for_calc(phrase) = 'אמת' and m.method_key = 'קדמי' and m.label = 'משולש' and m.value = 1641`), "1");
-      assert.equal(await val(`select label from public.gematria_words g, public.gematria_word_method_value_v1(g.id, null) where phrase = 'כח המשיח השליטה בתודעה'`), "רגיל · שיטת הגילוי לא נרשמה");
+      assert.equal(await val(`select label from public.gematria_words g, public.gematria_word_method_value_v1(g.id, null) where phrase = 'כח המשיח השליטה בתודעה'`), "חישוב רגיל · שיטת הגילוי לא נרשמה");
     });
 
     await t.test("the evidence is kept once and does not show the same finding twice", async () => {

@@ -34,6 +34,13 @@
 
 הרצה: `unshare -U --map-user=1000 --map-group=1000 node --test test/gematria-intake-method-337.test.mjs`
 
+## סדר ההחלה
+
+1. חבילה #1808 (אושרה, טרם מוזגה). הקובץ 03 שלה בודק את הנוסח הנוכחי של `gematria_word_method_value_v1`, ולכן ה־SQL כאן נעצר אם היא לא הותקנה.
+2. תיקוני החוזה.
+3. `01-apply.PROPOSAL.sql` ואז `03-verify.sql`.
+4. חיבור הקליטה (`EDGE-PATCH.md`), על הנוסח ש־#1808 משחררת ל־`wa-channel-ingest`.
+
 ## הקבצים
 
 `01-apply.PROPOSAL.sql` (נעצר אם פונקציה חיה השתנתה) · `02-rollback.sql` · `03-verify.sql` · [טיוטת החוזה](CONTRACT-DRAFT.md) · [מפת ההפצה](DISTRIBUTION.md) · [שיטות היסטוריות](HISTORICAL-METHODS.md) · [חיבור לקליטה](EDGE-PATCH.md)

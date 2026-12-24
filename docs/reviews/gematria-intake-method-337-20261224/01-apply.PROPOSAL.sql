@@ -23,6 +23,7 @@ begin
       raise exception 'baseline changed: %', r.sig;
     end if;
   end loop;
+  if to_regproc('public.fn_research_finding_records_v1') is null then raise exception 'install #1808 (03-shared-readers) first: it was written against the current gematria_word_method_value_v1'; end if;
 end $guard$;
 
 -- 1. The method of a claim. Never a default: stated by the writer and confirmed by the engine, or reproduced by exactly one main method, or a named reason.
@@ -209,8 +210,8 @@ begin
     -- The word itself is the public finding. The object is public only when it says something the word does not: another method, or another finder.
     v_own := v_own and (select coalesce(nullif(btrim(gw.other_method), ''), '') = r->>'method' from public.gematria_words gw where gw.id = v_word);
     v_statement := '«' || v_phrase || '» = ' || v_value || ' · ' || (r->>'label');
-    x := jsonb_build_object('governance', jsonb_build_object('standing_approval', true, 'grant_id', g.id, 'decision_ref', g.decision_ref, 'human_gate', 'ZURIEL', 'approved_at', now(),
-           'verification_preserved', true, 'canonicalized', false, 'published', not v_own),
+    x := jsonb_build_object('governance', jsonb_build_object('standing_approval', true, 'standing_approval_rule', 'researcher_publish_grants', 'grant_id', g.id, 'decision_ref', g.decision_ref, 'human_gate', 'ZURIEL', 'approved_at', now(),
+           'verification_preserved', true, 'canonicalized', false, 'published', not v_own, 'published_at', case when not v_own then now() end),
          'ext', jsonb_build_object('corpus_admission', jsonb_build_object('matched_word_id', v_word, 'gate', 'gematria_intake_message_v1'),
            'gematria_method', jsonb_build_object('method', r->>'method', 'label', r->>'label', 'basis', r->>'basis', 'value', v_value)));
     if o.id is not null then
@@ -649,7 +650,7 @@ with g as (
 ), pick as (
   select gm.method_key, gm.db_column, gm.display_label as label from public.gematria_methods gm, req where gm.method_key = req.k and gm.active and gm.in_engine
   union all
-  select 'רגיל', 'ragil', 'רגיל · שיטת הגילוי לא נרשמה' from req where req.k is null
+  select 'רגיל', 'ragil', 'חישוב רגיל · שיטת הגילוי לא נרשמה' from req where req.k is null
 )
 select p.method_key, x.v, p.label from g, pick p
 cross join lateral (select case when p.db_column is not null then (to_jsonb(g) ->> p.db_column)::bigint else public.fn_method_value(p.method_key, public.fn_normalize_for_calc(g.phrase)) end as v) x
