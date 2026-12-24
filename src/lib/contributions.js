@@ -1,7 +1,7 @@
 // 🔬 מערכת תרומות-המחקר (research_contribution_law) — עדשת-לקוח על research_contributions.
 // מקור-אמת אחד; כל המשטחים (מחקר-קהילתי בכל דף) הם הקרנות. כתיבה דרך RPC (אוכף מודרציה-לפי-סוג).
 import { supabase } from "./supabase.js";
-import { publicAuthorName } from "./publicIdentity.js";
+import { publicAuthorName, publicSpeakerName } from "./publicIdentity.js";
 
 // intent — מה המשתמש רצה לתרום. «תגובה» עולה מיד; השאר דורש אישור.
 export const INTENTS = [
@@ -248,7 +248,7 @@ export async function getForumFeed({ type = null, writer = null, limit = 80, inc
       .order("created_at", { ascending: false }).limit(limit);
     tasks.push(q.then(({ data }) => (data || []).map(x => ({
       kind: "cipher", id: "cf_" + x.id, ts: x.created_at,
-      author_name: x.author_name || "גולש", title: x.title || x.search_term,
+      author_name: publicSpeakerName(x.author_name) || "גולש", title: x.title || x.search_term,
       search_term: x.search_term, skip_distance: x.skip_distance, scope: x.scope,
       image_url: x.image_url, description: x.description, slug: x.slug,
     }))).catch(() => []));
@@ -318,7 +318,7 @@ export async function getForumFeed({ type = null, writer = null, limit = 80, inc
         kind: "contribution", id: "c_" + c.id, contribId: c.id, ts: c.created_at,
         _sig: feedSig(c.author_name, c.title || c.body),   // 🌳 לזיהוי «תאום» חידוש-קהילה (דדופ)
         bump: c.last_activity_at || c.created_at,   // 🔼 זמן-הפעילות האחרונה (ריאקציה/תגובה) — לקביעת הסדר, לא לתצוגה
-        author_name: c.author_name, author_display: nameMap[c.author_user_id] || null,
+        author_name: publicSpeakerName(c.author_name), author_display: publicSpeakerName(nameMap[c.author_user_id]) || null,
         author_user_id: c.author_user_id, intent: c.intent, research_state: c.research_state,
         trustedAuthor: !!c.trusted,
         target_type: c.target_type, target_id: c.target_id, title: c.title, body: c.body, image_url: c.image_url || null, reactions: c.reactions, reaction_boosts: c.reaction_boosts || {},
@@ -345,7 +345,7 @@ export async function getForumFeed({ type = null, writer = null, limit = 80, inc
       .filter(p => { const a = (p.author || "").trim(); return a && !FORUM_EXCLUDE_AUTHORS.includes(a); })
       .map(p => ({
         kind: "post", id: "p_" + p.id, ts: p.date,
-        author_name: (p.author || "").trim(), title: p.title, excerpt: p.excerpt,
+        author_name: publicSpeakerName(p.author), title: p.title, excerpt: p.excerpt,
         slug: p.slug, image_url: p.image_url, categories: p.categories,
       }))).catch(() => []));
   }

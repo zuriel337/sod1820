@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { AHAVAT_COMPANION_PAGE_COUNTS, AHAVAT_TORAH_SOURCE, AHAVAT_TORAH_PIPELINE, ahavatCompanionReadingUnits } from "../src/data/ahavatTorahSystem2029.js";
 import { AHAVAT_READER_UNITS, ahavatReaderUnit, ahavatReaderUnitHref } from "../src/data/ahavatTorahReaderUnits2029.js";
+import { ahavatBeforePageReview } from "./fixtures/ahavat-page-review-baseline-2029.mjs";
 import { AHAVAT_PUBLIC_READING_BASE_DIGEST, AHAVAT_PUBLIC_READING_EDITS, ahavatBeforePublicReading } from "./fixtures/ahavat-public-reading-baseline-2029.mjs";
 
 const read = file => readFileSync(new URL(`../${file}`, import.meta.url));
@@ -15,7 +16,7 @@ test("public prose changes exactly eight reviewed companion fields; every other 
   assert.equal(AHAVAT_PUBLIC_READING_EDITS.length, 8);
   assert.equal(new Set(AHAVAT_PUBLIC_READING_EDITS.map(edit => `${edit.id}.${edit.field}`)).size, 8);
   for (const edit of AHAVAT_PUBLIC_READING_EDITS) {
-    const unit = bundle.pages[edit.page - 1].companion_units.find(unit => unit.id === edit.id);
+    const unit = ahavatBeforePageReview(bundle.pages[edit.page - 1]).companion_units.find(unit => unit.id === edit.id);
     assert.equal(unit[edit.field], edit.after, edit.id);
     assert.notEqual(edit.after, edit.before);
     assert.deepEqual(edit.after.match(/\d[\d,.]*/g), edit.before.match(/\d[\d,.]*/g), "no changed numeric reading");

@@ -6,6 +6,7 @@ import { channelUpdateOccurrenceId } from "./worldContributorSourceLocator.js";
 import { fetchCatalogGroupSourceMedia, fetchGroupSourceArrivals, GROUP_SOURCE_CHANNELS, redactGroupText } from "./worldGroupSource.js";
 import { ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 export async function readWorldChannelOccurrence(sourceRef, { at = null, client = getPublicResearchClient(), now = Date.now() } = {}) {
   const id = channelUpdateOccurrenceId(sourceRef);
@@ -39,7 +40,7 @@ export async function readWorldChannelOccurrence(sourceRef, { at = null, client 
   const sourceGroupLabel = GROUP_SOURCE_CHANNELS[row.channel] || NOW_PUBLIC_CHANNELS_2029[row.channel] || null;
   const relatedHref = publicNowSourceHref(row.link_url);
   if (!fullText && !media && !relatedHref) return null;
-  const creator = redactGroupText(stripHtml(String(row.credit || row.speaker || "")), { maxLength: 160 });
+  const creator = redactGroupText(publicCreditName(stripHtml(String(row.credit || row.speaker || ""))), { maxLength: 160 });
   return { at: row.created_at, sourceRef, fullText, media, sourceGroupLabel, creator, relatedHref,
     attributionPending: !row.contributor_id, readingKind: "published" };
 }
