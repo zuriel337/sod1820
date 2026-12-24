@@ -347,7 +347,9 @@ async function numberReadingGuest(browser, devices, path) {
   const open = async (page) => {
     await goto(page, production, path);
     const header = page.locator('.rf-ai-header').first();
-    await header.waitFor({ timeout }); await header.scrollIntoViewIfNeeded(); await header.click();
+    await header.waitFor({ timeout }); await header.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
+    console.log(`PASS header at ${page.viewportSize().width}px, open by default: ${await header.getAttribute('aria-expanded')}`);
+    if (await header.getAttribute('aria-expanded') !== 'true') await header.click();
     const card = page.locator('.sod29-number-ai-analysis').first();
     await card.waitFor({ timeout });
     return card;
