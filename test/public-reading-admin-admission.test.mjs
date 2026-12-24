@@ -1,3 +1,4 @@
+import "./live-locks-337.test.mjs"; // one live row closes an area everywhere (package 7)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
