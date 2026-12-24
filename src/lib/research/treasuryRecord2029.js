@@ -1,6 +1,7 @@
 // 337 · הרישום המלא של תיעוד, כפי שהוא שמור: התיאור המקורי, הגימטריות, המקור והקרדיט.
 // קריאה בלבד של שורות גלריה ציבוריות. אין כאן חישוב או השלמה: מה שלא נרשם נאמר במפורש שלא נרשם.
 import { publicMediaCaption, publicMediaTitle } from "../presentation/contentTitle.js";
+import { publicCreditName } from "../publicIdentity.js";
 import { treasuryNumbers2029 } from "./treasuryNumbers2029.js";
 
 const RECORD_FIELDS = "id,ocr_text,credit:ocr_meta->>credit,image_credit:ocr_meta->>image_credit,author:ocr_meta->>author,source_name:ocr_meta->>source_name,source:ocr_meta->>source,source_url:ocr_meta->>source_url,rows:ocr_meta->gematria_rows";
@@ -49,15 +50,16 @@ export function descriptionLines2029(description) {
 
 const LETTERS = /\p{L}{2,}/u;
 const clean = (name) => name.replace(/[\s"״',.:|\-–—/\\]+$/u, "").trim();
+const credited = (name, basis) => { const shown = publicCreditName(name); return shown ? { name: shown, basis } : null; };
 /** הקרדיט: קודם מה שנשמר, אחר כך מה שנכתב בתיאור או בתמונה עצמה. בלי ניחוש; המקור של כל קרדיט נכתב לידו. */
 export function treasuryCredit2029(doc, row) {
   const stored = named(row?.image_credit) || named(row?.credit) || named(row?.author);
-  if (stored) return { name: stored, basis: "רשום בתיעוד" };
+  if (stored) return credited(stored, "רשום בתיעוד");
   const inText = /(?:^|\n)\s*(?:מאת|קרדיט|צילום)\s*:?\s+([^\n|·()]{2,60})/u.exec(publicMediaCaption(doc.description)) || /(באדיבות\s+[^\n|·().,]{2,60})/u.exec(publicMediaCaption(doc.description))
     || /מקור התמונה\s*:\s*([^\n|·().]{2,60})/u.exec(publicMediaCaption(doc.description));
-  if (inText && /\p{L}/u.test(inText[1])) return { name: clean(inText[1]), basis: "כפי שנכתב בתיאור" };
+  if (inText && /\p{L}/u.test(inText[1])) return credited(clean(inText[1]), "כפי שנכתב בתיאור");
   const inPicture = /(?:^|[\s|(])צילו(?:ם|מים)\s*:\s*([^\n|·()\d]{2,48})/u.exec(text(row?.ocr_text).replace(/\\n/g, "\n"));
-  if (inPicture && LETTERS.test(inPicture[1])) return { name: clean(inPicture[1]), basis: "כפי שנקרא מהתמונה" };
+  if (inPicture && LETTERS.test(inPicture[1])) return credited(clean(inPicture[1]), "כפי שנקרא מהתמונה");
   return null;
 }
 

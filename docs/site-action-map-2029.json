@@ -2470,11 +2470,13 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -2583,6 +2585,7 @@
     "נסו שוב",
     "נפתלי בנט",
     "סגירה",
+    "סגירה ⌃",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -2614,14 +2617,14 @@
     "test/auth-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/closure-gate-hardening-2029.test.mjs",
+    "test/community-royal-337.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
     "test/els-home-card-2029.test.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-raziel-responsive-browser.test.mjs",
-    "test/follow-center-data-2029.test.mjs"
+    "test/els-raziel-responsive-browser.test.mjs"
    ]
   },
   {
@@ -2663,11 +2666,13 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -2803,6 +2808,7 @@
     "סגור",
     "סגור תמונה",
     "סגירה",
+    "סגירה ⌃",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -2822,8 +2828,7 @@
     "צבע כחול",
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
-    "קו תחתון",
-    "רגיל"
+    "קו תחתון"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -3069,12 +3074,12 @@
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
     "test/journeys-14a-db-337.test.mjs",
+    "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
     "test/old-journey-410-2029.test.mjs",
-    "test/one-search-337.test.mjs",
-    "test/public-canonical-parity-repair.test.mjs"
+    "test/one-search-337.test.mjs"
    ]
   },
   {
@@ -3290,6 +3295,7 @@
     "users.update"
    ],
    "buttons": [
+    "אהבתי",
     "אימות חשבון",
     "ביטול מעקב",
     "הבא",
@@ -3565,11 +3571,13 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -3632,6 +3640,8 @@
    ],
    "tests": [
     "test/auth-contract-2029.test.mjs",
+    "test/community-hub-337.test.mjs",
+    "test/community-royal-337.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
@@ -3640,9 +3650,7 @@
     "test/owner-name-337.browser.mjs",
     "test/post-document-cdn-cache.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/public-url-continuity-2029.test.mjs",
-    "test/raziel-site-links.test.mjs",
-    "test/royal-parity-337.test.mjs"
+    "test/public-url-continuity-2029.test.mjs"
    ]
   },
   {
@@ -3790,12 +3798,14 @@
     "שתף כתמונה"
    ],
    "tests": [
+    "test/community-royal-337.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-realm-2029.test.mjs",
     "test/writer-public-documents-20261122.test.mjs",
     "tests/g4-public-core-release.spec.cjs"
    ]
@@ -4270,8 +4280,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -4299,6 +4311,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "toggle_contribution_reaction",
     "update_els_matrix"
    ],
    "writes": [
@@ -4312,9 +4325,11 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "בדוק את המופעים שנבחרו",
     "בדוק עוד עד 4 מופעים",
     "בטל שינוי",
+    "ביטול",
     "גודל משטח המחקר",
     "גרירה או חיצי המקלדת",
     "הבחירות",
@@ -4351,6 +4366,7 @@
     "חפש מילה מסוימת",
     "טען צפנים נוספים",
     "יציאה ממסך מלא",
+    "כל ההודעות בקהילה ←",
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
@@ -4362,6 +4378,7 @@
     "מסך מלא",
     "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניסיון נוסף",
     "ניקוד במטריצה",
     "נסה שוב",
     "נסה שוב הצלבה",
@@ -4371,6 +4388,7 @@
     "סגור כלי מטריצה",
     "סגור — בהכנה",
     "סגירה",
+    "סגירת כרטיס הכותב",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -4382,15 +4400,11 @@
     "עצור תנועה",
     "פעולות לציר הנבחר",
     "פתח",
-    "צפה בצופן",
-    "צפיפות סביב אותיות הציר והממצאים המאומתים",
-    "רגיל",
-    "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות",
-    "שורות קודמות",
-    "שחזר טיוטה"
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון"
    ],
    "tests": [
+    "test/community-royal-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/live-locks-337.test.mjs",
@@ -4401,8 +4415,7 @@
     "test/owner-name-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-release-2029.test.mjs",
-    "test/public-url-continuity-2029.test.mjs"
+    "test/public-reading-release-2029.test.mjs"
    ]
   },
   {
@@ -4425,8 +4438,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -4454,6 +4469,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "toggle_contribution_reaction",
     "update_els_matrix"
    ],
    "writes": [
@@ -4467,9 +4483,11 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "בדוק את המופעים שנבחרו",
     "בדוק עוד עד 4 מופעים",
     "בטל שינוי",
+    "ביטול",
     "גודל משטח המחקר",
     "גרירה או חיצי המקלדת",
     "הבחירות",
@@ -4506,6 +4524,7 @@
     "חפש מילה מסוימת",
     "טען צפנים נוספים",
     "יציאה ממסך מלא",
+    "כל ההודעות בקהילה ←",
     "כלי מחקר",
     "כן, נקה הקשר",
     "לכל הגילויים",
@@ -4517,6 +4536,7 @@
     "מסך מלא",
     "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניסיון נוסף",
     "ניקוד במטריצה",
     "נסה שוב",
     "נסה שוב הצלבה",
@@ -4526,6 +4546,7 @@
     "סגור כלי מטריצה",
     "סגור — בהכנה",
     "סגירה",
+    "סגירת כרטיס הכותב",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -4537,13 +4558,8 @@
     "עצור תנועה",
     "פעולות לציר הנבחר",
     "פתח",
-    "צפה בצופן",
-    "צפיפות סביב אותיות הציר והממצאים המאומתים",
-    "רגיל",
-    "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות",
-    "שורות קודמות",
-    "שחזר טיוטה"
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון"
    ],
    "tests": [
     "test/live-locks-337.test.mjs",
@@ -5459,9 +5475,9 @@
     "test/public-calculator-canonical-compatibility.test.mjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/research-numbers-2029.test.mjs",
     "test/research-reading-admission-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/site-action-routes-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs"
    ]
   },
   {
@@ -5781,6 +5797,7 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "אימות חשבון",
     "אפס מסננים",
     "אפס סינון",
@@ -5810,6 +5827,7 @@
     "לנסות שוב",
     "לעיגול העולם",
     "מה המדדים האלה אומרים?",
+    "מה הקהילה חוקרת",
     "מלח",
     "מלך ישראל",
     "ממצאים במקור",
@@ -5914,7 +5932,8 @@
     "posts_by_number_strict",
     "record_referral",
     "research_state_apply_ops_v1",
-    "research_state_snapshot_v1"
+    "research_state_snapshot_v1",
+    "world_gematria_lexical_lookup_v1"
    ],
    "writes": [
     "channel_updates.insert",
@@ -6321,6 +6340,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "fn_method_profile",
     "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
@@ -6337,7 +6357,8 @@
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-realm-2029.test.mjs"
    ]
   },
   {
@@ -6358,6 +6379,7 @@
     "community_feed_page_v2",
     "community_reply_counts",
     "community_thread_updates",
+    "fn_method_profile",
     "ingest_event",
     "notification_prefs_guest_get_v1"
    ],
@@ -6429,13 +6451,18 @@
    ],
    "rpcs": [
     "ai_signal",
-    "fn_method_profile",
-    "fn_number_lookup",
-    "fn_zero_scale",
-    "gematria_api",
-    "ingest_event",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
+    "link_visitor_identity",
     "notification_prefs_guest_get_v1",
-    "posts_by_number_strict",
+    "record_referral",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
     "watch_toggle"
    ],
    "writes": [
@@ -6467,19 +6494,24 @@
     "trail_members.insert",
     "trails.insert",
     "trails.update",
-    "user_activity.insert"
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
    ],
    "buttons": [
+    "×",
     "ביטול מעקב",
     "הגדלת תמונת השיתוף",
     "העתק קישור",
     "הפעל התראות",
-    "למקור ולהקשר",
-    "לנסות שוב",
+    "חלונית המספר",
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
+    "ניקוי",
     "נסו שוב",
     "סגירה",
+    "סגירת התיעוד",
+    "פתיחת התמונה בגודל המקורי",
     "שתף",
     "שתף כתמונה"
    ],
@@ -6489,7 +6521,10 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
+    "test/reality-treasury-2029.test.mjs",
+    "test/research-numbers-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
+    "test/world-realm-2029.test.mjs",
     "tests/g4-public-core-release.spec.cjs"
    ]
   },
@@ -6706,18 +6741,19 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
-    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -6729,14 +6765,11 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
-    "discovery_center_feed_v1",
-    "discovery_center_stats_v1",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
-    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "toggle_contribution_reaction",
@@ -6780,6 +6813,7 @@
    ],
    "buttons": [
     "×",
+    "אהבתי",
     "אימוג׳ים",
     "איפוס",
     "ביטול",
@@ -6828,11 +6862,11 @@
     "test/community-behavior-continuity-2029.browser.mjs",
     "test/community-card-cold-entry-2029.browser.py",
     "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-discussion-337.browser.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
-    "test/community-group-stream-337.test.mjs",
-    "test/community-history-handoff-337.browser.mjs"
+    "test/community-group-stream-337.test.mjs"
    ]
   },
   {
@@ -7178,8 +7212,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -7207,6 +7243,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "toggle_contribution_reaction",
     "update_els_matrix"
    ],
    "writes": [
@@ -7220,9 +7257,11 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "בדוק את המופעים שנבחרו",
     "בדוק עוד עד 4 מופעים",
     "בטל שינוי",
+    "ביטול",
     "גודל משטח המחקר",
     "גרירה או חיצי המקלדת",
     "הבחירות",
@@ -7259,6 +7298,7 @@
     "חפש מילה מסוימת",
     "טען צפנים נוספים",
     "יציאה ממסך מלא",
+    "כל ההודעות בקהילה ←",
     "כלי מחקר",
     "כן, נקה הקשר",
     "להראות",
@@ -7276,6 +7316,7 @@
     "מסך מלא",
     "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניסיון נוסף",
     "ניקוד במטריצה",
     "נסה שוב",
     "נסה שוב הצלבה",
@@ -7285,18 +7326,14 @@
     "סגור כלי מטריצה",
     "סגור — בהכנה",
     "סגירה",
+    "סגירת כרטיס הכותב",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
     "סרוק לאורך הציר הנבחר",
     "עבור",
     "עוד אפשרויות תצוגה",
-    "עמודות ימינה",
-    "עמודות שמאלה",
-    "עצור סריקה",
-    "עצור תנועה",
-    "פינוי ושמירה",
-    "פעולות לציר הנבחר"
+    "עמודות ימינה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7351,8 +7388,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -7380,6 +7419,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "toggle_contribution_reaction",
     "update_els_matrix"
    ],
    "writes": [
@@ -7393,9 +7433,11 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "בדוק את המופעים שנבחרו",
     "בדוק עוד עד 4 מופעים",
     "בטל שינוי",
+    "ביטול",
     "גודל משטח המחקר",
     "גרירה או חיצי המקלדת",
     "הבחירות",
@@ -7432,6 +7474,7 @@
     "חפש מילה מסוימת",
     "טען צפנים נוספים",
     "יציאה ממסך מלא",
+    "כל ההודעות בקהילה ←",
     "כלי מחקר",
     "כן, נקה הקשר",
     "להראות",
@@ -7449,6 +7492,7 @@
     "מסך מלא",
     "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניסיון נוסף",
     "ניקוד במטריצה",
     "נסה שוב",
     "נסה שוב הצלבה",
@@ -7458,18 +7502,14 @@
     "סגור כלי מטריצה",
     "סגור — בהכנה",
     "סגירה",
+    "סגירת כרטיס הכותב",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
     "סרוק לאורך הציר הנבחר",
     "עבור",
     "עוד אפשרויות תצוגה",
-    "עמודות ימינה",
-    "עמודות שמאלה",
-    "עצור סריקה",
-    "עצור תנועה",
-    "פינוי ושמירה",
-    "פעולות לציר הנבחר"
+    "עמודות ימינה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7512,8 +7552,10 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
+    "community_like_anchor_v1",
     "community_reply_counts",
     "community_thread_updates",
     "community_verified_user_ids_v1",
@@ -7541,6 +7583,7 @@
     "save_els_matrix_anon",
     "self_publish_matrix",
     "set_els_quality",
+    "toggle_contribution_reaction",
     "update_els_matrix"
    ],
    "writes": [
@@ -7554,9 +7597,11 @@
     "631",
     "78",
     "×",
+    "אהבתי",
     "בדוק את המופעים שנבחרו",
     "בדוק עוד עד 4 מופעים",
     "בטל שינוי",
+    "ביטול",
     "גודל משטח המחקר",
     "גרירה או חיצי המקלדת",
     "הבחירות",
@@ -7593,6 +7638,7 @@
     "חפש מילה מסוימת",
     "טען צפנים נוספים",
     "יציאה ממסך מלא",
+    "כל ההודעות בקהילה ←",
     "כלי מחקר",
     "כן, נקה הקשר",
     "להראות",
@@ -7610,6 +7656,7 @@
     "מסך מלא",
     "מקור הממצא הנבחר",
     "ניסיון טעינה נוסף",
+    "ניסיון נוסף",
     "ניקוד במטריצה",
     "נסה שוב",
     "נסה שוב הצלבה",
@@ -7619,18 +7666,14 @@
     "סגור כלי מטריצה",
     "סגור — בהכנה",
     "סגירה",
+    "סגירת כרטיס הכותב",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
     "סרוק לאורך הציר הנבחר",
     "עבור",
     "עוד אפשרויות תצוגה",
-    "עמודות ימינה",
-    "עמודות שמאלה",
-    "עצור סריקה",
-    "עצור תנועה",
-    "פינוי ושמירה",
-    "פעולות לציר הנבחר"
+    "עמודות ימינה"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
@@ -7863,6 +7906,7 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "אהבתי",
     "המשך בהיכל"
    ],
    "tests": [
@@ -8279,11 +8323,13 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
+    "community_like_anchor_v1",
     "community_presence_online",
     "community_presence_ping",
     "community_reply_counts",
@@ -8319,6 +8365,7 @@
    ],
    "buttons": [
     "×",
+    "אהבתי",
     "אימוג׳ים",
     "אימות חשבון",
     "ביטול",
@@ -8510,6 +8557,7 @@
    ],
    "buttons": [
     "×",
+    "אהבתי",
     "גלילה ימינה",
     "גלילה שמאלה",
     "הבא",
@@ -8925,12 +8973,12 @@
    "tests": [
     "test/community-actions-reply-inline-2029.browser.mjs",
     "test/community-compact-signed-in-20261101.browser.py",
+    "test/community-discussion-337.browser.mjs",
     "test/community-draft-reply-bell.browser.py",
     "test/community-first-upload-lazy-storage-2029.browser.mjs",
     "test/community-history-handoff-337.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
-    "test/personal-replies-community-2029.browser.py",
-    "test/post-comment-transport-2029.browser.mjs"
+    "test/personal-replies-community-2029.browser.py"
    ]
   },
   "add_guest_community_message": {
@@ -8989,8 +9037,7 @@
    "routes": [
     "/2029",
     "/",
-    "/stats",
-    "/community/chat"
+    "/stats"
    ],
    "tests": [
     "test/discovery-center-2029.test.mjs"
@@ -9208,6 +9255,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -9272,6 +9320,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -9331,6 +9380,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/login",
     "/auth/callback",
     "/community/chat",
@@ -9396,6 +9446,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -9421,6 +9472,23 @@
    ],
    "tests": [
     "test/raziel-guest-value-journey-2029.browser.py"
+   ]
+  },
+  "community_anchor_merge_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/community",
+    "/codes",
+    "/codes/:slug",
+    "/community/chat",
+    "/books",
+    "/book/:slug",
+    "/book/:slug/*",
+    "/community/researcher/:slug"
+   ],
+   "tests": [
+    "test/community-discussion-337.test.mjs"
    ]
   },
   "community_claimed_contributors": {
@@ -9541,6 +9609,23 @@
    "tests": [
     "test/community-dislike-20261115.browser.mjs",
     "test/public-reading-full-account-transport.test.mjs"
+   ]
+  },
+  "community_like_anchor_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/community",
+    "/codes",
+    "/codes/:slug",
+    "/community/chat",
+    "/books",
+    "/book/:slug",
+    "/book/:slug/*",
+    "/community/researcher/:slug"
+   ],
+   "tests": [
+    "test/community-discussion-337.test.mjs"
    ]
   },
   "community_like_summaries_v1": {
@@ -9788,11 +9873,9 @@
    "routes": [
     "/2029",
     "/",
-    "/stats",
-    "/community/chat"
+    "/stats"
    ],
    "tests": [
-    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -9800,11 +9883,9 @@
    "routes": [
     "/2029",
     "/",
-    "/stats",
-    "/community/chat"
+    "/stats"
    ],
    "tests": [
-    "test/community-stats-337.browser.mjs",
     "test/discovery-center-2029.test.mjs"
    ]
   },
@@ -9828,7 +9909,8 @@
     "/world",
     "/topic/:slug",
     "/research",
-    "/reality",
+    "/timeline",
+    "/broadcasts",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -9892,7 +9974,6 @@
     "/world",
     "/topic/:slug",
     "/research",
-    "/reality",
     "/2029/journey",
     "/findings",
     "/heichal",
@@ -9929,6 +10010,7 @@
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -9970,6 +10052,7 @@
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -10007,6 +10090,7 @@
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
     "/2029/journey",
     "/post/:slug",
     "/books",
@@ -10042,7 +10126,6 @@
     "/gallery",
     "/world",
     "/topic/:slug",
-    "/reality",
     "/findings",
     "/heichal",
     "/היכל",
@@ -10067,7 +10150,6 @@
     "/gallery",
     "/world",
     "/topic/:slug",
-    "/reality",
     "/post/:slug",
     "/code",
     "/heichal",
@@ -10176,7 +10258,6 @@
     "/timeline",
     "/broadcasts",
     "/archive",
-    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -10310,6 +10391,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -10435,7 +10517,6 @@
     "/community/calculator",
     "/world",
     "/topic/:slug",
-    "/reality",
     "/findings",
     "/heichal",
     "/היכל",
@@ -10486,6 +10567,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/cross",
     "/languages",
     "/login",
@@ -10524,7 +10606,6 @@
     "/2029/calculator",
     "/stats",
     "/research",
-    "/community/chat",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -10535,7 +10616,6 @@
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
-    "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
     "test/m0d-world-candidate-visible.browser.mjs",
     "test/now-pulse-line-2029.test.mjs",
@@ -10574,6 +10654,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/login",
     "/auth/callback",
     "/community/chat",
@@ -10636,6 +10717,7 @@
     "/2029/posts",
     "/posts",
     "/research",
+    "/reality",
     "/login",
     "/auth/callback",
     "/community/chat",
@@ -10673,10 +10755,17 @@
     "/2029",
     "/",
     "/community",
+    "/codes",
+    "/codes/:slug",
     "/community/chat",
+    "/books",
+    "/book/:slug",
+    "/book/:slug/*",
     "/community/researcher/:slug"
    ],
    "tests": [
+    "test/community-discussion-337.browser.mjs",
+    "test/community-discussion-337.test.mjs",
     "test/community-dislike-20261115.browser.mjs",
     "test/community-publish-media-reactions-2029.browser.py",
     "test/public-reading-full-account-transport.test.mjs",
@@ -11110,6 +11199,7 @@
   "world_gematria_lexical_lookup_v1": {
    "routes": [
     "/world",
+    "/topic/:slug",
     "/community/chat",
     "/community/researcher/:slug"
    ],
@@ -11542,9 +11632,9 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 56,
+   "rpcs": 58,
    "tableWrites": 34,
-   "buttonLabels": 143
+   "buttonLabels": 144
   },
   "posts": {
    "routes": 9,
@@ -11558,21 +11648,21 @@
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 234
+   "buttonLabels": 235
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 168
+   "buttonLabels": 175
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 53,
+   "rpcs": 52,
    "tableWrites": 31,
-   "buttonLabels": 157
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,
@@ -11591,14 +11681,14 @@
   "ciphers": {
    "routes": 4,
    "routesWithAnyTest": 4,
-   "rpcs": 39,
+   "rpcs": 42,
    "tableWrites": 5,
    "buttonLabels": 240
   },
   "books": {
    "routes": 6,
    "routesWithAnyTest": 5,
-   "rpcs": 38,
+   "rpcs": 41,
    "tableWrites": 5,
    "buttonLabels": 244
   },
