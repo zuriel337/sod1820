@@ -157,6 +157,8 @@ const royalScenes = new Map([
   [royal + "walk/walkScene.js", { opens: [royal + "walk/RoyalGate2029.jsx"], inside: [] }],
   [royal + "walk/models.js", { opens: [], inside: [royal + "walk/walkScene.js"] }],
   [royal + "walk/matter.js", { opens: [], inside: [royal + "walk/models.js", royal + "walk/walkScene.js"] }],
+  // the gematria take-apart: three alone, drawn only inside TakeApart2029, which its door opens with React.lazy
+  ["components/gematria2029/takeApartScene.js", { opens: [], inside: ["components/gematria2029/TakeApart2029.jsx"] }],
 ]);
 const researchScenes = ["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"];
 const s4SharedEdge = new Map([

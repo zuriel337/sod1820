@@ -8,6 +8,7 @@ import React, { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState
 import { buildWordLetterAnatomySpecs, HEBREW_LETTER_NAMES_ENGINE_DEFAULT } from "../../lib/spatial/hebrewLetterAnatomy.js";
 import { compileMistaterSceneV1, resolveSceneSocketWorld, resolveSceneWorldPosition, resolveSceneTraceValue } from "../../lib/spatial/semanticSceneCompiler.js";
 import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
+import TakeApartEntry2029, { canTakeApart } from "./TakeApartEntry2029.jsx";
 import "./spatialMethodStage2029.css";
 
 // S4 (GPU) is route-scoped: three / @react-three/fiber live only in this lazily-loaded chunk, requested after the
@@ -427,7 +428,7 @@ function CompositeStage({ expression, trace, model, depth, onRazielAction, onOpe
     {model.components.map((component, index) => <section className="sod29-ms-component" key={component.id} aria-label={`${component.label}: ${component.value}`}>
       <h4>{component.label} <b dir="ltr"><StageOperand kind="value" value={component.value} methodKey={component.methodKey} phrase={expression}>{component.value}</StageOperand></b></h4>
       <SpatialMethodStage2029 expression={expression} methodKey={component.methodKey} trace={parts[index]?.component_trace}
-        expectedValue={component.value} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />
+        takeApart={false} expectedValue={component.value} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />
     </section>)}
     <EquationLine values={model.components.map((c) => c.value)} operator={model.operator} total={model.result} phrase={expression} methodKey={trace.method_key} partKeys={model.components.map((c) => c.methodKey)} />
   </section>;
@@ -444,6 +445,7 @@ export default function SpatialMethodStage2029({
   contextRequired = false,
   onRazielAction,
   onOpenHeichal,
+  takeApart = true,
 }) {
   const normalized = useMemo(
     () => normalizedTrace(trace),
@@ -469,14 +471,18 @@ export default function SpatialMethodStage2029({
     </section>;
   }
 
-  if (["מילוי", "מילוי גדול", "מילוי דמילוי", "מילוי דמילוי גדול"].includes(methodKey)) return <MiluiStage expression={expression} trace={normalized} mode={mode} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  if (methodKey === "רגיל") return <RegularStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  if (methodKey === "מסתתר") return <MistaterStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  if (methodKey === "קדמי" || methodKey === "משולש גדול") return <KadmiStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
+  const withDoor = view => (takeApart && canTakeApart(normalized)
+    ? <><TakeApartEntry2029 expression={expression} methodKey={methodKey} trace={normalized} />{view}</>
+    : view);
+
+  if (["מילוי", "מילוי גדול", "מילוי דמילוי", "מילוי דמילוי גדול"].includes(methodKey)) return withDoor(<MiluiStage expression={expression} trace={normalized} mode={mode} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  if (methodKey === "רגיל") return withDoor(<RegularStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  if (methodKey === "מסתתר") return withDoor(<MistaterStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  if (methodKey === "קדמי" || methodKey === "משולש גדול") return withDoor(<KadmiStage expression={expression} trace={normalized} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
 
   const model = projectGematriaTrace(normalized, { expression, methodKey, expectedValue });
-  if (model.state === "ready" && model.components?.length) return <CompositeStage expression={expression} trace={normalized} model={model} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />;
-  return <TraceFamilyStage2029 key={`${expression}:${methodKey}`} model={model} depth={depth} />;
+  if (model.state === "ready" && model.components?.length) return withDoor(<CompositeStage expression={expression} trace={normalized} model={model} depth={depth} onRazielAction={onRazielAction} onOpenHeichal={onOpenHeichal} />);
+  return withDoor(<TraceFamilyStage2029 key={`${expression}:${methodKey}`} model={model} depth={depth} />);
 }
 
 export const spatialMethodStageInternals = {

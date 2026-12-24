@@ -1,0 +1,9 @@
+/* The door of the take-apart. Loaded with the stage, so it stays small. */
+.sod29-take-apart-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;min-width:0}
+.sod29-take-apart-entry>section,.sod29-take-apart-entry>.sod29-take-apart__note,.sod29-take-apart-entry__wait{flex:1 0 100%}
+/* the room of the opened take-apart, held while it loads */
+.sod29-take-apart-entry__wait{min-height:860px}
+@media(max-width:520px){.sod29-take-apart-entry__wait{min-height:900px}}
+.sod29-take-apart-entry__button{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+.sod29-take-apart-entry__button svg{width:20px;height:20px;flex:none}
+.sod29-take-apart-entry>small{font-size:14px;color:var(--s29-ink-soft,inherit)}
