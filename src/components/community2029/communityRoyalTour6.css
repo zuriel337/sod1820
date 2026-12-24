@@ -127,3 +127,8 @@
 .t6 .t6-composer .sod29-community-rich-input{color:var(--rt-ink)}
 .t6 .t6-composer .sod29-community-primary{background:var(--t6-sapphire);color:var(--s29-on-accent)}
 .t6 .t6-draft .sod29-community-actions,.t6 .t6-draft .sod29-community-like,.t6 .t6-draft [class*="like"]{display:none}
+
+.t6 .t6-loading,.t6 .t6-notice{margin:14px 0;color:var(--rt-soft);font-size:.92rem}
+.t6 .t6-notice button{border:0;background:transparent;color:var(--rt-gold);text-decoration:underline;cursor:pointer;min-block-size:44px;padding:0 8px}
+.t6 .t6-classic{color:var(--rt-soft);font-size:.9rem;text-decoration:underline;text-underline-offset:3px;min-block-size:44px;display:inline-flex;align-items:center}
+.t6 .t6-classic:hover{color:var(--rt-gold)}

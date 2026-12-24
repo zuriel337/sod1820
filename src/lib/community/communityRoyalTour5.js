@@ -3,7 +3,7 @@
 // No new message system, no store, no write. A message in the community is not a finding in the tree: nothing here carries a research state, a seal of calculation, an approval or a place in the tree.
 // Gematria and hints are shown as the researcher gave them. The mechanism that approves material and moves it to the tree stays separate (the gateway, the world, package 20A).
 import { publicAuthorName } from "../publicIdentity.js";
-import { sourceOf } from "./communityRoyalTour2029.js";
+import { sourceOf } from "./communityRoyalSources2029.js";
 import { dayKey } from "./communityRoyal2029.js";
 
 export const ALTS5 = Object.freeze([

@@ -13,24 +13,8 @@ import { dayKey } from "./communityRoyal2029.js";
 
 export const tourPhoto = Object.freeze({ frozenOn: now.provenance.frozenOn, readAt: now.provenance.readAt, counts: now.provenance.counts, limits: now.provenance.limits, mode: now.provenance.mode });
 
-// ── sources: what the visitor reads as the voice, and the hue it is lit in ─────────────────────────────────────────────────────────────────
-// hue is one of four royal roles: gold · azure · teal · violet. Gold is a line and a numeral, never a fill.
-export const SOURCES = Object.freeze({
-  "torat-haremez": Object.freeze({ label: "תורת הרמז", hue: "teal", form: "קבוצה" }),
-  "gilui-yomi": Object.freeze({ label: "הגילוי היומי", hue: "gold", form: "קבוצה" }),
-  "or-geula": Object.freeze({ label: "אור הגאולה", hue: "gold", form: "ערוץ" }),
-  "reality-code": Object.freeze({ label: "קוד המציאות", hue: "violet", form: "ערוץ" }),
-  "site-news": Object.freeze({ label: "עדכוני האתר", hue: "azure", form: "ערוץ" }),
-  "sod-hachashmal": Object.freeze({ label: "סוד החשמל", hue: "violet", form: "ערוץ" }),
-  "reality-stream": Object.freeze({ label: "זרם המציאות", hue: "teal", form: "זרם" }),
-  post: Object.freeze({ label: "פוסט", hue: "azure", form: "מאמר" }),
-  cipher: Object.freeze({ label: "צופן", hue: "violet", form: "צופן" }),
-  convergence: Object.freeze({ label: "התכנסות", hue: "azure", form: "טופיק" }),
-  mail: Object.freeze({ label: "מכתב", hue: "violet", form: "מייל" }),
-  gematria: Object.freeze({ label: "גימטריה", hue: "gold", form: "מרכז הגילויים" }),
-  community: Object.freeze({ label: "הקהילה", hue: "teal", form: "שיחה" }),
-});
-export const sourceOf = id => SOURCES[id] || SOURCES.community;
+import { SOURCES, sourceOf } from "./communityRoyalSources2029.js";
+export { SOURCES, sourceOf };
 
 // Three kinds of entry, never mixed in a count (owner clarification and counting rules, 24.12.2026, draft until the law is extended):
 //   "site"         the site's own publications: the owner's posts and the site's channels and streams. They are NOT community contributions.

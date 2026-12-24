@@ -1,9 +1,9 @@
 // Royal Community tour v6 — the pieces of the stream (337, 24.12.2026). PREVIEW ONLY: props in, markup out. One message component (LiveMessage) for every message.
 import React from "react";
 import { LiveMessage } from "./CommunityLive2029.jsx";
-import { Voice } from "./RoyalTourParts2029.jsx";
+import { sourceOf } from "../../lib/community/communityRoyalSources2029.js";
+import { kindOf, KINDS } from "../../lib/community/siteVsCommunity2029.js";
 import { rowOf, replyTrace } from "../../lib/community/communityRoyalTour6.js";
-import { findingLine } from "../../lib/community/communityRoyalTour6Findings.js";
 import { useReply6 } from "./RoyalT6Reply2029.jsx";
 
 const NO_PROFILES = Object.freeze({});
@@ -34,16 +34,10 @@ export function Msg6({ unit, item, index = 0, trace = true }) {
   </div>;
 }
 
+const Voice = ({ id }) => { const v = sourceOf(id), k = kindOf(id); return <span className="rt-voice" data-hue={v.hue} data-kind={k}><i aria-hidden="true" />{v.label}{k === "site" && <small className="rt-kind">{KINDS.site.label}</small>}</span>; };
+
 export const ThreadHead6 = ({ unit }) => <p className="t6-headline">
   <Voice id={unit.source} />
   {unit.thread && <span className="t6-count"><b>{unit.count}</b> הודעות · {unit.writers.length} כותבים</span>}
 </p>;
 
-// The findings of a number, as one quiet line under the conversation: open to the public, and how many were approved. Never a card.
-export function FindingLine6({ numbers, onOpen }) {
-  const lines = numbers.map(findingLine).filter(Boolean).slice(0, 3);
-  if (!lines.length) return null;
-  return <p className="t6-findings" aria-label="ממצאים על המספרים בשיחה">
-    {lines.map(l => <button key={l.number} type="button" onClick={() => onOpen(l.number)}><b>{l.number}</b><span>{l.total} ממצאים{l.approved ? ` · ${l.approved} אושרו` : ""}</span></button>)}
-  </p>;
-}

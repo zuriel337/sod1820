@@ -8,6 +8,7 @@ import { tourEntries } from "../src/lib/community/communityRoyalTour2029.js";
 import { MODES6, DEFAULT_MODE6, isMode6, ROOMS6, stripQuotedReply, cleanSubject, admitMail, admitChat, fromEntry, buildUnits, replyTrace, streamWindow6, byDay6, writersOf6 } from "../src/lib/community/communityRoyalTour6.js";
 import { numbersInText, findingLine } from "../src/lib/community/communityRoyalTour6Findings.js";
 import { replyMode, submitReply } from "../src/lib/community/communityRoyalTour6Reply.js";
+import { liveStreamMessage } from "../src/lib/community/communityRoyalTour6Live.js";
 import { dayKey } from "../src/lib/community/communityRoyal2029.js";
 
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -138,13 +139,15 @@ test("findings appear in the conversation as one line per number, from the publi
 });
 
 test("the view reuses the one message component and adds no reader, store, write or research verdict", () => {
-  const files = ["src/components/community2029/CommunityRoyalTour6.jsx", "src/components/community2029/RoyalT6Parts2029.jsx", "src/components/community2029/RoyalT6Thread2029.jsx", "src/lib/community/communityRoyalTour6.js", "src/lib/community/communityRoyalTour6Findings.js"].map(read);
-  const [view, parts, thread, lib, fl] = files;
+  const files = ["src/components/community2029/RoyalT6Front2029.jsx", "src/components/community2029/RoyalT6Parts2029.jsx", "src/components/community2029/RoyalT6Thread2029.jsx", "src/lib/community/communityRoyalTour6.js", "src/lib/community/communityRoyalTour6Findings.js", "src/lib/community/communityRoyalTour6Live.js"].map(read);
+  const [view, parts, thread, lib, , liveLib] = files;
+  const fl = read("src/lib/community/communityRoyalTour6Findings.js");
+  const tour = read("src/components/community2029/CommunityRoyalTour6.jsx");
   assert.match(parts, /import \{ LiveMessage \} from "\.\/CommunityLive2029\.jsx"/);
   assert.match(view, /showSitePublications\(params\)/);
   assert.match(view, /MODES6\.map/);
-  assert.match(view, /<WeekClock quiet \/>/);
-  assert.match(view, /HallSquare/);
+  assert.match(tour, /<WeekClock quiet \/>/);
+  assert.match(tour, /HallSquare/);
   assert.match(thread, /role="dialog"/);
   assert.match(thread, /Escape/);
   for (const src of files) {
@@ -154,6 +157,38 @@ test("the view reuses the one message component and adds no reader, store, write
   assert.doesNotMatch(lib + parts + view, /sealed|findingKey|claimUid|researchState/);
   assert.doesNotMatch(read("src/components/community2029/communityRoyalTour6.css"), /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/);
   assert.match(fl, /communityFindingsList2029/);
+});
+
+test("the live stream: its own lazy chunk at ?view=stream in every build, no frozen data, the classic chat stays the default", () => {
+  const page = read("src/pages/Community2029Page.jsx"), live = read("src/components/community2029/CommunityRoyalStream6.jsx"), hook = read("src/components/community2029/RoyalT6Live2029.jsx");
+  assert.match(page, /CommunityRoyalStream6 = React\.lazy\(\(\) => import\("\.\.\/components\/community2029\/CommunityRoyalStream6\.jsx"\)\)/);
+  assert.match(page, /!Design && params\.get\("view"\) === "stream"/);
+  assert.match(page, /CommunityChatTransition2029Page/);                                   // the classic chat is still the default
+  for (const src of [live, hook, read("src/components/community2029/RoyalT6Front2029.jsx"), read("src/lib/community/communityRoyalTour6Live.js")]) {
+    assert.doesNotMatch(src, /Snapshot2029|communityRoyalTour2029\.js"|tourEntries|RoyalTourFindings|WeekClock/);   // nothing frozen or review-only rides into the live chunk
+  }
+  assert.doesNotMatch(live, /findings=/);                                                   // the findings line is review-only
+  assert.match(hook, /loadStreamPage/);
+  assert.match(hook, /fetchCommunityArchivePage/);
+  assert.doesNotMatch(hook, /\.rpc\(|\.from\(|supabase/);                              // no reader of its own
+});
+
+test("live rows: a mail, a group message and a channel update become single admitted messages; a finding or an unproved row does not", () => {
+  const base = { arrivalAt: "2026-12-05T10:00:00Z", fullText: "טקסט", creator: "כותב" };
+  const mailRow = { ...base, sourceKind: "mail_message", sourceRef: "inbound_emails:12", parentRef: "inbound_emails:11", threadKey: "k".repeat(32), publicState: "community_mail_proven", subject: "Re: נושא", creatorSlug: "a" };
+  const m = liveStreamMessage(mailRow);
+  assert.equal(m.source, "mail"); assert.equal(m.subject, "נושא"); assert.equal(m.parentRef, "inbound_emails:11"); assert.equal(m.threadKey, "k".repeat(32));
+  assert.equal(liveStreamMessage({ ...mailRow, publicState: "x" }), null);
+  assert.equal(liveStreamMessage({ ...mailRow, sourceRef: "inbound_emails:abc" }), null);
+  const g = liveStreamMessage({ ...base, sourceKind: "group_message", id: "group:1", sourceRef: "channel_updates:1", sourceGroup: { key: "torat-haremez" }, sourceGroupLabel: "תורת הרמז", media: { kind: "image", url: "https://x/y.jpg" } });
+  assert.equal(g.source, "torat-haremez"); assert.equal(g.parentRef, null); assert.equal(g.threadKey, null); assert.equal(g.chatRow.media.kind, "image");
+  assert.equal(liveStreamMessage({ ...base, sourceKind: "group_message", id: "group:2", fullText: "", media: null }), null);
+  assert.equal(liveStreamMessage({ ...base, sourceKind: "world_finding" }), null);
+  assert.equal(liveStreamMessage({ ...mailRow, arrivalAt: "no" }), null);
+  assert.equal(liveStreamMessage({ ...base, sourceKind: "group_message", id: "g", creator: "צוריאל", fullText: "שלום" }).writer, "מערכת כי לה׳ המלוכה");   // the owner's name is never shown
+  const units = buildUnits([m, liveStreamMessage({ ...mailRow, sourceRef: "inbound_emails:11", parentRef: null }), g].filter(Boolean));
+  assert.equal(units.filter(u => u.thread).length, 1);
+  assert.equal(units.find(u => u.source === "torat-haremez").thread, false);
 });
 
 test("the route is gated: tour6 exists only in the owner-review build", () => {
@@ -195,7 +230,7 @@ test("submitReply: a draft in the preview, a publish only for a live member, not
 });
 
 test("writing a reply: the chat's own composer and publisher, offered only where the chat offers it", () => {
-  const reply = read("src/components/community2029/RoyalT6Reply2029.jsx"), parts = read("src/components/community2029/RoyalT6Parts2029.jsx"), view = read("src/components/community2029/CommunityRoyalTour6.jsx");
+  const reply = read("src/components/community2029/RoyalT6Reply2029.jsx"), parts = read("src/components/community2029/RoyalT6Parts2029.jsx"), view = read("src/components/community2029/RoyalT6Front2029.jsx");
   assert.match(reply, /import CommunityRichText2029 from "\.\/CommunityRichText2029\.jsx"/);
   assert.match(reply, /sod29-community-reply-target/);
   assert.doesNotMatch(reply, /publishCommunityMessage|fetch\(|supabase|\.rpc\(|localStorage|sessionStorage/);
@@ -205,11 +240,5 @@ test("writing a reply: the chat's own composer and publisher, offered only where
   assert.match(view, /publish: publishCommunityMessage/);      // the chat's own publisher, no second write path
   assert.doesNotMatch(view, /\.rpc\(|supabase|fetch\(|insert\(/);
   assert.match(read("src/components/community2029/CommunityLive2029.jsx"), /replyInPreview = false/);
-});
-
-test("the route is gated: tour6 exists only in the owner-review build", () => {
-  const page = read("src/pages/Community2029Page.jsx");
-  assert.match(page, /CommunityRoyalTour6 = import\.meta\.env\.VITE_ROYAL_HERE_REVIEW === "owner-only"/);
-  assert.match(page, /tour6: CommunityRoyalTour6/);
 });
 
