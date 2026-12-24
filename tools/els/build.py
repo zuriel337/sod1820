@@ -20,9 +20,21 @@ def gz64(s):  # gzip → base64 (מפוענח בדפדפן ע״י DecompressionS
     return base64.b64encode(gzip.compress(s.encode("utf-8"), 9, mtime=0)).decode()
 
 tmpl  = open(os.path.join(HERE, "els-code.template.html"), encoding="utf-8").read()
+# Keep line numbers and the canonical source intact. Two-space // notes at
+# script scope are author documentation, not part of the delivered payload.
+before, marker, script = tmpl.partition("<script>\n")
+assert marker
+tmpl = before + marker + re.sub(r"^  // [^\n]*", "", script, flags=re.MULTILINE)
 # Embed the app's dependency-free reference presentation in the standalone tool.
 ref_formatter_path = os.path.join(HERE, "..", "..", "src", "lib", "presentation", "tanakhReferenceParts.js")
 ref_formatter = open(ref_formatter_path, encoding="utf-8").read().replace("export function ", "function ")
+# Share the private snapshot encoder with the embedded reader. Its inverse
+# is imported by the host, which expands only the current group.
+codec_path = os.path.join(HERE, "..", "..", "src", "lib", "research", "elsSavedDiscovery.js")
+with open(codec_path, encoding="utf-8") as codec:
+    pack_language = re.search(r"^function packLanguageCandidate\(item\) \{.*?^\}", codec.read(), re.M | re.S)
+assert pack_language and tmpl.count("__PACK_LANGUAGE_CANDIDATE__") == 1
+tmpl = tmpl.replace("__PACK_LANGUAGE_CANDIDATE__", pack_language.group())
 tk    = d("tk-letters.txt")           # כל התנ״ך, מנורמל (בלי סופיות), 1,204,583 אותיות
 nq    = d("niqqud-compact.txt")       # ניקוד — תורה בלבד (מיושר 1:1)
 vlens = d("tk-vlens.txt").strip()     # אורך-אותיות לכל פסוק (23,204)

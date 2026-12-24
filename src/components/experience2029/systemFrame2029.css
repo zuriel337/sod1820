@@ -1376,3 +1376,5 @@
 /* An open destination still being built (ZURIEL 18.11.2026: the World and the cipher): a small mark after the label, hidden with the labels in the collapsed rail. */
 .sod29-nav-building{margin-inline-start:auto;flex:none;font-size:12px;line-height:1.5;padding:0 8px;border:1px solid var(--s29-line-strong);border-radius:999px;color:var(--s29-muted);font-weight:600}
 .sod29-root.sidebar-collapsed .sod29-sidebar .sod29-nav-building{display:none}
+
+.sod29-root .sod29-command-island>button.sod29-island-personal{min-width:52px}

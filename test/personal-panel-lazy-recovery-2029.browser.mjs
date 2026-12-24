@@ -23,16 +23,23 @@ const PROFILES = { mobile: { viewport: { width: 390, height: 844 }, isMobile: tr
 const ready = page => page.waitForFunction(() => navigator.serviceWorker.controller && !window.__bootstrapFailure && document.querySelector(".sod29-root"), null, { timeout: 40000 });
 const opener = page => page.locator(".sod29-header-workspace:visible").first();
 const panelRequests = fixture => fixture.state.assets.filter(entry => entry.path === PANEL_CHUNK);
+// The outage lasts for a whole document, not for a number of requests: in the palace one opening asked for the code twice (503, 200), so a
+// single lost request was recovered in place, with no reload. Only an outage that outlives the opening reaches the automatic reload.
+const outageDuring = documents => loaded => loaded <= documents ? { status: 503, body: "synthetic chunk outage" } : null;
+const failedThenLoaded = (fixture, message) => {
+  const statuses = panelRequests(fixture).map(entry => entry.status), failed = statuses.slice(0, -1);
+  assert.equal(statuses.at(-1), 200, message); assert.ok(failed.length > 0 && failed.every(status => status === 503), `${message}: ${statuses}`);
+};
 const sleep = ms => new Promise(done => setTimeout(done, ms));
 
 async function withPage(profile, assetAnswer, run) {
-  const fixture = await startFixture({ asset: ({ path }) => path === PANEL_CHUNK ? assetAnswer() : null });
+  let topLevelDocuments = 0;
+  const fixture = await startFixture({ asset: ({ path }) => path === PANEL_CHUNK ? assetAnswer(topLevelDocuments) : null });
   const browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), headless: true, args: fixture.chromiumArgs, env: fixture.browserEnv });
   try {
     const context = await browser.newContext({ ...PROFILES[profile], ignoreHTTPSErrors: true, locale: "he-IL", serviceWorkers: "allow" });
     const page = await context.newPage();
     const errors = []; page.on("pageerror", error => errors.push(String(error.message)));
-    let topLevelDocuments = 0;
     page.on("domcontentloaded", () => { topLevelDocuments += 1; });
     await page.goto(fixture.origin + "/", { waitUntil: "domcontentloaded" }); await ready(page); await page.waitForTimeout(1200);
     await run({ page, fixture, errors, countDocuments: () => topLevelDocuments });
@@ -67,8 +74,7 @@ for (const profile of Object.keys(PROFILES)) {
 }
 
 test("[mobile] one failed download: one automatic reload of the same address, then the panel opens", { timeout: 150000 }, async () => {
-  let failures = 1;
-  await withPage("mobile", () => failures-- > 0 ? { status: 503, body: "synthetic chunk outage" } : null, async ({ page, fixture, countDocuments }) => {
+  await withPage("mobile", outageDuring(1), async ({ page, fixture, countDocuments }) => {
     const documentsBefore = countDocuments();
     const reloaded = page.waitForEvent("load", { timeout: 30000 });
     await opener(page).click();
@@ -79,15 +85,14 @@ test("[mobile] one failed download: one automatic reload of the same address, th
     assert.equal(await page.locator("[data-sod-boundary]").count(), 0, "after the reload the page is the page, not a recovery screen");
     await opener(page).click();
     await page.locator('[data-panel-kind="workspace"] [data-personal-area="2029"]').waitFor({ timeout: 20000 });
-    assert.deepEqual(panelRequests(fixture).map(entry => entry.status), [503, 200], "failed once, loaded after the reload");
+    failedThenLoaded(fixture, "failed before the reload, loaded once after it");
     await sleep(1500);
     assert.equal(countDocuments(), documentsBefore + 1, "no reload loop");
   });
 });
 
 test("[mobile] a second failure in the same build: the recovery screen, never a blank page; the person's reload recovers", { timeout: 180000 }, async () => {
-  let failures = 2;
-  await withPage("mobile", () => failures-- > 0 ? { status: 503, body: "synthetic chunk outage" } : null, async ({ page, fixture, countDocuments }) => {
+  await withPage("mobile", outageDuring(2), async ({ page, fixture, countDocuments }) => {
     const documentsBefore = countDocuments();
     const reloaded = page.waitForEvent("load", { timeout: 30000 });
     await opener(page).click();
@@ -107,6 +112,6 @@ test("[mobile] a second failure in the same build: the recovery screen, never a 
     await manual; await ready(page); await page.waitForTimeout(1000);
     await opener(page).click();
     await page.locator('[data-panel-kind="workspace"] [data-personal-area="2029"]').waitFor({ timeout: 20000 });
-    assert.deepEqual(panelRequests(fixture).map(entry => entry.status), [503, 503, 200]);
+    failedThenLoaded(fixture, "failed twice in the same build, loaded once after the person's reload");
   });
 });

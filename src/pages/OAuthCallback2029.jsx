@@ -40,7 +40,7 @@ export default function OAuthCallback2029(){
   const encoded=encodeURIComponent(returnTarget);
   return <main dir="rtl" role="status" style={{padding:32}}>
     {loading||user&&!callbackFailed?<p>משלימים את הכניסה לחשבון…</p>:<><p data-auth-diagnostic={problem.kind}>{AUTH_MESSAGES[problem.kind]||AUTH_MESSAGES.callback_failed}</p>
-      <p><Link to={"/login?reset=1&returnTo="+encoded}>בקשת קישור חדש לשחזור סיסמה</Link></p>
-      <p><Link to={"/login?returnTo="+encoded}>חזרה לכניסה (קוד למייל, סיסמה או Google)</Link></p></>}
+      <p><Link data-action-id="signin.newlink" to={"/login?reset=1&returnTo="+encoded}>בקשת קישור חדש לשחזור סיסמה</Link></p>
+      <p><Link data-action-id="signin.return" to={"/login?returnTo="+encoded}>חזרה לכניסה (קוד למייל, סיסמה או Google)</Link></p></>}
   </main>;
 }

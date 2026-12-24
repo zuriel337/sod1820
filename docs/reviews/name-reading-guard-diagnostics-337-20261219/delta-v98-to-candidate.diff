@@ -1,0 +1,21 @@
+7471,7473c7471,7477
+<     }, callSelectedModel = nameReq ? async (prompt) => {
+<       let first = await nameAttempt(prompt), v1 = nameViolationsOf(first);
+<       if (first.error || !v1.length) return { ...first, calls: 1 };
+---
+>     }, guardAttempt = (res, v) => ({
+>       v: v.filter((k) => /^[a-z_]{1,24}$/.test(k)).slice(0, 8),
+>       stop: /^[a-z_]{1,24}$/.test(String(res?.stop_reason || "")) ? String(res.stop_reason) : res?.error ? "error" : null,
+>       out: Number.isFinite(res?.usage?.output_tokens) ? res.usage.output_tokens : null
+>     }), callSelectedModel = nameReq ? async (prompt) => {
+>       let first = await nameAttempt(prompt), v1 = nameViolationsOf(first), attempts = [guardAttempt(first, v1)];
+>       if (first.error || !v1.length) return { ...first, calls: 1, guard: attempts };
+7478c7482
+<       return second && !second.error && !v2.length ? { ...second, usage, calls: 2 } : { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1 };
+---
+>       return second && attempts.push(guardAttempt(second, v2)), second && !second.error && !v2.length ? { ...second, usage, calls: 2, guard: attempts } : { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1, guard: attempts };
+7503c7507,7508
+<           latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt))
+---
+>           latency_ms: Math.max(0, Date.parse(modelEndedAt) - Date.parse(modelStartedAt)),
+>           ...out.guard ? { guard_attempts: out.guard } : {}

@@ -158,7 +158,7 @@ export default function ShareActions({
   if (barShare && variant !== "royal") return (
     <div className={`sod-share-actions is-entry${variant === "icon" ? " is-icon" : ""}${quiet ? " is-quiet" : ""}`} ref={place} dir="rtl" style={variant === "icon" ? style : undefined}>
       <style href="sod-share-entry-2029" precedence="medium">{SHARE_ENTRY_CSS}</style>
-      <button type="button" className="sod-share-entry" data-action="share" data-share-entry="bar" aria-haspopup="dialog" onClick={toBar}
+      <button data-action-id="share.open" type="button" className="sod-share-entry" data-share-current={sourceSurface==="community-calculator" && type==="calculator" || undefined} data-action="share" data-share-entry="bar" aria-haspopup="dialog" onClick={toBar}
         title={variant === "icon" ? iconLabel : `שיתוף ${shareLabel || SHARE_NOUN[type] || "העמוד"}`}
         aria-label={variant === "icon" ? iconLabel : `שיתוף ${shareLabel || SHARE_NOUN[type] || "העמוד"}`}>
         <NavigationIcon2029 name="share" size={quiet ? 18 : variant === "icon" ? 16 : 18} />{quiet ? <span className="sod-share-quiet-label">שיתוף</span> : variant === "icon" || compact ? null : <span>שיתוף</span>}
@@ -171,12 +171,13 @@ export default function ShareActions({
   // Existing callers keep the original channel row and image-file choice.
   if (variant === "icon") return (
     <div className={`sod-share-actions is-icon${quiet ? " is-quiet" : ""}`} ref={place} dir="rtl" style={{ "--action-success": visualPalette.successText, "--action-danger": visualPalette.dangerText, ...style }}>
-      <button type="button" data-action="share" data-share-variant="icon"
+      <button data-action-id="share.direct" type="button" data-action="share" data-share-variant="icon"
         data-state={copied ? "success" : copyFailed ? "error" : "idle"}
         title={copied ? "הקישור הועתק" : iconLabel}
         aria-label={copied ? iconCopiedLabel : copyFailed ? "ההעתקה נכשלה, נסה שוב" : iconLabel}
         onClick={(event) => { event.preventDefault(); event.stopPropagation(); if (canNative) void native(); else void copy(); }}>
-        <NavigationIcon2029 name={copied ? "check" : "share"} size={quiet ? 18 : 16} />{quiet ? <span className="sod-share-quiet-label">{copied ? "הועתק" : "שיתוף"}</span> : null}
+        {quiet ? <><NavigationIcon2029 name={copied ? "check" : "share"} size={18} /><span className="sod-share-quiet-label">{copied ? "הועתק" : "שיתוף"}</span></>
+          : <NavigationIcon2029 name={copied ? "check" : "share"} size={16} />}
       </button>
       <span className="sod-action-announcement" role="status" aria-live="polite">{nativeFellBack ? (copied ? "השיתוף לא נפתח. הקישור הועתק." : "השיתוף לא נפתח. אפשר להעתיק את הקישור.") : copied ? iconCopiedLabel : copyFailed ? "ההעתקה נכשלה. נסה שוב." : ""}</span>
     </div>
@@ -191,17 +192,17 @@ export default function ShareActions({
     return (
       <div className="r29-share" data-share-variant="royal" dir="rtl" style={{ "--action-success": visualPalette.successText, "--action-danger": visualPalette.dangerText, ...style }}>
         {mainIsNative
-          ? <button type="button" className="r29-btn is-primary is-block" data-action="share" onClick={native}><span className="r29-btn-icon" aria-hidden="true"><NavigationIcon2029 name="share" /></span>שיתוף</button>
-          : <button type="button" className="r29-btn is-primary is-block" data-action="copy" data-state={copied ? "success" : copyFailed ? "error" : "idle"} onClick={copy}
+          ? <button data-action-id="share.native" type="button" className="r29-btn is-primary is-block" data-action="share" onClick={native}><span className="r29-btn-icon" aria-hidden="true"><NavigationIcon2029 name="share" /></span>שיתוף</button>
+          : <button data-action-id="share.copy" type="button" className="r29-btn is-primary is-block" data-action="copy" data-state={copied ? "success" : copyFailed ? "error" : "idle"} onClick={copy}
               aria-label={copied ? "הועתק" : copyFailed ? "ההעתקה נכשלה, נסה שוב" : "העתקת הקישור"}><span className="r29-btn-icon" aria-hidden="true"><NavigationIcon2029 name={copied ? "check" : "copy"} /></span>{copied ? "הקישור הועתק" : "העתקת הקישור"}</button>}
         <div className="r29-share-grid">
           {channels.filter(c => CH[c]).map(c => {
             const m = CH[c];
-            return <a className="r29-btn is-quiet" data-action="share" key={c} href={m.href(attributedShareUrl(fullUrl, c), text)} target="_blank" rel="noopener noreferrer" onClick={() => logShare(c)} aria-label={m.label}>
+            return <a data-action-id="share.channel" className="r29-btn is-quiet" data-action="share" key={c} href={m.href(attributedShareUrl(fullUrl, c), text)} target="_blank" rel="noopener noreferrer" onClick={() => logShare(c)} aria-label={m.label}>
               <span className="r29-mark" style={{ background: m.brand }} aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d={m.svg} /></svg></span>{m.label}
             </a>;
           })}
-          {mainIsNative && channels.includes("copy") ? <button type="button" className="r29-btn is-quiet" data-action="copy" data-state={copied ? "success" : copyFailed ? "error" : "idle"} onClick={copy}
+          {mainIsNative && channels.includes("copy") ? <button data-action-id="share.copy" type="button" className="r29-btn is-quiet" data-action="copy" data-state={copied ? "success" : copyFailed ? "error" : "idle"} onClick={copy}
             aria-label={copied ? "הועתק" : copyFailed ? "ההעתקה נכשלה, נסה שוב" : "העתק קישור"}><span className="r29-btn-icon" aria-hidden="true"><NavigationIcon2029 name={copied ? "check" : "copy"} /></span>{copied ? "הועתק" : "העתקה"}</button> : null}
         </div>
         <span className="sod-action-announcement" role="status" aria-live="polite">{announce}</span>
@@ -219,17 +220,17 @@ export default function ShareActions({
     // שורה אחת: לא נשבר; במסך צר נגלל אופקית עדין (WebkitOverflowScrolling) במקום להתפזר ל-2-3 שורות
     <div className="sod-share-actions" ref={place} dir="rtl" style={{ "--action-success": visualPalette.successText, "--action-danger": visualPalette.dangerText, display: "flex", gap: 8, flexWrap: "nowrap", overflowX: "auto", WebkitOverflowScrolling: "touch", alignItems: "center", scrollbarWidth: "none", ...style }}>
       {channels.includes("native") && canNative && (
-        <button type="button" data-action="share" onClick={native} title="שתף" aria-label="שתף" style={{ ...btn, background: P.accentBtn, color: P.onAccent, borderColor: "transparent" }}><NavigationIcon2029 name="share" /> {label("שתף")}</button>
+        <button data-action-id="share.native" type="button" data-action="share" onClick={native} title="שתף" aria-label="שתף" style={{ ...btn, background: P.accentBtn, color: P.onAccent, borderColor: "transparent" }}><NavigationIcon2029 name="share" /> {label("שתף")}</button>
       )}
       {/* 🖼️ שתף-תמונה — רק כשיש תמונה ואפשר לשתף בכלל (מובייל). שולח את הכרטיס/באנר עצמו. */}
       {image && canNative && (
-        <button type="button" data-action="share" onClick={shareImg} disabled={imgBusy} title="שתף כתמונה" aria-label={imgBusy ? "משתף כתמונה" : "שתף כתמונה"} style={btn}><NavigationIcon2029 name="gallery" /> {label(imgBusy ? "…" : "תמונה")}</button>
+        <button data-action-id="share.image" type="button" data-action="share" onClick={shareImg} disabled={imgBusy} title="שתף כתמונה" aria-label={imgBusy ? "משתף כתמונה" : "שתף כתמונה"} style={btn}><NavigationIcon2029 name="gallery" /> {label(imgBusy ? "…" : "תמונה")}</button>
       )}
       {channels.filter(c => CH[c]).map(c => {
         const m = CH[c];
         // אייקון-מותג SVG בתוך תג-צבע (זהה ללשונית הצפה) — נשען על CHANNELS (svg+brand) כמקור-אמת יחיד.
         return (
-          <a data-action="share" key={c} href={m.href(attributedShareUrl(fullUrl, c), text)} target="_blank" rel="noopener noreferrer" onClick={() => logShare(c)}
+          <a data-action-id="share.channel" data-action="share" key={c} href={m.href(attributedShareUrl(fullUrl, c), text)} target="_blank" rel="noopener noreferrer" onClick={() => logShare(c)}
             title={m.label} aria-label={m.label} style={btn}>
             <span style={{ width: 22, height: 22, borderRadius: "50%", background: m.brand, color: "#fff", display: "inline-flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
               <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden focusable="false"><path d={m.svg} /></svg>
@@ -238,10 +239,60 @@ export default function ShareActions({
         );
       })}
       {channels.includes("copy") && (
-        <button type="button" data-action="copy" data-state={copied ? "success" : copyFailed ? "error" : "idle"} onClick={copy} title="העתק קישור" aria-label={copied ? "הועתק" : copyFailed ? "ההעתקה נכשלה, נסה שוב" : "העתק קישור"} style={btn}><NavigationIcon2029 name={copied ? "check" : "copy"} /> {label(copied ? "הועתק" : copyFailed ? "נסה שוב" : "העתק")}</button>
+        <button data-action-id="share.copy" type="button" data-action="copy" data-state={copied ? "success" : copyFailed ? "error" : "idle"} onClick={copy} title="העתק קישור" aria-label={copied ? "הועתק" : copyFailed ? "ההעתקה נכשלה, נסה שוב" : "העתק קישור"} style={btn}><NavigationIcon2029 name={copied ? "check" : "copy"} /> {label(copied ? "הועתק" : copyFailed ? "נסה שוב" : "העתק")}</button>
       )}
       <span className="sod-action-announcement" role="status" aria-live="polite">{nativeFellBack ? (copied ? "השיתוף לא נפתח. הקישור הועתק." : "השיתוף לא נפתח. אפשר להעתיק את הקישור.") : copied ? "הקישור הועתק" : copyFailed ? "ההעתקה נכשלה. נסה שוב." : ""}</span>
       {extra}
     </div>
   );
+}
+
+// Only the protected static review supplies a local renderer. Keep the canonical URL
+// in ShareActions and telemetry. Never use an old blob while changing subjects.
+export function SquareSharePreview({ image, fallback, alt = "תמונת השיתוף", className = "share-cover337" }) {
+  const dialog = useRef(null);
+  const [preview, setPreview] = useState(null);
+  const [retry, setRetry] = useState(0);
+  const [failedImage, setFailedImage] = useState(null);
+  if (image === failedImage && fallback) image = fallback;
+  const isCard = /^https:\/\/sod1820\.co\.il\/api\/card\?/.test(image);
+  const render = import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW === "true"
+    && typeof window !== "undefined" && (isCard ? window.royalPreviewCard : window.royalPreviewPhoto);
+  const square = isCard ? new URL(image) : null;
+  square?.searchParams.set("format", "square");
+  const source = square?.href || image;
+  useEffect(() => {
+    if (!render) return;
+    let active = true, blob;
+    const cancel = render(source, result => {
+      if (!active) return;
+      // A cross-origin original can still be displayed uncut if the browser blocks pixel access.
+      if (!isCard && !result) { setPreview({source,retry,blob:source}); return; }
+      if (result) blob = URL.createObjectURL(result);
+      setPreview({ source, retry, blob });
+    });
+    return () => { active = false; cancel(); if (blob) URL.revokeObjectURL(blob); };
+  }, [source, isCard, render, retry]);
+  const loaded = preview?.source === source && preview.retry === retry;
+  const src = render ? loaded && preview.blob : source;
+  if (loaded && !preview.blob) return <button type="button" className="r29-btn" onClick={()=>setRetry(n=>n+1)}>טעינת התמונה מחדש</button>;
+  if (!src) return <span role="status" className={className}>מכינים תמונה…</span>;
+  return <>
+    <style href="share-zoom337" precedence="default">{`
+      .sod29-root button.share-zoom337{display:block;max-width:100%;margin:auto;padding:0!important;border:none!important;background:none!important;cursor:zoom-in}
+      .share-zoom337 img,.share-large337 img{max-width:100%;object-fit:contain;border-radius:16px;display:block;aspect-ratio:1;background:#08162f}
+      dialog.share-large337{padding:8px;max-width:min(94vw,78dvh,680px);border:1px solid #cfb36a;border-radius:22px;background:#08162f;color:white}
+      dialog.share-large337::backdrop{background:#020820de}
+      dialog.share-large337 button{display:block;margin:8px auto 0;min-height:44px;color:#ffe2a1;background:#102343}
+    `}</style>
+    <button data-action-id="share.enlarge" type="button" className="share-zoom337" aria-label="הגדלת תמונת השיתוף" aria-haspopup="dialog"
+      onClick={()=>dialog.current?.showModal()}>
+      <img key={src+retry} className={className} width="240" height="240" src={src} alt={alt}
+        onError={()=>!isCard && fallback ? setFailedImage(image) : setPreview({source,retry})} referrerPolicy="no-referrer" />
+    </button>
+    <dialog ref={dialog} className="share-large337" dir="rtl" aria-label="תמונת השיתוף" onKeyDown={e=>{if(e.key==="Escape")e.stopPropagation()}} onClick={()=>dialog.current.close()}>
+      <img src={src} alt={alt} width="1200" style={{height:"auto",aspectRatio:"1 / 1"}} referrerPolicy="no-referrer" />
+      <button type="button" className="r29-btn">סגירה</button>
+    </dialog>
+  </>;
 }

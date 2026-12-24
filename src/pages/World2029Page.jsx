@@ -1,3 +1,4 @@
+import { OWNER_REVIEW } from "../lib/publicLaunch2029.js";
 import { verseIdentity } from "../lib/research/tanakhVerseIdentity.js";
 import { numberWorldHref } from "../lib/research/numberWorldMaterial2029.js";
 import { worldExactSourceHref } from "../lib/research/worldExactSource2029.js";
@@ -2631,7 +2632,18 @@ function WorldBody() {
 const CipherWorldContinuation2029 = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true"
   ? React.lazy(() => import("../components/experience2029/SavedCipherContinuation2029.jsx").then(module => ({ default: module.CipherWorldContinuation2029 }))) : null;
 
+const ReviewTree = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" && OWNER_REVIEW
+  ? React.lazy(() => import('../components/experience2029/RoyalTree337.jsx')) : null;
 export default function World2029Page() {
+  const {search}=useLocation();
+  if (ReviewTree && new URLSearchParams(search).has('tree')) {
+    return <Sod2029Shell surface={WORLD_EXPERIENCE.surface} title="העולם" contentHeading pageOwnsEmblem wide>
+      <React.Suspense fallback={<p role="status">פותח את העץ…</p>}><ReviewTree /></React.Suspense>
+    </Sod2029Shell>;
+  }
+  return <CanonicalWorld />;
+}
+function CanonicalWorld() {
   const { search } = useLocation();
   useEffect(() => {
     applySeo({

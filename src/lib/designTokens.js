@@ -35,7 +35,7 @@ export const TYPEFACE = Object.freeze({
   ui: "'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif",
   body: "'Noto Sans Hebrew','Sod Hebrew Fallback','Rubik','Sod Rubik Fallback',Arial,sans-serif",
   display: "'Rubik','Sod Rubik Fallback','Noto Sans Hebrew',Arial,sans-serif",
-  numeric: "'IBM Plex Mono','Roboto Mono','Courier New','Rubik','Noto Sans Hebrew',monospace",
+  numeric: "'IBM Plex Mono','Roboto Mono','IBM Plex Mono','Rubik','Noto Sans Hebrew',monospace",
 });
 
 export const TYPE_SCALE_V2 = Object.freeze({

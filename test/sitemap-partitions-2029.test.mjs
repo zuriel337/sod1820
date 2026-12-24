@@ -48,12 +48,12 @@ test('unbounded, duplicate or noncanonical part parameters do not read any sourc
 test('canary checks every index child and fails if a later child fails',async()=>{
  for(const failing of [false,true]){const seen=[];const result=await runCanary('https://sod1820.co.il',{fetchImpl:async raw=>{
  const u=new URL(raw);seen.push(u.pathname+u.search);
- if(u.pathname==='/')return new Response('<div id="root"></div><script src="/assets/entry.js"></script>');
+ if(u.pathname==='/')return new Response('<style data-royal-first-frame></style><div id="root"></div><script src="/assets/entry.js"></script>');
  if(u.pathname==='/assets/entry.js')return new Response('x'.repeat(1100));
  if(u.pathname==='/sitemap.xml'&&!u.search)return new Response('<sitemapindex>'+[1,2,3,4].map(n=>`<sitemap><loc>https://sod1820.co.il/sitemap.xml?part=phrases&amp;page=${n}</loc></sitemap>`).join('')+'</sitemapindex>');
  if(u.search)return new Response('<urlset/>',{status:failing&&u.searchParams.get('page')==='4'?503:200});
  return new Response('ok');}});assert.equal(result.ok,!failing);assert.equal(seen.filter(x=>x.includes('?')).length,4);}
 });
 test('canary rejects external, duplicate or empty index targets without following foreign links',async()=>{
- for(const inner of ['','<loc>https://evil.test/map</loc>','<loc>https://sod1820.co.il/map</loc>'.repeat(2)]){const result=await runCanary('https://sod1820.co.il',{fetchImpl:async raw=>{const u=new URL(raw);assert.equal(u.origin,'https://sod1820.co.il');return new Response(u.pathname==='/'?'<div id="root"></div><script src="/assets/entry.js"></script>':u.pathname==='/assets/entry.js'?'x'.repeat(1100):u.pathname==='/sitemap.xml'?`<sitemapindex>${inner}</sitemapindex>`:'ok');}});assert.equal(result.ok,false);}
+ for(const inner of ['','<loc>https://evil.test/map</loc>','<loc>https://sod1820.co.il/map</loc>'.repeat(2)]){const result=await runCanary('https://sod1820.co.il',{fetchImpl:async raw=>{const u=new URL(raw);assert.equal(u.origin,'https://sod1820.co.il');return new Response(u.pathname==='/'?'<style data-royal-first-frame></style><div id="root"></div><script src="/assets/entry.js"></script>':u.pathname==='/assets/entry.js'?'x'.repeat(1100):u.pathname==='/sitemap.xml'?`<sitemapindex>${inner}</sitemapindex>`:'ok');}});assert.equal(result.ok,false);}
 });

@@ -13,6 +13,8 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const stripImports = source => source.replace(/^import[^\n]*\n/gm, "");
 const page = stripImports(await readFile(new URL("../src/pages/Posts2029Page.jsx", import.meta.url), "utf8"));
 const taxonomy = stripImports(await readFile(new URL("../src/pages/PostsTaxonomy2029Page.jsx", import.meta.url), "utf8"))
+  // The page is evaluated at the project root after removing its static imports.
+  .replace('import("../components/', 'import("./src/components/')
   .replace("export default function", "function");
 const files = [], apps = new Map();
 for (const [name, foundation, release] of [["public", "false", "public-reading-20261101"],

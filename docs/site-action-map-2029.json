@@ -2,6 +2,2440 @@
  "as_of": "2026-11-30",
  "capability_evidence": "docs/system-map-gate.md#capability-check",
  "source": "src/App2029.jsx (JSX) + import graph (depth 3) + tests index; static analysis, nothing executed",
+ "frame_actions": [
+  {
+   "id": "menu.open",
+   "shown": "",
+   "name": "פתח ניווט",
+   "textKey": "action.menu.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "phone",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-mobile-menu-trigger"
+  },
+  {
+   "id": "home.open",
+   "shown": "",
+   "name": "SOD1820 · בית",
+   "textKey": "action.home.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-crown"
+  },
+  {
+   "id": "search.open",
+   "shown": "",
+   "name": "חיפוש באתר",
+   "textKey": "action.search.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-search"
+  },
+  {
+   "id": "display.open",
+   "shown": "תצוגה ונגישות",
+   "name": "תצוגה ונגישות",
+   "textKey": "action.display.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .rs-display"
+  },
+  {
+   "id": "surprise.open",
+   "shown": "",
+   "name": "הפתיעו אותי",
+   "textKey": "action.surprise.open",
+   "owner": "src/components/experience2029/RoyalShellBar2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-header .rs-die"
+  },
+  {
+   "id": "personal.open",
+   "shown": "התחברות",
+   "name": "התחברות לאזור האישי",
+   "textKey": "action.personal.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-header .sod29-header-workspace"
+  },
+  {
+   "id": "here.open",
+   "shown": "כאן",
+   "name": "כאן · בבנייה · למנהל בלבד",
+   "textKey": "action.here.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-command-island .sod29-dock-here"
+  },
+  {
+   "id": "gematria.open",
+   "shown": "גימטריה",
+   "name": "גימטריה · מספר, ביטוי ושיטות חישוב",
+   "textKey": "action.gematria.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island .sod29-dock-gimatria"
+  },
+  {
+   "id": "raziel.open",
+   "shown": "רזיאל",
+   "name": "רזיאל · בבנייה",
+   "textKey": "action.raziel.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-command-island .sod29-raziel-orb"
+  },
+  {
+   "id": "now.open",
+   "shown": "עכשיו",
+   "name": "עכשיו",
+   "textKey": "action.now.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island button:has([data-icon-name=\"now\"])"
+  },
+  {
+   "id": "more.open",
+   "shown": "עוד",
+   "name": "עוד · פעולות, כלים, חיפוש ואזור אישי",
+   "textKey": "action.more.open",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-command-island button:has([data-icon-name=\"tools\"])"
+  },
+  {
+   "id": "nav.home",
+   "shown": "בית",
+   "name": "בית",
+   "textKey": "action.nav.home",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"home\"])"
+  },
+  {
+   "id": "nav.world",
+   "shown": "העולם · בשיפוצים",
+   "name": "העולם · בשיפוצים",
+   "textKey": "action.nav.world",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": true,
+   "hook": ".sod29-sidebar .sod29-nav button:has([data-icon-name=\"world\"])"
+  },
+  {
+   "id": "nav.heichal",
+   "shown": "היכל",
+   "name": "היכל",
+   "textKey": "action.nav.heichal",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "closed": "release",
+   "hook": ".sod29-sidebar .sod29-nav :is(a,button):has([data-icon-name=\"heichal\"])"
+  },
+  {
+   "id": "nav.posts",
+   "shown": "פוסטים",
+   "name": "פוסטים",
+   "textKey": "action.nav.posts",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"posts\"])"
+  },
+  {
+   "id": "nav.community",
+   "shown": "קהילה",
+   "name": "קהילה",
+   "textKey": "action.nav.community",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"community\"])"
+  },
+  {
+   "id": "nav.calculator",
+   "shown": "מחשבון גימטריה",
+   "name": "מחשבון גימטריה",
+   "textKey": "action.nav.calculator",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"calculator\"])"
+  },
+  {
+   "id": "nav.books",
+   "shown": "ספרים ומקורות",
+   "name": "ספרים ומקורות · בבנייה",
+   "textKey": "action.nav.books",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"books\"])"
+  },
+  {
+   "id": "nav.study",
+   "shown": "בית המדרש",
+   "name": "בית המדרש",
+   "textKey": "action.nav.study",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"study\"])"
+  },
+  {
+   "id": "nav.els",
+   "shown": "ELS · הצופן התנ״כי",
+   "name": "ELS · הצופן התנ״כי",
+   "textKey": "action.nav.els",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "page",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-nav a:has([data-icon-name=\"els\"])"
+  },
+  {
+   "id": "nav.issue",
+   "shown": "",
+   "name": "דווח על בעיה",
+   "textKey": "action.nav.issue",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-rail-utilities button:has([data-icon-name=\"issue\"])"
+  },
+  {
+   "id": "nav.personal",
+   "shown": "",
+   "name": "האזור האישי שלי",
+   "textKey": "action.nav.personal",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": "panel",
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-sidebar-workspace"
+  },
+  {
+   "id": "nav.all",
+   "shown": "",
+   "name": "פתח את כל מדורי האתר",
+   "textKey": "action.nav.all",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "desktop",
+   "opens": null,
+   "inside": null,
+   "hook": ".sod29-sidebar .sod29-rail-toggle"
+  },
+  {
+   "id": "more.share",
+   "shown": "שיתוף מה שמוצג כאן",
+   "name": "שיתוף מה שמוצג כאן",
+   "textKey": "action.more.share",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"share\"]"
+  },
+  {
+   "id": "more.number",
+   "shown": "גימטריה",
+   "name": "גימטריה",
+   "textKey": "action.more.number",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"number\"]"
+  },
+  {
+   "id": "more.search",
+   "shown": "חיפוש בכל האתר",
+   "name": "חיפוש בכל האתר",
+   "textKey": "action.more.search",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"search\"]"
+  },
+  {
+   "id": "more.actions",
+   "shown": "פעולות",
+   "name": "פעולות",
+   "textKey": "action.more.actions",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"actions\"]"
+  },
+  {
+   "id": "more.tools",
+   "shown": "כלים",
+   "name": "כלים",
+   "textKey": "action.more.tools",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"tools\"]"
+  },
+  {
+   "id": "more.personal",
+   "shown": "כניסה",
+   "name": "כניסה",
+   "textKey": "action.more.personal",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] [data-royal-tile=\"personal\"]"
+  },
+  {
+   "id": "more.display",
+   "shown": "תצוגה ונגישות",
+   "name": "תצוגה ונגישות",
+   "textKey": "action.more.display",
+   "owner": "src/components/experience2029/MorePanel2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "more.open",
+   "hook": "[role=dialog] button:has([data-icon-name=\"settings\"])"
+  },
+  {
+   "id": "now.world",
+   "shown": "בעולם",
+   "name": "עכשיו · בעולם",
+   "textKey": "action.now.world",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "hook": "[role=dialog] .sod29-now-tab.is-world"
+  },
+  {
+   "id": "now.mine",
+   "shown": "בשבילי",
+   "name": "עכשיו · בשבילי",
+   "textKey": "action.now.mine",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "hook": "[role=dialog] .sod29-now-tab.is-me"
+  },
+  {
+   "id": "now.raziel",
+   "shown": "רזיאל · נעול",
+   "name": "עכשיו · רזיאל · נעול",
+   "textKey": "action.now.raziel",
+   "owner": "src/components/experience2029/SystemFrame2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "now.open",
+   "closed": true,
+   "hook": "[role=dialog] .sod29-now-tab.is-rz"
+  },
+  {
+   "id": "research.save",
+   "shown": "שמירה",
+   "name": "שמירה לאזור האישי",
+   "textKey": "action.research.save",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 [data-save-action=\"save\"]"
+  },
+  {
+   "id": "research.add",
+   "shown": "למחקר",
+   "name": "למחקר",
+   "textKey": "action.research.add",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 button:has([data-icon-name=\"research\"])"
+  },
+  {
+   "id": "research.pin",
+   "shown": "הצמדה",
+   "name": "הצמדה",
+   "textKey": "action.research.pin",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 > button[aria-pressed]:not(:has([data-icon-name]))"
+  },
+  {
+   "id": "research.share",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.research.share",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 .sod29-finding-share-button"
+  },
+  {
+   "id": "research.calculator",
+   "shown": "מחשבון",
+   "name": "מחשבון",
+   "textKey": "action.research.calculator",
+   "owner": "src/components/experience2029/ResearchActions2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/number/533",
+   "hook": ".research337 [data-research-calculator]"
+  }
+ ],
+ "page_actions": [
+  {
+   "id": "library.collection",
+   "shown": "פרסומי מחקר בצפנים",
+   "name": "פרסומי מחקר בצפנים",
+   "textKey": "action.library.collection",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes",
+   "hook": "[data-action-id=\"library.collection\"]"
+  },
+  {
+   "id": "library.search",
+   "shown": "חיפוש",
+   "name": "חיפוש",
+   "textKey": "action.library.search",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes",
+   "hook": "[data-action-id=\"library.search\"]"
+  },
+  {
+   "id": "library.sort",
+   "shown": "",
+   "name": "מיון הספרייה",
+   "textKey": "action.library.sort",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes",
+   "hook": "[data-action-id=\"library.sort\"]"
+  },
+  {
+   "id": "library.open",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.library.open",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/codes",
+   "many": true,
+   "hook": "[data-action-id=\"library.open\"]"
+  },
+  {
+   "id": "library.previous",
+   "shown": "→ הקודם",
+   "name": "→ הקודם",
+   "textKey": "action.library.previous",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes",
+   "hook": "[data-action-id=\"library.previous\"]"
+  },
+  {
+   "id": "library.next",
+   "shown": "הבא ←",
+   "name": "הבא ←",
+   "textKey": "action.library.next",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes",
+   "hook": "[data-action-id=\"library.next\"]"
+  },
+  {
+   "id": "library.retry",
+   "shown": "ניסיון טעינה נוסף",
+   "name": "ניסיון טעינה נוסף",
+   "textKey": "action.library.retry",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes",
+   "hook": "[data-action-id=\"library.retry\"]"
+  },
+  {
+   "id": "library.back",
+   "shown": "→ חזרה לספריית הצפנים",
+   "name": "→ חזרה לספריית הצפנים",
+   "textKey": "action.library.back",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"library.back\"]"
+  },
+  {
+   "id": "cipher.matrix",
+   "shown": "כניסה למטריצה",
+   "name": "כניסה למטריצה",
+   "textKey": "action.cipher.matrix",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"cipher.matrix\"]"
+  },
+  {
+   "id": "cipher.anchor",
+   "shown": "עוגן {number}",
+   "name": "עוגן {number}",
+   "textKey": "action.cipher.anchor",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"cipher.anchor\"]"
+  },
+  {
+   "id": "cipher.source",
+   "shown": "פרטי המקור ומראה־המקום",
+   "name": "פרטי המקור ומראה־המקום",
+   "textKey": "action.cipher.source",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"cipher.source\"]"
+  },
+  {
+   "id": "cipher.research",
+   "shown": "פתח למחקר",
+   "name": "פתח למחקר",
+   "textKey": "action.cipher.research",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"cipher.research\"]"
+  },
+  {
+   "id": "cipher.gematria",
+   "shown": "גימטריה של ציר הצופן",
+   "name": "גימטריה של ציר הצופן",
+   "textKey": "action.cipher.gematria",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"cipher.gematria\"]"
+  },
+  {
+   "id": "cipher.number",
+   "shown": "מספר עוגן {number}",
+   "name": "מספר עוגן {number}",
+   "textKey": "action.cipher.number",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/codes/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"cipher.number\"]"
+  },
+  {
+   "id": "cipher.comment",
+   "shown": "תגובה לצופן",
+   "name": "תגובה לצופן",
+   "textKey": "action.cipher.comment",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"cipher.comment\"]"
+  },
+  {
+   "id": "book.source",
+   "shown": "פתיחת המקור החיצוני ↗",
+   "name": "פתיחת המקור החיצוני ↗",
+   "textKey": "action.book.source",
+   "owner": "src/pages/PublicLibraryContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/book/:slug",
+   "hook": "[data-action-id=\"book.source\"]"
+  },
+  {
+   "id": "geula.open",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.geula.open",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/or-geula",
+   "many": true,
+   "hook": "[data-action-id=\"geula.open\"]"
+  },
+  {
+   "id": "geula.back",
+   "shown": "לאוסף אור הגאולה",
+   "name": "לאוסף אור הגאולה",
+   "textKey": "action.geula.back",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/or-geula/video/:id",
+   "hook": "[data-action-id=\"geula.back\"]"
+  },
+  {
+   "id": "geula.link",
+   "shown": "קישור לפריט הזה",
+   "name": "קישור לפריט הזה",
+   "textKey": "action.geula.link",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/or-geula/video/:id",
+   "hook": "[data-action-id=\"geula.link\"]"
+  },
+  {
+   "id": "continuity.previous",
+   "shown": "לעמוד הקודם",
+   "name": "לעמוד הקודם",
+   "textKey": "action.continuity.previous",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/or-geula",
+   "hook": "[data-action-id=\"continuity.previous\"]"
+  },
+  {
+   "id": "continuity.next",
+   "shown": "לעמוד הבא",
+   "name": "לעמוד הבא",
+   "textKey": "action.continuity.next",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/or-geula",
+   "hook": "[data-action-id=\"continuity.next\"]"
+  },
+  {
+   "id": "continuity.retry",
+   "shown": "ניסיון נוסף",
+   "name": "ניסיון נוסף",
+   "textKey": "action.continuity.retry",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/or-geula",
+   "hook": "[data-action-id=\"continuity.retry\"]"
+  },
+  {
+   "id": "people.search",
+   "shown": "חיפוש",
+   "name": "חיפוש",
+   "textKey": "action.people.search",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community/researchers",
+   "hook": "[data-action-id=\"people.search\"]"
+  },
+  {
+   "id": "people.open",
+   "shown": "{name}",
+   "name": "{name}",
+   "textKey": "action.people.open",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/community/researchers",
+   "many": true,
+   "hook": "[data-action-id=\"people.open\"]"
+  },
+  {
+   "id": "comments.post",
+   "shown": "לתגובות בפוסט",
+   "name": "לתגובות בפוסט",
+   "textKey": "action.comments.post",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/community/comments",
+   "hook": "[data-action-id=\"comments.post\"]"
+  },
+  {
+   "id": "contact.form",
+   "shown": "פתיחת טופס פנייה",
+   "name": "פתיחת טופס פנייה",
+   "textKey": "action.contact.form",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/contact",
+   "hook": "[data-action-id=\"contact.form\"]"
+  },
+  {
+   "id": "contact.email",
+   "shown": "zyz997@gmail.com",
+   "name": "zyz997@gmail.com",
+   "textKey": "action.contact.email",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/contact",
+   "hook": "[data-action-id=\"contact.email\"]"
+  },
+  {
+   "id": "contact.privacy",
+   "shown": "מדיניות הפרטיות",
+   "name": "מדיניות הפרטיות",
+   "textKey": "action.contact.privacy",
+   "owner": "src/pages/PublicContinuity2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/contact",
+   "hook": "[data-action-id=\"contact.privacy\"]"
+  },
+  {
+   "id": "history.open",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.history.open",
+   "owner": "src/pages/PublicHistory2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/timeline",
+   "many": true,
+   "hook": "[data-action-id=\"history.open\"]"
+  },
+  {
+   "id": "history.previous",
+   "shown": "לעמוד הקודם",
+   "name": "לעמוד הקודם",
+   "textKey": "action.history.previous",
+   "owner": "src/pages/PublicHistory2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/timeline",
+   "hook": "[data-action-id=\"history.previous\"]"
+  },
+  {
+   "id": "history.next",
+   "shown": "לעמוד הבא",
+   "name": "לעמוד הבא",
+   "textKey": "action.history.next",
+   "owner": "src/pages/PublicHistory2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/timeline",
+   "hook": "[data-action-id=\"history.next\"]"
+  },
+  {
+   "id": "history.retry",
+   "shown": "ניסיון נוסף",
+   "name": "ניסיון נוסף",
+   "textKey": "action.history.retry",
+   "owner": "src/pages/PublicHistory2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/timeline",
+   "hook": "[data-action-id=\"history.retry\"]"
+  },
+  {
+   "id": "archive.year",
+   "shown": "הצגת השנה",
+   "name": "הצגת השנה",
+   "textKey": "action.archive.year",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.year\"]"
+  },
+  {
+   "id": "archive.years",
+   "shown": "לפי שנה",
+   "name": "לפי שנה",
+   "textKey": "action.archive.years",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.years\"]"
+  },
+  {
+   "id": "archive.topics",
+   "shown": "לפי נושא",
+   "name": "לפי נושא",
+   "textKey": "action.archive.topics",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.topics\"]"
+  },
+  {
+   "id": "archive.all",
+   "shown": "לארכיון המלא",
+   "name": "לארכיון המלא",
+   "textKey": "action.archive.all",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.all\"]"
+  },
+  {
+   "id": "archive.images",
+   "shown": "מאגר התמונות",
+   "name": "מאגר התמונות",
+   "textKey": "action.archive.images",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.images\"]"
+  },
+  {
+   "id": "archive.treasures",
+   "shown": "אוצרות הגילוי",
+   "name": "אוצרות הגילוי",
+   "textKey": "action.archive.treasures",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.treasures\"]"
+  },
+  {
+   "id": "archive.gallery",
+   "shown": "לגלריות ולתמונות",
+   "name": "לגלריות ולתמונות",
+   "textKey": "action.archive.gallery",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.gallery\"]"
+  },
+  {
+   "id": "archive.posts",
+   "shown": "לכל הפוסטים",
+   "name": "לכל הפוסטים",
+   "textKey": "action.archive.posts",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.posts\"]"
+  },
+  {
+   "id": "archive.reality",
+   "shown": "לזרם המציאות",
+   "name": "לזרם המציאות",
+   "textKey": "action.archive.reality",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.reality\"]"
+  },
+  {
+   "id": "archive.open",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.archive.open",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/archive",
+   "many": true,
+   "hook": "[data-action-id=\"archive.open\"]"
+  },
+  {
+   "id": "archive.fullyear",
+   "shown": "לכל התיעוד משנת {year}",
+   "name": "לכל התיעוד משנת {year}",
+   "textKey": "action.archive.fullyear",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "many": true,
+   "hook": "[data-action-id=\"archive.fullyear\"]"
+  },
+  {
+   "id": "archive.previous",
+   "shown": "לעמוד הקודם",
+   "name": "לעמוד הקודם",
+   "textKey": "action.archive.previous",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.previous\"]"
+  },
+  {
+   "id": "archive.next",
+   "shown": "לעמוד הבא",
+   "name": "לעמוד הבא",
+   "textKey": "action.archive.next",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.next\"]"
+  },
+  {
+   "id": "archive.retry",
+   "shown": "ניסיון נוסף",
+   "name": "ניסיון נוסף",
+   "textKey": "action.archive.retry",
+   "owner": "src/pages/PublicArchive2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/archive",
+   "hook": "[data-action-id=\"archive.retry\"]"
+  },
+  {
+   "id": "findings.books",
+   "shown": "ספרים ומקורות",
+   "name": "ספרים ומקורות",
+   "textKey": "action.findings.books",
+   "owner": "src/pages/PublishedFindings2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/findings",
+   "hook": "[data-action-id=\"findings.books\"]"
+  },
+  {
+   "id": "findings.codes",
+   "shown": "צפני מחקר שפורסמו",
+   "name": "צפני מחקר שפורסמו",
+   "textKey": "action.findings.codes",
+   "owner": "src/pages/PublishedFindings2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/findings",
+   "hook": "[data-action-id=\"findings.codes\"]"
+  },
+  {
+   "id": "topic.number",
+   "shown": "{number}",
+   "name": "{number}",
+   "textKey": "action.topic.number",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "hook": "[data-action-id=\"topic.number\"]"
+  },
+  {
+   "id": "topic.raziel",
+   "shown": "✦ רזיאל · נעול",
+   "name": "✦ רזיאל · נעול",
+   "textKey": "action.topic.raziel",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/topic/:slug",
+   "closed": true,
+   "hook": "[data-action-id=\"topic.raziel\"]"
+  },
+  {
+   "id": "topic.anchor",
+   "shown": "{number} חיבור נוסף",
+   "name": "{number} חיבור נוסף",
+   "textKey": "action.topic.anchor",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.anchor\"]"
+  },
+  {
+   "id": "topic.section",
+   "shown": "{section}",
+   "name": "{section}",
+   "textKey": "action.topic.section",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.section\"]"
+  },
+  {
+   "id": "topic.phrase",
+   "shown": "{expression} פתח את החיבור ←",
+   "name": "{expression} פתח את החיבור ←",
+   "textKey": "action.topic.phrase",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.phrase\"]"
+  },
+  {
+   "id": "topic.equation",
+   "shown": "{expression}",
+   "name": "{expression}",
+   "textKey": "action.topic.equation",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.equation\"]"
+  },
+  {
+   "id": "topic.value",
+   "shown": "{number}",
+   "name": "{number}",
+   "textKey": "action.topic.value",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.value\"]"
+  },
+  {
+   "id": "topic.axis",
+   "shown": "{number}",
+   "name": "{number}",
+   "textKey": "action.topic.axis",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.axis\"]"
+  },
+  {
+   "id": "topic.connection",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.topic.connection",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.connection\"]"
+  },
+  {
+   "id": "topic.previous",
+   "shown": "המקור הקודם בציר",
+   "name": "המקור הקודם בציר",
+   "textKey": "action.topic.previous",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/topic/:slug",
+   "hook": "[data-action-id=\"topic.previous\"]"
+  },
+  {
+   "id": "topic.next",
+   "shown": "המקור הבא בציר",
+   "name": "המקור הבא בציר",
+   "textKey": "action.topic.next",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/topic/:slug",
+   "hook": "[data-action-id=\"topic.next\"]"
+  },
+  {
+   "id": "topic.post",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.topic.post",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.post\"]"
+  },
+  {
+   "id": "topic.related",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.topic.related",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "many": true,
+   "hook": "[data-action-id=\"topic.related\"]"
+  },
+  {
+   "id": "topic.world",
+   "shown": "פתח בעולם",
+   "name": "פתח בעולם",
+   "textKey": "action.topic.world",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "hook": "[data-action-id=\"topic.world\"]"
+  },
+  {
+   "id": "topic.lead",
+   "shown": "פתח מספר מוביל",
+   "name": "פתח מספר מוביל",
+   "textKey": "action.topic.lead",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/topic/:slug",
+   "hook": "[data-action-id=\"topic.lead\"]"
+  },
+  {
+   "id": "topic.step",
+   "shown": "✦ רזיאל · נעול",
+   "name": "✦ רזיאל · נעול",
+   "textKey": "action.topic.step",
+   "owner": "src/pages/Topic2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/topic/:slug",
+   "closed": true,
+   "hook": "[data-action-id=\"topic.step\"]"
+  },
+  {
+   "id": "hall.search",
+   "shown": "",
+   "name": "חיפוש בהיכל",
+   "textKey": "action.hall.search",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.search\"]"
+  },
+  {
+   "id": "hall.wing",
+   "shown": "{wing}",
+   "name": "{wing}",
+   "textKey": "action.hall.wing",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.wing\"]"
+  },
+  {
+   "id": "hall.journey",
+   "shown": "המסע שלי",
+   "name": "המסע שלי",
+   "textKey": "action.hall.journey",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.journey\"]"
+  },
+  {
+   "id": "hall.home",
+   "shown": "דף הבית",
+   "name": "דף הבית",
+   "textKey": "action.hall.home",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.home\"]"
+  },
+  {
+   "id": "hall.workspace",
+   "shown": "סביבת המחקר",
+   "name": "סביבת המחקר",
+   "textKey": "action.hall.workspace",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal",
+   "closed": true,
+   "hook": "[data-action-id=\"hall.workspace\"]"
+  },
+  {
+   "id": "hall.crumb",
+   "shown": "היכל המחקר",
+   "name": "היכל המחקר",
+   "textKey": "action.hall.crumb",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal?wing=labs",
+   "hook": "[data-action-id=\"hall.crumb\"]"
+  },
+  {
+   "id": "hall.room",
+   "shown": "{room}",
+   "name": "{room}",
+   "textKey": "action.hall.room",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal?wing=labs",
+   "many": true,
+   "hook": "[data-action-id=\"hall.room\"]"
+  },
+  {
+   "id": "hall.all",
+   "shown": "כל שערי ההיכל",
+   "name": "כל שערי ההיכל",
+   "textKey": "action.hall.all",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal?wing=labs",
+   "hook": "[data-action-id=\"hall.all\"]"
+  },
+  {
+   "id": "hall.enter",
+   "shown": "{action} ←",
+   "name": "{action} ←",
+   "textKey": "action.hall.enter",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal?room=:id",
+   "hook": "[data-action-id=\"hall.enter\"]"
+  },
+  {
+   "id": "hall.return",
+   "shown": "חזרה אל {wing}",
+   "name": "חזרה אל {wing}",
+   "textKey": "action.hall.return",
+   "owner": "src/components/heichal/royal20/Hall.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal?room=:id",
+   "hook": "[data-action-id=\"hall.return\"]"
+  },
+  {
+   "id": "hall.start",
+   "shown": "קבע עוגן מחקר",
+   "name": "קבע עוגן מחקר",
+   "textKey": "action.hall.start",
+   "owner": "src/pages/Heichal2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal?workspace=research",
+   "hook": "[data-action-id=\"hall.start\"]"
+  },
+  {
+   "id": "hall.gates",
+   "shown": "לשערי ההיכל",
+   "name": "לשערי ההיכל",
+   "textKey": "action.hall.gates",
+   "owner": "src/pages/Heichal2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/heichal?workspace=research",
+   "hook": "[data-action-id=\"hall.gates\"]"
+  },
+  {
+   "id": "els.context",
+   "shown": "הקשר מחקר פעיל",
+   "name": "הקשר מחקר פעיל",
+   "textKey": "action.els.context",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.context\"]"
+  },
+  {
+   "id": "els.clear",
+   "shown": "נקה הקשר",
+   "name": "נקה הקשר",
+   "textKey": "action.els.clear",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.clear\"]"
+  },
+  {
+   "id": "els.keep",
+   "shown": "השאר את ההקשר",
+   "name": "השאר את ההקשר",
+   "textKey": "action.els.keep",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.keep\"]"
+  },
+  {
+   "id": "els.confirm",
+   "shown": "כן, נקה הקשר",
+   "name": "כן, נקה הקשר",
+   "textKey": "action.els.confirm",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.confirm\"]"
+  },
+  {
+   "id": "els.new",
+   "shown": "חיפוש חדש",
+   "name": "חיפוש חדש",
+   "textKey": "action.els.new",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.new\"]"
+  },
+  {
+   "id": "els.mine",
+   "shown": "הצפנים שלי",
+   "name": "הצפנים שלי",
+   "textKey": "action.els.mine",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.mine\"]"
+  },
+  {
+   "id": "els.publication",
+   "shown": "חזרה לפרטי הצופן",
+   "name": "חזרה לפרטי הצופן",
+   "textKey": "action.els.publication",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.publication\"]"
+  },
+  {
+   "id": "els.layout",
+   "shown": "השוואה לתצוגה הרגילה",
+   "name": "השוואה לתצוגה הרגילה",
+   "textKey": "action.els.layout",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "hook": "[data-action-id=\"els.layout\"]"
+  },
+  {
+   "id": "els.raziel",
+   "shown": "✦ רזיאל · נעול",
+   "name": "✦ רזיאל · נעול",
+   "textKey": "action.els.raziel",
+   "owner": "src/pages/Els2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "closed": true,
+   "hook": "[data-action-id=\"els.raziel\"]"
+  },
+  {
+   "id": "els.mode",
+   "shown": "{mode}",
+   "name": "{mode}",
+   "textKey": "action.els.mode",
+   "owner": "src/components/experience2029/ElsMatrixProfileSwitch.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/code",
+   "many": true,
+   "hook": "[data-action-id=\"els.mode\"]"
+  },
+  {
+   "id": "search.query",
+   "shown": "",
+   "name": "מה מחפשים?",
+   "textKey": "action.search.query",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "search.open",
+   "hook": "[data-action-id=\"search.query\"]"
+  },
+  {
+   "id": "search.clear",
+   "shown": "×",
+   "name": "ניקוי החיפוש",
+   "textKey": "action.search.clear",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "search.open",
+   "hook": "[data-action-id=\"search.clear\"]"
+  },
+  {
+   "id": "search.submit",
+   "shown": "חפש",
+   "name": "חפש",
+   "textKey": "action.search.submit",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "search.open",
+   "hook": "[data-action-id=\"search.submit\"]"
+  },
+  {
+   "id": "search.filter",
+   "shown": "{group}",
+   "name": "{group}",
+   "textKey": "action.search.filter",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "search.open",
+   "many": true,
+   "hook": "[data-action-id=\"search.filter\"]"
+  },
+  {
+   "id": "search.series",
+   "shown": "{series}",
+   "name": "{series}",
+   "textKey": "action.search.series",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "search.open",
+   "many": true,
+   "hook": "[data-action-id=\"search.series\"]"
+  },
+  {
+   "id": "search.result",
+   "shown": "{title}",
+   "name": "{title}",
+   "textKey": "action.search.result",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "search.open",
+   "many": true,
+   "hook": "[data-action-id=\"search.result\"]"
+  },
+  {
+   "id": "search.posts",
+   "shown": "עוד פוסטים",
+   "name": "עוד פוסטים",
+   "textKey": "action.search.posts",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "search.open",
+   "hook": "[data-action-id=\"search.posts\"]"
+  },
+  {
+   "id": "search.world",
+   "shown": "המשך חיפוש בעולם",
+   "name": "המשך חיפוש בעולם",
+   "textKey": "action.search.world",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "search.open",
+   "hook": "[data-action-id=\"search.world\"]"
+  },
+  {
+   "id": "search.retry",
+   "shown": "ניסיון נוסף",
+   "name": "ניסיון נוסף",
+   "textKey": "action.search.retry",
+   "owner": "src/components/experience2029/SiteSearch2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "search.open",
+   "hook": "[data-action-id=\"search.retry\"]"
+  },
+  {
+   "id": "signin.email",
+   "shown": "",
+   "name": "כתובת מייל",
+   "textKey": "action.signin.email",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.email\"]"
+  },
+  {
+   "id": "signin.password",
+   "shown": "",
+   "name": "סיסמה",
+   "textKey": "action.signin.password",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.password\"]"
+  },
+  {
+   "id": "signin.code",
+   "shown": "",
+   "name": "קוד כניסה מהמייל",
+   "textKey": "action.signin.code",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.code\"]"
+  },
+  {
+   "id": "signin.submit",
+   "shown": "שלחו לי קוד כניסה",
+   "name": "שלחו לי קוד כניסה",
+   "textKey": "action.signin.submit",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.submit\"]"
+  },
+  {
+   "id": "signin.havecode",
+   "shown": "כבר קיבלתי קוד",
+   "name": "כבר קיבלתי קוד",
+   "textKey": "action.signin.havecode",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.havecode\"]"
+  },
+  {
+   "id": "signin.switch",
+   "shown": "כניסה עם סיסמה",
+   "name": "כניסה עם סיסמה",
+   "textKey": "action.signin.switch",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.switch\"]"
+  },
+  {
+   "id": "signin.forgot",
+   "shown": "שכחתי סיסמה?",
+   "name": "שכחתי סיסמה?",
+   "textKey": "action.signin.forgot",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.forgot\"]"
+  },
+  {
+   "id": "signin.provider",
+   "shown": "המשך עם {provider}",
+   "name": "המשך עם {provider}",
+   "textKey": "action.signin.provider",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "many": true,
+   "hook": "[data-action-id=\"signin.provider\"]"
+  },
+  {
+   "id": "signin.reveal",
+   "shown": "הצגת סיסמה",
+   "name": "הצגת סיסמה",
+   "textKey": "action.signin.reveal",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.reveal\"]"
+  },
+  {
+   "id": "signin.recover",
+   "shown": "שכחתי סיסמה: שלחו לי קישור לבחירת סיסמה",
+   "name": "שכחתי סיסמה: שלחו לי קישור לבחירת סיסמה",
+   "textKey": "action.signin.recover",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.recover\"]"
+  },
+  {
+   "id": "signin.resend",
+   "shown": "שליחה חוזרת או שינוי כתובת",
+   "name": "שליחה חוזרת או שינוי כתובת",
+   "textKey": "action.signin.resend",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.resend\"]"
+  },
+  {
+   "id": "signin.bycode",
+   "shown": "כניסה עם קוד למייל",
+   "name": "כניסה עם קוד למייל",
+   "textKey": "action.signin.bycode",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.bycode\"]"
+  },
+  {
+   "id": "signin.retry",
+   "shown": "נסו שוב",
+   "name": "נסו שוב",
+   "textKey": "action.signin.retry",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.retry\"]"
+  },
+  {
+   "id": "signin.refresh",
+   "shown": "רענון האתר",
+   "name": "רענון האתר",
+   "textKey": "action.signin.refresh",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.refresh\"]"
+  },
+  {
+   "id": "signin.leave",
+   "shown": "חזרה לגלישה ←",
+   "name": "חזרה לגלישה ←",
+   "textKey": "action.signin.leave",
+   "owner": "src/pages/Auth2029Page.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"signin.leave\"]"
+  },
+  {
+   "id": "signin.newlink",
+   "shown": "בקשת קישור חדש לשחזור סיסמה",
+   "name": "בקשת קישור חדש לשחזור סיסמה",
+   "textKey": "action.signin.newlink",
+   "owner": "src/pages/OAuthCallback2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/auth/callback",
+   "hook": "[data-action-id=\"signin.newlink\"]"
+  },
+  {
+   "id": "signin.return",
+   "shown": "חזרה לכניסה",
+   "name": "חזרה לכניסה",
+   "textKey": "action.signin.return",
+   "owner": "src/pages/OAuthCallback2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/auth/callback",
+   "hook": "[data-action-id=\"signin.return\"]"
+  },
+  {
+   "id": "account.continue",
+   "shown": "להמשך הגלישה ←",
+   "name": "להמשך הגלישה ←",
+   "textKey": "action.account.continue",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"account.continue\"]"
+  },
+  {
+   "id": "account.personal",
+   "shown": "האזור האישי שלי",
+   "name": "האזור האישי שלי",
+   "textKey": "action.account.personal",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"account.personal\"]"
+  },
+  {
+   "id": "account.password",
+   "shown": "הגדרת סיסמה לאתר",
+   "name": "הגדרת סיסמה לאתר",
+   "textKey": "action.account.password",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"account.password\"]"
+  },
+  {
+   "id": "account.leave",
+   "shown": "כניסה עם חשבון אחר",
+   "name": "כניסה עם חשבון אחר",
+   "textKey": "action.account.leave",
+   "owner": "src/components/auth2029/AccountEntry2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"account.leave\"]"
+  },
+  {
+   "id": "password.new",
+   "shown": "",
+   "name": "סיסמה חדשה",
+   "textKey": "action.password.new",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.new\"]"
+  },
+  {
+   "id": "password.confirm",
+   "shown": "",
+   "name": "אימות הסיסמה",
+   "textKey": "action.password.confirm",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.confirm\"]"
+  },
+  {
+   "id": "password.reveal",
+   "shown": "הצגת הסיסמה",
+   "name": "הצגת הסיסמה",
+   "textKey": "action.password.reveal",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.reveal\"]"
+  },
+  {
+   "id": "password.save",
+   "shown": "שמירת הסיסמה ←",
+   "name": "שמירת הסיסמה ←",
+   "textKey": "action.password.save",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.save\"]"
+  },
+  {
+   "id": "password.link",
+   "shown": "שלחו לי קישור למייל",
+   "name": "שלחו לי קישור למייל",
+   "textKey": "action.password.link",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.link\"]"
+  },
+  {
+   "id": "password.newlink",
+   "shown": "בקשת קישור חדש",
+   "name": "בקשת קישור חדש",
+   "textKey": "action.password.newlink",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.newlink\"]"
+  },
+  {
+   "id": "password.refresh",
+   "shown": "רענון האתר",
+   "name": "רענון האתר",
+   "textKey": "action.password.refresh",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.refresh\"]"
+  },
+  {
+   "id": "password.personal",
+   "shown": "לאזור האישי שלי ←",
+   "name": "לאזור האישי שלי ←",
+   "textKey": "action.password.personal",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.personal\"]"
+  },
+  {
+   "id": "password.continue",
+   "shown": "להמשך הגלישה",
+   "name": "להמשך הגלישה",
+   "textKey": "action.password.continue",
+   "owner": "src/components/auth2029/NewPassword2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/login",
+   "hook": "[data-action-id=\"password.continue\"]"
+  },
+  {
+   "id": "personal.primary",
+   "shown": "{action}",
+   "name": "{action}",
+   "textKey": "action.personal.primary",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "personal.open",
+   "hook": "[data-action-id=\"personal.primary\"]"
+  },
+  {
+   "id": "personal.palace",
+   "shown": "הארמון שלי",
+   "name": "הארמון שלי תצוגה ונגישות",
+   "textKey": "action.personal.palace",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "personal.open",
+   "hook": "[data-action-id=\"personal.palace\"]"
+  },
+  {
+   "id": "personal.report",
+   "shown": "נתקלתם בתקלה? דווחו כאן ←",
+   "name": "נתקלתם בתקלה? דווחו כאן ←",
+   "textKey": "action.personal.report",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "personal.open",
+   "hook": "[data-action-id=\"personal.report\"]"
+  },
+  {
+   "id": "personal.guest",
+   "shown": "מה יש באזור האישי",
+   "name": "מה יש באזור האישי אחרי כניסה: פרופיל, דף, שמורים, הודעות ועוד",
+   "textKey": "action.personal.guest",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "personal.open",
+   "hook": "[data-action-id=\"personal.guest\"]"
+  },
+  {
+   "id": "personal.card",
+   "shown": "{card}",
+   "name": "{card}",
+   "textKey": "action.personal.card",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "personal.open",
+   "many": true,
+   "hook": "[data-action-id=\"personal.card\"]"
+  },
+  {
+   "id": "personal.section",
+   "shown": "{section}",
+   "name": "{section}",
+   "textKey": "action.personal.section",
+   "owner": "src/components/experience2029/PersonalHome2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "personal.open",
+   "many": true,
+   "hook": "[data-action-id=\"personal.section\"]"
+  },
+  {
+   "id": "personal.back",
+   "shown": "חזרה מדויקת",
+   "name": "חזרה מדויקת",
+   "textKey": "action.personal.back",
+   "owner": "src/components/contributor2029/WriterPersonalViews2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "page": "/2029/me/:module",
+   "hook": "[data-action-id=\"personal.back\"]"
+  },
+  {
+   "id": "personal.window",
+   "shown": "האזור האישי",
+   "name": "האזור האישי",
+   "textKey": "action.personal.window",
+   "owner": "src/components/contributor2029/WriterPersonalViews2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "page": "/2029/me/:module",
+   "hook": "[data-action-id=\"personal.window\"]"
+  },
+  {
+   "id": "personal.visitor",
+   "shown": "איך זה נראה לאורחים",
+   "name": "איך זה נראה לאורחים",
+   "textKey": "action.personal.visitor",
+   "owner": "src/components/contributor2029/WriterPersonalViews2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/me/:module",
+   "hook": "[data-action-id=\"personal.visitor\"]"
+  },
+  {
+   "id": "personal.module",
+   "shown": "{module}",
+   "name": "{module}",
+   "textKey": "action.personal.module",
+   "owner": "src/components/contributor2029/WriterPersonalViews2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/2029/me/:module",
+   "many": true,
+   "hook": "[data-action-id=\"personal.module\"]"
+  },
+  {
+   "id": "display.light",
+   "shown": "{light}",
+   "name": "{light}",
+   "textKey": "action.display.light",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "many": true,
+   "hook": "[data-action-id=\"display.light\"]"
+  },
+  {
+   "id": "display.experience",
+   "shown": "{experience}",
+   "name": "{experience}",
+   "textKey": "action.display.experience",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "many": true,
+   "hook": "[data-action-id=\"display.experience\"]"
+  },
+  {
+   "id": "display.choice",
+   "shown": "{choice}",
+   "name": "{choice}",
+   "textKey": "action.display.choice",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "many": true,
+   "hook": "[data-action-id=\"display.choice\"]"
+  },
+  {
+   "id": "display.access",
+   "shown": "{setting}",
+   "name": "{setting}",
+   "textKey": "action.display.access",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "many": true,
+   "hook": "[data-action-id=\"display.access\"]"
+  },
+  {
+   "id": "display.advanced",
+   "shown": "הגדרות מתקדמות",
+   "name": "הגדרות מתקדמות",
+   "textKey": "action.display.advanced",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "hook": "[data-action-id=\"display.advanced\"]"
+  },
+  {
+   "id": "display.topbar",
+   "shown": "הצמדת הסרגל העליון בנייד",
+   "name": "הצמדת הסרגל העליון בנייד",
+   "textKey": "action.display.topbar",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "hook": "[data-action-id=\"display.topbar\"]"
+  },
+  {
+   "id": "display.rail",
+   "shown": "הצמדת תפריט הניווט במחשב",
+   "name": "הצמדת תפריט הניווט במחשב",
+   "textKey": "action.display.rail",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "hook": "[data-action-id=\"display.rail\"]"
+  },
+  {
+   "id": "display.crown",
+   "shown": "{place}",
+   "name": "{place}",
+   "textKey": "action.display.crown",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "many": true,
+   "hook": "[data-action-id=\"display.crown\"]"
+  },
+  {
+   "id": "display.reset",
+   "shown": "איפוס התצוגה והנגישות",
+   "name": "איפוס התצוגה והנגישות",
+   "textKey": "action.display.reset",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "display.open",
+   "hook": "[data-action-id=\"display.reset\"]"
+  },
+  {
+   "id": "display.contact",
+   "shown": "פנייה בנושא נגישות",
+   "name": "פנייה בנושא נגישות",
+   "textKey": "action.display.contact",
+   "owner": "src/components/experience2029/MyPalace2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "display.open",
+   "hook": "[data-action-id=\"display.contact\"]"
+  },
+  {
+   "id": "share.open",
+   "shown": "שיתוף",
+   "name": "שיתוף {subject}",
+   "textKey": "action.share.open",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": null,
+   "many": true,
+   "page": "/codes/:slug",
+   "hook": "[data-action-id=\"share.open\"]"
+  },
+  {
+   "id": "share.direct",
+   "shown": "",
+   "name": "שיתוף {subject}",
+   "textKey": "action.share.direct",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": null,
+   "many": true,
+   "hook": "[data-action-id=\"share.direct\"]"
+  },
+  {
+   "id": "share.native",
+   "shown": "שיתוף",
+   "name": "שיתוף",
+   "textKey": "action.share.native",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.native\"]"
+  },
+  {
+   "id": "share.copy",
+   "shown": "העתקת הקישור",
+   "name": "העתקת הקישור",
+   "textKey": "action.share.copy",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.copy\"]"
+  },
+  {
+   "id": "share.channel",
+   "shown": "{channel}",
+   "name": "{channel}",
+   "textKey": "action.share.channel",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "share.open",
+   "many": true,
+   "hook": "[data-action-id=\"share.channel\"]"
+  },
+  {
+   "id": "share.image",
+   "shown": "תמונה",
+   "name": "שתף כתמונה",
+   "textKey": "action.share.image",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.image\"]"
+  },
+  {
+   "id": "share.enlarge",
+   "shown": "",
+   "name": "הגדלת תמונת השיתוף",
+   "textKey": "action.share.enlarge",
+   "owner": "src/components/ShareActions.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.enlarge\"]"
+  },
+  {
+   "id": "share.community",
+   "shown": "שתפו בקהילה",
+   "name": "שתפו בקהילה",
+   "textKey": "action.share.community",
+   "owner": "src/components/experience2029/ShareMore2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.community\"]"
+  },
+  {
+   "id": "share.qr",
+   "shown": "קוד QR",
+   "name": "קוד QR",
+   "textKey": "action.share.qr",
+   "owner": "src/components/experience2029/ShareMore2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.qr\"]"
+  },
+  {
+   "id": "share.close",
+   "shown": "×",
+   "name": "סגירה",
+   "textKey": "action.share.close",
+   "owner": "src/components/experience2029/FindingShareSheet2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "share.open",
+   "hook": "[data-action-id=\"share.close\"]"
+  },
+  {
+   "id": "here.tab",
+   "shown": "{tab}",
+   "name": "{tab}",
+   "textKey": "action.here.tab",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.tab\"]"
+  },
+  {
+   "id": "here.page",
+   "shown": "פתיחת דף {number}",
+   "name": "פתיחת דף {number}",
+   "textKey": "action.here.page",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.page\"]"
+  },
+  {
+   "id": "here.number",
+   "shown": "חלונית מספר · {number}",
+   "name": "חלונית מספר · {number}",
+   "textKey": "action.here.number",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.number\"]"
+  },
+  {
+   "id": "here.section",
+   "shown": "{section}",
+   "name": "{section}",
+   "textKey": "action.here.section",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.section\"]"
+  },
+  {
+   "id": "here.return",
+   "shown": "{return}",
+   "name": "{return}",
+   "textKey": "action.here.return",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.return\"]"
+  },
+  {
+   "id": "here.station",
+   "shown": "מעבר אל {station}",
+   "name": "מעבר אל {station}",
+   "textKey": "action.here.station",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.station\"]"
+  },
+  {
+   "id": "here.step",
+   "shown": "{number} · {station}",
+   "name": "{number} · {station}",
+   "textKey": "action.here.step",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.step\"]"
+  },
+  {
+   "id": "here.inspect",
+   "shown": "פתח לעומק",
+   "name": "פתח לעומק",
+   "textKey": "action.here.inspect",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.inspect\"]"
+  },
+  {
+   "id": "here.workspace",
+   "shown": "מרחב העבודה שלי",
+   "name": "מרחב העבודה שלי",
+   "textKey": "action.here.workspace",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": "panel",
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.workspace\"]"
+  },
+  {
+   "id": "here.hint",
+   "shown": "הדרך חזרה לחתך בהיכל",
+   "name": "הדרך חזרה לחתך בהיכל",
+   "textKey": "action.here.hint",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "hook": "[data-action-id=\"here.hint\"]"
+  },
+  {
+   "id": "here.dismiss",
+   "shown": "{choice}",
+   "name": "{choice}",
+   "textKey": "action.here.dismiss",
+   "owner": "src/components/experience2029/SurfaceContextRail2029.jsx",
+   "on": "both",
+   "opens": null,
+   "inside": "here.open",
+   "closed": true,
+   "many": true,
+   "hook": "[data-action-id=\"here.dismiss\"]"
+  }
+ ],
  "routes": [
   {
    "path": "/2029",
@@ -121,6 +2555,7 @@
     "ביטול",
     "ביטול מעקב",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -324,6 +2759,7 @@
     "ביטול ↶",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החזר את המקורות למקומם",
     "החלפת התוכן",
@@ -385,8 +2821,7 @@
     "צבע כחול",
     "ציטוט מההודעה",
     "צירוף קובץ או סרטון",
-    "קו תחתון",
-    "רגיל"
+    "קו תחתון"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -437,8 +2872,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -504,8 +2965,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -669,22 +3156,37 @@
    ],
    "buttons": [
     "×",
+    "גלילה ימינה",
+    "גלילה שמאלה",
+    "המשך עם החתך בהיכל",
     "הצגת ממצאים למספר",
     "חזרה למקור שנבחר בטופיק",
+    "חלונית המספר",
+    "חפש",
     "חפש ✦",
+    "טעינה חוזרת של השיטות",
+    "טען ביטויים נוספים",
+    "מעבדת הגימטריה בהיכל",
+    "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
     "נסה שוב",
     "נסה שוב את השיטות",
     "סגור פירוט שיטה",
     "סגירה",
     "סנכרון מחדש ושמירה",
+    "עוד ביטויים",
     "פינוי ושמירה",
+    "פסוקים נוספים",
     "פתח דף מלא ↗",
     "שמירה וחידוש",
     "תלת־ממד",
     "↩ חזרה להתכנסות",
+    "▱ שמירת נקודת חזרה",
+    "◉ כניסה לעולם ←",
+    "◎ לעולם ולמחקר",
     "🗺 עולם"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/allowlist-measurement-20261127.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -695,8 +3197,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-follow-and-links-2029.test.mjs"
    ]
   },
   {
@@ -789,6 +3290,7 @@
     "אימות חשבון",
     "ביטול מעקב",
     "הבא",
+    "הגדלת תמונת השיתוף",
     "המשך בהיכל",
     "העתק קישור",
     "הפעל התראות",
@@ -802,6 +3304,7 @@
     "נסו שוב",
     "סגור",
     "סגור תמונה",
+    "סגירה",
     "פתיחת קשרי העץ של הציר",
     "רישום המכשיר הזה",
     "רענון הגלריות",
@@ -811,6 +3314,7 @@
     "✕ סגירה"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -821,8 +3325,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/gallery-history-quiet-share-2029.test.mjs",
-    "test/gallery-shared-reading-position-2029.test.mjs",
-    "test/gallery-source-findings-one-tree-2029.test.mjs"
+    "test/gallery-shared-reading-position-2029.test.mjs"
    ]
   },
   {
@@ -899,16 +3402,46 @@
    ],
    "buttons": [
     "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
     "מה מסתתר בשם שלך?",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
     "סגור השוואה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/calculator-idle-tiles-2029.browser.cjs",
     "test/calculator-name-analysis-2029.test.mjs",
@@ -919,8 +3452,7 @@
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-single-emblem-2029.browser.mjs",
     "test/content-first-2029.test.mjs",
-    "test/edge-security-probe-20261126.test.mjs",
-    "test/finding-share-preview-2029.test.mjs"
+    "test/edge-security-probe-20261126.test.mjs"
    ]
   },
   {
@@ -1068,6 +3600,7 @@
     "אימוג׳ים",
     "איפוס",
     "ביטול",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -1079,6 +3612,7 @@
     "ניקוי הסינון",
     "ניקוי עיצוב",
     "נסו שוב",
+    "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -1104,8 +3638,8 @@
     "test/public-reading-production-artifact.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
-    "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/royal-parity-337.test.mjs",
+    "test/site-link-registry.test.mjs"
    ]
   },
   {
@@ -1182,15 +3716,27 @@
    ],
    "buttons": [
     "+ הוספת שם להשוואה",
+    "×",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזרה לחישוב",
+    "ניקוי השדה",
     "נסה שוב",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "שתף",
     "שתף כתמונה",
+    "תצוגה ונגישות",
+    "✦ שאל את רזיאל",
     "💡 הצע שם מתאים",
     "📸 שתף כתמונה",
     "🔮 קבל סיכום מחקר — בכמה שורות ←"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -1201,8 +3747,7 @@
     "test/first-words-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
-    "test/public-reading-middleware-entry.test.mjs",
-    "test/public-reading-release-2029.test.mjs"
+    "test/public-reading-full-account-transport.test.mjs"
    ]
   },
   {
@@ -1233,14 +3778,17 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
    "tests": [
     "test/or-geula-video-share-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
@@ -1276,9 +3824,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1316,9 +3866,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1357,9 +3909,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1400,9 +3954,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1439,9 +3995,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1481,9 +4039,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1522,9 +4082,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1562,9 +4124,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1572,6 +4136,7 @@
     "test/footer-2029.test.mjs",
     "test/now-publications-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
@@ -1579,8 +4144,7 @@
     "test/river16-public-2029.test.mjs",
     "test/site-link-registry.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/story-2029-measurement.test.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/story-2029-measurement.test.mjs"
    ]
   },
   {
@@ -1611,9 +4175,11 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -1650,15 +4216,18 @@
     "user_activity.insert"
    ],
    "buttons": [
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "חיפוש",
     "ניסיון נוסף",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
    "tests": [
     "test/footer-2029.test.mjs",
     "test/or-geula-video-share-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/post-reading-style-graph-2029.test.mjs",
     "test/public-reading-middleware-entry.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
@@ -1734,6 +4303,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -1784,6 +4354,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -1801,14 +4372,13 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה",
-    "שמור ופרסם את הצופן",
-    "שתף"
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-release-2029.test.mjs",
     "test/public-url-continuity-2029.test.mjs",
@@ -1816,8 +4386,7 @@
     "test/river16-public-2029.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
     "test/site-navigation-destinations-2029.browser.mjs",
-    "test/unified-performance-2029.browser.mjs",
-    "tests/g4-public-core-release.spec.cjs"
+    "test/unified-performance-2029.browser.mjs"
    ]
   },
   {
@@ -1886,6 +4455,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -1936,6 +4506,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סרוק לאורך הציר הנבחר",
@@ -1953,9 +4524,7 @@
     "רוצים ממצאים מחוברים? עברו להצלבה",
     "שורות הבאות",
     "שורות קודמות",
-    "שחזר טיוטה",
-    "שמור ופרסם את הצופן",
-    "שתף"
+    "שחזר טיוטה"
    ],
    "tests": [
     "test/royal-connected-assets-2029.test.mjs"
@@ -2251,6 +4820,7 @@
     "ביטול ↶",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "החזר את המקורות למקומם",
     "החלפת התוכן",
     "הנוסח המאושר",
@@ -2290,6 +4860,7 @@
     "שתף",
     "שתף כתמונה",
     "← כל הפוסט",
+    "◎ פתח את האזור שלי",
     "✕",
     "✕ סגירה"
    ],
@@ -2601,16 +5172,46 @@
    ],
    "buttons": [
     "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
     "מה מסתתר בשם שלך?",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
     "סגור השוואה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -2621,8 +5222,7 @@
     "test/home-route-preload-2029.test.mjs",
     "test/method-lens-no-refetch-loop-2029.browser.test.mjs",
     "test/method-structure-2029.test.mjs",
-    "test/number-calculator-return-2029.test.mjs",
-    "test/post-one-tree-measures-2029.browser.test.mjs"
+    "test/number-calculator-return-2029.test.mjs"
    ]
   },
   {
@@ -2695,15 +5295,18 @@
    ],
    "buttons": [
     "×",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "מה מסתתר בשם שלך?",
     "סגור השוואה",
+    "סגירה",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
     "✦ רזיאל · תסביר לי"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -2714,8 +5317,7 @@
     "test/method-structure-2029.test.mjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
     "test/public-calculator-canonical-compatibility.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/research-reading-admission-2029.test.mjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   {
@@ -2787,12 +5389,44 @@
     "users.update"
    ],
    "buttons": [
+    "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
+    "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/gematria-clickable-everywhere-2029.test.mjs",
@@ -3124,6 +5758,7 @@
     "גימטריה",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "היכנס לתוך הקובייה",
     "המשך בהיכל",
     "העתק קישור",
@@ -3163,6 +5798,7 @@
     "סגור",
     "סגור השוואה",
     "סגור תמונה",
+    "סגירה",
     "סגירת חלונית הפרטים",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
@@ -3180,6 +5816,7 @@
     "✕ סגירה"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/admin-home-dock-2029.browser.mjs",
     "test/app-recovery-2029.test.mjs",
     "test/article-first-browser-2029.browser.mjs",
@@ -3190,8 +5827,7 @@
     "test/auth-storage-resilience-2029.test.mjs",
     "test/beit-midrash-learning-projection-2029.test.mjs",
     "test/beit-midrash-world-study-ui-2029.test.mjs",
-    "test/book-fullscreen-reader-2029.test.mjs",
-    "test/calculator-name-analysis-2029.test.mjs"
+    "test/book-fullscreen-reader-2029.test.mjs"
    ]
   },
   {
@@ -3290,6 +5926,7 @@
     "78",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "הצגת ממצאים למספר",
     "הקודם",
@@ -3301,6 +5938,7 @@
     "נפתלי בנט",
     "סגור",
     "סגור תמונה",
+    "סגירה",
     "פתיחת קשרי העץ של הציר",
     "רגיל",
     "שתף",
@@ -3310,6 +5948,7 @@
     "✕ סגירה"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -3320,8 +5959,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs",
-    "test/home-living-337-2029.test.mjs"
+    "test/home-live-updates-2029.test.mjs"
    ]
   },
   {
@@ -3358,8 +5996,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -3425,8 +6089,34 @@
     "watch_toggle"
    ],
    "writes": [
+    "channel_updates.insert",
+    "channel_updates.update",
+    "chat_messages.insert",
+    "contact_messages.insert",
+    "contact_messages.update",
+    "gallery_images.delete",
+    "gallery_images.update",
+    "hint_set_members.delete",
+    "hint_set_members.insert",
+    "hint_set_members.update",
+    "hint_sets.insert",
+    "hint_sets.update",
+    "inbound_emails.update",
+    "notification_prefs.upsert",
+    "number_sets.delete",
+    "number_sets.insert",
+    "number_sets.update",
+    "owner_note_requests.insert",
     "page_views.insert",
+    "posts.update",
+    "research_leads.insert",
     "subscribers.insert",
+    "topic_cards.insert",
+    "topic_cards.update",
+    "trail_members.delete",
+    "trail_members.insert",
+    "trails.insert",
+    "trails.update",
     "user_activity.insert",
     "user_notes.upsert",
     "users.update"
@@ -3532,16 +6222,46 @@
    ],
    "buttons": [
     "×",
+    "איפוס התצוגה והנגישות",
+    "אפליקציית סוד 1820",
+    "גימטריה",
+    "הגדלת תמונת השיתוף",
+    "היכל",
     "העתק קישור",
+    "הפתיעו אותי",
+    "חזור לכלי הצופן",
+    "חזרה לחישוב",
+    "חיפוש",
+    "חלונית",
+    "כל ההודעות בקהילה ←",
+    "כלים",
     "מה מסתתר בשם שלך?",
+    "ניסיון נוסף",
+    "ניקוי",
+    "ניקוי השדה",
     "סגור השוואה",
+    "סגור פירוט שיטה",
+    "סגירה",
+    "סגירת הפירוט",
+    "סגירת כרטיס הכותב",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
+    "פנקס, השוואה ולימוד",
+    "פעולות",
+    "ציטוט מההודעה",
+    "צירוף קובץ או סרטון",
+    "שוות",
+    "שיתוף",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
+    "→",
     "✦ רזיאל · תסביר לי",
     "✦ שאל את רזיאל"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/calculator-search-wording-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -3552,8 +6272,7 @@
     "test/edge-big-number-eligibility.test.mjs",
     "test/els-lexicon-structure-preview.browser.mjs",
     "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-occurrence-identity.test.mjs",
-    "test/footer-2029.test.mjs"
+    "test/els-occurrence-identity.test.mjs"
    ]
   },
   {
@@ -3585,6 +6304,7 @@
    "buttons": [],
    "tests": [
     "test/legacy-routes-served-as-notice-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -3620,6 +6340,7 @@
    "buttons": [],
    "tests": [
     "test/legacy-routes-served-as-notice-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/public-history-reading-2029.test.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -3657,6 +6378,7 @@
     "test/gallery-shared-reading-position-2029.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
     "test/raziel-site-links.test.mjs",
@@ -3720,6 +6442,7 @@
    ],
    "buttons": [
     "ביטול מעקב",
+    "הגדלת תמונת השיתוף",
     "העתק קישור",
     "הפעל התראות",
     "למקור ולהקשר",
@@ -3727,6 +6450,7 @@
     "מעקב ייפתח בהמשך",
     "מעקבים והתראות אינם פעילים בגרסת הקריאה",
     "נסו שוב",
+    "סגירה",
     "שתף",
     "שתף כתמונה"
    ],
@@ -3735,7 +6459,8 @@
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "tests/g4-public-core-release.spec.cjs"
    ]
   },
   {
@@ -3881,8 +6606,8 @@
     "test/final-preparation-control-plane.test.mjs",
     "test/final-preparation-newsletter-invite.browser.mjs",
     "test/guest-newsletter-restoration-20261115.browser.mjs",
-    "test/marketing-browser-2029.browser.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs"
+    "test/hall-search-share-337.test.mjs",
+    "test/marketing-browser-2029.browser.mjs"
    ]
   },
   {
@@ -4032,6 +6757,7 @@
     "ביטול",
     "ביטול מעקב",
     "הבא",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -4047,6 +6773,7 @@
     "נסו שוב",
     "סגור",
     "סגור תמונה",
+    "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -4190,6 +6917,7 @@
     "רענן סטטוסים"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -4200,8 +6928,7 @@
     "test/els-home-card-2029.test.mjs",
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs"
+    "test/home-follow-and-links-2029.test.mjs"
    ]
   },
   {
@@ -4299,6 +7026,7 @@
     "ביטול ↶",
     "הבא",
     "הבחירות",
+    "הגדלת תמונת השיתוף",
     "החזר את המקורות למקומם",
     "החלפת התוכן",
     "הנוסח המאושר",
@@ -4341,6 +7069,7 @@
     "שתף כתמונה",
     "תלת־ממד",
     "← כל הפוסט",
+    "◎ פתח את האזור שלי",
     "✕",
     "✕ סגירה"
    ],
@@ -4466,6 +7195,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -4516,6 +7246,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
@@ -4533,11 +7264,10 @@
     "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
     "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות",
-    "שורות קודמות",
-    "שחזר טיוטה"
+    "שורות הבאות"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/ahavat-book-prototype-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
@@ -4548,8 +7278,7 @@
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
-    "test/els-home-card-2029.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs"
+    "test/els-home-card-2029.test.mjs"
    ]
   },
   {
@@ -4637,6 +7366,7 @@
     "גרירה או חיצי המקלדת",
     "הבחירות",
     "הגדל חלון",
+    "הגדלת תמונת השיתוף",
     "הדגש פסוק",
     "הדגש פסוק במטריצה",
     "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
@@ -4687,6 +7417,7 @@
     "סגור גילוי",
     "סגור כלי מטריצה",
     "סגור — בהכנה",
+    "סגירה",
     "סימון הציר הראשי",
     "סימון חופשי",
     "סנכרון מחדש ושמירה",
@@ -4704,11 +7435,10 @@
     "צפיפות סביב אותיות הציר והממצאים המאומתים",
     "רגיל",
     "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות",
-    "שורות קודמות",
-    "שחזר טיוטה"
+    "שורות הבאות"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/ahavat-book-prototype-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
@@ -4719,8 +7449,7 @@
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
-    "test/els-home-card-2029.test.mjs",
-    "test/els-raziel-guided-planning.test.mjs"
+    "test/els-home-card-2029.test.mjs"
    ]
   },
   {
@@ -4876,6 +7605,7 @@
     "📌 הוסף למחקר"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/check-site-visual-receipt.test.cjs",
     "test/community-calculator-continuity-2029.test.mjs",
@@ -4886,8 +7616,7 @@
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-2029-research-bar.test.mjs",
     "test/els-2029-semantic-surface.test.mjs",
-    "test/els-2029-visual-representation.test.mjs",
-    "test/els-action-telemetry-sql.test.mjs"
+    "test/els-2029-visual-representation.test.mjs"
    ]
   },
   {
@@ -4944,6 +7673,7 @@
    "tests": [
     "test/footer-2029.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
+    "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -5037,6 +7767,10 @@
     "users.update"
    ],
    "buttons": [
+    "×",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "קשרים מצומת המספר המתועד",
     "תלת־ממד",
     "✦ רזיאל",
@@ -5044,6 +7778,7 @@
     "＋ הוסף למחקר"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -5054,8 +7789,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/footer-2029.test.mjs",
-    "test/g3-client-correlation.test.mjs",
-    "test/heichal-scripture-capabilities.test.mjs"
+    "test/g3-client-correlation.test.mjs"
    ]
   },
   {
@@ -5142,6 +7876,10 @@
     "users.update"
    ],
    "buttons": [
+    "×",
+    "סגירה",
+    "סנכרון מחדש ושמירה",
+    "פינוי ושמירה",
     "קשרים מצומת המספר המתועד",
     "תלת־ממד",
     "✦ רזיאל",
@@ -5149,6 +7887,7 @@
     "＋ הוסף למחקר"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -5159,8 +7898,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/g3-client-correlation.test.mjs",
-    "test/heichal-scripture-capabilities.test.mjs",
-    "test/home-follow-and-links-2029.test.mjs"
+    "test/hall-search-share-337.test.mjs"
    ]
   },
   {
@@ -5212,6 +7950,7 @@
    "buttons": [
     "אימות זהות",
     "האזור האישי",
+    "הארמון שלי",
     "המשך מהמסלול השמור",
     "התחברות",
     "התחברות לאזור האישי",
@@ -5287,6 +8026,7 @@
    "buttons": [
     "אימות זהות",
     "האזור האישי",
+    "הארמון שלי",
     "המשך מהמסלול השמור",
     "התחברות",
     "התחברות לאזור האישי",
@@ -5376,6 +8116,7 @@
     "אימות חשבון",
     "ביטול",
     "ביטול מעקב",
+    "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
     "העתק קישור",
@@ -5388,6 +8129,7 @@
     "ניסיון נוסף",
     "ניקוי עיצוב",
     "נסו שוב",
+    "סגירה",
     "סגירת החלפת התמונה",
     "סגירת חלון חיבור החשבון הישן",
     "סגירת טופס ההתחברות",
@@ -5454,6 +8196,7 @@
    ],
    "buttons": [],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -5464,8 +8207,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs",
-    "test/home-living-337-2029.test.mjs"
+    "test/home-live-updates-2029.test.mjs"
    ]
   },
   {
@@ -5563,13 +8305,26 @@
     "&#8249;",
     "&#8250;",
     "×",
+    "גלילה ימינה",
+    "גלילה שמאלה",
     "הבא",
+    "הגדלת תמונת השיתוף",
     "המשך בהיכל",
+    "המשך עם החתך בהיכל",
     "העתק קישור",
+    "הפתיעו אותי",
     "הצגת ממצאים למספר",
     "הקודם",
+    "חזרה לחישוב",
     "חזרה למקור שנבחר בטופיק",
+    "חלונית המספר",
+    "חפש",
     "חפש ✦",
+    "טעינה חוזרת של השיטות",
+    "טען ביטויים נוספים",
+    "מעבדת הגימטריה בהיכל",
+    "ניקוי השדה",
+    "ניתוח בינה מלאכותית של הנתונים המוצגים כעת",
     "נסה שוב",
     "נסה שוב את השיטות",
     "סגור",
@@ -5577,18 +8332,26 @@
     "סגור תמונה",
     "סגירה",
     "סנכרון מחדש ושמירה",
+    "עוד ביטויים",
     "פינוי ושמירה",
+    "פסוקים נוספים",
     "פתח דף מלא ↗",
     "שמירה וחידוש",
     "שתף",
     "שתף כתמונה",
     "תלת־ממד",
+    "תצוגה ונגישות",
     "↩ חזרה להתכנסות",
+    "▱ שמירת נקודת חזרה",
+    "◉ כניסה לעולם ←",
+    "◎ לעולם ולמחקר",
     "✕",
     "✕ סגירה",
+    "✦ שאל את רזיאל",
     "🗺 עולם"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
@@ -5599,8 +8362,7 @@
     "test/els-raziel-guided-planning.test.mjs",
     "test/els-saved-cipher-owner-actions.test.mjs",
     "test/home-follow-and-links-2029.test.mjs",
-    "test/home-live-updates-2029.test.mjs",
-    "test/home-living-337-2029.test.mjs"
+    "test/home-live-updates-2029.test.mjs"
    ]
   },
   {
@@ -5864,7 +8626,7 @@
     "test/public-reading-release-2029.test.mjs",
     "test/raziel-canonical-navigation-actions.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/system-feed-public-sources-2029.test.mjs"
+    "test/royal-integration-337.test.mjs"
    ]
   },
   {
@@ -6864,8 +9626,8 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/name-reading-server-2029.test.mjs"
+    "test/gematria-clickable-browser-2029.browser.mjs",
+    "test/home-preview-binding-hosted-2029.browser.mjs"
    ]
   },
   "fn_method_value": {
@@ -6955,6 +9717,7 @@
     "/2029/control"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/doc37-research-reading-access.test.mjs",
     "test/raziel-interview-pilot.test.mjs"
    ]
@@ -6985,7 +9748,9 @@
     "/entity-hub-preview/:type/:key",
     "/2029/control"
    ],
-   "tests": []
+   "tests": [
+    "test/action-access-337.test.mjs"
+   ]
   },
   "fn_research_path_resume_v1": {
    "routes": [
@@ -7014,14 +9779,14 @@
     "/2029/control"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/admin-home-dock-2029.browser.mjs",
     "test/auth-2029.browser.py",
     "test/community-compact-signed-in-20261101.browser.py",
     "test/community-legacy-claim-2029.browser.py",
     "test/community-message-actions-2029.browser.py",
     "test/community-person-unification-2029.browser.py",
-    "test/community-publish-media-reactions-2029.browser.py",
-    "test/contact-back-contrast-2029.browser.py"
+    "test/community-publish-media-reactions-2029.browser.py"
    ]
   },
   "fn_zero_scale": {
@@ -7516,6 +10281,7 @@
     "/admin"
    ],
    "tests": [
+    "test/admin-home-dock-2029.browser.mjs",
     "test/community-calculator-runtime-2029.test.mjs",
     "test/community-stats-337.browser.mjs",
     "test/m0a-db-permissions-contract.test.mjs",
@@ -7577,6 +10343,7 @@
     "*"
    ],
    "tests": [
+    "test/action-access-337.test.mjs",
     "test/doc37-admin-preview-transport.test.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/public-reading-production-artifact.test.mjs",
@@ -7705,14 +10472,14 @@
     "/2029/me/:module"
    ],
    "tests": [
+    "test/admin-home-dock-2029.browser.mjs",
     "test/community-message-actions-2029.browser.py",
     "test/community-reading-continuity.browser.py",
     "test/follow-center-data-2029.browser.py",
     "test/personal-attention-badge-2029.test.mjs",
     "test/personal-continuity-2029.test.mjs",
     "test/personal-replies-community-2029.browser.py",
-    "test/qa-prod-definitions.test.mjs",
-    "test/writer-personal-chain-2029.browser.py"
+    "test/qa-prod-definitions.test.mjs"
    ]
   },
   "push_subscription_delete_v1": {
@@ -8511,49 +11278,49 @@
    "routesWithAnyTest": 2,
    "rpcs": 56,
    "tableWrites": 34,
-   "buttonLabels": 140
+   "buttonLabels": 141
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 33,
    "tableWrites": 31,
-   "buttonLabels": 125
+   "buttonLabels": 127
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 82
+   "buttonLabels": 236
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 148
+   "buttonLabels": 168
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 53,
    "tableWrites": 31,
-   "buttonLabels": 132
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
    "rpcs": 71,
    "tableWrites": 36,
-   "buttonLabels": 102
+   "buttonLabels": 110
   },
   "services": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 27,
    "tableWrites": 5,
-   "buttonLabels": 11
+   "buttonLabels": 13
   },
   "ciphers": {
    "routes": 4,
@@ -8581,7 +11348,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 23,
    "tableWrites": 6,
-   "buttonLabels": 38
+   "buttonLabels": 40
   },
   "admin": {
    "routes": 1,

@@ -9,13 +9,14 @@ import { bilingualDateLabel } from "../relativeTime2029.js";
 import { postBackground2029 } from "./postBackground2029.js";
 import { contentSeriesByKey, contentSeriesKeysForPost } from "./contentSeries2029Identity.js";
 import { postClassification2029, postTagItems2029 } from "./postClassification2029.js";
-import { clean, postPlainText2029, postImageRenditionSet2029, postArticleImageOriginals2029, postImageFactsFor2029, postReadingCoverYieldsToVideo2029, POST_COVER_IMAGE_SIZES } from "./postArticleCore2029.js";
+import { clean, postImageRenditionSet2029, postArticleImageOriginals2029, postImageFactsFor2029, postImageSizeFor2029, takeLeadVideo2029 } from "./postArticleCore2029.js";
 import { postVoiceFor } from "../postVoice2029.js";
-import { titleIsLong2029 } from "./realityMapHero2029.js";
+import { postGate2029, postGateSizes2029, postGateStyle2029, postTitleScale2029, titleParts2029 } from "./realityMapHero2029.js";
 import { POST_ARTICLE_THEME_SCRIPT, POST_ARTICLE_FRAME_CLOSE, postArticleFrameOpen2029 } from "./postArticleFrame2029.js";
 
 import { POST_ARTICLE_DOCUMENT_ID } from "./postArticleAdoption2029.js";
 import { earlyArticleAlignScript2029 } from "./postLineAlignment2029.js";
+import { postGatePlayerScript2029 } from "./postGatePlayer2029.js";
 export { POST_ARTICLE_DOCUMENT_ID };
 export { postArticleSourceKey2029 };
 
@@ -66,6 +67,23 @@ const ORIENTATION_MARK = '<span class="sod29-entry-orientation-slot is-in-header
   + '<button type="button" class="sod29-learn-mark-trigger" aria-expanded="false" aria-disabled="true" aria-label="מה זה? — חדש כאן? מה עושים בפוסט הזה?" style="gap: 4px;"><span class="sod29-learn-mark-symbol" aria-hidden="true">?</span>'
   + '<span class="sod29-learn-mark-label">מה זה?</span></button></div></span>';
 
+// The page's title nodes (Post2029Page heroTitleNodes): the first part large, every later part its own line; the separator's text stays in the h1.
+function titleHtml(title) {
+  const { parts, separators } = titleParts2029(title);
+  return parts.length < 2 ? escapeHtml(title)
+    : parts.map((part, index) => index === 0 ? escapeHtml(part) : `<span class="sod29-title-sep" aria-hidden="true">${escapeHtml(separators[index - 1])}</span><span class="sod29-title-sub">${escapeHtml(part)}</span>`).join("");
+}
+// The page's gate (Post2029Page cover): the light, then the whole cover; for a Post that opens with its video, the same picture as its poster, the play control and the player.
+function gateHtml(gate, { cover, coverSet, title, coverLabel, lead }) {
+  const sizes = coverSet ? ` sizes="${escapeHtml(postGateSizes2029(gate))}"` : "", copies = `${coverSet ? ` srcset="${escapeHtml(coverSet)}"` : ""} src="${escapeHtml(cover)}"`;
+  const files = sizes + copies;
+  const window = gate.kind === "video"
+    ? `<button type="button" class="sod29-gate-play" aria-label="${escapeHtml(`נגן את הסרטון: ${title}`)}"><img class="sod29-canonical-media-image is-primary" alt="" loading="eager" fetchpriority="high"${files}></button><div class="sod29-gate-player">${lead}</div>`
+    : `<button type="button" class="sod29-canonical-media-figure" data-media-id="" data-gallery-image-id="" aria-disabled="true" aria-label="${escapeHtml(coverLabel)}"><img alt="${escapeHtml(coverLabel)}" loading="eager" fetchpriority="high"${sizes} class="sod29-canonical-media-image is-primary" data-media-fit="preserve-whole-image"${copies}></button>`;
+  return `<img class="sod29-gate-glow" alt="" aria-hidden="true" fetchpriority="high"${files}>`
+    + `<figure class="sod29-reading-cover" data-experience-capability="post-reading-cover" data-gate-fit="${gate.fit}" data-ssr-cover="true">${window}</figure>`;
+}
+
 // facts: the real widths of the originals (public-reading-deploy/article-image-facts.json); the document carries exactly this Post's ones, so the page
 // offers exactly the same copies (documentImageFactsFor in postArticleAdoption2029.js).
 // videoPosters: this Post's video images (postVideoFacts2029.json); the document carries them, so the page builds the same body (documentVideoPostersFor).
@@ -73,11 +91,15 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
   const template = document.createElement("template");
   template.innerHTML = postArticleSourceHtmlFromRow2029(post, { facts, videoPosters });
   const imageFacts = facts ? postImageFactsFor2029(postArticleImageOriginals2029(template.innerHTML, post.image_url), facts) : {};
-  markDuplicateCover(template.content, post.image_url);
   const title = humanContentTitle(post.title, { max: 0 });
   const byline = postArticleByline2029(post);
   const cover = typeof post.image_url === "string" ? post.image_url.trim() : "";
-  const coverFigure = Boolean(cover) && !postReadingCoverYieldsToVideo2029(post);   // the page's rule (Post2029Page coverItem)
+  // שער המלכות: the page's own opening (Post2029Page cover), from the same rules and the same facts
+  const coverSize = postImageSizeFor2029(cover, facts);
+  const opening = cover ? takeLeadVideo2029(template.innerHTML) : { lead: "", body: template.innerHTML };
+  if (opening.lead) template.innerHTML = opening.body;
+  markDuplicateCover(template.content, post.image_url);
+  const gate = postGate2029({ hasCover: Boolean(cover), hasLeadVideo: Boolean(opening.lead), size: coverSize });
   const background = postBackground2029(post);
   const voice = postVoiceFor(post).voice;
   const classification = postClassification2029(post);
@@ -87,16 +109,17 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
   const coverSet = postImageRenditionSet2029(cover, imageFacts);   // the page's cover offers the same smaller copies (Post2029Page)
   const frame = postArticleFrameOpen2029({ id: POST_ARTICLE_DOCUMENT_ID, "data-ssr-post": String(post.id), "data-ssr-source": postArticleSourceKey2029(post.content), "data-ssr-path": path,
     ...(Object.keys(imageFacts).length ? { "data-ssr-image-facts": JSON.stringify(imageFacts) } : {}),
+    ...(coverSize ? { "data-ssr-cover-size": coverSize.join("x") } : {}),
     ...(videoPosters && Object.keys(videoPosters).length ? { "data-ssr-video-posters": JSON.stringify(videoPosters) } : {}) });
   // The page no longer draws the activity square (ZURIEL 21.11.2026: it lives only as one line in Now), so the
   // document reserves no space for it: document and page stay identical (no paragraph or anchor jump, CLS 0).
   return frame
     + `<article class="sod29-reading-post" data-golden="false" data-experience-surface="post-reading" data-experience-capability="post-master-reading-stage" data-post-slug="${escapeHtml(post.slug)}"`
-    + ` data-post-character="plain" data-post-voice="${escapeHtml(voice)}" data-prefs-tick="0" data-post-background="${escapeHtml(background.key)}"`
+    + ` data-post-character="plain" data-post-gate="${gate.kind}" data-post-voice="${escapeHtml(voice)}" data-prefs-tick="0" data-post-background="${escapeHtml(background.key)}"`
     + ` style="--post-background-desktop: url(&quot;${escapeHtml(background.desktop)}&quot;); --post-background-mobile: url(&quot;${escapeHtml(background.mobile)}&quot;);">`
-    + `<header id="post-story" class="sod29-reading-hero" data-experience-capability="post-master-hero"${titleIsLong2029(title) ? ' data-title-long="true"' : ""}><div class="sod29-reading-hero-grid">`
-    + (coverFigure ? `<figure class="sod29-reading-cover" data-experience-capability="post-reading-cover" data-ssr-cover="true"><button type="button" class="sod29-canonical-media-figure" data-media-id="" data-gallery-image-id="" aria-disabled="true" aria-label="${escapeHtml(coverLabel)}"><img alt="${escapeHtml(coverLabel)}" loading="eager" fetchpriority="high"${coverSet ? ` sizes="${POST_COVER_IMAGE_SIZES}"` : ""} class="sod29-canonical-media-image is-primary" data-media-fit="preserve-whole-image"${coverSet ? ` srcset="${escapeHtml(coverSet)}"` : ""} src="${escapeHtml(cover)}"></button></figure>` : "")
-    + `<div class="sod29-reading-hero-copy"><h1>${escapeHtml(title)}</h1>`
+    + `<header id="post-story" class="sod29-reading-hero" data-experience-capability="post-master-hero" data-title-scale="${postTitleScale2029(title)}"><div class="sod29-reading-hero-grid" style="${escapeHtml(Object.entries(postGateStyle2029(gate, title, classification.items)).map(([name, value]) => `${name}: ${value};`).join(" "))}">`
+    + (cover ? gateHtml(gate, { cover, coverSet, title, coverLabel, lead: opening.lead }) : "")
+    + `<div class="sod29-reading-hero-copy"><h1>${titleHtml(title)}</h1>`
     + (byline.credit || byline.date ? `<p class="sod29-reading-byline">${byline.credit ? `<span>${escapeHtml(byline.credit)}</span>` : ""}${byline.date ? `<time datetime="${escapeHtml(byline.date)}">${escapeHtml(byline.dateLabel)}</time>` : ""}${byline.modified ? `<time class="sod29-reading-modified" datetime="${escapeHtml(byline.modified)}">עודכן: ${escapeHtml(byline.modifiedLabel)}</time>` : ""}</p>` : "")
     + chipsHtml(classification, Infinity)
     + `<span class="sod29-orientation-host">${ORIENTATION_MARK}</span>`
@@ -106,7 +129,7 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
     + (tagItems.length ? `<p class="sod29-post-tags">${tagItems.map(tag => `<a href="${escapeHtml(tag.href)}">${escapeHtml(tag.name)}</a>`).join("")}</p>` : "")
     + `</div></details><div class="sod29-post-actions-slot"></div></div></div></header>`
     + `<div class="sod29-reading-layout"><section class="sod29-reading-source" aria-label="טקסט המקור" data-ssr-body="true">${template.innerHTML}</section></div>`
-    + `</article>` + earlyArticleAlignScript2029(POST_ARTICLE_DOCUMENT_ID) + POST_ARTICLE_FRAME_CLOSE;
+    + `</article>` + earlyArticleAlignScript2029(POST_ARTICLE_DOCUMENT_ID) + (gate.kind === "video" ? postGatePlayerScript2029(POST_ARTICLE_DOCUMENT_ID) : "") + POST_ARTICLE_FRAME_CLOSE;
 }
 
 // While the document article is there, the app root keeps exactly the opening bar and its reserve (the height of the frame's header at each

@@ -70,7 +70,7 @@ async function tiers({ origin, anon, service }, owner, browserOpen) {
   const open = (await rows(`els_records?id=eq.${id}&select=id,slug,status,visibility`))[0];
   check(published.body?.ok === true && open?.visibility === 'public' && open?.status === 'draft', 'publishing on my page opens it to a guest without any approval', `${open?.status}/${open?.visibility}`);
   check(await library() === baseline, 'the library did not grow (the central library is a separate decision)');
-  if (open?.slug) check(await browserOpen(open.slug, 'QA פרטי', true), 'the public page shows the cipher to a guest in a real browser');
+  check(Boolean(open?.slug) && await browserOpen(open.slug, 'QA פרטי', true), 'the public page shows the cipher to a guest in a real browser');
   // 3. library request: a request, never an approval; one open queue item
   const requested = await rpc('request_els_library_review', { p_id: id, p_on: true }, member);
   const queue = async () => (await system(`system_suggestions?select=id&detector=eq.els_library_request&status=eq.pending&observed->>els_record_id=eq.${id}`)).length;
@@ -91,7 +91,7 @@ async function tiers({ origin, anon, service }, owner, browserOpen) {
   check(secondRow?.visibility === 'public' && secondRow?.status === 'draft', 'a member public save lands on my page, not in the library', `${secondRow?.status}/${secondRow?.visibility}`);
   await rpc('self_publish_matrix', { p_id: second, p_on: false }, member);
   check((await rows(`els_records?id=eq.${second}&select=id`)).length === 0, 'withdrawing from my page makes it unreadable to a guest');
-  if (secondRow?.slug) check(await browserOpen(secondRow.slug, 'QA משיכה', false), 'the withdrawn address no longer shows the cipher in a real browser');
+  check(Boolean(secondRow?.slug) && await browserOpen(secondRow.slug, 'QA משיכה', false), 'the withdrawn address no longer shows the cipher in a real browser');
   // 6. grants: no anonymous reach into the owner functions
   const anonRequest = await rpc('request_els_library_review', { p_id: id, p_on: true });
   const anonStrong = await rpc('els_my_strong_ciphers', {});
@@ -191,7 +191,10 @@ const browserOpen = async (slug, title, shouldShow) => {
     const page = await context.newPage();
     await page.goto(`https://sod1820.co.il/codes/${encodeURIComponent(slug)}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
     const shown = await page.getByText(title, { exact: false }).first().waitFor({ timeout: shouldShow ? 25000 : 8000 }).then(() => true, () => false);
-    return shown === shouldShow;
+    // A broken read must never pass as a successful withdrawal.
+    const detail = page.locator('.public-library29-cipher-detail h1');
+    if (shouldShow) return shown && await detail.isVisible() && (await detail.innerText()).trim() === title;
+    return !shown && await page.getByText('הפריט אינו זמין לציבור בכתובת הזאת', { exact: true }).first().isVisible();
   } finally { await context.close(); }
 };
 try {

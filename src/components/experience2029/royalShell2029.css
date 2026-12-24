@@ -1,0 +1,48 @@
+@import "./royalHome337.css";
+@import "./royalContinuity2029.css";
+/* Lighting and room artwork from Royal Shell 12. */
+/* Rubik already ships in 2029.html. A second face changes metrics on adoption. */
+/* The room sets the light. Geometry, material and navigation stay shared. */
+#root .sod29-root.royal-shell{
+ --ink-light:#82baff;--ink-deep:#285bc9;--air:#9e83ff;--sky:url(/royal337/palace.webp);
+ --light:var(--ink-light);--light2:var(--air);--room:var(--ink-deep);
+ --tone7:color-mix(in srgb,var(--ink-deep) 15%,var(--bg));
+ --wash7:color-mix(in srgb,var(--ink-light) 11%,transparent);
+ --veil7:color-mix(in srgb,var(--bg) 82%,transparent);
+ --metal7:color-mix(in srgb,var(--gold) 38%,transparent);
+ --edge7:linear-gradient(90deg,transparent,var(--rim-glow) 17%,var(--metal7) 50%,var(--rim-glow) 83%,transparent);
+ --rail-halo:var(--edge7);
+}
+#root .sod29-root.royal-shell[data-light=dark]{
+ --bg:color-mix(in srgb,var(--ink-deep) 9%,#030a1b);
+ --panel:color-mix(in srgb,var(--ink-deep) 12%,#061327f7);
+ --fg:#faf9f4;--weak:#c8d6e6;--gold:#ffdc99;--a:color-mix(in srgb,var(--ink-deep) 32%,#091628);
+ --line:color-mix(in srgb,var(--ink-light) 24%,transparent);
+}
+#root .sod29-root.royal-shell[data-light=light]{--bg:#f6f9ff;--panel:#f7fbfffa;--gold:#764717;--ink-light:var(--ink-deep);--weak:#33425a;--line:#17366733}
+#root .sod29-root.royal-shell[data-light=parchment]{--bg:#f7e9ce;--panel:#fff6e5fa;--gold:#744411;--weak:#554633;--line:#7548123d}
+#root .sod29-root.royal-shell[data-illumination="1"]{--sky:url(/royal337/hall.webp);--ink-light:#d9baff;--ink-deep:#5433a9;--air:#efab7a}
+#root .sod29-root.royal-shell[data-illumination="2"]{--sky:url(/royal337/soul.webp);--ink-light:#85ebe5;--ink-deep:#086679;--air:#b391f0}
+#root .sod29-root.royal-shell[data-illumination="3"]{--sky:url(/royal337/atlas.webp);--ink-light:#68edf7;--ink-deep:#0b698f;--air:#76b5ff}
+#root .sod29-root.royal-shell[data-room=number]{--ink-light:#98baff;--ink-deep:#1648a0;--air:#64f2ec}
+#root .sod29-root.royal-shell[data-room=calculator]{--ink-light:#84caff;--ink-deep:#1c4c89}
+#root .sod29-root.royal-shell[data-room=els]{--ink-light:#f5baad;--ink-deep:#88284f}
+#root .sod29-root.royal-shell[data-room=journey]{--ink-light:#c6b0ff;--ink-deep:#50349c;--air:#ea886b}
+#root .sod29-root.royal-shell[data-room=community]{--ink-light:#70c1ff;--ink-deep:#145691}
+#root .sod29-root.royal-shell[data-room=books],#root .sod29-root.royal-shell[data-room=study]{--ink-light:#f8d59c;--ink-deep:#554972}
+#root .sod29-root.royal-shell[data-raziel=open]{--ink-light:#d5a3ff;--ink-deep:#6626a8;--air:#ffbf6e}
+#root .sod29-root.royal-shell .wings .beam{opacity:.17;background:radial-gradient(ellipse 34% 55% at 20% 27%,var(--light),transparent),radial-gradient(ellipse 40% 63% at 86% 39%,var(--air),transparent)}
+#root .sod29-root.royal-shell .wings .shade5{background:radial-gradient(ellipse 35% 59% at 50% 38%,var(--bg),var(--veil7) 47%,transparent 92%),linear-gradient(0deg,var(--bg) 1%,transparent 56%,#02091c30)}
+#root .sod29-root.royal-shell[data-illumination="3"] .wings .shade5{background:linear-gradient(0deg,var(--bg),transparent 76%),radial-gradient(ellipse 26% 43% at 50% 36%,var(--veil7),transparent)}
+#root .sod29-root.royal-shell[data-illumination="2"] .wings .shade5{background:linear-gradient(0deg,var(--bg),transparent 65%),radial-gradient(ellipse 32% 50% at 50% 37%,var(--trans),transparent)}
+#root .sod29-root.royal-shell[data-illumination="1"] .wings .shade5{background:radial-gradient(ellipse 36% 67% at 50% 61%,var(--bg) 15%,var(--trans) 62%,transparent),linear-gradient(0deg,var(--bg),#0a0d2877 48%,#09041f22)}
+#root .sod29-root.royal-shell:is([data-light=light],[data-light=parchment])[data-royal-mode=royal] .wings{opacity:.32;mix-blend-mode:multiply}
+#root .sod29-root.royal-shell:is([data-light=light],[data-light=parchment]) .vista{filter:saturate(.78);mask-image:radial-gradient(ellipse 49% 81% at center,#0003 10%,#000 90%)}
+#root .sod29-root.royal-shell[data-royal-mode=observatory] .wings{opacity:.13}
+#root .sod29-root.royal-shell:is([data-layout="1"],[data-layout="3"]) .wings{opacity:.055}
+@media(max-width:980px){
+ #root .sod29-root.royal-shell[data-illumination="0"]{--sky:url(/royal337/palace-tall.webp)}
+ #root .sod29-root.royal-shell[data-illumination="1"]{--sky:url(/royal337/hall-tall.webp)}
+ #root .sod29-root.royal-shell[data-illumination="2"]{--sky:url(/royal337/soul-tall.webp)}
+ #root .sod29-root.royal-shell[data-illumination="3"]{--sky:url(/royal337/atlas-tall.webp)}
+}

@@ -216,8 +216,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     }
     return {
       addToResearch(entity) {
-        if (!workspace.current) return false;
-        if (!entity?.id || !entity?.type) return false;
+        // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
+        if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
         const ok = commitAction([op("item_upsert", { bucket: "cart", entity }), history(entity)]);
         if (ok) { emit(EVENTS.RESEARCH_ADD, entity); if (!PUBLIC_READING_RELEASE) signalAiBehavior("research"); }
         return ok;
@@ -236,7 +236,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       },
       removeSaved: (id) => remove("library", "saved", id),
       togglePin(entity) {
-        if (!entity?.id || !entity?.type) return false;
+        if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
         const on = now().pinned.some((e) => e.id === entity.id);
         const ok = on ? remove("pinned", "pinned", entity.id) : commitAction([op("item_upsert", { bucket: "pinned", entity })]);
         if (ok) emit(on ? EVENTS.PIN_REMOVE : EVENTS.PIN_ADD, entity);
@@ -246,6 +246,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       logHistory: (entity) => (workspace.current && entity?.id ? commitAction([history(entity)]) : false),
       clearHistory: () => commitAction([op("history_clear")]),
       addCollection(name, meta = {}) {
+        if (!admitPersonalAction()) return null;
         const id = `c${crypto.randomUUID()}`;
         const collection = {
           id, name: (name || "אוסף").trim(), topic: meta.topic || null, world: meta.world || null,
@@ -256,6 +257,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       updateCollection: (id, patch) => commitAction([op("collection_update", { id, patch })]),
       removeCollection: (id) => commitAction([op("collection_remove", { id })]),
       assignCollection(itemId, collId) {
+        if (!admitPersonalAction()) return false;
         const e = now().saved.find((x) => x.id === itemId);
         return e ? commitAction([op("collection_assign", { entity_type: e.type, entity_ref: entityRef(e), coll_id: collId || null })]) : false;
       },
@@ -615,7 +617,35 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     if (!actions.setResearchContext(next)) return { ok: false, error: "session_unavailable" };
     return { ok: true, context: next, href: next.subject.href };
   }, [runtime, actions, researchPathSteps]);
-  const value = useMemo(() => ({ ...state, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, ...actions }),
-    [state, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, actions]);
+  // Replaces the per-page Fusion and v14 maps. Opaque visual details live
+  // only for this principal and history entry. No persistence, path or truth.
+  const viewReturn = useMemo(() => {
+    if (import.meta.env?.VITE_ROYAL_FOUNDATION_PREVIEW !== "true") return undefined;
+    const points = new Map();
+    return {
+      read(surface, entry) { return points.get(surface + ":" + entry); },
+      // The same bounded, principal-scoped cache holds return provenance.
+      // Keep one upstream reference per departure, never a second path.
+      departing(entry, href, previous, locationKey) {
+        if (!entry || !href || disabled) return;
+        this.remember("via",entry,{href, previous: previous?.href !== href ? previous : null,
+          locationKey});
+      },
+      remember(surface, entry, point) {
+        if (disabled || !entry || !point) return;
+        const key = surface + ":" + entry;
+        points.delete(key);
+        points.set(key, point);
+        // Dismissing suggestions lasts for this principal, even after navigation.
+        if (points.size > 12) {
+          const first = points.keys();
+          const oldest = first.next().value;
+          points.delete(oldest==="here:hint" ? first.next().value : oldest);
+        }
+      },
+    };
+  }, [disabled]);
+  const value = useMemo(() => ({ ...state, viewReturn, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, ...actions }),
+    [state, viewReturn, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, actions]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
+          fetch-depth: 2   # the merge and the main it lands on, for the capability guard
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -40,6 +41,8 @@ jobs:
         run: node scripts/test-2029-route-seo-decisions.mjs
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: No address and no action disappears without an exact owner approval (capability guard)
+        run: node --test test/royal-parity-337.test.mjs
       - name: Build the dormant public-reading artifact (generated build receipt for the document handler)
         run: node scripts/build-public-reading-production.mjs
       - name: The production document handler answers every route's explicit decision (status, robots, canonical, title)

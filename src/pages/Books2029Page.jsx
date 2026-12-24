@@ -17,7 +17,8 @@ import {
   parseSourceRefLocator,
   buildBookResearchPresentation,
 } from "../lib/research/bookResearchProjection.js";
-import { PUBLIC_READING_RELEASE, publicReadingActionsLocked } from "../lib/publicReadingRelease2029.js";
+import { PUBLIC_READING_RELEASE } from "../lib/publicReadingRelease2029.js";
+import { actionAccess2029 } from "../lib/actionAccess2029.js";
 import { applySeo } from "../lib/seo.js";
 import { getBookReaderManifest } from "../data/bookReader2029.js";
 import { BookCard } from "../components/books2029/BooksLibraryCards2029.jsx";
@@ -100,15 +101,15 @@ function previewBookForManifest(manifest) {
 }
 
 function SaveBookItemAction({ item }) {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const access = actionAccess2029("books.save", useAuth());
   const palette = use2029Palette();
   // The ONE save indicator: "נשמר" only on the server's receipt; a failure names its cause and the same button retries.
-  const save = usePersonalSave2029(item, { locked: actionsLocked });
+  const save = usePersonalSave2029(item, { locked: !access.allowed });
   const state = save.phase === "confirmed" ? "success" : save.phase === "failed" ? "error" : "idle";
   return <>
     <button type="button" className="sod29-action" data-action="save" data-save-phase={save.phase}
       style={{ "--action-success": palette.successText, "--action-danger": palette.dangerText }}
-      data-state={state} aria-pressed={save.phase === "confirmed"} disabled={actionsLocked || !item || save.busy}
+      data-state={state} aria-pressed={save.phase === "confirmed"} disabled={access.state === "loading" || !item || save.busy}
       onClick={save.save}>
       <NavigationIcon2029 name={save.phase === "failed" ? "issue" : save.phase === "confirmed" ? "check" : "save"} />{save.phase === "failed" ? "נסה לשמור שוב" : save.phase === "confirmed" ? "נשמר" : save.busy ? "שומר…" : "שמור"}
     </button>
@@ -177,7 +178,8 @@ function LibraryView() {
 }
 
 function BookDetail({ slug, previewOnly = false }) {
-  const actionsLocked = publicReadingActionsLocked(useAuth().isAdmin);
+  const addAccess = actionAccess2029("research.add", useAuth());
+  const [addNote, setAddNote] = useState("");
   const research = useResearch();
   const shell = use2029Shell();
   const readerManifest = useMemo(() => getBookReaderManifest(slug), [slug]);
@@ -228,7 +230,11 @@ function BookDetail({ slug, previewOnly = false }) {
   if (state.error) return <section className="sod29-section"><div className="sod29-state error">לא ניתן לפתוח את הספר: {String(state.error?.message || state.error)}</div></section>;
   if (!book) return <section className="sod29-section"><div className="sod29-state warn">הספר אינו פעיל/נגיש כרגע. לא מציגים snapshot קשיח במקום זהות חיה.</div><div className="sod29-actions"><Link className="sod29-action" to="/books">חזרה לספרייה</Link></div></section>;
 
-  const addBook = () => { if (actionsLocked) return; const item = bookToWorkspaceItem(book); if (item) research.addToResearch?.(item); };
+  const addBook = () => {
+    if (!addAccess.allowed) { setAddNote(addAccess.message); if (addAccess.next === "sign_in") shell.openWorkspace?.(); return; }
+    const item = bookToWorkspaceItem(book);
+    setAddNote(item && research.addToResearch?.(item) ? "הספר נוסף למחקר שלך." : "ההוספה לא בוצעה. נסו שוב.");
+  };
 
   return <>
     <section className="sod29-focus-stage">
@@ -238,7 +244,7 @@ function BookDetail({ slug, previewOnly = false }) {
           <div className="sod29-kicker">ספר · מקור · מחקר</div>
           <h2>{book.label}</h2>
           <p className="sod29-muted">מתחילים מהעיקר: מה כבר מופה, מה נמצא במחקר, מאיזה מקור זה מגיע ומה עדיין דורש המשך בדיקה. שכבות העדות נשמרות בנפרד מאחורי התצוגה האנושית.</p>
-          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action="research" disabled={actionsLocked} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button></div>
+          <div className="sod29-actions">{readerManifest ? <a className="sod29-action" href="#book-reader29-source"><span aria-hidden="true">▤</span> קרא את ה־PDF</a> : null}<SaveBookItemAction key={book.id} item={bookToWorkspaceItem(book)} /><button type="button" className="sod29-action" data-action="research" disabled={addAccess.state === "loading"} onClick={addBook}><NavigationIcon2029 name="add" /> הוסף למחקר</button><button className="sod29-action" onClick={() => shell.openRaziel()} disabled={shell.razielLocked}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל"}</button>{addNote ? <span role="status" className="sod29-muted">{addNote}</span> : null}</div>
         </div>
       </div>
     </section>

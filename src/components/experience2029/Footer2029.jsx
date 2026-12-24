@@ -43,7 +43,8 @@ function DimensionFiveSlot2029() {
 // States in which a link is a real, working destination for the viewer.
 const ACTIVE_STATES = new Set(["public", "continuation", "account", "service-closed", "post-lookup"]);
 
-export function footerLinkState(item, { isAdmin = false } = {}) {
+export function footerLinkState(item, { isAdmin = false, hallAdmitted = false } = {}) {
+  if (item.id === "heichal") return hallAdmitted ? "active" : "closed"; // the live switch, not the static address
   if (item.external) return "active";
   const state = publicReadingLinkState2029(item.href, { isAdmin });
   if (state === "admin-view") return isAdmin ? "admin" : "closed";
@@ -91,10 +92,10 @@ function WhatsappJoin({ item }) {
   </a>;
 }
 
-export default function Footer2029() {
+export default function Footer2029({ hallAdmitted = false } = {}) {
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
-  const options = { isAdmin: isAdmin === true };
+  const options = { isAdmin: isAdmin === true, hallAdmitted };
   const isHome = pathname === "/" || pathname === "/2029";
   // ZURIEL 2.12.2026: the mailing-list and WhatsApp-group sign-up strip is hidden inside the personal area. A member's own channels are set
   // there (the channel row, explicit consent, cancel); a strip of sign-up buttons looked like that setting and is not.

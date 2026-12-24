@@ -187,7 +187,7 @@ function canaryFetch({ probe }) {
       return probe();
     }
     const ok = (text) => new Response(text, { status: 200 });
-    if (u.pathname === "/") return ok('<div id="root"></div><script src="/assets/index-1.js"></script>');
+    if (u.pathname === "/") return ok('<style data-royal-first-frame></style><div id="root"></div><script src="/assets/index-1.js"></script>');
     if (u.pathname.startsWith("/assets/")) return ok("x".repeat(2000));
     if (u.pathname === "/robots.txt") return ok("User-agent: *");
     if (u.pathname === "/sitemap.xml") return ok("<urlset></urlset>");

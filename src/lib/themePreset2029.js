@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-
 // 2029-owned theme preset store. Independent of Legacy src/lib/themeMode.js:
 //  - own storage key (never reads or writes Legacy "sod-theme" except the one-time seed below)
 //  - own document attribute data-theme-2029 (never sets Legacy data-theme / data-theme-preset)
