@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH } from "../data/ahavatParts2029.js";
 import { getAllBookReaderManifests } from "../data/bookReader2029.js";
@@ -33,7 +33,7 @@ function Printed({ lines, subject, label, slug, page, row, onOpen }) {
 }
 
 export default function RoyalLibrary2029Page() {
-  const location = useLocation(), navigate = useNavigate(), asked = new URLSearchParams(location.search), narrow = useNarrow(), { isAdmin } = useAuth(), { products } = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true });
+  const location = useLocation(), navigate = useNavigate(), arrived = useNavigationType(), asked = new URLSearchParams(location.search), narrow = useNarrow(), { isAdmin } = useAuth(), { products } = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true });
   const [hall, setHall] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [all, setAll] = useState(false);
   const slug = BOOK[asked.get("shelf")] ? asked.get("shelf") : START.shelf, state = useMemo(() => Object.fromEntries(products.map(item => [item.id, item])), [products]), of = name => state[bookProductId(name)];
   // A book opens for reading by its own state. Its place on the shelf, its preparation and the pages that were found in it are shown before that.
@@ -44,10 +44,10 @@ export default function RoyalLibrary2029Page() {
   // The choice lives in the address, so that the frame returns to the same book and the same subject. An untouched library keeps a clean one.
   const pick = change => { const q = new URLSearchParams(location.search); for (const [key, value] of Object.entries(change)) if (value == null || value === START[key]) q.delete(key); else q.set(key, value); const text = q.toString(); navigate(`${location.pathname}${text ? `?${text}` : ""}`, { replace: true, state: location.state, preventScrollReset: true }); };
   // On a phone the chosen book opens inside its own row, so the row that was pressed stays under the finger when another one closes above it.
-  const pressed = useRef(null), wanted = useRef(false), press = (name, node) => { if (narrow) pressed.current = [node, node.getBoundingClientRect().top]; pick({ shelf: name }); };
+  const pressed = useRef(null), wanted = useRef(asked.has("shelf") && (arrived !== "POP" || location.key === "default")), press = (name, node) => { if (narrow) pressed.current = [node, node.getBoundingClientRect().top]; pick({ shelf: name }); };
   useLayoutEffect(() => { if (!pressed.current) return; const [node, top] = pressed.current; pressed.current = null; window.scrollBy({ top: node.getBoundingClientRect().top - top, behavior: "instant" }); }, [slug]);
-  // A book that was pressed inside the live walk is shown on its shelf.
-  useEffect(() => { if (!wanted.current || asked.has("walk")) return; wanted.current = false; document.querySelector(".arh29-stage")?.scrollIntoView({ block: "center", behavior: "instant" }); });
+  // A book that was pressed inside the live walk, or that an address names (?shelf=…), is shown on its shelf. A return keeps the place that was left.
+  useEffect(() => { if (!wanted.current || asked.has("walk")) return; const stage = document.querySelector(".arh29-stage"); if (!stage) return; wanted.current = false; stage.scrollIntoView({ block: "center", behavior: "instant" }); });
   const found = useMemo(() => (hall ? Object.fromEntries(hall.subjects.map(item => [item.id, Object.fromEntries(SLUGS.map(book => [book, pagesOf(hall, book, item.id)]))])) : null), [hall]);
   const lines = useMemo(() => hall && { ...hall.lines, url: id => new URL(`${import.meta.env.BASE_URL === "./" ? "./" : "/"}book-data/royal-lines.${id}.webp`, document.baseURI).href }, [hall]);
   const topic = hall && (hall.subjects.find(item => item.id === (asked.get("subject") || START.subject)) || hall.subjects[0]), here = topic && found[topic.id];

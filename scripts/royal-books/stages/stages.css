@@ -1,5 +1,5 @@
 /* The life of a product: four stations on one golden line, and beside them the places of the site as they speak now. */
-.rs29>header{display:grid;gap:14px;max-width:760px;margin-bottom:38px}.rs29 .arb29-switch{display:flex;flex-wrap:wrap;gap:8px}.rs29>header p,.rs29-places p,.rs29-way p{color:var(--arb-soft)}
+.rs29>header .arb29-title{white-space:normal;text-wrap:balance}.rs29>header{display:grid;gap:14px;max-width:760px;margin-bottom:38px}.rs29 .arb29-switch{display:flex;flex-wrap:wrap;gap:8px}.rs29>header p,.rs29-places p,.rs29-way p{color:var(--arb-soft)}
 .rs29 .arb29-title{white-space:normal;text-wrap:balance;font-size:clamp(2.5rem,5vw,4.2rem)}
 .rs29-two{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:40px clamp(28px,5vw,76px);align-items:start}.rs29-two>section{display:grid;gap:12px}
 .rs29-way{position:relative;display:grid;gap:26px;margin-top:10px!important}.rs29-way::before{content:"";position:absolute;inset-block:16px 40px;inset-inline-start:17px;width:2px;background:var(--arb-line)}

@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { Link, Route, Router, Routes, useLocation, useNavigate } from "react-router-dom";
 import { light as lamp } from "./lamp.js";
 import "./walk/back.css";
+import Outside from "./outside.jsx";
 import { AuthProvider } from "../../src/lib/AuthContext.jsx";
 import ResearchProvider from "../../src/lib/research/ResearchProvider.jsx";
 import { setThemePreset, useThemePreset } from "../../src/lib/themePreset2029.js";
@@ -36,18 +37,8 @@ if (import.meta.env.PROD) {
   window.fetch = (input, init) => real(typeof input === "string" && input.startsWith("/book-data/") ? `.${input}` : input, init);
   for (const name of ["pushState", "replaceState"]) { const write = window.history[name].bind(window.history); window.history[name] = (...args) => { try { write(...args); } catch { /* the frame keeps its own address */ } }; }
 }
-// What an address of the site is, in the reader's words.
-const KINDS = [[/^\/(2029\/)?number\/([^/?#]+)/, m => `דף המספר ${Number(m[2]) ? Number(m[2]).toLocaleString("he-IL") : decodeURIComponent(m[2])}`], [/^\/topic\//, () => "עמוד הנושא"], [/^\/world/, () => "העולם"], [/^\/(codes?|cipher|els)\b/, () => "הצופן התנ״כי"], [/^\/gematria/, () => "המחשבון"], [/^\/community\/researcher\//, () => "עמוד החוקר"], [/^\/(post|2029\/post)/, () => "הפוסט"], [/^\/book/, () => "הספר"]];
-const nameOf = path => { for (const [test, say] of KINDS) { const m = path.match(test); if (m) return say(m); } return null; };
 const HERE = { "books-royal-walk": "המעבר", "books-royal-world": "העולם שמחוץ לספר", "books-royal-models": "ההדגמה", "books-royal-index": "כל המחקרים", "books-royal-gates": "החלופות" };
 const surfaceOf = search => new URLSearchParams(search).get("surface");
-// The page itself lives on the site. The way back is the exact place that was left, with everything that was open in it.
-function Outside() {
-  const go = useNavigate(), { pathname, search, key } = useLocation(), to = `${pathname}${search}`, kind = nameOf(to), title = useRef(null); useEffect(() => { title.current?.focus(); }, []);
-  return <main dir="rtl" className="rw-out"><h1 ref={title} tabIndex={-1}>{kind ? `כאן נפתח ${kind}` : "מכאן ממשיכים באתר"}</h1><p>העמוד הזה כבר קיים ב־SOD1820. הוא אמיתי ולא הועתק לתצוגה הזו.</p>
-    <a className="rw-out-go" href={`https://sod1820.co.il${to}`} target="_blank" rel="noreferrer">לפתוח באתר החי</a>
-    {key !== "default" ? <button type="button" onClick={() => go(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>חזרה למקום שיצאת ממנו</button> : <Link to={FIRST}>להיכל הספרים</Link>}</main>;
-}
 // The existing reader of the book reads the live database, so a page inside the scan opens on the site itself.
 const Entrance = ({ search }) => (isAhavatEntrance(search, "") ? <AhavatEntrance /> : <Outside />);
 function Rooms() {

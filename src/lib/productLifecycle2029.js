@@ -30,7 +30,7 @@ export function productState(registration, { flags = null, preparation = null } 
   const { product, availability } = registration, work = productProgress(product, preparation), { state, since } = flagged(availability, flags);
   const open = state === "open", partial = work.percent !== null && !work.ready;
   const stage = open ? (partial ? "open_growing" : "open") : state === "members" ? "members" : work.ready ? "complete_waiting" : "preparing";
-  const label = { open: "פתוח", open_growing: `פתוח · בהכנה ${work.percent}%`, members: "פתוח לרשומים", complete_waiting: "ההכנה הושלמה · טרם נפתח", preparing: work.percent === null ? UNMEASURED : `בהכנה · ${work.percent}%` }[stage];
+  const label = { open: work.ready ? "פתוח · הושלם 100%" : "פתוח", open_growing: `פתוח · בהכנה ${work.percent}%`, members: "פתוח לרשומים", complete_waiting: "ההכנה הושלמה · טרם נפתח", preparing: work.percent === null ? UNMEASURED : `בהכנה · ${work.percent}%` }[stage];
   return { id: registration.surfaceId, stage, label, work, approved: Boolean(product.approval), open, openedOn: open ? product.opened?.on || since : null };
 }
 

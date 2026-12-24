@@ -15,6 +15,8 @@ const paper = {
     .replace("/src/main2029.jsx", "/scripts/royal-books/review.jsx").replace(/<title>[^<]*<\/title>/, `<title>היכל הספרים</title><meta name="claude:search" content="${SEARCH}" />`)
     .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />') },
 };
+// The reader of the public sources and the owner's desk work on the live database, which a review never reads: the review leads to them on the site.
+const outside = { name: "royal-books-outside", enforce: "pre", resolveId: (id, from) => (/(PublicLibraryContinuity|Books)2029Page\.jsx$/.test(id) && !/RoyalBooks2029Page\.jsx$/.test(id) && /(RoyalBooks|BookReader)2029Page/.test(from || "") ? here("outside.jsx") : null) };
 const leaves = { name: "royal-books-leaf", enforce: "pre", resolveId: (id, from) => (id.endsWith("/BookPdfPage2029.jsx") && /royal[\\/]RoyalSource2029/.test(from || "") ? here("leaf.jsx") : null) };
 // The review never shows a serif face, also where a shared file of the product still names one (its own fix is on another branch).
 const faces = { name: "royal-books-faces", generateBundle(_, bundle) { for (const item of Object.values(bundle)) for (const key of ["code", "source"]) if (typeof item[key] === "string" && /\.(css|js)$/.test(item.fileName)) item[key] = item[key].replace(/Noto Serif Hebrew,serif/g, "Noto Sans Hebrew,sans-serif").replace(/(["'`])serif\1/g, "$1sans-serif$1").replace(/(["'`(])\/brand\//g, item.fileName.endsWith(".css") ? "$1../brand/" : "$1./brand/"); } };
@@ -26,7 +28,7 @@ if (process.argv[2] === "--serve") {
   await server.listen(); console.log(`http://127.0.0.1:${server.config.server.port}/scripts/royal-books/index.html`);
 } else {
   const out = resolve(process.argv[2]);
-  const run = (more = {}) => build(mergeConfig({ ...shared, build: {} }, { base: "./", plugins: [leaves, faces, apart], logLevel: "error", build: { outDir: out, emptyOutDir: true, copyPublicDir: false, rollupOptions: { input: here("index.html"), ...more } } }));
+  const run = (more = {}) => build(mergeConfig({ ...shared, build: {} }, { base: "./", plugins: [leaves, outside, faces, apart], logLevel: "error", build: { outDir: out, emptyOutDir: true, copyPublicDir: false, rollupOptions: { input: here("index.html"), ...more } } }));
   // Everything the frame opens later (drawers, menus, search) travels as one file; what the books and the first paint need stays as the product splits it.
   const { output } = await run(), chunk = new Map(output.filter(o => o.type === "chunk").map(o => [o.fileName, o])), near = new Set();
   const take = (name, deep) => { const c = chunk.get(name); if (!c || near.has(name)) return; near.add(name); c.imports.forEach(n => take(n, false)); if (deep) c.dynamicImports.forEach(n => take(n, chunk.get(n)?.moduleIds.some(id => /books2029\/royal|(RoyalLibrary|RoyalBooks|AhavatRoyalBook|AhavatEntrance|AhavatPart|PublicServices)2029Page|royal-books/.test(id)))); };
