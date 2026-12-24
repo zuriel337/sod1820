@@ -51,8 +51,12 @@ insert into channel_updates(id,status,channel,created_at) values ('00000000-0000
 insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope) values ('fact','ממתין לאישור',4242,'channel_updates','channel_updates:00000000-0000-0000-0000-0000000000a1#z','candidate','public');
 S
 is "$(L "4242,12" "jsonb_array_length(j->'items')||' '||(j->'items'->0->>'research')||' '||(j->'items'->0->'source'->>'kind')")" '1 false channel_updates' 'a candidate with an open source is public material, not private: listed, research=false'
+# 20A rule (ZURIEL 24.12.2026): waiting for processing is a work state, not privacy: a private-status message of an opened group still counts
 Q -c "update channel_updates set status='private' where id='00000000-0000-0000-0000-0000000000a1'"
-is "$(L "4242,12" "jsonb_array_length(j->'items')")" 0 'when its source closes it leaves'
+is "$(L "4242,12" "jsonb_array_length(j->'items')")" 1 'a message waiting for processing in an opened group stays listed'
+# a group whose opening was not decided does not count
+Q -c "update channel_updates set channel='blaze-888' where id='00000000-0000-0000-0000-0000000000a1'"
+is "$(L "4242,12" "jsonb_array_length(j->'items')")" 0 'when its source closes (a group not opened) it leaves'
 # 8. the list says nothing about the tree except the place, and does not require one
 is "$(L "358,40" "(select count(*) from jsonb_array_elements(j->'items') i where i->'tree' <> 'null'::jsonb)||'/'||jsonb_array_length(j->'items')")" '1/6' 'one of the six has a place in the tree; the other five are listed without it'
 # 9. grants: public readers, no write
