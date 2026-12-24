@@ -49,7 +49,9 @@ test("wiring: shards need full, the frame job needs frame, the final check follo
   assert.match(workflow, /  els-browser-frame:\n    needs: els-scope\n    if: needs\.els-scope\.outputs\.scope == 'frame'\n/);
   assert.match(workflow, /node scripts\/els-browser-shards\.mjs verify-frame els-reports/);
   assert.match(workflow, /git diff --exit-code -- public\/tzofen\.html public\/els-dynamic-lexicon-v1\.gz64\.txt/);
+  assert.match(workflow, /  els-cipher-save:\n    needs: els-scope\n    if: needs\.els-scope\.outputs\.scope == 'full'\n/);
+  assert.match(workflow, /full\) [^\n]*test "\$CIPHER_SAVE_RESULT" = success/, "the final check requires the cipher save run");
   const jobs = workflow.slice(workflow.indexOf("\njobs:")).split(/\n  (?=[a-z0-9-]+:\n)/).slice(1);
-  assert.equal(jobs.length, 7);
+  assert.equal(jobs.length, 8);
   for (const job of jobs) assert.match(job, /\n    timeout-minutes: \d+\n/, job.split("\n")[0]);
 });

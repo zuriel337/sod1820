@@ -18,6 +18,9 @@ const REGISTRY_KEY_BY_ENGLISH_KEY = Object.freeze({
 });
 
 export const ENGLISH_LANE_PENDING_NOTE = "ממתין להפעלה קנונית במנוע";
+// The registry holds this one unverified, with an open conflict (dependency_verified_at is null); it is not merely waiting for activation.
+export const ENGLISH_LANE_UNVERIFIED_NOTE = "טרם אומתה במנוע";
+const UNVERIFIED_KEYS = Object.freeze(["en_reverse_reduction"]);
 
 const ACTIVE_ENGLISH_METHODS = Object.freeze(
   EN_METHODS
@@ -78,7 +81,8 @@ export function buildEnglishLaneRows(expression, canonicalRows = []) {
       executionKind: "client_preview",
       previewOnly: true,
       canonical: false,
-      pendingNote: method.registered ? ENGLISH_LANE_PENDING_NOTE : "לא רשום עדיין במנוע",
+      pendingNote: !method.registered ? "לא רשום עדיין במנוע"
+        : UNVERIFIED_KEYS.includes(method.methodKey) ? ENGLISH_LANE_UNVERIFIED_NOTE : ENGLISH_LANE_PENDING_NOTE,
       sourceOfTruth: "client_preview_only",
       sourceTag: method.tag,
       note: method.note,

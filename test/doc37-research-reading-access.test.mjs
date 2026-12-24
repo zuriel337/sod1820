@@ -90,7 +90,7 @@ test('public/member reading denies private operations and IO while preserving lo
     });
     assert.equal(f.latest.context.returnTo.href, '/old-post?p=1#source');
     for (const operation of ['saveCurrentResearchPath', 'resumeResearchPath', 'forkResearchPath']) {
-      let result; await act(async () => { result = await f.latest[operation](); }); assert.equal(result.error, 'feature_locked', operation);
+      let result; await act(async () => { result = await f.latest[operation](); }); assert.equal(result.error, auth.loading || !auth.user ? 'authentication_required' : 'feature_locked', operation);
     }
     assert.equal(f.latest.syncStatus, 'local_only'); assert.equal(f.latest.syncPending, 0);
     assert.deepEqual(f.listeners, []); assert.deepEqual(f.calls, []);
@@ -143,7 +143,7 @@ test('a signed-in member adds to research from a reading page; opening the page 
     const cloud = f.clouds.get('M');
     assert.deepEqual([cloud.cart.map(x => x.id), cloud.pinned.map(x => x.id), cloud.collections.map(x => x.name)], [['book:zohar'], ['book:zohar'], ['גאולה']], pathname + ': the server holds it');
     for (const operation of ['saveCurrentResearchPath', 'resumeResearchPath', 'forkResearchPath']) {
-      let result; await act(async () => { result = await f.latest[operation](); }); assert.equal(result.error, 'feature_locked', 'the research path stays closed: ' + operation);
+      let result; await act(async () => { result = await f.latest[operation](); }); assert.notEqual(result.ok, true, 'nothing was chosen, so nothing is saved: ' + operation); assert.notEqual(result.error, 'feature_locked', 'the path is open to its owner: ' + operation);
     }
     await act(async () => { root.unmount(); });
   }

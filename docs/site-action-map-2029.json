@@ -2531,6 +2531,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
@@ -2584,8 +2585,11 @@
     "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
+    "הכיכר",
+    "הממצא עומד בעץ האחד",
     "העתק קישור",
     "הפעל התראות",
+    "הקהילה בשעות ובשנים",
     "השהיית תנועת המטריצה",
     "חזרה לשיחה",
     "חיפוש",
@@ -2640,13 +2644,13 @@
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/closure-gate-hardening-2029.test.mjs",
     "test/community-royal-337.test.mjs",
+    "test/community-royal-tour-337.test.mjs",
+    "test/community-tour-337.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/doc37-series-layout-stability.browser.mjs",
     "test/doc37-series-layout-stability.test.mjs",
     "test/els-background-research.browser.test.mjs",
-    "test/els-home-card-2029.test.mjs",
-    "test/els-my-research-reopen.browser.test.mjs",
-    "test/els-raziel-responsive-browser.test.mjs"
+    "test/els-home-card-2029.test.mjs"
    ]
   },
   {
@@ -2728,6 +2732,7 @@
     "push_subscription_delete_v1",
     "push_subscription_upsert_v1",
     "record_referral",
+    "research_findings_list_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
@@ -2771,8 +2776,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -2793,12 +2796,15 @@
     "החזר את המקורות למקומם",
     "החלפת התוכן",
     "החלפת תמונת הפרופיל שלי",
+    "הכיכר",
+    "הממצא עומד בעץ האחד",
     "הנוסח המאושר",
     "העתק מסמך",
     "העתק קישור",
     "העתקת נוסח התפילה",
     "הפעל התראות",
     "הצג הכול",
+    "הקהילה בשעות ובשנים",
     "הקודם",
     "השהיית תנועת המטריצה",
     "התחברות",
@@ -2849,8 +2855,7 @@
     "פתיחת התמונה המצורפת",
     "צבע זהב",
     "צבע כחול",
-    "ציטוט מההודעה",
-    "צירוף קובץ או סרטון"
+    "ציטוט מההודעה"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -2956,8 +2961,8 @@
     "test/footer-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/home-video-window-337-2029.test.mjs",
-    "test/measurement-hebrew-path-20261118.test.mjs",
-    "test/measurement-page-view-once-2029.test.mjs"
+    "test/live-locks-337.test.mjs",
+    "test/measurement-hebrew-path-20261118.test.mjs"
    ]
   },
   {
@@ -3050,7 +3055,7 @@
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
     "test/public-url-exceptions-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/royal-remnants-337.test.mjs"
    ]
   },
   {
@@ -3095,13 +3100,13 @@
     "test/footer-2029.test.mjs",
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
+    "test/journeys-14a-db-337.test.mjs",
+    "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
     "test/old-journey-410-2029.test.mjs",
     "test/public-canonical-parity-repair.test.mjs",
-    "test/public-launch-seo-gates.test.mjs",
-    "test/public-reading-service-capabilities.test.mjs",
-    "test/raziel-site-links.test.mjs"
+    "test/public-launch-seo-gates.test.mjs"
    ]
   },
   {
@@ -3133,6 +3138,9 @@
     "claim_wa_activity_credits",
     "fn_method_profile",
     "fn_number_lookup",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "fn_verses_by_gematria",
     "fn_zero_scale",
     "gematria_api",
@@ -3147,6 +3155,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -3276,6 +3285,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "watch_toggle"
@@ -3314,8 +3324,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "אהבתי",
     "אימות חשבון",
     "ביטול מעקב",
@@ -3635,7 +3643,10 @@
     "הגדלת תמונת השיתוף",
     "הדגשה",
     "החלפת תמונת הפרופיל שלי",
+    "הכיכר",
+    "הממצא עומד בעץ האחד",
     "העתק קישור",
+    "הקהילה בשעות ובשנים",
     "חזרה לשיחה",
     "כל ההודעות בקהילה ←",
     "לכל השיחות",
@@ -3663,15 +3674,15 @@
     "test/auth-contract-2029.test.mjs",
     "test/community-hub-337.test.mjs",
     "test/community-royal-337.test.mjs",
+    "test/community-royal-tour-337.test.mjs",
+    "test/community-tour-337.test.mjs",
     "test/content-first-2029.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
     "test/gilui-yomi-now-discussion-2029.test.mjs",
     "test/group-sources-now-2029.test.mjs",
     "test/post-document-cdn-cache.test.mjs",
-    "test/public-reading-production-artifact.test.mjs",
-    "test/public-url-continuity-2029.test.mjs",
-    "test/raziel-site-links.test.mjs"
+    "test/public-reading-production-artifact.test.mjs"
    ]
   },
   {
@@ -4302,6 +4313,9 @@
     "els_my_strong_ciphers",
     "fn_method_profile",
     "fn_method_value",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
     "link_identity",
@@ -4415,6 +4429,7 @@
     "test/community-royal-337.test.mjs",
     "test/first-words-2029.test.mjs",
     "test/footer-2029.test.mjs",
+    "test/live-locks-337.test.mjs",
     "test/navigation-symbols-distinct-2029.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
@@ -4422,8 +4437,7 @@
     "test/public-url-continuity-2029.test.mjs",
     "test/raziel-site-links.test.mjs",
     "test/river16-public-2029.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/royal-connected-assets-2029.test.mjs"
    ]
   },
   {
@@ -4457,6 +4471,9 @@
     "els_my_strong_ciphers",
     "fn_method_profile",
     "fn_method_value",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
     "link_identity",
@@ -4567,6 +4584,7 @@
     "צירוף קובץ או סרטון"
    ],
    "tests": [
+    "test/live-locks-337.test.mjs",
     "test/royal-connected-assets-2029.test.mjs"
    ]
   },
@@ -4804,6 +4822,9 @@
     "community_verified_user_ids_v1",
     "fn_method_profile",
     "fn_method_value",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
     "link_identity",
@@ -4848,8 +4869,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -5580,7 +5599,8 @@
     "test/home-first-words-2029.browser.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/unified-performance-2029.browser.mjs"
    ]
   },
   {
@@ -5601,6 +5621,9 @@
     "claim_research_lead",
     "claim_wa_activity_credits",
     "fn_method_profile",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
     "link_visitor_identity",
@@ -5653,6 +5676,9 @@
     "claim_research_lead",
     "claim_wa_activity_credits",
     "fn_method_profile",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "gematria_method_trace",
     "ingest_event",
     "link_visitor_identity",
@@ -5744,6 +5770,7 @@
     "push_subscription_delete_v1",
     "push_subscription_upsert_v1",
     "record_referral",
+    "research_findings_list_v1",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "watch_toggle",
@@ -5787,8 +5814,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "×",
@@ -5926,6 +5951,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "world_gematria_lexical_lookup_v1"
@@ -5964,8 +5990,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "הבא",
@@ -6348,6 +6372,7 @@
    ],
    "buttons": [],
    "tests": [
+    "test/journeys-14a-db-337.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-history-reading-2029.test.mjs",
@@ -6451,6 +6476,9 @@
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
@@ -6804,8 +6832,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "×",
     "אהבתי",
     "אימוג׳ים",
@@ -6908,6 +6934,9 @@
     "fn_redeem_family_invitation",
     "fn_relation_candidate",
     "fn_remove_family_member",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "fn_reverse_family_claim",
     "fn_revoke_family_claim",
     "fn_tarot_sos",
@@ -7069,8 +7098,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -7184,13 +7211,13 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
-    "PublicLibraryContinuity2029Page",
     "Locked",
+    "PublicLibraryContinuity2029Page",
     "Books2029Page"
    ],
    "files": [
-    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
+    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/pages/Books2029Page.jsx"
    ],
    "rpcs": [
@@ -7358,13 +7385,13 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
-    "PublicLibraryContinuity2029Page",
     "Locked",
+    "PublicLibraryContinuity2029Page",
     "Books2029Page"
    ],
    "files": [
-    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
+    "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/pages/Books2029Page.jsx"
    ],
    "rpcs": [
@@ -7670,6 +7697,7 @@
     "test/action-access-337.test.mjs",
     "test/calculator-name-analysis-2029.test.mjs",
     "test/check-site-visual-receipt.test.cjs",
+    "test/cipher-save-reopen-337.browser.mjs",
     "test/community-calculator-continuity-2029.test.mjs",
     "test/dock-more-2029.test.mjs",
     "test/edge-security-probe-20261126.test.mjs",
@@ -7677,8 +7705,7 @@
     "test/els-2029-matrix-profile-switch.test.mjs",
     "test/els-2029-raziel-consumer.test.mjs",
     "test/els-2029-research-bar.test.mjs",
-    "test/els-2029-semantic-surface.test.mjs",
-    "test/els-2029-visual-representation.test.mjs"
+    "test/els-2029-semantic-surface.test.mjs"
    ]
   },
   {
@@ -7722,7 +7749,8 @@
     "fn_number_lookup",
     "fn_zero_scale",
     "notification_prefs_guest_get_v1",
-    "posts_by_number_strict"
+    "posts_by_number_strict",
+    "research_findings_list_v1"
    ],
    "writes": [
     "page_views.insert",
@@ -7736,6 +7764,7 @@
    "tests": [
     "test/footer-2029.test.mjs",
     "test/legacy-routes-served-as-notice-2029.test.mjs",
+    "test/live-locks-337.test.mjs",
     "test/page-action-identity-2029.browser.mjs",
     "test/public-menu-sections-2029.test.mjs",
     "test/public-reading-admin-admission.test.mjs",
@@ -7793,6 +7822,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -7902,6 +7932,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
    ],
@@ -8019,6 +8050,7 @@
     "התחברות לאזור האישי",
     "חזור למופע ולתוצאות המחקר",
     "חזרה לאזור האישי",
+    "יצירת אוסף",
     "ניסיון נוסף",
     "נסו שוב",
     "נתקלתם בתקלה? דווחו כאן ←",
@@ -8095,6 +8127,7 @@
     "התחברות לאזור האישי",
     "חזור למופע ולתוצאות המחקר",
     "חזרה לאזור האישי",
+    "יצירת אוסף",
     "ניסיון נוסף",
     "נסו שוב",
     "נתקלתם בתקלה? דווחו כאן ←",
@@ -8155,6 +8188,9 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
@@ -8330,6 +8366,7 @@
     "notification_prefs_guest_get_v1",
     "posts_by_number_strict",
     "record_referral",
+    "research_findings_list_v1",
     "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1"
@@ -8368,8 +8405,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "×",
     "אהבתי",
     "גלילה ימינה",
@@ -9724,9 +9759,9 @@
     "test/central-shell-alignment-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/elections-world-integrated-preview.browser.mjs",
+    "test/english-methods-337.test.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
-    "test/gematria-clickable-browser-2029.browser.mjs",
-    "test/home-preview-binding-hosted-2029.browser.mjs"
+    "test/gematria-clickable-browser-2029.browser.mjs"
    ]
   },
   "fn_method_value": {
@@ -9751,10 +9786,10 @@
     "test/central-shell-alignment-2029.browser.py",
     "test/central-topbar-menu-completion-2029.browser.py",
     "test/community-message-actions-2029.browser.py",
+    "test/english-methods-337.test.mjs",
     "test/home-loading-admission-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
-    "test/home-source-intent-2029.browser.mjs",
-    "test/personal-replies-community-2029.browser.py"
+    "test/home-source-intent-2029.browser.mjs"
    ]
   },
   "fn_number_lookup": {
@@ -9792,15 +9827,23 @@
    "routes": [
     "/2029",
     "/",
+    "/number/:value",
     "/gallery",
     "/gematria",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
+    "/:slug",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
+    "/2029/journey",
     "/post/:slug",
     "/books",
     "/book/:slug",
@@ -9809,6 +9852,7 @@
     "/היכל",
     "/community/researcher/me",
     "/2029/me/:module",
+    "/community/researcher/:slug",
     "/researcher/:slug",
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
@@ -9824,15 +9868,23 @@
    "routes": [
     "/2029",
     "/",
+    "/number/:value",
     "/gallery",
     "/gematria",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
+    "/:slug",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
+    "/2029/journey",
     "/post/:slug",
     "/books",
     "/book/:slug",
@@ -9841,28 +9893,35 @@
     "/היכל",
     "/community/researcher/me",
     "/2029/me/:module",
+    "/community/researcher/:slug",
     "/researcher/:slug",
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control"
    ],
-   "tests": [
-    "test/action-access-337.test.mjs"
-   ]
+   "tests": []
   },
   "fn_research_path_resume_v1": {
    "routes": [
     "/2029",
     "/",
+    "/number/:value",
     "/gallery",
     "/gematria",
     "/community/calculator",
+    "/codes",
+    "/codes/:slug",
+    "/:slug",
     "/2029/gematria",
     "/2029/gematria/viral",
     "/2029/calculator",
+    "/beit-midrash",
+    "/beit-midrash/:method",
     "/world",
     "/topic/:slug",
     "/research",
+    "/reality",
+    "/2029/journey",
     "/post/:slug",
     "/books",
     "/book/:slug",
@@ -9871,20 +9930,21 @@
     "/היכל",
     "/community/researcher/me",
     "/2029/me/:module",
+    "/community/researcher/:slug",
     "/researcher/:slug",
     "/2029/number/:value",
     "/entity-hub-preview/:type/:key",
     "/2029/control"
    ],
    "tests": [
-    "test/action-access-337.test.mjs",
     "test/admin-home-dock-2029.browser.mjs",
     "test/auth-2029.browser.py",
     "test/community-compact-signed-in-20261101.browser.py",
     "test/community-legacy-claim-2029.browser.py",
     "test/community-message-actions-2029.browser.py",
     "test/community-person-unification-2029.browser.py",
-    "test/community-publish-media-reactions-2029.browser.py"
+    "test/community-publish-media-reactions-2029.browser.py",
+    "test/contact-back-contrast-2029.browser.py"
    ]
   },
   "fn_zero_scale": {
@@ -9969,10 +10029,10 @@
     "test/elections-world-integrated-preview.browser.mjs",
     "test/gallery-source-findings-one-tree-2029.browser.mjs",
     "test/home-preview-binding-hosted-2029.browser.mjs",
+    "test/methods-trace-scanner-337.test.mjs",
     "test/number-root-profile-race-2029.browser.cjs",
     "test/post-one-tree-measures-2029.browser.test.mjs",
-    "test/post-projection-parallel-20261115.test.mjs",
-    "test/public-context-labels-2029.browser.py"
+    "test/post-projection-parallel-20261115.test.mjs"
    ]
   },
   "ingest_event": {
@@ -10355,6 +10415,23 @@
     "*"
    ],
    "tests": []
+  },
+  "research_findings_list_v1": {
+   "routes": [
+    "/2029",
+    "/",
+    "/number/:value",
+    "/gallery",
+    "/world",
+    "/topic/:slug",
+    "/findings",
+    "/heichal",
+    "/היכל",
+    "/2029/number/:value"
+   ],
+   "tests": [
+    "test/community-findings-list-337.test.mjs"
+   ]
   },
   "research_pulse_2029": {
    "routes": [
@@ -10863,6 +10940,7 @@
     "/code"
    ],
    "tests": [
+    "test/cipher-save-reopen-337.browser.mjs",
     "test/els-verify-batch.test.mjs",
     "test/public-reading-full-account-transport.test.mjs"
    ]
@@ -11379,44 +11457,44 @@
   "home": {
    "routes": 2,
    "routesWithAnyTest": 2,
-   "rpcs": 58,
+   "rpcs": 59,
    "tableWrites": 34,
-   "buttonLabels": 142
+   "buttonLabels": 145
   },
   "posts": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 33,
    "tableWrites": 31,
-   "buttonLabels": 127
+   "buttonLabels": 125
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
-   "rpcs": 34,
+   "rpcs": 35,
    "tableWrites": 31,
-   "buttonLabels": 237
+   "buttonLabels": 235
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
-   "rpcs": 51,
+   "rpcs": 52,
    "tableWrites": 33,
-   "buttonLabels": 175
+   "buttonLabels": 169
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 52,
    "tableWrites": 31,
-   "buttonLabels": 161
+   "buttonLabels": 162
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
    "rpcs": 71,
    "tableWrites": 36,
-   "buttonLabels": 110
+   "buttonLabels": 108
   },
   "services": {
    "routes": 9,
@@ -11451,7 +11529,7 @@
    "routesWithAnyTest": 2,
    "rpcs": 23,
    "tableWrites": 6,
-   "buttonLabels": 40
+   "buttonLabels": 42
   },
   "admin": {
    "routes": 1,

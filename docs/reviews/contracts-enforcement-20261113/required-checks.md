@@ -43,6 +43,7 @@ can replace it with `gh run list --workflow <file> --json databaseId,conclusion,
 | `els-browser-1` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | one third of native scenarios + companion browser file (scope full) | internal child; advisory |
 | `els-browser-2` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | one third of native scenarios + companion browser file (scope full) | internal child; advisory |
 | `els-browser-3` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | one third of native scenarios + companion browser file (scope full) | internal child; advisory |
+| `els-cipher-save` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | cipher save, refresh, exact reopen and privacy on the built public site (scope full) | internal child; advisory |
 | `els-browser-frame` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 15 | the native scenarios that mount the real shared frame (scope frame) | internal child; advisory |
 | `els-scope` | els-core-compatibility-gate.yml | paths (81) | **yes** | dispatch | 5 | seconds: full, frame or core from the change | internal child; advisory |
 | `public-core` | g4-public-core-gate.yml | paths (36) | **yes** | dispatch | 10 min | 5-9 min | aggregator candidate |
