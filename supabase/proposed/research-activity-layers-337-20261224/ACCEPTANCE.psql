@@ -4,7 +4,8 @@ begin;
 with a as materialized (select public.research_findings_v1() j), p as materialized (select public.fn_ti_activity_pulse2029(24) j),
 -- bound: per public profile, every record whose source a visitor may open; findings can only be fewer
 bound as materialized (
-  with who as (select c.id, c.slug, lower(btrim(x)) as nm from public.contributors c, lateral unnest(array[c.display_name,'contributor:'||c.slug]||coalesce(c.wa_names,'{}')) x where nullif(btrim(x),'') is not null),
+  with who as (select c.id, c.slug, lower(btrim(x)) as nm from public.contributors c, lateral unnest(array[c.display_name,'contributor:'||c.slug]||coalesce(c.wa_names,'{}')) x where nullif(btrim(x),'') is not null
+    and c.slug in (select r->>'slug' from a, jsonb_array_elements(j->'researchers') r)),   -- only those the answer names
   rec as (
     select cu.contributor_id as id, case when cu.contributor_id is null then lower(btrim(o.contributor)) end as nm, count(*) as n from public.fn_research_open_findings_v1() o
       join public.channel_updates cu on cu.id::text = substring(split_part(coalesce(o.source_ref,''),'#',1) from '^channel_updates:(.+)$')

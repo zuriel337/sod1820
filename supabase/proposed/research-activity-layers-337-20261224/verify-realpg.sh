@@ -16,12 +16,12 @@ create table events(ts timestamptz,surface text,event_type text,session_id text,
 create table crawl_daily(day date,bot text,bucket text,hits int,blocked boolean);
 create table research_contributions(id uuid default gen_random_uuid(),origin text,intent text,research_state text,target_type text,target_id text,title text,gematria_claim jsonb,graph_node_id uuid,thread_hidden_at timestamptz,status text,created_at timestamptz default now(),deleted_at timestamptz,parent_id uuid,body text,author_contributor_id uuid,author_user_id uuid,author_name text);
 create table posts(id serial,slug text,title text,tags text[],created_at timestamptz default now(),date timestamptz default now(),source text,home_hidden boolean);
-create table els_records(id uuid primary key default gen_random_uuid(),status text,visibility text,home_hidden boolean,created_at timestamptz default now(),author_name text,corpus_id text,term_norm text,skip_distance int,start_index int,primary_number int,anchor_numbers int[]);
+create table els_records(id uuid primary key default gen_random_uuid(),title text default 'כותרת הצופן',status text,visibility text,home_hidden boolean,created_at timestamptz default now(),author_name text,corpus_id text,term_norm text,skip_distance int,start_index int,primary_number int,anchor_numbers int[]);
 create table gallery_images(id uuid default gen_random_uuid(),image_url text,published smallint,min_tier smallint,curator_hidden boolean,wp_gallery_id int default 1);
-create table edges(from_node uuid,to_node uuid);
+create table edges(from_node uuid,to_node uuid,relation_type text default 'contains');
 create table page_views(kind text); create table search_log(created_at timestamptz default now()); create table traffic_history(source text,granularity text,views bigint);
-create table topic_cards_public(id int);
-create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz,channel text default 'torat-haremez');
+create table topic_cards_public(id int,slug text,node_id uuid);
+create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz,channel text default 'torat-haremez',image_url text);
 create table channel_update_group_proof(update_id uuid,held_at timestamptz);
 create table contributors(id uuid default gen_random_uuid(),slug text,display_name text,wa_names text[],active boolean default true,merged_into uuid,locked boolean,building boolean,dossier_settings jsonb);
 create table gematria_words(id uuid primary key default gen_random_uuid(),phrase text,ragil int,created_at timestamptz default now(),is_verified boolean default true,is_published boolean default true,is_encrypted boolean default false,source text,public_trend_approved boolean default false,node_id uuid,all_values int[],other_method text,visibility_tier smallint default 3,notes text);
@@ -123,6 +123,34 @@ Q -c "update research_objects set status='approved' where status='candidate'"
 is "$(J "" "j->>'awaiting_research'")" 1 'within ten minutes the stored answer is served'
 Q -c "update contributors set dossier_settings='{\"visibility\":\"private\"}' where slug='bet'"
 is "$(J "" "(select string_agg(r->>'slug',',') from jsonb_array_elements(j->'researchers') r)")" aleph 'a profile that turns private leaves the stored answer at once'
+# --- the list reads the same core (file 04): the same findings, the same states, each evidence with its own
+Q -c "update research_objects set status='candidate' where statement='שלום  =  376'; delete from analytics_cache; update contributors set dossier_settings='{}' where slug='bet'"
+if (cd "$D" && sed 's/fn_research_finding_state_v1/fn_missing_state/g' 04-findings-list.sql | Q -f - >/dev/null 2>&1); then is applied refused 'gate'; else is refused refused 'the list does not apply without the core'; fi
+run 04-findings-list.sql
+is "$(Q -c "select bool_and((l->>'findings')=(t->>'findings') and jsonb_array_length(l->'items')=(t->>'findings')::int and l->'next'='null'::jsonb
+   and (select count(*) from jsonb_array_elements(l->'items') i where i->>'state'='approved')=(t->'stages'->>'research')::int and (select count(*) from jsonb_array_elements(l->'items') i where i->>'state'='partly')=(t->>'partly_approved')::int
+   and (select count(*) from jsonb_array_elements(l->'items') i where i->>'state'='awaiting')=(t->>'awaiting_research')::int and (select count(*) from jsonb_array_elements(l->'items') i where i->>'state'='none')=(t->>'no_review')::int
+   and (select count(*) from jsonb_array_elements(l->'items') i, jsonb_array_elements(i->'evidence'))=(t->>'records')::int and (select count(*) from jsonb_array_elements(l->'items') i, jsonb_array_elements(i->'evidence') e where e->>'state'='awaiting')=(t->'evidence'->>'awaiting')::int
+   and (select count(*) from jsonb_array_elements(l->'items') i where (i->>'calc')::boolean)=(t->'stages'->>'calc')::int and (select count(*) from jsonb_array_elements(l->'items') i where i->>'tree' is not null)=(t->'stages'->>'tree')::int)||' '||count(*)
+   from (select research_findings_list_v1(v,40) l, research_findings_v1('number',v::text) t from unnest(array[1,72,358,376,500,501,502,710]) v) x")" 'true 8' 'list and totals agree on every number: findings, four states, records, each evidence, calculation and tree'
+is "$(Q -c "select concat_ws(' ',i->>'state',i->>'text',jsonb_array_length(i->'researchers'),(select string_agg((e->>'source')||':'||(e->>'state'),',' order by e->>'source',e->>'state') from jsonb_array_elements(i->'evidence') e)) from (select research_findings_list_v1(376)->'items'->0 i) x")" 'partly שלום = 376 2 research:approved,research:awaiting,words:approved' 'one finding, two researchers, three evidences: the waiting one stays waiting'
+is "$(Q -c "with recursive p as (select 1 n, research_findings_list_v1(358,2) j union all select n+1, research_findings_list_v1(358,2,j->>'next') from p where j->>'next' is not null and n<9) select count(distinct i->>'key')||' '||count(*)||' '||max(n) from p, jsonb_array_elements(j->'items') i")" '6 6 3' 'pages: every finding once, none lost, and it ends'
+is "$(Q -c "select count(*) from (values (research_findings_list_v1(null)),(research_findings_list_v1(0)),(research_findings_list_v1(-5)),(research_findings_list_v1(358,5,'x')),(research_findings_list_v1(358,5,'2026-13-99|'||md5('a')))) v(x) where x is null")|$(Q -c "select jsonb_array_length(research_findings_list_v1(358,9999)->'items')||(research_findings_list_v1(999999)->>'findings')")" '5|60' 'malformed questions answer nothing; an unknown number is an empty list'
+is "$(Q -c "select (replace(research_findings_list_v1(358,40)::text,'של חוקר נסתר','') ~ 'hidden|חוקר נסתר|פרטי|אישי|נדחה|נמחק|מוסתר|חסום')")" f 'nothing private, personal, rejected, hidden or deleted, and no private profile, by slug or by name'
+Q -c "update channel_updates set image_url='https://x/a.jpg' where id='00000000-0000-0000-0000-000000000001'"
+M() { Q -c "select concat_ws(' ',coalesce(i->>'image','-'),coalesce(e->'origin'->>'id','-')) from (select research_findings_list_v1(376)->'items'->0 i) x, jsonb_array_elements(i->'evidence') e where e->>'source'='research' and e->>'state'='approved'"; }
+m1=$(M); Q -c "update channel_updates set status='private' where id='00000000-0000-0000-0000-000000000001'"; m2=$(M); Q -c "update channel_updates set status='live',image_url='storage-object:1' where id='00000000-0000-0000-0000-000000000001'"; m3=$(M)
+is "$m1|$m2|$m3" 'https://x/a.jpg 00000000-0000-0000-0000-000000000001|- -|- 00000000-0000-0000-0000-000000000001' 'a picture and a message id are given only when the message is open; a stored file reference never leaves'
+is "$(Q -c "select has_function_privilege('anon','research_findings_list_v1(integer,integer,text)','execute')::text||has_function_privilege('anon','fn_research_finding_records_v1(integer)','execute')::text||(select bool_or(a.grantee=0) from pg_proc p, aclexplode(p.proacl) a where p.proname='research_findings_list_v1')::text")" truefalsefalse 'one proposed grant, none to PUBLIC, and the core stays closed'
+is "$(Q -c "set role anon; select jsonb_array_length(research_findings_list_v1(358)->'items')")" 6 'a visitor reads the list without reading any table'
+is "$(Q -c "begin; insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,created_at) values
+ ('fact',E'צלצלו 052-000-0000 או 0500000000, @972500000000 @123456789012345 a.b@example.com https://chat.whatsapp.com/AbC1 · 160+105+120+105=490 · 1820','376','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#z','approved','public',now()),
+ ('fact','מספר השטר 100-3-00184 = 377','377','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#y','approved','public',now());
+ select (l::text !~ '0520000000|052-000|05000|97250|123456789|example.com|whatsapp')||' '||(l::text like '%160+105+120+105=490 · 1820%')||' '||(l->>'findings')||' '||(l::text ~ 'פרט קשר')||' '||(research_findings_list_v1(377)::text like '%100-3-00184%') from (select research_findings_list_v1(376,40) l) x; rollback")" 'true true 2 true true' 'contact details in a wording are never shown; sums, serial numbers and the count stay as they are'
+is "$(cd "$D" && Q -f ACCEPTANCE-04.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE-04.psql")" 8/8 'the acceptance file of the list passes'
+run 04-findings-list.rollback.sql
+is "$(Q -c "select to_regprocedure('research_findings_list_v1(integer,integer,text)') is null and to_regprocedure('fn_research_finding_records_v1(integer)') is not null")" t 'the list leaves alone; the core stays'
+Q -c "update channel_updates set image_url=null; update contributors set dossier_settings='{\"visibility\":\"private\"}' where slug='bet'; update research_objects set status='approved' where status='candidate'; delete from analytics_cache"
 # --- one new finding through its whole life (number 611, read live: a number is not stored). records findings | intake calc research tree promo | sources
 Q -c "update contributors set dossier_settings='{}' where slug='bet'"
 F() { Q -c "select (j->>'records')||' '||(j->>'findings')||' | '||(s->>'intake')||(s->>'calc')||(s->>'research')||(s->>'tree')||(s->>'promo')||' | '||(j->'sources'->>'research')||(j->'sources'->>'words')||(j->'sources'->>'ciphers')||(j->'sources'->>'contributions') from (select j, j->'stages' s from (select research_findings_v1('number','611') j) y) x"; }
@@ -204,6 +232,14 @@ do $x$ declare f text; g text; t text; begin
  end loop; end $x$;
 X
 is "$(Q -c "select string_agg(j->>'findings',' ') from (values (topic_probe_f1('number','613')),(topic_probe_f2('number','613')),(topic_probe_f1f2('number','613')),(research_findings_v1('number','613'))) v(j)")" '1 2 2 5' 'topics through the one tree: one and two findings, two together and not three, and the total does not move'
+# --- the count by topic, in the one answer
+Q -c "insert into topic_cards_public values (1,'t1','00000000-0000-0000-0000-0000000000f1'),(2,'t2','00000000-0000-0000-0000-0000000000f2'),(3,'t3',null); update edges set from_node='00000000-0000-0000-0000-0000000000f1',to_node='00000000-0000-0000-0000-0000000000e1' where to_node='00000000-0000-0000-0000-0000000000f1'; update edges set from_node='00000000-0000-0000-0000-0000000000f2',to_node='00000000-0000-0000-0000-0000000000e2' where to_node='00000000-0000-0000-0000-0000000000f2'; insert into edges values ('00000000-0000-0000-0000-0000000000f2','00000000-0000-0000-0000-0000000000e1','contains'),('00000000-0000-0000-0000-0000000000f1','00000000-0000-0000-0000-0000000000e2','candidate_link')"
+T() { Q -c "select (j->>'findings')||' '||coalesce((select string_agg((t->>'slug')||':'||(t->>'findings')||':'||(t->>'research'),',') from jsonb_array_elements(j->'by_topic') t),'-') from (select research_findings_v1() j) x"; }
+total=$(J "" "j->>'findings'")
+is "$(T)" "$total t2:2:2,t1:1:1" 'by topic: a finding under two topics is one in each, a link written twice is one, another kind of link does not count, and the total does not move'
+Q -c "delete from topic_cards_public where slug='t2'"
+is "$(T)" "$total t1:1:1" 'a topic that stops being public leaves the stored answer at once'
+Q -c "delete from topic_cards_public"
 Q -c "drop function topic_probe_f1(text,text); drop function topic_probe_f2(text,text); drop function topic_probe_f1f2(text,text); delete from research_objects where value=613; delete from analytics_cache where producer='research_findings_v1'"
 Q -c "delete from analytics_cache where producer='research_findings_v1'"
 is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'partly')=(x->>'partly_approved') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
