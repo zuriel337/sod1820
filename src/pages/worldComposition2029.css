@@ -296,7 +296,7 @@
 
 /* Canonical public activity: one factual status vocabulary over existing World readers. */
 .sod29-root.surface-world .sod29-world-public-updates { min-width: 0; }
-.sod29-root.surface-world .sod29-world-update-filters { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+.sod29-root.surface-world .sod29-world-update-filters { display: flex; flex-wrap: wrap; justify-content: safe center; gap: 7px; margin-bottom: 12px; }
 .sod29-root.surface-world .sod29-world-update-filters button {
   min-height: 40px; border: 1px solid var(--s29-line); border-radius: 999px; padding: 8px 13px;
   background: var(--s29-panel); color: var(--s29-ink); font: 600 13px/1 var(--s29-font-ui); cursor: pointer;

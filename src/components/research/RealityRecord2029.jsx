@@ -17,6 +17,13 @@ import { ordinaryClick } from "./RealityHallParts2029.jsx";
 
 const NUMBERS_SHOWN = 14;
 
+// מילה קצרה הצמודה למשוואה ("כמו", "מסתתר") ממורכזת יחד איתה. משפט רגיל נשאר מיושר לימין.
+const besideSum = (lines, at) => {
+  if (lines[at].text.trim().length > 18) return false;
+  const near = (step) => { let i = at + step; while (lines[i] && !lines[i].text) i += step; return lines[i]?.value != null; };
+  return near(-1) || near(1);
+};
+
 /** קורא במכה אחת את הרישומים של כל התיעודים שעל המסך */
 export function useRecords2029(docs) {
   const [read, setRead] = useState("");
@@ -112,7 +119,7 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
       </header>
       {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {list(thread)}</p>}
       {record.lines.length ? (
-        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value == null ? undefined : "is-sum"}>{words(line.text, line.value != null)}</p>))}</div>
+        <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(record.lines, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
       ) : row && <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>}
       {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
       {!row ? <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : (
