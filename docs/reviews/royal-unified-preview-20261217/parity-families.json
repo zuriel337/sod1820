@@ -347,7 +347,7 @@
     "/books",
     "/books/:slug",
     "/book/:slug",
-    "/book/:slug/:part"
+    "/book/:slug/*"
    ],
    "probes": [
     {
