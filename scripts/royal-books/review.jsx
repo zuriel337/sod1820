@@ -13,7 +13,7 @@ import { isAhavatEntrance } from "../../src/data/ahavatParts2029.js";
 const AhavatEntrance = lazy(() => import("../../src/pages/AhavatEntrance2029Page.jsx")), Books = lazy(() => import("../../src/pages/RoyalBooks2029Page.jsx")), Stages = lazy(() => import("./stages/Stages.jsx")), SiteMap = lazy(() => import("../../src/pages/PublicServices2029Page.jsx"));
 const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx")), HallRoom = lazy(() => import("./hall/HallRoom.jsx"));
 const STUDIES = { "books-royal-walk": Walk, "books-royal-models": Models, "books-royal-index": Index, "books-royal-gates": Gates, "books-royal-world": World };
-const home = window.location.pathname, FIRST = "/books";
+const home = window.location.pathname, FIRST = "/heichal?lab=methods";
 // The review runs the site's own addresses. A file has one address of its own, so the address of the site travels in `?at=`: /book/ahavat-torah/noach
 // is …/index.html?at=/book/ahavat-torah/noach. A study of the workshop keeps its `?surface=`. A frame that refuses history writes keeps a list in memory.
 const outer = path => (path.startsWith(home) ? path : `${home}?at=${encodeURIComponent(path)}`);
@@ -31,6 +31,11 @@ function SiteRouter({ children }) {
   }, []);
   return <Router location={now.location} navigationType={now.action} navigator={navigator}>{children}</Router>;
 }
+// The review has no database, and without the switches of the site every wing reads as closed. These are the switches as they stood on the live site
+// (site_flags, read 24.12.2026), so the menu here says open and closed as the site says it.
+const SWITCHES = { lock_heichal: false, lock_books: false, lock_els: false, lock_world: false, lock_number: false, lock_number_reading: false, lock_name_reading: false, lock_cross: true, lock_raziel_site: true, lock_raziel_voice: true, lock_life_journey: true, lock_context_actions: true, lock_context_tools: true };
+{ const real = window.fetch.bind(window), rows = Object.entries(SWITCHES).map(([key, enabled]) => ({ key, enabled, mode: "all", message: null, updated_at: "2026-12-24T00:00:00Z" }));
+  window.fetch = (input, init) => (/\/rest\/v1\/site_flags/.test(typeof input === "string" ? input : input?.url || "") ? Promise.resolve(new Response(JSON.stringify(rows), { status: 200, headers: { "content-type": "application/json" } })) : real(input, init)); }
 // A published review is served from a folder and may refuse history writes; the data stays beside the page.
 if (import.meta.env.PROD) {
   const real = window.fetch.bind(window);
@@ -55,6 +60,7 @@ function Rooms() {
   if (Study) return <Suspense fallback={null}><Study {...{ light, setLight: setThemePreset, search }} /></Suspense>;
   return <><Suspense fallback={null}><Routes><Route path="/heichal" element={<HallRoom />} /><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
     {!study.current && /^\/books?(\/ahavat-torah)?$/.test(pathname) && <Link className="rw-back" to="/heichal?lab=methods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7H19M5 12H19M5 17H13" /></svg>שיטות המחקר</Link>}
+    {!study.current && pathname === "/heichal" && !search.includes("lab=") && <Link className="rw-back" to="/books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H11V19H5ZM13 5H19V19H13Z" /></svg>הספרים</Link>}
     {study.current && <Link className="rw-back" to={`${home}${study.current}`} state={{ returned: true }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>חזרה אל {HERE[surfaceOf(study.current)]}</Link>}</>;
 }
 createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><SiteRouter><ResearchProvider><Rooms /></ResearchProvider></SiteRouter></AuthProvider></StrictMode>);

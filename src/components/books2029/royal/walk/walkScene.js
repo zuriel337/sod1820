@@ -25,7 +25,7 @@ const COATS = [[126, 34, 48], [30, 92, 74], [92, 48, 132], [150, 88, 26], null, 
 /** `bodies` ([id, make][]) opens another room behind the same gate: the hall, the gate, and then the bodies at once, without the way of the book. */
 export function createWalk(host, { light, calm, start = 0, room, onRest, onMove, bodies }) {
   const own = !!bodies, AT = own ? 2 : 6; let list = bodies || EXHIBITS; const END = AT + list.length;
-  const lamp = LAMPS[light], air = airOf(light), open6 = { ...air, uHole: { value: new THREE.Vector3() } }, dawn = { value: new THREE.Vector3() }, wide = host.clientWidth / host.clientHeight > .9, G = wide ? GATES.wide : GATES.tall, still = { gone: false };
+  const lamp = LAMPS[light], air = airOf(light), open6 = { ...air, uHole: { value: new THREE.Vector3() } }, dawn = { value: new THREE.Vector3() }, wide = host.clientWidth / host.clientHeight > (own ? 1.2 : .9), G = wide ? GATES.wide : GATES.tall, still = { gone: false };
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "low-power" }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75)); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(new THREE.Color().setRGB(...air.uFog.value.toArray(), THREE.LinearSRGBColorSpace)); host.append(renderer.domElement);
   const scene = new THREE.Scene(), fov = wide ? 45 : 60, camera = new THREE.PerspectiveCamera(fov, 1, .02, 140);
   const FLOOR = wide ? -3 : -2.4, DEEP = wide ? 40 : 46, half = G.w * G.metre / 2, high = G.h * G.metre, baseY = FLOOR + (G.h - G.base) * G.metre, eye = baseY + (wide ? 1.75 : 1.9);

@@ -148,5 +148,7 @@
 .en-line29{display:flex;align-items:center;gap:4px;width:min(100%,420px)}.en-line29 ol{flex:1;display:flex;gap:4px}.en-line29 li{flex:1}.en-line29 li{height:4px;border-radius:2px;background:color-mix(in srgb,var(--g-line) 60%,transparent);position:relative}.en-line29 li[data-on]{background:var(--g-gold)}.en-line29 li[aria-current]{height:8px;margin-block:-2px}
 .hm .en-line29>button{width:44px;height:44px;display:grid;place-items:center}.hm .en-line29>button:disabled{opacity:.35}.en-line29 svg{width:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .hm .en-quiet{min-height:44px;text-decoration:underline;text-underline-offset:6px;color:var(--g-soft)}
+/* on a phone the question stands on the first screen, under the picture */
+@media(max-width:899px){.en:not([data-live]) .en-stage{aspect-ratio:auto;height:min(24svh,260px)}.en:not([data-live]){gap:8px}}
 @media(min-width:900px){.en{grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:28px}.en-stage{grid-area:1/2;aspect-ratio:1320/860;max-height:none;width:100%;margin:0}.en-say{grid-area:1/1}}
 @media(prefers-reduced-motion:reduce){.en-stage img{transition:none}}
