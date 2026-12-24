@@ -41,7 +41,7 @@ const model = findingsModel(await readFindings("number", 358));   // "all" · "n
 | חוקר | מוכן, לפרופיל ציבורי | |
 | מקור | המונים מוחזרים בכל תשובה | סינון לפי מקור: תנאי אחד בקורא |
 | תקופה | היום, השבוע והחודש מוחזרים | טווח חופשי: תנאי אחד בקורא |
-| טופיק | המקום בעץ נשמר לכל ממצא (`nodes`) | סינון לפי קשר בעץ האחד: תנאי אחד בקורא. ראו למטה |
+| טופיק | מוכן: `model.byTopic`, בתוך התשובה הכללית | |
 | ספר | לא מוכן | הממצאים שמקורם בספר עוד אינם ציבוריים |
 
 - שילוב של מקור, תקופה וחוקר יחד נבדק על עותק זמני של הפונקציה במסד מבודד, והסכומים נשארו עקביים.
@@ -58,27 +58,33 @@ const model = findingsModel(await readFindings("number", 358));   // "all" · "n
 - אנשים וסוכנים באותה שורה רק עם החלוקה. שכבה שהיא `null` אינה מוצגת.
 - מספר החוקרים שעסקו במספר, בביטוי או בנושא בא רק מ־`entity_collective_count` (חבילה 7). `researchers` כאן עונה על שאלה אחרת: כמה ממצאים הביא כל חוקר.
 
-## שורת ההיתר, רק אחרי אישור
-
-ב־`public-reading-deploy/transport.js`, לצד ההיתרים הקיימים. לא נכתבה ולא נבדקה בקובץ:
+## רשימת ממצאים של מספר
 
 ```js
-if (rpc === "research_findings_v1" && !url.search) {
-  const body = await jsonBody(req), keys = Object.keys(body).sort().join(",");
-  const ok = keys === "p_ref,p_scope" && ((body.p_scope === "all" && body.p_ref === null)
-    || (body.p_scope === "number" && /^[1-9]\d{0,9}$/.test(body.p_ref)) || (body.p_scope === "researcher" && /^[^\s/?#]{1,120}$/u.test(body.p_ref)));
-  return ok ? readFetch(req) : denied();
-}
-if (rpc === "community_rhythm_v1" && !url.search) {
-  const body = await jsonBody(req);
-  return Object.keys(body).join(",") === "p_after" && /^\d{4}-\d\d-\d\d$/.test(body.p_after) ? readFetch(req) : denied();
-}
+const { readFindingsList, findingsListModel } = await import("../../lib/research/researchMetrics2029.js");
+const page = findingsListModel(await readFindingsList(1237, { limit: 12 }));   // העמוד הבא: { limit: 12, after: page.next }
 ```
 
-## צעד המעבר, בחיבור הראשון
+- לכל ממצא: `key` (הזהות), `state` ו־`label` (מצב אחד מארבעה), `calc`, `tree`, `published`, `sources`, `researchers`, ו־`evidence`: כל הראיות, כל אחת עם `state` משלה.
+- `page.findings` הוא אותו מספר כמו `readFindings("number", n)`. מסך אינו סופר את הפריטים שקיבל.
+- תמונה וקישור להודעה ניתנים רק כשההודעה פתוחה לכל מבקר. שם חוקר ניתן רק מפרופיל ציבורי.
+- עמוד שסותר את הראיות שבתוכו נפסל כולו (`null`).
 
-המודול מחכה כאן כי אף מסך עוד לא טוען אותו, ושני הקבצים המשותפים שהמעבר דורש מוחזקים כרגע בסשנים אחרים (24.12.2026). ב־PR שמחבר את המסך הראשון:
+**הבדלים מהטיוטה של ענף הקהילה, לבעל הענף:** השדות `value`, `media`, `research`, `research_n`, `records_n` ו־`hinted` הוחלפו ב־`state`, `image` ו־`evidence[]`. `communityMetricsAdapter2029.js` בודק ש"אושרו + ממתינים + ללא החלטה" הם הסך, ולכן ידחה תשובה שיש בה "אושר חלקית". צריך להוסיף שם את `partly`.
 
-1. `git mv` של `client/researchMetrics2029.js` אל `src/lib/research/`, ושלושת הייבואים הופכים ל־`../supabase.js`, `../researchPulse2029.js` ו־`./discoveryCenter2029.js`. גם הייבוא ב־`test/research-metrics-2029.test.mjs` מתעדכן.
-2. אם ה־SQL עוד לא הועבר ל־`supabase/migrations`, מוסיפים ל־`supabase/proposed/APPLY-BEFORE-DEPLOY.json` את שתי הרשומות שב־`client/deploy-order-entries.json`.
-3. המסך מייבא את המודול באותו PR, ולכן אין צורך לרשום אותו כקובץ לא מחובר.
+## החיבור: `client/connect.patch`
+
+טלאי אחד, נבנה ונבדק מעל main `cc6b33b52e`. הוא לא הוחל, כי סשן העולם כותב עכשיו ב־`World2029Page.jsx`, ב־`Topic2029Page.jsx`, ב־`transport.js` וב־`APPLY-BEFORE-DEPLOY.json`.
+
+| מה | איפה |
+|---|---|
+| המודול עובר ל־`src/lib/research/`, ושורה משותפת אחת `FindingsLine2029`, בטעינה עצלה | חדש |
+| שורת סך הממצאים | העולם, תצוגת "ממצאים" |
+| "ממצאים שקושרו לטופיק" | דף הטופיק, מעל הממצאים דרך המספר |
+| ממצאי החוקר | דף הכותב הציבורי |
+| ממצאי המספר | דף המספר, ליד הסטטיסטיקה הקיימת |
+| חדר המפקדה | "ניהול תוכן" במרכז הניהול, נטען בלחיצה |
+| התווית "ממתין לעיבוד" למנהל, במקום קוד המצב | `WorldEvidence2029.jsx` |
+| שלוש שורות היתר, ורשומות סדר הפריסה | `transport.js`, `APPLY-BEFORE-DEPLOY.json` |
+
+הקהילה והכיכר מתחברות אצל בעל הענף, ב־`useMetrics`, ולכן אינן בטלאי. בלי תשובה מהשרת השורה אינה מצוירת, ולכן מותר לפרוס את הקוד לפני ה־SQL.
