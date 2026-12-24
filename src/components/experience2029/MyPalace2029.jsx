@@ -27,7 +27,7 @@ function Choices({ label, field, value, items }) {
   return <div className="sod29-palace-group" role="group" aria-label={label}>
     <strong className="sod29-palace-label">{label}</strong>
     <div className="sod29-palace-options">
-      {items.map(([id,name]) => <button key={id} type="button" className="r29-btn sod29-palace-option"
+      {items.map(([id,name]) => <button data-action-id="display.choice" key={id} type="button" className="r29-btn sod29-palace-option"
         aria-pressed={value === id} onClick={() => setDisplayPreference(field, id)}>{name}</button>)}
     </div>
   </div>;
@@ -50,14 +50,14 @@ export default function MyPalace2029({ railPinned, onPinRail }) {
     <div className="sod29-palace-group" role="group" aria-label="תאורה">
       <strong className="sod29-palace-label">תאורה</strong>
       <div className="sod29-palace-options is-three">
-        {LIGHTS.map((item) => <button key={item.id} type="button" className="r29-btn sod29-palace-option" aria-pressed={light === item.id}
+        {LIGHTS.map((item) => <button data-action-id="display.light" key={item.id} type="button" className="r29-btn sod29-palace-option" aria-pressed={light === item.id}
           data-palace-light={item.id} onClick={() => setThemePreset(item.id)}><i aria-hidden="true" /><span>{item.label}</span></button>)}
       </div>
     </div>
     <div className="sod29-palace-group" role="group" aria-label="חוויה">
       <strong className="sod29-palace-label">חוויה</strong>
       <div className="sod29-palace-options">
-        {EXPERIENCE_MODES.map((id) => <button key={id} type="button" className="r29-btn sod29-palace-option" aria-pressed={experience === id}
+        {EXPERIENCE_MODES.map((id) => <button data-action-id="display.experience" key={id} type="button" className="r29-btn sod29-palace-option" aria-pressed={experience === id}
           data-palace-experience={id} onClick={() => setExperienceMode(id)}>
           <NavigationIcon2029 name={EXPERIENCES[id].icon} size={18} /><span>{EXPERIENCES[id].label}</span>
         </button>)}
@@ -67,26 +67,26 @@ export default function MyPalace2029({ railPinned, onPinRail }) {
     <Choices label="גודל טקסט" field="text" value={prefs.text} items={SIZES} />
     <div className="sod29-palace-group" role="group" aria-label="נגישות">
       <strong className="sod29-palace-label">נגישות</strong>
-      {ACCESS.map(([id,label]) => <button className="pa29-switch" key={id} type="button" role="switch"
+      {ACCESS.map(([id,label]) => <button data-action-id="display.access" className="pa29-switch" key={id} type="button" role="switch"
         aria-checked={prefs[id]} onClick={() => setDisplayPreference(id, !prefs[id])}>
         {label}<i aria-hidden="true" />
       </button>)}
       <small className="sod29-palace-hint pa29-system-motion">המכשיר מוגדר להפחתת תנועה.</small>
     </div>
     <details>
-      <summary>הגדרות מתקדמות</summary>
+      <summary data-action-id="display.advanced">הגדרות מתקדמות</summary>
       <Choices label="פריסה" field="layout" value={prefs.reading ? null : prefs.layout} items={LAYOUTS} />
       {prefs.reading && <p className="sod29-palace-hint">מצב קריאה פעיל. בחירת פריסה אחרת תסיים את הקריאה.</p>}
       <div className="sod29-palace-group">
-        <button className="pa29-switch" type="button" role="switch" aria-checked={prefs.pinned}
+        <button data-action-id="display.topbar" className="pa29-switch" type="button" role="switch" aria-checked={prefs.pinned}
           onClick={() => setDisplayPreference("pinned", !prefs.pinned)}>הצמדת הסרגל העליון בנייד<i aria-hidden="true" /></button>
-        <button className="pa29-switch" type="button" role="switch" aria-checked={railPinned}
+        <button data-action-id="display.rail" className="pa29-switch" type="button" role="switch" aria-checked={railPinned}
           onClick={onPinRail}>הצמדת תפריט הניווט במחשב<i aria-hidden="true" /></button>
       </div>
     <div className="sod29-palace-group" role="group" aria-label="מיקום הכתר">
       <strong className="sod29-palace-label">מיקום הכתר</strong>
       <div className="sod29-palace-options is-three">
-        {["מרכז בכניסה","ימין","מרכז"].map((label,i)=><button className="r29-btn sod29-palace-option" key={label} type="button" aria-pressed={placement===i+1} onClick={()=>setCrownPlacement(i+1)}>{label}</button>)}
+        {["מרכז בכניסה","ימין","מרכז"].map((label,i)=><button data-action-id="display.crown" className="r29-btn sod29-palace-option" key={label} type="button" aria-pressed={placement===i+1} onClick={()=>setCrownPlacement(i+1)}>{label}</button>)}
       </div>
       <small className="sod29-palace-hint">במצב ״מרכז בכניסה״ הכתר עובר לימין כשמתחילים לחקור.</small>
     </div>
@@ -95,8 +95,8 @@ export default function MyPalace2029({ railPinned, onPinRail }) {
       <small className="sod29-palace-hint">הגדרות הנגישות והחיסכון בנתונים קודמות לבחירת האיכות.</small>
     </details>
     <div className="pa29-preference-footer">
-      <button type="button" onClick={restore}>איפוס התצוגה והנגישות</button>
-      <Link to="/contact">פנייה בנושא נגישות</Link>
+      <button data-action-id="display.reset" type="button" onClick={restore}>איפוס התצוגה והנגישות</button>
+      <Link data-action-id="display.contact" to="/contact">פנייה בנושא נגישות</Link>
     </div>
     <p role="status" className="sod29-palace-note">{reset ? "ברירות המחדל שוחזרו" : "הבחירות נשמרות במכשיר הזה"}</p>
   </section>;

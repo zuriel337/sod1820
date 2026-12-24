@@ -68,7 +68,7 @@ function StatePanel({ title, children, icon = "help", alert = false }) {
 function ReadBoundary({ state, retry, missing, empty, children }) {
   if (state.status === "loading") return <div className="continuity-loading" role="status" aria-live="polite"><span aria-hidden="true" />טוען את התוכן…</div>;
   if (state.status === "failed") return <StatePanel title="התוכן לא נטען" alert>
-    <p>לא הצלחנו להשלים את הקריאה. אפשר לנסות שוב.</p><button type="button" className="continuity-action" onClick={retry}>ניסיון נוסף</button>
+    <p>לא הצלחנו להשלים את הקריאה. אפשר לנסות שוב.</p><button data-action-id="continuity.retry" type="button" className="continuity-action" onClick={retry}>ניסיון נוסף</button>
   </StatePanel>;
   if (state.status === "not-found") return <StatePanel title="הפריט לא נמצא"><p>{missing || "אין פריט ציבורי זמין בכתובת הזאת."}</p></StatePanel>;
   if (state.status === "empty") return <StatePanel title="אין פריטים להצגה"><p>{empty || "אין כרגע פריטים ציבוריים באוסף הזה."}</p></StatePanel>;
@@ -84,9 +84,9 @@ function withPage(location, page) {
 function Pager({ page, hasMore, location }) {
   if (page <= 1 && !hasMore) return null;
   return <nav className="continuity-pager" aria-label="דפדוף באוסף">
-    {page > 1 ? <Link className="continuity-action" to={withPage(location, page - 1)}>לעמוד הקודם</Link> : <span />}
+    {page > 1 ? <Link data-action-id="continuity.previous" className="continuity-action" to={withPage(location, page - 1)}>לעמוד הקודם</Link> : <span />}
     <span className="continuity-page-label">עמוד <bdi>{page}</bdi></span>
-    {hasMore ? <Link className="continuity-action" to={withPage(location, page + 1)}>לעמוד הבא</Link> : <span />}
+    {hasMore ? <Link data-action-id="continuity.next" className="continuity-action" to={withPage(location, page + 1)}>לעמוד הבא</Link> : <span />}
   </nav>;
 }
 
@@ -135,7 +135,7 @@ function OrGeulaContent() {
   // #1448: the browser keeps the server's decision. A held item (no source title) stays readable and out of search.
   return <ContentPlane kind="or-geula" title={item && !item.seoHeld ? item.title : "אור הגאולה"} path={path} state={state.status} noindex={Boolean(item?.seoHeld)}
     description={occurrenceId === null ? "סרטונים, תמונות ומסרים מתוך ערוץ אור הגאולה, עם המקור והקרדיט שלהם." : item?.seoDescription || "פריט מתוך ערוץ אור הגאולה"}>
-    {occurrenceId !== null ? <Link className="continuity-back" to={collectionHref}>לאוסף אור הגאולה</Link> : null}
+    {occurrenceId !== null ? <Link data-action-id="geula.back" className="continuity-back" to={collectionHref}>לאוסף אור הגאולה</Link> : null}
     <ReadBoundary state={state} retry={retry} missing="הפריט המבוקש אינו זמין לציבור באור הגאולה." empty="אין כרגע פריטים ציבוריים בעמוד הזה של אור הגאולה.">
       {item ? <article className="continuity-source" data-source-ref={item.sourceRef} data-occurrence-ref={item.occurrenceRef}>
         <div className="continuity-source-byline"><span>{item.sourceLabel}</span><SourceDate value={item.at} /></div>
@@ -147,7 +147,7 @@ function OrGeulaContent() {
           <div><dt>מקור</dt><dd>{item.credit || item.sourceLabel}</dd></div>
           {item.speaker ? <div><dt>דובר</dt><dd>{item.speaker}</dd></div> : null}
         </dl>
-        <Link className="continuity-action" to={publicOrGeulaOccurrenceHref2029(item.id, location)}>קישור לפריט הזה</Link>
+        <Link data-action-id="geula.link" className="continuity-action" to={publicOrGeulaOccurrenceHref2029(item.id, location)}>קישור לפריט הזה</Link>
         {orGeulaShareUrl(item) ? <section className="continuity-share" aria-label={orGeulaHasVideo(item) ? "שיתוף הסרטון" : "שיתוף הפריט"} data-share-target={item.href}>
           <h2>{orGeulaHasVideo(item) ? "שיתוף הסרטון" : "שיתוף הפריט"}</h2>
           <ShareActions force type={orGeulaHasVideo(item) ? "video" : "or-geula"} url={orGeulaShareUrl(item)} title={item.title} entityId={item.id}
@@ -155,7 +155,7 @@ function OrGeulaContent() {
         </section> : null}
       </article> : <ul className="continuity-source-grid">
         {(state.items || []).map(source => <li key={source.id} data-source-ref={source.sourceRef}>
-          <Link className="continuity-source-card" to={publicOrGeulaOccurrenceHref2029(source.id, location)}>
+          <Link data-action-id="geula.open" className="continuity-source-card" to={publicOrGeulaOccurrenceHref2029(source.id, location)}>
             <div className="continuity-source-cover">
               {source.posterHref || source.mediaKind === "image" && source.mediaHref
                 ? <img src={source.posterHref || source.mediaHref} alt="" loading="lazy" />
@@ -198,11 +198,11 @@ function PeopleContent() {
     }}>
       <label htmlFor="continuity-people-search">שם או תחום</label>
       <div><input id="continuity-people-search" type="search" maxLength={120} value={draft} onChange={event => setDraft(event.target.value)} placeholder="חיפוש בכתבים ובחוקרים" />
-        <button className="continuity-action" type="submit">חיפוש</button></div>
+        <button data-action-id="people.search" className="continuity-action" type="submit">חיפוש</button></div>
     </form>
     <ReadBoundary state={currentState} retry={retry} empty="אין כרגע דפי כתבים או חוקרים פתוחים לציבור.">
       {visible.length ? <ul className="continuity-people-grid">{visible.map(person => <li key={person.slug}>
-        <Link to={person.href} className="continuity-person-card">
+        <Link data-action-id="people.open" to={person.href} className="continuity-person-card">
           {person.avatar ? <img src={person.avatar} alt="" loading="lazy" className="continuity-person-avatar" />
             : <span aria-hidden="true" className="continuity-person-avatar is-placeholder"><NavigationIcon2029 name="personal" /></span>}
           <div><h2>{person.displayName}</h2><p>{person.role}</p><span className="continuity-card-open">לדף הציבורי ←</span></div>
@@ -242,7 +242,7 @@ function CommentsContent() {
     <ReadBoundary state={state} retry={retry} missing="לא נמצא פוסט ציבורי מתאים לקישור לתגובות.">
       <StatePanel title={state.post ? state.post.title : "קריאת תגובות מתוך הפוסט"} icon="posts">
         <p>אפשר לקרוא את התגובות באזור התגובות של כל פוסט. אינדקס התגובות הכללי אינו פתוח כעת.</p>
-        <div className="continuity-actions">{state.post ? <Link className="continuity-action is-primary" to={state.post.href}>לתגובות בפוסט</Link> : null}
+        <div className="continuity-actions">{state.post ? <Link data-action-id="comments.post" className="continuity-action is-primary" to={state.post.href}>לתגובות בפוסט</Link> : null}
           <Link className="continuity-action" to="/post">בחירת פוסט</Link></div>
       </StatePanel>
       <div className="continuity-related"><h2>שיחת הקהילה</h2><p>לשיחה המשותפת ולארכיון הצ׳אט יש עמוד משלהם.</p><Link className="continuity-action" to="/community/chat">לשיחת הקהילה</Link></div>
@@ -256,10 +256,10 @@ function ContactContent() {
     <div className="continuity-contact">
       <span className="continuity-contact-symbol" aria-hidden="true"><NavigationIcon2029 name="conversation" /></span>
       <h2>נשמח לשמוע מכם</h2><p>פתחו את טופס הפנייה ובחרו את סוג ההודעה.</p>
-      <button className="continuity-action is-primary" type="button" onClick={() => openIssueReport()}>פתיחת טופס פנייה</button>
+      <button data-action-id="contact.form" className="continuity-action is-primary" type="button" onClick={() => openIssueReport()}>פתיחת טופס פנייה</button>
       <p className="continuity-note">לפניות בנושא פרטיות ומחיקת מידע:</p>
-      <a className="continuity-email" href="mailto:zyz997@gmail.com" dir="ltr">zyz997@gmail.com</a>
-      <Link className="continuity-back" to="/privacy">מדיניות הפרטיות</Link>
+      <a data-action-id="contact.email" className="continuity-email" href="mailto:zyz997@gmail.com" dir="ltr">zyz997@gmail.com</a>
+      <Link data-action-id="contact.privacy" className="continuity-back" to="/privacy">מדיניות הפרטיות</Link>
     </div>
   </ContentPlane>;
 }

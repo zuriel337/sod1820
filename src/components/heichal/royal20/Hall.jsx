@@ -29,7 +29,7 @@ function Detail({r,run}){
  return <div className="info21">
  <div className={'art21 wing21-'+wingOf(r).id} aria-hidden="true"><Motif r={r}/></div>
  <p>{open?.summary||r.summary}</p>
- {open&&<Link className="enter21" to={open.to}>{open.cta}<span>←</span></Link>}
+ {open&&<Link data-action-id="hall.enter" className="enter21" to={open.to}>{open.cta}<span>←</span></Link>}
  {r.action&&(labOpen(r.id)||!activityFor(r.id))&&<button className="enter21" onClick={()=>run(r.action)}>{r.cta}<span>←</span></button>}
  {!OWNER_HALL&&also[r.id]&&<Link className="also21" to={also[r.id].to}>{also[r.id].cta} ←</Link>}
  <h2>{r.id==='automatic'?'מסלולי חקירה בתכנון':r.id==='families'?'משפחות המקור':future?'בתכנון':r.id==='intelligence'?'כלים בתכנון':'תחומי מחקר'}</h2>
@@ -41,7 +41,7 @@ function Detail({r,run}){
 function Portals(){
  const location=useLocation()
  return ( <section className="portals21" aria-label="ארבעת אגפי ההיכל">
- {wings.map(w=><Link key={w.id} data-wing={w.id} to={wingHref(w,hallBase(location.pathname))} state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} className={'wing21-'+w.id}>
+ {wings.map(w=><Link data-action-id="hall.wing" key={w.id} data-wing={w.id} to={wingHref(w,hallBase(location.pathname))} state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} className={'wing21-'+w.id}>
  <span className="arch21"><span className="skylight21"/><i>✦</i><span className="medal21">{emblem(w.icon)}</span></span>
  <b>{w.title}</b><small>{{labs:"אותיות, גת״ם והצלבות",sources:"תנ״ך, ספר יצירה ומחקרי צבי",tools:"בונה שיטות ובינה בפיתוח",personal:"מסעות, אטלס ואוספים"}[w.id]}</small></Link>)}
  </section>
@@ -73,23 +73,23 @@ export default function Hall({go,openWorkspace}){
  }
  const found=clean(query)?findRooms(query):null
  const list=found||wing?.items
- const row=r=><button key={r.id} className="line21" data-state={roomStatus(r)} data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}</b>{stamp(r)}<span>‹</span></button>
+ const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-state={roomStatus(r)} data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}</b>{stamp(r)}<span>‹</span></button>
  return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body">
- {wing?<div className="crumb21"><button onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&<><span aria-hidden="true">‹</span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
- {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1>{stamp(room)}<Detail r={room} run={run}/><button className="return21" onClick={()=>select(wing)}>חזרה אל {wing.title}</button></section>:<>
+ {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&<><span aria-hidden="true">‹</span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
+ {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1>{stamp(room)}<Detail r={room} run={run}/><button data-action-id="hall.return" className="return21" onClick={()=>select(wing)}>חזרה אל {wing.title}</button></section>:<>
  <h1>{wing?wing.title:'היכל המחקר'}</h1>
  {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
- <label className="find21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="חיפוש בהיכל" type="search" placeholder="חיפוש בכל אגפי ההיכל" value={query} onInput={e=>search(e.currentTarget.value)}/></label>
+ <label className="find21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input data-action-id="hall.search" aria-label="חיפוש בהיכל" type="search" placeholder="חיפוש בכל אגפי ההיכל" value={query} onInput={e=>search(e.currentTarget.value)}/></label>
  {list?<section className="rooms21">
  {found?<small role="status">{found.length?'תוצאות מכל האגפים · '+found.length:'לא נמצאו חדרים מתאימים'}</small>:null}
  {list.map(row)}
  {OWNER_HALL&&!found&&wing.id==='sources'&&<button className="return21" onClick={()=>run('gates')}>פתיחת שערי הספרים</button>}
- <button className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
+ <button data-action-id="hall.all" className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
  </section>:<>
  <Portals/>
  <div className="divider21">✧</div>
- <div className="continued21">{base==="/heichal"&&isAdmin&&<button onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button onClick={()=>run('journey')}>המסע שלי</button><button onClick={()=>go('/')}>דף הבית</button></div>
+ <div className="continued21">{base==="/heichal"&&isAdmin&&<button data-action-id="hall.workspace" onClick={()=>go("/heichal?workspace=research",{state})}>סביבת המחקר</button>}<button data-action-id="hall.journey" onClick={()=>run('journey')}>המסע שלי</button><button data-action-id="hall.home" onClick={()=>go('/')}>דף הבית</button></div>
 
  </>}
  </>}
