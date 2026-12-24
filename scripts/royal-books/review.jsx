@@ -54,6 +54,7 @@ function Rooms() {
   if (old) return null;
   if (Study) return <Suspense fallback={null}><Study {...{ light, setLight: setThemePreset, search }} /></Suspense>;
   return <><Suspense fallback={null}><Routes><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
+    {!study.current && /^\/books?(\/ahavat-torah)?$/.test(pathname) && <Link className="rw-back" to={`${home}?surface=books-royal-methods`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7H19M5 12H19M5 17H13" /></svg>שיטות המחקר</Link>}
     {study.current && <Link className="rw-back" to={`${home}${study.current}`} state={{ returned: true }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>חזרה אל {HERE[surfaceOf(study.current)]}</Link>}</>;
 }
 createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><SiteRouter><ResearchProvider><Rooms /></ResearchProvider></SiteRouter></AuthProvider></StrictMode>);
