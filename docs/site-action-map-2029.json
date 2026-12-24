@@ -7117,11 +7117,13 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
+    "RoyalBooks2029Page",
     "PublicLibraryContinuity2029Page",
     "Locked",
     "Books2029Page"
    ],
    "files": [
+    "src/pages/RoyalBooks2029Page.jsx",
     "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
     "src/pages/Books2029Page.jsx"
@@ -7218,8 +7220,14 @@
     "יציאה ממסך מלא",
     "כלי מחקר",
     "כן, נקה הקשר",
+    "להראות",
+    "לחפש",
     "לכל הגילויים",
     "למטריצת המקור",
+    "לנסות שוב",
+    "לספור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
     "מלח",
@@ -7247,17 +7255,12 @@
     "עצור סריקה",
     "עצור תנועה",
     "פינוי ושמירה",
-    "פעולות לציר הנבחר",
-    "פתח",
-    "צפה בצופן",
-    "צפיפות סביב אותיות הציר והממצאים המאומתים",
-    "רגיל",
-    "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות"
+    "פעולות לציר הנבחר"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
     "test/ahavat-book-prototype-2029.test.mjs",
+    "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
@@ -7266,8 +7269,7 @@
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs",
-    "test/els-home-card-2029.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -7288,11 +7290,13 @@
    "role": "guest+member+admin-actions",
    "guards": [],
    "components": [
+    "RoyalBooks2029Page",
     "PublicLibraryContinuity2029Page",
     "Locked",
     "Books2029Page"
    ],
    "files": [
+    "src/pages/RoyalBooks2029Page.jsx",
     "src/pages/PublicLibraryContinuity2029Page.jsx",
     "src/components/MaintenanceLock.jsx",
     "src/pages/Books2029Page.jsx"
@@ -7389,8 +7393,14 @@
     "יציאה ממסך מלא",
     "כלי מחקר",
     "כן, נקה הקשר",
+    "להראות",
+    "לחפש",
     "לכל הגילויים",
     "למטריצת המקור",
+    "לנסות שוב",
+    "לספור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "מופעים, צבע ופעולות",
     "מחק טיוטה",
     "מלח",
@@ -7418,17 +7428,12 @@
     "עצור סריקה",
     "עצור תנועה",
     "פינוי ושמירה",
-    "פעולות לציר הנבחר",
-    "פתח",
-    "צפה בצופן",
-    "צפיפות סביב אותיות הציר והממצאים המאומתים",
-    "רגיל",
-    "רוצים ממצאים מחוברים? עברו להצלבה",
-    "שורות הבאות"
+    "פעולות לציר הנבחר"
    ],
    "tests": [
     "test/action-access-337.test.mjs",
     "test/ahavat-book-prototype-2029.test.mjs",
+    "test/ahavat-royal-museum-2029.test.mjs",
     "test/ahavat-torah-reader-units-2029.browser.test.mjs",
     "test/book-research-summary-2029-contract.test.mjs",
     "test/books-unified-reader-2029.test.mjs",
@@ -7437,8 +7442,168 @@
     "test/dock-more-2029.test.mjs",
     "test/els-2029-classic-faithful-port.test.mjs",
     "test/els-2029-matrix-profile-switch.test.mjs",
-    "test/els-2029-raziel-consumer.test.mjs",
-    "test/els-home-card-2029.test.mjs"
+    "test/els-2029-raziel-consumer.test.mjs"
+   ]
+  },
+  {
+   "path": "/book/:slug/:part",
+   "section": "books",
+   "role": "guest+member+admin-actions",
+   "guards": [],
+   "components": [
+    "RoyalBooks2029Page",
+    "PublicLibraryContinuity2029Page",
+    "Locked",
+    "Books2029Page"
+   ],
+   "files": [
+    "src/pages/RoyalBooks2029Page.jsx",
+    "src/pages/PublicLibraryContinuity2029Page.jsx",
+    "src/components/MaintenanceLock.jsx",
+    "src/pages/Books2029Page.jsx"
+   ],
+   "rpcs": [
+    "add_contribution",
+    "admin_research_feed",
+    "ai_signal",
+    "award_share_credit",
+    "claim_daily_credit",
+    "claim_my_founding_grants",
+    "claim_research_lead",
+    "claim_wa_activity_credits",
+    "community_claimed_contributors",
+    "community_feed_page_v2",
+    "community_reply_counts",
+    "community_thread_updates",
+    "community_verified_user_ids_v1",
+    "delete_my_els_matrix",
+    "els_my_strong_ciphers",
+    "fn_method_profile",
+    "fn_method_value",
+    "fn_research_path_append_v1",
+    "fn_research_path_fork_v1",
+    "fn_research_path_resume_v1",
+    "gematria_method_trace",
+    "ingest_event",
+    "link_identity",
+    "link_visitor_identity",
+    "log_search_2029",
+    "moderate_els_matrix",
+    "notification_prefs_guest_get_v1",
+    "record_referral",
+    "rename_my_els_matrix",
+    "request_els_library_review",
+    "research_pulse_2029",
+    "research_state_apply_ops_v1",
+    "research_state_snapshot_v1",
+    "save_els_matrix",
+    "save_els_matrix_anon",
+    "self_publish_matrix",
+    "set_els_quality",
+    "update_els_matrix"
+   ],
+   "writes": [
+    "page_views.insert",
+    "subscribers.insert",
+    "user_activity.insert",
+    "user_notes.upsert",
+    "users.update"
+   ],
+   "buttons": [
+    "631",
+    "78",
+    "×",
+    "בדוק את המופעים שנבחרו",
+    "בדוק עוד עד 4 מופעים",
+    "בטל שינוי",
+    "גודל משטח המחקר",
+    "גרירה או חיצי המקלדת",
+    "הבחירות",
+    "הגדל חלון",
+    "הגדלת תמונת השיתוף",
+    "הדגש פסוק",
+    "הדגש פסוק במטריצה",
+    "הוסף את המופע המדויק המוצג כרגע לתיק המחקר שלך",
+    "הוסף למחקר",
+    "הוסף ניקוד מנתוני התורה; בשאר התנ״ך האותיות נשארות ללא ניקוד",
+    "הורד את טבלת הפרשה",
+    "הורד את שתי קריאות המקור",
+    "הכן זוגות לחיפוש",
+    "המשך לסרוק צורות",
+    "המשך עם פייבל",
+    "העתק קישור",
+    "הצג את פסוק תחילת הציר",
+    "הצלבה בין צירים",
+    "הקטן חלון",
+    "הרחב עם Fable",
+    "השהה סריקה",
+    "התאם מטריצה למסך",
+    "התחברו או הירשמו לחיפוש מתקדם",
+    "חזור להגדרות החיפוש האחרון",
+    "חזור לחיפוש",
+    "חזור למופע ולתוצאות המחקר",
+    "חזור לממצא המדורג",
+    "חידוש הטעינה",
+    "חלון החיפוש",
+    "חפש את הבחירה כציר",
+    "חפש במטריצה",
+    "חפש הצלבה",
+    "חפש מילה",
+    "חפש מילה מסוימת",
+    "טען צפנים נוספים",
+    "יציאה ממסך מלא",
+    "כלי מחקר",
+    "כן, נקה הקשר",
+    "להראות",
+    "לחפש",
+    "לכל הגילויים",
+    "למטריצת המקור",
+    "לנסות שוב",
+    "לספור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
+    "מופעים, צבע ופעולות",
+    "מחק טיוטה",
+    "מלח",
+    "מלך ישראל",
+    "מסך מלא",
+    "מקור הממצא הנבחר",
+    "ניסיון טעינה נוסף",
+    "ניקוד במטריצה",
+    "נסה שוב",
+    "נסה שוב הצלבה",
+    "נפתלי בנט",
+    "נקה סימונים",
+    "סגור גילוי",
+    "סגור כלי מטריצה",
+    "סגור — בהכנה",
+    "סגירה",
+    "סימון הציר הראשי",
+    "סימון חופשי",
+    "סנכרון מחדש ושמירה",
+    "סרוק לאורך הציר הנבחר",
+    "עבור",
+    "עוד אפשרויות תצוגה",
+    "עמודות ימינה",
+    "עמודות שמאלה",
+    "עצור סריקה",
+    "עצור תנועה",
+    "פינוי ושמירה",
+    "פעולות לציר הנבחר"
+   ],
+   "tests": [
+    "test/action-access-337.test.mjs",
+    "test/ahavat-book-prototype-2029.test.mjs",
+    "test/ahavat-royal-museum-2029.test.mjs",
+    "test/ahavat-torah-reader-units-2029.browser.test.mjs",
+    "test/book-research-summary-2029-contract.test.mjs",
+    "test/books-unified-reader-2029.test.mjs",
+    "test/calculator-name-analysis-2029.test.mjs",
+    "test/community-calculator-continuity-2029.test.mjs",
+    "test/dock-more-2029.test.mjs",
+    "test/els-2029-classic-faithful-port.test.mjs",
+    "test/els-2029-matrix-profile-switch.test.mjs",
+    "test/els-2029-raziel-consumer.test.mjs"
    ]
   },
   {
@@ -8700,6 +8865,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -8759,6 +8925,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -8839,6 +9006,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/findings",
     "/heichal",
@@ -8909,6 +9077,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -8995,6 +9164,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9058,6 +9228,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9114,6 +9285,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9180,6 +9352,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9228,6 +9401,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9264,6 +9438,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9384,6 +9559,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9444,6 +9620,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9506,6 +9683,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9602,6 +9780,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/heichal",
     "/היכל",
     "/2029/number/:value"
@@ -9632,6 +9811,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -9693,6 +9873,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9725,6 +9906,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9755,6 +9937,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9849,6 +10032,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9928,6 +10112,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -9991,6 +10176,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -10058,6 +10244,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -10138,6 +10325,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/findings",
     "/heichal",
@@ -10232,6 +10420,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -10263,6 +10452,7 @@
     "/community/chat",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/2029/number/:value",
     "/admin"
@@ -10316,6 +10506,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -10377,6 +10568,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/heichal",
     "/היכל",
@@ -10577,6 +10769,7 @@
     "/research",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code",
     "/2029/number/:value"
    ],
@@ -10678,6 +10871,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10691,6 +10885,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10703,6 +10898,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10718,6 +10914,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10731,6 +10928,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10745,6 +10943,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10758,6 +10957,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": []
@@ -10768,6 +10968,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -10781,6 +10982,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": []
@@ -10791,6 +10993,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
+    "/book/:slug/:part",
     "/code"
    ],
    "tests": [
@@ -11317,11 +11520,11 @@
    "buttonLabels": 240
   },
   "books": {
-   "routes": 5,
-   "routesWithAnyTest": 4,
+   "routes": 6,
+   "routesWithAnyTest": 5,
    "rpcs": 38,
    "tableWrites": 5,
-   "buttonLabels": 164
+   "buttonLabels": 244
   },
   "auth": {
    "routes": 2,

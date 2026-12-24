@@ -20,8 +20,8 @@ export default function RoyalTower2029({ room, marks, at, parasha, go, calm }) {
     <div className="arb29-aside">
       <p>{rings ? `כל טבעת היא פרשה, ורוחבה הוא מספר המופעים של ${label(marks.subject)} בה.` : rest ? `${number(marks.at.length)} אבנים: ${courses} נדבכים של 26, ועוד ${rest}.` : `${number(marks.at.length)} אבנים הן בדיוק ${courses} נדבכים של 26, כמניין השם.`}{each}</p>
       <div className="arb29-switch" role="group" aria-label="סידור האבנים">
-        <button type="button" aria-pressed={!rings} onClick={() => setRings(false)}>כ״ו בנדבך</button>
-        <button type="button" aria-pressed={rings} onClick={() => setRings(true)}>טבעת לפרשה</button>
+        <button type="button" className="r29-btn" aria-pressed={!rings} onClick={() => setRings(false)}>כ״ו בנדבך</button>
+        <button type="button" className="r29-btn" aria-pressed={rings} onClick={() => setRings(true)}>טבעת לפרשה</button>
       </div>
     </div>
   </div>;

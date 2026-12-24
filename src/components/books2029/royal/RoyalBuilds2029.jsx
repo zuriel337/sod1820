@@ -46,10 +46,10 @@ export default function RoyalBuilds2029({ room, detail, go, calm, onSource }) {
   const open = item => go({ detail: item.id, ...(item.at ? { at: room.starts[verseIndex(room, item.at)] } : {}) });
   return <div className="arb29-builds">
     <p className="arb29-lead">המחבר מעמיד על 1,820 עשרות בניינים. אלה אותן 1,820 אבנים בכל פעם, והן מסתדרות לפי הבניין שבחרתם.</p>
-    <div className="arb29-build-list" role="group" aria-label="בניינים">{AHAVAT_BUILDS.map(item => <button type="button" key={item.id} aria-pressed={item.id === id} onClick={() => open(item)}>{item.title}</button>)}</div>
+    <div className="arb29-build-list" role="group" aria-label="בניינים">{AHAVAT_BUILDS.map(item => <button type="button" className="r29-btn" key={item.id} aria-pressed={item.id === id} onClick={() => open(item)}>{item.title}</button>)}</div>
     <div className="arb29-build-now" aria-live="polite"><h3 className="arb29-display">{build.title}</h3><p>{build.text}</p><p><b>{CHECK[build.check]}.</b> {build.proof}</p>{build.control && <p className="arb29-note"><b>מבחן ביקורת.</b> {build.control}</p>}</div>
     <canvas ref={canvas} role="img" aria-label={`1,820 אבנים: ${build.parts.map(part => `${part.label} ${part.value}`).join(", ")}`} />
-    <div className="arb29-actions"><button type="button" onClick={() => onSource(build.page)}>הבניין בספר</button></div>
+    <div className="arb29-actions"><button type="button" className="r29-btn" onClick={() => onSource(build.page)}>הבניין בספר</button></div>
     <h3>עוד טענות של המחבר שנבדקו בטקסט</h3>
     <ul className="arb29-claims">{AHAVAT_TEXT_CLAIMS.map(item => <li key={item.id}><button type="button" onClick={() => go({ at: room.starts[verseIndex(room, item.at)] })}>{item.title}</button><p>{item.text}</p></li>)}</ul>
   </div>;

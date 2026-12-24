@@ -54,10 +54,10 @@ export default function RoyalGate2029({ picture, at, alt, onBook, beside, childr
         <h2 ref={words} tabIndex={-1} className="arb29-display">{here.title}</h2>
         <p aria-live="polite">{state === "fault" ? "הדפדפן הזה לא פתח תלת־ממד. המילים והדרך נשארות כאן." : here.text}</p>
         <div className="arb29-actions">
-          {here.to && <Link className="arg29-main" to={`${AHAVAT_MUSEUM_PATH}?${here.to}`}>להיכנס למחקר</Link>}
-          {stop === 4 && location.pathname !== AHAVAT_BOOK_PATH && <Link className="arg29-main" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link>}
-          {here.act && <button type="button" className={here.to || (stop === 4 && location.pathname !== AHAVAT_BOOK_PATH) ? undefined : "is-main"} onClick={() => go(stop + 1)}>{here.act}</button>}
-          {here.apart && state !== "fault" && <button type="button" aria-pressed={apart} onClick={() => setApart(!apart)}>{apart ? "להחזיר למקום" : here.apart}</button>}
+          {here.to && <Link className="r29-btn is-primary arg29-main" to={`${AHAVAT_MUSEUM_PATH}?${here.to}`}>להיכנס למחקר</Link>}
+          {stop === 4 && location.pathname !== AHAVAT_BOOK_PATH && <Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link>}
+          {here.act && <button type="button" className={here.to || (stop === 4 && location.pathname !== AHAVAT_BOOK_PATH) ? "r29-btn" : "r29-btn is-primary"} onClick={() => go(stop + 1)}>{here.act}</button>}
+          {here.apart && state !== "fault" && <button type="button" className="r29-btn" aria-pressed={apart} onClick={() => setApart(!apart)}>{apart ? "להחזיר למקום" : here.apart}</button>}
         </div>
         <nav className="arg29-line" aria-label="תחנות המעבר"><button type="button" aria-label="לתחנה הקודמת" disabled={!stop} onClick={() => go(stop - 1)}><Turn back /></button>
           <ol>{PLACES.map(([name, n], i) => { const end = PLACES[i + 1]?.[1] ?? STOPS.length; return <li key={name} style={{ "--steps": end - n }}><button type="button" aria-current={place === i ? "step" : undefined} onClick={() => go(n)}><i aria-hidden="true">{Array.from({ length: end - n }, (_, k) => <u key={k} data-on={stop >= n + k || undefined} />)}</i>{name}</button></li>; })}</ol>

@@ -49,13 +49,13 @@ export default function RoyalProof2029({ room, subject, parasha, go, yissachar, 
         {[[90, -1, "הסכום שלו דורש", wants.byLetter], [430, 1, load === "printed" ? "מה שנדפס" : "מה שבטקסט", pan]].map(([x, side, name, value]) => { return <g className="pan" key={x} data-level={level || undefined} style={{ transform: `translateY(${(side * 170 * Math.sin(a * Math.PI / 180)).toFixed(1)}px)` }}><path d={`M${x} 56L${x - 56} 132H${x + 56}Z`} /><path className="dish" d={`M${x - 64} 132H${x + 64}Q${x} 176 ${x - 64} 132Z`} /><text x={x} y="122">{number(value)}</text><text className="small" x={x} y="196">{name}</text></g>; })}</svg>
       <div aria-live="polite"><h3><span className="arb29-display">{form}</span> בפרשת {p.name}: {title}</h3>
         <p>{text}</p>
-        <div className="arb29-switch" role="group" aria-label="מה לשים על המאזניים"><button type="button" aria-pressed={load === "printed"} onClick={() => setLoad("printed")}>בספר {number(cell.printed)}</button><button type="button" aria-pressed={load === "text"} onClick={() => setLoad("text")}>בטקסט {number(cell.text)}</button></div>
+        <div className="arb29-switch" role="group" aria-label="מה לשים על המאזניים"><button type="button" className="r29-btn" aria-pressed={load === "printed"} onClick={() => setLoad("printed")}>בספר {number(cell.printed)}</button><button type="button" className="r29-btn" aria-pressed={load === "text"} onClick={() => setLoad("text")}>בטקסט {number(cell.text)}</button></div>
         <p>{level ? "המאזניים מתיישרות." : `יש הפרש של ${number(Math.abs(pan - wants.byLetter))}.`} סיכום {form} עד סוף {BOOKS[p.book]} הוא {number(wants.printedTotal)}, ובניכוי שאר התאים נשארים לתא הזה {number(wants.byLetter)}. {wants.byParasha === wants.byLetter ? "גם סך אותיות הפרשה דורש אותו מספר." : `סך אותיות הפרשה דורש ${number(wants.byParasha)}.`}</p>
-        <button type="button" onClick={() => onSource(pageOf(form))}>לראות את התא בספר</button></div>
+        <button type="button" className="r29-btn" onClick={() => onSource(pageOf(form))}>לראות את התא בספר</button></div>
     </section>
     <details className="arb29-megillot"><summary>חמש המגילות על אותו שולחן, עמ׳ 42–43</summary>
       <p className="arb29-note">המחבר ספר גם את אותיות המגילות. מתוך 130 שורות, 114 זהות לטקסט. בחמישה מקומות הסכומים שלו עצמו מגלים טעות סדר.</p>
       <ul className="arb29-rows">{MEGILLOT_PRINT_ERRORS.map(item => <li key={`${item.megillah}${item.form}`}><b>{NAMES[item.megillah]}, {item.form}</b> <span>נדפס {number(item.printed)}, בטקסט {number(item.text)}. {item.why}</span></li>)}</ul>
-      <button type="button" onClick={() => onSource(42)}>הלוחות בספר</button></details>
+      <button type="button" className="r29-btn" onClick={() => onSource(42)}>הלוחות בספר</button></details>
   </div>;
 }

@@ -24,14 +24,14 @@ export default function RoyalHall2029({ room, marks, at, go, calm }) {
   useEffect(() => { scene.current?.select(index); }, [index, state]);
   useEffect(() => { scene.current?.view(plan, inside); }, [plan, inside, state]);
   if (state === "ask" || state === "failed") return <div className="arb29-ask"><p>{state === "ask" ? "החלל התלת־ממדי כבד למכשיר הזה. אפשר לפתוח אותו, או להישאר במגדל הרגיל שמציג את אותן אבנים." : "החלל התלת־ממדי לא נפתח בדפדפן הזה. המגדל הרגיל מציג את אותן אבנים."}</p>
-    <button type="button" onClick={() => setState("opening")}>{state === "ask" ? "לפתוח בכל זאת" : "לנסות שוב"}</button><button type="button" onClick={() => go({ lens: "tower" })}>למגדל הרגיל</button></div>;
+    <button type="button" className="r29-btn" onClick={() => setState("opening")}>{state === "ask" ? "לפתוח בכל זאת" : "לנסות שוב"}</button><button type="button" className="r29-btn" onClick={() => go({ lens: "tower" })}>למגדל הרגיל</button></div>;
   return <div className="arb29-hall">
     <div className="arb29-hall-view" ref={host} role="img" aria-label={`${number(marks.at.length)} אבנים בחלל תלת־ממדי. את הבחירה אפשר לשנות גם בגולל שלמעלה`} aria-busy={state !== "ready"} />
     {state !== "ready" && <p className="arb29-wait" role="status">בונים את החלל…</p>}
     <div className="arb29-aside">
       <p>{NOTES[plan]}{marks.per > 1 ? ` כל אבן עומדת במקום ${marks.per} מופעים.` : ""} {inside ? "אתם עומדים בפנים, מול האבן שבחרתם." : "גוררים כדי להקיף, ולוחצים על אבן כדי לבחור."}</p>
-      <div className="arb29-switch" role="group" aria-label="סידור האבנים">{PLANS.map(([id, title]) => <button type="button" key={id} aria-pressed={plan === id} onClick={() => setPlan(id)}>{title}</button>)}</div>
-      <div className="arb29-switch" role="group" aria-label="מקום העמידה"><button type="button" aria-pressed={!inside} onClick={() => setInside(false)}>מבחוץ</button><button type="button" aria-pressed={inside} onClick={() => setInside(true)}>להיכנס פנימה</button></div>
+      <div className="arb29-switch" role="group" aria-label="סידור האבנים">{PLANS.map(([id, title]) => <button type="button" className="r29-btn" key={id} aria-pressed={plan === id} onClick={() => setPlan(id)}>{title}</button>)}</div>
+      <div className="arb29-switch" role="group" aria-label="מקום העמידה"><button type="button" className="r29-btn" aria-pressed={!inside} onClick={() => setInside(false)}>מבחוץ</button><button type="button" className="r29-btn" aria-pressed={inside} onClick={() => setInside(true)}>להיכנס פנימה</button></div>
     </div>
   </div>;
 }

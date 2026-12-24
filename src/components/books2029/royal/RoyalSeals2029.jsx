@@ -17,7 +17,7 @@ export default function RoyalSeals2029({ room, parasha, subject, go }) {
         <p>{best.form} באה כאן {number(best.count)} פעמים, ולפי התורה כולה היו צפויות {number(Math.round(best.expected))}. {strong ? "הסטייה גדולה בהרבה ממה שמקרה היה נותן." : "ההבדל קטן, ויכול להיות גם מקרי."}</p>
         {best.z > 0 && <p>מה שמרים אותה: {words.map(([word, n]) => `${word} (${n})`).join(", ")}.</p>}
         <p className="arb29-note">זו תכונה של לשון הפרשה ולא רמז: שמות ומילות מפתח שחוזרים מרימים את אותיותיהם. נבדקו {number(1512)} תאים, ולכן רק סטייה מעל 4.2 סטיות תקן נחשבת כאן גדולה.</p>
-        <div className="arb29-quick" role="group" aria-label="האותיות הבולטות">{[...ranked.slice(0, 4), ...ranked.slice(-2)].map(cell => <button type="button" key={cell.form} aria-pressed={cell.form === best.form} onClick={() => go({ subject: cell.form })}>{cell.form} {cell.z > 0 ? "יותר" : "פחות"}</button>)}</div></div>
+        <div className="arb29-quick" role="group" aria-label="האותיות הבולטות">{[...ranked.slice(0, 4), ...ranked.slice(-2)].map(cell => <button type="button" className="r29-btn" key={cell.form} aria-pressed={cell.form === best.form} onClick={() => go({ subject: cell.form })}>{cell.form} {cell.z > 0 ? "יותר" : "פחות"}</button>)}</div></div>
     </div>
     <ul className="arb29-seal-wall">{seals.map((cells, p) => <li key={room.parashot[p].name}><button type="button" aria-pressed={p === parasha} data-book={room.parashot[p].book + 1} onClick={() => { const lead = [...cells].sort((a, b) => b.z - a.z)[0].form; go({ at: room.starts[room.parashot[p].from], subject: lead }); }}><svg viewBox="-44 -44 88 88" aria-hidden="true"><path d={outline(cells, 22, 20)} /></svg><span>{room.parashot[p].name}</span></button></li>)}</ul>
   </div>;

@@ -51,10 +51,12 @@ function toAddress(state, { pathname, search, hash }) {
 
 export default function AhavatRoyalBook2029Page() {
   const location = useLocation(), navigate = useNavigate(), { search } = location, [room, setRoom] = useState(null), [failed, setFailed] = useState(false), [state, setState] = useState(() => fromAddress(search)), [leaf, setLeaf] = useState(null);
-  const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null);
+  const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null), lenses = useRef(null);
   const open = useCallback(() => { setFailed(false); loadTorahRoom().then(setRoom, () => setFailed(true)); }, []);
   useEffect(open, [open]);
   useEffect(() => { applySeo(AHAVAT_MUSEUM_METADATA); }, []);
+  // On a phone the lenses are one moving line: the chosen one stays in sight.
+  useEffect(() => { const strip = lenses.current, on = strip?.querySelector("[aria-pressed=true]"); if (on && strip.scrollWidth > strip.clientWidth) { const a = strip.getBoundingClientRect(), b = on.getBoundingClientRect(); strip.scrollBy({ left: b.left + b.width / 2 - a.left - a.width / 2 }); } }, [room, state.lens]);
 
   const go = useCallback(patch => setState(old => {
     const next = { ...old, ...patch };
@@ -109,27 +111,27 @@ export default function AhavatRoyalBook2029Page() {
     <header className="arb29-gate">
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך שתים עשרה עדשות על אותה בחירה.</p>
-      <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
-        <button type="button" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div>
+      <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" className="r29-btn" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" className="r29-btn" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
+        <button type="button" className="r29-btn" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div>
       <span className="arb29-wave" aria-hidden="true" />
     </header>
-    {!room ? <div className="arb29-opening" role="status">{failed ? <><p>טקסט התורה לא נטען, ולכן אין מה לספור.</p><button type="button" onClick={open}>לנסות שוב</button></> : <p>פותחים את 304,805 האותיות…</p>}</div> : <>
+    {!room ? <div className="arb29-opening" role="status">{failed ? <><p>טקסט התורה לא נטען, ולכן אין מה לספור.</p><button type="button" className="r29-btn" onClick={open}>לנסות שוב</button></> : <p>פותחים את 304,805 האותיות…</p>}</div> : <>
       <RoyalScroll2029 room={room} marks={marks} at={at} go={go} />
       <div className="arb29-room" ref={stage}>
-        <nav className="arb29-lenses" aria-label="עדשות על אותה בחירה">{ACTS.map(act => <div key={act}><h2>{act}</h2>{LENSES.filter(item => item.act === act).map(item => <button type="button" key={item.id} aria-pressed={item.id === state.lens} onClick={() => go({ lens: item.id })}><RoyalEmblem2029 id={item.id} /><span><b>{item.title}</b><small>{item.line}</small></span></button>)}</div>)}</nav>
+        <nav className="arb29-lenses" ref={lenses} aria-label="עדשות על אותה בחירה">{ACTS.map(act => <div key={act}><h2>{act}</h2>{LENSES.filter(item => item.act === act).map(item => <button type="button" key={item.id} aria-pressed={item.id === state.lens} onClick={() => go({ lens: item.id })}><RoyalEmblem2029 id={item.id} /><span><b>{item.title}</b><small>{item.line}</small></span></button>)}</div>)}</nav>
         <section className="arb29-stage" aria-labelledby="arb29-stage-title" data-lens={state.lens}>
-          {journey && <div className="arb29-guide" role="region" aria-label={`מסע: ${journey.title}`}><p aria-live="polite">{step.text}</p><div><button type="button" disabled={!state.step} onClick={() => walk(journey.id, state.step - 1)}>הקודם</button><span>{state.step + 1} מתוך {journey.steps.length}</span>{state.step + 1 < journey.steps.length ? <button type="button" className="is-main" onClick={() => walk(journey.id, state.step + 1)}>הלאה במסע</button> : <button type="button" className="is-main" onClick={() => go({ journey: null, step: 0 })}>סיום המסע</button>}<button type="button" onClick={() => go({ journey: null, step: 0 })}>לצאת</button></div></div>}
+          {journey && <div className="arb29-guide" role="region" aria-label={`מסע: ${journey.title}`}><p aria-live="polite">{step.text}</p><div><button type="button" className="r29-btn" disabled={!state.step} onClick={() => walk(journey.id, state.step - 1)}>הקודם</button><span>{state.step + 1} מתוך {journey.steps.length}</span>{state.step + 1 < journey.steps.length ? <button type="button" className="r29-btn is-primary" onClick={() => walk(journey.id, state.step + 1)}>הלאה במסע</button> : <button type="button" className="r29-btn is-primary" onClick={() => go({ journey: null, step: 0 })}>סיום המסע</button>}<button type="button" className="r29-btn" onClick={() => go({ journey: null, step: 0 })}>לצאת</button></div></div>}
           <h2 id="arb29-stage-title" className="arb29-display">{lens.title}<small>{lens.line}</small></h2>
           <Suspense fallback={<p className="arb29-wait" role="status">פותחים את {lens.title}…</p>}><Room {...context} /></Suspense>
         </section>
         {mode === "observatory" && table}
       </div>
       <section className="arb29-carry" aria-labelledby="arb29-carry-title"><h2 id="arb29-carry-title" className="arb29-display">{label(state.subject)} ממשיך מכאן</h2>
-        <div><PersonalSaveButton2029 entity={heldPlace} />
-          <Link to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
-          <Link to={`/gematria?q=${encodeURIComponent(term)}`} onClick={() => carry("gematria")}>{kindOf(state.subject) === "letter" ? "האות" : "התיבה"} במחשבון</Link>
-          {term.length > 1 && <Link to={`/code?mode=classic&term=${encodeURIComponent(term)}`} onClick={() => carry("els")}>בצופן התנ״כי</Link>}
-          <Link to="/world?focus=context" onClick={() => carry("tree")}>בעץ האחד</Link></div>
+        <div><PersonalSaveButton2029 royal entity={heldPlace} />
+          <Link className="r29-btn" to={`${NUMBER_PAGE_BASE}/${marks.total}`} onClick={() => carry("number")}>דף המספר {number(marks.total)}</Link>
+          <Link className="r29-btn" to={`/gematria?q=${encodeURIComponent(term)}`} onClick={() => carry("gematria")}>{kindOf(state.subject) === "letter" ? "האות" : "התיבה"} במחשבון</Link>
+          {term.length > 1 && <Link className="r29-btn" to={`/code?mode=classic&term=${encodeURIComponent(term)}`} onClick={() => carry("els")}>בצופן התנ״כי</Link>}
+          <Link className="r29-btn" to="/world?focus=context" onClick={() => carry("tree")}>בעץ האחד</Link></div>
       </section>
       <section className="arb29-journeys" aria-labelledby="arb29-journeys-title"><h2 id="arb29-journeys-title" className="arb29-display">מסעות בין העדשות</h2>
         <ul>{AHAVAT_JOURNEYS_2029.map(item => <li key={item.id}><button type="button" aria-current={item.id === state.journey || undefined} onClick={() => walk(item.id, 0)}><b className="arb29-display">{item.title}</b><span>{item.line}</span><i aria-hidden="true">{item.steps.map((one, i) => (one.lens === "source" ? null : <RoyalEmblem2029 key={i} id={one.lens} />))}</i></button></li>)}</ul></section>

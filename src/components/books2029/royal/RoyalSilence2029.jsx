@@ -57,7 +57,7 @@ export default function RoyalSilence2029({ room, marks, at, go }) {
   return <div className="arb29-silence">
     {top && <p className="arb29-lead">ההר הגבוה הוא {number(top.letters)} אותיות רצופות שבהן {label(marks.subject)} אינו נאמר: מ{reference(room, verseAt(room, top.from))} עד {reference(room, verseAt(room, top.to))}. הגובה מוצג בשורש, כדי שגם השתיקות הקצרות ייראו.</p>}
     <canvas ref={canvas} role="img" aria-label={`המרחק בין מופע למופע של ${label(marks.subject)} לאורך התורה`} onClick={pick} />
-    <div className="arb29-actions"><button type="button" className="is-main" onClick={() => { if (playing) { const letter = head.current; stop(); go({ at: Math.round(letter) }); } else play(); }}>{playing ? "לעצור כאן" : "להאזין מכאן"}</button>
+    <div className="arb29-actions"><button type="button" className="r29-btn is-primary" onClick={() => { if (playing) { const letter = head.current; stop(); go({ at: Math.round(letter) }); } else play(); }}>{playing ? "לעצור כאן" : "להאזין מכאן"}</button>
       <span>צליל אחד לכל מופע, גובה אחר לכל חומש. התורה כולה נשמעת במאה שניות.</span></div>
     <ul className="arb29-links">{longest.map(gap => <li key={gap.i}><button type="button" onClick={() => { stop(); go({ at: gap.to }); }}><b>{number(gap.letters)}</b> אותיות, עד {reference(room, verseAt(room, gap.to))}</button></li>)}</ul>
   </div>;

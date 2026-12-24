@@ -16,7 +16,7 @@
 .pn29-thread em{font-style:normal;color:var(--s29-accent-text);font-weight:500;margin-inline-start:8px}
 .pn29-halls{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px 36px}
 .pn29-halls li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px}.pn29-halls li>span{padding-top:2px;color:var(--s29-accent-text);font-size:1.6rem;line-height:1}.pn29-halls svg{width:30px;height:30px}
-.pn29-inside a{display:inline-flex;align-items:center;min-height:32px}
+.pn29-inside a,.pn29-group b a,.pn29-halls b a{display:inline-flex;align-items:center;min-height:44px;margin-block:-9px}
 .pn29{margin-bottom:48px}.pn29-groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:30px 44px;align-items:start}.pn29-group{display:grid;gap:8px}.pn29-group[data-many]{grid-column:1/-1}.pn29-of{font:600 1rem/1.4 var(--s29-font-ui)}
 .pn29-group>ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px 44px;align-items:start}
 @keyframes pn29-in{from{opacity:.2}}
