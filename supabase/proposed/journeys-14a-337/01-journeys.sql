@@ -127,7 +127,7 @@ begin
   for s in select value from jsonb_array_elements(p_steps) loop
     if public.fn_research_path_life_trace_v1(s) then return 'life_journey_private:' || i; end if;
     -- A closed list. Person, name, private cipher and every unknown type stay private. Cipher and lab stations belong to package 14b.
-    if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world') then
+    if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world','cipher','person') then
       return 'station_type_not_public:' || i;
     end if;
     if jsonb_typeof(s->'entity_ref') is distinct from 'string' or btrim(s->>'entity_ref') = '' or length(s->>'entity_ref') > 240 then
@@ -394,6 +394,7 @@ begin
   if v_look->>'kind' = 'personal' then return jsonb_build_object('ok', false, 'error', 'personal_journey'); end if;
   v_reason := public.fn_research_path_publishable_v1(v_rev.steps, v_rev.representation - 'publication');
   if v_reason is null and public.fn_research_path_reused_key_v1(p_path_id, v_rev.steps) is not null then v_reason := 'station_key_reused'; end if;
+  if v_reason is null then v_reason := public.fn_research_path_station_gate_v1(v_rev.steps); end if;
   if v_reason is not null then
     return jsonb_strip_nulls(jsonb_build_object('ok', false, 'error', split_part(v_reason, ':', 1), 'station_index', nullif(split_part(v_reason, ':', 2), '')::integer));
   end if;
@@ -402,7 +403,7 @@ begin
     'library', case when not coalesce(p_library, false) then 'none' when v_admin then 'approved' else 'requested' end);
   if coalesce(p_preview, false) then   -- exactly what a guest would receive; nothing is written
     return jsonb_build_object('ok', true, 'preview', true, 'slug', v_path.public_slug, 'title', v_title, 'summary', v_summary, 'house', v_look->'house',
-      'stations', public.fn_research_path_public_steps_v1(v_rev.steps));
+      'stations', public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(v_rev.steps)));
   end if;
   -- The same act again changes nothing (an administrator's later decision about the library is kept).
   if v_rev.access_scope = 'public' and (v_rev.representation->'publication') - 'library' = v_card - 'library'
@@ -494,7 +495,7 @@ begin
         'published_at', r.published_at, 'in_library', r.governance_status in ('approved', 'canonical'),
         'forked_from', (select jsonb_build_object('slug', pp.public_slug, 'title', pr.representation #> '{publication,title}')
             from public.research_paths pp join public.research_path_revisions pr on pr.path_id = pp.id and pr.access_scope = 'public' where pp.id = p.parent_path_id),
-        'stations', public.fn_research_path_public_steps_v1(r.steps))
+        'stations', public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(r.steps)))
       into v
       from public.research_paths p join public.research_path_revisions r on r.path_id = p.id and r.access_scope = 'public'
      where p.public_slug = p_slug and p.publication_withheld_at is null
@@ -531,7 +532,7 @@ begin
     select (select count(*) from m), (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
         'slug', pg.public_slug, 'title', pg.card->'title', 'summary', pg.card->'summary', 'house', pg.card->'house', 'published_at', pg.published_at, 'station_count', jsonb_array_length(pg.steps),
         'author_name', case when (pg.card->>'show_name')::boolean then (select nullif(btrim(u.display_name), '') from public.users u where u.id = pg.created_by_user_id) end,
-        'first', (public.fn_research_path_public_steps_v1(jsonb_build_array(pg.steps->0))->0) - 'step_index',
+        'first', (public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(jsonb_build_array(pg.steps->0)))->0) - 'step_index',
         'station_key', case when v_entity is not null then (select s->>'station_key' from jsonb_array_elements(pg.steps) with ordinality as e(s, o)
             where s @> (v_entity->0) order by o limit 1) end)) order by pg.n) from pg)
       into v_total, v_items;

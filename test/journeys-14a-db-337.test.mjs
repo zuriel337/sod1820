@@ -10,7 +10,9 @@ import { gallerySourceHref2029 } from "../src/lib/research/gallerySourceHref2029
 // Nothing here touches the project database. Skipped when no local PostgreSQL exists. As root initdb refuses, so:
 //   unshare -U --map-user=1000 --map-group=1000 node --test test/journeys-14a-db-337.test.mjs
 const file = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
-const APPLY = file("supabase/proposed/journeys-14a-337/01-journeys.sql"), ROLLBACK = file("supabase/proposed/journeys-14a-337/01-rollback.sql");
+// The order of the packet: the station gate first (it depends on the source tables only), then the journeys that call it; back in the opposite order.
+const GATE = "supabase/proposed/journeys-14a-337-station-gate/", PACKET = "supabase/proposed/journeys-14a-337/";
+const APPLY = file(`${GATE}01-station-gate.sql`) + "\n" + file(`${PACKET}01-journeys.sql`), ROLLBACK = file(`${PACKET}01-rollback.sql`) + "\n" + file(`${GATE}01-rollback.sql`);
 const bin = localPgBin();
 const [ANNA, BEN, BOSS] = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222", "99999999-9999-4999-8999-999999999999"];
 
@@ -22,6 +24,11 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 create table public.users(id uuid primary key, role text, display_name text, email text);
 insert into public.users values ('${ANNA}','user','חוקרת אחת','anna@example.invalid'),('${BEN}','user','חוקר שני','ben@example.invalid'),('${BOSS}','admin','מנהל','boss@example.invalid');
 create table public.site_flags(key text primary key, enabled boolean not null default false, message text, updated_at timestamptz not null default now(), mode text not null default 'all');
+create table public.els_records(slug text, title text, visibility text, status text, self_published boolean);
+create table public.contributors(slug text, display_name text, active boolean, locked boolean, building boolean, merged_into text, dossier_settings jsonb);
+create table public.gematria_methods(method_key text, version integer, active boolean, deterministic boolean);
+insert into public.gematria_methods values('רגיל', 1, true, true);
+create function public.fn_method_value(p_method_key text, p_phrase text) returns bigint language sql immutable as $$ select null::bigint $$;
 create table public.community_account_standing_v1(user_id uuid primary key, state text, suspended_until timestamptz);
 create table public.system_suggestions(id bigserial primary key, created_at timestamptz default now(), category text, detector text, title text, reason text, observed jsonb,
   confidence smallint, sample_size int, estimated_impact text, status text not null default 'pending', decided_at timestamptz, decision_note text, dedupe_key text);
@@ -234,7 +241,8 @@ it("the life journey is never published: refused at the door, in history, by the
 
   // Other private things: a person, a name, a private cipher, an unknown type; and what is not yet a journey.
   for (const [steps, error, index] of [
-    ...["person", "name", "els", "note", "home"].map(t => [[number(1), { ...number(2), entity_type: t }], "station_type_not_public", 1]),
+    ...["name", "els", "note", "home"].map(t => [[number(1), { ...number(2), entity_type: t }], "station_type_not_public", 1]),
+    [[number(1), { ...number(2), entity_type: "person" }], "pending_gate", 1],
     [[number(1)], "too_few_stations"], [[number(1), { ...number(2), station_key: undefined }], "station_key_missing", 1],
     [[number(1), number(1)], "station_key_duplicate", 1], [Array.from({ length: 2 }, () => ({ ...number(2), entity_ref: 5 })), "station_ref_invalid", 0]]) {
     const r = await anna("publish", { path_id: await start(anna, steps), revision_no: 1, title: "ניסיון" });
@@ -412,6 +420,7 @@ it("locked at birth, closed tables, exact grants", async ({ db, anna, boss, gues
   assert.deepEqual(doors, { append: "auth,service", fork: "auth,service", resume: "auth,service", steps_valid: "service",
     fork_public: "auth", hide: "auth", list: "auth", moderate: "auth", publish: "auth", restore: "auth", revisions: "auth", save_revision: "auth",
     library: "anon,auth,service", public: "anon,auth,service", life_trace: "service", publishable: "service",
+    public_gate_steps: "service", station_gate: "service", station_gate_one: "service", station_gate_open: "service",
     owner_detached: "", look: "", place: "", public_open: "", public_steps: "", resolve_request: "", reused_key: "", unpublish: "", write: "" });
   for (const [n, g, definer, path] of grants) { assert.equal(path, "t", `${n}: fixed search_path`); if (g.includes("auth")) assert.equal(definer, "t", n); }
 }, { open: false });

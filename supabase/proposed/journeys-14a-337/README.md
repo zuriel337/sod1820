@@ -4,6 +4,8 @@
 
 ההצעה מרחיבה את `research_paths` ואת `research_path_revisions` הקיימות. אין מאגר, עץ או מנוע נוסף.
 
+**סדר ההחלה:** קודם `supabase/proposed/journeys-14a-337-station-gate/01-station-gate.sql` (שער המקור לצופן, לחוקר ולשיטה), ואחריו `01-journeys.sql`. בחזרה הסדר הפוך. שני המנעולים סגורים אחרי ההחלה: `lock_journeys` ו־`lock_journeys_station_gate`.
+
 ## מה היא נותנת
 
 | צורך | קיים היום | נוסף כאן |
