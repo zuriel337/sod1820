@@ -2,6 +2,7 @@
 // The royal books without a product route: the product's own document and frame, with the two pages as the entry.
 //   node scripts/royal-books/build-review.mjs --serve [port]          live, for work and for test/ahavat-royal-museum walks
 //   node scripts/royal-books/build-review.mjs <out> [<leaves folder> [<shots folder>]]  a folder of static files that can be published as a private review
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,6 +50,8 @@ if (process.argv[2] === "--serve") {
   for (const name of names) if (!name.includes("app-icon") && existsSync(join(root, "public", name))) { mkdirSync(dirname(join(out, name)), { recursive: true }); cpSync(join(root, "public", name), join(out, name)); }
   // What every page of the book and the library reads, as the site serves it: the words of the parts and the counted preparation.
   cpSync(join(root, "public/book-data/ahavat-torah"), join(out, "book-data/ahavat-torah"), { recursive: true }); cpSync(join(root, "public/book-data/books.preparation.json"), join(out, "book-data/books.preparation.json"));
+  // The other texts the methods laboratory opens: one more reading of the corpus the site has, made for this review only.
+  execFileSync(process.execPath, [here("methods/build-texts.mjs"), join(out, "book-data/methods")]);
   // The scans travel eight to a pack, with one list that says where each page is.
   if (process.argv[3]) {
     const from = resolve(process.argv[3]), list = {}, books = {}; mkdirSync(join(out, "leaves"));
