@@ -8,6 +8,9 @@ import {gate,hallBase,labHref,roomStatus,activityFor,roomLive,labOpen,wingHref,r
 import {also} from "./live.js"
 import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
+// The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
+const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
+const listedHere=item=>item.kind==="hall"||item.href==="/heichal"
 const emblem=(name)=><Icon name={name} size={24}/>
 const stamp=r=><small className="stamp21" data-state={roomStatus(r)}>{r.status==="נעול"&&<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="4" y="8" width="12" height="10" rx="2"/><path d="M6 8V6a4 4 0 0 1 8 0v2m-4 4v2"/></svg>}{roomStatus(r)}</small>
 // Illustrations of planned relationships. These never generate a finding.
@@ -59,7 +62,7 @@ export default function Hall({go,openWorkspace}){
  const {isAdmin}=useAuth() // the research environment is still the administrator's
  const nav=useNavigationType()
  React.useLayoutEffect(()=>{if(nav==="PUSH")window.scrollTo({top:0,behavior:"instant"})},[location.key,nav])
- const [query,search]=useState('')
+ const [query,search]=useState(''),court=React.useRef(null)
  const room=allRooms.find(r=>r.id===(params.get('lab')||params.get('room')))
  const wing=room ? wingOf(room) : wings.find(w=>w.id===params.get('wing'))
  const state={labFrom:location.state?.labFrom,sodResearchIntent:"continue"}
@@ -74,7 +77,7 @@ export default function Hall({go,openWorkspace}){
  const found=clean(query)?findRooms(query):null
  const list=found||wing?.items
  const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-state={roomStatus(r)} data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}</b>{stamp(r)}<span aria-hidden="true"><bdi dir="ltr">‹</bdi></span></button>
- return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body">
+ return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body" ref={court}>
  {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
  {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1>{stamp(room)}<Detail r={room} run={run}/><button data-action-id="hall.return" className="return21" onClick={()=>select(wing)}>חזרה אל {wing.title}</button></section>:<>
  <h1>{wing?wing.title:'היכל המחקר'}</h1>
@@ -85,6 +88,7 @@ export default function Hall({go,openWorkspace}){
  {found?<small role="status">{found.length?'תוצאות מכל האגפים · '+found.length:'לא נמצאו חדרים מתאימים'}</small>:null}
  {list.map(row)}
  {OWNER_HALL&&!found&&wing.id==='sources'&&<button className="return21" onClick={()=>run('gates')}>פתיחת שערי הספרים</button>}
+ {found?<React.Suspense fallback={null}><SiteResults at="hall" query={query} go={go} field={court} except={listedHere}/></React.Suspense>:null}
  <button data-action-id="hall.all" className="return21" onClick={()=>select()}>כל שערי ההיכל</button>
  </section>:<>
  <Portals/>
