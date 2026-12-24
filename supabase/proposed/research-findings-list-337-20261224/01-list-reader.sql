@@ -137,7 +137,8 @@ begin
     select known.k, known.id from known
   ), findings as materialized (
     select k, md5(k) as kk, min(at) as at, array_agg(distinct source) as sources, array_agg(distinct cid) filter (where cid is not null) as cids,
-           bool_or(calc) as calc, bool_or(research) as research, count(*) filter (where research) as research_n, count(*) as records_n, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here,
+           bool_or(calc) as calc, bool_or(research) as research, count(*) filter (where research) as research_n, count(*) filter (where source in ('research', 'words') or research) as records_n,   -- records_n counts only evidences that go through a research decision: a research object, a phrase, a contribution that was approved. A cipher or a contribution nobody put to a decision is shown as evidence but never makes a finding "partial" (package 20A, 24.12.2026)
+ array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here,
            (array_agg(rep order by (rep->>'prio')::int, at desc))[1] as rep,
            (array_agg(rep->'media' order by (rep->>'prio')::int) filter (where jsonb_typeof(rep->'media') = 'object'))[1] as media
       from records group by k
