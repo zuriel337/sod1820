@@ -1650,7 +1650,7 @@ async function withNative(viewport, run, options = {}) {
     load(id) {
       if (id === '\0els-native-fixture') return entry;
       if (id === '\0els-frame-research') return 'const state={context:null,cart:[],saved:[],updateResearchContext:()=>{}};export const useResearch=()=>state;';
-      if (id === '\0els-frame-open-flags') return 'export const useFeatureState=flag=>({flag,loading:false,blocked:false,allowed:true});export const useLiveLocks=()=>null;';
+      if (id === '\0els-frame-open-flags') return 'export const useFeatureState=flag=>({flag,loading:false,blocked:false,allowed:true});export const useLiveLocks=()=>null;export const learnSiteFlags=()=>{};';
       if (id.startsWith('\0els-frame-stub:')) return Object.values(frameStubs)[Number(id.slice('\0els-frame-stub:'.length))];
       if (id === '\0els-native-host') return host;
       if (id.startsWith('\0els-host-stub:')) return realHostStubs[id.slice('\0els-host-stub:'.length)];
