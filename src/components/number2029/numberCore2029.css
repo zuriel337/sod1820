@@ -1174,6 +1174,8 @@
 .sod29-number-core2029.is-drawer .sod29-number-dashboard-layer-list{grid-template-columns:repeat(2,minmax(0,1fr))}
 .sod29-number-core2029.is-drawer .sod29-number-dashboard-connections article{min-height:72px;padding:9px}
 .sod29-number-core2029.is-drawer .sod29-number-dashboard-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* Three personal actions in the window; the shared row is five on the page. */
+#root .royal-shell .sod29-number-core2029.is-drawer .research337{grid-template-columns:repeat(3,minmax(44px,1fr))}
 
 @media(max-width:720px){
   /* CLS reservation: async regular phrases + stage hydration may change content, never geometry. */

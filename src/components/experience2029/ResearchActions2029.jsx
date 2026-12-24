@@ -11,8 +11,8 @@ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
 import FindingShare2029 from "./FindingShare2029.jsx";
 
 // A projection of the current result. The private return station stays in viewReturn.
-// `next`: the calculator window puts its own ways on (number page, World) first; it already has a share button and is itself the calculator.
-export default function ResearchActions2029({expression,method,label,result,root,partial,link,partner,next=null}) {
+// `personalOnly`: the number window shows save, research and pin; sharing and calculating belong to the calculator it opened from.
+export default function ResearchActions2029({expression,method,label,result,root,partial,link,partner,personalOnly=false}) {
   const auth=useAuth(), research=useResearch(), shell=use2029Shell();
   const [feedback,inform]=useState("");
   const value=Number(result);
@@ -46,7 +46,6 @@ export default function ResearchActions2029({expression,method,label,result,root
   const calculator=()=>shell.go("/gematria?"+new URLSearchParams({q:expression||String(value),...(method?{m:method}:{})}));
   if(!valid)return <div className="research337" role="status"><small>ממתינים לתוצאת החישוב…</small></div>;
   return <div className="research337" role="group" aria-label="פעולות מחקר" dir="rtl">
-    {next}
     <PersonalSaveButton2029 royal compact entity={finding}/>
     <button type="button" aria-pressed={inResearch} disabled={inResearch} onClick={()=>act(false)}>
       <NavigationIcon2029 name="research" size={19}/>{inResearch?"במחקר":"למחקר"}
@@ -54,7 +53,7 @@ export default function ResearchActions2029({expression,method,label,result,root
     <button type="button" aria-pressed={!!pinned} onClick={()=>act(true)}>
       <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" strokeWidth="1.6" fill="none" aria-hidden="true"><path d="M8 3h8l-1 7 4 5H5l4-5zM12 15v7"/></svg>{pinned?"מוצמד":"הצמדה"}
     </button>
-    {!next && <>
+    {!personalOnly && <>
     <FindingShare2029 kind="number" label="שיתוף" number={value} choices={choices} url={choices[0].url}
       expression={named?expression:""} value={value} method={label||method} sourceSurface="number-finding-2029"/>
     <button type="button" onClick={calculator} data-research-calculator><NavigationIcon2029 name="calculator" size={19}/>מחשבון</button>

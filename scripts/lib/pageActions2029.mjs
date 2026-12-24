@@ -29,7 +29,6 @@ const hall = from('src/components/heichal/royal20/Hall.jsx', { page: '/heichal' 
 const research = from('src/pages/Heichal2029Page.jsx', { page: '/heichal?workspace=research' });
 const els = from('src/pages/Els2029Page.jsx', { page: '/code' });
 const search = from(`${EXPERIENCE}SiteSearch2029.jsx`, { inside: 'search.open' });
-const numberWindow = from('src/pages/CalculatorPro2029Page.jsx', { page: '/world' });
 const signin = from('src/components/auth2029/AccountEntry2029.jsx', { page: '/login' });
 const callback = from('src/pages/OAuthCallback2029.jsx', { page: '/auth/callback' });
 const password = from('src/components/auth2029/NewPassword2029.jsx', { page: '/login' });
@@ -144,8 +143,6 @@ export const PAGE_ACTIONS = Object.freeze([
   from(`${EXPERIENCE}ElsMatrixProfileSwitch.jsx`, { page: '/code' })('els.mode', '{mode}', '{mode}', many),
 
   // the search window
-  numberWindow('number.window.page', 'דף המספר {number}'),
-  numberWindow('number.window.world', 'קשרים בעולם'),
   search('search.query', '', 'מה מחפשים?'),
   search('search.clear', '×', 'ניקוי החיפוש'),
   search('search.submit', 'חפש'),

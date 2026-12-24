@@ -47,15 +47,17 @@ test("no competing window: the controls and the pages only call the shell's numb
   for (const page of ["Topic", "World", "Gallery"]) assert.match(readFileSync(new URL(`../src/pages/${page}2029Page.jsx`, import.meta.url), "utf8"), /<NumbersInPlace2029/);
 });
 
-test("878 opens the Number window from both World entries, and the window itself leads on to the page, the World and the research", () => {
+test("878 opens the Number window from both World entries, and the ways on sit in the number window, not in the calculator", () => {
   const read = (file) => readFileSync(new URL("../" + file, import.meta.url), "utf8");
   for (const file of ["src/components/research/WorldRealm2029.jsx", "src/pages/World2029Page.jsx"])
     assert.match(read(file), /<NumberLink2029[^>]*value=\{878\} phrase="משיח" method="מילוי"/, file);
-  const page = read("src/pages/CalculatorPro2029Page.jsx"), actions = read("src/components/experience2029/ResearchActions2029.jsx");
-  assert.match(page, /onward=\{quick && canonicalSelection/);
-  assert.match(page, /data-action-id="number\.window\.page" onClick=\{\(\) => openNumber\(\)\}/);
-  assert.match(page, /data-action-id="number\.window\.world" onClick=\{openWorld\}/);
-  assert.match(page, /shell\.go\?\.\("\/world\?focus=context"/);
+  const drawer = read("src/components/number2029/NumberDrawer2029.jsx"), core = read("src/components/number2029/NumberCore2029.jsx"), actions = read("src/components/experience2029/ResearchActions2029.jsx");
+  // ZURIEL 24.12.2026: the calculator only calculates; save, research and pin sit at the foot of the number window, next to World and full page.
+  assert.doesNotMatch(read("src/pages/CalculatorPro2029Page.jsx") + read("src/components/gematria2029/CalculatorDiamond2029.jsx"), /ResearchActions2029|number\.window\./);
+  assert.equal((drawer.match(/<ResearchActions2029 [^>]*personalOnly/g) || []).length, 2, "an expression with its method, or the number alone");
+  assert.match(core, /\{compact \? personalActions : null\}\s*\{compact \? <footer/);
+  assert.equal((drawer.match(/rememberCalculator\(rememberDeparture\?\.\(/g) || []).length, 2, "Back from the page and from the World reopens the calculator at the exact place");
+  assert.match(actions, /\{!personalOnly && <>\s*<FindingShare2029/);
   assert.match(actions, /research\.addToResearch/);
   const topic = read("src/pages/Topic2029Page.jsx");
   assert.match(topic, /resolved\.status === "needs_method" && !fromSource && shell\.openNumber\) \{\s*shell\.openNumber/); // no method in the source: open the expression, attribute none

@@ -4,6 +4,7 @@ import { useAuth } from "../../lib/AuthContext.jsx";
 import { numberResearchStep } from "../../lib/measurementNav2029.js";
 import { useLocation } from "react-router-dom";
 import NumberCore2029 from "./NumberCore2029.jsx";
+import ResearchActions2029 from "../experience2029/ResearchActions2029.jsx";
 import EnglishGematriaLane2029 from "../gematria2029/EnglishGematriaLane2029.jsx";
 import { CALCULATOR_INPUT_KIND, classifyCalculatorInput, filterProfileRowsForInput } from "../../lib/research/calculator2029Input.js";
 import { fetchEntityHubProjection } from "../../lib/research/entityHubProjection.js";
@@ -412,6 +413,7 @@ function ReaderDrawer({
   const rawTrace = traceState.finding?.projection?.dimensions?.trace || null;
   const trace = isVerifiedMethodTrace(rawTrace, { expression: expression, methodKey: selectedProfile?.methodKey || selectedMethodKey }) ? rawTrace : null;
   const activeResult = traceNumber(trace?.result ?? selectedProfile?.computedValue);
+  const named = surfaceMode === "focus" && Boolean(clean(expression));
 
   useEffect(() => {
     const next = traceNumber(activeResult);
@@ -600,9 +602,15 @@ function ReaderDrawer({
     openRaziel?.({ razielMicroIntent: intent, numberCoreFocus });
   };
 
+  // The calculator this window opened from comes back with Back (the frame reopens it for its own history entry), so closing it returns to the exact place.
+  const rememberCalculator = (entry) => {
+    if (entry && named) research?.viewReturn?.remember("calculator-drawer", entry, { quick: true, t: clean(expression), m: selectedProfile?.methodKey || clean(selectedMethodKey) });
+    return entry;
+  };
   const openPage = () => {
     if (!Number.isSafeInteger(root)) return;
     updateContext();
+    rememberCalculator(rememberDeparture?.());
     const href = numberExpressionFocusHref(root, surfaceMode === "focus"
       ? {expression,method:selectedProfile?.methodKey || selectedMethodKey} : {});
     if (go) onStep("full_page_intent");
@@ -628,7 +636,7 @@ function ReaderDrawer({
     }
     const subjectHref = numberExpressionFocusHref(value, selection);
     const parentHref = numberReadingReturnHref(location) || current.subject?.href || subjectHref;
-    const viewEntry = rememberDeparture?.(parentHref);
+    const viewEntry = rememberCalculator(rememberDeparture?.(parentHref));
     research?.setResearchContext?.({
       subject: { id: String(value), type: "number", label: String(value), href: subjectHref },
       selection,
@@ -646,6 +654,8 @@ function ReaderDrawer({
       },
     });
     go?.("/world?focus=context", { preserve: false, state: { sodResearchIntent: "continue" } });
+    // Opened inside the World: the address path stays, so the frame keeps the old scroll. Back still restores that place.
+    if (location.pathname === "/world") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
   };
 
   // A plain page has no selected subject. Its deliberate local calculation is
@@ -717,6 +727,9 @@ function ReaderDrawer({
       onOpenResult={openExplicitRoot}
       onOpenPage={openPage}
       onOpenWorld={openWorld}
+      personalActions={named
+        ? (activeResult != null ? <ResearchActions2029 key={`${expression}|${selectedMethodKey}`} personalOnly root={root} expression={clean(expression)} method={selectedProfile?.methodKey || clean(selectedMethodKey)} label={selectedProfile?.displayLabel} result={activeResult}/> : null)
+        : root ? <ResearchActions2029 key={root} personalOnly root={root} result={root}/> : null}
       onRazielAction={razielIntent}
       onExpandRaziel={() => razielIntent("expand_panel")}
     /> : !dataState.loading ? <div className="sod29-number-drawer-status">הקלד ביטוי כדי לקבל שיטות, או מספר כדי לפתוח את ה־Root.</div> : null}
