@@ -24,7 +24,7 @@ export const GATE_REASONS = Object.freeze({
   method_inactive: "השיטה אינה פעילה או אינה דטרמיניסטית.",
   method_version: "גרסת השיטה השתנתה מאז שהתחנה נוצרה. יש לחשב מחדש.",
   method_mismatch: "חישוב חוזר בשיטה לא נתן את התוצאה שבתחנה.",
-  method_input_missing: "לתחנת שיטה חסר קלט או תוצאה.",
+  method_input_missing: "לתחנה שטוענת תוצאה בשיטה חסר הביטוי שממנו היא חושבה.",
   method_pending_registry: "שיטה זו עדיין ממתינה לרישום מוסמך עם גרסה ומימוש.",
   source_unreachable: "לא הצלחנו לאמת את המקור כרגע. נסו שוב.",
 });
@@ -75,14 +75,19 @@ async function personReason(s, readers) {
   return p.consent === true ? null : "person_no_consent";
 }
 
+// Every method id resolves against the registry. A result is verified when the station claims one: recomputing the
+// expression must give it. A station that only names the method it was read in (no result) is checked for its key alone;
+// the reader then needs some input, so it is asked with the expression, or with one letter as a probe of the key.
 async function methodReason(s, key, readers) {
   const sel = s.selection || {};
   const expression = typeof sel.expression === "string" ? sel.expression.trim() : "";
-  if (!expression || !Number.isFinite(Number(sel.resultValue))) return "method_input_missing";
-  const m = readers.method ? await readers.method(key, expression) : null;
+  const claimed = sel.resultValue != null && sel.resultValue !== "";
+  if (claimed && (!expression || !Number.isFinite(Number(sel.resultValue)))) return "method_input_missing";
+  const m = readers.method ? await readers.method(key, expression || "א") : null;
   if (!m) return isBookMethod(key) ? "method_pending_registry" : "method_unknown";
   if (!m.active || m.deterministic === false) return "method_inactive";
   if (sel.methodVersion != null && Number(sel.methodVersion) !== Number(m.version)) return "method_version";
+  if (!claimed) return null;
   return Number(m.value) === Number(sel.resultValue) ? null : "method_mismatch";
 }
 

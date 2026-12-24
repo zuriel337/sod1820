@@ -323,7 +323,9 @@ test("method stations: the registry resolves the method, the version matches, an
   assert.equal((await run(st({ expression: "משיח", method: "מומצא", resultValue: 358 }))).reason, "method_unknown", "an arbitrary id is never accepted");
   const book = await run(st({ expression: "בראשית", resultValue: 7 }, "method", "ahavat:sieve:prefixed"));
   assert.deepEqual([book.state, book.reason], ["pending_gate", "method_pending_registry"]);
-  assert.equal((await run(st({ method: "רגיל" }))).reason, "method_input_missing");
+  assert.equal((await run(st({ method: "רגיל", resultValue: 358 }))).reason, "method_input_missing", "a claimed result needs its expression");
+  assert.equal((await run(st({ expression: "משיח", method: "רגיל" }))).state, "ok", "a method named as a lens: the key alone is checked");
+  assert.equal((await run(st({ expression: "משיח", method: "מומצא" }))).reason, "method_unknown", "even without a result, an arbitrary id is refused");
   const profile = createProfileMethodReader(async () => [{ methodKey: "רגיל", definitionVersion: 1, lifecycleActive: false, computedValue: 358 }]);
   assert.equal((await stationGate([st({ expression: "משיח", method: "רגיל", resultValue: 358 })], { method: profile })).stations[0].reason, "method_inactive");
 });

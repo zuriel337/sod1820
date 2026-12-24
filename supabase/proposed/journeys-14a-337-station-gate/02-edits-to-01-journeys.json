@@ -1,0 +1,45 @@
+{
+  "base": "supabase/proposed/journeys-14a-337/01-journeys.sql",
+  "base_sha256": "49ec5e21b649d60ce5736be75a74fe71730eb593920df5ad540172cee3c9032e",
+  "note": "PROPOSAL, NOT APPLIED. Each old text occurs exactly once in the base; apply in order. Owned by the release manager (#1803); this file only describes the edits.",
+  "edits": [
+    {
+      "why": "1. cipher and person join the closed list of the structural check; the source gate decides each one (01-station-gate.sql)",
+      "old": "if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world') then",
+      "new": "if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world','cipher','person') then"
+    },
+    {
+      "why": "2. the publish request asks the source gate after the structural check",
+      "old": "  if v_reason is null and public.fn_research_path_reused_key_v1(p_path_id, v_rev.steps) is not null then v_reason := 'station_key_reused'; end if;",
+      "new": "  if v_reason is null and public.fn_research_path_reused_key_v1(p_path_id, v_rev.steps) is not null then v_reason := 'station_key_reused'; end if;\n  if v_reason is null then v_reason := public.fn_research_path_station_gate_v1(v_rev.steps); end if;"
+    },
+    {
+      "why": "3a. the preview is exactly what a guest would receive, through the gate",
+      "old": "      'stations', public.fn_research_path_public_steps_v1(v_rev.steps));",
+      "new": "      'stations', public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(v_rev.steps)));"
+    },
+    {
+      "why": "3b. the public page re-reads the gate on every read",
+      "old": "        'stations', public.fn_research_path_public_steps_v1(r.steps))",
+      "new": "        'stations', public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(r.steps)))"
+    },
+    {
+      "why": "3c. the library card's first station too",
+      "old": "        'first', (public.fn_research_path_public_steps_v1(jsonb_build_array(pg.steps->0))->0) - 'step_index',",
+      "new": "        'first', (public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(jsonb_build_array(pg.steps->0)))->0) - 'step_index',"
+    }
+  ],
+  "test_base": "test/journeys-14a-db-337.test.mjs",
+  "test_edits": [
+    {
+      "why": "a researcher is no longer a closed type: it waits for the source gate (closed by default)",
+      "old": "    ...[\"person\", \"name\", \"els\", \"note\", \"home\"].map(t => [[number(1), { ...number(2), entity_type: t }], \"station_type_not_public\", 1]),",
+      "new": "    ...[\"name\", \"els\", \"note\", \"home\"].map(t => [[number(1), { ...number(2), entity_type: t }], \"station_type_not_public\", 1]),\n    [[number(1), { ...number(2), entity_type: \"person\" }], \"pending_gate\", 1],"
+    },
+    {
+      "why": "the four gate functions: execute for service_role only",
+      "old": "    library: \"anon,auth,service\", public: \"anon,auth,service\", life_trace: \"service\", publishable: \"service\",",
+      "new": "    library: \"anon,auth,service\", public: \"anon,auth,service\", life_trace: \"service\", publishable: \"service\",\n    public_gate_steps: \"service\", station_gate: \"service\", station_gate_one: \"service\", station_gate_open: \"service\","
+    }
+  ]
+}

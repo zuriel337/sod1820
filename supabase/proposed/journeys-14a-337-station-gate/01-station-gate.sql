@@ -9,13 +9,16 @@
 --   person  — public only for an open public page (active, not locked or building, not merged, dossier visibility exactly 'public')
 --             AND explicit consent (opt-in): dossier_settings->>'journey_mentions' = 'on'. A public page alone is not consent.
 --   method  — any station with selection.method, or of type 'method': the key is an active, deterministic row of the authoritative
---             registry (public.gematria_methods); its version equals selection.methodVersion when given; and
---             fn_method_value(key, expression) equals selection.resultValue. An unknown key is refused, never accepted as text.
--- The gate is closed until a site_flags row says otherwise (missing row = closed), so applying this changes nothing by itself.
+--             registry (public.gematria_methods); its version equals selection.methodVersion when given; and when the station
+--             claims a result, fn_method_value(key, expression) equals selection.resultValue. An unknown key is refused, never
+--             accepted as text.
+-- The gate uses the existing site_flags lock convention, like lock_journeys: the row 'lock_journeys_station_gate' with
+-- enabled = false opens it; a missing row, or enabled = true, keeps it closed. Applying this file changes nothing by itself.
+-- Order: this file depends only on the source tables, so it is applied BEFORE the three edits in 01-journeys.sql that call it.
 
 create or replace function public.fn_research_path_station_gate_open_v1()
 returns boolean language sql stable set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$
-  select coalesce((select enabled from public.site_flags where key = 'journeys_station_gate'), false)
+  select coalesce((select not enabled from public.site_flags where key = 'lock_journeys_station_gate'), false)
 $function$;
 
 -- One station. null = may stand in a public journey; otherwise a reason the studio already knows (journeyGate2029.GATE_REASONS).
@@ -44,13 +47,15 @@ begin
       return 'person_no_consent';
     end if;
   end if;
+  -- Every method id resolves against the registry; a claimed result is recomputed. A station that only names the method it was
+  -- read in (no result) is checked for its key alone.
   if k is not null then
-    if expr is null or v_result is null or v_result !~ '^[0-9]{1,18}$' then return 'method_input_missing'; end if;
+    if v_result is not null and (expr is null or v_result !~ '^[0-9]{1,18}$') then return 'method_input_missing'; end if;
     select gm.version, gm.active, gm.deterministic into m from public.gematria_methods gm where gm.method_key = k;
     if not found then return 'method_unknown'; end if;
     if m.active is not true or m.deterministic is not true then return 'method_inactive'; end if;
     if v_version is not null and v_version is distinct from m.version::text then return 'method_version'; end if;
-    if public.fn_method_value(k, expr) is distinct from v_result::bigint then return 'method_mismatch'; end if;
+    if v_result is not null and public.fn_method_value(k, expr) is distinct from v_result::bigint then return 'method_mismatch'; end if;
   end if;
   return null;
 end
@@ -65,11 +70,19 @@ returns text language sql stable security definer set search_path to 'pg_catalog
    where g.r is not null order by e.ord limit 1
 $function$;
 
--- Public read: a station whose source closed after publication is shown as withdrawn, in its place, with nothing of its content.
+-- Public read, over fn_research_path_public_steps_v1's output: a station whose source closed after publication is shown as
+-- withdrawn, in its place, with nothing of its content. A cipher or researcher is named by its source as it is now (the cipher's
+-- title, the researcher's public name), never by the label stored in the journey.
 create or replace function public.fn_research_path_public_gate_steps_v1(p_steps jsonb)
 returns jsonb language sql stable security definer set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$
-  select coalesce(jsonb_agg(case when public.fn_research_path_station_gate_one_v1(e.s) is null then e.s
-           else jsonb_build_object('step_index', e.s->'step_index', 'station_key', e.s->'station_key', 'entity_type', 'withdrawn') end
+  select coalesce(jsonb_agg(case
+           when public.fn_research_path_station_gate_one_v1(e.s) is not null
+             then jsonb_build_object('step_index', e.s->'step_index', 'station_key', e.s->'station_key', 'entity_type', 'withdrawn')
+           when e.s->>'entity_type' = 'cipher'
+             then e.s || jsonb_build_object('label_key', (select left(x.title, 240) from public.els_records x where x.slug = e.s->>'entity_ref' limit 1))
+           when e.s->>'entity_type' = 'person'
+             then e.s || jsonb_build_object('label_key', (select left(x.display_name, 240) from public.contributors x where x.slug = e.s->>'entity_ref' limit 1))
+           else e.s end
          order by e.ord), '[]'::jsonb)
     from jsonb_array_elements(case when jsonb_typeof(p_steps) = 'array' then p_steps else '[]'::jsonb end) with ordinality e(s, ord)
 $function$;
