@@ -717,7 +717,7 @@ charcoal, the full blue charcoal also inside posts, and a blue frame around warm
   drawer — uses a deep, quiet blue charcoal from the palette owner: `frame #10141D`, `frameSoft #171C28`
   (`src/lib/paletteTokens2029.js`, Night), exposed by the System Frame as `--s29-frame` and
   `--s29-frame-soft`. Day and Parchment have no frame tone; their frame uses their card surfaces.
-- **Pages and posts keep their warmth.** The page background, post halls and content surfaces keep the
+- *[מוחלף ב־§14.18]* **Pages and posts keep their warmth.** The page background, post halls and content surfaces keep the
   current warm Night (`pageBg #0B0907`, `card #17120E`, `cardSoft #211A13`) and their character.
 - **Primary actions** use a stronger royal blue at Night: `accentBtn` `#3A6BEE → #2858DE` with
   `onAccent` text (formerly `#315DD5 → #2454B8`). White text reads at 4.65:1 and 5.93:1 on the two stops.
@@ -970,6 +970,20 @@ Type, spacing and centering inside these components follow §5 (UI type 14–16p
    - §14.16 סעיפים 12–13: הוחלפו בסעיף זה.
 
    כל שאר הסעיפים נשארים.
+
+### 14.18 ערכת הלילה: ספיר כהה בכל המשטחים, וסרגל תחתון אחד · Human Gate ZURIEL · 23–24.12.2026
+
+ZURIEL, 23.12.2026: «מאשר עקרונית את כיוון הספיר הכהה במקום המשטחים החומים בערכת הלילה, תוך שמירה על זהב, עומק וחופש אמנותי. הצג את
+השינוי בספרייה לפני החלתו.» ‏24.12.2026: «להפוך את הכל למלכותי ויש גם את הסרגל התחתון למטה».
+
+1. **משטחי הלילה.** הערכים יושבים רק ב־`src/lib/paletteTokens2029.js`: `pageBg #050B1D` · `card #0A1530` · `cardSoft #0F2045` ·
+   `cardRaised #142A58` · `frame #081228` · `frameSoft #0E1C3C`. אין משטח חום בלילה. הסעיף מחליף את "Pages and posts keep their warmth"
+   שב־§14.9. ערכות היום והקלף אינן משתנות.
+2. **זהב הוא אור, קו ודיו, ולא מילוי.** מילוי זהב שקוף מעל לוח כהה נראה חום. לכן כל שטיפת צבע בשכבה המשותפת (`royal2029.css`) נושאת
+   בלילה רק `--r29-own` מהגוון שלה מעל ספיר, והגוון המלא נשאר במסגרת, בטקסט ובסמל. אור הכתר באולם ארוך שומר על גובהו ואינו מציף את העמוד.
+3. **סרגל תחתון אחד.** הסרגל הכללי וסרגל הכלי (הצופן) חולקים גוף אחד, סמלי קו בזהב, תוויות של 14px, מונה כמטבע זהב ליד הסמל, ו"בבנייה"
+   באותה שורה עם השם. הפעולות, הסדר, הנעילות והתוויות אינם משתנים.
+4. **חופש אמנותי.** §14.17 נשאר בתוקף. עיצוב שאושר בחדר מסוים שומר על צבעיו.
 
 ## Naming / product language law — carried from V1 · 11.11.2026
 

@@ -107,7 +107,7 @@ test("dimensions equal the real frame's tokens at desktop, <=980px and <=340px",
 });
 
 test("colours are the frame's: page, glass, gold, same arc and line geometry", () => {
-  assert.match(css, /background-color:#0B0907/);                                   // --s29-page (dark)
+  assert.match(css, /background-color:#050B1D/);                                   // --s29-page (dark)
   const rgb = resolve2029Palette("dark").frame.slice(1).match(/../g).map(hex => parseInt(hex, 16));
   assert.ok(css.includes(`--o-glass:rgb(${rgb.join(" ")} / .72)`), "the opening uses the selected night frame glass");
   assert.match(css, /--o-gold:#F9BA3F/);                                           // --s29-brand-gold

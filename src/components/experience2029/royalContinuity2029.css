@@ -65,21 +65,25 @@
  & .r16-fold :is(b,em,small){color:var(--gold);font-size:13px}
  & .r16-fold span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:65%}
  & .sod29-entry-orientation-slot{margin:0 auto!important;max-height:48px;min-height:0!important}
- & .sod29-command-island.is-single-command-bar{
+ /* One bottom bar (Design V2 §14.18): the general bar and a tool's bar (the cipher) share one body, one gold line icon and one count coin. */
+ & .sod29-command-island.is-unified-bar{
   position:fixed!important;inset:auto auto 0 50%!important;translate:none!important;transform:translateX(-50%)!important;
-  padding:3px 6px env(safe-area-inset-bottom)!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  padding:3px 6px env(safe-area-inset-bottom)!important;display:grid!important;grid-template-columns:none!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
   width:min(100%,554px)!important;height:calc(68px + env(safe-area-inset-bottom))!important;max-width:none!important;min-height:0!important;
-  border:0!important;box-shadow:0 -10px 35px #03042633,inset 0 1px var(--line)!important;background:radial-gradient(ellipse at bottom,var(--wash7),transparent 70%),var(--glass12)!important;
+  border:0!important;box-shadow:0 -10px 35px #03042633,inset 0 1px var(--line)!important;background:linear-gradient(var(--s29-panel-soft),var(--s29-page))!important;
   direction:ltr!important;border-radius:26px 26px 0 0!important;overflow:visible!important;gap:0!important
  }
- & .sod29-command-island.is-single-command-bar>button{position:relative!important;grid-column:auto!important;grid-row:1!important;order:0!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;height:61px!important;width:100%!important;min-width:0!important;padding:0!important;gap:4px;background:none!important;color:var(--fg)!important;box-shadow:none!important;border:0!important;overflow:visible!important;direction:rtl}
- & .is-single-command-bar button small{font:500 13px Rubik,sans-serif!important;color:inherit}
- & .is-single-command-bar .sod29-dock-here{color:var(--gold)!important}
- & .is-single-command-bar .sod29-raziel-orb{opacity:1!important;filter:none!important}
- & .is-single-command-bar .sod29-raziel-orb-core{position:absolute!important;inset:auto!important;top:-19px!important;width:53px!important;height:53px!important;display:grid!important;place-items:center;color:#efd4ff!important;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%)!important;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--metal7),0 0 26px #ac5ff083!important;border-radius:50%;border:1px solid #e5adff!important}
+ & .is-unified-bar .sod29-bar-zone{display:contents!important}
+ & .is-unified-bar :is(.is-unified-bar>button,.sod29-bar-zone>button){position:relative!important;grid-column:auto!important;grid-row:1!important;order:0!important;inset:auto!important;transform:none!important;display:flex!important;align-items:center;justify-content:center;flex-direction:column;height:61px!important;width:100%!important;min-width:0!important;padding:0!important;gap:4px;background:none!important;color:var(--fg)!important;box-shadow:none!important;border:0!important;overflow:visible!important;direction:rtl}
+ & .is-unified-bar button small{position:static!important;display:block!important;clip-path:none!important;inline-size:auto!important;block-size:auto!important;font:500 14px/1.2 Rubik,sans-serif!important;color:inherit}
+ & .is-unified-bar button:not(.sod29-raziel-orb) svg{color:var(--gold)}
+ & .is-unified-bar button:not(.sod29-raziel-orb):is([aria-expanded=true],[aria-pressed=true]){background:radial-gradient(60% 58% at 50% 34%,var(--wash7),transparent)!important;box-shadow:inset 0 2px var(--gold)!important}
+ & .sod29-dock-unread{top:3px;inset-inline:calc(50% + 5px) auto;min-inline-size:19px;padding:0 5px;border-radius:99px;font:700 12px/19px Rubik;text-align:center;font-variant-numeric:tabular-nums;color:#07152f;background:linear-gradient(#ffe9b8,#e2b45c);box-shadow:0 0 0 2px var(--bg)}
+ & .is-unified-bar .sod29-raziel-orb{opacity:1!important;filter:none!important}
+ & .is-unified-bar .sod29-raziel-orb-core{position:absolute!important;inset:auto!important;top:-19px!important;width:53px!important;height:53px!important;display:grid!important;place-items:center;color:#efd4ff!important;background:radial-gradient(circle,#fffaff,#ac56d9 15%,#532873 48%,#231137 70%)!important;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--metal7),0 0 26px #ac5ff083!important;border-radius:50%;border:1px solid #e5adff!important}
  & .sod29-raziel-orb-core :is(.rf-heading,svg){display:block!important;width:51px!important;height:51px!important;margin:0!important;color:#ffe5ff!important}
  & .sod29-raziel-orb-core::before,& .sod29-raziel-orb-core::after,& .rf-heading b:empty{display:none!important}
- & .is-single-command-bar .sod29-construction-badge{position:static!important;display:block!important;transform:none!important;min-width:max-content;margin:35px 0 0!important;font:500 13px Rubik!important;background:none!important;color:var(--fg)!important;border:0!important}
+ & .is-unified-bar .sod29-construction-badge{position:static!important;display:block!important;transform:none!important;min-width:max-content;margin:35px 0 0!important;font:500 13px Rubik!important;background:none!important;color:var(--fg)!important;border:0!important}
  & .hl29-open{order:-100!important;display:grid!important;grid-template-columns:1fr!important;background:none!important;min-height:0!important;padding:14px 0 22px!important;border:0!important;box-shadow:none!important}
  & .hl29-open-mid{justify-items:center!important;align-content:start;min-width:0;width:min(100%,680px);text-align:center;margin-inline:auto;gap:10px!important}
  & .hl29-open-mid h1{font:700 clamp(29px,4.6vw,58px)/1.15 Rubik,sans-serif!important;letter-spacing:-.025em;color:var(--fg)!important;margin:0!important}
@@ -183,7 +187,9 @@
  & .sod29-header-crown,& .sod29-header-end,& .sod29-header-leading{grid-area:auto!important}
  & .sod29-header-crown{left:calc(50vw - var(--rs-x,0px))!important}
  &[data-placement=right] .sod29-header-crown{left:auto!important}
- & .sod29-dock-here .sod29-construction-badge{position:absolute!important;bottom:0!important;left:50%!important;translate:-50% 0!important;font-size:9px!important;opacity:.86;padding:0!important}
+ & .sod29-dock-here:has(>.sod29-construction-badge){flex-flow:row wrap!important;align-content:center;column-gap:4px!important}
+ & .sod29-dock-here:has(>.sod29-construction-badge)>svg{flex:0 0 100%!important}
+ & .sod29-dock-here>.sod29-construction-badge{margin:0!important;padding:0!important;font-size:11px!important;color:var(--gold)!important;opacity:1}
  & .hl29{display:flex!important;flex-direction:column!important;align-items:stretch!important}
  & .hl29-open{width:100%!important;padding:6px 0 12px!important}
  & .hl29-open-mid{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
@@ -288,8 +294,7 @@
  & .sod29-palace .pa29-h{display:none}
  & .sod29-palace :is(.sod29-palace-group,.sod29-palace-option){background:var(--wash7)!important;border-color:var(--line)!important;color:var(--fg)!important}
  & .sod29-palace .sod29-palace-option[aria-pressed=true]{border-color:var(--gold)!important;color:var(--gold)!important}
- & .sod29-dock-here .sod29-construction-badge{inset:0 0 auto auto!important;margin:0!important;translate:none!important}
- & .is-single-command-bar .sod29-raziel-orb-core{left:50%!important;transform:translateX(-50%)!important}
+ & .is-unified-bar .sod29-raziel-orb-core{left:50%!important;transform:translateX(-50%)!important}
  & .is-page .sod29-number-v10-root-line .sod29-curation-mark{position:absolute!important;left:0;bottom:6px}
  & .sod29-number-page .is-page .sod29-number-v10-identity .stats{display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;border:0;gap:3px;margin:6px auto 10px;max-width:100%}
  & .sod29-number-page .is-page .stats .st.r29-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.32;padding:0 12px;font:450 14px Rubik;color:var(--fg)!important;background:none!important;box-shadow:none;border:0;border-radius:0;gap:3px}

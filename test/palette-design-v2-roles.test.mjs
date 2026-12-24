@@ -15,9 +15,13 @@ const night = DESIGN_V2_PALETTES.dark;
 assert.equal(night.focusRing.toUpperCase(), night.accentDiscovery.toUpperCase(), "focus follows the discovery role in every preset");
 assert.equal(DESIGN_V2_PALETTES.light.focusRing.toUpperCase(), DESIGN_V2_PALETTES.light.accentDiscovery.toUpperCase());
 assert.equal(night.onAccent.toUpperCase(), "#FFFFFF");
-// The approved warm black-brown atmosphere and Crown gold identity are untouched.
-assert.equal(night.pageBg, "#0B0907");
-assert.equal(night.card, "#17120E");
+// Night is dark sapphire on every surface (Design V2 §14.18, 24.12.2026); the Crown gold identity is untouched.
+assert.equal(night.pageBg, "#050B1D");
+assert.equal(night.card, "#0A1530");
+for (const role of ["pageBg", "card", "cardSoft", "cardRaised", "frame", "frameSoft"]) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(night[role].slice(i, i + 2), 16));
+  assert.ok(b > g && g > r, `${role} is a blue surface, never a brown one`);
+}
 assert.equal(night.brandGold, "#F9BA3F");
 assert.equal(night.brandSapphire, "#1957D9");
 assert.match(night.border, /212,175,55/);
