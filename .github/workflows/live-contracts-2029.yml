@@ -431,6 +431,8 @@ jobs:
           PG_BIN="$PG_BIN" bash test/security-edge-realpg-20261126.sh
           PG_BIN="$PG_BIN" bash test/community-net-blocks-20261126-realpg.sh
           node --test src/lib/community/communityNetBlocksApi.test.js src/lib/community/communityGuestApi.test.js test/community-net-blocks-panel-2029.test.mjs
+      - name: Journeys database proposal (package 14a; applied, attacked and rolled back on the same isolated PostgreSQL, never on a shared database)
+        run: node --test test/journeys-14a-db-337.test.mjs
       # Audit remediation 2026-11-06 (DEF-001, DEF-001b, DEF-002, DEF-007): offline source contracts for the e-mail exposure fix,
       # the slash-free sitemap addresses and the rule that no workflow names a test file that does not exist.
       - name: Audit remediation contracts (no client e-mail resolver, push RPC shape, slash-free sitemap addresses, workflow path references exist)
