@@ -1575,3 +1575,30 @@ export async function fetchEntityListByType(params = {}) {
 }
 
 export default fetchEntityHubProjection;
+
+/**
+ * The shared findings LIST by number (337, 24.12.2026) — the same reader every surface (community, number page, world, topics) uses.
+ * It extends fetchResearchObjectsForEntity instead of adding a competing reader: when the proposed research_findings_list_v1 exists it returns one
+ * item per canonical finding (public, source open, not person-only; research approval and a place in the tree are NOT conditions), keyset-paged.
+ * Until it is applied (PostgREST answers PGRST202) it falls back to the existing row reader, which keeps its OLD, narrower rule (public + approved/canonical only: it cannot tell whether a source is open), and says so in `via`.
+ * community_tree_hints_by_number and the manual hints are untouched. Reads only; no count is made here.
+ */
+export async function fetchResearchFindingsListForEntity(node, { limit = 12, after = null, locale = "he", signal, client = supabase } = {}) {
+  const label = clean(node?.label);
+  const number = Number(label);
+  if (node?.type !== "number" || !Number.isSafeInteger(number) || number < 1) return { items: [], next: null, via: "none", access: { available: true, reason: null } };
+  const size = safeLimit(limit, 12, 40);
+  try {
+    const { data, error } = await client.rpc("research_findings_list_v1", { p_number: number, p_limit: size, p_after: after });
+    if (!error && data && Array.isArray(data.items)) return { items: data.items, next: data.next || null, via: "list_v1", access: { available: true, reason: null } };
+    if (error && error.code !== "PGRST202" && !isAccessDenied(error)) throw error;
+  } catch (error) {
+    if (error?.code !== "PGRST202" && !isAccessDenied(error)) throw error;
+  }
+  if (after) return { items: [], next: null, via: "rows", access: { available: true, reason: null } };
+  const read = await fetchResearchObjectsForEntity({ ...node, type: "number", label: String(number) }, { limit: size, locale, allowUnstoredNumber: true, signal });
+  const items = (read.rows || []).filter(row => row.privacy_scope === "public" && ["approved", "canonical"].includes(row.status)).slice(0, size)
+    .map(row => ({ key: row.id, text: row.statement, value: row.value ?? null, method: null, source: null, media: null, calc: row.engine_verified === true, research: row.status !== "candidate",
+      published: false, tree: row.promoted_node_id || null, sources: ["research"], at: row.created_at, researchers: [], evidence: [], hinted: false }));
+  return { items, next: null, via: "rows", access: read.access };
+}

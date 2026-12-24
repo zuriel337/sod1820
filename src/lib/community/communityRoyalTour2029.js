@@ -212,6 +212,7 @@ export const CHAPTERS = Object.freeze([
   Object.freeze({ id: "community", label: "הקהילה", lead: "ממצאים אמיתיים מכל המקורות, בשלוש דרכים שונות לגמרי לעמוד בהם." }),
   Object.freeze({ id: "square", label: "כיכר החוקרים", lead: "מי כאן, ומה כל אחד מחזיק." }),
   Object.freeze({ id: "researcher", label: "דף חוקר", lead: "בית אחד לכל חוקר: הממצאים, המספרים והדרך." }),
+  Object.freeze({ id: "findings", label: "ממצאים לפי מספר", lead: "כל מה שנפתח לציבור על מספר אחד, ללא תנאי של שילוב בעץ." }),
   Object.freeze({ id: "home", label: "חזית הבית", lead: "אותו חומר, מוקטן אל הבית וחלונית עכשיו." }),
   Object.freeze({ id: "stats", label: "מדדים", lead: "הקהילה בשעות, בימים ובמספרים." }),
 ]);

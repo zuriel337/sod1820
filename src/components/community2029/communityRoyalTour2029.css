@@ -374,3 +374,26 @@ a.rt-credit:hover span:last-child{text-decoration:underline;text-decoration-colo
 .rt-review-body .rt-alts{margin-block:0}
 .rt-review-body .rt-prev{justify-self:center}
 .rt-kind{margin-inline-start:8px;padding:1px 8px;border:1px solid var(--rt-hair);border-radius:999px;color:var(--rt-faint);font:600 .74rem/1.4 var(--s29-font-ui,inherit);white-space:nowrap}
+
+/* Findings by number (337, 24.12.2026): open ground, one finding per row, two columns on a wide screen (Dense Row Law). Semantic tokens only. */
+.rt-findings{display:grid;gap:14px;padding-block:6px 18px}
+.rt-fnums{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.rt-fnums button{min-block-size:44px;min-inline-size:56px;padding-inline:14px;border:1px solid var(--rt-hair);border-radius:999px;background:transparent;cursor:pointer;color:var(--rt-soft);font:700 1rem/1 var(--s29-font-ui,inherit)}
+.rt-fnums button[aria-pressed="true"]{border-color:var(--rt-gold-line);background:var(--rt-gold-soft);color:var(--rt-ink)}
+.rt-fhead{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:center}
+.rt-fhead p{color:var(--rt-faint);font:600 .95rem/1.4 var(--s29-font-ui,inherit)}
+.rt-flist{display:grid;gap:2px 28px;grid-template-columns:minmax(0,1fr)}
+.rt-find{display:grid;grid-template-columns:minmax(0,1fr);gap:8px 14px;padding-block:14px;border-block-end:1px solid var(--rt-hair);align-items:start}
+.rt-find[data-art="yes"]{grid-template-columns:minmax(0,1fr) 72px}
+.rt-find .rt-art{order:2;aspect-ratio:1;inline-size:72px;border-radius:12px}
+.rt-find .rt-title{font-size:clamp(1.08rem,4.2vw,1.3rem)}
+.rt-find-main{display:grid;gap:4px;min-inline-size:0}
+.rt-find .rt-foot{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.rt-where,.rt-research{color:var(--rt-faint);font:600 .88rem/1.3 var(--s29-font-ui,inherit)}
+.rt-research[data-state="approved"]{color:var(--rt-gold-text)}
+.rt-facts{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+.rt-facts dt{color:var(--rt-faint);font:600 .88rem/1.4 var(--s29-font-ui,inherit)}
+.rt-facts dd{margin:0;color:var(--rt-soft)}
+.rt-margin small{color:var(--rt-faint)}
+.rt-fmore{justify-self:center;min-block-size:48px;padding-inline:26px;border:1px solid var(--rt-gold-line);border-radius:999px;background:var(--rt-glass);cursor:pointer;color:var(--rt-ink);font:700 .98rem/1 var(--s29-font-ui,inherit)}
+@media (min-width:900px){.rt-flist{grid-template-columns:repeat(2,minmax(0,1fr))}}

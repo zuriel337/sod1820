@@ -13,6 +13,7 @@ import HomeMini from "./RoyalTourHome2029.jsx";
 import Stats, { LibraryCoins } from "./RoyalTourStats2029.jsx";
 import InfoSheet from "./RoyalTourInfo2029.jsx";
 import { Sheet, Figure, Crown, Door, Observatory } from "./RoyalTourRhythm2029.jsx";
+import Findings from "./RoyalTourFindings2029.jsx";
 import AdminDesk from "./RoyalTourAdmin2029.jsx";
 import { useMetrics, FindingsCoins } from "./RoyalTourMetrics2029.jsx";
 import "../experience2029/royal2029.css";
@@ -85,6 +86,7 @@ export default function CommunityRoyalTour2029() {
       {chapter === "community" && alt === "sky" && <Sky entries={entries} viewer={viewer} stat={stat} />}
       {chapter === "square" && <Square entries={entries} viewer={viewer} onOpen={openResearcher} metrics={metrics} stat={stat} />}
       {chapter === "researcher" && <ResearcherPage entries={entries} viewer={viewer} slug={slug} onPick={s => patch(n => n.set("r", s))} metrics={metrics} stat={stat} marks={marks} />}
+      {chapter === "findings" && <Findings number={Number(params.get("n")) || 1237} onNumber={x => patch(q => q.set("n", String(x)))} viewer={viewer} />}
       {chapter === "home" && <HomeMini entries={all} viewer={viewer} metrics={metrics} />}
       {chapter === "stats" && (stat === "observatory" ? <Observatory metrics={metrics}><FindingsCoins view={metrics} /><LibraryCoins /></Observatory> : <Stats viewer={viewer} metrics={metrics} />)}
     </main>

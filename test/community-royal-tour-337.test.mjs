@@ -60,9 +60,9 @@ test("the visitor sees no stage ladder, no law name and no reader name; only the
   assert.match(stats, /viewer\.admin && <section/);
 });
 
-test("three complete alternatives and five chapters, defaults agree with the URL guards", () => {
+test("three complete alternatives and six chapters, defaults agree with the URL guards", () => {
   assert.equal(M.ALTERNATIVES.length, 3);
-  assert.deepEqual(M.CHAPTERS.map(c => c.id), ["community", "square", "researcher", "home", "stats"]);
+  assert.deepEqual(M.CHAPTERS.map(c => c.id), ["community", "square", "researcher", "findings", "home", "stats"]);
   assert.ok(M.isChapter(M.DEFAULTS.chapter) && M.isAlt(M.DEFAULTS.alt));
   assert.ok(!M.isAlt("x") && !M.isChapter("x"));
 });
