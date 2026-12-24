@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { localPgBin, startLocalPg } from "./helpers/els-matrix-reading-durable-jobs-local-pg.mjs";
 import { contextFromResearchPathSnapshot, resumeHrefFromResearchPath } from "../src/lib/research/researchPathSave2029.js";
 import { normalizeResearchPathStep } from "../src/lib/research/researchContext.js";
+import { gallerySourceHref2029 } from "../src/lib/research/gallerySourceHref2029.js";
 
 // supabase/proposed/journeys-14a-337 against a REAL throwaway PostgreSQL that holds the repository's own research-path migrations.
 // Nothing here touches the project database. Skipped when no local PostgreSQL exists. As root initdb refuses, so:
@@ -336,6 +337,60 @@ it("fork: a private copy of the public part, up to a station; nothing of the sou
   assert.equal((await anna("resume", { path_id })).steps.length, 2, "the source is untouched");
 });
 
+it("what a reader gets beyond the stations: the journey's style, a public note, the exact picture; and not one private word", async ({ anna, ben, boss, guest, start, db }) => {
+  const image = "0a1b2c3d-4e5f-4a6b-8c7d-0123456789ab", exact = gallerySourceHref2029(81, image), secret = "הסיבה הפרטית שלי";
+  const picture = (href, n) => ({ entity_type: "image", entity_ref: image, label_key: "תמונה", href, station_key: `pic-${n}` });
+  const hrefs = [exact, gallerySourceHref2029(81), "/number/5", `/world?view=gallery&gallery=81&image=${image}#gallery-source-${image.replace("0a", "ff")}`, `${exact}&back=/2029/me`,
+    `/world?view=gallery&gallery=81&image=${image}&member=1`, `/world?view=lab&gallery=81&image=${image}`, "/world?view=gallery&gallery=81&image=x", `//evil.example${exact}`];
+  const steps = [number(1, { reason: secret, public_note: "  כאן מתחילים.\n\tהמספר\u202E הזה  חוזר " }), number(2, { public_note: "   " }), number(3, { public_note: null, reason: secret }),
+    ...hrefs.map(picture)];
+  const journey = (kind, house) => ({ representation: { schema: "research-context-v1", journey: { kind, house } } });
+  const path_id = await start(anna, steps, journey("research", "sapphire"));
+  const publish = (extra = {}) => anna("publish", { path_id, revision_no: 1, title: "דרך התמונה", library: true, ...extra });
+  const preview = await publish({ preview: true });
+  const { slug } = await publish();
+  const page = await guest("public", { slug });
+  assert.deepEqual([page.house, preview.house, page.stations], ["sapphire", "sapphire", preview.stations]);
+  assert.deepEqual(page.stations.slice(0, 3).map(s => s.public_note), ["כאן מתחילים. המספר הזה חוזר", undefined, undefined], "the note as one clean line; an empty one is no note");
+  assert.deepEqual(page.stations.slice(3).map(s => s.href), [exact, gallerySourceHref2029(81), "/number/5", "/world", "/world", "/world", "/world", "/world", undefined], "the site's own address of one picture, and nothing added to it");
+  assert.ok(!JSON.stringify([page, preview]).includes(secret), "the private reason never stands in for a public note");
+  await boss("moderate", { slug, action: "approve", revision_id: (await db.query("select observed->>'revision_id' from public.system_suggestions"))[0][0] });
+  const [item] = (await guest("library")).items;
+  assert.deepEqual([item.house, item.first.public_note], ["sapphire", page.stations[0].public_note]);
+
+  // A copy takes the style, not the first writer's words.
+  const copy = await ben("fork_public", { slug });
+  assert.deepEqual([copy.representation.journey, copy.steps.length], [{ kind: "research", house: "sapphire" }, steps.length]);
+  assert.ok(!JSON.stringify(copy).includes("public_note")); assert.equal(contextFromResearchPathSnapshot(copy).subject.id, image);
+
+  for (const public_note of ["א".repeat(601), { html: "x" }, 5]) {
+    const refused = await anna("publish", { path_id: await start(anna, [number(1), number(2, { public_note })]), revision_no: 1, title: "הערה" });
+    assert.deepEqual([refused.error, refused.station_index], ["station_note_invalid", 1]);
+  }
+  const plain = await start(anna, undefined, journey("research", "<b>"));
+  assert.equal((await guest("public", { slug: (await anna("publish", { path_id: plain, revision_no: 1, title: "בלי סגנון" })).slug })).house, null, "a style is a token or nothing");
+
+  // After the account is erased, the approved journey keeps its public part: style and notes included, no private word.
+  await db.query(ERASE(ANNA));
+  assert.deepEqual((({ house, stations }) => ({ house, stations }))(await guest("public", { slug })), { house: "sapphire", stations: page.stations });
+  assert.ok(!JSON.stringify(await db.query("select steps, representation from public.research_path_revisions where access_scope='public'")).includes(secret));
+});
+
+const personal = { representation: { journey: { kind: "personal", house: "night" } } };
+it("a journey marked personal is not published, also after another page of the site added a station to it", async ({ anna, guest, start }) => {
+  const path_id = await start(anna, undefined, personal);
+  const publish = (revision_no, extra = {}) => anna("publish", { path_id, revision_no, title: "שלי", ...extra });
+  for (const extra of [{}, { preview: true }]) assert.equal((await publish(1, extra)).error, "personal_journey");
+  await anna("append", { path_id, steps: [number(4)], expected_revision_no: 1, representation: { schema: "research-context-v1", href: "/number/4" } });
+  await anna("save_revision", { path_id, steps: [number(4), number(1)], expected_revision_no: 2 });
+  assert.deepEqual((({ kind, house, revision_no }) => [kind, house, revision_no])((await anna("list")).items[0]), ["personal", "night", 3]);
+  for (const n of [2, 3]) assert.equal((await publish(n)).error, "personal_journey");
+  await anna("save_revision", { path_id, steps: [number(4), number(1)], expected_revision_no: 3, representation: { journey: { kind: "research" } } });
+  const done = await publish(4);
+  assert.equal(done.ok, true, "its owner turned it into a research journey"); assert.equal((await guest("public", { slug: done.slug })).house, "night");
+  assert.equal((await publish(3)).error, "personal_journey", "an earlier personal revision stays personal");
+});
+
 it("locked at birth, closed tables, exact grants", async ({ db, anna, boss, guest, as, start }) => {
   const path_id = await start(anna);
   assert.equal((await anna("publish", { path_id, revision_no: 1, title: "דרך" })).error, "publishing_locked");
@@ -357,7 +412,7 @@ it("locked at birth, closed tables, exact grants", async ({ db, anna, boss, gues
   assert.deepEqual(doors, { append: "auth,service", fork: "auth,service", resume: "auth,service", steps_valid: "service",
     fork_public: "auth", hide: "auth", list: "auth", moderate: "auth", publish: "auth", restore: "auth", revisions: "auth", save_revision: "auth",
     library: "anon,auth,service", public: "anon,auth,service", life_trace: "service", publishable: "service",
-    owner_detached: "", place: "", public_open: "", public_steps: "", resolve_request: "", reused_key: "", unpublish: "", write: "" });
+    owner_detached: "", look: "", place: "", public_open: "", public_steps: "", resolve_request: "", reused_key: "", unpublish: "", write: "" });
   for (const [n, g, definer, path] of grants) { assert.equal(path, "t", `${n}: fixed search_path`); if (g.includes("auth")) assert.equal(definer, "t", n); }
 }, { open: false });
 
@@ -433,3 +488,6 @@ it("mutation: without the approval condition an unapproved journey is in the lib
 it("mutation: without the owner condition another member publishes my journey", async ({ anna, ben, start }) => {
   assert.equal((await ben("publish", { path_id: await start(anna), revision_no: 1, title: "דרך" })).ok, true);
 }, { apply: without("select * into v_path from public.research_paths where id = p_path_id and created_by_user_id = v_uid for update;", "select * into v_path from public.research_paths where id = p_path_id for update;") });
+it("mutation: without the personal rule a personal journey is published", async ({ anna, start }) => {
+  assert.equal((await anna("publish", { path_id: await start(anna, undefined, personal), revision_no: 1, title: "שלי" })).ok, true);
+}, { apply: without("if v_look->>'kind' = 'personal' then", "if false then") });
