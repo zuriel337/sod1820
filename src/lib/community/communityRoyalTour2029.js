@@ -25,6 +25,7 @@ export const SOURCES = Object.freeze({
   "reality-stream": Object.freeze({ label: "זרם המציאות", hue: "teal", form: "זרם" }),
   post: Object.freeze({ label: "פוסט", hue: "azure", form: "מאמר" }),
   cipher: Object.freeze({ label: "צופן", hue: "violet", form: "צופן" }),
+  convergence: Object.freeze({ label: "התכנסות", hue: "azure", form: "טופיק" }),
   mail: Object.freeze({ label: "מכתב", hue: "violet", form: "מייל" }),
   gematria: Object.freeze({ label: "גימטריה", hue: "gold", form: "מרכז הגילויים" }),
   community: Object.freeze({ label: "הקהילה", hue: "teal", form: "שיחה" }),
@@ -185,6 +186,7 @@ export const NOW_SOURCE_MAP = Object.freeze([
   Object.freeze({ id: "reality-stream", now: "gallery_images (source=update, published, tier 0)", community: "לא נקרא", gap: "זרם המציאות אינו בקורא הקהילה" }),
   Object.freeze({ id: "post", now: "posts · fetchWorldDiscoveryStream · סדרות", community: "לא נקרא", gap: "פוסטים וסדרות חסרים" }),
   Object.freeze({ id: "cipher", now: "els_records (published, public)", community: "לא נקרא", gap: "צפנים חסרים" }),
+  Object.freeze({ id: "convergence", now: "topic_cards_public · fetchWorldDiscoveryStream (התכנסויות מאושרות)", community: "לא נקרא", gap: "התכנסויות חסרות בקהילה" }),
   Object.freeze({ id: "mail", now: "אינו ב״עכשיו״", community: "community_mail_arrivals_v1", gap: "בקהילה בלבד" }),
   Object.freeze({ id: "gematria", now: "discovery_center_feed_v1 (הבית והטיקר)", community: "worldPublicFindingReader", gap: "אין" }),
 ]);

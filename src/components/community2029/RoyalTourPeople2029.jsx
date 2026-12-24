@@ -5,12 +5,13 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { researchers, voicesOf, MEASURES, sourceOf, tourPhoto } from "../../lib/community/communityRoyalTour2029.js";
 import { Scene, Num, initialOf, nf } from "./RoyalTourParts2029.jsx";
+import { HeldCounts } from "./RoyalTourMetrics2029.jsx";
 
 const MON = new Intl.DateTimeFormat("he-IL", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 const dayText = d => (d ? MON.format(new Date(d + "T12:00:00Z")) : null);
 
 // ── the square ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-export function Square({ entries, viewer, onOpen }) {
+export function Square({ entries, viewer, onOpen, metrics = null }) {
   const rs = useMemo(() => researchers(entries), [entries]);
   const voices = useMemo(() => voicesOf(entries), [entries]);
   const max = Math.max(...rs.map(r => r.total), 1);
@@ -42,6 +43,7 @@ export function Square({ entries, viewer, onOpen }) {
         <header className="rt-stage-head"><span className="rt-initial is-big" aria-hidden="true">{initialOf(person.name)}</span>
           <div><h3>{person.name}</h3><p>{MEASURES.filter(m => person.parts[m.id]).map(m => `${nf(person.parts[m.id])} ${m.label}`).join(" · ")}</p></div>
           <button type="button" className="rt-go" onClick={() => onOpen(person.slug)}>לדף החוקר</button></header>
+        <HeldCounts view={metrics} slug={person.slug} />
         {person.numbers.length > 0 && <p className="rt-numbers">{person.numbers.map(n => <Num key={n} n={n} size="m" />)}</p>}
         {person.entries.slice(0, 3).map(e => <Scene key={e.id} entry={e} entries={entries} viewer={viewer} />)}
         {person.entries.length === 0 && <p className="rt-empty">הצילום הזה אינו מחזיק פריט ציבורי בשמו. כל הפריטים שלו נמצאים בקורא ציבורי אחר.</p>}
@@ -55,7 +57,7 @@ export function Square({ entries, viewer, onOpen }) {
 }
 
 // ── the researcher's page, upgraded ──────────────────────────────────────────────────────────────────────────────────────────────────────
-export function ResearcherPage({ entries, viewer, slug, onPick }) {
+export function ResearcherPage({ entries, viewer, slug, onPick, metrics = null }) {
   const rs = useMemo(() => researchers(entries), [entries]);
   const r = rs.find(x => x.slug === slug) || rs[0];
   if (!r) return null;
@@ -67,6 +69,7 @@ export function ResearcherPage({ entries, viewer, slug, onPick }) {
       <h2>{r.name}</h2>
       <p className="rt-fine">{r.firstAt ? `בקהילה מאז ${dayText(r.firstAt)}` : "תאריך ההצטרפות לא נרשם"}{r.lastAt ? ` · פריט אחרון ב־${dayText(r.lastAt)}` : ""}</p>
       {parts.length > 0 && <ul className="rt-held" aria-label="מה החוקר מחזיק">{parts.map(m => <li key={m.id} data-hue={m.hue}><b>{nf(r.parts[m.id])}</b><span>{m.label}</span></li>)}</ul>}
+      <HeldCounts view={metrics} slug={r.slug} />
       <p className="rt-fine">מספרים כפי שהקורא הציבורי החזיר, קפואים ב־{dayText(tourPhoto.frozenOn)}.</p>
     </header>
     {r.numbers.length > 0 && <section className="rt-section" aria-labelledby="rt-r-n"><h3 id="rt-r-n">המספרים שלו</h3><p className="rt-numbers">{r.numbers.map(n => <Num key={n} n={n} size="l" />)}</p></section>}

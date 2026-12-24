@@ -5,8 +5,9 @@
 import React, { useMemo } from "react";
 import { homeView, sourceOf } from "../../lib/community/communityRoyalTour2029.js";
 import { Line, Num, Credit, initialOf } from "./RoyalTourParts2029.jsx";
+import { AddedLine } from "./RoyalTourMetrics2029.jsx";
 
-export default function HomeMini({ entries, viewer }) {
+export default function HomeMini({ entries, viewer, metrics = null }) {
   const h = useMemo(() => homeView(entries), [entries]);
   return <div className="rt-home">
     <div className="rt-phone" role="group" aria-label="חזית הבית, מוקטנת">
@@ -25,6 +26,7 @@ export default function HomeMini({ entries, viewer }) {
       </section>}
       <section className="rt-home-community" aria-labelledby="rt-hc">
         <h3 id="rt-hc">קהילת הרמז</h3>
+        <AddedLine view={metrics} />
         <ul>{h.community.map(e => <li key={e.id} data-hue={sourceOf(e.source).hue}>
           <span className="rt-initial" aria-hidden="true">{initialOf(e.credit || sourceOf(e.source).label)}</span>
           <div><b>{e.title}</b><small>{e.credit || sourceOf(e.source).label}</small></div>

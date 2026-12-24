@@ -1,27 +1,29 @@
 {
  "provenance": {
-  "readAt": "2026-12-24T08:58:47.156Z",
+  "readAt": "2026-12-24T12:45:56.619Z",
   "frozenOn": "2026-12-24",
   "mode": "read-only, anonymous role; the same filters as the \"now\" window readers; frozen, never live",
   "readers": [
    "channel_updates (live, not page-only, not expired)",
    "gallery_images (source update, published, tier 0, not curator-hidden)",
    "posts (home visible, not draft or forum)",
+   "topic_cards_public (approved convergences)",
    "els_records (published, public)",
    "world_group_source_arrivals_v2 (proved writers only)"
   ],
   "counts": {
    "torat-haremez": 14,
-   "reality-code": 6,
    "post": 4,
+   "reality-code": 6,
    "or-geula": 8,
    "reality-stream": 6,
    "cipher": 3,
    "site-news": 4,
    "gilui-yomi": 6,
+   "convergence": 3,
    "sod-hachashmal": 2
   },
-  "total": 53,
+  "total": 56,
   "limits": [
    "a sample: latest rows per source, not the whole archive",
    "the group reader returns only the four proved writers; the הגילוי היומי group itself is not public through it",
@@ -29,6 +31,68 @@
   ]
  },
  "items": [
+  {
+   "id": "grp:6e26d0b0-f8d3-4769-bc8f-85eafa357b37",
+   "source": "torat-haremez",
+   "kind": "group",
+   "at": "2026-12-24T12:42:37+00:00",
+   "title": "",
+   "text": "",
+   "credit": "צבי (OPOC)",
+   "creditSlug": "tzvi-opoc",
+   "image": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/image/2026/12/d475ff2f-1703-53a5-ac6d-e16791e04bb1/original.jpg",
+   "video": null,
+   "link": null,
+   "pinned": false,
+   "numbers": []
+  },
+  {
+   "id": "grp:bb3e2c8d-2a0f-438a-9759-beb5f8a4461a",
+   "source": "torat-haremez",
+   "kind": "group",
+   "at": "2026-12-24T12:26:52+00:00",
+   "title": "\"עתה שבנו\"-חלק א",
+   "text": "\"עתה שבנו\"-חלק א\nהמילים \"עתה שבנו\" מופיעות בכל התנ\"ך רק פעמיים.\nפעם בספר בראשית ופעם בספר שופטים.\nיהודה אומר ליעקב:עתה שבנו\nהזקנים אומרים ליפתח:עתה שבנו.\nיפתח הוא משבט  מנשה/יוסף.\nיהודה מייצג את שורש משיח בן דוד.\nיפתח מייצג את שורש משיח בן יוסף.(נקרא גבור חיל).\nעתה=אין ועתה אלא תשובה.\nגמרא סנהדרין צז:ישראל עושים תשובה ומיד נגאלים.\nשבנו=משיח ;בגימטריא שניהם:358.\nפלא עצום.\nעתה \"שבנו\"~ עכשיו \"משיח\"",
+   "credit": "צבי (OPOC)",
+   "creditSlug": "tzvi-opoc",
+   "image": null,
+   "video": null,
+   "link": null,
+   "pinned": false,
+   "numbers": []
+  },
+  {
+   "id": "grp:86078147-76c7-469e-b4e6-8513efa826e6",
+   "source": "torat-haremez",
+   "kind": "group",
+   "at": "2026-12-24T12:18:50+00:00",
+   "title": "176 רעיון המקסימום.",
+   "text": "176 רעיון המקסימום.\n176 הוא:\nמספר שמראה על שפע של תורה ותלמוד.מקסימום של רוחנית.מתגלם בתורה: פרשת נשא 176 פסוקים.\nבתהילים: מזמור קי\"ט 176 פסוקים.\nבתלמוד בבא בתרא: 176 דפים. הפרשה,המזמור והמסכת הארוכים ביותר קשורים למספר 176.\n\n\"ברוך שם כבוד מלכותו לעולם ועד\"\n בקריאת שמע ישראל, כולל את המילה \"לעולם\" ,176 בגימטריא.\nללמד שהתורה והתלמוד הם לעולם.\n\n22 × 8 = 176 .רמז ל-22 אותיות מעל הטבע שהוא המספר 8.עוד רמז למקסימום של רוחניות.\n♥⁠╣⁠[⁠-⁠_⁠-⁠]⁠╠⁠♥🌈🥀♥⁠╣⁠[⁠-⁠_⁠-⁠]⁠╠⁠♥",
+   "credit": "צבי (OPOC)",
+   "creditSlug": "tzvi-opoc",
+   "image": null,
+   "video": null,
+   "link": null,
+   "pinned": false,
+   "numbers": [
+    176
+   ]
+  },
+  {
+   "id": "post:levi-sudri-sod-gadi-eisenkot-trump-part-3",
+   "source": "post",
+   "kind": "post",
+   "at": "2026-12-24T09:40:40.869194+00:00",
+   "occurredAt": "2026-12-24T09:40:40.869194+00:00",
+   "title": "סוד גדי איזנקוט. טראמפ. חלק ג | הרב לוי סודרי",
+   "text": "שיעור של הרב לוי סודרי: סוד גדי איזנקוט. טראמפ. חלק ג.",
+   "credit": "הרב לוי סודרי",
+   "image": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/image/2026/12/ab60a7d2-4ef0-4300-8afc-8252dc823ea3/original.jpg",
+   "video": null,
+   "link": "/post/levi-sudri-sod-gadi-eisenkot-trump-part-3",
+   "pinned": false,
+   "numbers": []
+  },
   {
    "id": "grp:9e97bdaa-2bd2-4731-8dfc-c0730408b1be",
    "source": "torat-haremez",
@@ -313,36 +377,6 @@
    "numbers": []
   },
   {
-   "id": "grp:eec2d94f-9254-4461-8c9c-bbff6771d6e5",
-   "source": "torat-haremez",
-   "kind": "group",
-   "at": "2026-12-21T17:58:31+00:00",
-   "title": "רחל מבכה על בניה",
-   "text": "רחל מבכה על בניה\n\n[Image 4470.jpg]",
-   "credit": "צבי (OPOC)",
-   "creditSlug": "tzvi-opoc",
-   "image": null,
-   "video": null,
-   "link": null,
-   "pinned": false,
-   "numbers": []
-  },
-  {
-   "id": "grp:911eda97-61f9-4737-b1b8-92f870109385",
-   "source": "torat-haremez",
-   "kind": "group",
-   "at": "2026-12-21T17:30:18+00:00",
-   "title": "אסנת ר\"ת וגם נוטריקון",
-   "text": "אסנת ר\"ת וגם נוטריקון\n\"עֶרְיָ֤ה תֵעוֹר֙ קַשְׁתֶּ֔ךָ שְׁבֻע֥וֹת מַטּ֖וֹת אֹ֣-מֶר סֶ֑-לָה נְ-הָר֖וֹת תְּ-בַקַּע־אָֽרֶץ׃\" (חבקוק ג', ט').\nבפסוק הזה בספר חבקוק יש הראשי תיבות; \" א-מר ס-לה נ-הרות ת-בקע\"\nהמילה \"אסנת\" !\n🍒🍒🍒🍒🍒🍒🍒🍒🍒🍒🍒\nנוטריקון ל\"אסנת\" (ר\"ת):-\nאמץ;סבלנות;נאמנות;תושייה\n💜💚💜❤️🤎❤️💜💚🧡💚💜",
-   "credit": "צבי (OPOC)",
-   "creditSlug": "tzvi-opoc",
-   "image": null,
-   "video": null,
-   "link": null,
-   "pinned": false,
-   "numbers": []
-  },
-  {
    "id": "post:tiktok-doug3577-flash-ascension-dim5-20261221",
    "source": "post",
    "kind": "post",
@@ -354,21 +388,6 @@
    "image": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/video/2026/12/49a556e2-64c1-48ad-93a8-ec3ef20871b2/derivatives/reading.jpg",
    "video": null,
    "link": "/post/tiktok-doug3577-flash-ascension-dim5-20261221",
-   "pinned": false,
-   "numbers": []
-  },
-  {
-   "id": "post:tiktok-nookers33-you-are-ai-dim5-20261221",
-   "source": "post",
-   "kind": "post",
-   "at": "2026-12-21T15:42:10.957803+00:00",
-   "occurredAt": "2026-12-21T15:42:10.957803+00:00",
-   "title": "You are AI — \"בינה עתיקה\" וסימולציה: תרגום סרטון TikTok | מימד חמש",
-   "text": "תרגום לעברית של סרטון TikTok של @nookers33: \"AI היא בינה עתיקה\" וחיים בסימולציה. תוכן של צד שלישי; הטענות הן של הדובר בלבד.",
-   "credit": "nookers33 · TikTok",
-   "image": "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/sod1820/2029/video/2026/12/bcef95c6-1189-474d-ae8f-f0176ad70ae7/derivatives/reading.jpg",
-   "video": null,
-   "link": "/post/tiktok-nookers33-you-are-ai-dim5-20261221",
    "pinned": false,
    "numbers": []
   },
@@ -407,23 +426,6 @@
     85,
     83,
     38
-   ]
-  },
-  {
-   "id": "grp:86a49203-7c09-47b4-bde5-16d2d20b0dd2",
-   "source": "torat-haremez",
-   "kind": "group",
-   "at": "2026-12-21T13:27:24+00:00",
-   "title": "יפקדני - בגימטריא רחום",
-   "text": "יפקדני - בגימטריא רחום\n\n אִם־פָּקֹ֥ד יִפְקְדֵ֖נִי אָבִ֑יךָ וְאָֽמַרְתָּ֗ נִשְׁאֹל֩ נִשְׁאַ֨ל מִמֶּ֤נִּי דָוִד֙ לָרוּץ֙ בֵּֽית־לֶ֣חֶם עִיר֔וֹ כִּ֣י זֶ֧בַח הַיָּמִ֛ים שָׁ֖ם לְכָל־הַמִּשְׁפָּחָֽה׃\n(שמואל א פרק כ פסוק ו)\n\n\"יפקדני\" מופיע  כאן פעם יחידה בכל התנ\"ך. בגימטריא \"רחום\".(254).\n🏺🏺🗝️🗝️🏺🏺🗝️🗝️🏺🏺\nדוד לא יודע איך יתייחס אליו שאול ,בכעס או ברחמים.\n\nפקד -חוסר רחמים.(כעס או אכזריות)\nיפקדני-רחמים או גאולה.\n'יפקדני' בגימטריא \"עוד יוסף חי\"!!!\n💛❤️🤎💛❤️🤎💛❤️🤎💛🤎\n\"זה אלי ואנוהו\"+\"זה אלי ואנוהו\"=\n=127+127=רחום=254 ✓\n💌🤍🌹💌🤍🌹💌🤍🐋🐋\n\"מלך הכבוד\"+\n+\"מלך הכבוד\"=254=\"רחום\"\n🤍🤍🤎🤎💛💛❤️❤️💚💚🩷",
-   "credit": "צבי (OPOC)",
-   "creditSlug": "tzvi-opoc",
-   "image": null,
-   "video": null,
-   "link": null,
-   "pinned": false,
-   "numbers": [
-    254
    ]
   },
   {
@@ -802,6 +804,24 @@
    ]
   },
   {
+   "id": "topic:eabc656e-9c82-4948-a1d7-b7db9c7e8fa5",
+   "source": "convergence",
+   "kind": "convergence",
+   "at": "2026-09-30T23:22:21.430034+00:00",
+   "title": "974 — בינה מלאכותית",
+   "text": "בינה מלאכותית = 974 · ערב שבת = 974 · 974×6 = 5844 · ציר מחקר אל 5|844",
+   "credit": null,
+   "image": null,
+   "video": null,
+   "link": "/topic/974-bina-melachutit",
+   "pinned": false,
+   "numbers": [
+    974,
+    5844,
+    844
+   ]
+  },
+  {
    "id": "ch:20a45d7a-206f-46c6-8d17-579394e25f09",
    "source": "gilui-yomi",
    "kind": "channel",
@@ -832,6 +852,40 @@
    "link": null,
    "pinned": true,
    "numbers": []
+  },
+  {
+   "id": "topic:840c8d77-0cc3-402d-ad24-43ff318db171",
+   "source": "convergence",
+   "kind": "convergence",
+   "at": "2026-08-11T00:19:42.488+00:00",
+   "title": "1010 — מפגש הצירים",
+   "text": "עשרות ביטויים נפגשים על 1010 — ובראשם החידוש של יניב: «מלחמת לינדזי גרהאם» (אותיות-לפני) = 1010, בדיוק כמו «ישראל ארהב אירן».",
+   "credit": null,
+   "image": null,
+   "video": null,
+   "link": "/topic/1010-%D7%9E%D7%A4%D7%92%D7%A9-%D7%94%D7%A6%D7%99%D7%A8%D7%99%D7%9D",
+   "pinned": false,
+   "numbers": [
+    1010,
+    878,
+    2588
+   ]
+  },
+  {
+   "id": "topic:451cf171-b89b-41a3-8c5a-506ce992b2e6",
+   "source": "convergence",
+   "kind": "convergence",
+   "at": "2026-08-09T14:56:06.720533+00:00",
+   "title": "827 — עבודת השם · התבודדות · דעת שמחה",
+   "text": "",
+   "credit": null,
+   "image": null,
+   "video": null,
+   "link": "/topic/827-avodat-hashem-hitbodedut-daat-simcha",
+   "pinned": false,
+   "numbers": [
+    827
+   ]
   },
   {
    "id": "ch:57eac58a-4f6f-4987-b820-e80af688aa6a",

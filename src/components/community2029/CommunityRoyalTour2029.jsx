@@ -11,6 +11,7 @@ import { Square, ResearcherPage } from "./RoyalTourPeople2029.jsx";
 import HomeMini from "./RoyalTourHome2029.jsx";
 import Stats from "./RoyalTourStats2029.jsx";
 import AdminDesk from "./RoyalTourAdmin2029.jsx";
+import { useMetrics } from "./RoyalTourMetrics2029.jsx";
 import "../experience2029/royal2029.css";
 import "./communityRoyalTour2029.css";
 
@@ -23,6 +24,7 @@ export default function CommunityRoyalTour2029() {
   const alt = isAlt(params.get("alt")) ? params.get("alt") : DEFAULTS.alt;
   const manager = params.get("v") === "admin";
   const viewer = useMemo(() => (manager ? { admin: true, member: true } : {}), [manager]);
+  const metrics = useMetrics({ manager, wantsSample: params.get("m") === "sample" });
   const slug = params.get("r") || researchers(entries)[0]?.slug;
   useEffect(() => { applySeo({ title: "סיור קבלה — קהילת הרמז", description: "סיור קבלה פרטי.", path: "/community?view=tour2", noindex: true }); }, []);
   const patch = useCallback(fn => { const next = new URLSearchParams(params); fn(next); setParams(next, { replace: true, preventScrollReset: true }); }, [params, setParams]);
@@ -42,6 +44,7 @@ export default function CommunityRoyalTour2029() {
       <span>תצוגה</span>
       <button type="button" aria-pressed={!manager} onClick={() => patch(n => n.delete("v"))}>מבקר</button>
       <button type="button" aria-pressed={manager} onClick={() => patch(n => n.set("v", "admin"))}>מנהל</button>
+      {manager && <button type="button" aria-pressed={params.get("m") === "sample"} onClick={() => patch(n => (n.get("m") === "sample" ? n.delete("m") : n.set("m", "sample")))}>מדדים מחוברים (הדגמה)</button>}
       <Link to="/community?view=tour" className="rt-prev">הסיור הקודם להשוואה</Link>
     </div>
 
@@ -58,10 +61,10 @@ export default function CommunityRoyalTour2029() {
       {chapter === "community" && alt === "river" && <River entries={entries} viewer={viewer} />}
       {chapter === "community" && alt === "scroll" && <Scroll entries={entries} viewer={viewer} />}
       {chapter === "community" && alt === "sky" && <Sky entries={entries} viewer={viewer} />}
-      {chapter === "square" && <Square entries={entries} viewer={viewer} onOpen={openResearcher} />}
-      {chapter === "researcher" && <ResearcherPage entries={entries} viewer={viewer} slug={slug} onPick={s => patch(n => n.set("r", s))} />}
-      {chapter === "home" && <HomeMini entries={entries} viewer={viewer} />}
-      {chapter === "stats" && <Stats viewer={viewer} />}
+      {chapter === "square" && <Square entries={entries} viewer={viewer} onOpen={openResearcher} metrics={metrics} />}
+      {chapter === "researcher" && <ResearcherPage entries={entries} viewer={viewer} slug={slug} onPick={s => patch(n => n.set("r", s))} metrics={metrics} />}
+      {chapter === "home" && <HomeMini entries={entries} viewer={viewer} metrics={metrics} />}
+      {chapter === "stats" && <Stats viewer={viewer} metrics={metrics} />}
     </main>
 
     {manager && <AdminDesk />}

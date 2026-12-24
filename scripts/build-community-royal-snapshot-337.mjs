@@ -79,6 +79,13 @@ for (const r of call(`/els_records?select=slug,title,library_published_at,image_
   push({ id: "els:" + r.slug, source: "cipher", kind: "cipher", at: r.library_published_at, title: clean(r.title), text: "", credit: null, image: pub(r.image_url), video: null, link: "/codes/" + r.slug, pinned: false, numbers: [] });
 }
 
+// 4b. Convergences (topic_cards_public: the approved topics the "now" window reads through fetchTopicCardList).
+for (const r of call(`/topic_cards_public?select=id,slug,title,subtitle,numbers,highlight_numbers,approved_at,created_at&slug=not.is.null&order=approved_at.desc.nullslast&limit=3`)) {
+  const nums = [...new Set([...(Array.isArray(r.highlight_numbers) ? r.highlight_numbers : []), ...(Array.isArray(r.numbers) ? r.numbers : [])].map(Number).filter(n => Number.isFinite(n) && n >= 10 && n <= 99999))].slice(0, 3);
+  push({ id: "topic:" + r.id, source: "convergence", kind: "convergence", at: r.approved_at || r.created_at, title: clean(r.title), text: clean(r.subtitle), credit: null,
+    image: null, video: null, link: "/topic/" + encodeURIComponent(r.slug), pinned: false, numbers: nums });
+}
+
 // 5. Group arrivals (world_group_source_arrivals_v2: only the writers the reader proves; a group's media only when it is a public object).
 for (const r of call("/rpc/world_group_source_arrivals_v2", { p_limit: 14, p_before: null })) {
   if (r.group_proof !== true) continue;
@@ -93,7 +100,7 @@ for (const i of items) counts[i.source] = (counts[i.source] || 0) + 1;
 const out = {
   provenance: {
     readAt: now, frozenOn: now.slice(0, 10), mode: "read-only, anonymous role; the same filters as the \"now\" window readers; frozen, never live",
-    readers: ["channel_updates (live, not page-only, not expired)", "gallery_images (source update, published, tier 0, not curator-hidden)", "posts (home visible, not draft or forum)", "els_records (published, public)", "world_group_source_arrivals_v2 (proved writers only)"],
+    readers: ["channel_updates (live, not page-only, not expired)", "gallery_images (source update, published, tier 0, not curator-hidden)", "posts (home visible, not draft or forum)", "topic_cards_public (approved convergences)", "els_records (published, public)", "world_group_source_arrivals_v2 (proved writers only)"],
     counts, total: items.length,
     limits: ["a sample: latest rows per source, not the whole archive", "the group reader returns only the four proved writers; the הגילוי היומי group itself is not public through it", "media only from public buckets; a storage-object reference is dropped"],
   },
