@@ -3,6 +3,7 @@
 // research_contributions message UUID (communityDiscussion2029.js). Nothing here writes.
 import { cipherSubject, findingSubject, sourceSubject, catalogSubject, mailSubject } from "./communityDiscussion2029.js";
 import { GROUP_SOURCE_CHANNELS, redactGroupText } from "../research/worldGroupSource.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // One community. A category is an INTERNAL source filter (the existing public source groups), never a separate space and never a
 // second copy of the material: "all" is one chronological stream. Zion's mail belongs to "gilui-yomi" (owner, 19.12.2026).
@@ -19,7 +20,8 @@ const PRIVATE_NAME = /yosi\s*viner|יוסי\s*וינר/i;
 export function creditFor(slug, name) {
   if (SYSTEM_SLUGS.includes(clean(slug))) return SYSTEM_CREDIT;
   const text = clean(name).replace(/^["'“”״]+|["'“”״]+$/g, "").trim();
-  return PRIVATE_NAME.test(text) ? SYSTEM_CREDIT : text;
+  // The owner is never named in public (publicIdentity.js); the stored row is not changed.
+  return PRIVATE_NAME.test(text) ? SYSTEM_CREDIT : publicCreditName(text);
 }
 // Second line over the server reader: re-redacts, keeps the original thread identifiers, and drops any row without the
 // server's approved-writer slug and a recognised sender basis. An unknown category keeps the mail in the stream, uncategorised.

@@ -7,6 +7,7 @@ import { RESEARCH_VERIFIED_PUBLIC_STATUSES } from "../research/researchObjectPre
 import { normalizePostCommunityComment, POST_COMMENT_MAX, POST_COMMENT_ORIGIN } from "../../components/experience2029/postComments2029.js";
 import { addContribution } from "../contributions.js";
 import { appendMessageQuote, appendMessageText } from "./messageFormatting.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 
 const valid = id => typeof id === "string" && UUID.test(id);
 const subject = (type, id, extra) => valid(id) ? { type, id, ...extra } : null;
@@ -179,7 +180,7 @@ export async function readCipherHistory(target, client) {
       if (r.parent_id === null) return true;
     }
     return false;
-  }).map(row => normalizePostCommunityComment(row));
+  }).map(row => { const c = normalizePostCommunityComment(row); return c ? { ...c, author: publicSpeakerName(c.author) } : c; });
 }
 
 export async function readDiscussionRoot(id, client) {

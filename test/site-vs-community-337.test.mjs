@@ -41,7 +41,7 @@ test("a sample credit that would be the owner's private name goes through the sh
   assert.equal(publicAuthorName("צוריאל"), SYSTEM_BYLINE);
   const hub = readFileSync(new URL("../src/components/community2029/CommunityHub2029.jsx", import.meta.url), "utf8");
   assert.ok(!/credit:\s*"צוריאל/.test(hub), "no literal private name as a credit");
-  assert.match(hub, /publicAuthorName\("צוריאל"\)/);
+  assert.ok(!/צוריאל/.test(hub.replace(/\/\/.*$/gm, "")), "the hub samples carry no owner name at all (owner-name-337)");
   const snap = readFileSync(new URL("../src/lib/community/communityRoyalSnapshot2029.json", import.meta.url), "utf8");
   assert.ok(!/צוריאל/.test(snap));
   for (const f of ["CommunityRoyalTour3.jsx", "RoyalT3Square2029.jsx", "RoyalT3Researcher2029.jsx", "RoyalT3Desk2029.jsx"]) {

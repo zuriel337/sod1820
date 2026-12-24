@@ -2,6 +2,7 @@
 // קריאה בלבד של שורות גלריה ציבוריות. אין כאן חישוב או השלמה: מה שלא נרשם נאמר במפורש שלא נרשם.
 import { publicMediaCaption, publicMediaTitle } from "../presentation/contentTitle.js";
 import { treasuryNumbers2029 } from "./treasuryNumbers2029.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const RECORD_FIELDS = "id,ocr_text,credit:ocr_meta->>credit,image_credit:ocr_meta->>image_credit,author:ocr_meta->>author,source_name:ocr_meta->>source_name,source:ocr_meta->>source,source_url:ocr_meta->>source_url,rows:ocr_meta->gematria_rows";
 const BATCH = 40;
@@ -51,7 +52,7 @@ const LETTERS = /\p{L}{2,}/u;
 const clean = (name) => name.replace(/[\s"״',.:|\-–—/\\]+$/u, "").trim();
 /** הקרדיט: קודם מה שנשמר, אחר כך מה שנכתב בתיאור או בתמונה עצמה. בלי ניחוש; המקור של כל קרדיט נכתב לידו. */
 export function treasuryCredit2029(doc, row) {
-  const stored = named(row?.image_credit) || named(row?.credit) || named(row?.author);
+  const stored = named(publicCreditName(row?.image_credit)) || named(publicCreditName(row?.credit)) || named(publicCreditName(row?.author));
   if (stored) return { name: stored, basis: "רשום בתיעוד" };
   const inText = /(?:^|\n)\s*(?:מאת|קרדיט|צילום)\s*:?\s+([^\n|·()]{2,60})/u.exec(publicMediaCaption(doc.description)) || /(באדיבות\s+[^\n|·().,]{2,60})/u.exec(publicMediaCaption(doc.description))
     || /מקור התמונה\s*:\s*([^\n|·().]{2,60})/u.exec(publicMediaCaption(doc.description));

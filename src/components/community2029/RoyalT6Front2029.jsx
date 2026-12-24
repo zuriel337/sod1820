@@ -7,6 +7,7 @@ import { applySeo } from "../../lib/seo.js";
 import { dayKey, dayLabel } from "../../lib/community/communityRoyal2029.js";
 import { showSitePublications } from "../../lib/community/siteVsCommunity2029.js";
 import { saveReturn, readReturn, targetHref, communityHrefOf, returnStore } from "../../lib/community/communityRoyalTour6Return.js";
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
 import { MODES6, DEFAULT_MODE6, isMode6, ROOMS6, isRoom6, PAGE6, buildUnits, byDay6, streamWindow6, writersOf6 } from "../../lib/community/communityRoyalTour6.js";
 import { Msg6, ThreadHead6 } from "./RoyalT6Parts2029.jsx";
 import Thread6 from "./RoyalT6Thread2029.jsx";
@@ -60,7 +61,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   // Writing a reply, as in the chat: the same composer under the message. Preview only: the text becomes a local draft in the conversation and is never sent.
   const [target, setTarget] = useState(null), [drafts, setDrafts] = useState([]);
   const replyApi = useMemo(() => ({
-    onReply: row => setTarget({ id: row.id, authorName: row.authorName || "חבר הקהילה", quote: row.quote || "" }),
+    onReply: row => setTarget({ id: row.id, authorName: publicSpeakerName(row.authorName) || "חבר הקהילה", quote: row.quote || "" }),
     draftsFor: id => drafts.filter(d => d.parentId === id),
   }), [drafts]);
   const { user, profile, isAdmin, loading: authLoading, verified: authVerified } = useAuth();

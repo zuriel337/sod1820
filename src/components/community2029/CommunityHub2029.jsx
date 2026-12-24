@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { applySeo } from "../../lib/seo.js";
-import { publicAuthorName } from "../../lib/publicIdentity.js";
 import { HUB_FILTERS, HUB_KINDS, MAIL_BASIS_LABELS, MAIL_BLOCKERS, STREAM_REASONS, mailPublicPath, hubItem, selectHub, streamCandidate, threadMails } from "../../lib/community/communityHub2029.js";
 import "./communityHub2029.css";
 
@@ -12,9 +11,9 @@ const FIXTURES = [
   { kind: "mail_message", mailProof: true, sourceRef: "example:m2", parentRef: "example:m1", title: "תגובה במייל", text: "דוגמה: המשך השרשור, הורה מוכח.", credit: "מאיה", source: "מייל", arrivalAt: "2026-12-17T12:00:00Z", visibility: "public" },
   { kind: "mail_message", mailProof: true, proofBasis: "owner_attested_archive", forwardedBy: "הרב פיש (דוגמה)", sourceRef: "example:m4", title: "מייל מועבר מהארכיון", text: "דוגמה: חומר שהועבר, מיוחס לכותב המקורי.", credit: "אברהם (דוגמה)", source: "מייל", arrivalAt: "2026-12-17T11:00:00Z", visibility: "public" },
   { kind: "mail_message", mailProof: true, mailExcluded: true, sourceRef: "example:m3", title: "מייל מוחרג", text: "דוגמה: החרגת פרטיות מפורשת — מנהל בלבד.", credit: "אורי", source: "מייל", arrivalAt: "2026-12-17T13:00:00Z", visibility: "public" },
-  { kind: "recording", sourceRef: "example:r1", mediaRef: "example:media1", title: "הקלטה", text: "דוגמה: הקלטה שנשמרה.", credit: publicAuthorName("צוריאל"), source: "הקלטה", arrivalAt: "2026-12-16T18:00:00Z", visibility: "public" },
-  { kind: "transcript", sourceRef: "example:t1", title: "תמלול", text: "דוגמה: תמלול של ההקלטה.", credit: publicAuthorName("צוריאל"), source: "תמלול", arrivalAt: "2026-12-16T18:30:00Z", visibility: "public" },
-  { kind: "owner_material", sourceRef: "example:o1", title: "חומר שהוכנס ידנית", text: "דוגמה: חומר שהוכנס ידנית.", credit: publicAuthorName("צוריאל"), source: "הוכנס ידנית", arrivalAt: "2026-12-15T07:00:00Z", visibility: "public" },
+  { kind: "recording", sourceRef: "example:r1", mediaRef: "example:media1", title: "הקלטה", text: "דוגמה: הקלטה שנשמרה.", credit: "", source: "הקלטה", arrivalAt: "2026-12-16T18:00:00Z", visibility: "public" },
+  { kind: "transcript", sourceRef: "example:t1", title: "תמלול", text: "דוגמה: תמלול של ההקלטה.", credit: "", source: "תמלול", arrivalAt: "2026-12-16T18:30:00Z", visibility: "public" },
+  { kind: "owner_material", sourceRef: "example:o1", title: "חומר שהוכנס ידנית", text: "דוגמה: חומר שהוכנס ידנית.", credit: "", source: "הוכנס ידנית", arrivalAt: "2026-12-15T07:00:00Z", visibility: "public" },
 ].map(hubItem).filter(Boolean);
 const IN_STREAM = [{ sourceRef: "example:c1" }]; // pretend the channel update is already in the stream
 
