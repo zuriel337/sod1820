@@ -95,8 +95,9 @@ function pickHistory<T>(v: any): { ok: boolean; rows: T[] } {
 // proof recorders admit. ki-la-hamelucha-gematria stood here on main only: never deployed, never admitted by the proof table; adding it
 // is a separate gated change (proof table check + recorders + this set + its intake scope).
 const WORLD_GROUP_CHANNELS = new Set(["torat-haremez", "gilui-yomi", "blaze-888"]);
-function channelStatus(channel: string): "live" | "private" {
-  return STORY_LIVE_CHANNELS.has(channel) ? "live" : "private";
+// "intake" = waiting for processing (graph_privacy_foundation_law v2): read by no visitor, like "private" before it, but not called private.
+function channelStatus(channel: string): "live" | "intake" {
+  return STORY_LIVE_CHANNELS.has(channel) ? "live" : "intake";
 }
 
 function normalizeProviderMediaUrl(raw: string): string {
@@ -357,7 +358,7 @@ async function ingestSource(
         dl,
         msgId,
         mediaKind as "image" | "video" | "audio",
-        channelStatus(src.channel) === "private",
+        channelStatus(src.channel) !== "live",
         ts,
         src.channel,
         route.groupMedia ? keep : undefined,
