@@ -204,3 +204,5 @@
 }
 @media(prefers-reduced-motion:reduce){.arb29 *,.arb29 *::before{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 @media(forced-colors:active){.arb29-wave{background:CanvasText;forced-color-adjust:none}.arb29 button[aria-pressed=true]{background:Highlight!important;color:HighlightText!important;forced-color-adjust:none}.arb29-portions i,.arb29-bars i,.arb29-here,.arb29-here::before{forced-color-adjust:none}}
+/* The way back to the station of a journey: one thin line above the title, as wide as its words. */
+.arb29-return a{display:inline-flex;align-items:center;max-width:100%;min-height:44px;color:var(--arb-ink);text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}
