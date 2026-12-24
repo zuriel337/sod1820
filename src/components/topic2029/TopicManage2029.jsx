@@ -39,7 +39,7 @@ export default function TopicManage2029({ live, view, draft, proposal, save, clo
               <button type="button" className="r29-btn is-quiet" onClick={() => set({ image_ids: ids.filter((_, n) => n !== i) })}>הסרה</button></div></li>
         ))}</ol>
         <button type="button" className="r29-btn" aria-expanded={adding} onClick={() => setAdding(!adding)}>הוספת נבחר</button>
-        {adding && <div className="tl29-add">{others.slice(0, MORE * 3).map((doc) => <button key={doc.id} type="button" aria-label={`הוספה לנבחרים: ${topicRecordTitle2029(doc)}`} onClick={() => set({ image_ids: [...ids, doc.id] })}><img src={picture(doc, 200)} alt="" loading="lazy" decoding="async" /></button>)}</div>}
+        {adding && <div className="tl29-add">{others.slice(0, MORE * 3).map((doc) => <button key={doc.id} type="button" className="r29-btn is-quiet" aria-label={`הוספה לנבחרים: ${topicRecordTitle2029(doc)}`} onClick={() => set({ image_ids: [...ids, doc.id] })}><img src={picture(doc, 200)} alt="" loading="lazy" decoding="async" /></button>)}</div>}
       </fieldset>
 
       <fieldset><legend>מספרים וקשרים</legend>
