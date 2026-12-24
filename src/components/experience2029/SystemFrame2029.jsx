@@ -167,6 +167,7 @@ const ShellContext = createContext({
   returnExact: () => {},
   registerOrientationHost: () => {},
   registerSelectedItemActions: () => () => {},
+  registerToolDock: () => () => {},
   experience: null,
 });
 
@@ -1365,7 +1366,8 @@ function SystemFrame2029Body({
     returnExact, rememberDeparture,
     registerOrientationHost: setOrientationHost,
     registerSelectedItemActions,
-  }), [hallAdmitted, hallPublic, royalShell, openPalace, registerSelectedItemActions, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact, rememberDeparture]);
+    registerToolDock,
+  }), [hallAdmitted, hallPublic, royalShell, openPalace, registerSelectedItemActions, registerToolDock, experience, openCommand, openAction, openCapability, openInspect, openNumber, openAttention, openTools, openRaziel, razielLocked, closeRaziel, openWorkspace, openIssueReport, closeWorkspace, closeTransient, go, returnExact, rememberDeparture]);
 
   const shellStyle = useMemo(() => ({
     "--s29-page": palette.pageBg,

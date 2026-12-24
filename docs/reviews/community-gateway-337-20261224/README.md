@@ -269,3 +269,28 @@ Branch-only, no merge/SQL/Production. Scope: the tour files and the `view` branc
 3. **Server proposal, NOT APPLIED** (`supabase/proposed/one-comment-places-337-20261224/`). A BEFORE INSERT trigger on `research_contributions` closes all write doors (the live `add_contribution`, md5 `8657d4a45fea813be9f993c7b1ce39c4`, validates no target): registered non-anonymous author, intent `תגובה` only, a **fail-closed** public-place resolver (only `post` bound; number/topic/book/journey return false until their owners bind a canonical public reader), reply stays in the same place. Legacy rows, other origins and `home/community` are untouched. Rollback file included. Verified on a throwaway local PostgreSQL 16 (`verify-realpg.sh`: 24 checks pass). Applying it needs a separate exact approval.
 4. **Not yet built:** the shared room's display (one identity, one thread, shared likes, exact link under «נכתב ב…», a place-keyed reader). It depends on the room decision with the creative-lab and journeys sessions and on 18א.
 5. **Buttons.** Review-tour buttons now use `.r29-btn / .r29-chip` (stream, tours 2–6, community tour rail). Two flagged selectors remain and the baseline was **not** raised: `.rt-chapters button[aria-current]::after` (a 2px underline pseudo-element, not a button look) and `.rt-beads button` (9px aria-hidden pagination dots). Proposed fix for ZURIEL's decision: teach the scanner to skip pseudo-elements and `aria-hidden` indicator dots, or approve a baseline entry of 2 for these files.
+
+## 26. One comment experience: unified room, bar actions, one user journey (24.12.2026, preview only)
+
+**Approval basis:** ZURIEL, 24.12.2026, "protected preview only". No SQL, contract, baseline, merge or production change.
+
+**What exists (branch-only):**
+- `UnifiedCommentRoom2029.jsx` + `unifiedCommentRoom2029.css`: the room of every place, modelled on the Community chat: flat rows on hairlines, a quiet action line (like · reply · «נכתב ב…»), replies under a thin line with "N more in the thread", ONE inline composer, Royal buttons (`r29-btn`). No panel, no boxed comment, no coloured edge, semantic tokens only. It writes nothing by itself: a place not enabled for writing (`PLACE_WRITE`) passes no `onSend` and the room says "writing is not open yet".
+- `commentContextActions2029.js` (pure): the four actions the one Command Island offers per place: comment · save · share · continue (post, journey, station, cipher, number, book, topic). One id per action; each names its canonical owner (`usePersonalSave2029`, `openBarShare`, the room's composer, the place's own next step).
+- Review journey `/community?view=comments` (owner-review build only, lazy): post → journey → station → cipher → number → book → the community, all demonstration data, marked on every room. One shared store: a like, reply or new comment made in a place appears in the community step with «נכתב ב…» and an exact link. `?old=1` on the post step shows the existing `PostComments2029` for side-by-side comparison.
+- Bar registration now goes through the shell context (`registerToolDock`, 3 lines in `SystemFrame2029.jsx`), so a place does not import the dock module and the frame chunk count does not grow (shell budget PASS, frameJsFiles 3 → 2 in the preview profile).
+
+**Remnants found in the existing comment systems (audit, nothing changed in files that are not mine):**
+| File | Remnant |
+|---|---|
+| `experience2029/postComments2029.css` `.sod29-post-comments` | a bordered 16px panel around the whole room |
+| same, `.sod29-post-comment-list li` | each comment boxed, with a 3px coloured start edge and a nested panel background |
+| same, `.sod29-post-comment-verified` | literal hex colours (`#1d9bf0`, `#000`, `#fff`) |
+| `community2029/communityDiscussion2029.css` `.discussion-body` | boxed 14px, 3px gold edge |
+| `PostComments2029.jsx` | its own «רשום תגובה» button next to the bar's comment action |
+| `CipherComments2029.jsx` | reads rows only; "sending is closed" note; no shared room |
+Not audited: the journeys room (`journeyComments2029.js`, branch `claude/elegant-newton-yl529r`) — not in this branch.
+
+**Proposal (needs the release manager, not done):** `PostComments2029` and `CipherComments2029` become thin views over `UnifiedCommentRoom2029` (their readers stay), their CSS blocks are removed, and the post page hides its in-page save/share row on mobile while the bar offers the same actions.
+
+**Not verified:** hosted visual (SSO), a real signed-in writer, real canonical save from the bar (demonstration toggle only), CI.
