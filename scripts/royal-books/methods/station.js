@@ -14,14 +14,18 @@ const NUMBER = {
   silence: (text, q) => M.silence(text, q.w, q.r || "prefixed", pick(text, q.s), q.x ? q.x.split("_") : [])?.letters,
   formula: (text, q) => M.formula(text, pick(text, q.s), q.o || "").words.filter(w => w.not.length).length,
   compare: (text, q, other) => (r => r.spelling + r.differ)(M.compare(text, pick(text, q.s), other || text, pick(other || text, q.s2))),
+  steps: (text, q) => M.steps(text, q.w, q.r || "prefixed", pick(text, q.s))?.places,
   census: (text, q) => M.census(text, pick(text, q.s), 0).sum,
 };
 export const STATIONED = Object.keys(NUMBER);
 export const written = q => Object.entries(q).filter(([, v]) => v !== undefined && v !== "").map(([k, v]) => `${k}=${v}`).join("; ");
 export const parsed = line => Object.fromEntries(String(line).split("; ").map(p => [p.slice(0, p.indexOf("=")), p.slice(p.indexOf("=") + 1)]));
+/** The station of a method that has no single number: it names the method and its input, and claims nothing. */
+export const stationMethod = (method, q, index = 0) => ({ step_index: index, entity_type: "method", entity_ref: KEY(method.id), label_key: method.title, reason: method.ask, href: null, selection: { method: KEY(method.id), expression: written(q), methodVersion: Number(M.VERSION) } });
 export async function methodStation({ method, q, open, index = 0 }) {
   if (!NUMBER[method.id]) return null; const value = NUMBER[method.id](await open(q.t || "torah"), q, q.t2 ? await open(q.t2) : null);
-  return Number.isFinite(value) ? { step_index: index, entity_type: "method", entity_ref: KEY(method.id), label_key: method.title, reason: method.ask, href: null, selection: { method: KEY(method.id), expression: written(q), resultValue: value, methodVersion: Number(M.VERSION) } } : null;
+  if (!Number.isFinite(value)) return null;
+  const station = stationMethod(method, q, index); return { ...station, selection: { ...station.selection, resultValue: value } };
 }
 /** readers.method for the gate: the same question again, from the text. `registered` is the owner's list; without it every key is unknown. */
 export const createStudyReader = (open, registered = []) => async (key, expression) => {

@@ -18,3 +18,10 @@ export const findingOf = ({ method, run, text, scope, line }) => makeUniversalFi
   identity: { sourceIdentity: `${method.id}@${VERSION}`, occurrence: { text: text.title, scope: scope.title, inputs: run.note } },
   verification: { engine_method_tested: method.id, engine_result: { value: run.n ?? run.big, control: run.check }, verification_state: "not_tested" }, evidence: { refs: uniq(run.places).slice(0, 5).map(v => text.at(v)), facts: [{ type: "trace", text: line }] }, access: { tier: null, reason: "preview" },
 });
+// The same envelope for a result of the palace or of the findings list, which has its words and its address but no open run.
+export const candidateFinding = ({ title, say, go, place, method }) => makeUniversalFinding({
+  kind: "observation", stage: "candidate", subject: { type: "source", key: `book:hebrewbooks:5635#method:${method?.id || "count"}`, label: title, lang: "he" },
+  source: { engine: "book-procedure", adapter: "methods-study", sourceRef: `book:hebrewbooks:5635#p${method?.sheet || ""}`, method: method?.id || "count", corpus: "תנ״ך", lang: "he" },
+  identity: { sourceIdentity: `${method?.id || "count"}@${VERSION}`, occurrence: { inputs: go || "" } }, verification: { engine_method_tested: method?.id || null, engine_result: { value: say }, verification_state: "not_tested" },
+  evidence: { refs: place ? [place] : [], facts: [{ type: "trace", text: say }] }, access: { tier: null, reason: "preview" },
+});

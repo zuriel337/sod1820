@@ -8,6 +8,9 @@ import * as M from "./model.js";
 import { ELSEWHERE, GROUPS, METHODS, STATES } from "./study.js";
 import { RUNS, scopeFrom } from "./runs.jsx";
 import Uses from "./uses.jsx";
+import { CARDS } from "./cards.js";
+import Palace from "./Palace.jsx";
+import { Findings, Journey, JourneyDesk } from "./Pass.jsx";
 import EXPERIMENTS from "./experiments.json";
 import "./methods.css";
 
@@ -47,24 +50,30 @@ function Run({ method, text, other, q, put, torah }) {
       <div className="mt-trace"><h2>לשחזור</h2><p>{line.replace(/יהוה/g, "ידו״ד")}</p><div><button type="button" onClick={copy}>העתק</button><span role="status">{said}</span></div></div></>}
   </>;
 }
-const Study = ({ method }) => { const tests = EXPERIMENTS.rows.filter(r => r.method === method.id); return <section className="mt-study" aria-labelledby="mt-study"><h2 id="mt-study">המחקר על השיטה</h2>
-  <dl><div><dt>מה עשה המחבר</dt><dd>{method.did} <small>עמ׳ {method.page}</small></dd></div><div><dt>מה זה</dt><dd>{method.kind}</dd></div><div><dt>מה צריך</dt><dd>{method.needs}</dd></div><div><dt>מה עושים</dt><dd>{method.does}</dd></div><div><dt>מה מקבלים</dt><dd>{method.gives}</dd></div><div><dt>המגבלה</dt><dd>{method.limit}</dd></div><div><dt>מה כבר קיים</dt><dd>{method.parallel}</dd></div><div><dt>איפה לרשום</dt><dd>{method.home}</dd></div></dl>
+const Study = ({ method }) => { const tests = EXPERIMENTS.rows.filter(r => r.method === method.id), card = CARDS.find(c => c.key.endsWith(`:${method.id}`)); return <section className="mt-study" aria-labelledby="mt-study"><h2 id="mt-study">כרטיס השיטה</h2>
+  <dl><div><dt>הגדרה</dt><dd>{card.define}</dd></div><div><dt>המקור</dt><dd>{card.source.did} <small>אהבת תורה, עמ׳ {card.source.pages}</small></dd></div><div><dt>מה מכניסים</dt><dd>{card.input}</dd></div><div><dt>השלבים</dt><dd><ol>{card.steps.map(s => <li key={s}>{s}</li>)}</ol></dd></div><div><dt>מה מקבלים</dt><dd>{card.output}</dd></div><div><dt>הביקורת</dt><dd>{card.control}</dd></div><div><dt>המגבלה</dt><dd>{card.limit}</dd></div><div><dt>מה כבר קיים</dt><dd>{card.parallel}</dd></div><div><dt>מצב</dt><dd>מועמדת למחקר, גרסה {card.version}. אינה כלל ואינה שיטת גימטריה. {card.home}</dd></div></dl>
   {tests.length > 0 && <><h3>ניסויים על דוגמאות שאינן של המחבר</h3><ul>{tests.map(t => <li key={t.title}><Mark state={t.verdict} /><div><b>{t.title}</b><p>{t.found}</p>{t.chance && <small>{t.chance}</small>}</div></li>)}</ul></>}</section>; };
 
 export default function Methods({ light, setLight, search }) {
-  const go = useNavigate(), { key } = useLocation(), q = Object.fromEntries(new URLSearchParams(search)), method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), torah = useText("torah").text, lab = useRef(null), jump = useRef(false);
+  const go = useNavigate(), { key } = useLocation(), q = Object.fromEntries(new URLSearchParams(search)), method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), torah = useText("torah").text, lab = useRef(null), jump = useRef(false), view = q.v || (q.m ? "cards" : "palace"), [journey, setJourney] = useState([]), desk = useMemo(() => ({ open, journey, setJourney }), [journey]);
   if (!q.m || !Object.keys(q).some(k => !["m", "surface"].includes(k))) Object.assign(q, first(method));
+  const board = more => { const next = new URLSearchParams({ v: "palace", ...Object.fromEntries(["on", "w", "x", "r", "at"].map(k => [k, more[k] ?? (view === "palace" ? new URLSearchParams(search).get(k) : "") ?? ""]).filter(([, v]) => v)) }); go(to("methods", next.toString()), { replace: true, preventScrollReset: true }); };
   const write = (next, how = { replace: true }) => go(to("methods", new URLSearchParams(Object.entries(next).filter(([k, v]) => k !== "surface" && v !== undefined && (v !== "" || k === "w"))).toString()), how);
   const put = more => write({ ...q, m: method.id, ...more }), start = p => (p.go ? go(to("museum", p.go)) : write({ m: method.id, ...p, ...(p.refs && { refs: "1" }) }));
   useEffect(() => { if (jump.current) { jump.current = false; lab.current?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } }, [key, method.id]);
-  return <div className="rg29 rw rx mt"><header className="rg-top"><h1><small>אהבת תורה</small>מעבדת השיטות</h1><Lights light={light} setLight={setLight} /></header>
-    <main className="rg-sheet">
-      <nav className="mt-methods" aria-label="השיטות"><p>בחרו שיטה, תנו לה נושא, וראו מה יוצא ומה היה יוצא סתם כך.</p>{GROUPS.map(([name, ids]) => <div key={name}><h2>{name}</h2><div>{ids.map(id => { const m = METHODS.find(x => x.id === id); return <button key={id} type="button" aria-pressed={id === method.id} title={m.ask} onClick={() => { jump.current = true; write({ m: id, ...first(m) }); }}><Mark state={m.state} />{m.title}<span className="mt-hide">, {STATES[m.state]}</span></button>; })}</div></div>)}
+  return <JourneyDesk.Provider value={desk}><div className="rg29 rw rx mt"><header className="rg-top"><h1><small>אהבת תורה</small>מעבדת השיטות</h1><Lights light={light} setLight={setLight} /></header>
+    <main className="rg-sheet" data-view={view}>
+      <nav className="mu-tabs pa-tabs" aria-label="חלקי המעבדה">{VIEWS.map(([id, title]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => go(to("methods", `v=${id}`))}>{title}</button>)}</nav>
+      {view === "palace" && <Palace q={Object.fromEntries(new URLSearchParams(search))} put={board} open={open} light={light} />}
+      {view === "findings" && <Findings />}
+      {view === "cards" && <><nav className="mt-methods" aria-label="השיטות"><p>בחרו שיטה, תנו לה נושא, וראו מה יוצא ומה היה יוצא סתם כך.</p>{GROUPS.map(([name, ids]) => <div key={name}><h2>{name}</h2><div>{ids.map(id => { const m = METHODS.find(x => x.id === id); return <button key={id} type="button" aria-pressed={id === method.id} title={m.ask} onClick={() => { jump.current = true; write({ m: id, ...first(m) }); }}><Mark state={m.state} />{m.title}<span className="mt-hide">, {STATES[m.state]}</span></button>; })}</div></div>)}
         <ul className="mt-key">{Object.entries(STATES).map(([k, t]) => <li key={k}><Mark state={k} />{t}</li>)}</ul></nav>
       <section className="mt-lab" aria-labelledby="mt-name" ref={lab}><h2 id="mt-name">{method.title}</h2><p className="mt-ask">{method.ask}</p>
         <Lab {...{ method, q, put, start, torah, own, setOwn }} /></section>
       <Study method={method} />
-      <section className="mt-else"><h2>דרכים נוספות בספר, שלא הפכו למעבדה</h2><ul>{ELSEWHERE.map(([title, page, line, where]) => <li key={title}><b>{title}</b> <small>עמ׳ {page}</small><p>{line}{where && <> <a href={`?surface=books-royal&${where}`} onClick={e => { e.preventDefault(); go(to("museum", where)); }}>פתחו</a></>}</p></li>)}</ul></section>
-    </main><Dock now="index" /></div>;
+      <section className="mt-else"><h2>דרכים נוספות בספר, שלא הפכו למעבדה</h2><ul>{ELSEWHERE.map(([title, page, line, where]) => <li key={title}><b>{title}</b> <small>עמ׳ {page}</small><p>{line}{where && <> <a href={`?surface=books-royal&${where}`} onClick={e => { e.preventDefault(); go(to("museum", where)); }}>פתחו</a></>}</p></li>)}</ul></section></>}
+      <Journey />
+    </main><Dock now="index" /></div></JourneyDesk.Provider>;
 }
+const VIEWS = [["palace", "הארמון"], ["findings", "מה נמצא"], ["cards", "השיטות"]];
 const first = m => { const p = m.fresh[0][1]; return { ...p }; };

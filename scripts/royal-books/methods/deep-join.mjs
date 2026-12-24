@@ -12,11 +12,12 @@ export const overlap = (N, K, n, k) => { let p = 0; for (let i = k; i <= Math.mi
 const find = (words, phrase, from = 0) => { for (let i = from; i + phrase.length <= words.length; i++) if (phrase.every((w, k) => words[i + k] === w)) return i; return -1; };
 
 // C1. Equal spacing finds the lists by itself: the same word again and again at one distance. Then: which of them has an item unlike the rest.
-export function C1(set, trials = 200) {
+export function C1(set, trials = 200, once = false) {
   const runsIn = words => { const at = new Map(); words.forEach((w, i) => { if (w.length > 1) at.has(w) ? at.get(w).push(i) : at.set(w, [i]); }); const out = []; for (const [w, l] of at) { let n = 1; for (let i = 1; i <= l.length; i++) { const same = i > 1 && i < l.length && l[i] - l[i - 1] === l[i - 1] - l[i - 2]; if (same) n++; else { if (n >= 3 && l[i - 1] - l[i - 2] >= 4) out.push({ word: w, step: l[i - 1] - l[i - 2], from: l[i - 1 - n], times: n + 1 }); n = 1; } } } return out; };
-  const chapters = inSet(set).flatMap(b => b.chapters.map((c, i) => ({ at: `${b.title} ${numeral(i + 1)}`, words: c.flat(), verses: c }))), found = chapters.flatMap(c => runsIn(c.words).map(r => ({ where: c.at, ...r }))), random = seeded(111), runs = [];
+  // `once`: words that walk together at one distance in one chapter are one run, not one for each word (the reproduction pointed this out).
+  const lone = list => (once ? [...new Map(list.map(r => [r.step, r])).values()] : list), chapters = inSet(set).flatMap(b => b.chapters.map((c, i) => ({ at: `${b.title} ${numeral(i + 1)}`, words: c.flat(), verses: c }))), found = chapters.flatMap(c => lone(runsIn(c.words)).map(r => ({ where: c.at, ...r }))), random = seeded(111), runs = [];
   // The verses of the chapter in another order: the sentences stay, their succession does not.
-  for (let t = 0; t < trials; t++) { let n = 0; for (const c of chapters) { const v = [...c.verses]; for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } n += runsIn(v.flat()).length; } runs.push(n); }
+  for (let t = 0; t < trials; t++) { let n = 0; for (const c of chapters) { const v = [...c.verses]; for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; } n += lone(runsIn(v.flat())).length; } runs.push(n); }
   runs.sort((a, b) => a - b); const lists = new Set(allLists(set).filter(l => oddOnes(l).length).map(l => `${l.book} ${numeral(l.chapter)}`));
   return { seen: found.length, usual: runs[trials >> 1], high: runs[Math.floor(trials * .975)], p: (runs.filter(x => x >= found.length).length + 1) / (trials + 1), longest: found.sort((a, b) => b.times - a.times || b.step - a.step).slice(0, 12), withOdd: found.filter(f => lists.has(f.where)).length };
 }
@@ -81,5 +82,5 @@ export function C7(trials = 5000) {
   for (let t = 0; t < trials; t++) runs.push(meet(rows.map(r => { const s = new Set(); for (let k = 0; k < r.odd.length; k++) s.add(r.places[Math.floor(random() * r.places.length)][0]); return s; }))); runs.sort((a, b) => a - b);
   return { formulas: rows.length, pairs: pairs.length, seen, usual: runs[trials >> 1], high: runs[Math.floor(trials * .975)], p: (runs.filter(x => x >= seen).length + 1) / (trials + 1), where: pairs.filter(([i, j]) => [...seenSets[i]].some(c => seenSets[j].has(c))).map(([i, j]) => `${rows[i].book} ${[...seenSets[i]].filter(c => seenSets[j].has(c)).map(numeral).join(", ")}: ${rows[i].opener} × ${rows[j].opener}`) };
 }
-const RUN = { C7, C1: () => ({ A: C1("A"), B: C1("B"), C: C1("C") }), C2, C4, C5, C6: () => ({ A: C6("A"), B: C6("B") }), breaks: () => breaks("AB").map(({ places, ...r }) => ({ ...r, first: places[0] })) };
+const RUN = { C7, C1: () => ({ A: C1("A"), B: C1("B"), C: C1("C") }), C1b: () => ({ A: C1("A", 1000, true), B: C1("B", 1000, true), C: C1("C", 1000, true) }), C2, C4, C5, C6: () => ({ A: C6("A"), B: C6("B") }), breaks: () => breaks("AB").map(({ places, ...r }) => ({ ...r, first: places[0] })) };
 if (process.argv[1] === fileURLToPath(import.meta.url)) { const file = fileURLToPath(new URL("deep-join.json", import.meta.url)); let out = {}; try { out = JSON.parse(readFileSync(file, "utf8")); } catch { /* the first run */ } for (const id of process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(RUN)) { const t = Date.now(); out[id] = RUN[id](); console.log(id, `${((Date.now() - t) / 1000).toFixed(1)}s`); writeFileSync(file, `${JSON.stringify(out)}\n`); } }
