@@ -6,6 +6,10 @@ const METHOD_PUBLIC_LABEL_OVERRIDES = Object.freeze({
   "משולש גדול": "משולש גדול",
   "רגיל+משולש": "רגיל + משולש",
   "אטבח_רבנו_חנאל": "אטב״ח",
+  en_ordinal: "English Ordinal",
+  en_full_reduction: "Full Reduction",
+  en_reverse_ordinal: "Reverse Ordinal",
+  en_reverse_reduction: "Reverse Reduction",
 });
 
 const LEGACY_PUBLIC_LABEL_OVERRIDES = Object.freeze({
