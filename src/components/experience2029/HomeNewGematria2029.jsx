@@ -25,7 +25,7 @@ function Finding({ group }) {
   const first = group.members[0];
   const writer = writerHref(group.creditSlug);
   return <li data-new-gematria={group.value}>
-    <span className="r29-coin" dir="ltr"><b><GemValue2029 value={group.value} phrase={first.phrase} method={first.method} /></b></span>
+    <span className="r29-medal" dir="ltr" data-long={group.value > 999 || undefined} data-huge={group.value > 99999 || undefined}><GemValue2029 className="hng29-num" value={group.value} phrase={first.phrase} method={first.method} /></span>
     <div className="hng29-words">
       {members.map(item => <strong key={`${item.id}:${item.method}`}><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method} />{item.method !== "רגיל" ? <i> · {item.methodLabel}</i> : null}</strong>)}
       {rest > 0 ? <button type="button" aria-expanded={all} onClick={() => setAll(value => !value)}>{all ? "פחות" : rest === 1 ? "ועוד אחת" : `ועוד ${rest}`}</button> : null}
