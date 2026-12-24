@@ -25,6 +25,7 @@ import { personalCards, personalPrimaryAction, personalCardHref } from "../../li
 const AccountEntry2029 = React.lazy(() => import("../auth2029/AccountEntry2029.jsx"));
 const RazielCenter2029 = React.lazy(() => import("./RazielCenter2029.jsx"));
 const ElsResearchActivity2029 = React.lazy(() => import("./ElsResearchActivity2029.jsx"));
+import SavedStrip2029 from "./SavedStrip2029.jsx";
 import ResearchCollections2029, { CollectionPicker2029 } from "../userCenter/ResearchCollections2029.jsx";
 import { PATH_AUTOSAVE_TEXT } from "../../lib/research/pathSaveText2029.js";
 
@@ -365,7 +366,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
   return <PersonalHomeLazy2029 signedIn={!!userId} onReport={() => openIssueReport({ capability: "personal_area", returnToWorkspace: true })} name={profileName} email={user?.email || ""} avatar={<UserAvatar2029 user={user} profile={profile} size="header" />}
     stats={stats} follows={follows} inbox={inbox} cards={cards} primary={primary} onPrimary={onPrimary} onNavigate={onNavigate} onAction={onAction}
     focusSection={focusSection} onSectionHandled={() => setFocusSection(null)} guestLists
-    slots={{ account: <AccountConnection2029 user={user} profile={profile} signOut={signOut} />, research: researchNode, follow: followNode, raziel: razielNode }} />;
+    slots={{ account: <AccountConnection2029 user={user} profile={profile} signOut={signOut} />, research: researchNode, follow: followNode, raziel: razielNode,
+      treasure: <SavedStrip2029 limit={5} heading="השמורים והמוצמדים האחרונים" allLabel="לכל השמורים והאוספים" onOpen={href => go(href)} onAll={() => setFocusSection("research")} emptyText="עוד לא שמרת גילויים. כפתור השמירה ליד כל מספר, ביטוי ופוסט מוסיף אותם לכאן." /> }} />;
 }
 
 // The visual comparison folds context independently from decorative intros.

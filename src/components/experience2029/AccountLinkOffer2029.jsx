@@ -8,6 +8,7 @@ import {
 import "./accountLinkOffer2029.css";
 import GuestKeepOffer2029 from "./GuestKeepOffer2029.jsx";
 import { principalStateKey } from "../../lib/research/researchSyncState.js";
+import { signInCompleted } from "../../lib/research/softOffer2029.js";
 
 // The same slot (a signed-in account, loaded after the frame) also asks about what the visitor kept as a guest. One chunk with this offer, so the frame does not grow.
 export { GuestKeepOffer2029 };
@@ -18,6 +19,7 @@ const hasGuestRecord = () => { try { return localStorage.getItem(`${principalSta
 export default function AccountLinkOffer2029(props) {
   const { user } = useAuth();
   const [guestRecord] = useState(hasGuestRecord);
+  useEffect(() => { if (user?.id) signInCompleted(); }, [user?.id]);   // measured once, only when this tab started the sign-in
   return <>
     {user?.id && guestRecord ? <GuestKeepOffer2029 key={user.id} /> : null}
     <AccountLink2029 {...props} />

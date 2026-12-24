@@ -14,6 +14,7 @@ import { ProviderMark2029 } from "./ProviderMark2029.jsx";
 import { safePreviewOAuthReturnPath } from "../../lib/oauthReturn.js";
 import { writerPersonalHref } from "../../lib/userCenter/writerPersonal2029.js";
 import { use2029Palette } from "../../lib/palette2029.js";
+import { measureSoftOffer, signInStarted } from "../../lib/research/softOffer2029.js";
 import "../../pages/auth2029.css";
 import { PUBLIC_LAUNCH_READ_ONLY_PREVIEW } from "../../lib/publicLaunch2029.js";
 import { PUBLIC_READING_RELEASE } from "../../lib/publicReadingRelease2029.js";
@@ -67,9 +68,10 @@ export default function AccountEntry2029({ returnHref = "/2029", inline = false,
         // A second request inside the window would only cancel the code that was just sent.
         if (otpResendWaitMs(address) > 0) { if (current() && !principal.current) { setEmail(address); setStep("code"); setError("הקוד שנשלח לפני רגע עדיין בתוקף. הזינו אותו כאן. אפשר לבקש קוד חדש בעוד כחצי דקה."); } return; }
         await requestEmailOtp(address, { shouldCreateUser: PUBLIC_READING_RELEASE || !preview || import.meta.env.VITE_FUNCTIONAL_UNIFIED_PREVIEW === "true" });
-        markOtpSent(address);
+        markOtpSent(address); signInStarted("email");
         if (current() && !principal.current) { setEmail(address); setStep("code"); }
       } else {
+        if (action === "password") signInStarted("password");
         const result = action === "password" ? await signInWithPassword(address, password) : await verifyEmailOtp(address, code);
         if (current() && result?.user?.id && (!principal.current || principal.current === result.user.id)) {
           setPassword(""); setCode(""); if (!inline) navigate(returnTo, { replace: true });
@@ -90,6 +92,7 @@ export default function AccountEntry2029({ returnHref = "/2029", inline = false,
         return;
       }
       if (current() && !principal.current) {
+        if (action !== "reset") measureSoftOffer("signin_failed", { action: action === "password" ? "password" : "email" });
         const specific = ["blocked_by_worker", "stale_worker", "network", "server_error", "pkce_mismatch", "refresh_failed", "storage_unavailable", "recovery_origin_unverified"].includes(kind);
         setFailureKind(kind);
         setError(specific ? AUTH_MESSAGES[kind] : action === "reset" ? "לא הצלחנו לשלוח את המייל. בדקו את כתובת המייל ונסו שוב, או היכנסו עם קוד למייל." : action === "email" ? "לא הצלחנו לשלוח קוד. בדקו את כתובת המייל ונסו שוב." : action === "code" ? AUTH_MESSAGES[kind === "otp_consumed" ? "otp_consumed" : "otp_expired"] : AUTH_MESSAGES.invalid_credentials);
@@ -101,10 +104,11 @@ export default function AccountEntry2029({ returnHref = "/2029", inline = false,
     // An OAuth redirect leaves the page: if nothing can keep the PKCE verifier across it, say so instead of sending the person away to fail.
     if (probeAuthStorage() === "none") { setFailureKind("storage_unavailable"); recordAuthEvent("storage_unavailable", "oauth", 0); setError("הדפדפן לא מאפשר לשמור נתוני אתר, ולכן כניסה עם Google או Facebook לא תושלם (היא עוברת בין דפים). אפשר להיכנס עם קוד למייל או עם סיסמה: הן מושלמות בלי לעזוב את הדף."); return; }
     const requestId = ++attempt.current; setBusy(true); setError(""); setFailureKind("");
+    signInStarted(provider);
     try { const result = await signInWithConfiguredProvider(provider, { returnTo }); if (result?.error) throw result.error; }
     catch (failure) {
       if (mounted.current && requestId === attempt.current) {
-        const kind = classifyAuthError(failure); recordAuthEvent(kind, "oauth", failure?.status); setFailureKind(kind);
+        const kind = classifyAuthError(failure); recordAuthEvent(kind, "oauth", failure?.status); setFailureKind(kind); measureSoftOffer("signin_failed", { action: provider });
         setError(["storage_unavailable", "network", "server_error"].includes(kind) ? AUTH_MESSAGES[kind] : "לא הצלחנו לפתוח את הכניסה. אפשר להיכנס עם קוד למייל או סיסמה."); setBusy(false);
       }
     }

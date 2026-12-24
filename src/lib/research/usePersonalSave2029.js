@@ -5,6 +5,7 @@ import { use2029Shell } from "../../components/experience2029/Sod2029Shell.jsx";
 import { personalActionsLocked } from "../publicLaunch2029.js";
 import { entityIdentity, principalStateKey } from "./researchSyncState.js";
 import { SYNC_FAILURE_STATUSES, decideSaveClick, isCloudConfirmed, saveLabelState } from "./personalSaveDecision.js";
+import { ACCOUNT_OFFER_AFTER, softOfferAllowed } from "./softOffer2029.js";
 import { conflictReapplySafe, guestKeepNotice, indicatorFailureNotice, saveIndicatorPhase } from "./personalSaveIndicator.js";
 
 // The ONE save indicator of the site (state machine idle -> saving -> confirmed | failed with a retry), over the ONE research runtime.
@@ -27,9 +28,10 @@ export function usePersonalSave2029(entity, { locked } = {}) {
   const patch = next => setUi(prev => ({ ...prev, ...next }));
   const guest = !auth.loading && !auth.user?.id;
   const [guestKept, setGuestKept] = useState(false);
+  const [accountOffer, setAccountOffer] = useState(0);   // how many items this device keeps, when the offer of an account is due
   useEffect(() => {
     let alive = true;
-    setGuestKept(false);
+    setGuestKept(false); setAccountOffer(0);
     if (guest && identity && guestHasKept()) Promise.resolve(research.localOnlyResearch?.("kept"))
       .then(rows => { if (alive) setGuestKept(Boolean(rows?.some(row => row.bucket === "library" && entityIdentity(row.entity) === identity))); }, () => {});
     return () => { alive = false; };
@@ -77,7 +79,8 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     inFlight.current = true;
     retryThenWait(research.resolveResearchSyncConflict?.({ confirm: true, action: "reapply" }), "מצרף את הפריט לגרסה העדכנית בחשבון…");
   };
-  // A guest: the click is kept on this device, and the sign-in opens once (then only by a second click on a kept item).
+  // A guest: the click is kept on this device. Nothing opens after the first item; the second one brings the small offer of an account (ZURIEL 204f0209).
+  // The sign-in itself opens only by the guest's own click: on that offer, on a kept item, or when this browser could not keep the item.
   const keepAsGuest = () => {
     if (inFlight.current || !identity) return;
     if (guestKept) { shell.openWorkspace?.(); return; }
@@ -86,7 +89,8 @@ export function usePersonalSave2029(entity, { locked } = {}) {
       inFlight.current = false;
       setGuestKept(result?.ok === true);
       patch({ attempt: "idle", notice: guestKeepNotice(result) });
-      if (!result?.ok || result.first) shell.openWorkspace?.();
+      if (!result?.ok) shell.openWorkspace?.();
+      else if (result.count >= ACCOUNT_OFFER_AFTER && softOfferAllowed("account")) setAccountOffer(result.count);
     }, () => { inFlight.current = false; patch({ attempt: "idle", notice: guestKeepNotice() }); shell.openWorkspace?.(); });
   };
   const save = () => {
@@ -119,6 +123,6 @@ export function usePersonalSave2029(entity, { locked } = {}) {
     const ok = r.saveItem?.(entity);
     if (!ok) fail();
   };
-  return { saved, phase, guestKept: guest && guestKept, labelState: saveLabelState({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
+  return { saved, phase, guest, guestKept: guest && guestKept, accountOffer: guest ? accountOffer : 0, closeOffer: () => setAccountOffer(0), labelState: saveLabelState({ saved, syncStatus: research.syncStatus, syncPending: research.syncPending }), notice: ui.notice, reclaim: ui.reclaim, fix: ui.fix,
     busy: phase === "saving", save, reclaimAndRetry, resolveAndRetry };
 }

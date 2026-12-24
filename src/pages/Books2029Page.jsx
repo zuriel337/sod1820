@@ -6,6 +6,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
+import SaveOffer2029 from "../components/userCenter/SaveOffer2029.jsx";
 import { usePersonalSave2029 } from "../lib/research/usePersonalSave2029.js";
 import {
   fetchBookEntities,
@@ -116,6 +117,7 @@ function SaveBookItemAction({ item }) {
     {save.reclaim > 0 ? <button type="button" className="sod29-action" data-save-action="reclaim" onClick={save.reclaimAndRetry}>פינוי ושמירה</button> : null}
     {save.fix ? <button type="button" className="sod29-action" data-save-action="resolve" onClick={save.resolveAndRetry}>סנכרון מחדש ושמירה</button> : null}
     <span className="sod-action-announcement" role="status">{save.notice || (save.phase === "confirmed" ? "הפריט שמור בספרייה" : "")}</span>
+    <SaveOffer2029 save={save} entity={item} />
   </>;
 }
 

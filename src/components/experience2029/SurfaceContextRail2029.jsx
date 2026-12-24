@@ -336,6 +336,7 @@ export default function SurfaceContextRail2029({compass, ...props}) {
 }
 
 import { researchPathHref } from "../../lib/research/researchPathRuntime.js";
+import SavedStrip2029 from "./SavedStrip2029.jsx";
 import { selectedTopicSourceReturn, resolveJourneySourceReturn } from "../../lib/research/journeySourceReturn.js";
 
 function stationName(point) {
@@ -483,6 +484,7 @@ function RoyalHere({context,children,sheet,review,entry,currentLabel,currentHref
       {!review && target && <button data-action-id="here.inspect" className="rh-link" type="button" onClick={()=>openInspect(target)}>פתח לעומק</button>}
       {review && !toNumber && (outline ? <><p>בחרו יחידה בפוסט כדי לחקור את המקור במקומו.</p>{outline}</>
         : !sections.length && <p>בחירת ביטוי או תוצאה בעמוד תציג כאן את המחקר הפעיל.</p>)}
+      <SavedStrip2029 currentHref={currentHref} onOpen={href=>go(href)} onAll={openWorkspace}/>
     </> : <>
       <div className="rh-heading">כעת · {label}</div>
       {back(previous,"previous","חזרה לתחנה הקודמת")}
