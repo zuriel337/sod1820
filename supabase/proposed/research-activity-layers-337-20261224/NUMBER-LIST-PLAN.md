@@ -3,7 +3,7 @@
 הקורא הקיים `fetchResearchObjectsForEntity` (`src/lib/research/entityHubProjection.js`) משרת היום את דף המספר, ההיכל, הטופיק והעולם. מרחיבים אותו, והקהילה מצטרפת אליו. אין קורא מתחרה.
 
 ## מקור אחד למדד ולרשימה
-שניהם קוראים את `fn_research_open_findings_v1` (קובץ 01) ואת אותה זהות ממצא (`fn_research_claim_uid`). הצעת הקהילה `research_findings_list_v1` תקרא את הפונקציה הזאת במקום להעתיק את התנאים.
+שניהם קוראים את `fn_research_finding_records_v1` ואת `fn_research_finding_state_v1` (קובץ 03): אותן רשומות, אותה זהות ואותו כלל מצב. הצעת הקהילה `research_findings_list_v1` תקבץ לפי `k` ותציג את `state` של כל ראיה, בלי להעתיק תנאי.
 
 ## ארבעה מצבים נפרדים
 | מצב | הראיה |

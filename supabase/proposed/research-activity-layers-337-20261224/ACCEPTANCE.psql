@@ -21,7 +21,7 @@ union all select 'every record keeps one state of its own', (j->'evidence'->>'ap
 union all select 'the research records agree with the one rule', (select count(*) from public.fn_research_open_findings_v1()) >= (j->'sources'->>'research')::int from a
 union all select 'no counted source is withheld', not exists (select 1 from public.fn_research_open_findings_v1() o join public.channel_updates cu on split_part(coalesce(o.source_ref,''),'#',1)='channel_updates:'||cu.id::text
     where cu.status in ('off','hidden') or to_jsonb(cu)->>'private_reason' is not null or cu.status in ('private','intake') and cu.channel not in ('torat-haremez','gilui-yomi'))
-union all select 'the rule itself is server-only', not has_function_privilege('anon','public.fn_research_open_findings_v1()','execute')
+union all select 'the rules themselves are server-only', not exists (select 1 from unnest(array['public.fn_research_open_findings_v1()','public.fn_research_finding_records_v1(integer)','public.fn_research_finding_state_v1(boolean,boolean)']) f, unnest(array['anon','authenticated']) g where has_function_privilege(g, f, 'execute'))
 union all select 'no researcher counts more than their open sources', (select coalesce(bool_and((r->>'findings')::int <= coalesce(b.n,0)),true) from jsonb_array_elements(j->'researchers') r left join bound b on b.slug=r->>'slug') from a
 union all select 'only public profiles are named', not exists (select 1 from jsonb_array_elements(j->'researchers') r where not exists (select 1 from public.contributors c where c.slug=r->>'slug' and c.active and c.merged_into is null
     and not coalesce(c.locked,false) and not coalesce(c.building,false) and coalesce(c.dossier_settings->>'visibility','public')='public')) from a

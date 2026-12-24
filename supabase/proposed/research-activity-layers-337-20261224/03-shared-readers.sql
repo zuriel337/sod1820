@@ -12,10 +12,13 @@
 --   none implies another and they are never added together. Missing evidence is not evidence.
 --   Private, person-only, hidden, encrypted, unapproved-expression and deleted material never enters, in any scope. A finding opened to the public whose
 --   message still waits for processing, or left the "now" panel, does enter: neither is privacy (fn_research_open_findings_v1, file 01).
+-- fn_research_finding_records_v1, fn_research_finding_state_v1: internal, executable by no visitor. The one list of records and the one rule of the state, so a
+--   list of findings (the community's, a number page's) reads them and copies nothing.
 -- community_rhythm_v1(p_after): approved public messages after a day, by weekday and hour, by day and by thread. Counts only.
 begin;
 do $gate$ begin
-  if to_regprocedure('public.research_findings_v1(text,text)') is not null or to_regprocedure('public.community_rhythm_v1(date)') is not null then
+  if to_regprocedure('public.research_findings_v1(text,text)') is not null or to_regprocedure('public.community_rhythm_v1(date)') is not null
+     or to_regprocedure('public.fn_research_finding_records_v1(integer)') is not null or to_regprocedure('public.fn_research_finding_state_v1(boolean,boolean)') is not null then
     raise exception 'shared readers already exist';
   end if;
   if to_regprocedure('public.fn_research_open_findings_v1()') is null then raise exception 'apply 01-readers first'; end if;
@@ -25,6 +28,109 @@ do $gate$ begin
     raise exception 'drift: an identity, value or eligibility owner changed since 24.12.2026';
   end if;
 end $gate$;
+
+-- The two internal rules every count and every list of findings reads. No visitor can call them.
+-- fn_research_finding_state_v1: the approval state (ZURIEL 24.12.2026), of one record or, over all of its records, of one finding.
+create function public.fn_research_finding_state_v1(p_approved boolean, p_waiting boolean)
+returns text
+language sql
+immutable
+as $function$
+  select case when p_approved and p_waiting then 'partly' when p_approved then 'approved' when p_waiting then 'awaiting' else 'none' end
+$function$;
+
+-- fn_research_finding_records_v1: every public record of a finding, with the finding it belongs to (k) and its OWN state. All of them, or those needed for one number;
+-- "here" is false for a record that only explains a finding of another number. A list groups by k and shows each record's state beside it.
+create function public.fn_research_finding_records_v1(p_number integer default null)
+returns table(source text, rid text, at timestamptz, cid uuid, k text, relation boolean, calc boolean, research boolean, waits boolean, node uuid, promo boolean, here boolean, state text)
+language sql
+stable
+as $function$
+  with pubw as (   -- public profiles and unique names: the same rule as discovery_center_feed_v1 and discovery_center_stats_v1
+    select c.id, c.slug, c.display_name, c.wa_names from public.contributors c
+     where c.active and c.merged_into is null and not coalesce(c.locked, false) and not coalesce(c.building, false)
+       and coalesce(c.dossier_settings->>'visibility', 'public') = 'public'
+  ), names as (
+    select p.id, lower(btrim(x)) as nm from pubw p, lateral unnest(array[p.display_name, 'contributor:' || p.slug] || coalesce(p.wa_names, '{}')) x where nullif(btrim(x), '') is not null
+  ), uq as (
+    select nm, (array_agg(id))[1] as cid from names group by nm having count(distinct id) = 1
+  ), co as materialized (
+    -- A finding written as a contribution. Comments, replies and the automatic mirror of posts are discussion or source, not findings.
+    select r.id, r.created_at, coalesce(author.id, uq.cid) as cid, coalesce(r.body, r.title) as body,
+           case when nullif(btrim(r.gematria_claim->>'phrase'), '') is not null and r.gematria_claim->>'value' ~ '^[0-9]+$'
+             then (r.gematria_claim->>'phrase') || '=' || (r.gematria_claim->>'value') end as pair,
+           coalesce(r.gematria_claim->>'claim', '') as claim, coalesce(r.gematria_claim->>'claim', '') || ' ' || coalesce(r.gematria_claim->>'value', '') as digits,
+           'true' in (r.gematria_claim->>'verified', r.gematria_claim->>'engine_verified') as calc,
+           r.status = 'approved' and r.research_state = 'validated' as research, r.graph_node_id as node
+      from public.research_contributions r
+      left join pubw author on author.id = r.author_contributor_id
+      left join uq on r.author_contributor_id is null and r.author_user_id is null and uq.nm = lower(btrim(r.author_name))
+     where r.deleted_at is null and r.thread_hidden_at is null and r.parent_id is null and r.status in ('approved', 'published')
+       and r.intent in ('gematria', 'חידוש', 'תצפית', 'interpretation')
+       and r.origin in ('whatsapp_group', 'beit_midrash', 'number', 'els', 'community', 'forum')
+       and (p_number is null or r.gematria_claim->>'value' = p_number::text or (r.target_type = 'number' and r.target_id = p_number::text))
+  ), parts as materialized (   -- "א = ב = 358" states א=358 and ב=358: the same split as promote_finding_to_dict, kept only for expressions with a number in the claim
+    select co.id, seg.ord, public.fn_research_claim_uid(seg.t) as phrase, public.fn_research_claim_uid(seg.t || '=' || n.m[1]) as k
+      from co cross join lateral (
+        select x.ord, btrim(regexp_replace(regexp_replace(x.t, '[^א-ת ]', '', 'g'), ' +', ' ', 'g')) as t
+          from unnest(regexp_split_to_array(co.claim, '[=×xX*+()\[\]{}<>,;./\\\n–—-]')) with ordinality x(t, ord)) seg
+        cross join lateral regexp_matches(co.digits, '(\d+)', 'g') n(m)
+     where char_length(replace(seg.t, ' ', '')) >= 2 and co.pair is null
+  ), ro as materialized (
+    select r.id, r.created_at, r.statement, r.kind, r.value, r.engine_verified, r.status, r.promoted_node_id,
+           nullif(btrim(r.engine_detail->>'claimed_expression'), '') as expression,
+           coalesce(r.meta #>> '{governance,published}', '') = 'true' as published,
+           coalesce(owner.id, uq.cid) as cid
+      from public.fn_research_open_findings_v1() r   -- the one rule of what is counted (file 01); no condition on the source is repeated here
+      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text   -- only for its researcher
+      left join pubw owner on owner.id = cu.contributor_id
+      left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
+     where (p_number is null or r.value = p_number
+         or public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))   -- the other numbers of a message that has several
+  ), gw as materialized (   -- expressions a named researcher brought; filtered by name before the eligibility function
+    select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution
+      from public.gematria_words g   -- the three ways an administrator admits a researcher's expression: from a contribution, the wizard, the researcher page
+      join uq on uq.nm = lower(btrim(regexp_replace(coalesce(g.source, ''), '^(contribution|wizard):', '')))
+     where g.is_verified and g.is_published and not coalesce(g.is_encrypted, false) and lower(btrim(g.source)) <> 'sod1820'
+       and (p_number is null or p_number = any(g.all_values) or public.fn_research_claim_uid(g.phrase) in (select phrase from parts))   -- a cheap prefilter
+  ), base as materialized (
+    select 'research'::text as source, 'research:' || ro.id as rid, null::text as contribution, ro.created_at as at, ro.cid,
+           coalesce(nullif(public.fn_research_claim_uid(case when ro.expression is not null and ro.value is not null
+             then ro.expression || '=' || ro.value else ro.statement end), ''), 'row:' || ro.id) as k,
+           ro.kind = 'relation' as relation, coalesce(ro.engine_verified, false) as calc, ro.status in ('approved', 'canonical') as research,
+           ro.status not in ('approved', 'canonical') as waits,   -- its own research decision is still open
+           ro.promoted_node_id as node, ro.published as promo, p_number is null or ro.value is not distinct from p_number as here
+      from ro
+    union all
+    -- An approved expression: the engine writes its values on every save, is_verified is ZURIEL's approval (word_approval_required_law).
+    select 'words', 'words:' || gw.id, gw.contribution, gw.created_at, gw.cid, coalesce(nullif(public.fn_research_claim_uid(gw.phrase || '=' || mv.value), ''), 'row:' || gw.id),
+           false, true, true, false, gw.node_id, true, p_number is null or mv.value = p_number
+      from gw cross join lateral public.gematria_word_method_value_v1(gw.id, null) mv
+  ), known as (   -- the findings a contribution already became: by the recorded link, or because every one of its expressions is a finding
+    select co.id, b.k from co join base b on b.contribution = co.id::text
+    union
+    select p.id, b.k from parts p join base b on b.k = p.k
+     where not exists (select 1 from (select q.ord, bool_or(q.k in (select k from base)) as ok from parts q where q.id = p.id group by q.ord) o where not o.ok)
+  )
+  select x.*, public.fn_research_finding_state_v1(x.research, x.waits) as state from (
+    select source, rid, at, cid, k, relation, calc, research, waits, node, promo, here from base
+    union all
+    -- A library cipher. Its publication by its writer is not a research approval, so no such approval is claimed here.
+    select 'ciphers', 'ciphers:' || c.id, c.created_at, uq.cid,
+           case when c.corpus_id is not null and c.term_norm is not null and c.start_index is not null
+             then concat_ws(':', 'cipher', c.corpus_id, c.term_norm, c.skip_distance, c.start_index) else 'cipher-row:' || c.id end,
+           false, c.start_index is not null, false, false, null, true, true
+      from public.els_records c left join uq on uq.nm = lower(btrim(c.author_name))
+     where c.status = 'published' and c.visibility = 'public' and c.created_at <= now()
+       and (p_number is null or c.primary_number = p_number or p_number = any(c.anchor_numbers))
+    union all
+    select 'contributions', 'contributions:' || co.id, co.created_at, co.cid,
+           coalesce(known.k, nullif(public.fn_research_claim_uid(coalesce(co.pair, one.pair, co.body)), ''), 'row:' || co.id),
+           false, co.calc, co.research, false, co.node, true, known.k is null
+      from co left join known on known.id = co.id
+      left join lateral (select case when count(*) = 1 then min(p.k) end as pair from parts p where p.id = co.id) one on true
+  ) x(source, rid, at, cid, k, relation, calc, research, waits, node, promo, here)
+$function$;
 
 create function public.research_findings_v1(p_scope text default 'all', p_ref text default null)
 returns jsonb
@@ -73,90 +179,12 @@ begin
     select c.id, c.slug, c.display_name, c.wa_names from public.contributors c
      where c.active and c.merged_into is null and not coalesce(c.locked, false) and not coalesce(c.building, false)
        and coalesce(c.dossier_settings->>'visibility', 'public') = 'public'
-  ), names as (
-    select p.id, lower(btrim(x)) as nm from pubw p, lateral unnest(array[p.display_name, 'contributor:' || p.slug] || coalesce(p.wa_names, '{}')) x where nullif(btrim(x), '') is not null
-  ), uq as (
-    select nm, (array_agg(id))[1] as cid from names group by nm having count(distinct id) = 1
-  ), co as materialized (
-    -- A finding written as a contribution. Comments, replies and the automatic mirror of posts are discussion or source, not findings.
-    select r.id, r.created_at, coalesce(author.id, uq.cid) as cid, coalesce(r.body, r.title) as body,
-           case when nullif(btrim(r.gematria_claim->>'phrase'), '') is not null and r.gematria_claim->>'value' ~ '^[0-9]+$'
-             then (r.gematria_claim->>'phrase') || '=' || (r.gematria_claim->>'value') end as pair,
-           coalesce(r.gematria_claim->>'claim', '') as claim, coalesce(r.gematria_claim->>'claim', '') || ' ' || coalesce(r.gematria_claim->>'value', '') as digits,
-           'true' in (r.gematria_claim->>'verified', r.gematria_claim->>'engine_verified') as calc,
-           r.status = 'approved' and r.research_state = 'validated' as research, r.graph_node_id as node
-      from public.research_contributions r
-      left join pubw author on author.id = r.author_contributor_id
-      left join uq on r.author_contributor_id is null and r.author_user_id is null and uq.nm = lower(btrim(r.author_name))
-     where r.deleted_at is null and r.thread_hidden_at is null and r.parent_id is null and r.status in ('approved', 'published')
-       and r.intent in ('gematria', 'חידוש', 'תצפית', 'interpretation')
-       and r.origin in ('whatsapp_group', 'beit_midrash', 'number', 'els', 'community', 'forum')
-       and (v_number is null or r.gematria_claim->>'value' = v_number::text or (r.target_type = 'number' and r.target_id = v_number::text))
-  ), parts as materialized (   -- "א = ב = 358" states א=358 and ב=358: the same split as promote_finding_to_dict, kept only for expressions with a number in the claim
-    select co.id, seg.ord, public.fn_research_claim_uid(seg.t) as phrase, public.fn_research_claim_uid(seg.t || '=' || n.m[1]) as k
-      from co cross join lateral (
-        select x.ord, btrim(regexp_replace(regexp_replace(x.t, '[^א-ת ]', '', 'g'), ' +', ' ', 'g')) as t
-          from unnest(regexp_split_to_array(co.claim, '[=×xX*+()\[\]{}<>,;./\\\n–—-]')) with ordinality x(t, ord)) seg
-        cross join lateral regexp_matches(co.digits, '(\d+)', 'g') n(m)
-     where char_length(replace(seg.t, ' ', '')) >= 2 and co.pair is null
-  ), ro as materialized (
-    select r.id, r.created_at, r.statement, r.kind, r.value, r.engine_verified, r.status, r.promoted_node_id,
-           nullif(btrim(r.engine_detail->>'claimed_expression'), '') as expression,
-           coalesce(r.meta #>> '{governance,published}', '') = 'true' as published,
-           coalesce(owner.id, uq.cid) as cid
-      from public.fn_research_open_findings_v1() r   -- the one rule of what is counted (file 01); no condition on the source is repeated here
-      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text   -- only for its researcher
-      left join pubw owner on owner.id = cu.contributor_id
-      left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
-     where (v_number is null or r.value = v_number
-         or public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))   -- the other numbers of a message that has several
-  ), gw as materialized (   -- expressions a named researcher brought; filtered by name before the eligibility function
-    select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution
-      from public.gematria_words g   -- the three ways an administrator admits a researcher's expression: from a contribution, the wizard, the researcher page
-      join uq on uq.nm = lower(btrim(regexp_replace(coalesce(g.source, ''), '^(contribution|wizard):', '')))
-     where g.is_verified and g.is_published and not coalesce(g.is_encrypted, false) and lower(btrim(g.source)) <> 'sod1820'
-       and (v_number is null or v_number = any(g.all_values) or public.fn_research_claim_uid(g.phrase) in (select phrase from parts))   -- a cheap prefilter
-  ), base as materialized (
-    select 'research'::text as source, 'research:' || ro.id as rid, null::text as contribution, ro.created_at as at, ro.cid,
-           coalesce(nullif(public.fn_research_claim_uid(case when ro.expression is not null and ro.value is not null
-             then ro.expression || '=' || ro.value else ro.statement end), ''), 'row:' || ro.id) as k,
-           ro.kind = 'relation' as relation, coalesce(ro.engine_verified, false) as calc, ro.status in ('approved', 'canonical') as research,
-           ro.status not in ('approved', 'canonical') as waits,   -- its own research decision is still open
-           ro.promoted_node_id as node, ro.published as promo, v_number is null or ro.value is not distinct from v_number as here
-      from ro
-    union all
-    -- An approved expression: the engine writes its values on every save, is_verified is ZURIEL's approval (word_approval_required_law).
-    select 'words', 'words:' || gw.id, gw.contribution, gw.created_at, gw.cid, coalesce(nullif(public.fn_research_claim_uid(gw.phrase || '=' || mv.value), ''), 'row:' || gw.id),
-           false, true, true, false, gw.node_id, true, v_number is null or mv.value = v_number
-      from gw cross join lateral public.gematria_word_method_value_v1(gw.id, null) mv
-  ), known as (   -- the findings a contribution already became: by the recorded link, or because every one of its expressions is a finding
-    select co.id, b.k from co join base b on b.contribution = co.id::text
-    union
-    select p.id, b.k from parts p join base b on b.k = p.k
-     where not exists (select 1 from (select q.ord, bool_or(q.k in (select k from base)) as ok from parts q where q.id = p.id group by q.ord) o where not o.ok)
-  ), records as (
-    select source, rid, at, cid, k, relation, calc, research, waits, node, promo, here from base
-    union all
-    -- A library cipher. Its publication by its writer is not a research approval, so no such approval is claimed here.
-    select 'ciphers', 'ciphers:' || c.id, c.created_at, uq.cid,
-           case when c.corpus_id is not null and c.term_norm is not null and c.start_index is not null
-             then concat_ws(':', 'cipher', c.corpus_id, c.term_norm, c.skip_distance, c.start_index) else 'cipher-row:' || c.id end,
-           false, c.start_index is not null, false, false, null, true, true
-      from public.els_records c left join uq on uq.nm = lower(btrim(c.author_name))
-     where c.status = 'published' and c.visibility = 'public' and c.created_at <= now()
-       and (v_number is null or c.primary_number = v_number or v_number = any(c.anchor_numbers))
-    union all
-    select 'contributions', 'contributions:' || co.id, co.created_at, co.cid,
-           coalesce(known.k, nullif(public.fn_research_claim_uid(coalesce(co.pair, one.pair, co.body)), ''), 'row:' || co.id),
-           false, co.calc, co.research, false, co.node, true, known.k is null
-      from co left join known on known.id = co.id
-      left join lateral (select case when count(*) = 1 then min(p.k) end as pair from parts p where p.id = co.id) one on true
+  ), records as materialized (select * from public.fn_research_finding_records_v1(v_number)
   ), findings as materialized (
     select k, min(at) as at, array_agg(distinct source) as sources, array_agg(distinct cid) filter (where cid is not null) as cids,
            bool_or(relation) as relation, bool_or(calc) as calc,
            -- One finding, one of four approval states. Approved: some evidence is approved and none waits. Partly: some is approved and another still waits.
-           bool_or(research) and not bool_or(waits) as research, bool_or(research) and bool_or(waits) as partly,
-           bool_or(waits) and not bool_or(research) as waiting, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here
+           public.fn_research_finding_state_v1(bool_or(research), bool_or(waits)) as state, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here
       from records group by k
   ), selected as materialized (   -- the only place a cut is made; "nodes" are the finding's places in the one tree, for a future cut by topic
     select * from findings where here and (v_cid is null or v_cid = any(cids))
@@ -165,14 +193,14 @@ begin
     'version', 1, 'scope', p_scope, 'ref', p_ref, 'generated_at', now(),
     'records', (select count(distinct r.rid) from records r join selected using (k)),
     'findings', count(*),
-    'stages', jsonb_build_object('intake', count(*), 'calc', count(*) filter (where calc), 'research', count(*) filter (where research),
+    'stages', jsonb_build_object('intake', count(*), 'calc', count(*) filter (where calc), 'research', count(*) filter (where state = 'approved'),
       'tree', count(*) filter (where nodes is not null), 'promo', count(*) filter (where promo)),
-    'partly_approved', count(*) filter (where partly),
-    'awaiting_research', count(*) filter (where waiting),
-    'no_review', count(*) filter (where not (research or partly or waiting)),   -- a cipher or a contribution with no research decision recorded
-    'evidence', (select jsonb_build_object('approved', count(distinct r.rid) filter (where r.research), 'awaiting', count(distinct r.rid) filter (where r.waits),
-      'no_review', count(distinct r.rid) filter (where not r.research and not r.waits)) from records r join selected using (k)),   -- every record keeps its own state
-    'relations', count(*) filter (where relation and research),
+    'partly_approved', count(*) filter (where state = 'partly'),
+    'awaiting_research', count(*) filter (where state = 'awaiting'),
+    'no_review', count(*) filter (where state = 'none'),   -- a cipher or a contribution with no research decision recorded
+    'evidence', (select jsonb_build_object('approved', count(distinct r.rid) filter (where r.state = 'approved'), 'awaiting', count(distinct r.rid) filter (where r.state = 'awaiting'),
+      'no_review', count(distinct r.rid) filter (where r.state = 'none')) from records r join selected using (k)),   -- every record keeps its own state
+    'relations', count(*) filter (where relation and state = 'approved'),
     'in_several_sources', count(*) filter (where cardinality(sources) > 1),
     'sources', jsonb_build_object('research', count(*) filter (where 'research' = any(sources)), 'words', count(*) filter (where 'words' = any(sources)),
       'ciphers', count(*) filter (where 'ciphers' = any(sources)), 'contributions', count(*) filter (where 'contributions' = any(sources))),
@@ -183,7 +211,7 @@ begin
   ) || case when p_scope <> 'all' then '{}'::jsonb else jsonb_build_object(
     'credited', count(*) filter (where cids is not null),
     'researchers', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'name', w.display_name, 'findings', w.n, 'research', w.r, 'partly', w.h, 'promo', w.p) order by w.n desc, w.slug)
-      from (select p.slug, p.display_name, count(*) as n, count(*) filter (where f.research) as r, count(*) filter (where f.partly) as h, count(*) filter (where f.promo) as p
+      from (select p.slug, p.display_name, count(*) as n, count(*) filter (where f.state = 'approved') as r, count(*) filter (where f.state = 'partly') as h, count(*) filter (where f.promo) as p
               from selected f cross join lateral unnest(f.cids) c join pubw p on p.id = c group by p.id, p.slug, p.display_name) w), '[]'::jsonb),
     'documents', (select count(distinct g.image_url) from public.gallery_images g where g.published = 1 and coalesce(g.min_tier, 0) = 0 and not coalesce(g.curator_hidden, false)),
     'topics', (select count(*) from public.topic_cards_public)) end
@@ -234,6 +262,7 @@ as $function$
       'threads', coalesce((select jsonb_object_agg(c.day, c.list) from (select day, string_agg(replies::text, ',' order by t desc, id) as list from threads group by 1) c), '{}'::jsonb)) end;
 $function$;
 
+revoke all on function public.fn_research_finding_state_v1(boolean, boolean), public.fn_research_finding_records_v1(integer) from public, anon, authenticated;
 revoke all on function public.research_findings_v1(text, text), public.community_rhythm_v1(date) from public;
 grant execute on function public.research_findings_v1(text, text), public.community_rhythm_v1(date) to anon, authenticated;
 commit;
