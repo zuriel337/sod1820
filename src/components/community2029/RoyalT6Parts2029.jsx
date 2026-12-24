@@ -29,7 +29,7 @@ export function Msg6({ unit, item, index = 0, trace = true }) {
     {t && <p className="t6-trace" data-reply-to={replyTo.sourceRef}><span aria-hidden="true">↩</span> בתשובה ל־<b>{t.writer}</b>{t.excerpt ? <q>{t.excerpt}</q> : null}</p>}
     {msg.source === "mail" && msg.basis && !unit.thread && msg.subject ? <h3 className="t6-subject" dir="auto">{msg.subject}</h3> : null}
     <LiveMessage row={row} instance="t6-" accountProfiles={NO_PROFILES} linkAuthor={false} sharePath={pathOf(unit, msg)} onReply={canReply ? reply.onReply : undefined} replyInPreview={canReply} />
-    {drafts.map(d => <div className="t6-draft" key={d.id}><p className="t6-draft-note">טיוטה בתצוגה מקדימה · לא נשמרה ולא פורסמה</p>
+    {drafts.map(d => <div className="t6-draft" key={d.id} data-published={d.published || undefined}><p className="t6-draft-note">{d.published ? "פורסם בקהילה עכשיו" : "טיוטה בתצוגה מקדימה · לא נשמרה ולא פורסמה"}</p>
       <LiveMessage row={d} instance="t6d-" accountProfiles={NO_PROFILES} linkAuthor={false} /></div>)}
   </div>;
 }

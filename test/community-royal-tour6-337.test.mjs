@@ -7,6 +7,7 @@ import snapshot from "../src/lib/community/communityStreamSnapshot2029.json" wit
 import { tourEntries } from "../src/lib/community/communityRoyalTour2029.js";
 import { MODES6, DEFAULT_MODE6, isMode6, ROOMS6, stripQuotedReply, cleanSubject, admitMail, admitChat, fromEntry, buildUnits, replyTrace, streamWindow6, byDay6, writersOf6 } from "../src/lib/community/communityRoyalTour6.js";
 import { numbersInText, findingLine } from "../src/lib/community/communityRoyalTour6Findings.js";
+import { replyMode, submitReply } from "../src/lib/community/communityRoyalTour6Reply.js";
 import { dayKey } from "../src/lib/community/communityRoyal2029.js";
 
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -161,16 +162,54 @@ test("the route is gated: tour6 exists only in the owner-review build", () => {
   assert.match(page, /tour6: CommunityRoyalTour6/);
 });
 
-test("writing a reply: the chat's own composer, preview only, never sent, offered only where the chat offers it", () => {
+test("the reply button follows the chat's own rules: lock, sign-in, verification, own words, length", () => {
+  assert.equal(replyMode({ locked: true, user: { id: "u" }, verified: true }), "preview");     // the read-only review build never writes
+  assert.equal(replyMode({ locked: false, loading: true }), "wait");
+  assert.equal(replyMode({ locked: false }), "guest");
+  assert.equal(replyMode({ locked: false, user: { id: "u", is_anonymous: true }, verified: true }), "guest");
+  assert.equal(replyMode({ locked: false, user: { id: "u" }, verified: false }), "unverified");
+  assert.equal(replyMode({ locked: false, user: { id: "u" }, verified: true }), "live");
+  assert.equal(replyMode(), "preview");
+});
+
+test("submitReply: a draft in the preview, a publish only for a live member, nothing lost on failure", async () => {
+  const calls = [];
+  const publish = async x => { calls.push(x); };
+  const base = { body: " שלום ", plainLength: 4, parentId: "p1", authorName: "כותב", publish };
+  assert.equal((await submitReply({ ...base, mode: "preview" })).kind, "draft");
+  assert.equal(calls.length, 0);                                                              // the preview never calls the publisher
+  for (const mode of ["guest", "wait", "unverified"]) assert.equal((await submitReply({ ...base, mode })).kind, "blocked");
+  assert.equal(calls.length, 0);
+  const ok = await submitReply({ ...base, mode: "live" });
+  assert.equal(ok.kind, "published");
+  assert.deepEqual(calls, [{ body: "שלום", parentId: "p1", authorName: "כותב" }]);           // the chat's publisher gets the same three fields
+  assert.equal(ok.row.parentId, "p1");
+  assert.equal(ok.row.published, true);
+  assert.equal((await submitReply({ ...base, mode: "live", publish: async () => { throw new Error("x"); } })).kind, "failed");
+  assert.equal((await submitReply({ ...base, mode: "live", plainLength: 0 })).reason, "empty");
+  assert.equal((await submitReply({ ...base, mode: "live", plainLength: 1501 })).reason, "too_long");
+  assert.equal((await submitReply({ ...base, mode: "live", ownWords: false })).reason, "own_words");
+  assert.equal((await submitReply({ ...base, mode: "live", parentId: null })).reason, "no_parent");
+  assert.equal((await submitReply({ ...base, mode: "live", publish: undefined })).reason, "no_publisher");
+  assert.equal(calls.length, 1);
+});
+
+test("writing a reply: the chat's own composer and publisher, offered only where the chat offers it", () => {
   const reply = read("src/components/community2029/RoyalT6Reply2029.jsx"), parts = read("src/components/community2029/RoyalT6Parts2029.jsx"), view = read("src/components/community2029/CommunityRoyalTour6.jsx");
   assert.match(reply, /import CommunityRichText2029 from "\.\/CommunityRichText2029\.jsx"/);
   assert.match(reply, /sod29-community-reply-target/);
-  assert.match(reply, /1500/);
   assert.doesNotMatch(reply, /publishCommunityMessage|fetch\(|supabase|\.rpc\(|localStorage|sessionStorage/);
   assert.match(parts, /msg\.source === "chat"/);               // a mail is answered by mail, a group message in its group
   assert.match(parts, /replyInPreview=\{canReply\}/);
-  assert.match(view, /sendDraft/);
-  assert.match(view, /<ReplyHost6/);
-  assert.doesNotMatch(view, /publishCommunityMessage/);
+  assert.match(view, /communityActionsLocked\(isAdmin\)/);   // the chat's own lock decides
+  assert.match(view, /publish: publishCommunityMessage/);      // the chat's own publisher, no second write path
+  assert.doesNotMatch(view, /\.rpc\(|supabase|fetch\(|insert\(/);
   assert.match(read("src/components/community2029/CommunityLive2029.jsx"), /replyInPreview = false/);
 });
+
+test("the route is gated: tour6 exists only in the owner-review build", () => {
+  const page = read("src/pages/Community2029Page.jsx");
+  assert.match(page, /CommunityRoyalTour6 = import\.meta\.env\.VITE_ROYAL_HERE_REVIEW === "owner-only"/);
+  assert.match(page, /tour6: CommunityRoyalTour6/);
+});
+

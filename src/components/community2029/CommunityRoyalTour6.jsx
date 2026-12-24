@@ -15,6 +15,12 @@ import { numbersOfUnit } from "../../lib/community/communityRoyalTour6Findings.j
 import { Msg6, ThreadHead6, FindingLine6 } from "./RoyalT6Parts2029.jsx";
 import Thread6 from "./RoyalT6Thread2029.jsx";
 import { Reply6Context, ReplyHost6 } from "./RoyalT6Reply2029.jsx";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { communityActionsLocked } from "../../lib/publicLaunch2029.js";
+import { publishCommunityMessage } from "../../lib/community/communityArchive.js";
+import { communityShareOwnWords } from "../../lib/community/communityShareHandoff.js";
+import { communityAccountReturnHref } from "../../lib/community/communityPersonNavigation.js";
+import { replyMode, submitReply } from "../../lib/community/communityRoyalTour6Reply.js";
 import { HallSquare } from "./RoyalT4Hall2029.jsx";
 import Researcher from "./RoyalT3Researcher2029.jsx";
 import Findings from "./RoyalTourFindings2029.jsx";
@@ -75,7 +81,14 @@ export default function CommunityRoyalTour6() {
     onReply: row => setTarget({ id: row.id, authorName: row.authorName || "חבר הקהילה", quote: row.quote || "" }),
     draftsFor: id => drafts.filter(d => d.parentId === id),
   }), [drafts]);
-  const sendDraft = text => { setDrafts(cur => [...cur, { id: "draft-" + Date.now() + "-" + cur.length, parentId: target.id, body: text, authorName: "אתם", authorKey: null, origin: "community_2029", createdAt: new Date().toISOString(), reactions: {}, isDeleted: false, media: null, shareHref: null, postLink: null }]); setTarget(null); };
+  const { user, profile, isAdmin, loading: authLoading, verified: authVerified } = useAuth();
+  const mode6 = replyMode({ locked: communityActionsLocked(isAdmin), loading: authLoading, user, verified: authVerified });
+  const sendReply = async (text, plainLength) => {
+    const res = await submitReply({ mode: mode6, body: text.trim(), plainLength, ownWords: communityShareOwnWords(text), parentId: target.id,
+      authorName: profile?.display_name || profile?.username || null, publish: publishCommunityMessage });
+    if (res.row) { setDrafts(cur => [...cur, res.row]); setTarget(null); }
+    return res;
+  };
 
   const units = useMemo(() => buildUnits(showSite ? messages : messages.filter(m => m.kind !== "site")), [messages, showSite]);
   const writers = useMemo(() => writersOf6(units), [units]);
@@ -147,7 +160,7 @@ export default function CommunityRoyalTour6() {
       <p className="t6-chips">{all.filter(e => e.source === "convergence" && e.link).map(e => <a key={e.id} href={e.link}>{e.title}</a>)}</p>
     </main>}
 
-    <ReplyHost6 target={target} scope={open ? "sheet" : undefined} onCancel={() => setTarget(null)} onSend={sendDraft} />
+    <ReplyHost6 target={target} mode={mode6} loginHref={`/login?returnTo=${encodeURIComponent(communityAccountReturnHref(window.location))}`} scope={open ? "sheet" : undefined} onCancel={() => setTarget(null)} onSend={sendReply} />
     {open && <Thread6 key={open.id} unit={open} onClose={closeThread} returnTo={returnTo} restoreY={() => { const y = savedY.current; savedY.current = null; return y; }} />}
   </section></Reply6Context.Provider>;
 }
