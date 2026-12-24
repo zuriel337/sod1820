@@ -62,7 +62,7 @@ const REVELATION_GATE_READERS = Object.freeze({
 function TopicMapNav({ items = [] }) {
   if (!items.length) return null;
   return <nav className="sod29-topic-mapnav" aria-label="מפת ההתכנסות">
-    {items.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}
+    {items.map(([label, id]) => <a data-action-id="topic.section" key={id} href={`#${id}`}>{label}</a>)}
   </nav>;
 }
 
@@ -76,7 +76,7 @@ function TopicPhrases({ rows = [], onOpenExpression, openingKey = null }) {
         if (!text) return null;
         const id = expressionElementId(row, "phrase-" + index);
         const opening = openingKey === id;
-        return <button id={id} className="sod29-topic-phrase" type="button" disabled={opening} aria-busy={opening || undefined} onClick={() => onOpenExpression?.({ ...row, text: row.text || text }, { key: id, locator: "#" + encodeURIComponent(id), sectionId: "topic-phrases" })} key={row.sourcePath || (text + "-" + index)}>
+        return <button data-action-id="topic.phrase" id={id} className="sod29-topic-phrase" type="button" disabled={opening} aria-busy={opening || undefined} onClick={() => onOpenExpression?.({ ...row, text: row.text || text }, { key: id, locator: "#" + encodeURIComponent(id), sectionId: "topic-phrases" })} key={row.sourcePath || (text + "-" + index)}>
           <strong>{text}</strong><small>{opening ? "פותח…" : "פתח את החיבור ←"}</small>
         </button>;
       })}
@@ -119,10 +119,10 @@ function TopicFindings({ projection, onOpenExpression, openingKey = null }) {
         return <article id={id} className={`sod29-topic-equation is-${kind}`} key={row.sourcePath || phrase || i} aria-busy={opening || undefined}>
           <div className="sod29-topic-equation-line">
             {phrase && onOpenExpression
-              ? <button type="button" className="sod29-topic-equation-phrase" disabled={opening} onClick={open}>{phrase}</button>
+              ? <button data-action-id="topic.equation" type="button" className="sod29-topic-equation-phrase" disabled={opening} onClick={open}>{phrase}</button>
               : <span className="sod29-topic-equation-phrase">{phrase || "חיבור מספרי"}</span>}
             {value != null ? <span className="sod29-topic-equation-equals">=</span> : null}
-            {value != null ? <Link className="sod29-topic-equation-value" to={NUMBER_PAGE_BASE + "/" + value} onClick={(event) => {
+            {value != null ? <Link data-action-id="topic.value" className="sod29-topic-equation-value" to={NUMBER_PAGE_BASE + "/" + value} onClick={(event) => {
               if (!phrase || !onOpenExpression || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
               if (!opening) open();
@@ -156,7 +156,7 @@ function TopicAuthoredConnections({ projection }) {
         const number = Number(row.number);
         const labels = Array.isArray(row.links) ? row.links.filter(Boolean) : [];
         return <article className="sod29-topic-axis-card" key={row.sourcePath || index}>
-          {Number.isFinite(number) ? <Link className="sod29-topic-axis-number" to={NUMBER_PAGE_BASE + "/" + number}>{number}</Link> : null}
+          {Number.isFinite(number) ? <Link data-action-id="topic.axis" className="sod29-topic-axis-number" to={NUMBER_PAGE_BASE + "/" + number}>{number}</Link> : null}
           <strong>{labels.join(" · ") || textOf(row) || "קשר"}</strong>
           {row.note ? <p><ResearchText2029 text={row.note} numbers={projection.numbers} /></p> : null}
         </article>;
@@ -234,7 +234,7 @@ function TopicGraphConnections({ golden }) {
   return <section className="sod29-section sod29-topic-section" id="topic-graph">
     <div className="sod29-section-head"><div><div className="sod29-kicker">קשרים חיים</div><h2>מה עוד מתחבר לציר?</h2></div><span className="sod29-chip">{rows.length}</span></div>
     <div className="sod29-topic-graph-grid">
-      {rows.slice(0, 18).map((row) => row.href ? <Link key={row.id} to={row.href}>
+      {rows.slice(0, 18).map((row) => row.href ? <Link data-action-id="topic.connection" key={row.id} to={row.href}>
         <span>{KIND_LABELS[row.targetType] || "קשר"}</span><strong>{row.label}</strong><small>{RELATION_LABELS[row.relationType] || "קשור"}</small>
       </Link> : <article key={row.id}><span>{KIND_LABELS[row.targetType] || "קשר"}</span><strong>{row.label}</strong><small>{RELATION_LABELS[row.relationType] || "קשור"}</small></article>)}
     </div>
@@ -324,8 +324,8 @@ function TopicSourcesMedia({ golden, projection }) {
             </div> : null}
             {!item.reopen && item.presentation?.summary ? <p>{item.presentation.summary}</p> : null}
             {item.sequence ? <nav className="sod29-topic-source-sequence" aria-label="רצף המקורות בטופיק">
-              {item.sequence.previousHref ? <Link to={item.sequence.previousHref}>המקור הקודם בציר</Link> : null}
-              {item.sequence.nextHref ? <Link to={item.sequence.nextHref}>המקור הבא בציר</Link> : null}
+              {item.sequence.previousHref ? <Link data-action-id="topic.previous" to={item.sequence.previousHref}>המקור הקודם בציר</Link> : null}
+              {item.sequence.nextHref ? <Link data-action-id="topic.next" to={item.sequence.nextHref}>המקור הבא בציר</Link> : null}
             </nav> : null}
           </figcaption>
         </figure>;
@@ -364,7 +364,7 @@ function TopicPosts({ projection }) {
       {posts.map((row, index) => {
         const slug = clean(row.slug);
         const label = clean(row.title || row.text) || "פוסט קשור";
-        return slug ? <Link className="sod29-card sod29-card-button sod29-topic-post-card" to={row.href || "/post/" + encodeURIComponent(slug)} onClick={(event) => rememberSource(row, event)} key={row.sourcePath || (slug + "-" + index)}>
+        return slug ? <Link data-action-id="topic.post" className="sod29-card sod29-card-button sod29-topic-post-card" to={row.href || "/post/" + encodeURIComponent(slug)} onClick={(event) => rememberSource(row, event)} key={row.sourcePath || (slug + "-" + index)}>
           <div className="sod29-kicker">פוסט</div><h3>{label}</h3><p>{row.note || "פתח את הסיפור המלא בתוך הציר."}</p>
         </Link> : null;
       })}
@@ -382,7 +382,7 @@ function TopicRelatedAxes({ projection }) {
       {related.map((row, index) => {
         const slug = clean(row.slug);
         const label = clean(row.title || row.note) || "ציר קשור";
-        return slug ? <Link className="sod29-card sod29-card-button" to={row.href || "/topic/" + encodeURIComponent(slug)} onClick={(event) => rememberSource(row, event)} key={row.sourcePath || (slug + "-" + index)}>
+        return slug ? <Link data-action-id="topic.related" className="sod29-card sod29-card-button" to={row.href || "/topic/" + encodeURIComponent(slug)} onClick={(event) => rememberSource(row, event)} key={row.sourcePath || (slug + "-" + index)}>
           <div className="sod29-kicker">ציר</div><h3>{label}</h3><p>{row.note || "פתח את הציר המחובר."}</p>
         </Link> : null;
       })}
@@ -771,7 +771,7 @@ function TopicBody() {
     <header className="sod29-topic-hero">
       <div className="sod29-topic-hero-copy">
         <div className="sod29-kicker">ציר</div>
-        {projection.heroNumber != null ? <Link className="sod29-topic-hero-number" to={NUMBER_PAGE_BASE + "/" + projection.heroNumber}>{projection.heroNumber}</Link> : null}
+        {projection.heroNumber != null ? <Link data-action-id="topic.number" className="sod29-topic-hero-number" to={NUMBER_PAGE_BASE + "/" + projection.heroNumber}>{projection.heroNumber}</Link> : null}
         <h1>{projection.displayTitle || projection.title}</h1>
         <p className="sod29-topic-summary"><ResearchText2029 text={discoveryIntro || projection.description} numbers={projection.numbers} /></p>
         <div className="sod29-topic-meta">
@@ -782,12 +782,12 @@ function TopicBody() {
         </div>
         <ConvergenceRatings2029 className="sod29-topic-ratings" quality={projection.quality} meterScore={projection.meterScore} highlightNumbers={projection.highlightNumbers} numbers={projection.numbers} autoTiers />
         <div className="sod29-actions">
-          <button className="sod29-action primary" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל על הציר"}</button>
+          <button data-action-id="topic.raziel" className="sod29-action primary" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ שאל את רזיאל על הציר"}</button>
           {projection.canonicalPath ? <ShareActions type="topic" url={"https://sod1820.co.il" + projection.canonicalPath} title={projection.title} channels={["native","copy"]} force /> : null}
         </div>
       </div>
       {secondaryNumbers.length ? <div className="sod29-topic-anchor-cluster" aria-label="מספרים נוספים בציר">
-        {secondaryNumbers.map((value) => <Link to={NUMBER_PAGE_BASE + "/" + value} className="sod29-topic-anchor" key={value}><strong>{value}</strong><small>חיבור נוסף</small></Link>)}
+        {secondaryNumbers.map((value) => <Link data-action-id="topic.anchor" to={NUMBER_PAGE_BASE + "/" + value} className="sod29-topic-anchor" key={value}><strong>{value}</strong><small>חיבור נוסף</small></Link>)}
       </div> : null}
     </header>
 
@@ -827,11 +827,11 @@ function TopicBody() {
       <p>אפשר לפתוח את המספר המוביל, לראות את הציר בעולם או לשאול את רזיאל על חיבור מסוים.</p>
       <div className="sod29-actions">
         {/* אל הצומת של הנושא עצמו בעץ האחד, עם כתובת חזרה מדויקת. נושא בלי צומת פותח את העולם. */}
-        <Link className="sod29-action primary" to={worldNodeLocation(clean(projection.entityRef).replace(/^node:/, "")) || "/world"}
+        <Link data-action-id="topic.world" className="sod29-action primary" to={worldNodeLocation(clean(projection.entityRef).replace(/^node:/, "")) || "/world"}
           state={worldReturnLinkState(projection.canonicalPath)}>פתח בעולם</Link>
         {PUBLIC_READING_RELEASE && projection.imageIds.length ? <Link className="sod29-action" to={`/reality#card=${encodeURIComponent(projection.slug)}`}>התיעודים לפי שנים</Link> : null}
-        {primaryNumbers[0] != null ? <Link className="sod29-action" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>פתח מספר מוביל</Link> : null}
-        <button className="sod29-action" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ מה כדאי לבדוק עכשיו?"}</button>
+        {primaryNumbers[0] != null ? <Link data-action-id="topic.lead" className="sod29-action" to={NUMBER_PAGE_BASE + "/" + primaryNumbers[0]}>פתח מספר מוביל</Link> : null}
+        <button data-action-id="topic.step" className="sod29-action" type="button" disabled={shell.razielLocked} onClick={() => shell.openRaziel({ topicSlug: projection.slug, topicTitle: projection.title, intent: "topic_next_step" })}>{shell.razielLocked ? "✦ רזיאל · נעול" : "✦ מה כדאי לבדוק עכשיו?"}</button>
       </div>
     </section>
   </article>;

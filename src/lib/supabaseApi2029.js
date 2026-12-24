@@ -800,8 +800,35 @@ async function getNameReading({ kind, nameReading, again, surface }) {
   } catch { return refuse('unavailable'); }
 }
 
-export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null }) {
+// Number page ("number-ai-v1", ZURIEL 20.12.2026): a closed structured request, the server builds the facts. Always returns an envelope, like getNameReading.
+export const NUMBER_READING_CONTRACT = 'number-ai-v1';
+export const NUMBER_READING_SURFACE = 'number-page:ai-reading';
+export const NUMBER_GUEST_INVITATION = 'רוצה להמשיך? הרשמה בחינם פותחת 20 ניתוחים ביום, ועוד 3 ניתוחים עמוקים.';
+async function getNumberReading({ numberReading, again }) {
+  const refuse = (error) => ({ ok: false, error });
+  if (!supabase) return refuse('unavailable');
+  try {
+    const { data, error } = await supabase.functions.invoke('ai-analyze', { body: {
+      kind: 'number', again: !!again, contract: NUMBER_READING_CONTRACT, subject: numberReading?.subject, visitor_id: aiVisitorId(),
+      number_request: numberReading?.request, interaction_id: aiInteractionId(), surface: NUMBER_READING_SURFACE, mode: numberReading?.mode,
+    } });
+    if (error) return refuse('unavailable');
+    if (data?.error === 'quota') {
+      try { window.dispatchEvent(new CustomEvent('sod:ai-quota', { detail: { tier: data.tier, used: data.used, limit: data.limit, message: data.message } })); } catch { /* noop */ }
+      return { ok: false, error: 'quota', quota: { tier: data.tier || null, used: data.used ?? null, limit: data.limit ?? null }, message: data.message || null };
+    }
+    if (data?.error) return refuse(String(data.error));
+    const accepted = data?.reading_contract === NUMBER_READING_CONTRACT && data?.reading_kind === 'number'
+      && typeof data?.analysis === 'string' && data.analysis.trim();
+    if (!accepted) return refuse('contract');
+    const spent = data?.reading_quota;
+    return { ok: true, analysis: data.analysis, quota: spent ? { tier: spent.tier || null, used: spent.used ?? null, limit: spent.limit ?? null } : null };
+  } catch { return refuse('unavailable'); }
+}
+
+export async function getAiAnalysis({ kind, subject, facts, again, fast, engine, long, metatron, ref, ref_name, user_ref, operation, interaction_id, surface, persistAnalysis = true, nameReading = null, numberReading = null }) {
   if (nameReading) return getNameReading({ kind, nameReading, again, surface });
+  if (numberReading) return getNumberReading({ numberReading, again });
   if (!supabase) return null;
   try {
     // 📏 platform_tiers_law — visitor_id מאפשר ספירת-מכסה יציבה לאורח (מדויק יותר מ-IP).

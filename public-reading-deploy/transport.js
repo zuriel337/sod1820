@@ -1,4 +1,4 @@
-import { verifyReadingAdmin, verifyReadingPrincipal, isPublicNameReadingBody } from "./admin-request.js";
+import { verifyReadingAdmin, verifyReadingPrincipal, isPublicNameReadingBody, isPublicNumberReadingBody } from "./admin-request.js";
 import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
@@ -526,7 +526,7 @@ function installPublicReadingWorker(policy) {
         })().catch(() => denied()));
         return;
       }
-      // Name readings from the community calculator (ZURIEL 18.12.2026): the ONE public ai-analyze shape (isPublicNameReadingBody), a guest, a registered account
+      // Name readings from the community calculator (ZURIEL 18.12.2026) and number-page readings (ZURIEL 20.12.2026): the TWO public ai-analyze shapes (isPublicNameReadingBody, isPublicNumberReadingBody), a guest, a registered account
       // or an admin, bounded per window. The server keeps the quota tier, budget and entitlement; every other ai-analyze body stays on the admin path below.
       if (url.pathname === "/functions/v1/ai-analyze" && req.method === "POST") {
         event.respondWith((async () => {
@@ -534,7 +534,7 @@ function installPublicReadingWorker(policy) {
           const raw = await req.clone().text();
           let body = null;
           if (raw.length <= 4096 && /^application\/json/i.test(req.headers.get("Content-Type") || "")) { try { body = JSON.parse(raw); } catch { body = null; } }
-          if (!isPublicNameReadingBody(body)) return adminFetch(req, event);
+          if (!isPublicNameReadingBody(body) && !isPublicNumberReadingBody(body)) return adminFetch(req, event);
           if (!await publicSiteWindow(event) || !withinWindowBudget(nameReadingWindows, event.clientId, 12)) return denied();
           const key = policy.anonKey || req.headers.get("apikey") || "";
           const token = /^Bearer ([A-Za-z0-9_.-]+)$/i.exec(req.headers.get("Authorization") || "")?.[1];
@@ -746,7 +746,7 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
     sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
 }
 
