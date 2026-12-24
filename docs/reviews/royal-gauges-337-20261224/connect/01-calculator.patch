@@ -1,0 +1,59 @@
+diff --git a/src/pages/Calculator2029Page.jsx b/src/pages/Calculator2029Page.jsx
+index 84aaff2d15..66898f7249 100644
+--- a/src/pages/Calculator2029Page.jsx
++++ b/src/pages/Calculator2029Page.jsx
+@@ -5,7 +5,7 @@ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.
+ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+ import { Link, useLocation, useNavigate } from "react-router-dom";
+ import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
++import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+ import ShareActions from "../components/ShareActions.jsx";
+ import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
+ // the calculation of the chosen method is drawn by the one canonical stage (the plain list of steps was retired); loaded when a calculation is opened
+@@ -644,7 +644,7 @@ function CalculatorBody() {
+       title="מה מסתתר בשם שלך?"
+       description="הקלידו שם בעברית וגלו מה מסתתר בו. אפשר לשתף בקישור, ולהמשיך לעומק במחשבון המקצועי."
+     >
+-      <SectionPulseSlot2029 weekly section="calculator" />
++      <RoyalGaugeSlot2029 screen="calculator" />
+       <CalculatorExperience />
+     </Sod2029Shell>
+   );
+diff --git a/src/pages/CalculatorPro2029Page.jsx b/src/pages/CalculatorPro2029Page.jsx
+index 6fb4946db0..4499d641f9 100644
+--- a/src/pages/CalculatorPro2029Page.jsx
++++ b/src/pages/CalculatorPro2029Page.jsx
+@@ -8,7 +8,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+ import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react-router-dom";
+ import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+ import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
+-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
++import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+ import ShareActions from "../components/ShareActions.jsx";
+ import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
+ import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
+@@ -718,7 +718,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
+ 
+   const words = (
+       <CalculatorWordsBar2029
+-        trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}
++        trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}
+         currentExpression={info.expression}
+         onPick={(word, kind) => {
+           emit("calculator_2029", "words_bar_pick", { props: { surface: "professional", kind } });
+diff --git a/test/royal-connected-assets-2029.test.mjs b/test/royal-connected-assets-2029.test.mjs
+index 69773e8580..2e258a0239 100644
+--- a/test/royal-connected-assets-2029.test.mjs
++++ b/test/royal-connected-assets-2029.test.mjs
+@@ -36,8 +36,8 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
+ 
+ test('approved cipher and calculator routes each mount their section statistics once',()=>{
+  for(const [file,pulse] of [
+-   ['Calculator2029Page', '<SectionPulseSlot2029 weekly section="calculator" />'],
+-   ['CalculatorPro2029Page', 'trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}'],
++   ['Calculator2029Page', '<RoyalGaugeSlot2029 screen="calculator" />'],
++   ['CalculatorPro2029Page', 'trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}'],
+  ]) {
+   const page=fs.readFileSync('src/pages/'+file+'.jsx','utf8');
+   assert.equal(page.split(pulse).length-1,1,file);

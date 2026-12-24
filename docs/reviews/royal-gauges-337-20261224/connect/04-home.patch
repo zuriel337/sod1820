@@ -1,0 +1,65 @@
+diff --git a/src/components/experience2029/HomeComposition2029.jsx b/src/components/experience2029/HomeComposition2029.jsx
+index ccc1578073..9068128214 100644
+--- a/src/components/experience2029/HomeComposition2029.jsx
++++ b/src/components/experience2029/HomeComposition2029.jsx
+@@ -2,7 +2,7 @@
+ // Presentation over existing public readers: latest posts, cipher posts, home videos and the
+ // Home projection. Existing capability components arrive as slots so none is duplicated here.
+ import React, { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+-import NowPulseLineSlot2029 from "./NowPulseLineSlot2029.jsx";
++import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+ import { Link, useNavigate } from "react-router-dom";
+ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+ import { getLatestPostCards } from "../../lib/supabase.js";
+@@ -761,7 +761,7 @@ export default function HomeComposition2029({
+     {showSections && !gateHome && <>
+     <section ref={summaryRef} className="h29-home-pulse r29 r29-hall" aria-labelledby="h29-pulse-title" data-home-pulse-statistics>
+       <div className="h29-sec-h"><h2 id="h29-pulse-title">סטטיסטיקה ודופק האתר</h2><Link to="/stats">לכל הסטטיסטיקה ←</Link></div>
+-      {summaryAdmitted ? <NowPulseLineSlot2029 onOpen={openHref} fullDates /> : null}
++      {summaryAdmitted ? <RoyalGaugeSlot2029 screen="home" /> : null}
+       <div className="h29-quiet">
+         {pulse?.corpusTotal ? <HomeWeekLine pulse={pulse} before={weekBefore} /> : <span>{summaryAdmitted && loading ? "בודק מה נוסף השבוע…" : "האתר מתחדש. כל אזור נפתח לציבור כשהוא בשל."}</span>}
+         {!corePublic ? <a href="/map">מה כבר חי ומה בדרך ←</a> : null}
+diff --git a/src/components/experience2029/HomeLiving2029.jsx b/src/components/experience2029/HomeLiving2029.jsx
+index 33507a3562..b5ed5e4840 100644
+--- a/src/components/experience2029/HomeLiving2029.jsx
++++ b/src/components/experience2029/HomeLiving2029.jsx
+@@ -1,3 +1,4 @@
++import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+ import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
+ import NavigationIcon2029 from "./NavigationIcon2029.jsx";
+ // "הבית החי" (ZURIEL 4.12.2026, round 5): the living Home, built on the existing Home data and components. It is rendered by HomeComposition2029 in place of the
+@@ -599,6 +600,7 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
+   const pick=mapped.find(a=>!known.has(a.href)&&!known.has(a.title))||mapped[0];
+   const opening=many('section',{className:'entry337', 'aria-label':HOME_FIRST_WORDS.heading, children:[
+     h('h1',{children:h('span',{children:'סוד 1820'})}),
++    h(RoyalGaugeSlot2029,{screen:'home'}),
+     many('nav',{className:'doors337','aria-label':T.gates,'data-home-gates':'start-language',children:[
+       gate('/start',T.gateStart,'M4 20V9a8 8 0 0 1 16 0v11M2 20h20M8 20V10a4 4 0 0 1 8 0v10M12 2v2'),
+       gate(LANGUAGE_GATE,T.gateLanguage,'M3 5h11M8 2v3M12 5q-1 8-9 12M5 9q2 5 6 6M12 21l5-12 5 12M14 17h6')
+diff --git a/test/date-display-rule-2029.test.mjs b/test/date-display-rule-2029.test.mjs
+index 607e600b43..8a850a0a84 100644
+--- a/test/date-display-rule-2029.test.mjs
++++ b/test/date-display-rule-2029.test.mjs
+@@ -56,7 +56,7 @@ test("only the Now sheet uses its existing relative-only display", () => {
+   const frameFile = name => fs.readFileSync(path.join(ROOT, "src/components/experience2029", name), "utf8");
+   assert.match(frameFile("NowPublications2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{onOpen\} \/>/);
+   assert.match(frameFile("NowPulseLine2029.jsx"), /fullDates \? recordTimeLabel\(model\.latestAt, "relative"\) : relativeTimeLabel\(model\.latestAt\)/);
+-  assert.match(frameFile("HomeComposition2029.jsx"), /<NowPulseLineSlot2029 onOpen=\{openHref\} fullDates \/>/);
++  assert.match(frameFile("HomeComposition2029.jsx"), /<RoyalGaugeSlot2029 screen="home" \/>/);
+ });
+ 
+ test("shared surfaces preserve both calendars and their intended relative time policy", () => {
+diff --git a/test/royal-connected-assets-2029.test.mjs b/test/royal-connected-assets-2029.test.mjs
+index 69773e8580..93ab533792 100644
+--- a/test/royal-connected-assets-2029.test.mjs
++++ b/test/royal-connected-assets-2029.test.mjs
+@@ -48,7 +48,7 @@ test('approved cipher and calculator routes each mount their section statistics
+  assert.doesNotMatch(now,/SectionPulseSlot2029|CalculatorPulseLineSlot2029/);
+  assert.equal((now.match(/<NowPulseLineSlot2029\b/g)||[]).length,1,'the Now pulse line is mounted once');
+  // ZURIEL 25.11.2026 (no empty places on the Home either): the same line, mounted once on the Home, lazily.
+- assert.equal((fs.readFileSync('src/components/experience2029/HomeComposition2029.jsx','utf8').match(/<NowPulseLineSlot2029\b/g)||[]).length,1,'the Home mounts the pulse line once');
++ assert.equal((fs.readFileSync('src/components/experience2029/HomeComposition2029.jsx','utf8').match(/<RoyalGaugeSlot2029\b/g)||[]).length,1,'the Home mounts the pulse line once');
+  const number=fs.readFileSync('src/pages/Number2029Page.jsx','utf8');
+  assert.equal(number.split('<SectionPulseSlot2029 inline section="number" value={root} />').length-1,1);
+  const library=fs.readFileSync('src/pages/PublicLibraryContinuity2029Page.jsx','utf8');

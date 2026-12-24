@@ -1,0 +1,32 @@
+diff --git a/src/pages/Els2029Page.jsx b/src/pages/Els2029Page.jsx
+index 42014eb230..59f611464f 100644
+--- a/src/pages/Els2029Page.jsx
++++ b/src/pages/Els2029Page.jsx
+@@ -1,4 +1,4 @@
+-import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
++import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+ import { captureElsUi } from "../lib/research/elsTelemetryRuntime2029.js";
+ import React, { useEffect, useMemo, useRef, useState } from "react";
+ import { Link, useLocation, useSearchParams } from "react-router-dom";
+@@ -558,7 +558,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
+     title={unifiedWorkspace ? "הצופן התנ״כי" : "ELS"}
+     description={unifiedWorkspace ? undefined : ELS_DESCRIPTION}
+   >
+-    <SectionPulseSlot2029 weekly section="els" />
++    <RoyalGaugeSlot2029 screen="els" />
+     <div style={{display:"contents"}} onClickCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})} onChangeCapture={event=>captureElsUi(event,{mode:workspaceMode,isAdmin})}>
+     {library ? <ElsSavedLibrary2029 view={library === "mine" ? "mine" : "public"}
+       onView={showLibrary} onClose={closeLibrary} onOpen={openCipher} workspaceMode={workspaceMode} /> : null}
+diff --git a/test/royal-connected-assets-2029.test.mjs b/test/royal-connected-assets-2029.test.mjs
+index 69773e8580..e330335870 100644
+--- a/test/royal-connected-assets-2029.test.mjs
++++ b/test/royal-connected-assets-2029.test.mjs
+@@ -57,7 +57,7 @@ test('approved cipher and calculator routes each mount their section statistics
+  assert.match(library,/\{cipherList \? <SectionPulseSlot2029 weekly section="els" \/> : null\}/,
+   'the library shows the weekly count only on cipher collection pages');
+  const els=fs.readFileSync('src/pages/Els2029Page.jsx','utf8');
+- assert.equal((els.match(/^    <SectionPulseSlot2029 weekly section="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the weekly count');
++ assert.equal((els.match(/^    <RoyalGaugeSlot2029 screen="els" \/>$/gm)||[]).length,1,'the saved and unified cipher views retain the weekly count');
+ });
+ 
+ 

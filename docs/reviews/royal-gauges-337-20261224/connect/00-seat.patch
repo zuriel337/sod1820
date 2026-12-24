@@ -1,0 +1,54 @@
+diff --git a/test/research-metrics-2029.test.mjs b/test/research-metrics-2029.test.mjs
+index 77c31c8dde..c64772f0ed 100644
+--- a/test/research-metrics-2029.test.mjs
++++ b/test/research-metrics-2029.test.mjs
+@@ -178,6 +178,6 @@ test("one line for every surface: what it says, and nothing when there is no ans
+   assert.equal(line("topic", "other", model), null); assert.equal(line("all", null, null), null);
+   for (const page of ["World2029Page", "Topic2029Page", "PublicContributor2029Page", "Number2029Page"]) {
+     const text = readFileSync(new URL(`../src/pages/${page}.jsx`, import.meta.url), "utf8");
+-    assert.match(text, /const FindingsLine2029 = React\.lazy\(/); assert.doesNotMatch(text, /researchMetrics2029/);
++    assert.match(text, /const FindingsLine2029 = React\.lazy\(|<RoyalGaugeSlot2029 [a-z ]*screen="(?:number|world|researcher)"/); assert.doesNotMatch(text, /researchMetrics2029/);
+   }
+ });
+diff --git a/src/components/gauges2029/RoyalGaugeSlot2029.jsx b/src/components/gauges2029/RoyalGaugeSlot2029.jsx
+new file mode 100644
+--- /dev/null
++++ b/src/components/gauges2029/RoyalGaugeSlot2029.jsx
+@@ -0,0 +1,17 @@
++import React, { lazy, Suspense, useEffect, useState } from "react";
++import { afterReadableContent2029 } from "../../lib/publicReadingRelease2029.js";
++import ErrorBoundary2029 from "../experience2029/ErrorBoundary2029.jsx";
++// The only piece a screen imports. It holds 44px from the first frame (no layout shift), waits for the readable content, and then loads the gauge and its readers.
++// A failure inside it leaves the reserved line empty and never reaches the page (the same rule as SectionPulseSlot2029).
++const Gauge = lazy(async () => {
++  const [{ default: Top }, { gaugeReaders2029 }] = await Promise.all([import("./RoyalGaugeTop2029.jsx"), import("./gaugeReaders2029.js")]);
++  return { default: props => <Top readers={gaugeReaders2029} {...props} /> };
++});
++export const GAUGE_HEIGHT = 44;
++export default function RoyalGaugeSlot2029({ inline = false, start = false, ...props }) {
++  const [ready, setReady] = useState(false), Tag = inline ? "span" : "div";
++  useEffect(() => afterReadableContent2029(window.location.pathname, () => setReady(true)), []);
++  return <Tag style={{ display: inline ? "inline-flex" : "flex", justifyContent: start ? "flex-start" : "center", minWidth: 0, maxWidth: "100%", height: GAUGE_HEIGHT }} data-gauge-slot={props.screen}>
++    {ready ? <ErrorBoundary2029 fallback={null}><Suspense fallback={null}><Gauge {...props} /></Suspense></ErrorBoundary2029> : null}
++  </Tag>;
++}
+diff --git a/src/components/gauges2029/gaugeReaders2029.js b/src/components/gauges2029/gaugeReaders2029.js
+new file mode 100644
+--- /dev/null
++++ b/src/components/gauges2029/gaugeReaders2029.js
+@@ -0,0 +1,15 @@
++// The canonical reads of the gauges: the one public pulse, and the three readers of #1808 through their one client. Nothing here is a new reader or a new cache.
++import { readResearchPulse } from "../../lib/researchPulse2029.js";
++import { findingsListModel, findingsModel, readCommunityRhythm, readFindings, readFindingsList } from "../../lib/research/researchMetrics2029.js";
++
++// The day before the first of the previous month: at least a full month of days, and one shared answer for a whole month (the reader keeps one per date).
++export function rhythmAnchor(now = new Date()) {
++  const [y, m] = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem", year: "numeric", month: "2-digit" }).format(now).split("-").map(Number);
++  return new Date(Date.UTC(y, m - 2, 0)).toISOString().slice(0, 10);
++}
++export const gaugeReaders2029 = Object.freeze({
++  pulse: () => readResearchPulse(168),
++  findings: ({ scope, value }) => readFindings(scope, scope === "all" ? null : value).then(findingsModel),
++  list: ({ value }) => readFindingsList(value, { limit: 40 }).then(findingsListModel),
++  rhythm: () => readCommunityRhythm(rhythmAnchor()),
++});

@@ -1,0 +1,75 @@
+diff --git a/src/components/number2029/FusionNumberStage2029.jsx b/src/components/number2029/FusionNumberStage2029.jsx
+index e7bd87b905..f3cced9a3a 100644
+--- a/src/components/number2029/FusionNumberStage2029.jsx
++++ b/src/components/number2029/FusionNumberStage2029.jsx
+@@ -191,7 +191,7 @@ function comparisonRows(model,choice,selected,amount,expression,keyName,expressi
+ }
+ 
+ // Only the owner pack supplies the preserved aggregates. Public bundles have no embedded counts.
+-function NumberPulse({root,total,projection,pulse,onLife,status,statistics,anchorRows,history}){
++function NumberPulse({root,total,projection,pulse,onLife,status,statistics,gauge,anchorRows,history}){
+  const [open,toggle]=useState(false)
+  const record=history?.ledger?.[root]
+  const stamp=history?.ts?new Date(history.ts):null
+@@ -213,6 +213,7 @@ function NumberPulse({root,total,projection,pulse,onLife,status,statistics,ancho
+     {status==='ready'&&pulse.sourceCount>0&&<span><b>{fmt(pulse.sourceCount)}</b> {pulse.sourceCount===1?'מקור':'מקורות'}</span>}
+     <Link to={'/world?view=number-material&kind=people&number='+root}>חוקרים ←</Link>
+    </div>
++   {gauge}
+    <div id="rf-pulse-info" hidden={!open}>
+     <strong>דופק המספר {fmt(root)}</strong>
+     {known&&<small>תמונת מצב היסטורית · עד {dated}</small>}
+@@ -748,7 +749,7 @@ export default function FusionNumberStage(props){
+    <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
+    <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
+    {props.focusRibbon}
+-   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
++   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
+   </div>
+   <aside ref={ai} className={'rf-intelligence'+(aiOpen?' opened':'')}>
+    <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+diff --git a/src/pages/Number2029Page.jsx b/src/pages/Number2029Page.jsx
+index 8762e13ad3..e88d6c54dc 100644
+--- a/src/pages/Number2029Page.jsx
++++ b/src/pages/Number2029Page.jsx
+@@ -1,3 +1,4 @@
++import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+ import ResearchActions2029 from "../components/experience2029/ResearchActions2029.jsx";
+ import { OWNER_HALL } from "../lib/publicLaunch2029.js";
+ import { ROYAL_SHELL_PREVIEW } from "../components/experience2029/royalShellPreview2029.js";
+@@ -54,7 +55,6 @@ import "./number2029.css";
+ import { publicLabelText } from "../lib/publicIdentity.js";
+ // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
+ const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
+-const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
+ const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
+ const NumberLivingWorld2029 = React.lazy(() => import("../components/number2029/NumberLivingWorld2029.jsx"));
+ 
+@@ -1347,7 +1347,8 @@ function NumberPageBody({ resolvedAddress = null }) {
+   }
+   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
+     ? "loading" : state.error || !data ? "failed" : "ready";
+-  const numberStats = <><SectionPulseSlot2029 inline section="number" value={root} /><React.Suspense fallback={null}><FindingsLine2029 scope="number" value={root} /></React.Suspense></>;
++  const numberStats = <SectionPulseSlot2029 inline section="number" value={root} />;
++  const numberGauge = <RoyalGaugeSlot2029 inline screen="number" value={root} />;
+   const focused = focusExplicit && focusExpression;
+   const sourceOnly = ROYAL_SHELL_PREVIEW && !focused && target?.href && !arrivedFromCalculator
+     && target.href !== location.pathname + location.search && location.state?.sodEntryArrival === "internal";
+@@ -1400,7 +1401,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+         </nav>}
+         {!ROYAL_SHELL_PREVIEW && <div className="sod29-actions"><FindingShare2029 kind="number" label="שתף את הדף" prominent number={root}
+           url={Number.isSafeInteger(root) ? `https://sod1820.co.il/number/${root}` : null} sourceSurface="number-page-2029" /><PersonalSaveButton2029 entity={{...(activeExpression&&!/^\d+$/.test(activeExpression)?entityFromPhrase(activeExpression,traceNumber(selectedMethodProfile?.computedValue)??root):entityFromNumber(root)),link:location.pathname+location.search+location.hash,metadata:{method:selectedMethodKey||"רגיל",value:traceNumber(selectedMethodProfile?.computedValue)??root}}}/></div>}
+-        {!ROYAL_SHELL_PREVIEW && numberStats}
++        {!ROYAL_SHELL_PREVIEW && <>{numberGauge}{numberStats}</>}
+       </div>
+       {ROYAL_SHELL_PREVIEW && <ResearchActions2029
+         key={currentNumberHref} root={root} expression={focusExpression}
+@@ -1410,7 +1411,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
+         fusion={ROYAL_SHELL_PREVIEW ? {
+           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
+-          statistics: numberStats,
++          statistics: numberStats, gauge: numberGauge,
+           profile: {
+             anchor: anchorRow, catalog: curationState.catalog,
+             signatures: Array.isArray(data?.signatures) ? data.signatures : [],

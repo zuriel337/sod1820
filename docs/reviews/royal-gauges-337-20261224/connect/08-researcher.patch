@@ -1,0 +1,33 @@
+diff --git a/src/pages/PublicContributor2029Page.jsx b/src/pages/PublicContributor2029Page.jsx
+index 366142d755..916dce3692 100644
+--- a/src/pages/PublicContributor2029Page.jsx
++++ b/src/pages/PublicContributor2029Page.jsx
+@@ -1,3 +1,4 @@
++import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+ import CommunityHistorySeal2029 from "../components/community2029/CommunityHistorySeal2029.jsx";
+ import React, { useEffect, useMemo, useRef, useState } from "react";
+ import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
+@@ -22,7 +23,6 @@ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+ import { researchPublicStatusPresentation } from "../lib/research/researchObjectPresentation.js";
+ 
+ const TYPE_LABELS = { sources: "מקור", findings: "ממצא", writings: "כתב", topics: "נושא" };
+-const FindingsLine2029 = React.lazy(() => import("../components/research/FindingsLine2029.jsx"));
+ const ContributorFindingsLens = React.lazy(() => import("../components/research/ContributorFindingsLens.jsx"));
+ const VERIFICATION = { match: "טענה אומתה מול המנוע", mismatch: "טענה נסתרה במנוע", not_tested: "לא נבדקה טענה מול המנוע", method_unknown: "השיטה לא זוהתה" };
+ const recordTimePrefix = (item) => item?.dateKind === "updated" ? "עודכן · " : item?.dateKind === "published" ? "פורסם · " : "";
+@@ -82,6 +82,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
+           <CommunityHistorySeal2029 authorKey={view.communityAuthorKey} />
+           {view.profile.role ? <p className="pc-role">{view.profile.role}</p> : null}
+           {view.profile.bio ? <p className="pc-bio">{view.profile.bio}</p> : null}
++          {view.canonicalHref?.startsWith("/community/researcher/") ? <RoyalGaugeSlot2029 start screen="researcher" value={decodeURIComponent(view.canonicalHref.slice("/community/researcher/".length))} /> : null}
+           {view.firstPublicationAt ? <p className="pc-role">פרסום מתועד באתר מאז <time dateTime={view.firstPublicationAt}>{bilingualDateLabel(view.firstPublicationAt)}</time></p> : null}
+           <p className="pc-boundary">{person?.boundary || "מה שהאדם כתב והעלה בקהילה ובמקורות. שיוך לאדם אינו אימות של תוכן."}</p>
+         </div>
+@@ -89,7 +90,6 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
+           links={view.publicLinks || [{ href: `${view.canonicalHref}?section=findings`, label: "ממצאים וכתבים" }]} avatarAction={avatarAction} />
+       </header>
+       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
+-      {view.canonicalHref?.startsWith("/community/researcher/") ? <React.Suspense fallback={null}><FindingsLine2029 scope="researcher" value={decodeURIComponent(view.canonicalHref.slice("/community/researcher/".length))} /></React.Suspense> : null}
+       {reading.header}
+       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
+       {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}

@@ -1,0 +1,19 @@
+diff --git a/src/components/community2029/CommunityLive2029.jsx b/src/components/community2029/CommunityLive2029.jsx
+index 9a0698eefe..4b3552d100 100644
+--- a/src/components/community2029/CommunityLive2029.jsx
++++ b/src/components/community2029/CommunityLive2029.jsx
+@@ -1,3 +1,4 @@
++import RoyalGaugeSlot2029 from "../gauges2029/RoyalGaugeSlot2029.jsx";
+ import CommunityHistorySeal2029 from "./CommunityHistorySeal2029.jsx";
+ import { communityShareOwnWords } from "../../lib/community/communityShareHandoff.js";
+ // «שתפו בקהילה» in the share window loads this through the composer file (ShareMore2029), so the draft code adds no file of its own.
+@@ -1081,7 +1082,8 @@ export default function CommunityLive2029({ statistics, leadingContent = null, t
+   onlinePresenceHolder.current = onlineIds;
+   staffIdsHolder.current = staffIds;
+   verifiedIdsHolder.current = verifiedIds;
+-  const summary = statistics ?? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>הודעות בקהילה ובארכיון</span><ConversationCount /></div>;
++  const counted = statistics ?? <div className="sod29-community-intro-meta sod29-community-intro-count"><span>הודעות בקהילה ובארכיון</span><ConversationCount /></div>;
++  const summary = <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: "0 28px" }}>{counted}<RoyalGaugeSlot2029 screen="community" /></div>;
+   return <Sod2029Shell surface="community" title="הקהילה" introVariant="none" pageOwnsEmblem status="קהילה" symbol="◎">
+     {!memberId ? leadingContent : null}
+     <main id="community-new-chat" className={`sod29-community sod29-community--artwork${!memberId && !claimId ? " sod29-community--full" : ""}`} data-community-mode="connected-preview" dir="rtl" style={{ "--community-input": `color-mix(in srgb, ${palette.cardRaised} 94%, ${palette.accentText})`, "--community-discovery": palette.accentDiscovery, "--community-depth": palette.accentSecondary, "--community-warm": palette.warmAccent, "--community-success": palette.successText, "--community-action-fill": palette.accentBtn, "--community-danger": palette.dangerText }}>

@@ -1,0 +1,34 @@
+// The depth behind a gauge: the same facts, one drawing at a time, in the one dialog of the Royal layer (RoyalSheet2029). No second read is made here.
+import React, { lazy, Suspense, useState } from "react";
+import { Link } from "react-router-dom";
+import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
+import { evaluateS4Capability } from "../../lib/spatial/gpuCapability.js";
+import { recordTimeLabel } from "../../lib/relativeTime2029.js";
+import RoyalGauge2029 from "./RoyalGauges2029.jsx";
+import { israelHour } from "./RoyalGaugeTop2029.jsx";
+import { gaugeNote, gaugeSentence, he } from "./gaugeModels2029.js";
+import "./royalGauges2029.css";
+
+const Hall = lazy(() => import("./StagesHall3D2029.jsx"));
+const TITLES = Object.freeze({ calculator: "הפעילות במחשבון", number: "המחקר סביב המספר", els: "הפעילות בצופן התנ״כי", home: "דופק האתר", now: "דופק האתר", world: "התפתחות המחקר בעולם", community: "הקצב של הקהילה", researcher: "המחקר של החוקר" });
+
+export default function RoyalGaugeDepth2029({ screen, facts, forms, first, onClose }) {
+  const [form, setForm] = useState(first), [hall, setHall] = useState(false), can3D = form === "stages" && evaluateS4Capability().ok;
+  const title = screen === "number" && facts.findings?.ref ? `המחקר סביב ${he(facts.findings.ref)}` : TITLES[screen];
+  return <RoyalSheet2029 titleId="rg29-title" onClose={onClose} data-sheet="gauge">
+    <h2 id="rg29-title">{title}</h2>
+    {forms.length > 1 ? <div className="rg29 rg29-tabs" role="group" aria-label="איך להציג">{forms.map(g => <button key={g.id} type="button" className="rg29-tab" aria-pressed={g.id === form} onClick={() => { setForm(g.id); setHall(false); }}>{g.name}</button>)}</div> : null}
+    <figure className="rg29 rg29-panel">
+      {hall && can3D ? <Suspense fallback={<RoyalGauge2029 form="stages" facts={facts} />}><Hall facts={facts} fallback={<RoyalGauge2029 form="stages" facts={facts} />} /></Suspense> : <RoyalGauge2029 key={form} form={form} facts={facts} hour={form === "clock" ? israelHour() : null} />}
+      <figcaption>{form === "states" || hall ? <span className="sr-only">{gaugeSentence(form, facts)}</span> : <b>{gaugeSentence(form, facts)}</b>}<span>{gaugeNote(form, facts)}</span></figcaption>
+    </figure>
+    {facts.aside ? <p className="rg29 rg29-aside">{facts.aside.els ? <span><bdi>{he(facts.aside.els.value)}</bdi> {facts.aside.els.label} השבוע</span> : null}
+      {facts.aside.numbers.length ? <span>נפתחו לאחרונה {facts.aside.numbers.map(n => <Link key={n} to={`/number/${n}`} onClick={onClose}>{he(n)}</Link>)}</span> : null}
+      {facts.activity?.latestAt ? <span>פעילות אחרונה {recordTimeLabel(facts.activity.latestAt, "relative")}</span> : null}</p> : null}
+    <div className="rg29-doors">
+      {can3D ? <button type="button" className="r29-btn is-quiet" aria-pressed={hall} onClick={() => setHall(v => !v)}>{hall ? "חזרה לציור" : "אולם תלת־ממדי"}</button> : null}
+      <Link className="r29-btn is-quiet" to="/stats">לכל הסטטיסטיקה</Link>
+      <button type="button" className="r29-btn is-primary" onClick={onClose}>סגירה</button>
+    </div>
+  </RoyalSheet2029>;
+}
