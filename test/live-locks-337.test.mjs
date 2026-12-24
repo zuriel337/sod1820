@@ -43,7 +43,8 @@ const { JSDOM } = await import("jsdom");
 const dom = new JSDOM("<!doctype html><div id=app></div>", { url: "https://sod1820.co.il/", pretendToBeVisual: true });
 for (const key of ["window", "document"]) globalThis[key] = key === "window" ? dom.window : dom.window.document;
 after(() => dom.window.close());
-const settle = () => new Promise(done => setTimeout(done, 30));
+// Turns of the event loop, not a stretch of time: on a busy machine each turn is slower, and React still gets all of its turns.
+const settle = async () => { for (let turn = 0; turn < 20; turn++) await new Promise(done => setTimeout(done, 1)); };
 let n = 0;
 const fresh = () => import(pathToFileURL(join(scratch, "b.mjs")) + `?${++n}`); // a new tab each time: the live table is empty
 
