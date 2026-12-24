@@ -181,15 +181,18 @@ test("a page is shown as seen only with its printed line, and a refused page is 
 
 test("the royal books speak only in the approved faces", () => {
   const walk = dir => readdirSync(new URL(dir, root), { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(`${dir}/${e.name}`) : [`${dir}/${e.name}`]));
-  const files = [...walk("src/components/books2029/royal"), "src/pages/AhavatRoyalBook2029Page.jsx", "src/pages/RoyalLibrary2029Page.jsx", "scripts/royal-books/review.jsx", "scripts/royal-books/leaf.jsx", "public/heichal.html", "public/preview.html", "public/favicon-options/compare.html", "public/favicon-options/preview.html", "public/kolombia.html"];
+  const files = [...walk("src/components/books2029/royal"), "src/pages/AhavatRoyalBook2029Page.jsx", "src/pages/RoyalLibrary2029Page.jsx", "src/pages/AhavatEntrance2029Page.jsx", "src/pages/AhavatPart2029Page.jsx", "src/pages/RoyalBooks2029Page.jsx", "scripts/royal-books/review.jsx", "scripts/royal-books/leaf.jsx", "public/heichal.html", "public/preview.html", "public/favicon-options/compare.html", "public/favicon-options/preview.html", "public/kolombia.html"];
   for (const file of files) assert.doesNotMatch(read(file), /Frank ?Ru|David Libre|Georgia|Courier|Noto Serif|(?<!sans-)\bserif\b/i, file);
   assert.deepEqual(readdirSync(new URL("public/fonts/", root)).filter(name => /frank|serif|david/i.test(name)), []);
 });
 
+// No product module, page or data file reads from the laboratory folder; the laboratory reads from the product.
+const insideNever = pattern => { for (const name of readdirSync(new URL("src/", root), { recursive: true }).filter(n => /\.(jsx?|mjs|css)$/.test(n))) assert.doesNotMatch(read(`src/${name}`), new RegExp(`(?:from |import\\(|import )["'][^"']*${pattern.source}`), name); };
+
 test("the six gate studies rest on current data, speak at every gate and stay outside the product", async () => {
   const home = new URL("../scripts/royal-books/gates/", import.meta.url), read = name => readFileSync(new URL(name, home), "utf8");
   execFileSync(process.execPath, [fileURLToPath(new URL("build-data.mjs", home)), "--check"]);
-  const data = JSON.parse(read("gates.data.json")), sum = list => list.reduce((a, b) => a + b, 0);
+  const data = JSON.parse(readFileSync(new URL("src/components/books2029/royal/walk/walk.data.json", root))), sum = list => list.reduce((a, b) => a + b, 0);
   assert.equal(data.gates.length, 231); assert.equal(sum(data.gates) + data.doubles, data.pairs); assert.equal(data.song.length, 30);
   assert.equal(data.shin[17], 287); assert.equal(sum(data.namesByBook), 1820); assert.equal(sum(data.parashot.map(p => p.letters)), 304805);
   const { VERDICTS, WAYS } = await import(new URL("verdict.js", home));
@@ -198,11 +201,11 @@ test("the six gate studies rest on current data, speak at every gate and stay ou
   assert.match(WAYS[2].say.section[0], new RegExp(sum(data.books.map(b => b.pages)).toLocaleString("en-US")));
   const code = [...readdirSync(home, { recursive: true }).filter(n => /\.(jsx?|mjs|css)$/.test(n)).map(read), ...["../gates.html", "../gates.jsx"].map(read)].join("\n");
   assert.doesNotMatch(code, /supabase|Times|Georgia|Frank Ruhl|David Libre|Cinzel|(?<!sans-)serif/i);
-  for (const page of ["App2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"]) assert.doesNotMatch(readFileSync(new URL(`../src/${page}`, import.meta.url), "utf8"), /royal-books/);
+  insideNever(/royal-books/);
 });
 
-test("the walk and its models hold the counted numbers and stay outside the product", async () => {
-  const home = new URL("../scripts/royal-books/walk/", import.meta.url), read = name => readFileSync(new URL(name, home), "utf8");
+test("the walk and its models hold the counted numbers, and the product never reads from the laboratory", async () => {
+  const home = new URL("../src/components/books2029/royal/walk/", import.meta.url), read = name => readFileSync(new URL(name, home), "utf8");
   const { STOPS, PLACES } = await import(new URL("words.js", home)), { AHAVAT_VOICE_BOOKS, AHAVAT_VOICE_PORTIONS, AHAVAT_VOICE_THIRDS } = await import(new URL("../src/data/ahavatTorahVoices2029.js", import.meta.url));
   assert.equal(STOPS.length, 13); assert.ok(PLACES.every(([, stop]) => STOPS[stop])); assert.deepEqual([...new Set(STOPS.map(s => s.gate).filter(Boolean))], ["hall", "section", "book", "research"]);
   // The book comes apart into divisions that cover its 99 pages once.
@@ -307,7 +310,7 @@ test("the molad of the author's tables agrees with the calendar, and every momen
 test("the way back is the exact place, and the world of the review stays outside the product", () => {
   const museum = read("src/pages/AhavatRoyalBook2029Page.jsx"), library = read("src/pages/RoyalLibrary2029Page.jsx"); for (const page of [museum, library]) { assert.doesNotMatch(page, /history\.(push|replace)State/); assert.match(page, /navigate\(/); } assert.match(museum, /returnTo: \{ href: address/);
   const home = new URL("scripts/royal-books/world/", root), code = readdirSync(home).filter(n => /\.(jsx?|css)$/.test(n)).map(n => readFileSync(new URL(n, home), "utf8")).join("\n"); assert.doesNotMatch(code, /supabase|https?:|localStorage|sessionStorage|Times|Georgia|Frank Ruhl|serif;/i);
-  for (const page of ["App2029.jsx", "main2029.jsx", "pages/RoyalLibrary2029Page.jsx", "pages/AhavatRoyalBook2029Page.jsx"].filter(name => existsSync(new URL(`src/${name}`, root)))) assert.doesNotMatch(read(`src/${page}`), /royal-books/);
+  insideNever(/royal-books/);
 });
 
 test("every claim of the novellae is counted again, and a count that does not come out is told as it is", () => {

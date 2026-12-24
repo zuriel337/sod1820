@@ -1,7 +1,7 @@
 // 3 · The standpoint. The same points say two things; what you read depends on where you stand.
 import React, { useEffect, useRef, useState } from "react";
 import { board, CELL, clamp, data, FOOT, HEAD, hallOf, Names, picture, seeded, SHIN, smooth, tones, usePassage } from "./kit.jsx";
-import ink from "./art/page-40-ink.webp";
+import ink from "../../../src/components/books2029/royal/walk/art/page-40-ink.webp";
 const pages = data.books.reduce((n, b) => n + b.pages, 0);
 // Where ink is, row by row: the points of a shape that keep every row equally full.
 function rowsOf(draw, w, h, rows, per) {

@@ -1,11 +1,11 @@
 // 4 · The light. Cinema with one actor: a flame in the hand. Nothing is shown before it is lit.
 import React, { useRef } from "react";
 import { CELL, clamp, hallOf, mix, Names, Printed, ShinBars, shutOff, smooth, usePassage } from "./kit.jsx";
-import tallGate from "./art/gate-tall.webp";
-import wideGate from "./art/gate-wide.webp";
-import cover from "./art/cover.webp";
-import paper from "./art/paper.webp";
-import ink from "./art/page-40-ink.webp";
+import tallGate from "../../../src/components/books2029/royal/walk/art/gate-tall.webp";
+import wideGate from "../../../src/components/books2029/royal/walk/art/gate-wide.webp";
+import cover from "../../../src/components/books2029/royal/walk/art/cover.webp";
+import paper from "../../../src/components/books2029/royal/walk/art/paper.webp";
+import ink from "../../../src/components/books2029/royal/walk/art/page-40-ink.webp";
 const LAMP = { dark: "נר", parchment: "מנורת שמן", light: "קרן שמש" };
 const still = Object.assign(() => null, { hover: true, tap: () => true });
 export default function LampLight({ gate, light, open, setOpen, calm, w, h, onBook, blend }) {

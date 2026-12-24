@@ -31,6 +31,8 @@ const hall = (id, title, line, visual, rest) => ({ title, line, tier: "hall", li
 export const PRODUCT_REGISTRATIONS = Object.freeze([
   surface({ id: "product:books", routes: ["/books"], subjects: ["book", "source"], owner: OWNER.REALITY_GRAPH, flag: "lock_books", fixtures: ["test/royal-library-2029.test.mjs", "test/books-preparation-2029.test.mjs"],
     product: hall("books", "ספריית הספרים המלכותית", "שמונה ספרי מקור על מדף אחד, עם הסבר לכל עמוד ומה שכבר נבדק מול הצילום.", "books", { shown: DECISION.livingProduct }) }),
+  surface({ id: "product:books:tanakh", routes: ["internal:books-tanakh"], subjects: ["book", "source"], owner: OWNER.REALITY_GRAPH, flag: null, state: "BUILDING", index: "noindex", fixtures: ["test/royal-library-2029.test.mjs"],
+    product: { title: "כ״ד ספרי התנ״ך", line: "כל ספר מכ״ד הספרים יקבל מקום משלו על המדף.", tier: "item", parent: "product:books", href: "/books#tanakh", visual: "scroll", shown: DECISION.livingProduct, progress: null } }),
   surface({ id: "product:world", routes: ["/world"], subjects: ["topic", "convergence", "number"], owner: OWNER.REALITY_GRAPH, flag: "lock_world", fixtures: ["test/site-link-registry.test.mjs"],
     product: hall("world", "העולם", "המפה החיה של הנושאים, המספרים והקשרים ביניהם.", "world") }),
   surface({ id: "product:heichal", routes: ["/heichal"], subjects: ["research"], owner: OWNER.RESEARCH_CONTEXT, flag: "lock_heichal", fixtures: ["test/site-link-registry.test.mjs"],

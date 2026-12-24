@@ -1,15 +1,15 @@
 // The balcony at the end of the book, and the valley under it. A golden thread leaves the open page and becomes a road to every place
 // that has a real relation to what is written there. Places with no relation are not built.
 import * as THREE from "three";
-import coverArt from "../gates/art/cover.webp";
-import paperArt from "../gates/art/paper.webp";
-import grainArt from "../gates/art/wall.webp";
+import coverArt from "../../../src/components/books2029/royal/walk/art/cover.webp";
+import paperArt from "../../../src/components/books2029/royal/walk/art/paper.webp";
+import grainArt from "../../../src/components/books2029/royal/walk/art/wall.webp";
 import dayArt from "./art/far-day.webp";
 import nightArt from "./art/far-night.webp";
 import parchmentArt from "./art/far-parchment.webp";
 import { LAMPS, airOf, canvasOf, clamp, ease, lit, masonry, mix, pictureOf, raw, release, sheet } from "../walk/matter.js";
 import { MAKE } from "./places.js";
-const leaves = import.meta.glob("../walk/art/leaf-*.webp", { eager: true, query: "?url", import: "default" }), V = (...a) => new THREE.Vector3(...a);
+const leaves = import.meta.glob("../../../src/components/books2029/royal/walk/art/leaf-*.webp", { eager: true, query: "?url", import: "default" }), V = (...a) => new THREE.Vector3(...a);
 // What the valley adds to the walk's three lights.
 const VALLEY = {
   dark: { far: nightArt, fog: "#131f5c", land: "#27348a", land2: "#0f1a52", bark: "#a8793c", leaves: ["#f2c868", "#e3ab4c", "#c98a3a", "#ffd98a", "#b9772f"], leafSelf: .3, dim: .16, sapphire: "#3f63e8", carve: "#ffd873", carveSelf: .75, slab: ["#16247c", "#2b47c4", "#13206e"], slabInk: "#aebcff", found: "#ffe08a", beam: .3, plate: "#111b58", plateInk: "#fff1d0", flameTint: "#ffcf7a", onTone: "#1a1440", road: "#ffcf66", glow: .62, page: "#e2d3b4", amb: [.62, .64, .92], fire: [.62, .44, .24], reach: [58, 185], tone: [1.02, 1.05, 1.5] },
@@ -56,7 +56,7 @@ export function createWorld(host, { light, calm, onRest, onPick, onMove }) {
   }
   const spring = V(); // where the thread leaves the page
   function setPage(page, at) {
-    const src = leaves[`../walk/art/leaf-${page}.webp`], { w } = BOOK, h = w * 1.283; spring.set(-w + w * at[0], h * (.5 - at[1]), .09).applyEuler(book.rotation).add(book.position);
+    const src = leaves[`../../../src/components/books2029/royal/walk/art/leaf-${page}.webp`], { w } = BOOK, h = w * 1.283; spring.set(-w + w * at[0], h * (.5 - at[1]), .09).applyEuler(book.rotation).add(book.position);
     if (src) pictureOf(src).then(im => { if (gone.now) return; const map = sheet(canvasOf(im.width * 1.6, im.height * 1.6, (g, W, H) => { g.drawImage(paper, 0, 0, W, H); g.globalCompositeOperation = "multiply"; g.drawImage(im, 0, 0, W, H); })); faceOf.material.uniforms.map.value.dispose(); faceOf.material.uniforms.map.value = map; dirty = true; });
   }
 

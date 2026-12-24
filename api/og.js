@@ -15,6 +15,7 @@ import { fetchPublicLibrary2029, fetchPublicLibraryItem2029, publicLibraryMetada
 import { normalizeCommunityThreadFocus } from "../src/lib/community/communityThreadFocus.js";
 import { numberIndexable2029 } from "../src/lib/admittedNumbers2029.js";
 import { PUBLIC_HOME_SEO } from "../src/lib/seo.js";
+import { royalBookDocument2029 } from "../src/lib/royalBookDocument2029.js";
 import { decodePublicEntities } from "../src/lib/presentation/contentTitle.js";
 import { COMMUNITY_CHAT_SEO_TITLE } from "../src/lib/research/communityChatSeo2029.js";
 import { COMMUNITY_CALCULATOR_SEO } from "../src/lib/research/communityCalculatorSeo2029.js";
@@ -179,10 +180,10 @@ function waSafeImage(url) {
   if (!m) return url;
   return `${m[1]}/storage/v1/render/image/public/${m[2]}?width=1200&quality=82`;
 }
-// ממדי התמונה ל-og:image:width/height — רק לכרטיס הדינמי (/api/card), שתמיד 1200×630.
+// ממדי התמונה ל-og:image:width/height — לכרטיס הדינמי (/api/card) ולתמונות השיתוף של הספרים, שתמיד 1200×630.
 // תמונות render/raw (webp→jpeg, תמונת פוסט) — היחס נשמר והגובה משתנה, ולכן לא מצהירים
 // ממדים קבועים (הצהרה שגויה גרועה מהיעדר הצהרה: הרובוט חותך/מותח).
-const ogImageDims = (url = '') => /\/api\/card/.test(url) ? { w: 1200, h: 630 } : null;
+const ogImageDims = (url = '') => /\/api\/card|\/book-data\/[a-z-]+\.share\.jpg$/.test(url) ? { w: 1200, h: 630 } : null;
 // סוג התמונה ל-og:image:type — עוזר לרובוטים להציג מיד בלי לנחש.
 const ogImageType = (url = '') =>
   /\/api\/card/.test(url) ? 'image/png'
@@ -288,6 +289,7 @@ export default async function handler(req, res) {
   let writerProfile = null;
   let convergenceLd = null;
   let documentStatus = 200;
+  let royalBook = null;   // the library of the books and the pages of Ahavat Torah (royalBookDocument2029.js)
   let cipherLd = null;   // schema.org for a public cipher (library or the owner's page): set only for a real, public row
   let postLookupFailed = false;
   let post = null;  // נתוני הפוסט (לתגיות article ו-JSON-LD)
@@ -723,6 +725,18 @@ export default async function handler(req, res) {
         if (page === 1 && !continuityParams.has('q')) req.publicReadingFirstWords?.({ kind: 'writers', people: [], page, unavailable: true });
         else { documentStatus = 503; robots = 'noindex, follow'; }
       }
+    }
+  } else if (productionReading && (decodedKey === '/books' || decodedKey.startsWith('/book/ahavat-torah')) && (royalBook = await royalBookDocument2029(decodedKey, continuitySearch, SITE))) {
+    title = `${royalBook.title} · ${SITE_NAME}`; desc = royalBook.description; image = royalBook.image; canonical = SITE + royalBook.path;
+    if (royalBook.missing) { documentStatus = 404; robots = 'noindex, follow'; }
+    else {
+      robots = 'index, follow';
+      // The book is withdrawn or closed at its existing owners (its node, its flag). A source that did not answer never hides a page that needs no source.
+      if (decodedKey !== '/books') try {
+        const item = await fetchPublicLibraryItem2029('books', 'ahavat-torah', { readRows: readLibraryRows, checkBookSource: async () => true });
+        if (!item) { documentStatus = 404; robots = 'noindex, follow'; } else if (item.readerState === 'preparation_closed') robots = 'noindex, follow';
+      } catch { /* the page is served as it is */ }
+      if (robots === 'index, follow') req.publicReadingFirstWords?.(royalBook.words);
     }
   } else if (productionReading && (/^\/book\/[^/]+$/.test(decodedKey) || /^\/codes\/[^/]+$/.test(decodedKey) && decodedKey !== '/codes/מחקר')) {
     const kind = decodedKey.startsWith('/book/') ? 'books' : 'codes';
@@ -1416,6 +1430,8 @@ export default async function handler(req, res) {
       publisher: { '@type': 'Organization', name: SITE_NAME, logo: { '@type': 'ImageObject', url: SITE + '/logo.png' } },
     };
     jsonLd = `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`;
+  } else if (royalBook?.ld && documentStatus === 200) {
+    jsonLd = `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': royalBook.ld }).replace(/</g, '\\u003c')}</script>`;
   } else if (cipherLd && documentStatus === 200) {
     jsonLd = `<script type="application/ld+json">${JSON.stringify(cipherLd).replace(/</g, '\\u003c')}</script>`;
   } else if (homeIdentity) {

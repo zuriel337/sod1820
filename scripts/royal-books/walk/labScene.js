@@ -1,6 +1,6 @@
 // A model on a table: turned by hand, taken apart by a slider, one part lit at a time.
 import * as THREE from "three";
-import coverArt from "../gates/art/cover.webp";
+import coverArt from "../../../src/components/books2029/royal/walk/art/cover.webp";
 import { LAMPS, airOf, clamp, coverOf, lit, pictureOf, release, sheet } from "./matter.js";
 export function createLab(host, { light, calm, make, room, onPick, tilt = .34 }) {
   const lamp = LAMPS[light], air = airOf(light), renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" }); renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputColorSpace = THREE.LinearSRGBColorSpace; host.append(renderer.domElement);

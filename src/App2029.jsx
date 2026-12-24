@@ -51,6 +51,7 @@ const BeitMidrash2029Page = lazy(
   () => import("./pages/BeitMidrash2029Page.jsx")
 );
 const Books2029Page = lazy(() => import("./pages/Books2029Page.jsx"));
+const RoyalBooks2029Page = lazy(() => import("./pages/RoyalBooks2029Page.jsx"));
 const Els2029Page = lazy(() => import("./pages/Els2029Page.jsx"));
 const PublicHistory2029Page = lazy(() => import("./pages/PublicHistory2029Page.jsx"));
 const PublicArchive2029Page = lazy(() => import("./pages/PublicArchive2029Page.jsx"));
@@ -353,7 +354,9 @@ function CanonicalBookAlias2029() {
 
 function BooksEntry2029() {
   const { isAdmin, loading } = useAuth();
-  const { slug } = useParams();
+  const { slug } = useParams(), { search } = useLocation();
+  // The royal library and the first finished book are one page for everyone; the admin desk keeps its own address.
+  if (slug ? slug === "ahavat-torah" : search !== "?view=desk") return <RoyalBooks2029Page />;
   if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <PublicLibraryContinuity2029Page kind="books" />;
   return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><Books2029Page /></Locked>;
 }
@@ -445,7 +448,7 @@ function PublicReadingBoundary({ children }) {
   </>;
   if (state === "missing") return <PublicServices2029Page kind="not-found" />;
   if (state === "admin-view") return <div key={loading ? "loading" : "admin"}>
-    <aside role="status" className="sod29-card" data-admin-view="full-access" dir="rtl">תצוגת מנהל · הכלים פתוחים עבורך. האזור סגור לציבור.</aside>
+    {!/^\/books?(\/ahavat-torah|$)/.test(location.pathname) && <aside role="status" className="sod29-card" data-admin-view="full-access" dir="rtl">תצוגת מנהל · הכלים פתוחים עבורך. האזור סגור לציבור.</aside>}
     {children}
   </div>;
   return children;
@@ -533,6 +536,7 @@ export default function App2029() {
               <Route path="/books" element={<BooksEntry2029 />} />
               <Route path="/books/:slug" element={<CanonicalBookAlias2029 />} />
               <Route path="/book/:slug" element={<BooksEntry2029 />} />
+              <Route path="/book/:slug/:part" element={<BooksEntry2029 />} />
               <Route path="/code" element={<FramedGate2029 flag="lock_els" surface="els" title="הצופן התנ״כי"><Els2029Page /></FramedGate2029>} />
               <Route path="/els" element={<ElsAddressAlias2029 />} />
               {PUBLIC_READING_RELEASE && <Route path="/findings" element={<PublishedFindings2029Page />} />}

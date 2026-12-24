@@ -1,7 +1,7 @@
 // 6 · The 231 gates. Sefer Yetzirah's own machine: twenty-two letters fixed in a wheel, and every pair of them is a gate.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { board, clamp, data, FOOT, hallOf, he, HEAD, mix, Names, smooth, tones, usePassage } from "./kit.jsx";
-import ink from "./art/lines-40.webp";
+import ink from "../../../src/components/books2029/royal/walk/art/lines-40.webp";
 const BASE = data.base, N = 22, fold = c => BASE.indexOf({ ך: "כ", ם: "מ", ן: "נ", ף: "פ", ץ: "צ" }[c] || c), slot = (a, b) => { const [i, j] = a < b ? [a, b] : [b, a]; return i * 21 - i * (i - 1) / 2 + j - i - 1; }, top = Math.max(...data.gates), ang = i => -Math.PI / 2 - i * Math.PI * 2 / N;
 const PAIR = { section: "ספ", hall: "הי", book: "אה", research: "מש" }, OPENS = data.books.map(b => [...(b.slug === "sefer-yetzirah" ? "יצירה" : b.title.replace(/^ספר ה?(?=.{3})/, ""))].slice(0, 2).map(fold));
 export default function LetterWheel({ gate, light, open, setOpen, calm, w, h, onBook, tell }) {

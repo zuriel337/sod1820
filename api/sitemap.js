@@ -2,6 +2,7 @@ import { loadPublicForumIndexPage2029, loadPublicOrGeulaCollection2029 } from ".
 import { automaticContributorSlug2029 } from "../src/lib/research/contributorProfileAddress2029.js";
 import { PUBLIC_READING_PROFILE_ID, publicReadingContinuation, PUBLIC_HISTORICAL_LECTURE_PATHS } from "../src/lib/publicReadingRelease2029.js";
 import { projectPublicBook2029, fetchPublicLibraryItem2029, publicBookSourceAvailable2029 } from "../src/lib/research/publicLibraryContinuity2029.js";
+import { AHAVAT_MUSEUM_PATH, AHAVAT_PARTS, ahavatPartHref } from "../src/data/ahavatParts2029.js";
 import { postsTaxonomyRoute2029, postMatchesTaxonomy2029 } from "../src/lib/research/postsTaxonomy2029Route.js";
 import { publicPostHref, publicPostUrl, postAddressSlug } from "../src/lib/publicPostUrls.js";
 import { publicPostOnlyFilter } from "../src/lib/research/publicPostBoundary.js";
@@ -510,6 +511,8 @@ export default async function handler(req, res) {
     const books = await fetchAll('nodes?select=' + (productionReading
       ? 'id,type,label,description,identity_key,is_active,created_at,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers'
       : 'metadata,created_at') + '&type=eq.book&is_active=eq.true');
+    // The books open and close by their own flags (productLifecycle2029.js); one read for all of them, and today's release state when it fails.
+    const bookFlags = productionReading ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book_*').catch(() => []) : [];
     for (const b of books) {
       const item = productionReading ? projectPublicBook2029(b) : null;
       if (productionReading) {
@@ -518,7 +521,7 @@ export default async function handler(req, res) {
         // Closed preparation cards remain reachable, but are not open readers.
         let sourceError;
         const reader = await fetchPublicLibraryItem2029('books', item.slug, {
-          readRows: async () => books.filter(row => row.book_slug === item.slug),
+          readRows: async spec => (spec.table === 'site_flags' ? bookFlags.filter(row => row.key === spec.eq.key) : books.filter(row => row.book_slug === item.slug)),
           checkBookSource: async manifest => {
             try { return await publicBookSourceAvailable2029(manifest); }
             catch (error) { sourceError = error; throw error; }
@@ -531,6 +534,8 @@ export default async function handler(req, res) {
       if (!slug) continue;
       const lastmod = (b.created_at || '').slice(0, 10) || undefined;
       urls.push({ loc: '/book/' + encodeURIComponent(slug), lastmod, changefreq: 'weekly', priority: '0.7' });
+      // Ahavat Torah has an address for each of its parts and for its research rooms.
+      if (productionReading && slug === 'ahavat-torah') for (const path of [AHAVAT_MUSEUM_PATH, ...AHAVAT_PARTS.map(part => ahavatPartHref(part.id))]) urls.push({ loc: path, changefreq: 'monthly', priority: '0.6' });
     }
   } catch (e) { if (productionReading) failed = true; }
   return failed;

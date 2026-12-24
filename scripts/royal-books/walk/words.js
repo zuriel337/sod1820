@@ -1,17 +1,2 @@
-// What is said at each stop. `gate` ties a stop to the four gates of the gallery, so that its alternatives open beside it.
-export const PLACES = [["ההיכל", 0], ["המדור", 2], ["אהבת תורה", 4], ["המחקר", 6]];
-export const STOPS = [
-  { gate: "hall", title: "ההיכל", text: "בקצה ההיכל עומד שער הספרים. האצבע נושאת את האור, וגרירה כלפי מעלה מקדמת אתכם.", act: "ללכת אל השער" },
-  { gate: "hall", title: "שער הספרים", text: "הדלתות פתוחות מעט, ומה שמאחוריהן עוד חשוך.", act: "להיכנס" },
-  { gate: "section", title: "חומת השירה", text: "שירת הים, כתובה כמו בספר תורה: אריח על גבי לבנה. עוד רגע היא תהיה חומה מימין וחומה משמאל.", act: "לעבור בין החומות" },
-  { gate: "section", title: "מדור הספרים", text: "שמונה ספרים, ועובי כל אחד לפי מספר העמודים שבו. נגיעה בספר אומרת את שמו.", act: "אל אהבת תורה" },
-  { gate: "book", title: "אהבת תורה", text: "ר׳ פנחס זלמן הורוויץ ספר ביד את אותיות התורה, תיבותיה ושמותיה. קרקוב, תרס״ה.", act: "לפתוח את הספר" },
-  { gate: "research", title: "האות החסרה", text: "בעמוד 40, ליד משפטים, נדפס פ״ז: 87. בתורה יש 287, וכך דורשים גם סכומי המחבר. חסרה כאן ר׳.", act: "להיכנס דרך האות", world: "print" },
-  { title: "מרחבי המחקר", text: "שישה מחקרים, וכל אחד הוא גוף שנבנה ממספרים שנספרו. אפשר לגעת באחד מהם, או להמשיך ללכת.", act: "אל המחקר הראשון" },
-  { id: "tower", title: "מגדל השם", text: "1,820 אבנים, אחת לכל פעם שהשם בא בתורה, 26 בכל נדבך. צבע לכל חומש.", apart: "להפריד לחומשים", to: "lens=tower", world: "seventy" },
-  { id: "shin", title: "עיר השי״ן", text: "גובה כל בניין הוא מספר השי״נין הימניות בפרשה. במשפטים זוהרות 200 שחסרות בדפוס.", apart: "להרים את החסר", to: "lens=proof&s=שׁ", world: "print" },
-  { id: "voices", title: "עמוד הקולות", text: "42 פרשיות, מבראשית למעלה ועד מסעי. זהב לדברי ה׳, כחול ללשון התורה, אדמדם לכל שאר הדוברים.", apart: "להפריד את הקולות", to: "lens=voices", world: "voices" },
-  { id: "silence", title: "הרי השתיקה", text: "גובה ההר הוא מספר האותיות שעוברות בלי השם. הגבוה ביותר, 17,120, הוא סיפור יוסף במצרים.", apart: "להרחיק את החומשים", to: "lens=silence", world: "silence" },
-  { id: "sapphire", title: "לוח הספיר", text: "כל 304,805 אותיות התורה על לוח אחד. בזהב, 1,820 פעמים השם.", apart: "להרים את השם", to: "lens=sapphire", world: "sotah" },
-  { id: "book", title: "הספר המפורק", text: "99 עמודי הסריקה בשבע חטיבות. עובי כל חטיבה הוא מספר עמודיה.", apart: "לפרק את הספר", models: "book", world: "asah" },
-];
+// Lives with the product now; this path stays for the gallery and for the home promo.
+export * from "../../../src/components/books2029/royal/walk/words.js";

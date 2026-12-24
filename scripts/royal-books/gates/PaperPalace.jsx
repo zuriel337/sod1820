@@ -2,8 +2,8 @@
 import React, { useRef } from "react";
 import { clamp, data, FOOT, mix, SHIN, shutOff, smooth, usePassage } from "./kit.jsx";
 import lid from "./art/cover-lid.webp";
-import paper from "./art/paper.webp";
-import ink from "./art/page-40-ink.webp";
+import paper from "../../../src/components/books2029/royal/walk/art/paper.webp";
+import ink from "../../../src/components/books2029/royal/walk/art/page-40-ink.webp";
 const Paper = ({ id }) => <pattern id={id} width="624" height="848" patternUnits="userSpaceOnUse"><image href={paper} width="624" height="848" /></pattern>;
 function layers(gate, bw, bd) {
   if (gate === "hall") return Array.from({ length: 5 }, (_, i) => { const w = bw * (1 - i * .035), h = bw * (.8 + i * .012), hole = w * (.37 - i * .032), top = h * .13; return { at: bd * (.94 - i * .185), w, h, node: <path fillRule="evenodd" d={`M0 ${h}V${h * .3}Q${w * .02} ${h * .06} ${w / 2} 0Q${w * .98} ${h * .06} ${w} ${h * .3}V${h}ZM${w / 2 - hole} ${h + 1}V${top + hole}A${hole} ${hole} 0 0 1 ${w / 2 + hole} ${top + hole}V${h + 1}Z`} /> }; }).concat({ at: bd * .1, w: bw * .3, h: bw * .4, node: (() => { const all = data.books.reduce((n, b) => n + b.pages + 46, 0); let x = bw * .3; return data.books.map((b, i) => { const wide = (b.pages + 46) / all * bw * .3, tall = bw * (.36 + (i * 5 % 4) * .012); x -= wide; return <rect key={b.slug} data-tone={i % 5} x={x + .6} y={bw * .4 - tall} width={wide - 1.2} height={tall} />; }); })(), shelf: true });

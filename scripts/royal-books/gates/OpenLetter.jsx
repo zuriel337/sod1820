@@ -2,8 +2,8 @@
 import React, { useMemo, useRef } from "react";
 import { data, FOOT, hallOf, HEAD, mix, Names, shutOff, smooth, usePassage } from "./kit.jsx";
 import letters from "./letters.json";
-import ink from "./art/page-40-ink.webp";
-import close from "./art/lines-40.webp";
+import ink from "../../../src/components/books2029/royal/walk/art/page-40-ink.webp";
+import close from "../../../src/components/books2029/royal/walk/art/lines-40.webp";
 // The way in, in the letter's own units: where its white opens. Through the ה it is the small gap at the side; the wide opening below is the way out (Menachot 29b).
 const WAY = { section: { c: "ס", x: 333, y: -290, w: 214, h: 274 }, hall: { c: "ה", x: 150, y: -374, w: 0, h: 87 }, book: { c: "ת", x: 360, y: -286, w: 0, h: 0 }, research: { c: "פ", x: 262, y: -59, w: 60, h: 148 } };
 // פ is drawn from its own ב: a black block, less a white ב whose foot runs out to the left.

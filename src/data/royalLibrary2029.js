@@ -1,5 +1,6 @@
 // The Hall of Books: order, character and the relations between the eight books. A projection over the existing manifests
 // (bookReader2029.js), internal maps and page texts. It holds no publication decision and nothing here is canonical.
+export const LIBRARY_METADATA = Object.freeze({ title: "היכל הספרים · ספריית הספרים המלכותית", description: "שמונה ספרי מקור על מדף אחד: אהבת תורה, ספר יצירה, הבהיר, רזיאל המלאך, הפליאה ועוד. ליד כל ספר כתוב כמה מההכנה שלו הושלם.", path: "/books", image: "/book-data/royal-library.share.jpg" });
 // Order: who leans on whom, as far as it was seen in the scans. Dates and authorship are not asserted.
 export const LIBRARY_SHELVES = Object.freeze([
   { id: "root", title: "השורש", line: "הספר שהאחרים מצטטים", books: ["sefer-yetzirah"] },
@@ -18,6 +19,10 @@ export const LIBRARY_CHARACTER = Object.freeze({
   "maamar-esther": { sign: "scroll", line: "מגילה פתוחה: פתיחה ועשרה פרקים, לפי אורכם בספר.", door: "לפתוח את המגילה" },
   "bentov-brief-tour-higher-consciousness": { sign: "shells", line: "מערכת בתוך מערכת: כל טבעת היא חלק בספר, ועוביה מספר העמודים.", door: "לצאת למסע" },
 });
+// A book that has a manifest and no place of its own yet: it stands on the shelf by itself, drawn from its own chapters.
+export const LIBRARY_NEW_SHELF = Object.freeze({ id: "new", title: "נוספו למדף", line: "ספרים שההכנה שלהם התחילה" });
+export const characterOf = manifest => LIBRARY_CHARACTER[manifest.slug] || { sign: "scroll", line: manifest.introduction, door: "לקרוא בספר" };
+export const shelvesFor = slugs => { const placed = new Set(LIBRARY_SHELVES.flatMap(shelf => shelf.books)), rest = slugs.filter(slug => !placed.has(slug)); return [...LIBRARY_SHELVES.map(shelf => ({ ...shelf, books: shelf.books.filter(slug => slugs.includes(slug)) })), ...(rest.length ? [{ ...LIBRARY_NEW_SHELF, books: rest }] : [])]; };
 // Pages whose printed line was looked at in the scan on 23.12.2026 and carries the subject. Anything else in the index is a candidate.
 const YZ = "sefer-yetzirah", RZ = "sefer-raziel-hamalach", PL = "sefer-hapliah", BH = "sefer-habahir", AT = "ahavat-torah", DT = "daat-tevunot";
 export const LIBRARY_SEEN = Object.freeze({

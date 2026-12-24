@@ -221,18 +221,29 @@ export async function fetchPublicLibrary2029(options = {}) {
   return { items, more: rows.length > spec.pageSize, nextOffset: spec.offset + page.length };
 }
 
+// Whether a book is open for reading has one owner: its registered product and its own flag (productLifecycle2029.js), the same state that the
+// shelf, the news and the guide show. When the flag does not answer, the registered release state stands; nothing opens by a guess.
+async function bookOpen2029(slug, options) {
+  const [{ ALL_PRODUCT_REGISTRATIONS, bookFlag, bookProductId }, { productState }] = await Promise.all([import("../../data/bookRegistrations2029.js"), import("../productLifecycle2029.js")]);
+  const product = ALL_PRODUCT_REGISTRATIONS.find(item => item.surfaceId === bookProductId(slugValue(slug)));
+  if (!product) return false;
+  const key = bookFlag(slugValue(slug));
+  const rows = await rowsFor({ table: "site_flags", select: "key,enabled,mode,updated_at", eq: { key }, order: [["key", true]], offset: 0, limit: 1, pageSize: 1 }, options).catch(() => []);
+  const flag = rows.find(row => row.key === key);
+  return productState(product, { flags: flag ? { [key]: flag } : null }).open;
+}
+
 export async function fetchPublicLibraryItem2029(kind, slug, options = {}) {
   const spec = publicLibraryQuery2029({ kind, slug });
   if (!spec) return null;
-  const rows = await rowsFor(spec, options);
+  const [rows, open] = await Promise.all([rowsFor(spec, options), kind === "books" ? bookOpen2029(slug, options) : true]);
   // An ambiguous identity is not resolved by choosing the first response row.
   if (rows.length !== 1) return null;
   const item = kind === "books" ? projectPublicBook2029(rows[0]) : projectPublicCipher2029(rows[0], { detail: true });
   if (item?.slug !== slugValue(slug)) return null;
-  // Existing launch decision: the approved Ahavat prototype can be read while
-  // incomplete. Other unfinished books keep their identity and preparation
-  // card; entering one must not load a closed source reader/PDF in the background.
-  if (kind === "books" && item.slug !== "ahavat-torah") return { ...item, readerState:"preparation_closed", manifest:null };
+  // A book that is not open keeps its identity and preparation card; entering
+  // one must not load a closed source reader/PDF in the background.
+  if (!open) return { ...item, readerState:"preparation_closed", manifest:null };
   if (kind === "books" && item.readerState === "source_bound") {
     let available = false;
     try { available = await (options.checkBookSource || publicBookSourceAvailable2029)(item.manifest, { signal: options.signal }); }

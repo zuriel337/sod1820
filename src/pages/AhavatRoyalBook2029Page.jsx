@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useStat
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_JOURNEYS_2029 } from "../data/ahavatTorahMuseum2029.js";
+import { AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_METADATA } from "../data/ahavatParts2029.js";
 import { LETTER_PAGES } from "../data/ahavatTorahMethods2029.js";
 import { setExperienceMode, useExperienceMode } from "../lib/experiencePreset2029.js";
 import { royalRoomVars, use2029Palette } from "../lib/palette2029.js";
@@ -53,7 +54,7 @@ export default function AhavatRoyalBook2029Page() {
   const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null);
   const open = useCallback(() => { setFailed(false); loadTorahRoom().then(setRoom, () => setFailed(true)); }, []);
   useEffect(open, [open]);
-  useEffect(() => { applySeo({ title: "אהבת תורה, מוזיאון המחקר", description: "ספר אהבת תורה כמוזיאון מחקר חי: תורה אחת, בחירה אחת ושתים עשרה עדשות.", path: "/2029/control", noindex: true }); }, []);
+  useEffect(() => { applySeo(AHAVAT_MUSEUM_METADATA); }, []);
 
   const go = useCallback(patch => setState(old => {
     const next = { ...old, ...patch };
@@ -109,7 +110,7 @@ export default function AhavatRoyalBook2029Page() {
       <h1 className="arb29-title">אהבת תורה</h1>
       <p>ר׳ פנחס זלמן הורוויץ מקרקא ספר את התורה ביד: כל אות, כל תיבה וכל שם. כאן אפשר לספור איתו מחדש, דרך שתים עשרה עדשות על אותה בחירה.</p>
       <div className="arb29-gate-tools"><div className="arb29-switch" role="group" aria-label="אופן החוויה"><button type="button" aria-pressed={mode === "royal"} onClick={() => setExperienceMode("royal")}>מלכות</button><button type="button" aria-pressed={mode === "observatory"} onClick={() => setExperienceMode("observatory")}>מצפה</button></div>
-        <button type="button" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={{ search: "?surface=books-royal-hall&shelf=ahavat-torah" }}>היכל הספרים</Link></div>
+        <button type="button" onClick={() => setLeaf(1)}>לפתוח את הספר</button><Link className="arb29-hall-link" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link><Link className="arb29-hall-link" to="/books?shelf=ahavat-torah">היכל הספרים</Link></div>
       <span className="arb29-wave" aria-hidden="true" />
     </header>
     {!room ? <div className="arb29-opening" role="status">{failed ? <><p>טקסט התורה לא נטען, ולכן אין מה לספור.</p><button type="button" onClick={open}>לנסות שוב</button></> : <p>פותחים את 304,805 האותיות…</p>}</div> : <>

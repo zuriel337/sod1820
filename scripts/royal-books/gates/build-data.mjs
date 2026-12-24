@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { openTorah } from "../../../src/components/books2029/royal/torahRoom2029.js";
 import { getBookReaderManifest } from "../../../src/data/bookReader2029.js";
 import { LIBRARY_SHELVES } from "../../../src/data/royalLibrary2029.js";
-const at = p => fileURLToPath(new URL(`../../../${p}`, import.meta.url)), out = at("scripts/royal-books/gates/gates.data.json");
+const at = p => fileURLToPath(new URL(`../../../${p}`, import.meta.url)), out = at("src/components/books2029/royal/walk/walk.data.json");
 const room = openTorah(readFileSync(at("public/book-data/ahavat-torah.torah-words.txt"), "utf8"), JSON.parse(readFileSync(at("public/book-data/ahavat-torah.census.json"), "utf8")));
 // The Song at the Sea as scribes set it: thirty lines, half-brick over whole brick. The words must equal the text, word for word.
 const SONG = `אז ישיר משה ובני ישראל את השירה הזאת ליהוה ויאמרו

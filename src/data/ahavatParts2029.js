@@ -31,11 +31,17 @@ export const ahavatPartHref = id => `${AHAVAT_BOOK_PATH}/${id}`;
 export const isPortion = item => Boolean(item) && !["gate", "counts", "end"].includes(item.group);
 export const ahavatPartTitle = item => (isPortion(item) ? `פרשת ${item.title}` : item.title);
 export const ahavatPartLine = item => item.line || `חידושי ר׳ פנחס זלמן הורוויץ על פרשת ${item.title}: רמזים, מניינים ודיוקים בלשון הפסוק, עם עמוד המקור.`;
-/** What a search engine and a shared link read about one part. Used by the page and by the server document alike. */
-export const ahavatPartMetadata = item => ({ title: `${ahavatPartTitle(item)} · אהבת תורה`, description: ahavatPartLine(item), path: ahavatPartHref(item.id) });
+/** What a search engine and a shared link read about one part. The page and the server document use the same words; `names` are the openings of its
+ *  passages, so that every portion is described by what is in it. */
+export const ahavatPartMetadata = (item, names = []) => {
+  const quote = isPortion(item) || item.group === "end", list = []; let description = ahavatPartLine(item);
+  const lead = !names.length ? null : isPortion(item) ? `${names.length === 1 ? "קטע אחד" : `${names.length} קטעים`} מחידושי ר׳ פנחס זלמן הורוויץ על פרשת ${item.title}: ` : `${description.replace(/\.$/, "")}. `;
+  for (const name of lead ? names : []) { const next = [...list, quote ? `״${name}״` : name]; if (`${lead}${next.join(", ")}.`.length > 170) break; list.push(next.at(-1)); description = `${lead}${list.join(", ")}.`; }
+  return { title: `${ahavatPartTitle(item)} · אהבת תורה`, description, path: ahavatPartHref(item.id) };
+};
 export const AHAVAT_BOOK_METADATA = Object.freeze({ title: "אהבת תורה · ר׳ פנחס זלמן הורוויץ", description: "ספר אחד שסופר את התורה: 1,820 פעמים השם, כל אות לפי פרשה וחידושים על כל הסדר. עם צילום הדפוס המקורי, קרקוב תרס״ה.", path: AHAVAT_BOOK_PATH, image: "/book-data/ahavat-torah.share.jpg" });
 export const AHAVAT_MUSEUM_METADATA = Object.freeze({ title: "חדרי המחקר של אהבת תורה", description: "304,805 אותיות התורה, 12 דרכים לספור אותן: מגדל השם, לוח הספיר, הקולות, השתיקות וחשבון המולד.", path: AHAVAT_MUSEUM_PATH, image: AHAVAT_BOOK_METADATA.image });
 // A bare address opens the entrance of the book. Any address that names a place inside it (a page, a unit, a finding, a table) keeps opening the
 // existing reader at that place, so every link that was ever shared still leads where it led.
-const PASSING = /^(?:utm_[a-z]+|fbclid|gclid|ref|igshid|si)$/;
+const PASSING = /^(?:walk|utm_[a-z]+|fbclid|gclid|ref|igshid|si)$/;
 export const isAhavatEntrance = (search = "", hash = "") => !hash.replace(/^#/, "") && [...new URLSearchParams(search).keys()].every(key => PASSING.test(key));

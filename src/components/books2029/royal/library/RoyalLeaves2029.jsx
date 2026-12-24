@@ -14,7 +14,7 @@ export default function RoyalLeaves2029({ manifest, seen, maybe, longest, label,
     const near = (pages, reach) => pages.map(p => [Math.abs(place.get(p) - x), p]).filter(([far]) => far <= reach).sort((a, b) => a[0] - b[0])[0]?.[1];
     const page = near(lit, 14 * width / box.width) ?? near([...place.keys()], 1e9); if (page) onPage(page);
   };
-  return <svg className="arh29-leaves" viewBox={`0 0 ${width} ${H}`} preserveAspectRatio="none" style={{ "--share": manifest.pdfPages / longest }} role="img" aria-label={label} data-chapters={chapters} onClick={click}>
+  return <svg className="arh29-leaves" viewBox={`0 0 ${width} ${H}`} preserveAspectRatio="none" style={{ "--share": manifest.pdfPages / longest }} role="img" aria-label={label} data-chapters={chapters} data-shut={!onPage || undefined} onClick={onPage ? click : undefined}>
     <rect width={width} height={H} fill="transparent" /><path className="leaf" d={plain} />{maybe.length > 0 && <path className="maybe" d={strokes(maybe)} />}{seen.length > 0 && <path className="seen" d={strokes(seen)} />}
   </svg>;
 }

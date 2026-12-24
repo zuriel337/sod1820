@@ -1,12 +1,9 @@
 // What the six gate studies share: four gates, one passage from closed to open, and the real numbers. A study, not a product component.
 import React, { useEffect, useLayoutEffect, useRef } from "react";
 import word from "./art/word-40.webp";
-import data from "./gates.data.json";
-import nightTall from "../../../public/royal337/hall-tall.webp";
-import nightWide from "../../../public/royal337/hall.webp";
-import dayTall from "./art/hall-day-tall.webp";
-import dayWide from "./art/hall-day-wide.webp";
-export { data };
+import data from "../../../src/components/books2029/royal/walk/walk.data.json";
+import { hallOf, printed } from "../../../src/components/books2029/royal/walk/hallArt.js";
+export { data, hallOf, printed };
 export const he = n => Number(n).toLocaleString("he-IL");
 export const GATES = [
   { id: "section", short: "המדור", title: "שער הספרים והמקורות", to: "לשער המדור" },
@@ -17,12 +14,9 @@ export const GATES = [
 export const LIGHTS = [{ id: "dark", label: "לילה" }, { id: "parchment", label: "קלף" }, { id: "light", label: "יום" }];
 export const CELL = { x: 375 / 1020, y: 1002 / 1310, w: 120 / 1020, h: 27 / 1310 }; // ״משפטים פ״ז״ on page 40
 export const SHIN = { printed: 87, needed: 287, parasha: 17 };
-// The Hall in the light it stands in: the approved night picture, and a daylight study of the same axis. `end` is where the eye arrives.
-export const hallOf = (light, wide) => (light === "dark" ? { src: wide ? nightWide : nightTall, end: "50% 54%" } : { src: wide ? dayWide : dayTall, end: wide ? "50% 58%" : "50% 59.5%" });
 // The printed lines of page 40, as cuts between them, in parts of its height.
 export const LINES = [0, 66, 114, 143.5, 177, 208, 243.5, 274, 308, 340, 373, 405.5, 438.5, 469.5, 505, 536, 568, 601.5, 635, 668, 698.5, 732.5, 764, 799, 835, 870, 901, 935.5, 968, 998.5, 1031, 1063.5, 1097, 1131.5, 1161.5, 1195.5, 1229, 1310].map(y => y / 1310);
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, smooth = (v, a = 0, b = 1) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-export const printed = word => word.replace(/יהוה/g, "ידו״ד");
 export const FOOT = 196, HEAD = 62; // the words below the gate and the title above it
 export const seeded = (n = 7) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 
