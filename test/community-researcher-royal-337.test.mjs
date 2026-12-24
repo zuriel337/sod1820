@@ -49,7 +49,7 @@ test("the writer page adds no reader: search is over the rows it holds, the disc
   const pagesrc = read("src/pages/PublicContributor2029Page.jsx"), focus = read("src/components/contributor2029/WriterDiscoveryFocus2029.jsx");
   assert.match(pagesrc, /picked\.rows\.filter/);
   assert.doesNotMatch(read("src/components/contributor2029/ContributorRoyalStats2029.jsx") + read("src/components/contributor2029/ContributorConnections2029.jsx"), /supabase|fetch\(|\.from\(|\.rpc\(/);
-  assert.match(focus, /open \? <ul/);
+  assert.match(focus, /open \? <>\s*<ul/);
   assert.match(focus, /GematriaLine2029/);
 });
 

@@ -6737,19 +6737,18 @@
     "add_contribution",
     "add_guest_community_message",
     "admin_boost_reaction",
+    "admin_set_home_featured_discovery_v1",
     "ai_signal",
     "award_share_credit",
     "claim_daily_credit",
     "claim_my_founding_grants",
     "claim_research_lead",
     "claim_wa_activity_credits",
-    "community_anchor_merge_v1",
     "community_claimed_contributors",
     "community_feed_page_v2",
     "community_guest_review",
     "community_guest_unreviewed",
     "community_like_accounts_v1",
-    "community_like_anchor_v1",
     "community_like_summaries_v1",
     "community_presence_online",
     "community_presence_ping",
@@ -6761,11 +6760,14 @@
     "community_tree_hints_list",
     "community_verified_user_ids_v1",
     "contributors_claim_legacy",
+    "discovery_center_feed_v1",
+    "discovery_center_stats_v1",
     "ingest_event",
     "link_identity",
     "link_visitor_identity",
     "notification_prefs_guest_get_v1",
     "record_referral",
+    "research_pulse_2029",
     "research_state_apply_ops_v1",
     "research_state_snapshot_v1",
     "toggle_contribution_reaction",
@@ -6809,7 +6811,6 @@
    ],
    "buttons": [
     "×",
-    "אהבתי",
     "אימוג׳ים",
     "איפוס",
     "ביטול",
@@ -9032,6 +9033,7 @@
     "/",
     "/community",
     "/stats",
+    "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9470,7 +9472,6 @@
     "/2029",
     "/",
     "/community",
-    "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9602,7 +9603,6 @@
     "/2029",
     "/",
     "/community",
-    "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9856,6 +9856,7 @@
     "/",
     "/community",
     "/stats",
+    "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9869,6 +9870,7 @@
     "/",
     "/community",
     "/stats",
+    "/community/chat",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -10594,7 +10596,8 @@
     "/2029/number/:value"
    ],
    "tests": [
-    "test/community-findings-list-337.test.mjs"
+    "test/community-findings-list-337.test.mjs",
+    "test/research-metrics-2029.test.mjs"
    ]
   },
   "research_pulse_2029": {
@@ -10610,6 +10613,7 @@
     "/2029/calculator",
     "/stats",
     "/research",
+    "/community/chat",
     "/books",
     "/book/:slug",
     "/book/:slug/*",
@@ -11659,7 +11663,7 @@
    "routesWithAnyTest": 9,
    "rpcs": 55,
    "tableWrites": 31,
-   "buttonLabels": 166
+   "buttonLabels": 165
   },
   "other": {
    "routes": 12,
