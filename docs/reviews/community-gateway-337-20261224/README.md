@@ -69,3 +69,13 @@
 **לא בוצע:** כתיבה, SQL, מיזוג, פריסה לייצור. **חלון "עכשיו" החדש דרך הקהילה** טרם הוגדר בחוזה ולכן לא נקלט. בקורא הציבורי של הקבוצות מופיעה רק "תורת הרמז"; "הגילוי היומי" מופיעה בו כמייל בלבד.
 **כלים:** Frontend Design נטען ויושם; Three.js ו־D3 אינם בשימוש (D3 אינו מותקן; גאומטריית SVG ורכיבי הסטטיסטיקה הקיימים); Superpowers, Taste Skill ו־Test Skill אינם זמינים בסביבה.
 **בדיקות:** `test/community-tour-337.test.mjs` (15) + קיימות: 172/172. `npm run build` ובניית הפריוויו: תקציב המעטפת PASS.
+
+## 12. Tour v2 — royal redesign and the "now" content map (24.12.2026, preview only)
+
+Address: `/community?view=tour2` (the first tour stays at `?view=tour`). Visitor view by default; `&v=admin` adds the manager view. Nothing merged, no SQL, no production deploy.
+
+- **Why content in "עכשיו" was missing in tour v1.** v1 read a small frozen sample of four readers. The "now" window also reads `channel_updates` for gilui-yomi, or-geula, site-news and sod-hachashmal, `gallery_images` (reality stream), `posts` and series, and `els_records`; the community readers read only reality-code among the channels and only the four proved writers among groups (`world_group_source_arrivals_v2` returns torat-haremez / Tzvi only; the הגילוי היומי group is not public through it, and its channel rows stop at 21.11). Full table: manager desk in the tour (`NOW_SOURCE_MAP`).
+- **Material.** `scripts/build-community-royal-snapshot-337.mjs` freezes the public rows of those sources (anonymous role, same filters, public-bucket media only) into `communityRoyalTourSnapshot2029.json`; mail, gematria and community rows come from the v1 snapshot. No new reader, no write.
+- **Design.** One sapphire room; gold only as a line, a numeral and a glow; fills are azure, violet, teal. Three complete alternatives (river, scroll, dome) plus the researchers' square, the researcher page, the Home miniature and the numbers. Visitor: the finding at the centre. Manager only: stages, readers, queue, 20A status.
+- **Metrics (package 20A).** Stage counters are drawn as "not available yet" (manager view), never as zero; frozen figures say they are frozen.
+- **Not verified.** Hosted rendering and a real phone (the preview needs the owner's Vercel sign-in); the tree mark is a labelled design example.

@@ -194,10 +194,11 @@ const DESIGN_REVIEW = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" &&
 const CommunityHub2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityHub2029.jsx")) : null;
 const CommunityRoyalPreview2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalPreview2029.jsx")) : null;
 const CommunityTour2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityTour2029.jsx")) : null;
+const CommunityRoyalTour2029 = import.meta.env.VITE_ROYAL_HERE_REVIEW === "owner-only" ? React.lazy(() => import("../components/community2029/CommunityRoyalTour2029.jsx")) : null;
 
 export default function Community2029Page() {
   const [params] = useSearchParams();
-  const Design = DESIGN_REVIEW && params.get("data") !== "live" ? { hub: CommunityHub2029, royal: CommunityRoyalPreview2029, tour: CommunityTour2029 }[params.get("view")] : null;
+  const Design = DESIGN_REVIEW && params.get("data") !== "live" ? { hub: CommunityHub2029, royal: CommunityRoyalPreview2029, tour: CommunityTour2029, tour2: CommunityRoyalTour2029 }[params.get("view")] : null;
   if (Design) return <Sod2029Shell><React.Suspense fallback={null}><Design /></React.Suspense></Sod2029Shell>;
   return PUBLIC_LAUNCH_READ_ONLY_PREVIEW || params.get("data") === "live" ? <CommunityChatTransition2029Page /> : <CommunityDesignPreview />;
 }
