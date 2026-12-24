@@ -206,6 +206,9 @@ function ClassicWithStreamEntry() {
   const loc = useLocation();
   const [params, setParams] = useSearchParams();
   const spot = useRef(params.get("ret") === "1" ? readReturn(returnStore(), "classic") : null);
+  // The entry rests ABOVE the frame (its own height is reserved, so nothing moves) and rides under the frame header once the page scrolls past it.
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => { const on = () => setStuck(window.scrollY > 48); on(); window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, []);
   useEffect(() => {
     const saved = spot.current;
     if (!saved) return undefined;
@@ -233,7 +236,7 @@ function ClassicWithStreamEntry() {
     saveReturn(returnStore(), "classic", { href: communityHrefOf(loc.pathname, loc.search), y: window.scrollY, anchor: seen ? { id: seen.id, top: seen.getBoundingClientRect().top } : null });
   };
   return <>
-    <p className="sod29-t6-entry"><Link to={targetHref(returnStore(), "stream")} onClick={leave}><b>זרם מלכותי</b><span>אותן שיחות, בזמן אמת, עם שרשורי מיילים והודעות הקבוצות</span></Link></p>
+    <p className={`sod29-t6-entry${stuck ? " is-stuck" : ""}`}><Link to={targetHref(returnStore(), "stream")} onClick={leave}><b>זרם מלכותי</b><span>אותן שיחות, בזמן אמת, עם שרשורי מיילים והודעות הקבוצות</span></Link></p>
     <CommunityChatTransition2029Page />
   </>;
 }

@@ -1140,11 +1140,13 @@ a.sod29-tree-pin:hover,a.sod29-tree-pin:focus-visible{background:color-mix(in sr
 .sod29-community-profile .sod29-community-thread { scroll-margin-block:90px }
 
 /* One touch from the classic chat to the royal stream (337, 24.12.2026): a quiet line above the chat, not a box. */
-.sod29-t6-entry{margin:0 auto 6px;max-inline-size:min(100%,1100px);padding:4px 16px;text-align:end;position:sticky;inset-block-start:108px;z-index:20;pointer-events:none}
+.sod29-t6-entry{margin:0 auto 6px;max-inline-size:min(100%,1100px);padding:4px 16px;text-align:end;position:relative;z-index:20;pointer-events:none}
+.sod29-t6-entry.is-stuck a{position:fixed;inset-block-start:calc(var(--s29-header-height,68px) + 12px);inset-inline-end:max(16px,calc((100vw - 1100px) / 2 + 16px))}
+.sod29-t6-entry.is-stuck{min-block-size:52px}
 .sod29-t6-entry a{pointer-events:auto;background:color-mix(in oklab,currentColor 10%,transparent);-webkit-backdrop-filter:blur(18px) brightness(.55);backdrop-filter:blur(18px) brightness(.55);border:1px solid color-mix(in oklab,currentColor 38%,transparent);border-radius:999px;padding-inline:14px}
 .sod29-t6-entry a{display:inline-flex;align-items:baseline;gap:10px;min-block-size:44px;align-items:center;color:var(--s29-accent-text);text-decoration:none;flex-wrap:wrap;justify-content:flex-end}
 .sod29-t6-entry b{font-weight:700;border-block-end:2px solid var(--s29-brand-gold)}
 .sod29-t6-entry span{color:var(--s29-muted);font-size:.9rem}
 .sod29-t6-entry a:hover b{color:var(--s29-ink)}
 
-@media (max-width:720px){.sod29-t6-entry{inset-block-start:64px}.sod29-t6-entry span{display:none}}
+@media (max-width:720px){.sod29-t6-entry.is-stuck a{inset-block-start:calc(var(--s29-header-height,68px) - 4px)}.sod29-t6-entry span{display:none}}
