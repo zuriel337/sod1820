@@ -3,7 +3,7 @@
 .gl29-medal{--r29-medal:76px;--r29-hue:var(--r29-sapphire);--gl29-deep:color-mix(in oklab,var(--r29-sapphire) 48%,black);position:relative;overflow:visible;flex:none;font:700 23px/1 var(--s29-font-numeric);
   color:color-mix(in oklab,var(--r29-gold) 62%,var(--r29-shine));
   background:radial-gradient(circle at 36% 20%,color-mix(in oklab,var(--r29-sapphire) 92%,black),color-mix(in oklab,var(--r29-sapphire) 76%,black) 46%,var(--gl29-deep) 100%)}
-.gl29-medal::before{content:"";position:absolute;inset:-6%;background:url("../research/media/treasury/ring.webp") center/contain no-repeat;pointer-events:none;transition:filter .3s}
+.gl29-medal::before{content:"";position:absolute;inset:-5%;border-radius:50%;border:3px solid var(--r29-gold);box-shadow:0 0 0 1px color-mix(in oklab,var(--r29-gold) 38%,black),inset 0 0 8px color-mix(in oklab,var(--r29-gold) 45%,transparent),0 0 10px color-mix(in oklab,var(--r29-gold) 30%,transparent);pointer-events:none;transition:filter .3s}
 .gl29-medal:hover::before{filter:brightness(1.18) saturate(1.1)}
 .gl29-medal[data-long]{font-size:19px}
 .gl29-medal[data-huge]{font-size:12px}
