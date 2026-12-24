@@ -12,6 +12,7 @@ import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import './calculatorSquares337.css'
+import CalculatorHallRow337 from './CalculatorHallRow337.jsx'
 
 
 const fmt=n=>Number(n).toLocaleString('en-US')
@@ -371,6 +372,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
+ {!quick&&<CalculatorHallRow337/>}
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
  <CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>
  {words}</>}
