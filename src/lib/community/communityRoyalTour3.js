@@ -11,7 +11,11 @@ export const isLook = id => LOOKS.some(l => l.id === id);
 export const DEFAULT_LOOK = "hall";
 
 // Public profile facts, read-only photograph of public.contributors on 24.12.2026 (visibility=public, not locked, active).
-// "verified" is the profile's own `trusted` flag. A name that is public but not verified is shown, with a quieter mark; nobody is ever shown as verified without it.
+// STANDING OF A RESEARCHER (one of four separate marks; the others are: calculation verified, research approved, placed in the one tree).
+// "verified" is the profile's own `trusted` flag. ZURIEL approved it for the gold seal on 24.12.2026 "after verifying that it is the canonical field under the existing laws".
+// That verification is OPEN: no active rule names `contributors.trusted` as "verified researcher"; code uses it for admission to the World landing (worldContributorLens.js) and for
+// automatic visibility of a trusted author's contributions (contributions.js). The seal reads this ONE field through factsOf(); nothing else decides it, so it can be re-pointed in one place.
+// A researcher without the seal shows no negative label and still shows every public contribution. A name that is public but not verified is shown, with a quieter mark; nobody is ever shown as verified without it.
 export const RESEARCHER_FACTS = Object.freeze({
   "tzvi-opoc": Object.freeze({ verified: true, field: "הצלבות גימטריה · ציר 102" }),
   "zion-siboni": Object.freeze({ verified: true, field: "ציר הזמן והגאולה" }),

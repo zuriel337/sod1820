@@ -26,8 +26,8 @@ export function sourceOfFinding(f) {
 }
 // The one quiet word of state a visitor reads. "Not approved yet" is a research state, not a privacy state.
 export const researchLabel = f => (f.r ? "אושר במחקר" : "גילוי ציבורי, טרם אושר");
-// state of a card: each evidence keeps its own approval; the card says "approved" only when every evidence is
-export const cardLabel = c => (c.state === "approved" ? "אושר במחקר" : c.state === "partial" ? `אושר חלקית · ${c.approvedCount} מתוך ${c.evidences.length}` : "גילוי ציבורי, טרם אושר");
+// state of a card: each evidence keeps its own approval; the card says "approved" only when every evidence is. The count (1 of 2) lives in the research details, not on the face.
+export const cardLabel = c => (c.state === "approved" ? "אושר במחקר" : c.state === "partial" ? "אושר חלקית" : "גילוי ציבורי, טרם אושר");
 // The finding's place in the one tree is the world's own number material (findings), not the number page.
 export const treeHref = n => numberWorldHref({ value: Number(n), kind: "findings" });
 

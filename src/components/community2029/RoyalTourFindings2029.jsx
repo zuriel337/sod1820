@@ -32,7 +32,7 @@ function Finding({ card, number }) {
           <dt>שיטת החישוב</dt><dd>{f.m || "לא נרשמה"}</dd>
                     <dt>נקלט במקור</dt><dd>{when(f.d)}</dd>
         </dl>
-        <div><h4>{card.evidences.length > 1 ? "הראיות, כל אחת במצבה" : "הראיה"}</h4>
+        <div><h4>{card.evidences.length > 1 ? `הראיות · ${card.approvedCount} מתוך ${card.evidences.length} אושרו` : "הראיה"}</h4>
           <ul className="rt-evid">{card.evidences.map(e => <li key={e.sid + e.d} data-state={e.approved ? "approved" : "open"}>
             <span>{e.source}{e.who ? " · " + e.who : ""}</span><b>{e.approved ? "אושר" : "טרם אושר"}</b><small>{e.verified ? "אומת במנוע" : "טרם אומת"}{e.method ? " · " + e.method : ""}</small>
           </li>)}</ul></div>

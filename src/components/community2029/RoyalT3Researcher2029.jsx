@@ -52,9 +52,10 @@ export default function Researcher({ entries, viewer, slug, look, onPick, onSqua
       {parts.length > 0 && <ul className="rt-held" aria-label="מה החוקר מחזיק">{parts.map(m => <li key={m.id} data-hue={m.hue}><b>{nf(r.parts[m.id])}</b><span>{m.label}</span></li>)}</ul>}
       <HeldCounts view={metrics} slug={r.slug} />
     </header>
-    {look === "dome" && <Own r={r} />}
-    {look === "scroll" && <Road r={r} />}
-    {look === "hall" && <Plate id="board" marks={marks} />}
+    {/* the statistics session's royal figures, one per look: the researcher's days on the four-year board, the conversation spiral, or the week clock */}
+    {look === "dome" && <><Own r={r} /><Plate id="spiral" /></>}
+    {look === "scroll" && <><Road r={r} /><Plate id="board" marks={marks} /></>}
+    {look === "hall" && <><Plate id="board" marks={marks} /><Plate id="clock" /></>}
     {r.numbers.length > 0 && <section className="rt-section" aria-label="המספרים"><h3>המספרים</h3><p className="rt-numbers">{r.numbers.map(n => <Num key={n} n={n} size="l" />)}</p></section>}
     {voices.length > 0 && <section className="rt-section" aria-label="תחומי המחקר"><h3>איפה הוא כותב</h3><ul className="t3-fields">{voices.map(v => <li key={v.id} data-hue={v.hue}><i aria-hidden="true" />{v.label}<small>{v.n}</small></li>)}</ul></section>}
     <section className="rt-section" aria-label="הממצאים"><h3>הממצאים</h3>

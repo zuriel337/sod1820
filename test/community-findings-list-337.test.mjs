@@ -36,7 +36,7 @@ test("one card = one canonical claim identity and one method at one number; each
       assert.equal(c.state, c.approvedCount === 0 ? "open" : c.approvedCount === c.evidences.length ? "approved" : "partial");
     }
   }
-  assert.equal(cardLabel({ state: "partial", approvedCount: 1, evidences: [1, 2] }), "אושר חלקית · 1 מתוך 2");
+  assert.equal(cardLabel({ state: "partial", approvedCount: 1, evidences: [1, 2] }), "אושר חלקית");
   assert.equal(findingsFor(1237, { count: 40 }).total, 12);
   assert.equal(findingsFor(358, { count: 40 }).total, 13);
 });
