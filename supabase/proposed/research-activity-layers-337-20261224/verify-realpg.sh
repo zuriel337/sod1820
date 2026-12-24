@@ -57,7 +57,8 @@ run() { (cd "$D" && Q -f "$1" >/dev/null); }
 B=$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to')::text")
 is "$(Q -c "select fn_ti_activity_pulse2029(24) ? 'agents'")" f 'before: the pulse has no agent layer'
 run 01-readers.apply.psql
-is "$(Q -c "select fn_ti_activity_pulse2029(24)->'agents'")" '{"findings": 2, "verified": 1, "materials": 3}' 'three materials read, two approved public findings, one verified; private, closed-source, waiting and person-only rows are not findings; the old cached row is not served'
+is "$(Q -c "select fn_ti_activity_pulse2029(24)->'agents'")" '{"findings": 2, "verified": 1, "materials": 2}' 'two open materials with a public finding, two approved findings, one verified; private, closed-source, waiting and person-only rows are not findings; the old cached row is not served'
+is "$(Q -c "begin; update research_objects set privacy_scope='private'; delete from analytics_cache; select fn_ti_activity_pulse2029(24)->'agents'; rollback")" '{"findings": 0, "verified": 0, "materials": 0}' 'a window of private research only answers exactly like an empty one'
 is "$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to'-'agents')::text")" "$B" 'every existing pulse key is unchanged'
 is "$(Q -c "select has_function_privilege('anon','fn_ti_activity_pulse2029(integer)','execute')::text||has_function_privilege('anon','research_pulse_2029(integer)','execute')::text")" falsetrue 'grants unchanged'
 if run 01-readers.apply.psql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply stops at the version gate'; fi
