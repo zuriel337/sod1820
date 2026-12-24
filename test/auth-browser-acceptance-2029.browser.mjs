@@ -9,6 +9,7 @@ import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { startFixture, dist } from './helpers/authBrowserFixture.mjs';
+import { siteAction } from '../scripts/lib/pageActions2029.mjs';
 
 const req = createRequire(import.meta.url);
 let pw; for (const name of ['playwright', '@playwright/test']) { try { pw = req(name); break; } catch { /* optional tooling */ } }
@@ -43,15 +44,16 @@ async function open(browser, profileName, fixture, { storageState } = {}) {
 const ready = page => page.waitForFunction(() => navigator.serviceWorker.controller && !window.__bootstrapFailure && document.querySelector('.sod29-account-entry,[data-auth-state]'), null, { timeout: 30000 });
 const shot = async (page, name) => { if (evidence) await page.screenshot({ path: join(evidence, name + '.png') }); };
 const entry = page => page.locator('[data-auth-state]').first();
+const provider = (page, id) => siteAction(page, 'signin.provider').and(page.locator(`[data-auth-provider="${id}"]`));
 
 async function requestCode(page, email) {
-  await page.getByRole('textbox', { name: 'כתובת מייל' }).fill(email);
-  await page.getByRole('button', { name: 'שלחו לי קוד כניסה' }).click();
-  await page.getByRole('textbox', { name: 'קוד כניסה מהמייל' }).waitFor({ timeout: 15000 });
+  await siteAction(page, 'signin.email').fill(email);
+  await siteAction(page, 'signin.submit').click();
+  await siteAction(page, 'signin.code').waitFor({ timeout: 15000 });
 }
 async function submitCode(page, code) {
-  await page.getByRole('textbox', { name: 'קוד כניסה מהמייל' }).fill(code);
-  await page.getByRole('button', { name: /כניסה לחשבון/ }).click();
+  await siteAction(page, 'signin.code').fill(code);
+  await siteAction(page, 'signin.submit').click();
 }
 const unexpected = problems => [...problems.pageErrors, ...problems.consoleErrors.filter(text => !/Failed to load resource|ERR_NAME_NOT_RESOLVED|ERR_FAILED|net::/i.test(text)), ...problems.authDenied];
 
@@ -109,10 +111,10 @@ test('NEW account: signup code signs in; password sign-in works for an existing 
     fixture.auth.newUser('pw.user@example.invalid', true, 'correct horse battery');
     const second = await open(browser, 'desktop', fixture);
     await second.page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' }); await ready(second.page);
-    await second.page.getByRole('button', { name: 'כניסה עם סיסמה' }).click();
-    await second.page.getByRole('textbox', { name: 'כתובת מייל' }).fill('pw.user@example.invalid');
-    await second.page.getByLabel('סיסמה', { exact: true }).fill('correct horse battery');
-    await second.page.getByRole('button', { name: /כניסה לחשבון/ }).click();
+    await siteAction(second.page, 'signin.switch').click();
+    await siteAction(second.page, 'signin.email').fill('pw.user@example.invalid');
+    await siteAction(second.page, 'signin.password').fill('correct horse battery');
+    await siteAction(second.page, 'signin.submit').click();
     await second.page.waitForFunction(() => Object.keys(localStorage).some(k => /auth-token$/.test(k)), null, { timeout: 20000 });
     assert.deepEqual(unexpected(second.problems), []);
     report.push({ scenario: 'new-account-and-password', ok: true });
@@ -139,7 +141,7 @@ test('e-mail link: same browser completes the session on the exact callback; ano
     assert.deepEqual(unexpected(problems), []);
     // another browser: no code verifier in its storage
     fixture.auth.forgetSendTimes();
-    await page.getByRole('button', { name: 'שינוי כתובת או בקשת קוד חדש' }).click().catch(() => {});
+    await siteAction(page, 'signin.switch').click().catch(() => {});
     const other = await open(browser, 'mobile-browser', fixture);
     fixture.auth.forgetSendTimes();
     await fixture.auth.handle(new Request('https://linswmnnkjxvweumprav.supabase.co/auth/v1/otp?redirect_to=' + encodeURIComponent(fixture.origin + '/auth/callback'), { method: 'POST', body: JSON.stringify({ email, create_user: true, code_challenge: 'x'.repeat(43), code_challenge_method: 's256' }) }));
@@ -187,29 +189,29 @@ const storedUserId = page => page.evaluate(() => { const key = Object.keys(local
 async function signOutViaUi(page) {
   await page.goto('https://sod1820.co.il/login', { waitUntil: 'domcontentloaded' });
   await page.locator('[data-auth-state="signed-in"]').waitFor({ timeout: 20000 });
-  await page.getByRole('button', { name: 'כניסה עם חשבון אחר' }).click();
+  await siteAction(page, 'account.leave').click();
   await page.locator('[data-auth-state="guest"]').waitFor({ timeout: 20000 });
   assert.equal(await storedUserId(page), null, 'the local session is gone');
 }
 async function askForResetLink(page, email, { viaPasswordStep = true } = {}) {
-  if (viaPasswordStep) { await page.getByRole('button', { name: 'כניסה עם סיסמה' }).click(); await page.getByRole('textbox', { name: 'כתובת מייל' }).fill(email); await page.getByRole('button', { name: 'שכחתי סיסמה?' }).click(); }
+  if (viaPasswordStep) { await siteAction(page, 'signin.switch').click(); await siteAction(page, 'signin.email').fill(email); await siteAction(page, 'signin.forgot').click(); }
   await page.getByRole('heading', { name: 'שחזור סיסמה' }).waitFor({ timeout: 15000 });
-  assert.equal(await page.getByRole('textbox', { name: 'כתובת מייל' }).inputValue(), email, 'the address already typed is carried over');
-  await page.getByRole('button', { name: 'שלחו לי קישור לבחירת סיסמה' }).click();
+  assert.equal(await siteAction(page, 'signin.email').inputValue(), email, 'the address already typed is carried over');
+  await siteAction(page, 'signin.submit').click();
 }
 async function chooseNewPassword(tab, password) {
   await tab.getByRole('heading', { name: 'בחירת סיסמה חדשה' }).waitFor({ timeout: 20000 });
-  await tab.getByLabel('סיסמה חדשה', { exact: true }).fill(password);
-  await tab.getByLabel('אימות הסיסמה', { exact: true }).fill(password);
-  await tab.getByRole('button', { name: /שמירת הסיסמה/ }).click();
+  await siteAction(tab, 'password.new').fill(password);
+  await siteAction(tab, 'password.confirm').fill(password);
+  await siteAction(tab, 'password.save').click();
   await tab.getByRole('heading', { name: 'הסיסמה נשמרה' }).waitFor({ timeout: 20000 });
 }
 async function passwordSignIn(page, email, password) {
   await page.goto('https://sod1820.co.il/login', { waitUntil: 'domcontentloaded' }); await ready(page);
-  await page.getByRole('button', { name: 'כניסה עם סיסמה' }).click();
-  await page.getByRole('textbox', { name: 'כתובת מייל' }).fill(email);
-  await page.getByLabel('סיסמה', { exact: true }).fill(password);
-  await page.getByRole('button', { name: /כניסה לחשבון/ }).click();
+  await siteAction(page, 'signin.switch').click();
+  await siteAction(page, 'signin.email').fill(email);
+  await siteAction(page, 'signin.password').fill(password);
+  await siteAction(page, 'signin.submit').click();
 }
 
 for (const profile of ['desktop', 'mobile-browser']) {
@@ -220,7 +222,7 @@ for (const profile of ['desktop', 'mobile-browser']) {
       const email = 'google.person@example.invalid';   // the address the fixture's Google round trip signs in
       const { context, page, problems } = await open(browser, profile, fixture);
       await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' }); await ready(page);
-      await page.getByRole('button', { name: 'המשך עם Google' }).click();
+      await provider(page, 'google').click();
       await page.waitForFunction(() => Object.keys(localStorage).some(k => /auth-token$/.test(k)), null, { timeout: 20000 });
       const userId = await storedUserId(page);
       assert.ok(userId); assert.equal(fixture.auth.users.get(email).password, null, 'no password yet');
@@ -231,9 +233,9 @@ for (const profile of ['desktop', 'mobile-browser']) {
       await page.getByRole('heading', { name: 'בדקו את המייל' }).waitFor({ timeout: 15000 });
       const unknown = await page.locator('.sod29-account-entry').innerText();
       assert.match(unknown, /אם קיים חשבון עם הכתובת/); assert.equal(fixture.auth.state.sent.length, 0, 'no mail, no account created');
-      await page.getByRole('button', { name: 'שליחה חוזרת או שינוי כתובת' }).click();
-      await page.getByRole('textbox', { name: 'כתובת מייל' }).fill(email);
-      await page.getByRole('button', { name: 'שלחו לי קישור לבחירת סיסמה' }).click();
+      await siteAction(page, 'signin.resend').click();
+      await siteAction(page, 'signin.email').fill(email);
+      await siteAction(page, 'signin.submit').click();
       await page.getByRole('heading', { name: 'בדקו את המייל' }).waitFor({ timeout: 15000 });
       const known = await page.locator('.sod29-account-entry').innerText();
       await shot(page, `${profile}-recovery-1-sent`);
@@ -257,7 +259,7 @@ for (const profile of ['desktop', 'mobile-browser']) {
       assert.equal(await storedUserId(tab), userId, 'password sign-in: same user_id');
       await signOutViaUi(tab);
       await tab.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' }); await ready(tab);
-      await tab.getByRole('button', { name: 'המשך עם Google' }).click();
+      await provider(tab, 'google').click();
       await tab.waitForFunction(() => Object.keys(localStorage).some(k => /auth-token$/.test(k)), null, { timeout: 20000 });
       assert.equal(await storedUserId(tab), userId, 'Google sign-in again: same user_id');
       assert.equal(fixture.auth.users.size, 1);
@@ -275,15 +277,15 @@ test('signed in with Google: "הגדרת סיסמה לאתר" in the account vie
     const email = 'google.person@example.invalid';
     const { context, page, problems } = await open(browser, 'mobile-browser', fixture);
     await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' }); await ready(page);
-    await page.getByRole('button', { name: 'המשך עם Google' }).click();
+    await provider(page, 'google').click();
     await page.waitForFunction(() => Object.keys(localStorage).some(k => /auth-token$/.test(k)), null, { timeout: 20000 });
     const userId = await storedUserId(page);
     await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' });
     await page.locator('[data-auth-state="signed-in"]').waitFor({ timeout: 20000 });
     await page.locator('[data-auth-action="set-password"]').click();
-    await page.getByLabel('סיסמה חדשה', { exact: true }).fill('site-password-from-google-1'); await page.getByLabel('אימות הסיסמה', { exact: true }).fill('site-password-from-google-1');
+    await siteAction(page, 'password.new').fill('site-password-from-google-1'); await siteAction(page, 'password.confirm').fill('site-password-from-google-1');
     await shot(page, 'set-password-signed-in-google');
-    await page.getByRole('button', { name: /שמירת הסיסמה/ }).click();
+    await siteAction(page, 'password.save').click();
     await page.getByText('הסיסמה נשמרה. מעכשיו אפשר להיכנס גם עם הסיסמה').waitFor({ timeout: 20000 });
     assert.equal(fixture.auth.state.sent.length, 0, 'no e-mail was needed'); assert.deepEqual(fixture.auth.state.passwordChanges, [userId]);
     await signOutViaUi(page);
@@ -292,7 +294,7 @@ test('signed in with Google: "הגדרת סיסמה לאתר" in the account vie
     assert.equal(await storedUserId(page), userId, 'password sign-in: same user_id');
     await signOutViaUi(page);
     await page.goto(fixture.origin + '/login', { waitUntil: 'domcontentloaded' }); await ready(page);
-    await page.getByRole('button', { name: 'המשך עם Google' }).click();
+    await provider(page, 'google').click();
     await page.waitForFunction(() => Object.keys(localStorage).some(k => /auth-token$/.test(k)), null, { timeout: 20000 });
     assert.equal(await storedUserId(page), userId, 'Google again: same user_id'); assert.equal(fixture.auth.users.size, 1);
     assert.deepEqual(problems.authDenied, []); assert.deepEqual(unexpected(problems), []);
@@ -317,8 +319,8 @@ test('account with a password: "forgot" after a wrong-password error carries the
     await tab.goto(fixture.auth.lastRecoveryLink(email), { waitUntil: 'domcontentloaded' });
     await chooseNewPassword(tab, 'old-password-123').catch(() => {});   // the same password is refused with a clear message
     await tab.getByText('זו אותה סיסמה שכבר מוגדרת בחשבון').waitFor({ timeout: 15000 });
-    await tab.getByLabel('סיסמה חדשה', { exact: true }).fill('replacement-pass-456'); await tab.getByLabel('אימות הסיסמה', { exact: true }).fill('replacement-pass-456');
-    await tab.getByRole('button', { name: /שמירת הסיסמה/ }).click(); await tab.getByRole('heading', { name: 'הסיסמה נשמרה' }).waitFor({ timeout: 15000 });
+    await siteAction(tab, 'password.new').fill('replacement-pass-456'); await siteAction(tab, 'password.confirm').fill('replacement-pass-456');
+    await siteAction(tab, 'password.save').click(); await tab.getByRole('heading', { name: 'הסיסמה נשמרה' }).waitFor({ timeout: 15000 });
     await signOutViaUi(tab);
     await passwordSignIn(tab, email, 'old-password-123');
     await tab.getByText('המייל או הסיסמה אינם נכונים').waitFor({ timeout: 15000 });
@@ -347,23 +349,23 @@ test('recovery failures each leave an action: expired link, another browser, mai
     await page.getByText('הקישור פג תוקף או שכבר נעשה בו שימוש').waitFor({ timeout: 30000 });
     assert.equal(new URL(page.url()).search, '', 'the error is removed from the address');
     await shot(page, 'recovery-failure-expired');
-    await page.getByRole('link', { name: 'בקשת קישור חדש לשחזור סיסמה' }).click();
+    await siteAction(page, 'signin.newlink').click();
     await page.getByRole('heading', { name: 'שחזור סיסמה' }).waitFor({ timeout: 20000 });
     // 2. A mail-server error while asking: a clear message and the other ways in, no dead end.
     fixture.auth.state.rejectNextSend = 500;
-    await page.getByRole('textbox', { name: 'כתובת מייל' }).fill(email);
-    await page.getByRole('button', { name: 'שלחו לי קישור לבחירת סיסמה' }).click();
+    await siteAction(page, 'signin.email').fill(email);
+    await siteAction(page, 'signin.submit').click();
     await page.getByText('השרת לא ענה כרגע').waitFor({ timeout: 15000 });
-    assert.ok(await page.getByRole('button', { name: 'המשך עם Google' }).isVisible()); assert.ok(await page.locator('[data-auth-action="reset-to-code"]').isVisible());
+    assert.ok(await provider(page, 'google').isVisible()); assert.ok(await page.locator('[data-auth-action="reset-to-code"]').isVisible());
     await shot(page, 'recovery-failure-server-error');
-    await page.getByRole('button', { name: 'שלחו לי קישור לבחירת סיסמה' }).click();   // the retry works once the server does
+    await siteAction(page, 'signin.submit').click();   // the retry works once the server does
     await page.getByRole('heading', { name: 'בדקו את המייל' }).waitFor({ timeout: 15000 });
     // 3. The link opened in another browser (no verifier there): guidance plus a new-link action.
     const link = fixture.auth.lastRecoveryLink(email);
     const other = await open(browser, 'desktop', fixture);
     await other.page.goto(link, { waitUntil: 'domcontentloaded' });
     await other.page.getByText(/הכניסה לא הושלמה/).waitFor({ timeout: 30000 });
-    assert.ok(await other.page.getByRole('link', { name: 'בקשת קישור חדש לשחזור סיסמה' }).isVisible()); assert.ok(await other.page.getByRole('link', { name: /חזרה לכניסה/ }).isVisible());
+    assert.ok(await siteAction(other.page, 'signin.newlink').isVisible()); assert.ok(await siteAction(other.page, 'signin.return').isVisible());
     assert.equal(await storedUserId(other.page), null, 'no session was created');
     await shot(other.page, 'recovery-failure-other-browser');
     assert.equal(fixture.auth.state.passwordChanges.length, 0, 'no password changed in any failure');

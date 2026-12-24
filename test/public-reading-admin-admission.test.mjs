@@ -1,8 +1,9 @@
+import "./live-locks-337.test.mjs"; // one live row closes an area everywhere (package 7)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { transform } from 'esbuild';
+import { build, transform } from 'esbuild';
 import { verifyReadingSession, readingSessionOptions } from '../src/lib/publicReadingAuthSession.js';
 import { publicReadingPath, publicReadingContinuation, publicReadingFeatureLock } from '../src/lib/publicReadingRelease2029.js';
 import { getPasswordRecovery, subscribePasswordRecovery, markPasswordRecovery, clearPasswordRecovery, resetPasswordRecoveryForTests } from '../src/lib/passwordRecovery.js';
@@ -121,7 +122,7 @@ async function featureState({admin=false,member=false,lock=null,authLoading=fals
  let source=read('src/lib/featureState.js').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
  const compiled=(await transform(source,{loader:'jsx',format:'cjs'})).code;
  const context={React:{},PUBLIC_READING_RELEASE:profile,publicReadingFeatureLock,useAuth:()=>({user:admin||member?{id:'verified'}:null,isAdmin:admin,loading:authLoading}),
-  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin||flag==='lock_heichal'},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),Set,JSON};
+  useState:()=>[{loading:policyLoading,lock,readKey:null,enabled:!profile||admin||flag==='lock_heichal'},()=>{}],useEffect:()=>{},useMemo:fn=>fn(),useSyncExternalStore:(_subscribe,read)=>read(),liveLocks:{flags:null,at:0},Set,JSON};
  vm.createContext(context);vm.runInContext(compiled+';globalThis.feature=useFeatureState;',context);
  return context.feature(flag,{requireFlag:true,readPublic:true});
 }
@@ -138,12 +139,16 @@ test('canonical Heichal gate admits the verified admin and requires explicit pub
 });
 
 const treeElements = node => !node ? [] : Array.isArray(node) ? node.flatMap(treeElements) : typeof node==='object' ? [node,...treeElements(node.props?.children)] : [];
+// The real access table (src/lib/actionAccess2029.js) compiled as the published build, so a screen here gets the answer it gets on the site.
+let table;const accessTable=()=>table??=(async()=>{const out=await build({entryPoints:['src/lib/actionAccess2029.js'],bundle:true,write:false,format:'esm',platform:'node',logLevel:'silent',
+ define:{'import.meta.env':JSON.stringify({VITE_PUBLIC_READING_RELEASE:'public-reading-20261101'}),__SOD_2029_BUILD__:'true',__SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__:'true'}});
+ return import('data:text/javascript;base64,'+Buffer.from(out.outputFiles[0].text).toString('base64'));})();
 async function screenHarness(path, expose, overrides={}) {
  const calls=[];
  const React={createElement:(type,props,...children)=>({type,props:{...props,children}}),Fragment:'fragment'};
  const policy=read('src/lib/publicReadingRelease2029.js').replaceAll('export ','').replace('import.meta.env?.VITE_PUBLIC_READING_RELEASE','\"public-reading-20261101\"');
  const actionsLocked=vm.runInNewContext(policy+';publicReadingActionsLocked;', {__SOD_2029_BUILD__:true});
- const context={React,PUBLIC_READING_RELEASE:true,publicReadingActionsLocked:actionsLocked,useAuth:()=>({isAdmin:false,user:null}),useEffect:()=>{},useMemo:fn=>fn(),useRef:initial=>({current:initial}),useState:initial=>[initial,()=>{}],use2029Palette:()=>({}),
+ const context={React,PUBLIC_READING_RELEASE:true,publicReadingActionsLocked:actionsLocked,actionAccess2029:(await accessTable()).actionAccess2029,useAuth:()=>({isAdmin:false,user:null}),useEffect:()=>{},useMemo:fn=>fn(),useRef:initial=>({current:initial}),useState:initial=>[initial,()=>{}],use2029Palette:()=>({}),
   useResearch:()=>({context:{subject:{id:'1820',type:'number',label:'1820'}},addToResearch:()=>calls.push('write'),saveItem:()=>calls.push('write')}),
   use2029Shell:()=>({openRaziel:()=>calls.push('model'),returnExact:()=>{},razielLocked:true}),
   useFeatureState:()=>({blocked:true}),supabase:{functions:{invoke:()=>calls.push('invoke')}},getVisitorId:()=>calls.push('visitor'),
@@ -173,12 +178,17 @@ test('Heichal public view rejects direct action handlers before model, telemetry
 // The Book save is the ONE personal-save hook (usePersonalSave2029). Its own lock-before-write behavior is proven against the real runtime in test/personal-save-indicator-2029.test.mjs;
 // here the page must hand it the policy lock exactly, and the stub honors that lock the way the hook does (no write when locked).
 const saveHookStub=(seen,writes)=>({usePersonalSave2029:(item,options)=>{seen.push(options);return {phase:'idle',busy:false,notice:'',reclaim:0,fix:false,save:()=>{if(!options?.locked)writes.push(item);}};}});
-test('Book save stays disabled for public/member, including direct handler invocation',async()=>{
- const seen=[],writes=[];
- const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction',saveHookStub(seen,writes));
- const nodes=treeElements(h.render({item:{id:'book'}}));
- const button=nodes.find(n=>n.type==='button');assert.equal(button.props.disabled,true);button.props.onClick();assert.equal(writes.length,0);
- assert.equal(seen.at(-1).locked,true);
+// ZURIEL 23.12.2026 (53c696ac, decision 2): saving a book is open to every signed-in member. A guest's press reaches the sign-in of the one save hook and writes nothing.
+test('Book save writes for a verified member only; a guest and an unconfirmed account write nothing',async()=>{
+ for(const [auth,writesExpected,disabled] of [
+  [{isAdmin:false,user:null},0,false],[{isAdmin:true,user:null},0,false],[{isAdmin:false,user:{id:'m'},verified:false},0,false],
+  [{isAdmin:false,user:{id:'m'},verified:true,loading:true},0,true],[{isAdmin:false,user:{id:'m'},verified:true},1,false]]){
+  const seen=[],writes=[];
+  const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction',{useAuth:()=>auth,...saveHookStub(seen,writes)});
+  const button=treeElements(h.render({item:{id:'book'}})).find(n=>n.type==='button');
+  assert.equal(button.props.disabled,disabled,JSON.stringify(auth));button.props.onClick();assert.equal(writes.length,writesExpected,JSON.stringify(auth));
+  assert.equal(seen.at(-1).locked,!writesExpected);
+ }
 });
 
 test('ELS public view is the Classic mode only; the administrator keeps every mode',async()=>{
@@ -204,7 +214,7 @@ test('ELS page keeps the level decided for an account while that same account is
 });
 
 test('admin Book save uses the existing explicit operation and ELS operational surface',async()=>{
- const auth={useAuth:()=>({isAdmin:true,user:{id:'verified-admin'}})};
+ const auth={useAuth:()=>({isAdmin:true,user:{id:'verified-admin'},verified:true})};
  const seen=[],writes=[];
  const h=await screenHarness('src/pages/Books2029Page.jsx','SaveBookItemAction',{...auth,...saveHookStub(seen,writes)});
  const button=treeElements(h.render({item:{id:'book'}})).find(n=>n.type==='button');
@@ -217,7 +227,7 @@ test('admin Book save uses the existing explicit operation and ELS operational s
 test('role revoke/regrant cannot reuse cached flags before the fresh policy read',async()=>{
  let state, effect, cleanup, reads=[];
  const context={React:{},useState:initial=>{state??=initial;return[state,value=>{state=value;}];},
-  useEffect:fn=>{effect=fn;},useMemo:fn=>fn(),useAuth:()=>({}),PUBLIC_READING_RELEASE:true,publicReadingFeatureLock,
+  useEffect:fn=>{effect=fn;},useMemo:fn=>fn(),useSyncExternalStore:(_subscribe,read)=>read(),liveLocks:{flags:null,at:0},useAuth:()=>({}),PUBLIC_READING_RELEASE:true,publicReadingFeatureLock,
   getSiteFlags:()=>new Promise(resolve=>reads.push(resolve)),Set,JSON};
  let source=read('src/lib/featureState.js').replace(/^import .*;\n/gm,'').replace(/import\.meta\.env(?:\?\.|\.)[A-Z0-9_]+/g,'"false"').replaceAll('export default ','').replaceAll('export ','');
  vm.createContext(context);vm.runInContext((await transform(source,{loader:'jsx',format:'cjs'})).code+';globalThis.reader=useSiteFlag;',context);

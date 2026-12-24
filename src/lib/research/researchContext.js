@@ -75,8 +75,23 @@ function normalizeSelection(value) {
   return Object.values(out).some((item) => item != null && item !== "") ? out : null;
 }
 
+// The parts of a station that are kept by reference only: its fixed key, and how the reader came to it.
+// Neutral short refs; a display text or a bare position is not a key. A step without them keeps its exact older shape.
+const neutralRef = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value);
+
+function stationFields({ station_key, transition, tree_edge, representation }) {
+  const parts = isObject(representation)
+    ? Object.entries(representation).filter((pair) => pair.every(neutralRef)).slice(0, 8) : [];
+  return {
+    ...(neutralRef(station_key) && !/^\d+$/.test(station_key) && { station_key }),
+    ...(neutralRef(transition) && { transition }),
+    ...(neutralRef(tree_edge) && { tree_edge }),
+    ...(parts.length ? { representation: Object.fromEntries(parts) } : neutralRef(representation) && { representation }),
+  };
+}
+
 // A pending step is a bounded navigation snapshot in the existing Context.
-// It carries neither authorization nor recursively nested Journey history.
+// It carries neither authorization nor recursively nested Journey history, nor the reader's language.
 export function normalizeResearchPathStep(value) {
   if (!isObject(value)) return null;
   const subject = normalizeSubject(value.context?.subject || {
@@ -95,12 +110,12 @@ export function normalizeResearchPathStep(value) {
     locator: cleanString(value.locator || context.selection?.locator),
     selection: normalizeSelection(value.selection || context.selection),
     reason: cleanString(value.reason),
+    ...stationFields(value),
     context: {
       subject,
       selection: normalizeSelection(context.selection),
       lens: cleanString(context.lens),
       dimensions: normalizeDimensions(context.dimensions),
-      locale: cleanString(context.locale),
     },
   };
 }

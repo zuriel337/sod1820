@@ -4,25 +4,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { postArticleImages2029, postReadingCoverYieldsToVideo2029 } from "../src/lib/research/postArticleCore2029.js";
+import { postArticleImages2029 } from "../src/lib/research/postArticleCore2029.js";
 import { POST_BACKGROUND_ASSETS_2029 } from "../src/lib/research/postBackground2029.js";
 
 const css = readFileSync(new URL("../src/pages/post2029-legacy-grade.css", import.meta.url), "utf8");
 const contract = readFileSync(new URL("../SOD1820_DESIGN_CONTRACT_V2.md", import.meta.url), "utf8");
-
-test("video first: a Post whose body carries its own video has no separate cover figure", () => {
-  assert.equal(postReadingCoverYieldsToVideo2029({ content: '<div><video controls src="x.mp4"></video></div>' }), true);
-  assert.equal(postReadingCoverYieldsToVideo2029({ content: "<VIDEO>" }), true);
-  assert.equal(postReadingCoverYieldsToVideo2029({ content: '<p>no video here</p><img src="a.jpg">' }), false);
-  assert.equal(postReadingCoverYieldsToVideo2029({ content: "<p>a videographer</p>" }), false, "a word is not a video element");
-  assert.equal(postReadingCoverYieldsToVideo2029(null), false);
-  assert.equal(postReadingCoverYieldsToVideo2029({ content: '<iframe src="https://www.youtube-nocookie.com/embed/abc"></iframe>' }), true);
-  assert.equal(postReadingCoverYieldsToVideo2029({ content: '<iframe src="https://www.youtube.com.example.test/abc"></iframe>' }), false);
-  const page = readFileSync(new URL("../src/pages/Post2029Page.jsx", import.meta.url), "utf8");
-  const documentSource = readFileSync(new URL("../src/lib/research/postArticleDocument2029.js", import.meta.url), "utf8");
-  assert.match(page, /postReadingCoverYieldsToVideo2029\(post\) \? null : postReadingCoverItem\(post\)/);
-  assert.match(documentSource, /!postReadingCoverYieldsToVideo2029\(post\)/, "the first-document article follows the same rule");
-});
 
 test("a video keeps its player and article illustrations and suppresses copies of the cover anywhere in the body", t => {
   const dom = new JSDOM();

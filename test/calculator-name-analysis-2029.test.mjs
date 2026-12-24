@@ -181,7 +181,7 @@ test("public worker admits ONLY the name-reading request shape on ai-analyze; ev
 test("transport: name-reading path is window-bound, budgeted, key-or-verified-token only; no other function is opened; ai-analyze stays in the admin set", () => {
   const worker = read("public-reading-deploy/transport.js");
   assert.match(worker, /url\.pathname === "\/functions\/v1\/ai-analyze" && req\.method === "POST"/);
-  assert.match(worker, /if \(!isPublicNameReadingBody\(body\)\) return adminFetch\(req, event\)/);
+  assert.match(worker, /if \(!isPublicNameReadingBody\(body\) && !isPublicNumberReadingBody\(body\)\) return adminFetch\(req, event\)/);
   assert.match(worker, /publicSiteWindow\(event\) \|\| !withinWindowBudget\(nameReadingWindows, event\.clientId, 12\)/);
   assert.match(worker, /Authorization: "Bearer " \+ \(uid \? token : key\)/);
   assert.match(worker, /const adminFunctions = new Set\(\["ai-analyze", "research-run"/, "the general admin set is unchanged");

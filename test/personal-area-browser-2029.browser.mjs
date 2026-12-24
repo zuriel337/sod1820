@@ -9,6 +9,7 @@ import { createRequire } from "node:module";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { startFixture, dist } from "./helpers/authBrowserFixture.mjs";
+import { siteAction } from "../scripts/lib/pageActions2029.mjs";
 
 const req = createRequire(import.meta.url);
 let pw; for (const name of ["playwright", "@playwright/test"]) { try { pw = req(name); break; } catch { /* optional tooling */ } }
@@ -23,11 +24,11 @@ async function openPanel(page) { await opener(page).click(); await page.locator(
 const panelText = page => page.locator('[data-panel-kind="workspace"]').innerText();
 async function signInWithCode(page, fixture, email) {
   await page.goto(fixture.origin + "/login", { waitUntil: "domcontentloaded" }); await ready(page);
-  await page.getByRole("textbox", { name: "כתובת מייל" }).fill(email);
-  await page.getByRole("button", { name: "שלחו לי קוד כניסה" }).click();
-  await page.getByRole("textbox", { name: "קוד כניסה מהמייל" }).waitFor({ timeout: 15000 });
-  await page.getByRole("textbox", { name: "קוד כניסה מהמייל" }).fill(fixture.auth.lastCode(email));
-  await page.getByRole("button", { name: /כניסה לחשבון/ }).click();
+  await siteAction(page, 'signin.email').fill(email);
+  await siteAction(page, 'signin.submit').click();
+  await siteAction(page, 'signin.code').waitFor({ timeout: 15000 });
+  await siteAction(page, 'signin.code').fill(fixture.auth.lastCode(email));
+  await siteAction(page, 'signin.submit').click();
   await page.waitForFunction(() => Object.keys(localStorage).some(k => /auth-token$/.test(k)), null, { timeout: 20000 });
 }
 const overflow = page => page.evaluate(() => { const p = document.querySelector('[data-panel-kind="workspace"]'); const body = p.querySelector(".pa29") || p; return { panel: p.scrollWidth - p.clientWidth, body: body.scrollWidth - body.clientWidth, docX: document.documentElement.scrollWidth - innerWidth }; });
@@ -47,7 +48,7 @@ for (const width of [320, 390]) test(`[${width}] keyboard clearance preserves ma
     const page = await context.newPage(); const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await page.goto(fixture.origin + "/login", { waitUntil: "domcontentloaded" }); await ready(page);
-    await page.getByRole("textbox", { name: "כתובת מייל" }).fill(A);
+    await siteAction(page, 'signin.email').fill(A);
     const result = await page.evaluate(async () => {
       const field = document.activeElement;
       const dock = document.querySelector(".sod29-command-island");
@@ -138,7 +139,7 @@ for (const [name, options] of Object.entries(PROFILES)) {
       await page.reload({ waitUntil: "domcontentloaded" }); await ready(page); await page.waitForTimeout(1500); await openPanel(page);
       assert.match(await panelText(page), new RegExp(A.replace(/\./g, "\\.")), "after a refresh the same account");
       // 6. sign out
-      await page.locator('[data-panel-kind="workspace"]').getByRole("button", { name: "התנתקות" }).click(); await page.waitForTimeout(1500);
+      await siteAction(page.locator('[data-panel-kind="workspace"]'), 'account.leave').click(); await page.waitForTimeout(1500);
       assert.equal(await page.evaluate(() => Object.keys(localStorage).some(k => /auth-token$/.test(k))), false, "the session is gone");
       if (!(await page.locator('[data-panel-kind="workspace"]').count())) await openPanel(page);
       assert.doesNotMatch(await panelText(page), /example\.invalid/); assert.equal(await page.locator('[data-personal-area="2029"]').getAttribute("data-signed-in"), "false");
@@ -167,8 +168,8 @@ test("password screens (when present): the save button is never behind the botto
     await page.goto(fixture.origin + "/", { waitUntil: "domcontentloaded" }); await ready(page); await page.waitForTimeout(1500); await openPanel(page);
     const toggle = page.locator('[data-auth-action="set-password"]');
     if (!(await toggle.count())) return;   // the password screens ship in another change; this part runs once they are present
-    await toggle.click(); await page.getByLabel("סיסמה חדשה", { exact: true }).fill("a-long-enough-password");
-    await page.getByLabel("אימות הסיסמה", { exact: true }).fill("a-long-enough-password");
+    await toggle.click(); await siteAction(page, 'password.new').fill("a-long-enough-password");
+    await siteAction(page, 'password.confirm').fill("a-long-enough-password");
     const covered = await page.evaluate(() => { const button = [...document.querySelectorAll("button[type=submit]")].find(item => /שמירת הסיסמה/.test(item.textContent)); button.focus(); const box = button.getBoundingClientRect(); const top = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2); return { covered: !(top === button || button.contains(top)), bottom: Math.round(box.bottom), inView: box.top >= 0 && box.bottom <= innerHeight }; });
     assert.deepEqual({ covered: covered.covered, inView: covered.inView }, { covered: false, inView: true });
     const keyboard = await page.evaluate(async () => { document.querySelector('input[autocomplete="new-password"]').focus(); window.__vvh = innerHeight - 320; window.visualViewport.dispatchEvent(new Event("resize")); await new Promise(resolve => setTimeout(resolve, 400)); return { class: document.documentElement.classList.contains("sod29-kbd-open"), dock: getComputedStyle(document.querySelector(".sod29-command-island")).display }; });

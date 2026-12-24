@@ -22,12 +22,6 @@ const ShareMore2029 = React.lazy(() => import("./ShareMore2029.jsx"));
 // owners only: the frame's actions/tools/search/workspace openers, the existing ShareActions and installOffer2029.
 // No new bar, personal centre, install system or store. Order: here → tools & search → personal → the app (wide) → share.
 
-// REVIEW ONLY (isolated branch, until ZURIEL picks the standard): the three visual candidates can be compared by setting
-// localStorage "sod2029:royal-candidate-review" to palace | grid | glass. The default is the recommended candidate. This
-// switch is removed before merge; it changes presentation only.
-const REVIEW_KEY = "sod2029:royal-candidate-review";
-const reviewCandidate = () => { try { const v = localStorage.getItem(REVIEW_KEY); return ["palace", "grid", "glass"].includes(v) ? v : "palace"; } catch { return "palace"; } };
-
 const getServerKind = () => null;
 // Shown whenever the device can really install, and only then: the browser's own offer (it opens the browser's window), the real
 // steps of this browser's menu (iPhone/iPad, Android without an offer, Samsung Internet, Firefox for Android, Chrome/Edge/Safari on a
@@ -106,7 +100,6 @@ export default function MorePanel2029({ royal = false, onPalace, railPinned, onP
       photo = findingCardUrl({kind:"calc",expression:params.get("w"),method:params.get("method"),value:params.get("result")})+"&format=square";
     }
   }
-  const [candidate] = useState(reviewCandidate);
   const adminDestinations = adminOpenClosedDestinations(isAdmin);
   const hasAdminHeichal = adminDestinations.some(item => item.id === "heichal");
   const heichal = useFeatureState("lock_heichal", { requireFlag: true, active: !shareOnly && (PUBLIC_READING_RELEASE || hasAdminHeichal), readPublic: true });
@@ -116,7 +109,7 @@ export default function MorePanel2029({ royal = false, onPalace, railPinned, onP
   // diamond rule, the shared royal rows, royal-blue primary actions — and one ShareActions in its royal presentation.
   const heading = (id, text) => <h3 id={id} className="pa29-h is-centered"><span className="r29-rule" aria-hidden="true">◆</span>{text}<span className="r29-rule" aria-hidden="true">◆</span></h3>;
   if(palaceOnly)return <div className="sod29-more pa29 r29"><MyPalace2029 railPinned={railPinned} onPinRail={onPinRail} /></div>;
-  return <div className="sod29-more pa29 r29" data-more-panel={shareOnly ? "share" : "full"} data-royal-candidate={candidate} data-r29-kind="site">
+  return <div className="sod29-more pa29 r29" data-more-panel={shareOnly ? "share" : "full"} data-r29-kind="site">
     {!shareOnly ? <>
       {context ? <p className="sod29-more-context"><small>ההקשר לפעולות</small><strong dir="auto">{context}</strong></p> : null}
       <section className="pa29-group" data-more-section="main" aria-labelledby="sod29-more-tools">

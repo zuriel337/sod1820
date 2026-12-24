@@ -121,7 +121,7 @@ await build({ entryPoints: ["src/components/experience2029/MorePanel2029.jsx"], 
     name: "resolved-feature-state-fixture",
     setup(plugin) {
       plugin.onResolve({ filter: /featureState\.js$/ }, () => ({ path: "feature-state", namespace: "fixture" }));
-      plugin.onLoad({ filter: /feature-state/, namespace: "fixture" }, () => ({ contents: "export const useFeatureState = () => ({ loading: false, allowed: true, publicState: 'closed' }); export const useSiteFlag = useFeatureState; export const resolveFeatureState = useFeatureState;" }));
+      plugin.onLoad({ filter: /feature-state/, namespace: "fixture" }, () => ({ contents: "export const learnSiteFlags = () => {}; export const useFeatureState = () => ({ loading: false, allowed: true, publicState: 'closed' }); export const useSiteFlag = useFeatureState; export const useLiveLocks = () => null; export const resolveFeatureState = useFeatureState;" }));
     },
   }] });
 const { default: MorePanel2029 } = await import(pathToFileURL(royalOut));
@@ -148,7 +148,7 @@ test("More panel (Design V2 §14, 19.11.2026): the Personal Area's royal rows un
   assert.match(html, /class="pa29-h is-centered"/, "section headings are centered (§14.3)");
   assert.match(html, /ההקשר לפעולות/);
   assert.doesNotMatch(html, /data-more-section="install"/, "server/desktop: no install tile is promised");
-  assert.match(html, /data-royal-candidate="palace"/, "the recommended candidate is the default");
+  assert.doesNotMatch(html, /data-royal-candidate/, "the review switch between tile designs is gone");
   for (const row of html.match(/<button[^>]*pa29-card[^>]*>/g)) { assert.match(row, /type="button"/); assert.match(row, /aria-describedby="/, "the hint is part of the accessible description"); }
   const shareOnly = renderToStaticMarkup(inRouter(React.createElement(MorePanel2029, { shareOnly: true, share: { href: "https://sod1820.co.il/", type: "page", title: "x", surface: "home" } })));
   assert.doesNotMatch(shareOnly, /sod29-royal-tile|pa29-card/); assert.match(shareOnly, /data-more-panel="share"/);

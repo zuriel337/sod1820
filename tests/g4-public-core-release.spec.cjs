@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { installStorageEgressGuard } = require('./playwright-storage-egress-guard.cjs');
-const { expectCalculatorWindow, openNumberWindow, frameAction } = require('./fixtures/palace-number-window.cjs');
+const { expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction, siteAction } = require('./fixtures/palace-number-window.cjs');
 
 const BASE = 'http://127.0.0.1:4173';
 const CLOSED_FLAGS = [
@@ -150,17 +150,9 @@ test('Number navigation requires an explicit value and opens its same full page 
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
-    await expect(search).toBeVisible();
-    await expect(search.getByRole('textbox', { name: 'חיפוש' })).toHaveValue('');
-    await expect(page.locator('[data-number-core-root]')).toHaveCount(0);
-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('1820');
-    await search.getByRole('button', { name: 'בדוק', exact: true }).click();
-    // ZURIEL 22.12.2026: a number opens the one calculator window on its leading exact expression; the Number window is one press inside it.
-    await expectCalculatorWindow(page, { value: 1820 });
-    const drawer = await openNumberWindow(page);
+    // ZURIEL 23.12.2026: "דף המספר" is out of the menu until the page is finished; a number is typed through גימטריה in the bottom bar.
+    await expect(page.getByRole('button', { name: 'דף המספר', exact: true })).toHaveCount(0);
+    const drawer = await openNumberFromBar(page, 1820);
     await expect(drawer.locator('[data-number-core-root="1820"]')).toBeVisible({ timeout: 30_000 });
     await drawer.getByRole('button', { name: 'פתח דף מלא ↗', exact: true }).click();
     await expect(page).toHaveURL(/\/2029\/number\/1820$/);
@@ -181,13 +173,7 @@ test('site search stays separate and a phrase in the Number drawer opens its cal
     await expect(siteSearch.getByRole('combobox', { name: 'מה מחפשים?' })).toBeVisible();
     await expect(siteSearch.locator('.sod29-number-drawer2029')).toHaveCount(0);
     await page.keyboard.press('Escape');
-    if (width < 720) await page.getByRole('button', { name: 'פתח ניווט' }).click();
-    await page.getByRole('button', { name: 'דף המספר', exact: true }).click();
-    const search = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
-    await search.getByRole('textbox', { name: 'חיפוש' }).fill('שלום');
-    await search.getByRole('button', { name: 'בדוק' }).click();
-    await expectCalculatorWindow(page, { value: 376, expression: 'שלום' });
-    const drawer = await openNumberWindow(page);
+    const drawer = await openNumberFromBar(page, 'שלום');
     await expect(drawer.locator('.sod29-number-core2029-root b')).toHaveText('376', { timeout: 30_000 });
     await drawer.getByRole('button', { name: 'פתח דף מלא ↗' }).click();
     const focusedNumber = `${BASE}/2029/number/376?focus=${encodeURIComponent('שלום')}&method=${encodeURIComponent('רגיל')}`;
@@ -244,17 +230,19 @@ test('posts, ELS, calculator and Number are reachable on mobile', async ({ page 
   await page.goto(`${BASE}/2029/posts`, { waitUntil: 'domcontentloaded' });
   await expect(page.locator('[data-experience-surface="posts-index"]')).toBeVisible();
   await page.goto(`${BASE}/els`, { waitUntil: 'domcontentloaded' });
+  // The reading modes are one action, els.mode; data-els-matrix-profile says which.
+  const mode = async (profile) => (await siteAction(page, 'els.mode')).and(page.locator(`[data-els-matrix-profile="${profile}"]`));
   // ZURIEL 6.11: ELS opens in Research for everyone. The existing local query is there at once and the story entry of
   // Guided does not appear by default; Guided stays reachable by explicit request, still with no invented result/matrix.
-  await expect(page.getByRole('button', { name: 'מחקר', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await mode('research')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#els29-query input').first()).toBeVisible();
   await expect(page.getByRole('textbox', { name: 'הסיפור לגילוי מודרך', exact: true })).toHaveCount(0);
   // Guided discovery is hidden for everyone until the AI is connected: no switch entry and no direct URL.
-  await expect(page.getByRole('button', { name: 'גילוי מודרך', exact: true })).toHaveCount(0);
+  await expect(await mode('guided')).toHaveCount(0);
   await page.goto(`${BASE}/els?mode=guided`, { waitUntil: 'domcontentloaded' });
-  await expect(page.getByRole('button', { name: 'מחקר', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(await mode('research')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('textbox', { name: 'הסיפור לגילוי מודרך', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'קלאסי', exact: true }).click();
+  await (await mode('classic')).click();
   await expect(page.locator('[data-els-native-classic="v4"]')).toBeVisible();
   await expect(page.locator('#els29-query input').first()).toBeVisible();
   await expect(page.locator('[data-els-2029-surface="v1"]')).toBeVisible();
@@ -417,6 +405,10 @@ test('Heichal and the other unopened areas stay closed', async ({ page }) => {
       await expect(page.locator('.sod29-command-island')).toBeVisible();
     } else await expect(page.locator('.mlock'), route).toBeVisible();
   }
+  // and no menu, bar or footer leads to the closed hall
+  await page.goto(`${BASE}/2029`, { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('footer a[href]').first()).toBeAttached();
+  await expect(page.locator('a[href="/heichal"], a[href="/היכל"]')).toHaveCount(0);
   expect(privateReads).toEqual([]);
 });
 

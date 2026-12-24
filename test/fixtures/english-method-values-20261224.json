@@ -1,0 +1,30 @@
+{
+  "source": "Live registered functions fn_en_ordinal, fn_en_full_reduction, fn_en_reverse_ordinal, fn_en_reverse_reduction (project linswmnnkjxvweumprav), read-only, 24.12.2026",
+  "methods": ["en_ordinal", "en_full_reduction", "en_reverse_ordinal", "en_reverse_reduction"],
+  "functionMd5": {
+    "fn_en_ordinal": "65503f7c46d39f00f9095e6fc97bca21",
+    "fn_en_full_reduction": "53a7e0b955ddc274b5c300023f72b84b",
+    "fn_en_reverse_ordinal": "e129d2b4b6a47f051b9b47a245d7fad1",
+    "fn_en_reverse_reduction": "b5afad7804c6b7f394e5747eb7e6338d",
+    "fn_dispatch_method": "0fe84176047d7a445118ac1cd2205d12",
+    "fn_method_value": "d49ac2c890c4be0454c911d535a6fe5e",
+    "fn_method_profile": "2ab8786377e29bd6db842f61729ee778",
+    "fn_method_is_executable": "eab107784c1f2650b3750555726ad5c6",
+    "fn_method_is_engine_verified": "b898799cf4084115fa4997fb2509145f",
+    "fn_method_is_scannable": "ee751ae116f59eacc46c480506d6cb5a"
+  },
+  "values": {"1820":[0,0,0,0],"":[0,0,0,0],"I":[9,9,18,9],"R":[18,9,9,9],"a":[1,1,26,8],"z":[26,8,1,1],"good":[41,23,67,13],"\u017fon":[29,11,25,7],"don't":[53,17,55,19],"glory":[77,32,58,22],"slave":[59,14,76,31],"Secret":[70,25,92,38],"priest":[87,33,75,39],"throne":[80,35,82,28],"\u212aing":[41,23,67,22],"promise":[95,41,94,40],"NEW WORD":[102,39,87,33],"\u0130stanbul":[98,26,118,55],"Ｇｏｄ":[0,0,0,0],"Hello World":[124,52,146,47],"Naïve café":[52,25,137,38],"Привет":[0,0,0,0],"צוריאל":[0,0,0,0],"Jerusalem 1820":[104,32,139,58],"abc צוריאל":[6,6,75,21],"  God  is   one! ":[88,43,128,38],"Müller-Straße 7":[123,42,147,66],"Messiah son of David":[183,75,276,96],"ABCDEFGHIJKLMNOPQRSTUVWXYZ":[351,126,351,126],"abcdefghijklmnopqrstuvwxyz":[351,126,351,126]},
+  "communityRegistry": {
+    "רגיל": ["רגיל", "חיבור ערכי האותיות"],
+    "מילוי": ["מילוי", "ערך שֵם האות המלא"],
+    "מסתתר": ["מסתתר", "הפרשים בין אותיות"],
+    "גדול": ["גדול", "סופיות 500–900"]
+  },
+  "reverseReductionConflict": {
+    "letters": "abcdefghijklmnopqrstuvwxyz",
+    "reverseOrdinal": [26,25,24,23,22,21,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1],
+    "registered": [8,7,6,5,4,3,2,1,9,8,7,6,5,4,3,2,1,9,8,7,6,5,4,3,2,1],
+    "oldScanner": [9,8,7,6,5,4,3,2,1,9,8,7,6,5,4,3,2,1,9,8,7,6,5,4,3,2],
+    "storedBridges": { "good": 17, "promise": 29 }
+  }
+}

@@ -90,7 +90,7 @@ test('public/member reading denies private operations and IO while preserving lo
     });
     assert.equal(f.latest.context.returnTo.href, '/old-post?p=1#source');
     for (const operation of ['saveCurrentResearchPath', 'resumeResearchPath', 'forkResearchPath']) {
-      let result; await act(async () => { result = await f.latest[operation](); }); assert.equal(result.error, 'feature_locked', operation);
+      let result; await act(async () => { result = await f.latest[operation](); }); assert.equal(result.error, auth.loading || !auth.user ? 'authentication_required' : 'feature_locked', operation);
     }
     assert.equal(f.latest.syncStatus, 'local_only'); assert.equal(f.latest.syncPending, 0);
     assert.deepEqual(f.listeners, []); assert.deepEqual(f.calls, []);
@@ -123,6 +123,44 @@ test('verified admin reads existing research on login but only explicit actions 
   assert.equal(f.latest.saved.length, 0); assert.equal(f.latest.context, null);
   assert.equal(f.renders.some(x => x.uid === 'B' && x.ids.includes('A-save')), false);
   await act(async () => { root.unmount(); });
+});
+
+// Package 7b (ZURIEL 23.12.2026, 53c696ac decision 2): a signed-in member adds to research, pins and keeps collections from any page, through the same runtime as a save.
+test('a signed-in member adds to research from a reading page; opening the page alone still touches nothing', async () => {
+  const book = { id: 'book:zohar', ref: 'zohar', type: 'book', title: 'ספר הזוהר' };
+  for (const pathname of ['/2029/books/zohar', '/post/358', '/world']) {
+    const f = fixture({ user: { id: 'M' }, isAdmin: false, verified: true, loading: false }); f.location = { pathname, search: '', hash: '' };
+    let root; await act(async () => { root = Renderer.create(tree()); });
+    assert.deepEqual(passive(f), [], pathname + ': nothing is written by opening the page');
+    let collection;
+    await act(async () => {
+      assert.equal(f.latest.addToResearch(book), true, pathname);
+      assert.equal(f.latest.togglePin(book), true, pathname);
+      collection = f.latest.addCollection('גאולה');
+    });
+    assert.ok(collection, pathname);
+    for (let i = 0; i < 10 && f.latest.syncPending; i++) await act(async () => { await f.latest.retryResearchSync(); });
+    const cloud = f.clouds.get('M');
+    assert.deepEqual([cloud.cart.map(x => x.id), cloud.pinned.map(x => x.id), cloud.collections.map(x => x.name)], [['book:zohar'], ['book:zohar'], ['גאולה']], pathname + ': the server holds it');
+    for (const operation of ['saveCurrentResearchPath', 'resumeResearchPath', 'forkResearchPath']) {
+      let result; await act(async () => { result = await f.latest[operation](); }); assert.notEqual(result.ok, true, 'nothing was chosen, so nothing is saved: ' + operation); assert.notEqual(result.error, 'feature_locked', 'the path is open to its owner: ' + operation);
+    }
+    await act(async () => { root.unmount(); });
+  }
+});
+
+test('a guest, an unverified account and an account still loading cannot add, pin or keep a collection', async () => {
+  const item = { id: 'no', type: 'number' };
+  for (const auth of [{ user: null, isAdmin: false, loading: false }, { user: { id: 'A' }, isAdmin: false, verified: false, loading: false }, { user: { id: 'A' }, isAdmin: false, verified: true, loading: true }]) {
+    const f = fixture(auth); f.location = { pathname: '/2029/books', search: '', hash: '' };
+    let root; await act(async () => { root = Renderer.create(tree()); });
+    await act(async () => {
+      assert.equal(f.latest.addToResearch(item), false); assert.equal(f.latest.togglePin(item), false);
+      assert.equal(f.latest.addCollection('x'), null); assert.equal(f.latest.assignCollection('no', 'c1'), false);
+    });
+    assert.deepEqual(f.calls, []); assert.equal(f.latest.syncPending, 0);
+    await act(async () => { root.unmount(); });
+  }
 });
 
 test('same-account permission revalidation preserves context, denies stale actions and ignores late path results', async () => {

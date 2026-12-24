@@ -17,7 +17,7 @@ const lock=readFileSync(new URL('../src/lib/featureState.js',import.meta.url),'u
 // Execute the real canonical resolver and hook without rendering unrelated JSX.
 const resolver=lock.slice(lock.indexOf('export function resolveFeatureState'),lock.indexOf('// canonical hook')).replace('export function','function');
 const hook=lock.slice(lock.indexOf('export function useFeatureState')).replace('export function','function');
-const apply=lock.slice(lock.indexOf('function applyPreviewFeatureState'),lock.indexOf('// hook בסיסי'));
+const apply=lock.slice(lock.indexOf('function applyPreviewFeatureState'),lock.indexOf('// Package 7. An area'));
 // This file pins the Preview ceiling of a build that is NOT the public reading release (the release build has its own contracts:
 // public-reading-admin-admission.test.mjs and public-release-feature-state-2029.test.mjs). The hook reads the release
 // switch and the release policy, so the sandbox states both explicitly instead of leaving them undefined.
@@ -26,7 +26,7 @@ function state(flag,{restricted=true,admin=false,user=null,enabled=false,loading
   PUBLIC_READING_RELEASE:false,publicReadingFeatureLock:()=>({enabled:true,mode:'all',message:''}),
   flag,publicFramePreview:restricted,unlockedPreview:true,LIFE_JOURNEY_PREVIEW_OPEN:true,
   previewAdminOnly:new Set(['lock_els','lock_life_journey','lock_raziel_site']),DEFAULT_MSG:'closed',
-  useAuth:()=>({user,isAdmin:admin,loading:authLoading}),useMemo:fn=>fn(),
+  useAuth:()=>({user,isAdmin:admin,loading:authLoading}),useMemo:fn=>fn(),useLiveLocks:()=>null,
   useSiteFlag:()=>({loading,lock:{enabled,mode:'all'}}),
  });
 }

@@ -71,7 +71,7 @@ function ElsActiveContext({ research, context }) {
   };
   return <div className="els29-active-context" data-els-active-context>
     <details>
-      <summary ref={summaryRef}>{active ? "הקשר מחקר פעיל" : "ללא הקשר מחקר פעיל"}</summary>
+      <summary data-action-id="els.context" ref={summaryRef}>{active ? "הקשר מחקר פעיל" : "ללא הקשר מחקר פעיל"}</summary>
       <div className="els29-active-context-body">
         {active ? <>
           {context.subject ? <p>נושא המחקר: <bdi>{razielSubjectLabel(context.subject)}</bdi></p> : null}
@@ -83,9 +83,9 @@ function ElsActiveContext({ research, context }) {
           {confirming ? <div className="els29-context-confirm" role="group" aria-label="אישור ניקוי הקשר">
             <p>לנתק את הנושא, הבחירה והמסלול הפעיל? המטריצה, התוצאות והשיחות השמורות לא יימחקו. סריקות פעילות ימשיכו.</p>
             {pendingSteps > 0 ? <p role="alert">במסלול יש <bdi>{pendingSteps}</bdi> צעדים שעדיין לא נשמרו. ניקוי ההקשר יסיר אותם מהמסלול הפעיל.</p> : null}
-            <div><button className="sod29-action" type="button" onClick={() => { setPendingReset(null); summaryRef.current?.focus(); }}>השאר את ההקשר</button>
-              <button className="sod29-action" type="button" onClick={clear}>כן, נקה הקשר</button></div>
-          </div> : <button className="sod29-action" type="button" disabled={!research.clearResearchContext}
+            <div><button data-action-id="els.keep" className="sod29-action" type="button" onClick={() => { setPendingReset(null); summaryRef.current?.focus(); }}>השאר את ההקשר</button>
+              <button data-action-id="els.confirm" className="sod29-action" type="button" onClick={clear}>כן, נקה הקשר</button></div>
+          </div> : <button data-action-id="els.clear" className="sod29-action" type="button" disabled={!research.clearResearchContext}
             onClick={() => { setNotice(null); setPendingReset(context); }}>נקה הקשר</button>}
         </> : <p>אין נושא או מופע שמלווים כרגע את המחקר. אפשר להמשיך לחפש; בחירת מופע חדש תעדכן את ההקשר.</p>}
         {notice && notice.context === context ? <p role="status">{notice.text}</p> : null}
@@ -105,7 +105,7 @@ function ElsRazielEntry({ researchContext, projection, layers, planSummary, read
   );
   const available = Boolean(surfaceContext?.occurrence?.occurrenceRef);
 
-  return <button
+  return <button data-action-id="els.raziel"
     className={available && !shell.razielLocked ? "sod29-action primary" : "sod29-action"}
     type="button"
     disabled={!available || shell.razielLocked}
@@ -488,7 +488,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {!library ? <ElsConstructionNotice2029 /> : null}
     {!library ? <nav className="els29-mode-selector" aria-label="מצבי הצופן התנ״כי">
       <ElsMatrixProfileSwitch profile={matrixProfile} onChange={setMatrixProfile} allowed={guidedVisible ? null : [ELS_MATRIX_PROFILE.RESEARCH, ELS_MATRIX_PROFILE.CLASSIC]} />
-      {savedRecord.row ? <button className="sod29-action" type="button" onClick={() => { setMatrixProfile(guidedVisible ? ELS_MATRIX_PROFILE.GUIDED : ELS_MATRIX_PROFILE.RESEARCH);setParams({}); }}>חיפוש חדש</button> : null}
+      {savedRecord.row ? <button data-action-id="els.new" className="sod29-action" type="button" onClick={() => { setMatrixProfile(guidedVisible ? ELS_MATRIX_PROFILE.GUIDED : ELS_MATRIX_PROFILE.RESEARCH);setParams({}); }}>חיפוש חדש</button> : null}
     </nav> : null}
     {!library ? <ElsModeHelp2029 profile={matrixProfile} /> : null}
   </>;
@@ -565,7 +565,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
     {unifiedWorkspace ? <div className="els29-unified-opening">{recentCiphers}</div> : null}
     {!matrixFirst && !unifiedWorkspace ? workspaceTools : null}
     {workspaceVisited && (!library || !savedRecord.error) ? savedRecord.loading ? loadingSavedMatrix
-      : savedRecord.error ? <FrameState kind="error" title="הצופן אינו זמין">ייתכן שהקישור אינו נכון או שנדרשת התחברות לחשבון ששמר אותו. <button type="button" className="sod29-action" onClick={() => showLibrary("mine")}>הצפנים שלי</button></FrameState>
+      : savedRecord.error ? <FrameState kind="error" title="הצופן אינו זמין">ייתכן שהקישור אינו נכון או שנדרשת התחברות לחשבון ששמר אותו. <button data-action-id="els.mine" type="button" className="sod29-action" onClick={() => showLibrary("mine")}>הצפנים שלי</button></FrameState>
       : <div hidden={!!library} className={compactWorkspace ? "els29-compact-workspace" : undefined}>
     {findingNotice ? <p role="status">{findingNotice}</p> : null}
     {sharedMatrix.present ? <p role="status">{sharedMatrix.loadItem ? "מטריצה משותפת: המופע והסימונים נבדקים מחדש במנוע לפני הצגתם." : "קישור המטריצה אינו תקין או גדול מדי. בקשו קישור חדש."}</p> : null}
@@ -608,7 +608,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
       </div> : null}
 
       {unifiedWorkspace && publicationDetailHref ? <div className="els29-publication-return r29">
-        <Link className="r29-btn is-quiet" to={publicationDetailHref}><NavigationIcon2029 name="back" />חזרה לפרטי הצופן</Link>
+        <Link data-action-id="els.publication" className="r29-btn is-quiet" to={publicationDetailHref}><NavigationIcon2029 name="back" />חזרה לפרטי הצופן</Link>
       </div> : null}
       {engineSurface}
 
@@ -711,7 +711,7 @@ function OperationalEls2029Page({ previewAdvanced = false, publicClassic = false
       <details><summary>ספרייה ומצבי מחקר</summary>{workspaceTools}{compactWorkspace || unifiedWorkspace ? null : recentCiphers}
         <ElsActiveContext research={research} context={context} />
       </details>
-      <a className="sod29-action" href={location.pathname + "?" + normalLayoutParams + location.hash}>השוואה לתצוגה הרגילה</a>
+      <a data-action-id="els.layout" className="sod29-action" href={location.pathname + "?" + normalLayoutParams + location.hash}>השוואה לתצוגה הרגילה</a>
     </div> : null}
     </div> : null}
     </div>

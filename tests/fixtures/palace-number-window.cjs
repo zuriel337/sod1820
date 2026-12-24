@@ -20,9 +20,28 @@ async function openNumberWindow(page) {
   return drawer;
 }
 
+/** A number or a phrase from any page: גימטריה in the bottom bar, then the empty Number window inside it, which asks for the value. */
+async function openNumberFromBar(page, value) {
+  await (await frameAction(page, 'gematria.open')).click();
+  await calculatorWindow(page).getByRole('button', { name: /^חלונית המספר/ }).click();
+  const entry = page.getByRole('dialog', { name: 'מספר / ביטוי', exact: true });
+  await expect(entry.getByRole('textbox')).toHaveValue('', { timeout: 30_000 });
+  await expect(page.locator('[data-number-core-root]')).toHaveCount(0);
+  await entry.getByRole('textbox').fill(String(value));
+  await entry.getByRole('button', { name: 'פתח', exact: true }).click();
+  const drawer = page.locator('.sod29-number-drawer2029');
+  await expect(drawer).toBeVisible({ timeout: 30_000 });
+  return drawer;
+}
+
 /** An action of the frame by its fixed identity (scripts/lib/frameActions2029.mjs), not by its wording. */
 async function frameAction(page, id) {
   return (await import('../../scripts/lib/frameActions2029.mjs')).frameAction(page, id);
 }
 
-module.exports = { calculatorWindow, expectCalculatorWindow, openNumberWindow, frameAction };
+/** The same for an action of a page or a window (scripts/lib/pageActions2029.mjs). */
+async function siteAction(page, id) {
+  return (await import('../../scripts/lib/pageActions2029.mjs')).siteAction(page, id);
+}
+
+module.exports = { calculatorWindow, expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction, siteAction };

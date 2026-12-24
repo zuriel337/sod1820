@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
 import { startFixture } from "./helpers/authBrowserFixture.mjs";
+import { siteAction } from "../scripts/lib/pageActions2029.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -36,7 +37,7 @@ test("a guest can move from a published cipher to its exact Classic record on re
           if (/Els2029Page-|ElsNativeClassic|\/tzofen\.html$|\/functions\/v1\/els[-_](?:scan|search)/i.test(path)) engineRequests.push(path);
         });
         await page.goto(`${fixture.origin}/codes/${row.slug}`, { waitUntil: "domcontentloaded" });
-        const action = page.getByRole("link", { name: "כניסה למטריצה", exact: true });
+        const action = siteAction(page, 'cipher.matrix');
         await action.waitFor();
         assert.equal(await action.getAttribute("href"), `/code?record=${row.id}&mode=classic`);
         assert.deepEqual(engineRequests, [], "reading a publication must not load the tool or start a search");
