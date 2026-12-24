@@ -177,6 +177,10 @@ test("end to end on the real findings of both researchers", { skip: !bin, timeou
       const id = await val("select id from public.word_review_queue where extracted = 'מסרים של המשיח'");
       assert.equal(await as(BOSS, `select public.resolve_word_review('${id}', 'approve')`), "approved:queued:engine_verified=true");
       assert.equal(await val("select other_method || is_published || source from public.gematria_words where phrase = 'מסרים של המשיח'"), "מסתתרtrueיניב לוי");
+      assert.equal(await as(BOSS, `select public.resolve_word_review('${id}', 'approve')`), "already_decided:approved");
+      const wrong = await val("select id from public.word_review_queue where reason = 'mismatch' and extracted = 'דור אחרון לביאת משיח'"), closed = await val("select id from public.word_review_queue where reason = 'word_closed_by_admin' limit 1");
+      assert.equal(await as(BOSS, `select public.resolve_word_review('${wrong}', 'approve')`), "method_check:mismatch", "a wrong calculation is not published by a plain approval");
+      assert.equal(await as(BOSS, `select public.resolve_word_review('${closed}', 'approve')`), "blocked_by_prior_admin_rejection");
     });
 
     await t.test("a community contribution in another method is promoted too", async () => {

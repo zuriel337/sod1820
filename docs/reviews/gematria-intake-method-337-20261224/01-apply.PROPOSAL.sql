@@ -611,13 +611,16 @@ begin
   v_actor := auth.uid()::text;
   select * into v from public.word_review_queue where id = p_id for update;
   if not found then return 'not_found'; end if;
+  if v.status <> 'pending' and p_action in ('approve','edit') then return 'already_decided:' || v.status; end if;
   v_phrase := btrim(coalesce(nullif(p_edit,''), v.extracted));
   if p_action in ('approve','edit') then
     if _word_is_spam(v_phrase) or v_phrase !~ '^[א-ת]+( [א-ת]+)*$' then return 'edit_needed'; end if;
     -- The claim travels with the queue row, so approving keeps the method. A claim the engine does not confirm is not stored as one.
-    if v.flags ? 'claim' then r := gematria_method_resolve_v1(v_phrase, nullif(v.flags #>> '{claim,value}', '')::bigint, nullif(v.flags #>> '{claim,stated}', '')); end if;
+    if v.flags ? 'claim' then r := gematria_method_resolve_v1(v_phrase, nullif(v.flags #>> '{claim,value}', '')::bigint, nullif(v.flags #>> '{claim,stated}', ''));
+      if r->>'state' <> 'ok' then return 'method_check:' || (r->>'state'); end if; end if;
     select id into v_word from gematria_words where phrase = v_phrase limit 1;
     if v_word is null then select id into v_word from gematria_words where fn_normalize_for_calc(phrase) = fn_normalize_for_calc(v_phrase) limit 1; end if;
+    if exists (select 1 from gematria_words where id = v_word and visibility_reason = 'rejected_by_admin') then return 'blocked_by_prior_admin_rejection'; end if;
     if v_word is null then
       insert into gematria_words (phrase, source, category, other_method, visibility_reason) values (v_phrase, coalesce(v.source, 'review'), 'רמזי כתבים', case when r->>'state' = 'ok' then r->>'method' end, 'pending_wa') returning id into v_word;
     end if;
