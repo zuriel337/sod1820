@@ -14,7 +14,8 @@ const root = new URL("../", import.meta.url), read = path => readFileSync(new UR
 
 test("every public address of the royal books is known to the router and to the release", () => {
   for (const path of ["/books", AHAVAT_BOOK_PATH, AHAVAT_MUSEUM_PATH, ...AHAVAT_PARTS.map(part => ahavatPartHref(part.id))]) assert.equal(publicReadingPath(path), "public", path);
-  const app = read("src/App2029.jsx"); assert.match(app, /path="\/book\/:slug\/:part"/); assert.match(app, /lazy\(\(\) => import\("\.\/pages\/RoyalBooks2029Page\.jsx"\)\)/);
+  const app = read("src/App2029.jsx"); // The parts live under the one address of the book: the hosting file already sends all of /book/… to the 2029 document.
+  assert.ok(app.includes('<Route path="/book/:slug" element={<BooksEntry2029 />}><Route path="*" /></Route>')); assert.match(app, /lazy\(\(\) => import\("\.\/pages\/RoyalBooks2029Page\.jsx"\)\)/);
   assert.equal(ahavatPart("no-such-part"), null); assert.equal(new Set(AHAVAT_PARTS.map(part => part.id)).size, 60);
 });
 

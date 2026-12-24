@@ -114,7 +114,6 @@ const DECISIONS = {
   "/topic/:slug": { kind: "item" },
   "/codes/:slug": { kind: "item" },
   "/book/:slug": { kind: "item" },
-  "/book/:slug/:part": { kind: "shape", note: "the parts of a book are a fixed list in the repository: an unknown one is refused before any read" },
   "/books/:slug": { kind: "redirect", to: "/book/x", then: { kind: "item" } },
   "/forum/:id": { kind: "shape", note: "the sample id is not a valid identifier, so no source is read" },
   "/or-geula/video/:id": { kind: "shape", note: "same" },

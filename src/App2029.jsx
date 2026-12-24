@@ -534,8 +534,7 @@ export default function App2029() {
               <Route path="/video/:assetId" element={<Video2029Page />} />
               <Route path="/books" element={<BooksEntry2029 />} />
               <Route path="/books/:slug" element={<CanonicalBookAlias2029 />} />
-              <Route path="/book/:slug" element={<BooksEntry2029 />} />
-              <Route path="/book/:slug/:part" element={<BooksEntry2029 />} />
+              <Route path="/book/:slug" element={<BooksEntry2029 />}><Route path="*" /></Route>
               <Route path="/code" element={<FramedGate2029 flag="lock_els" surface="els" title="הצופן התנ״כי"><Els2029Page /></FramedGate2029>} />
               <Route path="/els" element={<ElsAddressAlias2029 />} />
               {PUBLIC_READING_RELEASE && <Route path="/findings" element={<PublishedFindings2029Page />} />}

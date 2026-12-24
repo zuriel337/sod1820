@@ -15,7 +15,7 @@ const Museum = lazy(() => import("./AhavatRoyalBook2029Page.jsx")), Reader = laz
 const Search = lazy(() => import("./PublicLibraryContinuity2029Page.jsx")), Desk = lazy(() => import("./Books2029Page.jsx"));
 
 export default function RoyalBooks2029Page() {
-  const { slug, part } = useParams(), { search, hash } = useLocation(), { isAdmin, loading } = useAuth();
+  const { slug, "*": place = "" } = useParams(), part = place.replace(/\/$/, ""), { search, hash } = useLocation(), { isAdmin, loading } = useAuth();
   if (!slug) return search === "?view=desk" && isAdmin && !loading ? <Desk /> : new URLSearchParams(search).has("q") ? <Search kind="books" /> : <Library />;
   // Every page of the book stands behind the book's own state (BookGate2029).
   if (slug !== "ahavat-torah") return <Reader />;
