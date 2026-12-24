@@ -1,0 +1,68 @@
+diff --git a/src/components/number2029/FusionNumberStage2029.jsx b/src/components/number2029/FusionNumberStage2029.jsx
+index 040d567de2..24b2a90ef4 100644
+--- a/src/components/number2029/FusionNumberStage2029.jsx
++++ b/src/components/number2029/FusionNumberStage2029.jsx
+@@ -193,7 +193,7 @@ function comparisonRows(model,choice,selected,amount,expression,keyName,expressi
+ }
+ 
+ // Only the owner pack supplies the preserved aggregates. Public bundles have no embedded counts.
+-function NumberPulse({root,total,projection,pulse,onLife,status,statistics,anchorRows,history}){
++function NumberPulse({root,total,projection,pulse,onLife,status,statistics,gauge,anchorRows,history}){
+  const [open,toggle]=useState(false)
+  const record=history?.ledger?.[root]
+  const stamp=history?.ts?new Date(history.ts):null
+@@ -222,6 +222,7 @@ function NumberPulse({root,total,projection,pulse,onLife,status,statistics,ancho
+     {status==='ready'&&pulse.sourceCount>0&&<span><b>{fmt(pulse.sourceCount)}</b> {pulse.sourceCount===1?'מקור':'מקורות'}</span>}
+     <Link data-number-researchers={researchers||undefined} title={researchers?'שמרו, תרמו או פרסמו צופן סביב המספר, גם על ביטוי שווה':undefined} to={'/world?view=number-material&kind=people&number='+root}>{researchers?<><b>{fmt(researchers)}</b> </>:null}חוקרים ←</Link>
+    </div>
++   {gauge}
+    <div id="rf-pulse-info" hidden={!open}>
+     <strong>דופק המספר {fmt(root)}</strong>
+     {known&&<small>תמונת מצב היסטורית · עד {dated}</small>}
+@@ -780,7 +781,7 @@ export default function FusionNumberStage(props){
+    <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
+    <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
+    {props.focusRibbon}
+-   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
++   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
+   </div>
+   <aside ref={ai} id="rf-ai" className={'rf-intelligence'+(aiOpen?' opened':'')}>
+    <button className="rf-ai-header" aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית · רזיאל<small>{analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+diff --git a/src/pages/Number2029Page.jsx b/src/pages/Number2029Page.jsx
+index b9870682bb..16bd97a92c 100644
+--- a/src/pages/Number2029Page.jsx
++++ b/src/pages/Number2029Page.jsx
+@@ -11,6 +11,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
+ // Finding share (ZURIEL 18.11.2026): a small button inside this (already lazy) page; the share actions load when the sheet opens.
+ import FindingShare2029 from "../components/experience2029/FindingShare2029.jsx";
+ import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
++import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
+ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+ import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
+ import { useResearch } from "../lib/research/ResearchProvider.jsx";
+@@ -1377,6 +1378,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
+     ? "loading" : state.error || !data ? "failed" : "ready";
+   const numberStats = <SectionPulseSlot2029 inline section="number" value={root} />;
++  const numberGauge = <RoyalGaugeSlot2029 inline screen="number" value={root} />;
+   const focused = focusExplicit && focusExpression;
+   const sourceOnly = ROYAL_SHELL_PREVIEW && !focused && target?.href && !arrivedFromCalculator
+     && target.href !== location.pathname + location.search && location.state?.sodEntryArrival === "internal";
+@@ -1452,7 +1454,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+         </nav>}
+         {!ROYAL_SHELL_PREVIEW && <div className="sod29-actions"><FindingShare2029 kind="number" label="שתף את הדף" prominent number={root}
+           url={Number.isSafeInteger(root) ? `https://sod1820.co.il/number/${root}` : null} sourceSurface="number-page-2029" /><PersonalSaveButton2029 entity={{...(activeExpression&&!/^\d+$/.test(activeExpression)?entityFromPhrase(activeExpression,traceNumber(selectedMethodProfile?.computedValue)??root):entityFromNumber(root)),link:location.pathname+location.search+location.hash,metadata:{method:selectedMethodKey||"רגיל",value:traceNumber(selectedMethodProfile?.computedValue)??root}}}/></div>}
+-        {!ROYAL_SHELL_PREVIEW && numberStats}
++        {!ROYAL_SHELL_PREVIEW && <>{numberGauge}{numberStats}</>}
+       </div>
+       {ROYAL_SHELL_PREVIEW && <ResearchActions2029
+         key={currentNumberHref} root={root} expression={focusExpression}
+@@ -1462,7 +1464,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
+         fusion={ROYAL_SHELL_PREVIEW ? {
+           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
+-          statistics: numberStats,
++          statistics: numberStats, gauge: numberGauge,
+           profile: {
+             anchor: anchorRow, catalog: curationState.catalog,
+             signatures: Array.isArray(data?.signatures) ? data.signatures : [],

@@ -37,6 +37,7 @@ import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx"
 | `00-seat.patch` | סשן המדידה | המושב, הקוראים, והרחבת בדיקה אחת. חובה לפני כל השאר |
 | `01-calculator.patch` | סשן דף המספר והמחשבון | שורת החישובים השבועית |
 | `02-number.patch` | סשן דף המספר והמחשבון | שורת הממצאים. שורת הצפיות נשארת |
+| `02-number.kind-gates.patch` | סשן דף המספר והמחשבון | אותו חיבור, לדף האמיתי עם מלכות, מצפה ומסע (ענף `claude/kind-gates-r0u9j2`, ראש `645da64cd4`). בא במקום `02-number.patch`, לא בנוסף |
 | `03-els.patch` | מנהל השחרורים | שורת החיפושים השבועית |
 | `04-home.patch` | מנהל השחרורים | שורת הדופק, ומוסיף מד מתחת ל״סוד 1820״ בדף הבית הקצר |
 | `05-now.patch` | מנהל השחרורים | שורת הדופק בראש החלונית |
@@ -46,6 +47,8 @@ import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx"
 
 **סדר:** `#1808` (הקוראים והלקוח `researchMetrics2029.js`), ‏`#1811` (הפלטה), `00-seat`, ואז כל מסך בנפרד. הבסיס שנבדק: ‎#1811 בראש `f3fb9b4bd0` יחד עם `research-activity-layers-337-20261224/client/connect.patch`.
 **פקודה:** `git apply --recount connect/00-seat.patch connect/02-number.patch`.
+**בענף `claude/kind-gates-r0u9j2`:** `git apply --recount connect/02-number.kind-gates.patch`. ‏`00-seat` נכנס אחרי שהלקוח של #1808 נמצא בענף (`src/lib/research/researchMetrics2029.js`, בגרסה שבחבילה; העותק שבענף ישן). נבנה ונבדק בדפדפן על הראש הזה: 390 ו־1440, לילה ויום, עם פלטת #1811. אותם שלושה כשלי בדיקה קיימים בענף גם בלי החיבור.
+**המחשבון:** ZURIEL ביקש שהמחשבון של היום לא ישתנה חוץ מצבעי הריבועים. לכן `01-calculator.patch` ממתין לאישור שלו. הוא מחליף רק את שורת החישובים השבועית, באותו מקום.
 **חזרה:** `git apply -R` לאותו קובץ. הרכיבים שהוחלפו נשארים בספרייה.
 
 ## כללים שנשמרים בקוד
