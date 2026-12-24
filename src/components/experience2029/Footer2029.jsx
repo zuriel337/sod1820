@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./footer2029.css";
 import { useAuth } from "../../lib/AuthContext.jsx";
-import { closedAreaFlag } from "../../lib/closedAreas2029.js";
+import { closedAreaFlag, useLockRefreshOnReturn } from "../../lib/closedAreas2029.js";
 import { useLiveLocks } from "../../lib/featureState.js";
 import { trackWhatsappJoin } from "../../lib/tracking.js";
 import { PUBLIC_READING_RELEASE, publicReadingLinkState2029, publicReadingPath } from "../../lib/publicReadingRelease2029.js";
@@ -98,6 +98,7 @@ function WhatsappJoin({ item }) {
 export default function Footer2029({ hallAdmitted = false } = {}) {
   const { pathname } = useLocation();
   const { isAdmin } = useAuth();
+  useLockRefreshOnReturn();
   const locks = useLiveLocks();
   const options = { isAdmin: isAdmin === true, hallAdmitted, areaClosed: (href) => closedAreaFlag(href, locks) !== null };
   const isHome = pathname === "/" || pathname === "/2029";

@@ -32,12 +32,6 @@ export function learnSiteFlags(flags, now = Date.now()) {
   liveLocks.flags = flags; liveLocks.at = now;
   liveLockListeners.forEach(listener => listener());
 }
-// A tab that comes back after more than a minute asks again, once for all consumers. Navigation already asks.
-if (PUBLIC_READING_RELEASE && typeof document !== "undefined") document.addEventListener?.("visibilitychange", () => {
-  if (document.visibilityState !== "visible" || !liveLockListeners.size || !liveLocks.at || Date.now() - liveLocks.at < 60000) return;
-  liveLocks.at = Date.now();
-  getSiteFlags({ pendingScope: "tab-return" }).then(flags => learnSiteFlags(flags)).catch(() => {});
-});
 // The whole live table for a surface that lists many areas, with closedAreaFlag (src/lib/closedAreas2029.js). No request of its own.
 const subscribeLiveLocks = listener => { liveLockListeners.add(listener); return () => { liveLockListeners.delete(listener); }; };
 export const useLiveLocks = () => useSyncExternalStore(subscribeLiveLocks, () => liveLocks.flags, () => null);

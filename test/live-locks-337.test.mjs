@@ -18,9 +18,9 @@ await build({
   stdin: { contents: `
     import React from "react";
     import { useFeatureState, learnSiteFlags } from "./src/lib/featureState.js";
-    import { closedAreaFlag, publicReleaseLock } from "./src/lib/closedAreas2029.js";
+    import { closedAreaFlag, publicReleaseLock, useLockRefreshOnReturn } from "./src/lib/closedAreas2029.js";
     import { razielSiteLinkState } from "./src/lib/research/razielSessionRequest2029.js";
-    export { learnSiteFlags, publicReleaseLock, closedAreaFlag, razielSiteLinkState, useFeatureState, React };
+    export { learnSiteFlags, publicReleaseLock, closedAreaFlag, razielSiteLinkState, useFeatureState, useLockRefreshOnReturn, React };
     export { createRoot } from "react-dom/client";
   `, loader: "jsx", resolveDir: root },
   bundle: true, platform: "node", format: "esm", outfile: join(scratch, "b.mjs"), logLevel: "silent",
@@ -52,7 +52,8 @@ async function mount(m, flags, viewer) {
   globalThis.__viewer = VIEWERS[viewer];
   const seen = {}, host = dom.window.document.createElement("div"), appRoot = m.createRoot(host);
   const One = ({ flag, options }) => { seen[flag] = m.useFeatureState(flag, options); return null; };
-  appRoot.render(m.React.createElement(m.React.Fragment, null, flags.map(([flag, options]) => m.React.createElement(One, { key: flag, flag, options }))));
+  const Footer = () => { m.useLockRefreshOnReturn(); return null; };
+  appRoot.render(m.React.createElement(m.React.Fragment, null, m.React.createElement(Footer, { key: "footer" }), flags.map(([flag, options]) => m.React.createElement(One, { key: flag, flag, options }))));
   await settle();
   return { seen, end: async () => { appRoot.unmount(); await settle(); } };
 }
