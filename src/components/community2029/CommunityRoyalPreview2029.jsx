@@ -12,7 +12,12 @@ import {
   itemsFromSnapshot, riverView, squareView, networkView, royalSelect, mentionedValues, timeLabel, dayLabel, dayKey,
 } from "../../lib/community/communityRoyal2029.js";
 import { COMMUNITY_CONNECTION_SLOTS } from "../../lib/community/communityConnections2029.js";
+import { gatewayItems, gatewayFilter } from "../../lib/community/communityGateway2029.js";
 import snapshot from "../../lib/community/communityRoyalSnapshot2029.json";
+import gatewaySnapshot from "../../lib/community/communityGatewaySnapshot2029.json";
+import { GatewayHeader, GatewayStrip, GatewayViewer, NO_FILTERS } from "./CommunityGatewayLayer2029.jsx";
+import CommunityFindings2029, { NumberLink } from "./CommunityFindings2029.jsx";
+import CommunityRoyalFigures2029 from "./CommunityRoyalFigures2029.jsx";
 import "../experience2029/royal2029.css";
 import "./communityRoyal2029.css";
 
@@ -27,7 +32,7 @@ const plainTitle = item => (/^\s*(re|fw|fwd)\s*:/i.test(item.title) ? "" : item.
 
 // One voice. The same anatomy in every alternative: who (credit + medallion), from where (source, basis), when, what, what it mentions, what it keeps.
 function Voice({ item, lead = false, reply = false, pearl = false }) {
-  const values = mentionedValues(item.text);
+  const numbers = item.numbers ?? mentionedValues(item.text).map(Number);
   const title = plainTitle(item);
   return <article className={"cr-voice" + (lead ? " is-lead" : "") + (reply ? " is-reply" : "")} data-r29-kind={KIND_HUE[item.kind]} data-kind={item.kind} data-visibility={item.visibility} data-example={item.example || undefined}>
     <span className={"r29-medal cr-medal" + (pearl ? " is-pearl" : "")} aria-hidden="true">{initialOf(item.credit)}</span>
@@ -41,10 +46,11 @@ function Voice({ item, lead = false, reply = false, pearl = false }) {
       </header>
       {title && <h3 className="cr-title">{title}</h3>}
       <p className="cr-text">{item.text}</p>
-      {values.length > 0 && <p className="cr-values" aria-label="ערכים שהכותב ציין בטקסט (לא חושבו כאן)">{values.map(v => <span key={v} className="r29-coin"><b>{v}</b></span>)}</p>}
+      {numbers.length > 0 && <p className="cr-values" aria-label="מספרים שהכותב ציין (לא חושבו כאן) · לחיצה פותחת את חלונית המספר">{numbers.map(v => <NumberLink key={v} value={v} />)}</p>}
       {item.proofBasis && <p className="cr-basis" data-mail-basis>{MAIL_BASIS_LABELS[item.proofBasis]}{item.forwardedBy ? " · הועבר על ידי " + item.forwardedBy : ""}</p>}
+      <GatewayStrip item={item} />
       <p className="cr-acts" data-capabilities={PRESERVED_CAPABILITIES.join(" ")}>
-        <span aria-disabled="true">אהבתי</span><span aria-disabled="true">תגובה</span><span aria-disabled="true">לשרשור</span><span aria-disabled="true">למקור: {item.source}</span>
+        <span aria-disabled="true">אהבתי</span><span aria-disabled="true">תגובה</span><span aria-disabled="true">שמירה</span><span aria-disabled="true">שיתוף</span><span aria-disabled="true">לשרשור</span><span aria-disabled="true">למקור: {item.source}</span>
       </p>
     </div>
   </article>;
@@ -128,12 +134,16 @@ export default function CommunityRoyalPreview2029() {
   const [query, setQuery] = useState("");
   const [viewerId, setViewerId] = useState("member");
   useEffect(() => { applySeo({ title: "קהילת הרמז המלכותית — תצוגת עיצוב", description: "שלוש חלופות עיצוב, תצוגה פרטית בלבד.", path: "/community?view=royal", noindex: true }); }, []);
-  const all = useMemo(() => itemsFromSnapshot(snapshot), []);
+  const [filters, setFilters] = useState(NO_FILTERS);
+  // Every item with its five stage records; what the chosen viewer may see is decided afterwards by the hub rule (royalSelect), never here.
+  const all = useMemo(() => gatewayItems(snapshot, gatewaySnapshot, { viewer: { admin: true, member: true } }), []);
   const viewer = VIEWERS.find(v => v[0] === viewerId)[2];
-  const items = useMemo(() => royalSelect(all, { filter, query, viewer }), [all, filter, query, viewerId]);
+  const visible = useMemo(() => royalSelect(all, { filter, query, viewer }), [all, filter, query, viewerId]);
+  const items = useMemo(() => gatewayFilter(visible, filters), [visible, filters]);
+  const seen = useMemo(() => royalSelect(all, { viewer }), [all, viewerId]);
   const current = ROYAL_ALTERNATIVES.find(a => a.id === alt);
   const choose = id => { const next = new URLSearchParams(params); next.set("alt", id); setParams(next, { replace: true, preventScrollReset: true }); };
-  return <section className={"r29 cr"} dir="rtl" data-community-mode="royal-preview" data-alt={alt}>
+  return <GatewayViewer.Provider value={viewer}><section className={"r29 cr"} dir="rtl" data-community-mode="royal-preview" data-alt={alt}>
     <header className="cr-crown">
       <p className="r29-rule cr-eyebrow"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
       <h1 className="cr-name">{current.label}</h1>
@@ -157,11 +167,18 @@ export default function CommunityRoyalPreview2029() {
         <select className="r29-input" value={viewerId} onChange={e => setViewerId(e.target.value)}>{VIEWERS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
       </label>
     </div>
+    <GatewayHeader all={seen} filters={filters} onFilters={setFilters} />
+    <CommunityFindings2029 items={seen} variant="full" limit={3} />
     <main className="cr-main" key={alt + filter + viewerId}>
       {alt === "river" && <RiverView items={items} />}
       {alt === "square" && <SquareView items={items} />}
       {alt === "network" && <NetworkView items={items} />}
     </main>
+    <CommunityRoyalFigures2029 />
+    <aside className="cr-compact-demo" aria-label="כך זה נראה בבית ובחלונית עכשיו (תצוגה מקדימה)">
+      <p className="cr-compact-note">הגרסה הקומפקטית לבית ולחלונית עכשיו — אותו רכיב, אותם נתונים, בלי תור קליטה ובלי נתוני מנהל. החיבור לבית הוא של המנהל הראשי בתיאום עם סשן העולם.</p>
+      <CommunityFindings2029 items={seen} variant="compact" limit={3} heading={false} />
+    </aside>
     <footer className="cr-foot">
       <p className="r29-rule" aria-hidden="true"><span>◆</span></p>
       <p className="cr-keeps"><b>נשמר בכל חלופה:</b> {PRESERVED_CAPABILITIES.map(c => CAPABILITY_LABEL[c]).join(" · ")}. ארבע הכניסות נשארות כפי שהן.</p>
@@ -169,5 +186,5 @@ export default function CommunityRoyalPreview2029() {
         {Object.entries(COMMUNITY_CONNECTION_SLOTS).map(([id, s]) => <li key={id} data-slot={id}><b>{s.label}</b><span className="r29-badge">שמור לחיבור</span></li>)}
       </ul>
     </footer>
-  </section>;
+  </section></GatewayViewer.Provider>;
 }
