@@ -1,5 +1,7 @@
 # חיבור לקליטה · הצעה לבעלי הקבצים
 
+> 25.12.2026: החיבור ב־`wa-channel-ingest` נכתב בענף ונבדק (`test/gematria-intake-wa-337.test.mjs`). הוא נקרא רק אחרי הוכחת השולח, ולא לתגובות. שאר הסעיפים כאן עדיין הצעה.
+
 הקבצים האלה שייכים לחבילות אחרות ולא נערכו כאן. `wa-channel-ingest` מוחזק בידי סשן הסטטיסטיקה ב־#1808, ולכן החיבור נעשה על הנוסח שלו ואחריו. ה־SQL חייב לחול קודם. עד החיבור, החלת ה־SQL לבדה אינה מפעילה פרסום אוטומטי.
 
 **`supabase/functions/wa-channel-ingest/index.ts`** · אחרי `record_channel_update_group_proof_v1/v2` שהחזיר `ok`, ואחרי `waProveAndPublishGroupMedia`:

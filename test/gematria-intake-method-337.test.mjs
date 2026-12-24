@@ -58,7 +58,7 @@ async function fill(pg) {
   let n = 0;
   const msg = async (text, o = {}) => {
     const id = o.id || `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`, who = o.who || YANIV, src = o.src || SRC;
-    await db.query(`insert into public.channel_updates(id, text, source, status, channel, contributor_id, created_at, private_reason, ext_msg_id) values ('${id}', ${q(text)}, 'auto', ${q(o.status || "intake")}, ${q(o.channel || "gilui-yomi")}, '${who}', ${o.at || "now() + interval '1 minute'"}, ${q(o.priv)}, '${id}')`);
+    await db.query(`insert into public.channel_updates(id, text, source, status, channel, contributor_id, created_at, private_reason, ext_msg_id, group_source_intake_public) values ('${id}', ${q(text)}, 'auto', ${q(o.status || "intake")}, ${q(o.channel || "gilui-yomi")}, '${who}', ${o.at || "now() + interval '1 minute'"}, ${q(o.priv)}, '${id}', ${!o.reply})`);
     if (o.proof !== false) await db.query(`insert into public.channel_update_group_proof(update_id, source_id, channel, ext_msg_id, group_chat_id, sender_jid, identity_contributor_id, identity_basis, incoming, text_only, held_at) values ('${id}','${src}',${q(o.channel || "gilui-yomi")},'${id}','fixture@g.us','fixture@c.us',${o.basis ? "null" : q(who)},${q(o.basis || "verified_phone_unique")},true,true,${o.held ? "now()" : "null"})`);
     return id;
   };
@@ -127,6 +127,7 @@ test("end to end on the real findings of both researchers", { skip: !bin, timeou
       await no({ basis: "unverified" }, "identity_not_proven");
       await no({ at: "now() - interval '1 day'" }, "before_grant");
       await no({ held: true }, "message_held");
+      await no({ reply: true }, "message_closed");
       await no({ priv: "personal", status: "private" }, "message_private");
       await no({ status: "off" }, "message_private");
       await no({ who: OTHER }, "no_grant");

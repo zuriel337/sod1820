@@ -131,6 +131,8 @@ begin
   select * into pf from public.channel_update_group_proof where update_id = p_update_id;
   if not found or pf.identity_basis is distinct from 'verified_phone_unique' or pf.identity_contributor_id is null then return jsonb_build_object('ok', false, 'reason', 'identity_not_proven'); end if;
   if pf.held_at is not null then return jsonb_build_object('ok', false, 'reason', 'message_held'); end if;
+  -- A reply is stored closed (marker false) and waits for Community admission. What is closed itself never publishes a finding.
+  if cu.group_source_intake_public is not true then return jsonb_build_object('ok', false, 'reason', 'message_closed'); end if;
   if cu.contributor_id is distinct from pf.identity_contributor_id then return jsonb_build_object('ok', false, 'reason', 'attribution_changed'); end if;
   if cu.private_reason is not null or cu.status not in ('live', 'intake') then return jsonb_build_object('ok', false, 'reason', 'message_private'); end if;
   if not exists (select 1 from public.channel_ingest_sources s where s.id = pf.source_id and s.channel = cu.channel and s.enabled and coalesce(s.intake_mode, 'off') <> 'off' and not s.admin_only and s.chat_id like '%@g.us') then
