@@ -341,6 +341,59 @@ async function hallGuest(browser, devices) {
   return failed;
 }
 
+// TEST BRANCH ONLY, never merged (ZURIEL 24.12.2026: "הפעלה דרך הכפתור באתר"). One real press of the AI reading button per run, as a guest, on the live site.
+async function numberReadingGuest(browser, devices, path) {
+  await mkdir('published-post-acceptance', { recursive: true });
+  const open = async (page) => {
+    await goto(page, production, path);
+    const header = page.locator('.rf-ai-header').first();
+    await header.waitFor({ timeout }); await header.scrollIntoViewIfNeeded(); await header.click();
+    const card = page.locator('.sod29-number-ai-analysis').first();
+    await card.waitFor({ timeout });
+    return card;
+  };
+  const desktop = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'he-IL' });
+  try {
+    const page = await desktop.newPage(), card = await open(page);
+    console.log(`PASS desktop card opens: ${(await card.innerText()).replace(/\s+/g, ' ').slice(0, 300)}`);
+    await card.scrollIntoViewIfNeeded(); await page.screenshot({ path: 'published-post-acceptance/ai-desktop-before.png' });
+  } finally { await desktop.close(); }
+  const phone = await browser.newContext({ ...devices['iPhone 13'], locale: 'he-IL' });
+  try {
+    const page = await phone.newPage(), errors = [], answers = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('response', async (r) => { if (r.url().includes('/functions/v1/ai-analyze') && r.request().method() === 'POST') answers.push({ status: r.status(), body: await r.json().catch(() => null) }); });
+    const card = await open(page);
+    assert.equal(await card.getByRole('button', { name: 'ניתוח עמוק' }).count(), 0, 'the deep reading is for an account');
+    const button = card.getByRole('button', { name: 'ניתוח', exact: true });
+    const box = await button.boundingBox();
+    await button.click();
+    const started = Date.now();
+    await card.getByRole('status').filter({ hasText: /קורא את הנתונים המאומתים/ }).waitFor({ timeout: 5000 });
+    console.log('PASS progress line with seconds is shown');
+    await page.screenshot({ path: 'published-post-acceptance/ai-phone-working.png' });
+    await Promise.race([card.locator('section p').first().waitFor({ timeout: 150000 }), card.locator('.sod29-number-ai-analysis-miss, section[role=note]').first().waitFor({ timeout: 150000 })]);
+    const seconds = Math.round((Date.now() - started) / 1000);
+    for (const a of answers) console.log(`ANSWER status=${a.status} engine=${a.body?.engine} model=${a.body?.model} error=${a.body?.error ?? null} quota=${JSON.stringify(a.body?.reading_quota ?? null)}`);
+    const details = card.locator('details').first();
+    if (await details.count()) await details.locator('summary').click();
+    await card.scrollIntoViewIfNeeded();
+    const text = await card.innerText();
+    console.log(`READING after ${seconds}s, button ${Math.round(box?.width || 0)}x${Math.round(box?.height || 0)}\n${text}\nEND`);
+    await page.screenshot({ path: 'published-post-acceptance/ai-phone-answer.png', fullPage: false });
+    await card.screenshot({ path: 'published-post-acceptance/ai-phone-card.png' });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    const problems = [];
+    if (!answers.some((a) => a.status === 200 && typeof a.body?.analysis === 'string')) problems.push('no reading came back');
+    if (/(^|\n)\s*#{1,6}\s/.test(text)) problems.push('raw heading marks');
+    if (/[\u10A0-\u10FF\u0600-\u06FF]/u.test(text)) problems.push('letters of another alphabet');
+    if (overflow > 1) problems.push(`sideways overflow ${overflow}`);
+    if (errors.length) problems.push(`page errors: ${errors.slice(0, 3).join(' | ')}`);
+    console.log(problems.length ? `FAIL ${problems.join('; ')}` : 'PASS the button gives a full reading');
+    return problems.length > 0;
+  } finally { await phone.close(); }
+}
+
 async function sitemapExamples(context) {
   const getLocations = async (url) => {
     const response = await context.request.get(url, { timeout, maxRedirects: 0 });
@@ -447,6 +500,8 @@ try {
   const headless = process.env.SITE_CHECK_HEADED !== '1';
   const browser = await chromium.launch({ executablePath, proxy, timeout, headless });
   try {
+    const readingPath = extraPaths.find(path => /^\/number\/\d+$/.test(path));
+    if (readingPath) { if (await numberReadingGuest(browser, devices, readingPath).catch((e) => { console.log(`FAIL ${String(e?.message).slice(0, 600)}`); return true; })) process.exitCode = 1; await browser.close(); process.exit(process.exitCode || 0); }
     const postPaths = extraPaths.filter(path => /^\/post\/[^/?]+(?:\?.*)?$/.test(path));
     if (process.env.SITE_CHECK_MOBILE_ONLY === 'true') {
       if (await mobileGuest(browser, devices, extraPaths)) process.exitCode = 1;
