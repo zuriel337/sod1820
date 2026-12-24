@@ -51,6 +51,13 @@ export function publicMapGroups2029(production) {
   ];
 }
 
+// A hall that has opened joins the menu and the site map by itself (productLifecycle2029.js, `menu`): the sections above keep their hand-made
+// order, and only a hall that none of them lists is added, under "ראשי". Small products stay inside the hall that holds them.
+export function withOpenHalls2029(groups, halls = []) {
+  const listed = new Set(groups.flatMap(group => group.links.map(([href]) => href))), fresh = halls.filter(hall => hall.href && !listed.has(hall.href)).map(hall => [hall.href, hall.title]);
+  return fresh.length ? groups.map((group, index) => (index ? group : { ...group, links: [...group.links, ...fresh] })) : groups;
+}
+
 export function publicMapLinks2029(production) {
   const sections = publicMapGroups2029(production).flatMap(group => group.links);
   // The signed email action keeps its existing support link on the site map.

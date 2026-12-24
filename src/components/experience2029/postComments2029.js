@@ -1,5 +1,7 @@
 // A reading projection of the existing WordPress archive, keyed by posts.wp_id.
 // This adapter does not create a conversation or change comment identity.
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
+
 const clean = (value) => value == null ? "" : String(value).trim();
 const NAMED_ENTITIES = Object.freeze({
   amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ",
@@ -43,7 +45,7 @@ export async function readPostCommentArchive(postWpId, reader) {
       return {
         id: clean(row.wp_id),
         parentId: parentId && parentId !== "0" ? parentId : null,
-        author: archiveCommentText(row.author_name),
+        author: publicSpeakerName(archiveCommentText(row.author_name)),
         text: archiveCommentText(row.content),
         date: date && Number.isFinite(Date.parse(date)) ? date : null,
       };
@@ -66,7 +68,7 @@ export function normalizePostCommunityComment(row, ownUserId = null) {
   const text = archiveCommentText(row.body);
   if (!text) return null;
   const date = Number.isFinite(Date.parse(row.created_at)) ? row.created_at : null;
-  return { id: `c:${row.id}`, parentId: row.parent_id ? `c:${row.parent_id}` : null, author: clean(row.author_name), text, date,
+  return { id: `c:${row.id}`, parentId: row.parent_id ? `c:${row.parent_id}` : null, author: publicSpeakerName(clean(row.author_name)), text, date,
     pending: row.status === "pending" && Boolean(ownUserId) && row.author_user_id === ownUserId, source: "community",
     // Who wrote it (ZURIEL 29.11.2026): a registered writer's name opens their person card through the community's own link (communityPersonHref).
     authorKey: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(clean(row.author_user_id)) ? `user:${clean(row.author_user_id)}` : null };

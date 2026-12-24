@@ -21,6 +21,7 @@ import { postsMediaScope2029, postsMediaHref, fetchPostsWithVideoPage2029, fetch
 import "./posts2029.css";
 
 import AdSlot from "../components/AdSlot.jsx";
+import { publicCreditName } from "../lib/publicIdentity.js";
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
@@ -98,7 +99,7 @@ const LECTURE_SPEAKER_TAGS_2029 = [
 const NON_SPEAKER_BYLINES_2029 = new Set(["", "מזכה הרבים", "מערכת", "צוות האתר"]);
 const LECTURE_TOPIC_EXCLUDE_2029 = new Set(["הרצאות", "וידאו", "משיח בתשע״ו", 'משיח בתשע"ו']);
 function lectureSpeaker2029(post) {
-  const byline = String(post?.author || "").trim();
+  const byline = publicCreditName(post?.author);
   if (!NON_SPEAKER_BYLINES_2029.has(byline)) return byline;
   const named = (post?.tags || []).filter(tag => LECTURE_SPEAKER_TAGS_2029.includes(tag));
   return named.length === 1 ? named[0] : null;

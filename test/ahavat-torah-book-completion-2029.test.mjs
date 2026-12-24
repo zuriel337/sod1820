@@ -85,11 +85,11 @@ test('source-specific distinctions remain attributed and do not turn symbolic re
   const text = n => JSON.stringify(bundle.pages[n - 1].companion_units);
   assert.match(text(3), /תשס״ג/); assert.match(bundle.pages[2].companion_explanation, /מהדורת תשס״ג/);
   assert.doesNotMatch(bundle.pages[2].companion_explanation, /תשמ״ג/);
-  assert.match(text(4), /המהדיר/); assert.match(text(5), /לא בדיקה עצמאית/);
-  assert.match(text(7), /הנחת הדרשה/); assert.match(text(9), /הדיבור המשותף/);
-  assert.match(text(10), /לא להציג נפח אדריכלי מדוד/);
-  assert.match(text(12), /מנהג אשכנז/); assert.match(text(13), /אין זו הוראה לדלג/);
-  assert.match(text(15), /אין מנסכים יין מזוג/);
+  assert.match(text(4), /המהדיר/); assert.match(text(5), /המהדיר קובע/);
+  assert.match(text(7), /החמישית היא הנחה שלו/); assert.match(text(9), /שתיהן דיברו כאחת/);
+  assert.match(text(10), /שני חשבונות נפרדים על אותו משכן/);
+  assert.match(text(12), /מנהג אשכנז/); assert.match(text(13), /ספירת העומר/);
+  assert.match(text(15), /היין אינו מזוג/);
   assert.match(text(25), /קרוב לשליש/); assert.match(text(31), /אוריין תליתאי/);
   assert.match(text(35), /מצטבר/); assert.match(text(42), /304,812/);
   assert.match(text(43), /מולד/); assert.match(text(44), /חלק ב׳/);

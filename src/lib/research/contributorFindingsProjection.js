@@ -9,6 +9,7 @@ import { normalizeWorldAllResearchRow } from "./worldAllResearchProjection.js";
 import { clusterWorldResearchRows, documentedClaimPartition } from "./worldFindingClusters.js";
 import { channelUpdateOccurrenceId } from "./worldContributorSourceLocator.js";
 import { ZVI_SOURCE_CONTRIBUTOR_ID } from "./worldZviApprovedFindings2029.js";
+import { publicCreditName, publicSpeakerName } from "../publicIdentity.js";
 
 const PAGE = 500;
 const MAX = 5000;
@@ -123,7 +124,7 @@ function sourceMeta(row) {
     status: clean(row.status) || null,
     channel: clean(row.channel) || null,
     source: clean(row.source) || null,
-    credit: clean(row.credit || row.speaker) || null,
+    credit: publicCreditName(clean(row.credit || row.speaker)) || null,
     text: clean(row.text) || null,
     imageUrl: clean(row.image_url) || null,
     thumbUrl: clean(row.thumb_url) || null,
@@ -599,7 +600,7 @@ export function buildContributorFindingsProjection({
     contributor: {
       id: String(contributor.id),
       slug: contributor.slug,
-      displayName: contributor.display_name,
+      displayName: publicSpeakerName(contributor.display_name),
       role: contributor.role || null,
       aliases,
     },

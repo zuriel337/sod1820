@@ -1,5 +1,6 @@
 import { filterWorldAllResearchRows } from "./worldAllResearchProjection.js";
 import { isPublishedScope } from "./researchViewMode.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 const PUBLIC_GOVERNANCE = new Set(["approved", "canonical"]);
@@ -106,7 +107,7 @@ function projectFinding(row, { admin }) {
     sourceRef: clean(row?.sourceRef) || null,
     sourceRefs: cloneArray(row?.sourceRefs).map(clean).filter(Boolean),
     sourceHref: verifiedSourceHref(row?.sourceHref),
-    contributor: clean(row?.contributor) || null,
+    contributor: publicCreditName(clean(row?.contributor)) || null,
     createdAt: clean(row?.createdAt) || null,
     verification: clean(row?.verification) || null,
     status: clean(row?.status) || null,

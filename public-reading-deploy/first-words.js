@@ -257,7 +257,18 @@ function body(facts) {
     + (facts.bio ? `<p>${esc(facts.bio)}</p>` : "")
     + links(facts.works, "פרסומים ומקורות", true)
     + '<p><a href="/community/researchers">כל הכתבים והחוקרים</a></p>';
-  if (facts.kind === "timeline" || facts.kind === "broadcasts") {
+  // One part of a book: the name of every passage and what it says, as many as the block holds (royalBookDocument2029.js).
+  if (facts.kind === "book-part") {
+    let html = `<h1>${esc(facts.title)}</h1><p>${esc(facts.description)}</p>`;
+    const turn = `<p><a href="/book/ahavat-torah">לתוכן הספר</a>${facts.previousHref ? ` · <a rel="prev" href="${esc(facts.previousHref)}">לפרק הקודם</a>` : ""}${facts.nextHref ? ` · <a rel="next" href="${esc(facts.nextHref)}">לפרק הבא</a>` : ""}</p>`;
+    for (const [id, name, subject] of facts.passages) {
+      const row = `<h2 id="${esc(id)}">${esc(name)}</h2><p>${esc(subject)}</p>`;
+      if (Buffer.byteLength(html + row + turn + STYLE + FIRST_WORDS_KEEPER, "utf8") > FIRST_WORDS_MAX_BYTES - 300) break;
+      html += row;
+    }
+    return html + turn;
+  }
+  if (["timeline", "broadcasts", "library", "book", "book-rooms"].includes(facts.kind)) {
     let html = `<h1>${esc(facts.title)}</h1><p>${esc(facts.description)}</p>`;
     if (facts.notice) html += `<p>${esc(facts.notice)}</p>`;
     for (const [rel, href, label] of [["prev", facts.previousHref, "לעמוד הקודם"], ["next", facts.nextHref, "לעמוד הבא"]]) {

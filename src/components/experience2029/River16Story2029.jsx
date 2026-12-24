@@ -1,8 +1,9 @@
 import React, { useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useFeatureState } from "../../lib/featureState.js";
 import { GemValue2029 } from "./GemOperand2029.jsx";
 import { ROYAL_SHELL_PREVIEW } from "./royalShellPreview2029.js";
-import { versesForHour, versesSeconds } from "./tickerVerses2029.js";
+import { TICKER_PROMO, versesForHour, versesSeconds } from "./tickerVerses2029.js";
 import "./river16Story2029.css";
 
 // Editorial captions from River16. This view is mounted only for the admitted gallery family.
@@ -70,6 +71,7 @@ const EditorialSlides = React.lazy(() => import("./media/river16/Slides.jsx"));
 function FoldVerses({ hold, still }) {
   const [verses] = useState(() => versesForHour(new Date().getHours()));
   const [away, setAway] = useState(false);
+  const books = useFeatureState("lock_books", { requireFlag: true });
   const box = useRef(null);
   React.useEffect(() => {
     if (still || !box.current || typeof IntersectionObserver === "undefined") return undefined;
@@ -78,9 +80,10 @@ function FoldVerses({ hold, still }) {
     return () => watch.disconnect();
   }, [still]);
   const line = verse => <span key={verse.ref} className="r16-verse">{verse.text} <cite>{verse.ref}</cite></span>;
+  const promo = !books.loading && books.allowed ? <span key="promo" className="r16-verse r16-promo">{TICKER_PROMO.text} <b>{TICKER_PROMO.ref}</b></span> : null;
   return <span ref={box} className={still ? "r16-verses still" : "r16-verses"} lang="he" dir="rtl" aria-hidden="true">
-    {still ? line(verses[0]) : <span className="r16-run" dir="ltr" style={{ animationDuration: `${versesSeconds(verses)}s`, animationPlayState: hold || away ? "paused" : "running" }}>
-      {[0, 1].map(copy => <span key={copy} dir="rtl">{verses.map(line)}</span>)}
+    {still ? line(verses[0]) : <span className="r16-run" dir="ltr" style={{ animationDuration: `${versesSeconds(promo ? [...verses, TICKER_PROMO] : verses)}s`, animationPlayState: hold || away ? "paused" : "running" }}>
+      {[0, 1].map(copy => <span key={copy} dir="rtl">{verses.slice(0, TICKER_PROMO.after).map(line)}{promo}{verses.slice(TICKER_PROMO.after).map(line)}</span>)}
     </span>}
   </span>;
 }
@@ -108,6 +111,13 @@ export default function River16Story2029({ family, hidden, still = false, browse
   const location = useLocation();
   const navigate = useNavigate();
   const match = /^#river16(?:-(10|[0-9]))?$/.exec(location.hash);
+  // A press on the book's line goes to the book; anywhere else on the bar opens the stream, as before.
+  function pressFold(event) {
+    if (!fold || !event?.target?.closest?.(".r16-promo")) return setFold(!fold);
+    const row = document.getElementById(TICKER_PROMO.anchor);
+    if (row) row.scrollIntoView({ block: "start", behavior: still ? "auto" : "smooth" });
+    else navigate(TICKER_PROMO.to);
+  }
   function back() {
     if (location.state?.river16Return) navigate(-1);
     else navigate({pathname:location.pathname, search:location.search, hash:""}, {replace:true,preventScrollReset:true});
@@ -133,7 +143,7 @@ export default function River16Story2029({ family, hidden, still = false, browse
     onKeyDown={e => { if (!match && open && e.key === "Escape") close(); }}
     onFocus={e => reading(e.target.matches(":focus-visible"))}
     onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) reading(false); }}>
-    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-label={fold ? label("פסוקים. פתיחת זרם המציאות","Verses. Open the Reality stream") : undefined} aria-controls="r16-ticker" onClick={() => setFold(!fold)}
+    {ROYAL_SHELL_PREVIEW && !match ? <button type="button" className="r16-fold" aria-expanded={!fold} aria-label={fold ? label("פסוקים. פתיחת זרם המציאות","Verses. Open the Reality stream") : undefined} aria-controls="r16-ticker" onClick={pressFold}
       onPointerEnter={e => setOver(e.pointerType === "mouse")} onPointerLeave={() => setOver(false)}>
       {fold ? <FoldVerses hold={over || focus || hidden || paused} still={still} /> : <>
         <b dir="ltr">{value.toLocaleString("en-US")}</b>

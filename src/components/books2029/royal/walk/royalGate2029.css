@@ -1,0 +1,31 @@
+/* The gate of the library and of a book: the picture melts into the page, the words stand beside it. No box around either. */
+.arg29{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);align-items:center;gap:0 clamp(12px,2vw,28px);min-height:480px}
+.arg29-stage{grid-area:1/2;position:relative;aspect-ratio:1320/780;margin-block:-34px;margin-inline-end:calc(-1*clamp(0px,3.4vw,54px))}
+.arg29-stage :is(picture,.arg29-live){--across:linear-gradient(90deg,transparent,#0003 6%,#000 26% 74%,#0003 94%,transparent);--down:linear-gradient(transparent,#0003 5%,#000 22% 76%,#0003 95%,transparent);position:absolute;inset:0;-webkit-mask:var(--across),var(--down);-webkit-mask-composite:source-in;mask:var(--across),var(--down);mask-composite:intersect}
+.arg29[data-live] .arg29-stage :is(picture,.arg29-live){--across:linear-gradient(90deg,transparent,#000 9% 91%,transparent);--down:linear-gradient(transparent,#000 9% 89%,transparent)}
+.arg29-stage img{display:block;width:100%;height:100%;object-fit:cover}
+.arg29-stage picture{opacity:0;transition:opacity .5s}.arg29-stage picture[data-on]{opacity:1}
+.arg29-live{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.arg29-live:active{cursor:grabbing}.arb29 .arg29-live canvas{width:100%;height:100%;touch-action:pan-y}
+.arg29-wait{position:absolute;inset:auto 12% 14%;z-index:2}
+.arg29-signs{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden}.arb29 .arg29-signs button{position:absolute;transform:translate(-50%,-6px);pointer-events:auto;min-height:44px;padding:0 10px;border:0;background:none;font-weight:700;white-space:nowrap;text-shadow:0 0 10px var(--arb-ground),0 0 4px var(--arb-ground),0 0 2px var(--arb-ground)}
+.arg29-say{grid-area:1/1;display:grid;gap:14px;align-content:center;z-index:1}
+.arg29-say>p{max-width:44ch}.arg29-say .arb29-title{white-space:normal;text-wrap:balance}
+/* The share turns from a row of channels into one button right after the first frame: one line of a fixed height, so nothing moves. */
+.arg29-open{display:flex;gap:6px 26px;align-items:center;height:48px}.arg29-open>button{flex:none}.arb29 .arg29-open>button{min-height:48px;padding:4px 0;border:0;background:none;display:inline-flex;align-items:center;gap:12px;font-weight:600;text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}
+.arg29-open svg{width:26px;height:26px;fill:none;stroke:var(--arb-fleck);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.arb29 .arg29-main{min-height:48px;padding-inline:22px}
+.arb29 a.arg29-quiet{min-height:48px;padding:4px 6px;display:inline-flex;align-items:center;color:var(--arb-ink);font-weight:500;text-underline-offset:6px}
+.arb29 .arg29-walk h2:focus{outline:0}.arg29-walk>p{min-height:4.9em}.arg29-walk .arb29-actions{min-height:52px}
+.arg29-line{display:flex;align-items:center;gap:6px;max-width:520px}.arg29-line ol{flex:1;display:flex;gap:4px}.arg29-line li{flex:var(--steps) 1 auto}
+.arb29 .arg29-line button{width:100%;min-height:48px;padding:0;border:0;background:none;display:grid;align-content:center;gap:6px;text-align:center;white-space:nowrap}.arb29 .arg29-line>button{flex:0 0 44px;place-items:center}.arb29 .arg29-line [aria-current]{font-weight:700}
+.arg29-line i{display:flex;gap:3px}.arg29-line u{flex:1;height:4px;border-radius:2px;background:var(--arb-line)}.arg29-line u[data-on]{background:var(--arb-fleck)}
+.arg29-line svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.arb29 .arg29-close{justify-self:start;min-height:44px;padding:4px 0;border:0;background:none;text-decoration:underline;text-underline-offset:6px}
+@media(max-width:760px){
+  .arg29{grid-template-columns:minmax(0,1fr);min-height:0}.arg29-stage{grid-area:auto;aspect-ratio:780/860;margin:-6px -14px 0}.arg29-say{grid-area:auto;gap:12px}
+  .arg29-stage :is(picture,.arg29-live){-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+  .arg29[data-live] .arg29-stage :is(picture,.arg29-live){-webkit-mask:linear-gradient(#000 88%,transparent);mask:linear-gradient(#000 88%,transparent)}
+  .arg29:not([data-live]) .arg29-say{margin-top:-24%}.arg29[data-live] .arg29-stage{aspect-ratio:780/800}
+  .arg29-walk>p{min-height:4.9em}.arg29-say .arb29-title{font-size:clamp(2.7rem,13vw,3.6rem)}
+}
+@media(prefers-reduced-motion:reduce){.arg29-stage picture{transition:none}}

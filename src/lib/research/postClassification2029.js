@@ -5,6 +5,7 @@ import { canonicalPostCategories } from "../postCategoryIdentity.js";
 import { contentSeriesByKey, contentSeriesKeysForPost, seriesShadowedCategories } from "./contentSeries2029Identity.js";
 import { hasSuppressedPublicPostTag } from "./publicPostBoundary.js";
 import { postsTaxonomyScope2029 } from "./postsTaxonomy2029Route.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const categoryHref = name => `/2029/posts?category=${encodeURIComponent(name)}`;
 const seriesHref = key => `/2029/posts?series=${encodeURIComponent(key)}`;
@@ -36,7 +37,7 @@ export function postClassification2029(post) {
     .map(name => ({ role: "legacy-media-label", name, prefix: "קטגוריה", href: categoryHref(name) }));
   const sourceCategories = categories.filter(name => name !== "וידאו" && name !== "רמזים חזקים" && name !== "תיעוד אירועים")
     .map(name => ({ role: "source-category", name, prefix: "קטגוריה", href: categoryHref(name) }));
-  const author = typeof post.author === "string" ? post.author.trim() : "";
+  const author = typeof post.author === "string" ? publicCreditName(post.author) : "";
   const publisher = series.some(item => contentSeriesByKey(item.key).publisherLabel === post.author);
   const media = postHasVideoMedia2029(post) ? [{ role: "media-type", name: "וידאו", prefix: "מדיה", href: MEDIA_VIDEO_HREF }] : [];
   return { items: [...series, ...editorial, ...sourceCategories, ...legacyMediaLabels], series, sourceCategories, legacyMediaLabels, media,
