@@ -1,0 +1,133 @@
+// Royal Journeys · the living World as material for a journey (337).
+// Pure functions only. The readers live with their owners (World, community, 14a); this file turns what they return,
+// at the moment it is read, into material a person can pick and into stations. Nothing here is a list or a copy:
+// a topic, finding, picture or researcher that the World adds tomorrow arrives through the same reader tomorrow.
+import { makeStation, stationHref, isPublicStationType } from "./journeyModel2029.js";
+
+// The groups a person sees when a topic opens, in this order. `source` names who feeds the group; `waits` names
+// the package it still depends on, so the studio can say plainly what is not connected yet instead of hiding it.
+export const MATERIAL_GROUPS = Object.freeze([
+  { id: "findings", label: "ממצאים", source: "world-findings" },
+  { id: "media", label: "תמונות וסרטונים", source: "world-media" },
+  { id: "gematria", label: "גימטריות", source: "number-lookup" },
+  { id: "ciphers", label: "צפנים", source: "world-topic-live", waits: "topicLive2029 (סשן העולם)" },
+  { id: "posts", label: "פוסטים", source: "world-findings" },
+  { id: "books", label: "ספרים", source: null, waits: "קשר טופיק לספר (אין עדיין קורא)" },
+  { id: "researchers", label: "חוקרים ותרומות", source: "world-people" },
+  { id: "tree", label: "העץ האחד", source: "world-topic-live", waits: "topicLive2029 (סשן העולם)" },
+  { id: "journeys", label: "מסעות קיימים", source: "journeys-library", waits: "14א (library_v1)" },
+  { id: "topics", label: "טופיקים קשורים", source: "world-topics" },
+]);
+const GROUP_ORDER = new Map(MATERIAL_GROUPS.map((g, i) => [g.id, i]));
+const NEW_DAYS = 30;
+
+const text = (v) => (typeof v === "string" ? v.trim() : v == null ? "" : String(v).trim());
+const day = (v) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(0, 10) : null);
+const uuidOf = (v) => (/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i.exec(text(v)) || [])[1] || null;
+// A continued journey is carried as a source station that points at it; everything else keeps its own type.
+const stationTypeOf = (type) => (type === "journey" ? "source" : type);
+const isNewDate = (date, now) => Boolean(date) && (now - Date.parse(date)) / 864e5 <= NEW_DAYS;
+
+// One item of material. `key` is the station identity (type + ref), so the same thing never enters a journey twice.
+function item(group, { type, ref, title, href = null, date = null, mark, chosen = false, credit = null, extra = null, privateOnly = false }, now) {
+  const r = text(ref);
+  if (!r) return null;
+  return { group, key: `${type}:${r}`, type, ref: r, title: text(title) || r, href, date: day(date), mark, chosen: Boolean(chosen),
+    isNew: isNewDate(day(date), now), credit: text(credit) || null, extra, privateOnly: privateOnly || !isPublicStationType(stationTypeOf(type)) };
+}
+
+/**
+ * The material of one topic (or of a number), from whatever the live readers returned this time.
+ * `world` is readNumberWorldMaterial's result, `phrases` the canonical lookup, `live` the World's topic reader when it is on main.
+ * Every group carries its coverage: "live" (read now from its owner), "waiting" (its owner's package is not on main) or "empty".
+ */
+export function buildTopicMaterial({ topic = null, root = null, world = null, phrases = [], live = null, journeys = null, now = Date.now() } = {}) {
+  const chosenFindings = new Set((Array.isArray(topic?.findings) ? topic.findings : []).map((f) => text(f?.id ?? f)));
+  const people = new Map((world?.people || []).map((p) => [p.slug, p]));
+  const groups = Object.fromEntries(MATERIAL_GROUPS.map((g) => [g.id, []]));
+  const add = (group, value) => { const one = value && item(group, value, now); if (one && !groups[group].some((x) => x.key === one.key)) groups[group].push(one); };
+
+  for (const f of world?.findings || []) add("findings", { type: "source", ref: f.sourceRef || f.id, title: f.title, href: f.sourceHref || null,
+    date: f.sourceCreatedAt || f.createdAt, mark: "research", chosen: chosenFindings.has(text(f.id)), credit: people.get(f.researcher)?.name });
+  for (const m of world?.media || []) add("media", { type: "image", ref: uuidOf(m.id) || m.id, title: m.title, href: m.href, date: m.createdAt, mark: "source" });
+  for (const r of live?.records || []) if (r?.kind === "video" || r?.video) add("media", { type: "video", ref: r.id, title: r.title, href: r.href, date: r.date, mark: "source" });
+  for (const p of phrases || []) add("gematria", { type: "phrase", ref: p.phrase, title: p.phrase, mark: "verified", credit: p.credit,
+    extra: { expression: p.phrase, method: p.method || "רגיל", value: Number(p.value ?? root) || null } });
+  for (const c of live?.ciphers || []) add("ciphers", { type: "cipher", ref: c.slug || c.id, title: c.title || c.search_term, href: c.slug ? `/code/${encodeURIComponent(c.slug)}` : null,
+    date: c.created_at, mark: "source", credit: c.author_name });
+  for (const p of [...(live?.posts || []), ...(world?.imprecisePosts || [])]) add("posts", { type: "post", ref: p.slug || p.id, title: p.title, href: p.href || null, date: p.date, mark: "source" });
+  for (const p of world?.people || []) add("researchers", { type: "person", ref: p.slug, title: p.name || p.displayName || p.slug, href: p.href || null, mark: "source" });
+  for (const n of live?.tree || []) add("tree", { type: "node", ref: n.id, title: n.label, mark: "source", extra: { relation: n.relation, nodeType: n.type } });
+  for (const j of journeys?.items || []) add("journeys", { type: "journey", ref: j.slug, title: j.title, href: `/journeys/${encodeURIComponent(j.slug)}${j.station_key ? `#station-${j.station_key}` : ""}`,
+    date: j.published_at, mark: "research", extra: { stationKey: j.station_key || null, stations: j.station_count } });
+  for (const t of [...(world?.topics || []), ...(world?.ordinaryTopics || []), ...(live?.topics || [])]) {
+    const slug = t.slug || (/^\/topic\/([^/?#]+)/.exec(t.href || "") || [])[1];
+    if (slug && slug !== topic?.slug) add("topics", { type: "topic", ref: decodeURIComponent(slug), title: t.title, href: `/topic/${slug}`, date: t.createdAt, mark: "research" });
+  }
+  // Newest first inside a group, the topic's own chosen ones before them.
+  for (const list of Object.values(groups)) list.sort((a, b) => (b.chosen - a.chosen) || String(b.date || "").localeCompare(String(a.date || "")));
+
+  const coverage = Object.fromEntries(MATERIAL_GROUPS.map((g) => {
+    const fed = g.source === "world-topic-live" ? Boolean(live) : g.source === "journeys-library" ? Boolean(journeys) : g.source === "world-media" ? Boolean(world) || Boolean(live)
+      : g.source === "number-lookup" ? Array.isArray(phrases) : g.source ? Boolean(world) : false;
+    return [g.id, !fed ? "waiting" : groups[g.id].length ? "live" : "empty"];
+  }));
+  return { topic: topic ? { slug: topic.slug, title: text(topic.title), numbers: topic.numbers || [] } : null, root, groups, coverage,
+    pendingReview: world?.needingReview === true };
+}
+
+/** A picked item becomes a station. Material that the public journey cannot carry (a person, a cipher) stays for a personal journey. */
+export function materialToStation(m, { house } = {}) {
+  if (!m) return null;
+  const base = { house, mark: m.mark };
+  if (m.type === "phrase") return makeStation({ ...base, type: "phrase", ref: m.ref, label: m.title,
+    selection: { expression: m.extra?.expression || m.ref, method: m.extra?.method || "רגיל", ...(m.extra?.value && { resultValue: m.extra.value }), focusKind: "expression" },
+    href: stationHref({ type: "phrase", ref: m.ref, value: m.extra?.value }), art: "letters" });
+  const art = { image: "frame", video: "frame", source: "stars", post: "page", topic: "page", node: "stars", journey: "gate", number: "gate" }[m.type];
+  return makeStation({ ...base, type: stationTypeOf(m.type), ref: m.ref, label: m.title, href: m.href || stationHref({ type: m.type, ref: m.ref }), art });
+}
+
+/** The person picked things by hand: the journey keeps the World's order of kinds, and time inside a kind runs forward. */
+export function composeFromPicks(picks = [], { numbers = [], house } = {}) {
+  const ordered = [...picks].filter(Boolean).sort((a, b) => (GROUP_ORDER.get(a.group) - GROUP_ORDER.get(b.group))
+    || String(a.date || "9").localeCompare(String(b.date || "9")));
+  const gates = numbers.filter((n) => Number.isSafeInteger(n) && n > 0).map((n) => makeStation({ type: "number", ref: String(n), label: String(n),
+    href: stationHref({ type: "number", ref: n }), mark: "verified", art: "gate", house }));
+  return [...gates, ...ordered.map((m) => materialToStation(m, { house }))].filter(Boolean);
+}
+
+/** A whole journey proposed from the material: a few of each kind, chosen and new first. The person keeps or drops each one. */
+export function proposeFromMaterial(materials = [], { numbers = [], house, perGroup = { findings: 2, media: 2, gematria: 2, posts: 1, tree: 1, topics: 1 }, publicOnly = true } = {}) {
+  const picks = [], seen = new Set();
+  for (const mat of materials) for (const [group, n] of Object.entries(perGroup)) {
+    for (const m of (mat?.groups?.[group] || []).filter((x) => !(publicOnly && x.privateOnly)).slice(0, n)) if (!seen.has(m.key)) { seen.add(m.key); picks.push(m); }
+  }
+  return composeFromPicks(picks, { numbers, house });
+}
+
+/**
+ * What the World added since this journey was last saved. Only suggestions: nothing enters the journey until its owner
+ * accepts, and a published journey keeps its public revision until its owner publishes again.
+ */
+export function suggestExtensions({ stations = [], material, since = null, limit = 8 } = {}) {
+  const have = new Set(stations.map((s) => `${s.entity_type}:${s.entity_ref}`));
+  const after = day(since);
+  return Object.values(material?.groups || {}).flat()
+    .filter((m) => !have.has(`${stationTypeOf(m.type)}:${m.ref}`) && !m.privateOnly)
+    .map((m) => ({ ...m, sinceSaved: Boolean(after && m.date && m.date > after) }))
+    .sort((a, b) => (b.sinceSaved - a.sinceSaved) || (b.chosen - a.chosen) || String(b.date || "").localeCompare(String(a.date || "")))
+    .slice(0, limit);
+}
+
+/**
+ * A royal journey is the owner's own work, made in its own form; the studio never edits it. It only exposes its stations
+ * (the same station envelope and keys) so a reader can continue from any one of them into a journey of their own.
+ */
+export function continueFromRoyal(manifest, stationKey, { house } = {}) {
+  const stations = Array.isArray(manifest?.stations) ? manifest.stations : [];
+  const last = stationKey == null ? stations.length - 1 : stations.findIndex((s) => s.station_key === stationKey);
+  if (last < 0) return { ok: false, error: "station_not_found" };
+  return { ok: true, house: house || manifest.house || "royal", title: `${text(manifest.title) || "מסע"} · ההמשך שלי`,
+    from: { royal: manifest.slug, station_key: stations[last].station_key },
+    stations: stations.slice(0, last + 1).map(({ public_note: _n, reason: _r, ...s }) => ({ ...s })) };
+}

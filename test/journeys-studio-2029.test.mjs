@@ -220,3 +220,69 @@ test("14a gaps: the house comes from the journey; a fork keeps kind and house; a
   assert.equal(branch.representation.journey.kind, "personal");
   assert.equal((await store.publish(branch.path_id, 1, { title: "שלי" })).error, "personal_journey");
 });
+
+test("living World: material is grouped from what the readers return now, and each group says if it is connected", async () => {
+  const { buildTopicMaterial, MATERIAL_GROUPS } = await import("../src/lib/journeys2029/journeyWorld2029.js");
+  const now = Date.parse("2026-12-24T00:00:00Z");
+  const world = {
+    findings: [{ id: "f1", sourceRef: "posts:9", title: "ממצא ישן", sourceHref: "/post/a", sourceCreatedAt: "2025-01-01", researcher: "dana" },
+      { id: "f2", sourceRef: "posts:10", title: "ממצא חדש", sourceHref: "/post/b", sourceCreatedAt: "2026-12-20" }],
+    media: [{ id: "gallery_images:467caeeb-85d9-40f8-acc5-3cb25c6ba873", title: "תמונה", href: "/world?view=gallery&gallery=12", createdAt: "2026-12-01" }],
+    people: [{ slug: "dana", name: "דנה" }], topics: [{ title: "התגלות", href: "/topic/%D7%94" }], ordinaryTopics: [], imprecisePosts: [],
+  };
+  const mat = buildTopicMaterial({ topic: { slug: "x", title: "x", findings: ["f1"] }, root: 1237, world, phrases: [{ phrase: "התגלות", method: "מסתתר", value: 1237 }], now });
+  assert.equal(mat.groups.findings[0].ref, "posts:9", "the topic's chosen finding comes first");
+  assert.equal(mat.groups.findings[0].credit, "דנה");
+  assert.equal(mat.groups.findings[1].isNew, true);
+  assert.equal(mat.groups.media[0].ref, "467caeeb-85d9-40f8-acc5-3cb25c6ba873");
+  assert.equal(mat.groups.researchers[0].privateOnly, true, "a person is credit, not a public station");
+  assert.equal(mat.coverage.findings, "live");
+  assert.equal(mat.coverage.ciphers, "waiting", "no living topic reader yet: say so");
+  assert.equal(mat.coverage.journeys, "waiting");
+  assert.equal(mat.coverage.books, "waiting");
+  assert.equal(Object.keys(mat.groups).length, MATERIAL_GROUPS.length);
+  const withLive = buildTopicMaterial({ topic: { slug: "x" }, root: 1237, world, live: { ciphers: [{ slug: "c1", title: "צופן" }], tree: [], posts: [], records: [] }, now });
+  assert.equal(withLive.coverage.ciphers, "live");
+  assert.equal(withLive.coverage.tree, "empty");
+});
+
+test("living World: picked material becomes stations in the World's order; a proposal keeps public material only", async () => {
+  const { buildTopicMaterial, composeFromPicks, proposeFromMaterial } = await import("../src/lib/journeys2029/journeyWorld2029.js");
+  const mat = buildTopicMaterial({ root: 1237, world: { findings: [{ id: "f", sourceRef: "posts:1", title: "ממצא", sourceHref: "/post/a" }], media: [],
+    people: [{ slug: "dana", name: "דנה" }], topics: [], ordinaryTopics: [], imprecisePosts: [{ id: "p", slug: "post-a", title: "פוסט", href: "/post/post-a" }] },
+    phrases: [{ phrase: "נגיף קורונה", method: "רגיל", value: 1237 }] });
+  const picks = [mat.groups.posts[0], mat.groups.gematria[0], mat.groups.findings[0]];
+  const st = composeFromPicks(picks, { numbers: [1237], house: "night" });
+  assert.deepEqual(st.map((s) => s.entity_type), ["number", "source", "phrase", "post"]);
+  assert.equal(st[2].selection.resultValue, 1237);
+  assert.ok(st.every((s) => s.station_key), "every station has its key from the start");
+  assert.equal(publishCheck(st).ok, true);
+  const auto = proposeFromMaterial([mat], { numbers: [1237] });
+  assert.ok(!auto.some((s) => s.entity_type === "person"));
+});
+
+test("living World: new material is offered as extensions, never written into the journey", async () => {
+  const { buildTopicMaterial, suggestExtensions, composeFromPicks } = await import("../src/lib/journeys2029/journeyWorld2029.js");
+  const old = buildTopicMaterial({ root: 1237, world: { findings: [{ id: "a", sourceRef: "posts:1", title: "א", sourceCreatedAt: "2026-11-01" }], media: [], people: [], topics: [], ordinaryTopics: [], imprecisePosts: [] } });
+  const journey = composeFromPicks(old.groups.findings, { numbers: [1237] });
+  const later = buildTopicMaterial({ root: 1237, world: { findings: [{ id: "a", sourceRef: "posts:1", title: "א", sourceCreatedAt: "2026-11-01" },
+    { id: "b", sourceRef: "posts:2", title: "ב", sourceCreatedAt: "2026-12-22" }], media: [], people: [], topics: [], ordinaryTopics: [], imprecisePosts: [] } });
+  const before = JSON.stringify(journey);
+  const ext = suggestExtensions({ stations: journey, material: later, since: "2026-12-01" });
+  assert.deepEqual(ext.map((m) => m.ref), ["posts:2"]);
+  assert.equal(ext[0].sinceSaved, true);
+  assert.equal(JSON.stringify(journey), before, "the journey itself is untouched");
+});
+
+test("royal journeys stay the owner's own work; a reader continues from a station into a journey of their own", async () => {
+  const { continueFromRoyal } = await import("../src/lib/journeys2029/journeyWorld2029.js");
+  const manifest = { slug: "1237", title: "מסע 1237", house: "sapphire", stations: flagship1237Stations().map((s, i) => (i === 1 ? { ...s, public_note: "הערת המחבר", reason: "פרטי" } : s)) };
+  const c = continueFromRoyal(manifest, manifest.stations[2].station_key);
+  assert.equal(c.ok, true);
+  assert.equal(c.stations.length, 3);
+  assert.equal(c.house, "sapphire");
+  assert.equal(c.from.royal, "1237");
+  assert.ok(c.stations.every((s) => s.public_note === undefined && s.reason === undefined));
+  assert.equal(manifest.stations[1].public_note, "הערת המחבר", "the royal journey is not changed");
+  assert.equal(continueFromRoyal(manifest, "st-nope-x").ok, false);
+});
