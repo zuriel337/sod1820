@@ -121,12 +121,13 @@ begin
            coalesce(nullif(public.fn_research_claim_uid(case when ro.expression is not null and ro.value is not null
              then ro.expression || '=' || ro.value else ro.statement end), ''), 'row:' || ro.id) as k,
            ro.kind = 'relation' as relation, coalesce(ro.engine_verified, false) as calc, ro.status in ('approved', 'canonical') as research,
+           ro.status not in ('approved', 'canonical') as waits,   -- its own research decision is still open
            ro.promoted_node_id as node, ro.published as promo, v_number is null or ro.value is not distinct from v_number as here
       from ro
     union all
     -- An approved expression: the engine writes its values on every save, is_verified is ZURIEL's approval (word_approval_required_law).
     select 'words', 'words:' || gw.id, gw.contribution, gw.created_at, gw.cid, coalesce(nullif(public.fn_research_claim_uid(gw.phrase || '=' || mv.value), ''), 'row:' || gw.id),
-           false, true, true, gw.node_id, true, v_number is null or mv.value = v_number
+           false, true, true, false, gw.node_id, true, v_number is null or mv.value = v_number
       from gw cross join lateral public.gematria_word_method_value_v1(gw.id, null) mv
   ), known as (   -- the findings a contribution already became: by the recorded link, or because every one of its expressions is a finding
     select co.id, b.k from co join base b on b.contribution = co.id::text
@@ -134,25 +135,28 @@ begin
     select p.id, b.k from parts p join base b on b.k = p.k
      where not exists (select 1 from (select q.ord, bool_or(q.k in (select k from base)) as ok from parts q where q.id = p.id group by q.ord) o where not o.ok)
   ), records as (
-    select source, rid, at, cid, k, relation, calc, research, node, promo, here from base
+    select source, rid, at, cid, k, relation, calc, research, waits, node, promo, here from base
     union all
     -- A library cipher. Its publication by its writer is not a research approval, so no such approval is claimed here.
     select 'ciphers', 'ciphers:' || c.id, c.created_at, uq.cid,
            case when c.corpus_id is not null and c.term_norm is not null and c.start_index is not null
              then concat_ws(':', 'cipher', c.corpus_id, c.term_norm, c.skip_distance, c.start_index) else 'cipher-row:' || c.id end,
-           false, c.start_index is not null, false, null, true, true
+           false, c.start_index is not null, false, false, null, true, true
       from public.els_records c left join uq on uq.nm = lower(btrim(c.author_name))
      where c.status = 'published' and c.visibility = 'public' and c.created_at <= now()
        and (v_number is null or c.primary_number = v_number or v_number = any(c.anchor_numbers))
     union all
     select 'contributions', 'contributions:' || co.id, co.created_at, co.cid,
            coalesce(known.k, nullif(public.fn_research_claim_uid(coalesce(co.pair, one.pair, co.body)), ''), 'row:' || co.id),
-           false, co.calc, co.research, co.node, true, known.k is null
+           false, co.calc, co.research, false, co.node, true, known.k is null
       from co left join known on known.id = co.id
       left join lateral (select case when count(*) = 1 then min(p.k) end as pair from parts p where p.id = co.id) one on true
   ), findings as materialized (
     select k, min(at) as at, array_agg(distinct source) as sources, array_agg(distinct cid) filter (where cid is not null) as cids,
-           bool_or(relation) as relation, bool_or(calc) as calc, bool_or(research) as research, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here
+           bool_or(relation) as relation, bool_or(calc) as calc,
+           -- One finding, one of four approval states. Approved: some evidence is approved and none waits. Partly: some is approved and another still waits.
+           bool_or(research) and not bool_or(waits) as research, bool_or(research) and bool_or(waits) as partly,
+           bool_or(waits) and not bool_or(research) as waiting, array_agg(distinct node) filter (where node is not null) as nodes, bool_or(promo) as promo, bool_or(here) as here
       from records group by k
   ), selected as materialized (   -- the only place a cut is made; "nodes" are the finding's places in the one tree, for a future cut by topic
     select * from findings where here and (v_cid is null or v_cid = any(cids))
@@ -163,8 +167,11 @@ begin
     'findings', count(*),
     'stages', jsonb_build_object('intake', count(*), 'calc', count(*) filter (where calc), 'research', count(*) filter (where research),
       'tree', count(*) filter (where nodes is not null), 'promo', count(*) filter (where promo)),
-    'awaiting_research', count(*) filter (where not research and 'research' = any(sources)),
-    'no_review', count(*) filter (where not research and not 'research' = any(sources)),   -- a cipher or a contribution with no research decision recorded
+    'partly_approved', count(*) filter (where partly),
+    'awaiting_research', count(*) filter (where waiting),
+    'no_review', count(*) filter (where not (research or partly or waiting)),   -- a cipher or a contribution with no research decision recorded
+    'evidence', (select jsonb_build_object('approved', count(distinct r.rid) filter (where r.research), 'awaiting', count(distinct r.rid) filter (where r.waits),
+      'no_review', count(distinct r.rid) filter (where not r.research and not r.waits)) from records r join selected using (k)),   -- every record keeps its own state
     'relations', count(*) filter (where relation and research),
     'in_several_sources', count(*) filter (where cardinality(sources) > 1),
     'sources', jsonb_build_object('research', count(*) filter (where 'research' = any(sources)), 'words', count(*) filter (where 'words' = any(sources)),
@@ -175,8 +182,8 @@ begin
     'latest_at', max(at)
   ) || case when p_scope <> 'all' then '{}'::jsonb else jsonb_build_object(
     'credited', count(*) filter (where cids is not null),
-    'researchers', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'name', w.display_name, 'findings', w.n, 'research', w.r, 'promo', w.p) order by w.n desc, w.slug)
-      from (select p.slug, p.display_name, count(*) as n, count(*) filter (where f.research) as r, count(*) filter (where f.promo) as p
+    'researchers', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'name', w.display_name, 'findings', w.n, 'research', w.r, 'partly', w.h, 'promo', w.p) order by w.n desc, w.slug)
+      from (select p.slug, p.display_name, count(*) as n, count(*) filter (where f.research) as r, count(*) filter (where f.partly) as h, count(*) filter (where f.promo) as p
               from selected f cross join lateral unnest(f.cids) c join pubw p on p.id = c group by p.id, p.slug, p.display_name) w), '[]'::jsonb),
     'documents', (select count(distinct g.image_url) from public.gallery_images g where g.published = 1 and coalesce(g.min_tier, 0) = 0 and not coalesce(g.curator_hidden, false)),
     'topics', (select count(*) from public.topic_cards_public)) end

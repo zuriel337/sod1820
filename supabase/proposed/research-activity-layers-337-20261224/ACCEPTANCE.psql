@@ -16,7 +16,8 @@ bound as materialized (
   select w.slug, sum(rec.n) as n from (select distinct id, slug, nm from who union select id, slug, null from who) w join rec on rec.id = w.id and w.nm is null or rec.id is null and rec.nm = w.nm group by w.slug)
 select 'findings never exceed records' as check, (j->>'findings')::int <= (j->>'records')::int as ok from a
 union all select 'no stage exceeds the findings', (select bool_and(v::int <= (j->>'findings')::int) from jsonb_each_text(j->'stages') t(k,v)) from a
-union all select 'approved, awaiting and never reviewed are every finding', (j->'stages'->>'research')::int + (j->>'awaiting_research')::int + (j->>'no_review')::int = (j->>'findings')::int from a
+union all select 'approved, partly approved, awaiting and never reviewed are every finding', (j->'stages'->>'research')::int + (j->>'partly_approved')::int + (j->>'awaiting_research')::int + (j->>'no_review')::int = (j->>'findings')::int from a
+union all select 'every record keeps one state of its own', (j->'evidence'->>'approved')::int + (j->'evidence'->>'awaiting')::int + (j->'evidence'->>'no_review')::int = (j->>'records')::int from a
 union all select 'the research records agree with the one rule', (select count(*) from public.fn_research_open_findings_v1()) >= (j->'sources'->>'research')::int from a
 union all select 'no counted source is withheld', not exists (select 1 from public.fn_research_open_findings_v1() o join public.channel_updates cu on split_part(coalesce(o.source_ref,''),'#',1)='channel_updates:'||cu.id::text
     where cu.status in ('off','hidden') or to_jsonb(cu)->>'private_reason' is not null or cu.status in ('private','intake') and cu.channel not in ('torat-haremez','gilui-yomi'))

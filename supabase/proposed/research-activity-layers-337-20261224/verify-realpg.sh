@@ -73,7 +73,7 @@ insert into channel_updates(id,contributor_id) values ('00000000-0000-0000-0000-
 insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,engine_verified,promoted_node_id,created_at,contributor,engine_detail,meta)
 select 'fact',v.s,v.n,'channel_updates','channel_updates:00000000-0000-0000-0000-00000000000'||v.u,v.st,v.p,v.ev,v.node::uuid,now()-v.age::interval,'חוקר א',v.ed::jsonb,v.m::jsonb from (values
  ('שלום = 376',376,'1#a1','approved','public',true,null,'1 day','{}','{}'),            -- 1  א, also a word of ב
- ('שלום  =  376',376,'2#a1','candidate','public',null,null,'2 days','{}','{}'),        --    the same finding from ב, waiting: approved wins
+ ('שלום  =  376',376,'2#a1','candidate','public',null,null,'2 days','{}','{}'),        --    the same finding from ב, waiting: partly approved, neither approved nor counted twice
  ('ניסוח אחר לגמרי',358,'1#a2','canonical','public',true,'00000000-0000-0000-0000-0000000000ff','3 days','{"claimed_expression":"משיח"}','{"governance":{"published":true}}'),  -- 2
  ('רעיון שממתין',null,'2#a2','candidate','public',null,null,'60 days','{}','{}'),       -- 3  waiting
  ('של חוקר נסתר',358,'3#a1','approved','public',false,null,'1 day','{}','{}'),          -- 4  counted, never named, even though the free text names א
@@ -102,8 +102,10 @@ S
 run 03-shared-readers.sql
 J() { Q -c "select $2 from (select research_findings_v1($1) j) x"; }
 is "$(J "" "(j->>'records')||' '||(j->>'findings')")" '12 8' 'twelve public records are eight findings; private, person-only, rejected, orphan, waiting word, encrypted, blocked, base corpus, discussion, mirror, hidden and deleted never enter'
-is "$(J "" "j->'stages'")" '{"calc": 4, "tree": 1, "promo": 6, "intake": 8, "research": 5}' 'each stage is counted from its own evidence'
-is "$(J "" "(j->>'no_review')||' '||((j->'stages'->>'research')::int+(j->>'awaiting_research')::int+(j->>'no_review')::int=(j->>'findings')::int)")" '2 true' 'approved, awaiting and never reviewed add up to every finding'
+is "$(J "" "j->'stages'")" '{"calc": 4, "tree": 1, "promo": 6, "intake": 8, "research": 4}' 'each stage is counted from its own evidence'
+is "$(J "" "concat_ws(' ',j->'stages'->>'research',j->>'partly_approved',j->>'awaiting_research',j->>'no_review',(j->'stages'->>'research')::int+(j->>'partly_approved')::int+(j->>'awaiting_research')::int+(j->>'no_review')::int=(j->>'findings')::int)")" '4 1 1 2 t' 'approved, partly approved, awaiting and never reviewed add up to every finding'
+is "$(J "" "concat_ws(' ',j->'evidence'->>'approved',j->'evidence'->>'awaiting',j->'evidence'->>'no_review')")" '7 2 3' 'each of the twelve records keeps its own state'
+is "$(J "'number','376'" "concat_ws(' ',j->>'findings',j->'stages'->>'research',j->>'partly_approved',j->>'awaiting_research',j->'evidence'->>'approved',j->'evidence'->>'awaiting')")" '1 0 1 0 2 1' 'two approved evidences and one waiting: one finding, partly approved, and the waiting one stays waiting'
 is "$(J "" "(j->>'awaiting_research')||' '||(j->>'in_several_sources')")" '1 2' 'one finding waits; the two kept by two sources are counted once'
 is "$(J "" "j->'sources'")" '{"words": 3, "ciphers": 2, "research": 4, "contributions": 1}' 'a shared finding is listed under both of its sources'
 is "$(J "" "(select string_agg((r->>'slug')||':'||(r->>'findings'),',') from jsonb_array_elements(j->'researchers') r)")" 'aleph:5,bet:4' 'a finding of two researchers belongs to both; the private profile is not named, by its link or by its free text'
@@ -132,7 +134,12 @@ Q -c "update research_contributions set gematria_claim=gematria_claim||'{\"verif
 is "$(F)" '1 1 | 11001 | 0001' 'life: its calculation is verified: only that stage moves'
 Q -c "insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,contributor) values ('fact','תורה = 611',611,'channel_updates','channel_updates:00000000-0000-0000-0000-000000000002#life','candidate','public','x')"
 is "$(F)" '2 1 | 11001 | 1001' 'life: another researcher sends the same finding: two records, still one finding'
-Q -c "update research_objects set status='approved' where source_ref like '%#life'; update research_contributions set research_state='validated' where id='$C'"
+H() { Q -c "select concat_ws(' ',j->>'findings',j->'stages'->>'research',j->>'partly_approved',j->>'awaiting_research',j->>'no_review') from (select research_findings_v1('number','611') j) x"; }
+is "$(H)" '1 0 0 1 0' 'life: one record waits and none is approved: awaiting'
+Q -c "update research_contributions set research_state='validated' where id='$C'"
+is "$(H)" '1 0 1 0 0' 'life: approved in one place only: partly approved, not approved'
+Q -c "update research_objects set status='approved' where source_ref like '%#life'"
+is "$(H)" '1 1 0 0 0' 'life: the waiting record is decided too: approved'
 is "$(F)" '2 1 | 11101 | 1001' 'life: approved in both places: approved once'
 Q -c "update research_objects set promoted_node_id=gen_random_uuid(),status='canonical' where source_ref like '%#life'; update research_contributions set graph_node_id=gen_random_uuid() where id='$C'"
 is "$(F)" '2 1 | 11111 | 1001' 'life: placed in the tree from both: once'
@@ -196,7 +203,7 @@ X
 is "$(Q -c "select string_agg(j->>'findings',' ') from (values (topic_probe_f1('number','613')),(topic_probe_f2('number','613')),(topic_probe_f1f2('number','613')),(research_findings_v1('number','613'))) v(j)")" '1 2 2 5' 'topics through the one tree: one and two findings, two together and not three, and the total does not move'
 Q -c "drop function topic_probe_f1(text,text); drop function topic_probe_f2(text,text); drop function topic_probe_f1f2(text,text); delete from research_objects where value=613; delete from analytics_cache where producer='research_findings_v1'"
 Q -c "delete from analytics_cache where producer='research_findings_v1'"
-is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
+is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'partly')=(x->>'partly_approved') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
 # --- a future cut is one condition on the one list: a throwaway copy, cut by source, period and researcher together
 Q <<'S'
 do $x$ declare f text := pg_get_functiondef('research_findings_v1(text,text)'::regprocedure); g text; begin
@@ -217,7 +224,7 @@ insert into research_contributions(id,parent_id,status,created_at,deleted_at) se
 S
 is "$(Q -c "with d as (select (now() at time zone 'Asia/Jerusalem')::date t), j as (select community_rhythm_v1(t-3) j,t from d) select (j->>'total')||' '||(j->'cal'->>(t-2)::text)||' '||(j->'cal'->>(t-1)::text)||' '||(j->'threads'->>(t-2)::text)||' '||(j->'threads'->>(t-1)::text)||' '||(select sum(n::int) from jsonb_array_elements(j->'hours') r, jsonb_array_elements_text(r) n)||' '||((j->>'through')::date=t-1) from j")" '4 1 3 2 0 4 true' 'whole days only; a reply to a reply stays in its thread; hidden, deleted, today and earlier days are out'
 is "$(Q -c "select count(*) from (values (community_rhythm_v1(null)),(community_rhythm_v1(current_date-900)),(community_rhythm_v1(current_date+2))) v(x) where x is null")" 3 'an unbounded or future question answers nothing'
-is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 13/13 'the read-only acceptance file passes'
+is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 14/14 'the read-only acceptance file passes'
 if run 03-shared-readers.sql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply is refused'; fi
 run 03-shared-readers.rollback.sql
 is "$(Q -c "select to_regprocedure('research_findings_v1(text,text)') is null and to_regprocedure('community_rhythm_v1(date)') is null and not exists(select 1 from analytics_cache where producer='research_findings_v1')")" t 'rollback leaves nothing behind'

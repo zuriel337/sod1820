@@ -8,15 +8,15 @@ import {
 
 const sql = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql", import.meta.url), "utf8");
 const answer = (over = {}) => ({ version: 1, scope: "all", ref: null, generated_at: "2026-12-24T08:00:00Z", latest_at: "2026-12-23T08:00:00Z", records: 12, findings: 8,
-  stages: { intake: 8, calc: 4, research: 5, tree: 1, promo: 6 }, awaiting_research: 1, no_review: 2, relations: 1, in_several_sources: 2,
+  stages: { intake: 8, calc: 4, research: 4, tree: 1, promo: 6 }, partly_approved: 1, awaiting_research: 1, no_review: 2, evidence: { approved: 7, awaiting: 2, no_review: 3 }, relations: 1, in_several_sources: 2,
   sources: { research: 4, words: 3, ciphers: 2, contributions: 1 }, added: { day: 1, week: 2, month: 5 }, credited: 7, documents: 2, topics: 3,
-  researchers: [{ slug: "aleph", name: "חוקר א", findings: 5, research: 4, promo: 4 }], ...over });
+  researchers: [{ slug: "aleph", name: "חוקר א", findings: 5, research: 3, partly: 1, promo: 4 }], ...over });
 const client = (reply, calls = []) => ({ calls, rpc: async (name, args) => { calls.push([name, args]); return reply; } });
 
 test("the stages are the community gateway's five ids in its order, and the server sends exactly them", () => {
   assert.deepEqual(RESEARCH_STAGES.map(s => s.id), ["intake", "calc", "research", "tree", "promo"]);
-  const sent = (key, next) => [...sql.slice(sql.indexOf(`'${key}', jsonb_build_object(`), sql.indexOf(`'${next}'`)).matchAll(/'(\w+)', count/g)].map(m => m[1]);
-  assert.deepEqual(sent("stages", "awaiting_research"), RESEARCH_STAGES.map(s => s.id));
+  const sent = (key, next) => [...sql.slice(sql.indexOf(`'${key}', jsonb_build_object(`), sql.indexOf(`'${next}',`)).matchAll(/'(\w+)', count/g)].map(m => m[1]);
+  assert.deepEqual(sent("stages", "partly_approved"), RESEARCH_STAGES.map(s => s.id));
   assert.deepEqual(sent("sources", "added"), Object.keys(RESEARCH_SOURCES));
 });
 
@@ -33,19 +33,20 @@ test("one source per metric, and every metric belongs to one of the three layers
 test("the model keeps stages apart and never sums the overlapping sources", () => {
   const m = findingsModel(answer());
   assert.equal(m.findings, 8);
-  assert.deepEqual(m.stages.map(s => s.count), [8, 4, 5, 1, 6]);
-  assert.deepEqual([m.awaiting, m.noReview, m.stages[2].count + m.awaiting + m.noReview], [1, 2, 8]); // the three add up to every finding
+  assert.deepEqual(m.stages.map(s => s.count), [8, 4, 4, 1, 6]);
+  assert.deepEqual([m.partly, m.awaiting, m.noReview, m.stages[2].count + m.partly + m.awaiting + m.noReview], [1, 1, 2, 8]); // one state per finding
+  assert.deepEqual(m.evidence, { approved: 7, awaiting: 2, noReview: 3 }); // and one state per record: 12
   assert.equal(m.sources.reduce((n, s) => n + s.count, 0), 10); // more than the 8 findings: two are kept by two sources
-  assert.deepEqual(m.researchers, [{ slug: "aleph", name: "חוקר א", href: "/community/researcher/aleph", findings: 5, approved: 4, published: 4 }]);
-  const empty = findingsModel(answer({ scope: "number", ref: "7", records: 0, findings: 0, awaiting_research: 0, no_review: 0, stages: { intake: 0, calc: 0, research: 0, tree: 0, promo: 0 }, researchers: undefined }));
+  assert.deepEqual(m.researchers, [{ slug: "aleph", name: "חוקר א", href: "/community/researcher/aleph", findings: 5, approved: 3, partly: 1, published: 4 }]);
+  const empty = findingsModel(answer({ scope: "number", ref: "7", records: 0, findings: 0, partly_approved: 0, awaiting_research: 0, no_review: 0, evidence: { approved: 0, awaiting: 0, no_review: 0 }, stages: { intake: 0, calc: 0, research: 0, tree: 0, promo: 0 }, researchers: undefined }));
   assert.equal(empty.findings, 0); assert.deepEqual(empty.researchers, []);
 });
 
 test("an answer that does not add up is refused whole", () => {
   for (const bad of [null, {}, answer({ version: 2 }), answer({ scope: "x" }), answer({ findings: -1 }), answer({ findings: 9 }), answer({ records: 7 }),
-    answer({ stages: { intake: 8, calc: 9, research: 5, tree: 1, promo: 6 } }), answer({ stages: { intake: 8, calc: 4, research: 5, tree: 1 } }),
-    answer({ sources: { research: 4 } }), answer({ awaiting_research: "1" }), answer({ awaiting_research: 2 }), answer({ no_review: undefined }), answer({ added: { day: 1 } })]) assert.equal(findingsModel(bad), null);
-  assert.deepEqual(findingsModel(answer({ researchers: [{ slug: "a/b", name: "x", findings: 1, research: 1, promo: 1 }, { slug: "ok", name: " ", findings: 1, research: 1, promo: 1 }] })).researchers, []);
+    answer({ stages: { intake: 8, calc: 9, research: 4, tree: 1, promo: 6 } }), answer({ stages: { intake: 8, calc: 4, research: 4, tree: 1 } }),
+    answer({ sources: { research: 4 } }), answer({ awaiting_research: "1" }), answer({ awaiting_research: 2 }), answer({ partly_approved: undefined }), answer({ partly_approved: 0 }), answer({ evidence: undefined }), answer({ evidence: { approved: 8, awaiting: 2, no_review: 3 } }), answer({ no_review: undefined }), answer({ added: { day: 1 } })]) assert.equal(findingsModel(bad), null);
+  assert.deepEqual(findingsModel(answer({ researchers: [{ slug: "a/b", name: "x", findings: 1, research: 1, partly: 0, promo: 1 }, { slug: "ok", name: " ", findings: 1, research: 1, partly: 0, promo: 1 }] })).researchers, []);
 });
 
 test("before the SQL is applied (PGRST202 / 404) or on any failure: null, no invented zero, and the next call asks again", async () => {

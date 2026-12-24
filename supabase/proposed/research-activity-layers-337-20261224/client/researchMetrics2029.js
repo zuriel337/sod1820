@@ -26,6 +26,7 @@ export const RESEARCH_METRICS = Object.freeze({
   agentFindings: metric("agents", "ממצאים מאושרים מהחומרים", "research_pulse_2029", "agents.findings", "ממצא אחד"),
   findings: metric("wealth", "ממצאי חוקרים", "research_findings_v1", "stages.intake", "ממצא אחד, מכל המקורות יחד"),
   approved: metric("wealth", "ממצאים שאושרו מחקרית", "research_findings_v1", "stages.research", "ממצא אחד, מכל המקורות יחד"),
+  partly: metric("wealth", "ממצאים שאושרו חלקית", "research_findings_v1", "partly_approved", "ממצא אחד: ראיה אחת אושרה ואחרת ממתינה"),
   relations: metric("wealth", "קשרים מאושרים", "research_findings_v1", "relations", "קשר אחד"),
   documents: metric("wealth", "מסמכים בגלריה", "research_findings_v1", "documents", "קובץ שונה אחד"),
   topics: metric("wealth", "טופיקים ציבוריים", "research_findings_v1", "topics", "טופיק אחד"),
@@ -70,19 +71,22 @@ export function findingsModel(data) {
   if (data?.version !== 1 || !["all", "number", "researcher"].includes(data.scope)) return null;
   const total = whole(data.findings), stages = data.stages || {}, sources = data.sources || {}, added = data.added || {};
   if (total === null || stages.intake !== total || !allWhole(RESEARCH_STAGES.map(s => stages[s.id])) || RESEARCH_STAGES.some(s => stages[s.id] > total)) return null;
-  if (!allWhole([data.records, data.awaiting_research, data.no_review, data.relations, data.in_several_sources, added.day, added.week, added.month]) || data.records < total) return null;
-  if (stages.research + data.awaiting_research + data.no_review !== total) return null; // approved, awaiting and never reviewed are every finding
+  if (!allWhole([data.records, data.partly_approved, data.awaiting_research, data.no_review, data.relations, data.in_several_sources, added.day, added.week, added.month]) || data.records < total) return null;
+  if (stages.research + data.partly_approved + data.awaiting_research + data.no_review !== total) return null; // four approval states, one per finding
+  const evidence = data.evidence || {};
+  if (!allWhole([evidence.approved, evidence.awaiting, evidence.no_review]) || evidence.approved + evidence.awaiting + evidence.no_review !== data.records) return null;
   if (!allWhole(Object.keys(RESEARCH_SOURCES).map(key => sources[key]))) return null;
   return Object.freeze({
     scope: data.scope, ref: data.ref ?? null, at: data.generated_at || null, latestAt: data.latest_at || null, findings: total,
     stages: Object.freeze(RESEARCH_STAGES.map(s => Object.freeze({ ...s, count: stages[s.id] }))),
-    // awaiting: a research item with no decision yet. noReview: a published cipher or a contribution that has no research decision recorded at all.
+    // partly: one of its evidences is approved and another still waits; never counted as approved. awaiting: a research item with no decision yet. noReview: a published cipher or a contribution that has no research decision recorded at all.
+    partly: data.partly_approved, evidence: Object.freeze({ approved: evidence.approved, awaiting: evidence.awaiting, noReview: evidence.no_review }),
     awaiting: data.awaiting_research, noReview: data.no_review, relations: data.relations, added: Object.freeze({ day: added.day, week: added.week, month: added.month }),
     // A finding kept by two sources appears under both, so the sources may add up to more than the findings. Do not sum them.
     sources: Object.freeze(Object.entries(RESEARCH_SOURCES).map(([key, label]) => Object.freeze({ key, label, count: sources[key] }))), shared: data.in_several_sources,
     researchers: Object.freeze((Array.isArray(data.researchers) ? data.researchers : [])
-      .filter(r => SLUG.test(r?.slug || "") && typeof r.name === "string" && r.name.trim() && allWhole([r.findings, r.research, r.promo]))
-      .map(r => Object.freeze({ slug: r.slug, name: r.name, href: writerHref(r.slug), findings: r.findings, approved: r.research, published: r.promo }))),
+      .filter(r => SLUG.test(r?.slug || "") && typeof r.name === "string" && r.name.trim() && allWhole([r.findings, r.research, r.partly, r.promo]))
+      .map(r => Object.freeze({ slug: r.slug, name: r.name, href: writerHref(r.slug), findings: r.findings, approved: r.research, partly: r.partly, published: r.promo }))),
     credited: whole(data.credited), documents: whole(data.documents), topics: whole(data.topics),
   });
 }

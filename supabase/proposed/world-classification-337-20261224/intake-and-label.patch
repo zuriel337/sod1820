@@ -1,5 +1,5 @@
 diff --git a/src/components/research/WorldEvidence2029.jsx b/src/components/research/WorldEvidence2029.jsx
-index 388f07b164..6d3445a8e4 100644
+index 388f07b164..c2d0da4c5f 100644
 --- a/src/components/research/WorldEvidence2029.jsx
 +++ b/src/components/research/WorldEvidence2029.jsx
 @@ -398,7 +398,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
@@ -7,7 +7,7 @@ index 388f07b164..6d3445a8e4 100644
        <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
        <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
 -      <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
-+      <small>{source.private_reason ? "מקור פרטי" : ["private", "intake"].includes(source.status) ? "ממתין לעיבוד" : "מעמד המקור · " + source.status}</small>
++      <small>{{ private: "מקור פרטי", intake: "ממתין לעיבוד" }[source.status] || "מעמד המקור · " + source.status}</small>
        {(source.image_url || source.thumb_url) && <SourceEvidence source={{
          media:publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url),
          mediaUnavailable:!(publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url)),
@@ -87,17 +87,45 @@ index 29d2e46973..0bf4f1545b 100644
    assert.match(ingest, /status: channelStatus\(src\.channel\),/);
    assert.doesNotMatch(ingest, /pinned_until|waChannelPolicy|live_from|pin_writers/);
    assert.equal(existsSync(new URL("../supabase/functions/_shared/waChannelPolicy.js", import.meta.url)), false);
+diff --git a/test/private-channel-audio-transcript.test.mjs b/test/private-channel-audio-transcript.test.mjs
+index 95178b7c76..f1dfbc9032 100644
+--- a/test/private-channel-audio-transcript.test.mjs
++++ b/test/private-channel-audio-transcript.test.mjs
+@@ -39,8 +39,16 @@ test('transcription creates only a draft original, preserves source and never re
+   assert.deepEqual(f.calls, ['stt', 'insert']);
+ });
+ 
++test('a message that waits for processing is transcribed like one still named private, and stays a draft', async () => {
++  const f = fixture(); f.source.status = 'intake';
++  const inspected = await processPrivateChannelAudio(body, f.io);
++  assert.equal(inspected.state, 'inspected'); assert.equal(inspected.receipt.public, false);
++  const out = await processPrivateChannelAudio({ ...body, action: 'transcribe_private_audio', expected_sha256: inspected.receipt.sha256 }, f.io);
++  assert.equal(out.state, 'draft_transcribed'); assert.equal(f.rows[0].status, 'draft'); assert.equal(f.source.status, 'intake');
++});
++
+ test('wrong source binding, envelope or privacy never reaches STT', async () => {
+-  for (const change of [{ image_url: 'storage-object:other' }, { status: 'live' },
++  for (const change of [{ image_url: 'storage-object:other' }, { status: 'live' }, { status: 'merged' }, { status: 'off' }, { status: 'hidden' },
+     { ext_msg_id: 'other' }, { created_at: '2026-11-15T16:46:01Z' }]) {
+     const f = fixture(); Object.assign(f.source, change);
+     assert.equal((await processPrivateChannelAudio(body, f.io)).error, 'source_binding_mismatch');
 diff --git a/test/wa-channel-world-2029-contract.test.mjs b/test/wa-channel-world-2029-contract.test.mjs
-index ac62237b8d..7dac12f927 100644
+index ac62237b8d..7b462cb572 100644
 --- a/test/wa-channel-world-2029-contract.test.mjs
 +++ b/test/wa-channel-world-2029-contract.test.mjs
-@@ -14,14 +14,14 @@ assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "wa-channel-ing
- // Or-Geula stays story/live; heavy research channels become private source ingress.
+@@ -11,17 +11,19 @@ const syntax = spawnSync(process.execPath, ["--check", "supabase/functions/wa-ch
+ });
+ assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "wa-channel-ingest TypeScript syntax check failed");
+ 
+-// Or-Geula stays story/live; heavy research channels become private source ingress.
++// Or-Geula stays story/live; heavy research channels wait for processing ('intake'): shown to no visitor, and not called private.
  assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gilui-yomi", "sfot-vheker"\]\)/);
  assert.match(ingest, /STORY_LIVE_CHANNELS = new Set\(\["or-geula"\]\)/);
 -assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "private"/);
 +assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "intake"/);
  assert.match(ingest, /status: channelStatus\(src\.channel\)/);
++const evidence = fs.readFileSync("src/components/research/WorldEvidence2029.jsx", "utf8");
++assert.match(evidence, /\{ private: "מקור פרטי", intake: "ממתין לעיבוד" \}\[source\.status\]/, "waiting and private are two different words to the administrator");
  assert.match(ingest, /waAdmin\("getStateInstance", \{\}, "GET"\)/);
  assert.match(ingest, /providerState !== "authorized"/);
  assert.match(ingest, /error: "green_not_authorized"/);
@@ -109,11 +137,15 @@ index ac62237b8d..7dac12f927 100644
  assert.match(ingest, /function normalizeProviderMediaUrl/);
  assert.match(ingest, /candidate = `https:\/\/\$\{v\}`/);
 diff --git a/test/wapito-newsletter-ingest-337.test.mjs b/test/wapito-newsletter-ingest-337.test.mjs
-index 9cde478be5..9f827c7fb6 100644
+index 9cde478be5..e0d15764dc 100644
 --- a/test/wapito-newsletter-ingest-337.test.mjs
 +++ b/test/wapito-newsletter-ingest-337.test.mjs
-@@ -270,8 +270,8 @@ test('ingestWapitoSource honors the poll interval (3 hours) and force', async ()
- test('a channel that is not designated public stays private (fail-closed default); public display is the only status difference', async () => {
+@@ -267,11 +267,11 @@ test('ingestWapitoSource honors the poll interval (3 hours) and force', async ()
+   assert.equal((await ingestWapitoSource({ sb, src: sb.db.sources[0], nowSec: NOW + 130, force: true, env, fetchImpl: f })).duplicates, 1);
+ });
+ 
+-test('a channel that is not designated public stays private (fail-closed default); public display is the only status difference', async () => {
++test('a channel that is not designated public waits for processing (fail-closed default); public display is the only status difference', async () => {
    const sb = fakeSb({ sources: [source({ channel: 'some-other-channel' })] });
    const sum = await runWapitoSources({ sb, nowSec: NOW, env, fetchImpl: okFetch([msg('P1', 'a')]) });
 -  assert.equal(sum.ingested, 1); assert.equal(sb.db.updates[0].status, 'private');
