@@ -402,7 +402,9 @@ html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=
 html[data-home337] #root .sod29-root.royal-shell.surface-home:where([data-entry=yes]) .hl29 {
  & .near337{min-height:clamp(301px,42vw,370px)}
  /* The stream's own height with its pictures, kept from the start: what stands below it does not move when they arrive. */
- & #arrivals:not(:has(#reality-stream>button)){min-height:min(calc(349px + 80vw),733px)}
+ /* The held place is the frame of the picture plus the rows under it, so the stream never pushes what stands below when it loads. */
+ & #arrivals:not(:has(#reality-stream>button)){min-height:calc(min(82vw - 38px,54svh,430px) + clamp(414px,360px + 15vw,451px))}
+ @media (min-width:900px){& #arrivals:not(:has(#reality-stream>button)){min-height:calc(min(58svh,520px) + 295px)}}
  & .near337 :is(.space337,.stream337){min-height:inherit}
  & .near337 :is(.space337,.stream337)::before{mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 70%,transparent);inset:0 -10px}
  & .near337 .follow337{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;color:var(--q-key);padding:0;min-height:44px;cursor:pointer;background:none;border:none}

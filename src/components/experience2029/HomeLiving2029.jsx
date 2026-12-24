@@ -614,18 +614,17 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
     ]}),
     many('span',{children:[h('small',{children:pick?'גילוי נבחר מתוך מפת המציאות':'סדרה מתעדכנת'}),h('strong',{children:pick?clean(pick.title):'מפת המציאות'}),h('em',{children:pick?'לקריאה ←':T.mapMore})]})
   ]})});
-  // The year window and the river entry stand right after the search (ZURIEL 23.12.2026, journal 806521a7). Their place is held before they load.
+  // The year window and the river entry stand before the stream (ZURIEL 23.12.2026, journal 806521a7), after the open rooms (ZURIEL 24.12.2026). Their place is held before they load.
   const thisTime=h('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',style:{minHeight:420},children:h(Suspense,{fallback:null,children:h(TimeWindow337,{})})});
   const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:null,children:h(DiscoverySequence2029,{})})});
-   // Preview for acceptance (journal 806521a7): year window, river, reality stream, Remez community, then the open rooms.
-   return many(L.Fragment,{children:[opening, thisTime, riverEntry, resume,
+   // Preview for acceptance: the open rooms, year window, river, reality stream, search, Remez community.
+   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, resume,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
    // ZURIEL 24.12.2026: the search does not lead the Home. It waits below the open rooms, the Hall's gates and the reality stream, whole as it was.
    h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
    updates,
-   document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null,
    h(Near337,{id:'home-dimension-five',children:h(Five337,{surface:'home',category337:category})}),
    orGeulaOpen&&h(Near337,{id:'home-or-geula',children:h(HomeStories337,{entry:'home'})}),
    ready?chosen:null]});
