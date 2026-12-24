@@ -40,7 +40,7 @@
 
 
 .sod29-root.native-frame{--s29-island-clearance:96px}
-.sod29-root.native-frame :where(button,a,input,[tabindex]):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
+.sod29-root.native-frame :where(button,a,input,select,textarea,summary,video,[tabindex]):focus-visible{outline:2px solid var(--s29-focus-ring);outline-offset:3px}
 
 /* Floating command island: actions, never global navigation. */
 .sod29-command-island{position:fixed;z-index:64;inset-inline-start:50%;inset-block-end:18px;transform:translateX(50%);display:flex;align-items:center;gap:4px;padding:6px;border:1px solid var(--s29-line-strong);border-radius:999px;background:color-mix(in srgb,var(--s29-panel) 92%,transparent);backdrop-filter:blur(24px) saturate(130%);box-shadow:0 18px 64px color-mix(in srgb,var(--s29-panel) 48%,transparent),0 0 0 1px color-mix(in srgb,var(--s29-accent) 5%,transparent) inset}
@@ -1069,7 +1069,7 @@
 .sod29-golden-mode{display:grid;gap:8px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--s29-line)}
 .sod29-golden-mode-toggle{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--s29-line);border-radius:999px;justify-self:start}
 .sod29-golden-mode-toggle button{border:0;border-radius:999px;padding:5px 12px;background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
-.sod29-golden-mode-toggle button[aria-pressed="true"]{background:var(--s29-accent-btn,var(--s29-accent));color:var(--s29-on-accent)}
+.sod29-golden-mode-toggle button[aria-pressed="true"]{background:var(--s29-accent);color:var(--s29-on-accent)}
 .sod29-golden-mode-note{margin:0;font-size:.82em;line-height:1.5;color:var(--s29-muted)}
 .sod29-golden-admin{display:grid;gap:8px;max-height:min(60vh,640px);overflow:auto;overscroll-behavior:contain}
 .sod29-golden-admin-layer>summary{cursor:pointer;font-weight:800;font-size:.86em}

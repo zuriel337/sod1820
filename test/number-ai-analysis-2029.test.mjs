@@ -28,17 +28,18 @@ test("fact pack passes projected values verbatim, bounded, deduped, no local ari
 });
 
 test("no provider call on render: analyze only inside click handler", () => {
-  const calls = [...comp.matchAll(/analyze\(/g)].length;
-  assert.equal(calls, 1);
+  assert.equal([...comp.matchAll(/analyze\(/g)].length, 1, "one call site, one entry point: the closed number-ai-v1 request");
   assert.match(comp, /const run = async/);
   for (const m of comp.matchAll(/useEffect\(\(\) => \{[^\n]*\n?[^\n]*\}, \[[^\]]*\]\);/g)) assert.doesNotMatch(m[0], /analyze\(|run\(/);
 });
 
-test("quick path = Claude fast=true; Gemini compare uses the same fact pack; again reuses contract", () => {
-  assert.match(comp, /kind: "number", engine, fast: true, again, facts: pack\.facts/);
-  assert.match(comp, /run\("claude"\)/);
-  assert.match(comp, /run\("gemini"\)/);
-  assert.match(comp, /run\("claude", true\)/);
+test("three modes (owner 23.12.2026): regular and Gemini for everyone, deep for an account only; again reuses the contract", () => {
+  assert.match(comp, /numberReading: \{ subject: pack\.subject, request: pack\.request, mode \}/);
+  assert.match(comp, /<button \{\.\.\.ask\("regular"\)\}>\{busy === "regular" \? "מנתח…" : "ניתוח"\}<\/button>\s*<button \{\.\.\.ask\("gemini"\)\}>\{busy === "gemini" \? "מנתח…" : "ניתוח Gemini"\}<\/button>/, "both are offered to everyone");
+  assert.match(comp, /\{user\?\.id \? <button \{\.\.\.ask\("deep"\)\}>\{busy === "deep" \? "מעמיק…" : "ניתוח עמוק"\}<\/button> : null\}/, "deep is for an account only");
+  assert.equal([...comp.matchAll(/ask\("(?:regular|gemini|deep)"\)/g)].length, 3, "three modes and no fourth");
+  assert.match(comp, /run\(mode, true\)/);
+  assert.doesNotMatch(comp, /isAdmin/, "Gemini is not an admin tool any more");
 });
 
 test("no duplicated prompt / no new provider router or store; single entry point reused", () => {
@@ -51,7 +52,7 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.equal([...core.matchAll(/<NumberAiAnalysis2029 /g)].length, 1);
   // World/Tzvi release (337, 1.12.2026): the same single instance, now loaded on demand behind a live status (Speed Law).
   assert.match(core, /const NumberAiAnalysis2029 = React\.lazy\(\(\) => import\("\.\/NumberAiAnalysis2029\.jsx"\)\);/);
-  assert.match(core, /const renderAnalysis = \(visible\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} \/>\s*<\/React\.Suspense> : null;/);
+  assert.match(core, /const renderAnalysis = \(visible, onUsable\) => visible \? <React\.Suspense fallback=\{<p role="status">[^<]+<\/p>\}>\s*<NumberAiAnalysis2029 projection=\{projection\} onUsable=\{onUsable\} \/>\s*<\/React\.Suspense> : null;/);
   const footer = core.slice(core.indexOf('className="sod29-number-v10-stage-actions"'));
   assert.ok(footer.indexOf("◈ ניתוח בינה מלאכותית") > 0 && footer.indexOf("◈ ניתוח בינה מלאכותית") < footer.indexOf("</footer>"));
   assert.ok(core.indexOf("<NumberAiAnalysis2029 ") > core.indexOf("onClose={() => setShowCalculation(false)}"), "not inside MethodInspector");
@@ -59,11 +60,11 @@ test("one instance, directly discoverable from the Number stage footer, not in M
   assert.match(core, /renderAnalysis=\{renderAnalysis\}/);
   assert.ok(core.includes("{renderAnalysis(showAiAnalysis)}"));
   const stage = read("src/components/number2029/FusionNumberStage2029.jsx");
-  assert.ok(stage.includes("{props.renderAnalysis(aiOpen)}"));
+  assert.ok(stage.includes("{props.renderAnalysis(aiOpen,reportUsable)}"));
   assert.ok(stage.includes("ניתוח בינה מלאכותית"));
   assert.doesNotMatch(stage, /<NumberAiAnalysis2029 |function runAnalysis/);
-  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") > 0);
-  assert.ok(comp.indexOf("if (readOnly || busy !== null) return;") < comp.indexOf("await analyze("));
+  assert.ok(comp.indexOf("if (readOnly || busy !== null || !pack.request) return;") > 0);
+  assert.ok(comp.indexOf("if (readOnly || busy !== null || !pack.request) return;") < comp.indexOf("await analyze("));
   assert.doesNotMatch(comp, /שאל את רזיאל/);
   assert.match(read("docs/RAZIEL_NUMBER_AI_COST_POLICY_V1.md"), /L2_FAST/);
 });
@@ -77,4 +78,49 @@ test("Hebrew route boundary migration: token match, new migration only, routing 
   assert.doesNotMatch(sql, /like '%'/);
   assert.doesNotMatch(sql, /routing_enabled/.source ? /update\s+raziel_config|set\s+.*routing_enabled/i : /x/);
   assert.match(read("tests/sql/raziel_route_token_boundary_v1.sql"), /מספר must not match ספר/);
+});
+
+test("every answer is a full one: summary first, the rest of the same answer on demand; no short or long variant", () => {
+  assert.doesNotMatch(comp, /\blong\b|longMode/);
+  assert.match(comp, /const memoKey = `\$\{mode\}\|\$\{packKey\}`;/);
+  assert.match(comp, /<details><summary>הניתוח המלא<\/summary>/);
+  assert.match(comp, /ניתוח בינה מלאכותית · רזיאל/);
+  const lib = read("src/lib/aiAnalysis.js");
+  assert.match(lib, /if \(numberReading\) return getAiAnalysis\(\{ kind: "number", again, surface, numberReading \}\);/);
+  assert.match(lib, /\.\.\.\(long \? \{ long: true \} : \{\}\) \}\);/, "the other AI surfaces keep the existing optional mode");
+});
+
+test("a request shows its stage and real seconds, and an answer that arrives after the visitor moved on is not shown on the wrong number", () => {
+  assert.match(comp, /<p role="status">קורא את הנתונים המאומתים וכותב את הניתוח · \{seconds\} שניות<\/p>/);
+  assert.match(comp, /if \(shownPack\.current !== packKey\) return;/);
+  assert.ok(comp.indexOf("sessionMemo.set(memoKey, out)") < comp.indexOf("if (shownPack.current !== packKey) return;"));
+});
+
+test("closed number-ai-v1 request: bounded, Hebrew-only free text, registry method keys, no facts text", () => {
+  const p = buildNumberAiFactPack({
+    ...projection,
+    methods: [{ methodKey: "רגיל+מילוי", computedValue: 26 }, { methodKey: "en_ordinal", computedValue: 5 }, { methodKey: "bad key!", computedValue: 3 }, { methodKey: "standard", computedValue: 26 }],
+    connections: [{ kind: "expression", label: "אברהם" }, { kind: "expression", label: "Abraham" }, { kind: "expression", label: "שם 2" }],
+    crossings: [{ partner: "יה", methods: ["standard"] }, { partner: "x!", methods: [] }],
+  });
+  assert.deepEqual(p.request.methods.map((m) => m.key), ["רגיל+מילוי", "en_ordinal"]);
+  assert.deepEqual(p.request.parallels, ["אברהם"]);
+  assert.deepEqual(p.request.crossings, ["יה"]);
+  assert.equal(p.request.root, 26);
+  assert.equal(p.request.expression, "הויה");
+  assert.equal(Object.hasOwn(p.request, "facts"), false);
+  // an unfit projection falls back (request null), it is never repaired
+  assert.equal(buildNumberAiFactPack({ root: "abc", methods: [{ methodKey: "standard", computedValue: 1 }] }).request, null);
+  assert.equal(buildNumberAiFactPack({ root: 26, methods: [{ methodKey: "!!", computedValue: 1 }] }).request, null);
+  assert.equal(buildNumberAiFactPack({ root: 26, expression: "abc", methods: [{ methodKey: "רגיל", computedValue: 1 }] }).request.expression, undefined);
+});
+
+test("guest quota: the note and the registration invitation reuse the existing wording and login link, no new component", () => {
+  assert.match(comp, /\{spent\.regular && !user\?\.id \?/, "the invitation follows the third reading");
+  assert.match(read("src/lib/supabaseApi2029.js"), /NUMBER_GUEST_INVITATION = 'רוצה להמשיך\? הרשמה בחינם פותחת 20 ניתוחים ביום, ועוד 3 ניתוחים עמוקים\.'/);
+  assert.match(comp, /ניצלת את הניתוחים העמוקים להיום/);
+  assert.match(comp, /NUMBER_GUEST_INVITATION/);
+  assert.match(comp, /\/login\?returnTo=/);
+  assert.match(comp, /הירשם בחינם/);
+  assert.doesNotMatch(comp, /^import .*\.css/m);
 });

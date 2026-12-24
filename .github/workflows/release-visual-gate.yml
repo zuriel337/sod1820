@@ -224,7 +224,9 @@ jobs:
               localStorage.setItem('sod2029:theme-preset', theme);
               localStorage.setItem('sod2029:theme-preset-seeded', '1');
             });
+            const quiet = trackPageQuiet(page);
             for (const [width, preset] of [[320, 'light'], [390, 'parchment'], [1440, 'dark']]) {
+              await quiet.whenQuiet();
               await page.setViewportSize({ width, height: 900 });
               await page.goto(`${BASE}/2029`, { waitUntil: 'networkidle' });
               const home = page.locator('[data-experience-capability="home-composition"]');
@@ -234,8 +236,15 @@ jobs:
               // and what moved is checked where it lives now (the "עכשיו" panel and the frame's footer). A visible search that goes to /2029/posts, the entrance band,
               // the reality map in the same Home, no pinned lead, and the latest updates newest first with a dated, unclipped label on every row.
               const opening = home.locator('.entry337');
-              await expect(opening.getByRole('search')).toBeVisible();
-              await expect(opening.locator('form')).toHaveAttribute('action', '/2029/posts');
+              await expect(opening).toBeVisible();
+              // The owner's order (24.12.2026): the search never opens the Home. It stands lower, after the reality stream and before the latest updates.
+              await expect(opening.getByRole('search')).toHaveCount(0);
+              const seek = home.locator('#arrivals ~ .seek337');
+              await expect(seek).toHaveCount(1);
+              await seek.scrollIntoViewIfNeeded();
+              await expect(seek.getByRole('search')).toBeVisible();
+              await expect(seek.locator('form')).toHaveAttribute('action', '/2029/posts');
+              await expect(home.locator('.seek337 ~ * [data-home-top-updates="live"], .seek337 ~ [data-home-top-updates="live"]')).toHaveCount(1);
               const entrances = home.locator('[data-home-gates="start-language"]');
               await expect(entrances).toHaveCount(1);
               await expect(entrances.locator('a[href="/start"]')).toBeVisible();
@@ -883,16 +892,20 @@ jobs:
             context.on('request', onRequest);
             context.on('response', onResponse);
             context.on('requestfailed', onDone);
+            const whenQuiet = async () => {
+              const end = Date.now() + timeoutMs;
+              while (pending.size || Date.now() - last < quietMs) {
+                if (Date.now() > end) throw new Error(`release_visual_close_not_quiet: ${pending.size} request(s) of this page were still pending`);
+                await new Promise((resolve) => setTimeout(resolve, 25));
+              }
+              await egressByContext.get(context).settle();
+            };
             return {
+              // Leaving a document is the same race as closing a page: a picture asked for a moment before the next goto is aborted by the
+              // browser before the guard can answer it, and the audit reports that as a leak. Same wait, same guard, nothing is excused.
+              whenQuiet,
               async closeWhenQuiet() {
-                try {
-                  const end = Date.now() + timeoutMs;
-                  while (pending.size || Date.now() - last < quietMs) {
-                    if (Date.now() > end) throw new Error(`release_visual_close_not_quiet: ${pending.size} request(s) of this page were still pending`);
-                    await new Promise((resolve) => setTimeout(resolve, 25));
-                  }
-                  await egressByContext.get(context).settle();
-                } finally {
+                try { await whenQuiet(); } finally {
                   context.off('request', onRequest);
                   context.off('response', onResponse);
                   context.off('requestfailed', onDone);

@@ -119,7 +119,7 @@ export default function DimensionFiveRow2029({ surface = "footer", exclude = nul
           <a href={item.href} onClick={event => openAt(event, index)} data-dimension-five-card={item.id}>
             <span className="d5r29-media">
               {item.imageUrl ? <img src={thumb(item.imageUrl, 200) || item.imageUrl} alt="" loading="lazy" decoding="async" /> : <span className="d5r29-glyph" aria-hidden="true">🌀</span>}
-              <i aria-hidden="true">▶</i>
+              <i aria-hidden="true"><svg viewBox="0 0 24 24" width="12" height="12"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></i>
             </span>
             <span className="d5r29-title">{item.title}</span>
           </a>

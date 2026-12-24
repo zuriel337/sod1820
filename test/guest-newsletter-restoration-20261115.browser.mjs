@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { startFixture } from './helpers/authBrowserFixture.mjs';
+import { GUEST_NEWSLETTER_ASKS } from '../src/components/experience2029/useGuestNewsletterInvite2029.js';
 
 const require = createRequire(import.meta.url);
 let pw;
@@ -64,9 +65,19 @@ async function open({ path = '/', width = 390, member = false, holdPost = false 
   }
 }
 
-test('guest home: timer opens the existing sheet; dismissal survives navigation for 14 days', { timeout: 60000 }, async () => {
+// ZURIEL 24.12.2026: no newsletter request for now. While GUEST_NEWSLETTER_ASKS is off, a long stay on the reading pages opens nothing; when the owner
+// turns it on again, the timer, the sheet and the 14-day dismissal below are the acceptance, unchanged.
+test('guest home: the site asks only when the owner switched it on; then the timer opens the sheet and a dismissal lasts 14 days', { timeout: 60000 }, async () => {
   const f = await open();
   try {
+    if (!GUEST_NEWSLETTER_ASKS) {
+      for (const path of ['/', '/world', '/number/26']) {
+        if (path !== '/') { await f.page.goto(f.fixture.origin + path); await f.page.locator('.sod29-root.native-frame').waitFor(); }
+        await f.page.clock.fastForward(31000); assert.equal(await sheet(f.page).count(), 0, `${path}: half a minute`);
+        await f.page.clock.fastForward(120000); await f.page.waitForTimeout(400); assert.equal(await sheet(f.page).count(), 0, `${path}: a long stay`);
+      }
+      return;
+    }
     assert.equal(await sheet(f.page).count(), 0);
     await f.page.clock.fastForward(31000);
     await sheet(f.page).waitFor();
@@ -83,7 +94,7 @@ test('guest home: timer opens the existing sheet; dismissal survives navigation 
 });
 
 // ZURIEL 29.11.2026: a direct entry to a Post shows its content at once; the site-updates window opens on a Post only at the reader's own
-// initiative (the footer "עדכונים" entry). The half-minute invitation stays on the other reading pages (the guest home test above).
+// initiative (the footer "עדכונים" entry). Elsewhere the half-minute invitation waits for the owner's switch (the guest home test above).
 test('desktop original Post address: no invitation opens by itself, after a deep scroll or a long stay', { timeout: 60000 }, async () => {
   const f = await open({ path: '/' + SLUG, width: 1280 });
   try {

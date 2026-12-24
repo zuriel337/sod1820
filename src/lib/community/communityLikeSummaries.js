@@ -3,6 +3,7 @@
 // PGRST202 = the reader is not applied yet, and rows keep today's behavior (count only, direct like).
 import { supabase } from "../supabase.js";
 import { displayAvatarUrl } from "../avatar.js";
+import { publicSpeakerName } from "../publicIdentity.js";
 
 const BATCH_DELAY_MS = 40;
 const BATCH_MAX = 40;
@@ -23,7 +24,7 @@ export function trustedLikerAvatar(value) {
 }
 
 export function likerAccount(name, avatarUrl) {
-  return { name, avatar: typeof avatarUrl === "string" ? trustedLikerAvatar(avatarUrl) : null };
+  return { name: publicSpeakerName(name), avatar: typeof avatarUrl === "string" ? trustedLikerAvatar(avatarUrl) : null };
 }
 
 function validSummary(value) {

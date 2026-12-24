@@ -1,11 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mergeResearchContext, normalizeResearchContext } from "./researchContext.js";
-import {
-  buildResearchPathRepresentation,
-  contextFromResearchPathSnapshot,
-  continueResearchPathContext,
-} from "./researchPathRuntime.js";
+import { continueResearchPathContext } from "./researchPathRuntime.js";
+import { contextFromResearchPathSnapshot, buildResearchPathRepresentation } from "./researchPathSave2029.js";
 import {
   LIFE_JOURNEY_2029_HREF,
   buildLifeJourneyCapabilityPatch,

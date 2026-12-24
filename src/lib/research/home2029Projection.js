@@ -4,6 +4,7 @@ import { getCurrentTemporalContext } from "../timeFlow.js";
 import { fetchCurationCatalog2029 } from "./curationProjection2029.js";
 import { fetchWorldLandingContributorProjection } from "./worldContributorLens.js";
 import { fetchWorldDiscoveryStream } from "./worldDiscoveryStream.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 const clean = (value) => value == null ? "" : String(value).trim();
 
@@ -374,7 +375,7 @@ export async function fetchHome2029Projection({ includeWorld = true, includeTemp
     sourceType: "contribution",
     expression: clean(row.gematria_claim?.phrase),
     value,
-    attribution: clean(row.author_name) || clean(row.gematria_claim?.attribution) || "תרומה",
+    attribution: publicCreditName(clean(row.author_name) || clean(row.gematria_claim?.attribution)) || "תרומה",
     sourceTitle: clean(row.title),
     sourceHref: null,
     occurredAt: row.created_at || null,

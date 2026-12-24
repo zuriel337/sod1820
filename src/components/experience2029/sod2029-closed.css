@@ -224,7 +224,7 @@
 /* Bottom layer is commands, never global navigation. */
 .sod29-command-surface{display:none}
 .sod29-command-surface button{min-height:48px;border:1px solid var(--s29-line);border-radius:14px;background:color-mix(in srgb,var(--s29-panel-soft) 92%,transparent);color:var(--s29-ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:8px 10px}
-.sod29-command-surface button.primary{background:var(--s29-accent-btn);color:var(--s29-on-accent);border-color:var(--s29-line-strong)}
+.sod29-command-surface button.primary{background:var(--s29-accent-btn);color:var(--s29-on-accent-btn);border-color:var(--s29-line-strong)}
 .sod29-command-surface button:disabled{opacity:.4}
 
 /* Raziel is a continuous presence first; chat is subordinate. */

@@ -21,6 +21,7 @@ import { postsMediaScope2029, postsMediaHref, fetchPostsWithVideoPage2029, fetch
 import "./posts2029.css";
 
 import AdSlot from "../components/AdSlot.jsx";
+import { publicCreditName } from "../lib/publicIdentity.js";
 // The actual messages participate in intrinsic sizing. Only the active message
 // is exposed/focusable; no fixed height, clipped copy or withheld Post content.
 function SeriesReadingNotice2029({ pending, failed, pendingText, failureText, readyText, retryLabel, onRetry }) {
@@ -98,7 +99,7 @@ const LECTURE_SPEAKER_TAGS_2029 = [
 const NON_SPEAKER_BYLINES_2029 = new Set(["", "מזכה הרבים", "מערכת", "צוות האתר"]);
 const LECTURE_TOPIC_EXCLUDE_2029 = new Set(["הרצאות", "וידאו", "משיח בתשע״ו", 'משיח בתשע"ו']);
 function lectureSpeaker2029(post) {
-  const byline = String(post?.author || "").trim();
+  const byline = publicCreditName(post?.author);
   if (!NON_SPEAKER_BYLINES_2029.has(byline)) return byline;
   const named = (post?.tags || []).filter(tag => LECTURE_SPEAKER_TAGS_2029.includes(tag));
   return named.length === 1 ? named[0] : null;
@@ -238,7 +239,7 @@ function PostsMediaLibrary2029({ media }) {
   return <Sod2029Shell surface="post" title={view === "videos" ? "כל הסרטונים" : "פוסטים עם וידאו"} introVariant="none" pageOwnsEmblem symbol={<NavigationIcon2029 name="posts" />} status="פוסטים">
     <main className="sod29-posts-library" data-experience-surface="posts-index" data-posts-media={view}>
       <header className="sod29-posts-library-hero">
-        <Link className="sod29-posts-library-back" to="/2029/posts">לכל הפוסטים <span aria-hidden="true">←</span></Link>
+        <Link className="sod29-posts-library-back" to="/2029/posts"><span aria-hidden="true">→</span> לכל הפוסטים</Link>
         <h1>{view === "videos" ? "כל הסרטונים" : "פוסטים עם וידאו"}</h1>
         <p className="sod29-posts-library-intro">{view === "videos"
           ? "סרטונים שמופיעים בפוסטים, כל סרטון פעם אחת, עם הפוסטים שבהם הוא מופיע."
@@ -513,7 +514,7 @@ function PostsCatalogPage2029({ taxonomyScope = null, onSearchParams = null, ver
       data-posts-taxonomy={isTaxonomy ? scope.kind : undefined} data-taxonomy-state={isTaxonomy ? loading ? "loading" : error ? "unavailable" : state.taxonomy?.state : undefined}
       onClickCapture={event => capturePostsCatalogDeparture2029(event, { entryKey: location.key, href: currentHref })}>
       <header className="sod29-posts-library-hero" data-experience-capability="posts-index-hero">
-        {scope.kind !== "all" ? <Link className="sod29-posts-library-back" to={allPostsHref}>לכל הפוסטים <span aria-hidden="true">←</span></Link> : null}
+        {scope.kind !== "all" ? <Link className="sod29-posts-library-back" to={allPostsHref}><span aria-hidden="true">→</span> לכל הפוסטים</Link> : null}
         <div className="sod29-posts-library-hero-grid">
           <div>
             {isTaxonomy && scope.kind !== "invalid" ? <p className="sod29-posts-taxonomy-label"><NavigationIcon2029 name="layers" size={20} />{taxonomyLabel}</p> : null}

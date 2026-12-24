@@ -30,8 +30,8 @@ function FindingsIndex({ search }) {
       <h1>{title}</h1>
       <p>{description}</p>
       <nav className="sod29-actions" aria-label="המשך קריאה">
-        <Link to="/books">ספרים ומקורות</Link>
-        <Link to="/codes/מחקר">צפני מחקר שפורסמו</Link>
+        <Link data-action-id="findings.books" to="/books">ספרים ומקורות</Link>
+        <Link data-action-id="findings.codes" to="/codes/מחקר">צפני מחקר שפורסמו</Link>
       </nav>
     </section>
     <React.Suspense fallback={<p role="status">פותח את הממצאים…</p>}>

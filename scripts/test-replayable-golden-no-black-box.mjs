@@ -19,11 +19,7 @@ import {
   GOLDEN_WORLD_JOURNEY_878,
   projectGoldenJourney878,
 } from "../src/lib/research/worldJourneyProjection.js";
-import {
-  buildResearchPathRepresentation,
-  contextFromResearchPathSnapshot,
-  resumeHrefFromResearchPath,
-} from "../src/lib/research/researchPathRuntime.js";
+import { contextFromResearchPathSnapshot, resumeHrefFromResearchPath, buildResearchPathRepresentation } from "../src/lib/research/researchPathSave2029.js";
 import { normalizeResearchContext } from "../src/lib/research/researchContext.js";
 
 const live878Snapshot = Object.freeze([

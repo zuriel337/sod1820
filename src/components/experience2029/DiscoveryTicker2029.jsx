@@ -72,14 +72,14 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
       {scene.code && <small>קוד המציאות · </small>}{scene.family ? "סוד הזוג והבבואה" : scene.headline}
       {scene.words?.[0]?.method === "מסתתר" && <small> · מסתתר</small>}
     </Link>
-    <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
+    <button type="button" onClick={() => go(-1)} aria-label="הגילוי הקודם"><bdi dir="ltr">›</bdi></button>
     <button type="button" className="dt29-stop" disabled={hidden} onClick={() => { setStopped(!stopped); setPaused(false); }}
       aria-label={hidden ? "החלפה אוטומטית מופסקת" : stopped ? "המשך החלפה אוטומטית" : "השהה החלפה אוטומטית"} aria-pressed={stopped || hidden}>{stopped || hidden ? "◀" : "Ⅱ"}</button>
-    <button type="button" onClick={() => go(1)} aria-label="הגילוי הבא">‹</button>
+    <button type="button" onClick={() => go(1)} aria-label="הגילוי הבא"><bdi dir="ltr">‹</bdi></button>
   </div>;
   return <div className="dt29" role="group" aria-roledescription="carousel" aria-label="גילויים אחרונים" data-discovery-ticker={scene.id}
     onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-    <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם">›</button>
+    <button type="button" className="dt29-nav" onClick={() => go(-1)} aria-label="הגילוי הקודם"><bdi dir="ltr">›</bdi></button>
     <div className="dt29-scene" aria-live="off">
       <GemValue2029 className="dt29-value" dir="ltr" value={scene.value} phrase={scene.words[0]?.text} method={scene.words[0]?.method} />
       <div className="dt29-body">
@@ -89,7 +89,7 @@ export default function DiscoveryTicker2029({ scenes = DISCOVERY_SCENES, post = 
         <p className="dt29-meta">{scene.credit}{href ? <> · <Link to={href}>לגילוי בפוסט</Link></> : null}</p>
       </div>
     </div>
-    <button type="button" className="dt29-nav" onClick={() => go(1)} aria-label="הגילוי הבא">‹</button>
+    <button type="button" className="dt29-nav" onClick={() => go(1)} aria-label="הגילוי הבא"><bdi dir="ltr">‹</bdi></button>
     <p className="dt29-count" dir="ltr" aria-hidden="true">{(index % count) + 1} / {count}</p>
   </div>;
 }

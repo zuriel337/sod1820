@@ -18,6 +18,7 @@ export function isPostEnglishExpression(expression) {
 
 import { clean, postCssSelectors, postReadingHtml2029, markLegacyEqualityLines, postPlainText2029 as stripTags } from "./postArticleCore2029.js";
 import { GOLDEN_SLUG, FZ1073_SLUG, FZ1073_FLIGHT_REGION, BENNETT_SALT_SLUG, ELECTIONS_SLUG, REVIEWED_POST_PASSAGES } from "./postSpecialReadings2029.js";
+import { publicCreditName } from "../publicIdentity.js";
 export { postReadingHtml2029 };
 
 const BENNETT_CONTEXTUAL_NUMBER_FOCUS = Object.freeze({
@@ -875,8 +876,8 @@ export async function fetchPost2029ReadingProjection(slug, { sourceInvitation = 
           ? "הבחירות לכנסת ה־26 · תחילת הרמזים"
         : isBennettSaltPilot
           ? "תיעוד אירוע · בני ברק · 24.09.2026"
-          : clean(post.author) || "מקור הפוסט",
-    sourceLabel: isFz1073Pilot ? "FZ1073 · תיעוד אירוע" : isElectionsChain ? "הבחירות · ציר 631" : isBennettSaltPilot ? "בנט · ציר 631" : clean(post.author) || "מקור הפוסט",
+          : publicCreditName(post.author) || "מקור הפוסט",
+    sourceLabel: isFz1073Pilot ? "FZ1073 · תיעוד אירוע" : isElectionsChain ? "הבחירות · ציר 631" : isBennettSaltPilot ? "בנט · ציר 631" : publicCreditName(post.author) || "מקור הפוסט",
     excerpt: clean(post.excerpt) || stripTags(post.content).slice(0, 220),
     regions: readingRegions,
     defaultRegionId: readingRegions[0]?.id || null,

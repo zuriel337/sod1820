@@ -1105,7 +1105,7 @@ function PostReadingBody({ resolvedSlug = null, sourceReader = null }) {
     return <FrameState kind="loading" title="פותח את המקור">המילים נשארות במרכז; שכבת ההקשר נטענת מסביבן.</FrameState>;
   }
   if (state.error || !state.projection) {
-    return <FrameState kind="error" title="לא הצלחתי לפתוח את הפוסט">{state.error}<button type="button" onClick={() => setReloadTick(n => n + 1)}>ניסיון קריאה נוסף</button></FrameState>;
+    return <FrameState kind="error" title="לא הצלחתי לפתוח את הפוסט">{state.error} <button type="button" className="r29 r29-btn is-quiet" onClick={() => setReloadTick(n => n + 1)}>ניסיון קריאה נוסף</button></FrameState>;
   }
 
   const { projection } = state;

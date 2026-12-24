@@ -27,6 +27,14 @@ test('multiline and conditional JSX keeps both destinations, the guard and the f
   assert.deepEqual(others, []);
 });
 
+test('a route inside a route carries on its address, with the guard and the page of the outer one', () => {
+  const [book, inside, ...others] = readActionRoutes(`import Book from './Book.jsx';
+    const r = <Route path="/book/:slug" element={<Locked flag="lock_books"><Book/></Locked>}><Route path="*" /></Route>`, {});
+  assert.deepEqual([book.path, inside.path], ['/book/:slug', '/book/:slug/*']);
+  assert.deepEqual([inside.sources, inside.guards], [book.sources, book.guards]);
+  assert.deepEqual(others, []);
+});
+
 test('mapped paths expand from the authoritative list; unknown expressions fail instead of disappearing', () => {
   const fixture = 'const routes = <>{pages.map(page => <Route path={page} element={<Page/>}/>)}'
     + '{["privacy","map"].map(kind => <Route path={`/${kind}`} element={<Info/>}/>)}</>';

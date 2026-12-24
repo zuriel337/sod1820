@@ -13,6 +13,7 @@ import { fetchCanonicalGraphEntityFindings } from './entityGraphFinding.js';
 import { normalizeOpenedRelations } from './worldGraphRelationOpener2029.js';
 import { buildStoryTreeSequence2029, storyTreePostTargets2029 } from './storyTreeSequence2029.js';
 import { postRowToWorldUpdate } from './worldDiscoveryStream.js';
+import { publicCreditName } from "../publicIdentity.js";
 
 // Bounded composition of EXISTING readers, on explicit open/refresh/return only.
 // No store, direct SQL, inferred relation, contributor inventory or body extraction.
@@ -242,13 +243,13 @@ export function witnessSource(spec, { gallery, india, post, topic } = {}) {
   if (spec.postImageUrl) {
     const item = buildPublicPostImageContext(post, { postId: spec.postId, imageUrl: spec.postImageUrl, guards: spec.guards, label: spec.title });
     if (!item) return null;
-    return { item, text, sourceRef: item.sourceRef, href: item.reopen.postHref, postTitle: post.title, author: post.author,
+    return { item, text, sourceRef: item.sourceRef, href: item.reopen.postHref, postTitle: post.title, author: publicCreditName(post.author) || null,
       topicHref: null, topicSlug: null, routePrecision: item.reopen.postRoutePrecision };
   }
   return { text, sourceRef: `posts:${post.id}#${spec.postMarker || `quote-${spec.id}`}`, href: publicPostHref(post),
     topicHref: spec.topicSlug && topic?.topicSlug === spec.topicSlug ? `/topic/${encodeURIComponent(topic.topicSlug)}` : null,
     topicSlug: spec.topicSlug && topic?.topicSlug === spec.topicSlug ? topic.topicSlug : null,
-    postTitle: post.title, author: post.author,
+    postTitle: post.title, author: publicCreditName(post.author) || null,
     routePrecision: 'post_only_region_not_visible',
   };
 }

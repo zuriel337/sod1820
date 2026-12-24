@@ -1,6 +1,7 @@
 import { supabase } from "../supabase.js";
 import { plainMessageText } from "./messageFormatting.js";
 import { communityMessageShareUrl } from "./communityMessageShare.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 // "Entered the tree" hints: an administrator marks a public chat message; everyone
 // sees the short list pinned as single lines at the top of the chat. The server owns
@@ -66,7 +67,7 @@ export function normalizeTreeHints(data, currentHref = "https://sod1820.co.il/co
     hints.push({
       id,
       line,
-      authorName: typeof item.author_name === "string" && item.author_name.trim() ? item.author_name.trim() : "",
+      authorName: typeof item.author_name === "string" ? publicCreditName(item.author_name) : "",
       enteredAt: item.entered_at || null,
       numbers: normalizeNumbers(item.numbers),
       href: communityMessageShareUrl(currentHref, path),

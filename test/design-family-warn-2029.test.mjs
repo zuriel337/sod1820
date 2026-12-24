@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { FAMILIES, scanDesignFamilies } from "../scripts/lib/designFamilyScan2029.mjs";
+import "./royal-remnants-337.test.mjs"; // package 16: the old-design remnants run in the same design job
 
 // WARNING STAGE (ZURIEL 25.11.2026): this test reports and NEVER fails on counts. It only proves the scan works, so a later stage can turn a family into a ratchet.
 test("design family scan reports candidates for review (warning only)", () => {

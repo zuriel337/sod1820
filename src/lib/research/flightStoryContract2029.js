@@ -6,6 +6,7 @@ import { postRowToWorldUpdate } from "./worldDiscoveryStream.js";
 import { buildPublicWorldContentProjectionV1 } from "./publicWorldContentProjectionV1.js";
 import { INDIA_CAPTAIN_SOURCE, isDocumentedIndiaCaptainPost } from "./topicSourceContext.js";
 import { REVIEWED_SOURCE_WITNESSES, witnessSource } from "./worldSourceConnections.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 export const FLIGHT_POST_ID = 5112;
 export const FLIGHT_POST_SLUG = "flydubai-fz1073-363-14000-remzei-geula";
@@ -57,7 +58,7 @@ function projection({ post, graphFindings = [], graphState = "unavailable" } = {
   }) : [];
   const contentProjection = buildPublicWorldContentProjectionV1({
     sources: [{ sourceRef, title: update.label, sourceHref: update.href,
-      contributor: post.author ? { label: post.author } : null }], occurrences,
+      contributor: publicCreditName(post.author) ? { label: publicCreditName(post.author) } : null }], occurrences,
     // A source or graph edge is not itself an already-approved public research finding.
     findings: [], treeRelations: [], compatibility: { legacyTopics: [] },
     coverage: { sources: { available: true }, occurrences: { available: true }, clusters: { available: false },

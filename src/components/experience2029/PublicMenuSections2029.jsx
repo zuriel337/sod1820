@@ -1,15 +1,17 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { publicMapGroups2029 } from "../../lib/publicMap2029.js";
+import { PRODUCT_REGISTRATIONS } from "../../data/productRegistrations2029.js";
+import { publicMapGroups2029, withOpenHalls2029 } from "../../lib/publicMap2029.js";
+import { useProducts2029 } from "../../lib/useProducts2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../../lib/publicReadingRelease2029.js";
 import "./publicMenuSections2029.css";
 
-const sections = publicMapGroups2029(PUBLIC_READING_PRODUCTION_ARTIFACT);
+const registered = publicMapGroups2029(PUBLIC_READING_PRODUCTION_ARTIFACT);
 
 // The compact rail keeps its immediate destinations. On opening the menu we arrange the same
 // resolved controls (including their permission, pending and return states) alongside the site map.
 export default function PublicMenuSections2029({ home, direct, NavGroup, ...controls }) {
-  const location = useLocation();
+  const location = useLocation(), sections = withOpenHalls2029(registered, useProducts2029(PRODUCT_REGISTRATIONS).menu);
   const existing = new Map([...home, ...direct].filter(item => item.to).map(item => [item.to === "/els" ? "/code" : item.to, item]));
   const current = location.pathname + location.search + location.hash;
   const drawn = new Set();

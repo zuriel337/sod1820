@@ -28,7 +28,7 @@ function Fallback2029({ outcome }) {
         <p style={{ color: P.inkSoft, lineHeight: 1.8, margin: "0 auto 22px", fontFamily: TYPEFACE.body, fontSize: 16 }}>{copy.body}</p>
         <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
           <button type="button" onClick={() => window.location.reload()}
-            style={{ ...action, border: `1px solid ${P.accent}`, background: P.accentBtn || P.accent, color: P.onAccent }}>רענון הדף</button>
+            style={{ ...action, border: `1px solid ${P.accent}`, background: P.accentBtn, color: P.onAccentBtn }}>רענון הדף</button>
           {/* A real document load: the next build's chunks, not another client-side attempt at the broken one. */}
           <a href="/" style={{ ...action, border: `1px solid ${P.borderStrong || P.border}`, background: "transparent", color: P.accentText }}>לעמוד הבית</a>
         </div>

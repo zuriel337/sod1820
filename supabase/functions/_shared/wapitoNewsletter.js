@@ -4,7 +4,7 @@
 // Scope (EXTEND_EXISTING, research_intake_foundation_contract_law v14): channel_updates stays SOURCE_INGRESS_PROVENANCE. A Wapito
 // message becomes one channel_updates row. Owner policy (ZURIEL 6.12.2026, correction): a public community channel is shown in the
 // community automatically (status 'live', like or-geula), with no per-message approval. A channel that is not in WAPITO_PUBLIC_CHANNELS
-// stays 'private' (fail-closed default). Public community display is separate from research-tree promotion: nothing here writes
+// waits as 'intake' (fail-closed default). Public community display is separate from research-tree promotion: nothing here writes
 // group_source_intake_public, a contributor, a finding or any research object, and the source row keeps intake_mode='off'.
 //
 // UNVERIFIED (no public Wapito documentation was available when this was written): the exact response envelope, the message field names
@@ -17,9 +17,9 @@ export const WAPITO_PROVIDER = "wapito";
 export const WAPITO_DEFAULT_BASE = "https://api.wapito.com";
 export const WAPITO_TIMEOUT_MS = 20000;
 /** Hard ceiling on messages read and rows written in one run (bounded work, bounded quota). */
-/** Owner-designated public community channels fed through Wapito. Anything else is written private. */
+/** Owner-designated public community channels fed through Wapito. Anything else waits for processing. */
 export const WAPITO_PUBLIC_CHANNELS = Object.freeze(new Set(["reality-code"]));
-export function wapitoRowStatus(channel) { return WAPITO_PUBLIC_CHANNELS.has(String(channel || "")) ? "live" : "private"; }
+export function wapitoRowStatus(channel) { return WAPITO_PUBLIC_CHANNELS.has(String(channel || "")) ? "live" : "intake"; }
 export const WAPITO_MAX_MESSAGES = 200;
 export const WAPITO_MAX_INSERTS_PER_RUN = 100;
 /** After a transient failure the source is retried after this many seconds (quota/auth/rate failures wait the whole poll interval). */

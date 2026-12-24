@@ -1,7 +1,7 @@
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 // Fusion A / renew, polish88, cross484 and calc666. Render the existing
 // NumberCore projections. No preview corpus, method list or parallel evaluator.
-import React, {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
+import React, {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react'
 import {deriveCrossings} from '../../lib/research/numberCoreProjection.js'
 import {numberTimelineToRows} from '../../lib/research/timeline2029.js'
 import {humanContentTitle} from '../../lib/presentation/contentTitle.js'
@@ -9,8 +9,11 @@ import {canonicalGraphRelationTitle,canonicalMediaPublicLabel} from '../../lib/p
 import FusionDial from './RoyalHeroArt2029.jsx'
 import {MethodSymbol} from '../gematria2029/RoyalMethods2029.jsx'
 import {RazielSeal} from '../experience2029/RoyalMotion2029.jsx'
-import {numberExpressionFocusHref} from '../../lib/research/numberExpressionFocus.js'
+import {numberExpressionFocusHref,isRegularMethodIdentity} from '../../lib/research/numberExpressionFocus.js'
+import {numberCutCode,numberCutIds} from '../../lib/research/numberCutAddress2029.js'
 import {getValuePhrasesPage} from '../../lib/supabaseApi2029.js'
+import {useLiveLocks} from '../../lib/featureState.js'
+import {buildNumberAiFactPack} from '../../lib/research/numberAiFactPack2029.js'
 import {isVerifiedMethodTrace,projectGematriaTrace} from '../../lib/research/gematriaTracePresentation.js'
 import {useGemOpen2029} from '../experience2029/GemOperand2029.jsx'
 import {METHODS,DEPTH_METHODS,methodLetters, miluiLettersV, MILUI_VAR_DEFAULT} from '../../lib/gematria.js'
@@ -136,6 +139,12 @@ function scene(text,key,value,trace,shape=''){
  return {line,every,cuts,kind,width,basis}
 }
 
+// The name of letters that came from an address: the same name the page gives to the same choice.
+function cutName(model,ids){
+ return model.cuts.find(m=>m.ids.length===ids.length&&m.ids.every(id=>ids.includes(id)))?.name
+  ||(ids.length===1?model.every.find(c=>c.id===ids[0]).text:'בחירה אישית')
+}
+
 function MaskIcon({model,ids}){
  const h=model.line.length,w=model.width
  return <svg aria-hidden="true" className="rf-mask" viewBox={`0 0 ${w*6} ${h*6}`}>{model.every.map(c=>
@@ -259,7 +268,7 @@ function CutValues({phrase,method,parts}){
  </div>
 }
 
-function Parts({model,choice,choose,openLab,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
+function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
  const panel=choice.panel||""
  const set=panel=>choose({...choice,panel,other:""})
  const other=choice.other||''
@@ -281,6 +290,7 @@ function Parts({model,choice,choose,openLab,caption,keyName,expressions,expressi
    {keyName==='רגיל'&&methods.some(m=>m.methodKey==='מילוי')&&<button onClick={()=>changeMethod('מילוי')}>פתיחת מילוי ←</button>}
    {keyName!=='ריבוע'&&methods.some(m=>m.methodKey==='ריבוע')&&<button onClick={()=>changeMethod('ריבוע')}>משולש הריבוע ←</button>}
   </div>
+  {note&&!choice.ids?.length&&<small role="status">{note}</small>}
   {model&&<>
   {(model.kind==='plain'||choice.shape)&&<div className="rf-ops rf-shapes">{[['','אותיות'],['square','מערך ריבועי'],['triangle','מערך משולש']].map(([shape,title])=><button key={title} aria-pressed={(choice.shape||'')===shape} onClick={()=>choose({shape})}><MethodSymbol methodKey={shape==='square'?'ריבוע':shape?'קדמי':'רגיל'}/>{title}</button>)}</div>}
   <div className={'rf-tree rf-'+model.kind}>
@@ -507,6 +517,8 @@ function Biography({root,text,profile,months,milestones,following,toggleFollow,m
  </div>
 }
 
+// The day on which the server answered that this visitor cannot analyse any more, kept while moving between numbers in one visit.
+let closedDay=null
 export default function FusionNumberStage(props){
  const {projection,expression:text,stage,method,methods,selectMethod,expressions,onSelect,label,
   onSearch,onWorld,onResult,trace,loading,crossings,meetings,methodsLoading,status}=props
@@ -526,6 +538,13 @@ export default function FusionNumberStage(props){
    catch{return null}
  },[])
  const quick=useGemOpen2029({phrase:text,value,method:key})
+ // ZURIEL 24.12.2026: the page says that the analysis is on, only when it can be used: its own live lock is open (the read the page already makes; an
+ // unknown lock says nothing), this number has verified data for a request, and the server has not said that today's allowance is used up.
+ const analysisOpen=useLiveLocks(flags=>flags?.lock_number_reading?.enabled===false)
+ const analysisRequest=useMemo(()=>Boolean(buildNumberAiFactPack(projection)?.request),[projection])
+ const [analysisUsable,setAnalysisUsable]=useState(()=>closedDay!==new Date().toDateString())
+ const reportUsable=useCallback(usable=>{closedDay=usable?null:new Date().toDateString();setAnalysisUsable(usable)},[])
+ const analysisReady=analysisOpen&&analysisRequest&&analysisUsable&&import.meta.env?.VITE_PUBLIC_LAUNCH_READ_ONLY_PREVIEW!=='true'
  const [q,setQ]=useState(''),[filter,setFilter]=useState('')
  const [more,setMore]=useState(false),[all,setAll]=useState(false)
  const [partner,setPartner]=useState(props.startPartner||null),[ray,setRay]=useState(null)
@@ -557,6 +576,19 @@ export default function FusionNumberStage(props){
    const mask=model.cuts.find(c=>c.name===choice.pending)
    choose(mask?{ids:mask.ids,name:mask.name,lock:true,showAll:true,shape:choice.shape}:{})
  },[choice.pending,model,methodsLoading])
+ // A cut from the address: once, for the expression and method it was written for, and only when it fits exactly.
+ const startCut=useRef(props.entry?null:props.startCut),[cutNote,setCutNote]=useState('')
+ useEffect(()=>{
+   const start=startCut.current
+   if(!start?.code||!model||loading||methodsLoading)return
+   if(text!==start.expression||(start.method?key!==start.method:!isRegularMethodIdentity(key)))return
+   const ids=numberCutIds(start.code,model.every)
+   // The layout can still grow when the trace arrives, so a cut that does not fit yet stays ready until the reader chooses.
+   setCutNote(ids?'':'החתך שבקישור אינו מתאים למבנה הזה ולכן לא סומן.')
+   if(!ids)return
+   startCut.current=null
+   choose({ids,name:cutName(model,ids),showAll:true});setFocus('חתך')
+ },[model,text,key,loading,methodsLoading])
  const cut=model?.every.filter(c=>choice.ids?.includes(c.id))||[]
  const pair=partner ? crossings.find(c=>c.partner===partner) : crossings[0]
  const context=cut.length?choice.name+' · '+fmt(totalOf(cut)):caption+' · '+fmt(value)
@@ -608,7 +640,7 @@ export default function FusionNumberStage(props){
  const sendCut=useRef()
  sendCut.current=props.onCutChange
  useEffect(()=>{
-   if(!loading&&!methodsLoading&&key)sendCut.current?.(dimensions)
+   if(!loading&&!methodsLoading&&key)sendCut.current?.(dimensions,{expression:text,method:key,code:numberCutCode(choice.ids,model?.every)})
  },[root,text,key,cutKey,cutValue,cutLabel,choice.lock,choice.shape,value,loading,methodsLoading])
  const openLab=props.onLab && text && Number.isSafeInteger(value) ? event=>{
    const b=event.currentTarget
@@ -640,7 +672,7 @@ export default function FusionNumberStage(props){
    setEntries(rows=>[...new Map([...rows,...incoming].map(row=>[row.id,row])).values()])
    requestAnimationFrame(()=>goSection('rf-thread'))
  }
- const reset=()=>{setMeetingWindow(null);choose({});setPartner(null);setRay(null);setFocus('תוצאה');setScope('');setExpand(false);from.current=null}
+ const reset=()=>{startCut.current=null;setCutNote('');setMeetingWindow(null);choose({});setPartner(null);setRay(null);setFocus('תוצאה');setScope('');setExpand(false);from.current=null}
  function select(t,k=choice.lock?key:'רגיל'){
    if(!t||t===text&&k===key){setAll(false);return}
    setHistory(h=>[...h.slice(-15),saveLocation()])
@@ -719,7 +751,7 @@ export default function FusionNumberStage(props){
    <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
   </div>
   <aside ref={ai} className={'rf-intelligence'+(aiOpen?' opened':'')}>
-   <button className="rf-ai-header" aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
+   <button className="rf-ai-header" data-ai-ready={analysisReady||undefined} aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית<small>{analysisReady?<><em>פתוח לשימוש</em> · {unfocused?'המספר '+fmt(root):analysisLabel}</>:analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>
    <div className="rf-ai-body">
     {props.focusSource && <small>{props.focusSource}</small>}
     <small>המיקוד משנה את התצוגה בלבד. הניתוח מבוסס על נתוני הדף המאומתים.</small>
@@ -730,7 +762,7 @@ export default function FusionNumberStage(props){
     {cut.length>0&&<button onClick={()=>jump(document.getElementById('rf-parts'))}>{cut.map(c=>c.text).join(' · ')} = {fmt(totalOf(cut))}</button>}
     {partner&&!pair&&focus==='הצלבה'&&<small>השותף שנבחר · {partner} · אין כרגע התאמה מאומתת בתוצאות שנטענו</small>}
     {pair&&<button onClick={()=>jump(document.getElementById('rf-cross'))}>{text} ↔ {pair.partner}<small>{pair.methods.map(m=>label(m)+' '+fmt(m.value)).join(' · ')}</small></button>}
-    {props.renderAnalysis(aiOpen)}
+    {props.renderAnalysis(aiOpen,reportUsable)}
     {from.current&&<button onClick={()=>{openAi(from.current.dataset.wasOpen==="true");requestAnimationFrame(()=>{window.scrollTo({top:Number(from.current?.dataset.scroll||0),behavior:'instant'});from.current?.focus({preventScroll:true})})}}>חזרה לבחירה ←</button>}
    </div>
   </aside>
@@ -765,7 +797,7 @@ export default function FusionNumberStage(props){
    </nav>
    <div className="rf-ops"><button onClick={onWorld}>◎ לעולם ולמחקר</button>{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
    </section>
-   <Parts openLab={openLab} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
+   <Parts openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
    {station&&<button className="rf-back" onClick={()=>recover(station)}>↩ חזרה אל {station.text} · {station.choice.name}</button>}
    <section className="rf-section" id="rf-cross"><h3>✧ הצלבות נסתרות</h3>
     <div className="rf-line"><strong>{text}</strong><span>{props.crossingsLoading?'טוען…':props.crossingsError?'לא ניתן לטעון כרגע':crossings.length+' הצלבות'}</span></div>

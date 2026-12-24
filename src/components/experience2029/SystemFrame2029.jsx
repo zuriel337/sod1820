@@ -129,7 +129,7 @@ let guestNewsletterInviteLoaded2029 = null;
 const loadGuestNewsletterInvite2029 = () => import("./GuestNewsletterInvite2029.jsx").then((module) => { guestNewsletterInviteLoaded2029 = module.default; return module; });
 const GuestNewsletterInviteLazy2029 = React.lazy(loadGuestNewsletterInvite2029);
 const GuestNewsletterInvite2029 = (props) => { const Loaded = guestNewsletterInviteLoaded2029; return Loaded ? <Loaded {...props} /> : <GuestNewsletterInviteLazy2029 {...props} />; };
-import { dismissGuestNewsletterInvite2029, guestNewsletterRoute2029, useGuestNewsletterInvite2029 } from "./useGuestNewsletterInvite2029.js";
+import { GUEST_NEWSLETTER_ASKS, dismissGuestNewsletterInvite2029, guestNewsletterRoute2029, useGuestNewsletterInvite2029 } from "./useGuestNewsletterInvite2029.js";
 
 const TRANSIENT = Object.freeze({
   COMMAND: "command",
@@ -1093,7 +1093,7 @@ function SystemFrame2029Body({
   // ZURIEL 15.11: restore the existing guest invitation (30 s of reading). ZURIEL 29.11: never on a Post (any address form):
   // a Post shows its content at once; the window opens there only from the reader's own "עדכונים" entry.
   useGuestNewsletterInvite2029({
-    eligible: !authLoading && !user && surface !== "post" && guestNewsletterRoute2029(location.pathname),
+    eligible: GUEST_NEWSLETTER_ASKS && !authLoading && !user && surface !== "post" && guestNewsletterRoute2029(location.pathname),
     blocked: Boolean(transient) || navOpen,
     routeKey: location.pathname,
     onOpen: () => { loadGuestNewsletterInvite2029().then(() => openTransient(TRANSIENT.NEWSLETTER), () => openTransient(TRANSIENT.NEWSLETTER)); },
@@ -1391,6 +1391,7 @@ function SystemFrame2029Body({
     "--s29-glow": palette.glow,
     "--s29-on-accent": palette.onAccent,
     "--s29-accent-btn": palette.accentBtn,
+    "--s29-on-accent-btn": palette.onAccentBtn,
     "--s29-radius": `${RADIUS.xl}px`,
     "--s29-control-min": `${LAYOUT.controlMinHeight}px`,
     "--s29-header-height": `${LAYOUT.headerHeight}px`,

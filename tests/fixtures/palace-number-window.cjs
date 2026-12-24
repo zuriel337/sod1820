@@ -39,4 +39,9 @@ async function frameAction(page, id) {
   return (await import('../../scripts/lib/frameActions2029.mjs')).frameAction(page, id);
 }
 
-module.exports = { calculatorWindow, expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction };
+/** The same for an action of a page or a window (scripts/lib/pageActions2029.mjs). */
+async function siteAction(page, id) {
+  return (await import('../../scripts/lib/pageActions2029.mjs')).siteAction(page, id);
+}
+
+module.exports = { calculatorWindow, expectCalculatorWindow, openNumberWindow, openNumberFromBar, frameAction, siteAction };

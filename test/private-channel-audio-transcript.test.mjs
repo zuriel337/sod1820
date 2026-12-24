@@ -39,8 +39,16 @@ test('transcription creates only a draft original, preserves source and never re
   assert.deepEqual(f.calls, ['stt', 'insert']);
 });
 
+test('a message that waits for processing is transcribed like one still named private, and stays a draft', async () => {
+  const f = fixture(); f.source.status = 'intake';
+  const inspected = await processPrivateChannelAudio(body, f.io);
+  assert.equal(inspected.state, 'inspected'); assert.equal(inspected.receipt.public, false);
+  const out = await processPrivateChannelAudio({ ...body, action: 'transcribe_private_audio', expected_sha256: inspected.receipt.sha256 }, f.io);
+  assert.equal(out.state, 'draft_transcribed'); assert.equal(f.rows[0].status, 'draft'); assert.equal(f.source.status, 'intake');
+});
+
 test('wrong source binding, envelope or privacy never reaches STT', async () => {
-  for (const change of [{ image_url: 'storage-object:other' }, { status: 'live' },
+  for (const change of [{ image_url: 'storage-object:other' }, { status: 'live' }, { status: 'merged' }, { status: 'off' }, { status: 'hidden' },
     { ext_msg_id: 'other' }, { created_at: '2026-11-15T16:46:01Z' }]) {
     const f = fixture(); Object.assign(f.source, change);
     assert.equal((await processPrivateChannelAudio(body, f.io)).error, 'source_binding_mismatch');

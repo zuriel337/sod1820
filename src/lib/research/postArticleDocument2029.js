@@ -17,6 +17,7 @@ import { POST_ARTICLE_THEME_SCRIPT, POST_ARTICLE_FRAME_CLOSE, postArticleFrameOp
 import { POST_ARTICLE_DOCUMENT_ID } from "./postArticleAdoption2029.js";
 import { earlyArticleAlignScript2029 } from "./postLineAlignment2029.js";
 import { postGatePlayerScript2029 } from "./postGatePlayer2029.js";
+import { publicCreditName } from "../publicIdentity.js";
 export { POST_ARTICLE_DOCUMENT_ID };
 export { postArticleSourceKey2029 };
 
@@ -25,7 +26,7 @@ const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "
 // The credit and the date the article shows under its title (the page shows the same line, postArticleByline2029).
 export function postArticleByline2029(post) {
   // The credit rule of postClassification2029: a series' own publisher is "מפרסם", anyone else "ייחוס במקור".
-  const author = typeof post?.author === "string" ? post.author.trim() : "";
+  const author = typeof post?.author === "string" ? publicCreditName(post.author) : "";
   const publisher = author && contentSeriesKeysForPost(post).some(key => contentSeriesByKey(key)?.publisherLabel === post.author);
   const date = String(post?.date || post?.modified || "").slice(0, 10);
   // The edit date (ZURIEL 25.11.2026): shown only when the Post was really edited AFTER its publication day (the stored `modified`), never invented.
@@ -104,7 +105,7 @@ export function postArticleDocumentHtml2029(post, { document = globalThis.docume
   const voice = postVoiceFor(post).voice;
   const classification = postClassification2029(post);
   const tagItems = postTagItems2029(post);
-  const sourceLabel = clean(post.author) || "מקור הפוסט";
+  const sourceLabel = publicCreditName(post.author) || "מקור הפוסט";
   const coverLabel = `פתח את תמונת הפוסט: ${title}`;
   const coverSet = postImageRenditionSet2029(cover, imageFacts);   // the page's cover offers the same smaller copies (Post2029Page)
   const frame = postArticleFrameOpen2029({ id: POST_ARTICLE_DOCUMENT_ID, "data-ssr-post": String(post.id), "data-ssr-source": postArticleSourceKey2029(post.content), "data-ssr-path": path,

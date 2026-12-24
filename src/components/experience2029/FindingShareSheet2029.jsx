@@ -44,7 +44,7 @@ export default function FindingShareSheet2029({ kind, url, expression, value, me
   return createPortal(<div className="sod29-finding-share-layer" onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
       <section ref={sheetRef} className="sod29-finding-share-sheet" role="dialog" aria-modal="true" aria-labelledby={titleId} dir="rtl">
         <header><h3 id={titleId}>{expression || kind !== "number" ? "שיתוף הממצא" : "שיתוף הדף"}</h3>
-          <button type="button" className="sod29-finding-share-close" aria-label="סגירה" onClick={close}>×</button></header>
+          <button data-action-id="share.close" type="button" className="sod29-finding-share-close" aria-label="סגירה" onClick={close}>×</button></header>
         <dl className="sod29-finding-share-sent" aria-label="מה יישלח">
           <div><dt>יישלח</dt><dd>{expression ? "הביטוי, השיטה והתוצאה שבחרת, עם קישור שפותח את אותו ממצא" : "קישור לדף המספר"}</dd></div>
           {rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd dir="auto">{v}</dd></div>)}

@@ -169,6 +169,10 @@ function MethodBars({ groups, selectedKey, activeValue, onChoose }) {
   );
 }
 
+// The registry answers some of the English methods; the rest stay an instant preview, each with its own note.
+const englishPreviews = (rows) => rows.filter((method) => method.previewOnly).length;
+const englishHeading = (rows) => englishPreviews(rows) === rows.length ? "אנגלית · תצוגה מיידית" : "אנגלית";
+
 function MethodRail({ groups, englishRows, selectedKey, activeValue, onChoose }) {
   return (
     <aside className="sod29-calcpro-rail" aria-label="רשימת השיטות">
@@ -194,12 +198,12 @@ function MethodRail({ groups, englishRows, selectedKey, activeValue, onChoose })
       ))}
       {englishRows.length ? (
         <div>
-          <h4>אנגלית · תצוגה מיידית</h4>
+          <h4>{englishHeading(englishRows)}</h4>
           {englishRows.map((method) => (
             <button
               type="button"
               key={method.methodKey}
-              className={`sod29-calcpro-li is-preview${method.methodKey === selectedKey ? " is-active" : ""}`}
+              className={`sod29-calcpro-li${method.previewOnly ? " is-preview" : ""}${method.methodKey === selectedKey ? " is-active" : ""}`}
               onClick={() => onChoose(method)}
             >
               <span>{method.label}</span>
@@ -498,16 +502,16 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     setShareDiscovery(exact ? { phrase: clean(exact.phrase), value: Number(exact.value) } : null);
   }, [canonicalSelection]);
 
-  const englishPending = row.englishRows.some((method) => method.previewOnly);
-  const englishOnlyPending = englishPending && !info.hebrewApplicable;
+  const englishPreviewCount = englishPreviews(row.englishRows);
+  const englishOnlyPending = englishPreviewCount > 0 && englishPreviewCount === row.englishRows.length && !info.hebrewApplicable;
   const status = emptyInput ? "instant" : row.profile.error
     ? "error"
     : row.profile.loading ? "verifying" : row.canonicalSettled && !englishOnlyPending ? "verified" : "instant";
   const statusText = status === "error"
     ? "לא ניתן לקבל כרגע את פרופיל השיטות מהמנוע."
     : status === "verifying" ? "מאמת מול המנוע הקנוני…"
-      : status === "verified" ? "מאומת"
-        : englishOnlyPending ? "מיידי · האנגלית ממתינה להפעלה קנונית במנוע"
+      : status === "verified" ? (!info.hebrewApplicable && englishPreviewCount ? `מאומת · ${englishPreviewCount} בתצוגה מקדימה` : "מאומת")
+        : englishOnlyPending ? "מיידי · האנגלית בתצוגה מקדימה"
           : info.expression ? "מיידי" : "הקלידו מילה או ביטוי כדי להתחיל";
 
   // With no input yet the chosen view stays highlighted; only a non-Hebrew expression falls back to families.
@@ -700,7 +704,7 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
 
   const englishBlock = row.englishRows.length ? (
     <section className="sod29-calcpro-family is-english" aria-label="אנגלית">
-      <h3>אנגלית · תצוגה מיידית<span>ממתינה להפעלה קנונית</span></h3>
+      <h3>{englishHeading(row.englishRows)}{englishPreviewCount ? <span>{englishPreviewCount} בתצוגה מקדימה</span> : null}</h3>
       <div className="sod29-calcpro-grid">
         {row.englishRows.map((method) => (
           <MethodTile key={method.methodKey} method={method} active={method.methodKey === selectedKey} sameCount={0} onChoose={chooseMethod} />

@@ -82,7 +82,7 @@ for (const source of expected) {
 // The plural detail path survives only as a compatibility alias and must never become a second canonical.
 assert.equal(app2029.includes('path="/book/:slug" element={<BooksEntry2029 />}' ), true, "canonical Book detail must use the shared current reader admission");
 assert.equal(app2029.includes('path="/books" element={<BooksEntry2029 />}' ), true, "Book library must share the same current reader admission");
-assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(PUBLIC_READING_RELEASE && \(!isAdmin \|\| loading \|\| slug === "ahavat-torah"\)\) return <PublicLibraryContinuity2029Page kind="books" \/>;/, "unresolved and ordinary identities must only enter the bounded public reader, including the approved Ahavat prototype");
+assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?if \(PUBLIC_READING_RELEASE && \(!isAdmin \|\| loading \|\| slug === "ahavat-torah"\)\) return <Locked flag="lock_books" homeHref="\/2029"><PublicLibraryContinuity2029Page kind="books" \/><\/Locked>;/, "unresolved and ordinary identities must only enter the bounded public reader, including the approved Ahavat prototype");
 assert.match(app2029, /function BooksEntry2029\(\)[\s\S]*?return <Locked flag="lock_books" requireFlag allowAdminView homeHref="\/2029"><Books2029Page \/><\/Locked>;/, "full Book screens retain their existing gate and explicit authenticated admin screen admission");
 for (const route of ["/books", "/book/existing", "/books/existing"]) {
   const expected = route.startsWith("/books/") ? "continuation" : "public";

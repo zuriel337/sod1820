@@ -1,3 +1,5 @@
+import { publicSpeakerName } from "../publicIdentity.js";
+
 const clean = (value) => value == null ? "" : String(value).trim();
 
 // Unknown is not zero: a missing or non-numeric value stays null so the profile can say "not measured".
@@ -247,9 +249,11 @@ export function projectPersonProfile2029(payload = {}, {
     ? viewer
     : PERSON_PROFILE_VIEWERS.PUBLIC;
 
+  // The public never reads the owner's name; a person sees their own name, and a manager the stored one.
+  const shownName = name => safeViewer === PERSON_PROFILE_VIEWERS.PUBLIC ? publicSpeakerName(name) : name;
   const person = Object.freeze({
     personRef: clean(payload?.person?.personRef || payload?.person?.person_ref) || null,
-    displayName: clean(payload?.person?.displayName || payload?.person?.display_name) || "ללא שם",
+    displayName: shownName(clean(payload?.person?.displayName || payload?.person?.display_name)) || "ללא שם",
     username: clean(payload?.person?.username) || null,
     avatarUrl: clean(payload?.person?.avatarUrl || payload?.person?.avatar_url) || null,
     publicLocation: clean(payload?.person?.publicLocation || payload?.person?.public_location) || null,

@@ -24,6 +24,7 @@ import { describeMessageLink } from "../community/messageLinks.js";
 import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import { publicStorageMedia } from "../mediaEgressGuard.js";
 import { RESEARCH_PUBLIC_VISIBLE_STATUSES, researchPublicStatusPresentation } from "./researchObjectPresentation.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 export const size = 24;
 export const families = {
@@ -235,7 +236,7 @@ async function readAccessPage(family, page, admin, search, signal, chapter) {
         if (worldPreviewMaterialExclusion(r,"source_message")) return { gap:"מחוץ לתחום הקריאה בעולם" };
         const media = publicStorageMedia(r.image_url) || publicStorageMedia(r.thumb_url);
         return { title:r.channel || "הודעת מקור", body:r.text,
-          source:{ text:r.text, media, attribution:r.credit || r.speaker, createdAt:r.created_at,
+          source:{ text:r.text, media, attribution:publicCreditName(r.credit || r.speaker), createdAt:r.created_at,
             mediaUnavailable:Boolean((r.image_url || r.thumb_url) && !media) },
           note:[r.status, "קריאת מנהל"].filter(Boolean).join(" · "),
           href:worldAccessLocation("records",0,"channel_updates:" + r.id), action:"לרשומות המחקר של ההודעה" };

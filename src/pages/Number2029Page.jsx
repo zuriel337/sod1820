@@ -48,8 +48,10 @@ import { buildNumberCuration2029, fetchCurationCatalog2029 } from "../lib/resear
 import { DEFAULT_VERSE_GEMATRIA_LIMIT, fetchVersesByGematria } from "../lib/research/verseGematriaSources.js";
 import { GOLDEN_WORLD_JOURNEY_878 } from "../lib/research/worldJourneyProjection.js";
 import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
+import { readNumberCut, withNumberCut } from "../lib/research/numberCutAddress2029.js";
 import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./number2029.css";
+import { publicLabelText } from "../lib/publicIdentity.js";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
@@ -144,7 +146,7 @@ function technicalSourceText(value) {
 }
 
 function sourceLabel(row) {
-  const label = clean(row?.label || row?.display_name || row?.title || row?.name || row?.source_label);
+  const label = clean(publicLabelText(row?.label || row?.display_name || row?.title || row?.name || row?.source_label));
   if (label && !technicalSourceText(label)) return label;
   const type = clean(row?.type || row?.kind);
   if (type === "verse") return "מקור מקראי";
@@ -926,6 +928,26 @@ function NumberPageBody({ resolvedAddress = null }) {
     method: focusExplicit ? focusMethodKey : null,
     crossingPartner: focusExplicit ? focusedCrossingPartner : null,
   }) || `${NUMBER_PAGE_BASE}/${root}`;
+  // The chosen letters belong to the address too (12.3): a refresh, a saved item and a path step open the same cut.
+  // The router keeps its own entry, so choosing letters reads nothing again; the in-page share links stay without the cut.
+  const [stageCut, setStageCut] = useState(null);
+  const entryHref = location.pathname + location.search;
+  const pickedCut = stageCut?.code && stageCut.entry === returnKey ? stageCut : null;
+  const entryIsPicked = pickedCut?.expression === clean(urlFocus.expression) && pickedCut?.method === clean(urlFocus.method)
+    && focusedCrossingPartner === clean(urlFocus.crossingPartner);
+  const cutHref = pickedCut ? withNumberCut(entryIsPicked ? entryHref
+    : numberExpressionFocusHref(root, { ...pickedCut, crossingPartner: focusedCrossingPartner }), pickedCut.code) : null;
+  const readingHref = cutHref || currentNumberHref;
+  const writtenCut = useRef(null);
+  useEffect(() => {
+    if (!cutHref && writtenCut.current !== returnKey) return;
+    writtenCut.current = cutHref ? returnKey : null;
+    // Never touch another entry's address while a navigation is on its way.
+    if ((window.history.state?.key || "default") !== location.key) return;
+    const next = (cutHref || withNumberCut(entryHref, null)) + window.location.hash;
+    if (next === window.location.pathname + window.location.search + window.location.hash) return;
+    try { window.history.replaceState(window.history.state, "", next); } catch { /* The choice itself stays on the page. */ }
+  }, [cutHref, entryHref, returnKey, location.key]);
   // Navigation provenance only. The number profile still owns the active result.
   const target = research.context?.returnTo;
   const labReturn = ROYAL_SHELL_PREVIEW && target?.lens === "heichal" && target?.selection?.sourceRef === "heichal-v14";
@@ -1065,7 +1087,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       id: String(root),
       type: "number",
       label: String(root),
-      href: currentNumberHref,
+      href: readingHref,
     };
     const selection = focusSelection(root);
     // Merge against the provider's current snapshot: the route effect may have
@@ -1078,7 +1100,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         ...(sourceLabel ? [{id:"rf-arrival",label:sourceLabel + (cutLabel ? " · " + cutLabel : "")}] : []),
         {id:"rf-parts",label:"מבנים וחתכים"},{id:"rf-cross",label:"הצלבות נסתרות"},{id:"rf-thread",label:"החוט המחבר"}
       ]} : {}) } });
-  }, [root, focusExplicit, activeExpression, focusMethodKey, activeResult, focusResult, focusTrace?.method_version, focusProfile?.definitionVersion, focusedCrossingPartner, currentNumberHref, focusSource, viewEntry, authLoading, state.root, state.readerIdentity, readerIdentity]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [root, focusExplicit, activeExpression, focusMethodKey, activeResult, focusResult, focusTrace?.method_version, focusProfile?.definitionVersion, focusedCrossingPartner, readingHref, focusSource, viewEntry, authLoading, state.root, state.readerIdentity, readerIdentity]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [pathError, setPathError] = useState(null);
   const sourceReturnRequest = useRef(0);
@@ -1100,9 +1122,9 @@ function NumberPageBody({ resolvedAddress = null }) {
     const current = research.context || {};
     const result = research.continueResearchPath?.({
       context: { ...current,
-        subject: { id: String(root), type: "number", label: String(root), href: currentNumberHref },
+        subject: { id: String(root), type: "number", label: String(root), href: readingHref },
         selection: focusSelection(root), lens: "number" },
-      href: currentNumberHref, surface: "number", kind: "number_expression",
+      href: readingHref, surface: "number", kind: "number_expression",
       reason: focusExplicit ? (focusedCrossingPartner ? "selected_crossing" : "selected_method") : "selected_number",
     });
     setPathError(result?.ok ? null : "הבחירה לא נוספה. אפשר לשמור את המסע ולנסות שוב.");
@@ -1382,8 +1404,8 @@ function NumberPageBody({ resolvedAddress = null }) {
       {ROYAL_SHELL_PREVIEW && <ResearchActions2029
         key={currentNumberHref} root={root} expression={focusExpression}
         method={focused ? focusMethodKey : null} label={activeMethodLabel}
-        result={focused ? focusResult : root} link={currentNumberHref}
-        partial={Boolean(labCut || research.context?.dimensions?.cutCells?.length)} partner={focusedCrossingPartner}/>}
+        result={focused ? focusResult : root} link={readingHref}
+        partial={Boolean(labCut || (research.context?.dimensions?.cutCells?.length && !cutHref))} partner={focusedCrossingPartner}/>}
       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
         fusion={ROYAL_SHELL_PREVIEW ? {
           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
@@ -1403,8 +1425,12 @@ function NumberPageBody({ resolvedAddress = null }) {
             if (partner) setFocusExplicit(true);
           },
           remember: snapshot => research.viewReturn?.remember("number",viewEntry,snapshot),
-          onCutChange: dimensions => research.updateResearchContext?.({dimensions}),
-          onLab: OWNER_HALL ? (point, dimensions) => {
+          startCut: { code: readNumberCut(location.search), expression: clean(urlFocus.expression), method: clean(urlFocus.method) },
+          onCutChange: (dimensions, picked) => {
+            setStageCut(current => current?.code || picked.code ? { ...picked, entry: returnKey } : current);
+            research.updateResearchContext?.({dimensions});
+          },
+          onLab: OWNER_HALL || openHeichal ? (point, dimensions) => {
             const href = location.pathname + location.search + location.hash;
             shell.rememberDeparture?.(href);
             research.viewReturn?.remember("number",viewEntry,point);
@@ -1415,7 +1441,11 @@ function NumberPageBody({ resolvedAddress = null }) {
               returnTo:{href,label:point.text+" · "+root,subject:{type:"number",id:String(root),label:String(root),href},
                 selection,lens:"number",dimensions:{...current?.dimensions,...dimensions,viewEntry},journey:current?.journey}
             }));
-            shell.go("/?royal-room=heichal&lab=gematria",{preserve:false,state:{sodResearchIntent:"continue",labFrom:viewEntry}});
+            // The hall owns its addresses and its room map; both load on this click and not with the page.
+            const request = ++navigationRequest.current;
+            import("../components/heichal/royal20/destinations.js").then(({labHref}) => {
+              if (request === navigationRequest.current) shell.go(labHref("gematria"),{preserve:false,state:{sodResearchIntent:"continue",labFrom:viewEntry}});
+            }, () => { if (request === navigationRequest.current) setNavigationError("המעבדה לא נפתחה. הבחירה נשמרה; אפשר לנסות שוב."); });
           } : undefined,
           loadMore: loadMoreRegularPhrases, total: regularPhraseState.count,
           anchorVerses: verseGematriaRows, anchorLoading: expandedVerseState.loading,
