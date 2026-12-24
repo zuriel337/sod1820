@@ -341,3 +341,10 @@ Not audited: the journeys room (`journeyComments2029.js`, branch `claude/elegant
 **מוכנות לפרסום אוטומטי:** `shachar-kandro` ו־`yaniv-levi` הם כותבים ציבוריים עם slug; גימטריה שלהם שתפורסם ותאומת מופיעה בזרם דרך הפיד בלי שינוי כאן. אין כאן כתיבה, SQL או שינוי דגל.
 
 **לא נבדק:** CI (יורץ ב־PR), פריוויו מתארח מאחורי כניסת Vercel, יום וקלף בדפדפן, טלפון אמיתי.
+
+### 30. Clean-PR corrections after the first CI run (24.12.2026)
+
+- The classic community entry (`CommunityGroupStream2029.jsx`, its stylesheet, `CommunityChatTransition2029Page.jsx`) and the community counter (`CommunityStats2029.jsx`, `communityStats2029.js`) are equal to `main`. The tab-row entry and the counter change stay on the old branch for the statistics and world owners.
+- World-side research and SQL files are not part of this request (`research-activity-layers-337-20261224`, `world-classification-337-20261224`, `research-metrics-2029` test equal `main`). The shared findings-list reader (`fetchResearchFindingsListForEntity`) and its proposal directory `research-findings-list-337-20261224` were left out: they overlap `04-findings-list.sql` of the 20A package; owner-first decision is theirs. The tour keeps its snapshot reader.
+- The writer page keeps its grouping by number inside the history (`כל היסטוריית הגילויים`).
+- Five preview components without an address are recorded in `unreached-decisions.json` for owner decision (not deleted).
