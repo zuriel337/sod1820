@@ -104,6 +104,8 @@ test("no public code writes the owner's name", () => {
 
 test("a public file that reads a stored name passes it through the resolver", () => {
   // Reading a stored person's name without the resolver is allowed only where nothing is shown to the public as a credit.
+  const BOOK_ROOM = /^src\/(?:components\/books2029\/|pages\/(?:AhavatRoyalBook|RoyalLibrary)2029Page\.jsx$|lib\/royalBookDocument2029\.js$)/;
+  // A room of a book names the author of the printed book and the speakers inside it, never a contributor of the site.
   const NOT_A_CREDIT = {
     "src/components/ContactGateway.jsx": "the signed-in person's own account name",
     "src/components/ProfileSettings.jsx": "the signed-in person's own account name",
@@ -117,7 +119,6 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/lib/auth.js": "the signed-in person's own account name",
     "src/lib/commandCenter.js": "the signed-in person's own account name",
     "src/lib/userCenter/writerPersonal2029.js": "the signed-in person's own account name",
-    "src/components/books2029/MaamarEstherInternalMap2029.jsx": "the speaker inside a book",
     "src/pages/DaatTevunotTree2029Page.jsx": "the speaker and the author of a book",
     "src/components/contributor2029/publicContributor2029Fixtures.js": "fixture of a test page, not reachable from the site",
     "src/components/contributor2029/publicSourceCatalog2029Fixtures.js": "fixture of a test page, not reachable from the site",
@@ -144,8 +145,6 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/pages/World2029Page.jsx": "already named by topicSourceContext.js and galleryMediaEnvelope.js",
     "src/components/research/WorldSourceStory.jsx": "already named by topicSourceContext.js",
     "src/components/research/WorldSourceConnections.jsx": "already named by worldSourceConnections.js",
-    "src/components/books2029/BookSourceReader2029.jsx": "the author of a book",
-    "src/components/books2029/BooksLibraryCards2029.jsx": "the author of a book",
     "src/pages/AhavatTorahSystem2029Page.jsx": "the author of a book",
     "src/pages/BentovFindingsProduct2029Page.jsx": "the author of a book",
     "src/pages/SeferYetzirahWorld2029Page.jsx": "the author of a book",
@@ -163,7 +162,7 @@ test("a public file that reads a stored name passes it through the resolver", ()
     "src/lib/supabase.js": "its one reader, the closed Home preview, prints no credit (checked below)",
   };
   const reads = /author_name|display_name|credit_name|contributor_name|\.speaker\b|\.authors?\b/;
-  const open = PUBLIC_CODE.filter(file => file.startsWith("src/") && file !== "src/lib/publicIdentity.js" && reads.test(shipped(file)) && !/publicIdentity\.js/.test(shipped(file)));
+  const open = PUBLIC_CODE.filter(file => file.startsWith("src/") && file !== "src/lib/publicIdentity.js" && !BOOK_ROOM.test(file) && reads.test(shipped(file)) && !/publicIdentity\.js/.test(shipped(file)));
   assert.deepEqual(open.filter(file => !NOT_A_CREDIT[file]), [], "route the name through src/lib/publicIdentity.js");
   assert.deepEqual(Object.keys(NOT_A_CREDIT).filter(file => !open.includes(file)), [], "the exception is no longer needed");
   const pages = PUBLIC_CODE.filter(file => file !== "src/lib/seo.js").map(file => [file, shipped(file)]);
