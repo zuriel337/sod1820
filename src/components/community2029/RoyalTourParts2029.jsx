@@ -4,6 +4,7 @@
 // with an exact link. Stages, readers and queues belong to the manager view alone (AdminStrip) and never reach the visitor.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { Ago } from "./RoyalT3Ago2029.jsx";
 import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { numberHref, GATEWAY_STAGES } from "../../lib/community/communityGateway2029.js";
 import { timeLabel } from "../../lib/community/communityRoyal2029.js";
@@ -60,10 +61,10 @@ export function Scene({ entry, entries, viewer = {}, lead = false, startOpen = f
   const long = entry.body.length > 280;
   const text = open || !long ? entry.body : trimBody(entry.body, 280);
   const near = open ? relationsOf(entry, entries) : [];
-  return <Tag className="rt-scene" data-lead={lead || undefined} data-art={entry.image ? "yes" : undefined} data-hue={sourceOf(entry.source).hue}>
+  return <Tag className="rt-scene" data-kind={entry.kind} data-lead={lead || undefined} data-art={entry.image ? "yes" : undefined} data-hue={sourceOf(entry.source).hue}>
     {entry.image && <Art entry={entry} />}
     <div className="rt-scene-main">
-      <p className="rt-top"><Voice id={entry.source} /><time dateTime={entry.at} title={viewer.admin ? whenFull(entry.at) : undefined}>{when(entry.at)}</time></p>
+      <p className="rt-top"><Voice id={entry.source} /><Ago iso={entry.at} occurred={entry.occurredAt} /></p>
       {entry.numbers.length > 0 && <p className="rt-numbers" aria-label="מספרים בממצא">{entry.numbers.map(n => <Num key={n} n={n} size={lead ? "xl" : "l"} />)}</p>}
       <h3 className="rt-title">{entry.title}</h3>
       {text && <p className="rt-body">{text}</p>}
@@ -87,5 +88,5 @@ export function Scene({ entry, entries, viewer = {}, lead = false, startOpen = f
 
 // A single line: voice, title, time. Used by the Home miniature and the researcher's road.
 export function Line({ entry }) {
-  return <p className="rt-line" data-hue={sourceOf(entry.source).hue}><i aria-hidden="true" /><span>{entry.title}</span>{entry.kind === "site" && <small className="rt-kind">{KINDS.site.label}</small>}<time dateTime={entry.at}>{when(entry.at)}</time></p>;
+  return <p className="rt-line" data-hue={sourceOf(entry.source).hue}><i aria-hidden="true" /><span>{entry.title}</span>{entry.kind === "site" && <small className="rt-kind">{KINDS.site.label}</small>}<Ago iso={entry.at} occurred={entry.occurredAt} /></p>;
 }

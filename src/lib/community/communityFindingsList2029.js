@@ -2,6 +2,7 @@
 // that the PROPOSED reader research_findings_list_v1 would return (see supabase/proposed/research-findings-list-337-20261224). Nothing here counts, writes or connects.
 // Three things stay separate on every finding: the research state (approved or not yet), the permission to show it (public, source open),
 // and real privacy (private and person-only rows are never listed). A place in the one tree is a mark, never a condition.
+import { findingIdentity } from "./communityFindingIdentity2029.js";
 import snapshot from "./communityFindingsListSnapshot2029.json" with { type: "json" };
 
 export const FINDINGS_NUMBERS = Object.freeze(Object.keys(snapshot.numbers).map(Number).sort((a, b) => b - a));
@@ -26,22 +27,25 @@ export function sourceOfFinding(f) {
 export const researchLabel = f => (f.r ? "אושר במחקר" : "גילוי ציבורי, טרם אושר");
 export const treeHref = n => `/number/${Number(n)}`;
 
-// The finding is the claim; a message may state it in several wordings. The face shows one card per source message and keeps the other
-// wordings behind a click. The count of findings is NOT changed by this: it is the reader's, one per claim identity.
+// One finding is one set of expressions however it is worded (communityFindingIdentity2029.js, the twin of the proposed fn_finding_identity_v1).
+// Every wording, source, researcher and credit of a finding is kept on its card; two findings that only share a gematria are never merged.
 export function cards(items) {
-  const bySource = new Map();
+  const byIdentity = new Map();
   for (const f of items) {
-    const key = `${f.k}:${f.sid}`;
-    if (!bySource.has(key)) bySource.set(key, []);
-    bySource.get(key).push(f);
+    const key = findingIdentity(f.t);
+    if (!byIdentity.has(key)) byIdentity.set(key, []);
+    byIdentity.get(key).push(f);
   }
-  return [...bySource.values()].map(group => {
+  return [...byIdentity.values()].map(group => {
     const lead = [...group].sort((a, b) => (b.r - a.r) || (b.c - a.c) || (b.tr ? 1 : 0) - (a.tr ? 1 : 0))[0];
-    return Object.freeze({ lead, more: group.filter(g => g !== lead), group });
+    const names = [...new Map(group.filter(g => g.n).map(g => [g.s || g.n, { name: g.n, slug: g.s || null }])).values()];
+    const sources = [...new Map(group.map(g => { const o = sourceOfFinding(g); return [o.label, o]; })).values()];
+    const wordings = [...new Set(group.map(g => g.t))];
+    return Object.freeze({ lead, group, names, sources, wordings, more: wordings.filter(w => w !== lead.t), image: group.find(g => g.i)?.i || null, tree: group.some(g => g.tr), approved: group.some(g => g.r), verified: group.some(g => g.c) });
   });
 }
 export function findingsFor(number, { count = PAGE_SIZE } = {}) {
-  const all = snapshot.numbers[String(Number(number))] || [];
+  const all = cards(snapshot.numbers[String(Number(number))] || []);
   const shown = all.slice(0, count);
-  return Object.freeze({ number: Number(number), total: all.length, shown, cards: cards(shown), rest: Math.max(0, all.length - shown.length), hasMore: all.length > count });
+  return Object.freeze({ number: Number(number), total: all.length, cards: shown, rest: Math.max(0, all.length - shown.length), hasMore: all.length > count, capped: (snapshot.numbers[String(Number(number))] || []).length >= PROVENANCE.limit });
 }

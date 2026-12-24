@@ -7,6 +7,7 @@ import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { dayLabel } from "../../lib/community/communityRoyal2029.js";
 import { days, voicesOf, skyView, sourceOf, relationsOf } from "../../lib/community/communityRoyalTour2029.js";
 import { Scene, Num, Voice, Credit, Verified, TreeMark, when } from "./RoyalTourParts2029.jsx";
+import { Ago } from "./RoyalT3Ago2029.jsx";
 import { Plate } from "./RoyalTourRhythm2029.jsx";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -58,10 +59,10 @@ export function Scroll({ entries, viewer, stat = "crown" }) {
   const near = cur ? relationsOf(cur, entries) : [];
   return <div className="rt-scroll" onKeyDown={e => { if (e.key === "ArrowLeft") go(at + 1); else if (e.key === "ArrowRight") go(at - 1); }}>
     <ol className="rt-pages" ref={track} tabIndex={0} aria-label="דפי המגילה">
-      {pages.map((e, i) => e.plate ? <li key={e.id} data-i={i} className="rt-page is-plate" aria-label={`דף ${i + 1} מתוך ${pages.length}`}><Plate id={e.plate} /></li> : <li key={e.id} data-i={i} className="rt-page" data-hue={sourceOf(e.source).hue} data-art={e.image ? "yes" : undefined} aria-label={`דף ${i + 1} מתוך ${pages.length}`}>
+      {pages.map((e, i) => e.plate ? <li key={e.id} data-i={i} className="rt-page is-plate" aria-label={`דף ${i + 1} מתוך ${pages.length}`}><Plate id={e.plate} /></li> : <li key={e.id} data-i={i} className="rt-page" data-kind={e.kind} data-hue={sourceOf(e.source).hue} data-art={e.image ? "yes" : undefined} aria-label={`דף ${i + 1} מתוך ${pages.length}`}>
         {e.image && <img className="rt-page-art" src={e.image} alt="" loading={i < 2 ? "eager" : "lazy"} decoding="async" />}
         <div className="rt-page-in">
-          <p className="rt-top"><Voice id={e.source} /><time dateTime={e.at}>{when(e.at)}</time></p>
+          <p className="rt-top"><Voice id={e.source} /><Ago iso={e.at} occurred={e.occurredAt} /></p>
           {e.numbers.length > 0 ? <p className="rt-numbers" aria-label="מספרים בממצא">{e.numbers.map(n => <Num key={n} n={n} size="xxl" />)}</p> : <p className="rt-ornament" aria-hidden="true"><span>◆</span></p>}
           <h3 className="rt-title">{e.title}</h3>
           {e.body && <p className="rt-body">{e.body}</p>}

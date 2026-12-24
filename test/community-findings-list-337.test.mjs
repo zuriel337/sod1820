@@ -14,30 +14,35 @@ test("the five numbers of the review are present, each with real frozen rows", (
 });
 
 test("mobile starts at 12 findings and the rest comes in steps", () => {
-  const first = findingsFor(1237);
   assert.equal(PAGE_SIZE, 12);
-  assert.equal(first.shown.length, 12);
-  assert.equal(first.hasMore, true);
+  const small = findingsFor(1237, { count: 5 });
+  assert.equal(small.cards.length, 5);
+  assert.equal(small.hasMore, true);
   const all = findingsFor(1237, { count: 24 });
-  assert.equal(all.shown.length, all.total);
+  assert.equal(all.cards.length, all.total);
   assert.equal(all.hasMore, false);
 });
 
-test("one card per source message; the other wordings stay reachable and nothing is lost", () => {
+test("one finding is one set of expressions: every wording is kept, different findings are never merged by gematria", () => {
   const v = findingsFor(358, { count: 40 });
-  assert.ok(v.cards.length < v.shown.length);
-  assert.equal(v.cards.reduce((n, c) => n + c.group.length, 0), v.shown.length);
+  assert.equal(v.total, 8);
+  assert.equal(v.cards.reduce((n, c) => n + c.group.length, 0), 13);
+  assert.equal(findingsFor(1237, { count: 40 }).total, 11);
+  const pair = v.cards.find(c => c.wordings.length > 2 && c.lead.t.includes("שבנו"));
+  assert.ok(pair && pair.names.length >= 1 && pair.sources.length >= 1);
+  const t = v.cards.map(c => c.lead.t);
+  assert.ok(t.some(x => x.includes("הגשמי")) && t.some(x => x.includes("מפלגה")), "different findings that share 358 stay apart");
 });
 
 test("a finding that is not yet approved is public material, not private: its own word", () => {
   assert.equal(researchLabel({ r: false }), "גילוי ציבורי, טרם אושר");
   assert.equal(researchLabel({ r: true }), "אושר במחקר");
-  assert.ok(findingsFor(14).shown.some(f => !f.r), "a listed finding without research approval");
+  assert.ok(findingsFor(14).cards.some(c => !c.approved), "a listed finding without research approval");
 });
 
 test("the tree is a mark, never a condition: most listed findings have no place in it", () => {
   const v = findingsFor(358, { count: 40 });
-  assert.ok(v.shown.some(f => f.tr) && v.shown.some(f => !f.tr));
+  assert.ok(v.cards.some(c => c.tree) && v.cards.some(c => !c.tree));
 });
 
 test("a site channel is named as the site's own publication, not as the community", () => {
@@ -80,4 +85,32 @@ test("the tour face: the chapter exists and no hex colour, brown or manager word
   assert.ok(!/#[0-9a-f]{3,8}\b|rgb\(|hsl\(/i.test(css));
   assert.ok(!/supabase\/proposed|work_log|sod1820 research|SQL|v\.admin/.test(comp.replace("viewer.admin", "")));
   assert.match(read("src/lib/community/communityRoyalTour2029.js"), /id: "findings"/);
+});
+
+test("tour3: three looks, a visible default-on site switch, relative time, a clean visitor face and a manager-only desk", async () => {
+  const fs = await import("node:fs");
+  const read = f => fs.readFileSync(new URL("../src/components/community2029/" + f, import.meta.url), "utf8");
+  const shell = read("CommunityRoyalTour3.jsx");
+  assert.match(shell, /params\.get\("site"\) !== "0"/, "site publications are on unless switched off");
+  assert.match(shell, /role="switch"/);
+  assert.match(shell, /LOOKS\.map/);
+  assert.match(shell, /manager \? <Desk/);
+  const model = await import("../src/lib/community/communityRoyalTour3.js");
+  assert.deepEqual(model.LOOKS.map(l => l.id), ["hall", "dome", "scroll"]);
+  const now = Date.parse("2026-12-24T12:00:00Z");
+  const ago = m => model.relTime(new Date(now - m * 60000).toISOString(), now);
+  assert.equal(ago(5), "לפני 5 דקות"); assert.equal(ago(120), "לפני שעתיים"); assert.equal(ago(3 * 1440), "לפני 3 ימים");
+  assert.equal(ago(31 * 1440), "לפני חודש"); assert.equal(ago(400 * 1440), "לפני שנה");
+  assert.equal(model.differs("2026-12-24T10:00:00Z", "2026-11-01"), true);
+  assert.equal(model.differs("2026-12-24T10:00:00Z", "2026-12-24"), false);
+  // a researcher is shown as verified only by the trusted flag
+  assert.equal(model.factsOf("shachar-kandro").verified, false);
+  assert.equal(model.factsOf("tzvi-opoc").verified, true);
+  // the closed groups' samples are reachable only from the desk and are loaded on demand, never imported by the visitor shell
+  assert.ok(!/communityGroupSamplesAdmin/.test(shell));
+  assert.match(read("RoyalT3Desk2029.jsx"), /import\("..\/..\/lib\/community\/communityGroupSamplesAdmin2029\.json"/);
+  const samples = JSON.parse(fs.readFileSync(new URL("../src/lib/community/communityGroupSamplesAdmin2029.json", import.meta.url), "utf8"));
+  assert.ok(!/https?:|@[a-z]|\d{3}[-\s]?\d{7}/i.test(JSON.stringify(samples)), "samples hold no link, email or phone");
+  // no hex, no brown in the new layer
+  assert.ok(!/#[0-9a-f]{3,8}\b/i.test(fs.readFileSync(new URL("../src/components/community2029/communityRoyalTour3.css", import.meta.url), "utf8")));
 });

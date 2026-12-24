@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import { researchers, voicesOf, MEASURES, sourceOf } from "../../lib/community/communityRoyalTour2029.js";
 import { Scene, Num, initialOf, nf } from "./RoyalTourParts2029.jsx";
 import { HeldCounts } from "./RoyalTourMetrics2029.jsx";
+import { factsOf } from "../../lib/community/communityRoyalTour3.js";
 import { Plate } from "./RoyalTourRhythm2029.jsx";
 
 const MON = new Intl.DateTimeFormat("he-IL", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
@@ -29,7 +30,7 @@ export function Square({ entries, viewer, onOpen, metrics = null, stat = "crown"
           aria-pressed={pick.kind === "voice" && pick.id === v.id} aria-label={`${v.label}: ${v.n}`} onClick={() => setPick({ kind: "voice", id: v.id })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPick({ kind: "voice", id: v.id }); } }}>
           <circle className="rt-bead-core" cx={x} cy={y} r={1.5 + Math.sqrt(v.n) * 0.32} /><circle className="rt-bead-hit" cx={x} cy={y} r="4" /></g>; })}
         {rs.map((r, i) => { const [x, y] = at(i, rs.length, R1), rad = 5.2 + 4.2 * Math.sqrt(r.total / max), c = 2 * Math.PI * (rad + 1.7), on = pick.kind === "person" && pick.id === r.slug;
-          return <g key={r.slug} className="rt-person" data-on={on || undefined} role="button" tabIndex={0} aria-pressed={on} aria-label={`${r.name}: ${nf(r.total)}`} onClick={() => setPick({ kind: "person", id: r.slug })}
+          return <g key={r.slug} className="rt-person" data-verified={factsOf(r.slug).verified || undefined} data-on={on || undefined} role="button" tabIndex={0} aria-pressed={on} aria-label={`${r.name}: ${nf(r.total)}`} onClick={() => setPick({ kind: "person", id: r.slug })}
             onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPick({ kind: "person", id: r.slug }); } }}>
             <circle className="rt-person-ring" cx={x} cy={y} r={rad + 1.7} strokeDasharray={`${c * (0.25 + 0.75 * (r.total / max))} ${c}`} transform={`rotate(-90 ${x} ${y})`} />
             <circle className="rt-person-core" cx={x} cy={y} r={rad} /><text className="rt-person-letter" x={x} y={y + 1.8} textAnchor="middle">{initialOf(r.name)}</text>

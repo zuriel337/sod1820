@@ -2,40 +2,39 @@
 // Clean face: the number, the claim, who and where. Research state is one quiet word. Everything else (other wordings, method, date, source) opens on a click.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FINDINGS_NUMBERS, PAGE_SIZE, PROVENANCE, findingsFor, sourceOfFinding, researchLabel, treeHref } from "../../lib/community/communityFindingsList2029.js";
+import { FINDINGS_NUMBERS, PAGE_SIZE, PROVENANCE, findingsFor, researchLabel, treeHref } from "../../lib/community/communityFindingsList2029.js";
 import { Num, Verified, initialOf, when } from "./RoyalTourParts2029.jsx";
+import { VerifiedSeal } from "./RoyalT3Square2029.jsx";
+import { factsOf } from "../../lib/community/communityRoyalTour3.js";
 
 const TreeSeal = ({ n }) => <a className="rt-tree" href={treeHref(n)} title="הממצא עומד בעץ האחד">
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" /><path d="M12 19V9M12 13c-3 0-4.5-1.8-4.5-4M12 11c2.6 0 4-1.5 4-3.6M12 16c-2.2 0-3.3-1.2-3.4-2.8" /></svg>
   <span>בעץ האחד</span>
 </a>;
 
-function Finding({ card, number, viewer }) {
+function Finding({ card, number }) {
   const [open, setOpen] = useState(false);
   const f = card.lead;
-  const src = sourceOfFinding(f);
-  const wordings = card.group.length;
-  return <article className="rt-find" data-state={f.r ? "approved" : "open"} data-art={f.i ? "yes" : undefined}>
-    {f.i && <figure className="rt-art"><img src={f.i} alt="" loading="lazy" decoding="async" width="96" height="96" /></figure>}
+  return <article className="rt-find" data-state={card.approved ? "approved" : "open"} data-art={card.image ? "yes" : undefined}>
+    {card.image && <figure className="rt-art"><img src={card.image} alt="" loading="lazy" decoding="async" width="96" height="96" /></figure>}
     <div className="rt-find-main">
       <h3 className="rt-title">{f.t}</h3>
       <p className="rt-foot">
-        {f.n && (f.s ? <Link className="rt-credit" to={"/community/researcher/" + f.s}><span className="rt-initial" aria-hidden="true">{initialOf(f.n)}</span><span>{f.n}</span></Link> : <span className="rt-credit"><span>{f.n}</span></span>)}
-        <span className="rt-where">{src.label}{src.site && <small className="rt-kind">פרסום האתר</small>}</span>
-        <span className="rt-research" data-state={f.r ? "approved" : "open"}>{researchLabel(f)}</span>
-        {f.c && <Verified />}
-        {card.group.some(g => g.tr) && <TreeSeal n={number} />}
+        {card.names.map(p => p.slug ? <Link key={p.slug} className="rt-credit" to={"/community/researcher/" + p.slug}><span className="rt-initial" aria-hidden="true">{initialOf(p.name)}</span><span>{p.name}</span><VerifiedSeal on={factsOf(p.slug).verified} size={12} /></Link> : <span key={p.name} className="rt-credit"><span>{p.name}</span></span>)}
+        <span className="rt-where">{card.sources.map(s => s.label).join(" · ")}{card.sources.some(s => s.site) && <small className="rt-kind">פרסום האתר</small>}</span>
+        <span className="rt-research" data-state={card.approved ? "approved" : "open"}>{researchLabel({ r: card.approved })}</span>
+        {card.verified && <Verified />}
+        {card.tree && <TreeSeal n={number} />}
         <button type="button" className="rt-more" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "פחות" : "פרטי מחקר"}</button>
       </p>
       {open && <div className="rt-margin">
         <dl className="rt-facts">
           <dt>שיטת החישוב</dt><dd>{f.m || "לא נרשמה"}</dd>
-          <dt>החישוב</dt><dd>{f.c ? "אומת במנוע" : "טרם אומת במנוע"}</dd>
-          <dt>אישור מחקרי</dt><dd>{f.r ? "אושר" : "טרם אושר"}</dd>
-          <dt>המקור</dt><dd>{src.label}</dd>
+          <dt>החישוב</dt><dd>{card.verified ? "אומת במנוע" : "טרם אומת במנוע"}</dd>
+          <dt>אישור מחקרי</dt><dd>{card.approved ? "אושר" : "טרם אושר"}</dd>
           <dt>נקלט במקור</dt><dd>{when(f.d)}</dd>
         </dl>
-        {wordings > 1 && <div><h4>עוד {wordings - 1} ניסוחים מאותה הודעה</h4><ul>{card.more.map(m => <li key={m.t}><span>{m.t}</span>{m.r ? <small>אושר</small> : <small>טרם אושר</small>}</li>)}</ul></div>}
+        {card.wordings.length > 1 && <div><h4>אותו ממצא, בניסוחים נוספים</h4><ul>{card.more.map(w => <li key={w}><span>{w}</span></li>)}</ul></div>}
       </div>}
     </div>
   </article>;
@@ -50,10 +49,10 @@ export default function Findings({ number, onNumber, viewer = {} }) {
     </nav>
     <header className="rt-fhead">
       <Num n={view.number} size="xl" />
-      <p>{view.total === 0 ? "אין עדיין ממצא פתוח למספר הזה." : view.total >= PROVENANCE.limit ? "ממצאים פתוחים לציבור" : `${view.total} ממצאים פתוחים לציבור`}</p>
+      <p>{view.total === 0 ? "אין עדיין ממצא פתוח למספר הזה." : view.capped ? "ממצאים פתוחים לציבור" : `${view.total} ממצאים פתוחים לציבור`}</p>
     </header>
-    <div className="rt-flist">{view.cards.map(c => <Finding key={c.lead.sid + c.lead.t} card={c} number={view.number} viewer={viewer} />)}</div>
+    <div className="rt-flist">{view.cards.map(c => <Finding key={c.lead.sid + c.lead.t} card={c} number={view.number} />)}</div>
     {view.hasMore && <button type="button" className="rt-fmore" onClick={() => setCount(c => c + PAGE_SIZE)}>עוד ממצאים</button>}
-    {viewer.admin && <p className="rt-fine">{PROVENANCE.note}</p>}
+    {viewer.admin && <p className="rt-fine">{PROVENANCE.note} הקיבוץ לפי זהות הממצא (קבוצת הביטויים), לא לפי הגימטריה.</p>}
   </div>;
 }
