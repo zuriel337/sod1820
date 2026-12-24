@@ -35,3 +35,5 @@
   .arr29-two,.arr29-about,.arr29-body{grid-template-columns:minmax(0,1fr)}.arr29-body>:is(.arr29-head,.arr29-side,.arr29-text){grid-area:auto}.arr29-head{margin-bottom:18px}
   .arr29-side{position:static;max-height:none;margin-bottom:26px;border-bottom:1px solid var(--arb-line)}.arr29-chumash>div{grid-template-columns:minmax(0,1fr)}.arr29-chumash dt{line-height:1.3}.arr29-chumash dd{margin-inline-start:-9px}
 }
+/* On a phone the name of a passage takes the whole line, and the page and the sharing stand below it. */
+@media(max-width:560px){.arr29-text article header{grid-template-columns:auto minmax(0,1fr);justify-items:start}.arr29-text article header>:first-child{grid-column:1/-1}.arb29 .arr29-page{padding-inline-start:0}}

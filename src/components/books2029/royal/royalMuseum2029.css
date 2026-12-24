@@ -9,7 +9,7 @@
   --arb-stone-1:#f3d7a2;--arb-stone-2:#e8ae6c;--arb-stone-3:#dd8f78;--arb-stone-4:#bfa0dc;--arb-stone-5:#93adf4;--arb-stone-shade:#1d2068;--arb-stone-lit:#fffaf0;
   --arb-glow:#ffbe64;--arb-glow-solid:#ffbe64;--arb-label:#fff1d0;--arb-label-soft:#cdd1f3;--arb-hush-high:#aeb4f4;--arb-hush-low:#3d44a6;--arb-glass:#fff8e6;--arb-glass-ink:#141b52;--arb-glass-mark:#b0380f;
   --arb-display:Rubik,"Sod Rubik Fallback",Arial,sans-serif;--arb-read:"Noto Sans Hebrew","Sod Hebrew Fallback",Rubik,Arial,sans-serif;
-  position:relative;isolation:isolate;color:var(--arb-ink);font-family:Rubik,Arial,sans-serif;font-size:1.0625rem;line-height:1.6;padding:0 0 80px;min-width:0
+  position:relative;isolation:isolate;color:var(--arb-ink);font-family:Rubik,Arial,sans-serif;font-size:1.0625rem;line-height:1.6;padding:0 0 80px;min-width:0;min-height:100vh
 }
 :root[data-theme-2029="light"] .arb29{
   --arb-sky:linear-gradient(#e3eaf7 0,#f3f5fa 40rem,#e6ecf8 120rem,#dbe4f5 200rem);

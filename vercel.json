@@ -941,10 +941,6 @@
       "destination": "/2029.html"
     },
     {
-      "source": "/book/(.*)/(.*)",
-      "destination": "/2029.html"
-    },
-    {
       "source": "/book/(.*)",
       "destination": "/2029.html"
     },
