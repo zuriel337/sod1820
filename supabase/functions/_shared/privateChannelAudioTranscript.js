@@ -25,6 +25,7 @@ export async function processPrivateChannelAudio(body, io) {
   const write = body.action !== 'inspect_private_audio';
   if (write && !SHA.test(String(body.expected_sha256 || ''))) return fail('expected_sha256_required');
   const source = await io.readSource(id);
+  // 'intake' waits for processing, 'private' has a recorded reason: both are closed to visitors, and the transcript of either stays a draft.
   if (!source || source.id !== id || !['private', 'intake'].includes(source.status)
     || source.image_url !== `storage-object:${objectId}`
     || source.ext_msg_id !== body.expected_message_id
