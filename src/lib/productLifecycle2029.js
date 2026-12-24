@@ -3,15 +3,15 @@
 // status: open / closed stays with site_flags (site_flags_lock_law v3, "one change, whole site"), addresses stay with siteLinkRegistry.js,
 // and a percentage is only ever counted from recorded work. Pure functions: no network, no React, no clock.
 // What a product passes before it is handed over is the other half: productAcceptance2029.js. A visitor's page never loads it.
-import { bookPreparation, UNMEASURED } from "../data/bookPreparation2029.js";
-
 // The words the visitor reads when nothing can be counted yet. Never replaced by an estimate.
-export { UNMEASURED };
+export const UNMEASURED = "בהכנה — טרם נקבע אחוז השלמה";
+const counted = step => step && Number.isInteger(step.total) && step.total > 0 && (step.completed === null || (Number.isInteger(step.completed) && step.completed >= 0 && step.completed <= step.total));
 
-/** What was counted. `percent` stays null until there is something to count; a step that nobody checked is open, never a measured zero. */
+/** What was counted. `percent` stays null until there is something to count; a step that nobody checked is open, never a measured zero.
+    One damaged step and nothing is told: a percentage never rests on part of the record. */
 export function productProgress(product, preparation) {
-  const steps = product.progress?.source === "books.preparation" ? bookPreparation(preparation?.books?.[product.progress.key]).steps : product.progress?.steps || [];
-  if (!steps.length) return { percent: null, ready: false, steps: [], done: [], open: [] };
+  const steps = (product.progress?.source === "books.preparation" ? preparation?.books?.[product.progress.key]?.steps : product.progress?.steps) || [];
+  if (!steps.length || !steps.every(counted)) return { percent: null, ready: false, steps: [], done: [], open: [] };
   const full = step => step.completed === step.total, percent = Math.floor(steps.reduce((sum, step) => sum + (step.completed || 0) / step.total, 0) / steps.length * 100);
   return { percent, ready: steps.every(full), steps, done: steps.filter(full), open: steps.filter(step => !full(step)) };
 }

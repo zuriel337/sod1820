@@ -7,7 +7,8 @@ import { OWNER, PRODUCT_REGISTRATIONS } from "../src/data/productRegistrations20
 import { ALL_PRODUCT_REGISTRATIONS, bookFlag, bookProduct, bookProductId } from "../src/data/bookRegistrations2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
 import { ACCEPTANCE_CHECKS, inspectProduct, productAcceptance } from "../src/lib/productAcceptance2029.js";
-import { productState, projectProducts, UNMEASURED } from "../src/lib/productLifecycle2029.js";
+import { productProgress, productState, projectProducts, UNMEASURED } from "../src/lib/productLifecycle2029.js";
+import { bookPreparation, UNMEASURED as OLD_CARD_WORDS } from "../src/data/bookPreparation2029.js";
 import { buildSystemSelfModel, inspectSurfaceRegistration, SYSTEM_RAIL_OWNER } from "../src/lib/systemSelfModel2029.js";
 import { publicMapGroups2029, withOpenHalls2029 } from "../src/lib/publicMap2029.js";
 import { publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
@@ -37,6 +38,14 @@ test("nothing public is left outside: every open research area and every book in
 });
 test("a percentage is only counted; without counted work the visitor reads that it was not set", () => {
   assert.equal(UNMEASURED, "בהכנה — טרם נקבע אחוז השלמה");
+  // The old cards keep their own small file; the same words and the same count on both sides.
+  assert.equal(OLD_CARD_WORDS, UNMEASURED);
+  for (const [slug, entry] of Object.entries(preparation.books)) {
+    const card = bookPreparation(entry), shelf = productProgress({ progress: { source: "books.preparation", key: slug } }, preparation);
+    assert.deepEqual([shelf.percent, shelf.ready], [card.percent, card.ready], slug);
+  }
+  const broken = { books: { x: { steps: [{ id: "source", total: 2, completed: 3 }] } } };
+  assert.equal(productProgress({ progress: { source: "books.preparation", key: "x" } }, broken).percent, null);
   const raziel = productState(byId["product:raziel"], { preparation });
   assert.deepEqual([raziel.label, raziel.work.percent, raziel.open], [UNMEASURED, null, false]);
   const lost = productState(byId["product:book:sefer-yetzirah"], { preparation: null });

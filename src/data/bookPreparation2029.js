@@ -1,5 +1,6 @@
 // Editorial preparation projection only: never a publication/access decision.
-/** The words for work that was not measured. The same words on every card and every shelf. */
+/** The words for work that was not measured: the same as in productLifecycle2029.js (a test holds them together). The two files stay apart, because a
+    module that the old cards and the new shelf share becomes a file that the entry of every page has to name. */
 export const UNMEASURED = "בהכנה — טרם נקבע אחוז השלמה";
 export function bookPreparation(entry) {
   if (!entry || !Array.isArray(entry.steps) || entry.steps.length !== 5) return { percent: null, ready: false, steps: [] };
