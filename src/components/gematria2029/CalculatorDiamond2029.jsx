@@ -17,8 +17,6 @@ import SectionPulseSlot2029 from '../experience2029/SectionPulseSlot2029.jsx'
 
 
 const fmt=n=>Number(n).toLocaleString('en-US')
-// The colour family of a method square (ZURIEL 24.12.2026). Presentation only.
-const famOf=k=>k.startsWith('גדול')?'great':k.includes('משולש')||k==='קדמי'?'tri':k.includes('מסתתר')?'hidden':k.includes('ריבוע')?'square':k.includes('מילוי')?'fill':'base'
 const title=(m,en)=>en?(m==='משולש מילה'?'Word triangle':'Reverse triangle'):m
 function Mask({half,mask}){
  const size=half.x.width
@@ -354,7 +352,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const base=GADOL_BASE[key]
   const same=base&&!hasSofiot(t)&&value===methods.find(x=>x.methodKey===base)?.computedValue
   return <React.Fragment key={key}>
-   <div className="tile666" data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
+   <div className="tile666" data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'}>
     <button className="chip" type="button" data-calc-cp="meth" data-m={key} aria-current={key===m} disabled={!available}
      aria-label={label+(value?' '+fmt(value):'')+' · '+(classic&&!state.pick?'פתיחת דף המספר':'בחירת שיטה')+(same?' · זהה ל'+base:'')}
      onClick={()=>classic&&!state.pick?open(key,value):method(key)}>
@@ -373,7 +371,6 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
  const en=info.englishApplicable
  return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look}>
- <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs><linearGradient id="leaf337" gradientUnits="userSpaceOnUse" x1="4" y1="2" x2="18" y2="22"><stop offset="0" stopColor="#fff6d2"/><stop offset=".45" stopColor="#ffd77d"/><stop offset=".7" stopColor="#d99a35"/><stop offset="1" stopColor="#ffe7a8"/></linearGradient></defs></svg>
  <section className="calc666" data-mode={quick?'drawer':'full'} data-sky="royal" data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>

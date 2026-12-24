@@ -1,26 +1,11 @@
-/* ZURIEL 24.12.2026, the colours of the picture he chose ("כתב מואר", dense board): today's calculator, only the method
-   squares. Cream tile with a gold hairline, burgundy name, navy value, and the method's canonical symbol in gold on a
-   jewel plaque in its family colour. The plaque is the same button that opens the method. Columns are unchanged.
-   The three :not(#_) answer the id-scoped skins that draw the same buttons. */
-.diamond337 .tile666{--jewel:#1c4f9e}
-.diamond337 .tile666[data-fam=fill]{--jewel:#0d7360}
-.diamond337 .tile666[data-fam=square]{--jewel:#9c2856}
-.diamond337 .tile666[data-fam=hidden]{--jewel:#5c3aa0}
-.diamond337 .tile666[data-fam=tri]{--jewel:#35509f}
-.diamond337 .tile666[data-fam=great]{--jewel:#9a6010}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips{gap:0!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;min-height:0!important;padding:4px 3px 8px!important;border:0!important;border-radius:0!important;background:#fffaf0!important;box-shadow:0 0 0 .5px #c79b45!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666::before,
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666::after,
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 :is(.chip,.strip666)::before,
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 :is(.chip,.strip666)::after{display:none!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.chip{flex:0 0 auto!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:58px!important;height:auto!important;margin:0!important;padding:5px 2px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 .chip .mname{margin:0!important;padding:0!important;transform:none!important;text-align:center!important;font:600 14px/1.2 var(--s29-font-ui,sans-serif)!important;color:#8a1f3f!important;text-shadow:none!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 .chip b{transform:none!important;margin:0!important;font:700 22px/1.15 var(--s29-font-ui,sans-serif)!important;color:#161c48!important;font-variant-numeric:tabular-nums;text-shadow:none!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666{position:static!important;inset:auto!important;align-self:center!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;width:52px!important;height:auto!important;min-height:54px!important;margin:auto 0 0!important;padding:4px 0 3px!important;border:0!important;border-radius:7px!important;color:#ffd77d!important;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--jewel) 75%,white),var(--jewel) 55%,color-mix(in srgb,var(--jewel) 65%,black))!important;box-shadow:inset 0 0 0 2px #e9bd62,inset 0 0 0 4px color-mix(in srgb,var(--jewel) 60%,black),inset 0 0 0 5px #e9bd6280!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666 svg.rf-method-symbol{position:static!important;inset:auto!important;translate:none!important;transform:none!important;margin:0!important;padding:0!important;width:30px!important;height:30px!important;color:#ffd77d!important;stroke:url(#leaf337)!important;stroke-width:1.5;opacity:1!important;filter:drop-shadow(0 1px 1px #000b)!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666 svg.chevron337{position:static!important;width:11px!important;height:6px!important;margin:0!important;color:#ffe9b4!important;opacity:1!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666[aria-expanded=true] svg.chevron337{rotate:180deg}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666:focus-visible{outline:2px solid #161c48!important;outline-offset:2px}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 .same337{color:#4a4f72!important}
-.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666[data-mark=active]{background:#fbe7b4!important;box-shadow:0 0 0 .5px #c79b45,inset 0 0 0 2px #9a6d1c!important}
+/* ZURIEL 24.12.2026: today's calculator, only the colours of the method squares change: light squares also in the dark
+   theme. No size, shape, symbol or behaviour is changed here.
+   The three :not(#_) answer the id-scoped skins that colour the same buttons. */
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666{background:#fffaf0!important;border-color:#d9c48f!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 :is(.chip,.strip666){background-color:transparent!important;text-shadow:none!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 .chip .mname{color:#4a4338!important;text-shadow:none!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 .chip b{color:#7c560c!important;text-shadow:none!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666{color:#8a6a2a!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 button.strip666 svg{color:#8a6a2a!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666 .same337{color:#6d5c3a!important}
+.diamond337:not(#_):not(#_):not(#_) .calc666 .calcMethods .chips .tile666[data-mark=active]{background:#fdefc8!important;border-color:#9a6d1c!important}
