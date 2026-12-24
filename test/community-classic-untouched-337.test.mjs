@@ -31,6 +31,13 @@ test("the classic chat is not touched: the default route renders the chat alone,
   assert.ok(/\.t6 \.sod29-community-video-card\{[^}]*border-radius:0/.test(tour), "the stream's media look is scoped to the stream");
 });
 
+test("the Or HaGeula story strip in the chat is round again, as it was: the cover is a circle that fills its frame", () => {
+  const css = read("src/components/experience2029/orGeulaStory2029.css");
+  assert.ok(!/\.og29-cover\.r29-medal\{border-radius:0\}/.test(css), "the cover is not squared");
+  assert.ok(/\.og29-cover img\{[^}]*object-fit:cover/.test(css), "the picture fills the circle");
+  assert.ok(/\.r29-medal\{[^}]*border-radius:50%/.test(read("src/components/experience2029/royal2029.css")), "the medal itself is the circle");
+});
+
 test("the shared message component renders the chat exactly as before: every stream-only behaviour is gated on the stream's instance", () => {
   const live = read("src/components/community2029/CommunityLive2029.jsx");
   assert.ok(live.includes('const shareUrl = instance && typeof row.shareHref'), "source share address only in the stream");
