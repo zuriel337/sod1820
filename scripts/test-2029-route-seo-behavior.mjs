@@ -29,6 +29,7 @@ const { publicReadingPath, publicTemporarilyClosed, PUBLIC_TEMPORARILY_CLOSED_RE
 const SITE = "https://sod1820.co.il";
 
 // kind -> what the server must do
+// ldTypes: the exact structured data a page carries of its own (default: none)
 //   index       200, X-Robots-Tag "index, follow, max-image-preview:large", canonical as given (default: the route itself)
 //   noindex     200, X-Robots-Tag starts with "noindex", canonical as given
 //   closed      200, "noindex, nofollow, noarchive", the release table says closed / service-closed
@@ -61,7 +62,7 @@ const DECISIONS = {
   "/code": { kind: "index", note: "#1237: the Bible code is open to the public in Classic mode" },
   "/els": { kind: "redirect", to: "/code", then: { kind: "index", canonical: "/code" }, note: "#1237: the old /els address continues at /code (308, the query is kept)" },
   "/world": { kind: "index" },
-  "/books": { kind: "index" },
+  "/books": { kind: "index", ldTypes: ["CollectionPage", "BreadcrumbList"], note: "the royal library: its document carries its own structured data, never the site identity" },
 
   "/community/calculator": { kind: "index", note: "#1234: the bare address is indexable again; addresses with query inputs stay out of the index (the sample probes the bare address)" },
   "/community/comments": { kind: "noindex" },
@@ -245,7 +246,7 @@ for (const route of routes) {
     // CLN-04: the home-only site identity is on the home address (exactly once, exact tokens) and nowhere else. A redirect has no
     // document of its own; its target is judged. The /2029 alias shares the home metadata but is not the home address.
     const effective = d.kind === "redirect" ? d.to : url;
-    const wantIdentity = effective === "/" ? HOME_IDENTITY : NO_IDENTITY;
+    const wantIdentity = effective === "/" ? HOME_IDENTITY : d.ldTypes ? { ...NO_IDENTITY, ldTypes: d.ldTypes } : NO_IDENTITY;
     check(label, JSON.stringify(a.identity) === JSON.stringify(wantIdentity),
       `site identity ${JSON.stringify(a.identity)} != ${JSON.stringify(wantIdentity)} for ${effective}`);
   }
