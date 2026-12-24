@@ -49,8 +49,11 @@ test("the named surfaces use the one shared operand control", () => {
   for (const relative of ["components/experience2029/DiscoveryTicker2029.jsx", "components/experience2029/UnitGematria2029.jsx", "components/experience2029/DiscoveryCenter2029.jsx",
     "components/experience2029/NowPublications2029.jsx", "components/experience2029/NowRoyalCenter2029.jsx", "components/experience2029/HomeFeaturedPost2029.jsx", "pages/Home2029Page.jsx",
     "pages/World2029Page.jsx", "pages/Calculator2029Page.jsx", "pages/CalculatorPro2029Page.jsx", "components/gematria2029/CalculatorCompare2029.jsx", "components/contributor2029/WriterDiscoveryFocus2029.jsx"]) {
-    assert.match(source(relative), /GemOperand2029\.jsx/, `${relative} imports the shared control`);
+    // The writer page's discoveries reach the shared control through the site's one gematria line (GematriaLine2029), which imports it; every other surface imports it itself.
+    const viaLine = relative.endsWith("WriterDiscoveryFocus2029.jsx");
+    assert.match(source(relative), viaLine ? /GematriaLine2029\.jsx/ : /GemOperand2029\.jsx/, `${relative} imports the shared control`);
   }
+  assert.match(source("components/experience2029/GematriaLine2029.jsx"), /GemOperand2029\.jsx/, "the one gematria line imports the shared control");
   const ticker = source("components/experience2029/DiscoveryTicker2029.jsx");
   assert.doesNotMatch(ticker, /<b>\{word\.text\}<\/b>|= \{word\.value\}<\/span>|dt29-value" dir="ltr">\{scene\.value\}/, "the ticker keeps no plain-text gematria");
   assert.equal((ticker.match(/<GemValue2029/g) || []).length, 3, "the scene number and the number of each line (and of the join line) are controls");

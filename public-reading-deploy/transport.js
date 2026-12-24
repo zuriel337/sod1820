@@ -3,6 +3,18 @@ import { readingPersonalResponse } from "./personal-request.js";
 import { interceptOpeningMail } from "../preview-deploy/opening-mail-transport.js";
 import { interceptPublicReadingAdminAuth } from "../preview-deploy/admin-readonly-auth.js";
 import { COMMUNITY_UPLOAD_POLICY } from "../src/lib/community/communityUploadPolicy.js";
+
+// Public places that may receive a community comment through this worker. Closed list, default-deny: an unlisted type, or an id that does not match the type's own address shape, is refused
+// before anything is read. Only "post" is listed: a verified PUBLIC post (not a draft, not the forum) is the same boundary the public post readers use. number, topic, book and journey are
+// intentionally absent until each has a public probe owned by its package; the client table (communityDiscussion2029.js PLACE_WRITE) is off for all of them as well.
+// Self-contained on purpose: the worker is shipped as source text (Function#toString), so this function may not close over anything in the module.
+export function communityPlaceProbe(type, id) {
+  const places = { __proto__: null,
+    post: { id: /^[1-9]\d{0,9}$/, unavailable: "public_post_unavailable",
+      path: id => "/rest/v1/posts?select=id&id=eq." + id + "&or=" + encodeURIComponent("(tags.is.null,tags.not.ov.{טיוטה,פורום})") + "&limit=2" } };
+  const place = typeof type === "string" ? places[type] : undefined;
+  return place && typeof id === "string" && place.id.test(id) ? { path: place.path(id), unavailable: place.unavailable } : null;
+}
 import { publicMediaTimeRange, publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
 import { readingTelemetryPath, readingWebVitalBody, readingVisitBody, readingEngagementBody, readingActionSpec, readingActionBody, readingMeasurementPath, readingMeasurementBody } from "../src/lib/publicReadingTelemetry2029.js";
 import { readingStorySpec } from "../src/lib/publicReadingStorySpec2029.js";
@@ -183,20 +195,19 @@ function installPublicReadingWorker(policy) {
     } else {
       if (keys !== "p_author_name,p_body,p_gematria_claim,p_image_url,p_intent,p_origin,p_parent_id,p_target_id,p_target_type,p_title"
         || body.p_origin !== "community_2029" || body.p_intent !== "תגובה"
-        || !(body.p_target_type === "home" && body.p_target_id === "community"
-          || body.p_target_type === "post" && typeof body.p_target_id === "string" && /^[1-9]\d{0,9}$/.test(body.p_target_id))
+        || !(body.p_target_type === "home" && body.p_target_id === "community" || communityPlaceProbe(body.p_target_type, body.p_target_id))
         || body.p_title !== null || body.p_gematria_claim !== null || body.p_image_url !== null
         || !(body.p_parent_id === null || uuid(body.p_parent_id))
         || typeof body.p_body !== "string" || !body.p_body.trim() || Array.from(body.p_body).length > 6000
         || !(body.p_author_name === null || typeof body.p_author_name === "string" && body.p_author_name.length <= 200)) return denied();
       publicTarget = body.p_parent_id;
-      if (body.p_target_type === "post") {
-        // Only a verified PUBLIC post takes a comment: the same public-post boundary the readers use (not a draft, not the forum). Read with the publishable key.
+      if (body.p_target_type !== "home") {
+        // A place of the site takes a comment only when this worker can PROVE, with the publishable key, that the place is public. The type list is closed and default-deny:
+        // a type is added to COMMUNITY_PLACES only together with its own public probe and its server guard (ZURIEL 24.12.2026, one comment system for the whole palace).
         const key = policy.anonKey || req.headers.get("apikey") || "";
-        const boundary = "(tags.is.null,tags.not.ov.{טיוטה,פורום})";
-        const found = await fetch(authOrigin + "/rest/v1/posts?select=id&id=eq." + body.p_target_id + "&or=" + encodeURIComponent(boundary) + "&limit=2", {
-          method: "GET", headers: { apikey: key, Authorization: "Bearer " + key }, cache: "no-store", credentials: "omit", redirect: "error", signal: req.signal });
-        if (!found.ok) return new Response(JSON.stringify({ error: "public_post_unavailable" }), { status: 503 });
+        const probe = communityPlaceProbe(body.p_target_type, body.p_target_id);
+        const found = await fetch(authOrigin + probe.path, { method: "GET", headers: { apikey: key, Authorization: "Bearer " + key }, cache: "no-store", credentials: "omit", redirect: "error", signal: req.signal });
+        if (!found.ok) return new Response(JSON.stringify({ error: probe.unavailable }), { status: 503 });
         const rows = await found.json();
         if (!Array.isArray(rows) || rows.length !== 1 || String(rows[0]?.id) !== body.p_target_id) return denied();
       }
@@ -746,7 +757,7 @@ export function buildPublicReadingWorker(sourceSha, options) {
 
 function buildWorkerSource(sourceSha, { anonKey = "", gaId = "" } = {}) {
   if (!/^[a-f0-9]{40}$/.test(sourceSha)) throw new Error("exact_source_sha_required");
-  return `${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
+  return `${communityPlaceProbe.toString()}\n${publicStorageMedia.toString()}\n${readingTelemetryPath.toString()}\n${readingWebVitalBody.toString()}\n${readingVisitBody.toString()}\n${readingEngagementBody.toString()}\n${registerMeasurementFamilies2029.toString()}\n${readingStorySpec.toString()}\nregisterMeasurementFamilies2029(readingStorySpec());\n${readingVideoSpec.toString()}\nregisterMeasurementFamilies2029(readingVideoSpec());\n${readingNavSpec.toString()}\nregisterMeasurementFamilies2029(readingNavSpec());\n${readingAppHealthSpec.toString()}\nregisterMeasurementFamilies2029(readingAppHealthSpec());\n${readingActionSpec.toString()}\n${readingActionBody.toString()}\n${readingMeasurementPath.toString()}\n${readingMeasurementBody.toString()}\n${verifyReadingPrincipal.toString()}\n${isPublicNameReadingBody.toString()}\n${isPublicNumberReadingBody.toString()}\n${verifyReadingAdmin.toString()}\n${readingPersonalResponse.toString()}\n${interceptPublicReadingAdminAuth.toString()}\n${interceptOpeningMail.toString()}\n(${installPublicReadingWorker.toString()})(${JSON.stringify({ id: PUBLIC_READING_POLICY_ID,
     sourceSha, anonKey, gaId: /^G-[A-Z0-9]{5,20}$/.test(gaId) ? gaId : "", reads: PUBLIC_READING_READ_RPCS, getReads: PUBLIC_READING_GET_RPCS, communityFields: COMMUNITY_PUBLIC_FIELDS, communityFeedFields: COMMUNITY_FEED_FIELDS, communityUpload: COMMUNITY_UPLOAD_POLICY })});\n`;
 }
 

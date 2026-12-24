@@ -235,6 +235,62 @@
       "introduced_by": "337 · like avatars: one batched read per screen instead of one per message (ZURIEL 10.12.2026)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
+    },
+    {
+      "rpc": "community_group_source_arrivals_v1",
+      "sql": "supabase/proposed/20261219000000_community_group_source_arrivals_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261219000000_community_group_source_arrivals_v1.sql",
+      "callers": [
+        "src/lib/community/communityGroupStream2029.js"
+      ],
+      "introduced_by": "337 · every proven message of the public source groups in the community (ZURIEL 14.12.2026, 23.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-group-stream-337.test.mjs",
+      "rollout_note": "Community package order: 20261219000000 (group messages), 20261219000200 (like anchor, reads the group messages), 20261222000000 (fast letters reader), 20261223000000 (writers and counter, read the letters list). Roll back in reverse. Proof: scripts/run-community-package-337-sql-test.sh."
+    },
+    {
+      "rpc": "community_writer_activity_v1",
+      "sql": "supabase/proposed/20261223000000_community_writer_activity_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261223000000_community_writer_activity_v1.sql",
+      "callers": [
+        "src/lib/community/communityWriterActivity.js"
+      ],
+      "introduced_by": "337 · writers ordered by their last community activity (ZURIEL 23.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-sql-package-337.test.mjs"
+    },
+    {
+      "rpc": "community_new_message_count_v1",
+      "sql": "supabase/proposed/20261223000000_community_writer_activity_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261223000000_community_writer_activity_v1.sql",
+      "callers": [
+        "src/lib/community/communityStats2029.js"
+      ],
+      "introduced_by": "337 · one community message count, new messages included (ZURIEL 23.12.2026)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-stats-337.test.mjs"
+    },
+    {
+      "rpc": "community_like_anchor_v1",
+      "sql": "supabase/proposed/20261219000200_community_like_anchor_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261219000200_community_like_anchor_v1.sql",
+      "callers": [
+        "src/lib/community/communityDiscussion2029.js"
+      ],
+      "introduced_by": "337 · like before the first comment (ZURIEL 19.12.2026, option א)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-discussion-337.test.mjs"
+    },
+    {
+      "rpc": "community_anchor_merge_v1",
+      "sql": "supabase/proposed/20261219000200_community_like_anchor_v1_PROPOSAL.sql",
+      "rollback_sql": "supabase/proposed/ROLLBACK_20261219000200_community_like_anchor_v1.sql",
+      "callers": [
+        "src/lib/community/communityDiscussion2029.js"
+      ],
+      "introduced_by": "337 · like before the first comment (ZURIEL 19.12.2026, option א)",
+      "deployed_before_sql": "degrades_gracefully",
+      "degradation_test": "test/community-discussion-337.test.mjs"
     }
   ],
   "known_missing_dormant": [
