@@ -1,0 +1,1498 @@
+diff --git a/.github/workflows/live-contracts-2029.yml b/.github/workflows/live-contracts-2029.yml
+index dd719afba5..9a42cf57f7 100644
+--- a/.github/workflows/live-contracts-2029.yml
++++ b/.github/workflows/live-contracts-2029.yml
+@@ -225,6 +225,12 @@ jobs:
+       - name: Number page contracts, the rest of the suite (reading order, provenance, parallel projection, method experience, identity overlap, calculator return, public research)
+         run: >
+           node --test
++          test/gematria-finding-identity-337.test.mjs
++          test/calculator-saved-method-337.test.mjs
++          test/number-cut-address-337.test.mjs
++          test/research-collections-337.test.mjs
++          test/research-path-autosave-337.test.mjs
++          test/research-path-station-337.test.mjs
+           test/number-ai-analysis-2029.test.mjs
+           test/number-anchor-universal-finding.test.mjs
+           test/number-calculator-return-2029.test.mjs
+diff --git a/docs/reviews/research-context-337-20261223/01-provider-language-and-autosave.patch b/docs/reviews/research-context-337-20261223/01-provider-language-and-autosave.patch
+new file mode 100644
+index 0000000000..bc21b70d0e
+--- /dev/null
++++ b/docs/reviews/research-context-337-20261223/01-provider-language-and-autosave.patch
+@@ -0,0 +1,103 @@
++diff --git a/src/lib/research/ResearchProvider.jsx b/src/lib/research/ResearchProvider.jsx
++--- a/src/lib/research/ResearchProvider.jsx
+++++ b/src/lib/research/ResearchProvider.jsx
++@@ -317,7 +317,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++     return () => { alive = false; };
++   }, [userId, actionsLocked, isAdmin, workspaceActive]);
++ 
++-  const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null } = {}) => {
+++  // chosenOnly + saveKey: the autosave below. It saves the chosen steps only, quietly, and keeps its own key for a retry.
+++  const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null, chosenOnly = false, saveKey: batchKey = null } = {}) => {
++     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
++     if (!access.current.allowed) return { ok: false, error: "feature_locked" };
++     if (!featureAccess.current) return { ok: false, error: "feature_locked" };
++@@ -337,15 +338,15 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++ 
++     pathSession.current.busy = true;
++     pathSession.current.version += 1;
++-    setPathResume((prev) => ({ ...prev, loading: true, error: null }));
+++    if (!chosenOnly) setPathResume((prev) => ({ ...prev, loading: true, error: null }));
++     const signature = JSON.stringify([current, href, label, surface]);
++-    const saveKey = pathSession.current.retry?.signature === signature
++-      ? pathSession.current.retry.key : researchPathOperationKey("save");
++-    pathSession.current.retry = { signature, key: saveKey };
+++    const saveKey = batchKey || (pathSession.current.retry?.signature === signature
+++      ? pathSession.current.retry.key : researchPathOperationKey("save"));
+++    if (!batchKey) pathSession.current.retry = { signature, key: saveKey };
++     let result;
++     try {
++       result = await saveResearchPathSnapshot({
++-        context: current, href, label, surface, pathId: activePathId, expectedRevisionNo, saveKey,
+++        context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo, saveKey,
++       });
++ 
++       // One bounded recovery pass: a second tab/device may have appended after
++@@ -355,7 +356,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++         const latest = await getLatestResearchPath(activePathId);
++         if (sessionCurrent() && latest?.ok && Number.isInteger(latest.revision_no)) {
++           result = await saveResearchPathSnapshot({
++-            context: current, href, label, surface, pathId: activePathId, expectedRevisionNo: latest.revision_no, saveKey,
+++            context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo: latest.revision_no, saveKey,
++           });
++         }
++       }
++@@ -366,7 +367,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++     if (!sessionCurrent()) return { ok: false, error: "session_unavailable" };
++ 
++     if (!result?.ok) {
++-      setPathResume((prev) => ({ ...prev, loading: false, error: result?.error || "save_failed" }));
+++      if (!chosenOnly) setPathResume((prev) => ({ ...prev, loading: false, error: result?.error || "save_failed" }));
++       return result;
++     }
++ 
++@@ -392,6 +393,31 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++     return result;
++   }, [userId, runtime, actions]);
++ 
+++  // 12.6: a path the reader started saves itself. The controller loads with the first chosen step, never with the shell.
+++  const latestSave = useRef(null);
+++  latestSave.current = saveCurrentResearchPath;
+++  const autosave = useRef(null);
+++  const [pathSave, setPathSave] = useState("idle");
+++  const chosenSteps = state.context?.journey?.kind === "research_path" ? state.context.journey.pendingSteps : null;
+++  const [autosaveOpen, setAutosaveOpen] = useState(false);
+++  const mayAutosave = Boolean(userId) && !actionsLocked && featureAccess.current;
+++  useEffect(() => { if (mayAutosave && chosenSteps?.length) setAutosaveOpen(true); }, [mayAutosave, chosenSteps]);
+++  useEffect(() => {
+++    if (!autosaveOpen || !mayAutosave) return undefined;
+++    let live = true;
+++    const online = () => { if (autosave.current?.phase === "waiting") void autosave.current.retry(); };
+++    import("./researchPathAutosave2029.js").then(({ createResearchPathAutosave }) => {
+++      if (!live) return;
+++      autosave.current = createResearchPathAutosave({ read: () => runtime.getSnapshot().context,
+++        save: (options) => latestSave.current(options), online: () => globalThis.navigator?.onLine !== false, onChange: setPathSave });
+++      autosave.current.changed();
+++    }, () => { /* The explicit save stays available. */ });
+++    window.addEventListener("online", online);
+++    return () => { live = false; window.removeEventListener("online", online); autosave.current?.close(); autosave.current = null; };
+++  }, [autosaveOpen, mayAutosave, runtime]);
+++  useEffect(() => { autosave.current?.changed(); }, [chosenSteps, state.context?.dimensions?.journey2029Active]);
+++  const retryPathSave = useMemo(() => () => autosave.current?.retry(), []);
+++
++   const resumeResearchPath = useMemo(() => async (pathId = null) => {
++     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
++     if (!access.current.allowed) return { ok: false, error: "feature_locked" };
++@@ -415,7 +441,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++       setPathResume((prev) => ({ ...prev, loading: false, error: snapshot?.error || "not_found" }));
++       return snapshot;
++     }
++-    const next = contextFromResearchPathSnapshot(snapshot);
+++    const next = contextFromResearchPathSnapshot(snapshot, runtime.getSnapshot().context);
++     if (!next?.subject || !resumeHrefFromResearchPath(snapshot)) {
++       const failure = { ok: false, error: "resume_context_unavailable", path_id: snapshot.path_id };
++       setPathResume({ loading: false, latest: snapshot, error: failure.error });
++@@ -645,7 +671,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++       },
++     };
++   }, [disabled]);
++-  const value = useMemo(() => ({ ...state, viewReturn, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, ...actions }),
++-    [state, viewReturn, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, actions]);
+++  const value = useMemo(() => ({ ...state, viewReturn, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, pathSave, retryPathSave, resumeResearchPath, forkResearchPath, ...actions }),
+++    [state, viewReturn, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, pathSave, retryPathSave, resumeResearchPath, forkResearchPath, actions]);
++   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
++ }
+diff --git a/docs/reviews/research-context-337-20261223/02-workspace-collections-and-path-state.patch b/docs/reviews/research-context-337-20261223/02-workspace-collections-and-path-state.patch
+new file mode 100644
+index 0000000000..2b9f2c52f3
+--- /dev/null
++++ b/docs/reviews/research-context-337-20261223/02-workspace-collections-and-path-state.patch
+@@ -0,0 +1,45 @@
++diff --git a/src/components/experience2029/WorkspaceProjection2029.jsx b/src/components/experience2029/WorkspaceProjection2029.jsx
++--- a/src/components/experience2029/WorkspaceProjection2029.jsx
+++++ b/src/components/experience2029/WorkspaceProjection2029.jsx
++@@ -24,6 +24,8 @@ import { personalCards, personalPrimaryAction, personalCardHref } from "../../li
++ const AccountEntry2029 = React.lazy(() => import("../auth2029/AccountEntry2029.jsx"));
++ const RazielCenter2029 = React.lazy(() => import("./RazielCenter2029.jsx"));
++ const ElsResearchActivity2029 = React.lazy(() => import("./ElsResearchActivity2029.jsx"));
+++import ResearchCollections2029, { CollectionPicker2029 } from "../userCenter/ResearchCollections2029.jsx";
+++import { PATH_AUTOSAVE_TEXT } from "../../lib/research/researchPathAutosave2029.js";
++ 
++ // Native personal routes have one existing source. An unbuilt module never falls back to another product runtime.
++ const PERSONAL_2029_MODULES = new Set(WRITER_PERSONAL_MODULES.map(([id]) => id));
++@@ -89,21 +91,14 @@ export function ResearchStateSections({ research, go, onInspect, onOpenNumber, o
++                 <li key={`${sec.key}:${e.id}`} className="sod29-workspace-follow-row">
++                   <button type="button" className="sod29-workspace-follow-open" onClick={() => openRow(e)}><strong>{e.title || e.id}</strong><small>{e.type === "raziel_session" ? "שיחה שמורה" : e.type}</small></button>
++                   {sec.remove ? <button type="button" className="sod29-workspace-unfollow" aria-label={`הסר: ${e.title || e.id}`} onClick={() => research?.[sec.remove]?.(sec.removeWithEntity ? e : e.id)}>הסר</button> : null}
++-                  {sec.key === "saved" && e.type !== "raziel_session" ? <SavedItemEditor2029 key={e.id} item={e} research={research}/> : null}
+++                  {sec.key === "saved" && e.type !== "raziel_session" ? <><CollectionPicker2029 item={e} research={research}/><SavedItemEditor2029 key={e.id} item={e} research={research}/></> : null}
++                 </li>
++               ))}
++             </ul> : <FrameState kind="empty" title="ריק">{sec.key === "saved" ? "לחץ ＋ שמור בבדיקה מהירה כדי לשמור פריט לספרייה." : "אין כאן עדיין פריטים."}</FrameState>}
++           </section>
++         );
++       })}
++-      <section className="sod29-workspace-research-bucket" data-research-bucket="collections">
++-        <div className="sod29-workspace-section-head"><strong>אוספים</strong><small>{collections.length}</small></div>
++-        {collections.length ? <ul className="sod29-workspace-list">
++-          {collections.map((c) => <li key={c.id}><details className="sod29-raziel-center-reading"><summary>{c.name} · {saved.filter(e => e.coll === c.id).length} שמורים</summary>
++-            <ul className="sod29-workspace-list">{saved.filter(e => e.coll === c.id).map(e => <li key={e.id}><button type="button" className="sod29-workspace-follow-open" onClick={() => openRow(e)}>{e.title || "פתח פריט שמור"}</button></li>)}</ul>
++-          </details></li>)}
++-        </ul> : <FrameState kind="empty" title="אין אוספים">אוספים מוצגים כאן כשהם קיימים.</FrameState>}
++-      </section>
+++      <ResearchCollections2029 research={research} onOpen={openRow}/>
++     </div>
++   );
++ }
++@@ -316,6 +311,8 @@ function WorkspaceProjectionOpen({ context, go, onRaziel, onOpenPrivateHints, jo
++       <FrameState kind="empty" title="אין כרגע מסלול פעיל">פתח גילוי, מספר, מקור או עולם — ומשם אפשר לשמור ולהמשיך.</FrameState>
++     ) : null}
++     <ResearchStateSections research={research} go={go} onInspect={onInspect} onOpenNumber={onOpenNumber} onOpenSavedConversation={openSavedConversation} />
+++    {PATH_AUTOSAVE_TEXT[research?.pathSave] ? <small role="status">{PATH_AUTOSAVE_TEXT[research.pathSave]}
+++      {["waiting", "stopped"].includes(research.pathSave) ? <button type="button" className="sod29-workspace-unfollow" onClick={research.retryPathSave}>ניסיון נוסף</button> : null}</small> : null}
++     {pathResume?.loading ? <FrameState kind="loading" title="מסנכרן את המסלול">המקום שבו אתה נמצא נשמר בזמן הסנכרון.</FrameState> : null}
++     {actionState?.kind === "saved" ? <FrameState title="המסלול נשמר">המסלול נשמר פרטי. המקור והפרסום לא משתנים.</FrameState> : null}
++     {actionState?.kind === "error" ? <FrameState kind="error" title="המסלול לא עודכן">{actionState.message}</FrameState> : null}
+diff --git a/docs/reviews/research-context-337-20261223/03-permission-path-for-members.patch b/docs/reviews/research-context-337-20261223/03-permission-path-for-members.patch
+new file mode 100644
+index 0000000000..a5ff9351c6
+--- /dev/null
++++ b/docs/reviews/research-context-337-20261223/03-permission-path-for-members.patch
+@@ -0,0 +1,268 @@
++diff --git a/src/lib/research/ResearchProvider.jsx b/src/lib/research/ResearchProvider.jsx
++--- a/src/lib/research/ResearchProvider.jsx
+++++ b/src/lib/research/ResearchProvider.jsx
++@@ -102,6 +102,11 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++   const actionsLocked = disabled || personalLocked || (!workspaceActive && !personalDemand && !personalLibraryPage);
++   const featureAccess = useRef(false);
++   featureAccess.current = workspaceActive && !disabled && !publicReadingActionsLocked(isAdmin && Boolean(userId));
+++  // A private path belongs to any signed-in member (53c696ac, decision 2); research engines stay under featureAccess.
+++  // Members read it when they open their own area, not on every research page.
+++  const pathAccess = useRef(false);
+++  pathAccess.current = Boolean(userId) && !disabled && !personalLocked;
+++  const readsLatestPath = pathAccess.current && (featureAccess.current || personalDemand || personalLibraryPage);
++   const access = useRef({ allowed: !actionsLocked, epoch: 0 });
++   // Same-principal revalidation must revoke stale callbacks immediately without
++   // remounting the workspace or throwing away exact-return context.
++@@ -215,6 +220,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++       return runtime.commit([op("context_set", { context })]);
++     }
++     return {
+++      admitPersonalAction,
++       addToResearch(entity) {
++         // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
++         if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
++@@ -302,7 +308,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++     let alive = true;
++     const version = pathSession.current.version;
++     const epoch = access.current.epoch;
++-    if (!userId || actionsLocked || !featureAccess.current) {
+++    if (!userId || actionsLocked || !readsLatestPath) {
++       setPathResume({ loading: false, latest: null, error: null });
++       return () => { alive = false; };
++     }
++@@ -315,13 +321,13 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++       if (alive && access.current.allowed && epoch === access.current.epoch && version === pathSession.current.version) setPathResume({ loading: false, latest: null, error: error?.message || "research_path_unavailable" });
++     });
++     return () => { alive = false; };
++-  }, [userId, actionsLocked, isAdmin, workspaceActive]);
+++  }, [userId, actionsLocked, isAdmin, workspaceActive, readsLatestPath]);
++ 
++   // chosenOnly + saveKey: the autosave below. It saves the chosen steps only, quietly, and keeps its own key for a retry.
++   const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null, chosenOnly = false, saveKey: batchKey = null } = {}) => {
++     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
++-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
++-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+++    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+++    actions.admitPersonalAction();
++     const accessEpoch = access.current.epoch;
++     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
++     if (!userId) return { ok: false, error: "authentication_required" };
++@@ -400,7 +406,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++   const [pathSave, setPathSave] = useState("idle");
++   const chosenSteps = state.context?.journey?.kind === "research_path" ? state.context.journey.pendingSteps : null;
++   const [autosaveOpen, setAutosaveOpen] = useState(false);
++-  const mayAutosave = Boolean(userId) && !actionsLocked && featureAccess.current;
+++  const mayAutosave = pathAccess.current;
++   useEffect(() => { if (mayAutosave && chosenSteps?.length) setAutosaveOpen(true); }, [mayAutosave, chosenSteps]);
++   useEffect(() => {
++     if (!autosaveOpen || !mayAutosave) return undefined;
++@@ -420,8 +426,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++ 
++   const resumeResearchPath = useMemo(() => async (pathId = null) => {
++     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
++-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
++-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+++    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+++    actions.admitPersonalAction();
++     const accessEpoch = access.current.epoch;
++     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
++     if (!userId) return { ok: false, error: "authentication_required" };
++@@ -467,8 +473,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
++     branchPointStepIndex = null,
++   } = {}) => {
++     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
++-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
++-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+++    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+++    actions.admitPersonalAction();
++     const accessEpoch = access.current.epoch;
++     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
++     if (!userId) return { ok: false, error: "authentication_required" };
++diff --git a/src/lib/actionAccess2029.js b/src/lib/actionAccess2029.js
++--- a/src/lib/actionAccess2029.js
+++++ b/src/lib/actionAccess2029.js
++@@ -25,7 +25,7 @@ export const ACTION_ACCESS_2029 = Object.freeze({
++   "books.save": action("account", "research_state_apply_ops_v1"),
++   "research.add": action("account", "research_state_apply_ops_v1"),
++   "research.collection": action("account", "research_state_apply_ops_v1"),
++-  "research.path": action("administrator", "fn_research_path_append_v1", "account"),
+++  "research.path": action("account", "fn_research_path_append_v1"),
++   "research.engine": action("administrator", "els-search-bridge"),
++   "heichal.workspace": action("administrator", "research-run"),
++   "follow.other": action("administrator", "watch_toggle", "account"),
++diff --git a/public-reading-deploy/personal-request.js b/public-reading-deploy/personal-request.js
++--- a/public-reading-deploy/personal-request.js
+++++ b/public-reading-deploy/personal-request.js
++@@ -8,7 +8,7 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
++   const DM_NOTIFICATION_LINK = /^eq\.\/me\?tab=messages&dm=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
++   const u = new URL(req.url), db = "https://linswmnnkjxvweumprav.supabase.co";
++   const table = u.origin === db ? /^\/rest\/v1\/(users|profiles|user_notes|research_items|user_research|notification_prefs|user_notifications|wa_account_links)$/.exec(u.pathname)?.[1] : null;
++-  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1)$/.exec(u.pathname)?.[1] : null;
+++  const rpc = u.origin === db ? /^\/rest\/v1\/rpc\/(research_state_snapshot_v1|research_state_apply_ops_v1|update_my_page_config|dm_inbox|dm_thread|dm_send|watch_toggle|replies_to_me|notification_channel_state_v1|notification_channel_set_v1|notification_channel_sending_v1|fn_research_path_append_v1|fn_research_path_resume_v1|fn_research_path_fork_v1)$/.exec(u.pathname)?.[1] : null;
++   const selfApi = u.origin === clientOrigin && u.pathname === "/api/contributor-self";
++   const avatar = u.origin === db && /^\/storage\/v1\/object\/gallery\/avatars\//.test(u.pathname);
++   if (!table && !rpc && !selfApi && !avatar || table === "users" && ["GET","HEAD"].includes(req.method)) return null;
++@@ -50,7 +50,9 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
++       return forward();
++     }
++     const raw = watch ?? await req.clone().text();
++-    if (raw.length > 65536) return denied();
+++    // A path keeps up to 100 steps; the database holds its own exact limits (262,144 for the steps, 491,520 for all the parts together).
+++    const pathRpc = /^fn_research_path_/.test(rpc || "");
+++    if (raw.length > (pathRpc ? 491520 : 65536)) return denied();
++     const parsed = watch === null ? JSON.parse(raw) : watchBody, body = Array.isArray(parsed) && parsed.length === 1 ? parsed[0] : parsed;
++     if (selfApi) return req.method === "POST" && keys(body,["action","ack","publish","url","name","bio","enabled"])
++       && ["create","avatar","portrait"].includes(body.action) && body.ack === true ? forward() : denied();
++@@ -88,6 +90,21 @@ export async function readingPersonalResponse(req, { apiKey, clientOrigin, fetch
++         || ["home_reality_stream_2029", "gallery_catalog_2029", "gallery_reading_2029", "home_series_2029"].includes(body.p_source)
++           && typeof body.p_on === "boolean" && (body.p_topic === "stream:reality" || /^series:[^\s:]{1,80}$/.test(body.p_topic))) ? forward() : denied();
++     const uuid = value => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+++    if (pathRpc) {
+++      // Private, append-only and owned by the JWT's user inside the database (auth.uid()); no body can name another account.
+++      const record = value => value && typeof value === "object" && !Array.isArray(value);
+++      const steps = value => Array.isArray(value) && value.length > 0 && value.length <= 100 && value.every(record);
+++      const text = value => typeof value === "string" && value.length > 0 && value.length <= 160;
+++      const parts = ["p_identity_metadata","p_provenance","p_representation"];
+++      if (rpc === "fn_research_path_resume_v1") return keys(body,["p_path_id"]) && (body.p_path_id === null || uuid(body.p_path_id)) ? forward() : denied();
+++      if (!parts.every(name => record(body[name]))) return denied();
+++      if (rpc === "fn_research_path_append_v1") return keys(body,["p_path_id","p_steps","p_expected_revision_no","p_save_key",...parts])
+++        && (body.p_path_id === null || uuid(body.p_path_id)) && steps(body.p_steps) && text(body.p_save_key)
+++        && (body.p_expected_revision_no === null || Number.isSafeInteger(body.p_expected_revision_no) && body.p_expected_revision_no > 0) ? forward() : denied();
+++      return keys(body,["p_parent_path_id","p_parent_revision_id","p_branch_point_step_index","p_branch_steps","p_fork_key",...parts])
+++        && uuid(body.p_parent_path_id) && uuid(body.p_parent_revision_id) && steps(body.p_branch_steps) && text(body.p_fork_key)
+++        && Number.isSafeInteger(body.p_branch_point_step_index) && body.p_branch_point_step_index >= 0 ? forward() : denied();
+++    }
++     if (rpc === "replies_to_me") return keys(body,["p_limit","p_before"]) && Number.isInteger(body.p_limit) && body.p_limit >= 1 && body.p_limit <= 100
++       && (body.p_before === null || typeof body.p_before === "string" && body.p_before.length <= 64 && Number.isFinite(Date.parse(body.p_before))) ? forward() : denied();
++     if (rpc === "dm_inbox") return keys(body,[]) ? forward() : denied();
++diff --git a/test/action-access-337.test.mjs b/test/action-access-337.test.mjs
++--- a/test/action-access-337.test.mjs
+++++ b/test/action-access-337.test.mjs
++@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
++ test("today, on the live build: who may use each action", () => {
++   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
++   assert.deepEqual(may(guest), ["community.write"]);
++-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "community.write"]);
+++  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write"]);
++   assert.deepEqual(may(owner), ids);
++ });
++ 
++@@ -70,14 +70,28 @@ test("the server already admits a member to save, pin, add to research and keep
++   }
++ });
++ 
++-test("the saved research path has no member admission yet: opening it is a server step of package 7b", async () => {
++-  for (const rpc of ["fn_research_path_append_v1", "fn_research_path_fork_v1", "fn_research_path_resume_v1"]) assert.equal(await ask(rpc, {}, ID), null, rpc);
++-  assert.doesNotMatch(readFileSync("public-reading-deploy/transport.js", "utf8"), /fn_research_path/);
+++test("a member saves, resumes and forks a private path; the body can name neither another account nor an unknown field", async () => {
+++  const parts = { p_identity_metadata: {}, p_provenance: {}, p_representation: {} }, step = { entity_type: "number", entity_ref: "424" };
+++  const calls = {
+++    fn_research_path_append_v1: { ...parts, p_path_id: null, p_steps: [step], p_expected_revision_no: null, p_save_key: "k" },
+++    fn_research_path_resume_v1: { p_path_id: null },
+++    fn_research_path_fork_v1: { ...parts, p_parent_path_id: ID, p_parent_revision_id: ID, p_branch_point_step_index: 0, p_branch_steps: [step], p_fork_key: "k" },
+++  };
+++  for (const [rpc, body] of Object.entries(calls)) {
+++    assert.equal(await ask(rpc, body, ID), 200, rpc);
+++    assert.equal(await ask(rpc, body, null), 403, "guest " + rpc);
+++    assert.equal(await ask(rpc, { ...body, p_user_id: ID }, ID), 403, "unknown field " + rpc);
+++  }
+++  const append = extra => ask("fn_research_path_append_v1", { ...calls.fn_research_path_append_v1, ...extra }, ID);
+++  assert.equal(await append({ p_steps: Array(100).fill({ ...step, reason: "x".repeat(2000) }) }), 200, "a long path");
+++  for (const bad of [{ p_steps: [] }, { p_steps: Array(101).fill(step) }, { p_steps: [1] }, { p_path_id: "x" }, { p_save_key: "" }, { p_expected_revision_no: 0 }, { p_steps: [{ reason: "x".repeat(500000) }] }])
+++    assert.equal(await append(bad), 403, JSON.stringify(bad).slice(0, 60));
+++  assert.equal(await ask("research_state_apply_ops_v1", { ...ops({ kind: "collection_add" }), p_ops: [{ kind: "collection_add", op_id: ID, note: "x".repeat(70000) }] }, ID), 403, "the other limits stay");
++ });
++ 
++ test("what ZURIEL decided on 23.12 and is still closed stays on record", () => {
++   const waiting = ids.filter(id => live.ACTION_ACCESS_2029[id].approved !== live.ACTION_ACCESS_2029[id].level);
++-  assert.deepEqual(waiting, ["research.path", "follow.other"]);
+++  assert.deepEqual(waiting, ["follow.other"]);
++   for (const id of waiting) assert.equal(live.ACTION_ACCESS_2029[id].approved, "account");
++ });
++ 
++diff --git a/test/research-path-member-337.test.mjs b/test/research-path-member-337.test.mjs
++new file mode 100644
++index 0000000..ba6d3b3
++--- /dev/null
+++++ b/test/research-path-member-337.test.mjs
++@@ -0,0 +1,80 @@
+++// Package 12.6 on the live build, with the real provider: a member's started path saves itself; reading saves and reads nothing.
+++import test, { after } from "node:test";
+++import assert from "node:assert/strict";
+++import { rm } from "node:fs/promises";
+++import { resolve } from "node:path";
+++import { pathToFileURL } from "node:url";
+++import { build } from "esbuild";
+++import React from "react";
+++import Renderer, { act } from "react-test-renderer";
+++
+++globalThis.IS_REACT_ACT_ENVIRONMENT = true;
+++const outfile = resolve(`.test-research-path-member-${process.pid}.mjs`);
+++const stub = {
+++  "react-router-dom": "export const useLocation=()=>globalThis.__member.location;",
+++  "AuthContext.jsx": "export const useAuth=()=>globalThis.__member.auth;",
+++  "auth.js": "export const getCloudResearch=async()=>({cart:[],saved:[],pinned:[],history:[],collections:[],journeys:[],context:null,revision:0});export const applyCloudResearchOps=async()=>{throw new Error('offline')};",
+++  "tracking.js": "export const trackResearch=()=>{};",
+++  "supabase.js": "export const SUPABASE_URL='https://fixture.invalid';export const SUPABASE_ANON='x';export const signalAiBehavior=()=>{};export const supabase={rpc:(...a)=>globalThis.__member.rpc(...a)};",
+++  "events.js": "export const isBot=()=>false;export const emit=()=>{};",
+++  "eventBus.js": "export const EVENTS=new Proxy({}, {get:(_,k)=>k});export const emit=()=>{};",
+++  "siteActivity2029.js": "export const recordSiteActivity=()=>{};",
+++};
+++await build({ entryPoints: ["src/lib/research/ResearchProvider.jsx"], bundle: true, platform: "node", format: "esm", outfile, external: ["react", "react/jsx-runtime"], logLevel: "silent",
+++  define: { "import.meta.env": JSON.stringify({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }), __SOD_2029_BUILD__: "true", __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "true" },
+++  plugins: [{ name: "boundary", setup(b) {
+++    b.onResolve({ filter: /(react-router-dom|AuthContext\.jsx|\/auth\.js|tracking\.js|\/supabase\.js|eventBus\.js|\/events\.js|siteActivity2029\.js)$/ }, args => {
+++      const key = args.path === "react-router-dom" ? args.path : args.path.split("/").at(-1);
+++      return stub[key] ? { path: key, namespace: "stub" } : null; });
+++    b.onLoad({ filter: /.*/, namespace: "stub" }, args => ({ contents: stub[args.path], loader: "js" }));
+++  } }] });
+++const { default: Provider, useResearch } = await import(pathToFileURL(outfile));
+++after(async () => { await rm(outfile, { force: true }); delete globalThis.__member; });
+++
+++class Memory { data = new Map(); getItem(k) { return this.data.get(k) ?? null; } setItem(k, v) { this.data.set(k, String(v)); } removeItem(k) { this.data.delete(k); } }
+++const path_id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", revision_id = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+++const page = n => ({ subject: { id: String(n), type: "number", label: String(n), href: `/number/${n}` }, lens: "number", returnTo: null });
+++const wait = ms => act(async () => { await new Promise(done => setTimeout(done, ms)); });
+++async function open(auth) {
+++  globalThis.localStorage = new Memory(); globalThis.sessionStorage = new Memory();
+++  globalThis.window = { addEventListener() {}, removeEventListener() {}, location: { origin: "https://fixture.invalid" } };
+++  globalThis.document = { querySelectorAll: () => [] };
+++  const f = globalThis.__member = { auth: { loading: false, isAdmin: false, verified: Boolean(auth), user: auth }, location: { pathname: "/number/424", search: "", hash: "" }, calls: [], saved: null,
+++    rpc: async (name, args) => { f.calls.push([name, args]);
+++      if (name.endsWith("append_v1")) f.saved = { ok: true, path_id, revision_id, revision_no: (f.saved?.revision_no || 0) + 1, steps: [...(f.saved?.steps || []), ...args.p_steps], representation: args.p_representation };
+++      return { data: structuredClone(f.saved) || { ok: false, error: "not_found" }, error: null }; } };
+++  const Probe = () => { f.latest = useResearch(); return null; };
+++  await act(async () => { f.root = Renderer.create(React.createElement(Provider, null, React.createElement(Probe))); });
+++  return f;
+++}
+++
+++test("a member: reading calls nothing, a started path saves itself, and resuming keeps the reader's language", async () => {
+++  const f = await open({ id: "11111111-1111-4111-8111-111111111111" });
+++  await act(async () => { f.latest.setResearchContext(page(424)); });
+++  await wait(50);
+++  assert.deepEqual(f.calls, [], "no path is read or written by reading a page");
+++  await act(async () => { assert.equal(f.latest.continueResearchPath({ surface: "number", stationKey: "studio:424", treeEdge: "edge-1" }).ok, true); });
+++  await act(async () => { f.latest.updateResearchContext(page(500)); });
+++  assert.notEqual(f.latest.pathSave, "saved");
+++  await wait(4400);
+++  assert.equal(f.latest.pathSave, "saved");
+++  const sent = f.calls.filter(([name]) => name.endsWith("append_v1"));
+++  assert.equal(sent.length, 1);
+++  assert.deepEqual(sent[0][1].p_steps.map(step => [step.entity_ref, step.station_key, step.tree_edge]), [["424", "studio:424", "edge-1"]], "the page that is only open is not a step");
+++  assert.equal(sent[0][1].p_representation.href, "/number/424");
+++  assert.equal(f.latest.context.subject.id, "500", "the reader stays where they are");
+++  await act(async () => { f.latest.updateResearchContext({ locale: "en" }); });
+++  await act(async () => { assert.equal((await f.latest.resumeResearchPath(path_id)).ok, true); });
+++  assert.equal(f.latest.context.subject.id, "424");
+++  assert.equal(f.latest.context.locale, "en");
+++  await act(async () => f.root.unmount());
+++});
+++
+++test("a guest's path stays on the device", async () => {
+++  const f = await open(null);
+++  await act(async () => { f.latest.setResearchContext(page(424)); f.latest.continueResearchPath({ surface: "number" }); });
+++  await wait(4400);
+++  assert.deepEqual(f.calls, []);
+++  await act(async () => { assert.equal((await f.latest.saveCurrentResearchPath()).error, "authentication_required"); });
+++  await act(async () => f.root.unmount());
+++});
+diff --git a/docs/reviews/research-context-337-20261223/README.md b/docs/reviews/research-context-337-20261223/README.md
+new file mode 100644
+index 0000000000..1f689c7970
+--- /dev/null
++++ b/docs/reviews/research-context-337-20261223/README.md
+@@ -0,0 +1,60 @@
++# חבילה 12 · הקשר מחקרי מלא (23.12.2026)
++
++בסיס: `origin/main` 1a212820c7. ענף: `claude/finding-identity-337-179806000032365`. מצב: קוד בענף. לא מוזג, לא נפרס, אין SQL.
++
++## מה השתנה בקוד
++
++| תת־חבילה | מה | קבצים |
++|---|---|---|
++| 12.1 | מזהה קבוע אחד לממצא גימטריה: ביטוי, שיטה, גרסת שיטה, חתך ומקור הטקסט. התוצאה, הכותרת והשפה אינן חלק מהמזהה | `src/lib/research/gematriaFindingIdentity.js` |
++| 12.1 | תחנה ומסלול: `station_key` קבוע (לא מספר סידורי), `transition`, `tree_edge`, `representation`, הפניות בלבד. שפת הקורא אינה נשמרת, והכתובת נשמרת בלי קידומת שפה | `researchContext.js`, `researchPathRuntime.js`, `researchPathRemote.js` |
++| 12.2 | כפתור המעבדה בדף המספר מופיע לכל מי שההיכל פתוח לו, ולא רק בבניית הבעלים | `Number2029Page.jsx` |
++| 12.3 | החתך נכתב בכתובת: `?cut=9.0.2` = תאים 0 ו־2 מתוך 9. רענון, חזרה ופתיחת קישור מסמנים אותו שוב | `numberCutAddress2029.js`, `Number2029Page.jsx`, `FusionNumberStage2029.jsx` |
++| 12.4 | במחשבון, אותו ביטוי בשתי שיטות נשמר כשני פריטים | `calculatorSavedEntity2029.js` |
++| 12.5 | יצירת אוסף והוספת פריט אליו. הרכיב מוכן, החיבור למסך ב־patch 02 | `ResearchCollections2029.jsx` |
++| 12.6 | שמירה אוטומטית של מסלול. המנגנון מוכן, החיבור ב־patch 01 | `researchPathAutosave2029.js` |
++
++## מה משתמש ירגיש
++
++- בחירת אותיות בדף המספר נשארת אחרי רענון, אחרי חזרה מהמעבדה ובקישור שהועתק משורת הכתובת.
++- קישור עם חתך שאינו מתאים למבנה מציג הודעה ואינו מסמן אותיות אחרות.
++- שמירה שנייה של אותו ביטוי בשיטה אחרת אינה דורסת את הראשונה.
++
++## מה נשאר כמו שהיה
++
++- צעדים ופריטים שכבר נשמרו נקראים ושומרים על המפתח הישן שלהם. אין הסבה ואין מחיקה.
++- כפתורי השיתוף בדף משתפים בלי החתך.
++- הרשאת שמירת מסלול: מנהל בלבד.
++
++## Patches שלא הוחלו
++
++מוחלים לפי הסדר עם `git apply`. שלושתם נבדקו יחד בעותק נפרד: הבנייה ותקציב המעטפת עוברים (eager JS ‏+426 בייט מול הבסיס, המותר +1024).
++
++1. `01-provider-language-and-autosave.patch` · `ResearchProvider.jsx`. חסום: #1784 ו־`claude/wonderful-pascal-fgxmvz`. מחבר את השמירה האוטומטית (נטענת רק אחרי הצעד הראשון שנבחר) ושומר על שפת הקורא בשחזור מסלול.
++2. `02-workspace-collections-and-path-state.patch` · `WorkspaceProjection2029.jsx`. חסום: #1784. מחבר את האוספים ואת חיווי השמירה. מצב השמירה מגיע מ־01.
++3. `03-permission-path-for-members.patch` · **שינוי הרשאה, דורש אישור מדויק.** פותח שמירה, שחזור ופיצול של מסלול לכל חשבון מחובר (כיוון שאושר ביומן 53c696ac §2). נוגע ב־`ResearchProvider.jsx`, `actionAccess2029.js`, `personal-request.js` ובבדיקות. `personal-request.js` מוחזק גם בידי `claude/royal-community-hub-337-1797618461`. מנועי המחקר נשארים למנהל, אורח נשאר סגור, ותקרת הגוף (65,536) גדלה ל־491,520 רק לשלוש פעולות המסלול, כסכום תקרות המסד.
++
++החסימות הן לפי פסק שער הסגירה (כולל תלות ייבוא), גם כשאין עריכה של אותו קובץ ב־PR החוסם.
++
++שינויים נוספים שממתינים לבעלי הקבצים:
++
++- `ResearchActions2029.jsx` (#1784): לשמור לפי מזהה הממצא ולהעביר `methodVersion`. היום שמירה חוזרת של פריט משאירה בו את הקישור הישן.
++- `CommunityCalculator2029Page.jsx` (#1784): להעביר `methodVersion` ב־`saveSelection`. בלי גרסה נשמרת ההתנהגות הקודמת.
++- `WorkspaceProjection2029.jsx` (#1784): סוג הפריט מוצג כמילה פנימית (`phrase`, `finding`) ולא בעברית.
++
++## סדר
++
++אחרי #1784. `docs/site-action-map-2029.json` היא מפה מחוללת ומופקת מחדש אחרי כל מיזוג.
++
++## מגבלות
++
++- `method_key` חייב להיות המפתח מהמרשם. כינויים של API אינם מתורגמים.
++- מילוי מזוהה לפי הגרסה הרגילה בלבד. מתאמים ותיקים (`gematriaTrace.js` ואחרים) ממשיכים עם המזהים שלהם.
++- הצורה (שורה, ריבוע, משולש) אינה בכתובת. חתך ארוך מאוד (מעל 300 תווים) אינו נכתב.
++- עדיין אין מסך ששולח `station_key`. השדה מוכן לשימוש.
++
++## מה לא נבדק
++
++- כתיבה אמיתית לשרת. ההגדרה החיה של `fn_research_path_append_v1` נקראה (md5 c6b43aed…): היא שומרת כל שדה נוסף בצעד, דורשת התחברות וכותבת רק במסלול של בעליו. בקשה אמיתית לא נשלחה.
++- חשבון אמיתי, האתר החי ומכשיר אמיתי. בדיקת הדפדפן רצה על בנייה מקומית עם נתונים מדומים, ב־1440 וב־390.
++- קבלת החתך בתוך מעבדת ההיכל. נבדקו רק המעבר אליה והחזרה ממנה.
+diff --git a/docs/reviews/royal-unified-preview-20261217/unreached-decisions.json b/docs/reviews/royal-unified-preview-20261217/unreached-decisions.json
+index f0324af290..c710812920 100644
+--- a/docs/reviews/royal-unified-preview-20261217/unreached-decisions.json
++++ b/docs/reviews/royal-unified-preview-20261217/unreached-decisions.json
+@@ -20,6 +20,7 @@
+   "src/components/research/WorldAnchorMap.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
+   "src/components/research/WorldConvergenceLens.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
+   "src/components/research/WorldSourceDepth.jsx": "רכיב תצוגה שלם בלי מסך. נשמר; שיבוץ או פרישה בהחלטת בעלים",
++  "src/components/userCenter/ResearchCollections2029.jsx": "חבילה 12.5: אוספים, בדוק ועדיין לא מחובר. מתחבר ל־WorkspaceProjection2029 אחרי #1784 (patch 02 ב־research-context-337-20261223)",
+   "src/lib/aiProviderRouter.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+   "src/lib/experienceCapabilities.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+   "src/lib/followSubject.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+@@ -51,6 +52,7 @@
+   "src/lib/research/razielCompanionPreference2029.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+   "src/lib/research/researchCalibration.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+   "src/lib/research/researchLearningPolicy.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
++  "src/lib/research/researchPathAutosave2029.js": "חבילה 12.6: שמירה אוטומטית של מסלול, בדוק ועדיין לא מחובר. מתחבר ל־ResearchProvider אחרי #1784 (patch 01 ב־research-context-337-20261223)",
+   "src/lib/research/unitFragmentSavePlan2029.js": "הוכן ואינו פעיל עד אישור. נשמר",
+   "src/lib/research/unitPublishedHtml2029.js": "הוכן ואינו פעיל עד אישור. נשמר",
+   "src/lib/research/worldAnchorProjection.js": "חוזה או מנוע מחקר שנבדק וטרם חובר למסך. נשמר",
+diff --git a/src/components/number2029/FusionNumberStage2029.jsx b/src/components/number2029/FusionNumberStage2029.jsx
+index 08ff04c914..5fcbea6005 100644
+--- a/src/components/number2029/FusionNumberStage2029.jsx
++++ b/src/components/number2029/FusionNumberStage2029.jsx
+@@ -9,7 +9,8 @@ import {canonicalGraphRelationTitle,canonicalMediaPublicLabel} from '../../lib/p
+ import FusionDial from './RoyalHeroArt2029.jsx'
+ import {MethodSymbol} from '../gematria2029/RoyalMethods2029.jsx'
+ import {RazielSeal} from '../experience2029/RoyalMotion2029.jsx'
+-import {numberExpressionFocusHref} from '../../lib/research/numberExpressionFocus.js'
++import {numberExpressionFocusHref,isRegularMethodIdentity} from '../../lib/research/numberExpressionFocus.js'
++import {numberCutCode,numberCutIds} from '../../lib/research/numberCutAddress2029.js'
+ import {getValuePhrasesPage} from '../../lib/supabaseApi2029.js'
+ import {isVerifiedMethodTrace,projectGematriaTrace} from '../../lib/research/gematriaTracePresentation.js'
+ import {useGemOpen2029} from '../experience2029/GemOperand2029.jsx'
+@@ -136,6 +137,12 @@ function scene(text,key,value,trace,shape=''){
+  return {line,every,cuts,kind,width,basis}
+ }
+ 
++// The name of letters that came from an address: the same name the page gives to the same choice.
++function cutName(model,ids){
++ return model.cuts.find(m=>m.ids.length===ids.length&&m.ids.every(id=>ids.includes(id)))?.name
++  ||(ids.length===1?model.every.find(c=>c.id===ids[0]).text:'בחירה אישית')
++}
++
+ function MaskIcon({model,ids}){
+  const h=model.line.length,w=model.width
+  return <svg aria-hidden="true" className="rf-mask" viewBox={`0 0 ${w*6} ${h*6}`}>{model.every.map(c=>
+@@ -259,7 +266,7 @@ function CutValues({phrase,method,parts}){
+  </div>
+ }
+ 
+-function Parts({model,choice,choose,openLab,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
++function Parts({model,choice,choose,openLab,note,caption,keyName,expressions,expression,analyze,inspect,save,onResult,methods,label,changeMethod,open}){
+  const panel=choice.panel||""
+  const set=panel=>choose({...choice,panel,other:""})
+  const other=choice.other||''
+@@ -281,6 +288,7 @@ function Parts({model,choice,choose,openLab,caption,keyName,expressions,expressi
+    {keyName==='רגיל'&&methods.some(m=>m.methodKey==='מילוי')&&<button onClick={()=>changeMethod('מילוי')}>פתיחת מילוי ←</button>}
+    {keyName!=='ריבוע'&&methods.some(m=>m.methodKey==='ריבוע')&&<button onClick={()=>changeMethod('ריבוע')}>משולש הריבוע ←</button>}
+   </div>
++  {note&&!choice.ids?.length&&<small role="status">{note}</small>}
+   {model&&<>
+   {(model.kind==='plain'||choice.shape)&&<div className="rf-ops rf-shapes">{[['','אותיות'],['square','מערך ריבועי'],['triangle','מערך משולש']].map(([shape,title])=><button key={title} aria-pressed={(choice.shape||'')===shape} onClick={()=>choose({shape})}><MethodSymbol methodKey={shape==='square'?'ריבוע':shape?'קדמי':'רגיל'}/>{title}</button>)}</div>}
+   <div className={'rf-tree rf-'+model.kind}>
+@@ -557,6 +565,19 @@ export default function FusionNumberStage(props){
+    const mask=model.cuts.find(c=>c.name===choice.pending)
+    choose(mask?{ids:mask.ids,name:mask.name,lock:true,showAll:true,shape:choice.shape}:{})
+  },[choice.pending,model,methodsLoading])
++ // A cut from the address: once, for the expression and method it was written for, and only when it fits exactly.
++ const startCut=useRef(props.entry?null:props.startCut),[cutNote,setCutNote]=useState('')
++ useEffect(()=>{
++   const start=startCut.current
++   if(!start?.code||!model||loading||methodsLoading)return
++   if(text!==start.expression||(start.method?key!==start.method:!isRegularMethodIdentity(key)))return
++   const ids=numberCutIds(start.code,model.every)
++   // The layout can still grow when the trace arrives, so a cut that does not fit yet stays ready until the reader chooses.
++   setCutNote(ids?'':'החתך שבקישור אינו מתאים למבנה הזה ולכן לא סומן.')
++   if(!ids)return
++   startCut.current=null
++   choose({ids,name:cutName(model,ids),showAll:true});setFocus('חתך')
++ },[model,text,key,loading,methodsLoading])
+  const cut=model?.every.filter(c=>choice.ids?.includes(c.id))||[]
+  const pair=partner ? crossings.find(c=>c.partner===partner) : crossings[0]
+  const context=cut.length?choice.name+' · '+fmt(totalOf(cut)):caption+' · '+fmt(value)
+@@ -608,7 +629,7 @@ export default function FusionNumberStage(props){
+  const sendCut=useRef()
+  sendCut.current=props.onCutChange
+  useEffect(()=>{
+-   if(!loading&&!methodsLoading&&key)sendCut.current?.(dimensions)
++   if(!loading&&!methodsLoading&&key)sendCut.current?.(dimensions,{expression:text,method:key,code:numberCutCode(choice.ids,model?.every)})
+  },[root,text,key,cutKey,cutValue,cutLabel,choice.lock,choice.shape,value,loading,methodsLoading])
+  const openLab=props.onLab && text && Number.isSafeInteger(value) ? event=>{
+    const b=event.currentTarget
+@@ -640,7 +661,7 @@ export default function FusionNumberStage(props){
+    setEntries(rows=>[...new Map([...rows,...incoming].map(row=>[row.id,row])).values()])
+    requestAnimationFrame(()=>goSection('rf-thread'))
+  }
+- const reset=()=>{setMeetingWindow(null);choose({});setPartner(null);setRay(null);setFocus('תוצאה');setScope('');setExpand(false);from.current=null}
++ const reset=()=>{startCut.current=null;setCutNote('');setMeetingWindow(null);choose({});setPartner(null);setRay(null);setFocus('תוצאה');setScope('');setExpand(false);from.current=null}
+  function select(t,k=choice.lock?key:'רגיל'){
+    if(!t||t===text&&k===key){setAll(false);return}
+    setHistory(h=>[...h.slice(-15),saveLocation()])
+@@ -765,7 +786,7 @@ export default function FusionNumberStage(props){
+    </nav>
+    <div className="rf-ops"><button onClick={onWorld}>◎ לעולם ולמחקר</button>{openLab&&<button type="button" data-lab-open onClick={openLab}>מעבדת הגימטריה בהיכל</button>}<button className="rf-violet" onClick={()=>analyze('תוצאה')}>✧ ניתוח בינה מלאכותית</button></div>
+    </section>
+-   <Parts openLab={openLab} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
++   <Parts openLab={openLab} note={cutNote} key={text+'|'+key} {...{model,choice,caption,expressions,analyze,methods,label,changeMethod}} onResult={props.onCutNumber} choose={next=>{startCut.current=null;setCutNote('');choose(next);setFocus(next.ids?.length?'חתך':'תוצאה')}} expression={text} keyName={key} open={select} inspect={props.inspector} save={()=>setStation(saveLocation())}/>
+    {station&&<button className="rf-back" onClick={()=>recover(station)}>↩ חזרה אל {station.text} · {station.choice.name}</button>}
+    <section className="rf-section" id="rf-cross"><h3>✧ הצלבות נסתרות</h3>
+     <div className="rf-line"><strong>{text}</strong><span>{props.crossingsLoading?'טוען…':props.crossingsError?'לא ניתן לטעון כרגע':crossings.length+' הצלבות'}</span></div>
+diff --git a/src/components/userCenter/ResearchCollections2029.jsx b/src/components/userCenter/ResearchCollections2029.jsx
+new file mode 100644
+index 0000000000..0ab62ef307
+--- /dev/null
++++ b/src/components/userCenter/ResearchCollections2029.jsx
+@@ -0,0 +1,59 @@
++// Collections of the personal library (12.5): create one, and put a saved item in it. ResearchProvider owns the data and its sync;
++// this only calls addCollection and assignCollection, which had no caller. An item is in one collection, as in the data today.
++import React, { useId, useState } from "react";
++
++const NAME_MAX = 80;
++const nameOf = value => String(value ?? "").trim().replace(/\s+/g, " ");
++const same = (a, b) => nameOf(a).toLocaleLowerCase("he") === nameOf(b).toLocaleLowerCase("he");
++const inAccount = research => research?.syncStatus === "synced" && !research.syncPending;
++
++// Beside one saved item. With no collections there is nothing to choose from, so nothing is drawn.
++export function CollectionPicker2029({ item, research }) {
++  const [failed, setFailed] = useState(false);
++  const collections = Array.isArray(research?.collections) ? research.collections : [];
++  if (!item?.id || !collections.length) return null;
++  const known = collections.some(collection => collection.id === item.coll);
++  return <><select className="sod29-workspace-unfollow" aria-label={`אוסף עבור ${item.title || "פריט שמור"}`} value={known ? item.coll : ""}
++    onChange={event => setFailed(!research.assignCollection?.(item.id, event.target.value || null))}>
++    <option value="">ללא אוסף</option>
++    {collections.map(collection => <option key={collection.id} value={collection.id}>{collection.name}</option>)}
++  </select>{failed ? <small role="status">השיוך לא נשמר. נסו שוב.</small> : null}</>;
++}
++
++export default function ResearchCollections2029({ research, onOpen }) {
++  const id = useId();
++  const [name, setName] = useState(""), [result, setResult] = useState(null);
++  const collections = Array.isArray(research?.collections) ? research.collections : [];
++  const saved = Array.isArray(research?.saved) ? research.saved : [];
++  const create = event => {
++    event.preventDefault();
++    const clean = nameOf(name).slice(0, NAME_MAX);
++    if (!clean) return;
++    if (collections.some(collection => same(collection.name, clean))) { setResult("exists"); return; }
++    const made = research?.addCollection?.(clean);
++    setResult(made ? "made" : "failed");
++    if (made) setName("");
++  };
++  // "In the account" is only said on the sync owner's word.
++  const status = result === "exists" ? "כבר יש אוסף בשם הזה." : result === "failed" ? "האוסף לא נוצר. נסו שוב."
++    : result === "made" ? inAccount(research) ? "האוסף נשמר בחשבון ✓" : "האוסף נוצר וממתין לסנכרון." : "";
++  return <section className="sod29-workspace-research-bucket" data-research-bucket="collections">
++    <div className="sod29-workspace-section-head"><strong>אוספים</strong><small>{collections.length}</small></div>
++    <form className="sod29-actions" onSubmit={create}>
++      <input id={id} aria-label="שם לאוסף חדש" placeholder="שם לאוסף חדש" value={name} maxLength={NAME_MAX}
++        onChange={event => { setName(event.target.value); setResult(null); }} />
++      <button type="submit" className="sod29-action" disabled={!nameOf(name)}>יצירת אוסף</button>
++      <small role="status">{status}</small>
++    </form>
++    {collections.length ? <ul className="sod29-workspace-list">
++      {collections.map(collection => {
++        const items = saved.filter(item => item.coll === collection.id);
++        return <li key={collection.id}><details className="sod29-raziel-center-reading"><summary>{collection.name} · {items.length} שמורים</summary>
++          {items.length ? <ul className="sod29-workspace-list">{items.map(item => <li key={item.id}>
++            <button type="button" className="sod29-workspace-follow-open" onClick={() => onOpen?.(item)}>{item.title || "פתח פריט שמור"}</button></li>)}</ul>
++            : <small>האוסף ריק. בוחרים אוסף ליד כל פריט שמור.</small>}
++        </details></li>;
++      })}
++    </ul> : <small>אין עדיין אוספים. כותבים שם ויוצרים את הראשון.</small>}
++  </section>;
++}
+diff --git a/src/lib/research/numberCutAddress2029.js b/src/lib/research/numberCutAddress2029.js
+new file mode 100644
+index 0000000000..486e4d7fc7
+--- /dev/null
++++ b/src/lib/research/numberCutAddress2029.js
+@@ -0,0 +1,51 @@
++// The chosen cut of letters in the address of a number page (package 12.3): ?cut=<cells of the whole>.<chosen cells>,
++// for example cut=22.3-5.8 = cells 3, 4, 5 and 8 out of 22. Cells are counted in reading order from 0, the same ordinals the
++// finding identity uses, so the cut is the same whether the letters are shown as a line, a square or a triangle.
++// Only positions are written: never a value. The page calculates again, and a cut that does not fit is refused, not approximated.
++import { canonicalCut } from "./gematriaFindingIdentity.js";
++
++const CODE = /^(\d{1,4})((?:\.\d{1,4}(?:-\d{1,4})?)+)$/;
++const MAX_CODE = 300;
++const MAX_HREF = 1200;                                  // the limit of an address in a saved step (researchPathHref)
++
++export function numberCutCode(ids, cells) {
++  if (!Array.isArray(ids) || !Array.isArray(cells)) return null;
++  const { ok, cut } = canonicalCut(ids.map(id => cells.findIndex(cell => cell.id === id)), cells.length);
++  if (!ok || !cut) return null;                         // an unknown cell, no cut, or all the cells
++  const parts = [];
++  for (const at of cut) {
++    const last = parts.at(-1);
++    if (last && last[1] === at - 1) last[1] = at; else parts.push([at, at]);
++  }
++  const code = [cells.length, ...parts.map(([from, to]) => from === to ? from : `${from}-${to}`)].join(".");
++  return code.length <= MAX_CODE ? code : null;
++}
++
++// The cell names of this layout, or null when the code belongs to a layout of another size.
++export function numberCutIds(code, cells) {
++  const match = typeof code === "string" && code.length <= MAX_CODE && CODE.exec(code);
++  if (!match || !Array.isArray(cells) || Number(match[1]) !== cells.length) return null;
++  const out = [];
++  for (const part of match[2].slice(1).split(".")) {
++    const [from, to = from] = part.split("-").map(Number);
++    if (from > to || to >= cells.length) return null;
++    for (let at = from; at <= to; at++) out.push(at);
++  }
++  const { ok, cut } = canonicalCut(out, cells.length);
++  return ok && cut ? cut.map(at => cells[at].id) : null;
++}
++
++export function readNumberCut(search) {
++  const code = new URLSearchParams(String(search || "")).get("cut");
++  return code && code.length <= MAX_CODE && CODE.test(code) ? code : null;
++}
++
++// Only the cut changes; everything else in the address stays exactly as it was written. No code removes the cut.
++export function withNumberCut(href, code) {
++  const [, path, search = "", hash = ""] = /^([^?#]*)(?:\?([^#]*))?(#.*)?$/s.exec(String(href ?? "")) || [];
++  if (path === undefined) return href;
++  const pairs = search.split("&").filter(pair => pair && !/^cut(?:=|$)/.test(pair));
++  const build = extra => path + (pairs.length || extra ? "?" + [...pairs, ...(extra ? [extra] : [])].join("&") : "") + hash;
++  const withCut = code ? build("cut=" + code) : null;
++  return withCut && withCut.length <= MAX_HREF ? withCut : build(null);
++}
+diff --git a/src/lib/research/researchContext.js b/src/lib/research/researchContext.js
+index 68e585e1dd..2632587545 100644
+--- a/src/lib/research/researchContext.js
++++ b/src/lib/research/researchContext.js
+@@ -75,8 +75,24 @@ function normalizeSelection(value) {
+   return Object.values(out).some((item) => item != null && item !== "") ? out : null;
+ }
+ 
++// The parts of a station that are kept by reference only: its fixed key, and how the reader came to it.
++// Neutral short refs; a display text or a bare position is not a key. A step without them keeps its exact older shape.
++const neutralRef = (value) => typeof value === "string" && /^[a-z0-9][a-z0-9._:-]{0,159}$/i.test(value) ? value : null;
++
++function stationFields(value) {
++  const out = {};
++  for (const name of ["station_key", "transition", "tree_edge", "representation"]) {
++    const item = value[name];
++    if (name === "representation" && isObject(item)) {
++      const refs = Object.entries(item).filter(([key, ref]) => neutralRef(key) && neutralRef(ref)).slice(0, 8);
++      if (refs.length) out[name] = Object.fromEntries(refs);
++    } else if (neutralRef(item) && !(name === "station_key" && /^\d+$/.test(item))) out[name] = item;
++  }
++  return out;
++}
++
+ // A pending step is a bounded navigation snapshot in the existing Context.
+-// It carries neither authorization nor recursively nested Journey history.
++// It carries neither authorization nor recursively nested Journey history, nor the reader's language.
+ export function normalizeResearchPathStep(value) {
+   if (!isObject(value)) return null;
+   const subject = normalizeSubject(value.context?.subject || {
+@@ -95,12 +111,12 @@ export function normalizeResearchPathStep(value) {
+     locator: cleanString(value.locator || context.selection?.locator),
+     selection: normalizeSelection(value.selection || context.selection),
+     reason: cleanString(value.reason),
++    ...stationFields(value),
+     context: {
+       subject,
+       selection: normalizeSelection(context.selection),
+       lens: cleanString(context.lens),
+       dimensions: normalizeDimensions(context.dimensions),
+-      locale: cleanString(context.locale),
+     },
+   };
+ }
+diff --git a/src/lib/research/researchPathAutosave2029.js b/src/lib/research/researchPathAutosave2029.js
+new file mode 100644
+index 0000000000..6ce890b2bf
+--- /dev/null
++++ b/src/lib/research/researchPathAutosave2029.js
+@@ -0,0 +1,66 @@
++// Autosave of a path the reader started (12.6). It decides WHEN to save and what may be said about it. The save itself stays
++// ResearchProvider.saveCurrentResearchPath -> fn_research_path_append_v1; there is no second store, queue or path here.
++// Not wired yet: ResearchProvider.jsx is held by another branch, see docs/reviews/research-context-337-20261223/README.md.
++import { journey2029StateFromContext } from "./journey2029Telemetry.js";
++import { researchPathOperationKey, researchPathStepKey } from "./researchPathRuntime.js";
++
++export const PATH_AUTOSAVE_QUIET_MS = 4000;
++const RETRY_MS = [15000, 60000, 300000];
++// A new attempt cannot help until the reader or the account changes, so there is none.
++const FINAL = new Set(["feature_locked", "authentication_required", "session_unavailable", "invalid_path_id", "save_required", "42501"]);
++
++export const PATH_AUTOSAVE_TEXT = Object.freeze({
++  idle: "", pending: "שינויים במסלול ממתינים לשמירה", saving: "שומר את המסלול…", saved: "המסלול נשמר בחשבון ✓",
++  waiting: "ממתין לסנכרון", stopped: "המסלול לא נשמר. אפשר לנסות שוב.",
++});
++
++// Only steps the reader chose, in a path the reader started. Reading pages, or a path that ended, gives nothing to save.
++export function pathAutosaveWork(context) {
++  const journey = context?.journey;
++  if (journey?.kind !== "research_path" || !journey.pendingSteps?.length || !journey2029StateFromContext(context)) return null;
++  return JSON.stringify([journey.id || null, ...journey.pendingSteps.map(step => [step.step_index, researchPathStepKey(step)])]);
++}
++
++// One controller for one signed-in reader. read() is the current Context; save({ chosenOnly, saveKey }) is the provider's save.
++export function createResearchPathAutosave({ read, save, online = () => true, onChange = () => {},
++  later = (run, ms) => setTimeout(run, ms), cancel = id => clearTimeout(id), newKey = () => researchPathOperationKey("autosave") }) {
++  let phase = "idle", timer = null, busy = false, closed = false, batch = null, key = null, done = null, failures = 0;
++  const show = next => { if (phase !== next) { phase = next; onChange(next); } };
++  const plan = ms => { cancel(timer); timer = later(run, ms); };
++  const waitingWork = () => { const work = pathAutosaveWork(read()); return work === done ? null : work; };
++
++  async function run() {
++    if (closed || busy) return;
++    const work = waitingWork();
++    if (!work) return show(phase === "saved" ? "saved" : "idle");
++    if (!online()) return show("waiting");
++    // The same steps keep the same key: when an answer was lost, the server recognises the save instead of adding it twice.
++    if (work !== batch) { batch = work; key = newKey(); }
++    busy = true; show("saving");
++    let result;
++    try { result = await save({ chosenOnly: true, saveKey: key }); } catch { result = null; }
++    busy = false;
++    if (closed) return;
++    if (result?.ok && result.path_id) {                 // only the server's receipt is "saved"
++      done = work; batch = null; failures = 0;
++      if (!waitingWork()) return show("saved");
++      show("pending"); return plan(PATH_AUTOSAVE_QUIET_MS);
++    }
++    if (FINAL.has(result?.error)) return show("stopped");
++    if (result?.error === "path_operation_pending") { show("pending"); return plan(PATH_AUTOSAVE_QUIET_MS); }
++    show("waiting"); plan(RETRY_MS[Math.min(failures++, RETRY_MS.length - 1)]);
++  }
++
++  return {
++    get phase() { return phase; },
++    // Call on every Context change. It waits for a quiet moment, and never hurries a retry or revives a stopped save.
++    changed() {
++      if (closed || busy || phase === "stopped" || phase === "waiting") return;
++      if (waitingWork()) { show("pending"); plan(PATH_AUTOSAVE_QUIET_MS); }
++      else if (phase === "pending") { cancel(timer); show("idle"); }
++    },
++    // The connection returned, or the reader pressed "try again".
++    retry() { if (closed || busy) return undefined; cancel(timer); failures = 0; if (phase === "stopped") show("pending"); return run(); },
++    close() { closed = true; cancel(timer); },
++  };
++}
+diff --git a/src/lib/research/researchPathRemote.js b/src/lib/research/researchPathRemote.js
+index 462757cb55..c88ae716f4 100644
+--- a/src/lib/research/researchPathRemote.js
++++ b/src/lib/research/researchPathRemote.js
+@@ -3,6 +3,7 @@ import {
+   buildResearchPathIdentityMetadata,
+   buildResearchPathRepresentation,
+   buildResearchPathStep,
++  contextFromResearchPathStep,
+   isResearchPathId,
+   researchPathOperationKey,
+   researchPathStepsForSave,
+@@ -41,10 +42,13 @@ export async function saveResearchPathSnapshot({
+   pathId = null,
+   expectedRevisionNo = null,
+   saveKey = null,
++  chosenOnly = false,
+ } = {}) {
+   if (!supabase) return { ok: false, error: "supabase_unavailable" };
+-  const steps = researchPathStepsForSave(context, { href, label, surface });
+-  const representation = buildResearchPathRepresentation(context, { href, label, surface });
++  const steps = researchPathStepsForSave(context, { href, label, surface, chosenOnly });
++  // Without an explicit save the path resumes at the last step the reader chose, not at a page that was only open.
++  const place = chosenOnly ? contextFromResearchPathStep(steps.at(-1), context, { position: context?.journey?.position }) : null;
++  const representation = place ? buildResearchPathRepresentation(place, { surface }) : buildResearchPathRepresentation(context, { href, label, surface });
+   if (!representation?.context?.subject) return { ok: false, error: "no_research_context" };
+   if (pathId != null && !isResearchPathId(pathId)) return { ok: false, error: "invalid_path_id" };
+   if (!steps.length && pathId) return getLatestResearchPath(pathId);
+diff --git a/src/lib/research/researchPathRuntime.js b/src/lib/research/researchPathRuntime.js
+index 2e25f0dcf1..b2c23de697 100644
+--- a/src/lib/research/researchPathRuntime.js
++++ b/src/lib/research/researchPathRuntime.js
+@@ -15,6 +15,9 @@ export function researchPathHref(value) {
+   return value.length <= 1200 ? value : null;
+ }
+ const cleanHref = researchPathHref;
++// One station has one address in every language, so a language prefix is not part of it.
++const withoutLanguage = (value) => typeof value === "string" && /^\/(?:he|en|ar|fr|es|ru|de|pt)(?=\/(?!\/)|[?#]|$)/i.test(value)
++  ? value.slice(3).replace(/^(?!\/)/, "/") : value;
+ 
+ export function researchPathOperationKey(prefix = "path") {
+   try {
+@@ -31,14 +34,17 @@ export function researchContextForPath(context) {
+   const normalized = normalizeResearchContext(context);
+   if (!normalized) return null;
+   // Access is current authorization state, never durable Path truth. It must be
+-  // re-resolved when the destination surface resumes.
+-  const { access: _access, updatedAt: _updatedAt, ...safe } = normalized;
++  // re-resolved when the destination surface resumes. The language belongs to the reader, not to the Path.
++  const { access: _access, updatedAt: _updatedAt, locale: _locale, ...safe } = normalized;
+   return safe;
+ }
+ 
+-export function buildResearchPathStep(context, { href = null, label = null, surface = null, reason = null } = {}) {
++// stationKey, transition, treeEdge and representation come only from a caller that knows them; none is ever derived here.
++export function buildResearchPathStep(context, { href = null, label = null, surface = null, reason = null,
++  stationKey, transition, treeEdge, representation } = {}) {
+   const safe = researchContextForPath(context);
+   if (!safe?.subject?.id || !safe?.subject?.type) return null;
++  safe.subject = { ...safe.subject, href: withoutLanguage(safe.subject.href) };
+   return normalizeResearchPathStep({
+     step_index: 0, // server owns final ordering/reindexing
+     entity_type: safe.subject.type,
+@@ -46,17 +52,27 @@ export function buildResearchPathStep(context, { href = null, label = null, surf
+     locator: safe.selection?.locator || null,
+     label_key: safe.subject.label || cleanText(label) || safe.subject.id,
+     lens: safe.lens || null,
+-    href: cleanHref(href || safe.subject.href),
++    href: cleanHref(withoutLanguage(href || safe.subject.href)),
+     surface: cleanText(surface, 80),
+     selection: safe.selection || null,
+     reason: cleanText(reason),
++    station_key: stationKey, transition, tree_edge: treeEdge, representation,
+     context: safe,
+   });
+ }
+ 
++// With a station key the address is not part of the identity. Without one the key is exactly what it always was.
+ export function researchPathStepKey(step) {
+   const safe = normalizeResearchPathStep(step);
+-  return safe ? JSON.stringify([safe.entity_type, safe.entity_ref, safe.href, safe.lens, safe.selection]) : null;
++  if (!safe) return null;
++  const { station_key: station, entity_type: type, entity_ref: ref, href, lens, selection } = safe;
++  return JSON.stringify(station ? ["station", station, type, ref, lens, selection] : [type, ref, href, lens, selection]);
++}
++
++// A keyed step and an older one can only be compared by what both of them have.
++export function sameResearchPathStep(a, b) {
++  return a?.station_key && b?.station_key ? researchPathStepKey(a) === researchPathStepKey(b)
++    : researchPathStepKey({ ...a, station_key: null }) === researchPathStepKey({ ...b, station_key: null });
+ }
+ 
+ // A late Number trace enriches the already chosen expression/method. It is
+@@ -65,9 +81,10 @@ function isNumberTraceEnrichment(previous, next) {
+   if (previous?.entity_type !== "number" || next?.entity_type !== "number"
+     || previous.selection?.focusKind !== "expression" || previous.selection?.findingId
+     || !next.selection?.findingId) return false;
+-  return researchPathStepKey(previous) === researchPathStepKey({ ...next,
+-    selection: { ...next.selection, findingId: null } });
++  return sameResearchPathStep(previous, { ...next, selection: { ...next.selection, findingId: null } });
+ }
++// The late trace adds to the step that was chosen; its label, reason and station stay.
++const enrichStep = (previous, step) => ({ ...previous, selection: step.selection, context: step.context });
+ 
+ // Explicit Start/Continue only. Ordinary page/method selection does not call this.
+ export function continueResearchPathContext(context, options = {}) {
+@@ -80,12 +97,12 @@ export function continueResearchPathContext(context, options = {}) {
+     const origin = buildResearchPathStep(current.returnTo, {
+       href: current.returnTo.href, label: current.returnTo.label, reason: "source_return",
+     });
+-    if (origin && researchPathStepKey(origin) !== researchPathStepKey(step)) pending.push(origin);
++    if (origin && !sameResearchPathStep(origin, step)) pending.push(origin);
+   }
+   const previous = pending.at(-1) || current.journey?.lastSavedStep;
+   const enriched = isNumberTraceEnrichment(previous, step);
+-  const changed = researchPathStepKey(previous) !== researchPathStepKey(step) && !enriched;
+-  if (enriched && pending.length) pending[pending.length - 1] = { ...step, step_index: previous.step_index };
++  const changed = !sameResearchPathStep(previous, step) && !enriched;
++  if (enriched && pending.length) pending[pending.length - 1] = enrichStep(previous, step);
+   if (changed && pending.length >= 99) return { ok: false, error: "save_required" };
+   if (changed) {
+     step.step_index = (current.journey?.lastSavedStep?.step_index ?? -1) + pending.length + 1;
+@@ -108,15 +125,17 @@ export function continueResearchPathContext(context, options = {}) {
+   return { ok: true, context: next, started: !active, changed };
+ }
+ 
++// chosenOnly (autosave) keeps to the steps the reader chose; an explicit save also adds the place it was pressed in.
+ export function researchPathStepsForSave(context, options = {}) {
+   const safe = normalizeResearchContext(context);
+   const pending = [...(safe?.journey?.pendingSteps || [])];
++  if (options.chosenOnly) return pending;
+   const step = buildResearchPathStep(safe, options);
+   if (!step) return [];
+   const previous = pending.at(-1) || safe.journey?.lastSavedStep;
+   if (isNumberTraceEnrichment(previous, step)) {
+-    if (pending.length) pending[pending.length - 1] = { ...step, step_index: previous.step_index };
+-  } else if (researchPathStepKey(previous) !== researchPathStepKey(step)) pending.push(step);
++    if (pending.length) pending[pending.length - 1] = enrichStep(previous, step);
++  } else if (!sameResearchPathStep(previous, step)) pending.push(step);
+   return pending;
+ }
+ 
+@@ -128,6 +147,7 @@ export function contextFromResearchPathStep(step, current, { returnTo = null, po
+     subject: { ...safe.context.subject, href: cleanHref(safe.href) },
+     journey: { ...current?.journey, position },
+     dimensions: { ...safe.context.dimensions, ...Object.fromEntries(Object.entries(current?.dimensions || {}).filter(([key]) => key.startsWith("journey"))) },
++    locale: current?.locale,
+     returnTo,
+     access: null,
+   });
+@@ -143,7 +163,7 @@ export function buildResearchPathRepresentation(context, { href = null, label =
+   }
+   return {
+     schema: "research-context-v1",
+-    href: cleanHref(href || safe.subject?.href),
++    href: cleanHref(withoutLanguage(href || safe.subject?.href)),
+     label: cleanText(label || safe.subject?.label || safe.subject?.id),
+     surface: cleanText(surface, 80),
+     context: safe,
+@@ -167,13 +187,15 @@ export const getLatestResearchPath = (...a) => remote().then((m) => m.getLatestR
+ export const saveResearchPathSnapshot = (...a) => remote().then((m) => m.saveResearchPathSnapshot(...a));
+ export const forkResearchPathSnapshot = (...a) => remote().then((m) => m.forkResearchPathSnapshot(...a));
+ 
+-export function contextFromResearchPathSnapshot(snapshot) {
++// current is the reader's context now: a saved Path returns the research, never another language.
++export function contextFromResearchPathSnapshot(snapshot, current = null) {
+   if (!snapshot?.ok) return null;
+   const context = researchContextForPath(snapshot?.representation?.context);
+   if (!context) return null;
+   const stepCount = Array.isArray(snapshot.steps) ? snapshot.steps.length : 0;
+   return normalizeResearchContext({
+     ...context,
++    locale: current?.locale,
+     access: null,
+     journey: {
+       root: context.journey?.root || context.subject,
+diff --git a/src/pages/Number2029Page.jsx b/src/pages/Number2029Page.jsx
+index 600b1ed0d3..6043bc50ee 100644
+--- a/src/pages/Number2029Page.jsx
++++ b/src/pages/Number2029Page.jsx
+@@ -48,6 +48,7 @@ import { buildNumberCuration2029, fetchCurationCatalog2029 } from "../lib/resear
+ import { DEFAULT_VERSE_GEMATRIA_LIMIT, fetchVersesByGematria } from "../lib/research/verseGematriaSources.js";
+ import { GOLDEN_WORLD_JOURNEY_878 } from "../lib/research/worldJourneyProjection.js";
+ import { NUMBER_PAGE_BASE } from "../lib/research/numberPageAddress.js";
++import { readNumberCut, withNumberCut } from "../lib/research/numberCutAddress2029.js";
+ import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
+ import "./number2029.css";
+ // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
+@@ -926,6 +927,26 @@ function NumberPageBody({ resolvedAddress = null }) {
+     method: focusExplicit ? focusMethodKey : null,
+     crossingPartner: focusExplicit ? focusedCrossingPartner : null,
+   }) || `${NUMBER_PAGE_BASE}/${root}`;
++  // The chosen letters belong to the address too (12.3): a refresh, a saved item and a path step open the same cut.
++  // The router keeps its own entry, so choosing letters reads nothing again; the in-page share links stay without the cut.
++  const [stageCut, setStageCut] = useState(null);
++  const entryHref = location.pathname + location.search;
++  const pickedCut = stageCut?.code && stageCut.entry === returnKey ? stageCut : null;
++  const entryIsPicked = pickedCut?.expression === clean(urlFocus.expression) && pickedCut?.method === clean(urlFocus.method)
++    && focusedCrossingPartner === clean(urlFocus.crossingPartner);
++  const cutHref = pickedCut ? withNumberCut(entryIsPicked ? entryHref
++    : numberExpressionFocusHref(root, { ...pickedCut, crossingPartner: focusedCrossingPartner }), pickedCut.code) : null;
++  const readingHref = cutHref || currentNumberHref;
++  const writtenCut = useRef(null);
++  useEffect(() => {
++    if (!cutHref && writtenCut.current !== returnKey) return;
++    writtenCut.current = cutHref ? returnKey : null;
++    // Never touch another entry's address while a navigation is on its way.
++    if ((window.history.state?.key || "default") !== location.key) return;
++    const next = (cutHref || withNumberCut(entryHref, null)) + window.location.hash;
++    if (next === window.location.pathname + window.location.search + window.location.hash) return;
++    try { window.history.replaceState(window.history.state, "", next); } catch { /* The choice itself stays on the page. */ }
++  }, [cutHref, entryHref, returnKey, location.key]);
+   // Navigation provenance only. The number profile still owns the active result.
+   const target = research.context?.returnTo;
+   const labReturn = ROYAL_SHELL_PREVIEW && target?.lens === "heichal" && target?.selection?.sourceRef === "heichal-v14";
+@@ -1065,7 +1086,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+       id: String(root),
+       type: "number",
+       label: String(root),
+-      href: currentNumberHref,
++      href: readingHref,
+     };
+     const selection = focusSelection(root);
+     // Merge against the provider's current snapshot: the route effect may have
+@@ -1078,7 +1099,7 @@ function NumberPageBody({ resolvedAddress = null }) {
+         ...(sourceLabel ? [{id:"rf-arrival",label:sourceLabel + (cutLabel ? " · " + cutLabel : "")}] : []),
+         {id:"rf-parts",label:"מבנים וחתכים"},{id:"rf-cross",label:"הצלבות נסתרות"},{id:"rf-thread",label:"החוט המחבר"}
+       ]} : {}) } });
+-  }, [root, focusExplicit, activeExpression, focusMethodKey, activeResult, focusResult, focusTrace?.method_version, focusProfile?.definitionVersion, focusedCrossingPartner, currentNumberHref, focusSource, viewEntry, authLoading, state.root, state.readerIdentity, readerIdentity]); // eslint-disable-line react-hooks/exhaustive-deps
++  }, [root, focusExplicit, activeExpression, focusMethodKey, activeResult, focusResult, focusTrace?.method_version, focusProfile?.definitionVersion, focusedCrossingPartner, readingHref, focusSource, viewEntry, authLoading, state.root, state.readerIdentity, readerIdentity]); // eslint-disable-line react-hooks/exhaustive-deps
+ 
+   const [pathError, setPathError] = useState(null);
+   const sourceReturnRequest = useRef(0);
+@@ -1100,9 +1121,9 @@ function NumberPageBody({ resolvedAddress = null }) {
+     const current = research.context || {};
+     const result = research.continueResearchPath?.({
+       context: { ...current,
+-        subject: { id: String(root), type: "number", label: String(root), href: currentNumberHref },
++        subject: { id: String(root), type: "number", label: String(root), href: readingHref },
+         selection: focusSelection(root), lens: "number" },
+-      href: currentNumberHref, surface: "number", kind: "number_expression",
++      href: readingHref, surface: "number", kind: "number_expression",
+       reason: focusExplicit ? (focusedCrossingPartner ? "selected_crossing" : "selected_method") : "selected_number",
+     });
+     setPathError(result?.ok ? null : "הבחירה לא נוספה. אפשר לשמור את המסע ולנסות שוב.");
+@@ -1382,8 +1403,8 @@ function NumberPageBody({ resolvedAddress = null }) {
+       {ROYAL_SHELL_PREVIEW && <ResearchActions2029
+         key={currentNumberHref} root={root} expression={focusExpression}
+         method={focused ? focusMethodKey : null} label={activeMethodLabel}
+-        result={focused ? focusResult : root} link={currentNumberHref}
+-        partial={Boolean(labCut || research.context?.dimensions?.cutCells?.length)} partner={focusedCrossingPartner}/>}
++        result={focused ? focusResult : root} link={readingHref}
++        partial={Boolean(labCut || (research.context?.dimensions?.cutCells?.length && !cutHref))} partner={focusedCrossingPartner}/>}
+       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
+         fusion={ROYAL_SHELL_PREVIEW ? {
+           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
+@@ -1403,8 +1424,12 @@ function NumberPageBody({ resolvedAddress = null }) {
+             if (partner) setFocusExplicit(true);
+           },
+           remember: snapshot => research.viewReturn?.remember("number",viewEntry,snapshot),
+-          onCutChange: dimensions => research.updateResearchContext?.({dimensions}),
+-          onLab: OWNER_HALL ? (point, dimensions) => {
++          startCut: { code: readNumberCut(location.search), expression: clean(urlFocus.expression), method: clean(urlFocus.method) },
++          onCutChange: (dimensions, picked) => {
++            setStageCut(current => current?.code || picked.code ? { ...picked, entry: returnKey } : current);
++            research.updateResearchContext?.({dimensions});
++          },
++          onLab: OWNER_HALL || openHeichal ? (point, dimensions) => {
+             const href = location.pathname + location.search + location.hash;
+             shell.rememberDeparture?.(href);
+             research.viewReturn?.remember("number",viewEntry,point);
+@@ -1415,7 +1440,11 @@ function NumberPageBody({ resolvedAddress = null }) {
+               returnTo:{href,label:point.text+" · "+root,subject:{type:"number",id:String(root),label:String(root),href},
+                 selection,lens:"number",dimensions:{...current?.dimensions,...dimensions,viewEntry},journey:current?.journey}
+             }));
+-            shell.go("/?royal-room=heichal&lab=gematria",{preserve:false,state:{sodResearchIntent:"continue",labFrom:viewEntry}});
++            // The hall owns its addresses and its room map; both load on this click and not with the page.
++            const request = ++navigationRequest.current;
++            import("../components/heichal/royal20/destinations.js").then(({labHref}) => {
++              if (request === navigationRequest.current) shell.go(labHref("gematria"),{preserve:false,state:{sodResearchIntent:"continue",labFrom:viewEntry}});
++            }, () => { if (request === navigationRequest.current) setNavigationError("המעבדה לא נפתחה. הבחירה נשמרה; אפשר לנסות שוב."); });
+           } : undefined,
+           loadMore: loadMoreRegularPhrases, total: regularPhraseState.count,
+           anchorVerses: verseGematriaRows, anchorLoading: expandedVerseState.loading,
+diff --git a/test/number-cut-address-337.test.mjs b/test/number-cut-address-337.test.mjs
+new file mode 100644
+index 0000000000..c183f48d76
+--- /dev/null
++++ b/test/number-cut-address-337.test.mjs
+@@ -0,0 +1,51 @@
++// Package 12.3: the chosen letters of a number page live in its address and come back from it.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { numberCutCode as code, numberCutIds as ids, readNumberCut, withNumberCut } from "../src/lib/research/numberCutAddress2029.js";
++import { canonicalCut, cutOrdinals } from "../src/lib/research/gematriaFindingIdentity.js";
++
++const cells = rows => rows.flatMap((length, r) => Array.from({ length }, (_, c) => ({ id: `${r}-${c}` })));
++const line = cells([9]), square = cells([3, 3, 3]);
++
++test("a cut is written once, whatever the order of the clicks, and reads back exactly", () => {
++  assert.equal(code(["0-5", "0-2", "0-3", "0-2"], line), "9.2-3.5");
++  assert.deepEqual(ids("9.2-3.5", line), ["0-2", "0-3", "0-5"]);
++  assert.deepEqual(cutOrdinals(ids("9.2-3.5", line), [9]), [2, 3, 5], "the ordinals of the finding identity");
++});
++
++test("the same letters in a square have the same address", () => {
++  assert.equal(code(["0-2", "1-0", "1-2"], square), "9.2-3.5");
++  assert.deepEqual(ids("9.2-3.5", square), ["0-2", "1-0", "1-2"]);
++});
++
++test("no cut, all the letters and an unknown cell write nothing", () => {
++  assert.equal(code([], line), null);
++  assert.equal(code(line.map(cell => cell.id), line), null);
++  assert.equal(code(["4-4"], line), null);
++  assert.equal(code(null, line), null);
++  const long = cells([700]);
++  assert.equal(code(long.filter((_, i) => i % 2).map(cell => cell.id), long), null, "too long for an address: not written, never shortened");
++});
++
++test("a cut that does not fit is refused and never approximated", () => {
++  for (const bad of ["8.2-3", "9.9", "9.5-2", "9.0-8", "9", "9.", "9.a", "9.1--2", "", null, "9.1&x=1", "99999.1"]) assert.equal(ids(bad, line), null, String(bad));
++  assert.equal(ids("9.1", null), null);
++});
++
++test("only the cut changes in an address", () => {
++  const base = "/number/424?focus=%D7%9E%D7%A9%D7%99%D7%97%20%D7%91%D7%9F&method=x&utm=a+b#rf-parts";
++  const cut = withNumberCut(base, "9.2-3.5");
++  assert.equal(cut, base.replace("#", "&cut=9.2-3.5#"));
++  assert.equal(readNumberCut(new URL(cut, "https://x.invalid").search), "9.2-3.5");
++  assert.equal(withNumberCut(cut, "9.1"), base.replace("#", "&cut=9.1#"));
++  assert.equal(withNumberCut(cut, null), base);
++  assert.equal(withNumberCut("/number/424", "9.1"), "/number/424?cut=9.1");
++  assert.equal(withNumberCut("/number/424?cut=9.1", null), "/number/424");
++  assert.equal(withNumberCut("/number/424?cutting=1", null), "/number/424?cutting=1");
++  assert.equal(withNumberCut("/number/424?focus=" + "a".repeat(1190), "9.1").includes("cut="), false, "a saved step keeps an address it can open");
++});
++
++test("an address with something else in the cut is ignored", () => {
++  for (const bad of ["?cut=", "?cut=<b>", "?cut=1.2.x", "", null, "?cut=" + "1.".repeat(400)]) assert.equal(readNumberCut(bad), null);
++  assert.deepEqual(canonicalCut([1], 9), { ok: true, cut: [1] });
++});
+diff --git a/test/research-collections-337.test.mjs b/test/research-collections-337.test.mjs
+new file mode 100644
+index 0000000000..23c3a12be0
+--- /dev/null
++++ b/test/research-collections-337.test.mjs
+@@ -0,0 +1,85 @@
++// Package 12.5: a reader creates a collection and puts saved items in it, over the provider's own reducer.
++import test from "node:test";
++import assert from "node:assert/strict";
++import fs from "node:fs";
++import { resolve } from "node:path";
++import { pathToFileURL } from "node:url";
++import { build } from "esbuild";
++import { JSDOM } from "jsdom";
++import { applyResearchOps, emptyResearchState, entityRef, makeResearchOp } from "../src/lib/research/researchSyncState.js";
++
++const { window } = new JSDOM("<!doctype html><main></main>");
++Object.assign(globalThis, { window, document: window.document, IS_REACT_ACT_ENVIRONMENT: true });
++const React = (await import("react")).default;
++const { createRoot } = await import("react-dom/client");
++const outfile = resolve(`.test-research-collections-${process.pid}.mjs`);
++await build({ entryPoints: [new URL("../src/components/userCenter/ResearchCollections2029.jsx", import.meta.url).pathname], bundle: true, format: "esm",
++  platform: "node", outfile, external: ["react"], jsx: "automatic", logLevel: "silent" });
++const { default: Collections, CollectionPicker2029: Picker } = await import(pathToFileURL(outfile).href);
++fs.rmSync(outfile, { force: true });
++
++const items = [{ id: "phrase:משיח", type: "phrase", ref: "משיח", title: "משיח" }, { id: "number:424", type: "number", ref: 424, title: "424" }];
++async function open({ refuse = false, syncStatus = "synced" } = {}) {
++  const host = document.createElement("div"), root = createRoot(host), opened = [];
++  document.body.replaceChildren(host);
++  const box = { state: { ...emptyResearchState(), saved: structuredClone(items) }, syncStatus, syncPending: 0, host, opened, n: 0 };
++  const commit = op => { box.state = applyResearchOps(box.state, [op]); return true; };
++  const research = () => ({ ...box.state, syncStatus: box.syncStatus, syncPending: box.syncPending,
++    addCollection: name => { if (refuse) return null; const id = `c${++box.n}`; return commit(makeResearchOp("collection_add", { collection: { id, name } })) && id; },
++    assignCollection: (itemId, coll) => { const item = box.state.saved.find(row => row.id === itemId);
++      return !refuse && !!item && commit(makeResearchOp("collection_assign", { entity_type: item.type, entity_ref: entityRef(item), coll_id: coll })); } });
++  box.draw = () => React.act(async () => root.render(React.createElement(React.Fragment, null,
++    React.createElement(Collections, { research: research(), onOpen: item => opened.push(item.id) }),
++    box.state.saved.map(item => React.createElement(Picker, { key: item.id, item, research: research() })))));
++  box.type = async text => { const input = host.querySelector("input");
++    await React.act(async () => { Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set.call(input, text); input.dispatchEvent(new window.Event("input", { bubbles: true })); }); };
++  box.submit = async () => { await React.act(async () => host.querySelector("form").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }))); await box.draw(); };
++  box.choose = async (at, value) => { const select = host.querySelectorAll("select")[at];
++    await React.act(async () => { select.value = value; select.dispatchEvent(new window.Event("change", { bubbles: true })); }); await box.draw(); };
++  await box.draw();
++  return box;
++}
++
++test("with no collections there is a name field and no empty choice beside the items", async () => {
++  const { host } = await open();
++  assert.equal(host.querySelectorAll("select").length, 0);
++  assert.equal(host.querySelector("button[type=submit]").disabled, true);
++  assert.match(host.textContent, /אין עדיין אוספים/);
++});
++
++test("create, add, move out: the item stays saved and is in one collection", async () => {
++  const box = await open();
++  await box.type("  משיח   וגאולה "); await box.submit();
++  assert.deepEqual(box.state.collections.map(c => c.name), ["משיח וגאולה"]);
++  assert.equal(box.host.querySelector("input").value, "");
++  await box.choose(1, "c1");
++  assert.deepEqual(box.state.saved.map(item => item.coll ?? null), [null, "c1"]);
++  assert.match(box.host.querySelector("summary").textContent, /1 שמורים/);
++  await React.act(async () => box.host.querySelector("details button").click());
++  assert.deepEqual(box.opened, ["number:424"]);
++  await box.choose(1, "");
++  assert.equal(box.state.saved.length, 2);
++  assert.equal(box.state.saved[1].coll ?? null, null);
++});
++
++test("a repeated or empty name makes nothing", async () => {
++  const box = await open();
++  await box.type("גאולה"); await box.submit();
++  await box.type(" גאולה "); await box.submit();
++  assert.equal(box.state.collections.length, 1);
++  assert.match(box.host.textContent, /כבר יש אוסף בשם הזה/);
++  await box.type("   "); await box.submit();
++  assert.equal(box.state.collections.length, 1);
++});
++
++test("nothing is called saved before the account has it, and a refusal is said", async () => {
++  const waiting = await open({ syncStatus: "syncing" });
++  await waiting.type("א"); await waiting.submit();
++  assert.match(waiting.host.textContent, /ממתין לסנכרון/);
++  assert.doesNotMatch(waiting.host.textContent, /נשמר בחשבון/);
++  waiting.syncStatus = "synced"; await waiting.draw();
++  assert.match(waiting.host.textContent, /האוסף נשמר בחשבון/);
++  const refused = await open({ refuse: true });
++  await refused.type("א"); await refused.submit();
++  assert.match(refused.host.textContent, /האוסף לא נוצר/);
++});
+diff --git a/test/research-path-autosave-337.test.mjs b/test/research-path-autosave-337.test.mjs
+new file mode 100644
+index 0000000000..6f2e480460
+--- /dev/null
++++ b/test/research-path-autosave-337.test.mjs
+@@ -0,0 +1,102 @@
++// Package 12.6: autosave saves only a path the reader started, and says "saved" only after the server's receipt.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { createResearchPathAutosave, pathAutosaveWork, PATH_AUTOSAVE_QUIET_MS, PATH_AUTOSAVE_TEXT } from "../src/lib/research/researchPathAutosave2029.js";
++import { continueResearchPathContext, researchPathStepsForSave } from "../src/lib/research/researchPathRuntime.js";
++
++const page = n => ({ subject: { id: String(n), type: "number", label: String(n), href: `/number/${n}` }, lens: "number" });
++const start = n => continueResearchPathContext(page(n), { surface: "number" }).context;
++const add = (context, n) => continueResearchPathContext({ ...context, ...page(n) }, { surface: "number" }).context;
++const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
++
++// A clock and a provider: a receipt clears exactly the steps that were sent, as ResearchProvider does.
++function rig(context, answers = []) {
++  const r = { context, calls: [], phases: [], timers: new Map(), online: true, n: 0 };
++  r.auto = createResearchPathAutosave({
++    read: () => r.context, online: () => r.online, onChange: phase => r.phases.push(phase), newKey: () => `key-${++r.n}`,
++    later: (run, ms) => { const t = {}; r.timers.set(t, { run, ms }); return t; }, cancel: t => r.timers.delete(t),
++    save: async options => {
++      const steps = researchPathStepsForSave(r.context, options);
++      r.calls.push({ ...options, refs: steps.map(step => step.entity_ref) });
++      const answer = answers.length ? answers.shift() : { ok: true };
++      if (answer instanceof Error) throw answer;
++      if (answer.during) r.context = answer.during(r.context);
++      if (!answer.ok) return answer;
++      r.context = { ...r.context, journey: { ...r.context.journey, id, lastSavedStep: steps.at(-1), pendingSteps: r.context.journey.pendingSteps.slice(steps.length) } };
++      return { path_id: id, ...answer };
++    },
++  });
++  r.tick = async () => { const [[t, { run, ms }]] = r.timers; r.timers.delete(t); await run(); return ms; };
++  return r;
++}
++
++test("reading pages saves nothing and starts nothing", () => {
++  const r = rig(page(1));
++  r.auto.changed(); r.context = page(2); r.auto.changed();
++  assert.equal(r.timers.size, 0);
++  assert.equal(r.auto.phase, "idle");
++  assert.equal(pathAutosaveWork({ ...start(1), dimensions: { journey2029Active: false } }), null, "a path that ended");
++});
++
++test("a started path is saved once after a quiet moment, without the page that is only open", async () => {
++  const r = rig(start(1));
++  r.auto.changed();
++  r.context = add(r.context, 2); r.auto.changed();
++  r.context = { ...r.context, ...page(3) }; r.auto.changed();
++  assert.equal(r.timers.size, 1);
++  assert.equal(await r.tick(), PATH_AUTOSAVE_QUIET_MS);
++  assert.deepEqual(r.calls, [{ chosenOnly: true, saveKey: "key-1", refs: ["1", "2"] }]);
++  assert.deepEqual(r.phases, ["pending", "saving", "saved"]);
++  r.auto.changed();
++  assert.equal(r.timers.size, 0);
++  assert.equal(r.auto.phase, "saved");
++});
++
++test("a lost answer is tried again with the same key and is never called saved", async () => {
++  const r = rig(start(1), [new Error("network"), { ok: false, error: "save_failed" }, { ok: true }]);
++  r.auto.changed(); await r.tick();
++  assert.equal(r.auto.phase, "waiting");
++  assert.equal(PATH_AUTOSAVE_TEXT.waiting, "ממתין לסנכרון");
++  r.auto.changed();
++  assert.equal(r.timers.size, 1, "reading on does not hurry the retry");
++  assert.equal(await r.tick(), 15000);
++  assert.equal(await r.tick(), 60000);
++  assert.deepEqual(r.calls.map(call => call.saveKey), ["key-1", "key-1", "key-1"]);
++  assert.equal(r.auto.phase, "saved");
++});
++
++test("an answer without a receipt is not a save", async () => {
++  const r = rig(start(1), [{ ok: true, path_id: null }]);
++  r.auto.changed(); await r.tick();
++  assert.equal(r.auto.phase, "waiting");
++});
++
++test("a step chosen during a save is saved after it", async () => {
++  const r = rig(start(1), [{ ok: true, during: context => add(context, 2) }]);
++  r.auto.changed(); await r.tick();
++  assert.equal(r.auto.phase, "pending");
++  await r.tick();
++  assert.deepEqual(r.calls.map(call => call.refs), [["1"], ["2"]]);
++  assert.equal(r.auto.phase, "saved");
++});
++
++test("a refusal stops; offline waits; only a retry continues", async () => {
++  const r = rig(start(1), [{ ok: false, error: "feature_locked" }, { ok: true }]);
++  r.auto.changed(); await r.tick();
++  assert.equal(r.auto.phase, "stopped");
++  r.auto.changed();
++  assert.equal(r.timers.size, 0);
++  r.online = false; await r.auto.retry();
++  assert.equal(r.auto.phase, "waiting");
++  assert.equal(r.calls.length, 1);
++  r.online = true; await r.auto.retry();
++  assert.equal(r.auto.phase, "saved");
++});
++
++test("a closed controller neither saves nor reports", async () => {
++  const r = rig(start(1));
++  r.auto.changed(); r.auto.close();
++  assert.equal(r.timers.size, 0);
++  await r.auto.retry(); r.auto.changed();
++  assert.equal(r.calls.length, 0);
++});
+diff --git a/test/research-path-station-337.test.mjs b/test/research-path-station-337.test.mjs
+new file mode 100644
+index 0000000000..3b7d1aa3e2
+--- /dev/null
++++ b/test/research-path-station-337.test.mjs
+@@ -0,0 +1,86 @@
++// Package 12: a station keeps its fixed key and how the reader came to it; older saved steps keep working as they were.
++import test from "node:test";
++import assert from "node:assert/strict";
++import { normalizeResearchPathStep } from "../src/lib/research/researchContext.js";
++import {
++  buildResearchPathRepresentation, buildResearchPathStep, contextFromResearchPathSnapshot, contextFromResearchPathStep,
++  continueResearchPathContext, researchPathStepKey, researchPathStepsForSave, sameResearchPathStep,
++} from "../src/lib/research/researchPathRuntime.js";
++
++const at = (href, extra = {}) => ({ subject: { id: "424", type: "number", label: "424", href }, lens: "number",
++  selection: { entityType: "number", entityId: "424", expression: "משיח בן דוד", method: "רגיל", methodVersion: "1" }, ...extra });
++const station = { stationKey: "studio:number.424", transition: "graph", treeEdge: "f102e96b-9eac-4e76-a4d5-e73fea7b650d",
++  representation: { visual: "prisma", role: "bridge" }, reason: "ערך משותף" };
++const saved = step => JSON.parse(JSON.stringify(step));
++
++test("a station keeps its key, transition, tree edge and representation through save and reload", () => {
++  const step = saved(buildResearchPathStep(at("/number/424"), station));
++  const back = normalizeResearchPathStep(step);
++  assert.equal(back.station_key, "studio:number.424");
++  assert.equal(back.transition, "graph");
++  assert.equal(back.tree_edge, station.treeEdge);
++  assert.deepEqual(back.representation, station.representation);
++  assert.equal(back.reason, station.reason);
++  assert.deepEqual(back, step);
++});
++
++test("a key is never a position, a display text or an object, and nothing is derived", () => {
++  for (const bad of ["7", 7, "משיח", "two words", "", null, {}, ["a"], "a".repeat(161)])
++    assert.equal("station_key" in buildResearchPathStep(at("/number/424"), { stationKey: bad }), false, String(bad));
++  const plain = buildResearchPathStep(at("/number/424"));
++  for (const name of ["station_key", "transition", "tree_edge", "representation"]) assert.equal(name in plain, false);
++  assert.equal("representation" in buildResearchPathStep(at("/number/424"), { representation: { visual: "מנסרה", copy: { a: 1 } } }), false);
++});
++
++test("one station from two addresses is one; another choice at the same station is another step", () => {
++  const a = buildResearchPathStep(at("/number/424"), station), b = buildResearchPathStep(at("/number/424?focus=x"), station);
++  assert.equal(researchPathStepKey(a), researchPathStepKey(b));
++  const other = buildResearchPathStep(at("/number/424", { selection: { method: "מסתתר", expression: "משיח בן דוד" } }), station);
++  assert.equal(sameResearchPathStep(a, other), false);
++  assert.equal(sameResearchPathStep(a, buildResearchPathStep(at("/number/424"), { ...station, stationKey: "studio:other" })), false);
++  const first = continueResearchPathContext(at("/number/424"), station);
++  const again = continueResearchPathContext({ ...first.context, ...at("/number/424?focus=x") }, station);
++  assert.equal(again.changed, false);
++  assert.equal(again.context.journey.pendingSteps.length, 1);
++  assert.equal(again.context.journey.pendingSteps[0].tree_edge, station.treeEdge);
++});
++
++test("a step saved before the key keeps its exact old identity and still opens", () => {
++  const old = { step_index: 3, entity_type: "number", entity_ref: "424", label_key: "424", href: "/number/424", surface: null, lens: "number",
++    locator: null, selection: null, reason: null, context: { subject: { id: "424", type: "number", label: "424", href: "/number/424" },
++      selection: null, lens: "number", dimensions: {}, locale: "he" } };
++  assert.equal(researchPathStepKey(old), JSON.stringify(["number", "424", "/number/424", "number", null]));
++  assert.notEqual(researchPathStepKey(old), researchPathStepKey({ ...old, href: "/2029/number/424" }));
++  assert.equal(contextFromResearchPathStep(old, null).subject.href, "/number/424");
++  // The keyed station is not added again next to the same step saved without a key.
++  assert.equal(sameResearchPathStep(old, { ...old, station_key: "studio:number.424" }), true);
++});
++
++test("saving after a keyed choice does not add the same place twice, and a late trace does not erase the station", () => {
++  const chosen = continueResearchPathContext(at("/number/424", { selection: { focusKind: "expression", expression: "משיח בן דוד", method: "רגיל" } }), station).context;
++  assert.equal(researchPathStepsForSave(chosen).length, 1);
++  const traced = researchPathStepsForSave({ ...chosen, selection: { ...chosen.selection, findingId: "trace:1" } });
++  assert.equal(traced.length, 1);
++  assert.equal(traced[0].selection.findingId, "trace:1");
++  assert.equal(traced[0].station_key, station.stationKey);
++  assert.equal(traced[0].reason, station.reason);
++});
++
++test("the reader's language is never saved, and a saved path never changes it", () => {
++  const context = at("/en/number/424?focus=x", { locale: "en" });
++  const step = buildResearchPathStep(context);
++  assert.equal(step.href, "/number/424?focus=x");
++  assert.equal(step.context.subject.href, "/number/424?focus=x");
++  assert.equal("locale" in step.context, false);
++  assert.equal("locale" in buildResearchPathRepresentation(context).context, false);
++  assert.equal(buildResearchPathRepresentation(context).href, "/number/424?focus=x");
++  assert.equal(buildResearchPathStep(at("/en")).href, "/");
++  assert.equal(buildResearchPathStep(at("/els")).href, "/els");
++  assert.equal(buildResearchPathStep(at("/entity/en")).href, "/entity/en");
++  assert.equal(buildResearchPathStep(at("/en//other.example")).href, "/en//other.example", "never turned into another host");
++  assert.equal(contextFromResearchPathStep({ ...step, context: { ...step.context, locale: "he" } }, { locale: "en" }).locale, "en");
++  const snapshot = { ok: true, path_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", steps: [step],
++    representation: { context: { ...context, locale: "he" } } };
++  assert.equal(contextFromResearchPathSnapshot(snapshot, { locale: "en" }).locale, "en");
++  assert.equal(contextFromResearchPathSnapshot(snapshot).locale, null);
++});

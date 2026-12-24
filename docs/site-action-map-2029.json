@@ -2771,8 +2771,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -2850,7 +2848,9 @@
     "צבע זהב",
     "צבע כחול",
     "ציטוט מההודעה",
-    "צירוף קובץ או סרטון"
+    "צירוף קובץ או סרטון",
+    "קו תחתון",
+    "רגיל"
    ],
    "tests": [
     "test/admin-home-dock-2029.browser.mjs",
@@ -3050,7 +3050,7 @@
     "test/posts-taxonomy-ui-2029.test.mjs",
     "test/posts-video-library-2029.test.mjs",
     "test/public-url-exceptions-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/royal-remnants-337.test.mjs"
    ]
   },
   {
@@ -3314,8 +3314,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "אהבתי",
     "אימות חשבון",
     "ביטול מעקב",
@@ -4848,8 +4846,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -5787,8 +5783,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "×",
@@ -5964,8 +5958,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "הבא",
@@ -6804,8 +6796,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "×",
     "אהבתי",
     "אימוג׳ים",
@@ -7069,8 +7059,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "631",
     "78",
     "SOD1820 · בית",
@@ -8368,8 +8356,6 @@
     "users.update"
    ],
    "buttons": [
-    "&#8249;",
-    "&#8250;",
     "×",
     "אהבתי",
     "גלילה ימינה",
@@ -11388,35 +11374,35 @@
    "routesWithAnyTest": 9,
    "rpcs": 33,
    "tableWrites": 31,
-   "buttonLabels": 127
+   "buttonLabels": 125
   },
   "gematria-numbers": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 34,
    "tableWrites": 31,
-   "buttonLabels": 237
+   "buttonLabels": 235
   },
   "world-library": {
    "routes": 13,
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 175
+   "buttonLabels": 169
   },
   "community": {
    "routes": 9,
    "routesWithAnyTest": 9,
    "rpcs": 52,
    "tableWrites": 31,
-   "buttonLabels": 161
+   "buttonLabels": 159
   },
   "other": {
    "routes": 12,
    "routesWithAnyTest": 11,
    "rpcs": 71,
    "tableWrites": 36,
-   "buttonLabels": 110
+   "buttonLabels": 108
   },
   "services": {
    "routes": 9,
