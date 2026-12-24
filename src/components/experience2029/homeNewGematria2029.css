@@ -1,0 +1,23 @@
+/* "גימטריות חדשות": an open row, no box. The number stands in the existing gold coin, the phrases beside it. Centred (Design V2 §14.3). */
+.hng29{min-block-size:var(--hng-place);text-align:center;color:var(--q-fg);padding-block:10px 14px;box-sizing:border-box}
+.hng29>h2{margin:0 0 10px;font-size:clamp(1.15rem,1rem + .6vw,1.45rem);line-height:1.3;font-weight:700;color:var(--q-fg)}
+.hng29>ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,19rem));justify-content:center;gap:18px clamp(16px,3vw,44px)}
+.hng29>ul>li{display:grid;justify-items:center;align-content:start;gap:8px;min-inline-size:0}
+.hng29 .r29-coin{font-size:20px;min-inline-size:84px;box-sizing:border-box}
+.hng29-words{display:grid;justify-items:center;min-inline-size:0;line-height:1.45}
+.hng29-words strong{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.hng29-words strong i{font-style:normal;font-weight:400;font-size:13px;color:var(--q-mid)}
+.hng29-words small{text-wrap:balance;font-size:13px;color:var(--q-mid)}
+.hng29-words small a{color:var(--q-key);text-decoration:none;padding-block:6px}
+.hng29 button{font:inherit;font-size:14px;color:var(--q-key);background:none;border:0;padding:0 8px;min-block-size:44px;cursor:pointer}
+.hng29-words button{padding:0;font-size:13px;min-block-size:32px}
+.hng29-note{margin:0;font-size:14px;color:var(--q-mid)}
+.hng29 :is(a,button,[role=button]):focus-visible{outline:2px solid var(--q-key);outline-offset:3px;border-radius:6px}
+.hng29 :is(a,button,[role=button]):hover{color:var(--q-key)}
+.hng29 .r29-coin [role=button]:hover{color:inherit}
+/* On a phone the coin stands beside its words, so three findings stay one short glance. */
+@media(max-width:660px){
+ .hng29>ul{grid-template-columns:minmax(0,max-content);gap:14px}
+ .hng29>ul>li{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px}
+ .hng29-words{justify-items:start;text-align:start}
+}

@@ -33,6 +33,7 @@ const LatestCipherRowSlot2029 = lazy(() => import("./LatestCipherRowSlot2029.jsx
 const HomeStreamVideo2029 = lazy(() => import("./HomeStreamVideo2029.jsx"));
 const DiscoverySequence2029 = lazy(() => import("./DiscoverySequence2029.jsx"));
 const DiscoverySection2029 = lazy(() => import("./DiscoverySection2029.jsx"));
+const HomeNewGematria2029 = lazy(() => import("./HomeNewGematria2029.jsx"));
 
 const clean = value => stripHtml(value == null ? "" : String(value)).replace(/\s+/g, " ").trim();
 const when = at => recordTimeLabel(at, "bilingual", "");
@@ -618,7 +619,9 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   const thisTime=h('div',{id:'hl29-now',className:'time337','data-home-living':'discovery',style:{minHeight:420},children:h(Suspense,{fallback:null,children:h(TimeWindow337,{})})});
   const riverEntry=h('div',{className:'seqentry337',style:{minHeight:92},id:'home-river-entry',children:h(Suspense,{fallback:null,children:h(DiscoverySequence2029,{})})});
    // Preview for acceptance: the open rooms, year window, river, reality stream, search, Remez community.
-   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, resume,
+   // ZURIEL 24.12.2026: the newest gematria, one short row before the stream. Its place is held before it loads.
+   const newest=h('div',{className:'newgem337',id:'home-new-gematria',children:h(Suspense,{fallback:null,children:h(HomeNewGematria2029,{})})});
+   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, thisTime, riverEntry, resume, newest,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
    // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
    booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
