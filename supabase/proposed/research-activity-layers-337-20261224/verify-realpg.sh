@@ -57,7 +57,7 @@ is "$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to'-'agen
 is "$(Q -c "select (discovery_center_stats_v1()-'generated_at'-'findings_approved'-'findings_pending')::text")" "$BS" 'every existing discovery key is unchanged'
 is "$(Q -c "select (s->>'findings_approved')||'+'||(s->>'findings_pending')||'='||(s->>'research_public') from (select discovery_center_stats_v1() s) x")" '3+1=4' 'approved and waiting add up to the old number'
 is "$(Q -c "select has_function_privilege('anon','fn_ti_activity_pulse2029(integer)','execute')::text||has_function_privilege('anon','research_pulse_2029(integer)','execute')::text")" falsetrue 'grants unchanged'
-is "$(cd "$D" && Q -f ACCEPTANCE.sql | grep -c '|t$')" 4 'the read-only acceptance file passes'
+is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')" 4 'the read-only acceptance file passes'
 if run 01-readers.apply.psql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply stops at the version gate'; fi
 run 01-readers.rollback.psql
 is "$(Q -c "select (fn_ti_activity_pulse2029(24)-'computed_at'-'from'-'to')::text")" "$B" 'rollback restores the exact pulse'
