@@ -1,6 +1,7 @@
 -- Exact revert of 01-readers.apply.psql to the live preimage read on 24.12.2026.
 \set ON_ERROR_STOP on
 begin;
+do $o$ begin if to_regprocedure('public.research_findings_v1(text,text)') is not null then raise exception 'roll back 03-shared-readers first'; end if; end $o$;
 \ir fn_ti_activity_pulse2029.before.sql
 ;
 do $chk$ begin
@@ -8,4 +9,5 @@ do $chk$ begin
     raise exception 'rollback did not restore the exact preimage';
   end if;
 end $chk$;
+drop function if exists public.fn_research_open_findings_v1();   -- 03-shared-readers.rollback.sql first, if 03 was applied
 commit;

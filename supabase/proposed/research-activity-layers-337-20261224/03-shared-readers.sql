@@ -10,13 +10,15 @@
 --   Every cut (researcher today; source, period or topic when approved) is a filter on that one list in "selected". There is no second counter.
 --   Five separate questions, the community gateway's own ids: intake, calc, research, tree, promo. Each is counted from its own recorded evidence;
 --   none implies another and they are never added together. Missing evidence is not evidence.
---   Private, person-only, hidden, encrypted, unapproved-expression and deleted material never enters, in any scope.
+--   Private, person-only, hidden, encrypted, unapproved-expression and deleted material never enters, in any scope. A finding opened to the public whose
+--   message still waits for processing, or left the "now" panel, does enter: neither is privacy (fn_research_open_findings_v1, file 01).
 -- community_rhythm_v1(p_after): approved public messages after a day, by weekday and hour, by day and by thread. Counts only.
 begin;
 do $gate$ begin
   if to_regprocedure('public.research_findings_v1(text,text)') is not null or to_regprocedure('public.community_rhythm_v1(date)') is not null then
     raise exception 'shared readers already exist';
   end if;
+  if to_regprocedure('public.fn_research_open_findings_v1()') is null then raise exception 'apply 01-readers first'; end if;
   if md5(pg_get_functiondef('public.fn_research_claim_uid(text)'::regprocedure)) <> '6ecbb5058921550fa9b1adcdac1305f7'
      or md5(pg_get_functiondef('public.gematria_word_method_value_v1(uuid,text)'::regprocedure)) <> 'c57dd5e86d118efcd4eed50b2b5ad2d3'
      or md5(pg_get_functiondef('public.gematria_public_word_eligible(uuid)'::regprocedure)) <> '37daef8c3d317d509cdfd1afad87d12f' then
@@ -102,21 +104,11 @@ begin
            nullif(btrim(r.engine_detail->>'claimed_expression'), '') as expression,
            coalesce(r.meta #>> '{governance,published}', '') = 'true' as published,
            coalesce(owner.id, uq.cid) as cid
-      from public.research_objects r
-      -- A finding is counted only while a visitor may open its source: the read rule of channel_updates (cu_public_read), and for a post or an image
-      -- the rule of discovery_center_feed_v1. A private, switched-off, expired or unknown source counts for no researcher and in no total.
-      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text
-       and cu.status = 'live' and (cu.expires_at is null or cu.expires_at > now())
-      left join public.posts post on split_part(coalesce(r.source_ref, ''), '#', 1) = 'posts:' || post.id::text and nullif(btrim(post.slug), '') is not null
-       and not coalesce(post.home_hidden, false) and not coalesce(post.tags, '{}') && array['טיוטה', 'פורום'] and coalesce(lower(post.source), '') not in ('gpt-draft', 'web') and post.date <= now()
-      left join public.gallery_images image on split_part(coalesce(r.source_ref, ''), '#', 1) = 'gallery_images:' || image.id::text and image.wp_gallery_id is not null
-       and image.published::text in ('1', 'true') and image.min_tier = 0 and not coalesce(image.curator_hidden, false)
+      from public.fn_research_open_findings_v1() r   -- the one rule of what is counted (file 01); no condition on the source is repeated here
+      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text   -- only for its researcher
       left join pubw owner on owner.id = cu.contributor_id
       left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
-     where r.privacy_scope = 'public' and r.status in ('approved', 'canonical', 'candidate')
-       and coalesce(r.meta #>> '{ext,personal_scope,scope}', '') <> 'person_only'
-       and (cu.id is not null or post.id is not null or image.id is not null)
-       and (v_number is null or r.value = v_number
+     where (v_number is null or r.value = v_number
          or public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))   -- the other numbers of a message that has several
   ), gw as materialized (   -- expressions a named researcher brought; filtered by name before the eligibility function
     select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution

@@ -21,7 +21,8 @@ create table gallery_images(id uuid default gen_random_uuid(),image_url text,pub
 create table edges(from_node uuid,to_node uuid);
 create table page_views(kind text); create table search_log(created_at timestamptz default now()); create table traffic_history(source text,granularity text,views bigint);
 create table topic_cards_public(id int);
-create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz);
+create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz,channel text default 'torat-haremez');
+create table channel_update_group_proof(update_id uuid,held_at timestamptz);
 create table contributors(id uuid default gen_random_uuid(),slug text,display_name text,wa_names text[],active boolean default true,merged_into uuid,locked boolean,building boolean,dossier_settings jsonb);
 create table gematria_words(id uuid primary key default gen_random_uuid(),phrase text,ragil int,created_at timestamptz default now(),is_verified boolean default true,is_published boolean default true,is_encrypted boolean default false,source text,public_trend_approved boolean default false,node_id uuid,all_values int[],other_method text,visibility_tier smallint default 3,notes text);
 create table gematria_blocklist(pattern text);
@@ -43,7 +44,7 @@ Q -c "create unique index ro_uid on research_objects (fn_research_source_uid(sou
 { echo "set check_function_bodies=off;"; cat "$D/fn_ti_activity_pulse2029.before.sql"; echo ";"
   echo "revoke all on function fn_ti_activity_pulse2029(integer) from public; create function research_pulse_2029(p_hours integer default 24) returns jsonb language sql security definer as 'select public.fn_ti_activity_pulse2029(p_hours)'; grant execute on function research_pulse_2029(integer) to anon;"; } | Q
 Q <<'S'
-insert into channel_updates(id,status) values ('00000000-0000-0000-0000-000000000001','live'),('00000000-0000-0000-0000-000000000002','live'),('00000000-0000-0000-0000-000000000003','private');
+insert into channel_updates(id,status,channel) values ('00000000-0000-0000-0000-000000000001','live','torat-haremez'),('00000000-0000-0000-0000-000000000002','live','torat-haremez'),('00000000-0000-0000-0000-000000000003','private','blaze-888');
 insert into research_objects(kind,statement,source,source_ref,status,privacy_scope,engine_verified,created_at,meta) values
  ('claim','a','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#a1','approved','public',true,now()-interval '1 hour','{}'),
  ('claim','b','channel_updates','channel_updates:00000000-0000-0000-0000-000000000001#a2','approved','public',false,now()-interval '1 hour','{}'),
@@ -168,9 +169,18 @@ insert into research_objects(kind,statement,value,source_ref,status,privacy_scop
 insert into research_contributions(origin,intent,status,research_state,author_contributor_id,body,target_type,target_id) values ('whatsapp_dm','חידוש','published','validated','00000000-0000-0000-0000-00000000000a','הודעה פרטית','number','613');
 delete from analytics_cache where producer='research_findings_v1';
 X
-is "$(N 613)" '3 3' 'an open message, post and image count; private, off, hidden, expired, draft, closed image, chat, a private message and private research do not'
-A0=$(J "'researcher','aleph'" "j->>'findings'"); Q -c "update channel_updates set status='private' where id='00000000-0000-0000-0000-000000000011'; delete from analytics_cache where producer='research_findings_v1'"
-is "$((A0-$(J "'researcher','aleph'" "j->>'findings'")))|$(N 613)" '1|2 2' 'a message that turns private leaves the researcher count and the total'
+is "$(N 613)" '5 5' 'an open message, a message whose time in "now" ended, a message waiting for processing, an open post and image count; off, hidden, draft, closed image, chat, a private message and private research do not'
+S613() { Q -c "update channel_updates set $1 where id='00000000-0000-0000-0000-000000000012'"; N 613; }
+is "$(S613 "status='intake'")|$(S613 "status='merged'")|$(S613 "status='active'")" '5 5|5 5|4 4' 'waiting and merged count under their new names; an unknown state does not'
+is "$(S613 "status='private',channel='blaze-888'")|$(S613 "status='intake'")|$(S613 "channel=null")" '4 4|4 4|4 4' 'a group whose opening was not decided does not count, whatever its state'
+Q -c "alter table channel_updates add column private_reason text"
+is "$(S613 "status='private',channel='torat-haremez',private_reason='hide_request'")|$(S613 "private_reason=null")" '4 4|5 5' 'a message withheld for a recorded reason leaves the count, and returns when the reason is lifted'
+Q -c "insert into channel_update_group_proof values ('00000000-0000-0000-0000-000000000012',now())"
+is "$(N 613)" '4 4' 'a message the administrator holds does not count'
+Q -c "delete from channel_update_group_proof"
+is "$(Q -c "select count(*) from fn_research_open_findings_v1() where value=613")/$(Q -c "select has_function_privilege('anon','fn_research_open_findings_v1()','execute')::text||has_function_privilege('authenticated','fn_research_open_findings_v1()','execute')::text")" 5/falsefalse 'the one rule answers the same rows to every reader and no visitor may call it' 
+A0=$(J "'researcher','aleph'" "j->>'findings'"); Q -c "update channel_updates set status='hidden' where id='00000000-0000-0000-0000-000000000011'; delete from analytics_cache where producer='research_findings_v1'"
+is "$((A0-$(J "'researcher','aleph'" "j->>'findings'")))|$(N 613)" '1|4 4' 'a message that is hidden leaves the researcher count and the total'
 Q -c "update channel_updates set status='live' where id='00000000-0000-0000-0000-000000000011'"
 # --- a future cut by topic reads the one tree: a finding under two topics is one finding in the total
 Q <<'X'
@@ -183,7 +193,7 @@ do $x$ declare f text; g text; t text; begin
   if g = f then raise exception 'the cut point moved'; end if; execute g;
  end loop; end $x$;
 X
-is "$(Q -c "select string_agg(j->>'findings',' ') from (values (topic_probe_f1('number','613')),(topic_probe_f2('number','613')),(topic_probe_f1f2('number','613')),(research_findings_v1('number','613'))) v(j)")" '1 2 2 3' 'topics through the one tree: one and two findings, two together and not three, and the total does not move'
+is "$(Q -c "select string_agg(j->>'findings',' ') from (values (topic_probe_f1('number','613')),(topic_probe_f2('number','613')),(topic_probe_f1f2('number','613')),(research_findings_v1('number','613'))) v(j)")" '1 2 2 5' 'topics through the one tree: one and two findings, two together and not three, and the total does not move'
 Q -c "drop function topic_probe_f1(text,text); drop function topic_probe_f2(text,text); drop function topic_probe_f1f2(text,text); delete from research_objects where value=613; delete from analytics_cache where producer='research_findings_v1'"
 Q -c "delete from analytics_cache where producer='research_findings_v1'"
 is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
@@ -207,7 +217,7 @@ insert into research_contributions(id,parent_id,status,created_at,deleted_at) se
 S
 is "$(Q -c "with d as (select (now() at time zone 'Asia/Jerusalem')::date t), j as (select community_rhythm_v1(t-3) j,t from d) select (j->>'total')||' '||(j->'cal'->>(t-2)::text)||' '||(j->'cal'->>(t-1)::text)||' '||(j->'threads'->>(t-2)::text)||' '||(j->'threads'->>(t-1)::text)||' '||(select sum(n::int) from jsonb_array_elements(j->'hours') r, jsonb_array_elements_text(r) n)||' '||((j->>'through')::date=t-1) from j")" '4 1 3 2 0 4 true' 'whole days only; a reply to a reply stays in its thread; hidden, deleted, today and earlier days are out'
 is "$(Q -c "select count(*) from (values (community_rhythm_v1(null)),(community_rhythm_v1(current_date-900)),(community_rhythm_v1(current_date+2))) v(x) where x is null")" 3 'an unbounded or future question answers nothing'
-is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 11/11 'the read-only acceptance file passes'
+is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 13/13 'the read-only acceptance file passes'
 if run 03-shared-readers.sql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply is refused'; fi
 run 03-shared-readers.rollback.sql
 is "$(Q -c "select to_regprocedure('research_findings_v1(text,text)') is null and to_regprocedure('community_rhythm_v1(date)') is null and not exists(select 1 from analytics_cache where producer='research_findings_v1')")" t 'rollback leaves nothing behind'

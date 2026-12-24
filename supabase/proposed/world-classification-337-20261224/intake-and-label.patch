@@ -1,0 +1,125 @@
+diff --git a/src/components/research/WorldEvidence2029.jsx b/src/components/research/WorldEvidence2029.jsx
+index 388f07b164..6d3445a8e4 100644
+--- a/src/components/research/WorldEvidence2029.jsx
++++ b/src/components/research/WorldEvidence2029.jsx
+@@ -398,7 +398,7 @@ export function WorldStudy({ findingId, selection = null, Handoff = null }) {
+       <h3>הודעת המקור</h3>
+       <div>{source.credit || source.speaker || "ללא קרדיט רשום"} · {sourceTimestamp(source.created_at)} · שעון ישראל</div>
+       <p style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{source.text || "ללא טקסט במקור"}</p>
+-      <small>{source.status === "private" ? "מקור פרטי" : "מעמד המקור · " + source.status}</small>
++      <small>{source.private_reason ? "מקור פרטי" : ["private", "intake"].includes(source.status) ? "ממתין לעיבוד" : "מעמד המקור · " + source.status}</small>
+       {(source.image_url || source.thumb_url) && <SourceEvidence source={{
+         media:publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url),
+         mediaUnavailable:!(publicStorageMedia(source.image_url) || publicStorageMedia(source.thumb_url)),
+diff --git a/supabase/functions/_shared/privateChannelAudioTranscript.js b/supabase/functions/_shared/privateChannelAudioTranscript.js
+index b662dc9150..9b6059e66c 100644
+--- a/supabase/functions/_shared/privateChannelAudioTranscript.js
++++ b/supabase/functions/_shared/privateChannelAudioTranscript.js
+@@ -25,7 +25,7 @@ export async function processPrivateChannelAudio(body, io) {
+   const write = body.action !== 'inspect_private_audio';
+   if (write && !SHA.test(String(body.expected_sha256 || ''))) return fail('expected_sha256_required');
+   const source = await io.readSource(id);
+-  if (!source || source.id !== id || source.status !== 'private'
++  if (!source || source.id !== id || !['private', 'intake'].includes(source.status)
+     || source.image_url !== `storage-object:${objectId}`
+     || source.ext_msg_id !== body.expected_message_id
+     || Date.parse(source.created_at) !== Date.parse(body.expected_created_at)) return fail('source_binding_mismatch');
+diff --git a/supabase/functions/_shared/wapitoNewsletter.js b/supabase/functions/_shared/wapitoNewsletter.js
+index 81500cb9e2..8b770ff3ce 100644
+--- a/supabase/functions/_shared/wapitoNewsletter.js
++++ b/supabase/functions/_shared/wapitoNewsletter.js
+@@ -4,7 +4,7 @@
+ // Scope (EXTEND_EXISTING, research_intake_foundation_contract_law v14): channel_updates stays SOURCE_INGRESS_PROVENANCE. A Wapito
+ // message becomes one channel_updates row. Owner policy (ZURIEL 6.12.2026, correction): a public community channel is shown in the
+ // community automatically (status 'live', like or-geula), with no per-message approval. A channel that is not in WAPITO_PUBLIC_CHANNELS
+-// stays 'private' (fail-closed default). Public community display is separate from research-tree promotion: nothing here writes
++// waits as 'intake' (fail-closed default). Public community display is separate from research-tree promotion: nothing here writes
+ // group_source_intake_public, a contributor, a finding or any research object, and the source row keeps intake_mode='off'.
+ //
+ // UNVERIFIED (no public Wapito documentation was available when this was written): the exact response envelope, the message field names
+@@ -17,9 +17,9 @@ export const WAPITO_PROVIDER = "wapito";
+ export const WAPITO_DEFAULT_BASE = "https://api.wapito.com";
+ export const WAPITO_TIMEOUT_MS = 20000;
+ /** Hard ceiling on messages read and rows written in one run (bounded work, bounded quota). */
+-/** Owner-designated public community channels fed through Wapito. Anything else is written private. */
++/** Owner-designated public community channels fed through Wapito. Anything else waits for processing. */
+ export const WAPITO_PUBLIC_CHANNELS = Object.freeze(new Set(["reality-code"]));
+-export function wapitoRowStatus(channel) { return WAPITO_PUBLIC_CHANNELS.has(String(channel || "")) ? "live" : "private"; }
++export function wapitoRowStatus(channel) { return WAPITO_PUBLIC_CHANNELS.has(String(channel || "")) ? "live" : "intake"; }
+ export const WAPITO_MAX_MESSAGES = 200;
+ export const WAPITO_MAX_INSERTS_PER_RUN = 100;
+ /** After a transient failure the source is retried after this many seconds (quota/auth/rate failures wait the whole poll interval). */
+diff --git a/supabase/functions/wa-channel-ingest/index.ts b/supabase/functions/wa-channel-ingest/index.ts
+index 75c5d4b9a5..53cdf42afd 100644
+--- a/supabase/functions/wa-channel-ingest/index.ts
++++ b/supabase/functions/wa-channel-ingest/index.ts
+@@ -95,8 +95,9 @@ function pickHistory<T>(v: any): { ok: boolean; rows: T[] } {
+ // proof recorders admit. ki-la-hamelucha-gematria stood here on main only: never deployed, never admitted by the proof table; adding it
+ // is a separate gated change (proof table check + recorders + this set + its intake scope).
+ const WORLD_GROUP_CHANNELS = new Set(["torat-haremez", "gilui-yomi", "blaze-888"]);
+-function channelStatus(channel: string): "live" | "private" {
+-  return STORY_LIVE_CHANNELS.has(channel) ? "live" : "private";
++// "intake" = waiting for processing (graph_privacy_foundation_law v2): read by no visitor, like "private" before it, but not called private.
++function channelStatus(channel: string): "live" | "intake" {
++  return STORY_LIVE_CHANNELS.has(channel) ? "live" : "intake";
+ }
+ 
+ function normalizeProviderMediaUrl(raw: string): string {
+@@ -357,7 +358,7 @@ async function ingestSource(
+         dl,
+         msgId,
+         mediaKind as "image" | "video" | "audio",
+-        channelStatus(src.channel) === "private",
++        channelStatus(src.channel) !== "live",
+         ts,
+         src.channel,
+         route.groupMedia ? keep : undefined,
+diff --git a/test/now-writer-pins-2029.test.mjs b/test/now-writer-pins-2029.test.mjs
+index 29d2e46973..0bf4f1545b 100644
+--- a/test/now-writer-pins-2029.test.mjs
++++ b/test/now-writer-pins-2029.test.mjs
+@@ -131,7 +131,7 @@ test("parity with «תורת הרמז»: one reader, one label, one set of publi
+   assert.equal(GROUP_SOURCE_CHANNELS["torat-haremez"], "תורת הרמז");
+   const ingest = readFileSync(new URL("../supabase/functions/wa-channel-ingest/index.ts", import.meta.url), "utf8");
+   assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gilui-yomi", "sfot-vheker"\]\)/);
+-  assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "private"/);
++  assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "intake"/);
+   assert.match(ingest, /status: channelStatus\(src\.channel\),/);
+   assert.doesNotMatch(ingest, /pinned_until|waChannelPolicy|live_from|pin_writers/);
+   assert.equal(existsSync(new URL("../supabase/functions/_shared/waChannelPolicy.js", import.meta.url)), false);
+diff --git a/test/wa-channel-world-2029-contract.test.mjs b/test/wa-channel-world-2029-contract.test.mjs
+index ac62237b8d..7dac12f927 100644
+--- a/test/wa-channel-world-2029-contract.test.mjs
++++ b/test/wa-channel-world-2029-contract.test.mjs
+@@ -14,14 +14,14 @@ assert.equal(syntax.status, 0, syntax.stderr || syntax.stdout || "wa-channel-ing
+ // Or-Geula stays story/live; heavy research channels become private source ingress.
+ assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gilui-yomi", "sfot-vheker"\]\)/);
+ assert.match(ingest, /STORY_LIVE_CHANNELS = new Set\(\["or-geula"\]\)/);
+-assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "private"/);
++assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "intake"/);
+ assert.match(ingest, /status: channelStatus\(src\.channel\)/);
+ assert.match(ingest, /waAdmin\("getStateInstance", \{\}, "GET"\)/);
+ assert.match(ingest, /providerState !== "authorized"/);
+ assert.match(ingest, /error: "green_not_authorized"/);
+ assert.match(ingest, /status: 503/);
+ assert.match(ingest, /storage\.from\("submission-inbox"\)\.upload/);
+-assert.match(ingest, /channelStatus\(src\.channel\) === "private"/);
++assert.match(ingest, /channelStatus\(src\.channel\) !== "live"/);
+ assert.match(ingest, /return \`storage-object:\$\{up\.data\.id\}\`/);
+ assert.match(ingest, /function normalizeProviderMediaUrl/);
+ assert.match(ingest, /candidate = `https:\/\/\$\{v\}`/);
+diff --git a/test/wapito-newsletter-ingest-337.test.mjs b/test/wapito-newsletter-ingest-337.test.mjs
+index 9cde478be5..9f827c7fb6 100644
+--- a/test/wapito-newsletter-ingest-337.test.mjs
++++ b/test/wapito-newsletter-ingest-337.test.mjs
+@@ -270,8 +270,8 @@ test('ingestWapitoSource honors the poll interval (3 hours) and force', async ()
+ test('a channel that is not designated public stays private (fail-closed default); public display is the only status difference', async () => {
+   const sb = fakeSb({ sources: [source({ channel: 'some-other-channel' })] });
+   const sum = await runWapitoSources({ sb, nowSec: NOW, env, fetchImpl: okFetch([msg('P1', 'a')]) });
+-  assert.equal(sum.ingested, 1); assert.equal(sb.db.updates[0].status, 'private');
+-  assert.equal(wapitoRowStatus('reality-code'), 'live'); assert.equal(wapitoRowStatus('anything'), 'private'); assert.equal(wapitoRowStatus(''), 'private'); assert.equal(wapitoRowStatus(undefined), 'private');
++  assert.equal(sum.ingested, 1); assert.equal(sb.db.updates[0].status, 'intake');
++  assert.equal(wapitoRowStatus('reality-code'), 'live'); assert.equal(wapitoRowStatus('anything'), 'intake'); assert.equal(wapitoRowStatus(''), 'intake'); assert.equal(wapitoRowStatus(undefined), 'intake');
+   assert.deepEqual([...WAPITO_PUBLIC_CHANNELS], ['reality-code']);
+ });
+ 
