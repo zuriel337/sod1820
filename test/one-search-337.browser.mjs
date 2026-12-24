@@ -10,12 +10,17 @@ import { siteAction } from '../scripts/lib/pageActions2029.mjs';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright');
 let fixture, browser, closed = [], errors = [];
 const FLAGS = ['lock_world', 'lock_number', 'lock_gematria', 'lock_books', 'lock_els', 'lock_heichal'];
+const PICTURE = (n) => `10000000-0000-4000-8000-${String(n).padStart(12, '0')}`, GALLERY = { id: PICTURE(90), wp_gallery_id: 105, name: 'זרם לדוגמה' };
+const pictures = Array.from({ length: 4 }, (_, n) => ({ id: PICTURE(n + 1), gallery_id: GALLERY.id, wp_gallery_id: 105, ordering: n, published: 1, min_tier: 0, curator_hidden: false, source: 'update',
+  image_url: `https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/fixture/${n}.png`, image_type: 'gematria', primary_value: 456, all_values: [456], name: 'תמונה לדוגמה', description: 'כיתוב לדוגמה', stream_at: '2026-12-01T10:00:00Z', created_at: '2026-12-01T10:00:00Z' }));
 const post = (id, title) => ({ id, slug: `one-search-${id}`, title, author: 'כותב לדוגמה', tags: [], published: true, status: 'published', created_at: '2026-12-01T00:00:00Z' });
 before(async () => {
   fixture = await startFixture({ supabase: ({ url }) => {
     if (url.pathname.endsWith('/site_flags')) return { body: FLAGS.map((key) => ({ key, enabled: closed.includes(key), mode: 'all', message: null })) };
     if (url.pathname.endsWith('/topic_cards_public')) return { body: [{ id: 'a0000000-0000-4000-8000-000000000001', slug: 'one-search-topic', title: 'נושא על היכל ומשיח 358', subtitle: 'נושא לדוגמה' }] };
     if (/\/(?:posts|public_posts\w*)$/.test(url.pathname) && url.searchParams.has('title')) return { body: [post(901, 'היכל 358 ומשיח בפוסט לדוגמה')] };
+    if (url.pathname.endsWith('/gallery_images')) return { body: pictures };
+    if (url.pathname.endsWith('/galleries')) return { body: [GALLERY] };
     return null;
   } });
   browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_PATH || undefined, args: fixture.chromiumArgs, env: fixture.browserEnv });
@@ -87,6 +92,44 @@ for (const width of [390, 1440]) test(`${width}: one word, one answer in the hea
   await page.waitForURL('**/number/358');
   await context.close();
   assert.deepEqual(errors, []);
+});
+
+for (const width of [390, 1440]) test(`${width}: the book stands on the Home after the stream, keeps its place, loads when it comes near and leads into the book`, async () => {
+  closed = [];
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width, height: width < 800 ? 844 : 900 }, locale: 'he-IL' });
+  const page = await context.newPage(), asked = [];
+  page.on('request', (request) => { if (/\/(?:HomeBookPromo|leaf-1[67]-|cover-)/i.test(request.url())) asked.push(request.url()); });
+  page.on('pageerror', (error) => errors.push(`book: ${error.message}`));
+  await page.goto(fixture.origin + '/', { waitUntil: 'domcontentloaded' });
+  const row = page.locator('#ahavat-torah'), below = () => page.locator('.seek337').evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY));
+  await row.waitFor({ state: 'attached', timeout: 20000 }); await page.waitForTimeout(1500);
+  assert.deepEqual(asked, [], 'the first screen pays nothing for the book');
+  assert.ok(await page.evaluate(() => ['#arrivals', '#ahavat-torah', '.seek337'].map((s) => document.querySelector(s).getBoundingClientRect().top).every((top, i, all) => !i || top > all[i - 1])), 'stream, book, search');
+  const top = () => row.evaluate((el) => Math.round(el.getBoundingClientRect().top + scrollY)), first = await top();
+  await page.locator('#arrivals').scrollIntoViewIfNeeded(); await page.locator('#reality-stream .r29-picture').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(800);
+  assert.ok(Math.abs(await top() - first) <= 2, `the pictures of the stream do not push the book: ${first} → ${await top()}`);
+  await row.evaluate((el) => scrollTo(0, el.getBoundingClientRect().top + scrollY - innerHeight - 340)); await page.waitForTimeout(300);
+  const held = await below(); await row.scrollIntoViewIfNeeded();
+  await row.locator('h2').waitFor({ timeout: 20000 });
+  assert.ok(asked.length > 0);
+  assert.ok(Math.abs(await below() - held) <= 2, `the search below keeps its place: ${held} → ${await below()}`);
+  const box = await row.locator('.hbp').boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width, JSON.stringify(box));
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  await row.getByRole('button', { name: 'המגדל' }).click();
+  await row.getByRole('group', { name: 'חמישה חומשי תורה' }).getByRole('button', { name: /בראשית/ }).click();
+  await row.locator('.hbp-words strong').filter({ hasText: 'בראשית' }).waitFor();
+  assert.equal(await row.getByRole('link', { name: 'לכל הספרייה' }).getAttribute('href'), '/books');
+  await row.getByRole('link', { name: 'להיכנס לספר' }).click();
+  await page.waitForURL('**/book/ahavat-torah');
+  await context.close(); assert.deepEqual(errors, []);
+});
+
+test('while the Books are closed the Home does not show the book', async () => {
+  closed = ['lock_books'];
+  const { context, page } = await open(390, '/');
+  await page.locator('#arrivals').waitFor({ state: 'attached' });
+  await page.waitForFunction(() => !document.querySelector('#ahavat-torah'), null, { timeout: 15000 });
+  await context.close(); closed = [];
 });
 
 test('an area its owner closed is offered in none of the three', async () => {

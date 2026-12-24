@@ -10,6 +10,7 @@ import { use2029Shell } from "./Sod2029Shell.jsx";
 import WatchButton from "../WatchButton.jsx";
 import BellGlyph from "../BellGlyph.jsx";
 import { useAuth } from "../../lib/AuthContext.jsx";
+import { useFeatureState } from "../../lib/featureState.js";
 import { postFollowLocked } from "../../lib/research/postFollowOpenStore2029.js";
 import SeriesBell2029 from "./SeriesBell2029.jsx";
 import HomeSearch2029 from "./HomeSearch2029.jsx";
@@ -552,10 +553,11 @@ export default function HomeLiving2029({
       if (idle !== undefined) window.cancelIdleCallback(idle);
     };
   }, [onOpeningReady]);
+  const books = useFeatureState("lock_books", { requireFlag: true });
   const [featuredRef, featuredNear] = useAdmitted(showSections && Boolean(featured));
   useEffect(() => { if (featuredNear) onFeaturedNear?.(true); }, [featuredNear, onFeaturedNear]);
   if (gateHome) return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
-    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec)}
+    {shortFront337(mapItems, front337, latestUpdates, continuity, onNavigate, showSections, worldOpen, category337, target337, orGeulaOpen, primarySpec, !books.loading && books.allowed)}
   </div>;
   return <div className="hl29 r29" ref={rootRef} lang={T.lang} dir={T.dir} data-experience-capability="home-living">
     <Opening lead={mapItems[0] || null} midrashOpen={midrashOpen} journeyLocked={journeyLocked} worldOpen={worldOpen} corePublic={corePublic} onNavigate={onNavigate} />
@@ -588,7 +590,7 @@ export default function HomeLiving2029({
 
 import * as L from 'react/jsx-runtime';
 const HomeStories337 = lazy(() => import("./HomeOrGeulaStories2029.jsx").then(m => ({default:m.ChatStories2029})));
-function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec) {
+function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen, category, target, orGeulaOpen, spec, booksOpen) {
   const h = L.jsx, many = L.jsxs;
   const icon = (path,box='0 0 24 24') => h('svg', {viewBox:box, 'aria-hidden':true, fill:'none', stroke:'currentColor',strokeWidth:1.5,strokeLinecap:'round',strokeLinejoin:'round',children:h('path',{d:path})});
   const gate = (href,label,path) => many(Link,{to:href, children:[icon(path),label]});
@@ -613,6 +615,8 @@ function shortFront337(series, feed, updates, resume, navigate, ready, worldOpen
   ]})});
   return many(L.Fragment,{children:[opening, document.documentElement.dataset.palace337 ? h(PalaceReview337,{}) : null, resume,
    worldOpen&&h(Near337,{id:'arrivals',force:!!target,children:h(River337,{compact337:true,targetImageId:target})}),
+   // ZURIEL 24.12.2026: the book stands on the Home, after the reality stream, only while the Books are open; its scene loads when the row comes near.
+   booksOpen&&h(Near337,{id:'ahavat-torah',force:location.hash==='#ahavat-torah',children:h(BookPromo337,{})}),
    // ZURIEL 24.12.2026: the search does not lead the Home. It waits below the open rooms, the Hall's gates and the reality stream, whole as it was.
    h('div',{className:'seek337',children:h(HomeSearch2029,{onNavigate:navigate})}),
    updates,
@@ -659,6 +663,7 @@ function PalaceReview337() {
 
 const River337=lazy(()=>import('../research/RealityRiver2029.jsx'));
 const Five337=lazy(()=>import('./DimensionFiveRow2029.jsx'));
+const BookPromo337=lazy(()=>import('../books2029/royal/promo/HomeBookPromo2029.jsx'));
 function Near337({id,force,children}){
  const ref=React.useRef(null),[near,set]=React.useState(!!force);
  React.useEffect(()=>{
