@@ -119,7 +119,7 @@ export const PAGE_ACTIONS = Object.freeze([
   // the entrance of the hall and its rooms
   hall('hall.search', '', 'חיפוש בהיכל'),
   hall('hall.wing', '{wing}', '{wing}', many),
-  hall('hall.journey', 'המסע שלי', 'המסע שלי', { opens: 'panel' }),
+  hall('hall.journey', 'האזור האישי', 'האזור האישי', { opens: 'panel' }),
   hall('hall.home', 'דף הבית', 'דף הבית', { opens: 'page' }),
   hall('hall.workspace', 'סביבת המחקר', 'סביבת המחקר', closed),
   hall('hall.crumb', 'היכל המחקר', 'היכל המחקר', { page: '/heichal?wing=labs' }),

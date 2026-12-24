@@ -26,7 +26,7 @@ const Mark = ({ state }) => <i className="mt-mark" data-state={state} aria-hidde
 function Lab({ method, q, put, start, torah, own, setOwn }) {
   const id = q.t || "torah", { text, failed } = useText(id, own), mine = id === "own" && <label className="mt-own"><span>הדביקו טקסט בעברית, ושורה ריקה בין קטע לקטע. הוא נשאר אצלכם, ולא נשלח ולא נשמר.</span><textarea dir="rtl" rows={5} value={own} onChange={e => setOwn(e.target.value.slice(0, 60000))} /></label>, second = useText(method.id === "compare" ? q.t2 || id : null, own);
   return <>
-    <div className="mt-try"><div><span>כמו בספר</span>{method.book.map(([title, p]) => <button type="button" key={title} onClick={() => start(p)}>{title}</button>)}</div><div><span>דוגמאות חדשות</span>{method.fresh.map(([title, p]) => <button type="button" key={title} onClick={() => start(p)}>{title}</button>)}</div></div>
+    <div className="mt-try"><div><span>כמו בספר</span>{method.book.map(([title, p]) => <button type="button" className="r29-btn is-quiet" key={title} onClick={() => start(p)}>{title}</button>)}</div><div><span>דוגמאות חדשות</span>{method.fresh.map(([title, p]) => <button type="button" className="r29-btn is-quiet" key={title} onClick={() => start(p)}>{title}</button>)}</div></div>
     {mine}{failed ? <p>הטקסט לא נטען. בחרו אותו שוב.</p> : id === "own" && !text ? <div className="mt-inputs"><TextChoice value="own" set={t => put({ t, s: "", x: "", b: "", t2: "", s2: "", refs: "" })} /></div> : text ? <Run key={method.id} {...{ method, text, other: second.text, q, put, torah }} /> : <Waiting what={id} />}
   </>;
 }
@@ -39,7 +39,7 @@ function Run({ method, text, other, q, put, torah }) {
     <div className="mt-out" aria-live="polite">{run && <p className="mt-big" data-long={String(run.big || "").length > 9 || undefined}><b>{run.n !== undefined ? M.fmt(run.n) : run.big}</b><span>{run.what}</span></p>}
       {run && <p className="mt-verdict" data-strength={run.strength}>{run.check}</p>}{body}{run && <p className="mt-not"><b>לזכור: </b>{run.not}</p>}</div>
     {run && <><Uses key={method.id} {...{ method, run, text, scope, q, line, torah }} />
-      <div className="mt-trace"><h2>לשחזור</h2><p>{line.replace(/יהוה/g, "ידו״ד")}</p><div><button type="button" onClick={copy}>העתק</button><span role="status">{said}</span></div></div></>}
+      <div className="mt-trace"><h2>לשחזור</h2><p>{line.replace(/יהוה/g, "ידו״ד")}</p><div><button type="button" className="r29-btn is-quiet" onClick={copy}>העתק</button><span role="status">{said}</span></div></div></>}
   </>;
 }
 const Study = ({ method }) => { const tests = EXPERIMENTS.rows.filter(r => r.method === method.id), card = CARDS.find(c => c.key.endsWith(`:${method.id}`)); return <section className="mt-study" aria-labelledby="mt-study"><h2 id="mt-study">כרטיס השיטה</h2>
@@ -60,7 +60,7 @@ export default function MethodsLab2029({ extra = [] }) {
   // Coming back lands on the exact line. The texts of a view arrive a moment later, so the place waits until the page is long enough.
   useEffect(() => { const top = LEFT.at.get(search); if (!top || (kind !== "POP" && !state?.returned)) return undefined; const began = Date.now(); let frame; const land = () => { if (!sheet.current) return; if (document.documentElement.scrollHeight - window.innerHeight >= top) window.scrollTo({ top, behavior: "instant" }); else if (Date.now() - began < 6000) frame = requestAnimationFrame(land); }; land(); return () => cancelAnimationFrame(frame); }, []); // eslint-disable-line
   useEffect(() => { const on = () => { if (sheet.current) LEFT.at.set(search, window.scrollY); }; window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, [search]);
-  return <JourneyDesk.Provider value={desk}><section className="hm mt" dir="rtl" data-light={light} style={royalRoomVars(resolve2029Palette(light))} aria-labelledby="hm-name"><header className="hm-top"><nav aria-label="הדרך לכאן"><Link to="/heichal">היכל המחקר</Link><span aria-hidden="true">/</span><Link to="/heichal?wing=labs">מעבדות המחקר</Link></nav><h1 id="hm-name">שיטות המחקר</h1>{view !== "walk" && <p>16 דרכים לשאול את הטקסט, מתוך ״אהבת תורה״. מעבדה פרטית.</p>}</header>
+  return <JourneyDesk.Provider value={desk}><section className="hm mt" dir="rtl" data-light={light} style={royalRoomVars(resolve2029Palette(light))} aria-labelledby="hm-name"><header className="hm-top"><nav aria-label="הדרך לכאן"><Link to="/heichal">היכל המחקר</Link><span aria-hidden="true">/</span><Link to="/heichal?wing=labs">מעבדות המחקר</Link></nav><h1 id="hm-name">מעבדת הגילוי</h1>{view !== "walk" && <p>נותנים נושא, ושואלים עליו ב־16 שיטות מתוך ״אהבת תורה״. מעבדה פרטית.</p>}</header>
     <div className="hm-sheet" data-view={view} ref={sheet}>
       {view === "walk" && <Entrance search={search} open={open} light={light} />}
       <nav className="mu-tabs pa-tabs" aria-label="חלקי המעבדה">{views.map(([id, title]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => go(to("methods", `v=${id}`))}>{title}</button>)}</nav>
@@ -68,7 +68,7 @@ export default function MethodsLab2029({ extra = [] }) {
       {view === "palace" && <Palace q={Object.fromEntries(new URLSearchParams(search))} put={board} open={open} light={light} />}
       {view === "findings" && <Findings />}
       {extra.filter(x => x.id === view).map(({ id, View }) => <View key={id} q={q} open={open} put={(r, n) => go(to("methods", `v=${id}&r=${r}${n ? `&n=${n}` : ""}`), { replace: true, preventScrollReset: true })} />)}
-      {view === "cards" && <><nav className="mt-methods" aria-label="השיטות"><p>בחרו שיטה, תנו לה נושא, וראו מה יוצא ומה היה יוצא סתם כך.</p>{GROUPS.map(([name, ids]) => <div key={name}><h2>{name}</h2><div>{ids.map(id => { const m = METHODS.find(x => x.id === id); return <button key={id} type="button" aria-pressed={id === method.id} title={m.ask} onClick={() => { jump.current = true; write({ m: id, ...first(m) }); }}><Mark state={m.state} />{m.title}<span className="mt-hide">, {STATES[m.state]}</span></button>; })}</div></div>)}
+      {view === "cards" && <><nav className="mt-methods" aria-label="השיטות"><p>בחרו שיטה, תנו לה נושא, וראו מה יוצא ומה היה יוצא סתם כך.</p>{GROUPS.map(([name, ids]) => <div key={name}><h2>{name}</h2><div>{ids.map(id => { const m = METHODS.find(x => x.id === id); return <button key={id} type="button" className="r29-btn is-quiet" aria-pressed={id === method.id} title={m.ask} onClick={() => { jump.current = true; write({ m: id, ...first(m) }); }}><Mark state={m.state} />{m.title}<span className="mt-hide">, {STATES[m.state]}</span></button>; })}</div></div>)}
         <ul className="mt-key">{Object.entries(STATES).map(([k, t]) => <li key={k}><Mark state={k} />{t}</li>)}</ul></nav>
       <section className="mt-lab" aria-labelledby="mt-name" ref={lab}><h2 id="mt-name">{method.title}</h2><p className="mt-ask">{method.ask}</p>
         <Lab {...{ method, q, put, start, torah, own, setOwn }} /></section>

@@ -11,9 +11,9 @@ import { setThemePreset, useThemePreset } from "../../src/lib/themePreset2029.js
 import { isAhavatEntrance } from "../../src/data/ahavatParts2029.js";
 
 const AhavatEntrance = lazy(() => import("../../src/pages/AhavatEntrance2029Page.jsx")), Books = lazy(() => import("../../src/pages/RoyalBooks2029Page.jsx")), Stages = lazy(() => import("./stages/Stages.jsx")), SiteMap = lazy(() => import("../../src/pages/PublicServices2029Page.jsx"));
-const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx")), HallRoom = lazy(() => import("./hall/HallRoom.jsx"));
+const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx")), HallRoom = lazy(() => import("./hall/HallRoom.jsx")), HomeRoom = lazy(() => import("./hall/HallRoom.jsx").then(m => ({ default: m.HomeRoom })));
 const STUDIES = { "books-royal-walk": Walk, "books-royal-models": Models, "books-royal-index": Index, "books-royal-gates": Gates, "books-royal-world": World };
-const home = window.location.pathname, FIRST = "/heichal?lab=methods";
+const home = window.location.pathname, FIRST = "/heichal";
 // The review runs the site's own addresses. A file has one address of its own, so the address of the site travels in `?at=`: /book/ahavat-torah/noach
 // is …/index.html?at=/book/ahavat-torah/noach. A study of the workshop keeps its `?surface=`. A frame that refuses history writes keeps a list in memory.
 const outer = path => (path.startsWith(home) ? path : `${home}?at=${encodeURIComponent(path)}`);
@@ -58,9 +58,8 @@ function Rooms() {
   lamp(light);
   if (old) return null;
   if (Study) return <Suspense fallback={null}><Study {...{ light, setLight: setThemePreset, search }} /></Suspense>;
-  return <><Suspense fallback={null}><Routes><Route path="/heichal" element={<HallRoom />} /><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
-    {!study.current && /^\/books?(\/ahavat-torah)?$/.test(pathname) && <Link className="rw-back" to="/heichal?lab=methods"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7H19M5 12H19M5 17H13" /></svg>שיטות המחקר</Link>}
-    {!study.current && pathname === "/heichal" && !search.includes("lab=") && <Link className="rw-back" to="/books"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5H11V19H5ZM13 5H19V19H13Z" /></svg>הספרים</Link>}
+  return <><Suspense fallback={null}><Routes><Route path="/" element={<HomeRoom />} /><Route path="/heichal" element={<HallRoom />} /><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
+    {!study.current && /^\/books?(\/ahavat-torah)?$/.test(pathname) && <Link className="rw-back" to="/heichal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7H19M5 12H19M5 17H13" /></svg>היכל המחקר</Link>}
     {study.current && <Link className="rw-back" to={`${home}${study.current}`} state={{ returned: true }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>חזרה אל {HERE[surfaceOf(study.current)]}</Link>}</>;
 }
 createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><SiteRouter><ResearchProvider><Rooms /></ResearchProvider></SiteRouter></AuthProvider></StrictMode>);

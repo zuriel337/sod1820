@@ -1,0 +1,55 @@
+// ZURIEL 24.12.2026: the Hall shows only tools that work, each one explains what can be done in it, and one state decides for the Hall, for its branch
+// in the menu, for the gates on the home page, for the site search and for the site map ("בהכנה").
+import assert from "node:assert/strict";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { build } from "esbuild";
+import { ALL_PRODUCT_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
+import { projectProducts } from "../src/lib/productLifecycle2029.js";
+import { siteLinkById } from "../supabase/functions/_shared/siteLinkRegistry.js";
+
+const root = fileURLToPath(new URL("..", import.meta.url)), read = path => readFileSync(join(root, path), "utf8");
+const load = async env => {
+  const out = await build({ stdin: { resolveDir: root, loader: "js", contents: `export * from "./src/components/heichal/royal20/destinations.js"; export { wings, allRooms } from "./src/components/heichal/royal20/map.js"; export { HALL_ROOMS } from "./src/data/hallRegistrations2029.js";` },
+    bundle: true, write: false, format: "esm", platform: "node", define: { "import.meta.env": JSON.stringify(env), __SOD_2029_BUILD__: "true", __SOD_PUBLIC_READING_PRODUCTION_ARTIFACT__: "true" } });
+  const file = join(mkdtempSync(join(tmpdir(), "hall-tools-")), "hall.mjs"); writeFileSync(file, out.outputFiles[0].text); return import(pathToFileURL(file).href);
+};
+const hall = await load({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101" }), ids = open => open.map(wing => [wing.id, wing.items.map(room => room.id)]);
+const closed = { enabled: true, mode: "all", message: null, updated_at: "2027-01-05T00:00:00Z" };
+
+test("only the tools that work are shown, and every room of the Hall keeps its content and its state", () => {
+  assert.deepEqual(ids(hall.openWings()), [["labs", ["gematria", "gatam", "cross", "math", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]]]);
+  assert.equal(hall.allRooms.length, 22, "a room that is not shown was deleted instead of kept");
+  for (const room of hall.allRooms) assert.ok(hall.HALL_ROOMS[room.id] && room.title && room.summary && room.parts.length, room.id);
+});
+test("every shown tool says what is done in it and has a way in", () => {
+  for (const room of hall.openWings().flatMap(wing => wing.items)) {
+    assert.ok(room.summary.length > 25 && room.parts.length >= 2, room.id);
+    assert.ok(hall.roomLive(room)?.to || (room.cta && (hall.labOpen(room.id) || room.action === "journey")), room.id);
+    assert.doesNotMatch([room.summary, ...room.parts, room.note].join(" "), /בתכנון|בבנייה|בקרוב|אינם פעילים/, room.id);
+  }
+});
+test("one change, whole site: closing the cipher or the library takes its room out of every place, and the state of the book decides for its room", () => {
+  const has = (flags, id) => [hall.openWings(flags).some(wing => wing.items.some(room => room.id === id)), hall.findRooms(hall.HALL_ROOMS[id].title, flags).some(room => room.id === id), hall.suggestions(hall.HALL_ROOMS[id].title, flags).some(item => item.id === `heichal-${id}`)];
+  for (const [flag, id] of [["lock_els", "cipher"], ["lock_books", "families"], ["lock_book_ahavat_torah", "ahavat"]]) {
+    assert.deepEqual(has(null, id), [true, true, true], id); assert.deepEqual(has({ [flag]: closed }, id), [false, false, false], id);
+  }
+});
+test("a tool in preparation is told on the site map and has one record; a room that is another product adds none", () => {
+  const seen = projectProducts(ALL_PRODUCT_REGISTRATIONS, {}, siteLinkById), under = seen.shelves["product:heichal"];
+  assert.deepEqual(under.filter(item => !item.open && item.id.startsWith("product:hall:")).map(item => item.id.slice(13)), ["journeys", "mirrors", "builder", "automatic", "intelligence", "atlas", "treasury", "library", "life", "return"]);
+  for (const [id, room] of Object.entries(hall.HALL_ROOMS)) assert.equal(ALL_PRODUCT_REGISTRATIONS.filter(item => item.surfaceId === (room.follows || `product:hall:${id}`)).length, 1, id);
+  for (const item of under) assert.equal(item.open, item.id.startsWith("product:hall:") ? hall.roomOpen(item.id.slice(13)) : item.open, item.id);
+});
+test("the Hall, its branch in the menu and the home gates read the same open rooms, and none of them keeps a status or a list", () => {
+  for (const file of ["Hall.jsx", "Tree.jsx"]) { const text = read(`src/components/heichal/royal20/${file}`); assert.match(text, /openWings\((useLiveLocks\(\)|locks)\)/, file); assert.doesNotMatch(text, /זמין|בבנייה|בקרוב|wings\.map\(/, file); }
+  assert.match(read("src/components/experience2029/useSiteSearch2029.js"), /suggestions\(term, locks\)/);
+});
+test("the private laboratory of discovery is in no product build", async () => {
+  assert.ok(!hall.allRooms.some(room => room.id === "methods"));
+  const review = await load({ VITE_ROYAL_METHODS_LAB: "owner-only", VITE_BOOK_PUBLICATION_REVIEW_PREVIEW: "true" });
+  assert.equal(review.openWings()[0].items[0].id, "methods");
+});

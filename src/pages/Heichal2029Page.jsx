@@ -457,7 +457,7 @@ import foundation from "../components/experience2029/royal2029.css?inline";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Hall20 from "../components/heichal/royal20/Hall.jsx";
 import {allRooms as rooms20} from "../components/heichal/royal20/map.js";
-import {activityFor,labOpen,roomHref,hallBase,wingHref} from "../components/heichal/royal20/destinations.js";
+import {activityFor,labOpen,roomHref,hallBase,wingHref,wingOf} from "../components/heichal/royal20/destinations.js";
 // The same private switch as textMethods2029/gate.js, written in place: only this form leaves the files of the laboratory out of the product.
 const MethodsLab = import.meta.env.VITE_ROYAL_METHODS_LAB === "owner-only" && import.meta.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW === "true" ? React.lazy(() => import("../components/heichal/methods/MethodsLab2029.jsx")) : null;
 export function RoyalHeichalPreview({canonical=false}) {
@@ -604,7 +604,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
     {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
     <div className="r29-btn-group">
-      {(!origin||v20) && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={v20?(id20==="sources19"?wingHref({id:"sources"},gate):roomHref({id:id20},gate)):gate}>{v20?"‹ "+(id20==="gatam"?"גת״ם":labTitle):"חזרה להיכל"}</Link>}
+      {(!origin||v20) && <Link className="r29-btn is-quiet" state={{labFrom:location.state?.labFrom,sodResearchIntent:"continue"}} to={v20?wingHref(wingOf(rooms20.find(r=>r.id===id20))||{id:"sources"},gate):gate}>חזרה להיכל</Link>}
 
       {total!=null && <button className="r29-btn" type="button" data-lab-drawer
         onClick={()=>openResult(selection,true)}>חלונית {total}</button>}

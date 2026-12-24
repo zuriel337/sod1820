@@ -1246,8 +1246,8 @@
   },
   {
    "id": "hall.journey",
-   "shown": "המסע שלי",
-   "name": "המסע שלי",
+   "shown": "האזור האישי",
+   "name": "האזור האישי",
    "textKey": "action.hall.journey",
    "owner": "src/components/heichal/royal20/Hall.jsx",
    "on": "both",
@@ -3069,12 +3069,12 @@
     "test/home-context-code-admission-2029.test.mjs",
     "test/index-review-20261118.test.mjs",
     "test/journeys-14a-db-337.test.mjs",
+    "test/journeys-station-gate-on-14a-337.test.mjs",
     "test/live-locks-337.test.mjs",
     "test/number-address-canonical-2029.test.mjs",
     "test/number-phrase-document-reads-2029.test.mjs",
     "test/old-journey-410-2029.test.mjs",
-    "test/one-search-337.test.mjs",
-    "test/public-canonical-parity-repair.test.mjs"
+    "test/one-search-337.test.mjs"
    ]
   },
   {
@@ -7964,7 +7964,12 @@
    ],
    "buttons": [
     "×",
+    "העתק",
     "חפש",
+    "חקרו",
+    "לחקור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
     "סגירה",
@@ -8076,7 +8081,12 @@
    ],
    "buttons": [
     "×",
+    "העתק",
     "חפש",
+    "חקרו",
+    "לחקור",
+    "לתחנה הבאה",
+    "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
     "סגירה",
@@ -11565,7 +11575,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 168
+   "buttonLabels": 178
   },
   "community": {
    "routes": 9,
