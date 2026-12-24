@@ -77,4 +77,4 @@
 
 `unshare -U --map-user=1000 --map-group=1000 node --test test/journeys-14a-db-337.test.mjs`
 
-מסד PostgreSQL זמני ומקומי, עם המיגרציות של המאגר. הבדיקה רצה גם ב־CI, על PostgreSQL 17.
+מסד PostgreSQL זמני ומקומי, עם המיגרציות של המאגר. הבדיקה רצה גם ב־CI (`research-sync-gate`).
