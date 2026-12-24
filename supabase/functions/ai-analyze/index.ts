@@ -13,7 +13,7 @@ import { readElsRazielReadingContext, elsRazielReadingText } from "../_shared/el
 import { verifyFunctionalPreviewIdentity } from "../_shared/functionalPreviewIdentity.js";
 import { NAME_DOMAINS, NAME_READING_CONTRACT, NAME_READING_FLAG, NAME_READING_MAX_MODEL_CALLS, parseNameReadingRequest, loadNameReadingEvidence, formatNameReadingFacts, nameReadingAllowances, publicNameReadingEvidence, nameReadingViolations, nameReadingLabels, nameContentRetryInstruction, NAME_READING_QUOTA, NAME_READING_QUOTA_MESSAGES, nameReadingBudgetKey, nameReadingDailyLimit } from "../_shared/nameReading.js";
 import { readPersonalMemoryPolicy, gatePersonalContext, PERSONAL_MEMORY_CLOSED } from "../_shared/personalMemoryPolicy.js";
-import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences } from "../_shared/numberReading.js";
+import { NUMBER_READING_CONTRACT, NUMBER_READING_FLAG, NUMBER_READING_QUOTA, NUMBER_READING_MESSAGES, numberReadingBudgetKey, numberReadingDailyLimit, numberReadingEngine, numberReadingIsDeep, numberReadingMaxTokens, parseNumberReadingRequest, completeSentences, cleanNumberReading, numberContextFacts, NUMBER_READING_STYLE, NUMBER_READING_RETRY } from "../_shared/numberReading.js";
 // ai-analyze — ניתוח AI גנרי. fast=true → Haiku (מהיר, לכלים אינטראקטיביים); אחרת Sonnet (עומק).
 // יושר: מפרש רק עובדות שסופקו, לא מחשב גימטריה, מפריד עובדה מפרשנות, בלי נבואות.
 //
@@ -1174,6 +1174,17 @@ async function fetchMetatronContext(subject: string, ask: string, channel: strin
     if (r.ok) return await r.json();
   } catch { /* fail-open */ }
   return null;
+}
+// The live count of the number page's own list (getValuePhrasesPage: verified, published, regular method). A failed read is null: no count is stated at all.
+async function publishedPhraseCount(root: number): Promise<number | null> {
+  if (!SB_URL || !SB_SVC) return null;
+  try {
+    const r = await fetch(`${SB_URL}/rest/v1/gematria_words?select=id&ragil=eq.${root}&is_verified=eq.true&is_published=eq.true&limit=1`,
+      { headers: { ...svcHeaders(), Prefer: "count=exact" }, signal: AbortSignal.timeout(4000) });
+    await r.body?.cancel();
+    const total = /\/(\d+)$/.exec(r.headers.get("content-range") || "")?.[1];
+    return r.ok && total !== undefined ? Number(total) : null;
+  } catch { return null; }
 }
 // חוקי-המערכת החיים → תוספת ל-SYSTEM (מקור-אמת יחיד; לא מקודדים חוקים בקוד).
 function metatronRulesBlock(ctx: any): string {
@@ -4525,7 +4536,10 @@ Deno.serve(async (req: Request) => {
     if (kind !== "contact_triage" && !nameReq) {
       const mtxSpanId = crypto.randomUUID();
       const mtxStartedAt = new Date().toISOString();
-      const mtx = await fetchMetatronContext(subject, subject || facts.slice(0, 120), (numReq ? !numDeep : body?.fast) ? "site-analyze-fast" : "site-analyze");
+      const [mtx, phraseCount] = await Promise.all([
+        fetchMetatronContext(subject, subject || facts.slice(0, 120), (numReq ? !numDeep : body?.fast) ? "site-analyze-fast" : "site-analyze"),
+        numReq ? publishedPhraseCount(numReq.root) : null,
+      ]);
       const mtxEndedAt = new Date().toISOString();
       await recordOperationalSpan(activeTrace, {
         spanId: mtxSpanId,
@@ -4551,6 +4565,11 @@ Deno.serve(async (req: Request) => {
         sys = baseSystem + metatronRulesBlock(mtx);
         mtxFacts = metatronFactsBlock(mtx);
         mtxVersion = mtx.context_version ?? null;
+      }
+      // A number reading gets the context of its own number and the live count, and its own writing rules (ZURIEL 24.12.2026).
+      if (numReq) {
+        sys += NUMBER_READING_STYLE;
+        mtxFacts = numberContextFacts(mtx, numReq.root, phraseCount);
       }
     }
 
@@ -4636,7 +4655,15 @@ Deno.serve(async (req: Request) => {
       if (second && !second.error && !v2.length) return { ...second, usage, calls: 2, guard: attempts };
       return { error: second?.error && second.error !== "refusal" ? second.error : "content_guard", detail: v2.join(","), usage, calls: second ? 2 : 1, guard: attempts };
     };
-    const callSelectedModel = nameReq ? callNameGuarded : callModelRaw;
+    // A number reading passes one cleaning step after every model call: plain paragraphs only, and a sentence with an unsupplied number, a foreign letter or a
+    // statement about the reader is dropped whole. null → too little is left; the existing single retry runs, and a second null fails without spending a unit.
+    const callNumberClean = async (prompt: string) => {
+      const res = await callModelRaw(prompt) as any;
+      if (res.error) return res;
+      const text = cleanNumberReading(res.text, { supplied: permittedNumericTexts.join("\n"), blocked: (s: string) => !validateNumericOutput(s, permittedNumericTexts).ok });
+      return { ...res, text: text ?? "", unclean: text === null };
+    };
+    const callSelectedModel = nameReq ? callNameGuarded : numReq ? callNumberClean : callModelRaw;
 
     const modelSpanId = crypto.randomUUID();
     const modelStartedAt = new Date().toISOString();
@@ -4646,6 +4673,7 @@ Deno.serve(async (req: Request) => {
     // (that branch re-enters the model and would multiply the calls behind one quota unit).
     const firstGuard = (out.error || nameReq)
       ? { ok: true, invented: [] }
+      : numReq ? { ok: !(out as any).unclean, invented: [] }
       : validateNumericOutput(out.text || "", permittedNumericTexts);
     const modelOutcome = out.error
       ? (out.error === "refusal" || out.error === "content_guard" ? "failed_with_reason" : "provider_error")
@@ -4714,10 +4742,11 @@ Deno.serve(async (req: Request) => {
     if (!firstGuard.ok) {
       const retrySpanId = crypto.randomUUID();
       const retryStartedAt = new Date().toISOString();
-      const retryOut = await callSelectedModel(user + numericTruthRetryInstruction());
+      const retryOut = await callSelectedModel(user + (numReq ? NUMBER_READING_RETRY : numericTruthRetryInstruction()));
       const retryEndedAt = new Date().toISOString();
       const retryGuard = retryOut.error
         ? { ok: false, invented: [] }
+        : numReq ? { ok: !(retryOut as any).unclean, invented: [] }
         : validateNumericOutput(retryOut.text || "", permittedNumericTexts);
       const retryOutcome = retryOut.error
         ? (retryOut.error === "refusal" ? "failed_with_reason" : "provider_error")
@@ -4772,6 +4801,10 @@ Deno.serve(async (req: Request) => {
       finalModelSpanId = retrySpanId;
       if (!retryOut.error && retryGuard.ok) {
         finalOut = retryOut;
+      } else if (numReq) {
+        // A stock sentence is not a reading: it is not shown as one and costs the visitor nothing.
+        await finishOperationalTrace(activeTrace, "failed_with_reason", "number_reading_rules");
+        return json({ analysis: null, engine: outEngine, model, error: "truncated", reading_contract: NUMBER_READING_CONTRACT, trace_id: activeTrace?.traceId || null });
       } else {
         finalOut = { text: numericTruthFallback() };
         fallbackUsed = true;
