@@ -10,8 +10,8 @@ export default function CalculatorHallRow337(){
  const [rooms,setRooms]=useState([])
  useEffect(()=>{
   let alive=true
-  Promise.all([import('../heichal/royal20/map.js'),import('../heichal/royal20/destinations.js')]).then(([map,to])=>{
-   if(alive)setRooms(map.allRooms.filter(room=>map.openLabs.has(room.id)).map(room=>({id:room.id,title:room.title.split(' · ')[0],icon:room.icon,href:to.roomHref(room,to.hallBase(pathname))})))
+  Promise.all([import('../heichal/royal20/map.js'),import('../heichal/royal20/live.js'),import('../heichal/royal20/destinations.js')]).then(([map,open,to])=>{
+   if(alive)setRooms(map.allRooms.filter(room=>open.openLabs.has(room.id)).map(room=>({id:room.id,title:room.title.split(' · ')[0],icon:room.icon,href:to.roomHref(room,to.hallBase(pathname))})))
   }).catch(()=>{/* the calculator works without the row */})
   return ()=>{alive=false}
  },[pathname])
