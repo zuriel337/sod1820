@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import JourneysApp2029 from "../JourneysApp2029.jsx";
 import { createLocalJourneyStore } from "../../../lib/journeys2029/journeyStore2029.js";
 import { createJourneyEngine } from "../../../lib/journeys2029/journeyEngine2029.js";
-import { FLAGSHIP_1237, flagship1237Stations } from "../../../lib/journeys2029/journey1237Draft2029.js";
 import { createPreviewSources } from "./previewSources2029.js";
 import "./preview.css";
 
@@ -18,12 +17,8 @@ const store = createLocalJourneyStore({ storage: deviceStorage() });
 const sources = createPreviewSources();
 const engine = createJourneyEngine(sources);
 
-async function seed() {
-  const list = await store.list();
-  if (list.items.length) return;
-  const j = await store.create({ title: FLAGSHIP_1237.title, kind: "research", house: FLAGSHIP_1237.house, stations: flagship1237Stations() });
-  if (j.ok) await store.publish(j.path_id, j.revision_no, { title: FLAGSHIP_1237.title, summary: FLAGSHIP_1237.summary, library: true });
-}
+// Nothing is seeded into the members' library: the 1237 journey is the owner's and stands on the royal shelf (previewSources2029).
+async function seed() {}
 
 // The route lives in the page (the frame passes only a plain #name to the address bar); the browser's Back still works where history is allowed.
 const pathFromState = () => (typeof history.state?.j29 === "string" ? history.state.j29 : "/journeys");

@@ -4,6 +4,8 @@
 // letter tables (src/lib/gematria.js). The product reads the canonical engine (fn_method_profile) instead; the preview
 // says so on screen.
 import { METHODS, normalizeForCalc } from "../../../lib/gematria.js";
+import { buildTopicMaterial } from "../../../lib/journeys2029/journeyWorld2029.js";
+import { FLAGSHIP_1237, flagship1237Stations } from "../../../lib/journeys2029/journey1237Draft2029.js";
 
 const PROFILE_METHODS = ["רגיל", "מילוי", "מסתתר", "קדמי", "ריבוע", "גדול", "סידורי", "אתבש", "אלבם"];
 const LABEL = { קדמי: "משולש" };
@@ -43,5 +45,26 @@ export function createPreviewSources() {
         media: (MEDIA[value] || []).map(([id, date, title]) => ({ id, date, title, kind: "image" })), posts: [] };
     },
     async media(id) { return IMAGES[id] || null; },
+    // The topic picker over the snapshot's topics (the product reads fetchTopicCardList, strongest first).
+    async topics({ query = "", limit = 24, offset = 0 } = {}) {
+      const all = Object.entries(TOPICS).flatMap(([n, list]) => list.map(([slug, title]) => ({ slug, title, highlight: [Number(n)], numbers: [Number(n)], approvedAt: null })));
+      const q = String(query || "").trim();
+      const hit = q ? all.filter((t) => t.title.includes(q) || String(t.highlight[0]) === q) : all;
+      return { total: hit.length, hasMore: offset + limit < hit.length, items: hit.slice(offset, offset + limit) };
+    },
+    // The same grouping the product uses (buildTopicMaterial), over the snapshot: gematria, pictures and related topics.
+    async topicMaterial({ number = null, topic = null } = {}) {
+      const root = Number.isSafeInteger(number) ? number : (topic?.highlight?.[0] ?? topic?.numbers?.[0] ?? null);
+      if (root == null) return buildTopicMaterial({ topic });
+      const phrases = (await this.lookup(root)).map((r) => ({ ...r, value: root }));
+      const world = { media: (MEDIA[root] || []).map(([id, date, title]) => ({ id, title, createdAt: date })),
+        topics: (TOPICS[root] || []).map(([slug, title]) => ({ slug, title, href: `/topic/${slug}` })) };
+      return buildTopicMaterial({ topic, root, world, phrases });
+    },
+    // The royal shelf: the 1237 journey is the owner's, still in preparation (its order is set after the World's research).
+    async royalJourneys() {
+      return { items: [{ slug: "1237", title: FLAGSHIP_1237.title, summary: FLAGSHIP_1237.summary, house: FLAGSHIP_1237.house, status: "draft",
+        href: null, stations: flagship1237Stations() }] };
+    },
   };
 }

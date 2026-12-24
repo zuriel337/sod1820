@@ -353,3 +353,46 @@ test("living World: public ciphers by number, shared time marks, events from the
   assert.ok(open.some((s) => s.entity_type === "cipher" && s.href === "/codes/mashiach-1820"));
   assert.ok(suggestExtensions({ stations: shut, material: mat }).some((m) => m.gated), "suggested, marked as gated");
 });
+
+// ---- official journeys apart from members' journeys; the Grove from the living World (24.12, evening)
+test("a royal journey is continued, never edited: its own id, its own shelf, nothing of it in the members' studio", async () => {
+  const { royalContinueId, parseRoyalContinueId } = await import("../src/lib/journeys2029/journeyModel2029.js");
+  const id = royalContinueId("מסע-1237", "st-1237-turn");
+  assert.deepEqual(parseRoyalContinueId(id), { slug: "מסע-1237", stationKey: "st-1237-turn" });
+  assert.equal(parseRoyalContinueId("new"), null);
+  assert.equal(parseRoyalContinueId("6f1c0c5e-0000-4000-8000-000000000000"), null);
+
+  const { createSiteJourneySources } = await import("../src/lib/journeys2029/journeySources2029.js");
+  assert.deepEqual(await createSiteJourneySources({}).royalJourneys(), { items: [] }, "without the owner's reader the shelf is not shown");
+  const shelf = await createSiteJourneySources({ royal: async () => ({ items: [{ slug: "1237", title: "מסע 1237" }, { title: "no slug" }, null] }) }).royalJourneys();
+  assert.deepEqual(shelf.items.map((r) => r.slug), ["1237"]);
+
+  const { readFileSync } = await import("node:fs");
+  const app = readFileSync(new URL("../src/components/journeys2029/JourneysApp2029.jsx", import.meta.url), "utf8");
+  assert.doesNotMatch(app, /FLAGSHIP_1237|flagship1237Stations|flagship-1237/, "the owner's 1237 draft is not offered to members to edit or publish");
+  assert.match(app, /מסעות המלכות/);
+  assert.match(app, /מסעות החוקרים/);
+  // Speed Law: the Grove is loaded on open only.
+  assert.match(app, /lazy\(\(\) => import\("\.\/JourneyGrove2029\.jsx"\)\)/);
+  assert.doesNotMatch(app, /^import [^\n]*JourneyGrove2029/m);
+});
+
+test("the Grove in the preview reads the same grouping as the product, and proposes only public material", async () => {
+  const { createPreviewSources } = await import("../src/components/journeys2029/preview/previewSources2029.js");
+  const { proposeFromMaterial, suggestExtensions } = await import("../src/lib/journeys2029/journeyWorld2029.js");
+  const src = createPreviewSources();
+  const topics = await src.topics({ query: "1237" });
+  assert.ok(topics.items.some((t) => t.highlight[0] === 1237));
+  const mat = await src.topicMaterial({ topic: topics.items[0] });
+  assert.equal(mat.root, 1237);
+  assert.equal(mat.coverage.gematria, "live");
+  assert.equal(mat.coverage.videos, "waiting", "no reader yet: said plainly, not hidden");
+  assert.ok(mat.groups.gematria.length > 0 && mat.groups.media.length > 0);
+  const proposed = proposeFromMaterial([mat], { numbers: [1237], house: "royal" });
+  assert.equal(proposed[0].entity_type, "number");
+  assert.ok(proposed.every((s) => s.entity_type !== "person" && s.entity_type !== "cipher"));
+  const buds = suggestExtensions({ stations: proposed, material: mat });
+  assert.ok(buds.every((m) => !proposed.some((s) => `${s.entity_type}:${s.entity_ref}` === `${m.type === "journey" ? "source" : m.type}:${m.ref}`)), "a bud is never what the journey already holds");
+  const royal = await src.royalJourneys();
+  assert.equal(royal.items[0].status, "draft");
+});

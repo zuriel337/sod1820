@@ -300,6 +300,13 @@ export const JOURNEYS_BASE = "/journeys";
 export const journeyHref = (slug) => `${JOURNEYS_BASE}/${encodeURIComponent(slug)}`;
 export const studioHref = (id) => `${JOURNEYS_BASE}/studio/${encodeURIComponent(id)}`;
 export const myJourneysHref = () => `${JOURNEYS_BASE}/mine`;
+// Continuing a royal journey from one of its stations. The studio opens a new private draft of the reader's own; the royal
+// journey (the owner's work, made with the agents in its own form) is never opened for editing.
+export const royalContinueId = (slug, stationKey) => `royal@${slug}@${stationKey}`;
+export function parseRoyalContinueId(id) {
+  const m = /^royal@(.+)@([^@]+)$/.exec(String(id || ""));
+  return m ? { slug: m[1], stationKey: m[2] } : null;
+}
 export function parseJourneysPath(pathname) {
   const rest = String(pathname || "").replace(/^\/(?:he|en)(?=\/)/, "").replace(/^\/2029/, "");
   if (!rest.startsWith(JOURNEYS_BASE)) return { view: "none" };

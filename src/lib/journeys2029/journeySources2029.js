@@ -19,8 +19,16 @@ const day = (value) => (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(v
 // `videos` and `books` are by-number readers their owners have not published yet; `timeOf` is the World's shared gematria
 // time (gematriaTime2029). All three are passed in when they exist, never rebuilt here.
 // `gateOpen` mirrors the server's station gate (14a station-gate proposal, not applied): false until the owner approves it.
-export function createSiteJourneySources({ client = null, topicLive = null, library = null, videos = null, books = null, timeOf = null, gateOpen = false } = {}) {
+export function createSiteJourneySources({ client = null, topicLive = null, library = null, videos = null, books = null, timeOf = null, gateOpen = false,
+  royal = null } = {}) {
   const sources = {
+    // The royal journeys: the owner's official journeys, made with the agents in their own form. Read-only and separate from
+    // what members publish (the library). Injected by their owner; without one the shelf is simply not shown.
+    async royalJourneys() {
+      if (typeof royal !== "function") return { items: [] };
+      const page = await royal();
+      return { items: (page?.items || []).filter((r) => r && r.slug && r.title) };
+    },
     async profile(phrase) {
       const { fetchNumberMethodProfile } = await import("../research/numberCoreProjection.js");
       const rows = await fetchNumberMethodProfile(phrase, { client });
@@ -96,7 +104,6 @@ export function createSiteJourneySources({ client = null, topicLive = null, libr
           return fetchGematriaMethodTrace(key, expression, client ? { client } : undefined);
         }),
       };
-    },
     },
     // One public gallery picture for a frame station: the existing reader (published, open to guests), nothing new.
     async media(ref) {

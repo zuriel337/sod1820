@@ -183,7 +183,7 @@
   background:color-mix(in oklab,#e0a33a 14%,transparent);border:1px solid #e0a33a66;margin-bottom:14px}
 
 /* ---- studio */
-.j29-studio{display:grid;gap:16px}
+.j29-studio{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
 .j29-studio-top{position:relative;display:grid;gap:10px;padding:12px;border-radius:18px;background:color-mix(in oklab,var(--j29-surface) 94%,transparent);
   border:1px solid var(--j29-line);backdrop-filter:blur(10px)}
 .j29-title-input{width:100%;border:0;background:transparent;color:var(--j29-ink);font:800 clamp(24px,6.5vw,38px)/1.1 var(--j29-display);padding:2px 0}
@@ -252,3 +252,11 @@
 
 /* The Royal sheet keeps its behaviour; a journeys form inside it gets room to read (forms, lists, the guest preview). */
 .r29-sheet:has(.j29-sheet-body){inline-size:min(560px,100%);text-align:start;max-block-size:86vh}
+
+/* Two shelves: the royal journeys (the owner's own works) apart from what members publish. */
+.j29-royal{display:grid;gap:8px;margin:4px 0 18px}
+.j29-royal h2,.j29-shelf-title{margin:6px 0 0;font-family:var(--j29-display);font-size:clamp(19px,4.6vw,24px);font-weight:700}
+button.j29-spine{width:100%;padding:0;margin:0;font:inherit;color:inherit;text-align:start;cursor:pointer}
+button.j29-spine:focus-visible{outline:2px solid var(--j29-accent);outline-offset:3px}
+.j29-royal-stations{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+.j29-royal-stations li{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;justify-content:space-between}

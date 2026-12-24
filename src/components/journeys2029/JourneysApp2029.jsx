@@ -1,14 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import RoyalSheet2029 from "../experience2029/RoyalSheet2029.jsx";
 import ElsOperationMeter2029 from "../experience2029/ElsOperationMeter2029.jsx";
 import StationArt2029 from "./StationArt2029.jsx";
 import {
   ARTS, HOUSES, artFits, JOURNEY_KINDS, MARKS, PUBLISH_REASONS, STATION_TYPES, TONES, editStation, journeyHref, makeStation, moveStation,
-  journeyHouse, myJourneysHref, parseJourneysPath, publishCheck, removeStation, setHouse, setStationStyle, stationHref, studioHref,
+  journeyHouse, myJourneysHref, parseJourneysPath, parseRoyalContinueId, publishCheck, removeStation, royalContinueId, setHouse, setStationStyle,
+  stationHref, studioHref,
 } from "../../lib/journeys2029/journeyModel2029.js";
 import { proposeJourney } from "../../lib/journeys2029/journeyProposal2029.js";
-import { FLAGSHIP_1237, flagship1237Stations } from "../../lib/journeys2029/journey1237Draft2029.js";
+import { continueFromRoyal } from "../../lib/journeys2029/journeyWorld2029.js";
 import "./journeys2029.css";
+
+// The Grove (research and composition from the living World) loads when the studio opens it, never with the library.
+const JourneyGrove2029 = lazy(() => import("./JourneyGrove2029.jsx"));
 
 // Royal Journeys 2029 (337, package 14a): the public library, a journey's page, my journeys and the studio.
 // The component knows one store interface (journeyStore2029.js) and one engine interface (journeyEngine2029.js);
@@ -17,6 +21,15 @@ import "./journeys2029.css";
 const reasonText = (r) => PUBLISH_REASONS[r?.error || r?.reason] || (r?.error === "not_applied" ? "פונקציות המסד של 14א עדיין לא הוחלו." : "הפעולה לא הצליחה. נסו שוב.");
 const houseOf = (stations, fallback = "royal") => stations?.find((s) => s.representation?.house)?.representation?.house || fallback;
 const firstValue = (stations) => { const s = (stations || []).find((x) => x.entity_type === "number" || x.selection?.resultValue); return s ? (Number(s.entity_type === "number" ? s.entity_ref : s.selection.resultValue) || null) : null; };
+// The seed a journey grows from, for its new buds: its first number or topic station, or the first computed value.
+function rootOf(stations) {
+  const n = (stations || []).find((s) => s.entity_type === "number" && /^\d{1,7}$/.test(s.entity_ref));
+  if (n) return { number: Number(n.entity_ref) };
+  const t = (stations || []).find((s) => s.entity_type === "topic");
+  if (t) return { topic: { slug: t.entity_ref, title: t.label_key, highlight: [], numbers: [] } };
+  const v = firstValue(stations);
+  return v ? { number: v } : null;
+}
 const dayText = (iso) => (iso ? new Date(iso).toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" }) : "");
 
 function useOperation() {
@@ -113,7 +126,40 @@ function Spine({ item, go }) {
   </a></li>;
 }
 
-function Library({ store, engine, go, signedIn, sandbox }) {
+// The royal journeys are the owner's own works, made with the agents, each in its own form. They are never opened in the
+// studio: a reader opens the work, or continues from one of its stations into a private journey of their own.
+function RoyalShelf({ sources, go, signedIn }) {
+  const [res, setRes] = useState(null), [open, setOpen] = useState(null);
+  useEffect(() => { let live = true; (sources?.royalJourneys ? sources.royalJourneys() : Promise.resolve({ items: [] }))
+    .then((r) => live && setRes(r), () => live && setRes({ items: [] })); return () => { live = false; }; }, [sources]);
+  const close = useCallback(() => setOpen(null), []);
+  if (!res?.items?.length) return null;
+  return <section className="j29-royal" aria-labelledby="j29-royal-title">
+    <h2 id="j29-royal-title">מסעות המלכות</h2>
+    <p className="j29-note">יצירות מלאות של האתר, כל אחת בצורתה. אפשר להמשיך מכל תחנה במסע משלכם. המסע המלכותי עצמו אינו משתנה.</p>
+    <ul className="j29-shelf">{res.items.map((r) => <li key={r.slug}><button type="button" className="j29-spine" onClick={() => setOpen(r)}>
+      <div className="j29-house j29-spine-cover" data-house={journeyHouse(r, r.stations || [])}>
+        <span className="j29-spine-title">{r.title}</span>
+        <span className="j29-beads" aria-hidden="true">{Array.from({ length: Math.min((r.stations || []).length, 14) }, (_, k) => <i key={k} />)}</span>
+      </div>
+      <div className="j29-spine-body">{r.summary ? <p>{r.summary}</p> : null}
+        <span className="j29-meta"><span>{r.credit || "מערכת כי לה׳ המלוכה"}</span>{r.status === "draft" ? <span className="j29-chip">בהכנה</span> : null}</span></div>
+    </button></li>)}</ul>
+    {open ? <RoyalSheet2029 titleId="j29-royal-sheet" onClose={close}><div className="j29 j29-sheet-body" style={{ padding: 0 }}>
+      <h2 id="j29-royal-sheet">{open.title}</h2>
+      {open.summary ? <p className="j29-note" style={{ margin: 0 }}>{open.summary}</p> : null}
+      {open.href ? <a className="j29-btn" data-kind="primary" href={open.href}>לפתוח את המסע</a> : null}
+      {(open.stations || []).length ? <>
+        <p className="j29-note" style={{ margin: 0 }}>{signedIn ? "להמשיך מתחנה במסע פרטי משלכם:" : "התחברו כדי להמשיך מתחנה במסע משלכם."}</p>
+        <ol className="j29-royal-stations">{open.stations.map((s) => <li key={s.station_key}><span>{s.label_key}</span>
+          {signedIn ? <button type="button" className="j29-link" onClick={() => { close(); go(studioHref(royalContinueId(open.slug, s.station_key))); }}>להמשיך מכאן</button> : null}</li>)}</ol>
+      </> : null}
+      <div className="j29-actions"><button type="button" className="j29-btn" data-kind="quiet" onClick={close}>סגירה</button></div>
+    </div></RoyalSheet2029> : null}
+  </section>;
+}
+
+function Library({ store, engine, sources, go, signedIn, sandbox }) {
   const [query, setQuery] = useState(""), [sort, setSort] = useState("new"), [res, setRes] = useState(null);
   useEffect(() => { let live = true; const t = setTimeout(() => store.library({ sort, query: query || null }).then((r) => live && setRes(r)), query ? 250 : 0);
     return () => { live = false; clearTimeout(t); }; }, [store, sort, query]);
@@ -121,7 +167,7 @@ function Library({ store, engine, go, signedIn, sandbox }) {
     <SandboxNote sandbox={sandbox} />
     <header className="j29-hero">
       <h1>ספריית המסעות</h1>
-      <p>מסעות מחקר שחוקרים פרסמו: כל מסע עובר מתחנה לתחנה, בין מספרים, ביטויים, פסוקים, ממצאים ומסמכים. המנוע מחשב כל ערך מחדש בזמן הצפייה.</p>
+      <p>מסעות שעוברים מתחנה לתחנה, בין מספרים, ביטויים, פסוקים, ממצאים, תמונות ומסמכים. המנוע מחשב כל ערך מחדש בזמן הצפייה.</p>
       <div className="j29-bar">
         <input className="j29-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="חיפוש לפי כותרת או תקציר" aria-label="חיפוש מסעות" />
         <span className="j29-seg" role="group" aria-label="מיון">
@@ -131,11 +177,13 @@ function Library({ store, engine, go, signedIn, sandbox }) {
         {signedIn ? <button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("new"))}>מסע חדש</button> : null}
       </div>
     </header>
+    {query ? null : <RoyalShelf sources={sources} go={go} signedIn={signedIn} />}
+    <h2 className="j29-shelf-title">מסעות החוקרים</h2>
     {!res ? <ElsOperationMeter2029 phase="טוען את הספרייה" /> : res.ok === false ? <p className="j29-error">{reasonText(res)}</p>
       : res.items.length ? <ul className="j29-shelf">{res.items.map((it) => <Spine key={it.slug} item={it} go={go} />)}</ul>
       : <div className="j29-empty"><b>{query ? "לא נמצא מסע בשם הזה." : "הספרייה עוד ריקה."}</b>
-        <span className="j29-note">{query ? "נסו מילה אחרת מהכותרת." : "מסע הדגל 1237 נמצא בהכנה. אפשר לפתוח אותו באולפן, לערוך ולפרסם."}</span>
-        {signedIn && !query ? <button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("flagship-1237"))}>לפתוח את טיוטת 1237</button> : null}</div>}
+        <span className="j29-note">{query ? "נסו מילה אחרת מהכותרת." : "כשחוקרים יפרסמו מסעות, הם יופיעו כאן. אפשר להתחיל מסע משלכם מטופיק בעולם או ממספר."}</span>
+        {signedIn && !query ? <button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("new"))}>מסע חדש</button> : null}</div>}
   </section>;
 }
 
@@ -149,7 +197,6 @@ function Mine({ store, go, sandbox }) {
     <header className="j29-hero"><h1>המסעות שלי</h1>
       <p>כל מסע פרטי כברירת מחדל. מסע אישי נשאר שלך בלבד; מסע מחקרי נפתח לציבור רק כשתפרסם אותו. מסע החיים נפרד ואינו מופיע כאן.</p>
       <div className="j29-bar"><button type="button" className="j29-btn" data-kind="primary" onClick={() => go(studioHref("new"))}>מסע חדש</button>
-        <button type="button" className="j29-btn" onClick={() => go(studioHref("flagship-1237"))}>טיוטת 1237</button>
         <button type="button" className="j29-btn" data-kind="quiet" onClick={() => go("/journeys")}>לספרייה</button></div>
     </header>
     {!res ? <ElsOperationMeter2029 phase="טוען את המסעות שלך" /> : res.ok === false ? <p className="j29-error">{reasonText(res)}</p>
@@ -314,13 +361,17 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
   useEffect(() => {
     let live = true;
     (async () => {
-      if (id === "new") { setDoc({ pathId: null, revisionNo: null, title: "מסע חדש", kind: "research", stations: [], dirty: false }); setSheet("propose"); return; }
-      if (id === "flagship-1237") {
-        const list = await store.list();
-        const existing = (list.items || []).find((x) => x.title === FLAGSHIP_1237.title && !x.parent_path_id);
-        if (existing) { go(studioHref(existing.path_id), { replace: true }); return; }
-        const r = await run("פותח את טיוטת 1237", () => store.create({ title: FLAGSHIP_1237.title, kind: "research", house: FLAGSHIP_1237.house, stations: flagship1237Stations() }));
-        if (live && r?.ok) go(studioHref(r.path_id), { replace: true }); else if (live) setMsg(reasonText(r));
+      if (id === "new") { setDoc({ pathId: null, revisionNo: null, title: "מסע חדש", kind: "research", stations: [], dirty: false }); setSheet("grove"); return; }
+      const royal = parseRoyalContinueId(id);
+      if (royal) {
+        // A new private draft of the reader's own, from the royal journey's stations up to the one chosen. Nothing is saved
+        // until they save, and the royal journey is never touched.
+        const page = await run("פותח את המסע המלכותי", () => (sources?.royalJourneys ? sources.royalJourneys() : Promise.resolve({ items: [] })));
+        const manifest = (page?.items || []).find((r) => r.slug === royal.slug);
+        const c = manifest ? continueFromRoyal(manifest, royal.stationKey) : { ok: false };
+        if (!live) return;
+        if (!c.ok) { setMsg("התחנה הזאת לא נמצאה במסע המלכותי."); return; }
+        setDoc({ pathId: null, revisionNo: null, title: c.title, kind: "research", house: c.house, stations: c.stations, from: c.from, dirty: true });
         return;
       }
       const r = await run("טוען את המסע", () => store.latest(id));
@@ -333,9 +384,12 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
         house: r.representation?.journey?.house || meta.house || null, stations: r.steps, dirty: false });
     })();
     return () => { live = false; };
-  }, [id, store, run, go]);
+  }, [id, store, sources, run, go]);
 
   const update = useCallback((fn) => setDoc((d) => ({ ...d, ...fn(d), dirty: true })), []);
+  const closeSheet = useCallback(() => setSheet(null), []);   // one stable close: a dialog keeps its focus while the studio changes
+  const addStations = useCallback((list) => update((d) => ({ stations: [...d.stations, ...list].map((x, k) => ({ ...x, step_index: k })),
+    title: d.title === "מסע חדש" && list[0] ? `מסע ${list.find((x) => x.entity_type === "number")?.entity_ref || list[0].label_key}` : d.title })), [update]);
   const house = doc ? (doc.house || houseOf(doc.stations)) : "royal";
 
   const save = useCallback(async () => {
@@ -387,6 +441,9 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
       </div>
       <div className="j29-actions">
         <button type="button" className="j29-btn" data-kind="primary" onClick={save} disabled={!doc.dirty && Boolean(doc.pathId)}>שמירה</button>
+        <button type="button" className="j29-btn" onClick={() => setSheet("grove")}>מן העולם</button>
+        <button type="button" className="j29-btn" disabled={!rootOf(doc.stations)} onClick={() => setSheet("buds")}
+          title="מה שהעולם הוסיף וטרם נכנס למסע. הצעות בלבד">ניצנים חדשים</button>
         <button type="button" className="j29-btn" onClick={() => setSheet("add")}>תחנה חדשה</button>
         <button type="button" className="j29-btn" onClick={() => setSheet("propose")}>הצעה אוטומטית</button>
         <button type="button" className="j29-btn" disabled={!doc.pathId} onClick={() => setSheet("versions")}>גרסאות</button>
@@ -394,6 +451,7 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
         <button type="button" className="j29-btn" data-kind="quiet" onClick={() => setSheet("view")}>צפייה כמסע</button>
         {doc.slug && doc.published ? <a className="j29-btn" data-kind="quiet" href={journeyHref(doc.slug)} onClick={(e) => { e.preventDefault(); go(journeyHref(doc.slug)); }}>הכתובת הציבורית</a> : null}
       </div>
+      {doc.from ? <p className="j29-note" style={{ margin: 0 }}>טיוטה פרטית שממשיכה ממסע מלכותי. המסע המלכותי עצמו אינו משתנה.</p> : null}
       {msg ? <p className={msg.startsWith("שוחזרה") ? "j29-ok" : "j29-error"} role="alert">{msg}</p> : null}
       {doc.kind === "research" && !check.ok && doc.stations.length ? <p className="j29-note" style={{ margin: 0 }}>לפני פרסום: {PUBLISH_REASONS[check.reason]}{Number.isInteger(check.index) ? ` (תחנה ${check.index + 1})` : ""}</p> : null}
     </div>
@@ -404,8 +462,9 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
         onMove={(a, b) => update((d) => ({ stations: moveStation(d.stations, a, b) }))}
         onRemove={(k) => update((d) => ({ stations: removeStation(d.stations, k) }))}
         onFork={doc.pathId && !doc.dirty ? fork : null} />)}</ol>
-        : <div className="j29-empty"><b>המסע עוד ריק.</b><span className="j29-note">הוסיפו תחנה, או בקשו הצעה ממספר או מביטוי.</span>
-          <div className="j29-actions"><button type="button" className="j29-btn" data-kind="primary" onClick={() => setSheet("propose")}>הצעה אוטומטית</button>
+        : <div className="j29-empty"><b>המסע עוד ריק.</b><span className="j29-note">בחרו טופיק מהעולם או מספר, ובחרו מהחומר שלו. אפשר גם להוסיף תחנה ביד.</span>
+          <div className="j29-actions"><button type="button" className="j29-btn" data-kind="primary" onClick={() => setSheet("grove")}>מן העולם</button>
+            <button type="button" className="j29-btn" onClick={() => setSheet("propose")}>הצעה אוטומטית</button>
             <button type="button" className="j29-btn" onClick={() => setSheet("add")}>תחנה חדשה</button></div></div>}
     </div>
     {doc.dirty ? <div className="j29-savebar" role="status"><span>יש שינויים שלא נשמרו</span>
@@ -415,8 +474,10 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
         meta={<span>תצוגה מקדימה · {doc.stations.length} תחנות</span>} /> : null}
     </aside>
     {sheet === "add" ? <AddStation house={house} onClose={() => setSheet(null)} onAdd={(s) => update((d) => ({ stations: [...d.stations, s].map((x, k) => ({ ...x, step_index: k })) }))} /> : null}
-    {sheet === "propose" ? <Proposal sources={sources} house={house} onClose={() => setSheet(null)}
-      onAdd={(list) => update((d) => ({ stations: [...d.stations, ...list].map((x, k) => ({ ...x, step_index: k })), title: d.title === "מסע חדש" && list[0] ? `מסע ${list.find((x) => x.entity_type === "number")?.entity_ref || list[0].label_key}` : d.title }))} /> : null}
+    {sheet === "propose" ? <Proposal sources={sources} house={house} onClose={closeSheet} onAdd={addStations} /> : null}
+    {sheet === "grove" || sheet === "buds" ? <Suspense fallback={<ElsOperationMeter2029 phase="פותח את עץ המסע" />}>
+      <JourneyGrove2029 sources={sources} house={house} stations={doc.stations} mode={sheet === "buds" ? "buds" : "grow"} root={sheet === "buds" ? rootOf(doc.stations) : null}
+        publicJourney={doc.kind === "research"} onAdd={addStations} onClose={closeSheet} /></Suspense> : null}
     {sheet === "versions" ? <Versions store={store} pathId={doc.pathId} current={doc.revisionNo} onRestore={restore} onClose={() => setSheet(null)} /> : null}
     {sheet === "publish" ? <Publish store={store} pathId={doc.pathId} revisionNo={doc.revisionNo} kind={doc.kind} defaultTitle={doc.title} published={doc.published} go={go}
       onDone={(r) => setDoc((d) => ({ ...d, slug: r.slug || d.slug, published: r.state !== "private" }))} onClose={() => setSheet(null)} /> : null}
@@ -431,7 +492,7 @@ function Studio({ id, store, engine, sources, go, sandbox }) {
 export default function JourneysApp2029({ pathname, go, store, engine, sources, signedIn = false, sandbox = false }) {
   const route = useMemo(() => parseJourneysPath(pathname), [pathname]);
   let body;
-  if (route.view === "library") body = <Library store={store} engine={engine} go={go} signedIn={signedIn} sandbox={sandbox} />;
+  if (route.view === "library") body = <Library store={store} engine={engine} sources={sources} go={go} signedIn={signedIn} sandbox={sandbox} />;
   else if (route.view === "journey") body = <PublicJourney key={route.slug} slug={route.slug} store={store} engine={engine} go={go} signedIn={signedIn} />;
   else if (route.view === "mine") body = signedIn ? <Mine store={store} go={go} sandbox={sandbox} /> : <SignIn />;
   else if (route.view === "studio") body = signedIn ? <Studio key={route.id || "new"} id={route.id || "new"} store={store} engine={engine} sources={sources} go={go} sandbox={sandbox} /> : <SignIn />;
