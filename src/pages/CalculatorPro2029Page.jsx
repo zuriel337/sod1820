@@ -9,6 +9,7 @@ import { Link, Navigate, useNavigate, useSearchParams, useLocation } from "react
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import ResearchActions2029 from "../components/experience2029/ResearchActions2029.jsx";
 import ShareActions from "../components/ShareActions.jsx";
 import { FINDING_NOT_SENT, findingCardUrl, findingShareMessage } from "../lib/share.js";
 import MethodLens2029 from "../components/gematria2029/MethodLens2029.jsx";
@@ -459,6 +460,16 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
     navigate(destination.href, { state: { sodResearchIntent: "continue" } });
   };
 
+  // The window's way into the World: the same number context and the same exact return as the number page.
+  const openWorld = () => {
+    const destination = buildCalculatorNumberNavigation(canonicalSelection, panelLocation(location, panelTab), research.context);
+    if (!destination) return;
+    setNumberDestination({ ...destination, context: { ...destination.context, lens: "world" } });
+    shell.go?.("/world?focus=context", { preserve: false, state: { sodResearchIntent: "continue" } });
+    // From a place inside the World the address path does not change, so the frame would keep the old scroll. Back still restores that place.
+    if (location.pathname === "/world") window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  };
+
   const openHeichal = () => {
     if (PUBLIC_READING_RELEASE) return;
     if (!canonicalSelection) return;
@@ -811,7 +822,12 @@ export function ProExperience({quick = false, initialExpression = "", initialMet
               ledgerA={ledgerState}
               compositeRows={compositeRows}
             />
-          )} englishBlock={englishBlock} locked={actionsLocked} onRaziel={openRaziel} look={experienceLook} onShare={shareUrl?shareCalculation:null}/>
+          )} englishBlock={englishBlock} locked={actionsLocked} onRaziel={openRaziel} look={experienceLook} onShare={shareUrl?shareCalculation:null}
+          onward={quick && canonicalSelection && isReportableValue(canonicalSelection.resultValue) ? <ResearchActions2029 key={canonicalSelection.methodKey}
+            expression={canonicalSelection.expression} method={canonicalSelection.methodKey} label={canonicalSelection.methodLabel} result={canonicalSelection.resultValue} next={<>
+              <button type="button" data-action-id="number.window.page" onClick={() => openNumber()}><NavigationIcon2029 name="hash" size={19}/>דף המספר <bdi>{fmt(canonicalSelection.resultValue)}</bdi></button>
+              <button type="button" data-action-id="number.window.world" onClick={openWorld}><NavigationIcon2029 name="world" size={19}/>קשרים בעולם</button>
+            </>}/> : null}/>
       </React.Suspense> : <>
       {quick ? null : <>
       <CalculatorRoyalFront2029

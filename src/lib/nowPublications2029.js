@@ -497,11 +497,16 @@ export function homeUpdateColumns(models, { siteLimit = HOME_SITE_LIMIT, sourceL
 /**
  * "עכשיו" as threads: one thread per source, the source that was updated most recently first; inside a thread the latest update first.
  * Only rows already loaded; an older publication is shown when the reader opens the thread (no history is fetched here).
+ * ZURIEL 23.12.2026 (preview, plan 37 C.3): the community's own material stands first; the site's news, Or HaGeula, Sod HaChashmal and every
+ * other public source stay in the window after it. Inside each of the two parts the order is unchanged: the latest update first.
  */
+// The community = its public source groups and the reality-code channel, which the community stream already carries as its own source.
+const isCommunitySourceKey = key => key.startsWith("group:") || key === "channel:reality-code";
 export function nowSourceThreads(models) {
   const byTime = (a, b) => (Date.parse(b.at || 0) - Date.parse(a.at || 0)) || String(a.id).localeCompare(String(b.id));
   const all = list(models).filter(model => model?.id && model.sourceKey);
-  return nowSourceChoices(all).filter(choice => choice.count > 0)
+  const choices = nowSourceChoices(all).filter(choice => choice.count > 0);
+  return [...choices.filter(choice => isCommunitySourceKey(choice.id)), ...choices.filter(choice => !isCommunitySourceKey(choice.id))]
     .map(choice => ({ ...choice, models: all.filter(model => model.sourceKey === choice.id).sort(byTime) }));
 }
 

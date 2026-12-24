@@ -161,7 +161,7 @@ const locationOf=node=>{
  return document.scrollingElement
 }
 export default function CalculatorDiamond2029({row,methods,families,quick,selection,initial,inputRef,choose,changeDraft,
-  navigateNumber,changeMode,stage,meaning,connections,onShare,sharing,words,register,ledger,compare,englishBlock,locked,onRaziel,look}){
+  navigateNumber,changeMode,stage,meaning,connections,onShare,onward,sharing,words,register,ledger,compare,englishBlock,locked,onRaziel,look}){
  const [state,setState]=useState(()=>initial||{})
  const patch=next=>setState(old=>({...old,...next}))
  const style=state.style||'classic',classic=style==='classic',room=style==='space'
@@ -386,6 +386,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  {!draft&&<div className="classicNames">{names}</div>}
  {onShare&&ready&&<button type="button" className="calc-share337" data-share-current="true" aria-haspopup="dialog" onClick={onShare}>
  <NavigationIcon2029 name="share" size={18}/> שיתוף · {caption} <bdi>{fmt(v)}</bdi></button>}
+ {ready&&onward}
  {toolkit}
  {family&&<button className="reset337" onClick={()=>patch({family:''})}>{family.label} · הצג הכול ×</button>}
  {room&&<div className="spaceRail666"><select aria-label="בחירת שיטה במרחב" value={m} onChange={e=>method(e.target.value)}>

@@ -79,9 +79,11 @@ test('Claude river source/styles and canonical Follow controller/styles are not 
   // #337: Home anchor/focus, full calendars and native lazy media. Follow and Share retain their pinned owners.
   // 337, 13 Dec: exact authenticated Or Geula story topic and local-only fixture.
   // No Home, World, gallery, identity or push entitlement changed.
+  // - realityRiver2029.css, no-crop law (ZURIEL 23.12.2026, "בלי לחתוך אף תמונה", preview branch): corner radius 0 on the river pictures and
+  //   their frames, nothing else. Re-pinned on purpose; flagged for ZURIEL's confirmation before any merge.
   const pins={
     'src/components/research/RealityRiver2029.jsx':'35e602db1635d5195515643c4bf70d369e083bd5812d2f98c3dd1b4a1797f2b3',
-    'src/components/research/realityRiver2029.css':'951246e810316699eafd7f003978d8c63e29ac8741bfea2ccda7a898b6016d68',
+    'src/components/research/realityRiver2029.css':'80d32baa552ac2325042ab25eeea585e99878ab2cb8c77279b4d04ec04936f3b',
     'src/components/WatchButton.jsx':'ca51b6a5256d4c2e5c4393830658ae0f1d860096b517ca7e7382940762710d20',
     'src/components/followCenter2029/WatchControl2029.jsx':'087604fa8cbbd0332465e55d088055d717a0b11ed9521e5f662fc775e4029620',
     'src/components/followCenter2029/watchControl2029.css':'4a7eaf99c3948b2632e90c30e4188bc6c3b7d01e0a2709b9c9c29043f79fb44b',

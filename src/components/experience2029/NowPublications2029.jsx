@@ -18,6 +18,7 @@ import { SHARE_SITE } from "../../lib/share.js";
 import { messageLinkPreviews, splitMessageLinks } from "../../lib/community/messageLinks.js";
 import "./nowPublications2029.css";
 import { communityStreamHref } from "../../lib/community/communityStreamLocation2029.js";
+import { SOURCE_ADDITIONS } from "../../lib/research/timeDiscoveries2029.js";
 import SeriesLatestMark2029 from "./SeriesLatestMark2029.jsx";
 import NowThumb2029 from "./NowThumb2029.jsx";
 import NowDimensionFive2029 from "./NowDimensionFive2029.jsx";
@@ -165,6 +166,12 @@ function useNowPlayback(ref, entry) {
   }, [entry, ref]);
 }
 
+// Our approved addition to this source message: one line, never mixed into the writer's words.
+function NowAddition2029({ addition, onOpen }) {
+  return <p className="sod29-nowpub-body" data-now-addition="true">תוספת · {addition.phrase} ב{addition.method} ={" "}
+    <a href={`/number/${addition.value}`} onClick={event => { if (onOpen) { event.preventDefault(); onOpen(`/number/${addition.value}`); } }}><b>{addition.value}</b></a></p>;
+}
+
 function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, playbackEntry = null, story = false }) {
   const audioRef = useRef(null);
   useNowPlayback(audioRef, playbackEntry);
@@ -196,6 +203,7 @@ function RowDetail({ model, onOpen, feed, autoPlay = false, onSource = null, pla
     {externalVideoLinksFromText(model.fullText || model.title).map(link =>
       <ExternalVideoFacade2029 key={link.key} link={link} title={model.title} context={model.unverified ? `מקור · טרם נבדק · ${model.sourceName}` : model.sourceName ? `מתוך ${model.sourceName}` : ""} />)}
     {model.inlineSeriesPostId ? <NowDimensionFive2029 postId={model.inlineSeriesPostId} title={model.title} playbackEntry={playbackEntry} usePlayback={useNowPlayback} /> : null}
+    {SOURCE_ADDITIONS[model.item.sourceRef] ? <NowAddition2029 addition={SOURCE_ADDITIONS[model.item.sourceRef]} onOpen={onOpen} /> : null}
     {model.item.fullTextTruncated ? <small>זהו קטע תחום מהעדכון הציבורי.</small> : null}
     <ThreadReplies model={model} />
     {model.unverified ? <small className="is-unverified">מקור · טרם נבדק. זו הודעת מקור כפי שנשמרה ולא ממצא מאומת.</small> : null}

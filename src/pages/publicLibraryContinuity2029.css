@@ -28,7 +28,7 @@
 .public-library29-source-head{display:grid;gap:16px;max-width:920px}
 .public-library29-source-head h2{font-size:var(--s29-type-display);font-weight:680;line-height:1.12}
 .public-library29-source-head .public-library29-credit{font-size:var(--s29-type-small);font-family:var(--s29-font-ui);color:var(--s29-muted)}
-.public-library29-source-image{border:1px solid var(--s29-line);border-radius:24px;background:var(--s29-panel);overflow:hidden}
+.public-library29-source-image{border:1px solid var(--s29-line);border-radius:0;background:var(--s29-panel);overflow:hidden}
 .public-library29-source-image>img{display:block;width:100%;max-height:80vh;object-fit:contain}
 .public-library29-source-image figcaption{padding:16px;color:var(--s29-muted);font:400 var(--s29-type-small)/1.6 var(--s29-font-ui)}
 .public-library29-cipher-detail{gap:clamp(14px,3vw,28px)}

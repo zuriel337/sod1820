@@ -21,7 +21,7 @@ export const PUBLIC_READING_READ_RPCS = Object.freeze([
   "gematria_api", "fn_method_value", "fn_method_profile", "gematria_method_trace", "fn_zero_scale",
   "posts_by_number_strict", "fn_number_lookup", "fn_number_dossier", "fn_number_journey",
   "fn_verses_by_gematria", "lang_links_list", "number_neighbors", "fn_all_methods",
-  "world_group_source_arrivals_v2", "community_group_source_arrivals_v1", "community_mail_arrivals_v1", "rd_is_admin", "fn_list_family", "fn_name_protocol", "fn_cross_research",
+  "world_group_source_arrivals_v2", "community_group_source_arrivals_v1", "community_mail_arrivals_v1", "community_writer_activity_v1", "community_new_message_count_v1", "rd_is_admin", "fn_list_family", "fn_name_protocol", "fn_cross_research",
   "is_number_indexable", "is_phrase_indexable",
   // Community reads the database already grants to anon/authenticated (ZURIEL, 8.11.2026):
   // tree-hint pins and the online-now list are public by design; this worker's own allowlist

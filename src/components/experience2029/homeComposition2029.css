@@ -23,7 +23,7 @@
   border-radius: 20px; border: 1px solid var(--s29-line); overflow: hidden;
   background: linear-gradient(135deg, color-mix(in srgb, var(--s29-bar-hue, var(--s29-brand-gold)) 10%, transparent), var(--s29-panel) 62%);
 }
-.h29-hero-img { width: 220px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; }
+.h29-hero-img { width: 220px; max-width: 100%; aspect-ratio: 4 / 3; object-fit: contain; border-radius: 0; }
 .h29-hero-copy { min-width: 0; }
 .h29-hero h1 { margin: 4px 0 8px; font: 600 26px/1.25 var(--s29-font-ui); text-wrap: balance; }
 
@@ -44,7 +44,7 @@
 .h29-strip { min-width: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--s29-line); background: var(--s29-panel); }
 .h29-strip-row { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x mandatory; }
 .h29-tile { flex: 0 0 150px; display: flex; flex-direction: column; gap: 6px; scroll-snap-align: start; }
-.h29-tile .h29-media { aspect-ratio: 1; border-radius: 12px; }
+.h29-tile .h29-media { aspect-ratio: 1; border-radius: 0; }
 .h29-tile.is-video .h29-media { aspect-ratio: 16 / 10; }
 .h29-tile span:last-child { font: 500 13px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -199,7 +199,7 @@ html[data-theme-2029="dark"] .h29-home-cosmos :is(.h29-hero,.h29-card,.h29-strip
 .h29-series-card { min-width: 0; min-height: 188px; border: 1px solid var(--s29-line); border-radius: 14px; overflow: hidden; background: linear-gradient(140deg, color-mix(in srgb,var(--s29-brand-gold) 9%,transparent), var(--s29-panel)); }
 .h29-series-name { display: flex; min-height: 44px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--s29-line); font: 600 15px/1.4 var(--s29-font-ui); color: var(--s29-accent-text) !important; }
 .h29-series-item.h29-card-open { display: grid; align-items: start; gap: 8px; padding: 10px 12px; }
-.h29-series-item .h29-media { width: 100%; height: 72px; border-radius: 8px; object-fit: cover; }
+.h29-series-item .h29-media { width: 100%; height: 72px; border-radius: 0; object-fit: contain; }
 .h29-series-item > span { min-width: 0; display: grid; gap: 5px; }
 .h29-series-item strong { font: 500 14px/1.5 var(--s29-font-ui); }
 .h29-series-item .h29-updated { display: block; color: var(--s29-gold, var(--s29-muted)); }
@@ -248,7 +248,7 @@ html[data-theme-2029="dark"] .h29-home-cosmos :is(.h29-hero,.h29-card,.h29-strip
 .h29-rm-list { list-style: none; margin: 0; padding: 0 6px; max-height: 232px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb,var(--s29-brand-gold) 50%,transparent) transparent; }
 .h29-rm-item { display: grid; grid-template-columns: 64px minmax(0,1fr); align-items: center; gap: 12px; min-height: 76px; padding: 6px 8px; border-radius: 10px; }
 .h29-rm-item:hover, .h29-rm-item:focus-visible { background: color-mix(in srgb,var(--s29-brand-gold) 8%,transparent); }
-.h29-rm-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 30%, transparent); }
+.h29-rm-thumb { width: 64px; height: 64px; border-radius: 0; object-fit: contain; border: 0; }
 .h29-rm-thumb.is-empty img { width: 40px; height: 40px; }
 .h29-rm-thumb.is-empty { display: grid; place-items: center; background: color-mix(in srgb,var(--s29-brand-gold) 8%,transparent); color: var(--s29-brand-gold); }
 .h29-rm-item > span { display: grid; gap: 2px; min-width: 0; }
@@ -274,7 +274,7 @@ html[data-theme-2029="dark"] .h29-home-cosmos :is(.h29-hero,.h29-card,.h29-strip
 .h29-recent-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 28px; }
 .h29-recent-item { min-width: 0; border-bottom: 1px solid var(--s29-line); }
 .h29-recent-item > a { display: grid; grid-template-columns: 64px minmax(0,1fr); align-items: center; gap: 12px; padding: 8px 2px; min-height: 80px; box-sizing: border-box; }
-.h29-recent-thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.h29-recent-thumb { width: 64px; height: 64px; border-radius: 0; object-fit: contain; }
 .h29-recent-thumb.is-empty { display: grid; place-items: center; background: color-mix(in srgb,var(--s29-brand-gold) 6%,transparent); color: var(--s29-muted); }
 .h29-recent-item > a > span { display: grid; gap: 3px; min-width: 0; align-content: center; }
 .h29-recent-item strong { font: 500 15px/1.4 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
@@ -295,7 +295,7 @@ html[data-theme-2029="dark"] .h29-home-cosmos :is(.h29-hero,.h29-card,.h29-strip
 @container h29 (max-width:620px) {
   .h29-launch { gap: 14px; }
   .h29-launch .h29-hero { position: relative; display: block; min-height: 260px; padding: 12px; }
-  .h29-launch .h29-hero-img { position: absolute; top: 14px; inset-inline-end: 12px; width: 84px; height: 76px; border-radius: 10px; }
+  .h29-launch .h29-hero-img { position: absolute; top: 14px; inset-inline-end: 12px; width: 84px; height: 76px; border-radius:0; }
   .h29-launch .h29-hero:has(.h29-hero-img) h1 { margin-inline-end: 94px; min-height: 70px; }
   .h29-launch .h29-hero h1 { font-size: 18px; line-height: 1.4; }
   .h29-launch .h29-kicker { font-size: 12px; max-width: calc(100% - 94px); }
@@ -439,7 +439,7 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .h29-rm-latest { list-style: none; margin: 0; padding: 0 6px 4px; display: grid; }
 .h29-rm-latest li + li { border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 16%, var(--s29-line)); }
 .h29-rm-latest a { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 56px; padding: 6px 8px; color: inherit; text-decoration: none; }
-.h29-rm-latest .h29-rm-thumb { width: 44px; height: 44px; border-radius: 9px; }
+.h29-rm-latest .h29-rm-thumb { width: 44px; height: 44px; border-radius:0; }
 .h29-rm-latest span { display: grid; gap: 1px; min-width: 0; }
 .h29-rm-latest strong { font: 600 14px/1.35 var(--s29-font-ui); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .h29-rm-latest small { color: var(--s29-muted); font: 400 12px/1.3 var(--s29-font-ui); }
@@ -480,7 +480,7 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
    numbers and connections in a details block (open on wide screens). Height is reserved while loading (no layout shift). */
 .h29-featured { display: grid; grid-template-columns: 132px minmax(0,1fr); grid-template-areas: "video head" "spots spots" "note note"; gap: 10px 12px; align-items: start; min-height: 544px; padding: 12px; border-color: color-mix(in srgb, var(--s29-brand-gold) 40%, var(--s29-line)); background: linear-gradient(150deg, color-mix(in srgb, var(--s29-brand-gold) 11%, transparent), transparent 60%), color-mix(in srgb, var(--s29-panel) 90%, transparent); }
 .h29-featured.h29-skel { min-height: 1140px; } /* + the 1234 and 1011 blocks and the sentence (was 544) so the loaded card does not shift the page */
-.h29-featured-poster { grid-area: video; justify-self: stretch; inline-size: 100%; block-size: auto; align-self: start; min-block-size: 0; aspect-ratio: 480/800; object-fit: contain; object-position: center top; background-color: color-mix(in srgb, var(--s29-page) 94%, black); border-radius: 12px; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 34%, transparent); background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); display: block; }
+.h29-featured-poster { grid-area: video; justify-self: stretch; inline-size: 100%; block-size: auto; align-self: start; min-block-size: 0; aspect-ratio: 480/800; object-fit: contain; object-position: center top; background-color: color-mix(in srgb, var(--s29-page) 94%, black); border-radius: 0; border: 1px solid color-mix(in srgb, var(--s29-brand-gold) 34%, transparent); background: color-mix(in srgb, var(--s29-brand-gold) 8%, transparent); display: block; }
 .h29-featured-poster.is-empty { display: grid; place-items: center; color: var(--s29-brand-gold); font-size: 32px; }
 .h29-featured-head { grid-area: head; display: grid; gap: 6px; min-width: 0; align-content: start; }
 .h29-featured-title { font: 600 15px/1.4 var(--s29-font-ui); color: var(--s29-accent-text); text-decoration: none; }
@@ -602,8 +602,8 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 .h29-story-rail li { min-width: 0; scroll-snap-align: start; }
 .h29-story-rail a { display: grid; align-content: start; gap: 5px; height: 100%; padding: 7px; text-decoration: none; }
 .h29-story-rail small, .h29-story-rail time { color: var(--s29-muted); font-size: .75rem; }
-.h29-story-poster { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 9px; }
-.h29-story-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.h29-story-poster { position: relative; display: grid; align-items: end; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 0; }
+.h29-story-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .h29-story-poster .r29-medal { position: relative; justify-self: start; margin: 4px; }
 .h29-home-pulse .h29-quiet { min-height: 48px; }
 .h29-home-pulse > .h29-sec-h { flex-wrap: wrap; }
@@ -640,7 +640,7 @@ a.h29-entry:hover, a.h29-entry:focus-visible { border-color: var(--s29-brand-gol
 /* "אוצר המלוכה": the latest gematria images of the gallery (brown, one scrolling row of the existing tiles; the place is kept while it loads). */
 .h29-treasure-gem { display: grid; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid color-mix(in srgb, var(--s29-brand-gold) 24%, var(--s29-line)); min-block-size: 214px; box-sizing: border-box; align-content: start; }
 .h29-treasure-gem-title { margin: 0; font: 600 13px/1.3 var(--s29-font-ui); color: var(--s29-brand-gold); }
-.h29-treasure-gem-card img { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; background: var(--s29-panel-soft); }
+.h29-treasure-gem-card img { inline-size: 100%; block-size: auto; aspect-ratio: 1; object-fit: contain; border-radius: 0; background: var(--s29-panel-soft); }
 .h29-treasure-gem-card { text-decoration: none; color: inherit; }
 .h29-treasure-gem-n { color: var(--s29-brand-gold); font-weight: 600; }
 

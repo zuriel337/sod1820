@@ -1,0 +1,7 @@
+/* 337 · מספר או ביטוי לחיץ בתוך טקסט: קו דק בצבע הטקסט עצמו, בלי לשנות גופן, צבע או פריסה. שטח הלחיצה גבוה מהשורה. */
+.rn29 { padding-block: .4em; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: .24em; }
+.rn29:hover { text-decoration-color: currentColor; }
+.rn29:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+/* מספר שעומד לבדו נראה כמו שנראה לפני שהיה לחיץ; הסימן שלו הוא המדליון או הכתב עצמו */
+:where(a[data-number-open]) { color: inherit; text-decoration: none; }
+:where(figcaption, .th29-number) > a[data-number-open], .tr29-with a[data-number-open] { display: inline-flex; align-items: baseline; justify-content: center; min-inline-size: 32px; padding-block: .3em; margin-block: -.3em; }

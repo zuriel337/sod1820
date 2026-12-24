@@ -1,0 +1,80 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>מפת הנהרות</title><style>@font-face{font-family:FRL;font-weight:300 900;src:url(acdf9ed0a3.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:FRL;font-weight:300 900;src:url(b8081e5e9a.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}*{box-sizing:border-box}html,body{margin:0;background:#05071a;color:#fbeec6;font-family:FRL,serif;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gold{background:linear-gradient(180deg,#fff8dc 8%,#f2c766 46%,#b07c26 62%,#ffe9ad 92%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;direction:ltr;unicode-bidi:isolate;line-height:1.1;filter:drop-shadow(0 2px 2px #000c) drop-shadow(0 0 14px #ffb94040)}
+.card{margin:0;text-align:center;cursor:pointer}.card figcaption{font-size:clamp(34px,10vw,52px);margin-top:2px}
+.fr{border:var(--fw) solid transparent;border-image:url(63544c3e1c.webp) 80 / var(--fw) round;line-height:0;filter:drop-shadow(0 14px 18px #000b)}
+.fr img{display:block;width:100%;height:auto}
+:root{--fw:10px}
+.crownimg{background:url(ff0e166ef1.webp) center/contain no-repeat;filter:drop-shadow(0 10px 18px #000a) drop-shadow(0 0 30px #ffb94033)}
+.medal{background:url(0ba1c333b7.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;border:0;padding:0;font-family:FRL,serif;filter:drop-shadow(0 16px 20px #000b)}
+.medal span{font-size:clamp(44px,15vw,88px);margin-top:4%}
+:focus-visible{outline:2px solid #9db8ff;outline-offset:4px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:34px 22px calc(24px + env(safe-area-inset-bottom));text-align:center;transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,transparent,#04061af2 30%);font-size:21px;line-height:1.55}#sheet.on{transform:none}#sheet p{margin:0}#sheet .d{opacity:.75;font-size:17px}
+body{background:radial-gradient(70% 22% at 50% 8%,#1b2870,transparent),radial-gradient(90% 30% at 50% 45%,#10194c,transparent),#050719}#stage{position:relative;max-width:1180px;margin:0 auto;overflow:hidden}#streams{position:absolute;left:0;top:0;width:100%}
+.crownimg{position:absolute}.tile{position:absolute}.tile figcaption{font-size:clamp(22px,6.6vw,32px)}.tile.lead figcaption{font-size:clamp(50px,15vw,70px)}
+.hub{position:absolute}.hub span{font-size:clamp(40px,13vw,68px)}</style><body><h1>מפת הנהרות</h1><main id="stage"><canvas id="streams" aria-hidden="true"></canvas></main><script>const DATA=[{"id": "lemon", "n": 750, "vals": [750, 75], "d": "2026-12-21", "title": "כשהחיים נותנים לך לימון", "w": 900, "h": 1362, "art": false, "src": "41a0f639d8.jpg"}, {"id": "challah", "n": 140, "vals": [140, 1146], "d": "2026-12-18", "title": "כ־140 חלות לשכנים · חלות שבת = 1146", "w": 900, "h": 1112, "art": false, "src": "122708aa73.jpg"}, {"id": "david14", "n": 14, "vals": [14, 140, 1400, 14000, 1400000000], "d": "2026-12-16", "title": "רמזי דוד המלך · משפחת 14", "w": 900, "h": 1125, "art": true, "src": "65a71f2e5c.jpg"}, {"id": "nova16", "n": 16, "vals": [16, 16000000, 111, 110], "d": "2026-12-16", "title": "16 מיליון ביום ה־16", "w": 900, "h": 1268, "art": false, "src": "1d1d9a3981.jpg"}, {"id": "fam16", "n": 16, "vals": [16, 160, 1600], "d": "2026-12-14", "title": "משפחת המספרים 16–160–1600", "w": 900, "h": 951, "art": false, "src": "8f710ec2ba.jpg"}, {"id": "trial24", "n": 24, "vals": [2000, 4000, 24, 1000], "d": "2026-11-25", "title": "תיקים 2000 ו־4000 · 24", "w": 900, "h": 1295, "art": false, "src": "59a73b0d66.jpg"}, {"id": "rebbe36", "n": 36, "vals": [36, 119, 911], "d": "2026-11-19", "title": "לפני 36 שנה", "w": 576, "h": 1024, "art": false, "src": "6633703dc6.jpg"}, {"id": "voyager26", "n": 26, "vals": [26, 61, 49], "d": "2026-11-18", "title": "וויאג׳ר 1 · יום אור", "w": 900, "h": 506, "art": false, "src": "c42a927cf3.jpg"}, {"id": "eilat45", "n": 45, "vals": [45], "d": "2026-11-11", "title": "רעידת אדמה 4.5 באילת", "w": 900, "h": 830, "art": false, "src": "83139ab690.jpg"}, {"id": "train14", "n": 14, "vals": [14, 140, 140000, 16, 45, 622], "d": "2026-11-02", "title": "הרכבת לירושלים · 14, 140, 16", "w": 900, "h": 559, "art": false, "src": "531c9e94a5.jpg"}, {"id": "plane14", "n": 14, "vals": [14, 75], "d": "2026-10-01", "title": "המטוס מדובאי · 14,000", "w": 576, "h": 1024, "art": false, "src": "c5e3d640bb.jpg"}, {"id": "ai222", "n": 222, "vals": [14, 222, 974], "d": "2026-08-27", "title": "בינה מלאכותית · 222", "w": 900, "h": 1262, "art": false, "src": "422df4b402.jpg"}, {"id": "metro65", "n": 65, "vals": [65, 109, 150, 15, 138, 38], "d": "2026-08-27", "title": "המטרו · 65", "w": 900, "h": 1352, "art": false, "src": "6df3cdaf7d.jpg"}, {"id": "iran14", "n": 14, "vals": [14, 41, 410, 333], "d": "2026-07-14", "title": "י״ד ביולי 04:10", "w": 900, "h": 506, "art": false, "src": "cadfcabb25.jpg"}, {"id": "iran78", "n": 14, "vals": [14, 78], "d": "2026-07-09", "title": "14 · 78", "w": 900, "h": 401, "art": false, "src": "95f34b5831.jpg"}];</script><script>// The one automatic hierarchy all three examples share: rules over stored fields only, no AI.
+const fam = v => { const s = String(v).replace(/0+$/, ''); return s.length >= 2 ? s : null; };
+const valueIn = (it, f) => [it.n, ...it.vals].find(v => fam(v) === f) ?? it.n;
+function hierarchy(items) {
+  const byDate = [...items].sort((a, b) => b.d.localeCompare(a.d));
+  const crown = byDate[0], rest = byDate.slice(1), groups = {};
+  for (const it of rest) for (const f of new Set([it.n, ...it.vals].map(fam).filter(Boolean))) (groups[f] ||= []).push(it);
+  const rivers = Object.entries(groups).filter(([, l]) => l.length >= 3).sort((a, b) => b[1].length - a[1].length).map(([f, list]) => ({ f: +f, list }));
+  const inRiver = new Set(rivers.flatMap(r => r.list.map(x => x.id))), loose = rest.filter(x => !inRiver.has(x.id));
+  return { crown, stations: loose.slice(0, 4), rivers, drops: loose.slice(4) };
+}
+const H = hierarchy(DATA);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const sheet = el('div'); sheet.id = 'sheet'; document.body.append(sheet);
+function open(it) { sheet.innerHTML = `<p>${it.title}</p>${it.art ? '<p class="d">איור להמחשה</p>' : ''}<p class="d">${it.d.split('-').reverse().join('.')}</p>`; sheet.classList.add('on'); }
+addEventListener('click', e => { if (!e.target.closest('[data-open]')) sheet.classList.remove('on'); });
+addEventListener('scroll', () => sheet.classList.remove('on'), { passive: true });
+const pressable = (node, it, label) => { node.dataset.open = 1; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', label); node.onclick = () => open(it); node.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(it); } }; return node; };
+// a thin frame that wraps the picture at its own proportions: nothing is cropped and nothing covers it
+function framed(it, value = it.n, cls = '') {
+  const box = el('figure', `card ${cls}`), fr = el('div', 'fr'), img = el('img'); img.width = it.w; img.height = it.h; img.src = it.src; img.alt = ''; fr.append(img);
+  box.append(fr, el('figcaption', 'gold', String(value)));
+  return pressable(box, it, `${value}, פתיחת הפרטים`);
+}
+const stage = document.getElementById('stage'), cv = document.getElementById('streams'), g = cv.getContext('2d');
+let links = [], W = 0, Hh = 0;
+// every picture keeps its proportions inside a bw x bh space; the value sits under it
+function tile(it, value, x, y, bw, bh, cls = '') {
+  const fw = 10, r = it.w / it.h; let w = bw - 2 * fw, h = w / r; if (h > bh - 2 * fw) { h = bh - 2 * fw; w = h * r; }
+  const n = framed(it, value, 'tile ' + cls); n.style.width = w + 2 * fw + 'px'; n.style.left = x - w / 2 - fw + 'px'; n.style.top = y - h / 2 - fw + 'px'; stage.append(n); return n;
+}
+const hub = (f, x, y, size) => { const n = el('div', 'medal hub', `<span class="gold">${f}</span>`); n.setAttribute('aria-label', 'נהר ' + f); Object.assign(n.style, { left: x - size / 2 + 'px', top: y - size / 2 + 'px', width: size + 'px', height: size + 'px' }); stage.append(n); };
+function layout() {
+  stage.querySelectorAll('.tile,.hub,.crownimg').forEach(n => n.remove()); links = []; W = stage.clientWidth; const wide = W > 800;
+  const crownSize = wide ? 180 : W * 0.32; const c = el('div', 'crownimg'); Object.assign(c.style, { left: (W - crownSize) / 2 + 'px', top: '6px', width: crownSize + 'px', height: crownSize + 'px' }); stage.append(c);
+  const bw = wide ? 340 : W * 0.62, bh = wide ? 400 : W * 0.95;
+  const lead = tile(H.crown, H.crown.n, W / 2, crownSize + 16 + bh / 2, bw, bh, 'lead'); lead.style.top = crownSize + 16 + 'px';
+  const src = { x: W / 2, y: crownSize + 16 + lead.offsetHeight / 2 };
+  let y = crownSize + 16 + lead.offsetHeight + 46; const hubSize = wide ? 160 : W * 0.3, m = wide ? 140 : W * 0.25, mh = m * 1.2, lab = 40;
+  const ring = (r, hx, hy, rx, ry) => { const p0 = { x: hx, y: hy }; links.push([src, p0, 7]); hub(r.f, hx, hy, hubSize);
+    r.list.forEach((it, i) => { const a = -Math.PI / 2 + (i + 0.5) / r.list.length * Math.PI * 2; const p = { x: hx + Math.cos(a) * rx, y: hy + Math.sin(a) * ry }; links.push([p0, p, 3]); tile(it, valueIn(it, String(r.f)), p.x, p.y, m, mh); }); };
+  if (wide) { const cols = H.rivers.length, ry = 292; H.rivers.forEach((r, k) => ring(r, W * (cols - k - 0.5) / cols, y + ry + mh / 2, Math.min(230, W / cols / 2 - m / 2 - 10), ry)); y += 2 * ry + mh + lab + 60; }
+  else for (const r of H.rivers) { const rx = W / 2 - m / 2 - 4, ry = r.list.length > 4 ? rx * 1.55 : rx * 1.1; ring(r, W / 2, y + ry + mh / 2, rx, ry); y += 2 * ry + mh + lab + 24; }
+  const loose = [...H.stations, ...H.drops], per = wide ? loose.length : 2, d = wide ? 170 : W * 0.4, dh = d * 1.3;
+  const delta = { x: W / 2, y: y + 6 }; links.push([src, delta, 5]);
+  loose.forEach((it, i) => { const inRow = Math.min(per, loose.length - Math.floor(i / per) * per), col = i % per; const p = { x: W / 2 + ((inRow - 1) / 2 - col) * (wide ? 200 : W * 0.48), y: y + 70 + dh / 2 + Math.floor(i / per) * (dh + lab + 14) }; links.push([delta, p, 2.5]); tile(it, it.n, p.x, p.y, d, dh); });
+  Hh = y + 70 + Math.ceil(loose.length / per) * (dh + lab + 14) + 30; stage.style.height = Hh + 'px';
+  const D = Math.min(devicePixelRatio, 1.5); cv.width = W * D; cv.height = Hh * D; cv.style.height = Hh + 'px'; g.setTransform(D, 0, 0, D, 0, 0);
+}
+const bez = (a, b) => [a, { x: a.x, y: a.y + (b.y - a.y) * 0.55 }, { x: b.x, y: a.y + (b.y - a.y) * 0.45 }, b];
+const at = ([p0, p1, p2, p3], t) => { const u = 1 - t; return { x: u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x, y: u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y }; };
+function paint(t) {
+  g.clearRect(0, 0, W, Hh); g.globalCompositeOperation = 'source-over'; g.lineCap = 'round';
+  const path = c => { g.beginPath(); g.moveTo(c[0].x, c[0].y); g.bezierCurveTo(c[1].x, c[1].y, c[2].x, c[2].y, c[3].x, c[3].y); };
+  for (const [a, b, w] of links) { const c = bez(a, b); path(c); g.strokeStyle = 'rgba(30,70,220,.22)'; g.lineWidth = w * 4; g.stroke(); g.strokeStyle = '#122a86'; g.lineWidth = w * 1.8; g.stroke();
+    g.strokeStyle = 'rgba(232,184,84,.75)'; g.lineWidth = Math.max(1, w * 0.28); g.stroke(); g.save(); g.setLineDash([2, 14]); g.lineDashOffset = -t * 34; g.strokeStyle = '#9fc0ff'; g.lineWidth = w * 0.7; g.stroke(); g.restore(); }
+  g.globalCompositeOperation = 'lighter';
+  links.forEach(([a, b, w], i) => { const c = bez(a, b); for (let k = 0; k < 3; k++) { const q = at(c, (t * 0.22 + k / 3 + i * 0.13) % 1), r = w * 1.5 + 2; const grd = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, r); grd.addColorStop(0, 'rgba(255,236,180,.95)'); grd.addColorStop(1, 'rgba(255,190,70,0)'); g.fillStyle = grd; g.fillRect(q.x - r, q.y - r, r * 2, r * 2); } });
+}
+document.fonts.load('900 60px FRL', '1400').then(() => Promise.all(DATA.map(d => { const i = new Image(); i.src = d.src; return i.decode(); }))).then(() => {
+  layout(); addEventListener('resize', layout);
+  if (location.hash === '#film') { window.__film = (p, t) => { scrollTo(0, p * (document.documentElement.scrollHeight - innerHeight)); paint(t); }; document.body.dataset.ready = 1; return; }
+  const loop = ms => { paint(reduce ? 0 : ms / 1000); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+});
+</script></body></html>

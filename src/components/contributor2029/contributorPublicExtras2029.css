@@ -16,7 +16,7 @@
 .cx-cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px}
 .cx-card{display:grid;align-content:start;gap:8px;min-width:0;padding-block-start:12px;border-block-start:1px solid var(--cx-border)}
 .cx-card-meta{display:flex;gap:4px 12px;flex-wrap:wrap;color:var(--cx-muted);font-size:var(--s29-type-small,16px)}
-.cx-card img{display:block;max-width:100%;height:auto;border-radius:12px}
+.cx-card img{display:block;max-width:100%;height:auto;border-radius:0}
 .cx-card a.cx-cta{padding-inline:12px;border:1px solid var(--cx-accent);border-radius:10px;text-decoration:none;justify-self:start}
 .cx-card a{color:var(--cx-accent);text-underline-offset:3px;display:inline-block;min-height:44px;line-height:44px}
 .cx-card h3 a{line-height:1.5;padding-block:10px;min-height:44px;color:var(--cx-ink);text-decoration:none}

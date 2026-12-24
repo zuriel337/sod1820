@@ -37,7 +37,7 @@
 .sod29-posts-series-card:hover,.sod29-posts-series-card[aria-current=page]{border-color:var(--s29-accent-text)}
 .sod29-posts-series-image{position:relative;min-height:144px;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle,color-mix(in srgb,var(--s29-accent) 12%,transparent),transparent 70%),var(--s29-panel-soft)}
 .sod29-posts-series-image>span{font-size:var(--s29-type-title,28px);color:var(--s29-accent-text)}
-.sod29-posts-series-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sod29-posts-series-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sod29-posts-series-copy{align-self:center;padding:16px;min-width:0}
 .sod29-posts-series-copy h3{margin:0;font-size:var(--s29-type-lead,21px);line-height:1.35;font-weight:650;text-wrap:balance}
 .sod29-posts-series-copy p{margin:8px 0;color:var(--s29-muted);font-size:max(15px,var(--s29-type-micro,14px));line-height:1.5}
@@ -54,7 +54,7 @@
 .sod29-library-post-card-link{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
 .sod29-library-post-visual{position:relative;aspect-ratio:8/5;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--s29-accent) 12%,transparent),transparent 70%),var(--s29-panel-soft)}
 .sod29-library-post-cover-fallback{color:var(--s29-accent-text);font-size:var(--s29-type-display,46px)}
-.sod29-library-post-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sod29-library-post-cover{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .sod29-library-post-copy{display:flex;flex-direction:column;flex:1;min-width:0;padding:20px;text-align:start}
 .sod29-library-post-copy h2{margin:0;color:var(--s29-ink);font-size:var(--s29-type-lead,21px);font-weight:650;line-height:1.4;text-wrap:pretty;overflow-wrap:anywhere}
 .sod29-library-post-copy>p{margin:12px 0 0;color:var(--s29-muted);font-size:var(--s29-type-body,18px);line-height:1.65}

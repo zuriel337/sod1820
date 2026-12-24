@@ -160,7 +160,7 @@ export default function CommunityRoyalPreview2029() {
     </nav>
     <div className="cr-tools">
       <div className="cr-filters" role="group" aria-label="סינון">
-        {HUB_FILTERS.map(([k, label]) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
+        {HUB_FILTERS.map(([k, label]) => <button key={k} type="button" className="r29-btn is-quiet" aria-pressed={filter === k} onClick={() => setFilter(k)}>{label}</button>)}
       </div>
       <input className="r29-input cr-search" type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder="חיפוש בחומר" aria-label="חיפוש בחומר" />
       <label className="cr-viewer">הרשאת תצוגה

@@ -5,7 +5,7 @@ import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-r
 import Sod2029Shell, { use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { applySeo } from "../lib/seo.js";
-import { bilingualDateLabel } from "../lib/relativeTime2029.js";
+import { bilingualDateLabel, recordTimeLabel } from "../lib/relativeTime2029.js";
 import { publicReadingExternalSourceHref, publicTemporarilyClosed } from "../lib/publicReadingRelease2029.js";
 import {
   loadPublicOrGeulaCollection2029, loadPublicOrGeulaOccurrence2029,
@@ -21,6 +21,7 @@ import { messageLinkPreviews, splitMessageLinks } from "../lib/community/message
 import "./publicContinuity2029.css";
 import { postReadingClassName } from "./postReadingStyles2029.js";
 
+import { ACTIVITY_LABELS } from "../lib/community/communityWriterActivity.js";
 const TITLES = { "or-geula": "אור הגאולה", people: "הכתבים והחוקרים", forum: "פורום המחקר", comments: "תגובות לפוסטים", contact: "יצירת קשר", about: "אודות סוד 1820" };
 
 function usePublicRead(reader) {
@@ -39,7 +40,7 @@ function usePublicRead(reader) {
   return [state.reader === reader ? state : { status: "loading" }, () => setAttempt(value => value + 1)];
 }
 
-function ContentPlane({ kind, title, description, path, state = "ready", noindex = false, children }) {
+function ContentPlane({ kind, title, description, path, state = "ready", noindex = false, quiet = false, children }) {
   const location = useLocation();
   const canonicalPath = path || location.pathname;
   // A feature area closed only until it reopens soon stays indexable (the server answers it 503 + Retry-After).
@@ -52,7 +53,7 @@ function ContentPlane({ kind, title, description, path, state = "ready", noindex
     <header className="continuity-heading">
       <span className="continuity-eyebrow">סוד 1820</span>
       <h1>{title}</h1>
-      {description ? <p>{description}</p> : null}
+      {description && !quiet ? <p>{description}</p> : null}
     </header>
     {children}
   </section>;
@@ -190,7 +191,7 @@ function PeopleContent() {
   const { visible, hasMore } = publicPeopleSlice2029(state.people || [], page, query);
   const currentState = state.status === "ready" && page > 1 && !visible.length ? { ...state, status: "not-found" } : state;
   return <ContentPlane kind="people" title={WRITERS_DIRECTORY_2029.title} path={WRITERS_DIRECTORY_2029.href + (page > 1 && !query.trim() ? `?page=${page}` : "")} state={currentState.status}
-    noindex={Boolean(query.trim()) || page > 1} description={WRITERS_DIRECTORY_2029.description}>
+    noindex={Boolean(query.trim()) || page > 1} description={WRITERS_DIRECTORY_2029.description} quiet>
     <form className="continuity-search" role="search" onSubmit={event => {
       event.preventDefault(); const next = new URLSearchParams(params); next.delete("page");
       if (draft.trim()) next.set("q", draft.trim()); else next.delete("q");
@@ -205,7 +206,9 @@ function PeopleContent() {
         <Link data-action-id="people.open" to={person.href} className="continuity-person-card">
           {person.avatar ? <img src={person.avatar} alt="" loading="lazy" className="continuity-person-avatar" />
             : <span aria-hidden="true" className="continuity-person-avatar is-placeholder"><NavigationIcon2029 name="personal" /></span>}
-          <div><h2>{person.displayName}</h2><p>{person.role}</p><span className="continuity-card-open">לדף הציבורי ←</span></div>
+          <div><h2>{person.displayName}</h2>{person.role && person.role !== "חוקר וכותב" ? <p>{person.role}</p> : null}
+            {person.activity && <p className="continuity-person-activity"><time dateTime={person.activity.at} title={ACTIVITY_LABELS[person.activity.kind] || ACTIVITY_LABELS.stream}>{recordTimeLabel(person.activity.at, "relative")}</time></p>}
+            </div>
         </Link>
       </li>)}</ul> : <StatePanel title="לא נמצאה התאמה"><p>אפשר לנסות שם אחר או להסיר את החיפוש.</p><Link className="continuity-action" to="/community/researchers">לכל הכתבים והחוקרים</Link></StatePanel>}
       <Pager page={page} hasMore={hasMore} location={location} />

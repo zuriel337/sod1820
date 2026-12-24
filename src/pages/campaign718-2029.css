@@ -214,7 +214,7 @@
   width:100%;
   aspect-ratio:16/9;
   overflow:hidden;
-  border-radius:18px;
+  border-radius:0;
   background:var(--c-surface-soft);
   border:1px solid var(--c-border);
 }

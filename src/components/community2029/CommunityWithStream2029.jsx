@@ -11,9 +11,6 @@ import "./communityGroupStream2029.css";
 const Stream = React.lazy(() => import("./CommunityGroupStream2029.jsx"));
 
 export function CommunityEntry({groups = false, pathname, chatHref = pathname}) {
-  const [menu, setMenu] = useState(false);
-  const button = useRef(null);
-  const navigate = useNavigate();
   const stream = pathname + GROUP_REVIEW_ENTRY;
   const links = [
     [chatHref, "conversation", "צ׳אט הקהילה"],
@@ -21,24 +18,11 @@ export function CommunityEntry({groups = false, pathname, chatHref = pathname}) 
     ["/codes", "cipher", "צפני הקהילה"],
     ["/community/researchers", "books", "הכתבים"],
   ];
-  return <div className="r29 group-tabs" style={style} dir="rtl"
-    onKeyDown={event => {
-      if (menu && event.key === "Escape") { setMenu(false); button.current.focus(); }
-    }}>
-    <div className="r29-btn-group group-entry">
-      <button type="button" className="r29-btn is-quiet group-toggle" aria-expanded={groups}
-        onClick={() => { setMenu(false); navigate(groups ? chatHref : stream); }}>
-        <Icon name="layers" size={21}/>קהילת הרמז<span aria-hidden="true"/>
-      </button>
-      <button type="button" className="r29-btn is-quiet group-menu" ref={button} aria-expanded={menu}
-        onClick={() => setMenu(!menu)}>תפריט הקהילה</button>
-    </div>
-    {menu && <nav aria-label="אזורי הקהילה">
-      {links.map(([href, icon, label]) => <Link className="r29-btn" key={href} to={href}
-        aria-current={href === (groups ? stream : chatHref) ? "page" : undefined}
-        onClick={() => setMenu(false)}><Icon name={icon} size={19}/>{label}</Link>)}
-    </nav>}
-  </div>;
+  // The four entries are always in view, one slim row; the current one is marked.
+  return <nav className="r29 group-tabs" style={style} dir="rtl" aria-label="אזורי הקהילה">
+    {links.map(([href, icon, label]) => <Link className="group-tab" key={href} to={href}
+      aria-current={href === (groups ? stream : chatHref) ? "page" : undefined}><Icon name={icon} size={18}/><span>{label}</span></Link>)}
+  </nav>;
 }
 
 export default function CommunityWithStream({Chat}) {

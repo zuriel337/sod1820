@@ -41,16 +41,18 @@ export function readAnchor(target = null, w = globalThis.window) {
     const doc = w.document;
     const small = (el) => Boolean(el?.id && el.getBoundingClientRect().height > 0
       && (el.hasAttribute("data-world-return-anchor") || el.getBoundingClientRect().height <= 2.5 * w.innerHeight));
+    // A panel and the backdrop behind it do not scroll with the page, so they say nothing about the reader's place in it (a press inside the number window).
+    const floats = (node) => { for (let n = node; n && n !== doc.body; n = n.parentElement) if (w.getComputedStyle?.(n).position === "fixed") return true; return false; };
     let el = null;
-    for (let node = target; node && node !== doc.body && !el; node = node.parentElement) if (small(node)) el = node;   // nearest component, not the page frame
+    if (!floats(target)) for (let node = target; node && node !== doc.body && !el; node = node.parentElement) if (small(node)) el = node;   // nearest component, not the page frame
     if (!el) {
       let best = Infinity;
       for (const candidate of doc.querySelectorAll("[id]")) {
         if (!small(candidate)) continue;
         const r = candidate.getBoundingClientRect();
-        if (r.bottom <= 0) continue;
+        if (r.bottom <= 0 || r.top >= w.innerHeight) continue;   // what is not on screen cannot say where the reader was
         const d = r.top < 0 ? 100000 - r.top : r.top;   // the first one on screen, else the last above it
-        if (d < best) { best = d; el = candidate; }
+        if (d < best && !floats(candidate)) { best = d; el = candidate; }
       }
     }
     if (!el) return null;

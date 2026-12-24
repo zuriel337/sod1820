@@ -49,8 +49,9 @@ test('the way back and the save action share one wrapper; the link, its label an
   // The royal profile uses the shared research row for the current selection instead.
   assert.match(hero, /ROYAL_SHELL_PREVIEW && <ResearchActions2029\s+key=\{currentNumberHref\} root=\{root\} expression=\{focusExpression\}/);
   const row = read('src/components/experience2029/ResearchActions2029.jsx');
-  assert.match(row, /role="group" aria-label="פעולות מחקר" dir="rtl">\s*<PersonalSaveButton2029 royal compact entity=\{finding\}\/>/);
+  assert.match(row, /role="group" aria-label="פעולות מחקר" dir="rtl">\s*\{next\}\s*<PersonalSaveButton2029 royal compact entity=\{finding\}\/>/);
   assert.match(row, /link:link \|\| focused \|\| bare/);
+  assert.match(row, /\{!next && <>\s*<FindingShare2029/, 'only the calculator window, which has its own share and is the calculator, leaves those two out');
 });
 
 test('above the phone breakpoint the wrapper adds no box (desktop and tablet layout is exactly what it was)', () => {

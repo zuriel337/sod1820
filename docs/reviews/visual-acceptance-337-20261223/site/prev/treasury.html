@@ -1,0 +1,61 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>זרם המציאות</title><style>@font-face{font-family:FRL;font-weight:300 900;src:url(acdf9ed0a3.woff2) format('woff2');unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}@font-face{font-family:FRL;font-weight:300 900;src:url(b8081e5e9a.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}*{box-sizing:border-box}html,body{margin:0;background:#05071a;color:#fbeec6;font-family:FRL,serif;-webkit-tap-highlight-color:transparent}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gold{background:linear-gradient(180deg,#fff8dc 8%,#f2c766 46%,#b07c26 62%,#ffe9ad 92%);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;direction:ltr;unicode-bidi:isolate;line-height:1.1;filter:drop-shadow(0 2px 2px #000c) drop-shadow(0 0 14px #ffb94040)}
+.card{margin:0;text-align:center;cursor:pointer}.card figcaption{font-size:clamp(34px,10vw,52px);margin-top:2px}
+.fr{border:var(--fw) solid transparent;border-image:url(63544c3e1c.webp) 80 / var(--fw) round;line-height:0;filter:drop-shadow(0 14px 18px #000b)}
+.fr img{display:block;width:100%;height:auto}
+:root{--fw:10px}
+.crownimg{background:url(ff0e166ef1.webp) center/contain no-repeat;filter:drop-shadow(0 10px 18px #000a) drop-shadow(0 0 30px #ffb94033)}
+.medal{background:url(0ba1c333b7.webp) center/contain no-repeat;display:flex;align-items:center;justify-content:center;border:0;padding:0;font-family:FRL,serif;filter:drop-shadow(0 16px 20px #000b)}
+.medal span{font-size:clamp(44px,15vw,88px);margin-top:4%}
+:focus-visible{outline:2px solid #9db8ff;outline-offset:4px}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:34px 22px calc(24px + env(safe-area-inset-bottom));text-align:center;transform:translateY(110%);transition:transform .4s cubic-bezier(.2,.8,.2,1);background:linear-gradient(180deg,transparent,#04061af2 30%);font-size:21px;line-height:1.55}#sheet.on{transform:none}#sheet p{margin:0}#sheet .d{opacity:.75;font-size:17px}
+body{background:radial-gradient(80% 40% at 50% 0,#1d2a72,transparent 70%),radial-gradient(60% 30% at 0 45%,#141d55,transparent 70%),radial-gradient(60% 30% at 100% 75%,#141d55,transparent 70%),#06081d;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;opacity:.16;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+#stage{position:relative;max-width:1240px;margin:0 auto;padding:14px 10px 90px}.crownrow{display:flex;flex-direction:column;align-items:center}.crownrow .crownimg{width:min(46vw,250px);aspect-ratio:1;margin-bottom:6px;z-index:2}.crownrow .hero{width:min(84vw,420px)}.hero figcaption{font-size:clamp(64px,20vw,104px)}
+.medals{display:flex;justify-content:center;gap:12px;margin:22px 0 28px}.medals .medal{width:min(42vw,190px);aspect-ratio:1;cursor:pointer;transition:transform .35s,filter .35s}.medals .medal span{font-size:clamp(40px,12vw,58px)}.medals .medal[aria-pressed=true]{transform:scale(1.1);filter:drop-shadow(0 0 26px #5b86ff)}
+.mosaic{columns:2;column-gap:10px}.mosaic .card{break-inside:avoid;margin:0 0 18px;transition:opacity .4s,filter .4s,transform .4s}.mosaic figcaption{font-size:clamp(30px,9vw,46px)}.filtered .mosaic .card:not(.lit){opacity:.22;filter:saturate(.3)}.filtered .mosaic .lit{transform:scale(1.03)}
+.drops{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin-top:14px}.drop{display:flex;align-items:center;gap:6px;cursor:pointer}.drop i{width:54px;height:54px;background:url(285dbfae21.webp) center/contain no-repeat}.drop span{font-size:38px}
+@media(min-width:800px){.crownrow{flex-direction:row;justify-content:center;gap:50px}.crownrow .crownimg{width:330px;margin:0}.medals .medal{width:190px}.mosaic{columns:4;column-gap:22px}}</style><body><h1>זרם המציאות</h1><main id="stage"></main><script>const DATA=[{"id": "lemon", "n": 750, "vals": [750, 75], "d": "2026-12-21", "title": "כשהחיים נותנים לך לימון", "w": 900, "h": 1362, "art": false, "src": "41a0f639d8.jpg"}, {"id": "challah", "n": 140, "vals": [140, 1146], "d": "2026-12-18", "title": "כ־140 חלות לשכנים · חלות שבת = 1146", "w": 900, "h": 1112, "art": false, "src": "122708aa73.jpg"}, {"id": "david14", "n": 14, "vals": [14, 140, 1400, 14000, 1400000000], "d": "2026-12-16", "title": "רמזי דוד המלך · משפחת 14", "w": 900, "h": 1125, "art": true, "src": "65a71f2e5c.jpg"}, {"id": "nova16", "n": 16, "vals": [16, 16000000, 111, 110], "d": "2026-12-16", "title": "16 מיליון ביום ה־16", "w": 900, "h": 1268, "art": false, "src": "1d1d9a3981.jpg"}, {"id": "fam16", "n": 16, "vals": [16, 160, 1600], "d": "2026-12-14", "title": "משפחת המספרים 16–160–1600", "w": 900, "h": 951, "art": false, "src": "8f710ec2ba.jpg"}, {"id": "trial24", "n": 24, "vals": [2000, 4000, 24, 1000], "d": "2026-11-25", "title": "תיקים 2000 ו־4000 · 24", "w": 900, "h": 1295, "art": false, "src": "59a73b0d66.jpg"}, {"id": "rebbe36", "n": 36, "vals": [36, 119, 911], "d": "2026-11-19", "title": "לפני 36 שנה", "w": 576, "h": 1024, "art": false, "src": "6633703dc6.jpg"}, {"id": "voyager26", "n": 26, "vals": [26, 61, 49], "d": "2026-11-18", "title": "וויאג׳ר 1 · יום אור", "w": 900, "h": 506, "art": false, "src": "c42a927cf3.jpg"}, {"id": "eilat45", "n": 45, "vals": [45], "d": "2026-11-11", "title": "רעידת אדמה 4.5 באילת", "w": 900, "h": 830, "art": false, "src": "83139ab690.jpg"}, {"id": "train14", "n": 14, "vals": [14, 140, 140000, 16, 45, 622], "d": "2026-11-02", "title": "הרכבת לירושלים · 14, 140, 16", "w": 900, "h": 559, "art": false, "src": "531c9e94a5.jpg"}, {"id": "plane14", "n": 14, "vals": [14, 75], "d": "2026-10-01", "title": "המטוס מדובאי · 14,000", "w": 576, "h": 1024, "art": false, "src": "c5e3d640bb.jpg"}, {"id": "ai222", "n": 222, "vals": [14, 222, 974], "d": "2026-08-27", "title": "בינה מלאכותית · 222", "w": 900, "h": 1262, "art": false, "src": "422df4b402.jpg"}, {"id": "metro65", "n": 65, "vals": [65, 109, 150, 15, 138, 38], "d": "2026-08-27", "title": "המטרו · 65", "w": 900, "h": 1352, "art": false, "src": "6df3cdaf7d.jpg"}, {"id": "iran14", "n": 14, "vals": [14, 41, 410, 333], "d": "2026-07-14", "title": "י״ד ביולי 04:10", "w": 900, "h": 506, "art": false, "src": "cadfcabb25.jpg"}, {"id": "iran78", "n": 14, "vals": [14, 78], "d": "2026-07-09", "title": "14 · 78", "w": 900, "h": 401, "art": false, "src": "95f34b5831.jpg"}];</script><script>// The one automatic hierarchy all three examples share: rules over stored fields only, no AI.
+const fam = v => { const s = String(v).replace(/0+$/, ''); return s.length >= 2 ? s : null; };
+const valueIn = (it, f) => [it.n, ...it.vals].find(v => fam(v) === f) ?? it.n;
+function hierarchy(items) {
+  const byDate = [...items].sort((a, b) => b.d.localeCompare(a.d));
+  const crown = byDate[0], rest = byDate.slice(1), groups = {};
+  for (const it of rest) for (const f of new Set([it.n, ...it.vals].map(fam).filter(Boolean))) (groups[f] ||= []).push(it);
+  const rivers = Object.entries(groups).filter(([, l]) => l.length >= 3).sort((a, b) => b[1].length - a[1].length).map(([f, list]) => ({ f: +f, list }));
+  const inRiver = new Set(rivers.flatMap(r => r.list.map(x => x.id))), loose = rest.filter(x => !inRiver.has(x.id));
+  return { crown, stations: loose.slice(0, 4), rivers, drops: loose.slice(4) };
+}
+const H = hierarchy(DATA);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const sheet = el('div'); sheet.id = 'sheet'; document.body.append(sheet);
+function open(it) { sheet.innerHTML = `<p>${it.title}</p>${it.art ? '<p class="d">איור להמחשה</p>' : ''}<p class="d">${it.d.split('-').reverse().join('.')}</p>`; sheet.classList.add('on'); }
+addEventListener('click', e => { if (!e.target.closest('[data-open]')) sheet.classList.remove('on'); });
+addEventListener('scroll', () => sheet.classList.remove('on'), { passive: true });
+const pressable = (node, it, label) => { node.dataset.open = 1; node.tabIndex = 0; node.setAttribute('role', 'button'); node.setAttribute('aria-label', label); node.onclick = () => open(it); node.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(it); } }; return node; };
+// a thin frame that wraps the picture at its own proportions: nothing is cropped and nothing covers it
+function framed(it, value = it.n, cls = '') {
+  const box = el('figure', `card ${cls}`), fr = el('div', 'fr'), img = el('img'); img.width = it.w; img.height = it.h; img.src = it.src; img.alt = ''; fr.append(img);
+  box.append(fr, el('figcaption', 'gold', String(value)));
+  return pressable(box, it, `${value}, פתיחת הפרטים`);
+}
+const root = document.getElementById('stage');
+const hero = el('section', 'crownrow'); const c = el('div', 'crownimg'); c.setAttribute('aria-hidden', 'true'); hero.append(c, framed(H.crown, H.crown.n, 'hero')); root.append(hero);
+const row = el('nav', 'medals'); row.setAttribute('aria-label', 'נהרות'); root.append(row);
+const mosaic = el('section', 'mosaic'); const seen = new Set();
+const add = (it, value, f) => { if (seen.has(it.id)) { seen.get?.(it.id); const n = mosaic.querySelector(`[data-id="${it.id}"]`); n.dataset.f += ' ' + f; return; } seen.add(it.id); const n = framed(it, value); n.dataset.id = it.id; n.dataset.v = value; n.dataset.f = f || ''; mosaic.append(n); };
+for (const it of H.stations) add(it, it.n, '');
+for (const r of H.rivers) for (const it of r.list) add(it, valueIn(it, String(r.f)), r.f);
+let chosen = null;
+for (const r of H.rivers) {
+  const b = el('button', 'medal', `<span class="gold">${r.f}</span>`); b.setAttribute('aria-pressed', 'false'); b.setAttribute('aria-label', 'נהר ' + r.f);
+  b.onclick = () => { chosen = chosen === r.f ? null : r.f; row.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b && chosen !== null)); root.classList.toggle('filtered', chosen !== null);
+    mosaic.querySelectorAll('.card').forEach(n => { const lit = n.dataset.f.split(' ').includes(String(chosen)), it = DATA.find(d => d.id === n.dataset.id); n.classList.toggle('lit', lit); n.querySelector('figcaption').textContent = lit ? valueIn(it, String(chosen)) : n.dataset.v; }); if (chosen !== null) mosaic.querySelector('.lit').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); };
+  row.append(b);
+}
+root.append(mosaic);
+const drops = el('section', 'drops'); for (const it of H.drops) { const g = el('div', 'drop', `<i></i><span class="gold">${it.n}</span>`); drops.append(pressable(g, it, `${it.n}, פתיחת הפרטים`)); } root.append(drops);
+if (location.hash === '#film') { window.__film = p => scrollTo(0, p * (document.documentElement.scrollHeight - innerHeight)); document.body.dataset.ready = 1; }
+</script></body></html>
