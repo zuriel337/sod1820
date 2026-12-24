@@ -30,9 +30,16 @@ test("a malformed record, an empty or missing feed give nothing and never throw"
 });
 
 test("the stream shows a bounded number and no duplicate", () => {
-  const many = Array.from({ length: 30 }, (_, i) => member(i % 10, { id: `1000000${i}-0000-4000-8000-000000000000`.slice(0, 36), created_at: `2026-12-${String(1 + (i % 28)).padStart(2, "0")}T10:00:00Z` }));
+  const many = Array.from({ length: 30 }, (_, i) => member(i % 10, { phrase: "ביטוי" + i, id: `1000000${i}-0000-4000-8000-000000000000`.slice(0, 36), created_at: `2026-12-${String(1 + (i % 28)).padStart(2, "0")}T10:00:00Z` }));
   assert.equal(gematriaMessages({ latest_groups: [group(many)] }).length, GEMATRIA_SHOWN);
   assert.equal(new Set(gematriaMessages(sample).map(m => m.id)).size, gematriaMessages(sample).length);
+});
+
+test("the same phrase, method and value is one discovery: the newest record stands", () => {
+  const a = member(1, { phrase: "אחד", created_at: "2026-12-24T10:00:00Z" }), b = member(2, { phrase: " אחד ", created_at: "2026-12-24T12:00:00Z" }), c = member(3, { phrase: "אחד", method: "מסתתר", method_label: "מסתתר" });
+  const out = gematriaMessages({ latest_groups: [group([a, b, c])] });
+  assert.equal(out.length, 2);
+  assert.ok(out.some(m => m.id.endsWith("00000002-0000-4000-8000-000000000000")));
 });
 
 test("the frozen review sample is the real reader's groups", () => {
@@ -47,8 +54,8 @@ test("wiring: the Home row's own reader, the shared controls, one read, nothing 
   assert.match(hook, /gem\.current\.asked/); assert.match(hook, /readGematria\(\)/);
   assert.match(lib, /readDiscoveryFeed/); assert.match(lib, /discoveryGroups/);
   assert.doesNotMatch(lib, /\.from\(|supabase|\.insert\(|\.update\(|\.upsert\(|\.delete\(|\.rpc\(/);
-  assert.match(view, /GemValue2029/); assert.match(view, /GemExpression2029/);
+  assert.match(view, /GematriaLine2029/); assert.match(read("src/components/experience2029/GematriaLine2029.jsx"), /GemValue2029[\s\S]*GemExpression2029/);
   assert.doesNotMatch(view, /supabase|fetch\(|\.from\(|localStorage/);
-  const css = read("src/components/community2029/communityRoyalTour6.css").split("Gematria a member")[1];
+  const css = read("src/components/community2029/communityRoyalTour6.css").split("Gematria a member")[1] + read("src/components/experience2029/gematriaLine2029.css");
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
 });

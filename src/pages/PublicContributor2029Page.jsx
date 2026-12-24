@@ -5,10 +5,15 @@ import { loadPublicContributor2029 } from "../components/contributor2029/loadPub
 import { loadCommunityPerson2029 } from "../components/contributor2029/loadCommunityPerson2029.js";
 import { readContributorLocation, SECTIONS, selectContributorItems } from "../components/contributor2029/publicContributor2029Model.js";
 import { use2029Palette } from "../lib/palette2029.js";
+import { contributorRoyalVars2029 } from "../components/contributor2029/contributorRoyalVars2029.js";
 import { bilingualDateLabel } from "../lib/relativeTime2029.js";
 import { writerProfileSchema2029 } from "../lib/research/contributorProfileAddress2029.js";
 import { applySeo, setJsonLd, removeJsonLd, SITE_URL } from "../lib/seo.js";
 import "./publicContributor2029.css";
+import "./publicContributorRoyal2029.css";
+import ContributorConnections2029 from "../components/contributor2029/ContributorConnections2029.jsx";
+import ContributorRoyalStats2029 from "../components/contributor2029/ContributorRoyalStats2029.jsx";
+import { royalStats } from "../components/contributor2029/contributorRoyalStats2029.js";
 import ContributorCommunityActivity2029 from "../components/contributor2029/ContributorCommunityActivity2029.jsx";
 import CommunityMessageContent from "../components/community2029/CommunityMessageContent.jsx";
 import PublicSourceCatalog2029 from "../components/contributor2029/PublicSourceCatalog2029.jsx";
@@ -42,10 +47,18 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const context = readContributorLocation(location.search, typeof window !== "undefined" ? window.location.origin : "https://sod1820.co.il",
     { defaultSection: view?.entrySection || "all", sections, returnHref: view?.entryReturnHref });
   const activityFilter = view?.activitySections?.[context.section] || (context.section === "community" ? view?.communityFilter || "all" : null);
-  const selection = useMemo(() => selectContributorItems(view || { items: [] }, context.section, context.sort), [view, context.section, context.sort]);
+  const rawQuery = (params.get("q") || "").slice(0, 80), query = rawQuery.trim();
+  const selection = useMemo(() => {
+    const picked = selectContributorItems(view || { items: [] }, context.section, context.sort);
+    if (!query) return picked;
+    // Search inside the writer's own loaded material: titles, summaries, reasons and messages. Nothing outside the page's rows is read.
+    const needle = query.toLocaleLowerCase("he");
+    return { ...picked, rows: picked.rows.filter((item) => [item.title, item.summary, item.reason, item.communityBody, item.label].some((part) => typeof part === "string" && part.toLocaleLowerCase("he").includes(needle))) };
+  }, [view, context.section, context.sort, query]);
+  const stats = useMemo(() => royalStats(view), [view]);
   const [limit, setLimit] = useState(12);
   const selectedRef = useRef(null);
-  useEffect(() => { setLimit(12); }, [context.section, selection.sort]);
+  useEffect(() => { setLimit(12); }, [context.section, selection.sort, query]);
   // The first screen holds the newest contributions only; sorting by oldest needs all of them, so they are read now (on demand).
   useEffect(() => { if (view?.deferred && selection.sort === "oldest") onLoadAll?.(); }, [view?.deferred, selection.sort, onLoadAll]);
   useEffect(() => {
@@ -57,15 +70,15 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
   const change = (key, value) => {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value); else next.delete(key);
+    if (key === "q") { setParams(next, { replace: true }); return; }
     if (key === "section") { next.delete("item"); next.delete("sort"); }
     setParams(next);
   };
   const selectedIndex = selection.rows.findIndex((item) => item.id === context.item);
   const shown = selection.rows.slice(0, Math.max(limit, selectedIndex + 1));
-  const style = { "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-card": P.card,
-    "--pc-soft": P.cardSoft, "--pc-border": P.border, "--pc-accent": P.accentText,
+  const style = { "--pc-ink": P.ink, "--pc-muted": P.inkSoft, "--pc-accent": P.accentText,
     "--pc-focus": P.focusRing || P.accent, "--pc-bg": P.pageBg,
-    "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery };
+    "--pc-secondary": P.accentSecondary, "--pc-discovery": P.accentDiscovery, ...contributorRoyalVars2029(P) };
   const message = loading ? "טוען את דף הכותב…" : error ? "לא ניתן לקרוא את דף הכותב כרגע." : !view ? "הכותב לא נמצא." : null;
   return <section className="public-contributor-2029" dir="rtl" lang="he" style={style} aria-busy={loading} aria-labelledby="public-contributor-title">
     {context.returnHref ? <Link className="pc-return" to={context.returnHref}>חזרה למקום שממנו הגעת <span aria-hidden="true">↗</span></Link>
@@ -89,7 +102,9 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
       </header>
       {view.publicActions !== false ? <ContributorActionsController2029 view={view} onPublicData={reading.receivePublicData} excludedStudioIds={reading.featuredIds} /> : null}
       {reading.header}
+      <ContributorRoyalStats2029 stats={stats} />
       <WriterDiscoveryFocus2029 discoveries={view.discoveries} name={view.profile.name} />
+      <ContributorConnections2029 view={view} slug={decodeURIComponent(String(view.canonicalHref || "").split("/").pop() || "")} />
       {view.opening ? <p className="pc-notice" role="status">שאר חומרי הכותב נטענים…</p> : null}
       {view.partial && !view.opening ? <p className="pc-notice" role="status">חלק מהמידע אינו זמין כרגע. מוצגים רק החומרים שנקראו ושויכו בוודאות.</p> : null}
       {view.unattributed ? <p className="pc-notice" role="status">יש תוכן שלא שויך במדויק לכותב, ולכן אינו מופיע כאן.</p> : null}
@@ -101,6 +116,8 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
         })}
       </nav>
       <div className="pc-list-heading"><h2>{sections.find(([key]) => key === context.section)?.[1]}</h2>
+        {context.section !== "community" ? <label className="pc-search">חיפוש בחומרי {view.profile.name}<input type="search" value={rawQuery} maxLength={80} placeholder="מילה, מספר או כותרת"
+          onChange={(event) => change("q", event.target.value.trim() ? event.target.value : null)} /></label> : null}
         {context.section !== "community" || activityFilter ? <label>מיון <select value={selection.sort} onChange={(event) => change("sort", event.target.value)}>
           <option value="newest">החדש ביותר</option><option value="oldest">הישן ביותר</option>
           {selection.canDiscuss ? <option value="discussed">המדובר ביותר</option> : null}
@@ -111,7 +128,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
         filter={activityFilter} sort={selection.sort} initial={view.community || null} onReply={onCommunityReply} enabled /> : null}
       {activityFilter ? null : !selection.rows.length ? view.opening ? null : <p className="pc-notice" role="status">{!view.items.length
         ? view.partial ? "המידע שנטען אינו כולל תוכן ציבורי זמין. אי אפשר לקבוע שאין תוכן נוסף." : "אין עדיין תוכן ציבורי משויך לכותב."
-        : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p> : <div className="pc-items">
+        : query ? `לא נמצא חומר שמכיל ״${query}״ בתוך מה שנטען${view.partial || view.deferred ? ". עוד חומר נטען לפי הצורך" : ""}.` : "אין תוכן זמין במדור הזה מתוך המידע שנטען."}</p> : <div className="pc-items">
         {shown.map((item) => {
           const expanded = item.id === context.item;
           const date = bilingualDateLabel(item.date);

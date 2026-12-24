@@ -125,7 +125,8 @@ export const writersOf6 = units => {
   const m = new Map(), chatNames = new Set();
   for (const u of units) for (const x of u.msgs) {
     const w = x.msg; if (!w.writer) continue;
-    const k = w.slug || w.writer; const r = m.get(k) || { key: k, name: w.writer, n: 0, chat: false };
+    const k = w.slug || w.writer; const r = m.get(k) || { key: k, name: w.writer, n: 0, chat: false, slug: null };
+    if (w.slug && !r.slug) r.slug = w.slug;
     r.n += 1; if (w.source === "chat") { r.chat = true; chatNames.add(w.writer); } m.set(k, r);
   }
   for (const r of m.values()) if (chatNames.has(r.name)) r.chat = true;

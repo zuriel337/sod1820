@@ -23,9 +23,14 @@ export function gematriaMessage(item) {
 // The messages of the stream from the feed the reader returned (null/empty feed: none).
 export function gematriaMessages(feed) {
   const members = (discoveryGroups(feed?.latest_groups) || []).flatMap(group => group.members);
-  const seen = new Set();
-  return members.map(gematriaMessage).filter(m => m && !seen.has(m.id) && seen.add(m.id))
-    .sort((a, b) => time(b.at) - time(a.at) || a.id.localeCompare(b.id)).slice(0, GEMATRIA_SHOWN);
+  // One line per record, and one per identity: the same phrase, method and value is one discovery (the newest record stands), as the Home reads it.
+  const sorted = members.map(gematriaMessage).filter(Boolean).sort((a, b) => time(b.at) - time(a.at) || a.id.localeCompare(b.id));
+  const ids = new Set(), identities = new Set();
+  return sorted.filter(m => {
+    const identity = JSON.stringify([m.gem.phrase.trim(), m.gem.method, m.gem.value]);
+    if (ids.has(m.id) || identities.has(identity)) return false;
+    ids.add(m.id); identities.add(identity); return true;
+  }).slice(0, GEMATRIA_SHOWN);
 }
 
 // The one read: the shared discovery reader. A failure is the caller's to swallow; gematria is an addition to the stream, never a reason for it to fail.

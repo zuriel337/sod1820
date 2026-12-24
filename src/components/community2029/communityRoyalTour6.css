@@ -160,21 +160,19 @@
   .t6 .t6-menu-item{flex:1 1 0;min-inline-size:0;justify-content:center;padding-inline:8px;font-size:.95rem}
 }
 
-/* Gematria a member of the community added to the library (337, 24.12.2026): one line each, the number in the sapphire medallion with the gold ring (as on the Home row), the phrase beside it. */
-.t6 .t6-gem{display:flex;align-items:center;gap:14px;padding-block:10px;border-block-end:1px solid var(--rt-hair);min-inline-size:0}
-.t6 .t6-gem-medal{--r29-medal:76px;--r29-hue:var(--r29-sapphire);--tr29-deep:color-mix(in oklab,var(--r29-sapphire) 48%,black);position:relative;overflow:visible;flex:none;font:700 23px/1 var(--s29-font-numeric);
-  color:color-mix(in oklab,var(--r29-gold) 62%,var(--r29-shine));
-  background:radial-gradient(circle at 36% 20%,color-mix(in oklab,var(--r29-sapphire) 92%,black),color-mix(in oklab,var(--r29-sapphire) 76%,black) 46%,var(--tr29-deep) 100%)}
-.t6 .t6-gem-medal::before{content:"";position:absolute;inset:-6%;background:url("../research/media/treasury/ring.webp") center/contain no-repeat;pointer-events:none;transition:filter .3s}
-.t6 .t6-gem-medal:hover::before{filter:brightness(1.18) saturate(1.1)}
-.t6 .t6-gem-medal[data-long]{font-size:19px}
-.t6 .t6-gem-medal[data-huge]{font-size:12px}
-.t6 .t6-gem-num{position:relative;display:grid;place-items:center;inline-size:100%;block-size:100%;border-radius:50%;background:linear-gradient(var(--r29-shine),var(--r29-gold));background-clip:text;-webkit-background-clip:text;color:transparent}
-@media(forced-colors:active){.t6 .t6-gem-num{background:none;color:CanvasText}}
-.t6 .t6-gem-words{display:grid;justify-items:start;min-inline-size:0;line-height:1.45}
-.t6 .t6-gem-words strong{font-size:1.05rem;font-weight:600;color:var(--rt-ink);overflow-wrap:anywhere}
-.t6 .t6-gem-words strong i{font-style:normal;font-weight:400;font-size:.85rem;color:var(--rt-soft)}
-.t6 .t6-gem-words small{font-size:.84rem;color:var(--rt-soft)}
-.t6 .t6-gem-words small a{color:var(--rt-gold-text);text-decoration:none;padding-block:6px}
-.t6 .t6-gem-words a:focus-visible,.t6 .t6-gem [role=button]:focus-visible{outline:2px solid var(--rt-gold-text);outline-offset:3px;border-radius:6px}
-.t6 .t6-gem-num:focus-visible{border-radius:50%}
+/* Gematria a member of the community added to the library (337, 24.12.2026): the site's one gematria line (GematriaLine2029) as a message of the stream; only its place here. */
+.t6 .t6-gem{padding-block:10px;border-block-end:1px solid var(--rt-hair);color:var(--rt-ink)}
+.t6 .t6-gem .gl29-words small{color:var(--rt-soft);opacity:1}
+.t6 .t6-gem .gl29-words small a{color:var(--rt-gold-text);text-decoration:none}
+.t6 .t6-gem .gl29-words strong i{color:var(--rt-soft);opacity:1}
+
+/* Entry to the researchers' square and to a writer's page from the stream. */
+.t6 .t6-filter{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.t6 .t6-filter .r29-btn{text-decoration:none}
+.t6 .t6-square{margin:12px 0 0}
+.t6 .t6-square .r29-chip{text-decoration:none}
+
+/* The history seal in the stream takes the royal roles (in the classic chat the seal keeps its own colours; its file is untouched). */
+.t6 .sod29-history-seal{color:var(--rt-gold-text)}
+.t6 .sod29-history-seal summary{border-color:var(--rt-gold-line,var(--rt-hair));background:var(--rt-deep)}
+.t6 .sod29-history-seal-description{background:var(--rt-deep);border-color:var(--rt-gold-line,var(--rt-hair));color:var(--rt-ink)}

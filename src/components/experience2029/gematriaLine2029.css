@@ -1,0 +1,18 @@
+/* The one gematria line (337, 24.12.2026): the number in the sapphire medallion with the gold ring, the phrase beside it. Only semantic role tokens; no literal colour. */
+.gl29{display:flex;align-items:center;gap:14px;min-inline-size:0}
+.gl29-medal{--r29-medal:76px;--r29-hue:var(--r29-sapphire);--gl29-deep:color-mix(in oklab,var(--r29-sapphire) 48%,black);position:relative;overflow:visible;flex:none;font:700 23px/1 var(--s29-font-numeric);
+  color:color-mix(in oklab,var(--r29-gold) 62%,var(--r29-shine));
+  background:radial-gradient(circle at 36% 20%,color-mix(in oklab,var(--r29-sapphire) 92%,black),color-mix(in oklab,var(--r29-sapphire) 76%,black) 46%,var(--gl29-deep) 100%)}
+.gl29-medal::before{content:"";position:absolute;inset:-6%;background:url("../research/media/treasury/ring.webp") center/contain no-repeat;pointer-events:none;transition:filter .3s}
+.gl29-medal:hover::before{filter:brightness(1.18) saturate(1.1)}
+.gl29-medal[data-long]{font-size:19px}
+.gl29-medal[data-huge]{font-size:12px}
+.gl29-num{position:relative;display:grid;place-items:center;inline-size:100%;block-size:100%;border-radius:50%;background:linear-gradient(var(--r29-shine),var(--r29-gold));background-clip:text;-webkit-background-clip:text;color:transparent}
+@media(forced-colors:active){.gl29-num{background:none;color:CanvasText}}
+.gl29-words{display:grid;justify-items:start;min-inline-size:0;line-height:1.45}
+.gl29-words strong{font-size:1.05rem;font-weight:600;color:inherit;overflow-wrap:anywhere}
+.gl29-words strong i{font-style:normal;font-weight:400;font-size:.85rem;opacity:.78}
+.gl29-words small{font-size:.84rem;opacity:.78}
+.gl29-words small a{color:inherit;text-decoration-line:underline;text-underline-offset:3px;padding-block:6px}
+.gl29 :is(a,[role=button]):focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:6px}
+.gl29-num:focus-visible{border-radius:50%}

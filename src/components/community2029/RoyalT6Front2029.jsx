@@ -92,6 +92,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
     document.addEventListener("visibilitychange", hide); window.addEventListener("pagehide", keep);
     return () => { document.removeEventListener("visibilitychange", hide); window.removeEventListener("pagehide", keep); keep(); };
   }, []);
+  const whoSlug = who ? writers.find(w => w.name === who)?.slug || null : null;
   const list = useMemo(() => (who ? units.filter(u => u.msgs.some(x => x.msg.writer === who)) : units), [units, who]);
   const days = useMemo(() => byDay6(list.slice(0, shown), dayKey), [list, shown]);
   const threadId = params.get("thread");
@@ -169,7 +170,8 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
       </div>
       <div className="t6-layout">
         <main className="t6-main" id="rt-main">
-          {who && <p className="t6-filter" role="status">שיחות של {who} <button type="button" className="r29-btn" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button></p>}
+          {who && <p className="t6-filter" role="status">שיחות של {who} <button type="button" className="r29-btn" onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>הצגת כולן</button>
+            {whoSlug && <Link className="r29-btn is-primary" to={`/community/researcher/${encodeURIComponent(whoSlug)}`}>הדף של {who}</Link>}</p>}
           {days.map(d => <section key={d.key} className="t6-day-block" aria-label={dayLabel(d.key)}>
             <h2 className="t6-day"><span>{dayLabel(d.key)}</span></h2>
             {d.list.map(u => <Unit key={u.id} unit={u} mode={mode} onOpen={openThread} onNumber={openNumber} findings={findings} />)}
@@ -185,6 +187,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
             <button type="button" className="r29-chip" aria-pressed={!who} onClick={() => patch(n => { n.delete("who"); n.delete("n"); })}>כולם</button>
             {writers.slice(0, 14).map(w => <button key={w.key} type="button" className="r29-chip" aria-pressed={who === w.name} onClick={() => patch(n => { n.set("who", w.name); n.delete("n"); })}>{w.name}<small>{w.n}</small></button>)}
           </div>
+          <p className="t6-square"><Link className="r29-chip" to="/community/researchers">כיכר החוקרים והכותבים</Link></p>
           {asideExtra && <div className="t6-clock">{asideExtra}</div>}
         </aside>
       </div>
