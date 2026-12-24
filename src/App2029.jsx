@@ -352,11 +352,10 @@ function CanonicalBookAlias2029() {
   return <Navigate replace to={`${slug ? `/book/${encodeURIComponent(slug)}` : "/books"}${location.search}${location.hash}`} />;
 }
 
-// The library and its first open book are one page for everyone; the same page opens the owner's desk (?view=desk).
+// The library and its books are one page for every visitor (RoyalBooks2029Page says which); the same page opens the owner's desk (?view=desk).
 function BooksEntry2029() {
-  const { isAdmin, loading } = useAuth();
-  const { slug } = useParams();
-  if (!slug || slug === "ahavat-torah") return <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
+  const { isAdmin, loading } = useAuth(), { slug } = useParams();
+  if (!isAdmin || !slug || slug === "ahavat-torah") return <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
   if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <Locked flag="lock_books" homeHref="/2029"><PublicLibraryContinuity2029Page kind="books" /></Locked>;
   return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><Books2029Page /></Locked>;
 }

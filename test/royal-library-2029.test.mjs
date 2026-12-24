@@ -43,6 +43,9 @@ test("a book that is not open shows its preparation, and its scan is not offered
   const page = read("src/pages/RoyalLibrary2029Page.jsx");
   assert.match(page, /const readable = name => isAdmin \|\| Boolean\(of\(name\)\?\.open\)/); assert.match(page, /onPage=\{may \? page => show\(name, page\) : null\}/); assert.match(page, /filter\(r => readable\(r\.name\)\)/); assert.match(page, /\{leaf && readable\(leaf\[0\]\)/);
   assert.match(page, /הספר בהכנה\. הקריאה בו תיפתח כשההכנה תושלם\./);
+  // The head of the library and the walk obey the same switch: a closed book has no door there either.
+  assert.match(page, /inside = readable\("ahavat-torah"\), Stone = inside \? Link : "a"/); assert.match(page, /\{inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to=\{AHAVAT_BOOK_PATH\}>/); assert.match(page, /bookOpen=\{inside\}/);
+  assert.match(read("src/components/books2029/royal/walk/RoyalGate2029.jsx"), /const atBook = bookOpen && stop === 4/);
 });
 
 test("each part is read from its own file, every passage has an address, and the one share component carries it", () => {
@@ -86,9 +89,11 @@ test("one flag opens and closes the reading of a book, for the page and the serv
   const shut = flag("lock_book_ahavat_torah", true); assert.equal(await open("ahavat-torah", shut), false);
   const page = await documentOf(AHAVAT_BOOK_PATH, { flags: shut }); assert.match(page.robots, /^noindex/); assert.equal(page.words, "");
   // Every page inside the book stands behind the same gate, and the router names no page of the book beside it.
-  assert.match(read("src/components/books2029/royal/BookGate2029.jsx"), /return isAdmin \|\| products\.find\(item => item\.id === bookProductId\(slug\)\)\?\.open \? children : <Navigate replace to=\{`\/books\?shelf=\$\{slug\}`\} \/>/);
-  for (const name of ["AhavatEntrance2029Page", "AhavatPart2029Page", "AhavatRoyalBook2029Page", "AhavatReader2029Page"]) assert.match(read(`src/pages/${name}.jsx`), new RegExp(`export default function ${name}\\([^)]*\\) \\{ return <BookGate2029 slug="ahavat-torah">`), name);
-  assert.match(read("src/App2029.jsx"), /if \(!slug \|\| slug === "ahavat-torah"\) return <Locked flag="lock_books" homeHref="\/2029"><RoyalBooks2029Page \/><\/Locked>;/);
+  const gate = read("src/components/books2029/royal/BookGate2029.jsx"); assert.match(gate, /if \(isAdmin \|\| !book \|\| book\.open\) return children;/); assert.match(gate, /loading \|\| asking \?[\s\S]{0,260}: <Navigate replace to=\{`\/books\?shelf=\$\{slug\}`\} \/>/);
+  for (const name of ["AhavatEntrance2029Page", "AhavatPart2029Page", "AhavatRoyalBook2029Page"]) assert.match(read(`src/pages/${name}.jsx`), new RegExp(`export default function ${name}\\([^)]*\\) \\{ return <BookGate2029 slug="ahavat-torah">`), name);
+  // The reader stands behind the state of the book that the address names, so a book in preparation leads to its shelf and never to a closed page.
+  assert.match(read("src/pages/BookReader2029Page.jsx"), /return <BookGate2029 slug=\{useParams\(\)\.slug\}><PublicLibraryContinuity2029Page kind="books" \/><\/BookGate2029>/);
+  assert.match(read("src/App2029.jsx"), /if \(!isAdmin \|\| !slug \|\| slug === "ahavat-torah"\) return <Locked flag="lock_books" homeHref="\/2029"><RoyalBooks2029Page \/><\/Locked>;/);
   assert.match(read("src/pages/RoyalBooks2029Page.jsx"), /search === "\?view=desk" && isAdmin && !loading \? <Desk \/>/, "the desk opens for an admin only");
 });
 

@@ -35,14 +35,15 @@ function Live({ light, stop, apart, onStop, onTap, onReady, onFault }) {
 
 /** `onBook` gets a book that was pressed in the live walk; the page then leaves the walk and shows the book in one step of its own address.
  *  `picture` names the still, `at` is the stop of the walk that it shows, `children` are the page's own words beside it. */
-export default function RoyalGate2029({ picture, at, alt, onBook, beside, children }) {
+export default function RoyalGate2029({ picture, at, alt, onBook, beside, bookOpen = true, children }) {
   const light = useThemePreset(), location = useLocation(), navigate = useNavigate(), asked = new URLSearchParams(location.search).get("walk"), stop = asked != null && /^\d+$/.test(asked) && STOPS[Number(asked)] ? Number(asked) : null;
   const [state, setState] = useState("still"), [apart, setApart] = useState(false), words = useRef(null), live = stop != null, here = live ? STOPS[stop] : null;
   const to = useCallback((n, replace) => { const q = new URLSearchParams(location.search); if (n == null) q.delete("walk"); else q.set("walk", n); const text = q.toString(); navigate(`${location.pathname}${text ? `?${text}` : ""}${location.hash}`, { replace, state: location.state, preventScrollReset: true }); }, [location, navigate]);
   const go = n => { setApart(false); to(Math.max(0, Math.min(STOPS.length - 1, n)), true); };
   useEffect(() => { setState(live ? (detectWebGLSupport() ? "loading" : "fault") : "still"); }, [live]);
   useEffect(() => { if (live) words.current?.focus({ preventScroll: true }); }, [live]);
-  const place = live ? PLACES.reduce((a, [, n], i) => (stop >= n ? i : a), 0) : 0;
+  // `bookOpen`: a book that was closed keeps its place in the hall, and no door is offered into it.
+  const atBook = bookOpen && stop === 4 && location.pathname !== AHAVAT_BOOK_PATH, place = live ? PLACES.reduce((a, [, n], i) => (stop >= n ? i : a), 0) : 0;
   return <section className="arg29" data-live={live || undefined} aria-label={live ? `מעבר חי: ${here.title}` : undefined}>
     <div className="arg29-stage">
       <picture data-on={state !== "ready" || undefined}><source media="(max-width:760px)" srcSet={still(picture, light, "t")} width="780" height="860" /><img src={still(picture, light, "w")} width="1320" height="780" alt={live ? "" : alt} fetchPriority="high" decoding="async" draggable="false" /></picture>
@@ -54,9 +55,9 @@ export default function RoyalGate2029({ picture, at, alt, onBook, beside, childr
         <h2 ref={words} tabIndex={-1} className="arb29-display">{here.title}</h2>
         <p aria-live="polite">{state === "fault" ? "הדפדפן הזה לא פתח תלת־ממד. המילים והדרך נשארות כאן." : here.text}</p>
         <div className="arb29-actions">
-          {here.to && <Link className="r29-btn is-primary arg29-main" to={`${AHAVAT_MUSEUM_PATH}?${here.to}`}>להיכנס למחקר</Link>}
-          {stop === 4 && location.pathname !== AHAVAT_BOOK_PATH && <Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link>}
-          {here.act && <button type="button" className={here.to || (stop === 4 && location.pathname !== AHAVAT_BOOK_PATH) ? "r29-btn" : "r29-btn is-primary"} onClick={() => go(stop + 1)}>{here.act}</button>}
+          {bookOpen && here.to && <Link className="r29-btn is-primary arg29-main" to={`${AHAVAT_MUSEUM_PATH}?${here.to}`}>להיכנס למחקר</Link>}
+          {atBook && <Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לעמוד הספר</Link>}
+          {here.act && <button type="button" className={(bookOpen && here.to) || atBook ? "r29-btn" : "r29-btn is-primary"} onClick={() => go(stop + 1)}>{here.act}</button>}
           {here.apart && state !== "fault" && <button type="button" className="r29-btn" aria-pressed={apart} onClick={() => setApart(!apart)}>{apart ? "להחזיר למקום" : here.apart}</button>}
         </div>
         <nav className="arg29-line" aria-label="תחנות המעבר"><button type="button" aria-label="לתחנה הקודמת" disabled={!stop} onClick={() => go(stop - 1)}><Turn back /></button>

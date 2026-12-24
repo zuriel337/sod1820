@@ -68,12 +68,13 @@ export default function RoyalLibrary2029Page() {
         : <p className="arh29-soon">הספר בהכנה. הקריאה בו תיפתח כשההכנה תושלם.</p>}
     </section>; };
 
-  const tanakh = state["product:books:tanakh"];
+  // The flagship is offered from the head of the page, from the walk and from the floor, each only while it is open.
+  const tanakh = state["product:books:tanakh"], inside = readable("ahavat-torah"), Stone = inside ? Link : "a";
   return <Sod2029Shell wide surface="books" introVariant="none" title="היכל הספרים"><div className="arb29 arh29" dir="rtl" style={royalRoomVars(use2029Palette())}>
-    <RoyalGate2029 picture="shelf" at={3} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
+    <RoyalGate2029 picture="shelf" at={3} bookOpen={inside} alt="שמונה ספרים על מדפי אבן, ואהבת תורה עומד לפניהם על כן מואר" onBook={name => { if (BOOK[name]) { wanted.current = true; pick({ shelf: name, walk: null }); } }}>
       <h1 className="arb29-title">היכל הספרים</h1>
       <p>{COUNT}, {number(PAGES)} עמודים. ליד כל ספר כתוב כמה מההכנה שלו כבר הושלם, ולחיצה מראה מה מוכן.</p>
-      <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לפתוח את אהבת תורה</Link></div>
+      {inside && <div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={AHAVAT_BOOK_PATH}>לפתוח את אהבת תורה</Link></div>}
     </RoyalGate2029>
     {failed && <div className="arb29-actions arh29-fault" role="status"><p>מפת העמודים לא נטענה.</p><button type="button" className="r29-btn" onClick={open}>לנסות שוב</button></div>}
     <div className="arh29-topics" role="group" aria-label="נושא שמאיר את הספרים" aria-busy={!hall || undefined}>{hall?.subjects.map(item => { const count = SLUGS.filter(name => found[item.id][name].seen.length + found[item.id][name].maybe.length).length;
@@ -98,8 +99,8 @@ export default function RoyalLibrary2029Page() {
       <section className="arh29-relations" aria-labelledby="arh29-relations-title"><h2 id="arh29-relations-title" className="arb29-display">מה הספרים אומרים זה לזה</h2><ul>{LIBRARY_RELATIONS.map(item => <li key={item.id}><h3>{item.title}</h3><p>{item.text}</p>
         <div className="arb29-actions">{item.pages.map(([name, page]) => (readable(name) ? <button type="button" className="r29-btn" key={`${name}-${page}`} onClick={() => show(name, page, { subject: item.subject })}>{short(name)}, {page}</button> : <span className="arh29-place" key={`${name}-${page}`}>{short(name)}, עמוד {page}</span>))}{item.ask && <Link to={`/gematria?q=${encodeURIComponent(item.ask)}`}>{item.ask} במחשבון</Link>}</div></li>)}</ul></section>
 
-      <section className="arh29-floor" aria-labelledby="arh29-floor-title"><h2 id="arh29-floor-title" className="arb29-display">הרצפה היא התורה</h2><p>{number(floor.reduce((a, p) => a + p.letters, 0))} אותיות, חמישה חומשים, 54 פרשות. רוחב כל אבן הוא מספר האותיות שבה, וכל אבן נפתחת במגדל של אהבת תורה.</p>
-        <nav aria-label="54 הפרשות" tabIndex={-1}>{CHUMASH.map((_, row) => <div key={row}>{floor.filter(p => p.book === row).map(p => <Link key={p.name} to={`${AHAVAT_MUSEUM_PATH}?lens=tower&at=${p.from}`} style={{ "--letters": p.letters }} data-tone={p.i % 5} data-slim={p.letters < 3800 || undefined} title={`${p.name}, ${number(p.letters)} אותיות`}><span>{p.name}</span></Link>)}</div>)}</nav></section>
+      <section className="arh29-floor" aria-labelledby="arh29-floor-title"><h2 id="arh29-floor-title" className="arb29-display">הרצפה היא התורה</h2><p>{number(floor.reduce((a, p) => a + p.letters, 0))} אותיות, חמישה חומשים, 54 פרשות. רוחב כל אבן הוא מספר האותיות שבה{inside && ", וכל אבן נפתחת במגדל של אהבת תורה"}.</p>
+        <nav aria-label="54 הפרשות" tabIndex={-1}>{CHUMASH.map((_, row) => <div key={row}>{floor.filter(p => p.book === row).map(p => <Stone key={p.name} {...(inside && { to: `${AHAVAT_MUSEUM_PATH}?lens=tower&at=${p.from}` })} style={{ "--letters": p.letters }} data-tone={p.i % 5} data-slim={p.letters < 3800 || undefined} title={`${p.name}, ${number(p.letters)} אותיות`}><span>{p.name}</span></Stone>)}</div>)}</nav></section>
     </>}
     <form className="arh29-search" role="search" onSubmit={event => { event.preventDefault(); navigate(`/books?q=${encodeURIComponent(new FormData(event.currentTarget).get("q").trim())}`); }}><label htmlFor="arh29-q">לחפש ספר או מקור לפי שם</label><input id="arh29-q" name="q" type="search" autoComplete="off" /><button type="submit" className="r29-btn">לחפש</button>{isAdmin && <Link className="arh29-quiet" to="/books?view=desk">שולחן העבודה</Link>}</form>
     {leaf && readable(leaf[0]) && <Suspense fallback={null}><RoyalSource2029 slug={leaf[0]} page={leaf[1]} onClose={() => setLeaf(null)} /></Suspense>}

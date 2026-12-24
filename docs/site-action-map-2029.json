@@ -4390,7 +4390,7 @@
     "test/raziel-site-links.test.mjs",
     "test/river16-public-2029.test.mjs",
     "test/royal-connected-assets-2029.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/royal-library-2029.test.mjs"
    ]
   },
   {
@@ -4535,7 +4535,8 @@
    ],
    "tests": [
     "test/live-locks-337.test.mjs",
-    "test/royal-connected-assets-2029.test.mjs"
+    "test/royal-connected-assets-2029.test.mjs",
+    "test/royal-library-2029.test.mjs"
    ]
   },
   {
