@@ -80,6 +80,20 @@ export function topicChosen2029(records, ids = []) {
   return [...new Set(ids.map((id) => records.find((doc) => doc.ids.includes(id))).filter(Boolean))];
 }
 
+/** תיעוד שלא נרשם לו יום: חודש ההעלאה לאתר, מתוך כתובת הקובץ. זה אינו תאריך התיעוד, ולכן הוא מוצג במילים האלה בלבד. */
+export const topicUploaded2029 = (doc) => (doc.date.iso ? null : /\/uploads\/((?:19|20)\d{2})\/(0[1-9]|1[0-2])\//u.exec(doc.url || "")?.slice(1, 3) || null);
+
+/** הנבחרים לפי מקומם בדף: פרק של האסנס, העת הזאת, או האוצר ההיסטורי. כל תיעוד במקום אחד בלבד, ונבחר שאינו בפרק נכנס לפי התאריך שלו. */
+export function topicPlaces2029(chosen, chapters = [], isNow = () => false) {
+  const used = new Set();
+  const essence = chapters.map((chapter) => {
+    const docs = (chapter.image_ids || []).map((id) => chosen.find((doc) => doc.ids.includes(id))).filter((doc) => doc && !used.has(doc) && used.add(doc));
+    return { ...chapter, docs: [...new Set(docs)] };
+  });
+  const rest = chosen.filter((doc) => !used.has(doc)), current = (doc) => isNow(treasuryDay2029(doc) || (topicUploaded2029(doc) ? `${topicUploaded2029(doc).join("-")}-15` : ""));
+  return { essence, now: rest.filter(current), history: rest.filter((doc) => !current(doc)) };
+}
+
 const rowsOf = ({ data, error }) => { if (error) throw error; return data || []; };
 
 export async function loadTopicLive2029({ client, slug, extraIds = [], extraCiphers = [] }) {

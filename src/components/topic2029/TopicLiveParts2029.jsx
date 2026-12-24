@@ -4,10 +4,12 @@ import { Link } from "react-router-dom";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
 import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { topicHref2029, treasuryChosen2029 } from "../../lib/research/realityTreasury2029.js";
-import { topicLetters2029, topicPhraseGroups2029, topicRecordTitle2029 } from "../../lib/research/topicLive2029.js";
+import { methodLabel } from "../../lib/gematria.js";
+import { topicLetters2029, topicPhraseGroups2029, topicRecordTitle2029, topicUploaded2029 } from "../../lib/research/topicLive2029.js";
 import { GemExpression2029 } from "../experience2029/GemOperand2029.jsx";
 import { Door, ordinaryClick, picture } from "../research/RealityHallParts2029.jsx";
 import { RecordPicture, RecordText, circlesOf2029 } from "../research/RealityRecord2029.jsx";
+import GematriaYears2029, { YearMark2029 } from "./GematriaYears2029.jsx";
 import { NumberLink2029, NumberOrigin2029, NumberPlace2029, ResearchText2029 } from "../research/ResearchNumbers2029.jsx";
 
 export const Day = ({ iso }) => { const full = formatFullContentCardDate(iso); return full ? <time dateTime={iso}>{full.hebrew} <bdi>{full.gregorian}</bdi></time> : null; };
@@ -41,20 +43,51 @@ export function Crown({ view, medal = true, quiet = false }) {
 }
 
 export function Findings({ view }) {
-  const { bullets = [], hint, caveat } = view.card.findings, known = view.card.numbers || [];
-  if (!bullets.length && !hint) return null;
+  const { hint, caveat } = view.card.findings, known = view.card.numbers || [], { main, other } = view.written;
+  if (!main.length && !other.length && !hint) return null;
   return (
     <section className="tl29-findings" aria-label="הממצאים שנרשמו בטופיק">
       {hint && <p className="is-lead"><ResearchText2029 text={hint} numbers={known} /></p>}
-      <ul>{bullets.map((one) => <li key={one}><ResearchText2029 text={one} numbers={known} sum /></li>)}</ul>
+      <ul>{main.map(({ text }) => <li key={text}><ResearchText2029 text={text} numbers={known} sum /></li>)}</ul>
+      <OlderFindings view={view} />
       {caveat && <p className="tl29-note"><ResearchText2029 text={caveat} numbers={[]} /></p>}
     </section>
   );
 }
 
+/** הממצאים הכתובים של הכרטיס שתלויים בשנה אחרת */
+export const OlderFindings = ({ view }) => view.written.other.length > 0 && <ul className="is-older" aria-label="ממצאים כתובים משנים אחרות">{view.written.other.map(({ text, time }) => <li key={text}><ResearchText2029 text={text} numbers={view.card.numbers || []} sum /> <YearMark2029 time={time} /></li>)}</ul>;
+
+/** משמעות השיטות: חישוב מאומת, ומתחתיו המשמעות, שהיא פרשנות וחתומה בשם */
+export function Methods({ view }) {
+  const { methods } = view.card.findings;
+  if (!methods?.rows?.length) return null;
+  return (
+    <section className="tl29-ways" aria-label="משמעות השיטות">
+      <ul>{methods.rows.map(([method, value, means]) => <li key={method}><span>{method}</span><NumberLink2029 className="tl29-value" value={value} phrase={methods.phrase} method={method} /><b>{means}</b></li>)}</ul>
+      <p className="tl29-note">ארבע שיטות על המילה {methods.phrase}. המספרים חושבו במנוע. המשמעות היא קריאה מחקרית של {methods.by}.</p>
+    </section>
+  );
+}
+
+const Sum = ({ one }) => <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{[one.method, one.credit, one.draft && "טיוטה פנימית, טרם אושר"].filter(Boolean).join(", ")}</small></li>;
+/** פרק באסנס: החישוב, הקריאה והתיעודים, כל אחד בנפרד ובשמו */
+export const Chapter = ({ chapter, view, stage, eager }) => (
+  <Part name={chapter.key} title={chapter.title} className="tl29-chapter">
+    {chapter.verse && <p className="tl29-verse">{chapter.verse.text}<small>{chapter.verse.ref}</small></p>}
+    <div className="tl29-said">
+      {chapter.calcs?.length > 0 && <div><h4>החישוב</h4><ul className="tl29-sums">{chapter.calcs.map((one) => <Sum key={one.phrase} one={one} />)}</ul></div>}
+      {chapter.reading && <div><h4>הקריאה</h4><p>{chapter.reading}</p></div>}
+    </div>
+    {chapter.docs.length > 0 && <><h4>{chapter.docs.length === 1 ? "התיעוד" : "התיעודים"}</h4>{chapter.docs.map((doc, i) => <Chosen key={doc.id} doc={doc} view={view} stage={stage} eager={eager && i === 0} />)}</>}
+    {chapter.next && <p className="tl29-next">השער הבא: <NumberLink2029 className="tl29-value" value={chapter.next.value} phrase={chapter.next.phrase} method={chapter.next.method} />, ה{chapter.next.method} של אותו ביטוי</p>}
+  </Part>
+);
+
 /** תיעוד נבחר, שלם: התמונה והרישום המלא שלו, עם כל המספרים שרשומים בו */
 export const Chosen = ({ doc, view, stage, eager }) => (
-  <article className="tl29-chosen"><RecordPicture doc={doc} family={[view.root]} stage={stage} eager={eager} /><RecordText doc={doc} family={[view.root]} sets={null} chosen={treasuryChosen2029(doc)} origin={stage.origin} /></article>
+  <article className="tl29-chosen"><RecordPicture doc={doc} family={[view.root]} stage={stage} eager={eager} /><RecordText doc={doc} family={[view.root]} sets={null} chosen={treasuryChosen2029(doc)} origin={stage.origin} />
+    {topicUploaded2029(doc) && <p className="tl29-uploaded">הועלה לאתר בחודש <bdi>{topicUploaded2029(doc).reverse().join(".")}</bdi></p>}</article>
 );
 
 // מתחת לכל תמונה: המספרים המרכזיים שלה ומספר הטופיק, כל אחד לחיץ
@@ -84,9 +117,9 @@ export function Records({ view, stage, skip = [], hrefFor, step = 9 }) {
 const KIND = { record: "תיעוד", phrase: "גימטריה", post: "פוסט", hint: "רמז מהקהילה", cipher: "צופן", finding: "ממצא מחקר" };
 const cipherHref = (cipher) => `/codes/${encodeURIComponent(cipher.slug)}`;
 /** החדש ביותר, מכל הסוגים. נכנס לבד לפי התאריך שלו; אין כאן בחירה ידנית. */
-export function Newest({ view, stage, limit = 7, anchor = () => false }) {
+export function Newest({ view, stage, limit = 7, anchor = () => false, items = view.newest }) {
   return (
-    <ol className="tl29-new">{view.newest.slice(0, limit).map(({ kind, key, date, item }) => (
+    <ol className="tl29-new">{items.slice(0, limit).map(({ kind, key, date, item }) => (
       <li key={`${kind}${key}`} data-kind={kind}>
         {kind === "record" ? <Link id={anchor(item) ? `treasury-open-${item.id}` : undefined} data-world-return-control={`new-${item.id}`} to={item.href} onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(item.id); } }}><img src={picture(item, 200)} alt="" loading="lazy" decoding="async" /><span>{topicRecordTitle2029(item)}</span></Link>
           : kind === "phrase" ? <p><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method} /> = <NumberLink2029 className="tl29-value" value={item.value} phrase={item.phrase} method={item.method} />{item.credit && <small>{item.credit}</small>}</p>
@@ -100,16 +133,36 @@ export function Newest({ view, stage, limit = 7, anchor = () => false }) {
 }
 
 /** הגימטריות לפי שיטה, כל אחת עם הקרדיט שלה. ביטוי וערך נפתחים בחלונית המספר. */
-export function Phrases({ view, step = 8 }) {
+const PhraseRow = ({ one, method = false }) => {
+  const small = [method && one.method !== "רגיל" && methodLabel(one.method), one.credit].filter(Boolean).join(", "), marked = one.time && one.time.kind !== "timeless";
+  return <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /><NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} />{(small || marked) && <small>{small}{small && marked && " "}<YearMark2029 time={one.time} /></small>}</li>;
+};
+
+/** גימטריות משנים אחרות. open = הרשימה פתוחה גם לפני שבחרו שנה (באוצר ההיסטורי); במקום אחר היא נפתחת בבחירה. */
+export function YearPhrases({ view, year, change, open = false, step = 8 }) {
+  const [all, setAll] = useState(false), group = view.years.find((one) => one.key === year), items = group ? group.items : open ? view.years.flatMap((one) => one.items) : [];
+  if (!view.years.length) return null;
+  const shown = all || group ? items : items.slice(0, step);
+  return (
+    <div className="tl29-phrases tl29-years">
+      <GematriaYears2029 years={view.years} year={group?.key || null} onYear={(key) => change({ gem: key })} />
+      {shown.length > 0 && <ul>{shown.map((one) => <PhraseRow key={one.id + one.method} one={one} method />)}</ul>}
+      {shown.length < items.length && <p className="tl29-more"><button type="button" className="r29-btn is-quiet" onClick={() => setAll(true)}>עוד {items.length - shown.length} משנים אחרות</button></p>}
+    </div>
+  );
+}
+
+export function Phrases({ view, step = 8, year, change }) {
   const groups = topicPhraseGroups2029(view.phrases), [method, setMethod] = useState(null), [all, setAll] = useState(false);
   const group = groups.find((one) => one.method === method) || groups[0];
   if (!group) return <p className="tl29-none">עדיין אין ביטויים ציבוריים למספר הזה.</p>;
   const shown = all ? group.items : group.items.slice(0, step);
   return (
     <div className="tl29-phrases">
-      <div className="tr29-views" role="group" aria-label="שיטת הגימטריה">{groups.slice(0, 7).map((one) => <button key={one.method} type="button" aria-pressed={one === group} onClick={() => { setMethod(one.method); setAll(false); }}>{one.method}</button>)}</div>
-      <ul>{shown.map((one) => <li key={one.id + one.method}><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /><NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} />{one.credit && <small>{one.credit}</small>}</li>)}</ul>
-      {shown.length < group.items.length && <p className="tl29-more"><button type="button" className="r29-btn is-quiet" onClick={() => setAll(true)}>עוד {group.items.length - shown.length} ב{group.method}</button></p>}
+      <div className="tr29-views" role="group" aria-label="שיטת הגימטריה">{groups.slice(0, 7).map((one) => <button key={one.method} type="button" aria-pressed={one === group} onClick={() => { setMethod(one.method); setAll(false); }}>{methodLabel(one.method)}</button>)}</div>
+      <ul>{shown.map((one) => <PhraseRow key={one.id + one.method} one={one} />)}</ul>
+      {shown.length < group.items.length && <p className="tl29-more"><button type="button" className="r29-btn is-quiet" onClick={() => setAll(true)}>עוד {group.items.length - shown.length} ב{methodLabel(group.method)}</button></p>}
+      {change && <YearPhrases view={view} year={year} change={change} />}
     </div>
   );
 }
@@ -140,9 +193,12 @@ export const topicLinks2029 = (live) => [
   ...live.topics.map((one) => ({ key: `t${one.slug}`, slug: one.slug, name: one.title, value: one.numbers.find((n) => n !== live.root) ?? one.numbers[0] })),
 ];
 export function Tree({ view, hrefFor }) {
-  const links = topicLinks2029(view).filter((one) => !view.card.hidden.includes(one.key)), numbers = links.filter((one) => !one.slug);
+  const why = view.card.findings.links || [], links = topicLinks2029(view).filter((one) => !view.card.hidden.includes(one.key)), own = links.filter((one) => !one.slug && !why.some(({ value }) => value === one.value));
+  // קשר משני שהוסבר עומד עם ההסבר שלו; מספר שהעורך הסתיר נשאר מוסתר
+  const numbers = own, second = why.filter(({ value }) => !view.card.hidden.includes(`n${value}`));
   return (
     <div className="tl29-tree">
+      {second.length > 0 && <ul className="tl29-second" aria-label="קשרים משניים">{second.map((one) => <li key={one.value}><NumberLink2029 value={one.value} phrase={one.phrase} method={one.method} className="r29-medal" data-long={one.value > 999 || undefined} /><small>{one.why}</small></li>)}</ul>}
       <ul className="tl29-roots" aria-label="מספרים שקשורים בעץ האחד">{[...numbers, ...view.card.added.map((value) => ({ key: `a${value}`, value, name: "נוסף בטיוטה" }))].map((one) => <li key={one.key}><NumberLink2029 value={one.value} className="r29-medal" data-long={one.value > 999 || undefined} data-huge={one.value > 9999 || undefined} />{one.name && <small>{one.name}</small>}</li>)}</ul>
       <nav className="th29-doors" aria-label="לאן ממשיכים מהטופיק">
         <Door to={numberWorldHref({ value: view.root, kind: "findings" })} label={view.root} name="בעץ האחד" />

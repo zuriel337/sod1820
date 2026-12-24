@@ -23,8 +23,10 @@ import { numberExpressionFocusHref, numberReadingReturnHref, parseNumberExpressi
 import { defaultNumberReadingExpression } from "../../lib/research/numberReadingOrder.js";
 import "./numberDrawer2029.css";
 import { NUMBER_PAGE_BASE, isNumberPagePath } from "../../lib/research/numberPageAddress.js";
+import { shownByTime2029 } from "../../lib/research/gematriaTime2029.js";
 
 const NumberWays2029 = React.lazy(() => import("../topic2029/NumberWays2029.jsx"));
+const GematriaYears2029 = React.lazy(() => import("../topic2029/GematriaYears2029.jsx"));
 const EMPTY_METHOD_PROFILE = Object.freeze([]);
 const clean = (value) => value == null ? "" : String(value).trim();
 const normalizedMethodName = (value) => clean(value).replace(/[\s"'״׳’‘\-_/]/g, "");
@@ -371,6 +373,11 @@ function ReaderDrawer({
     ) rows.unshift({ phrase: clean(expression), value: root, source: "active_unstored", leadRank: null, verified: null });
     return rows;
   }, [expression, regularProfile, regularGroup, regularPhraseState, root]);
+  // נצחי והעת הזאת תחילה, ושנים אחרות לפי בחירה (gematriaTime2029, מנגנון אחד לכל האתר). הביטוי שפתחו בו את החלונית נשאר תמיד, גם אם הוא של שנה אחרת.
+  const [openYear, setOpenYear] = useState(null);
+  const regularByTime = useMemo(() => shownByTime2029(regularExpressions), [regularExpressions]);
+  const yearRows = regularByTime.years.find((one) => one.key === openYear)?.items;
+  const shownExpressions = useMemo(() => yearRows || regularExpressions.filter((row) => row.phrase === clean(expression) || regularByTime.main.some((one) => one.phrase === row.phrase)), [yearRows, regularExpressions, regularByTime, expression]);
   const topics = Array.isArray(data?.topics?.rows) ? data.topics.rows : [];
   const sources = Array.isArray(data?.sources) ? data.sources : [];
   const relations = Array.isArray(data?.graph?.relations) ? data.graph.relations : [];
@@ -700,7 +707,7 @@ function ReaderDrawer({
       <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="שם · ביטוי · מספר" aria-label="שם ביטוי או מספר" dir="auto" />
       <button type="submit">פתח</button>
     </form>
-    {root ? <React.Suspense fallback={null}><NumberWays2029 value={(named ? traceNumber(activeResult) : null) ?? root} go={openWay} page={openPage}/></React.Suspense> : null}
+    {root ? <React.Suspense fallback={null}><NumberWays2029 value={(named ? traceNumber(activeResult) : null) ?? root} go={openWay} page={openPage}/>{regularByTime.years.length ? <GematriaYears2029 years={regularByTime.years} year={yearRows ? openYear : null} onYear={setOpenYear} name="ביטויים משנים אחרות"/> : null}</React.Suspense> : null}
 
     {dataState.loading || profileState.loading ? <div className="sod29-number-drawer-status">מחבר את ליבת המספר…</div> : null}
     {dataState.error ? <div className="sod29-number-drawer-status error">ה־Root לא נטען כרגע. לא נעשה fallback ל־Legacy.</div> : null}
@@ -716,7 +723,7 @@ function ReaderDrawer({
       stageLoading={methodResultState.loading}
       methodsLoading={profileState.loading}
       languageBridges={languageBridgeState.rows}
-      regularExpressions={regularExpressions}
+      regularExpressions={shownExpressions}
       hiddenCrossings={hiddenCrossState.rows}
       hiddenCrossingsLoading={hiddenCrossState.loading}
       mode="drawer"

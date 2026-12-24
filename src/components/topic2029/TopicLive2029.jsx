@@ -4,7 +4,8 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { topicShortName2029 } from "../../lib/research/realityTreasury2029.js";
-import { loadTopicLive2029, topicChosen2029, topicNewest2029, topicResearchers2029 } from "../../lib/research/topicLive2029.js";
+import { currentYears2029, dateIsNow2029, shownByTime2029 } from "../../lib/research/gematriaTime2029.js";
+import { loadTopicLive2029, topicChosen2029, topicNewest2029, topicPlaces2029, topicResearchers2029 } from "../../lib/research/topicLive2029.js";
 import { TOPIC_PROPOSALS_2029, applyTopicDraft2029, readTopicDraft2029, writeTopicDraft2029 } from "../../lib/research/topicDraft2029.js";
 import { useRecords2029 } from "../research/RealityRecord2029.jsx";
 import { TopicClock2029, TopicDawn2029, TopicVeil2029 } from "./TopicLooks2029.jsx";
@@ -28,8 +29,18 @@ export default function TopicLive2029({ slug, filters, at, hrefFor, change, stag
   const records = live?.records || NONE;
   const rows = useRecords2029(records); // הרישום המלא של כל התיעודים בקריאה אחת, כדי שהמספרים המרכזיים יוצגו גם בקיר
   const card = useMemo(() => (live?.card ? applyTopicDraft2029(live.card, filters.asis ? null : draft || proposal) : null), [live, draft, proposal, filters.asis]);
-  const view = useMemo(() => card && { ...live, card, name: topicShortName2029(card.title), opening: card.findings.opening || null, journey: proposal?.journey, chosen: topicChosen2029(records, card.image_ids), newest: topicNewest2029(live),
-    people: topicResearchers2029({ phrases: live.phrases, profiles: live.profiles, records }) }, [live, card, records, rows, proposal]);
+  const view = useMemo(() => {
+    if (!card) return null;
+    // נצחי והעת הזאת בתצוגה המרכזית, שנים אחרות בנפרד. אותה חלוקה לביטויים ולממצאים הכתובים של הכרטיס.
+    const now = currentYears2029(), { mode, assigned } = card.findings.years || {}, options = { mode, assigned, now };
+    const phrases = shownByTime2029(live.phrases, options), lead = new Set(phrases.main.filter(({ time }) => time.kind === "now").map(({ phrase }) => phrase)), written = shownByTime2029((card.findings.bullets || []).map((text) => ({ text, phrase: text.split(" = ")[0] })), options);
+    const chosen = topicChosen2029(records, card.image_ids), newest = topicNewest2029({ ...live, phrases: phrases.main });
+    return { ...live, card, name: topicShortName2029(card.title), opening: card.findings.opening || null, journey: proposal?.journey, chosen, newest, now, all: live.phrases,
+      phrases: phrases.main, years: phrases.years, held: phrases.held, written: { main: written.main, other: written.years.flatMap((one) => one.items) },
+      thisYear: phrases.main.filter((one, i, list) => one.time.kind === "now" && list.findIndex(({ phrase }) => phrase === one.phrase) === i), // ביטוי פעם אחת, בשיטה הראשונה שלו
+      thisTime: newest.filter(({ kind, item, date }) => dateIsNow2029(date, now) && !(kind === "phrase" && lead.has(item.phrase))), places: topicPlaces2029(chosen, card.findings.chapters, (iso) => dateIsNow2029(iso, now)),
+      people: topicResearchers2029({ phrases: live.phrases, profiles: live.profiles, records }) };
+  }, [live, card, records, rows, proposal]);
   if (!live) return <p className="r29-status tr29-status" role="status" data-world-return-pending>קורא את הטופיק ואת כל מה שקשור אליו…</p>;
   if (live.failed || live.missing) return <p className="r29-status tr29-status" role="alert">{live.missing ? "הטופיק הזה אינו ציבורי." : "הטופיק לא נטען."} <button type="button" className="r29-btn" onClick={() => setAgain((n) => n + 1)}>נסו שוב</button></p>;
   const [, , Look] = LOOKS.find(([key]) => key === filters.page) || LOOKS[0];
@@ -46,7 +57,7 @@ export default function TopicLive2029({ slug, filters, at, hrefFor, change, stag
       </div>
       {filters.manage && <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את מסך הניהול…</p>}><Manage live={live} view={view} draft={draft} proposal={proposal} save={save} close={() => change({ manage: null })} /></Suspense>}
       {live.unread.length > 0 && <p className="tl29-note" role="status">חלק מהמקורות לא נטענו כרגע. <button type="button" className="r29-btn is-quiet" onClick={() => { kept.delete(slug); setAgain((n) => n + 1); }}>לקרוא שוב</button></p>}
-      <Look view={view} stage={stage} hrefFor={hrefFor} change={change} part={filters.part} at={at} />
+      <Look view={view} stage={stage} hrefFor={hrefFor} change={change} part={filters.part} at={at} year={filters.gem} />
     </div>
   );
 }

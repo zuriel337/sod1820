@@ -258,6 +258,7 @@ export function treasuryFilters2029(search = "") {
     // דף טופיק חי: שלוש חלופות לקבלה, השער הפתוח בתוכו, הכרטיס כמו שהוא היום, ומסך הניהול
     page: ["dawn", "clock", "veil"].includes(p.get("page")) ? p.get("page") : null,
     part: /^[a-z]{2,12}$/.test(p.get("part") || "") ? p.get("part") : null,
+    gem: /^\d{4}$/.test(p.get("gem") || "") ? p.get("gem") : null, // השנה הפתוחה בגימטריות משנים אחרות
     asis: p.get("asis") === "1",
     manage: p.get("manage") === "1",
     // תחנה פתוחה בנהר המאושר (רישום קיים של נהר 16)

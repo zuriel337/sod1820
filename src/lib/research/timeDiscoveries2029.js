@@ -3,6 +3,8 @@
 // here; nothing is computed in the browser. The front shows the phrase and the result only; a method is named only when it is not רגיל.
 // Another writer's words are never copied here: the message itself always comes from the public source reader.
 
+import { yearAnchors2029 } from "./gematriaTime2029.js";
+
 const YANIV_UNIT = "yamin-smol-2026-5787-1237-1158";
 const POST_5107 = "/post/sharshar-elections-redemption-hints-draft?unit=" + YANIV_UNIT + "#" + YANIV_UNIT;
 const POST_5110 = "/post/remzei-geula-ai-sod-hashir";
@@ -11,7 +13,7 @@ export const YAAKOV_SOURCE_REF = "channel_updates:808af881-ea80-4be6-9c6a-c4323c
 // The community locator of that message; it opens once the community package is released.
 export const YAAKOV_HREF = "/community/chat#groups/808af881-ea80-4be6-9c6a-c4323cf6b963/1797968932000";
 
-export const YEAR_ANCHORS = Object.freeze(["תשפ״ז · 787", "5787", "2026 / 2027"]);
+export const YEAR_ANCHORS = Object.freeze(yearAnchors2029()); // נגזר מהלוח, בלי עדכון שנתי
 
 /** Order: the newest time link first. `verse` is shown whole under the phrase; `reading` marks an interpretive context. */
 export const TIME_DISCOVERIES = Object.freeze([

@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { METHODS } from "../src/lib/gematria.js";
-import { topicChosen2029, topicLetters2029, topicNewest2029, topicPhrases2029, topicResearchers2029, topicWrittenBy2029 } from "../src/lib/research/topicLive2029.js";
+import { DOCUMENTED_YEARS_2029, phraseKey2029, shownByTime2029 } from "../src/lib/research/gematriaTime2029.js";
+import { topicChosen2029, topicLetters2029, topicNewest2029, topicPhrases2029, topicPlaces2029, topicResearchers2029, topicWrittenBy2029 } from "../src/lib/research/topicLive2029.js";
 import { TOPIC_PROPOSALS_2029, applyTopicDraft2029, moveTopicItem2029, readTopicDraft2029, topicDraftChanges2029, writeTopicDraft2029 } from "../src/lib/research/topicDraft2029.js";
 
 const value = (phrase, method) => METHODS.find((one) => one.key === method).fn(phrase);
@@ -78,4 +79,35 @@ test("draft: stays in the tab, changes only what an editor decides, and says exa
   writeTopicDraft2029("1237", null, tab);
   assert.equal(readTopicDraft2029("1237", tab), null);
   assert.deepEqual(card.image_ids, ["a", "b"]);
+});
+
+test("proposal 1237, dawn: the methods and every chapter sum are exact, each of the ten source pictures stands in one place, 450 and 2137 stay as explained links", () => {
+  const { findings, image_ids, numbers } = TOPIC_PROPOSALS_2029["1237"], key = (method) => (method === "משולש" ? "קדמי" : method);
+  for (const [method, stated] of findings.methods.rows) assert.equal(value(findings.methods.phrase, key(method)), stated, method);
+  for (const chapter of findings.chapters) for (const one of [...chapter.calcs, chapter.next].filter(Boolean)) assert.equal(value(one.phrase, key(one.method)), one.value, one.phrase);
+  for (const chapter of findings.chapters) for (const one of chapter.calcs) assert.equal(one.value, 1237, "הציר הוא 1237 בלבד");
+  assert.deepEqual(findings.chapters.flatMap(({ calcs }) => calcs).filter((one) => one.draft).map((one) => one.phrase), ["יהוה הנה מקום", "מתוקן בעץ הדעת"]);
+  assert.deepEqual(findings.chapters.map((one) => one.next?.value ?? null), [null, null, null, 1789]);
+  assert.equal(value("מסרים של המשיח", "מילוי"), 2137);
+  assert.deepEqual([numbers, findings.links.map((one) => one.value)], [[1237, 450], [450, 2137]]);
+  for (const id of ["a5373ccb", "afa1be5c", "c22b5594", "467caeeb", "5f64f048", "40932f91", "6596f584", "ecbcf5dd", "84abb8ac", "9c58b475"]) assert.equal(image_ids.filter((full) => full.startsWith(id)).length, 1, id);
+  const inside = findings.chapters.flatMap((one) => one.image_ids);
+  assert.equal(new Set(inside).size, inside.length);
+  for (const id of inside) assert.ok(image_ids.includes(id), id);
+});
+
+test("places: a chosen record stands once, in its chapter, else in this time or in the history by its own date", () => {
+  const [a, b, c, d] = [doc("a", { ids: ["a", "a2"] }), doc("b"), doc("c", { date: { iso: "2026-05-01" } }), doc("d", { date: { iso: "2020-05-24" } })];
+  const out = topicPlaces2029([a, b, c, d], [{ key: "x", image_ids: ["a2", "a", "gone"] }, { key: "y", image_ids: ["a", "b"] }], (iso) => String(iso).startsWith("2026"));
+  assert.deepEqual(out.essence.map((one) => one.docs.map(({ id }) => id)), [["a"], ["b"]]);
+  assert.deepEqual([out.now, out.history].map((list) => list.map(({ id }) => id)), [["c"], ["d"]]);
+});
+
+test("years: the editor may keep other years apart, show them together or hide them; nothing is dropped from the data", () => {
+  const rows = ["התגלות", "מלך המשיח תשפד", "משיח בן דוד יבוא בהתשפז"].map((phrase) => ({ phrase })), now = { hebrew: 5787, gregorian: 2026 };
+  const names = (list) => list.map((one) => one.phrase), as = (mode) => shownByTime2029(rows, { mode, now });
+  assert.deepEqual([names(as().main), as().years.map((one) => one.label), as().held], [["התגלות", "משיח בן דוד יבוא בהתשפז"], ["תשפ״ד"], 0]);
+  assert.deepEqual([names(as("together").main), as("together").years], [names(rows), []]);
+  assert.deepEqual([names(as("hidden").main), as("hidden").held, rows.length], [["התגלות", "משיח בן דוד יבוא בהתשפז"], 1, 3]);
+  for (const [key, one] of Object.entries(DOCUMENTED_YEARS_2029)) { assert.equal(key, phraseKey2029(one.phrase)); assert.ok(one.source); }
 });

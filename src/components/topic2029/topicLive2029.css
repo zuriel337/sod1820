@@ -111,6 +111,36 @@
 .tl29-sunrise::before{content:"";position:absolute;z-index:-1;inset:0 -14px auto;height:210px;pointer-events:none;
   background:radial-gradient(46% 62% at 50% 100%,color-mix(in srgb,var(--r29-gold) 78%,var(--r29-shine)),color-mix(in srgb,var(--r29-gold) 34%,transparent) 36%,transparent 74%);-webkit-mask:linear-gradient(#000 52%,transparent 94%);mask:linear-gradient(#000 52%,transparent 94%)}
 
+/* משמעות השיטות: ארבעה מספרים של מילה אחת, מהנגלה אל הפנים */
+.tl29-ways{max-width:900px;margin:18px auto 0;padding:0 14px}
+.tl29-ways ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 10px;padding:0;list-style:none}
+.tl29-ways li{display:grid;justify-items:center;align-content:start;text-align:center;border-inline-start:1px solid color-mix(in srgb,var(--r29-gold) 34%,transparent)}
+.tl29-ways li:first-child{border:0}
+.tl29-ways li>span{font-size:14px;color:var(--s29-muted)}
+.tl29-ways .tl29-value{display:grid;place-items:center;min-height:44px;min-width:44px;font:700 clamp(21px,5.4vw,34px)/1 var(--s29-font-numeric)}
+.tl29-ways b{font:600 clamp(14px,3.8vw,18px)/1.3 var(--s29-font-ui);color:var(--s29-ink)}
+/* פרק באסנס: חישוב, קריאה ותיעוד, זה אחר זה ובשמם */
+.tl29-part h4{margin:0 0 4px;font:600 14.5px/1.4 var(--s29-font-ui);color:var(--s29-muted);text-align:center}
+.tl29-chapter>h4{margin:26px 0 14px}
+.tl29-verse{margin:-4px auto 18px;max-width:44ch;font:500 clamp(18px,4.6vw,23px)/1.6 var(--s29-font-body);text-align:center;text-wrap:balance}
+.tl29-verse small{display:block;font:400 14px/1.6 var(--s29-font-body);color:var(--s29-muted)}
+.tl29-said{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.tl29-said p{margin:0 auto;max-width:44ch;font-size:clamp(16.5px,2vw,18.5px);line-height:1.65;text-align:center}
+.tl29-sums{margin:0;padding:0;list-style:none;text-align:center}
+.tl29-sums li{font:600 clamp(17px,2.2vw,20px)/1.4 var(--s29-font-ui)}
+.tl29-sums :is([data-gem-operand],.tl29-value){display:inline-block;padding-block:9px}
+.tl29-sums small{font:400 14px/1.4 var(--s29-font-body);color:var(--s29-muted)}
+.tl29-sums.is-now{margin-bottom:12px}
+.tl29-next{margin:20px 0 0;text-align:center;color:var(--s29-muted);font-size:15px}
+.tl29-next .tl29-value{display:inline-block;padding:11px 4px;font:700 20px/1 var(--s29-font-numeric)}
+.tl29-years{margin:26px 0 0}
+.tl29-findings ul.is-older{margin-top:6px}
+.tl29-findings ul.is-older li{font-weight:500;font-size:16px}
+.tl29-second{display:grid;gap:14px;max-width:760px;margin:0 auto 26px;padding:0;list-style:none}
+.tl29-second li{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:14px;font-size:15.5px;line-height:1.5;color:var(--s29-ink)}
+.tl29-second small{font-size:inherit}
+.tl29-uploaded{margin:-6px 0 0;font-size:14px;color:var(--s29-muted)}
+
 /* 2 · השעון */
 .tl29-dialside{padding:8px 0 0}
 .tl29-dial{position:relative;width:min(100%,410px);aspect-ratio:1;margin:12px auto 6px}
@@ -180,6 +210,10 @@
 .tl29-chips label{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px}
 .tl29-chips input{width:20px;height:20px;accent-color:var(--r29-gold)}
 .tl29-link{display:flex;gap:8px;max-width:340px}
+.tl29-link.is-year{display:grid;grid-template-columns:minmax(0,1fr) 118px auto;max-width:none}
+.tl29-dated{margin:0;padding:0;list-style:none}
+.tl29-dated li{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;min-height:44px;font-size:15px}
+.tl29-dated span{color:var(--s29-muted)}
 .tl29-changes ul{margin:6px 0 16px;padding-inline-start:20px;line-height:1.7}
 
 @media (min-width:720px){
@@ -187,6 +221,9 @@
   .tl29-dawn .tl29-chosen:nth-child(odd) .tp29-picture{order:1}
   .tl29-chosen+.tl29-chosen{margin-top:84px}
   .tl29-part{margin-top:76px}
+  .tl29-uploaded{grid-column:1/-1;margin-top:-26px;text-align:center}
+  .tl29-second{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+  .tl29-said{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;align-items:start}
   .tl29-wall{grid-template-columns:repeat(3,minmax(0,1fr));gap:38px 28px}
   .tl29-wall figure{min-height:260px}
   .tl29-phrases ul{grid-template-columns:repeat(2,minmax(0,1fr))}

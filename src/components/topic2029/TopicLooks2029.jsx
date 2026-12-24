@@ -1,16 +1,62 @@
 // 337 · שלוש חלופות מלכותיות לדף טופיק חי. אותם נתונים ואותם חלקים, שלוש דרכים להיכנס אליהם.
 import React, { useEffect, useRef, useState } from "react";
 import { topicRecordTitle2029 } from "../../lib/research/topicLive2029.js";
+import { GemExpression2029 } from "../experience2029/GemOperand2029.jsx";
 import { picture } from "../research/RealityHallParts2029.jsx";
 import { NumberLink2029 } from "../research/ResearchNumbers2029.jsx";
-import { Chosen, Ciphers, Crown, Findings, Journey, Letters, Newest, Part, People, Phrases, Records, Tree } from "./TopicLiveParts2029.jsx";
+import { methodLabel } from "../../lib/gematria.js";
+import { nowLabel2029 } from "../../lib/research/gematriaTime2029.js";
+import { Chapter, Chosen, Ciphers, Crown, Findings, Journey, Letters, Methods, Newest, OlderFindings, Part, People, Phrases, Records, Tree, YearPhrases } from "./TopicLiveParts2029.jsx";
 
 const FIRST = 4;
 // כשהביטוי הפותח הוא השם של הטופיק, האותיות הגדולות הן הכותרת והשם אינו נכתב פעמיים
 const spoken = ({ opening, name }) => opening?.phrase === name;
 
-/** עלות השחר: קריאה אחת מלמעלה למטה. מתחילים בלילה, במה שמוסתר בין האותיות, והדף מאיר ככל שמתקדמים בו. */
-export function TopicDawn2029({ view, stage, hrefFor }) {
+/** נבחרים בגודל מלא, והשאר בלחיצה. חזרה לתיעוד מאוחר פותחת את כולם. */
+function Picks({ docs, view, stage, first = FIRST }) {
+  const [all, setAll] = useState(false), shown = all || docs.findIndex((doc) => stage.keeps(doc)) >= first ? docs : docs.slice(0, first), left = docs.length - shown.length;
+  return <>{shown.map((doc) => <Chosen key={doc.id} doc={doc} view={view} stage={stage} />)}{left > 0 && <p className="tl29-more"><button type="button" className="r29-btn" onClick={() => setAll(true)}>{left === 1 ? "עוד נבחר אחד" : `עוד ${left} נבחרים`}</button></p>}</>;
+}
+
+/** עלות השחר: קריאה אחת מלמעלה למטה. מתחילים בלילה, במה שמוסתר בין האותיות, והדף מאיר ככל שמתקדמים בו.
+ *  שלושה זמנים נפרדים: האסנס (פרקים וגימטריות בלי שנה), העת הזאת, והאוצר ההיסטורי. טופיק שעוד לא נכתבו לו פרקים מוצג עם הנבחרים שלו. */
+export function TopicDawn2029({ view, stage, hrefFor, year, change }) {
+  const { essence, now, history } = view.places;
+  if (!essence.length) return <DawnPlain view={view} stage={stage} hrefFor={hrefFor} year={year} change={change} />;
+  const fresh = view.thisTime.slice(0, 8).filter(({ kind }) => kind === "record").map(({ item }) => item).filter((doc) => !view.chosen.includes(doc));
+  return (
+    <div className="tl29-dawn">
+      <div className="tl29-night"><Letters opening={view.opening} /><Crown view={view} quiet={spoken(view)} /></div>
+      <Methods view={view} />
+      {essence.map((chapter, i) => <Chapter key={chapter.key} chapter={chapter} view={view} stage={stage} eager={i === 0} />)}
+      <Part name="phrases" title="הגימטריות"><Phrases view={view} /></Part>
+      <Part name="now" title="העת הזאת" className="tl29-now">
+        <p className="tl29-note"><bdi>{nowLabel2029(view.now)}</bdi></p>
+        {view.thisYear.length > 0 && <YearNow items={view.thisYear} />}
+        {now.length > 0 && <Picks docs={now} view={view} stage={stage} first={2} />}
+        {view.thisTime.length > 0 ? <Newest view={view} stage={stage} items={view.thisTime} limit={8} anchor={(doc) => fresh.includes(doc)} /> : <p className="tl29-none">השנה עוד לא נוסף כאן חומר. מה שיאושר יופיע לבד.</p>}
+      </Part>
+      <Part name="history" title="האוצר ההיסטורי">
+        <p className="tl29-note">תיעודים וגימטריות של שנים אחרות, כפי שנכתבו בזמנם.</p>
+        <Picks docs={history} view={view} stage={stage} first={2} />
+        <YearPhrases view={view} year={year} change={change} open />
+        {(view.written.other.length > 0 || view.card.findings.caveat) && <div className="tl29-findings"><OlderFindings view={view} />{view.card.findings.caveat && <p className="tl29-note">{view.card.findings.caveat}</p>}</div>}
+      </Part>
+      <Part name="records" title="כל התיעודים"><Records view={view} stage={stage} hrefFor={hrefFor} skip={[...view.chosen, ...fresh]} /></Part>
+      <DawnEnd view={view} stage={stage} hrefFor={hrefFor} />
+    </div>
+  );
+}
+const YearNow = ({ items }) => <ul className="tl29-sums is-now">{items.map((one) => <li key={one.id + one.method}><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{[methodLabel(one.method), one.credit].filter(Boolean).join(", ")}</small></li>)}</ul>;
+const DawnEnd = ({ view, stage, hrefFor }) => (
+  <>
+    <div className="tl29-pair"><Part name="people" title="החוקרים"><People view={view} /></Part><Part name="ciphers" title="הצפנים"><Ciphers view={view} /></Part></div>
+    <Part name="tree" title="בעץ האחד"><Tree view={view} hrefFor={hrefFor} /></Part>
+    <Part name="journey" title="המסע" className="tl29-sunrise"><Journey view={view} stage={stage} hrefFor={hrefFor} /></Part>
+  </>
+);
+
+function DawnPlain({ view, stage, hrefFor, year, change }) {
   const [all, setAll] = useState(false);
   const picked = all || view.chosen.findIndex((doc) => stage.keeps(doc)) >= FIRST ? view.chosen : view.chosen.slice(0, FIRST);
   const fresh = view.newest.slice(0, 7).filter(({ kind }) => kind === "record").map(({ item }) => item).filter((doc) => !picked.includes(doc));
@@ -23,18 +69,16 @@ export function TopicDawn2029({ view, stage, hrefFor }) {
         {picked.length < view.chosen.length && <p className="tl29-more"><button type="button" className="r29-btn" onClick={() => setAll(true)}>עוד {view.chosen.length - picked.length} נבחרים</button></p>}
       </Part>
       <Part name="new" title="החדש ביותר"><Newest view={view} stage={stage} anchor={(doc) => fresh.includes(doc)} /></Part>
-      <Part name="phrases" title="הגימטריות"><Phrases view={view} /></Part>
+      <Part name="phrases" title="הגימטריות"><Phrases view={view} year={year} change={change} /></Part>
       <Part name="records" title="התיעודים"><Records view={view} stage={stage} hrefFor={hrefFor} skip={[...view.chosen, ...fresh]} /></Part>
-      <div className="tl29-pair"><Part name="people" title="החוקרים"><People view={view} /></Part><Part name="ciphers" title="הצפנים"><Ciphers view={view} /></Part></div>
-      <Part name="tree" title="בעץ האחד"><Tree view={view} hrefFor={hrefFor} /></Part>
-      <Part name="journey" title="המסע" className="tl29-sunrise"><Journey view={view} stage={stage} hrefFor={hrefFor} /></Part>
+      <DawnEnd view={view} stage={stage} hrefFor={hrefFor} />
     </div>
   );
 }
 
 const GATES = [["chosen", "נבחרים", "הנבחרים"], ["new", "חדש", "החדש ביותר"], ["records", "תיעודים", "התיעודים"], ["phrases", "גימטריות", "הגימטריות"], ["people", "חוקרים", "החוקרים"], ["ciphers", "צפנים", "הצפנים"], ["tree", "העץ", "בעץ האחד"], ["journey", "מסע", "המסע"]];
 /** השעון: המספר במרכז, ושמונה שערים סביבו. שער אחד פתוח בכל רגע, והבחירה נשמרת בכתובת. */
-export function TopicClock2029({ view, stage, hrefFor, part, change }) {
+export function TopicClock2029({ view, stage, hrefFor, part, change, year }) {
   const open = GATES.some(([key]) => key === part) ? part : "chosen", at = GATES.findIndex(([key]) => key === open), body = useRef(null), asked = useRef(false);
   const hour = Math.floor(view.root / 100), minute = view.root % 100, clock = view.root >= 100 && hour >= 1 && hour <= 23 && minute < 60;
   useEffect(() => { if (asked.current && body.current.getBoundingClientRect().top > window.innerHeight * 0.62) body.current.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "instant" : "smooth" }); }, [open]);
@@ -57,7 +101,7 @@ export function TopicClock2029({ view, stage, hrefFor, part, change }) {
         <Part name={open} title={GATES[at][2]}>
           {open === "chosen" ? <>{view.chosen.map((doc, i) => <Chosen key={doc.id} doc={doc} view={view} stage={stage} eager={i === 0} />)}<Findings view={view} /></>
             : open === "new" ? <Newest view={view} stage={stage} limit={16} anchor={() => true} /> : open === "records" ? <Records view={view} stage={stage} hrefFor={hrefFor} />
-              : open === "phrases" ? <Phrases view={view} step={16} /> : open === "people" ? <People view={view} /> : open === "ciphers" ? <Ciphers view={view} />
+              : open === "phrases" ? <Phrases view={view} step={16} year={year} change={change} /> : open === "people" ? <People view={view} /> : open === "ciphers" ? <Ciphers view={view} />
                 : open === "tree" ? <Tree view={view} hrefFor={hrefFor} /> : <Journey view={view} stage={stage} hrefFor={hrefFor} />}
         </Part>
       </div>
@@ -66,7 +110,7 @@ export function TopicClock2029({ view, stage, hrefFor, part, change }) {
 }
 
 /** הפרגוד: הווילון נפתח על התיעוד הנבחר, ומתחתיו שולחן המחקר שבו הכול גלוי יחד. */
-export function TopicVeil2029({ view, stage, hrefFor, at, change }) {
+export function TopicVeil2029({ view, stage, hrefFor, at, change, year }) {
   const index = Math.max(0, view.chosen.findIndex((doc) => doc.ids.includes(at))), doc = view.chosen[index], go = (n) => change({ at: view.chosen[(n + view.chosen.length) % view.chosen.length].id });
   const fresh = view.newest.slice(0, 6).filter(({ kind }) => kind === "record").map(({ item }) => item).filter((one) => one !== doc);
   return (
@@ -83,7 +127,7 @@ export function TopicVeil2029({ view, stage, hrefFor, at, change }) {
       </div>}
       <div className="tl29-table">
         <Part name="new" title="החדש ביותר"><Newest view={view} stage={stage} limit={6} anchor={(one) => fresh.includes(one)} /></Part>
-        <Part name="phrases" title="הגימטריות"><Letters opening={view.opening} /><Phrases view={view} step={6} /></Part>
+        <Part name="phrases" title="הגימטריות"><Letters opening={view.opening} /><Phrases view={view} step={6} year={year} change={change} /></Part>
         <div><Part name="people" title="החוקרים"><People view={view} /></Part><Part name="ciphers" title="הצפנים"><Ciphers view={view} /></Part></div>
       </div>
       <Findings view={view} />
