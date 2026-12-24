@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findingsFor, cards, cardLabel, FINDINGS_NUMBERS, PAGE_SIZE, researchLabel, sourceOfFinding } from "../src/lib/community/communityFindingsList2029.js";
+import { findingsFor, cards, cardLabel, evidenceLabel, FINDINGS_NUMBERS, PAGE_SIZE, researchLabel, sourceOfFinding } from "../src/lib/community/communityFindingsList2029.js";
 import { fetchResearchFindingsListForEntity } from "../src/lib/research/entityHubProjection.js";
 
 const read = p => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -33,10 +33,12 @@ test("one card = one canonical claim identity (claim_uid) at one number; each ev
     assert.equal(v.cards.reduce((a, c) => a + c.group.length, 0), v.cards.reduce((a, c) => a + c.evidences.length, 0));
     for (const c of v.cards) {
       assert.equal(c.approvedCount, c.evidences.filter(e => e.approved).length);
-      assert.equal(c.state, c.approvedCount === 0 ? "open" : c.approvedCount === c.evidences.length ? "approved" : "partial");
+      assert.equal(c.state, c.decidableCount === 0 ? "none" : c.approvedCount === 0 ? "pending" : c.approvedCount === c.decidableCount ? "approved" : "partial");
     }
   }
-  assert.equal(cardLabel({ state: "partial", approvedCount: 1, evidences: [1, 2] }), "אושר חלקית");
+  assert.equal(cardLabel({ state: "partial" }), "אושר חלקית");
+  assert.deepEqual(["approved", "partial", "pending", "none"].map(x => cardLabel({ state: x })), ["אושר", "אושר חלקית", "ממתין", ""]);   // the face stays clean: nothing at all for "no decision recorded"
+  assert.equal(evidenceLabel({ status: "none" }), "ללא החלטה רשומה");
   assert.equal(findingsFor(1237, { count: 40 }).total, 12);
   assert.equal(findingsFor(358, { count: 40 }).total, 13);
 });
@@ -99,7 +101,7 @@ test("tour3: three looks, a visible default-on site switch, relative time, a cle
   const fs = await import("node:fs");
   const read = f => fs.readFileSync(new URL("../src/components/community2029/" + f, import.meta.url), "utf8");
   const shell = read("CommunityRoyalTour3.jsx");
-  assert.match(shell, /params\.get\("site"\) !== "0"/, "site publications are on unless switched off");
+  assert.match(shell, /showSitePublications\(params\)/, "site publications are on unless switched off (the shared rule)");
   assert.match(shell, /role="switch"/);
   assert.match(shell, /LOOKS\.map/);
   assert.match(shell, /manager \? <Desk/);

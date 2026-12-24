@@ -26,10 +26,11 @@ export function sourceOfFinding(f) {
 }
 // The one quiet word of state a visitor reads. "Not approved yet" is a research state, not a privacy state.
 export const researchLabel = f => (f.r ? "אושר במחקר" : "גילוי ציבורי, טרם אושר");
-// state of a card: each evidence keeps its own approval; the card says "approved" only when every evidence is. The count (1 of 2) lives in the research details, not on the face.
-export const cardLabel = c => (c.state === "approved" ? "אושר במחקר" : c.state === "partial" ? "אושר חלקית" : "גילוי ציבורי, טרם אושר");
-// The finding's place in the one tree is the world's own number material (findings), not the number page.
-export const treeHref = n => numberWorldHref({ value: Number(n), kind: "findings" });
+// The four research states of a finding (package 20A terms, accepted by ZURIEL 24.12.2026): approved · partially approved · pending · no decision recorded.
+// The public face stays clean: one quiet word, and none at all when no decision was ever recorded. The counts and every evidence's own state live in the research details.
+export const STATE_LABEL = Object.freeze({ approved: "אושר", partial: "אושר חלקית", pending: "ממתין", none: "ללא החלטה רשומה" });
+export const cardLabel = c => (c.state === "none" ? "" : STATE_LABEL[c.state]);
+export const evidenceLabel = e => STATE_LABEL[e.status];
 
 // One card = the evidences that share the canonical claim identity (fn_research_claim_uid) and the calculation method, at this number.
 // Every source, researcher and credit is kept. The approval of one evidence is never carried to another: each evidence keeps its own state.
@@ -45,10 +46,15 @@ export function cards(items) {
     const names = [...new Map(group.filter(g => g.n).map(g => [g.s || g.n, { name: g.n, slug: g.s || null }])).values()];
     const sources = [...new Map(group.map(g => { const o = sourceOfFinding(g); return [o.label, o]; })).values()];
     const wordings = [...new Set(group.map(g => g.t))];
-    const evidences = group.map(g => ({ sid: g.sid, d: g.d, text: g.t, source: sourceOfFinding(g).label, who: g.n || null, approved: Boolean(g.r), verified: Boolean(g.c), tree: Boolean(g.tr), method: g.m || null }));
-    const n = evidences.filter(e => e.approved).length;
-    const state = n === 0 ? "open" : n === evidences.length ? "approved" : "partial";
-    return Object.freeze({ lead, group, names, sources, wordings, more: wordings.filter(w => w !== lead.t), image: group.find(g => g.i)?.i || null, tree: group.some(g => g.tr), state, approvedCount: n, evidences, verified: group.every(g => g.c) });
+    // An evidence is "decidable" when it goes through a research decision (a research object, a phrase, an approved contribution). A cipher, or a contribution nobody put to a decision,
+    // is shown as evidence and never changes the state of the finding (package 20A). The snapshot cannot tell a contribution that was never put to a decision from a pending one: see README 20.
+    const evidences = group.map(g => {
+      const decidable = g.k !== "x", approved = decidable && Boolean(g.r);
+      return { sid: g.sid, d: g.d, text: g.t, source: sourceOfFinding(g).label, who: g.n || null, approved, decidable, status: approved ? "approved" : decidable ? "pending" : "none", verified: Boolean(g.c), tree: Boolean(g.tr), method: g.m || null };
+    });
+    const decidable = evidences.filter(e => e.decidable).length, n = evidences.filter(e => e.approved).length;
+    const state = decidable === 0 ? "none" : n === 0 ? "pending" : n === decidable ? "approved" : "partial";
+    return Object.freeze({ lead, group, names, sources, wordings, more: wordings.filter(w => w !== lead.t), image: group.find(g => g.i)?.i || null, tree: group.some(g => g.tr), state, approvedCount: n, decidableCount: decidable, evidences, verified: group.every(g => g.c) });
   });
 }
 export function findingsFor(number, { count = PAGE_SIZE } = {}) {

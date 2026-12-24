@@ -2,7 +2,7 @@
 // Clean face: the number, the claim, who and where. Research state is one quiet word. Everything else (other wordings, method, date, source) opens on a click.
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { FINDINGS_NUMBERS, PAGE_SIZE, PROVENANCE, findingsFor, cardLabel, treeHref } from "../../lib/community/communityFindingsList2029.js";
+import { FINDINGS_NUMBERS, PAGE_SIZE, PROVENANCE, findingsFor, cardLabel, evidenceLabel, treeHref } from "../../lib/community/communityFindingsList2029.js";
 import { Num, Verified, initialOf, when } from "./RoyalTourParts2029.jsx";
 import { VerifiedSeal } from "./RoyalT3Square2029.jsx";
 import { factsOf } from "../../lib/community/communityRoyalTour3.js";
@@ -22,7 +22,7 @@ function Finding({ card, number }) {
       <p className="rt-foot">
         {card.names.map(p => p.slug ? <Link key={p.slug} className="rt-credit" to={"/community/researcher/" + p.slug}><span className="rt-initial" aria-hidden="true">{initialOf(p.name)}</span><span>{p.name}</span><VerifiedSeal on={factsOf(p.slug).verified} size={12} /></Link> : <span key={p.name} className="rt-credit"><span>{p.name}</span></span>)}
         <span className="rt-where">{card.sources.map(s => s.label).join(" · ")}{card.sources.some(s => s.site) && <small className="rt-kind">פרסום האתר</small>}</span>
-        <span className="rt-research" data-state={card.state}>{cardLabel(card)}</span>
+        {cardLabel(card) && <span className="rt-research" data-state={card.state}>{cardLabel(card)}</span>}
         {card.verified && <Verified />}
         {card.tree && <TreeSeal n={number} />}
         <button type="button" className="rt-more" aria-expanded={open} onClick={() => setOpen(v => !v)}>{open ? "פחות" : "פרטי מחקר"}</button>
@@ -32,9 +32,9 @@ function Finding({ card, number }) {
           <dt>שיטת החישוב</dt><dd>{f.m || "לא נרשמה"}</dd>
                     <dt>נקלט במקור</dt><dd>{when(f.d)}</dd>
         </dl>
-        <div><h4>{card.evidences.length > 1 ? `הראיות · ${card.approvedCount} מתוך ${card.evidences.length} אושרו` : "הראיה"}</h4>
-          <ul className="rt-evid">{card.evidences.map(e => <li key={e.sid + e.d} data-state={e.approved ? "approved" : "open"}>
-            <span>{e.source}{e.who ? " · " + e.who : ""}</span><b>{e.approved ? "אושר" : "טרם אושר"}</b><small>{e.verified ? "אומת במנוע" : "טרם אומת"}{e.method ? " · " + e.method : ""}</small>
+        <div><h4>{card.evidences.length > 1 ? `הראיות · ${card.approvedCount} מתוך ${card.decidableCount} שעברו הכרעה אושרו` : "הראיה"}</h4>
+          <ul className="rt-evid">{card.evidences.map(e => <li key={e.sid + e.d} data-state={e.status}>
+            <span>{e.source}{e.who ? " · " + e.who : ""}</span><b>{evidenceLabel(e)}</b><small>{e.verified ? "אומת במנוע" : "טרם אומת"}{e.method ? " · " + e.method : ""}</small>
           </li>)}</ul></div>
         {card.more.length > 0 && <div><h4>ניסוחים נוספים</h4><ul>{card.more.map(w => <li key={w}><span>{w}</span></li>)}</ul></div>}
       </div>}

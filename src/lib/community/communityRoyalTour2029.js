@@ -37,14 +37,9 @@ export const sourceOf = id => SOURCES[id] || SOURCES.community;
 //   "contribution" what researchers, the community, groups and mail bring, counted by the identity of the source.
 //   "tree"         a convergence: a place in the one tree, which is neither a contribution nor a finding by itself.
 // The "now" window may unite all three, telling them apart. The community's own stream shows contributions and tree places only.
-export const KINDS = Object.freeze({
-  site: Object.freeze({ label: "פרסום האתר" }),
-  contribution: Object.freeze({ label: "תרומה" }),
-  tree: Object.freeze({ label: "בעץ האחד" }),
-});
-const KIND_OF = Object.freeze({ post: "site", "or-geula": "site", "site-news": "site", "sod-hachashmal": "site", "reality-stream": "site", convergence: "tree" });
-export const kindOf = id => KIND_OF[id] || "contribution";
-export const communityEntries = entries => entries.filter(e => e.kind !== "site");
+// The separation itself lives in the shared, neutral siteVsCommunity2029.js (community, now, ticker, world, statistics); the tour only re-exports it.
+export { KINDS, kindOf, communityEntries } from "./siteVsCommunity2029.js";
+import { kindOf } from "./siteVsCommunity2029.js";
 
 // ── text helpers ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const PICT = /[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu;

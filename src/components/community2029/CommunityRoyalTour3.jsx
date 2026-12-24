@@ -9,6 +9,7 @@ import { applySeo } from "../../lib/seo.js";
 import { tourEntries, researchers, communityEntries } from "../../lib/community/communityRoyalTour2029.js";
 import { LOOKS, isLook, DEFAULT_LOOK } from "../../lib/community/communityRoyalTour3.js";
 import { dayKey } from "../../lib/community/communityRoyal2029.js";
+import { showSitePublications } from "../../lib/community/siteVsCommunity2029.js";
 import { River, Scroll, Sky } from "./RoyalTourCommunity2029.jsx";
 import { Square } from "./RoyalTourPeople2029.jsx";
 import { Constellation, Rail } from "./RoyalT3Square2029.jsx";
@@ -29,7 +30,7 @@ export default function CommunityRoyalTour3() {
   const [params, setParams] = useSearchParams();
   const all = useMemo(() => tourEntries(), []);
   const manager = params.get("v") === "admin";
-  const showSite = params.get("site") !== "0";
+  const showSite = showSitePublications(params);
   const entries = useMemo(() => (showSite ? all : communityEntries(all)), [all, showSite]);
   const look = isLook(params.get("look")) ? params.get("look") : DEFAULT_LOOK;
   const room = isRoom(params.get("c")) ? params.get("c") : "community";
