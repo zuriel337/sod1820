@@ -54,10 +54,11 @@ const Room = React.forwardRef(function Room({ id, icon, title, wide = false, bra
 
 function Picture({ doc }) {
   const value = doc.primaries[0], full = formatFullContentCardDate(doc.date.iso);
+  const words = doc.name.trim() || doc.description.replace(/<[^>]*>/g, " ").split("\n").map((line) => line.trim()).find(Boolean); // תמונה אינה מוצגת בלי הטקסט שלה
   return <figure className="tr29-doc">
     <Link className="tr29-doc-open" to={`/reality#doc=${doc.id}`} aria-label={`תיעוד ${value}${full ? `, ${full.hebrew}` : ""}, לפתיחה`}>
       <img src={galThumb({ thumb_url: doc.thumbUrl, image_url: doc.url }, 640)} alt="" loading="lazy" decoding="async" /></Link>
-    <figcaption><b dir="ltr"><GemValue2029 value={value} /></b>{full ? <time dateTime={doc.date.iso} title={doc.date.basis}><span>{full.hebrew}</span></time> : null}</figcaption>
+    <figcaption><b dir="ltr"><GemValue2029 value={value} /></b>{words ? <strong className="wr29-words">{words}</strong> : null}{full ? <time dateTime={doc.date.iso} title={doc.date.basis}><span>{full.hebrew}</span></time> : null}</figcaption>
   </figure>;
 }
 

@@ -12,6 +12,8 @@
 .tw29-picture, .tw29-record img { height: auto; box-shadow: 0 0 0 2px var(--tw29-gold), 0 14px 34px -12px color-mix(in srgb, black 60%, transparent), 0 0 40px color-mix(in srgb, var(--tw29-gold) 22%, transparent); }
 .tw29-picture { width: clamp(138px, 38vw, 226px); }
 .tw29-stage details[open] .tw29-picture { display: none; } /* opened: the same picture, once, large and centred */
+.tw29-words { display: grid; gap: 1px; margin-top: 6px; font-size: 15px; line-height: 1.4; }
+.tw29-stage details[open] .tw29-words { display: none; }
 .tw29-record { width: min(420px, 86vw); max-width: 100%; margin: 18px auto 6px; }
 .tw29-record img { display: block; width: 100%; }
 .tw29-record figcaption { margin-top: 12px; font-size: 16px; line-height: 1.6; }

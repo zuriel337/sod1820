@@ -21,6 +21,7 @@ const DRAW_787_FILE = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/objec
 export const DRAW_787_PICTURE = Object.freeze({ src: `${DRAW_787_FILE}sod1820/2029/image/2026/12/273f27e4-7e53-5f11-99d4-0173d6497229/original.jpg`,
   small: `${DRAW_787_FILE}_thumb/c/58730c71-60ed-4cb6-8531-58cd8461bbc8.jpg`, width: 480, height: 501, alt: "תוצאות הגרלת 123: 7 8 7, סך הפרסים 243,600",
   caption: "הגרלת 123, מספר 8507, 22.12.2026 בשעה 18:00", credit: "צילום מסך מאתר מפעל הפיס", href: "https://www.pais.co.il/123/",
+  words: Object.freeze(["787 = תשפ״ז", "גמר = 243 · שקר = 600", "מאת יעקב בן"]), stream: "/reality#look=book&doc=58730c71-60ed-4cb6-8531-58cd8461bbc8",
   hint: "787 = תשפ״ז. סך הפרסים 243,600: גמר = 243, שקר = 600. מאת יעקב בן" });
 
 /** Order: the newest time link first. `verse` is shown whole under the phrase; `reading` marks an interpretive context. */

@@ -15,8 +15,9 @@
 .wr29 [data-gem-operand="value"]:not(.r29-medal){display:inline-grid;place-items:center;min-width:44px;min-height:44px;font-variant-numeric:tabular-nums}
 
 /* זרם המציאות: התיעודים שלמים, על קו קרקע אחד */
-.wr29-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;min-height:520px}
-.wr29-pictures .tr29-doc figcaption{min-height:74px;padding-top:4px}
+.wr29-pictures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;min-height:608px}
+.wr29-pictures .tr29-doc figcaption{min-height:118px;padding-top:4px;align-content:start}
+.wr29-pictures .wr29-words{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;overflow-wrap:anywhere}
 
 /* נהר הרמזים: המשפחה גדלה פי עשרה, והזרם מתרחב איתה */
 .wr29-river{position:relative;display:flex;justify-content:center;align-items:center;gap:clamp(22px,7vw,44px);min-height:128px}
@@ -84,7 +85,7 @@ html[data-experience-2029="observatory"] .wr29-river .is-light{animation:none}
   .wr29-room:not([data-wide])::before{content:"";position:absolute;z-index:-1;top:30px;height:1px;width:calc(50% + 36px);background:var(--r29-gold);opacity:.5}
   .wr29-room[data-branch="start"]::before{inset-inline-end:-36px}
   .wr29-room[data-branch="end"]::before{inset-inline-start:-36px}
-  .wr29-pictures{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;min-height:400px}
+  .wr29-pictures{grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;min-height:444px}
   .wr29-series [data-gem-operand]{padding-inline:8px}
   .wr29-series{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 72px;min-height:300px}
   .wr29-series li:last-child:nth-child(odd){grid-column:1/-1}

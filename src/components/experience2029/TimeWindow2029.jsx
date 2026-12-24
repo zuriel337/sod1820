@@ -12,6 +12,10 @@ const STEP_MS = 8000;
 function Method({ item }) {
   return item.method === "רגיל" ? null : <small className="tw29-method">{item.method}</small>;
 }
+// ZURIEL 24.12.2026: no picture without its words. They stand beside it, before anything is opened.
+function Words({ picture, className }) {
+  return <span className={className}>{picture.words.map(line => <span key={line}>{line}</span>)}</span>;
+}
 function Face({ item }) {
   return <p className="tw29-phrase">{item.phrase} <Method item={item} /></p>;
 }
@@ -25,7 +29,8 @@ function Inside({ item, onGo }) {
     <p className="tw29-why">{item.why}</p>
     {item.verse && <blockquote className="tw29-verse">{item.verse}</blockquote>}
     <p><Link className="tw29-source" to={item.href} onClick={onGo}>{item.source} ←</Link>
-      <Link className="tw29-source" to={`/number/${item.value}`} onClick={onGo}>לדף המספר ←</Link></p>
+      <Link className="tw29-source" to={`/number/${item.value}`} onClick={onGo}>לדף המספר ←</Link>
+      {item.picture && <Link className="tw29-source" to={item.picture.stream} onClick={onGo}>בזרם המציאות ←</Link>}</p>
   </div>;
 }
 
@@ -66,7 +71,7 @@ export default function TimeWindow2029({ items = TIME_DISCOVERIES }) {
       <details onToggle={event => setEntered(event.currentTarget.open)}>
         <summary className={item.picture ? "is-pictured" : undefined}>
           {item.picture && <img className="tw29-picture" src={item.picture.small} alt={item.picture.alt} width={item.picture.width} height={item.picture.height} decoding="async" />}
-          <span><span className="tw29-value" dir="ltr">{item.value}</span><Face item={item} /></span></summary>
+          <span><span className="tw29-value" dir="ltr">{item.value}</span><Face item={item} />{item.picture && <Words picture={item.picture} className="tw29-words" />}</span></summary>
         <Inside item={item} onGo={() => keep({})} />
       </details>
     </article>

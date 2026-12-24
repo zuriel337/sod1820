@@ -83,6 +83,10 @@ const RiverPicture = memo(function RiverPicture({ item, index, selected, registe
   </article>;
 });
 
+// The owner's own public posts that carry a picture and written gematria are hints of the stream too, with their words beside them.
+const publishedHints = () => Promise.all([import('../../lib/research/streamMessages2029.js'), import('../../lib/research/researchViewMode.js')])
+  .then(([m, view]) => m.readStreamMessages2029(view.getPublicResearchClient(), { limit: 12 }).then(rows => rows.map(m.messageStreamItem2029)));
+
 /** Legacy river silhouette only. All content is admitted by 2029 source readers. */
 export function RealityRiver2029({ items = [], loading = false, failed = false, onRetry, follow = null, targetImageId = null, navigationKey = null }) {
   const view = useRef(null), cards = useRef(new Map()), knob = useRef(null), rail = useRef(null), slider = useRef(null), ticks = useRef(null);
@@ -244,7 +248,7 @@ export default function HomeRealityRiver2029({ targetImageId, navigationKey, com
     // public admission, without making the entire entity hub a Home code gate.
     import('../../lib/research/entityHubProjection.js')
       .then(({ fetchGallerySourceContext }) => alive
-        ? loadPublicRealityStream2029({ listHints: getRealityHints, fetchSourceContext: fetchGallerySourceContext }) : null)
+        ? loadPublicRealityStream2029({ listHints: getRealityHints, fetchSourceContext: fetchGallerySourceContext, listMessages: publishedHints }) : null)
       .then(result => { if (alive) setState({ ...result, status: 'ready' }); })
       .catch(() => { if (alive) setState({ status: 'failed', items: [] }); });
     return () => { alive = false; };

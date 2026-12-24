@@ -15,6 +15,7 @@
 .sa29-peaks text { fill: currentColor; font-size: 15px; font-weight: 600; text-anchor: middle; }
 .sa29-result { display: block; margin: 2px 0 0; text-align: center; font-size: 44px; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
 .sa29-inside { margin: 6px 0 0; text-align: center; font-size: 13px; opacity: .9; }
+.sa29-record span.sa29-inside { display: block; }
 .sa29-inside a { color: inherit; }
 .sa29-hint { margin: 6px 0 0; text-align: center; }
 .sa29-hint a { display: inline-flex; align-items: baseline; gap: 10px; min-height: 44px; color: #c99b3f; text-decoration: none; font-size: 18px; }

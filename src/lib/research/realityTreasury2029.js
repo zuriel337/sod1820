@@ -391,7 +391,7 @@ export async function loadFamilies2029(client, bases) {
 }
 
 export async function loadTreasury2029({ client, readOverview, bases = TREASURY_FAMILY_BASES_2029 }) {
-  const [overview, extras, galleryExtras, families, cards, ocr] = await Promise.all([
+  const [overview, extras, galleryExtras, families, cards, ocr, published] = await Promise.all([
     readOverview({ publicSourceOnly: true, client }),
     client.from("gallery_images").select(PUBLIC_EXTRA_FIELDS).eq("published", 1).eq("min_tier", 0)
       .not("curator_hidden", "is", true).or("importance.gte.4,tags.neq.{}").limit(1000),
@@ -400,14 +400,17 @@ export async function loadTreasury2029({ client, readOverview, bases = TREASURY_
     client.from("topic_cards_public").select("slug,title,numbers,image_ids").limit(500),
     client.from("gallery_images").select("id,ocr_text").eq("published", 1).eq("min_tier", 0).not("curator_hidden", "is", true)
       .filter("ocr_text", "match", DATE_LIKE).or(`name.is.null,name.not.match."${DATE_LIKE}"`).limit(1000),
+    // פרסומים ציבוריים עם תמונה וגימטריה הם חלק מהזרם. קריאה שלא ענתה אינה מפילה את האוצר, והוא מסומן כחלקי.
+    import("./streamMessages2029.js").then(async (m) => ({ join: m.withMessageDocs2029, rows: await m.readStreamMessages2029(client) })).catch(() => null),
   ]);
   if (extras.error) throw extras.error;
   if (galleryExtras.error) throw galleryExtras.error;
+  const docs = buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
+      ocr: ocr.error ? [] : ocr.data || [] });
   return {
-    docs: buildTreasuryDocs2029({ gals: overview.gals, imgs: overview.imgs, extras: extras.data || [], galleryExtras: galleryExtras.data || [], cards: cards.error ? [] : cards.data || [],
-      ocr: ocr.error ? [] : ocr.data || [] }),
+    docs: published ? published.join(docs, published.rows) : docs,
     families,
     cards: cards.error ? [] : cards.data || [],
-    partial: overview.coverage?.partial === true,
+    partial: overview.coverage?.partial === true || !published,
   };
 }

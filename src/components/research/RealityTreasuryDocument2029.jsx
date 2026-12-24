@@ -64,8 +64,9 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
   ].filter(({ key }) => treasuryRiverOffered2029(key));
   const title = publicMediaTitle(doc.name), caption = publicMediaCaption(doc.description);
   // אותו שיתוף ציבורי של תמונות הזרם, עם אותן בדיקות: קישור למקום התמונה בגלריה ולא לכתובת הקובץ
-  const share = useMemo(() => worldMediaPublicShare({ galleryImageId: doc.id, sourceRef: `gallery_images:${doc.id}`, imageUrl: doc.url, label: title,
-    access: { scope: "public" }, legacyPlacement: { galleryImageId: doc.id, wpGalleryId: doc.galleries[0]?.wp } }, { origin: window.location.origin }), [doc, title]);
+  // לפרסום של האתר אין מקום בגלריה: משתפים את הדף הציבורי שלו כשיש לו כזה
+  const share = useMemo(() => (doc.ref ? doc.from?.href && { url: window.location.origin + doc.from.href, title } : worldMediaPublicShare({ galleryImageId: doc.id, sourceRef: `gallery_images:${doc.id}`, imageUrl: doc.url, label: title,
+    access: { scope: "public" }, legacyPlacement: { galleryImageId: doc.id, wpGalleryId: doc.galleries[0]?.wp } }, { origin: window.location.origin })), [doc, title]);
   const related = allRelated ? numbers.related : numbers.related.filter((item, index) => index < RELATED_STEP || item === entry);
 
   // נקודת החיבור: ההקשר המשותף של האתר. ממנו קוראים החלונית, דף המספר, העולם והמסעות הקיימים.
@@ -91,6 +92,8 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
     </button>
   );
 
+  const origin = ({ value }) => { remember(find(value)); return { source: doc.ref || `gallery_images:${doc.id}`, sourceLabel: title }; };
+
   return (
     <article ref={host} tabIndex={-1} className="tr29-stage" id={`treasury-doc-${doc.id}`} aria-label={title || "תיעוד מהגלריה"}
       onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); onClose(); } }}>
@@ -100,6 +103,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
 
       <div className="tr29-study">
         <button type="button" className="r29-btn is-quiet is-icon tr29-close" onClick={onClose} aria-label="סגירת התיעוד">×</button>
+        {title && <NumberOrigin2029.Provider value={origin}><h3 className="tr29-title"><ResearchText2029 text={title} numbers={known} /></h3></NumberOrigin2029.Provider>}
         {entry && (
           <div className="tr29-seat" aria-live="polite">
             <span className="r29-medal" data-digits={String(entry.value).length}><span dir="ltr">{entry.value}</span></span>
@@ -112,6 +116,11 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
             <Link className="r29-btn is-quiet" to={routes.number} onClick={remember}>דף המספר</Link>
           </div>
         )}
+
+        {/* אין תמונה בלי טקסט: מה שנכתב עליה עומד לידה, לפני רשימות המספרים */}
+        {caption && <NumberOrigin2029.Provider value={origin}>
+          <p className="tr29-caption">{caption.split("\n").map((one, i) => <React.Fragment key={i}>{i > 0 && "\n"}<ResearchText2029 text={one} numbers={known} /></React.Fragment>)}</p>
+        </NumberOrigin2029.Provider>}
 
         {text === null ? <p className="r29-status tr29-reading" role="status">קורא את המספרים שבתמונה…</p> : (
           <div className="tr29-numbers">
@@ -152,11 +161,7 @@ export default function RealityTreasuryDocument2029({ doc, face, focus, state, h
 
         <div className="tr29-source">
           {share && <ShareActions type="image" {...share} title={share.title} variant="icon" sourceSurface="reality_treasury_2029" force />}
-          <NumberOrigin2029.Provider value={({ value }) => { remember(find(value)); return { source: `gallery_images:${doc.id}`, sourceLabel: title }; }}>
-            {title && <strong><ResearchText2029 text={title} numbers={known} /></strong>}
-            {caption && <p>{caption.split("\n").map((one, i) => <React.Fragment key={i}>{i > 0 && "\n"}<ResearchText2029 text={one} numbers={known} /></React.Fragment>)}</p>}
-          </NumberOrigin2029.Provider>
-          <p>{doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)}>{g.name}</Link>)}</p>
+          <p>{doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)}>{g.name}</Link>)}{doc.from && (doc.from.href ? <Link to={doc.from.href}>{doc.from.label}</Link> : doc.from.label)}</p>
         </div>
       </div>
     </article>

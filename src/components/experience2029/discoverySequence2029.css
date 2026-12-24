@@ -36,6 +36,7 @@
 .seq29-inside { padding-top: 6px; font-size: 14px; }
 .seq29-inside p { margin: 2px 0; }
 .seq29-inside a { color: var(--seq29-gold); display: inline-block; min-height: 28px; }
+.seq29-words { display: grid; gap: 2px; margin-top: 10px; font-size: 16px; line-height: 1.5; }
 .seq29-picture { display: block; width: min(100%, 300px); height: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--seq29-gold) 70%, transparent), 0 0 34px color-mix(in srgb, var(--seq29-gold) 30%, transparent); }
 .seq29-foot { display: flex; justify-content: center; gap: 20px; margin: 18px 0 0; }
 .seq29-foot a { color: var(--seq29-gold); }

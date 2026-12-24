@@ -40,7 +40,8 @@ export default function SourceAddition2029({ sourceRef }) {
   const addition = SOURCE_ADDITIONS[sourceRef];
   if (!addition) return null;
   return <>{DRAW_787_PICTURE && sourceRef === YAAKOV_SOURCE_REF && <details className="sa29 sa29-record">
-    <summary><img src={DRAW_787_PICTURE.small} alt={DRAW_787_PICTURE.alt} width={DRAW_787_PICTURE.width} height={DRAW_787_PICTURE.height} loading="lazy" /></summary>
+    <summary><img src={DRAW_787_PICTURE.small} alt={DRAW_787_PICTURE.alt} width={DRAW_787_PICTURE.width} height={DRAW_787_PICTURE.height} loading="lazy" />
+      <span className="sa29-inside">{DRAW_787_PICTURE.words.join(" · ")}</span></summary>
     <p className="sa29-inside">{DRAW_787_PICTURE.caption} · <a href={DRAW_787_PICTURE.href} target="_blank" rel="noreferrer noopener">{DRAW_787_PICTURE.credit} ←</a></p>
   </details>}
   <details className="sa29">

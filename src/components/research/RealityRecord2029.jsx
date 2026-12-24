@@ -107,6 +107,8 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
   const written = useMemo(() => writtenFor(record), [record]);
   const words = (text, sum) => <ResearchText2029 text={text} numbers={known} sum={sum} live={linked} />;
   const list = (entries) => entries.map((value, i) => <React.Fragment key={value}>{i > 0 && ", "}<NumberLink2029 value={value} live={linked} className="rn29"><bdi>{value}</bdi></NumberLink2029></React.Fragment>);
+  // אין תמונה בלי טקסט: כשלא נכתב תיאור, מוצג מה שכתוב בתמונה עצמה, ונאמר שזה מקורו. החלק שאחרי "תיאור:" הוא תיאור אוטומטי ואינו מוצג.
+  const inPicture = record.lines.length ? "" : String(row?.ocr_text || "").replace(/\\n/g, "\n").split(/\n\s*(?:תיאור|נושאים):/u)[0].trim();
   const more = dates.filter(({ iso }) => iso !== doc.date.iso).slice(0, 3);
   return (
     <div className="tp29-record">
@@ -120,7 +122,9 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
       {thread?.length > 0 && <p className="tp29-thread">ממשיך מהתחנה הקודמת עם {list(thread)}</p>}
       {record.lines.length ? (
         <div className="tp29-words">{record.lines.map((line, i) => (!line.text ? <br key={i} /> : <p key={i} className={line.value != null ? "is-sum" : besideSum(record.lines, i) ? "is-beside" : undefined}>{words(line.text, line.value != null)}</p>))}</div>
-      ) : row && <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>}
+      ) : row && (inPicture ? (
+        <div className="tp29-words"><p className="tp29-none">הטקסט כפי שנקרא מהתמונה</p>{inPicture.split("\n").map((line, i) => (line.trim() ? <p key={i}>{words(line)}</p> : <br key={i} />))}</div>
+      ) : <p className="tp29-none">לא נכתב תיאור לתמונה הזאת.</p>)}
       {record.rows.length > 0 && <div className="tp29-words">{record.rows.map((entry) => <Row key={entry.expression + entry.value} entry={entry} />)}</div>}
       {!row ? <p className="tp29-none" role="status" data-world-return-pending>קורא את הגימטריות והמקור…</p> : (
         <>
@@ -136,6 +140,7 @@ function Text({ doc, family, sets, chosen = false, thread = null, linked = true 
             <div><dt>מקור</dt><dd>
               {record.source && (record.sourceUrl ? <a href={record.sourceUrl} target="_blank" rel="noreferrer" tabIndex={linked ? undefined : -1}>{record.source}</a> : <span>{record.source}</span>)}
               {doc.galleries.map((g) => <Link key={g.wp} to={gallerySourceHref2029(g.wp, doc.ids.length === 1 ? doc.id : null)} tabIndex={linked ? undefined : -1}>{g.name}</Link>)}
+              {doc.from && (doc.from.href ? <Link to={doc.from.href} tabIndex={linked ? undefined : -1}>{doc.from.label}</Link> : <span>{doc.from.label}</span>)}
             </dd></div>
             <div><dt>קרדיט</dt><dd>{record.credit ? <span>{record.credit.name.split(":")[0].trim()}<small>{record.credit.basis}</small></span> : <span className="tp29-none">לא נרשם קרדיט</span>}</dd></div>
           </dl>

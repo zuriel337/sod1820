@@ -19,7 +19,8 @@ function withoutDates(text, days) {
   return rest.replace(TEXT_SHORT_DATE_2029, " · ").replace(CLOCK, " · ")
     .replace(/(?<![\d./-])(\d{1,2})[./-](\d{1,2})(?![\d./-]\d)/gu, (all, day, month) => (days.has(`${+day}.${+month}`) ? " · " : all));
 }
-const written = (text, days) => [...withoutDates(text, days).replace(TEXT_QUANTITY_2029, " · ").matchAll(WHOLE)].map((m) => number(m[1]));
+const WEB = /(?:https?:\/\/|www\.)\S+|[\w-]+(?:\.[\w-]+)*\.(?:co\.il|com|org|net|il)(?:\/\S*)?/giu; // "Sod1820.co.il" הוא כתובת, לא מספר
+const written = (text, days) => [...withoutDates(text.replace(WEB, " · "), days).replace(TEXT_QUANTITY_2029, " · ").matchAll(WHOLE)].map((m) => number(m[1]));
 
 export function treasuryNumbers2029(doc, { ocrText = "" } = {}) {
   const inside = plain(ocrText).split(/\n\s*תיאור:/u)[0], name = plain(doc.name), description = plain(doc.description);
@@ -37,7 +38,8 @@ export function treasuryNumbers2029(doc, { ocrText = "" } = {}) {
   }
   if (doc.date?.iso) { addDate(doc.date.iso, doc.date.basis); parts.add(Number(doc.date.iso.slice(0, 4))); }
 
-  const authored = new Set([...written(name, days), ...written(description, days)]);
+  // בפרסום של האתר קשורים רק המספרים שנכתבו כגימטריה; סכום או כתובת שבהודעה אינם מספר מחקר
+  const authored = doc.ref ? new Set(doc.values) : new Set([...written(name, days), ...written(description, days)]);
   const free = new Set([...authored, ...written(inside, days)]);
   // שנה שנשמרה כערך רק משום שהיא חלק מתאריך: היא תאריך, גם אם נרשמה כערך הראשי.
   const isDate = (value) => parts.has(value) && !free.has(value);
@@ -113,9 +115,9 @@ export function treasuryRoutes2029(doc, value, { cards = [], families = {}, docs
 // הנושא הוא התמונה עצמה, הבחירה היא המספר שבמוקד, והכתובת מחזירה בדיוק לאותה תמונה ולאותו מוקד.
 export function treasuryResearchContext2029(doc, entry, { href, role = null } = {}) {
   return {
-    subject: { id: doc.id, type: "image", label: doc.name.trim() || doc.galleries[0]?.name || "תיעוד מהגלריה", href },
+    subject: { id: doc.id, type: "image", label: doc.name.trim() || doc.galleries[0]?.name || doc.from?.label || "תיעוד מהגלריה", href },
     selection: {
-      entityId: doc.id, entityType: "image", sourceRef: `gallery_images:${doc.id}`, locator: href.slice(href.indexOf("#")),
+      entityId: doc.id, entityType: "image", sourceRef: doc.ref || `gallery_images:${doc.id}`, locator: href.slice(href.indexOf("#")),
       resultValue: entry?.value ?? null, focusKind: role,
     },
     lens: "sources",
