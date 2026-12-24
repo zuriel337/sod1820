@@ -12,7 +12,6 @@ import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import CalculatorLetters2029 from './CalculatorLetters2029.jsx'
-import {DESIGN_V2_PALETTES} from '../../lib/paletteTokens2029.js'
 import './calculatorWhite337.css'
 
 
@@ -143,18 +142,13 @@ function RoyalDiamond({pair,onChange,drill,en}){
 }
 
 const styles=['classic','space','balance','revelation']
+// Method families carry the jewel ground of the light card.
+const famOf=k=>k.startsWith('גדול')?'great':k.includes('משולש')||k==='קדמי'?'tri':k.includes('מסתתר')?'hidden':k.includes('ריבוע')?'square':k.includes('מילוי')?'fill':'base'
 // ZURIEL 24.12.2026: the calculator card is white by default, also in a dark theme, with a button that darkens it.
-// The colours are the canonical light palette, set on this card only; dark means "follow the site theme".
+// The light card is the "כתב מואר" page, drawn on this card only; dark means "follow the site theme".
 const CARD_KEY='sod2029:calc-card',COLUMNS_KEY='sod2029:calc-columns'
 const readChoice=(key,fallback)=>{try{return window.localStorage.getItem(key)||fallback}catch{return fallback}}
 const keepChoice=(key,value)=>{try{window.localStorage.setItem(key,value)}catch{/* private mode */}}
-const paper=DESIGN_V2_PALETTES.light
-const WHITE_CARD={'--s29-page':paper.pageBg,'--s29-panel':paper.card,'--s29-panel-soft':paper.cardSoft,'--s29-panel-grad':paper.cardGrad,
- '--s29-line':paper.border,'--s29-line-strong':paper.borderStrong,'--s29-ink':paper.ink,'--s29-muted':paper.inkSoft,
- '--s29-accent':paper.accent,'--s29-accent-text':paper.accentText,'--s29-accent-btn':paper.accentBtn,'--s29-on-accent':paper.onAccent,
- '--s29-accent-secondary':paper.accentSecondary,'--s29-discovery':paper.accentDiscovery,'--s29-focus-ring':paper.focusRing,
- '--s29-warm-accent':paper.warmAccent,'--s29-brand-sapphire':paper.brandSapphire,'--s29-brand-gold':paper.brandGold,
- '--s29-brand-glow':paper.brandGlow,'--s29-glow':paper.glow,'--s29-hero':paper.heroNum,colorScheme:'light'}
 // Preserve the height and ordering of source A during the profile debounce.
 // These slots are inert until the canonical result arrives. Never infer roles from icons.
 const slots=[...CLIENT_GEMATRIA_METHODS.map(item=>item.key),'מילוי גדול','רגיל+מילוי','רגיל+מסתתר',
@@ -325,7 +319,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   patch({fromMethod:snapshot(),style:'space',wide:false,tools:false})
  }
  const details=expanded&&<div key={m} className="slot666">
-  <section className="focus666 inside666" aria-label={caption} ref={panel} tabIndex={-1}
+  <section className="focus666 inside666" data-fam={famOf(m)} aria-label={caption} ref={panel} tabIndex={-1}
    onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();close()}}}>
     <div className="stripTitle">
     <button type="button" className="spaceLaunch337" onClick={room?()=>patch({wide:!state.wide}):toSpace}>
@@ -379,7 +373,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
   const base=GADOL_BASE[key]
   const same=base&&!hasSofiot(t)&&value===methods.find(x=>x.methodKey===base)?.computedValue
   return <React.Fragment key={key}>
-   <div className="tile666" data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'} data-pending={!available&&value>0?'':undefined}>
+   <div className="tile666" data-fam={famOf(key)} data-mark={key===m?'active':'idle'} data-length={label.length>9?'long':'short'} data-pending={!available&&value>0?'':undefined}>
     <button className="chip" type="button" data-calc-cp="meth" data-m={key} aria-current={key===m} disabled={!available}
      aria-label={label+(value?' '+fmt(value):'')+' · '+(classic&&!state.pick?'פתיחת דף המספר':'בחירת שיטה')+(same?' · זהה ל'+base:'')+(also.length?' · אותו חישוב: '+also.join(', '):'')}
      onClick={()=>classic&&!state.pick?open(key,value):method(key)}>
@@ -398,7 +392,7 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  </div></div></div></div>
  const names=<div className="samples666">{['אהבה','משיח','David'].map(name=><button type="button" key={name} onClick={()=>edit(name)}>{name}</button>)}</div>
  const en=info.englishApplicable
- return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:paperCard?WHITE_CARD:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look} data-card={paperCard?'light':'site'}>
+ return <div className="diamond337" hidden={sharing} style={sharing?{display:"none"}:undefined} id={quick?"calculator-sheet337":"calculator-page337"} ref={root} data-look={look} data-card={paperCard?'light':'site'}>
  <section className="calc666" data-columns={columns} data-mode={quick?'drawer':'full'} data-sky={paperCard?'paper':'royal'} data-style={style} data-wide={state.wide?'yes':'no'} dir="rtl">
  <div className="calcInner">
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
