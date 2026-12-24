@@ -83,23 +83,26 @@ export function writtenYears2029(phrase) {
 /** מפתח של ביטוי: בלי ניקוד, פיסוק וסימנים */
 export const phraseKey2029 = (phrase) => String(phrase ?? "").normalize("NFKD").replace(/[\u0591-\u05C7]/gu, "").replace(/[^\p{L}\d ]/gu, "").replace(/\s+/gu, " ").trim();
 
-// ביטויים שמדברים על אירוע של שנה אחת, בלי שהשנה כתובה בהם. התלות היא באירוע שהביטוי מתאר, ולעולם לא בשנה שבה צולמה או הועלתה תמונה.
-// הרשימה אחת לכל האתר, ולא לטופיק. אחרי אישור מקומה ברשומת הביטוי עצמה.
-const dated = (rows) => Object.freeze(Object.fromEntries(rows.map(([phrase, calendar, year, source]) => [phraseKey2029(phrase), Object.freeze({ phrase, calendar, year, source })])));
-export const DOCUMENTED_YEARS_2029 = dated([
-  ["נגיף קורונה תשובה דוד", "gregorian", 2020, "מגפת הקורונה, 2020"],
-  ["אלוסטרה", "gregorian", 2020, "תרופה מימי הקורונה, 2020"],
-  ["אתר הגרעין בפורדו", "gregorian", 2025, "האירוע בפורדו, יוני 2025"],
-  ["גדעון איזנקוט ראש הממשלה", "gregorian", 2026, "אירועי דצמבר 2026"],
-  ["מבצע שאגת הארי", "gregorian", 2026, "המבצע משנת 2026"],
+// שלושה נתונים נפרדים: השנה שכתובה בביטוי, מועד האירוע שהביטוי מתייחס אליו, ותאריך התיעוד. רק הראשון קובע אם הגימטריה תלויה בשנה.
+// כאן רשום השני בלבד: הקשר היסטורי לביטוי שאין בו שנה. הוא אינו משנה את gematriaTime2029, ואינו מוציא את הביטוי מהתצוגה המרכזית.
+// רשימה אחת לכל האתר, הצעה שממתינה לאישור. אחרי אישור מקומה ברשומת הביטוי עצמה.
+const about = (rows) => Object.freeze(Object.fromEntries(rows.map(([phrase, event, when]) => [phraseKey2029(phrase), Object.freeze({ phrase, event, when })])));
+export const PHRASE_EVENTS_2029 = about([
+  ["נגיף קורונה תשובה דוד", "מגפת הקורונה", "2020"],
+  ["אלוסטרה", "הידיעה על תרופה לקורונה", "2020"],
+  ["אתר הגרעין בפורדו", "התקיפה באיראן", "13.6.2025"],
+  ["גדעון איזנקוט ראש הממשלה", "השבעת הממשלה ה־38", "10.12.2026"],
+  ["מבצע שאגת הארי", "המבצע, לפי הכיתוב מפורים", "2026"],
 ]);
+/** האירוע שביטוי מתייחס אליו, או null. לעולם לא השנה של הביטוי ולא תאריך התיעוד. */
+export const phraseEvent2029 = (phrase) => PHRASE_EVENTS_2029[phraseKey2029(phrase)] || null;
 
-/** הזמן של ביטוי אחד, מתוך הביטוי בלבד. טופיק, דף או תאריך של תמונה אינם קובעים אותו. גם "העת הזאת" היא שנה, ולכן היא מתחלפת מעצמה. */
+/** הזמן של ביטוי אחד, לפי השנה שכתובה בו בלבד. טופיק, אירוע או תאריך של תמונה אינם קובעים אותו. גם "העת הזאת" היא שנה, ולכן היא מתחלפת מעצמה. */
 export function gematriaTime2029(phrase, { now = currentYears2029() } = {}) {
-  const choice = DOCUMENTED_YEARS_2029[phraseKey2029(phrase)], years = choice ? [choice] : writtenYears2029(phrase);
+  const years = writtenYears2029(phrase);
   if (!years.length) return { kind: "timeless", year: null };
   const current = years.find(({ calendar, year }) => year === now[calendar]), year = current || years[0];
-  return { kind: current ? "now" : "other", year, label: yearLabel2029(year), ahead: !current && year.year > now[year.calendar], ...(choice?.source ? { source: choice.source } : {}) };
+  return { kind: current ? "now" : "other", year, label: yearLabel2029(year), ahead: !current && year.year > now[year.calendar] };
 }
 
 /** פיצול רשימה: מה שמוצג תמיד (נצחי והעת הזאת), והשאר לפי שנה, מהחדשה לישנה. כל פריט מקבל time, ושום פריט אינו נעלם. */

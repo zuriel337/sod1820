@@ -6,7 +6,7 @@ import "./gematriaYears2029.css";
 /** הסימן שליד ביטוי תלוי שנה: שם השנה, ובמילים לקורא מסך מה היא */
 export function YearMark2029({ time }) {
   if (!time || time.kind === "timeless") return null;
-  return <span className="gy29-mark" data-kind={time.kind} title={time.source || undefined}>{time.kind === "now" ? `העת הזאת, ${time.label}` : `${time.ahead ? "שנה עתידית" : "שנת"} ${time.label}`}</span>;
+  return <span className="gy29-mark" data-kind={time.kind}>{time.kind === "now" ? `העת הזאת, ${time.label}` : `${time.ahead ? "שנה עתידית" : "שנת"} ${time.label}`}</span>;
 }
 
 export default function GematriaYears2029({ years = [], year = null, onYear, name = "גימטריות משנים אחרות" }) {

@@ -6,7 +6,7 @@ import { picture } from "../research/RealityHallParts2029.jsx";
 import { NumberLink2029 } from "../research/ResearchNumbers2029.jsx";
 import { methodLabel } from "../../lib/gematria.js";
 import { nowLabel2029 } from "../../lib/research/gematriaTime2029.js";
-import { Chapter, Chosen, Ciphers, Crown, Findings, Journey, Letters, Methods, Newest, OlderFindings, Part, People, Phrases, Records, Tree, YearPhrases } from "./TopicLiveParts2029.jsx";
+import { Chapter, Chosen, Ciphers, Crown, Events, Findings, Journey, Letters, Methods, Newest, OlderFindings, Part, People, Phrases, Records, Tree, YearPhrases } from "./TopicLiveParts2029.jsx";
 
 const FIRST = 4;
 // כשהביטוי הפותח הוא השם של הטופיק, האותיות הגדולות הן הכותרת והשם אינו נכתב פעמיים
@@ -40,8 +40,12 @@ export function TopicDawn2029({ view, stage, hrefFor, year, change }) {
         <p className="tl29-note">התאריך הוא של התיעוד. הוא אינו הופך את הגימטריה שבו לשייכת לאותה שנה.</p>
         <Picks docs={history} view={view} stage={stage} first={2} />
       </Part>}
+      {view.events.length > 0 && <Part name="events" title="סביב אירועים">
+        <p className="tl29-note">בביטויים האלה אין שנה, ולכן הם אינם תלויי שנה. מועד האירוע ותאריך התיעוד רשומים בנפרד.</p>
+        <Events view={view} stage={stage} hrefFor={hrefFor} />
+      </Part>}
       {(view.years.length > 0 || view.written.other.length > 0) && <Part name="years" title="גימטריות של שנים אחרות">
-        <p className="tl29-note">ביטויים שתלויים בשנה מסוימת, בעבר או בעתיד.</p>
+        <p className="tl29-note">ביטויים שהשנה כתובה בהם, בעבר או בעתיד.</p>
         <YearPhrases view={view} year={year} change={change} open />
         {(view.written.other.length > 0 || view.card.findings.caveat) && <div className="tl29-findings"><OlderFindings view={view} />{view.card.findings.caveat && <p className="tl29-note">{view.card.findings.caveat}</p>}</div>}
       </Part>}

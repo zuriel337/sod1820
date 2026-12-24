@@ -3,6 +3,7 @@
 // מה שלא אושר אינו נכנס: ממצאי מחקר שממתינים לבדיקה נספרים בלבד, וביטוי שהצומת שלו כבוי בעץ אינו מוצג.
 import { buildTreasuryDocs2029, latestFirst2029, topicShortName2029, treasuryDay2029 } from "./realityTreasury2029.js";
 import { methodLetters } from "../gematria.js";
+import { phraseEvent2029, phraseKey2029 } from "./gematriaTime2029.js";
 import { publicIdentity, SYSTEM_BYLINE } from "../publicIdentity.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { buildContributorAuthorCoverage, resolveContributorAuthorCredit } from "./contributorAuthorAttribution.js";
@@ -150,6 +151,14 @@ export async function loadTopicLive2029({ client, slug, extraIds = [], extraCiph
     tree: parts.tree.filter((node) => node.active && node.type !== "system"),
     topics: parts.cards.filter((one) => one.slug !== slug && (one.numbers || []).includes(root)).map((one) => ({ slug: one.slug, title: topicShortName2029(one.title), numbers: one.numbers })),
   };
+}
+
+/** הקשר היסטורי: ביטויי הטופיק שמתייחסים לאירוע, רשומים במאגר או כתובים בכרטיס. כל ביטוי פעם אחת, עם התיעוד המוקדם שבו הוא כתוב. */
+export function topicEvents2029({ phrases = [], bullets = [], records = [] }) {
+  const written = bullets.map((text) => /^(.+?) = (\d+)(?: \((.+)\))?$/u.exec(text)).filter(Boolean).map(([, phrase, value, method]) => ({ phrase, value: Number(value), method: method || "רגיל" }));
+  const all = [...phrases, ...written].filter((one, i, list) => phraseEvent2029(one.phrase) && list.findIndex((other) => phraseKey2029(other.phrase) === phraseKey2029(one.phrase)) === i);
+  return all.map(({ phrase, value, method }) => ({ phrase, value, method, about: phraseEvent2029(phrase),
+    doc: records.filter((doc) => doc.date?.iso && phraseKey2029(doc.description).includes(phraseKey2029(phrase))).sort((a, b) => a.date.iso.localeCompare(b.date.iso))[0] || null }));
 }
 
 export const topicRecordTitle2029 = (doc) => publicMediaTitle(doc.name) || line(doc.description).split("\n")[0].slice(0, 90) || "תמונה מהגלריה";

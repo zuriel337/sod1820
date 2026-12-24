@@ -5,7 +5,7 @@ import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { topicShortName2029 } from "../../lib/research/realityTreasury2029.js";
 import { currentYears2029, dateIsNow2029, shownByTime2029 } from "../../lib/research/gematriaTime2029.js";
-import { loadTopicLive2029, topicChosen2029, topicNewest2029, topicPlaces2029, topicResearchers2029 } from "../../lib/research/topicLive2029.js";
+import { loadTopicLive2029, topicChosen2029, topicEvents2029, topicNewest2029, topicPlaces2029, topicResearchers2029 } from "../../lib/research/topicLive2029.js";
 import { TOPIC_PROPOSALS_2029, applyTopicDraft2029, readTopicDraft2029, writeTopicDraft2029 } from "../../lib/research/topicDraft2029.js";
 import { useRecords2029 } from "../research/RealityRecord2029.jsx";
 import { TopicClock2029, TopicDawn2029, TopicVeil2029 } from "./TopicLooks2029.jsx";
@@ -37,6 +37,7 @@ export default function TopicLive2029({ slug, filters, at, hrefFor, change, stag
     const chosen = topicChosen2029(records, card.image_ids), newest = topicNewest2029({ ...live, phrases: phrases.main });
     return { ...live, card, name: topicShortName2029(card.title), opening: card.findings.opening || null, journey: proposal?.journey, chosen, newest, now, all: live.phrases,
       phrases: phrases.main, years: phrases.years, held: phrases.held, written: { main: written.main, other: written.years.flatMap((one) => one.items) },
+      events: topicEvents2029({ phrases: live.phrases, bullets: card.findings.bullets, records }),
       thisYear: phrases.main.filter((one, i, list) => one.time.kind === "now" && list.findIndex(({ phrase }) => phrase === one.phrase) === i), // ביטוי פעם אחת, בשיטה הראשונה שלו
       thisTime: newest.filter(({ kind, date }) => kind !== "phrase" && dateIsNow2029(date, now)) /* ביטוי שייך לעת הזאת לפי השנה שלו, ולא לפי יום הרישום */, places: topicPlaces2029(chosen, card.findings.chapters, (iso) => dateIsNow2029(iso, now)),
       people: topicResearchers2029({ phrases: live.phrases, profiles: live.profiles, records }) };

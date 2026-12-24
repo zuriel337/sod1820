@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { YEAR_ANCHORS } from "../src/lib/research/timeDiscoveries2029.js";
-import { currentYears2029, dateIsNow2029, gematriaTime2029, phraseKey2029, splitByTime2029, touchesYear2029, writtenYears2029, yearAnchors2029, yearLabel2029 } from "../src/lib/research/gematriaTime2029.js";
+import { currentYears2029, dateIsNow2029, gematriaTime2029, PHRASE_EVENTS_2029, phraseEvent2029, phraseKey2029, splitByTime2029, touchesYear2029, writtenYears2029, yearAnchors2029, yearLabel2029 } from "../src/lib/research/gematriaTime2029.js";
 import { getCurrentTemporalContext } from "../src/lib/timeFlow.js";
 
 const NOW = { hebrew: 5787, gregorian: 2026 };
@@ -42,10 +42,10 @@ test("the group moves by itself when the year turns, each calendar by its own ye
   assert.deepEqual([kind("יבוא בהתשפז", newYear), kind("יבוא בהתשפח", newYear), gematriaTime2029("יבוא בהתשפז", { now: newYear }).ahead], ["other", "now", false]);
 });
 
-test("an event phrase ages by itself, and only the phrase decides: no topic, editor or picture date may set its year", () => {
-  assert.deepEqual([gematriaTime2029("אתר הגרעין בפורדו", { now: NOW }).kind, gematriaTime2029("אתר הגרעין בפורדו", { now: NOW }).label], ["other", "2025"]);
-  assert.equal(gematriaTime2029("מבצע ״שאגת הארי״", { now: NOW }).kind, "now");
-  assert.equal(gematriaTime2029("מבצע שאגת הארי", { now: { hebrew: 5787, gregorian: 2027 } }).kind, "other");
+test("three separate facts: only a year written in the phrase makes it year-bound; its event and its record date never do", () => {
+  for (const { phrase, event, when } of Object.values(PHRASE_EVENTS_2029)) assert.deepEqual([gematriaTime2029(phrase, { now: NOW }).kind, phraseEvent2029(phrase)], ["timeless", { phrase, event, when }], phrase);
+  assert.equal(phraseEvent2029("מבצע ״שאגת הארי״").when, "2026");
+  assert.deepEqual([phraseEvent2029("התגלות"), phraseEvent2029("נתב״ג תשפ״ב"), kind("נתב״ג תשפ״ב")], [null, null, "other"]);
   const old = [{ phrase: "התגלות", date: "2020-05-24", occurred_at: "2020-05-24" }];
   assert.equal(splitByTime2029(old, { now: NOW }).timeless.length, 1);
   assert.equal(gematriaTime2029("התגלות", { now: NOW, assigned: { [phraseKey2029("התגלות")]: { calendar: "gregorian", year: 2020 } } }).kind, "timeless");

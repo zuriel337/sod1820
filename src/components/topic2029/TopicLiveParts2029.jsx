@@ -76,9 +76,16 @@ export function Methods({ view }) {
 // הקרדיט והמצב נקראים מהמאגר: ביטוי שהתפרסם מאבד את הסימון "ממתין" בלי עריכה
 const Sum = ({ one, view }) => {
   const known = view.all.find(({ phrase, method }) => phrase === one.phrase && methodLabel(method) === one.method);
-  const small = [one.method, one.credit || known?.credit, !known && (one.from || "ממתין לפרסום"), one.by && publicAuthorName(one.by)].filter(Boolean).join(", ");
-  return <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{small}</small></li>;
+  const small = [one.method, one.credit || known?.credit, !known && "ממתין לפרסום", one.note].filter(Boolean).join(", ");
+  return <li><GemExpression2029 phrase={one.phrase} value={one.value} method={one.method} /> = <NumberLink2029 className="tl29-value" value={one.value} phrase={one.phrase} method={one.method} /> <small>{small}</small>
+    {one.idea && <small className="tl29-idea">קריאה רעיונית: <GemExpression2029 phrase={one.idea.phrase} value={one.value} method={one.method} />. {one.idea.note}</small>}</li>;
 };
+/** הקשר היסטורי: הביטוי, האירוע ומועדו, והתיעוד ותאריכו. שלושה נתונים נפרדים, ואף אחד מהם אינו הופך את הביטוי לתלוי שנה. */
+export const Events = ({ view, stage, hrefFor }) => <ul className="tl29-events">{view.events.map(({ phrase, value, method, about, doc }) => <li key={phrase}>
+  <span><GemExpression2029 phrase={phrase} value={value} method={method} /> = <NumberLink2029 className="tl29-value" value={value} phrase={phrase} method={method} /> <small>{methodLabel(method)}</small></span>
+  <span><small>האירוע</small> {about.event}, <bdi>{about.when}</bdi></span>
+  {doc && <span><small>התיעוד</small> <Link data-world-return-control={`event-${doc.id}`} to={hrefFor({ doc: doc.id })} onClick={(event) => { if (ordinaryClick(event)) { event.preventDefault(); stage.open(doc.id); } }}><bdi>{doc.date.iso.split("-").reverse().map(Number).join(".")}</bdi></Link></span>}
+</li>)}</ul>;
 /** פרק באסנס: החישוב, הקריאה והתיעודים, כל אחד בנפרד ובשמו */
 export const Chapter = ({ chapter, view, stage, eager }) => (
   <Part name={chapter.key} title={chapter.title} className="tl29-chapter">

@@ -139,6 +139,12 @@
 .tl29-sums small{font:400 14px/1.4 var(--s29-font-body);color:var(--s29-muted)}
 .tl29-said .tl29-sums small{display:block;margin:-6px 0 8px}
 .tl29-sums.is-now{margin-bottom:12px}
+.tl29-events{margin:0 auto;padding:0;max-width:760px;list-style:none}
+.tl29-events li{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 22px;padding:4px 0;font:600 clamp(16px,2vw,18px)/1.5 var(--s29-font-ui);text-align:center}
+.tl29-events li+li{border-top:1px solid color-mix(in srgb,var(--s29-gold) 22%,transparent)}
+.tl29-events li>span:not(:first-child){font-weight:400}
+.tl29-events small{font:400 14px/1.4 var(--s29-font-body);color:var(--s29-muted)}
+.tl29-events :is([data-gem-operand],.tl29-value,a){display:inline-block;padding-block:9px}
 .tl29-next{margin:20px 0 0;text-align:center;color:var(--s29-muted);font-size:15px}
 .tl29-next .tl29-value{display:inline-block;padding:11px 4px;font:700 20px/1 var(--s29-font-numeric)}
 .tl29-years{margin:26px 0 0}

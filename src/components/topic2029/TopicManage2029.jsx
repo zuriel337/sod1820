@@ -17,7 +17,7 @@ function Years({ view, choices, findings }) {
     <fieldset><legend>שנים</legend>
       <p className="tl29-note">השנה נקראת מהביטוי במנגנון אחד לכל האתר, ומתחלפת לבד. כאן בוחרים רק איך להציג. כרגע {other.length === 1 ? "ביטוי אחד שייך" : `${other.length} ביטויים שייכים`} לשנים אחרות.</p>
       <div className="tl29-chips" role="radiogroup" aria-label="גימטריות משנים אחרות">{MODES.map(([key, name]) => <label key={key}><input type="radio" name="topic-years" checked={(years.mode || "apart") === key} onChange={() => findings({ years: { mode: key } })} />{name}</label>)}</div>
-      {other.length > 0 && <details><summary>אילו ביטויים</summary><ul className="tl29-dated">{other.map(({ phrase, time }) => <li key={phrase}><b>{phrase}</b><span>{time.source || time.label}</span></li>)}</ul></details>}
+      {other.length > 0 && <details><summary>אילו ביטויים</summary><ul className="tl29-dated">{other.map(({ phrase, time }) => <li key={phrase}><b>{phrase}</b><span>{time.label}</span></li>)}</ul></details>}
     </fieldset>
   );
 }

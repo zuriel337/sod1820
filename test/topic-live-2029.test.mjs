@@ -2,8 +2,8 @@ import test from "node:test";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { METHODS } from "../src/lib/gematria.js";
-import { DOCUMENTED_YEARS_2029, phraseKey2029, shownByTime2029 } from "../src/lib/research/gematriaTime2029.js";
-import { topicChosen2029, topicLetters2029, topicNewest2029, topicPhrases2029, topicPlaces2029, topicResearchers2029, topicWrittenBy2029 } from "../src/lib/research/topicLive2029.js";
+import { PHRASE_EVENTS_2029, phraseKey2029, shownByTime2029 } from "../src/lib/research/gematriaTime2029.js";
+import { topicChosen2029, topicEvents2029, topicLetters2029, topicNewest2029, topicPhrases2029, topicPlaces2029, topicResearchers2029, topicWrittenBy2029 } from "../src/lib/research/topicLive2029.js";
 import { TOPIC_PROPOSALS_2029, applyTopicDraft2029, moveTopicItem2029, readTopicDraft2029, topicDraftChanges2029, writeTopicDraft2029 } from "../src/lib/research/topicDraft2029.js";
 
 const value = (phrase, method) => METHODS.find((one) => one.key === method).fn(phrase);
@@ -89,10 +89,12 @@ test("proposal 1237, dawn: the methods and every chapter sum are exact, each of 
   for (const chapter of findings.chapters) for (const one of chapter.calcs) assert.equal(one.value, 1237, "הציר הוא 1237 בלבד");
   const sums = findings.chapters.flatMap(({ calcs }) => calcs), by = (method) => sums.filter((one) => one.method === method).map((one) => one.phrase).sort();
   assert.deepEqual(by("מסתתר"), ["התגלות", "מסרים של המשיח", "עלות השחר", "התחלת הגאולה"].sort());
-  assert.deepEqual(by("משולש"), ["יהוה הנה מקום", "הנה מקום יהוה"].sort());
+  assert.deepEqual(by("משולש"), ["יהוה הנה מקום"]);
   assert.deepEqual(by("רגיל"), ["וראית את אחרי", "תיקון כל התיקונים", "מתוקן בעץ הדעת", "תורת הצופן", "משיח מוצפן בתורה", "יתנו לך כתר מלוכה"].sort());
   for (const one of findings.methods.meet) assert.equal(value(one.phrase, key(one.method)), 1237, one.phrase);
-  assert.match(sums.find((one) => one.phrase === "הנה מקום יהוה").from, /לא סדר המילים בפסוק/u);
+  const source = sums.find((one) => one.phrase === "יהוה הנה מקום"); // הקריאה הרעיונית יושבת בתוך המקור שלה, ואינה חישוב נוסף ברשימה
+  assert.deepEqual([source.note, source.idea.phrase, value(source.idea.phrase, "קדמי")], ["שמות ל״ג, כ״א", "הנה מקום יהוה", 1237]);
+  assert.match(source.idea.note, /ולא פסוק נוסף או ראיה נוספת/u);
   assert.equal(findings.chapters.at(-1).next.phrase, "התגלות משיח");
   assert.deepEqual(findings.chapters.map((one) => one.next?.value ?? null), [null, null, null, 1789]);
   assert.equal(value("מסרים של המשיח", "מילוי"), 2137);
@@ -116,7 +118,13 @@ test("years: the editor may keep other years apart, show them together or hide t
   assert.deepEqual([names(as().main), as().years.map((one) => one.label), as().held], [["התגלות", "משיח בן דוד יבוא בהתשפז"], ["תשפ״ד"], 0]);
   assert.deepEqual([names(as("together").main), as("together").years], [names(rows), []]);
   assert.deepEqual([names(as("hidden").main), as("hidden").held, rows.length], [["התגלות", "משיח בן דוד יבוא בהתשפז"], 1, 3]);
-  for (const [key, one] of Object.entries(DOCUMENTED_YEARS_2029)) { assert.equal(key, phraseKey2029(one.phrase)); assert.ok(one.source); }
+});
+
+test("events: each phrase once, registered or only written on the card, with its event and its earliest record kept apart", () => {
+  const records = [doc("late", { description: "אתר הגרעין בפורדו = 1237", date: { iso: "2025-06-20" } }), doc("first", { description: "מאת עמיחי: נגיף קורונה - תשובה - דוד = 1237 רגיל", date: { iso: "2020-05-24" } })];
+  const out = topicEvents2029({ phrases: [{ phrase: "אתר הגרעין בפורדו", value: 1237, method: "רגיל" }, { phrase: "התגלות", value: 1237, method: "מסתתר" }], bullets: ["נגיף קורונה תשובה דוד = 1237 (רגיל)", "אתר הגרעין בפורדו = 1237 (רגיל)", "אלוסטרה = 1237 (משולש)", "טקסט חופשי"], records });
+  assert.deepEqual(out.map((one) => [one.phrase, one.about.when, one.doc?.id ?? null]), [["אתר הגרעין בפורדו", "13.6.2025", "late"], ["נגיף קורונה תשובה דוד", "2020", "first"], ["אלוסטרה", "2020", null]]);
+  for (const [key, one] of Object.entries(PHRASE_EVENTS_2029)) { assert.equal(key, phraseKey2029(one.phrase)); assert.ok(one.event && one.when); }
 });
 
 test("the site owner's private name is never a credit on a phrase, and a researcher's name stays", () => {
