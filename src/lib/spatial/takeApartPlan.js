@@ -73,11 +73,13 @@ function ledger(model, { narrow, methodKey, label }) {
     const squared = row.source?.transform === "square" && Number(row.source.base_value) ** 2 === Number(row.value) ? Number(row.source.base_value) : null;
     let caption = `${row.token} נותנת ${v}`;
     const ghostAt = open ? .2 : null;
-    const moved = [[0, st(hx, hy)], [beat, st(gx, gy, 0, squared != null ? [1.35, 1.35, .7] : 1, ghostAt ?? 1, swapped ? Math.PI : 0)]];
+    // the whole word spreads to its places on the first step, so an unopened letter never stands on an opened one
+    const spread = hidden => (beat > 1 ? [[beat - 1, hidden]] : []);
+    const moved = [[0, st(hx, hy)], ...(beat > 1 ? [[1, st(gx, gy)]] : []), [beat, st(gx, gy, 0, squared != null ? [1.35, 1.35, .7] : 1, ghostAt ?? 1, swapped ? Math.PI : 0)]];
     if (swapped) {
-      moved[1] = [beat, st(gx, gy, -.2, .8, 0, Math.PI)];
+      moved[moved.length - 1] = [beat, st(gx, gy, -.2, .8, 0, Math.PI)];
       parts.push({ look: "gold", glyph: swapped, info: `${row.token} מתחלפת ל־${swapped}, ו־${swapped} נותנת ${v}.`,
-        keys: [[0, st(hx, hy, -.2, .8, 0, -Math.PI)], [beat, st(gx, gy)]] });
+        keys: [[0, st(hx, hy, -.2, .8, 0, -Math.PI)], ...spread(st(gx, gy, -.2, .8, 0, -Math.PI)), [beat, st(gx, gy)]] });
       caption = `${row.token} מתחלפת ל־${swapped}, ונותנת ${v}`;
     }
     parts.push({ look: "letter", glyph: row.token, info: caption, keys: moved });
@@ -88,7 +90,7 @@ function ledger(model, { narrow, methodKey, label }) {
       name.forEach((ch, k) => {
         const x = gx + ((name.length - 1) / 2 - k) * .5, y = gy - .98;
         parts.push({ look: k ? "gold" : "sapphire", glyph: ch, info: `${row.token} במילוי: ${name.join("")}.`,
-          keys: [[0, st(hx, hy, -.3, .2, 0)], [beat, st(x, y, .1, .46)]] });
+          keys: [[0, st(hx, hy, -.3, .2, 0)], ...spread(st(gx, gy, -.3, .2, 0)), [beat, st(x, y, .1, .46)]] });
         if (twice) [...spell(ch)].forEach((deep, j) => parts.push({ look: "teal", glyph: deep, info: `${ch} בתוך ${name.join("")} נפתחת ל־${spell(ch)}.`,
           keys: [[0, st(hx, hy, -.3, .15, 0)], [beat - .5, st(x, y, 0, .2, 0)], [beat, st(x, y - .6 - j * .46, .15, .42)]] }));
       });
@@ -98,7 +100,7 @@ function ledger(model, { narrow, methodKey, label }) {
       const last = columns[i];
       for (let m = last - 1; m >= 0; m--) parts.push({ look: m > 17 ? "gold" : m > 8 ? "teal" : "sapphire", glyph: ALEF[m], order: (last - m) / 22,
         info: `${ALEF[m]} היא אחת מהאותיות שקדמו ל־${row.token}.`,
-        keys: [[0, st(hx, hy, -.3, .2, 0)], [beat, st(gx + (folds === 2 ? (m % 2 ? -.23 : .23) : 0), gy - .8 - Math.floor((last - 1 - m) / folds) * .42, 0, .4)]] });
+        keys: [[0, st(hx, hy, -.3, .2, 0)], ...spread(st(gx, gy, -.3, .2, 0)), [beat, st(gx + (folds === 2 ? (m % 2 ? -.23 : .23) : 0), gy - .8 - Math.floor((last - 1 - m) / folds) * .42, 0, .4)]] });
       caption = `כל האותיות מ־א עד ${row.token} יחד: ${v}`;
     }
 
