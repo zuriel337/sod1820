@@ -225,6 +225,13 @@ jobs:
       - name: Number page contracts, the rest of the suite (reading order, provenance, parallel projection, method experience, identity overlap, calculator return, public research)
         run: >
           node --test
+          test/gematria-finding-identity-337.test.mjs
+          test/calculator-saved-method-337.test.mjs
+          test/number-cut-address-337.test.mjs
+          test/research-collections-337.test.mjs
+          test/research-path-autosave-337.test.mjs
+          test/research-path-conflict-337.test.mjs
+          test/research-path-station-337.test.mjs
           test/number-ai-analysis-2029.test.mjs
           test/number-anchor-universal-finding.test.mjs
           test/number-calculator-return-2029.test.mjs

@@ -171,7 +171,8 @@ export function createLifeJourneyFixturePlugin() {
     ["virtual:life-journey-research.jsx", `
       import React,{createContext,useContext,useEffect,useMemo,useRef,useState} from "react";
       import {mergeResearchContext,normalizeResearchContext} from "/src/lib/research/researchContext.js";
-      import {continueResearchPathContext,saveResearchPathSnapshot,getLatestResearchPath,contextFromResearchPathSnapshot,resumeHrefFromResearchPath} from "/src/lib/research/researchPathRuntime.js";
+      import {continueResearchPathContext,saveResearchPathSnapshot,getLatestResearchPath} from "/src/lib/research/researchPathRuntime.js";
+      import {contextFromResearchPathSnapshot,resumeHrefFromResearchPath} from "/src/lib/research/researchPathSave2029.js";
       const account=()=>localStorage.getItem("life-journey-account-fixture")==="claimant"?"claimant":"owner";
       const contextKey=()=>"life-journey-context-fixture:"+account();const Ctx=createContext(null);
       const initial=()=>{try{return normalizeResearchContext(JSON.parse(sessionStorage.getItem(contextKey())||"null"));}catch{return null;}};
