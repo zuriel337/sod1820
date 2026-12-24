@@ -11,6 +11,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import "./research-metrics-2029.test.mjs"; // package 20A: the client of two proposed readers waits outside src; its contract runs here until a screen connects it
 
 const root = path.resolve(new URL("..", import.meta.url).pathname);
 const read = (p) => fs.readFileSync(path.join(root, p), "utf8");

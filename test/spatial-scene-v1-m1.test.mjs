@@ -149,6 +149,15 @@ const s4EntryPoints = [
   "components/experience2029/GlyphVolume2029.jsx",
   ...["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "MistaterScene3D2029", "StructureScene3D2029"].map(scene),
 ];
+// The royal books (2029) draw with three.js alone, without React: a scene is opened by `import()` inside its own component, only when the visitor asks to
+// walk or when the hall stands, and the parts of the walk know each other inside one folder. No page and no list may import them.
+const royal = "components/books2029/royal/";
+const royalScenes = new Map([
+  [royal + "hallScene2029.js", { opens: [royal + "RoyalHall2029.jsx"], inside: [] }],
+  [royal + "walk/walkScene.js", { opens: [royal + "walk/RoyalGate2029.jsx"], inside: [] }],
+  [royal + "walk/models.js", { opens: [], inside: [royal + "walk/walkScene.js"] }],
+  [royal + "walk/matter.js", { opens: [], inside: [royal + "walk/models.js", royal + "walk/walkScene.js"] }],
+]);
 const researchScenes = ["ConvergenceScene3D2029", "CubeScene3D2029", "IcosaScene3D2029", "StructureScene3D2029"];
 const s4SharedEdge = new Map([
   [scene("MistaterScene3D2029"), [...researchScenes, "RoyalSpatialMaterials2029"].map(scene)],
@@ -165,7 +174,12 @@ test("lazy boundary: three/@react-three stays inside the closed S4 graph and def
   const offenders = sources
     .filter(({ text }) => /from\s+["'](three|three\/[^"']*|@react-three\/[^"']*)["']|import\(["']three/.test(text))
     .map(({ rel }) => rel).sort();
-  assert.deepEqual(offenders, gpuModules);
+  assert.deepEqual(offenders, [...gpuModules, ...royalScenes.keys()].sort());
+  for (const [mod, { opens, inside }] of royalScenes) {
+    const spec = `["'][^"']*\\/${mod.split("/").pop().replace(/\./g, "\\.")}["']`, refs = (edge) => sources.filter(({ rel, text }) => rel !== mod && rel.startsWith(royal) === mod.startsWith(royal) && edge.test(text)).map(({ rel }) => rel).sort();
+    assert.deepEqual(refs(new RegExp(`\\bfrom\\s*${spec}|(?:^|\\n)\\s*import\\s*${spec}`)), inside, `${mod}: static edges stay inside the walk`);
+    assert.deepEqual(refs(new RegExp(`\\bimport\\(\\s*${spec}\\s*\\)`)), opens, `${mod}: opened only by its own component, on demand`);
+  }
   for (const mod of gpuModules) {
     const name = mod.split("/").pop().replace(/\./g, "\\.");
     const spec = `["'][^"']*\\/${name}["']`;

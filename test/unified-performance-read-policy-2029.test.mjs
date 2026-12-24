@@ -12,7 +12,7 @@ function reader() {
   const supabase = { from(table) {
     assert.equal(table, "site_flags");
     return { select(fields) {
-      assert.equal(fields, "key,enabled,message,mode");
+      assert.equal(fields, "key,enabled,message,mode,updated_at");
       return new Promise((resolve, reject) => requests.push({ resolve, reject }));
     } };
   } };

@@ -131,7 +131,7 @@ test("parity with «תורת הרמז»: one reader, one label, one set of publi
   assert.equal(GROUP_SOURCE_CHANNELS["torat-haremez"], "תורת הרמז");
   const ingest = readFileSync(new URL("../supabase/functions/wa-channel-ingest/index.ts", import.meta.url), "utf8");
   assert.match(ingest, /RESEARCH_FIRST_CHANNELS = new Set\(\["torat-haremez", "gilui-yomi", "sfot-vheker"\]\)/);
-  assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "private"/);
+  assert.match(ingest, /return STORY_LIVE_CHANNELS\.has\(channel\) \? "live" : "intake"/);
   assert.match(ingest, /status: channelStatus\(src\.channel\),/);
   assert.doesNotMatch(ingest, /pinned_until|waChannelPolicy|live_from|pin_writers/);
   assert.equal(existsSync(new URL("../supabase/functions/_shared/waChannelPolicy.js", import.meta.url)), false);

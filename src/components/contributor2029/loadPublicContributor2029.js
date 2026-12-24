@@ -8,6 +8,7 @@ import { buildContributorSourceCatalogProjection, fetchContributorSourceCatalogP
 import { appendSourceCatalogWritings2029, publicSourceCatalog2029 } from "./publicSourceCatalog2029Model.js";
 import { withPublicContributorPerson2029 } from "./publicContributorPerson2029.js";
 import { writerDiscoveryView2029 } from "./writerDiscoveries2029.js";
+import { publicSpeakerName } from "../../lib/publicIdentity.js";
 
 async function readPublicContributorIdentity(slug, client) {
   const key = typeof slug === "string" ? slug.trim() : "";
@@ -47,7 +48,7 @@ export async function loadPublicContributorCard2029(slug, { client = getPublicRe
   const count = (family, rows = catalogue[family]?.rows) => catalogue[family]?.complete === true && catalogue[family].availability === "ok"
     ? rows.length : null;
   return {
-    name: identity.display_name,
+    name: publicSpeakerName(identity.display_name),
     avatar: publicContributorPortrait(identity),
     posts: count("posts", catalogue.posts?.rows.filter(row => row.slug)),
     ciphers: count("ciphers", catalogue.ciphers?.rows.filter(row => row.slug && (row.status === "published" && row.visibility === "public" || isOwnSubmittedCipher(row, identity.user_id)))),

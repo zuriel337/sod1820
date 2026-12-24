@@ -81,7 +81,7 @@ returns boolean language sql immutable parallel safe set search_path to 'pg_cata
 $function$;
 
 -- What the public may see of the stations: a closed list of fields, in the same step envelope the site already reads.
--- Everything else (context, reason, surface, notes, any unknown field) is dropped by construction. The index in the list is kept.
+-- Everything else (context, reason, surface, private notes, any unknown field) is dropped by construction. The index in the list is kept.
 create or replace function public.fn_research_path_public_steps_v1(p_steps jsonb)
 returns jsonb language sql immutable parallel safe set search_path to 'pg_catalog', 'pg_temp' as $function$
   select coalesce(jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
@@ -90,12 +90,19 @@ returns jsonb language sql immutable parallel safe set search_path to 'pg_catalo
     'entity_type', e.s->>'entity_type',
     'entity_ref', e.s->>'entity_ref',
     'label_key', left(coalesce(nullif(btrim(e.s->>'label_key'), ''), e.s->>'entity_ref'), 240),
-    'href', case when split_part(split_part(e.s->>'href', '#', 1), '?', 1)
+    'href', case
+      -- One picture in the gallery: exactly the address gallerySourceHref2029 builds. Any other question mark is cut below.
+      when e.s->>'href' ~ '^/world\?view=gallery&gallery=[1-9][0-9]{0,8}(&image=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})(#gallery-source-\2)?)?$'
+      then e.s->>'href'
+      when split_part(split_part(e.s->>'href', '#', 1), '?', 1)
         ~ '^/((2029/)?number|post|topic|world|verse|books?|beit-midrash|gematria|or-geula|findings|timeline|languages|reality|gallery|video|tag|category)(/[^/\\[:space:][:cntrl:]]+)*$'
         and length(e.s->>'href') <= 1200 and e.s->>'href' !~* '\.\.|%2f|%5c'
       then split_part(split_part(e.s->>'href', '#', 1), '?', 1)
         || coalesce(substring(e.s->>'href' from '\?unit=[A-Za-z0-9][A-Za-z0-9_-]{0,120}(?:#[A-Za-z0-9_-]{1,121})?$'), '') end,
     'lens', case when e.s->>'lens' ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$' then e.s->>'lens' end,
+    -- The one free text of a station that is meant for readers. The private reason and notes never take its place.
+    'public_note', case when jsonb_typeof(e.s->'public_note') = 'string' then nullif(btrim(regexp_replace(regexp_replace(left(e.s->>'public_note', 600),
+        '[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]', '', 'g'), '[[:space:][:cntrl:]]+', ' ', 'g')), '') end,
     'locator', case when jsonb_typeof(e.s->'locator') = 'string' then left(e.s->>'locator', 240) end,
     'selection', (select jsonb_object_agg(k.key, case when jsonb_typeof(k.value) = 'string' then to_jsonb(left(k.value #>> '{}', 240)) else k.value end)
         from jsonb_each(case when jsonb_typeof(e.s->'selection') = 'object' then e.s->'selection' else '{}'::jsonb end) k
@@ -120,12 +127,13 @@ begin
   for s in select value from jsonb_array_elements(p_steps) loop
     if public.fn_research_path_life_trace_v1(s) then return 'life_journey_private:' || i; end if;
     -- A closed list. Person, name, private cipher and every unknown type stay private. Cipher and lab stations belong to package 14b.
-    if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world') then
+    if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world','cipher','person') then
       return 'station_type_not_public:' || i;
     end if;
     if jsonb_typeof(s->'entity_ref') is distinct from 'string' or btrim(s->>'entity_ref') = '' or length(s->>'entity_ref') > 240 then
       return 'station_ref_invalid:' || i;
     end if;
+    if coalesce(jsonb_typeof(s->'public_note'), 'null') not in ('null', 'string') or length(s->>'public_note') > 600 then return 'station_note_invalid:' || i; end if;
     k := s->>'station_key';
     if k is null then return 'station_key_missing:' || i; end if;
     if k !~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$' or k ~ '^[0-9]+$' then return 'station_key_invalid:' || i; end if;
@@ -161,6 +169,17 @@ $function$;
 create function public.fn_research_path_public_open_v1()
 returns boolean language sql stable set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$
   select coalesce((select not enabled from public.site_flags where key = 'lock_journeys'), false) or coalesce(public.rd_is_admin(), false)
+$function$;
+
+-- What the owner said about the journey as a whole, up to one revision: {"kind": "personal"|"research", "house": <style token>}.
+-- Read from the last revision that said it: a station added from another page of the site saves its own place and says nothing about the journey.
+create function public.fn_research_path_look_v1(p_path_id uuid, p_revision_no integer)
+returns jsonb language sql stable set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$
+  select jsonb_build_object(
+    'kind', (select r.representation #> '{journey,kind}' from public.research_path_revisions r where r.path_id = p_path_id and r.revision_no <= p_revision_no
+        and r.representation #>> '{journey,kind}' in ('personal', 'research') order by r.revision_no desc limit 1),
+    'house', (select r.representation #> '{journey,house}' from public.research_path_revisions r where r.path_id = p_path_id and r.revision_no <= p_revision_no
+        and r.representation #>> '{journey,house}' ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,159}$' order by r.revision_no desc limit 1))
 $function$;
 
 -- The place a path opens at (research-context-v1), when the caller did not send one.
@@ -282,6 +301,7 @@ begin
         'title', coalesce(o.representation #>> '{publication,title}', p.identity_metadata->>'root_label', l.representation->>'label'),
         'life_journey', public.fn_research_path_life_trace_v1(l.steps) or public.fn_research_path_life_trace_v1(p.identity_metadata),
         'forked_from', p.identity_metadata->'forked_from_slug',
+        'kind', k.look->'kind', 'house', k.look->'house',
         'slug', p.public_slug,
         'published_revision_no', o.revision_no, 'published_at', o.published_at,
         'state', case when p.publication_withheld_at is not null then 'withheld' when o.id is null then 'private'
@@ -289,6 +309,7 @@ begin
                       when o.representation #>> '{publication,library}' = 'requested' then 'library_requested' else 'address' end) as item
         from public.research_paths p
         join lateral (select * from public.research_path_revisions r where r.path_id = p.id order by r.revision_no desc limit 1) l on true
+        cross join lateral (select public.fn_research_path_look_v1(p.id, l.revision_no) as look) k
         left join public.research_path_revisions o on o.path_id = p.id and o.access_scope = 'public'
        where p.created_by_user_id = v_uid
        order by l.created_at desc, p.id limit v_limit offset v_offset) x), '[]'::jsonb));
@@ -344,7 +365,7 @@ declare
   v_admin boolean := coalesce(public.rd_is_admin(), false);
   v_path public.research_paths;
   v_rev public.research_path_revisions;
-  v_title text; v_summary text; v_card jsonb; v_reason text; v_base text; v_slug text; n integer := 1;
+  v_title text; v_summary text; v_look jsonb; v_card jsonb; v_reason text; v_base text; v_slug text; n integer := 1;
 begin
   if v_uid is null then raise exception 'authentication required' using errcode = '42501'; end if;
   if not public.fn_research_path_public_open_v1() then return jsonb_build_object('ok', false, 'error', 'publishing_locked'); end if;
@@ -368,17 +389,21 @@ begin
                  and (public.fn_research_path_life_trace_v1(r.steps) or public.fn_research_path_life_trace_v1(r.representation - 'publication'))) then
     return jsonb_build_object('ok', false, 'error', 'life_journey_private');
   end if;
+  -- A journey its owner marked personal is not published by mistake: first a revision that says it is a research journey.
+  v_look := public.fn_research_path_look_v1(p_path_id, p_revision_no);
+  if v_look->>'kind' = 'personal' then return jsonb_build_object('ok', false, 'error', 'personal_journey'); end if;
   v_reason := public.fn_research_path_publishable_v1(v_rev.steps, v_rev.representation - 'publication');
   if v_reason is null and public.fn_research_path_reused_key_v1(p_path_id, v_rev.steps) is not null then v_reason := 'station_key_reused'; end if;
+  if v_reason is null then v_reason := public.fn_research_path_station_gate_v1(v_rev.steps); end if;
   if v_reason is not null then
     return jsonb_strip_nulls(jsonb_build_object('ok', false, 'error', split_part(v_reason, ':', 1), 'station_index', nullif(split_part(v_reason, ':', 2), '')::integer));
   end if;
 
-  v_card := jsonb_build_object('title', v_title, 'summary', v_summary, 'show_name', coalesce(p_show_name, false),
+  v_card := jsonb_build_object('title', v_title, 'summary', v_summary, 'house', v_look->'house', 'show_name', coalesce(p_show_name, false),
     'library', case when not coalesce(p_library, false) then 'none' when v_admin then 'approved' else 'requested' end);
   if coalesce(p_preview, false) then   -- exactly what a guest would receive; nothing is written
-    return jsonb_build_object('ok', true, 'preview', true, 'slug', v_path.public_slug, 'title', v_title, 'summary', v_summary,
-      'stations', public.fn_research_path_public_steps_v1(v_rev.steps));
+    return jsonb_build_object('ok', true, 'preview', true, 'slug', v_path.public_slug, 'title', v_title, 'summary', v_summary, 'house', v_look->'house',
+      'stations', public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(v_rev.steps)));
   end if;
   -- The same act again changes nothing (an administrator's later decision about the library is kept).
   if v_rev.access_scope = 'public' and (v_rev.representation->'publication') - 'library' = v_card - 'library'
@@ -465,11 +490,12 @@ declare v jsonb;
 begin
   if public.fn_research_path_public_open_v1() then
     select jsonb_build_object('ok', true, 'slug', p.public_slug, 'title', r.representation #> '{publication,title}', 'summary', r.representation #> '{publication,summary}',
+        'house', r.representation #> '{publication,house}',
         'author_name', case when (r.representation #>> '{publication,show_name}')::boolean then (select nullif(btrim(u.display_name), '') from public.users u where u.id = p.created_by_user_id) end,
         'published_at', r.published_at, 'in_library', r.governance_status in ('approved', 'canonical'),
         'forked_from', (select jsonb_build_object('slug', pp.public_slug, 'title', pr.representation #> '{publication,title}')
             from public.research_paths pp join public.research_path_revisions pr on pr.path_id = pp.id and pr.access_scope = 'public' where pp.id = p.parent_path_id),
-        'stations', public.fn_research_path_public_steps_v1(r.steps))
+        'stations', public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(r.steps)))
       into v
       from public.research_paths p join public.research_path_revisions r on r.path_id = p.id and r.access_scope = 'public'
      where p.public_slug = p_slug and p.publication_withheld_at is null
@@ -504,9 +530,9 @@ begin
        order by n limit v_limit offset v_offset
     )
     select (select count(*) from m), (select jsonb_agg(jsonb_strip_nulls(jsonb_build_object(
-        'slug', pg.public_slug, 'title', pg.card->'title', 'summary', pg.card->'summary', 'published_at', pg.published_at, 'station_count', jsonb_array_length(pg.steps),
+        'slug', pg.public_slug, 'title', pg.card->'title', 'summary', pg.card->'summary', 'house', pg.card->'house', 'published_at', pg.published_at, 'station_count', jsonb_array_length(pg.steps),
         'author_name', case when (pg.card->>'show_name')::boolean then (select nullif(btrim(u.display_name), '') from public.users u where u.id = pg.created_by_user_id) end,
-        'first', (public.fn_research_path_public_steps_v1(jsonb_build_array(pg.steps->0))->0) - 'step_index',
+        'first', (public.fn_research_path_public_gate_steps_v1(public.fn_research_path_public_steps_v1(jsonb_build_array(pg.steps->0)))->0) - 'step_index',
         'station_key', case when v_entity is not null then (select s->>'station_key' from jsonb_array_elements(pg.steps) with ordinality as e(s, o)
             where s @> (v_entity->0) order by o limit 1) end)) order by pg.n) from pg)
       into v_total, v_items;
@@ -515,13 +541,14 @@ begin
 end
 $function$;
 
--- 7. A private copy of a published journey, from its start up to one station (default: all of it). It carries only what the public already sees.
+-- 7. A private copy of a published journey, from its start up to one station (default: all of it). It carries only what the public already sees,
+-- without the notes: those are the words of the first writer, and stay with the first journey.
 -- fn_research_path_fork_v1 stays the branch of my own private path.
 create function public.fn_research_path_fork_public_v1(p_slug text, p_station_key text default null, p_fork_key text default null)
 returns jsonb language plpgsql security definer set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$
 declare
   v_uid uuid := auth.uid(); v_key text := nullif(btrim(coalesce(p_fork_key, '')), '');
-  v_src record; v_steps jsonb; v_last integer; v_id uuid;
+  v_src record; v_page jsonb; v_steps jsonb; v_last integer; v_id uuid;
 begin
   if v_uid is null then raise exception 'authentication required' using errcode = '42501'; end if;
   if length(v_key) > 160 then raise exception 'p_fork_key too long' using errcode = '22023'; end if;
@@ -531,21 +558,22 @@ begin
     if found then return public.fn_research_path_resume_v1(v_id) || jsonb_build_object('idempotent_replay', true); end if;
   end if;
   perform 1 from public.research_paths where public_slug = p_slug for share;   -- its owner cannot replace the revision between the two reads
-  v_steps := public.fn_research_path_public_v1(p_slug)->'stations';   -- the same door as every guest: lock, hold and safety rules included
+  v_page := public.fn_research_path_public_v1(p_slug);   -- the same door as every guest: lock, hold and safety rules included
+  v_steps := v_page->'stations';
   if v_steps is null then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   select p.id, r.id as revision_id into v_src from public.research_paths p join public.research_path_revisions r on r.path_id = p.id and r.access_scope = 'public' where p.public_slug = p_slug;
   if not found then return jsonb_build_object('ok', false, 'error', 'not_found'); end if;
   v_last := case when p_station_key is null then jsonb_array_length(v_steps) - 1
     else (select o - 1 from jsonb_array_elements(v_steps) with ordinality as e(s, o) where s->>'station_key' = p_station_key) end;
   if v_last is null then return jsonb_build_object('ok', false, 'error', 'station_not_found'); end if;
-  select jsonb_agg(s order by o) into v_steps from jsonb_array_elements(v_steps) with ordinality as e(s, o) where o - 1 <= v_last;
+  select jsonb_agg(s - 'public_note' order by o) into v_steps from jsonb_array_elements(v_steps) with ordinality as e(s, o) where o - 1 <= v_last;
 
   insert into public.research_paths(created_by_user_id, parent_path_id, branch_point_revision_id, branch_point_step_index, identity_metadata)
   values (v_uid, v_src.id, v_src.revision_id, v_last, jsonb_build_object('root_type', v_steps #> '{0,entity_type}', 'root_ref', v_steps #> '{0,entity_ref}',
     'root_label', v_steps #> '{0,label_key}', 'forked_from_slug', p_slug, 'fork_key', v_key)) returning id into v_id;
   insert into public.research_path_revisions(path_id, revision_no, created_by_user_id, steps, provenance, representation)
   values (v_id, 1, v_uid, v_steps, jsonb_build_object('writer', 'fn_research_path_fork_public_v1', 'forked_from_slug', p_slug, 'fork_key', v_key, 'saved_by_user', true),
-    public.fn_research_path_place_v1(v_steps));
+    public.fn_research_path_place_v1(v_steps) || jsonb_build_object('journey', jsonb_build_object('kind', 'research', 'house', v_page->'house')));
   return public.fn_research_path_resume_v1(v_id) || jsonb_build_object('idempotent_replay', false);
 end
 $function$;
@@ -580,7 +608,7 @@ declare f record;
 begin
   for f in select p.oid::regprocedure as sig, p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in (
       'fn_research_path_life_trace_v1','fn_research_path_public_steps_v1','fn_research_path_publishable_v1','fn_research_path_reused_key_v1','fn_research_path_public_open_v1',
-      'fn_research_path_place_v1','fn_research_path_write_v1','fn_research_path_resolve_request_v1','fn_research_path_unpublish_v1','fn_research_path_owner_detached_v1',
+      'fn_research_path_look_v1','fn_research_path_place_v1','fn_research_path_write_v1','fn_research_path_resolve_request_v1','fn_research_path_unpublish_v1','fn_research_path_owner_detached_v1',
       'fn_research_path_save_revision_v1','fn_research_path_restore_v1','fn_research_path_list_v1','fn_research_path_revisions_v1','fn_research_path_publish_v1',
       'fn_research_path_hide_v1','fn_research_path_moderate_v1','fn_research_path_fork_public_v1','fn_research_path_public_v1','fn_research_path_library_v1') loop
     execute format('revoke all on function %s from public, anon, authenticated, service_role', f.sig);
@@ -604,9 +632,9 @@ grant execute on function public.fn_research_path_publishable_v1(jsonb,jsonb), p
 comment on function public.fn_research_path_save_revision_v1(uuid,jsonb,integer,text,jsonb,jsonb) is
 'My journey, edited (order, content, removal) as a NEW private revision. Needs the revision the editor started from; answers revision_conflict otherwise. Keeps every station_key it receives, gives one only to a station without a key, and never moves a key to another entity.';
 comment on function public.fn_research_path_publish_v1(uuid,integer,text,text,boolean,boolean,boolean) is
-'Explicit publication of one named revision by its owner. p_preview returns the exact public payload without writing. p_library only asks: the library needs an administrator. Refuses any trace of the life journey.';
+'Explicit publication of one named revision by its owner. p_preview returns the exact public payload without writing. p_library only asks: the library needs an administrator. Refuses any trace of the life journey, and a journey marked personal.';
 comment on function public.fn_research_path_public_v1(text) is
-'One published journey by address, for everyone: a closed list of station fields. No user, path or revision ids, no private reason or context.';
+'One published journey by address, for everyone: its style, and a closed list of station fields with the writer''s public note. No user, path or revision ids, no private reason or context.';
 comment on function public.fn_research_path_library_v1(text,integer,integer,text,text,text) is
 'Approved journeys, paged and sorted. With an entity (type + ref): the journeys that pass through it, each with the station to open.';
 notify pgrst, 'reload schema';

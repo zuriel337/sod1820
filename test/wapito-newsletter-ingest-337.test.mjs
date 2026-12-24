@@ -267,11 +267,11 @@ test('ingestWapitoSource honors the poll interval (3 hours) and force', async ()
   assert.equal((await ingestWapitoSource({ sb, src: sb.db.sources[0], nowSec: NOW + 130, force: true, env, fetchImpl: f })).duplicates, 1);
 });
 
-test('a channel that is not designated public stays private (fail-closed default); public display is the only status difference', async () => {
+test('a channel that is not designated public waits for processing (fail-closed default); public display is the only status difference', async () => {
   const sb = fakeSb({ sources: [source({ channel: 'some-other-channel' })] });
   const sum = await runWapitoSources({ sb, nowSec: NOW, env, fetchImpl: okFetch([msg('P1', 'a')]) });
-  assert.equal(sum.ingested, 1); assert.equal(sb.db.updates[0].status, 'private');
-  assert.equal(wapitoRowStatus('reality-code'), 'live'); assert.equal(wapitoRowStatus('anything'), 'private'); assert.equal(wapitoRowStatus(''), 'private'); assert.equal(wapitoRowStatus(undefined), 'private');
+  assert.equal(sum.ingested, 1); assert.equal(sb.db.updates[0].status, 'intake');
+  assert.equal(wapitoRowStatus('reality-code'), 'live'); assert.equal(wapitoRowStatus('anything'), 'intake'); assert.equal(wapitoRowStatus(''), 'intake'); assert.equal(wapitoRowStatus(undefined), 'intake');
   assert.deepEqual([...WAPITO_PUBLIC_CHANNELS], ['reality-code']);
 });
 

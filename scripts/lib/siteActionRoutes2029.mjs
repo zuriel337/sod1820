@@ -56,7 +56,10 @@ export function readActionRoutes(source, pathLists) {
   const routes = [];
   visit(parsed.program, (node, parents) => {
     if (node.type !== 'JSXOpeningElement' || node.name.name !== 'Route') return;
-    const paths = routePaths(attribute(node, 'path'), parents, pathLists);
+    // A Route inside another Route carries on its address; with no element of its own, what it shows and what guards it are the outer one's.
+    const outer = parents.findLast(n => n.type === 'JSXElement' && n.openingElement !== node && n.openingElement.name.name === 'Route')?.openingElement;
+    const own = routePaths(attribute(node, 'path'), parents, pathLists);
+    const paths = outer ? routePaths(attribute(outer, 'path'), parents, pathLists).flatMap(base => own.map(path => base + '/' + path)) : own;
     const guards = [];
     const components = new Set();
     const sources = new Set();
@@ -83,7 +86,7 @@ export function readActionRoutes(source, pathLists) {
         }
       });
     }
-    const element = attribute(node, 'element');
+    const element = attribute(node, 'element') ?? (outer && attribute(outer, 'element'));
     if (!element) throw new Error('Missing element for Route ' + paths.join(', '));
     visit(element, child => {
       if (child.type !== 'JSXOpeningElement') return;

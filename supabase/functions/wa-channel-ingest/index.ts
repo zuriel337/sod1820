@@ -11,7 +11,7 @@ import { giluiYomiQuotedParent, giluiYomiQuotedText, groupReplyPendingAdmission 
 // 2029 media: every NEW public image, video and audio -> media/sod1820/2029/<kind>/YYYY/MM/<asset-id>/original.*, with a
 // stable asset id derived from the message (no overwrite, no second copy on a repeated run); legacy URLs are never moved.
 // Private media keeps submission-inbox semantics. Content type is taken from the bytes and must match the message kind.
-// Public source groups (ZURIEL 11.11.2026): an image or video lands privately like every research-first message; it gets a public copy only
+// Public source groups (ZURIEL 11.11.2026): an image or video lands closed to visitors, waiting for processing like every research-first message; it gets a public copy only
 // after the server proved the sender and approved the writer (waGroupMedia.js; SQL group_source_media_v1).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { waAdmin as waGreen } from "../_shared/waGreen.ts";
@@ -95,8 +95,9 @@ function pickHistory<T>(v: any): { ok: boolean; rows: T[] } {
 // proof recorders admit. ki-la-hamelucha-gematria stood here on main only: never deployed, never admitted by the proof table; adding it
 // is a separate gated change (proof table check + recorders + this set + its intake scope).
 const WORLD_GROUP_CHANNELS = new Set(["torat-haremez", "gilui-yomi", "blaze-888"]);
-function channelStatus(channel: string): "live" | "private" {
-  return STORY_LIVE_CHANNELS.has(channel) ? "live" : "private";
+// "intake" = waiting for processing (graph_privacy_foundation_law v2): read by no visitor, like "private" before it, but not called private.
+function channelStatus(channel: string): "live" | "intake" {
+  return STORY_LIVE_CHANNELS.has(channel) ? "live" : "intake";
 }
 
 function normalizeProviderMediaUrl(raw: string): string {
@@ -304,7 +305,7 @@ async function ingestSource(
     const isImg = mediaKind === "image";
     const isVid = mediaKind === "video";
     const isAud = mediaKind === "audio";
-    // A group reply (#1514 option 2, v7 §44.3/§48) is private from the moment it is ingested: inserted with the intake marker closed,
+    // A group reply (#1514 option 2, v7 §44.3/§48) is closed to visitors from the moment it is ingested ('intake', waiting): inserted with the intake marker closed,
     // proven (identity + quoted parent) in one server call, and never shown on its own by the public group-source reader.
     const groupReply = groupReplyPendingAdmission(m, src.channel);
     const caption = m.caption || m.fileMessageData?.caption || "";
@@ -319,7 +320,7 @@ async function ingestSource(
     const route = waGroupMessageRoute({ worldGroup: WORLD_GROUP_CHANNELS.has(src.channel), outgoing, chatId, typeMessage: typ, mediaKind });
     // Targeted recovery of an EXISTING private group media (opened for the media path by a reviewed backfill file): re-read the bytes
     // only, the private original already exists. Without the opened intake marker the server refuses the proof and nothing changes.
-    // A reply is never recovered into the public media path (#1514 option 2): it stays private until Community admission.
+    // A reply is never recovered into the public media path (#1514 option 2): it stays closed until Community admission.
     const groupBackfill = !!dup && targeted && route.groupMedia && waIsPrivateMediaRef(dup.image_url) && !groupReply;
     const verifiedBackfill = groupBackfill && verifiedRecovery;
     if (verifiedRecovery && !groupBackfill) { trace.push({ msgId, step: "verified-recovery-not-recoverable" }); continue; }
@@ -357,7 +358,7 @@ async function ingestSource(
         dl,
         msgId,
         mediaKind as "image" | "video" | "audio",
-        channelStatus(src.channel) === "private",
+        channelStatus(src.channel) !== "live",
         ts,
         src.channel,
         route.groupMedia ? keep : undefined,

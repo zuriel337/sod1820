@@ -9,6 +9,7 @@ import { worldPreviewMaterialExclusion } from "./worldPreviewMaterialScope.js";
 import { publicPostHref } from "../publicPostUrls.js";
 import { fetchGallerySourceContext, fetchPublicWorldPostSource } from "./entityHubProjection.js";
 import { galleryItemSourceHref2029 } from "./topicSourceContext.js";
+import { publicCreditName } from "../publicIdentity.js";
 
 function publicationExcluded(row) {
   return row.status !== "live" || (row.expires_at && !(Date.parse(row.expires_at) > Date.now()))
@@ -24,7 +25,7 @@ function projectSource(row, groupMedia) {
   // A stored external link is only presented through the same site/link policy as the source body.
   const link = redactGroupText(row.link_url);
   const href = /^https?:\/\/[^\s]+$/.test(link) ? link : null;
-  const attribution = redactGroupText(row.credit || row.speaker || "");
+  const attribution = redactGroupText(publicCreditName(row.credit || row.speaker));
   return {
     state: text || media || href ? "ready" : hasStoredMedia ? "media_unavailable" : "missing_content",
     source: {

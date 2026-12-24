@@ -6,6 +6,7 @@
 // never truth/canonical/publication.
 
 import { canonicalMediaPresentation } from "../presentation/canonicalPresentation.js";
+import { isOwnerName, publicCreditName, publicLabelText } from "../publicIdentity.js";
 
 const OCR_TEXT_CAP = 4000;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -41,7 +42,9 @@ export function normalizeMediaPostSlug(value) {
 // nothing here is pixel inference, face/person identity, or recomputed gematria.
 export function buildStoredInterpretation(ocrMeta) {
   const meta = ocrMeta && typeof ocrMeta === "object" && !Array.isArray(ocrMeta) ? ocrMeta : {};
-  const gematriaNote = clean(meta.gematria_note) || null;
+  // Stored labels name the system, never its owner (publicIdentity.js); the stored row itself is not changed.
+  const label = value => publicLabelText(clean(value)) || null;
+  const gematriaNote = label(meta.gematria_note);
   return {
     state: "stored_source_claim",
     basis: "gallery_images.ocr_meta",
@@ -50,14 +53,14 @@ export function buildStoredInterpretation(ocrMeta) {
     entities: strList(meta.entities),
     scene: clean(meta.scene) || null,
     storedImageKind: clean(meta.image_type) || null,
-    event: clean(meta.event) || null,
+    event: label(meta.event),
     summary: clean(meta.summary) || null,
     mediaKind: clean(meta.media_kind) || null,
     category: clean(meta.category) || null,
     language: clean(meta.language) || null,
     country: clean(meta.country) || null,
     isNews: typeof meta.is_news === "boolean" ? meta.is_news : null,
-    numbersMeaning: strMap(meta.numbers_meaning),
+    numbersMeaning: Object.fromEntries(Object.entries(strMap(meta.numbers_meaning)).map(([number, text]) => [number, publicLabelText(text)])),
     // A stored note that says "verified" is still a claim here: trace proof lives in the engine, not in this row.
     gematriaNote,
     gematriaClaimState: gematriaNote ? "source_claim_not_recomputed_here" : null,
@@ -71,7 +74,7 @@ export function buildMediaProvenance(row) {
     sourceRef: `gallery_images:${row.id}`,
     storedSource: clean(row.source) || null,
     metaSource,
-    author: clean(meta.author) || null,
+    author: publicCreditName(clean(meta.author)) || null,
     publication: clean(meta.publication) || null,
     sourceProvenance: clean(meta.source_provenance) || null,
     postSlug: normalizeMediaPostSlug(meta.post_slug),
@@ -132,7 +135,8 @@ export function buildLegacyPlacement({ row, node = null, gallery = null }) {
     originalName: row?.name ?? null,
     originalCaption: row?.description ?? null,
     originalCredit: {
-      author: originalText(row?.ocr_meta?.author),
+      // Another person's credit stays verbatim; the owner's name is never a public credit (publicIdentity.js).
+      author: isOwnerName(row?.ocr_meta?.author) ? null : originalText(row?.ocr_meta?.author),
       publication: originalText(row?.ocr_meta?.publication),
       source: originalText(row?.source),
     },

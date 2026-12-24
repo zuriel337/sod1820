@@ -6,6 +6,7 @@ import { buildMediaEnvelope, buildStoredInterpretation, dedupeMediaEnvelopes } f
 import { canonicalMediaPresentation, canonicalMediaPublicLabel } from "../presentation/canonicalPresentation.js";
 import { formatGregorianDate } from "./timeline2029.js";
 import { formatUpdateDate } from "./postSourceUpdates2029.js";
+import { publicCreditName, publicPostCredit } from "../publicIdentity.js";
 
 export const TOPIC_SOURCE_LIMIT = 64;
 export const TOPIC_OCCURRENCE_LIMIT = 256;
@@ -415,12 +416,12 @@ function captainSourceEnvelope(topic, post) {
   });
   const provenance = {
     sourceRef, storedSource: `posts:${post.id}`, storedMediaKind: "screenshot",
-    storedMediaKindBasis: "public_post_figure_caption", author: post.author || null,
+    storedMediaKindBasis: "public_post_figure_caption", author: publicCreditName(post.author) || null,
   };
   const postPlacement = {
     postId: post.id, postSlug: post.slug, postHref: publicPostHref(post), regionId: source.regionId,
     originalTitle: post.title, originalCaption: caption,
-    originalCredit: { author: post.author ?? null, authors: post.authors ?? null },
+    originalCredit: publicPostCredit(post),
     publishedAt: post.date || null, modifiedAt: post.modified || null,
     dateBasis: "posts.date_publication_not_event_date",
   };
@@ -509,14 +510,14 @@ export function buildPublicPostImageContext(post, locator) {
     representation: { imageUrl: locator.imageUrl, thumbUrl: locator.imageUrl, fit: "preserve-whole-image" },
     extraction: { text: null, status: null, numbers: [], state: "not_extracted_here" },
     interpretation: buildStoredInterpretation(null) });
-  const provenance = { sourceRef, storedSource: `posts:${post.id}`, author: post.author || null };
+  const provenance = { sourceRef, storedSource: `posts:${post.id}`, author: publicCreditName(post.author) || null };
   const item = dedupeMediaEnvelopes([{ mediaId, intrinsic, provenance, label: locator.label,
     presentation: canonicalMediaPresentation({ ...intrinsic, provenance }),
     imageUrl: locator.imageUrl, thumbUrl: locator.imageUrl, sourceRef,
     access: { scope: "public", basis: "fresh_public_post_exact_html_image" }, dateUse: "provenance_only",
     postPlacement: { postId: post.id, postSlug: post.slug, postHref: publicPostHref(post), originalTitle: post.title, originalCaption,
       originalAlt: image.match(/\balt=["']([^"']*)["']/i)?.[1] ?? null,
-      originalCredit: { author: post.author ?? null, authors: post.authors ?? null },
+      originalCredit: publicPostCredit(post),
       publishedAt: post.date || null, dateBasis: "posts.date_publication_not_event_date",
       regionId: null, imageUrl: locator.imageUrl },
   }], { bySourceObject: true })[0];
