@@ -297,3 +297,13 @@ test("only the falls near the drawn part of the river are painted", () => {
   assert.deepEqual(riverFallsNear2029(falls, 1500, 3000), [falls[1]]);
 });
 
+
+test("the book keeps the choice inside a set, and lands at the top of its own page", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const read = (file) => readFile(new URL(`../src/components/research/${file}`, import.meta.url), "utf8");
+  const [treasury, palace] = await Promise.all(["RealityTreasury2029.jsx", "RealityPalace2029.jsx"].map(read));
+  assert.equal(treasury.match(/מה רואים מתוך הסט/g).length, 1, "one switch, shared by the wall and the book");
+  assert.match(treasury, /within=\{within\}/);
+  assert.match(palace, /\{within\}/);
+  assert.match(treasury, /!place\.doc && filters\.look !== "book"/);
+});

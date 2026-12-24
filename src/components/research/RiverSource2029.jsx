@@ -24,7 +24,7 @@ export function SourcePair({ sets }) {
         <div key={family[0]} className="tr29-spring-one">
           <Flank list={family.slice(1)} />
           <NumberLink2029 className="tr29-source-link" value={family[0]}>
-            <span className="tr29-source-seat" data-river-mouth=""><i className="tr29-crown" aria-hidden="true" /><span className="r29-medal" data-long={family[0] > 999 || undefined}><span dir="ltr">{family[0]}</span></span></span>
+            <span className="tr29-source-seat" data-river-mouth=""><i className="tr29-crown" aria-hidden="true" /><span className="r29-medal" data-long={family[0] > 999 || undefined} data-digits={String(family[0]).length}><span dir="ltr">{family[0]}</span></span></span>
           </NumberLink2029>
         </div>
       ))}

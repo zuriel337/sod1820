@@ -17,6 +17,7 @@ button,a{font:inherit;color:inherit;background:none;border:0;padding:0 10px;min-
 .stops{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 6px;-webkit-mask:linear-gradient(90deg,transparent,#000 22px calc(100% - 22px),transparent);mask:linear-gradient(90deg,transparent,#000 22px calc(100% - 22px),transparent)}
 .stops::-webkit-scrollbar{display:none}
 .stops button{color:var(--soft);font-weight:500;font-size:16px;border-bottom:2px solid transparent}
+.stops button[hidden]{display:none}
 .stops button:first-child{margin-inline-start:auto}.stops button:last-child{margin-inline-end:auto}
 .stops [aria-current]{color:var(--pale);border-color:var(--gold)}
 .tools{display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px;padding:0 6px;border-bottom:1px solid color-mix(in srgb,var(--gold) 40%,transparent)}
@@ -53,19 +54,20 @@ body:not([data-view=both]) h2{display:none}
 // האתר עצמו; בשאר התחנות אלה הדוגמאות המלכותיות של הסשן היוצא, כפי שנבנו. דפי ההסבר (page) אינם תלויים במתגים.
 const NIGHT = "הדוגמה הקודמת נבנתה לערכת הלילה בלבד.";
 const STOPS = {
-  book: ["ספר המציאות", "/reality#look=book", null, "הופכים דף בחצים, בהחלקה או מפס התמונות. תמונה שלמה, ולידה כל מה שכתבת: גימטריות, תאריך, מקור וקרדיט."],
+  book: ["1. הזרם", "/reality#look=book", null, "להחלטה: הספר או האולם? בספר התמונה השלמה עומדת ליד כל מה שכתבת, והופכים דף בחצים או בהחלקה."],
+  river: ["2. הנהרות", "/reality#look=book&family=16&view=river", null, "להחלטה: נהר עם מפל, או הנהר הקיים? המדליונים למעלה עוברים לנהרות המועמדים: 14, לוטו, ו־14 עם 45."],
+  axis: ["3. הטופיקים", "/reality#look=book&view=topic&card=tzir-bavua", null, "להחלטה: האם השער הזה הוא הכיוון לטופיקים? ציר הבבואה הוא הדוגמה. הדף הקיים לא שונה."],
+  world: ["4. העולם", "/world", "prev/map.html", "להחלטה: האם סדר החדרים והכניסות מתאים? כל מדליון, תמונה ומספר נפתחים."],
   links: ["כל מספר נפתח", "/reality#look=book&view=river&nums=36,360&mode=and", null, "לחצו על כל מספר או ביטוי מסומן בקו: נפתחת חלונית המספר הקיימת, ובתחתיתה הכפתור ״חלונית המספר״ עם כל ההמשכים. סגירה או חזרה מחזירות לאותה שורה."],
   combo: ["36 עם 360", "/reality#look=book&view=years&nums=36,360&mode=and", null, "הקלידו כמה מספרים בשדה, בחרו ״לפחות אחד״ או ״כולם באותה תמונה״, והסירו מספר בלחיצה על המדליון שלו."],
   falls: ["נהר ומפל", "/reality#look=book&view=river&nums=36,360&mode=and", null, "אותן שבע תמונות מהאוצר, כסיפור מתמשך. בתחילת כל שנה הנהר נופל במפל, והטקסט עובר מצד לצד."],
   gate: ["מצירוף לטופיק", "/reality#look=book&view=topic&nums=36,360&mode=and", null, "הצירוף כטיוטה של טופיק: מה נכתב בתיאורים, התמונות מאותו מקור, ומה עוד מופיע איתן. שום דבר לא נשמר."],
-  axis: ["ציר הבבואה", "/reality#look=book&view=topic&card=tzir-bavua", null, "הטופיק הקיים, מחובר לאוצר, לנהר, לצירופים ולטופיקים שכנים. דף הטופיק עצמו לא שונה."],
   newest: ["החדש ביותר", "/reality", null, "מה שנוסף אחרון מופיע ראשון, גם מספר חדש בלי נהר ובלי נושא. השוו לחלופה, האולם."],
   chosen: ["הנבחרים", "/reality#important=1", null, "רק תיעודים שקיבלו דירוג מיוחד או צורפו לנושא. הדירוג האוטומטי של תמונה חדשה אינו נחשב בחירה."],
   compare: ["השוואה", "compare.html", null, "הקיר, האולם והספר לפי חמשת הדברים שביקשת להשוות, עם מדידות והמלצה."],
   set: ["14 ו־45, מועמד", "/reality#set=14-45&important=1&view=river", null, "הנבחרים של שני המספרים בנהר אחד. בשורה שמעל הנהר: יחד, 14, 45, או רק תמונות שבהן שניהם."],
   river16: ["נהר 16", "/reality#family=16&view=river", "prev/river.html", "המאושר. גדה אחת לאיורים, מולה תמונות המקור. לחיצה על תמונה פותחת את התיעוד המאושר."],
   home: ["הזרם בדף הבית", "/", null, "החליקו בין התמונות. המספר פותח את חלונית המספר, הקישור למעלה עובר לזרם המלא.", "#arrivals"],
-  world: ["העולם", "/world", "prev/map.html", "גוללים בין החדרים. כל מדליון, תמונה ומספר הם כניסה."],
   river14: ["נהר 14, מועמד", "/reality#family=14&view=river", "prev/river.html", "מועמד לאישור שלך. התיעודים מהיום אחורה, לפי התאריך הרשום בתמונה או בכותרת."],
   lotto: ["לוטו, מועמד", "/reality#topic=lotto&view=river", "prev/river.html", "מועמד לאישור שלך. שמונה־עשר תיעודים."],
   treasury: ["אוצר הגלריות", "/reality#view=years", "prev/treasury.html", "כל השנים. שערי המשפחות והנושאים למעלה, הסינון המלא בכפתור אחד."],
@@ -78,20 +80,23 @@ const STOPS = {
 const HALL_HINT = "האולם: מחליקים בין התמונות, והמדליונים מתחת מובילים לדף המספר, לנהר ולטופיק.";
 const ALT = {
   newest: ["/reality#look=hall", "עכשיו: הקיר", "חלופה: האולם", HALL_HINT], chosen: ["/reality#look=hall&important=1", "עכשיו: הקיר", "חלופה: האולם", HALL_HINT],
-  book: ["/reality#look=hall", "הספר", "האולם", HALL_HINT],
+  book: ["/reality#look=hall", "מומלץ: הספר", "חלופה: האולם", HALL_HINT],
+  river: ["/reality#family=16&view=river", "מומלץ: עם מפל ורישום מלא", "הנהר הקיים", "הנהר הקיים, כפי שאושר למשפחת 16: תמונה ומספר, בלי מפל ובלי הרישום המלא."],
   combo: ["/reality#view=years&nums=36,360&mode=and", "האוצר החדש", "הקיר", "אותו צירוף ואותן תמונות בקיר, בלי הטקסט לצדן."],
   falls: ["/reality#view=river&nums=36,360&mode=and", "הנהר עם המפל", "הנהר הקודם", "אותן תמונות בנהר הקודם, בלי מפל ובלי התיאורים."],
-  axis: ["/topic/tzir-bavua", "כשער", "דף הטופיק היום", "דף הטופיק כפי שהוא באתר, ללא שינוי."],
+  axis: ["/topic/tzir-bavua", "מומלץ: כשער", "דף הטופיק היום", "דף הטופיק כפי שהוא באתר, ללא שינוי."],
 };
+const MAIN = ["book", "river", "axis", "world"]; // ארבע ההחלטות. כל שאר התחנות נשמרות מאחורי "עוד"
 const PAGES = ["compare", "topics"];
 const KEYS = { mode: "sod2029:experience-mode", theme: "sod2029:theme-preset" };
 const state = { stop: "book", view: "now", mode: "royal", theme: "dark", device: "desktop", ...Object.fromEntries(new URLSearchParams(location.hash.slice(1))) };
 const $ = (query) => document.querySelector(query), main = $("main"), stops = $(".stops");
-let live = null;
+let live = null, opened = false;
 for (const [key, [name]] of Object.entries(STOPS)) {
   const button = document.createElement("button"); button.textContent = name; button.dataset.stop = key;
   button.onclick = () => { state.stop = key; draw(); }; stops.append(button);
 }
+const more = document.createElement("button"); more.textContent = "עוד"; more.onclick = () => { opened = !opened; reveal(); }; stops.children[MAIN.length - 1].after(more);
 for (const group of document.querySelectorAll("[data-key]")) group.onclick = ({ target }) => {
   if (!target.dataset.value) return;
   const key = group.dataset.key, here = live?.contentWindow?.location;
@@ -99,6 +104,11 @@ for (const group of document.querySelectorAll("[data-key]")) group.onclick = ({ 
   const place = key !== "view" && !PAGES.includes(state.stop) && here && here.href !== "about:blank" ? here.pathname + here.search + here.hash : null;
   state[key] = target.dataset.value; draw(place);
 };
+function reveal() {
+  const all = opened || !MAIN.includes(state.stop);
+  for (const button of stops.children) if (button.dataset.stop) button.hidden = !all && !MAIN.includes(button.dataset.stop);
+  more.setAttribute("aria-expanded", all); more.textContent = all && MAIN.includes(state.stop) ? "פחות" : "עוד";
+}
 function panel(title, node) {
   const section = document.createElement("section"), name = document.createElement("h2");
   name.textContent = title; section.append(name, node); main.append(section);
@@ -114,7 +124,8 @@ function draw(place) {
   history.replaceState(null, "", "#" + new URLSearchParams(state));
   document.body.dataset.view = state.view; document.body.dataset.device = innerWidth < 900 || page ? "desktop" : state.device;
   $('[data-value="other"]').textContent = alt ? "חלופה" : "קודם";
-  $('[data-value="now"]').textContent = ["book", "links", "combo", "falls", "gate", "axis"].includes(state.stop) ? "החדש" : "עכשיו";
+  $('[data-value="now"]').textContent = alt && MAIN.includes(state.stop) ? "מומלץ" : ["links", "combo", "falls", "gate"].includes(state.stop) ? "החדש" : "עכשיו";
+  reveal();
   for (const button of document.querySelectorAll("[data-key] button")) button.disabled = page;
   for (const button of stops.children) { if (button.dataset.stop === state.stop) { button.setAttribute("aria-current", "true"); button.scrollIntoView({ inline: "center", block: "nearest" }); } else button.removeAttribute("aria-current"); }
   for (const button of document.querySelectorAll("[data-key] button")) button.setAttribute("aria-pressed", state[button.parentNode.dataset.key] === button.dataset.value);

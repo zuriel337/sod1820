@@ -1,6 +1,4 @@
 /* 337 · ספר המציאות באולם המלכותי. שלושה חדרים לאותם תיעודים; כל הצבעים והחומרים הם של האוצר הקיים (.r29, .tr29). */
-.sod29-root:has(.tr29[data-look="book"]) .sod29-page-intro{display:none}
-.tr29[data-look="book"]{margin-top:0}
 .tp29,.tb29{position:relative;min-width:0}
 .tp29-name{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -146,6 +144,8 @@
 .tj29-fall{display:block;flex:none;height:150px}
 .tj29 .tr29-spring{margin-bottom:0}
 .tr29 .tj29 .tr29-spring-one .tr29-source-seat .r29-medal{font-size:36px}
+.tr29 .tj29 .tr29-spring-one .tr29-source-seat .r29-medal[data-digits="3"]{font-size:29px}
+.tr29 .tj29 .tr29-spring-one .tr29-source-seat .r29-medal[data-long]{font-size:23px}
 .tj29 .tr29-spring:has(.tr29-spring-one){margin-bottom:70px}
 .tj29 .tr29-river-year{padding:26px 0 0;position:relative;z-index:1}
 .tj29-station{display:grid;grid-template:"picture picture" auto "text gap" auto/minmax(0,1fr) 92px;gap:12px 6px;margin:46px 0 34px}
@@ -163,6 +163,13 @@
 .tr29 .tt29-crown .r29-medal{--r29-medal:104px;font-size:38px}
 .tr29 .tt29-crown .r29-medal[data-long]{font-size:26px}
 .tr29 .tt29-crown .r29-medal:nth-child(n+3){--r29-medal:72px;align-self:center;font-size:24px}
+.tr29 .tt29-crown .r29-medal[data-long]:nth-child(n+3){font-size:17px}
+@media (max-width:479px){
+  .tr29 .tt29-crown .r29-medal{--r29-medal:88px;font-size:32px}
+  .tr29 .tt29-crown .r29-medal[data-long]{font-size:22px}
+  .tr29 .tt29-crown .r29-medal:nth-child(n+3){--r29-medal:60px;font-size:20px}
+  .tr29 .tt29-crown .r29-medal[data-long]:nth-child(n+3){font-size:14px}
+}
 .tt29-crown h3{margin:14px 0 2px;font:700 clamp(24px,4vw,36px)/1.25 var(--s29-font-ui);color:var(--r29-gold-ink)}
 .tt29-crown p{margin:0;font-size:14px;color:var(--s29-muted)}
 .tt29-findings{max-width:68ch;margin:18px auto 0;font-size:16px;line-height:1.7}
@@ -199,6 +206,8 @@
   .tp29-row:nth-child(even) .tp29-picture{order:1}
   .tj29-fall{height:240px}
   .tr29 .tj29 .tr29-spring-one .tr29-source-seat .r29-medal{font-size:66px}
+  .tr29 .tj29 .tr29-spring-one .tr29-source-seat .r29-medal[data-digits="3"]{font-size:48px}
+  .tr29 .tj29 .tr29-spring-one .tr29-source-seat .r29-medal[data-long]{font-size:37px}
   .tj29 .tr29-spring:has(.tr29-spring-one){margin-bottom:120px}
   .tj29-station,.tj29-station[data-side="b"]{align-items:start;gap:0;margin:64px 0 50px}
   .tj29-station .tp29-picture{position:sticky;top:calc(var(--s29-header-height,64px) + 24px)}

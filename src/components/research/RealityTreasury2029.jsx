@@ -245,8 +245,8 @@ export default function RealityTreasury2029({ page = false }) {
 
   const ready = state.status === "ready";
   useReturnPlace({ active: page, ready, entryKey });
-  // קישור ישיר לבחירה מגיע אל האוצר עצמו, פעם אחת.
-  useEffect(() => { if (ready && arrived.current) { arrived.current = false; if (!place.doc) host.current?.scrollIntoView?.(); } }, [ready]);
+  // קישור ישיר לבחירה מגיע אל האוצר עצמו, פעם אחת. בספר כותרת העמוד מוסתרת, והאוצר כבר בראש המסך.
+  useEffect(() => { if (ready && arrived.current) { arrived.current = false; if (!place.doc && filters.look !== "book") host.current?.scrollIntoView?.(); } }, [ready]);
   // חזרה אל תיעוד בנהר, בקיר או ברשימה: אם המקום המדויק לא שוחזר כבר, התמונה עצמה מובאת למסך.
   useEffect(() => {
     if (!ready || back.current || !landed.current || place.doc) return undefined;
@@ -352,12 +352,18 @@ export default function RealityTreasury2029({ page = false }) {
     </footer>
   );
 
+  const within = inSet.length > 0 && (
+    <div className="tr29-views tr29-set" role="group" aria-label="מה רואים מתוך הסט">
+      {inSet.map(({ name, patch, count, on }) => <button key={name} type="button" aria-pressed={on} onClick={() => change(patch)}>{name}<small>{count}</small></button>)}
+    </div>
+  );
+
   // החלופה השלישית לקבלה: ספר מציאות פתוח באולם, עם שלושה חדרים נפרדים
   if (TREASURY_SHOWS_CANDIDATES_2029 && filters.look === "book") return (
     <section ref={host} className="r29 tr29" id="treasury" data-world-return-pending={state.status === "loading" ? "treasury" : undefined} data-look="book" data-view={inRiver ? "river" : "years"} aria-label="ספר המציאות">
       {status || <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את האולם…</p>}>
         <Palace state={state} filters={filters} chosenFilters={asked} place={place} result={result} count={(patch) => read({ ...patch, mode: patch.mode || "or" }).items.length} topics={topics} title={title} change={change} hrefFor={hrefFor}
-          stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} wall={filters.view === "years" ? years() : null} />
+          stage={stage} openDoc={openDoc} openFilters={() => setFiltering(true)} advanced={advanced} medal={medal} gates={gates} river={river} records={records} within={within} wall={filters.view === "years" ? years() : null} />
       </Suspense>}
       {paths}
       {sheet}
@@ -388,11 +394,7 @@ export default function RealityTreasury2029({ page = false }) {
         {riverView && (inRiver || chosen.length === 1) && <button type="button" className="r29-btn is-quiet tr29-flow" aria-pressed={inRiver} onClick={() => change({ view: inRiver ? null : "river" })}>נהר</button>}
       </div>
 
-      {inSet.length > 0 && (
-        <div className="tr29-views tr29-set" role="group" aria-label="מה רואים מתוך הסט">
-          {inSet.map(({ name, patch, count, on }) => <button key={name} type="button" aria-pressed={on} onClick={() => change(patch)}>{name}<small>{count}</small></button>)}
-        </div>
-      )}
+      {within}
 
       {ready && (card || (!inRiver && !inHall && result.family) || (inRiver && river && !river.approved)) && (
         <p className="tr29-paths">

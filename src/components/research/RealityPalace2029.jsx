@@ -32,7 +32,7 @@ function Rows({ items, family, sets, stage }) {
   );
 }
 
-export default function RealityPalace2029({ state, filters, chosenFilters, place, result, count, topics, title, change, hrefFor, stage, openDoc, openFilters, advanced, medal, gates, river, records, wall }) {
+export default function RealityPalace2029({ state, filters, chosenFilters, place, result, count, topics, title, change, hrefFor, stage, openDoc, openFilters, advanced, medal, gates, river, records, within, wall }) {
   const view = filters.view === "new" ? "stream" : filters.view === "years" ? "treasury" : filters.view;
   const [draft, setDraft] = useState("");
   const nums = filters.nums, picked = treasuryHasFilter2029(chosenFilters);
@@ -142,6 +142,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
             </div>
             {sheet}
           </div>
+          {within}
           {combined && chosen}
           {openDoc && !items.includes(openDoc) && stage.render(openDoc, null)}
           {!items.length ? empty : <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הנהר…</p>}>

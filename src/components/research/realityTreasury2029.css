@@ -1,7 +1,10 @@
 /* 337 · היכל האוצר. חלל פתוח בלי קופסה: אור ספיר מלמעלה, זהב למדליונים ולמספרים, והתיעודים עצמם שלמים ובלי חיתוך.
    כל הצבעים הם תפקידי הספרייה המלכותית (.r29, royal2029.css), ולכן ההיכל קריא בלילה, ביום ובקלף. */
 .tr29{position:relative;isolation:isolate;margin:20px auto 48px;max-width:1180px;min-height:100vh;color:var(--s29-ink);font-family:var(--s29-font-body);
-  scroll-margin-top:calc(var(--s29-header-height,64px) + 8px)}
+  scroll-margin-top:calc(var(--s29-header-height,64px) + 22px)}
+/* בספר האולם עצמו פותח את העמוד. כאן, ולא עם הספר שנטען אחר כך, כדי שדבר לא יקפוץ */
+.sod29-root:has(.tr29[data-look="book"]) .sod29-page-intro{display:none}
+.tr29[data-look="book"]{margin-top:0}
 .tr29::before{content:"";position:absolute;z-index:-1;inset:-90px -12% auto;height:820px;pointer-events:none;
   background:
     radial-gradient(40% 34% at 50% 6%,color-mix(in srgb,var(--r29-gold) 20%,transparent),transparent 74%),

@@ -208,12 +208,12 @@
 | נושאים | `/topic/<slug>`, `/world?focus=context&node=` | `Topic2029Page.jsx` |
 | זמן | `/#hl29-now`, `/timeline` | `TimeWindow2029.jsx`, `timeDiscoveries2029.js` |
 | קהילה | `/community`, `/community/chat` | `Community2029Page.jsx`, `getTopCollective` |
-| מספרים וצפנים | `/number/N`, `/codes`, `/code` | `GemOperand2029.jsx` אל `shell.openNumber`. ההמשך מהחלונית: `ResearchActions2029.jsx` (דף המספר, קשרים בעולם, שמירה, למחקר, הצמדה) |
+| מספרים וצפנים | `/number/N`, `/codes`, `/code` | `GemOperand2029.jsx` אל `shell.openNumber`. ההמשך בתחתית חלונית המספר (`NumberDrawer2029.jsx`): עולם, השווה, רזיאל, דף מלא, ומעליהם שמירה, למחקר והצמדה (`ResearchActions2029.jsx`). המחשבון עצמו נשאר לחישוב בלבד |
 | מסעות | `/world?view=explore&kind=spatial`, עדשת 878 בדף המספר | `researchPathRuntime.js`, ללא שינוי |
 
 ## מסעות ליד מספר
 
-- לחיצה על מספר פותחת תמיד את החלונית. המשך למסעות נכנס באותה שורת פעולות של החלונית (`next` ב־`ResearchActions2029.jsx`), בלי שורה או חלונית נוספת.
+- לחיצה על מספר פותחת תמיד את החלונית. המשך למסעות נכנס לשורת הפעולות שבתחתית חלונית המספר, במקום הקיים `onOpenJourney` של `NumberCore2029.jsx`, בלי שורה או חלונית נוספת.
 - סמל מצפן קטן מותר ליד מספר רק כשיש לו מסע רלוונטי, מאושר ומפורסם. אין שני כפתורים ליד כל גימטריה.
 - ב־24.12.2026 יש ארבעה מסעות ואף גרסה לא פורסמה, ואין קורא ציבורי. לכן לא מוצג דבר. הקורא והכתובת `/journeys` שייכים לחבילה 14.
 
