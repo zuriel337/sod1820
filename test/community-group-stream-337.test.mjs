@@ -1,19 +1,22 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {groupRowToWorldUpdate} from "../src/lib/research/worldGroupSource.js";
+
 import {worldChannelOccurrenceHref} from "../src/lib/research/worldContributorSourceLocator.js";
 import {REALITY, realityItem, sourceReturnHref, readCommunityOccurrence, loadStreamPage, streamWindow, GROUP_REVIEW_ENTRY,groupReviewLocation,groupRowEligible,groupCursor,groupFocus,selectGroupRows} from "../src/lib/community/communityGroupStream2029.js";
+import {communityStreamHref} from "../src/lib/community/communityStreamLocation2029.js";
+import {groupRowToWorldUpdate} from "../src/lib/research/worldGroupSource.js";
 const id="00000000-0000-4000-8000-000000000001";
 const next="00000000-0000-4000-8000-000000000002";
 const at="2026-11-24T18:52:39.000Z";
 const row=(fields={})=>groupRowToWorldUpdate({id,body:"מספר 776",created_at:at,group_channel:"torat-haremez",
   contributor_slug:"shimon-haimov",contributor_name:"כותב לדוגמה",group_proof:true,proof_basis:"verified_phone_unique",...fields});
 
-test("Community uses public projections only, with the Torat HaRemez writer and send-time boundary",()=>{
+test("Community uses public projections only; every writer and date of a public source group belongs to it",()=>{
   assert.equal(groupRowEligible(row()),true);
-  for (const invalid of [null,row({group_proof:false}),row({proof_basis:"unknown"}),row({group_channel:"reality-code"}),
-    row({created_at:"2026-11-24T18:52:38Z"}),row({contributor_slug:"tzvi-opoc"}),row({group_channel:null}),
+  for (const invalid of [null,row({group_proof:false}),row({proof_basis:"unknown"}),row({group_channel:"reality-code"}),row({group_channel:null}),
     row({media_kind:"image",media_url:"https://example.org/private"}),{...row(),publicState:"private"}]) assert.equal(groupRowEligible(invalid),false);
+  assert.equal(groupRowEligible(row({created_at:"2026-11-24T18:52:38Z"})),true);
+  assert.equal(groupRowEligible(row({contributor_slug:"tzvi-opoc"})),true);
   assert.equal(groupRowEligible(row({group_channel:"gilui-yomi",contributor_slug:"yaniv-levi"})),true);
   assert.equal(groupRowEligible(row({group_channel:"ki-la-hamelucha-gematria",contributor_slug:"tzvi-opoc"})),true);
 });
@@ -107,6 +110,8 @@ function reader(pages, groups=[], mail=[]) {
   const calls=[];
   return {calls, rpc:async (name,args)=>{
     if (name==="community_mail_arrivals_v1") { calls.mailArgs=[...(calls.mailArgs||[]),args]; return {data:mail.shift() || []}; }
+    // Until the community reader is applied in the database, PostgREST answers PGRST202 and the World reader serves alone.
+    if (name==="community_group_source_arrivals_v1") return {error:{code:"PGRST202"},status:404};
     assert.equal(name,"world_group_source_arrivals_v2");
     return {data:groups.shift() || []};
   },from(table) {
@@ -272,4 +277,33 @@ test("reply context is a pure view-model: parent excerpt when loaded, thread fac
   assert.deepEqual(replyContext(reply,new Map()),{parentRef:"inbound_emails:1",creator:null,excerpt:null});
   assert.equal(replyContext({sourceKind:"group_message"},new Map()),null);
   assert.equal(replyContext({sourceKind:"mail_message"},new Map()),null);
+});
+
+test("every proven group message enters the community stream, unverified writers without a name; World and Now do not",async()=>{
+  const row={id,group_proof:true,proof_basis:"unverified",group_channel:"torat-haremez",contributor_slug:null,contributor_name:null,
+    body:"787",created_at:"2026-12-22T19:48:52+00:00",world_feed:false};
+  assert.equal(groupRowToWorldUpdate(row),null);
+  assert.equal(groupRowToWorldUpdate({...row,world_feed:true},{community:true}),null);
+  assert.equal(groupRowToWorldUpdate({...row,group_proof:false},{community:true}),null);
+  assert.equal(groupRowToWorldUpdate({...row,proof_basis:"guessed"},{community:true}),null);
+  const item=groupRowToWorldUpdate(row,{community:true});
+  assert.equal(groupRowEligible(item),true);
+  assert.equal(item.creatorHref,null);
+  assert.equal(item.creator,"כותב בקבוצה · זהות לא מאומתת");
+  const calls=[];
+  const client={rpc:async name=>{calls.push(name);return name==="community_group_source_arrivals_v1" ? {data:[row]} : {data:[]};},
+    from(){return {select(){return this},eq(){return this},in(){return this},or(){return this},order(){return this},limit(){return {data:[]}}};}};
+  const page=await loadStreamPage(client,{});
+  assert.deepEqual(page.groups.rows.map(r=>r.sourceRef),["channel_updates:"+id]);
+  assert.equal(calls.includes("world_group_source_arrivals_v2"),false);
+});
+
+test("a Now row opens in the community only when the stream holds it",()=>{
+  const at="2026-12-22T19:48:52.000Z", stamp=Date.parse(at), base={sourceRef:"channel_updates:"+id,arrivalAt:at};
+  assert.equal(communityStreamHref({...base,sourceKind:"channel_update",channel:REALITY}),"/community/chat#groups/reality-code/"+id+"/"+stamp);
+  assert.equal(communityStreamHref({...base,sourceKind:"channel_update",channel:REALITY,href:"/post/1"}),null);
+  assert.equal(communityStreamHref({...base,sourceKind:"channel_update",channel:"gilui-yomi"}),null);
+  assert.equal(communityStreamHref({...base,sourceKind:"group_message",sourceGroup:{key:"gilui-yomi"}}),"/community/chat#groups/"+id+"/"+stamp);
+  assert.equal(communityStreamHref({...base,sourceKind:"group_message",sourceGroup:{key:"torat-haremez"},creatorSlug:"tzvi-opoc"}),"/community/chat#groups/"+id+"/"+stamp);
+  assert.equal(communityStreamHref({sourceKind:"group_message"}),null);
 });

@@ -33,7 +33,8 @@ test("one exact public occurrence across group and writer, no inheritance throug
     assert.equal(catalogSubject({...catalog,...change}),null);
   }
   assert.equal(sourceSubject({...group,publicState:"private"}),null);
-  assert.equal(sourceSubject({...group,sourceGroup:{key:"torat-haremez"},creatorSlug:"unreviewed"}),null);
+  assert.equal(sourceSubject({...group,sourceGroup:{key:"torat-haremez"},creatorSlug:"unreviewed"}).id,id(1)); // every group message is community material (ZURIEL 23.12.2026)
+  assert.equal(sourceSubject({...group,sourceGroup:{key:"unknown-group"}}),null);
   const channel=realityItem({id:id(1),status:"live",group_source_intake_public:false,page_only:false,channel:"reality-code",text:"דוגמה",created_at:at});
   assert.equal(sourceSubject(channel).id,id(1));
   assert.equal(sourceSubject({...channel,expiresAt:at}),null);
