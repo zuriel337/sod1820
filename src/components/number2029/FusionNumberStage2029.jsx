@@ -193,7 +193,7 @@ function comparisonRows(model,choice,selected,amount,expression,keyName,expressi
 }
 
 // Only the owner pack supplies the preserved aggregates. Public bundles have no embedded counts.
-function NumberPulse({root,total,projection,pulse,onLife,status,statistics,anchorRows,history}){
+function NumberPulse({root,total,projection,pulse,onLife,status,statistics,gauge,anchorRows,history}){
  const [open,toggle]=useState(false)
  const record=history?.ledger?.[root]
  const stamp=history?.ts?new Date(history.ts):null
@@ -222,6 +222,7 @@ function NumberPulse({root,total,projection,pulse,onLife,status,statistics,ancho
     {status==='ready'&&pulse.sourceCount>0&&<span><b>{fmt(pulse.sourceCount)}</b> {pulse.sourceCount===1?'מקור':'מקורות'}</span>}
     <Link data-number-researchers={researchers||undefined} title={researchers?'שמרו, תרמו או פרסמו צופן סביב המספר, גם על ביטוי שווה':undefined} to={'/world?view=number-material&kind=people&number='+root}>{researchers?<><b>{fmt(researchers)}</b> </>:null}חוקרים ←</Link>
    </div>
+   {gauge}
    <div id="rf-pulse-info" hidden={!open}>
     <strong>דופק המספר {fmt(root)}</strong>
     {known&&<small>תמונת מצב היסטורית · עד {dated}</small>}
@@ -780,7 +781,7 @@ export default function FusionNumberStage(props){
    <div className="rf-emblem"><FusionDial number={root}/><h1 style={{'--digits':String(root).length}}>{root}</h1></div>
    <div className="rf-line"><button className="rf-bio-link" aria-label={'מהות וחתימות · '+(text||fmt(root))} onClick={()=>goSection('rf-biography')}><strong>{text||fmt(root)}</strong> <small>✧ מהות</small></button><button className="rf-gate" onClick={onWorld}>◉ כניסה לעולם ←</button></div>
    {props.focusRibbon}
-   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
+   <NumberPulse {...{root,projection,status,anchorRows}} statistics={props.statistics} gauge={props.gauge} history={historyData} total={props.total||expressions.length} pulse={props.pulse} onLife={props.onLife}/>
   </div>
   <aside ref={ai} id="rf-ai" className={'rf-intelligence'+(aiOpen?' opened':'')}>
    <button className="rf-ai-header" aria-expanded={aiOpen} onClick={()=>openAi(!aiOpen)}><RazielSeal/><span>ניתוח בינה מלאכותית · רזיאל<small>{analysisLabel}</small></span><b aria-hidden="true">{aiOpen?'−':'＋'}</b></button>

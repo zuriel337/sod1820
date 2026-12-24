@@ -11,6 +11,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 // Finding share (ZURIEL 18.11.2026): a small button inside this (already lazy) page; the share actions load when the sheet opens.
 import FindingShare2029 from "../components/experience2029/FindingShare2029.jsx";
 import SectionPulseSlot2029 from "../components/experience2029/SectionPulseSlot2029.jsx";
+import RoyalGaugeSlot2029 from "../components/gauges2029/RoyalGaugeSlot2029.jsx";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import Sod2029Shell, { FrameState, use2029Shell } from "../components/experience2029/Sod2029Shell.jsx";
 import { useResearch } from "../lib/research/ResearchProvider.jsx";
@@ -1377,6 +1378,7 @@ function NumberPageBody({ resolvedAddress = null }) {
   const materialStatus = state.root !== root || state.readerIdentity !== readerIdentity || state.loading
     ? "loading" : state.error || !data ? "failed" : "ready";
   const numberStats = <SectionPulseSlot2029 inline section="number" value={root} />;
+  const numberGauge = <RoyalGaugeSlot2029 inline screen="number" value={root} />;
   const focused = focusExplicit && focusExpression;
   const sourceOnly = ROYAL_SHELL_PREVIEW && !focused && target?.href && !arrivedFromCalculator
     && target.href !== location.pathname + location.search && location.state?.sodEntryArrival === "internal";
@@ -1452,7 +1454,7 @@ function NumberPageBody({ resolvedAddress = null }) {
         </nav>}
         {!ROYAL_SHELL_PREVIEW && <div className="sod29-actions"><FindingShare2029 kind="number" label="שתף את הדף" prominent number={root}
           url={Number.isSafeInteger(root) ? `https://sod1820.co.il/number/${root}` : null} sourceSurface="number-page-2029" /><PersonalSaveButton2029 entity={{...(activeExpression&&!/^\d+$/.test(activeExpression)?entityFromPhrase(activeExpression,traceNumber(selectedMethodProfile?.computedValue)??root):entityFromNumber(root)),link:location.pathname+location.search+location.hash,metadata:{method:selectedMethodKey||"רגיל",value:traceNumber(selectedMethodProfile?.computedValue)??root}}}/></div>}
-        {!ROYAL_SHELL_PREVIEW && numberStats}
+        {!ROYAL_SHELL_PREVIEW && <>{numberGauge}{numberStats}</>}
       </div>
       {ROYAL_SHELL_PREVIEW && <ResearchActions2029
         key={currentNumberHref} root={root} expression={focusExpression}
@@ -1462,7 +1464,7 @@ function NumberPageBody({ resolvedAddress = null }) {
       <NumberCore2029 key={ROYAL_SHELL_PREVIEW ? returnKey : undefined}
         fusion={ROYAL_SHELL_PREVIEW ? {
           expression: activeExpression, timeline, stageFamilies, families, methodKeyOf: methodKey, phraseOf,
-          statistics: numberStats,
+          statistics: numberStats, gauge: numberGauge,
           profile: {
             anchor: anchorRow, catalog: curationState.catalog,
             signatures: Array.isArray(data?.signatures) ? data.signatures : [],
