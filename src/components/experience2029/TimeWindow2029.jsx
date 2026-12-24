@@ -19,6 +19,8 @@ function Face({ item }) {
 function Inside({ item, onGo }) {
   const marks = [item.addition && "תוספת", item.reading && "הקשר פרשני", item.day].filter(Boolean);
   return <div className="tw29-inside">
+    {item.picture && <figure className="tw29-record"><img src={item.picture.src} alt={item.picture.alt} width={item.picture.width} height={item.picture.height} loading="lazy" decoding="async" />
+      <figcaption>{item.picture.hint}<small>{item.picture.caption}. <a href={item.picture.href} target="_blank" rel="noreferrer noopener">{item.picture.credit}</a></small></figcaption></figure>}
     {marks.length > 0 && <p className="tw29-add">{marks.join(" · ")}</p>}
     <p className="tw29-why">{item.why}</p>
     {item.verse && <blockquote className="tw29-verse">{item.verse}</blockquote>}
@@ -62,7 +64,9 @@ export default function TimeWindow2029({ items = TIME_DISCOVERIES }) {
     <p className="tw29-lead"><strong>הבורא מדבר דרך הזמן</strong><span>{YEAR_ANCHORS.join("   ")}</span></p>
     <article className="tw29-stage" aria-live="off" key={item.id}>
       <details onToggle={event => setEntered(event.currentTarget.open)}>
-        <summary><span className="tw29-value" dir="ltr">{item.value}</span><Face item={item} /></summary>
+        <summary className={item.picture ? "is-pictured" : undefined}>
+          {item.picture && <img className="tw29-picture" src={item.picture.small} alt={item.picture.alt} width={item.picture.width} height={item.picture.height} decoding="async" />}
+          <span><span className="tw29-value" dir="ltr">{item.value}</span><Face item={item} /></span></summary>
         <Inside item={item} onGo={() => keep({})} />
       </details>
     </article>

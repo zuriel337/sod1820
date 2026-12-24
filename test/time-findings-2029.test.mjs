@@ -43,3 +43,10 @@ test("one window, one reader: no store and no second list", () => {
   assert.doesNotMatch(host + read("lib/research/timeFindings2029.js"), /\.(insert|update|upsert|delete|rpc)\(|localStorage|sessionStorage/);
   assert.doesNotMatch(read("components/research/WorldRealm2029.jsx"), /תשפ״ז|787/);
 });
+
+test("the draw's picture is part of the hint: the one public file, whole, and its reading is what the engine gives", () => {
+  const { picture } = TIME_DISCOVERIES.find((x) => x.id === "zman-geulatenu"), regular = engine.METHODS.find((m) => m.key === "רגיל").fn;
+  assert.match(picture.src, /\/object\/public\/media\//); assert.match(picture.small, /_thumb/); assert.ok(picture.width && picture.height && picture.alt && picture.credit);
+  assert.deepEqual([regular("תשפז"), regular("גמר"), regular("שקר")], [787, 243, 600]);
+  assert.match(read("components/experience2029/TimeWindow2029.jsx"), /tw29-picture/); assert.doesNotMatch(read("components/experience2029/timeWindow2029.css"), /object-fit:\s*cover/);
+});

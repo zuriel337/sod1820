@@ -15,10 +15,18 @@ export const YAAKOV_HREF = "/community/chat#groups/808af881-ea80-4be6-9c6a-c4323
 
 export const YEAR_ANCHORS = Object.freeze(yearAnchors2029()); // נגזר מהלוח, בלי עדכון שנתי
 
+/** The documentation picture of the draw, part of the hint itself (ZURIEL 24.12.2026): the picture the owner published with this hint in the public
+ *  channel אור הגאולה on 23.12.2026 (channel_updates 58730c71). The one public file, by its address; no copy. The facts are the ones read in it. */
+const DRAW_787_FILE = "https://linswmnnkjxvweumprav.supabase.co/storage/v1/object/public/media/";
+export const DRAW_787_PICTURE = Object.freeze({ src: `${DRAW_787_FILE}sod1820/2029/image/2026/12/273f27e4-7e53-5f11-99d4-0173d6497229/original.jpg`,
+  small: `${DRAW_787_FILE}_thumb/c/58730c71-60ed-4cb6-8531-58cd8461bbc8.jpg`, width: 480, height: 501, alt: "תוצאות הגרלת 123: 7 8 7, סך הפרסים 243,600",
+  caption: "הגרלת 123, מספר 8507, 22.12.2026 בשעה 18:00", credit: "צילום מסך מאתר מפעל הפיס", href: "https://www.pais.co.il/123/",
+  hint: "787 = תשפ״ז. סך הפרסים 243,600: גמר = 243, שקר = 600. מאת יעקב בן" });
+
 /** Order: the newest time link first. `verse` is shown whole under the phrase; `reading` marks an interpretive context. */
 export const TIME_DISCOVERIES = Object.freeze([
   Object.freeze({ id: "zman-geulatenu", phrase: "זמן גאולתנו", value: 2212, method: "משולש", date: "2026-12-22",
-    why: "היום שבו נכתבה ההודעה בגילוי היומי", day: "22.12", addition: true, href: YAAKOV_HREF, source: "להודעה בקהילה" }),
+    why: "היום שבו נכתבה ההודעה בגילוי היומי", day: "22.12", addition: true, href: YAAKOV_HREF, source: "להודעה בקהילה", picture: DRAW_787_PICTURE }),
   Object.freeze({ id: "hishbati", phrase: "השבעתי", value: 787, method: "רגיל", date: "2026-09-24",
     why: "787 = תשפ״ז. הגר״א רמז במילה ״השבעתי״ לשנה הזאת", reading: true,
     verse: "״השבעתי אתכם בנות ירושלם בצבאות או באילות השדה אם תעירו ואם תעוררו את האהבה עד שתחפץ״ · שיר השירים ב׳, ז׳",
@@ -42,12 +50,6 @@ export const SOURCE_ADDITIONS = Object.freeze({
   [YAAKOV_SOURCE_REF]: Object.freeze({ phrase: "זמן גאולתנו", method: "משולש", value: 2212, day: "22.12",
     letters: Object.freeze([["ז", 28], ["מ", 145], ["ן", 195], null, ["ג", 6], ["א", 1], ["ו", 21], ["ל", 105], ["ת", 1495], ["נ", 195], ["ו", 21]]) }),
 });
-
-/** The documentation picture of the draw: one picture for every surface. It is not kept in the repository; the media address is given at
- *  build time, and without it no picture is shown. The facts are the ones read in that picture (official site not reachable from here). */
-const PICTURE_SRC = import.meta.env?.VITE_DRAW_787_PICTURE || "";
-export const DRAW_787_PICTURE = PICTURE_SRC ? Object.freeze({ src: PICTURE_SRC, alt: "7 8 7 · 243,600",
-  caption: "123 · הגרלה 8507 · 22.12.2026 · 18:00", credit: "צילום מסך מאתר מפעל הפיס", href: "https://www.pais.co.il/123/" }) : null;
 
 /** A discovery's own development, station by station. It is not part of family 16 and never mixes with it. */
 export const DISCOVERY_SEQUENCES = Object.freeze([Object.freeze({

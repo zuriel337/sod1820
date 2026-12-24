@@ -51,7 +51,7 @@ function Station({ station, sequence }) {
   return <li className={`seq29-station is-${station.kind}`}>
     <details>
       {station.kind === "record"
-        ? <summary><img className="seq29-picture" src={picture.src} alt={picture.alt} loading="lazy" /></summary>
+        ? <summary><img className="seq29-picture" src={picture.small} alt={picture.alt} width={picture.width} height={picture.height} loading="lazy" /></summary>
         : <summary aria-label={named(station, addition)}>{face(station, addition)}</summary>}
       <div className="seq29-inside">
         {station.kind === "record" ? <>

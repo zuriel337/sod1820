@@ -6,6 +6,17 @@
 .tw29-stage { display: grid; justify-items: center; align-content: center; min-height: 250px; animation: tw29-in .45s ease both; }
 .tw29-value { display: block; margin: 0; font-size: clamp(64px, 17vw, 120px); line-height: 1; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .tw29-stage .tw29-value { color: var(--tw29-gold); text-shadow: 0 0 28px color-mix(in srgb, var(--tw29-gold) 35%, transparent); }
+/* The picture is part of the hint: whole, beside its number, inside the stage's own height, so a change of discovery never moves the page. */
+.tw29 summary.is-pictured { display: flex; justify-content: center; align-items: center; gap: clamp(14px, 4vw, 40px); }
+.tw29 summary.is-pictured .tw29-value { font-size: clamp(50px, 14.4vw, 112px); }
+.tw29-picture, .tw29-record img { height: auto; box-shadow: 0 0 0 2px var(--tw29-gold), 0 14px 34px -12px color-mix(in srgb, black 60%, transparent), 0 0 40px color-mix(in srgb, var(--tw29-gold) 22%, transparent); }
+.tw29-picture { width: clamp(138px, 38vw, 226px); }
+.tw29-stage details[open] .tw29-picture { display: none; } /* opened: the same picture, once, large and centred */
+.tw29-record { width: min(420px, 86vw); max-width: 100%; margin: 18px auto 6px; }
+.tw29-record img { display: block; width: 100%; }
+.tw29-record figcaption { margin-top: 12px; font-size: 16px; line-height: 1.6; }
+.tw29-record small { display: block; font-size: 13px; opacity: .85; }
+.tw29-record a { color: var(--tw29-gold); }
 .tw29-phrase { margin: 6px 0 0; font-size: clamp(22px, 5.6vw, 30px); line-height: 1.3; font-weight: 700; }
 .tw29-method { font-size: 13px; font-weight: 400; color: var(--tw29-gold); margin-inline-start: 6px; }
 .tw29-add { font-size: 13px; margin: 8px 0 0; color: var(--tw29-gold); }
