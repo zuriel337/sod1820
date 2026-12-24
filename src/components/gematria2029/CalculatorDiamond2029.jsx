@@ -12,6 +12,8 @@ import {SectionCrossings} from './RoyalProduct2029.jsx'
 import CalculatorRoyalFront2029 from './CalculatorRoyalFront2029.jsx'
 import CalculatorEqualsPreview2029 from './CalculatorEqualsPreview2029.jsx'
 import './calculatorSquares337.css'
+import CalculatorHallRow337 from './CalculatorHallRow337.jsx'
+import SectionPulseSlot2029 from '../experience2029/SectionPulseSlot2029.jsx'
 
 
 const fmt=n=>Number(n).toLocaleString('en-US')
@@ -373,6 +375,9 @@ export default function CalculatorDiamond2029({row,methods,families,quick,select
  <div className="calcInner">
  {quick?<button className="r29-btn goFull337" onClick={()=>changeMode(snapshot())}>מחשבון מלא</button>:<>
  <CalculatorRoyalFront2029 onDrawer={()=>changeMode(snapshot())} numberLabel="דף המספר" onNumber={ready?()=>open():undefined}/>
+ {/* ZURIEL 24.12.2026: the calculator's statistics and the Hall's tools at the head */}
+ <div className="calcStats337"><SectionPulseSlot2029 section="calculator"/></div>
+ <CalculatorHallRow337/>
  {words}</>}
  {state.prior&&<button className="r29-btn" onClick={()=>undo(state.prior)}>↶ חזרה לחתך · {state.prior.t}</button>}
  {state.fromMethod&&!state.wide&&<button className="backMethod337" onClick={()=>undo(state.fromMethod)}>↶ חזרה לפירוט · {m}</button>}
