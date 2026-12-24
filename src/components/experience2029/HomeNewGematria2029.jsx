@@ -25,10 +25,10 @@ function Finding({ item }) {
   return <li data-new-gematria={item.value} data-state={item.state}>
     <span className="r29-medal" dir="ltr" data-long={item.value > 999 || undefined} data-huge={item.value > 99999 || undefined}><GemValue2029 className="hng29-num" value={item.value} phrase={item.phrase} method={item.method} /></span>
     <div className="hng29-words">
-      <strong><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method} />{item.method !== "רגיל" ? <i> · {item.methodLabel}</i> : null}</strong>
+      <strong><GemExpression2029 phrase={item.phrase} value={item.value} method={item.method} />{item.methodLabel ? <i> · {item.methodLabel}</i> : null}</strong>
       {item.creditName ? <small>מאת {writer ? <Link to={writer}>{item.creditName}</Link> : item.creditName}</small> : null}
       <small>{recordTimeLabel(item.createdAt, "relative")}</small>
-      {item.state ? <small className="hng29-state">{STATE[item.state]}</small> : null}
+      {item.state ? <small className="hng29-state">{STATE[item.state]}{item.methodUnstated ? " · לא נרשמה שיטה" : ""}</small> : null}
     </div>
   </li>;
 }
@@ -47,7 +47,7 @@ export default function HomeNewGematria2029() {
     Promise.all([readDiscoveryFeed(), isAdmin ? readOwnerRegister().catch(() => null) : undefined]).then(([feed, register]) => {
       if (!live) return;
       const listed = newestGematria(feed);
-      setState(register ? { status: "ready", register: "ready", items: ownerGematria(listed.map(item => ({ ...item, state: "public" })), register.rows, register.publishedIds) }
+      setState(register ? { status: "ready", register: "ready", items: ownerGematria(listed, register.rows, register.publishedIds, register.engine) }
         : { status: feed ? "ready" : "failed", register: isAdmin ? "failed" : null, items: listed });
     });
     return () => { live = false; };

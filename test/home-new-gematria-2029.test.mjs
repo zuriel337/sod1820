@@ -1,8 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { newestGematria, ownerGematria } from "../src/lib/research/homeNewGematria2029.js";
+import { newestGematria, ownerGematria, statedMethod } from "../src/lib/research/homeNewGematria2029.js";
 
+import * as engine from "../src/lib/gematria.js";
 const read = path => readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 const row = (value, at, anchor, extra = {}) => ({ value, latest_at: at, is_anchor: anchor, credit_name: "חוקר", credit_slug: "writer", total_count: 1,
   members: [{ id: `${value}`, phrase: `ביטוי ${value}`, value, method: "רגיל", created_at: at }], ...extra });
@@ -21,10 +22,23 @@ test("two gematria of one number and one writer are two lines, each with its cre
 });
 
 test("the owner sees every record that entered, once, with its true state; a rejected one stays out", () => {
-  const listed = newestGematria({ latest_groups: [row(1237, "2026-12-24T17:00:00Z", true)] }).map(item => ({ ...item, state: "public" }));
+  const listed = newestGematria({ latest_groups: [row(1237, "2026-12-24T17:00:00Z", true)] });
   const entered = (id, extra) => ({ id, phrase: id, ragil: 573, source: "חוקר", created_at: "2026-12-24T07:00:00Z", is_verified: false, state: "pending_wa", ...extra });
-  const items = ownerGematria(listed, [entered("1237"), entered("w"), entered("p", { is_verified: true, source: "admin_curated" }), entered("q", { is_verified: true, source: "פוסט 5112" }), entered("r", { state: "rejected_by_admin" })], ["p"]);
+  const items = ownerGematria(listed, [entered("1237"), entered("w"), entered("p", { is_verified: true, source: "admin_curated" }), entered("q", { is_verified: true, source: "פוסט 5112" }), entered("r", { state: "rejected_by_admin" })], ["p"], engine);
   assert.deepEqual(items.map(item => [item.id, item.state, item.creditName]), [["1237", "public", "חוקר"], ["w", "waiting", "חוקר"], ["p", "public", null], ["q", "private", null]]);
+});
+
+test("a gematria is shown by the method it was entered by, never by an assumed regular value", () => {
+  const word = (phrase, notes, all_values, ragil) => ({ id: phrase, phrase, notes, all_values, ragil, created_at: "2026-12-24T07:00:00Z" });
+  const place = word("הנה מקום יהוה", "אינה ראיה מספרית עצמאית: אותן מילים בסדר אחר, אותו ערך, משולש 1237.", [101, 272, 285, 1237], 272);
+  assert.deepEqual(statedMethod(place, engine), { method: "קדמי", methodLabel: "משולש", value: 1237 });
+  const hidden = "רוסיה איראן סין ארהב", value = engine.METHODS.find(item => item.key === "מסתתר").fn(hidden);
+  assert.deepEqual(statedMethod(word(hidden, "מקור: פוסט 5107; שיטת המקור: מסתתר; אימות במנוע הקנוני", [871, value], 871), engine), { method: "מסתתר", methodLabel: "מסתתר", value });
+  assert.deepEqual(statedMethod(word("הפגנת קפלן כביש איילון", "contributor: x. גימטריה רגילה 1237.", [1237], 1237), engine), { method: "רגיל", methodLabel: "רגיל", value: 1237 });
+  assert.equal(statedMethod({ ...place, notes: "משולש 1238." }, engine), null, "a value the engine does not give is not accepted");
+  assert.equal(statedMethod({ ...place, notes: "משולש גדול 1237." }, engine), null, "one method's name inside another is not a match");
+  const [shown] = ownerGematria([], [{ ...place, notes: "" }], [], engine);
+  assert.deepEqual([shown.value, shown.method, shown.methodUnstated], [272, "רגיל", true], "with no stated method the regular value says so");
 });
 
 test("the Home row reuses the one reader and the one Number window, and loads lazily in a held place", () => {
