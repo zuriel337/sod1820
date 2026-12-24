@@ -258,11 +258,15 @@ export function publicationCheck({ title, summary }) {
 const PUBLIC_HREF = /^\/((2029\/)?number|post|topic|world|verse|books?|beit-midrash|gematria|or-geula|findings|timeline|languages|reality|gallery|video|tag|category)(\/[^/\\\s\u0000-\u001f]+)*$/;
 // One picture in the gallery keeps its exact address (gallerySourceHref2029); any other query is cut.
 const GALLERY_HREF = /^\/world\?view=gallery&gallery=[1-9][0-9]{0,8}(&image=([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12})(#gallery-source-\2)?)?$/;
+// One passage of Ahavat Torah keeps its exact address: the part and the passage anchor (p<page> or p<page>-<passage>), as
+// the books session defines it (main cc6b33b52). Both are needed: three passage ids repeat in two parts. The same rule is
+// in the 14a public reading (supabase/proposed/journeys-14a-337/01-journeys.sql), and the two must stay identical.
+const BOOK_PASSAGE_HREF = /^\/book\/ahavat-torah\/[a-z0-9][a-z0-9-]{0,39}#p[0-9]{1,3}(-[A-Za-z0-9_-]{1,40})?$/;
 const SELECTION_KEYS = ["expression", "method", "methodVersion", "resultValue", "focusKind", "crossingPartner"];
 export function publicStation(step, index) {
   const pathOnly = typeof step.href === "string" ? step.href.split("#")[0].split("?")[0] : null;
   const unit = typeof step.href === "string" ? (step.href.match(/\?unit=[A-Za-z0-9][A-Za-z0-9_-]{0,120}(?:#[A-Za-z0-9_-]{1,121})?$/) || [""])[0] : "";
-  const href = typeof step.href === "string" && GALLERY_HREF.test(step.href) ? step.href
+  const href = typeof step.href === "string" && (GALLERY_HREF.test(step.href) || BOOK_PASSAGE_HREF.test(step.href)) ? step.href
     : pathOnly && PUBLIC_HREF.test(pathOnly) && step.href.length <= 1200 && !/\.\.|%2f|%5c/i.test(step.href) ? pathOnly + unit : undefined;
   const selection = step.selection && typeof step.selection === "object"
     ? Object.fromEntries(SELECTION_KEYS.filter((k) => typeof step.selection[k] === "string" || typeof step.selection[k] === "number")

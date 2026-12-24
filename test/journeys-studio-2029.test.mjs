@@ -468,3 +468,15 @@ test("a journey comment is the community's own message; a removed station keeps 
   assert.equal(journeyCommentHref(`${slug}#st-a`, { ok: false, slug }), null);
   assert.equal(journeyCommentHref(`${slug}#st-gone`, journey), `/journeys/${encodeURIComponent(slug)}`, "a removed station points to the journey, not a broken anchor");
 });
+
+test("a station in Ahavat Torah keeps the exact page and passage (books session's address), and nothing looser", async () => {
+  const { publicStation } = await import("../src/lib/journeys2029/journeyModel2029.js");
+  const href = (h) => publicStation({ station_key: "st-b", entity_type: "source", entity_ref: "x", label_key: "x", href: h }, 0).href;
+  assert.equal(href("/book/ahavat-torah/noach#p47-L2"), "/book/ahavat-torah/noach#p47-L2");
+  assert.equal(href("/book/ahavat-torah/migdal-oz#p17"), "/book/ahavat-torah/migdal-oz#p17");
+  assert.equal(href("/book/ahavat-torah/noach#p4777"), "/book/ahavat-torah/noach", "not a passage id: back to the part, as before");
+  assert.equal(href("/book/ahavat-torah/noach#x47"), "/book/ahavat-torah/noach");
+  assert.equal(href("/book/ahavat-torah#p47"), "/book/ahavat-torah", "a passage needs its part");
+  assert.equal(href("/book/other/noach#p47"), "/book/other/noach");
+  assert.equal(href("/book/ahavat-torah/museum?lens=scribe&d=1"), "/book/ahavat-torah/museum", "a lens travels in the locator, not the address");
+});

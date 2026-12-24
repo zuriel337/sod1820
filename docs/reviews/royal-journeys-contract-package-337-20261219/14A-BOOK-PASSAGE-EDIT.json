@@ -1,0 +1,14 @@
+{
+  "status": "PROPOSAL, NOT APPLIED",
+  "owner": "release manager (14a SQL); decision ZURIEL",
+  "why": "A station in Ahavat Torah keeps the exact page and passage. The client filter (src/lib/journeys2029/journeyModel2029.js, BOOK_PASSAGE_HREF) and the 14a public reading must stay identical.",
+  "base": "supabase/proposed/journeys-14a-337/01-journeys.sql",
+  "base_sha256": "87af18930f4a999edcc8ec6c7ab804d2ecb0efeff419d398b31badbe038ff121",
+  "edits": [
+    {
+      "old": "      then e.s->>'href'\n      when split_part(split_part(e.s->>'href', '#', 1), '?', 1)",
+      "new": "      then e.s->>'href'\n      -- One passage of Ahavat Torah keeps its part and passage anchor (books session, main cc6b33b52); identical to the client (journeyModel2029 BOOK_PASSAGE_HREF).\n      when e.s->>'href' ~ '^/book/ahavat-torah/[a-z0-9][a-z0-9-]{0,39}#p[0-9]{1,3}(-[A-Za-z0-9_-]{1,40})?$'\n      then e.s->>'href'\n      when split_part(split_part(e.s->>'href', '#', 1), '?', 1)"
+    }
+  ],
+  "result_sha256": "5ff6bb62281c57091e7f30c8529053fa1c823b3a2e574628c9fbdee5d6abfbe2"
+}
