@@ -1,6 +1,7 @@
 // The ways out of a book. A finding has one identity: its book, its page, its number and its place in the Torah.
 // Everything here is read from relations that already exist; no way is written by hand, and a direction with no relation does not appear.
 // Pure: no database, no clock, no storage. The addresses are the ones the site already answers.
+import { BOOKS } from "../../../src/components/books2029/royal/torahRoom2029.js";
 import { LIBRARY_RELATIONS, LIBRARY_SEEN } from "../../../src/data/royalLibrary2029.js";
 import { calcGem } from "../../../src/lib/gematriaCore.js";
 import { publicPostHref } from "../../../src/lib/publicPostUrls.js";
@@ -34,7 +35,7 @@ export const PLACES = Object.freeze([
   { id: "verse", name: "הפסוק", short: "הפסוק", ask: "איפה זה בתורה?" },
 ]);
 const kindOf = (finding, n, facts) => (facts.book.records.includes(n) ? "registered" : finding.kinds[n] || (finding.parts.includes(n) ? "part" : "calc"));
-const SUBJECT_NUMBER = { limbs: 248, mitzvot: 613, names72: 72, letters: 22, paths: 32, gates: 231 }, BOOK = "ahavat-torah", BOOKS = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים"];
+const SUBJECT_NUMBER = { limbs: 248, mitzvot: 613, names72: 72, letters: 22, paths: 32, gates: 231 }, BOOK = "ahavat-torah";
 const compact = text => String(text).replace(/[^א-ת]/g, "");
 // The turns a reader took, as they stand in the address: the step, and the tie chosen for it.
 export const readTurns = text => Object.fromEntries(String(text || "").split("|").map(t => /^(\d{1,2}):(.{1,120})$/.exec(t)).filter(Boolean).map(m => [m[1], m[2]]));

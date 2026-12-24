@@ -1,7 +1,7 @@
 // Out of the book and into the world, and back to the same line. Every way here comes from ways.js; this page only shows it.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { loadTorahRoom, reference, verseAt } from "../../../src/components/books2029/royal/torahRoom2029.js";
+import { BOOKS, loadTorahRoom, reference, verseAt } from "../../../src/components/books2029/royal/torahRoom2029.js";
 import { LENSES } from "../../../src/components/books2029/royal/museumModel2029.js";
 import { loadRoyalLibrary } from "../../../src/data/royalLibrary2029.js";
 import { detectWebGLSupport } from "../../../src/lib/spatial/gpuCapability.js";
@@ -16,7 +16,7 @@ const ICON = { back: "M9 5L16 12L9 19", next: "M15 5L8 12L15 19", tree: "M12 21V
 const Icon = ({ id }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON[id]} /></svg>, NAME = Object.fromEntries(PLACES.map(p => [p.id, p]));
 const relationOf = item => RELATIONS[item.relation], clean = title => (title.startsWith("sefer-") ? bookOf(title).title : title);
 // With a connection the ties are read from the site itself; without one the page shows the dated copy and says its date.
-const LIVE = import.meta.env.VITE_ROYAL_LIVE ? () => import("../live-client.js") : null, BOOKS = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים"], MOST = 9, FURTHER = 6;
+const LIVE = import.meta.env.VITE_ROYAL_LIVE ? () => import("../live-client.js") : null, MOST = 9, FURTHER = 6;
 const dated = day => day.split("-").reverse().join(".");
 // A way out that lives on the site opens through the preview's "continue on the site" page; `data-key` is where the focus returns.
 const Out = ({ href, id, children, className }) => (href ? <Link className={className} data-key={id} to={href}>{children}</Link> : null);

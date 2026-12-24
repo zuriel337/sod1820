@@ -3,8 +3,9 @@
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { AHAVAT_VOICE_BOOKS, AHAVAT_VOICE_PORTIONS } from "../../../../data/ahavatTorahVoices2029.js";
+import { BOOKS } from "../torahRoom2029.js";
 import { canvasOf, ease, lit, mix, pictureOf, raw, sheet } from "./matter.js";
-const he = n => Number(n).toLocaleString("he-IL"), BOOKS = ["בראשית", "שמות", "ויקרא", "במדבר", "דברים"];
+const he = n => Number(n).toLocaleString("he-IL");
 const tint = (geometry, hex) => { const c = raw(hex), n = geometry.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([c.x, c.y, c.z], i * 3); geometry.setAttribute("aTint", new THREE.BufferAttribute(a, 3)); return geometry; };
 const box = (w, h, d, x, y, z, hex) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), hex);
 const joined = (air, list, more = {}) => new THREE.Mesh(mergeGeometries(list), lit(air, { tinted: true, shine: .2, ...more }));

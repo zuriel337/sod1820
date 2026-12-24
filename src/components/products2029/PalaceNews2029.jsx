@@ -27,8 +27,8 @@ export function PalaceNewsView2029({ products, level = 2 }) {
     {shows("news") && <div className="pn29-part"><S>מה חדש</S>{news.length ? <ol className="pn29-thread">{news.map(item => <li key={`${item.id}-${item.on}-${item.kind}`} data-kind={item.kind}><time dateTime={item.on}>{bilingualDateLabel(item.on)}</time><div><Name item={{ ...item, reachable: true }} as="b" /> <em>{item.kind === "opened" ? "נפתח" : "התחדש"}</em><p>{item.text}</p></div></li>)}</ol> : <p>עדיין אין פתיחה רשומה.</p>}</div>}
     {shows("open") && <div className="pn29-part"><S>פתוח עכשיו</S><ul className="pn29-halls">{halls.map(item => <li key={item.id}><span aria-hidden="true"><NavigationIcon2029 name={item.visual} /></span><div><Name item={item} as="b" /><p>{item.line}</p>
       {(shelves[item.id] || []).some(child => child.open) && <p className="pn29-inside">בפנים: {shelves[item.id].filter(child => child.open).map((child, i) => <React.Fragment key={child.id}>{i ? " · " : ""}<Link to={child.href}>{child.title}</Link></React.Fragment>)}</p>}</div></li>)}</ul></div>}
-    {shows("preparing") && <div className="pn29-part"><S>בהכנה</S>{Object.entries(groups).map(([parent, items]) => <div className="pn29-group" key={parent || "own"}>{parent && <p className="pn29-of">{titleOf(parent)}</p>}
-      <ul>{items.map(item => <li key={item.id}><Name item={item} as="b" /><p>{item.line}</p><ProductProgress2029 state={item} title={item.title} /></li>)}</ul></div>)}</div>}
+    {shows("preparing") && <div className="pn29-part"><S>בהכנה</S><div className="pn29-groups">{Object.entries(groups).map(([parent, items]) => <div className="pn29-group" key={parent || "own"} data-many={items.length > 1 || undefined}>{(parent || items.length === 1) && <p className="pn29-of">{parent ? titleOf(parent) : "בארמון"}</p>}
+      <ul>{items.map(item => <li key={item.id}><Name item={item} as="b" /><p>{item.line}</p><ProductProgress2029 state={item} title={item.title} /></li>)}</ul></div>)}</div></div>}
   </section>;
 }
 
