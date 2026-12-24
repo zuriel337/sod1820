@@ -17,6 +17,6 @@ export default function ContributorRoyalStats2029({ stats }) {
       </p>
       <ul className="pc-mix-key" aria-hidden="true">{mix.map(row => <li key={row.key} data-kind={row.key}>{row.label} <bdi>{Math.round(row.count / total * 100)}%</bdi></li>)}</ul>
     </div> : null}
-    <p className="pc-reason">הספירה היא מתוך החומר הציבורי המשויך לכותב שנטען. שיוך אינו אימות של תוכן.</p>
+    <p className="pc-reason">כל ספירה כאן היא הסכום המלא של החומר הציבורי המשויך לכותב, ומופיעה רק כשהקריאה שלמה. שיוך אינו אימות של תוכן.</p>
   </section>;
 }

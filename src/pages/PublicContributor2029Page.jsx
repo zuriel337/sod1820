@@ -116,7 +116,7 @@ function GeneralContributor2029View({ view, loading = false, error = false, onRe
         })}
       </nav>
       <div className="pc-list-heading"><h2>{sections.find(([key]) => key === context.section)?.[1]}</h2>
-        {context.section !== "community" ? <label className="pc-search">חיפוש בחומרי {view.profile.name}<input type="search" value={rawQuery} maxLength={80} placeholder="מילה, מספר או כותרת"
+        {context.section !== "community" && (query || (stats?.total || 0) + (view.items?.length || 0) > 0) ? <label className="pc-search">חיפוש בחומרי {view.profile.name}<input type="search" value={rawQuery} maxLength={80} placeholder="מילה, מספר או כותרת"
           onChange={(event) => change("q", event.target.value.trim() ? event.target.value : null)} /></label> : null}
         {context.section !== "community" || activityFilter ? <label>מיון <select value={selection.sort} onChange={(event) => change("sort", event.target.value)}>
           <option value="newest">החדש ביותר</option><option value="oldest">הישן ביותר</option>

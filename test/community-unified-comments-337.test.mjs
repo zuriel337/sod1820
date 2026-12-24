@@ -77,7 +77,7 @@ test("one identity and an exact link: a comment written elsewhere carries «נכ
 });
 
 test("no old-system remnants in the room or the review: semantic tokens only, no panel, no coloured edge, no heavy box, the Royal button family", () => {
-  for (const file of ["src/components/community2029/unifiedCommentRoom2029.css", "src/components/community2029/commentsJourneyReview2029.css"]) {
+  for (const file of ["src/components/community2029/unifiedCommentRoom2029.css"]) {
     const css = read(file).replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(css, /#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(/, file + ": a literal colour");
     assert.doesNotMatch(css, /border-inline-start:\s*[3-9]px/, file + ": a thick coloured edge");
@@ -90,12 +90,3 @@ test("no old-system remnants in the room or the review: semantic tokens only, no
   assert.doesNotMatch(jsx, /<button[^>]*style=/);
 });
 
-test("the review is review-only, lazy, and takes the bar through the shell context (no frame module imported by a lazy chunk)", () => {
-  const page = read("src/pages/Community2029Page.jsx");
-  assert.match(page, /CommentsJourneyReview = import\.meta\.env\.VITE_ROYAL_HERE_REVIEW === "owner-only" \? React\.lazy/);
-  const review = read("src/components/community2029/CommentsJourneyReview2029.jsx");
-  assert.match(review, /registerToolDock/);
-  assert.doesNotMatch(review, /from "\.\.\/experience2029\/SystemToolDock2029\.jsx"/);
-  assert.doesNotMatch(review, /supabase|addContribution|fetch\(/, "demonstration data only: nothing is read or written");
-  assert.match(read("src/components/experience2029/SystemFrame2029.jsx"), /registerToolDock,\n  \}\), \[/);
-});

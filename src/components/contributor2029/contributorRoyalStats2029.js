@@ -10,7 +10,8 @@ export function royalStats(view) {
   const counts = known ? MIX.map(([key, label]) => ({ key, label, count: selectContributorItems(view, key, "newest").rows.length })) : [];
   const history = view.discoveries?.availability === "ok" ? view.discoveries.history : null;
   const tiles = [];
-  if (history?.length) tiles.push({ key: "gematria", label: history.length === 1 ? "גימטריה" : "גימטריות", value: history.length, more: view.discoveries.complete !== true });
+  // Only a complete read is a total: a history that is still a window (more exist) is never drawn as the writer's count.
+  if (history?.length && view.discoveries.complete === true) tiles.push({ key: "gematria", label: history.length === 1 ? "גימטריה" : "גימטריות", value: history.length, more: false });
   for (const row of counts) if (row.count > 0) tiles.push({ key: row.key, label: row.label, value: row.count, more: false });
   const media = known ? selectContributorItems(view, "media", "newest").rows.length : 0;
   if (media > 0) tiles.push({ key: "media", label: "מדיה וגלריות", value: media, more: false });

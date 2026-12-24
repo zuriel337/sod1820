@@ -22,7 +22,9 @@ test("a count that is not fully known is left out, never zero or estimated", () 
   assert.deepEqual(royalStats(view({ partial: true })).tiles.map(t => t.key), ["gematria"]);
   assert.deepEqual(royalStats(view({ deferred: true })).mix, []);
   assert.deepEqual(royalStats(view({ opening: true })), { tiles: [], mix: [], total: 0 });
-  assert.equal(royalStats(view({ discoveries: { availability: "ok", complete: false, history: [row("1", 5)] }, partial: true })).tiles[0].more, true);
+  // A discoveries history that is only a window is not a total either: no tile, no "N+".
+  assert.deepEqual(royalStats(view({ discoveries: { availability: "ok", complete: false, history: [row("1", 5)] }, partial: true })).tiles, []);
+  assert.ok(royalStats(view({ discoveries: { availability: "ok", complete: false, history: [row("1", 5)] } })).tiles.every(t => t.key !== "gematria"));
   assert.deepEqual(royalStats(null).tiles, []);
 });
 

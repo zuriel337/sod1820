@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { gematriaMessage, gematriaMessages, GEMATRIA_SHOWN } from "../src/lib/community/communityRoyalTour6Gematria.js";
+import { gematriaMessage, gematriaMessages, GEMATRIA_SHOWN, METHOD_MISSING } from "../src/lib/community/communityRoyalTour6Gematria.js";
 import sample from "../src/lib/community/communityRoyalTour6GematriaSample.json" with { type: "json" };
 
 const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
@@ -58,4 +58,28 @@ test("wiring: the Home row's own reader, the shared controls, one read, nothing 
   assert.doesNotMatch(view, /supabase|fetch\(|\.from\(|localStorage/);
   const css = read("src/components/community2029/communityRoyalTour6.css").split("Gematria a member")[1] + read("src/components/experience2029/gematriaLine2029.css");
   assert.doesNotMatch(css, /#[0-9a-f]{3,8}\b|rgba?\(|hsla?\(/i);
+});
+
+test("a method is shown only when the feed states one: a missing method says so and is never shown as regular", () => {
+  const stated = member(1), missing = member(2, { method: undefined, method_label: undefined }), blank = member(3, { method: "  ", method_label: "" });
+  const out = gematriaMessages({ latest_groups: [group([stated, missing, blank])] });
+  const by = phrase => out.find(m => m.gem.phrase === phrase).gem;
+  assert.equal(by("מילה1").method, "רגיל");
+  for (const phrase of ["מילה2", "מילה3"]) { assert.equal(by(phrase).method, null); assert.equal(by(phrase).methodLabel, METHOD_MISSING); }
+  assert.equal(METHOD_MISSING, "לא נרשמה שיטה");
+  const line = read("src/components/experience2029/GematriaLine2029.jsx");
+  assert.doesNotMatch(line, /"רגיל"/, "the shared line carries no default method");
+  assert.match(line, /לא נרשמה שיטה/);
+  // The same phrase and value with a stated and a missing method are two different discoveries (the method is part of the identity).
+  assert.equal(gematriaMessages({ latest_groups: [group([member(1, { phrase: "אחד" }), member(2, { phrase: "אחד", method: undefined, method_label: undefined })])] }).length, 2);
+});
+
+test("ready for automatic publication: a verified, published gematria of Kandro or Levi arrives as a line with no change here, and an unpublished one does not exist for the stream", () => {
+  const kandro = group([member(1, { phrase: "ממשלת שינוי", value: 1186 })], { value: 1186, credit_name: "יצחק שחר קנדרו", credit_slug: "shachar-kandro" });
+  const levi = group([member(2, { phrase: "ביטוי של לוי", value: 300 })], { value: 300, credit_name: "יניב לוי", credit_slug: "yaniv-levi" });
+  const out = gematriaMessages({ latest_groups: [kandro, levi] });
+  assert.deepEqual(out.map(m => [m.writer, m.slug]).sort(), [["יניב לוי", "yaniv-levi"], ["יצחק שחר קנדרו", "shachar-kandro"]]);
+  // The stream reads only what the public reader returns (published and verified); it has no path to a pending record.
+  const src = read("src/lib/community/communityRoyalTour6Gematria.js");
+  assert.doesNotMatch(src, /from\("gematria_words"\)|\.rpc\(|is_published\s*[:=]|update\(|insert\(/);
 });

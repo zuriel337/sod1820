@@ -9,7 +9,7 @@ export default function WriterDiscoveryFocus2029({ discoveries, name }) {
   const [open, setOpen] = useState(false);
   if (!discoveries || discoveries.availability !== "ok" || !discoveries.history.length) return null;
   const { history, complete } = discoveries, first = history.slice(0, WRITER_DISCOVERIES_SHOWN), rest = history.slice(WRITER_DISCOVERIES_SHOWN);
-  const line = row => <li key={row.id}><GematriaLine2029 value={row.value} phrase={row.phrase} method={row.method} at={row.createdAt} /></li>;
+  const line = row => <li key={row.id}><GematriaLine2029 value={row.value} phrase={row.phrase} method={row.method || null} at={row.createdAt} /></li>;
   return <section className="pc-discoveries" aria-labelledby="pc-discoveries-title">
     <div className="pc-discoveries-head">
       <h2 id="pc-discoveries-title">הגילויים האחרונים</h2>
