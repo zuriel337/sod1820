@@ -1,0 +1,51 @@
+/* Hidden crossings: dot table and thread. Colours come only from the stage tokens (--rf-*) and the method families. */
+#root .sod29-number-page[data-fusion-page] .rf-number {
+  & .nxg { margin: 6px 0 4px; }
+  & .nxg-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+  & .nxg-row { display: grid; grid-template-columns: minmax(104px, 1.7fr) repeat(var(--cols), minmax(44px, 1fr)); align-items: center; min-height: 48px; border-top: 1px solid var(--rf-edge); }
+  & .nxg-row > * { grid-row: 1; }
+  & .nxg-row.is-open { background: color-mix(in srgb, var(--rf-g) 10%, transparent); }
+  & .nxg-head { border-top: 0; align-items: end; }
+  & .nxg-corner { grid-column: 1; padding-bottom: 6px; font-size: 12px; color: var(--rf-muted); }
+  & .nxg-row[data-rank="2"] { --tier: #b794f6; }
+  & .nxg-row[data-rank="3"] { --tier: #6fc3ff; }
+  & .nxg-row[data-rank="4"] { --tier: var(--rf-g); }
+  & .nxg-line { height: 2px; margin-inline: calc(50% / var(--span)); background: linear-gradient(90deg, var(--tier, #b794f6), color-mix(in srgb, var(--tier, #b794f6) 30%, transparent)); pointer-events: none; }
+  & .nxg-dot i { display: block; width: 16px; height: 16px; border-radius: 50%; background: var(--tier, #b794f6); box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px color-mix(in srgb, var(--tier, #b794f6) 60%, var(--fg)); }
+  & .nxg-dot[aria-pressed="true"] i { width: 22px; height: 22px; background: var(--fg); }
+  & .nxg-open { padding: 4px 0 10px; border-bottom: 2px solid var(--rf-g); }
+  & .nxg-thread { position: relative; max-width: 560px; margin: 4px auto 0; direction: ltr; border-radius: 18px; background: radial-gradient(ellipse at center, color-mix(in srgb, #7b5cff 22%, transparent), transparent 70%); }
+  & .nxg-thread svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+  & .nxg-from { stop-color: var(--rf-g); }
+  & .nxg-to { stop-color: #62c6ff; }
+  & .nxg-word { position: absolute; left: 50%; transform: translateX(-50%); min-width: 46%; max-width: 90%; height: 46px; display: flex; align-items: center; justify-content: center; padding: 0 12px; direction: rtl; text-align: center; font-size: 17px; line-height: 1.15; border-radius: 23px; background: var(--bg); color: var(--fg); }
+  & .nxg-top { top: 0; border: 1.5px solid var(--rf-g); }
+  & .nxg-bottom { bottom: 0; border: 1.5px solid #62c6ff; }
+}
+/* The site paints every button on the number page as a filled box; in the table the controls are marks, not boxes. */
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg :is(.nxg-name, .nxg-dot) {
+  min-height: 44px; min-width: 0; width: auto; margin: 0; padding: 2px 4px; border: 0 !important; border-radius: 8px; background: transparent !important; box-shadow: none !important; cursor: pointer;
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name { text-align: right; font-size: 15px; line-height: 1.2; color: var(--fg); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-name[aria-expanded="true"] { color: var(--rf-g); font-weight: 700; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-dot { display: grid; place-items: center; padding: 0; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head button {
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; min-width: 0; width: auto; min-height: 56px; margin: 0; padding: 4px 0;
+  border: 0 !important; border-bottom: 3px solid var(--family) !important; border-radius: 8px 8px 0 0; background: transparent !important; box-shadow: none !important; cursor: pointer; color: var(--fg);
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head button[aria-pressed="true"] { background: color-mix(in srgb, var(--family) 32%, transparent) !important; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head :is(svg) { width: 17px; height: 17px; color: color-mix(in srgb, var(--family) 65%, var(--fg)); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head small { font-size: 11px; line-height: 1.1; text-align: center; color: var(--rf-muted); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-head b { font-size: 14px; color: var(--fg); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-bead {
+  position: absolute; top: 70px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-width: 44px; height: 66px; min-height: 66px; margin: 0; padding: 2px 4px; direction: rtl;
+  border: 1.5px solid var(--family) !important; border-radius: 14px; background: var(--bg) !important; box-shadow: none !important; color: var(--fg); cursor: pointer;
+}
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-bead[aria-pressed="true"] { background: color-mix(in srgb, var(--family) 30%, var(--bg)) !important; box-shadow: 0 0 0 2px var(--rf-g) !important; }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-bead svg { width: 17px; height: 17px; flex: none; color: color-mix(in srgb, var(--family) 60%, var(--fg)); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-bead span { font-size: 12px; line-height: 1.15; text-align: center; color: var(--rf-muted); }
+#root#root .sod29-root .sod29-number-page[data-fusion-page] .rf-number .nxg .nxg-bead b { font-size: 17px; line-height: 1.15; }
+@media (prefers-reduced-motion: no-preference) {
+  .sod29-number-page .nxg-thread path { stroke-dasharray: 700; animation: nxg-draw .5s ease-out both; }
+  @keyframes nxg-draw { from { stroke-dashoffset: 700; } to { stroke-dashoffset: 0; } }
+}

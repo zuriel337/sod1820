@@ -3,6 +3,7 @@ import { analyze } from "../../lib/aiAnalysis.js";
 import { useAuth } from "../../lib/AuthContext.jsx";
 import { buildNumberAiFactPack } from "../../lib/research/numberAiFactPack2029.js";
 import { NUMBER_GUEST_INVITATION } from "../../lib/supabaseApi2029.js";
+import { publishNumberAnalysis } from "./modes/numberAnalysisBridge2029.js";
 
 // AI analysis capability on the Number stage (sibling of Raziel) — NOT a second persona.
 // Zero provider calls on render; every call is an explicit click through the one canonical entry point
@@ -64,11 +65,12 @@ export default function NumberAiAnalysis2029({ projection }) {
   const run = async (mode, again = false) => {
     if (readOnly || busy !== null || !pack.request) return;
     const memoKey = `${mode}|${packKey}`;
-    if (!again && sessionMemo.has(memoKey)) { setResults((r) => ({ ...r, [mode]: sessionMemo.get(memoKey) })); return; }
+    const share = (text) => publishNumberAnalysis(projection?.root, user?.id, { label: MODES[mode].label, text });
+    if (!again && sessionMemo.has(memoKey)) { share(sessionMemo.get(memoKey)); setResults((r) => ({ ...r, [mode]: sessionMemo.get(memoKey) })); return; }
     setBusy(mode); setMiss(null);
     const raw = await analyze({ kind: "number", again, numberReading: { subject: pack.subject, request: pack.request, mode } });
     const out = raw?.ok && typeof raw.analysis === "string" ? raw.analysis : null;
-    if (out) sessionMemo.set(memoKey, out);
+    if (out) { sessionMemo.set(memoKey, out); share(out); }
     if (!alive.current) return;
     setBusy(null);
     // The deep allowance is separate; the regular one is shared by both engines.

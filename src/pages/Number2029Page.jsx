@@ -52,10 +52,17 @@ import { readNumberCut, withNumberCut } from "../lib/research/numberCutAddress20
 import { cipherAnchorNumber } from "../lib/elsSavedMatrix.js";
 import "./number2029.css";
 import { publicLabelText } from "../lib/publicIdentity.js";
+// Number page modes מלכות · מצפה · מסע (ZURIEL 24.12.2026). The journey view and the community room load on demand.
+import NumberModeBar2029 from "../components/number2029/modes/NumberModeBar2029.jsx";
+import { openRazielWithAnalysis } from "../components/number2029/modes/numberAnalysisBridge2029.js";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
 const NumberDeepView2029 = React.lazy(() => import("../components/number2029/NumberDeepView2029.jsx"));
 const NumberLivingWorld2029 = React.lazy(() => import("../components/number2029/NumberLivingWorld2029.jsx"));
+const NumberJourneyView2029 = React.lazy(() => import("../components/number2029/modes/NumberJourneyView2029.jsx"));
+const NumberCommunityRoom2029 = React.lazy(() => import("../components/number2029/modes/NumberCommunityRoom2029.jsx"));
+// View entries that were showing the journey, so an exact return comes back to the same view.
+const JOURNEY_VIEW_ENTRIES = new Set();
 
 const GOLDEN_878_JOURNEY_ID = GOLDEN_WORLD_JOURNEY_878.id;
 const GOLDEN_878_JOURNEY_OPEN = GOLDEN_WORLD_JOURNEY_878.locked !== true;
@@ -261,6 +268,21 @@ function NumberPageBody({ resolvedAddress = null }) {
     setTracked(current => current.readerIdentity === readerIdentity ? current : { readerIdentity, numbers: {} });
   }, [readerIdentity]);
   const returnKey = readerIdentity + ":" + location.key + ":" + root;
+  // מלכות · מצפה · מסע: presentation only. The page, its selection and its analysis stay mounted while the view changes.
+  const [view, setView] = useState(() => JOURNEY_VIEW_ENTRIES.has(viewEntry) ? "journey" : "number");
+  const [aiRequest, setAiRequest] = useState(0);
+  const chooseView = (next) => {
+    if (next === "journey") JOURNEY_VIEW_ENTRIES.add(viewEntry); else JOURNEY_VIEW_ENTRIES.delete(viewEntry);
+    setView(next);
+  };
+  const openNumberSection = (id) => {
+    chooseView("number");
+    if (id === "rf-ai") { setAiRequest((n) => n + 1); return; }
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const node = id ? document.getElementById(id) : null;
+      if (node) node.scrollIntoView({ block: "start" }); else window.scrollTo({ top: 0 });
+    }));
+  };
   const focusScope = `${readerIdentity}:${root}:${urlFocus.expression}:${urlFocus.method}:${urlFocus.crossingPartner}:${urlFocus.explicit}`;
   const [appliedFocusScope, setAppliedFocusScope] = useState(null);
   const [projectionAttempt, setProjectionAttempt] = useState(0);
@@ -1275,6 +1297,14 @@ function NumberPageBody({ resolvedAddress = null }) {
     shell.openRaziel({ razielMicroIntent: intent, numberCoreFocus });
   };
 
+  // «המשך עם רזיאל»: with an analysis on screen it continues from that same answer (no new model request); without one it
+  // opens Raziel on the current number focus.
+  const continueWithRaziel = (answer) => {
+    if (shell.razielLocked || !answer?.text) { askRaziel("number_context"); return; }
+    openRazielWithAnalysis(shell, research, { root, expression: focusExpression || activeExpression, method: focusMethodKey,
+      value: activeResult, partner: focusedCrossingPartner, cut: cutLabel, answer });
+  };
+
   const resolveNumberQuery = async (rawValue) => {
     const raw = clean(rawValue);
     if (!raw) return;
@@ -1375,10 +1405,33 @@ function NumberPageBody({ resolvedAddress = null }) {
             sourceSurface="number-finding-2029" />}</>}
       </div>
     </section> : null;
-  return <div data-fusion-page={ROYAL_SHELL_PREVIEW || undefined} className="sod29-number-page" data-experience-surface="number" data-experience-question="מה זה?" data-number-root={root} data-material-state={materialStatus} data-truth-safe="true">
+  // Save · research · pin · share · calculator: one element, shown in the hero or at the top of the journey view.
+  return <div data-fusion-page={ROYAL_SHELL_PREVIEW || undefined} className="sod29-number-page" data-experience-surface="number" data-experience-question="מה זה?" data-number-root={root} data-material-state={materialStatus} data-number-view={view} data-truth-safe="true">
     {navigationError ? <p role="alert">{navigationError}</p> : null}
     {regularPhraseState.error ? <p role="alert">סדר הביטויים השמור לא נטען כרגע. <button type="button" className="sod29-action" onClick={() => regularPhraseState.rows.length ? loadMoreRegularPhrases() : setRegularReadAttempt(n => n + 1)}>נסה שוב את הסדר השמור</button></p> : null}
     {!ROYAL_SHELL_PREVIEW && focusRibbon}
+    {ROYAL_SHELL_PREVIEW && <NumberModeBar2029 view={view} onView={chooseView}/>}
+    {ROYAL_SHELL_PREVIEW && view === "journey" ? <React.Suspense fallback={<p role="status">פותח את המסע…</p>}><NumberJourneyView2029
+      key={root}
+      root={root}
+      expression={focusExpression || (clean(activeExpression) !== String(root) ? clean(activeExpression) : "")}
+      methodKey={focusMethodKey} value={activeResult}
+      methodRows={currentMethodRows}
+      crossings={hiddenCrossState.key === hiddenCrossSourceKey ? hiddenCrossState.rows : EMPTY_METHOD_PROFILE_ROWS}
+      crossingsLoading={hiddenCrossState.key !== hiddenCrossSourceKey || hiddenCrossState.loading}
+      verses={verseGematriaRows} verseCount={verseGematriaCount} versesLoading={expandedVerseState.loading}
+      topics={topics} findings={researchFindings} worlds={worlds}
+      related={coreProjection?.relatedNumbers || []}
+      loading={materialStatus === "loading"}
+      journeyActive={research.context?.dimensions?.journey2029Active === true}
+      onOpenSection={openNumberSection}
+      onSelectMethod={(row) => activateMethodFocus(row.methodKey)}
+      onOpenNumber={(next) => openNumberRoot(next, { preserveFocus: false })}
+      onOpenWorld={() => openWorld()}
+      onOpenCipher={() => shell.go(cipherAnchor == null ? "/codes" : `/codes?anchor=${cipherAnchor}`)}
+      onContinue={continueJourney}
+      shell={shell} research={research}
+    /></React.Suspense> : null}
     <section className="sod29-number-hero" id="number-now">
       {/* ZURIEL 5.11.2026: the Legacy Number page always offered the way back to the gematria calculator; so does this one. */}
       {/* ZURIEL 5.11.2026 (mobile first screen): the way back and the save action share one row on a phone, so the number rises; on wider screens this wrapper is display:contents and nothing moves. */}
@@ -1451,6 +1504,7 @@ function NumberPageBody({ resolvedAddress = null }) {
           anchorVerses: verseGematriaRows, anchorLoading: expandedVerseState.loading,
           anchorError: expandedVerseState.error, verseCount: verseGematriaCount, loadVerses: loadMoreVerseGematria,
           focusRibbon, focusSource, cutLabel, labFocus, focusExplicit,
+          onContinueRaziel: continueWithRaziel, razielLocked: shell.razielLocked, aiRequest, onAiRequestDone: () => setAiRequest(0),
           onSelect: (text, method, explicit = true) => {
             navigationRequest.current++;
             setLocalSelection({ entry: returnKey, expression: clean(text) });
@@ -1618,6 +1672,8 @@ function NumberPageBody({ resolvedAddress = null }) {
           nodeId={data?.identity?.nodeId} isAdmin={isAdmin} onRazielAction={askRaziel} />
       </React.Suspense> : null}
     </div>
+
+    {ROYAL_SHELL_PREVIEW && <React.Suspense fallback={null}><NumberCommunityRoom2029 key={root} root={root} /></React.Suspense>}
 
   </div>;
 }

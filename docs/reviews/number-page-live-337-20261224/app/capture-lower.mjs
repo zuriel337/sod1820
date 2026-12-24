@@ -5,7 +5,7 @@ const require = createRequire(new URL('../../../../package.json', import.meta.ur
 const { chromium } = require('playwright');
 const S = process.env.CAPTURE_DIR || '.';   // where the capture files are written
 const BASE = process.env.BASE || 'http://localhost:4620';   // a local build of main with instrument.patch applied
-const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' }, args: ['--ignore-certificate-errors'] });
+const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } });
 const out = {};
 for (const n of [358, 878]) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
