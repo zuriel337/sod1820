@@ -92,7 +92,13 @@ for (const route of ["/books", "/book/existing", "/books/existing"]) {
 }
 assert.equal(publicReadingFeatureLock("lock_books").enabled, false, "approved public library entry remains open; individual readers require their separate source admission");
 const publicLibrary = read("src/lib/research/publicLibraryContinuity2029.js");
-assert.match(publicLibrary, /kind === "books" && item\.slug !== "ahavat-torah"\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \}/, "other unfinished books must remain closed before PDF loading");
+assert.match(publicLibrary, /if \(!open\) return \{ \.\.\.item, readerState:"preparation_closed", manifest:null \}/, "other unfinished books must remain closed before PDF loading");
+{ // One owner for "open": the registered product and its own flag. Without an answering flag only the approved Ahavat Torah is open, and a flag that closes it closes it.
+  const [{ BOOK_REGISTRATIONS, bookFlag }, { productState }] = await Promise.all([import("../src/data/bookRegistrations2029.js"), import("../src/lib/productLifecycle2029.js")]);
+  assert.deepEqual(BOOK_REGISTRATIONS.filter((book) => productState(book, { flags: null }).open).map((book) => book.surfaceId), ["product:book:ahavat-torah"], "no unfinished book opens by a guess");
+  const closed = bookFlag("ahavat-torah");
+  assert.equal(productState(BOOK_REGISTRATIONS.find((book) => book.surfaceId === "product:book:ahavat-torah"), { flags: { [closed]: { key: closed, enabled: true, mode: "all" } } }).open, false, "the book's own flag closes it");
+}
 assert.match(publicLibrary, /publicBookSourceAvailable2029/, "Ahavat reading still requires the current public source check");
 const featureState = read("src/lib/featureState.js");
 const maintenanceLock = read("src/components/MaintenanceLock.jsx");

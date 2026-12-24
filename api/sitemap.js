@@ -512,7 +512,7 @@ export default async function handler(req, res) {
       ? 'id,type,label,description,identity_key,is_active,created_at,book_slug:metadata->>slug,source_ref_prefixes:metadata->source_ref_prefixes,identity_tiers:metadata->identity_tiers'
       : 'metadata,created_at') + '&type=eq.book&is_active=eq.true');
     // The books open and close by their own flags (productLifecycle2029.js); one read for all of them, and today's release state when it fails.
-    const bookFlags = productionReading ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book_*').catch(() => []) : [];
+    const bookFlags = productionReading && books.length ? await fetchAll('site_flags?select=key,enabled,mode,updated_at&key=like.lock_book_*').catch(() => []) : [];
     for (const b of books) {
       const item = productionReading ? projectPublicBook2029(b) : null;
       if (productionReading) {
