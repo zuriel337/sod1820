@@ -99,6 +99,11 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
   const actionsLocked = disabled || personalLocked || (!workspaceActive && !personalDemand && !personalLibraryPage);
   const featureAccess = useRef(false);
   featureAccess.current = workspaceActive && !disabled && !publicReadingActionsLocked(isAdmin && Boolean(userId));
+  // A private path belongs to any signed-in member (53c696ac, decision 2); research engines stay under featureAccess.
+  // Members read it when they open their own area, not on every research page.
+  const pathAccess = useRef(false);
+  pathAccess.current = Boolean(userId) && !disabled && !personalLocked;
+  const readsLatestPath = pathAccess.current && (featureAccess.current || personalDemand || personalLibraryPage);
   const access = useRef({ allowed: !actionsLocked, epoch: 0 });
   // Same-principal revalidation must revoke stale callbacks immediately without
   // remounting the workspace or throwing away exact-return context.
@@ -212,6 +217,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       return runtime.commit([op("context_set", { context })]);
     }
     return {
+      admitPersonalAction,
       addToResearch(entity) {
         // Explicit like saveItem: a signed-in member adds from any page (53c696ac, decision 2).
         if (!entity?.id || !entity?.type || !admitPersonalAction()) return false;
@@ -299,7 +305,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     let alive = true;
     const version = pathSession.current.version;
     const epoch = access.current.epoch;
-    if (!userId || actionsLocked || !featureAccess.current) {
+    if (!userId || actionsLocked || !readsLatestPath) {
       setPathResume({ loading: false, latest: null, error: null });
       return () => { alive = false; };
     }
@@ -312,13 +318,13 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       if (alive && access.current.allowed && epoch === access.current.epoch && version === pathSession.current.version) setPathResume({ loading: false, latest: null, error: error?.message || "research_path_unavailable" });
     });
     return () => { alive = false; };
-  }, [userId, actionsLocked, isAdmin, workspaceActive]);
+  }, [userId, actionsLocked, isAdmin, workspaceActive, readsLatestPath]);
 
   // chosenOnly + saveKey: the autosave below. It saves the chosen steps only, quietly, and keeps its own key for a retry.
   const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null, chosenOnly = false, saveKey: batchKey = null } = {}) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+    actions.admitPersonalAction();
     const accessEpoch = access.current.epoch;
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };
@@ -372,7 +378,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
   const autosave = useRef({});
   autosave.current.save = saveCurrentResearchPath;
   if (state.context?.journey?.pendingSteps?.length) autosave.current.wanted = true;
-  const autosaves = Boolean(userId) && !actionsLocked && featureAccess.current && autosave.current.wanted;
+  const autosaves = pathAccess.current && autosave.current.wanted;
   const [pathSave, setPathSave] = useState("idle");
   useEffect(() => {
     if (!autosaves) return undefined;
@@ -384,8 +390,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
 
   const resumeResearchPath = useMemo(() => async (pathId = null) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+    actions.admitPersonalAction();
     const accessEpoch = access.current.epoch;
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };
@@ -432,8 +438,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     branchPointStepIndex = null,
   } = {}) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
-    if (!access.current.allowed) return { ok: false, error: "feature_locked" };
-    if (!featureAccess.current) return { ok: false, error: "feature_locked" };
+    if (!pathAccess.current) return { ok: false, error: userId ? "feature_locked" : "authentication_required" };
+    actions.admitPersonalAction();
     const accessEpoch = access.current.epoch;
     const sessionCurrent = () => pathSession.current.active && access.current.allowed && access.current.epoch === accessEpoch;
     if (!userId) return { ok: false, error: "authentication_required" };

@@ -26,7 +26,7 @@ const ids = Object.keys(live.ACTION_ACCESS_2029);
 test("today, on the live build: who may use each action", () => {
   const may = viewer => ids.filter(id => live.actionAccess2029(id, viewer).allowed);
   assert.deepEqual(may(guest), ["community.write"]);
-  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "community.write"]);
+  assert.deepEqual(may(member), ["personal.save", "personal.pin", "personal.notes", "personal.profile", "books.save", "research.add", "research.collection", "research.path", "community.write"]);
   assert.deepEqual(may(owner), ids);
 });
 
@@ -70,14 +70,28 @@ test("the server already admits a member to save, pin, add to research and keep 
   }
 });
 
-test("the saved research path has no member admission yet: opening it is a server step of package 7b", async () => {
-  for (const rpc of ["fn_research_path_append_v1", "fn_research_path_fork_v1", "fn_research_path_resume_v1"]) assert.equal(await ask(rpc, {}, ID), null, rpc);
-  assert.doesNotMatch(readFileSync("public-reading-deploy/transport.js", "utf8"), /fn_research_path/);
+test("a member saves, resumes and forks a private path; the body can name neither another account nor an unknown field", async () => {
+  const parts = { p_identity_metadata: {}, p_provenance: {}, p_representation: {} }, step = { entity_type: "number", entity_ref: "424" };
+  const calls = {
+    fn_research_path_append_v1: { ...parts, p_path_id: null, p_steps: [step], p_expected_revision_no: null, p_save_key: "k" },
+    fn_research_path_resume_v1: { p_path_id: null },
+    fn_research_path_fork_v1: { ...parts, p_parent_path_id: ID, p_parent_revision_id: ID, p_branch_point_step_index: 0, p_branch_steps: [step], p_fork_key: "k" },
+  };
+  for (const [rpc, body] of Object.entries(calls)) {
+    assert.equal(await ask(rpc, body, ID), 200, rpc);
+    assert.equal(await ask(rpc, body, null), 403, "guest " + rpc);
+    assert.equal(await ask(rpc, { ...body, p_user_id: ID }, ID), 403, "unknown field " + rpc);
+  }
+  const append = extra => ask("fn_research_path_append_v1", { ...calls.fn_research_path_append_v1, ...extra }, ID);
+  assert.equal(await append({ p_steps: Array(100).fill({ ...step, reason: "x".repeat(2000) }) }), 200, "a long path");
+  for (const bad of [{ p_steps: [] }, { p_steps: Array(101).fill(step) }, { p_steps: [1] }, { p_path_id: "x" }, { p_save_key: "" }, { p_expected_revision_no: 0 }, { p_steps: [{ reason: "x".repeat(500000) }] }])
+    assert.equal(await append(bad), 403, JSON.stringify(bad).slice(0, 60));
+  assert.equal(await ask("research_state_apply_ops_v1", { ...ops({ kind: "collection_add" }), p_ops: [{ kind: "collection_add", op_id: ID, note: "x".repeat(70000) }] }, ID), 403, "the other limits stay");
 });
 
 test("what ZURIEL decided on 23.12 and is still closed stays on record", () => {
   const waiting = ids.filter(id => live.ACTION_ACCESS_2029[id].approved !== live.ACTION_ACCESS_2029[id].level);
-  assert.deepEqual(waiting, ["research.path", "follow.other"]);
+  assert.deepEqual(waiting, ["follow.other"]);
   for (const id of waiting) assert.equal(live.ACTION_ACCESS_2029[id].approved, "account");
 });
 
