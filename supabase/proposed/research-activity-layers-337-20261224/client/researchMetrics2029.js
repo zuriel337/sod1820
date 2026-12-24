@@ -2,9 +2,9 @@
 // number pages and the researcher pages. A data module only: it draws nothing, stores nothing and measures nothing. It reads the existing public readers
 // and two readers that are still a proposal (supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql). Until they are applied, a call
 // answers PGRST202 / 404 and every model here is null: the surface keeps what it shows today and never draws an invented zero.
-import { supabase } from "../supabase.js";
-import { pulseUsable } from "../researchPulse2029.js";
-import { readThrough, writerHref, DISCOVERY_STATS_TTL_MS } from "./discoveryCenter2029.js";
+import { supabase } from "../../../../src/lib/supabase.js";
+import { pulseUsable } from "../../../../src/lib/researchPulse2029.js";
+import { readThrough, writerHref, DISCOVERY_STATS_TTL_MS } from "../../../../src/lib/research/discoveryCenter2029.js";
 
 // Five separate questions, with the same ids the community gateway uses. A count of one stage says nothing about the next, and stages are never added.
 export const RESEARCH_STAGES = Object.freeze([

@@ -235,28 +235,6 @@
       "introduced_by": "337 · like avatars: one batched read per screen instead of one per message (ZURIEL 10.12.2026)",
       "deployed_before_sql": "degrades_gracefully",
       "degradation_test": "test/community-guest-like-degradation-2029.test.mjs"
-    },
-    {
-      "rpc": "research_findings_v1",
-      "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
-      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
-      "callers": [
-        "src/lib/research/researchMetrics2029.js"
-      ],
-      "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
-      "deployed_before_sql": "degrades_gracefully",
-      "degradation_test": "test/research-metrics-2029.test.mjs"
-    },
-    {
-      "rpc": "community_rhythm_v1",
-      "sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql",
-      "rollback_sql": "supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.rollback.sql",
-      "callers": [
-        "src/lib/research/researchMetrics2029.js"
-      ],
-      "introduced_by": "337 · package 20A shared research metrics (preparation approved by ZURIEL 24.12.2026; SQL and permission not approved)",
-      "deployed_before_sql": "degrades_gracefully",
-      "degradation_test": "test/research-metrics-2029.test.mjs"
     }
   ],
   "known_missing_dormant": [

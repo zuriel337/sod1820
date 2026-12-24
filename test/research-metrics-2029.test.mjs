@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   RESEARCH_STAGES, RESEARCH_METRICS, RESEARCH_SOURCES, readFindings, readCommunityRhythm, forgetResearchMetrics, findingsModel, activityLayers, continueRhythm,
-} from "../src/lib/research/researchMetrics2029.js";
+} from "../supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js";
 
 const sql = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql", import.meta.url), "utf8");
 const answer = (over = {}) => ({ version: 1, scope: "all", ref: null, generated_at: "2026-12-24T08:00:00Z", latest_at: "2026-12-23T08:00:00Z", records: 12, findings: 8,
@@ -96,4 +96,15 @@ test("the frozen figures continue with live days in the same shape", () => {
 test("an answer that does not continue exactly this snapshot leaves the snapshot as it is, so no day is counted twice", () => {
   for (const bad of [null, live({ after: "2026-12-22" }), live({ total: 4 }), live({ cal: { "2026-12-23": 2, "2026-12-25": 1 } }), live({ cal: { "2026-12-24": 2, "2026-12-26": 1 } }),
     live({ threads: { "2026-12-24": "1;0" } }), live({ hours: grid({ "0:9": 1 }) }), live({ hours: [] })]) assert.equal(continueRhythm(snapshot, bad), snapshot);
+});
+
+test("the deploy-order entries that wait for the first connected screen name real files", () => {
+  const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
+  const entries = JSON.parse(read("supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json"));
+  assert.deepEqual(entries.map(e => e.rpc), ["research_findings_v1", "community_rhythm_v1"]);
+  for (const e of entries) {
+    assert.match(read(e.sql), new RegExp("create function public\\." + e.rpc + "\\(", "i"));
+    assert.match(read(e.rollback_sql), new RegExp("drop function (if exists )?public\\." + e.rpc, "i"));
+    assert.match(read(e.degradation_test), new RegExp(e.rpc));
+  }
 });

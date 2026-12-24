@@ -1,6 +1,6 @@
 # חיבור מסכים למדדים המשותפים
 
-מודול אחד: `src/lib/research/researchMetrics2029.js`. נטען ב־`import()` כשהמסך מתקרב או נפתח, לא בייבוא סטטי מהמסגרת.
+מודול אחד: `client/researchMetrics2029.js` בתיקייה הזאת. בחיבור המסך הראשון הוא עובר ל־`src/lib/research/`, לפי "צעד המעבר" למטה. נטען ב־`import()` כשהמסך מתקרב או נפתח, לא בייבוא סטטי מהמסגרת.
 כל מודל מחזיר `null` כשהקורא עוד לא הוחל, כשהקריאה נכשלה או כשהמספרים אינם מסתדרים. `null` פירושו: להשאיר את מה שמוצג היום. לא אפס ולא אומדן.
 
 ```js
@@ -50,3 +50,11 @@ if (rpc === "community_rhythm_v1" && !url.search) {
   return Object.keys(body).join(",") === "p_after" && /^\d{4}-\d\d-\d\d$/.test(body.p_after) ? readFetch(req) : denied();
 }
 ```
+
+## צעד המעבר, בחיבור הראשון
+
+המודול מחכה כאן כי אף מסך עוד לא טוען אותו, ושני הקבצים המשותפים שהמעבר דורש מוחזקים כרגע בסשנים אחרים (24.12.2026). ב־PR שמחבר את המסך הראשון:
+
+1. `git mv` של `client/researchMetrics2029.js` אל `src/lib/research/`, ושלושת הייבואים הופכים ל־`../supabase.js`, `../researchPulse2029.js` ו־`./discoveryCenter2029.js`. גם הייבוא ב־`test/research-metrics-2029.test.mjs` מתעדכן.
+2. אם ה־SQL עוד לא הועבר ל־`supabase/migrations`, מוסיפים ל־`supabase/proposed/APPLY-BEFORE-DEPLOY.json` את שתי הרשומות שב־`client/deploy-order-entries.json`.
+3. המסך מייבא את המודול באותו PR, ולכן אין צורך לרשום אותו כקובץ לא מחובר.
