@@ -52,9 +52,9 @@ jobs:
         env:
           PGPASSWORD: fixture_only
         run: psql -h localhost -U postgres -d research_sync_fixture -v ON_ERROR_STOP=1 -f scripts/test-research-sync.sql
+      - run: npm ci
       - name: Journeys database proposal (package 14a; applied, attacked and rolled back on its own disposable PostgreSQL)
         run: node --test test/journeys-14a-db-337.test.mjs
-      - run: npm ci
       - name: Install isolated mounted-provider test helper (no package/lockfile change)
         run: npm install --no-save --package-lock=false esbuild@0.28.2 react-test-renderer@19.3.0
       - name: Mounted React provider / principal boundary
