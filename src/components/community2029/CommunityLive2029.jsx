@@ -161,7 +161,7 @@ function compactMessageText(body) {
   return preview.trimEnd() + "…";
 }
 
-function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath, instance = "" }) {
+function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = false, formatDate, linkAuthor = true, portrait, historyAction = null, focused = false, messageActions, sharePath, instance = "", replyInPreview = false }) {
   const actionsLocked = communityActionsLocked(useAuth().isAdmin);
   const guestReview = instance ? NO_GUEST_REVIEW : guestReviewHolder.current;
   const row = { ...sourceRow, ...messageActions?.patches[sourceRow.id] };
@@ -192,7 +192,8 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
     ? selection.mode : null;
   const open = mode => setSelection({ principalKey: actor, mode });
   const close = () => { open(null); requestAnimationFrame(() => editButton.current?.focus()); };
-  const canReply = !actionsLocked && typeof onReply === "function" && (row.origin === "openweb" || row.origin === "community_2029");
+  // replyInPreview: the owner-review preview shows the same reply control although the read-only build locks actions; its composer never sends (RoyalT6Reply2029).
+  const canReply = (!actionsLocked || replyInPreview) && typeof onReply === "function" && (row.origin === "openweb" || row.origin === "community_2029");
   // A source message (post, channel update, cipher) is shared at its own public address (`shareHref`, a path on this site); a chat message keeps its thread link.
   const shareUrl = typeof row.shareHref === "string" && /^\/(?!\/)/.test(row.shareHref) ? new URL(row.shareHref, window.location.origin).href : communityMessageShareUrl(window.location.href, sharePath);
   const target = row.targetType === "number" && row.targetId ? `/number/${encodeURIComponent(row.targetId)}`
@@ -229,7 +230,7 @@ function LiveMessage({ row: sourceRow, onReply, accountProfiles, showSource = fa
       {shareUrl ? <ShareActions type="community_message" entityId={row.id} url={shareUrl} title="הודעה בקהילת סוד 1820" sourceSurface="community_thread_2029" variant="icon" iconLabel="שיתוף הודעה" iconCopiedLabel="הקישור להודעה הועתק" appearance="quiet" force /> : null}
       {historyAction}
       {showSource && target ? <Link to={target}>לתרומה המלאה ←</Link> : null}
-      {canReply && shareUrl && mode !== "edit" ? <CommunityPersonalActions2029 key={`${row.id}:${messageActions?.principalKey || "guest"}`} row={row} rootId={sharePath[0]} href={new URL(shareUrl).pathname + new URL(shareUrl).search} /> : null}
+      {canReply && !replyInPreview && shareUrl && mode !== "edit" ? <CommunityPersonalActions2029 key={`${row.id}:${messageActions?.principalKey || "guest"}`} row={row} rootId={sharePath[0]} href={new URL(shareUrl).pathname + new URL(shareUrl).search} /> : null}
       {treeHints.toggle && (row.origin === "openweb" || row.origin === "community_2029") ? <button type="button" className="sod29-community-manage-action" data-tree-hint-toggle={inTree ? "remove" : "enter"} aria-pressed={inTree} onClick={() => treeHints.toggle(sourceRow.id, inTree ? "remove" : "enter")}>{inTree ? "הוצאה מהעץ" : "הכנסה לעץ"}</button> : null}
       {permissions?.state === "ready" && permissions.canEdit && mode !== "edit" ? <button type="button" ref={editButton} className="sod29-community-manage-action" onClick={() => open("edit")}>עריכה</button> : null}
       {permissions?.state === "ready" && permissions.canDelete && !mode ? <button type="button" className="sod29-community-manage-action" onClick={() => open("delete")}>מחיקה</button> : null}
@@ -432,6 +433,8 @@ function SearchHit({ row, accountProfiles, onReply, messageActions, replyCounts,
 // Controlled, embeddable author activity. Same LiveMessage/ReactionBar rows as the community feed;
 // the parent owns reading and state. Totals render only when supplied.
 // Test seam only (real-browser tests mount these two parts without the page's network and auth): not used by the app.
+// The one message component, also used by the royal preview (tour 6) over proven threads of mail and community messages.
+export { LiveMessage };
 export const LiveMessageForTest = LiveMessage;
 export const SearchHitForTest = SearchHit;
 export const guestModerationHolderForTest = guestModerationHolder;
