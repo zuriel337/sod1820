@@ -23,11 +23,11 @@ test("mobile starts at 12 findings and the rest comes in steps", () => {
   assert.equal(all.hasMore, false);
 });
 
-test("one card = one canonical claim identity and one method at one number; each evidence keeps its own approval", async () => {
+test("one card = one canonical claim identity (claim_uid) at one number; each evidence keeps its own approval", async () => {
   const { claimUid, findingKey } = await import("../src/lib/community/communityFindingIdentity2029.js");
   assert.equal(claimUid('"שבנו"  =  358'), claimUid("שבנו = 358"));     // spacing and quotes only: the twin of fn_research_claim_uid
   assert.notEqual(claimUid("שבנו = 358"), claimUid("משיח = 358"));      // a different statement is a different finding
-  assert.notEqual(findingKey({ t: "x", m: "מספר הכרחי" }), findingKey({ t: "x", m: "מילוי" }));   // a different method is a different finding
+  assert.equal(findingKey({ t: "x", m: "מספר הכרחי" }), findingKey({ t: "x", m: "מילוי" }));   // the key is the canonical claim_uid alone (20A); the method is shown per evidence
   for (const n of [1237, 358, 14, 45, 16]) {
     const v = findingsFor(n, { count: 40 });
     assert.equal(v.cards.reduce((a, c) => a + c.group.length, 0), v.cards.reduce((a, c) => a + c.evidences.length, 0));
