@@ -6,6 +6,7 @@
 --   This file only adds how a chosen record looks: its wording, where it came from and who brought it.
 --   Two things stay apart (ZURIEL 24.12.2026): the identity of the finding, and the approval state of each evidence. The finding is counted once and every
 --   record stays in "evidence" with its own state. An approved evidence does not approve the one beside it.
+--   Contact details inside a wording are replaced; the count, the state and the source of the finding do not change.
 --   A researcher is named only through a public profile. A message's id and picture are given only when the message itself is open to every visitor.
 -- Based on the community's proposal research-findings-list-337-20261224/01-list-reader.sql (same name, same arguments), which this file replaces.
 -- Reads only. New permission: visitors may execute this one function.
@@ -29,6 +30,8 @@ declare
   v_at bigint;    -- the page mark: the moment of the last finding shown, in microseconds, and its key
   v_key text;
   v_out jsonb;
+  -- A telephone number, a group mention of a member's number, an e-mail address or a private invitation is never shown, whatever the finding around it is.
+  v_contact constant text := '@[0-9]{8,15}|(?<![0-9])(\+?972[- .]?|0)(5[0-9]|7[0-9]|[23489])[- .]?[0-9]{3}[- .]?[0-9]{4}(?![0-9])|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}|(https?://)?(chat\.whatsapp\.com|wa\.me|api\.whatsapp\.com)/[^\s"\\]+';
 begin
   if p_number is null or p_number < 1 then return null; end if;
   if p_after is not null then
@@ -49,9 +52,9 @@ begin
     select distinct on (r.k, r.rid) r.k, r.rid, r.source, split_part(r.rid, ':', 2)::uuid as id, r.at, r.cid, r.calc, r.state from records r join page p using (k) where p.rn <= v_limit order by r.k, r.rid, r.calc desc
   ), shown as (
     select c.k, c.rid, c.source, c.at, c.calc, c.state,
-           case c.source when 'research' then coalesce(nullif(btrim(ro.engine_detail->>'claimed_expression'), '') || ' = ' || ro.value, ro.statement)
+           regexp_replace(case c.source when 'research' then coalesce(nullif(btrim(ro.engine_detail->>'claimed_expression'), '') || ' = ' || ro.value, ro.statement)
              when 'words' then gw.phrase || ' = ' || p_number when 'ciphers' then coalesce(nullif(btrim(ec.term_norm), ''), ec.title)   -- most library ciphers keep only a title
-             else coalesce(nullif(btrim(rc.body), ''), rc.title) end as text,
+             else coalesce(nullif(btrim(rc.body), ''), rc.title) end, v_contact, '[פרט קשר]', 'gi') as text,
            case when c.source = 'research' then coalesce(ro.engine_detail->>'method', ro.engine_detail->>'claimed_method') end as method,
            case when cu.id is not null then jsonb_strip_nulls(jsonb_build_object('kind', 'message', 'channel', cu.channel, 'id', case when cu.status = 'live' then cu.id end))
              when post.id is not null then jsonb_build_object('kind', 'post', 'slug', post.slug, 'title', post.title)
@@ -62,9 +65,9 @@ begin
            case when w.id is not null then jsonb_build_object('slug', w.slug, 'name', w.display_name) end as who
       from chosen c
       left join public.research_objects ro on c.source = 'research' and ro.id = c.id
-      left join public.channel_updates cu on ro.source_ref like 'channel_updates:%' and 'channel_updates:' || cu.id::text = split_part(ro.source_ref, '#', 1)
-      left join public.posts post on ro.source_ref like 'posts:%' and 'posts:' || post.id::text = split_part(ro.source_ref, '#', 1)
-      left join public.gallery_images image on ro.source_ref like 'gallery_images:%' and 'gallery_images:' || image.id::text = split_part(ro.source_ref, '#', 1)
+      left join public.channel_updates cu on cu.id = case when ro.source_ref ~ '^channel_updates:[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}(#|$)' then substr(ro.source_ref, 17, 36)::uuid end
+      left join public.posts post on post.id = case when ro.source_ref ~ '^posts:[1-9][0-9]{0,8}(#|$)' then substring(ro.source_ref from '^posts:([0-9]+)')::int end
+      left join public.gallery_images image on image.id = case when ro.source_ref ~ '^gallery_images:[0-9a-f]{8}-([0-9a-f]{4}-){3}[0-9a-f]{12}(#|$)' then substr(ro.source_ref, 16, 36)::uuid end
       left join public.gematria_words gw on c.source = 'words' and gw.id = c.id
       left join public.els_records ec on c.source = 'ciphers' and ec.id = c.id
       left join public.research_contributions rc on c.source = 'contributions' and rc.id = c.id
