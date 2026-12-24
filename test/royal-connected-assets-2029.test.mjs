@@ -36,8 +36,8 @@ test('connected palace derivatives are document-owned, fingerprinted, responsive
 
 test('approved cipher and calculator routes each mount their section statistics once',()=>{
  for(const [file,pulse] of [
-   ['Calculator2029Page', '<SectionPulseSlot2029 weekly section="calculator" />'],
-   ['CalculatorPro2029Page', 'trailing={<SectionPulseSlot2029 inline weekly section="calculator" />}'],
+   ['Calculator2029Page', '<RoyalGaugeSlot2029 screen="calculator" />'],
+   ['CalculatorPro2029Page', 'trailing={<RoyalGaugeSlot2029 inline screen="calculator" />}'],
  ]) {
   const page=fs.readFileSync('src/pages/'+file+'.jsx','utf8');
   assert.equal(page.split(pulse).length-1,1,file);
