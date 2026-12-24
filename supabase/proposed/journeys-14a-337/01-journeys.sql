@@ -91,7 +91,7 @@ returns jsonb language sql immutable parallel safe set search_path to 'pg_catalo
     'entity_ref', e.s->>'entity_ref',
     'label_key', left(coalesce(nullif(btrim(e.s->>'label_key'), ''), e.s->>'entity_ref'), 240),
     'href', case when split_part(split_part(e.s->>'href', '#', 1), '?', 1)
-        ~ '^/((2029/)?number|post|topic|world|verse|books?|beit-midrash|gematria|or-geula|findings|timeline|languages|reality|tag|category)(/[^/\\[:space:][:cntrl:]]+)*$'
+        ~ '^/((2029/)?number|post|topic|world|verse|books?|beit-midrash|gematria|or-geula|findings|timeline|languages|reality|gallery|video|tag|category)(/[^/\\[:space:][:cntrl:]]+)*$'
         and length(e.s->>'href') <= 1200 and e.s->>'href' !~* '\.\.|%2f|%5c'
       then split_part(split_part(e.s->>'href', '#', 1), '?', 1)
         || coalesce(substring(e.s->>'href' from '\?unit=[A-Za-z0-9][A-Za-z0-9_-]{0,120}(?:#[A-Za-z0-9_-]{1,121})?$'), '') end,
@@ -120,7 +120,7 @@ begin
   for s in select value from jsonb_array_elements(p_steps) loop
     if public.fn_research_path_life_trace_v1(s) then return 'life_journey_private:' || i; end if;
     -- A closed list. Person, name, private cipher and every unknown type stay private. Cipher and lab stations belong to package 14b.
-    if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing') then
+    if coalesce(s->>'entity_type', '') not in ('number','phrase','word','letter','method','post','topic','node','verse','book','source','convergence','crossing','image','video','event','world') then
       return 'station_type_not_public:' || i;
     end if;
     if jsonb_typeof(s->'entity_ref') is distinct from 'string' or btrim(s->>'entity_ref') = '' or length(s->>'entity_ref') > 240 then
@@ -326,11 +326,12 @@ returns void language sql set search_path to 'pg_catalog', 'public', 'pg_temp' a
 $function$;
 
 -- Take the public revision back to private. The revision, the address and every other revision stay.
+-- The closed row remembers what was public and when (was_public): a citation of an earlier published revision can be opened later without guessing. No reader returns it.
 create function public.fn_research_path_unpublish_v1(p_path_id uuid, p_mark jsonb)
 returns void language sql set search_path to 'pg_catalog', 'public', 'pg_temp' as $function$
   update public.research_path_revisions
      set access_scope = 'private', published_at = null, governance_status = 'candidate', representation = representation - 'publication',
-         provenance = provenance || p_mark
+         provenance = provenance || p_mark || jsonb_build_object('was_public', jsonb_build_object('published_at', published_at, 'publication', representation->'publication'))
    where path_id = p_path_id and access_scope = 'public'
 $function$;
 

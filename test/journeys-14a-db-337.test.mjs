@@ -186,6 +186,10 @@ it("publish: preview, private parts stay out, fixed address, later edits stay pr
   assert.deepEqual([newer.title, newer.author_name, newer.stations.map(s => s.station_key)], ["שם אחר לגמרי", "חוקרת אחת", ["n-3", "n-1"]]);
   assert.equal((await db.query("select count(*) from public.research_path_revisions where access_scope='public'"))[0][0], "1", "one public revision per journey");
 
+  const replaced = JSON.parse((await db.query(`select provenance->'was_public' from public.research_path_revisions where path_id='${path_id}' and revision_no=1`))[0][0]);
+  assert.deepEqual([replaced.publication.title, Boolean(replaced.published_at)], ["דרך האור", true], "the closed row remembers what was public");
+  assert.ok(!JSON.stringify([await anna("revisions", { path_id }), newer]).includes("was_public"), "and no reader returns it");
+
   const other = await start(ben); // the same title in another journey gets its own address
   assert.equal((await ben("publish", { path_id: other, revision_no: 1, title: "דרך האור" })).slug, "דרך-האור-2");
   assert.equal((await ben("publish", { path_id: await start(ben), revision_no: 1, title: "New" })).slug, "journey-new");
@@ -221,6 +225,11 @@ it("the life journey is never published: refused at the door, in history, by the
   // The public library and a post about journeys are not the life journey.
   const fine = await start(anna, [number(1), { entity_type: "post", entity_ref: "8", label_key: "מסעות", href: "/post/journeys-and-numbers", station_key: "p" }]);
   assert.equal((await anna("publish", { path_id: fine, revision_no: 1, title: "מסע החיים של מספר" })).ok, true, "a title alone is only words");
+
+  // The public kinds of the site: a gallery image, a video, an event in time and a place in the world, each with its own address.
+  const kinds = [["image", "/gallery"], ["video", "/video/v1"], ["event", "/timeline"], ["world", "/world"]];
+  const seen = await anna("publish", { path_id: await start(anna, kinds.map(([t, href], i) => ({ entity_type: t, entity_ref: `r${i}`, label_key: t, href, station_key: `k-${t}` }))), revision_no: 1, title: "תמונות וזמן" });
+  assert.deepEqual((await guest("public", { slug: seen.slug })).stations.map(s => [s.entity_type, s.href]), kinds);
 
   // Other private things: a person, a name, a private cipher, an unknown type; and what is not yet a journey.
   for (const [steps, error, index] of [
