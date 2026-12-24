@@ -1,6 +1,6 @@
 import NavigationIcon2029 from "../components/experience2029/NavigationIcon2029.jsx";
 import { publicMapLinks2029 } from "../lib/publicMap2029.js";
-import React, { useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import PrivacyPage from "./PrivacyPage.jsx";
@@ -14,6 +14,8 @@ import Locked from "../components/MaintenanceLock.jsx";
 import { SpatialPreviewContext } from "../components/experience2029/SpatialPreviewContext2029.js";
 import { PUBLIC_READING_PRODUCTION_ARTIFACT } from "../lib/publicReadingRelease2029.js";
 
+// What is new, open and in preparation (LAUNCH-03; the living product, ZURIEL 24.12.2026). Loaded with the site map only.
+const PalaceNews2029 = lazy(() => import("../components/products2029/PalaceNews2029.jsx"));
 const icons = { map: "map", "number-search": "number", privacy: "privacy", unsubscribe: "mail", updates: "mail" };
 const LABELS = { "launch-closed": "האזור ייפתח בהמשך", privacy: "פרטיות", unsubscribe: "הסרה מהדיוור", updates: "עדכונים במייל", map: "מפת האתר", "number-search": "מספר או ביטוי", "not-found": "העמוד לא נמצא" };
 function NumberEntry() {
@@ -39,8 +41,10 @@ export default function PublicServices2029Page({ kind }) {
     {kind === "launch-closed" ? <section className="sod29-section"><h1>האזור ייפתח בהמשך</h1><p>גרסת הקריאה הציבורית כוללת בית, עולם, פוסטים, מספרים, ביטויים, מחשבון וגלריות. פעולות חשבון, כתיבה ומודלים עדיין אינן פעילות.</p><Link to="/">חזרה לבית</Link></section> : kind === "privacy" ? <PrivacyPage /> : kind === "unsubscribe" ? <UnsubscribePage /> : kind === "number-search" ? <NumberEntry />
       : kind === "not-found" ? <NotFoundPage /> : kind === "updates" ? <>
         <h1>עדכונים במייל</h1><NewsletterSignup2029 /><p>להסרה: השתמשו בקישור האישי שבתחתית המייל שקיבלתם. <Link to="/unsubscribe">עזרה בהסרה</Link> · <Link to="/privacy">פרטיות ויצירת קשר</Link></p>
-      </> : <section className="sod29-section"><h1>מפת האתר</h1><p>קריאה, מקורות ושירותים. חלק מהיכולות החדשות עדיין בבנייה; כניסה לדף אינה מפעילה כתיבה או כלי מחקר.</p><nav aria-label="דפי האתר" className="sod29-actions">
+      </> : <section className="sod29-section"><h1>מפת האתר</h1>
+        <Suspense fallback={<div role="status" style={{ minHeight: "100vh" }}>טוען את חדשות הארמון…</div>}><PalaceNews2029 /></Suspense>
+        <h2>כל דפי האתר</h2><nav aria-label="דפי האתר" className="sod29-actions">
         {publicMapLinks2029(PUBLIC_READING_PRODUCTION_ARTIFACT).map(([href, label]) => <Link key={href} className="sod29-action" to={href}>{label}</Link>)}
-      </nav><h2>עדיין בבנייה</h2><p>סביבת העבודה בהיכל טרם נבנתה. פעולות מחקר מתקדמות מתוכננות להמשך.</p><nav className="sod29-actions" aria-label="יכולות בתהליך התאמה">{[["/raziel", "רזיאל"], ["/name", "מחקר השם"], ["/credits", "קרדיטים ותשלומים"]].map(([href, label]) => <Link key={href} className="sod29-action" to={href}>{label}</Link>)}</nav></section>}</>}
+      </nav></section>}</>}
   </Sod2029Shell>;
 }

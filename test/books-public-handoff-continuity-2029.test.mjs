@@ -26,7 +26,7 @@ test("adopted source units stay on the public Ahavat reader and preserve the exa
 test("all eight handoff meters retain their meaning and exact documented values", () => {
   const bundle = JSON.parse(readFileSync(new URL("../public/book-data/books.preparation.json", import.meta.url)));
   assert.deepEqual(Object.fromEntries(Object.entries(bundle.books).map(([slug, value]) => [slug, bookPreparation(value).percent])), {
-    "ahavat-torah":59,"daat-tevunot":60,"sefer-yetzirah":54,"sefer-raziel-hamalach":40,"sefer-hapliah":45,"sefer-habahir":56,"maamar-esther":60,"bentov-brief-tour-higher-consciousness":40,
+    "ahavat-torah":80,"daat-tevunot":60,"sefer-yetzirah":54,"sefer-raziel-hamalach":40,"sefer-hapliah":45,"sefer-habahir":56,"maamar-esther":60,"bentov-brief-tour-higher-consciousness":40,
   });
   for (const value of Object.values(bundle.books)) assert.equal(bookPreparation(value).ready, false);
 });

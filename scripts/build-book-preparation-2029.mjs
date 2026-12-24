@@ -1,7 +1,9 @@
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { BOOK_ACCEPTANCE } from "../src/data/bookAcceptance2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
+import { ACCEPTANCE_CHECKS } from "../src/lib/productLifecycle2029.js";
 const root = fileURLToPath(new URL("..", import.meta.url));
 export function buildBookPreparation() {
   const books = {};
@@ -27,14 +29,18 @@ export function buildBookPreparation() {
         }
       }
     }
+    // Pages read again against the scan and closed, from the evidence file of the book; a page that is blank in print needs no study unit.
+    const reviewPath = `docs/research-library/${manifest.slug}/page-review.json`, review = existsSync(`${root}/${reviewPath}`) ? read(reviewPath).pages.filter(row => validPage(row.page) && row.closed === true) : null;
+    for (const row of review || []) if (row.blank === true) mapped.add(row.page);
+    const accepted = Object.entries(BOOK_ACCEPTANCE[manifest.slug]?.acceptance || {}).filter(([id, record]) => ACCEPTANCE_CHECKS[id] && record).length;
     books[manifest.slug] = {
       pdfPages: manifest.pdfPages,
       steps: [
         { id: "source", label: "מקור PDF מקושר", completed: manifest.pdfUrl ? 1 : null, total: 1 },
         { id: "guides", label: "עמודים עם הסבר מקושר", completed: guides.size, total: manifest.pdfPages },
         { id: "units", label: "עמודים עם מפת יחידות לימוד", completed: mapped.size || null, total: manifest.pdfPages },
-        { id: "editorial", label: "קבלה עריכתית מלאה", completed: null, total: 1 },
-        { id: "reader", label: "קבלת חוויית הספר המלאה", completed: null, total: 1 },
+        { id: "editorial", label: "עמודים שנקראו שוב מול הסריקה", completed: review ? new Set(review.map(row => row.page)).size : null, total: manifest.pdfPages },
+        { id: "reader", label: "בדיקות קבלה של הספר", completed: accepted || null, total: Object.keys(ACCEPTANCE_CHECKS).length },
       ],
       inputs,
     };

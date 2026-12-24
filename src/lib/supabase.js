@@ -205,7 +205,7 @@ export async function getSiteFlags({ pendingScope = null } = {}) {
   if (!supabase) return {};
   const read = async () => {
     try {
-      const { data } = await supabase.from('site_flags').select('key,enabled,message,mode');
+      const { data } = await supabase.from('site_flags').select('key,enabled,message,mode,updated_at');
       const m = {};
       for (const r of (data || [])) m[r.key] = r;
       return m;

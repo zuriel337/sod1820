@@ -20,26 +20,30 @@
         {
           "id": "units",
           "label": "עמודים עם מפת יחידות לימוד",
-          "completed": 98,
+          "completed": 99,
           "total": 99
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
-          "completed": null,
-          "total": 1
+          "label": "עמודים שנקראו שוב מול הסריקה",
+          "completed": 99,
+          "total": 99
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
         {
           "path": "public/book-data/ahavat-torah.commentary.json",
-          "sha256": "8de1457e77938ba77d3a600ed40e5fc5fc4d43b0001eb9f0d0e05f4a6167c84c"
+          "sha256": "183fe160f06c36fcacea45300f819e3e8c3832c3ad593617d78df32f4980153d"
+        },
+        {
+          "path": "docs/research-library/ahavat-torah/page-review.json",
+          "sha256": "df93f6c5a2caa6af4a65d51a3254e9f986e2be36e5e225a9af016746854f57fa"
         }
       ]
     },
@@ -66,15 +70,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 99
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
@@ -111,15 +115,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 220
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
@@ -156,15 +160,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 90
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
@@ -197,15 +201,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 327
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
@@ -242,15 +246,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 48
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
@@ -287,15 +291,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 84
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [
@@ -332,15 +336,15 @@
         },
         {
           "id": "editorial",
-          "label": "קבלה עריכתית מלאה",
+          "label": "עמודים שנקראו שוב מול הסריקה",
           "completed": null,
-          "total": 1
+          "total": 127
         },
         {
           "id": "reader",
-          "label": "קבלת חוויית הספר המלאה",
+          "label": "בדיקות קבלה של הספר",
           "completed": null,
-          "total": 1
+          "total": 10
         }
       ],
       "inputs": [

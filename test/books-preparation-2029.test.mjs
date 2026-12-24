@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { BOOK_ACCEPTANCE } from "../src/data/bookAcceptance2029.js";
 import { bookPreparation } from "../src/data/bookPreparation2029.js";
 import { buildBookPreparation } from "../scripts/build-book-preparation-2029.mjs";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
@@ -10,13 +11,14 @@ test("preparation projection is reproducible from the current assets, including 
   assert.deepEqual(bundle, buildBookPreparation());
   assert.deepEqual(Object.keys(bundle.books).sort(), getAllBookReaderManifests().map(b => b.slug).sort());
 });
-test("all eight preparation records stay incomplete: reading access is separate from full editorial/reader acceptance", () => {
-  for (const entry of Object.values(bundle.books)) {
-    const status = bookPreparation(entry);
-    assert.ok(Number.isInteger(status.percent) && status.percent < 100);
-    assert.equal(status.ready, false);
-    assert.equal(entry.steps.find(s => s.id === "editorial").completed, null);
-    assert.equal(entry.steps.find(s => s.id === "reader").completed, null);
+test("the review of the pages and the acceptance checks are counted from their records; a book without records keeps both open, never a measured zero", () => {
+  for (const [slug, entry] of Object.entries(bundle.books)) {
+    const status = bookPreparation(entry), editorial = entry.steps.find(s => s.id === "editorial"), reader = entry.steps.find(s => s.id === "reader"), review = new URL(`../docs/research-library/${slug}/page-review.json`, import.meta.url);
+    assert.ok(Number.isInteger(status.percent));
+    assert.equal(editorial.completed, existsSync(review) ? JSON.parse(readFileSync(review)).pages.filter(page => page.closed).length : null, slug);
+    assert.equal(reader.completed, Object.keys(BOOK_ACCEPTANCE[slug]?.acceptance || {}).length || null, slug);
+    assert.equal(status.ready, entry.steps.every(step => step.completed === step.total), slug);
+    if (slug !== "ahavat-torah") { assert.deepEqual([editorial.completed, reader.completed], [null, null]); assert.ok(status.percent < 100); }
     assert.ok(entry.inputs.length >= 1);
   }
 });
