@@ -317,7 +317,8 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     return () => { alive = false; };
   }, [userId, actionsLocked, isAdmin, workspaceActive]);
 
-  const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null } = {}) => {
+  // chosenOnly + saveKey: the autosave below. It saves the chosen steps only, quietly, and keeps its own key for a retry.
+  const saveCurrentResearchPath = useMemo(() => async ({ href = null, label = null, surface = null, chosenOnly = false, saveKey: batchKey = null } = {}) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
     if (!access.current.allowed) return { ok: false, error: "feature_locked" };
     if (!featureAccess.current) return { ok: false, error: "feature_locked" };
@@ -337,15 +338,15 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
 
     pathSession.current.busy = true;
     pathSession.current.version += 1;
-    setPathResume((prev) => ({ ...prev, loading: true, error: null }));
+    if (!chosenOnly) setPathResume((prev) => ({ ...prev, loading: true, error: null }));
     const signature = JSON.stringify([current, href, label, surface]);
-    const saveKey = pathSession.current.retry?.signature === signature
-      ? pathSession.current.retry.key : researchPathOperationKey("save");
-    pathSession.current.retry = { signature, key: saveKey };
+    const saveKey = batchKey || (pathSession.current.retry?.signature === signature
+      ? pathSession.current.retry.key : researchPathOperationKey("save"));
+    if (!batchKey) pathSession.current.retry = { signature, key: saveKey };
     let result;
     try {
       result = await saveResearchPathSnapshot({
-        context: current, href, label, surface, pathId: activePathId, expectedRevisionNo, saveKey,
+        context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo, saveKey,
       });
 
       // One bounded recovery pass: a second tab/device may have appended after
@@ -355,7 +356,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
         const latest = await getLatestResearchPath(activePathId);
         if (sessionCurrent() && latest?.ok && Number.isInteger(latest.revision_no)) {
           result = await saveResearchPathSnapshot({
-            context: current, href, label, surface, pathId: activePathId, expectedRevisionNo: latest.revision_no, saveKey,
+            context: current, href, label, surface, chosenOnly, pathId: activePathId, expectedRevisionNo: latest.revision_no, saveKey,
           });
         }
       }
@@ -366,7 +367,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     if (!sessionCurrent()) return { ok: false, error: "session_unavailable" };
 
     if (!result?.ok) {
-      setPathResume((prev) => ({ ...prev, loading: false, error: result?.error || "save_failed" }));
+      if (!chosenOnly) setPathResume((prev) => ({ ...prev, loading: false, error: result?.error || "save_failed" }));
       return result;
     }
 
@@ -392,6 +393,31 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
     return result;
   }, [userId, runtime, actions]);
 
+  // 12.6: a path the reader started saves itself. The controller loads with the first chosen step, never with the shell.
+  const latestSave = useRef(null);
+  latestSave.current = saveCurrentResearchPath;
+  const autosave = useRef(null);
+  const [pathSave, setPathSave] = useState("idle");
+  const chosenSteps = state.context?.journey?.kind === "research_path" ? state.context.journey.pendingSteps : null;
+  const [autosaveOpen, setAutosaveOpen] = useState(false);
+  const mayAutosave = Boolean(userId) && !actionsLocked && featureAccess.current;
+  useEffect(() => { if (mayAutosave && chosenSteps?.length) setAutosaveOpen(true); }, [mayAutosave, chosenSteps]);
+  useEffect(() => {
+    if (!autosaveOpen || !mayAutosave) return undefined;
+    let live = true;
+    const online = () => { if (autosave.current?.phase === "waiting") void autosave.current.retry(); };
+    import("./researchPathAutosave2029.js").then(({ createResearchPathAutosave }) => {
+      if (!live) return;
+      autosave.current = createResearchPathAutosave({ read: () => runtime.getSnapshot().context,
+        save: (options) => latestSave.current(options), online: () => globalThis.navigator?.onLine !== false, onChange: setPathSave });
+      autosave.current.changed();
+    }, () => { /* The explicit save stays available. */ });
+    window.addEventListener("online", online);
+    return () => { live = false; window.removeEventListener("online", online); autosave.current?.close(); autosave.current = null; };
+  }, [autosaveOpen, mayAutosave, runtime]);
+  useEffect(() => { autosave.current?.changed(); }, [chosenSteps, state.context?.dimensions?.journey2029Active]);
+  const retryPathSave = useMemo(() => () => autosave.current?.retry(), []);
+
   const resumeResearchPath = useMemo(() => async (pathId = null) => {
     if (!pathSession.current.active) return { ok: false, error: "session_unavailable" };
     if (!access.current.allowed) return { ok: false, error: "feature_locked" };
@@ -415,7 +441,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       setPathResume((prev) => ({ ...prev, loading: false, error: snapshot?.error || "not_found" }));
       return snapshot;
     }
-    const next = contextFromResearchPathSnapshot(snapshot);
+    const next = contextFromResearchPathSnapshot(snapshot, runtime.getSnapshot().context);
     if (!next?.subject || !resumeHrefFromResearchPath(snapshot)) {
       const failure = { ok: false, error: "resume_context_unavailable", path_id: snapshot.path_id };
       setPathResume({ loading: false, latest: snapshot, error: failure.error });
@@ -645,7 +671,7 @@ function PrincipalResearchProvider({ children, userId, disabled, personalLocked,
       },
     };
   }, [disabled]);
-  const value = useMemo(() => ({ ...state, viewReturn, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, ...actions }),
-    [state, viewReturn, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, resumeResearchPath, forkResearchPath, actions]);
+  const value = useMemo(() => ({ ...state, viewReturn, researchWorkspaceActive: workspaceActive, researchActionsAvailable: workspaceActive && !actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, pathSave, retryPathSave, resumeResearchPath, forkResearchPath, ...actions }),
+    [state, viewReturn, workspaceActive, actionsLocked, elsResearchOperation, pathResume, researchPathSteps, openResearchPathStep, saveCurrentResearchPath, pathSave, retryPathSave, resumeResearchPath, forkResearchPath, actions]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
