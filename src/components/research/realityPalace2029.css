@@ -10,6 +10,9 @@
 .tp29-rooms small{font-size:12px;line-height:1.25}
 .tr29 .tp29-rooms a[aria-current]{color:var(--s29-ink);border-bottom-color:var(--r29-gold);background:radial-gradient(60% 90% at 50% 100%,color-mix(in srgb,var(--r29-gold) 24%,transparent),transparent)}
 .tp29-rooms a[aria-current] b{color:var(--r29-gold-ink)}
+.tp29-on{display:flex;flex-wrap:wrap;justify-content:center;gap:0 26px;margin:0 auto 4px}
+.tr29 .tp29-on a{display:inline-flex;align-items:center;gap:5px;min-height:44px;font:600 15px/1.2 var(--s29-font-ui);color:var(--r29-gold-ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px}
+.tr29 .tp29-on a[aria-current]{color:var(--s29-ink);text-decoration-thickness:2px}
 .tr29[data-look="book"] .tr29-views small{margin-inline-start:6px;font:400 12px/1 var(--s29-font-numeric)}
 
 /* הרישום של תיעוד: מספר, תאריך, המילים כלשונן, גימטריות, מקור וקרדיט */

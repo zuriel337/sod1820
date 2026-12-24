@@ -4,6 +4,7 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { TREASURY_KINDS_2029, TREASURY_SETS_2029, TREASURY_TOPICS_2029, parseCombination2029, topicShortName2029, treasuryCompanions2029, treasuryHasFilter2029, treasuryYears2029 } from "../../lib/research/realityTreasury2029.js";
+import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { RecordPicture, RecordText, useRecords2029 } from "./RealityRecord2029.jsx";
 import "./realityHall2029.css";
 import "./realityPalace2029.css";
@@ -43,6 +44,8 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
     { key: "treasury", name: "אוצר הגלריות", what: "חיפוש וצירופי מספרים", to: view === "stream" ? hrefFor({ view: "years" }, true) : hrefFor({ view: "years", important: null, doc: null, at: null, hint: null }) },
     { key: "river", name: "נהר הרמזים", what: "סיפור מחקרי מתמשך", to: view === "stream" ? hrefFor({ view: "river" }, true) : hrefFor({ view: "river", doc: null, at: null }) },
   ];
+  // מכל תצוגה ממשיכים גם אל הטופיקים ואל המקום של הבחירה בעץ האחד. בלי בחירה נפתח העולם עצמו.
+  const roots = [...new Set([...(filters.family ? [filters.family] : filters.set ? TREASURY_SETS_2029.find((t) => t.key === filters.set).bases : []), ...nums, filters.number, card?.value].filter(Number.isSafeInteger))].slice(0, 2);
   const setNums = (list, mode) => change({ nums: list.length ? list.join() : null, mode: list.length > 1 ? mode : null, primary: list.length ? filters.primary : null, number: null });
   const search = (event) => {
     event.preventDefault();
@@ -81,10 +84,19 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
   const next = picked && items.length > 0 && (
     <div className="tp29-next" role="group" aria-label="מה עושים עם הבחירה">
       {view !== "river" && <Link className="r29-btn is-gold" to={hrefFor({ view: "river", doc: null, at: null })} state={TO_TOP}>{combined ? `נהר ${and(nums)}` : "לנהר של הבחירה"}</Link>}
-      {(combined || card) && <Link className="r29-btn" to={hrefFor({ view: "topic", doc: null, at: null })} state={TO_TOP}>{card ? "כשער של הטופיק" : `${and(nums)} כטופיק`}</Link>}
+      {(combined || card || filters.family || filters.set) && <Link className="r29-btn" to={hrefFor({ view: "topic", doc: null, at: null })} state={TO_TOP}>{card ? "כשער של הטופיק" : `${and(combined ? nums : roots)} כטופיק`}</Link>}
       {view === "river" && <Link className="r29-btn is-quiet" to={hrefFor({ view: "years", important: null, doc: null })} state={TO_TOP}>חזרה לאוצר</Link>}
       {view === "treasury" && suits[0] && <Link className="r29-btn is-quiet" to={hrefFor({ card: suits[0].slug, view: "topic" }, true)} state={TO_TOP}>טופיק קיים: {topicShortName2029(suits[0].title)}</Link>}
     </div>
+  );
+
+  // בזרם הקישורים עומדים אחרי הספר, כדי שהתמונה תישאר גבוה במסך; בנהר ובאוצר, שאין להם סוף קרוב, הם למעלה
+  // מזהה חזרה משלהם: אותה כתובת מופיעה גם בשערים שלמטה, והחזרה צריכה לדעת מאיזה מהם יצאו
+  const onward = (
+    <nav className="tp29-on" aria-label="אל הטופיקים ואל עץ האחד">
+      <Link data-world-return-control="onward-topics" to={hrefFor({ view: "topic" }, true)} state={TO_TOP} aria-current={view === "topic" && !picked ? "page" : undefined}>הטופיקים</Link>
+      {roots.length ? roots.map((n) => <Link key={n} data-world-return-control={`onward-${n}`} to={numberWorldHref({ value: n, kind: "findings" })}><bdi>{n}</bdi> בעץ האחד</Link>) : <Link data-world-return-control="onward-tree" to="/world">עץ האחד</Link>}
+    </nav>
   );
 
   return (
@@ -93,6 +105,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
       <nav className="tp29-rooms" aria-label="שלוש התצוגות של התיעודים">
         {rooms.map((room) => <Link key={room.key} to={room.to} aria-current={room.key === view ? "page" : undefined}><b>{room.name}</b><small>{room.what}</small></Link>)}
       </nav>
+      {view !== "stream" && onward}
 
       {view === "stream" && (
         <>
@@ -106,6 +119,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
           {(combined || chips.length > 0) && chosen}
           {openDoc ? stage.render(openDoc, null) : items.length ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את הספר…</p>}>
             <Book key={JSON.stringify(filters)} items={items} family={result.family} sets={result.sets} state={state} at={place.at} lens={filters.important ? "chosen" : "new"} stage={stage} hrefFor={hrefFor} change={change} /></Suspense> : empty}
+          {onward}
         </>
       )}
 
@@ -152,7 +166,7 @@ export default function RealityPalace2029({ state, filters, chosenFilters, place
       )}
 
       {view === "topic" && (picked ? openDoc ? stage.render(openDoc, null) : items.length ? <Suspense fallback={<p className="r29-status tr29-status" role="status">פותח את השער…</p>}>
-        <TopicGate items={items} nums={nums} sets={result.sets} state={state} slug={filters.card} title={title} hrefFor={hrefFor} stage={stage} /></Suspense> : empty
+        <TopicGate items={items} nums={combined ? nums : roots} sets={result.sets} state={state} slug={filters.card} title={title} hrefFor={hrefFor} stage={stage} /></Suspense> : empty
         : <nav className="tr29-gates" aria-label="לבחור נושא">{medal && gates}</nav>)}
     </div>
   );

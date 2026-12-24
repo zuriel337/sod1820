@@ -307,3 +307,14 @@ test("the book keeps the choice inside a set, and lands at the top of its own pa
   assert.match(palace, /\{within\}/);
   assert.match(treasury, /!place\.doc && filters\.look !== "book"/);
 });
+
+test("the rooms lead on to the topics and to the tree, and coming back knows which of two equal links was pressed", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const read = (path) => readFile(new URL(`../src/${path}`, import.meta.url), "utf8");
+  const palace = await read("components/research/RealityPalace2029.jsx");
+  const row = palace.slice(palace.indexOf("const onward"), palace.indexOf("</nav>", palace.indexOf("const onward")));
+  assert.equal(row.match(/<Link /g).length, row.match(/data-world-return-control=/g).length);
+  assert.match(row, /numberWorldHref\(\{ value: n, kind: "findings" \}\)/);
+  assert.match(row, /view: "topic"/);
+  assert.match(await read("components/research/RealityTopicGate2029.jsx"), /numberWorldHref\(\{ value: n, kind: "findings" \}\)/);
+});

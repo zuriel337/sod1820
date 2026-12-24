@@ -1,6 +1,7 @@
 // 337 · צירוף כטופיק: אותה בחירה של תיעודים, מסודרת כשער של נושא. נגזר מהכתובת בלבד: לא נשמר נושא, ולא נוצר עותק של תמונה.
 // טופיק קיים (ציר הבבואה הוא הדוגמה הראשונה) נקרא כאן מהרישום הציבורי שלו, ומתחבר לצירופים, לנהרות ולתמונות שכבר נושאות את המספרים שלו.
 import React, { useEffect, useMemo, useState } from "react";
+import { numberWorldHref } from "../../lib/research/numberWorldMaterial2029.js";
 import { Link } from "react-router-dom";
 import { getPublicResearchClient } from "../../lib/research/researchViewMode.js";
 import { formatFullContentCardDate } from "../../lib/research/contentCardDate2029.js";
@@ -77,6 +78,7 @@ export default function RealityTopicGate2029({ items, nums, sets, state, slug, t
       <nav className="th29-doors" aria-label="לאן ממשיכים">
         <Door to={hrefFor(river)} label={sets.length > 1 ? sets.map(([n]) => n).slice(0, 2).join(" ") : numbers[0] ?? "נהר"} name="הנהר של הנושא" />
         {each.slice(0, 5).map(({ n, count }) => <Door key={n} to={hrefFor({ nums: n, view: "years" }, true)} label={n} name={count === 1 ? "תיעוד אחד באוצר" : `${count} תיעודים באוצר`} />)}
+        {numbers.slice(0, sets.length > 1 ? 2 : 1).map((n) => <Door key={`tree-${n}`} to={numberWorldHref({ value: n, kind: "findings" })} label={n} name="בעץ האחד" />)}
         {card && <Door to={`/topic/${slug}`} label={numbers[0] ?? "דף"} name="דף הטופיק המלא" />}
       </nav>
       {kin.length > 0 && (
