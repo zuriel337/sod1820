@@ -70,7 +70,8 @@ begin
         'awaiting', count(*) filter (where state = 'awaiting'), 'none', count(*) filter (where state = 'none'), 'tree', count(*) filter (where tree), 'published', count(*) filter (where promo),
         'ready', count(*) filter (where calc and state = 'approved' and not promo), 'checked_waiting', count(*) filter (where calc and state = 'awaiting'),
         'published_unapproved', count(*) filter (where promo and state <> 'approved')) from findings),
-    'closed_records', (select count(*) from public.research_objects r where r.status <> 'rejected' and r.privacy_scope <> 'public'),   -- not in any total above
+    'closed_records', (select count(*) from public.research_objects r where r.status <> 'rejected' and r.privacy_scope <> 'public'   -- not in any total above
+        and not exists (select 1 from public.gematria_words g where g.id::text = r.meta #>> '{ext,corpus_admission,matched_word_id}' and g.is_verified and g.is_published and not coalesce(g.is_encrypted, false))),   -- evidence of an expression that is itself public: shown through it, so not closed
     'routes', (select jsonb_build_object('standing', count(*) filter (where r.meta #>> '{governance,standing_approval}' = 'true'), 'single', count(*) filter (where r.meta #>> '{governance,standing_approval}' is distinct from 'true'))
       from public.research_objects r where r.status in ('approved', 'canonical')),
     'no_method', (select jsonb_build_object('researchers', count(*) filter (where known and open), 'stated', count(*) filter (where known and open and stated is not null), 'without_number', count(*) filter (where known and open and stated is null),

@@ -62,6 +62,10 @@ K=$(Q -c "select k from fn_research_finding_records_v1(null) where rid='research
 Q -c "update research_objects set status='approved', meta=jsonb_build_object('governance',jsonb_build_object('human_gate','ZURIEL','standing_approval',true,'published',false)) where id='$R'"
 is "$(Q -c "select state||bool_or(promo) from (select fn_research_finding_state_v1(bool_or(research),bool_or(waits)) state,bool_or(promo) promo from fn_research_finding_records_v1(1237) where source='research' and rid='research:$R') x group by state")" approvedfalse 'approved is not published'
 S0=$(a "->'routes'->>'standing'"); is "$(Q -c "select count(*) from research_objects where status in ('approved','canonical') and meta#>>'{governance,standing_approval}'='true'")" "$S0" 'a standing approval is counted by its own route'
+C0=$(a "->>'closed_records'")
+Q -c "insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,engine_verified,meta) select 'fact','ראיה '||w,1237,'channel_updates','channel_updates:$CU#proof'||w,'approved','public_candidate',true,jsonb_build_object('ext',jsonb_build_object('corpus_admission',jsonb_build_object('matched_word_id',w))) from unnest(array['$W','00000000-0000-0000-0000-000000000000']) w"
+is "$(a "->>'closed_records'")" "$((C0+1))" 'evidence kept behind a public expression is not called closed; without a public expression it is'
+Q -c "delete from research_objects where statement in ('ראיה $W','ראיה 00000000-0000-0000-0000-000000000000')"
 # publication of a second finding, that only the message states
 R2=$(Q -c "insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,engine_verified,engine_detail,meta) values ('fact','אור פלאי = 454',454,'channel_updates','channel_updates:$CU#2','approved','public',true,'{\"claimed_expression\":\"אור פלאי\",\"method\":\"רגיל\"}','{\"governance\":{\"standing_approval\":true,\"published\":false}}') returning id")
 Q -c "delete from analytics_cache where producer='research_findings_v1'"; T1=$(Q -c "select research_findings_v1()#>>'{stages,promo}'")
