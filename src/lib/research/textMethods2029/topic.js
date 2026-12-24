@@ -24,6 +24,8 @@ export function readTopic(raw) {
     const list = onlyLetters(parts[i]).split(" ").filter(Boolean); if (!list.length) continue; const kept = list.filter(w => w.length > 1 && !SMALL.has(w)); dropped.push(...list.filter(w => !kept.includes(w)));
     if (list.length > 1 && kept.length > 1) phrases.push(list.join(" ")); words.push(...kept);
   }
+  // A small word that stands alone is what was asked.
+  if (!words.length && !passages.length && !numbers.length) words.push(...dropped.splice(0).filter(w => w.length > 1));
   const own = [...new Set(words)], kind = passages.length ? (own.length ? "words-in-passage" : passages.length > 1 ? "passages" : "passage") : own.length ? (phrases.length ? "phrase" : own.length > 1 ? "words" : "word") : numbers.length ? "number" : "none";
   return { raw: String(raw || ""), kind, words: own.slice(0, MOST), over: own.slice(MOST), dropped: [...new Set(dropped)], phrase: phrases[0] || "", passages: passages.slice(0, 2), number: numbers[0] || 0 };
 }

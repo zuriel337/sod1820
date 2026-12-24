@@ -449,6 +449,8 @@ export default function Heichal2029Page() {
 // gated route, calls its loaders or changes the availability of /heichal.
 import { useThemePreset } from "../lib/themePreset2029.js";
 import { useExperienceMode } from "../lib/experiencePreset2029.js";
+import { ROOM, roomColours } from "../components/heichal/roomColours.js";
+import "../components/heichal/lab.css";
 import foundation from "../components/experience2029/royal2029.css?inline";
 
 // Keep the lab's own opaque return point only for this tab and history entry.
@@ -458,8 +460,8 @@ import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Hall20 from "../components/heichal/royal20/Hall.jsx";
 import {allRooms as rooms20} from "../components/heichal/royal20/map.js";
 import {activityFor,labOpen,roomHref,hallBase,wingHref,wingOf} from "../components/heichal/royal20/destinations.js";
-// The same private switch as textMethods2029/gate.js, written in place: only this form leaves the files of the laboratory out of the product.
-const MethodsLab = import.meta.env.VITE_ROYAL_METHODS_LAB === "owner-only" && import.meta.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW === "true" ? React.lazy(() => import("../components/heichal/methods/MethodsLab2029.jsx")) : null;
+// The laboratory of discovery is read only when somebody enters it.
+const MethodsLab = React.lazy(() => import("../components/heichal/methods/MethodsLab2029.jsx"));
 export function RoyalHeichalPreview({canonical=false}) {
   const v20=OWNER_HALL || canonical;
   const frame = React.useRef(null);
@@ -506,7 +508,7 @@ export function RoyalHeichalPreview({canonical=false}) {
     if (!frame.current) return;
     const tokens = getComputedStyle(frame.current);
     const palette = Object.fromEntries(Array.from(tokens).filter(k => /^--s29-[\w-]+$/.test(k)).map(k => [k,tokens.getPropertyValue(k)]));
-    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation,palette},"*");
+    frame.current.contentWindow.postMessage({kind:"royal337",light,mode,foundation,palette,room:roomColours(frame.current,light)},"*");
   }, [light,mode]);
   useEffect(sync,[sync,lab]);
   React.useLayoutEffect(()=>{
@@ -599,8 +601,8 @@ export function RoyalHeichalPreview({canonical=false}) {
   },[lab,entryKey,view,sourceEntry]);
   const total=ready ? selection?.resultValue : null;
 
-  if (MethodsLab && v20 && id20 === "methods") return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את שיטות המחקר" />}><MethodsLab /></React.Suspense>;
-  if (lab) return <section className="r29 hall-lab" aria-label={labTitle}>
+  if (v20 && id20 === "methods" && labOpen(id20)) return <React.Suspense fallback={<CanonicalProgress compact title="פותחים את מעבדת הגילוי" />}><MethodsLab /></React.Suspense>;
+  if (lab) return <section className="r29 hall-lab" aria-label={labTitle} style={{"--lab-ink":ROOM[light].ink}}>
     {!arrived && <CanonicalProgress compact title={"פותחים את "+labTitle} />}
     {arrived && (notice || !ready) && <p role="status">{notice || "מאמת את הבחירה בהיכל…"}</p>}
     <div className="r29-btn-group">

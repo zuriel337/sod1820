@@ -1,10 +1,14 @@
-// The private room of the sixteen methods in the Hall: one engine, the canonical text letter for letter, a free subject through the product's own composer,
-// and no trace of it for a visitor.
+// The laboratory of discovery in the Hall: one subject in every calculation space, one engine, the canonical text letter for letter, a free subject through
+// the product's own composer, and one set of colours with the Hall around it.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { registerHooks } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
+import { fileURLToPath } from "node:url";
 registerHooks({ load(url, context, next) { return url.endsWith(".json") && url.startsWith("file:") ? { format: "module", shortCircuit: true, source: `export default ${readFileSync(new URL(url), "utf8")}` } : next(url, context); } });
 const lib = name => import(new URL(`../src/lib/research/textMethods2029/${name}`, import.meta.url)), work = name => new URL(`../scripts/royal-books/methods/${name}`, import.meta.url), json = name => JSON.parse(readFileSync(work(name), "utf8")), src = name => readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
 const { open } = await import(work("run-tool.mjs")), { composeResearchW2 } = await import("../src/lib/research/researchComposerW2.js"), { CAPABILITY, createTextMethodsExecutor } = await lib("executor.js"), { readTopic, offers, met } = await lib("topic.js"), { secondReading } = await lib("tanakh.js"), { FINDINGS } = await lib("findings.js"), { CANONICAL_SAYS } = await lib("canonical.js"), { STATES } = await lib("verify.js");
@@ -15,10 +19,28 @@ test("the laboratory reads the canonical text letter for letter, and the second 
   assert.equal(letters.length, 1204583); assert.equal(createHash("sha256").update(letters).digest("hex"), createHash("sha256").update(final(stream)).digest("hex"));
   const clean = final(secondReading(tanakh).verses.flat().join("")); assert.ok(clean.length < letters.length); assert.equal(clean.slice(0, 304805), letters.slice(0, 304805), "the Torah has nothing to take away");
 });
-test("a visitor has no such room: the switch asks for the private review, and nothing of it is imported by a page", () => {
-  assert.match(src("lib/research/textMethods2029/gate.js"), /VITE_ROYAL_METHODS_LAB\s*===\s*"owner-only"[\s\S]*VITE_BOOK_PUBLICATION_REVIEW_PREVIEW\s*===\s*"true"/);
-  assert.match(src("pages/Heichal2029Page.jsx"), /= import\.meta\.env\.VITE_ROYAL_METHODS_LAB === "owner-only" && import\.meta\.env\.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW === "true" \? React\.lazy[^;]*import\("\.\.\/components\/heichal\/methods\/MethodsLab2029\.jsx"\)/); assert.doesNotMatch(src("pages/Heichal2029Page.jsx"), /from "[^"]*heichal\/methods\//);
-  for (const f of ["components/heichal/royal20/map.js", "data/hallRegistrations2029.js"]) assert.match(src(f), /\.\.\.\(METHODS_LAB ?\?/); assert.match(src("components/heichal/royal20/Hall.jsx"), /const Discovery=import\.meta\.env\.VITE_ROYAL_METHODS_LAB === "owner-only" && import\.meta\.env\.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW === "true" \? React\.lazy/); assert.doesNotMatch(src("components/heichal/royal20/live.js").match(/openLabs=new Set\([^)]*\)/)[0], /methods/);
+test("the room is open to every visitor by the one switch of the Hall, and is read only when it is entered", async () => {
+  const { HALL_ROOMS } = await import("../src/data/hallRegistrations2029.js"), { flagged } = await import("../src/lib/productLifecycle2029.js"); assert.equal(flagged(HALL_ROOMS.methods.availability, {}).state, "open");
+  const page = src("pages/Heichal2029Page.jsx"); assert.match(page, /const MethodsLab = React\.lazy\(/); assert.doesNotMatch(page, /from "[^"]*heichal\/methods\//); assert.doesNotMatch(page + src("components/heichal/royal20/Hall.jsx") + src("components/heichal/royal20/map.js"), /VITE_ROYAL_METHODS_LAB/);
+});
+test("the texts the laboratory opens are the ones their maker writes, byte for byte", () => {
+  const made = mkdtempSync(join(tmpdir(), "texts-")), kept = fileURLToPath(new URL("../public/book-data/methods/", import.meta.url));
+  try { execFileSync(process.execPath, [fileURLToPath(work("build-texts.mjs")), made]); const files = readdirSync(made).sort(); assert.deepEqual(readdirSync(kept).sort(), files); for (const f of files) assert.ok(readFileSync(join(made, f)).equals(readFileSync(join(kept, f))), f); } finally { rmSync(made, { recursive: true, force: true }); }
+});
+test("one subject stands in every calculation space, by the site's own calculator, and a space that has nothing to count says so", async () => {
+  const { SPACES, LAST_STOP, PLACES, saidOf, sidesOf, triangle, figureOf, spaceAt, stopOf } = await import("../src/components/heichal/methods/spaces.js"), { calcGem } = await import("../src/lib/gematriaCore.js");
+  assert.deepEqual(SPACES.map(s => s.id), ["letters", "space", "math", "cross", "chapters", "methods", "cipher"]); assert.equal(PLACES.length, LAST_STOP + 1);
+  for (const s of SPACES.filter(s => s.stop)) { assert.equal(spaceAt(s.stop), s.id); assert.equal(stopOf(s.id), s.stop); assert.ok(s.enter, s.id); }
+  const said = q => saidOf({ step: "idle" }, readTopic(q)), torah = said("אהבת תורה");
+  assert.equal(torah.value.total, calcGem("אהבת תורה")); assert.equal(torah.value.total, 1019); assert.deepEqual(torah.shape.rows.map(r => r.sum), [1, 7, 806, 205]); assert.equal(torah.shape.empty, 2); assert.equal(torah.number.prime.index, 171);
+  for (const n of [1, 13, 337, 1820, 6000]) assert.equal(sidesOf(n).sides.reduce((a, b) => a * b, 1), n, String(n));
+  const letters = [..."בראשיתברא"].map(c => [c, calcGem(c)]); assert.equal(triangle(letters).rows.reduce((a, r) => a + r.sum, 0), calcGem("בראשיתברא"));
+  assert.ok(figureOf("letters", said("1820")).lacks && figureOf("cross", said("תהלים קיט")).lacks); assert.equal(said("1820").number.total, 1820);
+});
+test("the document of the laboratories takes the colours of the room, and they are the same in the Hall, the room and the document", async () => {
+  const { ROOM } = await import("../src/components/heichal/roomColours.js"), room = src("components/heichal/methods/methods.css"), hall = src("components/heichal/royal20/gates.css"), paper = readFileSync(new URL("../public/royal337/heichal-v20.html", import.meta.url), "utf8");
+  for (const [light, { ink, soft, line }] of Object.entries(ROOM)) { const rule = room.match(light === "dark" ? /^\.hm\{([^}]*)\}/m : new RegExp(`^\\.hm\\[data-light=${light}\\]\\{([^}]*)\\}`, "m"))[1]; for (const [k, v] of Object.entries({ ink, soft, line })) assert.ok(rule.includes(`--g-${k}:${v};`), `${light} ${k}`); assert.ok(hall.includes(`--mut:${soft};--fg:${ink};`), light); }
+  const skin = paper.slice(paper.indexOf("/*room*/"), paper.indexOf("/*end room*/")); assert.ok(skin.length > 1000); assert.doesNotMatch(skin, /#[0-9a-f]{3,8}\b(?=[;,)}! ])/i, "no colour of its own"); for (const f of ["components/heichal/methods/LabFrame.jsx", "pages/Heichal2029Page.jsx"]) assert.match(src(f), /room: ?roomColours\(frame\.current, ?light\)/, f);
 });
 test("there is one engine: the workshop's modules only pass it on", () => {
   for (const f of ["model.js", "tools.js", "palace.js", "study.js", "cards.js", "findings.js", "handoff.js", "station.js", "numbers.js"]) assert.match(readFileSync(work(f), "utf8"), new RegExp(`export \\* from "[./]*src/lib/research/textMethods2029/${f.replace(".", "\\.")}"`), f);
@@ -46,5 +68,5 @@ test("where the canonical text gives another number, the finding says so, with t
   const fits = d => json(`${d}phase3.json`).L9.cities.filter(c => c.state === "fits").length; assert.deepEqual([fits(""), fits("canonical/")], [11, 10]); assert.match(CANONICAL_SAYS.negev, /10 מתוך 15/);
 });
 test("the entrance counts with the site's own calculator, and the walk is read only when somebody walks in", () => {
-  const door = src("components/heichal/methods/Entrance.jsx"); assert.match(door, /import \{ calcGem \} from "\.\.\/\.\.\/\.\.\/lib\/gematriaCore\.js"/); assert.match(door, /import\("\.\/labBodies\.js"\)/); assert.doesNotMatch(door, /from "[^"]*(three|walkScene|labBodies)/);
+  const door = src("components/heichal/methods/Entrance.jsx"); assert.match(src("components/heichal/methods/spaces.js"), /import \{[^}]*\bcalcGem\b[^}]*\} from "\.\.\/\.\.\/\.\.\/lib\/gematriaCore\.js"/); assert.match(door, /import\("\.\/labBodies\.js"\)/); assert.doesNotMatch(door, /from "[^"]*(three|walkScene|labBodies)/);
 });

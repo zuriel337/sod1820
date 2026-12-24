@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // The other texts of the methods study: the Prophets and Writings, two books of the hall and three tractates. One more projection of the corpus the site already
-// has (tools/els/data), never a second one. For the private review only; the product reads none of this.
+// has (tools/els/data), never a second one. The laboratory of discovery opens them from public/book-data/methods,
+// and test/heichal-methods-lab-2029.test.mjs holds that the committed files are what this makes.
 // The Prophets and Writings travel as the canonical text has them, letter for letter (READING "canonical"): joined with the Torah of the reading room they are
 // tools/els/data/tk-letters.txt, and test/heichal-methods-lab-2029.test.mjs holds that by its fingerprint. Beside each book stands a list of places that are
 // not the sentence itself, in three kinds, so that a research can be asked again without them, openly (READING "clean"). No letter is ever taken out of the pack.

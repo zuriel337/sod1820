@@ -62,7 +62,7 @@ export async function verify(run, { open, asked = 1, chosenPlace = false, tell =
   }
   if (!own || s.text.id === "torah" || (own && TORAH.some(b => a.passage?.startsWith(b)) && !["where_dense"].includes(tool) && !a.other_passage)) put("reading", own ? "pass" : "none", own ? "בתורה של האתר אין סימני פרשה וכפלי קרי וכתיב, ושתי הקריאות זהות." : "אין לטקסט הזה קריאה שנייה.");
   else { const two = await runTool(tool, a, async id => { const t = await open(id); return t && secondReading(t); }), x = headline(run), y = headline(two); put("reading", x === y ? "pass" : "differs", x === y ? "גם בלי סימני פרשה וכפלי קרי וכתיב התוצאה זהה." : `התוצאה תלויה בקריאה. בנוסח הקנוני: ${x}. בלי סימני פרשה וכפלי קרי וכתיב: ${y || "אין"}.`); }
-  put("person", "waits", "מועמד פרטי. לא נשמר, לא נשלח ולא פורסם. רק החלטה שלך מקדמת אותו."); return out;
+  put("person", "waits", "מועמד בלבד. לא נשמר, לא נשלח ולא פורסם. רק החלטה של אדם מקדמת אותו."); return out;
 }
 /** The standing of a run in one word, from its stages: what the reader sees before the details. */
 export function standing(stages) { const at = id => stages.find(s => s.id === id)?.state; if (["text", "again", "places"].some(id => at(id) === "differs")) return "broken"; if (at("chance") === "none") return at("reading") === "differs" ? "depends" : "fact"; if (at("chance") === "differs") return "usual"; if (at("reading") === "differs") return "depends"; return at("many") === "pass" ? "stands" : "hint"; }

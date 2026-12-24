@@ -89,7 +89,7 @@ export function createWalk(host, { light, calm, start = 0, room, onRest, onMove,
   }
   function buildResearch() {
     research.position.set(0, baseY, -DEEP + ROOM); const floor = add(research, new THREE.CircleGeometry(30, 64), lit(open6, { tint: light === "dark" ? "#2a2f6e" : light === "light" ? "#ffffff" : "#ead3a0", shine: .6 }), 0, 0, -12); floor.rotation.x = -Math.PI / 2;
-    const spots = list.map((_, i) => { if (own && !wide) return [[1.5, -5.2], [-1.5, -5.2], [0, -12]][i]; if (wide) return [[4.3, 0, -4.3][i % 3], i < 3 ? -7 : -13.4]; const far = 6.4 + i * 3.1, s = i % 2 ? -1 : 1; return [s * far * (wide ? .27 : .155), -far]; }); research.userData.spots = spots;
+    const spots = list.map((_, i) => { if (own && !wide) return (list.length > 3 ? [[1.5, -5.2], [-1.5, -5.2], [1.7, -11], [-1.7, -11], [0, -17]] : [[1.5, -5.2], [-1.5, -5.2], [0, -12]])[i]; if (own && list.length > 3) return [[4.3, -7], [0, -7], [-4.3, -7], [2.4, -13.4], [-2.4, -13.4]][i]; if (wide) return [[4.3, 0, -4.3][i % 3], i < 3 ? -7 : -13.4]; const far = 6.4 + i * 3.1, s = i % 2 ? -1 : 1; return [s * far * (wide ? .27 : .155), -far]; }); research.userData.spots = spots;
     spots.forEach(([x, z]) => { const ring = add(research, new THREE.RingGeometry(1.12, 1.16, 64), lit(open6, { tint: lamp.gold, self: .35 }), x, .01, z); ring.rotation.x = -Math.PI / 2; });
   }
   function fill(torah) {

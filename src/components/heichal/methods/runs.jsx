@@ -1,6 +1,7 @@
 // One run of one method: the choices the reader makes, the picture of the result, and the words every other surface may take from it.
 // run = { n, big, what, say, check, not, strength: "count" | "beyond" | "usual", places: [verse], number, note }
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { COUNT_RULES } from "../../books2029/royal/torahRoom2029.js";
 import * as M from "../../../lib/research/textMethods2029/model.js";
 
@@ -137,7 +138,7 @@ export const RUNS = {
   span({ text, q, put }) {
     const scope = scopeFrom(text, q.s || "p0"), found = useMemo(() => M.span(text, scope), [text, scope.id]), size = scope.to - scope.from + 1, base = useMemo(() => M.spanControl(text, Math.min(size, Math.max(1, text.verses.length >> 1))), [text, size]), hit = found.same.filter(s => s[0] === "words"), name = { verses: "פסוקים", words: "מילים", letters: "אותיות" };
     return { inputs: <Scope text={text} value={q.s || "p0"} set={s => put({ s })} />, run: { n: found.words, what: `מילים, ${fmt(found.verses)} פסוקים, ${fmt(found.letters)} אותיות`, say: `ב${scope.title} ${fmt(found.words)} מילים${hit.length ? `, וזה גם הערך של ״${hide(hit[0][1])}״ שכתובה בקטע` : ""}.`, check: base.stretches < 30 ? NOTHING : `מתוך ${fmt(base.stretches)} קטעים של ${fmt(size)} פסוקים בספר, ב־${fmt(base.hits)} (${pct(base.hits / Math.max(1, base.stretches))}) יש מילה ששווה למניין המילים.`, not: "הספירה מדויקת. ההתאמה למילה היא צירוף שכיח.", strength: "usual", places: [scope.from, scope.to], number: found.words, note: "מהמילה הראשונה עד האחרונה" },
-      body: <><h3>מילים בקטע ששוות לאחד המספרים</h3>{found.same.length ? <ul className="mt-forms">{found.same.slice(0, 12).map(([k, w, n]) => <li key={k + w}><a className="r29-btn is-quiet" href={`https://sod1820.co.il/2029/number/${n}`} target="_blank" rel="noreferrer">{hide(w)} <b>{fmt(n)}</b> {name[k]}</a></li>)}</ul> : <p>אין.</p>}{base.stretches >= 30 && <Against mine={base.hits / Math.max(1, base.stretches) * 100} usual={100} words={["קטעים עם התאמה, באחוזים", "כל הקטעים"]} />}</> };
+      body: <><h3>מילים בקטע ששוות לאחד המספרים</h3>{found.same.length ? <ul className="mt-forms">{found.same.slice(0, 12).map(([k, w, n]) => <li key={k + w}><Link className="r29-btn is-quiet" to={`/number/${n}`}>{hide(w)} <b>{fmt(n)}</b> {name[k]}</Link></li>)}</ul> : <p>אין.</p>}{base.stretches >= 30 && <Against mine={base.hits / Math.max(1, base.stretches) * 100} usual={100} words={["קטעים עם התאמה, באחוזים", "כל הקטעים"]} />}</> };
   },
   layers({ text, q, put }) {
     const word = q.w ?? "יהוה", rule = q.r || "prefixed", scope = scopeFrom(text, q.s), size = Math.min(200, Math.max(2, Number(q.n) || 26)), out = outOf(q), found = useMemo(() => M.layers(text, word, rule, scope, size, out), [text, word, rule, scope.id, size, q.x]);

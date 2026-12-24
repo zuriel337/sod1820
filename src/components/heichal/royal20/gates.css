@@ -123,19 +123,20 @@
 [data-royal-mode=observatory] #hall21 *{animation:none;transition:none}
 @keyframes gateRise20{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-/* One unframed reading surface, with independent light for each wing. */
+/* One unframed reading surface, with independent light for each wing. The ground and the gold are the shared ones of the site, and ink and soft are those of
+   the rooms (roomColours.js), so the Hall, its rooms and the laboratories inside them are one set of colours. */
 #hall21 {
- --paper:#08122c;--gold:#ffdd9f;--mut:#d1dbef;--fg:#f4f7ff;
- --available:#8fecd8;--locked:#e2cef9;--focus:#9bdfff;--glint:#ceb2ff;
+ --paper:var(--royal-ground);--gold:var(--royal-gold);--mut:#cdd1f3;--fg:#fff1d0;
+ --available:var(--gold);--locked:var(--mut);--focus:#9bdfff;--glint:#ceb2ff;
  --rule:color-mix(in srgb,var(--fg) 16%,transparent);
 }
 [data-frame-theme-preset=light] #hall21 {
- --paper:#f2f7ff;--gold:#704810;--mut:#334662;--fg:#132542;
- --available:#075a53;--locked:#583578;--focus:#124c9e;--glint:#7b59b0;
+ --mut:#3f4a74;--fg:#14235c;
+ --focus:#124c9e;--glint:#7b59b0;
 }
 [data-frame-theme-preset=parchment] #hall21 {
- --paper:#fff3d9;--gold:#643a0e;--mut:#59432e;--fg:#342919;
- --available:#135541;--locked:#603766;--focus:#75451c;--glint:#986434;
+ --mut:#5d4023;--fg:#38210f;
+ --focus:#75451c;--glint:#986434;
 }
 #hall21 .court21 {
  position:relative;isolation:isolate;
@@ -244,3 +245,9 @@ html[data-study=ink] .royal-shell[data-light=dark] #hall21:has(.line21){backgrou
  #hall21 .portals21 b{font-size:clamp(15px,4.2vw,19px)}
  #hall21 .portals21 small{font-size:14px}
 }
+/* One main button in the whole Hall: the gold of the site with its dark letters. The walk stands beside it as the second way in. */
+#hall21 .enter21,#hall21 .info21 .enter21{background:var(--royal-gold);color:var(--royal-on-gold);border:0;box-shadow:none;font-weight:700}
+#hall21 .walk21{display:inline-flex;align-items:center;gap:8px;min-height:48px;margin-top:12px;padding:4px 24px;border:1.5px solid var(--gold);border-radius:36px;background:color-mix(in srgb,var(--ground) 78%,transparent);color:var(--fg);font:600 17px/1.3 Rubik,Arial,sans-serif}
+#hall21 .walk21:hover{background:color-mix(in srgb,var(--gold) 18%,var(--ground))}
+/* the words over the architecture stand in the light of the ground itself, so they are read on every column */
+#hall21 :is(h1,.inv21){text-shadow:0 0 3px var(--ground),0 0 8px var(--ground),0 0 18px var(--ground),0 0 30px var(--ground)}

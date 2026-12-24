@@ -9,7 +9,7 @@ import { METHODS } from "../../../lib/research/textMethods2029/study.js";
 import { candidateFinding } from "../../../lib/research/textMethods2029/handoff.js";
 import { methodStation, stationMethod } from "../../../lib/research/textMethods2029/station.js";
 import { FINDINGS, LEVELS } from "../../../lib/research/textMethods2029/findings.js";
-const SITE = "https://sod1820.co.il", parse = go => { const { m, ...q } = Object.fromEntries(new URLSearchParams(go || "")); return { method: METHODS.find(x => x.id === m), q }; };
+const parse = go => { const { m, ...q } = Object.fromEntries(new URLSearchParams(go || "")); return { method: METHODS.find(x => x.id === m), q }; };
 
 export const JourneyDesk = createContext(null);
 export function Actions(item) {
@@ -20,8 +20,8 @@ export function Actions(item) {
 }
 function Out({ title, say, go, place, number, word, level, method }) {
   const f = useMemo(() => candidateFinding({ title, say, go, place, method }), [title, say, go, place, method]), sent = level !== "nothing";
-  return <div className="mu-world" data-fit={sent || undefined}><i aria-hidden="true" /><p>{f.subject.label}</p><small>{sent ? `מועמד. יופיע בעולם רק אחרי אישורך.${level === "candidate" ? " עוד לא אושר בטקסט שני." : ""}` : "לא נשלח לעולם: כך יוצא גם במקרה."}</small>
-    <div className="pa-acts">{number > 0 && <a href={`${SITE}/2029/number/${number}`} target="_blank" rel="noreferrer">המספר {fmt(number)}</a>}{word && <a href={`${SITE}/els?q=${encodeURIComponent(word)}`} target="_blank" rel="noreferrer">המילה בצופן</a>}<Link to={to("world")}>העולם שמחוץ לספר</Link></div></div>;
+  return <div className="mu-world" data-fit={sent || undefined}><i aria-hidden="true" /><p>{f.subject.label}</p><small>{sent ? `מועמד. יופיע בעולם רק אחרי בדיקה ואישור.${level === "candidate" ? " עוד לא אושר בטקסט שני." : ""}` : "לא נשלח לעולם: כך יוצא גם במקרה."}</small>
+    <div className="pa-acts">{number > 0 && <Link to={`/number/${number}`}>המספר {fmt(number)}</Link>}{word && <Link to={`/code?q=${encodeURIComponent(word)}`}>המילה בצופן</Link>}<Link to={to("world")}>העולם שמחוץ לספר</Link></div></div>;
 }
 
 const scopeName = q => q.s?.replace(/^v:/, "") || (!q.t || q.t === "torah" ? "כל התורה" : `כל ספר ${q.t}`);
@@ -32,7 +32,7 @@ export function Journey() {
   return <section className="pa-journey" aria-labelledby="pa-journey"><h2 id="pa-journey">המסע שלך</h2><ol className="mu-path">{journey.map((s, i) => <li key={s.key}><b>{s.title}</b><p>{s.say}</p>{s.station.selection.resultValue !== undefined && <p>התחנה תריץ: {parse(s.go).method.title}, {scopeName(parse(s.go).q)}. תוצאה: {fmt(s.station.selection.resultValue)}.</p>}
     {again[s.key] && <p role="status" className="pa-again">{again[s.key]}</p>}
     <div className="pa-acts"><button type="button" onClick={() => check(s)}>חשבו שוב</button>{i > 0 && <button type="button" onClick={() => turn(i, -1)}>הקדימו</button>}<button type="button" onClick={() => setJourney(l => l.filter(x => x.key !== s.key))}>הוציאו</button></div></li>)}</ol>
-    <p className="mu-note">כל תחנה כאן היא שיטה עם הקלט שלה, והיא נבדקת בחישוב חוזר. המסע נשאר בעמוד הזה ולא נשמר. באתר תחנה כזאת תחכה לאישורך לרישום השיטות.</p></section>;
+    <p className="mu-note">כל תחנה כאן היא שיטה עם הקלט שלה, והיא נבדקת בחישוב חוזר. המסע נשאר בעמוד הזה ולא נשמר.</p></section>;
 }
 
 const ORDER = ["stands", "exact", "candidate", "nothing"], LEAD = { stands: "עברו ביקורת מקריות ותיקון על כל מה שחיפשנו.", exact: "ספירה מדויקת, ומקום אחד או שניים שיוצאים מהכלל. ההסבר פתוח.", candidate: "מעניינים, אבל לא אושרו.", nothing: "נבדקו ונפלו. נשארים כאן כדי שלא נחפש אותם שוב." };

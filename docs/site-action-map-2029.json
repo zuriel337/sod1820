@@ -1232,6 +1232,43 @@
    "hook": "[data-action-id=\"hall.search\"]"
   },
   {
+   "id": "hall.ask",
+   "shown": "לחקור",
+   "name": "לחקור",
+   "textKey": "action.hall.ask",
+   "owner": "src/components/heichal/royal20/Discovery.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.ask\"]"
+  },
+  {
+   "id": "hall.walk",
+   "shown": "להיכנס להיכל כמסע ←",
+   "name": "להיכנס להיכל כמסע ←",
+   "textKey": "action.hall.walk",
+   "owner": "src/components/heichal/royal20/Discovery.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "hook": "[data-action-id=\"hall.walk\"]"
+  },
+  {
+   "id": "hall.try",
+   "shown": "{example}",
+   "name": "{example}",
+   "textKey": "action.hall.try",
+   "owner": "src/components/heichal/royal20/Discovery.jsx",
+   "on": "both",
+   "opens": "page",
+   "inside": null,
+   "page": "/heichal",
+   "many": true,
+   "hook": "[data-action-id=\"hall.try\"]"
+  },
+  {
    "id": "hall.wing",
    "shown": "{wing}",
    "name": "{wing}",
@@ -7972,6 +8009,7 @@
     "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
+    "נסו שוב",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
@@ -8089,6 +8127,7 @@
     "לתחנה הקודמת",
     "ניסיון נוסף",
     "ניקוי החיפוש",
+    "נסו שוב",
     "סגירה",
     "סנכרון מחדש ושמירה",
     "פינוי ושמירה",
@@ -11575,7 +11614,7 @@
    "routesWithAnyTest": 13,
    "rpcs": 51,
    "tableWrites": 33,
-   "buttonLabels": 178
+   "buttonLabels": 180
   },
   "community": {
    "routes": 9,

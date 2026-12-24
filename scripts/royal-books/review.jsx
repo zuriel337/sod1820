@@ -3,6 +3,7 @@ import React, { lazy, StrictMode, Suspense, useEffect, useMemo, useRef, useState
 import { createRoot } from "react-dom/client";
 import { Link, Route, Router, Routes, useLocation, useNavigate } from "react-router-dom";
 import { light as lamp } from "./lamp.js";
+import "../../src/components/heichal/lab.css";
 import "./walk/back.css";
 import Outside from "./outside.jsx";
 import { AuthProvider } from "../../src/lib/AuthContext.jsx";

@@ -21,8 +21,8 @@ const hall = await load({ VITE_PUBLIC_READING_RELEASE: "public-reading-20261101"
 const closed = { enabled: true, mode: "all", message: null, updated_at: "2027-01-05T00:00:00Z" };
 
 test("only the tools that work are shown, and every room of the Hall keeps its content and its state", () => {
-  assert.deepEqual(ids(hall.openWings()), [["labs", ["gematria", "gatam", "cross", "math", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]]]);
-  assert.equal(hall.allRooms.length, 22, "a room that is not shown was deleted instead of kept");
+  assert.deepEqual(ids(hall.openWings()), [["labs", ["methods", "gematria", "gatam", "cross", "math", "cipher"]], ["sources", ["tanakh", "yetzirah", "ahavat", "zvi", "families"]], ["personal", ["me"]]]);
+  assert.equal(hall.allRooms.length, 23, "a room that is not shown was deleted instead of kept");
   for (const room of hall.allRooms) assert.ok(hall.HALL_ROOMS[room.id] && room.title && room.summary && room.parts.length, room.id);
 });
 test("every shown tool says what is done in it and has a way in", () => {
@@ -48,8 +48,7 @@ test("the Hall, its branch in the menu and the home gates read the same open roo
   for (const file of ["Hall.jsx", "Tree.jsx"]) { const text = read(`src/components/heichal/royal20/${file}`); assert.match(text, /openWings\((useLiveLocks\(\)|locks)\)/, file); assert.doesNotMatch(text, /זמין|בבנייה|בקרוב|wings\.map\(/, file); }
   assert.match(read("src/components/experience2029/useSiteSearch2029.js"), /suggestions\(term, locks\)/);
 });
-test("the private laboratory of discovery is in no product build", async () => {
-  assert.ok(!hall.allRooms.some(room => room.id === "methods"));
-  const review = await load({ VITE_ROYAL_METHODS_LAB: "owner-only", VITE_BOOK_PUBLICATION_REVIEW_PREVIEW: "true" });
-  assert.equal(review.openWings()[0].items[0].id, "methods");
+test("the laboratory of discovery opens the first wing for every visitor, and the question of the Hall leads into it in two ways", async () => {
+  assert.equal(hall.openWings()[0].items[0].id, "methods"); assert.ok(hall.labOpen("methods"));
+  const ask = read("src/components/heichal/royal20/Discovery.jsx"); assert.match(ask, /askHref=.*labHref\("methods",base\).*v=one/); assert.match(ask, /walkHref=.*labHref\("methods",base\).*v=walk/);
 });

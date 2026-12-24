@@ -4,7 +4,6 @@ import {flagged} from "../../../lib/productLifecycle2029.js"
 import {releasedFlags} from "../../../lib/closedAreas2029.js"
 import {live,openLabs} from "./live.js"
 import {OWNER_HALL} from "../../../lib/publicLaunch2029.js"
-import {METHODS_LAB} from "../../../lib/research/textMethods2029/gate.js"
 import {isHeichalWorkspacePath} from "../../../lib/publicReadingRelease2029.js"
 
 // A private tour may stay on its own entry. An admitted visit never leaves
@@ -24,8 +23,8 @@ export const openWings=(flags=null)=>wings.map(w=>({...w,items:w.items.filter(r=
 export const portalHref=(w,base=gate)=>w.items.length===1 ? roomHref(w.items[0],base) : wingHref(w,base)
 
 // The public artifact carries the derived document of the open labs only. Never advertise an absent executable.
-// The room of the methods has no document of its own: it is a page of the product, and it exists only in the private review.
-export const labOpen=id=>OWNER_HALL || openLabs.has(id)&&roomOpen(id) || METHODS_LAB && id==="methods"
+// The laboratory of discovery has no document of its own: it is a page of the product.
+export const labOpen=id=>OWNER_HALL || (openLabs.has(id)||id==="methods")&&roomOpen(id)
 export const roomLive=r=>live[r.id] || null
 export const wingOf=r=>wings.find(w=>w.items.includes(r))
 export const clean=s=>s.toLowerCase().replace(/[״׳"'\s־-]/g,'')

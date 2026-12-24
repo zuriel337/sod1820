@@ -11,9 +11,10 @@ import {useAuth} from "../../../lib/AuthContext.jsx"
 import "./gates.css"
 // The rest of the site for the same words, from the one site search (package 17); it loads with the first typed letter.
 const SiteResults=React.lazy(()=>import("../../experience2029/SiteSearch2029.jsx").then(m=>({default:m.SiteSearchInline2029})))
-// The line of the laboratory of discovery stands in the owner's private review only, by the same switch as the laboratory (written in place, so that
-// the product is built without it).
-const Discovery=import.meta.env.VITE_ROYAL_METHODS_LAB === "owner-only" && import.meta.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW === "true" ? React.lazy(()=>import("./Discovery.jsx")) : null
+// The line of research at the head of the Hall. It is shown while the laboratory of discovery is open (hallRegistrations2029.js).
+// The one search field of the Hall: at the gate it is the question, in a wing it finds a room. One field, one identity.
+const Field=({query,search,...own})=><input data-action-id="hall.search" type="search" value={query} onInput={e=>search(e.currentTarget.value)} {...own}/>
+const Discovery=React.lazy(()=>import("./Discovery.jsx"))
 const listedHere=item=>item.kind==="hall"||item.href==="/heichal"
 const emblem=(name)=><Icon name={name} size={24}/>
 // Illustrations of planned relationships. These never generate a finding.
@@ -55,10 +56,10 @@ function Portals({open}){
 )
 }
 export function HomeGates(){
- const open=openWings(useLiveLocks())
+ const locks=useLiveLocks(),open=openWings(locks)
  return <section id="hall21" className="home-gates20" dir="rtl" aria-label="שערי היכל המחקר">
   <Link className="gate-title20" to={gate}>שערי היכל המחקר <span>←</span></Link>
-  {Discovery&&<Link className="also21" to={labHref("methods")}>מעבדת הגילוי: נותנים נושא ומתחילים לחקור <span aria-hidden="true">←</span></Link>}
+  {roomOpen("methods",locks)&&<Link className="also21" to={labHref("methods")}>מעבדת הגילוי: נותנים נושא ומתחילים לחקור <span aria-hidden="true">←</span></Link>}
   <Portals open={open}/>
  </section>
 }
@@ -86,14 +87,15 @@ export default function Hall({go,openWorkspace}){
  const found=clean(query)?findRooms(query,locks):null
  const list=found||wing?.items
  const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}<small>{r.summary}</small></b><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span></button>
+ const upTo=back?back.title:'היכל המחקר'
  return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body" ref={court}>
  {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&back&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
- {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {back?back.title:'היכל המחקר'}</button></section>:<>
- {!wing&&Discovery?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search}}/></React.Suspense>:<>
+ {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1><Detail r={room} run={run} open={roomOpen(room.id,locks)}/><button data-action-id="hall.return" className="return21" onClick={()=>select(back)}>חזרה אל {upTo}</button></section>:<>
+ {!wing&&roomOpen('methods',locks)?<React.Suspense fallback={<div className="ask21"/>}><Discovery {...{go,base,state,query,search,Field}}/></React.Suspense>:<>
  <h1>{wing?wing.title:'היכל המחקר'}</h1>
  {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}
  {!wing&&<p className="inv21">כל גילוי מתחיל בשאלה</p>}
- <label className="find21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input data-action-id="hall.search" aria-label="חיפוש בהיכל" type="search" placeholder="חיפוש בכל אגפי ההיכל" value={query} onInput={e=>search(e.currentTarget.value)}/></label></>}
+ <label className="find21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><Field aria-label="חיפוש בהיכל" placeholder="חיפוש בכל אגפי ההיכל" {...{query,search}}/></label></>}
  {list?<section className="rooms21">
  {found?<small role="status">{found.length?(found.length===1?'כלי אחד מתאים':found.length+' כלים מתאימים'):'אין בהיכל כלי בשם הזה'}</small>:null}
  {list.map(row)}

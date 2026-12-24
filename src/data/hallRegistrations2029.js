@@ -3,7 +3,6 @@
 // being built is listed on the site map under "בהכנה" and nowhere else. Its content stays in heichal/royal20/map.js, so opening a room is one change
 // of state: here, or in the live row of its flag. A room that is another product of the site follows that product and has no state of its own.
 import { BOOK_ACCEPTANCE } from "./bookAcceptance2029.js";
-import { METHODS_LAB } from "../lib/research/textMethods2029/gate.js";
 import { DECISION, OWNER, PRODUCT_REGISTRATIONS, surface } from "./productRegistrations2029.js";
 
 export const hallProductId = id => `product:hall:${id}`;
@@ -12,8 +11,7 @@ const tool = (id, title, line, visual, state = "OPEN", flag = null) => surface({
   product: { title, line, tier: "item", parent: "product:heichal", href: `/heichal?room=${id}`, visual, shown: DECISION.hallOpen, progress: null } });
 
 export const HALL_REGISTRATIONS = Object.freeze([
-  // Seen in the owner's private review only; the product is built without this line (textMethods2029/gate.js).
-  ...(METHODS_LAB ? [tool("methods", "מעבדת הגילוי", "נותנים נושא אחד, ורואים מה הערך שלו, איפה הוא כתוב בתנ״ך ומה נמצא ונבדק.", "discovery")] : []),
+  tool("methods", "מעבדת הגילוי", "נותנים נושא אחד, ורואים אותו בכל מרחבי החישוב של ההיכל, כמסע או בדרך הרגילה.", "discovery"),
   tool("gematria", "אותיות וחתכים", "כותבים מילה או משפט, פותחים כל אות למילוי שלה, ובוחרים אילו אותיות נכנסות לחשבון.", "letters"),
   tool("gatam", "גת״ם · גימטריה מרחבית", "מסדרים את האותיות במשולש, בריבוע או במגן דוד, ורואים מה הסכום של כל צלע ושכבה.", "layers"),
   tool("cross", "קשרים והצלבות", "בודקים אילו ביטויים שווים לביטוי שלכם ביותר משיטה אחת.", "graph"),

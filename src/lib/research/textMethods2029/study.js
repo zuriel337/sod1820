@@ -3,7 +3,7 @@
 // state: finds = gives a result beyond chance on new texts; holds = exact, but only counts or locates; chance = no more than chance; number = arithmetic only.
 export const STATES = { finds: "מגלה יותר מהמקרה", holds: "מונה ומאתרת במדויק", chance: "לא יותר מהמקרה", number: "חשבון, לא מחקר" };
 export const GROUPS = [["להשוות", ["compare", "formula", "census", "voices"]], ["לשאול מה חסר", ["absence", "silence"]], ["לספור ולמקם", ["sieve", "column", "vocabulary", "nth", "centre"]], ["לחפש סדר", ["steps", "edges", "span"]], ["חשבון על המניין", ["layers", "building"]]];
-const PROC = "שיטת מחקר. מקומה ברשומת מחקר (research_objects) עם שלבים כתובים, מועמדת עד לאישורך. לא כלל ולא שיטת גימטריה.";
+const PROC = "שיטת מחקר. מקומה ברשומת מחקר (research_objects) עם שלבים כתובים, מועמדת עד לאישור. לא כלל ולא שיטת גימטריה.";
 const OP = "פעולה על מספר. נרשמת כפעולה מספרית בתוך רשומת מחקר (numeric_op), ולעולם לא כשיטת גימטריה.";
 export const METHODS = [
   { id: "sieve", title: "הנפה", ask: "כמה פעמים, לפי כלל כתוב", page: "69–70", sheet: 69, state: "holds", kind: "שיטת מחקר",

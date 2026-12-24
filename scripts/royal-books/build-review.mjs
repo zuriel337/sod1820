@@ -2,13 +2,11 @@
 // The royal books without a product route: the product's own document and frame, with the two pages as the entry.
 //   node scripts/royal-books/build-review.mjs --serve [port]          live, for work and for test/ahavat-royal-museum walks
 //   node scripts/royal-books/build-review.mjs <out> [<leaves folder> [<shots folder>]]  a folder of static files that can be published as a private review
-import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, createServer, mergeConfig } from "vite";
-process.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW = "true"; process.env.VITE_ROYAL_METHODS_LAB = "owner-only";
+process.env.VITE_BOOK_PUBLICATION_REVIEW_PREVIEW = "true";
 const { default: product } = await import("../../vite.config.js");
 const { publicLabDocument, PUBLIC_LAB_PATH } = await import("../lib/royal-lab-document.mjs");
 const root = fileURLToPath(new URL("../../", import.meta.url)), here = p => resolve(root, "scripts/royal-books", p);
@@ -27,11 +25,11 @@ const asLive = { name: "royal-books-as-live", enforce: "pre", transform: (code, 
 const faces = { name: "royal-books-faces", generateBundle(_, bundle) { for (const item of Object.values(bundle)) for (const key of ["code", "source"]) if (typeof item[key] === "string" && /\.(css|js)$/.test(item.fileName)) item[key] = item[key].replace(/Noto Serif Hebrew,serif/g, "Noto Sans Hebrew,sans-serif").replace(/(["'`])serif\1/g, "$1sans-serif$1").replaceAll("/royal337/heichal-", "./royal337/heichal-").replace(/(["'`(])\/brand\//g, item.fileName.endsWith(".css") ? "$1../brand/" : "$1./brand/"); } };
 // A review never talks to the live database: the address and the public key are taken out of the bundle.
 const apart = { name: "royal-books-apart", generateBundle(_, bundle) { for (const item of Object.values(bundle)) if (typeof item.code === "string") item.code = item.code.replace(/\b[a-z]{20}\.supabase\.co/g, "review.invalid").replace(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g, "review"); } };
-// The live review serves the packs of the laboratory from a temporary folder; the built review carries them as files.
-const packs = { name: "royal-books-packs", configureServer(server) { const folder = join(tmpdir(), "royal-methods-packs"); execFileSync(process.execPath, [here("methods/build-texts.mjs"), folder]); server.middlewares.use("/book-data/methods", (req, res, next) => { const file = join(folder, (req.url || "").split("?")[0].replace(/[^\w.-]/g, "")); if (!existsSync(file)) return next(); res.setHeader("content-type", "application/json"); return res.end(readFileSync(file)); }); } };
+// The live review derives the document of the laboratories when it is asked for, as the built one and the site carry it.
+const labs = { name: "royal-books-labs", configureServer(server) { server.middlewares.use((req, res, next) => { const name = (req.url || "").split("?")[0].slice(1), bytes = /^royal337\/(heichal-lab\.html|lab\/)/.test(name) && publicLabDocument(readFileSync(join(root, "public/royal337/heichal-v20.html"), "utf8")).get(name); if (!bytes) return next(); res.setHeader("content-type", name.endsWith("html") ? "text/html" : "image/webp"); res.end(bytes); }); } };
 const shared = { ...product, root, configFile: false, plugins: [paper, ...product.plugins.filter(p => p?.name !== "royal-product-assets")] };
 if (process.argv[2] === "--serve") {
-  const server = await createServer(mergeConfig(shared, { plugins: [packs], server: { port: Number(process.argv[3]) || 5201, host: "127.0.0.1", strictPort: true } }));
+  const server = await createServer(mergeConfig(shared, { plugins: [labs], server: { port: Number(process.argv[3]) || 5201, host: "127.0.0.1", strictPort: true } }));
   await server.listen(); console.log(`http://127.0.0.1:${server.config.server.port}/scripts/royal-books/index.html`);
 } else {
   const out = resolve(process.argv[2]);
@@ -46,7 +44,7 @@ if (process.argv[2] === "--serve") {
   for (const c of chunk.values()) if (opens.test(c.name)) take(c.fileName, false);
   const later = new Set([...chunk.values()].filter(c => !near.has(c.fileName)).flatMap(c => c.moduleIds));
   // Small modules that import nothing travel together: they cannot change the order in which anything runs, and the preview holds 512 files at most.
-  const small = new Set([...near].map(n => chunk.get(n)).filter(c => !c.isEntry && !c.isDynamicEntry && !c.imports.length && c.moduleIds.length === 1 && /\/src\/lib\//.test(c.moduleIds[0]) && c.code.length < 9000).flatMap(c => c.moduleIds));
+  const small = new Set([...near].map(n => chunk.get(n)).filter(c => !c.isEntry && !c.isDynamicEntry && !c.imports.length && c.moduleIds.length === 1 && /\/src\/(lib\/|components\/heichal\/roomColours)/.test(c.moduleIds[0]) && c.code.length < 40000).flatMap(c => c.moduleIds));
   await run({ output: { codeSplitting: { includeDependenciesRecursively: false, groups: [{ name: "later", test: id => later.has(id) }, { name: "leaves", test: id => small.has(id) }] } } });
   // Only the public files the review names travel with it.
   const page = join(out, "scripts/royal-books/index.html"), walk = dir => readdirSync(dir, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
@@ -60,8 +58,8 @@ if (process.argv[2] === "--serve") {
   for (const [name, bytes] of publicLabDocument(readFileSync(join(root, "public/royal337/heichal-v20.html"), "utf8"))) { mkdirSync(dirname(join(out, name)), { recursive: true }); writeFileSync(join(out, name), name === PUBLIC_LAB_PATH ? bytes.toString().replaceAll("/royal337/lab/", "lab/") : bytes); }
   // What every page of the book and the library reads, as the site serves it: the words of the parts and the counted preparation.
   cpSync(join(root, "public/book-data/ahavat-torah"), join(out, "book-data/ahavat-torah"), { recursive: true }); cpSync(join(root, "public/book-data/books.preparation.json"), join(out, "book-data/books.preparation.json"));
-  // The other texts the methods laboratory opens: one more reading of the corpus the site has, made for this review only.
-  execFileSync(process.execPath, [here("methods/build-texts.mjs"), join(out, "book-data/methods")]);
+  // The other texts the laboratory of discovery opens.
+  cpSync(join(root, "public/book-data/methods"), join(out, "book-data/methods"), { recursive: true });
   // The scans travel eight to a pack, with one list that says where each page is.
   if (process.argv[3]) {
     const from = resolve(process.argv[3]), list = {}, books = {}; mkdirSync(join(out, "leaves"));

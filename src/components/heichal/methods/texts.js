@@ -1,6 +1,5 @@
 // The one place that opens the texts of the laboratory. The Torah is the reading room's own file; the other books of the Tanakh come from the packs that
-// scripts/royal-books/methods/build-texts.mjs writes for the private review, letter for letter the canonical text. The product serves no such pack yet, so
-// outside the private build a book that is not the Torah simply does not open.
+// scripts/royal-books/methods/build-texts.mjs writes to public/book-data/methods, letter for letter the canonical text. Nothing is read before a subject asks for it.
 import { useEffect, useMemo, useState } from "react";
 import { loadTorahRoom } from "../../books2029/royal/torahRoom2029.js";
 import { ownText, torahText } from "../../../lib/research/textMethods2029/model.js";

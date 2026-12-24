@@ -1,5 +1,5 @@
-// The laboratory of the book's methods: choose a method, give it a subject, see what comes out and what the same question gives by chance.
-// A private room of the Hall. Nothing is saved, registered or published, and a text the reader pastes stays on the page.
+// The laboratory of discovery: one subject in all the calculation spaces of the Hall, as a walk or in the plain way, and beside it the sixteen methods, the
+// palace of the chapters and what was found. Nothing is saved, registered or published, and a text the reader pastes stays on the page.
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useNavigationType } from "react-router-dom";
 import { useThemePreset } from "../../../lib/themePreset2029.js";
@@ -16,6 +16,8 @@ import Palace from "./Palace.jsx";
 import { Findings, Journey, JourneyDesk } from "./Pass.jsx";
 import Topic from "./Topic.jsx";
 import Entrance from "./Entrance.jsx";
+import One, { Ways } from "./One.jsx";
+import { spaceAt, stopOf } from "./spaces.js";
 import EXPERIMENTS from "../../../lib/research/textMethods2029/experiments.json";
 import "./methods.css";
 
@@ -50,7 +52,7 @@ const Study = ({ method }) => { const tests = EXPERIMENTS.rows.filter(r => r.met
 const LEFT = { at: new Map(), journey: [] };
 /** @param {{ id: string, title: string, View: Function }[]} extra views that only the workshop has (the recorded researches and the rows that wait for approval). */
 export default function MethodsLab2029({ extra = [] }) {
-  const go = useNavigate(), { key, state, search } = useLocation(), light = useThemePreset(), kind = useNavigationType(), sheet = useRef(null), views = [...VIEWS, ...extra.map(x => [x.id, x.title])], q = Object.fromEntries(new URLSearchParams(search)), method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), torah = useText("torah").text, lab = useRef(null), jump = useRef(false), view = views.some(([id]) => id === q.v) ? q.v : q.m ? "cards" : q.q ? "topic" : "walk", [journey, setJourney] = useState(LEFT.journey), desk = useMemo(() => ({ open, journey, setJourney }), [journey]);
+  const go = useNavigate(), { key, state, search } = useLocation(), light = useThemePreset(), kind = useNavigationType(), sheet = useRef(null), views = [...VIEWS, ...extra.map(x => [x.id, x.title])], here = Object.fromEntries(new URLSearchParams(search)), q = { ...here }, method = METHODS.find(m => m.id === q.m) || METHODS.find(m => m.id === "absence"), [own, setOwn] = useState(""), torah = useText("torah").text, lab = useRef(null), jump = useRef(false), view = views.some(([id]) => id === q.v) ? q.v : q.m ? "cards" : q.q ? "one" : "walk", [journey, setJourney] = useState(LEFT.journey), desk = useMemo(() => ({ open, journey, setJourney }), [journey]);
   if (!q.m || !Object.keys(q).some(k => !["m", "lab"].includes(k))) Object.assign(q, first(method));
   const board = more => { const next = new URLSearchParams({ v: "palace", ...Object.fromEntries(["on", "w", "x", "r", "at"].map(k => [k, more[k] ?? (view === "palace" ? new URLSearchParams(search).get(k) : "") ?? ""]).filter(([, v]) => v)) }); go(to("methods", next.toString()), { replace: true, preventScrollReset: true }); };
   const write = (next, how = { replace: true }) => go(to("methods", new URLSearchParams(Object.entries(next).filter(([k, v]) => k !== "lab" && v !== undefined && (v !== "" || k === "w"))).toString()), how);
@@ -60,10 +62,12 @@ export default function MethodsLab2029({ extra = [] }) {
   // Coming back lands on the exact line. The texts of a view arrive a moment later, so the place waits until the page is long enough.
   useEffect(() => { const top = LEFT.at.get(search); if (!top || (kind !== "POP" && !state?.returned)) return undefined; const began = Date.now(); let frame; const land = () => { if (!sheet.current) return; if (document.documentElement.scrollHeight - window.innerHeight >= top) window.scrollTo({ top, behavior: "instant" }); else if (Date.now() - began < 6000) frame = requestAnimationFrame(land); }; land(); return () => cancelAnimationFrame(frame); }, []); // eslint-disable-line
   useEffect(() => { const on = () => { if (sheet.current) LEFT.at.set(search, window.scrollY); }; window.addEventListener("scroll", on, { passive: true }); return () => window.removeEventListener("scroll", on); }, [search]);
-  return <JourneyDesk.Provider value={desk}><section className="hm mt" dir="rtl" data-light={light} style={royalRoomVars(resolve2029Palette(light))} aria-labelledby="hm-name"><header className="hm-top"><nav aria-label="הדרך לכאן"><Link to="/heichal">היכל המחקר</Link><span aria-hidden="true">/</span><Link to="/heichal?wing=labs">מעבדות המחקר</Link></nav><h1 id="hm-name">מעבדת הגילוי</h1>{view !== "walk" && <p>נותנים נושא, ושואלים עליו ב־16 שיטות מתוך ״אהבת תורה״. מעבדה פרטית.</p>}</header>
+  return <JourneyDesk.Provider value={desk}><section className="hm mt" dir="rtl" data-light={light} style={royalRoomVars(resolve2029Palette(light))} aria-labelledby="hm-name"><header className="hm-top"><nav aria-label="הדרך לכאן"><Link to="/heichal">היכל המחקר</Link><span aria-hidden="true">/</span><Link to="/heichal?wing=labs">מעבדות המחקר</Link></nav><h1 id="hm-name">מעבדת הגילוי</h1>{!["walk", "one"].includes(view) && <p>נותנים נושא, ושואלים עליו ב־16 שיטות מתוך ״אהבת תורה״.</p>}
+      {(view === "one" || (view === "walk" && here.walk !== undefined)) && <Ways way={view} turn={way => { const at = way === "walk" ? { v: "walk", q: here.q, walk: String(here.q ? stopOf(here.in) : 0) } : { v: "one", q: here.q, in: spaceAt(here.walk) }; go(to("methods", new URLSearchParams(Object.entries(at).filter(([, v]) => v)).toString()), { preventScrollReset: true }); }} />}</header>
     <div className="hm-sheet" data-view={view} ref={sheet}>
       {view === "walk" && <Entrance search={search} open={open} light={light} />}
-      <nav className="mu-tabs pa-tabs" aria-label="חלקי המעבדה">{views.map(([id, title]) => <button key={id} type="button" aria-pressed={view === id} onClick={() => go(to("methods", `v=${id}`))}>{title}</button>)}</nav>
+      {view === "one" && <One search={search} open={open} light={light} />}
+      <nav className="mu-tabs pa-tabs" aria-label="חלקי המעבדה">{[...TABS, ...extra.map(x => [x.id, x.title])].map(([id, title]) => <button key={id} type="button" aria-pressed={view === id || (id === "one" && view === "walk")} onClick={() => go(to("methods", id === "one" ? "" : `v=${id}`))}>{title}</button>)}</nav>
       {view === "topic" && <Topic search={search} open={open} />}
       {view === "palace" && <Palace q={Object.fromEntries(new URLSearchParams(search))} put={board} open={open} light={light} />}
       {view === "findings" && <Findings />}
@@ -77,5 +81,5 @@ export default function MethodsLab2029({ extra = [] }) {
       <Journey />
     </div></section></JourneyDesk.Provider>;
 }
-const VIEWS = [["walk", "כניסה"], ["topic", "נושא חופשי"], ["palace", "הארמון"], ["cards", "השיטות"], ["findings", "מה נמצא"]];
+const TABS = [["one", "המחקר"], ["palace", "הארמון"], ["cards", "השיטות"], ["findings", "מה נמצא"]], VIEWS = [...TABS, ["walk"], ["topic"]];
 const first = m => { const p = m.fresh[0][1]; return { ...p }; };
