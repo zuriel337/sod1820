@@ -8,6 +8,7 @@ import { CLOSURE_BOARD } from "../../lib/admin2029/closureBoard2029.js";
 import { WORK_BUCKETS, boardSummary, freezeState, workClosure } from "../../lib/admin2029/closure2029.js";
 import { getSystemHealth } from "../../lib/visits.js";
 import { serviceEvidence } from "../../lib/admin2029/serviceEvidence2029.js";
+import { publicReleaseLock } from "../../lib/featureState.js";
 import { ReadState, Stat, fmt, useAdminRead, when } from "./adminShared2029.jsx";
 
 // Open work from the existing admin-only reader of the work log (get_work_log_current checks role=admin in its body); columns and
@@ -52,6 +53,16 @@ function ClosurePanel() {
   </section>;
 }
 
+// The areas the site itself shows as open or closed. For these the row is only half the answer: the public release may still hold an area closed
+// (publicReleaseLock, the one rule every screen follows). test/live-locks-337.test.mjs keeps this list equal to the flags the screens ask for.
+export const PROJECTED_LOCKS = new Set(["lock_world", "lock_number", "lock_gematria", "lock_books", "lock_els", "lock_heichal", "lock_raziel_site", "lock_life_journey", "lock_context_actions", "lock_context_tools"]);
+export function lockStateText(row) {
+  const table = row.enabled ? "נעול" : "פתוח";
+  if (!PROJECTED_LOCKS.has(row.key)) return table;
+  const live = publicReleaseLock(row.key, row).enabled === true;
+  return live === (row.enabled === true) ? table : "פתוח בטבלה · סגור באתר";
+}
+
 async function readFlags() {
   const { data, error } = await supabase.from("site_flags").select("key,enabled,mode,message,updated_at").order("key");
   if (error) throw error;
@@ -69,7 +80,7 @@ export default function AdminGateSettings2029() {
         const locks = rows.filter(r => r.key.startsWith("lock_")), features = rows.filter(r => !r.key.startsWith("lock_"));
         return <>
           <div className="adm29-stats"><Stat label="אזורים נעולים" value={fmt(locks.filter(r => r.enabled).length)} /><Stat label="אזורים פתוחים" value={fmt(locks.filter(r => !r.enabled).length)} /><Stat label="יכולות פעילות" value={fmt(features.filter(r => r.enabled).length)} /></div>
-          <details><summary>נעילות אזורים ({locks.length})</summary><ul className="adm29-rows">{locks.map(r => <li key={r.key}><span><code dir="ltr">{r.key}</code><small>{r.mode === "anon" ? "לאורחים בלבד" : "לכולם"} · {when(r.updated_at)}</small></span><span className="sod29-chip">{r.enabled ? "נעול" : "פתוח"}</span></li>)}</ul></details>
+          <details><summary>נעילות אזורים ({locks.length})</summary><ul className="adm29-rows">{locks.map(r => <li key={r.key}><span><code dir="ltr">{r.key}</code><small>{r.mode === "anon" ? "לאורחים בלבד" : "לכולם"} · {when(r.updated_at)}</small></span><span className="sod29-chip">{lockStateText(r)}</span></li>)}</ul></details>
           <details><summary>יכולות ({features.length})</summary><ul className="adm29-rows">{features.map(r => <li key={r.key}><span><code dir="ltr">{r.key}</code><small>{when(r.updated_at)}</small></span><span className="sod29-chip">{r.enabled ? "פעיל" : "כבוי"}</span></li>)}</ul></details>
         </>;
       }}</ReadState>

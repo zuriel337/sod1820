@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useAuth } from "./AuthContext.jsx";
 import { getSiteFlags } from "./supabase.js";
+import { liveLocks } from "./liveLocks2029.js";
 import { PUBLIC_READING_RELEASE, publicReadingFeatureLock } from "./publicReadingRelease2029.js";
 
 // ===== מצב-יכולת קנוני (site_flags_lock_law v3) =====
@@ -23,6 +24,43 @@ function applyPreviewFeatureState(flag, state) {
   return resolveFeatureState(null);
 }
 
+// Package 7. An area the release opens is open from the first frame; when a read that
+// some consumer already makes comes back with that area's row closed, every projection closes together, with no build. An empty or failed read
+// teaches nothing: the last known state stays.
+const LIVE_LOCKS_STALE_MS = 60000;
+const liveLockListeners = new Set();
+export function learnSiteFlags(flags, now = Date.now()) {
+  if (!flags || !Object.keys(flags).length) return;
+  liveLocks.flags = flags; liveLocks.at = now;
+  for (const listener of [...liveLockListeners]) listener();
+}
+// A tab that comes back after more than a minute asks again, once for all consumers. Navigation already asks.
+function refreshStaleLocks() {
+  if (document.visibilityState !== "visible" || !liveLocks.at || Date.now() - liveLocks.at < LIVE_LOCKS_STALE_MS) return;
+  liveLocks.at = Date.now();
+  getSiteFlags({ pendingScope: "tab-return" }).then(flags => learnSiteFlags(flags)).catch(() => {});
+}
+function subscribeLiveLocks(listener) {
+  if (!liveLockListeners.size) document.addEventListener("visibilitychange", refreshStaleLocks);
+  liveLockListeners.add(listener);
+  return () => {
+    liveLockListeners.delete(listener);
+    if (!liveLockListeners.size) document.removeEventListener("visibilitychange", refreshStaleLocks);
+  };
+}
+
+// What the public sees for one flag in the reading release, from its live row. The one rule for every projection and for the admin center:
+// an area the release opens can be closed by its row; the Hall follows its row alone; the rest stays closed until its own package admits it on the server.
+export function publicReleaseLock(flag, row = null) {
+  const release = publicReadingFeatureLock(flag);
+  if (!release.enabled) return row?.enabled === true ? { ...row, mode: row.mode || "all" } : release;
+  if (flag === "lock_heichal" && typeof row?.enabled === "boolean") return { ...row, mode: "all" };
+  return release;
+}
+
+// The whole live table for a surface that lists many areas, with closedAreaFlag (src/lib/closedAreas2029.js). No request of its own.
+export const useLiveLocks = () => useSyncExternalStore(subscribeLiveLocks, () => PUBLIC_READING_RELEASE ? liveLocks.flags : null, () => null);
+
 // hook בסיסי לשליפת דגל בודד. זהו reader בלבד; סמנטיקת-הגישה נפתרת ב-useFeatureState.
 export function useSiteFlag(flag, { pendingScope = null, enabled = true } = {}) {
   const readKey = pendingScope === null ? null : `${pendingScope}\u0000${flag}`;
@@ -32,7 +70,7 @@ export function useSiteFlag(flag, { pendingScope = null, enabled = true } = {}) 
     let alive = true;
     setSt({ loading: true, lock: null, readKey, enabled: true });
     getSiteFlags({ pendingScope })
-      .then(f => { if (alive) setSt({ loading: false, lock: f[flag] || null, readKey, enabled: true }); })
+      .then(f => { learnSiteFlags(f); if (alive) setSt({ loading: false, lock: f[flag] || null, readKey, enabled: true }); })
       .catch(() => { if (alive) setSt({ loading: false, lock: null, readKey, enabled: true }); });
     return () => { alive = false; };
   }, [flag, pendingScope, enabled]);
@@ -120,7 +158,10 @@ export function useFeatureState(flag, { requireFlag = false, active = true, read
   // for every viewer. Before, the administrator's state for these areas came from the shared flag table: a new read on every navigation (the read scope
   // includes the history key), "locked" while it was in flight, and closed for good when the flag row did not come back, because requireFlag fails
   // closed even for the administrator. So the one person who can open everything could see Books and the Number page locked while a visitor saw them open.
+  // Package 7: that is the first answer. A live row that closes the area closes it for the public everywhere at once; the administrator keeps the bypass.
+  const liveTable = useLiveLocks();
   const openToEveryone = PUBLIC_READING_RELEASE && publicReadingFeatureLock(flag).enabled === false;
+  const live = openToEveryone ? liveTable?.[flag] || null : null;
   const liveHeichal = PUBLIC_READING_RELEASE && flag === "lock_heichal" && (isAdmin || readPublic);
   const { loading, lock } = useSiteFlag(flag, { pendingScope, enabled: active && (!PUBLIC_READING_RELEASE || isAdmin || liveHeichal) && !openToEveryone });
   return useMemo(() => {
@@ -128,8 +169,8 @@ export function useFeatureState(flag, { requireFlag = false, active = true, read
       return {
         flag,
         loading: false,
-        lock: null,
-        ...applyPreviewFeatureState(flag, resolveFeatureState(publicReadingFeatureLock(flag), { user: null, isAdmin: false, requireFlag: false })),
+        lock: live,
+        ...applyPreviewFeatureState(flag, resolveFeatureState(publicReleaseLock(flag, live), { user, isAdmin, requireFlag: false })),
         adminViewAllowed: false,
       };
     }
@@ -154,5 +195,5 @@ export function useFeatureState(flag, { requireFlag = false, active = true, read
       // Unknown required capabilities stay closed; no screen-only bypass.
       adminViewAllowed: false,
     };
-  }, [flag, loading, authLoading, lock, user, isAdmin, requireFlag, openToEveryone, liveHeichal]);
+  }, [flag, loading, authLoading, lock, user, isAdmin, requireFlag, openToEveryone, liveHeichal, live]);
 }
