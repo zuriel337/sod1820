@@ -5,7 +5,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { applySeo } from "../../lib/seo.js";
-import { tourEntries, CHAPTERS, ALTERNATIVES, STAT_MODES, DEFAULTS, isChapter, isAlt, isStatMode, researchers } from "../../lib/community/communityRoyalTour2029.js";
+import { tourEntries, CHAPTERS, ALTERNATIVES, STAT_MODES, DEFAULTS, isChapter, isAlt, isStatMode, researchers, communityEntries } from "../../lib/community/communityRoyalTour2029.js";
 import { dayKey } from "../../lib/community/communityRoyal2029.js";
 import { River, Scroll, Sky } from "./RoyalTourCommunity2029.jsx";
 import { Square, ResearcherPage } from "./RoyalTourPeople2029.jsx";
@@ -22,7 +22,10 @@ const WITH_STATS = ["community", "square", "researcher"];
 
 export default function CommunityRoyalTour2029() {
   const [params, setParams] = useSearchParams();
-  const entries = useMemo(() => tourEntries(), []);
+  const all = useMemo(() => tourEntries(), []);
+  const withSite = params.get("site") === "1";
+  // The community's own stream is contributions and places in the tree. The site's publications join it only when asked, and are then marked.
+  const entries = useMemo(() => (withSite ? all : communityEntries(all)), [all, withSite]);
   const chapter = isChapter(params.get("c")) ? params.get("c") : DEFAULTS.chapter;
   const alt = isAlt(params.get("alt")) ? params.get("alt") : DEFAULTS.alt;
   const stat = isStatMode(params.get("st")) ? params.get("st") : DEFAULTS.stat;
@@ -64,6 +67,7 @@ export default function CommunityRoyalTour2029() {
           <span>סטטיסטיקה</span>
           {STAT_MODES.map(m => <button key={m.id} type="button" aria-pressed={m.id === stat} onClick={() => patch(n => n.set("st", m.id))}><b>{m.label}</b></button>)}
         </div>
+        <div className="rt-alts is-stat" role="group" aria-label="פרסומי האתר בזרם"><span>פרסומי האתר</span><button type="button" aria-pressed={!withSite} onClick={() => patch(n => n.delete("site"))}><b>בנפרד</b></button><button type="button" aria-pressed={withSite} onClick={() => patch(n => n.set("site", "1"))}><b>בתוך הזרם</b></button></div>
         <Link to="/community?view=tour" className="rt-prev">הסיור הקודם להשוואה</Link>
       </div>
     </details>
@@ -81,7 +85,7 @@ export default function CommunityRoyalTour2029() {
       {chapter === "community" && alt === "sky" && <Sky entries={entries} viewer={viewer} stat={stat} />}
       {chapter === "square" && <Square entries={entries} viewer={viewer} onOpen={openResearcher} metrics={metrics} stat={stat} />}
       {chapter === "researcher" && <ResearcherPage entries={entries} viewer={viewer} slug={slug} onPick={s => patch(n => n.set("r", s))} metrics={metrics} stat={stat} marks={marks} />}
-      {chapter === "home" && <HomeMini entries={entries} viewer={viewer} metrics={metrics} />}
+      {chapter === "home" && <HomeMini entries={all} viewer={viewer} metrics={metrics} />}
       {chapter === "stats" && (stat === "observatory" ? <Observatory metrics={metrics}><FindingsCoins view={metrics} /><LibraryCoins /></Observatory> : <Stats viewer={viewer} metrics={metrics} />)}
     </main>
 

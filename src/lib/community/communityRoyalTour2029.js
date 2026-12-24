@@ -32,6 +32,20 @@ export const SOURCES = Object.freeze({
 });
 export const sourceOf = id => SOURCES[id] || SOURCES.community;
 
+// Three kinds of entry, never mixed in a count (owner clarification and counting rules, 24.12.2026, draft until the law is extended):
+//   "site"         the site's own publications: the owner's posts and the site's channels and streams. They are NOT community contributions.
+//   "contribution" what researchers, the community, groups and mail bring, counted by the identity of the source.
+//   "tree"         a convergence: a place in the one tree, which is neither a contribution nor a finding by itself.
+// The "now" window may unite all three, telling them apart. The community's own stream shows contributions and tree places only.
+export const KINDS = Object.freeze({
+  site: Object.freeze({ label: "פרסום האתר" }),
+  contribution: Object.freeze({ label: "תרומה" }),
+  tree: Object.freeze({ label: "בעץ האחד" }),
+});
+const KIND_OF = Object.freeze({ post: "site", "or-geula": "site", "site-news": "site", "sod-hachashmal": "site", "reality-stream": "site", convergence: "tree" });
+export const kindOf = id => KIND_OF[id] || "contribution";
+export const communityEntries = entries => entries.filter(e => e.kind !== "site");
+
 // ── text helpers ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const PICT = /[\p{Extended_Pictographic}\uFE0F\u200D\u20E3]/gu;
 const strip = s => String(s || "").replace(PICT, "").replace(/[*_~#>]+/g, "").replace(/\s+/g, " ").trim();
@@ -69,7 +83,7 @@ function fromNow(r) {
   const hub = Object.freeze({ id: r.id, kind: r.kind === "group" ? "group_message" : r.kind === "channel" ? "channel_update" : "post", sourceRef: r.id, title, text: body, credit: credit || src.label,
     source: src.label, arrivalAt: r.at, visibility: "public", proofBasis: r.kind === "group" ? "verified_phone_unique" : null, discoveryUnrecorded: !r.occurredAt });
   const gate = gatewayItem(hub, { stages: { intake: { state: "done", at: r.at, note: "מועד הקליטה" }, calc: { state: "none" } }, numbers: r.numbers || [], contributor: slug ? people[slug] : null, contributorSlug: slug });
-  return Object.freeze({ id: r.id, source: r.source, title, body, credit, slug, at: r.at, occurredAt: r.occurredAt || null, image: r.image || null, video: r.video || null,
+  return Object.freeze({ id: r.id, source: r.source, kind: kindOf(r.source), title, body, credit, slug, at: r.at, occurredAt: r.occurredAt || null, image: r.image || null, video: r.video || null,
     link: r.link || null, numbers: Object.freeze([...(r.numbers || [])]), sealed: false, published: false, replies: null, tree: null, pinned: r.pinned === true, gate });
 }
 const V1_SOURCE = { mail: "mail", researcher: "gematria", community: "community" };
@@ -77,7 +91,7 @@ function fromV1(i) {
   const source = V1_SOURCE[i.family];
   const slug = i.identity?.slug || null;
   const tree = i.id === "gm-1237" ? Object.freeze({ example: true, place: v1.journey.tree.path.join(" › "), href: v1.journey.tree.href, note: v1.journey.tree.note }) : null;
-  return Object.freeze({ id: i.id, source, title: i.title, body: i.text && i.text !== i.title ? i.text : "", credit: i.credit, slug, at: i.arrivalAt, occurredAt: null, image: null, video: null,
+  return Object.freeze({ id: i.id, source, kind: kindOf(source), title: i.title, body: i.text && i.text !== i.title ? i.text : "", credit: i.credit, slug, at: i.arrivalAt, occurredAt: null, image: null, video: null,
     link: null, numbers: Object.freeze([...i.numbers]), sealed: i.stages.calc.state === "done", published: i.published === true, replies: i.replies, tree, pinned: false, gate: i });
 }
 const at = e => Date.parse(e.at) || 0;

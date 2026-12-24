@@ -52,3 +52,19 @@ test("the manager's desk carries the connection recommendation and names no new 
   assert.match(desk, /fetchSystemFeedPublicSources2029/);
   assert.doesNotMatch(desk, /createClient|\.rpc\(|fetch\(/);
 });
+
+test("the site's own publications are not community contributions: they stay out of the community stream and are marked where shown", async () => {
+  const m = await import("../src/lib/community/communityRoyalTour2029.js");
+  const all = m.tourEntries();
+  assert.ok(all.some(e => e.kind === "site"), "the photograph holds site publications");
+  const mine = m.communityEntries(all);
+  assert.ok(mine.length > 0 && mine.every(e => e.kind !== "site"));
+  for (const id of ["post", "or-geula", "site-news", "sod-hachashmal", "reality-stream"]) assert.equal(m.kindOf(id), "site", id);
+  for (const id of ["torat-haremez", "gilui-yomi", "mail", "cipher", "community"]) assert.equal(m.kindOf(id), "contribution", id);
+  assert.equal(m.kindOf("convergence"), "tree");
+  const parts = read("RoyalTourParts2029.jsx");
+  assert.match(parts, /KINDS\.site\.label/);
+  const shell = read("CommunityRoyalTour2029.jsx");
+  assert.match(shell, /communityEntries\(all\)/);
+  assert.match(shell, /<HomeMini entries=\{all\}/);
+});

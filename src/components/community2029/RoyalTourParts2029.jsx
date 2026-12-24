@@ -7,7 +7,7 @@ import { Link } from "react-router-dom";
 import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { numberHref, GATEWAY_STAGES } from "../../lib/community/communityGateway2029.js";
 import { timeLabel } from "../../lib/community/communityRoyal2029.js";
-import { sourceOf, relationsOf } from "../../lib/community/communityRoyalTour2029.js";
+import { sourceOf, relationsOf, kindOf, KINDS } from "../../lib/community/communityRoyalTour2029.js";
 
 const SHORT = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric" });
 export const whenFull = iso => (Number.isFinite(Date.parse(iso)) ? `${SHORT.format(new Date(iso))} · ${timeLabel(iso)}` : "");
@@ -21,7 +21,7 @@ export function Num({ n, size = "m" }) {
   const href = numberHref(n);
   return href ? <a className="rt-num" data-size={size} href={href}><b>{n}</b></a> : <span className="rt-num" data-size={size}><b>{n}</b></span>;
 }
-export const Voice = ({ id }) => { const s = sourceOf(id); return <span className="rt-voice" data-hue={s.hue}><i aria-hidden="true" />{s.label}</span>; };
+export const Voice = ({ id }) => { const s = sourceOf(id), k = kindOf(id); return <span className="rt-voice" data-hue={s.hue} data-kind={k}><i aria-hidden="true" />{s.label}{k === "site" && <small className="rt-kind">{KINDS.site.label}</small>}</span>; };
 export function Credit({ entry }) {
   if (!entry.credit) return null;
   const inner = <><span className="rt-initial" aria-hidden="true">{initialOf(entry.credit)}</span><span>{entry.credit}</span></>;
@@ -87,5 +87,5 @@ export function Scene({ entry, entries, viewer = {}, lead = false, startOpen = f
 
 // A single line: voice, title, time. Used by the Home miniature and the researcher's road.
 export function Line({ entry }) {
-  return <p className="rt-line" data-hue={sourceOf(entry.source).hue}><i aria-hidden="true" /><span>{entry.title}</span><time dateTime={entry.at}>{when(entry.at)}</time></p>;
+  return <p className="rt-line" data-hue={sourceOf(entry.source).hue}><i aria-hidden="true" /><span>{entry.title}</span>{entry.kind === "site" && <small className="rt-kind">{KINDS.site.label}</small>}<time dateTime={entry.at}>{when(entry.at)}</time></p>;
 }
