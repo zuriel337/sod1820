@@ -22,7 +22,7 @@ create table page_views(kind text); create table search_log(created_at timestamp
 create table topic_cards_public(id int);
 create table channel_updates(id uuid primary key default gen_random_uuid(),contributor_id uuid,status text default 'live',expires_at timestamptz);
 create table contributors(id uuid default gen_random_uuid(),slug text,display_name text,wa_names text[],active boolean default true,merged_into uuid,locked boolean,building boolean,dossier_settings jsonb);
-create table gematria_words(id uuid primary key default gen_random_uuid(),phrase text,ragil int,created_at timestamptz default now(),is_verified boolean default true,is_published boolean default true,is_encrypted boolean default false,source text,public_trend_approved boolean default false,node_id uuid,all_values int[],other_method text,visibility_tier smallint default 3);
+create table gematria_words(id uuid primary key default gen_random_uuid(),phrase text,ragil int,created_at timestamptz default now(),is_verified boolean default true,is_published boolean default true,is_encrypted boolean default false,source text,public_trend_approved boolean default false,node_id uuid,all_values int[],other_method text,visibility_tier smallint default 3,notes text);
 create table gematria_blocklist(pattern text);
 create table gematria_methods(method_key text,db_column text,display_label text,active boolean,in_engine boolean);
 insert into gematria_methods values ('רגיל','ragil','רגיל',true,true);
@@ -99,6 +99,7 @@ run 03-shared-readers.sql
 J() { Q -c "select $2 from (select research_findings_v1($1) j) x"; }
 is "$(J "" "(j->>'records')||' '||(j->>'findings')")" '12 8' 'twelve public records are eight findings; private, person-only, rejected, orphan, waiting word, encrypted, blocked, base corpus, discussion, mirror, hidden and deleted never enter'
 is "$(J "" "j->'stages'")" '{"calc": 4, "tree": 1, "promo": 6, "intake": 8, "research": 5}' 'each stage is counted from its own evidence'
+is "$(J "" "(j->>'no_review')||' '||((j->'stages'->>'research')::int+(j->>'awaiting_research')::int+(j->>'no_review')::int=(j->>'findings')::int)")" '2 true' 'approved, awaiting and never reviewed add up to every finding'
 is "$(J "" "(j->>'awaiting_research')||' '||(j->>'in_several_sources')")" '1 2' 'one finding waits; the two kept by two sources are counted once'
 is "$(J "" "j->'sources'")" '{"words": 3, "ciphers": 2, "research": 4, "contributions": 1}' 'a shared finding is listed under both of its sources'
 is "$(J "" "(select string_agg((r->>'slug')||':'||(r->>'findings'),',') from jsonb_array_elements(j->'researchers') r)")" 'aleph:5,bet:4' 'a finding of two researchers belongs to both; the private profile is not named, by its link or by its free text'
@@ -113,6 +114,49 @@ Q -c "update research_objects set status='approved' where status='candidate'"
 is "$(J "" "j->>'awaiting_research'")" 1 'within ten minutes the stored answer is served'
 Q -c "update contributors set dossier_settings='{\"visibility\":\"private\"}' where slug='bet'"
 is "$(J "" "(select string_agg(r->>'slug',',') from jsonb_array_elements(j->'researchers') r)")" aleph 'a profile that turns private leaves the stored answer at once'
+# --- one new finding through its whole life (number 611, read live: a number is not stored). records findings | intake calc research tree promo | sources
+Q -c "update contributors set dossier_settings='{}' where slug='bet'"
+F() { Q -c "select (j->>'records')||' '||(j->>'findings')||' | '||(s->>'intake')||(s->>'calc')||(s->>'research')||(s->>'tree')||(s->>'promo')||' | '||(j->'sources'->>'research')||(j->'sources'->>'words')||(j->'sources'->>'ciphers')||(j->'sources'->>'contributions') from (select j, j->'stages' s from (select research_findings_v1('number','611') j) y) x"; }
+C=20000000-0000-0000-0000-000000000001
+P() { Q -c "select (j->'totals')::text||(j->'activity')::text from (select fn_ti_activity_pulse2029(24) j) x"; }
+P0=$(P)
+Q -c "insert into research_contributions(id,origin,intent,status,research_state,author_contributor_id,body,gematria_claim,target_type,target_id,created_at) values ('$C','community','חידוש','pending','raw','00000000-0000-0000-0000-00000000000a','הודעה: תורה זה 611','{\"claim\":\"תורה = 611\",\"value\":\"611\"}','number','611',now())"
+is "$(F)" '0 0 | 00000 | 0000' 'life: a message waiting for display is not public and is not counted'
+Q -c "update research_contributions set status='approved' where id='$C'"
+is "$(F)" '1 1 | 10001 | 0001' 'life: received and shown: one finding, no approval claimed'
+Q -c "update research_contributions set gematria_claim=gematria_claim||'{\"verified\":true}' where id='$C'"
+is "$(F)" '1 1 | 11001 | 0001' 'life: its calculation is verified: only that stage moves'
+Q -c "insert into research_objects(kind,statement,value,source,source_ref,status,privacy_scope,contributor) values ('fact','תורה = 611',611,'channel_updates','channel_updates:00000000-0000-0000-0000-000000000002#life','candidate','public','x')"
+is "$(F)" '2 1 | 11001 | 1001' 'life: another researcher sends the same finding: two records, still one finding'
+Q -c "update research_objects set status='approved' where source_ref like '%#life'; update research_contributions set research_state='validated' where id='$C'"
+is "$(F)" '2 1 | 11101 | 1001' 'life: approved in both places: approved once'
+Q -c "update research_objects set promoted_node_id=gen_random_uuid(),status='canonical' where source_ref like '%#life'; update research_contributions set graph_node_id=gen_random_uuid() where id='$C'"
+is "$(F)" '2 1 | 11111 | 1001' 'life: placed in the tree from both: once'
+Q -c "insert into gematria_words(phrase,ragil,all_values,source,notes) values ('תורה',611,'{611}','חוקר א','קודם מממצא-וואטסאפ ($C)')"
+is "$(F)" '3 1 | 11111 | 1101' 'life: promoted to the corpus: three records in three sources, one finding'
+Q -c "update research_contributions set status='hidden' where id='$C'; update research_objects set status='rejected' where source_ref like '%#life'"
+is "$(F)" '1 1 | 11101 | 0100' 'life: hidden and rejected records leave, with the stage only they proved'
+Q -c "update research_contributions set status='approved' where id='$C'; update research_objects set status='canonical' where source_ref like '%#life'"
+is "$(P)" "$P0" 'life: no step of a finding is an activity of people'
+# a message with two expressions and its promotion, through the wizard and through the researcher page
+Q -c "insert into research_contributions(id,origin,intent,status,research_state,author_contributor_id,body,gematria_claim,target_type,target_id,created_at) values ('20000000-0000-0000-0000-000000000002','beit_midrash','חידוש','approved','validated','00000000-0000-0000-0000-00000000000a','שני ביטויים','{\"claim\":\"גבורות = 617 = ברכות\",\"value\":\"617\"}','number','617',now())"
+N() { Q -c "select (j->>'records')||' '||(j->>'findings') from (select research_findings_v1('number','$1') j) x"; }
+is "$(N 617)" '1 1' 'a message with two expressions is one finding'
+Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('גבורות',617,'{617}','wizard:חוקר א')"
+is "$(N 617)" '2 2' 'one of the two enters the corpus: the message still says something more'
+Q -c "insert into gematria_words(phrase,ragil,all_values,source) values ('ברכות',617,'{617}','contributor:bet')"
+is "$(N 617)" '3 2' 'both are findings now: the message is their evidence, not a third finding'
+Q -c "delete from analytics_cache where producer='research_findings_v1'"
+is "$(Q -c "select bool_and((r->>'findings')=(x->>'findings') and (r->>'research')=(x->'stages'->>'research') and (r->>'promo')=(x->'stages'->>'promo'))::text||' '||count(*) from (select r, research_findings_v1('researcher',r->>'slug') x from jsonb_array_elements(research_findings_v1()->'researchers') r) y")" 'true 2' 'a researcher alone and in the list agree, stage by stage'
+# --- a future cut is one condition on the one list: a throwaway copy, cut by source, period and researcher together
+Q <<'S'
+do $x$ declare f text := pg_get_functiondef('research_findings_v1(text,text)'::regprocedure); g text; begin
+ f := replace(f,'research_findings_v1','slice_probe');
+ g := replace(f,'where v_cid is null or v_cid = any(cids)',$q$where (v_cid is null or v_cid = any(cids)) and 'words' = any(sources) and at >= now() - interval '12 hours'$q$);
+ if g = f then raise exception 'the cut point moved'; end if; execute g; end $x$;
+S
+is "$(Q -c "select (a->>'findings')||' '||(a->'sources'->>'words')||' '||(b->>'findings') from (select slice_probe('all') a, slice_probe('researcher','aleph') b) x")" '4 4 4' 'a cut by source, period and researcher together stays consistent'
+Q -c "drop function slice_probe(text,text); delete from analytics_cache where producer='slice_probe' or producer='research_findings_v1'; update contributors set dossier_settings='{\"visibility\":\"private\"}' where slug='bet'"
 is "$(Q -c "select has_function_privilege('anon','research_findings_v1(text,text)','execute')::text||has_function_privilege('authenticated','community_rhythm_v1(date)','execute')::text||(select bool_or(a.grantee=0) from pg_proc p, aclexplode(p.proacl) a where p.proname in ('research_findings_v1','community_rhythm_v1'))::text")" truetruefalse 'the two proposed grants, and none to PUBLIC'
 Q <<'S'
 delete from research_contributions;
@@ -124,7 +168,7 @@ insert into research_contributions(id,parent_id,status,created_at,deleted_at) se
 S
 is "$(Q -c "with d as (select (now() at time zone 'Asia/Jerusalem')::date t), j as (select community_rhythm_v1(t-3) j,t from d) select (j->>'total')||' '||(j->'cal'->>(t-2)::text)||' '||(j->'cal'->>(t-1)::text)||' '||(j->'threads'->>(t-2)::text)||' '||(j->'threads'->>(t-1)::text)||' '||(select sum(n::int) from jsonb_array_elements(j->'hours') r, jsonb_array_elements_text(r) n)||' '||((j->>'through')::date=t-1) from j")" '4 1 3 2 0 4 true' 'whole days only; a reply to a reply stays in its thread; hidden, deleted, today and earlier days are out'
 is "$(Q -c "select count(*) from (values (community_rhythm_v1(null)),(community_rhythm_v1(current_date-900)),(community_rhythm_v1(current_date+2))) v(x) where x is null")" 3 'an unbounded or future question answers nothing'
-is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 9/9 'the read-only acceptance file passes'
+is "$(cd "$D" && Q -f ACCEPTANCE.psql | grep -c '|t$')/$(grep -c "' as check\|^union all select" "$D/ACCEPTANCE.psql")" 10/10 'the read-only acceptance file passes'
 if run 03-shared-readers.sql 2>/dev/null; then is applied refused 'second apply'; else is refused refused 'a second apply is refused'; fi
 run 03-shared-readers.rollback.sql
 is "$(Q -c "select to_regprocedure('research_findings_v1(text,text)') is null and to_regprocedure('community_rhythm_v1(date)') is null and not exists(select 1 from analytics_cache where producer='research_findings_v1')")" t 'rollback leaves nothing behind'

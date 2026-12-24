@@ -70,12 +70,14 @@ export function findingsModel(data) {
   if (data?.version !== 1 || !["all", "number", "researcher"].includes(data.scope)) return null;
   const total = whole(data.findings), stages = data.stages || {}, sources = data.sources || {}, added = data.added || {};
   if (total === null || stages.intake !== total || !allWhole(RESEARCH_STAGES.map(s => stages[s.id])) || RESEARCH_STAGES.some(s => stages[s.id] > total)) return null;
-  if (!allWhole([data.records, data.awaiting_research, data.relations, data.in_several_sources, added.day, added.week, added.month]) || data.records < total) return null;
+  if (!allWhole([data.records, data.awaiting_research, data.no_review, data.relations, data.in_several_sources, added.day, added.week, added.month]) || data.records < total) return null;
+  if (stages.research + data.awaiting_research + data.no_review !== total) return null; // approved, awaiting and never reviewed are every finding
   if (!allWhole(Object.keys(RESEARCH_SOURCES).map(key => sources[key]))) return null;
   return Object.freeze({
     scope: data.scope, ref: data.ref ?? null, at: data.generated_at || null, latestAt: data.latest_at || null, findings: total,
     stages: Object.freeze(RESEARCH_STAGES.map(s => Object.freeze({ ...s, count: stages[s.id] }))),
-    awaiting: data.awaiting_research, relations: data.relations, added: Object.freeze({ day: added.day, week: added.week, month: added.month }),
+    // awaiting: a research item with no decision yet. noReview: a published cipher or a contribution that has no research decision recorded at all.
+    awaiting: data.awaiting_research, noReview: data.no_review, relations: data.relations, added: Object.freeze({ day: added.day, week: added.week, month: added.month }),
     // A finding kept by two sources appears under both, so the sources may add up to more than the findings. Do not sum them.
     sources: Object.freeze(Object.entries(RESEARCH_SOURCES).map(([key, label]) => Object.freeze({ key, label, count: sources[key] }))), shared: data.in_several_sources,
     researchers: Object.freeze((Array.isArray(data.researchers) ? data.researchers : [])
