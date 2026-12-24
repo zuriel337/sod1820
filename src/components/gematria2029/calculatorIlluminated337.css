@@ -174,3 +174,12 @@ html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-
   & .calc666 .sc .cpm .chips .tile666[data-pending] :is(.chip, .strip666):disabled { opacity: 1 !important; cursor: progress; }
   & .calc666 .kit666 .classicLegend .share337[data-pending]:disabled { opacity: 1; cursor: progress; }
 }
+
+/* ZURIEL 24.12.2026: the tools inside an opened method wear that method's colour (the one at its head), not blue.
+   Raziel's button keeps Raziel's own colour. */
+html:not([data-x337]):not([data-x337]):not([data-x337]) #root .sod29-root.royal-shell :is(#calculator-page337, #calculator-sheet337) .calc666 .focus666 {
+  --s29-accent: var(--fam);
+  & .r29-btn.is-primary { background: linear-gradient(135deg, color-mix(in srgb, var(--jewel) 82%, white), var(--jewel)) !important; border-color: var(--fam) !important; color: #fff !important; }
+  & .sod29-spatial-method-stage :is(.sod29-spatial-method-stage__head span, .sod29-spatial-method-stage__result b, .sod29-spatial-method-stage__result b span, .sod29-spatial-method-stage__opening b, .sod29-spatial-method-stage__focus em) { color: var(--fam) !important; }
+  & .sod29-spatial-method-stage__letter.is-focus { border-color: var(--fam) !important; }
+}
