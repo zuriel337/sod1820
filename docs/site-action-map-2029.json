@@ -5550,7 +5550,8 @@
     "test/home-first-words-2029.browser.mjs",
     "test/raziel-site-links.test.mjs",
     "test/site-link-registry.test.mjs",
-    "test/site-navigation-destinations-2029.browser.mjs"
+    "test/site-navigation-destinations-2029.browser.mjs",
+    "test/unified-performance-2029.browser.mjs"
    ]
   },
   {
@@ -7470,7 +7471,7 @@
    ]
   },
   {
-   "path": "/book/:slug/:part",
+   "path": "/book/:slug/*",
    "section": "books",
    "role": "guest+member+admin-actions",
    "guards": [],
@@ -8895,7 +8896,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -8955,7 +8956,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -9036,7 +9037,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/findings",
     "/heichal",
@@ -9107,7 +9108,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9194,7 +9195,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9258,7 +9259,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9315,7 +9316,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9382,7 +9383,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9431,7 +9432,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9468,7 +9469,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9589,7 +9590,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9650,7 +9651,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/community/researcher/:slug"
    ],
@@ -9713,7 +9714,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/community/researcher/:slug"
    ],
    "tests": [
@@ -9810,7 +9811,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/heichal",
     "/היכל",
     "/2029/number/:value"
@@ -9841,7 +9842,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -9910,7 +9911,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9951,7 +9952,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -9988,7 +9989,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10084,7 +10085,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10164,7 +10165,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10228,7 +10229,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10296,7 +10297,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10377,7 +10378,7 @@
     "/video/:assetId",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/findings",
     "/heichal",
@@ -10472,7 +10473,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10504,7 +10505,7 @@
     "/community/chat",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/2029/number/:value",
     "/admin"
@@ -10558,7 +10559,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10620,7 +10621,7 @@
     "/post/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/heichal",
     "/היכל",
@@ -10821,7 +10822,7 @@
     "/research",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code",
     "/2029/number/:value"
    ],
@@ -10923,7 +10924,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -10937,7 +10938,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -10950,7 +10951,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -10966,7 +10967,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -10980,7 +10981,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -10995,7 +10996,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -11010,7 +11011,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": []
@@ -11021,7 +11022,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [
@@ -11035,7 +11036,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": []
@@ -11046,7 +11047,7 @@
     "/codes/:slug",
     "/books",
     "/book/:slug",
-    "/book/:slug/:part",
+    "/book/:slug/*",
     "/code"
    ],
    "tests": [

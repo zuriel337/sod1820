@@ -7,5 +7,5 @@ const passed = (on, ids) => Object.freeze(Object.fromEntries(ids.map(id => [id, 
 export const BOOK_ACCEPTANCE = Object.freeze({
   "ahavat-torah": Object.freeze({ open: true, promo: true, line: "ספר אחד שסופר את התורה: 1,820 פעמים השם, אותיות לפי פרשה וחידושים על כל הסדר.", 
     acceptance: passed("2026-12-24", ["content", "function", "design", "accessibility", "privacy", "security", "performance", "navigation", "sharing", "recovery"]),
-    approval: null, opened: null }),
+    approval: Object.freeze({ on: "2026-12-24", decision: "89dac722-d800-475b-89fe-131adbcd4a79", evidence: `${RECORD}#approval` }), opened: null }),
 });
