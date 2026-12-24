@@ -33,10 +33,3 @@ export function communityMetrics({ week, stats, feed }) {
     discoveries: whole(activity?.discovery), attachments: whole(activity?.attachment),
   };
 }
-
-/** Every community message since the snapshot. PGRST202 (the function is not in the database yet) or any other failure: null, and the snapshot stays. */
-export async function readNewMessageCount(client) {
-  const { data, error } = await client.rpc("community_new_message_count_v1");
-  const count = Number(data);
-  return !error && data != null ? whole(count) : null;
-}

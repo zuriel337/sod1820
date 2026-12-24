@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { communityBaseline as base, communityLifetime, communityMetrics, readNewMessageCount } from "../src/lib/community/communityStats2029.js";
+import { communityBaseline as base, communityLifetime, communityMetrics } from "../src/lib/community/communityStats2029.js";
 import { discoveryTotals } from "../src/lib/research/discoveryCenter2029.js";
 
 const proof = { version:1, source:base.source, after:base.countedAt, first_publications:2 };
@@ -47,12 +47,4 @@ test("337 • no inferred entrances, per-message views or off-window section tot
     assert.equal(communityMetrics({week:{...week,...override}}).views,null);
   }
   assert.equal(communityMetrics({week:{...week,hours:24}}).added,null);
-});
-
-test("337 • the counter keeps the snapshot until community_new_message_count_v1 exists, and never shows a broken value", async () => {
-  const answer = reply => readNewMessageCount({ rpc: async name => { assert.equal(name, "community_new_message_count_v1"); return reply; } });
-  assert.equal(await answer({ data: null, error: { code: "PGRST202" } }), null);
-  assert.equal(await answer({ data: 41, error: null }), 41);
-  assert.equal(await answer({ data: "41", error: null }), 41);
-  for (const data of [null, -1, 1.5, "x"]) assert.equal(await answer({ data, error: null }), null);
 });
