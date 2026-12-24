@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  RESEARCH_STAGES, RESEARCH_METRICS, RESEARCH_SOURCES, readFindings, readCommunityRhythm, forgetResearchMetrics, findingsModel, activityLayers, continueRhythm,
+  RESEARCH_STAGES, RESEARCH_METRICS, RESEARCH_SOURCES, readFindings, readCommunityRhythm, forgetResearchMetrics, findingsModel, activityLayers, continueRhythm, readFindingsList, findingsListModel, FINDING_STATES,
 } from "../supabase/proposed/research-activity-layers-337-20261224/client/researchMetrics2029.js";
 
 const sql = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/03-shared-readers.sql", import.meta.url), "utf8");
@@ -39,6 +39,7 @@ test("the model keeps stages apart and never sums the overlapping sources", () =
   assert.equal(m.sources.reduce((n, s) => n + s.count, 0), 10); // more than the 8 findings: two are kept by two sources
   assert.deepEqual(m.researchers, [{ slug: "aleph", name: "חוקר א", href: "/community/researcher/aleph", findings: 5, approved: 3, partly: 1, published: 4 }]);
   const empty = findingsModel(answer({ scope: "number", ref: "7", records: 0, findings: 0, partly_approved: 0, awaiting_research: 0, no_review: 0, evidence: { approved: 0, awaiting: 0, no_review: 0 }, stages: { intake: 0, calc: 0, research: 0, tree: 0, promo: 0 }, researchers: undefined }));
+  assert.deepEqual(findingsModel(answer({ by_topic: [{ slug: "t", findings: 2, research: 1, partly: 1 }, { slug: "bad/x", findings: 1, research: 0, partly: 0 }, { slug: "u", findings: 9, research: 0, partly: 0 }] })).byTopic, [{ slug: "t", findings: 2, approved: 1, partly: 1 }]);
   assert.equal(empty.findings, 0); assert.deepEqual(empty.researchers, []);
 });
 
@@ -103,10 +104,47 @@ test("an answer that does not continue exactly this snapshot leaves the snapshot
 test("the deploy-order entries that wait for the first connected screen name real files", () => {
   const root = new URL("../", import.meta.url), read = path => readFileSync(new URL(path, root), "utf8");
   const entries = JSON.parse(read("supabase/proposed/research-activity-layers-337-20261224/client/deploy-order-entries.json"));
-  assert.deepEqual(entries.map(e => e.rpc), ["research_findings_v1", "community_rhythm_v1"]);
+  assert.deepEqual(entries.map(e => e.rpc), ["research_findings_v1", "community_rhythm_v1", "research_findings_list_v1"]);
   for (const e of entries) {
     assert.match(read(e.sql), new RegExp("create function public\\." + e.rpc + "\\(", "i"));
     assert.match(read(e.rollback_sql), new RegExp("drop function (if exists )?public\\." + e.rpc, "i"));
     assert.match(read(e.degradation_test), new RegExp(e.rpc));
   }
+});
+
+// --- the list beside the total (04-findings-list.sql)
+const list = readFileSync(new URL("../supabase/proposed/research-activity-layers-337-20261224/04-findings-list.sql", import.meta.url), "utf8");
+const K = c => c.repeat(32);
+const ev = (source, state, over = {}) => ({ source, state, calc: false, at: "2026-12-24T08:00:00Z", text: "שלום = 376", origin: { kind: "message", channel: "x" }, who: { slug: "aleph", name: "חוקר א" }, ...over });
+const item = (key, state, evidence, over = {}) => ({ key: K(key), text: "שלום = 376", method: null, image: null, at: "2026-12-24T08:00:00Z", state, calc: false, tree: null, published: false, sources: ["research"], researchers: [{ slug: "aleph", name: "חוקר א" }], evidence, ...over });
+const page = (items, over = {}) => ({ version: 1, number: 376, findings: items.length, items, next: null, ...over });
+
+test("the list writes no rule of its own: what counts and what state it has come only from the shared core", () => {
+  const code = list.replace(/--[^\n]*/g, "");
+  assert.match(code, /from public\.fn_research_finding_records_v1\(p_number\)/);
+  assert.match(code, /public\.fn_research_finding_state_v1\(bool_or\(research\), bool_or\(waits\)\)/);
+  for (const rule of [/privacy_scope/, /private_reason/, /research_state/, /personal_scope/, /is_published/, /held_at/, /visibility/, /'candidate'/, /torat-haremez/]) assert.doesNotMatch(code, rule);
+  const grants = code.match(/grant execute[^;]+;/g); assert.equal(grants.length, 1); assert.match(grants[0], /research_findings_list_v1\(integer, integer, text\) to anon, authenticated/);
+});
+
+test("a finding has one state and every evidence keeps its own", () => {
+  const m = findingsListModel(page([item("a", "partly", [ev("research", "approved"), ev("words", "awaiting")]), item("b", "approved", [ev("research", "approved"), ev("ciphers", "none")]), item("c", "none", [ev("ciphers", "none")])]));
+  assert.deepEqual(m.items.map(i => i.label), [FINDING_STATES.partly, FINDING_STATES.approved, FINDING_STATES.none]);
+  assert.deepEqual(m.items[0].evidence.map(e => e.state), ["approved", "awaiting"]);
+  assert.equal(m.items[0].researchers[0].href, "/community/researcher/aleph");
+});
+
+test("a page that contradicts its evidence, repeats a finding or is malformed is refused whole", () => {
+  const good = item("a", "awaiting", [ev("research", "awaiting")]);
+  assert.ok(findingsListModel(page([good])));
+  for (const bad of [null, page([good], { version: 2 }), page([{ ...good, state: "approved" }]), page([good, good]), page([{ ...good, evidence: [] }]), page([{ ...good, evidence: [ev("other", "awaiting")] }]), page([{ ...good, key: "x" }]), page([good], { findings: 0 }), page([good], { next: "x" }), page([good], { next: undefined })]) assert.equal(findingsListModel(bad), null);
+  assert.equal(findingsListModel(page([{ ...good, image: "javascript:1" }])).items[0].image, null);
+});
+
+test("the list asks only a well-formed question, stores nothing, and answers null before the SQL is applied", async () => {
+  const c = client({ data: null, error: { code: "PGRST202" } });
+  for (const [n, o] of [[0], ["1;x"], [2147483648], [376, { limit: 0 }], [376, { limit: 41 }], [376, { after: "x" }]]) assert.equal(await readFindingsList(n, o, c), null);
+  assert.equal(c.calls.length, 0);
+  assert.equal(findingsListModel(await readFindingsList(376, {}, c)), null); await readFindingsList(376, { limit: 40, after: "1798000000000000|" + K("a") }, c);
+  assert.deepEqual(c.calls, [["research_findings_list_v1", { p_number: 376, p_limit: 12, p_after: null }], ["research_findings_list_v1", { p_number: 376, p_limit: 40, p_after: "1798000000000000|" + K("a") }]]);
 });

@@ -82,17 +82,17 @@ as $function$
            coalesce(r.meta #>> '{governance,published}', '') = 'true' as published,
            coalesce(owner.id, uq.cid) as cid
       from public.fn_research_open_findings_v1() r   -- the one rule of what is counted (file 01); no condition on the source is repeated here
-      left join public.channel_updates cu on split_part(coalesce(r.source_ref, ''), '#', 1) = 'channel_updates:' || cu.id::text   -- only for its researcher
+      left join public.channel_updates cu on cu.id = case when r.source_ref like 'channel\_updates:%' and pg_input_is_valid(substr(split_part(r.source_ref, '#', 1), 17), 'uuid') then substr(split_part(r.source_ref, '#', 1), 17)::uuid end   -- only for its researcher; by its key
       left join pubw owner on owner.id = cu.contributor_id
       left join uq on cu.contributor_id is null and uq.nm = lower(btrim(r.contributor))
      where (p_number is null or r.value = p_number
-         or public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))   -- the other numbers of a message that has several
+         or exists (select 1 from parts) and public.fn_research_claim_uid(r.engine_detail->>'claimed_expression') in (select phrase from parts))   -- the other numbers of a message that has several
   ), gw as materialized (   -- expressions a named researcher brought; filtered by name before the eligibility function
     select g.id, g.phrase, g.created_at, g.node_id, uq.cid, substring(g.notes from '^קודם מממצא-וואטסאפ \(([0-9a-f-]{36})\)') as contribution
       from public.gematria_words g   -- the three ways an administrator admits a researcher's expression: from a contribution, the wizard, the researcher page
       join uq on uq.nm = lower(btrim(regexp_replace(coalesce(g.source, ''), '^(contribution|wizard):', '')))
      where g.is_verified and g.is_published and not coalesce(g.is_encrypted, false) and lower(btrim(g.source)) <> 'sod1820'
-       and (p_number is null or p_number = any(g.all_values) or public.fn_research_claim_uid(g.phrase) in (select phrase from parts))   -- a cheap prefilter
+       and (p_number is null or p_number = any(g.all_values) or exists (select 1 from parts) and public.fn_research_claim_uid(g.phrase) in (select phrase from parts))   -- a cheap prefilter
   ), base as materialized (
     select 'research'::text as source, 'research:' || ro.id as rid, null::text as contribution, ro.created_at as at, ro.cid,
            coalesce(nullif(public.fn_research_claim_uid(case when ro.expression is not null and ro.value is not null
@@ -106,11 +106,13 @@ as $function$
     select 'words', 'words:' || gw.id, gw.contribution, gw.created_at, gw.cid, coalesce(nullif(public.fn_research_claim_uid(gw.phrase || '=' || mv.value), ''), 'row:' || gw.id),
            false, true, true, false, gw.node_id, true, p_number is null or mv.value = p_number
       from gw cross join lateral public.gematria_word_method_value_v1(gw.id, null) mv
+  ), met as materialized (   -- looked up once for all expressions, not once for each of them
+    select parts.id, parts.ord, parts.k, b.k is not null as ok from parts left join (select distinct k from base) b on b.k = parts.k
   ), known as (   -- the findings a contribution already became: by the recorded link, or because every one of its expressions is a finding
     select co.id, b.k from co join base b on b.contribution = co.id::text
     union
-    select p.id, b.k from parts p join base b on b.k = p.k
-     where not exists (select 1 from (select q.ord, bool_or(q.k in (select k from base)) as ok from parts q where q.id = p.id group by q.ord) o where not o.ok)
+    select p.id, p.k from met p
+     where p.ok and p.id not in (select o.id from (select q.id, bool_or(q.ok) as ok from met q group by q.id, q.ord) o where not o.ok)
   )
   select x.*, public.fn_research_finding_state_v1(x.research, x.waits) as state from (
     select source, rid, at, cid, k, relation, calc, research, waits, node, promo, here from base
@@ -167,6 +169,7 @@ begin
       from public.contributors c
      where c.active and c.merged_into is null and not coalesce(c.locked, false) and not coalesce(c.building, false)
        and coalesce(c.dossier_settings->>'visibility', 'public') = 'public';
+    if p_scope = 'all' then v_sig := v_sig || (select md5(coalesce(string_agg(t.slug, ',' order by t.slug), '')) from public.topic_cards_public t); end if;   -- and of public topics
     v_sig := v_sig || v_day::text;
     v_out := public.analytics_cache_get_v1(v_key, 'research_findings_v1');
     if v_out is not null and v_out->>'_sig' = v_sig then return v_out - '_sig'; end if;
@@ -213,6 +216,12 @@ begin
     'researchers', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'name', w.display_name, 'findings', w.n, 'research', w.r, 'partly', w.h, 'promo', w.p) order by w.n desc, w.slug)
       from (select p.slug, p.display_name, count(*) as n, count(*) filter (where f.state = 'approved') as r, count(*) filter (where f.state = 'partly') as h, count(*) filter (where f.promo) as p
               from selected f cross join lateral unnest(f.cids) c join pubw p on p.id = c group by p.id, p.slug, p.display_name) w), '[]'::jsonb),
+    -- by the one tree only: the finding's node and a public topic joined by the tree's own two links, "converges_on" and "contains". Not by tag, text or guess. A finding under
+    -- two topics is one finding in each and one in the total, so these are never summed.
+    'by_topic', coalesce((select jsonb_agg(jsonb_build_object('slug', w.slug, 'findings', w.n, 'research', w.r, 'partly', w.h) order by w.n desc, w.slug)
+      from (select l.slug, count(*) as n, count(*) filter (where l.state = 'approved') as r, count(*) filter (where l.state = 'partly') as h
+              from (select distinct t.slug, f.k, f.state from selected f cross join lateral unnest(f.nodes) x(node)
+                      join public.edges e on e.to_node = x.node and e.relation_type in ('converges_on', 'contains') join public.topic_cards_public t on t.node_id = e.from_node) l group by l.slug) w), '[]'::jsonb),
     'documents', (select count(distinct g.image_url) from public.gallery_images g where g.published = 1 and coalesce(g.min_tier, 0) = 0 and not coalesce(g.curator_hidden, false)),
     'topics', (select count(*) from public.topic_cards_public)) end
   into v_out from selected;
