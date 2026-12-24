@@ -10,7 +10,8 @@ import { timeLabel } from "../../lib/community/communityRoyal2029.js";
 import { sourceOf, relationsOf } from "../../lib/community/communityRoyalTour2029.js";
 
 const SHORT = new Intl.DateTimeFormat("he-IL", { timeZone: "Asia/Jerusalem", day: "numeric", month: "numeric" });
-export const when = iso => (Number.isFinite(Date.parse(iso)) ? `${SHORT.format(new Date(iso))} · ${timeLabel(iso)}` : "");
+export const whenFull = iso => (Number.isFinite(Date.parse(iso)) ? `${SHORT.format(new Date(iso))} · ${timeLabel(iso)}` : "");
+export const when = iso => (Number.isFinite(Date.parse(iso)) ? SHORT.format(new Date(iso)) : "");
 export const initialOf = name => [...String(name || "").replace(/[^\p{L}]/gu, "")][0] || "·";
 export const nf = n => Number(n).toLocaleString("he-IL");
 const trimBody = (s, n) => (s.length <= n ? s : s.slice(0, s.lastIndexOf(" ", n) > n * 0.6 ? s.lastIndexOf(" ", n) : n).replace(/[\s,.;:־-]+$/, "") + "…");
@@ -62,7 +63,7 @@ export function Scene({ entry, entries, viewer = {}, lead = false, startOpen = f
   return <Tag className="rt-scene" data-lead={lead || undefined} data-art={entry.image ? "yes" : undefined} data-hue={sourceOf(entry.source).hue}>
     {entry.image && <Art entry={entry} />}
     <div className="rt-scene-main">
-      <p className="rt-top"><Voice id={entry.source} /><time dateTime={entry.at}>{when(entry.at)}</time></p>
+      <p className="rt-top"><Voice id={entry.source} /><time dateTime={entry.at} title={viewer.admin ? whenFull(entry.at) : undefined}>{when(entry.at)}</time></p>
       {entry.numbers.length > 0 && <p className="rt-numbers" aria-label="מספרים בממצא">{entry.numbers.map(n => <Num key={n} n={n} size={lead ? "xl" : "l"} />)}</p>}
       <h3 className="rt-title">{entry.title}</h3>
       {text && <p className="rt-body">{text}</p>}
@@ -76,7 +77,7 @@ export function Scene({ entry, entries, viewer = {}, lead = false, startOpen = f
       {entry.tree && <p className="rt-treeline"><TreeMark tree={entry.tree} /></p>}
       {open && <div className="rt-margin">
         {near.length > 0 && <div><h4>באותו מספר</h4><ul>{near.map(({ entry: e, shared }) => <li key={e.id}><Num n={shared[0]} size="s" /><span>{e.title}</span><Voice id={e.source} /></li>)}</ul></div>}
-        {entry.occurredAt && <p className="rt-fine">תאריך המקור: {when(entry.occurredAt).split(" · ")[0]}</p>}
+        {viewer.admin && entry.occurredAt && <p className="rt-fine">תאריך המקור: {when(entry.occurredAt)}</p>}
         {entry.link && entry.link.startsWith("/community/chat") && <p><a className="rt-go" href={entry.link}>לדיון בקהילה</a></p>}
       </div>}
     </div>
@@ -86,5 +87,5 @@ export function Scene({ entry, entries, viewer = {}, lead = false, startOpen = f
 
 // A single line: voice, title, time. Used by the Home miniature and the researcher's road.
 export function Line({ entry }) {
-  return <p className="rt-line" data-hue={sourceOf(entry.source).hue}><i aria-hidden="true" /><span>{entry.title}</span><time dateTime={entry.at}>{when(entry.at).split(" · ")[0]}</time></p>;
+  return <p className="rt-line" data-hue={sourceOf(entry.source).hue}><i aria-hidden="true" /><span>{entry.title}</span><time dateTime={entry.at}>{when(entry.at)}</time></p>;
 }

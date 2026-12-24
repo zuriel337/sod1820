@@ -33,7 +33,6 @@ export function FindingsCoins({ view }) {
       <li data-hue="teal"><b>{nf(view.stages.find(s => s.id === "promo").count)}</b><span>פורסמו</span></li>
       <li data-hue="violet"><b>{nf(view.added.month)}</b><span>נוספו החודש</span></li>
     </ul>
-    {!isSample(view) && <p className="rt-fine">מתעדכן עד עשר דקות אחרי שהממצא אושר להצגה.</p>}
   </section>;
 }
 

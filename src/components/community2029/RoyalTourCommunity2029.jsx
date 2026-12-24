@@ -7,11 +7,13 @@ import Icon from "../experience2029/NavigationIcon2029.jsx";
 import { dayLabel } from "../../lib/community/communityRoyal2029.js";
 import { days, voicesOf, skyView, sourceOf, relationsOf } from "../../lib/community/communityRoyalTour2029.js";
 import { Scene, Num, Voice, Credit, Verified, TreeMark, when } from "./RoyalTourParts2029.jsx";
+import { Plate } from "./RoyalTourRhythm2029.jsx";
 
 const reduced = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 // ── 1. the river ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-export function River({ entries, viewer }) {
+const PLATES = ["clock", "board", "spiral"];
+export function River({ entries, viewer, stat = "crown" }) {
   const [voice, setVoice] = useState("all");
   const [shown, setShown] = useState(16);
   const voices = useMemo(() => voicesOf(entries), [entries]);
@@ -19,21 +21,25 @@ export function River({ entries, viewer }) {
   const part = list.slice(0, shown);
   return <div className="rt-river">
     <nav className="rt-voices" aria-label="סינון לפי מקור">
-      <button type="button" aria-pressed={voice === "all"} onClick={() => { setVoice("all"); setShown(16); }}>הכול <small>{entries.length}</small></button>
-      {voices.map(v => <button key={v.id} type="button" data-hue={v.hue} aria-pressed={voice === v.id} onClick={() => { setVoice(v.id); setShown(16); }}><i aria-hidden="true" />{v.label} <small>{v.n}</small></button>)}
+      <button type="button" aria-pressed={voice === "all"} onClick={() => { setVoice("all"); setShown(16); }}>הכול</button>
+      {voices.map(v => <button key={v.id} type="button" data-hue={v.hue} aria-pressed={voice === v.id} onClick={() => { setVoice(v.id); setShown(16); }}><i aria-hidden="true" />{v.label}</button>)}
     </nav>
-    {days(part).map(d => <section key={d.key} className="rt-day">
+    {(groups => groups.map((d, gi) => <React.Fragment key={d.key}><section className="rt-day">
       <h2 className="rt-dayname"><span>{dayLabel(d.key)}</span></h2>
       <ol className="rt-thread">{d.list.map((e, i) => <li key={e.id}><Scene entry={e} entries={entries} viewer={viewer} lead={i === 0 && (e.image || e.numbers.length > 0)} /></li>)}</ol>
-    </section>)}
+    </section>{stat === "plates" && voice === "all" && PLATES.map((p, k) => (Math.min(k * 2, groups.length - 1) === gi ? <Plate key={p} id={p} /> : null))}</React.Fragment>))(days(part))}
     {shown < list.length && <p className="rt-moreline"><button type="button" onClick={() => setShown(n => n + 16)}>עוד {Math.min(16, list.length - shown)} ממצאים</button></p>}
     {list.length === 0 && <p className="rt-empty">אין כרגע ממצאים מהמקור הזה.</p>}
   </div>;
 }
 
 // ── 2. the scroll ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
-export function Scroll({ entries, viewer }) {
-  const pages = useMemo(() => entries.slice(0, 24), [entries]);
+export function Scroll({ entries, viewer, stat = "crown" }) {
+  const pages = useMemo(() => {
+    const list = entries.slice(0, 24);
+    if (stat !== "plates") return list;
+    return [...list.slice(0, 5), { id: "plate-clock", plate: "clock" }, ...list.slice(5, 11), { id: "plate-board", plate: "board" }, ...list.slice(11, 17), { id: "plate-spiral", plate: "spiral" }, ...list.slice(17)];
+  }, [entries, stat]);
   const [at, setAt] = useState(0);
   const [margin, setMargin] = useState(false);
   const track = useRef(null);
@@ -48,11 +54,11 @@ export function Scroll({ entries, viewer }) {
     [...el.children].forEach(c => io.observe(c));
     return () => io.disconnect();
   }, [pages]);
-  const cur = pages[at];
+  const cur = pages[at]?.plate ? null : pages[at];
   const near = cur ? relationsOf(cur, entries) : [];
   return <div className="rt-scroll" onKeyDown={e => { if (e.key === "ArrowLeft") go(at + 1); else if (e.key === "ArrowRight") go(at - 1); }}>
     <ol className="rt-pages" ref={track} tabIndex={0} aria-label="דפי המגילה">
-      {pages.map((e, i) => <li key={e.id} data-i={i} className="rt-page" data-hue={sourceOf(e.source).hue} data-art={e.image ? "yes" : undefined} aria-label={`דף ${i + 1} מתוך ${pages.length}`}>
+      {pages.map((e, i) => e.plate ? <li key={e.id} data-i={i} className="rt-page is-plate" aria-label={`דף ${i + 1} מתוך ${pages.length}`}><Plate id={e.plate} /></li> : <li key={e.id} data-i={i} className="rt-page" data-hue={sourceOf(e.source).hue} data-art={e.image ? "yes" : undefined} aria-label={`דף ${i + 1} מתוך ${pages.length}`}>
         {e.image && <img className="rt-page-art" src={e.image} alt="" loading={i < 2 ? "eager" : "lazy"} decoding="async" />}
         <div className="rt-page-in">
           <p className="rt-top"><Voice id={e.source} /><time dateTime={e.at}>{when(e.at)}</time></p>
@@ -66,14 +72,14 @@ export function Scroll({ entries, viewer }) {
     </ol>
     <div className="rt-scroll-nav">
       <button type="button" className="rt-step" onClick={() => go(at - 1)} disabled={at === 0} aria-label="הדף הקודם"><Icon name="back" size={18} /></button>
-      <ol className="rt-beads" aria-hidden="true">{pages.map((e, i) => <li key={e.id}><button type="button" tabIndex={-1} data-hue={sourceOf(e.source).hue} aria-current={i === at ? "true" : undefined} onClick={() => go(i)} /></li>)}</ol>
+      <ol className="rt-beads" aria-hidden="true">{pages.map((e, i) => <li key={e.id}><button type="button" tabIndex={-1} data-hue={e.plate ? "gold" : sourceOf(e.source).hue} aria-current={i === at ? "true" : undefined} onClick={() => go(i)} /></li>)}</ol>
       <button type="button" className="rt-step" onClick={() => go(at + 1)} disabled={at === pages.length - 1} aria-label="הדף הבא"><span style={{ display: "inline-flex", transform: "scaleX(-1)" }}><Icon name="back" size={18} /></span></button>
     </div>
-    <p className="rt-scroll-count">{at + 1} מתוך {pages.length} · <button type="button" className="rt-more" aria-expanded={margin} onClick={() => setMargin(v => !v)}>הערות בשוליים</button></p>
+    <p className="rt-scroll-count">{at + 1} מתוך {pages.length}{cur && <> · <button type="button" className="rt-more" aria-expanded={margin} onClick={() => setMargin(v => !v)}>הערות בשוליים</button></>}</p>
     {margin && cur && <aside className="rt-sheet" aria-label="הערות בשוליים">
       <h4>{cur.title}</h4>
-      {near.length > 0 ? <ul>{near.map(({ entry: e, shared }) => <li key={e.id}><Num n={shared[0]} size="s" /><span>{e.title}</span><Voice id={e.source} /></li>)}</ul> : <p className="rt-fine">אין כרגע ממצא אחר שנושא את אותו מספר.</p>}
-      {cur.occurredAt && <p className="rt-fine">תאריך המקור: {when(cur.occurredAt).split(" · ")[0]}</p>}
+      {near.length > 0 ? <ul>{near.map(({ entry: e, shared }) => <li key={e.id}><Num n={shared[0]} size="s" /><span>{e.title}</span><Voice id={e.source} /></li>)}</ul> : null}
+      {viewer.admin && cur.occurredAt && <p className="rt-fine">תאריך המקור: {when(cur.occurredAt)}</p>}
       {cur.link && <p><a className="rt-go" href={cur.link}>{cur.link.startsWith("/community/chat") ? "לדיון בקהילה" : "לפתיחה"}</a></p>}
       {viewer.admin && <p className="rt-fine">מנהל · {cur.gate.sourceRef}</p>}
     </aside>}
@@ -82,7 +88,7 @@ export function Scroll({ entries, viewer }) {
 
 // ── 3. the dome ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 const W = 100, H = 118;
-export function Sky({ entries, viewer }) {
+export function Sky({ entries, viewer, stat = "crown" }) {
   const sky = useMemo(() => skyView(entries), [entries]);
   const first = useMemo(() => (sky.stars.slice(0, 12).sort((a, b) => b.entry.numbers.length - a.entry.numbers.length)[0] || sky.stars[0]).id, [sky]);
   const [id, setId] = useState(first);
@@ -106,8 +112,8 @@ export function Sky({ entries, viewer }) {
         <text className="rt-axis" x="95" y={H - 3} textAnchor="start">הכי חדש</text>
         <text className="rt-axis" x="5" y={H - 3} textAnchor="end">הכי ישן</text>
       </svg>
-      <figcaption>כל כוכב הוא ממצא, ושורת צבע היא מקור. קו בין שני כוכבים אומר שהם נושאים אותו מספר.</figcaption>
     </figure>
     <div className="rt-plate"><Scene key={chosen.id} entry={chosen.entry} entries={entries} viewer={viewer} lead startOpen /></div>
+    {stat === "plates" && <div className="rt-sky-plates">{PLATES.map(p => <Plate key={p} id={p} />)}</div>}
   </div>;
 }

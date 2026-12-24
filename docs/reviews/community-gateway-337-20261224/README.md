@@ -86,3 +86,22 @@ Address: `/community?view=tour2` (the first tour stays at `?view=tour`). Visitor
 - **Seam to package 20A.** `communityMetricsAdapter2029.js` turns the output of `findingsModel()` into one `metrics` prop. Components take `metrics` or null; null is never drawn as a zero. The single connection point is `useMetrics` in `RoyalTourMetrics2029.jsx`. It does not import the proposed module (it still lives under `supabase/proposed/...`); connecting is the "צעד המעבר" in that package's `CONNECT.md` plus one function body. A manager-only switch (`&v=admin&m=sample`) draws the connected look with a **structure-only sample** (round placeholders, no person named, labelled on screen).
 - **Not done, by design.** No per-researcher number is drawn before the answer exists (the adapter and `HeldCounts` are ready and tested with fixtures); no `research_findings_v1`, no SQL, no transport allow-list line.
 - **Tests.** `test/community-metrics-seam-337.test.mjs` (6) and `test/community-royal-tour-337.test.mjs` (10): 189/189 with the first tour's.
+
+## 14. ניקיון חזותי, שלוש חלופות לסטטיסטיקה, וחיבור הגילוי היומי והערוצים (24.12.2026)
+
+**ניקיון.** מהחזית הוסרו: משפט הפתיחה, שורת ה"שאלה" של החלופה, הערת התחתית, תאריכי הצילום, הערות המדגם, מספר הכיכר המסוכם, ספירות הצ'יפים ומשפטי המצב הריק. תאריך ממצא מוצג כיום בלבד. מה שהוסר נמצא בחלונית ⓘ (`RoyalTourInfo2029.jsx`) לפי דרישה, ובתצוגת מנהל. בורר החלופות והסיור הקודם נאספו לשורת "חלופות" מתקפלת.
+
+**סטטיסטיקה מלכותית, שלוש חלופות (`&st=crown|plates|observatory`).** כולן משתמשות ב־`CommunityRoyalFigures2029` (שעון השבוע, לוח ארבע השנים, ספירלת השיחות) מעל `communityGateway2029.js` הקיים, בלי ספירה חדשה. הרכיבים קיבלו `quiet` (בלי הערות) ו־`marks` (טבעות זהב על ימי החוקר, מתוך תאריכי פריטים שכבר מוחזקים במסך).
+1. **עטרה:** שורת מטבעות דקה ומדליון "הקהילה בשעות" שפותח את שלוש הדמויות בחלונית. בדף חוקר: ימיו על הלוח.
+2. **לוחיות:** הדמויות כלוחיות בתוך הזרם (נהר, מגילה, כיפה), בכיכר ובדף החוקר.
+3. **מצפה:** פרק נפרד עם לשוניות; בעטרה אין סטטיסטיקה בקהילה, רק "דלת" למצפה.
+
+לא נלקחו `people-river` ו־`people-path` (טיוטות JS בארטיפקט פרטי; הנתונים בהן מדומים). לא נוצר מונה.
+
+**הגילוי היומי והערוצים מול הקוראים הקנוניים (המלצה, ללא קורא מתחרה).**
+- **קבוצות, כולל הגילוי היומי:** הקורא `world_group_source_arrivals_v2` מקבל ארבעה כותבים בלבד, ולכן הגילוי היומי כקבוצה אינו מגיע. ההצעה `supabase/proposed/20261219000000_community_group_source_arrivals_v1_PROPOSAL.sql` (החלטות 6d29b53a, 295ba439, 7a384e3a) מרחיבה זאת לקהילה בלבד (torat-haremez, gilui-yomi, ki-la-hamelucha-gematria; טקסט בלבד; אותה הוכחת מקור, טיוח והחזקה). `communityGroupStream2029.groupsPage` כבר קורא אותה תחילה ונופל ל־v2, ולכן החיבור הוא אישור SQL בלבד, בלי שינוי קוד. נבדק חי: הפונקציה עדיין לא קיימת (PGRST202).
+- **ערוצים, זרם המציאות, פוסטים, צפנים והתכנסויות:** להרחיב את `fetchSystemFeedPublicSources2029` / `useSystemFeed2029` (אותו מסנן, אותו `sourceRef`) ולצרוך בקהילה דרך המתאם הקיים. לא נוספת קריאה למסד, מטמון או עותק תוכן.
+- **פתוח:** ערוץ gilui-yomi ללא שורות ציבוריות חדשות מאז 21.11 (ההמשך שלו הוא בקבוצה); מדיה של כותבים נוספים דורשת עותק ציבורי נפרד; מגבלת ארבעת הכותבים בעולם נשארת בכוונה.
+- אין החלה של SQL ואין שינוי סטטוס של הודעה 808af881.
+
+**לא נבדק:** מכשיר אמיתי, רינדור מאוחסן, סשן הסטטיסטיקה (לא אותר ברשימות הסשנים שנקראו; לא נשלחה הודעה). `npm run build` מלא לא הורץ, רק `preview-community-gateway-337/build.mjs` (שער המעטפת PASS).

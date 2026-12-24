@@ -15,6 +15,13 @@ export default function AdminDesk() {
         <b role="cell">{SOURCES[r.id]?.label || r.id}{have[r.id] ? <small> · {have[r.id]} בצילום</small> : null}</b>
         <span role="cell">{r.now}</span><span role="cell">{r.community}</span><em role="cell">{r.gap}</em></div>)}
     </div>
+    <h3 className="rt-desk-sub">המלצת חיבור (בלי קורא מתחרה)</h3>
+    <ol className="rt-desk-notes">
+      <li><b>1 · קבוצות, כולל הגילוי היומי:</b> לאשר את ההצעה community_group_source_arrivals_v1 (קובץ 20261219000000 בתיקיית ההצעות של המסד, החלטות 6d29b53a, 295ba439, 7a384e3a). הקהילה כבר קוראת אותה קודם ונופלת ל־v2 (communityGroupStream2029.groupsPage), ולכן אין שינוי קוד. היא מוסיפה הודעות מוכחות מקבוצות המקור torat-haremez, gilui-yomi ו־ki-la-hamelucha-gematria, טקסט בלבד, ומשאירה את world_group_source_arrivals_v2 ואת עכשיו כמות שהם. נדרש אישור מפורש של ZURIEL להחלת ה־SQL.</li>
+      <li><b>2 · ערוצים, זרם המציאות, פוסטים, צפנים והתכנסויות:</b> להרחיב את הקורא הקיים fetchSystemFeedPublicSources2029 (וה־fetchWorldDiscoveryStream) בייצוא של הפריטים המנורמלים שכבר בונה חלונית עכשיו, ולצרוך אותם בקהילה דרך המתאם הקיים. אותם מסננים, אותו סינון הרשאות (publicNowSourceHref, publicNowMediaHref) ואותו מפתח sourceRef לביטול כפילויות. אין קריאה חדשה למסד, אין עותק תוכן ואין מטמון מקביל.</li>
+      <li><b>3 · רשימת ההתחלה לקבלה:</b> שני הצעדים אינם תלויים זה בזה ואינם תלויים בחבילה 20א. מגבלת ארבעת הכותבים נשארת בעולם בכוונה; הקהילה מרחיבה רק את שלה.</li>
+      <li><b>מה נשאר פתוח:</b> ערוץ gilui-yomi עצמו ללא שורות ציבוריות חדשות מאז 21.11, ולכן ההמשך שלו בקהילה הוא בקבוצה (צעד 1), לא בערוץ. מדיה של כותבים נוספים עדיין דורשת עותק ציבורי נפרד.</li>
+    </ol>
     <ul className="rt-desk-notes">
       <li><b>תור הקליטה המוגן:</b> {queueCount()} ביטויים של יצחק שחר קנדרו (573 ו־1237). הטקסט שלהם אינו מוצג כאן, רק הספירה.</li>
       <li><b>הכלל:</b> חלונית עכשיו לא נוגעת עד הקבלה. הרענון אחריה יעבור רק דרך הקוראים הקיימים, עם בדיקת הרשאה, זהות, תאריך, קרדיט ומקור; בלי עותק תוכן ובלי עקיפת הקפאה.</li>

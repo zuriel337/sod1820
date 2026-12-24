@@ -7,7 +7,7 @@ import * as M from "../src/lib/community/communityRoyalTour2029.js";
 import { publicStorageMedia } from "../src/lib/mediaEgressGuard.js";
 
 const read = p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8");
-const FILES = ["RoyalTourParts2029", "RoyalTourCommunity2029", "RoyalTourPeople2029", "RoyalTourHome2029", "RoyalTourStats2029", "RoyalTourAdmin2029", "CommunityRoyalTour2029"];
+const FILES = ["RoyalTourParts2029", "RoyalTourCommunity2029", "RoyalTourPeople2029", "RoyalTourHome2029", "RoyalTourStats2029", "RoyalTourAdmin2029", "CommunityRoyalTour2029", "RoyalTourMetrics2029", "RoyalTourRhythm2029", "RoyalTourInfo2029"];
 
 test("the snapshot holds every source the 'now' window reads, and every picture is a public object", () => {
   for (const s of ["or-geula", "reality-code", "gilui-yomi", "site-news", "reality-stream", "post", "cipher", "torat-haremez"]) assert.ok((snap.provenance.counts[s] || 0) > 0, s);

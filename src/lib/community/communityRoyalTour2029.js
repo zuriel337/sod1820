@@ -206,7 +206,14 @@ export const ALTERNATIVES = Object.freeze([
   Object.freeze({ id: "scroll", label: "המגילה", ask: "דף אחד בכל פעם, בהחלקה, עם הערות בשוליים." }),
   Object.freeze({ id: "sky", label: "כיפת הגילויים", ask: "כל ממצא הוא כוכב; מספר משותף מחבר ביניהם." }),
 ]);
+// Three ways to set the Royal Statistics figures inside the community, the square and the researcher page (they reuse the library's figures; they count nothing).
+export const STAT_MODES = Object.freeze([
+  Object.freeze({ id: "crown", label: "עטרה", about: "מטבעות שקטים ומדליון אחד בראש כל חדר; הציורים נפתחים לפי דרישה." }),
+  Object.freeze({ id: "plates", label: "לוחיות", about: "הציורים יושבים בתוך הזרם עצמו, בין הממצאים, בכל חדר לפי אופיו." }),
+  Object.freeze({ id: "observatory", label: "מצפה", about: "חדר משלו לציורים הגדולים, ובכל חדר דלת קטנה אליו." }),
+]);
+export const isStatMode = id => STAT_MODES.some(m => m.id === id);
 export const isChapter = id => CHAPTERS.some(c => c.id === id);
 export const isAlt = id => ALTERNATIVES.some(a => a.id === id);
-export const DEFAULTS = Object.freeze({ chapter: "community", alt: "river", viewer: "guest" });
+export const DEFAULTS = Object.freeze({ chapter: "community", alt: "river", viewer: "guest", stat: "crown" });
 export const hasImage = e => Boolean(e.image);

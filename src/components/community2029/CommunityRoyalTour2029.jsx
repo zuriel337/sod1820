@@ -2,34 +2,42 @@
 // Five chapters: the community in three complete alternatives, the researchers' square, the researcher's page, the Home front, the numbers.
 // Two views of the same entries: the VISITOR sees the finding; the MANAGER also sees stages, readers and the protected queue. The first tour stays at ?view=tour.
 // View only: no write, no send, no live connection. Everything is a real public row frozen on 24.12.2026, and the page says so.
-import React, { useCallback, useEffect, useMemo } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { applySeo } from "../../lib/seo.js";
-import { tourEntries, tourPhoto, CHAPTERS, ALTERNATIVES, DEFAULTS, isChapter, isAlt, researchers } from "../../lib/community/communityRoyalTour2029.js";
+import { tourEntries, CHAPTERS, ALTERNATIVES, STAT_MODES, DEFAULTS, isChapter, isAlt, isStatMode, researchers } from "../../lib/community/communityRoyalTour2029.js";
+import { dayKey } from "../../lib/community/communityRoyal2029.js";
 import { River, Scroll, Sky } from "./RoyalTourCommunity2029.jsx";
 import { Square, ResearcherPage } from "./RoyalTourPeople2029.jsx";
 import HomeMini from "./RoyalTourHome2029.jsx";
-import Stats from "./RoyalTourStats2029.jsx";
+import Stats, { LibraryCoins } from "./RoyalTourStats2029.jsx";
+import InfoSheet from "./RoyalTourInfo2029.jsx";
+import { Sheet, Figure, Crown, Door, Observatory } from "./RoyalTourRhythm2029.jsx";
 import AdminDesk from "./RoyalTourAdmin2029.jsx";
-import { useMetrics } from "./RoyalTourMetrics2029.jsx";
+import { useMetrics, FindingsCoins } from "./RoyalTourMetrics2029.jsx";
 import "../experience2029/royal2029.css";
 import "./communityRoyalTour2029.css";
 
-const DAY = new Intl.DateTimeFormat("he-IL", { timeZone: "UTC", day: "numeric", month: "numeric", year: "numeric" });
+const WITH_STATS = ["community", "square", "researcher"];
 
 export default function CommunityRoyalTour2029() {
   const [params, setParams] = useSearchParams();
   const entries = useMemo(() => tourEntries(), []);
   const chapter = isChapter(params.get("c")) ? params.get("c") : DEFAULTS.chapter;
   const alt = isAlt(params.get("alt")) ? params.get("alt") : DEFAULTS.alt;
+  const stat = isStatMode(params.get("st")) ? params.get("st") : DEFAULTS.stat;
   const manager = params.get("v") === "admin";
+  const [sheet, setSheet] = useState(null);
   const viewer = useMemo(() => (manager ? { admin: true, member: true } : {}), [manager]);
   const metrics = useMetrics({ manager, wantsSample: params.get("m") === "sample" });
   const slug = params.get("r") || researchers(entries)[0]?.slug;
   useEffect(() => { applySeo({ title: "סיור קבלה — קהילת הרמז", description: "סיור קבלה פרטי.", path: "/community?view=tour2", noindex: true }); }, []);
   const patch = useCallback(fn => { const next = new URLSearchParams(params); fn(next); setParams(next, { replace: true, preventScrollReset: true }); }, [params, setParams]);
   const openResearcher = s => patch(n => { n.set("c", "researcher"); n.set("r", s); });
-  const frozen = DAY.format(new Date(tourPhoto.frozenOn + "T12:00:00Z"));
+  const marks = useMemo(() => {
+    const who = researchers(entries).find(r => r.slug === slug);
+    return new Set([...entries.filter(e => e.slug === slug).map(e => dayKey(e.at)), who?.firstAt, who?.lastAt].filter(Boolean).map(d => String(d).slice(0, 10)));
+  }, [entries, slug]);
   const current = ALTERNATIVES.find(a => a.id === alt);
 
   return <section className="r29 rt" dir="rtl" lang="he" data-community-mode="tour2-preview" data-viewer={manager ? "manager" : "visitor"}>
@@ -37,41 +45,51 @@ export default function CommunityRoyalTour2029() {
       <span className="rt-gleam" aria-hidden="true" />
       <p className="rt-seal"><span aria-hidden="true">◆</span> קהילת הרמז <span aria-hidden="true">◆</span></p>
       <h1>הגילויים של כולנו</h1>
-      <p className="rt-crown-lead">מספר, מילים, מי אמר ומאיפה. כל הקולות של הקהילה במקום אחד.</p>
+      <button type="button" className="rt-info" onClick={() => setSheet("info")} aria-label="מידע על התצוגה">i</button>
     </header>
 
-    <div className="rt-preview-bar" role="group" aria-label="תצוגת בדיקה">
-      <span>תצוגה</span>
-      <button type="button" aria-pressed={!manager} onClick={() => patch(n => n.delete("v"))}>מבקר</button>
-      <button type="button" aria-pressed={manager} onClick={() => patch(n => n.set("v", "admin"))}>מנהל</button>
-      {manager && <button type="button" aria-pressed={params.get("m") === "sample"} onClick={() => patch(n => (n.get("m") === "sample" ? n.delete("m") : n.set("m", "sample")))}>מדדים מחוברים (הדגמה)</button>}
-      <Link to="/community?view=tour" className="rt-prev">הסיור הקודם להשוואה</Link>
-    </div>
+    <details className="rt-review">
+      <summary><span>חלופות</span><b>{[chapter === "community" ? current.label : null, STAT_MODES.find(m => m.id === stat).label, manager ? "מנהל" : null].filter(Boolean).join(" · ")}</b></summary>
+      <div className="rt-review-body">
+        <div className="rt-preview-bar" role="group" aria-label="תצוגה">
+          <span>תצוגה</span>
+          <button type="button" aria-pressed={!manager} onClick={() => patch(n => n.delete("v"))}>מבקר</button>
+          <button type="button" aria-pressed={manager} onClick={() => patch(n => n.set("v", "admin"))}>מנהל</button>
+          {manager && <button type="button" aria-pressed={params.get("m") === "sample"} onClick={() => patch(n => (n.get("m") === "sample" ? n.delete("m") : n.set("m", "sample")))}>מדדים מחוברים (הדגמה)</button>}
+        </div>
+        {chapter === "community" && <div className="rt-alts" role="group" aria-label="שלוש חלופות לקהילה">
+          {ALTERNATIVES.map(a => <button key={a.id} type="button" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
+        </div>}
+        <div className="rt-alts is-stat" role="group" aria-label="שילוב הסטטיסטיקה">
+          <span>סטטיסטיקה</span>
+          {STAT_MODES.map(m => <button key={m.id} type="button" aria-pressed={m.id === stat} onClick={() => patch(n => n.set("st", m.id))}><b>{m.label}</b></button>)}
+        </div>
+        <Link to="/community?view=tour" className="rt-prev">הסיור הקודם להשוואה</Link>
+      </div>
+    </details>
 
     <nav className="rt-chapters" aria-label="פרקי הסיור">
-      {CHAPTERS.map(c => <button key={c.id} type="button" aria-current={c.id === chapter ? "true" : undefined} onClick={() => patch(n => n.set("c", c.id))}>{c.label}</button>)}
+      {CHAPTERS.map(c => <button key={c.id} type="button" aria-current={c.id === chapter ? "true" : undefined} onClick={() => patch(n => n.set("c", c.id))}>{c.id === "stats" && stat === "observatory" ? "המצפה" : c.label}</button>)}
     </nav>
 
-    {chapter === "community" && <div className="rt-alts" role="group" aria-label="שלוש חלופות לקהילה">
-      {ALTERNATIVES.map(a => <button key={a.id} type="button" aria-pressed={a.id === alt} onClick={() => patch(n => n.set("alt", a.id))}><b>{a.label}</b></button>)}
-      <p>{current.ask}</p>
-    </div>}
+    {WITH_STATS.includes(chapter) && stat === "crown" && <Crown place={chapter} metrics={metrics} slug={slug} onOpen={() => setSheet("rhythm")} />}
+    {WITH_STATS.includes(chapter) && stat === "observatory" && <Door onOpen={() => patch(n => n.set("c", "stats"))} />}
 
     <main className="rt-main" id="rt-main" key={chapter + (chapter === "community" ? alt : "")}>
-      {chapter === "community" && alt === "river" && <River entries={entries} viewer={viewer} />}
-      {chapter === "community" && alt === "scroll" && <Scroll entries={entries} viewer={viewer} />}
-      {chapter === "community" && alt === "sky" && <Sky entries={entries} viewer={viewer} />}
-      {chapter === "square" && <Square entries={entries} viewer={viewer} onOpen={openResearcher} metrics={metrics} />}
-      {chapter === "researcher" && <ResearcherPage entries={entries} viewer={viewer} slug={slug} onPick={s => patch(n => n.set("r", s))} metrics={metrics} />}
+      {chapter === "community" && alt === "river" && <River entries={entries} viewer={viewer} stat={stat} />}
+      {chapter === "community" && alt === "scroll" && <Scroll entries={entries} viewer={viewer} stat={stat} />}
+      {chapter === "community" && alt === "sky" && <Sky entries={entries} viewer={viewer} stat={stat} />}
+      {chapter === "square" && <Square entries={entries} viewer={viewer} onOpen={openResearcher} metrics={metrics} stat={stat} />}
+      {chapter === "researcher" && <ResearcherPage entries={entries} viewer={viewer} slug={slug} onPick={s => patch(n => n.set("r", s))} metrics={metrics} stat={stat} marks={marks} />}
       {chapter === "home" && <HomeMini entries={entries} viewer={viewer} metrics={metrics} />}
-      {chapter === "stats" && <Stats viewer={viewer} metrics={metrics} />}
+      {chapter === "stats" && (stat === "observatory" ? <Observatory metrics={metrics}><FindingsCoins view={metrics} /><LibraryCoins /></Observatory> : <Stats viewer={viewer} metrics={metrics} />)}
     </main>
 
     {manager && <AdminDesk />}
 
-    <footer className="rt-foot-note">
-      <p>צילום של שורות ציבוריות אמיתיות מ־{frozen}, לא חי. מדגם של הפריטים האחרונים מכל מקור, ולא כל הארכיון.</p>
-      <p>{tourPhoto.limits[0]}.</p>
-    </footer>
+    {sheet === "info" && <InfoSheet manager={manager} onClose={() => setSheet(null)} />}
+    {sheet === "rhythm" && <Sheet title="הקהילה בשעות ובשנים" onClose={() => setSheet(null)}>
+      <Figure id="clock" /><Figure id="board" marks={chapter === "researcher" ? marks : null} /><Figure id="spiral" />
+    </Sheet>}
   </section>;
 }
