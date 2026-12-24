@@ -10,7 +10,7 @@ const unifiedWorkspace = import.meta.env.VITE_ELS_UNIFIED_WORKSPACE === "true" |
 export default function LatestCipherRowSlot2029({ layoutReady = true, library = false, showLogo = false }) {
   const heading = useId();
   const [ref, approached] = useApproach2029(true, { layoutReady });
-  return <section ref={ref} className="cipher-latest r29 r29-hall" aria-labelledby={heading} data-latest-ciphers="">
+  return <section ref={ref} className={library ? "cipher-latest r29" : "cipher-latest r29 r29-hall"} aria-labelledby={heading} data-latest-ciphers="">
     <header className="cipher-latest-head">
       <h2 id={heading}>{showLogo ? <img className="h29-sec-logo" src={NOW_SOURCE_LOGOS.els.src} width="28" height="28" alt="" loading="lazy" decoding="async" /> : null}{unifiedWorkspace ? "הצפנים האחרונים" : "הצפנים האחרונים שנוספו"}</h2>
       {library ? null : <div className="cipher-latest-links">

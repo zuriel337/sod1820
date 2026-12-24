@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { buildTopicSourceContext, topicSourceContextPatch } from "./topicSourceContext.js";
 import { retainTopicSourceReturn, resolveJourneySourceReturn } from "./journeySourceReturn.js";
-import { continueResearchPathContext, buildResearchPathRepresentation, contextFromResearchPathSnapshot } from "./researchPathRuntime.js";
+import { continueResearchPathContext } from "./researchPathRuntime.js";
+import { contextFromResearchPathSnapshot, buildResearchPathRepresentation } from "./researchPathSave2029.js";
 
 const fixture = JSON.parse(fs.readFileSync(new URL("../../../test/fixtures/topic-source-context-pilot.json", import.meta.url)));
 const number = { subject: { type: "number", id: "1237", href: "/2029/number/1237" }, selection: { entityId: "1237", entityType: "number", method: "regular" } };

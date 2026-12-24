@@ -23,6 +23,9 @@ on:
       - 'src/components/experience2029/ElsLexiconResearch2029.jsx'
       - 'src/components/experience2029/ElsSavedDiscovery2029.jsx'
       - 'test/els-saved-discovery*.test.mjs'
+      - 'test/cipher-save-reopen-337.browser.mjs'
+      - 'src/components/experience2029/ElsRegisteredAdvanced2029.jsx'
+      - 'src/lib/research/elsResearchReturnSnapshot.js'
       - 'test/fixtures/els-saved-discovery.mjs'
       - 'test/els-discovery-structure*.test.mjs'
       - 'test/fixtures/els-discovery-structures.mjs'
@@ -364,6 +367,40 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  # Its own job: shard 3 already uses up to twelve of its fifteen minutes.
+  els-cipher-save:
+    needs: els-scope
+    if: needs.els-scope.outputs.scope == 'full'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Install pinned browser runner and manifest parser
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/els-tools" playwright@1.64.1 acorn@8.15.0
+          echo "NODE_PATH=$RUNNER_TEMP/els-tools/node_modules" >> "$GITHUB_ENV"
+          echo "PLAYWRIGHT_BROWSERS_PATH=$RUNNER_TEMP/els-browsers" >> "$GITHUB_ENV"
+          echo "ELS_NATIVE_CACHE_DIR=$RUNNER_TEMP/els-native-vite" >> "$GITHUB_ENV"
+      - name: Cache exact Chromium revision
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/els-browsers
+          key: ubuntu-24.04-${{ runner.arch }}-els-playwright-1.64.1-v1
+      # The runner image already carries Chromium's system libraries; install them only if the pinned browser cannot start.
+      - name: Install Chromium and preserve the gate's system dependencies
+        run: |
+          "$RUNNER_TEMP/els-tools/node_modules/.bin/playwright" install chromium
+          node -e "require('playwright').chromium.launch().then((b) => b.close())" || "$RUNNER_TEMP/els-tools/node_modules/.bin/playwright" install-deps chromium
+      - name: Cipher save, refresh, exact reopen and privacy on the built public site (package 13; in-memory backend, no network)
+        run: |
+          VITE_ELS_UNIFIED_WORKSPACE=true node scripts/build-public-reading-production.mjs
+          node --test test/cipher-save-reopen-337.browser.mjs
+
   # Focused shared-frame check (ZURIEL 1.12.2026): when only the shared frame changed, the native scenarios that mount the
   # real frame run here, in one job, instead of the three full shards.
   els-browser-frame:
@@ -410,7 +447,7 @@ jobs:
   # Preserve the existing check name; every child the scope requires and its exact coverage must succeed.
   els-core-compatibility:
     if: ${{ github.event.pull_request.draft != true && (always()) }}
-    needs: [els-scope, els-core-contracts, els-browser-1, els-browser-2, els-browser-3, els-browser-frame]
+    needs: [els-scope, els-core-contracts, els-browser-1, els-browser-2, els-browser-3, els-browser-frame, els-cipher-save]
     timeout-minutes: 10
     runs-on: ubuntu-24.04
     steps:
@@ -423,11 +460,12 @@ jobs:
           BROWSER_2_RESULT: ${{ needs.els-browser-2.result }}
           BROWSER_3_RESULT: ${{ needs.els-browser-3.result }}
           FRAME_RESULT: ${{ needs.els-browser-frame.result }}
+          CIPHER_SAVE_RESULT: ${{ needs.els-cipher-save.result }}
         run: |
           test "$SCOPE_RESULT" = success
           test "$CONTRACTS_RESULT" = success
           case "$SCOPE" in
-            full) test "$BROWSER_1_RESULT" = success; test "$BROWSER_2_RESULT" = success; test "$BROWSER_3_RESULT" = success ;;
+            full) test "$BROWSER_1_RESULT" = success; test "$BROWSER_2_RESULT" = success; test "$BROWSER_3_RESULT" = success; test "$CIPHER_SAVE_RESULT" = success ;;
             frame) test "$FRAME_RESULT" = success ;;
             core) true ;;
             *) echo "unknown ELS scope: $SCOPE"; exit 1 ;;

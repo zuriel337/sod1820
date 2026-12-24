@@ -1,6 +1,9 @@
 import { OWNER_HALL } from "../../lib/publicLaunch2029.js";
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { fetchSiteSearch2029, SITE_SEARCH_GROUPS, siteSearchEligible, siteSearchItems, siteSearchMoreHref, siteSearchSeries, siteSearchTerm } from "../../lib/research/siteSearch2029.js";
+import { closedAreaFlag } from "../../lib/closedAreas2029.js";
+import { useAuth } from "../../lib/AuthContext.jsx";
+import { useLiveLocks } from "../../lib/featureState.js";
 import "./siteSearch2029.css";
 // Private search wall (ZURIEL 21.11.2026): loaded on demand; admin-only, never public. Settles in the module.
 const logSearch = (...args) => void import("../../lib/searchLog2029.js").then(m => m.logSearch2029(...args)).catch(() => {});
@@ -27,7 +30,10 @@ export default function SiteSearch2029({ locale = "he", royal = false, query, se
   useEffect(() => { if (eligible) logSearch(term, null, "site"); }, [eligible, term]);
   const current = state.term === term ? state.groups : {};
   const groups = eligible ? current : {};
-  const items = useMemo(() => eligible ? [...(OWNER_HALL && filter==="all" ? suggestions(term):[]),...siteSearchItems(groups, filter)] : [], [eligible, groups, filter,term]);
+  // An area its live switch closed for the public is not offered as a result; the administrator still finds it.
+  const locks = useLiveLocks(), { isAdmin } = useAuth();
+  const offered = href => isAdmin === true || closedAreaFlag(href, locks) === null;
+  const items = useMemo(() => (eligible ? [...(OWNER_HALL && filter==="all" ? suggestions(term):[]),...siteSearchItems(groups, filter)] : []).filter(item => offered(item.href)), [eligible, groups, filter,term,locks,isAdmin]);
   // Partial groups can arrive in a different order. Keyboard selection follows
   // the identity the person chose, never an index that shifts under Enter.
   const active = items.findIndex(item => item.id === activeId);
@@ -102,7 +108,7 @@ export default function SiteSearch2029({ locale = "he", royal = false, query, se
       {invalid || (!eligible ? "הקלידו לפחות שתי אותיות או ספרות להצעות. אפשר גם להתחיל מסדרה:" : loading ? "מחפש באתר…" : items.length ? `${displayCount} הצעות לפתיחה` : failed.length ? "חלק מהתוצאות אינן זמינות כרגע." : "לא נמצאו תוצאות לחיפוש הזה. נסו מילה קצרה יותר.")}
     </p>
     {!eligible && !invalid ? <div className="sod29-site-search-start" aria-label="סדרות באתר">
-      {siteSearchSeries().map(item => <a data-action-id="search.series" key={item.id} href={item.href} onClick={event => onLink(event, item)}>{item.title}</a>)}
+      {siteSearchSeries().filter(item => offered(item.href)).map(item => <a data-action-id="search.series" key={item.id} href={item.href} onClick={event => onLink(event, item)}>{item.title}</a>)}
     </div> : null}
     <ul id={listId} role="listbox" aria-label="השלמות ותוצאות מהאתר" aria-busy={loading}>
       {items.map((item, index) => <li role="none" key={item.id}>
@@ -120,7 +126,7 @@ export default function SiteSearch2029({ locale = "he", royal = false, query, se
     </div> : null}
     {eligible ? <div className="sod29-site-search-more">
       <a data-action-id="search.posts" href={siteSearchMoreHref("posts", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("posts", term) })}>עוד פוסטים</a>
-      <a data-action-id="search.world" href={siteSearchMoreHref("world", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("world", term) })}>המשך חיפוש בעולם</a>
+      {offered("/world") ? <a data-action-id="search.world" href={siteSearchMoreHref("world", term)} onClick={event => onLink(event, { href: siteSearchMoreHref("world", term) })}>המשך חיפוש בעולם</a> : null}
       <small>מקורות מוצעים לפי שם הכותב. חיפוש בתוך חומרי המקור זמין בעולם.</small>
     </div> : null}
     <small className="sod29-site-search-help">↑ ↓ לבחירה · Enter לפתיחה · Esc לחזרה. לחישוב מספר או ביטוי השתמשו ב״גימטריה״ בסרגל.</small>

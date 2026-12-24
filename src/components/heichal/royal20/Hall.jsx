@@ -73,9 +73,9 @@ export default function Hall({go,openWorkspace}){
  }
  const found=clean(query)?findRooms(query):null
  const list=found||wing?.items
- const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-state={roomStatus(r)} data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}</b>{stamp(r)}<span>‹</span></button>
+ const row=r=><button data-action-id="hall.room" key={r.id} className="line21" data-state={roomStatus(r)} data-room-id={r.id} onClick={()=>select(wingOf(r),r)}>{emblem(r.icon)}<b>{r.title}</b>{stamp(r)}<span aria-hidden="true"><bdi dir="ltr">‹</bdi></span></button>
  return <section id="hall21" dir="rtl"><div className={'court21 '+(wing?'wing21-'+wing.id:'home21')}><div className="gate-body">
- {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&<><span aria-hidden="true">‹</span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
+ {wing?<div className="crumb21"><button data-action-id="hall.crumb" onClick={()=>select()}>{!room&&<Icon name="back" size={16}/>}היכל המחקר</button>{room&&<><span aria-hidden="true"><bdi dir="ltr">‹</bdi></span><button onClick={()=>select(wing)}>{wing.title}</button></>}</div>:null}
  {room?<section className="detail21" data-room={room.id}><h1>{room.title}</h1>{stamp(room)}<Detail r={room} run={run}/><button data-action-id="hall.return" className="return21" onClick={()=>select(wing)}>חזרה אל {wing.title}</button></section>:<>
  <h1>{wing?wing.title:'היכל המחקר'}</h1>
  {wing&&!found&&<div className="art21 wing-art21" aria-hidden="true">{emblem(wing.icon)}</div>}

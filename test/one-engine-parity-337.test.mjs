@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import "./methods-trace-scanner-337.test.mjs";
 import { METHODS, DEPTH_METHODS, methodLetters } from "../src/lib/gematria.js";
 
 const { methods, values } = JSON.parse(readFileSync(new URL("./fixtures/one-engine-method-values-20261223.json", import.meta.url), "utf8"));

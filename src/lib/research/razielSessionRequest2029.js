@@ -12,6 +12,7 @@ import { normalizeElsRazielMatrixContext } from "./elsRazielMatrixContext.js";
 import { ELS_RAZIEL_GROUNDING, normalizeElsRazielOccurrence, sameElsRazielOccurrence } from "../../../supabase/functions/_shared/elsRazielOccurrenceContext.js";
 import { isRegularMethodIdentity } from "./methodIdentity.js";
 import { publicReadingLinkState2029 } from "../publicReadingRelease2029.js";
+import { closedAreaFlag } from "../closedAreas2029.js";
 import {
   isValidRazielNavigationNumber,
   normalizeRazielNavigationAction,
@@ -626,6 +627,7 @@ export function selectRazielVerifiedNumberFocus({ thread = [], surfaceSemantic =
 const RAZIEL_OPEN_ROUTE_STATES = new Set(["public", "continuation", "account", "service-closed", "post-lookup"]);
 export function razielSiteLinkState(item) {
   if (item?.external) return "open";
+  if (closedAreaFlag(item?.href)) return "closed"; // the live switch the menu, the footer and the page follow
   return RAZIEL_OPEN_ROUTE_STATES.has(publicReadingLinkState2029(item?.href)) ? "open" : "closed";
 }
 

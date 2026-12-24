@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import {
-  buildResearchPathIdentityMetadata,
-  buildResearchPathRepresentation,
-  buildResearchPathStep,
-  contextFromResearchPathSnapshot,
-  researchContextForPath,
-  resumeHrefFromResearchPath,
-} from "../src/lib/research/researchPathRuntime.js";
+import { buildResearchPathStep, researchContextForPath } from "../src/lib/research/researchPathRuntime.js";
+import { contextFromResearchPathSnapshot, resumeHrefFromResearchPath, buildResearchPathIdentityMetadata, buildResearchPathRepresentation } from "../src/lib/research/researchPathSave2029.js";
 import { normalizeResearchContext } from "../src/lib/research/researchContext.js";
 import "../src/lib/research/researchPathContinuity.test.js";
 import {
@@ -232,8 +226,11 @@ assert.match(provider, /forkResearchPathSnapshot/);
 assert.match(provider, /forkResearchPath/);
 assert.match(provider, /research_path_resume_required/);
 assert.match(provider, /emitJourney2029\("fork"/);
-assert.match(provider, /revision_conflict/);
-assert.match(provider, /SAME operation key/);
+// The recovery pass loads with the save itself; the provider hands it the session check.
+const pathRemote = fs.readFileSync("src/lib/research/researchPathRemote.js", "utf8");
+assert.match(provider, /stillOpen: sessionCurrent/);
+assert.match(pathRemote, /revision_conflict/);
+assert.match(pathRemote, /SAME operation key/);
 assert.match(provider, /emitJourney2029\("save"/);
 assert.match(provider, /emitJourney2029\("resume"/);
 assert.equal(/emitJourney2029\("start"/.test(provider), false, "Path save/resume must not fabricate Journey starts");
