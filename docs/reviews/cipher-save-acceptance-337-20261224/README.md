@@ -58,5 +58,5 @@ CHROMIUM_PATH=/opt/pw-browsers/chromium node --test test/cipher-save-reopen-337.
 ## מה נשאר
 
 - אצל GPT: ממצאים 3–5 ופיתוח הצופן.
-- שילוב ב־CI: `.github/workflows/els-core-compatibility-gate.yml`, ‏job ‏`els-browser-3`, בצעד `Public Fable build` אחרי `els-fable-public.browser.mjs`. נדרשים `VITE_ELS_UNIFIED_WORKSPACE=true` בבנייה, הנתיב ברשימת ההפעלה ורישום ב־`scripts/els-gate-scope.mjs`. ה־workflow לא שונה.
+- ב־CI הבדיקה רצה ב־`els-core-compatibility-gate.yml`, ב־job נפרד, `els-cipher-save`, על בנייה ציבורית משלה.
 - לא נבדקו: האתר החי, מסד אמיתי, מכשיר פיזי, כל התנ״ך כהיקף חיפוש, ועדכון או מחיקה של צופן שמור. כללי הפרטיות כאן הם מודל של השרת ואינם הוכחה למסד.
