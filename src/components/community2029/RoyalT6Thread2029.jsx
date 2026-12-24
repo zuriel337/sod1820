@@ -5,7 +5,7 @@ import React, { useEffect, useRef } from "react";
 import { Msg6, ThreadHead6 } from "./RoyalT6Parts2029.jsx";
 import { dayKey, dayLabel } from "../../lib/community/communityRoyal2029.js";
 
-export default function Thread6({ unit, onClose, returnTo, restoreY }) {
+export default function Thread6({ unit, note = null, onClose, returnTo, restoreY }) {
   const panel = useRef(null), closeBtn = useRef(null);
   // The effect runs once per opening: the latest callbacks are read through refs, so a changed callback never closes or re-locks the sheet.
   const api = useRef({ onClose, returnTo, restoreY });
@@ -54,6 +54,7 @@ export default function Thread6({ unit, onClose, returnTo, restoreY }) {
         </div>
         <button ref={closeBtn} type="button" className="t6-close" onClick={onClose} aria-label="סגירת השרשור וחזרה לזרם">חזרה לזרם</button>
       </header>
+      {note && <p className="t6-threadnote" role="status" data-state={note.status}>{note.status === "loading" ? "טוענים את המשך השרשור…" : note.status === "partial" ? "לא כל השרשור נטען. הטעינה נעצרה כדי לא להעמיס; אפשר לפתוח שוב מאוחר יותר." : ""}</p>}
       <div className="t6-spine" data-draw>
         {unit.msgs.map((item, i) => {
           const d = dayKey(item.msg.at), head = d !== lastDay; lastDay = d;

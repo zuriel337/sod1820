@@ -132,3 +132,14 @@
 .t6 .t6-notice button{border:0;background:transparent;color:var(--rt-gold);text-decoration:underline;cursor:pointer;min-block-size:44px;padding:0 8px}
 .t6 .t6-classic{color:var(--rt-soft);font-size:.9rem;text-decoration:underline;text-underline-offset:3px;min-block-size:44px;display:inline-flex;align-items:center}
 .t6 .t6-classic:hover{color:var(--rt-gold)}
+
+/* review rooms: the demonstration data is always named as such */
+.t6 .t6-demo{margin:6px 0 12px;padding:6px 12px;border-inline-start:3px solid var(--t6-sapphire);color:var(--rt-soft);font-size:.88rem;background:var(--rt-glass);border-radius:0 10px 10px 0}
+.t6 .t6-demo b{color:var(--rt-ink)}
+.t6 .t6-threadnote{margin:0 0 10px;color:var(--rt-soft);font-size:.9rem}
+.t6 .t6-threadnote[data-state="partial"]{color:var(--rt-ink)}
+
+/* The switch to the classic chat stays within reach at any scroll position, so the exact place can be left and returned to from anywhere. */
+.t6[data-community-mode="stream-live"] .t6-bar{position:sticky;inset-block-start:108px;z-index:20;padding-block:4px;background:linear-gradient(to bottom,var(--rt-deep) 70%,transparent)}
+
+@media (max-width:720px){.sod29-t6-entry{inset-block-start:64px}}

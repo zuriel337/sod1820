@@ -2,10 +2,11 @@
 // Both looks draw the SAME units and use the SAME message component (LiveMessage); a conversation appears only where the source proved a reply link. It reads nothing itself:
 // the review tour passes frozen rows and the room views, the live page passes the existing public readers' rows. A reply goes through the chat's own lock, sign-in and publisher.
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { applySeo } from "../../lib/seo.js";
 import { dayKey, dayLabel } from "../../lib/community/communityRoyal2029.js";
 import { showSitePublications } from "../../lib/community/siteVsCommunity2029.js";
+import { saveReturn, readReturn, targetHref, communityHrefOf, returnStore } from "../../lib/community/communityRoyalTour6Return.js";
 import { MODES6, DEFAULT_MODE6, isMode6, ROOMS6, isRoom6, PAGE6, buildUnits, byDay6, streamWindow6, writersOf6 } from "../../lib/community/communityRoyalTour6.js";
 import { Msg6, ThreadHead6 } from "./RoyalT6Parts2029.jsx";
 import Thread6 from "./RoyalT6Thread2029.jsx";
@@ -48,7 +49,7 @@ function Unit({ unit, mode, onOpen, onNumber, findings }) {   // findings: { num
   </article>;
 }
 
-export default function Front6({ messages, status = "ready", hasMore = false, onMore = null, rooms = null, asideExtra = null, findings = null, seo, live = false, notice = "", classicHref = null }) {
+export default function Front6({ messages, status = "ready", hasMore = false, onMore = null, rooms = null, asideExtra = null, findings = null, seo, live = false, notice = "", classic = false, onThread = null, threadState = null }) {
   const [params, setParams] = useSearchParams();
   const showSite = showSitePublications(params);
   const mode = isMode6(params.get("mode")) ? params.get("mode") : DEFAULT_MODE6;
@@ -79,6 +80,45 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
   const open = useMemo(() => (threadId ? units.find(u => u.id === threadId) || null : null), [units, threadId]);
 
   useEffect(() => { applySeo(seo); }, [seo]);
+  const loc = useLocation();
+  // The thread that opens asks for its own missing messages (mail pages, deeper replies), once, only when it is opened.
+  useEffect(() => { if (open && onThread) onThread(open); }, [open?.id, onThread]);   // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Exact return from the classic chat: the address was restored by the link; here the row that was in sight is brought back to where it was, loading older pages until it exists.
+  const back = useRef(params.get("ret") === "1" ? readReturn(returnStore(), "stream") : null);
+  const backTries = useRef(0);
+  useEffect(() => {
+    const spot = back.current;
+    if (!spot) return;
+    if (params.get("ret") === "1") { const next = new URLSearchParams(params); next.delete("ret"); setParams(next, { replace: true, preventScrollReset: true }); }
+    const el = spot.anchor && document.getElementById(spot.anchor.id);
+    if (el) { const d = el.getBoundingClientRect().top - spot.anchor.top; if (Math.abs(d) > 1) window.scrollBy(0, d); if (status === "ready") back.current = null; }
+    else if (!spot.anchor) { window.scrollTo(0, spot.y); if (status === "ready") back.current = null; }
+    else if (status === "ready" && hasMore && onMore && backTries.current < 8) { backTries.current += 1; onMore(); }
+    else if (status === "ready") back.current = null;
+  }, [status, hasMore, messages.length, units.length]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const leave = () => {
+    const rows = [...document.querySelectorAll(".t6-unit")];
+    const seen = rows.find(r => r.getBoundingClientRect().bottom > 80);
+    saveReturn(returnStore(), "stream", { href: communityHrefOf(loc.pathname, loc.search), y: window.scrollY, anchor: seen ? { id: seen.id, top: seen.getBoundingClientRect().top } : null });
+  };
+  // Gradual loading: the next page is read when the end of the list comes near; the button stays for anyone who prefers it.
+  const sentinel = useRef(null);
+  const wantMore = useRef(null), busyMore = useRef(false);
+  wantMore.current = async () => {
+    if (busyMore.current) return;
+    if (list.length > shown) { patch(n => n.set("n", String(shown + PAGE6))); return; }
+    if (!onMore || !hasMore) return;
+    busyMore.current = true;
+    try { await onMore(); patch(n => n.set("n", String(shown + PAGE6))); } finally { busyMore.current = false; }
+  };
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) wantMore.current?.(); }, { rootMargin: "700px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [status, list.length, shown, hasMore]);
   const patch = useCallback((fn, replace = true) => { const next = new URLSearchParams(params); fn(next); setParams(next, { replace, preventScrollReset: true }); }, [params, setParams]);
   const openThread = useCallback(id => { openedHere.current = true; const row = document.getElementById(anchorOf(id)); savedY.current = row ? { id: row.id, top: row.getBoundingClientRect().top } : null; patch(n => n.set("thread", id), false); }, [patch]);
   const closeThread = useCallback(() => {
@@ -98,7 +138,7 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
       {rooms && <nav className="rt-chapters t4-rooms" aria-label="חדרים">
         {ROOMS6.map(([id, label]) => <button key={id} type="button" aria-current={id === room || (id === "square" && room === "researcher") ? "true" : undefined} onClick={() => setRoom(id)}>{label}</button>)}
       </nav>}
-      {classicHref && <Link className="t6-classic" to={classicHref}>לצ׳אט הקלאסי: חיפוש, לייקים ועמודי כותבים</Link>}
+      {classic && <Link className="t6-classic" to={targetHref(returnStore(), "classic")} onClick={leave}>לצ׳אט הקלאסי: חיפוש, לייקים ועמודי כותבים</Link>}
       {room === "front" && <div className="t6-mode" role="group" aria-label="צורת תצוגה" data-on={mode}>
         <i aria-hidden="true" />
         {MODES6.map(m => <button key={m.id} type="button" aria-pressed={m.id === mode} onClick={() => patch(n => n.set("mode", m.id))}>{m.label}</button>)}
@@ -118,8 +158,8 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
           </section>)}
           {notice && <p className="t6-notice" role="status">{notice} {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>}</p>}
           {status === "loading" && <Loading6 />}
-          {status === "error" && <p className="t4-empty" role="alert">לא הצלחנו לטעון את השיחות כרגע. {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>} {classicHref && <a href={classicHref}>אפשר לעבור לצ׳אט הקלאסי.</a>}</p>}
-          {(list.length > shown || (hasMore && status !== "loading")) && <p className="t6-more"><button type="button" onClick={() => { if (list.length > shown) patch(n => n.set("n", String(shown + PAGE6))); else if (onMore) { onMore(); patch(n => n.set("n", String(shown + PAGE6))); } }}>עוד שיחות</button></p>}
+          {status === "error" && <p className="t4-empty" role="alert">לא הצלחנו לטעון את השיחות כרגע. {onMore && <button type="button" onClick={onMore}>ניסיון נוסף</button>} {classic && <Link to={targetHref(returnStore(), "classic")} onClick={leave}>אפשר לעבור לצ׳אט הקלאסי.</Link>}</p>}
+          {(list.length > shown || (hasMore && status !== "loading")) && <p className="t6-more" ref={sentinel}><button type="button" onClick={() => wantMore.current?.()}>עוד שיחות</button></p>}
           {list.length === 0 && status === "ready" && <p className="t4-empty">אין הודעות להצגה.</p>}
         </main>
         <aside className="t6-aside" aria-label="כותבים ושעות">
@@ -135,6 +175,6 @@ export default function Front6({ messages, status = "ready", hasMore = false, on
     {rooms && room !== "front" && rooms(room, { patch, params, setRoom })}
 
     <ReplyHost6 target={target} mode={mode6} loginHref={`/login?returnTo=${encodeURIComponent(communityAccountReturnHref(window.location))}`} scope={open ? "sheet" : undefined} onCancel={() => setTarget(null)} onSend={sendReply} />
-    {open && <Thread6 key={open.id} unit={open} onClose={closeThread} returnTo={returnTo} restoreY={() => { const y = savedY.current; savedY.current = null; return y; }} />}
+    {open && <Thread6 key={open.id} unit={open} note={threadState && threadState.id === open.id ? threadState : null} onClose={closeThread} returnTo={returnTo} restoreY={() => { const y = savedY.current; savedY.current = null; return y; }} />}
   </section></Reply6Context.Provider>;
 }

@@ -146,8 +146,11 @@ test("the view reuses the one message component and adds no reader, store, write
   assert.match(parts, /import \{ LiveMessage \} from "\.\/CommunityLive2029\.jsx"/);
   assert.match(view, /showSitePublications\(params\)/);
   assert.match(view, /MODES6\.map/);
-  assert.match(tour, /<WeekClock quiet \/>/);
-  assert.match(tour, /HallSquare/);
+  const rooms = read("src/components/community2029/RoyalT6ReviewRooms2029.jsx");
+  assert.match(rooms, /<WeekClock quiet \/>/);
+  assert.match(rooms, /HallSquare/);
+  assert.match(rooms, /נתוני הדגמה/);
+  assert.match(tour, /ReviewRooms/);
   assert.match(thread, /role="dialog"/);
   assert.match(thread, /Escape/);
   for (const src of files) {
@@ -242,3 +245,37 @@ test("writing a reply: the chat's own composer and publisher, offered only where
   assert.match(read("src/components/community2029/CommunityLive2029.jsx"), /replyInPreview = false/);
 });
 
+
+import { saveReturn, readReturn, targetHref, communityHrefOf, RETURN_MAX_AGE } from "../src/lib/community/communityRoyalTour6Return.js";
+const memory = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); } }; };
+
+test("exact return between the chat and the royal stream: only a same-site community address, expiry, no personal data", () => {
+  const st = memory(), t0 = 1_000_000;
+  assert.equal(communityHrefOf("/community", "?view=stream&thread=mail%3Aabc&ret=1"), "/community?view=stream&thread=mail%3Aabc");
+  assert.equal(communityHrefOf("/community", "?view=classic&q=x"), "/community?q=x");
+  assert.equal(communityHrefOf("/2029/me", ""), null);
+  assert.ok(saveReturn(st, "stream", { href: "/community?view=stream&n=36", y: 4200.4, anchor: { id: "t6-u-a", top: 70.2 } }, t0));
+  assert.deepEqual(readReturn(st, "stream", t0 + 1000), { href: "/community?view=stream&n=36", y: 4200, anchor: { id: "t6-u-a", top: 70 }, at: t0 });
+  assert.equal(readReturn(st, "stream", t0 + RETURN_MAX_AGE + 1), null, "expires");
+  assert.equal(readReturn(st, "classic", t0), null, "the other view has its own place");
+  assert.equal(saveReturn(st, "stream", { href: "https://evil.example/community", y: 0 }, t0), false, "an outside address is never kept");
+  assert.equal(saveReturn(st, "stream", { href: "/community//evil", y: 0 }, t0), false, "a path that only starts like it is refused");
+  saveReturn(st, "stream", { href: "/community?view=stream", y: 0, anchor: { id: "<x>", top: 1 } }, t0);
+  assert.equal(readReturn(st, "stream", t0).anchor, null, "an odd anchor id is dropped");
+  assert.equal(targetHref(memory(), "stream"), "/community?view=stream&ret=1");
+  assert.equal(targetHref(memory(), "classic"), "/community?ret=1");
+  assert.equal(targetHref(st, "stream", t0), "/community?view=stream&ret=1");
+});
+
+test("opened thread: mail pages and chat levels are read on demand within a fixed budget, the stream scrolls into more pages, the review rooms are lazy and marked as demonstration", () => {
+  const hook = read("src/components/community2029/RoyalT6Live2029.jsx"), front = read("src/components/community2029/RoyalT6Front2029.jsx"), live = read("src/components/community2029/CommunityRoyalStream6.jsx");
+  assert.match(hook, /THREAD_BUDGET/);
+  assert.match(hook, /completeThread/);
+  assert.match(hook, /fetchCommunityReplies/);
+  assert.doesNotMatch(hook, /fetch\(|supabase|\.rpc\(|insert\(/i);
+  assert.match(front, /IntersectionObserver/);
+  assert.match(front, /onThread/);
+  assert.match(live, /VITE_ROYAL_HERE_REVIEW === "owner-only"/);
+  assert.match(live, /React\.lazy\(\(\) => import\("\.\/RoyalT6ReviewRooms2029\.jsx"\)\)/);
+  assert.doesNotMatch(live, /communityStreamSnapshot|communityRoyalTour2029/);
+});
