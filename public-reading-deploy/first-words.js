@@ -386,8 +386,14 @@ function body(facts) {
 }
 
 // One small style, scoped to the block; colours are inherited from the opening shell (dark, light and parchment themes alike).
+// The words have their own names for the site's font files (the same files, already preloaded or cached; nothing more is downloaded). `optional`: a file that is
+// ready is used, and a file that arrives after the words are on screen waits for the page, so a late font never moves a line being read.
 const STYLE = `<style>
-.sod29-first-words{max-width:46rem;margin:0 auto;padding:0 16px 48px;line-height:1.7;font-size:17px;overflow-wrap:anywhere}
+@font-face{font-family:'Sod First Words';src:url(/fonts/NotoSansHebrew-Regular.woff2) format('woff2');font-weight:400;font-display:optional}
+@font-face{font-family:'Sod First Words';src:url(/fonts/NotoSansHebrew-Bold.woff2) format('woff2');font-weight:700;font-display:optional}
+@font-face{font-family:'Sod First Rubik';src:url(/fonts/Rubik-Hebrew-Common.woff2) format('woff2');font-weight:400 900;font-display:optional;unicode-range:U+0020-0022,U+0025,U+0027-0029,U+002B-003B,U+003D,U+003F,U+005B,U+005D,U+00A0,U+00AB,U+00B7,U+00BB,U+00D7,U+0307-0308,U+0590-05FF,U+200C-2010,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+20AA,U+2212,U+25CC,U+FB1D-FB4F}
+.sod29-first-words{max-width:46rem;margin:0 auto;padding:0 16px 48px;line-height:1.7;font-size:17px;overflow-wrap:anywhere;font-family:'Sod First Words','Sod Hebrew Fallback','Sod First Rubik','Sod Rubik Fallback',Arial,sans-serif}
+#root .sod29-first-words :is(h1,h2,h3){font-family:'Sod First Rubik','Sod Rubik Fallback',Arial,sans-serif}
 .sod29-first-words h1{font-size:26px;line-height:1.3;margin:0 0 12px}
 .sod29-first-words h2{font-size:19px;margin:22px 0 8px}
 .sod29-first-words h3{font-size:17px;margin:14px 0 4px}
