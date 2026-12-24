@@ -1,5 +1,10 @@
 // One camera, one light, one way: from the Hall, through the stone gate and the wall of the Song, to the book, into its page and out into its research.
+// Already on every page. Named here so that this scene shares the bundler's helpers with React; without it the build adds one more file to every page.
+import "react";
+import "react/jsx-runtime";
 import * as THREE from "three";
+// The one page that opens the walk gets its room with it: a second dynamic import of a shared module would add a file to every page of the site.
+export { loadTorahRoom } from "../torahRoom2029.js";
 import data from "./walk.data.json";
 import { hallOf, printed } from "./hallArt.js";
 import tallGate from "./art/gate-tall.webp";

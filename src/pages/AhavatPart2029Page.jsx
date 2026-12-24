@@ -1,4 +1,5 @@
 import React, { Fragment, lazy, Suspense, useCallback, useEffect, useState } from "react";
+import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import { Link, useLocation } from "react-router-dom";
 import CanonicalProgress from "../components/CanonicalProgress.jsx";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
@@ -35,7 +36,7 @@ function Unknown() {
   return <Sod2029Shell surface="books" introVariant="none" title="אהבת תורה"><div className="arb29 arr29 arr29-read" dir="rtl" style={royalRoomVars(use2029Palette())}><header className="arr29-head"><h1 className="arb29-title">אין חלק כזה בספר</h1><p>ייתכן שהקישור נקטע. כל החלקים מופיעים בתוכן הספר.</p><div className="arb29-actions"><Link className="r29-btn is-primary arg29-main" to={`${AHAVAT_BOOK_PATH}#contents`}>לתוכן הספר</Link></div></header></div></Sod2029Shell>;
 }
 
-export default function AhavatPart2029Page({ part }) { return part ? <Reading part={part} /> : <Unknown />; }
+export default function AhavatPart2029Page({ part }) { return <BookGate2029 slug="ahavat-torah">{part ? <Reading part={part} /> : <Unknown />}</BookGate2029>; }
 function Reading({ part }) {
   const { hash } = useLocation(), [data, setData] = useState(null), [failed, setFailed] = useState(false), [leaf, setLeaf] = useState(null), [narrow] = useState(() => globalThis.matchMedia?.("(max-width:900px)").matches || false), at = AHAVAT_PARTS.indexOf(part), before = AHAVAT_PARTS[at - 1], after = AHAVAT_PARTS[at + 1], title = ahavatPartTitle(part), url = `${SHARE_SITE}${ahavatPartHref(part.id)}`;
   const load = useCallback(() => { setFailed(false); fetch(`/book-data/ahavat-torah/${part.id}.json`).then(r => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).then(setData, () => setFailed(true)); }, [part.id]);

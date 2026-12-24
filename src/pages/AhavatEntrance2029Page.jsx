@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import { Link } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import ShareActions from "../components/ShareActions.jsx";
@@ -20,7 +21,8 @@ const inGroup = id => AHAVAT_PARTS.filter(part => part.group === id), WIDE = AHA
 const span = part => (part.from === part.to ? `עמוד ${part.from}` : `עמודים ${part.from}–${part.to}`);
 const Row = part => <li key={part.id}><Link to={ahavatPartHref(part.id)}><b>{part.title}</b><span>{part.line}</span><small>{span(part)}</small></Link></li>;
 
-export default function AhavatEntrance2029Page() {
+export default function AhavatEntrance2029Page() { return <BookGate2029 slug="ahavat-torah"><Entrance /></BookGate2029>; }
+function Entrance() {
   const product = useProducts2029(ALL_PRODUCT_REGISTRATIONS, { books: true }).products.find(item => item.id === bookProductId("ahavat-torah")), [last] = useState(() => ahavatPart(readBookPlace("ahavat-torah")));
   useEffect(() => { applySeo({ ...AHAVAT_BOOK_METADATA, type: "book" }); }, []);
   return <Sod2029Shell wide surface="books" introVariant="none" title="אהבת תורה"><div className="arb29 arr29" dir="rtl" style={royalRoomVars(use2029Palette())}>

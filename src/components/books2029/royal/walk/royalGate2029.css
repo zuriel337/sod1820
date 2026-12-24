@@ -10,7 +10,8 @@
 .arg29-signs{position:absolute;inset:0;pointer-events:none;opacity:0;visibility:hidden}.arb29 .arg29-signs button{position:absolute;transform:translate(-50%,-6px);pointer-events:auto;min-height:44px;padding:0 10px;border:0;background:none;font-weight:700;white-space:nowrap;text-shadow:0 0 10px var(--arb-ground),0 0 4px var(--arb-ground),0 0 2px var(--arb-ground)}
 .arg29-say{grid-area:1/1;display:grid;gap:14px;align-content:center;z-index:1}
 .arg29-say>p{max-width:44ch}.arg29-say .arb29-title{white-space:normal;text-wrap:balance}
-.arg29-open{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center}.arb29 .arg29-open>button{min-height:48px;padding:4px 0;border:0;background:none;display:inline-flex;align-items:center;gap:12px;font-weight:600;text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}
+/* The share turns from a row of channels into one button right after the first frame: one line of a fixed height, so nothing moves. */
+.arg29-open{display:flex;gap:6px 26px;align-items:center;height:48px}.arg29-open>button{flex:none}.arb29 .arg29-open>button{min-height:48px;padding:4px 0;border:0;background:none;display:inline-flex;align-items:center;gap:12px;font-weight:600;text-decoration:underline;text-decoration-color:var(--arb-fleck);text-decoration-thickness:2px;text-underline-offset:7px}
 .arg29-open svg{width:26px;height:26px;fill:none;stroke:var(--arb-fleck);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .arb29 .arg29-main{min-height:48px;padding-inline:22px}
 .arb29 a.arg29-quiet{min-height:48px;padding:4px 6px;display:inline-flex;align-items:center;color:var(--arb-ink);font-weight:500;text-underline-offset:6px}

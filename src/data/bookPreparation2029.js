@@ -1,4 +1,6 @@
 // Editorial preparation projection only: never a publication/access decision.
+/** The words for work that was not measured. The same words on every card and every shelf. */
+export const UNMEASURED = "בהכנה — טרם נקבע אחוז השלמה";
 export function bookPreparation(entry) {
   if (!entry || !Array.isArray(entry.steps) || entry.steps.length !== 5) return { percent: null, ready: false, steps: [] };
   const ids = ["source", "guides", "units", "editorial", "reader"];

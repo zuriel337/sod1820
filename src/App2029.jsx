@@ -352,13 +352,11 @@ function CanonicalBookAlias2029() {
   return <Navigate replace to={`${slug ? `/book/${encodeURIComponent(slug)}` : "/books"}${location.search}${location.hash}`} />;
 }
 
-// The royal library and the first finished book are one page for everyone, behind the same lock; the admin desk keeps its own address.
-const isRoyalBooks = (slug, search) => (slug ? slug === "ahavat-torah" : search !== "?view=desk");
-const royalBooks = <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
+// The library and its first open book are one page for everyone; the same page opens the owner's desk (?view=desk).
 function BooksEntry2029() {
   const { isAdmin, loading } = useAuth();
-  const { slug } = useParams(), { search } = useLocation();
-  if (isRoyalBooks(slug, search)) return royalBooks;
+  const { slug } = useParams();
+  if (!slug || slug === "ahavat-torah") return <Locked flag="lock_books" homeHref="/2029"><RoyalBooks2029Page /></Locked>;
   if (PUBLIC_READING_RELEASE && (!isAdmin || loading || slug === "ahavat-torah")) return <Locked flag="lock_books" homeHref="/2029"><PublicLibraryContinuity2029Page kind="books" /></Locked>;
   return <Locked flag="lock_books" requireFlag allowAdminView homeHref="/2029"><Books2029Page /></Locked>;
 }
@@ -450,7 +448,7 @@ function PublicReadingBoundary({ children }) {
   </>;
   if (state === "missing") return <PublicServices2029Page kind="not-found" />;
   if (state === "admin-view") return <div key={loading ? "loading" : "admin"}>
-    {!/^\/books?(\/ahavat-torah|$)/.test(location.pathname) && <aside role="status" className="sod29-card" data-admin-view="full-access" dir="rtl">תצוגת מנהל · הכלים פתוחים עבורך. האזור סגור לציבור.</aside>}
+    <aside role="status" className="sod29-card" data-admin-view="full-access" dir="rtl">תצוגת מנהל · הכלים פתוחים עבורך. האזור סגור לציבור.</aside>
     {children}
   </div>;
   return children;

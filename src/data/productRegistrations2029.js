@@ -3,7 +3,14 @@
 // What may be written here: names, one plain sentence, the flag that owns open / closed, the registered link, counted work and the journal
 // records of the owner's decisions. What may not: a percentage, a guess, a private draft, or a second open / closed state.
 // A new book needs no line here: bookRegistrations2029.js registers it from its reader manifest and its counted preparation.
-import { defineSurfaceRegistration, SYSTEM_RAIL_OWNER as OWNER } from "../lib/systemSelfModel2029.js";
+// This file is data only: the menu of every page reads it. The contract itself is checked on each of these registrations by
+// test/product-lifecycle-2029.test.mjs and by scripts/check-product-lifecycle-2029.mjs, before anything is built.
+
+// The contracts that own a place, by the names that systemSelfModel2029.js gives them (the same test compares the two lists).
+export const OWNER = Object.freeze({
+  EXPERIENCE: "experience_governance_foundation_v1_law", REALITY_GRAPH: "reality_graph_law", RESEARCH_CONTEXT: "research_workspace_law", AVAILABILITY: "site_flags_lock_law", ACCESS: "platform_tiers_law",
+  RAZIEL: "raziel_companion_layer_law", PERSONAL_REALITY: "person_foundation_contract_law", ATTENTION: "system_suggestions_law", PUBLISHING: "project_codex.publishing_conventions", PRESENTATION: "SOD1820_DESIGN_CONTRACT_V2 + System Frame",
+});
 
 // Journal records (public.work_log) of the owner's decisions that are used below.
 export const DECISION = Object.freeze({
@@ -14,7 +21,7 @@ export const DECISION = Object.freeze({
   numberReading: { on: "2026-12-24", decision: "ca241eb6-54ea-4e01-9fc9-c68a62e2fec5" },
 });
 
-export const surface = ({ id, routes, subjects, owner, flag, state = "OPEN", fixtures, index = "index", actions = ["open", "share", "exact_return"], product }) => defineSurfaceRegistration({
+export const surface = ({ id, routes, subjects, owner, flag, state = "OPEN", fixtures, index = "index", actions = ["open", "share", "exact_return"], product }) => Object.freeze({
   surfaceId: id, routeFamily: routes, canonicalSubjectTypes: subjects, semanticOwner: owner, presentationOwner: OWNER.PRESENTATION,
   availability: { state, owner: OWNER.AVAILABILITY, flag }, exposure: "public", localeBehavior: "hebrew_first", accessClass: "public",
   seo: { indexability: index, canonicalOwner: OWNER.PUBLISHING, sitemapEligibility: index === "index" ? "eligible" : "conditional", shareOwner: "canonical_ui_components_law", crawlerBehavior: index === "index" ? "read_only" : "conditional" },

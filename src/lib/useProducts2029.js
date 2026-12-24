@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { siteLinkById } from "../../supabase/functions/_shared/siteLinkRegistry.js";
 import { projectProducts } from "./productLifecycle2029.js";
 import { getSiteFlags } from "./supabase.js";
-import { learnSiteFlags, useLiveLocks } from "./featureState.js";
+import { useFeatureState, useLiveLocks } from "./featureState.js";
 import { publicReleaseLock } from "./closedAreas2029.js";
 import { PUBLIC_READING_RELEASE } from "./publicReadingRelease2029.js";
 
@@ -17,14 +17,17 @@ export const loadBookPreparation = async signal => {
 // An area is said to be open exactly where its page is open: in the public release both follow publicReleaseLock. A book's own row (lock_book_*) is not an area.
 const asReleased = flags => !PUBLIC_READING_RELEASE || !flags ? flags
   : Object.fromEntries(Object.entries(flags).map(([key, row]) => [key, key.startsWith("lock_book_") ? row : { ...row, ...publicReleaseLock(key, row) }]));
+// In the public release the flags arrive through the one live copy of the locks. When this tab has none yet, the reader of the Hall's switch is asked:
+// it is the lock reader that a visitor may use, and it shares one request with every other reader of the same page. Elsewhere the hook reads by itself.
 export function useProducts2029(registrations, { books = false, flags: given = null } = {}) {
-  const [live, setLive] = useState({ flags: null, preparation: null, loading: true }), locks = useLiveLocks();
+  const [live, setLive] = useState({ flags: null, preparation: null, loading: true }), locks = useLiveLocks(), known = Boolean(given || locks);
+  const lock = useFeatureState("lock_heichal", { readPublic: true, active: PUBLIC_READING_RELEASE && !known }), waiting = PUBLIC_READING_RELEASE && !known && lock.loading;
   useEffect(() => {
     const abort = new AbortController();
-    Promise.all([given || getSiteFlags({ pendingScope: "products" }).then(flags => { learnSiteFlags(flags); return flags; }).catch(() => null), books ? loadBookPreparation(abort.signal).catch(() => null) : null])
+    Promise.all([given || (PUBLIC_READING_RELEASE ? null : getSiteFlags({ pendingScope: "products" }).catch(() => null)), books ? loadBookPreparation(abort.signal).catch(() => null) : null])
       .then(([flags, preparation]) => { if (!abort.signal.aborted) setLive({ flags, preparation, loading: false }); });
     return () => abort.abort();
   }, [books, given]);
   // Until the flags answer, the registered fallback is used: it is today's released state, never a guess that something has opened.
-  return useMemo(() => ({ ...projectProducts(registrations, { ...live, flags: given ? live.flags : asReleased(locks || live.flags) }, siteLinkById), loading: live.loading }), [registrations, live, locks, given]);
+  return useMemo(() => ({ ...projectProducts(registrations, { ...live, flags: given ? live.flags : asReleased(locks || live.flags) }, siteLinkById), loading: live.loading || waiting }), [registrations, live, locks, given, waiting]);
 }

@@ -18,7 +18,7 @@ function Live({ light, stop, apart, onStop, onTap, onReady, onFault }) {
   now.current = stop; said.current = { onStop, onTap, onReady, onFault };
   useEffect(() => {
     let on = true, made = null;
-    Promise.all([import("./walkScene.js"), import("../torahRoom2029.js")]).then(([{ createWalk }, { loadTorahRoom }]) => {
+    import("./walkScene.js").then(({ createWalk, loadTorahRoom }) => {
       if (!on) return undefined;
       made = createWalk(host.current, { light, calm: prefersReducedMotion(), start: now.current, room: loadTorahRoom(), onRest: n => { if (on && n !== now.current) said.current.onStop(n); },
         // The six bodies carry their names while the walk stands among them.

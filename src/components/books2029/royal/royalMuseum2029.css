@@ -1,5 +1,7 @@
 /* אהבת תורה, the living museum. One palette block per light; every colour below it is a variable.
    Night: Podgórze after dusk, stones lit from inside. Day: limestone at dawn with lapis ink. Parchment: vellum and iron-gall ink. */
+/* The admin sees the books as a visitor does; the notice of the closed rooms stays on every other page. */
+[data-admin-view="full-access"]:has(~ * .arb29){display:none}
 .arb29{
   --arb-ground:var(--royal-ground);--arb-sky:linear-gradient(#0a1238 0,#151b58 46rem,#3a357f 92rem,#1a1d5e 140rem,#0a1238 200rem);
   --arb-ink:#fff1d0;--arb-soft:#cdd1f3;--arb-fleck:var(--royal-gold);--arb-line:#6e70b8;--arb-face:#1c2370;--arb-face-hover:#2c3490;

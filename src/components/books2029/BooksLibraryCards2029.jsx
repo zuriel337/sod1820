@@ -3,8 +3,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { getBookReaderManifest } from "../../data/bookReader2029.js";
-import { bookPreparation } from "../../data/bookPreparation2029.js";
-import { UNMEASURED } from "../../lib/productLifecycle2029.js";
+import { bookPreparation, UNMEASURED } from "../../data/bookPreparation2029.js";
 import { AHAVAT_BOOK_SLUG, AHAVAT_CARD_SUMMARY, AHAVAT_CARD_TOPICS, AHAVAT_COVER_IMAGE } from "../../data/ahavatBookNavigation2029.js";
 import "./booksLibraryCard2029.css";
 const shortText=(value,max=220)=>{const text=String(value||"").replace(/\s+/g," ").trim();return text.length<=max?text:text.slice(0,max-1).trimEnd()+"…";};

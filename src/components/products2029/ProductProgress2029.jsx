@@ -14,10 +14,10 @@ export default function ProductProgress2029({ state, title, size = "row" }) {
       <span className="pp29-say"><b>{label}</b><i aria-hidden="true">{open ? "לסגור" : "מה כבר מוכן?"}</i></span>
       <span className="pp29-track" aria-hidden="true">{work.steps.map(step => <span key={step.id || step.label} style={{ "--done": (step.completed || 0) / step.total }} />)}</span>
     </button>
-    <div id={id} className="pp29-more" hidden={!open}>
+    <div id={id} className="pp29-more" hidden={!open}>{open && <>
       {work.done.length > 0 && <><h4>כבר מוכן</h4><ul>{work.done.map(step => <li key={step.id || step.label} data-done=""><span>{step.label}</span><bdi>{amount(step)}</bdi></li>)}</ul></>}
       {work.open.length > 0 && <><h4>בהכנה עכשיו</h4><ul>{work.open.map(step => <li key={step.id || step.label}><span>{step.label}</span><bdi>{amount(step)}</bdi></li>)}</ul></>}
-      <p>האחוז נספר מעבודה מתועדת: כל שלב שווה אותו משקל, ושלב שטרם נבדק נספר כאפס.</p>
+      <p>האחוז נספר מעבודה מתועדת: כל שלב שווה אותו משקל, ושלב שטרם נבדק נספר כאפס.</p></>}
     </div>
   </div>;
 }

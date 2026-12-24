@@ -7,7 +7,7 @@
 // decisions. The compiler only makes the resulting contract inspectable and
 // testable across surfaces.
 
-import { inspectProduct } from "./productLifecycle2029.js";
+import { inspectProduct } from "./productAcceptance2029.js";
 
 export const SYSTEM_SELF_MODEL_VERSION = "sod1820.surface-launch.v1";
 
@@ -112,7 +112,7 @@ const ALLOWED_TOP_LEVEL_FIELDS = new Set([
   "attentionOwner",
   "acceptanceFixtures",
   "evidenceRefs",
-  // Optional: the product that this surface is (living product, ZURIEL 24.12.2026). Owned by productLifecycle2029.js.
+  // Optional: the product that this surface is (living product, ZURIEL 24.12.2026). Owned by productAcceptance2029.js.
   "product",
 ]);
 

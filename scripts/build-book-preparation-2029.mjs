@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { BOOK_ACCEPTANCE } from "../src/data/bookAcceptance2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
-import { ACCEPTANCE_CHECKS } from "../src/lib/productLifecycle2029.js";
+import { ACCEPTANCE_CHECKS } from "../src/lib/productAcceptance2029.js";
 const root = fileURLToPath(new URL("..", import.meta.url));
 export function buildBookPreparation() {
   const books = {};

@@ -3,11 +3,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { existsSync, readFileSync } from "node:fs";
-import { PRODUCT_REGISTRATIONS } from "../src/data/productRegistrations2029.js";
+import { OWNER, PRODUCT_REGISTRATIONS } from "../src/data/productRegistrations2029.js";
 import { ALL_PRODUCT_REGISTRATIONS, bookFlag, bookProduct, bookProductId } from "../src/data/bookRegistrations2029.js";
 import { getAllBookReaderManifests } from "../src/data/bookReader2029.js";
-import { ACCEPTANCE_CHECKS, inspectProduct, productAcceptance, productState, projectProducts, UNMEASURED } from "../src/lib/productLifecycle2029.js";
-import { buildSystemSelfModel, inspectSurfaceRegistration } from "../src/lib/systemSelfModel2029.js";
+import { ACCEPTANCE_CHECKS, inspectProduct, productAcceptance } from "../src/lib/productAcceptance2029.js";
+import { productState, projectProducts, UNMEASURED } from "../src/lib/productLifecycle2029.js";
+import { buildSystemSelfModel, inspectSurfaceRegistration, SYSTEM_RAIL_OWNER } from "../src/lib/systemSelfModel2029.js";
 import { publicMapGroups2029, withOpenHalls2029 } from "../src/lib/publicMap2029.js";
 import { publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
 import { SITE_LINKS, siteLinkById } from "../supabase/functions/_shared/siteLinkRegistry.js";
@@ -17,6 +18,9 @@ const byId = Object.fromEntries(ALL_PRODUCT_REGISTRATIONS.map(item => [item.surf
 const clone = value => structuredClone(value), DAY = { on: "2027-01-05", decision: "00000000-0000-4000-8000-000000000001" };
 
 test("every product is a valid surface registration, and its address is one that the router knows", () => {
+  // The registrations are data that every menu reads, so the contract is held here and not in the visitor's browser.
+  for (const item of ALL_PRODUCT_REGISTRATIONS) assert.deepEqual(inspectSurfaceRegistration(item).errors, [], item.surfaceId);
+  for (const [name, law] of Object.entries(OWNER)) assert.equal(law, SYSTEM_RAIL_OWNER[name], name);
   const model = buildSystemSelfModel(ALL_PRODUCT_REGISTRATIONS);
   for (const item of ALL_PRODUCT_REGISTRATIONS) {
     const verdict = productAcceptance(item, model.surfaces);

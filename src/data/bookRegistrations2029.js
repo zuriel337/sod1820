@@ -3,8 +3,7 @@
 import { getAllBookReaderManifests } from "./bookReader2029.js";
 import { BOOK_ACCEPTANCE } from "./bookAcceptance2029.js";
 import { LIBRARY_CHARACTER } from "./royalLibrary2029.js";
-import { DECISION, PRODUCT_REGISTRATIONS, surface } from "./productRegistrations2029.js";
-import { SYSTEM_RAIL_OWNER as OWNER } from "../lib/systemSelfModel2029.js";
+import { DECISION, OWNER, PRODUCT_REGISTRATIONS, surface } from "./productRegistrations2029.js";
 
 export const bookFlag = slug => `lock_book_${slug.replace(/-/g, "_")}`;
 export const bookProductId = slug => `product:book:${slug}`;

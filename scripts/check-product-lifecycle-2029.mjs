@@ -5,7 +5,8 @@
 // The gate reads records. It approves nothing, opens nothing and never replaces the owner's acceptance or the release gates.
 import { existsSync, readFileSync } from "node:fs";
 import { ALL_PRODUCT_REGISTRATIONS } from "../src/data/bookRegistrations2029.js";
-import { productAcceptance, projectProducts } from "../src/lib/productLifecycle2029.js";
+import { productAcceptance } from "../src/lib/productAcceptance2029.js";
+import { projectProducts } from "../src/lib/productLifecycle2029.js";
 import { siteLinkById } from "../supabase/functions/_shared/siteLinkRegistry.js";
 
 const root = new URL("../", import.meta.url), preparation = JSON.parse(readFileSync(new URL("public/book-data/books.preparation.json", root), "utf8"));

@@ -40,9 +40,12 @@ node --test test/ahavat-royal-museum-2029.test.mjs
 
 בניית הפריוויו מנתקת את כתובת המסד ואת המפתח הציבורי, ומחליפה שמות גופן סריף שנותרו בקבצים משותפים.
 
-## ממתין: רישום הנתיב במוצר
+## החיבור לאתר (24.12.2026, בענף בלבד)
 
-שער הסגירה חוסם את `src/App2029.jsx` ואת `src/pages/AhavatTorahSystem2029Page.jsx` בגלל חפיפת ייבוא עם עבודה שלא הוכרעה (`claude/blissful-cannon-ef7on8`, `claude/royal-community-hub-337-1797618461`, `claude/trusting-archimedes-tjcy1u`, `codex/337-els-review`). השינוי הנדרש כשהתחום ישוחרר: שתי טעינות `lazy` ושני ענפים ב־`ControlEntry2029`, `books-royal` ו־`books-royal-hall`, תחת `bookPublicationReviewPreviewEnabled`. כתובת ציבורית קבועה היא החלטת בעלים נפרדת.
+- `/books` הוא ההיכל לכולם, ו־`/book/ahavat-torah` הוא דף הכניסה של הספר. לכל אחד מ־60 החלקים כתובת משלו, `/book/ahavat-torah/<חלק>`. המתג `lock_books` ממשיך לנעול את הכול. שולחן העבודה של המנהל נשאר ב־`/books?view=desk`.
+- מצב הספרים, אחוזי ההכנה ומה חדש: [חוק המוצר החי](PRODUCT-LIFE.md).
+- `src/lib/bookOpen2029.js` קובע לשרת אם ספר פתוח (תמונת שיתוף ומפת האתר), לפי הרישום והמתג של הספר.
+- פתוח: כדי שספר עתידי ייפתח גם בקורא הישן נדרש שינוי קטן ב־`publicLibraryContinuity2029.js`. הקובץ מוחזק בעבודה מושהית אחרת (`337_ELS_REVIEW_20261215`), ולכן השינוי שמור כאן כהצעה בלבד: [open-reader-by-state.patch](open-reader-by-state.patch). אהבת תורה אינו תלוי בו.
 
 ## מדידות (מעבדה, תוצר הפריוויו, 390px, מעבד מואט פי 4, 5 חזרות, חציון)
 

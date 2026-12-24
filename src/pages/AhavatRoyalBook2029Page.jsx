@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BookGate2029 from "../components/books2029/royal/BookGate2029.jsx";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sod2029Shell from "../components/experience2029/Sod2029Shell.jsx";
 import { AHAVAT_JOURNEYS_2029 } from "../data/ahavatTorahMuseum2029.js";
@@ -49,7 +50,8 @@ function toAddress(state, { pathname, search, hash }) {
   return `${pathname}?${q}${hash}`;
 }
 
-export default function AhavatRoyalBook2029Page() {
+export default function AhavatRoyalBook2029Page() { return <BookGate2029 slug="ahavat-torah"><Museum /></BookGate2029>; }
+function Museum() {
   const location = useLocation(), navigate = useNavigate(), { search } = location, [room, setRoom] = useState(null), [failed, setFailed] = useState(false), [state, setState] = useState(() => fromAddress(search)), [leaf, setLeaf] = useState(null);
   const mode = useExperienceMode(), calm = prefersReducedMotion() || mode === "observatory", research = useResearch(), stage = useRef(null), lenses = useRef(null);
   const open = useCallback(() => { setFailed(false); loadTorahRoom().then(setRoom, () => setFailed(true)); }, []);

@@ -1,4 +1,7 @@
 // The tower as a place: one instanced stone per occurrence, three arrangements, seen from outside or from the axis. Rendered on demand only.
+// Already on every page. Named here so that this scene shares the bundler's helpers with React; without it the build adds one more file to every page.
+import "react";
+import "react/jsx-runtime";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
