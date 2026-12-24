@@ -888,7 +888,8 @@ html .diamond337 .calc666 .inside666 .spaceLaunch337{display:flex;align-items:ce
 html .diamond337 .calc666 .inside666 .stripTitle strong{font-size:14px;line-height:1.25}
 html .diamond337 .calc666 .slot666 .inside666{background:radial-gradient(ellipse at 46% 5%,color-mix(in srgb,#3878c9 23%,transparent),transparent 64%),var(--bg2);border:1px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:16px}
 html .diamond337 .calc666[data-mode=drawer] .inside666{scroll-margin-top:80px}
-html .diamond337 .calc666 .jewel666 form input{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:0 12px}
+/* The clear button sits on the left (44px): a word written from the left starts after it. */
+html .diamond337 .calc666 .jewel666 form input{background:transparent!important;border:0!important;outline:none!important;box-shadow:none!important;padding:0 12px 0 50px}
 html .diamond337 .calc666 .jewel666 form:focus-within{outline:2px solid var(--gold);outline-offset:1px}
 html .diamond337 .calc666 .kit666{padding-block:6px}
 html .diamond337 .calc666 .jewelPair :is(.jAxis,.jTotal,.jName){background-color:transparent!important;border-color:transparent!important;color:var(--facet,var(--skyJ))!important}
