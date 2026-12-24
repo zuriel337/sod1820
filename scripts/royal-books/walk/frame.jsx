@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { LIGHTS } from "../gates/kit.jsx";
 import "../gates/gates.css";
 import "./walk.css";
-const SURFACE = { walk: "books-royal-walk", gates: "books-royal-gates", models: "books-royal-models", index: "books-royal-index", world: "books-royal-world", museum: "books-royal", hall: "books-royal-hall" };
+const SURFACE = { walk: "books-royal-walk", gates: "books-royal-gates", models: "books-royal-models", index: "books-royal-index", world: "books-royal-world", methods: "books-royal-methods", museum: "books-royal", hall: "books-royal-hall" };
 export const to = (name, more = "") => ({ pathname: window.__royalHome || window.location.pathname, search: `?surface=${SURFACE[name]}${more ? `&${more}` : ""}` });
 const LAMPS = { dark: "M19 14.5A7.5 7.5 0 1 1 9.5 5A6 6 0 0 0 19 14.5Z", parchment: "M7 4H17Q19 4 19 6V18Q19 20 17 20H8Q5 20 5 17.5H15M9 9H15M9 13H15", light: "M12 8A4 4 0 1 1 12 16A4 4 0 1 1 12 8M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.3 5.3L7 7M17 17L18.7 18.7M18.7 5.3L17 7M7 17L5.3 18.7" };
 export const Lights = ({ light, setLight }) => <div className="rg-lights" role="group" aria-label="ערכת תאורה">{LIGHTS.map(l => <button key={l.id} type="button" aria-pressed={light === l.id} onClick={() => setLight(l.id)} aria-label={l.label} title={l.label}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={LAMPS[l.id]} /></svg></button>)}</div>;

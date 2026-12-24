@@ -11,8 +11,8 @@ import { setThemePreset, useThemePreset } from "../../src/lib/themePreset2029.js
 import { isAhavatEntrance } from "../../src/data/ahavatParts2029.js";
 
 const AhavatEntrance = lazy(() => import("../../src/pages/AhavatEntrance2029Page.jsx")), Books = lazy(() => import("../../src/pages/RoyalBooks2029Page.jsx")), Stages = lazy(() => import("./stages/Stages.jsx")), SiteMap = lazy(() => import("../../src/pages/PublicServices2029Page.jsx"));
-const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx"));
-const STUDIES = { "books-royal-walk": Walk, "books-royal-models": Models, "books-royal-index": Index, "books-royal-gates": Gates, "books-royal-world": World };
+const Walk = lazy(() => import("./walk/Walk.jsx")), Models = lazy(() => import("./walk/Models.jsx")), Index = lazy(() => import("./walk/Index.jsx")), Gates = lazy(() => import("./walk/Gates.jsx")), World = lazy(() => import("./world/World.jsx")), Methods = lazy(() => import("./methods/Methods.jsx"));
+const STUDIES = { "books-royal-walk": Walk, "books-royal-models": Models, "books-royal-index": Index, "books-royal-gates": Gates, "books-royal-world": World, "books-royal-methods": Methods };
 const home = window.location.pathname, FIRST = "/books";
 // The review runs the site's own addresses. A file has one address of its own, so the address of the site travels in `?at=`: /book/ahavat-torah/noach
 // is …/index.html?at=/book/ahavat-torah/noach. A study of the workshop keeps its `?surface=`. A frame that refuses history writes keeps a list in memory.
@@ -37,7 +37,7 @@ if (import.meta.env.PROD) {
   window.fetch = (input, init) => real(typeof input === "string" && input.startsWith("/book-data/") ? `.${input}` : input, init);
   for (const name of ["pushState", "replaceState"]) { const write = window.history[name].bind(window.history); window.history[name] = (...args) => { try { write(...args); } catch { /* the frame keeps its own address */ } }; }
 }
-const HERE = { "books-royal-walk": "המעבר", "books-royal-world": "העולם שמחוץ לספר", "books-royal-models": "ההדגמה", "books-royal-index": "כל המחקרים", "books-royal-gates": "החלופות" };
+const HERE = { "books-royal-walk": "המעבר", "books-royal-world": "העולם שמחוץ לספר", "books-royal-methods": "שיטות המחקר", "books-royal-models": "ההדגמה", "books-royal-index": "כל המחקרים", "books-royal-gates": "החלופות" };
 const surfaceOf = search => new URLSearchParams(search).get("surface");
 // The existing reader of the book reads the live database, so a page inside the scan opens on the site itself.
 const Entrance = ({ search }) => (isAhavatEntrance(search, "") ? <AhavatEntrance /> : <Outside />);
@@ -54,6 +54,7 @@ function Rooms() {
   if (old) return null;
   if (Study) return <Suspense fallback={null}><Study {...{ light, setLight: setThemePreset, search }} /></Suspense>;
   return <><Suspense fallback={null}><Routes><Route path="/books" element={<Books />} /><Route path="/book/ahavat-torah" element={<Entrance search={search} />} /><Route path="/book/:slug" element={<Books />}><Route path="*" /></Route><Route path="/map" element={<SiteMap kind="map" />} /><Route path="/review/stages" element={<Stages />} /><Route path="*" element={<Outside />} /></Routes></Suspense>
+    {!study.current && /^\/books?(\/ahavat-torah)?$/.test(pathname) && <Link className="rw-back" to={`${home}?surface=books-royal-methods`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7H19M5 12H19M5 17H13" /></svg>שיטות המחקר</Link>}
     {study.current && <Link className="rw-back" to={`${home}${study.current}`} state={{ returned: true }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L16 12L9 19" /></svg>חזרה אל {HERE[surfaceOf(study.current)]}</Link>}</>;
 }
 createRoot(document.getElementById("root")).render(<StrictMode><AuthProvider><SiteRouter><ResearchProvider><Rooms /></ResearchProvider></SiteRouter></AuthProvider></StrictMode>);
