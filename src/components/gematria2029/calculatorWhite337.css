@@ -1,0 +1,31 @@
+/* ZURIEL 24.12.2026: white calculator card, result and letters at the head, calm top row. Extends calculatorDiamond2029.css. */
+
+/* The card carries its own light colours, so the page behind it keeps the site theme. */
+.diamond337[data-card=light] .calc666 .calcInner{background:var(--bg);color:var(--ink);border-radius:18px;padding:10px 8px}
+
+/* Values already on screen stay at full colour while the server verifies them. The button waits, quietly. */
+.diamond337 .calc666 .sc .cpm .chips .tile666[data-pending] :is(.chip,.strip666):disabled{opacity:1!important;cursor:progress}
+
+.diamond337 .result337{display:grid;gap:8px;justify-items:center;margin:8px auto 4px;width:100%}
+.diamond337 .calc666 .resultValue337{display:flex;align-items:baseline;justify-content:center;flex-wrap:wrap;gap:4px 10px;min-height:56px;padding:2px 14px;background:none;border:0;color:var(--ink);cursor:pointer}
+.diamond337 .resultValue337:disabled{cursor:progress}
+.diamond337 .resultValue337 b{font:800 clamp(40px,13cqw,64px)/1 var(--s29-font-ui,sans-serif);color:var(--s29-hero,var(--cyanR));font-variant-numeric:tabular-nums}
+.diamond337 .resultValue337 span{font-size:16px;font-weight:600}
+.diamond337 .resultValue337 small{font-size:13px;color:var(--s29-accent-text)}
+.diamond337 .resultLetters337{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;list-style:none;margin:0;padding:0;direction:rtl}
+.diamond337 .resultLetters337 li{display:flex;gap:4px}
+.diamond337 .resultLetters337 span{display:grid;justify-items:center;min-width:34px;padding:3px 4px;border:1px solid var(--line);border-radius:9px;background:var(--bg2)}
+.diamond337 .resultLetters337 b{font-size:20px;line-height:1.2}
+.diamond337 .resultLetters337 bdi{font-size:12px;color:var(--s29-muted);font-variant-numeric:tabular-nums}
+
+.diamond337 .calc666 .classicLegend{justify-content:center;gap:6px}
+.diamond337 .calc666 .classicLegend .styles666{width:auto;margin:0}
+.diamond337 .calc666 .kitBody .views337{margin-block:4px 10px}
+.diamond337 .calc666 .tile666 .also337{display:block;font-size:11px;line-height:1.25;color:var(--mist);text-wrap:balance}
+
+@container desk666 (max-width:619px){
+ .diamond337 .calc666[data-columns="2"] .sc .cpm .chips{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@container desk666 (min-width:620px){
+ .diamond337 .calc666 .columns337{display:none}
+}
