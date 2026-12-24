@@ -53,8 +53,8 @@ export default function NewPassword2029({ returnTo = "/2029", embedded = false }
   if (done) return <section className="sod29-auth-card" data-auth-state="password-saved" role="status" aria-labelledby={`${fieldId}-title`}>
     <h2 id={`${fieldId}-title`}>הסיסמה נשמרה</h2>
     <p>מעכשיו אפשר להיכנס עם הסיסמה, עם קוד למייל או עם Google. זה אותו חשבון, עם אותו אזור אישי ואותה היסטוריה.</p>
-    <Link className="sod29-auth-primary" to={writerPersonalHref("research")}>לאזור האישי שלי ←</Link>
-    <Link className="sod29-auth-secondary" to={returnTo}>להמשך הגלישה</Link>
+    <Link data-action-id="password.personal" className="sod29-auth-primary" to={writerPersonalHref("research")}>לאזור האישי שלי ←</Link>
+    <Link data-action-id="password.continue" className="sod29-auth-secondary" to={returnTo}>להמשך הגלישה</Link>
   </section>;
   return <section className={embedded ? undefined : "sod29-auth-card"} data-auth-state={embedded ? "password-setup" : "password-recovery"} aria-labelledby={`${fieldId}-title`}>
     {embedded ? null : <span className="sod29-auth-eyebrow">הקישור אומת</span>}
@@ -62,17 +62,17 @@ export default function NewPassword2029({ returnTo = "/2029", embedded = false }
     {embedded ? <p>בחרו סיסמת אתר לחשבון המחובר{user?.email ? <> <b dir="ltr">{user.email}</b></> : null}. הכניסה הנוכחית (למשל Google) תמשיך לעבוד, והחשבון, ההיסטוריה והפרופיל נשארים אותם דברים.</p> : <p>{profile?.display_name || profile?.username ? <>שלום, {profile.display_name || profile.username}. </> : null}בחרו סיסמה לחשבון{user?.email ? <> <b dir="ltr">{user.email}</b></> : null}. הכניסה עם Google תמשיך לעבוד כמו קודם.</p>}
     <form onSubmit={submit} aria-busy={busy}>
       <label htmlFor={`${fieldId}-new`}>סיסמה חדשה</label>
-      <input id={`${fieldId}-new`} name="new-password" type={show ? "text" : "password"} autoComplete="new-password" dir="ltr" minLength={NEW_PASSWORD_MIN_LENGTH} value={password} disabled={busy} required autoFocus={!embedded} onChange={e => { setPassword(e.target.value); setError(""); }} />
+      <input data-action-id="password.new" id={`${fieldId}-new`} name="new-password" type={show ? "text" : "password"} autoComplete="new-password" dir="ltr" minLength={NEW_PASSWORD_MIN_LENGTH} value={password} disabled={busy} required autoFocus={!embedded} onChange={e => { setPassword(e.target.value); setError(""); }} />
       <label htmlFor={`${fieldId}-confirm`}>אימות הסיסמה</label>
-      <input id={`${fieldId}-confirm`} name="confirm-password" type={show ? "text" : "password"} autoComplete="new-password" dir="ltr" value={confirm} disabled={busy} required onChange={e => { setConfirm(e.target.value); setError(""); }} />
-      <button type="button" className="sod29-auth-link" aria-pressed={show} disabled={busy} onClick={() => setShow(value => !value)}>{show ? "הסתרת הסיסמה" : "הצגת הסיסמה"}</button>
+      <input data-action-id="password.confirm" id={`${fieldId}-confirm`} name="confirm-password" type={show ? "text" : "password"} autoComplete="new-password" dir="ltr" value={confirm} disabled={busy} required onChange={e => { setConfirm(e.target.value); setError(""); }} />
+      <button data-action-id="password.reveal" type="button" className="sod29-auth-link" aria-pressed={show} disabled={busy} onClick={() => setShow(value => !value)}>{show ? "הסתרת הסיסמה" : "הצגת הסיסמה"}</button>
       <small className="sod29-auth-method-note">לפחות {NEW_PASSWORD_MIN_LENGTH} תווים.</small>
       {error ? <p className="sod29-auth-error" role="alert">{error}</p> : null}
-      {RECOVERABLE_BY_REFRESH.has(kind) ? <button type="button" className="sod29-auth-secondary" disabled={busy} data-auth-action="refresh-runtime" onClick={() => refreshAppRuntime()}>רענון האתר</button> : null}
-      {kind === "reauth_needed" ? <button type="button" className="sod29-auth-secondary" disabled={busy} data-auth-action="mail-password-link" onClick={mailLink}>שלחו לי קישור למייל</button> : null}
-      {kind === "session_missing" && !embedded ? <Link className="sod29-auth-secondary" data-auth-action="request-new-link" to={"/login?reset=1&returnTo=" + encodeURIComponent(returnTo)}>בקשת קישור חדש</Link> : null}
+      {RECOVERABLE_BY_REFRESH.has(kind) ? <button data-action-id="password.refresh" type="button" className="sod29-auth-secondary" disabled={busy} data-auth-action="refresh-runtime" onClick={() => refreshAppRuntime()}>רענון האתר</button> : null}
+      {kind === "reauth_needed" ? <button data-action-id="password.link" type="button" className="sod29-auth-secondary" disabled={busy} data-auth-action="mail-password-link" onClick={mailLink}>שלחו לי קישור למייל</button> : null}
+      {kind === "session_missing" && !embedded ? <Link data-action-id="password.newlink" className="sod29-auth-secondary" data-auth-action="request-new-link" to={"/login?reset=1&returnTo=" + encodeURIComponent(returnTo)}>בקשת קישור חדש</Link> : null}
       {kind && kind !== "unknown" ? <small className="sod29-auth-method-note" dir="ltr" data-auth-diagnostic={kind}>{kind}</small> : null}
-      <button className="sod29-auth-primary" type="submit" disabled={busy}>{busy ? "רגע, שומרים…" : "שמירת הסיסמה ←"}</button>
+      <button data-action-id="password.save" className="sod29-auth-primary" type="submit" disabled={busy}>{busy ? "רגע, שומרים…" : "שמירת הסיסמה ←"}</button>
     </form>
   </section>;
 }

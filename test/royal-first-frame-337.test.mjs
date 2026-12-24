@@ -5,6 +5,7 @@ import { ROYAL_FIRST_FRAME_2029, royalBackdropDocument2029, royalPalaceDocument2
 import { publicLabDocument, PUBLIC_LAB_PATH } from "../scripts/lib/royal-lab-document.mjs";
 import { also, live, openLabs } from "../src/components/heichal/royal20/live.js";
 import { publicReadingPath } from "../src/lib/publicReadingRelease2029.js";
+import { firstWordsHtml2029, withFirstWords2029 } from "../public-reading-deploy/first-words.js";
 const read = file => readFileSync(new URL("../" + file, import.meta.url), "utf8");
 
 test("the palace document paints the chosen light before any script or lazy stylesheet", () => {
@@ -16,6 +17,25 @@ test("the palace document paints the chosen light before any script or lazy styl
   for (const preset of ["light", "parchment"]) assert.ok(palace.includes(`html[data-theme-2029="${preset}"]{--rf-base:${ROYAL_FIRST_FRAME_2029[preset].base}`));
   assert.ok(palace.indexOf("data-royal-first-frame") < palace.indexOf("</head>"));
   assert.doesNotMatch(royalBackdropDocument2029(source), /data-royal-first-frame/, "the default document is unchanged");
+});
+
+test("the drawn frame leaves the public words, the metadata and their bytes exactly as the server writes them", () => {
+  const plain = royalBackdropDocument2029(read("2029.html")), palace = royalPalaceDocument2029(plain);
+  for (const facts of [{ kind: "home" }, { kind: "map" }, { kind: "community-chat" }, { kind: "number", value: 358, phrases: [{ phrase: "משיח" }], anchor: null, posts: [] }]) {
+    const words = firstWordsHtml2029(facts), served = withFirstWords2029(palace, words);
+    assert.equal(served.state, "served", facts.kind);
+    assert.ok(served.html.includes(words), "every byte of the words is in the document");
+    assert.equal(served.html.replace(words, ""), palace, "and nothing else changed");
+    assert.equal((served.html.match(/<h1/g) || []).length, 1);
+    assert.equal(withFirstWords2029(plain, words).state, "served");
+  }
+  // Title, description, robots, icons, preloads and every other head element: identical, except the browser bar's colour.
+  const head = html => html.slice(0, html.indexOf("</head>")).replace(/<style data-royal-first-frame>[\s\S]*?<\/style>/, "").replace(/(name="theme-color" content=")[^"]*/, "$1");
+  assert.equal(head(palace), head(plain));
+  // One answer for every reader: nothing in the frame asks who is reading, and nothing hides the words.
+  const added = palace.match(/<style data-royal-first-frame>[\s\S]*?<\/style>/)[0] + [...palace.matchAll(/<script>document\.currentScript[\s\S]*?<\/script>/g)].join("");
+  assert.doesNotMatch(added, /userAgent|webdriver|navigator|googlebot|crawler/i);
+  for (const rule of added.match(/[^{}]*sod29-first-words[^{}]*\{[^}]*\}/g)) if (!/::before/.test(rule)) assert.doesNotMatch(rule, /display:none|visibility|opacity:0|clip|text-indent|font-size:0/, rule);
 });
 
 test("the first-frame ground equals the palace ground of the frame", () => {

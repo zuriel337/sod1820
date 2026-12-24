@@ -38,6 +38,13 @@ export interface CallClaudeArgs {
   policy?: Partial<ReliabilityPolicy>;
   // hook אופציונלי לתיעוד ניסיון (לא חובה) — לצורך Replay/לוגים בעתיד.
   onAttempt?: (info: { attempt: number; status: number | null; error: string | null }) => void;
+  // The site's own daily AI budget: every attempt can bill, so each one is reserved before the call and settled after it (the database owns the caps).
+  meter?: AttemptMeter;
+}
+
+export interface AttemptMeter {
+  hold: (model: string, inputChars: number, maxTokens: number) => Promise<any>;
+  settle: (held: any, model: string, outcome: "ok" | "not_billed" | "unknown", usage?: unknown) => Promise<void>;
 }
 
 export interface CallClaudeResult {
@@ -80,6 +87,8 @@ export async function callClaudeReliable(args: CallClaudeArgs): Promise<CallClau
       if (wait > 0) await new Promise((r) => setTimeout(r, wait));
     }
 
+    const held = args.meter ? await args.meter.hold(args.model, String(args.system ?? "").length + String(args.user ?? "").length, args.maxTokens) : null;
+    if (held && !held.allowed) { lastReason = held.error; break; }
     const ctrl = new AbortController();
     const to = setTimeout(() => ctrl.abort(), pol.timeoutMs);
     try {
@@ -101,6 +110,7 @@ export async function callClaudeReliable(args: CallClaudeArgs): Promise<CallClau
       clearTimeout(to);
 
       if (!resp.ok) {
+        await args.meter?.settle(held, args.model, "not_billed");
         lastReason = `http_${resp.status}`;
         args.onAttempt?.({ attempt: attempts, status: resp.status, error: lastReason });
         if (TRANSIENT_HTTP.has(resp.status)) continue; // ניסיון חוזר
@@ -108,6 +118,7 @@ export async function callClaudeReliable(args: CallClaudeArgs): Promise<CallClau
       }
 
       const data = await resp.json();
+      await args.meter?.settle(held, args.model, "ok", data?.usage);
       addUsage(data?.usage); // כל תשובת HTTP-200 מחויבת — גם refusal/ריקה שמנוסה שוב
       if (data?.stop_reason === "refusal") { lastReason = "refusal"; args.onAttempt?.({ attempt: attempts, status: 200, error: "refusal" }); break; }
       // The answer is the reply's text blocks — not necessarily the first block (a model may lead with a non-text
@@ -121,6 +132,7 @@ export async function callClaudeReliable(args: CallClaudeArgs): Promise<CallClau
       return { text, degraded: false, attempts, reason: null, usage: usageAcc };
     } catch (e) {
       clearTimeout(to);
+      await args.meter?.settle(held, args.model, "unknown");
       lastReason = ctrl.signal.aborted ? "timeout" : String(e).slice(0, 120);
       args.onAttempt?.({ attempt: attempts, status: null, error: lastReason });
       continue; // רשת/timeout — ניסיון חוזר
